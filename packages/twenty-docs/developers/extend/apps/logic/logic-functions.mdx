@@ -10,7 +10,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 Logic functions are server-side TypeScript functions that run on the Twenty platform. They can be triggered by HTTP requests, cron schedules, or database events — and can also be exposed as tools for AI agents.
 
 Keep inline work short and predictable. For bulk edits, long imports and
-rate-limited services, see [when to batch or queue work](/developers/extend/apps/guides/logic-and-performance).
+rate-limited services, see [when to batch or queue work](/developers/extend/apps/guides/logic-and-performance#choose-how-to-run-the-work).
 
 <AccordionGroup>
 <Accordion title="defineLogicFunction" description="Define logic functions and their triggers">
@@ -473,7 +473,7 @@ For permanent deletes, use `.destroyed`.
 | `on`                        | `'recordEvent'`: the trigger listens to record events.                                                                                                                   |
 | `objectUniversalIdentifier` | Optional object to listen on. Leave it out to listen on every object.                                                                                                    |
 | `action`                    | `created`, `updated`, `deleted`, `destroyed`, `restored`, `upserted`, or `*` for all of them.                                                                            |
-| `watchedFieldUniversalIdentifiers` | Optional list of fields of the object. On updates and upserts, only changes touching one of them trigger the function. Relations to many records cannot be listed.      |
+| `watchedFieldUniversalIdentifiers` | Optional list of fields of the object. On updates and upserts, only changes touching one of them trigger the function. The build refuses it with any other action. Relations to many records cannot be listed.      |
 | `condition`                 | Optional [rule expression](/user-guide/data-model/capabilities/validation-rules#write-a-condition) the record must meet. `previous.<field>` reads it before an update. Needs `objectUniversalIdentifier`. |
 | `batchMode`                 | Optional boolean. When `true`, the handler is called once per batch of records instead of once per record. The server decides how many records a batch holds, up to 200. |
 

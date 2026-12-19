@@ -1,0 +1,63 @@
+---
+title: Empty results
+description: Help users adjust a search or filter.
+---
+
+Offer to change the filter or query when a successful search finds no records. Show zero when matching records add up to zero. Offer a first action when no records exist yet, or a retry when the request fails.
+
+<Tabs>
+  <Tab title="Empty period">
+    <Frame>
+      <img
+        src="/images/docs/developers/patterns/task-empty.png"
+        alt="The form stays visible and prompts the user to choose a different period because September has no records."
+      />
+    </Frame>
+  </Tab>
+  <Tab title="With records">
+    <Frame>
+      <img
+        src="/images/docs/developers/patterns/task-gap.png"
+        alt="The heading reports an €80 difference between an entered €510 and €430 in confirmed payouts."
+      />
+    </Frame>
+  </Tab>
+  <Tab title="No search results">
+    <Frame>
+      <img
+        src="/images/docs/developers/patterns/columns-zero.png"
+        alt="The search field keeps the query while a message below it explains that no payouts match."
+      />
+    </Frame>
+  </Tab>
+</Tabs>
+
+## How it works
+
+Name the scope that produced no results. Keep the query or filter visible and offer a way to change it. Remove the previous result so it cannot be mistaken for a current value.
+
+[Section.Header](/ui/components/layout/section) · [Select](/ui/primitives/input/select) · [SearchInput](/ui/components/input/search-input)
+
+<Accordion title="Code to adapt">
+Show the hint only after a successful request returns no matches.
+
+```tsx
+<>
+  {state.mode === 'empty' && (
+    <Section.Root fullWidth>
+      <Section.Header title={emptyTitle} description={changePeriodHint} />
+    </Section.Root>
+  )}
+</>
+```
+</Accordion>
+
+## Try it
+
+Switch from a period with records to an empty one and back. Check that the old result clears and the original records return. Try a search with no matches. Clear it and verify that the other filters still apply.
+
+## Related patterns
+
+[Comparison form](/patterns/pages/comparison-form) · [List search](/patterns/interactions/list-search) · [Period filter](/patterns/interactions/period-filter)
+
+[Pattern Library · Interactions](/patterns/overview#interactions) · [Back to 03 · Screens and actions](/developers/extend/apps/guides/screens-and-actions)

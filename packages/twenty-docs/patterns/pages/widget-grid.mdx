@@ -1,0 +1,75 @@
+---
+title: Widget grid
+description: Configure each widget separately.
+---
+
+Use a grid when each block has its own settings and people need to see the blocks together.
+
+<Tabs>
+  <Tab title="Grid">
+    <Frame>
+      <img
+        src="/images/docs/developers/patterns/columns-grid.png"
+        alt="A framed widget with three links and an alert sits beside a native chart grouped by month and status."
+      />
+    </Frame>
+  </Tab>
+  <Tab title="Chart details">
+    <Frame>
+      <img
+        src="/images/docs/developers/patterns/home-hover.png"
+        alt="A tooltip breaks the selected month down into paid and pending amounts."
+      />
+    </Frame>
+  </Tab>
+  <Tab title="Tablet">
+    <Frame>
+      <img
+        src="/images/docs/developers/patterns/home-wide-tablet.png"
+        alt="As the grid narrows, the native chart moves below the shortcuts."
+      />
+    </Frame>
+  </Tab>
+  <Tab title="Mobile">
+    <Frame>
+      <img
+        src="/images/docs/developers/patterns/home-wide-mobile.png"
+        alt="The two widgets stack on mobile, with a compact chart legend."
+        width="320"
+      />
+    </Frame>
+  </Tab>
+</Tabs>
+
+## Where it fits
+
+For charts and metrics, start with a [dashboard](/user-guide/dashboards/overview). On a [standalone page](/developers/extend/apps/guides/standalone-pages#widgets-and-cards), a grid can combine a native chart with an app-specific widget that people use independently.
+
+## Layout
+
+Set the widget order so the most important block comes first on a phone.
+
+Give the chart the larger share of the grid. Use the frame Twenty provides for each widget and skip extra containers. For a continuous task, use two columns inside a single widget instead.
+
+[definePageLayout](/developers/extend/apps/layout/page-layouts) · [GRID](/developers/extend/apps/layout/page-layouts#standalone-pages)
+
+<Accordion title="Code to adapt">
+In a 12-column grid, assign the first position to the shortcuts and the second to the chart. Set each widget’s configuration separately.
+
+```ts
+const positions = [
+  { layoutMode: 'GRID', row: 0, column: 0, columnSpan: 5, rowSpan: 4 },
+  { layoutMode: 'GRID', row: 0, column: 5, columnSpan: 7, rowSpan: 4 },
+] as const;
+```
+</Accordion>
+
+## Try it
+
+Hover over a data point and compare each value with the underlying records. Narrow the window until the widgets stack. Check that the most important widget comes first and that the legend still distinguishes each series.
+
+## Related patterns
+
+[Two columns](/patterns/composition/two-columns) · [Activity overview](/patterns/pages/activity-overview) · [Quick links](/patterns/composition/quick-links)
+
+[Pattern Library · Pages](/patterns/overview#pages) · [Back to 03 · Screens and actions](/developers/extend/apps/guides/screens-and-actions)

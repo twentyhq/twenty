@@ -1,0 +1,78 @@
+---
+title: Activity overview
+description: Track a trend and act on exceptions.
+---
+
+Pair a trend with the next action so people can decide which records to review.
+
+<Tabs>
+  <Tab title="Two columns">
+    <Frame>
+      <img
+        src="/images/docs/developers/patterns/columns-1260.png"
+        alt="An alert spans a November chart on the left and quick links, search and recent records on the right."
+      />
+    </Frame>
+  </Tab>
+  <Tab title="All clear">
+    <Frame>
+      <img
+        src="/images/docs/developers/patterns/columns-clear.png"
+        alt="With the last payout confirmed, the alert is gone and the chart and links begin at the same height."
+      />
+    </Frame>
+  </Tab>
+  <Tab title="Tablet">
+    <Frame>
+      <img
+        src="/images/docs/developers/patterns/columns-820.png"
+        alt="At tablet width the chart appears above quick links and search."
+      />
+    </Frame>
+  </Tab>
+  <Tab title="Mobile">
+    <Frame>
+      <img
+        src="/images/docs/developers/patterns/columns-390.png"
+        alt="The alert comes first on mobile, followed by the chart and navigation in one column."
+        width="320"
+      />
+    </Frame>
+  </Tab>
+</Tabs>
+
+## Where it fits
+
+Start with a [dashboard](/user-guide/dashboards/overview) to compare metrics. Link to the records behind each chart. If people also need to handle alerts and start related tasks from the same place, a [wide standalone home page](/developers/extend/apps/guides/standalone-pages#choose-a-width-for-a-standalone-page) can bring those actions together.
+
+## Layout
+
+On a standalone page, keep both columns in one widget when they share a filter or work as a single group.
+
+Put urgent work above both columns. Give the chart more space than the shortcuts. Keep the period selector with the chart and open the records for that period from the summary.
+
+[InlineBanner](/ui/components/feedback/inline-banner) · [LineChart](/ui/components/charts/line-chart) · [Section](/ui/components/layout/section) · [Select](/ui/primitives/input/select) · [ListItemButton](/ui/components/navigation/list-item-button)
+
+<Accordion title="Code to adapt">
+Keep the alert outside the wrapping row so it spans both groups.
+
+```tsx
+<div style={{ display: 'grid', gap: spacing[8] }}>
+  {alert}
+  <div style={{ display: 'flex', flexWrap: 'wrap', gap: spacing[8] }}>
+    {activitySummary}
+    {navigationAndSearch}
+  </div>
+</div>
+```
+</Accordion>
+
+## Try it
+
+Resolve the last alert and check that both headings move up together. Narrow the window until the columns stack. Verify that the chart comes before the shortcuts and that the summary opens records for the selected period.
+
+## Related patterns
+
+[Two columns](/patterns/composition/two-columns) · [Actionable alert](/patterns/interactions/actionable-alert) · [Period filter](/patterns/interactions/period-filter)
+
+[Pattern Library · Pages](/patterns/overview#pages) · [Back to 03 · Screens and actions](/developers/extend/apps/guides/screens-and-actions)

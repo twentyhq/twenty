@@ -1,0 +1,59 @@
+---
+title: Editor with a preview
+description: See how each edit affects the result before saving.
+---
+
+Show a preview when the result of one edit guides the next. If people only need a final check, add a review step to a [multi-step task](/patterns/pages/multi-step-tasks).
+
+<Tabs>
+  <Tab title="Bars">
+    <Frame caption="Keep the selected chart visible while its settings are open.">
+      <img
+        src="/images/docs/developers/patterns/editor-with-preview-bars.png"
+        alt="The blue outline marks the Revenue Forecast chart on the left. Each bar shows one month. Data labels and Cumulative are off in the panel on the right."
+      />
+    </Frame>
+  </Tab>
+  <Tab title="Labels">
+    <Frame caption="Turn on Data labels. The values appear above the bars without moving the controls.">
+      <img
+        src="/images/docs/developers/patterns/editor-with-preview-labels.png"
+        alt="The Data labels switch is on. The four bars keep their heights and now show 16.1m, 39.8m, 30.9m and 19.4m."
+      />
+    </Frame>
+  </Tab>
+  <Tab title="Running total">
+    <Frame caption="Turn on Cumulative. Compare the new totals before choosing Save or Cancel.">
+      <img
+        src="/images/docs/developers/patterns/editor-with-preview-cumulative.png"
+        alt="With both switches on, the bars rise to a running total of 106.2m. Save and Cancel remain in the dashboard header."
+      />
+    </Frame>
+  </Tab>
+</Tabs>
+
+## Where it fits
+
+To edit a chart, open the dashboard, choose **Edit** and select the chart. Twenty opens [chart settings](/user-guide/dashboards/capabilities/chart-settings) beside the live result.
+
+If the editor works on one record, put it on a [record tab](/developers/extend/apps/guides/screens-and-actions#record-tabs). A [standalone page](/developers/extend/apps/guides/standalone-pages) fits when people start with a blank draft or combine content from several records.
+
+## Layout
+
+On a standalone page, use `WIDE` and arrange [two columns](/patterns/composition/two-columns) inside one widget.
+
+- **Keep the result in sight.** Give the preview enough room to show what changes. Keep the controls in place while the preview updates.
+- **Preview the current draft.** Read the inputs and render the result from the same values. If rendering takes time, show that the preview is updating and ignore responses for older edits. If it fails, keep the draft and explain which value needs attention.
+- **Separate editing from saving.** Keep the save action in one place. Let people cancel to restore the last saved version.
+
+When the two columns no longer fit, let people switch between editing and previewing. Keep their draft and return focus to the last field they edited.
+
+## Try it
+
+Change the same option twice in quick succession. Check that the preview matches the second choice. Cancel and reopen the editor to verify the original value. On a narrow screen, switch to the preview and back halfway through an edit.
+
+## Related patterns
+
+[Two columns](/patterns/composition/two-columns) · [Forms](/patterns/pages/forms) · [Field errors](/patterns/interactions/field-errors)
+
+[Pattern Library · Pages](/patterns/overview#pages) · [Back to 03 · Screens and actions](/developers/extend/apps/guides/screens-and-actions)

@@ -74,31 +74,37 @@ Apps are composed of **entities** — each defined as a TypeScript file with a s
 | **Views & Navigation** | Pre-configured list views and sidebar menu items                                    |
 | **Page layouts**       | Custom record detail pages with tabs and widgets                                    |
 
-Start with [Designing your app](/developers/extend/apps/guides/designing-your-app)
-to choose which entities you need. See [Concepts](/developers/extend/apps/getting-started/concepts)
-for the full list.
+See [Concepts](/developers/extend/apps/getting-started/concepts) for the full list.
 
 ## Building great apps
 
-- [User interface](/developers/extend/apps/guides/user-interface) covers when to use a view, a command or a widget and which Twenty UI controls fit each interaction.
-- [Logic and performance](/developers/extend/apps/guides/logic-and-performance) covers when to run work inline, batch it or enqueue jobs.
-- Use the [app quality checklist](/developers/extend/apps/guides/checklist) to test your app before sharing it.
+The [guide](/developers/extend/apps/guides/overview) covers five steps from
+defining the task to testing the result in Twenty. Choose where to start.
+
+- [Create an app](/developers/extend/apps/guides/designing-your-app#start-a-new-app)
+- [Improve an existing app](/developers/extend/apps/guides/designing-your-app#improve-an-existing-app)
 
 ## Build with AI agent skills
 
-The default starter includes `AGENTS.md` and `CLAUDE.md`. You can give any coding
-agent the [design guide](/developers/extend/apps/guides/designing-your-app) and
-[checklist](/developers/extend/apps/guides/checklist) directly. Try this in the
-starter project, replacing the first paragraph with your own task.
+The default starter includes `AGENTS.md` and `CLAUDE.md`. If you use a
+coding agent, share the [overview](/developers/extend/apps/guides/overview)
+and [checklist](/developers/extend/apps/guides/checklist) with it.
+Fill in the brackets before sending the prompt.
 
 ```text
-Let sales reps enrich selected companies and review failed lookups.
-Our provider accepts one domain per call, up to 10 calls per minute per workspace.
+I want to [build a new app or improve an existing app] for [users].
+They need to [task]. I will check that [observable result].
+Preserve [existing behavior or constraints].
 
-Read AGENTS.md and the linked Twenty app guides. Explain which native features
-you can reuse and what needs custom code. Build the smallest working version.
-Use the app quality checklist to review it. Include evidence for each pass
-and flag any checks you could not run.
+Read AGENTS.md and the linked Twenty app guides. Describe how users
+will complete the task and flag missing information. Then check what
+Twenty already supports. If the request covers several tasks, suggest
+one useful outcome we can test first. Show me the plan and any layout options.
+Wait for my approval before implementing the plan.
+If the result feels wrong, identify where it differs from the agreed
+steps, revisit that decision and repeat the same test after the fix.
+Use the app quality checklist to review the result. Include evidence
+for each pass and flag any checks you could not run.
 ```
 
 Skills are optional.

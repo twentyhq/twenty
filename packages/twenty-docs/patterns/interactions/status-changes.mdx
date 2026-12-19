@@ -1,0 +1,70 @@
+---
+title: Status changes
+description: Check which record you’re about to edit.
+---
+
+Use the native status field to move a record to the next stage. If the new status removes it from a filtered queue, keep the updated record visible in the panel until the user selects another one or closes it.
+
+<Tabs>
+  <Tab title="Edit">
+    <Frame>
+      <img
+        src="/images/docs/developers/patterns/queue-edit.png"
+        alt="The status menu on the Azur record offers a change from pending to paid."
+      />
+    </Frame>
+  </Tab>
+  <Tab title="After update">
+    <Frame>
+      <img
+        src="/images/docs/developers/patterns/queue-updated.png"
+        alt="Three rows remain. Plume is highlighted while the panel still shows Azur with its updated status."
+      />
+    </Frame>
+  </Tab>
+  <Tab title="Close panel">
+    <Frame>
+      <img
+        src="/images/docs/developers/patterns/queue-after.png"
+        alt="After the panel closes, the status filter and date sort remain above the three remaining records."
+      />
+    </Frame>
+  </Tab>
+  <Tab title="Next record">
+    <Frame>
+      <img
+        src="/images/docs/developers/patterns/queue-next.png"
+        alt="The selected row and the open panel now both show Plume and €310."
+      />
+    </Frame>
+  </Tab>
+</Tabs>
+
+## How it works
+
+Keep the record name and status visible together in the panel. Leave the filter and sort visible in the list. If you offer a next action, make it clear which record it affects.
+
+[defineView](/developers/extend/apps/layout/views) · [ViewFilterOperand](/developers/extend/apps/layout/views#filters)
+
+<Accordion title="Code to adapt">
+Apply this filter to a saved view and let users edit the status in the native record panel.
+
+```ts
+const statusFilter = {
+  universalIdentifier: filterId,
+  fieldMetadataUniversalIdentifier: statusFieldId,
+  operand: ViewFilterOperand.IS,
+  value: [pendingStatus],
+};
+```
+</Accordion>
+
+## Try it
+
+Change a status so the record leaves the queue. If the highlight moves to another row, check which record is still open in the panel. Select the next row and verify that the panel title matches it before editing.
+
+## Related patterns
+
+[List and side panel](/patterns/pages/list-and-side-panel) · [Actionable alert](/patterns/interactions/actionable-alert) · [Grouped list](/patterns/composition/grouped-list)
+
+[Pattern Library · Interactions](/patterns/overview#interactions) · [Back to 03 · Screens and actions](/developers/extend/apps/guides/screens-and-actions)

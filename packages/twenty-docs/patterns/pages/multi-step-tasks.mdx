@@ -1,0 +1,66 @@
+---
+title: Multi-step tasks
+description: Guide people through decisions that depend on earlier choices.
+---
+
+Split a task into steps when an earlier choice determines what people can do next. Keep independent fields together in a [form](/patterns/pages/forms). Use tabs for tasks people can finish in any order.
+
+<Tabs>
+  <Tab title="Upload">
+    <Frame caption="Show the sequence before asking for the first input.">
+      <img
+        src="/images/docs/developers/patterns/multi-step-tasks.png"
+        alt="Upload File is the first of three steps. The file picker lists accepted formats and offers a sample. Match Columns and Validate Data follow."
+      />
+    </Frame>
+  </Tab>
+  <Tab title="Match">
+    <Frame caption="Show a sample value beside each column so people can check the suggested match.">
+      <img
+        src="/images/docs/developers/patterns/multi-step-tasks-match.png"
+        alt="Upload File is complete. Name, Domain Name and City appear beside the matching Twenty fields. Next Step leads to validation."
+      />
+    </Frame>
+  </Tab>
+  <Tab title="Error">
+    <Frame caption="Identify the value that needs attention and explain why.">
+      <img
+        src="/images/docs/developers/patterns/multi-step-tasks-error.png"
+        alt="In Validate Data, a tooltip over the highlighted Harbor Works cell explains that its domain is not a valid URL. The other rows are still visible."
+      />
+    </Frame>
+  </Tab>
+  <Tab title="Review">
+    <Frame caption="Let people correct one value and check the full list before confirming.">
+      <img
+        src="/images/docs/developers/patterns/multi-step-tasks-corrected.png"
+        alt="The corrected domain reads harbor.example.com. All four rows remain in place, the warning is gone and Back and Confirm are still available."
+      />
+    </Frame>
+  </Tab>
+</Tabs>
+
+## Where it fits
+
+To import a CSV, open the object’s list and find the import command in the **⋮** menu. Twenty’s [importer](/user-guide/data-migration/how-tos/import-companies-via-csv) already handles column matching, validation and corrections.
+
+For a sequence that starts with selected records, open a [side panel](/developers/extend/apps/guides/screens-and-actions#side-panels) from a command. Use a [standalone page](/developers/extend/apps/guides/standalone-pages) when the task starts outside a record and needs room for several steps, such as reviewing a table and resolving differences.
+
+## Layout
+
+Keep the steps in one place. On a standalone page, choose `NARROW` for a sequence of questions or `WIDE` for a table people need to review.
+
+- **Name each step after the task.** Show the current step, what’s complete and what comes next. Keep the step names short enough to scan. On a small screen, show the current step’s name and position.
+- **Make it safe to go back.** Keep earlier answers. If an edit invalidates later choices, explain which ones need attention and keep the rest. Warn people before a restart clears their work.
+- **Let people fix one thing at a time.** Show [errors](/user-guide/data-migration/how-tos/fix-import-errors) beside the values that caused them. In a long list, let people isolate the affected rows and return to the full list.
+- **Make the last action explicit.** Show what will change and which items will be skipped. Use a [primary button](/ui/components/input/main-button) that names the action. Prevent a second submission while it runs and [show the outcome](/developers/extend/apps/guides/logic-and-performance) when it finishes.
+
+## Try it
+
+Go back one step, change an answer and continue. Check which answers survive. Introduce one invalid value, correct it and verify that the other rows stay intact. Before submitting, check that you can tell which records will change.
+
+## Related patterns
+
+[Forms](/patterns/pages/forms) · [Field errors](/patterns/interactions/field-errors) · [Status changes](/patterns/interactions/status-changes)
+
+[Pattern Library · Pages](/patterns/overview#pages) · [Back to 03 · Screens and actions](/developers/extend/apps/guides/screens-and-actions)

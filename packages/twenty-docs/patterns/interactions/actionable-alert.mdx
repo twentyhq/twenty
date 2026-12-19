@@ -1,0 +1,69 @@
+---
+title: Actionable alert
+description: Open the records that need attention.
+---
+
+Show an alert when a specific exception needs a response. Put it above the group it affects. Use a page-wide alert only for an issue that concerns the whole page.
+
+<Tabs>
+  <Tab title="Alert">
+    <Frame>
+      <img
+        src="/images/docs/developers/patterns/columns-narrow.png"
+        alt="One centered column contains an alert with a review action and three links under a shared heading."
+      />
+    </Frame>
+  </Tab>
+  <Tab title="Filtered view">
+    <Frame>
+      <img
+        src="/images/docs/developers/patterns/columns-queue.png"
+        alt="The saved view contains only Azur, the one pending payout."
+      />
+    </Frame>
+  </Tab>
+  <Tab title="Resolved">
+    <Frame>
+      <img
+        src="/images/docs/developers/patterns/columns-clear.png"
+        alt="With the last payout confirmed, the alert is gone and the chart and links begin at the same height."
+      />
+    </Frame>
+  </Tab>
+</Tabs>
+
+## How it works
+
+Explain what needs attention and how much is affected. Offer a short action that opens the relevant filtered view. Leave the main navigation available.
+
+[InlineBanner](/ui/components/feedback/inline-banner) · [InlineBanner.Action](/ui/components/feedback/inline-banner)
+
+<Accordion title="Code to adapt">
+Render the banner only while the filtered view has work to review.
+
+```tsx
+<InlineBanner
+  fullWidth
+  status="warning"
+  layout="compact"
+  variant="soft"
+  action={
+    <InlineBanner.Action onClick={() => void openFilteredView()}>
+      {reviewLabel}
+    </InlineBanner.Action>
+  }
+>
+  {alertMessage}
+</InlineBanner>
+```
+</Accordion>
+
+## Try it
+
+Follow the alert and compare the records in the view with the count or amount in the alert. Resolve the last item and return. Check that the alert disappears, the shortcuts keep their order and you can still reach the view.
+
+## Related patterns
+
+[Activity overview](/patterns/pages/activity-overview) · [Navigation hub](/patterns/pages/navigation-hub) · [List and side panel](/patterns/pages/list-and-side-panel)
+
+[Pattern Library · Interactions](/patterns/overview#interactions) · [Back to 03 · Screens and actions](/developers/extend/apps/guides/screens-and-actions)

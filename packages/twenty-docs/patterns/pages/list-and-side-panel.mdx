@@ -1,0 +1,82 @@
+---
+title: List and side panel
+description: Review records without losing your place.
+---
+
+Keep the list visible while people inspect one record at a time. Closing the panel should return them to the same point in the queue.
+
+<Tabs>
+  <Tab title="Side panel">
+    <Frame>
+      <img
+        src="/images/docs/developers/patterns/queue-panel.png"
+        alt="The third row, Azur, is highlighted. Its record opens on the right with an amount of €80."
+      />
+    </Frame>
+  </Tab>
+  <Tab title="Queue">
+    <Frame>
+      <img
+        src="/images/docs/developers/patterns/queue-before.png"
+        alt="A saved view lists four pending records in date order. Azur comes just before Plume."
+      />
+    </Frame>
+  </Tab>
+  <Tab title="After edit">
+    <Frame>
+      <img
+        src="/images/docs/developers/patterns/queue-updated.png"
+        alt="Three rows remain. Plume is highlighted while the panel still shows Azur with its updated status."
+      />
+    </Frame>
+  </Tab>
+  <Tab title="Next record">
+    <Frame>
+      <img
+        src="/images/docs/developers/patterns/queue-next.png"
+        alt="The selected row and the open panel now both show Plume and €310."
+      />
+    </Frame>
+  </Tab>
+</Tabs>
+
+## Where it fits
+
+Start with a [saved view](/developers/extend/apps/guides/screens-and-actions#record-index-and-views) and open records in Twenty’s [side panel](/developers/extend/apps/guides/screens-and-actions#side-panels). If a standalone page already shows a [record table](/developers/extend/apps/layout/page-layouts#record-table-widgets), use the same record panel for details.
+
+## Layout
+
+Choose a filter that defines the queue and a sort order that makes the next record easy to find. Show the identifying field first. Keep longer details in the panel.
+
+[defineView](/developers/extend/apps/layout/views) · [ViewFilterOperand](/developers/extend/apps/layout/views#filters)
+
+<Accordion title="Code to adapt">
+Apply these options to a view definition with your own field identifiers and status value.
+
+```ts
+const viewOptions = {
+  type: ViewType.TABLE,
+  filters: [{
+    universalIdentifier: filterId,
+    fieldMetadataUniversalIdentifier: statusFieldId,
+    operand: ViewFilterOperand.IS,
+    value: [pendingStatus],
+  }],
+  sorts: [{
+    universalIdentifier: sortId,
+    fieldMetadataUniversalIdentifier: dateFieldId,
+    direction: ViewSortDirection.ASC,
+  }],
+} as const;
+```
+</Accordion>
+
+## Try it
+
+Open a record midway through a filtered list. Edit it so it leaves the view, then close the panel. Check that the filter and sort still apply and you can open the next record without starting over.
+
+## Related patterns
+
+[Data lists](/patterns/pages/data-lists) · [Status changes](/patterns/interactions/status-changes) · [Actionable alert](/patterns/interactions/actionable-alert)
+
+[Pattern Library · Pages](/patterns/overview#pages) · [Back to 03 · Screens and actions](/developers/extend/apps/guides/screens-and-actions)

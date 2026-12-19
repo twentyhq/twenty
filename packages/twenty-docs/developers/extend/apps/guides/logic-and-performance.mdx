@@ -1,19 +1,19 @@
 ---
-title: Logic and performance
-description: Decide what can finish inline, what to batch, and when to queue work that can resume after a failure.
+title: Run actions
+sidebarTitle: 03.2 · Run actions
+description: Choose when to run work, how to track it and how to recover after an interruption.
 ---
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
+Start with the action you identified when [mapping the task](/developers/extend/apps/guides/user-interface#map-the-task).
+Decide whether the user can continue while the work runs.
+
 ## Choose how to run the work
 
-Start with what the caller needs to do next. A form that previews a price needs
-the result before the user can continue. A command that imports a mailbox can
-return as soon as the first page is queued.
-
-Batch work before splitting it into jobs. If one bulk mutation can update 100
-records, queuing 100 separate writes adds 100 function runs and still costs
-100 API requests.
+- **Wait for a result** when the next step depends on it. Otherwise, queue the work and show its status.
+- **Choose one trigger per change.** Check whether a [workflow](/developers/extend/apps/logic/workflows) already handles the event before adding a record event handler.
+- **Batch reads and writes** before splitting the work into jobs. Check how many records the provider accepts per request.
 
 | What the app needs | Recommended approach |
 | --- | --- |
@@ -25,18 +25,19 @@ records, queuing 100 separate writes adds 100 function runs and still costs
 | Independent calls to a rate-limited provider | Prefer its batch endpoint. If it only takes one record at a time, pace jobs with a [limiter](/developers/extend/apps/logic/background-jobs#pace-runs-with-a-limiter). |
 | A recurring sync across many installs | Set `spreadMs` and let the next run pick up missed work. Check [Scaling across workspaces](/developers/extend/apps/getting-started/good-practices) for shared limits. |
 
+## Respect the user’s permissions
+
+Use the [default client](/developers/extend/apps/logic/logic-functions#whose-access-a-call-uses)
+for user actions so both the member’s permissions and the app’s role apply.
+Respect access denials and check the selection again on the server.
+
 ## Track a bulk action
 
-When a user [selects companies to enrich](/developers/extend/apps/guides/user-interface#show-the-outcome-of-a-bulk-action),
-send the selection to one authenticated route. Validate it and
-[page through the matching companies](/developers/extend/apps/logic/background-jobs#fan-out-per-record)
-under the caller's permissions. Return a run ID once the queue accepts the work.
+If an update removes records from the active view, [check what stays selected](/patterns/interactions/status-changes) before offering the next action.
 
-For a single job, read its [status](/developers/extend/apps/logic/background-jobs#poll-jobs).
-For a run with many jobs, keep an outcome per `(runId, companyId)` so a retry
-updates the same entry. If users need to review failures later, store these
-as [related records](/developers/extend/apps/guides/designing-your-app#choose-where-the-data-lives)
-and offer a view filtered to failed entries.
+1. **Check the selection.** Limit the [command](/developers/extend/apps/guides/screens-and-actions#commands) to supported record types. Use [`useSelectedRecordsFilter()`](/developers/extend/apps/layout/front-components#select-all) to respect **Select all** and unchecked rows. Stop if the filter is `null`. An empty filter could match every record.
+2. **Start the run.** Send the selection to one authenticated route. Validate it and [page through matching records](/developers/extend/apps/logic/background-jobs#fan-out-per-record) with the caller's permissions. Return a run ID once the queue accepts the work.
+3. **Track each result.** For one job, read its [status](/developers/extend/apps/logic/background-jobs#poll-jobs). For multiple jobs, store one outcome per `(runId, recordId)` so retries update the same entry. If users need to revisit failures, store the results as [related records](/developers/extend/apps/guides/user-interface#define-the-data-model) and add a filtered view.
 
 Show completion only when pagination has finished and every item has a known
 outcome. Use [`onJobFailure`](/developers/extend/apps/logic/background-jobs#react-when-a-job-fails-for-good)
@@ -44,12 +45,70 @@ to record terminal failures. Delivery is best effort, so reconcile stuck items
 with job statuses and saved results. A missing job can have expired. Keep its
 outcome unknown until you can verify it.
 
-## Queue enrichment after a bulk edit
+<Accordion title="Code · Show the status of an enrichment run">
 
-Suppose your app looks up company details when a domain changes. The provider
-accepts one domain per call and allows ten calls per minute per workspace.
-Use the universal identifier of your app's enrichment function for
-`ENRICH_COMPANY`. It receives `{ companyId }` and reads the current domain.
+Disable the submit button while the request is pending. Show **Queued**
+when the server accepts the work. Keep the result available after the
+panel closes. Pass the state of the whole run to this component.
+
+```tsx
+import { useTranslate } from 'twenty-sdk/front-component';
+import { Callout } from 'twenty-ui/components/feedback';
+import { Status } from 'twenty-ui/primitives/data-display';
+
+type EnrichmentResultProps = {
+  state: 'queued' | 'running' | 'completed' | 'failed';
+  onReview: () => void;
+};
+
+export const EnrichmentResult = ({ state, onReview }: EnrichmentResultProps) => {
+  const { t } = useTranslate();
+
+  if (state === 'failed') {
+    return (
+      <Callout
+        role="alert"
+        status="error"
+        title={t('Enrichment stopped')}
+        description={t('Review the affected companies before retrying.')}
+        action={
+          <Callout.Action onClick={onReview}>
+            {t('Review companies')}
+          </Callout.Action>
+        }
+      />
+    );
+  }
+
+  return (
+    <div role="status">
+      {state === 'completed' ? (
+        <Status color="green">{t('Enrichment complete')}</Status>
+      ) : (
+        <Status color="blue" loading={state === 'running'}>
+          {state === 'queued' ? t('Queued') : t('Enriching companies')}
+        </Status>
+      )}
+    </div>
+  );
+};
+```
+
+</Accordion>
+
+## Queue jobs after a bulk edit {#queue-enrichment-after-a-bulk-edit}
+
+Watch only the fields that should trigger the operation. If the worker
+reads the latest values, queue one job per distinct record in the batch.
+Keep the fields it writes out of the trigger to avoid a loop.
+
+<Accordion title="Code · Queue enrichment after a bulk edit">
+
+Use this example when a domain change should trigger a company lookup.
+Replace `ENRICH_COMPANY` with your worker’s universal identifier. Have the
+worker read the current domain using the `{ companyId }` payload. Adjust
+the limiter to match your provider. This example assumes one domain per
+call and ten calls per minute per workspace.
 
 ```ts src/logic-functions/queue-company-enrichment.ts
 import {
@@ -97,22 +156,33 @@ export default defineLogicFunction({
 });
 ```
 
-Each trigger batch holds 1–200 events. One job per distinct company fits in a
-single `enqueueJobs` call. Writing the enrichment fields leaves the watched
-domain untouched, so the app avoids triggering itself. A later domain change
-gets a new event ID and can schedule a fresh lookup.
+Keep one job per distinct company so a batch of 1–200 events fits in
+one `enqueueJobs` call. Write the enrichment results without changing the
+watched domain. Use the event ID so a later domain change can trigger a
+fresh lookup.
+
+</Accordion>
 
 ## Make retries safe
 
 - **Handle a throttled provider.** A limiter spaces the initial runs within a workspace. Retries can still hit a `429`. Throw [`RetryableLogicFunctionError`](/developers/extend/apps/logic/background-jobs#retry-a-transient-failure) for transient failures and set a finite `retryLimit`. Ordinary errors end the run.
-- **Expect partial success.** A [job ID](/developers/extend/apps/logic/background-jobs#choose-your-own-job-id) prevents duplicate enqueueing only while the queue retains it. Make the worker safe to replay. Update the existing company, skip a stale result if the domain changed during the lookup, and use an idempotency key for external writes.
+- **Expect partial success.** A [job ID](/developers/extend/apps/logic/background-jobs#choose-your-own-job-id) prevents duplicate enqueueing only while the queue retains it. Make the worker safe to replay. Update the existing record, discard stale results if the input changed during processing and use an idempotency key for external writes.
 
-## Verify the result
+Resume from the last confirmed result after an interruption. Keep a record
+of completed and failed items so users can review them after leaving the screen.
 
-In a test workspace, change 201 company domains and compare the affected IDs
-with the completed updates. Change an unrelated field and check that no
-lookup runs. Simulate a `429` and a failure after a write. Verify that retries
-stop at the configured limit and replaying the work leaves one result per
-company. Record the evidence in the [app quality checklist](/developers/extend/apps/guides/checklist#logic-and-performance).
+## Checklist {#verify-the-result}
+
+Run the checks that apply to your action.
+
+- [ ] Run the action with limited permissions. Verify that restricted records and any unchecked rows stay unchanged.
+- [ ] Leave the screen while work is queued. Return and check that users can distinguish queued work from a completed run.
+- [ ] Make one item fail. Verify that users can find the affected record and the outcome of the other items.
+- [ ] Interrupt the run and resume it. Check for missing results and duplicate writes.
+- [ ] Compare run time, batch size and request rate with the limits of the installed Twenty version and each external service.
+
+If your app has screens, [choose a home page](/developers/extend/apps/guides/screens-and-actions#choose-a-home-page).
+
+Next, [test the experience](/developers/extend/apps/guides/review).
 
 <PageBanner illustration="card-page-logic-functions" />

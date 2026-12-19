@@ -1,0 +1,81 @@
+---
+title: Two columns
+description: Keep context and actions side by side.
+---
+
+Use two columns when people need to consult one group while acting on another. Choose a narrow column for steps they complete in sequence.
+
+<Tabs>
+  <Tab title="Laptop">
+    <Frame>
+      <img
+        src="/images/docs/developers/patterns/columns-1024.png"
+        alt="The chart and the column of quick links still fit side by side beneath the alert."
+      />
+    </Frame>
+  </Tab>
+  <Tab title="Desktop">
+    <Frame>
+      <img
+        src="/images/docs/developers/patterns/columns-1260.png"
+        alt="An alert spans a November chart on the left and quick links, search and recent records on the right."
+      />
+    </Frame>
+  </Tab>
+  <Tab title="Tablet">
+    <Frame>
+      <img
+        src="/images/docs/developers/patterns/columns-820.png"
+        alt="At tablet width the chart appears above quick links and search."
+      />
+    </Frame>
+  </Tab>
+  <Tab title="Mobile">
+    <Frame>
+      <img
+        src="/images/docs/developers/patterns/columns-390.png"
+        alt="The alert comes first on mobile, followed by the chart and navigation in one column."
+        width="320"
+      />
+    </Frame>
+  </Tab>
+</Tabs>
+
+## Layout
+
+Choose `WIDE` for the page. In a single front component, give the main group more space and align both headings. Let the columns wrap as soon as either group becomes hard to read. Separate them with space.
+
+[Section](/ui/components/layout/section) · [LineChart](/ui/components/charts/line-chart) · [SearchInput](/ui/components/input/search-input) · [ListItemButton](/ui/components/navigation/list-item-button)
+
+<Accordion title="Code to adapt">
+Use spacing from the workspace theme. Adjust the flex sizes to fit the actual content.
+
+```tsx
+<div
+  style={{
+    display: 'flex',
+    flexWrap: 'wrap',
+    alignItems: 'flex-start',
+    columnGap: spacing[12],
+    rowGap: spacing[8],
+  }}
+>
+  <div style={{ flex: '7 1 392px', minWidth: 'min(100%, 320px)' }}>
+    {summary}
+  </div>
+  <div style={{ flex: '5 1 280px', minWidth: 'min(100%, 280px)' }}>
+    {shortcuts}
+  </div>
+</div>
+```
+</Accordion>
+
+## Try it
+
+Open the sidebar and narrow the window until the columns stack. Tab through both groups and check that focus follows the reading order. Change a filter in one group and verify that only the content it controls updates.
+
+## Related patterns
+
+[Editor with a preview](/patterns/pages/editor-with-preview) · [Widget grid](/patterns/pages/widget-grid) · [Activity overview](/patterns/pages/activity-overview) · [Quick links](/patterns/composition/quick-links)
+
+[Pattern Library · Composition](/patterns/overview#composition) · [Back to 03 · Screens and actions](/developers/extend/apps/guides/screens-and-actions)

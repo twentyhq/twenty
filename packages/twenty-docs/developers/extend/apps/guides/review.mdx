@@ -1,0 +1,50 @@
+---
+title: Test the experience
+sidebarTitle: 04 · Test the experience
+description: Watch someone complete the task in Twenty and use the first point of difficulty to decide what to change.
+---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+Return to the [outcome you defined in 01](/developers/extend/apps/guides/designing-your-app#define-success).
+In a test workspace, ask someone to start the task where they normally would.
+Watch for the first time they hesitate, go back or leave the app.
+
+## Test the task in context {#try-the-task}
+
+1. **Prepare realistic sample data.** Include records the action should change and others it should leave untouched. Note their starting values.
+2. **Try each role.** Include a member with limited access. Let the user finish without telling them what to do next. Reload and compare the actual changes with the expected result.
+3. **Vary the conditions.** Try a large screen and a narrow window, long labels, missing values and light and dark themes. Complete the task using only the keyboard.
+4. **Check recovery.** Simulate a slow response, an empty result and a failure. Check that users can tell what happened and continue without losing their work.
+
+For a lookup, ask the user to find a specific set of records without
+naming the view or filters. Compare their list with the expected result.
+Check for missing records and for records that should have been excluded.
+
+For an automation, trigger the work and check its effect on the data.
+Record the starting conditions, steps and results so someone else can repeat the test.
+
+## Decide where to go back {#fix-problems-and-check-again}
+
+| First problem you observe | Where to go back |
+| --- | --- |
+| The user expects a different outcome. | [01 · Understand the need](/developers/extend/apps/guides/designing-your-app#checklist) — Revise the brief and the success criteria. |
+| A step is missing or happens too late. | [02 · Define the user journey](/developers/extend/apps/guides/user-interface#map-the-task) — Add the missing step or change the order. |
+| The user looks elsewhere for the action or keeps switching screens. | [03 · Choose a screen or action](/developers/extend/apps/guides/screens-and-actions#choose-the-right-surface) — Put the action where the user looked for it. Show the values they compare side by side. |
+| The user finds the screen but can’t tell what to do, or the action has the wrong effect. | [03 · Show what an action does](/developers/extend/apps/guides/screens-and-actions#show-what-an-action-does) — Check whether the user can spot the next action. Compare the result on screen with the saved record. If the record is wrong, check [how the action runs](/developers/extend/apps/guides/logic-and-performance). |
+
+Fix the first problem, then repeat the test with the same data and permissions.
+If another task belongs in this release, [return to 02 to map it](/developers/extend/apps/guides/user-interface#map-the-task).
+Reuse what works and make sure earlier tasks still succeed.
+
+## Checklist
+
+- [ ] Watch the user attempt the task without hints. Note the first point where they hesitate or need help.
+- [ ] Compare the result in Twenty with the brief. For an automation, check which records changed after the trigger.
+- [ ] Record the role, starting data, steps and observed result so someone else can repeat the test.
+- [ ] Repeat each failed test after the fix with the same starting data and permissions.
+- [ ] Rerun earlier tasks that use the same records or actions. Check that their results still match the brief.
+
+Once every planned task passes, run the [final checklist](/developers/extend/apps/guides/checklist).
+
+<PageBanner illustration="card-page-testing" />
