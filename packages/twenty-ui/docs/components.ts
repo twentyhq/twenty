@@ -53,6 +53,7 @@ import { ICON_PROP_DESCRIPTIONS } from './iconPropDescriptions';
 import { ICONS_PROVIDER_PROP_DESCRIPTIONS } from './iconsProviderPropDescriptions';
 import { ILLUSTRATION_ICON_WRAPPER_PROP_DESCRIPTIONS } from './illustrationIconWrapperPropDescriptions';
 import { THINKING_ORBIT_LOADER_ICON_PROP_DESCRIPTIONS } from './thinkingOrbitLoaderIconPropDescriptions';
+import { ICON_CHEVRON_EXPAND_PROP_DESCRIPTIONS } from './iconChevronExpandPropDescriptions';
 import { COMPONENT_STORYBOOK_LAYOUT_PROP_DESCRIPTIONS } from './componentStorybookLayoutPropDescriptions';
 import { GROUPED_CATALOG_PROP_DESCRIPTIONS } from './groupedCatalogPropDescriptions';
 import { COLLAPSIBLE_PART_PROP_DESCRIPTIONS } from './collapsiblePropDescriptions';
@@ -1321,6 +1322,13 @@ export const DOCUMENTED_COMPONENTS = [
     entryPoint: 'twenty-ui/icon',
     slug: 'icon/thinking-orbit-loader-icon',
     propDescriptions: THINKING_ORBIT_LOADER_ICON_PROP_DESCRIPTIONS,
+  },
+  {
+    name: 'IconChevronExpand',
+    source: 'icon/components/IconChevronExpand.tsx',
+    entryPoint: 'twenty-ui/icon',
+    slug: 'icon/icon-chevron-expand',
+    propDescriptions: ICON_CHEVRON_EXPAND_PROP_DESCRIPTIONS,
   },
   {
     name: 'ComponentStorybookLayout',
