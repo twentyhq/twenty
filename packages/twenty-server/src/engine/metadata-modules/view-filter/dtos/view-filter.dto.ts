@@ -46,4 +46,7 @@ export class ViewFilterDTO {
 
   @Field()
   updatedAt: Date;
+
+  @Field(() => Boolean, { nullable: false })
+  isActive: boolean;
 }

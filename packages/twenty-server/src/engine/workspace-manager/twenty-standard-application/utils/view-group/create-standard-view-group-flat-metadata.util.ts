@@ -69,5 +69,7 @@ export const createStandardViewGroupFlatMetadata = <
     createdAt: now,
     updatedAt: now,
     deletedAt: null,
+    isActive: true,
+    overrides: null,
   };
 };

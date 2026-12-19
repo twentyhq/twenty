@@ -4666,6 +4666,7 @@ export interface ViewFilter {
     createdAt: Scalars['DateTime']
     fieldMetadataId: Scalars['UUID']
     id: Scalars['UUID']
+    isActive: Scalars['Boolean']
     operand: ViewFilterOperand
     positionInViewFilterGroup?: Scalars['Float']
     relationTargetFieldMetadataId?: Scalars['UUID']
@@ -4681,6 +4682,7 @@ export interface ViewFilter {
 export interface ViewFilterGroup {
     createdAt: Scalars['DateTime']
     id: Scalars['UUID']
+    isActive: Scalars['Boolean']
     logicalOperator: ViewFilterGroupLogicalOperator
     parentViewFilterGroupId?: Scalars['UUID']
     positionInViewFilterGroup?: Scalars['Float']
@@ -4698,6 +4700,7 @@ export interface ViewGroup {
     createdAt: Scalars['DateTime']
     fieldValue: Scalars['String']
     id: Scalars['UUID']
+    isActive: Scalars['Boolean']
     isVisible: Scalars['Boolean']
     position: Scalars['Float']
     updatedAt: Scalars['DateTime']
@@ -4717,6 +4720,7 @@ export interface ViewSort {
     direction: ViewSortDirection
     fieldMetadataId: Scalars['UUID']
     id: Scalars['UUID']
+    isActive: Scalars['Boolean']
     relationTargetFieldMetadataId?: Scalars['UUID']
     subFieldName?: Scalars['String']
     updatedAt: Scalars['DateTime']
@@ -10381,6 +10385,7 @@ export interface ViewFilterGenqlSelection{
     createdAt?: boolean | number
     fieldMetadataId?: boolean | number
     id?: boolean | number
+    isActive?: boolean | number
     operand?: boolean | number
     positionInViewFilterGroup?: boolean | number
     relationTargetFieldMetadataId?: boolean | number
@@ -10397,6 +10402,7 @@ export interface ViewFilterGenqlSelection{
 export interface ViewFilterGroupGenqlSelection{
     createdAt?: boolean | number
     id?: boolean | number
+    isActive?: boolean | number
     logicalOperator?: boolean | number
     parentViewFilterGroupId?: boolean | number
     positionInViewFilterGroup?: boolean | number
@@ -10411,6 +10417,7 @@ export interface ViewGroupGenqlSelection{
     createdAt?: boolean | number
     fieldValue?: boolean | number
     id?: boolean | number
+    isActive?: boolean | number
     isVisible?: boolean | number
     position?: boolean | number
     updatedAt?: boolean | number
@@ -10425,6 +10432,7 @@ export interface ViewSortGenqlSelection{
     direction?: boolean | number
     fieldMetadataId?: boolean | number
     id?: boolean | number
+    isActive?: boolean | number
     relationTargetFieldMetadataId?: boolean | number
     subFieldName?: boolean | number
     updatedAt?: boolean | number
