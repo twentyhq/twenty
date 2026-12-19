@@ -4,7 +4,7 @@ import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { harnessDigest } from '../../.claude/hillclimb/_shared/harness.mjs';
-import { digest, readJson, writeJson } from './files.mjs';
+import { RunError, digest, readJson, writeJson } from './files.mjs';
 import { describeCases, positiveInteger } from './plan.mjs';
 import {
   prepareSandbox,
@@ -20,7 +20,7 @@ const flowRoot = '.claude/hillclimb';
 
 export function approvedHarness() {
   if (realpathSync(process.cwd()) !== repoDir)
-    throw new Error('Run from repository root');
+    throw new RunError('Run from repository root');
   const paths = [
     ...readdirSync(toolDir)
       .filter((name) => name.endsWith('.mjs'))
@@ -57,7 +57,7 @@ export function inspect({ suitePath, serverDir }) {
 export function verifyEnvironment(plan, runDir, serverDir) {
   const harness = approvedHarness();
   if (plan.harnessSha !== harness.sha)
-    throw new Error('Harness approval is stale');
+    throw new RunError('Harness approval is stale');
   if (!plan.synthetic) {
     const { snapshotSha, skillsSha } = verifySnapshot({
       runDir,
@@ -68,7 +68,7 @@ export function verifyEnvironment(plan, runDir, serverDir) {
       plan.skillsSha !== skillsSha ||
       plan.buildSha !== serverBuildDigest(serverDir)
     ) {
-      throw new Error('Build or snapshot mismatch');
+      throw new RunError('Build or snapshot mismatch');
     }
   }
   return harness;
@@ -84,9 +84,11 @@ export async function prepare({ runDir, config, synthetic, signal }) {
   };
   if (!synthetic) {
     if (Object.keys(identity).some((key) => identity[key] !== config[key]))
-      throw new Error('Review the harness, build and suite before preparation');
+      throw new RunError(
+        'Review the harness, build and suite before preparation',
+      );
     if (!/^[a-f0-9]{40}$/.test(config.applicationSha))
-      throw new Error('Expected full application SHA');
+      throw new RunError('Expected full application SHA');
   }
   const settings = synthetic
     ? {
@@ -106,12 +108,12 @@ export async function prepare({ runDir, config, synthetic, signal }) {
     ) ||
     !/^(baseline|v[1-9]\d*)$/.test(variant)
   )
-    throw new Error('Invalid model, judge or variant');
+    throw new RunError('Invalid model, judge or variant');
   const timeoutS = positiveInteger(settings.timeoutS, 'timeout');
   const maxAttempts = positiveInteger(settings.maxAttempts, 'attempt budget');
   const maxJobs = positiveInteger(settings.maxJobs, 'worker budget');
   if (timeoutS > 2147483 || maxAttempts < inputs.length)
-    throw new Error('Invalid run limits');
+    throw new RunError('Invalid run limits');
   mkdirSync(runDir, { mode: 0o700 });
   const snapshot = synthetic
     ? { snapshotSha: 'fixture', skillsSha: 'fixture' }

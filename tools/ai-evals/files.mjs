@@ -14,6 +14,9 @@ import {
 } from 'node:fs';
 import { dirname, isAbsolute, join, resolve } from 'node:path';
 
+// Only fixed messages may cross the boundary into a public job log.
+export class RunError extends Error {}
+
 export const digest = (value) =>
   createHash('sha256').update(JSON.stringify(value)).digest('hex');
 
@@ -115,12 +118,15 @@ export const writeJson = (root, path, value) =>
   writeText(root, path, JSON.stringify(value) + '\n');
 
 export async function withLock(root, name, callback) {
-  const path = filePath(root, [name + '.lock'], true);
+  const [leaf, ...rest] = components([name + '.lock']);
+  if (rest.length) throw new Error('Invalid lock name');
+  checkDirectory(root);
+  const path = join(root, leaf);
   try {
     mkdirSync(path, { mode: 0o700 });
   } catch (error) {
     if (error.code === 'EEXIST')
-      throw new Error('Another writer holds the lock');
+      throw new RunError('Another writer holds the lock');
     throw error;
   }
   try {

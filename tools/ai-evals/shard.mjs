@@ -5,10 +5,10 @@ import { closeSync, openSync } from 'node:fs';
 import { join } from 'node:path';
 
 import {
+  RunError,
   exists,
   privateDir,
   readJson,
-  readLines,
   withLock,
   writeJson,
 } from './files.mjs';
@@ -59,25 +59,17 @@ export async function runShard({
     if (exists(root, 'identity.json')) {
       const identity = readJson(root, 'identity.json');
       if (identity.hash !== plan.hash || identity.shard !== shard)
-        throw new Error('Wrong shard identity');
+        throw new RunError('Wrong shard identity');
     } else {
       if (exists(root, 'attempts') || exists(root, plan.variant))
-        throw new Error('Unidentified shard');
+        throw new RunError('Unidentified shard');
       writeJson(root, 'identity.json', { hash: plan.hash, shard });
     }
     const journal = openJournal(root, plan, shard);
-    const previous = plan.variant + '/results.jsonl';
-    if (
-      exists(root, previous) &&
-      readLines(root, previous).length > journal.completed
-    )
-      throw new Error('Lost checkpoint');
-    if (exists(root, 'complete.json') && journal.missing)
-      throw new Error('Completed shard lost an attempt');
     journal.project();
     if (!journal.missing) return;
     if (journal.failed && !retryErrors)
-      throw new Error('Manual retry required');
+      throw new RunError('Manual retry required');
     journal.checkBudget();
     writeJson(root, '_state.json', {
       harness_sha: plan.harnessSha,
@@ -102,6 +94,6 @@ export async function runShard({
     }
     const saved = openJournal(root, plan, shard);
     saved.project();
-    if (code !== 0 || saved.missing) throw new Error('Incomplete shard');
+    if (code !== 0 || saved.missing) throw new RunError('Incomplete shard');
   });
 }

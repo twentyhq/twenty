@@ -1,7 +1,10 @@
 import { randomUUID } from 'node:crypto';
 import { readdirSync } from 'node:fs';
 import {
+  RunError,
   digest,
+  exists,
+  readLines,
   privateDir,
   readJson,
   writeJson,
@@ -32,15 +35,20 @@ export function openJournal(root, plan, shard) {
       entry.hash !== plan.hash ||
       !expected.has(slot)
     )
-      throw new Error('Incompatible attempt');
+      throw new RunError('Incompatible attempt');
     if (entry.row) {
       if (results.has(slot) || key(entry.row.prompt_id, entry.row.rep) !== slot)
-        throw new Error('Duplicate or mismatched score');
+        throw new RunError('Duplicate or mismatched score');
       results.set(slot, entry);
     } else if (entry.error) {
+      if (
+        entry.error.attempt_id !== entry.attempt_id ||
+        key(entry.error.prompt_id, entry.error.rep) !== slot
+      )
+        throw new RunError('Mismatched error attempt');
       errors.push(entry.error);
     } else
-      throw new Error(
+      throw new RunError(
         'Uncertain attempt. Reconcile the private ledger before resuming.',
       );
   }
@@ -62,12 +70,12 @@ export function openJournal(root, plan, shard) {
     },
     checkBudget() {
       if (errors.length + slots.length > allowance)
-        throw new Error('Shard attempt budget exceeded');
+        throw new RunError('Shard attempt budget exceeded');
     },
     begin(prompt_id, rep) {
       const slot = key(prompt_id, rep);
       if (!expected.has(slot) || results.has(slot) || current)
-        throw new Error('Attempt already started or outside plan');
+        throw new RunError('Attempt already started or outside plan');
       this.checkBudget();
       current = { hash: plan.hash, prompt_id, rep, attempt_id: randomUUID() };
       save(current);
@@ -84,7 +92,7 @@ export function openJournal(root, plan, shard) {
       current = null;
     },
     failure(error) {
-      if (!current) throw new Error('No active attempt');
+      if (!current) throw new RunError('No active attempt');
       const record = { ...error, attempt_id: current.attempt_id };
       save({ ...current, error: record });
       errors.push(record);
@@ -98,7 +106,7 @@ export function openJournal(root, plan, shard) {
         if (!results.has(slot)) continue;
         const { row, trace, output } = results.get(slot);
         if (!Array.isArray(trace) || typeof output !== 'string')
-          throw new Error('Incomplete staged result');
+          throw new RunError('Incomplete staged result');
         rows.push(row);
         evidence.push(
           digest([
@@ -108,6 +116,35 @@ export function openJournal(root, plan, shard) {
             variant === 'baseline' && row.rep === 0 ? output : null,
           ]),
         );
+      }
+      const receipt = {
+        hash: plan.hash,
+        shard,
+        evidenceDigest: digest(evidence),
+        resultsDigest: digest(rows),
+        errorsDigest: digest(errors),
+      };
+      if (
+        exists(root, 'complete.json') &&
+        (this.missing ||
+          digest(readJson(root, 'complete.json')) !== digest(receipt))
+      ) {
+        throw new RunError('Completed shard ledger changed');
+      }
+      // A partial recovery may add rows, but must never erase previous charges or scores.
+      for (const [file, entries] of [
+        ['results.jsonl', rows],
+        ['errors.jsonl', errors],
+      ]) {
+        const path = variant + '/' + file;
+        if (!exists(root, path)) continue;
+        const remaining = new Set(entries.map(digest));
+        for (const prior of readLines(root, path)) {
+          if (!remaining.delete(digest(prior)))
+            throw new RunError('Missing or conflicting checkpoint');
+        }
+      }
+      for (const { row, trace, output } of results.values()) {
         writeJson(
           root,
           variant + '/traces/' + row.prompt_id + '_rep' + row.rep + '.json',
@@ -118,14 +155,8 @@ export function openJournal(root, plan, shard) {
       }
       writeText(root, variant + '/results.jsonl', lines(rows));
       writeText(root, variant + '/errors.jsonl', lines(errors));
-      if (!this.missing)
-        writeJson(root, 'complete.json', {
-          hash: plan.hash,
-          shard,
-          evidenceDigest: digest(evidence),
-          resultsDigest: digest(rows),
-          errorsDigest: digest(errors),
-        });
+      if (!this.missing && !exists(root, 'complete.json'))
+        writeJson(root, 'complete.json', receipt);
     },
   };
 }

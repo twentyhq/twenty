@@ -21,7 +21,7 @@ import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 
-import { privateDir, readJson } from './files.mjs';
+import { RunError, privateDir, readJson } from './files.mjs';
 import {
   assertFreePort,
   createTargets,
@@ -56,7 +56,7 @@ function hashTree(path, hash = createHash('sha256')) {
       .update('\0')
       .update(readFileSync(path));
   } else {
-    throw new Error('Expected private seed files without links');
+    throw new RunError('Expected private seed files without links');
   }
   return hash;
 }
@@ -87,13 +87,13 @@ function readSkills(serverDir) {
   }
   visit(tree);
   if (!skills.size)
-    throw new Error('No standard skills found in server checkout');
+    throw new RunError('No standard skills found in server checkout');
   return skills;
 }
 
 export function serverBuildDigest(serverDir) {
   if (existsSync(join(serverDir, '.env')))
-    throw new Error('Use a clean server build without .env');
+    throw new RunError('Use a clean server build without .env');
   const hash = hashTree(join(serverDir, 'dist'));
   hashTree(join(serverDir, 'package.json'), hash);
   return hashTree(join(serverDir, '../../yarn.lock'), hash).digest('hex');
@@ -136,11 +136,11 @@ async function waitFor(child, ready, signal, timeout = 30_000) {
   while (Date.now() < until) {
     signal.throwIfAborted();
     if (child.exitCode !== null || child.signalCode)
-      throw new Error('Sandbox process exited');
+      throw new RunError('Sandbox process exited');
     if (await ready()) return;
     await sleep(200, undefined, { signal });
   }
-  throw new Error('Sandbox readiness timed out');
+  throw new RunError('Sandbox readiness timed out');
 }
 
 export async function startServices(
@@ -196,7 +196,9 @@ export async function startServices(
           signal: AbortSignal.any([stopped, AbortSignal.timeout(900_000)]),
         });
         if (code !== 0)
-          throw new Error('Seed preparation failed, see private sandbox log');
+          throw new RunError(
+            'Seed preparation failed, see private sandbox log',
+          );
       } finally {
         await stop(child);
       }
@@ -276,7 +278,7 @@ export async function startServices(
           .split(/\r?\n/)
           .includes(`process_id:${redis.pid}`)
       ) {
-        throw new Error('Unexpected service owner');
+        throw new RunError('Unexpected service owner');
       }
     };
     const stopApp = async () => {
@@ -297,7 +299,7 @@ export async function startServices(
     const start = async () => {
       guard();
       if (app || existsSync(join(env.EVAL_SERVER_DIR, '.env')))
-        throw new Error('Unsafe app target');
+        throw new RunError('Unsafe app target');
       await assertFreePort(env.NODE_PORT);
       const appEnv = { ...env };
       if (!preparing && process.env.OPENAI_API_KEY)
@@ -307,7 +309,7 @@ export async function startServices(
     };
     const check = async () => {
       if (!app || app.exitCode !== null || app.signalCode || !(await ready())) {
-        throw new Error('Twenty server or AI queue worker unavailable');
+        throw new RunError('Twenty server or AI queue worker unavailable');
       }
     };
     const reset = async () => {
@@ -357,7 +359,7 @@ async function createSandbox(options, preparing) {
       : join(runDir, 'inputs/apple.dump');
     if (seed) {
       if (!lstatSync(seed).isFile())
-        throw new Error('Expected a regular PostgreSQL dump file');
+        throw new RunError('Expected a regular PostgreSQL dump file');
       call('pg_restore', [
         '--exit-on-error',
         '--no-owner',
@@ -390,13 +392,13 @@ async function createSandbox(options, preparing) {
       AND EXISTS (SELECT 1 FROM core.workspace WHERE id='20202020-1c25-4d02-bf25-6aeccf7ea419');`,
       database,
     );
-    if (fixture !== 't') throw new Error('Missing seeded Apple workspace');
+    if (fixture !== 't') throw new RunError('Missing seeded Apple workspace');
     // The seeded skill rows must match the evaluated build, including for a reused snapshot.
     const skills = readSkills(env.EVAL_SERVER_DIR);
     const changes = ['BEGIN;', 'DELETE FROM core."signingKey";'];
     for (const [name, content] of skills) {
       if (!/^[a-z-]+$/.test(name) || content.includes('$skill$'))
-        throw new Error('Unsafe skill literal');
+        throw new RunError('Unsafe skill literal');
       changes.push(`UPDATE core.skill SET content=$skill$${content}$skill$
         WHERE name='${name}' AND "isActive" AND overrides IS NULL;`);
     }
@@ -411,13 +413,13 @@ async function createSandbox(options, preparing) {
         name + '|' + createHash('md5').update(text).digest('hex'),
     );
     if (actual.split('\n').sort().join('\n') !== expected.sort().join('\n')) {
-      throw new Error('Seeded skills do not match the evaluated build');
+      throw new RunError('Seeded skills do not match the evaluated build');
     }
     if (preparing) {
       await command([
         '--input-type=module',
         '-e',
-        `import { makeTemplate } from '${TWENTY}'; await makeTemplate()`,
+        `import { makeTemplate } from ${JSON.stringify(TWENTY.href)}; await makeTemplate()`,
       ]);
       sql('DELETE FROM core."signingKey";', env.EVAL_TEMPLATE_DB);
       const inputs = privateDir(runDir, 'inputs');
@@ -443,13 +445,13 @@ async function createSandbox(options, preparing) {
 export async function prepareSandbox({ runDir, config, signal }) {
   if (config.seedRunDir) {
     if (config.seedDump || config.seedStorage)
-      throw new Error('Specify a single seed source');
+      throw new RunError('Specify a single seed source');
     const source = config.seedRunDir;
     const { snapshotSha } = readJson(source, 'inputs/metadata.json');
     if (
       verifySnapshot({ runDir: source, config }).snapshotSha !== snapshotSha
     ) {
-      throw new Error('Changed input snapshot');
+      throw new RunError('Changed input snapshot');
     }
     const inputs = privateDir(runDir, 'inputs');
     for (const name of ['apple.dump', 'storage']) {
@@ -461,11 +463,11 @@ export async function prepareSandbox({ runDir, config, signal }) {
     }
     const copy = verifySnapshot({ runDir, config });
     if (copy.snapshotSha !== snapshotSha)
-      throw new Error('Snapshot transfer failed');
+      throw new RunError('Snapshot transfer failed');
     return copy;
   }
   if (config.seedStorage && !config.seedDump)
-    throw new Error('Storage requires a seed dump');
+    throw new RunError('Storage requires a seed dump');
   const sandbox = await createSandbox(
     { runDir, config, workDir: runDir, signal },
     true,

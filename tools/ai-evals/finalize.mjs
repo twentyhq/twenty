@@ -2,6 +2,7 @@ import { basename, dirname } from 'node:path';
 
 import { mergeRubricGrades } from '../../.claude/hillclimb/_shared/merge-rubric-grades.mjs';
 import {
+  RunError,
   digest,
   exists,
   readJson,
@@ -23,7 +24,7 @@ function importVerdicts(mapping, gradesPath) {
       (rubric !== 0 && rubric !== 1) ||
       (explanation !== undefined && typeof explanation !== 'string')
     ) {
-      throw new Error('Duplicate or invalid blind grade.');
+      throw new RunError('Duplicate or invalid blind grade.');
     }
     grades.set(id, { rubric, explanation });
   }
@@ -31,7 +32,7 @@ function importVerdicts(mapping, gradesPath) {
     grades.size !== mapping.length ||
     mapping.some(({ id }) => !grades.has(id))
   ) {
-    throw new Error(
+    throw new RunError(
       'Expected exactly one blind grade for each pending result.',
     );
   }
@@ -53,7 +54,7 @@ export async function finalize({ runDir, plan, gradesPath }) {
       ready.mappingDigest !== digest(mapping) ||
       ready.requestsDigest !== digest(readLines(runDir, 'blind/requests.jsonl'))
     ) {
-      throw new Error('Merged inputs changed before grading.');
+      throw new RunError('Merged inputs changed before grading.');
     }
 
     const verdicts = importVerdicts(mapping, gradesPath);
@@ -68,7 +69,7 @@ export async function finalize({ runDir, plan, gradesPath }) {
         current.resultsDigest !==
           digest(readLines(runDir, destination, 'results.jsonl'))
       ) {
-        throw new Error('Cannot replace finalized grades.');
+        throw new RunError('Cannot replace finalized grades.');
       }
       return current;
     }
@@ -88,7 +89,7 @@ export async function finalize({ runDir, plan, gradesPath }) {
             automated[index].grade.pass !== grade.pass),
       )
     ) {
-      throw new Error('Invalid or incomplete grade join.');
+      throw new RunError('Invalid or incomplete grade join.');
     }
     const finalized = {
       hash: plan.hash,
@@ -124,7 +125,7 @@ export function report({ runDir, plan }) {
     rows.length !== planned ||
     rows.some(({ grade }) => grade.pass !== 1 && grade.pass !== 0)
   ) {
-    throw new Error(
+    throw new RunError(
       'A complete and verified grade join is required before publication.',
     );
   }
@@ -140,7 +141,7 @@ export function report({ runDir, plan }) {
         value < 0 ||
         !Number.isSafeInteger(total + value)
       ) {
-        throw new Error('Invalid token count.');
+        throw new RunError('Invalid token count.');
       }
       return total + value;
     }, 0);

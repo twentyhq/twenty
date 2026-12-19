@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { readdirSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { readLines, readText } from '../files.mjs';
+import { readJson, writeJson, readLines, readText } from '../files.mjs';
 import { openJournal } from '../journal.mjs';
 
 function fixture(t, budget = 3) {
@@ -57,4 +57,36 @@ test('a failed attempt stays accounted against the budget', (t) => {
     100,
   );
   assert.throws(() => restart.begin('a', 0), /budget/);
+});
+
+test('resuming a completed shard cannot bless edited evidence', (t) => {
+  const { root, open } = fixture(t);
+  const writer = open();
+  for (const rep of [0, 1]) {
+    writer.begin('a', rep);
+    writer.success(
+      { prompt_id: 'a', rep },
+      { transcript: [], output: 'untouched' },
+    );
+  }
+  writer.project();
+  const receipt = readText(root, 'complete.json');
+  open().project();
+  const path = join(root, 'attempts');
+  const file = readdirSync(path)[0];
+  const entry = readJson(path, file);
+  writeJson(path, file, { ...entry, trace: [{ content: 'altered' }] });
+  assert.throws(() => open().project(), /ledger changed/);
+  assert.equal(readText(root, 'complete.json'), receipt);
+});
+
+test('missing failed attempts cannot erase retry usage', (t) => {
+  const { root, open } = fixture(t);
+  const writer = open();
+  writer.begin('a', 0);
+  writer.failure({ prompt_id: 'a', rep: 0 });
+  writer.project();
+  const path = join(root, 'attempts');
+  rmSync(join(path, readdirSync(path)[0]));
+  assert.throws(() => open().project(), /checkpoint/);
 });

@@ -4,6 +4,7 @@ import { readdirSync } from 'node:fs';
 import { matchesServedModel } from '../../.claude/hillclimb/_shared/harness.mjs';
 
 import {
+  RunError,
   digest,
   exists,
   privateDir,
@@ -150,7 +151,7 @@ function collect(runDir, plan) {
 
 function refuse(runDir, plan, issues) {
   writeJson(runDir, 'repair.json', { hash: plan.hash, issues });
-  throw new Error(
+  throw new RunError(
     'Merge refused. See private repair.json for affected shards.',
   );
 }
@@ -158,7 +159,7 @@ function refuse(runDir, plan, issues) {
 function blindRequest(input, trace) {
   // A trace can also contain setup turns, reasoning, full CRM records and server errors.
   const start = trace.findLastIndex((part) => part.role === 'user');
-  if (start < 0) throw new Error('Missing scored turn');
+  if (start < 0) throw new RunError('Missing scored turn');
   const scored = trace.slice(start + 1);
   const answer = scored
     .filter((part) => part.role === 'assistant' && part.content)
@@ -194,7 +195,7 @@ export async function merge({ runDir, plan }) {
         previous.errorsDigest !== errorsDigest ||
         previous.evidenceDigest !== evidenceDigest)
     ) {
-      throw new Error('Cannot replace previously merged results.');
+      throw new RunError('Cannot replace previously merged results.');
     }
     const destination = 'merged/' + plan.variant;
     const suite = new Map(
@@ -214,7 +215,7 @@ export async function merge({ runDir, plan }) {
       const reference = 'ref/' + prompt_id;
       try {
         const trace = readJson(runDir, source, tracePath);
-        if (!Array.isArray(trace)) throw new Error('Invalid transcript');
+        if (!Array.isArray(trace)) throw new RunError('Invalid transcript');
         const output =
           plan.variant === 'baseline' && rep === 0
             ? readText(runDir, source, reference)
@@ -227,7 +228,7 @@ export async function merge({ runDir, plan }) {
         if (grade.pass === null) {
           const input = suite.get(id);
           if (!input?.rubric || typeof input.prompt !== 'string')
-            throw new Error('Missing rubric input');
+            throw new RunError('Missing rubric input');
           const request = blindRequest(input, trace);
           requests.push(request);
           mapping.push({ id: request.id, prompt_id, rep });

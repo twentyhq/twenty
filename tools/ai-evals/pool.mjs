@@ -1,5 +1,6 @@
 import { freemem, totalmem, availableParallelism, tmpdir } from 'node:os';
 import { statfsSync } from 'node:fs';
+import { RunError } from './files.mjs';
 import { positiveInteger, shardNumber } from './plan.mjs';
 import { verifyEnvironment } from './prepare.mjs';
 import { runShard } from './shard.mjs';
@@ -15,7 +16,7 @@ export function checkCapacity(jobs) {
     available < jobs * gibibyte ||
     disk.bavail * disk.bsize < jobs * gibibyte
   )
-    throw new Error('Insufficient capacity for requested concurrency');
+    throw new RunError('Insufficient capacity for requested concurrency');
 }
 
 export async function runPool(queue, jobs, execute, signal) {
@@ -44,18 +45,24 @@ export async function run({
   jobs,
   signal,
   retryErrors,
+  onStart,
 }) {
   if (jobs !== undefined && selection !== undefined)
-    throw new Error('Choose either --shard or --jobs');
+    throw new RunError('Choose either --shard or --jobs');
   const concurrency = positiveInteger(jobs ?? 1, 'jobs');
   if (concurrency > plan.shards || concurrency > plan.maxJobs)
-    throw new Error('Excessive concurrency');
+    throw new RunError('Excessive concurrency');
   const queue =
     selection === undefined
       ? Array.from({ length: plan.shards }, (_, i) => i + 1)
       : [shardNumber(selection, plan.shards)];
-  if (!plan.synthetic) checkCapacity(concurrency);
+  if (!plan.synthetic) {
+    if (!process.env.OPENAI_API_KEY)
+      throw new RunError('Missing model credential');
+    checkCapacity(concurrency);
+  }
   const harness = verifyEnvironment(plan, runDir, serverDir);
+  onStart?.();
   await runPool(
     queue,
     concurrency,
