@@ -371,7 +371,7 @@ async function main(hooks) {
       const appRetry = { count: 0 }, judgeRetry = { count: 0 };
       try {
         // outside the case ceiling: a restart can take a minute
-        await isolateCase();
+        await (hooks.isolateCase ?? isolateCase)();
         // One ceiling over the whole case - app call, identity check, and grading - 
         // so a hung judge stream can't hold the slot either.
         const { run, g, latency_s } = await withTimeout((async () => {
@@ -487,7 +487,7 @@ async function main(hooks) {
   workersStarted = true;
   // one case at a time: each starts from the snapshot
   queue = [...tasks];
-  try { await worker(); } finally { await stopApp(); }
+  try { await worker(); } finally { await (hooks.stopApp ?? stopApp)(); }
   clearInterval(tick); progress();
   eprint(`[${args.variant}] done - ${ok} ok, ${fail} failed -> ${resultsPath}`);
   process.exit(fail ? 1 : 0);
