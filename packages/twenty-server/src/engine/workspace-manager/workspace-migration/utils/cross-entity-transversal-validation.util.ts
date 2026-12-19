@@ -6,6 +6,7 @@ import { validatePageLayoutFilterPageLayoutTypeCrossEntity } from 'src/engine/me
 import { validateObjectMetadataCrossEntity } from 'src/engine/metadata-modules/flat-object-metadata/validators/utils/validate-object-metadata-cross-entity.util';
 import { validatePermissionFlagNotInUseCrossEntity } from 'src/engine/metadata-modules/flat-permission-flag/validators/utils/validate-permission-flag-not-in-use-cross-entity.util';
 import { validateViewFieldLabelIdentifierCrossEntity } from 'src/engine/metadata-modules/flat-view-field/validators/utils/validate-view-field-label-identifier-cross-entity.util';
+import { validateViewGroupFieldValueAvailabilityCrossEntity } from 'src/engine/metadata-modules/flat-view-group/validators/utils/validate-view-group-field-value-availability-cross-entity.util';
 import {
   type OrchestratorActionsReport,
   type OrchestratorFailureReport,
@@ -22,6 +23,7 @@ export const crossEntityTransversalValidation = ({
   fromFlatFieldMetadataMaps,
   fromFlatFieldMetadataOptionMaps,
   workspaceFlatIndexMaps,
+  workspaceFlatViewGroupMaps,
   buildOptions,
 }: {
   optimisticUniversalFlatMaps: AllUniversalFlatEntityMaps;
@@ -38,6 +40,7 @@ export const crossEntityTransversalValidation = ({
     | MetadataUniversalFlatEntityMaps<'fieldMetadataOption'>
     | undefined;
   workspaceFlatIndexMaps?: MetadataUniversalFlatEntityMaps<'index'>;
+  workspaceFlatViewGroupMaps?: MetadataUniversalFlatEntityMaps<'viewGroup'>;
 }): OrchestratorFailureReport => {
   const crossEntityFailureReport = EMPTY_ORCHESTRATOR_FAILURE_REPORT();
 
@@ -93,8 +96,15 @@ export const crossEntityTransversalValidation = ({
     orchestratorActionsReport,
   });
 
+  const { viewGroup } = validateViewGroupFieldValueAvailabilityCrossEntity({
+    workspaceFlatViewGroupMaps,
+    optimisticUniversalFlatMaps,
+    orchestratorActionsReport,
+  });
+
   crossEntityFailureReport.objectMetadata.push(...objectMetadata);
   crossEntityFailureReport.viewField.push(...viewField);
+  crossEntityFailureReport.viewGroup.push(...viewGroup);
   crossEntityFailureReport.permissionFlag.push(...permissionFlag);
   crossEntityFailureReport.navigationMenuItem.push(...navigationMenuItem);
   crossEntityFailureReport.pageLayout.push(...pageLayout);
