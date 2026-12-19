@@ -131,7 +131,7 @@
     "ioredis": "5.10.1",
     "jsdom": "^30.0.1",
     "json-schema": "0.4.0",
-    "jsonwebtoken": "9.0.2",
+    "jsonwebtoken": "9.0.3",
     "keyv": "^5.6.0",
     "libphonenumber-js": "1.11.5",
     "lodash.camelcase": "4.3.0",
