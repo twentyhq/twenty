@@ -12,6 +12,10 @@ import { PHONE_COUNTRY_PICKER_STORY_A11Y_PARAMETERS } from './phoneCountryPicker
 import { testDisabledPhoneCountryPicker } from './testDisabledPhoneCountryPicker';
 import { testPhoneCountryNullSelection } from './testPhoneCountryNullSelection';
 import { testPhoneCountrySelection } from './testPhoneCountrySelection';
+import { Input } from '@ui/primitives/input/Input/Input';
+import { InputGroup } from '@ui/primitives/input/InputGroup/InputGroup';
+
+import { PhoneCountryPicker } from '../PhoneCountryPicker';
 
 const meta: Meta<typeof PhoneCountryPickerExample> = {
   id: 'ui-input-phonecountrypicker-interactions',
@@ -366,5 +370,43 @@ export const DisabledInteractions: Story = {
       expect.anything(),
     );
     await waitFor(() => expect(dialog).not.toBeInTheDocument());
+  },
+};
+
+export const FitsInputGroupHeight: Story = {
+  render: () => (
+    <div style={{ display: 'grid', gap: 16 }}>
+      {(['sm', 'md'] as const).map((size) => (
+        <InputGroup
+          key={size}
+          size={size}
+          data-testid={`group-${size}`}
+          startElement={
+            <PhoneCountryPicker
+              aria-label={`Country ${size}`}
+              countries={PHONE_COUNTRY_OPTIONS}
+              defaultValue="FR"
+            />
+          }
+        >
+          <Input aria-label={`Phone ${size}`} defaultValue="06 12 34 56 78" />
+        </InputGroup>
+      ))}
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    for (const [size, height] of [
+      ['sm', 24],
+      ['md', 32],
+    ] as const) {
+      const trigger = canvas.getByRole('button', { name: `Country ${size}` });
+
+      await expect(trigger.getBoundingClientRect().height).toBe(height);
+      await expect(
+        canvas.getByTestId(`group-${size}`).getBoundingClientRect().height,
+      ).toBe(height);
+    }
   },
 };
