@@ -9,6 +9,7 @@ import { Module } from '@nestjs/common';
 
 import { InboxChannelDependentsOnDeleteSideEffectHandlerService } from 'src/engine/metadata-modules/metadata-side-effect/handlers/inbox-channel/services/inbox-channel-dependents-on-delete-side-effect-handler.service';
 
+import { FieldConditionalAvailabilityOnDeleteSideEffectHandlerService } from 'src/engine/metadata-modules/metadata-side-effect/handlers/field-metadata/services/field-conditional-availability-on-delete-side-effect-handler.service';
 import { FieldRelatedRecordPathsOnDeleteSideEffectHandlerService } from 'src/engine/metadata-modules/metadata-side-effect/handlers/field-metadata/services/field-related-record-paths-on-delete-side-effect-handler.service';
 import { FieldRelationScopeViewFieldsOnDeleteSideEffectHandlerService } from 'src/engine/metadata-modules/metadata-side-effect/handlers/field-metadata/services/field-relation-scope-view-fields-on-delete-side-effect-handler.service';
 import { FieldRelationTargetViewSortsOnDeleteSideEffectHandlerService } from 'src/engine/metadata-modules/metadata-side-effect/handlers/field-metadata/services/field-relation-target-view-sorts-on-delete-side-effect-handler.service';
@@ -70,6 +71,7 @@ import { ObjectValidationRulesOnDeleteSideEffectHandlerService } from 'src/engin
     FieldRelatedRecordPathsOnDeleteSideEffectHandlerService,
     FieldRelationScopeViewFieldsOnDeleteSideEffectHandlerService,
     FieldRelationTargetViewSortsOnDeleteSideEffectHandlerService,
+    FieldConditionalAvailabilityOnDeleteSideEffectHandlerService,
     ObjectSystemFieldsOnCreateSideEffectHandlerService,
     ObjectIndexViewOnCreateSideEffectHandlerService,
     ObjectRecordPageOnCreateSideEffectHandlerService,
