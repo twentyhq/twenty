@@ -189,7 +189,11 @@ export const SettingsMessageFoldersTreeItem = ({
                   }
                   onClick={handleExpandToggle}
                 >
-                  <IconChevronExpand isExpanded={isExpanded} size={16} />
+                  <IconChevronExpand
+                    isExpanded={isExpanded}
+                    variant="disclosure"
+                    size={16}
+                  />
                 </Collapsible.Trigger>
               </>
             )}
