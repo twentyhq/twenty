@@ -4,6 +4,7 @@ import { focusStackState } from '@/ui/utilities/focus/states/focusStackState';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { RecordFilterOperand } from 'twenty-shared/types';
 import { type ComponentProps } from 'react';
 import { ComponentWithRouterDecorator } from '~/testing/decorators/ComponentWithRouterDecorator';
 import { type PageDecoratorArgs } from '~/testing/decorators/PageDecorator';
@@ -159,6 +160,34 @@ export const RelationTargetPageAndBack: Story = {
     await expect(
       await canvas.findByRole('button', { name: 'Company → Employees' }),
     ).toBeVisible();
+  },
+};
+
+export const RelationTargetDateDefaultsToRelative: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+    await userEvent.click(await canvas.findByRole('button', { name: 'Name' }));
+    const popup = await body.findByRole('dialog', { name: 'Select field' });
+    await userEvent.click(
+      within(popup).getByRole('button', { name: 'Company' }),
+    );
+    await userEvent.click(
+      await within(popup).findByRole('button', { name: 'Creation date' }),
+    );
+
+    await waitFor(() =>
+      expect(
+        jotaiStore.get(
+          currentRecordFiltersComponentState.atomFamily({ instanceId }),
+        ),
+      ).toEqual([
+        expect.objectContaining({
+          label: 'Company → Creation date',
+          operand: RecordFilterOperand.IS_RELATIVE,
+        }),
+      ]),
+    );
   },
 };
 
