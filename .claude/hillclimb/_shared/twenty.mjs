@@ -18,8 +18,11 @@ const APP_LOG = process.env.EVAL_APP_LOG ?? join(tmpdir(), 'twenty-eval-app.log'
 const APP_START_TIMEOUT_MS = 5 * 60_000;
 const QUEUE_IDLE_TIMEOUT_MS = 3 * 60_000;
 
-const PG_ENV = { ...process.env, PGPASSWORD: 'postgres' };
-export const sqlOn = (database, query) => execFileSync('psql', ['-h', 'localhost', '-U', 'postgres', '-d', database, '-At', '-F', '\x1f', '-R', '\x1e', '-v', 'ON_ERROR_STOP=1', '-c',
+const sandbox = process.env.EVAL_SANDBOX !== undefined || DB === 'eval_run'
+  ? await import('../../../tools/ai-evals/targets.mjs') : null;
+const PG_ENV = sandbox ? process.env : { ...process.env, PGPASSWORD: 'postgres' };
+const PG_TARGET = sandbox ? ['-X'] : ['-h', 'localhost', '-U', 'postgres'];
+export const sqlOn = (database, query) => execFileSync('psql', [...PG_TARGET, '-d', database, '-At', '-F', '\x1f', '-R', '\x1e', '-v', 'ON_ERROR_STOP=1', '-c',
   query.replaceAll('{S}', SCHEMA).replaceAll('{W}', WORKSPACE_ID)], { env: PG_ENV, maxBuffer: 64 << 20 }).toString();
 export const sql = (query) => sqlOn(DB, query);
 export const rows = (query) => sql(query).split('\x1e').map(r => r.replace(/^\n|\n$/g, '')).filter(r => r.length).map(r => r.split('\x1f'));
@@ -47,6 +50,11 @@ let token = null;
 const isHealthy = async () => { try { return (await fetch(`${SERVER}/healthz`)).ok; } catch { return false; } };
 
 async function startApp() {
+  if (sandbox) {
+    await sandbox.requestSandbox('start');
+    token = null;
+    return;
+  }
   if (await isHealthy()) { throw harnessError(`a server already answers on ${SERVER}; stop it: the runner starts and restarts its own`); }
   const log = openSync(APP_LOG, 'a');
   app = spawn('bash', [APP_SCRIPT], { detached: true, stdio: ['ignore', log, log], env: { ...process.env, NODE: process.execPath } });
@@ -61,6 +69,7 @@ async function startApp() {
 }
 
 export async function stopApp() {
+  if (sandbox) return sandbox.requestSandbox('stop');
   if (!app) { return; }
   const stopped = app;
   app = null;
@@ -86,10 +95,10 @@ function coreFingerprint() {
 
 // jobs the worker has yet to finish (BullMQ keys); delayed jobs count when due within 30 s
 function pendingJobCount() {
-  const redis = (...args) => execFileSync('redis-cli', args).toString().trim();
+  const redis = (...args) => execFileSync('redis-cli', sandbox ? sandbox.redisCommand(process.env, ...args) : args).toString().trim();
   const dueBefore = String((Date.now() + 30_000) * 0x1000);
   let pending = 0;
-  for (const key of redis('--scan', '--pattern', 'bull:*').split('\n')) {
+  for (const key of redis('--scan', '--pattern', `${sandbox ? process.env.REDIS_QUEUE_PREFIX : 'bull'}:*`).split('\n')) {
     if (/:(wait|active|paused)$/.test(key)) { pending += Number(redis('llen', key)); }
     else if (/:(prioritized|waiting-children)$/.test(key)) { pending += Number(redis('zcard', key)); }
     else if (/:delayed$/.test(key)) { pending += Number(redis('zcount', key, '0', dueBefore)); }
@@ -98,6 +107,7 @@ function pendingJobCount() {
 }
 
 export async function waitForIdleQueues() {
+  if (sandbox) await sandbox.requestSandbox('check');
   const until = Date.now() + QUEUE_IDLE_TIMEOUT_MS;
   while (pendingJobCount() > 0) {
     if (Date.now() > until) { throw harnessError('worker queues did not drain'); }
@@ -137,6 +147,10 @@ export async function makeTemplate() {
     await waitForIdleQueues();
     deactivated = backgroundVersionIds.length;
   } finally { await stopApp(); }
+  if (sandbox) {
+    await sandbox.requestSandbox('template');
+    return deactivated;
+  }
   sqlOn('postgres', `select pg_terminate_backend(pid) from pg_stat_activity where datname in ('${DB}', '${TEMPLATE_DB}') and pid <> pg_backend_pid()`);
   sqlOn('postgres', `drop database if exists "${TEMPLATE_DB}"`);
   sqlOn('postgres', `create database "${TEMPLATE_DB}" template "${DB}"`);
@@ -144,6 +158,13 @@ export async function makeTemplate() {
 }
 
 export async function isolateCase() {
+  if (sandbox) {
+    await sandbox.requestSandbox('reset');
+    await startApp();
+    await gql('query{currentUser{id}}');
+    await waitForIdleQueues();
+    return;
+  }
   if (app) { await waitForIdleQueues(); }
   if (!app || coreFingerprint() !== coreBaseline) { await fullReset(); }
   else { restoreWorkspaceData(); }
