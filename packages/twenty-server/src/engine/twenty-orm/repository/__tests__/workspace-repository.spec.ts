@@ -96,9 +96,11 @@ const buildRepository = ({
   shouldSkipEventEmission,
   statementResultsByKind = {},
   computedColumnShapes,
+  hasAccessibleRows = true,
 }: {
   shouldBypassPermissionChecks?: boolean;
   shouldSkipEventEmission: boolean;
+  hasAccessibleRows?: boolean;
   statementResultsByKind?: Record<string, Record<string, unknown>[][]>;
   computedColumnShapes?: WorkspaceTableShape['computedColumnShapes'];
 }) => {
@@ -120,7 +122,9 @@ const buildRepository = ({
         isReadDisabled: jest.fn().mockResolvedValue(false),
         canAccessSomeRecords: jest.fn().mockResolvedValue(true),
         assertCanRunOperationOrThrow: jest.fn(),
-        buildReadRecordsAccessSQLCondition: jest.fn().mockResolvedValue(true),
+        buildReadRecordsAccessSQLCondition: jest
+          .fn()
+          .mockResolvedValue(hasAccessibleRows),
         buildWriteRecordsAccessSQLCondition: jest.fn().mockResolvedValue(true),
         assertCreatedRecordsMatchRowLevelPermissionsOrThrow: jest.fn(),
         assertUpdatesKeepRecordAccessOrThrow: jest.fn(),
@@ -547,5 +551,35 @@ describe('WorkspaceRepository mutations', () => {
 
       expect(getExecutedStatementKinds()).toEqual(['SELECT', 'DELETE']);
     });
+  });
+});
+
+describe('WorkspaceRepository reads', () => {
+  it('should fail when the principals can access no row', async () => {
+    const { repository } = buildRepository({
+      shouldBypassPermissionChecks: false,
+      shouldSkipEventEmission: true,
+      hasAccessibleRows: false,
+    });
+
+    await expect(repository.find()).rejects.toThrow(
+      'records of "delivery" are not readable through the API',
+    );
+  });
+
+  it('should read no record instead of failing when the query asks for it', async () => {
+    const { repository, executedStatements } = buildRepository({
+      shouldBypassPermissionChecks: false,
+      shouldSkipEventEmission: true,
+      hasAccessibleRows: false,
+    });
+
+    await expect(
+      repository
+        .createQueryBuilder('delivery')
+        .withNoRecordOnDeniedRowAccess()
+        .getMany(),
+    ).resolves.toEqual([]);
+    expect(executedStatements[0].text).toContain('1=0');
   });
 });

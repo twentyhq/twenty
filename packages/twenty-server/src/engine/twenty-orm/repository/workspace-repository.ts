@@ -2968,14 +2968,25 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
     flatObjectMetadata: FlatObjectMetadata;
     operationType: ObjectRecordsOperationType;
   }): void {
-    if (alias === queryBuilder.alias) {
-      throw new PermissionsException(
-        `${PermissionsExceptionMessage.PERMISSION_DENIED}: records of "${flatObjectMetadata.nameSingular}" are not ${operationType === 'read' ? 'readable' : 'writable'} through the API`,
-        PermissionsExceptionCode.PERMISSION_DENIED,
-      );
+    if (alias !== queryBuilder.alias) {
+      queryBuilder.addJoinCondition(alias, ALWAYS_FALSE_CONDITION);
+
+      return;
     }
 
-    queryBuilder.addJoinCondition(alias, ALWAYS_FALSE_CONDITION);
+    if (
+      operationType === 'read' &&
+      queryBuilder.isReadingNoRecordOnDeniedRowAccess()
+    ) {
+      queryBuilder.addRowAccessCondition(ALWAYS_FALSE_CONDITION);
+
+      return;
+    }
+
+    throw new PermissionsException(
+      `${PermissionsExceptionMessage.PERMISSION_DENIED}: records of "${flatObjectMetadata.nameSingular}" are not ${operationType === 'read' ? 'readable' : 'writable'} through the API`,
+      PermissionsExceptionCode.PERMISSION_DENIED,
+    );
   }
 
   private addConditionForAlias({

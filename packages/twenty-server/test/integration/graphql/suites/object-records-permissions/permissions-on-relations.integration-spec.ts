@@ -7,6 +7,7 @@ import { createOneOperationFactory } from 'test/integration/graphql/utils/create
 import { deleteRole } from 'test/integration/graphql/utils/delete-one-role.util';
 import { findManyOperationFactory } from 'test/integration/graphql/utils/find-many-operation-factory.util';
 import { findOneOperationFactory } from 'test/integration/graphql/utils/find-one-operation-factory.util';
+import { makeGraphqlApiRequestWithGuestRole } from 'test/integration/graphql/utils/make-graphql-api-request-with-guest-role.util';
 import { makeGraphqlApiRequestWithMemberRole as makeGraphqlApiRequestWithJony } from 'test/integration/graphql/utils/make-graphql-api-request-with-member-role.util';
 import { makeGraphqlApiRequest } from 'test/integration/graphql/utils/make-graphql-api-request.util';
 import { updateWorkspaceMemberRole } from 'test/integration/graphql/utils/update-workspace-member-role.util';
@@ -176,6 +177,32 @@ describe('permissionsOnRelations', () => {
 
     expect(person.company).toBeDefined();
     expect(response.body.error).toBeUndefined();
+  });
+
+  it('should return an empty nested relation when no record of its target object is accessible', async () => {
+    const response = await makeGraphqlApiRequestWithGuestRole(
+      findManyOperationFactory({
+        objectMetadataSingularName: 'company',
+        objectMetadataPluralName: 'companies',
+        gqlFields: `
+          id
+          inboxThreadTargets {
+            edges {
+              node {
+                id
+              }
+            }
+          }
+        `,
+        first: 1,
+      }),
+    );
+
+    expect(response.body.errors).toBeUndefined();
+    expect(response.body.data.companies.edges).toHaveLength(1);
+    expect(
+      response.body.data.companies.edges[0].node.inboxThreadTargets.edges,
+    ).toStrictEqual([]);
   });
 
   it('should reject a nested create when the target object is not writable', async () => {
