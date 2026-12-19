@@ -30,7 +30,11 @@ export const applyTypeOptionsForOutputType = <
     );
   }
 
-  if (options.nullable === false && !isDefined(options.defaultValue)) {
+  if (
+    isDefined(options.nullable) &&
+    !options.nullable &&
+    !isDefined(options.defaultValue)
+  ) {
     graphqlType = new GraphQLNonNull(graphqlType) as unknown as T;
   }
 
