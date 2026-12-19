@@ -1,4 +1,5 @@
 export const THEME_COMMON_ROOT_KEYS: readonly string[] = [
+  'component',
   'icon',
   'modal',
   'text',
@@ -12,4 +13,5 @@ export const THEME_COMMON_ROOT_KEYS: readonly string[] = [
   'clickableElementBackgroundTransition',
   'lastLayerZIndex',
   'buttons',
+  'input',
 ];

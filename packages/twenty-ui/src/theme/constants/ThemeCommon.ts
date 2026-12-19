@@ -3,6 +3,14 @@
 import { themeSpacing } from '../internal/themeSpacing';
 
 export const THEME_COMMON = {
+  component: {
+    height: {
+      xs: '20px',
+      sm: '24px',
+      md: '28px',
+      lg: '32px',
+    },
+  },
   icon: {
     size: {
       sm: 14,
@@ -76,6 +84,19 @@ export const THEME_COMMON = {
   clickableElementBackgroundTransition: 'background 0.1s ease',
   lastLayerZIndex: 2147483647,
   buttons: {
+    height: {
+      xs: '20px',
+      sm: '24px',
+      md: '32px',
+    },
     secondaryTextColor: 'color(display-p3 0.63 0.69 1)',
+  },
+  input: {
+    height: {
+      xs: '20px',
+      sm: '24px',
+      md: '28px',
+      lg: '32px',
+    },
   },
 };
