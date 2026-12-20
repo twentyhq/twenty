@@ -69,10 +69,6 @@ export const fakeLogicFunctionSdk = {
   },
   module: {
     enqueueJobs: async (input: EnqueueJobsInput) => {
-      if (isDefined(input.delayMs) && isDefined(input.limiter)) {
-        throw new Error('Provide either delayMs or limiter, not both');
-      }
-
       enqueuedJobs.push(input);
     },
     kv: {
