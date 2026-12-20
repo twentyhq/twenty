@@ -10,6 +10,7 @@ const PLAIN_HTTP_URL = 'http://localhost:3000';
 const TEAM_ID = 'team-1';
 const TEAM_NAME = 'Acme Sales';
 const READ_ONLY_SCOPE = 'CONVERSATIONS_READ';
+const CRM_SCOPES = ['CRM_READ', 'CRM_WRITE'];
 const NO_WEBHOOK_ADDRESS_MESSAGE =
   'This Twenty server gives the Allo app no webhook address, so Allo cannot send calls to it. Ask your Twenty administrator to claim the Allo app and install it on its owner workspace.';
 
@@ -60,7 +61,7 @@ describe('alloIdentifyAccountHandler', () => {
   ])('should name the connection $name', async ({ team, expected }) => {
     allo.fake.addApiKey({
       apiKey: API_KEY,
-      scopes: [READ_ONLY_SCOPE, 'WEBHOOKS_READ_WRITE'],
+      scopes: [READ_ONLY_SCOPE, 'WEBHOOKS_READ_WRITE', ...CRM_SCOPES],
       team,
     });
 
@@ -76,7 +77,7 @@ describe('alloIdentifyAccountHandler', () => {
   it('should refuse a key that cannot read conversations', async () => {
     allo.fake.addApiKey({
       apiKey: API_KEY,
-      scopes: ['WEBHOOKS_READ_WRITE'],
+      scopes: ['WEBHOOKS_READ_WRITE', ...CRM_SCOPES],
       team: { id: TEAM_ID, name: TEAM_NAME },
     });
 
@@ -88,12 +89,24 @@ describe('alloIdentifyAccountHandler', () => {
   it('should refuse a key that cannot manage webhooks', async () => {
     allo.fake.addApiKey({
       apiKey: API_KEY,
-      scopes: [READ_ONLY_SCOPE],
+      scopes: [READ_ONLY_SCOPE, ...CRM_SCOPES],
       team: { id: TEAM_ID, name: TEAM_NAME },
     });
 
     await expect(runIdentifyHandlerOrThrow()).rejects.toThrow(
       'lacks the WEBHOOKS_READ_WRITE scope',
+    );
+  });
+
+  it('should refuse a key that cannot save contacts', async () => {
+    allo.fake.addApiKey({
+      apiKey: API_KEY,
+      scopes: [READ_ONLY_SCOPE, 'WEBHOOKS_READ_WRITE'],
+      team: { id: TEAM_ID, name: TEAM_NAME },
+    });
+
+    await expect(runIdentifyHandlerOrThrow()).rejects.toThrow(
+      'lacks the CRM_READ and CRM_WRITE scope',
     );
   });
 
