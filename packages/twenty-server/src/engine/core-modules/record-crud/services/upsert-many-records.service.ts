@@ -2,6 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 
 import { isDefined } from 'twenty-shared/utils';
 
+import { type LabelMatchOnUpsert } from 'src/engine/api/common/common-query-runners/common-create-many-query-runner/types/label-match-on-upsert.type';
 import { type ExistingRecordPreservedOnUpsert } from 'src/engine/api/common/common-query-runners/common-create-many-query-runner/types/existing-record-preserved-on-upsert.type';
 import { CommonCreateManyQueryRunnerService } from 'src/engine/api/common/common-query-runners/common-create-many-query-runner/common-create-many-query-runner.service';
 import {
@@ -11,6 +12,7 @@ import {
 import { CommonApiContextBuilderService } from 'src/engine/core-modules/record-crud/services/common-api-context-builder.service';
 import { type UpsertManyRecordsParams } from 'src/engine/core-modules/record-crud/types/upsert-many-records-params.type';
 import { isFreshlyCreatedRecord } from 'src/engine/core-modules/record-crud/utils/is-freshly-created-record.util';
+import { buildLabelMatchOnUpsert } from 'src/engine/core-modules/record-crud/utils/build-label-match-on-upsert.util';
 import { getRecordDisplayName } from 'src/engine/core-modules/record-crud/utils/get-record-display-name.util';
 import { removeUndefinedFromRecord } from 'src/engine/core-modules/record-crud/utils/remove-undefined-from-record.util';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
@@ -59,6 +61,9 @@ export class UpsertManyRecordsService {
         | ExistingRecordPreservedOnUpsert[]
         | undefined = params.shouldPreserveExistingRecords ? [] : undefined;
 
+      const labelMatchOnUpsert: LabelMatchOnUpsert | undefined =
+        buildLabelMatchOnUpsert({ flatObjectMetadata, flatFieldMetadataMaps });
+
       const { results: upsertedRecords } =
         await this.commonCreateManyRunner.execute(
           {
@@ -66,7 +71,11 @@ export class UpsertManyRecordsService {
             selectedFields,
             upsert: true,
           },
-          { ...queryRunnerContext, existingRecordsPreservedOnUpsert },
+          {
+            ...queryRunnerContext,
+            existingRecordsPreservedOnUpsert,
+            labelMatchOnUpsert,
+          },
         );
 
       const createdCount = upsertedRecords.filter(
@@ -88,6 +97,9 @@ export class UpsertManyRecordsService {
         (existingRecordsPreservedOnUpsert?.length ?? 0) -
         skippedExistingRecords.length;
 
+      const ambiguousLabels = labelMatchOnUpsert?.ambiguousLabels ?? [];
+      const repeatedLabels = labelMatchOnUpsert?.repeatedLabels ?? [];
+
       const message = [
         `Upserted ${upsertedRecords.length} records in ${objectName} (created: ${createdCount}, updated: ${updatedCount})`,
         ...(unchangedCount > 0
@@ -96,6 +108,16 @@ export class UpsertManyRecordsService {
         ...(skippedExistingRecords.length > 0
           ? [
               `${skippedExistingRecords.length} rows were NOT written because they would change values of existing records; ask the user before sending them again with updateExisting: true`,
+            ]
+          : []),
+        ...(ambiguousLabels.length > 0
+          ? [
+              `${ambiguousLabels.length} rows were NOT written because several existing records share their name (${ambiguousLabels.join(', ')}); ask the user which one is meant`,
+            ]
+          : []),
+        ...(repeatedLabels.length > 0
+          ? [
+              `${repeatedLabels.length} rows repeated the name of an earlier row and were not written again`,
             ]
           : []),
       ].join('. ');
@@ -123,6 +145,10 @@ export class UpsertManyRecordsService {
             unchanged: unchangedCount,
             skippedExisting: skippedExistingRecords.length,
             skippedExistingRecords,
+          }),
+          ...(isDefined(labelMatchOnUpsert) && {
+            ambiguousNames: ambiguousLabels,
+            repeatedRows: repeatedLabels.length,
           }),
         },
       };

@@ -109,6 +109,11 @@ class TwentyMCP:
         record's 'id' are always updated, which is how you correct records this
         import created.
 
+        Companies are also matched by name (case and spacing ignored), so a
+        company that already exists is reused, never created a second time.
+        A name shared by several existing companies is NOT written and comes
+        back in 'ambiguous_names': ask the user which one is meant.
+
         Args:
             plural: Plural object name, e.g. 'companies', 'people'.
             records: List of record dicts to upsert.
@@ -120,6 +125,7 @@ class TwentyMCP:
             { 'created': int, 'updated': int, 'upserted': int, 'unchanged': int,
               'skipped_existing': int,
               'skipped_existing_samples': [ {id, displayName}, ... up to 10 ],
+              'ambiguous_names': [ str, ... ], 'repeated_rows': int,
               'failed': int, 'errors': [ {offset, error}, ... up to 10 ] }
             plus a 'note' saying what to do when rows were skipped.
 
@@ -129,6 +135,7 @@ class TwentyMCP:
         size = min(max(int(batch_size), 1), 200)
         created, updated, unchanged, skipped, failed = 0, 0, 0, 0, 0
         skipped_samples, errors = [], []
+        ambiguous_names, repeated_rows = [], 0
         for offset in range(0, len(records), size):
             chunk = records[offset:offset + size]
             try:
@@ -144,6 +151,8 @@ class TwentyMCP:
                     for skipped_record in result.get('skippedExistingRecords', []):
                         if len(skipped_samples) < 10:
                             skipped_samples.append(skipped_record)
+                    ambiguous_names.extend(result.get('ambiguousNames', []))
+                    repeated_rows += int(result.get('repeatedRows', 0))
             except Exception as exc:
                 failed += len(chunk)
                 if len(errors) < 10:
@@ -152,6 +161,8 @@ class TwentyMCP:
                    'upserted': created + updated, 'unchanged': unchanged,
                    'skipped_existing': skipped,
                    'skipped_existing_samples': skipped_samples,
+                   'ambiguous_names': ambiguous_names,
+                   'repeated_rows': repeated_rows,
                    'failed': failed, 'errors': errors}
         if skipped > 0:
             summary['note'] = (
@@ -159,6 +170,11 @@ class TwentyMCP:
                 "would change their values. Do not update them in this run. Tell the "
                 "user how many and ask whether to update them; only after a yes, "
                 "send those rows again with update_existing=True.")
+        if len(ambiguous_names) > 0:
+            summary['ambiguous_note'] = (
+                f"{len(ambiguous_names)} rows were NOT written: several existing "
+                "records share each of these names, so the right one is unknown. "
+                "Tell the user and ask which record is meant.")
         return summary
 
     def lookup_by(self, plural: str, field: str, values: list, select: list = None):

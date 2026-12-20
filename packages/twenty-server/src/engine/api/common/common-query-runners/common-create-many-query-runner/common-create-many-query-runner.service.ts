@@ -34,6 +34,9 @@ import { buildColumnsToReturn } from 'src/engine/api/common/utils/build-columns-
 import { buildColumnsToSelect } from 'src/engine/api/common/utils/build-columns-to-select';
 import { assertIsValidUuid } from 'src/engine/api/graphql/workspace-query-runner/utils/assert-is-valid-uuid.util';
 import { getAllSelectableColumnNames } from 'src/engine/api/utils/get-all-selectable-column-names.util';
+import { type LabelMatchOnUpsert } from 'src/engine/api/common/common-query-runners/common-create-many-query-runner/types/label-match-on-upsert.type';
+import { getRecordLabelToMatch } from 'src/engine/api/common/common-query-runners/common-create-many-query-runner/utils/get-record-label-to-match.util';
+import { matchRecordsToInsertByLabel } from 'src/engine/api/common/common-query-runners/common-create-many-query-runner/utils/match-records-to-insert-by-label.util';
 import { preserveExistingRecordsMatchedWithoutId } from 'src/engine/api/common/common-query-runners/common-create-many-query-runner/utils/preserve-existing-records-matched-without-id.util';
 import { RecordPositionService } from 'src/engine/core-modules/record-position/services/record-position.service';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
@@ -323,20 +326,52 @@ export class CommonCreateManyQueryRunnerService extends CommonRecordQueryRunnerS
       conflictingFieldGroups,
     });
 
-    const {
-      recordsToUpdate: matchedRecords,
-      recordsToInsert,
-      existingRecordIdsMatchedWithoutId,
-    } = categorizeRecords(args.data, conflictingFieldGroups, existingRecords);
+    const categorizedRecords = categorizeRecords(
+      args.data,
+      conflictingFieldGroups,
+      existingRecords,
+    );
+
+    const { labelMatchOnUpsert } = queryRunnerContext;
+    const existingRecordsWithSameLabel = isDefined(labelMatchOnUpsert)
+      ? await this.findLiveRecordsWithSameLabel({
+          repository,
+          permissionsPrincipals: queryRunnerContext.permissionsPrincipals,
+          flatObjectMetadata,
+          flatFieldMetadataMaps,
+          recordsToInsert: categorizedRecords.recordsToInsert,
+          labelFieldName: labelMatchOnUpsert.labelFieldName,
+          conflictingFieldGroups,
+        })
+      : [];
+    const { recordsToInsert, recordsMatchedByLabel } = isDefined(
+      labelMatchOnUpsert,
+    )
+      ? this.matchRecordsToInsertByLabel({
+          labelMatchOnUpsert,
+          recordsToInsert: categorizedRecords.recordsToInsert,
+          conflictingFieldGroups,
+          existingRecordsWithSameLabel,
+        })
+      : {
+          recordsToInsert: categorizedRecords.recordsToInsert,
+          recordsMatchedByLabel: [],
+        };
 
     const { recordsToUpdate, preservedExistingRecords } =
       preserveExistingRecordsMatchedWithoutId({
         shouldPreserve: isDefined(
           queryRunnerContext.existingRecordsPreservedOnUpsert,
         ),
-        matchedRecords,
-        existingRecords,
-        existingRecordIdsMatchedWithoutId,
+        matchedRecords: [
+          ...categorizedRecords.recordsToUpdate,
+          ...recordsMatchedByLabel,
+        ],
+        existingRecords: [...existingRecords, ...existingRecordsWithSameLabel],
+        existingRecordIdsMatchedWithoutId: [
+          ...categorizedRecords.existingRecordIdsMatchedWithoutId,
+          ...recordsMatchedByLabel.map(({ id }) => id),
+        ],
       });
 
     queryRunnerContext.existingRecordsPreservedOnUpsert?.push(
@@ -416,6 +451,90 @@ export class CommonCreateManyQueryRunnerService extends CommonRecordQueryRunnerS
       },
       shouldBackfillPositionIfUndefined: true,
     });
+  }
+
+  private matchRecordsToInsertByLabel({
+    labelMatchOnUpsert,
+    recordsToInsert,
+    conflictingFieldGroups,
+    existingRecordsWithSameLabel,
+  }: {
+    labelMatchOnUpsert: LabelMatchOnUpsert;
+    recordsToInsert: Partial<ObjectRecord>[];
+    conflictingFieldGroups: ConflictingFieldGroup[];
+    existingRecordsWithSameLabel: PartialObjectRecordWithId[];
+  }) {
+    const { ambiguousLabels, repeatedLabels, ...matchedByLabel } =
+      matchRecordsToInsertByLabel({
+        recordsToInsert,
+        labelFieldName: labelMatchOnUpsert.labelFieldName,
+        conflictingFieldGroups,
+        existingRecordsWithSameLabel,
+      });
+
+    labelMatchOnUpsert.ambiguousLabels.push(...ambiguousLabels);
+    labelMatchOnUpsert.repeatedLabels.push(...repeatedLabels);
+
+    return matchedByLabel;
+  }
+
+  private async findLiveRecordsWithSameLabel({
+    repository,
+    permissionsPrincipals,
+    flatObjectMetadata,
+    flatFieldMetadataMaps,
+    recordsToInsert,
+    labelFieldName,
+    conflictingFieldGroups,
+  }: {
+    repository: WorkspaceRepository<ObjectLiteral>;
+    permissionsPrincipals: CommonExtendedQueryRunnerContext['permissionsPrincipals'];
+    flatObjectMetadata: FlatObjectMetadata;
+    flatFieldMetadataMaps: FlatEntityMaps<OrmFlatFieldMetadata>;
+    recordsToInsert: Partial<ObjectRecord>[];
+    labelFieldName: string;
+    conflictingFieldGroups: ConflictingFieldGroup[];
+  }): Promise<PartialObjectRecordWithId[]> {
+    const labelsToMatch = [
+      ...new Set(
+        recordsToInsert
+          .map((record) =>
+            getRecordLabelToMatch({
+              record,
+              labelFieldName,
+              conflictingFieldGroups,
+            }),
+          )
+          .filter(isDefined),
+      ),
+    ];
+
+    if (labelsToMatch.length === 0) {
+      return [];
+    }
+
+    const unreadableFieldMetadataIds =
+      await this.recordFieldPermissionsReadService.findUnreadableFields({
+        principals: permissionsPrincipals,
+        objectMetadataId: flatObjectMetadata.id,
+      });
+
+    return (await repository
+      .createQueryBuilder(flatObjectMetadata.nameSingular)
+      .andWhere(
+        `LOWER(TRIM(REGEXP_REPLACE("${flatObjectMetadata.nameSingular}"."${labelFieldName}", '\\s+', ' ', 'g'))) IN (:...labelsToMatch)`,
+        { labelsToMatch },
+      )
+      .setFindOptions({
+        select: getAllSelectableColumnNames({
+          unreadableFieldMetadataIds,
+          objectMetadata: {
+            objectMetadataMapItem: flatObjectMetadata,
+            flatFieldMetadataMaps,
+          },
+        }),
+      })
+      .getMany()) as PartialObjectRecordWithId[];
   }
 
   private async findExistingRecords({
