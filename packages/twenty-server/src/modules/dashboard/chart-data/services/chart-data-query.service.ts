@@ -84,6 +84,7 @@ export class ChartDataQueryService {
         widgetId,
         pageFilterValues,
         userTimezone,
+        firstDayOfTheWeek,
         flatFieldMetadataMaps,
       });
     const gqlOperationFilter = buildChartGqlOperationFilterOrThrow({

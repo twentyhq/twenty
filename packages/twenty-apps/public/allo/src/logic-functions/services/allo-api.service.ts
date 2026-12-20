@@ -32,6 +32,14 @@ export type AlloWebhook = {
   createdAt: string | null;
 };
 
+export type AlloPerson = {
+  firstName: string | null;
+  lastName: string | null;
+  jobTitle: string | null;
+  phoneNumbers: string[];
+  emails: string[];
+};
+
 type AlloTeam = { id: string; name: string | null };
 
 type AlloApiKeyInfo = {
@@ -41,6 +49,7 @@ type AlloApiKeyInfo = {
 
 const ALLO_API_BASE_URL = 'https://api.withallo.com';
 const ALLO_WEBHOOKS_PATH = '/v2/api/webhooks';
+const ALLO_PEOPLE_PATH = '/v2/api/crm/people';
 const RECORDING_UNAVAILABLE_HTTP_STATUSES = [403, 404];
 const JSON_CONTENT_TYPE = 'application/json';
 
@@ -133,6 +142,14 @@ const readWebhookOrThrow = ({
 const getWebhookPath = (webhookId: string): string =>
   `${ALLO_WEBHOOKS_PATH}/${encodeURIComponent(webhookId)}`;
 
+const toAlloPersonBody = (person: AlloPerson): JsonRecord => ({
+  name: person.firstName,
+  last_name: person.lastName,
+  job_title: person.jobTitle,
+  numbers: person.phoneNumbers,
+  emails: person.emails,
+});
+
 export class AlloApiService {
   constructor(private readonly apiKey: string) {}
 
@@ -198,6 +215,72 @@ export class AlloApiService {
     }
 
     return { id: data.id, signingSecret: data.signing_secret };
+  }
+
+  async createPersonOrThrow({
+    person,
+    shouldAllowDuplicateNumber,
+  }: {
+    person: AlloPerson;
+    shouldAllowDuplicateNumber: boolean;
+  }): Promise<string> {
+    const request: AlloRequest = {
+      method: 'POST',
+      path: ALLO_PEOPLE_PATH,
+      body: {
+        ...toAlloPersonBody(person),
+        allow_duplicate_number: shouldAllowDuplicateNumber,
+      },
+    };
+    const data = await this.requestDataOrThrow(request);
+
+    if (!isJsonRecord(data) || !isNonEmptyString(data.id)) {
+      throw new AlloInvalidResponseError(request);
+    }
+
+    return data.id;
+  }
+
+  async updatePersonOrThrow({
+    personId,
+    person,
+  }: {
+    personId: string;
+    person: AlloPerson;
+  }): Promise<void> {
+    await this.requestDataOrThrow({
+      method: 'PUT',
+      path: `${ALLO_PEOPLE_PATH}/${encodeURIComponent(personId)}`,
+      // Twenty decides each person's numbers, even one another Allo person also has
+      body: { ...toAlloPersonBody(person), allow_duplicate_number: true },
+    });
+  }
+
+  async findPersonIdByPhoneNumberOrThrow(
+    phoneNumber: string,
+  ): Promise<string | null> {
+    const request: AlloRequest = {
+      method: 'POST',
+      path: `${ALLO_PEOPLE_PATH}/search`,
+      body: { filters: { phone_number: phoneNumber }, page: 1, size: 1 },
+    };
+    const data = await this.requestDataOrThrow(request);
+
+    if (!isArray(data)) {
+      throw new AlloInvalidResponseError(request);
+    }
+
+    if (data.length === 0) {
+      return null;
+    }
+
+    const [person] = data;
+
+    if (!isJsonRecord(person) || !isNonEmptyString(person.id)) {
+      throw new AlloInvalidResponseError(request);
+    }
+
+    return person.id;
   }
 
   async findRecordingDownloadUrlOrThrow(

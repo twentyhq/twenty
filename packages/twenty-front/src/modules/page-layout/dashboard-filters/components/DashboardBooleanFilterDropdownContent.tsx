@@ -1,3 +1,4 @@
+import { DashboardFilterDropdownHeader } from '@/page-layout/dashboard-filters/components/DashboardFilterDropdownHeader';
 import { useSetDashboardFilterValue } from '@/page-layout/dashboard-filters/hooks/useSetDashboardFilterValue';
 import { useLingui } from '@lingui/react/macro';
 import { Dropdown } from 'twenty-ui/components/navigation';
@@ -25,10 +26,7 @@ export const DashboardBooleanFilterDropdownContent = ({
 
   return (
     <>
-      <Dropdown.Header>
-        <Dropdown.Title>{booleanFilter.label}</Dropdown.Title>
-        <Dropdown.Close aria-label={t`Close`} />
-      </Dropdown.Header>
+      <DashboardFilterDropdownHeader label={booleanFilter.label} />
       <Dropdown.Section>
         <Dropdown.SelectionGroup
           aria-label={booleanFilter.label}
@@ -36,8 +34,8 @@ export const DashboardBooleanFilterDropdownContent = ({
           onValueChange={handleValueChange}
         >
           <Dropdown.OptionItem value="">{t`Any`}</Dropdown.OptionItem>
-          <Dropdown.OptionItem value="true">{t`Yes`}</Dropdown.OptionItem>
-          <Dropdown.OptionItem value="false">{t`No`}</Dropdown.OptionItem>
+          <Dropdown.OptionItem value="true">{t`True`}</Dropdown.OptionItem>
+          <Dropdown.OptionItem value="false">{t`False`}</Dropdown.OptionItem>
         </Dropdown.SelectionGroup>
       </Dropdown.Section>
     </>

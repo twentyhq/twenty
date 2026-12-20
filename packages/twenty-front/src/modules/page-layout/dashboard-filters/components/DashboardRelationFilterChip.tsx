@@ -69,7 +69,7 @@ export const DashboardRelationFilterChip = ({
       filter={relationFilter}
       labelValue={getLabelValue()}
       dropdownType="picker"
-      contentWidth={GenericDropdownContentWidth.Large}
+      contentWidth={GenericDropdownContentWidth.ExtraLarge}
     >
       <DashboardRelationFilterDropdownContent
         relationFilter={relationFilter}

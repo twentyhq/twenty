@@ -8,7 +8,6 @@ import {
   type CallSyncFields,
 } from 'src/logic-functions/types/call-sync-fields.type';
 import { buildAlloCallTitleAndTimes } from 'src/logic-functions/utils/build-allo-call-title-and-times.util';
-import { getAlloCallDirection } from 'src/logic-functions/utils/get-allo-call-direction.util';
 
 const getCallStatus = (
   call: Pick<AlloCallCompletedEvent, 'result' | 'lengthInMinutes'>,
@@ -45,7 +44,7 @@ export const buildAlloCallSyncFields = ({
 
   return {
     title,
-    direction: getAlloCallDirection(call),
+    direction: call.type,
     status: getCallStatus(call),
     startedAt,
     endedAt,
