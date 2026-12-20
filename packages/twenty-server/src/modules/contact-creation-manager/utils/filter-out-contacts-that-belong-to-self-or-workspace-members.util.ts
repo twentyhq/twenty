@@ -1,6 +1,7 @@
 import { isDefined, isWorkDomain } from 'twenty-shared/utils';
 
 import { type ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
+import { getConnectedAccountHandles } from 'src/engine/metadata-modules/connected-account/utils/get-connected-account-handles.util';
 import { type Contact } from 'src/modules/contact-creation-manager/types/contact.type';
 import { getDomainNameFromHandle } from 'src/modules/contact-creation-manager/utils/get-domain-name-from-handle.util';
 import { type WorkspaceMemberWorkspaceEntity } from 'src/modules/workspace-member/standard-objects/workspace-member.workspace-entity';
@@ -18,12 +19,7 @@ export function filterOutContactsThatBelongToSelfOrWorkspaceMembers(
     connectedAccount.handle,
   ).toLowerCase();
 
-  const allHandles = [
-    connectedAccount.handle.toLowerCase(),
-    ...(connectedAccount.handleAliases || []).map((handle) =>
-      handle.toLowerCase(),
-    ),
-  ];
+  const allHandles = getConnectedAccountHandles({ connectedAccount });
 
   const workspaceMembersMap = workspaceMembers.reduce(
     (map, workspaceMember) => {
