@@ -35,7 +35,7 @@ export const useSetDashboardFilterBinding = () => {
     bindingField: DashboardFilterBindingField | null;
     newFilter?: Pick<
       PageLayoutFilter,
-      'label' | 'type' | 'targetObjectMetadataId'
+      'label' | 'icon' | 'type' | 'targetObjectMetadataId'
     >;
   }) => {
     const widgetId = store.get(pageLayoutEditingWidgetIdState);

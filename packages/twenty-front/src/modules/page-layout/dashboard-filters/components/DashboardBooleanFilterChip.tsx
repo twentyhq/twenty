@@ -19,8 +19,8 @@ export const DashboardBooleanFilterChip = ({
   const { t } = useLingui();
   const { defaultValue } = booleanFilter;
   const valueLabels: Partial<Record<string, string>> = {
-    true: t`Yes`,
-    false: t`No`,
+    true: t`True`,
+    false: t`False`,
   };
   const valueLabel = valueLabels[defaultValue?.value ?? ''];
 
@@ -33,7 +33,7 @@ export const DashboardBooleanFilterChip = ({
           : ''
       }
       dropdownType="picker"
-      contentWidth={GenericDropdownContentWidth.Large}
+      contentWidth={GenericDropdownContentWidth.ExtraLarge}
     >
       <DashboardBooleanFilterDropdownContent booleanFilter={booleanFilter} />
     </DashboardFilterChipDropdown>
