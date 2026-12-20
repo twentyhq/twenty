@@ -1,12 +1,14 @@
 import { EmailOperation } from 'twenty-shared/types';
-import { convertEmailBodyInputToEmailDocument } from 'twenty-shared/utils';
 import { Injectable, Logger } from '@nestjs/common';
 
 import { SOURCE_LOCALE } from 'twenty-shared/translations';
 
 import { I18nService } from 'src/engine/core-modules/i18n/i18n.service';
 import { EmailComposerService } from 'src/engine/core-modules/tool/tools/email-tool/email-composer.service';
-import { EmailToolInputZodSchema } from 'src/engine/core-modules/tool/tools/email-tool/email-tool.schema';
+import {
+  ApprovedEmailToolInputZodSchema,
+  EmailToolInputZodSchema,
+} from 'src/engine/core-modules/tool/tools/email-tool/email-tool.schema';
 import { EmailToolException } from 'src/engine/core-modules/tool/tools/email-tool/exceptions/email-tool.exception';
 import { getMissingDraftEmailScopes } from 'src/engine/core-modules/tool/tools/email-tool/utils/get-missing-draft-email-scopes.util';
 import { isInsufficientPermissionsError } from 'src/engine/core-modules/tool/tools/email-tool/utils/is-insufficient-permissions-error.util';
@@ -24,6 +26,7 @@ export class DraftEmailTool implements Tool {
   description =
     'Create a draft email using a connected account. The email will be saved as a draft, not sent.';
   inputSchema = EmailToolInputZodSchema;
+  approvedInputSchema = ApprovedEmailToolInputZodSchema;
   isOpenWorld = true;
 
   constructor(
@@ -38,10 +41,7 @@ export class DraftEmailTool implements Tool {
   ): Promise<ToolOutput> {
     try {
       const result = await this.emailComposerService.composeEmail({
-        parameters: {
-          ...parameters,
-          body: convertEmailBodyInputToEmailDocument(parameters.body),
-        },
+        parameters,
         context,
         operation: EmailOperation.DRAFT,
       });

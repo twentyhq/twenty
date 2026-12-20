@@ -7,6 +7,7 @@ import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.
 export type Tool = {
   description: string;
   inputSchema: FlexibleSchema<unknown>;
+  approvedInputSchema?: FlexibleSchema<unknown>;
   execute(input: ToolInput, context: ToolExecutionContext): Promise<ToolOutput>;
   isReadOnly?: boolean;
   isOpenWorld?: boolean;

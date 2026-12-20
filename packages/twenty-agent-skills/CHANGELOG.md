@@ -10,6 +10,7 @@ Entries reference the canonical skills (`create-app`, `develop-app`, `manage-app
 
 ### Changed
 
+- `develop-app`: proposed emails now take a `body` of Markdown blocks (`{ blocks: [{ type: 'text', markdown }] }`); `{ type: 'text', text }` is deprecated and `{ type: 'doc' }` is no longer accepted.
 - `develop-app`: the Unipile example for reconnecting a custom connection now uses Hosted Auth v2 (`account_id` on `POST /v2/auth/link`) instead of the v1 `reconnect_account`.
 - `develop-app` now explains how to request access to all inbox channels with `canAccessAllInboxChannels` and read grants from older approval events.
 - `develop-app`: documented `assigneeWorkspaceMemberId` on `SEND_CHAT_MESSAGE` workflow steps, for assigning the conversation the step posts to.

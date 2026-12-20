@@ -1,6 +1,8 @@
-import { emailBodyInputSchema, isValidUuid } from 'twenty-shared/utils';
+import { isValidUuid, messageEmailDocumentSchema } from 'twenty-shared/utils';
 import { workflowFileSchema } from 'twenty-shared/workflow';
 import { z } from 'zod';
+
+import { emailBodyInputSchema } from 'src/engine/core-modules/email/schemas/email-body-input.schema';
 
 const EmailRecipientsZodSchema = z.object({
   to: z
@@ -25,7 +27,7 @@ export const EmailToolInputZodSchema = z.strictObject({
   ),
   subject: z.string().describe('The email subject line'),
   body: emailBodyInputSchema.describe(
-    'The email body. Write it as an email document, {"type":"doc","content":[...]}, using the blocks the schema lists: paragraphs, headings, bullet and ordered lists, blockquotes and images, with bold, italic, underline, strike and link marks. A blank line is {"type":"paragraph"} and a line break inside a paragraph is {"type":"hardBreak"}. For plain text with nothing to format, {"type":"text","text":"Hi Alice,\\n\\nThanks"} keeps its line breaks. Write real values: {{...}} placeholders are sent literally.',
+    'The email body, as a list of blocks. A text block holds Markdown: paragraphs, # to ### headings, bullet and numbered lists, > quotes, **bold**, *italic*, ~~strike~~ and [links](https://example.com). A single line break stays a line break. An image block shows a picture from its public https URL. Write real values: {{...}} placeholders are sent literally. Example: {"blocks":[{"type":"text","markdown":"Hi Alice,\\n\\nThanks for the call."}]}',
   ),
   connectedAccountId: z
     .string()
@@ -51,4 +53,8 @@ export const EmailToolInputZodSchema = z.strictObject({
       'The RFC 2822 Message-ID of an existing email to reply to. When provided, the email is sent as a reply in the same thread.',
     )
     .optional(),
+});
+
+export const ApprovedEmailToolInputZodSchema = EmailToolInputZodSchema.extend({
+  body: messageEmailDocumentSchema,
 });

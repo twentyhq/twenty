@@ -1,7 +1,4 @@
-import {
-  convertEmailBodyInputToEmailDocument,
-  type EmailBodyInput,
-} from 'twenty-shared/utils';
+import { buildEmailDocument } from 'test/integration/utils/build-email-document.util';
 
-export const serializeEmailBody = (body: EmailBodyInput): string =>
-  JSON.stringify(convertEmailBodyInputToEmailDocument(body));
+export const serializeEmailBody = (text: string): string =>
+  JSON.stringify(buildEmailDocument(text));

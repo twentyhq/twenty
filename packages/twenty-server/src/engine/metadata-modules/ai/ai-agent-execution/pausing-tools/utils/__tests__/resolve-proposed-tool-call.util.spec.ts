@@ -222,11 +222,11 @@ describe('resolveProposedToolCall', () => {
     ).toEqual({ error: expect.stringContaining('not available') });
   });
 
-  it('proposes an email with a document body the person can edit, or send as a draft', async () => {
+  it('proposes an email whose Markdown body becomes a document the person can edit, or send as a draft', async () => {
     const toolArguments = {
       recipients: { to: 'tim@apple.dev', cc: '', bcc: '' },
       subject: 'Renewal',
-      body: EMAIL_BODY,
+      body: { blocks: [{ type: 'text', markdown: 'Hi' }] },
     };
 
     expect(
@@ -244,7 +244,7 @@ describe('resolveProposedToolCall', () => {
         toolName: 'send_email',
         toolLabel: 'Send email',
         summary: 'Follow up',
-        arguments: toolArguments,
+        arguments: { ...toolArguments, body: EMAIL_BODY },
         template: 'email',
         alternativeToolNames: ['draft_email'],
       },
@@ -277,7 +277,7 @@ describe('resolveProposedToolCall', () => {
           arguments: {
             recipients: { to: 'tim@apple.dev', cc: '', bcc: '' },
             subject: 'Renewal',
-            body: { type: 'text', text: 'Quote attached' },
+            body: { blocks: [{ type: 'text', markdown: 'Quote attached' }] },
             files: [
               {
                 id: '20202020-9b5e-4d0c-a4a8-7c4bd7d1e001',
