@@ -4,7 +4,7 @@ import { themeSpacing } from '../internal/themeSpacing';
 import { type THEME_LIGHT } from './ThemeLight';
 
 export const THEME_DARK: typeof THEME_LIGHT = {
-  component: {
+  control: {
     height: {
       xs: '20px',
       sm: '24px',
