@@ -442,6 +442,9 @@ describe('alloPushPeopleJobHandler', () => {
     expect(fakeLogicFunctionSdk.enqueuedJobs).toEqual([
       expect.objectContaining({ delayMs: 15_000 }),
     ]);
+    expect(fakeLogicFunctionSdk.enqueuedJobs).toEqual([
+      expect.not.objectContaining({ limiter: expect.anything() }),
+    ]);
     expect(enqueuedPayloads()).toEqual([
       {
         chainId: 'chain-1',
