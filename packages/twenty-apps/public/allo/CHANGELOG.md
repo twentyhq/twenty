@@ -30,5 +30,6 @@
   number. A number shared by several people gets one contact per person. The
   people already in Twenty are saved when a connection is added. Each contact
   is filed on its company in Allo, saved or matched by name the first time,
-  and later edits to the company's name or website are sent to Allo.
+  and later edits to the company's name or website are sent to Allo
+  (a website cleared in Twenty stays in Allo).
   The Allo key needs the CRM_READ and CRM_WRITE scopes for this.

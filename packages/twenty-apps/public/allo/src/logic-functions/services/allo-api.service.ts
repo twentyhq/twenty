@@ -318,7 +318,10 @@ export class AlloApiService {
     await this.requestDataOrThrow({
       method: 'PUT',
       path: `${ALLO_COMPANIES_PATH}/${encodeURIComponent(alloCompanyId)}`,
-      body: { name: company.name, website: company.website },
+      // Allo's PUT keeps omitted fields, so a website only Allo has survives
+      body: isNull(company.website)
+        ? { name: company.name }
+        : { name: company.name, website: company.website },
     });
   }
 

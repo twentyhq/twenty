@@ -79,7 +79,7 @@ describe('alloPushCompaniesJobHandler', () => {
     allo.fake.addApiKey({ apiKey: API_KEY, scopes: [], team: null });
     allo.fake.addCompanies([
       { id: 'com-1', name: 'Acme' },
-      { id: 'com-2', name: 'Globex' },
+      { id: 'com-2', name: 'Globex', website: 'globex.com' },
     ]);
     vi.stubGlobal('fetch', allo.fake.fetch);
     twenty.fake = createFakeTwenty();
@@ -103,14 +103,14 @@ describe('alloPushCompaniesJobHandler', () => {
     vi.restoreAllMocks();
   });
 
-  it('should send the new name and website of each company Allo has', async () => {
+  it('should send the new name and website of each company Allo has, keeping a website only Allo knows', async () => {
     await expect(runJob()).resolves.toEqual({
       success: true,
       updatedCompanyCount: 2,
     });
     expect(allo.fake.listCompanies()).toEqual([
       { id: 'com-1', name: 'Acme Inc', website: 'acme.com' },
-      { id: 'com-2', name: 'Globex Corp', website: null },
+      { id: 'com-2', name: 'Globex Corp', website: 'globex.com' },
     ]);
   });
 
@@ -150,7 +150,7 @@ describe('alloPushCompaniesJobHandler', () => {
     });
     expect(allo.fake.listCompanies()).toEqual([
       { id: 'com-1', name: 'Acme' },
-      { id: 'com-2', name: 'Globex' },
+      { id: 'com-2', name: 'Globex', website: 'globex.com' },
     ]);
   });
 
