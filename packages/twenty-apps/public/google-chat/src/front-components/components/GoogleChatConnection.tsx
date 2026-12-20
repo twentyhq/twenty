@@ -1,10 +1,6 @@
 import styled from '@emotion/styled';
 import { isNonEmptyString } from '@sniptt/guards';
-import {
-  enqueueSnackbar,
-  openCommandConfirmationModal,
-  useTranslate,
-} from 'twenty-sdk/front-component';
+import { enqueueSnackbar, useTranslate } from 'twenty-sdk/front-component';
 import { isDefined } from 'twenty-sdk/utils';
 import { Callout, Section } from 'twenty-ui/components';
 import { Button } from 'twenty-ui/primitives/input';
@@ -81,26 +77,7 @@ const GoogleChatConnectionContent = () => {
     }
   };
 
-  const handleDisconnect = async ({
-    domainId,
-    organizationName,
-  }: {
-    domainId: string;
-    organizationName: string;
-  }) => {
-    const confirmationResult = await openCommandConfirmationModal({
-      title: t('Disconnect {name}', { name: organizationName }),
-      subtitle: t(
-        'Members of this organization will no longer reach this workspace from Google Chat. You can connect it again with a new code.',
-      ),
-      confirmButtonText: t('Disconnect'),
-      confirmButtonAccent: 'danger',
-    });
-
-    if (confirmationResult !== 'confirm') {
-      return;
-    }
-
+  const handleDisconnect = async (domainId: string) => {
     const isDisconnected = await disconnectDomain(domainId);
 
     enqueueSnackbar(
@@ -174,22 +151,18 @@ const GoogleChatConnectionContent = () => {
         <StyledList>
           {connectedDomains.map((connectedDomain) => {
             const { connectedByEmail } = connectedDomain;
-            const emailDomain = connectedByEmail?.split('@').pop();
-            const organizationName = isNonEmptyString(emailDomain)
-              ? emailDomain
+            const organizationName = isNonEmptyString(connectedByEmail)
+              ? t('{emailDomain}, connected by {email}', {
+                  emailDomain: connectedByEmail.split('@').pop() ?? '',
+                  email: connectedByEmail,
+                })
               : t('Organization {domainId}', {
                   domainId: connectedDomain.domainId,
                 });
-            const organizationLabel = isNonEmptyString(connectedByEmail)
-              ? t('{emailDomain}, connected by {email}', {
-                  emailDomain: organizationName,
-                  email: connectedByEmail,
-                })
-              : organizationName;
 
             return (
               <StyledRow key={connectedDomain.domainId}>
-                <OverflowingTextWithTooltip text={organizationLabel} />
+                <OverflowingTextWithTooltip text={organizationName} />
                 {canManage && (
                   <Button
                     type="button"
@@ -197,16 +170,11 @@ const GoogleChatConnectionContent = () => {
                     color="danger"
                     size="sm"
                     aria-label={t('Disconnect {name}', {
-                      name: organizationLabel,
+                      name: organizationName,
                     })}
                     loading={disconnectingDomainId === connectedDomain.domainId}
                     disabled={isDefined(disconnectingDomainId)}
-                    onClick={() =>
-                      handleDisconnect({
-                        domainId: connectedDomain.domainId,
-                        organizationName,
-                      })
-                    }
+                    onClick={() => handleDisconnect(connectedDomain.domainId)}
                   >
                     {t('Disconnect')}
                   </Button>

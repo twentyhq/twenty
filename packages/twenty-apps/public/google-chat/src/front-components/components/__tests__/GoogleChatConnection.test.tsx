@@ -1,26 +1,17 @@
 // @vitest-environment jsdom
 
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
+import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { GOOGLE_CHAT_SETUP_GUIDE_URL } from 'src/constants/google-chat-setup-guide-url';
 import { GoogleChatConnection } from 'src/front-components/components/GoogleChatConnection';
 import { GOOGLE_CHAT_CONNECTION_STATUS_ROUTE_PATH } from 'src/logic-functions/constants/google-chat-connection-status-route-path';
-import { GOOGLE_CHAT_DISCONNECT_DOMAIN_ROUTE_PATH } from 'src/logic-functions/constants/google-chat-disconnect-domain-route-path';
 import { type GoogleChatConnectionStatus } from 'src/logic-functions/types/google-chat-connection-status.type';
 
-const { restPostMock, confirmationModalMock, enqueueSnackbarMock } = vi.hoisted(
-  () => ({
-    restPostMock: vi.fn(),
-    confirmationModalMock: vi.fn(),
-    enqueueSnackbarMock: vi.fn(),
-  }),
-);
+const { restPostMock } = vi.hoisted(() => ({ restPostMock: vi.fn() }));
 
 vi.mock('twenty-sdk/front-component', () => ({
-  enqueueSnackbar: enqueueSnackbarMock,
-  openCommandConfirmationModal: confirmationModalMock,
+  enqueueSnackbar: vi.fn(),
   useTranslate: () => ({
     t: (message: string, values: Record<string, string> = {}) =>
       message.replace(/\{(\w+)\}/g, (_, key: string) => values[key] ?? ''),
@@ -55,10 +46,6 @@ const mockRoutes = (connectionStatus: GoogleChatConnectionStatus) =>
       return connectionStatus;
     }
 
-    if (path === `/s${GOOGLE_CHAT_DISCONNECT_DOMAIN_ROUTE_PATH}`) {
-      return { success: true };
-    }
-
     throw new Error(`Unexpected route ${path}`);
   });
 
@@ -68,60 +55,6 @@ describe('GoogleChatConnection', () => {
   });
 
   afterEach(cleanup);
-
-  it('keeps the organization connected when the disconnection is cancelled', async () => {
-    const user = userEvent.setup();
-
-    mockRoutes(CONNECTED_STATUS);
-    confirmationModalMock.mockResolvedValue('cancel');
-
-    render(<GoogleChatConnection />);
-
-    await user.click(
-      await screen.findByRole('button', { name: /Disconnect acme\.com/ }),
-    );
-
-    expect(confirmationModalMock).toHaveBeenCalledWith(
-      expect.objectContaining({
-        title: 'Disconnect acme.com',
-        confirmButtonAccent: 'danger',
-      }),
-    );
-    expect(restPostMock).not.toHaveBeenCalledWith(
-      `/s${GOOGLE_CHAT_DISCONNECT_DOMAIN_ROUTE_PATH}`,
-      expect.anything(),
-    );
-    expect(
-      screen.getByText('acme.com, connected by admin@acme.com'),
-    ).toBeTruthy();
-  });
-
-  it('disconnects the organization once the disconnection is confirmed', async () => {
-    const user = userEvent.setup();
-
-    mockRoutes(CONNECTED_STATUS);
-    confirmationModalMock.mockResolvedValue('confirm');
-
-    render(<GoogleChatConnection />);
-
-    await user.click(
-      await screen.findByRole('button', { name: /Disconnect acme\.com/ }),
-    );
-
-    expect(restPostMock).toHaveBeenCalledWith(
-      `/s${GOOGLE_CHAT_DISCONNECT_DOMAIN_ROUTE_PATH}`,
-      { domainId: 'acme-domain' },
-    );
-    await waitFor(() =>
-      expect(
-        screen.queryByText('acme.com, connected by admin@acme.com'),
-      ).toBeNull(),
-    );
-    expect(enqueueSnackbarMock).toHaveBeenCalledWith({
-      message: 'Organization disconnected',
-      variant: 'success',
-    });
-  });
 
   it('links to the setup guide while the server is not configured', async () => {
     mockRoutes({ ...CONNECTED_STATUS, isConfigured: false });
