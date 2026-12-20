@@ -63,7 +63,7 @@ export const useInitializeFilterOnFieldMetadataItemFromViewBarFilterDropdown =
 
     const store = useStore();
 
-    const initializeFilterOnFieldMetataItemFromViewBarFilterDropdown =
+    const initializeFilterOnFieldMetadataItemFromViewBarFilterDropdown =
       useCallback(
         (fieldMetadataItem: FieldMetadataItem) => {
           store.set(
@@ -162,6 +162,6 @@ export const useInitializeFilterOnFieldMetadataItemFromViewBarFilterDropdown =
       );
 
     return {
-      initializeFilterOnFieldMetataItemFromViewBarFilterDropdown,
+      initializeFilterOnFieldMetadataItemFromViewBarFilterDropdown,
     };
   };

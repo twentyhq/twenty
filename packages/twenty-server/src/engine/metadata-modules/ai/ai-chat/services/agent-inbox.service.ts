@@ -72,7 +72,7 @@ export class AgentInboxService {
   async sendMessage({
     workspaceId,
     sender,
-    assignerWorkspaceMemberId,
+    actingWorkspaceMemberId,
     input,
     buildAwaitingToolCall,
     fileThreadInChannel,
@@ -81,7 +81,7 @@ export class AgentInboxService {
   }: {
     workspaceId: string;
     sender: AgentInboxSender;
-    assignerWorkspaceMemberId?: string;
+    actingWorkspaceMemberId?: string;
     input: Omit<SendInboxMessageInput, 'toolCall' | 'toolCalls'> & {
       toolCall?: unknown;
       toolCalls?: unknown;
@@ -114,6 +114,15 @@ export class AgentInboxService {
     // that exists was already delivered.
     if (isDefined(existingThread?.deletedAt)) {
       return { threadId, toolCallId, isDismissed: true };
+    }
+
+    if (isDefined(existingThread) && isDefined(actingWorkspaceMemberId)) {
+      await this.sharingService.getThreadWithAccess({
+        workspaceId,
+        threadId,
+        workspaceMemberId: actingWorkspaceMemberId,
+        operationType: 'update',
+      });
     }
 
     // opened on every send, so members a later send lists join the
@@ -204,7 +213,7 @@ export class AgentInboxService {
           workspaceId,
           thread: openedThread,
           assigneeWorkspaceMemberId,
-          assignerWorkspaceMemberId,
+          assignerWorkspaceMemberId: actingWorkspaceMemberId,
         })
       : openedThread;
 

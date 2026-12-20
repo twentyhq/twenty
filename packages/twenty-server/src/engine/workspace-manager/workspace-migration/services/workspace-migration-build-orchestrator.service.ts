@@ -395,15 +395,15 @@ export class WorkspaceMigrationBuildOrchestratorService {
 
     return allFromToFlatEntityMapsKeys.reduce<AllUniversalFlatEntityMaps>(
       (allFlatEntityMaps, currFlatMaps) => {
-        const fromToOccurence = fromToAllFlatEntityMaps[currFlatMaps];
+        const fromToOccurrence = fromToAllFlatEntityMaps[currFlatMaps];
 
-        if (!isDefined(fromToOccurence)) {
+        if (!isDefined(fromToOccurrence)) {
           return allFlatEntityMaps;
         }
 
         return {
           ...allFlatEntityMaps,
-          [currFlatMaps]: fromToOccurence.from,
+          [currFlatMaps]: fromToOccurrence.from,
         };
       },
       {

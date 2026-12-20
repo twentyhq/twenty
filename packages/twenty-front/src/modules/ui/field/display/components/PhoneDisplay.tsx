@@ -51,7 +51,7 @@ export const PhoneDisplay = ({
   }
 
   const URI = parsedPhoneNumber.getURI();
-  const formatedPhoneNumber = parsedPhoneNumber.formatInternational();
+  const formattedPhoneNumber = parsedPhoneNumber.formatInternational();
   return (
     <TextLink
       dir="ltr"
@@ -60,7 +60,7 @@ export const PhoneDisplay = ({
         event.stopPropagation();
       }}
     >
-      {formatedPhoneNumber || number}
+      {formattedPhoneNumber || number}
     </TextLink>
   );
 };

@@ -50,6 +50,27 @@ describe('checking the health of the Google Chat app', () => {
     });
   });
 
+  it('reads as one sentence when the reason from Google ends with a period', async () => {
+    stubGoogleChatApi({
+      tokenFailure: {
+        status: 400,
+        error: 'invalid_grant',
+        errorDescription: 'Invalid JWT Signature.',
+      },
+    });
+
+    const result = await googleChatHealthCheckHandler();
+
+    expect(result).toMatchObject({
+      description: expect.stringContaining(
+        'invalid_grant: Invalid JWT Signature. A server admin',
+      ),
+    });
+    expect(result).not.toMatchObject({
+      description: expect.stringContaining('..'),
+    });
+  });
+
   it('only warns when Google could not be reached', async () => {
     stubGoogleChatApi({ tokenFailure: 'UNREACHABLE' });
 

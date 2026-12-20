@@ -23,26 +23,30 @@ const makeDateFilter = ({
   ),
 });
 
+const OPPORTUNITY_ID = 'opportunity-object-id';
+const COMPANY_ID = 'company-object-id';
+
 const fieldMetadataItemByIdMap = new Map(
   [
-    { id: 'close-date', isActive: true },
-    { id: 'created-at', isActive: true },
-    { id: 'archived-date', isActive: false },
-    { id: 'company-created-at', isActive: true },
+    { id: 'close-date', objectMetadataId: OPPORTUNITY_ID, isActive: true },
+    { id: 'created-at', objectMetadataId: OPPORTUNITY_ID, isActive: true },
+    { id: 'archived-date', objectMetadataId: OPPORTUNITY_ID, isActive: false },
+    { id: 'company-created-at', objectMetadataId: COMPANY_ID, isActive: true },
     {
       id: 'company',
+      objectMetadataId: OPPORTUNITY_ID,
       isActive: true,
       relation: {
         type: RelationType.MANY_TO_ONE,
         sourceFieldMetadata: { id: 'company', name: 'company' },
         targetFieldMetadata: { id: 'opportunities', name: 'opportunities' },
         sourceObjectMetadata: {
-          id: 'opportunity-object-id',
+          id: OPPORTUNITY_ID,
           nameSingular: 'opportunity',
           namePlural: 'opportunities',
         },
         targetObjectMetadata: {
-          id: 'company-object-id',
+          id: COMPANY_ID,
           nameSingular: 'company',
           namePlural: 'companies',
         },
@@ -50,14 +54,6 @@ const fieldMetadataItemByIdMap = new Map(
     },
   ].map((field) => [field.id, field]),
 );
-
-const opportunityFieldMetadataItems = [
-  { id: 'close-date' },
-  { id: 'created-at' },
-  { id: 'archived-date' },
-  { id: 'deleted-field' },
-  { id: 'company' },
-];
 
 describe('getDashboardFilterRules', () => {
   it('lists the date filters bound to the widget with the field each one filters', () => {
@@ -79,7 +75,7 @@ describe('getDashboardFilterRules', () => {
       getDashboardFilterRules({
         filters,
         widgetId: 'pipeline-chart',
-        fieldMetadataItems: opportunityFieldMetadataItems,
+        objectMetadataId: OPPORTUNITY_ID,
         fieldMetadataItemByIdMap,
       }),
     ).toEqual([
@@ -124,7 +120,7 @@ describe('getDashboardFilterRules', () => {
       getDashboardFilterRules({
         filters,
         widgetId: 'pipeline-chart',
-        fieldMetadataItems: opportunityFieldMetadataItems,
+        objectMetadataId: OPPORTUNITY_ID,
         fieldMetadataItemByIdMap,
       }),
     ).toEqual([]);
@@ -144,7 +140,7 @@ describe('getDashboardFilterRules', () => {
       getDashboardFilterRules({
         filters,
         widgetId: 'pipeline-chart',
-        fieldMetadataItems: opportunityFieldMetadataItems,
+        objectMetadataId: OPPORTUNITY_ID,
         fieldMetadataItemByIdMap,
       }),
     ).toEqual([]);
@@ -168,7 +164,7 @@ describe('getDashboardFilterRules', () => {
       getDashboardFilterRules({
         filters,
         widgetId: 'pipeline-chart',
-        fieldMetadataItems: opportunityFieldMetadataItems,
+        objectMetadataId: OPPORTUNITY_ID,
         fieldMetadataItemByIdMap,
       }),
     ).toEqual([

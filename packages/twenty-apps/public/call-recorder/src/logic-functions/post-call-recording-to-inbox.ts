@@ -1,4 +1,3 @@
-import { CoreApiClient } from 'twenty-client-sdk/core';
 import {
   defineLogicFunction,
   type DatabaseEventPayload,
@@ -6,10 +5,12 @@ import {
 } from 'twenty-sdk/define';
 import { isDefined } from 'twenty-sdk/utils';
 
-import { POST_CALL_RECORDING_TO_INBOX_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
-import { POST_CALL_RECORDING_TO_INBOX_TIMEOUT_SECONDS } from 'src/logic-functions/constants/post-call-recording-to-inbox-timeout-seconds';
+import {
+  POST_CALL_RECORDING_TO_INBOX_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
+  SEND_CALL_RECORDING_INBOX_MESSAGES_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
+} from 'src/constants/universal-identifiers';
+import { enqueueLogicFunctionJobs } from 'src/logic-functions/data/enqueue-logic-function-jobs.util';
 import { isCallRecordingSummaryAvailable } from 'src/logic-functions/domain/is-call-recording-summary-available.util';
-import { postCallRecordingToInbox } from 'src/logic-functions/flows/post-call-recording-to-inbox.util';
 import { buildRetryableStepFailure } from 'src/logic-functions/utils/build-step-failure.util';
 
 const CALL_RECORDING_OBJECT_NAME = 'callRecording';
@@ -52,14 +53,15 @@ export const postCallRecordingToInboxHandler = async (
   }
 
   try {
-    const result = await postCallRecordingToInbox({
-      client: new CoreApiClient(),
-      callRecordingId: event.recordId,
+    await enqueueLogicFunctionJobs({
+      logicFunctionUniversalIdentifier:
+        SEND_CALL_RECORDING_INBOX_MESSAGES_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
+      payloads: [{ callRecordingId: event.recordId }],
     });
 
-    return { callRecordingId: event.recordId, ...result };
+    return { callRecordingId: event.recordId, outcome: 'enqueued' };
   } catch (error) {
-    throw buildRetryableStepFailure('call recording inbox message', error);
+    throw buildRetryableStepFailure('call recording inbox job enqueue', error);
   }
 };
 
@@ -68,8 +70,7 @@ export default defineLogicFunction({
     POST_CALL_RECORDING_TO_INBOX_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
   name: 'post-call-recording-to-inbox',
   description:
-    'Posts a message in the inbox of each workspace member of a meeting the first time a recording of theirs gets a summary, once per member. When Follow-up actions is on, members who get recaps also get the follow-up actions planned for them, to approve, edit or discard. Does nothing while Inbox is off.',
-  timeoutSeconds: POST_CALL_RECORDING_TO_INBOX_TIMEOUT_SECONDS,
+    'When a call recording gets its summary, enqueues the job that posts its messages in the inbox of each workspace member of the meeting: a one-time message for members without recaps, and a recap for members who asked for one. When Follow-up actions is on, recaps end on the follow-up actions planned for the member, to approve, edit or discard.',
   handler: postCallRecordingToInboxHandler,
   databaseEventTriggerSettings: {
     eventName: `${CALL_RECORDING_OBJECT_NAME}.updated`,

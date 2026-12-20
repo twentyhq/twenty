@@ -29,9 +29,11 @@ import { isTelegramChatSelected } from 'src/logic-functions/utils/is-telegram-ch
 import { isTelegramGroupChat } from 'src/logic-functions/utils/is-telegram-group-chat.util';
 import { refreshTelegramHistoryImportState } from 'src/logic-functions/utils/refresh-telegram-history-import-state.util';
 import { restartTelegramHistoryImport } from 'src/logic-functions/utils/restart-telegram-history-import.util';
+import { softDeleteTelegramMessage } from 'src/logic-functions/utils/soft-delete-telegram-message.util';
 import { withTelegramChatParticipants } from 'src/logic-functions/utils/with-telegram-chat-participants.util';
 import { type UnipileMessage } from 'src/unipile/types/unipile-message.type';
 import { getUnipileChat } from 'src/unipile/utils/get-unipile-chat.util';
+import { getUnipileMessageIfExists } from 'src/unipile/utils/get-unipile-message-if-exists.util';
 import { UnipileRateLimitError } from 'src/unipile/utils/request-unipile.util';
 
 type TelegramMessageIngestion = TelegramWebhookEventResult & {
@@ -160,6 +162,70 @@ const handleNewMessage = async ({
   return { handled, reason };
 };
 
+const handleEditedMessage = async ({
+  connectedAccountId,
+  unipileAccountId,
+  message,
+  attachmentDeadlineAtMs,
+}: {
+  connectedAccountId: string;
+  unipileAccountId: string;
+  message: UnipileMessage;
+  attachmentDeadlineAtMs: number;
+}): Promise<TelegramWebhookEventResult> => {
+  if (!message.is_edited) {
+    return { handled: false, reason: 'Message was not edited' };
+  }
+
+  // A delayed or replayed edit event can carry an older text than the provider's
+  const currentMessage = await getUnipileMessageIfExists({
+    accountId: unipileAccountId,
+    chatId: message.chat_id,
+    messageId: message.id,
+    deadlineAtMs: attachmentDeadlineAtMs,
+  });
+
+  if (!isDefined(currentMessage) || currentMessage.is_deleted) {
+    return { handled: false, reason: 'Message no longer exists' };
+  }
+
+  const { handled, reason } = await ingestUnipileMessage({
+    connectedAccountId,
+    unipileAccountId,
+    message: {
+      ...message,
+      text: currentMessage.text,
+      is_edited: currentMessage.is_edited,
+    },
+    attachmentDeadlineAtMs,
+  });
+
+  return { handled, reason };
+};
+
+const handleDeletedMessage = async ({
+  connectedAccountId,
+  message,
+}: {
+  connectedAccountId: string;
+  message: Pick<UnipileMessage, 'id'>;
+}): Promise<TelegramWebhookEventResult> => {
+  const [channel] = await listMessageChannels({ connectedAccountId });
+
+  if (!isDefined(channel)) {
+    return { handled: false, reason: 'Connection has no message channel' };
+  }
+
+  const isDeleted = await softDeleteTelegramMessage({
+    messageChannelId: channel.id,
+    messageExternalId: message.id,
+  });
+
+  return isDeleted
+    ? { handled: true }
+    : { handled: false, reason: 'Message is not in Twenty' };
+};
+
 const restartHistoryImportAfterInitialSync = async ({
   connectedAccountId,
   completedAt,
@@ -245,6 +311,18 @@ const handleWebhookEvent = async (
         unipileAccountId: event.account_id,
         message: event.payload,
         attachmentDeadlineAtMs,
+      });
+    case 'message.update':
+      return handleEditedMessage({
+        connectedAccountId: connection.id,
+        unipileAccountId: event.account_id,
+        message: event.payload,
+        attachmentDeadlineAtMs,
+      });
+    case 'message.delete':
+      return handleDeletedMessage({
+        connectedAccountId: connection.id,
+        message: event.payload,
       });
     case 'message.receipt.read': {
       const { isMessageMissing, ...result } = await handleTelegramMessageRead({
@@ -341,7 +419,7 @@ export default defineLogicFunction({
   universalIdentifier: TELEGRAM_HANDLE_WEBHOOK_EVENT_UNIVERSAL_IDENTIFIER,
   name: 'telegram-handle-webhook-event',
   description:
-    'Imports new Telegram messages into the connection message channel, emits the Message Received and Message Read workflow triggers, flags connections whose Telegram session ended and imports the history again once Telegram has handed it over.',
+    'Imports new and edited Telegram messages into the connection message channel, soft-deletes the ones deleted in Telegram, emits the Message Received and Message Read workflow triggers, flags connections whose Telegram session ended and imports the history again once Telegram has handed it over.',
   timeoutSeconds: TELEGRAM_HANDLE_WEBHOOK_EVENT_TIMEOUT_SECONDS,
   // Without it, an event enqueued again after a rate limit gets the enqueueJobs default of no retry
   retryLimit: 3,

@@ -3,7 +3,7 @@ import { type SettingsRolePermissionsSettingPermission } from '@/settings/roles/
 import { type SETTINGS_ROLE_APPLICABILITY_OPTIONS } from '@/settings/roles/role-settings/constants/SettingsRoleApplicabilityOptions';
 import { type RoleWithPartialMembers } from '@/settings/roles/types/RoleWithPartialMembers';
 
-type RoleValueOutsideTheForm =
+export type RoleValueOutsideTheForm =
   | '__typename'
   | 'id'
   | 'universalIdentifier'
@@ -51,5 +51,6 @@ export type SettingsRoleForm = {
   };
   layoutPermissionFlags: SettingsRoleFormPermissionFlag[];
   logicPermissionFlags: SettingsRoleFormPermissionFlag[];
-  canSwitchAllAccess: boolean;
+  canSwitchAllLayoutAccess: boolean;
+  canSwitchAllLogicAccess: boolean;
 };

@@ -1,3 +1,5 @@
+import { useGetRelativeDateFilterWithUserTimezone } from '@/object-record/record-filter/hooks/useGetRelativeDateFilterWithUserTimezone';
+import { stringifyRelativeDateFilter } from '@/views/view-filter-value/utils/stringifyRelativeDateFilter';
 import { fieldMetadataItemByIdMapSelector } from '@/object-metadata/states/fieldMetadataItemByIdMapSelector';
 import { getDateRangeFilterValueFromDateFilterValue } from '@/object-record/object-filter-dropdown/utils/getDateRangeFilterValueFromDateFilterValue';
 import { useSetDashboardFilterValue } from '@/page-layout/dashboard-filters/hooks/useSetDashboardFilterValue';
@@ -9,7 +11,9 @@ import { useUserTimezone } from '@/ui/input/components/internal/date/hooks/useUs
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import {
   instantFilterValueSchema,
+  isDefined,
   plainDateFilterValueSchema,
+  resolveDateFilter,
   stringifyDateRangeFilterValue,
 } from 'twenty-shared/utils';
 import {
@@ -32,6 +36,8 @@ export const DashboardDateFilterValuePicker = ({
     fieldMetadataItemByIdMapSelector,
   );
   const { setDashboardFilterValue } = useSetDashboardFilterValue();
+  const { getRelativeDateFilterWithUserTimezone } =
+    useGetRelativeDateFilterWithUserTimezone();
 
   const { operand, value } = filterValue;
   const instanceId = `dashboard-date-filter-${dateFilter.id}-value`;
@@ -42,6 +48,29 @@ export const DashboardDateFilterValuePicker = ({
       value: { operand, value: newValue },
     });
   };
+
+  if (operand === ViewFilterOperand.IS_RELATIVE) {
+    const relativeDate = resolveDateFilter({ operand, value });
+
+    return (
+      <DatePicker
+        instanceId={instanceId}
+        isRelative
+        relativeDate={relativeDate ?? undefined}
+        plainDateString={null}
+        onRelativeDateChange={(newRelativeDate) =>
+          handleValueChange(
+            isDefined(newRelativeDate)
+              ? stringifyRelativeDateFilter(
+                  getRelativeDateFilterWithUserTimezone(newRelativeDate),
+                )
+              : '',
+          )
+        }
+        onClear={() => handleValueChange('')}
+      />
+    );
+  }
 
   if (operand === ViewFilterOperand.IS_BETWEEN) {
     return (

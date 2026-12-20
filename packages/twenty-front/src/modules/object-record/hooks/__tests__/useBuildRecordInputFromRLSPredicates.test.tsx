@@ -1,4 +1,5 @@
 import { renderHook } from '@testing-library/react';
+import { FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED } from 'twenty-shared/constants';
 import {
   type ObjectRecordsPermissions,
   type RowLevelPermissionPredicate,
@@ -9,7 +10,6 @@ import { useObjectMetadataItem } from '@/object-metadata/hooks/useObjectMetadata
 import { useBuildRecordInputFromRLSPredicates } from '@/object-record/hooks/useBuildRecordInputFromRLSPredicates';
 import { useFindOneRecord } from '@/object-record/hooks/useFindOneRecord';
 import { useObjectPermissions } from '@/object-record/hooks/useObjectPermissions';
-import { useUserTimezone } from '@/ui/input/components/internal/date/hooks/useUserTimezone';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { getMockFieldMetadataItemOrThrow } from '~/testing/utils/getMockFieldMetadataItemOrThrow';
 import { getMockObjectMetadataItemOrThrow } from '~/testing/utils/getMockObjectMetadataItemOrThrow';
@@ -22,9 +22,6 @@ jest.mock('@/object-record/hooks/useFindOneRecord', () => ({
 }));
 jest.mock('@/object-record/hooks/useObjectPermissions', () => ({
   useObjectPermissions: jest.fn(),
-}));
-jest.mock('@/ui/input/components/internal/date/hooks/useUserTimezone', () => ({
-  useUserTimezone: jest.fn(),
 }));
 jest.mock('@/ui/utilities/state/jotai/hooks/useAtomStateValue', () => ({
   useAtomStateValue: jest.fn(),
@@ -64,6 +61,15 @@ const ownerPredicate = buildPredicate({
   workspaceMemberFieldMetadataId: getFieldId(
     workspaceMemberObjectMetadataItem,
     'id',
+  ),
+});
+
+const timeZonePredicate = buildPredicate({
+  id: 'name-predicate',
+  fieldMetadataId: getFieldId(companyObjectMetadataItem, 'name'),
+  workspaceMemberFieldMetadataId: getFieldId(
+    workspaceMemberObjectMetadataItem,
+    'timeZone',
   ),
 });
 
@@ -110,43 +116,96 @@ const mockCreateRuleWith = (predicates: RowLevelPermissionPredicate[]) => {
   });
 };
 
+const renderPrefill = () =>
+  renderHook(() =>
+    useBuildRecordInputFromRLSPredicates({
+      objectMetadataItem: companyObjectMetadataItem,
+    }),
+  );
+
 describe('useBuildRecordInputFromRLSPredicates', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     (useAtomStateValue as jest.Mock).mockReturnValue({
       id: CURRENT_WORKSPACE_MEMBER_ID,
+      timeZone: 'Europe/Paris',
     });
-    (useUserTimezone as jest.Mock).mockReturnValue({ userTimezone: 'UTC' });
-    (useFindOneRecord as jest.Mock).mockReturnValue({
-      record: { id: CURRENT_WORKSPACE_MEMBER_ID },
-    });
+    jest.mocked(useFindOneRecord).mockImplementation(({ skip }) => ({
+      record: undefined,
+      error: undefined,
+      loading: !skip,
+      refetch: jest.fn(),
+    }));
     (useObjectMetadataItem as jest.Mock).mockReturnValue({
       objectMetadataItem: workspaceMemberObjectMetadataItem,
     });
   });
 
-  it('should default a field compared with a member field to the member value', () => {
+  it('prefills the current member ID without fetching the member', () => {
     mockCreateRuleWith([ownerPredicate]);
 
-    const { result } = renderHook(() =>
-      useBuildRecordInputFromRLSPredicates({
-        objectMetadataItem: companyObjectMetadataItem,
-      }),
-    );
+    const { result } = renderPrefill();
 
+    expect(useFindOneRecord).toHaveBeenCalledWith(
+      expect.objectContaining({ skip: true }),
+    );
     expect(result.current.buildRecordInputFromRLSPredicates()).toEqual({
       accountOwnerId: CURRENT_WORKSPACE_MEMBER_ID,
     });
   });
 
+  it('only queries referenced member fields and preserves other defaults while loading', () => {
+    mockCreateRuleWith([ownerPredicate, timeZonePredicate]);
+
+    const { result } = renderPrefill();
+
+    expect(useFindOneRecord).toHaveBeenCalledWith(
+      expect.objectContaining({
+        recordGqlFields: { id: true, timeZone: true },
+        skip: false,
+      }),
+    );
+    expect(result.current.buildRecordInputFromRLSPredicates()).toEqual({
+      accountOwnerId: CURRENT_WORKSPACE_MEMBER_ID,
+    });
+  });
+
+  it.each([
+    {
+      id: CURRENT_WORKSPACE_MEMBER_ID,
+      timeZone: 'UTC',
+      expected: { name: 'UTC' },
+    },
+    { id: 'other', timeZone: 'UTC', expected: {} },
+    {
+      id: CURRENT_WORKSPACE_MEMBER_ID,
+      timeZone: FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED,
+      expected: {},
+    },
+  ])(
+    'prefills only a readable value for the current member ($id, $timeZone)',
+    ({ id, timeZone, expected }) => {
+      mockCreateRuleWith([ownerPredicate, timeZonePredicate]);
+      jest.mocked(useFindOneRecord).mockReturnValue({
+        record: { id, __typename: 'WorkspaceMember', timeZone },
+        loading: false,
+        error: undefined,
+        refetch: jest.fn(),
+      });
+
+      const { result } = renderPrefill();
+
+      expect(result.current.buildRecordInputFromRLSPredicates()).toEqual({
+        accountOwnerId: CURRENT_WORKSPACE_MEMBER_ID,
+        ...expected,
+      });
+    },
+  );
+
   it('should not default a field compared with a value reached through a member relation', () => {
     mockCreateRuleWith([ownerPredicate, ownedCompaniesPredicate]);
 
-    const { result } = renderHook(() =>
-      useBuildRecordInputFromRLSPredicates({
-        objectMetadataItem: companyObjectMetadataItem,
-      }),
-    );
+    const { result } = renderPrefill();
 
     expect(result.current.buildRecordInputFromRLSPredicates()).toEqual({
       accountOwnerId: CURRENT_WORKSPACE_MEMBER_ID,
