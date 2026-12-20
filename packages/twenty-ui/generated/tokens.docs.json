@@ -5845,29 +5845,29 @@
     "isNumber": false
   },
   {
-    "path": "component.height.lg",
-    "cssVariable": "--t-component-height-lg",
+    "path": "control.height.lg",
+    "cssVariable": "--t-control-height-lg",
     "light": "32px",
     "dark": "32px",
     "isNumber": false
   },
   {
-    "path": "component.height.md",
-    "cssVariable": "--t-component-height-md",
+    "path": "control.height.md",
+    "cssVariable": "--t-control-height-md",
     "light": "28px",
     "dark": "28px",
     "isNumber": false
   },
   {
-    "path": "component.height.sm",
-    "cssVariable": "--t-component-height-sm",
+    "path": "control.height.sm",
+    "cssVariable": "--t-control-height-sm",
     "light": "24px",
     "dark": "24px",
     "isNumber": false
   },
   {
-    "path": "component.height.xs",
-    "cssVariable": "--t-component-height-xs",
+    "path": "control.height.xs",
+    "cssVariable": "--t-control-height-xs",
     "light": "20px",
     "dark": "20px",
     "isNumber": false

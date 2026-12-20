@@ -1,6 +1,6 @@
 import { token } from './token';
 
-export const COMPONENT_TOKENS = {
+export const CONTROL_TOKENS = {
   height: {
     xs: token('20px'),
     sm: token('24px'),

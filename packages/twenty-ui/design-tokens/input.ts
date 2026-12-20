@@ -1,10 +1,10 @@
-import { COMPONENT_TOKENS } from './component';
+import { CONTROL_TOKENS } from './control';
 
 export const INPUT_TOKENS = {
   height: {
-    xs: COMPONENT_TOKENS.height.xs,
-    sm: COMPONENT_TOKENS.height.sm,
-    md: COMPONENT_TOKENS.height.md,
-    lg: COMPONENT_TOKENS.height.lg,
+    xs: CONTROL_TOKENS.height.xs,
+    sm: CONTROL_TOKENS.height.sm,
+    md: CONTROL_TOKENS.height.md,
+    lg: CONTROL_TOKENS.height.lg,
   },
 };
