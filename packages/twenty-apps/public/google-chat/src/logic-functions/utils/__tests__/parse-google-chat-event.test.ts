@@ -4,6 +4,7 @@ import {
   buildAddedToSpaceEvent,
   buildDirectMessageEvent,
   buildMentionEvent,
+  buildRemovedFromSpaceEvent,
 } from 'src/__tests__/utils/google-chat-event-fixtures';
 import { parseGoogleChatEvent } from 'src/logic-functions/utils/parse-google-chat-event';
 
@@ -48,6 +49,13 @@ describe('parsing a Google Chat event', () => {
       kind: 'ADDED_TO_SPACE',
       isDirectMessage: true,
       replyTarget: { spaceName: 'spaces/5-V3-aAAAAE' },
+    });
+  });
+
+  it('reads the app being removed from a space', () => {
+    expect(parseGoogleChatEvent(buildRemovedFromSpaceEvent())).toMatchObject({
+      kind: 'REMOVED_FROM_SPACE',
+      spaceName: 'spaces/AAQA7xHX9I8',
     });
   });
 

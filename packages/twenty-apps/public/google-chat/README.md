@@ -25,7 +25,8 @@ Available in Twenty workflows, and as tools for AI agents:
 
 A workspace can post to the spaces where a member of a connected organization
 added the app or mentioned it. To use a new space, add the app to it in Google
-Chat first.
+Chat first. A space leaves the list when a member of a connected organization
+removes the app from it.
 
 ## What you can ask
 

@@ -75,3 +75,10 @@ export const buildAddedToSpaceEvent = (
     },
   },
 });
+
+export const buildRemovedFromSpaceEvent = (): GoogleChatEvent => ({
+  chat: {
+    user: SENDER,
+    removedFromSpacePayload: { space: ROOM_SPACE },
+  },
+});
