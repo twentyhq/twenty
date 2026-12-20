@@ -58,6 +58,9 @@ planned, a recap with action items offers to prepare the follow-up instead.
 Follow-up actions start off: turn on **Follow-up actions** in the app
 settings, which needs **AI summaries** on, to plan them for the workspace.
 
+Messages are sent by the app, whoever generated the summary, so a member
+without access to AI who clicks **Generate summary** does not hold them up.
+
 Nothing is sent for a meeting that ended more than a day before its summary
 was ready, for example when a summary is generated for an old recording.
 

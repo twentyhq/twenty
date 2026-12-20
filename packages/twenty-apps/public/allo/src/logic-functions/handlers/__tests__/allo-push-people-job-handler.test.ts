@@ -91,6 +91,126 @@ describe('alloPushPeopleJobHandler', () => {
     ]);
   });
 
+  it('should file people on their Allo company, creating it once', async () => {
+    const company = {
+      id: 'company-1',
+      name: 'Acme',
+      domainName: { primaryLinkUrl: 'acme.com' },
+    };
+
+    twenty.fake.seed({
+      collection: 'people',
+      records: [
+        { ...buildPerson(1), company },
+        { ...buildPerson(2), company },
+      ],
+    });
+
+    await runJob();
+
+    expect(allo.fake.listCompanies()).toEqual([
+      { id: 'com-created-1', name: 'Acme', website: 'acme.com' },
+    ]);
+    expect(allo.fake.listPeople()).toEqual([
+      expect.objectContaining({ company_id: 'com-created-1' }),
+      expect.objectContaining({ company_id: 'com-created-1' }),
+    ]);
+  });
+
+  it('should still save the person, keeping their Allo company, when Allo refuses their Twenty company', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    twenty.fake.seed({
+      collection: 'people',
+      records: [
+        { ...buildPerson(1), company: { id: 'company-1', name: 'Acme' } },
+      ],
+    });
+    allo.fake.answer({
+      method: 'POST',
+      path: '/v2/api/crm/companies',
+      respond: () =>
+        Response.json({ error: { code: 'INVALID' } }, { status: 400 }),
+    });
+
+    await runJob();
+
+    expect(allo.fake.listPeople()).toEqual([
+      expect.not.objectContaining({ company_id: expect.anything() }),
+      expect.objectContaining({ name: 'Person 2' }),
+    ]);
+    expect(allo.fake.listPeople()[0]).toEqual(
+      expect.objectContaining({ name: 'Person 1' }),
+    );
+  });
+
+  it('should file the person on a new Allo company when the remembered one was deleted in Allo', async () => {
+    twenty.fake.seed({
+      collection: 'people',
+      records: [
+        { ...buildPerson(1), company: { id: 'company-1', name: 'Acme' } },
+      ],
+    });
+    fakeLogicFunctionSdk.values.set(
+      `allo-company-id:${CONNECTION_ID}:company-1`,
+      'com-deleted',
+    );
+
+    await runJob();
+
+    expect(allo.fake.listPeople()).toEqual([
+      expect.objectContaining({
+        name: 'Person 1',
+        company_id: 'com-created-1',
+      }),
+      expect.objectContaining({ name: 'Person 2' }),
+    ]);
+  });
+
+  it('should stop without retrying when the key may not save companies', async () => {
+    twenty.fake.seed({
+      collection: 'people',
+      records: [
+        { ...buildPerson(1), company: { id: 'company-1', name: 'Acme' } },
+      ],
+    });
+    allo.fake.answer({
+      method: 'POST',
+      path: '/v2/api/crm/companies',
+      respond: () =>
+        Response.json({ error: { code: 'FORBIDDEN' } }, { status: 403 }),
+    });
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    await expect(runJob()).resolves.toEqual(
+      expect.objectContaining({ success: false }),
+    );
+    expect(allo.fake.listPeople()).toEqual([]);
+    expect(fakeLogicFunctionSdk.enqueuedJobs).toEqual([]);
+  });
+
+  it('should retry the person later when Allo is busy finding their company', async () => {
+    twenty.fake.seed({
+      collection: 'people',
+      records: [
+        { ...buildPerson(1), company: { id: 'company-1', name: 'Acme' } },
+      ],
+    });
+    allo.fake.answer({
+      method: 'POST',
+      path: '/v2/api/crm/companies/search',
+      respond: () =>
+        Response.json({ error: { code: 'RATE_LIMITED' } }, { status: 429 }),
+    });
+
+    await expect(runJob()).resolves.toEqual(
+      expect.objectContaining({ success: false, nextAttempt: 2 }),
+    );
+    expect(allo.fake.listPeople()).toEqual([]);
+    expect(enqueuedPayloads()).toEqual([
+      expect.objectContaining({ personIds: ['person-1', 'person-2'] }),
+    ]);
+  });
+
   it('should retry later only the people not pushed yet when Allo is busy', async () => {
     const createRequests = { count: 0 };
 
