@@ -5,6 +5,8 @@ import {
   type AlloApiService,
   type AlloCompany,
 } from 'src/logic-functions/services/allo-api.service';
+import { getAlloCompanyIdKey } from 'src/logic-functions/utils/get-allo-company-id-key.util';
+import { getAlloCompanyOwnerKey } from 'src/logic-functions/utils/get-allo-company-owner-key.util';
 
 export class AlloCompanyPushService {
   constructor(
@@ -22,7 +24,7 @@ export class AlloCompanyPushService {
     company: AlloCompany;
   }): Promise<string> {
     const { connectedAccountId, alloApiService } = this.connection;
-    const idKey = `allo-company-id:${connectedAccountId}:${companyId}`;
+    const idKey = getAlloCompanyIdKey({ connectedAccountId, companyId });
     const storedAlloCompanyId = await kv.get<string>(idKey);
 
     if (isNonEmptyString(storedAlloCompanyId)) {
@@ -35,10 +37,22 @@ export class AlloCompanyPushService {
         name: company.name,
       })) ?? (await alloApiService.createCompanyOrThrow(company));
 
-    await kv.set(this.getOwnerKey(alloCompanyId), companyId);
+    await kv.set(
+      getAlloCompanyOwnerKey({ connectedAccountId, alloCompanyId }),
+      companyId,
+    );
     await kv.set(idKey, alloCompanyId);
 
     return alloCompanyId;
+  }
+
+  async forgetAlloCompanyOrThrow(companyId: string): Promise<void> {
+    await kv.delete(
+      getAlloCompanyIdKey({
+        connectedAccountId: this.connection.connectedAccountId,
+        companyId,
+      }),
+    );
   }
 
   // A company saved by hand in Allo is reused, but never one another Twenty company was pushed to
@@ -53,7 +67,12 @@ export class AlloCompanyPushService {
       await this.connection.alloApiService.findCompanyIdsByNameOrThrow(name);
 
     for (const alloCompanyId of alloCompanyIds) {
-      const ownerId = await kv.get<string>(this.getOwnerKey(alloCompanyId));
+      const ownerId = await kv.get<string>(
+        getAlloCompanyOwnerKey({
+          connectedAccountId: this.connection.connectedAccountId,
+          alloCompanyId,
+        }),
+      );
 
       if (!isNonEmptyString(ownerId) || ownerId === companyId) {
         return alloCompanyId;
@@ -61,9 +80,5 @@ export class AlloCompanyPushService {
     }
 
     return null;
-  }
-
-  private getOwnerKey(alloCompanyId: string): string {
-    return `allo-company-owner:${this.connection.connectedAccountId}:${alloCompanyId}`;
   }
 }

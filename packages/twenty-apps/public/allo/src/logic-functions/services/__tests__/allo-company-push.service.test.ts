@@ -5,6 +5,8 @@ import { fakeLogicFunctionSdk } from 'src/logic-functions/services/__tests__/fak
 import { AlloApiService } from 'src/logic-functions/services/allo-api.service';
 import { AlloCompanyPushService } from 'src/logic-functions/services/allo-company-push.service';
 import { AlloInvalidResponseError } from 'src/logic-functions/types/allo-invalid-response-error';
+import { getAlloCompanyIdKey } from 'src/logic-functions/utils/get-allo-company-id-key.util';
+import { getAlloCompanyOwnerKey } from 'src/logic-functions/utils/get-allo-company-owner-key.util';
 
 vi.mock('twenty-sdk/logic-function', async (importOriginal) => {
   const { fakeLogicFunctionSdk: fakeSdk } =
@@ -20,10 +22,13 @@ const API_KEY = 'ak_live_test_key';
 const CONNECTION_ID = 'connection-1';
 const COMPANY_ID = 'company-1';
 const COMPANY = { name: 'Acme', website: 'https://acme.com' };
-const COMPANY_KEY = `allo-company-id:${CONNECTION_ID}:${COMPANY_ID}`;
+const COMPANY_KEY = getAlloCompanyIdKey({
+  connectedAccountId: CONNECTION_ID,
+  companyId: COMPANY_ID,
+});
 
 const getOwnerKey = (alloCompanyId: string) =>
-  `allo-company-owner:${CONNECTION_ID}:${alloCompanyId}`;
+  getAlloCompanyOwnerKey({ connectedAccountId: CONNECTION_ID, alloCompanyId });
 
 const allo = { fake: createFakeAllo() };
 

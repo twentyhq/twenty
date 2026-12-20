@@ -117,6 +117,64 @@ describe('alloPushPeopleJobHandler', () => {
     ]);
   });
 
+  it('should still save the person when Allo refuses their company', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    twenty.fake.seed({
+      collection: 'people',
+      records: [
+        { ...buildPerson(1), company: { id: 'company-1', name: 'Acme' } },
+      ],
+    });
+    allo.fake.answer({
+      method: 'POST',
+      path: '/v2/api/crm/companies',
+      respond: () =>
+        Response.json({ error: { code: 'INVALID' } }, { status: 400 }),
+    });
+
+    await runJob();
+
+    expect(allo.fake.listPeople()).toEqual([
+      expect.objectContaining({ name: 'Person 1', company_id: null }),
+      expect.objectContaining({ name: 'Person 2' }),
+    ]);
+  });
+
+  it('should save the person without a company Allo no longer has, and look it up again next time', async () => {
+    const companyKey = `allo-company-id:${CONNECTION_ID}:company-1`;
+    const createRequests = { count: 0 };
+
+    twenty.fake.seed({
+      collection: 'people',
+      records: [
+        { ...buildPerson(1), company: { id: 'company-1', name: 'Acme' } },
+      ],
+    });
+    fakeLogicFunctionSdk.values.set(companyKey, 'com-deleted');
+    allo.fake.answer({
+      method: 'POST',
+      path: '/v2/api/crm/people',
+      respond: () => {
+        createRequests.count += 1;
+
+        return createRequests.count === 1
+          ? Response.json(
+              { error: { code: 'COMPANY_NOT_FOUND' } },
+              { status: 404 },
+            )
+          : undefined;
+      },
+    });
+
+    await runJob();
+
+    expect(allo.fake.listPeople()).toEqual([
+      expect.objectContaining({ name: 'Person 1', company_id: null }),
+      expect.objectContaining({ name: 'Person 2' }),
+    ]);
+    expect(fakeLogicFunctionSdk.values.has(companyKey)).toBe(false);
+  });
+
   it('should retry later only the people not pushed yet when Allo is busy', async () => {
     const createRequests = { count: 0 };
 

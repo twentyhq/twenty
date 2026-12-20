@@ -8,6 +8,7 @@ import {
   ALLO_PUSH_PEOPLE_PER_JOB,
   ALLO_PUSH_PEOPLE_RETRY_DELAY_MILLISECONDS,
 } from 'src/constants/allo-push-people.constant';
+import { type AlloPerson } from 'src/logic-functions/services/allo-api.service';
 import { AlloCompanyPushService } from 'src/logic-functions/services/allo-company-push.service';
 import { AlloPersonPushService } from 'src/logic-functions/services/allo-person-push.service';
 import { AlloWebhookRegistrationService } from 'src/logic-functions/services/allo-webhook-registration.service';
@@ -75,7 +76,10 @@ type PushServices = {
   companyPushService: AlloCompanyPushService;
 };
 
-const findOrCreateAlloCompanyIdOrThrow = async ({
+const isRecordRefusedError = (error: unknown): boolean =>
+  isPermanentAlloError(error) && !isAlloKeyRejectedError(error);
+
+const findAlloCompanyIdUnlessRefusedOrThrow = async ({
   companyPushService,
   company,
 }: Pick<PushServices, 'companyPushService'> &
@@ -90,16 +94,65 @@ const findOrCreateAlloCompanyIdOrThrow = async ({
     return null;
   }
 
-  return companyPushService.findOrCreateAlloCompanyIdOrThrow({
-    companyId: company.id,
-    company: alloCompany,
-  });
+  try {
+    return await companyPushService.findOrCreateAlloCompanyIdOrThrow({
+      companyId: company.id,
+      company: alloCompany,
+    });
+  } catch (error) {
+    if (!isRecordRefusedError(error)) {
+      throw error;
+    }
+
+    console.error(
+      `[allo] Allo refused company ${company.id}: ${toErrorMessage(error)}`,
+    );
+
+    return null;
+  }
 };
 
-const pushPersonUnlessRefusedOrThrow = async ({
+const pushPersonWithCompanyOrThrow = async ({
   personPushService,
   companyPushService,
   person,
+  alloPerson,
+}: PushServices & {
+  person: PersonWithCompany;
+  alloPerson: AlloPerson;
+}): Promise<void> => {
+  const { company } = person;
+  const companyId = await findAlloCompanyIdUnlessRefusedOrThrow({
+    companyPushService,
+    company,
+  });
+
+  try {
+    await personPushService.pushPersonOrThrow({
+      personId: person.id,
+      person: { ...alloPerson, companyId },
+    });
+  } catch (error) {
+    if (
+      !isDefined(company) ||
+      !isDefined(companyId) ||
+      !isRecordRefusedError(error)
+    ) {
+      throw error;
+    }
+
+    // The company may have been deleted in Allo, so it is looked up again on the next push
+    await companyPushService.forgetAlloCompanyOrThrow(company.id);
+    await personPushService.pushPersonOrThrow({
+      personId: person.id,
+      person: { ...alloPerson, companyId: null },
+    });
+  }
+};
+
+const pushPersonUnlessRefusedOrThrow = async ({
+  person,
+  ...pushServices
 }: PushServices & { person: PersonWithCompany }): Promise<boolean> => {
   const alloPerson = buildAlloPerson(person);
 
@@ -108,20 +161,11 @@ const pushPersonUnlessRefusedOrThrow = async ({
   }
 
   try {
-    await personPushService.pushPersonOrThrow({
-      personId: person.id,
-      person: {
-        ...alloPerson,
-        companyId: await findOrCreateAlloCompanyIdOrThrow({
-          companyPushService,
-          company: person.company,
-        }),
-      },
-    });
+    await pushPersonWithCompanyOrThrow({ ...pushServices, person, alloPerson });
 
     return true;
   } catch (error) {
-    if (isAlloKeyRejectedError(error) || !isPermanentAlloError(error)) {
+    if (!isRecordRefusedError(error)) {
       throw error;
     }
 
