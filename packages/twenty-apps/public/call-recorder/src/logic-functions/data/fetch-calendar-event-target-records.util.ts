@@ -22,8 +22,10 @@ export const fetchCalendarEventTargetRecords = async ({
   client: Pick<CoreApiClient, 'query'>;
   calendarEventId: string;
 }): Promise<InboxThreadRecord[]> => {
-  const calendarEventTargets = await fetchAllNodes<CalendarEventTargetNode>(
-    async (afterCursor) => {
+  const calendarEventTargets = await fetchAllNodes(
+    async (
+      afterCursor,
+    ): Promise<ConnectionPage<CalendarEventTargetNode> | undefined> => {
       const queryResult = await client.query({
         calendarEventTargets: {
           __args: {
@@ -42,9 +44,7 @@ export const fetchCalendarEventTargetRecords = async ({
         },
       });
 
-      return queryResult.calendarEventTargets as
-        | ConnectionPage<CalendarEventTargetNode>
-        | undefined;
+      return queryResult.calendarEventTargets;
     },
   );
 
