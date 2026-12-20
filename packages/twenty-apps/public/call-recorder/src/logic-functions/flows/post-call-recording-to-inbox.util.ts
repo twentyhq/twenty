@@ -296,6 +296,7 @@ export const postCallRecordingToInbox = async ({
 
     return buildSummaryFollowUpProposals({
       summaryMarkdown,
+      meetingTitle: calendarEvent.title,
       workspaceMemberId,
       recipientWorkspaceMemberIds: new Set(recapWorkspaceMemberIds),
       attendees: summaryFollowUpContext.attendees,

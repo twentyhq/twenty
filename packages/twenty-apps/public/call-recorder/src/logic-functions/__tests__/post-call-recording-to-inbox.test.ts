@@ -482,7 +482,7 @@ describe('post-call-recording-to-inbox logic function', () => {
     );
   });
 
-  it('lists the action items in the recap and proposes their tasks', async () => {
+  it('lists the action items in the recap and proposes their tasks and a follow-up email', async () => {
     seed({
       callRecording: {
         ...CALL_RECORDING,
@@ -509,6 +509,15 @@ describe('post-call-recording-to-inbox logic function', () => {
                 title: 'Alex: Send the pricing deck',
                 assigneeId: 'member-1',
               },
+            }),
+          },
+          {
+            toolName: 'propose_tool_call',
+            input: expect.objectContaining({
+              toolName: 'send_email',
+              arguments: expect.objectContaining({
+                recipients: { to: 'ana@customer.com' },
+              }),
             }),
           },
         ],
@@ -596,7 +605,7 @@ describe('post-call-recording-to-inbox logic function', () => {
     );
   });
 
-  it('proposes the tasks from the summary when planning fails', async () => {
+  it('proposes the tasks and the email from the summary when planning fails', async () => {
     seed({
       callRecording: {
         ...CALL_RECORDING,
@@ -612,11 +621,14 @@ describe('post-call-recording-to-inbox logic function', () => {
 
     await postToInbox(buildSummaryUpdateEvent());
 
-    expect(getLastProposedToolNames()).toEqual(['create_one_task']);
+    expect(getLastProposedToolNames()).toEqual([
+      'create_one_task',
+      'send_email',
+    ]);
     expect(mutationMock).not.toHaveBeenCalled();
   });
 
-  it('proposes the tasks from the summary while follow-up actions are off', async () => {
+  it('proposes the tasks and the email from the summary while follow-up actions are off', async () => {
     vi.stubEnv('CALL_RECORDER_FOLLOW_UP_ACTIONS_ENABLED', 'false');
     seed({
       callRecording: {
@@ -633,7 +645,10 @@ describe('post-call-recording-to-inbox logic function', () => {
     await postToInbox(buildSummaryUpdateEvent());
 
     expect(runAgentMock).not.toHaveBeenCalled();
-    expect(getLastProposedToolNames()).toEqual(['create_one_task']);
+    expect(getLastProposedToolNames()).toEqual([
+      'create_one_task',
+      'send_email',
+    ]);
   });
 
   it('plans nothing while follow-up actions are off for the workspace', async () => {
