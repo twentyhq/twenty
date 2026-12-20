@@ -4,6 +4,7 @@ import {
   isNonEmptyString,
   isNull,
   isString,
+  isUndefined,
 } from '@sniptt/guards';
 import { isDefined } from 'twenty-sdk/utils';
 
@@ -38,7 +39,11 @@ export type AlloPerson = {
   jobTitle: string | null;
   phoneNumbers: string[];
   emails: string[];
+  // Left out, the contact keeps the company it has in Allo
+  alloCompanyId?: string | null;
 };
+
+export type AlloCompany = { name: string; website: string | null };
 
 type AlloTeam = { id: string; name: string | null };
 
@@ -50,6 +55,8 @@ type AlloApiKeyInfo = {
 const ALLO_API_BASE_URL = 'https://api.withallo.com';
 const ALLO_WEBHOOKS_PATH = '/v2/api/webhooks';
 const ALLO_PEOPLE_PATH = '/v2/api/crm/people';
+const ALLO_COMPANIES_PATH = '/v2/api/crm/companies';
+const ALLO_SEARCH_MAX_SIZE = 100;
 const RECORDING_UNAVAILABLE_HTTP_STATUSES = [403, 404];
 const JSON_CONTENT_TYPE = 'application/json';
 
@@ -148,6 +155,9 @@ const toAlloPersonBody = (person: AlloPerson): JsonRecord => ({
   job_title: person.jobTitle,
   numbers: person.phoneNumbers,
   emails: person.emails,
+  ...(isUndefined(person.alloCompanyId)
+    ? {}
+    : { company_id: person.alloCompanyId }),
 });
 
 export class AlloApiService {
@@ -281,6 +291,76 @@ export class AlloApiService {
     }
 
     return person.id;
+  }
+
+  async createCompanyOrThrow(company: AlloCompany): Promise<string> {
+    const request: AlloRequest = {
+      method: 'POST',
+      path: ALLO_COMPANIES_PATH,
+      body: { name: company.name, website: company.website },
+    };
+    const data = await this.requestDataOrThrow(request);
+
+    if (!isJsonRecord(data) || !isNonEmptyString(data.id)) {
+      throw new AlloInvalidResponseError(request);
+    }
+
+    return data.id;
+  }
+
+  async hasCompanyOrThrow(alloCompanyId: string): Promise<boolean> {
+    try {
+      await this.requestDataOrThrow({
+        method: 'GET',
+        path: `${ALLO_COMPANIES_PATH}/${encodeURIComponent(alloCompanyId)}`,
+      });
+
+      return true;
+    } catch (error) {
+      if (!isAlloNotFoundError(error)) {
+        throw error;
+      }
+
+      return false;
+    }
+  }
+
+  // Allo filters names with "contains", so the exact matches are picked here
+  async findCompanyIdsByNameOrThrow(name: string): Promise<string[]> {
+    const request: AlloRequest = {
+      method: 'POST',
+      path: `${ALLO_COMPANIES_PATH}/search`,
+      body: {
+        filters: { name },
+        sort: 'CREATED_ASC',
+        page: 1,
+        size: ALLO_SEARCH_MAX_SIZE,
+      },
+    };
+    const data = await this.requestDataOrThrow(request);
+
+    if (!isArray(data)) {
+      throw new AlloInvalidResponseError(request);
+    }
+
+    const comparedName = name.trim().toLowerCase();
+    const companyIds: string[] = [];
+
+    for (const company of data) {
+      if (
+        !isJsonRecord(company) ||
+        !isNonEmptyString(company.id) ||
+        !isString(company.name)
+      ) {
+        throw new AlloInvalidResponseError(request);
+      }
+
+      if (company.name.trim().toLowerCase() === comparedName) {
+        companyIds.push(company.id);
+      }
+    }
+
+    return companyIds;
   }
 
   async findRecordingDownloadUrlOrThrow(

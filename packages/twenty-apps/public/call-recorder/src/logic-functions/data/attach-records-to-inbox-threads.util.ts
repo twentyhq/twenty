@@ -1,15 +1,27 @@
+import { isNonEmptyArray } from '@sniptt/guards';
+import { type CoreApiClient } from 'twenty-client-sdk/core';
 import { attachRecordToInboxThread } from 'twenty-sdk/logic-function';
 
-import { type InboxThreadRecord } from 'src/logic-functions/types/inbox-thread-record.type';
+import { fetchCalendarEventTargetRecords } from 'src/logic-functions/data/fetch-calendar-event-target-records.util';
 import { buildStepFailure } from 'src/logic-functions/utils/build-step-failure.util';
 
 export const attachRecordsToInboxThreads = async ({
+  client,
+  calendarEventId,
   threadIds,
-  records,
 }: {
+  client: Pick<CoreApiClient, 'query'>;
+  calendarEventId: string;
   threadIds: string[];
-  records: InboxThreadRecord[];
 }): Promise<{ failedAttachmentCount: number }> => {
+  if (!isNonEmptyArray(threadIds)) {
+    return { failedAttachmentCount: 0 };
+  }
+
+  const records = await fetchCalendarEventTargetRecords({
+    client,
+    calendarEventId,
+  });
   let failedAttachmentCount = 0;
 
   for (const threadId of threadIds) {

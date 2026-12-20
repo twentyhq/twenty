@@ -43,6 +43,7 @@ const PERSON = {
   jobTitle: 'CEO',
   phoneNumbers: [PHONE_NUMBER],
   emails: ['jane@acme.com'],
+  alloCompanyId: 'com-acme',
 };
 const ALLO_PERSON_FIELDS = {
   name: 'Jane',
@@ -50,6 +51,7 @@ const ALLO_PERSON_FIELDS = {
   job_title: 'CEO',
   numbers: [PHONE_NUMBER],
   emails: ['jane@acme.com'],
+  company_id: 'com-acme',
 };
 
 const allo = { fake: createFakeAllo() };
