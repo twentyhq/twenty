@@ -104,7 +104,7 @@ export const createFakeAllo = () => {
     }
 
     const key = request.label.toLowerCase();
-    const alreadyExisted = personAttributes.has(key);
+    const isExistingAttribute = personAttributes.has(key);
 
     personAttributes.set(key, request.label);
 
@@ -115,7 +115,7 @@ export const createFakeAllo = () => {
           key,
           label: request.label,
           type: 'TEXT',
-          already_existed: alreadyExisted,
+          already_existed: isExistingAttribute,
         },
       },
     });

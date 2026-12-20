@@ -145,6 +145,31 @@ describe('alloPushPeopleJobHandler', () => {
     );
   });
 
+  it('should take the contact off its Allo company when the person has none in Twenty', async () => {
+    allo.fake.addPeople([
+      {
+        id: 'per-existing',
+        name: 'Old',
+        numbers: ['+33612345671'],
+        company_id: 'com-1',
+      },
+    ]);
+    fakeLogicFunctionSdk.values.set(
+      `allo-person-id:${CONNECTION_ID}:person-1`,
+      'per-existing',
+    );
+    twenty.fake.seed({
+      collection: 'people',
+      records: [{ ...buildPerson(1), company: null }],
+    });
+
+    await runJob();
+
+    expect(allo.fake.listPeople()).toContainEqual(
+      expect.objectContaining({ id: 'per-existing', company_id: null }),
+    );
+  });
+
   it('should prefer the workspace custom URL for the link', async () => {
     mocks.metadataQuery.mockResolvedValue({
       currentWorkspace: {

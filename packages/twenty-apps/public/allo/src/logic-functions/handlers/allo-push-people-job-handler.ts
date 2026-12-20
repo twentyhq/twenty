@@ -25,7 +25,7 @@ import {
   type AlloPushPeopleJobPayload,
   enqueueAlloPushPeopleJobsOrThrow,
 } from 'src/logic-functions/utils/enqueue-allo-push-people-jobs-or-throw.util';
-import { findWorkspaceBaseUrlOrThrow } from 'src/logic-functions/utils/find-workspace-base-url-or-throw.util';
+import { findWorkspaceBaseUrl } from 'src/logic-functions/utils/find-workspace-base-url.util';
 import { getAlloPushRetryDelayMilliseconds } from 'src/logic-functions/utils/get-allo-push-retry-delay-milliseconds.util';
 import { isAlloKeyRejectedError } from 'src/logic-functions/utils/is-allo-key-rejected-error.util';
 import { isAlloRecordRefusedError } from 'src/logic-functions/utils/is-allo-record-refused-error.util';
@@ -88,7 +88,7 @@ const findTwentyLinkTargetUnlessRefusedOrThrow = async (
     'findOrCreateTextPersonAttributeKeyOrThrow'
   >,
 ): Promise<TwentyLinkTarget | undefined> => {
-  const workspaceBaseUrl = await findWorkspaceBaseUrlOrThrow();
+  const workspaceBaseUrl = await findWorkspaceBaseUrl();
 
   if (!isDefined(workspaceBaseUrl)) {
     console.warn(
@@ -125,13 +125,13 @@ const findAlloCompanyIdUnlessRefusedOrThrow = async ({
 }: Pick<PushServices, 'companyPushService'> &
   Pick<PersonWithCompany, 'company'>): Promise<string | null | undefined> => {
   if (!isDefined(company)) {
-    return undefined;
+    return null;
   }
 
   const alloCompany = buildAlloCompany(company);
 
   if (!isDefined(alloCompany)) {
-    return undefined;
+    return null;
   }
 
   try {
