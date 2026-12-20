@@ -63,6 +63,26 @@ describe('alloPushCompaniesHandler', () => {
     ]);
   });
 
+  it('should pace a bulk edit like the first sync', async () => {
+    fakeLogicFunctionSdk.setConnection({
+      id: 'connection-1',
+      accessToken: API_KEY,
+    });
+
+    await alloPushCompaniesHandler({
+      events: Array.from({ length: 51 }, (_, index) => ({
+        properties: { after: { id: `company-${index}`, name: 'Acme' } },
+      })),
+    });
+
+    expect(fakeLogicFunctionSdk.enqueuedJobs).toEqual([
+      expect.objectContaining({
+        limiter: { max: 1, durationMs: 20_000 },
+        jobs: [expect.anything(), expect.anything()],
+      }),
+    ]);
+  });
+
   it('should queue nothing without an Allo connection', async () => {
     await alloPushCompaniesHandler({
       events: [{ properties: { after: { id: 'company-1', name: 'Acme' } } }],
