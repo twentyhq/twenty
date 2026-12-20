@@ -174,26 +174,22 @@ const GoogleChatConnectionContent = () => {
         <StyledList>
           {connectedDomains.map((connectedDomain) => {
             const { connectedByEmail } = connectedDomain;
-            const emailDomain = isNonEmptyString(connectedByEmail)
-              ? connectedByEmail.split('@').pop()
-              : undefined;
-            const organizationShortName = isNonEmptyString(emailDomain)
+            const emailDomain = connectedByEmail?.split('@').pop();
+            const organizationName = isNonEmptyString(emailDomain)
               ? emailDomain
               : t('Organization {domainId}', {
                   domainId: connectedDomain.domainId,
                 });
-            const organizationName =
-              isNonEmptyString(connectedByEmail) &&
-              isNonEmptyString(emailDomain)
-                ? t('{emailDomain}, connected by {email}', {
-                    emailDomain,
-                    email: connectedByEmail,
-                  })
-                : organizationShortName;
+            const organizationLabel = isNonEmptyString(connectedByEmail)
+              ? t('{emailDomain}, connected by {email}', {
+                  emailDomain: organizationName,
+                  email: connectedByEmail,
+                })
+              : organizationName;
 
             return (
               <StyledRow key={connectedDomain.domainId}>
-                <OverflowingTextWithTooltip text={organizationName} />
+                <OverflowingTextWithTooltip text={organizationLabel} />
                 {canManage && (
                   <Button
                     type="button"
@@ -201,14 +197,14 @@ const GoogleChatConnectionContent = () => {
                     color="danger"
                     size="sm"
                     aria-label={t('Disconnect {name}', {
-                      name: organizationName,
+                      name: organizationLabel,
                     })}
                     loading={disconnectingDomainId === connectedDomain.domainId}
                     disabled={isDefined(disconnectingDomainId)}
                     onClick={() =>
                       handleDisconnect({
                         domainId: connectedDomain.domainId,
-                        organizationName: organizationShortName,
+                        organizationName,
                       })
                     }
                   >

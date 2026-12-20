@@ -62,11 +62,6 @@ const mockRoutes = (connectionStatus: GoogleChatConnectionStatus) =>
     throw new Error(`Unexpected route ${path}`);
   });
 
-const wasDisconnectCalled = () =>
-  restPostMock.mock.calls.some(
-    ([path]) => path === `/s${GOOGLE_CHAT_DISCONNECT_DOMAIN_ROUTE_PATH}`,
-  );
-
 describe('GoogleChatConnection', () => {
   beforeEach(() => {
     vi.resetAllMocks();
@@ -92,7 +87,10 @@ describe('GoogleChatConnection', () => {
         confirmButtonAccent: 'danger',
       }),
     );
-    expect(wasDisconnectCalled()).toBe(false);
+    expect(restPostMock).not.toHaveBeenCalledWith(
+      `/s${GOOGLE_CHAT_DISCONNECT_DOMAIN_ROUTE_PATH}`,
+      expect.anything(),
+    );
     expect(
       screen.getByText('acme.com, connected by admin@acme.com'),
     ).toBeTruthy();
