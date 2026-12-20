@@ -28,7 +28,7 @@ export class AlloPersonPushService {
   }: AlloPersonPush): Promise<AlloPersonPushOutcome> {
     const { connectedAccountId, alloApiService } = this.connection;
     const idKey = getAlloPersonIdKey({ connectedAccountId, personId });
-    const storedAlloPersonId: unknown = await kv.get(idKey);
+    const storedAlloPersonId = await kv.get<string>(idKey);
 
     if (isNonEmptyString(storedAlloPersonId)) {
       try {
@@ -91,7 +91,7 @@ export class AlloPersonPushService {
         continue;
       }
 
-      const ownerId: unknown = await kv.get(
+      const ownerId = await kv.get<string>(
         getAlloPersonOwnerKey({ connectedAccountId, alloPersonId }),
       );
 
