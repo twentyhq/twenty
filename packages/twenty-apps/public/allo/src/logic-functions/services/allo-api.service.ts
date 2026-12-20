@@ -217,11 +217,20 @@ export class AlloApiService {
     return { id: data.id, signingSecret: data.signing_secret };
   }
 
-  async createPersonOrThrow(person: AlloPerson): Promise<string> {
+  async createPersonOrThrow({
+    person,
+    shouldAllowDuplicateNumber,
+  }: {
+    person: AlloPerson;
+    shouldAllowDuplicateNumber: boolean;
+  }): Promise<string> {
     const request: AlloRequest = {
       method: 'POST',
       path: ALLO_PEOPLE_PATH,
-      body: toAlloPersonBody(person),
+      body: {
+        ...toAlloPersonBody(person),
+        allow_duplicate_number: shouldAllowDuplicateNumber,
+      },
     };
     const data = await this.requestDataOrThrow(request);
 
@@ -242,7 +251,8 @@ export class AlloApiService {
     await this.requestDataOrThrow({
       method: 'PUT',
       path: `${ALLO_PEOPLE_PATH}/${encodeURIComponent(personId)}`,
-      body: toAlloPersonBody(person),
+      // Twenty decides each person's numbers, even one another Allo person also has
+      body: { ...toAlloPersonBody(person), allow_duplicate_number: true },
     });
   }
 
