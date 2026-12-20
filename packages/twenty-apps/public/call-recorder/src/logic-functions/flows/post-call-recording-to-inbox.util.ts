@@ -298,6 +298,7 @@ export const postCallRecordingToInbox = async ({
       summaryMarkdown,
       meetingTitle: calendarEvent.title,
       workspaceMemberId,
+      recipientWorkspaceMemberIds: new Set(recapWorkspaceMemberIds),
       attendees: summaryFollowUpContext.attendees,
       tools: summaryFollowUpContext.tools,
       maxCount: INBOX_MESSAGE_TOOL_CALLS_MAX_COUNT,

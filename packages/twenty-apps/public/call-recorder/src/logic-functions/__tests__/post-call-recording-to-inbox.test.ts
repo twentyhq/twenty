@@ -1,5 +1,6 @@
 import { isUndefined } from '@sniptt/guards';
 import { RetryableLogicFunctionError } from 'twenty-sdk/logic-function';
+import { isDefined } from 'twenty-sdk/utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
@@ -232,86 +233,88 @@ const seed = ({
       },
     };
   });
-  metadataQueryMock.mockImplementation(async (query: object) => {
-    if ('currentWorkspace' in query) {
-      return {
-        currentWorkspace: {
-          featureFlags: [
-            { key: 'IS_AI_CHAT_INBOX_ENABLED', value: isInboxEnabled },
-            { key: 'IS_MCP_SERVERS_ENABLED', value: true },
-          ],
-        },
-      };
-    }
-
-    if ('getToolIndex' in query) {
-      return {
-        getToolIndex: [
-          {
-            name: SEND_EMAIL_TOOL.name,
-            description: SEND_EMAIL_TOOL.description,
-            category: 'ACTION',
-            objectName: null,
+  metadataQueryMock.mockImplementation(
+    async (query: {
+      getToolInputSchema?: { __args: { toolName: string } };
+    }) => {
+      if ('currentWorkspace' in query) {
+        return {
+          currentWorkspace: {
+            featureFlags: [
+              { key: 'IS_AI_CHAT_INBOX_ENABLED', value: isInboxEnabled },
+              { key: 'IS_MCP_SERVERS_ENABLED', value: true },
+            ],
           },
-          {
-            name: CREATE_ONE_TASK_TOOL.name,
-            description: CREATE_ONE_TASK_TOOL.description,
-            category: 'DATABASE_CRUD',
-            objectName: 'task',
-          },
-        ],
-      };
-    }
+        };
+      }
 
-    if ('objects' in query) {
-      return { objects: { edges: [] } };
-    }
-
-    if ('getToolInputSchema' in query) {
-      const { toolName } = (
-        query as { getToolInputSchema: { __args: { toolName: string } } }
-      ).getToolInputSchema.__args;
-
-      return {
-        getToolInputSchema: [SEND_EMAIL_TOOL, CREATE_ONE_TASK_TOOL].find(
-          ({ name }) => name === toolName,
-        )?.inputSchema,
-      };
-    }
-
-    if ('calendarChannels' in query) {
-      return {
-        calendarChannels: calendarOwnerWorkspaceMemberIds.map(
-          (workspaceMemberId) => ({
-            id: buildCalendarChannelId(workspaceMemberId),
-            handle: `${workspaceMemberId}@gmail.com`,
-            connectedAccount: {
-              userWorkspaceId: buildUserWorkspaceId(workspaceMemberId),
+      if ('getToolIndex' in query) {
+        return {
+          getToolIndex: [
+            {
+              name: SEND_EMAIL_TOOL.name,
+              description: SEND_EMAIL_TOOL.description,
+              category: 'ACTION',
+              objectName: null,
             },
+            {
+              name: CREATE_ONE_TASK_TOOL.name,
+              description: CREATE_ONE_TASK_TOOL.description,
+              category: 'DATABASE_CRUD',
+              objectName: 'task',
+            },
+          ],
+        };
+      }
+
+      if ('objects' in query) {
+        return { objects: { edges: [] } };
+      }
+
+      if (isDefined(query.getToolInputSchema)) {
+        const { toolName } = query.getToolInputSchema.__args;
+
+        return {
+          getToolInputSchema: [SEND_EMAIL_TOOL, CREATE_ONE_TASK_TOOL].find(
+            ({ name }) => name === toolName,
+          )?.inputSchema,
+        };
+      }
+
+      if ('calendarChannels' in query) {
+        return {
+          calendarChannels: calendarOwnerWorkspaceMemberIds.map(
+            (workspaceMemberId) => ({
+              id: buildCalendarChannelId(workspaceMemberId),
+              handle: `${workspaceMemberId}@gmail.com`,
+              connectedAccount: {
+                userWorkspaceId: buildUserWorkspaceId(workspaceMemberId),
+              },
+            }),
+          ),
+        };
+      }
+
+      return {
+        myUserApplicationVariables: workspaceMemberIds.map(
+          (workspaceMemberId) => ({
+            userWorkspaceId: buildUserWorkspaceId(workspaceMemberId),
+            workspaceMemberId,
+            variables: isUndefined(
+              recapsValueByWorkspaceMemberId[workspaceMemberId],
+            )
+              ? []
+              : [
+                  {
+                    key: 'CALL_RECORDER_MEMBER_INBOX_RECAPS_ENABLED',
+                    value: recapsValueByWorkspaceMemberId[workspaceMemberId],
+                  },
+                ],
           }),
         ),
       };
-    }
-
-    return {
-      myUserApplicationVariables: workspaceMemberIds.map(
-        (workspaceMemberId) => ({
-          userWorkspaceId: buildUserWorkspaceId(workspaceMemberId),
-          workspaceMemberId,
-          variables: isUndefined(
-            recapsValueByWorkspaceMemberId[workspaceMemberId],
-          )
-            ? []
-            : [
-                {
-                  key: 'CALL_RECORDER_MEMBER_INBOX_RECAPS_ENABLED',
-                  value: recapsValueByWorkspaceMemberId[workspaceMemberId],
-                },
-              ],
-        }),
-      ),
-    };
-  });
+    },
+  );
 };
 
 describe('post-call-recording-to-inbox logic function', () => {

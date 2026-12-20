@@ -4,6 +4,8 @@ import {
   ALEX_WORKSPACE_MEMBER_ID,
   ATTENDEES,
   CREATE_ONE_TASK_TOOL,
+  RECIPIENT_WORKSPACE_MEMBER_IDS,
+  SAM_WORKSPACE_MEMBER_ID,
   SEND_EMAIL_TOOL,
 } from 'src/logic-functions/__tests__/follow-up-planner-fixtures';
 import { buildSummaryFollowUpProposals } from 'src/logic-functions/domain/build-summary-follow-up-proposals.util';
@@ -13,17 +15,22 @@ const SUMMARY =
 
 const build = ({
   summaryMarkdown = SUMMARY,
+  workspaceMemberId = ALEX_WORKSPACE_MEMBER_ID,
+  recipientWorkspaceMemberIds = RECIPIENT_WORKSPACE_MEMBER_IDS,
   tools = [CREATE_ONE_TASK_TOOL, SEND_EMAIL_TOOL],
   maxCount = 10,
 }: {
   summaryMarkdown?: string;
+  workspaceMemberId?: string;
+  recipientWorkspaceMemberIds?: ReadonlySet<string>;
   tools?: (typeof CREATE_ONE_TASK_TOOL)[];
   maxCount?: number;
 } = {}) =>
   buildSummaryFollowUpProposals({
     summaryMarkdown,
     meetingTitle: 'Pricing call',
-    workspaceMemberId: ALEX_WORKSPACE_MEMBER_ID,
+    workspaceMemberId,
+    recipientWorkspaceMemberIds,
     attendees: ATTENDEES,
     tools,
     maxCount,
@@ -68,6 +75,29 @@ describe('buildSummaryFollowUpProposals', () => {
         },
         summary: 'Send the follow-up to Ana Ruiz',
       },
+    ]);
+  });
+
+  it('gives each item to one recipient: its owner, else the organizer, who also gets the email', () => {
+    const recipientWorkspaceMemberIds = new Set([
+      ALEX_WORKSPACE_MEMBER_ID,
+      SAM_WORKSPACE_MEMBER_ID,
+    ]);
+    const summaryMarkdown =
+      '## Action Items\n**Sam**\n- Book a demo\n**Ana**\n- Send the contract';
+    const getProposalSummaries = (workspaceMemberId: string) =>
+      build({
+        summaryMarkdown,
+        workspaceMemberId,
+        recipientWorkspaceMemberIds,
+      }).map(({ summary }) => summary);
+
+    expect(getProposalSummaries(SAM_WORKSPACE_MEMBER_ID)).toEqual([
+      'Create the task "Sam: Book a demo"',
+    ]);
+    expect(getProposalSummaries(ALEX_WORKSPACE_MEMBER_ID)).toEqual([
+      'Create the task "Ana: Send the contract"',
+      'Send the follow-up to Ana Ruiz',
     ]);
   });
 

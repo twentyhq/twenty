@@ -17,7 +17,9 @@ const OWNER_LINE_PATTERN = /^\*\*(.+?)\*\*:?$/;
 const LIST_ITEM_PATTERN = /^(?:[-*]|\d+\.)\s+(.+)$/;
 const UNASSIGNED_OWNER = 'unassigned';
 
-const extractTaskTitles = (summaryMarkdown: string): string[] => {
+type ActionItem = { owner?: string; text: string };
+
+const extractActionItems = (summaryMarkdown: string): ActionItem[] => {
   if (!isDefined(extractCallRecordingSummaryActionItems(summaryMarkdown))) {
     return [];
   }
@@ -26,32 +28,66 @@ const extractTaskTitles = (summaryMarkdown: string): string[] => {
     summaryMarkdown,
     heading: CALL_RECORDING_SUMMARY_ACTION_ITEMS_HEADING,
   });
-  const titles: string[] = [];
+  const actionItems: ActionItem[] = [];
   let owner: string | undefined;
 
   for (const line of lines) {
     const ownerMatch = OWNER_LINE_PATTERN.exec(line);
 
     if (isDefined(ownerMatch)) {
-      owner = ownerMatch[1].trim();
+      const ownerName = ownerMatch[1].trim();
+
+      owner =
+        ownerName.toLowerCase() === UNASSIGNED_OWNER ? undefined : ownerName;
       continue;
     }
 
-    const item = LIST_ITEM_PATTERN.exec(line)?.[1].trim();
+    const text = LIST_ITEM_PATTERN.exec(line)?.[1].trim();
 
-    if (!isNonEmptyString(item)) {
-      continue;
+    if (isNonEmptyString(text)) {
+      actionItems.push({ owner, text });
     }
-
-    titles.push(
-      isNonEmptyString(owner) && owner.toLowerCase() !== UNASSIGNED_OWNER
-        ? `${owner}: ${item}`
-        : item,
-    );
   }
 
-  return titles;
+  return actionItems;
 };
+
+const getTaskTitle = ({ owner, text }: ActionItem): string =>
+  isNonEmptyString(owner) ? `${owner}: ${text}` : text;
+
+const getFirstName = (name: string | undefined): string | undefined =>
+  name?.trim().split(/\s+/)[0]?.toLowerCase();
+
+// Each item goes to one recipient, so members sharing a recap never get duplicates.
+const resolveItemWorkspaceMemberId = ({
+  owner,
+  recipientAttendees,
+  leadWorkspaceMemberId,
+}: {
+  owner?: string;
+  recipientAttendees: FollowUpAttendee[];
+  leadWorkspaceMemberId: string;
+}): string => {
+  const ownerFirstName = getFirstName(owner);
+
+  return (
+    recipientAttendees.find(
+      (attendee) =>
+        isNonEmptyString(ownerFirstName) &&
+        getFirstName(attendee.name) === ownerFirstName,
+    )?.workspaceMemberId ?? leadWorkspaceMemberId
+  );
+};
+
+const getLeadWorkspaceMemberId = ({
+  recipientAttendees,
+  recipientWorkspaceMemberIds,
+}: {
+  recipientAttendees: FollowUpAttendee[];
+  recipientWorkspaceMemberIds: ReadonlySet<string>;
+}): string | undefined =>
+  recipientAttendees.find((attendee) => attendee.isOrganizer)
+    ?.workspaceMemberId ?? [...recipientWorkspaceMemberIds].sort()[0];
 
 const getExternalAttendees = (
   attendees: FollowUpAttendee[],
@@ -134,6 +170,7 @@ export const buildSummaryFollowUpProposals = ({
   summaryMarkdown,
   meetingTitle,
   workspaceMemberId,
+  recipientWorkspaceMemberIds,
   attendees,
   tools,
   maxCount,
@@ -141,32 +178,57 @@ export const buildSummaryFollowUpProposals = ({
   summaryMarkdown: string;
   meetingTitle?: string;
   workspaceMemberId: string;
+  recipientWorkspaceMemberIds: ReadonlySet<string>;
   attendees: FollowUpAttendee[];
   tools: Pick<ProposableFollowUpTool, 'name' | 'inputSchema'>[];
   maxCount: number;
 }): FollowUpProposal[] => {
-  const taskTitles = extractTaskTitles(summaryMarkdown);
+  const actionItems = extractActionItems(summaryMarkdown);
+  const recipientAttendees = attendees.filter(
+    (attendee) =>
+      isNonEmptyString(attendee.workspaceMemberId) &&
+      recipientWorkspaceMemberIds.has(attendee.workspaceMemberId),
+  );
+  const leadWorkspaceMemberId = getLeadWorkspaceMemberId({
+    recipientAttendees,
+    recipientWorkspaceMemberIds,
+  });
 
-  if (!isNonEmptyArray(taskTitles)) {
+  if (!isNonEmptyArray(actionItems) || !isDefined(leadWorkspaceMemberId)) {
     return [];
   }
 
+  const taskTitles = actionItems.map(getTaskTitle);
   const recipients = getExternalAttendees(attendees);
-  const emailProposals = isNonEmptyArray(recipients)
-    ? [
-        buildEmailProposal({
-          meetingTitle,
-          gist: extractCallRecordingSummaryGist(summaryMarkdown),
-          taskTitles,
-          recipients,
-        }),
-      ]
-    : [];
-  const taskProposals = taskTitles.map<FollowUpProposal>((title) => ({
-    toolName: CREATE_ONE_TASK_TOOL_NAME,
-    arguments: { title, assigneeId: workspaceMemberId },
-    summary: `Create the task "${title}"`,
-  }));
+  const emailProposals =
+    workspaceMemberId === leadWorkspaceMemberId && isNonEmptyArray(recipients)
+      ? [
+          buildEmailProposal({
+            meetingTitle,
+            gist: extractCallRecordingSummaryGist(summaryMarkdown),
+            taskTitles,
+            recipients,
+          }),
+        ]
+      : [];
+  const taskProposals = actionItems
+    .filter(
+      ({ owner }) =>
+        resolveItemWorkspaceMemberId({
+          owner,
+          recipientAttendees,
+          leadWorkspaceMemberId,
+        }) === workspaceMemberId,
+    )
+    .map<FollowUpProposal>((actionItem) => {
+      const title = getTaskTitle(actionItem);
+
+      return {
+        toolName: CREATE_ONE_TASK_TOOL_NAME,
+        arguments: { title, assigneeId: workspaceMemberId },
+        summary: `Create the task "${title}"`,
+      };
+    });
   const toolByName = new Map(tools.map((tool) => [tool.name, tool]));
   const isValidProposal = (proposal: FollowUpProposal): boolean => {
     const tool = toolByName.get(proposal.toolName);
