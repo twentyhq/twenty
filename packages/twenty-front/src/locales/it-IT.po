@@ -7047,7 +7047,7 @@ msgstr "Scegli un calendario disponibile che possa inviare inviti."
 #. js-lingui-id: aZEi1O
 #: src/modules/side-panel/pages/page-layout/components/DashboardFilterCreateForm.tsx
 msgid "Choose an icon"
-msgstr ""
+msgstr "Scegli un'icona"
 
 #. js-lingui-id: 4yF6C2
 #: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
@@ -28037,7 +28037,7 @@ msgstr "Cerca"
 #. placeholder {0}: selectFilter.label
 #: src/modules/page-layout/dashboard-filters/components/DashboardSelectFilterDropdownContent.tsx
 msgid "Search {0} options"
-msgstr ""
+msgstr "Cerca opzioni {0}"
 
 #. js-lingui-id: xjlwdx
 #: src/modules/settings/applications/components/SettingsApplicationContentItemsTable.tsx
@@ -35191,7 +35191,7 @@ msgstr "Utilizzato da"
 #. js-lingui-id: ulWX6i
 #: src/modules/side-panel/pages/page-layout/components/DashboardFilterPicker.tsx
 msgid "Used on this widget"
-msgstr ""
+msgstr "Utilizzato in questo widget"
 
 #. js-lingui-id: AQVj2A
 #: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectAboutForm.tsx
