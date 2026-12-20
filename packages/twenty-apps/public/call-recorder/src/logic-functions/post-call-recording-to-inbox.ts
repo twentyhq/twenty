@@ -53,7 +53,6 @@ export const postCallRecordingToInboxHandler = async (
 
   try {
     const result = await postCallRecordingToInbox({
-      // A member saving the summary must not narrow which recipients the app sees.
       client: createCoreApiClientRunningAsApplication(),
       callRecordingId: event.recordId,
     });
