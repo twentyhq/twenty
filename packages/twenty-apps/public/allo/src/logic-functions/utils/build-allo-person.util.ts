@@ -1,12 +1,10 @@
 import { isNonEmptyArray, isNonEmptyString } from '@sniptt/guards';
 
 import { type AlloPerson } from 'src/logic-functions/services/allo-api.service';
-import { type PersonPhones } from 'src/logic-functions/utils/get-person-phone-digits.util';
 import {
   getPersonPhones,
-  type PersonPhone,
+  type PersonPhones,
 } from 'src/logic-functions/utils/get-person-phones.util';
-import { getPhoneDigits } from 'src/logic-functions/utils/get-phone-digits.util';
 
 export type PushablePerson = PersonPhones & {
   name?: { firstName?: string | null; lastName?: string | null } | null;
@@ -23,18 +21,6 @@ const toTrimmedOrNull = (value: string | null | undefined): string | null => {
   return isNonEmptyString(trimmed) ? trimmed : null;
 };
 
-// Allo only takes E.164, so a number saved without its calling code is left out
-const toE164OrNull = ({ callingCode, number }: PersonPhone): string | null => {
-  const callingCodeDigits = getPhoneDigits(callingCode);
-  const numberDigits = getPhoneDigits(number);
-
-  if (!isNonEmptyString(callingCodeDigits) || !isNonEmptyString(numberDigits)) {
-    return null;
-  }
-
-  return `+${callingCodeDigits}${numberDigits}`;
-};
-
 export const buildAlloPerson = ({
   name,
   jobTitle,
@@ -43,9 +29,12 @@ export const buildAlloPerson = ({
 }: PushablePerson): AlloPerson | null => {
   const firstName = toTrimmedOrNull(name?.firstName);
   const lastName = toTrimmedOrNull(name?.lastName);
+  // Allo only takes E.164, so a number saved without its calling code is left out
   const phoneNumbers = [
     ...new Set(
-      getPersonPhones({ phones }).map(toE164OrNull).filter(isNonEmptyString),
+      getPersonPhones({ phones })
+        .filter(({ hasCallingCode }) => hasCallingCode)
+        .map(({ digits }) => `+${digits}`),
     ),
   ];
 
