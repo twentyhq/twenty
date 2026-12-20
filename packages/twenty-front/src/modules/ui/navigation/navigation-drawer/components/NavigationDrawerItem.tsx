@@ -86,7 +86,7 @@ const StyledItem = styled.button<StyledItemProps>`
   font-size: ${themeCssVariables.font.size.md};
   height: ${({ isNavigationDrawerExpanded }) =>
     isNavigationDrawerExpanded
-      ? themeCssVariables.component.height.md
+      ? themeCssVariables.control.height.md
       : `${NAVIGATION_DRAWER_COLLAPSED_BUTTON_SIZE}px`};
   margin-top: ${({ indentationLevel }) =>
     indentationLevel === 2 ? '2px' : '0'};
@@ -190,7 +190,7 @@ const StyledRightOptionsContainer = styled.div`
   display: flex;
   flex-grow: 0;
   flex-shrink: 0;
-  height: ${themeCssVariables.component.height.sm};
+  height: ${themeCssVariables.control.height.sm};
   justify-content: center;
 `;
 

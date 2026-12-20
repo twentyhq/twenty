@@ -18,7 +18,7 @@ export const StyledContainer = styled.div<{
     isNavigationDrawerExpanded ? themeCssVariables.spacing[2] : '0'};
   height: ${({ isNavigationDrawerExpanded }) =>
     isNavigationDrawerExpanded
-      ? themeCssVariables.component.height.md
+      ? themeCssVariables.control.height.md
       : `${NAVIGATION_DRAWER_COLLAPSED_BUTTON_SIZE}px`};
   max-width: 100%;
   min-width: 0;

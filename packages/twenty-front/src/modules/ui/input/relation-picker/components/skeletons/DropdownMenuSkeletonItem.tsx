@@ -13,7 +13,7 @@ const StyledDropdownMenuSkeletonContainer = styled.div`
   display: flex;
   flex-direction: column;
   flex-shrink: 0;
-  height: ${themeCssVariables.component.height.lg};
+  height: ${themeCssVariables.control.height.lg};
   justify-content: center;
   padding-left: var(--horizontal-padding);
   padding-right: var(--horizontal-padding);

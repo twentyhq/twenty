@@ -10,7 +10,7 @@ type NavigationDrawerItemBreadcrumbProps = {
 const StyledNavigationDrawerItemBreadcrumbContainer = styled.div<{
   isCompact: boolean;
 }>`
-  height: ${themeCssVariables.component.height.md};
+  height: ${themeCssVariables.control.height.md};
 
   margin-inline-end: ${({ isCompact }) =>
     isCompact ? themeCssVariables.spacing[1] : themeCssVariables.spacing[2]};
@@ -26,7 +26,7 @@ const StyledNavigationDrawerItemBreadcrumbContainer = styled.div<{
   }
 
   @media (max-width: ${MOBILE_VIEWPORT}px) {
-    height: ${themeCssVariables.component.height.lg};
+    height: ${themeCssVariables.control.height.lg};
   }
 `;
 

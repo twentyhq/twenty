@@ -42,7 +42,7 @@ const StyledChip = styled.div<{
   display: inline-flex;
   flex-direction: row;
   flex-shrink: 0;
-  height: ${themeCssVariables.component.height.xs};
+  height: ${themeCssVariables.control.height.xs};
   max-width: 100%;
   padding-left: ${themeCssVariables.spacing[1]};
   padding-right: ${({ deletable }) =>
