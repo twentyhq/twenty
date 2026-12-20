@@ -1,12 +1,17 @@
 import styled from '@emotion/styled';
 import { isNonEmptyString } from '@sniptt/guards';
-import { enqueueSnackbar, useTranslate } from 'twenty-sdk/front-component';
+import {
+  enqueueSnackbar,
+  openCommandConfirmationModal,
+  useTranslate,
+} from 'twenty-sdk/front-component';
 import { isDefined } from 'twenty-sdk/utils';
 import { Callout, Section } from 'twenty-ui/components';
 import { Button } from 'twenty-ui/primitives/input';
 import { OverflowingTextWithTooltip } from 'twenty-ui/primitives/typography';
 import { themeCssVariables } from 'twenty-ui/theme';
 
+import { GOOGLE_CHAT_SETUP_GUIDE_URL } from 'src/constants/google-chat-setup-guide-url';
 import { useGoogleChatConnection } from 'src/front-components/hooks/use-google-chat-connection';
 import { GOOGLE_CHAT_CONNECT_COMMAND } from 'src/logic-functions/constants/google-chat-connect-command';
 
@@ -76,7 +81,26 @@ const GoogleChatConnectionContent = () => {
     }
   };
 
-  const handleDisconnect = async (domainId: string) => {
+  const handleDisconnect = async ({
+    domainId,
+    organizationName,
+  }: {
+    domainId: string;
+    organizationName: string;
+  }) => {
+    const confirmationResult = await openCommandConfirmationModal({
+      title: t('Disconnect {name}', { name: organizationName }),
+      subtitle: t(
+        'Members of this organization will no longer reach this workspace from Google Chat. You can connect it again with a new code.',
+      ),
+      confirmButtonText: t('Disconnect'),
+      confirmButtonAccent: 'danger',
+    });
+
+    if (confirmationResult !== 'confirm') {
+      return;
+    }
+
     const isDisconnected = await disconnectDomain(domainId);
 
     enqueueSnackbar(
@@ -121,8 +145,17 @@ const GoogleChatConnectionContent = () => {
           status="warning"
           title={t('The Google Chat app is not configured on this server')}
           description={t(
-            'A server admin has to set the Google Chat server variables first. The setup guide lists the steps.',
+            'A server admin has to set the Google Chat server variables first.',
           )}
+          action={
+            <Callout.Action
+              href={GOOGLE_CHAT_SETUP_GUIDE_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {t('Open the setup guide')}
+            </Callout.Action>
+          }
         />
         {endpointUrl}
       </StyledContent>
@@ -141,14 +174,22 @@ const GoogleChatConnectionContent = () => {
         <StyledList>
           {connectedDomains.map((connectedDomain) => {
             const { connectedByEmail } = connectedDomain;
-            const organizationName = isNonEmptyString(connectedByEmail)
-              ? t('{emailDomain}, connected by {email}', {
-                  emailDomain: connectedByEmail.split('@').pop() ?? '',
-                  email: connectedByEmail,
-                })
+            const emailDomain = isNonEmptyString(connectedByEmail)
+              ? connectedByEmail.split('@').pop()
+              : undefined;
+            const organizationShortName = isNonEmptyString(emailDomain)
+              ? emailDomain
               : t('Organization {domainId}', {
                   domainId: connectedDomain.domainId,
                 });
+            const organizationName =
+              isNonEmptyString(connectedByEmail) &&
+              isNonEmptyString(emailDomain)
+                ? t('{emailDomain}, connected by {email}', {
+                    emailDomain,
+                    email: connectedByEmail,
+                  })
+                : organizationShortName;
 
             return (
               <StyledRow key={connectedDomain.domainId}>
@@ -164,7 +205,12 @@ const GoogleChatConnectionContent = () => {
                     })}
                     loading={disconnectingDomainId === connectedDomain.domainId}
                     disabled={isDefined(disconnectingDomainId)}
-                    onClick={() => handleDisconnect(connectedDomain.domainId)}
+                    onClick={() =>
+                      handleDisconnect({
+                        domainId: connectedDomain.domainId,
+                        organizationName: organizationShortName,
+                      })
+                    }
                   >
                     {t('Disconnect')}
                   </Button>
