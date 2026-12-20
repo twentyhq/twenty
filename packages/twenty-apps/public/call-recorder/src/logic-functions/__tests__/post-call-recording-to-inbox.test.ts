@@ -16,6 +16,7 @@ const runAgentMock = vi.hoisted(() => vi.fn());
 const metadataQueryMock = vi.hoisted(() => vi.fn());
 const sendInboxMessageMock = vi.hoisted(() => vi.fn());
 const inboxReferenceRecordMock = vi.hoisted(() => vi.fn());
+const attachRecordToInboxThreadMock = vi.hoisted(() => vi.fn());
 const enqueueJobsMock = vi.hoisted(() =>
   vi.fn<(input: { payloads: object[] }) => Promise<object>>(),
 );
@@ -41,6 +42,7 @@ vi.mock('twenty-sdk/logic-function', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   sendInboxMessage: sendInboxMessageMock,
   inboxReferenceRecord: inboxReferenceRecordMock,
+  attachRecordToInboxThread: attachRecordToInboxThreadMock,
   enqueueJobs: enqueueJobsMock,
   runAgent: runAgentMock,
 }));
@@ -149,6 +151,7 @@ const seed = ({
   attendeeWorkspaceMemberIds = [],
   recapsValueByWorkspaceMemberId = {},
   calendarEventTitle = 'Weekly sync',
+  calendarEventTargets = [],
 }: {
   isInboxEnabled?: boolean;
   callRecording?: object;
@@ -156,6 +159,7 @@ const seed = ({
   attendeeWorkspaceMemberIds?: string[];
   recapsValueByWorkspaceMemberId?: Record<string, string>;
   calendarEventTitle?: string;
+  calendarEventTargets?: object[];
 } = {}) => {
   const workspaceMemberIds = [
     ...new Set([
@@ -184,6 +188,15 @@ const seed = ({
   queryMock.mockImplementation(async (query: object) => {
     if ('callRecordings' in query) {
       return { callRecordings: { edges: [{ node: callRecording }] } };
+    }
+
+    if ('calendarEventTargets' in query) {
+      return {
+        calendarEventTargets: {
+          pageInfo: { hasNextPage: false, endCursor: null },
+          edges: calendarEventTargets.map((node) => ({ node })),
+        },
+      };
     }
 
     if ('calendarEventParticipants' in query) {
@@ -293,7 +306,12 @@ describe('post-call-recording-to-inbox logic function', () => {
     vi.setSystemTime(new Date('2026-11-27T12:00:00.000Z'));
     seed();
     inboxReferenceRecordMock.mockResolvedValue('[[record:call-recording-1]]');
-    sendInboxMessageMock.mockResolvedValue({ threadId: 'thread-1' });
+    sendInboxMessageMock.mockImplementation(
+      async ({ threadKey }: { threadKey: string }) => ({
+        threadId: `thread-${threadKey}`,
+      }),
+    );
+    attachRecordToInboxThreadMock.mockResolvedValue(undefined);
     enqueueJobsMock.mockResolvedValue({ enqueued: true });
     mutationMock.mockResolvedValue({
       updateCallRecording: { id: 'call-recording-1' },
@@ -318,6 +336,7 @@ describe('post-call-recording-to-inbox logic function', () => {
       workspaceMemberCount: 2,
       recapWorkspaceMemberCount: 0,
       skippedWorkspaceMemberCount: 0,
+      failedRecordLinkCount: 0,
     });
     expect(sendInboxMessageMock.mock.calls).toEqual([
       [
@@ -748,6 +767,62 @@ describe('post-call-recording-to-inbox logic function', () => {
     expect(queryMock).not.toHaveBeenCalled();
     expect(enqueueJobsMock).not.toHaveBeenCalled();
     expect(sendInboxMessageMock).not.toHaveBeenCalled();
+  });
+
+  it("links each recap to the meeting's people, companies and opportunities, once each", async () => {
+    seed({
+      calendarOwnerWorkspaceMemberIds: ['member-1', 'member-2'],
+      recapsValueByWorkspaceMemberId: { 'member-1': 'true' },
+      calendarEventTargets: [
+        { targetPersonId: 'person-1', targetCompanyId: null },
+        { targetCompanyId: 'company-1' },
+        { targetOpportunityId: 'opportunity-1' },
+        { targetPersonId: 'person-1' },
+      ],
+    });
+
+    await postToInbox(buildSummaryUpdateEvent());
+
+    const recapThreadId =
+      'thread-call-recording-recap-call-recording-1-member-1';
+
+    expect(attachRecordToInboxThreadMock.mock.calls).toEqual([
+      [
+        {
+          threadId: recapThreadId,
+          objectNameSingular: 'person',
+          recordId: 'person-1',
+        },
+      ],
+      [
+        {
+          threadId: recapThreadId,
+          objectNameSingular: 'company',
+          recordId: 'company-1',
+        },
+      ],
+      [
+        {
+          threadId: recapThreadId,
+          objectNameSingular: 'opportunity',
+          recordId: 'opportunity-1',
+        },
+      ],
+    ]);
+  });
+
+  it('still reports the recaps as sent when a record link fails', async () => {
+    seed({
+      calendarOwnerWorkspaceMemberIds: ['member-1'],
+      recapsValueByWorkspaceMemberId: { 'member-1': 'true' },
+      calendarEventTargets: [{ targetCompanyId: 'company-1' }],
+    });
+    attachRecordToInboxThreadMock.mockRejectedValueOnce(new Error('503'));
+
+    expect(await postToInbox(buildSummaryUpdateEvent())).toMatchObject({
+      outcome: 'sent',
+      failedRecordLinkCount: 1,
+    });
   });
 
   it('leaves the sends to a queued job, so they never run as the member who saved the summary', async () => {

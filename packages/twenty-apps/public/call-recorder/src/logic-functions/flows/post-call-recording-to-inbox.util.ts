@@ -3,6 +3,7 @@ import { type CoreApiClient } from 'twenty-client-sdk/core';
 import { MetadataApiClient } from 'twenty-client-sdk/metadata';
 import { inboxReferenceRecord } from 'twenty-sdk/logic-function';
 
+import { attachRecordsToInboxThreads } from 'src/logic-functions/data/attach-records-to-inbox-threads.util';
 import { INBOX_MESSAGE_MAX_MEETING_AGE_HOURS } from 'src/logic-functions/constants/inbox-message-max-meeting-age-hours';
 import { fetchCalendarChannelOwnerByCalendarChannelId } from 'src/logic-functions/data/fetch-calendar-channel-owner-by-calendar-channel-id.util';
 import { fetchCalendarEventsByIds } from 'src/logic-functions/data/fetch-calendar-events-by-ids.util';
@@ -40,6 +41,7 @@ type PostCallRecordingToInboxResult =
       workspaceMemberCount: number;
       recapWorkspaceMemberCount: number;
       skippedWorkspaceMemberCount: number;
+      failedRecordLinkCount: number;
     };
 
 const getFollowUpProposals = ({
@@ -82,6 +84,7 @@ const sendRecordingReadyMessages = ({
     )
     // A missing link fails these sends only, so the recaps still go out.
     .catch((error: unknown) => ({
+      threadIdByWorkspaceMemberId: new Map<string, string>(),
       skippedWorkspaceMemberIds: [],
       failedSends: workspaceMemberIds.map((workspaceMemberId) => ({
         workspaceMemberId,
@@ -214,7 +217,11 @@ export const postCallRecordingToInbox = async ({
         callRecordingId: callRecording.id,
         workspaceMemberIds: recordingReadyWorkspaceMemberIds,
       })
-    : { skippedWorkspaceMemberIds: [], failedSends: [] };
+    : {
+        threadIdByWorkspaceMemberId: new Map<string, string>(),
+        skippedWorkspaceMemberIds: [],
+        failedSends: [],
+      };
   const followUpPlan = await getFollowUpPlanForRecaps({
     callRecording,
     summaryMarkdown,
@@ -234,6 +241,11 @@ export const postCallRecordingToInbox = async ({
           workspaceMemberId,
         }),
       }),
+  });
+  const { failedAttachmentCount } = await attachRecordsToInboxThreads({
+    client,
+    calendarEventId: calendarEvent.id,
+    threadIds: [...recapResult.threadIdByWorkspaceMemberId.values()],
   });
   const failedSends = [
     ...recapResult.failedSends,
@@ -257,5 +269,6 @@ export const postCallRecordingToInbox = async ({
     skippedWorkspaceMemberCount:
       recapResult.skippedWorkspaceMemberIds.length +
       recordingReadyResult.skippedWorkspaceMemberIds.length,
+    failedRecordLinkCount: failedAttachmentCount,
   };
 };
