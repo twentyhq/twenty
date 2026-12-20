@@ -7,3 +7,5 @@ export const ALLO_PUSH_JOB_RETRY_LIMIT = 2;
 export const ALLO_PUSH_MAX_ATTEMPTS = 10;
 
 export const ALLO_PUSH_RETRY_DELAY_MILLISECONDS = 10_000;
+
+export const ALLO_TWENTY_LINK_ATTRIBUTE_LABEL = 'Twenty';

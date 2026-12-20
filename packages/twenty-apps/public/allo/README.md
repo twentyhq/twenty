@@ -46,7 +46,10 @@
   phones and emails of their Allo contact, including one first saved in Allo.
   A number saved without its country code isn't sent, and a person deleted in
   Twenty keeps their Allo contact. People already in Twenty are sent when you
-  connect, about 50 every 20 seconds.
+  connect, about 50 every 20 seconds. Each contact gets a **Twenty** field with
+  the link to the person in Twenty, added back the next time that person is
+  sent if you delete it in Allo. Allo accounts still on Allo's older contact
+  model don't get the field.
 - **Companies follow their people.** A company is saved in Allo, or matched to
   the Allo company with the same name, when its first person is sent. Edits
   to its name or website in Twenty are sent after that. Clearing the website

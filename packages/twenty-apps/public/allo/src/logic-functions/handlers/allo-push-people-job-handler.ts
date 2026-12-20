@@ -6,7 +6,9 @@ import { isDefined } from 'twenty-sdk/utils';
 import {
   ALLO_PUSH_MAX_ATTEMPTS,
   ALLO_PUSH_RECORDS_PER_JOB,
+  ALLO_TWENTY_LINK_ATTRIBUTE_LABEL,
 } from 'src/constants/allo-push.constant';
+import { type AlloApiService } from 'src/logic-functions/services/allo-api.service';
 import { AlloCompanyPushService } from 'src/logic-functions/services/allo-company-push.service';
 import { AlloPersonPushService } from 'src/logic-functions/services/allo-person-push.service';
 import { AlloWebhookRegistrationService } from 'src/logic-functions/services/allo-webhook-registration.service';
@@ -23,9 +25,11 @@ import {
   type AlloPushPeopleJobPayload,
   enqueueAlloPushPeopleJobsOrThrow,
 } from 'src/logic-functions/utils/enqueue-allo-push-people-jobs-or-throw.util';
+import { findWorkspaceBaseUrlOrThrow } from 'src/logic-functions/utils/find-workspace-base-url-or-throw.util';
 import { getAlloPushRetryDelayMilliseconds } from 'src/logic-functions/utils/get-allo-push-retry-delay-milliseconds.util';
 import { isAlloKeyRejectedError } from 'src/logic-functions/utils/is-allo-key-rejected-error.util';
 import { isAlloRecordRefusedError } from 'src/logic-functions/utils/is-allo-record-refused-error.util';
+import { isPermanentAlloError } from 'src/logic-functions/utils/is-permanent-allo-error.util';
 import { toErrorMessage } from 'src/logic-functions/utils/to-error-message.util';
 
 type PersonWithCompany = PushablePersonRecord & {
@@ -70,9 +74,49 @@ const readPeopleOrThrow = async (
   return people.edges.map((edge: { node: PersonWithCompany }) => edge.node);
 };
 
+type TwentyLinkTarget = { attributeKey: string; workspaceBaseUrl: string };
+
 type PushServices = {
   personPushService: AlloPersonPushService;
   companyPushService: AlloCompanyPushService;
+  twentyLinkTarget?: TwentyLinkTarget;
+};
+
+const findTwentyLinkTargetUnlessRefusedOrThrow = async (
+  alloApiService: Pick<
+    AlloApiService,
+    'findOrCreateTextPersonAttributeKeyOrThrow'
+  >,
+): Promise<TwentyLinkTarget | undefined> => {
+  const workspaceBaseUrl = await findWorkspaceBaseUrlOrThrow();
+
+  if (!isDefined(workspaceBaseUrl)) {
+    console.warn(
+      '[allo] The workspace has no URL, so Allo contacts get no Twenty link',
+    );
+
+    return undefined;
+  }
+
+  try {
+    const attributeKey =
+      await alloApiService.findOrCreateTextPersonAttributeKeyOrThrow(
+        ALLO_TWENTY_LINK_ATTRIBUTE_LABEL,
+      );
+
+    return { attributeKey, workspaceBaseUrl };
+  } catch (error) {
+    // 401/403 too: Allo doesn't document this scope, and a revoked key still fails the person writes
+    if (!isPermanentAlloError(error)) {
+      throw error;
+    }
+
+    console.warn(
+      `[allo] Allo refused the Twenty link field, so contacts get no link: ${toErrorMessage(error)}`,
+    );
+
+    return undefined;
+  }
 };
 
 const findAlloCompanyIdUnlessRefusedOrThrow = async ({
@@ -81,13 +125,13 @@ const findAlloCompanyIdUnlessRefusedOrThrow = async ({
 }: Pick<PushServices, 'companyPushService'> &
   Pick<PersonWithCompany, 'company'>): Promise<string | null | undefined> => {
   if (!isDefined(company)) {
-    return null;
+    return undefined;
   }
 
   const alloCompany = buildAlloCompany(company);
 
   if (!isDefined(alloCompany)) {
-    return null;
+    return undefined;
   }
 
   try {
@@ -108,9 +152,25 @@ const findAlloCompanyIdUnlessRefusedOrThrow = async ({
   }
 };
 
+const buildTwentyLinkAttributes = ({
+  twentyLinkTarget,
+  personId,
+}: Pick<PushServices, 'twentyLinkTarget'> & {
+  personId: string;
+}): Record<string, string> | undefined => {
+  if (!isDefined(twentyLinkTarget)) {
+    return undefined;
+  }
+
+  return {
+    [twentyLinkTarget.attributeKey]: `${twentyLinkTarget.workspaceBaseUrl}/object/person/${personId}`,
+  };
+};
+
 const pushPersonUnlessRefusedOrThrow = async ({
   personPushService,
   companyPushService,
+  twentyLinkTarget,
   person,
 }: PushServices & { person: PersonWithCompany }): Promise<boolean> => {
   const alloPerson = buildAlloPerson(person);
@@ -127,7 +187,14 @@ const pushPersonUnlessRefusedOrThrow = async ({
 
     await personPushService.pushPersonOrThrow({
       personId: person.id,
-      person: { ...alloPerson, alloCompanyId },
+      person: {
+        ...alloPerson,
+        alloCompanyId,
+        customAttributes: buildTwentyLinkAttributes({
+          twentyLinkTarget,
+          personId: person.id,
+        }),
+      },
     });
 
     return true;
@@ -174,11 +241,19 @@ export const alloPushPeopleJobHandler = async (
         connectedAccountId,
       ).getAlloApiServiceOrThrow(),
     };
+    const people = await readPeopleOrThrow(personIds);
+
+    if (!isNonEmptyArray(people)) {
+      return { success: true, pushedPersonCount: 0 };
+    }
+
     const pushServices = {
       personPushService: new AlloPersonPushService(connection),
       companyPushService: new AlloCompanyPushService(connection),
+      twentyLinkTarget: await findTwentyLinkTargetUnlessRefusedOrThrow(
+        connection.alloApiService,
+      ),
     };
-    const people = await readPeopleOrThrow(personIds);
 
     pendingPersonIds = people.map(({ id }) => id);
 
