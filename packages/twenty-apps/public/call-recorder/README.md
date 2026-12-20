@@ -54,9 +54,8 @@ for them, such as an email to an attendee. Each action runs only once they
 approve it, with their own access and email account, and they can edit or
 discard it first. An agent plans these once per recording from the transcript
 and the notes, and the app keeps only the actions it can check. When none are
-planned, a recap with action items proposes them from the summary instead: a
-task per action item, assigned to the member, and a follow-up email to the
-attendees outside the workspace. Planning with the agent starts off: turn on
+planned, a recap with action items proposes a task per action item instead,
+assigned to the member it names, or else to the organizer. Planning with the agent starts off: turn on
 **Follow-up actions** in the app settings, which needs **AI summaries** on.
 
 Messages are sent by the app, whoever generated the summary, so a member

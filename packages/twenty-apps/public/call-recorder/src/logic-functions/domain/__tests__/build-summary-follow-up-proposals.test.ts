@@ -28,7 +28,6 @@ const build = ({
 } = {}) =>
   buildSummaryFollowUpProposals({
     summaryMarkdown,
-    meetingTitle: 'Pricing call',
     workspaceMemberId,
     recipientWorkspaceMemberIds,
     attendees: ATTENDEES,
@@ -37,7 +36,7 @@ const build = ({
   });
 
 describe('buildSummaryFollowUpProposals', () => {
-  it('proposes a task per action item and a follow-up email to the attendees outside the workspace', () => {
+  it('proposes a task per action item, assigned to the member', () => {
     expect(build()).toEqual([
       {
         toolName: 'create_one_task',
@@ -63,18 +62,6 @@ describe('buildSummaryFollowUpProposals', () => {
         },
         summary: 'Create the task "Confirm the budget"',
       },
-      {
-        toolName: 'send_email',
-        arguments: {
-          recipients: { to: 'ana@customer.com' },
-          subject: 'Follow-up: Pricing call',
-          body: {
-            type: 'text',
-            text: 'Hi Ana,\n\nThanks for your time today. Ana wants the pricing.\n\nNext steps:\n- Alex: Send the pricing deck\n- Alex: Book a demo\n- Confirm the budget',
-          },
-        },
-        summary: 'Send the follow-up to Ana Ruiz',
-      },
     ]);
   });
 
@@ -97,21 +84,15 @@ describe('buildSummaryFollowUpProposals', () => {
     ]);
     expect(getProposalSummaries(ALEX_WORKSPACE_MEMBER_ID)).toEqual([
       'Create the task "Ana: Send the contract"',
-      'Send the follow-up to Ana Ruiz',
     ]);
   });
 
-  it('keeps room for the email within the maximum', () => {
-    expect(build({ maxCount: 2 }).map(({ toolName }) => toolName)).toEqual([
-      'create_one_task',
-      'send_email',
-    ]);
+  it('proposes at most the maximum', () => {
+    expect(build({ maxCount: 2 })).toHaveLength(2);
   });
 
-  it('leaves out the actions whose tool the app cannot propose', () => {
-    expect(
-      build({ tools: [SEND_EMAIL_TOOL] }).map(({ toolName }) => toolName),
-    ).toEqual(['send_email']);
+  it('leaves out the tasks when the app cannot propose them', () => {
+    expect(build({ tools: [SEND_EMAIL_TOOL] })).toEqual([]);
   });
 
   it('proposes nothing without action items', () => {

@@ -84,6 +84,15 @@ const buildPlannerResult = (actions: object[]) => ({
   result: { response: JSON.stringify({ actions }) },
 });
 
+type MetadataQuery = {
+  getToolInputSchema?: { __args: { toolName: string } };
+};
+
+const getLastProposedToolNames = (): string[] =>
+  sendInboxMessageMock.mock.lastCall?.[0].toolCalls.map(
+    ({ input }: { input: { toolName: string } }) => input.toolName,
+  );
+
 type HandlerEvent = Parameters<typeof postCallRecordingToInboxHandler>[0];
 
 const postToInbox = async (event: HandlerEvent): Promise<object> => {
@@ -233,88 +242,84 @@ const seed = ({
       },
     };
   });
-  metadataQueryMock.mockImplementation(
-    async (query: {
-      getToolInputSchema?: { __args: { toolName: string } };
-    }) => {
-      if ('currentWorkspace' in query) {
-        return {
-          currentWorkspace: {
-            featureFlags: [
-              { key: 'IS_AI_CHAT_INBOX_ENABLED', value: isInboxEnabled },
-              { key: 'IS_MCP_SERVERS_ENABLED', value: true },
-            ],
-          },
-        };
-      }
-
-      if ('getToolIndex' in query) {
-        return {
-          getToolIndex: [
-            {
-              name: SEND_EMAIL_TOOL.name,
-              description: SEND_EMAIL_TOOL.description,
-              category: 'ACTION',
-              objectName: null,
-            },
-            {
-              name: CREATE_ONE_TASK_TOOL.name,
-              description: CREATE_ONE_TASK_TOOL.description,
-              category: 'DATABASE_CRUD',
-              objectName: 'task',
-            },
+  metadataQueryMock.mockImplementation(async (query: MetadataQuery) => {
+    if ('currentWorkspace' in query) {
+      return {
+        currentWorkspace: {
+          featureFlags: [
+            { key: 'IS_AI_CHAT_INBOX_ENABLED', value: isInboxEnabled },
+            { key: 'IS_MCP_SERVERS_ENABLED', value: true },
           ],
-        };
-      }
+        },
+      };
+    }
 
-      if ('objects' in query) {
-        return { objects: { edges: [] } };
-      }
+    if ('getToolIndex' in query) {
+      return {
+        getToolIndex: [
+          {
+            name: SEND_EMAIL_TOOL.name,
+            description: SEND_EMAIL_TOOL.description,
+            category: 'ACTION',
+            objectName: null,
+          },
+          {
+            name: CREATE_ONE_TASK_TOOL.name,
+            description: CREATE_ONE_TASK_TOOL.description,
+            category: 'DATABASE_CRUD',
+            objectName: 'task',
+          },
+        ],
+      };
+    }
 
-      if (isDefined(query.getToolInputSchema)) {
-        const { toolName } = query.getToolInputSchema.__args;
+    if ('objects' in query) {
+      return { objects: { edges: [] } };
+    }
 
-        return {
-          getToolInputSchema: [SEND_EMAIL_TOOL, CREATE_ONE_TASK_TOOL].find(
-            ({ name }) => name === toolName,
-          )?.inputSchema,
-        };
-      }
-
-      if ('calendarChannels' in query) {
-        return {
-          calendarChannels: calendarOwnerWorkspaceMemberIds.map(
-            (workspaceMemberId) => ({
-              id: buildCalendarChannelId(workspaceMemberId),
-              handle: `${workspaceMemberId}@gmail.com`,
-              connectedAccount: {
-                userWorkspaceId: buildUserWorkspaceId(workspaceMemberId),
-              },
-            }),
-          ),
-        };
-      }
+    if (isDefined(query.getToolInputSchema)) {
+      const { toolName } = query.getToolInputSchema.__args;
 
       return {
-        myUserApplicationVariables: workspaceMemberIds.map(
+        getToolInputSchema: [SEND_EMAIL_TOOL, CREATE_ONE_TASK_TOOL].find(
+          ({ name }) => name === toolName,
+        )?.inputSchema,
+      };
+    }
+
+    if ('calendarChannels' in query) {
+      return {
+        calendarChannels: calendarOwnerWorkspaceMemberIds.map(
           (workspaceMemberId) => ({
-            userWorkspaceId: buildUserWorkspaceId(workspaceMemberId),
-            workspaceMemberId,
-            variables: isUndefined(
-              recapsValueByWorkspaceMemberId[workspaceMemberId],
-            )
-              ? []
-              : [
-                  {
-                    key: 'CALL_RECORDER_MEMBER_INBOX_RECAPS_ENABLED',
-                    value: recapsValueByWorkspaceMemberId[workspaceMemberId],
-                  },
-                ],
+            id: buildCalendarChannelId(workspaceMemberId),
+            handle: `${workspaceMemberId}@gmail.com`,
+            connectedAccount: {
+              userWorkspaceId: buildUserWorkspaceId(workspaceMemberId),
+            },
           }),
         ),
       };
-    },
-  );
+    }
+
+    return {
+      myUserApplicationVariables: workspaceMemberIds.map(
+        (workspaceMemberId) => ({
+          userWorkspaceId: buildUserWorkspaceId(workspaceMemberId),
+          workspaceMemberId,
+          variables: isUndefined(
+            recapsValueByWorkspaceMemberId[workspaceMemberId],
+          )
+            ? []
+            : [
+                {
+                  key: 'CALL_RECORDER_MEMBER_INBOX_RECAPS_ENABLED',
+                  value: recapsValueByWorkspaceMemberId[workspaceMemberId],
+                },
+              ],
+        }),
+      ),
+    };
+  });
 };
 
 describe('post-call-recording-to-inbox logic function', () => {
@@ -477,7 +482,7 @@ describe('post-call-recording-to-inbox logic function', () => {
     );
   });
 
-  it('lists the action items in the recap and proposes their tasks and a follow-up email', async () => {
+  it('lists the action items in the recap and proposes their tasks', async () => {
     seed({
       callRecording: {
         ...CALL_RECORDING,
@@ -504,15 +509,6 @@ describe('post-call-recording-to-inbox logic function', () => {
                 title: 'Alex: Send the pricing deck',
                 assigneeId: 'member-1',
               },
-            }),
-          },
-          {
-            toolName: 'propose_tool_call',
-            input: expect.objectContaining({
-              toolName: 'send_email',
-              arguments: expect.objectContaining({
-                recipients: { to: 'ana@customer.com' },
-              }),
             }),
           },
         ],
@@ -600,7 +596,7 @@ describe('post-call-recording-to-inbox logic function', () => {
     );
   });
 
-  it('proposes the tasks and the email from the summary when planning fails', async () => {
+  it('proposes the tasks from the summary when planning fails', async () => {
     seed({
       callRecording: {
         ...CALL_RECORDING,
@@ -616,15 +612,11 @@ describe('post-call-recording-to-inbox logic function', () => {
 
     await postToInbox(buildSummaryUpdateEvent());
 
-    expect(
-      sendInboxMessageMock.mock.lastCall?.[0].toolCalls.map(
-        ({ input }: { input: { toolName: string } }) => input.toolName,
-      ),
-    ).toEqual(['create_one_task', 'send_email']);
+    expect(getLastProposedToolNames()).toEqual(['create_one_task']);
     expect(mutationMock).not.toHaveBeenCalled();
   });
 
-  it('proposes the tasks and the email from the summary while follow-up actions are off', async () => {
+  it('proposes the tasks from the summary while follow-up actions are off', async () => {
     vi.stubEnv('CALL_RECORDER_FOLLOW_UP_ACTIONS_ENABLED', 'false');
     seed({
       callRecording: {
@@ -641,11 +633,7 @@ describe('post-call-recording-to-inbox logic function', () => {
     await postToInbox(buildSummaryUpdateEvent());
 
     expect(runAgentMock).not.toHaveBeenCalled();
-    expect(
-      sendInboxMessageMock.mock.lastCall?.[0].toolCalls.map(
-        ({ input }: { input: { toolName: string } }) => input.toolName,
-      ),
-    ).toEqual(['create_one_task', 'send_email']);
+    expect(getLastProposedToolNames()).toEqual(['create_one_task']);
   });
 
   it('plans nothing while follow-up actions are off for the workspace', async () => {
