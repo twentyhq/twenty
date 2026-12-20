@@ -196,21 +196,21 @@ const GoogleChatConnectionContent = () => {
         </StyledList>
       )}
       {isNonEmptyString(connectCode) && (
-        <TimeoutEffect
-          key={`${connectCode}-${connectCodePollCount}`}
-          delayMilliseconds={GOOGLE_CHAT_CONNECTION_STATUS_POLL_INTERVAL_MS}
-          onTimeout={handleConnectCodePoll}
-        />
-      )}
-      {isNonEmptyString(connectCode) && (
-        <Callout
-          status="info"
-          title={t('Send this message to the Twenty app in Google Chat')}
-          description={t(
-            'In a direct message with the app, within 15 minutes: {message}',
-            { message: `${GOOGLE_CHAT_CONNECT_COMMAND} ${connectCode}` },
-          )}
-        />
+        <>
+          <TimeoutEffect
+            key={`${connectCode}-${connectCodePollCount}`}
+            delayMilliseconds={GOOGLE_CHAT_CONNECTION_STATUS_POLL_INTERVAL_MS}
+            onTimeout={handleConnectCodePoll}
+          />
+          <Callout
+            status="info"
+            title={t('Send this message to the Twenty app in Google Chat')}
+            description={t(
+              'In a direct message with the app, within 15 minutes: {message}',
+              { message: `${GOOGLE_CHAT_CONNECT_COMMAND} ${connectCode}` },
+            )}
+          />
+        </>
       )}
       {canManage && (
         <span>

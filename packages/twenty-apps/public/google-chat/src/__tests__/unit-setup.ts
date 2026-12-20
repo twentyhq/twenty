@@ -1,4 +1,3 @@
-// jsdom has no PointerEvent, which twenty-ui's base-ui controls construct on click.
 if (typeof window !== 'undefined' && !('PointerEvent' in window)) {
   class JsdomPointerEvent extends MouseEvent {
     readonly pointerId: number;
