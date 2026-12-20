@@ -5882,6 +5882,7 @@ msgid "Breaches"
 msgstr "Naruszenia"
 
 #. js-lingui-id: iu7tUI
+#: src/modules/object-record/record-show/components/SecondPaneRecordBreadcrumb.tsx
 #: src/modules/ui/navigation/bread-crumb/components/Breadcrumb.tsx
 #: src/modules/ui/navigation/bread-crumb/components/MobileBreadcrumb.tsx
 #: src/modules/ui/navigation/bread-crumb/components/MobileBreadcrumb.tsx
@@ -13007,7 +13008,7 @@ msgid "Enter CC emails, comma-separated"
 msgstr "Wpisz adresy e-mail DW, oddzielone przecinkami"
 
 #. js-lingui-id: FSFabs
-#: src/modules/object-record/advanced-filter/utils/getAdvancedFilterInputPlacedholderText.ts
+#: src/modules/object-record/advanced-filter/utils/getAdvancedFilterInputPlaceholderText.ts
 msgid "Enter date"
 msgstr "Wprowadź datę"
 
@@ -13074,7 +13075,7 @@ msgid "Enter Message-ID to reply to"
 msgstr "Wprowadź Message-ID, na który chcesz odpowiedzieć"
 
 #. js-lingui-id: 5L6L8T
-#: src/modules/object-record/advanced-filter/utils/getAdvancedFilterInputPlacedholderText.ts
+#: src/modules/object-record/advanced-filter/utils/getAdvancedFilterInputPlaceholderText.ts
 msgid "Enter number"
 msgstr "Wprowadź liczbę"
 
@@ -13180,7 +13181,7 @@ msgstr "Wprowadź prawidłowy JSON."
 #. js-lingui-id: pubQie
 #: src/modules/object-core/filters/components/CoreObjectFilterValueInput.tsx
 #: src/modules/object-record/advanced-filter/components/AdvancedFilterDropdownTextInput.tsx
-#: src/modules/object-record/advanced-filter/utils/getAdvancedFilterInputPlacedholderText.ts
+#: src/modules/object-record/advanced-filter/utils/getAdvancedFilterInputPlaceholderText.ts
 #: src/modules/object-record/record-field/ui/meta-types/input/components/ArrayFieldInput.tsx
 #: src/modules/object-record/record-form/components/RecordFormArrayFieldInput.tsx
 #: src/modules/settings/admin-panel/config-variables/components/ConfigVariableDatabaseInput.tsx
@@ -13191,7 +13192,7 @@ msgid "Enter value"
 msgstr "Wprowadź wartość"
 
 #. js-lingui-id: hY7Lb3
-#: src/modules/object-record/advanced-filter/utils/getAdvancedFilterInputPlacedholderText.ts
+#: src/modules/object-record/advanced-filter/utils/getAdvancedFilterInputPlaceholderText.ts
 msgid "Enter value for {fieldLabel}"
 msgstr "Wprowadź wartość dla {fieldLabel}"
 
@@ -17196,6 +17197,7 @@ msgid "Inactive Skill Options"
 msgstr "Opcje nieaktywnej umiejętności"
 
 #. js-lingui-id: Gp4Yi6
+#: src/modules/inbox/components/NavigationDrawerPersonalInboxLink.tsx
 #: src/modules/navigation-menu-item/common/constants/NavigationMenuBuiltInSections.ts
 #: src/modules/settings/experience/components/SettingsExperienceNotificationsTab.tsx
 msgid "Inbox"
@@ -28743,7 +28745,7 @@ msgid "Select {0}"
 msgstr "Wybierz {0}"
 
 #. js-lingui-id: qR6X1R
-#: src/modules/object-record/advanced-filter/utils/getAdvancedFilterInputPlacedholderText.ts
+#: src/modules/object-record/advanced-filter/utils/getAdvancedFilterInputPlaceholderText.ts
 msgid "Select {fieldLabel}"
 msgstr "Wybierz {fieldLabel}"
 
@@ -28753,7 +28755,7 @@ msgid "Select {targetObjectLabelPlural}"
 msgstr "Wybierz {targetObjectLabelPlural}"
 
 #. js-lingui-id: XjisK1
-#: src/modules/object-record/advanced-filter/utils/getAdvancedFilterInputPlacedholderText.ts
+#: src/modules/object-record/advanced-filter/utils/getAdvancedFilterInputPlaceholderText.ts
 msgid "Select {targetObjectNameSingular}"
 msgstr "Wybierz {targetObjectNameSingular}"
 
@@ -28895,7 +28897,7 @@ msgid "Select Action"
 msgstr "Wybierz akcję"
 
 #. js-lingui-id: MJLc18
-#: src/modules/object-record/advanced-filter/utils/getAdvancedFilterInputPlacedholderText.ts
+#: src/modules/object-record/advanced-filter/utils/getAdvancedFilterInputPlaceholderText.ts
 msgid "Select actor"
 msgstr "Wybierz aktora"
 
@@ -32760,6 +32762,7 @@ msgid "This page has no content"
 msgstr "Ta strona nie zawiera treści"
 
 #. js-lingui-id: 45fXTY
+#: src/modules/inbox/hooks/useNavigateToDefaultInboxView.ts
 #: src/modules/ui/layout/page/components/WorkspaceRouteUnavailable.tsx
 msgid "This page isn't available."
 msgstr "Ta strona nie jest dostępna."
@@ -33492,11 +33495,6 @@ msgstr "Tłumaczenia"
 #: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 msgid "Trash"
 msgstr "Kosz"
-
-#. js-lingui-id: R3UKip
-#: src/modules/inbox/components/NavigationDrawerInboxTriageSection.tsx
-msgid "Triage"
-msgstr "Sortowanie"
 
 #. js-lingui-id: lhkaAC
 #: src/modules/settings/billing/components/internal/PlansTags.tsx

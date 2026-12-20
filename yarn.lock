@@ -4122,10 +4122,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@bufbuild/protobuf@npm:^2.16.0":
-  version: 2.16.0
-  resolution: "@bufbuild/protobuf@npm:2.16.0"
-  checksum: 10c0/ba3bc677e801a71d9cf0bdc138174144e493706efec3a47865eb07e956423315a80ff12301f6835d352202ae4d6599f2946a7c67338cf0079ed2a06af1a18097
+"@bufbuild/protobuf@npm:^2.17.0":
+  version: 2.17.0
+  resolution: "@bufbuild/protobuf@npm:2.17.0"
+  checksum: 10c0/29140e179408e9ed8601843f6c423658bd130e5cc2e4da470b7a305e4500054872f6f5f62884dc8a1652e85beed19bd5ba6d9482c323e773db84a6c26c183957
   languageName: node
   linkType: hard
 
@@ -4473,22 +4473,22 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@connectrpc/connect-web@npm:^2.2.0":
-  version: 2.2.0
-  resolution: "@connectrpc/connect-web@npm:2.2.0"
+"@connectrpc/connect-web@npm:^2.3.0":
+  version: 2.4.1
+  resolution: "@connectrpc/connect-web@npm:2.4.1"
   peerDependencies:
     "@bufbuild/protobuf": ^2.7.0
-    "@connectrpc/connect": 2.2.0
-  checksum: 10c0/ad98062fc5e9a027a917487d9abcab64dccfc8bbb357e78172be787d669f7b611e6ccd75148633c1b874222060f803f2ae4a5ae72c2708a84658dc9786b2d958
+    "@connectrpc/connect": 2.4.1
+  checksum: 10c0/ae146bf9ae03d19559b4456f7bb23ab1c930e21382106a94a94928f3f548036fb167acb8e5c040f4e7e32cb4d1718a9068fab2da6b782c1b577baec8f1ea7297
   languageName: node
   linkType: hard
 
-"@connectrpc/connect@npm:^2.2.0":
-  version: 2.2.0
-  resolution: "@connectrpc/connect@npm:2.2.0"
+"@connectrpc/connect@npm:^2.3.0":
+  version: 2.4.1
+  resolution: "@connectrpc/connect@npm:2.4.1"
   peerDependencies:
     "@bufbuild/protobuf": ^2.7.0
-  checksum: 10c0/f03a5a8c74d74a9016027280173f44d983f69e9b999dcad47520c2dd474be2289bd33b22e1e374173dc919c6ffb1ab5886464d6c279bca26ff2432231bdf0915
+  checksum: 10c0/0fb6e45ce236d2291779caeef460ad93a4063c3e72120211b82bf9bfbc617e1d57d251cff3dae7763b1a68775f12bfa3533ba894cfe3ee1d820c008f724781c1
   languageName: node
   linkType: hard
 
@@ -4814,10 +4814,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@e2b/dockerfile-utils@npm:^0.1.1":
-  version: 0.1.1
-  resolution: "@e2b/dockerfile-utils@npm:0.1.1"
-  checksum: 10c0/9e82fedcf60c297f1f6fdaa46a509c64acabfd34ada7c44014ff9e65a10eba7912ebe7032806440f44bfe59467723e18df049e9e830d77a67bf90b6a433b16dd
+"@e2b/dockerfile-utils@npm:^0.1.3":
+  version: 0.1.3
+  resolution: "@e2b/dockerfile-utils@npm:0.1.3"
+  checksum: 10c0/bd6dd98bb9b7aa1823bb86431f148076f96cc2035f0731bffb5ceca52fdcd4b7f75b73377e10f08ca9b6ceac97800c4837d2200dbdffed272b593558265dedd6
   languageName: node
   linkType: hard
 
@@ -25682,21 +25682,19 @@ __metadata:
   linkType: hard
 
 "e2b@npm:^2.56.0":
-  version: 2.58.0
-  resolution: "e2b@npm:2.58.0"
+  version: 2.68.0
+  resolution: "e2b@npm:2.68.0"
   dependencies:
-    "@bufbuild/protobuf": "npm:^2.16.0"
-    "@connectrpc/connect": "npm:^2.2.0"
-    "@connectrpc/connect-web": "npm:^2.2.0"
-    "@e2b/dockerfile-utils": "npm:^0.1.1"
+    "@bufbuild/protobuf": "npm:^2.17.0"
+    "@connectrpc/connect": "npm:^2.3.0"
+    "@connectrpc/connect-web": "npm:^2.3.0"
+    "@e2b/dockerfile-utils": "npm:^0.1.3"
     chalk: "npm:^5.6.2"
-    compare-versions: "npm:^6.1.1"
-    glob: "npm:^13.0.6"
-    openapi-fetch: "npm:^0.17.0"
+    glob: "npm:^14.0.8"
     platform: "npm:^1.3.6"
-    tar: "npm:^7.5.22"
-    undici: "npm:^8.11.2"
-  checksum: 10c0/59fa6419c5bd7be21323d0ebdfc9745d1af6176f0c73dbe3070e16c9f440f271f5e67ee6023840ba3a06ccf703bdf7bad0144b71bb2be0ab1e7170dd55f87175
+    tar: "npm:^8.1.4"
+    undici: "npm:^8.14.1"
+  checksum: 10c0/1d5a08f9d5d5bb943606e5feab50fc7981bd48bfd272865cf06582fd428382ad50fa9f0c375937d98b3aa6351ee964bff463851f4cde09078745b13ec5dc9a41
   languageName: node
   linkType: hard
 
@@ -28279,17 +28277,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"glob@npm:^13.0.6":
-  version: 13.0.7
-  resolution: "glob@npm:13.0.7"
-  dependencies:
-    minimatch: "npm:^10.2.2"
-    minipass: "npm:^7.1.3"
-    path-scurry: "npm:^2.0.2"
-  checksum: 10c0/e32f4b9029a28f2b2d3610a55758fef37aa9c7098a5ba118628a5332eddd5299c7261d09ed9812e35afac117bc5f1f528ea3a8f4df2d941e38e0bc4f169221f8
-  languageName: node
-  linkType: hard
-
 "glob@npm:^14.0.2":
   version: 14.0.8
   resolution: "glob@npm:14.0.8"
@@ -28301,7 +28288,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"glob@npm:^14.0.3":
+"glob@npm:^14.0.3, glob@npm:^14.0.8":
   version: 14.0.9
   resolution: "glob@npm:14.0.9"
   dependencies:
@@ -32209,25 +32196,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"jsonwebtoken@npm:9.0.2, jsonwebtoken@npm:^9.0.0":
-  version: 9.0.2
-  resolution: "jsonwebtoken@npm:9.0.2"
-  dependencies:
-    jws: "npm:^3.2.2"
-    lodash.includes: "npm:^4.3.0"
-    lodash.isboolean: "npm:^3.0.3"
-    lodash.isinteger: "npm:^4.0.4"
-    lodash.isnumber: "npm:^3.0.3"
-    lodash.isplainobject: "npm:^4.0.6"
-    lodash.isstring: "npm:^4.0.1"
-    lodash.once: "npm:^4.0.0"
-    ms: "npm:^2.1.1"
-    semver: "npm:^7.5.4"
-  checksum: 10c0/d287a29814895e866db2e5a0209ce730cbc158441a0e5a70d5e940eb0d28ab7498c6bf45029cc8b479639bca94056e9a7f254e2cdb92a2f5750c7f358657a131
-  languageName: node
-  linkType: hard
-
-"jsonwebtoken@npm:9.0.3":
+"jsonwebtoken@npm:9.0.3, jsonwebtoken@npm:^9.0.0":
   version: 9.0.3
   resolution: "jsonwebtoken@npm:9.0.3"
   dependencies:
@@ -32264,17 +32233,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"jwa@npm:^1.4.2":
-  version: 1.4.2
-  resolution: "jwa@npm:1.4.2"
-  dependencies:
-    buffer-equal-constant-time: "npm:^1.0.1"
-    ecdsa-sig-formatter: "npm:1.0.11"
-    safe-buffer: "npm:^5.0.1"
-  checksum: 10c0/210a544a42ca22203e8fc538835205155ba3af6a027753109f9258bdead33086bac3c25295af48ac1981f87f9c5f941bc8f70303670f54ea7dcaafb53993d92c
-  languageName: node
-  linkType: hard
-
 "jwa@npm:^2.0.1":
   version: 2.0.1
   resolution: "jwa@npm:2.0.1"
@@ -32283,16 +32241,6 @@ __metadata:
     ecdsa-sig-formatter: "npm:1.0.11"
     safe-buffer: "npm:^5.0.1"
   checksum: 10c0/ab3ebc6598e10dc11419d4ed675c9ca714a387481466b10e8a6f3f65d8d9c9237e2826f2505280a739cf4cbcf511cb288eeec22b5c9c63286fc5a2e4f97e78cf
-  languageName: node
-  linkType: hard
-
-"jws@npm:^3.2.2":
-  version: 3.2.3
-  resolution: "jws@npm:3.2.3"
-  dependencies:
-    jwa: "npm:^1.4.2"
-    safe-buffer: "npm:^5.0.1"
-  checksum: 10c0/9fdf9d6783b1892ef413ef373cd351eacc847ba01deec6fbfea96830e93241863ccbee66f3b749fc2310c59b6db2209d3f4b52931c0c259b52b17de20715917f
   languageName: node
   linkType: hard
 
@@ -36938,16 +36886,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"path-scurry@npm:^2.0.2":
-  version: 2.0.2
-  resolution: "path-scurry@npm:2.0.2"
-  dependencies:
-    lru-cache: "npm:^11.0.0"
-    minipass: "npm:^7.1.2"
-  checksum: 10c0/b35ad37cf6557a87fd057121ce2be7695380c9138d93e87ae928609da259ea0a170fac6f3ef1eb3ece8a068e8b7f2f3adf5bb2374cf4d4a57fe484954fcc9482
-  languageName: node
-  linkType: hard
-
 "path-scurry@npm:^3.0.0":
   version: 3.0.3
   resolution: "path-scurry@npm:3.0.3"
@@ -38864,16 +38802,16 @@ __metadata:
   languageName: node
   linkType: hard
 
-"react-textarea-autosize@npm:^8.4.1":
-  version: 8.5.3
-  resolution: "react-textarea-autosize@npm:8.5.3"
+"react-textarea-autosize@npm:^8.5.9":
+  version: 8.5.9
+  resolution: "react-textarea-autosize@npm:8.5.9"
   dependencies:
     "@babel/runtime": "npm:^7.20.13"
     use-composed-ref: "npm:^1.3.0"
     use-latest: "npm:^1.2.1"
   peerDependencies:
-    react: ^16.8.0 || ^17.0.0 || ^18.0.0
-  checksum: 10c0/33d38a6d96cf584842695b50c341980944ece23a42155bf0bd1958f02396adb185c7720b88678dc677817fe111783059c0ebcdf7761644006892583b10e258ee
+    react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
+  checksum: 10c0/3a924db59259a6e3b834dcddc12a8661b43dcdaa1b43c41c732e0548bb2761e9a53dbc6db4e0d9e237728b4869e42c25e5417408b0391aec290c90874733a09f
   languageName: node
   linkType: hard
 
@@ -42188,7 +42126,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"tar@npm:^7.4.3, tar@npm:^7.5.22":
+"tar@npm:^7.4.3":
   version: 7.5.24
   resolution: "tar@npm:7.5.24"
   dependencies:
@@ -42212,6 +42150,13 @@ __metadata:
   version: 8.0.5
   resolution: "tar@npm:8.0.5"
   checksum: 10c0/7cd9daf67c4e0892122205185dc76bed338f0c7fde888d87fbb4be3a77dc7ef063eefbf7600da92d12373f0da5d570296ededf201573e09721d83cb225067fc3
+  languageName: node
+  linkType: hard
+
+"tar@npm:^8.1.4":
+  version: 8.1.8
+  resolution: "tar@npm:8.1.8"
+  checksum: 10c0/e32426b6256d49d1247b6c0c9b641252d475281a4cbde9e9addba5049c18336747b7bbf2a30a17672f7247557584f8ba2599b14463aa9eaaab402930a1a038d5
   languageName: node
   linkType: hard
 
@@ -43290,7 +43235,7 @@ __metadata:
     react-qr-code: "npm:^2.0.18"
     react-resizable: "npm:^3.1.3"
     react-router-dom: "npm:^7.18.7"
-    react-textarea-autosize: "npm:^8.4.1"
+    react-textarea-autosize: "npm:^8.5.9"
     remark-gfm: "npm:^4.0.1"
     rollup-plugin-node-polyfills: "npm:^0.2.1"
     rollup-plugin-visualizer: "npm:^5.14.0"
@@ -43541,7 +43486,7 @@ __metadata:
     jest: "npm:29.7.0"
     jsdom: "npm:^30.0.1"
     json-schema: "npm:0.4.0"
-    jsonwebtoken: "npm:9.0.2"
+    jsonwebtoken: "npm:9.0.3"
     keyv: "npm:^5.6.0"
     libphonenumber-js: "npm:1.11.5"
     lodash.camelcase: "npm:4.3.0"
@@ -44379,7 +44324,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"undici@npm:^8.11.2, undici@npm:^8.14.1, undici@npm:^8.4.1, undici@npm:^8.9.0":
+"undici@npm:^8.14.1, undici@npm:^8.4.1, undici@npm:^8.9.0":
   version: 8.14.1
   resolution: "undici@npm:8.14.1"
   checksum: 10c0/ce604ad22d8387b49a97d4e264f7ced1ec8468129baed6da7a9787ee5c90738726d6f14cfc70b983e23c4911df9c6b2f5b4a321ee85520598c0f755e01692d76

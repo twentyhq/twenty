@@ -216,7 +216,7 @@ describe('useDeleteOneRecord', () => {
       restoreCacheToInitialState();
     });
 
-    it('1. Should handle successfull record deletion', async () => {
+    it('1. Should handle successful record deletion', async () => {
       const { result } = renderHook(
         () =>
           useDeleteOneRecord({

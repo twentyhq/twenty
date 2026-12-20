@@ -1,0 +1,227 @@
+import { HelmetProvider } from '@dr.pogodin/react-helmet';
+import { type Meta, type StoryObj } from '@storybook/react-vite';
+import { graphql, HttpResponse } from 'msw';
+import { useLayoutEffect, useState } from 'react';
+import {
+  createMemoryRouter,
+  RouterProvider,
+  useParams,
+} from 'react-router-dom';
+import { expect, userEvent, waitFor, within } from 'storybook/test';
+import { Button } from 'twenty-ui/primitives/input';
+import { AppPath, OpenRecordIn } from 'twenty-shared/types';
+import {
+  assertIsDefinedOrThrow,
+  isDefined,
+  uncapitalize,
+} from 'twenty-shared/utils';
+
+import { AppNavigatorProvider } from '@/app/components/AppNavigatorProvider';
+import { WorkspaceRouteObjectsProvider } from '@/app/routing/components/WorkspaceRouteObjectsProvider';
+import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
+import { RecordChip } from '@/object-record/components/RecordChip';
+import { RecordComponentInstanceContextsWrapper } from '@/object-record/components/RecordComponentInstanceContextsWrapper';
+import { RecordShowPageHeader } from '@/object-record/record-show/components/RecordShowPageHeader';
+import { recordStoreFamilyState } from '@/object-record/record-store/states/recordStoreFamilyState';
+import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
+import { PanePageHistoryEffect } from '@/pane-page/components/PanePageHistoryEffect';
+import { Panes } from '@/pane-page/components/Panes';
+import { SecondPaneCloseButton } from '@/pane-page/components/SecondPaneCloseButton';
+import { PageCardLayout } from '@/ui/layout/page/components/PageCardLayout';
+import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
+import { IconsProviderDecorator } from '~/testing/decorators/IconsProviderDecorator';
+import { ObjectMetadataItemsDecorator } from '~/testing/decorators/ObjectMetadataItemsDecorator';
+import { ToastDecorator } from '~/testing/decorators/ToastDecorator';
+import { graphqlMocks } from '~/testing/graphqlMocks';
+import { mockedCompanyRecords } from '~/testing/mock-data/generated/data/companies/mock-companies-data';
+import { mockedWorkspaceMemberData } from '~/testing/mock-data/users';
+
+const COMPANY = mockedCompanyRecords[0];
+const SPLIT_VIEW_HEIGHT = 320;
+
+const RELATED_RECORD_BY_SOURCE_OBJECT_NAME: Record<string, ObjectRecord> = {
+  company: {
+    __typename: 'Person',
+    id: 'jane',
+    name: { firstName: 'Jane', lastName: 'Doe' },
+  },
+  person: { __typename: 'Opportunity', id: 'deal', name: 'Deal' },
+  opportunity: { __typename: 'Task', id: 'task', title: 'Follow up' },
+};
+
+const RecordPageWithRelatedRecordLink = () => {
+  const { objectNameSingular, objectRecordId } = useParams();
+  assertIsDefinedOrThrow(objectNameSingular);
+  assertIsDefinedOrThrow(objectRecordId);
+  const relatedRecord =
+    RELATED_RECORD_BY_SOURCE_OBJECT_NAME[objectNameSingular];
+
+  return (
+    <RecordComponentInstanceContextsWrapper
+      componentInstanceId={objectRecordId}
+    >
+      <PageCardLayout
+        header={
+          <RecordShowPageHeader
+            objectNameSingular={objectNameSingular}
+            objectRecordId={objectRecordId}
+          >
+            <SecondPaneCloseButton />
+          </RecordShowPageHeader>
+        }
+      >
+        {isDefined(relatedRecord) && (
+          <RecordChip
+            triggerEvent="CLICK"
+            objectNameSingular={uncapitalize(relatedRecord.__typename)}
+            record={relatedRecord}
+          />
+        )}
+      </PageCardLayout>
+    </RecordComponentInstanceContextsWrapper>
+  );
+};
+
+const routeObjects = [
+  {
+    path: AppPath.RecordShowPage,
+    element: <RecordPageWithRelatedRecordLink />,
+  },
+];
+
+const InitializeSplitViewRecordsEffect = () => {
+  useLayoutEffect(() => {
+    jotaiStore.set(currentWorkspaceMemberState.atom, {
+      ...mockedWorkspaceMemberData,
+      openRecordIn: OpenRecordIn.SPLIT_VIEW,
+    });
+    for (const record of [
+      COMPANY,
+      ...Object.values(RELATED_RECORD_BY_SOURCE_OBJECT_NAME),
+    ]) {
+      jotaiStore.set(recordStoreFamilyState.atomFamily(record.id), record);
+    }
+  }, []);
+
+  return null;
+};
+
+const SplitViewRecordBreadcrumbs = () => {
+  const [router] = useState(() =>
+    createMemoryRouter(
+      [
+        {
+          element: (
+            <WorkspaceRouteObjectsProvider routeObjects={routeObjects} />
+          ),
+          children: [{ path: '*', element: <Panes /> }],
+        },
+      ],
+      { initialEntries: [`/object/company/${COMPANY.id}`] },
+    ),
+  );
+
+  return (
+    <HelmetProvider>
+      <AppNavigatorProvider router={router}>
+        <InitializeSplitViewRecordsEffect />
+        <PanePageHistoryEffect router={router} routeObjects={routeObjects} />
+        <Button onClick={() => void router.navigate(-1)}>Back</Button>
+        <Button onClick={() => void router.navigate(1)}>Forward</Button>
+        <div style={{ display: 'flex', height: SPLIT_VIEW_HEIGHT }}>
+          <RouterProvider router={router} useTransitions={false} />
+        </div>
+      </AppNavigatorProvider>
+    </HelmetProvider>
+  );
+};
+
+const meta: Meta<typeof SplitViewRecordBreadcrumbs> = {
+  title: 'Modules/PanePage/SplitViewRecordBreadcrumbs',
+  component: SplitViewRecordBreadcrumbs,
+  decorators: [
+    IconsProviderDecorator,
+    ToastDecorator,
+    ObjectMetadataItemsDecorator,
+  ],
+  parameters: {
+    msw: {
+      handlers: [
+        graphql.query('MyConnectedAccounts', () =>
+          HttpResponse.json({ data: { myConnectedAccounts: [] } }),
+        ),
+        graphql.query('MyMessageChannels', () =>
+          HttpResponse.json({ data: { myMessageChannels: [] } }),
+        ),
+        graphql.query('MyCalendarChannels', () =>
+          HttpResponse.json({ data: { myCalendarChannels: [] } }),
+        ),
+        graphql.query('FindOneCompany', () =>
+          HttpResponse.json({ data: { company: COMPANY } }),
+        ),
+        graphql.query('FindOnePerson', () =>
+          HttpResponse.json({
+            data: { person: RELATED_RECORD_BY_SOURCE_OBJECT_NAME.company },
+          }),
+        ),
+        ...graphqlMocks.handlers,
+      ],
+    },
+  },
+};
+
+export default meta;
+
+export const RelatedRecords: StoryObj<typeof SplitViewRecordBreadcrumbs> = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const getBreadcrumb = () =>
+      canvas.getByRole('navigation', { name: 'Breadcrumb' });
+    const expectBreadcrumb = async (label: string) =>
+      waitFor(() => expect(getBreadcrumb().textContent).toBe(label));
+
+    await userEvent.click(
+      await canvas.findByRole('link', { name: 'Jane Doe' }),
+    );
+    await userEvent.click(await canvas.findByRole('link', { name: 'Deal' }));
+    await expectBreadcrumb('Jane Doe/Deal');
+    await userEvent.click(
+      await canvas.findByRole('link', { name: 'Follow up' }),
+    );
+    await expectBreadcrumb('Jane Doe/Deal/Follow up');
+    await expect(canvas.getByText(COMPANY.name)).toBeInTheDocument();
+
+    await userEvent.click(
+      within(getBreadcrumb()).getByRole('link', { name: 'Deal' }),
+    );
+    await expectBreadcrumb('Jane Doe/Deal');
+    await userEvent.click(canvas.getByRole('button', { name: 'Back' }));
+    await canvas.findByRole('link', { name: 'Deal' });
+    await userEvent.click(canvas.getByRole('button', { name: 'Forward' }));
+    await expectBreadcrumb('Jane Doe/Deal');
+    await userEvent.click(canvas.getByRole('button', { name: 'Forward' }));
+    await expectBreadcrumb('Jane Doe/Deal/Follow up');
+
+    await userEvent.click(
+      within(getBreadcrumb()).getByRole('link', { name: 'Jane Doe' }),
+    );
+    await waitFor(() =>
+      expect(
+        canvas.queryByRole('navigation', { name: 'Breadcrumb' }),
+      ).not.toBeInTheDocument(),
+    );
+    await expect(
+      canvas.getByRole('link', { name: 'Deal' }),
+    ).toBeInTheDocument();
+    await expect(canvas.getByText(COMPANY.name)).toBeInTheDocument();
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Close split view' }),
+    );
+    await waitFor(() =>
+      expect(
+        canvas.queryByRole('button', { name: 'Close split view' }),
+      ).not.toBeInTheDocument(),
+    );
+    await expect(canvas.getByText(COMPANY.name)).toBeInTheDocument();
+  },
+};

@@ -27,9 +27,8 @@ import {
   WorkflowQueryValidationException,
   WorkflowQueryValidationExceptionCode,
 } from 'src/modules/workflow/common/exceptions/workflow-query-validation.exception';
-import { WorkflowMetadataReadService } from 'src/modules/workflow/common/workspace-services/workflow-metadata-read.workspace-service';
 import { WorkflowSchemaWorkspaceService } from 'src/modules/workflow/workflow-builder/workflow-schema/workflow-schema.workspace-service';
-import { assertWorkflowVersionIsNotMalformedOrThrow } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/assert-workflow-version-is-not-malformed-or-throw.util';
+import { WorkflowVersionValidationWorkspaceService } from 'src/modules/workflow/workflow-builder/workflow-validation/workflow-version-validation.workspace-service';
 import { type WorkflowAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
 import { type WorkflowTrigger } from 'src/modules/workflow/workflow-trigger/types/workflow-trigger.type';
 
@@ -53,7 +52,7 @@ export class CoreWorkflowVersionWriteService {
     private readonly applicationService: ApplicationService,
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly coreWorkflowAccessService: CoreWorkflowAccessService,
-    private readonly workflowMetadataReadService: WorkflowMetadataReadService,
+    private readonly workflowVersionValidationWorkspaceService: WorkflowVersionValidationWorkspaceService,
     private readonly postgresAdvisoryLockService: PostgresAdvisoryLockService,
     private readonly workflowSchemaWorkspaceService: WorkflowSchemaWorkspaceService,
   ) {}
@@ -139,11 +138,13 @@ export class CoreWorkflowVersionWriteService {
   }): Promise<CoreWorkflowVersionContent> {
     const versionedSteps = ensureWorkflowStepsTipTapSchemaVersion(callerSteps);
 
-    await this.assertContentIsNotMalformed({
-      workspaceId,
-      trigger,
-      steps: versionedSteps,
-    });
+    await this.workflowVersionValidationWorkspaceService.assertWorkflowVersionIsNotMalformedOrThrow(
+      {
+        workspaceId,
+        trigger,
+        steps: versionedSteps,
+      },
+    );
 
     const steps =
       await this.workflowSchemaWorkspaceService.enrichStepsOutputSchema({
@@ -268,11 +269,13 @@ export class CoreWorkflowVersionWriteService {
   }): Promise<{ coreWorkflowVersionId: string }> {
     const versionedSteps = ensureWorkflowStepsTipTapSchemaVersion(callerSteps);
 
-    await this.assertContentIsNotMalformed({
-      workspaceId,
-      trigger,
-      steps: versionedSteps,
-    });
+    await this.workflowVersionValidationWorkspaceService.assertWorkflowVersionIsNotMalformedOrThrow(
+      {
+        workspaceId,
+        trigger,
+        steps: versionedSteps,
+      },
+    );
 
     const steps =
       await this.workflowSchemaWorkspaceService.enrichStepsOutputSchema({
@@ -321,29 +324,5 @@ export class CoreWorkflowVersionWriteService {
     });
 
     return { coreWorkflowVersionId };
-  }
-
-  private async assertContentIsNotMalformed({
-    workspaceId,
-    trigger,
-    steps,
-  }: {
-    workspaceId: string;
-    trigger: WorkflowTrigger | null;
-    steps: WorkflowAction[] | null;
-  }): Promise<void> {
-    const {
-      flatObjectMetadataMaps,
-      flatFieldMetadataMaps,
-      objectIdByNameSingular,
-    } = await this.workflowMetadataReadService.getFlatEntityMaps(workspaceId);
-
-    assertWorkflowVersionIsNotMalformedOrThrow({
-      trigger,
-      steps,
-      flatObjectMetadataMaps,
-      flatFieldMetadataMaps,
-      objectIdByNameSingular,
-    });
   }
 }

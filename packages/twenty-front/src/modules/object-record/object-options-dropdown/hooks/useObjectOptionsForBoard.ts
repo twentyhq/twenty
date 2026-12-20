@@ -155,7 +155,7 @@ export const useObjectOptionsForBoard = ({
 
       const shouldShowFieldMetadataItem =
         updatedFieldDefinition.isVisible ?? false;
-      const corresponingRecordField = isDefined(
+      const correspondingRecordField = isDefined(
         updatedFieldDefinition.recordFieldId,
       )
         ? currentRecordFields.find(
@@ -167,7 +167,7 @@ export const useObjectOptionsForBoard = ({
             fieldMetadataItemId: updatedFieldDefinition.fieldMetadataId,
           });
 
-      const noExistingRecordField = !isDefined(corresponingRecordField);
+      const noExistingRecordField = !isDefined(correspondingRecordField);
 
       if (noExistingRecordField) {
         const recordFieldToUpsert: RecordField = {
@@ -212,12 +212,12 @@ export const useObjectOptionsForBoard = ({
         // TODO: remove after refactor
         setRecordIndexFieldDefinitions(modifiedRecordIndexFieldDefinitions);
       } else {
-        updateRecordField(corresponingRecordField.id, {
+        updateRecordField(correspondingRecordField.id, {
           isVisible: shouldShowFieldMetadataItem,
         });
 
         const updatedRecordField: RecordField = {
-          ...corresponingRecordField,
+          ...correspondingRecordField,
           isVisible: shouldShowFieldMetadataItem,
         };
 

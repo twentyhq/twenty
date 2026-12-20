@@ -67,16 +67,18 @@ export const RecordTableVirtualizedInitialDataLoadEffect = () => {
     }
 
     // Wait for the atomic batch from loadRecordIndexStates to populate
-    // visibleRecordFields before triggering any fetch. This guard must apply
-    // to every branch: when the current view is a draft (e.g. an unsaved
-    // record-table widget view), it is not in the persisted views store, so
-    // currentView is undefined and the view-change branch below never runs.
+    // visibleRecordFields before triggering any fetch.
     if (isEmpty(visibleRecordFields)) {
       return;
     }
 
     (async () => {
-      if ((currentView?.id ?? null) !== lastContextStoreVirtualizedViewId) {
+      const hasViewChanged =
+        (currentView?.id ?? null) !== lastContextStoreVirtualizedViewId;
+
+      if (!isInitializedOnMount || hasViewChanged) {
+        setIsInitializedOnMount(true);
+        setRecordTableWentFromEmptyToNotEmpty(false);
         setLastContextStoreVirtualizedViewId(currentView?.id ?? null);
         setLastRecordTableQueryIdentifier(queryIdentifier);
         setLastContextStoreVirtualizedVisibleRecordFields(visibleRecordFields);
@@ -109,9 +111,6 @@ export const RecordTableVirtualizedInitialDataLoadEffect = () => {
             shouldScrollToStart: isEmpty(lastFields),
           });
         }
-      } else if (!isInitializedOnMount) {
-        setIsInitializedOnMount(true);
-        await triggerInitialRecordTableDataLoad();
       }
     })();
   }, [
