@@ -11,9 +11,9 @@
   opportunities they're the point of contact for
 - **New callers added as contacts** when no one in Twenty has their number
 - **Earlier calls filed** on a person as soon as you save their number
-- **Your people saved as Allo contacts**, with their name, job title, phones
-  and emails, so Allo shows who is calling, kept up to date when you edit them
-  in Twenty
+- **Your people saved as Allo contacts**, with their name, job title, phones,
+  emails and company, so Allo shows who is calling, kept up to date when you
+  edit them in Twenty
 - **The last 30 days of calls imported** when you connect, with their
   transcripts and summaries
 - **Recording, transcript and Allo's AI summary** on each recorded call, kept
@@ -47,6 +47,9 @@
   A number saved without its country code isn't sent, and a person deleted in
   Twenty keeps their Allo contact. People already in Twenty are sent when you
   connect, about 50 every 20 seconds.
+- **Companies follow their people.** A company is saved in Allo, or matched to
+  the Allo company with the same name, when its first person is sent. Later
+  edits to the company itself aren't sent.
 - **Leave Allo's own Twenty integration off.** With both on, every call is
   logged twice.
 - **Allo tags aren't synced.**
