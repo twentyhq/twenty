@@ -269,6 +269,8 @@ const seed = ({
 describe('post-call-recording-to-inbox logic function', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-11-27T12:00:00.000Z'));
     seed();
     inboxReferenceRecordMock.mockResolvedValue('[[record:call-recording-1]]');
     sendInboxMessageMock.mockResolvedValue({ threadId: 'thread-1' });
@@ -280,6 +282,7 @@ describe('post-call-recording-to-inbox logic function', () => {
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     vi.unstubAllEnvs();
   });
 
@@ -719,6 +722,26 @@ describe('post-call-recording-to-inbox logic function', () => {
     expect(metadataQueryMock).not.toHaveBeenCalled();
     expect(queryMock).not.toHaveBeenCalled();
     expect(sendInboxMessageMock).not.toHaveBeenCalled();
+  });
+
+  it('sends nothing for a meeting that ended more than a day ago', async () => {
+    vi.setSystemTime(new Date('2026-11-28T11:00:00.000Z'));
+
+    expect(
+      await postCallRecordingToInboxHandler(buildSummaryUpdateEvent()),
+    ).toEqual({
+      callRecordingId: 'call-recording-1',
+      outcome: 'meeting-too-old',
+    });
+    expect(sendInboxMessageMock).not.toHaveBeenCalled();
+  });
+
+  it('still sends for a meeting that ended less than a day ago', async () => {
+    vi.setSystemTime(new Date('2026-11-28T10:30:00.000Z'));
+
+    expect(
+      await postCallRecordingToInboxHandler(buildSummaryUpdateEvent()),
+    ).toMatchObject({ outcome: 'sent' });
   });
 
   it('sends nothing while Inbox is off', async () => {
