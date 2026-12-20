@@ -45,8 +45,8 @@
 - **Twenty decides the contact.** Saving a person in Twenty replaces the name,
   phones and emails of their Allo contact, including one first saved in Allo.
   A number saved without its country code isn't sent, and a person deleted in
-  Twenty keeps their Allo contact. People already in Twenty when you connect
-  are sent the next time they are edited.
+  Twenty keeps their Allo contact. People already in Twenty are sent when you
+  connect, about 50 every 20 seconds.
 - **Leave Allo's own Twenty integration off.** With both on, every call is
   logged twice.
 - **Allo tags aren't synced.**
