@@ -15,7 +15,10 @@ import {
   buildAlloPerson,
   type PushablePersonRecord,
 } from 'src/logic-functions/utils/build-allo-person.util';
-import { enqueueAlloPushPeopleJobsOrThrow } from 'src/logic-functions/utils/enqueue-allo-push-people-jobs-or-throw.util';
+import {
+  type AlloPushPeopleJobPayload,
+  enqueueAlloPushPeopleJobsOrThrow,
+} from 'src/logic-functions/utils/enqueue-allo-push-people-jobs-or-throw.util';
 import { isPermanentAlloError } from 'src/logic-functions/utils/is-permanent-allo-error.util';
 import { toErrorMessage } from 'src/logic-functions/utils/to-error-message.util';
 
@@ -85,30 +88,26 @@ const pushPersonUnlessRefusedOrThrow = async ({
   }
 };
 
-export const alloPushPeopleJobHandler = async ({
-  chainId,
-  connectedAccountId,
-  personIds,
-  attempt,
-}: {
-  chainId?: unknown;
-  connectedAccountId?: unknown;
-  personIds?: unknown;
-  attempt?: unknown;
-}): Promise<AlloPushPeopleJobResult> => {
-  if (
-    !isNonEmptyString(chainId) ||
-    !isNonEmptyString(connectedAccountId) ||
-    !isNonEmptyArray(personIds) ||
-    personIds.length > ALLO_PUSH_PEOPLE_PER_JOB ||
-    !personIds.every(isNonEmptyString) ||
-    !isNumber(attempt) ||
-    !Number.isInteger(attempt) ||
-    attempt < 1
-  ) {
+const isAlloPushPeopleJobPayload = (
+  payload: Partial<Record<keyof AlloPushPeopleJobPayload, unknown>>,
+): payload is AlloPushPeopleJobPayload =>
+  isNonEmptyString(payload.chainId) &&
+  isNonEmptyString(payload.connectedAccountId) &&
+  isNonEmptyArray(payload.personIds) &&
+  payload.personIds.length <= ALLO_PUSH_PEOPLE_PER_JOB &&
+  payload.personIds.every(isNonEmptyString) &&
+  isNumber(payload.attempt) &&
+  Number.isInteger(payload.attempt) &&
+  payload.attempt >= 1;
+
+export const alloPushPeopleJobHandler = async (
+  payload: Partial<Record<keyof AlloPushPeopleJobPayload, unknown>>,
+): Promise<AlloPushPeopleJobResult> => {
+  if (!isAlloPushPeopleJobPayload(payload)) {
     return { success: false, error: 'Invalid Allo people push job' };
   }
 
+  const { chainId, connectedAccountId, personIds, attempt } = payload;
   let pendingPersonIds = personIds;
   let pushedPersonCount = 0;
 
@@ -145,7 +144,9 @@ export const alloPushPeopleJobHandler = async ({
       personIds: pendingPersonIds,
       attempt: attempt + 1,
       delayMilliseconds: Math.floor(
-        ALLO_PUSH_PEOPLE_RETRY_DELAY_MILLISECONDS * (1 + Math.random()),
+        ALLO_PUSH_PEOPLE_RETRY_DELAY_MILLISECONDS *
+          2 ** (attempt - 1) *
+          (1 + Math.random()),
       ),
     });
 

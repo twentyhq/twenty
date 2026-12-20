@@ -123,12 +123,12 @@ describe('alloPushPeopleJobHandler', () => {
     vi.restoreAllMocks();
   });
 
-  const runJob = () =>
+  const runJob = (attempt = 1) =>
     alloPushPeopleJobHandler({
       chainId: 'chain-1',
       connectedAccountId: CONNECTION_ID,
       personIds: ['person-1', 'person-2'],
-      attempt: 1,
+      attempt,
     });
 
   it('should save each person as an Allo contact', async () => {
@@ -176,6 +176,22 @@ describe('alloPushPeopleJobHandler', () => {
         personIds: ['person-2'],
         attempt: 2,
       },
+    ]);
+  });
+
+  it('should wait twice as long on each attempt, so a large import drains', async () => {
+    allo.fake.answer({
+      method: 'POST',
+      path: '/v2/api/crm/people',
+      respond: () =>
+        Response.json({ error: { code: 'RATE_LIMITED' } }, { status: 429 }),
+    });
+    vi.spyOn(Math, 'random').mockReturnValue(0.5);
+
+    await runJob(3);
+
+    expect(fakeLogicFunctionSdk.enqueuedJobs).toEqual([
+      expect.objectContaining({ delayMs: 60_000 }),
     ]);
   });
 
