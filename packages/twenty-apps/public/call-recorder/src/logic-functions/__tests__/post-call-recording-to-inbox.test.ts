@@ -8,6 +8,7 @@ import {
   TRANSCRIPT,
 } from 'src/logic-functions/__tests__/follow-up-planner-fixtures';
 import { postCallRecordingToInboxHandler } from 'src/logic-functions/post-call-recording-to-inbox';
+import { sendCallRecordingInboxMessagesHandler } from 'src/logic-functions/send-call-recording-inbox-messages';
 
 const queryMock = vi.hoisted(() => vi.fn());
 const mutationMock = vi.hoisted(() => vi.fn());
@@ -15,6 +16,9 @@ const runAgentMock = vi.hoisted(() => vi.fn());
 const metadataQueryMock = vi.hoisted(() => vi.fn());
 const sendInboxMessageMock = vi.hoisted(() => vi.fn());
 const inboxReferenceRecordMock = vi.hoisted(() => vi.fn());
+const enqueueJobsMock = vi.hoisted(() =>
+  vi.fn<(input: { payloads: object[] }) => Promise<object>>(),
+);
 
 vi.mock('twenty-client-sdk/core', () => ({
   CoreApiClient: class {
@@ -37,6 +41,7 @@ vi.mock('twenty-sdk/logic-function', async (importOriginal) => ({
   ...(await importOriginal<object>()),
   sendInboxMessage: sendInboxMessageMock,
   inboxReferenceRecord: inboxReferenceRecordMock,
+  enqueueJobs: enqueueJobsMock,
   runAgent: runAgentMock,
 }));
 
@@ -76,6 +81,21 @@ const buildPlannerResult = (actions: object[]) => ({
 });
 
 type HandlerEvent = Parameters<typeof postCallRecordingToInboxHandler>[0];
+
+const postToInbox = async (event: HandlerEvent): Promise<object> => {
+  const triggerResult = await postCallRecordingToInboxHandler(event);
+  const enqueuedPayloads = enqueueJobsMock.mock.calls.flatMap(
+    ([{ payloads }]) => payloads,
+  );
+
+  enqueueJobsMock.mockClear();
+
+  if (enqueuedPayloads.length === 0) {
+    return triggerResult;
+  }
+
+  return sendCallRecordingInboxMessagesHandler(enqueuedPayloads[0]);
+};
 
 const buildSummaryUpdateEvent = ({
   before = null,
@@ -272,6 +292,7 @@ describe('post-call-recording-to-inbox logic function', () => {
     seed();
     inboxReferenceRecordMock.mockResolvedValue('[[record:call-recording-1]]');
     sendInboxMessageMock.mockResolvedValue({ threadId: 'thread-1' });
+    enqueueJobsMock.mockResolvedValue({ enqueued: true });
     mutationMock.mockResolvedValue({
       updateCallRecording: { id: 'call-recording-1' },
     });
@@ -288,9 +309,7 @@ describe('post-call-recording-to-inbox logic function', () => {
       calendarOwnerWorkspaceMemberIds: ['member-2', 'member-1', 'member-2'],
     });
 
-    expect(
-      await postCallRecordingToInboxHandler(buildSummaryUpdateEvent()),
-    ).toEqual({
+    expect(await postToInbox(buildSummaryUpdateEvent())).toEqual({
       callRecordingId: 'call-recording-1',
       outcome: 'sent',
       workspaceMemberCount: 2,
@@ -322,9 +341,10 @@ describe('post-call-recording-to-inbox logic function', () => {
       attendeeWorkspaceMemberIds: ['member-1', 'member-2'],
     });
 
-    expect(
-      await postCallRecordingToInboxHandler(buildSummaryUpdateEvent()),
-    ).toMatchObject({ outcome: 'sent', workspaceMemberCount: 1 });
+    expect(await postToInbox(buildSummaryUpdateEvent())).toMatchObject({
+      outcome: 'sent',
+      workspaceMemberCount: 1,
+    });
     expect(sendInboxMessageMock).toHaveBeenCalledTimes(1);
     expect(sendInboxMessageMock).toHaveBeenCalledWith(
       expect.objectContaining({ workspaceMemberIds: ['member-1'] }),
@@ -337,7 +357,7 @@ describe('post-call-recording-to-inbox logic function', () => {
       attendeeWorkspaceMemberIds: ['member-2'],
     });
 
-    await postCallRecordingToInboxHandler(buildSummaryUpdateEvent());
+    await postToInbox(buildSummaryUpdateEvent());
 
     expect(sendInboxMessageMock.mock.calls).toEqual([
       [expect.objectContaining({ workspaceMemberIds: ['member-1'] })],
@@ -353,9 +373,10 @@ describe('post-call-recording-to-inbox logic function', () => {
       },
     });
 
-    expect(
-      await postCallRecordingToInboxHandler(buildSummaryUpdateEvent()),
-    ).toMatchObject({ workspaceMemberCount: 3, recapWorkspaceMemberCount: 2 });
+    expect(await postToInbox(buildSummaryUpdateEvent())).toMatchObject({
+      workspaceMemberCount: 3,
+      recapWorkspaceMemberCount: 2,
+    });
 
     const recap = { title: 'Weekly sync', text: 'Good call.' };
 
@@ -394,9 +415,10 @@ describe('post-call-recording-to-inbox logic function', () => {
       recapsValueByWorkspaceMemberId: { 'member-2': 'true' },
     });
 
-    expect(
-      await postCallRecordingToInboxHandler(buildSummaryUpdateEvent()),
-    ).toMatchObject({ workspaceMemberCount: 1, recapWorkspaceMemberCount: 0 });
+    expect(await postToInbox(buildSummaryUpdateEvent())).toMatchObject({
+      workspaceMemberCount: 1,
+      recapWorkspaceMemberCount: 0,
+    });
     expect(sendInboxMessageMock.mock.calls).toEqual([
       [expect.objectContaining({ workspaceMemberIds: ['member-1'] })],
     ]);
@@ -405,9 +427,10 @@ describe('post-call-recording-to-inbox logic function', () => {
   it('treats recaps switched off or never set as off', async () => {
     seed({ recapsValueByWorkspaceMemberId: { 'member-1': 'false' } });
 
-    expect(
-      await postCallRecordingToInboxHandler(buildSummaryUpdateEvent()),
-    ).toMatchObject({ workspaceMemberCount: 2, recapWorkspaceMemberCount: 0 });
+    expect(await postToInbox(buildSummaryUpdateEvent())).toMatchObject({
+      workspaceMemberCount: 2,
+      recapWorkspaceMemberCount: 0,
+    });
     expect(sendInboxMessageMock).toHaveBeenCalledTimes(2);
     expect(sendInboxMessageMock).toHaveBeenCalledWith(
       expect.objectContaining({ title: 'Your call recording is ready' }),
@@ -427,7 +450,7 @@ describe('post-call-recording-to-inbox logic function', () => {
       recapsValueByWorkspaceMemberId: { 'member-1': 'true' },
     });
 
-    await postCallRecordingToInboxHandler(buildSummaryUpdateEvent());
+    await postToInbox(buildSummaryUpdateEvent());
 
     expect(sendInboxMessageMock).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -453,7 +476,7 @@ describe('post-call-recording-to-inbox logic function', () => {
     });
     runAgentMock.mockResolvedValue(buildPlannerResult([SEND_PRICING_ACTION]));
 
-    await postCallRecordingToInboxHandler(buildSummaryUpdateEvent());
+    await postToInbox(buildSummaryUpdateEvent());
 
     expect(sendInboxMessageMock).toHaveBeenLastCalledWith(
       expect.objectContaining({
@@ -485,7 +508,7 @@ describe('post-call-recording-to-inbox logic function', () => {
       recapsValueByWorkspaceMemberId: { 'member-1': 'true' },
     });
 
-    await postCallRecordingToInboxHandler(buildSummaryUpdateEvent());
+    await postToInbox(buildSummaryUpdateEvent());
 
     expect(metadataQueryMock).toHaveBeenCalledWith(
       expect.objectContaining({ getToolIndex: expect.anything() }),
@@ -514,7 +537,7 @@ describe('post-call-recording-to-inbox logic function', () => {
       recapsValueByWorkspaceMemberId: { 'member-1': 'true' },
     });
 
-    await postCallRecordingToInboxHandler(buildSummaryUpdateEvent());
+    await postToInbox(buildSummaryUpdateEvent());
 
     expect(runAgentMock).not.toHaveBeenCalled();
     expect(mutationMock).not.toHaveBeenCalled();
@@ -537,7 +560,7 @@ describe('post-call-recording-to-inbox logic function', () => {
     });
     runAgentMock.mockRejectedValue(new Error('agent unavailable'));
 
-    await postCallRecordingToInboxHandler(buildSummaryUpdateEvent());
+    await postToInbox(buildSummaryUpdateEvent());
 
     expect(sendInboxMessageMock).toHaveBeenLastCalledWith(
       expect.objectContaining({
@@ -554,7 +577,7 @@ describe('post-call-recording-to-inbox logic function', () => {
       recapsValueByWorkspaceMemberId: { 'member-1': 'true' },
     });
 
-    await postCallRecordingToInboxHandler(buildSummaryUpdateEvent());
+    await postToInbox(buildSummaryUpdateEvent());
 
     expect(runAgentMock).not.toHaveBeenCalled();
     expect(sendInboxMessageMock).toHaveBeenLastCalledWith(
@@ -565,7 +588,7 @@ describe('post-call-recording-to-inbox logic function', () => {
   it('plans nothing when no member gets a recap', async () => {
     seed({ calendarOwnerWorkspaceMemberIds: ['member-1'] });
 
-    await postCallRecordingToInboxHandler(buildSummaryUpdateEvent());
+    await postToInbox(buildSummaryUpdateEvent());
 
     expect(runAgentMock).not.toHaveBeenCalled();
   });
@@ -582,7 +605,7 @@ describe('post-call-recording-to-inbox logic function', () => {
       recapsValueByWorkspaceMemberId: { 'member-1': 'true' },
     });
 
-    await postCallRecordingToInboxHandler(buildSummaryUpdateEvent());
+    await postToInbox(buildSummaryUpdateEvent());
 
     expect(sendInboxMessageMock).toHaveBeenCalledWith(
       expect.objectContaining({
@@ -598,7 +621,7 @@ describe('post-call-recording-to-inbox logic function', () => {
       calendarEventTitle: 'FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED',
     });
 
-    await postCallRecordingToInboxHandler(buildSummaryUpdateEvent());
+    await postToInbox(buildSummaryUpdateEvent());
 
     expect(sendInboxMessageMock).toHaveBeenCalledWith(
       expect.objectContaining({ title: 'Call recap' }),
@@ -615,7 +638,7 @@ describe('post-call-recording-to-inbox logic function', () => {
       recapsValueByWorkspaceMemberId: { 'member-1': 'true' },
     });
 
-    await postCallRecordingToInboxHandler(buildSummaryUpdateEvent());
+    await postToInbox(buildSummaryUpdateEvent());
 
     expect(sendInboxMessageMock.mock.calls).toEqual([
       [buildMeetingCardMessage('member-1')],
@@ -628,7 +651,7 @@ describe('post-call-recording-to-inbox logic function', () => {
       recapsValueByWorkspaceMemberId: { 'member-1': 'true' },
     });
 
-    await postCallRecordingToInboxHandler(buildSummaryUpdateEvent());
+    await postToInbox(buildSummaryUpdateEvent());
 
     expect(inboxReferenceRecordMock).not.toHaveBeenCalled();
   });
@@ -640,9 +663,10 @@ describe('post-call-recording-to-inbox logic function', () => {
     });
     sendInboxMessageMock.mockRejectedValueOnce(MEMBER_CANNOT_RECEIVE_ERROR);
 
-    expect(
-      await postCallRecordingToInboxHandler(buildSummaryUpdateEvent()),
-    ).toMatchObject({ outcome: 'sent', skippedWorkspaceMemberCount: 1 });
+    expect(await postToInbox(buildSummaryUpdateEvent())).toMatchObject({
+      outcome: 'sent',
+      skippedWorkspaceMemberCount: 1,
+    });
     expect(sendInboxMessageMock).toHaveBeenCalledTimes(1);
   });
 
@@ -656,9 +680,9 @@ describe('post-call-recording-to-inbox logic function', () => {
     });
     sendInboxMessageMock.mockRejectedValueOnce(new Error('503'));
 
-    await expect(
-      postCallRecordingToInboxHandler(buildSummaryUpdateEvent()),
-    ).rejects.toBeInstanceOf(RetryableLogicFunctionError);
+    await expect(postToInbox(buildSummaryUpdateEvent())).rejects.toBeInstanceOf(
+      RetryableLogicFunctionError,
+    );
     expect(
       sendInboxMessageMock.mock.calls.map(([message]) => [
         message.workspaceMemberIds[0],
@@ -672,15 +696,13 @@ describe('post-call-recording-to-inbox logic function', () => {
   });
 
   it('sends when a summary replaces an unavailable one', async () => {
-    await postCallRecordingToInboxHandler(
-      buildSummaryUpdateEvent({ before: UNAVAILABLE_SUMMARY }),
-    );
+    await postToInbox(buildSummaryUpdateEvent({ before: UNAVAILABLE_SUMMARY }));
 
     expect(sendInboxMessageMock).toHaveBeenCalledTimes(2);
   });
 
   it('reads the stored summary when the event carries no diff', async () => {
-    await postCallRecordingToInboxHandler({
+    await postToInbox({
       name: 'callRecording.updated',
       recordId: 'call-recording-1',
       properties: { updatedFields: ['summary'] },
@@ -718,15 +740,44 @@ describe('post-call-recording-to-inbox logic function', () => {
     });
     expect(metadataQueryMock).not.toHaveBeenCalled();
     expect(queryMock).not.toHaveBeenCalled();
+    expect(enqueueJobsMock).not.toHaveBeenCalled();
     expect(sendInboxMessageMock).not.toHaveBeenCalled();
+  });
+
+  it('leaves the sends to a queued job, so they never run as the member who saved the summary', async () => {
+    expect(
+      await postCallRecordingToInboxHandler(buildSummaryUpdateEvent()),
+    ).toEqual({ callRecordingId: 'call-recording-1', outcome: 'enqueued' });
+    expect(enqueueJobsMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        logicFunctionUniversalIdentifier:
+          'd17be09c-d122-4889-86a2-13c60a50b8c0',
+        payloads: [{ callRecordingId: 'call-recording-1' }],
+      }),
+    );
+    expect(queryMock).not.toHaveBeenCalled();
+    expect(sendInboxMessageMock).not.toHaveBeenCalled();
+  });
+
+  it('reads the recording and the Inbox flag with the app access in the job', async () => {
+    await postToInbox(buildSummaryUpdateEvent());
+
+    expect(queryMock).toHaveBeenCalledWith(
+      expect.objectContaining({ callRecordings: expect.anything() }),
+      expect.objectContaining({ runAs: 'application' }),
+    );
+    expect(metadataQueryMock).toHaveBeenCalledWith(
+      expect.objectContaining({ currentWorkspace: expect.anything() }),
+      expect.objectContaining({ runAs: 'application' }),
+    );
   });
 
   it('sends nothing while Inbox is off', async () => {
     seed({ isInboxEnabled: false });
 
-    expect(
-      await postCallRecordingToInboxHandler(buildSummaryUpdateEvent()),
-    ).toMatchObject({ outcome: 'inbox-disabled' });
+    expect(await postToInbox(buildSummaryUpdateEvent())).toMatchObject({
+      outcome: 'inbox-disabled',
+    });
     expect(queryMock).not.toHaveBeenCalled();
     expect(sendInboxMessageMock).not.toHaveBeenCalled();
   });
@@ -756,9 +807,9 @@ describe('post-call-recording-to-inbox logic function', () => {
     async ({ outcome, meeting }) => {
       seed(meeting);
 
-      expect(
-        await postCallRecordingToInboxHandler(buildSummaryUpdateEvent()),
-      ).toMatchObject({ outcome });
+      expect(await postToInbox(buildSummaryUpdateEvent())).toMatchObject({
+        outcome,
+      });
       expect(sendInboxMessageMock).not.toHaveBeenCalled();
     },
   );
@@ -766,9 +817,7 @@ describe('post-call-recording-to-inbox logic function', () => {
   it('skips a member who cannot receive it and sends to the others', async () => {
     sendInboxMessageMock.mockRejectedValueOnce(MEMBER_CANNOT_RECEIVE_ERROR);
 
-    expect(
-      await postCallRecordingToInboxHandler(buildSummaryUpdateEvent()),
-    ).toMatchObject({
+    expect(await postToInbox(buildSummaryUpdateEvent())).toMatchObject({
       outcome: 'sent',
       workspaceMemberCount: 2,
       skippedWorkspaceMemberCount: 1,
@@ -783,9 +832,9 @@ describe('post-call-recording-to-inbox logic function', () => {
     });
     inboxReferenceRecordMock.mockRejectedValue(new Error('reference failed'));
 
-    await expect(
-      postCallRecordingToInboxHandler(buildSummaryUpdateEvent()),
-    ).rejects.toBeInstanceOf(RetryableLogicFunctionError);
+    await expect(postToInbox(buildSummaryUpdateEvent())).rejects.toBeInstanceOf(
+      RetryableLogicFunctionError,
+    );
     expect(sendInboxMessageMock.mock.calls).toEqual([
       [buildMeetingCardMessage('member-1')],
       [expect.objectContaining({ workspaceMemberIds: ['member-1'] })],
@@ -795,9 +844,9 @@ describe('post-call-recording-to-inbox logic function', () => {
   it('asks for a retry when a send fails, after trying every member', async () => {
     sendInboxMessageMock.mockRejectedValueOnce(new Error('503'));
 
-    await expect(
-      postCallRecordingToInboxHandler(buildSummaryUpdateEvent()),
-    ).rejects.toBeInstanceOf(RetryableLogicFunctionError);
+    await expect(postToInbox(buildSummaryUpdateEvent())).rejects.toBeInstanceOf(
+      RetryableLogicFunctionError,
+    );
     expect(sendInboxMessageMock).toHaveBeenCalledTimes(2);
   });
 });

@@ -127,6 +127,7 @@ export const postCallRecordingToInbox = async ({
   callRecordingId: string;
 }): Promise<PostCallRecordingToInboxResult> => {
   const metadataClient = new MetadataApiClient({
+    runAs: 'application',
     fetch: fetchWithRateLimitRetry,
   });
   const isEnabled = await isInboxEnabled({ metadataClient });
