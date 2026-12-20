@@ -45,9 +45,10 @@ In the Google Cloud console, open the Google Chat API, then **Configuration**:
    **Triggers**, keep **Use a common HTTP endpoint URL for all triggers** and
    paste the endpoint URL.
 4. Under **Visibility**, choose who can find the app.
-5. Keep **Markup syntax** on **Markdown**. The app writes its answers in
-   standard Markdown, and its bold text, lists and links do not render with
-   the Chat syntax.
+5. Set **Markup syntax** to **Markdown**. A Chat app created before Google
+   added this setting is on **Chat**. The app writes its answers in standard
+   Markdown, and its bold text, links and tables do not render with the Chat
+   syntax.
 6. Save.
 
 Twenty accepts an event only when it carries a token Google signed for this
@@ -82,5 +83,7 @@ configuration.
   a deleted key, or the Chat API is not enabled for the project of the service
   account. The health check of the app in Twenty reports a key Google
   refuses.
+- **Answers show `**` and `[text](url)` as plain text.** **Markup syntax** in
+  the Chat API configuration is on **Chat**. Set it to **Markdown**.
 - **"No Twenty member has the email of your Google account."** The email of the Google account
   has to be the email of a member of the connected workspace.
