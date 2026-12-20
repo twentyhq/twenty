@@ -52,7 +52,6 @@ export const postCallRecordingToInboxHandler = async (
     return { skipped: true, reason: 'summary did not become available' };
   }
 
-  // A queued job runs with no member behind it, so the messages go out as the app.
   try {
     await enqueueLogicFunctionJobs({
       logicFunctionUniversalIdentifier:
