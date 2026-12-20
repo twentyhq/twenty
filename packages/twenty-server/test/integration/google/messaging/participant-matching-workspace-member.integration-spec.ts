@@ -52,7 +52,13 @@ describe('Participant matching with the handles of a member connected account (i
   const messageChannelMessageAssociationId = randomUUID();
   let channel: Awaited<ReturnType<typeof connectMessagingAccount>>;
 
-  const create = async (objectName: string, data: object) => {
+  const create = async ({
+    objectName,
+    data,
+  }: {
+    objectName: string;
+    data: object;
+  }) => {
     const id = randomUUID();
     const response = await makeGraphqlApiRequest(
       createOneOperationFactory({
@@ -71,11 +77,17 @@ describe('Participant matching with the handles of a member connected account (i
   beforeAll(async () => {
     await grantRoleWideAccessToChannelObjects();
 
-    const messageThreadId = await create('messageThread', {});
-    const messageId = await create('message', {
-      messageThreadId,
-      subject: 'Sent from an alias before the account was connected',
-      receivedAt: '2026-01-01T12:00:00.000Z',
+    const messageThreadId = await create({
+      objectName: 'messageThread',
+      data: {},
+    });
+    const messageId = await create({
+      objectName: 'message',
+      data: {
+        messageThreadId,
+        subject: 'Sent from an alias before the account was connected',
+        receivedAt: '2026-01-01T12:00:00.000Z',
+      },
     });
 
     await globalThis.testDataSource.query(
@@ -86,10 +98,13 @@ describe('Participant matching with the handles of a member connected account (i
         MESSAGE_CHANNEL_DATA_SEED_IDS.TIM,
       ],
     );
-    await create('messageParticipant', {
-      messageId,
-      handle: ALIAS,
-      role: 'FROM',
+    await create({
+      objectName: 'messageParticipant',
+      data: {
+        messageId,
+        handle: ALIAS,
+        role: 'FROM',
+      },
     });
 
     channel = await connectMessagingAccount({

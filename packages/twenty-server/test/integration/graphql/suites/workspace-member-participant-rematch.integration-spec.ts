@@ -26,7 +26,13 @@ describe('participant rematch when a workspace member is created or changes emai
   let appMessageId: string;
   const appMessageChannelMessageAssociationId = randomUUID();
 
-  const create = async (objectName: string, input: object) => {
+  const create = async ({
+    objectName,
+    input,
+  }: {
+    objectName: string;
+    input: object;
+  }) => {
     const id = randomUUID();
     const response = await createOneOperation({
       objectMetadataSingularName: objectName,
@@ -42,35 +48,53 @@ describe('participant rematch when a workspace member is created or changes emai
   beforeAll(async () => {
     await grantRoleWideAccessToChannelObjects();
 
-    const messageThreadId = await create('messageThread', {});
-
-    messageId = await create('message', {
-      messageThreadId,
-      subject: 'Member rematch',
-      receivedAt: '2026-01-01T12:00:00.000Z',
-    });
-    await create('messageParticipant', {
-      messageId,
-      handle: 'jane.austen@apple.dev',
-      role: 'FROM',
-    });
-    await create('messageParticipant', {
-      messageId,
-      handle: OLD_EMAIL,
-      role: 'TO',
-      workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
+    const messageThreadId = await create({
+      objectName: 'messageThread',
+      input: {},
     });
 
-    appMessageId = await create('message', {
-      messageThreadId,
-      subject: 'Member rematch on an app channel',
-      receivedAt: '2026-01-01T12:00:00.000Z',
+    messageId = await create({
+      objectName: 'message',
+      input: {
+        messageThreadId,
+        subject: 'Member rematch',
+        receivedAt: '2026-01-01T12:00:00.000Z',
+      },
     });
-    await create('messageParticipant', {
-      messageId: appMessageId,
-      handle: 'jane.austen@apple.dev',
-      role: 'FROM',
-      workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.TIM,
+    await create({
+      objectName: 'messageParticipant',
+      input: {
+        messageId,
+        handle: 'jane.austen@apple.dev',
+        role: 'FROM',
+      },
+    });
+    await create({
+      objectName: 'messageParticipant',
+      input: {
+        messageId,
+        handle: OLD_EMAIL,
+        role: 'TO',
+        workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
+      },
+    });
+
+    appMessageId = await create({
+      objectName: 'message',
+      input: {
+        messageThreadId,
+        subject: 'Member rematch on an app channel',
+        receivedAt: '2026-01-01T12:00:00.000Z',
+      },
+    });
+    await create({
+      objectName: 'messageParticipant',
+      input: {
+        messageId: appMessageId,
+        handle: 'jane.austen@apple.dev',
+        role: 'FROM',
+        workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.TIM,
+      },
     });
     await global.testDataSource.query(
       `UPDATE core."messageChannel" SET "type" = 'APP' WHERE "id" = $1`,
