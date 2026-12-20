@@ -8,6 +8,7 @@ import {
   ALLO_LINK_PAST_CALLS_PEOPLE_PER_JOB,
 } from 'src/constants/allo-link-past-calls.constant';
 import { ALLO_LINK_PAST_CALLS_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
+import { splitIntoChainedPersonJobs } from 'src/logic-functions/utils/split-into-chained-person-jobs.util';
 import { toErrorMessage } from 'src/logic-functions/utils/to-error-message.util';
 
 export type AlloLinkPastCallsJobPayload = {
@@ -17,35 +18,16 @@ export type AlloLinkPastCallsJobPayload = {
 };
 
 export const enqueueAlloLinkPastCallsJobsOrThrow = async ({
-  chainId,
-  personIds,
-  attempt,
   delayMilliseconds,
+  ...payload
 }: AlloLinkPastCallsJobPayload & {
   delayMilliseconds?: number;
 }): Promise<void> => {
-  const jobs = [];
-
-  for (
-    let start = 0;
-    start < personIds.length;
-    start += ALLO_LINK_PAST_CALLS_PEOPLE_PER_JOB
-  ) {
-    const jobChainId = start === 0 ? chainId : `${chainId}-${start}`;
-
-    jobs.push({
-      // The attempt in the id keeps a retried job from scheduling a second chain
-      jobId: `allo-link-past-calls-${jobChainId}-${attempt}`,
-      payload: {
-        chainId: jobChainId,
-        personIds: personIds.slice(
-          start,
-          start + ALLO_LINK_PAST_CALLS_PEOPLE_PER_JOB,
-        ),
-        attempt,
-      },
-    });
-  }
+  const jobs = splitIntoChainedPersonJobs({
+    jobName: 'allo-link-past-calls',
+    peoplePerJob: ALLO_LINK_PAST_CALLS_PEOPLE_PER_JOB,
+    payload,
+  });
 
   try {
     await enqueueJobs({

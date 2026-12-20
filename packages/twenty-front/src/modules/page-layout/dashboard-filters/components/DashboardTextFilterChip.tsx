@@ -22,11 +22,11 @@ export const DashboardTextFilterChip = ({
       filter={textFilter}
       labelValue={
         isDefined(defaultValue) && isRecordFilterValueValid(defaultValue)
-          ? `${getOperandLabelShort(defaultValue.operand)} ${defaultValue.value}`
+          ? `${getOperandLabelShort(defaultValue.operand)} ${defaultValue.value}`.trimEnd()
           : ''
       }
       dropdownType="picker"
-      contentWidth={GenericDropdownContentWidth.Large}
+      contentWidth={GenericDropdownContentWidth.ExtraLarge}
     >
       <DashboardTextFilterDropdownContent textFilter={textFilter} />
     </DashboardFilterChipDropdown>
