@@ -103,7 +103,7 @@ while reading a record, put it on that record.
 
 ## Compose a screen
 
-Once you know where the task belongs, choose a [page pattern](/patterns/overview#pages) to organize the content. A [form](/patterns/pages/forms) can open beside a selected record or fill a standalone page.
+Once you know where the task belongs, choose a [page pattern](/patterns/overview#pages) to organize the content. Open a [form](/patterns/pages/forms) in the side panel, beside the record or selection it changes. Don’t give a form its own standalone page.
 
 Start with the information people need to decide what to do next.
 Group related fields and put each action beside what it changes.
@@ -126,9 +126,9 @@ and [translate user-facing text](/developers/extend/apps/operations/translations
 
 **Before.** Show [what’s loading](/ui/primitives/feedback/skeleton). If there’s no data yet, offer the first action available to this user. If a filter hides every record, [help them adjust it](/patterns/interactions/empty-results).
 
-**During.** Show which records will change and how many. Keep the action visible while it runs. If a value needs correcting, [explain how to fix it](/patterns/interactions/field-errors) beside the field and preserve the other answers.
+**During.** Show which records will change and how many. Keep the action visible while it runs. If a value needs correcting, [explain how to fix it](/patterns/pages/forms#errors) beside the field and preserve the other answers.
 
-**After.** Show [the result](/patterns/composition/comparison-result) where users continue working. Restore their filters when they return. If a [status change](/patterns/interactions/status-changes) moves a record out of the view, make it clear which record is open. If the action fails, explain what happened and offer a retry.
+**After.** Show the result where users continue working. Restore their filters when they return. If a [status change](/patterns/interactions/status-changes) moves a record out of the view, make it clear which record is open. If the action fails, explain what happened and offer a retry.
 
 ## Choose what to work on next
 

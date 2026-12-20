@@ -20,6 +20,8 @@ and handoffs. Distinguish what the user does from what the app handles.
 3. **Name who does what.** Who takes each action, and what does the app do automatically?
 4. **Describe how to check the result.** What can the user see or reopen to confirm the change?
 
+If a step is unclear, ask the person who requested the app instead of filling the gap yourself.
+
 For automated work, record what triggers it, what changes and when someone
 needs to intervene. Decide what to save if the task stops halfway through
 and where the user should resume.
@@ -48,6 +50,12 @@ easy to find before adding another field.
 
 List which records each role needs to read, create, update or delete.
 Grant write access only to roles that need to change those records.
+If the brief doesn’t say who can do something, ask before you grant it.
+
+| Role | Payouts | Payout settings |
+| --- | --- | --- |
+| Finance manager | Read, create, update | Read, update |
+| Sales rep | Read their own | None |
 
 Give the [app role](/developers/extend/apps/config/roles) only the permissions
 each feature needs. For every object a front component reads, check that

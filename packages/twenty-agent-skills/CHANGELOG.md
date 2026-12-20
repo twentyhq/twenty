@@ -10,6 +10,7 @@ Entries reference the canonical skills (`create-app`, `develop-app`, `manage-app
 
 ### Changed
 
+- `develop-app`: forms open in a side panel, never on a standalone page.
 - `develop-app`: shortened `front-component-ui.md` and linked to the app guides for mapping a task, choosing a layout, keeping screens consistent, handling form interactions and retesting after feedback.
 - `develop-app`: the Unipile example for reconnecting a custom connection now uses Hosted Auth v2 (`account_id` on `POST /v2/auth/link`) instead of the v1 `reconnect_account`.
 - `develop-app` now explains how to request access to all inbox channels with `canAccessAllInboxChannels` and read grants from older approval events.

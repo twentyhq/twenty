@@ -17,35 +17,35 @@ Set the [page width](/developers/extend/apps/layout/page-layouts#standalone-page
 to fit the main task. Open every tab on a large screen and check that
 each label stays close to its value.
 
-- **Start with `NARROW`** for a summary, a short list or a form. Keep the content in a centered column up to 760 px wide.
+- **Start with `NARROW`** for a summary or a short list. Keep the content in a centered column up to 760 px wide. Put forms in a [side panel](/patterns/pages/forms), not on a standalone page.
 - **Keep `WIDE`** (the default) when people need [two columns](/patterns/composition/two-columns) or an [editor with a preview](/patterns/pages/editor-with-preview). Use the existing side margins. If values drift away from their labels, narrow the group or switch to one column.
 - **Reserve `FULL`** for a map or canvas people manipulate all the way to the edges. Keep controls within reach. If only one tab needs the entire surface, consider giving that task its own page.
 
 <Tabs>
   <Tab title="NARROW">
-    <Frame caption="Choose NARROW to keep short fields easy to scan on a large screen.">
+    <Frame caption="Choose NARROW to keep each label close to its value on a large screen.">
       <div>
         <div className="page-layout-labels">
           <span>Sidebar</span>
           <span>Standalone page</span>
         </div>
         <img
-          src="/images/docs/developers/extends/apps/guides/page-width-narrow.png"
-          alt="NARROW — The Shipping defaults form has equal space on both sides of its centered fields."
+          src="/images/docs/developers/extends/apps/guides/summary.png"
+          alt="NARROW — The My payouts summary and its rows share one centered column."
         />
       </div>
     </Frame>
   </Tab>
   <Tab title="WIDE">
-    <Frame caption="Check whether the form needs this much room. WIDE leaves 24 px on each side.">
+    <Frame caption="Use WIDE for two columns. It leaves 24 px on each side.">
       <div>
         <div className="page-layout-labels">
           <span>Sidebar</span>
           <span>Standalone page</span>
         </div>
         <img
-          src="/images/docs/developers/extends/apps/guides/page-width-wide.png"
-          alt="WIDE — The Shipping defaults form fills the page between two narrow margins."
+          src="/images/docs/developers/patterns/columns-1260.png"
+          alt="WIDE — The Activity overview puts a chart beside quick links and the latest payouts, between two narrow margins."
         />
       </div>
     </Frame>

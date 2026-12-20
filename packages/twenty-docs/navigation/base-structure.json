@@ -558,7 +558,6 @@
                 "patterns/pages/forms",
                 "patterns/pages/data-lists",
                 "patterns/pages/summary-and-details",
-                "patterns/pages/comparison-form",
                 "patterns/pages/list-and-side-panel",
                 "patterns/pages/widget-grid",
                 "patterns/pages/settings",
@@ -575,8 +574,7 @@
                 "patterns/composition/two-columns",
                 "patterns/composition/recent-records",
                 "patterns/composition/grouped-list",
-                "patterns/composition/quick-links",
-                "patterns/composition/comparison-result"
+                "patterns/composition/quick-links"
               ]
             },
             {
@@ -585,7 +583,6 @@
               "pages": [
                 "patterns/interactions/actionable-alert",
                 "patterns/interactions/list-search",
-                "patterns/interactions/field-errors",
                 "patterns/interactions/empty-results",
                 "patterns/interactions/period-filter",
                 "patterns/interactions/status-changes"

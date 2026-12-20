@@ -158,8 +158,6 @@ export const DOCUMENTATION_PATHS = {
   GETTING_STARTED_INTRODUCTION: '/getting-started/introduction',
   GETTING_STARTED_KEY_FEATURES: '/getting-started/key-features',
   GETTING_STARTED_QUICKSTART: '/getting-started/quickstart',
-  PATTERNS_COMPOSITION_COMPARISON_RESULT:
-    '/patterns/composition/comparison-result',
   PATTERNS_COMPOSITION_GROUPED_LIST: '/patterns/composition/grouped-list',
   PATTERNS_COMPOSITION_ILLUSTRATED_HEADER:
     '/patterns/composition/illustrated-header',
@@ -169,13 +167,11 @@ export const DOCUMENTATION_PATHS = {
   PATTERNS_INTERACTIONS_ACTIONABLE_ALERT:
     '/patterns/interactions/actionable-alert',
   PATTERNS_INTERACTIONS_EMPTY_RESULTS: '/patterns/interactions/empty-results',
-  PATTERNS_INTERACTIONS_FIELD_ERRORS: '/patterns/interactions/field-errors',
   PATTERNS_INTERACTIONS_LIST_SEARCH: '/patterns/interactions/list-search',
   PATTERNS_INTERACTIONS_PERIOD_FILTER: '/patterns/interactions/period-filter',
   PATTERNS_INTERACTIONS_STATUS_CHANGES: '/patterns/interactions/status-changes',
   PATTERNS_OVERVIEW: '/patterns/overview',
   PATTERNS_PAGES_ACTIVITY_OVERVIEW: '/patterns/pages/activity-overview',
-  PATTERNS_PAGES_COMPARISON_FORM: '/patterns/pages/comparison-form',
   PATTERNS_PAGES_DATA_LISTS: '/patterns/pages/data-lists',
   PATTERNS_PAGES_EDITOR_WITH_PREVIEW: '/patterns/pages/editor-with-preview',
   PATTERNS_PAGES_FORMS: '/patterns/pages/forms',
