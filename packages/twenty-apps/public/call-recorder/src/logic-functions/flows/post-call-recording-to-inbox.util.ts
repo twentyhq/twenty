@@ -14,7 +14,7 @@ import { buildCallRecordingRecapMessages } from 'src/logic-functions/domain/buil
 import { getCalendarOwnerWorkspaceMemberIds } from 'src/logic-functions/domain/get-calendar-owner-workspace-member-ids.util';
 import { getWorkspaceMemberIdsWithInboxRecaps } from 'src/logic-functions/domain/get-workspace-member-ids-with-inbox-recaps.util';
 import { isCallRecordingCreatedByCallRecorder } from 'src/logic-functions/domain/is-call-recording-created-by-call-recorder.util';
-import { hasMeetingEnded } from 'src/logic-functions/domain/has-meeting-ended.util';
+import { getMeetingEndTime } from 'src/logic-functions/domain/get-meeting-end-time.util';
 import { isCallRecordingSummaryAvailable } from 'src/logic-functions/domain/is-call-recording-summary-available.util';
 import { getCallRecordingFollowUpPlan } from 'src/logic-functions/flows/get-call-recording-follow-up-plan.util';
 import { type CalendarEventRecord } from 'src/logic-functions/types/calendar-event-record.type';
@@ -171,15 +171,15 @@ export const postCallRecordingToInbox = async ({
     return { outcome: 'no-workspace-members' };
   }
 
-  // A summary generated long after the call would bring back a meeting members have moved on from.
+  const meetingEndTime = getMeetingEndTime({
+    startsAt: calendarEvent.startsAt,
+    endsAt: calendarEvent.endsAt,
+  });
+
   if (
-    hasMeetingEnded({
-      startsAt: calendarEvent.startsAt,
-      endsAt: calendarEvent.endsAt,
-      now: new Date(
-        Date.now() - INBOX_MESSAGE_MAX_MEETING_AGE_HOURS * 60 * 60 * 1000,
-      ),
-    })
+    !isUndefined(meetingEndTime) &&
+    Date.now() - meetingEndTime >=
+      INBOX_MESSAGE_MAX_MEETING_AGE_HOURS * 60 * 60 * 1000
   ) {
     return { outcome: 'meeting-too-old' };
   }
