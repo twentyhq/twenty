@@ -7047,7 +7047,7 @@ msgstr "Alege un calendar disponibil care poate trimite invitații."
 #. js-lingui-id: aZEi1O
 #: src/modules/side-panel/pages/page-layout/components/DashboardFilterCreateForm.tsx
 msgid "Choose an icon"
-msgstr ""
+msgstr "Alegeți o pictogramă"
 
 #. js-lingui-id: 4yF6C2
 #: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
@@ -28037,7 +28037,7 @@ msgstr "Caută"
 #. placeholder {0}: selectFilter.label
 #: src/modules/page-layout/dashboard-filters/components/DashboardSelectFilterDropdownContent.tsx
 msgid "Search {0} options"
-msgstr ""
+msgstr "Căutați opțiuni pentru {0}"
 
 #. js-lingui-id: xjlwdx
 #: src/modules/settings/applications/components/SettingsApplicationContentItemsTable.tsx
@@ -35189,7 +35189,7 @@ msgstr "Folosit de"
 #. js-lingui-id: ulWX6i
 #: src/modules/side-panel/pages/page-layout/components/DashboardFilterPicker.tsx
 msgid "Used on this widget"
-msgstr ""
+msgstr "Utilizat în acest widget"
 
 #. js-lingui-id: AQVj2A
 #: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectAboutForm.tsx

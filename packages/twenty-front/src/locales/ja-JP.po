@@ -7047,7 +7047,7 @@ msgstr "招待を送信できる利用可能なカレンダーを選択してく
 #. js-lingui-id: aZEi1O
 #: src/modules/side-panel/pages/page-layout/components/DashboardFilterCreateForm.tsx
 msgid "Choose an icon"
-msgstr ""
+msgstr "アイコンを選択"
 
 #. js-lingui-id: 4yF6C2
 #: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
@@ -28037,7 +28037,7 @@ msgstr "検索"
 #. placeholder {0}: selectFilter.label
 #: src/modules/page-layout/dashboard-filters/components/DashboardSelectFilterDropdownContent.tsx
 msgid "Search {0} options"
-msgstr ""
+msgstr "{0}のオプションを検索"
 
 #. js-lingui-id: xjlwdx
 #: src/modules/settings/applications/components/SettingsApplicationContentItemsTable.tsx
@@ -35189,7 +35189,7 @@ msgstr "使用元"
 #. js-lingui-id: ulWX6i
 #: src/modules/side-panel/pages/page-layout/components/DashboardFilterPicker.tsx
 msgid "Used on this widget"
-msgstr ""
+msgstr "このウィジェットで使用"
 
 #. js-lingui-id: AQVj2A
 #: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectAboutForm.tsx
