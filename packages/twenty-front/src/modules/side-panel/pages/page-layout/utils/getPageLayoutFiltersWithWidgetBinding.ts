@@ -54,7 +54,7 @@ export const getPageLayoutFiltersWithWidgetBinding = ({
   bindingField: DashboardFilterBindingField | null;
   newFilter?: Pick<
     PageLayoutFilter,
-    'label' | 'type' | 'targetObjectMetadataId'
+    'label' | 'icon' | 'type' | 'targetObjectMetadataId'
   >;
 }): PageLayoutFilter[] => {
   const filter = filters.find(({ id }) => id === filterId);
@@ -70,6 +70,7 @@ export const getPageLayoutFiltersWithWidgetBinding = ({
         id: filterId,
         type: newFilter.type,
         label: newFilter.label,
+        icon: newFilter.icon ?? null,
         fieldMetadataId:
           newFilter.type === PageLayoutFilterType.SELECT
             ? (bindingField.relationTargetFieldMetadataId ??

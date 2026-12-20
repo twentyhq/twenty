@@ -1,4 +1,3 @@
-import { CoreApiClient } from 'twenty-client-sdk/core';
 import {
   defineLogicFunction,
   type DatabaseEventPayload,
@@ -11,6 +10,7 @@ import { POST_CALL_RECORDING_TO_INBOX_TIMEOUT_SECONDS } from 'src/logic-function
 import { isCallRecordingSummaryAvailable } from 'src/logic-functions/domain/is-call-recording-summary-available.util';
 import { postCallRecordingToInbox } from 'src/logic-functions/flows/post-call-recording-to-inbox.util';
 import { buildRetryableStepFailure } from 'src/logic-functions/utils/build-step-failure.util';
+import { createCoreApiClientRunningAsApplication } from 'src/logic-functions/utils/create-core-api-client-running-as-application.util';
 
 const CALL_RECORDING_OBJECT_NAME = 'callRecording';
 const SUMMARY_FIELD_NAME = 'summary';
@@ -53,7 +53,7 @@ export const postCallRecordingToInboxHandler = async (
 
   try {
     const result = await postCallRecordingToInbox({
-      client: new CoreApiClient(),
+      client: createCoreApiClientRunningAsApplication(),
       callRecordingId: event.recordId,
     });
 
@@ -68,7 +68,7 @@ export default defineLogicFunction({
     POST_CALL_RECORDING_TO_INBOX_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
   name: 'post-call-recording-to-inbox',
   description:
-    'Posts a message in the inbox of each workspace member of a meeting the first time a recording of theirs gets a summary, once per member. When Follow-up actions is on, members who get recaps also get the follow-up actions planned for them, to approve, edit or discard. Does nothing while Inbox is off.',
+    'Posts a message in the inbox of each workspace member of a meeting the first time a recording of theirs gets a summary, once per member. When Follow-up actions is on, members who get recaps also get the follow-up actions planned for them, to approve, edit or discard. Skips meetings that ended more than a day ago. Does nothing while Inbox is off.',
   timeoutSeconds: POST_CALL_RECORDING_TO_INBOX_TIMEOUT_SECONDS,
   handler: postCallRecordingToInboxHandler,
   databaseEventTriggerSettings: {

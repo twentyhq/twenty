@@ -38,7 +38,7 @@ export const DashboardSelectFilterChip = ({
           : ''
       }
       dropdownType="picker"
-      contentWidth={GenericDropdownContentWidth.Large}
+      contentWidth={GenericDropdownContentWidth.ExtraLarge}
     >
       <DashboardSelectFilterDropdownContent selectFilter={selectFilter} />
     </DashboardFilterChipDropdown>
