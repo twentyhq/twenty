@@ -5,6 +5,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { GoogleChatConnection } from 'src/front-components/components/GoogleChatConnection';
+import { GOOGLE_CHAT_CONNECT_CODE_LIFETIME_MS } from 'src/logic-functions/constants/google-chat-connect-code-lifetime-ms';
 import { GOOGLE_CHAT_CONNECT_CODE_ROUTE_PATH } from 'src/logic-functions/constants/google-chat-connect-code-route-path';
 import { GOOGLE_CHAT_CONNECTION_STATUS_ROUTE_PATH } from 'src/logic-functions/constants/google-chat-connection-status-route-path';
 import { type GoogleChatConnectCodeResult } from 'src/logic-functions/types/google-chat-connect-code-result.type';
@@ -43,16 +44,18 @@ const NOT_CONNECTED_STATUS: GoogleChatConnectionStatus = {
   connectedDomains: [],
 };
 
-const CONNECTED_STATUS: GoogleChatConnectionStatus = {
+const buildConnectedStatus = (
+  connectedAt: string,
+): GoogleChatConnectionStatus => ({
   ...NOT_CONNECTED_STATUS,
   connectedDomains: [
     {
       domainId: 'acme-domain',
       connectedByEmail: 'admin@acme.com',
-      connectedAt: '2026-12-20T10:00:00.000Z',
+      connectedAt,
     },
   ],
-};
+});
 
 const mockRoutes = ({
   connectionStatuses,
@@ -97,12 +100,12 @@ describe('GoogleChatConnection connect code', () => {
       connectionStatuses: [
         NOT_CONNECTED_STATUS,
         NOT_CONNECTED_STATUS,
-        CONNECTED_STATUS,
+        buildConnectedStatus(new Date().toISOString()),
       ],
       connectCodeResult: {
         success: true,
         code: 'ABCD1234',
-        expiresAtMs: Date.now() + 60_000,
+        expiresAtMs: Date.now() + GOOGLE_CHAT_CONNECT_CODE_LIFETIME_MS,
       },
     });
 
@@ -128,6 +131,36 @@ describe('GoogleChatConnection connect code', () => {
       message: 'Organization connected by admin@acme.com',
       variant: 'success',
     });
+  });
+
+  it('keeps the code when the organization was connected before the code was created', async () => {
+    const user = userEvent.setup();
+
+    mockRoutes({
+      connectionStatuses: [
+        NOT_CONNECTED_STATUS,
+        buildConnectedStatus(new Date(Date.now() - 60_000).toISOString()),
+      ],
+      connectCodeResult: {
+        success: true,
+        code: 'ABCD1234',
+        expiresAtMs: Date.now() + GOOGLE_CHAT_CONNECT_CODE_LIFETIME_MS,
+      },
+    });
+
+    render(<GoogleChatConnection />);
+
+    await user.click(
+      await screen.findByRole('button', { name: 'Create a connect code' }),
+    );
+
+    expect(
+      await screen.findByText('acme.com, connected by admin@acme.com'),
+    ).toBeTruthy();
+    expect(
+      screen.getByText('Send this message to the Twenty app in Google Chat'),
+    ).toBeTruthy();
+    expect(enqueueSnackbarMock).not.toHaveBeenCalled();
   });
 
   it('drops the code once it expires', async () => {
