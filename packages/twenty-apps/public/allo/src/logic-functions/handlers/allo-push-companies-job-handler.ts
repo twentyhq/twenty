@@ -100,12 +100,20 @@ const updateCompanyUnlessRefusedOrThrow = async ({
   company: PushableCompanyRecord | undefined;
 }): Promise<boolean> => {
   if (!isDefined(company)) {
+    console.warn(
+      `[allo] Skipped company ${knownCompany.companyId}: deleted in Twenty`,
+    );
+
     return false;
   }
 
   const alloCompany = buildAlloCompany(company);
 
   if (!isDefined(alloCompany)) {
+    console.warn(
+      `[allo] Skipped company ${knownCompany.companyId}: it has no name`,
+    );
+
     return false;
   }
 

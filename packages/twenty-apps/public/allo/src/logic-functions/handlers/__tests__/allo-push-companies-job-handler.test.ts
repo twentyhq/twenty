@@ -143,11 +143,18 @@ describe('alloPushCompaniesJobHandler', () => {
       records: [{ id: 'company-2', name: ' ' }],
     });
     mocks.query.mockImplementation(twenty.fake.query);
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
     await expect(runJob()).resolves.toEqual({
       success: true,
       updatedCompanyCount: 0,
     });
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining('company-1: deleted in Twenty'),
+    );
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining('company-2: it has no name'),
+    );
     expect(allo.fake.listCompanies()).toEqual([
       { id: 'com-1', name: 'Acme' },
       { id: 'com-2', name: 'Globex', website: 'globex.com' },

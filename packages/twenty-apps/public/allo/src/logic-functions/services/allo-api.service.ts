@@ -313,7 +313,7 @@ export class AlloApiService {
     company,
   }: {
     alloCompanyId: string;
-    company: AlloCompany;
+    company: Pick<AlloCompany, 'name' | 'website'>;
   }): Promise<void> {
     await this.requestDataOrThrow({
       method: 'PUT',

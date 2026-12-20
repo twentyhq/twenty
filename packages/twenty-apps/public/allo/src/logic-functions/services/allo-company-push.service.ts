@@ -59,7 +59,7 @@ export class AlloCompanyPushService {
   }: {
     companyId: string;
     alloCompanyId: string;
-    company: AlloCompany;
+    company: Pick<AlloCompany, 'name' | 'website'>;
   }): Promise<AlloCompanyUpdateOutcome> {
     try {
       await this.connection.alloApiService.updateCompanyOrThrow({
