@@ -20214,38 +20214,46 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@yeoman/conflicter@npm:4.2.0":
-  version: 4.2.0
-  resolution: "@yeoman/conflicter@npm:4.2.0"
+"@yeoman/conflicter@npm:4.8.0":
+  version: 4.8.0
+  resolution: "@yeoman/conflicter@npm:4.8.0"
   dependencies:
-    "@yeoman/transform": "npm:^2.1.1"
-    binary-extensions: "npm:^3.1.0"
+    "@yeoman/file-util": "npm:^1.0.0"
+    "@yeoman/transform": "npm:^3.0.0"
     cli-table: "npm:^0.3.11"
     dateformat: "npm:^5.0.3"
     diff: "npm:^9.0.0"
-    isbinaryfile: "npm:^5.0.4"
-    mem-fs-editor: "npm:^12.0.4"
-    minimatch: "npm:^10.2.5"
+    minimatch: "npm:^11.0.8"
     p-transform: "npm:^5.0.1"
     pretty-bytes: "npm:^7.1.0"
     slash: "npm:^5.1.0"
-    textextensions: "npm:^6.11.0"
   peerDependencies:
     "@types/node": ">=20.14.8"
     "@yeoman/types": ^1.0.0
     mem-fs: ^4.0.0 || ^6.0.0
-  checksum: 10c0/e20f3e0573f8ffd4879ae96263c7829fc09514b222869d3cb03d87dfc072009f6ee67e7a2262968d27bbca31ad5bd81737c267e9acde5023a3379a8fac7c3d91
+  checksum: 10c0/8d7a26766625fae23d8f29e18f8c9c22ecb25b5c889b4281176bcdaa2ccbaf122e1901a37a1030de189d5dedbfe8d2502aebe1c8d0718375e9f93ae8b6c175a1
   languageName: node
   linkType: hard
 
-"@yeoman/transform@npm:^2.1.1":
-  version: 2.1.2
-  resolution: "@yeoman/transform@npm:2.1.2"
+"@yeoman/file-util@npm:^1.0.0":
+  version: 1.0.0
+  resolution: "@yeoman/file-util@npm:1.0.0"
   dependencies:
-    minimatch: "npm:^9.0.9"
+    binary-extensions: "npm:^3.2.0"
+    isbinaryfile: "npm:^5.0.7"
+    text-extensions: "npm:^3.1.0"
+  checksum: 10c0/83b3f780b04a2554b102e7d483ae358fad79520541976345e8a7bbcd0842cab145ca81e0582f71ad87825d13c1752e9f523bbd36dfba72faee7b94b38ed93b35
+  languageName: node
+  linkType: hard
+
+"@yeoman/transform@npm:^3.0.0":
+  version: 3.0.0
+  resolution: "@yeoman/transform@npm:3.0.0"
+  dependencies:
+    minimatch: "npm:^11.0.8"
   peerDependencies:
     "@types/node": ">=18.19.44"
-  checksum: 10c0/4697d5677b9dcd6432adb6e5b2cf27a2e0cdb6d4d6956f4e564a7cef628dca8874a9be90002ea48d77023476f952592e23ab2ded3bd6203dafd9de3d9e212026
+  checksum: 10c0/d3d37812d9885f87cfa73624051f7d5654e0c0c035b1c192a6df815a384cfa913c0fcb08aa357c0d45926e1180a7524e161053b321b9fdb0f419d6d5343cd848
   languageName: node
   linkType: hard
 
@@ -22499,7 +22507,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"binary-extensions@npm:^3.1.0":
+"binary-extensions@npm:^3.2.0":
   version: 3.2.0
   resolution: "binary-extensions@npm:3.2.0"
   checksum: 10c0/ef398bf03f320f47e4d82e6fe4685ea5e1e00ac6bd1577adb16f1a0e6d5a7f687af01e6b534c07d98df0f08ca2a349d8c859d97cd4d8f9dbe09cb9280312254b
@@ -25757,15 +25765,6 @@ __metadata:
   bin:
     ejs: bin/cli.js
   checksum: 10c0/52eade9e68416ed04f7f92c492183340582a36482836b11eab97b159fcdcfdedc62233a1bf0bf5e5e1851c501f2dca0e2e9afd111db2599e4e7f53ee29429ae1
-  languageName: node
-  linkType: hard
-
-"ejs@npm:^5.0.1":
-  version: 5.0.2
-  resolution: "ejs@npm:5.0.2"
-  bin:
-    ejs: bin/cli.js
-  checksum: 10c0/6377ba83487e9e818dd77ab92d67a5f6c0d093689fa500aa0654305f4c19af13a30a606cc6286b8dfef1cf8aae89a71130af16aca5b72dc500a4a44ac3aa13bf
   languageName: node
   linkType: hard
 
@@ -30703,7 +30702,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"isbinaryfile@npm:5.0.7, isbinaryfile@npm:^5.0.4":
+"isbinaryfile@npm:5.0.7, isbinaryfile@npm:^5.0.7":
   version: 5.0.7
   resolution: "isbinaryfile@npm:5.0.7"
   checksum: 10c0/4cd98a91aaf969d7cae91f74d041dd1df35d9e140c522b7879180035f7eab9ba9c0c3d678e00e72a2777ee7245fd8f20b60c0787132c5fdbf6fc113492325e11
@@ -33618,34 +33617,6 @@ __metadata:
   languageName: node
   linkType: hard
 
-"mem-fs-editor@npm:^12.0.4":
-  version: 12.0.4
-  resolution: "mem-fs-editor@npm:12.0.4"
-  dependencies:
-    "@types/ejs": "npm:^3.1.5"
-    "@types/picomatch": "npm:^4.0.2"
-    binaryextensions: "npm:^6.11.0"
-    commondir: "npm:^1.0.1"
-    debug: "npm:^4.4.3"
-    deep-extend: "npm:^0.6.0"
-    ejs: "npm:^5.0.1"
-    isbinaryfile: "npm:5.0.7"
-    minimatch: "npm:^10.2.4"
-    multimatch: "npm:^8.0.0"
-    normalize-path: "npm:^3.0.0"
-    textextensions: "npm:^6.11.0"
-    tinyglobby: "npm:^0.2.15"
-    vinyl: "npm:^3.0.1"
-  peerDependencies:
-    "@types/node": ">=20"
-    mem-fs: ^4.0.0
-  peerDependenciesMeta:
-    "@types/node":
-      optional: true
-  checksum: 10c0/4ed2b03ec511744834afd462cc3ffbcd6abe3c8a1bfe46330a4ebdf8e7b12cfbbc87e36e5f6244626d007b1ea32e5f7c3e748772ab3c88b87271f5bca5a079c7
-  languageName: node
-  linkType: hard
-
 "mem-fs@npm:6.0.0":
   version: 6.0.0
   resolution: "mem-fs@npm:6.0.0"
@@ -34378,7 +34349,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"minimatch@npm:^10.0.0, minimatch@npm:^10.1.1, minimatch@npm:^10.2.2, minimatch@npm:^10.2.4, minimatch@npm:^10.2.5":
+"minimatch@npm:^10.0.0, minimatch@npm:^10.1.1, minimatch@npm:^10.2.2, minimatch@npm:^10.2.5":
   version: 10.2.5
   resolution: "minimatch@npm:10.2.5"
   dependencies:
@@ -34424,7 +34395,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"minimatch@npm:^9.0.3, minimatch@npm:^9.0.4, minimatch@npm:^9.0.5, minimatch@npm:^9.0.9":
+"minimatch@npm:^9.0.3, minimatch@npm:^9.0.4, minimatch@npm:^9.0.5":
   version: 9.0.9
   resolution: "minimatch@npm:9.0.9"
   dependencies:
@@ -42239,6 +42210,13 @@ __metadata:
   dependencies:
     b4a: "npm:^1.6.4"
   checksum: 10c0/e527d05454b59c0fa77456495de68c88e560a122de3dd28b3ebdbf81828aabeaa7e9bb8054b9eb52bc5029ccb5899ad04f466cbba3c53b2685270599d1710cee
+  languageName: node
+  linkType: hard
+
+"text-extensions@npm:^3.1.0":
+  version: 3.1.0
+  resolution: "text-extensions@npm:3.1.0"
+  checksum: 10c0/cf10cddb7da9c7daf48f1f466838376133a1a239f1ae87f2fab790c874faf6ccce3e9e80178e53ae27bb631ab5a9b79ef443e066efae44285acfb12497ef83e7
   languageName: node
   linkType: hard
 

@@ -31,6 +31,7 @@
     "@cyntler/react-doc-viewer/ajv": "8.20.0",
     "@lingui/cli/esbuild": "0.28.1",
     "zapier-platform-cli/esbuild": "0.28.1",
+    "zapier-platform-cli/@yeoman/conflicter": "4.8.0",
     "@wyw-in-js/transform/happy-dom": "^21.0.4",
     "@nestjs/graphql/ws": "8.23.1",
     "@node-minify/terser/terser": "5.51.4",
