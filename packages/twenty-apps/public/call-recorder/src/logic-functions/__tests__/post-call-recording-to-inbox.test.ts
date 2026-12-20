@@ -3,6 +3,7 @@ import { RetryableLogicFunctionError } from 'twenty-sdk/logic-function';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
+  CREATE_ONE_TASK_TOOL,
   FOLLOW_UP_EMAIL_ARGUMENTS,
   SEND_EMAIL_TOOL,
   TRANSCRIPT,
@@ -252,6 +253,12 @@ const seed = ({
             category: 'ACTION',
             objectName: null,
           },
+          {
+            name: CREATE_ONE_TASK_TOOL.name,
+            description: CREATE_ONE_TASK_TOOL.description,
+            category: 'DATABASE_CRUD',
+            objectName: 'task',
+          },
         ],
       };
     }
@@ -261,7 +268,15 @@ const seed = ({
     }
 
     if ('getToolInputSchema' in query) {
-      return { getToolInputSchema: SEND_EMAIL_TOOL.inputSchema };
+      const { toolName } = (
+        query as { getToolInputSchema: { __args: { toolName: string } } }
+      ).getToolInputSchema.__args;
+
+      return {
+        getToolInputSchema: [SEND_EMAIL_TOOL, CREATE_ONE_TASK_TOOL].find(
+          ({ name }) => name === toolName,
+        )?.inputSchema,
+      };
     }
 
     if ('calendarChannels' in query) {
@@ -459,7 +474,7 @@ describe('post-call-recording-to-inbox logic function', () => {
     );
   });
 
-  it('lists the action items in the recap and offers to create the tasks', async () => {
+  it('lists the action items in the recap and proposes their tasks and a follow-up email', async () => {
     seed({
       callRecording: {
         ...CALL_RECORDING,
@@ -474,18 +489,29 @@ describe('post-call-recording-to-inbox logic function', () => {
 
     await postToInbox(buildSummaryUpdateEvent());
 
-    expect(sendInboxMessageMock).toHaveBeenCalledWith(
+    expect(sendInboxMessageMock).toHaveBeenLastCalledWith(
       expect.objectContaining({
         text: 'Good call.\n\n**Action items**\n\n**Alex**\n- Send the pricing deck',
         toolCalls: [
-          expect.objectContaining({
+          {
+            toolName: 'propose_tool_call',
             input: expect.objectContaining({
-              options: [
-                { label: 'Create the follow-up tasks' },
-                { label: 'Draft a follow-up email' },
-              ],
+              toolName: 'create_one_task',
+              arguments: {
+                title: 'Alex: Send the pricing deck',
+                assigneeId: 'member-1',
+              },
             }),
-          }),
+          },
+          {
+            toolName: 'propose_tool_call',
+            input: expect.objectContaining({
+              toolName: 'send_email',
+              arguments: expect.objectContaining({
+                recipients: { to: 'ana@customer.com' },
+              }),
+            }),
+          },
         ],
       }),
     );
@@ -571,7 +597,7 @@ describe('post-call-recording-to-inbox logic function', () => {
     );
   });
 
-  it('offers the question instead when planning fails', async () => {
+  it('proposes the tasks and the email from the summary when planning fails', async () => {
     seed({
       callRecording: {
         ...CALL_RECORDING,
@@ -587,12 +613,36 @@ describe('post-call-recording-to-inbox logic function', () => {
 
     await postToInbox(buildSummaryUpdateEvent());
 
-    expect(sendInboxMessageMock).toHaveBeenLastCalledWith(
-      expect.objectContaining({
-        toolCalls: [expect.objectContaining({ toolName: 'ask_question' })],
-      }),
-    );
+    expect(
+      sendInboxMessageMock.mock.lastCall?.[0].toolCalls.map(
+        ({ input }: { input: { toolName: string } }) => input.toolName,
+      ),
+    ).toEqual(['create_one_task', 'send_email']);
     expect(mutationMock).not.toHaveBeenCalled();
+  });
+
+  it('proposes the tasks and the email from the summary while follow-up actions are off', async () => {
+    vi.stubEnv('CALL_RECORDER_FOLLOW_UP_ACTIONS_ENABLED', 'false');
+    seed({
+      callRecording: {
+        ...CALL_RECORDING,
+        summary: {
+          markdown:
+            '## Gist\nGood call.\n\n## Action Items\n- Send the pricing',
+        },
+      },
+      calendarOwnerWorkspaceMemberIds: ['member-1'],
+      recapsValueByWorkspaceMemberId: { 'member-1': 'true' },
+    });
+
+    await postToInbox(buildSummaryUpdateEvent());
+
+    expect(runAgentMock).not.toHaveBeenCalled();
+    expect(
+      sendInboxMessageMock.mock.lastCall?.[0].toolCalls.map(
+        ({ input }: { input: { toolName: string } }) => input.toolName,
+      ),
+    ).toEqual(['create_one_task', 'send_email']);
   });
 
   it('plans nothing while follow-up actions are off for the workspace', async () => {
