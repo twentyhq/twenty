@@ -119,6 +119,8 @@ export const createFakeAllo = () => {
     }
 
     const numbers = isArray(request.numbers) ? request.numbers : [];
+    const { allow_duplicate_number: _allowDuplicateNumber, ...fields } =
+      request;
 
     if (route === `POST ${PEOPLE_PATH}`) {
       if (
@@ -138,8 +140,6 @@ export const createFakeAllo = () => {
 
       createdPeople.count += 1;
 
-      const { allow_duplicate_number: _allowDuplicateNumber, ...fields } =
-        request;
       const person = {
         ...fields,
         id: `per-created-${createdPeople.count}`,
@@ -158,9 +158,6 @@ export const createFakeAllo = () => {
     if (!isDefined(person) || !route.startsWith('PUT ')) {
       return errorResponse({ status: 404, code: 'PERSON_NOT_FOUND' });
     }
-
-    const { allow_duplicate_number: _allowDuplicateNumber, ...fields } =
-      request;
 
     people.set(person.id, {
       ...person,
