@@ -11,7 +11,12 @@ import { getAlloWebhookRouteUrlOrThrow } from 'src/logic-functions/utils/get-all
 import { isAlloKeyRejectedError } from 'src/logic-functions/utils/is-allo-key-rejected-error.util';
 import { toErrorMessage } from 'src/logic-functions/utils/to-error-message.util';
 
-const ALLO_REQUIRED_SCOPES = ['WEBHOOKS_READ_WRITE', 'CONVERSATIONS_READ'];
+const ALLO_REQUIRED_SCOPES = [
+  'WEBHOOKS_READ_WRITE',
+  'CONVERSATIONS_READ',
+  'CRM_READ',
+  'CRM_WRITE',
+];
 
 const getWebhookRouteUrlOrThrow = (): URL => {
   try {
@@ -66,7 +71,7 @@ export const alloIdentifyAccountHandler = async ({
 
   if (isNonEmptyArray(missingScopes)) {
     throw new AlloConnectionRefusedError({
-      message: `This Allo API key lacks the ${missingScopes.join(' and ')} scope. Create a key with ${ALLO_REQUIRED_SCOPES.join(' and ')} in Allo under Settings, API, then paste the new key.`,
+      message: `This Allo API key lacks the ${missingScopes.join(' and ')} scope. Create a key with ${ALLO_REQUIRED_SCOPES.join(', ')} in Allo under Settings, API, then paste the new key.`,
     });
   }
 

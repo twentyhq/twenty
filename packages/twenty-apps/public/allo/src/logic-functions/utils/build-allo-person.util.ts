@@ -15,6 +15,8 @@ export type PushablePerson = PersonPhones & {
   } | null;
 };
 
+export type PushablePersonRecord = PushablePerson & { id: string };
+
 const toTrimmedOrNull = (value: string | null | undefined): string | null => {
   const trimmed = value?.trim();
 
