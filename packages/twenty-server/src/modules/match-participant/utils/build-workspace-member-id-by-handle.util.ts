@@ -1,31 +1,24 @@
 import { isDefined, isNonEmptyString } from 'twenty-shared/utils';
 
 import { type ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
-import { type UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
 import { getConnectedAccountHandles } from 'src/engine/metadata-modules/connected-account/utils/get-connected-account-handles.util';
 import { type WorkspaceMemberWorkspaceEntity } from 'src/modules/workspace-member/standard-objects/workspace-member.workspace-entity';
+
+export type ConnectedAccountWithUserId = Pick<
+  ConnectedAccountEntity,
+  'handle' | 'handleAliases'
+> & { userId: string };
 
 export const buildWorkspaceMemberIdByHandle = ({
   workspaceMembers,
   connectedAccounts,
-  userWorkspaces,
 }: {
   workspaceMembers: Pick<
     WorkspaceMemberWorkspaceEntity,
     'id' | 'userId' | 'userEmail'
   >[];
-  connectedAccounts: Pick<
-    ConnectedAccountEntity,
-    'handle' | 'handleAliases' | 'userWorkspaceId'
-  >[];
-  userWorkspaces: Pick<UserWorkspaceEntity, 'id' | 'userId'>[];
+  connectedAccounts: ConnectedAccountWithUserId[];
 }): Map<string, string> => {
-  const userIdByUserWorkspaceId = new Map(
-    userWorkspaces.map((userWorkspace) => [
-      userWorkspace.id,
-      userWorkspace.userId,
-    ]),
-  );
   const workspaceMemberIdByUserId = new Map(
     workspaceMembers.map((workspaceMember) => [
       workspaceMember.userId,
@@ -37,12 +30,9 @@ export const buildWorkspaceMemberIdByHandle = ({
   const handlesOfSeveralWorkspaceMembers = new Set<string>();
 
   for (const connectedAccount of connectedAccounts) {
-    const userId = userIdByUserWorkspaceId.get(
-      connectedAccount.userWorkspaceId,
+    const workspaceMemberId = workspaceMemberIdByUserId.get(
+      connectedAccount.userId,
     );
-    const workspaceMemberId = isDefined(userId)
-      ? workspaceMemberIdByUserId.get(userId)
-      : undefined;
 
     if (!isDefined(workspaceMemberId)) {
       continue;

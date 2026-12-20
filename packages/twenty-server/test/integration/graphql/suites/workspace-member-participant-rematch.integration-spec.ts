@@ -10,16 +10,21 @@ import {
   revokeRoleWideAccessToChannelObjects,
 } from 'test/integration/utils/role-wide-access-to-channel-objects.util';
 
+import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
+import { MESSAGE_CHANNEL_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/constants/message-channel-seed-ids.constant';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
 import { type MatchParticipantService } from 'src/modules/match-participant/match-participant.service';
 import { type MessageParticipantWorkspaceEntity } from 'src/modules/messaging/common/standard-objects/message-participant.workspace-entity';
 
 const OLD_EMAIL = `jane-old-${randomUUID()}@apple.dev`;
+const WORKSPACE_SCHEMA = getWorkspaceSchemaName(SEED_APPLE_WORKSPACE_ID);
 
 describe('participant rematch when a workspace member is created or changes email', () => {
   const fixtures: { objectName: string; id: string }[] = [];
   let messageId: string;
+  let appMessageId: string;
+  const appMessageChannelMessageAssociationId = randomUUID();
 
   const create = async (objectName: string, input: object) => {
     const id = randomUUID();
@@ -55,9 +60,42 @@ describe('participant rematch when a workspace member is created or changes emai
       role: 'TO',
       workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
     });
+
+    appMessageId = await create('message', {
+      messageThreadId,
+      subject: 'Member rematch on an app channel',
+      receivedAt: '2026-01-01T12:00:00.000Z',
+    });
+    await create('messageParticipant', {
+      messageId: appMessageId,
+      handle: 'jane.austen@apple.dev',
+      role: 'FROM',
+      workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.TIM,
+    });
+    await global.testDataSource.query(
+      `UPDATE core."messageChannel" SET "type" = 'APP' WHERE "id" = $1`,
+      [MESSAGE_CHANNEL_DATA_SEED_IDS.SALES],
+    );
+    await global.testDataSource.query(
+      `INSERT INTO ${WORKSPACE_SCHEMA}."messageChannelMessageAssociation" ("id", "messageId", "messageChannelId") VALUES ($1, $2, $3)`,
+      [
+        appMessageChannelMessageAssociationId,
+        appMessageId,
+        MESSAGE_CHANNEL_DATA_SEED_IDS.SALES,
+      ],
+    );
   });
 
   afterAll(async () => {
+    await global.testDataSource.query(
+      `DELETE FROM ${WORKSPACE_SCHEMA}."messageChannelMessageAssociation" WHERE "id" = $1`,
+      [appMessageChannelMessageAssociationId],
+    );
+    await global.testDataSource.query(
+      `UPDATE core."messageChannel" SET "type" = 'EMAIL' WHERE "id" = $1`,
+      [MESSAGE_CHANNEL_DATA_SEED_IDS.SALES],
+    );
+
     for (const { objectName, id } of fixtures.splice(0).reverse()) {
       await makeGraphqlApiRequest(
         destroyOneOperationFactory({
@@ -105,5 +143,17 @@ describe('participant rematch when a workspace member is created or changes emai
       'jane.austen@apple.dev': WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
       [OLD_EMAIL]: null,
     });
+  });
+
+  it('leaves participants of app channel messages as the app linked them', async () => {
+    const [appParticipant] = await findRecordNodesByFilter<{
+      workspaceMemberId: string | null;
+    }>('messageParticipant', 'messageParticipants', 'workspaceMemberId', {
+      messageId: { eq: appMessageId },
+    });
+
+    expect(appParticipant.workspaceMemberId).toBe(
+      WORKSPACE_MEMBER_DATA_SEED_IDS.TIM,
+    );
   });
 });

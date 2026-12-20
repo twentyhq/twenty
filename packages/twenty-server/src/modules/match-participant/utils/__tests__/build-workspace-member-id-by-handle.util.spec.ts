@@ -11,11 +11,6 @@ const bob = {
   userEmail: 'bob@acme.com',
 };
 
-const userWorkspaces = [
-  { id: 'ada-user-workspace-id', userId: 'ada-user-id' },
-  { id: 'bob-user-workspace-id', userId: 'bob-user-id' },
-];
-
 describe('buildWorkspaceMemberIdByHandle', () => {
   it('should map login emails, connected account handles and aliases to their member, lowercased', () => {
     expect(
@@ -25,10 +20,9 @@ describe('buildWorkspaceMemberIdByHandle', () => {
           {
             handle: 'Ada.Personal@gmail.com',
             handleAliases: ['ADA@acme.io'],
-            userWorkspaceId: 'ada-user-workspace-id',
+            userId: 'ada-user-id',
           },
         ],
-        userWorkspaces,
       }),
     ).toEqual(
       new Map([
@@ -47,15 +41,14 @@ describe('buildWorkspaceMemberIdByHandle', () => {
           {
             handle: 'sales@acme.com',
             handleAliases: null,
-            userWorkspaceId: 'ada-user-workspace-id',
+            userId: 'ada-user-id',
           },
           {
             handle: 'bob.personal@gmail.com',
             handleAliases: ['sales@acme.com'],
-            userWorkspaceId: 'bob-user-workspace-id',
+            userId: 'bob-user-id',
           },
         ],
-        userWorkspaces,
       }).get('sales@acme.com'),
     ).toBeUndefined();
   });
@@ -68,15 +61,14 @@ describe('buildWorkspaceMemberIdByHandle', () => {
           {
             handle: 'ada@acme.io',
             handleAliases: null,
-            userWorkspaceId: 'ada-user-workspace-id',
+            userId: 'ada-user-id',
           },
           {
             handle: 'ada.personal@gmail.com',
             handleAliases: ['ada@acme.io'],
-            userWorkspaceId: 'ada-user-workspace-id',
+            userId: 'ada-user-id',
           },
         ],
-        userWorkspaces,
       }).get('ada@acme.io'),
     ).toBe('ada-member-id');
   });
@@ -89,10 +81,9 @@ describe('buildWorkspaceMemberIdByHandle', () => {
           {
             handle: 'ada@acme.com',
             handleAliases: null,
-            userWorkspaceId: 'bob-user-workspace-id',
+            userId: 'bob-user-id',
           },
         ],
-        userWorkspaces,
       }).get('ada@acme.com'),
     ).toBe('ada-member-id');
   });
@@ -105,10 +96,9 @@ describe('buildWorkspaceMemberIdByHandle', () => {
           {
             handle: 'bob@acme.io',
             handleAliases: null,
-            userWorkspaceId: 'bob-user-workspace-id',
+            userId: 'bob-user-id',
           },
         ],
-        userWorkspaces,
       }).get('bob@acme.io'),
     ).toBeUndefined();
   });

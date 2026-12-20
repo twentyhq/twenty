@@ -14,6 +14,7 @@ import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system
 import { WorkspaceEventEmitter } from 'src/engine/workspace-event-emitter/workspace-event-emitter';
 import { GoogleEmailAliasManagerService } from 'src/modules/connected-account/email-alias-manager/drivers/google/services/google-email-alias-manager.service';
 import { MicrosoftEmailAliasManagerService } from 'src/modules/connected-account/email-alias-manager/drivers/microsoft/services/microsoft-email-alias-manager.service';
+import { haveHandleAliasesChanged } from 'src/modules/connected-account/email-alias-manager/utils/have-handle-aliases-changed.util';
 
 @Injectable()
 export class EmailAliasManagerService {
@@ -54,14 +55,11 @@ export class EmailAliasManagerService {
       );
     }, authContext);
 
-    const previousHandleAliases = connectedAccount.handleAliases;
-
     if (
-      !isDefined(previousHandleAliases) ||
-      previousHandleAliases.length !== handleAliases.length ||
-      handleAliases.some(
-        (handleAlias) => !previousHandleAliases.includes(handleAlias),
-      )
+      haveHandleAliasesChanged({
+        previousHandleAliases: connectedAccount.handleAliases,
+        handleAliases,
+      })
     ) {
       this.workspaceEventEmitter.emitCustomBatchEvent<ConnectedAccountHandleAliasesUpdatedEvent>(
         CONNECTED_ACCOUNT_HANDLE_ALIASES_UPDATED_EVENT,

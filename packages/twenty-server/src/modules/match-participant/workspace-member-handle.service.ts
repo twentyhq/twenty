@@ -11,7 +11,10 @@ import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system
 import { getWorkspaceRepositoryWithOptionalTransaction } from 'src/engine/twenty-orm/utils/get-workspace-repository-with-optional-transaction.util';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { WORKSPACE_MEMBER_HANDLE_PROVIDERS } from 'src/modules/match-participant/constants/workspace-member-handle-providers.constant';
-import { buildWorkspaceMemberIdByHandle } from 'src/modules/match-participant/utils/build-workspace-member-id-by-handle.util';
+import {
+  buildWorkspaceMemberIdByHandle,
+  type ConnectedAccountWithUserId,
+} from 'src/modules/match-participant/utils/build-workspace-member-id-by-handle.util';
 import { type WorkspaceMemberWorkspaceEntity } from 'src/modules/workspace-member/standard-objects/workspace-member.workspace-entity';
 
 @Injectable()
@@ -40,36 +43,29 @@ export class WorkspaceMemberHandleService {
           shouldBypassPermissionChecks: true,
         },
       ).find({ select: { id: true, userId: true, userEmail: true } }),
-      this.connectedAccountRepository.find({
-        where: {
+      this.connectedAccountRepository
+        .createQueryBuilder('connectedAccount')
+        .innerJoin(
+          UserWorkspaceEntity,
+          'userWorkspace',
+          '"userWorkspace"."id" = "connectedAccount"."userWorkspaceId"',
+        )
+        .select('"connectedAccount"."handle"', 'handle')
+        .addSelect('"connectedAccount"."handleAliases"', 'handleAliases')
+        .addSelect('"userWorkspace"."userId"', 'userId')
+        .where('"connectedAccount"."workspaceId" = :workspaceId', {
           workspaceId,
-          scope: 'USER',
-          provider: In(WORKSPACE_MEMBER_HANDLE_PROVIDERS),
-        },
-        select: { handle: true, handleAliases: true, userWorkspaceId: true },
-      }),
-    ]);
-
-    const userWorkspaces = isNonEmptyArray(connectedAccounts)
-      ? await this.userWorkspaceRepository.find({
-          where: {
-            workspaceId,
-            id: In([
-              ...new Set(
-                connectedAccounts.map(
-                  (connectedAccount) => connectedAccount.userWorkspaceId,
-                ),
-              ),
-            ]),
-          },
-          select: { id: true, userId: true },
         })
-      : [];
+        .andWhere('"connectedAccount"."scope" = :scope', { scope: 'USER' })
+        .andWhere('"connectedAccount"."provider" IN (:...providers)', {
+          providers: WORKSPACE_MEMBER_HANDLE_PROVIDERS,
+        })
+        .getRawMany<ConnectedAccountWithUserId>(),
+    ]);
 
     return buildWorkspaceMemberIdByHandle({
       workspaceMembers,
       connectedAccounts,
-      userWorkspaces,
     });
   }
 

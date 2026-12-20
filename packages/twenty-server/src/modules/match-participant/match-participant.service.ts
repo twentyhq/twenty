@@ -304,10 +304,17 @@ export class MatchParticipantService<
           )
           .getMany<ParticipantWorkspaceEntity>();
 
+        const participantsToRematch = await this.withoutAppChannelParticipants({
+          participants,
+          objectMetadataName,
+          workspaceId,
+          transactionScope,
+        });
+
         await this.matchParticipants({
           matchWith: 'workspaceMemberOnly',
-          participants,
-          sourceRecordIds: this.getSourceRecordIds(participants),
+          participants: participantsToRematch,
+          sourceRecordIds: this.getSourceRecordIds(participantsToRematch),
           objectMetadataName,
           workspaceId,
           transactionScope,
