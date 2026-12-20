@@ -7,6 +7,9 @@ import {
 } from 'src/logic-functions/services/allo-api.service';
 import { getAlloCompanyIdKey } from 'src/logic-functions/utils/get-allo-company-id-key.util';
 import { getAlloCompanyOwnerKey } from 'src/logic-functions/utils/get-allo-company-owner-key.util';
+import { isAlloNotFoundError } from 'src/logic-functions/utils/is-allo-not-found-error.util';
+
+export type AlloCompanyUpdateOutcome = 'updated' | 'not-in-allo';
 
 export class AlloCompanyPushService {
   constructor(
@@ -47,6 +50,38 @@ export class AlloCompanyPushService {
     await kv.set(idKey, alloCompanyId);
 
     return alloCompanyId;
+  }
+
+  async updateAlloCompanyOrThrow({
+    companyId,
+    alloCompanyId,
+    company,
+  }: {
+    companyId: string;
+    alloCompanyId: string;
+    company: AlloCompany;
+  }): Promise<AlloCompanyUpdateOutcome> {
+    try {
+      await this.connection.alloApiService.updateCompanyOrThrow({
+        alloCompanyId,
+        company,
+      });
+
+      return 'updated';
+    } catch (error) {
+      if (!isAlloNotFoundError(error)) {
+        throw error;
+      }
+
+      await kv.delete(
+        getAlloCompanyIdKey({
+          connectedAccountId: this.connection.connectedAccountId,
+          companyId,
+        }),
+      );
+
+      return 'not-in-allo';
+    }
   }
 
   private async findUnclaimedAlloCompanyIdOrThrow({

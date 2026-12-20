@@ -308,6 +308,20 @@ export class AlloApiService {
     return data.id;
   }
 
+  async updateCompanyOrThrow({
+    alloCompanyId,
+    company,
+  }: {
+    alloCompanyId: string;
+    company: AlloCompany;
+  }): Promise<void> {
+    await this.requestDataOrThrow({
+      method: 'PUT',
+      path: `${ALLO_COMPANIES_PATH}/${encodeURIComponent(alloCompanyId)}`,
+      body: { name: company.name, website: company.website },
+    });
+  }
+
   async hasCompanyOrThrow(alloCompanyId: string): Promise<boolean> {
     try {
       await this.requestDataOrThrow({

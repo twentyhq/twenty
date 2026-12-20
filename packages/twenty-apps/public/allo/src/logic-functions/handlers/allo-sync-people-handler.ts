@@ -8,7 +8,7 @@ import { CoreApiClient } from 'twenty-client-sdk/core';
 import { RetryableLogicFunctionError } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
-import { ALLO_PUSH_PEOPLE_PER_JOB } from 'src/constants/allo-push-people.constant';
+import { ALLO_PUSH_RECORDS_PER_JOB } from 'src/constants/allo-push.constant';
 import { ALLO_SYNC_PEOPLE_PAGE_DELAY_MILLISECONDS } from 'src/constants/allo-sync-people.constant';
 import { AlloSyncError } from 'src/logic-functions/types/allo-sync-error';
 import { enqueueAlloPushPeopleJobsOrThrow } from 'src/logic-functions/utils/enqueue-allo-push-people-jobs-or-throw.util';
@@ -44,7 +44,7 @@ const readPersonIdsWithPhoneOrThrow = async (
             { phones: { additionalPhones: { like: '%number%' } } },
           ],
         },
-        first: ALLO_PUSH_PEOPLE_PER_JOB,
+        first: ALLO_PUSH_RECORDS_PER_JOB,
         ...(isDefined(after) ? { after } : {}),
       },
       edges: { node: { id: true } },

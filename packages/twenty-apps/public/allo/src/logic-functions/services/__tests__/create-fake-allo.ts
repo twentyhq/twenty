@@ -99,20 +99,31 @@ export const createFakeAllo = () => {
     path: string;
     body: RequestInit['body'];
   }): Response => {
-    if (route.startsWith('GET ')) {
-      const company = companies.get(
-        decodeURIComponent(path.slice(`${COMPANIES_PATH}/`.length)),
-      );
+    const storedCompany = companies.get(
+      decodeURIComponent(path.slice(`${COMPANIES_PATH}/`.length)),
+    );
 
-      return isDefined(company)
-        ? jsonResponse({ body: { data: company } })
-        : errorResponse({ status: 404, code: 'COMPANY_NOT_FOUND' });
+    const isStoredCompanyRoute =
+      route.startsWith('GET ') || route.startsWith('PUT ');
+
+    if (isStoredCompanyRoute && !isDefined(storedCompany)) {
+      return errorResponse({ status: 404, code: 'COMPANY_NOT_FOUND' });
+    }
+
+    if (route.startsWith('GET ')) {
+      return jsonResponse({ body: { data: storedCompany } });
     }
 
     const request: unknown = JSON.parse(String(body));
 
     if (!isJsonRecord(request)) {
       return errorResponse({ status: 400, code: 'INVALID_REQUEST' });
+    }
+
+    if (route.startsWith('PUT ') && isDefined(storedCompany)) {
+      companies.set(storedCompany.id, { ...storedCompany, ...request });
+
+      return jsonResponse({ body: { data: companies.get(storedCompany.id) } });
     }
 
     if (route === `POST ${COMPANIES_PATH}/search`) {

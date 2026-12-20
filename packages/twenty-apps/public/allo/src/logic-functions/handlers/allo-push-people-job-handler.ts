@@ -4,10 +4,9 @@ import { RetryableLogicFunctionError } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
 import {
-  ALLO_PUSH_PEOPLE_MAX_ATTEMPTS,
-  ALLO_PUSH_PEOPLE_PER_JOB,
-  ALLO_PUSH_PEOPLE_RETRY_DELAY_MILLISECONDS,
-} from 'src/constants/allo-push-people.constant';
+  ALLO_PUSH_MAX_ATTEMPTS,
+  ALLO_PUSH_RECORDS_PER_JOB,
+} from 'src/constants/allo-push.constant';
 import { AlloCompanyPushService } from 'src/logic-functions/services/allo-company-push.service';
 import { AlloPersonPushService } from 'src/logic-functions/services/allo-person-push.service';
 import { AlloWebhookRegistrationService } from 'src/logic-functions/services/allo-webhook-registration.service';
@@ -24,6 +23,7 @@ import {
   type AlloPushPeopleJobPayload,
   enqueueAlloPushPeopleJobsOrThrow,
 } from 'src/logic-functions/utils/enqueue-allo-push-people-jobs-or-throw.util';
+import { getAlloPushRetryDelayMilliseconds } from 'src/logic-functions/utils/get-allo-push-retry-delay-milliseconds.util';
 import { isAlloKeyRejectedError } from 'src/logic-functions/utils/is-allo-key-rejected-error.util';
 import { isAlloRecordRefusedError } from 'src/logic-functions/utils/is-allo-record-refused-error.util';
 import { toErrorMessage } from 'src/logic-functions/utils/to-error-message.util';
@@ -150,7 +150,7 @@ const isAlloPushPeopleJobPayload = (
   isNonEmptyString(payload.chainId) &&
   isNonEmptyString(payload.connectedAccountId) &&
   isNonEmptyArray(payload.personIds) &&
-  payload.personIds.length <= ALLO_PUSH_PEOPLE_PER_JOB &&
+  payload.personIds.length <= ALLO_PUSH_RECORDS_PER_JOB &&
   payload.personIds.every(isNonEmptyString) &&
   isNumber(payload.attempt) &&
   Number.isInteger(payload.attempt) &&
@@ -201,7 +201,7 @@ export const alloPushPeopleJobHandler = async (
       return { success: false, error: message };
     }
 
-    if (attempt >= ALLO_PUSH_PEOPLE_MAX_ATTEMPTS) {
+    if (attempt >= ALLO_PUSH_MAX_ATTEMPTS) {
       throw new RetryableLogicFunctionError(message);
     }
 
@@ -210,11 +210,7 @@ export const alloPushPeopleJobHandler = async (
       connectedAccountId,
       personIds: pendingPersonIds,
       attempt: attempt + 1,
-      delayMilliseconds: Math.floor(
-        ALLO_PUSH_PEOPLE_RETRY_DELAY_MILLISECONDS *
-          2 ** (attempt - 1) *
-          (1 + Math.random()),
-      ),
+      delayMilliseconds: getAlloPushRetryDelayMilliseconds(attempt),
     });
 
     return { success: false, error: message, nextAttempt: attempt + 1 };
