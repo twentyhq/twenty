@@ -206,7 +206,7 @@ describe('AlloApiService', () => {
     await expect(
       new AlloApiService(API_KEY).createPersonOrThrow({
         person: PERSON,
-        allowDuplicateNumber: false,
+        shouldAllowDuplicateNumber: false,
       }),
     ).resolves.toBe('per-created-1');
     expect(allo.fake.listPeople()).toEqual([
@@ -220,7 +220,7 @@ describe('AlloApiService', () => {
     await expect(
       new AlloApiService(API_KEY).createPersonOrThrow({
         person: PERSON,
-        allowDuplicateNumber: false,
+        shouldAllowDuplicateNumber: false,
       }),
     ).rejects.toMatchObject({ status: 409, code: 'NUMBER_ALREADY_ASSIGNED' });
   });

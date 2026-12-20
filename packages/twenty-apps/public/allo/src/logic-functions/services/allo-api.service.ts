@@ -219,17 +219,17 @@ export class AlloApiService {
 
   async createPersonOrThrow({
     person,
-    allowDuplicateNumber,
+    shouldAllowDuplicateNumber,
   }: {
     person: AlloPerson;
-    allowDuplicateNumber: boolean;
+    shouldAllowDuplicateNumber: boolean;
   }): Promise<string> {
     const request: AlloRequest = {
       method: 'POST',
       path: ALLO_PEOPLE_PATH,
       body: {
         ...toAlloPersonBody(person),
-        allow_duplicate_number: allowDuplicateNumber,
+        allow_duplicate_number: shouldAllowDuplicateNumber,
       },
     };
     const data = await this.requestDataOrThrow(request);

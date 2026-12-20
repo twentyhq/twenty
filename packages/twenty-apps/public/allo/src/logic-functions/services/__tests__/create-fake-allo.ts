@@ -130,7 +130,7 @@ export const createFakeAllo = () => {
       }
 
       if (
-        request.allow_duplicate_number !== true &&
+        !request.allow_duplicate_number &&
         numbers.some((number) => isDefined(findPersonByPhoneNumber(number)))
       ) {
         return errorResponse({ status: 409, code: 'NUMBER_ALREADY_ASSIGNED' });

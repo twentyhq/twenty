@@ -73,7 +73,7 @@ export class AlloPersonPushService {
       return {
         alloPersonId: await alloApiService.createPersonOrThrow({
           person,
-          allowDuplicateNumber: false,
+          shouldAllowDuplicateNumber: false,
         }),
         outcome: 'created',
       };
@@ -110,7 +110,7 @@ export class AlloPersonPushService {
     return {
       alloPersonId: await alloApiService.createPersonOrThrow({
         person,
-        allowDuplicateNumber: true,
+        shouldAllowDuplicateNumber: true,
       }),
       outcome: 'created',
     };
