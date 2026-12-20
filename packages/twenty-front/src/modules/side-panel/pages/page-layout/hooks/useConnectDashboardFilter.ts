@@ -14,6 +14,7 @@ export const useConnectDashboardFilter = () => {
     dropdownId,
     filterId,
     label,
+    icon,
     filterKind,
     bindingField,
     selectedFilterId,
@@ -22,6 +23,7 @@ export const useConnectDashboardFilter = () => {
     dropdownId: string;
     filterId: string;
     label: string;
+    icon?: string;
     filterKind: DashboardFilterKind;
     bindingField: DashboardFilterBindingField;
     selectedFilterId?: string;
@@ -43,7 +45,7 @@ export const useConnectDashboardFilter = () => {
     const isConnected = setDashboardFilterBinding({
       filterId,
       bindingField,
-      newFilter: { label, ...filterKind },
+      newFilter: { label, icon, ...filterKind },
     });
 
     if (!isConnected || !isDefined(recordFilterId)) {

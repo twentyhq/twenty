@@ -1,10 +1,12 @@
-import { useSetDashboardFilterValue } from '@/page-layout/dashboard-filters/hooks/useSetDashboardFilterValue';
-import { useCloseDropdown } from '@/ui/layout/dropdown/hooks/useCloseDropdown';
-import { useLingui } from '@lingui/react/macro';
+import { DashboardFilterOperandSelect } from '@/page-layout/dashboard-filters/components/DashboardFilterOperandSelect';
+import { DashboardFilterDropdownHeader } from '@/page-layout/dashboard-filters/components/DashboardFilterDropdownHeader';
+import { DashboardFilterDropdownValueInput } from '@/page-layout/dashboard-filters/components/DashboardFilterDropdownValueInput';
+import { DASHBOARD_TEXT_FILTER_OPERANDS } from '@/page-layout/dashboard-filters/constants/DashboardTextFilterOperands';
+import { isRecordFilterOperandExpectingValue } from 'twenty-shared/utils';
 import { Dropdown } from 'twenty-ui/components/navigation';
-import { Input } from 'twenty-ui/primitives/input';
 import {
   type PageLayoutFilter,
+  type PageLayoutFilterDefaultValue,
   ViewFilterOperand,
 } from '~/generated-metadata/graphql';
 
@@ -15,38 +17,29 @@ type DashboardTextFilterDropdownContentProps = {
 export const DashboardTextFilterDropdownContent = ({
   textFilter,
 }: DashboardTextFilterDropdownContentProps) => {
-  const { t } = useLingui();
-  const { setDashboardFilterValue } = useSetDashboardFilterValue();
-  const { closeDropdown } = useCloseDropdown();
-
-  const handleValueChange = (value: string) => {
-    setDashboardFilterValue({
-      filterId: textFilter.id,
-      value: { operand: ViewFilterOperand.CONTAINS, value },
-    });
+  const filterValue: PageLayoutFilterDefaultValue = textFilter.defaultValue ?? {
+    operand: ViewFilterOperand.CONTAINS,
+    value: '',
   };
 
   return (
     <>
-      <Dropdown.Header>
-        <Dropdown.Title>{textFilter.label}</Dropdown.Title>
-        <Dropdown.Close aria-label={t`Close`} />
-      </Dropdown.Header>
-      <Dropdown.Section>
-        <Input
-          size="sm"
-          aria-label={textFilter.label}
-          placeholder={t`Contains`}
-          value={textFilter.defaultValue?.value ?? ''}
-          onValueChange={handleValueChange}
-          onKeyDown={(event) => {
-            if (event.key === 'Enter') {
-              closeDropdown(`dashboard-filter-${textFilter.id}`);
-            }
-          }}
-          autoFocus
-        />
-      </Dropdown.Section>
+      <DashboardFilterDropdownHeader label={textFilter.label} />
+      <DashboardFilterOperandSelect
+        filterId={textFilter.id}
+        operands={DASHBOARD_TEXT_FILTER_OPERANDS}
+        filterValue={filterValue}
+      />
+      {isRecordFilterOperandExpectingValue(filterValue.operand) && (
+        <>
+          <Dropdown.Separator />
+          <DashboardFilterDropdownValueInput
+            type="text"
+            filter={textFilter}
+            filterValue={filterValue}
+          />
+        </>
+      )}
     </>
   );
 };

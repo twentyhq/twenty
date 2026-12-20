@@ -1,3 +1,5 @@
+import { DASHBOARD_FILTER_TYPE_ICONS } from '@/page-layout/dashboard-filters/constants/DashboardFilterTypeIcons';
+import { IconPicker } from '@/ui/input/components/IconPicker';
 import { type DashboardFilterBindingField } from '@/page-layout/dashboard-filters/types/DashboardFilterBindingField';
 import { type DashboardFilterKind } from '@/page-layout/dashboard-filters/types/DashboardFilterKind';
 import { DashboardFilterCreateFormFocusEffect } from '@/side-panel/pages/page-layout/components/DashboardFilterCreateFormFocusEffect';
@@ -8,7 +10,9 @@ import { useAtomComponentFamilyState } from '@/ui/utilities/state/jotai/hooks/us
 import { useLingui } from '@lingui/react/macro';
 import { styled } from '@linaria/react';
 import { isNonEmptyString } from '@sniptt/guards';
-import { type FormEvent, useRef } from 'react';
+import { isDefined } from 'twenty-shared/utils';
+import { type FormEvent, useRef, useState } from 'react';
+import { IconButton } from 'twenty-ui/components/input';
 import { Button, Input } from 'twenty-ui/primitives/input';
 import { themeCssVariables } from 'twenty-ui/theme';
 import { v7 } from 'uuid';
@@ -18,6 +22,12 @@ const StyledForm = styled.form`
   flex-direction: column;
   gap: ${themeCssVariables.spacing[2]};
   padding: ${themeCssVariables.spacing[2]};
+`;
+
+const StyledIconAndName = styled.div`
+  align-items: center;
+  display: flex;
+  gap: ${themeCssVariables.spacing[1]};
 `;
 
 type DashboardFilterCreateFormProps = {
@@ -45,6 +55,8 @@ export const DashboardFilterCreateForm = ({
     );
   const { connectDashboardFilter } = useConnectDashboardFilter();
   const nameInputRef = useRef<HTMLInputElement>(null);
+  const [iconKey, setIconKey] = useState<string>();
+  const FilterTypeIcon = DASHBOARD_FILTER_TYPE_ICONS[filterKind.type];
 
   const label = dashboardFilterNewName.trim();
 
@@ -59,6 +71,7 @@ export const DashboardFilterCreateForm = ({
       dropdownId,
       filterId: v7(),
       label,
+      icon: iconKey,
       filterKind,
       bindingField,
       selectedFilterId,
@@ -68,16 +81,28 @@ export const DashboardFilterCreateForm = ({
 
   return (
     <StyledForm onSubmit={handleSubmit}>
-      <Input
-        ref={nameInputRef}
-        size="sm"
-        aria-label={t`Filter name`}
-        value={dashboardFilterNewName}
-        onChange={(event) => setDashboardFilterNewName(event.target.value)}
-      />
+      <StyledIconAndName>
+        <IconPicker
+          dropdownId={`${dropdownId}-icon`}
+          selectedIconKey={iconKey}
+          onChange={({ iconKey: newIconKey }) => setIconKey(newIconKey)}
+          clickableComponent={
+            !isDefined(iconKey) ? (
+              <IconButton aria-label={t`Choose an icon`} variant="outline">
+                <FilterTypeIcon />
+              </IconButton>
+            ) : undefined
+          }
+        />
+        <Input
+          ref={nameInputRef}
+          aria-label={t`Filter name`}
+          value={dashboardFilterNewName}
+          onChange={(event) => setDashboardFilterNewName(event.target.value)}
+        />
+      </StyledIconAndName>
       <Button
         type="submit"
-        size="sm"
         color="accent"
         variant="solid"
         disabled={!isNonEmptyString(label)}

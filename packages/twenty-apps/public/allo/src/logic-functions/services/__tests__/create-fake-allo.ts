@@ -1,8 +1,11 @@
-import { isArray, isString } from '@sniptt/guards';
+import { isArray, isNonEmptyString, isString } from '@sniptt/guards';
 import { isDefined } from 'twenty-sdk/utils';
 
 import { ALLO_WEBHOOK_TOPICS } from 'src/constants/allo-webhook-topics.constant';
-import { isJsonRecord } from 'src/logic-functions/utils/is-json-record.util';
+import {
+  isJsonRecord,
+  type JsonRecord,
+} from 'src/logic-functions/utils/is-json-record.util';
 
 type FakeAlloApiKey = {
   scopes: string[];
@@ -20,10 +23,13 @@ export type FakeAlloWebhook = {
 
 type FakeAlloCreation = Pick<FakeAlloWebhook, 'id' | 'created_at'>;
 
+export type FakeAlloPerson = JsonRecord & { id: string; numbers: string[] };
+
 type FakeAlloAnswer = () =>
   Response | undefined | Promise<Response | undefined>;
 
 const WEBHOOKS_PATH = '/v2/api/webhooks';
+const PEOPLE_PATH = '/v2/api/crm/people';
 const CLOCK_START = Date.UTC(2026, 0, 1);
 const API_KEY_PREFIX = 'Api-Key ';
 
@@ -77,6 +83,92 @@ export const createFakeAllo = () => {
   const created = { count: 0 };
   const nextCreations: FakeAlloCreation[] = [];
   const clock = { tick: 0 };
+  const people = new Map<string, FakeAlloPerson>();
+  const createdPeople = { count: 0 };
+
+  const findPersonByPhoneNumber = (phoneNumber: unknown) =>
+    [...people.values()].find(({ numbers }) =>
+      numbers.some((number) => number === phoneNumber),
+    );
+
+  const answerPeople = ({
+    route,
+    path,
+    body,
+  }: {
+    route: string;
+    path: string;
+    body: RequestInit['body'];
+  }): Response => {
+    const request: unknown = JSON.parse(String(body));
+
+    if (!isJsonRecord(request)) {
+      return errorResponse({ status: 400, code: 'INVALID_REQUEST' });
+    }
+
+    if (route === `POST ${PEOPLE_PATH}/search`) {
+      if (!isJsonRecord(request.filters)) {
+        return errorResponse({ status: 400, code: 'MISSING_FIELD' });
+      }
+
+      const person = findPersonByPhoneNumber(request.filters.phone_number);
+
+      return jsonResponse({
+        body: { data: isDefined(person) ? [person] : [] },
+      });
+    }
+
+    const numbers = isArray(request.numbers) ? request.numbers : [];
+    const { allow_duplicate_number: _allowDuplicateNumber, ...fields } =
+      request;
+
+    if (route === `POST ${PEOPLE_PATH}`) {
+      if (
+        numbers.length === 0 ||
+        (!isNonEmptyString(request.name) &&
+          !isNonEmptyString(request.last_name))
+      ) {
+        return errorResponse({ status: 400, code: 'MISSING_FIELD' });
+      }
+
+      if (
+        !request.allow_duplicate_number &&
+        numbers.some((number) => isDefined(findPersonByPhoneNumber(number)))
+      ) {
+        return errorResponse({ status: 409, code: 'NUMBER_ALREADY_ASSIGNED' });
+      }
+
+      createdPeople.count += 1;
+
+      const person = {
+        ...fields,
+        id: `per-created-${createdPeople.count}`,
+        numbers: numbers.filter(isString),
+      };
+
+      people.set(person.id, person);
+
+      return jsonResponse({ body: { data: person } });
+    }
+
+    const person = people.get(
+      decodeURIComponent(path.slice(`${PEOPLE_PATH}/`.length)),
+    );
+
+    if (!isDefined(person) || !route.startsWith('PUT ')) {
+      return errorResponse({ status: 404, code: 'PERSON_NOT_FOUND' });
+    }
+
+    people.set(person.id, {
+      ...person,
+      ...fields,
+      numbers: isArray(request.numbers)
+        ? numbers.filter(isString)
+        : person.numbers,
+    });
+
+    return jsonResponse({ body: { data: people.get(person.id) } });
+  };
 
   const storeWebhook = (webhook: FakeAlloWebhook) => {
     clock.tick += 1;
@@ -164,6 +256,10 @@ export const createFakeAllo = () => {
       return createWebhook(body);
     }
 
+    if (path.startsWith(PEOPLE_PATH)) {
+      return answerPeople({ route, path, body });
+    }
+
     const webhook = findWebhook(path);
 
     if (!isDefined(webhook)) {
@@ -228,6 +324,12 @@ export const createFakeAllo = () => {
       }
     },
     listWebhooks: () => [...webhooks.values()],
+    addPeople: (peopleToAdd: FakeAlloPerson[]) => {
+      for (const person of peopleToAdd) {
+        people.set(person.id, person);
+      }
+    },
+    listPeople: () => [...people.values()],
     createNextWebhooksAs: (creations: FakeAlloCreation[]) => {
       nextCreations.push(...creations);
     },

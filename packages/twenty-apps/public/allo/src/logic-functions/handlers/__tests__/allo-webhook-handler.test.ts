@@ -416,6 +416,18 @@ describe('alloWebhookHandler', () => {
     ).resolves.toEqual({ success: false, error: 'Invalid Allo webhook event' });
   });
 
+  it.each([
+    ['without a call type', { type: null }],
+    ['with an unknown call type', { type: 'INTERNAL' }],
+  ])('should refuse a call.completed event %s', async (_case, data) => {
+    const rawBody = buildCallCompletedBody(data);
+
+    await expect(
+      alloWebhookHandler(buildDelivery({ rawBody })),
+    ).resolves.toEqual({ success: false, error: 'Invalid Allo webhook event' });
+    expect(twenty.fake.list('calls')).toEqual([]);
+  });
+
   it('should save a call whose dates are not dates, without its times', async () => {
     const rawBody = buildCallCompletedBody({
       start_date: 'not a date',
