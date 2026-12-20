@@ -27,7 +27,10 @@ export class AlloCompanyPushService {
     const idKey = getAlloCompanyIdKey({ connectedAccountId, companyId });
     const storedAlloCompanyId = await kv.get<string>(idKey);
 
-    if (isNonEmptyString(storedAlloCompanyId)) {
+    if (
+      isNonEmptyString(storedAlloCompanyId) &&
+      (await alloApiService.hasCompanyOrThrow(storedAlloCompanyId))
+    ) {
       return storedAlloCompanyId;
     }
 
@@ -46,16 +49,6 @@ export class AlloCompanyPushService {
     return alloCompanyId;
   }
 
-  async forgetAlloCompanyOrThrow(companyId: string): Promise<void> {
-    await kv.delete(
-      getAlloCompanyIdKey({
-        connectedAccountId: this.connection.connectedAccountId,
-        companyId,
-      }),
-    );
-  }
-
-  // A company saved by hand in Allo is reused, but never one another Twenty company was pushed to
   private async findUnclaimedAlloCompanyIdOrThrow({
     companyId,
     name,

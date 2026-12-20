@@ -43,7 +43,7 @@ const PERSON = {
   jobTitle: 'CEO',
   phoneNumbers: [PHONE_NUMBER],
   emails: ['jane@acme.com'],
-  companyId: 'com-acme',
+  alloCompanyId: 'com-acme',
 };
 const ALLO_PERSON_FIELDS = {
   name: 'Jane',

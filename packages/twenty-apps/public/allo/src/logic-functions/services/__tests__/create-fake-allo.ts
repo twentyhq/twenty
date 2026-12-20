@@ -92,11 +92,23 @@ export const createFakeAllo = () => {
 
   const answerCompanies = ({
     route,
+    path,
     body,
   }: {
     route: string;
+    path: string;
     body: RequestInit['body'];
   }): Response => {
+    if (route.startsWith('GET ')) {
+      const company = companies.get(
+        decodeURIComponent(path.slice(`${COMPANIES_PATH}/`.length)),
+      );
+
+      return isDefined(company)
+        ? jsonResponse({ body: { data: company } })
+        : errorResponse({ status: 404, code: 'COMPANY_NOT_FOUND' });
+    }
+
     const request: unknown = JSON.parse(String(body));
 
     if (!isJsonRecord(request)) {
@@ -308,7 +320,7 @@ export const createFakeAllo = () => {
     }
 
     if (path.startsWith(COMPANIES_PATH)) {
-      return answerCompanies({ route, body });
+      return answerCompanies({ route, path, body });
     }
 
     const webhook = findWebhook(path);

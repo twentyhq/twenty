@@ -26,7 +26,7 @@ const PERSON = {
   jobTitle: null,
   phoneNumbers: [PHONE_NUMBER],
   emails: [],
-  companyId: null,
+  alloCompanyId: null,
 };
 
 const allo = { fake: createFakeAllo() };

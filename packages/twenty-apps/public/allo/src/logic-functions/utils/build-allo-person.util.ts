@@ -54,6 +54,5 @@ export const buildAlloPerson = ({
           .filter(isNonEmptyString),
       ),
     ],
-    companyId: null,
   };
 };

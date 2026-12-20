@@ -8,6 +8,8 @@ export type PushableCompany = {
   domainName?: { primaryLinkUrl?: string | null } | null;
 };
 
+export type PushableCompanyRecord = PushableCompany & { id: string };
+
 export const buildAlloCompany = ({
   name,
   domainName,

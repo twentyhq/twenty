@@ -63,6 +63,13 @@ describe('AlloCompanyPushService', () => {
     );
   });
 
+  it('should find or create the company again when Allo no longer has the remembered one', async () => {
+    fakeLogicFunctionSdk.values.set(COMPANY_KEY, 'com-deleted');
+
+    await expect(findOrCreateAlloCompanyId()).resolves.toBe('com-created-1');
+    expect(fakeLogicFunctionSdk.values.get(COMPANY_KEY)).toBe('com-created-1');
+  });
+
   it('should reuse the company saved by hand in Allo with the same name', async () => {
     allo.fake.addCompanies([
       { id: 'com-acme-labs', name: 'Acme Labs' },

@@ -4,6 +4,7 @@ import {
   isNonEmptyString,
   isNull,
   isString,
+  isUndefined,
 } from '@sniptt/guards';
 import { isDefined } from 'twenty-sdk/utils';
 
@@ -38,7 +39,8 @@ export type AlloPerson = {
   jobTitle: string | null;
   phoneNumbers: string[];
   emails: string[];
-  companyId: string | null;
+  // Left out, the contact keeps the company it has in Allo
+  alloCompanyId?: string | null;
 };
 
 export type AlloCompany = { name: string; website: string | null };
@@ -153,7 +155,9 @@ const toAlloPersonBody = (person: AlloPerson): JsonRecord => ({
   job_title: person.jobTitle,
   numbers: person.phoneNumbers,
   emails: person.emails,
-  company_id: person.companyId,
+  ...(isUndefined(person.alloCompanyId)
+    ? {}
+    : { company_id: person.alloCompanyId }),
 });
 
 export class AlloApiService {
@@ -304,6 +308,23 @@ export class AlloApiService {
     return data.id;
   }
 
+  async hasCompanyOrThrow(alloCompanyId: string): Promise<boolean> {
+    try {
+      await this.requestDataOrThrow({
+        method: 'GET',
+        path: `${ALLO_COMPANIES_PATH}/${encodeURIComponent(alloCompanyId)}`,
+      });
+
+      return true;
+    } catch (error) {
+      if (!isAlloNotFoundError(error)) {
+        throw error;
+      }
+
+      return false;
+    }
+  }
+
   // Allo filters names with "contains", so the exact matches are picked here
   async findCompanyIdsByNameOrThrow(name: string): Promise<string[]> {
     const request: AlloRequest = {
@@ -322,7 +343,8 @@ export class AlloApiService {
       throw new AlloInvalidResponseError(request);
     }
 
-    const companyIds = [];
+    const comparedName = name.trim().toLowerCase();
+    const companyIds: string[] = [];
 
     for (const company of data) {
       if (
@@ -333,7 +355,7 @@ export class AlloApiService {
         throw new AlloInvalidResponseError(request);
       }
 
-      if (company.name.trim().toLowerCase() === name.toLowerCase()) {
+      if (company.name.trim().toLowerCase() === comparedName) {
         companyIds.push(company.id);
       }
     }

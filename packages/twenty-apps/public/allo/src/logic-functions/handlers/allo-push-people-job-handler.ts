@@ -8,14 +8,13 @@ import {
   ALLO_PUSH_PEOPLE_PER_JOB,
   ALLO_PUSH_PEOPLE_RETRY_DELAY_MILLISECONDS,
 } from 'src/constants/allo-push-people.constant';
-import { type AlloPerson } from 'src/logic-functions/services/allo-api.service';
 import { AlloCompanyPushService } from 'src/logic-functions/services/allo-company-push.service';
 import { AlloPersonPushService } from 'src/logic-functions/services/allo-person-push.service';
 import { AlloWebhookRegistrationService } from 'src/logic-functions/services/allo-webhook-registration.service';
 import { AlloSyncError } from 'src/logic-functions/types/allo-sync-error';
 import {
   buildAlloCompany,
-  type PushableCompany,
+  type PushableCompanyRecord,
 } from 'src/logic-functions/utils/build-allo-company.util';
 import {
   buildAlloPerson,
@@ -26,11 +25,11 @@ import {
   enqueueAlloPushPeopleJobsOrThrow,
 } from 'src/logic-functions/utils/enqueue-allo-push-people-jobs-or-throw.util';
 import { isAlloKeyRejectedError } from 'src/logic-functions/utils/is-allo-key-rejected-error.util';
-import { isPermanentAlloError } from 'src/logic-functions/utils/is-permanent-allo-error.util';
+import { isAlloRecordRefusedError } from 'src/logic-functions/utils/is-allo-record-refused-error.util';
 import { toErrorMessage } from 'src/logic-functions/utils/to-error-message.util';
 
 type PersonWithCompany = PushablePersonRecord & {
-  company?: (PushableCompany & { id: string }) | null;
+  company?: PushableCompanyRecord | null;
 };
 
 type AlloPushPeopleJobResult =
@@ -76,14 +75,11 @@ type PushServices = {
   companyPushService: AlloCompanyPushService;
 };
 
-const isRecordRefusedError = (error: unknown): boolean =>
-  isPermanentAlloError(error) && !isAlloKeyRejectedError(error);
-
 const findAlloCompanyIdUnlessRefusedOrThrow = async ({
   companyPushService,
   company,
 }: Pick<PushServices, 'companyPushService'> &
-  Pick<PersonWithCompany, 'company'>): Promise<string | null> => {
+  Pick<PersonWithCompany, 'company'>): Promise<string | null | undefined> => {
   if (!isDefined(company)) {
     return null;
   }
@@ -100,7 +96,7 @@ const findAlloCompanyIdUnlessRefusedOrThrow = async ({
       company: alloCompany,
     });
   } catch (error) {
-    if (!isRecordRefusedError(error)) {
+    if (!isAlloRecordRefusedError(error)) {
       throw error;
     }
 
@@ -108,51 +104,14 @@ const findAlloCompanyIdUnlessRefusedOrThrow = async ({
       `[allo] Allo refused company ${company.id}: ${toErrorMessage(error)}`,
     );
 
-    return null;
-  }
-};
-
-const pushPersonWithCompanyOrThrow = async ({
-  personPushService,
-  companyPushService,
-  person,
-  alloPerson,
-}: PushServices & {
-  person: PersonWithCompany;
-  alloPerson: AlloPerson;
-}): Promise<void> => {
-  const { company } = person;
-  const companyId = await findAlloCompanyIdUnlessRefusedOrThrow({
-    companyPushService,
-    company,
-  });
-
-  try {
-    await personPushService.pushPersonOrThrow({
-      personId: person.id,
-      person: { ...alloPerson, companyId },
-    });
-  } catch (error) {
-    if (
-      !isDefined(company) ||
-      !isDefined(companyId) ||
-      !isRecordRefusedError(error)
-    ) {
-      throw error;
-    }
-
-    // The company may have been deleted in Allo, so it is looked up again on the next push
-    await companyPushService.forgetAlloCompanyOrThrow(company.id);
-    await personPushService.pushPersonOrThrow({
-      personId: person.id,
-      person: { ...alloPerson, companyId: null },
-    });
+    return undefined;
   }
 };
 
 const pushPersonUnlessRefusedOrThrow = async ({
+  personPushService,
+  companyPushService,
   person,
-  ...pushServices
 }: PushServices & { person: PersonWithCompany }): Promise<boolean> => {
   const alloPerson = buildAlloPerson(person);
 
@@ -161,11 +120,19 @@ const pushPersonUnlessRefusedOrThrow = async ({
   }
 
   try {
-    await pushPersonWithCompanyOrThrow({ ...pushServices, person, alloPerson });
+    const alloCompanyId = await findAlloCompanyIdUnlessRefusedOrThrow({
+      companyPushService,
+      company: person.company,
+    });
+
+    await personPushService.pushPersonOrThrow({
+      personId: person.id,
+      person: { ...alloPerson, alloCompanyId },
+    });
 
     return true;
   } catch (error) {
-    if (!isRecordRefusedError(error)) {
+    if (!isAlloRecordRefusedError(error)) {
       throw error;
     }
 

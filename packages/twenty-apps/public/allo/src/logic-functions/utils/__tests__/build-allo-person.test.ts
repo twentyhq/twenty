@@ -27,7 +27,6 @@ describe('buildAlloPerson', () => {
       jobTitle: 'CEO',
       phoneNumbers: ['+33612345678', '+14155550100'],
       emails: ['jane@acme.com', 'j.doe@acme.com'],
-      companyId: null,
     });
   });
 
