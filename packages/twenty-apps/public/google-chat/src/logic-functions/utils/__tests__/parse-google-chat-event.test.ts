@@ -55,8 +55,7 @@ describe('parsing a Google Chat event', () => {
   it('reads the app being removed from a space', () => {
     expect(parseGoogleChatEvent(buildRemovedFromSpaceEvent())).toMatchObject({
       kind: 'REMOVED_FROM_SPACE',
-      isDirectMessage: false,
-      replyTarget: { spaceName: 'spaces/AAQA7xHX9I8' },
+      spaceName: 'spaces/AAQA7xHX9I8',
     });
   });
 

@@ -51,13 +51,13 @@ export const googleChatEventHandler = async (
     return { outcome: 'SKIPPED' };
   }
 
-  const { sender, replyTarget } = event;
-
   if (event.kind === 'REMOVED_FROM_SPACE') {
-    await forgetGoogleChatSpace(replyTarget.spaceName);
+    await forgetGoogleChatSpace(event.spaceName);
 
     return { outcome: 'SPACE_FORGOTTEN' };
   }
+
+  const { sender, replyTarget } = event;
 
   if (!event.isDirectMessage && isNonEmptyString(sender.domainId)) {
     await rememberGoogleChatSpace({

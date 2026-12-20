@@ -22,7 +22,5 @@ export type GoogleChatInboundEvent =
   | {
       kind: 'REMOVED_FROM_SPACE';
       sender: GoogleChatSender;
-      replyTarget: GoogleChatReplyTarget;
-      spaceDisplayName: string | undefined;
-      isDirectMessage: boolean;
+      spaceName: string;
     };

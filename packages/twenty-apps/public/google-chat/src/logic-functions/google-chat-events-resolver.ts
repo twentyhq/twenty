@@ -70,13 +70,13 @@ export const googleChatEventsResolverHandler = async (
     return acknowledge();
   }
 
-  const { sender, replyTarget } = event;
+  const { sender } = event;
 
   const acknowledgeWithNotice = async (text: string) => {
     if (event.kind === 'MESSAGE') {
       await sendGoogleChatNotice({
         credentials,
-        replyTarget,
+        replyTarget: event.replyTarget,
         text,
         deadlineAtMs: noticeDeadlineAtMs,
       });

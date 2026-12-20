@@ -91,9 +91,7 @@ export const parseGoogleChatEvent = (
     return {
       kind: 'REMOVED_FROM_SPACE',
       sender,
-      replyTarget: { spaceName: removedFromSpace.name, threadName: undefined },
-      spaceDisplayName: toOptionalString(removedFromSpace.displayName),
-      isDirectMessage: isDirectMessageSpace(removedFromSpace),
+      spaceName: removedFromSpace.name,
     };
   }
 
