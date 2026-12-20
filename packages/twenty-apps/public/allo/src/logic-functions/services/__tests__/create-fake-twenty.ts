@@ -79,6 +79,8 @@ const matchesCondition = ({
         );
       case 'eq':
         return value === operand;
+      case 'neq':
+        return isDefined(value) && value !== operand;
       case 'gte':
         return isString(value) && isString(operand) && value >= operand;
       case 'in':

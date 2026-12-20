@@ -125,7 +125,7 @@ const buildMeetingCardMessage = (workspaceMemberId: string) => ({
   workspaceMemberIds: [workspaceMemberId],
   threadKey: `call-recording-recap-call-recording-1-${workspaceMemberId}`,
   idempotencyKey: `call-recording-meeting-card-call-recording-1-${workspaceMemberId}`,
-  title: 'Weekly sync',
+  title: 'Call recap: Weekly sync',
   text: 'Your call on Nov 27, 2026, 10:00 AM UTC was recorded.',
   toolCalls: [
     {
@@ -289,6 +289,8 @@ const seed = ({
 describe('post-call-recording-to-inbox logic function', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-11-27T12:00:00.000Z'));
     seed();
     inboxReferenceRecordMock.mockResolvedValue('[[record:call-recording-1]]');
     sendInboxMessageMock.mockResolvedValue({ threadId: 'thread-1' });
@@ -301,6 +303,7 @@ describe('post-call-recording-to-inbox logic function', () => {
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     vi.unstubAllEnvs();
   });
 
@@ -378,7 +381,7 @@ describe('post-call-recording-to-inbox logic function', () => {
       recapWorkspaceMemberCount: 2,
     });
 
-    const recap = { title: 'Weekly sync', text: 'Good call.' };
+    const recap = { title: 'Call recap: Weekly sync', text: 'Good call.' };
 
     expect(sendInboxMessageMock.mock.calls).toEqual([
       [
@@ -518,6 +521,9 @@ describe('post-call-recording-to-inbox logic function', () => {
       expect.objectContaining({ calendarEventParticipants: expect.anything() }),
       expect.objectContaining({ runAs: 'application' }),
     );
+    expect(
+      queryMock.mock.calls.find(([query]) => 'callRecordings' in query)?.[1],
+    ).toEqual(expect.objectContaining({ runAs: 'application' }));
     expect(runAgentMock).toHaveBeenCalledTimes(1);
   });
 
@@ -770,6 +776,24 @@ describe('post-call-recording-to-inbox logic function', () => {
       expect.objectContaining({ currentWorkspace: expect.anything() }),
       expect.objectContaining({ runAs: 'application' }),
     );
+  });
+
+  it('sends nothing for a meeting that ended more than a day ago', async () => {
+    vi.setSystemTime(new Date('2026-11-28T11:00:00.000Z'));
+
+    expect(await postToInbox(buildSummaryUpdateEvent())).toEqual({
+      callRecordingId: 'call-recording-1',
+      outcome: 'meeting-too-old',
+    });
+    expect(sendInboxMessageMock).not.toHaveBeenCalled();
+  });
+
+  it('still sends for a meeting that ended less than a day ago', async () => {
+    vi.setSystemTime(new Date('2026-11-28T10:30:00.000Z'));
+
+    expect(await postToInbox(buildSummaryUpdateEvent())).toMatchObject({
+      outcome: 'sent',
+    });
   });
 
   it('sends nothing while Inbox is off', async () => {
