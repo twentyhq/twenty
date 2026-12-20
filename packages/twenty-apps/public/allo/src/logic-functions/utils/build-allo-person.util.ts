@@ -5,6 +5,7 @@ import {
   getPersonPhones,
   type PersonPhones,
 } from 'src/logic-functions/utils/get-person-phones.util';
+import { toTrimmedOrNull } from 'src/logic-functions/utils/to-trimmed-or-null.util';
 
 export type PushablePerson = PersonPhones & {
   name?: { firstName?: string | null; lastName?: string | null } | null;
@@ -16,12 +17,6 @@ export type PushablePerson = PersonPhones & {
 };
 
 export type PushablePersonRecord = PushablePerson & { id: string };
-
-const toTrimmedOrNull = (value: string | null | undefined): string | null => {
-  const trimmed = value?.trim();
-
-  return isNonEmptyString(trimmed) ? trimmed : null;
-};
 
 export const buildAlloPerson = ({
   name,
@@ -59,5 +54,6 @@ export const buildAlloPerson = ({
           .filter(isNonEmptyString),
       ),
     ],
+    companyId: null,
   };
 };

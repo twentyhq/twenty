@@ -25,11 +25,14 @@ type FakeAlloCreation = Pick<FakeAlloWebhook, 'id' | 'created_at'>;
 
 export type FakeAlloPerson = JsonRecord & { id: string; numbers: string[] };
 
+export type FakeAlloCompany = JsonRecord & { id: string; name: string };
+
 type FakeAlloAnswer = () =>
   Response | undefined | Promise<Response | undefined>;
 
 const WEBHOOKS_PATH = '/v2/api/webhooks';
 const PEOPLE_PATH = '/v2/api/crm/people';
+const COMPANIES_PATH = '/v2/api/crm/companies';
 const CLOCK_START = Date.UTC(2026, 0, 1);
 const API_KEY_PREFIX = 'Api-Key ';
 
@@ -85,6 +88,50 @@ export const createFakeAllo = () => {
   const clock = { tick: 0 };
   const people = new Map<string, FakeAlloPerson>();
   const createdPeople = { count: 0 };
+  const companies = new Map<string, FakeAlloCompany>();
+
+  const answerCompanies = ({
+    route,
+    body,
+  }: {
+    route: string;
+    body: RequestInit['body'];
+  }): Response => {
+    const request: unknown = JSON.parse(String(body));
+
+    if (!isJsonRecord(request)) {
+      return errorResponse({ status: 400, code: 'INVALID_REQUEST' });
+    }
+
+    if (route === `POST ${COMPANIES_PATH}/search`) {
+      const name =
+        isJsonRecord(request.filters) && isString(request.filters.name)
+          ? request.filters.name.toLowerCase()
+          : '';
+
+      return jsonResponse({
+        body: {
+          data: [...companies.values()].filter((company) =>
+            company.name.toLowerCase().includes(name),
+          ),
+        },
+      });
+    }
+
+    if (route !== `POST ${COMPANIES_PATH}` || !isNonEmptyString(request.name)) {
+      return errorResponse({ status: 400, code: 'MISSING_FIELD' });
+    }
+
+    const company = {
+      ...request,
+      id: `com-created-${companies.size + 1}`,
+      name: request.name,
+    };
+
+    companies.set(company.id, company);
+
+    return jsonResponse({ body: { data: company } });
+  };
 
   const findPersonByPhoneNumber = (phoneNumber: unknown) =>
     [...people.values()].find(({ numbers }) =>
@@ -260,6 +307,10 @@ export const createFakeAllo = () => {
       return answerPeople({ route, path, body });
     }
 
+    if (path.startsWith(COMPANIES_PATH)) {
+      return answerCompanies({ route, body });
+    }
+
     const webhook = findWebhook(path);
 
     if (!isDefined(webhook)) {
@@ -330,6 +381,12 @@ export const createFakeAllo = () => {
       }
     },
     listPeople: () => [...people.values()],
+    addCompanies: (companiesToAdd: FakeAlloCompany[]) => {
+      for (const company of companiesToAdd) {
+        companies.set(company.id, company);
+      }
+    },
+    listCompanies: () => [...companies.values()],
     createNextWebhooksAs: (creations: FakeAlloCreation[]) => {
       nextCreations.push(...creations);
     },

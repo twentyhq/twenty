@@ -91,6 +91,32 @@ describe('alloPushPeopleJobHandler', () => {
     ]);
   });
 
+  it('should file people on their Allo company, creating it once', async () => {
+    const company = {
+      id: 'company-1',
+      name: 'Acme',
+      domainName: { primaryLinkUrl: 'acme.com' },
+    };
+
+    twenty.fake.seed({
+      collection: 'people',
+      records: [
+        { ...buildPerson(1), company },
+        { ...buildPerson(2), company },
+      ],
+    });
+
+    await runJob();
+
+    expect(allo.fake.listCompanies()).toEqual([
+      { id: 'com-created-1', name: 'Acme', website: 'acme.com' },
+    ]);
+    expect(allo.fake.listPeople()).toEqual([
+      expect.objectContaining({ company_id: 'com-created-1' }),
+      expect.objectContaining({ company_id: 'com-created-1' }),
+    ]);
+  });
+
   it('should retry later only the people not pushed yet when Allo is busy', async () => {
     const createRequests = { count: 0 };
 

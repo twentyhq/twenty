@@ -43,7 +43,7 @@ describe('allo-push-people-on-person-updated', () => {
       alloPushPeopleOnPersonUpdated.config.databaseEventTriggerSettings,
     ).toEqual({
       eventName: 'person.updated',
-      updatedFields: ['name', 'jobTitle', 'phones', 'emails'],
+      updatedFields: ['name', 'jobTitle', 'phones', 'emails', 'companyId'],
       batchMode: true,
     });
   });

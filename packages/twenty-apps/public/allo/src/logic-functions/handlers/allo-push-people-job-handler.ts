@@ -8,9 +8,14 @@ import {
   ALLO_PUSH_PEOPLE_PER_JOB,
   ALLO_PUSH_PEOPLE_RETRY_DELAY_MILLISECONDS,
 } from 'src/constants/allo-push-people.constant';
+import { AlloCompanyPushService } from 'src/logic-functions/services/allo-company-push.service';
 import { AlloPersonPushService } from 'src/logic-functions/services/allo-person-push.service';
 import { AlloWebhookRegistrationService } from 'src/logic-functions/services/allo-webhook-registration.service';
 import { AlloSyncError } from 'src/logic-functions/types/allo-sync-error';
+import {
+  buildAlloCompany,
+  type PushableCompany,
+} from 'src/logic-functions/utils/build-allo-company.util';
 import {
   buildAlloPerson,
   type PushablePersonRecord,
@@ -23,13 +28,17 @@ import { isAlloKeyRejectedError } from 'src/logic-functions/utils/is-allo-key-re
 import { isPermanentAlloError } from 'src/logic-functions/utils/is-permanent-allo-error.util';
 import { toErrorMessage } from 'src/logic-functions/utils/to-error-message.util';
 
+type PersonWithCompany = PushablePersonRecord & {
+  company?: (PushableCompany & { id: string }) | null;
+};
+
 type AlloPushPeopleJobResult =
   | { success: true; pushedPersonCount: number }
   | { success: false; error: string; nextAttempt?: number };
 
 const readPeopleOrThrow = async (
   personIds: string[],
-): Promise<PushablePersonRecord[]> => {
+): Promise<PersonWithCompany[]> => {
   const { people } = await new CoreApiClient().query({
     people: {
       __args: { filter: { id: { in: personIds } }, first: personIds.length },
@@ -44,6 +53,11 @@ const readPeopleOrThrow = async (
             primaryPhoneCallingCode: true,
             additionalPhones: { number: true, callingCode: true },
           },
+          company: {
+            id: true,
+            name: true,
+            domainName: { primaryLinkUrl: true },
+          },
         },
       },
     },
@@ -53,16 +67,40 @@ const readPeopleOrThrow = async (
     throw new AlloSyncError({ message: 'People query returned no connection' });
   }
 
-  return people.edges.map((edge: { node: PushablePersonRecord }) => edge.node);
+  return people.edges.map((edge: { node: PersonWithCompany }) => edge.node);
+};
+
+type PushServices = {
+  personPushService: AlloPersonPushService;
+  companyPushService: AlloCompanyPushService;
+};
+
+const findOrCreateAlloCompanyIdOrThrow = async ({
+  companyPushService,
+  company,
+}: Pick<PushServices, 'companyPushService'> &
+  Pick<PersonWithCompany, 'company'>): Promise<string | null> => {
+  if (!isDefined(company)) {
+    return null;
+  }
+
+  const alloCompany = buildAlloCompany(company);
+
+  if (!isDefined(alloCompany)) {
+    return null;
+  }
+
+  return companyPushService.findOrCreateAlloCompanyIdOrThrow({
+    companyId: company.id,
+    company: alloCompany,
+  });
 };
 
 const pushPersonUnlessRefusedOrThrow = async ({
-  pushService,
+  personPushService,
+  companyPushService,
   person,
-}: {
-  pushService: AlloPersonPushService;
-  person: PushablePersonRecord;
-}): Promise<boolean> => {
+}: PushServices & { person: PersonWithCompany }): Promise<boolean> => {
   const alloPerson = buildAlloPerson(person);
 
   if (!isDefined(alloPerson)) {
@@ -70,9 +108,15 @@ const pushPersonUnlessRefusedOrThrow = async ({
   }
 
   try {
-    await pushService.pushPersonOrThrow({
+    await personPushService.pushPersonOrThrow({
       personId: person.id,
-      person: alloPerson,
+      person: {
+        ...alloPerson,
+        companyId: await findOrCreateAlloCompanyIdOrThrow({
+          companyPushService,
+          company: person.company,
+        }),
+      },
     });
 
     return true;
@@ -113,18 +157,22 @@ export const alloPushPeopleJobHandler = async (
   let pushedPersonCount = 0;
 
   try {
-    const pushService = new AlloPersonPushService({
+    const connection = {
       connectedAccountId,
       alloApiService: await new AlloWebhookRegistrationService(
         connectedAccountId,
       ).getAlloApiServiceOrThrow(),
-    });
+    };
+    const pushServices = {
+      personPushService: new AlloPersonPushService(connection),
+      companyPushService: new AlloCompanyPushService(connection),
+    };
     const people = await readPeopleOrThrow(personIds);
 
     pendingPersonIds = people.map(({ id }) => id);
 
     for (const person of people) {
-      if (await pushPersonUnlessRefusedOrThrow({ pushService, person })) {
+      if (await pushPersonUnlessRefusedOrThrow({ ...pushServices, person })) {
         pushedPersonCount += 1;
       }
 
