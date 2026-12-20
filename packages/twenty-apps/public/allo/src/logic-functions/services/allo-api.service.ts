@@ -41,6 +41,7 @@ export type AlloPerson = {
   emails: string[];
   // Left out, the contact keeps the company it has in Allo
   alloCompanyId?: string | null;
+  customAttributes?: Record<string, string>;
 };
 
 export type AlloCompany = { name: string; website: string | null };
@@ -56,6 +57,7 @@ const ALLO_API_BASE_URL = 'https://api.withallo.com';
 const ALLO_WEBHOOKS_PATH = '/v2/api/webhooks';
 const ALLO_PEOPLE_PATH = '/v2/api/crm/people';
 const ALLO_COMPANIES_PATH = '/v2/api/crm/companies';
+const ALLO_PERSON_ATTRIBUTES_PATH = '/v2/api/crm/attributes';
 const ALLO_SEARCH_MAX_SIZE = 100;
 const RECORDING_UNAVAILABLE_HTTP_STATUSES = [403, 404];
 const JSON_CONTENT_TYPE = 'application/json';
@@ -158,6 +160,9 @@ const toAlloPersonBody = (person: AlloPerson): JsonRecord => ({
   ...(isUndefined(person.alloCompanyId)
     ? {}
     : { company_id: person.alloCompanyId }),
+  ...(isUndefined(person.customAttributes)
+    ? {}
+    : { custom_attributes: person.customAttributes }),
 });
 
 export class AlloApiService {
@@ -264,6 +269,23 @@ export class AlloApiService {
       // Twenty decides each person's numbers, even one another Allo person also has
       body: { ...toAlloPersonBody(person), allow_duplicate_number: true },
     });
+  }
+
+  async findOrCreateTextPersonAttributeKeyOrThrow(
+    label: string,
+  ): Promise<string> {
+    const request: AlloRequest = {
+      method: 'POST',
+      path: ALLO_PERSON_ATTRIBUTES_PATH,
+      body: { label, type: 'TEXT' },
+    };
+    const data = await this.requestDataOrThrow(request);
+
+    if (!isJsonRecord(data) || !isNonEmptyString(data.key)) {
+      throw new AlloInvalidResponseError(request);
+    }
+
+    return data.key;
   }
 
   async findPersonIdByPhoneNumberOrThrow(

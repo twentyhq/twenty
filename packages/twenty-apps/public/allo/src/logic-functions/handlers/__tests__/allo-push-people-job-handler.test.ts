@@ -4,7 +4,7 @@ import { createFakeAllo } from 'src/logic-functions/services/__tests__/create-fa
 import { createFakeTwenty } from 'src/logic-functions/services/__tests__/create-fake-twenty';
 import { fakeLogicFunctionSdk } from 'src/logic-functions/services/__tests__/fake-logic-function-sdk';
 
-const mocks = vi.hoisted(() => ({ query: vi.fn() }));
+const mocks = vi.hoisted(() => ({ query: vi.fn(), metadataQuery: vi.fn() }));
 
 vi.mock('twenty-sdk/logic-function', async (importOriginal) => {
   const { fakeLogicFunctionSdk: fakeSdk } =
@@ -19,6 +19,12 @@ vi.mock('twenty-sdk/logic-function', async (importOriginal) => {
 vi.mock('twenty-client-sdk/core', () => ({
   CoreApiClient: class CoreApiClient {
     query = mocks.query;
+  },
+}));
+
+vi.mock('twenty-client-sdk/metadata', () => ({
+  MetadataApiClient: class MetadataApiClient {
+    query = mocks.metadataQuery;
   },
 }));
 
@@ -64,6 +70,15 @@ describe('alloPushPeopleJobHandler', () => {
       records: [buildPerson(1), buildPerson(2)],
     });
     mocks.query.mockImplementation(twenty.fake.query);
+    mocks.metadataQuery.mockReset();
+    mocks.metadataQuery.mockResolvedValue({
+      currentWorkspace: {
+        workspaceUrls: {
+          customUrl: null,
+          subdomainUrl: 'https://acme.twenty.com/',
+        },
+      },
+    });
   });
 
   afterEach(() => {
@@ -89,6 +104,196 @@ describe('alloPushPeopleJobHandler', () => {
       expect.objectContaining({ name: 'Person 1', numbers: ['+33612345671'] }),
       expect.objectContaining({ name: 'Person 2', numbers: ['+33612345672'] }),
     ]);
+  });
+
+  it('should link each Allo contact to the person in Twenty', async () => {
+    await runJob();
+
+    expect(allo.fake.listPeople()).toEqual([
+      expect.objectContaining({
+        custom_attributes: {
+          twenty: 'https://acme.twenty.com/object/person/person-1',
+        },
+      }),
+      expect.objectContaining({
+        custom_attributes: {
+          twenty: 'https://acme.twenty.com/object/person/person-2',
+        },
+      }),
+    ]);
+  });
+
+  it('should link a contact already in Allo when it is updated', async () => {
+    allo.fake.addPeople([
+      { id: 'per-existing', name: 'Old', numbers: ['+33612345671'] },
+    ]);
+    fakeLogicFunctionSdk.values.set(
+      `allo-person-id:${CONNECTION_ID}:person-1`,
+      'per-existing',
+    );
+
+    await runJob();
+
+    expect(allo.fake.listPeople()).toContainEqual(
+      expect.objectContaining({
+        id: 'per-existing',
+        name: 'Person 1',
+        custom_attributes: {
+          twenty: 'https://acme.twenty.com/object/person/person-1',
+        },
+      }),
+    );
+  });
+
+  it('should take the contact off its Allo company when the person has none in Twenty', async () => {
+    allo.fake.addPeople([
+      {
+        id: 'per-existing',
+        name: 'Old',
+        numbers: ['+33612345671'],
+        company_id: 'com-1',
+      },
+    ]);
+    fakeLogicFunctionSdk.values.set(
+      `allo-person-id:${CONNECTION_ID}:person-1`,
+      'per-existing',
+    );
+    twenty.fake.seed({
+      collection: 'people',
+      records: [{ ...buildPerson(1), company: null }],
+    });
+
+    await runJob();
+
+    expect(allo.fake.listPeople()).toContainEqual(
+      expect.objectContaining({ id: 'per-existing', company_id: null }),
+    );
+  });
+
+  it('should prefer the workspace custom URL for the link', async () => {
+    mocks.metadataQuery.mockResolvedValue({
+      currentWorkspace: {
+        workspaceUrls: {
+          customUrl: 'https://crm.acme.com',
+          subdomainUrl: 'https://acme.twenty.com',
+        },
+      },
+    });
+
+    await runJob();
+
+    expect(allo.fake.listPeople()).toContainEqual(
+      expect.objectContaining({
+        custom_attributes: {
+          twenty: 'https://crm.acme.com/object/person/person-1',
+        },
+      }),
+    );
+  });
+
+  it('should retry later, before saving anyone, when Allo is busy creating the Twenty field', async () => {
+    allo.fake.answer({
+      method: 'POST',
+      path: '/v2/api/crm/attributes',
+      respond: () =>
+        Response.json({ error: { code: 'RATE_LIMITED' } }, { status: 429 }),
+    });
+
+    await expect(runJob()).resolves.toMatchObject({
+      success: false,
+      nextAttempt: 2,
+    });
+    expect(allo.fake.listPeople()).toEqual([]);
+    expect(enqueuedPayloads()).toEqual([
+      expect.objectContaining({ personIds: ['person-1', 'person-2'] }),
+    ]);
+  });
+
+  it.each([
+    {
+      reason: 'the key may not create it',
+      respond: () =>
+        Response.json({ error: { code: 'FORBIDDEN' } }, { status: 403 }),
+    },
+    {
+      reason: 'the account is on the older contact model',
+      respond: () =>
+        Response.json({ error: { code: 'TEAM_NOT_FOUND' } }, { status: 404 }),
+    },
+    {
+      reason: 'Allo answers without a field key',
+      respond: () => Response.json({ data: {} }, { status: 201 }),
+    },
+  ])(
+    'should still save the contacts, without a link, when $reason',
+    async ({ respond }) => {
+      const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+      allo.fake.answer({
+        method: 'POST',
+        path: '/v2/api/crm/attributes',
+        respond,
+      });
+
+      await expect(runJob()).resolves.toEqual({
+        success: true,
+        pushedPersonCount: 2,
+      });
+      expect(allo.fake.listPeople()).toEqual([
+        expect.not.objectContaining({ custom_attributes: expect.anything() }),
+        expect.not.objectContaining({ custom_attributes: expect.anything() }),
+      ]);
+      expect(warn).toHaveBeenCalledWith(
+        expect.stringContaining('Allo refused the Twenty link field'),
+      );
+    },
+  );
+
+  it('should do nothing when none of the people are left in Twenty', async () => {
+    twenty.fake = createFakeTwenty();
+    mocks.query.mockImplementation(twenty.fake.query);
+    const fetch = vi.fn(allo.fake.fetch);
+
+    vi.stubGlobal('fetch', fetch);
+
+    await expect(runJob()).resolves.toEqual({
+      success: true,
+      pushedPersonCount: 0,
+    });
+    expect(mocks.metadataQuery).not.toHaveBeenCalled();
+    expect(
+      fetch.mock.calls.some(([url]) => String(url).includes('/crm/')),
+    ).toBe(false);
+  });
+
+  it('should still save the contacts, without a link, when the workspace has no URL', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+    mocks.metadataQuery.mockResolvedValue({
+      currentWorkspace: {
+        workspaceUrls: { customUrl: null, subdomainUrl: '' },
+      },
+    });
+
+    await runJob();
+
+    expect(allo.fake.listPeople()).toEqual([
+      expect.not.objectContaining({ custom_attributes: expect.anything() }),
+      expect.not.objectContaining({ custom_attributes: expect.anything() }),
+    ]);
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining('The workspace has no URL'),
+    );
+  });
+
+  it('should retry later when the workspace URL cannot be read', async () => {
+    mocks.metadataQuery.mockRejectedValue(new Error('Twenty is down'));
+
+    await expect(runJob()).resolves.toMatchObject({
+      success: false,
+      nextAttempt: 2,
+    });
+    expect(allo.fake.listPeople()).toEqual([]);
   });
 
   it('should file people on their Allo company, creating it once', async () => {

@@ -33,6 +33,7 @@ type FakeAlloAnswer = () =>
 const WEBHOOKS_PATH = '/v2/api/webhooks';
 const PEOPLE_PATH = '/v2/api/crm/people';
 const COMPANIES_PATH = '/v2/api/crm/companies';
+const PERSON_ATTRIBUTES_PATH = '/v2/api/crm/attributes';
 const CLOCK_START = Date.UTC(2026, 0, 1);
 const API_KEY_PREFIX = 'Api-Key ';
 
@@ -89,6 +90,36 @@ export const createFakeAllo = () => {
   const people = new Map<string, FakeAlloPerson>();
   const createdPeople = { count: 0 };
   const companies = new Map<string, FakeAlloCompany>();
+  const personAttributes = new Map<string, string>();
+
+  const createPersonAttribute = (body: RequestInit['body']): Response => {
+    const request: unknown = JSON.parse(String(body));
+
+    if (
+      !isJsonRecord(request) ||
+      !isNonEmptyString(request.label) ||
+      request.type !== 'TEXT'
+    ) {
+      return errorResponse({ status: 400, code: 'INVALID_REQUEST' });
+    }
+
+    const key = request.label.toLowerCase();
+    const isExistingAttribute = personAttributes.has(key);
+
+    personAttributes.set(key, request.label);
+
+    return jsonResponse({
+      status: 201,
+      body: {
+        data: {
+          key,
+          label: request.label,
+          type: 'TEXT',
+          already_existed: isExistingAttribute,
+        },
+      },
+    });
+  };
 
   const answerCompanies = ({
     route,
@@ -324,6 +355,10 @@ export const createFakeAllo = () => {
 
     if (route === `POST ${WEBHOOKS_PATH}`) {
       return createWebhook(body);
+    }
+
+    if (route === `POST ${PERSON_ATTRIBUTES_PATH}`) {
+      return createPersonAttribute(body);
     }
 
     if (path.startsWith(PEOPLE_PATH)) {
