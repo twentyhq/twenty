@@ -105,7 +105,7 @@ const buildMeetingCardMessage = (workspaceMemberId: string) => ({
   workspaceMemberIds: [workspaceMemberId],
   threadKey: `call-recording-recap-call-recording-1-${workspaceMemberId}`,
   idempotencyKey: `call-recording-meeting-card-call-recording-1-${workspaceMemberId}`,
-  title: 'Weekly sync',
+  title: 'Call recap: Weekly sync',
   text: 'Your call on Nov 27, 2026, 10:00 AM UTC was recorded.',
   toolCalls: [
     {
@@ -357,7 +357,7 @@ describe('post-call-recording-to-inbox logic function', () => {
       await postCallRecordingToInboxHandler(buildSummaryUpdateEvent()),
     ).toMatchObject({ workspaceMemberCount: 3, recapWorkspaceMemberCount: 2 });
 
-    const recap = { title: 'Weekly sync', text: 'Good call.' };
+    const recap = { title: 'Call recap: Weekly sync', text: 'Good call.' };
 
     expect(sendInboxMessageMock.mock.calls).toEqual([
       [

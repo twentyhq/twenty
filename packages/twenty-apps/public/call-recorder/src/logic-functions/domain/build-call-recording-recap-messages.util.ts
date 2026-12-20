@@ -2,6 +2,7 @@ import { isNonEmptyArray } from '@sniptt/guards';
 import { isDefined } from 'twenty-sdk/utils';
 
 import { SHOW_CALL_RECORDING_MEETING_CARD_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
+import { CALL_RECORDING_RECAP_TITLE_PREFIX } from 'src/logic-functions/constants/call-recording-recap-title-prefix';
 import { INBOX_MESSAGE_TOOL_CALLS_MAX_COUNT } from 'src/logic-functions/constants/inbox-message-tool-calls-max-count';
 import { extractCallRecordingSummaryActionItems } from 'src/logic-functions/domain/extract-call-recording-summary-action-items.util';
 import { extractCallRecordingSummaryGist } from 'src/logic-functions/domain/extract-call-recording-summary-gist.util';
@@ -10,6 +11,7 @@ import { type CallRecordingMeetingCardInput } from 'src/logic-functions/types/ca
 import { type FollowUpProposal } from 'src/logic-functions/types/follow-up-proposal.type';
 import { type InboxMessage } from 'src/logic-functions/types/inbox-message.type';
 import { formatUtcDateTime } from 'src/logic-functions/utils/format-utc-date-time.util';
+import { isNonEmptyString } from 'src/logic-functions/utils/is-non-empty-string.util';
 
 type InboxToolCall = NonNullable<InboxMessage['toolCalls']>[number];
 
@@ -66,7 +68,9 @@ export const buildCallRecordingRecapMessages = ({
   followUpProposals: FollowUpProposal[];
 }): InboxMessage[] => {
   const threadKey = `call-recording-recap-${callRecordingId}-${workspaceMemberId}`;
-  const title = calendarEvent.title ?? 'Call recap';
+  const title = isNonEmptyString(calendarEvent.title)
+    ? `${CALL_RECORDING_RECAP_TITLE_PREFIX}: ${calendarEvent.title}`
+    : CALL_RECORDING_RECAP_TITLE_PREFIX;
   const meetingCardInput: CallRecordingMeetingCardInput = {
     callRecordingId,
     calendarEventId: calendarEvent.id,
