@@ -1,6 +1,11 @@
 import { useEffect, useState } from 'react';
+import { isNonEmptyString } from '@sniptt/guards';
 import { RestApiClient } from 'twenty-client-sdk/rest';
+import { enqueueSnackbar, useTranslate } from 'twenty-sdk/front-component';
+import { isDefined } from 'twenty-sdk/utils';
 
+import { GOOGLE_CHAT_CONNECTION_STATUS_POLL_INTERVAL_MS } from 'src/front-components/constants/google-chat-connection-status-poll-interval-ms';
+import { buildGoogleChatConnectionKey } from 'src/front-components/utils/build-google-chat-connection-key';
 import { GOOGLE_CHAT_CONNECT_CODE_ROUTE_PATH } from 'src/logic-functions/constants/google-chat-connect-code-route-path';
 import { GOOGLE_CHAT_CONNECTION_STATUS_ROUTE_PATH } from 'src/logic-functions/constants/google-chat-connection-status-route-path';
 import { GOOGLE_CHAT_DISCONNECT_DOMAIN_ROUTE_PATH } from 'src/logic-functions/constants/google-chat-disconnect-domain-route-path';
@@ -9,14 +14,29 @@ import { type GoogleChatConnectionStatus } from 'src/logic-functions/types/googl
 import { type GoogleChatUserLinkActionResult } from 'src/logic-functions/types/google-chat-user-link-action-result.type';
 import { currentUserHasRolesPermission } from 'src/logic-functions/utils/current-user-has-roles-permission';
 
+type PendingConnectCode = {
+  code: string;
+  expiresAtMs: number;
+  connectionKeysBeforeCode: string[];
+};
+
+const fetchGoogleChatConnectionStatus = () =>
+  new RestApiClient().post<GoogleChatConnectionStatus>(
+    `/s${GOOGLE_CHAT_CONNECTION_STATUS_ROUTE_PATH}`,
+    {},
+  );
+
 export const useGoogleChatConnection = () => {
+  const { t } = useTranslate();
   const [connectionStatus, setConnectionStatus] = useState<
     GoogleChatConnectionStatus | undefined
   >(undefined);
   const [canManage, setCanManage] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
   const [hasLoadError, setHasLoadError] = useState(false);
-  const [connectCode, setConnectCode] = useState<string | undefined>(undefined);
+  const [pendingConnectCode, setPendingConnectCode] = useState<
+    PendingConnectCode | undefined
+  >(undefined);
   const [isCreatingConnectCode, setIsCreatingConnectCode] = useState(false);
   const [disconnectingDomainId, setDisconnectingDomainId] = useState<
     string | undefined
@@ -26,10 +46,7 @@ export const useGoogleChatConnection = () => {
     let isCancelled = false;
 
     Promise.all([
-      new RestApiClient().post<GoogleChatConnectionStatus>(
-        `/s${GOOGLE_CHAT_CONNECTION_STATUS_ROUTE_PATH}`,
-        {},
-      ),
+      fetchGoogleChatConnectionStatus(),
       currentUserHasRolesPermission(),
     ])
       .then(([status, hasRolesPermission]) => {
@@ -54,6 +71,73 @@ export const useGoogleChatConnection = () => {
     };
   }, []);
 
+  useEffect(() => {
+    if (!isDefined(pendingConnectCode)) {
+      return undefined;
+    }
+
+    let isCancelled = false;
+    let pollTimeout: ReturnType<typeof setTimeout> | undefined;
+
+    const pollUntilCodeIsUsed = async () => {
+      if (Date.now() >= pendingConnectCode.expiresAtMs) {
+        setPendingConnectCode(undefined);
+
+        return;
+      }
+
+      const status = await fetchGoogleChatConnectionStatus().catch(
+        () => undefined,
+      );
+
+      if (isCancelled) {
+        return;
+      }
+
+      const newlyConnectedDomain = status?.connectedDomains.find(
+        (connectedDomain) =>
+          !pendingConnectCode.connectionKeysBeforeCode.includes(
+            buildGoogleChatConnectionKey(connectedDomain),
+          ),
+      );
+
+      if (isDefined(status)) {
+        setConnectionStatus(status);
+      }
+
+      if (isDefined(newlyConnectedDomain)) {
+        setPendingConnectCode(undefined);
+        const { connectedByEmail } = newlyConnectedDomain;
+
+        enqueueSnackbar({
+          message: isNonEmptyString(connectedByEmail)
+            ? t('Organization connected by {email}', {
+                email: connectedByEmail,
+              })
+            : t('Organization connected'),
+          variant: 'success',
+        });
+
+        return;
+      }
+
+      pollTimeout = setTimeout(
+        pollUntilCodeIsUsed,
+        GOOGLE_CHAT_CONNECTION_STATUS_POLL_INTERVAL_MS,
+      );
+    };
+
+    pollTimeout = setTimeout(
+      pollUntilCodeIsUsed,
+      GOOGLE_CHAT_CONNECTION_STATUS_POLL_INTERVAL_MS,
+    );
+
+    return () => {
+      isCancelled = true;
+      clearTimeout(pollTimeout);
+    };
+  }, [pendingConnectCode, t]);
+
   const createConnectCode = async (): Promise<boolean> => {
     setIsCreatingConnectCode(true);
 
@@ -65,7 +149,13 @@ export const useGoogleChatConnection = () => {
         );
 
       if (result.success) {
-        setConnectCode(result.code);
+        setPendingConnectCode({
+          code: result.code,
+          expiresAtMs: result.expiresAtMs,
+          connectionKeysBeforeCode: (
+            connectionStatus?.connectedDomains ?? []
+          ).map(buildGoogleChatConnectionKey),
+        });
       }
 
       return result.success;
@@ -118,7 +208,7 @@ export const useGoogleChatConnection = () => {
     canManage,
     isLoading,
     hasLoadError,
-    connectCode,
+    connectCode: pendingConnectCode?.code,
     isCreatingConnectCode,
     disconnectingDomainId,
     createConnectCode,
