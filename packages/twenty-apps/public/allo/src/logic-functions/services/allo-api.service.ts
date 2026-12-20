@@ -308,6 +308,23 @@ export class AlloApiService {
     return data.id;
   }
 
+  async updateCompanyOrThrow({
+    alloCompanyId,
+    company,
+  }: {
+    alloCompanyId: string;
+    company: Pick<AlloCompany, 'name' | 'website'>;
+  }): Promise<void> {
+    await this.requestDataOrThrow({
+      method: 'PUT',
+      path: `${ALLO_COMPANIES_PATH}/${encodeURIComponent(alloCompanyId)}`,
+      // Allo's PUT keeps omitted fields, so a website only Allo has survives
+      body: isNull(company.website)
+        ? { name: company.name }
+        : { name: company.name, website: company.website },
+    });
+  }
+
   async hasCompanyOrThrow(alloCompanyId: string): Promise<boolean> {
     try {
       await this.requestDataOrThrow({
