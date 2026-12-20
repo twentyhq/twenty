@@ -495,6 +495,9 @@ describe('post-call-recording-to-inbox logic function', () => {
       expect.objectContaining({ calendarEventParticipants: expect.anything() }),
       expect.objectContaining({ runAs: 'application' }),
     );
+    expect(
+      queryMock.mock.calls.find(([query]) => 'callRecordings' in query)?.[1],
+    ).toEqual(expect.objectContaining({ runAs: 'application' }));
     expect(runAgentMock).toHaveBeenCalledTimes(1);
   });
 

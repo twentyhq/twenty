@@ -1,4 +1,3 @@
-import { CoreApiClient } from 'twenty-client-sdk/core';
 import {
   defineLogicFunction,
   type DatabaseEventPayload,
@@ -11,6 +10,7 @@ import { POST_CALL_RECORDING_TO_INBOX_TIMEOUT_SECONDS } from 'src/logic-function
 import { isCallRecordingSummaryAvailable } from 'src/logic-functions/domain/is-call-recording-summary-available.util';
 import { postCallRecordingToInbox } from 'src/logic-functions/flows/post-call-recording-to-inbox.util';
 import { buildRetryableStepFailure } from 'src/logic-functions/utils/build-step-failure.util';
+import { createCoreApiClientRunningAsApplication } from 'src/logic-functions/utils/create-core-api-client-running-as-application.util';
 
 const CALL_RECORDING_OBJECT_NAME = 'callRecording';
 const SUMMARY_FIELD_NAME = 'summary';
@@ -53,7 +53,8 @@ export const postCallRecordingToInboxHandler = async (
 
   try {
     const result = await postCallRecordingToInbox({
-      client: new CoreApiClient(),
+      // A member saving the summary must not narrow which recipients the app sees.
+      client: createCoreApiClientRunningAsApplication(),
       callRecordingId: event.recordId,
     });
 
