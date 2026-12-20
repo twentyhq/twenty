@@ -48,9 +48,8 @@
   Twenty keeps their Allo contact. People already in Twenty are sent when you
   connect, about 50 every 20 seconds.
 - **Companies follow their people.** A company is saved in Allo, or matched to
-  the Allo company with the same name, when its first person is sent. Edits
-  to its name or website in Twenty are sent after that. Clearing the website
-  in Twenty leaves the one in Allo.
+  the Allo company with the same name, when its first person is sent. Later
+  edits to the company itself aren't sent.
 - **Leave Allo's own Twenty integration off.** With both on, every call is
   logged twice.
 - **Allo tags aren't synced.**

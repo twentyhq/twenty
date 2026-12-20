@@ -126,11 +126,15 @@ describe('alloPushCompaniesJobHandler', () => {
 
   it('should forget an Allo company that was deleted in Allo', async () => {
     failCompanyUpdates({ alloCompanyId: 'com-1', status: 404 });
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
     await expect(runJob()).resolves.toEqual({
       success: true,
       updatedCompanyCount: 1,
     });
+    expect(warn).toHaveBeenCalledWith(
+      expect.stringContaining('company-1: deleted in Allo'),
+    );
     expect(fakeLogicFunctionSdk.values.has(getCompanyKey('company-1'))).toBe(
       false,
     );

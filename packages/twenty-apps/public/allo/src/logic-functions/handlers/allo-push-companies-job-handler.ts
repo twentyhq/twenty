@@ -118,12 +118,20 @@ const updateCompanyUnlessRefusedOrThrow = async ({
   }
 
   try {
-    return (
-      (await companyPushService.updateAlloCompanyOrThrow({
-        ...knownCompany,
-        company: alloCompany,
-      })) === 'updated'
-    );
+    const outcome = await companyPushService.updateAlloCompanyOrThrow({
+      ...knownCompany,
+      company: alloCompany,
+    });
+
+    if (outcome === 'not-in-allo') {
+      console.warn(
+        `[allo] Skipped company ${knownCompany.companyId}: deleted in Allo, its next person push saves it again`,
+      );
+
+      return false;
+    }
+
+    return true;
   } catch (error) {
     if (!isAlloRecordRefusedError(error)) {
       throw error;

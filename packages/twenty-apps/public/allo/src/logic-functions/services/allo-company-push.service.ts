@@ -9,7 +9,7 @@ import { getAlloCompanyIdKey } from 'src/logic-functions/utils/get-allo-company-
 import { getAlloCompanyOwnerKey } from 'src/logic-functions/utils/get-allo-company-owner-key.util';
 import { isAlloNotFoundError } from 'src/logic-functions/utils/is-allo-not-found-error.util';
 
-export type AlloCompanyUpdateOutcome = 'updated' | 'not-in-allo';
+type AlloCompanyUpdateOutcome = 'updated' | 'not-in-allo';
 
 export class AlloCompanyPushService {
   constructor(
