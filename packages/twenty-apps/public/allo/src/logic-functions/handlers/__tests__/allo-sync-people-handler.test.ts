@@ -134,6 +134,25 @@ describe('alloSyncPeopleHandler', () => {
     ).toEqual([]);
   });
 
+  it('should queue a person whose only number is an additional phone', async () => {
+    twenty.fake.seed({
+      collection: 'people',
+      records: [
+        {
+          id: 'person-additional',
+          phones: {
+            primaryPhoneNumber: '',
+            additionalPhones: [{ number: '612345678', callingCode: '+33' }],
+          },
+        },
+      ],
+    });
+
+    await alloSyncPeopleHandler({ connectedAccountId: CONNECTION_ID, page: 1 });
+
+    expect(pushedPersonIds()).toEqual([['person-additional']]);
+  });
+
   it('should queue nothing when no one has a phone number', async () => {
     twenty.fake.seed({
       collection: 'people',

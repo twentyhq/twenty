@@ -37,7 +37,13 @@ const readPersonIdsWithPhoneOrThrow = async (
   const { people } = await new CoreApiClient().query({
     people: {
       __args: {
-        filter: { phones: { primaryPhoneNumber: { neq: '' } } },
+        // Narrows the pages only: buildAlloPerson decides who is sent
+        filter: {
+          or: [
+            { phones: { primaryPhoneNumber: { neq: '' } } },
+            { phones: { additionalPhones: { like: '%number%' } } },
+          ],
+        },
         first: ALLO_PUSH_PEOPLE_PER_JOB,
         ...(isDefined(after) ? { after } : {}),
       },
