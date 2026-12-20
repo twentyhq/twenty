@@ -1,5 +1,6 @@
 import { isNonEmptyString } from '@sniptt/guards';
 
+import { getPersonPhones } from 'src/logic-functions/utils/get-person-phones.util';
 import { getPhoneDigits } from 'src/logic-functions/utils/get-phone-digits.util';
 
 export type PersonPhones = {
@@ -13,14 +14,8 @@ export type PersonPhones = {
   } | null;
 };
 
-export const getPersonPhoneDigits = ({ phones }: PersonPhones): string[] =>
-  [
-    {
-      callingCode: phones?.primaryPhoneCallingCode,
-      number: phones?.primaryPhoneNumber,
-    },
-    ...(phones?.additionalPhones ?? []),
-  ].flatMap(({ callingCode, number }) => {
+export const getPersonPhoneDigits = (person: PersonPhones): string[] =>
+  getPersonPhones(person).flatMap(({ callingCode, number }) => {
     const numberDigits = getPhoneDigits(number);
 
     return isNonEmptyString(numberDigits)

@@ -130,6 +130,7 @@ export const createFakeAllo = () => {
       }
 
       if (
+        request.allow_duplicate_number !== true &&
         numbers.some((number) => isDefined(findPersonByPhoneNumber(number)))
       ) {
         return errorResponse({ status: 409, code: 'NUMBER_ALREADY_ASSIGNED' });
@@ -137,8 +138,10 @@ export const createFakeAllo = () => {
 
       createdPeople.count += 1;
 
+      const { allow_duplicate_number: _allowDuplicateNumber, ...fields } =
+        request;
       const person = {
-        ...request,
+        ...fields,
         id: `per-created-${createdPeople.count}`,
         numbers: numbers.filter(isString),
       };
@@ -156,9 +159,12 @@ export const createFakeAllo = () => {
       return errorResponse({ status: 404, code: 'PERSON_NOT_FOUND' });
     }
 
+    const { allow_duplicate_number: _allowDuplicateNumber, ...fields } =
+      request;
+
     people.set(person.id, {
       ...person,
-      ...request,
+      ...fields,
       numbers: isArray(request.numbers)
         ? numbers.filter(isString)
         : person.numbers,

@@ -204,7 +204,10 @@ describe('AlloApiService', () => {
 
   it('should create an Allo person and return its id', async () => {
     await expect(
-      new AlloApiService(API_KEY).createPersonOrThrow(PERSON),
+      new AlloApiService(API_KEY).createPersonOrThrow({
+        person: PERSON,
+        allowDuplicateNumber: false,
+      }),
     ).resolves.toBe('per-created-1');
     expect(allo.fake.listPeople()).toEqual([
       { id: 'per-created-1', ...ALLO_PERSON_FIELDS },
@@ -215,7 +218,10 @@ describe('AlloApiService', () => {
     allo.fake.addPeople([{ id: 'per-existing', numbers: [PHONE_NUMBER] }]);
 
     await expect(
-      new AlloApiService(API_KEY).createPersonOrThrow(PERSON),
+      new AlloApiService(API_KEY).createPersonOrThrow({
+        person: PERSON,
+        allowDuplicateNumber: false,
+      }),
     ).rejects.toMatchObject({ status: 409, code: 'NUMBER_ALREADY_ASSIGNED' });
   });
 
