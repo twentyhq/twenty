@@ -32,6 +32,8 @@ export const googleChatHealthCheckHandler =
 
       console.warn('[google-chat] health check could not get a token', error);
 
+      const reason = error.message.replace(/\.+$/, '');
+
       if (
         GOOGLE_CHAT_REJECTED_SERVICE_ACCOUNT_KEY_ERROR_CODES.some(
           (errorCode) => errorCode === error.errorCode,
@@ -40,14 +42,14 @@ export const googleChatHealthCheckHandler =
         return {
           status: 'ERROR',
           title: 'Google rejected the service account key',
-          description: `The app cannot post to Google Chat: ${error.message}. A server admin has to set a current JSON key in GOOGLE_CHAT_SERVICE_ACCOUNT_KEY.`,
+          description: `The app cannot post to Google Chat: ${reason}. A server admin has to set a current JSON key in GOOGLE_CHAT_SERVICE_ACCOUNT_KEY.`,
         };
       }
 
       return {
         status: 'WARNING',
         title: 'The service account key could not be checked',
-        description: `The server could not get a token from Google: ${error.message}. If this persists, check that the server can reach oauth2.googleapis.com and that GOOGLE_CHAT_SERVICE_ACCOUNT_KEY holds a current JSON key.`,
+        description: `The server could not get a token from Google: ${reason}. If this persists, check that the server can reach oauth2.googleapis.com and that GOOGLE_CHAT_SERVICE_ACCOUNT_KEY holds a current JSON key.`,
       };
     }
   };
