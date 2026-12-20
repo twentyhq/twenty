@@ -18,6 +18,9 @@ export const serializeChartBucketValueForFilter = ({
   const isCurrencyCodeSubField =
     fieldType === FieldMetadataType.CURRENCY && subFieldName === 'currencyCode';
 
+  const isActorSourceSubField =
+    fieldType === FieldMetadataType.ACTOR && subFieldName === 'source';
+
   const isAddressCountrySubField =
     fieldType === FieldMetadataType.ADDRESS &&
     subFieldName === 'addressCountry';
@@ -29,7 +32,8 @@ export const serializeChartBucketValueForFilter = ({
       FieldMetadataType.UUID,
       FieldMetadataType.RELATION,
     ].includes(fieldType) ||
-      isCurrencyCodeSubField);
+      isCurrencyCodeSubField ||
+      isActorSourceSubField);
 
   const needsJsonArrayWithContainsOperand =
     operand === ViewFilterOperand.CONTAINS &&
