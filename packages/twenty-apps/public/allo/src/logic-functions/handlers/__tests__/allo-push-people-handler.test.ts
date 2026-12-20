@@ -195,6 +195,22 @@ describe('alloPushPeopleJobHandler', () => {
     ]);
   });
 
+  it('should stop without retrying when the key may not save contacts', async () => {
+    allo.fake.answer({
+      method: 'POST',
+      path: '/v2/api/crm/people',
+      respond: () =>
+        Response.json({ error: { code: 'FORBIDDEN' } }, { status: 403 }),
+    });
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    await expect(runJob()).resolves.toEqual(
+      expect.objectContaining({ success: false }),
+    );
+
+    expect(fakeLogicFunctionSdk.enqueuedJobs).toEqual([]);
+  });
+
   it('should skip a person Allo refuses and push the others', async () => {
     const createRequests = { count: 0 };
 

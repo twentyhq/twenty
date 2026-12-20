@@ -19,6 +19,7 @@ import {
   type AlloPushPeopleJobPayload,
   enqueueAlloPushPeopleJobsOrThrow,
 } from 'src/logic-functions/utils/enqueue-allo-push-people-jobs-or-throw.util';
+import { isAlloKeyRejectedError } from 'src/logic-functions/utils/is-allo-key-rejected-error.util';
 import { isPermanentAlloError } from 'src/logic-functions/utils/is-permanent-allo-error.util';
 import { toErrorMessage } from 'src/logic-functions/utils/to-error-message.util';
 
@@ -76,7 +77,7 @@ const pushPersonUnlessRefusedOrThrow = async ({
 
     return true;
   } catch (error) {
-    if (!isPermanentAlloError(error)) {
+    if (isAlloKeyRejectedError(error) || !isPermanentAlloError(error)) {
       throw error;
     }
 
@@ -133,6 +134,13 @@ export const alloPushPeopleJobHandler = async (
     return { success: true, pushedPersonCount };
   } catch (error) {
     const message = `[allo] Could not push people to Allo connection ${connectedAccountId}: ${toErrorMessage(error)}`;
+
+    // A key made before contacts were pushed lacks the CRM scopes, and retrying won't add them
+    if (isAlloKeyRejectedError(error)) {
+      console.error(message);
+
+      return { success: false, error: message };
+    }
 
     if (attempt >= ALLO_PUSH_PEOPLE_MAX_ATTEMPTS) {
       throw new RetryableLogicFunctionError(message);

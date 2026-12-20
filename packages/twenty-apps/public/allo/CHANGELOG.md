@@ -27,4 +27,5 @@
   logged are left as they are.
 - Save each person with a phone number as an Allo contact when they are added
   or edited in Twenty, taking over the Allo contact that already has their
-  number. A number shared by several people gets one contact per person.
+  number. A number shared by several people gets one contact per person. The
+  Allo key needs the CRM_READ and CRM_WRITE scopes for this.
