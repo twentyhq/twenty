@@ -5,7 +5,9 @@ export type PersonPhone = {
   number?: string | null;
 };
 
-export const getPersonPhones = ({ phones }: PersonPhones): PersonPhone[] => [
+export const getPersonPhones = ({
+  phones,
+}: Pick<PersonPhones, 'phones'>): PersonPhone[] => [
   {
     callingCode: phones?.primaryPhoneCallingCode,
     number: phones?.primaryPhoneNumber,
