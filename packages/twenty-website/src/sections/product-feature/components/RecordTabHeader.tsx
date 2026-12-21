@@ -3,7 +3,6 @@
 import { styled } from '@linaria/react';
 import { THEME_LIGHT } from 'twenty-ui/theme';
 
-import { previewFontSize } from '@/app-preview/preview-font-size';
 
 import { RECORD_TABS } from '../data/record-tabs';
 import { type RecordTabLabel } from '../types/record-tab-label';
@@ -48,7 +47,7 @@ const TabContent = styled.span`
   align-items: center;
   border-radius: ${THEME_LIGHT.border.radius.sm};
   display: flex;
-  font-size: ${previewFontSize(THEME_LIGHT.font.size.md)};
+  font-size: ${THEME_LIGHT.font.size.md};
   font-weight: ${THEME_LIGHT.font.weight.medium};
   gap: ${THEME_LIGHT.spacing(1)};
   padding: ${THEME_LIGHT.spacing(1)} ${THEME_LIGHT.spacing(2)};

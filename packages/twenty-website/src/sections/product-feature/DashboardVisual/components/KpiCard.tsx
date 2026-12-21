@@ -3,7 +3,6 @@ import { styled } from '@linaria/react';
 import { IconTrendingDown, IconTrendingUp } from '@/icons';
 import { THEME_LIGHT } from 'twenty-ui/theme';
 
-import { previewFontSize } from '@/app-preview/preview-font-size';
 
 import { type DashboardKpi } from '../types/dashboard-kpi';
 
@@ -18,12 +17,12 @@ const Body = styled.div`
 
 const Label = styled.span`
   color: ${THEME_LIGHT.font.color.secondary};
-  font-size: ${previewFontSize(THEME_LIGHT.font.size.md)};
+  font-size: ${THEME_LIGHT.font.size.md};
 `;
 
 const Value = styled.span`
   color: ${THEME_LIGHT.font.color.primary};
-  font-size: ${previewFontSize(THEME_LIGHT.font.size.xxl)};
+  font-size: ${THEME_LIGHT.font.size.xxl};
   font-variant-numeric: tabular-nums;
   font-weight: ${THEME_LIGHT.font.weight.semiBold};
   line-height: 1.1;
@@ -49,7 +48,7 @@ const TrendIcon = styled.span`
 
 const TrendPercent = styled.span`
   color: ${THEME_LIGHT.font.color.light};
-  font-size: ${previewFontSize(THEME_LIGHT.font.size.xs)};
+  font-size: ${THEME_LIGHT.font.size.xs};
 `;
 
 export function KpiCard({ kpi }: { kpi: DashboardKpi }) {

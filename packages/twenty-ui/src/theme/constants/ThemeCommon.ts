@@ -41,6 +41,34 @@ export const THEME_COMMON = {
     },
   },
   text: {
+    display: {
+      size: '24px',
+      weight: 600,
+    },
+    title: {
+      size: '20px',
+      weight: 600,
+    },
+    page: {
+      size: '16px',
+      weight: 600,
+    },
+    section: {
+      size: '13px',
+      weight: 600,
+    },
+    body: {
+      size: '13px',
+    },
+    description: {
+      size: '12px',
+    },
+    caption: {
+      size: '11px',
+    },
+    micro: {
+      size: '8px',
+    },
     lineHeight: {
       lg: 1.5,
       md: 1.1,

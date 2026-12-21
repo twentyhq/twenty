@@ -39,6 +39,34 @@ export type ThemeType = {
     };
   };
   text: {
+    display: {
+      size: string;
+      weight: number;
+    };
+    title: {
+      size: string;
+      weight: number;
+    };
+    page: {
+      size: string;
+      weight: number;
+    };
+    section: {
+      size: string;
+      weight: number;
+    };
+    body: {
+      size: string;
+    };
+    description: {
+      size: string;
+    };
+    caption: {
+      size: string;
+    };
+    micro: {
+      size: string;
+    };
     lineHeight: {
       lg: number;
       md: number;

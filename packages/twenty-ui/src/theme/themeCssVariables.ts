@@ -39,6 +39,34 @@ export const themeCssVariables = {
     },
   },
   text: {
+    display: {
+      size: 'var(--t-text-display-size)',
+      weight: 'var(--t-text-display-weight)',
+    },
+    title: {
+      size: 'var(--t-text-title-size)',
+      weight: 'var(--t-text-title-weight)',
+    },
+    page: {
+      size: 'var(--t-text-page-size)',
+      weight: 'var(--t-text-page-weight)',
+    },
+    section: {
+      size: 'var(--t-text-section-size)',
+      weight: 'var(--t-text-section-weight)',
+    },
+    body: {
+      size: 'var(--t-text-body-size)',
+    },
+    description: {
+      size: 'var(--t-text-description-size)',
+    },
+    caption: {
+      size: 'var(--t-text-caption-size)',
+    },
+    micro: {
+      size: 'var(--t-text-micro-size)',
+    },
     lineHeight: {
       lg: 'var(--t-text-line-height-lg)',
       md: 'var(--t-text-line-height-md)',

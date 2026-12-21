@@ -2,7 +2,6 @@ import { styled } from '@linaria/react';
 import { IconCalendar, IconDotsVertical } from '@/icons';
 import { THEME_LIGHT } from 'twenty-ui/theme';
 
-import { previewFontSize } from '@/app-preview/preview-font-size';
 
 import { FILE_ICONS } from '../data/file-icons';
 import { type FileEntry } from '../types/file-entry';
@@ -12,7 +11,7 @@ const Row = styled.div`
   background-color: ${THEME_LIGHT.background.secondary};
   box-sizing: border-box;
   display: flex;
-  font-size: ${previewFontSize(THEME_LIGHT.font.size.md)};
+  font-size: ${THEME_LIGHT.font.size.md};
   gap: 8px;
   height: 48px;
   padding: 0 16px;

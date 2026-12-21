@@ -9,7 +9,6 @@ import {
 } from 'react';
 import { THEME_LIGHT } from 'twenty-ui/theme';
 
-import { previewFontSize } from '../preview-font-size';
 
 export type ChipVariant =
   | 'highlighted'
@@ -45,7 +44,7 @@ const StyledContainer = styled.div<{ $maxWidth?: number }>`
   cursor: inherit;
   display: inline-flex;
   font-family: var(--font-product), sans-serif;
-  font-size: ${previewFontSize(THEME_LIGHT.font.size.md)};
+  font-size: ${THEME_LIGHT.font.size.md};
   font-weight: ${THEME_LIGHT.font.weight.regular};
   gap: ${THEME_LIGHT.spacing(1)};
   height: ${THEME_LIGHT.spacing(3)};

@@ -4,7 +4,6 @@ import { styled } from '@linaria/react';
 import { IconPlus } from '@/icons';
 import { THEME_LIGHT } from 'twenty-ui/theme';
 
-import { previewFontSize } from '@/app-preview/preview-font-size';
 
 import { RecordTabHeader } from '../components/RecordTabHeader';
 import { FileRow } from './components/FileRow';
@@ -41,7 +40,7 @@ const Title = styled.span`
   align-items: baseline;
   color: ${THEME_LIGHT.font.color.primary};
   display: flex;
-  font-size: ${previewFontSize(THEME_LIGHT.font.size.lg)};
+  font-size: ${THEME_LIGHT.font.size.lg};
   font-weight: ${THEME_LIGHT.font.weight.semiBold};
 `;
 
@@ -56,7 +55,7 @@ const AddButton = styled.span`
   border-radius: ${THEME_LIGHT.border.radius.sm};
   color: ${THEME_LIGHT.font.color.secondary};
   display: inline-flex;
-  font-size: ${previewFontSize(THEME_LIGHT.font.size.sm)};
+  font-size: ${THEME_LIGHT.font.size.sm};
   font-weight: ${THEME_LIGHT.font.weight.medium};
   gap: 4px;
   padding: 4px 8px;

@@ -65,16 +65,21 @@ Pick colors by role, through semantic tokens. Palette steps (`color.blue9`, `col
 
 ## Typography
 
-Inter everywhere in the product, with a 13px root: `font.size.md` is `1rem` = 13px. DM Mono (`code.font.family`) for code, IDs and logs.
+Inter everywhere in the product, at 13px: `font.size.md`. Sizes are written in pixels, and the interface scale zooms the whole page. DM Mono (`code.font.family`) for code, IDs and logs.
 
-| Use | Primitive | Size | Weight |
-|---|---|---|---|
-| Titles | `Heading` (`xxl`, `xl`, `lg`), sized like the sibling screen's title | 24px, 20px, 16px | semibold |
-| Side panel titles | `Text weight="semibold"` | 13px | semibold |
-| Body, values, menu items | `Text` | 13px | regular or medium |
-| Secondary lines | `Text size="sm"` | 12px | regular |
-| Group and section labels | `Text size="xs"` | 11px | semibold |
-| Chat messages | chat components | 13px on 24px lines | regular |
+| Use | Token | Primitive | Size | Weight |
+|---|---|---|---|---|
+| Key numbers, prices | `text.display` | `Heading size="xxl"` | 24px | semibold |
+| Sign-in, onboarding and error titles | `text.title` | `Heading size="xl"` | 20px | semibold |
+| Record and dialog titles | `text.page` | `Heading size="lg"` | 16px | semibold |
+| Section and side panel titles | `text.section` | `Heading size="md"`, `Text weight="semibold"` | 13px | semibold |
+| Body, values, menu items | `text.body` | `Text` | 13px | regular or medium |
+| Secondary lines | `text.description` | `Text size="sm"` | 12px | regular |
+| Group labels, field labels, hints | `text.caption` | `Text size="xs"` | 11px | semibold for group labels |
+| Smallest badges, calendar dates | `text.micro` | `Text size="xxs"` | 8px | semibold |
+| Chat messages | `text.body` | chat components | 13px on 24px lines | regular |
+
+The `text` tokens say where the text sits. Titles carry `size` and `weight`; the others carry `size` only. Write `var(--t-text-section-size)` and `var(--t-text-section-weight)` rather than `font.size.md` when a component styles its own title.
 
 - Use `Heading` and `Text` from `twenty-ui/primitives/typography` instead of setting font sizes by hand.
 - Three weights: regular for reading, medium for emphasis and unread items, semibold for titles and labels.

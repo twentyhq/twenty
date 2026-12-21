@@ -17,7 +17,6 @@ import {
 
 import { EASING, mediaUp } from '@/tokens';
 import { THEME_LIGHT } from 'twenty-ui/theme';
-import { previewFontSize } from '@/app-preview/preview-font-size';
 import { APP_PREVIEW_CHROME } from '@/app-preview/app-preview-chrome';
 
 import { OBJECT_PINNED_ACTIONS } from '../data/object-pinned-actions';
@@ -90,7 +89,7 @@ const BreadcrumbIconSlot = styled.span`
 const CrumbLabel = styled.span`
   color: ${THEME_LIGHT.font.color.primary};
   font-family: var(--font-product), sans-serif;
-  font-size: ${previewFontSize(THEME_LIGHT.font.size.md)};
+  font-size: ${THEME_LIGHT.font.size.md};
   font-weight: ${THEME_LIGHT.font.weight.medium};
   line-height: 1.4;
   min-width: 0;
@@ -130,7 +129,7 @@ const ActionButton = styled.div<{ $iconOnly?: boolean }>`
   display: inline-flex;
   flex: 0 1 auto;
   font-family: var(--font-product), sans-serif;
-  font-size: ${previewFontSize(THEME_LIGHT.font.size.md)};
+  font-size: ${THEME_LIGHT.font.size.md};
   font-weight: ${THEME_LIGHT.font.weight.medium};
   gap: ${APP_PREVIEW_CHROME.spacingBasePx}px;
   height: 24px;

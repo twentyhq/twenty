@@ -6,7 +6,6 @@ import { styled } from '@linaria/react';
 import { useState } from 'react';
 import { THEME_LIGHT } from 'twenty-ui/theme';
 
-import { previewFontSize } from '@/app-preview/preview-font-size';
 
 import { RecordTabHeader } from '../components/RecordTabHeader';
 import { AddTaskButton } from './components/AddTaskButton';
@@ -43,7 +42,7 @@ const GroupHeader = styled.div`
   align-items: center;
   color: ${THEME_LIGHT.font.color.primary};
   display: flex;
-  font-size: ${previewFontSize(THEME_LIGHT.font.size.md)};
+  font-size: ${THEME_LIGHT.font.size.md};
   font-weight: ${THEME_LIGHT.font.weight.semiBold};
   justify-content: space-between;
   margin: ${THEME_LIGHT.spacing(4)} 0;

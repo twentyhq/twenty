@@ -42,6 +42,34 @@ export const THEME_DARK: typeof THEME_LIGHT = {
     },
   },
   text: {
+    display: {
+      size: '24px',
+      weight: 600,
+    },
+    title: {
+      size: '20px',
+      weight: 600,
+    },
+    page: {
+      size: '16px',
+      weight: 600,
+    },
+    section: {
+      size: '13px',
+      weight: 600,
+    },
+    body: {
+      size: '13px',
+    },
+    description: {
+      size: '12px',
+    },
+    caption: {
+      size: '11px',
+    },
+    micro: {
+      size: '8px',
+    },
     lineHeight: {
       lg: 1.5,
       md: 1.1,
@@ -185,13 +213,13 @@ export const THEME_DARK: typeof THEME_LIGHT = {
       danger: 'color(display-p3 0.83 0.329 0.324)',
     },
     size: {
-      xxs: '0.625rem',
-      xs: '0.85rem',
-      sm: '0.92rem',
-      md: '1rem',
-      lg: '1.23rem',
-      xl: '1.54rem',
-      xxl: '1.85rem',
+      xxs: '8px',
+      xs: '11px',
+      sm: '12px',
+      md: '13px',
+      lg: '16px',
+      xl: '20px',
+      xxl: '24px',
     },
     weight: {
       regular: 400,
