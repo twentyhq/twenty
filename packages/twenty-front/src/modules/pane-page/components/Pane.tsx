@@ -14,6 +14,7 @@ import { splitViewSlidingPaneState } from '@/pane-page/states/splitViewSlidingPa
 import { type PanePosition } from '@/pane-page/types/PanePosition';
 import { setFocusedPanePosition } from '@/pane-page/utils/setFocusedPanePosition';
 import { SIDE_PANEL_WIDTH_VAR } from '@/side-panel/states/sidePanelWidthState';
+import { PAGE_CARD_FRAME_VARS } from '@/ui/layout/page/constants/PageCardFrameVars';
 import { PageHeaderLeadingActionsContext } from '@/ui/layout/contexts/PageHeaderLeadingActionsContext';
 
 import { getUiZoom } from '@/ui/theme/utils/getUiZoom';
@@ -23,10 +24,25 @@ import { useSetAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useSetAt
 import '@/pane-page/components/pane-transitions.css';
 
 const StyledPane = styled.div`
+  box-sizing: border-box;
   display: flex;
   flex: 1 1 0;
   min-height: 0;
   min-width: 0;
+
+  /* A strip of the app frame separates two visible panes, which are rounded where they meet it */
+  &[data-framed='true'][data-pane-position='first'] {
+    ${PAGE_CARD_FRAME_VARS.borderWidth}: 0 1px;
+    ${PAGE_CARD_FRAME_VARS.inlineEndRadius}: ${themeCssVariables.border.radius.md};
+
+    padding-inline-end: ${themeCssVariables.spacing[1]};
+  }
+
+  &[data-framed='true'][data-pane-position='second'] {
+    ${PAGE_CARD_FRAME_VARS.inlineStartRadius}: ${themeCssVariables.border.radius.md};
+
+    padding-inline-start: ${themeCssVariables.spacing[1]};
+  }
 
   &[data-sliding='true'] {
     transition: margin calc(${themeCssVariables.animation.duration.normal} * 1s);
@@ -76,12 +92,14 @@ type PaneProps = {
   panePosition: PanePosition;
   location: Path;
   isPushedOut?: boolean;
+  isFramed?: boolean;
 };
 
 export const Pane = ({
   panePosition,
   location,
   isPushedOut = false,
+  isFramed = false,
 }: PaneProps) => {
   const store = useStore();
   const splitViewSlidingPane = useAtomStateValue(splitViewSlidingPaneState);
@@ -119,6 +137,7 @@ export const Pane = ({
         <StyledPane
           ref={observePaneWidth}
           data-pane-position={panePosition}
+          data-framed={isFramed}
           data-sliding={isSliding}
           data-clears-side-panel={
             isSliding && isPushedOut && panePosition === 'second'

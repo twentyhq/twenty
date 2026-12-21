@@ -51,6 +51,9 @@ export const Panes = () => {
           panePosition="first"
           location={paneRoutes.first.location}
           isPushedOut={pushedOutPanePosition === 'first'}
+          isFramed={
+            paneRoutes.type === 'split' && pushedOutPanePosition !== 'second'
+          }
         />
       }
       secondPane={
@@ -59,6 +62,7 @@ export const Panes = () => {
             panePosition="second"
             location={paneRoutes.second.location}
             isPushedOut={pushedOutPanePosition === 'second'}
+            isFramed={pushedOutPanePosition !== 'first'}
           />
         ) : null
       }
