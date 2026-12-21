@@ -23,7 +23,13 @@ const CHILD_SCRIPTS = {
 describe('runLambdaSandboxChild', () => {
   let scriptDirectory: string;
 
-  const run = (scriptName: keyof typeof CHILD_SCRIPTS, timeoutMs = 10_000) =>
+  const run = ({
+    scriptName,
+    timeoutMs = 10_000,
+  }: {
+    scriptName: keyof typeof CHILD_SCRIPTS;
+    timeoutMs?: number;
+  }) =>
     runLambdaSandboxChild({
       entryPath: join(scriptDirectory, `${scriptName}.js`),
       payload: { name: 'Acme' },
@@ -44,18 +50,20 @@ describe('runLambdaSandboxChild', () => {
   });
 
   it('should pass the payload in and return the result', async () => {
-    expect(await run('echo')).toEqual({
+    expect(await run({ scriptName: 'echo' })).toEqual({
       type: 'succeeded',
       result: { name: 'Acme' },
     });
   });
 
   it('should stop a child that runs past its timeout', async () => {
-    expect(await run('hang', 500)).toEqual({ type: 'timedOut' });
+    expect(await run({ scriptName: 'hang', timeoutMs: 500 })).toEqual({
+      type: 'timedOut',
+    });
   });
 
   it('should report what the child printed when it crashes', async () => {
-    const outcome = await run('crash');
+    const outcome = await run({ scriptName: 'crash' });
 
     expect(outcome.type).toBe('failed');
     expect(outcome).toMatchObject({
@@ -64,6 +72,6 @@ describe('runLambdaSandboxChild', () => {
   });
 
   it('should treat an empty result as a failure', async () => {
-    expect((await run('nullResult')).type).toBe('failed');
+    expect((await run({ scriptName: 'nullResult' })).type).toBe('failed');
   });
 });

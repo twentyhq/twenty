@@ -99,7 +99,7 @@ describe('Lambda sandbox on AWS Lambda', () => {
 
     afterAll(async () => {
       for (const key of Object.keys(networkConfigVariables)) {
-        await deleteConfigVariable({ input: { key } }).catch(() => undefined);
+        await deleteConfigVariable({ input: { key } });
       }
     }, LAMBDA_TEST_TIMEOUT_MS);
 

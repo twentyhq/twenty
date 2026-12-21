@@ -101,7 +101,7 @@ export class AwsLambdaSandboxDriver implements LambdaSandboxDriver {
     workspaceId,
     egress,
   }: {
-    sandboxFunction: LambdaSandboxFunction;
+    sandboxFunction: Pick<LambdaSandboxFunction, 'name' | 'timeoutSeconds'>;
     workspaceId: string;
     egress: LambdaSandboxEgress;
   }): Promise<string | undefined> {

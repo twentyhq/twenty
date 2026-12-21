@@ -71,7 +71,9 @@ export class LambdaSandboxDriverFactory extends DriverFactoryBase<LambdaSandboxD
       }
 
       default:
-        return new DisabledLambdaSandboxDriver();
+        throw new Error(
+          `Invalid Lambda sandbox driver type (${driverType}), check your .env file`,
+        );
     }
   }
 }
