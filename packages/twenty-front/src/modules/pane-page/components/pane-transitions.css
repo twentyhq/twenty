@@ -1,0 +1,73 @@
+:root:active-view-transition-type(split-view) {
+  view-transition-name: none;
+}
+
+:root:active-view-transition-type(split-view)::view-transition {
+  pointer-events: none;
+}
+
+::view-transition-group(.split-pane) {
+  --pane-direction: 1;
+
+  animation-duration: calc(var(--t-animation-duration-normal) * 1s);
+  animation-timing-function: ease-in-out;
+  overflow: clip;
+}
+
+::view-transition-old(.split-pane),
+::view-transition-new(.split-pane) {
+  background-color: var(--t-background-primary);
+  height: 100%;
+  object-fit: none;
+  object-position: left top;
+}
+
+:root:active-view-transition-type(promote-second-pane) {
+  &::view-transition-group(second-pane) {
+    animation-name: none;
+    overflow: visible;
+  }
+
+  &::view-transition-old(second-pane) {
+    inset-inline: 0 auto;
+    width: auto;
+  }
+}
+
+::view-transition-group(.first-pane) {
+  --pane-offset: -100%;
+}
+
+::view-transition-group(.second-pane) {
+  --pane-offset: 100%;
+}
+
+:root:dir(rtl)::view-transition-group(.split-pane) {
+  --pane-direction: -1;
+}
+
+:root:dir(rtl)::view-transition-old(.split-pane),
+:root:dir(rtl)::view-transition-new(.split-pane) {
+  object-position: right top;
+}
+
+::view-transition-new(.split-pane):only-child {
+  animation-name: slide-pane-in;
+}
+
+::view-transition-old(.split-pane):only-child {
+  animation-name: slide-pane-in;
+  animation-direction: reverse;
+}
+
+@keyframes slide-pane-in {
+  from {
+    translate: calc(var(--pane-offset) * var(--pane-direction));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(.split-pane) {
+    animation-duration: 0s;
+  }
+}

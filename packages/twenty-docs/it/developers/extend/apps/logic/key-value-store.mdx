@@ -37,6 +37,10 @@ await kv.set('sync-cursor:linear', newCursor);
 await kv.delete('sync-cursor:linear');
 ```
 
+## Chi può leggere e scrivere {#who-can-read-and-write}
+
+Solo una funzione logica può usare l'archivio: `kv.get`, `kv.set` e `kv.delete` richiedono il token dell'applicazione con cui viene eseguita una funzione logica. Il token di un componente front-end è associato al membro che ha effettuato l'accesso, pertanto le relative operazioni di lettura, scrittura ed eliminazione vengono rifiutate. Per mostrare o modificare una voce da un componente front-end, chiama una funzione logica che esegua questa operazione, ad esempio tramite una [rotta HTTP](/it/developers/extend/apps/logic/logic-functions) con `isAuthRequired: true`.
+
 ## Ambiti {#scopes}
 
 Ogni voce ha un ambito, passato come opzione a ogni chiamata. L'impostazione predefinita è `WORKSPACE`.

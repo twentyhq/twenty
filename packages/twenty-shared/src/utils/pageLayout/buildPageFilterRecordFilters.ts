@@ -1,7 +1,10 @@
 import { RATING_VALUES } from '@/constants/RatingValues';
 import { FieldMetadataType } from '@/types/FieldMetadataType';
+import { type FirstDayOfTheWeek } from '@/types/FirstDayOfTheWeek';
 import { ViewFilterOperand } from '@/types/ViewFilterOperand';
 import { isNonEmptyArray } from '@/utils/array/isNonEmptyArray';
+import { getRelativeDateFilterStringified } from '@/utils/filter/dates/utils/getRelativeDateFilterStringified';
+import { relativeDateFilterStringifiedSchema } from '@/utils/filter/dates/utils/relativeDateFilterStringifiedSchema';
 import { isRecordFilterValueValid } from '@/utils/filter/isRecordFilterValueValid';
 import { isExpectedSubFieldName } from '@/utils/filter/utils/isExpectedSubFieldName';
 import { type RecordFilter } from '@/utils/filter/turnRecordFilterGroupIntoGqlOperationFilter';
@@ -80,6 +83,29 @@ const hasMatchingRatingScore = ({
   }
 };
 
+const getViewerRelativeDateValue = ({
+  value,
+  timeZone,
+  firstDayOfTheWeek,
+}: {
+  value: string;
+  timeZone: string;
+  firstDayOfTheWeek: FirstDayOfTheWeek;
+}) => {
+  const relativeDateFilter =
+    relativeDateFilterStringifiedSchema.safeParse(value).data;
+
+  if (!isDefined(relativeDateFilter)) {
+    return value;
+  }
+
+  return getRelativeDateFilterStringified({
+    ...relativeDateFilter,
+    timezone: timeZone,
+    firstDayOfTheWeek,
+  });
+};
+
 const buildSelectPageFilterRecordFilters = ({
   fieldMetadataId,
   relationTargetFieldMetadataId,
@@ -126,10 +152,12 @@ export const buildPageFilterRecordFilters = ({
   bindings,
   values,
   timeZone,
+  firstDayOfTheWeek,
 }: {
   bindings: PageFilterBinding[];
   values: PageFilterValue[];
   timeZone: string;
+  firstDayOfTheWeek: FirstDayOfTheWeek;
 }) =>
   bindings.flatMap<Omit<RecordFilter, 'id'>>(
     ({
@@ -179,11 +207,36 @@ export const buildPageFilterRecordFilters = ({
       }
 
       // The phone compiler drops a value without a digit, which would leave the chart unfiltered.
-      if (fieldType === FieldMetadataType.PHONES && !/[0-9]/.test(value)) {
+      const isPhoneValueWithoutDigit =
+        fieldType === FieldMetadataType.PHONES && !/[0-9]/.test(value);
+
+      if (isPhoneValueWithoutDigit && operand === ViewFilterOperand.CONTAINS) {
         return buildMatchNothingRecordFilters({
           fieldMetadataId,
           relationTargetFieldMetadataId,
         });
+      }
+
+      if (
+        isPhoneValueWithoutDigit &&
+        operand === ViewFilterOperand.DOES_NOT_CONTAIN
+      ) {
+        return [];
+      }
+
+      if (operand === ViewFilterOperand.IS_RELATIVE) {
+        return [
+          {
+            fieldMetadataId,
+            relationTargetFieldMetadataId,
+            operand,
+            value: getViewerRelativeDateValue({
+              value,
+              timeZone,
+              firstDayOfTheWeek,
+            }),
+          },
+        ];
       }
 
       if (

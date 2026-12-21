@@ -72,9 +72,7 @@ const fetchCalendarEventTargetPage = async ({
     },
   });
 
-  const connection = queryResult.calendarEventTargets as
-    | ConnectionPage<CalendarEventTargetNode>
-    | undefined;
+  const connection = queryResult.calendarEventTargets;
 
   if (isUndefined(connection)) {
     throw new Error('Pagination query returned no connection');
@@ -94,8 +92,10 @@ const fetchListedCallRecordingsForCalendarEventIds = async ({
 }): Promise<CallRecordingNode[]> => {
   let fetchedCallRecordingCount = 0;
 
-  return fetchAllNodes<CallRecordingNode>(
-    async (afterCursor) => {
+  return fetchAllNodes(
+    async (
+      afterCursor,
+    ): Promise<ConnectionPage<CallRecordingNode> | undefined> => {
       const queryResult = await client.query({
         callRecordings: {
           __args: {
@@ -131,9 +131,7 @@ const fetchListedCallRecordingsForCalendarEventIds = async ({
         },
       });
 
-      const connection = queryResult.callRecordings as
-        | ConnectionPage<CallRecordingNode>
-        | undefined;
+      const connection = queryResult.callRecordings;
 
       fetchedCallRecordingCount += connection?.edges?.length ?? 0;
 
@@ -153,31 +151,33 @@ const fetchVisibleCalendarEventTitles = async ({
   client: QueryClient;
   calendarEventIds: string[];
 }): Promise<CalendarEventTitleNode[]> =>
-  fetchAllNodes<CalendarEventTitleNode>(async (afterCursor) => {
-    const queryResult = await client.query({
-      calendarEvents: {
-        __args: {
-          filter: { id: { in: calendarEventIds } },
-          first: TWENTY_PAGE_SIZE,
-          ...(isUndefined(afterCursor) ? {} : { after: afterCursor }),
-        },
-        pageInfo: {
-          hasNextPage: true,
-          endCursor: true,
-        },
-        edges: {
-          node: {
-            id: true,
-            title: true,
+  fetchAllNodes(
+    async (
+      afterCursor,
+    ): Promise<ConnectionPage<CalendarEventTitleNode> | undefined> => {
+      const queryResult = await client.query({
+        calendarEvents: {
+          __args: {
+            filter: { id: { in: calendarEventIds } },
+            first: TWENTY_PAGE_SIZE,
+            ...(isUndefined(afterCursor) ? {} : { after: afterCursor }),
+          },
+          pageInfo: {
+            hasNextPage: true,
+            endCursor: true,
+          },
+          edges: {
+            node: {
+              id: true,
+              title: true,
+            },
           },
         },
-      },
-    });
+      });
 
-    return queryResult.calendarEvents as
-      | ConnectionPage<CalendarEventTitleNode>
-      | undefined;
-  });
+      return queryResult.calendarEvents;
+    },
+  );
 
 const markSharedCalendarEvents = async ({
   client,

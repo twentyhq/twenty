@@ -7,6 +7,7 @@ import { createServiceAccountKey } from 'src/__tests__/utils/create-service-acco
 import {
   buildDirectMessageEvent,
   buildMentionEvent,
+  buildRemovedFromSpaceEvent,
 } from 'src/__tests__/utils/google-chat-event-fixtures';
 import { stubGoogleChatApi } from 'src/__tests__/utils/stub-google-chat-api';
 import {
@@ -216,6 +217,17 @@ describe('Google Chat events', () => {
       ).toMatchObject({
         workspaceId: 'workspace-7',
       });
+    });
+
+    it('routes the removal of the app from a space to that workspace without posting', async () => {
+      await connectDomain('workspace-7');
+      apiCalls.length = 0;
+
+      const { result, outcome } = await deliver(buildRemovedFromSpaceEvent());
+
+      expect(result).toMatchObject({ workspaceId: 'workspace-7' });
+      expect(outcome).toBe('SPACE_FORGOTTEN');
+      expect(apiCalls).toEqual([]);
     });
 
     it('reads a connect code only in a direct message', async () => {

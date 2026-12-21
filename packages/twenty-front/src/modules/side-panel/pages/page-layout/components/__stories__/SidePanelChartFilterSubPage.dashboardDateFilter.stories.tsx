@@ -251,7 +251,9 @@ export const SwitchToAnotherDashboardFilter: Story = {
 
     const fiscalYearOption = await page.findByText('Fiscal year');
 
-    expect(page.getAllByText('Creation period')).toHaveLength(1);
+    expect(
+      await page.findByRole('button', { name: /^Creation period/ }),
+    ).toBeDisabled();
     expect(page.getAllByText('Reporting period')).toHaveLength(2);
 
     await userEvent.click(fiscalYearOption);

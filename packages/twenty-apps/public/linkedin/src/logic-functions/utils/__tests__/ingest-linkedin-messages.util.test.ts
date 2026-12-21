@@ -152,6 +152,7 @@ const ingest = ({
     counterparts,
     resolveCounterpart: mocks.resolveCounterpart,
     messages,
+    shouldEmitMessageReceivedEvents: true,
   });
 
 const ingestedParticipantPersonIds = () =>

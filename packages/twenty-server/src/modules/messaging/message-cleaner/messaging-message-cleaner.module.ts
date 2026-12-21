@@ -6,7 +6,7 @@ import { MessageChannelEntity } from 'src/engine/metadata-modules/message-channe
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
 import { MessagingCommonModule } from 'src/modules/messaging/common/messaging-common.module';
 import { MatchParticipantModule } from 'src/modules/match-participant/match-participant.module';
-import { MessagingMessageCleanerRemoveOrphansCommand } from 'src/modules/messaging/message-cleaner/commands/messaging-message-clearner-remove-orphans.command';
+import { MessagingMessageCleanerRemoveOrphansCommand } from 'src/modules/messaging/message-cleaner/commands/messaging-message-cleaner-remove-orphans.command';
 import { MessagingResetChannelCommand } from 'src/modules/messaging/message-cleaner/commands/messaging-reset-channel.command';
 import { MessagingConnectedAccountDeletionCleanupJob } from 'src/modules/messaging/message-cleaner/jobs/messaging-connected-account-deletion-cleanup.job';
 import { MessagingMessageChannelDeletionCleanupJob } from 'src/modules/messaging/message-cleaner/jobs/messaging-message-channel-deletion-cleanup.job';

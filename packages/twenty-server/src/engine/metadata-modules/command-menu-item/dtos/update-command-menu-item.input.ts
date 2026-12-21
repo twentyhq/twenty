@@ -6,13 +6,10 @@ import {
   IsIn,
   IsNotEmpty,
   IsNumber,
-  IsObject,
   IsOptional,
   IsString,
   IsUUID,
 } from 'class-validator';
-import GraphQLJSON from 'graphql-type-json';
-import { ConditionalEvaluationNode } from 'twenty-shared/conditional-evaluation';
 
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
 import {
@@ -87,11 +84,6 @@ export class UpdateCommandMenuItemInput {
   @IsOptional()
   @Field(() => [String], { nullable: true })
   hotKeys?: string[];
-
-  @IsObject()
-  @IsOptional()
-  @Field(() => GraphQLJSON, { nullable: true })
-  conditionalAvailability?: ConditionalEvaluationNode | null;
 
   @IsUUID()
   @IsOptional()

@@ -8,7 +8,7 @@ import { themeCssVariables } from 'twenty-ui/theme';
 import { AiChatSkeletonLoader } from '@/ai-chat/components/AiChatSkeletonLoader';
 import { NavigationDrawerInboxChannelsSection } from '@/inbox/components/NavigationDrawerInboxChannelsSection';
 import { NavigationDrawerInboxThreadSection } from '@/inbox/components/NavigationDrawerInboxThreadSection';
-import { NavigationDrawerInboxTriageSection } from '@/inbox/components/NavigationDrawerInboxTriageSection';
+import { NavigationDrawerPersonalInboxLink } from '@/inbox/components/NavigationDrawerPersonalInboxLink';
 import { NavigationDrawerInboxDirectMessagesSection } from '@/inbox/components/NavigationDrawerInboxDirectMessagesSection';
 import { InboxNewDirectMessageButton } from '@/inbox/components/InboxNewDirectMessageButton';
 import { INBOX_RECENT_THREADS_MAX_COUNT } from '@/inbox/constants/InboxRecentThreadsMaxCount';
@@ -71,7 +71,7 @@ export const NavigationDrawerInboxContent = () => {
     <StyledContainer>
       <StyledThreadList>
         <StyledSectionsContainer>
-          <NavigationDrawerInboxTriageSection />
+          <NavigationDrawerPersonalInboxLink />
           <NavigationDrawerInboxChannelsSection />
           {(isNonEmptyArray(directMessages) ||
             isNonEmptyArray(suggestedMembers)) && (

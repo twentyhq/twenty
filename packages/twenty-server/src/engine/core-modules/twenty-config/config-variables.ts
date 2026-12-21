@@ -2879,7 +2879,7 @@ export const validate = (config: Record<string, unknown>): ConfigVariables => {
   const validationWarnings = validateSync(validatedConfig, {
     groups: ['warning'],
   });
-  const logValidatonErrors = (
+  const logValidationErrors = (
     errorCollection: ValidationError[],
     type: 'error' | 'warn',
   ) =>
@@ -2891,11 +2891,11 @@ export const validate = (config: Record<string, unknown>): ConfigVariables => {
     });
 
   if (validationWarnings.length > 0) {
-    logValidatonErrors(validationWarnings, 'warn');
+    logValidationErrors(validationWarnings, 'warn');
   }
 
   if (validationErrors.length > 0) {
-    logValidatonErrors(validationErrors, 'error');
+    logValidationErrors(validationErrors, 'error');
     throw new ConfigVariableException(
       'Config variables validation failed',
       ConfigVariableExceptionCode.VALIDATION_FAILED,

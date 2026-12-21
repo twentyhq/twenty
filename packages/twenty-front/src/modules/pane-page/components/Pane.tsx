@@ -6,10 +6,10 @@ import { WorkspaceRoutes } from '@/app/routing/components/WorkspaceRoutes';
 import { ContextStoreComponentInstanceContext } from '@/context-store/states/contexts/ContextStoreComponentInstanceContext';
 import { PaneNavigatorProvider } from '@/pane-page/components/PaneNavigatorProvider';
 import { PanePageUnavailable } from '@/pane-page/components/PanePageUnavailable';
-import { SPLIT_VIEW_LIST_PANE_WIDTH_CONSTRAINTS } from '@/pane-page/constants/SplitViewListPaneWidthConstraints';
-import { SPLIT_VIEW_LIST_PANE_WIDTH_CSS_VARIABLE } from '@/pane-page/constants/SplitViewListPaneWidthCssVariable';
 import { type PanePosition } from '@/pane-page/types/PanePosition';
 import { setFocusedPanePosition } from '@/pane-page/utils/setFocusedPanePosition';
+
+import '@/pane-page/components/pane-transitions.css';
 
 const StyledPane = styled.div`
   display: flex;
@@ -17,12 +17,24 @@ const StyledPane = styled.div`
   min-height: 0;
   min-width: 0;
 
-  &[data-has-list-pane-width='true'] {
-    flex: 0 0
-      var(
-        ${SPLIT_VIEW_LIST_PANE_WIDTH_CSS_VARIABLE},
-        ${SPLIT_VIEW_LIST_PANE_WIDTH_CONSTRAINTS.default}px
-      );
+  :root:active-view-transition-type(split-view) &[data-pane-position='first'] {
+    view-transition-class: split-pane first-pane;
+    view-transition-name: first-pane;
+  }
+
+  :root:active-view-transition-type(split-view) &[data-pane-position='second'] {
+    view-transition-class: split-pane second-pane;
+    view-transition-name: second-pane;
+  }
+
+  :root:active-view-transition-type(promote-second-pane)
+    &[data-pane-position='first'] {
+    view-transition-name: second-pane;
+  }
+
+  :root:active-view-transition-type(promote-second-pane)
+    &[data-pane-position='second'] {
+    view-transition-name: incoming-pane;
   }
 
   @media print {
@@ -40,14 +52,9 @@ const CONTEXT_STORE_INSTANCE_BY_PANE_POSITION = {
 type PaneProps = {
   panePosition: PanePosition;
   location: Path;
-  hasListPaneWidth?: boolean;
 };
 
-export const Pane = ({
-  panePosition,
-  location,
-  hasListPaneWidth = false,
-}: PaneProps) => {
+export const Pane = ({ panePosition, location }: PaneProps) => {
   const store = useStore();
 
   const focusPane = () => setFocusedPanePosition({ store, panePosition });
@@ -58,7 +65,7 @@ export const Pane = ({
     >
       <PaneNavigatorProvider panePosition={panePosition}>
         <StyledPane
-          data-has-list-pane-width={hasListPaneWidth}
+          data-pane-position={panePosition}
           onPointerDownCapture={focusPane}
           onFocusCapture={focusPane}
         >

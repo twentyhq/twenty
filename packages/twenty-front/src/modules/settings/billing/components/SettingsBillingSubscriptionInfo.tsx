@@ -86,13 +86,13 @@ export const SettingsBillingSubscriptionInfo = ({
 
   const { currentPlan } = useCurrentPlan();
   const { isYearlyPlan, isMonthlyPlan } = useCurrentBillingFlags();
-  const { splitedPhaseItemsInPrices } = useSplitPhaseItemsInPrices();
+  const { splitPhaseItemsInPrices } = useSplitPhaseItemsInPrices();
 
   const { nextBillingPhase } = useNextBillingPhase();
   const { nextPlan } = useNextPlan();
   const { nextInterval } = useNextInterval();
   const nextResourceCreditPrice =
-    splitedPhaseItemsInPrices.nextResourceCreditPrice;
+    splitPhaseItemsInPrices.nextResourceCreditPrice;
   const subscriptionStatus = useSubscriptionStatus();
 
   const currentInterval = currentBillingSubscription.interval;

@@ -4,6 +4,7 @@ import { type InboxMessage } from 'src/logic-functions/types/inbox-message.type'
 import { isNotFoundError } from 'src/logic-functions/utils/is-not-found-error.util';
 
 type SendInboxMessageToEachMemberResult = {
+  threadIdByWorkspaceMemberId: Map<string, string>;
   skippedWorkspaceMemberIds: string[];
   failedSends: { workspaceMemberId: string; error: unknown }[];
 };
@@ -16,16 +17,19 @@ export const sendInboxMessageToEachMember = async ({
   workspaceMemberIds: string[];
   buildMessages: (workspaceMemberId: string) => InboxMessage[];
 }): Promise<SendInboxMessageToEachMemberResult> => {
+  const threadIdByWorkspaceMemberId = new Map<string, string>();
   const skippedWorkspaceMemberIds: string[] = [];
   const failedSends: SendInboxMessageToEachMemberResult['failedSends'] = [];
 
   for (const workspaceMemberId of workspaceMemberIds) {
     for (const message of buildMessages(workspaceMemberId)) {
       try {
-        await sendInboxMessage({
+        const { threadId } = await sendInboxMessage({
           ...message,
           workspaceMemberIds: [workspaceMemberId],
         });
+
+        threadIdByWorkspaceMemberId.set(workspaceMemberId, threadId);
       } catch (error) {
         if (isNotFoundError(error)) {
           skippedWorkspaceMemberIds.push(workspaceMemberId);
@@ -38,5 +42,9 @@ export const sendInboxMessageToEachMember = async ({
     }
   }
 
-  return { skippedWorkspaceMemberIds, failedSends };
+  return {
+    threadIdByWorkspaceMemberId,
+    skippedWorkspaceMemberIds,
+    failedSends,
+  };
 };
