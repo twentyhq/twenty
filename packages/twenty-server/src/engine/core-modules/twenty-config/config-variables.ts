@@ -2151,7 +2151,7 @@ export class ConfigVariables {
   @ConfigVariablesMetadata({
     group: ConfigVariablesGroup.RATE_LIMITING,
     description:
-      'Maximum number of failed password sign-in attempts for a single email address from a single client IP (or IPv6 /64 network) in the rate limiting window. 0 disables this limit.',
+      'Number of failed password sign-in attempts allowed for a single email address from a single client IP (or IPv6 /64 network) before further ones are refused. Refills over the rate limiting window. 0 disables this limit.',
     type: ConfigVariableType.NUMBER,
   })
   @CastToPositiveNumber()
@@ -2160,7 +2160,7 @@ export class ConfigVariables {
   @ConfigVariablesMetadata({
     group: ConfigVariablesGroup.RATE_LIMITING,
     description:
-      'Maximum number of failed password sign-in attempts for a single email address in the rate limiting window, across all client IPs. Keep it well above the per email and IP limit, so that a single client cannot use it up. 0 disables this limit.',
+      'Number of failed password sign-in attempts allowed for a single email address, across all client IPs, before further ones are refused. Refills over the rate limiting window. Keep it well above the per email and IP limit, so that a single client cannot use it up. 0 disables this limit.',
     type: ConfigVariableType.NUMBER,
   })
   @CastToPositiveNumber()
@@ -2169,7 +2169,7 @@ export class ConfigVariables {
   @ConfigVariablesMetadata({
     group: ConfigVariablesGroup.RATE_LIMITING,
     description:
-      'Maximum number of failed password sign-in attempts from a single client IP (or IPv6 /64 network) in the rate limiting window, across all email addresses. 0 disables this limit.',
+      'Number of failed password sign-in attempts allowed from a single client IP (or IPv6 /64 network), across all email addresses, before further ones are refused. Refills over the rate limiting window. 0 disables this limit.',
     type: ConfigVariableType.NUMBER,
   })
   @CastToPositiveNumber()

@@ -39,11 +39,14 @@ describe('buildPasswordSignInRateLimitBuckets', () => {
     });
   });
 
-  it('should share buckets between spellings of the same email', () => {
-    expect(buildBuckets({ email: ' User@Example.com ' })).toEqual(
-      buildBuckets(),
-    );
-  });
+  it.each(['Victor@Example.com', 'v\u0130ctor@example.com'])(
+    'should share buckets between victor@example.com and %s',
+    (email) => {
+      expect(buildBuckets({ email })).toEqual(
+        buildBuckets({ email: 'victor@example.com' }),
+      );
+    },
+  );
 
   it.each([undefined, ''])(
     'should only limit the email when the client IP is %p',

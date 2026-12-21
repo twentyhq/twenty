@@ -304,10 +304,10 @@ export class AuthResolver {
     );
 
     const user =
-      await this.passwordSignInThrottlerService.runPasswordCheckOrThrow({
+      await this.passwordSignInThrottlerService.runSignInAttemptOrThrow({
         email: getLoginTokenFromCredentialsInput.email,
         clientIp: context.req.ip,
-        checkPassword: () =>
+        attemptSignIn: () =>
           this.authService.validateLoginWithPasswordAndJoinWorkspaceIfInvited(
             getLoginTokenFromCredentialsInput,
             workspace,
@@ -333,10 +333,10 @@ export class AuthResolver {
     @Context() context: { req: Request },
   ): Promise<AvailableWorkspacesAndAccessTokensDTO> {
     const user =
-      await this.passwordSignInThrottlerService.runPasswordCheckOrThrow({
+      await this.passwordSignInThrottlerService.runSignInAttemptOrThrow({
         email: userCredentials.email,
         clientIp: context.req.ip,
-        checkPassword: () =>
+        attemptSignIn: () =>
           this.authService.validateLoginWithPassword(userCredentials),
       });
 
@@ -681,10 +681,10 @@ export class AuthResolver {
       }))
     ) {
       const user =
-        await this.passwordSignInThrottlerService.runPasswordCheckOrThrow({
+        await this.passwordSignInThrottlerService.runSignInAttemptOrThrow({
           email: signUpInput.email,
           clientIp: context.req.ip,
-          checkPassword: () =>
+          attemptSignIn: () =>
             this.authService.signUpWithoutJoiningWorkspace({
               newUserPayload: {
                 email: signUpInput.email,
@@ -713,10 +713,10 @@ export class AuthResolver {
     });
 
     const { user, workspace } =
-      await this.passwordSignInThrottlerService.runPasswordCheckOrThrow({
+      await this.passwordSignInThrottlerService.runSignInAttemptOrThrow({
         email: signUpInput.email,
         clientIp: context.req.ip,
-        checkPassword: () =>
+        attemptSignIn: () =>
           this.authService.signInUp({
             userData,
             workspace: currentWorkspace,

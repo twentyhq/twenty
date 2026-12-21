@@ -22,18 +22,18 @@ export class PasswordSignInThrottlerService {
     private readonly twentyConfigService: TwentyConfigService,
   ) {}
 
-  async runPasswordCheckOrThrow<TResult>({
+  async runSignInAttemptOrThrow<TResult>({
     email,
     clientIp,
-    checkPassword,
+    attemptSignIn,
   }: PasswordSignInClient & {
-    checkPassword: () => Promise<TResult>;
+    attemptSignIn: () => Promise<TResult>;
   }): Promise<TResult> {
     const { emailBuckets, ipBuckets } = this.buildBuckets({ email, clientIp });
     const buckets = [...emailBuckets, ...ipBuckets];
 
     if (!isNonEmptyArray(buckets)) {
-      return checkPassword();
+      return attemptSignIn();
     }
 
     const [admittedCount] = await this.throttlerService.tryConsumeTokenBuckets({
@@ -49,7 +49,7 @@ export class PasswordSignInThrottlerService {
       );
     }
 
-    const result = await checkPassword();
+    const result = await attemptSignIn();
 
     await Promise.all(
       buckets.map(({ key, burst }) =>

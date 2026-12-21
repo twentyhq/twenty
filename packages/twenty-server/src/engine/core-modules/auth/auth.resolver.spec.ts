@@ -201,8 +201,8 @@ describe('AuthResolver', () => {
         {
           provide: PasswordSignInThrottlerService,
           useValue: {
-            runPasswordCheckOrThrow: jest.fn(({ checkPassword }) =>
-              checkPassword(),
+            runSignInAttemptOrThrow: jest.fn(({ attemptSignIn }) =>
+              attemptSignIn(),
             ),
           },
         },

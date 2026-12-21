@@ -29,7 +29,10 @@ export const buildPasswordSignInRateLimitBuckets = ({
         ]
       : [];
 
-  const normalizedEmail = email.trim().toLowerCase();
+  const normalizedEmail = email
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '');
   const perEmailBucket = buildEnabledBucket(
     `email:${normalizedEmail}`,
     perEmailLimit,

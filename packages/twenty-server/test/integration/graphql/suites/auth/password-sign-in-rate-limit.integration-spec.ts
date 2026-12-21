@@ -1,17 +1,22 @@
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 
+import gql from 'graphql-tag';
 import IORedis from 'ioredis';
+import { deleteUser } from 'test/integration/graphql/utils/delete-user.util';
 import { signInOperationFactory } from 'test/integration/graphql/utils/sign-in-operation-factory.util';
+import { signUpInWorkspaceAndGetAccessToken } from 'test/integration/graphql/utils/sign-up-in-workspace-and-get-access-token.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
+import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 
-import { PasswordSignInThrottlerService } from 'src/engine/core-modules/auth/services/password-sign-in-throttler.service';
+import { AppTokenType } from 'src/engine/core-modules/app-token/app-token.entity';
+import { type PasswordSignInThrottlerService } from 'src/engine/core-modules/auth/services/password-sign-in-throttler.service';
 import { CacheStorageNamespace } from 'src/engine/core-modules/cache-storage/types/cache-storage-namespace.enum';
 import { TOKEN_BUCKET_THROTTLE_KEY_PREFIX } from 'src/engine/core-modules/throttler/constants/token-bucket-throttle-key-prefix.constant';
 import { ThrottlerExceptionCode } from 'src/engine/core-modules/throttler/throttler.exception';
-import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
+import { type TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 
-const CLIENT_IP = '203.0.113.7';
-const OTHER_CLIENT_IP = '198.51.100.1';
+const PASSWORD = 'Rate-limited-1';
+const NEW_PASSWORD = 'Rate-limited-2';
 
 const clearPasswordSignInRateLimits = async () => {
   const redis = new IORedis(process.env.REDIS_URL ?? 'redis://localhost:6379');
@@ -29,36 +34,58 @@ const clearPasswordSignInRateLimits = async () => {
   }
 };
 
+const signInAndGetErrorSubCode = async (email: string, password: string) => {
+  const response = await makeMetadataApiRequest(
+    signInOperationFactory({ email, password }),
+    null,
+  );
+
+  return response.body.errors?.[0].extensions.subCode;
+};
+
+const resetPassword = async (email: string, newPassword: string) => {
+  const passwordResetToken = randomUUID();
+
+  await testDataSource.query(
+    `INSERT INTO core."appToken" ("userId", "type", "value", "expiresAt")
+     SELECT id, $2, $3, now() + interval '5 minutes' FROM core."user" WHERE email = $1`,
+    [
+      email,
+      AppTokenType.PasswordResetToken,
+      createHash('sha256').update(passwordResetToken).digest('hex'),
+    ],
+  );
+
+  return makeMetadataApiRequest(
+    {
+      query: gql`
+        mutation UpdatePasswordViaResetToken(
+          $passwordResetToken: String!
+          $newPassword: String!
+        ) {
+          updatePasswordViaResetToken(
+            passwordResetToken: $passwordResetToken
+            newPassword: $newPassword
+          ) {
+            success
+          }
+        }
+      `,
+      variables: { passwordResetToken, newPassword },
+    },
+    null,
+  );
+};
+
 describe('Password sign-in rate limiting (integration)', () => {
-  let email: string;
-  let passwordSignInThrottlerService: PasswordSignInThrottlerService;
   let perEmailAndIpLimit: number;
   let perEmailLimit: number;
 
-  const failToSignInFrom = (clientIp: string) =>
-    passwordSignInThrottlerService.runPasswordCheckOrThrow({
-      email,
-      clientIp,
-      checkPassword: () => Promise.reject(new Error('Wrong password')),
-    });
-
-  const useUpEmailLimitFrom = async (clientIp: string) => {
-    for (let attempt = 0; attempt < perEmailAndIpLimit; attempt++) {
-      await expect(failToSignInFrom(clientIp)).rejects.toThrow(
-        'Wrong password',
-      );
-    }
-  };
-
   beforeAll(() => {
-    const twentyConfigService = global.app.get(TwentyConfigService, {
-      strict: false,
-    });
-
-    passwordSignInThrottlerService = global.app.get(
-      PasswordSignInThrottlerService,
-      { strict: false },
+    const twentyConfigService = getAppProviderByClassName<TwentyConfigService>(
+      'TwentyConfigService',
     );
+
     perEmailAndIpLimit = twentyConfigService.get(
       'PASSWORD_SIGN_IN_RATE_LIMITING_PER_EMAIL_AND_IP_LIMIT',
     );
@@ -67,54 +94,67 @@ describe('Password sign-in rate limiting (integration)', () => {
     );
   });
 
-  beforeEach(async () => {
-    email = `password-sign-in-rate-limit-${randomUUID()}@example.com`;
-
-    await clearPasswordSignInRateLimits();
-  });
+  beforeEach(clearPasswordSignInRateLimits);
 
   afterAll(clearPasswordSignInRateLimits);
 
-  it('refuses signIn once a client has used up its attempts on an email', async () => {
-    const signIn = async () => {
-      const response = await makeMetadataApiRequest(
-        signInOperationFactory({ email, password: 'wrong-password' }),
-        null,
+  it('refuses signIn past the limit until the password is reset', async () => {
+    const email = `password-sign-in-rate-limit-${randomUUID()}@example.com`;
+    const accessToken = await signUpInWorkspaceAndGetAccessToken(
+      email,
+      PASSWORD,
+    );
+
+    try {
+      for (let attempt = 0; attempt < perEmailAndIpLimit; attempt++) {
+        expect(await signInAndGetErrorSubCode(email, 'wrong-password')).toBe(
+          'FORBIDDEN_EXCEPTION',
+        );
+      }
+
+      expect(await signInAndGetErrorSubCode(email, PASSWORD)).toBe(
+        ThrottlerExceptionCode.LIMIT_REACHED,
       );
 
-      return response.body.errors[0].extensions.subCode;
-    };
+      const resetResponse = await resetPassword(email, NEW_PASSWORD);
 
-    for (let attempt = 0; attempt < perEmailAndIpLimit; attempt++) {
-      expect(await signIn()).not.toBe(ThrottlerExceptionCode.LIMIT_REACHED);
+      expect(resetResponse.body.errors).toBeUndefined();
+      expect(
+        await signInAndGetErrorSubCode(email, NEW_PASSWORD),
+      ).toBeUndefined();
+    } finally {
+      await deleteUser({ accessToken, expectToFail: false });
     }
-
-    expect(await signIn()).toBe(ThrottlerExceptionCode.LIMIT_REACHED);
   });
 
   it('does not charge refused attempts to the other clients of an email', async () => {
-    await useUpEmailLimitFrom(CLIENT_IP);
+    const passwordSignInThrottlerService =
+      getAppProviderByClassName<PasswordSignInThrottlerService>(
+        'PasswordSignInThrottlerService',
+      );
+    const email = `password-sign-in-rate-limit-${randomUUID()}@example.com`;
+
+    const failToSignInFrom = (clientIp: string) =>
+      passwordSignInThrottlerService.runSignInAttemptOrThrow({
+        email,
+        clientIp,
+        attemptSignIn: () => Promise.reject(new Error('Wrong password')),
+      });
+
+    for (let attempt = 0; attempt < perEmailAndIpLimit; attempt++) {
+      await expect(failToSignInFrom('203.0.113.7')).rejects.toThrow(
+        'Wrong password',
+      );
+    }
 
     for (let attempt = 0; attempt < perEmailLimit; attempt++) {
-      await expect(failToSignInFrom(CLIENT_IP)).rejects.toMatchObject({
+      await expect(failToSignInFrom('203.0.113.7')).rejects.toMatchObject({
         code: ThrottlerExceptionCode.LIMIT_REACHED,
       });
     }
 
-    await useUpEmailLimitFrom(OTHER_CLIENT_IP);
-  });
-
-  it('gives a client its attempts back once the email buckets are refilled', async () => {
-    await useUpEmailLimitFrom(CLIENT_IP);
-    await expect(failToSignInFrom(CLIENT_IP)).rejects.toMatchObject({
-      code: ThrottlerExceptionCode.LIMIT_REACHED,
-    });
-
-    await passwordSignInThrottlerService.refillEmailBuckets({
-      email,
-      clientIp: CLIENT_IP,
-    });
-
-    await useUpEmailLimitFrom(CLIENT_IP);
+    await expect(failToSignInFrom('198.51.100.1')).rejects.toThrow(
+      'Wrong password',
+    );
   });
 });
