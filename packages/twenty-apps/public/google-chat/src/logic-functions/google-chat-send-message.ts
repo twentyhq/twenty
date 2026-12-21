@@ -1,12 +1,13 @@
 import { isNonEmptyString } from '@sniptt/guards';
 import { defineLogicFunction } from 'twenty-sdk/define';
-import { jsonSchemaToInputSchema } from 'twenty-sdk/logic-function';
+import { jsonSchemaToInputSchema, kv } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
 import { GOOGLE_CHAT_SEND_MESSAGE_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { googleChatSendMessageInputSchema } from 'src/logic-functions/schemas/google-chat-send-message-input.schema';
 import { type GoogleChatSendMessageInput } from 'src/logic-functions/types/google-chat-send-message-input.type';
 import { type GoogleChatSendMessageResult } from 'src/logic-functions/types/google-chat-send-message-result.type';
+import { buildGoogleChatSentMessageKvKey } from 'src/logic-functions/utils/build-google-chat-sent-message-kv-key';
 import { createGoogleChatMessage } from 'src/logic-functions/utils/create-google-chat-message';
 import { findGoogleChatKnownSpace } from 'src/logic-functions/utils/find-google-chat-known-space';
 import { getGoogleChatAccessTokenOrThrow } from 'src/logic-functions/utils/get-google-chat-access-token-or-throw';
@@ -47,6 +48,18 @@ export const googleChatSendMessageHandler = async ({
       },
       text: messageText,
     });
+
+    if (isNonEmptyString(message.name)) {
+      // Not fatal: the message is already posted, and failing here would make a retry post it twice
+      await kv
+        .set(buildGoogleChatSentMessageKvKey(message.name), true)
+        .catch((error: unknown) =>
+          console.warn(
+            '[google-chat] could not record the sent message',
+            error,
+          ),
+        );
+    }
 
     return {
       success: true,
