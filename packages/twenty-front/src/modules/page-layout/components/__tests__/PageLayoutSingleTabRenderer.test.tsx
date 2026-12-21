@@ -130,7 +130,7 @@ describe('PageLayoutSingleTabRenderer', () => {
     const { rerender } = render(renderForRecord('source-record'));
 
     expect(screen.getByText('company: source-record')).toBeVisible();
-    expect(screen.getByText('Created 2 days ago')).toBeVisible();
+    expect(screen.getByText('2d ago')).toBeVisible();
     expect(screen.getByText('Rendered tab: fields-tab')).toBeVisible();
 
     rerender(renderForRecord('merge-preview'));
@@ -139,8 +139,8 @@ describe('PageLayoutSingleTabRenderer', () => {
       screen.queryByText('company: source-record'),
     ).not.toBeInTheDocument();
     expect(screen.getByText('company: merge-preview')).toBeVisible();
-    expect(screen.getByText('Created 1 day ago')).toBeVisible();
-    expect(screen.queryByText('Created 2 days ago')).not.toBeInTheDocument();
+    expect(screen.getByText('1d ago')).toBeVisible();
+    expect(screen.queryByText('2d ago')).not.toBeInTheDocument();
     expect(screen.getByText('Rendered tab: fields-tab')).toBeVisible();
 
     rerender(renderForRecord('preview-without-created-at'));
@@ -148,7 +148,7 @@ describe('PageLayoutSingleTabRenderer', () => {
     expect(
       screen.getByText('company: preview-without-created-at'),
     ).toBeVisible();
-    expect(screen.queryByText(/^Created /)).not.toBeInTheDocument();
+    expect(screen.queryByText(/ago$/)).not.toBeInTheDocument();
     expect(screen.getByText('Rendered tab: fields-tab')).toBeVisible();
   });
 });

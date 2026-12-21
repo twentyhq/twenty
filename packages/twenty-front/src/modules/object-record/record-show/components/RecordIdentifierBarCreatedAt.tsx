@@ -1,18 +1,15 @@
+import { dateLocaleState } from '@/localization/states/dateLocaleState';
+import { formatCompactRelativeTime } from '@/localization/utils/formatCompactRelativeTime';
 import { recordStoreFamilySelector } from '@/object-record/record-store/states/selectors/recordStoreFamilySelector';
 import { StyledHeaderIdentifierLabel } from '@/ui/layout/page/components/StyledHeaderIdentifierLabel';
 import { TooltipDelay } from '@/ui/layout/tooltip/constants/TooltipDelay';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { styled } from '@linaria/react';
-import { Trans } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { useId } from 'react';
 import { Tooltip } from 'twenty-ui/primitives/surfaces';
-import { dateLocaleState } from '@/localization/states/dateLocaleState';
-import {
-  beautifyExactDateTime,
-  beautifyPastDateRelativeToNow,
-} from '~/utils/date-utils';
+import { beautifyExactDateTime } from '~/utils/date-utils';
 
 const StyledCreatedAt = styled(StyledHeaderIdentifierLabel)`
   cursor: pointer;
@@ -37,10 +34,6 @@ export const RecordIdentifierBarCreatedAt = ({
   }
 
   const createdAtElementId = `record-identifier-bar-created-at-${instanceId}`;
-  const beautifiedCreatedAt = beautifyPastDateRelativeToNow(
-    recordCreatedAt,
-    localeCatalog,
-  );
 
   return (
     <Tooltip
@@ -49,7 +42,10 @@ export const RecordIdentifierBarCreatedAt = ({
       side="left"
     >
       <StyledCreatedAt id={createdAtElementId}>
-        <Trans>Created {beautifiedCreatedAt}</Trans>
+        {formatCompactRelativeTime({
+          isoDate: recordCreatedAt,
+          locale: localeCatalog.code,
+        })}
       </StyledCreatedAt>
     </Tooltip>
   );
