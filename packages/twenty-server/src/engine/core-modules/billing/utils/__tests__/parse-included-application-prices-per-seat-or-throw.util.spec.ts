@@ -39,6 +39,10 @@ describe('parseIncludedApplicationPricesPerSeatOrThrow', () => {
 
   it.each([
     ['malformed JSON', '{'],
+    [
+      'several JSON values',
+      `{}, ${JSON.stringify({ [PRICE_UNIVERSAL_IDENTIFIER]: 1 })}`,
+    ],
     ['a list', JSON.stringify([PRICE_UNIVERSAL_IDENTIFIER])],
     ['a key that is not a UUID', JSON.stringify({ linkedin: 1 })],
     [

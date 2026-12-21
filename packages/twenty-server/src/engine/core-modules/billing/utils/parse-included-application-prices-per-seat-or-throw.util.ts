@@ -1,7 +1,7 @@
 /* @license Enterprise */
 
 import { isNonEmptyString } from '@sniptt/guards';
-import { isValidUuid, parseJson } from 'twenty-shared/utils';
+import { isValidUuid } from 'twenty-shared/utils';
 import { z } from 'zod';
 
 import {
@@ -10,10 +10,22 @@ import {
 } from 'src/engine/core-modules/billing/billing.exception';
 import { type BillingProductEntity } from 'src/engine/core-modules/billing/entities/billing-product.entity';
 
-const includedApplicationPricesPerSeatSchema = z.record(
-  z.string().refine(isValidUuid),
-  z.number().int().positive(),
-);
+const includedApplicationPricesPerSeatSchema = z
+  .string()
+  .transform((value, context) => {
+    try {
+      return JSON.parse(value);
+    } catch {
+      context.issues.push({
+        code: 'custom',
+        message: 'Invalid JSON',
+        input: value,
+      });
+
+      return z.NEVER;
+    }
+  })
+  .pipe(z.record(z.string().refine(isValidUuid), z.number().int().positive()));
 
 export const parseIncludedApplicationPricesPerSeatOrThrow = ({
   stripeProductId,
@@ -29,7 +41,7 @@ export const parseIncludedApplicationPricesPerSeatOrThrow = ({
   }
 
   const parsed = includedApplicationPricesPerSeatSchema.safeParse(
-    parseJson(includedApplicationPricesPerSeat),
+    includedApplicationPricesPerSeat,
   );
 
   if (!parsed.success) {
