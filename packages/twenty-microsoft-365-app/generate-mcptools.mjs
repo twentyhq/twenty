@@ -53,21 +53,36 @@ const initialized = await callMcp({
   },
 });
 
-const { body } = await callMcp({
-  method: 'tools/list',
-  params: {},
-  sessionId: initialized.sessionId,
-});
+const listedTools = [];
+let cursor;
 
-const tools = body.result.tools.map(({ name, description, inputSchema }) => ({
+do {
+  const { body } = await callMcp({
+    method: 'tools/list',
+    params: cursor ? { cursor } : {},
+    sessionId: initialized.sessionId,
+  });
+
+  listedTools.push(...body.result.tools);
+  cursor = body.result.nextCursor;
+} while (cursor);
+
+const tools = listedTools.map(({ name, description, inputSchema }) => ({
   name,
   description,
   inputSchema,
 }));
 
-writeFileSync(
-  new URL('./mcptools.json', import.meta.url),
-  `${JSON.stringify({ tools }, null, 2).replace(/[^\x00-\x7F]/g, '')}\n`,
-);
+const output = `${JSON.stringify({ tools }, null, 2)}\n`;
+const nonAsciiCharacters = output.match(/[^\x00-\x7F]/g);
+
+if (nonAsciiCharacters) {
+  console.error(
+    `Microsoft requires ASCII only; found ${[...new Set(nonAsciiCharacters)].join(' ')}. Fix the tool descriptions first.`,
+  );
+  process.exit(1);
+}
+
+writeFileSync(new URL('./mcptools.json', import.meta.url), output);
 
 console.log(`Wrote ${tools.length} tools to mcptools.json`);

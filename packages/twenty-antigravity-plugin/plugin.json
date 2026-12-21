@@ -3,7 +3,7 @@
   "name": "twenty",
   "displayName": "Twenty",
   "version": "1.0.0",
-  "description": "Read and update your Twenty CRM: companies, people, opportunities, tasks, notes and custom objects.",
+  "description": "Search, create and update your Twenty CRM from Antigravity: companies, people, opportunities, tasks, notes and custom objects, with your own permissions.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
     "Show my open opportunities closing this month, grouped by stage",
@@ -14,7 +14,7 @@
     "name": "Twenty",
     "url": "https://twenty.com"
   },
-  "homepage": "https://docs.twenty.com/user-guide/ai/mcp",
+  "homepage": "https://docs.twenty.com/user-guide/ai/capabilities/mcp",
   "repository": "https://github.com/twentyhq/twenty",
   "license": "AGPL-3.0",
   "keywords": ["crm", "sales", "contacts", "companies", "opportunities", "twenty"]

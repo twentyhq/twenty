@@ -34,7 +34,7 @@ agy mcp add --type http twenty https://<your-twenty-host>/mcp
 
 ## Links
 
-- [Twenty MCP documentation](https://docs.twenty.com/user-guide/ai/mcp)
+- [Twenty MCP documentation](https://docs.twenty.com/user-guide/ai/capabilities/mcp)
 - [Twenty on GitHub](https://github.com/twentyhq/twenty)
 - [Privacy policy](https://twenty.com/privacy-policy)
 - [Terms of service](https://twenty.com/terms)
