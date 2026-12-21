@@ -25,7 +25,7 @@ import { initializeNewAiChatStory } from '@/inbox/testing/initializeNewAiChatSto
 import { hasRequestedWorkspaceSetupChatState } from '@/onboarding/states/hasRequestedWorkspaceSetupChatState';
 import { isWorkspaceSetupChatActiveState } from '@/ai-chat/states/isWorkspaceSetupChatActiveState';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
-import { AiChatNewThreadPageContent } from '@/ai-chat/instance/components/AiChatNewThreadPageContent';
+import { InboxNewThreadPageContent } from '@/inbox/components/InboxNewThreadPageContent';
 import { MemoryRouterDecorator } from '~/testing/decorators/MemoryRouterDecorator';
 import { ChatObjectMetadataDecorator } from '~/testing/decorators/ChatObjectMetadataDecorator';
 import { ObjectMetadataItemsDecorator } from '~/testing/decorators/ObjectMetadataItemsDecorator';
@@ -45,7 +45,7 @@ const StyledPageChat = styled.div`
 const NewChatStory = () => (
   <StyledPageChat>
     <Suspense fallback={null}>
-      <AiChatNewThreadPageContent showInformationBanner={false} />
+      <InboxNewThreadPageContent showInformationBanner={false} />
     </Suspense>
   </StyledPageChat>
 );

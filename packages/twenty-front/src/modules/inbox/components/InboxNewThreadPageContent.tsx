@@ -1,11 +1,13 @@
 import { styled } from '@linaria/react';
 import { type ReactNode, useId } from 'react';
 
+import { AI_CHAT_SURFACE } from '@/ai-chat/constants/AiChatSurface';
+import { useSelectAiChatThread } from '@/ai-chat/hooks/useSelectAiChatThread';
+import { useSelectAiChatThreadFromNewChat } from '@/ai-chat/hooks/useSelectAiChatThreadFromNewChat';
 import { AiChatNewThreadPageHeader } from '@/ai-chat/instance/components/AiChatNewThreadPageHeader';
 import { AiChatSurfaceView } from '@/ai-chat/instance/components/AiChatSurfaceView';
-import { AI_CHAT_SURFACE } from '@/ai-chat/constants/AiChatSurface';
-import { useSelectAiChatThreadFromNewChat } from '@/ai-chat/hooks/useSelectAiChatThreadFromNewChat';
 import { newAiChatThreadIdState } from '@/ai-chat/states/newAiChatThreadIdState';
+import { useInboxThreadChange } from '@/inbox/hooks/useInboxThreadChange';
 import { PageCardLayout } from '@/ui/layout/page/components/PageCardLayout';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 
@@ -19,23 +21,26 @@ const StyledChatContainer = styled.div`
   width: 100%;
 `;
 
-type AiChatNewThreadPageContentProps = {
-  onThreadCreated?: (threadId: string) => void;
+type InboxNewThreadPageContentProps = {
   headerIcon?: ReactNode;
   headerActions?: ReactNode;
   showInformationBanner?: boolean;
 };
 
-export const AiChatNewThreadPageContent = ({
-  onThreadCreated,
+export const InboxNewThreadPageContent = ({
   headerIcon,
   headerActions,
   showInformationBanner = true,
-}: AiChatNewThreadPageContentProps) => {
+}: InboxNewThreadPageContentProps) => {
   const instanceId = useId();
   const newAiChatThreadId = useAtomStateValue(newAiChatThreadIdState);
+  const { selectAiChatThread } = useSelectAiChatThread();
+  const { handleThreadChange } = useInboxThreadChange({
+    onChatThreadChange: selectAiChatThread,
+    shouldReplace: true,
+  });
   const { selectAiChatThreadFromNewChat } =
-    useSelectAiChatThreadFromNewChat(onThreadCreated);
+    useSelectAiChatThreadFromNewChat(handleThreadChange);
 
   return (
     <PageCardLayout

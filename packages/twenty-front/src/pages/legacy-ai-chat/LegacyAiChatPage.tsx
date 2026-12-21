@@ -5,7 +5,7 @@ import { useIsMobile } from 'twenty-ui/utilities';
 import { AiChatCloseButton } from '@/ai-chat/components/AiChatCloseButton';
 import { NavigatePreservingSearchAndHash } from '@/app/routing/components/NavigatePreservingSearchAndHash';
 import { useLegacyAiChatInboxRedirectPath } from '@/legacy-ai-chat/hooks/useLegacyAiChatInboxRedirectPath';
-import { AiChatNewThreadPageContent } from '@/ai-chat/instance/components/AiChatNewThreadPageContent';
+import { InboxNewThreadPageContent } from '@/inbox/components/InboxNewThreadPageContent';
 import { AiChatThreadPageContent } from '@/ai-chat/instance/components/AiChatThreadPageContent';
 
 export const LegacyAiChatPage = () => {
@@ -18,7 +18,7 @@ export const LegacyAiChatPage = () => {
   }
 
   if (!isDefined(threadId) || !isValidUuid(threadId)) {
-    return <AiChatNewThreadPageContent />;
+    return <InboxNewThreadPageContent />;
   }
 
   return (

@@ -20,8 +20,6 @@ import { InboxThreadPagination } from '@/inbox/components/InboxThreadPagination'
 import { INBOX_LIST_PANE_WIDTH } from '@/inbox/constants/InboxListPaneWidth';
 import { AI_CHAT_NEW_THREAD_PATH_SEGMENT } from '@/ai-chat/constants/AiChatNewThreadPathSegment';
 import { useInboxRecordSelectionInstanceId } from '@/inbox/hooks/useInboxRecordSelectionInstanceId';
-import { useSelectAiChatThread } from '@/ai-chat/hooks/useSelectAiChatThread';
-import { useInboxThreadChange } from '@/inbox/hooks/useInboxThreadChange';
 import { useInboxThreadListKeyboardNavigation } from '@/inbox/hooks/useInboxThreadListKeyboardNavigation';
 import { useIsInboxShowingDirectMessage } from '@/inbox/hooks/useIsInboxShowingDirectMessage';
 import { useIsInboxSplitView } from '@/inbox/hooks/useIsInboxSplitView';
@@ -41,7 +39,7 @@ import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomState
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { FeatureFlagKey } from '~/generated-metadata/graphql';
 import { useNavigateToInboxThread } from '@/inbox/hooks/useNavigateToInboxThread';
-import { AiChatNewThreadPageContent } from '@/ai-chat/instance/components/AiChatNewThreadPageContent';
+import { InboxNewThreadPageContent } from '@/inbox/components/InboxNewThreadPageContent';
 import { InboxThreadPageContent } from '@/inbox/components/InboxThreadPageContent';
 import { InboxNewThreadListToggle } from '@/inbox/components/InboxNewThreadListToggle';
 
@@ -94,11 +92,6 @@ const InboxPageContent = () => {
   const threadListContainerRef = useRef<HTMLDivElement>(null);
 
   const { navigateToInboxThread } = useNavigateToInboxThread();
-  const { selectAiChatThread } = useSelectAiChatThread();
-  const { handleThreadChange } = useInboxThreadChange({
-    onChatThreadChange: selectAiChatThread,
-    shouldReplace: true,
-  });
   const selectThread = (nextThreadId: string | null) =>
     navigateToInboxThread({ threadId: nextThreadId });
 
@@ -197,8 +190,7 @@ const InboxPageContent = () => {
           {(isNewThreadShown || isThreadShown) && (
             <InboxConversationPane isSplitView={isSplitLayout}>
               {isNewThreadShown && (
-                <AiChatNewThreadPageContent
-                  onThreadCreated={handleThreadChange}
+                <InboxNewThreadPageContent
                   headerIcon={<InboxNewThreadListToggle />}
                   showInformationBanner={!isSplitView}
                   headerActions={isMobile ? backToInboxButton : undefined}
