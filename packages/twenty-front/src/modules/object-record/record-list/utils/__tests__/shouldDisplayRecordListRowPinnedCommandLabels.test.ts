@@ -7,6 +7,7 @@ describe('shouldDisplayRecordListRowPinnedCommandLabels', () => {
     expect(
       shouldDisplayRecordListRowPinnedCommandLabels({
         rowWidth: 356,
+        isCompact: true,
         pinnedCommandLabels,
       }),
     ).toBe(true);
@@ -16,6 +17,17 @@ describe('shouldDisplayRecordListRowPinnedCommandLabels', () => {
     expect(
       shouldDisplayRecordListRowPinnedCommandLabels({
         rowWidth: 355,
+        isCompact: true,
+        pinnedCommandLabels,
+      }),
+    ).toBe(false);
+  });
+
+  it('reserves the avatar column beside the title in split view', () => {
+    expect(
+      shouldDisplayRecordListRowPinnedCommandLabels({
+        rowWidth: 400,
+        isCompact: false,
         pinnedCommandLabels,
       }),
     ).toBe(false);

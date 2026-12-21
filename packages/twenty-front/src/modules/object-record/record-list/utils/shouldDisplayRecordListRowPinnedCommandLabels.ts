@@ -1,7 +1,6 @@
 import { RECORD_LIST_ROW_LABEL_IDENTIFIER_WIDTH } from '@/object-record/record-list/constants/RecordListRowLabelIdentifierWidth';
+import { RECORD_LIST_ROW_LAYOUT } from '@/object-record/record-list/constants/RecordListRowLayout';
 
-const ROW_HORIZONTAL_PADDING_WIDTH = 12;
-const ROW_ITEM_GAP_WIDTH = 12;
 const COMMAND_BUTTON_GAP_WIDTH = 4;
 const COMMAND_BUTTON_WIDTH_WITHOUT_LABEL = 41;
 const COMMAND_BUTTON_LABEL_CHARACTER_WIDTH = 7;
@@ -9,9 +8,11 @@ const COMMAND_BUTTON_LABEL_CHARACTER_WIDTH = 7;
 export const shouldDisplayRecordListRowPinnedCommandLabels = ({
   rowWidth,
   pinnedCommandLabels,
+  isCompact,
 }: {
   rowWidth: number;
   pinnedCommandLabels: string[];
+  isCompact: boolean;
 }): boolean => {
   const widthNeededToDisplayLabelledCommands =
     pinnedCommandLabels.reduce(
@@ -23,11 +24,15 @@ export const shouldDisplayRecordListRowPinnedCommandLabels = ({
     ) +
     Math.max(pinnedCommandLabels.length - 1, 0) * COMMAND_BUTTON_GAP_WIDTH;
 
+  const { paddingInline, columnGap, avatarColumnWidth } = isCompact
+    ? RECORD_LIST_ROW_LAYOUT.compact
+    : RECORD_LIST_ROW_LAYOUT.twoLine;
   const widthAvailableBesideLabelIdentifier =
     rowWidth -
-    ROW_HORIZONTAL_PADDING_WIDTH -
+    2 * paddingInline -
     RECORD_LIST_ROW_LABEL_IDENTIFIER_WIDTH -
-    ROW_ITEM_GAP_WIDTH;
+    columnGap -
+    (isCompact ? 0 : avatarColumnWidth + columnGap);
 
   return (
     widthNeededToDisplayLabelledCommands <= widthAvailableBesideLabelIdentifier

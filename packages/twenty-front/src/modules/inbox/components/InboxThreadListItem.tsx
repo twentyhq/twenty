@@ -4,12 +4,12 @@ import { type MouseEvent, useId } from 'react';
 import { useLingui } from '@lingui/react/macro';
 import { Key } from 'ts-key-enum';
 import { isDefined } from 'twenty-shared/utils';
+import { Avatar } from 'twenty-ui/primitives/data-display';
 import { themeCssVariables } from 'twenty-ui/theme';
 import { useIsMobile } from 'twenty-ui/utilities';
 
 import { InboxThreadActionsDropdown } from '@/inbox/components/InboxThreadActionsDropdown';
 import { AiChatThreadActivityTime } from '@/ai-chat/threads/components/AiChatThreadActivityTime';
-import { AiChatThreadAvatar } from '@/ai-chat/threads/components/AiChatThreadAvatar';
 import { InboxThreadChannelIcon } from '@/inbox/components/InboxThreadChannelIcon';
 import { AiChatThreadRow } from '@/ai-chat/threads/components/AiChatThreadRow';
 import { AiChatThreadSubtitle } from '@/ai-chat/threads/components/AiChatThreadSubtitle';
@@ -63,10 +63,7 @@ export const InboxThreadListItem = ({
   onDetach,
 }: InboxThreadListItemProps) => {
   const { t } = useLingui();
-  const displayLabel = useAiChatThreadDisplayLabel({
-    thread,
-    fallbackLabel: t`Untitled`,
-  });
+  const displayLabel = useAiChatThreadDisplayLabel({ thread });
   const {
     isRenaming,
     draftTitle,
@@ -124,7 +121,12 @@ export const InboxThreadListItem = ({
           : undefined
       }
       avatar={
-        <AiChatThreadAvatar thread={thread} size={isCompact ? 'md' : 'lg'} />
+        <Avatar
+          name={displayLabel}
+          colorSeed={thread.id}
+          size={isCompact ? 'md' : 'lg'}
+          shape="circle"
+        />
       }
       title={
         isRenaming ? (
@@ -154,7 +156,7 @@ export const InboxThreadListItem = ({
             aria-label={t`Rename chat`}
           />
         ) : (
-          <AiChatThreadTitle thread={thread} />
+          <AiChatThreadTitle thread={thread} displayLabel={displayLabel} />
         )
       }
       activityTime={
