@@ -264,6 +264,23 @@ describe('getEmptyRecordGqlOperationFilter', () => {
       expect(result).toHaveProperty('or');
     });
 
+    it('should only check the name for ICON type', () => {
+      const result = getEmptyRecordGqlOperationFilter(
+        makeParams(FieldMetadataType.ICON),
+      );
+
+      expect(result).toEqual({
+        and: [
+          {
+            or: [
+              { testField: { name: { is: 'NULL' } } },
+              { testField: { name: { ilike: '' } } },
+            ],
+          },
+        ],
+      });
+    });
+
     it('should handle PHONES type without subfield', () => {
       const result = getEmptyRecordGqlOperationFilter(
         makeParams(FieldMetadataType.PHONES),

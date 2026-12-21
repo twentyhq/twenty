@@ -234,6 +234,22 @@ export const convertObjectMetadataToSchemaProperties = ({
           },
         };
         break;
+      case FieldMetadataType.ICON:
+        itemProperty = {
+          type: 'object',
+          properties: {
+            name: {
+              type: 'string',
+            },
+            color: {
+              type: 'string',
+            },
+            backgroundColor: {
+              type: 'string',
+            },
+          },
+        };
+        break;
       case FieldMetadataType.ADDRESS:
         itemProperty = {
           type: 'object',

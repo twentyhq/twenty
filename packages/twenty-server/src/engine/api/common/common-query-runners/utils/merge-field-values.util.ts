@@ -2,6 +2,7 @@ import {
   FieldMetadataType,
   type CurrencyMetadata,
   type EmailsMetadata,
+  type IconMetadata,
   type LinksMetadata,
   type PhonesMetadata,
   type RelationType,
@@ -62,6 +63,13 @@ export const mergeFieldValues = (
         recordsWithValues as { value: CurrencyMetadata; recordId: string }[],
         priorityRecordId,
         (value) => hasRecordFieldValue(value.amountMicros),
+      );
+
+    case FieldMetadataType.ICON:
+      return defaultMergeFieldValue(
+        recordsWithValues as { value: IconMetadata; recordId: string }[],
+        priorityRecordId,
+        (value) => hasRecordFieldValue(value.name),
       );
 
     case FieldMetadataType.RICH_TEXT:

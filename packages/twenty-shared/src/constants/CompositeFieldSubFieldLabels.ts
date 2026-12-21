@@ -53,4 +53,9 @@ export const COMPOSITE_FIELD_SUB_FIELD_LABELS: {
     markdown: 'Markdown',
     tiptap: 'TipTap',
   },
+  [FieldMetadataType.ICON]: {
+    name: 'Name',
+    color: 'Color',
+    backgroundColor: 'Background Color',
+  },
 };

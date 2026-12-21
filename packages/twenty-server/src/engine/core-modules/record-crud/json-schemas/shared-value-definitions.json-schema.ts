@@ -38,6 +38,17 @@ export const SHARED_VALUE_JSON_SCHEMAS = {
     type: 'object',
     properties: { firstName: STRING, lastName: STRING },
   },
+  IconValue: {
+    type: 'object',
+    properties: {
+      name: {
+        description: 'Tabler icon name in PascalCase, for example "IconBug"',
+        type: 'string',
+      },
+      color: STRING,
+      backgroundColor: STRING,
+    },
+  },
   AddressValue: {
     type: 'object',
     properties: {

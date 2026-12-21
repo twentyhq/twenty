@@ -66,6 +66,7 @@ export class FlatFieldMetadataTypeValidatorService {
       EMAILS: validateCategoriesFlatFieldMetadata,
       FILES: validateFilesFlatFieldMetadata,
       FULL_NAME: DEFAULT_NO_VALIDATION,
+      ICON: DEFAULT_NO_VALIDATION,
       LINKS: validateLinksFlatFieldMetadata,
       NUMBER: DEFAULT_NO_VALIDATION,
       NUMERIC: rejectUserCreation(
