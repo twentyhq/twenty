@@ -1,37 +1,35 @@
-import { isNull } from '@sniptt/guards';
-import {
-  type FieldMetadataDefaultValueForAnyType,
-  type FieldMetadataDefaultValueIcon,
-} from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
+import { isNull, isString } from '@sniptt/guards';
+import { type FieldMetadataDefaultValueIcon } from 'twenty-shared/types';
+import { isPlainObject } from 'twenty-shared/utils';
 
 import { isNullEquivalentTextDefaultValue } from './is-null-equivalent-text-default-value.util';
 
 export const nullifyEmptyIconDefaultValue = (
-  defaultValue: FieldMetadataDefaultValueForAnyType,
-): FieldMetadataDefaultValueForAnyType => {
-  if (!isDefined(defaultValue)) {
+  defaultValue: unknown,
+): FieldMetadataDefaultValueIcon | null => {
+  if (!isPlainObject(defaultValue)) {
     return null;
   }
 
-  const iconDefaultValue =
-    defaultValue as Partial<FieldMetadataDefaultValueIcon>;
+  const { name, color, backgroundColor } = defaultValue;
 
-  const name = isNullEquivalentTextDefaultValue(iconDefaultValue.name)
-    ? null
-    : (iconDefaultValue.name ?? null);
-  const color = isNullEquivalentTextDefaultValue(iconDefaultValue.color)
-    ? null
-    : (iconDefaultValue.color ?? null);
-  const backgroundColor = isNullEquivalentTextDefaultValue(
-    iconDefaultValue.backgroundColor,
-  )
-    ? null
-    : (iconDefaultValue.backgroundColor ?? null);
+  const iconDefaultValue = {
+    name:
+      isString(name) && !isNullEquivalentTextDefaultValue(name) ? name : null,
+    color:
+      isString(color) && !isNullEquivalentTextDefaultValue(color)
+        ? color
+        : null,
+    backgroundColor:
+      isString(backgroundColor) &&
+      !isNullEquivalentTextDefaultValue(backgroundColor)
+        ? backgroundColor
+        : null,
+  };
 
-  if (isNull(name) && isNull(color) && isNull(backgroundColor)) {
+  if (Object.values(iconDefaultValue).every(isNull)) {
     return null;
   }
 
-  return { name, color, backgroundColor };
+  return iconDefaultValue;
 };

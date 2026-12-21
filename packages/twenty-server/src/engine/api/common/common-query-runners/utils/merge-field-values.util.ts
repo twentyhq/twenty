@@ -2,12 +2,12 @@ import {
   FieldMetadataType,
   type CurrencyMetadata,
   type EmailsMetadata,
-  type IconMetadata,
   type LinksMetadata,
   type PhonesMetadata,
   type RelationType,
   type RichTextMetadata,
 } from 'twenty-shared/types';
+import { isPlainObject } from 'twenty-shared/utils';
 
 import { mergeArrayFieldValues } from './merge-array-field-values.util';
 import { mergeEmailsFieldValues } from './merge-emails-field-values.util';
@@ -67,9 +67,9 @@ export const mergeFieldValues = (
 
     case FieldMetadataType.ICON:
       return defaultMergeFieldValue(
-        recordsWithValues as { value: IconMetadata; recordId: string }[],
+        recordsWithValues,
         priorityRecordId,
-        (value) => hasRecordFieldValue(value.name),
+        (value) => isPlainObject(value) && hasRecordFieldValue(value.name),
       );
 
     case FieldMetadataType.RICH_TEXT:
