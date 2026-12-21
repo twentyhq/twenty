@@ -3723,7 +3723,7 @@ msgstr "Kies records of Mij"
 #: src/modules/workflow/workflow-builder/workflow-validation/utils/get-app-event-trigger-account-issues.util.ts
 #: src/modules/workflow/workflow-tools/utils/__tests__/build-workflow-validation-report.util.spec.ts
 msgid "Choose the account whose events start the workflow"
-msgstr ""
+msgstr "Kies het account waarvan de gebeurtenissen de workflow starten"
 
 #. js-lingui-id: 8+4T+u
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -7064,28 +7064,28 @@ msgstr "Verboden bijgewerkte eigenschappen voor relatie veldmetadata"
 #. js-lingui-id: oCIRvu
 #: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
 msgid "Form step \"{stepLabel}\" fields must have a defined label, but \"{name}\" has none"
-msgstr ""
+msgstr "Velden in formulierstap \"{stepLabel}\" moeten een gedefinieerd label hebben, maar \"{name}\" heeft er geen"
 
 #. js-lingui-id: gAEJmc
 #: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
 msgid "Form step \"{stepLabel}\" fields must have unique names, but several are named \"{name}\""
-msgstr ""
+msgstr "De velden van formulierstap \"{stepLabel}\" moeten unieke namen hebben, maar meerdere heten \"{name}\""
 
 #. js-lingui-id: zjibvB
 #: src/modules/workflow/workflow-builder/workflow-validation/exceptions/__tests__/workflow-version-validation.exception.spec.ts
 #: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
 msgid "Form step \"{stepLabel}\" must have at least one field"
-msgstr ""
+msgstr "Formulierstap \"{stepLabel}\" moet ten minste één veld hebben"
 
 #. js-lingui-id: h7AbYc
 #: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
 msgid "Form step \"{stepLabel}\" record fields must have an object, but \"{name}\" has none"
-msgstr ""
+msgstr "Recordvelden van formulierstap \"{stepLabel}\" moeten een object hebben, maar \"{name}\" heeft er geen"
 
 #. js-lingui-id: 5DQlJv
 #: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
 msgid "Form step \"{stepLabel}\" record fields must use an existing object, but \"{name}\" uses \"{objectName}\""
-msgstr ""
+msgstr "Recordvelden van formulierstap \"{stepLabel}\" moeten een bestaand object gebruiken, maar \"{name}\" gebruikt \"{objectName}\""
 
 #. js-lingui-id: CjVkbV
 #: src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-web-push-notification.util.ts
@@ -10585,7 +10585,7 @@ msgstr "Geen uitgaand domein geconfigureerd voor {handleDomain}. Verifieer dit o
 #. js-lingui-id: MWAUHo
 #: src/modules/workflow/workflow-builder/workflow-validation/utils/get-cron-trigger-schedule-issues.util.ts
 msgid "No pattern provided in CUSTOM cron trigger"
-msgstr ""
+msgstr "Geen patroon opgegeven in CUSTOM cron-trigger."
 
 #. js-lingui-id: 2iURlq
 #: src/engine/metadata-modules/object-permission/field-permission/field-permission.service.ts
@@ -16520,7 +16520,7 @@ msgstr "Deze chat bevindt zich niet in een kanaal."
 #. js-lingui-id: BG+jMe
 #: src/engine/core-modules/application/application-registration/application-registration.exception.ts
 msgid "This claim must finish in a browser signed in as the user who started it. Please start it again."
-msgstr ""
+msgstr "Deze claim moet worden voltooid in een browser waarin de gebruiker die deze heeft gestart, is aangemeld. Start deze opnieuw."
 
 #. js-lingui-id: TjTe43
 #: src/engine/metadata-modules/logic-function/services/logic-function-from-source.service.ts
@@ -18996,12 +18996,12 @@ msgstr "Voicemail"
 #. js-lingui-id: ic7qg5
 #: src/modules/workflow/workflow-builder/workflow-validation/utils/get-wait-for-event-name-issues.util.ts
 msgid "Wait for event step \"{stepLabel}\" must have a valid event"
-msgstr ""
+msgstr "Wachten-op-gebeurtenis-stap \"{stepLabel}\" moet een geldige gebeurtenis hebben"
 
 #. js-lingui-id: elCFpG
 #: src/modules/workflow/workflow-builder/workflow-validation/utils/get-wait-for-event-name-issues.util.ts
 msgid "Wait for event step \"{stepLabel}\" must use an existing object, but \"{objectName}\" does not exist"
-msgstr ""
+msgstr "Stap Wachten op gebeurtenis \"{stepLabel}\" moet een bestaand object gebruiken, maar \"{objectName}\" bestaat niet"
 
 #. js-lingui-id: vuzFx0
 #: src/engine/metadata-modules/timeline-activity-type/constants/standard-timeline-activity-type-definitions.constant.ts

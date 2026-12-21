@@ -27161,7 +27161,7 @@ msgstr "Промени величину бочног панела"
 #. js-lingui-id: zFMPO0
 #: src/modules/pane-page/components/PanesLayout.tsx
 msgid "Resize split view"
-msgstr ""
+msgstr "Промени величину подељеног приказа"
 
 #. js-lingui-id: N0vrR6
 #: src/modules/settings/billing/components/internal/ResourceCreditPriceSelector.tsx
@@ -32583,7 +32583,7 @@ msgstr "Ово ћаскање више није доступно."
 #. js-lingui-id: BG+jMe
 #: src/pages/settings/applications/utils/getClaimErrorContent.ts
 msgid "This claim must finish in a browser signed in as the user who started it. Please start it again."
-msgstr ""
+msgstr "Овај захтев мора да се заврши у прегледачу у којем је пријављен корисник који га је покренуо. Покрените га поново."
 
 #. js-lingui-id: GsXQeq
 #: src/modules/side-panel/pages/edit-column/components/SidePanelEditColumnForm.tsx
@@ -35701,6 +35701,7 @@ msgstr "Љубичаста"
 #: src/modules/side-panel/hooks/useNavigationMenuItemVisibilitySidePanel.ts
 #: src/modules/side-panel/pages/page-layout/components/WidgetVisibilitySettingItem.tsx
 #: src/modules/side-panel/utils/getSidePanelSubPageTitle.ts
+#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerManual.tsx
 #: src/pages/settings/communications/SettingsWorkspaceNewUnsubscribeTopic.tsx
 #: src/pages/settings/communications/SettingsWorkspaceUnsubscribeTopicDetail.tsx
 msgid "Visibility"
