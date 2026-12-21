@@ -10,6 +10,8 @@ import { importAlloRecordingAudioOrThrow } from 'src/logic-functions/utils/impor
 import { AlloSyncError } from 'src/logic-functions/types/allo-sync-error';
 import { type CallRecordingSyncFields } from 'src/logic-functions/types/call-sync-fields.type';
 
+export type AlloSummaryUpdateOutcome = 'UPDATED' | 'SKIPPED_OLDER';
+
 export type AlloCallRecordingSyncResult = {
   recordingOutcome: 'CREATED' | 'UPDATED' | 'SKIPPED_DELETED' | 'SKIPPED_EMPTY';
   hasAudio: boolean;
@@ -25,6 +27,7 @@ export type AlloRecordingAudioImportOutcome =
 type CallRecordingNode = {
   id: string;
   audio?: { fileId?: string | null }[] | null;
+  alloSummaryVersion?: number | null;
 };
 
 const toRichText = (
@@ -43,18 +46,16 @@ export class AlloCallRecordingSyncService {
   async syncRecordingOrThrow({
     call,
     callId,
-    summary,
     personName,
   }: {
     call: AlloCallCompletedEvent;
     callId: string;
-    summary: string | null;
     personName: string | null;
   }): Promise<AlloCallRecordingSyncResult> {
     if (
       !call.hasRecording &&
       !isNonEmptyArray(call.transcriptions) &&
-      !isNonEmptyString(summary)
+      !isNonEmptyString(call.summary)
     ) {
       return { recordingOutcome: 'SKIPPED_EMPTY', hasAudio: false };
     }
@@ -69,15 +70,17 @@ export class AlloCallRecordingSyncService {
       return { recordingOutcome: 'SKIPPED_DELETED', hasAudio: false };
     }
 
+    const existingRecording = await this.findRecordingOrThrow({ recordingId });
+    const isSummaryEdited = isDefined(existingRecording?.alloSummaryVersion);
     const fields: CallRecordingSyncFields = {
       ...buildAlloCallTitleAndTimes({ call, personName }),
       status: 'COMPLETED',
       externalRecordingId: call.id,
       callId,
       transcript: buildAlloCallTranscript({ call, personName }),
-      ...(isNonEmptyString(summary) && { summary: toRichText(summary) }),
+      ...(isNonEmptyString(call.summary) &&
+        !isSummaryEdited && { summary: toRichText(call.summary) }),
     };
-    const existingRecording = await this.findRecordingOrThrow({ recordingId });
     const recordingOutcome = await this.upsertRecordingOrThrow({
       recordingId,
       fields,
@@ -93,22 +96,46 @@ export class AlloCallRecordingSyncService {
   async updateSummaryOrThrow({
     alloCallId,
     summary,
+    version,
   }: {
     alloCallId: string;
     summary: string;
-  }): Promise<boolean> {
+    version: number;
+  }): Promise<AlloSummaryUpdateOutcome> {
     const recordingId = getAlloCallRecordingId(alloCallId);
-
-    if (!isDefined(await this.findRecordingOrThrow({ recordingId }))) {
-      return false;
-    }
-
-    await this.updateRecordingOrThrow({
-      recordingId,
-      fields: { summary: toRichText(summary) },
+    const { updateCallRecordings } = await this.coreApiClient.mutation({
+      updateCallRecordings: {
+        __args: {
+          filter: {
+            id: { eq: recordingId },
+            or: [
+              { alloSummaryVersion: { is: 'NULL' } },
+              { alloSummaryVersion: { lt: version } },
+            ],
+          },
+          data: { summary: toRichText(summary), alloSummaryVersion: version },
+        },
+        id: true,
+      },
     });
 
-    return true;
+    if (isNonEmptyArray(updateCallRecordings)) {
+      return 'UPDATED';
+    }
+
+    if (
+      isDefined(await this.findRecordingOrThrow({ recordingId })) ||
+      isDefined(
+        await this.findRecordingOrThrow({ recordingId, isTrashed: true }),
+      )
+    ) {
+      return 'SKIPPED_OLDER';
+    }
+
+    // Thrown so Twenty retries the delivery while call.completed may still be creating the recording
+    throw new AlloSyncError({
+      message: `the recording of Allo call ${alloCallId} does not exist yet`,
+    });
   }
 
   async importAudioOrThrow({
@@ -173,7 +200,9 @@ export class AlloCallRecordingSyncService {
           },
           first: 1,
         },
-        edges: { node: { id: true, audio: { fileId: true } } },
+        edges: {
+          node: { id: true, audio: { fileId: true }, alloSummaryVersion: true },
+        },
       },
     });
 
