@@ -99,7 +99,7 @@ export const PanesLayout = ({
     if (isDefined(paneElement)) {
       setSlidingPane({
         position: pushedOutPanePosition,
-        width: paneElement.getBoundingClientRect().width,
+        width: paneElement.getBoundingClientRect().width / getUiZoom(),
       });
     }
   }, [pushedOutPanePosition, slidingPane]);
