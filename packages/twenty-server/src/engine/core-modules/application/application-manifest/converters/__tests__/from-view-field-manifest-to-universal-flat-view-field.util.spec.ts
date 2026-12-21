@@ -1,5 +1,6 @@
 import { AggregateOperations } from 'twenty-shared/types';
 
+import { getEmptyWorkspaceConversionArgumentsMock } from 'src/engine/core-modules/application/application-manifest/__mocks__/get-empty-workspace-conversion-arguments.mock';
 import { fromViewFieldManifestToUniversalFlatViewField } from 'src/engine/core-modules/application/application-manifest/converters/from-view-field-manifest-to-universal-flat-view-field.util';
 
 describe('fromViewFieldManifestToUniversalFlatViewField', () => {
@@ -9,6 +10,7 @@ describe('fromViewFieldManifestToUniversalFlatViewField', () => {
 
   it('should convert a view field manifest with defaults', () => {
     const result = fromViewFieldManifestToUniversalFlatViewField({
+      ...getEmptyWorkspaceConversionArgumentsMock(),
       viewFieldManifest: {
         universalIdentifier: 'vf-uuid-1',
         fieldMetadataUniversalIdentifier: 'field-uuid-1',
@@ -32,6 +34,7 @@ describe('fromViewFieldManifestToUniversalFlatViewField', () => {
 
   it('should respect explicit values', () => {
     const result = fromViewFieldManifestToUniversalFlatViewField({
+      ...getEmptyWorkspaceConversionArgumentsMock(),
       viewFieldManifest: {
         universalIdentifier: 'vf-uuid-2',
         fieldMetadataUniversalIdentifier: 'field-uuid-2',
@@ -61,6 +64,7 @@ describe('fromViewFieldManifestToUniversalFlatViewField', () => {
     'should store the label "$label" as $expectedLabel',
     ({ label, expectedLabel }) => {
       const result = fromViewFieldManifestToUniversalFlatViewField({
+        ...getEmptyWorkspaceConversionArgumentsMock(),
         viewFieldManifest: {
           universalIdentifier: 'vf-uuid-3',
           fieldMetadataUniversalIdentifier: 'field-uuid-3',

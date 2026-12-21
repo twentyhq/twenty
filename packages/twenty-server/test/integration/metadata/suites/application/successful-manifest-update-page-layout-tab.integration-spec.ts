@@ -2,6 +2,9 @@ import { buildBaseManifest } from 'test/integration/metadata/suites/application/
 import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
 import { setupApplicationForSync } from 'test/integration/metadata/suites/application/utils/setup-application-for-sync.util';
 import { syncApplication } from 'test/integration/metadata/suites/application/utils/sync-application.util';
+import { createOneFieldMetadata } from 'test/integration/metadata/suites/field-metadata/utils/create-one-field-metadata.util';
+import { deleteOneFieldMetadata } from 'test/integration/metadata/suites/field-metadata/utils/delete-one-field-metadata.util';
+import { updateOneFieldMetadata } from 'test/integration/metadata/suites/field-metadata/utils/update-one-field-metadata.util';
 import { findPageLayoutTabs } from 'test/integration/metadata/suites/page-layout-tab/utils/find-page-layout-tabs.util';
 import { findPageLayoutWidgets } from 'test/integration/metadata/suites/page-layout-widget/utils/find-page-layout-widgets.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
@@ -19,6 +22,7 @@ import {
 import { v4 as uuidv4 } from 'uuid';
 
 import { MigrateCanvasTabsToVerticalListSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-40/2-40-instance-command-slow-1789139070588-migrate-canvas-tabs-to-vertical-list';
+import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 const TEST_APP_ID = uuidv4();
@@ -212,6 +216,83 @@ describe('Manifest update - page layout tabs (standalone)', () => {
       conditionalAvailability: null,
     });
   }, 60000);
+
+  it('should keep a tab rule when the workspace renames a field outside the application that the rule reads', async () => {
+    const [{ id: personObjectMetadataId }] =
+      await globalThis.testDataSource.query(
+        `SELECT id FROM core."objectMetadata" WHERE "universalIdentifier" = $1 AND "workspaceId" = $2`,
+        [STANDARD_OBJECTS.person.universalIdentifier, SEED_APPLE_WORKSPACE_ID],
+      );
+    const { data } = await createOneFieldMetadata({
+      input: {
+        name: 'tabRuleScore',
+        label: 'Tab Rule Score',
+        type: FieldMetadataType.NUMBER,
+        objectMetadataId: personObjectMetadataId,
+      },
+      gqlFields: 'id universalIdentifier',
+      expectToFail: false,
+    });
+    const { id: fieldId, universalIdentifier: fieldUniversalIdentifier } =
+      data.createOneField;
+    const manifest = buildManifest({
+      pageLayoutTabs: [
+        {
+          universalIdentifier: TEST_TAB_ID,
+          pageLayoutUniversalIdentifier:
+            STANDARD_PERSON_PAGE_LAYOUT_UNIVERSAL_ID,
+          title: 'Insights',
+          position: 1000,
+          layoutMode: PageLayoutTabLayoutMode.CANVAS,
+          conditionalAvailability: 'currentRecord.tabRuleScore > 10',
+        },
+      ],
+    });
+
+    try {
+      await syncApplication({ manifest, expectToFail: false });
+
+      await updateOneFieldMetadata({
+        input: {
+          idToUpdate: fieldId,
+          updatePayload: { name: 'tabRuleRating', label: 'Tab Rule Rating' },
+        },
+        gqlFields: 'id',
+        expectToFail: false,
+      });
+
+      const { errors } = await syncApplication({
+        manifest,
+        expectToFail: false,
+      });
+
+      expect(errors).toBeUndefined();
+      expect(await findStandardPersonPageLayoutTabs()).toMatchObject([
+        {
+          conditionalAvailability: {
+            type: 'COMPARISON',
+            operator: 'GREATER_THAN',
+            left: {
+              type: 'FIELD',
+              record: 'currentRecord',
+              fieldUniversalIdentifier,
+            },
+            right: { type: 'LITERAL', value: 10 },
+          },
+        },
+      ]);
+    } finally {
+      await updateOneFieldMetadata({
+        input: { idToUpdate: fieldId, updatePayload: { isActive: false } },
+        gqlFields: 'id',
+        expectToFail: false,
+      });
+      await deleteOneFieldMetadata({
+        input: { idToDelete: fieldId },
+        expectToFail: false,
+      });
+    }
+  }, 120000);
 
   describe.each(['nested', 'standalone'])('invalid %s tab', (location) => {
     it.each([

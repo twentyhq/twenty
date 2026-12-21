@@ -6,6 +6,7 @@ import { DEFAULT_WIDGET_SIZE } from 'twenty-shared/constants';
 import { PageLayoutTabLayoutMode, WidgetType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
+import { getEmptyWorkspaceConversionArgumentsMock } from 'src/engine/core-modules/application/application-manifest/__mocks__/get-empty-workspace-conversion-arguments.mock';
 import { fromPageLayoutWidgetManifestToUniversalFlatPageLayoutWidget } from 'src/engine/core-modules/application/application-manifest/converters/from-page-layout-widget-manifest-to-universal-flat-page-layout-widget.util';
 
 describe('fromPageLayoutWidgetManifestToUniversalFlatPageLayoutWidget', () => {
@@ -15,6 +16,7 @@ describe('fromPageLayoutWidgetManifestToUniversalFlatPageLayoutWidget', () => {
 
   it('should convert a minimal page layout widget manifest', () => {
     const result = fromPageLayoutWidgetManifestToUniversalFlatPageLayoutWidget({
+      ...getEmptyWorkspaceConversionArgumentsMock(),
       pageLayoutWidgetManifest: {
         universalIdentifier: 'widget-uuid-1',
         title: 'My Widget',
@@ -60,6 +62,7 @@ describe('fromPageLayoutWidgetManifestToUniversalFlatPageLayoutWidget', () => {
     const conditionalDisplay = { '===': [{ var: 'device' }, 'DESKTOP'] };
 
     const result = fromPageLayoutWidgetManifestToUniversalFlatPageLayoutWidget({
+      ...getEmptyWorkspaceConversionArgumentsMock(),
       pageLayoutWidgetManifest: {
         universalIdentifier: 'widget-uuid-2',
         title: 'Iframe Widget',
@@ -106,6 +109,7 @@ describe('fromPageLayoutWidgetManifestToUniversalFlatPageLayoutWidget', () => {
 
   it('should use manifest position when provided', () => {
     const result = fromPageLayoutWidgetManifestToUniversalFlatPageLayoutWidget({
+      ...getEmptyWorkspaceConversionArgumentsMock(),
       pageLayoutWidgetManifest: {
         universalIdentifier: 'widget-uuid-3',
         title: 'Positioned Widget',
@@ -139,6 +143,7 @@ describe('fromPageLayoutWidgetManifestToUniversalFlatPageLayoutWidget', () => {
     };
 
     const result = fromPageLayoutWidgetManifestToUniversalFlatPageLayoutWidget({
+      ...getEmptyWorkspaceConversionArgumentsMock(),
       pageLayoutWidgetManifest: {
         universalIdentifier: 'widget-uuid-4',
         title: 'Rule Widget',
@@ -176,6 +181,7 @@ describe('fromPageLayoutWidgetManifestToUniversalFlatPageLayoutWidget', () => {
     };
 
     const result = fromPageLayoutWidgetManifestToUniversalFlatPageLayoutWidget({
+      ...getEmptyWorkspaceConversionArgumentsMock(),
       pageLayoutWidgetManifest: {
         universalIdentifier: 'widget-uuid-5',
         title: 'Rule Widget',

@@ -43,6 +43,7 @@ import {
 } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
+import { getEmptyWorkspaceConversionArgumentsMock } from 'src/engine/core-modules/application/application-manifest/__mocks__/get-empty-workspace-conversion-arguments.mock';
 import { fromFlatRowLevelPermissionRuleToRowLevelPermissionRuleManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-row-level-permission-rule-to-row-level-permission-rule-manifest.util';
 import { fromRowLevelPermissionRuleManifestToUniversalFlatRowLevelPermissionRule } from 'src/engine/core-modules/application/application-manifest/converters/from-row-level-permission-rule-manifest-to-universal-flat-row-level-permission-rule.util';
 import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
@@ -596,6 +597,7 @@ const EXPORTED_KINDS: ExportedKind[] = [
     emittedProperties: Object.keys(
       fromFlatViewFieldToStandaloneViewFieldManifest({
         flatViewField: fromViewFieldManifestToUniversalFlatViewField({
+          ...getEmptyWorkspaceConversionArgumentsMock(),
           viewFieldManifest: STANDALONE_VIEW_FIELD_MANIFEST,
           ...VIEW_CHILD_CONVERSION_CONTEXT,
         }),
@@ -717,6 +719,7 @@ const EXPORTED_KINDS: ExportedKind[] = [
       fromFlatPageLayoutTabToPageLayoutTabManifest({
         flatPageLayoutTab:
           fromPageLayoutTabManifestToUniversalFlatPageLayoutTab({
+            ...getEmptyWorkspaceConversionArgumentsMock(),
             pageLayoutTabManifest: PAGE_LAYOUT_TAB_MANIFEST,
             pageLayoutUniversalIdentifier: PAGE_LAYOUT_UID,
             applicationUniversalIdentifier: APP_UID,
@@ -735,6 +738,7 @@ const EXPORTED_KINDS: ExportedKind[] = [
       fromFlatPageLayoutWidgetToStandalonePageLayoutWidgetManifest({
         flatPageLayoutWidget:
           fromPageLayoutWidgetManifestToUniversalFlatPageLayoutWidget({
+            ...getEmptyWorkspaceConversionArgumentsMock(),
             pageLayoutWidgetManifest: PAGE_LAYOUT_WIDGET_MANIFEST,
             pageLayoutTabUniversalIdentifier: PAGE_LAYOUT_TAB_UID,
             applicationUniversalIdentifier: APP_UID,

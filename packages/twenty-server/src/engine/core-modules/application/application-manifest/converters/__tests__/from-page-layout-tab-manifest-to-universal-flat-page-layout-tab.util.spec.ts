@@ -1,6 +1,7 @@
 import { buildDeviceConditionalEvaluationNode } from 'twenty-shared/conditional-evaluation';
 import { PageLayoutTabLayoutMode } from 'twenty-shared/types';
 
+import { getEmptyWorkspaceConversionArgumentsMock } from 'src/engine/core-modules/application/application-manifest/__mocks__/get-empty-workspace-conversion-arguments.mock';
 import { fromPageLayoutTabManifestToUniversalFlatPageLayoutTab } from 'src/engine/core-modules/application/application-manifest/converters/from-page-layout-tab-manifest-to-universal-flat-page-layout-tab.util';
 
 describe('fromPageLayoutTabManifestToUniversalFlatPageLayoutTab', () => {
@@ -10,6 +11,7 @@ describe('fromPageLayoutTabManifestToUniversalFlatPageLayoutTab', () => {
 
   it('should convert a minimal page layout tab manifest', () => {
     const result = fromPageLayoutTabManifestToUniversalFlatPageLayoutTab({
+      ...getEmptyWorkspaceConversionArgumentsMock(),
       pageLayoutTabManifest: {
         universalIdentifier: 'tab-uuid-1',
         title: 'Overview',
@@ -38,6 +40,7 @@ describe('fromPageLayoutTabManifestToUniversalFlatPageLayoutTab', () => {
 
   it('should convert a fully specified page layout tab manifest', () => {
     const result = fromPageLayoutTabManifestToUniversalFlatPageLayoutTab({
+      ...getEmptyWorkspaceConversionArgumentsMock(),
       pageLayoutTabManifest: {
         universalIdentifier: 'tab-uuid-2',
         title: 'Details',

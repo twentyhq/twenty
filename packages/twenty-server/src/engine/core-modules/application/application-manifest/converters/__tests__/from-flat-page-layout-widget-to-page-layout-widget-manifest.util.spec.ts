@@ -6,6 +6,7 @@ import {
   WidgetType,
 } from 'twenty-shared/types';
 
+import { getEmptyWorkspaceConversionArgumentsMock } from 'src/engine/core-modules/application/application-manifest/__mocks__/get-empty-workspace-conversion-arguments.mock';
 import { fromFlatPageLayoutWidgetToPageLayoutWidgetManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-page-layout-widget-to-page-layout-widget-manifest.util';
 import { fromPageLayoutWidgetManifestToUniversalFlatPageLayoutWidget } from 'src/engine/core-modules/application/application-manifest/converters/from-page-layout-widget-manifest-to-universal-flat-page-layout-widget.util';
 import { compareTwoFlatEntity } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/utils/compare-two-universal-flat-entity.util';
@@ -47,6 +48,7 @@ const forward = (
   pageLayoutTabLayoutMode = PageLayoutTabLayoutMode.VERTICAL_LIST,
 ) =>
   fromPageLayoutWidgetManifestToUniversalFlatPageLayoutWidget({
+    ...getEmptyWorkspaceConversionArgumentsMock(),
     pageLayoutWidgetManifest: normalizePageLayoutTabManifestOrThrow({
       pageLayoutTabManifest: {
         universalIdentifier: TAB_UID,

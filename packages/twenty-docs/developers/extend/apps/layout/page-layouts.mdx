@@ -107,6 +107,8 @@ A rule uses the same operators as a [validation rule](/developers/extend/apps/da
 
 `twenty app build` fails on a rule it can't read, such as one with a missing quote or an unknown variable. The server checks the field names when you apply, including fields the app creates in the same sync.
 
+When a workspace renames a field outside your app that a rule reads, the next sync keeps the rule, and `twenty app pull` writes it back under the new name.
+
 You can also write a rule with `ruleExpression`, the builder [validation rules](/developers/extend/apps/data/validation-rules#writing-expressions) use. It outputs the same text:
 
 ```ts

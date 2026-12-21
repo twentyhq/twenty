@@ -689,6 +689,8 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
             viewFieldManifest,
             viewUniversalIdentifier: viewManifest.universalIdentifier,
             conditionalAvailabilityFields: viewConditionalAvailabilityFields,
+            ownerFlatApplication,
+            existingAllFlatEntityMaps,
             applicationUniversalIdentifier,
             now,
           }),
@@ -783,6 +785,8 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
                 allFlatEntityMapsList,
               }),
           }),
+          ownerFlatApplication,
+          existingAllFlatEntityMaps,
           applicationUniversalIdentifier,
           now,
         }),
@@ -826,6 +830,8 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
             objectUniversalIdentifier:
               pageLayoutManifest.objectUniversalIdentifier,
           }),
+          ownerFlatApplication,
+          existingAllFlatEntityMaps,
           applicationUniversalIdentifier,
           now,
           allUniversalFlatEntityMaps,
@@ -863,6 +869,8 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
               allFlatEntityMapsList,
             }),
         }),
+        ownerFlatApplication,
+        existingAllFlatEntityMaps,
         applicationUniversalIdentifier,
         now,
         allUniversalFlatEntityMaps,
@@ -896,6 +904,8 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
                   allFlatEntityMapsList,
                 }),
             }),
+            ownerFlatApplication,
+            existingAllFlatEntityMaps,
             applicationUniversalIdentifier,
             now,
           }),
@@ -1057,6 +1067,8 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
     pageLayoutUniversalIdentifier,
     pageLayoutType,
     conditionalAvailabilityFields,
+    ownerFlatApplication,
+    existingAllFlatEntityMaps,
     applicationUniversalIdentifier,
     now,
     allUniversalFlatEntityMaps,
@@ -1065,6 +1077,13 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
     pageLayoutUniversalIdentifier: string;
     pageLayoutType: PageLayoutManifest['type'] | undefined;
     conditionalAvailabilityFields: ExpressionFieldDescriptor[] | undefined;
+    ownerFlatApplication: Pick<FlatApplication, 'id'>;
+    existingAllFlatEntityMaps: Pick<
+      AllFlatEntityMaps,
+      | 'flatFieldMetadataMaps'
+      | 'flatPageLayoutTabMaps'
+      | 'flatPageLayoutWidgetMaps'
+    >;
     applicationUniversalIdentifier: string;
     now: string;
     allUniversalFlatEntityMaps: AllFlatEntityMaps;
@@ -1089,6 +1108,8 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
           pageLayoutTabManifest: pageLayoutTab,
           pageLayoutUniversalIdentifier,
           conditionalAvailabilityFields,
+          ownerFlatApplication,
+          existingAllFlatEntityMaps,
           applicationUniversalIdentifier,
           now,
         }),
@@ -1103,6 +1124,8 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
             pageLayoutWidgetManifest,
             pageLayoutTabUniversalIdentifier: pageLayoutTab.universalIdentifier,
             conditionalAvailabilityFields,
+            ownerFlatApplication,
+            existingAllFlatEntityMaps,
             applicationUniversalIdentifier,
             now,
           }),

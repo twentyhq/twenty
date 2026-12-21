@@ -10,6 +10,7 @@ import {
   PageLayoutTabLayoutMode,
 } from 'twenty-shared/types';
 
+import { getEmptyWorkspaceConversionArgumentsMock } from 'src/engine/core-modules/application/application-manifest/__mocks__/get-empty-workspace-conversion-arguments.mock';
 import { fromApplicationVariableManifestToUniversalFlatApplicationVariable } from 'src/engine/core-modules/application/application-manifest/converters/from-application-variable-manifest-to-universal-flat-application-variable.util';
 import { fromPageLayoutTabManifestToUniversalFlatPageLayoutTab } from 'src/engine/core-modules/application/application-manifest/converters/from-page-layout-tab-manifest-to-universal-flat-page-layout-tab.util';
 import { fromViewFieldManifestToUniversalFlatViewField } from 'src/engine/core-modules/application/application-manifest/converters/from-view-field-manifest-to-universal-flat-view-field.util';
@@ -32,6 +33,7 @@ const buildPageLayoutTab = ({
   now?: string;
 }) =>
   fromPageLayoutTabManifestToUniversalFlatPageLayoutTab({
+    ...getEmptyWorkspaceConversionArgumentsMock(),
     pageLayoutTabManifest: {
       universalIdentifier: 'page-layout-tab-universal-identifier',
       title,
@@ -56,6 +58,7 @@ const buildApplicationVariable = ({ isSecret }: { isSecret: boolean }) =>
 
 const buildViewField = ({ position }: { position: number }) =>
   fromViewFieldManifestToUniversalFlatViewField({
+    ...getEmptyWorkspaceConversionArgumentsMock(),
     viewFieldManifest: {
       universalIdentifier: 'view-field-universal-identifier',
       fieldMetadataUniversalIdentifier: 'field-metadata-universal-identifier',

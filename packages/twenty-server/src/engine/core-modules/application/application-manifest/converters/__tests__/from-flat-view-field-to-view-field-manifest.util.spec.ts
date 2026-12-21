@@ -6,6 +6,7 @@ import {
   ViewSortDirection,
 } from 'twenty-shared/types';
 
+import { getEmptyWorkspaceConversionArgumentsMock } from 'src/engine/core-modules/application/application-manifest/__mocks__/get-empty-workspace-conversion-arguments.mock';
 import { fromFlatViewFieldToStandaloneViewFieldManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-view-field-to-standalone-view-field-manifest.util';
 import { fromFlatViewFieldToViewFieldManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-view-field-to-view-field-manifest.util';
 import { fromViewFieldManifestToUniversalFlatViewField } from 'src/engine/core-modules/application/application-manifest/converters/from-view-field-manifest-to-universal-flat-view-field.util';
@@ -72,6 +73,7 @@ const MINIMAL_VIEW_FIELD_MANIFEST: ViewFieldManifest = {
 
 const forward = (viewFieldManifest: ViewFieldManifest) =>
   fromViewFieldManifestToUniversalFlatViewField({
+    ...getEmptyWorkspaceConversionArgumentsMock(),
     viewFieldManifest,
     viewUniversalIdentifier: VIEW_UID,
     applicationUniversalIdentifier: APP_UID,

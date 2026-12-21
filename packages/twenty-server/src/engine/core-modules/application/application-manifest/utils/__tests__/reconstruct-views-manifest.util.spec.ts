@@ -20,6 +20,7 @@ import {
   ViewType,
 } from 'twenty-shared/types';
 
+import { getEmptyWorkspaceConversionArgumentsMock } from 'src/engine/core-modules/application/application-manifest/__mocks__/get-empty-workspace-conversion-arguments.mock';
 import { fromViewFieldGroupManifestToUniversalFlatViewFieldGroup } from 'src/engine/core-modules/application/application-manifest/converters/from-view-field-group-manifest-to-universal-flat-view-field-group.util';
 import { fromViewFieldManifestToUniversalFlatViewField } from 'src/engine/core-modules/application/application-manifest/converters/from-view-field-manifest-to-universal-flat-view-field.util';
 import { fromViewFilterGroupManifestToUniversalFlatViewFilterGroup } from 'src/engine/core-modules/application/application-manifest/converters/from-view-filter-group-manifest-to-universal-flat-view-filter-group.util';
@@ -211,6 +212,7 @@ const buildFlatViewField = ({
   viewUniversalIdentifier: string;
 } & Partial<FlatViewField>): FlatViewField => ({
   ...fromViewFieldManifestToUniversalFlatViewField({
+    ...getEmptyWorkspaceConversionArgumentsMock(),
     viewFieldManifest,
     viewUniversalIdentifier,
     applicationUniversalIdentifier: APP_UID,

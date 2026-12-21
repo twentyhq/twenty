@@ -8,6 +8,7 @@ import {
   WidgetType,
 } from 'twenty-shared/types';
 
+import { getEmptyWorkspaceConversionArgumentsMock } from 'src/engine/core-modules/application/application-manifest/__mocks__/get-empty-workspace-conversion-arguments.mock';
 import { fromFlatPageLayoutTabToPageLayoutTabManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-page-layout-tab-to-page-layout-tab-manifest.util';
 import { fromFlatPageLayoutTabToStandalonePageLayoutTabManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-page-layout-tab-to-standalone-page-layout-tab-manifest.util';
 import { fromPageLayoutTabManifestToUniversalFlatPageLayoutTab } from 'src/engine/core-modules/application/application-manifest/converters/from-page-layout-tab-manifest-to-universal-flat-page-layout-tab.util';
@@ -50,6 +51,7 @@ const forward = (
   pageLayoutType?: PageLayoutType,
 ) =>
   fromPageLayoutTabManifestToUniversalFlatPageLayoutTab({
+    ...getEmptyWorkspaceConversionArgumentsMock(),
     pageLayoutTabManifest: normalizePageLayoutTabManifestOrThrow({
       pageLayoutTabManifest,
       pageLayoutType,

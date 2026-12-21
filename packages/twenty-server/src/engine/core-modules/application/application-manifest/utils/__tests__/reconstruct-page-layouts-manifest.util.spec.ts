@@ -14,6 +14,7 @@ import {
 } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
+import { getEmptyWorkspaceConversionArgumentsMock } from 'src/engine/core-modules/application/application-manifest/__mocks__/get-empty-workspace-conversion-arguments.mock';
 import { fromPageLayoutManifestToUniversalFlatPageLayout } from 'src/engine/core-modules/application/application-manifest/converters/from-page-layout-manifest-to-universal-flat-page-layout.util';
 import { fromPageLayoutTabManifestToUniversalFlatPageLayoutTab } from 'src/engine/core-modules/application/application-manifest/converters/from-page-layout-tab-manifest-to-universal-flat-page-layout-tab.util';
 import { fromFrontComponentManifestToUniversalFlatFrontComponent } from 'src/engine/core-modules/application/application-manifest/converters/from-front-component-manifest-to-universal-flat-front-component.util';
@@ -214,6 +215,7 @@ const buildFlatPageLayoutTab = ({
   pageLayoutUniversalIdentifier: string;
 } & Partial<FlatPageLayoutTab>): FlatPageLayoutTab => ({
   ...fromPageLayoutTabManifestToUniversalFlatPageLayoutTab({
+    ...getEmptyWorkspaceConversionArgumentsMock(),
     pageLayoutTabManifest: normalizePageLayoutTabManifestOrThrow({
       pageLayoutTabManifest,
       pageLayoutType: PageLayoutType.RECORD_PAGE,
@@ -239,6 +241,7 @@ const buildFlatPageLayoutWidget = ({
   pageLayoutTabUniversalIdentifier: string;
 } & Partial<FlatPageLayoutWidget>): FlatPageLayoutWidget => ({
   ...fromPageLayoutWidgetManifestToUniversalFlatPageLayoutWidget({
+    ...getEmptyWorkspaceConversionArgumentsMock(),
     pageLayoutWidgetManifest: normalizePageLayoutTabManifestOrThrow({
       pageLayoutTabManifest: {
         universalIdentifier: pageLayoutTabUniversalIdentifier,
@@ -781,6 +784,49 @@ describe('reconstructPageLayoutsManifest', () => {
     );
     expect(statusOf(coverage, widgetManifest.universalIdentifier)?.status).toBe(
       ApplicationExportCoverageStatus.EXPORTED,
+    );
+  });
+
+  it('should name the field a visibility rule reads, even once the field is inactive', () => {
+    const petPageWithNamedPetsTab = {
+      pageLayouts: [
+        buildFlatPageLayout({ pageLayoutManifest: PET_PAGE_MANIFEST }),
+      ],
+      pageLayoutTabs: [
+        buildFlatPageLayoutTab({
+          pageLayoutTabManifest: {
+            universalIdentifier: 'named-pets-tab',
+            title: 'Named pets',
+            position: 10,
+            layoutMode: PageLayoutTabLayoutMode.VERTICAL_LIST,
+          },
+          pageLayoutUniversalIdentifier: PET_PAGE_UID,
+          conditionalAvailability: {
+            type: 'COMPARISON',
+            operator: 'EQUAL',
+            left: {
+              type: 'FIELD',
+              record: 'currentRecord',
+              fieldUniversalIdentifier: NAME_FIELD_UID,
+            },
+            right: { type: 'LITERAL', value: 'Rex' },
+          },
+        }),
+      ],
+    };
+
+    const { pageLayouts } = reconstructPageLayoutsManifest({
+      applicationAllFlatEntityMaps: buildMaps(petPageWithNamedPetsTab),
+      allFlatEntityMaps: buildMaps({
+        ...petPageWithNamedPetsTab,
+        objects: [{ ...petObject, fieldIds: [nameField.id] }],
+        fields: [{ ...nameField, isActive: false }],
+      }),
+      exportedObjectUniversalIdentifiers: EXPORTED_OBJECT_UNIVERSAL_IDENTIFIERS,
+    });
+
+    expect(pageLayouts[0].tabs?.[0].conditionalAvailability).toBe(
+      'currentRecord.name == "Rex"',
     );
   });
 

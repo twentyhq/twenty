@@ -2,7 +2,7 @@
 
 import { FieldMetadataType } from 'twenty-shared/types';
 
-import { isSavedValidationRuleTreeRenamedFromManifest } from 'src/engine/core-modules/application/application-manifest/utils/is-saved-validation-rule-tree-renamed-from-manifest.util';
+import { isSavedExpressionTreeRenamedFromManifest } from 'src/engine/core-modules/application/application-manifest/utils/is-saved-expression-tree-renamed-from-manifest.util';
 import { createEmptyAllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-all-flat-entity-maps.constant';
 import { getFlatFieldMetadataMock } from 'src/engine/metadata-modules/flat-field-metadata/__mocks__/get-flat-field-metadata.mock';
 
@@ -63,7 +63,7 @@ const isRenamed = (manifestExpression: string) => {
     applicationId: OWNER_APPLICATION.id,
   });
 
-  return isSavedValidationRuleTreeRenamedFromManifest({
+  return isSavedExpressionTreeRenamedFromManifest({
     manifestExpression,
     savedTree: SAVED_TREE,
     ownerFlatApplication: OWNER_APPLICATION,
@@ -71,7 +71,7 @@ const isRenamed = (manifestExpression: string) => {
   });
 };
 
-describe('isSavedValidationRuleTreeRenamedFromManifest', () => {
+describe('isSavedExpressionTreeRenamedFromManifest', () => {
   it.each([
     'account.headcount > 10 and previous.stage != "WON"',
     'company.employees > 10 and previous.stage != "WON"',
