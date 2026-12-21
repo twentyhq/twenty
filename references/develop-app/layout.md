@@ -43,6 +43,16 @@ When adding an app-defined front component to a record page layout, use the comp
 
 Use `frontComponentUniversalIdentifier` for app-defined front components. A `frontComponentId` is not the same value and will not link the widget to the app component correctly.
 
+## Visibility Rules
+
+Set `conditionalAvailability` on a page layout tab, a widget, a field of a `FIELDS_WIDGET` view or a navigation menu item to show it only when a rule matches:
+
+```ts
+conditionalAvailability: 'currentRecord.stage == "PROPOSAL" and isDefined(currentRecord.company.id)',
+```
+
+The `ruleExpression` builder of validation rules works too: `eq(field('currentRecord.stage'), 'PROPOSAL')`. `currentRecord` is the record shown on the page, so it can't be used on a navigation menu item, which has no record: use `device`, `permissionFlags`, `featureFlags`, `currentRole` or `currentWorkspaceMember` there. A rule only hides the element; use roles to control access to records.
+
 ## Settings Menu Items
 
 To add an entry to an app's settings menu, declare it with `defineSettingsMenuItem` and point it at the front component that renders it:
