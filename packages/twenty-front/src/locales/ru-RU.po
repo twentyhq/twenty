@@ -27161,7 +27161,7 @@ msgstr "Изменить размер боковой панели"
 #. js-lingui-id: zFMPO0
 #: src/modules/pane-page/components/PanesLayout.tsx
 msgid "Resize split view"
-msgstr ""
+msgstr "Изменить размер разделенного представления"
 
 #. js-lingui-id: N0vrR6
 #: src/modules/settings/billing/components/internal/ResourceCreditPriceSelector.tsx
@@ -32583,7 +32583,7 @@ msgstr "Этот чат больше недоступен."
 #. js-lingui-id: BG+jMe
 #: src/pages/settings/applications/utils/getClaimErrorContent.ts
 msgid "This claim must finish in a browser signed in as the user who started it. Please start it again."
-msgstr ""
+msgstr "Этот запрос необходимо завершить в браузере, где выполнен вход от имени пользователя, который его начал. Пожалуйста, начните его заново."
 
 #. js-lingui-id: GsXQeq
 #: src/modules/side-panel/pages/edit-column/components/SidePanelEditColumnForm.tsx
