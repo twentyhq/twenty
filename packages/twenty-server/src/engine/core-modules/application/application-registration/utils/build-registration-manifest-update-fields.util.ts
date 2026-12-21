@@ -17,7 +17,7 @@ export const buildRegistrationManifestUpdateFields = ({
   const { billingPrices, ...manifestFields } =
     fromManifestApplicationToRegistrationFields(manifestApplication);
 
-  // Once prices are edited on the registration, the manifest only seeds them at creation.
+  // Once prices are edited on the registration, the manifest only seeds a registration that has none stored.
   const registrationFields = {
     ...manifestFields,
     ...(shouldKeepRegistrationBillingPrices ? {} : { billingPrices }),

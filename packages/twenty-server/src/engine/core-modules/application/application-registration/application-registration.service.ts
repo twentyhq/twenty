@@ -731,6 +731,7 @@ export class ApplicationRegistrationService {
           manifestApplication: manifest.application,
           existingGalleryImages: existing.galleryImages,
           shouldKeepRegistrationBillingPrices:
+            isDefined(existing.billingPrices) &&
             isDefined(existing.ownerWorkspaceId) &&
             (await this.isRegistrationPricingEnabled(
               existing.ownerWorkspaceId,
