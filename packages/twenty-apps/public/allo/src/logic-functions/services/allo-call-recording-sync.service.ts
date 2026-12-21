@@ -10,7 +10,8 @@ import { importAlloRecordingAudioOrThrow } from 'src/logic-functions/utils/impor
 import { AlloSyncError } from 'src/logic-functions/types/allo-sync-error';
 import { type CallRecordingSyncFields } from 'src/logic-functions/types/call-sync-fields.type';
 
-export type AlloSummaryUpdateOutcome = 'UPDATED' | 'SKIPPED_OLDER';
+export type AlloSummaryUpdateOutcome =
+  'UPDATED' | 'SKIPPED_OLDER' | 'NOT_FOUND';
 
 export type AlloCallRecordingSyncResult = {
   recordingOutcome: 'CREATED' | 'UPDATED' | 'SKIPPED_DELETED' | 'SKIPPED_EMPTY';
@@ -132,10 +133,7 @@ export class AlloCallRecordingSyncService {
       return 'SKIPPED_OLDER';
     }
 
-    // Thrown so Twenty retries the delivery while call.completed may still be creating the recording
-    throw new AlloSyncError({
-      message: `the recording of Allo call ${alloCallId} does not exist yet`,
-    });
+    return 'NOT_FOUND';
   }
 
   async importAudioOrThrow({

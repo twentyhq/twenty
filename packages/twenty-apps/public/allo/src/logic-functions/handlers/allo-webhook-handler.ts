@@ -48,7 +48,8 @@ type AlloWebhookResult =
   | {
       success: true;
       callId: string;
-      summaryOutcome: AlloSummaryUpdateOutcome;
+      summaryOutcome:
+        Exclude<AlloSummaryUpdateOutcome, 'NOT_FOUND'> | 'SKIPPED_DELETED';
     }
   | { success: true; skipped: true; topic: string }
   | { success: false; error: string };
@@ -226,7 +227,22 @@ const syncSummaryOrThrow = async (
       version: summary.version,
     });
 
-  return { success: true, callId: summary.callId, summaryOutcome };
+  if (summaryOutcome !== 'NOT_FOUND') {
+    return { success: true, callId: summary.callId, summaryOutcome };
+  }
+
+  if (await new AlloCallSyncService().isCallTrashedOrThrow(summary.callId)) {
+    return {
+      success: true,
+      callId: summary.callId,
+      summaryOutcome: 'SKIPPED_DELETED',
+    };
+  }
+
+  // Thrown so Twenty retries the delivery while call.completed may still be creating the recording
+  throw new AlloSyncError({
+    message: `the recording of Allo call ${summary.callId} does not exist yet`,
+  });
 };
 
 const syncAnswerOrThrow = async (

@@ -561,6 +561,42 @@ describe('alloWebhookHandler', () => {
       ).resolves.toMatchObject({ summaryOutcome: 'SKIPPED_OLDER' });
     });
 
+    it('should skip an edit of a call trashed before its recording was saved', async () => {
+      twenty.fake.seed({
+        collection: 'calls',
+        records: [
+          {
+            id: computeAlloRecordId('call:cll_1'),
+            deletedAt: '2026-12-10T00:00:00Z',
+          },
+        ],
+      });
+
+      await expect(
+        alloWebhookHandler(
+          buildDelivery({
+            rawBody: buildSummaryUpdatedBody({ version: 2, content: 'Edited' }),
+          }),
+        ),
+      ).resolves.toMatchObject({ summaryOutcome: 'SKIPPED_DELETED' });
+      expect(twenty.fake.list('callRecordings')).toEqual([]);
+    });
+
+    it('should retry an edit of a live call whose recording is not saved yet', async () => {
+      twenty.fake.seed({
+        collection: 'calls',
+        records: [{ id: computeAlloRecordId('call:cll_1') }],
+      });
+
+      await expect(
+        alloWebhookHandler(
+          buildDelivery({
+            rawBody: buildSummaryUpdatedBody({ version: 2, content: 'Edited' }),
+          }),
+        ),
+      ).rejects.toThrow('the recording of Allo call cll_1 does not exist yet');
+    });
+
     it('should retry an edit that arrives before its call', async () => {
       await expect(
         alloWebhookHandler(
