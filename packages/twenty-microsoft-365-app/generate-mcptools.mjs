@@ -8,7 +8,21 @@ if (!apiKey) {
   process.exit(1);
 }
 
-const callMcp = async (method, params, sessionId) => {
+const parseMcpResponse = (text) => {
+  if (text.startsWith('{')) {
+    return JSON.parse(text);
+  }
+
+  const data = text
+    .split('\n')
+    .filter((line) => line.startsWith('data:'))
+    .map((line) => line.slice(5))
+    .join('');
+
+  return JSON.parse(data);
+};
+
+const callMcp = async ({ method, params, sessionId }) => {
   const response = await fetch(serverUrl, {
     method: 'POST',
     headers: {
@@ -24,25 +38,26 @@ const callMcp = async (method, params, sessionId) => {
     throw new Error(`${method} failed with ${response.status}`);
   }
 
-  const text = await response.text();
-  const payload = text.startsWith('{')
-    ? text
-    : text
-        .split('\n')
-        .filter((line) => line.startsWith('data:'))
-        .map((line) => line.slice(5))
-        .join('');
-
-  return { body: JSON.parse(payload), sessionId: response.headers.get('mcp-session-id') ?? sessionId };
+  return {
+    body: parseMcpResponse(await response.text()),
+    sessionId: response.headers.get('mcp-session-id') ?? sessionId,
+  };
 };
 
-const initialized = await callMcp('initialize', {
-  protocolVersion: '2025-06-18',
-  capabilities: {},
-  clientInfo: { name: 'twenty-microsoft-365-app', version: '1.0.0' },
+const initialized = await callMcp({
+  method: 'initialize',
+  params: {
+    protocolVersion: '2025-06-18',
+    capabilities: {},
+    clientInfo: { name: 'twenty-microsoft-365-app', version: '1.0.0' },
+  },
 });
 
-const { body } = await callMcp('tools/list', {}, initialized.sessionId);
+const { body } = await callMcp({
+  method: 'tools/list',
+  params: {},
+  sessionId: initialized.sessionId,
+});
 
 const tools = body.result.tools.map(({ name, description, inputSchema }) => ({
   name,
