@@ -5247,6 +5247,7 @@ export type MutationReportAppConnectionAuthFailureArgs = {
 
 export type MutationResendEmailVerificationTokenArgs = {
   affiliatePartnerName?: InputMaybe<Scalars['String']['input']>;
+  billingCheckoutSession?: InputMaybe<Scalars['String']['input']>;
   email: Scalars['String']['input'];
   origin: Scalars['String']['input'];
 };
@@ -5455,6 +5456,7 @@ export type MutationSignInArgs = {
 
 export type MutationSignUpArgs = {
   affiliatePartnerName?: InputMaybe<Scalars['String']['input']>;
+  billingCheckoutSession?: InputMaybe<Scalars['String']['input']>;
   captchaToken?: InputMaybe<Scalars['String']['input']>;
   email: Scalars['String']['input'];
   locale?: InputMaybe<Scalars['String']['input']>;

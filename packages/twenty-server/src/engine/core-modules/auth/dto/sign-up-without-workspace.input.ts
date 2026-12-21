@@ -1,9 +1,16 @@
 import { ArgsType, Field } from '@nestjs/graphql';
 
-import { IsOptional, IsString, Matches } from 'class-validator';
+import {
+  IsJSON,
+  IsOptional,
+  IsString,
+  Matches,
+  MaxLength,
+} from 'class-validator';
 import { PARTNER_PATTERN } from 'twenty-shared/constants';
 
 import { UserCredentialsInput } from 'src/engine/core-modules/auth/dto/user-credentials.input';
+import { BILLING_CHECKOUT_SESSION_MAX_LENGTH } from 'src/engine/core-modules/email-verification/constants/billing-checkout-session-max-length.constant';
 
 @ArgsType()
 export class SignUpWithoutWorkspaceInput extends UserCredentialsInput {
@@ -12,4 +19,10 @@ export class SignUpWithoutWorkspaceInput extends UserCredentialsInput {
   @IsOptional()
   @Matches(PARTNER_PATTERN)
   affiliatePartnerName?: string;
+
+  @Field(() => String, { nullable: true })
+  @IsOptional()
+  @IsJSON()
+  @MaxLength(BILLING_CHECKOUT_SESSION_MAX_LENGTH)
+  billingCheckoutSession?: string;
 }

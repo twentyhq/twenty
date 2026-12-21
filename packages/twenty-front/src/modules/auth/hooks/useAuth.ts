@@ -409,6 +409,9 @@ export const useAuth = () => {
           locale: i18n.locale ?? SOURCE_LOCALE,
           affiliatePartnerName: store.get(affiliatePartnerNameState.atom)
             ?.partner,
+          billingCheckoutSession: serializeNonDefaultBillingCheckoutSession(
+            store.get(billingCheckoutSessionState.atom),
+          ),
         },
       });
 

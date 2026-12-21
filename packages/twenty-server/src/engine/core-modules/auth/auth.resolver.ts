@@ -594,6 +594,7 @@ export class AuthResolver {
       locale: signUpInput.locale ?? SOURCE_LOCALE,
       verifyEmailRedirectPath: signUpInput.verifyEmailRedirectPath,
       affiliatePartnerName: signUpInput.affiliatePartnerName,
+      billingCheckoutSession: signUpInput.billingCheckoutSession,
       verificationTrigger: EmailVerificationTrigger.SIGN_UP,
     });
 

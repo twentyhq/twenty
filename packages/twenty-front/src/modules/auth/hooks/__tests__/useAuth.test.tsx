@@ -408,10 +408,7 @@ describe('useAuth', () => {
     expect(mocks.getAuthTokensFromLoginToken.result).toHaveBeenCalled();
   });
 
-  it('should send the stored partner with a credential sign-up', async () => {
-    getDefaultStore().set(affiliatePartnerNameState.atom, {
-      partner: 'northwind',
-    });
+  const signUpWithCredentialsAndGetVariables = async () => {
     getDefaultStore().set(isEmailVerificationRequiredState.atom, true);
 
     const signUpResult = jest.fn(() => ({
@@ -449,8 +446,31 @@ describe('useAuth', () => {
     });
 
     expect(signUpResult).toHaveBeenCalledTimes(1);
-    expect(signUpResult).toHaveBeenCalledWith(
+
+    return signUpResult;
+  };
+
+  it('should send the stored partner with a credential sign-up', async () => {
+    getDefaultStore().set(affiliatePartnerNameState.atom, {
+      partner: 'northwind',
+    });
+
+    expect(await signUpWithCredentialsAndGetVariables()).toHaveBeenCalledWith(
       expect.objectContaining({ email, affiliatePartnerName: 'northwind' }),
+    );
+  });
+
+  it('should send the plan picked before a credential sign-up', async () => {
+    getDefaultStore().set(
+      billingCheckoutSessionState.atom,
+      ORGANIZATION_CHECKOUT_SESSION,
+    );
+
+    expect(await signUpWithCredentialsAndGetVariables()).toHaveBeenCalledWith(
+      expect.objectContaining({
+        email,
+        billingCheckoutSession: JSON.stringify(ORGANIZATION_CHECKOUT_SESSION),
+      }),
     );
   });
 });

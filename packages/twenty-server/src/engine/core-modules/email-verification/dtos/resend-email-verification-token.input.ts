@@ -2,12 +2,16 @@ import { ArgsType, Field } from '@nestjs/graphql';
 
 import {
   IsEmail,
+  IsJSON,
   IsNotEmpty,
   IsOptional,
   IsString,
   Matches,
+  MaxLength,
 } from 'class-validator';
 import { PARTNER_PATTERN } from 'twenty-shared/constants';
+
+import { BILLING_CHECKOUT_SESSION_MAX_LENGTH } from 'src/engine/core-modules/email-verification/constants/billing-checkout-session-max-length.constant';
 
 @ArgsType()
 export class ResendEmailVerificationTokenInput {
@@ -21,4 +25,10 @@ export class ResendEmailVerificationTokenInput {
   @IsOptional()
   @Matches(PARTNER_PATTERN)
   affiliatePartnerName?: string;
+
+  @Field(() => String, { nullable: true })
+  @IsOptional()
+  @IsJSON()
+  @MaxLength(BILLING_CHECKOUT_SESSION_MAX_LENGTH)
+  billingCheckoutSession?: string;
 }

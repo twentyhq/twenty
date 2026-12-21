@@ -38,6 +38,7 @@ type ResendEmailVerificationTokenParams = {
   workspace: WorkspaceDomainConfig | undefined;
   locale: keyof typeof APP_LOCALES;
   affiliatePartnerName?: string;
+  billingCheckoutSession?: string;
 };
 
 @Injectable()
@@ -63,6 +64,7 @@ export class EmailVerificationService {
     locale,
     verifyEmailRedirectPath,
     affiliatePartnerName,
+    billingCheckoutSession,
     verificationTrigger = EmailVerificationTrigger.SIGN_UP,
   }: {
     userId: string;
@@ -71,6 +73,7 @@ export class EmailVerificationService {
     locale: keyof typeof APP_LOCALES;
     verifyEmailRedirectPath?: string;
     affiliatePartnerName?: string;
+    billingCheckoutSession?: string;
     verificationTrigger?: EmailVerificationTrigger;
   }) {
     if (!this.twentyConfigService.get('IS_EMAIL_VERIFICATION_REQUIRED')) {
@@ -87,6 +90,7 @@ export class EmailVerificationService {
         email,
         verifyEmailRedirectPath,
         affiliatePartnerName,
+        billingCheckoutSession,
       }),
     };
     const verificationLink = workspace
@@ -138,6 +142,7 @@ export class EmailVerificationService {
     workspace,
     locale,
     affiliatePartnerName,
+    billingCheckoutSession,
   }: ResendEmailVerificationTokenParams) {
     if (!this.twentyConfigService.get('IS_EMAIL_VERIFICATION_REQUIRED')) {
       throw new EmailVerificationException(
@@ -179,6 +184,7 @@ export class EmailVerificationService {
       workspace,
       locale,
       affiliatePartnerName,
+      billingCheckoutSession,
       verificationTrigger: EmailVerificationTrigger.SIGN_UP,
     });
 
