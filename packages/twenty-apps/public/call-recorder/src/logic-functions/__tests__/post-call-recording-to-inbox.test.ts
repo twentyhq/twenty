@@ -91,11 +91,6 @@ const getRecipientWorkspaceMemberIds = (): string[] =>
     ([{ workspaceMemberIds }]) => workspaceMemberIds[0],
   );
 
-const getLastProposedToolNames = (): string[] =>
-  sendInboxMessageMock.mock.lastCall?.[0].toolCalls.map(
-    ({ input }: { input: { toolName: string } }) => input.toolName,
-  );
-
 type HandlerEvent = Parameters<typeof postCallRecordingToInboxHandler>[0];
 
 const postToInbox = async (event: HandlerEvent): Promise<object> => {
@@ -342,7 +337,7 @@ describe('post-call-recording-to-inbox logic function', () => {
       updateCallRecording: { id: 'call-recording-1' },
     });
     runAgentMock.mockResolvedValue(buildPlannerResult([]));
-    vi.stubEnv('CALL_RECORDER_FOLLOW_UP_ACTIONS_ENABLED', 'true');
+    vi.stubEnv('CALL_RECORDER_INBOX_ENABLED', 'true');
   });
 
   afterEach(() => {
@@ -441,7 +436,7 @@ describe('post-call-recording-to-inbox logic function', () => {
     );
   });
 
-  it('lists the action items in the recap and proposes their tasks and a follow-up email', async () => {
+  it('lists the action items in the recap, with no cards when nothing is planned', async () => {
     seed({
       callRecording: {
         ...CALL_RECORDING,
@@ -459,28 +454,10 @@ describe('post-call-recording-to-inbox logic function', () => {
     expect(sendInboxMessageMock).toHaveBeenLastCalledWith(
       expect.objectContaining({
         text: 'Good call.\n\n**Action items**\n\n**Alex**\n- Send the pricing deck',
-        toolCalls: [
-          {
-            toolName: 'propose_tool_call',
-            input: expect.objectContaining({
-              toolName: 'create_one_task',
-              arguments: {
-                title: 'Alex: Send the pricing deck',
-                assigneeId: 'member-1',
-              },
-            }),
-          },
-          {
-            toolName: 'propose_tool_call',
-            input: expect.objectContaining({
-              toolName: 'send_email',
-              arguments: expect.objectContaining({
-                recipients: { to: 'ana@customer.com' },
-              }),
-            }),
-          },
-        ],
       }),
+    );
+    expect(sendInboxMessageMock).toHaveBeenLastCalledWith(
+      expect.not.objectContaining({ toolCalls: expect.anything() }),
     );
   });
 
@@ -564,15 +541,8 @@ describe('post-call-recording-to-inbox logic function', () => {
     );
   });
 
-  it('proposes the tasks and the email from the summary when planning fails', async () => {
+  it('sends the summary alone when planning fails', async () => {
     seed({
-      callRecording: {
-        ...CALL_RECORDING,
-        summary: {
-          markdown:
-            '## Gist\nGood call.\n\n## Action Items\n- Send the pricing',
-        },
-      },
       calendarOwnerWorkspaceMemberIds: ['member-1'],
       recapsValueByWorkspaceMemberId: { 'member-1': 'true' },
     });
@@ -580,49 +550,24 @@ describe('post-call-recording-to-inbox logic function', () => {
 
     await postToInbox(buildSummaryUpdateEvent());
 
-    expect(getLastProposedToolNames()).toEqual([
-      'create_one_task',
-      'send_email',
-    ]);
-    expect(mutationMock).not.toHaveBeenCalled();
-  });
-
-  it('proposes the tasks and the email from the summary while follow-up actions are off', async () => {
-    vi.stubEnv('CALL_RECORDER_FOLLOW_UP_ACTIONS_ENABLED', 'false');
-    seed({
-      callRecording: {
-        ...CALL_RECORDING,
-        summary: {
-          markdown:
-            '## Gist\nGood call.\n\n## Action Items\n- Send the pricing',
-        },
-      },
-      calendarOwnerWorkspaceMemberIds: ['member-1'],
-      recapsValueByWorkspaceMemberId: { 'member-1': 'true' },
-    });
-
-    await postToInbox(buildSummaryUpdateEvent());
-
-    expect(runAgentMock).not.toHaveBeenCalled();
-    expect(getLastProposedToolNames()).toEqual([
-      'create_one_task',
-      'send_email',
-    ]);
-  });
-
-  it('plans nothing while follow-up actions are off for the workspace', async () => {
-    vi.stubEnv('CALL_RECORDER_FOLLOW_UP_ACTIONS_ENABLED', 'false');
-    seed({
-      calendarOwnerWorkspaceMemberIds: ['member-1'],
-      recapsValueByWorkspaceMemberId: { 'member-1': 'true' },
-    });
-
-    await postToInbox(buildSummaryUpdateEvent());
-
-    expect(runAgentMock).not.toHaveBeenCalled();
     expect(sendInboxMessageMock).toHaveBeenLastCalledWith(
       expect.not.objectContaining({ toolCalls: expect.anything() }),
     );
+    expect(mutationMock).not.toHaveBeenCalled();
+  });
+
+  it('sends and plans nothing while inbox recaps are off for the workspace', async () => {
+    vi.stubEnv('CALL_RECORDER_INBOX_ENABLED', 'false');
+    seed({
+      calendarOwnerWorkspaceMemberIds: ['member-1'],
+      recapsValueByWorkspaceMemberId: { 'member-1': 'true' },
+    });
+
+    expect(await postToInbox(buildSummaryUpdateEvent())).toMatchObject({
+      outcome: 'inbox-disabled',
+    });
+    expect(runAgentMock).not.toHaveBeenCalled();
+    expect(sendInboxMessageMock).not.toHaveBeenCalled();
   });
 
   it('plans nothing when no member gets a recap', async () => {

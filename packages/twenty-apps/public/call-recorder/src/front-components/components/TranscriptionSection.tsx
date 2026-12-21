@@ -9,21 +9,23 @@ import { SettingsOptionCardContentSwitch } from 'src/front-components/components
 import { StyledSettingsSectionStack } from 'src/front-components/components/StyledSettingsSectionStack';
 import { SettingsSelectControl } from 'src/front-components/components/SettingsSelectControl';
 import {
-  CALL_RECORDER_FOLLOW_UP_ACTIONS_ENABLED_ROW,
+  CALL_RECORDER_INBOX_ENABLED_ROW,
   CALL_RECORDER_SUMMARY_ENABLED_ROW,
   CALL_RECORDER_SUMMARY_PROMPT_FIELD,
   CALL_RECORDER_TRANSCRIPT_PROVIDER_ROW,
 } from 'src/front-components/constants/call-recorder-settings-layout.constant';
 import { SETTINGS_TEXTAREA_ROWS } from 'src/front-components/constants/settings-textarea-rows.constant';
 import { useAutosaveApplicationVariable } from 'src/front-components/hooks/use-autosave-application-variable';
+import { useIsInboxEnabled } from 'src/front-components/hooks/use-is-inbox-enabled';
 import { getApplicationVariableValue } from 'src/front-components/utils/get-application-variable-value.util';
 import { serializeRichTextMarkdown } from 'src/front-components/utils/serialize-rich-text-markdown.util';
-import { DEFAULT_CALL_RECORDER_FOLLOW_UP_ACTIONS_ENABLED } from 'src/logic-functions/constants/default-call-recorder-follow-up-actions-enabled';
+import { DEFAULT_CALL_RECORDER_INBOX_ENABLED } from 'src/logic-functions/constants/default-call-recorder-inbox-enabled';
 import { extractRichTextMarkdown } from 'src/logic-functions/utils/extract-rich-text-markdown.util';
 import { parseBooleanApplicationVariableValue } from 'src/logic-functions/utils/parse-boolean-application-variable-value.util';
 
 export const TranscriptionSection = () => {
   const providerTitleId = useId();
+  const isInboxEnabled = useIsInboxEnabled();
   const [providerValue, setProviderValue] = useState(() =>
     getApplicationVariableValue(
       CALL_RECORDER_TRANSCRIPT_PROVIDER_ROW.variableKey,
@@ -35,14 +37,13 @@ export const TranscriptionSection = () => {
         CALL_RECORDER_SUMMARY_ENABLED_ROW.variableKey,
       ) === 'true',
   );
-  const [areFollowUpActionsEnabled, setAreFollowUpActionsEnabled] = useState(
-    () =>
-      parseBooleanApplicationVariableValue({
-        rawValue: getApplicationVariableValue(
-          CALL_RECORDER_FOLLOW_UP_ACTIONS_ENABLED_ROW.variableKey,
-        ),
-        defaultValue: DEFAULT_CALL_RECORDER_FOLLOW_UP_ACTIONS_ENABLED,
-      }),
+  const [isInboxRecapsEnabled, setIsInboxRecapsEnabled] = useState(() =>
+    parseBooleanApplicationVariableValue({
+      rawValue: getApplicationVariableValue(
+        CALL_RECORDER_INBOX_ENABLED_ROW.variableKey,
+      ),
+      defaultValue: DEFAULT_CALL_RECORDER_INBOX_ENABLED,
+    }),
   );
   const [promptMarkdown, setPromptMarkdown] = useState(
     () =>
@@ -61,9 +62,9 @@ export const TranscriptionSection = () => {
     useAutosaveApplicationVariable({
       variableKey: CALL_RECORDER_SUMMARY_ENABLED_ROW.variableKey,
     });
-  const { saveImmediately: saveFollowUpActionsEnabledImmediately } =
+  const { saveImmediately: saveInboxRecapsEnabledImmediately } =
     useAutosaveApplicationVariable({
-      variableKey: CALL_RECORDER_FOLLOW_UP_ACTIONS_ENABLED_ROW.variableKey,
+      variableKey: CALL_RECORDER_INBOX_ENABLED_ROW.variableKey,
     });
   const { saveDebounced: savePromptDebounced } = useAutosaveApplicationVariable(
     {
@@ -83,9 +84,9 @@ export const TranscriptionSection = () => {
     saveSummaryEnabledImmediately(value);
   };
 
-  const handleFollowUpActionsEnabledChange = (checked: boolean) => {
-    setAreFollowUpActionsEnabled(checked);
-    saveFollowUpActionsEnabledImmediately(checked ? 'true' : 'false');
+  const handleInboxRecapsEnabledChange = (checked: boolean) => {
+    setIsInboxRecapsEnabled(checked);
+    saveInboxRecapsEnabledImmediately(checked ? 'true' : 'false');
   };
 
   const handlePromptChange = (value: string) => {
@@ -119,20 +120,20 @@ export const TranscriptionSection = () => {
             Icon={CALL_RECORDER_SUMMARY_ENABLED_ROW.Icon}
             title={CALL_RECORDER_SUMMARY_ENABLED_ROW.title}
             description={CALL_RECORDER_SUMMARY_ENABLED_ROW.description}
-            divider
+            divider={isInboxEnabled}
             checked={isSummaryEnabled}
             onChange={handleSummaryEnabledChange}
           />
-          <SettingsOptionCardContentSwitch
-            Icon={CALL_RECORDER_FOLLOW_UP_ACTIONS_ENABLED_ROW.Icon}
-            title={CALL_RECORDER_FOLLOW_UP_ACTIONS_ENABLED_ROW.title}
-            description={
-              CALL_RECORDER_FOLLOW_UP_ACTIONS_ENABLED_ROW.description
-            }
-            disabled={!isSummaryEnabled}
-            checked={areFollowUpActionsEnabled}
-            onChange={handleFollowUpActionsEnabledChange}
-          />
+          {isInboxEnabled && (
+            <SettingsOptionCardContentSwitch
+              Icon={CALL_RECORDER_INBOX_ENABLED_ROW.Icon}
+              title={CALL_RECORDER_INBOX_ENABLED_ROW.title}
+              description={CALL_RECORDER_INBOX_ENABLED_ROW.description}
+              disabled={!isSummaryEnabled}
+              checked={isInboxRecapsEnabled}
+              onChange={handleInboxRecapsEnabledChange}
+            />
+          )}
         </Card.Root>
         <Field.Root disabled={!isSummaryEnabled}>
           <Field.Label>{CALL_RECORDER_SUMMARY_PROMPT_FIELD.label}</Field.Label>
