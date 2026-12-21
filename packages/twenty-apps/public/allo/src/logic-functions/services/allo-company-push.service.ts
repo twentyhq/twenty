@@ -11,40 +11,21 @@ import { findAlloIdsSavedOnOtherRecordsOrThrow } from 'src/logic-functions/utils
 
 type AlloCompanyUpdateOutcome = 'updated' | 'not-in-allo';
 
-// Only while it still holds the deleted id, so an id a person push just saved stays
-const forgetAlloCompanyIdOrThrow = ({
-  companyId,
+const setAlloCompanyIdOrThrow = ({
+  filter,
   alloCompanyId,
 }: {
-  companyId: string;
-  alloCompanyId: string;
+  filter: Record<string, { eq: string }>;
+  alloCompanyId: string | null;
 }) =>
   new CoreApiClient().mutation({
     updateCompanies: {
-      __args: {
-        filter: { id: { eq: companyId }, alloCompanyId: { eq: alloCompanyId } },
-        data: { alloCompanyId: null },
-      },
-      id: true,
-    },
-  });
-
-const saveAlloCompanyIdOrThrow = ({
-  companyId,
-  alloCompanyId,
-}: {
-  companyId: string;
-  alloCompanyId: string;
-}) =>
-  new CoreApiClient().mutation({
-    updateCompanies: {
-      __args: { filter: { id: { eq: companyId } }, data: { alloCompanyId } },
+      __args: { filter, data: { alloCompanyId } },
       id: true,
     },
   });
 
 export class AlloCompanyPushService {
-  // A job reads its people before sending any, so a company created for one of them is only known here
   private readonly alloCompanyIdByCompanyId = new Map<string, string>();
 
   constructor(private readonly alloApiService: AlloApiService) {}
@@ -79,8 +60,10 @@ export class AlloCompanyPushService {
         name: company.name,
       })) ?? (await this.alloApiService.createCompanyOrThrow(company));
 
-    // Saved at once, unlike contacts: another job may look for this company by name meanwhile
-    await saveAlloCompanyIdOrThrow({ companyId, alloCompanyId });
+    await setAlloCompanyIdOrThrow({
+      filter: { id: { eq: companyId } },
+      alloCompanyId,
+    });
     this.alloCompanyIdByCompanyId.set(companyId, alloCompanyId);
 
     return alloCompanyId;
@@ -107,7 +90,10 @@ export class AlloCompanyPushService {
         throw error;
       }
 
-      await forgetAlloCompanyIdOrThrow({ companyId, alloCompanyId });
+      await setAlloCompanyIdOrThrow({
+        filter: { id: { eq: companyId }, alloCompanyId: { eq: alloCompanyId } },
+        alloCompanyId: null,
+      });
 
       return 'not-in-allo';
     }
