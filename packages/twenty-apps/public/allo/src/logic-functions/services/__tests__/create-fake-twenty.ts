@@ -314,7 +314,6 @@ export const createFakeTwenty = () => {
       throw new Error(`Cannot ${mutationName} a record without an id`);
     }
 
-    // Like Twenty's upsert: an existing record is merged and leaves the trash
     if (parameters.upsert) {
       const upsertedRecords = records.map((record) => {
         const upsertedRecord = {
