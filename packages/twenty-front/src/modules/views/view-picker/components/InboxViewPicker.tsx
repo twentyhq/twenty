@@ -5,10 +5,10 @@ import { NodeDimension } from '@/ui/utilities/dimensions/components/NodeDimensio
 import { useChangeView } from '@/views/hooks/useChangeView';
 import { useViewPickerClose } from '@/views/view-picker/hooks/useViewPickerClose';
 import { useViewPickerVisibleViews } from '@/views/view-picker/hooks/useViewPickerVisibleViews';
-import { css, cx } from '@linaria/core';
+import { css } from '@linaria/core';
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import { type Ref } from 'react';
+import { Fragment, type Ref } from 'react';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { IconChevronDown, IconListDetails } from 'twenty-ui/icon';
 import { Icon } from 'twenty-ui/icon/provider';
@@ -43,8 +43,9 @@ const hiddenPill = css`
   visibility: hidden;
 `;
 
-const singlePill = css`
-  flex-shrink: 1;
+const StyledTruncatedPill = styled.div`
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   min-width: 0;
 `;
 
@@ -55,12 +56,12 @@ const StyledAllViewsLabel = styled.span`
 `;
 
 type InboxViewPickerProps = {
-  allViewsButtonRef: Ref<HTMLButtonElement>;
+  dropdownAnchorRef: Ref<HTMLButtonElement>;
   isOpen: boolean;
 };
 
 export const InboxViewPicker = ({
-  allViewsButtonRef,
+  dropdownAnchorRef,
   isOpen,
 }: InboxViewPickerProps) => {
   const { t } = useLingui();
@@ -91,15 +92,14 @@ export const InboxViewPicker = ({
     toIndex: 0,
   });
   const {
-    visibleTabCount,
+    hasHiddenTabs,
     hiddenTabs,
     onTabWidthChange,
     onContainerWidthChange,
-    onAddButtonWidthChange,
+    onMoreButtonWidthChange,
   } = useTabListMeasurements({
     visibleTabs: viewsByPriority,
     horizontalPadding: 0,
-    hasAddButton: true,
   });
 
   if (!isNonEmptyArray(visibleViews)) {
@@ -107,41 +107,61 @@ export const InboxViewPicker = ({
   }
 
   const hiddenViews = new Set(hiddenTabs);
+  const shouldShowAllViews = hasHiddenTabs && visibleViews.length > 1;
 
   return (
     <StyledPicker onDimensionChange={onContainerWidthChange}>
       {visibleViews.map((view) => {
         const isCurrent = view.id === currentView?.id;
-        const isHidden = !isCurrent && hiddenViews.has(view);
+        const isHidden = hiddenViews.has(view);
+        const isDropdownAnchor = isCurrent && !hasHiddenTabs;
+        const pill = (
+          <Chip
+            render={
+              <button
+                ref={isDropdownAnchor ? dropdownAnchorRef : undefined}
+                type="button"
+              />
+            }
+            size="md"
+            shape="round"
+            padding="md"
+            color={isCurrent ? 'primary' : 'secondary'}
+            variant={isCurrent ? 'soft' : 'ghost'}
+            startElement={<Icon name={view.icon} size={theme.icon.size.md} />}
+            aria-pressed={isCurrent}
+            aria-expanded={isDropdownAnchor ? isOpen : undefined}
+            onClick={() => handleViewClick(view.id)}
+          >
+            {view.name}
+          </Chip>
+        );
 
         return (
-          <StyledPill
-            key={view.id}
-            className={cx(
-              isHidden && hiddenPill,
-              isCurrent && visibleTabCount <= 1 && singlePill,
-            )}
-            onDimensionChange={onTabWidthChange(view.id)}
-          >
-            <Chip
-              render={<button type="button" />}
-              size="md"
-              shape="round"
-              padding="md"
-              color={isCurrent ? 'primary' : 'secondary'}
-              variant={isCurrent ? 'soft' : 'ghost'}
-              startElement={<Icon name={view.icon} size={theme.icon.size.md} />}
-              aria-pressed={isCurrent}
-              onClick={() => handleViewClick(view.id)}
+          <Fragment key={view.id}>
+            <StyledPill
+              className={isHidden ? hiddenPill : undefined}
+              onDimensionChange={onTabWidthChange(view.id)}
             >
-              {view.name}
-            </Chip>
-          </StyledPill>
+              {pill}
+            </StyledPill>
+            {isCurrent && isHidden && (
+              <StyledTruncatedPill>{pill}</StyledTruncatedPill>
+            )}
+          </Fragment>
         );
       })}
-      <StyledPill onDimensionChange={onAddButtonWidthChange}>
+      <StyledPill
+        className={shouldShowAllViews ? undefined : hiddenPill}
+        onDimensionChange={onMoreButtonWidthChange}
+      >
         <Chip
-          render={<button ref={allViewsButtonRef} type="button" />}
+          render={
+            <button
+              ref={shouldShowAllViews ? dropdownAnchorRef : undefined}
+              type="button"
+            />
+          }
           size="md"
           shape="round"
           padding="md"
