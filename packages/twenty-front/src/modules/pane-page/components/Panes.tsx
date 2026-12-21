@@ -9,12 +9,17 @@ import { resolvePaneRoutes } from '@/app/routing/split-view/utils/resolvePaneRou
 import { Pane } from '@/pane-page/components/Pane';
 import { SplitViewListPaneResizeHandle } from '@/pane-page/components/SplitViewListPaneResizeHandle';
 import { useCanDisplaySplitView } from '@/pane-page/hooks/useCanDisplaySplitView';
+import { focusedPanePositionState } from '@/pane-page/states/focusedPanePositionState';
+import { isSidePanelClosingState } from '@/side-panel/states/isSidePanelClosingState';
+import { isSidePanelOpenedState } from '@/side-panel/states/isSidePanelOpenedState';
+import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 
 const StyledPanes = styled.div`
   display: flex;
   flex: 1 1 0;
   min-height: 0;
   min-width: 0;
+  overflow-x: clip;
 
   @media print {
     display: block;
@@ -29,6 +34,9 @@ export const Panes = () => {
   const routeObjects = useWorkspaceRouteObjects();
   const canDisplaySplitView = useCanDisplaySplitView();
   const panesRef = useRef<HTMLDivElement>(null);
+  const isSidePanelOpened = useAtomStateValue(isSidePanelOpenedState);
+  const isSidePanelClosing = useAtomStateValue(isSidePanelClosingState);
+  const focusedPanePosition = useAtomStateValue(focusedPanePositionState);
 
   const paneRoutes = resolvePaneRoutes({
     routeObjects,
@@ -49,21 +57,39 @@ export const Panes = () => {
       ? paneRoutes.first.params.objectNamePlural
       : undefined;
 
+  // The side panel takes the place of the pane it was not opened from
+  const pushedOutPanePosition =
+    isDefined(secondPaneRoute) && isSidePanelOpened
+      ? focusedPanePosition === 'second'
+        ? 'first'
+        : 'second'
+      : null;
+
   return (
-    <StyledPanes ref={panesRef}>
+    <StyledPanes
+      ref={panesRef}
+      data-side-panel-moving={isSidePanelOpened || isSidePanelClosing}
+    >
       <Pane
         panePosition="first"
         location={paneRoutes.first.location}
         hasListPaneWidth={isDefined(listBesideRecordObjectNamePlural)}
+        isPushedOut={pushedOutPanePosition === 'first'}
+        isOtherPanePushedOut={pushedOutPanePosition === 'second'}
       />
-      {isDefined(listBesideRecordObjectNamePlural) && (
-        <SplitViewListPaneResizeHandle
-          objectNamePlural={listBesideRecordObjectNamePlural}
-          panesRef={panesRef}
-        />
-      )}
+      {isDefined(listBesideRecordObjectNamePlural) &&
+        !isDefined(pushedOutPanePosition) && (
+          <SplitViewListPaneResizeHandle
+            objectNamePlural={listBesideRecordObjectNamePlural}
+            panesRef={panesRef}
+          />
+        )}
       {isDefined(secondPaneRoute) && (
-        <Pane panePosition="second" location={secondPaneRoute.location} />
+        <Pane
+          panePosition="second"
+          location={secondPaneRoute.location}
+          isPushedOut={pushedOutPanePosition === 'second'}
+        />
       )}
     </StyledPanes>
   );

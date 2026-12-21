@@ -1,6 +1,7 @@
 import { styled } from '@linaria/react';
 import { useStore } from 'jotai';
 import { type Path } from 'react-router-dom';
+import { themeCssVariables } from 'twenty-ui/theme';
 
 import { WorkspaceRoutes } from '@/app/routing/components/WorkspaceRoutes';
 import { ContextStoreComponentInstanceContext } from '@/context-store/states/contexts/ContextStoreComponentInstanceContext';
@@ -9,6 +10,7 @@ import { PanePageUnavailable } from '@/pane-page/components/PanePageUnavailable'
 import { SecondPaneHeaderButtons } from '@/pane-page/components/SecondPaneHeaderButtons';
 import { SPLIT_VIEW_LIST_PANE_WIDTH_CONSTRAINTS } from '@/pane-page/constants/SplitViewListPaneWidthConstraints';
 import { SPLIT_VIEW_LIST_PANE_WIDTH_CSS_VARIABLE } from '@/pane-page/constants/SplitViewListPaneWidthCssVariable';
+import { SPLIT_VIEW_RECORD_PANE_MIN_WIDTH } from '@/pane-page/constants/SplitViewRecordPaneMinWidth';
 import { type PanePosition } from '@/pane-page/types/PanePosition';
 import { PageHeaderLeadingActionsContext } from '@/ui/layout/contexts/PageHeaderLeadingActionsContext';
 import { setFocusedPanePosition } from '@/pane-page/utils/setFocusedPanePosition';
@@ -27,6 +29,38 @@ const StyledPane = styled.div`
         ${SPLIT_VIEW_LIST_PANE_WIDTH_CSS_VARIABLE},
         ${SPLIT_VIEW_LIST_PANE_WIDTH_CONSTRAINTS.default}px
       );
+  }
+
+  [data-side-panel-moving='true'] > & {
+    transition:
+      flex-basis calc(${themeCssVariables.animation.duration.normal} * 1s),
+      flex-grow calc(${themeCssVariables.animation.duration.normal} * 1s);
+  }
+
+  &[data-other-pane-pushed-out='true'] {
+    flex: 1 1 0px;
+  }
+
+  /* The page keeps its width while its pane closes, so it slides out instead of reflowing */
+  &[data-pushed-out='true'] {
+    flex: 0 0 0px;
+    overflow: hidden;
+
+    > * {
+      flex-shrink: 0;
+      min-width: ${SPLIT_VIEW_RECORD_PANE_MIN_WIDTH}px;
+    }
+  }
+
+  &[data-pushed-out='true'][data-pane-position='first'] {
+    justify-content: flex-end;
+  }
+
+  &[data-pushed-out='true'][data-has-list-pane-width='true'] > * {
+    min-width: var(
+      ${SPLIT_VIEW_LIST_PANE_WIDTH_CSS_VARIABLE},
+      ${SPLIT_VIEW_LIST_PANE_WIDTH_CONSTRAINTS.default}px
+    );
   }
 
   :root:active-view-transition-type(split-view) &[data-pane-position='first'] {
@@ -67,12 +101,16 @@ type PaneProps = {
   panePosition: PanePosition;
   location: Path;
   hasListPaneWidth?: boolean;
+  isPushedOut?: boolean;
+  isOtherPanePushedOut?: boolean;
 };
 
 export const Pane = ({
   panePosition,
   location,
   hasListPaneWidth = false,
+  isPushedOut = false,
+  isOtherPanePushedOut = false,
 }: PaneProps) => {
   const store = useStore();
 
@@ -86,6 +124,9 @@ export const Pane = ({
         <StyledPane
           data-pane-position={panePosition}
           data-has-list-pane-width={hasListPaneWidth}
+          data-pushed-out={isPushedOut}
+          data-other-pane-pushed-out={isOtherPanePushedOut}
+          inert={isPushedOut}
           onPointerDownCapture={focusPane}
           onFocusCapture={focusPane}
         >
