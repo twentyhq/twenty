@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { randomBytes, randomUUID } from 'node:crypto';
 
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { getCoreRepository } from 'test/integration/utils/get-core-repository.util';
@@ -17,6 +17,8 @@ import { ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-ac
 import { USER_WORKSPACE_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-user-workspaces.util';
 import { MessageChannelEntity } from 'src/engine/metadata-modules/message-channel/entities/message-channel.entity';
 import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
+import { type MatchParticipantService } from 'src/modules/match-participant/match-participant.service';
+import { type MessageParticipantWorkspaceEntity } from 'src/modules/messaging/common/standard-objects/message-participant.workspace-entity';
 import { type WorkspaceMemberHandleService } from 'src/modules/match-participant/workspace-member-handle.service';
 import { type WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { CALENDAR_CHANNEL_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/constants/calendar-channel-seed-ids.constant';
@@ -90,6 +92,9 @@ describe('participant rematching on workspace member changes', () => {
         endsAt: '2026-01-01T13:00:00.000Z',
       });
 
+      const orderedIds = Array.from({ length: QUERY_MAX_RECORDS + 1 }, () =>
+        randomUUID(),
+      ).sort();
       const participants = [
         {
           handle: firstEmail.toUpperCase(),
@@ -100,12 +105,14 @@ describe('participant rematching on workspace member changes', () => {
       ];
 
       await repository('messageParticipant').insert([
-        ...earlierMessageIds.map((id) => ({
+        ...earlierMessageIds.map((id, index) => ({
+          id: orderedIds[index],
           messageId: id,
           handle: firstEmail,
           role: 'FROM',
         })),
-        ...participants.map((participant) => ({
+        ...participants.map((participant, index) => ({
+          id: index === 0 ? orderedIds[QUERY_MAX_RECORDS] : randomUUID(),
           messageId,
           ...participant,
           role: 'TO',
@@ -220,6 +227,64 @@ describe('participant rematching on workspace member changes', () => {
       });
     });
     await expectLinks({ currentEmail: null });
+  });
+
+  it('continues past a full batch of app-channel participants', async () => {
+    await inWorkspace(async () => {
+      await repository('messageChannelMessageAssociation').insert(
+        earlierMessageIds.map((id) => ({
+          messageId: id,
+          messageChannelId: appChannelId,
+          messageExternalId: id,
+        })),
+      );
+      await repository('workspaceMember').insert({
+        id: workspaceMemberId,
+        userId: randomUUID(),
+        userEmail: firstEmail,
+      });
+    });
+    await waitForAllJobsToFinish();
+
+    await inWorkspace(async () => {
+      const linked = await repository('messageParticipant').find({
+        where: { workspaceMemberId },
+      });
+
+      expect(linked).toEqual([expect.objectContaining({ messageId })]);
+    });
+  });
+
+  it('rematches oversized imported handles without truncating them', async () => {
+    const handle = randomBytes(3072).toString('hex');
+    const id = randomUUID();
+
+    await inWorkspace(async () => {
+      await repository('messageParticipant').insert({
+        id,
+        messageId,
+        handle,
+        role: 'TO',
+        workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.TIM,
+      });
+    });
+
+    await getAppProviderByClassName<
+      MatchParticipantService<MessageParticipantWorkspaceEntity>
+    >('MatchParticipantService').matchParticipantsForWorkspaceMembers({
+      workspaceId: SEED_APPLE_WORKSPACE_ID,
+      objectMetadataName: 'messageParticipant',
+      participantMatching: {
+        workspaceMemberIds: [],
+        workspaceMemberEmails: [handle.toUpperCase()],
+      },
+    });
+
+    await inWorkspace(async () => {
+      expect(
+        await repository('messageParticipant').findOneByOrFail({ id }),
+      ).toMatchObject({ handle, workspaceMemberId: null });
+    });
   });
 
   it.each([

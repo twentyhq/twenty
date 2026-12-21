@@ -1,3 +1,4 @@
+import { PARTICIPANT_HANDLE_INDEX_WHERE_CLAUSE } from 'src/engine/metadata-modules/index-metadata/constants/participant-handle-index.constant';
 import { type FlatIndexMetadata } from 'src/engine/metadata-modules/flat-index-metadata/types/flat-index-metadata.type';
 import { type AllStandardObjectIndexName } from 'src/engine/workspace-manager/twenty-standard-application/types/all-standard-object-index-name.type';
 import {
@@ -50,6 +51,7 @@ export const buildCalendarEventParticipantStandardFlatIndexMetadatas = ({
       indexName: 'lowerHandleIndex',
       relatedFieldNames: ['handle'],
       expression: 'LOWER',
+      indexWhereClause: PARTICIPANT_HANDLE_INDEX_WHERE_CLAUSE,
     },
     standardObjectMetadataRelatedEntityIds,
     dependencyFlatEntityMaps,

@@ -14,6 +14,7 @@ import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system
 import { getWorkspaceRepositoryWithOptionalTransaction } from 'src/engine/twenty-orm/utils/get-workspace-repository-with-optional-transaction.util';
 import { type CalendarEventParticipantWorkspaceEntity } from 'src/modules/calendar/common/standard-objects/calendar-event-participant.workspace-entity';
 import { ParticipantTargetReconciliationService } from 'src/modules/match-participant/participant-target-reconciliation.service';
+import { getParticipantEmailCondition } from 'src/modules/match-participant/utils/get-participant-email-condition.util';
 import { chunkParticipantsById } from 'src/modules/match-participant/utils/chunk-participants-by-id.util';
 import { addPersonEmailFiltersToQueryBuilder } from 'src/modules/match-participant/utils/add-person-email-filters-to-query-builder';
 import { type PersonHandleField } from 'src/modules/match-participant/person-handle-field/types/person-handle-field.type';
@@ -303,12 +304,44 @@ export class MatchParticipantService<
           }
         }
 
-        // Rematching can remove rows from the result, so an offset would skip participants.
-        let lastId: string | undefined;
+        const candidateEmails = [...emails];
+        const emailCondition = getParticipantEmailCondition(candidateEmails);
+        const buildCandidateQuery = () =>
+          participantRepository
+            .createQueryBuilder('participant')
+            .where(
+              `("participant"."workspaceMemberId" = ANY(:workspaceMemberIds) OR ${emailCondition})`,
+              { workspaceMemberIds, emails: candidateEmails },
+            )
+            .orderBy('participant.id', 'ASC');
+
+        // Scan and sort once. We drain the cursor, so optimize for the full result.
+        const idQuery = buildCandidateQuery().select('participant.id', 'id');
+
+        await idQuery.applyRowLevelPermissions();
+
+        const [sql, parameters] = idQuery.getQueryAndParameters();
+
+        await transactionScope.executeRawQuery(
+          'SET LOCAL cursor_tuple_fraction = 1.0',
+        );
+        await transactionScope.executeRawQuery(
+          `DECLARE participant_ids NO SCROLL CURSOR FOR ${sql}`,
+          parameters,
+        );
 
         for (;;) {
-          const query = participantRepository
-            .createQueryBuilder('participant')
+          const batch = await participantRepository.executeRaw<{ id: string }>(
+            `FETCH FORWARD ${QUERY_MAX_RECORDS} FROM participant_ids`,
+            {},
+          );
+
+          if (!isNonEmptyArray(batch)) {
+            break;
+          }
+
+          // Handles, links and deletion status can change after the cursor opens.
+          const participants = await buildCandidateQuery()
             .select([
               'id',
               'handle',
@@ -317,19 +350,10 @@ export class MatchParticipantService<
                 ? 'messageId'
                 : 'calendarEventId',
             ])
-            .where(
-              '("participant"."workspaceMemberId" = ANY(:workspaceMemberIds) OR LOWER("participant"."handle") = ANY(:emails))',
-              { workspaceMemberIds, emails: [...emails] },
-            )
-            .orderBy('participant.id', 'ASC')
-            .take(QUERY_MAX_RECORDS);
-
-          if (isDefined(lastId)) {
-            query.andWhere('"participant"."id" > :lastId', { lastId });
-          }
-
-          const participants =
-            await query.getMany<ParticipantWorkspaceEntity>();
+            .andWhere('"participant"."id" = ANY(:ids)', {
+              ids: batch.map(({ id }) => id),
+            })
+            .getMany<ParticipantWorkspaceEntity>();
           const participantsToRematch =
             await this.withoutAppChannelParticipants({
               participants,
@@ -348,12 +372,12 @@ export class MatchParticipantService<
             transactionScope,
           });
 
-          if (participants.length < QUERY_MAX_RECORDS) {
+          if (batch.length < QUERY_MAX_RECORDS) {
             break;
           }
-
-          lastId = participants[participants.length - 1].id;
         }
+
+        await transactionScope.executeRawQuery('CLOSE participant_ids');
       },
       authContext,
     );
@@ -440,17 +464,16 @@ export class MatchParticipantService<
         }
 
         // emails before and after the change pick candidates, so links made any other way are left alone
+        const emails = [
+          ...new Set(
+            participantMatching.personEmails.map((email) =>
+              email.toLowerCase(),
+            ),
+          ),
+        ];
         const participantsWithEmailHandle = await participantRepository
           .createQueryBuilder('participant')
-          .where('LOWER("participant"."handle") = ANY(:emails)', {
-            emails: [
-              ...new Set(
-                participantMatching.personEmails.map((email) =>
-                  email.toLowerCase(),
-                ),
-              ),
-            ],
-          })
+          .where(getParticipantEmailCondition(emails), { emails })
           .getMany<ParticipantWorkspaceEntity>();
 
         const participantsToRematch = await this.withoutAppChannelParticipants({
