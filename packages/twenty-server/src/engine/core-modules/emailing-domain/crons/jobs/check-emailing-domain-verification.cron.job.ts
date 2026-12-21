@@ -142,11 +142,14 @@ export class CheckEmailingDomainVerificationCronJob {
           emailingDomain,
           customHostname,
           isUserTriggered: false,
-          isDailyRetryHour: this.isDailyRetryHour(emailingDomain.id, sweepHour),
+          isDailyRetryHour: this.isDailyRetryHour({
+            emailingDomainId: emailingDomain.id,
+            sweepHour,
+          }),
         })
         .then((reconciliation) => reconciliations.push(reconciliation))
         .catch((error) =>
-          this.captureWorkspaceException(error, emailingDomain),
+          this.captureWorkspaceException({ error, emailingDomain }),
         );
     }
 
@@ -173,19 +176,28 @@ export class CheckEmailingDomainVerificationCronJob {
       } catch (error) {
         isRateLimited = isRateLimited || isCloudflareRateLimitError(error);
 
-        this.captureWorkspaceException(error, emailingDomain);
+        this.captureWorkspaceException({ error, emailingDomain });
       }
     }
   }
 
-  private isDailyRetryHour(emailingDomainId: string, sweepHour: number) {
+  private isDailyRetryHour({
+    emailingDomainId,
+    sweepHour,
+  }: {
+    emailingDomainId: string;
+    sweepHour: number;
+  }) {
     return parseInt(emailingDomainId.slice(0, 8), 16) % 24 === sweepHour % 24;
   }
 
-  private captureWorkspaceException(
-    error: unknown,
-    emailingDomain: EmailingDomainEntity,
-  ) {
+  private captureWorkspaceException({
+    error,
+    emailingDomain,
+  }: {
+    error: unknown;
+    emailingDomain: Pick<EmailingDomainEntity, 'workspaceId'>;
+  }) {
     this.exceptionHandlerService.captureExceptions([error], {
       workspace: { id: emailingDomain.workspaceId },
     });

@@ -1,5 +1,4 @@
-// Rotates the starting point every hour so a few hostnames that never
-// validate cannot take every repair slot of every sweep.
+// Rotates hourly so hostnames that never validate cannot take every repair slot.
 export const selectUnsubscribeHostnamesToRepair = <
   TItem extends { id: string },
 >({

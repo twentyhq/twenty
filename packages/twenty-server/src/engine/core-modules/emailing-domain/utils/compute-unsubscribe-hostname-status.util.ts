@@ -58,7 +58,9 @@ export const computeUnsubscribeHostnameStatus = ({
     return UnsubscribeHostnameStatus.ACTIVE;
   }
 
-  if (hasCustomHostnameValidationError(customHostname.ssl, 'caa')) {
+  if (
+    hasCustomHostnameValidationError({ ssl: customHostname.ssl, text: 'caa' })
+  ) {
     return UnsubscribeHostnameStatus.FAILED;
   }
 

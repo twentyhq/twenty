@@ -230,7 +230,13 @@ export class UnsubscribeHostnameService {
     hostname,
     unsubscribeHostnameId,
   }: {
-    emailingDomain: EmailingDomainEntity;
+    emailingDomain: Pick<
+      EmailingDomainEntity,
+      | 'id'
+      | 'workspaceId'
+      | 'unsubscribeHostnameStatus'
+      | 'unsubscribeHostnameId'
+    >;
     status: UnsubscribeHostnameStatus;
     hostname: string;
     unsubscribeHostnameId: string | undefined;

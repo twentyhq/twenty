@@ -22,10 +22,12 @@ const isStillValidatedByCloudflare = (status: CustomHostname['status']) => {
 const isWaitingForCertificateAuthority = (customHostname: CustomHostname) =>
   isStillValidatedByCloudflare(customHostname.status) &&
   getCustomHostnameCertificateState(customHostname.ssl.status) === 'RENEWING' &&
-  hasCustomHostnameValidationError(customHostname.ssl, 'rate limited');
+  hasCustomHostnameValidationError({
+    ssl: customHostname.ssl,
+    text: 'rate limited',
+  });
 
-// Repairs without published DNS would re-create abandoned hostnames forever;
-// a failed hostname needs the customer, so it is retried once a day only.
+// Without the DNS check abandoned setups loop; FAILED needs the customer, so it retries daily.
 export const shouldRepairUnsubscribeHostname = async ({
   status,
   customHostname,
