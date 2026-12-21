@@ -335,11 +335,8 @@ const validateVariablePathAgainstOutputSchema = ({
     propertyPath,
   });
 
-  const isUnreadableListItem =
-    resolved.isInsideList && !canRunReadVariable(variable);
-
-  if (!resolved.found || isUnreadableListItem) {
-    const suggestions = isUnreadableListItem
+  if (!resolved.found || !canRunReadVariable(variable)) {
+    const suggestions = resolved.found
       ? [joinReadableVariablePath(pathSegments)]
       : getVariablePathSuggestions({
           schema: outputSchema,

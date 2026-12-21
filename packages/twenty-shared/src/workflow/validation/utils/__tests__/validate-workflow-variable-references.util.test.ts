@@ -210,7 +210,11 @@ describe('validateWorkflowVariableReferences', () => {
     ['s1.items.[0]', []],
     ['s1.items[0].name', ['s1.items.0.name']],
     ['s1.items.0', ['s1.items.[0]']],
-  ])('should read the items of a list in %s', (variable, suggestions) => {
+    ['s1.result.0.name', []],
+    ['s1.result[0].name', ['s1.result.0.name']],
+    ['s1.[First name]', []],
+    ['s1.First name', ['s1.[First name]']],
+  ])('should only accept %s if a run can read it', (variable, suggestions) => {
     const issues = getIssues({
       trigger: { type: 'MANUAL', nextStepIds: ['s1'] },
       steps: [
@@ -221,6 +225,18 @@ describe('validateWorkflowVariableReferences', () => {
           settings: {
             outputSchema: {
               items: { isLeaf: true, type: 'array', label: 'items', value: [] },
+              result: {
+                isLeaf: true,
+                type: 'unknown',
+                label: 'result',
+                value: null,
+              },
+              'First name': {
+                isLeaf: true,
+                type: 'string',
+                label: 'First name',
+                value: '',
+              },
             },
           },
         },

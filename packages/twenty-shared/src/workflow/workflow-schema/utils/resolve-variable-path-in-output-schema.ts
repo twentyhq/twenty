@@ -5,7 +5,6 @@ export type ResolvedVariable = {
   found: boolean;
   type?: string;
   label?: string;
-  isInsideList?: boolean;
 };
 
 const NOT_FOUND: ResolvedVariable = { found: false };
@@ -65,7 +64,7 @@ const resolveInsideLeaf = (
     /^\d+$/.test(segment) || (segment === 'length' && rest.length === 0);
 
   return LIST_LEAF_TYPES.includes(field.type) && isItemOrLength
-    ? { found: true, isInsideList: true }
+    ? { found: true }
     : NOT_FOUND;
 };
 
