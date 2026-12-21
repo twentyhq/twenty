@@ -9,12 +9,10 @@ import {
   getAlloCallId,
 } from 'src/logic-functions/services/allo-call-sync.service';
 import { AlloWebhookRegistrationService } from 'src/logic-functions/services/allo-webhook-registration.service';
-import { AlloApiError } from 'src/logic-functions/types/allo-api-error';
 import { type AlloBackfillPage } from 'src/logic-functions/types/allo-backfill-page.type';
 import { type AlloCallCompletedEvent } from 'src/logic-functions/types/allo-call-completed-event.type';
-import { AlloInvalidResponseError } from 'src/logic-functions/types/allo-invalid-response-error';
 import { enqueueAlloBackfillPageOrThrow } from 'src/logic-functions/utils/enqueue-allo-backfill-page-or-throw.util';
-import { isTransientAlloError } from 'src/logic-functions/utils/is-transient-allo-error.util';
+import { isPermanentAlloError } from 'src/logic-functions/utils/is-permanent-allo-error.util';
 import { toErrorMessage } from 'src/logic-functions/utils/to-error-message.util';
 
 type AlloBackfillCallsResult =
@@ -35,11 +33,6 @@ const isAlloBackfillPage = (
   isNumber(payload.page) &&
   Number.isSafeInteger(payload.page) &&
   payload.page >= 1;
-
-const isPermanentAlloError = (error: unknown): boolean =>
-  (error instanceof AlloInvalidResponseError ||
-    error instanceof AlloApiError) &&
-  !isTransientAlloError(error);
 
 const syncPastCallsOrThrow = async (
   calls: AlloCallCompletedEvent[],

@@ -70,24 +70,35 @@ export const omitPermissionsUnableToReadField = <
   TMetadataMaps extends Pick<PermissionsMetadataMaps, 'rolesPermissions'>,
 >({
   metadataMaps,
+  roleIds,
   objectMetadataId,
   fieldMetadataId,
 }: {
   metadataMaps: TMetadataMaps;
+  roleIds: string[];
   objectMetadataId: string;
   fieldMetadataId: string;
 }): TMetadataMaps => ({
   ...metadataMaps,
-  rolesPermissions: Object.fromEntries(
-    Object.entries(metadataMaps.rolesPermissions).map(
-      ([roleId, roleRecordsPermissions]) => [
-        roleId,
-        omitObjectRecordsIfFieldUnreadable({
-          roleRecordsPermissions,
-          objectMetadataId,
-          fieldMetadataId,
-        }),
-      ],
+  rolesPermissions: {
+    ...metadataMaps.rolesPermissions,
+    ...Object.fromEntries(
+      roleIds.flatMap((roleId) => {
+        const roleRecordsPermissions = metadataMaps.rolesPermissions[roleId];
+
+        return isDefined(roleRecordsPermissions)
+          ? [
+              [
+                roleId,
+                omitObjectRecordsIfFieldUnreadable({
+                  roleRecordsPermissions,
+                  objectMetadataId,
+                  fieldMetadataId,
+                }),
+              ],
+            ]
+          : [];
+      }),
     ),
-  ),
+  },
 });

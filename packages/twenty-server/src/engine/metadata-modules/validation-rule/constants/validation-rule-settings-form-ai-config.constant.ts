@@ -1,9 +1,6 @@
-import { ToolCategory } from 'twenty-shared/ai';
-
 import { type SettingsFormAiConfig } from 'src/engine/metadata-modules/ai/ai-settings-form/types/settings-form-ai-config.type';
 
 export const VALIDATION_RULE_SETTINGS_FORM_AI_CONFIG: SettingsFormAiConfig = {
-  registryToolCategories: [ToolCategory.METADATA],
   registryToolNames: [
     'list_objects',
     'list_fields',

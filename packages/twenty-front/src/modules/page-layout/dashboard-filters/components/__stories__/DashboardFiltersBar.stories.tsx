@@ -619,7 +619,7 @@ export const ViewerTypesTextThenResets: Story = {
   },
 };
 
-export const ViewerPicksNoThenAnyThenResets: Story = {
+export const ViewerPicksFalseThenAnyThenResets: Story = {
   beforeEach: () => {
     jotaiStore.set(
       pageLayoutPersistedComponentState.atomFamily({
@@ -632,12 +632,12 @@ export const ViewerPicksNoThenAnyThenResets: Story = {
     const canvas = within(canvasElement);
     const body = within(canvasElement.ownerDocument.body);
 
-    await canvas.findByText(': Yes');
+    await canvas.findByText(': True');
     await userEvent.click(await canvas.findByText('Visa sponsorship'));
-    await userEvent.click(await body.findByRole('option', { name: 'No' }));
+    await userEvent.click(await body.findByRole('option', { name: 'False' }));
 
-    await canvas.findByText(': No');
-    expect(body.queryByRole('option', { name: 'No' })).toBeNull();
+    await canvas.findByText(': False');
+    expect(body.queryByRole('option', { name: 'False' })).toBeNull();
 
     await userEvent.click(await canvas.findByText('Visa sponsorship'));
     await userEvent.click(await body.findByRole('option', { name: 'Any' }));
@@ -645,7 +645,7 @@ export const ViewerPicksNoThenAnyThenResets: Story = {
     await waitFor(() => expect(canvas.queryByText(/^: /)).toBeNull());
     await userEvent.click(await canvas.findByRole('button', { name: 'Reset' }));
 
-    await canvas.findByText(': Yes');
+    await canvas.findByText(': True');
   },
 };
 

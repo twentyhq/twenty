@@ -22,7 +22,7 @@ export const ViewBarFilterDropdownFieldSelectMenuItem = ({
     fieldMetadataItemToSelect.id,
   );
 
-  const { initializeFilterOnFieldMetataItemFromViewBarFilterDropdown } =
+  const { initializeFilterOnFieldMetadataItemFromViewBarFilterDropdown } =
     useInitializeFilterOnFieldMetadataItemFromViewBarFilterDropdown();
 
   const { getIcon } = useIcons();
@@ -32,7 +32,7 @@ export const ViewBarFilterDropdownFieldSelectMenuItem = ({
   const handleClick = () => {
     resetSelectedItem();
 
-    initializeFilterOnFieldMetataItemFromViewBarFilterDropdown(
+    initializeFilterOnFieldMetadataItemFromViewBarFilterDropdown(
       fieldMetadataItemToSelect,
     );
   };
