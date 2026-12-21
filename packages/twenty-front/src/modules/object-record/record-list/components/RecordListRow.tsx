@@ -80,10 +80,20 @@ const StyledLeadingSlot = styled.div`
   align-items: center;
   display: flex;
   flex-shrink: 0;
-  height: calc(${themeCssVariables.icon.size.sm} * 1px);
   justify-content: center;
   min-width: calc(${themeCssVariables.icon.size.sm} * 1px);
   position: relative;
+
+  &[data-compact='true'] {
+    height: calc(${themeCssVariables.icon.size.sm} * 1px);
+    margin-inline-end: ${themeCssVariables.spacing[1]};
+  }
+
+  &[data-compact='false'] {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    height: ${RECORD_LIST_ROW_LAYOUT.twoLine.avatarColumnWidth}px;
+  }
 
   ${StyledRowContainer}:hover &,
   ${StyledRowContainer}[data-selected='true'] &,
@@ -105,10 +115,6 @@ const StyledRow = styled.div`
   display: flex;
   height: 32px;
   padding: 0 ${RECORD_LIST_ROW_LAYOUT.compact.paddingInline}px;
-
-  > ${StyledLeadingSlot} {
-    margin-inline-end: ${themeCssVariables.spacing[1]};
-  }
 `;
 
 const StyledRecordChipContainer = styled.div`
@@ -162,12 +168,6 @@ const StyledTwoLineRow = styled.div<{
   height: ${themeCssVariables.spacing[16]};
   padding: 0 ${RECORD_LIST_ROW_LAYOUT.twoLine.paddingInline}px;
   row-gap: ${themeCssVariables.spacing[1]};
-
-  > ${StyledLeadingSlot} {
-    grid-column: 1;
-    grid-row: 1 / -1;
-    height: ${RECORD_LIST_ROW_LAYOUT.twoLine.avatarColumnWidth}px;
-  }
 
   > [data-pinned='true'] {
     color: ${({ $isPinnedFieldMuted }) =>
@@ -397,7 +397,7 @@ export const RecordListRow = ({ recordId, rowRef }: RecordListRowProps) => {
   const avatarSize = recordIndexIsCompact ? 'sm' : 'lg';
 
   const leadingSlot = (
-    <StyledLeadingSlot>
+    <StyledLeadingSlot data-compact={recordIndexIsCompact}>
       <RecordListRowAvatar record={recordStore} size={avatarSize} />
       <StyledSelectionCheckboxContainer
         onClick={(event) => event.stopPropagation()}
