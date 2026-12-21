@@ -8,6 +8,7 @@ import { useViewPickerVisibleViews } from '@/views/view-picker/hooks/useViewPick
 import { css, cx } from '@linaria/core';
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
+import { type Ref } from 'react';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { IconChevronDown, IconListDetails } from 'twenty-ui/icon';
 import { Icon } from 'twenty-ui/icon/provider';
@@ -54,10 +55,14 @@ const StyledAllViewsLabel = styled.span`
 `;
 
 type InboxViewPickerProps = {
+  allViewsButtonRef: Ref<HTMLButtonElement>;
   isOpen: boolean;
 };
 
-export const InboxViewPicker = ({ isOpen }: InboxViewPickerProps) => {
+export const InboxViewPicker = ({
+  allViewsButtonRef,
+  isOpen,
+}: InboxViewPickerProps) => {
   const { t } = useLingui();
   const theme = useTheme();
   const { currentView, visibleViews } = useViewPickerVisibleViews();
@@ -136,7 +141,7 @@ export const InboxViewPicker = ({ isOpen }: InboxViewPickerProps) => {
       })}
       <StyledPill onDimensionChange={onAddButtonWidthChange}>
         <Chip
-          render={<button type="button" />}
+          render={<button ref={allViewsButtonRef} type="button" />}
           size="md"
           shape="round"
           padding="md"
