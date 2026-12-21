@@ -43,9 +43,7 @@ const hiddenPill = css`
   visibility: hidden;
 `;
 
-const StyledTruncatedPill = styled.div`
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
+const shrinkablePill = css`
   min-width: 0;
 `;
 
@@ -120,6 +118,7 @@ export const InboxViewPicker = ({
             render={
               <button
                 ref={isDropdownAnchor ? dropdownAnchorRef : undefined}
+                className={shrinkablePill}
                 type="button"
               />
             }
@@ -145,9 +144,7 @@ export const InboxViewPicker = ({
             >
               {pill}
             </StyledPill>
-            {isCurrent && isHidden && (
-              <StyledTruncatedPill>{pill}</StyledTruncatedPill>
-            )}
+            {isCurrent && isHidden && pill}
           </Fragment>
         );
       })}
