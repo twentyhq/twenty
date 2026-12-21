@@ -59,6 +59,7 @@ export default defineApplicationRole({
         objectUniversalIdentifier:
           STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.company.universalIdentifier,
         canReadAllRecords: true,
+        canUpdateAllRecords: true,
       },
       {
         objectUniversalIdentifier:

@@ -1,17 +1,16 @@
 import { useLingui } from '@lingui/react/macro';
-import { useNavigate } from 'react-router-dom';
+import { styled } from '@linaria/react';
 import { isNonEmptyArray } from 'twenty-shared/utils';
-import {
-  Breadcrumb,
-  type BreadcrumbItem,
-} from 'twenty-ui/primitives/navigation';
+import { Breadcrumb } from 'twenty-ui/primitives/navigation';
+import { themeCssVariables } from 'twenty-ui/theme';
 
 import { ObjectRecordShowPageBreadcrumb } from '@/object-record/record-show/components/ObjectRecordShowPageBreadcrumb';
 import { RecordShowPageHeaderRecordTitle } from '@/object-record/record-show/components/RecordShowPageHeaderRecordTitle';
-import { secondPaneRecordBreadcrumbsSelector } from '@/object-record/record-show/states/secondPaneRecordBreadcrumbsSelector';
-import { getChipLabel } from '@/ui/field/display/utils/getChipLabel';
-import { isNavigationModifierPressed } from '@/ui/navigation/utils/isNavigationModifierPressed';
-import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+import { useSecondPaneRecordBreadcrumbLinks } from '@/object-record/record-show/hooks/useSecondPaneRecordBreadcrumbLinks';
+
+const StyledCurrentRecord = styled.div`
+  margin-inline-start: calc(-1 * ${themeCssVariables.spacing[1]});
+`;
 
 type SecondPaneRecordBreadcrumbProps = {
   objectNameSingular: string;
@@ -23,12 +22,17 @@ export const SecondPaneRecordBreadcrumb = ({
   objectRecordId,
 }: SecondPaneRecordBreadcrumbProps) => {
   const { t } = useLingui();
-  const navigate = useNavigate();
-  const secondPaneRecordBreadcrumbs = useAtomStateValue(
-    secondPaneRecordBreadcrumbsSelector,
-  );
+  const links = useSecondPaneRecordBreadcrumbLinks({
+    render: <StyledCurrentRecord />,
+    children: (
+      <RecordShowPageHeaderRecordTitle
+        objectNameSingular={objectNameSingular}
+        objectRecordId={objectRecordId}
+      />
+    ),
+  });
 
-  if (!isNonEmptyArray(secondPaneRecordBreadcrumbs)) {
+  if (!isNonEmptyArray(links)) {
     return (
       <ObjectRecordShowPageBreadcrumb
         objectNameSingular={objectNameSingular}
@@ -37,33 +41,5 @@ export const SecondPaneRecordBreadcrumb = ({
     );
   }
 
-  const previousRecordLinks = secondPaneRecordBreadcrumbs.map<BreadcrumbItem>(
-    ({ href, historyDelta, recordName }) => ({
-      href,
-      children: getChipLabel(recordName).text,
-      onClick: (event) => {
-        if (isNavigationModifierPressed(event)) {
-          return;
-        }
-
-        event.preventDefault();
-        void navigate(historyDelta);
-      },
-    }),
-  );
-
-  const currentRecordTitle = (
-    <RecordShowPageHeaderRecordTitle
-      objectNameSingular={objectNameSingular}
-      objectRecordId={objectRecordId}
-    />
-  );
-
-  return (
-    <Breadcrumb
-      aria-label={t`Breadcrumb`}
-      truncate="all"
-      links={[...previousRecordLinks, { children: currentRecordTitle }]}
-    />
-  );
+  return <Breadcrumb aria-label={t`Breadcrumb`} truncate="all" links={links} />;
 };
