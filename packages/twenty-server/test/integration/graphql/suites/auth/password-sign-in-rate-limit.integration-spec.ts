@@ -1,4 +1,4 @@
-import { createHash, randomUUID } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
 
 import IORedis from 'ioredis';
 import { deleteUser } from 'test/integration/graphql/utils/delete-user.util';
@@ -8,9 +8,9 @@ import { updatePasswordViaResetTokenOperationFactory } from 'test/integration/gr
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 
-import { AppTokenType } from 'src/engine/core-modules/app-token/app-token.entity';
 import { PASSWORD_SIGN_IN_RATE_LIMIT } from 'src/engine/core-modules/auth/constants/password-sign-in-rate-limit.constant';
 import { type PasswordSignInThrottlerService } from 'src/engine/core-modules/auth/services/password-sign-in-throttler.service';
+import { type ResetPasswordService } from 'src/engine/core-modules/auth/services/reset-password.service';
 import { CacheStorageNamespace } from 'src/engine/core-modules/cache-storage/types/cache-storage-namespace.enum';
 import { TOKEN_BUCKET_THROTTLE_KEY_PREFIX } from 'src/engine/core-modules/throttler/constants/token-bucket-throttle-key-prefix.constant';
 import { ThrottlerExceptionCode } from 'src/engine/core-modules/throttler/throttler.exception';
@@ -58,21 +58,26 @@ const resetPassword = async ({
   email: string;
   newPassword: string;
 }) => {
-  const passwordResetToken = randomUUID();
-
-  await testDataSource.query(
-    `INSERT INTO core."appToken" ("userId", "type", "value", "expiresAt")
-     SELECT id, $2, $3, now() + interval '5 minutes' FROM core."user" WHERE email = $1`,
-    [
-      email,
-      AppTokenType.PasswordResetToken,
-      createHash('sha256').update(passwordResetToken).digest('hex'),
-    ],
+  const resetPasswordService = getAppProviderByClassName<ResetPasswordService>(
+    'ResetPasswordService',
   );
+  const generationResult =
+    await resetPasswordService.generatePasswordResetToken(email);
+
+  if (generationResult.status !== 'TOKEN_GENERATED') {
+    throw new Error(`No password reset token: ${generationResult.status}`);
+  }
+
+  const { resetToken, user } = generationResult;
+
+  await resetPasswordService.rotatePasswordResetToken({
+    userId: user.id,
+    resetToken,
+  });
 
   return makeMetadataApiRequest(
     updatePasswordViaResetTokenOperationFactory({
-      passwordResetToken,
+      passwordResetToken: resetToken.passwordResetToken,
       newPassword,
     }),
     null,
