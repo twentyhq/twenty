@@ -1,5 +1,5 @@
 import { styled } from '@linaria/react';
-import { useRef } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { AppPath } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
@@ -10,6 +10,7 @@ import { Pane } from '@/pane-page/components/Pane';
 import { SplitViewListPaneResizeHandle } from '@/pane-page/components/SplitViewListPaneResizeHandle';
 import { useCanDisplaySplitView } from '@/pane-page/hooks/useCanDisplaySplitView';
 import { focusedPanePositionState } from '@/pane-page/states/focusedPanePositionState';
+import { type PanePosition } from '@/pane-page/types/PanePosition';
 import { getPushedOutPanePosition } from '@/pane-page/utils/getPushedOutPanePosition';
 import { isSidePanelClosingState } from '@/side-panel/states/isSidePanelClosingState';
 import { isSidePanelOpenedState } from '@/side-panel/states/isSidePanelOpenedState';
@@ -38,12 +39,51 @@ export const Panes = () => {
   const isSidePanelOpened = useAtomStateValue(isSidePanelOpenedState);
   const isSidePanelClosing = useAtomStateValue(isSidePanelClosingState);
   const focusedPanePosition = useAtomStateValue(focusedPanePositionState);
+  const [slidingPane, setSlidingPane] = useState<{
+    position: PanePosition;
+    width: number;
+  } | null>(null);
 
   const paneRoutes = resolvePaneRoutes({
     routeObjects,
     location,
     canDisplaySplitView,
   });
+
+  const pushedOutPanePosition = getPushedOutPanePosition({
+    isSplitViewDisplayed: paneRoutes.type === 'split',
+    isSidePanelOpened,
+    focusedPanePosition,
+  });
+
+  // The pane keeps the width it had before sliding, so its page never reflows on the way out or back
+  useLayoutEffect(() => {
+    if (
+      !isDefined(pushedOutPanePosition) ||
+      slidingPane?.position === pushedOutPanePosition
+    ) {
+      return;
+    }
+
+    const paneElement = Array.from(panesRef.current?.children ?? []).find(
+      (element) =>
+        element instanceof HTMLElement &&
+        element.dataset.panePosition === pushedOutPanePosition,
+    );
+
+    if (isDefined(paneElement)) {
+      setSlidingPane({
+        position: pushedOutPanePosition,
+        width: paneElement.getBoundingClientRect().width,
+      });
+    }
+  }, [pushedOutPanePosition, slidingPane]);
+
+  const isSidePanelMoving = isSidePanelOpened || isSidePanelClosing;
+
+  if (isDefined(slidingPane) && !isSidePanelMoving) {
+    setSlidingPane(null);
+  }
 
   if (paneRoutes.type === 'redirect') {
     return <Navigate to={paneRoutes.to} replace />;
@@ -58,26 +98,31 @@ export const Panes = () => {
       ? paneRoutes.first.params.objectNamePlural
       : undefined;
 
-  const pushedOutPanePosition = getPushedOutPanePosition({
-    isSplitViewDisplayed: isDefined(secondPaneRoute),
-    isSidePanelOpened,
-    focusedPanePosition,
-  });
+  const getPaneSlide = (panePosition: PanePosition) => {
+    if (!isDefined(slidingPane) || !isDefined(secondPaneRoute)) {
+      return undefined;
+    }
+
+    if (slidingPane.position !== panePosition) {
+      return { state: 'filling' } as const;
+    }
+
+    return {
+      state: pushedOutPanePosition === panePosition ? 'out' : 'returning',
+      width: slidingPane.width,
+    } as const;
+  };
 
   return (
-    <StyledPanes
-      ref={panesRef}
-      data-side-panel-moving={isSidePanelOpened || isSidePanelClosing}
-    >
+    <StyledPanes ref={panesRef} data-side-panel-moving={isSidePanelMoving}>
       <Pane
         panePosition="first"
         location={paneRoutes.first.location}
         hasListPaneWidth={isDefined(listBesideRecordObjectNamePlural)}
-        isPushedOut={pushedOutPanePosition === 'first'}
-        isOtherPanePushedOut={pushedOutPanePosition === 'second'}
+        slide={getPaneSlide('first')}
       />
       {isDefined(listBesideRecordObjectNamePlural) &&
-        !isDefined(pushedOutPanePosition) && (
+        !isDefined(slidingPane) && (
           <SplitViewListPaneResizeHandle
             objectNamePlural={listBesideRecordObjectNamePlural}
             panesRef={panesRef}
@@ -87,7 +132,7 @@ export const Panes = () => {
         <Pane
           panePosition="second"
           location={secondPaneRoute.location}
-          isPushedOut={pushedOutPanePosition === 'second'}
+          slide={getPaneSlide('second')}
         />
       )}
     </StyledPanes>
