@@ -47,6 +47,11 @@ const StyledPane = styled.div`
     view-transition-name: incoming-pane;
   }
 
+  :root:active-view-transition-type(demote-first-pane)
+    &[data-pane-position='first'] {
+    view-transition-name: second-pane;
+  }
+
   @media print {
     display: block;
     min-height: auto;

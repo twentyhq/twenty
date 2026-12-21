@@ -1,3 +1,5 @@
+import { RestoreSplitViewButton } from '@/pane-page/components/RestoreSplitViewButton';
+import { SecondPaneHeaderButtons } from '@/pane-page/components/SecondPaneHeaderButtons';
 import { StyledPageHeader } from '@/ui/layout/page/components/StyledPageHeader';
 import { useNavigationDrawerExpanded } from '@/ui/navigation/navigation-drawer/hooks/useNavigationDrawerExpanded';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
@@ -151,6 +153,8 @@ export const PageCardHeader = ({
         {!isMobile && !isNavigationDrawerExpanded && (
           <NavigationDrawerCollapseButton direction="right" />
         )}
+        <SecondPaneHeaderButtons />
+        <RestoreSplitViewButton />
         {isDefined(breadcrumb)
           ? breadcrumb
           : isDefined(links) && <Breadcrumb links={links} />}

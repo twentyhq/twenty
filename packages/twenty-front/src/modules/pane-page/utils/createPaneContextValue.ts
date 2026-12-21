@@ -81,6 +81,22 @@ export const createPaneContextValue = ({
     openOutsideSplitView: (to) => {
       parentAppNavigator.push(to);
     },
+    expandToFullPage: () => {
+      const currentLocation = getPaneCurrentLocation({
+        store,
+        panePosition,
+        panePageId,
+      });
+
+      if (!isDefined(currentLocation)) {
+        return;
+      }
+
+      parentAppNavigator.push(
+        createPath(getPaneLocation({ location: currentLocation, panePosition })),
+        { splitViewPathToRestore: createPath(currentLocation) },
+      );
+    },
     closeSecondPane: () => {
       const firstPaneLocation = getLocationOfPane('first');
 

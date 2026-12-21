@@ -46,5 +46,12 @@ export const getDestinationPanePageIds = ({
     return { first: panePageIds.second, second: newSecondPanePageId };
   }
 
+  const isFirstPanePageMovedToSecond =
+    destinationPanePathnames.second === currentPanePathnames.first;
+
+  if (isFirstPanePageMovedToSecond) {
+    return { first: newPanePageIds.first, second: panePageIds.first };
+  }
+
   return { first: newPanePageIds.first, second: secondPanePageId };
 };

@@ -26,7 +26,6 @@ import { recordStoreFamilyState } from '@/object-record/record-store/states/reco
 import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
 import { PanePageHistoryEffect } from '@/pane-page/components/PanePageHistoryEffect';
 import { Panes } from '@/pane-page/components/Panes';
-import { SecondPaneCloseButton } from '@/pane-page/components/SecondPaneCloseButton';
 import { PageCardLayout } from '@/ui/layout/page/components/PageCardLayout';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 import { IconsProviderDecorator } from '~/testing/decorators/IconsProviderDecorator';
@@ -65,9 +64,7 @@ const RecordPageWithRelatedRecordLink = () => {
           <RecordShowPageHeader
             objectNameSingular={objectNameSingular}
             objectRecordId={objectRecordId}
-          >
-            <SecondPaneCloseButton />
-          </RecordShowPageHeader>
+          />
         }
       >
         {isDefined(relatedRecord) && (

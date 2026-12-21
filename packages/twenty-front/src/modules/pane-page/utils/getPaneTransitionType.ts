@@ -20,6 +20,13 @@ export const getPaneTransitionType = ({
     return 'promote';
   }
 
+  const isFirstPageMovingToSecond =
+    currentPanePageIds.first === destinationPanePageIds.second;
+
+  if (isFirstPageMovingToSecond) {
+    return 'demote';
+  }
+
   const isSameFirstPage =
     currentPanePageIds.first === destinationPanePageIds.first;
   const isSplitViewToggled =

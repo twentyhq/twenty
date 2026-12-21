@@ -10,6 +10,7 @@ import { getPaneTransitionType } from '@/pane-page/utils/getPaneTransitionType';
 import { slidePromotedPane } from '@/pane-page/utils/slidePromotedPane';
 
 const PROMOTE_SECOND_PANE = 'promote-second-pane';
+const DEMOTE_FIRST_PANE = 'demote-first-pane';
 
 export const navigateWithPaneTransition = async ({
   store,
@@ -33,7 +34,11 @@ export const navigateWithPaneTransition = async ({
   }
 
   const transition = document.startViewTransition({
-    types: ['split-view'],
+    // The outgoing full page is captured under the name of the pane it moves to.
+    types:
+      paneTransitionType === 'demote'
+        ? ['split-view', DEMOTE_FIRST_PANE]
+        : ['split-view'],
     update: () => {
       const isNavigationSuperseded =
         store.get(pendingPanePageNavigationState.atom) !== pendingNavigation;
@@ -45,6 +50,8 @@ export const navigateWithPaneTransition = async ({
       if (paneTransitionType === 'promote') {
         transition.types.add(PROMOTE_SECOND_PANE);
       }
+
+      transition.types.delete(DEMOTE_FIRST_PANE);
 
       return flushSync(navigate);
     },
