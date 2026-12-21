@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { conditionalEvaluationNodeSchema } from '@/conditional-evaluation/validate/utils/conditionalEvaluationNodeSchema';
+import { validateConditionalEvaluationNode } from '@/conditional-evaluation/validate/utils/validateConditionalEvaluationNode';
 
 import { isDefined } from '@/utils';
 
@@ -47,10 +48,14 @@ export const workflowManualTriggerSchema = baseTriggerSchema
       .refine(
         (settings) =>
           !isDefined(settings.conditionalAvailability) ||
-          settings.availability?.type === 'SINGLE_RECORD',
+          (settings.availability?.type === 'SINGLE_RECORD' &&
+            validateConditionalEvaluationNode({
+              node: settings.conditionalAvailability,
+              metadataName: 'commandMenuItem',
+            }).isValid),
         {
           message:
-            'conditionalAvailability is only supported with SINGLE_RECORD availability',
+            'conditionalAvailability must be a readable rule, with SINGLE_RECORD availability',
           path: ['conditionalAvailability'],
         },
       ),
