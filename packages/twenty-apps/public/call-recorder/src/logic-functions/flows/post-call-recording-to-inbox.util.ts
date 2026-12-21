@@ -1,7 +1,6 @@
 import { isNonEmptyArray, isUndefined } from '@sniptt/guards';
 import { type CoreApiClient } from 'twenty-client-sdk/core';
 import { MetadataApiClient } from 'twenty-client-sdk/metadata';
-import { inboxReferenceRecord } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
 import { attachRecordsToInboxThreads } from 'src/logic-functions/data/attach-records-to-inbox-threads.util';
@@ -63,43 +62,6 @@ const getFollowUpProposals = ({
   followUpPlan?.status === 'PLANNED'
     ? (followUpPlan.proposalsByWorkspaceMemberId[workspaceMemberId] ?? [])
     : [];
-
-const buildRecordingReadyMessageKey = (workspaceMemberId: string): string =>
-  `call-recording-ready-${workspaceMemberId}`;
-
-const sendRecordingReadyMessages = ({
-  callRecordingId,
-  workspaceMemberIds,
-}: {
-  callRecordingId: string;
-  workspaceMemberIds: string[];
-}) =>
-  inboxReferenceRecord({
-    objectNameSingular: 'callRecording',
-    recordId: callRecordingId,
-  })
-    .then((callRecordingReference) =>
-      sendInboxMessageToEachMember({
-        workspaceMemberIds,
-        buildMessages: (workspaceMemberId) => [
-          {
-            threadKey: buildRecordingReadyMessageKey(workspaceMemberId),
-            idempotencyKey: buildRecordingReadyMessageKey(workspaceMemberId),
-            title: 'Your call recording is ready',
-            text: `Your call was recorded: ${callRecordingReference}. Open it to read the summary and the transcript.`,
-          },
-        ],
-      }),
-    )
-    // A missing link fails these sends only, so the recaps still go out.
-    .catch((error: unknown) => ({
-      threadIdByWorkspaceMemberId: new Map<string, string>(),
-      skippedWorkspaceMemberIds: [],
-      failedSends: workspaceMemberIds.map((workspaceMemberId) => ({
-        workspaceMemberId,
-        error,
-      })),
-    }));
 
 const getFollowUpPlanForRecaps = async ({
   callRecording,
@@ -244,23 +206,10 @@ export const postCallRecordingToInbox = async ({
 
   const workspaceMemberIdsWithInboxRecaps =
     getWorkspaceMemberIdsWithInboxRecaps(memberApplicationVariables);
-  const hasInboxRecaps = (workspaceMemberId: string): boolean =>
-    workspaceMemberIdsWithInboxRecaps.has(workspaceMemberId);
-  const recapWorkspaceMemberIds = workspaceMemberIds.filter(hasInboxRecaps);
-  const recordingReadyWorkspaceMemberIds = workspaceMemberIds.filter(
-    (workspaceMemberId) => !hasInboxRecaps(workspaceMemberId),
+  const recapWorkspaceMemberIds = workspaceMemberIds.filter(
+    (workspaceMemberId) =>
+      workspaceMemberIdsWithInboxRecaps.has(workspaceMemberId),
   );
-  // Sent first, so members without recaps do not wait for the plan.
-  const recordingReadyResult = isNonEmptyArray(recordingReadyWorkspaceMemberIds)
-    ? await sendRecordingReadyMessages({
-        callRecordingId: callRecording.id,
-        workspaceMemberIds: recordingReadyWorkspaceMemberIds,
-      })
-    : {
-        threadIdByWorkspaceMemberId: new Map<string, string>(),
-        skippedWorkspaceMemberIds: [],
-        failedSends: [],
-      };
   const followUpPlan = await getFollowUpPlanForRecaps({
     callRecording,
     summaryMarkdown,
@@ -320,10 +269,7 @@ export const postCallRecordingToInbox = async ({
     calendarEventId: calendarEvent.id,
     threadIds: [...recapResult.threadIdByWorkspaceMemberId.values()],
   });
-  const failedSends = [
-    ...recapResult.failedSends,
-    ...recordingReadyResult.failedSends,
-  ];
+  const { failedSends } = recapResult;
 
   if (isNonEmptyArray(failedSends)) {
     const [{ workspaceMemberId, error }] = failedSends;
@@ -339,9 +285,7 @@ export const postCallRecordingToInbox = async ({
     outcome: 'sent',
     workspaceMemberCount: workspaceMemberIds.length,
     recapWorkspaceMemberCount: recapWorkspaceMemberIds.length,
-    skippedWorkspaceMemberCount:
-      recapResult.skippedWorkspaceMemberIds.length +
-      recordingReadyResult.skippedWorkspaceMemberIds.length,
+    skippedWorkspaceMemberCount: recapResult.skippedWorkspaceMemberIds.length,
     failedRecordLinkCount: failedAttachmentCount,
   };
 };

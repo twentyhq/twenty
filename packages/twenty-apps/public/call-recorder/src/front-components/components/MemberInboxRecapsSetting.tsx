@@ -39,7 +39,7 @@ export const MemberInboxRecapsSetting = () => {
           Icon={IconInbox}
           title={t('Recaps in my inbox')}
           description={t(
-            'Get a recap in your inbox after each of your recorded calls.',
+            'Get a recap in your inbox after each of your recorded calls, with its follow-ups to approve.',
           )}
           checked={isEnabled}
           onChange={handleChange}

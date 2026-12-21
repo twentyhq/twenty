@@ -43,12 +43,11 @@ Each member chooses which of their meetings are recorded under **Settings →
 Apps preferences → Call Recorder**: all of them (the default), only internal
 ones, only external ones, or none.
 
-## Recording message in the inbox
+## Recaps in the inbox
 
-When Inbox is turned on, each member gets a one-time message in their inbox
-when a recording of theirs has its summary, with a link to it. Members who turn
-on **Recaps in my inbox** get a recap after each of their recorded calls
-instead: a card for the meeting, with its title and attendees as they are
+When Inbox is turned on, each member gets a recap in their inbox after each of
+their recorded calls, unless they turn off **Recaps in my inbox**, which then
+sends them nothing: a card for the meeting, with its title and attendees as they are
 allowed to see them, then the action items and the follow-up actions planned
 for them, such as an email to an attendee. Each action runs only once they
 approve it, with their own access and email account, and they can edit or

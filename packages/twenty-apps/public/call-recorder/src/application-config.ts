@@ -115,7 +115,7 @@ export default defineApplication({
         CALL_RECORDER_MEMBER_INBOX_RECAPS_ENABLED_APP_VARIABLE_UNIVERSAL_IDENTIFIER,
       label: 'Recaps in my inbox',
       description:
-        'Get a recap in your inbox after each of your recorded calls.',
+        'Get a recap in your inbox after each of your recorded calls, with its follow-ups to approve.',
       isSecret: false,
       type: FieldType.BOOLEAN,
       scope: 'USER',
