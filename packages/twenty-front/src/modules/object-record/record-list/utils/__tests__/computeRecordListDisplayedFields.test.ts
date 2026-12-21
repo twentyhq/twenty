@@ -110,6 +110,7 @@ describe('computeRecordListDisplayedFields', () => {
 
   const COMPACT_ROW_PADDING_AND_TITLE_WIDTH = 200;
   const TWO_LINE_ROW_PADDING_AND_AVATAR_WIDTH = 72;
+  const TWO_LINE_COLUMN_GAP_WIDTH = 16;
   const FIELD_GAP_WIDTH = 12;
 
   const computeRowContentWidth = ({
@@ -134,13 +135,16 @@ describe('computeRecordListDisplayedFields', () => {
     const hiddenFieldCount = populatedFieldCount - displayedFieldCount;
     const displayedFieldsGapWidth =
       Math.max(displayedFieldCount - 1, 0) * FIELD_GAP_WIDTH;
+    const overflowChipGap = displayedFieldCount > 0 ? FIELD_GAP_WIDTH : 0;
     const overflowChipWidth =
       hiddenFieldCount > 0
-        ? RECORD_LIST_ROW_OVERFLOW_CHIP_SLOT_WIDTH +
-          (displayedFieldCount > 0 ? FIELD_GAP_WIDTH : 0)
+        ? RECORD_LIST_ROW_OVERFLOW_CHIP_SLOT_WIDTH + overflowChipGap
         : 0;
+    const pinnedFieldGap = isCompact
+      ? FIELD_GAP_WIDTH
+      : TWO_LINE_COLUMN_GAP_WIDTH;
     const pinnedFieldWidth = hasPinnedField
-      ? RECORD_LIST_ROW_FIELD_MAX_WIDTH + (isCompact ? FIELD_GAP_WIDTH : 16)
+      ? RECORD_LIST_ROW_FIELD_MAX_WIDTH + pinnedFieldGap
       : 0;
     const leadingWidth = isCompact
       ? COMPACT_ROW_PADDING_AND_TITLE_WIDTH
