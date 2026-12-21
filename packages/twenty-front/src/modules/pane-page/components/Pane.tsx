@@ -6,9 +6,12 @@ import { WorkspaceRoutes } from '@/app/routing/components/WorkspaceRoutes';
 import { ContextStoreComponentInstanceContext } from '@/context-store/states/contexts/ContextStoreComponentInstanceContext';
 import { PaneNavigatorProvider } from '@/pane-page/components/PaneNavigatorProvider';
 import { PanePageUnavailable } from '@/pane-page/components/PanePageUnavailable';
+import { RestoreSplitViewButton } from '@/pane-page/components/RestoreSplitViewButton';
+import { SecondPaneHeaderButtons } from '@/pane-page/components/SecondPaneHeaderButtons';
 import { SPLIT_VIEW_LIST_PANE_WIDTH_CONSTRAINTS } from '@/pane-page/constants/SplitViewListPaneWidthConstraints';
 import { SPLIT_VIEW_LIST_PANE_WIDTH_CSS_VARIABLE } from '@/pane-page/constants/SplitViewListPaneWidthCssVariable';
 import { type PanePosition } from '@/pane-page/types/PanePosition';
+import { PageHeaderLeadingActionsContext } from '@/ui/layout/contexts/PageHeaderLeadingActionsContext';
 import { setFocusedPanePosition } from '@/pane-page/utils/setFocusedPanePosition';
 
 import '@/pane-page/components/pane-transitions.css';
@@ -59,6 +62,13 @@ const StyledPane = styled.div`
   }
 `;
 
+const PANE_HEADER_LEADING_ACTIONS = (
+  <>
+    <SecondPaneHeaderButtons />
+    <RestoreSplitViewButton />
+  </>
+);
+
 const CONTEXT_STORE_INSTANCE_BY_PANE_POSITION = {
   first: { instanceId: 'first' },
   second: { instanceId: 'second' },
@@ -90,10 +100,14 @@ export const Pane = ({
           onPointerDownCapture={focusPane}
           onFocusCapture={focusPane}
         >
-          <WorkspaceRoutes
-            location={location}
-            fallback={<PanePageUnavailable />}
-          />
+          <PageHeaderLeadingActionsContext.Provider
+            value={PANE_HEADER_LEADING_ACTIONS}
+          >
+            <WorkspaceRoutes
+              location={location}
+              fallback={<PanePageUnavailable />}
+            />
+          </PageHeaderLeadingActionsContext.Provider>
         </StyledPane>
       </PaneNavigatorProvider>
     </ContextStoreComponentInstanceContext.Provider>

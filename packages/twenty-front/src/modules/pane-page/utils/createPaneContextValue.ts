@@ -82,20 +82,16 @@ export const createPaneContextValue = ({
       parentAppNavigator.push(to);
     },
     expandToFullPage: () => {
-      const currentLocation = getPaneCurrentLocation({
-        store,
-        panePosition,
-        panePageId,
-      });
+      const firstPaneLocation = getLocationOfPane('first');
+      const paneLocation = getLocationOfPane(panePosition);
 
-      if (!isDefined(currentLocation)) {
+      if (!isDefined(firstPaneLocation) || !isDefined(paneLocation)) {
         return;
       }
 
-      parentAppNavigator.push(
-        createPath(getPaneLocation({ location: currentLocation, panePosition })),
-        { splitViewPathToRestore: createPath(currentLocation) },
-      );
+      parentAppNavigator.push(createPath(paneLocation), {
+        firstPanePathToRestore: createPath(firstPaneLocation),
+      });
     },
     closeSecondPane: () => {
       const firstPaneLocation = getLocationOfPane('first');

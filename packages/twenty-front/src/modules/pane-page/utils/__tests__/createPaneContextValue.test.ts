@@ -99,10 +99,7 @@ describe('createPaneContextValue', () => {
 
     expect(parentAppNavigator.push).toHaveBeenCalledWith(
       '/object/company/acme',
-      {
-        splitViewPathToRestore:
-          '/objects/companies/split/object/company/acme',
-      },
+      { firstPanePathToRestore: '/objects/companies' },
     );
   });
 });

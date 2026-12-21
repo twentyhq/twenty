@@ -13,9 +13,7 @@ export const PanePageUnavailable = () => {
   }
 
   return (
-    <PageCardLayout
-      header={<PageCardHeader />}
-    >
+    <PageCardLayout header={<PageCardHeader />}>
       <WorkspaceRouteUnavailable />
     </PageCardLayout>
   );
