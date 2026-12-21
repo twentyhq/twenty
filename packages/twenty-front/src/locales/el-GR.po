@@ -3515,11 +3515,6 @@ msgstr "Η AI βρίσκεται σε παύση"
 msgid "AI matches your columns to fields, even renamed ones."
 msgstr "Η ΤΝ αντιστοιχίζει τις στήλες σας με πεδία, ακόμη και αν έχουν μετονομαστεί."
 
-#. js-lingui-id: OCOAU3
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "AI on settings forms"
-msgstr "Τεχνητή νοημοσύνη σε φόρμες ρυθμίσεων"
-
 #. js-lingui-id: Bkwb5U
 #: src/pages/settings/ai/SettingsAI.tsx
 msgid "AI settings"
@@ -29768,11 +29763,6 @@ msgstr "Εμφάνιση {0}"
 #: src/modules/workflow/workflow-steps/workflow-actions/send-chat-message-action/components/WorkflowSendChatMessageToolArguments.tsx
 msgid "Show {hiddenOptionalCount} optional arguments"
 msgstr "Εμφάνιση {hiddenOptionalCount} προαιρετικών ορισμάτων"
-
-#. js-lingui-id: 0gwNwd
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Show a floating AI input on settings forms that fills the fields for you to review and save."
-msgstr "Εμφάνιση ενός αιωρούμενου πεδίου εισαγωγής τεχνητής νοημοσύνης σε φόρμες ρυθμίσεων, το οποίο συμπληρώνει τα πεδία ώστε να τα ελέγξετε και να τα αποθηκεύσετε."
 
 #. js-lingui-id: ydZ6yi
 #: src/modules/settings/advanced-sections/components/SettingsAdvancedSections.tsx
