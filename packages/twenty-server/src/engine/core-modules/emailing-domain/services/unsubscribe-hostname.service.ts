@@ -19,12 +19,11 @@ import { UnsubscribeHostnameStatus } from 'src/engine/core-modules/emailing-doma
 import { type VerificationRecord } from 'src/engine/core-modules/emailing-domain/drivers/types/verifications-record.type';
 import { EmailingDomainEntity } from 'src/engine/core-modules/emailing-domain/emailing-domain.entity';
 import { type UnsubscribeHostnameReconciliation } from 'src/engine/core-modules/emailing-domain/types/unsubscribe-hostname-reconciliation.type';
-import { type UnsubscribeHostnameRepair } from 'src/engine/core-modules/emailing-domain/types/unsubscribe-hostname-repair.type';
 import { areCnameRecordsPublished } from 'src/engine/core-modules/emailing-domain/utils/are-cname-records-published.util';
-import { computeUnsubscribeHostnameReconciliation } from 'src/engine/core-modules/emailing-domain/utils/compute-unsubscribe-hostname-reconciliation.util';
-import { getUnsubscribeHostnameRepairCondition } from 'src/engine/core-modules/emailing-domain/utils/get-unsubscribe-hostname-repair-condition.util';
+import { computeUnsubscribeHostnameStatus } from 'src/engine/core-modules/emailing-domain/utils/compute-unsubscribe-hostname-status.util';
 import { getRegisteredUnsubscribeHostnames } from 'src/engine/core-modules/emailing-domain/utils/get-registered-unsubscribe-hostnames.util';
 import { pickUnsubscribeCustomHostname } from 'src/engine/core-modules/emailing-domain/utils/pick-unsubscribe-custom-hostname.util';
+import { shouldRepairUnsubscribeHostname } from 'src/engine/core-modules/emailing-domain/utils/should-repair-unsubscribe-hostname.util';
 import { ExceptionHandlerService } from 'src/engine/core-modules/exception-handler/exception-handler.service';
 import { DnsManagerService } from 'src/engine/core-modules/dns-manager/services/dns-manager.service';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
@@ -70,65 +69,50 @@ export class UnsubscribeHostnameService {
     isUserTriggered: boolean;
     isDailyRetryHour: boolean;
   }): Promise<UnsubscribeHostnameReconciliation> {
-    const reconciliation = computeUnsubscribeHostnameReconciliation({
+    const status = computeUnsubscribeHostnameStatus({
       customHostname,
       previousStatus: emailingDomain.unsubscribeHostnameStatus,
     });
 
-    const repairCondition = getUnsubscribeHostnameRepairCondition({
-      reconciliation,
+    const shouldRepair = await shouldRepairUnsubscribeHostname({
+      status,
+      customHostname,
       isRegistered: isNonEmptyString(emailingDomain.unsubscribeHostnameId),
       isUserTriggered,
       isDailyRetryHour,
-    });
-
-    switch (repairCondition) {
-      case 'REPAIR':
-        return reconciliation;
-      case 'SKIP':
-        return { status: reconciliation.status, repair: 'NONE' };
-      case 'REPAIR_IF_DNS_PUBLISHED': {
-        const areRecordsPublished = await this.areCnameRecordsPublished(
+      areCnameRecordsPublished: () =>
+        this.areCnameRecordsPublished(
           this.getHostname(emailingDomain),
           customHostname,
-        );
+        ),
+    });
 
-        if (areRecordsPublished) {
-          return reconciliation;
-        }
-
-        return { status: reconciliation.status, repair: 'NONE' };
-      }
-    }
+    return { emailingDomain, customHostname, status, shouldRepair };
   }
 
   async applyReconciliation({
     emailingDomain,
     customHostname,
-    reconciliation,
-  }: {
-    emailingDomain: EmailingDomainEntity;
-    customHostname: CustomHostnameListResponse | undefined;
-    reconciliation: UnsubscribeHostnameReconciliation;
-  }): Promise<void> {
+    status,
+    shouldRepair,
+  }: UnsubscribeHostnameReconciliation): Promise<void> {
     const hostname = this.getHostname(emailingDomain);
 
     await this.saveStatus({
       emailingDomain,
-      status: reconciliation.status,
+      status,
       hostname,
       unsubscribeHostnameId: customHostname?.id,
     });
 
-    if (reconciliation.repair === 'NONE') {
+    if (!shouldRepair) {
       return;
     }
 
     const unsubscribeHostnameId = await this.repairHostname({
       hostname,
-      customHostnameId:
-        customHostname?.id ?? emailingDomain.unsubscribeHostnameId,
-      repair: reconciliation.repair,
+      customHostname,
+      storedHostnameId: emailingDomain.unsubscribeHostnameId,
     });
 
     await this.emailingDomainRepository.update(
@@ -140,24 +124,20 @@ export class UnsubscribeHostnameService {
 
   private async repairHostname({
     hostname,
-    customHostnameId,
-    repair,
+    customHostname,
+    storedHostnameId,
   }: {
     hostname: string;
-    customHostnameId: string | null | undefined;
-    repair: UnsubscribeHostnameRepair;
+    customHostname: CustomHostnameListResponse | undefined;
+    storedHostnameId: string | null;
   }): Promise<string> {
-    if (!isNonEmptyString(customHostnameId)) {
-      return this.registerOrAdoptHostname(hostname);
-    }
-
-    if (repair === 'RESTART') {
+    if (isDefined(customHostname) && !isDeletedCustomHostname(customHostname)) {
       try {
         await this.dnsManagerService.restartHostnameValidation(
-          customHostnameId,
+          customHostname.id,
         );
 
-        return customHostnameId;
+        return customHostname.id;
       } catch (error) {
         if (
           !isCloudflareNotFoundError(error) &&
@@ -168,7 +148,11 @@ export class UnsubscribeHostnameService {
       }
     }
 
-    await this.deleteHostnameIfPresent(customHostnameId);
+    const customHostnameId = customHostname?.id ?? storedHostnameId;
+
+    if (isNonEmptyString(customHostnameId)) {
+      await this.deleteHostnameIfPresent(customHostnameId);
+    }
 
     return this.registerOrAdoptHostname(hostname);
   }
@@ -338,11 +322,7 @@ export class UnsubscribeHostnameService {
         isDailyRetryHour: false,
       });
 
-      await this.applyReconciliation({
-        emailingDomain,
-        customHostname,
-        reconciliation,
-      });
+      await this.applyReconciliation(reconciliation);
     } catch (error) {
       this.exceptionHandlerService.captureExceptions([error], {
         workspace: { id: workspaceId },

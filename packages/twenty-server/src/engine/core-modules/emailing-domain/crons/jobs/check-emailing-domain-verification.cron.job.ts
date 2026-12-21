@@ -16,7 +16,7 @@ import { EmailingDomainStatus } from 'src/engine/core-modules/emailing-domain/dr
 import { EmailingDomainEntity } from 'src/engine/core-modules/emailing-domain/emailing-domain.entity';
 import { EmailingDomainService } from 'src/engine/core-modules/emailing-domain/services/emailing-domain.service';
 import { UnsubscribeHostnameService } from 'src/engine/core-modules/emailing-domain/services/unsubscribe-hostname.service';
-import { type UnsubscribeHostnameSweepPlan } from 'src/engine/core-modules/emailing-domain/types/unsubscribe-hostname-sweep-plan.type';
+import { type UnsubscribeHostnameReconciliation } from 'src/engine/core-modules/emailing-domain/types/unsubscribe-hostname-reconciliation.type';
 import { pickUnsubscribeCustomHostname } from 'src/engine/core-modules/emailing-domain/utils/pick-unsubscribe-custom-hostname.util';
 import { selectUnsubscribeHostnamesToRepair } from 'src/engine/core-modules/emailing-domain/utils/select-unsubscribe-hostnames-to-repair.util';
 import { Process } from 'src/engine/core-modules/message-queue/decorators/process.decorator';
@@ -120,7 +120,7 @@ export class CheckEmailingDomainVerificationCronJob {
 
     const emailingDomains = await this.emailingDomainRepository.find();
 
-    const plans: UnsubscribeHostnameSweepPlan[] = [];
+    const reconciliations: UnsubscribeHostnameReconciliation[] = [];
 
     for (const emailingDomain of emailingDomains) {
       // A hostname without a Cloudflare id is the server's own host.
@@ -144,14 +144,7 @@ export class CheckEmailingDomainVerificationCronJob {
           isUserTriggered: false,
           isDailyRetryHour: this.isDailyRetryHour(emailingDomain.id, sweepHour),
         })
-        .then((reconciliation) => {
-          plans.push({
-            id: emailingDomain.id,
-            emailingDomain,
-            customHostname,
-            reconciliation,
-          });
-        })
+        .then((reconciliation) => reconciliations.push(reconciliation))
         .catch((error) =>
           this.captureWorkspaceException(error, emailingDomain),
         );
@@ -159,30 +152,23 @@ export class CheckEmailingDomainVerificationCronJob {
 
     const repairedIds = new Set(
       selectUnsubscribeHostnamesToRepair({
-        items: plans.filter((plan) => plan.reconciliation.repair !== 'NONE'),
+        items: reconciliations
+          .filter((reconciliation) => reconciliation.shouldRepair)
+          .map((reconciliation) => reconciliation.emailingDomain),
         sweepHour,
         maxRepairs: UNSUBSCRIBE_HOSTNAME_MAX_REPAIRS_PER_SWEEP,
-      }).map((plan) => plan.id),
+      }).map((emailingDomain) => emailingDomain.id),
     );
 
     let isRateLimited = false;
 
-    for (const {
-      id,
-      emailingDomain,
-      customHostname,
-      reconciliation,
-    } of plans) {
-      const isRepairing = repairedIds.has(id) && !isRateLimited;
+    for (const reconciliation of reconciliations) {
+      const { emailingDomain } = reconciliation;
 
       try {
         await this.unsubscribeHostnameService.applyReconciliation({
-          emailingDomain,
-          customHostname,
-          reconciliation: {
-            status: reconciliation.status,
-            repair: isRepairing ? reconciliation.repair : 'NONE',
-          },
+          ...reconciliation,
+          shouldRepair: repairedIds.has(emailingDomain.id) && !isRateLimited,
         });
       } catch (error) {
         isRateLimited = isRateLimited || isCloudflareRateLimitError(error);
