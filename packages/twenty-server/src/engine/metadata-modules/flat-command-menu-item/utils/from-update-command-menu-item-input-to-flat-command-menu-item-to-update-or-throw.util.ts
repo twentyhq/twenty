@@ -115,6 +115,10 @@ export const fromUpdateCommandMenuItemInputToFlatCommandMenuItemToUpdateOrThrow 
         availabilityObjectMetadataUniversalIdentifier;
     }
 
+    if (isDefined(updatedEditableProperties.conditionalAvailability)) {
+      flatCommandMenuItemToUpdate.conditionalAvailabilityExpression = null;
+    }
+
     if (updatedEditableProperties.pageLayoutId !== undefined) {
       const { pageLayoutUniversalIdentifier } =
         resolveEntityRelationUniversalIdentifiers({
