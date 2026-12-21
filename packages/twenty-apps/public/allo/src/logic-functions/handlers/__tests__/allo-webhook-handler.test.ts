@@ -582,7 +582,7 @@ describe('alloWebhookHandler', () => {
       expect(twenty.fake.list('callRecordings')).toEqual([]);
     });
 
-    it('should retry an edit of a live call whose recording is not saved yet', async () => {
+    it('should fail an edit of a live call whose recording is not saved yet', async () => {
       twenty.fake.seed({
         collection: 'calls',
         records: [{ id: computeAlloRecordId('call:cll_1') }],
@@ -597,7 +597,7 @@ describe('alloWebhookHandler', () => {
       ).rejects.toThrow('the recording of Allo call cll_1 does not exist yet');
     });
 
-    it('should retry an edit that arrives before its call', async () => {
+    it('should fail an edit that arrives before its call', async () => {
       await expect(
         alloWebhookHandler(
           buildDelivery({
