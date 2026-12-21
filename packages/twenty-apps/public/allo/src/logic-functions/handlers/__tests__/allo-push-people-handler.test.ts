@@ -83,4 +83,29 @@ describe('alloPushPeopleHandler', () => {
       },
     ]);
   });
+
+  it('should start a single job at once', async () => {
+    await alloPushPeopleHandler({
+      events: [{ properties: { after: buildPerson(1) } }],
+    });
+
+    expect(fakeLogicFunctionSdk.enqueuedJobs).toEqual([
+      expect.not.objectContaining({ limiter: expect.anything() }),
+    ]);
+  });
+
+  it('should pace a bulk edit like the first sync', async () => {
+    await alloPushPeopleHandler({
+      events: Array.from({ length: 51 }, (_, index) => ({
+        properties: { after: buildPerson(index) },
+      })),
+    });
+
+    expect(fakeLogicFunctionSdk.enqueuedJobs).toEqual([
+      expect.objectContaining({
+        limiter: { max: 1, durationMs: 20_000 },
+        jobs: [expect.anything(), expect.anything()],
+      }),
+    ]);
+  });
 });

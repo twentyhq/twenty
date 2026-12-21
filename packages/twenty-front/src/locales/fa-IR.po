@@ -3515,11 +3515,6 @@ msgstr "هوش مصنوعی متوقف شده است"
 msgid "AI matches your columns to fields, even renamed ones."
 msgstr "هوش مصنوعی ستون‌های شما را با فیلدها تطبیق می‌دهد، حتی مواردی که تغییر نام داده‌اند."
 
-#. js-lingui-id: OCOAU3
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "AI on settings forms"
-msgstr "هوش مصنوعی در فرم‌های تنظیمات"
-
 #. js-lingui-id: Bkwb5U
 #: src/pages/settings/ai/SettingsAI.tsx
 msgid "AI settings"
@@ -17198,6 +17193,7 @@ msgid "Inactive Skill Options"
 msgstr "گزینه‌های مهارت غیرفعال"
 
 #. js-lingui-id: Gp4Yi6
+#: src/modules/command-menu-item/display/components/SidePanelCommandMenuItemDisplayPage.tsx
 #: src/modules/inbox/components/NavigationDrawerPersonalInboxLink.tsx
 #: src/modules/navigation-menu-item/common/constants/NavigationMenuBuiltInSections.ts
 #: src/modules/settings/experience/components/SettingsExperienceNotificationsTab.tsx
@@ -29768,11 +29764,6 @@ msgstr "نمایش {0}"
 #: src/modules/workflow/workflow-steps/workflow-actions/send-chat-message-action/components/WorkflowSendChatMessageToolArguments.tsx
 msgid "Show {hiddenOptionalCount} optional arguments"
 msgstr "نمایش {hiddenOptionalCount} آرگومان اختیاری"
-
-#. js-lingui-id: 0gwNwd
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Show a floating AI input on settings forms that fills the fields for you to review and save."
-msgstr "یک ورودی شناور هوش مصنوعی را در فرم‌های تنظیمات نمایش دهید تا فیلدها را برای بررسی و ذخیره شما پر کند."
 
 #. js-lingui-id: ydZ6yi
 #: src/modules/settings/advanced-sections/components/SettingsAdvancedSections.tsx

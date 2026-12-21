@@ -9,6 +9,7 @@ export const COMMAND_MENU_ITEM_SECTIONS_IN_DISPLAY_ORDER = [
   'SETTINGS',
   'CREATE_RECORD',
   'DEVELOPER',
+  'INBOX',
   'ASK_AI',
   'SEARCH',
 ] as const satisfies readonly CommandMenuItemSection[];

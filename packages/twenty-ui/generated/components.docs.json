@@ -8491,6 +8491,13 @@
         "required": false,
         "defaultValue": null,
         "description": "Inline styles applied to the root navigation element."
+      },
+      {
+        "name": "truncate",
+        "type": "\"all\" | \"current\"",
+        "required": false,
+        "defaultValue": "current",
+        "description": "By default, only the final label can truncate. Set `all` to let earlier labels shrink while giving the final label priority."
       }
     ]
   },

@@ -33,6 +33,7 @@ type FakeAlloAnswer = () =>
 const WEBHOOKS_PATH = '/v2/api/webhooks';
 const PEOPLE_PATH = '/v2/api/crm/people';
 const COMPANIES_PATH = '/v2/api/crm/companies';
+const PERSON_ATTRIBUTES_PATH = '/v2/api/crm/attributes';
 const CLOCK_START = Date.UTC(2026, 0, 1);
 const API_KEY_PREFIX = 'Api-Key ';
 
@@ -89,6 +90,36 @@ export const createFakeAllo = () => {
   const people = new Map<string, FakeAlloPerson>();
   const createdPeople = { count: 0 };
   const companies = new Map<string, FakeAlloCompany>();
+  const personAttributes = new Map<string, string>();
+
+  const createPersonAttribute = (body: RequestInit['body']): Response => {
+    const request: unknown = JSON.parse(String(body));
+
+    if (
+      !isJsonRecord(request) ||
+      !isNonEmptyString(request.label) ||
+      request.type !== 'TEXT'
+    ) {
+      return errorResponse({ status: 400, code: 'INVALID_REQUEST' });
+    }
+
+    const key = request.label.toLowerCase();
+    const isExistingAttribute = personAttributes.has(key);
+
+    personAttributes.set(key, request.label);
+
+    return jsonResponse({
+      status: 201,
+      body: {
+        data: {
+          key,
+          label: request.label,
+          type: 'TEXT',
+          already_existed: isExistingAttribute,
+        },
+      },
+    });
+  };
 
   const answerCompanies = ({
     route,
@@ -99,20 +130,31 @@ export const createFakeAllo = () => {
     path: string;
     body: RequestInit['body'];
   }): Response => {
-    if (route.startsWith('GET ')) {
-      const company = companies.get(
-        decodeURIComponent(path.slice(`${COMPANIES_PATH}/`.length)),
-      );
+    const storedCompany = companies.get(
+      decodeURIComponent(path.slice(`${COMPANIES_PATH}/`.length)),
+    );
 
-      return isDefined(company)
-        ? jsonResponse({ body: { data: company } })
-        : errorResponse({ status: 404, code: 'COMPANY_NOT_FOUND' });
+    const isStoredCompanyRoute =
+      route.startsWith('GET ') || route.startsWith('PUT ');
+
+    if (isStoredCompanyRoute && !isDefined(storedCompany)) {
+      return errorResponse({ status: 404, code: 'COMPANY_NOT_FOUND' });
+    }
+
+    if (route.startsWith('GET ')) {
+      return jsonResponse({ body: { data: storedCompany } });
     }
 
     const request: unknown = JSON.parse(String(body));
 
     if (!isJsonRecord(request)) {
       return errorResponse({ status: 400, code: 'INVALID_REQUEST' });
+    }
+
+    if (route.startsWith('PUT ') && isDefined(storedCompany)) {
+      companies.set(storedCompany.id, { ...storedCompany, ...request });
+
+      return jsonResponse({ body: { data: companies.get(storedCompany.id) } });
     }
 
     if (route === `POST ${COMPANIES_PATH}/search`) {
@@ -313,6 +355,10 @@ export const createFakeAllo = () => {
 
     if (route === `POST ${WEBHOOKS_PATH}`) {
       return createWebhook(body);
+    }
+
+    if (route === `POST ${PERSON_ATTRIBUTES_PATH}`) {
+      return createPersonAttribute(body);
     }
 
     if (path.startsWith(PEOPLE_PATH)) {
