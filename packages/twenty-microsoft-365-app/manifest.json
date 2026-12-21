@@ -32,7 +32,10 @@
           "mcpServerUrl": "https://api.twenty.com/mcp",
           "authorization": {
             "type": "AzureKeyVault",
-            "referenceId": "DCRBasedAuthorization"
+            "referenceId": "REPLACE_WITH_AZURE_KEY_VAULT_URL"
+          },
+          "mcpToolDescription": {
+            "file": "mcptools.json"
           }
         }
       }

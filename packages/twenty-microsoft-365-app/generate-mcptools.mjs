@@ -1,0 +1,58 @@
+import { writeFileSync } from 'node:fs';
+
+const serverUrl = process.env.TWENTY_MCP_URL ?? 'https://api.twenty.com/mcp';
+const apiKey = process.env.TWENTY_API_KEY;
+
+if (!apiKey) {
+  console.error('Set TWENTY_API_KEY to a key of a workspace with the standard objects.');
+  process.exit(1);
+}
+
+const callMcp = async (method, params, sessionId) => {
+  const response = await fetch(serverUrl, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      'Content-Type': 'application/json',
+      Accept: 'application/json, text/event-stream',
+      ...(sessionId ? { 'Mcp-Session-Id': sessionId } : {}),
+    },
+    body: JSON.stringify({ jsonrpc: '2.0', id: method, method, params }),
+  });
+
+  if (!response.ok) {
+    throw new Error(`${method} failed with ${response.status}`);
+  }
+
+  const text = await response.text();
+  const payload = text.startsWith('{')
+    ? text
+    : text
+        .split('\n')
+        .filter((line) => line.startsWith('data:'))
+        .map((line) => line.slice(5))
+        .join('');
+
+  return { body: JSON.parse(payload), sessionId: response.headers.get('mcp-session-id') ?? sessionId };
+};
+
+const initialized = await callMcp('initialize', {
+  protocolVersion: '2025-06-18',
+  capabilities: {},
+  clientInfo: { name: 'twenty-microsoft-365-app', version: '1.0.0' },
+});
+
+const { body } = await callMcp('tools/list', {}, initialized.sessionId);
+
+const tools = body.result.tools.map(({ name, description, inputSchema }) => ({
+  name,
+  description,
+  inputSchema,
+}));
+
+writeFileSync(
+  new URL('./mcptools.json', import.meta.url),
+  `${JSON.stringify({ tools }, null, 2).replace(/[^\x00-\x7F]/g, '')}\n`,
+);
+
+console.log(`Wrote ${tools.length} tools to mcptools.json`);
