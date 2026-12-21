@@ -23,17 +23,24 @@ const OpenInFullPageShortcutEffect = () => {
   const store = useStore();
   const openInFullPage = useOpenPaneInFullPage();
 
+  const openInFullPageUnlessSidePanelIsOpened = () => {
+    // An open side panel has its own cmd+enter
+    if (store.get(isSidePanelOpenedState.atom)) {
+      return;
+    }
+
+    openInFullPage();
+  };
+
   useGlobalHotkeys({
     keys: ['ctrl+Enter,meta+Enter'],
-    callback: openInFullPage,
+    callback: openInFullPageUnlessSidePanelIsOpened,
     containsModifier: true,
-    dependencies: [openInFullPage],
+    dependencies: [openInFullPage, store],
     options: {
       // Fields and composers being edited keep cmd+enter for themselves
       enableOnFormTags: false,
       enableOnContentEditable: false,
-      // An open side panel has its own cmd+enter
-      ignoreEventWhen: () => store.get(isSidePanelOpenedState.atom),
     },
   });
 
