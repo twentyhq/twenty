@@ -2,13 +2,14 @@ import { getLinkToShowPage } from '@/object-metadata/utils/getLinkToShowPage';
 import { RecordChip } from '@/object-record/components/RecordChip';
 import { visibleRecordFieldsComponentSelector } from '@/object-record/record-field/states/visibleRecordFieldsComponentSelector';
 import { CoreRecordReferenceFieldsContext } from '@/object-record/record-field/ui/contexts/CoreRecordReferenceFieldsContext';
+import { isFieldDate } from '@/object-record/record-field/ui/types/guards/isFieldDate';
+import { isFieldDateTime } from '@/object-record/record-field/ui/types/guards/isFieldDateTime';
 import { useRecordIndexContextOrThrow } from '@/object-record/record-index/contexts/RecordIndexContext';
 import { recordIndexIsCompactComponentState } from '@/object-record/record-index/states/recordIndexIsCompactComponentState';
 import { recordIndexListPinnedFieldMetadataIdComponentState } from '@/object-record/record-index/states/recordIndexListPinnedFieldMetadataIdComponentState';
 import { useOpenRecordFromIndexView } from '@/object-record/record-index/hooks/useOpenRecordFromIndexView';
 import { RecordListRowAvatar } from '@/object-record/record-list/components/RecordListRowAvatar';
 import { RecordListRowField } from '@/object-record/record-list/components/RecordListRowField';
-import { RecordListRowInboxThreadAvatar } from '@/object-record/record-list/components/RecordListRowInboxThreadAvatar';
 import { RecordListRowPinnedCommands } from '@/object-record/record-list/components/RecordListRowPinnedCommands';
 import { RecordListRowSecondLineFields } from '@/object-record/record-list/components/RecordListRowSecondLineFields';
 import { RECORD_LIST_ROW_FIELD_MAX_WIDTH } from '@/object-record/record-list/constants/RecordListRowFieldMaxWidth';
@@ -27,6 +28,7 @@ import { useToggleRecordSelection } from '@/object-record/record-selection/hooks
 import { isRecordSelectedComponentFamilyState } from '@/object-record/record-selection/states/isRecordSelectedComponentFamilyState';
 import { recordStoreFamilyState } from '@/object-record/record-store/states/recordStoreFamilyState';
 import { LinkChip } from '@/ui/navigation/link/components/LinkChip/LinkChip';
+import { NodeDimensionEffect } from '@/ui/utilities/dimensions/components/NodeDimensionEffect';
 import { useAtomComponentFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentFamilyStateValue';
 import { useAtomComponentSelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorValue';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
@@ -39,11 +41,12 @@ import {
   type FocusEvent,
   type MouseEvent,
   type Ref,
+  useCallback,
   useContext,
+  useRef,
   useState,
 } from 'react';
-import { StandardObjectNameSingular } from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { Chip } from 'twenty-ui/primitives/data-display';
 import { Checkbox } from 'twenty-ui/primitives/input';
 import { themeCssVariables } from 'twenty-ui/theme';
@@ -140,29 +143,44 @@ const StyledOverflowChipContainer = styled.div`
   width: ${RECORD_LIST_ROW_OVERFLOW_CHIP_SLOT_WIDTH}px;
 `;
 
-const StyledTwoLineRow = styled.div<{ $hasPinnedField: boolean }>`
+const StyledTwoLineRow = styled.div<{ $hasSecondLine: boolean }>`
   align-content: center;
   align-items: center;
   border-bottom: 1px solid ${themeCssVariables.border.color.light};
   box-sizing: content-box;
-  column-gap: ${themeCssVariables.spacing[3]};
+  color: ${themeCssVariables.font.color.primary};
+  column-gap: ${themeCssVariables.spacing[4]};
   display: grid;
-  grid-auto-rows: ${themeCssVariables.spacing[5]};
-  grid-template-columns: ${({ $hasPinnedField }) =>
-    $hasPinnedField ? 'minmax(0, 1fr) auto' : 'minmax(0, 1fr)'};
+  grid-template-columns: ${themeCssVariables.spacing[6]} minmax(0, 1fr);
+  grid-template-rows: repeat(
+    ${({ $hasSecondLine }) => ($hasSecondLine ? 2 : 1)},
+    ${themeCssVariables.spacing[5]}
+  );
   height: ${themeCssVariables.spacing[16]};
-  padding: 0 ${themeCssVariables.spacing[1.5]};
+  padding: 0 ${themeCssVariables.spacing[4]};
   row-gap: ${themeCssVariables.spacing[1]};
 
-  > .record-list-row-pinned-commands {
-    grid-column: 2;
-    grid-row: 1;
+  > ${StyledLeadingSlot} {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    height: ${themeCssVariables.spacing[6]};
+  }
+`;
+
+const StyledTrailingColumn = styled.div<{ $isMuted: boolean }>`
+  color: ${({ $isMuted }) => ($isMuted ? themeCssVariables.font.color.tertiary : 'inherit')};
+  grid-column: 3;
+  grid-row: 1;
+  min-width: 0;
+
+  &:empty {
+    display: none;
   }
 
   &:has(> .record-list-row-pinned-commands) {
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-row: 1 / -1;
 
-    > :not(:first-child):has(+ .record-list-row-pinned-commands) {
+    > :not(.record-list-row-pinned-commands) {
       display: none;
     }
   }
@@ -172,7 +190,7 @@ const StyledSecondLine = styled.div`
   align-items: center;
   display: flex;
   gap: ${themeCssVariables.spacing[1]};
-  grid-column: 1;
+  grid-column: 2;
   grid-row: 2;
   min-width: 0;
   overflow: hidden;
@@ -238,11 +256,17 @@ export const RecordListRow = ({ recordId, rowRef }: RecordListRowProps) => {
     recordListRowIsShownAsReadFamilySelector,
     { objectNameSingular, recordId },
   );
-  const isInboxThreadRow =
-    objectNameSingular === StandardObjectNameSingular.InboxThread;
   const [isRowHovered, setIsRowHovered] = useState(false);
   const [isRowFocusedWithKeyboard, setIsRowFocusedWithKeyboard] =
     useState(false);
+  const trailingColumnRef = useRef<HTMLDivElement>(null);
+  const [trailingColumnWidth, setTrailingColumnWidth] = useState<number>();
+  const handleTrailingColumnResize = useCallback(
+    ({ width }: { width: number }) => {
+      setTrailingColumnWidth(width);
+    },
+    [],
+  );
   const { targetHoveredRecordListRowInContextStore } =
     useTargetHoveredRecordListRowInContextStore();
 
@@ -306,10 +330,14 @@ export const RecordListRow = ({ recordId, rowRef }: RecordListRowProps) => {
       return [{ recordField, fieldDefinition }];
     });
 
+  const shouldShowPinnedCommands = isRowHovered || isRowFocusedWithKeyboard;
+  const hasTrailingColumn =
+    isListPinnedFieldDisplayedAtRowEnd || shouldShowPinnedCommands;
   const displayedFieldsLayout = computeRecordListDisplayedFields({
     rowWidth: recordListRowWidth,
     populatedFieldCount: nonEmptyRecordFields.length,
     hasPinnedField: isListPinnedFieldDisplayedAtRowEnd,
+    trailingColumnWidth: hasTrailingColumn ? trailingColumnWidth : undefined,
     isCompact: recordIndexIsCompact,
   });
 
@@ -368,46 +396,43 @@ export const RecordListRow = ({ recordId, rowRef }: RecordListRowProps) => {
     other: '# more populated fields available',
   });
 
-  const hasSecondLine =
-    displayedRecordFields.length > 0 || hiddenFieldCount > 0;
+  const hasSecondLine = isNonEmptyArray(nonEmptyRecordFields);
+  const avatarSize = recordIndexIsCompact ? 'sm' : 'lg';
 
-  const recordIdentifier = (
-    <StyledRecordIdentifierContainer>
-      <StyledLeadingSlot>
-        {isInboxThreadRow ? (
-          <RecordListRowInboxThreadAvatar recordId={recordId} />
-        ) : (
-          <RecordListRowAvatar record={recordStore} />
-        )}
-        <StyledSelectionCheckboxContainer
-          onClick={(event) => event.stopPropagation()}
-        >
-          <Checkbox
-            hoverable
-            checked={isRecordSelected}
-            aria-label={t`Select row`}
-            onClick={(event) =>
-              toggleRecordSelection({
-                recordId,
-                shouldSelectRange: event.shiftKey,
-              })
-            }
-          />
-        </StyledSelectionCheckboxContainer>
-      </StyledLeadingSlot>
-      <StyledRecordChipContainer>
-        <RecordChip
-          objectNameSingular={objectNameSingular}
-          record={recordStore}
-          to={linkToRecord}
-          variant="ghost"
-          isBold={!recordListRowIsShownAsRead}
-          isIconHidden
-          onClick={openRecord}
-          triggerEvent={'CLICK'}
+  const leadingSlot = (
+    <StyledLeadingSlot>
+      <RecordListRowAvatar record={recordStore} size={avatarSize} />
+      <StyledSelectionCheckboxContainer
+        onClick={(event) => event.stopPropagation()}
+      >
+        <Checkbox
+          hoverable
+          checked={isRecordSelected}
+          aria-label={t`Select row`}
+          onClick={(event) =>
+            toggleRecordSelection({
+              recordId,
+              shouldSelectRange: event.shiftKey,
+            })
+          }
         />
-      </StyledRecordChipContainer>
-    </StyledRecordIdentifierContainer>
+      </StyledSelectionCheckboxContainer>
+    </StyledLeadingSlot>
+  );
+
+  const recordTitle = (
+    <StyledRecordChipContainer>
+      <RecordChip
+        objectNameSingular={objectNameSingular}
+        record={recordStore}
+        to={linkToRecord}
+        variant="ghost"
+        isBold={!recordListRowIsShownAsRead}
+        isIconHidden
+        onClick={openRecord}
+        triggerEvent={'CLICK'}
+      />
+    </StyledRecordChipContainer>
   );
 
   const overflowChip = isNonEmptyString(linkToRecord) ? (
@@ -442,7 +467,7 @@ export const RecordListRow = ({ recordId, rowRef }: RecordListRowProps) => {
     />
   );
 
-  const pinnedCommands = (isRowHovered || isRowFocusedWithKeyboard) && (
+  const pinnedCommands = shouldShowPinnedCommands && (
     <RecordListRowPinnedCommands recordId={recordId} />
   );
 
@@ -484,7 +509,10 @@ export const RecordListRow = ({ recordId, rowRef }: RecordListRowProps) => {
     >
       {recordIndexIsCompact ? (
         <StyledRow>
-          {recordIdentifier}
+          <StyledRecordIdentifierContainer>
+            {leadingSlot}
+            {recordTitle}
+          </StyledRecordIdentifierContainer>
           <StyledFieldsContainer>
             {displayedRecordFields.map(({ recordField, fieldDefinition }) => (
               <RecordListRowField
@@ -505,18 +533,14 @@ export const RecordListRow = ({ recordId, rowRef }: RecordListRowProps) => {
           </StyledFieldsContainer>
         </StyledRow>
       ) : (
-        <StyledTwoLineRow $hasPinnedField={isListPinnedFieldDisplayedAtRowEnd}>
-          {recordIdentifier}
-          {pinnedField}
-          {pinnedCommands}
+        <StyledTwoLineRow $hasSecondLine={hasSecondLine}>
+          {leadingSlot}
+          {recordTitle}
           {hasSecondLine && (
             <StyledSecondLine>
               <RecordListRowSecondLineFields
                 recordId={recordId}
                 displayedRecordFields={displayedRecordFields}
-                displayedFieldMaxWidth={
-                  displayedFieldsLayout.displayedFieldMaxWidth
-                }
               />
               {hiddenFieldCount > 0 && (
                 <StyledSecondLineOverflowChipContainer>
@@ -524,6 +548,26 @@ export const RecordListRow = ({ recordId, rowRef }: RecordListRowProps) => {
                 </StyledSecondLineOverflowChipContainer>
               )}
             </StyledSecondLine>
+          )}
+          {hasTrailingColumn && (
+            <StyledTrailingColumn
+              ref={trailingColumnRef}
+              $isMuted={
+                recordListRowIsShownAsRead &&
+                isListPinnedFieldDisplayedAtRowEnd &&
+                (isFieldDate(listPinnedFieldDefinition) ||
+                  isFieldDateTime(listPinnedFieldDefinition))
+              }
+            >
+              {hasSecondLine && (
+                <NodeDimensionEffect
+                  elementRef={trailingColumnRef}
+                  onDimensionChange={handleTrailingColumnResize}
+                />
+              )}
+              {pinnedField}
+              {pinnedCommands}
+            </StyledTrailingColumn>
           )}
         </StyledTwoLineRow>
       )}

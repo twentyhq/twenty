@@ -83,7 +83,7 @@ describe('computeRecordListDisplayedFields', () => {
     ).toBe(90);
   });
 
-  it('gives the fields line the whole row when the title has its own line', () => {
+  it('reserves the avatar column on the second line', () => {
     expect(
       computeRecordListDisplayedFields({
         rowWidth: 524,
@@ -92,12 +92,24 @@ describe('computeRecordListDisplayedFields', () => {
       }),
     ).toEqual({
       displayedFieldCount: 3,
-      displayedFieldMaxWidth: 156,
+      displayedFieldMaxWidth: 142,
     });
   });
 
-  const ROW_HORIZONTAL_PADDING_WIDTH = 12;
-  const COMPACT_ROW_WIDTH_RESERVED_FOR_LABEL_IDENTIFIER = 188;
+  it('keeps the message preview beside the sender when a short date leaves enough room', () => {
+    expect(
+      computeRecordListDisplayedFields({
+        rowWidth: 400,
+        populatedFieldCount: 2,
+        hasPinnedField: true,
+        trailingColumnWidth: 64,
+        isCompact: false,
+      }).displayedFieldCount,
+    ).toBe(2);
+  });
+
+  const COMPACT_ROW_PADDING_AND_TITLE_WIDTH = 200;
+  const TWO_LINE_ROW_PADDING_AND_AVATAR_WIDTH = 72;
   const FIELD_GAP_WIDTH = 12;
 
   const computeRowContentWidth = ({
@@ -128,15 +140,14 @@ describe('computeRecordListDisplayedFields', () => {
           (displayedFieldCount > 0 ? FIELD_GAP_WIDTH : 0)
         : 0;
     const pinnedFieldWidth = hasPinnedField
-      ? RECORD_LIST_ROW_FIELD_MAX_WIDTH + FIELD_GAP_WIDTH
+      ? RECORD_LIST_ROW_FIELD_MAX_WIDTH + (isCompact ? FIELD_GAP_WIDTH : 16)
       : 0;
-    const labelIdentifierWidth = isCompact
-      ? COMPACT_ROW_WIDTH_RESERVED_FOR_LABEL_IDENTIFIER
-      : 0;
+    const leadingWidth = isCompact
+      ? COMPACT_ROW_PADDING_AND_TITLE_WIDTH
+      : TWO_LINE_ROW_PADDING_AND_AVATAR_WIDTH;
 
     return (
-      ROW_HORIZONTAL_PADDING_WIDTH +
-      labelIdentifierWidth +
+      leadingWidth +
       displayedFieldCount * displayedFieldMaxWidth +
       displayedFieldsGapWidth +
       overflowChipWidth +
