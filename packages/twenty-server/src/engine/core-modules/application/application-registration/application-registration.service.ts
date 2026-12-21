@@ -577,13 +577,6 @@ export class ApplicationRegistrationService {
     input: UpdateApplicationRegistrationBillingInput;
     ownerWorkspaceId: string;
   }): Promise<ApplicationRegistrationEntity> {
-    if (!(await this.isRegistrationPricingEnabled(ownerWorkspaceId))) {
-      throw new ApplicationRegistrationException(
-        `Application registration pricing is not enabled for workspace ${ownerWorkspaceId}`,
-        ApplicationRegistrationExceptionCode.INVALID_INPUT,
-      );
-    }
-
     const existingRegistration =
       await this.applicationRegistrationLookupService.findOneByIdOrThrow({
         applicationRegistrationId: id,

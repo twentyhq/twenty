@@ -154,6 +154,7 @@ describe('Application registration billing prices', () => {
     await setRegistrationPricingEnabled(true);
 
     expect(errors).toHaveLength(1);
+    expect(errors[0].extensions.code).toBe('FORBIDDEN');
     expect(await findStoredBillingPrices(applicationRegistrationId)).toBeNull();
   });
 

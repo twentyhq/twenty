@@ -12,7 +12,7 @@ import {
 import { type GraphQLResolveInfo } from 'graphql';
 import GraphQLUpload from 'graphql-upload/GraphQLUpload.mjs';
 import { PermissionFlagType } from 'twenty-shared/constants';
-import { FileFolder } from 'twenty-shared/types';
+import { FeatureFlagKey, FileFolder } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type IDataloaders } from 'src/engine/dataloaders/dataloader.interface';
@@ -102,6 +102,13 @@ const APPLICATION_REGISTRATION_WRITE_ACCESS_POLICY: AccessPolicy = {
     application: false,
   },
   requiredPermissionFlags: [PermissionFlagType.API_KEYS_AND_WEBHOOKS],
+};
+
+const APPLICATION_REGISTRATION_BILLING_WRITE_ACCESS_POLICY: AccessPolicy = {
+  ...APPLICATION_REGISTRATION_WRITE_ACCESS_POLICY,
+  requiredFeatureFlags: [
+    FeatureFlagKey.IS_APPLICATION_REGISTRATION_PRICING_ENABLED,
+  ],
 };
 
 const APPLICATION_TARBALL_UPLOAD_ACCESS_POLICY: AccessPolicy = {
@@ -316,7 +323,7 @@ export class ApplicationRegistrationResolver {
   }
 
   @UseGuards(
-    AccessPolicyGuard(APPLICATION_REGISTRATION_WRITE_ACCESS_POLICY),
+    AccessPolicyGuard(APPLICATION_REGISTRATION_BILLING_WRITE_ACCESS_POLICY),
     ApplicationTargetGuard,
   )
   @Mutation(() => ApplicationRegistrationEntity)
