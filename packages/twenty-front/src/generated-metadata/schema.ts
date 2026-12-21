@@ -643,6 +643,13 @@ export enum ApplicationBillingPriceCurrency {
   USD = 'USD'
 }
 
+export type ApplicationBillingPriceInput = {
+  amountCents: Scalars['Int']['input'];
+  label: Scalars['String']['input'];
+  per?: InputMaybe<ApplicationBillingPriceUnit>;
+  universalIdentifier?: InputMaybe<Scalars['String']['input']>;
+};
+
 export enum ApplicationBillingPricePeriod {
   MONTHLY = 'MONTHLY'
 }
@@ -990,6 +997,7 @@ export type ApplicationPreferences = {
 
 export type ApplicationRegistration = {
   __typename?: 'ApplicationRegistration';
+  billingPrices: Array<ApplicationBillingPrice>;
   createdAt: Scalars['DateTime']['output'];
   galleryImagesUrls: Array<Scalars['String']['output']>;
   id: Scalars['UUID']['output'];
@@ -4282,6 +4290,7 @@ export type Mutation = {
   updateAppMessageChannel: MessageChannel;
   updateApplication: Application;
   updateApplicationRegistration: ApplicationRegistration;
+  updateApplicationRegistrationBilling: ApplicationRegistration;
   updateApplicationRegistrationVariable: ApplicationRegistrationVariable;
   updateCalendarChannel: CalendarChannel;
   updateCommandMenuItem: CommandMenuItem;
@@ -5626,6 +5635,11 @@ export type MutationUpdateApplicationArgs = {
 
 export type MutationUpdateApplicationRegistrationArgs = {
   input: UpdateApplicationRegistrationInput;
+};
+
+
+export type MutationUpdateApplicationRegistrationBillingArgs = {
+  input: UpdateApplicationRegistrationBillingInput;
 };
 
 
@@ -8438,6 +8452,11 @@ export type UpdateAppMessageChannelInput = {
 
 export type UpdateApplicationInput = {
   autoUpgrade?: InputMaybe<Scalars['Boolean']['input']>;
+};
+
+export type UpdateApplicationRegistrationBillingInput = {
+  billingPrices: Array<ApplicationBillingPriceInput>;
+  id: Scalars['String']['input'];
 };
 
 export type UpdateApplicationRegistrationInput = {

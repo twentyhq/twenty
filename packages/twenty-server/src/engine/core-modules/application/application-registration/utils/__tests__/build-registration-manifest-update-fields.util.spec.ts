@@ -21,7 +21,7 @@ describe('buildRegistrationManifestUpdateFields', () => {
     ]);
   });
 
-  it('should copy the billing prices declared by the manifest', () => {
+  it('should leave the billing prices of the registration untouched', () => {
     const price: ApplicationBillingPrice = {
       universalIdentifier: '20202020-6b0e-4b1e-9d3a-000000003051',
       label: 'Per connected account',
@@ -39,7 +39,7 @@ describe('buildRegistrationManifestUpdateFields', () => {
       existingGalleryImages: null,
     });
 
-    expect(result.billingPrices).toEqual([price]);
+    expect(result).not.toHaveProperty('billingPrices');
   });
 
   it('should handle a missing manifest application and no stored images', () => {
@@ -50,6 +50,5 @@ describe('buildRegistrationManifestUpdateFields', () => {
 
     expect(result.galleryImages).toEqual([]);
     expect(result.logo).toBeNull();
-    expect(result.billingPrices).toEqual([]);
   });
 });

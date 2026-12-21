@@ -12,7 +12,8 @@ export const buildRegistrationManifestUpdateFields = ({
   manifestApplication: Partial<ApplicationManifest> | undefined;
   existingGalleryImages: ApplicationRegistrationGalleryImage[] | null;
 }) => {
-  const registrationFields =
+  // Prices are seeded from the manifest at creation, then edited on the registration.
+  const { billingPrices: _billingPrices, ...registrationFields } =
     fromManifestApplicationToRegistrationFields(manifestApplication);
 
   const existingFileIdByPath = new Map(

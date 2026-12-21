@@ -52,6 +52,7 @@ import {
   ApplicationRegistrationException,
   ApplicationRegistrationExceptionCode,
 } from 'src/engine/core-modules/application/application-registration/application-registration.exception';
+import { type UpdateApplicationRegistrationBillingInput } from 'src/engine/core-modules/application/application-registration/dtos/update-application-registration-billing.input';
 import {
   type AdminUpdateApplicationRegistrationInput,
   type AdminUpdateApplicationRegistrationPayload,
@@ -68,6 +69,7 @@ import {
 import { ApplicationRegistrationSourceType } from 'src/engine/core-modules/application/application-registration/enums/application-registration-source-type.enum';
 import { type ApplicationInstallation } from 'src/engine/core-modules/application/application-registration/types/application-installation.type';
 import { buildRegistrationManifestUpdateFields } from 'src/engine/core-modules/application/application-registration/utils/build-registration-manifest-update-fields.util';
+import { buildApplicationRegistrationBillingPricesOrThrow } from 'src/engine/core-modules/application/application-registration/utils/build-application-registration-billing-prices-or-throw.util';
 import { fromManifestApplicationToRegistrationFields } from 'src/engine/core-modules/application/application-registration/utils/from-manifest-application-to-registration-fields.util';
 import { getApplicationAuthorDisplayName } from 'src/engine/core-modules/application/application-registration/utils/get-application-author-display-name.util';
 import { serializeApplicationRegistrationForBroadcast } from 'src/engine/core-modules/application/application-registration/utils/serialize-application-registration-for-broadcast.util';
@@ -550,6 +552,33 @@ export class ApplicationRegistrationService {
       id,
       existingRegistration,
     );
+
+    return this.applicationRegistrationLookupService.findOneByIdOrThrow({
+      applicationRegistrationId: id,
+      ownerWorkspaceId,
+    });
+  }
+
+  async updateBilling({
+    input: { id, billingPrices: billingPriceInputs },
+    ownerWorkspaceId,
+  }: {
+    input: UpdateApplicationRegistrationBillingInput;
+    ownerWorkspaceId: string;
+  }): Promise<ApplicationRegistrationEntity> {
+    const existingRegistration =
+      await this.applicationRegistrationLookupService.findOneByIdOrThrow({
+        applicationRegistrationId: id,
+        ownerWorkspaceId,
+      });
+
+    await this.applicationRegistrationRepository.update(id, {
+      billingPrices: buildApplicationRegistrationBillingPricesOrThrow({
+        existingBillingPrices: existingRegistration.billingPrices ?? [],
+        billingPriceInputs,
+      }),
+    });
+    await this.invalidateMarketplaceAppsCache();
 
     return this.applicationRegistrationLookupService.findOneByIdOrThrow({
       applicationRegistrationId: id,

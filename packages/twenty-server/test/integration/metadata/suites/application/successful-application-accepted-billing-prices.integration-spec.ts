@@ -125,9 +125,7 @@ describe('Application accepted billing prices', () => {
       declaredPrices: [TWENTY_DOLLARS_PER_MEMBER_PRICE],
       acceptedBillingPrices: [TEN_DOLLARS_PRICE],
     });
-    expect(await findRegistrationBillingPrices()).toEqual([
-      TWENTY_DOLLARS_PER_MEMBER_PRICE,
-    ]);
+    expect(await findRegistrationBillingPrices()).toEqual([TEN_DOLLARS_PRICE]);
   });
 
   it('rejects an upload declaring an invalid price and keeps the accepted prices', async () => {
@@ -142,9 +140,7 @@ describe('Application accepted billing prices', () => {
       declaredPrices: [TWENTY_DOLLARS_PER_MEMBER_PRICE],
       acceptedBillingPrices: [TEN_DOLLARS_PRICE],
     });
-    expect(await findRegistrationBillingPrices()).toEqual([
-      TWENTY_DOLLARS_PER_MEMBER_PRICE,
-    ]);
+    expect(await findRegistrationBillingPrices()).toEqual([TEN_DOLLARS_PRICE]);
 
     await uploadVersion({
       version: '3.0.1',

@@ -24,6 +24,7 @@ export const APPLICATION_REGISTRATION_WITHOUT_MANIFEST_SELECT: (keyof Applicatio
     'websiteUrl',
     'aboutDescription',
     'pricingDescription',
+    'billingPrices',
     'termsUrl',
     'emailSupport',
     'issueReportUrl',
