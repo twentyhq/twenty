@@ -1,0 +1,41 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.30/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.30",
+  "version": "1.0.0",
+  "id": "af96cbbd-251d-400a-af6e-d6b76e1e777b",
+  "developer": {
+    "name": "Twenty",
+    "websiteUrl": "https://twenty.com",
+    "privacyUrl": "https://twenty.com/privacy-policy",
+    "termsOfUseUrl": "https://twenty.com/terms"
+  },
+  "name": {
+    "short": "Twenty",
+    "full": "Twenty CRM"
+  },
+  "description": {
+    "short": "Read and update your Twenty CRM from Copilot.",
+    "full": "Twenty is the #1 open-source CRM. Connect it to Microsoft 365 Copilot to search, create and update companies, people, opportunities, tasks, notes and custom objects, with the same permissions you have in Twenty. Sign in with your Twenty account; no API key needed."
+  },
+  "icons": {
+    "outline": "outline.png",
+    "color": "color.png"
+  },
+  "accentColor": "#000000",
+  "agentConnectors": [
+    {
+      "id": "twenty",
+      "displayName": "Twenty",
+      "description": "Search, create and update records in Twenty CRM: companies, people, opportunities, tasks, notes and custom objects.",
+      "toolSource": {
+        "remoteMcpServer": {
+          "mcpServerUrl": "https://api.twenty.com/mcp",
+          "authorization": {
+            "type": "AzureKeyVault",
+            "referenceId": "DCRBasedAuthorization"
+          }
+        }
+      }
+    }
+  ]
+}
