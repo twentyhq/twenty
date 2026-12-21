@@ -63,6 +63,11 @@ export class UpsertManyRecordsService {
       const shouldPreserveExistingRecords =
         params.shouldPreserveExistingRecords === true;
       const shouldMatchByName = params.shouldMatchByName === true;
+      const shouldUpdateRecordsMatchedByName =
+        params.shouldUpdateRecordsMatchedByName === true;
+      const shouldReportPreservedRecords =
+        shouldPreserveExistingRecords ||
+        (shouldMatchByName && !shouldUpdateRecordsMatchedByName);
       const { flatIndexMaps } = queryRunnerContext;
 
       const split =
@@ -72,6 +77,7 @@ export class UpsertManyRecordsService {
               records: cleanedRecords,
               shouldPreserveExistingRecords,
               shouldMatchByName,
+              shouldUpdateRecordsMatchedByName,
               context: {
                 authContext,
                 flatObjectMetadata,
@@ -139,7 +145,7 @@ export class UpsertManyRecordsService {
           created: createdCount,
           updated: updatedCount,
           total: upsertedRecords.length,
-          ...(shouldPreserveExistingRecords &&
+          ...(shouldReportPreservedRecords &&
             isDefined(split) && {
               unchanged: split.unchangedExistingRecords.length,
               skippedExisting: split.skippedExistingRecords.length,

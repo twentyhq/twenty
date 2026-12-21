@@ -52,6 +52,7 @@ export const splitRecordsToUpsert = ({
   processedRecords,
   conflictingFieldGroups,
   shouldPreserveExistingRecords,
+  shouldUpdateRecordsMatchedByLabel,
   existingRecordsMatchedByUniqueField,
   labelFieldName,
   existingRecordsWithSameLabel,
@@ -60,6 +61,7 @@ export const splitRecordsToUpsert = ({
   processedRecords: Partial<ObjectRecord>[];
   conflictingFieldGroups: ConflictingFieldGroup[];
   shouldPreserveExistingRecords: boolean;
+  shouldUpdateRecordsMatchedByLabel: boolean;
   existingRecordsMatchedByUniqueField: PartialObjectRecordWithId[];
   labelFieldName: string | undefined;
   existingRecordsWithSameLabel: PartialObjectRecordWithId[];
@@ -175,7 +177,7 @@ export const splitRecordsToUpsert = ({
       [labelFieldName]: existingRecord[labelFieldName],
     };
 
-    if (shouldPreserveExistingRecords) {
+    if (!shouldUpdateRecordsMatchedByLabel) {
       preserveExistingRecord({
         recordInput: { ...processedRecord, ...existingSpelling },
         existingRecord,

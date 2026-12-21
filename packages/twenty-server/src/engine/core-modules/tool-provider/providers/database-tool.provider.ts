@@ -234,6 +234,7 @@ export class DatabaseToolProvider implements ToolProvider {
           slimResponse: true,
           shouldPreserveExistingRecords: args.updateExisting === false,
           shouldMatchByName: args.matchByName === true,
+          shouldUpdateRecordsMatchedByName: args.updateExisting === true,
         });
 
         return this.appendFileResolutionNotes(output, notes);

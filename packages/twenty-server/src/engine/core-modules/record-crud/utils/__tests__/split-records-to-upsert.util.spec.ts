@@ -60,16 +60,19 @@ const splitCompanies = ({
   records,
   existingCompanies = [ACME],
   shouldPreserveExistingRecords = true,
+  shouldUpdateRecordsMatchedByLabel = false,
 }: {
   records: Partial<ObjectRecord>[];
   existingCompanies?: PartialObjectRecordWithId[];
   shouldPreserveExistingRecords?: boolean;
+  shouldUpdateRecordsMatchedByLabel?: boolean;
 }) =>
   splitRecordsToUpsert({
     records,
     processedRecords: records,
     conflictingFieldGroups: COMPANY_CONFLICTING_FIELD_GROUPS,
     shouldPreserveExistingRecords,
+    shouldUpdateRecordsMatchedByLabel,
     existingRecordsMatchedByUniqueField: [],
     labelFieldName: 'name',
     existingRecordsWithSameLabel: existingCompanies,
@@ -87,6 +90,7 @@ const splitPeople = ({
     processedRecords: records,
     conflictingFieldGroups: PERSON_CONFLICTING_FIELD_GROUPS,
     shouldPreserveExistingRecords,
+    shouldUpdateRecordsMatchedByLabel: false,
     existingRecordsMatchedByUniqueField: shouldPreserveExistingRecords
       ? [ALPHA]
       : [],
@@ -157,6 +161,7 @@ describe('splitRecordsToUpsert', () => {
         processedRecords: [{ emails: { primaryEmail: 'new@example.com' } }],
         conflictingFieldGroups: PERSON_CONFLICTING_FIELD_GROUPS,
         shouldPreserveExistingRecords: true,
+        shouldUpdateRecordsMatchedByLabel: false,
         existingRecordsMatchedByUniqueField: [ALPHA],
         labelFieldName: undefined,
         existingRecordsWithSameLabel: [],
@@ -246,10 +251,21 @@ describe('splitRecordsToUpsert', () => {
       expect(split.skippedExistingRecords).toEqual([ACME]);
     });
 
-    it('should update the existing record by id, keeping its spelling, when existing records are not preserved', () => {
+    it('should not write a row that would change the existing record when updating was not asked for', () => {
       const split = splitCompanies({
         records: [{ name: 'acme tools', employees: 90 }],
         shouldPreserveExistingRecords: false,
+      });
+
+      expect(split.recordsToWrite).toEqual([]);
+      expect(split.skippedExistingRecords).toEqual([ACME]);
+    });
+
+    it('should update the existing record by id, keeping its spelling, when updating was asked for', () => {
+      const split = splitCompanies({
+        records: [{ name: 'acme tools', employees: 90 }],
+        shouldPreserveExistingRecords: false,
+        shouldUpdateRecordsMatchedByLabel: true,
       });
 
       expect(split.recordsToWrite).toEqual([
@@ -263,6 +279,7 @@ describe('splitRecordsToUpsert', () => {
         processedRecords: [{ name: 'Acme Tools' }, { name: 'acme tools' }],
         conflictingFieldGroups: COMPANY_CONFLICTING_FIELD_GROUPS,
         shouldPreserveExistingRecords: true,
+        shouldUpdateRecordsMatchedByLabel: false,
         existingRecordsMatchedByUniqueField: [],
         labelFieldName: undefined,
         existingRecordsWithSameLabel: [ACME],

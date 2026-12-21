@@ -45,11 +45,13 @@ export class UpsertManyRecordsSplitService {
     records,
     shouldPreserveExistingRecords,
     shouldMatchByName,
+    shouldUpdateRecordsMatchedByName,
     context,
   }: {
     records: Partial<ObjectRecord>[];
     shouldPreserveExistingRecords: boolean;
     shouldMatchByName: boolean;
+    shouldUpdateRecordsMatchedByName: boolean;
     context: UpsertManyRecordsSplitContext;
   }) {
     const {
@@ -103,6 +105,7 @@ export class UpsertManyRecordsSplitService {
       processedRecords,
       conflictingFieldGroups,
       shouldPreserveExistingRecords,
+      shouldUpdateRecordsMatchedByLabel: shouldUpdateRecordsMatchedByName,
       existingRecordsMatchedByUniqueField,
       labelFieldName: labelMatchOnUpsert?.labelFieldName,
       existingRecordsWithSameLabel,

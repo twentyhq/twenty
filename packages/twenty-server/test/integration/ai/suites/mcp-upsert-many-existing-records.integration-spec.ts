@@ -245,18 +245,50 @@ describe('upsert_many MCP tools on existing records (integration)', () => {
       expect(await findLiveCompanyIdsByName(companyName)).toHaveLength(1);
     });
 
-    it('should update the existing company when matchByName is set and existing records may be updated', async () => {
-      const companyName = `Upsert Agreed ${RUN_ID}`;
+    describe('when the row would change the company', () => {
+      const companyName = `Upsert Name Only ${RUN_ID}`;
 
-      await upsertCompanies({ records: [{ name: companyName, employees: 5 }] });
+      const findEmployeesByName = async () => {
+        const companies: { employees: number }[] =
+          await global.testDataSource.query(
+            `SELECT employees FROM "${TEST_WORKSPACE_SCHEMA}"."company" WHERE LOWER(name) = LOWER($1) AND "deletedAt" IS NULL`,
+            [companyName],
+          );
 
-      const result = await upsertCompanies({
-        matchByName: true,
-        records: [{ name: companyName.toLowerCase(), employees: 12 }],
+        return companies.map(({ employees }) => employees);
+      };
+
+      beforeEach(async () => {
+        await upsertCompanies({
+          records: [{ name: companyName, employees: 500 }],
+        });
       });
 
-      expect(result).toMatchObject({ created: 0, updated: 1 });
-      expect(await findLiveCompanyIdsByName(companyName)).toHaveLength(1);
+      it('should leave the company untouched and report the row when updateExisting is omitted', async () => {
+        const result = await upsertCompanies({
+          matchByName: true,
+          records: [{ name: companyName.toLowerCase(), employees: 3 }],
+        });
+
+        expect(result).toMatchObject({
+          created: 0,
+          updated: 0,
+          unchanged: 0,
+          skippedExisting: 1,
+        });
+        expect(await findEmployeesByName()).toEqual([500]);
+      });
+
+      it('should update the company when updateExisting is true', async () => {
+        const result = await upsertCompanies({
+          matchByName: true,
+          updateExisting: true,
+          records: [{ name: companyName.toLowerCase(), employees: 3 }],
+        });
+
+        expect(result).toMatchObject({ created: 0, updated: 1 });
+        expect(await findEmployeesByName()).toEqual([3]);
+      });
     });
 
     it('should create a second company with the same name by default', async () => {

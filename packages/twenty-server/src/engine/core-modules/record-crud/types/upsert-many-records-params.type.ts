@@ -11,4 +11,5 @@ export type UpsertManyRecordsParams = {
   slimResponse?: boolean;
   shouldPreserveExistingRecords?: boolean;
   shouldMatchByName?: boolean;
+  shouldUpdateRecordsMatchedByName?: boolean;
 };
