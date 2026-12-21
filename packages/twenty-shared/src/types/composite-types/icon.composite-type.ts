@@ -1,5 +1,6 @@
 import { FieldMetadataType } from '../FieldMetadataType';
 import { type CompositeType } from '../composite-types/composite-type.interface';
+import { type TagColor } from '../TagColor';
 
 export const iconCompositeType: CompositeType = {
   type: FieldMetadataType.ICON,
@@ -27,6 +28,6 @@ export const iconCompositeType: CompositeType = {
 
 export type IconMetadata = {
   name: string | null;
-  color: string | null;
-  backgroundColor: string | null;
+  color: TagColor | null;
+  backgroundColor: TagColor | null;
 };

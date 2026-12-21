@@ -4,8 +4,8 @@ import { type IconMetadata } from 'twenty-shared/types';
 import { transformTextField } from 'src/engine/api/common/common-args-processors/data-arg-processor/transformer-utils/transform-text-field.util';
 
 export const transformIconField = (
-  value: Partial<IconMetadata> | null,
-): Partial<IconMetadata> | null => {
+  value: Partial<Record<keyof IconMetadata, string | null>> | null,
+): Partial<Record<keyof IconMetadata, string | null>> | null => {
   if (isNull(value)) {
     return null;
   }

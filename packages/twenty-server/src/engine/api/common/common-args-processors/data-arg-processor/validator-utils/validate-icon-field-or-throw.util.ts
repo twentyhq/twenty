@@ -3,6 +3,7 @@ import { isNull } from '@sniptt/guards';
 import { FieldMetadataType, type IconMetadata } from 'twenty-shared/types';
 
 import { buildExpectedCompositeShapeMessageOrThrow } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/build-expected-composite-shape-message-or-throw.util';
+import { validateIconColorSubFieldOrThrow } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-icon-color-sub-field-or-throw.util';
 import { validateRawJsonFieldOrThrow } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-raw-json-field-or-throw.util';
 import { validateTextFieldOrThrow } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-text-field-or-throw.util';
 import {
@@ -16,7 +17,7 @@ export const validateIconFieldOrThrow = ({
 }: {
   value: unknown;
   fieldName: string;
-}): Partial<IconMetadata> | null => {
+}): Partial<Record<keyof IconMetadata, string | null>> | null => {
   const expectedShapeMessage = buildExpectedCompositeShapeMessageOrThrow(
     FieldMetadataType.ICON,
   );
@@ -30,17 +31,22 @@ export const validateIconFieldOrThrow = ({
     return null;
   }
 
-  const validatedValue: Partial<IconMetadata> = {};
+  const validatedValue: Partial<Record<keyof IconMetadata, string | null>> = {};
 
   for (const [subField, subFieldValue] of Object.entries(preValidatedValue)) {
     switch (subField) {
       case 'name':
-      case 'color':
-      case 'backgroundColor':
-        validatedValue[subField] = validateTextFieldOrThrow(
+        validatedValue.name = validateTextFieldOrThrow(
           subFieldValue,
           `${fieldName}.${subField}`,
         );
+        break;
+      case 'color':
+      case 'backgroundColor':
+        validatedValue[subField] = validateIconColorSubFieldOrThrow({
+          value: subFieldValue,
+          fieldName: `${fieldName}.${subField}`,
+        });
         break;
       default:
         throw new CommonQueryRunnerException(

@@ -1,4 +1,7 @@
-import { RICH_TEXT_BLOCKNOTE_DEPRECATION_REASON } from 'twenty-shared/constants';
+import {
+  RICH_TEXT_BLOCKNOTE_DEPRECATION_REASON,
+  TAG_COLORS,
+} from 'twenty-shared/constants';
 import {
   FieldMetadataType,
   NumberDataType,
@@ -243,9 +246,11 @@ export const convertObjectMetadataToSchemaProperties = ({
             },
             color: {
               type: 'string',
+              enum: [...TAG_COLORS],
             },
             backgroundColor: {
               type: 'string',
+              enum: [...TAG_COLORS],
             },
           },
         };

@@ -1,7 +1,9 @@
 import { type JSONSchema7 } from 'json-schema';
+import { TAG_COLORS } from 'twenty-shared/constants';
 
 const STRING: JSONSchema7 = { type: 'string' };
 const NUMBER: JSONSchema7 = { type: 'number' };
+const TAG_COLOR: JSONSchema7 = { type: 'string', enum: [...TAG_COLORS] };
 
 export const SHARED_VALUE_JSON_SCHEMAS = {
   UuidValue: { type: 'string', format: 'uuid' },
@@ -45,8 +47,8 @@ export const SHARED_VALUE_JSON_SCHEMAS = {
         description: 'Tabler icon name in PascalCase, for example "IconBug"',
         type: 'string',
       },
-      color: STRING,
-      backgroundColor: STRING,
+      color: TAG_COLOR,
+      backgroundColor: TAG_COLOR,
     },
   },
   AddressValue: {
