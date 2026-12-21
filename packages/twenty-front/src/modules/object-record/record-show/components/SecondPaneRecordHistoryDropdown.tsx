@@ -12,7 +12,7 @@ import { useCloseDropdown } from '@/ui/layout/dropdown/hooks/useCloseDropdown';
 type SecondPaneRecordHistoryDropdownProps = {
   links: {
     href: string;
-    historyDelta: number;
+    historyOffsetFromCurrentEntry: number;
     label: string;
   }[];
 };
@@ -41,13 +41,16 @@ export const SecondPaneRecordHistoryDropdown = ({
       />
       <DropdownContent aria-label={historyLabel}>
         <Dropdown.Section scrollable>
-          {links.map(({ href, historyDelta, label }) => (
+          {links.map(({ href, historyOffsetFromCurrentEntry, label }) => (
             <Dropdown.ActionItem
-              key={historyDelta}
+              key={historyOffsetFromCurrentEntry}
               render={<a href={href} />}
               onClick={(event) => {
                 closeDropdown(dropdownId);
-                navigateToRecordInHistory({ event, historyDelta });
+                navigateToRecordInHistory({
+                  event,
+                  historyOffsetFromCurrentEntry,
+                });
               }}
             >
               {label}

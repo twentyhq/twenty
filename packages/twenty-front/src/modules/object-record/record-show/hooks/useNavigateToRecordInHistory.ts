@@ -8,16 +8,16 @@ export const useNavigateToRecordInHistory = () => {
 
   return ({
     event,
-    historyDelta,
+    historyOffsetFromCurrentEntry,
   }: {
     event: MouseEvent;
-    historyDelta: number;
+    historyOffsetFromCurrentEntry: number;
   }) => {
     if (isNavigationModifierPressed(event)) {
       return;
     }
 
     event.preventDefault();
-    void navigate(historyDelta);
+    void navigate(historyOffsetFromCurrentEntry);
   };
 };

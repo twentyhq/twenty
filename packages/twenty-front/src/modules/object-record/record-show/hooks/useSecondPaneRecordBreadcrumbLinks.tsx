@@ -20,9 +20,9 @@ export const useSecondPaneRecordBreadcrumbLinks = (
   }
 
   const [firstRecord, ...hiddenLinks] = secondPaneRecordBreadcrumbs.map(
-    ({ href, historyDelta, recordName }) => ({
+    ({ href, historyOffsetFromCurrentEntry, recordName }) => ({
       href,
-      historyDelta,
+      historyOffsetFromCurrentEntry,
       label: getChipLabel(recordName).text,
     }),
   );
@@ -33,7 +33,8 @@ export const useSecondPaneRecordBreadcrumbLinks = (
     onClick: (event) =>
       navigateToRecordInHistory({
         event,
-        historyDelta: firstRecord.historyDelta,
+        historyOffsetFromCurrentEntry:
+          firstRecord.historyOffsetFromCurrentEntry,
       }),
   };
 
