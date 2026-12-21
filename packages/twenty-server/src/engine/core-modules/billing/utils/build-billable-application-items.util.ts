@@ -1,5 +1,7 @@
 /* @license Enterprise */
 
+import { isNonEmptyArray } from 'twenty-shared/utils';
+
 import { type BillingProductEntity } from 'src/engine/core-modules/billing/entities/billing-product.entity';
 import { type SubscriptionInterval } from 'src/engine/core-modules/billing/enums/billing-subscription-interval.enum';
 import { type ApplicationSubscriptionItem } from 'src/engine/core-modules/billing/types/subscription-stripe-prices.type';
@@ -21,8 +23,12 @@ export const buildBillableApplicationItems = ({
     'stripeProductId' | 'metadata'
   >;
   interval: SubscriptionInterval;
-}): ApplicationSubscriptionItem[] =>
-  buildApplicationItemsForInterval({
+}): ApplicationSubscriptionItem[] => {
+  if (!isNonEmptyArray(targetApplicationProducts)) {
+    return [];
+  }
+
+  return buildApplicationItemsForInterval({
     targetApplicationProducts: computeBillableApplicationProducts({
       targetApplicationProducts,
       workspaceMemberCount,
@@ -31,3 +37,4 @@ export const buildBillableApplicationItems = ({
     }),
     interval,
   });
+};

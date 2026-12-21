@@ -41,6 +41,17 @@ const buildBaseBillingProduct = (planApplicationBilling?: string) => ({
 });
 
 describe('buildBillableApplicationItems', () => {
+  it('does not read the base product metadata when there is nothing to bill', () => {
+    expect(
+      buildBillableApplicationItems({
+        targetApplicationProducts: [],
+        workspaceMemberCount: 2,
+        baseBillingProduct: buildBaseBillingProduct('{'),
+        interval: SubscriptionInterval.Month,
+      }),
+    ).toEqual([]);
+  });
+
   it('bills the full quantity when the base product includes nothing', () => {
     expect(
       buildBillableApplicationItems({
