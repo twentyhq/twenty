@@ -1,4 +1,8 @@
-import { compositeTypeDefinitions, RelationType } from 'twenty-shared/types';
+import {
+  compositeTypeDefinitions,
+  FieldMetadataType,
+  RelationType,
+} from 'twenty-shared/types';
 import { isDefined, isMorphRelationHead } from 'twenty-shared/utils';
 import { type QueryRunner } from 'typeorm';
 
@@ -152,9 +156,32 @@ export const createIndexInWorkspaceSchema = async ({
     objectMetadata: flatObjectMetadata,
   });
 
-  const columns = computeFlatIndexFieldColumnNames({
-    flatIndexFieldMetadatas: flatIndexMetadata.flatIndexFieldMetadatas,
-    flatFieldMetadataMaps,
+  const columns = flatIndexMetadata.flatIndexFieldMetadatas.flatMap<
+    string | { lower: string }
+  >((field) => {
+    if (!isDefined(field.expression)) {
+      return computeFlatIndexFieldColumnNames({
+        flatIndexFieldMetadatas: [field],
+        flatFieldMetadataMaps,
+      });
+    }
+
+    const fieldMetadata = findFlatEntityByIdInFlatEntityMapsOrThrow({
+      flatEntityId: field.fieldMetadataId,
+      flatEntityMaps: flatFieldMetadataMaps,
+    });
+
+    if (
+      field.expression !== 'LOWER' ||
+      fieldMetadata.type !== FieldMetadataType.TEXT
+    ) {
+      throw new FlatEntityMapsException(
+        'Only LOWER on text fields is supported for expression indexes',
+        FlatEntityMapsExceptionCode.INTERNAL_SERVER_ERROR,
+      );
+    }
+
+    return { lower: fieldMetadata.name };
   });
 
   await workspaceSchemaManagerService.indexManager.createIndex({

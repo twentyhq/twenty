@@ -69,6 +69,13 @@ export class IndexFieldMetadataEntity implements Required<IndexFieldMetadataEnti
   @Column({ type: 'text', nullable: true })
   subFieldName: string | null;
 
+  @WasIntroducedInUpgrade({
+    upgradeCommandName:
+      '2.75.0_AddIndexFieldExpressionFastInstanceCommand_1797861713561',
+  })
+  @Column({ type: 'text', nullable: true })
+  expression: 'LOWER' | null;
+
   @CreateDateColumn({ type: 'timestamptz' })
   createdAt: Date;
 

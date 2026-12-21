@@ -19,7 +19,7 @@ type ComputeFlatIndexNameArgs = {
   objectFlatFieldMetadatas: UniversalFlatFieldMetadata[];
   indexFields: Pick<
     UniversalFlatIndexFieldMetadata,
-    'order' | 'fieldMetadataUniversalIdentifier' | 'subFieldName'
+    'order' | 'fieldMetadataUniversalIdentifier' | 'subFieldName' | 'expression'
   >[];
   isUnique: boolean;
   indexWhereClause: string | null;
@@ -73,6 +73,10 @@ export const computeFlatIndexNameOrThrow = ({
           },
           property,
         );
+      }
+
+      if (flatIndexField.expression === 'LOWER') {
+        return `LOWER(${relatedFlatFieldMetadata.name})`;
       }
 
       const isManyToOneRelation =

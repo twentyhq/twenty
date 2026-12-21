@@ -1,10 +1,15 @@
 import { Command } from 'nest-commander';
+import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { DataSource } from 'typeorm';
 
 import { ProvisionedWorkspaceCommandRunner } from 'src/database/commands/command-runners/provisioned-workspace.command-runner';
 import { WorkspaceIteratorService } from 'src/database/commands/command-runners/workspace-iterator.service';
 import { type RunOnWorkspaceArgs } from 'src/database/commands/command-runners/workspace.command-runner';
+import { getStandardFlatEntitiesToCreateOrThrow } from 'src/database/commands/upgrade-version-command/2-10/utils/get-standard-flat-entities-to-create-or-throw.util';
+import { ApplicationService } from 'src/engine/core-modules/application/application.service';
+import { findFlatEntityByUniversalIdentifierOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier-or-throw.util';
+import { type FlatIndexMetadata } from 'src/engine/metadata-modules/flat-index-metadata/types/flat-index-metadata.type';
 import { RegisteredWorkspaceCommand } from 'src/engine/core-modules/upgrade/decorators/registered-workspace-command.decorator';
 import {
   WorkspaceSchemaManagerException,
@@ -12,7 +17,11 @@ import {
 } from 'src/engine/twenty-orm/workspace-schema-manager/exceptions/workspace-schema-manager.exception';
 import { WorkspaceSchemaManagerService } from 'src/engine/twenty-orm/workspace-schema-manager/workspace-schema-manager.service';
 import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
-import { PARTICIPANT_HANDLE_INDEXES } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/constants/participant-handle-indexes.constant';
+import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
+import { computeTwentyStandardApplicationAllFlatEntityMaps } from 'src/engine/workspace-manager/twenty-standard-application/utils/twenty-standard-application-all-flat-entity-maps.constant';
+import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
+import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
+import { createIndexInWorkspaceSchema } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/action-handlers/index/utils/index-action-handler.utils';
 
 const INDEX_BUILD_TIMEOUT_MS = 60 * 60 * 1000;
 
@@ -25,6 +34,9 @@ const INDEX_BUILD_TIMEOUT_MS = 60 * 60 * 1000;
 export class IndexParticipantHandlesCommand extends ProvisionedWorkspaceCommandRunner {
   constructor(
     protected readonly workspaceIteratorService: WorkspaceIteratorService,
+    private readonly workspaceCacheService: WorkspaceCacheService,
+    private readonly applicationService: ApplicationService,
+    private readonly migrationService: WorkspaceMigrationValidateBuildAndRunService,
     private readonly workspaceSchemaManagerService: WorkspaceSchemaManagerService,
   ) {
     super(workspaceIteratorService);
@@ -46,34 +58,51 @@ export class IndexParticipantHandlesCommand extends ProvisionedWorkspaceCommandR
       );
     }
 
-    const schemaName = getWorkspaceSchemaName(workspaceId);
-    const pending: { indexName: string; invalid: boolean }[] =
-      await dataSource.query(
-        `SELECT target.index_name AS "indexName", i.indisvalid IS FALSE AS invalid
-         FROM unnest($2::text[], $3::text[]) AS target(table_name, index_name)
-         LEFT JOIN pg_index i
-           ON i.indexrelid = to_regclass(format('%I.%I', $1::text, target.index_name))
-          AND i.indrelid = to_regclass(format('%I.%I', $1::text, target.table_name))
-         WHERE to_regclass(format('%I.%I', $1::text, target.table_name)) IS NOT NULL
-           AND i.indisvalid IS NOT TRUE`,
-        [
-          schemaName,
-          PARTICIPANT_HANDLE_INDEXES.map(({ tableName }) => tableName),
-          PARTICIPANT_HANDLE_INDEXES.map(({ index }) => index.name),
-        ],
-      );
+    const { flatObjectMetadataMaps, flatIndexMaps } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatObjectMetadataMaps',
+        'flatIndexMaps',
+      ]);
 
-    if (!isNonEmptyArray(pending)) {
+    const missingIndexIds = [
+      STANDARD_OBJECTS.messageParticipant,
+      STANDARD_OBJECTS.calendarEventParticipant,
+    ]
+      .filter(({ universalIdentifier }) =>
+        isDefined(
+          flatObjectMetadataMaps.byUniversalIdentifier[universalIdentifier],
+        ),
+      )
+      .map(({ indexes }) => indexes.lowerHandleIndex.universalIdentifier)
+      .filter((id) => !isDefined(flatIndexMaps.byUniversalIdentifier[id]));
+
+    if (!isNonEmptyArray(missingIndexIds)) {
       return;
     }
 
     if (options.dryRun) {
       this.logger.log(
-        `[DRY RUN] Would index participant handles in ${schemaName} (${pending.map(({ indexName }) => indexName).join(', ')})`,
+        `[DRY RUN] Would build ${missingIndexIds.length} participant handle indexes for workspace ${workspaceId}`,
       );
 
       return;
     }
+
+    const { twentyStandardFlatApplication } =
+      await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
+        { workspaceId },
+      );
+    const { allFlatEntityMaps: standard } =
+      computeTwentyStandardApplicationAllFlatEntityMaps({
+        now: new Date().toISOString(),
+        workspaceId,
+        twentyStandardApplicationId: twentyStandardFlatApplication.id,
+      });
+    const indexes = getStandardFlatEntitiesToCreateOrThrow<FlatIndexMetadata>({
+      standardFlatEntityMaps: standard.flatIndexMaps,
+      existingFlatEntityMaps: flatIndexMaps,
+      universalIdentifiers: missingIndexIds,
+    });
 
     // Large index builds can outlast the core pool's client-side query timeout.
     const indexDataSource = await new DataSource({
@@ -91,17 +120,24 @@ export class IndexParticipantHandlesCommand extends ProvisionedWorkspaceCommandR
     const queryRunner = indexDataSource.createQueryRunner();
 
     try {
-      for (const { tableName, index } of PARTICIPANT_HANDLE_INDEXES) {
-        const target = pending.find(
-          ({ indexName }) => indexName === index.name,
-        );
+      const schemaName = getWorkspaceSchemaName(workspaceId);
 
-        if (!isDefined(target)) {
-          continue;
-        }
+      for (const index of indexes) {
+        const flatObjectMetadata = findFlatEntityByUniversalIdentifierOrThrow({
+          flatEntityMaps: flatObjectMetadataMaps,
+          universalIdentifier: index.objectMetadataUniversalIdentifier,
+        });
 
         // IF NOT EXISTS would keep an invalid index left by an interrupted build.
-        if (target.invalid) {
+        const invalidIndexes: { indexrelid: number }[] =
+          await queryRunner.query(
+            `SELECT indexrelid FROM pg_index
+           WHERE indexrelid = to_regclass(format('%I.%I', $1::text, $2::text))
+             AND NOT indisvalid`,
+            [schemaName, index.name],
+          );
+
+        if (isNonEmptyArray(invalidIndexes)) {
           await this.workspaceSchemaManagerService.indexManager.dropIndex({
             queryRunner,
             schemaName,
@@ -110,17 +146,40 @@ export class IndexParticipantHandlesCommand extends ProvisionedWorkspaceCommandR
           });
         }
 
-        await this.workspaceSchemaManagerService.indexManager.createIndex({
+        await createIndexInWorkspaceSchema({
+          flatIndexMetadata: index,
+          flatObjectMetadata,
+          flatFieldMetadataMaps: standard.flatFieldMetadataMaps,
+          workspaceSchemaManagerService: this.workspaceSchemaManagerService,
           queryRunner,
-          schemaName,
-          tableName,
-          index,
+          workspaceId,
           concurrently: true,
         });
       }
     } finally {
       await queryRunner.release();
       await indexDataSource.destroy();
+    }
+
+    // Register only after both builds succeed. A retry can reuse an already valid index.
+    const result =
+      await this.migrationService.validateBuildAndRunLegacyWorkspaceMigration({
+        workspaceId,
+        applicationUniversalIdentifier:
+          twentyStandardFlatApplication.universalIdentifier,
+        shouldDeferActions: false,
+        isSystemBuild: true,
+        allFlatEntityOperationByMetadataName: {
+          index: {
+            flatEntityToCreate: indexes,
+            flatEntityToDelete: [],
+            flatEntityToUpdate: [],
+          },
+        },
+      });
+
+    if (result.status === 'fail') {
+      throw new WorkspaceMigrationBuilderException(result);
     }
   }
 }

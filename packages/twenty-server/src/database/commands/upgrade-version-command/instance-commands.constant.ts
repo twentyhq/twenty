@@ -404,6 +404,7 @@ import { AddBooleanPageLayoutFilterTypeFastInstanceCommand } from 'src/database/
 import { AddApplicationBillingColumnsFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-75/2-75-instance-command-fast-1797859652981-add-application-billing-columns';
 import { BackfillApplicationRegistrationBillingPricesSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-75/2-75-instance-command-slow-1797860480661-backfill-application-registration-billing-prices';
 import { AddMemberEmailAliasesFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-75/2-75-instance-command-fast-1797851103964-add-member-email-aliases';
+import { AddIndexFieldExpressionFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-75/2-75-instance-command-fast-1797861713561-add-index-field-expression';
 
 export const INSTANCE_COMMANDS = [
   AddViewFieldGroupIdIndexOnViewFieldFastInstanceCommand,
@@ -810,4 +811,5 @@ export const INSTANCE_COMMANDS = [
   AddApplicationBillingColumnsFastInstanceCommand,
   BackfillApplicationRegistrationBillingPricesSlowInstanceCommand,
   AddMemberEmailAliasesFastInstanceCommand,
+  AddIndexFieldExpressionFastInstanceCommand,
 ];

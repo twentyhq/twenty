@@ -80,6 +80,35 @@ describe('generateFlatIndexMetadataWithNameOrThrow', () => {
     })),
   });
 
+  it('distinguishes a lowercased field from a plain index on the same field', () => {
+    const args = {
+      flatObjectMetadata: companyObject,
+      objectFlatFieldMetadatas: [scalarUniqueField],
+      flatIndex: buildIndex({
+        universalIdentifier: 'idx-domain',
+        isUnique: false,
+        indexType: IndexType.BTREE,
+        fieldIds: [scalarUniqueField.universalIdentifier],
+      }),
+    };
+
+    const plain = generateFlatIndexMetadataWithNameOrThrow(args);
+    const lower = generateFlatIndexMetadataWithNameOrThrow({
+      ...args,
+      flatIndex: {
+        ...args.flatIndex,
+        universalFlatIndexFieldMetadatas: [
+          {
+            ...args.flatIndex.universalFlatIndexFieldMetadatas[0],
+            expression: 'LOWER',
+          },
+        ],
+      },
+    });
+
+    expect(lower.name).not.toBe(plain.name);
+  });
+
   it('pins names for representative standard-index shapes', () => {
     const fields = [
       scalarUniqueField,

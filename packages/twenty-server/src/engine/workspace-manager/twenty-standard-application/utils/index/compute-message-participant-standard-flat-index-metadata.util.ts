@@ -40,6 +40,19 @@ export const buildMessageParticipantStandardFlatIndexMetadatas = ({
     twentyStandardApplicationId,
     now,
   }),
+  lowerHandleIndex: createStandardIndexFlatMetadata({
+    objectName,
+    workspaceId,
+    context: {
+      indexName: 'lowerHandleIndex',
+      relatedFieldNames: ['handle'],
+      expression: 'LOWER',
+    },
+    standardObjectMetadataRelatedEntityIds,
+    dependencyFlatEntityMaps,
+    twentyStandardApplicationId,
+    now,
+  }),
   workspaceMemberIdIndex: createStandardIndexFlatMetadata({
     objectName,
     workspaceId,

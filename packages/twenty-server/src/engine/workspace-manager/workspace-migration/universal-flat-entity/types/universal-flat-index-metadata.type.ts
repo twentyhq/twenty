@@ -6,6 +6,7 @@ import { type UniversalFlatEntityFrom } from 'src/engine/workspace-manager/works
 // Note: IndexFieldMetadataEntity is just in between a SyncableEntity and a jsonb we should decide one of both https://github.com/twentyhq/core-team-issues/issues/2227
 export type UniversalFlatIndexFieldMetadata = Omit<
   IndexFieldMetadataEntity,
+  | 'expression'
   | 'indexMetadataId'
   | 'indexMetadata'
   | 'fieldMetadataId'
@@ -15,6 +16,7 @@ export type UniversalFlatIndexFieldMetadata = Omit<
   | 'workspace'
   | keyof CastRecordTypeOrmDatePropertiesToString<IndexFieldMetadataEntity>
 > & {
+  expression?: IndexFieldMetadataEntity['expression'];
   indexMetadataUniversalIdentifier: string;
   fieldMetadataUniversalIdentifier: string;
 } & CastRecordTypeOrmDatePropertiesToString<IndexFieldMetadataEntity>;

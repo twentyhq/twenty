@@ -21,6 +21,7 @@ import { type UniversalFlatIndexFieldMetadata } from 'src/engine/workspace-manag
 export type CreateStandardIndexOptions<O extends AllStandardObjectName> = {
   indexName: AllStandardObjectIndexName<O>;
   relatedFieldNames: AllStandardObjectFieldName<O>[];
+  expression?: FlatIndexFieldMetadata['expression'];
   hasDeterministicUniversalIdentifier?: boolean;
 } & Partial<
   Pick<FlatIndexMetadata, 'indexType' | 'indexWhereClause' | 'isUnique'>
@@ -42,6 +43,7 @@ export const createStandardIndexFlatMetadata = <
     indexName,
     relatedFieldNames,
     indexType = IndexType.BTREE,
+    expression,
     indexWhereClause = null,
     isUnique = false,
     hasDeterministicUniversalIdentifier = false,
@@ -98,6 +100,7 @@ export const createStandardIndexFlatMetadata = <
       order: index,
       fieldMetadataUniversalIdentifier: flatFieldMetadata.universalIdentifier,
       subFieldName: null,
+      ...(isDefined(expression) && { expression }),
     })),
     isUnique,
     indexWhereClause,
@@ -130,6 +133,7 @@ export const createStandardIndexFlatMetadata = <
           createdAt: now,
           order: index,
           subFieldName: null,
+          ...(isDefined(expression) && { expression }),
           updatedAt: now,
           fieldMetadataUniversalIdentifier,
           indexMetadataUniversalIdentifier: universalIdentifier,
@@ -149,6 +153,7 @@ export const createStandardIndexFlatMetadata = <
         indexMetadataId: indexId,
         order: index,
         subFieldName: null,
+        ...(isDefined(expression) && { expression }),
         updatedAt: now,
         workspaceId,
       }),

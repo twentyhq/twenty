@@ -1,15 +1,20 @@
-import { randomUUID } from 'node:crypto';
+import { TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER } from 'twenty-shared/application';
+import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
+import { isDefined } from 'twenty-shared/utils';
 
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 
 import { type IndexParticipantHandlesCommand } from 'src/database/commands/upgrade-version-command/2-75/2-75-workspace-command-1797860672126-index-participant-handles.command';
+import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
+import { type WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
+import { escapeIdentifier } from 'src/engine/workspace-manager/workspace-migration/utils/remove-sql-injection.util';
+
+const workspaceId = SEED_APPLE_WORKSPACE_ID;
+const schema = getWorkspaceSchemaName(workspaceId);
 
 describe('2-75 workspace command - index participant handles (integration)', () => {
-  const workspaceId = randomUUID();
-  const schema = getWorkspaceSchemaName(workspaceId);
-
   const runUpgrade = (dryRun = false) =>
     getAppProviderByClassName<IndexParticipantHandlesCommand>(
       'IndexParticipantHandlesCommand',
@@ -21,7 +26,26 @@ describe('2-75 workspace command - index participant handles (integration)', () 
       total: 1,
     });
 
-  const readIndexes = (schemaName = schema) =>
+  const readMetadata = async () => {
+    const { flatIndexMaps } =
+      await getAppProviderByClassName<WorkspaceCacheService>(
+        'WorkspaceCacheService',
+      ).getOrRecompute(workspaceId, ['flatIndexMaps']);
+
+    return [
+      STANDARD_OBJECTS.messageParticipant,
+      STANDARD_OBJECTS.calendarEventParticipant,
+    ]
+      .map(
+        ({ indexes }) =>
+          flatIndexMaps.byUniversalIdentifier[
+            indexes.lowerHandleIndex.universalIdentifier
+          ],
+      )
+      .filter(isDefined);
+  };
+
+  const readIndexes = () =>
     global.testDataSource.query(
       `SELECT i.indexrelid AS oid, t.relname AS "tableName", i.indisvalid AS valid,
               pg_get_expr(i.indexprs, i.indrelid) AS expression
@@ -31,56 +55,59 @@ describe('2-75 workspace command - index participant handles (integration)', () 
          AND i.indexprs IS NOT NULL
        ORDER BY t.relname`,
       [
-        `${schemaName}."messageParticipant"`,
-        `${schemaName}."calendarEventParticipant"`,
+        `${schema}."messageParticipant"`,
+        `${schema}."calendarEventParticipant"`,
       ],
     );
 
-  const expectedIndexes = [
-    'calendarEventParticipant',
-    'messageParticipant',
-  ].map((tableName) =>
-    expect.objectContaining({
-      tableName,
-      valid: true,
-      expression: 'lower(handle)',
-    }),
-  );
-
-  beforeAll(async () => {
-    await global.testDataSource.query(`CREATE SCHEMA ${schema}`);
-    await global.testDataSource.query(
-      `CREATE TABLE ${schema}."messageParticipant" (handle text)`,
-    );
-    await global.testDataSource.query(
-      `CREATE TABLE ${schema}."calendarEventParticipant" (handle text)`,
-    );
-    await global.testDataSource.query(
-      `INSERT INTO ${schema}."messageParticipant" VALUES ('Jane@example.com'), ('jane@example.com')`,
-    );
-  });
-
   afterAll(async () => {
-    await global.testDataSource.query(`DROP SCHEMA ${schema} CASCADE`);
+    await runUpgrade();
   });
 
-  it('provisions both indexes on a freshly seeded workspace', async () => {
-    expect(
-      await readIndexes(getWorkspaceSchemaName(SEED_APPLE_WORKSPACE_ID)),
-    ).toEqual(expectedIndexes);
-  });
+  it('creates the same expression indexes on provisioning and upgrade, and repairs interrupted builds', async () => {
+    const initialMetadata = await readMetadata();
+    const initialIndexes = await readIndexes();
 
-  it('leaves both tables alone on a dry run', async () => {
+    expect(initialMetadata).toHaveLength(2);
+    expect(initialIndexes).toEqual(
+      ['calendarEventParticipant', 'messageParticipant'].map((tableName) =>
+        expect.objectContaining({
+          tableName,
+          valid: true,
+          expression: 'lower(handle)',
+        }),
+      ),
+    );
+
+    const result =
+      await getAppProviderByClassName<WorkspaceMigrationValidateBuildAndRunService>(
+        'WorkspaceMigrationValidateBuildAndRunService',
+      ).validateBuildAndRunLegacyWorkspaceMigration({
+        workspaceId,
+        applicationUniversalIdentifier:
+          TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER,
+        shouldDeferActions: false,
+        isSystemBuild: true,
+        allFlatEntityOperationByMetadataName: {
+          index: {
+            flatEntityToCreate: [],
+            flatEntityToDelete: initialMetadata,
+            flatEntityToUpdate: [],
+          },
+        },
+      });
+
+    expect(result.status).toBe('success');
+
     await runUpgrade(true);
 
     expect(await readIndexes()).toEqual([]);
-  });
+    expect(await readMetadata()).toEqual([]);
 
-  it('repairs a failed concurrent build, creates the missing index and preserves both on retry', async () => {
     // A uniqueness violation leaves the same invalid index as an interrupted build.
     await expect(
       global.testDataSource.query(
-        `CREATE UNIQUE INDEX CONCURRENTLY "IDX_messageParticipant_lower_handle"
+        `CREATE UNIQUE INDEX CONCURRENTLY ${escapeIdentifier(initialMetadata[0].name)}
          ON ${schema}."messageParticipant" (LOWER(handle))`,
       ),
     ).rejects.toMatchObject({ code: '23505' });
@@ -90,12 +117,32 @@ describe('2-75 workspace command - index participant handles (integration)', () 
 
     await runUpgrade();
 
-    const indexes = await readIndexes();
+    const upgradedIndexes = await readIndexes();
 
-    expect(indexes).toEqual(expectedIndexes);
+    expect(upgradedIndexes).toEqual(
+      initialIndexes.map(
+        ({
+          tableName,
+          expression,
+        }: {
+          tableName: string;
+          expression: string;
+        }) => expect.objectContaining({ tableName, expression, valid: true }),
+      ),
+    );
+    expect(await readMetadata()).toEqual(
+      initialMetadata.map(({ name }) =>
+        expect.objectContaining({
+          name,
+          universalFlatIndexFieldMetadatas: [
+            expect.objectContaining({ expression: 'LOWER' }),
+          ],
+        }),
+      ),
+    );
 
     await runUpgrade();
 
-    expect(await readIndexes()).toEqual(indexes);
+    expect(await readIndexes()).toEqual(upgradedIndexes);
   });
 });
