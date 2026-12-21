@@ -9,6 +9,7 @@ import {
 import { AlloSyncError } from 'src/logic-functions/types/allo-sync-error';
 import { isAlloNotFoundError } from 'src/logic-functions/utils/is-allo-not-found-error.util';
 import { isAlloNumberAlreadyAssignedError } from 'src/logic-functions/utils/is-allo-number-already-assigned-error.util';
+import { saveAlloIdsOrThrow } from 'src/logic-functions/utils/save-allo-ids-or-throw.util';
 
 export type AlloPersonPushOutcome = 'created' | 'adopted' | 'updated';
 
@@ -17,20 +18,6 @@ type AlloPersonPush = {
   alloContactId: string | null;
   person: AlloPerson;
 };
-
-const saveAlloContactIdOrThrow = ({
-  personId,
-  alloContactId,
-}: {
-  personId: string;
-  alloContactId: string;
-}) =>
-  new CoreApiClient().mutation({
-    updatePerson: {
-      __args: { id: personId, data: { alloContactId } },
-      id: true,
-    },
-  });
 
 // Trashed people keep their contact, so restoring one doesn't leave two people on it
 const isAlloContactSavedForAnotherPersonOrThrow = async ({
@@ -65,6 +52,9 @@ const isAlloContactSavedForAnotherPersonOrThrow = async ({
 };
 
 export class AlloPersonPushService {
+  // Saved once per job: the app's Twenty request budget is shared by every workspace
+  private readonly unsavedAlloContactIdByPersonId = new Map<string, string>();
+
   constructor(private readonly alloApiService: AlloApiService) {}
 
   async pushPersonOrThrow({
@@ -87,27 +77,54 @@ export class AlloPersonPushService {
       }
     }
 
-    const { alloPersonId, outcome } = await this.createOrAdoptPersonOrThrow({
-      personId,
-      person,
-    });
+    const { alloContactId: newAlloContactId, outcome } =
+      await this.createOrAdoptAlloContactOrThrow({ personId, person });
 
-    await saveAlloContactIdOrThrow({ personId, alloContactId: alloPersonId });
+    this.unsavedAlloContactIdByPersonId.set(personId, newAlloContactId);
 
     return outcome;
   }
 
+  async saveAlloContactIdsOrThrow(): Promise<void> {
+    await saveAlloIdsOrThrow({
+      target: 'person',
+      alloIdByRecordId: this.unsavedAlloContactIdByPersonId,
+    });
+    this.unsavedAlloContactIdByPersonId.clear();
+  }
+
+  private async isAlloContactTakenOrThrow({
+    personId,
+    alloContactId,
+  }: {
+    personId: string;
+    alloContactId: string;
+  }): Promise<boolean> {
+    const isTakenInThisJob = [...this.unsavedAlloContactIdByPersonId].some(
+      ([otherPersonId, otherAlloContactId]) =>
+        otherPersonId !== personId && otherAlloContactId === alloContactId,
+    );
+
+    return (
+      isTakenInThisJob ||
+      (await isAlloContactSavedForAnotherPersonOrThrow({
+        personId,
+        alloContactId,
+      }))
+    );
+  }
+
   // A contact saved by hand in Allo is taken over, but never one another Twenty person was pushed to
-  private async createOrAdoptPersonOrThrow({
+  private async createOrAdoptAlloContactOrThrow({
     personId,
     person,
   }: Pick<AlloPersonPush, 'personId' | 'person'>): Promise<{
-    alloPersonId: string;
+    alloContactId: string;
     outcome: AlloPersonPushOutcome;
   }> {
     try {
       return {
-        alloPersonId: await this.alloApiService.createPersonOrThrow({
+        alloContactId: await this.alloApiService.createPersonOrThrow({
           person,
           shouldAllowDuplicateNumber: false,
         }),
@@ -120,29 +137,26 @@ export class AlloPersonPushService {
     }
 
     for (const phoneNumber of person.phoneNumbers) {
-      const alloPersonId =
+      const alloContactId =
         await this.alloApiService.findPersonIdByPhoneNumberOrThrow(phoneNumber);
 
       if (
-        !isNonEmptyString(alloPersonId) ||
-        (await isAlloContactSavedForAnotherPersonOrThrow({
-          personId,
-          alloContactId: alloPersonId,
-        }))
+        !isNonEmptyString(alloContactId) ||
+        (await this.isAlloContactTakenOrThrow({ personId, alloContactId }))
       ) {
         continue;
       }
 
       await this.alloApiService.updatePersonOrThrow({
-        personId: alloPersonId,
+        personId: alloContactId,
         person,
       });
 
-      return { alloPersonId, outcome: 'adopted' };
+      return { alloContactId, outcome: 'adopted' };
     }
 
     return {
-      alloPersonId: await this.alloApiService.createPersonOrThrow({
+      alloContactId: await this.alloApiService.createPersonOrThrow({
         person,
         shouldAllowDuplicateNumber: true,
       }),

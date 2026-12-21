@@ -3,7 +3,10 @@ import { isDefined } from 'twenty-sdk/utils';
 
 import { ALLO_CONNECTION_PROVIDER_NAME } from 'src/constants/allo-connection-provider-name.constant';
 
-type FakeConnectionState = { externalAccountId: string | null } & (
+type FakeConnectionState = {
+  externalAccountId: string | null;
+  authFailedAt?: string | null;
+} & (
   | { status: 'connected'; accessToken: string }
   | { status: 'unreadable'; error: Error }
 );
@@ -19,6 +22,7 @@ const keyValueFailures = new Map<string, Error>();
 const authFailureReports: { connectionId: string; reason?: string }[] = [];
 const enqueuedJobs: EnqueueJobsInput[] = [];
 const authFailureReporting: { failure: Error | null } = { failure: null };
+const connectionListing: { failure: Error | null } = { failure: null };
 
 const failIfBrokenOrThrow = ({
   operation,
@@ -47,6 +51,10 @@ export const fakeLogicFunctionSdk = {
     authFailureReports.length = 0;
     enqueuedJobs.length = 0;
     authFailureReporting.failure = null;
+    connectionListing.failure = null;
+  },
+  breakListConnections: (error: Error) => {
+    connectionListing.failure = error;
   },
   breakAuthFailureReporting: (error: Error) => {
     authFailureReporting.failure = error;
@@ -55,15 +63,18 @@ export const fakeLogicFunctionSdk = {
     id,
     accessToken,
     externalAccountId = null,
+    authFailedAt = null,
   }: {
     id: string;
     accessToken: string;
     externalAccountId?: string | null;
+    authFailedAt?: string | null;
   }) => {
     connections.set(id, {
       status: 'connected',
       accessToken,
       externalAccountId,
+      authFailedAt,
     });
   },
   breakConnection: ({ id, error }: { id: string; error: Error }) => {
@@ -138,15 +149,23 @@ export const fakeLogicFunctionSdk = {
         accessToken: connection.accessToken,
       };
     },
-    listConnections: async ({ providerName }: { providerName?: string }) =>
-      providerName === ALLO_CONNECTION_PROVIDER_NAME
-        ? [...connections.entries()].map(([id, { externalAccountId }]) => ({
-            id,
-            providerName,
-            name: `Allo ${id}`,
-            externalAccountId,
-          }))
-        : [],
+    listConnections: async ({ providerName }: { providerName?: string }) => {
+      if (isDefined(connectionListing.failure)) {
+        throw connectionListing.failure;
+      }
+
+      return providerName === ALLO_CONNECTION_PROVIDER_NAME
+        ? [...connections.entries()].map(
+            ([id, { externalAccountId, authFailedAt = null }]) => ({
+              id,
+              providerName,
+              name: `Allo ${id}`,
+              externalAccountId,
+              authFailedAt,
+            }),
+          )
+        : [];
+    },
     reportConnectionAuthFailure: async (report: {
       connectionId: string;
       reason?: string;

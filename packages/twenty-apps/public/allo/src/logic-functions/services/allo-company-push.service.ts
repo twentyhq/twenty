@@ -8,22 +8,9 @@ import {
 } from 'src/logic-functions/services/allo-api.service';
 import { AlloSyncError } from 'src/logic-functions/types/allo-sync-error';
 import { isAlloNotFoundError } from 'src/logic-functions/utils/is-allo-not-found-error.util';
+import { saveAlloIdsOrThrow } from 'src/logic-functions/utils/save-allo-ids-or-throw.util';
 
 type AlloCompanyUpdateOutcome = 'updated' | 'not-in-allo';
-
-const saveAlloCompanyIdOrThrow = ({
-  companyId,
-  alloCompanyId,
-}: {
-  companyId: string;
-  alloCompanyId: string;
-}) =>
-  new CoreApiClient().mutation({
-    updateCompany: {
-      __args: { id: companyId, data: { alloCompanyId } },
-      id: true,
-    },
-  });
 
 // Only while it still holds the deleted id, so an id a person push just saved stays
 const forgetAlloCompanyIdOrThrow = ({
@@ -80,6 +67,7 @@ const isAlloCompanySavedForAnotherCompanyOrThrow = async ({
 export class AlloCompanyPushService {
   // A job reads its people before sending any, so a company created for one of them is only known here
   private readonly alloCompanyIdByCompanyId = new Map<string, string>();
+  private readonly unsavedAlloCompanyIdByCompanyId = new Map<string, string>();
 
   constructor(private readonly alloApiService: AlloApiService) {}
 
@@ -92,16 +80,19 @@ export class AlloCompanyPushService {
     alloCompanyId: string | null;
     company: AlloCompany;
   }): Promise<string> {
-    const savedAlloCompanyId =
-      this.alloCompanyIdByCompanyId.get(companyId) ?? readAlloCompanyId;
+    const knownAlloCompanyId = this.alloCompanyIdByCompanyId.get(companyId);
+
+    if (isDefined(knownAlloCompanyId)) {
+      return knownAlloCompanyId;
+    }
 
     if (
-      isNonEmptyString(savedAlloCompanyId) &&
-      (await this.alloApiService.hasCompanyOrThrow(savedAlloCompanyId))
+      isNonEmptyString(readAlloCompanyId) &&
+      (await this.alloApiService.hasCompanyOrThrow(readAlloCompanyId))
     ) {
-      this.alloCompanyIdByCompanyId.set(companyId, savedAlloCompanyId);
+      this.alloCompanyIdByCompanyId.set(companyId, readAlloCompanyId);
 
-      return savedAlloCompanyId;
+      return readAlloCompanyId;
     }
 
     const alloCompanyId =
@@ -110,10 +101,18 @@ export class AlloCompanyPushService {
         name: company.name,
       })) ?? (await this.alloApiService.createCompanyOrThrow(company));
 
-    await saveAlloCompanyIdOrThrow({ companyId, alloCompanyId });
     this.alloCompanyIdByCompanyId.set(companyId, alloCompanyId);
+    this.unsavedAlloCompanyIdByCompanyId.set(companyId, alloCompanyId);
 
     return alloCompanyId;
+  }
+
+  async saveAlloCompanyIdsOrThrow(): Promise<void> {
+    await saveAlloIdsOrThrow({
+      target: 'company',
+      alloIdByRecordId: this.unsavedAlloCompanyIdByCompanyId,
+    });
+    this.unsavedAlloCompanyIdByCompanyId.clear();
   }
 
   async updateAlloCompanyOrThrow({
@@ -154,7 +153,13 @@ export class AlloCompanyPushService {
       await this.alloApiService.findCompanyIdsByNameOrThrow(name);
 
     for (const alloCompanyId of alloCompanyIds) {
+      const isTakenInThisJob = [...this.alloCompanyIdByCompanyId].some(
+        ([otherCompanyId, otherAlloCompanyId]) =>
+          otherCompanyId !== companyId && otherAlloCompanyId === alloCompanyId,
+      );
+
       if (
+        !isTakenInThisJob &&
         !(await isAlloCompanySavedForAnotherCompanyOrThrow({
           companyId,
           alloCompanyId,

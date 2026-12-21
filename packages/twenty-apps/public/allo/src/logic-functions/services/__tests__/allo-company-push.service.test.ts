@@ -42,14 +42,22 @@ const savedAlloCompanyId = (): string | null => {
   return isString(alloCompanyId) ? alloCompanyId : null;
 };
 
-const findOrCreateAlloCompanyId = () =>
-  new AlloCompanyPushService(
-    new AlloApiService(API_KEY),
-  ).findOrCreateAlloCompanyIdOrThrow({
-    companyId: COMPANY_ID,
-    alloCompanyId: savedAlloCompanyId(),
-    company: COMPANY,
-  });
+const createCompanyPushService = () =>
+  new AlloCompanyPushService(new AlloApiService(API_KEY));
+
+const findOrCreateAlloCompanyId = async () => {
+  const companyPushService = createCompanyPushService();
+  const alloCompanyId =
+    await companyPushService.findOrCreateAlloCompanyIdOrThrow({
+      companyId: COMPANY_ID,
+      alloCompanyId: savedAlloCompanyId(),
+      company: COMPANY,
+    });
+
+  await companyPushService.saveAlloCompanyIdsOrThrow();
+
+  return alloCompanyId;
+};
 
 describe('AlloCompanyPushService', () => {
   beforeEach(() => {
@@ -128,7 +136,7 @@ describe('AlloCompanyPushService', () => {
 
   it('should reuse the company it created when saving its id failed', async () => {
     twenty.fake.runBeforeNextMutation({
-      mutationName: 'updateCompany',
+      mutationName: 'createCompanies',
       run: () => {
         throw new Error('Twenty is unavailable');
       },
@@ -139,6 +147,25 @@ describe('AlloCompanyPushService', () => {
     );
     await expect(findOrCreateAlloCompanyId()).resolves.toBe('com-created-1');
     expect(allo.fake.listCompanies()).toHaveLength(1);
+  });
+
+  it('should not give two companies of one job the same Allo company', async () => {
+    const companyPushService = createCompanyPushService();
+
+    await expect(
+      companyPushService.findOrCreateAlloCompanyIdOrThrow({
+        companyId: 'company-2',
+        alloCompanyId: null,
+        company: COMPANY,
+      }),
+    ).resolves.toBe('com-created-1');
+    await expect(
+      companyPushService.findOrCreateAlloCompanyIdOrThrow({
+        companyId: COMPANY_ID,
+        alloCompanyId: null,
+        company: COMPANY,
+      }),
+    ).resolves.toBe('com-created-2');
   });
 
   it('should refuse a company search result without a name', async () => {

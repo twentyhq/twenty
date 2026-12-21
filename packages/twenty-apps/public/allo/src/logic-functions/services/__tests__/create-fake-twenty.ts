@@ -19,8 +19,10 @@ const COLLECTION_BY_MUTATION: Record<string, string> = {
   createCallRecording: 'callRecordings',
   updateCallRecording: 'callRecordings',
   createPerson: 'people',
+  createPeople: 'people',
   updatePerson: 'people',
   updatePeople: 'people',
+  createCompanies: 'companies',
   updateCompany: 'companies',
   updateCompanies: 'companies',
 };
@@ -311,6 +313,23 @@ export const createFakeTwenty = () => {
 
     if (records.length !== candidates.length) {
       throw new Error(`Cannot ${mutationName} a record without an id`);
+    }
+
+    // Like Twenty's upsert: an existing record is merged and leaves the trash
+    if (parameters.upsert === true) {
+      const upsertedRecords = records.map((record) => {
+        const upsertedRecord = {
+          ...collection.get(record.id),
+          ...record,
+          deletedAt: null,
+        };
+
+        collection.set(record.id, upsertedRecord);
+
+        return upsertedRecord;
+      });
+
+      return isArray(parameters.data) ? upsertedRecords : upsertedRecords[0];
     }
 
     if (records.some((record) => collection.has(record.id))) {

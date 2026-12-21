@@ -114,6 +114,21 @@ describe('alloIdentifyAccountHandler', () => {
     );
   });
 
+  it('should ask to try again when the Allo connections cannot be checked', async () => {
+    fakeLogicFunctionSdk.breakListConnections(
+      new Error('Twenty is unavailable'),
+    );
+    allo.fake.addApiKey({
+      apiKey: API_KEY,
+      scopes: [READ_ONLY_SCOPE, 'WEBHOOKS_READ_WRITE', ...CRM_SCOPES],
+      team: { id: TEAM_ID, name: TEAM_NAME },
+    });
+
+    await expect(runIdentifyHandlerOrThrow()).rejects.toThrow(
+      'Could not check the Allo connections of this workspace (Twenty is unavailable). Try again in a moment.',
+    );
+  });
+
   it('should ask for a key when none was pasted', async () => {
     await expect(runIdentifyHandlerOrThrow('')).rejects.toThrow(
       'Paste an Allo API key to connect Allo.',

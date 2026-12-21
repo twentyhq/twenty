@@ -477,6 +477,12 @@ describe('alloPushPeopleJobHandler', () => {
     expect(allo.fake.listPeople()).toEqual([
       expect.objectContaining({ name: 'Person 1' }),
     ]);
+    expect(twenty.fake.list('people')).toContainEqual(
+      expect.objectContaining({
+        id: 'person-1',
+        alloContactId: 'per-created-1',
+      }),
+    );
     expect(fakeLogicFunctionSdk.enqueuedJobs).toEqual([
       expect.objectContaining({ delayMs: 15_000 }),
     ]);
@@ -491,6 +497,33 @@ describe('alloPushPeopleJobHandler', () => {
         attempt: 2,
       },
     ]);
+  });
+
+  it('should retry every person, without duplicating their contacts, when their Allo ids cannot be saved', async () => {
+    mocks.mutation.mockImplementation(async (request) =>
+      'createPeople' in request
+        ? Promise.reject(new Error('Too Many Requests'))
+        : twenty.fake.mutation(request),
+    );
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    await expect(runJob()).resolves.toEqual(
+      expect.objectContaining({ success: false, nextAttempt: 2 }),
+    );
+    expect(enqueuedPayloads()).toEqual([
+      expect.objectContaining({ personIds: ['person-1', 'person-2'] }),
+    ]);
+
+    mocks.mutation.mockImplementation(twenty.fake.mutation);
+
+    await expect(runJob(2)).resolves.toEqual({
+      success: true,
+      pushedPersonCount: 2,
+    });
+    expect(allo.fake.listPeople()).toHaveLength(2);
+    expect(
+      twenty.fake.list('people').map(({ alloContactId }) => alloContactId),
+    ).toEqual(['per-created-1', 'per-created-2']);
   });
 
   it('should wait twice as long on each attempt, so a large import drains', async () => {
