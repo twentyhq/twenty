@@ -97,7 +97,7 @@ const InboxPageContent = () => {
   const { selectAiChatThread } = useSelectAiChatThread();
   const { handleThreadChange } = useInboxThreadChange({
     onChatThreadChange: selectAiChatThread,
-    replace: true,
+    shouldReplace: true,
   });
   const selectThread = (nextThreadId: string | null) =>
     navigateToInboxThread({ threadId: nextThreadId });

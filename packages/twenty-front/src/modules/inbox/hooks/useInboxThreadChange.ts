@@ -5,10 +5,10 @@ import { useNavigateToDefaultInboxView } from '@/inbox/hooks/useNavigateToDefaul
 
 export const useInboxThreadChange = ({
   onChatThreadChange,
-  replace = false,
+  shouldReplace = false,
 }: {
   onChatThreadChange: (threadId: string) => void;
-  replace?: boolean;
+  shouldReplace?: boolean;
 }) => {
   const store = useStore();
   const { navigateToDefaultInboxView } = useNavigateToDefaultInboxView();
@@ -19,7 +19,7 @@ export const useInboxThreadChange = ({
     );
 
     if (isDirectMessage) {
-      void navigateToDefaultInboxView({ threadId, replace });
+      void navigateToDefaultInboxView({ threadId, shouldReplace });
       return;
     }
 

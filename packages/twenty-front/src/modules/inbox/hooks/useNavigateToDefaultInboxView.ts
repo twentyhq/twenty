@@ -28,11 +28,11 @@ export const useNavigateToDefaultInboxView = () => {
   const navigateToDefaultInboxView = async ({
     channelId,
     threadId,
-    replace = false,
+    shouldReplace = false,
   }: {
     channelId?: string;
     threadId?: string;
-    replace?: boolean;
+    shouldReplace?: boolean;
   } = {}) => {
     const inboxThreadMetadata = store.get(
       aiChatThreadObjectMetadataItemSelector.atom,
@@ -97,7 +97,7 @@ export const useNavigateToDefaultInboxView = () => {
       void closeSidePanelMenu();
     }
 
-    const navigate = replace ? appNavigator.replace : appNavigator.push;
+    const navigate = shouldReplace ? appNavigator.replace : appNavigator.push;
 
     navigate(
       getInboxViewPath({
