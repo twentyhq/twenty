@@ -26,7 +26,8 @@ Skip this to only sync conversations.
 
 1. In Telegram, open a chat with [@BotFather](https://t.me/BotFather), send `/newbot` and follow the prompts. Copy the token it returns: anyone holding it controls the bot.
 2. Leave **Group Privacy** enabled. The bot only handles direct messages.
-3. Generate a webhook secret with `openssl rand -hex 32`.
+3. Set the bot's profile in @BotFather with `/setuserpic`, `/setabouttext`, `/setdescription` and `/setcommands` (`start` and `disconnect`), then give members its username: Twenty does not show it, and the bot cannot write to a member who never pressed **Start**.
+4. Generate a webhook secret with `openssl rand -hex 32`.
 
 The app registers the bot webhook itself, when it is installed or upgraded and each time a member connects. After rotating the secret, connect one account to put it in use.
 
