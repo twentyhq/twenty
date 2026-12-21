@@ -1,12 +1,17 @@
 import { ANIMATION } from 'twenty-ui/theme';
 
-export const slidePromotedPane = () => {
+export const slidePaneAcrossFirstPane = ({
+  startSide,
+}: {
+  startSide: 'after-first-pane' | 'over-first-pane';
+}) => {
   const root = document.documentElement;
-  const outgoingPaneWidth = getComputedStyle(
+  const firstPaneWidth = getComputedStyle(
     root,
     '::view-transition-group(first-pane)',
   ).width;
-  const startOffset = `calc(${outgoingPaneWidth} * var(--pane-direction))`;
+  const startOffsetSign = startSide === 'after-first-pane' ? 1 : -1;
+  const startOffset = `calc(${firstPaneWidth} * var(--pane-direction) * ${startOffsetSign})`;
 
   root.animate(
     { translate: [startOffset, '0px'] },

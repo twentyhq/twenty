@@ -7,10 +7,12 @@ import { pendingPanePageNavigationState } from '@/pane-page/states/pendingPanePa
 import { canAnimateSplitView } from '@/pane-page/utils/canAnimateSplitView';
 import { getCurrentPanePageHistoryEntry } from '@/pane-page/utils/getCurrentPanePageHistoryEntry';
 import { getPaneTransitionType } from '@/pane-page/utils/getPaneTransitionType';
-import { slidePromotedPane } from '@/pane-page/utils/slidePromotedPane';
+import { slidePaneAcrossFirstPane } from '@/pane-page/utils/slidePaneAcrossFirstPane';
 
 const PROMOTE_SECOND_PANE = 'promote-second-pane';
+const EXPAND_SECOND_PANE = 'expand-second-pane';
 const DEMOTE_FIRST_PANE = 'demote-first-pane';
+const SLIDE_DEMOTED_PANE = 'slide-demoted-pane';
 
 export const navigateWithPaneTransition = async ({
   store,
@@ -51,7 +53,17 @@ export const navigateWithPaneTransition = async ({
         transition.types.add(PROMOTE_SECOND_PANE);
       }
 
-      transition.types.delete(DEMOTE_FIRST_PANE);
+      if (
+        paneTransitionType === 'promote' &&
+        !isDefined(pendingNavigation?.destinationPanePageIds.second)
+      ) {
+        transition.types.add(EXPAND_SECOND_PANE);
+      }
+
+      if (paneTransitionType === 'demote') {
+        transition.types.delete(DEMOTE_FIRST_PANE);
+        transition.types.add(SLIDE_DEMOTED_PANE);
+      }
 
       return flushSync(navigate);
     },
@@ -65,6 +77,10 @@ export const navigateWithPaneTransition = async ({
   }
 
   if (transition.types.has(PROMOTE_SECOND_PANE)) {
-    slidePromotedPane();
+    slidePaneAcrossFirstPane({ startSide: 'after-first-pane' });
+  }
+
+  if (transition.types.has(SLIDE_DEMOTED_PANE)) {
+    slidePaneAcrossFirstPane({ startSide: 'over-first-pane' });
   }
 };
