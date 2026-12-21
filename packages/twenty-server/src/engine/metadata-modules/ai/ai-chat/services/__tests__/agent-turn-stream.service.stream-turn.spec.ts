@@ -164,7 +164,6 @@ describe('AgentTurnStreamService streamTurn without a claim', () => {
 describe('AgentTurnStreamService streamTurn of a followed run', () => {
   const buildPublisher = () => ({
     publish: jest.fn().mockResolvedValue(undefined),
-    resetStreamState: jest.fn().mockResolvedValue(undefined),
   });
 
   it('publishes nothing when no one follows the run', async () => {
@@ -215,7 +214,6 @@ describe('AgentTurnStreamService streamTurn of a followed run', () => {
           throw new Error('Redis unavailable');
         }
       }),
-      resetStreamState: jest.fn().mockResolvedValue(undefined),
     };
 
     await expect(
