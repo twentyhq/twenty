@@ -8,7 +8,7 @@ import { recordIndexListPinnedFieldMetadataIdComponentState } from '@/object-rec
 import { useOpenRecordFromIndexView } from '@/object-record/record-index/hooks/useOpenRecordFromIndexView';
 import { RecordListRowAvatar } from '@/object-record/record-list/components/RecordListRowAvatar';
 import { RecordListRowField } from '@/object-record/record-list/components/RecordListRowField';
-import { RecordListRowInboxThreadAvatar } from '@/object-record/record-list/components/RecordListRowInboxThreadAvatar';
+import { RecordInboxThreadAvatar } from '@/object-record/components/RecordInboxThreadAvatar';
 import { RecordListRowPinnedCommands } from '@/object-record/record-list/components/RecordListRowPinnedCommands';
 import { RecordListRowSecondLineFields } from '@/object-record/record-list/components/RecordListRowSecondLineFields';
 import { RECORD_LIST_ROW_FIELD_MAX_WIDTH } from '@/object-record/record-list/constants/RecordListRowFieldMaxWidth';
@@ -375,7 +375,7 @@ export const RecordListRow = ({ recordId, rowRef }: RecordListRowProps) => {
     <StyledRecordIdentifierContainer>
       <StyledLeadingSlot>
         {isInboxThreadRow ? (
-          <RecordListRowInboxThreadAvatar recordId={recordId} />
+          <RecordInboxThreadAvatar recordId={recordId} />
         ) : (
           <RecordListRowAvatar record={recordStore} />
         )}

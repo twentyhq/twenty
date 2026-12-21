@@ -14,6 +14,7 @@ import { CoreRecordReferenceFieldsContext } from '@/object-record/record-field/u
 import { getCoreRecordReferenceFieldsRecordGqlFields } from '@/object-record/record-field/ui/utils/getCoreRecordReferenceFieldsRecordGqlFields';
 import { currentRecordFiltersComponentState } from '@/object-record/record-filter/states/currentRecordFiltersComponentState';
 import { useRecordIndexContextOrThrow } from '@/object-record/record-index/contexts/RecordIndexContext';
+import { getInboxThreadAvatarFieldMetadataIds } from '@/object-record/utils/getInboxThreadAvatarFieldMetadataIds';
 
 import { useAtomComponentSelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorValue';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
@@ -66,7 +67,10 @@ export const useRelevantRecordsGqlFields = ({
     )
     .filter(isDefined);
 
-  const additionalFieldMetadataItems = additionalFieldMetadataIds
+  const additionalFieldMetadataItems = [
+    ...additionalFieldMetadataIds,
+    ...getInboxThreadAvatarFieldMetadataIds(objectMetadataItem),
+  ]
     .filter(isDefined)
     .map(
       (fieldMetadataId) =>

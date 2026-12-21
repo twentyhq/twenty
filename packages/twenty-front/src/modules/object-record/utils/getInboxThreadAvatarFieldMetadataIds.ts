@@ -1,4 +1,4 @@
-import { RECORD_LIST_INBOX_THREAD_AVATAR_FIELD_NAMES } from '@/object-record/record-list/constants/RecordListInboxThreadAvatarFieldNames';
+import { INBOX_THREAD_AVATAR_FIELD_NAMES } from '@/object-record/constants/InboxThreadAvatarFieldNames';
 import { StandardObjectNameSingular } from 'twenty-shared/types';
 
 type ObjectMetadataItemWithFieldNames = {
@@ -7,7 +7,7 @@ type ObjectMetadataItemWithFieldNames = {
 };
 
 // TODO(@bosiraphael): temporary override, remove once we settle on an architecture to display avatars as record identifiers for inbox threads
-export const getRecordListInboxThreadAvatarFieldMetadataIds = (
+export const getInboxThreadAvatarFieldMetadataIds = (
   objectMetadataItem: ObjectMetadataItemWithFieldNames,
 ) => {
   if (
@@ -18,7 +18,7 @@ export const getRecordListInboxThreadAvatarFieldMetadataIds = (
 
   return objectMetadataItem.fields
     .filter((fieldMetadataItem) =>
-      RECORD_LIST_INBOX_THREAD_AVATAR_FIELD_NAMES.has(fieldMetadataItem.name),
+      INBOX_THREAD_AVATAR_FIELD_NAMES.has(fieldMetadataItem.name),
     )
     .map((fieldMetadataItem) => fieldMetadataItem.id);
 };

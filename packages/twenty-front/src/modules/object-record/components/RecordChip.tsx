@@ -1,6 +1,7 @@
 import { getChipLabel } from '@/ui/field/display/utils/getChipLabel';
 import { getLinkToShowPage } from '@/object-metadata/utils/getLinkToShowPage';
 import { RecordAvatar } from '@/object-record/components/RecordAvatar';
+import { RecordInboxThreadAvatar } from '@/object-record/components/RecordInboxThreadAvatar';
 import { useRecordChipData } from '@/object-record/hooks/useRecordChipData';
 import { useOpenRecordShowPage } from '@/object-record/record-index/hooks/useOpenRecordShowPage';
 import { useResolveOpenRecordIn } from '@/object-record/record-index/hooks/useResolveOpenRecordIn';
@@ -49,6 +50,14 @@ export const RecordChip = ({
 
   const { text: label, content } = getChipLabel(recordChipData.name);
 
+  const recordAvatar = <RecordAvatar recordChipData={recordChipData} />;
+  const avatar =
+    objectNameSingular === StandardObjectNameSingular.InboxThread ? (
+      <RecordInboxThreadAvatar recordId={record.id} fallback={recordAvatar} />
+    ) : (
+      recordAvatar
+    );
+
   const { openRecordInSidePanel } = useOpenRecordInSidePanel();
   const { openRecordShowPage } = useOpenRecordShowPage();
 
@@ -66,9 +75,7 @@ export const RecordChip = ({
         size={size}
         maxWidth={maxWidth}
         variant="plain"
-        startElement={
-          isIconHidden ? null : <RecordAvatar recordChipData={recordChipData} />
-        }
+        startElement={isIconHidden ? null : avatar}
       >
         {isLabelHidden ? undefined : content}
       </Chip>
@@ -99,9 +106,7 @@ export const RecordChip = ({
       maxWidth={maxWidth}
       weight={isBold ? 'medium' : 'regular'}
       aria-label={isLabelHidden ? label : undefined}
-      startElement={
-        isIconHidden ? null : <RecordAvatar recordChipData={recordChipData} />
-      }
+      startElement={isIconHidden ? null : avatar}
       variant={variant === 'ghost' ? 'plain' : (variant ?? 'soft')}
       clickable={variant !== 'ghost'}
       to={recordShowPagePath}
