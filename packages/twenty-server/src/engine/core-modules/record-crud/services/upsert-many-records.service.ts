@@ -60,34 +60,29 @@ export class UpsertManyRecordsService {
         ...(isDefined(params.createdBy) && { createdBy: params.createdBy }),
       }));
 
-      const shouldPreserveExistingRecords =
-        params.shouldPreserveExistingRecords === true;
-      const shouldMatchByName = params.shouldMatchByName === true;
-      const shouldUpdateRecordsMatchedByName =
-        params.shouldUpdateRecordsMatchedByName === true;
+      const {
+        shouldPreserveExistingRecords = false,
+        shouldMatchByName = false,
+        shouldUpdateRecordsMatchedByName = false,
+      } = params;
       const shouldReportPreservedRecords =
         shouldPreserveExistingRecords ||
         (shouldMatchByName && !shouldUpdateRecordsMatchedByName);
-      const { flatIndexMaps } = queryRunnerContext;
 
-      const split =
-        (shouldPreserveExistingRecords || shouldMatchByName) &&
-        isDefined(flatIndexMaps)
-          ? await this.upsertManyRecordsSplitService.split({
-              records: cleanedRecords,
-              shouldPreserveExistingRecords,
-              shouldMatchByName,
-              shouldUpdateRecordsMatchedByName,
-              context: {
-                authContext,
-                flatObjectMetadata,
-                flatObjectMetadataMaps,
-                flatFieldMetadataMaps,
-                flatIndexMaps,
-                unreadableFieldMetadataIds,
-              },
-            })
-          : undefined;
+      const split = await this.upsertManyRecordsSplitService.split({
+        records: cleanedRecords,
+        shouldPreserveExistingRecords,
+        shouldMatchByName,
+        shouldUpdateRecordsMatchedByName,
+        context: {
+          authContext,
+          flatObjectMetadata,
+          flatObjectMetadataMaps,
+          flatFieldMetadataMaps,
+          flatIndexMaps: queryRunnerContext.flatIndexMaps,
+          unreadableFieldMetadataIds,
+        },
+      });
 
       const recordsToWrite = split?.recordsToWrite ?? cleanedRecords;
 

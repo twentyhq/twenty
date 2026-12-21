@@ -29,9 +29,17 @@ type UpsertManyRecordsSplitContext = {
   flatObjectMetadata: FlatObjectMetadata;
   flatObjectMetadataMaps: FlatEntityMaps<FlatObjectMetadata>;
   flatFieldMetadataMaps: FlatEntityMaps<OrmFlatFieldMetadata>;
-  flatIndexMaps: FlatEntityMaps<FlatIndexMetadata>;
+  flatIndexMaps: FlatEntityMaps<FlatIndexMetadata> | undefined;
   unreadableFieldMetadataIds: ReadonlySet<string>;
 };
+
+type ExistingRecordsLookupContext = Pick<
+  UpsertManyRecordsSplitContext,
+  | 'authContext'
+  | 'flatObjectMetadata'
+  | 'flatFieldMetadataMaps'
+  | 'unreadableFieldMetadataIds'
+>;
 
 @Injectable()
 export class UpsertManyRecordsSplitService {
@@ -61,6 +69,13 @@ export class UpsertManyRecordsSplitService {
       flatFieldMetadataMaps,
       flatIndexMaps,
     } = context;
+
+    if (
+      (!shouldPreserveExistingRecords && !shouldMatchByName) ||
+      !isDefined(flatIndexMaps)
+    ) {
+      return undefined;
+    }
 
     const processedRecords = await this.dataArgProcessorService.process({
       partialRecordInputs: records,
@@ -116,7 +131,10 @@ export class UpsertManyRecordsSplitService {
     authContext,
     flatObjectMetadata,
     flatFieldMetadataMaps,
-  }: UpsertManyRecordsSplitContext): Promise<LabelMatchOnUpsert | undefined> {
+  }: Pick<
+    UpsertManyRecordsSplitContext,
+    'authContext' | 'flatObjectMetadata' | 'flatFieldMetadataMaps'
+  >): Promise<LabelMatchOnUpsert | undefined> {
     const { flatSearchFieldMetadataMaps } =
       await this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
         {
@@ -139,7 +157,7 @@ export class UpsertManyRecordsSplitService {
   }: {
     processedRecords: Partial<ObjectRecord>[];
     conflictingFieldGroups: ConflictingFieldGroup[];
-    context: UpsertManyRecordsSplitContext;
+    context: ExistingRecordsLookupContext;
   }): Promise<PartialObjectRecordWithId[]> {
     const whereConditions = buildWhereConditions(
       processedRecords,
@@ -174,7 +192,7 @@ export class UpsertManyRecordsSplitService {
     processedRecords: Partial<ObjectRecord>[];
     conflictingFieldGroups: ConflictingFieldGroup[];
     labelMatchOnUpsert: LabelMatchOnUpsert;
-    context: UpsertManyRecordsSplitContext;
+    context: ExistingRecordsLookupContext;
   }): Promise<PartialObjectRecordWithId[]> {
     const labelsToMatch = [
       ...new Set(
@@ -221,7 +239,7 @@ export class UpsertManyRecordsSplitService {
     },
     applyCondition,
   }: {
-    context: UpsertManyRecordsSplitContext;
+    context: ExistingRecordsLookupContext;
     applyCondition: (
       queryBuilder: WorkspaceSelectQueryBuilder,
     ) => WorkspaceSelectQueryBuilder;

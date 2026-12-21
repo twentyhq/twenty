@@ -1,4 +1,4 @@
-import { isDate, isNumber } from '@sniptt/guards';
+import { isDate, isNumber, isUndefined } from '@sniptt/guards';
 import { type ObjectRecord } from 'twenty-shared/types';
 import { fastDeepEqual, isDefined, isPlainObject } from 'twenty-shared/utils';
 
@@ -59,7 +59,7 @@ export const wouldRecordInputChangeExistingRecord = ({
   Object.entries(recordInput).some(
     ([key, inputValue]) =>
       !IGNORED_INPUT_KEYS.includes(key) &&
-      inputValue !== undefined &&
+      !isUndefined(inputValue) &&
       !isInputValueHeldByExistingValue({
         inputValue,
         existingValue: existingRecord[key],
