@@ -7,6 +7,7 @@ import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/typ
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { type OrmFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/orm-flat-field-metadata.type';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
+import { type FlatSearchFieldMetadata } from 'src/engine/metadata-modules/flat-search-field-metadata/types/flat-search-field-metadata.type';
 
 // Companies only: a person, task or note sharing a name with another is usually a different record
 const OBJECT_UNIVERSAL_IDENTIFIERS_MATCHED_BY_LABEL: string[] = [
@@ -16,9 +17,11 @@ const OBJECT_UNIVERSAL_IDENTIFIERS_MATCHED_BY_LABEL: string[] = [
 export const buildLabelMatchOnUpsert = ({
   flatObjectMetadata,
   flatFieldMetadataMaps,
+  flatSearchFieldMetadataMaps,
 }: {
   flatObjectMetadata: FlatObjectMetadata;
   flatFieldMetadataMaps: FlatEntityMaps<OrmFlatFieldMetadata>;
+  flatSearchFieldMetadataMaps: FlatEntityMaps<FlatSearchFieldMetadata>;
 }): LabelMatchOnUpsert | undefined => {
   if (
     !OBJECT_UNIVERSAL_IDENTIFIERS_MATCHED_BY_LABEL.includes(
@@ -38,8 +41,26 @@ export const buildLabelMatchOnUpsert = ({
     return undefined;
   }
 
+  const labelSearchFieldMetadata = Object.values(
+    flatSearchFieldMetadataMaps.byUniversalIdentifier,
+  ).find(
+    (flatSearchFieldMetadata) =>
+      flatSearchFieldMetadata?.fieldMetadataId === labelField.id,
+  );
+
+  const searchVectorField = isDefined(labelSearchFieldMetadata)
+    ? findFlatEntityByIdInFlatEntityMaps({
+        flatEntityMaps: flatFieldMetadataMaps,
+        flatEntityId: labelSearchFieldMetadata.tsVectorFieldMetadataId,
+      })
+    : undefined;
+
   return {
     labelFieldName: labelField.name,
+    searchVectorFieldName:
+      searchVectorField?.type === FieldMetadataType.TS_VECTOR
+        ? searchVectorField.name
+        : undefined,
     ambiguousLabels: [],
     repeatedLabels: [],
   };

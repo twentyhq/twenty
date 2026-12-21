@@ -35,6 +35,7 @@ import { buildColumnsToSelect } from 'src/engine/api/common/utils/build-columns-
 import { assertIsValidUuid } from 'src/engine/api/graphql/workspace-query-runner/utils/assert-is-valid-uuid.util';
 import { getAllSelectableColumnNames } from 'src/engine/api/utils/get-all-selectable-column-names.util';
 import { type LabelMatchOnUpsert } from 'src/engine/api/common/common-query-runners/common-create-many-query-runner/types/label-match-on-upsert.type';
+import { buildRecordLabelMatchCondition } from 'src/engine/api/common/common-query-runners/common-create-many-query-runner/utils/build-record-label-match-condition.util';
 import { getRecordLabelToMatch } from 'src/engine/api/common/common-query-runners/common-create-many-query-runner/utils/get-record-label-to-match.util';
 import { matchRecordsToInsertByLabel } from 'src/engine/api/common/common-query-runners/common-create-many-query-runner/utils/match-records-to-insert-by-label.util';
 import { preserveExistingRecordsMatchedWithoutId } from 'src/engine/api/common/common-query-runners/common-create-many-query-runner/utils/preserve-existing-records-matched-without-id.util';
@@ -341,6 +342,7 @@ export class CommonCreateManyQueryRunnerService extends CommonRecordQueryRunnerS
           flatFieldMetadataMaps,
           recordsToInsert: categorizedRecords.recordsToInsert,
           labelFieldName: labelMatchOnUpsert.labelFieldName,
+          searchVectorFieldName: labelMatchOnUpsert.searchVectorFieldName,
           conflictingFieldGroups,
         })
       : [];
@@ -485,6 +487,7 @@ export class CommonCreateManyQueryRunnerService extends CommonRecordQueryRunnerS
     flatFieldMetadataMaps,
     recordsToInsert,
     labelFieldName,
+    searchVectorFieldName,
     conflictingFieldGroups,
   }: {
     repository: WorkspaceRepository<ObjectLiteral>;
@@ -493,6 +496,7 @@ export class CommonCreateManyQueryRunnerService extends CommonRecordQueryRunnerS
     flatFieldMetadataMaps: FlatEntityMaps<OrmFlatFieldMetadata>;
     recordsToInsert: Partial<ObjectRecord>[];
     labelFieldName: string;
+    searchVectorFieldName: string | undefined;
     conflictingFieldGroups: ConflictingFieldGroup[];
   }): Promise<PartialObjectRecordWithId[]> {
     const labelsToMatch = [
@@ -519,12 +523,16 @@ export class CommonCreateManyQueryRunnerService extends CommonRecordQueryRunnerS
         objectMetadataId: flatObjectMetadata.id,
       });
 
+    const { condition, parameters } = buildRecordLabelMatchCondition({
+      objectAlias: flatObjectMetadata.nameSingular,
+      labelFieldName,
+      searchVectorFieldName,
+      labelsToMatch,
+    });
+
     return (await repository
       .createQueryBuilder(flatObjectMetadata.nameSingular)
-      .andWhere(
-        `LOWER(TRIM(REGEXP_REPLACE("${flatObjectMetadata.nameSingular}"."${labelFieldName}", '\\s+', ' ', 'g'))) IN (:...labelsToMatch)`,
-        { labelsToMatch },
-      )
+      .andWhere(condition, parameters)
       .setFindOptions({
         select: getAllSelectableColumnNames({
           unreadableFieldMetadataIds,

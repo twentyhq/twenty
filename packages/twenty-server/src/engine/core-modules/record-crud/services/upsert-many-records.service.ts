@@ -15,6 +15,7 @@ import { isFreshlyCreatedRecord } from 'src/engine/core-modules/record-crud/util
 import { buildLabelMatchOnUpsert } from 'src/engine/core-modules/record-crud/utils/build-label-match-on-upsert.util';
 import { getRecordDisplayName } from 'src/engine/core-modules/record-crud/utils/get-record-display-name.util';
 import { removeUndefinedFromRecord } from 'src/engine/core-modules/record-crud/utils/remove-undefined-from-record.util';
+import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 import { canObjectBeManagedByAutomation } from 'twenty-shared/workflow';
 
@@ -25,6 +26,7 @@ export class UpsertManyRecordsService {
   constructor(
     private readonly commonCreateManyRunner: CommonCreateManyQueryRunnerService,
     private readonly commonApiContextBuilder: CommonApiContextBuilderService,
+    private readonly workspaceManyOrAllFlatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
   ) {}
 
   async execute(params: UpsertManyRecordsParams): Promise<ToolOutput> {
@@ -61,8 +63,20 @@ export class UpsertManyRecordsService {
         | ExistingRecordPreservedOnUpsert[]
         | undefined = params.shouldPreserveExistingRecords ? [] : undefined;
 
+      const { flatSearchFieldMetadataMaps } =
+        await this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
+          {
+            workspaceId: authContext.workspace.id,
+            flatMapsKeys: ['flatSearchFieldMetadataMaps'],
+          },
+        );
+
       const labelMatchOnUpsert: LabelMatchOnUpsert | undefined =
-        buildLabelMatchOnUpsert({ flatObjectMetadata, flatFieldMetadataMaps });
+        buildLabelMatchOnUpsert({
+          flatObjectMetadata,
+          flatFieldMetadataMaps,
+          flatSearchFieldMetadataMaps,
+        });
 
       const { results: upsertedRecords } =
         await this.commonCreateManyRunner.execute(
