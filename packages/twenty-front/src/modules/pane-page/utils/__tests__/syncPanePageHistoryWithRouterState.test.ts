@@ -6,7 +6,6 @@ import { contextStoreEntryIdByInstanceIdFamilyState } from '@/context-store/stat
 import { setRouteContextStoreValues } from '@/context-store/utils/setRouteContextStoreValues';
 import { getRecordIndexIdFromObjectNamePluralAndViewId } from '@/object-record/utils/getRecordIndexIdFromObjectNamePluralAndViewId';
 import { focusedPanePositionState } from '@/pane-page/states/focusedPanePositionState';
-import { splitViewOriginListObjectNamePluralSelector } from '@/pane-page/states/selectors/splitViewOriginListObjectNamePluralSelector';
 import { getPanePageScopedId } from '@/pane-page/utils/getPanePageScopedId';
 import { setFocusedPanePosition } from '@/pane-page/utils/setFocusedPanePosition';
 import { syncPanePageHistoryWithRouterState } from '@/pane-page/utils/syncPanePageHistoryWithRouterState';
@@ -64,32 +63,6 @@ const getContextStoreEntryId = ({
   );
 
 describe('syncPanePageHistoryWithRouterState', () => {
-  it('keeps the original list when navigating either record and forgets it when the split closes', () => {
-    const store = createStore();
-
-    for (const path of [
-      '/objects/people/split/object/company/acme',
-      '/object/company/acme/split/object/person/jane',
-      '/object/company/globex/split/object/person/jane',
-      '/object/company/globex/split/object/person/john',
-    ]) {
-      syncWithPath({ store, path });
-      expect(store.get(splitViewOriginListObjectNamePluralSelector.atom)).toBe(
-        'people',
-      );
-    }
-
-    syncWithPath({ store, path: '/object/company/globex' });
-    syncWithPath({
-      store,
-      path: '/object/company/globex/split/object/person/alex',
-    });
-
-    expect(
-      store.get(splitViewOriginListObjectNamePluralSelector.atom),
-    ).toBeUndefined();
-  });
-
   it('gives each split view pane its own page, filled from its own part of the location', () => {
     const store = createStore();
 

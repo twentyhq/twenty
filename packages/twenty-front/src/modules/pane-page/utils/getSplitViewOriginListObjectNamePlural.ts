@@ -1,42 +1,36 @@
-import { AppPath } from 'twenty-shared/types';
+import { matchPath } from 'react-router-dom';
 import { isDefined } from 'twenty-shared/utils';
 
-import { type ResolvedPaneRoutes } from '@/app/routing/split-view/types/ResolvedPaneRoutes';
-import { type PanePageHistoryEntry } from '@/pane-page/types/PanePageHistoryEntry';
-import { type PanePageIds } from '@/pane-page/types/PanePageIds';
+import { SPLIT_VIEW_ROUTE_PATHS } from '@/app/routing/split-view/constants/SplitViewRoutePaths';
+import { type PanePageHistory } from '@/pane-page/types/PanePageHistory';
 
 export const getSplitViewOriginListObjectNamePlural = ({
-  paneRoutes,
-  panePageIds,
-  currentPanePageHistoryEntry,
-}: {
-  paneRoutes: ResolvedPaneRoutes;
-  panePageIds?: PanePageIds;
-  currentPanePageHistoryEntry?: Pick<
-    PanePageHistoryEntry,
-    'panePageIds' | 'splitViewOriginListObjectNamePlural'
-  >;
-}) => {
-  if (paneRoutes.type !== 'split') {
-    return undefined;
+  entries,
+  currentEntryIndex,
+}: PanePageHistory) => {
+  for (let entryIndex = currentEntryIndex; entryIndex >= 0; entryIndex--) {
+    const entry = entries[entryIndex];
+
+    if (!isDefined(entry?.panePageIds.second)) {
+      break;
+    }
+
+    const listMatch = matchPath(SPLIT_VIEW_ROUTE_PATHS.list, entry.pathname);
+
+    if (isDefined(listMatch)) {
+      return listMatch.params.objectNamePlural;
+    }
+
+    const previousPanePageIds = entries[entryIndex - 1]?.panePageIds;
+    const isContinuingSplitView =
+      entry.panePageIds.first === previousPanePageIds?.second ||
+      entry.panePageIds.first === previousPanePageIds?.first ||
+      entry.panePageIds.second === previousPanePageIds?.second;
+
+    if (!isContinuingSplitView) {
+      break;
+    }
   }
 
-  if (paneRoutes.first.routePath === AppPath.RecordIndexPage) {
-    return paneRoutes.first.params.objectNamePlural;
-  }
-
-  const previousPanePageIds = currentPanePageHistoryEntry?.panePageIds;
-
-  if (!isDefined(panePageIds) || !isDefined(previousPanePageIds?.second)) {
-    return undefined;
-  }
-
-  const isContinuingSplitView =
-    panePageIds.first === previousPanePageIds.second ||
-    panePageIds.first === previousPanePageIds.first ||
-    panePageIds.second === previousPanePageIds.second;
-
-  return isContinuingSplitView
-    ? currentPanePageHistoryEntry?.splitViewOriginListObjectNamePlural
-    : undefined;
+  return undefined;
 };

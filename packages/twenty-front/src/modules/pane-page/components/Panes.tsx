@@ -6,7 +6,6 @@ import { Pane } from '@/pane-page/components/Pane';
 import { PanesLayout } from '@/pane-page/components/PanesLayout';
 import { useCanDisplaySplitView } from '@/pane-page/hooks/useCanDisplaySplitView';
 import { splitViewOriginListObjectNamePluralSelector } from '@/pane-page/states/selectors/splitViewOriginListObjectNamePluralSelector';
-import { getSplitViewOriginListObjectNamePlural } from '@/pane-page/utils/getSplitViewOriginListObjectNamePlural';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 
 export const Panes = () => {
@@ -30,8 +29,10 @@ export const Panes = () => {
   return (
     <PanesLayout
       splitViewOriginListObjectNamePlural={
-        getSplitViewOriginListObjectNamePlural({ paneRoutes }) ??
-        splitViewOriginListObjectNamePlural
+        paneRoutes.type === 'split'
+          ? (paneRoutes.first.params.objectNamePlural ??
+            splitViewOriginListObjectNamePlural)
+          : undefined
       }
       firstPane={
         <Pane panePosition="first" location={paneRoutes.first.location} />
