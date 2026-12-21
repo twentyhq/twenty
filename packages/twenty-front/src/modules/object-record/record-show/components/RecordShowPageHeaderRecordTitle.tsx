@@ -1,6 +1,4 @@
 import { styled } from '@linaria/react';
-import { type ComponentPropsWithRef } from 'react';
-import { themeCssVariables } from 'twenty-ui/theme';
 
 import { FieldContext } from '@/object-record/record-field/ui/contexts/FieldContext';
 import { useRecordIdentifierTitle } from '@/object-record/record-show/hooks/useRecordIdentifierTitle';
@@ -10,16 +8,9 @@ import { RecordTitleCellContainerType } from '@/object-record/record-title-cell/
 const StyledTitle = styled.div`
   flex-shrink: 1;
   min-width: 0;
-
-  &[aria-current='page'] {
-    margin-inline-start: calc(-1 * ${themeCssVariables.spacing[1]});
-  }
 `;
 
-type RecordShowPageHeaderRecordTitleProps = Omit<
-  ComponentPropsWithRef<'div'>,
-  'children'
-> & {
+type RecordShowPageHeaderRecordTitleProps = {
   objectNameSingular: string;
   objectRecordId: string;
 };
@@ -27,7 +18,6 @@ type RecordShowPageHeaderRecordTitleProps = Omit<
 export const RecordShowPageHeaderRecordTitle = ({
   objectNameSingular,
   objectRecordId,
-  ...props
 }: RecordShowPageHeaderRecordTitleProps) => {
   const { titleFieldContextValue } = useRecordIdentifierTitle({
     objectNameSingular,
@@ -35,10 +25,7 @@ export const RecordShowPageHeaderRecordTitle = ({
   });
 
   return (
-    <StyledTitle
-      // oxlint-disable-next-line react/jsx-props-no-spreading
-      {...props}
-    >
+    <StyledTitle>
       <FieldContext.Provider value={titleFieldContextValue}>
         <RecordTitleCell
           sizeVariant="sm"
