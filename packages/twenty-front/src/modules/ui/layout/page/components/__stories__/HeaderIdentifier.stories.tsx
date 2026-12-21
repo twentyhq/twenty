@@ -35,7 +35,7 @@ export const Record: Story = {
   args: {
     avatar: { name: 'Acme', shape: 'circle', onClick: fn() },
     title: 'Acme',
-    label: '14d ago',
+    label: 'Created 2 days ago',
   },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
@@ -43,7 +43,7 @@ export const Record: Story = {
     expect(
       await canvas.findByRole('heading', { name: 'Acme', level: 3 }),
     ).toBeVisible();
-    expect(canvas.getByText('14d ago')).toBeVisible();
+    expect(canvas.getByText('Created 2 days ago')).toBeVisible();
 
     await userEvent.click(canvas.getByRole('button', { name: 'Acme' }));
 

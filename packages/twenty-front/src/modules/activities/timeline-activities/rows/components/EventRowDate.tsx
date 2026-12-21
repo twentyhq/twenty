@@ -3,13 +3,13 @@ import { isNonEmptyString } from '@sniptt/guards';
 import { useId } from 'react';
 
 import { useDateTimeFormat } from '@/localization/hooks/useDateTimeFormat';
-import { dateLocaleState } from '@/localization/states/dateLocaleState';
-import { formatDateTimeString } from '@/object-record/record-field/ui/utils/formatDateTimeString';
 import { TooltipDelay } from '@/ui/layout/tooltip/constants/TooltipDelay';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { Tooltip } from 'twenty-ui/primitives/surfaces';
 import { MOBILE_VIEWPORT, themeCssVariables } from 'twenty-ui/theme';
+import { dateLocaleState } from '@/localization/states/dateLocaleState';
 import { beautifyPastDateRelativeToNowShort } from '~/utils/date-utils';
+import { formatDateTimeString } from '@/object-record/record-field/ui/utils/formatDateTimeString';
 
 const StyledEventRowDate = styled.div`
   @media (max-width: ${MOBILE_VIEWPORT}px) {
@@ -35,6 +35,7 @@ export const EventRowDate = ({ happensAt }: EventRowDateProps) => {
     return null;
   }
 
+  const relativeHappensAt = beautifyPastDateRelativeToNowShort(happensAt);
   const exactHappensAt = formatDateTimeString({
     value: happensAt,
     timeZone,
@@ -50,11 +51,7 @@ export const EventRowDate = ({ happensAt }: EventRowDateProps) => {
       side="left"
     >
       <StyledEventRowDate id={dateElementId} tabIndex={0}>
-        {beautifyPastDateRelativeToNowShort({
-          pastDate: happensAt,
-          addSuffix: true,
-          locale: localeCatalog.code,
-        })}
+        {relativeHappensAt}
       </StyledEventRowDate>
     </Tooltip>
   );

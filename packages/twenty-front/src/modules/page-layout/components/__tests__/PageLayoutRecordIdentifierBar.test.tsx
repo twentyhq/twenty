@@ -12,7 +12,7 @@ const TARGET_RECORD_IDENTIFIER = {
 
 const PINNED_TAB = { id: 'pinned-tab-id', title: 'Tasks' };
 
-let mockRecordCreatedAt: string | null = '2026-08-13T12:00:00.000Z';
+let mockRecordCreatedAt: string | null = '2026-08-25T12:00:00.000Z';
 const mockOpenTabSettings = jest.fn();
 
 jest.mock(
@@ -57,7 +57,7 @@ describe('PageLayoutRecordIdentifierBar', () => {
   beforeEach(() => {
     jest.useFakeTimers();
     jest.setSystemTime(new Date('2026-08-27T12:00:00.000Z'));
-    mockRecordCreatedAt = '2026-08-13T12:00:00.000Z';
+    mockRecordCreatedAt = '2026-08-25T12:00:00.000Z';
     mockOpenTabSettings.mockClear();
   });
 
@@ -75,7 +75,7 @@ describe('PageLayoutRecordIdentifierBar', () => {
       { wrapper: Wrapper },
     );
 
-    expect(screen.queryByText('14d ago')).not.toBeInTheDocument();
+    expect(screen.queryByText('2d')).not.toBeInTheDocument();
     expect(screen.getByText('Home')).toBeVisible();
 
     rerender(
@@ -85,7 +85,7 @@ describe('PageLayoutRecordIdentifierBar', () => {
       />,
     );
 
-    const createdAt = screen.getByText('14d ago');
+    const createdAt = screen.getByText('2d');
 
     expect(screen.getByText('Google').parentElement).not.toContainElement(
       createdAt,
@@ -107,7 +107,7 @@ describe('PageLayoutRecordIdentifierBar', () => {
       { wrapper: Wrapper },
     );
 
-    expect(screen.queryByText('14d ago')).not.toBeInTheDocument();
+    expect(screen.queryByText('2d')).not.toBeInTheDocument();
 
     expect(screen.queryByText('Tasks')).not.toBeInTheDocument();
 
@@ -129,7 +129,7 @@ describe('PageLayoutRecordIdentifierBar', () => {
     expect(
       screen.queryByRole('button', { name: 'Edit pinned tab: Tasks' }),
     ).not.toBeInTheDocument();
-    expect(screen.queryByText('14d ago')).not.toBeInTheDocument();
+    expect(screen.queryByText('2d')).not.toBeInTheDocument();
   });
 
   it('does not show pinned tab settings outside edit mode', () => {
@@ -170,7 +170,7 @@ describe('PageLayoutRecordIdentifierBar', () => {
     expect(
       screen.queryByRole('button', { name: 'Edit pinned tab: Tasks' }),
     ).not.toBeInTheDocument();
-    expect(screen.getByText('14d ago')).toBeVisible();
+    expect(screen.getByText('2d')).toBeVisible();
   });
 
   it('does not render an empty tab cell when the tab list is false', () => {
@@ -185,7 +185,7 @@ describe('PageLayoutRecordIdentifierBar', () => {
     const identifierCell = screen.getByText('Google').parentElement;
     const bar = identifierCell?.parentElement;
 
-    expect(bar).toHaveTextContent('Google14d ago');
+    expect(bar).toHaveTextContent('Google2d');
     expect(bar?.children).toHaveLength(2);
   });
 
@@ -195,11 +195,12 @@ describe('PageLayoutRecordIdentifierBar', () => {
     render(
       <PageLayoutRecordIdentifierBar
         targetRecordIdentifier={TARGET_RECORD_IDENTIFIER}
+        pinnedTab={PINNED_TAB}
       />,
       { wrapper: Wrapper },
     );
 
     expect(screen.getByText('Google')).toBeVisible();
-    expect(screen.queryByText(/ago$/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/^\d+d$/)).not.toBeInTheDocument();
   });
 });

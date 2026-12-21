@@ -273,7 +273,7 @@ The side panel is where secondary work happens: record previews, AI chat outside
 - Placeholders show a concrete example for the exact case, without "e.g.". Friendly names come first; technical names go in a tooltip.
 - Join a name and its qualifier with a middle dot, qualifier in tertiary: "GPT-6 Luna · Medium". Slashes are for breadcrumbs only.
 - Show each piece of information once: cut descriptions that repeat the title, second titles, and labels when the choices explain themselves. Limits and fine print go in a tooltip.
-- Numbers are compact (128K, 1.2M). Dates follow the member's format setting, and lists show dates without times. Record headers and timelines use compact relative times ("14d ago", "1h ago"). Elsewhere, relative dates keep their verb ("Created 2 days ago"). Missing data shows as empty, never "undefined" or a fake 0.
+- Numbers are compact (128K, 1.2M). Dates follow the member's format setting, and lists show dates without times. Relative dates keep their verb ("Created 2 days ago"). Missing data shows as empty, never "undefined" or a fake 0.
 - Stories, screenshots and mockups use neutral data (Acme, the dev seed), never customer names or IDs.
 
 ## Do's and Don'ts

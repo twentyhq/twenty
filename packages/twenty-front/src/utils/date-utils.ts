@@ -2,7 +2,6 @@ import { isDate, isNumber, isString } from '@sniptt/guards';
 import {
   differenceInCalendarDays,
   differenceInDays,
-  differenceInMinutes,
   differenceInYears,
   format,
   formatDistance,
@@ -12,13 +11,6 @@ import {
   parseISO,
   type Locale,
 } from 'date-fns';
-import {
-  daysInWeek,
-  minutesInDay,
-  minutesInHour,
-  minutesInMonth,
-  minutesInYear,
-} from 'date-fns/constants';
 
 import { DateFormat } from '@/localization/constants/DateFormat';
 import { TimeFormat } from '@/localization/constants/TimeFormat';
@@ -127,60 +119,48 @@ export const beautifyPastDateRelativeToNow = (
   }
 };
 
-const MAX_COMPACT_WEEKS = 4;
-
-export const beautifyPastDateRelativeToNowShort = ({
-  pastDate,
-  addSuffix = false,
-  locale,
-}: {
-  pastDate: Date | string | number;
-  addSuffix?: boolean;
-  locale?: string;
-}) => {
+export const beautifyPastDateRelativeToNowShort = (
+  pastDate: Date | string | number,
+) => {
   try {
     const parsedDate = parseDate(pastDate);
-    const minutes = differenceInMinutes(parsedDate, new Date());
-    const absoluteMinutes = Math.abs(minutes);
+    const now = new Date();
+    const diffInSeconds = Math.abs(
+      (now.getTime() - parsedDate.getTime()) / 1000,
+    );
 
-    if (minutes === 0) {
+    if (diffInSeconds < 60) {
       return t`now`;
     }
 
-    const formatter = addSuffix
-      ? new Intl.RelativeTimeFormat(locale, { style: 'narrow' })
-      : undefined;
-
-    if (absoluteMinutes < minutesInHour) {
-      return formatter?.format(minutes, 'minute') ?? `${absoluteMinutes}m`;
+    const diffInMinutes = Math.floor(diffInSeconds / 60);
+    if (diffInMinutes < 60) {
+      return `${diffInMinutes}m`;
     }
 
-    if (absoluteMinutes < minutesInDay) {
-      const hours = Math.trunc(minutes / minutesInHour);
-
-      return formatter?.format(hours, 'hour') ?? `${Math.abs(hours)}h`;
+    const diffInHours = Math.floor(diffInMinutes / 60);
+    if (diffInHours < 24) {
+      return `${diffInHours}h`;
     }
 
-    const days = Math.trunc(minutes / minutesInDay);
-    const weeks = Math.floor(Math.abs(days) / daysInWeek);
-
-    if (!addSuffix && weeks > 0 && weeks <= MAX_COMPACT_WEEKS) {
-      return `${weeks}w`;
+    const diffInDays = Math.floor(diffInHours / 24);
+    if (diffInDays < 7) {
+      return `${diffInDays}d`;
     }
 
-    if (absoluteMinutes < minutesInMonth) {
-      return formatter?.format(days, 'day') ?? `${Math.abs(days)}d`;
+    const diffInWeeks = Math.floor(diffInDays / 7);
+    if (diffInWeeks < 5) {
+      return `${diffInWeeks}w`;
     }
 
-    if (absoluteMinutes < minutesInYear) {
-      const months = Math.trunc(minutes / minutesInMonth);
-
-      return formatter?.format(months, 'month') ?? `${Math.abs(months)}mo`;
+    const diffInMonths = Math.floor(diffInDays / 30);
+    if (diffInMonths < 12) {
+      return `${diffInMonths}mo`;
     }
 
-    const years = Math.trunc(minutes / minutesInYear);
+    const diffInYears = Math.floor(diffInDays / 365);
 
-    return formatter?.format(years, 'year') ?? `${Math.abs(years)}y`;
+    return `${diffInYears}y`;
   } catch (error) {
     logError(error);
 
