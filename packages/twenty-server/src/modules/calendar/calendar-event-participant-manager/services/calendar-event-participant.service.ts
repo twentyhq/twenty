@@ -155,7 +155,6 @@ export class CalendarEventParticipantService {
           participants: savedParticipants,
           sourceRecordIds: calendarEventIds,
           objectMetadataName: 'calendarEventParticipant',
-          workspaceId,
           matchWith: 'workspaceMemberAndPerson',
         });
       },

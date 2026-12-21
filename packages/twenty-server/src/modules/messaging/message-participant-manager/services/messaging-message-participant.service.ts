@@ -186,7 +186,6 @@ export class MessagingMessageParticipantService {
           participants,
           sourceRecordIds: messageIds,
           objectMetadataName: 'messageParticipant',
-          workspaceId,
           matchWith,
           personHandleField,
         });
