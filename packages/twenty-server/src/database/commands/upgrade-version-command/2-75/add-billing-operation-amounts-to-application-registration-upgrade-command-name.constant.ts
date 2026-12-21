@@ -1,0 +1,2 @@
+export const ADD_BILLING_OPERATION_AMOUNTS_TO_APPLICATION_REGISTRATION_UPGRADE_COMMAND_NAME =
+  '2.75.0_AddBillingOperationAmountsToApplicationRegistrationFastInstanceCommand_1797861025172';

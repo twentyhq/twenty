@@ -15,6 +15,7 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
+import { ADD_BILLING_OPERATION_AMOUNTS_TO_APPLICATION_REGISTRATION_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-75/add-billing-operation-amounts-to-application-registration-upgrade-command-name.constant';
 import { ADD_BILLING_PRICES_TO_APPLICATION_REGISTRATION_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-75/add-billing-prices-to-application-registration-upgrade-command-name.constant';
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
 import {
@@ -23,6 +24,7 @@ import {
 } from 'twenty-shared/application';
 import { ApplicationRegistrationVariableEntity } from 'src/engine/core-modules/application/application-registration-variable/application-registration-variable.entity';
 import { ApplicationRegistrationVersionEntity } from 'src/engine/core-modules/application/application-registration-version/application-registration-version.entity';
+import { type ApplicationRegistrationBillingOperationAmount } from 'src/engine/core-modules/application/application-registration/types/application-registration-billing-operation-amount.type';
 import { type ApplicationRegistrationGalleryImage } from 'src/engine/core-modules/application/application-registration/types/application-registration-gallery-image.type';
 import { ApplicationRegistrationSourceType } from 'src/engine/core-modules/application/application-registration/enums/application-registration-source-type.enum';
 import { FileEntity } from 'src/engine/core-modules/file/entities/file.entity';
@@ -211,6 +213,16 @@ export class ApplicationRegistrationEntity {
       ADD_BILLING_PRICES_TO_APPLICATION_REGISTRATION_UPGRADE_COMMAND_NAME,
   })
   billingPrices: ApplicationBillingPrice[] | null;
+
+  @Column({ type: 'jsonb', nullable: true })
+  @WasIntroducedInUpgrade({
+    upgradeCommandName:
+      ADD_BILLING_OPERATION_AMOUNTS_TO_APPLICATION_REGISTRATION_UPGRADE_COMMAND_NAME,
+  })
+  billingOperationAmounts: Record<
+    string,
+    ApplicationRegistrationBillingOperationAmount
+  > | null;
 
   @Column({ nullable: true, type: 'text' })
   @WasIntroducedInUpgrade({
