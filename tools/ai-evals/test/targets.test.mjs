@@ -11,6 +11,7 @@ import {
   createTargets,
   requestSandbox,
   serveTargets,
+  waitForFreePort,
 } from '../targets.mjs';
 
 function directory(t) {
@@ -71,11 +72,49 @@ test('refuse any reset with missing or inconsistent targets before touching serv
   assert.equal(resets, 1);
 });
 
-test('an occupied app port stops startup', async (t) => {
+async function occupyPort(t) {
   const server = createServer().listen(0, '127.0.0.1');
-  t.after(() => server.close());
+  t.after(() => {
+    if (server.listening) server.close();
+  });
   await once(server, 'listening');
+  return server;
+}
+
+test('an occupied app port stops startup', async (t) => {
+  const server = await occupyPort(t);
   await assert.rejects(assertFreePort(server.address().port), {
     code: 'EADDRINUSE',
+  });
+});
+
+test('reset waits for the old server to release its port', async (t) => {
+  const server = await occupyPort(t);
+  const port = server.address().port;
+  const timer = setTimeout(() => server.close(), 20);
+  t.after(() => clearTimeout(timer));
+  await waitForFreePort(port);
+  await assertFreePort(port);
+});
+
+test('reset fails with the original error if the port stays busy', async (t) => {
+  const server = await occupyPort(t);
+  await assert.rejects(waitForFreePort(server.address().port, undefined, 75), {
+    code: 'EADDRINUSE',
+  });
+  assert.ok(server.listening);
+});
+
+test('shutdown cancels a pending port retry', async (t) => {
+  const server = await occupyPort(t);
+  const signal = AbortSignal.timeout(20);
+  await assert.rejects(waitForFreePort(server.address().port, signal), {
+    name: 'AbortError',
+  });
+});
+
+test('reset propagates other port errors without retrying', async () => {
+  await assert.rejects(waitForFreePort(-1, AbortSignal.timeout(100)), {
+    code: 'ERR_SOCKET_BAD_PORT',
   });
 });

@@ -3,13 +3,33 @@ import { existsSync, realpathSync } from 'node:fs';
 import { createConnection, createServer } from 'node:net';
 import { once } from 'node:events';
 import { join } from 'node:path';
+import { setTimeout as sleep } from 'node:timers/promises';
 
 const LOOPBACK = '127.0.0.1';
 
 export async function assertFreePort(port) {
-  const probe = createServer().listen({ host: LOOPBACK, port: Number(port) });
+  const probe = createServer((socket) => socket.destroy());
+  probe.listen({ host: LOOPBACK, port: Number(port) });
   await once(probe, 'listening');
-  await new Promise((resolve) => probe.close(resolve));
+  await new Promise((resolve, reject) =>
+    probe.close((error) => (error ? reject(error) : resolve())),
+  );
+}
+
+// The HTTP child can hold the socket briefly after its process group is killed.
+export async function waitForFreePort(port, signal, timeout = 5000) {
+  const deadline = performance.now() + timeout;
+  while (true) {
+    signal?.throwIfAborted();
+    try {
+      await assertFreePort(port);
+      return;
+    } catch (error) {
+      const remaining = deadline - performance.now();
+      if (error.code !== 'EADDRINUSE' || remaining <= 0) throw error;
+      await sleep(Math.min(50, remaining), undefined, { signal });
+    }
+  }
 }
 
 export async function createTargets(root, serverDir) {

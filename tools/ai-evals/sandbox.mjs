@@ -27,6 +27,7 @@ import {
   createTargets,
   redisCommand,
   serveTargets,
+  waitForFreePort,
 } from './targets.mjs';
 
 const APP = fileURLToPath(
@@ -314,7 +315,7 @@ export async function startServices(
     };
     const reset = async () => {
       await stopApp();
-      await assertFreePort(env.NODE_PORT);
+      await waitForFreePort(env.NODE_PORT, stopped);
       guard();
       await stop(redis);
       await startRedis();
