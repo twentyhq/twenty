@@ -15,6 +15,8 @@ import { EmailingDomainStatus } from 'src/engine/core-modules/emailing-domain/dr
 import { EmailingDomainEntity } from 'src/engine/core-modules/emailing-domain/emailing-domain.entity';
 import { EmailingDomainService } from 'src/engine/core-modules/emailing-domain/services/emailing-domain.service';
 import { UnsubscribeHostnameService } from 'src/engine/core-modules/emailing-domain/services/unsubscribe-hostname.service';
+import { type UnsubscribeHostnameSweepPlan } from 'src/engine/core-modules/emailing-domain/types/unsubscribe-hostname-sweep-plan.type';
+import { selectUnsubscribeHostnamesToRepair } from 'src/engine/core-modules/emailing-domain/utils/select-unsubscribe-hostnames-to-repair.util';
 import { Process } from 'src/engine/core-modules/message-queue/decorators/process.decorator';
 import { Processor } from 'src/engine/core-modules/message-queue/decorators/processor.decorator';
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
@@ -44,12 +46,14 @@ export class CheckEmailingDomainVerificationCronJob {
     CHECK_EMAILING_DOMAIN_VERIFICATION_CRON_PATTERN,
   )
   async handle(): Promise<void> {
-    await this.refreshUnverifiedDomains();
-    await this.reconcileUnsubscribeHostnames().catch((error) => {
-      this.exceptionHandlerService.captureExceptions([error]);
-    });
-    await this.reprovisionVerifiedWorkspaces();
+    await this.refreshUnverifiedDomains().catch(this.captureException);
+    await this.reconcileUnsubscribeHostnames().catch(this.captureException);
+    await this.reprovisionVerifiedWorkspaces().catch(this.captureException);
   }
+
+  private captureException = (error: unknown) => {
+    this.exceptionHandlerService.captureExceptions([error]);
+  };
 
   private async reprovisionVerifiedWorkspaces(): Promise<void> {
     const verifiedDomains = await this.emailingDomainRepository.find({
@@ -107,12 +111,14 @@ export class CheckEmailingDomainVerificationCronJob {
       ]),
     );
 
+    const sweepHour = Math.floor(Date.now() / (60 * 60 * 1000));
+
     const emailingDomains = await this.emailingDomainRepository.find();
 
-    let remainingRepairCount = UNSUBSCRIBE_HOSTNAME_MAX_REPAIRS_PER_SWEEP;
+    const plans: UnsubscribeHostnameSweepPlan[] = [];
 
     for (const emailingDomain of emailingDomains) {
-      // A hostname without an id is the server's own, not a Cloudflare one.
+      // A hostname without a Cloudflare id is the server's own host.
       if (
         isNonEmptyString(emailingDomain.unsubscribeHostname) &&
         !isNonEmptyString(emailingDomain.unsubscribeHostnameId)
@@ -120,31 +126,75 @@ export class CheckEmailingDomainVerificationCronJob {
         continue;
       }
 
-      try {
-        const hostname =
-          this.unsubscribeHostnameService.getHostname(emailingDomain);
+      const customHostname = customHostnameByHostname.get(
+        this.unsubscribeHostnameService.getHostname(emailingDomain),
+      );
 
-        const action = await this.unsubscribeHostnameService.reconcile({
+      await this.unsubscribeHostnameService
+        .planReconciliation({
           emailingDomain,
-          customHostname:
-            customHostnameByHostname.get(hostname) ??
-            (await this.dnsManagerService.findHostname(hostname)),
+          customHostname,
           isUserTriggered: false,
-          isRepairAllowed: remainingRepairCount > 0,
-        });
+          isDailyRetryHour: this.isDailyRetryHour(emailingDomain.id, sweepHour),
+        })
+        .then((reconciliation) => {
+          plans.push({
+            id: emailingDomain.id,
+            emailingDomain,
+            customHostname,
+            reconciliation,
+          });
+        })
+        .catch((error) =>
+          this.captureWorkspaceException(error, emailingDomain),
+        );
+    }
 
-        if (action !== 'NONE') {
-          remainingRepairCount -= 1;
-        }
+    const repairedIds = new Set(
+      selectUnsubscribeHostnamesToRepair({
+        items: plans.filter((plan) => plan.reconciliation.repair !== 'NONE'),
+        sweepHour,
+        maxRepairs: UNSUBSCRIBE_HOSTNAME_MAX_REPAIRS_PER_SWEEP,
+      }).map((plan) => plan.id),
+    );
+
+    let isRateLimited = false;
+
+    for (const {
+      id,
+      emailingDomain,
+      customHostname,
+      reconciliation,
+    } of plans) {
+      const isRepairing = repairedIds.has(id) && !isRateLimited;
+
+      try {
+        await this.unsubscribeHostnameService.applyReconciliation({
+          emailingDomain,
+          customHostname,
+          reconciliation: {
+            status: reconciliation.status,
+            repair: isRepairing ? reconciliation.repair : 'NONE',
+          },
+        });
       } catch (error) {
-        if (isCloudflareRateLimitError(error)) {
-          remainingRepairCount = 0;
-        }
+        isRateLimited = isRateLimited || isCloudflareRateLimitError(error);
 
-        this.exceptionHandlerService.captureExceptions([error], {
-          workspace: { id: emailingDomain.workspaceId },
-        });
+        this.captureWorkspaceException(error, emailingDomain);
       }
     }
+  }
+
+  private isDailyRetryHour(emailingDomainId: string, sweepHour: number) {
+    return parseInt(emailingDomainId.slice(0, 8), 16) % 24 === sweepHour % 24;
+  }
+
+  private captureWorkspaceException(
+    error: unknown,
+    emailingDomain: EmailingDomainEntity,
+  ) {
+    this.exceptionHandlerService.captureExceptions([error], {
+      workspace: { id: emailingDomain.workspaceId },
+    });
   }
 }

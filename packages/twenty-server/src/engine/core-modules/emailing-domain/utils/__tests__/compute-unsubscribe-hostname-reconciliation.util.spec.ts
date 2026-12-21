@@ -2,35 +2,7 @@ import { UnsubscribeHostnameStatus } from 'src/engine/core-modules/emailing-doma
 import { computeUnsubscribeHostnameReconciliation } from 'src/engine/core-modules/emailing-domain/utils/compute-unsubscribe-hostname-reconciliation.util';
 
 describe('computeUnsubscribeHostnameReconciliation', () => {
-  it('should restart a deleted hostname whose certificate timed out once the customer records resolve', () => {
-    expect(
-      computeUnsubscribeHostnameReconciliation({
-        customHostname: {
-          status: 'deleted',
-          ssl: { status: 'validation_timed_out' },
-        },
-        previousStatus: UnsubscribeHostnameStatus.PENDING,
-        isRegistered: true,
-        canRepair: true,
-      }),
-    ).toEqual({ status: UnsubscribeHostnameStatus.PENDING, action: 'RESTART' });
-  });
-
-  it('should leave a deleted hostname alone while the customer records are missing', () => {
-    expect(
-      computeUnsubscribeHostnameReconciliation({
-        customHostname: {
-          status: 'deleted',
-          ssl: { status: 'validation_timed_out' },
-        },
-        previousStatus: UnsubscribeHostnameStatus.PENDING,
-        isRegistered: true,
-        canRepair: false,
-      }),
-    ).toEqual({ status: UnsubscribeHostnameStatus.PENDING, action: 'NONE' });
-  });
-
-  it('should restart an active hostname whose certificate validation is stalled', () => {
+  it('should restart a hostname whose certificate validation stalled although routing works', () => {
     expect(
       computeUnsubscribeHostnameReconciliation({
         customHostname: {
@@ -38,138 +10,114 @@ describe('computeUnsubscribeHostnameReconciliation', () => {
           ssl: { status: 'pending_validation' },
         },
         previousStatus: UnsubscribeHostnameStatus.PENDING,
-        isRegistered: true,
-        canRepair: true,
       }),
-    ).toEqual({ status: UnsubscribeHostnameStatus.PENDING, action: 'RESTART' });
+    ).toEqual({ status: UnsubscribeHostnameStatus.PENDING, repair: 'RESTART' });
   });
 
-  it('should register a hostname that was never registered, whatever the customer records say', () => {
+  it('should restart a hostname the provider deleted after its certificate timed out', () => {
+    expect(
+      computeUnsubscribeHostnameReconciliation({
+        customHostname: {
+          status: 'deleted',
+          ssl: { status: 'validation_timed_out' },
+        },
+        previousStatus: UnsubscribeHostnameStatus.PENDING,
+      }),
+    ).toEqual({ status: UnsubscribeHostnameStatus.PENDING, repair: 'RESTART' });
+  });
+
+  it('should register a hostname the provider does not know', () => {
     expect(
       computeUnsubscribeHostnameReconciliation({
         customHostname: undefined,
-        previousStatus: null,
-        isRegistered: false,
-        canRepair: false,
+        previousStatus: UnsubscribeHostnameStatus.PENDING,
       }),
-    ).toEqual({ status: UnsubscribeHostnameStatus.PENDING, action: 'CREATE' });
+    ).toEqual({ status: UnsubscribeHostnameStatus.PENDING, repair: 'CREATE' });
   });
 
-  it('should not re-create a hostname the provider removed while the customer records are missing', () => {
+  it('should be active while the hostname redeploys with a valid certificate', () => {
     expect(
       computeUnsubscribeHostnameReconciliation({
-        customHostname: undefined,
+        customHostname: {
+          status: 'active_redeploying',
+          ssl: { status: 'active' },
+        },
+        previousStatus: UnsubscribeHostnameStatus.PENDING,
+      }),
+    ).toEqual({ status: UnsubscribeHostnameStatus.ACTIVE, repair: 'NONE' });
+  });
+
+  it('should stay active while an active hostname renews its certificate', () => {
+    expect(
+      computeUnsubscribeHostnameReconciliation({
+        customHostname: {
+          status: 'active_redeploying',
+          ssl: { status: 'pending_issuance' },
+        },
         previousStatus: UnsubscribeHostnameStatus.ACTIVE,
-        isRegistered: true,
-        canRepair: false,
       }),
-    ).toEqual({ status: UnsubscribeHostnameStatus.PENDING, action: 'NONE' });
+    ).toEqual({ status: UnsubscribeHostnameStatus.ACTIVE, repair: 'NONE' });
   });
 
-  it('should re-create a hostname the provider removed once it can be repaired', () => {
+  it('should not become active on a certificate still being issued for the first time', () => {
     expect(
       computeUnsubscribeHostnameReconciliation({
-        customHostname: undefined,
+        customHostname: {
+          status: 'active',
+          ssl: { status: 'pending_issuance' },
+        },
         previousStatus: UnsubscribeHostnameStatus.PENDING,
-        isRegistered: true,
-        canRepair: true,
       }),
-    ).toEqual({ status: UnsubscribeHostnameStatus.PENDING, action: 'CREATE' });
+    ).toEqual({ status: UnsubscribeHostnameStatus.PENDING, repair: 'RESTART' });
   });
 
-  it('should be active only when both the hostname and its certificate are active', () => {
-    expect(
-      computeUnsubscribeHostnameReconciliation({
-        customHostname: { status: 'active', ssl: { status: 'active' } },
-        previousStatus: UnsubscribeHostnameStatus.PENDING,
-        isRegistered: true,
-        canRepair: true,
-      }),
-    ).toEqual({ status: UnsubscribeHostnameStatus.ACTIVE, action: 'NONE' });
-  });
-
-  it('should demote an active row whose hostname moved away', () => {
+  it('should demote an active row whose routing record was removed', () => {
     expect(
       computeUnsubscribeHostnameReconciliation({
         customHostname: { status: 'moved', ssl: { status: 'active' } },
         previousStatus: UnsubscribeHostnameStatus.ACTIVE,
-        isRegistered: true,
-        canRepair: false,
       }),
-    ).toEqual({ status: UnsubscribeHostnameStatus.PENDING, action: 'NONE' });
-  });
-
-  it('should keep an active row active while its certificate renews', () => {
-    expect(
-      computeUnsubscribeHostnameReconciliation({
-        customHostname: {
-          status: 'active',
-          ssl: { status: 'pending_validation' },
-        },
-        previousStatus: UnsubscribeHostnameStatus.ACTIVE,
-        isRegistered: true,
-        canRepair: true,
-      }),
-    ).toEqual({ status: UnsubscribeHostnameStatus.ACTIVE, action: 'NONE' });
+    ).toEqual({ status: UnsubscribeHostnameStatus.PENDING, repair: 'RESTART' });
   });
 
   it('should fail a blocked hostname', () => {
     expect(
       computeUnsubscribeHostnameReconciliation({
-        customHostname: { status: 'blocked', ssl: { status: 'initializing' } },
-        previousStatus: UnsubscribeHostnameStatus.PENDING,
-        isRegistered: true,
-        canRepair: false,
+        customHostname: { status: 'blocked', ssl: { status: 'active' } },
+        previousStatus: UnsubscribeHostnameStatus.ACTIVE,
       }),
-    ).toEqual({ status: UnsubscribeHostnameStatus.FAILED, action: 'NONE' });
+    ).toEqual({ status: UnsubscribeHostnameStatus.FAILED, repair: 'RESTART' });
   });
 
-  it('should fail a hostname whose certificate is refused by a CAA record', () => {
+  it('should fail a hostname whose certificate is refused by a CAA record, even after the hostname gave up', () => {
+    expect(
+      computeUnsubscribeHostnameReconciliation({
+        customHostname: {
+          status: 'moved',
+          ssl: {
+            status: 'pending_validation',
+            validation_errors: [
+              { message: 'CAA record prevents issuance for this hostname' },
+            ],
+          },
+        },
+        previousStatus: UnsubscribeHostnameStatus.PENDING,
+      }),
+    ).toEqual({ status: UnsubscribeHostnameStatus.FAILED, repair: 'RESTART' });
+  });
+
+  it('should ignore a stale CAA error once the certificate is active', () => {
     expect(
       computeUnsubscribeHostnameReconciliation({
         customHostname: {
           status: 'active',
           ssl: {
-            status: 'pending_validation',
-            validation_errors: [
-              { message: 'CAA records block issuance for links.example.com' },
-            ],
+            status: 'active',
+            validation_errors: [{ message: 'CAA record prevents issuance' }],
           },
         },
-        previousStatus: UnsubscribeHostnameStatus.PENDING,
-        isRegistered: true,
-        canRepair: true,
+        previousStatus: UnsubscribeHostnameStatus.FAILED,
       }),
-    ).toEqual({ status: UnsubscribeHostnameStatus.FAILED, action: 'RESTART' });
-  });
-
-  it('should always act on a state the provider gave up on once it can be repaired', () => {
-    const gaveUpCustomHostnames = [
-      { status: 'moved', ssl: { status: 'pending_validation' } },
-      { status: 'deleted', ssl: { status: 'validation_timed_out' } },
-      { status: 'blocked', ssl: { status: 'pending_validation' } },
-      { status: 'active', ssl: { status: 'validation_timed_out' } },
-      { status: 'active', ssl: { status: 'issuance_timed_out' } },
-      { status: 'active', ssl: { status: 'expired' } },
-      undefined,
-    ] as const;
-
-    for (const customHostname of gaveUpCustomHostnames) {
-      for (const previousStatus of [
-        null,
-        UnsubscribeHostnameStatus.PENDING,
-        UnsubscribeHostnameStatus.ACTIVE,
-        UnsubscribeHostnameStatus.FAILED,
-      ]) {
-        const { action } = computeUnsubscribeHostnameReconciliation({
-          customHostname,
-          previousStatus,
-          isRegistered: true,
-          canRepair: true,
-        });
-
-        expect(action).not.toBe('NONE');
-      }
-    }
+    ).toEqual({ status: UnsubscribeHostnameStatus.ACTIVE, repair: 'NONE' });
   });
 });

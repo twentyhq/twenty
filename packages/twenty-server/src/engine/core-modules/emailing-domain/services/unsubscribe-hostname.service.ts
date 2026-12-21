@@ -11,6 +11,7 @@ import {
   DnsManagerException,
   DnsManagerExceptionCode,
 } from 'src/engine/core-modules/dns-manager/exceptions/dns-manager.exception';
+import { isCloudflareNotFoundError } from 'src/engine/core-modules/dns-manager/utils/is-cloudflare-not-found-error.util';
 import { RECIPIENT_LINKS_HOSTNAME_PREFIX } from 'src/engine/core-modules/emailing-domain/constants/recipient-links-hostname-prefix.constant';
 import { UnsubscribeHostnameStatus } from 'src/engine/core-modules/emailing-domain/drivers/types/unsubscribe-hostname-status.type';
 import { type VerificationRecord } from 'src/engine/core-modules/emailing-domain/drivers/types/verifications-record.type';
@@ -18,6 +19,7 @@ import { EmailingDomainEntity } from 'src/engine/core-modules/emailing-domain/em
 import { type UnsubscribeHostnameReconciliation } from 'src/engine/core-modules/emailing-domain/types/unsubscribe-hostname-reconciliation.type';
 import { areCnameRecordsPublished } from 'src/engine/core-modules/emailing-domain/utils/are-cname-records-published.util';
 import { computeUnsubscribeHostnameReconciliation } from 'src/engine/core-modules/emailing-domain/utils/compute-unsubscribe-hostname-reconciliation.util';
+import { getUnsubscribeHostnameRepairCondition } from 'src/engine/core-modules/emailing-domain/utils/get-unsubscribe-hostname-repair-condition.util';
 import { getRegisteredUnsubscribeHostnames } from 'src/engine/core-modules/emailing-domain/utils/get-registered-unsubscribe-hostnames.util';
 import { ExceptionHandlerService } from 'src/engine/core-modules/exception-handler/exception-handler.service';
 import { DnsManagerService } from 'src/engine/core-modules/dns-manager/services/dns-manager.service';
@@ -37,29 +39,6 @@ export class UnsubscribeHostnameService {
     private readonly exceptionHandlerService: ExceptionHandlerService,
   ) {}
 
-  private async registerOrAdoptHostname(hostname: string): Promise<string> {
-    try {
-      const createdHostname =
-        await this.dnsManagerService.registerHostname(hostname);
-
-      return createdHostname.id;
-    } catch (error) {
-      if (
-        error instanceof DnsManagerException &&
-        error.code === DnsManagerExceptionCode.HOSTNAME_ALREADY_REGISTERED
-      ) {
-        const existingHostnameId =
-          await this.dnsManagerService.getHostnameId(hostname);
-
-        if (isNonEmptyString(existingHostnameId)) {
-          return existingHostnameId;
-        }
-      }
-
-      throw error;
-    }
-  }
-
   getHostname(
     emailingDomain: Pick<
       EmailingDomainEntity,
@@ -76,48 +55,145 @@ export class UnsubscribeHostnameService {
     return `${RECIPIENT_LINKS_HOSTNAME_PREFIX}.${emailingDomain.domain}`;
   }
 
-  async reconcile({
+  async planReconciliation({
     emailingDomain,
     customHostname,
     isUserTriggered,
-    isRepairAllowed,
+    isDailyRetryHour,
   }: {
     emailingDomain: EmailingDomainEntity;
     customHostname: CustomHostnameListResponse | undefined;
     isUserTriggered: boolean;
-    isRepairAllowed: boolean;
-  }): Promise<UnsubscribeHostnameReconciliation['action']> {
-    const hostname = this.getHostname(emailingDomain);
-
-    const { status, action } = computeUnsubscribeHostnameReconciliation({
+    isDailyRetryHour: boolean;
+  }): Promise<UnsubscribeHostnameReconciliation> {
+    const reconciliation = computeUnsubscribeHostnameReconciliation({
       customHostname,
       previousStatus: emailingDomain.unsubscribeHostnameStatus,
+    });
+
+    const repairCondition = getUnsubscribeHostnameRepairCondition({
+      reconciliation,
       isRegistered: isNonEmptyString(emailingDomain.unsubscribeHostnameId),
-      canRepair:
-        isUserTriggered ||
-        (await this.areCnameRecordsPublished(hostname, customHostname)),
+      isUserTriggered,
+      isDailyRetryHour,
     });
 
-    const appliedAction = isRepairAllowed ? action : 'NONE';
+    switch (repairCondition) {
+      case 'REPAIR':
+        return reconciliation;
+      case 'SKIP':
+        return { status: reconciliation.status, repair: 'NONE' };
+      case 'REPAIR_IF_DNS_PUBLISHED': {
+        const areRecordsPublished = await this.areCnameRecordsPublished(
+          this.getHostname(emailingDomain),
+          customHostname,
+        );
 
-    let unsubscribeHostnameId = customHostname?.id;
+        if (areRecordsPublished) {
+          return reconciliation;
+        }
 
-    if (appliedAction === 'CREATE') {
-      unsubscribeHostnameId = await this.registerOrAdoptHostname(hostname);
+        return { status: reconciliation.status, repair: 'NONE' };
+      }
     }
+  }
 
-    await this.saveReconciliation({
+  async applyReconciliation({
+    emailingDomain,
+    customHostname,
+    reconciliation,
+  }: {
+    emailingDomain: EmailingDomainEntity;
+    customHostname: CustomHostnameListResponse | undefined;
+    reconciliation: UnsubscribeHostnameReconciliation;
+  }): Promise<void> {
+    const hostname = this.getHostname(emailingDomain);
+
+    await this.saveStatus({
       emailingDomain,
-      status,
+      status: reconciliation.status,
       hostname,
-      unsubscribeHostnameId,
+      unsubscribeHostnameId: customHostname?.id,
     });
 
-    if (appliedAction === 'RESTART' && isDefined(customHostname)) {
-      await this.dnsManagerService.restartHostnameValidation(customHostname.id);
+    if (reconciliation.repair === 'NONE') {
+      return;
     }
 
-    return appliedAction;
+    const unsubscribeHostnameId = await this.repairHostname({
+      hostname,
+      customHostnameId:
+        customHostname?.id ?? emailingDomain.unsubscribeHostnameId,
+    });
+
+    await this.emailingDomainRepository.update(
+      emailingDomain.workspaceId,
+      { id: emailingDomain.id },
+      { unsubscribeHostname: hostname, unsubscribeHostnameId },
+    );
+  }
+
+  // Cloudflare can drop a hostname while we still hold its id, and a deleted
+  // one can still block registering the same name, so fall back step by step.
+  private async repairHostname({
+    hostname,
+    customHostnameId,
+  }: {
+    hostname: string;
+    customHostnameId: string | null | undefined;
+  }): Promise<string> {
+    if (isNonEmptyString(customHostnameId)) {
+      try {
+        await this.dnsManagerService.restartHostnameValidation(
+          customHostnameId,
+        );
+
+        return customHostnameId;
+      } catch (error) {
+        if (!isCloudflareNotFoundError(error)) {
+          throw error;
+        }
+      }
+
+      await this.dnsManagerService
+        .deleteHostname(customHostnameId)
+        .catch((error) => {
+          if (!isCloudflareNotFoundError(error)) {
+            throw error;
+          }
+        });
+    }
+
+    return this.registerOrAdoptHostname(hostname);
+  }
+
+  private async registerOrAdoptHostname(hostname: string): Promise<string> {
+    try {
+      const createdHostname =
+        await this.dnsManagerService.registerHostname(hostname);
+
+      return createdHostname.id;
+    } catch (error) {
+      if (
+        !(error instanceof DnsManagerException) ||
+        error.code !== DnsManagerExceptionCode.HOSTNAME_ALREADY_REGISTERED
+      ) {
+        throw error;
+      }
+
+      const existingHostnameId =
+        await this.dnsManagerService.getHostnameId(hostname);
+
+      if (!isNonEmptyString(existingHostnameId)) {
+        throw error;
+      }
+
+      await this.dnsManagerService.restartHostnameValidation(
+        existingHostnameId,
+      );
+
+      return existingHostnameId;
+    }
   }
 
   private async areCnameRecordsPublished(
@@ -135,7 +211,7 @@ export class UnsubscribeHostnameService {
     ]);
   }
 
-  private async saveReconciliation({
+  private async saveStatus({
     emailingDomain,
     status,
     hostname,
@@ -146,25 +222,24 @@ export class UnsubscribeHostnameService {
     hostname: string;
     unsubscribeHostnameId: string | undefined;
   }): Promise<void> {
+    const isIdUnchanged =
+      !isDefined(unsubscribeHostnameId) ||
+      unsubscribeHostnameId === emailingDomain.unsubscribeHostnameId;
+
+    if (status === emailingDomain.unsubscribeHostnameStatus && isIdUnchanged) {
+      return;
+    }
+
     const update: QueryDeepPartialEntity<EmailingDomainEntity> = {
       unsubscribeHostnameStatus: status,
     };
 
-    if (isDefined(unsubscribeHostnameId)) {
+    if (!isIdUnchanged) {
       update.unsubscribeHostname = hostname;
       update.unsubscribeHostnameId = unsubscribeHostnameId;
     }
 
-    const isUnchanged =
-      status === emailingDomain.unsubscribeHostnameStatus &&
-      (!isDefined(unsubscribeHostnameId) ||
-        unsubscribeHostnameId === emailingDomain.unsubscribeHostnameId);
-
-    if (isUnchanged) {
-      return;
-    }
-
-    // Skips the write when another reconcile changed the row since it was read.
+    // Matching on the status read keeps an hourly sweep from overwriting a fresher click.
     await this.emailingDomainRepository.update(
       emailingDomain.workspaceId,
       {
@@ -221,13 +296,21 @@ export class UnsubscribeHostnameService {
         return;
       }
 
-      await this.reconcile({
+      const customHostname = await this.dnsManagerService.findHostname(
+        this.getHostname(emailingDomain),
+      );
+
+      const reconciliation = await this.planReconciliation({
         emailingDomain,
-        customHostname: await this.dnsManagerService.findHostname(
-          this.getHostname(emailingDomain),
-        ),
+        customHostname,
         isUserTriggered: true,
-        isRepairAllowed: true,
+        isDailyRetryHour: false,
+      });
+
+      await this.applyReconciliation({
+        emailingDomain,
+        customHostname,
+        reconciliation,
       });
     } catch (error) {
       this.exceptionHandlerService.captureExceptions([error], {
@@ -271,7 +354,16 @@ export class UnsubscribeHostnameService {
         );
 
       if (!isDefined(hostnameWithRecords)) {
-        return [];
+        const cnameRecords = this.dnsManagerService.getCnameRecords({
+          hostname: emailingDomain.unsubscribeHostname,
+        });
+
+        return [cnameRecords.redirection, cnameRecords.ssl].map((record) => ({
+          type: 'CNAME' as const,
+          key: record.key,
+          value: record.value,
+          status: 'pending',
+        }));
       }
 
       return hostnameWithRecords.records.map((record) => ({
