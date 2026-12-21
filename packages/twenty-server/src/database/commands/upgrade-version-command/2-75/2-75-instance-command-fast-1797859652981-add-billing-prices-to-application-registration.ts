@@ -9,14 +9,6 @@ export class AddBillingPricesToApplicationRegistrationFastInstanceCommand implem
     await queryRunner.query(
       'ALTER TABLE "core"."applicationRegistration" ADD "billingPrices" jsonb',
     );
-    await queryRunner.query(
-      `UPDATE "core"."applicationRegistration"
-       SET "billingPrices" = COALESCE(
-         NULLIF("manifest" #> '{application,billing,prices}', 'null'::jsonb),
-         '[]'::jsonb
-       )
-       WHERE "manifest" IS NOT NULL`,
-    );
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {
