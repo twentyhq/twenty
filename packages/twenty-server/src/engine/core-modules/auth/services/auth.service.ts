@@ -930,7 +930,9 @@ export class AuthService {
       pathname: AppPath.Verify,
       searchParams: {
         loginToken,
-        ...(billingCheckoutSessionState ? { billingCheckoutSessionState } : {}),
+        ...(billingCheckoutSessionState
+          ? { billingCheckoutSession: billingCheckoutSessionState }
+          : {}),
         ...(isNonEmptyString(returnToPath) && returnToPath.startsWith('/')
           ? { returnToPath }
           : {}),

@@ -1,8 +1,13 @@
 import { useAuth } from '@/auth/hooks/useAuth';
 import { useSignInWithGoogle } from '@/auth/sign-in-up/hooks/useSignInWithGoogle';
+import { billingCheckoutSessionState } from '@/auth/states/billingCheckoutSessionState';
 import { BILLING_CHECKOUT_SESSION_DEFAULT_VALUE } from '@/settings/billing/constants/BillingCheckoutSessionDefaultValue';
 import { renderHook } from '@testing-library/react';
 import { useParams, useSearchParams } from 'react-router-dom';
+import {
+  BillingPlanKey,
+  SubscriptionInterval,
+} from '~/generated-metadata/graphql';
 import { getJestMetadataAndApolloMocksWrapper } from '~/testing/jest/getJestMetadataAndApolloMocksWrapper';
 
 jest.mock('react-router-dom', () => ({
@@ -72,6 +77,39 @@ describe('useSignInWithGoogle', () => {
       workspaceInviteHash: 'testHash',
       workspacePersonalInviteToken: undefined,
       billingCheckoutSession: BILLING_CHECKOUT_SESSION_DEFAULT_VALUE,
+    });
+  });
+
+  it('should forward the plan chosen before signing in', () => {
+    const signInWithGoogleMock = jest.fn();
+    const billingCheckoutSession = {
+      plan: BillingPlanKey.ORGANIZATION_V2,
+      interval: SubscriptionInterval.Year,
+      requirePaymentMethod: true,
+    };
+
+    (useParams as jest.Mock).mockReturnValue({});
+    (useSearchParams as jest.Mock).mockReturnValue([new URLSearchParams()]);
+    (useAuth as jest.Mock).mockReturnValue({
+      signInWithGoogle: signInWithGoogleMock,
+    });
+
+    const { result } = renderHook(() => useSignInWithGoogle(), {
+      wrapper: getJestMetadataAndApolloMocksWrapper({
+        apolloMocks: [],
+        onInitializeJotaiStore: (store) =>
+          store.set(billingCheckoutSessionState.atom, billingCheckoutSession),
+      }),
+    });
+    result.current.signInWithGoogle({
+      action: 'create-new-workspace',
+    });
+
+    expect(signInWithGoogleMock).toHaveBeenCalledWith({
+      action: 'create-new-workspace',
+      workspaceInviteHash: undefined,
+      workspacePersonalInviteToken: undefined,
+      billingCheckoutSession,
     });
   });
 });
