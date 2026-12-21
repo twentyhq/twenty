@@ -22,6 +22,7 @@ const COLLECTION_BY_MUTATION: Record<string, string> = {
   updatePerson: 'people',
   updatePeople: 'people',
   updateCompany: 'companies',
+  updateCompanies: 'companies',
 };
 
 const isFakeRecord = (value: unknown): value is FakeRecord =>
@@ -107,6 +108,17 @@ const matchesCondition = ({
     }
   });
 
+const hasDeletedAtFilter = (filter: unknown): boolean =>
+  isJsonRecord(filter) &&
+  (isDefined(filter.deletedAt) ||
+    ['and', 'or', 'not'].some((key) => {
+      const parts = filter[key];
+
+      return isArray(parts)
+        ? parts.some(hasDeletedAtFilter)
+        : hasDeletedAtFilter(parts);
+    }));
+
 // Like Twenty's core API: trashed records only match a filter on deletedAt
 const matchesFilter = ({
   record,
@@ -115,8 +127,7 @@ const matchesFilter = ({
   record: FakeRecord;
   filter: unknown;
 }): boolean =>
-  (isJsonRecord(filter) && isDefined(filter.deletedAt)) ===
-    isDefined(record.deletedAt) &&
+  (hasDeletedAtFilter(filter) || !isDefined(record.deletedAt)) &&
   (!isDefined(filter) ||
     matchesCondition({ value: record, condition: filter }));
 

@@ -3,9 +3,10 @@ import { isDefined } from 'twenty-sdk/utils';
 
 import { ALLO_CONNECTION_PROVIDER_NAME } from 'src/constants/allo-connection-provider-name.constant';
 
-type FakeConnectionState =
+type FakeConnectionState = { externalAccountId: string | null } & (
   | { status: 'connected'; accessToken: string }
-  | { status: 'unreadable'; error: Error };
+  | { status: 'unreadable'; error: Error }
+);
 
 const CLAIMING_WORKSPACE_ID = '3f1c9a52-7b64-4e0d-9c1a-2d5e8f7a6b40';
 
@@ -50,11 +51,27 @@ export const fakeLogicFunctionSdk = {
   breakAuthFailureReporting: (error: Error) => {
     authFailureReporting.failure = error;
   },
-  setConnection: ({ id, accessToken }: { id: string; accessToken: string }) => {
-    connections.set(id, { status: 'connected', accessToken });
+  setConnection: ({
+    id,
+    accessToken,
+    externalAccountId = null,
+  }: {
+    id: string;
+    accessToken: string;
+    externalAccountId?: string | null;
+  }) => {
+    connections.set(id, {
+      status: 'connected',
+      accessToken,
+      externalAccountId,
+    });
   },
   breakConnection: ({ id, error }: { id: string; error: Error }) => {
-    connections.set(id, { status: 'unreadable', error });
+    connections.set(id, {
+      status: 'unreadable',
+      error,
+      externalAccountId: null,
+    });
   },
   breakKv: ({
     operation,
@@ -123,7 +140,12 @@ export const fakeLogicFunctionSdk = {
     },
     listConnections: async ({ providerName }: { providerName?: string }) =>
       providerName === ALLO_CONNECTION_PROVIDER_NAME
-        ? [...connections.keys()].map((id) => ({ id, providerName }))
+        ? [...connections.entries()].map(([id, { externalAccountId }]) => ({
+            id,
+            providerName,
+            name: `Allo ${id}`,
+            externalAccountId,
+          }))
         : [],
     reportConnectionAuthFailure: async (report: {
       connectionId: string;

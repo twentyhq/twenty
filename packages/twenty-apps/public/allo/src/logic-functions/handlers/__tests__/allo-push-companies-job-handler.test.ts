@@ -150,6 +150,27 @@ describe('alloPushCompaniesJobHandler', () => {
     );
   });
 
+  it('should keep an Allo company saved meanwhile when the old one was deleted in Allo', async () => {
+    failCompanyUpdates({ alloCompanyId: 'com-1', status: 404 });
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    twenty.fake.runBeforeNextMutation({
+      mutationName: 'updateCompanies',
+      run: () =>
+        twenty.fake.seed({
+          collection: 'companies',
+          records: [
+            { id: 'company-1', alloCompanyId: 'com-new', name: 'Acme Inc' },
+          ],
+        }),
+    });
+
+    await runJob({ companyIds: ['company-1'] });
+
+    expect(twenty.fake.list('companies')).toContainEqual(
+      expect.objectContaining({ id: 'company-1', alloCompanyId: 'com-new' }),
+    );
+  });
+
   it('should skip companies deleted in Twenty or left without a name', async () => {
     twenty.fake.seed({
       collection: 'companies',

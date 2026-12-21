@@ -32,11 +32,9 @@ import { isAlloRecordRefusedError } from 'src/logic-functions/utils/is-allo-reco
 import { isPermanentAlloError } from 'src/logic-functions/utils/is-permanent-allo-error.util';
 import { toErrorMessage } from 'src/logic-functions/utils/to-error-message.util';
 
-type SavedCompany = PushableCompanyRecord & { alloCompanyId?: string | null };
-
 type PersonWithCompany = PushablePersonRecord & {
   alloContactId?: string | null;
-  company?: SavedCompany | null;
+  company?: PushableCompanyRecord | null;
 };
 
 type AlloPushPeopleJobResult =

@@ -2,7 +2,18 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { alloIdentifyAccountHandler } from 'src/logic-functions/handlers/allo-identify-account-handler';
 import { createFakeAllo } from 'src/logic-functions/services/__tests__/create-fake-allo';
+import { fakeLogicFunctionSdk } from 'src/logic-functions/services/__tests__/fake-logic-function-sdk';
 import { AlloConnectionRefusedError } from 'src/logic-functions/types/allo-connection-refused-error';
+
+vi.mock('twenty-sdk/logic-function', async (importOriginal) => {
+  const { fakeLogicFunctionSdk: fakeSdk } =
+    await import('src/logic-functions/services/__tests__/fake-logic-function-sdk');
+
+  return {
+    ...(await importOriginal<Record<string, unknown>>()),
+    ...fakeSdk.module,
+  };
+});
 
 const API_KEY = 'ak_live_test_key';
 const SERVER_ROUTES_URL_VARIABLE = 'TWENTY_SERVER_ROUTES_URL';
@@ -25,6 +36,7 @@ const runIdentifyHandlerOrThrow = (accessToken: string = API_KEY) =>
 
 describe('alloIdentifyAccountHandler', () => {
   beforeEach(() => {
+    fakeLogicFunctionSdk.reset();
     allo.fake = createFakeAllo();
     vi.stubGlobal('fetch', vi.fn(allo.fake.fetch));
     vi.stubEnv(
@@ -66,6 +78,40 @@ describe('alloIdentifyAccountHandler', () => {
     });
 
     await expect(runIdentifyHandlerOrThrow()).resolves.toEqual(expected);
+  });
+
+  it('should refuse a key of another Allo team than the connected one', async () => {
+    fakeLogicFunctionSdk.setConnection({
+      id: 'connection-1',
+      accessToken: 'ak_live_other_key',
+      externalAccountId: 'team-2',
+    });
+    allo.fake.addApiKey({
+      apiKey: API_KEY,
+      scopes: [READ_ONLY_SCOPE, 'WEBHOOKS_READ_WRITE', ...CRM_SCOPES],
+      team: { id: TEAM_ID, name: TEAM_NAME },
+    });
+
+    await expect(runIdentifyHandlerOrThrow()).rejects.toThrow(
+      'This workspace is already connected to another Allo team (Allo connection-1). Remove that connection first, or paste a key of the same team.',
+    );
+  });
+
+  it('should accept another key of the Allo team already connected', async () => {
+    fakeLogicFunctionSdk.setConnection({
+      id: 'connection-1',
+      accessToken: 'ak_live_other_key',
+      externalAccountId: TEAM_ID,
+    });
+    allo.fake.addApiKey({
+      apiKey: API_KEY,
+      scopes: [READ_ONLY_SCOPE, 'WEBHOOKS_READ_WRITE', ...CRM_SCOPES],
+      team: { id: TEAM_ID, name: TEAM_NAME },
+    });
+
+    await expect(runIdentifyHandlerOrThrow()).resolves.toEqual(
+      expect.objectContaining({ externalAccountId: TEAM_ID }),
+    );
   });
 
   it('should ask for a key when none was pasted', async () => {

@@ -23,8 +23,6 @@ import { isAlloKeyRejectedError } from 'src/logic-functions/utils/is-allo-key-re
 import { isAlloRecordRefusedError } from 'src/logic-functions/utils/is-allo-record-refused-error.util';
 import { toErrorMessage } from 'src/logic-functions/utils/to-error-message.util';
 
-type SavedCompany = PushableCompanyRecord & { alloCompanyId?: string | null };
-
 type KnownCompany = PushableCompanyRecord & { alloCompanyId: string };
 
 type AlloPushCompaniesJobResult =
@@ -70,8 +68,8 @@ const readKnownCompaniesOrThrow = async (
   }
 
   return companies.edges
-    .map((edge: { node: SavedCompany }) => edge.node)
-    .filter((company: SavedCompany): company is KnownCompany =>
+    .map((edge: { node: PushableCompanyRecord }) => edge.node)
+    .filter((company: PushableCompanyRecord): company is KnownCompany =>
       isNonEmptyString(company.alloCompanyId),
     );
 };

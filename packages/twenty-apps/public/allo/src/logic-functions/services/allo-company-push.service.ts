@@ -16,7 +16,7 @@ const saveAlloCompanyIdOrThrow = ({
   alloCompanyId,
 }: {
   companyId: string;
-  alloCompanyId: string | null;
+  alloCompanyId: string;
 }) =>
   new CoreApiClient().mutation({
     updateCompany: {
@@ -25,6 +25,25 @@ const saveAlloCompanyIdOrThrow = ({
     },
   });
 
+// Only while it still holds the deleted id, so an id a person push just saved stays
+const forgetAlloCompanyIdOrThrow = ({
+  companyId,
+  alloCompanyId,
+}: {
+  companyId: string;
+  alloCompanyId: string;
+}) =>
+  new CoreApiClient().mutation({
+    updateCompanies: {
+      __args: {
+        filter: { id: { eq: companyId }, alloCompanyId: { eq: alloCompanyId } },
+        data: { alloCompanyId: null },
+      },
+      id: true,
+    },
+  });
+
+// Trashed companies keep their Allo company, so restoring one doesn't leave two companies on it
 const isAlloCompanySavedForAnotherCompanyOrThrow = async ({
   companyId,
   alloCompanyId,
@@ -38,6 +57,10 @@ const isAlloCompanySavedForAnotherCompanyOrThrow = async ({
         filter: {
           alloCompanyId: { eq: alloCompanyId },
           id: { neq: companyId },
+          or: [
+            { deletedAt: { is: 'NULL' } },
+            { deletedAt: { is: 'NOT_NULL' } },
+          ],
         },
         first: 1,
       },
@@ -55,21 +78,29 @@ const isAlloCompanySavedForAnotherCompanyOrThrow = async ({
 };
 
 export class AlloCompanyPushService {
+  // A job reads its people before sending any, so a company created for one of them is only known here
+  private readonly alloCompanyIdByCompanyId = new Map<string, string>();
+
   constructor(private readonly alloApiService: AlloApiService) {}
 
   async findOrCreateAlloCompanyIdOrThrow({
     companyId,
-    alloCompanyId: savedAlloCompanyId,
+    alloCompanyId: readAlloCompanyId,
     company,
   }: {
     companyId: string;
     alloCompanyId: string | null;
     company: AlloCompany;
   }): Promise<string> {
+    const savedAlloCompanyId =
+      this.alloCompanyIdByCompanyId.get(companyId) ?? readAlloCompanyId;
+
     if (
       isNonEmptyString(savedAlloCompanyId) &&
       (await this.alloApiService.hasCompanyOrThrow(savedAlloCompanyId))
     ) {
+      this.alloCompanyIdByCompanyId.set(companyId, savedAlloCompanyId);
+
       return savedAlloCompanyId;
     }
 
@@ -80,6 +111,7 @@ export class AlloCompanyPushService {
       })) ?? (await this.alloApiService.createCompanyOrThrow(company));
 
     await saveAlloCompanyIdOrThrow({ companyId, alloCompanyId });
+    this.alloCompanyIdByCompanyId.set(companyId, alloCompanyId);
 
     return alloCompanyId;
   }
@@ -105,7 +137,7 @@ export class AlloCompanyPushService {
         throw error;
       }
 
-      await saveAlloCompanyIdOrThrow({ companyId, alloCompanyId: null });
+      await forgetAlloCompanyIdOrThrow({ companyId, alloCompanyId });
 
       return 'not-in-allo';
     }

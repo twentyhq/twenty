@@ -18,17 +18,39 @@ type AlloPersonPush = {
   person: AlloPerson;
 };
 
-const isAlloContactSavedForAnotherPersonOrThrow = async ({
+const saveAlloContactIdOrThrow = ({
   personId,
-  alloPersonId,
+  alloContactId,
 }: {
   personId: string;
-  alloPersonId: string;
+  alloContactId: string;
+}) =>
+  new CoreApiClient().mutation({
+    updatePerson: {
+      __args: { id: personId, data: { alloContactId } },
+      id: true,
+    },
+  });
+
+// Trashed people keep their contact, so restoring one doesn't leave two people on it
+const isAlloContactSavedForAnotherPersonOrThrow = async ({
+  personId,
+  alloContactId,
+}: {
+  personId: string;
+  alloContactId: string;
 }): Promise<boolean> => {
   const { people } = await new CoreApiClient().query({
     people: {
       __args: {
-        filter: { alloContactId: { eq: alloPersonId }, id: { neq: personId } },
+        filter: {
+          alloContactId: { eq: alloContactId },
+          id: { neq: personId },
+          or: [
+            { deletedAt: { is: 'NULL' } },
+            { deletedAt: { is: 'NOT_NULL' } },
+          ],
+        },
         first: 1,
       },
       edges: { node: { id: true } },
@@ -70,12 +92,7 @@ export class AlloPersonPushService {
       person,
     });
 
-    await new CoreApiClient().mutation({
-      updatePerson: {
-        __args: { id: personId, data: { alloContactId: alloPersonId } },
-        id: true,
-      },
-    });
+    await saveAlloContactIdOrThrow({ personId, alloContactId: alloPersonId });
 
     return outcome;
   }
@@ -110,7 +127,7 @@ export class AlloPersonPushService {
         !isNonEmptyString(alloPersonId) ||
         (await isAlloContactSavedForAnotherPersonOrThrow({
           personId,
-          alloPersonId,
+          alloContactId: alloPersonId,
         }))
       ) {
         continue;

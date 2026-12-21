@@ -34,5 +34,6 @@
   (a website cleared in Twenty stays in Allo). Each contact gets a Twenty
   field with the link to the person in Twenty, except on Allo accounts still
   on Allo's older contact model. People and companies keep the id of their
-  Allo contact or company in a read-only Allo field.
+  Allo contact or company in a read-only Allo field, so a workspace connects
+  to one Allo team.
   The Allo key needs the CRM_READ and CRM_WRITE scopes for this.

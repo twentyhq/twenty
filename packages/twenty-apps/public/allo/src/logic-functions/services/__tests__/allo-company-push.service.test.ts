@@ -110,6 +110,37 @@ describe('AlloCompanyPushService', () => {
     await expect(findOrCreateAlloCompanyId()).resolves.toBe('com-created-2');
   });
 
+  it('should not reuse the company of a company in the trash', async () => {
+    allo.fake.addCompanies([{ id: 'com-taken', name: 'Acme' }]);
+    twenty.fake.seed({
+      collection: 'companies',
+      records: [
+        {
+          id: 'company-2',
+          alloCompanyId: 'com-taken',
+          deletedAt: '2026-12-21T10:00:00.000Z',
+        },
+      ],
+    });
+
+    await expect(findOrCreateAlloCompanyId()).resolves.toBe('com-created-2');
+  });
+
+  it('should reuse the company it created when saving its id failed', async () => {
+    twenty.fake.runBeforeNextMutation({
+      mutationName: 'updateCompany',
+      run: () => {
+        throw new Error('Twenty is unavailable');
+      },
+    });
+
+    await expect(findOrCreateAlloCompanyId()).rejects.toThrow(
+      'Twenty is unavailable',
+    );
+    await expect(findOrCreateAlloCompanyId()).resolves.toBe('com-created-1');
+    expect(allo.fake.listCompanies()).toHaveLength(1);
+  });
+
   it('should refuse a company search result without a name', async () => {
     allo.fake.answer({
       method: 'POST',

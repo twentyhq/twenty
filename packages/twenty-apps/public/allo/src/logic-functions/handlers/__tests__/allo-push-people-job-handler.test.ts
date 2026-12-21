@@ -304,6 +304,33 @@ describe('alloPushPeopleJobHandler', () => {
     expect(allo.fake.listPeople()).toEqual([]);
   });
 
+  it('should file people on the company created for the first of them, even before Allo can find it', async () => {
+    const company = { id: 'company-1', name: 'Acme' };
+
+    twenty.fake.seed({
+      collection: 'people',
+      records: [
+        { ...buildPerson(1), company },
+        { ...buildPerson(2), company },
+      ],
+    });
+    allo.fake.answer({
+      method: 'POST',
+      path: '/v2/api/crm/companies/search',
+      respond: () => Response.json({ data: [] }),
+    });
+
+    await runJob();
+
+    expect(allo.fake.listCompanies()).toEqual([
+      expect.objectContaining({ id: 'com-created-1', name: 'Acme' }),
+    ]);
+    expect(allo.fake.listPeople()).toEqual([
+      expect.objectContaining({ company_id: 'com-created-1' }),
+      expect.objectContaining({ company_id: 'com-created-1' }),
+    ]);
+  });
+
   it('should file people on their Allo company, creating it once', async () => {
     const company = {
       id: 'company-1',

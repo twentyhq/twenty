@@ -2,9 +2,11 @@ import { isNonEmptyArray, isNonEmptyString } from '@sniptt/guards';
 import {
   type IdentifyAccountPayload,
   type IdentifyAccountResult,
+  listConnections,
 } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
+import { ALLO_CONNECTION_PROVIDER_NAME } from 'src/constants/allo-connection-provider-name.constant';
 import { AlloApiService } from 'src/logic-functions/services/allo-api.service';
 import { AlloConnectionRefusedError } from 'src/logic-functions/types/allo-connection-refused-error';
 import { getAlloWebhookRouteUrlOrThrow } from 'src/logic-functions/utils/get-allo-webhook-route-url.util';
@@ -35,6 +37,28 @@ const assertAlloCanReachTwentyOrThrow = (): void => {
   if (protocol !== 'https:') {
     throw new AlloConnectionRefusedError({
       message: `Allo only sends webhooks over HTTPS, and this Twenty server is reached at ${origin}. Serve Twenty over HTTPS, then connect Allo again.`,
+    });
+  }
+};
+
+// People and companies hold one Allo id each, which only one Allo team can fill
+const assertNoOtherAlloTeamConnectedOrThrow = async (
+  teamId: string | null,
+): Promise<void> => {
+  const connections = await listConnections({
+    providerName: ALLO_CONNECTION_PROVIDER_NAME,
+  }).catch((error: unknown) => {
+    throw new AlloConnectionRefusedError({
+      message: `Could not check the Allo connections of this workspace (${toErrorMessage(error)}). Try again in a moment.`,
+    });
+  });
+  const otherTeamConnection = connections.find(
+    ({ externalAccountId }) => externalAccountId !== teamId,
+  );
+
+  if (isDefined(otherTeamConnection)) {
+    throw new AlloConnectionRefusedError({
+      message: `This workspace is already connected to another Allo team (${otherTeamConnection.name}). Remove that connection first, or paste a key of the same team.`,
     });
   }
 };
@@ -76,6 +100,8 @@ export const alloIdentifyAccountHandler = async ({
   }
 
   const { team } = apiKeyInfo;
+
+  await assertNoOtherAlloTeamConnectedOrThrow(team?.id ?? null);
 
   if (!isDefined(team)) {
     return { externalAccountId: null };

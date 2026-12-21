@@ -127,6 +127,42 @@ describe('AlloPersonPushService', () => {
     expect(savedAlloContactId()).toBe('per-created-1');
   });
 
+  it('should not take over the Allo person of a person in the trash', async () => {
+    allo.fake.addPeople([
+      { id: 'per-switchboard', name: 'Reception', numbers: [PHONE_NUMBER] },
+    ]);
+    twenty.fake.seed({
+      collection: 'people',
+      records: [
+        {
+          id: 'person-reception',
+          alloContactId: 'per-switchboard',
+          deletedAt: '2026-12-21T10:00:00.000Z',
+        },
+      ],
+    });
+
+    await expect(pushPerson()).resolves.toBe('created');
+    expect(savedAlloContactId()).toBe('per-created-1');
+  });
+
+  it('should take over the Allo person it created when saving its id failed', async () => {
+    twenty.fake.runBeforeNextMutation({
+      mutationName: 'updatePerson',
+      run: () => {
+        throw new Error('Twenty is unavailable');
+      },
+    });
+
+    await expect(pushPerson()).rejects.toThrow('Twenty is unavailable');
+    await expect(pushPerson()).resolves.toBe('adopted');
+
+    expect(allo.fake.listPeople()).toEqual([
+      expect.objectContaining({ id: 'per-created-1' }),
+    ]);
+    expect(savedAlloContactId()).toBe('per-created-1');
+  });
+
   it('should leave other conflicts to the caller', async () => {
     allo.fake.answer({
       method: 'POST',
