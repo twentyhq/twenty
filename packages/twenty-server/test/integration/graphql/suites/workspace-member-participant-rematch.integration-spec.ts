@@ -222,65 +222,72 @@ describe('participant rematching on workspace member changes', () => {
     await expectLinks({ currentEmail: null });
   });
 
-  it('clears an ambiguous alias and restores the remaining member on disconnect', async () => {
-    const accounts = getAppProviderByClassName<ConnectedAccountMetadataService>(
-      'ConnectedAccountMetadataService',
-    );
-    const workspaceId = SEED_APPLE_WORKSPACE_ID;
+  it.each([
+    { provider: ConnectedAccountProvider.MICROSOFT, scope: 'USER' },
+    { provider: ConnectedAccountProvider.EMAIL_GROUP, scope: 'WORKSPACE' },
+  ] as const)(
+    'clears an alias claimed by $provider and restores it on disconnect',
+    async ({ provider, scope }) => {
+      const accounts =
+        getAppProviderByClassName<ConnectedAccountMetadataService>(
+          'ConnectedAccountMetadataService',
+        );
+      const workspaceId = SEED_APPLE_WORKSPACE_ID;
 
-    await accounts.create({
-      id: firstAccountId,
-      workspaceId,
-      userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JANE,
-      provider: ConnectedAccountProvider.GOOGLE,
-      handle: `jane-${randomUUID()}@gmail.com`,
-      memberEmailAliases: [firstEmail],
-    });
-    await expectLinks({
-      currentEmail: firstEmail,
-      expectedMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
-    });
-
-    await accounts.create({
-      id: secondAccountId,
-      workspaceId,
-      userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.TIM,
-      provider: ConnectedAccountProvider.MICROSOFT,
-      handle: firstEmail,
-    });
-    await expectLinks({
-      currentEmail: null,
-      expectedMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
-    });
-
-    await accounts.disconnect({ id: secondAccountId, workspaceId });
-    await expectLinks({
-      currentEmail: firstEmail,
-      expectedMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
-    });
-
-    // Deleting an account also removes orphaned messages and calendar events.
-    await inWorkspace(async () => {
-      await repository('messageChannelMessageAssociation').insert(
-        [messageId, ...earlierMessageIds].map((id) => ({
-          messageId: id,
-          messageChannelId: MESSAGE_CHANNEL_DATA_SEED_IDS.TIM,
-          messageExternalId: id,
-        })),
-      );
-      await repository('calendarChannelEventAssociation').insert({
-        calendarEventId,
-        calendarChannelId: CALENDAR_CHANNEL_DATA_SEED_IDS.TIM,
-        eventExternalId: calendarEventId,
+      await accounts.create({
+        id: firstAccountId,
+        workspaceId,
+        userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JANE,
+        provider: ConnectedAccountProvider.GOOGLE,
+        handle: `jane-${randomUUID()}@gmail.com`,
+        memberEmailAliases: [firstEmail],
       });
-    });
+      await expectLinks({
+        currentEmail: firstEmail,
+        expectedMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
+      });
 
-    await accounts.delete({ id: firstAccountId, workspaceId });
-    await expectLinks({
-      currentEmail: null,
-      expectedMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
-    });
-  });
+      await accounts.create({
+        id: secondAccountId,
+        workspaceId,
+        userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.TIM,
+        provider,
+        scope,
+        handle: firstEmail,
+      });
+      await expectLinks({
+        currentEmail: null,
+        expectedMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
+      });
+
+      await accounts.disconnect({ id: secondAccountId, workspaceId });
+      await expectLinks({
+        currentEmail: firstEmail,
+        expectedMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
+      });
+
+      await inWorkspace(async () => {
+        await repository('messageChannelMessageAssociation').insert(
+          [messageId, ...earlierMessageIds].map((id) => ({
+            messageId: id,
+            messageChannelId: MESSAGE_CHANNEL_DATA_SEED_IDS.TIM,
+            messageExternalId: id,
+          })),
+        );
+        await repository('calendarChannelEventAssociation').insert({
+          calendarEventId,
+          calendarChannelId: CALENDAR_CHANNEL_DATA_SEED_IDS.TIM,
+          eventExternalId: calendarEventId,
+        });
+      });
+
+      await accounts.delete({ id: firstAccountId, workspaceId });
+      await expectLinks({
+        currentEmail: null,
+        expectedMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
+      });
+    },
+  );
 
   it('ignores archived, IMAP and workspace-scoped accounts on a member rematch', async () => {
     const account = {

@@ -1,6 +1,6 @@
 import { Scope } from '@nestjs/common';
 
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import { Process } from 'src/engine/core-modules/message-queue/decorators/process.decorator';
 import { Processor } from 'src/engine/core-modules/message-queue/decorators/processor.decorator';
@@ -72,8 +72,8 @@ export class MessageParticipantMatchParticipantJob {
     }
 
     if (
-      participantMatching.workspaceMemberIds.length > 0 ||
-      (participantMatching.workspaceMemberEmails?.length ?? 0) > 0
+      isNonEmptyArray(participantMatching.workspaceMemberIds) ||
+      isNonEmptyArray(participantMatching.workspaceMemberEmails)
     ) {
       await this.matchParticipantService.matchParticipantsForWorkspaceMembers({
         participantMatching,

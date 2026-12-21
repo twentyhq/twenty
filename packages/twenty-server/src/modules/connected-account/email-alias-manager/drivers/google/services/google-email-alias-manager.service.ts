@@ -41,8 +41,7 @@ export class GoogleEmailAliasManagerService {
       memberEmailAliases: aliases
         .filter(
           (alias) =>
-            alias.verificationStatus === 'accepted' &&
-            alias.treatAsAlias === true,
+            alias.verificationStatus === 'accepted' && alias.treatAsAlias,
         )
         .map((alias) => alias.sendAsEmail?.toLowerCase())
         .filter(isNonEmptyString),

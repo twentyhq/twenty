@@ -1,6 +1,7 @@
 import { Scope } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
+import { isNonEmptyArray } from 'twenty-shared/utils';
 import { Repository } from 'typeorm';
 
 import { Process } from 'src/engine/core-modules/message-queue/decorators/process.decorator';
@@ -55,8 +56,8 @@ export class CalendarEventParticipantMatchParticipantJob {
     }
 
     if (
-      participantMatching.workspaceMemberIds.length > 0 ||
-      (participantMatching.workspaceMemberEmails?.length ?? 0) > 0
+      isNonEmptyArray(participantMatching.workspaceMemberIds) ||
+      isNonEmptyArray(participantMatching.workspaceMemberEmails)
     ) {
       await this.matchParticipantService.matchParticipantsForWorkspaceMembers({
         objectMetadataName: 'calendarEventParticipant',

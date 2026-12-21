@@ -1,11 +1,10 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
-import { ConnectedAccountProvider } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
-import { In, IsNull, Repository } from 'typeorm';
+import { Repository } from 'typeorm';
 
-import { MEMBER_EMAIL_PROVIDERS } from 'src/engine/metadata-modules/connected-account/constants/member-email-providers.constant';
+import { buildMemberEmailAccountWhere } from 'src/engine/metadata-modules/connected-account/utils/build-member-email-account-where.util';
 import { ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { buildWorkspaceMemberIdByHandle } from 'src/modules/match-participant/utils/build-workspace-member-id-by-handle.util';
@@ -24,20 +23,7 @@ export class WorkspaceMemberHandleService {
         'flatWorkspaceMemberMaps',
       ]),
       this.connectedAccountRepository.find({
-        where: [
-          {
-            workspaceId,
-            archivedAt: IsNull(),
-            scope: 'USER',
-            provider: In(MEMBER_EMAIL_PROVIDERS),
-          },
-          // An explicit shared inbox can also appear in someone's send-as list.
-          {
-            workspaceId,
-            archivedAt: IsNull(),
-            provider: ConnectedAccountProvider.EMAIL_GROUP,
-          },
-        ],
+        where: buildMemberEmailAccountWhere(workspaceId),
         select: {
           userWorkspaceId: true,
           handle: true,

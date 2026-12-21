@@ -24,7 +24,7 @@ import { AppOAuthRevokeService } from 'src/engine/core-modules/application/conne
 import { CALENDAR_CHANNEL_DELETED_EVENT } from 'src/engine/metadata-modules/calendar-channel/constants/calendar-channel-deleted.constant';
 import { CalendarChannelEntity } from 'src/engine/metadata-modules/calendar-channel/entities/calendar-channel.entity';
 import { type CalendarChannelDeletedEvent } from 'src/engine/metadata-modules/calendar-channel/types/calendar-channel-deleted.type';
-import { MEMBER_EMAIL_PROVIDERS } from 'src/engine/metadata-modules/connected-account/constants/member-email-providers.constant';
+import { isMemberEmailAccount } from 'src/engine/metadata-modules/connected-account/utils/is-member-email-account.util';
 import { CONNECTED_ACCOUNT_MEMBER_EMAILS_CHANGED_EVENT } from 'src/engine/metadata-modules/connected-account/constants/connected-account-member-emails-changed.constant';
 import { type ConnectedAccountMemberEmailsChangedEvent } from 'src/engine/metadata-modules/connected-account/types/connected-account-member-emails-changed.type';
 import { CONNECTED_ACCOUNT_DELETED_EVENT } from 'src/engine/metadata-modules/connected-account/constants/connected-account-deleted.constant';
@@ -777,12 +777,7 @@ export class ConnectedAccountMetadataService {
 
   private emitMemberEmailsChanged(connectedAccounts: ConnectedAccountEntity[]) {
     const events = connectedAccounts
-      .filter(
-        ({ archivedAt, provider, scope }) =>
-          !isDefined(archivedAt) &&
-          (provider === ConnectedAccountProvider.EMAIL_GROUP ||
-            (scope === 'USER' && MEMBER_EMAIL_PROVIDERS.includes(provider))),
-      )
+      .filter(isMemberEmailAccount)
       .map(({ handle, memberEmailAliases }) => ({
         emails: [handle, ...(memberEmailAliases ?? [])],
       }));

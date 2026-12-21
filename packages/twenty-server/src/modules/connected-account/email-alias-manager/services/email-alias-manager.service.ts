@@ -2,16 +2,12 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
 import { ConnectedAccountProvider } from 'twenty-shared/types';
-import {
-  assertUnreachable,
-  haveSameValues,
-  isDefined,
-} from 'twenty-shared/utils';
+import { assertUnreachable, haveSameValues } from 'twenty-shared/utils';
 import { Repository } from 'typeorm';
 
 import { CONNECTED_ACCOUNT_MEMBER_EMAILS_CHANGED_EVENT } from 'src/engine/metadata-modules/connected-account/constants/connected-account-member-emails-changed.constant';
 import { type ConnectedAccountMemberEmailsChangedEvent } from 'src/engine/metadata-modules/connected-account/types/connected-account-member-emails-changed.type';
-import { MEMBER_EMAIL_PROVIDERS } from 'src/engine/metadata-modules/connected-account/constants/member-email-providers.constant';
+import { isMemberEmailAccount } from 'src/engine/metadata-modules/connected-account/utils/is-member-email-account.util';
 import { WorkspaceEventEmitter } from 'src/engine/workspace-event-emitter/workspace-event-emitter';
 import { ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
 import { MessageChannelEntity } from 'src/engine/metadata-modules/message-channel/entities/message-channel.entity';
@@ -75,15 +71,15 @@ export class EmailAliasManagerService {
         where: { connectedAccountId: connectedAccount.id, workspaceId },
       }));
 
-    if (!accountHasMailbox) {
-      if (isNewConnection) {
-        this.emitMemberEmailsChanged({
-          connectedAccount,
-          workspaceId,
-          aliases: [],
-        });
-      }
+    if (!accountHasMailbox && isNewConnection) {
+      this.emitMemberEmailsChanged({
+        connectedAccount,
+        workspaceId,
+        aliases: [],
+      });
+    }
 
+    if (!accountHasMailbox) {
       return connectedAccount.handleAliases ?? [];
     }
 
@@ -125,11 +121,7 @@ export class EmailAliasManagerService {
     workspaceId: string;
     aliases: string[];
   }) {
-    if (
-      connectedAccount.scope !== 'USER' ||
-      isDefined(connectedAccount.archivedAt) ||
-      !MEMBER_EMAIL_PROVIDERS.includes(connectedAccount.provider)
-    ) {
+    if (!isMemberEmailAccount(connectedAccount)) {
       return;
     }
 
