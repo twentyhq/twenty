@@ -120,15 +120,16 @@ export class ApplicationConnectionsListService {
 
     const refreshed = await Promise.all(
       accounts.map((account) =>
-        this.refreshAndMap(
+        this.refreshAndMap({
           account,
           workspaceId,
           requestUserWorkspaceId,
           providerById,
-          flatWorkspaceMemberMaps.idByUserWorkspaceId[
-            account.userWorkspaceId
-          ] ?? null,
-        ),
+          workspaceMemberId:
+            flatWorkspaceMemberMaps.idByUserWorkspaceId[
+              account.userWorkspaceId
+            ] ?? null,
+        }),
       ),
     );
 
@@ -177,14 +178,15 @@ export class ApplicationConnectionsListService {
         'flatWorkspaceMemberMaps',
       ]);
 
-    const dto = await this.refreshAndMap(
+    const dto = await this.refreshAndMap({
       account,
       workspaceId,
       requestUserWorkspaceId,
-      new Map([[provider.id, provider]]),
-      flatWorkspaceMemberMaps.idByUserWorkspaceId[account.userWorkspaceId] ??
+      providerById: new Map([[provider.id, provider]]),
+      workspaceMemberId:
+        flatWorkspaceMemberMaps.idByUserWorkspaceId[account.userWorkspaceId] ??
         null,
-    );
+    });
 
     if (!isDefined(dto)) {
       throw new ConnectionProviderException(
@@ -231,13 +233,19 @@ export class ApplicationConnectionsListService {
     ];
   }
 
-  private async refreshAndMap(
-    account: ConnectedAccountEntity,
-    workspaceId: string,
-    requestUserWorkspaceId: string | null,
-    providerById: Map<string, ConnectionProviderEntity>,
-    workspaceMemberId: string | null,
-  ): Promise<AppConnectionDto | null> {
+  private async refreshAndMap({
+    account,
+    workspaceId,
+    requestUserWorkspaceId,
+    providerById,
+    workspaceMemberId,
+  }: {
+    account: ConnectedAccountEntity;
+    workspaceId: string;
+    requestUserWorkspaceId: string | null;
+    providerById: Map<string, ConnectionProviderEntity>;
+    workspaceMemberId: string | null;
+  }): Promise<AppConnectionDto | null> {
     const provider = isDefined(account.connectionProviderId)
       ? providerById.get(account.connectionProviderId)
       : undefined;
