@@ -9446,11 +9446,6 @@ msgstr "Arbeitsplatzansichten erstellen, bearbeiten und löschen"
 msgid "Created"
 msgstr "Erstellt"
 
-#. js-lingui-id: 4fBuqE
-#: src/modules/object-record/record-show/components/RecordIdentifierBarCreatedAt.tsx
-msgid "Created {beautifiedCreatedAt}"
-msgstr "Hinzugefügt am {beautifiedCreatedAt}"
-
 #. js-lingui-id: 6vWyWm
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
 #: src/modules/ai/constants/CrudToolStatusLabels.ts

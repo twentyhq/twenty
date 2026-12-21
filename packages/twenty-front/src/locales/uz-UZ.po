@@ -9446,11 +9446,6 @@ msgstr "Ish maydoni ko‘rinishlarini yaratish, tahrirlash va o‘chirish"
 msgid "Created"
 msgstr "Yaratilgan"
 
-#. js-lingui-id: 4fBuqE
-#: src/modules/object-record/record-show/components/RecordIdentifierBarCreatedAt.tsx
-msgid "Created {beautifiedCreatedAt}"
-msgstr "{beautifiedCreatedAt} da yaratilgan"
-
 #. js-lingui-id: 6vWyWm
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
