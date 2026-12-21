@@ -208,6 +208,20 @@
         "contribute": {
           "label": "Contribute"
         },
+        "patternLibrary": {
+          "label": "Pattern Library",
+          "groups": {
+            "patternsPages": {
+              "label": "Pages"
+            },
+            "patternsComposition": {
+              "label": "Composition"
+            },
+            "patternsInteractions": {
+              "label": "Interactions"
+            }
+          }
+        },
         "uiLibrary": {
           "label": "UI Library",
           "groups": {

@@ -1,23 +1,24 @@
 ---
 title: Page Layouts
-description: Customize record detail pages — tabs, widgets, and where front components render — using definePageLayout, definePageLayoutTab and definePageLayoutWidget.
+description: Define tabs and widgets for record pages, dashboards, and standalone pages, or extend an existing layout.
 ---
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
 ## Overview
 
-A **page layout** controls how a record's detail page is arranged: which tabs appear and what widgets they contain. Use `definePageLayout()` to declare a layout for an object you own, `definePageLayoutTab()` to add a single tab to a layout that already exists (yours or a standard Twenty one), or `definePageLayoutWidget()` to add a single widget to a tab that already exists.
+A **page layout** defines which tabs appear on a page and which widgets each tab contains. You can define a complete layout or add tabs and widgets to an existing layout, including a standard Twenty record page.
 
 | Use case                                                                                | Entity                   |
 | --------------------------------------------------------------------------------------- | ------------------------ |
 | Define the entire layout for a record page on an object you own                         | `definePageLayout`       |
+| Define a standalone page                                                                | `definePageLayout`       |
 | Add one tab to an existing layout (your own object, or a standard one)                  | `definePageLayoutTab`    |
 | Add one widget to an existing tab (the Home tab of a record page, or a tab you defined) | `definePageLayoutWidget` |
 
 ## definePageLayout
 
-Use this when you own the entire detail page — typically for a custom object you defined yourself.
+Use this when your app defines the entire page. This example creates a record page for a custom object.
 
 ```ts src/page-layouts/example-record-page-layout.ts
 import { definePageLayout, PageLayoutTabLayoutMode } from 'twenty-sdk/define';
@@ -63,14 +64,32 @@ export default definePageLayout({
 - `GRID` widgets continue to use `position: { layoutMode: PageLayoutTabLayoutMode.GRID, row, column, rowSpan, columnSpan }`. Top-level `heightBehavior` is only valid for `VERTICAL_LIST` tabs; using it with `GRID` or `CANVAS` is a validation error.
 - Existing Canvas tabs and explicit widget positions remain supported. The SDK shows deprecation warnings with the recommended replacements.
 - Set `layoutMode` explicitly. Omitting it gives you `VERTICAL_LIST` on a `STANDALONE_PAGE` and `GRID` everywhere else, which is rarely what you want on a record page.
-- On a `STANDALONE_PAGE`, `width` sets how wide the tabs and content run. Omitted, it is `'WIDE'`: the content fills the page with side padding. `'NARROW'` centers the tabs and content in a 760px column, the width of settings pages, which suits forms and reading pages. `'FULL'` runs the content edge to edge with no padding, for canvases, maps and boards. `width` applies to every tab of the page and is a validation error on other layout types.
 - Each `widget` inside a tab can render a [front component](/developers/extend/apps/layout/front-components), a relation list, or other built-in widget types.
 - A `FRONT_COMPONENT` widget can set `headerCommandMenuItemUniversalIdentifiers` to an ordered array of command menu item universal identifiers from the same app. These actions appear as icon buttons in the widget card header and keep their command-level availability and permission checks. Identifiers must be unique and must resolve when the app is installed.
 - An `IFRAME` widget can use the microphone or camera for websites approved through its owning app's [`requestedIframeMediaPermissions`](/developers/extend/apps/config/application#embedded-website-media-access). Members select **Enable** and approve a native browser confirmation showing the app, website origin, and requested microphone or camera access before access starts. Workspace security approvals and other apps' grants do not apply to app-defined widgets.
 - `position` on tabs controls their order. Use higher values (e.g., 50) to place custom tabs after built-in ones.
 - `twenty app pull` writes page layouts back with their tabs and widgets inline. A widget the export cannot carry yet, such as one referencing a front component whose source cannot be pulled, or one of the deprecated `VIEW` type, is reported by pull instead of written; see [what pull does not write](/developers/extend/apps/operations/sync-and-recovery#pulling-an-installed-app-back-to-source).
 
+### Standalone pages
+
+1. Check which parts of the task built-in widgets can handle.
+2. For any remaining interactions, define a [front component](/developers/extend/apps/layout/front-components#placing-a-front-component-on-a-page).
+3. Call `definePageLayout()` with `type: 'STANDALONE_PAGE'` and include the tabs and widgets you need.
+4. Add a [`PAGE_LAYOUT` navigation menu item](/developers/extend/apps/layout/navigation-menu-items#key-points). Set `pageLayoutUniversalIdentifier` to the layout's `universalIdentifier`. Twenty uses the item's name and icon in the page header.
+
+The optional `width` applies to every tab. Only `STANDALONE_PAGE` layouts accept it.
+
+| Width | Effect |
+| --- | --- |
+| `WIDE` (default) | Content fills the page with side padding. |
+| `NARROW` | Tabs and content sit in a centered 760px column. |
+| `FULL` | Content runs edge to edge without padding. |
+
+See [Standalone pages](/developers/extend/apps/guides/standalone-pages#choose-a-width-for-a-standalone-page) for help choosing a width.
+
 ### Tab and widget visibility
+
+When only one tab is visible on a standalone page, Twenty hides the tab bar in view mode. The bar remains visible while you edit the layout.
 
 Set `conditionalAvailability` on a tab or widget to show it when a rule matches. The same property works in standalone definitions and in the `tabs` and `widgets` arrays. This example adds a **Proposal** tab with a reminder that appears only while the opportunity is in the Proposal stage.
 
@@ -142,6 +161,10 @@ If a widget declares both `conditionalAvailability` and legacy JSON Logic in `co
 
 A `FIELD` widget renders one field of the current record. For relation fields, it can also embed a view of records related to the current record.
 
+On desktop, a pinned first tab occupies a narrow column on the left. Keep short details there. If users need to compare or edit several columns, put the table in a separate, unpinned tab. For example, on a project record, give **Milestones** its own tab so users can see each milestone's name, due date and status without scrolling sideways.
+
+For a one-to-many relation, set `fieldDisplayMode` to `TABLE` and `viewId` to the embedded view's universal identifier. In that view, [filter by the current record](/developers/extend/apps/layout/views#filter-by-the-current-record) using the relation that points back to the page's record.
+
 To embed a view that is not scoped to the current record, use a [record table widget](#record-table-widgets).
 
 ```ts
@@ -168,11 +191,18 @@ To embed a view that is not scoped to the current record, use a [record table wi
 
 A `RECORD_TABLE` widget embeds a saved view on a dashboard, record page, or standalone page. The saved view determines the records, fields, filters, sorts, and layout shown in the widget.
 
+<Note>
+  If a widget and a sidebar item share a saved view, changing its filters or
+  columns affects both. Use a separate view if only the widget needs different
+  settings.
+</Note>
+
 ```ts
 {
   universalIdentifier: 'd1d2d3d4-d5d6-4000-8000-000000000004',
   title: 'Open opportunities',
   type: 'RECORD_TABLE',
+  objectUniversalIdentifier: OPPORTUNITY_OBJECT_UNIVERSAL_IDENTIFIER,
   configuration: {
     configurationType: 'RECORD_TABLE',
     viewUniversalIdentifier: OPPORTUNITIES_VIEW_UNIVERSAL_IDENTIFIER,
@@ -182,6 +212,7 @@ A `RECORD_TABLE` widget embeds a saved view on a dashboard, record page, or stan
 }
 ```
 
+- `objectUniversalIdentifier` identifies the object the view lists. Always set it on this widget: without it, the widget stays blank and no error is reported.
 - `viewUniversalIdentifier` identifies the view to display.
 - `recordLimit` is optional and caps how many records the widget displays.
 - `isUIEditable` applies to table and kanban views. It enables table cell editing or kanban card editing, moving, and creation. It defaults to `true` on `RECORD_PAGE` layouts and `false` on other layouts.

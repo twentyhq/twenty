@@ -428,9 +428,13 @@
                   {
                     "group": "Building great apps",
                     "pages": [
+                      "developers/extend/apps/guides/overview",
                       "developers/extend/apps/guides/designing-your-app",
                       "developers/extend/apps/guides/user-interface",
+                      "developers/extend/apps/guides/screens-and-actions",
+                      "developers/extend/apps/guides/standalone-pages",
                       "developers/extend/apps/guides/logic-and-performance",
+                      "developers/extend/apps/guides/review",
                       "developers/extend/apps/guides/checklist"
                     ]
                   },
@@ -535,6 +539,49 @@
                   "developers/contribute/capabilities/local-setup",
                   "developers/contribute/commands",
                   "developers/contribute/style-guide"
+                ]
+              },
+              {
+                "group": "Pattern Library",
+                "pages": [
+                  "patterns/overview",
+                  {
+                    "group": "Pages",
+                    "pages": [
+                      "patterns/pages/recent-work",
+                      "patterns/pages/activity-overview",
+                      "patterns/pages/navigation-hub",
+                      "patterns/pages/forms",
+                      "patterns/pages/data-lists",
+                      "patterns/pages/summary-and-details",
+                      "patterns/pages/list-and-side-panel",
+                      "patterns/pages/widget-grid",
+                      "patterns/pages/settings",
+                      "patterns/pages/resources",
+                      "patterns/pages/editor-with-preview",
+                      "patterns/pages/multi-step-tasks"
+                    ]
+                  },
+                  {
+                    "group": "Composition",
+                    "pages": [
+                      "patterns/composition/illustrated-header",
+                      "patterns/composition/two-columns",
+                      "patterns/composition/recent-records",
+                      "patterns/composition/grouped-list",
+                      "patterns/composition/quick-links"
+                    ]
+                  },
+                  {
+                    "group": "Interactions",
+                    "pages": [
+                      "patterns/interactions/actionable-alert",
+                      "patterns/interactions/list-search",
+                      "patterns/interactions/empty-results",
+                      "patterns/interactions/period-filter",
+                      "patterns/interactions/status-changes"
+                    ]
+                  }
                 ]
               },
               {
@@ -7811,6 +7858,10 @@
     ]
   },
   "redirects": [
+    {
+      "source": "/developers/extend/apps/guides/composition-patterns",
+      "destination": "/developers/extend/apps/guides/screens-and-actions#compose-a-screen"
+    },
     {
       "source": "/developers/extend/apps/operations/marketplace-vetting",
       "destination": "/developers/extend/apps/operations/marketplace-review"

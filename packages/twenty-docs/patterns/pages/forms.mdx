@@ -1,0 +1,56 @@
+---
+title: Forms
+description: Edit related values in a side panel.
+---
+
+Open a form in the side panel when people need to enter or edit related values. Keep the record or list they started from visible beside it. Don't build a form as its own standalone page.
+
+<Frame caption="The record opens in the side panel. The filtered list stays visible on the left.">
+  <img
+    src="/images/docs/developers/patterns/settings-panel.png"
+    alt="The Azur payout opens in the side panel beside the filtered list. Its amount, date, status and period are listed as fields."
+  />
+</Frame>
+
+## Where it fits
+
+- **Edit a record’s fields** in the record side panel Twenty already provides. Add the fields to the object instead of rebuilding them in a custom form.
+- **Ask for the input an action needs** from a command that opens a [front component in the side panel](/developers/extend/apps/guides/screens-and-actions#side-panels). For example, show a summary card with an **Edit** button that opens the form in the side panel.
+- **Save a lasting preference** in [Settings](/patterns/pages/settings).
+
+## Layout
+
+- **Order the fields.** Start with the choice that determines what comes next. Group related fields under one heading. Explain which records the changes affect if the scope is unclear.
+- **Guide input.** Give every field a label and each group an accessible name. Use [Twenty UI controls](/ui/components/overview). The side panel is narrow: stack the fields in one column, in the order users reach them by keyboard.
+- **Show the save state.** If users save explicitly, put the action at the end. For autosave, show progress near the fields. If another edit arrives during a save, finish the current write, then save the latest version. Only confirm once that version succeeds.
+
+Start with [TextInput](/ui/components/input/text-input) for a standard text field. Use [Field](/ui/primitives/input/field) when you need to compose the label, control and error yourself.
+
+## Field errors {#errors}
+
+Show a field error when a specific value prevents the action. Use a message near the action for a request that failed even though the input was valid. Preserve the entered value, place the correction below its field and keep the other answers unchanged. Recheck the value as the user edits.
+
+[Field.Root](/ui/primitives/input/field) · [Field.Error](/ui/primitives/input/field) · [Input](/ui/primitives/input/input)
+
+<Accordion title="Code to adapt">
+Connect the error to its field and recheck the value on each change.
+
+```tsx
+<Field.Root name="amount" validationMode="onChange" invalid={invalid}>
+  <Field.Label>{amountLabel}</Field.Label>
+  <Input size="md" inputMode="decimal" value={input} onValueChange={setInput} />
+  <Field.Error match={invalid}>{correction}</Field.Error>
+</Field.Root>
+```
+
+</Accordion>
+
+## Try it
+
+Open the form from the record or the command and tab through the fields. Enter an invalid value and check that the other answers stay intact. Edit the same field twice during a slow save. Close the panel, reopen the record and verify that the last valid edit persists.
+
+## Related patterns
+
+[List and side panel](/patterns/pages/list-and-side-panel) · [Multi-step tasks](/patterns/pages/multi-step-tasks) · [Settings](/patterns/pages/settings) · [Empty results](/patterns/interactions/empty-results)
+
+[Pattern Library · Pages](/patterns/overview#pages) · [Back to 03 · Screens and actions](/developers/extend/apps/guides/screens-and-actions)

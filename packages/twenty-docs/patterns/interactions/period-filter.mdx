@@ -1,0 +1,63 @@
+---
+title: Period filter
+description: Change the time range for related data.
+---
+
+Use a period selector when people revisit the same chart or list for different dates. Avoid creating a new tab for each month.
+
+<Tabs>
+  <Tab title="October">
+    <Frame>
+      <img
+        src="/images/docs/developers/patterns/columns-oct.png"
+        alt="The chart totals €260 for October. The page-wide alert for Azur stays visible."
+      />
+    </Frame>
+  </Tab>
+  <Tab title="November">
+    <Frame>
+      <img
+        src="/images/docs/developers/patterns/columns-1260.png"
+        alt="An alert spans a November chart on the left and quick links, search and recent records on the right."
+      />
+    </Frame>
+  </Tab>
+  <Tab title="Empty period">
+    <Frame>
+      <img
+        src="/images/docs/developers/patterns/columns-empty.png"
+        alt="A message replaces the empty September chart. Quick links remain available on the right."
+      />
+    </Frame>
+  </Tab>
+</Tabs>
+
+## How it works
+
+Place the selector in the heading of the affected section. Apply the chosen dates to the chart, total and link to the underlying records. Keep alerts that span all periods outside the group.
+
+[Select](/ui/primitives/input/select) · [Section.Header](/ui/components/layout/section) · [LightButton](/ui/components/input/light-button) · [LineChart](/ui/components/charts/line-chart)
+
+<Accordion title="Code to adapt">
+Use the same period for the chart and the records it opens.
+
+```tsx
+<Section.Root fullWidth>
+  <Section.Header title={chartTitle} actions={periodSelector} />
+  {chartForPeriod(period)}
+  <LightButton size="sm" onClick={() => void openView(period)}>
+    {viewRecordsLabel}
+  </LightButton>
+</Section.Root>
+```
+</Accordion>
+
+## Try it
+
+Switch between two periods quickly, then open the source records. Check that the dates and total match the last period you selected in the workspace time zone. Choose an empty period and verify that unrelated shortcuts remain available.
+
+## Related patterns
+
+[Activity overview](/patterns/pages/activity-overview) · [Two columns](/patterns/composition/two-columns) · [Empty results](/patterns/interactions/empty-results)
+
+[Pattern Library · Interactions](/patterns/overview#interactions) · [Back to 03 · Screens and actions](/developers/extend/apps/guides/screens-and-actions)

@@ -1,0 +1,76 @@
+---
+title: Building great apps
+sidebarTitle: Overview
+description: Follow one task from the first request to a tested app in Twenty.
+---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+- [Start a new app](/developers/extend/apps/guides/designing-your-app#start-a-new-app) — Describe the problem, even if you don’t know the solution yet.
+- [Improve an existing app](/developers/extend/apps/guides/designing-your-app#improve-an-existing-app) — Find where people slow down or leave Twenty to finish the task.
+
+## From task to release {#from-request-to-release}
+
+<div className="app-guide-flow not-prose">
+<div className="guide-journey">
+
+1. [Understand the need <span>What problem are you solving, and for whom?</span>](/developers/extend/apps/guides/designing-your-app)
+2. [Define the user journey <span>Who acts at each step and what do they need?</span>](/developers/extend/apps/guides/user-interface) <small><span><span>02 → 01</span> Different result expected</span></small>
+3. [Screens and actions <span>Where do users act and how do they see the result?</span>](/developers/extend/apps/guides/screens-and-actions)
+4. [Test the experience <span>Can users finish the task without help?</span>](/developers/extend/apps/guides/review) <small><span><span>04 → 02</span> Another task to test</span></small>
+5. [Final checklist <span>Is the app ready to share?</span>](/developers/extend/apps/guides/checklist)
+
+<div className="guide-test">
+  <div className="guide-origin">Step 04 · Test</div>
+  <div className="guide-question" id="guide-question">What went wrong?</div>
+  <div>Choose a situation.</div>
+  <div className="guide-problems" role="radiogroup" aria-labelledby="guide-question">
+    <label><input type="radio" name="guide-problem" value="need" />The user expects a different result. <span className="guide-return"><span className="sr-only">Return to step </span>01</span></label>
+    <label><input type="radio" name="guide-problem" value="journey" />A step is missing. <span className="guide-return"><span className="sr-only">Return to step </span>02</span></label>
+    <label><input type="radio" name="guide-problem" value="location" defaultChecked />The user can’t find the action. <span className="guide-return"><span className="sr-only">Return to step </span>03</span></label>
+    <label><input type="radio" name="guide-problem" value="action" />The action fails or has no effect. <span className="guide-return"><span className="sr-only">Return to step </span>03</span></label>
+  </div>
+  <div className="guide-fix" aria-live="polite" aria-atomic="true">
+
+[04 → 01 · Understand the need](/developers/extend/apps/guides/designing-your-app#define-success)
+Ask what the user wanted to achieve. Agree on what a successful result would look like.
+
+[04 → 02 · Define the user journey](/developers/extend/apps/guides/user-interface#map-the-task)
+Find the last step the user completed. Add what they needed to do next.
+
+[04 → 03 · Choose a screen or action](/developers/extend/apps/guides/screens-and-actions#choose-the-right-surface)
+Check where the user looked for the action. Can you make it available there?
+
+[04 → 03 · Show what an action does](/developers/extend/apps/guides/screens-and-actions#show-what-an-action-does)
+Check what the action changes and how the screen shows the result.
+
+[Then repeat the test.](/developers/extend/apps/guides/review#try-the-task)
+
+  </div>
+</div>
+</div>
+</div>
+
+**After a successful test (04).** If this release includes another task,
+[return to 02 to map the next task](/developers/extend/apps/guides/user-interface#map-the-task).
+Once all planned tasks pass, run the [final checklist (05)](/developers/extend/apps/guides/checklist).
+
+## When the result feels wrong
+
+**Before choosing screens (02).** [Check for missing steps](/developers/extend/apps/guides/user-interface#walk-through-the-task)
+in your notes. If the user expects a different outcome, revisit
+the brief in 01. If a step is missing, revise the sequence in 02.
+
+**In Twenty (04).** Find the first point where the user hesitates or
+gets an unexpected result. Choose the problem in the diagram to see
+[which step to revisit](/developers/extend/apps/guides/review#fix-problems-and-check-again).
+Make a change and repeat the same test with the user.
+
+## Work with a coding agent
+
+1. Share your [brief](/developers/extend/apps/guides/designing-your-app#checklist) and the steps of the task with the agent.
+2. Ask what it can reuse in Twenty and what information is missing.
+3. Decide what to build before asking the agent to write code. If the request covers several tasks, pick one to test first.
+4. If the result feels wrong, tell the agent where you stopped, what you expected and what happened. Run the same test after the fix.
+
+<PageBanner illustration="dev-apps" />

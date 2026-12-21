@@ -1,114 +1,48 @@
 # When to Use
 
-Use this reference when creating, designing, or polishing a Twenty front component UI, including its layout, controls, responsive behavior, and visible states.
-
-# Boundaries
-
-Do not scaffold a new app here. Use `create-app` first when the app does not exist.
-
-Do not use this reference for source files, registration, runtime imports, data access, CLI commands, or browser verification. Those rules live in `../develop-app/front-components.md`. Use `../develop-app/layout.md` for placement and `../develop-app/standalone-pages.md` for full-page UI.
+Use this reference for a Twenty app's front component UI. For a new app, start with `create-app`. Do not use this reference for source files, registration, runtime imports, data access, CLI commands, or browser verification. Follow [Front components](../develop-app/front-components.md).
 
 # Design Rules
 
-Design front components as compact CRM product UI. Reuse Twenty UI controls before creating custom equivalents or adding another component library. Use local layout styles for app-specific structure and data displays.
+## Start with the task
 
-Keep the essentials below in mind, then read the relevant official component page for its current props and composition:
+Start with [Define the user journey](https://docs.twenty.com/developers/extend/apps/guides/user-interface). Identify who acts, where they start and how they recognize success. If the flow or the permissions are unclear, ask the user before choosing a layout: which role reads, creates, updates or deletes each record. Do not invent a step or a permission. Then [choose the right surface](https://docs.twenty.com/developers/extend/apps/guides/screens-and-actions#choose-the-right-surface). Check what the user can read or change. If a command, view or built-in widget covers the task, stop there.
 
-- [Getting started](https://docs.twenty.com/ui/getting-started): public entry points and library setup. Follow the front component runtime reference for host-provided styling and theme setup.
-- [Components](https://docs.twenty.com/ui/components/overview) and [Primitives](https://docs.twenty.com/ui/primitives/overview): find an existing control and its API.
-- [Theming](https://docs.twenty.com/ui/theming) and [Tokens](https://docs.twenty.com/ui/tokens): semantic styling and token names.
-- [Icons](https://docs.twenty.com/ui/icons): individual icon exports and supported props.
+For placement, follow [Layout](../develop-app/layout.md) and [Standalone pages](../develop-app/standalone-pages.md). Check the installed SDK and workspace before setting `width`. If unsupported, omit it and report the layout limitation. Let Twenty handle page titles, tabs and width. Check the visible header before adding a heading. For [standalone pages](https://docs.twenty.com/developers/extend/apps/guides/standalone-pages), check [widget frames](https://docs.twenty.com/developers/extend/apps/guides/standalone-pages#widgets-and-cards) in view mode and measure the [space above the first section](https://docs.twenty.com/developers/extend/apps/guides/standalone-pages#layout-and-spacing) separately from the side padding.
+
+Follow [Compose a screen](https://docs.twenty.com/developers/extend/apps/guides/screens-and-actions#compose-a-screen) for layout and consistency across tabs. [Show what an action does](https://docs.twenty.com/developers/extend/apps/guides/screens-and-actions#show-what-an-action-does) before, during and after it runs. Preserve the existing navigation unless a specific task calls for a change.
 
 ## Twenty UI Defaults
 
-Prefer Twenty UI primitives and shared components for native-looking controls:
+Use the [Pattern Library](https://docs.twenty.com/patterns/overview) to choose a page, arrange its content and check the relevant interactions. Check the UI Library for each control’s usage and behavior.
 
-- Use `MainButton` for prominent actions and `LightButton` for lightweight actions, from `twenty-ui/components/input`. Use `Button` from `twenty-ui/primitives/input` when the foundational control is sufficient.
-- Use `Field`, `Input`, `Select`, `Checkbox`, and other controls from `twenty-ui/primitives/input` for forms. Compose their documented parts rather than recreating labels, selection, and focus behavior.
-- Use `Heading` and `Text` from `twenty-ui/primitives/typography`, or `Section.Header` from `twenty-ui/components/layout` for a heading with a description or action.
-- Use `Tag`, `Status`, `Chip`, and `Avatar` from `twenty-ui/primitives/data-display` for metadata, state, people, and small summaries.
-- Use `Callout` from `twenty-ui/components/feedback` for explanatory loading, empty, error, and blocked states; use a loader or progress primitive when progress alone is enough.
+- Check the [public exports](https://docs.twenty.com/ui/getting-started) in the app's installed version. Look for a complete [component](https://docs.twenty.com/ui/components/overview) first. If you need to compose a control, [check the primitives](https://docs.twenty.com/ui/primitives/overview). Prefer Twenty UI primitives over custom equivalents. Reuse the same control for the same behavior.
+- Use `Button` for simple actions. Use `Tag`, `Status`, `Chip`, and `Avatar` for categories, states, selections and people.
+- Use the component's props for appearance and containers for layout. Keep built-in labels, keyboard behavior, focus and actions. Use [icons](https://docs.twenty.com/ui/icons) from `twenty-ui/icon` and provide accessible names for icon-only controls.
+- Follow [Theming](https://docs.twenty.com/ui/theming) and [Tokens](https://docs.twenty.com/ui/tokens). Use `themeCssVariables` during render. Token values are CSS references. Use them directly in styles and pass numbers where a prop requires a number. Use a token for the container's `gap`.
 - Use `ApprovalCard` from `twenty-ui/components/feedback` for a tool call that waits for approval: `title` for the action, the proposal as children, and the reject and approve `Button`s in `actions`. A tool's front component must render it; follow `../develop-app/front-components.md`.
-- Use individual icons from `twenty-ui/icon`. Follow Twenty's established icon for the product concept before creating custom SVG.
-- Use the host confirmation dialog for confirmation actions. Keep forms inline or in a side panel; follow `../develop-app/front-components.md` for supported overlay APIs.
+- Put forms in a side panel, opened from the record or a command, or edit fields inline on the record. Never build a form as a standalone page. Follow the runtime reference for supported overlays and host confirmation dialogs.
 
-## Menus And Pickers
+## Menus and pickers
 
-Use `Dropdown` from `twenty-ui/components/navigation` for action menus, searchable pickers, and compact form panels. Compose `Dropdown.Root`, `Dropdown.Trigger`, and `Dropdown.Content`; provide a Twenty button through the trigger's `render` prop and give the content an accessible label.
+Use the dedicated control for the value when one is available, `Select` for a fixed list in a form, and `Autocomplete` for suggestions while typing. For action menus, pickers outside a form and compact form panels, follow [Dropdown](https://docs.twenty.com/ui/components/navigation/dropdown). Give the trigger and content accessible names.
 
-Choose the root's `type` for its interaction:
+## Visible states
 
-- `menu`: `Dropdown.ActionItem` for commands and `Dropdown.OptionItem` for selectable settings.
-- `picker`: `Dropdown.Search` and `Dropdown.OptionItem`, with application-owned search and selection state. Set `multiple` on the root when selections should keep the picker open.
-- `panel`: form controls with normal Tab navigation.
+Design the visible states for the task. Use `Callout` when a blocked or empty state needs an explanation. For a field error, keep the typed value and explain how to correct it beside the field.
 
-Use `Dropdown.Loading`, `Dropdown.Empty`, sections, and separators before building custom equivalents. Read the [Dropdown documentation](https://docs.twenty.com/ui/components/navigation/dropdown) for nested pages and submenus.
+## Quick checks
 
-## Semantic Tokens
+If the user reports that the result feels wrong, [identify the first mismatch and retest the task](https://docs.twenty.com/developers/extend/apps/guides/review#fix-problems-and-check-again).
 
-Use `themeCssVariables` for styles instead of copying visual measurements from a screenshot or Figma. Prefer semantic paths such as `font.color.primary`, `background.secondary`, `border.color.light`, `border.radius.md`, and `spacing[...]` so the UI follows the workspace palette and scale.
+Before handoff, follow [Front components](../develop-app/front-components.md) for runtime verification and the [UI checks in the final checklist](https://docs.twenty.com/developers/extend/apps/guides/checklist#user-interface).
 
-Read tokens inside the component body. The style declarations below belong inside render-time code, following `../develop-app/front-components.md`; do not evaluate token-based styles at module scope.
+- **Controls.** Inspect the source of every control. Report its file and whether it uses a Twenty UI component, combines primitives or implements a custom control. Explain why each composition or custom control is needed.
+- **Overrides.** Check every control and its wrappers for changes to styles, structure or behavior. Prefer supported props and variants. Remove unnecessary overrides and explain each remaining one. Group identical cases and list the affected files.
+- **Visual review.** Open the result in Twenty. Compare related screens in light and dark themes at narrow and wide widths. Try long and missing values, optional images, keyboard navigation and [visible focus](https://docs.twenty.com/ui/accessibility).
+- **Interactions.** Exercise relevant loading, empty, disabled and error states. For [autosave](https://docs.twenty.com/patterns/pages/forms), test overlapping edits, confirmation, retry and reload.
+- Report evidence for each check you ran. Mark missing checks as unverified and explain how to run them.
 
-```tsx
-import { LightButton } from 'twenty-ui/components/input';
-import { Section } from 'twenty-ui/components/layout';
-import { themeCssVariables } from 'twenty-ui/theme';
+## Record gaps
 
-const ActivitySummary = ({ onRefresh }: { onRefresh: () => void }) => {
-  const containerStyle = {
-    display: 'flex',
-    flexDirection: 'column' as const,
-    gap: themeCssVariables.spacing[2],
-    padding: themeCssVariables.spacing[2],
-    background: themeCssVariables.background.secondary,
-    color: themeCssVariables.font.color.primary,
-    borderRadius: themeCssVariables.border.radius.md,
-  };
-
-  return (
-    <section style={containerStyle}>
-      <Section.Header title="Activity" description="Recent record changes" />
-      <LightButton size="sm" onClick={onRefresh}>
-        Refresh
-      </LightButton>
-    </section>
-  );
-};
-```
-
-Every `themeCssVariables` value is a CSS reference string. In front components, `useTheme()` also returns CSS references by default, including for tokens typed as numbers. Use these references in CSS styles, without arithmetic. Use an explicit numeric value when a component prop requires a number, such as an icon's `size`.
-
-Prefer component `size`, `variant`, and color props before overriding their styles. Keep custom spacing, radii, borders, and typography consistent with nearby Twenty UI controls. Avoid adding a heavy card frame or shadow when the host already provides the surface.
-
-## Compact Responsive Layouts
-
-Design for a narrow widget first. Use a single column by default and let data columns shrink with `minmax(0, 1fr)` and `minWidth: 0`. Keep the primary action visible and move secondary actions into a menu when space is tight.
-
-Align repeated rows, labels, icons, and actions. Use consistent row height, padding, and gaps. Truncate long names, emails, and URLs before they overlap an action; preserve access to the full value when it matters.
-
-Use weight, color, spacing, and order for hierarchy before increasing text size. Prefer compact headings and sentence case. Keep units and counts beside their values and use specific action labels such as "Open company".
-
-## Visible States And Accessibility
-
-Design the visible states before polishing the ready state:
-
-- Loading: preserve the content's layout with a loader or skeleton; prevent duplicate submissions while saving.
-- Empty: explain what is missing and provide a useful next action when one exists.
-- Error: explain what failed and offer retry or recovery.
-- Disabled: keep the control's placement and explain a non-obvious blocking condition.
-- Success: use a small status or inline confirmation without replacing the whole panel.
-
-Give inputs visible labels with `Field.Label` and associate help and errors through the component's documented composition. Put visible action text in button children; `title` alone does not provide a visible label. Give icon-only actions an `aria-label` and hide decorative icons from assistive technology.
-
-Preserve keyboard navigation, focus handling, and accessible names when composing triggers. Prefer the library's interaction behavior over hand-written clickable containers.
-
-## Quick Checks
-
-Before handing off to the runtime verification in `../develop-app/front-components.md`, check:
-
-- Equivalent Twenty UI controls are reused and their public family entry points are used.
-- Tokens and component props provide consistent spacing, typography, colors, and radii in light and dark themes.
-- Long values, empty values, narrow widths, and multiple records keep actions reachable.
-- Ready, loading, empty, error, disabled, and saving states are understandable.
-- Inputs have labels, icon-only actions have accessible names, and keyboard users can reach each action.
+When a need recurs, requires a workaround or lacks a supported control, add one line per distinct need to `twenty-ui-gaps.md` at the app root. Use `Repeated`, `Workaround` or `Missing`. Include one file, the impact and the solution used. Omit routine compositions from this file only. Keep this local unless asked to share it.

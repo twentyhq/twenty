@@ -1,10 +1,12 @@
 # Layout
 
+Before deciding where a user task belongs, read [Choose the right surface](https://docs.twenty.com/developers/extend/apps/guides/screens-and-actions#choose-the-right-surface).
+
 Use this reference for Twenty app views, navigation, page layouts, page layout tabs, front component registration, and settings menu items. Use `standalone-pages.md` when a page layout is meant to host a full-page custom UI.
 
 ## Views And Navigation
 
-Views and navigation define the first-run experience. Add only the surfaces users need to understand and operate the app.
+After planning the screens and actions, [choose where users start](https://docs.twenty.com/developers/extend/apps/guides/screens-and-actions#choose-a-home-page) based on their first task. Reuse an existing view when it covers that task.
 
 When changing views:
 

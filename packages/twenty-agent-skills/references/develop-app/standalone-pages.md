@@ -60,8 +60,7 @@ export const MISSION_CONTROL_PAGE_LAYOUT_UNIVERSAL_IDENTIFIER =
 
 ```tsx src/front-components/mission-control.front-component.tsx
 import { defineFrontComponent } from 'twenty-sdk/define';
-import { Heading } from 'twenty-ui/primitives/typography';
-import { themeCssVariables } from 'twenty-ui/theme';
+import { Text } from 'twenty-ui/primitives/typography';
 
 import { MISSION_CONTROL_FRONT_COMPONENT_UNIVERSAL_IDENTIFIER } from '../constants/universal-identifiers';
 
@@ -72,12 +71,10 @@ const MissionControl = () => {
         boxSizing: 'border-box',
         display: 'grid',
         minHeight: '100%',
-        padding: themeCssVariables.spacing[4],
-        placeItems: 'center',
         width: '100%',
       }}
     >
-      <Heading level={1}>Mission Control</Heading>
+      <Text>Mission Control is ready.</Text>
     </main>
   );
 };
@@ -153,7 +150,6 @@ After the tiny page renders, replace the component body with a full-screen struc
 
 ```tsx
 import { LightButton } from 'twenty-ui/components/input';
-import { Section } from 'twenty-ui/components/layout';
 import { Text } from 'twenty-ui/primitives/typography';
 import { themeCssVariables } from 'twenty-ui/theme';
 
@@ -168,15 +164,12 @@ const MissionControl = () => {
         height: '100%',
         minHeight: '100%',
         overflow: 'hidden',
-        padding: themeCssVariables.spacing[4],
         width: '100%',
       }}
     >
-      <Section.Header
-        level={1}
-        title="Mission Control"
-        actions={<LightButton>Refresh</LightButton>}
-      />
+      <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
+        <LightButton>Refresh</LightButton>
+      </div>
 
       <section
         style={{
@@ -210,9 +203,11 @@ This section only calls out the fields that matter for standalone pages. Use `la
 - Use `type: 'STANDALONE_PAGE'`.
 - Do not set `objectUniversalIdentifier`; standalone pages are not record scoped.
 - Define at least one tab. Use one tab unless the page needs real top-level modes.
-- Use `PageLayoutTabLayoutMode.VERTICAL_LIST`; widgets inherit the tab's layout mode and follow their order in the `widgets` array. Put the `FRONT_COMPONENT` last and set its top-level `heightBehavior` to `'TAB_VIEWPORT'`.
+- For a continuous task, use `PageLayoutTabLayoutMode.VERTICAL_LIST` with one visible widget and group sections inside it. Check [how Twenty frames widgets](https://docs.twenty.com/developers/extend/apps/guides/standalone-pages#widgets-and-cards) in view mode.
+- Use `heightBehavior: 'FIT_CONTENT'` for a page that scrolls. If the widget owns the scrolling, use `'TAB_VIEWPORT'` on the last active widget only. See [scrolling and visibility](https://docs.twenty.com/developers/extend/apps/guides/standalone-pages#check-scrolling-and-visibility).
 - Use a `FRONT_COMPONENT` widget with `configurationType: 'FRONT_COMPONENT'` and `frontComponentUniversalIdentifier`.
-- Set `width` only when the default does not fit. Omitted, it is `'WIDE'`: the content fills the page with side padding. `'NARROW'` centers the tabs and content in a 760px column, the width of settings pages, for forms and reading pages. `'FULL'` runs the content edge to edge with no padding, for canvases, maps and boards. `width` is rejected on other page layout types.
+- Set `width` only when the default does not fit. Omitted, it is `'WIDE'`: the content fills the page with side padding. `'NARROW'` centers the tabs and content in a 760px column, the width of settings pages, for summaries and reading pages. `'FULL'` runs the content edge to edge with no padding, for interactive surfaces such as maps and canvases. `width` is rejected on other page layout types.
+- Do not build a standalone page for a form. Open the form in a side panel from the record or a command; see [Forms](https://docs.twenty.com/patterns/pages/forms).
 
 `defineFrontComponent` owns the actual page experience:
 
@@ -331,12 +326,11 @@ Installed-app checks:
 Known-good component test:
 
 ```tsx
-import { Heading } from 'twenty-ui/primitives/typography';
-import { themeCssVariables } from 'twenty-ui/theme';
+import { Text } from 'twenty-ui/primitives/typography';
 
 const KnownGoodStandalonePage = () => (
-  <main style={{ minHeight: '100%', padding: themeCssVariables.spacing[4] }}>
-    <Heading level={1}>Standalone page runtime is working</Heading>
+  <main style={{ minHeight: '100%' }}>
+    <Text>Standalone page runtime is working</Text>
   </main>
 );
 ```

@@ -1,0 +1,63 @@
+---
+title: Quick links
+description: Put frequent destinations within reach.
+---
+
+Use a short list of links when people already know where they want to go. Keep actions that change data next to the affected item.
+
+<Tabs>
+  <Tab title="Side column">
+    <Frame>
+      <img
+        src="/images/docs/developers/patterns/columns-1260.png"
+        alt="An alert spans a November chart on the left and quick links, search and recent records on the right."
+      />
+    </Frame>
+  </Tab>
+  <Tab title="Single group">
+    <Frame>
+      <img
+        src="/images/docs/developers/patterns/columns-narrow.png"
+        alt="One centered column contains an alert with a review action and three links under a shared heading."
+      />
+    </Frame>
+  </Tab>
+  <Tab title="Widget grid">
+    <Frame>
+      <img
+        src="/images/docs/developers/patterns/columns-grid.png"
+        alt="A framed widget with three links and an alert sits beside a native chart grouped by month and status."
+      />
+    </Frame>
+  </Tab>
+</Tabs>
+
+## Layout
+
+Use a full row for each destination. Separate links in a secondary column with a heading and spacing. Add a frame on a narrow page if the links blend into nearby content. In a widget grid, reuse the frame Twenty provides.
+
+[ListItemButton](/ui/components/navigation/list-item-button) · [Section](/ui/components/layout/section) · [IconChevronRight](/ui/icons)
+
+<Accordion title="Code to adapt">
+Give the whole row one click handler and add a chevron to signal navigation.
+
+```tsx
+<ListItemButton
+  startIcon={<Icon size={16} />}
+  endIcon={<IconChevronRight size={14} />}
+  onClick={() => void openDestination()}
+>
+  {destinationLabel}
+</ListItemButton>
+```
+</Accordion>
+
+## Try it
+
+Click the label, then the far edge of the same row. Check that both open the destination named in the link. Move the group into a widget grid and check that the links have only one border around them.
+
+## Related patterns
+
+[Navigation hub](/patterns/pages/navigation-hub) · [Two columns](/patterns/composition/two-columns) · [Grouped list](/patterns/composition/grouped-list)
+
+[Pattern Library · Composition](/patterns/overview#composition) · [Back to 03 · Screens and actions](/developers/extend/apps/guides/screens-and-actions)

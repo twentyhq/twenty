@@ -67,7 +67,7 @@ Add the same pair for templates. Both now show in the sidebar:
 ## A front component
 
 The user needs to choose a template while looking at a person. Keep them on
-**People** and open a [side panel](/developers/extend/apps/guides/user-interface#choose-a-surface)
+**People** and open a [side panel](/developers/extend/apps/guides/screens-and-actions#side-panels)
 from a command. A confirmation dialog would only let them say yes or no.
 
 Use the [complete form](https://github.com/twentyhq/twenty/blob/main/packages/twenty-apps/examples/document-generator/src/front-components/generate-document-form.front-component.tsx)
@@ -190,8 +190,8 @@ const result = await new RestApiClient().post<GenerateDocumentResult>(
 
 On success, call `enqueueSnackbar` with the result and close the panel. On
 failure, keep the selection and explain the next step. A lost response can
-mean the document already exists. Ask the user to check **Documents** before
-retrying so they avoid creating a duplicate.
+mean the document already exists. In the error message, suggest checking
+**Documents** before retrying to avoid creating a duplicate.
 
 ### Register the component
 

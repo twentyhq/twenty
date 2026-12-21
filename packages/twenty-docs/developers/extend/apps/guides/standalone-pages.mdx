@@ -1,0 +1,116 @@
+---
+title: Standalone pages
+sidebarTitle: 03.1 · Standalone pages
+description: Choose a width for the whole page and decide when sections need separate widgets.
+---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+Before choosing a width, [check where the task belongs](/developers/extend/apps/guides/screens-and-actions#choose-the-right-surface). If adding a command, tab or widget to an existing screen covers the task, keep people there.
+
+For a standalone page, reuse the title, navigation and tabs Twenty provides. Inspect the page in
+view mode before adding padding or borders.
+
+## Choose a width for the whole page {#choose-a-width-for-a-standalone-page}
+
+Set the [page width](/developers/extend/apps/layout/page-layouts#standalone-pages)
+to fit the main task. Open every tab on a large screen and check that
+each label stays close to its value.
+
+- **Start with `NARROW`** for a summary or a short list. Keep the content in a centered column up to 760 px wide. Put forms in a [side panel](/patterns/pages/forms), not on a standalone page.
+- **Keep `WIDE`** (the default) when people need [two columns](/patterns/composition/two-columns) or an [editor with a preview](/patterns/pages/editor-with-preview). Use the existing side margins. If values drift away from their labels, narrow the group or switch to one column.
+- **Reserve `FULL`** for a map or canvas people manipulate all the way to the edges. Keep controls within reach. If only one tab needs the entire surface, consider giving that task its own page.
+
+<Tabs>
+  <Tab title="NARROW">
+    <Frame caption="Choose NARROW to keep each label close to its value on a large screen.">
+      <div>
+        <div className="page-layout-labels">
+          <span>Sidebar</span>
+          <span>Standalone page</span>
+        </div>
+        <img
+          src="/images/docs/developers/extends/apps/guides/summary.png"
+          alt="NARROW — The My payouts summary and its rows share one centered column."
+        />
+      </div>
+    </Frame>
+  </Tab>
+  <Tab title="WIDE">
+    <Frame caption="Use WIDE for two columns. It leaves 24 px on each side.">
+      <div>
+        <div className="page-layout-labels">
+          <span>Sidebar</span>
+          <span>Standalone page</span>
+        </div>
+        <img
+          src="/images/docs/developers/patterns/columns-1260.png"
+          alt="WIDE — The Activity overview puts a chart beside quick links and the latest payouts, between two narrow margins."
+        />
+      </div>
+    </Frame>
+  </Tab>
+  <Tab title="FULL">
+    <Frame caption="Use the full width to pan across the delivery map. © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)">
+      <div>
+        <div className="page-layout-labels">
+          <span>Sidebar</span>
+          <span>Standalone page</span>
+        </div>
+        <img
+          src="/images/docs/developers/extends/apps/guides/page-width-full.png"
+          alt="FULL — The delivery map extends from the sidebar to the right edge. A pin marks a sample delivery in Chicago."
+        />
+      </div>
+    </Frame>
+  </Tab>
+</Tabs>
+
+### Layout and spacing
+
+On `NARROW` and `WIDE` pages, aim for a **total gap of 24 px**
+([`theme.spacing[6]`](/ui/theming)) between the header or tabs and the
+first section. Measure before adding padding. Twenty already supplies
+the side margins.
+
+## Decide when to use separate widgets {#widgets-and-cards}
+
+- **Keep one task in one widget.** Use a vertical list (`VERTICAL_LIST`) with one visible widget to avoid an outer card. Separate sections with headings and space.
+- **Stack independent widgets** in a vertical list when people configure each block separately. Expect a card around each visible widget, including the first.
+- **Compare charts side by side** in a [grid](/patterns/pages/widget-grid). Allow for a card around every widget, even if only one is visible.
+
+If Twenty already frames a widget, remove any extra card inside it.
+To remove the outer card, change the layout or the number of visible
+widgets. Changing the page width won’t remove it.
+
+In Twenty 2.72, apps can’t adjust the gap between native widget cards.
+If the cards touch each other or sit against the tabs, try two spaced
+sections within one widget.
+
+Use a [record table widget](/developers/extend/apps/layout/page-layouts#record-table-widgets)
+to embed a saved list. Give it a separate view if its filters must differ
+from the sidebar list. If users need to explore many records, link to the
+[object view](/developers/extend/apps/layout/views). Embed a [front component](/developers/extend/apps/layout/front-components#placing-a-front-component-on-a-page)
+only when the built-in widgets can’t support the interaction.
+
+## Check scrolling and visibility
+
+Use `FIT_CONTENT` in a vertical list to let each widget grow with its content
+and let the page scroll. Reserve `TAB_VIEWPORT` for a widget that fills the
+tab height and handles its own scrolling. Put it last and use it for only
+one active widget.
+
+Open the page in view mode with each role. Check which tabs and widgets
+remain after Twenty applies permissions and [visibility conditions](/developers/extend/apps/layout/page-layouts#tab-and-widget-visibility).
+
+## Checklist
+
+- [ ] Open every tab at the chosen width. Check that labels stay close to values on a large screen.
+- [ ] Inspect the page in view mode. On `NARROW` and `WIDE`, aim for 24 px above the first section. Check for touching cards or duplicate borders.
+- [ ] Switch roles and verify which tabs and widgets remain visible. With one visible tab, check that the tab bar disappears.
+- [ ] Change a filter that controls several sections. Check that they update together and other users keep their own filters.
+- [ ] Scroll to the last action. With `FIT_CONTENT`, check that the page scrolls even over the margins. With `TAB_VIEWPORT`, check that the widget scrolls independently.
+
+Next, [plan how to run actions](/developers/extend/apps/guides/logic-and-performance).
+
+<PageBanner illustration="section-apps-layout" />

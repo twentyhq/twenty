@@ -1,0 +1,68 @@
+---
+title: Recent records
+description: Recognize and reopen a record.
+---
+
+Use a short row of cards for destinations people recognize from a name and one or two cues. Use a list when they need to compare the same fields across many records.
+
+<Tabs>
+  <Tab title="Several records">
+    <Frame>
+      <img
+        src="/images/docs/developers/patterns/day-recent.png"
+        alt="Search comes first, followed by three recently viewed records and two groups of tasks."
+      />
+    </Frame>
+  </Tab>
+  <Tab title="One record">
+    <Frame>
+      <img
+        src="/images/docs/developers/patterns/day-one.png"
+        alt="A single recent record keeps the width of one card, leaving space to its right."
+      />
+    </Frame>
+  </Tab>
+  <Tab title="Mobile">
+    <Frame>
+      <img
+        src="/images/docs/developers/patterns/day-mobile.png"
+        alt="Only the row of recent cards scrolls sideways. Both task groups fit the narrow screen."
+        width="320"
+      />
+    </Frame>
+  </Tab>
+</Tabs>
+
+## Layout
+
+Give each card one destination. Put the name first in its accessible label. Use a date, avatar or status to distinguish similar records. Keep a single remaining card at a readable width.
+
+[Card.Root](/ui/primitives/surfaces/card) · [Card.Action](/ui/primitives/surfaces/card) · [Avatar](/ui/primitives/data-display/avatar) · [Text](/ui/primitives/typography/text)
+
+<Accordion title="Code to adapt">
+Give the action a label that includes the record name. Keep the visible content beside the action.
+
+```tsx
+<Card.Root fullWidth variant="compact">
+  <Card.Action
+    aria-label={openRecordLabel}
+    onClick={() => void openRecord(record.id)}
+  />
+  <Card.Content>
+    <Avatar size="xl" shape="rounded-square" name={record.name} />
+    <Text>{record.name}</Text>
+    <Text color="secondary">{dateLabel}</Text>
+  </Card.Content>
+</Card.Root>
+```
+</Accordion>
+
+## Try it
+
+Open the same record twice and check that it appears once. Open two more records. On a narrow screen, tab to the last card and open it. Verify that only the row scrolls sideways and the correct record opens.
+
+## Related patterns
+
+[Recent work](/patterns/pages/recent-work) · [List search](/patterns/interactions/list-search) · [Grouped list](/patterns/composition/grouped-list)
+
+[Pattern Library · Composition](/patterns/overview#composition) · [Back to 03 · Screens and actions](/developers/extend/apps/guides/screens-and-actions)

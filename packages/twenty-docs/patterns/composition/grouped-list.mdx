@@ -1,0 +1,64 @@
+---
+title: Grouped list
+description: Separate deadlines from unscheduled work.
+---
+
+Group rows when the group tells people what to do next. For example, separate tasks due soon from those that still need a date. Use a saved view for longer lists that need filtering, sorting or bulk selection.
+
+<Tabs>
+  <Tab title="Groups">
+    <Frame>
+      <img
+        src="/images/docs/developers/patterns/day-recent.png"
+        alt="Search comes first, followed by three recently viewed records and two groups of tasks."
+      />
+    </Frame>
+  </Tab>
+  <Tab title="Dated task">
+    <Frame>
+      <img
+        src="/images/docs/developers/patterns/day-detail.png"
+        alt="The task record shows the due date, status and assignee for a scheduled task."
+      />
+    </Frame>
+  </Tab>
+  <Tab title="Undated task">
+    <Frame>
+      <img
+        src="/images/docs/developers/patterns/day-task.png"
+        alt="The task record shows an in-progress status and an assignee with no scheduled date."
+      />
+    </Frame>
+  </Tab>
+</Tabs>
+
+## Layout
+
+Label each group with the rule that puts a record there. Align comparable dates or statuses. Keep the label and its value on the same row where possible. Use a single frame per group only if it clarifies the boundary.
+
+[Section](/ui/components/layout/section) · [Card.Root](/ui/primitives/surfaces/card) · [ListItemButton](/ui/components/navigation/list-item-button) · [Tag](/ui/primitives/data-display/tag)
+
+<Accordion title="Code to adapt">
+Render one section for each nonempty group. Use the record ID as the key.
+
+```tsx
+<Section.Root fullWidth>
+  <Section.Header title={groupTitle} />
+  {tasks.map((task) => (
+    <ListItemButton key={task.id} onClick={() => void openTask(task.id)}>
+      {task.title}
+    </ListItemButton>
+  ))}
+</Section.Root>
+```
+</Accordion>
+
+## Try it
+
+Open an unscheduled task, set tomorrow as its due date and return. Check that the task appears once, under upcoming deadlines. Reopen it from that group and verify the date.
+
+## Related patterns
+
+[Recent records](/patterns/composition/recent-records) · [List and side panel](/patterns/pages/list-and-side-panel) · [Quick links](/patterns/composition/quick-links)
+
+[Pattern Library · Composition](/patterns/overview#composition) · [Back to 03 · Screens and actions](/developers/extend/apps/guides/screens-and-actions)

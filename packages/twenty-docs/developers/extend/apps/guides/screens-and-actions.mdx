@@ -1,0 +1,159 @@
+---
+title: Screens and actions
+sidebarTitle: 03 · Screens and actions
+description: Choose where people act and show them what changes.
+---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
+import HomePatterns from "/snippets/home-patterns.mdx"
+
+Start where the person in [your journey](/developers/extend/apps/guides/user-interface#map-the-task)
+already works. Try the task there before adding a page. For a fully
+automated task, go straight to [Run actions](/developers/extend/apps/guides/logic-and-performance).
+
+## Choose a screen or action {#choose-the-right-surface}
+
+Choose based on what the user needs to keep in view while they work.
+If you’re new to Twenty, see [Layout](/getting-started/core-concepts/layout)
+to find views, record pages and the side panel.
+
+### Compare records in a view {#record-index-and-views}
+
+Use a [saved view](/developers/extend/apps/layout/views) when people return to
+the same list. Keep [active filters](/patterns/pages/data-lists) visible above the rows.
+Put the fields people compare side by side and sort the list so the next
+record is easy to find. If people open every record to check the same
+field, add it to the view. Create a separate view if others need to keep
+their filters.
+
+### Work on one record {#record-pages}
+
+Use the existing [record page](/getting-started/core-concepts/layout#record-pages)
+to review activity or edit a field. If people keep switching tabs to check
+the same detail, put it on the first tab and pin that tab in the [page layout](/developers/extend/apps/layout/page-layouts) on desktop.
+
+### Give related work a tab {#record-tabs}
+
+Add a [tab](/user-guide/layout/capabilities/record-pages#tabs) when people
+need to work with notes or a
+[table of related records](/developers/extend/apps/layout/page-layouts#field-widgets).
+[Filter the table by the current record](/developers/extend/apps/layout/views#filter-by-the-current-record).
+Open two different records and check that each shows only its own rows.
+
+### Act on a selection {#commands}
+
+Check the actions available on one record and on several selected rows.
+If the action is missing, add a [command](/developers/extend/apps/layout/command-menu-items).
+Start its label with a verb, show it only for valid selections and pin it
+only if people use it often. For bulk actions, [show the selection count](/patterns/pages/data-lists)
+beside the command so users can check how many records will change.
+
+Use a [headless command](/developers/extend/apps/layout/command-menu-items#headless-commands)
+when the selection supplies all the input. Ask for
+[confirmation](/developers/extend/apps/layout/front-components#host-communication-api)
+before a destructive change.
+
+### Ask for input in context {#side-panels}
+
+Open a [side panel](/developers/extend/apps/layout/front-components#basic-example)
+when people need to enter a value or [review a record](/patterns/pages/list-and-side-panel)
+without leaving the list.
+Keep the selection visible and show the result on the original screen.
+
+### Start an independent task {#standalone-pages}
+
+First try the task in an existing view, dashboard or settings page.
+Use a [standalone page](/developers/extend/apps/guides/standalone-pages)
+when the task needs its own destination and starts independently of a record or selection.
+Keep a [summary and its supporting records](/patterns/pages/summary-and-details)
+together when users need to verify a total. If they only need the list,
+link to the [filtered view](#record-index-and-views).
+Use a [resources page](/patterns/pages/resources) when people need to
+compare files or preview a version before downloading it.
+
+### Compare metrics {#dashboards}
+
+Use a [dashboard](/user-guide/dashboards/overview) when people need to
+compare metrics at a glance. Place related charts side by side in the
+[grid](/developers/extend/apps/layout/page-layouts#key-points) and label
+the periods and units. Link to the underlying records so users can
+investigate a change.
+
+### Save a preference {#settings}
+
+Use [Settings](/patterns/pages/settings) for a choice that applies across
+tasks. Ask for a one-time choice where the user takes the action.
+
+Use an [application variable](/developers/extend/apps/config/application#workspace-and-user-variables)
+for a single default. Add a [settings tab](/developers/extend/apps/layout/front-components#settings-menu-items)
+for a multi-step setup or connection manager. Choose the
+[scope](/developers/extend/apps/layout/front-components#workspace-and-user-scope)
+for the whole workspace or for one member. For a personal setting,
+check that the workspace has **App preferences** and the member can open it.
+
+### Add a shortcut to the sidebar {#sidebar}
+
+Give a recurring destination a [sidebar item](/developers/extend/apps/layout/navigation-menu-items#key-points).
+Name it after the work people recognize. If the destination is only useful
+while reading a record, put it on that record.
+
+- Use `VIEW` to open a specific saved view every time.
+- Use `OBJECT` to return to the last view of that object.
+- Use `PAGE_LAYOUT` for a standalone page. Remove the starter's Welcome entry, page and component if they serve no task.
+
+## Compose a screen
+
+Once you know where the task belongs, choose a [page pattern](/patterns/overview#pages) to organize the content. Open a [form](/patterns/pages/forms) in the side panel, beside the record or selection it changes. Don’t give a form its own standalone page.
+
+Start with the information people need to decide what to do next.
+Group related fields and put each action beside what it changes.
+If people need to see the effect of each edit, put a [preview beside the editor](/patterns/pages/editor-with-preview).
+If one decision determines the next, [split the task into steps](/patterns/pages/multi-step-tasks).
+
+- **Make the task work before the content is ready.** If text, files or data are missing, use clearly labeled samples in a test workspace. Let people complete the task with the actual controls. Then remove the samples and check that the empty state shows what they can do next.
+- **Keep comparisons on one screen.** If people switch tabs to compare two values, bring them together. Use separate tabs for tasks people can finish independently.
+- **Check the tabs with the sidebar open.** Keep the main task visible. If a tab moves into the overflow menu, check that people can still find it.
+- **Keep actions consistent.** Reuse the same label, control and position for each action across screens.
+
+Start with [Twenty UI components](/ui/components/overview). If you need a
+custom control, combine [primitives](/ui/primitives/overview) and preserve
+keyboard navigation and visible focus. Use the [workspace theme](/developers/extend/apps/layout/front-components#theming-and-theme-tokens)
+and [translate user-facing text](/developers/extend/apps/operations/translations#marking-front-component-strings).
+
+[Browse the Pattern Library](/patterns/overview) · [Composition](/patterns/overview#composition) · [Interactions](/patterns/overview#interactions)
+
+## Show what an action does
+
+**Before.** Show [what’s loading](/ui/primitives/feedback/skeleton). If there’s no data yet, offer the first action available to this user. If a filter hides every record, [help them adjust it](/patterns/interactions/empty-results).
+
+**During.** Show which records will change and how many. Keep the action visible while it runs. If a value needs correcting, [explain how to fix it](/patterns/pages/forms#errors) beside the field and preserve the other answers.
+
+**After.** Show the result where users continue working. Restore their filters when they return. If a [status change](/patterns/interactions/status-changes) moves a record out of the view, make it clear which record is open. If the action fails, explain what happened and offer a retry.
+
+## Choose what to work on next
+
+- [03.1 · Standalone pages](/developers/extend/apps/guides/standalone-pages) — Choose a width, group widgets and decide what scrolls.
+- [03.2 · Run actions](/developers/extend/apps/guides/logic-and-performance) — Decide how work starts, how users track it and how to resume it.
+
+## Checklist
+
+- [ ] Try the task where users already work. For each new screen, identify the step it makes easier.
+- [ ] Open the sidebar and narrow the window. Check that users can still reach the main action and compare the values they need.
+- [ ] Compare the same action across screens. Check that its label, control and position stay consistent.
+- [ ] Ask users what will change before they act. For a bulk action, compare the selection count with the intended records.
+- [ ] Run the action. Ask users what succeeded, what failed and what they can do next.
+
+## Choose a home page
+
+Once you’ve planned the screens and actions, identify what people most
+often need to do first when they open the app.
+
+Open an existing view or dashboard directly if it already supports that task.
+Otherwise, choose a layout that puts the first action within reach.
+Adapt the examples below to the needs of your app.
+
+<HomePatterns />
+
+Continue to [04 · Test the experience](/developers/extend/apps/guides/review).
+
+<PageBanner illustration="section-apps-layout" />

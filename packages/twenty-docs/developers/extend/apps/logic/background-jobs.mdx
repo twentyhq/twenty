@@ -9,7 +9,7 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 Queue work when a caller can continue without the result and the operation
 could keep them waiting. Split long tasks into runs that fit comfortably
-within `timeoutSeconds` (900 seconds maximum). See [Logic and performance](/developers/extend/apps/guides/logic-and-performance)
+within `timeoutSeconds` (900 seconds maximum). See [how to run the work](/developers/extend/apps/guides/logic-and-performance#choose-how-to-run-the-work)
 for help choosing between a bulk request and separate jobs.
 
 Await `enqueueJobs` to confirm that Twenty accepted the work. Workers run
@@ -331,7 +331,7 @@ export default defineLogicFunction({
 When a provider accepts bulk lookups, send one request per page. When each
 company needs its own lookup, enqueue one job per company from a bounded page.
 
-For an [Enrich companies command](/developers/extend/apps/guides/user-interface#show-the-outcome-of-a-bulk-action),
+For an [Enrich companies command](/developers/extend/apps/guides/logic-and-performance#track-a-bulk-action),
 have an authenticated route validate the Company selection filter, generate
 a UUID for the run and enqueue the first page with `{ runId, filter }`. Keep
 the default client's permissions. Carry the filter through every page so

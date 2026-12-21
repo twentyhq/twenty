@@ -1,0 +1,83 @@
+---
+title: Resources
+description: Preview a resource and choose the right file.
+---
+
+Put each preview next to the formats people can open or download. For a single destination, a [link](/patterns/composition/quick-links) is enough.
+
+<Tabs>
+  <Tab title="Light background">
+    <Frame caption="Put a shared choice above the files it affects. Keep the format links with each preview.">
+      <img
+        src="/images/docs/developers/patterns/resources-light.png"
+        alt="Light background is selected in the Brand Kit. A black logo appears above its SVG and PNG links."
+      />
+    </Frame>
+  </Tab>
+  <Tab title="Dark background">
+    <Frame caption="Update the preview, label and download links together when the choice changes.">
+      <img
+        src="/images/docs/developers/patterns/resources-dark.png"
+        alt="Dark background is selected. The white logo now appears on a dark grid with the label For dark backgrounds."
+      />
+    </Frame>
+  </Tab>
+  <Tab title="Mobile">
+    <Frame caption="Keep the preview and both formats together when items stack.">
+      <img
+        src="/images/docs/developers/patterns/resources-mobile.png"
+        alt="On mobile the two background choices sit above the logo. Both download links still fit beside the label."
+        width="320"
+      />
+    </Frame>
+  </Tab>
+</Tabs>
+
+## Where it fits
+
+Keep files that belong to one record [on that record](/developers/extend/apps/guides/screens-and-actions#record-tabs). If people browse a shared collection to compare versions or formats across the app, use a [narrow standalone page](/developers/extend/apps/guides/standalone-pages#choose-a-width-for-a-standalone-page).
+
+## Layout
+
+Group resources by what people need them for. Give returning users a direct way to reach the downloads.
+
+- **Choose a row or a preview.** Use a row when a title and file type identify the right document. Use a card when seeing the item helps people choose. Put the preview and its actions in the same card.
+- **Name the action.** Distinguish opening a link from downloading a file. When several files share a format, include the resource name and version in each link’s accessible name.
+- **Match access to the file.** Only ship [public assets](/developers/extend/apps/config/public-assets) that anyone can access. For restricted files, check access when serving the file, even if the link is hidden.
+
+[Section](/ui/components/layout/section) · [RadioGroup](/ui/primitives/input/radio-group) · [Card](/ui/primitives/surfaces/card) · [LightButton](/ui/components/input/light-button)
+
+<Accordion title="Code to adapt">
+Use the selected version to look up both the preview and its files. Pass a translated action label that identifies the file and format.
+
+```tsx
+const resource = versions[selectedVersion];
+
+return (
+  <>
+    <img src={resource.previewUrl} alt={resource.description} />
+    {resource.files.map((file) => (
+      <LightButton
+        key={file.url}
+        nativeButton={false}
+        role="link"
+        aria-label={file.downloadLabel}
+        render={<a href={file.url} download />}
+      >
+        {file.format}
+      </LightButton>
+    ))}
+  </>
+);
+```
+</Accordion>
+
+## Try it
+
+Change the selected version. Download each format and open the files. Check that the contents match the preview and that the filenames distinguish the versions. On a small screen, verify that each action stays with its resource.
+
+## Related patterns
+
+[Quick links](/patterns/composition/quick-links) · [Navigation hub](/patterns/pages/navigation-hub) · [Grouped list](/patterns/composition/grouped-list)
+
+[Pattern Library · Pages](/patterns/overview#pages) · [Back to 03 · Screens and actions](/developers/extend/apps/guides/screens-and-actions)
