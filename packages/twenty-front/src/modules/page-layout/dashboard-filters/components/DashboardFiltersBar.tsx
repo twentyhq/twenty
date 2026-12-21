@@ -16,16 +16,16 @@ import { themeCssVariables } from 'twenty-ui/theme';
 const StyledBar = styled.div`
   align-items: center;
   border-bottom: 1px solid ${themeCssVariables.border.color.light};
+  box-sizing: border-box;
   display: flex;
   gap: ${themeCssVariables.spacing[2]};
-  justify-content: space-between;
+  min-height: ${themeCssVariables.spacing[10]};
   padding: ${themeCssVariables.spacing[1]} ${themeCssVariables.spacing[3]};
 `;
 
 const StyledChipsContainer = styled.div`
   align-items: center;
   display: flex;
-  flex: 1;
   min-width: 0;
   overflow-x: hidden;
 `;

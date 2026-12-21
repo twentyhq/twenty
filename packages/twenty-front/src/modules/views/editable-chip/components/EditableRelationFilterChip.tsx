@@ -1,19 +1,26 @@
+import { type ComponentProps, type Ref } from 'react';
 import { useFieldMetadataItemByIdOrThrow } from '@/object-metadata/hooks/useFieldMetadataItemByIdOrThrow';
 import { type RecordFilter } from '@/object-record/record-filter/types/RecordFilter';
-import { SortOrFilterChip } from '@/views/components/SortOrFilterChip';
-import { useComputeRecordRelationFilterLabelValue } from '@/views/hooks/useComputeRecordRelationFilterLabelValue';
+import { RecordFilterChip } from '@/object-record/record-filter/components/RecordFilterChip';
+import { useComputeRecordRelationFilterChipLabels } from '@/views/hooks/useComputeRecordRelationFilterChipLabels';
 import { useIcons } from 'twenty-ui/icon/provider';
 
 type EditableRelationFilterChipProps = {
   recordFilter: RecordFilter;
   onRemove: () => void;
-  onClick?: () => void;
+  onSegmentClick?: ComponentProps<typeof RecordFilterChip>['onSegmentClick'];
+  openedSegment?: ComponentProps<typeof RecordFilterChip>['openedSegment'];
+  clickOutsideId?: string;
+  ref?: Ref<HTMLDivElement>;
 };
 
 export const EditableRelationFilterChip = ({
   recordFilter,
   onRemove,
-  onClick,
+  onSegmentClick,
+  openedSegment,
+  clickOutsideId,
+  ref,
 }: EditableRelationFilterChipProps) => {
   const { getIcon } = useIcons();
 
@@ -23,20 +30,24 @@ export const EditableRelationFilterChip = ({
 
   const FieldMetadataItemIcon = getIcon(fieldMetadataItem.icon);
 
-  const { labelValue } = useComputeRecordRelationFilterLabelValue({
-    recordFilter,
-  });
+  const { operandLabel, valueLabel } = useComputeRecordRelationFilterChipLabels(
+    {
+      recordFilter,
+    },
+  );
 
   return (
-    <SortOrFilterChip
-      key={recordFilter.id}
-      testId={recordFilter.id}
-      labelKey={fieldMetadataItem.label}
-      labelValue={labelValue}
+    <RecordFilterChip
+      fieldLabel={fieldMetadataItem.label}
+      operand={recordFilter.operand}
+      operandLabel={operandLabel}
+      valueLabel={valueLabel}
       Icon={FieldMetadataItemIcon}
       onRemove={onRemove}
-      onClick={onClick}
-      type="filter"
+      onSegmentClick={onSegmentClick}
+      openedSegment={openedSegment}
+      clickOutsideId={clickOutsideId}
+      ref={ref}
     />
   );
 };

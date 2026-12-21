@@ -2,9 +2,9 @@ import { fieldMetadataItemByIdSelector } from '@/object-metadata/states/fieldMet
 import { DashboardFilterChipDropdown } from '@/page-layout/dashboard-filters/components/DashboardFilterChipDropdown';
 import { DashboardSelectFilterDropdownContent } from '@/page-layout/dashboard-filters/components/DashboardSelectFilterDropdownContent';
 import { convertDashboardSelectFilterToRecordFilterOrThrow } from '@/page-layout/dashboard-filters/utils/convertDashboardSelectFilterToRecordFilterOrThrow';
-import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/GenericDropdownContentWidth';
+import { getDashboardFilterValue } from '@/page-layout/dashboard-filters/utils/getDashboardFilterValue';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
-import { useGetRecordFilterChipLabelValue } from '@/views/hooks/useGetRecordFilterChipLabelValue';
+import { useGetRecordFilterChipLabels } from '@/views/hooks/useGetRecordFilterChipLabels';
 import { isDefined } from 'twenty-shared/utils';
 import { type PageLayoutFilter } from '~/generated-metadata/graphql';
 
@@ -18,7 +18,7 @@ type DashboardSelectFilterChipProps = {
 export const DashboardSelectFilterChip = ({
   selectFilter,
 }: DashboardSelectFilterChipProps) => {
-  const { getRecordFilterChipLabelValue } = useGetRecordFilterChipLabelValue();
+  const { getRecordFilterChipLabels } = useGetRecordFilterChipLabels();
   const { foundFieldMetadataItem: sourceFieldMetadataItem } =
     useAtomFamilySelectorValue(fieldMetadataItemByIdSelector, {
       fieldMetadataItemId: selectFilter.fieldMetadataId ?? '',
@@ -29,18 +29,21 @@ export const DashboardSelectFilterChip = ({
     ? convertDashboardSelectFilterToRecordFilterOrThrow(selectFilter)
     : undefined;
 
+  const filterValue = getDashboardFilterValue(selectFilter);
+  const valueLabel = isDefined(recordFilter)
+    ? getRecordFilterChipLabels({ recordFilter }).valueLabel
+    : undefined;
+
   return (
     <DashboardFilterChipDropdown
       filter={selectFilter}
-      labelValue={
-        isDefined(recordFilter)
-          ? getRecordFilterChipLabelValue({ recordFilter })
-          : ''
-      }
-      dropdownType="picker"
-      contentWidth={GenericDropdownContentWidth.ExtraLarge}
+      filterValue={filterValue}
+      valueLabel={valueLabel}
     >
-      <DashboardSelectFilterDropdownContent selectFilter={selectFilter} />
+      <DashboardSelectFilterDropdownContent
+        selectFilter={selectFilter}
+        filterValue={filterValue}
+      />
     </DashboardFilterChipDropdown>
   );
 };

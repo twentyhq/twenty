@@ -1,8 +1,7 @@
 import { objectMetadataItemsByIdMapSelector } from '@/object-metadata/states/objectMetadataItemsByIdMapSelector';
-import { getOperandLabelShort } from '@/object-record/object-filter-dropdown/utils/getOperandLabel';
 import { DashboardFilterChipDropdown } from '@/page-layout/dashboard-filters/components/DashboardFilterChipDropdown';
-import { DashboardRelationFilterDropdownContent } from '@/page-layout/dashboard-filters/components/DashboardRelationFilterDropdownContent';
-import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/GenericDropdownContentWidth';
+import { DashboardRelationFilterRecordPicker } from '@/page-layout/dashboard-filters/components/DashboardRelationFilterRecordPicker';
+import { getDashboardFilterValue } from '@/page-layout/dashboard-filters/utils/getDashboardFilterValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useComputeRelationFilterDisplayValue } from '@/views/hooks/useComputeRelationFilterDisplayValue';
 import { isNonEmptyString } from '@sniptt/guards';
@@ -50,31 +49,29 @@ export const DashboardRelationFilterChip = ({
     value: hasValue ? defaultValue.value : '',
   });
 
-  const getLabelValue = () => {
-    if (!hasValue) {
+  const filterValue = getDashboardFilterValue(relationFilter);
+
+  const getValueLabel = () => {
+    if (!hasValue || isEmptinessOperand(defaultValue.operand)) {
       return '';
     }
 
-    const operandLabel = getOperandLabelShort(defaultValue.operand);
-
-    if (isEmptinessOperand(defaultValue.operand)) {
-      return operandLabel;
-    }
-
-    return `${operandLabel} ${isNonEmptyString(displayValue) ? displayValue : t`Unknown record`}`;
+    return isNonEmptyString(displayValue) ? displayValue : t`Unknown record`;
   };
 
   return (
     <DashboardFilterChipDropdown
       filter={relationFilter}
-      labelValue={getLabelValue()}
-      dropdownType="picker"
-      contentWidth={GenericDropdownContentWidth.ExtraLarge}
+      filterValue={filterValue}
+      valueLabel={getValueLabel()}
     >
-      <DashboardRelationFilterDropdownContent
-        relationFilter={relationFilter}
-        targetObjectMetadataItem={targetObjectMetadataItem}
-      />
+      {isDefined(targetObjectMetadataItem) && (
+        <DashboardRelationFilterRecordPicker
+          relationFilter={relationFilter}
+          filterValue={filterValue}
+          targetObjectMetadataItem={targetObjectMetadataItem}
+        />
+      )}
     </DashboardFilterChipDropdown>
   );
 };

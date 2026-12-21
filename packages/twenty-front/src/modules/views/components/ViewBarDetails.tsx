@@ -51,10 +51,11 @@ export type ViewBarDetailsProps = {
 const StyledBar = styled.div`
   align-items: center;
   border-top: 1px solid ${themeCssVariables.border.color.light};
+  box-sizing: border-box;
   display: flex;
   flex-direction: row;
   justify-content: space-between;
-  min-height: 32px;
+  min-height: ${themeCssVariables.spacing[10]};
   padding-bottom: ${themeCssVariables.spacing[1]};
   padding-top: ${themeCssVariables.spacing[1]};
   z-index: 4;
@@ -82,6 +83,14 @@ const StyledFilterContainer = styled.div`
   overflow-x: hidden;
 `;
 
+const StyledChipScrollWrapper = styled(ScrollWrapper)`
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+`;
+
 const StyledSeparatorContainer = styled.div`
   align-items: flex-start;
   align-self: stretch;
@@ -99,6 +108,7 @@ const StyledSeparator = styled.div`
 `;
 
 const StyledAddFilterContainer = styled.div`
+  flex-shrink: 0;
   z-index: 5;
 `;
 
@@ -232,7 +242,7 @@ export const ViewBarDetails = ({
   return (
     <StyledBar>
       <StyledFilterContainer>
-        <ScrollWrapper
+        <StyledChipScrollWrapper
           componentInstanceId={viewBarId}
           defaultEnableYScroll={false}
         >
@@ -282,13 +292,13 @@ export const ViewBarDetails = ({
                 <EditableFilterDropdownButton recordFilter={recordFilter} />
               </ObjectFilterDropdownComponentInstanceContext.Provider>
             ))}
+            {hasFilterButton && (
+              <StyledAddFilterContainer>
+                <ViewBarDetailsAddFilterButton />
+              </StyledAddFilterContainer>
+            )}
           </StyledChipContainer>
-        </ScrollWrapper>
-        {hasFilterButton && (
-          <StyledAddFilterContainer>
-            <ViewBarDetailsAddFilterButton />
-          </StyledAddFilterContainer>
-        )}
+        </StyledChipScrollWrapper>
       </StyledFilterContainer>
       <StyledActionButtonContainer>
         {canResetView && (

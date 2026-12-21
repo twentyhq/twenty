@@ -2,9 +2,11 @@ import { useMemo } from 'react';
 
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
 import { getFieldMetadataItemByIdOrThrow } from '@/object-metadata/utils/getFieldMetadataItemByIdOrThrow';
+import { isFilterOnActorWorkspaceMemberSubField } from '@/object-record/object-filter-dropdown/utils/isFilterOnActorWorkspaceMemberSubField';
 import { type RecordFilter } from '@/object-record/record-filter/types/RecordFilter';
 import { useComputeRelationFilterDisplayValue } from '@/views/hooks/useComputeRelationFilterDisplayValue';
 import { getRelationFilterTargetObjectMetadataItems } from '@/views/utils/getRelationFilterTargetObjectMetadataItems';
+import { StandardObjectNameSingular } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
 
@@ -34,11 +36,16 @@ export const useComputeRecordRelationFilterDisplayValue = ({
 
   const targetObjectMetadataItems = useMemo(
     () =>
-      getRelationFilterTargetObjectMetadataItems({
-        fieldMetadataItem,
-        objectMetadataItems,
-      }),
-    [fieldMetadataItem, objectMetadataItems],
+      isFilterOnActorWorkspaceMemberSubField(recordFilter.subFieldName)
+        ? objectMetadataItems.filter(
+            ({ nameSingular }) =>
+              nameSingular === StandardObjectNameSingular.WorkspaceMember,
+          )
+        : getRelationFilterTargetObjectMetadataItems({
+            fieldMetadataItem,
+            objectMetadataItems,
+          }),
+    [fieldMetadataItem, objectMetadataItems, recordFilter.subFieldName],
   );
 
   return useComputeRelationFilterDisplayValue({

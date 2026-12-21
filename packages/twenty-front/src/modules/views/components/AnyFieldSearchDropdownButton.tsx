@@ -22,6 +22,7 @@ export const AnyFieldSearchDropdownButton = () => {
     <Dropdown
       dropdownId={dropdownId}
       clickableComponent={<AnyFieldSearchChip />}
+      clickableComponentRole="presentation"
       dropdownComponents={<AnyFieldSearchDropdownContent />}
       dropdownOffset={{ y: DROPDOWN_OFFSET_Y, x: 0 }}
       dropdownPlacement="bottom-start"

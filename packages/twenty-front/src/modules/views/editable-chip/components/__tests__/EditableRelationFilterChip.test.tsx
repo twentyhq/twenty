@@ -80,7 +80,9 @@ describe('EditableRelationFilterChip', () => {
     expect(
       screen.getByText(morphRelationFieldMetadataItem.label),
     ).toBeInTheDocument();
-    expect(screen.getByText(/NotEmpty/)).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'is not empty' }),
+    ).toBeInTheDocument();
   });
 
   it('should render a current record filter as This record', () => {

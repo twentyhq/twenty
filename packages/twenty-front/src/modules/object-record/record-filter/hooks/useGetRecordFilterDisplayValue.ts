@@ -8,6 +8,7 @@ import { useGetDateRangeFilterDisplayValue } from '@/object-record/object-filter
 import { useGetDateTimeFilterDisplayValue } from '@/object-record/object-filter-dropdown/hooks/useGetDateTimeFilterDisplayValue';
 import { getActorSourceFilterDisplayValue } from '@/object-record/object-filter-dropdown/utils/getActorSourceFilterDisplayValue';
 import { getActorSourceMultiSelectOptions } from '@/object-record/object-filter-dropdown/utils/getActorSourceMultiSelectOptions';
+import { getCountryFilterDisplayValue } from '@/object-record/object-filter-dropdown/utils/getCountryFilterDisplayValue';
 import { getCurrencyFilterDisplayValue } from '@/object-record/object-filter-dropdown/utils/getCurrencyFilterDisplayValue';
 import { getRelativeDateDisplayValue } from '@/object-record/object-filter-dropdown/utils/getRelativeDateDisplayValue';
 import { isFilterOnActorSourceSubField } from '@/object-record/object-filter-dropdown/utils/isFilterOnActorSourceSubField';
@@ -241,6 +242,19 @@ export const useGetRecordFilterDisplayValue = () => {
             .filter((currency) => currencyCodes.includes(currency.value))
             .map((currency) => currency.label),
         );
+      }
+    }
+
+    if (
+      !operandIsEmptiness &&
+      !recordFilterIsEmpty &&
+      filterType === 'ADDRESS' &&
+      recordFilter.subFieldName === 'addressCountry'
+    ) {
+      const countryNames = parseJson<string[]>(recordFilter.value);
+
+      if (Array.isArray(countryNames)) {
+        return getCountryFilterDisplayValue(countryNames);
       }
     }
 
