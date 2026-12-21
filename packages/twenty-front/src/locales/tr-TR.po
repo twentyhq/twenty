@@ -17193,6 +17193,7 @@ msgid "Inactive Skill Options"
 msgstr "Etkin olmayan beceri seçenekleri"
 
 #. js-lingui-id: Gp4Yi6
+#: src/modules/command-menu-item/display/components/SidePanelCommandMenuItemDisplayPage.tsx
 #: src/modules/inbox/components/NavigationDrawerPersonalInboxLink.tsx
 #: src/modules/navigation-menu-item/common/constants/NavigationMenuBuiltInSections.ts
 #: src/modules/settings/experience/components/SettingsExperienceNotificationsTab.tsx
@@ -21071,6 +21072,7 @@ msgid "Navigation"
 msgstr "Gezinme"
 
 #. js-lingui-id: kBNHN1
+#: src/modules/object-record/record-show/components/SecondPaneRecordHistoryDropdown.tsx
 #: src/modules/side-panel/components/SidePanelBackButton.tsx
 msgid "Navigation history"
 msgstr "Gezinme geçmişi"
@@ -27132,11 +27134,6 @@ msgstr "{label} sütununu yeniden boyutlandır"
 msgid "Resize input"
 msgstr "Girdiyi yeniden boyutlandır"
 
-#. js-lingui-id: 16Ic6d
-#: src/modules/pane-page/components/SplitViewListPaneResizeHandle.tsx
-msgid "Resize list"
-msgstr "Listeyi yeniden boyutlandır"
-
 #. js-lingui-id: vGU/RI
 #: src/modules/log-console/components/LogConsole.tsx
 msgid "Resize log console"
@@ -27166,6 +27163,11 @@ msgstr "Çıktıyı yeniden boyutlandır"
 #: src/modules/side-panel/components/SidePanelForDesktop.tsx
 msgid "Resize side panel"
 msgstr "Yan paneli yeniden boyutlandır"
+
+#. js-lingui-id: zFMPO0
+#: src/modules/pane-page/components/PanesLayout.tsx
+msgid "Resize split view"
+msgstr ""
 
 #. js-lingui-id: N0vrR6
 #: src/modules/settings/billing/components/internal/ResourceCreditPriceSelector.tsx

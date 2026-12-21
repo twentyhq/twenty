@@ -84,6 +84,34 @@ describe('alloPushPeopleHandler', () => {
     ]);
   });
 
+  it('should push through one working connection per Allo team', async () => {
+    fakeLogicFunctionSdk.setConnection({
+      id: CONNECTION_ID,
+      accessToken: API_KEY,
+      externalAccountId: 'team-1',
+      authFailedAt: '2026-12-21T10:00:00.000Z',
+    });
+    fakeLogicFunctionSdk.setConnection({
+      id: 'connection-2',
+      accessToken: API_KEY,
+      externalAccountId: 'team-1',
+    });
+    fakeLogicFunctionSdk.setConnection({
+      id: 'connection-3',
+      accessToken: API_KEY,
+      externalAccountId: 'team-2',
+    });
+
+    await alloPushPeopleHandler({
+      events: [{ properties: { after: buildPerson(1) } }],
+    });
+
+    expect(enqueuedPayloads()).toEqual([
+      expect.objectContaining({ connectedAccountId: 'connection-2' }),
+      expect.objectContaining({ connectedAccountId: 'connection-3' }),
+    ]);
+  });
+
   it('should start a single job at once', async () => {
     await alloPushPeopleHandler({
       events: [{ properties: { after: buildPerson(1) } }],

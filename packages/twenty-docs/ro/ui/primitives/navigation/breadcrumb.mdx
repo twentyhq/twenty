@@ -92,7 +92,9 @@ Aplicația alege destinațiile și decide când să afișeze o acțiune mobilă 
 
 ## Etichete lungi {#long-labels}
 
-Elementul final se micșorează și este trunchiat cu puncte de suspensie atunci când containerul are spațiu limitat. Elementele strămoș își păstrează lățimea. Etichetele de tip șir simplu devin automat tooltipul nativ al browserului. Folosește `title` pentru a înlocui acel text sau pentru a oferi un tooltip pentru conținut bogat. Setați `title=""` pentru a suprima indicația automată.
+În mod implicit, doar eticheta finală este trunchiată cu puncte de suspensie. Utilizați `truncate="all"` atunci când și etichetele ascendenților pot fi lungi. Elementul final primește jumătate din lățimea disponibilă dacă are nevoie de aceasta. Etichetele scurte lasă mai mult spațiu pentru celelalte.
+
+Etichetele de tip șir simplu devin automat tooltipul nativ al browserului. Folosește `title` pentru a înlocui acel text sau pentru a oferi un tooltip pentru conținut bogat. Setați `title=""` pentru a suprima indicația automată.
 
 <StoryEmbed storyId="primitives-navigation-breadcrumb--truncation" title="Breadcrumb cu o etichetă lungă pentru pagina curentă" height={100} />
 
