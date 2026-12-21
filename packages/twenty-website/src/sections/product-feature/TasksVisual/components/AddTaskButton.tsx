@@ -6,7 +6,6 @@ import { styled } from '@linaria/react';
 import { IconPlus } from '@/icons';
 import { THEME_LIGHT } from 'twenty-ui/theme';
 
-
 const Button = styled.div`
   align-items: center;
   background-color: transparent;

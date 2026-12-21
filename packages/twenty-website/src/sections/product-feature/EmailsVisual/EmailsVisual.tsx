@@ -6,7 +6,6 @@ import { styled } from '@linaria/react';
 import { IconPlus } from '@/icons';
 import { THEME_LIGHT } from 'twenty-ui/theme';
 
-
 import { RecordTabHeader } from '../components/RecordTabHeader';
 import { ThreadRow } from './components/ThreadRow';
 import { THREADS } from './data/threads';

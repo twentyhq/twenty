@@ -9,7 +9,6 @@ import {
 } from 'react';
 import { THEME_LIGHT } from 'twenty-ui/theme';
 
-
 export type ChipVariant =
   | 'highlighted'
   | 'regular'

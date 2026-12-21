@@ -6,7 +6,6 @@ import { styled } from '@linaria/react';
 import { IconChevronDown } from '@/icons';
 import { THEME_LIGHT } from 'twenty-ui/theme';
 
-
 import { type ColumnMapping } from '../types/column-mapping';
 
 const Row = styled.div`

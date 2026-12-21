@@ -2,7 +2,6 @@ import { styled } from '@linaria/react';
 import { IconCalendar, IconDotsVertical } from '@/icons';
 import { THEME_LIGHT } from 'twenty-ui/theme';
 
-
 import { FILE_ICONS } from '../data/file-icons';
 import { type FileEntry } from '../types/file-entry';
 

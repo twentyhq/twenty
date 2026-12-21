@@ -6,7 +6,6 @@ import { styled } from '@linaria/react';
 import { useState } from 'react';
 import { THEME_LIGHT } from 'twenty-ui/theme';
 
-
 import { RecordTabHeader } from '../components/RecordTabHeader';
 import { AddTaskButton } from './components/AddTaskButton';
 import { TaskRow } from './components/TaskRow';

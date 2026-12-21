@@ -5,7 +5,6 @@ import { useLingui } from '@lingui/react';
 import { styled } from '@linaria/react';
 import { THEME_LIGHT } from 'twenty-ui/theme';
 
-
 import { MappingRow } from './components/MappingRow';
 import { MAPPINGS } from './data/import-mappings';
 

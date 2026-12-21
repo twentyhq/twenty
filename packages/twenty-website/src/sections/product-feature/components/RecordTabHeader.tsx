@@ -3,7 +3,6 @@
 import { styled } from '@linaria/react';
 import { THEME_LIGHT } from 'twenty-ui/theme';
 
-
 import { RECORD_TABS } from '../data/record-tabs';
 import { type RecordTabLabel } from '../types/record-tab-label';
 

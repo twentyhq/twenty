@@ -4,7 +4,6 @@ import { styled } from '@linaria/react';
 import { IconPlus } from '@/icons';
 import { THEME_LIGHT } from 'twenty-ui/theme';
 
-
 import { RecordTabHeader } from '../components/RecordTabHeader';
 import { FileRow } from './components/FileRow';
 import { FILES } from './data/files';
