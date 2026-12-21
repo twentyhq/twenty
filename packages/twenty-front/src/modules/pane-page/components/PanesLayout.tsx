@@ -39,20 +39,16 @@ const StyledPanes = styled.div<{ firstPaneWidth: string; isSplit: boolean }>`
     transition: margin calc(${themeCssVariables.animation.duration.normal} * 1s);
 
     > [data-pane-position='second'] {
-      transition: translate
+      transition: margin
         calc(${themeCssVariables.animation.duration.normal} * 1s);
     }
   }
 
-  /* The side panel opens between the panes, so the record also clears the panel's width */
+  /* The side panel opens between the panes, so the record also clears the panel's width.
+     Margins keep it in step with the panel's width, which a transform would not. */
   &[data-sliding-pane-out='second'] > [data-pane-position='second'] {
-    translate: var(${SIDE_PANEL_WIDTH_VAR});
-  }
-
-  :root:dir(rtl)
-    &[data-sliding-pane-out='second']
-    > [data-pane-position='second'] {
-    translate: calc(-1 * var(${SIDE_PANEL_WIDTH_VAR}));
+    margin-inline: var(${SIDE_PANEL_WIDTH_VAR})
+      calc(-1 * var(${SIDE_PANEL_WIDTH_VAR}));
   }
 
   @media print {

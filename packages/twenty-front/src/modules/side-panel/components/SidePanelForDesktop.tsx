@@ -53,14 +53,20 @@ const StyledSidePanelWrapper = styled.div<{
 
   @keyframes sidePanelSlideInBetweenPanes {
     from {
-      translate: calc(-1 * var(--side-panel-split-slide-offset));
+      inset-inline-start: calc(-1 * var(--side-panel-split-slide-offset));
     }
   }
 
   @keyframes sidePanelSlideOutBetweenPanes {
     to {
-      translate: calc(-1 * var(--side-panel-split-slide-offset));
+      inset-inline-start: calc(-1 * var(--side-panel-split-slide-offset));
     }
+  }
+
+  &[data-split-slide='in'],
+  &[data-split-slide='out'] {
+    inset-inline-start: 0;
+    position: relative;
   }
 
   &[data-split-slide='in'] {
