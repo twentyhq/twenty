@@ -1,6 +1,4 @@
 import { useLingui } from '@lingui/react/macro';
-import { type MouseEvent } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { isNonEmptyArray } from 'twenty-shared/utils';
 import {
   Breadcrumb,
@@ -10,9 +8,9 @@ import {
 import { ObjectRecordShowPageBreadcrumb } from '@/object-record/record-show/components/ObjectRecordShowPageBreadcrumb';
 import { RecordShowPageHeaderRecordTitle } from '@/object-record/record-show/components/RecordShowPageHeaderRecordTitle';
 import { SecondPaneRecordHistoryDropdown } from '@/object-record/record-show/components/SecondPaneRecordHistoryDropdown';
+import { useNavigateToRecordInHistory } from '@/object-record/record-show/hooks/useNavigateToRecordInHistory';
 import { secondPaneRecordBreadcrumbsSelector } from '@/object-record/record-show/states/secondPaneRecordBreadcrumbsSelector';
 import { getChipLabel } from '@/ui/field/display/utils/getChipLabel';
-import { isNavigationModifierPressed } from '@/ui/navigation/utils/isNavigationModifierPressed';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 
 type SecondPaneRecordBreadcrumbProps = {
@@ -25,7 +23,7 @@ export const SecondPaneRecordBreadcrumb = ({
   objectRecordId,
 }: SecondPaneRecordBreadcrumbProps) => {
   const { t } = useLingui();
-  const navigate = useNavigate();
+  const navigateToRecordInHistory = useNavigateToRecordInHistory();
   const secondPaneRecordBreadcrumbs = useAtomStateValue(
     secondPaneRecordBreadcrumbsSelector,
   );
@@ -44,14 +42,6 @@ export const SecondPaneRecordBreadcrumb = ({
       href,
       historyDelta,
       label: getChipLabel(recordName).text,
-      onClick: (event: MouseEvent) => {
-        if (isNavigationModifierPressed(event)) {
-          return;
-        }
-
-        event.preventDefault();
-        void navigate(historyDelta);
-      },
     }),
   );
 
@@ -59,7 +49,11 @@ export const SecondPaneRecordBreadcrumb = ({
     {
       href: firstLink.href,
       children: firstLink.label,
-      onClick: firstLink.onClick,
+      onClick: (event) =>
+        navigateToRecordInHistory({
+          event,
+          historyDelta: firstLink.historyDelta,
+        }),
     },
   ];
 
