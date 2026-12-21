@@ -7,8 +7,21 @@ import { WorkflowTriggerType } from 'src/modules/workflow/workflow-trigger/types
 
 const flatFieldMetadataMaps = {
   byUniversalIdentifier: {
-    'company-name': { objectMetadataId: 'company-id' },
-    'person-name': { objectMetadataId: 'person-id' },
+    'company-name': {
+      name: 'name',
+      objectMetadataId: 'company-id',
+      isActive: true,
+    },
+    'company-tagline': {
+      name: 'tagline',
+      objectMetadataId: 'company-id',
+      isActive: false,
+    },
+    'person-name': {
+      name: 'name',
+      objectMetadataId: 'person-id',
+      isActive: true,
+    },
   },
 } as unknown as FlatEntityMaps<FlatFieldMetadata>;
 
@@ -31,7 +44,7 @@ const getIssues = (conditionalAvailability: ConditionalEvaluationNode) =>
   });
 
 describe('getManualTriggerRuleFieldIssues', () => {
-  it('accepts a field of the trigger object', () => {
+  it('accepts an active field of the trigger object', () => {
     expect(
       getIssues({
         type: 'FIELD',
@@ -42,20 +55,34 @@ describe('getManualTriggerRuleFieldIssues', () => {
   });
 
   it.each([
-    ['a field of another object', { fieldUniversalIdentifier: 'person-name' }],
+    [
+      'a field of another object',
+      { record: 'currentRecord', fieldUniversalIdentifier: 'person-name' },
+      'FIELD_NOT_FOUND',
+    ],
+    [
+      'a deactivated field',
+      { record: 'currentRecord', fieldUniversalIdentifier: 'company-tagline' },
+      'FIELD_REFERENCE_NOT_SUPPORTED',
+    ],
     [
       'a related record field',
       {
+        record: 'currentRecord',
         fieldUniversalIdentifier: 'person-name',
         relationFieldUniversalIdentifier: 'company-name',
       },
+      'FIELD_REFERENCE_NOT_SUPPORTED',
     ],
-  ])('reports %s', (_, fieldNode) => {
-    expect(
-      getIssues({ type: 'FIELD', record: 'currentRecord', ...fieldNode }),
-    ).toEqual([
+    [
+      'a field read from another variable',
+      { record: 'selectedRecords', fieldUniversalIdentifier: 'company-name' },
+      'FIELD_REFERENCE_NOT_SUPPORTED',
+    ],
+  ])('reports %s', (_, fieldNode, code) => {
+    expect(getIssues({ type: 'FIELD', ...fieldNode })).toEqual([
       expect.objectContaining({
-        code: 'FIELD_NOT_FOUND',
+        code,
         path: 'settings.conditionalAvailability',
       }),
     ]);

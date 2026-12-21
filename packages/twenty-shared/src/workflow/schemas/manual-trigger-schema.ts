@@ -45,20 +45,35 @@ export const workflowManualTriggerSchema = baseTriggerSchema
             'Rule deciding when the command is shown, only with SINGLE_RECORD availability. Leave empty to always show it.',
           ),
       })
-      .refine(
-        (settings) =>
-          !isDefined(settings.conditionalAvailability) ||
-          (settings.availability?.type === 'SINGLE_RECORD' &&
-            validateConditionalEvaluationNode({
-              node: settings.conditionalAvailability,
-              metadataName: 'commandMenuItem',
-            }).isValid),
-        {
-          message:
-            'conditionalAvailability must be a readable rule, with SINGLE_RECORD availability',
-          path: ['conditionalAvailability'],
-        },
-      ),
+      .superRefine((settings, ctx) => {
+        if (!isDefined(settings.conditionalAvailability)) {
+          return;
+        }
+
+        if (settings.availability?.type !== 'SINGLE_RECORD') {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ['conditionalAvailability'],
+            message:
+              'conditionalAvailability is only supported with SINGLE_RECORD availability',
+          });
+
+          return;
+        }
+
+        const validationResult = validateConditionalEvaluationNode({
+          node: settings.conditionalAvailability,
+          metadataName: 'commandMenuItem',
+        });
+
+        if (!validationResult.isValid) {
+          ctx.addIssue({
+            code: z.ZodIssueCode.custom,
+            path: ['conditionalAvailability'],
+            message: validationResult.errorMessage,
+          });
+        }
+      }),
   })
   .describe(
     'Manual trigger that can be launched by the user. If a record is selected when launched, it is accessible via {{trigger.payload.fieldName}}. If no record is selected, no record data is available.',

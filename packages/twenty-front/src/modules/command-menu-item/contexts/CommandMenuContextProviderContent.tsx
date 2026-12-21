@@ -101,21 +101,26 @@ export const CommandMenuContextProviderContent = ({
     [commandMenuContextApi, containerType],
   );
 
-  const filteredCommandMenuItems = useMemo(() => {
-    const currentObjectMetadataItemId =
-      commandMenuContextApi.objectMetadataItem.id;
-    const hasSelectedRecords =
-      commandMenuContextApi.numberOfSelectedRecords > 0;
+  const currentObjectMetadataItemId =
+    commandMenuContextApi.objectMetadataItem.id;
+
+  const currentObjectFields = useMemo(() => {
     const currentObjectMetadataItem = objectMetadataItems.find(
       (objectMetadataItem) =>
         objectMetadataItem.id === currentObjectMetadataItemId,
     );
-    const currentObjectFields = isDefined(currentObjectMetadataItem)
+
+    return isDefined(currentObjectMetadataItem)
       ? buildValidationRuleFieldDescriptors({
           objectMetadataItem: currentObjectMetadataItem,
           objectMetadataItems,
         })
       : [];
+  }, [objectMetadataItems, currentObjectMetadataItemId]);
+
+  const filteredCommandMenuItems = useMemo(() => {
+    const hasSelectedRecords =
+      commandMenuContextApi.numberOfSelectedRecords > 0;
     const commandMenuItemsToDisplay = isInPreviewMode
       ? (commandMenuItemsDraft ?? commandMenuItems)
       : commandMenuItems;
@@ -201,7 +206,8 @@ export const CommandMenuContextProviderContent = ({
     isInPreviewMode,
     isLayoutCustomizationAllowedOnCurrentPage,
     isCoreWorkflowIndex,
-    objectMetadataItems,
+    currentObjectMetadataItemId,
+    currentObjectFields,
   ]);
 
   return (
