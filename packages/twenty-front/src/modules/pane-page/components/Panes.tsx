@@ -10,6 +10,7 @@ import { Pane } from '@/pane-page/components/Pane';
 import { SplitViewListPaneResizeHandle } from '@/pane-page/components/SplitViewListPaneResizeHandle';
 import { useCanDisplaySplitView } from '@/pane-page/hooks/useCanDisplaySplitView';
 import { focusedPanePositionState } from '@/pane-page/states/focusedPanePositionState';
+import { getPushedOutPanePosition } from '@/pane-page/utils/getPushedOutPanePosition';
 import { isSidePanelClosingState } from '@/side-panel/states/isSidePanelClosingState';
 import { isSidePanelOpenedState } from '@/side-panel/states/isSidePanelOpenedState';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
@@ -57,13 +58,11 @@ export const Panes = () => {
       ? paneRoutes.first.params.objectNamePlural
       : undefined;
 
-  // The side panel takes the place of the pane it was not opened from
-  const pushedOutPanePosition =
-    isDefined(secondPaneRoute) && isSidePanelOpened
-      ? focusedPanePosition === 'second'
-        ? 'first'
-        : 'second'
-      : null;
+  const pushedOutPanePosition = getPushedOutPanePosition({
+    isSplitViewDisplayed: isDefined(secondPaneRoute),
+    isSidePanelOpened,
+    focusedPanePosition,
+  });
 
   return (
     <StyledPanes

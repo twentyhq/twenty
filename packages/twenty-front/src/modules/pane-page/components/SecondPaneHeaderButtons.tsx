@@ -2,14 +2,13 @@ import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { useStore } from 'jotai';
 import { useContext } from 'react';
-import { createPath } from 'react-router-dom';
-import { isDefined } from 'twenty-shared/utils';
 import { IconButton } from 'twenty-ui/components/input';
 import { IconMaximize, IconX } from 'twenty-ui/icon';
 import { formatShortcut } from 'twenty-ui/primitives/typography';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { PaneContext } from '@/pane-page/contexts/PaneContext';
+import { useOpenPaneInFullPage } from '@/pane-page/hooks/useOpenPaneInFullPage';
 import { isSidePanelOpenedState } from '@/side-panel/states/isSidePanelOpenedState';
 import { useGlobalHotkeys } from '@/ui/utilities/hotkey/hooks/useGlobalHotkeys';
 
@@ -20,14 +19,9 @@ const StyledButtons = styled.div`
   gap: ${themeCssVariables.spacing[1]};
 `;
 
-type OpenInFullPageShortcutEffectProps = {
-  openInFullPage: () => void;
-};
-
-const OpenInFullPageShortcutEffect = ({
-  openInFullPage,
-}: OpenInFullPageShortcutEffectProps) => {
+const OpenInFullPageShortcutEffect = () => {
   const store = useStore();
+  const openInFullPage = useOpenPaneInFullPage();
 
   useGlobalHotkeys({
     keys: ['ctrl+Enter,meta+Enter'],
@@ -49,6 +43,7 @@ const OpenInFullPageShortcutEffect = ({
 export const SecondPaneHeaderButtons = () => {
   const { t } = useLingui();
   const pane = useContext(PaneContext);
+  const openInFullPage = useOpenPaneInFullPage();
 
   if (pane?.panePosition !== 'second') {
     return null;
@@ -57,19 +52,11 @@ export const SecondPaneHeaderButtons = () => {
   const closeSplitViewLabel = t`Close split view`;
   const openInFullPageLabel = t`Open in full page`;
 
-  const openInFullPage = () => {
-    const location = pane.getLocation();
-
-    if (isDefined(location)) {
-      pane.openOutsideSplitView(createPath(location));
-    }
-  };
-
   const openInFullPageTooltip = `${openInFullPageLabel} | ${formatShortcut({ shortcut: ['Mod', 'Enter'] })}`;
 
   return (
     <StyledButtons>
-      <OpenInFullPageShortcutEffect openInFullPage={openInFullPage} />
+      <OpenInFullPageShortcutEffect />
       <IconButton
         size="sm"
         variant="ghost"
