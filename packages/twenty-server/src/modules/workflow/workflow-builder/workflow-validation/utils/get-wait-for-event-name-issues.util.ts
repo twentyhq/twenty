@@ -1,19 +1,33 @@
 import { msg } from '@lingui/core/macro';
 import { type WorkflowValidationIssue } from 'twenty-shared/workflow';
 
+import { getUnknownObjectIssues } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/get-unknown-object-issues.util';
 import { WAIT_FOR_EVENT_NAME_PATTERN } from 'src/modules/workflow/workflow-executor/workflow-actions/wait-for-event/constants/wait-for-event-name-pattern.constant';
 import { type WorkflowWaitForEventAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
 
 export const getWaitForEventNameIssues = ({
   step,
+  objectIdByNameSingular,
 }: {
   step: WorkflowWaitForEventAction;
+  objectIdByNameSingular: Record<string, string>;
 }): WorkflowValidationIssue[] => {
-  if (WAIT_FOR_EVENT_NAME_PATTERN.test(step.settings.input.eventName)) {
-    return [];
-  }
-
   const stepLabel = step.name ?? step.id;
+  const { eventName } = step.settings.input;
+
+  if (WAIT_FOR_EVENT_NAME_PATTERN.test(eventName)) {
+    const [objectName, action] = eventName.split('.');
+
+    return getUnknownObjectIssues({
+      objectName,
+      targetedBy: `Step "${stepLabel}"`,
+      stepId: step.id,
+      path: 'settings.input.eventName',
+      valueSuffix: `.${action}`,
+      userFriendlyMessage: msg`Wait for event step "${stepLabel}" must use an existing object, but "${objectName}" does not exist`,
+      objectIdByNameSingular,
+    });
+  }
 
   return [
     {
