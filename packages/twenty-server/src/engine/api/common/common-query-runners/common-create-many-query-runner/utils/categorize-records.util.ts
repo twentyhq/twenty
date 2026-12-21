@@ -12,11 +12,9 @@ export const categorizeRecords = (
 ): {
   recordsToUpdate: PartialObjectRecordWithId[];
   recordsToInsert: Partial<ObjectRecord>[];
-  existingRecordIdsMatchedWithoutId: string[];
 } => {
   const recordsToUpdate: PartialObjectRecordWithId[] = [];
   const recordsToInsert: Partial<ObjectRecord>[] = [];
-  const existingRecordIdsMatchedWithoutId: string[] = [];
 
   for (const record of records) {
     const matchingRecordId = getMatchingRecordId(
@@ -27,18 +25,10 @@ export const categorizeRecords = (
 
     if (isDefined(matchingRecordId)) {
       recordsToUpdate.push({ ...record, id: matchingRecordId });
-
-      if (record.id !== matchingRecordId) {
-        existingRecordIdsMatchedWithoutId.push(matchingRecordId);
-      }
     } else {
       recordsToInsert.push(record);
     }
   }
 
-  return {
-    recordsToUpdate,
-    recordsToInsert,
-    existingRecordIdsMatchedWithoutId,
-  };
+  return { recordsToUpdate, recordsToInsert };
 };

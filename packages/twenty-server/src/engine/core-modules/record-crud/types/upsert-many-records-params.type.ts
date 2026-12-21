@@ -9,5 +9,6 @@ export type UpsertManyRecordsParams = {
   authContext: WorkspaceAuthContext;
   createdBy?: ActorMetadata;
   slimResponse?: boolean;
-  updateExisting?: boolean;
+  shouldPreserveExistingRecords?: boolean;
+  shouldMatchByName?: boolean;
 };

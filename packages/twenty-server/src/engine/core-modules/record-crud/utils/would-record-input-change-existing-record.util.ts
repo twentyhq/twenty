@@ -1,4 +1,4 @@
-import { isDate, isNumber } from '@sniptt/guards';
+import { isDate, isNumber, isString } from '@sniptt/guards';
 import { type ObjectRecord } from 'twenty-shared/types';
 import { fastDeepEqual, isDefined, isPlainObject } from 'twenty-shared/utils';
 
@@ -14,23 +14,36 @@ const isEmptyValue = (value: unknown): boolean =>
   value === '' ||
   (Array.isArray(value) && value.length === 0);
 
-const isInputValueHeldByExistingValue = (
-  inputValue: unknown,
-  existingValue: unknown,
-): boolean => {
+const isDateOrDateString = (value: unknown): value is string | Date =>
+  isDate(value) || isString(value);
+
+const isInputValueHeldByExistingValue = ({
+  inputValue,
+  existingValue,
+}: {
+  inputValue: unknown;
+  existingValue: unknown;
+}): boolean => {
   if (isEmptyValue(inputValue)) {
     return isEmptyValue(existingValue);
   }
 
   if (isDate(inputValue) || isDate(existingValue)) {
-    return getTimestamp(inputValue) === getTimestamp(existingValue);
+    return (
+      isDateOrDateString(inputValue) &&
+      isDateOrDateString(existingValue) &&
+      new Date(inputValue).getTime() === new Date(existingValue).getTime()
+    );
   }
 
   if (isPlainObject(inputValue)) {
     return (
       isPlainObject(existingValue) &&
       Object.entries(inputValue).every(([key, nestedInputValue]) =>
-        isInputValueHeldByExistingValue(nestedInputValue, existingValue[key]),
+        isInputValueHeldByExistingValue({
+          inputValue: nestedInputValue,
+          existingValue: existingValue[key],
+        }),
       )
     );
   }
@@ -54,5 +67,8 @@ export const wouldRecordInputChangeExistingRecord = ({
     ([key, inputValue]) =>
       !IGNORED_INPUT_KEYS.includes(key) &&
       inputValue !== undefined &&
-      !isInputValueHeldByExistingValue(inputValue, existingRecord[key]),
+      !isInputValueHeldByExistingValue({
+        inputValue,
+        existingValue: existingRecord[key],
+      }),
   );

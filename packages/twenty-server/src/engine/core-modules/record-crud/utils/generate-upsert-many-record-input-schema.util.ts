@@ -22,7 +22,12 @@ export const generateUpsertManyRecordInputSchema = ({
       updateExisting: {
         type: 'boolean',
         description:
-          'When omitted, records matched through a unique field are updated. Set to false to protect existing records: a row that matches an existing record without naming its id is not written when it would change that record, and is returned in skippedExistingRecords instead. A company matched by its name alone is protected the same way unless this is true. Rows that name an id are always updated.',
+          'Defaults to true. Set to false to protect existing records: a row that matches an existing record through a unique field, without naming its id, is not written when it would change that record, and is returned in skippedExistingRecords instead. Rows that name an id are always updated.',
+      },
+      matchByName: {
+        type: 'boolean',
+        description:
+          'Defaults to false. Only companies can be matched by name; other objects ignore it. Set to true so a company row with a name and no unique value (no id, no domain) reuses the existing company with that name, ignoring case and extra spaces, instead of creating a second one. With updateExisting: false the existing company is left untouched; otherwise it is updated. A name shared by several companies is not written and is returned in ambiguousNames; a name repeated in the same call is written once and counted in repeatedRows.',
       },
     },
   };

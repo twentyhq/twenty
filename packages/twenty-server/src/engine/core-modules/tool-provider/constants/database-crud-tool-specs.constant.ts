@@ -138,7 +138,7 @@ export const DATABASE_CRUD_TOOL_SPECS: Record<
       canBeManagedByAutomation,
     }) => canCreateRecords && canUpdateRecords && canBeManagedByAutomation,
     buildDescription: ({ labelPlural, snakePlural }) =>
-      `Insert or update multiple ${labelPlural} records in a single call, where each record has its own individual data. Use this instead of update_many_${snakePlural} when records need different field values. Existing records are matched by unique fields and updated; records with no match are created. Pass updateExisting: false to leave existing records untouched and get the rows that would have changed them back as skipped. Maximum 20 records per call. Returns the upserted records.`,
+      `Insert or update multiple ${labelPlural} records in a single call, where each record has its own individual data. Use this instead of update_many_${snakePlural} when records need different field values. Existing records are matched by unique fields and updated; records with no match are created. Pass updateExisting: false to leave existing records untouched and get the rows that would have changed them back as skipped. Pass matchByName: true to also match companies by name when a row has no unique value. Maximum 20 records per call. Returns the upserted records.`,
     buildInputSchema: ({ objectMetadata, nonUpdatableFieldMetadataIds }) =>
       generateUpsertManyRecordInputSchema({
         objectMetadata,

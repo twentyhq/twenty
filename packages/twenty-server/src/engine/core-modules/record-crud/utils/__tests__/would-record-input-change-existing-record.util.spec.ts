@@ -1,5 +1,5 @@
 import { type PartialObjectRecordWithId } from 'src/engine/api/common/common-query-runners/common-create-many-query-runner/types/partial-object-record-with-id.type';
-import { wouldRecordInputChangeExistingRecord } from 'src/engine/api/common/common-query-runners/common-create-many-query-runner/utils/would-record-input-change-existing-record.util';
+import { wouldRecordInputChangeExistingRecord } from 'src/engine/core-modules/record-crud/utils/would-record-input-change-existing-record.util';
 
 describe('wouldRecordInputChangeExistingRecord', () => {
   const existingRecord: PartialObjectRecordWithId = {

@@ -200,50 +200,6 @@ describe('upsert_many MCP tools on existing records (integration)', () => {
       },
     );
 
-    describe('when the row would change the company', () => {
-      const companyName = `Upsert Name Only ${RUN_ID}`;
-
-      const findEmployeesByName = async () => {
-        const companies: { employees: number }[] =
-          await global.testDataSource.query(
-            `SELECT employees FROM "${TEST_WORKSPACE_SCHEMA}"."company" WHERE LOWER(name) = LOWER($1) AND "deletedAt" IS NULL`,
-            [companyName],
-          );
-
-        return companies.map(({ employees }) => employees);
-      };
-
-      beforeEach(async () => {
-        await upsertCompanies({
-          records: [{ name: companyName, employees: 500 }],
-        });
-      });
-
-      it('should leave the company untouched and report the row by default', async () => {
-        const result = await upsertCompanies({
-          records: [{ name: companyName.toLowerCase(), employees: 3 }],
-        });
-
-        expect(result).toMatchObject({
-          created: 0,
-          updated: 0,
-          unchanged: 0,
-          skippedExisting: 1,
-        });
-        expect(await findEmployeesByName()).toEqual([500]);
-      });
-
-      it('should update the company when updateExisting is true', async () => {
-        const result = await upsertCompanies({
-          updateExisting: true,
-          records: [{ name: companyName.toLowerCase(), employees: 3 }],
-        });
-
-        expect(result).toMatchObject({ created: 0, updated: 1 });
-        expect(await findEmployeesByName()).toEqual([3]);
-      });
-    });
-
     it('should not write a row whose name is shared by several companies', async () => {
       const companyName = `Upsert Ambiguous ${RUN_ID}`;
 

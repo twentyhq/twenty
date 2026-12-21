@@ -1,17 +1,19 @@
 import { Injectable, Logger } from '@nestjs/common';
 
+import { type ObjectRecord } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { CommonCreateManyQueryRunnerService } from 'src/engine/api/common/common-query-runners/common-create-many-query-runner/common-create-many-query-runner.service';
+import { type ExistingRecordPreservedOnUpsert } from 'src/engine/api/common/common-query-runners/common-create-many-query-runner/types/existing-record-preserved-on-upsert.type';
 import {
   RecordCrudException,
   RecordCrudExceptionCode,
 } from 'src/engine/core-modules/record-crud/exceptions/record-crud.exception';
 import { CommonApiContextBuilderService } from 'src/engine/core-modules/record-crud/services/common-api-context-builder.service';
 import { type UpsertManyRecordsParams } from 'src/engine/core-modules/record-crud/types/upsert-many-records-params.type';
-import { buildExistingRecordsPreservationOnUpsert } from 'src/engine/core-modules/record-crud/utils/build-existing-records-preservation-on-upsert.util';
-import { buildLabelMatchOnUpsert } from 'src/engine/core-modules/record-crud/utils/build-label-match-on-upsert.util';
-import { buildUpsertManyRecordsMessage } from 'src/engine/core-modules/record-crud/utils/build-upsert-many-records-message.util';
+import { UpsertManyRecordsSplitService } from 'src/engine/core-modules/record-crud/services/upsert-many-records-split.service';
+import { buildUpsertSplitMessages } from 'src/engine/core-modules/record-crud/utils/build-upsert-split-messages.util';
+import { isFreshlyCreatedRecord } from 'src/engine/core-modules/record-crud/utils/is-freshly-created-record.util';
 import { getRecordDisplayName } from 'src/engine/core-modules/record-crud/utils/get-record-display-name.util';
 import { isFreshlyCreatedRecord } from 'src/engine/core-modules/record-crud/utils/is-freshly-created-record.util';
 import { removeUndefinedFromRecord } from 'src/engine/core-modules/record-crud/utils/remove-undefined-from-record.util';
@@ -26,7 +28,7 @@ export class UpsertManyRecordsService {
   constructor(
     private readonly commonCreateManyRunner: CommonCreateManyQueryRunnerService,
     private readonly commonApiContextBuilder: CommonApiContextBuilderService,
-    private readonly workspaceManyOrAllFlatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
+    private readonly upsertManyRecordsSplitService: UpsertManyRecordsSplitService,
   ) {}
 
   async execute(params: UpsertManyRecordsParams): Promise<ToolOutput> {
@@ -37,7 +39,9 @@ export class UpsertManyRecordsService {
         queryRunnerContext,
         selectedFields,
         flatObjectMetadata,
+        flatObjectMetadataMaps,
         flatFieldMetadataMaps,
+        unreadableFieldMetadataIds,
       } = await this.commonApiContextBuilder.build({
         authContext,
         objectName,
@@ -59,66 +63,63 @@ export class UpsertManyRecordsService {
         ...(isDefined(params.createdBy) && { createdBy: params.createdBy }),
       }));
 
-      const { flatSearchFieldMetadataMaps } =
-        await this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
-          {
-            workspaceId: authContext.workspace.id,
-            flatMapsKeys: ['flatSearchFieldMetadataMaps'],
-          },
-        );
+      const shouldPreserveExistingRecords =
+        params.shouldPreserveExistingRecords === true;
+      const shouldMatchByName = params.shouldMatchByName === true;
+      const { flatIndexMaps } = queryRunnerContext;
 
-      const labelMatchOnUpsert = buildLabelMatchOnUpsert({
-        flatObjectMetadata,
-        flatFieldMetadataMaps,
-        flatSearchFieldMetadataMaps,
-      });
+      const split =
+        (shouldPreserveExistingRecords || shouldMatchByName) &&
+        isDefined(flatIndexMaps)
+          ? await this.upsertManyRecordsSplitService.split({
+              records: cleanedRecords,
+              shouldPreserveExistingRecords,
+              shouldMatchByName,
+              context: {
+                authContext,
+                flatObjectMetadata,
+                flatObjectMetadataMaps,
+                flatFieldMetadataMaps,
+                flatIndexMaps,
+                unreadableFieldMetadataIds,
+              },
+            })
+          : undefined;
 
-      const existingRecordsPreservationOnUpsert =
-        buildExistingRecordsPreservationOnUpsert({
-          updateExisting: params.updateExisting,
-          isMatchingByLabel: isDefined(labelMatchOnUpsert),
-        });
+      const recordsToWrite = split?.recordsToWrite ?? cleanedRecords;
 
       const { results: upsertedRecords } =
-        await this.commonCreateManyRunner.execute(
-          {
-            data: cleanedRecords,
-            selectedFields,
-            upsert: true,
-          },
-          {
-            ...queryRunnerContext,
-            existingRecordsPreservationOnUpsert,
-            labelMatchOnUpsert,
-          },
-        );
+        recordsToWrite.length > 0
+          ? await this.commonCreateManyRunner.execute(
+              {
+                data: recordsToWrite,
+                selectedFields,
+                upsert: true,
+              },
+              queryRunnerContext,
+            )
+          : { results: [] };
 
       const createdCount = upsertedRecords.filter(
         isFreshlyCreatedRecord,
       ).length;
       const updatedCount = upsertedRecords.length - createdCount;
 
-      const preservedExistingRecords =
-        existingRecordsPreservationOnUpsert?.preservedExistingRecords ?? [];
-      const skippedExistingRecords = preservedExistingRecords
-        .filter(({ wouldHaveChanged }) => wouldHaveChanged)
-        .map(({ existingRecord }) => ({
-          id: existingRecord.id,
-          displayName: getRecordDisplayName(
-            existingRecord,
-            flatObjectMetadata,
-            flatFieldMetadataMaps,
-          ),
-        }));
-      const unchangedCount =
-        preservedExistingRecords.length - skippedExistingRecords.length;
-
-      const ambiguousLabels = labelMatchOnUpsert?.ambiguousLabels ?? [];
-      const repeatedLabels = labelMatchOnUpsert?.repeatedLabels ?? [];
-
-      const upsertedRecordsMessage = `Upserted ${upsertedRecords.length} records in ${objectName} (created: ${createdCount}, updated: ${updatedCount})`;
+      const message = [
+        `Upserted ${upsertedRecords.length} records in ${objectName} (created: ${createdCount}, updated: ${updatedCount})`,
+        ...buildUpsertSplitMessages(split),
+      ].join('. ');
 
       this.logger.log(upsertedRecordsMessage);
+
+      const toSlimRecord = (record: Partial<ObjectRecord>) => ({
+        id: record.id,
+        displayName: getRecordDisplayName(
+          record,
+          flatObjectMetadata,
+          flatFieldMetadataMaps,
+        ),
+      });
 
       return {
         success: true,
@@ -131,27 +132,23 @@ export class UpsertManyRecordsService {
         }),
         result: {
           records: params.slimResponse
-            ? upsertedRecords.map((record) => ({
-                id: record.id,
-                displayName: getRecordDisplayName(
-                  record,
-                  flatObjectMetadata,
-                  flatFieldMetadataMaps,
-                ),
-              }))
+            ? upsertedRecords.map(toSlimRecord)
             : upsertedRecords,
           created: createdCount,
           updated: updatedCount,
           total: upsertedRecords.length,
-          ...(isDefined(existingRecordsPreservationOnUpsert) && {
-            unchanged: unchangedCount,
-            skippedExisting: skippedExistingRecords.length,
-            skippedExistingRecords,
-          }),
-          ...(isDefined(labelMatchOnUpsert) && {
-            ambiguousNames: ambiguousLabels,
-            repeatedRows: repeatedLabels.length,
-          }),
+          ...(shouldPreserveExistingRecords &&
+            isDefined(split) && {
+              unchanged: split.unchangedExistingRecords.length,
+              skippedExisting: split.skippedExistingRecords.length,
+              skippedExistingRecords:
+                split.skippedExistingRecords.map(toSlimRecord),
+            }),
+          ...(shouldMatchByName &&
+            isDefined(split) && {
+              ambiguousNames: split.ambiguousLabels,
+              repeatedRows: split.repeatedLabels.length,
+            }),
         },
       };
     } catch (error) {

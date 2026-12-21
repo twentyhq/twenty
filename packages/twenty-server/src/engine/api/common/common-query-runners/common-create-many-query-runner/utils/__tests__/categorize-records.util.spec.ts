@@ -120,20 +120,4 @@ describe('categorizeRecords', () => {
       ]),
     );
   });
-
-  it('return the existing records matched without their id', () => {
-    const records: Partial<ObjectRecord>[] = [
-      { uniqueText: 'alpha' },
-      { id: 'r2', uniqueText: 'beta' },
-      { uniqueText: 'gamma' },
-    ];
-
-    const { existingRecordIdsMatchedWithoutId } = categorizeRecords(
-      records,
-      conflictingFieldGroups,
-      existingRecords,
-    );
-
-    expect(existingRecordIdsMatchedWithoutId).toEqual(['r1']);
-  });
 });

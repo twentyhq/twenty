@@ -1,4 +1,4 @@
-import { isRecordLabelFindableBySearchVector } from 'src/engine/api/common/common-query-runners/common-create-many-query-runner/utils/is-record-label-findable-by-search-vector.util';
+import { isRecordLabelFindableBySearchVector } from 'src/engine/core-modules/record-crud/utils/is-record-label-findable-by-search-vector.util';
 
 describe('isRecordLabelFindableBySearchVector', () => {
   it.each([

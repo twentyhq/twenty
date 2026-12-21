@@ -85,8 +85,6 @@ describe('buildLabelMatchOnUpsert', () => {
     ).toEqual({
       labelFieldName: 'name',
       searchVectorFieldName: 'searchVector',
-      ambiguousLabels: [],
-      repeatedLabels: [],
     });
   });
 

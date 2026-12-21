@@ -16,6 +16,7 @@ import { DestroyManyRecordsService } from 'src/engine/core-modules/record-crud/s
 import { RestoreManyRecordsService } from 'src/engine/core-modules/record-crud/services/restore-many-records.service';
 import { UpdateManyRecordsService } from 'src/engine/core-modules/record-crud/services/update-many-records.service';
 import { UpdateRecordService } from 'src/engine/core-modules/record-crud/services/update-record.service';
+import { UpsertManyRecordsSplitService } from 'src/engine/core-modules/record-crud/services/upsert-many-records-split.service';
 import { UpsertManyRecordsService } from 'src/engine/core-modules/record-crud/services/upsert-many-records.service';
 import { UpsertRecordService } from 'src/engine/core-modules/record-crud/services/upsert-record.service';
 import { WorkspaceManyOrAllFlatEntityMapsCacheModule } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.module';
@@ -45,6 +46,7 @@ import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache
     GroupByRecordsService,
     UpsertRecordService,
     UpsertManyRecordsService,
+    UpsertManyRecordsSplitService,
   ],
   exports: [
     CommonApiContextBuilderService,

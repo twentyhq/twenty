@@ -34,10 +34,6 @@ import { buildColumnsToReturn } from 'src/engine/api/common/utils/build-columns-
 import { buildColumnsToSelect } from 'src/engine/api/common/utils/build-columns-to-select';
 import { assertIsValidUuid } from 'src/engine/api/graphql/workspace-query-runner/utils/assert-is-valid-uuid.util';
 import { getAllSelectableColumnNames } from 'src/engine/api/utils/get-all-selectable-column-names.util';
-import { buildRecordLabelMatchCondition } from 'src/engine/api/common/common-query-runners/common-create-many-query-runner/utils/build-record-label-match-condition.util';
-import { getRecordLabelToMatch } from 'src/engine/api/common/common-query-runners/common-create-many-query-runner/utils/get-record-label-to-match.util';
-import { matchRecordsToInsertByLabel } from 'src/engine/api/common/common-query-runners/common-create-many-query-runner/utils/match-records-to-insert-by-label.util';
-import { preserveExistingRecordsMatchedWithoutId } from 'src/engine/api/common/common-query-runners/common-create-many-query-runner/utils/preserve-existing-records-matched-without-id.util';
 import { RecordPositionService } from 'src/engine/core-modules/record-position/services/record-position.service';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
@@ -326,50 +322,10 @@ export class CommonCreateManyQueryRunnerService extends CommonRecordQueryRunnerS
       conflictingFieldGroups,
     });
 
-    const categorizedRecords = categorizeRecords(
+    const { recordsToUpdate, recordsToInsert } = categorizeRecords(
       args.data,
       conflictingFieldGroups,
       existingRecords,
-    );
-
-    const {
-      recordsToInsert,
-      recordsMatchedByLabel,
-      existingRecordsWithSameLabel,
-    } = await this.matchRecordsToInsertByLabel({
-      repository,
-      flatObjectMetadata,
-      flatFieldMetadataMaps,
-      recordsToInsert: categorizedRecords.recordsToInsert,
-      conflictingFieldGroups,
-      queryRunnerContext,
-    });
-
-    const { existingRecordsPreservationOnUpsert } = queryRunnerContext;
-    const existingRecordIdsMatchedByLabel = recordsMatchedByLabel.map(
-      ({ id }) => id,
-    );
-
-    const { recordsToUpdate, preservedExistingRecords } =
-      preserveExistingRecordsMatchedWithoutId({
-        matchedRecords: [
-          ...categorizedRecords.recordsToUpdate,
-          ...recordsMatchedByLabel,
-        ],
-        existingRecords: [...existingRecords, ...existingRecordsWithSameLabel],
-        existingRecordIdsMatchedWithoutId: [
-          ...(existingRecordsPreservationOnUpsert?.scope ===
-          'MATCHED_WITHOUT_ID'
-            ? categorizedRecords.existingRecordIdsMatchedWithoutId
-            : []),
-          ...(isDefined(existingRecordsPreservationOnUpsert)
-            ? existingRecordIdsMatchedByLabel
-            : []),
-        ],
-      });
-
-    existingRecordsPreservationOnUpsert?.preservedExistingRecords.push(
-      ...preservedExistingRecords,
     );
 
     const recordsToInsertWithPosition = await this.backfillPositionForInserts({
@@ -445,128 +401,6 @@ export class CommonCreateManyQueryRunnerService extends CommonRecordQueryRunnerS
       },
       shouldBackfillPositionIfUndefined: true,
     });
-  }
-
-  private async matchRecordsToInsertByLabel({
-    repository,
-    flatObjectMetadata,
-    flatFieldMetadataMaps,
-    recordsToInsert,
-    conflictingFieldGroups,
-    queryRunnerContext,
-  }: {
-    repository: WorkspaceRepository<ObjectLiteral>;
-    flatObjectMetadata: FlatObjectMetadata;
-    flatFieldMetadataMaps: FlatEntityMaps<OrmFlatFieldMetadata>;
-    recordsToInsert: Partial<ObjectRecord>[];
-    conflictingFieldGroups: ConflictingFieldGroup[];
-    queryRunnerContext: CommonExtendedQueryRunnerContext;
-  }): Promise<{
-    recordsToInsert: Partial<ObjectRecord>[];
-    recordsMatchedByLabel: PartialObjectRecordWithId[];
-    existingRecordsWithSameLabel: PartialObjectRecordWithId[];
-  }> {
-    const { labelMatchOnUpsert, permissionsPrincipals } = queryRunnerContext;
-
-    if (!isDefined(labelMatchOnUpsert)) {
-      return {
-        recordsToInsert,
-        recordsMatchedByLabel: [],
-        existingRecordsWithSameLabel: [],
-      };
-    }
-
-    const { labelFieldName, searchVectorFieldName } = labelMatchOnUpsert;
-
-    const existingRecordsWithSameLabel =
-      await this.findLiveRecordsWithSameLabel({
-        repository,
-        permissionsPrincipals,
-        flatObjectMetadata,
-        flatFieldMetadataMaps,
-        recordsToInsert,
-        labelFieldName,
-        searchVectorFieldName,
-        conflictingFieldGroups,
-      });
-
-    const { ambiguousLabels, repeatedLabels, ...matchedByLabel } =
-      matchRecordsToInsertByLabel({
-        recordsToInsert,
-        labelFieldName,
-        conflictingFieldGroups,
-        existingRecordsWithSameLabel,
-      });
-
-    labelMatchOnUpsert.ambiguousLabels.push(...ambiguousLabels);
-    labelMatchOnUpsert.repeatedLabels.push(...repeatedLabels);
-
-    return { ...matchedByLabel, existingRecordsWithSameLabel };
-  }
-
-  private async findLiveRecordsWithSameLabel({
-    repository,
-    permissionsPrincipals,
-    flatObjectMetadata,
-    flatFieldMetadataMaps,
-    recordsToInsert,
-    labelFieldName,
-    searchVectorFieldName,
-    conflictingFieldGroups,
-  }: {
-    repository: WorkspaceRepository<ObjectLiteral>;
-    permissionsPrincipals: CommonExtendedQueryRunnerContext['permissionsPrincipals'];
-    flatObjectMetadata: FlatObjectMetadata;
-    flatFieldMetadataMaps: FlatEntityMaps<OrmFlatFieldMetadata>;
-    recordsToInsert: Partial<ObjectRecord>[];
-    labelFieldName: string;
-    searchVectorFieldName: string | undefined;
-    conflictingFieldGroups: ConflictingFieldGroup[];
-  }): Promise<PartialObjectRecordWithId[]> {
-    const labelsToMatch = [
-      ...new Set(
-        recordsToInsert
-          .map((record) =>
-            getRecordLabelToMatch({
-              record,
-              labelFieldName,
-              conflictingFieldGroups,
-            }),
-          )
-          .filter(isDefined),
-      ),
-    ];
-
-    if (labelsToMatch.length === 0) {
-      return [];
-    }
-
-    const unreadableFieldMetadataIds =
-      await this.recordFieldPermissionsReadService.findUnreadableFields({
-        principals: permissionsPrincipals,
-        objectMetadataId: flatObjectMetadata.id,
-      });
-
-    const { condition, parameters } = buildRecordLabelMatchCondition({
-      objectAlias: flatObjectMetadata.nameSingular,
-      labelFieldName,
-      searchVectorFieldName,
-      labelsToMatch,
-    });
-
-    return (await repository
-      .createQueryBuilder(flatObjectMetadata.nameSingular)
-      .andWhere(condition, parameters)
-      .setFindOptions({
-        select: getAllSelectableColumnNames({
-          unreadableFieldMetadataIds,
-          objectMetadata: {
-            objectMetadataMapItem: flatObjectMetadata,
-            flatFieldMetadataMaps,
-          },
-        }),
-      })
-      .getMany()) as PartialObjectRecordWithId[];
   }
 
   private async findExistingRecords({

@@ -92,7 +92,7 @@ class TwentyMCP:
         return wrapped
 
     def bulk_upsert(self, plural: str, records: list, batch_size: int = 200,
-                    update_existing: bool = False):
+                    *, update_existing: bool = False):
         """
         Upsert many records in batches, paginating to completion.
 
@@ -142,6 +142,7 @@ class TwentyMCP:
                 result = self.call_tool('upsert_many_' + plural, {
                     'records': chunk,
                     'updateExisting': bool(update_existing),
+                    'matchByName': True,
                 })
                 if isinstance(result, dict):
                     created += int(result.get('created', 0))

@@ -4,12 +4,15 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { type ConflictingFieldGroup } from 'src/engine/api/common/common-query-runners/common-create-many-query-runner/types/conflicting-field-group.type';
 import { getValueFromPath } from 'src/engine/api/common/common-query-runners/common-create-many-query-runner/utils/get-value-from-path.util';
-import { normalizeRecordLabel } from 'src/engine/api/common/common-query-runners/common-create-many-query-runner/utils/normalize-record-label.util';
+import { normalizeRecordLabel } from 'src/engine/core-modules/record-crud/utils/normalize-record-label.util';
 
-const hasValueForEveryProperty = (
-  record: Partial<ObjectRecord>,
-  { conflictingProperties }: ConflictingFieldGroup,
-): boolean =>
+const hasValueForEveryProperty = ({
+  record,
+  conflictingFieldGroup: { conflictingProperties },
+}: {
+  record: Partial<ObjectRecord>;
+  conflictingFieldGroup: Pick<ConflictingFieldGroup, 'conflictingProperties'>;
+}): boolean =>
   conflictingProperties.every(({ fullPath }) => {
     const value = getValueFromPath(record, fullPath);
 
@@ -33,7 +36,7 @@ export const getRecordLabelToMatch = ({
 
   const isIdentifiedByUniqueValue = conflictingFieldGroups.some(
     (conflictingFieldGroup) =>
-      hasValueForEveryProperty(record, conflictingFieldGroup),
+      hasValueForEveryProperty({ record, conflictingFieldGroup }),
   );
 
   if (isIdentifiedByUniqueValue) {
