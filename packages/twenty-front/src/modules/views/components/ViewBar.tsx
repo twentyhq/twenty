@@ -1,4 +1,5 @@
 import { type ReactNode } from 'react';
+import { StandardObjectNameSingular } from 'twenty-shared/types';
 
 import { ObjectSortDropdownButton } from '@/object-record/object-sort-dropdown/components/ObjectSortDropdownButton';
 import { useRecordIndexContextOrThrow } from '@/object-record/record-index/contexts/RecordIndexContext';
@@ -28,7 +29,8 @@ export const ViewBar = ({
   optionsDropdownButton,
   isReadOnly = false,
 }: ViewBarProps) => {
-  const { objectNamePlural, recordIndexId } = useRecordIndexContextOrThrow();
+  const { objectNamePlural, objectNameSingular, recordIndexId } =
+    useRecordIndexContextOrThrow();
 
   if (!objectNamePlural) {
     return;
@@ -40,6 +42,9 @@ export const ViewBar = ({
     );
   }
 
+  const shouldShowViewControls =
+    objectNameSingular !== StandardObjectNameSingular.InboxThread;
+
   return (
     <ObjectSortDropdownComponentInstanceContext.Provider
       value={{ instanceId: getObjectSortDropdownId(recordIndexId) }}
@@ -50,23 +55,29 @@ export const ViewBar = ({
         className={className}
         leftComponent={<ViewPickerDropdown />}
         rightComponent={
-          <>
-            <ObjectFilterDropdownComponentInstanceContext.Provider
-              value={{ instanceId: getViewBarFilterDropdownId(recordIndexId) }}
-            >
-              <ViewBarFilterDropdown />
-            </ObjectFilterDropdownComponentInstanceContext.Provider>
-            <ObjectSortDropdownButton />
-            {optionsDropdownButton}
-          </>
+          shouldShowViewControls && (
+            <>
+              <ObjectFilterDropdownComponentInstanceContext.Provider
+                value={{
+                  instanceId: getViewBarFilterDropdownId(recordIndexId),
+                }}
+              >
+                <ViewBarFilterDropdown />
+              </ObjectFilterDropdownComponentInstanceContext.Provider>
+              <ObjectSortDropdownButton />
+              {optionsDropdownButton}
+            </>
+          )
         }
         bottomComponent={
-          <ViewBarDetails
-            hasFilterButton
-            viewBarId={viewBarId}
-            objectNamePlural={objectNamePlural}
-            rightComponent={<UpdateViewButtonGroup />}
-          />
+          shouldShowViewControls && (
+            <ViewBarDetails
+              hasFilterButton
+              viewBarId={viewBarId}
+              objectNamePlural={objectNamePlural}
+              rightComponent={<UpdateViewButtonGroup />}
+            />
+          )
         }
       />
     </ObjectSortDropdownComponentInstanceContext.Provider>
