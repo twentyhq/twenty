@@ -448,14 +448,18 @@ export class BillingPortalWorkspaceService {
       },
     );
 
+    const targetApplicationProducts =
+      await this.billingApplicationProductService.findTargetApplicationProducts(
+        { workspaceId: workspace.id },
+      );
+
     const stripeSubscriptionLineItems = this.getStripeSubscriptionLineItems({
       quantity,
-      workspaceMemberCount: memberCount,
+      workspaceMemberCount: isNonEmptyArray(targetApplicationProducts)
+        ? await this.billingSeatService.countWorkspaceMembers(workspace.id)
+        : 0,
       billingPricesPerPlan,
-      targetApplicationProducts:
-        await this.billingApplicationProductService.findTargetApplicationProducts(
-          { workspaceId: workspace.id },
-        ),
+      targetApplicationProducts,
     });
 
     return {
