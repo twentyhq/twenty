@@ -35,7 +35,7 @@
 }
 
 /* A page changes layout between a pane and the full page, so cross-fading
-   the two snapshots ghosts: only the full page layout is shown while it slides. */
+   the two snapshots ghosts: only the full page layout is shown while it slides in. */
 :root:active-view-transition-type(expand-second-pane) {
   &::view-transition-old(second-pane) {
     animation: none;
@@ -45,25 +45,6 @@
   &::view-transition-new(second-pane) {
     animation: none;
     mix-blend-mode: normal;
-  }
-}
-
-:root:active-view-transition-type(slide-demoted-pane) {
-  &::view-transition-group(second-pane) {
-    animation-name: none;
-    overflow: visible;
-  }
-
-  &::view-transition-old(second-pane) {
-    animation: none;
-    inset-inline: 0 auto;
-    mix-blend-mode: normal;
-    width: auto;
-  }
-
-  &::view-transition-new(second-pane) {
-    animation: none;
-    opacity: 0;
   }
 }
 

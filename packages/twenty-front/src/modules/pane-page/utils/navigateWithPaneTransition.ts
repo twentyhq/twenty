@@ -7,12 +7,10 @@ import { pendingPanePageNavigationState } from '@/pane-page/states/pendingPanePa
 import { canAnimateSplitView } from '@/pane-page/utils/canAnimateSplitView';
 import { getCurrentPanePageHistoryEntry } from '@/pane-page/utils/getCurrentPanePageHistoryEntry';
 import { getPaneTransitionType } from '@/pane-page/utils/getPaneTransitionType';
-import { slidePaneAcrossFirstPane } from '@/pane-page/utils/slidePaneAcrossFirstPane';
+import { slidePromotedPane } from '@/pane-page/utils/slidePromotedPane';
 
 const PROMOTE_SECOND_PANE = 'promote-second-pane';
 const EXPAND_SECOND_PANE = 'expand-second-pane';
-const DEMOTE_FIRST_PANE = 'demote-first-pane';
-const SLIDE_DEMOTED_PANE = 'slide-demoted-pane';
 
 export const navigateWithPaneTransition = async ({
   store,
@@ -36,11 +34,7 @@ export const navigateWithPaneTransition = async ({
   }
 
   const transition = document.startViewTransition({
-    // The outgoing full page is captured under the name of the pane it moves to.
-    types:
-      paneTransitionType === 'demote'
-        ? ['split-view', DEMOTE_FIRST_PANE]
-        : ['split-view'],
+    types: ['split-view'],
     update: () => {
       const isNavigationSuperseded =
         store.get(pendingPanePageNavigationState.atom) !== pendingNavigation;
@@ -60,11 +54,6 @@ export const navigateWithPaneTransition = async ({
         transition.types.add(EXPAND_SECOND_PANE);
       }
 
-      if (paneTransitionType === 'demote') {
-        transition.types.delete(DEMOTE_FIRST_PANE);
-        transition.types.add(SLIDE_DEMOTED_PANE);
-      }
-
       return flushSync(navigate);
     },
   });
@@ -77,10 +66,6 @@ export const navigateWithPaneTransition = async ({
   }
 
   if (transition.types.has(PROMOTE_SECOND_PANE)) {
-    slidePaneAcrossFirstPane({ startSide: 'after-first-pane' });
-  }
-
-  if (transition.types.has(SLIDE_DEMOTED_PANE)) {
-    slidePaneAcrossFirstPane({ startSide: 'over-first-pane' });
+    slidePromotedPane();
   }
 };

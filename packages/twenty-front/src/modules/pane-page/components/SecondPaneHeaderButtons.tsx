@@ -1,6 +1,8 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { useContext } from 'react';
+import { createPath } from 'react-router-dom';
+import { isDefined } from 'twenty-shared/utils';
 import { IconButton } from 'twenty-ui/components/input';
 import { IconMaximize, IconX } from 'twenty-ui/icon';
 import { themeCssVariables } from 'twenty-ui/theme';
@@ -25,6 +27,14 @@ export const SecondPaneHeaderButtons = () => {
   const closeSplitViewLabel = t`Close split view`;
   const openInFullPageLabel = t`Open in full page`;
 
+  const openInFullPage = () => {
+    const location = pane.getLocation();
+
+    if (isDefined(location)) {
+      pane.openOutsideSplitView(createPath(location));
+    }
+  };
+
   return (
     <StyledButtons>
       <IconButton
@@ -40,7 +50,7 @@ export const SecondPaneHeaderButtons = () => {
         size="sm"
         variant="ghost"
         tooltip={openInFullPageLabel}
-        onClick={pane.expandToFullPage}
+        onClick={openInFullPage}
         aria-label={openInFullPageLabel}
       >
         <IconMaximize />

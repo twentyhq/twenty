@@ -57,19 +57,6 @@ describe('getDestinationPanePageIds', () => {
     },
   );
 
-  it('keeps the id of the first pane page that moves to the second pane', () => {
-    expect(
-      getDestinationPanePageIds({
-        currentPanePageHistoryEntry: {
-          pathname: '/object/company/acme',
-          panePageIds: { first: 'acme', second: null },
-        },
-        destinationPathname: '/objects/companies/split/object/company/acme',
-        newPanePageIds: NEW_PANE_PAGE_IDS,
-      }),
-    ).toEqual({ first: 'new-first', second: 'acme' });
-  });
-
   it('gives a new page to the same record opened in the other pane', () => {
     expect(
       getDestinationPanePageIds({

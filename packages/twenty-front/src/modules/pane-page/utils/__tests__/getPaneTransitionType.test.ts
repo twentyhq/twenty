@@ -34,15 +34,6 @@ describe('getPaneTransitionType', () => {
     expect(getPaneTransitionType(navigation)).toBe('promote');
   });
 
-  it('demotes the first pane when a full page goes back beside its list', () => {
-    expect(
-      getPaneTransitionType({
-        currentPanePageIds: { first: 'acme', second: null },
-        destinationPanePageIds: COMPANY_SPLIT_VIEW,
-      }),
-    ).toBe('demote');
-  });
-
   it.each([
     {
       name: 'replacing the record in the second pane',

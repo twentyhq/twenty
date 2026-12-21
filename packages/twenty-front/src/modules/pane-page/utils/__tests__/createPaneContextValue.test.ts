@@ -91,15 +91,4 @@ describe('createPaneContextValue', () => {
 
     expect(parentAppNavigator.push).toHaveBeenCalledWith('/objects/people');
   });
-
-  it('expands to a full page that remembers its split view', () => {
-    const { pane, parentAppNavigator } = createSecondPaneContextValue();
-
-    pane.expandToFullPage();
-
-    expect(parentAppNavigator.push).toHaveBeenCalledWith(
-      '/object/company/acme',
-      { firstPanePathToRestore: '/objects/companies' },
-    );
-  });
 });
