@@ -1,3 +1,5 @@
+import { isDefined } from 'twenty-shared/utils';
+
 import { PLANS_DATA } from './plans-data';
 
 const readCheckoutSession = (href: string | undefined) => {
@@ -5,7 +7,7 @@ const readCheckoutSession = (href: string | undefined) => {
     'billingCheckoutSession',
   );
 
-  return checkoutSession === null ? null : JSON.parse(checkoutSession);
+  return isDefined(checkoutSession) ? JSON.parse(checkoutSession) : null;
 };
 
 describe('PLANS_DATA', () => {
