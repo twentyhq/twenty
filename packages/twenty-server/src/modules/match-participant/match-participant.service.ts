@@ -1,12 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
-import { isNonEmptyString } from '@sniptt/guards';
 import chunk from 'lodash.chunk';
 import { QUERY_MAX_RECORDS } from 'twenty-shared/constants';
 import { MessageChannelType } from 'twenty-shared/types';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
-import { Any, In, Repository } from 'typeorm';
+import { Any, Repository } from 'typeorm';
 
 import { MessageChannelEntity } from 'src/engine/metadata-modules/message-channel/entities/message-channel.entity';
 import { type WorkspaceSelectQueryBuilder } from 'src/engine/twenty-orm/query-builder/workspace-select-query-builder';
@@ -24,7 +23,7 @@ import { findPersonByPrimaryOrAdditionalEmail } from 'src/modules/match-particip
 import { type MessageChannelMessageAssociationWorkspaceEntity } from 'src/modules/messaging/common/standard-objects/message-channel-message-association.workspace-entity';
 import { type MessageParticipantWorkspaceEntity } from 'src/modules/messaging/common/standard-objects/message-participant.workspace-entity';
 import { type PersonWorkspaceEntity } from 'src/modules/person/standard-objects/person.workspace-entity';
-import { type WorkspaceMemberWorkspaceEntity } from 'src/modules/workspace-member/standard-objects/workspace-member.workspace-entity';
+import { WorkspaceMemberHandleService } from 'src/modules/match-participant/workspace-member-handle.service';
 
 type ObjectMetadataName = 'messageParticipant' | 'calendarEventParticipant';
 
@@ -36,6 +35,7 @@ type GetParticipantRepositoryArgs = {
 type MatchParticipantsForWorkspaceMembersArgs = {
   participantMatching: {
     workspaceMemberIds: string[];
+    workspaceMemberEmails?: string[];
   };
   objectMetadataName: ObjectMetadataName;
   workspaceId: string;
@@ -68,6 +68,8 @@ export type MatchParticipantsArgs<
         'id' | 'handle' | 'workspaceMemberId' | 'personId' | 'messageId'
       >,
 > = {
+  workspaceId: string;
+  workspaceMemberIdByHandle?: ReadonlyMap<string, string>;
   participants: ParticipantWorkspaceEntity[];
   sourceRecordIds: string[];
   objectMetadataName: ObjectMetadataName;
@@ -89,6 +91,7 @@ export class MatchParticipantService<
 > {
   constructor(
     private readonly workspaceOrmManager: WorkspaceOrmManager,
+    private readonly workspaceMemberHandleService: WorkspaceMemberHandleService,
     private readonly participantTargetReconciliationService: ParticipantTargetReconciliationService,
     @InjectRepository(MessageChannelEntity)
     private readonly messageChannelRepository: Repository<MessageChannelEntity>,
@@ -109,6 +112,8 @@ export class MatchParticipantService<
   }
 
   public async matchParticipants({
+    workspaceId,
+    workspaceMemberIdByHandle,
     participants,
     sourceRecordIds,
     objectMetadataName,
@@ -160,16 +165,6 @@ export class MatchParticipantService<
       transactionScope,
     });
 
-    const workspaceMemberRepository =
-      getWorkspaceRepositoryWithOptionalTransaction<WorkspaceMemberWorkspaceEntity>(
-        {
-          objectMetadataName: 'workspaceMember',
-          transactionScope,
-          workspaceOrmManager: this.workspaceOrmManager,
-          shouldBypassPermissionChecks: true,
-        },
-      );
-
     const shouldMatchWithPerson =
       matchWith === 'workspaceMemberAndPerson' || matchWith === 'personOnly';
 
@@ -179,27 +174,12 @@ export class MatchParticipantService<
         matchWith === 'workspaceMemberOnly') &&
       !isDefined(personHandleField);
 
-    const workspaceMemberIdByEmail = new Map<string, string>();
-
-    if (shouldMatchWithWorkspaceMember) {
-      const emails = participants
-        .map(({ handle }) => handle?.toLowerCase())
-        .filter(isNonEmptyString);
-
-      const workspaceMembers = await workspaceMemberRepository
-        .createQueryBuilder('workspaceMember')
-        .select(['id', 'userEmail'])
-        .where('LOWER("workspaceMember"."userEmail") = ANY(:emails)', {
-          emails: [...new Set(emails)],
-        })
-        .getMany<WorkspaceMemberWorkspaceEntity>();
-
-      for (const { id, userEmail } of workspaceMembers) {
-        if (isNonEmptyString(userEmail)) {
-          workspaceMemberIdByEmail.set(userEmail.toLowerCase(), id);
-        }
-      }
-    }
+    const workspaceMemberIdByEmail = shouldMatchWithWorkspaceMember
+      ? (workspaceMemberIdByHandle ??
+        (await this.workspaceMemberHandleService.findWorkspaceMemberIdByHandle(
+          workspaceId,
+        )))
+      : undefined;
 
     const chunkedParticipants = chunk(
       [...participants].sort((first, second) =>
@@ -248,7 +228,7 @@ export class MatchParticipantService<
             }),
             ...(shouldMatchWithWorkspaceMember && {
               workspaceMemberId:
-                workspaceMemberIdByEmail.get(
+                workspaceMemberIdByEmail?.get(
                   participant.handle.toLowerCase(),
                 ) ?? null,
             }),
@@ -294,9 +274,13 @@ export class MatchParticipantService<
     objectMetadataName,
     workspaceId,
   }: MatchParticipantsForWorkspaceMembersArgs) {
-    const { workspaceMemberIds } = participantMatching;
+    const { workspaceMemberIds, workspaceMemberEmails = [] } =
+      participantMatching;
 
-    if (!isNonEmptyArray(workspaceMemberIds)) {
+    if (
+      !isNonEmptyArray(workspaceMemberIds) &&
+      !isNonEmptyArray(workspaceMemberEmails)
+    ) {
       return;
     }
 
@@ -309,17 +293,20 @@ export class MatchParticipantService<
           transactionScope,
         });
 
-        const workspaceMembers = await transactionScope
-          .getRepositoryWithoutPermissionChecks<WorkspaceMemberWorkspaceEntity>(
-            'workspaceMember',
-          )
-          .find({
-            select: { userEmail: true },
-            where: { id: In(workspaceMemberIds) },
-          });
-        const emails = workspaceMembers
-          .map(({ userEmail }) => userEmail?.toLowerCase())
-          .filter(isNonEmptyString);
+        const workspaceMemberIdByHandle =
+          await this.workspaceMemberHandleService.findWorkspaceMemberIdByHandle(
+            workspaceId,
+          );
+        const memberIds = new Set(workspaceMemberIds);
+        const emails = new Set(
+          workspaceMemberEmails.map((email) => email.toLowerCase()),
+        );
+
+        for (const [handle, memberId] of workspaceMemberIdByHandle) {
+          if (memberIds.has(memberId)) {
+            emails.add(handle);
+          }
+        }
 
         // Rematching can remove rows from the result, so an offset would skip participants.
         let lastId: string | undefined;
@@ -337,7 +324,7 @@ export class MatchParticipantService<
             ])
             .where(
               '("participant"."workspaceMemberId" = ANY(:workspaceMemberIds) OR LOWER("participant"."handle") = ANY(:emails))',
-              { workspaceMemberIds, emails },
+              { workspaceMemberIds, emails: [...emails] },
             )
             .orderBy('participant.id', 'ASC')
             .take(QUERY_MAX_RECORDS);
@@ -357,6 +344,8 @@ export class MatchParticipantService<
             });
 
           await this.matchParticipants({
+            workspaceId,
+            workspaceMemberIdByHandle,
             matchWith: 'workspaceMemberOnly',
             participants: participantsToRematch,
             sourceRecordIds: [],
@@ -424,6 +413,7 @@ export class MatchParticipantService<
         );
 
         await this.matchParticipants({
+          workspaceId,
           matchWith: 'personOnly',
           participants: participantsToRematch,
           sourceRecordIds: this.getSourceRecordIds(participantsToRematch),
@@ -476,6 +466,7 @@ export class MatchParticipantService<
         });
 
         await this.matchParticipants({
+          workspaceId,
           matchWith: 'personOnly',
           participants: participantsToRematch,
           sourceRecordIds: this.getSourceRecordIds(participantsToRematch),

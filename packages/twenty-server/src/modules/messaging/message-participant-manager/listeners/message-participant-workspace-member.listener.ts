@@ -8,6 +8,12 @@ import {
   type ObjectRecordUpdateEvent,
 } from 'twenty-shared/database-events';
 
+import { isDefined } from 'twenty-shared/utils';
+
+import { CONNECTED_ACCOUNT_MEMBER_EMAILS_CHANGED_EVENT } from 'src/engine/metadata-modules/connected-account/constants/connected-account-member-emails-changed.constant';
+import { type ConnectedAccountMemberEmailsChangedEvent } from 'src/engine/metadata-modules/connected-account/types/connected-account-member-emails-changed.type';
+import { OnCustomBatchEvent } from 'src/engine/workspace-event-emitter/decorators/on-custom-batch-event.decorator';
+import { type CustomWorkspaceEventBatch } from 'src/engine/workspace-event-emitter/types/custom-workspace-batch-event.type';
 import { OnDatabaseBatchEvent } from 'src/engine/workspace-event-emitter/decorators/on-database-batch-event.decorator';
 import { DatabaseEventAction } from 'src/engine/workspace-event-emitter/enums/database-event-action';
 import { objectRecordChangedProperties as objectRecordUpdateEventChangedProperties } from 'src/engine/core-modules/event-emitter/utils/object-record-changed-properties.util';
@@ -30,6 +36,29 @@ export class MessageParticipantWorkspaceMemberListener {
     @InjectRepository(WorkspaceEntity)
     private readonly workspaceRepository: Repository<WorkspaceEntity>,
   ) {}
+
+  @OnCustomBatchEvent(CONNECTED_ACCOUNT_MEMBER_EMAILS_CHANGED_EVENT)
+  async handleMemberEmailsChanged({
+    workspaceId,
+    events,
+  }: CustomWorkspaceEventBatch<ConnectedAccountMemberEmailsChangedEvent>) {
+    if (!isDefined(workspaceId)) {
+      return;
+    }
+
+    await this.messageQueueService.add<MessageParticipantMatchParticipantJobData>(
+      MessageParticipantMatchParticipantJob.name,
+      {
+        workspaceId,
+        participantMatching: {
+          personEmails: [],
+          workspaceMemberIds: [],
+          workspaceMemberEmails: events.flatMap(({ emails }) => emails),
+        },
+      },
+      { workspaceId, isWorkspaceJob: true },
+    );
+  }
 
   @OnDatabaseBatchEvent('workspaceMember', DatabaseEventAction.CREATED)
   async handleCreatedEvent(

@@ -249,6 +249,7 @@ describe('Microsoft outbound messaging and calendar creation (integration)', () 
     ).findOneByOrFail({ id: channel.connectedAccountId });
 
     expect(connectedAccount.handleAliases).toEqual([ALIAS]);
+    expect(connectedAccount.memberEmailAliases).toEqual([ALIAS]);
 
     const subject = `Microsoft alias outbound ${randomUUID()}`;
 

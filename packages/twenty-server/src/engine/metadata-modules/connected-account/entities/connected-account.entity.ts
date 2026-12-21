@@ -103,6 +103,13 @@ export class ConnectedAccountEntity extends WorkspaceRelatedEntity {
   handleAliases: string[] | null;
 
   @Column({ type: 'varchar', array: true, nullable: true })
+  @WasIntroducedInUpgrade({
+    upgradeCommandName:
+      '2.75.0_AddMemberEmailAliasesFastInstanceCommand_1797851103964',
+  })
+  memberEmailAliases: string[] | null;
+
+  @Column({ type: 'varchar', array: true, nullable: true })
   scopes: string[] | null;
 
   @Column({ type: 'jsonb', nullable: true })

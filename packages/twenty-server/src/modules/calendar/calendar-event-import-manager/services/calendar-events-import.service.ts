@@ -113,10 +113,10 @@ export class CalendarEventsImportService {
 
           if (!isDefined(connectedAccount.handleAliases)) {
             connectedAccount.handleAliases =
-              await this.emailAliasManagerService.refreshHandleAliases(
+              await this.emailAliasManagerService.refreshHandleAliases({
                 connectedAccount,
                 workspaceId,
-              );
+              });
           }
 
           if (

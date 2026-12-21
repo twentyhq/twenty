@@ -5,15 +5,22 @@ import { getCoreRepository } from 'test/integration/utils/get-core-repository.ut
 import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs-to-finish.util';
 import { QUERY_MAX_RECORDS } from 'twenty-shared/constants';
 import {
+  ConnectedAccountProvider,
   MessageChannelPendingGroupEmailsAction,
   MessageChannelSyncStage,
   MessageChannelType,
   MessageChannelVisibility,
 } from 'twenty-shared/types';
 
+import { type ConnectedAccountMetadataService } from 'src/engine/metadata-modules/connected-account/connected-account-metadata.service';
+import { ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
+import { USER_WORKSPACE_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-user-workspaces.util';
 import { MessageChannelEntity } from 'src/engine/metadata-modules/message-channel/entities/message-channel.entity';
 import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
+import { type WorkspaceMemberHandleService } from 'src/modules/match-participant/workspace-member-handle.service';
 import { type WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
+import { CALENDAR_CHANNEL_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/constants/calendar-channel-seed-ids.constant';
+import { MESSAGE_CHANNEL_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/constants/message-channel-seed-ids.constant';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { CONNECTED_ACCOUNT_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/connected-account-data-seeds.constant';
 import { PERSON_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/person-data-seeds.constant';
@@ -21,6 +28,8 @@ import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev
 
 describe('participant rematching on workspace member changes', () => {
   const workspaceMemberId = randomUUID();
+  const firstAccountId = randomUUID();
+  const secondAccountId = randomUUID();
   const firstEmail = `first-${randomUUID()}@example.com`;
   const nextEmail = `next-${randomUUID()}@example.com`;
   const otherEmail = `other-${randomUUID()}@example.com`;
@@ -118,6 +127,9 @@ describe('participant rematching on workspace member changes', () => {
   });
 
   afterEach(async () => {
+    await getCoreRepository<ConnectedAccountEntity>(
+      ConnectedAccountEntity,
+    ).delete([firstAccountId, secondAccountId]);
     await inWorkspace(async () => {
       await repository('messageChannelMessageAssociation').delete({
         messageChannelId: appChannelId,
@@ -133,7 +145,13 @@ describe('participant rematching on workspace member changes', () => {
     await waitForAllJobsToFinish();
   });
 
-  const expectLinks = async (currentEmail: string | null) => {
+  const expectLinks = async ({
+    currentEmail,
+    expectedMemberId = workspaceMemberId,
+  }: {
+    currentEmail: string | null;
+    expectedMemberId?: string;
+  }) => {
     await waitForAllJobsToFinish();
     await inWorkspace(async () => {
       for (const [objectName, where] of [
@@ -157,8 +175,8 @@ describe('participant rematching on workspace member changes', () => {
           ),
         ).toEqual({
           [firstEmail.toUpperCase()]:
-            currentEmail === firstEmail ? workspaceMemberId : null,
-          [nextEmail]: currentEmail === nextEmail ? workspaceMemberId : null,
+            currentEmail === firstEmail ? expectedMemberId : null,
+          [nextEmail]: currentEmail === nextEmail ? expectedMemberId : null,
           [otherEmail]: null,
         });
       }
@@ -173,7 +191,7 @@ describe('participant rematching on workspace member changes', () => {
 
       expect(
         await repository('messageParticipant').count({
-          where: { workspaceMemberId, handle: firstEmail },
+          where: { workspaceMemberId: expectedMemberId, handle: firstEmail },
         }),
       ).toBe(currentEmail === firstEmail ? earlierMessageIds.length : 0);
     });
@@ -187,20 +205,129 @@ describe('participant rematching on workspace member changes', () => {
         userEmail: firstEmail,
       });
     });
-    await expectLinks(firstEmail);
+    await expectLinks({ currentEmail: firstEmail });
 
     await inWorkspace(async () => {
       await repository('workspaceMember').update(workspaceMemberId, {
         userEmail: nextEmail.toUpperCase(),
       });
     });
-    await expectLinks(nextEmail);
+    await expectLinks({ currentEmail: nextEmail });
 
     await inWorkspace(async () => {
       await repository('workspaceMember').update(workspaceMemberId, {
         userEmail: null,
       });
     });
-    await expectLinks(null);
+    await expectLinks({ currentEmail: null });
+  });
+
+  it('clears an ambiguous alias and restores the remaining member on disconnect', async () => {
+    const accounts = getAppProviderByClassName<ConnectedAccountMetadataService>(
+      'ConnectedAccountMetadataService',
+    );
+    const workspaceId = SEED_APPLE_WORKSPACE_ID;
+
+    await accounts.create({
+      id: firstAccountId,
+      workspaceId,
+      userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JANE,
+      provider: ConnectedAccountProvider.GOOGLE,
+      handle: `jane-${randomUUID()}@gmail.com`,
+      memberEmailAliases: [firstEmail],
+    });
+    await expectLinks({
+      currentEmail: firstEmail,
+      expectedMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
+    });
+
+    await accounts.create({
+      id: secondAccountId,
+      workspaceId,
+      userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.TIM,
+      provider: ConnectedAccountProvider.MICROSOFT,
+      handle: firstEmail,
+    });
+    await expectLinks({
+      currentEmail: null,
+      expectedMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
+    });
+
+    await accounts.disconnect({ id: secondAccountId, workspaceId });
+    await expectLinks({
+      currentEmail: firstEmail,
+      expectedMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
+    });
+
+    // Deleting an account also removes orphaned messages and calendar events.
+    await inWorkspace(async () => {
+      await repository('messageChannelMessageAssociation').insert(
+        [messageId, ...earlierMessageIds].map((id) => ({
+          messageId: id,
+          messageChannelId: MESSAGE_CHANNEL_DATA_SEED_IDS.TIM,
+          messageExternalId: id,
+        })),
+      );
+      await repository('calendarChannelEventAssociation').insert({
+        calendarEventId,
+        calendarChannelId: CALENDAR_CHANNEL_DATA_SEED_IDS.TIM,
+        eventExternalId: calendarEventId,
+      });
+    });
+
+    await accounts.delete({ id: firstAccountId, workspaceId });
+    await expectLinks({
+      currentEmail: null,
+      expectedMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
+    });
+  });
+
+  it('ignores archived, IMAP and workspace-scoped accounts on a member rematch', async () => {
+    const account = {
+      workspaceId: SEED_APPLE_WORKSPACE_ID,
+      userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JANE,
+      provider: ConnectedAccountProvider.GOOGLE,
+    };
+    const accounts = getCoreRepository<ConnectedAccountEntity>(
+      ConnectedAccountEntity,
+    );
+
+    await accounts.insert([
+      {
+        ...account,
+        id: firstAccountId,
+        handle: firstEmail,
+        archivedAt: new Date(),
+        memberEmailAliases: [otherEmail],
+      },
+      {
+        ...account,
+        id: secondAccountId,
+        handle: nextEmail,
+        provider: ConnectedAccountProvider.IMAP_SMTP_CALDAV,
+      },
+    ]);
+
+    const matcher = getAppProviderByClassName<WorkspaceMemberHandleService>(
+      'WorkspaceMemberHandleService',
+    );
+    const memberByEmail = await matcher.findWorkspaceMemberIdByHandle(
+      SEED_APPLE_WORKSPACE_ID,
+    );
+
+    for (const email of [firstEmail, nextEmail, otherEmail]) {
+      expect(memberByEmail.has(email)).toBe(false);
+    }
+
+    await accounts.update(firstAccountId, {
+      archivedAt: null,
+      scope: 'WORKSPACE',
+    });
+    const afterScopeChange = await matcher.findWorkspaceMemberIdByHandle(
+      SEED_APPLE_WORKSPACE_ID,
+    );
+
+    expect(afterScopeChange.has(firstEmail)).toBe(false);
+    expect(afterScopeChange.has(otherEmail)).toBe(false);
   });
 });

@@ -30,6 +30,7 @@ export type GoogleMock = {
   draftMessages: Array<{ raw: string; threadId?: string }>;
   createdCalendarEvents: calendar_v3.Schema$Event[];
   actAsAccount: (handle: string) => void;
+  serveSendAs: (aliases: gmail_v1.Schema$SendAs[]) => void;
   serveMessageList: (messages: gmail_v1.Schema$Message[]) => void;
   serveHistory: (addedMessages: gmail_v1.Schema$Message[]) => void;
   serveCalendarEvents: (
@@ -168,6 +169,14 @@ export const setupGoogleMock = ({
     createdCalendarEvents,
     actAsAccount: (accountHandle) =>
       httpMock.use(...googleIdentityHandlers(accountHandle)),
+    serveSendAs: (aliases) =>
+      httpMock.use(
+        http.get('*/gmail/v1/users/me/settings/sendAs', () =>
+          HttpResponse.json({
+            sendAs: [{ sendAsEmail: handle, isPrimary: true }, ...aliases],
+          }),
+        ),
+      ),
     serveMessageList: (messages) =>
       httpMock.use(gmailMessageListHandler(messages)),
     serveHistory: (addedMessages) =>

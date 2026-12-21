@@ -10,6 +10,7 @@ import { CacheStorageNamespace } from 'src/engine/core-modules/cache-storage/typ
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
 import { WorkspaceInternalImportService } from 'src/engine/core-modules/workspace/services/workspace-internal-import.service';
+import { MEMBER_EMAIL_PROVIDERS } from 'src/engine/metadata-modules/connected-account/constants/member-email-providers.constant';
 import { type ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
 import { MessageChannelEntity } from 'src/engine/metadata-modules/message-channel/entities/message-channel.entity';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
@@ -91,12 +92,17 @@ export class MessagingMessagesImportService {
             workspaceId,
           );
 
-          if (!isDefined(connectedAccount.handleAliases)) {
+          if (
+            !isDefined(connectedAccount.handleAliases) ||
+            (!isDefined(connectedAccount.memberEmailAliases) &&
+              connectedAccount.handleAliases.length > 0 &&
+              MEMBER_EMAIL_PROVIDERS.includes(connectedAccount.provider))
+          ) {
             connectedAccount.handleAliases =
-              await this.emailAliasManagerService.refreshHandleAliases(
+              await this.emailAliasManagerService.refreshHandleAliases({
                 connectedAccount,
                 workspaceId,
-              );
+              });
           }
 
           messageIdsToFetch = await this.cacheStorage.setPop(

@@ -15,6 +15,7 @@ export type CalendarEventParticipantMatchParticipantJobData = {
   participantMatching: {
     personEmails: string[];
     workspaceMemberIds: string[];
+    workspaceMemberEmails?: string[];
   };
 };
 
@@ -53,7 +54,10 @@ export class CalendarEventParticipantMatchParticipantJob {
       });
     }
 
-    if (participantMatching.workspaceMemberIds.length > 0) {
+    if (
+      participantMatching.workspaceMemberIds.length > 0 ||
+      (participantMatching.workspaceMemberEmails?.length ?? 0) > 0
+    ) {
       await this.matchParticipantService.matchParticipantsForWorkspaceMembers({
         objectMetadataName: 'calendarEventParticipant',
         participantMatching,

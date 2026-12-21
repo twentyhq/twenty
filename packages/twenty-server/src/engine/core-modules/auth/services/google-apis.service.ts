@@ -291,19 +291,12 @@ export class GoogleAPIsService {
         workspaceId,
       );
 
-      if (isMessagingEnabled && isMessagingAvailable) {
-        const connectedAccountForAliases =
-          await this.connectedAccountRepository.findOne({
-            where: { id: newOrExistingConnectedAccountId, workspaceId },
-          });
-
-        if (isDefined(connectedAccountForAliases)) {
-          await this.emailAliasManagerService.refreshHandleAliases(
-            connectedAccountForAliases,
-            workspaceId,
-          );
-        }
-      }
+      await this.emailAliasManagerService.onAccountConnected({
+        connectedAccountId: newOrExistingConnectedAccountId,
+        workspaceId,
+        hasMessaging: isMessagingEnabled && isMessagingAvailable,
+        isNewConnection: !isDefined(existingAccountId) || wasArchived,
+      });
 
       if (
         isMessagingEnabled &&

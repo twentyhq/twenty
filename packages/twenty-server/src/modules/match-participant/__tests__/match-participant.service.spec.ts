@@ -1,10 +1,12 @@
-import { type Repository } from 'typeorm';
+import { Test } from '@nestjs/testing';
+import { getRepositoryToken } from '@nestjs/typeorm';
 
-import { type MessageChannelEntity } from 'src/engine/metadata-modules/message-channel/entities/message-channel.entity';
+import { MessageChannelEntity } from 'src/engine/metadata-modules/message-channel/entities/message-channel.entity';
 import { getWorkspaceRepositoryWithOptionalTransaction } from 'src/engine/twenty-orm/utils/get-workspace-repository-with-optional-transaction.util';
-import { type WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
+import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { MatchParticipantService } from 'src/modules/match-participant/match-participant.service';
-import { type ParticipantTargetReconciliationService } from 'src/modules/match-participant/participant-target-reconciliation.service';
+import { ParticipantTargetReconciliationService } from 'src/modules/match-participant/participant-target-reconciliation.service';
+import { WorkspaceMemberHandleService } from 'src/modules/match-participant/workspace-member-handle.service';
 import { type MessageParticipantWorkspaceEntity } from 'src/modules/messaging/common/standard-objects/message-participant.workspace-entity';
 
 jest.mock(
@@ -38,14 +40,22 @@ describe('MatchParticipantService', () => {
   });
 
   it('updates participants in ascending id order across chunks so overlapping matchings lock rows in one order', async () => {
-    const service =
-      new MatchParticipantService<MessageParticipantWorkspaceEntity>(
-        {} as WorkspaceOrmManager,
+    const module = await Test.createTestingModule({
+      providers: [
+        MatchParticipantService,
+        { provide: WorkspaceOrmManager, useValue: {} },
         {
-          reconcileParticipantTargets: jest.fn(),
-        } as unknown as ParticipantTargetReconciliationService,
-        {} as Repository<MessageChannelEntity>,
-      );
+          provide: ParticipantTargetReconciliationService,
+          useValue: { reconcileParticipantTargets: jest.fn() },
+        },
+        { provide: WorkspaceMemberHandleService, useValue: {} },
+        { provide: getRepositoryToken(MessageChannelEntity), useValue: {} },
+      ],
+    }).compile();
+
+    const service = module.get<
+      MatchParticipantService<MessageParticipantWorkspaceEntity>
+    >(MatchParticipantService);
 
     const participants = Array.from({ length: 300 }, (_, index) => ({
       id: buildId(index % 2 === 0 ? index : 1000 - index),
@@ -59,6 +69,7 @@ describe('MatchParticipantService', () => {
       participants,
       sourceRecordIds: ['message-id'],
       objectMetadataName: 'messageParticipant',
+      workspaceId: 'workspace-id',
       matchWith: 'personOnly',
     });
 

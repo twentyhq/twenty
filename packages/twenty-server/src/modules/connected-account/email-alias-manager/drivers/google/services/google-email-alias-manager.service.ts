@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
+import { isNonEmptyString } from '@sniptt/guards';
 import { google } from 'googleapis';
 
 import { GmailEmailAliasErrorHandlerService } from 'src/modules/connected-account/email-alias-manager/drivers/google/services/google-email-alias-error-handler.service';
@@ -29,11 +30,22 @@ export class GoogleEmailAliasManagerService {
         throw this.gmailEmailAliasErrorHandlerService.handleError(error);
       });
 
-    return (
-      sendAsResponse.data.sendAs
-        ?.filter((alias) => alias.isPrimary !== true)
-        .map((alias) => alias.sendAsEmail || '')
-        .filter((email) => email.length > 0) ?? []
+    const aliases = (sendAsResponse.data.sendAs ?? []).filter(
+      (alias) => alias.isPrimary !== true,
     );
+
+    return {
+      handleAliases: aliases
+        .map((alias) => alias.sendAsEmail ?? '')
+        .filter(isNonEmptyString),
+      memberEmailAliases: aliases
+        .filter(
+          (alias) =>
+            alias.verificationStatus === 'accepted' &&
+            alias.treatAsAlias === true,
+        )
+        .map((alias) => alias.sendAsEmail?.toLowerCase())
+        .filter(isNonEmptyString),
+    };
   }
 }

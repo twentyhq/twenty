@@ -41,6 +41,12 @@ export class MicrosoftEmailAliasManagerService {
           return isNonEmptyString(address);
         }) || [];
 
-    return handleAliases;
+    // Graph uses uppercase SMTP for the primary and lowercase smtp for secondary addresses.
+    const memberEmailAliases = (proxyAddresses ?? [])
+      .filter((address) => address.startsWith('smtp:'))
+      .map((address) => address.slice('smtp:'.length).toLowerCase())
+      .filter(isNonEmptyString);
+
+    return { handleAliases, memberEmailAliases };
   }
 }

@@ -1,6 +1,8 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
+import { ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
+import { WorkspaceMemberHandleService } from 'src/modules/match-participant/workspace-member-handle.service';
 import { MessageChannelEntity } from 'src/engine/metadata-modules/message-channel/entities/message-channel.entity';
 import { ReconcilePersonCompanyTargetsJob } from 'src/modules/match-participant/jobs/reconcile-person-company-targets.job';
 import { ParticipantTargetPersonListener } from 'src/modules/match-participant/listeners/participant-target-person.listener';
@@ -11,10 +13,11 @@ import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([MessageChannelEntity]),
+    TypeOrmModule.forFeature([MessageChannelEntity, ConnectedAccountEntity]),
     WorkspaceCacheModule,
   ],
   providers: [
+    WorkspaceMemberHandleService,
     MatchParticipantService,
     ParticipantTargetReconciliationService,
     PersonHandleFieldService,

@@ -24,6 +24,9 @@ import { AppOAuthRevokeService } from 'src/engine/core-modules/application/conne
 import { CALENDAR_CHANNEL_DELETED_EVENT } from 'src/engine/metadata-modules/calendar-channel/constants/calendar-channel-deleted.constant';
 import { CalendarChannelEntity } from 'src/engine/metadata-modules/calendar-channel/entities/calendar-channel.entity';
 import { type CalendarChannelDeletedEvent } from 'src/engine/metadata-modules/calendar-channel/types/calendar-channel-deleted.type';
+import { MEMBER_EMAIL_PROVIDERS } from 'src/engine/metadata-modules/connected-account/constants/member-email-providers.constant';
+import { CONNECTED_ACCOUNT_MEMBER_EMAILS_CHANGED_EVENT } from 'src/engine/metadata-modules/connected-account/constants/connected-account-member-emails-changed.constant';
+import { type ConnectedAccountMemberEmailsChangedEvent } from 'src/engine/metadata-modules/connected-account/types/connected-account-member-emails-changed.type';
 import { CONNECTED_ACCOUNT_DELETED_EVENT } from 'src/engine/metadata-modules/connected-account/constants/connected-account-deleted.constant';
 import {
   ConnectedAccountException,
@@ -408,7 +411,11 @@ export class ConnectedAccountMetadataService {
   ): Promise<ConnectedAccountEntity> {
     const entity = this.repository.create(data);
 
-    return this.repository.save(entity);
+    const account = await this.repository.save(entity);
+
+    this.emitMemberEmailsChanged([account]);
+
+    return account;
   }
 
   async update({
@@ -485,6 +492,7 @@ export class ConnectedAccountMetadataService {
           accessToken: null,
           refreshToken: null,
           connectionParameters: null,
+          memberEmailAliases: null,
         },
       );
 
@@ -527,6 +535,7 @@ export class ConnectedAccountMetadataService {
       );
     });
 
+    this.emitMemberEmailsChanged(connectedAccounts);
     this.emitConnectionChanged({ connectedAccounts, workspaceId });
     await this.channelVisibilityRuleSyncSchedulerService.scheduleSync(
       workspaceId,
@@ -587,6 +596,7 @@ export class ConnectedAccountMetadataService {
           accessToken: null,
           refreshToken: null,
           connectionParameters: null,
+          memberEmailAliases: null,
           authFailedAt: null,
           authFailedReason: null,
         },
@@ -631,6 +641,7 @@ export class ConnectedAccountMetadataService {
       );
     });
 
+    this.emitMemberEmailsChanged([connectedAccount]);
     this.emitConnectionChanged({
       connectedAccounts: [connectedAccount],
       workspaceId,
@@ -731,6 +742,8 @@ export class ConnectedAccountMetadataService {
 
     await this.repository.delete({ id: In(connectedAccountIds), workspaceId });
 
+    this.emitMemberEmailsChanged(connectedAccounts);
+
     await this.channelVisibilityRuleSyncSchedulerService.scheduleSync(
       workspaceId,
     );
@@ -760,6 +773,27 @@ export class ConnectedAccountMetadataService {
       })),
       workspaceId,
     );
+  }
+
+  private emitMemberEmailsChanged(connectedAccounts: ConnectedAccountEntity[]) {
+    const events = connectedAccounts
+      .filter(
+        ({ archivedAt, provider, scope }) =>
+          !isDefined(archivedAt) &&
+          (provider === ConnectedAccountProvider.EMAIL_GROUP ||
+            (scope === 'USER' && MEMBER_EMAIL_PROVIDERS.includes(provider))),
+      )
+      .map(({ handle, memberEmailAliases }) => ({
+        emails: [handle, ...(memberEmailAliases ?? [])],
+      }));
+
+    if (isNonEmptyArray(events)) {
+      this.workspaceEventEmitter.emitCustomBatchEvent<ConnectedAccountMemberEmailsChangedEvent>(
+        CONNECTED_ACCOUNT_MEMBER_EMAILS_CHANGED_EVENT,
+        events,
+        connectedAccounts[0].workspaceId,
+      );
+    }
   }
 
   private emitConnectionChanged({
