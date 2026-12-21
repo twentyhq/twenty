@@ -9,6 +9,10 @@ export type ResolvedVariable = {
 
 const NOT_FOUND: ResolvedVariable = { found: false };
 
+const UNDESCRIBED_LEAF_TYPES = ['RAW_JSON', 'unknown'];
+
+const LIST_LEAF_TYPES = ['array', 'ARRAY', 'MULTI_SELECT', 'FILES'];
+
 type SchemaField = {
   isLeaf: boolean;
   type?: string;
@@ -42,12 +46,38 @@ const fieldResult = (field: SchemaField): ResolvedVariable => ({
   label: isString(field.label) ? field.label : undefined,
 });
 
+const resolveInsideLeaf = (
+  field: SchemaField,
+  segments: string[],
+): ResolvedVariable => {
+  const [segment, ...rest] = segments;
+
+  if (!isString(field.type) || !isString(segment)) {
+    return NOT_FOUND;
+  }
+
+  if (UNDESCRIBED_LEAF_TYPES.includes(field.type)) {
+    return { found: true };
+  }
+
+  const isItemOrLength =
+    /^\d+$/.test(segment) || (segment === 'length' && rest.length === 0);
+
+  return LIST_LEAF_TYPES.includes(field.type) && isItemOrLength
+    ? { found: true }
+    : NOT_FOUND;
+};
+
 const descendIntoField = (
   field: SchemaField,
   segments: string[],
 ): ResolvedVariable => {
   if (segments.length === 0) {
     return fieldResult(field);
+  }
+
+  if (field.isLeaf) {
+    return resolveInsideLeaf(field, segments);
   }
 
   return resolveInSchema(field.value, segments);
@@ -66,7 +96,11 @@ const resolveInFieldsMap = (
     }
   }
 
-  return NOT_FOUND;
+  const pathPrefix = `${segments.join('.')}.`;
+
+  return Object.keys(fields).some((key) => key.startsWith(pathPrefix))
+    ? { found: true }
+    : NOT_FOUND;
 };
 
 const resolveInFindRecords = (
@@ -86,11 +120,7 @@ const resolveInFindRecords = (
   if (searchResultKey === 'all' || searchResultKey === 'totalCount') {
     const field = (schema as Record<string, unknown>)[searchResultKey];
 
-    if (rest.length === 0 && isSchemaField(field)) {
-      return fieldResult(field);
-    }
-
-    return NOT_FOUND;
+    return isSchemaField(field) ? descendIntoField(field, rest) : NOT_FOUND;
   }
 
   return NOT_FOUND;
