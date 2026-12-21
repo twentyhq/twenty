@@ -6,13 +6,29 @@ const USER_FRIENDLY_MESSAGE_KEY = 'userFriendlyMessage';
 const isMessageDescriptor = (value: unknown): value is MessageDescriptor =>
   isObject(value) && 'id' in value && isString(value.id);
 
+const translateMessageDescriptor = (
+  descriptor: MessageDescriptor,
+  i18n: Pick<I18n, '_'>,
+): string =>
+  i18n._({
+    ...descriptor,
+    values: Object.fromEntries(
+      Object.entries(descriptor.values ?? {}).map(([name, value]) => [
+        name,
+        isMessageDescriptor(value)
+          ? translateMessageDescriptor(value, i18n)
+          : value,
+      ]),
+    ),
+  });
+
 const translateValueRecursively = (
   value: unknown,
   i18n: Pick<I18n, '_'>,
   parentKey?: string,
 ): unknown => {
   if (parentKey === USER_FRIENDLY_MESSAGE_KEY && isMessageDescriptor(value)) {
-    return i18n._(value);
+    return translateMessageDescriptor(value, i18n);
   }
 
   if (isArray(value)) {
