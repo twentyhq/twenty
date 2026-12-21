@@ -76,6 +76,34 @@ describe('resolveVariablePathInOutputSchema', () => {
     });
   });
 
+  it('should resolve the whole record of a database event', () => {
+    expect(
+      resolveVariablePathInOutputSchema({
+        schema: databaseEventTriggerSchema,
+        propertyPath: ['properties', 'after'],
+      }).found,
+    ).toBe(true);
+  });
+
+  it.each([
+    ['RAW_JSON', ['value', 'key'], true],
+    ['unknown', ['value', 'key'], true],
+    ['array', ['value', '0', 'key'], true],
+    ['array', ['value', 'length'], true],
+    ['array', ['value', 'key'], false],
+    ['TEXT', ['value', 'key'], false],
+  ])(
+    'should resolve a path inside a %s leaf at %j: %s',
+    (type, propertyPath, expected) => {
+      expect(
+        resolveVariablePathInOutputSchema({
+          schema: { value: { isLeaf: true, type, label: 'Value', value: '' } },
+          propertyPath,
+        }).found,
+      ).toBe(expected);
+    },
+  );
+
   describe('base output schema', () => {
     const baseSchema = {
       success: { isLeaf: true, type: 'boolean', label: 'Success', value: true },

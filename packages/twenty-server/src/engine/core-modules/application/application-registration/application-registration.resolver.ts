@@ -134,6 +134,21 @@ const APPLICATION_REGISTRATION_CLAIM_ACCESS_POLICY: AccessPolicy = {
   requiredPermissionFlags: [PermissionFlagType.APPLICATIONS],
 };
 
+const APPLICATION_REGISTRATION_GITHUB_CLAIM_ACCESS_POLICY: AccessPolicy = {
+  authPrincipals: {
+    userSession: {
+      standard: true,
+      impersonated: true,
+      playground: true,
+      workspaceAgnostic: false,
+    },
+    apiKey: false,
+    oauthClient: { withUser: true, withoutUser: false },
+    application: { withUser: true, withoutUser: false },
+  },
+  requiredPermissionFlags: [PermissionFlagType.APPLICATIONS],
+};
+
 const APPLICATION_REGISTRATION_OWNERSHIP_ACCESS_POLICY: AccessPolicy = {
   authPrincipals: {
     userSession: {
@@ -530,7 +545,7 @@ export class ApplicationRegistrationResolver {
   }
 
   @UseGuards(
-    AccessPolicyGuard(APPLICATION_REGISTRATION_CLAIM_ACCESS_POLICY),
+    AccessPolicyGuard(APPLICATION_REGISTRATION_GITHUB_CLAIM_ACCESS_POLICY),
     ApplicationTargetGuard,
   )
   @Query(() => String)
@@ -542,13 +557,13 @@ export class ApplicationRegistrationResolver {
     })
     { applicationRegistrationId }: ApplicationRegistrationClaimInput,
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
-    @AuthUser({ allowUndefined: true }) user: UserEntity | undefined,
+    @AuthUser() { id: userId }: UserEntity,
   ): Promise<string> {
     return this.applicationRegistrationClaimService.buildGithubAuthorizationUrl(
       {
         applicationRegistrationId,
         workspaceId,
-        userId: user?.id ?? null,
+        userId,
       },
     );
   }

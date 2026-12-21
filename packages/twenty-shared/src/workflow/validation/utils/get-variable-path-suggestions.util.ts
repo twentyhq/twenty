@@ -7,6 +7,8 @@ import { collectOutputSchemaPaths } from '@/workflow/workflow-schema/utils/colle
 import { findOutputSchemaPathFailure } from '@/workflow/workflow-schema/utils/find-output-schema-path-failure';
 import { collectOutputSchemaVariablePaths } from '@/workflow/workflow-schema/utils/resolve-variable-path-in-output-schema';
 
+const MAX_PATH_SUGGESTIONS = 3;
+
 const containsRecordOutputSchema = (value: unknown): boolean => {
   if (!isPlainObject(value)) {
     return false;
@@ -22,6 +24,14 @@ const containsRecordOutputSchema = (value: unknown): boolean => {
   );
 };
 
+const getClosestVariablePaths = (target: string, paths: string[]): string[] =>
+  [
+    ...new Set([
+      ...paths.filter((path) => path.endsWith(`.${target}`)),
+      ...getClosestCandidates(target, paths),
+    ]),
+  ].slice(0, MAX_PATH_SUGGESTIONS);
+
 export const getVariablePathSuggestions = ({
   schema,
   propertyPath,
@@ -34,8 +44,8 @@ export const getVariablePathSuggestions = ({
   if (!isBaseOutputSchemaV2(schema) || containsRecordOutputSchema(schema)) {
     const allPaths = collectOutputSchemaVariablePaths(schema);
 
-    return getClosestCandidates(propertyPath.join('.'), allPaths).map((path) =>
-      [referencedStepId, path].join('.'),
+    return getClosestVariablePaths(propertyPath.join('.'), allPaths).map(
+      (path) => [referencedStepId, path].join('.'),
     );
   }
 
@@ -56,7 +66,7 @@ export const getVariablePathSuggestions = ({
 
   const allPaths = collectOutputSchemaPaths(schema);
 
-  return getClosestCandidates(propertyPath.join('.'), allPaths).map((path) =>
+  return getClosestVariablePaths(propertyPath.join('.'), allPaths).map((path) =>
     [referencedStepId, path].join('.'),
   );
 };

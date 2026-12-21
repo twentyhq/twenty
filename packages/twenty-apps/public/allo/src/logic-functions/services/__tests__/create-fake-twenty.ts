@@ -18,6 +18,7 @@ const COLLECTION_BY_MUTATION: Record<string, string> = {
   createCallTargets: 'callTargets',
   createCallRecording: 'callRecordings',
   updateCallRecording: 'callRecordings',
+  updateCallRecordings: 'callRecordings',
   createPerson: 'people',
   updatePeople: 'people',
   updateCompanies: 'companies',
@@ -86,6 +87,8 @@ const matchesCondition = ({
         return isDefined(value) && value !== operand;
       case 'gte':
         return isString(value) && isString(operand) && value >= operand;
+      case 'lt':
+        return isNumber(value) && isNumber(operand) && value < operand;
       case 'in':
         return isArray(operand) && operand.includes(value);
       case 'like':

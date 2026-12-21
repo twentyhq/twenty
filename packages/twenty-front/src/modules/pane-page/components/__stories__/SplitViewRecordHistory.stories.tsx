@@ -230,8 +230,8 @@ export const RelatedRecords: StoryObj<typeof SplitViewRecordHistory> = {
     await userEvent.click(
       canvas.getByRole('button', { name: 'Close split view' }),
     );
-    await canvas.findByRole('separator', { name: 'Resize list' });
-    await expect(canvas.getByText('All Companies')).toBeInTheDocument();
+    await canvas.findByText('All Companies');
+    await canvas.findByRole('separator', { name: 'Resize split view' });
     await waitFor(() =>
       expect(onFindManyCompanies).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -256,8 +256,8 @@ export const RelatedRecords: StoryObj<typeof SplitViewRecordHistory> = {
       canvas.queryByRole('link', { name: 'Jane Doe' }),
     ).not.toBeInTheDocument();
     await userEvent.click(canvas.getByRole('button', { name: 'Forward' }));
-    await canvas.findByRole('separator', { name: 'Resize list' });
     await canvas.findByRole('link', { name: 'Jane Doe' });
+    await canvas.findByRole('separator', { name: 'Resize split view' });
     await expect(getCompanyTableScrollWrapper()?.scrollTop).toBe(
       COMPANY_TABLE_SCROLL_TOP,
     );

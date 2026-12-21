@@ -75,24 +75,7 @@ export default definePageLayout({
 Set `conditionalAvailability` on a tab or widget to show it when a rule matches. The same property works in standalone definitions and in the `tabs` and `widgets` arrays. This example adds a **Proposal** tab with a reminder that appears only while the opportunity is in the Proposal stage.
 
 ```ts src/page-layout-tabs/proposal.page-layout-tab.ts
-import {
-  type ConditionalEvaluationNode,
-  definePageLayoutTab,
-  STANDARD_OBJECT,
-  STANDARD_PAGE_LAYOUT,
-} from 'twenty-sdk/define';
-
-const proposalStage: ConditionalEvaluationNode = {
-  type: 'COMPARISON',
-  operator: 'EQUAL',
-  left: {
-    type: 'FIELD',
-    record: 'currentRecord',
-    fieldUniversalIdentifier:
-      STANDARD_OBJECT.opportunity.fields.stage.universalIdentifier,
-  },
-  right: { type: 'LITERAL', value: 'PROPOSAL' },
-};
+import { definePageLayoutTab, STANDARD_PAGE_LAYOUT } from 'twenty-sdk/define';
 
 export default definePageLayoutTab({
   universalIdentifier: '14c75240-f0f1-4804-8e10-e4eb94ca718e',
@@ -101,7 +84,7 @@ export default definePageLayoutTab({
   title: 'Proposal',
   position: 100,
   layoutMode: 'VERTICAL_LIST',
-  conditionalAvailability: proposalStage,
+  conditionalAvailability: 'currentRecord.stage == "PROPOSAL"',
   widgets: [
     {
       universalIdentifier: '6ed38651-556d-457b-b8bb-4122eab6b546',
@@ -116,22 +99,29 @@ export default definePageLayoutTab({
 });
 ```
 
-`FIELD` nodes use the field's universal identifier, so the rule survives a field rename. When your app adds or changes a rule, sync checks its field references against the workspace, including fields the app creates in the same sync.
+A rule uses the same operators as a [validation rule](/developers/extend/apps/data/validation-rules#writing-expressions), without arithmetic, `||` or `in`, and can read:
+
+- `currentRecord.stage`, a field of the record, and `currentRecord.company.name`, a field through a many-to-one relation.
+- `device`, which is `"DESKTOP"` or `"MOBILE"`, `currentRole`, `currentWorkspaceMember.id`, `selectedRecords`, `featureFlags.NAME` and `permissionFlags.ROLES`.
+- `isDefined`, `isNonEmptyString`, `includes` and the other [functions commands use](/developers/extend/apps/layout/command-menu-items#operators), such as `someEquals`.
+
+`twenty app build` fails on a rule it can't read, such as one with a missing quote or an unknown variable. The server checks the field names when you apply, including fields the app creates in the same sync.
+
+You can also write a rule with `ruleExpression`, the builder [validation rules](/developers/extend/apps/data/validation-rules#writing-expressions) use. It outputs the same text:
+
+```ts
+const { and, eq, field } = ruleExpression;
+
+conditionalAvailability: and(
+  eq(field('currentRecord.stage'), 'PROPOSAL'),
+  eq(field('device'), 'DESKTOP'),
+),
+```
 
 A rule can also depend on what the current member's role can do with an object. `currentRole.readableObjectUniversalIdentifiers` and `currentRole.updatableObjectUniversalIdentifiers` list the objects whose records the role can read and update. This rule matches members who can update companies:
 
 ```ts
-const canUpdateCompanies: ConditionalEvaluationNode = {
-  type: 'FUNCTION_CALL',
-  functionName: 'includes',
-  arguments: [
-    {
-      type: 'VARIABLE',
-      path: 'currentRole.updatableObjectUniversalIdentifiers',
-    },
-    { type: 'LITERAL', value: STANDARD_OBJECT.company.universalIdentifier },
-  ],
-};
+conditionalAvailability: `includes(currentRole.updatableObjectUniversalIdentifiers, "${STANDARD_OBJECT.company.universalIdentifier}")`,
 ```
 
 Visibility rules only hide tabs and widgets. Use [roles](/developers/extend/apps/config/roles) to control access to the records themselves.
