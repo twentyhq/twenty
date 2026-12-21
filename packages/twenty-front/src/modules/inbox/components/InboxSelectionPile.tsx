@@ -1,5 +1,4 @@
 import { styled } from '@linaria/react';
-import { useLingui } from '@lingui/react/macro';
 import { Avatar } from 'twenty-ui/primitives/data-display';
 import { themeCssVariables } from 'twenty-ui/theme';
 
@@ -66,11 +65,7 @@ const InboxSelectionPileCard = ({
   thread,
   depth,
 }: InboxSelectionPileCardProps) => {
-  const { t } = useLingui();
-  const displayLabel = useAiChatThreadDisplayLabel({
-    thread,
-    fallbackLabel: t`Untitled`,
-  });
+  const displayLabel = useAiChatThreadDisplayLabel({ thread });
 
   return (
     <StyledCard $depth={depth}>

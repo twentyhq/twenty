@@ -11,7 +11,7 @@ export const useAiChatThreadDisplayLabel = ({
   fallbackLabel,
 }: {
   thread: AiChatThreadDisplayIdentity | null | undefined;
-  fallbackLabel: string;
+  fallbackLabel?: string;
 }) => {
   const { t } = useLingui();
   const currentWorkspaceMember = useAtomStateValue(currentWorkspaceMemberState);
@@ -23,7 +23,7 @@ export const useAiChatThreadDisplayLabel = ({
     thread,
     currentWorkspaceMemberId: currentWorkspaceMember?.id,
     workspaceMembers: currentWorkspaceMembers,
-    fallbackLabel,
+    fallbackLabel: fallbackLabel ?? t`Untitled`,
     formerMemberLabel: t`Former member`,
   });
 };

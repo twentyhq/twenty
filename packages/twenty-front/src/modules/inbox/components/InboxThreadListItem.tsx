@@ -63,10 +63,7 @@ export const InboxThreadListItem = ({
   onDetach,
 }: InboxThreadListItemProps) => {
   const { t } = useLingui();
-  const displayLabel = useAiChatThreadDisplayLabel({
-    thread,
-    fallbackLabel: t`Untitled`,
-  });
+  const displayLabel = useAiChatThreadDisplayLabel({ thread });
   const {
     isRenaming,
     draftTitle,

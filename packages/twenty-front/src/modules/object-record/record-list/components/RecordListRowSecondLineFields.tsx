@@ -56,7 +56,6 @@ export const RecordListRowSecondLineFields = ({
           )}
           <RecordListRowField
             recordId={recordId}
-            fieldMetadataItemId={recordField.fieldMetadataItemId}
             fieldDefinition={fieldDefinition}
             maxWidth={isTrailingText ? undefined : fieldMaxWidth}
           />

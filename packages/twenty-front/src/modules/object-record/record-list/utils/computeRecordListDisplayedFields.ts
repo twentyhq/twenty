@@ -5,8 +5,6 @@ import { RECORD_LIST_ROW_LAYOUT } from '@/object-record/record-list/constants/Re
 import { RECORD_LIST_ROW_OVERFLOW_CHIP_SLOT_WIDTH } from '@/object-record/record-list/constants/RecordListRowOverflowChipSlotWidth';
 import { type RecordListDisplayedFields } from '@/object-record/record-list/types/RecordListDisplayedFields';
 
-const FIELD_GAP_WIDTH = 12;
-
 // Takes the row's rendered width, not the container's: an oversized field is cut, not ellipsised.
 export const computeRecordListDisplayedFields = ({
   rowWidth,
@@ -21,7 +19,8 @@ export const computeRecordListDisplayedFields = ({
   trailingColumnWidth?: number;
   isCompact: boolean;
 }): RecordListDisplayedFields => {
-  const { horizontalPadding, columnGap, avatarColumnWidth } = isCompact
+  const { fieldGap } = RECORD_LIST_ROW_LAYOUT;
+  const { paddingInline, columnGap, avatarColumnWidth } = isCompact
     ? RECORD_LIST_ROW_LAYOUT.compact
     : RECORD_LIST_ROW_LAYOUT.twoLine;
 
@@ -38,14 +37,14 @@ export const computeRecordListDisplayedFields = ({
 
   const widthAvailableWithoutOverflowChip =
     rowWidth -
-    horizontalPadding -
+    2 * paddingInline -
     leadingWidth -
     columnGap -
     widthReservedForTrailingColumn;
 
   const widthNeededToDisplayAllFields =
     populatedFieldCount * RECORD_LIST_ROW_FIELD_MIN_WIDTH +
-    Math.max(populatedFieldCount - 1, 0) * FIELD_GAP_WIDTH;
+    Math.max(populatedFieldCount - 1, 0) * fieldGap;
 
   const shouldShowOverflowChip =
     widthNeededToDisplayAllFields > widthAvailableWithoutOverflowChip;
@@ -59,16 +58,13 @@ export const computeRecordListDisplayedFields = ({
         0,
         Math.floor(
           widthAvailableForFields /
-            (RECORD_LIST_ROW_FIELD_MIN_WIDTH + FIELD_GAP_WIDTH),
+            (RECORD_LIST_ROW_FIELD_MIN_WIDTH + fieldGap),
         ),
       )
     : populatedFieldCount;
 
-  if (displayedFieldCount === 0) {
-    return {
-      displayedFieldCount,
-      displayedFieldMaxWidth: RECORD_LIST_ROW_FIELD_MAX_WIDTH,
-    };
+  if (!isCompact || displayedFieldCount === 0) {
+    return { displayedFieldCount };
   }
 
   const gapCount = shouldShowOverflowChip
@@ -78,8 +74,7 @@ export const computeRecordListDisplayedFields = ({
   const displayedFieldMaxWidth = Math.min(
     RECORD_LIST_ROW_FIELD_MAX_WIDTH,
     Math.floor(
-      (widthAvailableForFields - gapCount * FIELD_GAP_WIDTH) /
-        displayedFieldCount,
+      (widthAvailableForFields - gapCount * fieldGap) / displayedFieldCount,
     ),
   );
 

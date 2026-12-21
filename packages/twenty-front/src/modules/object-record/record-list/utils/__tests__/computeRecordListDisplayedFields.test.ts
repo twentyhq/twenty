@@ -1,4 +1,5 @@
 import { RECORD_LIST_ROW_FIELD_MAX_WIDTH } from '@/object-record/record-list/constants/RecordListRowFieldMaxWidth';
+import { RECORD_LIST_ROW_FIELD_MIN_WIDTH } from '@/object-record/record-list/constants/RecordListRowFieldMinWidth';
 import { RECORD_LIST_ROW_OVERFLOW_CHIP_SLOT_WIDTH } from '@/object-record/record-list/constants/RecordListRowOverflowChipSlotWidth';
 import { computeRecordListDisplayedFields } from '@/object-record/record-list/utils/computeRecordListDisplayedFields';
 
@@ -83,16 +84,15 @@ describe('computeRecordListDisplayedFields', () => {
     ).toBe(90);
   });
 
-  it('reserves the avatar column on the second line', () => {
+  it('reserves the avatar column and lets fields share the second line', () => {
     expect(
       computeRecordListDisplayedFields({
-        rowWidth: 524,
+        rowWidth: 335,
         populatedFieldCount: 3,
         isCompact: false,
       }),
     ).toEqual({
-      displayedFieldCount: 3,
-      displayedFieldMaxWidth: 142,
+      displayedFieldCount: 2,
     });
   });
 
@@ -148,7 +148,8 @@ describe('computeRecordListDisplayedFields', () => {
 
     return (
       leadingWidth +
-      displayedFieldCount * displayedFieldMaxWidth +
+      displayedFieldCount *
+        (displayedFieldMaxWidth ?? RECORD_LIST_ROW_FIELD_MIN_WIDTH) +
       displayedFieldsGapWidth +
       overflowChipWidth +
       pinnedFieldWidth

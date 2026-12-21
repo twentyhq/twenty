@@ -12,11 +12,11 @@ import { isDefined } from 'twenty-shared/utils';
 import { Tooltip } from 'twenty-ui/primitives/surfaces';
 
 // Shrinkable so a long record label narrows fields instead of clipping them off the left edge.
-const StyledFieldContainer = styled.div<{ $fill: boolean }>`
+const StyledFieldContainer = styled.div<{ $shouldFill: boolean }>`
   align-items: center;
   display: flex;
-  flex: ${({ $fill }) =>
-    $fill ? `1 0 ${RECORD_LIST_ROW_FIELD_MIN_WIDTH}px` : '0 1 auto'};
+  flex: ${({ $shouldFill }) =>
+    $shouldFill ? `1 0 ${RECORD_LIST_ROW_FIELD_MIN_WIDTH}px` : '0 1 auto'};
   min-width: 0;
   overflow: hidden;
 
@@ -27,24 +27,22 @@ const StyledFieldContainer = styled.div<{ $fill: boolean }>`
 
 type RecordListRowFieldProps = {
   recordId: string;
-  fieldMetadataItemId: string;
   fieldDefinition: ColumnDefinition<FieldMetadata>;
   maxWidth?: number;
 };
 
 export const RecordListRowField = ({
   recordId,
-  fieldMetadataItemId,
   fieldDefinition,
   maxWidth,
 }: RecordListRowFieldProps) => {
   return (
     <Tooltip.Trigger
-      payload={fieldMetadataItemId}
+      payload={fieldDefinition.fieldMetadataId}
       delay={TooltipDelay.shortDelay}
       render={
         <StyledFieldContainer
-          $fill={!isDefined(maxWidth)}
+          $shouldFill={!isDefined(maxWidth)}
           style={{ maxWidth }}
         />
       }

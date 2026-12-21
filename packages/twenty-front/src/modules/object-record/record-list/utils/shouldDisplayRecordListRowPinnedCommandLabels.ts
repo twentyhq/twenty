@@ -24,12 +24,12 @@ export const shouldDisplayRecordListRowPinnedCommandLabels = ({
     ) +
     Math.max(pinnedCommandLabels.length - 1, 0) * COMMAND_BUTTON_GAP_WIDTH;
 
-  const { horizontalPadding, columnGap, avatarColumnWidth } = isCompact
+  const { paddingInline, columnGap, avatarColumnWidth } = isCompact
     ? RECORD_LIST_ROW_LAYOUT.compact
     : RECORD_LIST_ROW_LAYOUT.twoLine;
   const widthAvailableBesideLabelIdentifier =
     rowWidth -
-    horizontalPadding -
+    2 * paddingInline -
     RECORD_LIST_ROW_LABEL_IDENTIFIER_WIDTH -
     columnGap -
     (isCompact ? 0 : avatarColumnWidth + columnGap);

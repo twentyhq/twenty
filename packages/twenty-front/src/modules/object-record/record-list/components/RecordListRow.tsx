@@ -2,8 +2,6 @@ import { getLinkToShowPage } from '@/object-metadata/utils/getLinkToShowPage';
 import { RecordChip } from '@/object-record/components/RecordChip';
 import { visibleRecordFieldsComponentSelector } from '@/object-record/record-field/states/visibleRecordFieldsComponentSelector';
 import { CoreRecordReferenceFieldsContext } from '@/object-record/record-field/ui/contexts/CoreRecordReferenceFieldsContext';
-import { isFieldDate } from '@/object-record/record-field/ui/types/guards/isFieldDate';
-import { isFieldDateTime } from '@/object-record/record-field/ui/types/guards/isFieldDateTime';
 import { useRecordIndexContextOrThrow } from '@/object-record/record-index/contexts/RecordIndexContext';
 import { recordIndexIsCompactComponentState } from '@/object-record/record-index/states/recordIndexIsCompactComponentState';
 import { recordIndexListPinnedFieldMetadataIdComponentState } from '@/object-record/record-index/states/recordIndexListPinnedFieldMetadataIdComponentState';
@@ -14,6 +12,7 @@ import { RecordListRowPinnedCommands } from '@/object-record/record-list/compone
 import { RecordListRowSecondLineFields } from '@/object-record/record-list/components/RecordListRowSecondLineFields';
 import { RECORD_LIST_ROW_FIELD_MAX_WIDTH } from '@/object-record/record-list/constants/RecordListRowFieldMaxWidth';
 import { RECORD_LIST_ROW_LABEL_IDENTIFIER_WIDTH } from '@/object-record/record-list/constants/RecordListRowLabelIdentifierWidth';
+import { RECORD_LIST_ROW_LAYOUT } from '@/object-record/record-list/constants/RecordListRowLayout';
 import { RECORD_LIST_ROW_OVERFLOW_CHIP_SLOT_WIDTH } from '@/object-record/record-list/constants/RecordListRowOverflowChipSlotWidth';
 import { useTargetHoveredRecordListRowInContextStore } from '@/object-record/record-list/hooks/useTargetHoveredRecordListRowInContextStore';
 import { recordListRowWidthComponentState } from '@/object-record/record-list/states/recordListRowWidthComponentState';
@@ -46,7 +45,11 @@ import {
   useRef,
   useState,
 } from 'react';
-import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
+import {
+  isDefined,
+  isFieldMetadataDateKind,
+  isNonEmptyArray,
+} from 'twenty-shared/utils';
 import { Chip } from 'twenty-ui/primitives/data-display';
 import { Checkbox } from 'twenty-ui/primitives/input';
 import { themeCssVariables } from 'twenty-ui/theme';
@@ -101,10 +104,10 @@ const StyledRow = styled.div`
   align-items: center;
   border-radius: ${themeCssVariables.border.radius.sm};
   display: flex;
-  gap: ${themeCssVariables.spacing[3]};
+  gap: ${RECORD_LIST_ROW_LAYOUT.compact.columnGap}px;
   height: 32px;
   justify-content: space-between;
-  padding: 0 6px;
+  padding: 0 ${RECORD_LIST_ROW_LAYOUT.compact.paddingInline}px;
 `;
 
 const StyledRecordIdentifierContainer = styled.div`
@@ -126,7 +129,7 @@ const StyledFieldsContainer = styled.div`
   align-items: center;
   display: flex;
   flex-shrink: 0;
-  gap: ${themeCssVariables.spacing[3]};
+  gap: ${RECORD_LIST_ROW_LAYOUT.fieldGap}px;
   justify-content: flex-end;
   overflow: hidden;
 
@@ -149,21 +152,24 @@ const StyledTwoLineRow = styled.div<{ $hasSecondLine: boolean }>`
   border-bottom: 1px solid ${themeCssVariables.border.color.light};
   box-sizing: content-box;
   color: ${themeCssVariables.font.color.primary};
-  column-gap: ${themeCssVariables.spacing[4]};
+  column-gap: ${RECORD_LIST_ROW_LAYOUT.twoLine.columnGap}px;
   display: grid;
-  grid-template-columns: ${themeCssVariables.spacing[6]} minmax(0, 1fr);
+  grid-template-columns: ${RECORD_LIST_ROW_LAYOUT.twoLine.avatarColumnWidth}px minmax(
+      0,
+      1fr
+    );
   grid-template-rows: repeat(
     ${({ $hasSecondLine }) => ($hasSecondLine ? 2 : 1)},
     ${themeCssVariables.spacing[5]}
   );
   height: ${themeCssVariables.spacing[16]};
-  padding: 0 ${themeCssVariables.spacing[4]};
+  padding: 0 ${RECORD_LIST_ROW_LAYOUT.twoLine.paddingInline}px;
   row-gap: ${themeCssVariables.spacing[1]};
 
   > ${StyledLeadingSlot} {
     grid-column: 1;
     grid-row: 1 / -1;
-    height: ${themeCssVariables.spacing[6]};
+    height: ${RECORD_LIST_ROW_LAYOUT.twoLine.avatarColumnWidth}px;
   }
 `;
 
@@ -209,9 +215,9 @@ type RecordListRowProps = {
 
 export const RecordListRow = ({ recordId, rowRef }: RecordListRowProps) => {
   const { t } = useLingui();
-  const { objectNameSingular, objectMetadataItem } =
-    useRecordIndexContextOrThrow();
   const {
+    objectNameSingular,
+    objectMetadataItem,
     labelIdentifierFieldMetadataItem,
     fieldDefinitionByFieldMetadataItemId,
   } = useRecordIndexContextOrThrow();
@@ -461,7 +467,6 @@ export const RecordListRow = ({ recordId, rowRef }: RecordListRowProps) => {
   const pinnedField = isListPinnedFieldDisplayedAtRowEnd && (
     <RecordListRowField
       recordId={recordId}
-      fieldMetadataItemId={listPinnedFieldDefinition.fieldMetadataId}
       fieldDefinition={listPinnedFieldDefinition}
       maxWidth={RECORD_LIST_ROW_FIELD_MAX_WIDTH}
     />
@@ -518,7 +523,6 @@ export const RecordListRow = ({ recordId, rowRef }: RecordListRowProps) => {
               <RecordListRowField
                 key={recordField.id}
                 recordId={recordId}
-                fieldMetadataItemId={recordField.fieldMetadataItemId}
                 fieldDefinition={fieldDefinition}
                 maxWidth={displayedFieldsLayout.displayedFieldMaxWidth}
               />
@@ -555,8 +559,7 @@ export const RecordListRow = ({ recordId, rowRef }: RecordListRowProps) => {
               $isMuted={
                 recordListRowIsShownAsRead &&
                 isListPinnedFieldDisplayedAtRowEnd &&
-                (isFieldDate(listPinnedFieldDefinition) ||
-                  isFieldDateTime(listPinnedFieldDefinition))
+                isFieldMetadataDateKind(listPinnedFieldDefinition.type)
               }
             >
               {hasSecondLine && (

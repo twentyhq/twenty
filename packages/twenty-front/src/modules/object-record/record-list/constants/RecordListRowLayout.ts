@@ -1,12 +1,15 @@
+import { THEME_COMMON } from 'twenty-ui/theme';
+
 export const RECORD_LIST_ROW_LAYOUT = {
+  fieldGap: 3 * THEME_COMMON.spacingMultiplicator,
   compact: {
-    horizontalPadding: 12,
-    columnGap: 12,
+    paddingInline: 1.5 * THEME_COMMON.spacingMultiplicator,
+    columnGap: 3 * THEME_COMMON.spacingMultiplicator,
     avatarColumnWidth: 0,
   },
   twoLine: {
-    horizontalPadding: 32,
-    columnGap: 16,
-    avatarColumnWidth: 24,
+    paddingInline: 4 * THEME_COMMON.spacingMultiplicator,
+    columnGap: 4 * THEME_COMMON.spacingMultiplicator,
+    avatarColumnWidth: 6 * THEME_COMMON.spacingMultiplicator,
   },
 };
