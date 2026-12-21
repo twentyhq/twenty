@@ -21,7 +21,7 @@ import { type UniversalFlatIndexFieldMetadata } from 'src/engine/workspace-manag
 export type CreateStandardIndexOptions<O extends AllStandardObjectName> = {
   indexName: AllStandardObjectIndexName<O>;
   relatedFieldNames: AllStandardObjectFieldName<O>[];
-  expression?: FlatIndexFieldMetadata['expression'];
+  expression?: UniversalFlatIndexFieldMetadata['expression'];
   hasDeterministicUniversalIdentifier?: boolean;
 } & Partial<
   Pick<FlatIndexMetadata, 'indexType' | 'indexWhereClause' | 'isUnique'>

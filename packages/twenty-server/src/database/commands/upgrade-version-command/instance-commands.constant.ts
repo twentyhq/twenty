@@ -403,8 +403,8 @@ import { AddTextPageLayoutFilterTypeFastInstanceCommand } from 'src/database/com
 import { AddBooleanPageLayoutFilterTypeFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-73/2-73-instance-command-fast-1797356699456-add-boolean-page-layout-filter-type';
 import { AddApplicationBillingColumnsFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-75/2-75-instance-command-fast-1797859652981-add-application-billing-columns';
 import { BackfillApplicationRegistrationBillingPricesSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-75/2-75-instance-command-slow-1797860480661-backfill-application-registration-billing-prices';
-import { AddMemberEmailAliasesFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-75/2-75-instance-command-fast-1797851103964-add-member-email-aliases';
-import { AddIndexFieldExpressionFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-75/2-75-instance-command-fast-1797861713561-add-index-field-expression';
+import { AddMemberEmailAliasesFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-75/2-75-instance-command-fast-1797874971513-add-member-email-aliases';
+import { AddIndexFieldExpressionFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-75/2-75-instance-command-fast-1797874971514-add-index-field-expression';
 
 export const INSTANCE_COMMANDS = [
   AddViewFieldGroupIdIndexOnViewFieldFastInstanceCommand,

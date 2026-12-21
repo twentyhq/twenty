@@ -25,7 +25,7 @@ import { createIndexInWorkspaceSchema } from 'src/engine/workspace-manager/works
 
 const INDEX_BUILD_TIMEOUT_MS = 60 * 60 * 1000;
 
-@RegisteredWorkspaceCommand('2.75.0', 1797860672126)
+@RegisteredWorkspaceCommand('2.75.0', 1797874971515)
 @Command({
   name: 'upgrade:2-75:index-participant-handles',
   description:

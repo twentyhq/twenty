@@ -16,7 +16,7 @@ export type UniversalFlatIndexFieldMetadata = Omit<
   | 'workspace'
   | keyof CastRecordTypeOrmDatePropertiesToString<IndexFieldMetadataEntity>
 > & {
-  expression?: IndexFieldMetadataEntity['expression'];
+  expression?: NonNullable<IndexFieldMetadataEntity['expression']>;
   indexMetadataUniversalIdentifier: string;
   fieldMetadataUniversalIdentifier: string;
 } & CastRecordTypeOrmDatePropertiesToString<IndexFieldMetadataEntity>;

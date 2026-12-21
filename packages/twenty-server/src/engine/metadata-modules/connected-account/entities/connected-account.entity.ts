@@ -105,7 +105,7 @@ export class ConnectedAccountEntity extends WorkspaceRelatedEntity {
   @Column({ type: 'varchar', array: true, nullable: true })
   @WasIntroducedInUpgrade({
     upgradeCommandName:
-      '2.75.0_AddMemberEmailAliasesFastInstanceCommand_1797851103964',
+      '2.75.0_AddMemberEmailAliasesFastInstanceCommand_1797874971513',
   })
   memberEmailAliases: string[] | null;
 
