@@ -1,5 +1,5 @@
 import { ApplicationBillingPriceUnit } from '~/generated-metadata/graphql';
-import { buildApplicationRegistrationPriceFormValues } from '~/pages/settings/applications/utils/buildApplicationRegistrationPriceFormValues';
+import { buildApplicationRegistrationPriceFormValues } from '@/settings/applications/utils/buildApplicationRegistrationPriceFormValues';
 
 describe('buildApplicationRegistrationPriceFormValues', () => {
   it('should show the amount in dollars and a flat price without unit', () => {

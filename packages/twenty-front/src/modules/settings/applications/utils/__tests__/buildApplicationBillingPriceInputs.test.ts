@@ -1,5 +1,5 @@
 import { ApplicationBillingPriceUnit } from '~/generated-metadata/graphql';
-import { buildApplicationBillingPriceInputs } from '~/pages/settings/applications/utils/buildApplicationBillingPriceInputs';
+import { buildApplicationBillingPriceInputs } from '@/settings/applications/utils/buildApplicationBillingPriceInputs';
 
 describe('buildApplicationBillingPriceInputs', () => {
   it('should send a new price without identifier and convert its amount to cents', () => {

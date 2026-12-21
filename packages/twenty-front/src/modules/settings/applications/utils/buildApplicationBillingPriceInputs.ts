@@ -1,7 +1,8 @@
 import { isDefined } from 'twenty-shared/utils';
 
+import { type ApplicationRegistrationPriceFormValues } from '@/settings/applications/types/ApplicationRegistrationPriceFormValues';
+import { convertApplicationBillingPriceAmountToCents } from '@/settings/applications/utils/convertApplicationBillingPriceAmountToCents';
 import { type ApplicationBillingPriceInput } from '~/generated-metadata/graphql';
-import { type ApplicationRegistrationPriceFormValues } from '~/pages/settings/applications/types/ApplicationRegistrationPriceFormValues';
 
 export const buildApplicationBillingPriceInputs = (
   prices: ApplicationRegistrationPriceFormValues[],
@@ -9,6 +10,6 @@ export const buildApplicationBillingPriceInputs = (
   prices.map(({ universalIdentifier, label, amount, per }) => ({
     ...(isDefined(universalIdentifier) ? { universalIdentifier } : {}),
     label: label.trim(),
-    amountCents: Math.round(Number(amount) * 100),
+    amountCents: convertApplicationBillingPriceAmountToCents(amount),
     ...(isDefined(per) ? { per } : {}),
   }));

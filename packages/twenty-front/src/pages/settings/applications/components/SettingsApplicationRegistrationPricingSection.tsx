@@ -3,7 +3,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { Controller, useFieldArray, useForm } from 'react-hook-form';
-import { MAX_APPLICATION_BILLING_PRICE_AMOUNT_CENTS } from 'twenty-shared/application';
 import { useToast } from 'twenty-ui/components/feedback';
 import { IconButton } from 'twenty-ui/components/input';
 import { Section } from 'twenty-ui/components/layout';
@@ -12,6 +11,7 @@ import { Button } from 'twenty-ui/primitives/input';
 import { themeCssVariables } from 'twenty-ui/theme';
 import { z } from 'zod';
 
+import { isValidApplicationBillingPriceAmount } from '@/settings/applications/utils/isValidApplicationBillingPriceAmount';
 import { Select } from '@/ui/input/components/Select';
 import { SettingsTextInput } from '@/ui/input/components/SettingsTextInput';
 import {
@@ -19,9 +19,9 @@ import {
   ApplicationBillingPriceUnit,
   UpdateApplicationRegistrationBillingDocument,
 } from '~/generated-metadata/graphql';
-import { type ApplicationRegistrationPriceFormValues } from '~/pages/settings/applications/types/ApplicationRegistrationPriceFormValues';
-import { buildApplicationBillingPriceInputs } from '~/pages/settings/applications/utils/buildApplicationBillingPriceInputs';
-import { buildApplicationRegistrationPriceFormValues } from '~/pages/settings/applications/utils/buildApplicationRegistrationPriceFormValues';
+import { type ApplicationRegistrationPriceFormValues } from '@/settings/applications/types/ApplicationRegistrationPriceFormValues';
+import { buildApplicationBillingPriceInputs } from '@/settings/applications/utils/buildApplicationBillingPriceInputs';
+import { buildApplicationRegistrationPriceFormValues } from '@/settings/applications/utils/buildApplicationRegistrationPriceFormValues';
 
 const StyledPrices = styled.div`
   display: flex;
@@ -33,7 +33,7 @@ const StyledPrice = styled.div`
   align-items: flex-end;
   display: grid;
   gap: ${themeCssVariables.spacing[2]};
-  grid-template-columns: minmax(0, 1fr) 120px 180px auto;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 2fr) minmax(0, 3fr) auto;
 `;
 
 const StyledButtons = styled.div`
@@ -73,18 +73,9 @@ export const SettingsApplicationRegistrationPricingSection = ({
           .string()
           .trim()
           .min(1, t`Label is required`),
-        amount: z.string().refine(
-          (amount) => {
-            const amountCents = Math.round(Number(amount) * 100);
-
-            return (
-              /^\d+(\.\d{1,2})?$/.test(amount) &&
-              amountCents > 0 &&
-              amountCents <= MAX_APPLICATION_BILLING_PRICE_AMOUNT_CENTS
-            );
-          },
-          t`Invalid amount`,
-        ),
+        amount: z
+          .string()
+          .refine(isValidApplicationBillingPriceAmount, t`Invalid amount`),
         per: z.enum(ApplicationBillingPriceUnit).nullable(),
       }),
     ),

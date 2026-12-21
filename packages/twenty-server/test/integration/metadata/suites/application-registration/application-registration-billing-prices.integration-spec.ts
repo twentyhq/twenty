@@ -1,6 +1,8 @@
 import { insertApplicationRegistrationWithVariable } from 'test/integration/metadata/suites/application-registration/utils/insert-application-registration-with-variable.util';
 import { updateApplicationRegistrationBilling } from 'test/integration/metadata/suites/application-registration/utils/update-application-registration-billing.util';
+import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
 import { type ApplicationBillingPrice } from 'twenty-shared/application';
+import { FeatureFlagKey } from 'twenty-shared/types';
 import { isValidUuid } from 'twenty-shared/utils';
 
 const findStoredBillingPrices = async (
@@ -14,8 +16,23 @@ const findStoredBillingPrices = async (
   return registration.billingPrices;
 };
 
+const setRegistrationPricingEnabled = (value: boolean) =>
+  updateFeatureFlag({
+    featureFlag: FeatureFlagKey.IS_APPLICATION_REGISTRATION_PRICING_ENABLED,
+    value,
+    expectToFail: false,
+  });
+
 describe('Application registration billing prices', () => {
   let applicationRegistrationId: string;
+
+  beforeAll(async () => {
+    await setRegistrationPricingEnabled(true);
+  });
+
+  afterAll(async () => {
+    await setRegistrationPricingEnabled(false);
+  });
 
   beforeEach(async () => {
     ({ applicationRegistrationId } =
@@ -118,6 +135,23 @@ describe('Application registration billing prices', () => {
       },
       expectToFail: true,
     });
+
+    expect(errors).toHaveLength(1);
+    expect(await findStoredBillingPrices(applicationRegistrationId)).toBeNull();
+  });
+
+  it('should reject the update while registration pricing is not enabled', async () => {
+    await setRegistrationPricingEnabled(false);
+
+    const { errors } = await updateApplicationRegistrationBilling({
+      input: {
+        id: applicationRegistrationId,
+        billingPrices: [{ label: 'Platform fee', amountCents: 1000 }],
+      },
+      expectToFail: true,
+    });
+
+    await setRegistrationPricingEnabled(true);
 
     expect(errors).toHaveLength(1);
     expect(await findStoredBillingPrices(applicationRegistrationId)).toBeNull();

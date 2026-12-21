@@ -1,5 +1,5 @@
 import { type ApplicationBillingPrice } from '~/generated-metadata/graphql';
-import { type ApplicationRegistrationPriceFormValues } from '~/pages/settings/applications/types/ApplicationRegistrationPriceFormValues';
+import { type ApplicationRegistrationPriceFormValues } from '@/settings/applications/types/ApplicationRegistrationPriceFormValues';
 
 export const buildApplicationRegistrationPriceFormValues = (
   billingPrices: Pick<

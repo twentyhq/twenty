@@ -12,7 +12,7 @@ import {
   TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER,
   type Manifest,
 } from 'twenty-shared/application';
-import { FileFolder } from 'twenty-shared/types';
+import { FeatureFlagKey, FileFolder } from 'twenty-shared/types';
 import {
   isDefined,
   isNonEmptyArray,
@@ -84,6 +84,7 @@ import {
   type UpgradeApplicationsJobData,
 } from 'src/engine/core-modules/application/jobs/upgrade-applications.job-constants';
 import { CacheLockService } from 'src/engine/core-modules/cache-lock/cache-lock.service';
+import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
 import { FileStorageService } from 'src/engine/core-modules/file-storage/services/file-storage.service';
 import { ServerFileStorageService } from 'src/engine/core-modules/file-storage/services/server-file-storage.service';
 import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decorators/message-queue.decorator';
@@ -155,7 +156,17 @@ export class ApplicationRegistrationService {
     private readonly applicationUpgradeQueueService: MessageQueueService,
     private readonly workspaceEventBroadcaster: WorkspaceEventBroadcaster,
     private readonly applicationRegistrationLookupService: ApplicationRegistrationLookupService,
+    private readonly featureFlagService: FeatureFlagService,
   ) {}
+
+  private async isRegistrationPricingEnabled(
+    workspaceId: string,
+  ): Promise<boolean> {
+    return this.featureFlagService.isFeatureEnabled(
+      FeatureFlagKey.IS_APPLICATION_REGISTRATION_PRICING_ENABLED,
+      workspaceId,
+    );
+  }
 
   async broadcastApplicationRegistrationUpdatedById(
     applicationRegistrationId: string,
@@ -566,6 +577,13 @@ export class ApplicationRegistrationService {
     input: UpdateApplicationRegistrationBillingInput;
     ownerWorkspaceId: string;
   }): Promise<ApplicationRegistrationEntity> {
+    if (!(await this.isRegistrationPricingEnabled(ownerWorkspaceId))) {
+      throw new ApplicationRegistrationException(
+        `Application registration pricing is not enabled for workspace ${ownerWorkspaceId}`,
+        ApplicationRegistrationExceptionCode.INVALID_INPUT,
+      );
+    }
+
     const existingRegistration =
       await this.applicationRegistrationLookupService.findOneByIdOrThrow({
         applicationRegistrationId: id,
@@ -719,6 +737,11 @@ export class ApplicationRegistrationService {
         const manifestUpdateFields = buildRegistrationManifestUpdateFields({
           manifestApplication: manifest.application,
           existingGalleryImages: existing.galleryImages,
+          shouldKeepRegistrationBillingPrices:
+            isDefined(existing.ownerWorkspaceId) &&
+            (await this.isRegistrationPricingEnabled(
+              existing.ownerWorkspaceId,
+            )),
         });
 
         // The stored logo file belongs to the previous logo path.
