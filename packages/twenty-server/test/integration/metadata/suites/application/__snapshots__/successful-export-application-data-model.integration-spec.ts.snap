@@ -971,7 +971,6 @@ exports[`Application export - data model exports the whole application as a stab
   ],
   "pageLayoutTabs": [
     {
-      "conditionalAvailability": "isNonEmptyString(currentRecord.title)",
       "layoutMode": "VERTICAL_LIST",
       "pageLayoutUniversalIdentifier": "<TICKET_RECORD_PAGE_LAYOUT>",
       "position": 60,
@@ -979,7 +978,6 @@ exports[`Application export - data model exports the whole application as a stab
       "universalIdentifier": "<TICKET_RECORD_PAGE_EXTRA_TAB>",
       "widgets": [
         {
-          "conditionalAvailability": "isDefined(currentRecord.project.id) and device == "DESKTOP"",
           "configuration": {
             "configurationType": "NOTES",
           },
@@ -1021,6 +1019,7 @@ exports[`Application export - data model exports the whole application as a stab
       "objectUniversalIdentifier": "<TICKET_OBJECT>",
       "tabs": [
         {
+          "conditionalAvailability": "isNonEmptyString(currentRecord.title)",
           "icon": "IconHome",
           "layoutMode": "VERTICAL_LIST",
           "position": 0,
@@ -1028,6 +1027,7 @@ exports[`Application export - data model exports the whole application as a stab
           "universalIdentifier": "<TICKET_PAGE_OVERVIEW_TAB>",
           "widgets": [
             {
+              "conditionalAvailability": "isDefined(currentRecord.project.id) and device == "DESKTOP"",
               "configuration": {
                 "configurationType": "FIELDS",
                 "newFieldDefaultVisibility": true,
