@@ -43522,6 +43522,7 @@ __metadata:
     imapflow: "npm:2.0.2"
     ioredis: "npm:5.10.1"
     ioredis-mock: "npm:8.13.1"
+    ip-address: "npm:^10.1.1"
     jest: "npm:29.7.0"
     jsdom: "npm:^30.0.1"
     json-schema: "npm:0.4.0"

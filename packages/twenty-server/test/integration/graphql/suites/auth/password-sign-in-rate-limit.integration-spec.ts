@@ -9,14 +9,16 @@ import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/m
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 
 import { AppTokenType } from 'src/engine/core-modules/app-token/app-token.entity';
+import { PASSWORD_SIGN_IN_RATE_LIMIT } from 'src/engine/core-modules/auth/constants/password-sign-in-rate-limit.constant';
 import { type PasswordSignInThrottlerService } from 'src/engine/core-modules/auth/services/password-sign-in-throttler.service';
 import { CacheStorageNamespace } from 'src/engine/core-modules/cache-storage/types/cache-storage-namespace.enum';
 import { TOKEN_BUCKET_THROTTLE_KEY_PREFIX } from 'src/engine/core-modules/throttler/constants/token-bucket-throttle-key-prefix.constant';
 import { ThrottlerExceptionCode } from 'src/engine/core-modules/throttler/throttler.exception';
-import { type TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 
 const PASSWORD = 'Rate-limited-1';
 const NEW_PASSWORD = 'Rate-limited-2';
+
+const { perEmailAndIpLimit, perEmailLimit } = PASSWORD_SIGN_IN_RATE_LIMIT;
 
 const clearPasswordSignInRateLimits = async () => {
   const redis = new IORedis(process.env.REDIS_URL ?? 'redis://localhost:6379');
@@ -78,22 +80,6 @@ const resetPassword = async (email: string, newPassword: string) => {
 };
 
 describe('Password sign-in rate limiting (integration)', () => {
-  let perEmailAndIpLimit: number;
-  let perEmailLimit: number;
-
-  beforeAll(() => {
-    const twentyConfigService = getAppProviderByClassName<TwentyConfigService>(
-      'TwentyConfigService',
-    );
-
-    perEmailAndIpLimit = twentyConfigService.get(
-      'PASSWORD_SIGN_IN_RATE_LIMITING_PER_EMAIL_AND_IP_LIMIT',
-    );
-    perEmailLimit = twentyConfigService.get(
-      'PASSWORD_SIGN_IN_RATE_LIMITING_PER_EMAIL_LIMIT',
-    );
-  });
-
   beforeEach(clearPasswordSignInRateLimits);
 
   afterAll(clearPasswordSignInRateLimits);

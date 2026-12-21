@@ -1,57 +1,50 @@
 import { isNonEmptyString } from '@sniptt/guards';
 
+import { PASSWORD_SIGN_IN_RATE_LIMIT } from 'src/engine/core-modules/auth/constants/password-sign-in-rate-limit.constant';
 import { getClientNetworkFromIp } from 'src/engine/core-modules/throttler/utils/get-client-network-from-ip.util';
+
+const buildBucket = (scope: string, limit: number) => ({
+  key: `{password-sign-in}:${scope}`,
+  burst: limit,
+  refillPerWindow: limit,
+  windowMs: PASSWORD_SIGN_IN_RATE_LIMIT.windowMs,
+});
 
 export const buildPasswordSignInRateLimitBuckets = ({
   email,
   clientIp,
-  perEmailAndIpLimit,
-  perEmailLimit,
-  perIpLimit,
-  windowMs,
 }: {
   email: string;
   clientIp: string | undefined;
-  perEmailAndIpLimit: number;
-  perEmailLimit: number;
-  perIpLimit: number;
-  windowMs: number;
 }) => {
-  const buildEnabledBucket = (scope: string, limit: number) =>
-    limit > 0 && windowMs > 0
-      ? [
-          {
-            key: `{password-sign-in}:${scope}`,
-            burst: limit,
-            refillPerWindow: limit,
-            windowMs,
-          },
-        ]
-      : [];
-
   const normalizedEmail = email
     .toLowerCase()
     .normalize('NFD')
     .replace(/\p{M}/gu, '');
-  const perEmailBucket = buildEnabledBucket(
+  const perEmailBucket = buildBucket(
     `email:${normalizedEmail}`,
-    perEmailLimit,
+    PASSWORD_SIGN_IN_RATE_LIMIT.perEmailLimit,
   );
 
   if (!isNonEmptyString(clientIp)) {
-    return { emailBuckets: perEmailBucket, ipBuckets: [] };
+    return { emailBuckets: [perEmailBucket], ipBuckets: [] };
   }
 
   const clientNetwork = getClientNetworkFromIp(clientIp);
 
   return {
     emailBuckets: [
-      ...buildEnabledBucket(
+      buildBucket(
         `email-and-ip:${clientNetwork}:${normalizedEmail}`,
-        perEmailAndIpLimit,
+        PASSWORD_SIGN_IN_RATE_LIMIT.perEmailAndIpLimit,
       ),
-      ...perEmailBucket,
+      perEmailBucket,
     ],
-    ipBuckets: buildEnabledBucket(`ip:${clientNetwork}`, perIpLimit),
+    ipBuckets: [
+      buildBucket(
+        `ip:${clientNetwork}`,
+        PASSWORD_SIGN_IN_RATE_LIMIT.perIpLimit,
+      ),
+    ],
   };
 };

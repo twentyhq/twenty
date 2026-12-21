@@ -2139,42 +2139,6 @@ export class ConfigVariables {
   @CastToPositiveNumber()
   APPLICATION_REGISTRATION_JOB_ENQUEUE_RATE_LIMITING_LIMIT = 2000;
 
-  @ConfigVariablesMetadata({
-    group: ConfigVariablesGroup.RATE_LIMITING,
-    description:
-      'Time-to-live for the password sign-in rate limiting window, in milliseconds. 0 disables password sign-in rate limiting.',
-    type: ConfigVariableType.NUMBER,
-  })
-  @CastToPositiveNumber()
-  PASSWORD_SIGN_IN_RATE_LIMITING_TTL_IN_MS = 900_000;
-
-  @ConfigVariablesMetadata({
-    group: ConfigVariablesGroup.RATE_LIMITING,
-    description:
-      'Number of failed password sign-in attempts allowed for a single email address from a single client IP (or IPv6 /64 network) before further ones are refused. Refills over the rate limiting window. 0 disables this limit.',
-    type: ConfigVariableType.NUMBER,
-  })
-  @CastToPositiveNumber()
-  PASSWORD_SIGN_IN_RATE_LIMITING_PER_EMAIL_AND_IP_LIMIT = 10;
-
-  @ConfigVariablesMetadata({
-    group: ConfigVariablesGroup.RATE_LIMITING,
-    description:
-      'Number of failed password sign-in attempts allowed for a single email address, across all client IPs, before further ones are refused. Refills over the rate limiting window. Keep it well above the per email and IP limit, so that a single client cannot use it up. 0 disables this limit.',
-    type: ConfigVariableType.NUMBER,
-  })
-  @CastToPositiveNumber()
-  PASSWORD_SIGN_IN_RATE_LIMITING_PER_EMAIL_LIMIT = 100;
-
-  @ConfigVariablesMetadata({
-    group: ConfigVariablesGroup.RATE_LIMITING,
-    description:
-      'Number of failed password sign-in attempts allowed from a single client IP (or IPv6 /64 network), across all email addresses, before further ones are refused. Refills over the rate limiting window. 0 disables this limit.',
-    type: ConfigVariableType.NUMBER,
-  })
-  @CastToPositiveNumber()
-  PASSWORD_SIGN_IN_RATE_LIMITING_PER_IP_LIMIT = 50;
-
   @CastToPositiveNumber()
   @ConfigVariablesMetadata({
     group: ConfigVariablesGroup.RATE_LIMITING,
