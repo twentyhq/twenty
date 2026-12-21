@@ -1,11 +1,8 @@
 import { css } from '@linaria/core';
 import { useLingui } from '@lingui/react/macro';
-import { type MouseEvent, useId } from 'react';
+import { type MouseEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { isNonEmptyArray } from 'twenty-shared/utils';
-import { LightIconButton } from 'twenty-ui/components/input';
-import { Dropdown } from 'twenty-ui/components/navigation';
-import { Icon } from 'twenty-ui/icon/provider';
 import {
   Breadcrumb,
   type BreadcrumbItem,
@@ -14,11 +11,9 @@ import { themeCssVariables } from 'twenty-ui/theme';
 
 import { ObjectRecordShowPageBreadcrumb } from '@/object-record/record-show/components/ObjectRecordShowPageBreadcrumb';
 import { RecordShowPageHeaderRecordTitle } from '@/object-record/record-show/components/RecordShowPageHeaderRecordTitle';
+import { SecondPaneRecordHistoryDropdown } from '@/object-record/record-show/components/SecondPaneRecordHistoryDropdown';
 import { secondPaneRecordBreadcrumbsSelector } from '@/object-record/record-show/states/secondPaneRecordBreadcrumbsSelector';
 import { getChipLabel } from '@/ui/field/display/utils/getChipLabel';
-import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent';
-import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
-import { useCloseDropdown } from '@/ui/layout/dropdown/hooks/useCloseDropdown';
 import { isNavigationModifierPressed } from '@/ui/navigation/utils/isNavigationModifierPressed';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 
@@ -37,8 +32,6 @@ export const SecondPaneRecordBreadcrumb = ({
 }: SecondPaneRecordBreadcrumbProps) => {
   const { t } = useLingui();
   const navigate = useNavigate();
-  const dropdownId = useId();
-  const { closeDropdown } = useCloseDropdown();
   const secondPaneRecordBreadcrumbs = useAtomStateValue(
     secondPaneRecordBreadcrumbsSelector,
   );
@@ -52,59 +45,33 @@ export const SecondPaneRecordBreadcrumb = ({
     );
   }
 
-  const [firstRecord, ...hiddenRecords] = secondPaneRecordBreadcrumbs;
-  const handleRecordClick =
-    (historyDelta: number) => (event: MouseEvent<HTMLAnchorElement>) => {
-      if (isNavigationModifierPressed(event)) {
-        return;
-      }
+  const [firstLink, ...hiddenLinks] = secondPaneRecordBreadcrumbs.map(
+    ({ href, historyDelta, recordName }) => ({
+      href,
+      historyDelta,
+      label: getChipLabel(recordName).text,
+      onClick: (event: MouseEvent) => {
+        if (isNavigationModifierPressed(event)) {
+          return;
+        }
 
-      event.preventDefault();
-      closeDropdown(dropdownId);
-      void navigate(historyDelta);
-    };
+        event.preventDefault();
+        void navigate(historyDelta);
+      },
+    }),
+  );
 
   const links: BreadcrumbItem[] = [
     {
-      href: firstRecord.href,
-      children: getChipLabel(firstRecord.recordName).text,
-      onClick: handleRecordClick(firstRecord.historyDelta),
+      href: firstLink.href,
+      children: firstLink.label,
+      onClick: firstLink.onClick,
     },
   ];
 
-  if (isNonEmptyArray(hiddenRecords)) {
-    const historyLabel = t`Navigation history`;
-
+  if (isNonEmptyArray(hiddenLinks)) {
     links.push({
-      children: (
-        <DropdownRoot type="menu" dropdownId={dropdownId}>
-          <Dropdown.Trigger
-            render={
-              <LightIconButton
-                emphasis="subtle"
-                aria-label={historyLabel}
-                tooltip={historyLabel}
-              >
-                <Icon name="IconDots" />
-              </LightIconButton>
-            }
-          />
-          <DropdownContent aria-label={historyLabel}>
-            <Dropdown.Section scrollable>
-              {hiddenRecords.map(({ href, historyDelta, recordName }) => (
-                <Dropdown.ActionItem
-                  key={historyDelta}
-                  render={
-                    <a href={href} onClick={handleRecordClick(historyDelta)} />
-                  }
-                >
-                  {getChipLabel(recordName).text}
-                </Dropdown.ActionItem>
-              ))}
-            </Dropdown.Section>
-          </DropdownContent>
-        </DropdownRoot>
-      ),
+      children: <SecondPaneRecordHistoryDropdown links={hiddenLinks} />,
     });
   }
 
