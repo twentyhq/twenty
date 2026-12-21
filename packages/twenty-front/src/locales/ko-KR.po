@@ -9446,11 +9446,6 @@ msgstr "워크스페이스 보기 생성, 편집 및 삭제"
 msgid "Created"
 msgstr "생성됨"
 
-#. js-lingui-id: 4fBuqE
-#: src/modules/object-record/record-show/components/RecordIdentifierBarCreatedAt.tsx
-msgid "Created {beautifiedCreatedAt}"
-msgstr ""
-
 #. js-lingui-id: 6vWyWm
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
 #: src/modules/ai/constants/CrudToolStatusLabels.ts

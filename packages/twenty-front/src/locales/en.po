@@ -9441,11 +9441,6 @@ msgstr "Create, edit, and delete workspace views"
 msgid "Created"
 msgstr "Created"
 
-#. js-lingui-id: 4fBuqE
-#: src/modules/object-record/record-show/components/RecordIdentifierBarCreatedAt.tsx
-msgid "Created {beautifiedCreatedAt}"
-msgstr "Created {beautifiedCreatedAt}"
-
 #. js-lingui-id: 6vWyWm
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
 #: src/modules/ai/constants/CrudToolStatusLabels.ts

@@ -9446,11 +9446,6 @@ msgstr "Kreirajte, izmenite i izbrišite prikaze radnog prostora"
 msgid "Created"
 msgstr "Kreirano"
 
-#. js-lingui-id: 4fBuqE
-#: src/modules/object-record/record-show/components/RecordIdentifierBarCreatedAt.tsx
-msgid "Created {beautifiedCreatedAt}"
-msgstr "Kreirano {beautifiedCreatedAt}"
-
 #. js-lingui-id: 6vWyWm
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
 #: src/modules/ai/constants/CrudToolStatusLabels.ts

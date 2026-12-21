@@ -9446,11 +9446,6 @@ msgstr "Ստեղծել, խմբագրել և ջնջել աշխատանքային 
 msgid "Created"
 msgstr "Ստեղծված է"
 
-#. js-lingui-id: 4fBuqE
-#: src/modules/object-record/record-show/components/RecordIdentifierBarCreatedAt.tsx
-msgid "Created {beautifiedCreatedAt}"
-msgstr "Ստեղծվել է {beautifiedCreatedAt}"
-
 #. js-lingui-id: 6vWyWm
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
 #: src/modules/ai/constants/CrudToolStatusLabels.ts

@@ -9446,11 +9446,6 @@ msgstr "Twórz, edytuj i usuwaj widoki przestrzeni roboczej"
 msgid "Created"
 msgstr "Utworzono"
 
-#. js-lingui-id: 4fBuqE
-#: src/modules/object-record/record-show/components/RecordIdentifierBarCreatedAt.tsx
-msgid "Created {beautifiedCreatedAt}"
-msgstr ""
-
 #. js-lingui-id: 6vWyWm
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
