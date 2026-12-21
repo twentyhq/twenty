@@ -159,10 +159,13 @@ const buildTool = () => {
     assertActionTypeEnabled: jest.fn().mockResolvedValue(undefined),
   };
   const workflowSchemaService = {
-    computeStepOutputSchema: jest.fn().mockResolvedValue({}),
+    computeStepOutputSchemaIfObjectExists: jest.fn().mockResolvedValue({}),
     enrichStepsOutputSchema: jest
       .fn()
       .mockImplementation(async ({ steps }) => steps),
+    fillNonPersistedOutputSchemas: jest
+      .fn()
+      .mockImplementation(async ({ trigger, steps }) => ({ trigger, steps })),
   };
   const workflowVersionValidationService = {
     validate: jest.fn().mockResolvedValue([]),

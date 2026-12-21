@@ -49,6 +49,7 @@ import { ValidatePasswordResetTokenDTO } from 'src/engine/core-modules/auth/dto/
 import { ValidatePasswordResetTokenInput } from 'src/engine/core-modules/auth/dto/validate-password-reset-token.input';
 import { VerifyEmailAndGetLoginTokenDTO } from 'src/engine/core-modules/auth/dto/verify-email-and-get-login-token.dto';
 import { AuthGraphqlApiExceptionFilter } from 'src/engine/core-modules/auth/filters/auth-graphql-api-exception.filter';
+import { PasswordSignInThrottlerService } from 'src/engine/core-modules/auth/services/password-sign-in-throttler.service';
 import { ResetPasswordService } from 'src/engine/core-modules/auth/services/reset-password.service';
 import { ThrottlerGraphqlApiExceptionFilter } from 'src/engine/core-modules/throttler/filters/throttler-graphql-api-exception.filter';
 import { ThrottlerService } from 'src/engine/core-modules/throttler/throttler.service';
@@ -222,6 +223,7 @@ export class AuthResolver {
     private readonly userSessionService: UserSessionService,
     private readonly userSessionCookieService: UserSessionCookieService,
     private readonly fileUrlService: FileUrlService,
+    private readonly passwordSignInThrottlerService: PasswordSignInThrottlerService,
   ) {}
 
   @UseGuards(CaptchaGuard, PublicEndpointGuard, NoPermissionGuard)
@@ -286,6 +288,7 @@ export class AuthResolver {
     @Args()
     getLoginTokenFromCredentialsInput: UserCredentialsInput,
     @Args('origin') origin: string,
+    @Context() context: { req: Pick<Request, 'ip'> },
   ): Promise<LoginTokenDTO> {
     const workspace =
       await this.workspaceDomainsService.getWorkspaceByOriginOrDefaultWorkspace(
@@ -301,10 +304,15 @@ export class AuthResolver {
     );
 
     const user =
-      await this.authService.validateLoginWithPasswordAndJoinWorkspaceIfInvited(
-        getLoginTokenFromCredentialsInput,
-        workspace,
-      );
+      await this.passwordSignInThrottlerService.runSignInAttemptOrThrow({
+        email: getLoginTokenFromCredentialsInput.email,
+        clientIp: context.req.ip,
+        attemptSignIn: () =>
+          this.authService.validateLoginWithPasswordAndJoinWorkspaceIfInvited(
+            getLoginTokenFromCredentialsInput,
+            workspace,
+          ),
+      });
 
     const loginToken = await this.loginTokenService.generateLoginToken(
       user.email,
@@ -325,7 +333,12 @@ export class AuthResolver {
     @Context() context: { req: Request },
   ): Promise<AvailableWorkspacesAndAccessTokensDTO> {
     const user =
-      await this.authService.validateLoginWithPassword(userCredentials);
+      await this.passwordSignInThrottlerService.runSignInAttemptOrThrow({
+        email: userCredentials.email,
+        clientIp: context.req.ip,
+        attemptSignIn: () =>
+          this.authService.validateLoginWithPassword(userCredentials),
+      });
 
     const availableWorkspaces =
       await this.userWorkspaceService.findAvailableWorkspacesByEmail(
@@ -628,6 +641,7 @@ export class AuthResolver {
   @AllowSuspendedWorkspace()
   async signUpInWorkspace(
     @Args() signUpInput: SignUpInput,
+    @Context() context: { req: Pick<Request, 'ip'> },
   ): Promise<SignUpDTO> {
     const currentWorkspace = await this.authService.findWorkspaceForSignInUp({
       workspaceInviteHash: signUpInput.workspaceInviteHash,
@@ -666,17 +680,23 @@ export class AuthResolver {
         workspace: currentWorkspace,
       }))
     ) {
-      const user = await this.authService.signUpWithoutJoiningWorkspace({
-        newUserPayload: {
+      const user =
+        await this.passwordSignInThrottlerService.runSignInAttemptOrThrow({
           email: signUpInput.email,
-          locale: signUpInput.locale,
-        },
-        workspace: currentWorkspace,
-        authParams: {
-          provider: AuthProviderEnum.Password,
-          password: signUpInput.password,
-        },
-      });
+          clientIp: context.req.ip,
+          attemptSignIn: () =>
+            this.authService.signUpWithoutJoiningWorkspace({
+              newUserPayload: {
+                email: signUpInput.email,
+                locale: signUpInput.locale,
+              },
+              workspace: currentWorkspace,
+              authParams: {
+                provider: AuthProviderEnum.Password,
+                password: signUpInput.password,
+              },
+            }),
+        });
 
       return this.completeSignUpInWorkspace({
         user,
@@ -692,15 +712,21 @@ export class AuthResolver {
       workspace: currentWorkspace,
     });
 
-    const { user, workspace } = await this.authService.signInUp({
-      userData,
-      workspace: currentWorkspace,
-      invitation,
-      authParams: {
-        provider: AuthProviderEnum.Password,
-        password: signUpInput.password,
-      },
-    });
+    const { user, workspace } =
+      await this.passwordSignInThrottlerService.runSignInAttemptOrThrow({
+        email: signUpInput.email,
+        clientIp: context.req.ip,
+        attemptSignIn: () =>
+          this.authService.signInUp({
+            userData,
+            workspace: currentWorkspace,
+            invitation,
+            authParams: {
+              provider: AuthProviderEnum.Password,
+              password: signUpInput.password,
+            },
+          }),
+      });
 
     return this.completeSignUpInWorkspace({ user, workspace, signUpInput });
   }
@@ -1354,15 +1380,24 @@ export class AuthResolver {
   async updatePasswordViaResetToken(
     @Args()
     { passwordResetToken, newPassword }: UpdatePasswordViaResetTokenInput,
+    @Context() context: { req: Pick<Request, 'ip'> },
   ): Promise<InvalidatePasswordDTO> {
-    const { id } =
+    const { id, email } =
       await this.resetPasswordService.validatePasswordResetToken(
         passwordResetToken,
       );
 
     await this.authService.updatePassword(id, newPassword);
 
-    return await this.resetPasswordService.invalidatePasswordResetToken(id);
+    const result =
+      await this.resetPasswordService.invalidatePasswordResetToken(id);
+
+    await this.passwordSignInThrottlerService.refillEmailBuckets({
+      email,
+      clientIp: context.req.ip,
+    });
+
+    return result;
   }
 
   @Query(() => ValidatePasswordResetTokenDTO)
