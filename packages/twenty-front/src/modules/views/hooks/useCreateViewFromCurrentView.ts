@@ -99,9 +99,9 @@ export const useCreateViewFromCurrentView = (viewBarComponentId?: string) => {
       >,
       shouldCopyFiltersAndSortsAndAggregate?: boolean,
       {
-        savedViewToCopy,
+        viewToCopy,
         shouldStartEmpty = false,
-      }: { savedViewToCopy?: View; shouldStartEmpty?: boolean } = {},
+      }: { viewToCopy?: View; shouldStartEmpty?: boolean } = {},
     ): Promise<string | undefined> => {
       const existingCurrentViewId = store.get(currentViewId);
 
@@ -110,7 +110,7 @@ export const useCreateViewFromCurrentView = (viewBarComponentId?: string) => {
       }
 
       const sourceView =
-        savedViewToCopy ??
+        viewToCopy ??
         store.get(
           viewFromViewIdFamilySelector.selectorFamily({
             viewId: existingCurrentViewId,
@@ -152,8 +152,8 @@ export const useCreateViewFromCurrentView = (viewBarComponentId?: string) => {
               : mainGroupByFieldMetadataId,
             type: viewType,
             objectMetadataId: sourceView.objectMetadataId,
-            anyFieldFilterValue: isDefined(savedViewToCopy)
-              ? savedViewToCopy.anyFieldFilterValue
+            anyFieldFilterValue: isDefined(viewToCopy)
+              ? viewToCopy.anyFieldFilterValue
               : shouldStartEmpty
                 ? undefined
                 : anyFieldFilterValue,
@@ -162,7 +162,7 @@ export const useCreateViewFromCurrentView = (viewBarComponentId?: string) => {
               : sourceView.presetFilter,
             calendarLayout:
               viewType === ViewType.CALENDAR
-                ? (savedViewToCopy?.calendarLayout ?? ViewCalendarLayout.MONTH)
+                ? (viewToCopy?.calendarLayout ?? ViewCalendarLayout.MONTH)
                 : undefined,
             calendarFieldMetadataId:
               viewType === ViewType.CALENDAR
@@ -174,11 +174,10 @@ export const useCreateViewFromCurrentView = (viewBarComponentId?: string) => {
                 : undefined,
             isPrivate,
             position,
-            ...(isDefined(savedViewToCopy) && {
-              isCompact: savedViewToCopy.isCompact,
-              shouldHideEmptyGroups: savedViewToCopy.shouldHideEmptyGroups,
-              listPinnedFieldMetadataId:
-                savedViewToCopy.listPinnedFieldMetadataId,
+            ...(isDefined(viewToCopy) && {
+              isCompact: viewToCopy.isCompact,
+              shouldHideEmptyGroups: viewToCopy.shouldHideEmptyGroups,
+              listPinnedFieldMetadataId: viewToCopy.listPinnedFieldMetadataId,
             }),
           },
         },
@@ -236,8 +235,8 @@ export const useCreateViewFromCurrentView = (viewBarComponentId?: string) => {
       }
 
       if (shouldCopyFiltersAndSortsAndAggregate === true) {
-        const viewFilterGroupsToCopy = isDefined(savedViewToCopy)
-          ? (savedViewToCopy.viewFilterGroups ?? [])
+        const viewFilterGroupsToCopy = isDefined(viewToCopy)
+          ? (viewToCopy.viewFilterGroups ?? [])
           : currentRecordFilterGroups.map((recordFilterGroup) =>
               mapRecordFilterGroupToViewFilterGroup({
                 recordFilterGroup,
@@ -245,8 +244,8 @@ export const useCreateViewFromCurrentView = (viewBarComponentId?: string) => {
               }),
             );
 
-        const viewFiltersToCopy = isDefined(savedViewToCopy)
-          ? savedViewToCopy.viewFilters
+        const viewFiltersToCopy = isDefined(viewToCopy)
+          ? viewToCopy.viewFilters
           : currentRecordFilters.map(mapRecordFilterToViewFilter);
 
         const {
@@ -257,8 +256,8 @@ export const useCreateViewFromCurrentView = (viewBarComponentId?: string) => {
           viewFiltersToDuplicate: viewFiltersToCopy,
         });
 
-        const viewSortsToCopy = isDefined(savedViewToCopy)
-          ? savedViewToCopy.viewSorts
+        const viewSortsToCopy = isDefined(viewToCopy)
+          ? viewToCopy.viewSorts
           : currentRecordSorts.map((recordSort) =>
               mapRecordSortToViewSort(recordSort),
             );

@@ -14,6 +14,7 @@ import { type View } from '@/views/types/View';
 import { type ViewGroup } from '@/views/types/ViewGroup';
 import { type ViewType } from '@/views/types/ViewType';
 import { convertUpdateViewInputToGql } from '@/views/utils/convertUpdateViewInputToGql';
+import { useGetViewPersistTarget } from '@/views/view-draft/hooks/useGetViewPersistTarget';
 import { useUpdateViewDraft } from '@/views/view-draft/hooks/useUpdateViewDraft';
 import { pickViewDisplaySettings } from '@/views/view-draft/utils/pickViewDisplaySettings';
 import { useCallback, useMemo } from 'react';
@@ -39,7 +40,8 @@ export const useUpdateCurrentView = () => {
   const store = useStore();
 
   const [updateOneView] = useMutation(UpdateViewDocument);
-  const { hasViewDraft, setViewDraftSettings } = useUpdateViewDraft();
+  const { getViewPersistTarget } = useGetViewPersistTarget();
+  const { setViewDraftSettings } = useUpdateViewDraft();
 
   const getViewGroupsToCreateAtViewUpdate = useMemo(() => {
     return ({
@@ -114,7 +116,10 @@ export const useUpdateCurrentView = () => {
         return;
       }
 
-      if (isDefined(currentViewId) && hasViewDraft(currentViewId)) {
+      if (
+        isDefined(currentViewId) &&
+        getViewPersistTarget(currentViewId).target === 'viewDraft'
+      ) {
         setViewDraftSettings({
           viewId: currentViewId,
           settings: pickViewDisplaySettings(view),
@@ -168,7 +173,7 @@ export const useUpdateCurrentView = () => {
       canPersistChanges,
       currentViewIdCallbackState,
       getViewGroupsToCreateAtViewUpdate,
-      hasViewDraft,
+      getViewPersistTarget,
       setViewDraftSettings,
       loadRecordIndexStates,
       objectMetadataItem,

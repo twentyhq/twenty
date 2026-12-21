@@ -36,14 +36,22 @@ export const computeViewDraftChanges = ({
   const { viewFieldsToCreate, viewFieldsToUpdate } =
     computeViewFieldsToCreateAndUpdate({
       viewId: view.id,
-      viewFieldsToSave: viewDraft.viewFields.map((draftViewField) => ({
-        ...draftViewField,
-        id:
-          findViewFieldMatchingDraftViewField({
-            viewFields: view.viewFields,
-            draftViewField,
-          })?.id ?? draftViewField.id,
-      })),
+      viewFieldsToSave: [
+        ...view.viewFields
+          .filter(({ id }) => id in viewDraft.viewFieldChangesById)
+          .map((viewField) => ({
+            ...viewField,
+            ...viewDraft.viewFieldChangesById[viewField.id],
+          })),
+        ...viewDraft.createdViewFields.map((draftViewField) => ({
+          ...draftViewField,
+          id:
+            findViewFieldMatchingDraftViewField({
+              viewFields: view.viewFields,
+              draftViewField,
+            })?.id ?? draftViewField.id,
+        })),
+      ],
       currentViewFields: view.viewFields,
     });
 

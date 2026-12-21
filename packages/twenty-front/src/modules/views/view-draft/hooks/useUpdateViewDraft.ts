@@ -21,11 +21,6 @@ import { setViewGroupsInViewDraft } from '@/views/view-draft/utils/setViewGroups
 export const useUpdateViewDraft = () => {
   const store = useStore();
 
-  const hasViewDraft = useCallback(
-    (viewId: string) => viewId in store.get(viewDraftsState.atom),
-    [store],
-  );
-
   const startViewDraft = useCallback(
     (viewId: string) => {
       store.set(viewDraftsState.atom, (viewDrafts) =>
@@ -63,15 +58,17 @@ export const useUpdateViewDraft = () => {
       const view = store
         .get(persistedViewsSelector.atom)
         .find(findById(viewId));
-      const viewDraft = store.get(viewDraftsState.atom)[viewId];
 
-      if (!isDefined(view) || !isDefined(viewDraft)) {
+      if (!isDefined(view)) {
         return;
       }
 
       store.set(viewDraftsState.atom, (viewDrafts) => ({
         ...viewDrafts,
-        [viewId]: update({ view, viewDraft }),
+        [viewId]: update({
+          view,
+          viewDraft: viewDrafts[viewId] ?? EMPTY_VIEW_DRAFT,
+        }),
       }));
     },
     [store],
@@ -131,7 +128,6 @@ export const useUpdateViewDraft = () => {
   );
 
   return {
-    hasViewDraft,
     startViewDraft,
     removeViewDrafts,
     setViewDraftSettings,

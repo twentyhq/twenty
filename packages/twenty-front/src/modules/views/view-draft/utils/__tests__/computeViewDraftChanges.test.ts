@@ -7,6 +7,7 @@ import { computeViewDraftChanges } from '@/views/view-draft/utils/computeViewDra
 import { isViewDraftDirty } from '@/views/view-draft/utils/isViewDraftDirty';
 import { isViewDraftEmpty } from '@/views/view-draft/utils/isViewDraftEmpty';
 import { removeSavedChangesFromViewDraft } from '@/views/view-draft/utils/removeSavedChangesFromViewDraft';
+import { setViewFieldsInViewDraft } from '@/views/view-draft/utils/setViewFieldsInViewDraft';
 
 const buildViewField = (
   id: string,
@@ -47,7 +48,7 @@ describe('computeViewDraftChanges', () => {
     const viewDraft = {
       ...EMPTY_VIEW_DRAFT,
       settings: { name: 'By stage', icon: 'IconList' },
-      viewFields: [buildViewField('name')],
+      viewFieldChangesById: { name: { size: 100 } },
       viewGroups: [view.viewGroups[0]],
     };
 
@@ -69,7 +70,7 @@ describe('computeViewDraftChanges', () => {
       viewDraft: {
         ...EMPTY_VIEW_DRAFT,
         settings: { name: ' Pipeline ' },
-        viewFields: [buildViewField('city', { size: 240 })],
+        viewFieldChangesById: { city: { size: 240 } },
         removedViewFieldIds: ['name', 'already-deleted-by-a-teammate'],
         viewGroups: [{ ...view.viewGroups[1], isVisible: false }],
       },
@@ -96,7 +97,7 @@ describe('computeViewDraftChanges', () => {
     };
     const viewDraft = {
       ...EMPTY_VIEW_DRAFT,
-      viewFields: [
+      createdViewFields: [
         buildViewField('my-column', { fieldMetadataId: 'employees', size: 80 }),
       ],
     };
@@ -121,11 +122,52 @@ describe('computeViewDraftChanges', () => {
   });
 });
 
+describe('setViewFieldsInViewDraft', () => {
+  it('should keep the width a teammate saved after a column was moved', () => {
+    const viewDraft = setViewFieldsInViewDraft({
+      view,
+      viewDraft: EMPTY_VIEW_DRAFT,
+      viewFields: [buildViewField('city', { position: 5 })],
+    });
+    const viewResizedByTeammate = {
+      ...view,
+      viewFields: [
+        buildViewField('name'),
+        buildViewField('city', { size: 320 }),
+      ],
+    };
+
+    const { viewFieldsToUpdate } = computeViewDraftChanges({
+      view: viewResizedByTeammate,
+      viewDraft,
+    });
+
+    expect(viewFieldsToUpdate).toHaveLength(1);
+    expect(viewFieldsToUpdate[0].input.update).toMatchObject({
+      position: 5,
+      size: 320,
+    });
+  });
+
+  it('should forget a column put back to its saved state', () => {
+    const viewDraft = setViewFieldsInViewDraft({
+      view,
+      viewDraft: {
+        ...EMPTY_VIEW_DRAFT,
+        viewFieldChangesById: { city: { size: 240 } },
+      },
+      viewFields: [buildViewField('city')],
+    });
+
+    expect(isViewDraftEmpty(viewDraft)).toBe(true);
+  });
+});
+
 describe('removeSavedChangesFromViewDraft', () => {
   const savedViewDraft = {
     ...EMPTY_VIEW_DRAFT,
     settings: { name: 'Pipeline' },
-    viewFields: [buildViewField('city', { size: 240 })],
+    viewFieldChangesById: { city: { size: 240 } },
   };
 
   it('should leave nothing when no edit was made during the save', () => {
@@ -140,21 +182,19 @@ describe('removeSavedChangesFromViewDraft', () => {
   });
 
   it('should keep an edit made while the save was running', () => {
-    const laterViewField = buildViewField('city', { size: 300 });
-
     expect(
       removeSavedChangesFromViewDraft({
         viewDraft: {
           ...savedViewDraft,
           settings: { name: 'Pipeline 2027' },
-          viewFields: [laterViewField],
+          viewFieldChangesById: { city: { size: 240, position: 2 } },
         },
         savedViewDraft,
       }),
     ).toEqual({
       ...EMPTY_VIEW_DRAFT,
       settings: { name: 'Pipeline 2027' },
-      viewFields: [laterViewField],
+      viewFieldChangesById: { city: { position: 2 } },
     });
   });
 });

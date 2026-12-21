@@ -7,7 +7,7 @@ type LoadState<TProps extends object> =
   | { status: 'failed'; error: unknown };
 
 type PreloadableComponent<TProps extends object> = ComponentType<TProps> & {
-  preload: () => Promise<void>;
+  preload: () => void;
 };
 
 type LazyWithPreload = {
@@ -53,6 +53,10 @@ export const lazyWithPreload: LazyWithPreload = <TProps extends object>(
     }
   };
 
+  const preload = () => {
+    startLoading();
+  };
+
   const PreloadableComponent: ComponentType<TProps> = (props) => {
     if (loadState.status === 'failed') {
       throw loadState.error;
@@ -65,5 +69,5 @@ export const lazyWithPreload: LazyWithPreload = <TProps extends object>(
     throw startLoading();
   };
 
-  return Object.assign(PreloadableComponent, { preload: startLoading });
+  return Object.assign(PreloadableComponent, { preload });
 };

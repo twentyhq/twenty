@@ -1,17 +1,13 @@
 import { useContextStoreObjectMetadataItemOrThrow } from '@/context-store/hooks/useContextStoreObjectMetadataItemOrThrow';
 import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
-import { useRecordIndexContextOrThrow } from '@/object-record/record-index/contexts/RecordIndexContext';
 import { useIsRecordIndexRestoredFromSplitView } from '@/object-record/record-index/hooks/useIsRecordIndexRestoredFromSplitView';
 import { useApplyQueryParamsToRecordIndexStates } from '@/object-record/record-index/hooks/useApplyQueryParamsToRecordIndexStates';
 import { useLoadRecordIndexStates } from '@/object-record/record-index/hooks/useLoadRecordIndexStates';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
-import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+import { useIsAllViewsEnabled } from '@/views/hooks/useIsAllViewsEnabled';
 import { viewFromViewIdFamilySelector } from '@/views/states/selectors/viewFromViewIdFamilySelector';
-import { recordIndexIdKeptOnRemountState } from '@/views/view-settings/states/recordIndexIdKeptOnRemountState';
-import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { useEffect, useState } from 'react';
-import { FeatureFlagKey } from 'twenty-shared/types';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 export const RecordIndexLoadBaseOnContextStoreEffect = () => {
@@ -23,13 +19,7 @@ export const RecordIndexLoadBaseOnContextStoreEffect = () => {
     contextStoreCurrentViewIdComponentState,
   );
 
-  const { recordIndexId } = useRecordIndexContextOrThrow();
-  const recordIndexIdKeptOnRemount = useAtomStateValue(
-    recordIndexIdKeptOnRemountState,
-  );
   const isRestoredFromSplitView = useIsRecordIndexRestoredFromSplitView();
-  const isAlreadyLoadedOnMount =
-    isRestoredFromSplitView || recordIndexIdKeptOnRemount === recordIndexId;
 
   const view = useAtomFamilySelectorValue(viewFromViewIdFamilySelector, {
     viewId: contextStoreCurrentViewId ?? '',
@@ -49,18 +39,17 @@ export const RecordIndexLoadBaseOnContextStoreEffect = () => {
   const currentViewFiltersLoadKey = `${contextStoreCurrentViewId}-${hasViewFields}`;
 
   const [loadedViewKey, setLoadedViewKey] = useState(
-    isAlreadyLoadedOnMount ? currentViewLoadKey : undefined,
+    isRestoredFromSplitView ? currentViewLoadKey : undefined,
   );
 
   const [loadedViewFiltersKey, setLoadedViewFiltersKey] = useState(
-    isAlreadyLoadedOnMount ? currentViewFiltersLoadKey : undefined,
-  );
-
-  const isAllViewsEnabled = useIsFeatureEnabled(
-    FeatureFlagKey.IS_ALL_VIEWS_ENABLED,
+    isRestoredFromSplitView ? currentViewFiltersLoadKey : undefined,
   );
 
   const { objectMetadataItem } = useContextStoreObjectMetadataItemOrThrow();
+  const isAllViewsEnabled = useIsAllViewsEnabled(
+    objectMetadataItem.nameSingular,
+  );
 
   useEffect(() => {
     const isCurrentViewLoaded =

@@ -8,6 +8,7 @@ import { usePerformViewFieldApiPersist } from '@/views/hooks/internal/usePerform
 import { useCanPersistViewChanges } from '@/views/hooks/useCanPersistViewChanges';
 import { useGetViewFromState } from '@/views/hooks/useGetViewFromState';
 import { type ViewField } from '@/views/types/ViewField';
+import { useGetViewPersistTarget } from '@/views/view-draft/hooks/useGetViewPersistTarget';
 import { useUpdateViewDraft } from '@/views/view-draft/hooks/useUpdateViewDraft';
 import { computeViewFieldsToCreateAndUpdate } from '@/views/view-draft/utils/computeViewFieldsToCreateAndUpdate';
 import { isDefined } from 'twenty-shared/utils';
@@ -26,7 +27,8 @@ export const useSaveCurrentViewFields = () => {
   );
 
   const store = useStore();
-  const { hasViewDraft, setViewDraftFields } = useUpdateViewDraft();
+  const { getViewPersistTarget } = useGetViewPersistTarget();
+  const { setViewDraftFields } = useUpdateViewDraft();
 
   const saveViewFields = useCallback(
     async (
@@ -48,7 +50,7 @@ export const useSaveCurrentViewFields = () => {
         return false;
       }
 
-      if (hasViewDraft(currentViewId)) {
+      if (getViewPersistTarget(currentViewId).target === 'viewDraft') {
         setViewDraftFields({
           viewId: currentViewId,
           viewFields: viewFieldsToSave,
@@ -98,7 +100,7 @@ export const useSaveCurrentViewFields = () => {
       optimisticUpdateInDraft,
       applyChanges,
       performViewFieldApiUpdate,
-      hasViewDraft,
+      getViewPersistTarget,
       setViewDraftFields,
     ],
   );

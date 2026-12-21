@@ -22,10 +22,24 @@ export type ViewDisplaySettings = Pick<
   | 'listPinnedFieldMetadataId'
 >;
 
+export type ViewFieldChanges = Partial<
+  Pick<
+    ViewField,
+    | 'position'
+    | 'size'
+    | 'isVisible'
+    | 'aggregateOperation'
+    | 'relationScope'
+    | 'relationTargetFieldMetadataId'
+    | 'label'
+  >
+>;
+
 // Holds only what was edited, so changes a teammate saves meanwhile still show
 export type ViewDraft = {
   settings: Partial<ViewDisplaySettings>;
-  viewFields: ViewField[];
+  createdViewFields: ViewField[];
+  viewFieldChangesById: Record<string, ViewFieldChanges>;
   removedViewFieldIds: string[];
   viewGroups: ViewGroup[];
 };

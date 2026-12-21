@@ -7,6 +7,7 @@ import { usePerformViewGroupApiPersist } from '@/views/hooks/internal/usePerform
 import { useCanPersistViewChanges } from '@/views/hooks/useCanPersistViewChanges';
 import { useGetViewFromState } from '@/views/hooks/useGetViewFromState';
 import { type ViewGroup } from '@/views/types/ViewGroup';
+import { useGetViewPersistTarget } from '@/views/view-draft/hooks/useGetViewPersistTarget';
 import { useUpdateViewDraft } from '@/views/view-draft/hooks/useUpdateViewDraft';
 import { isDefined } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
@@ -23,7 +24,8 @@ export const useSaveCurrentViewGroups = () => {
   );
 
   const store = useStore();
-  const { hasViewDraft, setViewDraftGroups } = useUpdateViewDraft();
+  const { getViewPersistTarget } = useGetViewPersistTarget();
+  const { setViewDraftGroups } = useUpdateViewDraft();
 
   const saveViewGroup = useCallback(
     async (viewGroupToSave: ViewGroup) => {
@@ -54,7 +56,7 @@ export const useSaveCurrentViewGroups = () => {
         return;
       }
 
-      if (hasViewDraft(currentViewId)) {
+      if (getViewPersistTarget(currentViewId).target === 'viewDraft') {
         setViewDraftGroups({
           viewId: currentViewId,
           viewGroups: [viewGroupToSave],
@@ -97,7 +99,7 @@ export const useSaveCurrentViewGroups = () => {
       currentViewIdCallbackState,
       getViewFromState,
       performViewGroupApiUpdate,
-      hasViewDraft,
+      getViewPersistTarget,
       setViewDraftGroups,
     ],
   );
@@ -120,7 +122,7 @@ export const useSaveCurrentViewGroups = () => {
         return;
       }
 
-      if (hasViewDraft(currentViewId)) {
+      if (getViewPersistTarget(currentViewId).target === 'viewDraft') {
         setViewDraftGroups({
           viewId: currentViewId,
           viewGroups: viewGroupsToSave,
@@ -182,7 +184,7 @@ export const useSaveCurrentViewGroups = () => {
       currentViewIdCallbackState,
       getViewFromState,
       performViewGroupApiUpdate,
-      hasViewDraft,
+      getViewPersistTarget,
       setViewDraftGroups,
     ],
   );

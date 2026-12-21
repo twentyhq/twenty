@@ -1,12 +1,11 @@
-import { useStore } from 'jotai';
 import { useCallback } from 'react';
 import { findById, isDefined } from 'twenty-shared/utils';
 
 import { useOptimisticRemoveNavigationMenuItemsByViewId } from '@/navigation-menu-item/edit/hooks/useOptimisticRemoveNavigationMenuItemsByViewId';
 import { usePerformViewApiPersist } from '@/views/hooks/internal/usePerformViewApiPersist';
 import { useGetViewCapabilities } from '@/views/hooks/useGetViewCapabilities';
+import { useDeleteViewInDraft } from '@/views/view-draft/hooks/useDeleteViewInDraft';
 import { useUpdateViewDraft } from '@/views/view-draft/hooks/useUpdateViewDraft';
-import { viewListDraftState } from '@/views/view-draft/states/viewListDraftState';
 import { useViewPickerVisibleViews } from '@/views/view-picker/hooks/useViewPickerVisibleViews';
 
 export const useDeleteView = ({
@@ -14,10 +13,10 @@ export const useDeleteView = ({
 }: {
   changeView: (viewId: string) => void;
 }) => {
-  const store = useStore();
   const { currentView, visibleViews } = useViewPickerVisibleViews();
   const { getViewCapabilities } = useGetViewCapabilities();
   const { removeViewDrafts } = useUpdateViewDraft();
+  const { deleteViewInDraft } = useDeleteViewInDraft();
   const { performViewApiDestroy } = usePerformViewApiPersist();
   const { removeNavigationMenuItemsByViewIds } =
     useOptimisticRemoveNavigationMenuItemsByViewId();
@@ -39,16 +38,13 @@ export const useDeleteView = ({
         changeView(viewToOpen.id);
       }
 
-      removeViewDrafts([viewId]);
-
       if (getViewCapabilities(view).editSurface === 'layoutCustomization') {
-        store.set(viewListDraftState.atom, (viewListDraft) => ({
-          ...viewListDraft,
-          deletedViewIds: [...viewListDraft.deletedViewIds, viewId],
-        }));
+        deleteViewInDraft(viewId);
 
         return;
       }
+
+      removeViewDrafts([viewId]);
 
       const { status } = await performViewApiDestroy({ id: viewId });
 
@@ -59,11 +55,11 @@ export const useDeleteView = ({
     [
       changeView,
       currentView?.id,
+      deleteViewInDraft,
       getViewCapabilities,
       performViewApiDestroy,
       removeNavigationMenuItemsByViewIds,
       removeViewDrafts,
-      store,
       visibleViews,
     ],
   );

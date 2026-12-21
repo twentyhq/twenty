@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 
 import { useContextStoreObjectMetadataItemOrThrow } from '@/context-store/hooks/useContextStoreObjectMetadataItemOrThrow';
+import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { useLoadRecordIndexStates } from '@/object-record/record-index/hooks/useLoadRecordIndexStates';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useGetCurrentViewOnly } from '@/views/hooks/useGetCurrentViewOnly';
@@ -13,24 +14,30 @@ export const RecordIndexViewDraftSyncEffect = () => {
   const { objectMetadataItem } = useContextStoreObjectMetadataItemOrThrow();
   const { loadRecordIndexDisplayStates } = useLoadRecordIndexStates();
 
-  const hasDraft = isDefined(currentView) && currentView.id in viewDrafts;
+  const isLayoutCustomizationModeEnabled = useAtomStateValue(
+    isLayoutCustomizationModeEnabledState,
+  );
+
+  const isEdited =
+    isDefined(currentView) &&
+    (currentView.id in viewDrafts || isLayoutCustomizationModeEnabled);
 
   const [previousView, setPreviousView] = useState(currentView);
-  const [hadDraft, setHadDraft] = useState(hasDraft);
+  const [wasEdited, setWasEdited] = useState(isEdited);
 
   useEffect(() => {
-    if (currentView === previousView && hasDraft === hadDraft) {
+    if (currentView === previousView && isEdited === wasEdited) {
       return;
     }
 
     setPreviousView(currentView);
-    setHadDraft(hasDraft);
+    setWasEdited(isEdited);
 
     if (
       !isDefined(currentView) ||
       currentView === previousView ||
       currentView.id !== previousView?.id ||
-      (!hasDraft && !hadDraft)
+      (!isEdited && !wasEdited)
     ) {
       return;
     }
@@ -40,11 +47,11 @@ export const RecordIndexViewDraftSyncEffect = () => {
     });
   }, [
     currentView,
-    hadDraft,
-    hasDraft,
+    isEdited,
     loadRecordIndexDisplayStates,
     objectMetadataItem,
     previousView,
+    wasEdited,
   ]);
 
   return null;

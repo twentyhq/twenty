@@ -36,26 +36,20 @@ test.describe.serial('Create Kanban View', () => {
 
   test('Create Kanban View from Industry Select Field', async ({ page }) => {
     await page.getByRole('link', { name: 'Opportunities' }).click();
-    await page.getByRole('button', { name: 'All views' }).click();
+    await page.getByRole('button', { name: /By Stage/ }).click();
     await page.getByText('Add view').click();
-    await page.getByPlaceholder('View name').fill('By industry');
-    await page.getByRole('button', { name: /^Layout/ }).click();
+    await page.getByRole('textbox').press('ControlOrMeta+a');
+    await page.getByRole('textbox').fill('By industry');
     await page
-      .getByRole('listbox')
-      .getByText('Kanban', { exact: true })
-      .first()
+      .getByText('Stages', { exact: true })
+      .locator('xpath=..')
+      .getByRole('button')
       .click();
-    await page.keyboard.press('Escape');
-    await page.getByRole('button', { name: /^Group by/ }).click();
     await page
-      .getByRole('listbox')
-      .getByText('Stage', { exact: true })
-      .first()
+      .getByRole('dialog', { name: 'Stages' })
+      .getByRole('option', { name: industryLabel })
       .click();
-    await page.getByRole('listbox').getByText(industryLabel).first().click();
-    await page.keyboard.press('Escape');
-    await page.getByRole('button', { name: 'Save', exact: true }).click();
-    await expect(page.getByText('Layout customization')).not.toBeVisible();
+    await page.getByRole('button', { name: 'Create new view' }).click();
     await expect(page.getByText('Food')).toBeVisible({ timeout: 30000 });
     await expect(page.getByText('Tech')).toBeVisible();
     await expect(page.getByText('Travel')).toBeVisible();

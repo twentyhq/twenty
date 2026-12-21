@@ -4,13 +4,13 @@ import { type ExtendedAggregateOperations } from '@/object-record/record-table/t
 import { convertExtendedAggregateOperationToAggregateOperation } from '@/object-record/utils/convertExtendedAggregateOperationToAggregateOperation';
 import { MISSING_RECORD_TABLE_WIDGET_PAGE_LAYOUT_ID } from '@/object-record/record-table-widget/constants/MissingRecordTableWidgetPageLayoutId';
 import { RecordTableWidgetContext } from '@/object-record/record-table-widget/contexts/RecordTableWidgetContext';
-import { getViewPersistTarget } from '@/object-record/record-table-widget/utils/getViewPersistTarget';
 import { recordTableWidgetViewDraftComponentState } from '@/page-layout/states/recordTableWidgetViewDraftComponentState';
 import { constructViewFromRecordTableWidgetViewSnapshot } from '@/page-layout/widgets/record-table/utils/constructViewFromRecordTableWidgetViewSnapshot';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 import { usePerformViewFieldApiPersist } from '@/views/hooks/internal/usePerformViewFieldApiPersist';
 import { useGetCurrentViewOnly } from '@/views/hooks/useGetCurrentViewOnly';
+import { useGetViewPersistTarget } from '@/views/view-draft/hooks/useGetViewPersistTarget';
 import { useUpdateViewDraft } from '@/views/view-draft/hooks/useUpdateViewDraft';
 import { useContext } from 'react';
 import { isDefined } from 'twenty-shared/utils';
@@ -33,7 +33,8 @@ export const useViewFieldAggregateOperation = () => {
     ? undefined
     : recordTableWidgetViewDraft[recordTableWidgetContext.widgetId];
 
-  const persistTarget = getViewPersistTarget(recordTableWidgetContext);
+  const { getViewPersistTarget } = useGetViewPersistTarget();
+  const persistTarget = getViewPersistTarget(currentView?.id);
 
   const shouldUseRecordTableWidgetDraft =
     persistTarget.target === 'pageLayoutDraft' && isDefined(draftSnapshot);
@@ -47,7 +48,7 @@ export const useViewFieldAggregateOperation = () => {
   );
 
   const { performViewFieldApiUpdate } = usePerformViewFieldApiPersist();
-  const { hasViewDraft, setViewDraftFields } = useUpdateViewDraft();
+  const { setViewDraftFields } = useUpdateViewDraft();
 
   const updateViewFieldAggregateOperation = async (
     aggregateOperation: ExtendedAggregateOperations | null,
@@ -73,11 +74,7 @@ export const useViewFieldAggregateOperation = () => {
       return;
     }
 
-    if (persistTarget.target !== 'api') {
-      return;
-    }
-
-    if (isDefined(currentView) && hasViewDraft(currentView.id)) {
+    if (isDefined(currentView) && persistTarget.target === 'viewDraft') {
       setViewDraftFields({
         viewId: currentView.id,
         viewFields: [
@@ -87,6 +84,10 @@ export const useViewFieldAggregateOperation = () => {
           },
         ],
       });
+      return;
+    }
+
+    if (persistTarget.target !== 'api') {
       return;
     }
 

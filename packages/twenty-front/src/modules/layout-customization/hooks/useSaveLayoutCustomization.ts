@@ -22,6 +22,7 @@ import { convertPageLayoutToTabLayouts } from '@/page-layout/utils/convertPageLa
 import { toDraftPageLayout } from '@/page-layout/utils/toDraftPageLayout';
 import { transformPageLayout } from '@/page-layout/utils/transformPageLayout';
 import { useSaveLayoutCustomizationViewDrafts } from '@/views/view-draft/hooks/useSaveLayoutCustomizationViewDrafts';
+import { hasUnsavedViewDraftsSelector } from '@/views/view-draft/states/selectors/hasUnsavedViewDraftsSelector';
 import { useLingui } from '@lingui/react/macro';
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
@@ -196,6 +197,14 @@ export const useSaveLayoutCustomization = () => {
           status: 'error',
           children: t`Some layout changes could not be saved`,
         });
+        return;
+      }
+
+      const hasViewEditsMadeDuringSave = store.get(
+        hasUnsavedViewDraftsSelector.atom,
+      );
+
+      if (hasViewEditsMadeDuringSave) {
         return;
       }
 

@@ -1,7 +1,13 @@
+import isEmpty from 'lodash.isempty';
+import { findById, isDefined } from 'twenty-shared/utils';
+
 import { type View } from '@/views/types/View';
 import { type ViewField } from '@/views/types/ViewField';
-import { type ViewDraft } from '@/views/view-draft/types/ViewDraft';
-import { computeViewFieldsToCreateAndUpdate } from '@/views/view-draft/utils/computeViewFieldsToCreateAndUpdate';
+import {
+  type ViewDraft,
+  type ViewFieldChanges,
+} from '@/views/view-draft/types/ViewDraft';
+import { getViewFieldChanges } from '@/views/view-draft/utils/getViewFieldChanges';
 
 export const setViewFieldsInViewDraft = ({
   view,
@@ -14,26 +20,36 @@ export const setViewFieldsInViewDraft = ({
 }): ViewDraft => {
   const nextViewFieldIds = new Set(viewFields.map(({ id }) => id));
 
-  const nextViewFields = [
-    ...viewDraft.viewFields.filter(({ id }) => !nextViewFieldIds.has(id)),
-    ...viewFields,
-  ];
+  const createdViewFields: ViewField[] = [];
+  const nextViewFieldChangesById: Record<string, ViewFieldChanges> = {};
 
-  const { viewFieldsToCreate, viewFieldsToUpdate } =
-    computeViewFieldsToCreateAndUpdate({
-      viewId: view.id,
-      viewFieldsToSave: nextViewFields,
-      currentViewFields: view.viewFields,
-    });
+  for (const viewField of viewFields) {
+    const savedViewField = view.viewFields.find(findById(viewField.id));
 
-  const changedViewFieldIds = new Set([
-    ...viewFieldsToCreate.map(({ id }) => id),
-    ...viewFieldsToUpdate.map(({ input }) => input.id),
-  ]);
+    if (isDefined(savedViewField)) {
+      nextViewFieldChangesById[viewField.id] = getViewFieldChanges({
+        viewField,
+        savedViewField,
+      });
+    } else {
+      createdViewFields.push(viewField);
+    }
+  }
 
   return {
     ...viewDraft,
-    viewFields: nextViewFields.filter(({ id }) => changedViewFieldIds.has(id)),
+    createdViewFields: [
+      ...viewDraft.createdViewFields.filter(
+        ({ id }) => !nextViewFieldIds.has(id),
+      ),
+      ...createdViewFields,
+    ],
+    viewFieldChangesById: Object.fromEntries(
+      Object.entries({
+        ...viewDraft.viewFieldChangesById,
+        ...nextViewFieldChangesById,
+      }).filter(([, viewFieldChanges]) => !isEmpty(viewFieldChanges)),
+    ),
     removedViewFieldIds: viewDraft.removedViewFieldIds.filter(
       (viewFieldId) => !nextViewFieldIds.has(viewFieldId),
     ),

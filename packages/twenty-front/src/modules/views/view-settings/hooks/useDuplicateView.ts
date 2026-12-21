@@ -7,6 +7,7 @@ import { useCreateViewFromCurrentView } from '@/views/hooks/useCreateViewFromCur
 import { usePerformViewGroupApiPersist } from '@/views/hooks/internal/usePerformViewGroupApiPersist';
 import { persistedViewsSelector } from '@/views/states/selectors/persistedViewsSelector';
 import { viewsFromObjectMetadataItemFamilySelector } from '@/views/states/selectors/viewsFromObjectMetadataItemFamilySelector';
+import { viewsSelector } from '@/views/states/selectors/viewsSelector';
 import { computeViewGroupsToCreateAndUpdate } from '@/views/view-draft/utils/computeViewGroupsToCreateAndUpdate';
 import { getNextViewPosition } from '@/views/view-settings/utils/getNextViewPosition';
 
@@ -22,9 +23,7 @@ export const useDuplicateView = ({
 
   const duplicateView = useCallback(
     async (viewId: string) => {
-      const view = store
-        .get(persistedViewsSelector.atom)
-        .find(findById(viewId));
+      const view = store.get(viewsSelector.atom).find(findById(viewId));
 
       if (!isDefined(view)) {
         return;
@@ -49,7 +48,7 @@ export const useDuplicateView = ({
           ),
         },
         true,
-        { savedViewToCopy: view },
+        { viewToCopy: view },
       );
 
       if (!isDefined(createdViewId)) {

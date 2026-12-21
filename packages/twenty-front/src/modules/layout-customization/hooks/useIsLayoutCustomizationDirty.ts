@@ -11,7 +11,8 @@ import { pageLayoutPersistedComponentState } from '@/page-layout/states/pageLayo
 import { recordTableWidgetViewDraftComponentState } from '@/page-layout/states/recordTableWidgetViewDraftComponentState';
 import { recordTableWidgetViewPersistedComponentState } from '@/page-layout/states/recordTableWidgetViewPersistedComponentState';
 import { toDraftPageLayout } from '@/page-layout/utils/toDraftPageLayout';
-import { useIsLayoutCustomizationViewDraftDirty } from '@/views/view-draft/hooks/useIsLayoutCustomizationViewDraftDirty';
+import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+import { hasUnsavedViewDraftsSelector } from '@/views/view-draft/states/selectors/hasUnsavedViewDraftsSelector';
 import { atom, useAtomValue } from 'jotai';
 import { useMemo } from 'react';
 import { isDefined } from 'twenty-shared/utils';
@@ -109,14 +110,14 @@ export const useIsLayoutCustomizationDirty = () => {
   );
 
   const isAnyPageLayoutDirty = useAtomValue(isAnyPageLayoutDirtyAtom);
-  const isViewDraftDirty = useIsLayoutCustomizationViewDraftDirty();
+  const hasUnsavedViewDrafts = useAtomStateValue(hasUnsavedViewDraftsSelector);
 
   return {
     isDirty:
       Object.keys(objectColorsDraft).length > 0 ||
       isNavigationDirty ||
       isAnyPageLayoutDirty ||
-      isViewDraftDirty ||
+      hasUnsavedViewDrafts ||
       isCommandMenuItemsDirty,
   };
 };

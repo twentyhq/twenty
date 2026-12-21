@@ -5,6 +5,7 @@ import { recordIndexViewTypeState } from '@/object-record/record-index/states/re
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
 import { usePerformViewFieldApiPersist } from '@/views/hooks/internal/usePerformViewFieldApiPersist';
 import { useCanPersistViewChanges } from '@/views/hooks/useCanPersistViewChanges';
+import { useGetViewPersistTarget } from '@/views/view-draft/hooks/useGetViewPersistTarget';
 import { useUpdateViewDraft } from '@/views/view-draft/hooks/useUpdateViewDraft';
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
@@ -14,7 +15,8 @@ export const useDeleteRecordTableColumn = (recordTableId: string) => {
   const store = useStore();
   const { performViewFieldApiDestroy } = usePerformViewFieldApiPersist();
   const { canPersistChanges } = useCanPersistViewChanges();
-  const { hasViewDraft, removeViewDraftField } = useUpdateViewDraft();
+  const { getViewPersistTarget } = useGetViewPersistTarget();
+  const { removeViewDraftField } = useUpdateViewDraft();
   const currentViewIdCallbackState = useAtomComponentStateCallbackState(
     contextStoreCurrentViewIdComponentState,
   );
@@ -41,7 +43,10 @@ export const useDeleteRecordTableColumn = (recordTableId: string) => {
 
       const currentViewId = store.get(currentViewIdCallbackState);
 
-      if (isDefined(currentViewId) && hasViewDraft(currentViewId)) {
+      if (
+        isDefined(currentViewId) &&
+        getViewPersistTarget(currentViewId).target === 'viewDraft'
+      ) {
         removeViewDraftField({
           viewId: currentViewId,
           viewFieldId: recordFieldId,
@@ -92,7 +97,7 @@ export const useDeleteRecordTableColumn = (recordTableId: string) => {
     [
       canPersistChanges,
       currentViewIdCallbackState,
-      hasViewDraft,
+      getViewPersistTarget,
       performViewFieldApiDestroy,
       recordTableId,
       removeViewDraftField,

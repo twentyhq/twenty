@@ -17,8 +17,8 @@ export const applyViewDraftToView = ({
     (viewField) => !viewDraft.removedViewFieldIds.includes(viewField.id),
   );
 
-  const draftViewFieldByViewFieldId = new Map(
-    viewDraft.viewFields.map((draftViewField) => [
+  const createdViewFieldByViewFieldId = new Map(
+    viewDraft.createdViewFields.map((draftViewField) => [
       findViewFieldMatchingDraftViewField({
         viewFields: remainingViewFields,
         draftViewField,
@@ -33,15 +33,21 @@ export const applyViewDraftToView = ({
 
   const viewFields = [
     ...remainingViewFields.map((viewField) => {
-      const draftViewField = draftViewFieldByViewFieldId.get(viewField.id);
+      const createdViewField = createdViewFieldByViewFieldId.get(viewField.id);
+      const viewFieldChanges = viewDraft.viewFieldChangesById[viewField.id];
 
-      return isDefined(draftViewField)
-        ? { ...viewField, ...draftViewField, id: viewField.id }
+      return isDefined(createdViewField) || isDefined(viewFieldChanges)
+        ? {
+            ...viewField,
+            ...createdViewField,
+            ...viewFieldChanges,
+            id: viewField.id,
+          }
         : viewField;
     }),
-    ...[...draftViewFieldByViewFieldId]
+    ...[...createdViewFieldByViewFieldId]
       .filter(([viewFieldId]) => !remainingViewFieldIds.has(viewFieldId))
-      .map(([, draftViewField]) => draftViewField),
+      .map(([, createdViewField]) => createdViewField),
   ];
 
   const viewWithDraftSettings = {

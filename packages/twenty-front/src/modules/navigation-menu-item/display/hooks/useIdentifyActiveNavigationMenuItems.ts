@@ -72,7 +72,7 @@ export const useIdentifyActiveNavigationMenuItems = (): {
     );
 
   const isAllViewsEnabled = useIsAllViewsEnabled(
-    currentObjectMetadataItem?.nameSingular ?? '',
+    currentObjectMetadataItem?.nameSingular,
   );
   const shouldHighlightViews =
     !isAllViewsEnabled ||
@@ -97,6 +97,7 @@ export const useIdentifyActiveNavigationMenuItems = (): {
               item: lastClickedItem,
               objectMetadataItems,
               views,
+              isAllViewsEnabled,
               lastVisitedViewPerObjectMetadataItem,
             });
           const lastClickedObjectMetadataId =
@@ -170,6 +171,7 @@ export const useIdentifyActiveNavigationMenuItems = (): {
               item,
               objectMetadataItems,
               views,
+              isAllViewsEnabled,
               lastVisitedViewPerObjectMetadataItem,
             });
             return link === currentPath;
@@ -257,6 +259,7 @@ export const useIdentifyActiveNavigationMenuItems = (): {
       currentObjectMetadataItem,
       isOnRecordShowPage,
       contextStoreCurrentViewId,
+      isAllViewsEnabled,
       shouldHighlightViews,
     ]);
 

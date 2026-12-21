@@ -5,7 +5,9 @@ import {
 
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 
-export const useIsAllViewsEnabled = (objectNameSingular: string) => {
+export const useIsAllViewsEnabled = (
+  objectNameSingular: string | undefined,
+) => {
   const isAllViewsEnabled = useIsFeatureEnabled(
     FeatureFlagKey.IS_ALL_VIEWS_ENABLED,
   );

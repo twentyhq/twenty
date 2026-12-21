@@ -24,7 +24,7 @@ export const useSaveLayoutCustomizationViewDrafts = () => {
         store.get(persistedViewsSelector.atom).find(findById(viewId));
 
       for (const viewId of Object.keys(store.get(viewDraftsState.atom))) {
-        if (getPersistedView(viewId)?.isPrivate !== false) {
+        if (!isDefined(getPersistedView(viewId))) {
           continue;
         }
 
@@ -36,6 +36,14 @@ export const useSaveLayoutCustomizationViewDrafts = () => {
       const { positionByViewId, deletedViewIds } = store.get(
         viewListDraftState.atom,
       );
+
+      // Cancel after a failed step below must keep these views: they are saved
+      store.set(viewListDraftState.atom, (viewListDraft) => ({
+        ...viewListDraft,
+        createdViewIds: viewListDraft.createdViewIds.filter((viewId) =>
+          viewListDraft.deletedViewIds.includes(viewId),
+        ),
+      }));
 
       for (const [viewId, position] of Object.entries(positionByViewId)) {
         const persistedView = getPersistedView(viewId);
@@ -58,11 +66,22 @@ export const useSaveLayoutCustomizationViewDrafts = () => {
         }
       }
 
-      for (const viewId of deletedViewIds) {
-        const { status } = await performViewApiDestroy({ id: viewId });
+      store.set(viewListDraftState.atom, (viewListDraft) => ({
+        ...viewListDraft,
+        positionByViewId: Object.fromEntries(
+          Object.entries(viewListDraft.positionByViewId).filter(
+            ([viewId, position]) => positionByViewId[viewId] !== position,
+          ),
+        ),
+      }));
 
-        if (status === 'failed') {
-          return false;
+      for (const viewId of deletedViewIds) {
+        if (isDefined(getPersistedView(viewId))) {
+          const { status } = await performViewApiDestroy({ id: viewId });
+
+          if (status === 'failed') {
+            return false;
+          }
         }
 
         removeNavigationMenuItemsByViewIds([viewId]);
@@ -76,11 +95,6 @@ export const useSaveLayoutCustomizationViewDrafts = () => {
           ),
         }));
       }
-
-      store.set(viewListDraftState.atom, (viewListDraft) => ({
-        ...viewListDraft,
-        createdViewIds: [],
-      }));
 
       return true;
     }, [

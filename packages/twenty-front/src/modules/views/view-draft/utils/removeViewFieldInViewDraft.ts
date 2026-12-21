@@ -14,7 +14,14 @@ export const removeViewFieldInViewDraft = ({
 
   return {
     ...viewDraft,
-    viewFields: viewDraft.viewFields.filter(({ id }) => id !== viewFieldId),
+    createdViewFields: viewDraft.createdViewFields.filter(
+      ({ id }) => id !== viewFieldId,
+    ),
+    viewFieldChangesById: Object.fromEntries(
+      Object.entries(viewDraft.viewFieldChangesById).filter(
+        ([id]) => id !== viewFieldId,
+      ),
+    ),
     removedViewFieldIds: isSavedViewField
       ? [...viewDraft.removedViewFieldIds, viewFieldId]
       : viewDraft.removedViewFieldIds,
