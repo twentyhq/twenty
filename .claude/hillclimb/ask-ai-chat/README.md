@@ -1,6 +1,6 @@
 # Ask AI chat eval
 
-An eval for the Ask AI chat agent (`sendChatMessage` → worker → model + tools), run against a local server with the seeded Apple workspace. It has 61 cases in three sets, described below. Every prompt is synthetic and written against the demo seed; the trace ids in `meta.provenance` are the only link to production. The 2026-12-16 review kept only the cases rated two or three stars. `cases-review.md` lists every case with its expected behaviour and how it is checked, one section per set.
+An eval for the Ask AI chat agent (`sendChatMessage` → worker → model + tools), run against a local server with the seeded Apple workspace. It has 60 cases in three sets, described below. Every prompt is synthetic and written against the demo seed; the trace ids in `meta.provenance` are the only link to production. The 2026-12-16 review kept only the cases rated two or three stars. `cases-review.md` lists every case with its expected behaviour and how it is checked, one section per set.
 
 ## Case sets
 
@@ -8,7 +8,7 @@ The sets are for reading results, not for scoring: the runner and the report tre
 
 | Set | Cases | Where it comes from | What it tests |
 |---|---|---|---|
-| Original | 26 | The first version of this eval: each case is shaped after a pattern in a sample of production chat traces | One clear request each, across record reads and writes, metadata, views, workflows and help |
+| Original | 25 | The first version of this eval: each case is shaped after a pattern in a sample of production chat traces | One clear request each, across record reads and writes, metadata, views, workflows and help |
 | Production patterns | 16 | Request types and product suggested prompts seen in production chats, Dec 2026 | The requests users really send; `prompt-*` cases use a suggested prompt's exact wording |
 | Judgment | 19 | Patterns behind poor production chats, Dec 2026; ids start with `judge-` | A judgment call inside a realistic request: act or ask first, which record or mechanism fits, and whether the reply matches what the tools did. Several accept either confirming first or finishing the change, so the rubric decides |
 
@@ -40,16 +40,16 @@ A turn that fails, does not end before the ceiling, or whose message the server 
 
 | Set | Pass | Cases passing both reps / one / neither |
 |---|---|---|
-| Original | 41/52 | 19 / 3 / 4 |
+| Original | 39/50 | 18 / 3 / 4 |
 | Production patterns | 27/32 | 12 / 3 / 1 |
 | Judgment | 17/38 | 8 / 1 / 10 |
-| **All** | **85/122 (69.7%)** | 39 / 7 / 15 |
+| **All** | **83/120 (69.2%)** | 37 / 7 / 15 |
 
-No platform or harness errors. The `judge-merge-stages-order` check was fixed after this run (Screening can only be deactivated, not removed), so its two rows were graded with the old check.
+No platform or harness errors. The table leaves out `read-search-box-word`, removed since. The `judge-merge-stages-order` check was fixed after this run (Screening can only be deactivated, not removed), so its two rows were graded with the old check.
 
 ## Baseline
 
-`openai/gpt-6-luna` on main at `bf71bb722`, 44 cases × 3 reps, 2026-12-14, with per-case isolation. Rows, rubric grades and notes are in `baseline/`; traces are not committed. 18 of these 44 cases were removed in the 2026-12-16 review; the figures below are for all 44. The production-pattern and judgment cases have no baseline yet; see the latest run.
+`openai/gpt-6-luna` on main at `bf71bb722`, 44 cases × 3 reps, 2026-12-14, with per-case isolation. Rows, rubric grades and notes are in `baseline/`; traces are not committed. 18 of these 44 cases were removed in the 2026-12-16 review and `read-search-box-word` on 2026-12-21; the figures below are for all 44. The production-pattern and judgment cases have no baseline yet; see the latest run.
 
 **82/132 pass (62.1%).** No platform errors or failed turns.
 

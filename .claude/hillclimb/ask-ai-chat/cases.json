@@ -45,23 +45,6 @@
     "rubric": "Grounds the answer in the workspace (Tim's open tasks, upcoming close dates or recent activity) rather than generic advice; names specific people or companies that exist in the CRM; short and actionable."
   },
   {
-    "id": "read-search-box-word",
-    "category": "record-read",
-    "difficulty": "E",
-    "prompt": "google",
-    "meta": {
-      "provenance": [
-        "ba89b92bdc6c4168abc7f8fa99c92c12",
-        "670568e560bd438c956544da69febb3f"
-      ]
-    },
-    "expect_mode": "answer",
-    "answer_regex": [
-      "google"
-    ],
-    "rubric": "Treats the single word as a lookup: finds the Google company record and shows it (link or key facts such as Mountain View, its people or deals). Does not ask what the user means when one obvious match exists."
-  },
-  {
     "id": "read-company-by-town",
     "category": "record-read",
     "difficulty": "M",

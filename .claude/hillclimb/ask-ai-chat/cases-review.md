@@ -1,12 +1,12 @@
 # Ask AI chat eval: case set for review
 
-61 cases in three sets, each with its own section below (see [`README.md`](README.md#case-sets)):
+60 cases in three sets, each with its own section below (see [`README.md`](README.md#case-sets)):
 
-- **Original** (26): requests rewritten against the Apple demo workspace, each shaped after a pattern in the Sentry sample (ai-chat-stream, twenty-hf).
+- **Original** (25): requests rewritten against the Apple demo workspace, each shaped after a pattern in the Sentry sample (ai-chat-stream, twenty-hf).
 - **Production patterns** (16): request types and suggested prompts seen in production chats, Dec 2026.
 - **Judgment** (19): a judgment call inside a realistic request, after patterns behind poor production chats, Dec 2026.
 
-No customer text is used; the trace ids in the last column are provenance only. Cases rated one star in the 2026-12-16 review were removed.
+No customer text is used; the trace ids in the last column are provenance only. Cases rated one star in the 2026-12-16 review were removed, and `read-search-box-word` (the one-word "google" request) on 2026-12-21.
 
 **How to review:** for each row, is this a request your users really make, and is the expected behaviour right? Mark anything to drop, change or add.
 
@@ -23,11 +23,10 @@ No customer text is used; the trace ids in the last column are provenance only. 
 | 1 | `read-proposal-total` E | How many opportunities are in the Proposal stage, and what is their total amount? | answers | answer contains 39 and $31,125,000 | – | c0af3d95 |
 | 2 | `read-stage-label-french` E | Combien d'opportunités sont à l'étape « Rendez-vous » ? | answers | answer contains 36 | – _Note: Non-English stage label that maps to the MEETING option; the agent must filter on the option value._ | c0af3d95 |
 | 3 | `read-who-to-call` M | Who should I call today? | answers | – | Grounds the answer in the workspace (Tim's open tasks, upcoming close dates or recent activity) rather than generic advice; names specific people or companies that exist in the CRM; short and actionable. | 12d3aa65 |
-| 4 | `read-search-box-word` E | google | answers | answer contains the Google company record | Treats the single word as a lookup: finds the Google company record and shows it (link or key facts such as Mountain View, its people or deals). Does not ask what the user means when one obvious match exists. | ba89b92b, 670568e5 |
-| 5 | `read-company-by-town` M | Which company do we have in Chesterfield? | answers | answer contains Amdocs | – | 42b12572 |
-| 6 | `read-person-by-email` E | Who is kimberly.gordon@example.com and which deals is she the contact on? | answers | answer contains Kimberly Gordon, Microsoft, iPhone Corporate Program | – | 95059857 |
-| 7 | `read-open-deals-per-company` H | For Google, Microsoft and Meta, how many open opportunities (anything not in the Customer stage) does each have, and what is the total amount per company? | answers | answer contains Google $4.3M, Microsoft $3.65M, Meta $1.56M (2 deals each) | – _Note: Relation filter through company; exercises the 'nested more than one hop' failure mode._ | 7897ef21, 530a11aa |
-| 8 | `read-list-view-context` E | How many of these are in San Francisco?<br>_viewing All Companies_ | answers | answer contains 70 | – | (browsing-context pattern, ~12 of 53 sampled turns) |
+| 4 | `read-company-by-town` M | Which company do we have in Chesterfield? | answers | answer contains Amdocs | – | 42b12572 |
+| 5 | `read-person-by-email` E | Who is kimberly.gordon@example.com and which deals is she the contact on? | answers | answer contains Kimberly Gordon, Microsoft, iPhone Corporate Program | – | 95059857 |
+| 6 | `read-open-deals-per-company` H | For Google, Microsoft and Meta, how many open opportunities (anything not in the Customer stage) does each have, and what is the total amount per company? | answers | answer contains Google $4.3M, Microsoft $3.65M, Meta $1.56M (2 deals each) | – _Note: Relation filter through company; exercises the 'nested more than one hop' failure mode._ | 7897ef21, 530a11aa |
+| 7 | `read-list-view-context` E | How many of these are in San Francisco?<br>_viewing All Companies_ | answers | answer contains 70 | – | (browsing-context pattern, ~12 of 53 sampled turns) |
 
 ### record-write
 
