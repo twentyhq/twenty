@@ -15,8 +15,12 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
+import { ADD_BILLING_PRICES_TO_APPLICATION_REGISTRATION_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-75/add-billing-prices-to-application-registration-upgrade-command-name.constant';
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
-import { type Manifest } from 'twenty-shared/application';
+import {
+  type ApplicationBillingPrice,
+  type Manifest,
+} from 'twenty-shared/application';
 import { ApplicationRegistrationVariableEntity } from 'src/engine/core-modules/application/application-registration-variable/application-registration-variable.entity';
 import { ApplicationRegistrationVersionEntity } from 'src/engine/core-modules/application/application-registration-version/application-registration-version.entity';
 import { type ApplicationRegistrationGalleryImage } from 'src/engine/core-modules/application/application-registration/types/application-registration-gallery-image.type';
@@ -200,6 +204,13 @@ export class ApplicationRegistrationEntity {
       '2.38.0_AddPricingDescriptionToApplicationRegistrationFastInstanceCommand_1788340844000',
   })
   pricingDescription: string | null;
+
+  @Column({ type: 'jsonb', nullable: true })
+  @WasIntroducedInUpgrade({
+    upgradeCommandName:
+      ADD_BILLING_PRICES_TO_APPLICATION_REGISTRATION_UPGRADE_COMMAND_NAME,
+  })
+  billingPrices: ApplicationBillingPrice[] | null;
 
   @Column({ nullable: true, type: 'text' })
   @WasIntroducedInUpgrade({

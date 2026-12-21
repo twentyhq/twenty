@@ -4,7 +4,7 @@ import { getApplicationAuthorDisplayName } from 'src/engine/core-modules/applica
 import { type ApplicationRegistrationGalleryImage } from 'src/engine/core-modules/application/application-registration/types/application-registration-gallery-image.type';
 import { toGalleryImagePaths } from 'src/engine/core-modules/application/application-registration/utils/to-gallery-image-paths.util';
 
-export const fromManifestApplicationToDisplayFields = (
+export const fromManifestApplicationToRegistrationFields = (
   application: Partial<ApplicationManifest> | undefined,
 ) => ({
   logo: application?.logo ?? application?.logoUrl ?? null,
@@ -14,6 +14,7 @@ export const fromManifestApplicationToDisplayFields = (
   websiteUrl: application?.websiteUrl ?? null,
   aboutDescription: application?.aboutDescription ?? null,
   pricingDescription: application?.billing?.description ?? null,
+  billingPrices: application?.billing?.prices ?? [],
   termsUrl: application?.termsUrl ?? null,
   emailSupport: application?.emailSupport ?? null,
   issueReportUrl: application?.issueReportUrl ?? null,
