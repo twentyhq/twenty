@@ -1,7 +1,10 @@
+import { isNonEmptyString } from '@sniptt/guards';
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
+import { isNonEmptyArray } from 'twenty-shared/utils';
 
 import { useApplyAiChatThreadUpdate } from '@/ai-chat/threads/hooks/useApplyAiChatThreadUpdate';
+import { useRefreshAiChatThreadImageFile } from '@/ai-chat/threads/hooks/useRefreshAiChatThreadImageFile';
 import { type AiChatThreadRecord } from '@/ai-chat/threads/types/AiChatThreadRecord';
 import { type AiChatThreadUpdate } from '@/ai-chat/threads/types/AiChatThreadUpdate';
 import { type ObjectRecordOperationBrowserEventDetail } from '@/browser-event/types/ObjectRecordOperationBrowserEventDetail';
@@ -12,17 +15,33 @@ import { inboxThreadListFamilyState } from '@/inbox/states/inboxThreadListFamily
 import { getInboxThreadListSourceKey } from '@/inbox/utils/getInboxThreadListSourceKey';
 import { getInboxThreadUpdateFromRecordUpdate } from '@/inbox/utils/getInboxThreadUpdateFromRecordUpdate';
 
+const isMissingAvatarFileUrl = (
+  avatarFile: AiChatThreadRecord['avatarFile'] | undefined,
+) =>
+  isNonEmptyArray(avatarFile) &&
+  avatarFile.some(({ url }) => !isNonEmptyString(url));
+
 export const useHandleInboxThreadRecordOperation = () => {
   const store = useStore();
   const { addInboxThread } = useAddInboxThread();
   const { applyAiChatThreadUpdate } = useApplyAiChatThreadUpdate();
+  const { refreshAiChatThreadImageFile } = useRefreshAiChatThreadImageFile();
   const { refreshRecentThreads, reloadThreads } = useReloadInboxThreads();
 
   const handleInboxThreadRecordOperation = useCallback(
     ({ operation }: ObjectRecordOperationBrowserEventDetail) => {
       const applyUpdates = (updates: AiChatThreadUpdate[]) => {
         for (const update of updates) {
-          applyAiChatThreadUpdate(update);
+          if (!isMissingAvatarFileUrl(update.avatarFile)) {
+            applyAiChatThreadUpdate(update);
+            continue;
+          }
+
+          const { avatarFile: _avatarFile, ...updateWithoutAvatarFile } =
+            update;
+
+          applyAiChatThreadUpdate(updateWithoutAvatarFile);
+          void refreshAiChatThreadImageFile(update.id);
         }
       };
 
@@ -86,6 +105,7 @@ export const useHandleInboxThreadRecordOperation = () => {
     [
       addInboxThread,
       applyAiChatThreadUpdate,
+      refreshAiChatThreadImageFile,
       refreshRecentThreads,
       reloadThreads,
       store,

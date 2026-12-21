@@ -19,6 +19,7 @@ import { useAiChatThreadDisplayLabel } from '@/ai-chat/threads/hooks/useAiChatTh
 import { useAiChatThreadRename } from '@/ai-chat/threads/hooks/useAiChatThreadRename';
 import { useInboxThreadTriage } from '@/inbox/hooks/useInboxThreadTriage';
 import { aiChatThreadIsStreamingFamilySelector } from '@/ai-chat/states/selectors/aiChatThreadIsStreamingFamilySelector';
+import { useIsInboxThreadIconPickerOpen } from '@/inbox/hooks/useIsInboxThreadIconPickerOpen';
 import { type AiChatThreadRecord } from '@/ai-chat/threads/types/AiChatThreadRecord';
 import { type AiChatThreadRowVariant } from '@/ai-chat/threads/types/AiChatThreadRowVariant';
 import { getCommandMenuDropdownIdFromCommandMenuId } from '@/command-menu-item/utils/getCommandMenuDropdownIdFromCommandMenuId';
@@ -83,6 +84,8 @@ export const InboxThreadListItem = ({
     isDropdownOpenComponentState,
     itemMenuDropdownId,
   );
+  const iconPickerDropdownId = `inbox-thread-icon-picker-${actionsInstanceId}`;
+  const isIconPickerOpen = useIsInboxThreadIconPickerOpen(iconPickerDropdownId);
   const { status: triageStatus } = useInboxThreadTriage({
     threadId: thread.id,
   });
@@ -110,7 +113,7 @@ export const InboxThreadListItem = ({
       isSelected={isSelected}
       isChecked={isChecked}
       isEditing={isRenaming}
-      isActionMenuOpen={isDropdownOpen}
+      isActionMenuOpen={isDropdownOpen || isIconPickerOpen}
       isStreaming={aiChatThreadIsStreaming}
       onClick={(event) => onClick(thread, event)}
       onCheckboxClick={
@@ -177,6 +180,7 @@ export const InboxThreadListItem = ({
         <InboxThreadActionsDropdown
           thread={thread}
           instanceId={actionsInstanceId}
+          iconPickerDropdownId={iconPickerDropdownId}
           onRenameRequested={startRename}
           onDetach={onDetach}
           shouldShowTriageActions={shouldShowTriageActions}

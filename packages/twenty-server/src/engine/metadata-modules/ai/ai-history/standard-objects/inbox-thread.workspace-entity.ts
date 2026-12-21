@@ -1,5 +1,6 @@
 import { type InboxThreadConversationType } from 'twenty-shared/ai';
 
+import { type FileOutput } from 'src/engine/api/common/common-args-processors/data-arg-processor/types/file-item.type';
 import { type AttachmentWorkspaceEntity } from 'src/modules/attachment/standard-objects/attachment.workspace-entity';
 import { type EntityRelation } from 'src/engine/workspace-manager/workspace-migration/types/entity-relation.interface';
 import { type InboxMessageWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/inbox-message.workspace-entity';
@@ -44,4 +45,7 @@ export class InboxThreadWorkspaceEntity extends BaseWorkspaceEntity {
   totalCacheCreationTokens: string;
   activeStreamId: string | null;
   pendingQuestionMessageId: string | null;
+  icon: string | null;
+  color: string | null;
+  avatarFile: FileOutput[] | null;
 }

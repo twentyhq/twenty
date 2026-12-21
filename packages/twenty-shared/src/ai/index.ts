@@ -64,6 +64,7 @@ export { INBOX_PREFERENCE_KEY } from './constants/inbox-preference-key.const';
 export type { InboxPreferenceKey } from './constants/inbox-preference-keys.const';
 export { INBOX_PREFERENCE_KEYS } from './constants/inbox-preference-keys.const';
 export { INBOX_PREVIEW_TEXT_MAX_LENGTH } from './constants/inbox-preview-text-max-length.const';
+export { INBOX_THREAD_DEFAULT_ICON_NAME } from './constants/inbox-thread-default-icon-name.const';
 export { INBOX_THREAD_PARTICIPANTS_ADD_MAX_COUNT } from './constants/inbox-thread-participants-add-max-count.const';
 export type { InboxThreadPresetFilter } from './constants/inbox-thread-preset-filter.const';
 export { INBOX_THREAD_PRESET_FILTER } from './constants/inbox-thread-preset-filter.const';
@@ -228,6 +229,7 @@ export { isEmptyInboxMessagePart } from './utils/is-empty-inbox-message-part.uti
 export { isFrontComponentProposedToolCall } from './utils/is-front-component-proposed-tool-call.util';
 export { isInboxAssistantReference } from './utils/is-inbox-assistant-reference.util';
 export { isInboxMentionUnresolved } from './utils/is-inbox-mention-unresolved.util';
+export { isInboxThreadDirectAssistantChat } from './utils/is-inbox-thread-direct-assistant-chat.util';
 export { isInboxThreadInInbox } from './utils/is-inbox-thread-in-inbox.util';
 export { isInboxThreadInPresetFilter } from './utils/is-inbox-thread-in-preset-filter.util';
 export { isInboxThreadInputNeeded } from './utils/is-inbox-thread-input-needed.util';

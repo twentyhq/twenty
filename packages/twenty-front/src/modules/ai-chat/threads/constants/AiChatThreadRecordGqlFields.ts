@@ -3,6 +3,9 @@ import { type RecordGqlFields } from 'twenty-shared/types';
 export const AI_CHAT_THREAD_RECORD_GQL_FIELDS = {
   id: true,
   title: true,
+  icon: true,
+  color: true,
+  avatarFile: true,
   conversationType: true,
   isAssistantParticipant: true,
   directMessageFirstWorkspaceMemberId: true,

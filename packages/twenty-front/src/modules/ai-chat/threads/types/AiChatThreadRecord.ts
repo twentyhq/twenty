@@ -1,8 +1,12 @@
+import { type FieldFilesValue } from '@/object-record/record-field/ui/types/FieldMetadata';
 import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
 import { type InboxThreadConversationType } from 'twenty-shared/ai';
 
 export type AiChatThreadRecord = ObjectRecord & {
   title: string | null;
+  icon?: string | null;
+  color?: string | null;
+  avatarFile?: FieldFilesValue[] | null;
   conversationType?: InboxThreadConversationType;
   isAssistantParticipant?: boolean;
   directMessageFirstWorkspaceMemberId?: string | null;

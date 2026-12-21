@@ -59,6 +59,9 @@ export const STANDARD_OBJECT_FIELDS = {
     pendingQuestionMessageId: {
       universalIdentifier: '51a9b421-7d90-4a59-9712-036ea9721e65',
     },
+    icon: { universalIdentifier: '36f4c02e-7b22-4a43-b696-79d5b99d224b' },
+    color: { universalIdentifier: '385c9e7c-3f46-40bc-9bdf-d4734828252a' },
+    avatarFile: { universalIdentifier: 'ecbe39a4-733e-48cd-88e9-f6a199b20e6f' },
     turns: { universalIdentifier: 'd5c88fbc-d318-4ee1-b70a-751a925bef5b' },
     messages: { universalIdentifier: '5c851a60-e5d9-4b1e-9926-c2eab6fc9e62' },
     attachments: {

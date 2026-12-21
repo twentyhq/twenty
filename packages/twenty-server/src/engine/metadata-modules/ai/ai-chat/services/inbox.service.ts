@@ -1,21 +1,24 @@
 import { workspaceAuthContextStorage } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
 import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-auth-context.guard';
 import { InboxSharingService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-sharing.service';
+import { INBOX_THREAD_ICON_COLORS } from 'src/engine/metadata-modules/ai/ai-chat/constants/inbox-thread-icon-colors.constant';
 import { InjectAgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/inject-agent-history-repository.decorator';
 import { AgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/agent-history-repository';
 import { Injectable } from '@nestjs/common';
 import { type ActorMetadata } from 'twenty-shared/types';
 
 import {
+  INBOX_THREAD_DEFAULT_ICON_NAME,
   InboxThreadConversationType,
   ExtendedUIMessage,
+  isInboxThreadDirectAssistantChat,
 } from 'twenty-shared/ai';
 import {
   isDefined,
   isNonEmptyArray,
   isNonEmptyString,
 } from 'twenty-shared/utils';
-import { In, IsNull, Not, Or } from 'typeorm';
+import { Equal, In, IsNull, Not, Or } from 'typeorm';
 
 import { isBuiltInAssistantMessage } from 'src/engine/metadata-modules/ai/ai-history/utils/is-built-in-assistant-message.util';
 import { InboxMessageRole } from 'src/engine/metadata-modules/ai/ai-history/enums/inbox-message-role.enum';
@@ -488,11 +491,14 @@ export class InboxService {
       return null;
     }
 
-    const title = await this.titleGenerationService.generateThreadTitle(
-      messageContent,
-      workspaceId,
-      userWorkspaceId,
-    );
+    const shouldPickIcon = isInboxThreadDirectAssistantChat(thread);
+    const { title, icon, color } =
+      await this.titleGenerationService.generateThreadTitle({
+        messageContent,
+        workspaceId,
+        userWorkspaceId,
+        shouldPickIcon,
+      });
 
     await this.threadRepository.update(
       workspaceId,
@@ -500,10 +506,27 @@ export class InboxService {
       { title },
     );
 
-    await this.threadRecordEventService.emitThreadUpdated({
-      workspaceId,
-      threadBefore: thread,
-    });
+    try {
+      if (shouldPickIcon && !isNonEmptyString(thread.icon)) {
+        await this.threadRepository.update(
+          workspaceId,
+          { id: threadId, icon: Or(IsNull(), Equal('')) },
+          {
+            icon: icon ?? INBOX_THREAD_DEFAULT_ICON_NAME,
+            color:
+              color ??
+              INBOX_THREAD_ICON_COLORS[
+                Math.floor(Math.random() * INBOX_THREAD_ICON_COLORS.length)
+              ],
+          },
+        );
+      }
+    } finally {
+      await this.threadRecordEventService.emitThreadUpdated({
+        workspaceId,
+        threadBefore: thread,
+      });
+    }
 
     return title;
   }
