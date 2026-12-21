@@ -102,7 +102,7 @@ describe('computeRecordListDisplayedFields', () => {
         rowWidth: 400,
         populatedFieldCount: 2,
         hasPinnedField: true,
-        trailingColumnWidth: 64,
+        secondLineWidth: 248,
         isCompact: false,
       }).displayedFieldCount,
     ).toBe(2);

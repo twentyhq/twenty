@@ -10,13 +10,13 @@ export const computeRecordListDisplayedFields = ({
   rowWidth,
   populatedFieldCount,
   hasPinnedField = false,
-  trailingColumnWidth,
+  secondLineWidth,
   isCompact,
 }: {
   rowWidth: number;
   populatedFieldCount: number;
   hasPinnedField?: boolean;
-  trailingColumnWidth?: number;
+  secondLineWidth?: number;
   isCompact: boolean;
 }): RecordListDisplayedFields => {
   const { fieldGap } = RECORD_LIST_ROW_LAYOUT;
@@ -24,23 +24,22 @@ export const computeRecordListDisplayedFields = ({
     ? RECORD_LIST_ROW_LAYOUT.compact
     : RECORD_LIST_ROW_LAYOUT.twoLine;
 
-  const pinnedFieldWidth = hasPinnedField ? RECORD_LIST_ROW_FIELD_MAX_WIDTH : 0;
-  const trailingWidth = isCompact
-    ? pinnedFieldWidth
-    : (trailingColumnWidth ?? pinnedFieldWidth);
-  const widthReservedForTrailingColumn =
-    trailingWidth > 0 ? trailingWidth + columnGap : 0;
-
+  const widthReservedForPinnedField = hasPinnedField
+    ? RECORD_LIST_ROW_FIELD_MAX_WIDTH + columnGap
+    : 0;
   const leadingWidth = isCompact
     ? RECORD_LIST_ROW_LABEL_IDENTIFIER_WIDTH
     : avatarColumnWidth;
 
-  const widthAvailableWithoutOverflowChip =
+  const estimatedFieldSpace =
     rowWidth -
     2 * paddingInline -
     leadingWidth -
     columnGap -
-    widthReservedForTrailingColumn;
+    widthReservedForPinnedField;
+  const widthAvailableWithoutOverflowChip = isCompact
+    ? estimatedFieldSpace
+    : (secondLineWidth ?? estimatedFieldSpace);
 
   const widthNeededToDisplayAllFields =
     populatedFieldCount * RECORD_LIST_ROW_FIELD_MIN_WIDTH +

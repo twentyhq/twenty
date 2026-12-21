@@ -220,6 +220,18 @@ export const SelectsRecordWithRowCheckbox: Story = {
   },
 };
 
+const RELATIVE_DATE_TEXT = /^in | ago$/;
+
+const pinCreatedAt = () =>
+  jotaiStore.set(
+    recordIndexListPinnedFieldMetadataIdComponentState.atomFamily({
+      instanceId: companyRecordIndexId,
+    }),
+    companyObjectMetadataItem.fields.find(
+      (fieldMetadataItem) => fieldMetadataItem.name === 'createdAt',
+    )!.id,
+  );
+
 const companyPinnedCommandMenuItem = {
   ...mockedCommandMenuItems.find(
     (commandMenuItem) => commandMenuItem.shortLabel === 'Send Email',
@@ -252,6 +264,9 @@ export const RunsPinnedCommandOnHoveredRow: Story = {
     });
 
     try {
+      setRecordListIsCompact(false);
+      pinCreatedAt();
+
       const [hoveredRow, otherRow] = canvas.getAllByRole('button', {
         name: 'Open record',
       });
@@ -269,6 +284,13 @@ export const RunsPinnedCommandOnHoveredRow: Story = {
           name: companyPinnedCommandMenuItem.label,
         }),
       ).not.toBeInTheDocument();
+
+      await expect(
+        within(hoveredRow).getByText(RELATIVE_DATE_TEXT),
+      ).not.toBeVisible();
+      await expect(
+        within(otherRow).getByText(RELATIVE_DATE_TEXT),
+      ).toBeVisible();
 
       await userEvent.click(pinnedCommandButton);
 
@@ -291,6 +313,9 @@ export const RunsPinnedCommandOnHoveredRow: Story = {
           }),
         ).not.toBeInTheDocument(),
       );
+      await expect(
+        within(hoveredRow).getByText(RELATIVE_DATE_TEXT),
+      ).toBeVisible();
     } finally {
       jotaiStore.set(commandMenuItemsAtom, initialCommandMenuItems);
       jotaiStore.set(headlessCommandContextApisState.atom, new Map());
@@ -298,7 +323,6 @@ export const RunsPinnedCommandOnHoveredRow: Story = {
   },
 };
 
-const RELATIVE_DATE_TEXT = /^in | ago$/;
 const ROW_ENDING_WITH_OVERFLOW_CHIP = /\+\d+$/;
 const ROW_ENDING_WITH_RELATIVE_DATE_AFTER_OVERFLOW_CHIP =
   /\+\d+(in .+|.+ ago)$/;
@@ -332,14 +356,7 @@ export const PinnedField: Story = {
       expect(rows[0]).toHaveTextContent(ROW_ENDING_WITH_OVERFLOW_CHIP),
     );
 
-    jotaiStore.set(
-      recordIndexListPinnedFieldMetadataIdComponentState.atomFamily({
-        instanceId: companyRecordIndexId,
-      }),
-      companyObjectMetadataItem.fields.find(
-        (fieldMetadataItem) => fieldMetadataItem.name === 'createdAt',
-      )!.id,
-    );
+    pinCreatedAt();
 
     await waitFor(() =>
       expect(rows[0]).toHaveTextContent(

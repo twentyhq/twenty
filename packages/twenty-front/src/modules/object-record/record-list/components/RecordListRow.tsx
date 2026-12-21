@@ -11,7 +11,6 @@ import { RecordListRowField } from '@/object-record/record-list/components/Recor
 import { RecordListRowPinnedCommands } from '@/object-record/record-list/components/RecordListRowPinnedCommands';
 import { RecordListRowSecondLineFields } from '@/object-record/record-list/components/RecordListRowSecondLineFields';
 import { RECORD_LIST_ROW_FIELD_MAX_WIDTH } from '@/object-record/record-list/constants/RecordListRowFieldMaxWidth';
-import { RECORD_LIST_ROW_LABEL_IDENTIFIER_WIDTH } from '@/object-record/record-list/constants/RecordListRowLabelIdentifierWidth';
 import { RECORD_LIST_ROW_LAYOUT } from '@/object-record/record-list/constants/RecordListRowLayout';
 import { RECORD_LIST_ROW_OVERFLOW_CHIP_SLOT_WIDTH } from '@/object-record/record-list/constants/RecordListRowOverflowChipSlotWidth';
 import { useTargetHoveredRecordListRowInContextStore } from '@/object-record/record-list/hooks/useTargetHoveredRecordListRowInContextStore';
@@ -104,18 +103,12 @@ const StyledRow = styled.div`
   align-items: center;
   border-radius: ${themeCssVariables.border.radius.sm};
   display: flex;
-  gap: ${RECORD_LIST_ROW_LAYOUT.compact.columnGap}px;
   height: 32px;
-  justify-content: space-between;
   padding: 0 ${RECORD_LIST_ROW_LAYOUT.compact.paddingInline}px;
-`;
 
-const StyledRecordIdentifierContainer = styled.div`
-  align-items: center;
-  display: flex;
-  flex: 1 1 ${RECORD_LIST_ROW_LABEL_IDENTIFIER_WIDTH}px;
-  gap: ${themeCssVariables.spacing[1]};
-  min-width: 0;
+  > ${StyledLeadingSlot} {
+    margin-inline-end: ${themeCssVariables.spacing[1]};
+  }
 `;
 
 const StyledRecordChipContainer = styled.div`
@@ -131,6 +124,7 @@ const StyledFieldsContainer = styled.div`
   flex-shrink: 0;
   gap: ${RECORD_LIST_ROW_LAYOUT.fieldGap}px;
   justify-content: flex-end;
+  margin-inline-start: ${RECORD_LIST_ROW_LAYOUT.compact.columnGap}px;
   overflow: hidden;
 
   &:has(> .record-list-row-pinned-commands)
@@ -146,7 +140,10 @@ const StyledOverflowChipContainer = styled.div`
   width: ${RECORD_LIST_ROW_OVERFLOW_CHIP_SLOT_WIDTH}px;
 `;
 
-const StyledTwoLineRow = styled.div<{ $hasSecondLine: boolean }>`
+const StyledTwoLineRow = styled.div<{
+  $hasSecondLine: boolean;
+  $isPinnedFieldMuted: boolean;
+}>`
   align-content: center;
   align-items: center;
   border-bottom: 1px solid ${themeCssVariables.border.color.light};
@@ -171,24 +168,21 @@ const StyledTwoLineRow = styled.div<{ $hasSecondLine: boolean }>`
     grid-row: 1 / -1;
     height: ${RECORD_LIST_ROW_LAYOUT.twoLine.avatarColumnWidth}px;
   }
-`;
 
-const StyledTrailingColumn = styled.div<{ $isMuted: boolean }>`
-  color: ${({ $isMuted }) => ($isMuted ? themeCssVariables.font.color.tertiary : 'inherit')};
-  grid-column: 3;
-  grid-row: 1;
-  min-width: 0;
-
-  &:empty {
-    display: none;
+  > [data-pinned='true'] {
+    color: ${({ $isPinnedFieldMuted }) =>
+      $isPinnedFieldMuted ? themeCssVariables.font.color.tertiary : 'inherit'};
+    grid-column: 3;
+    grid-row: 1;
   }
 
-  &:has(> .record-list-row-pinned-commands) {
+  > .record-list-row-pinned-commands {
+    grid-column: 3;
     grid-row: 1 / -1;
+  }
 
-    > :not(.record-list-row-pinned-commands) {
-      display: none;
-    }
+  &:has(> .record-list-row-pinned-commands) > [data-pinned='true'] {
+    display: none;
   }
 `;
 
@@ -265,14 +259,11 @@ export const RecordListRow = ({ recordId, rowRef }: RecordListRowProps) => {
   const [isRowHovered, setIsRowHovered] = useState(false);
   const [isRowFocusedWithKeyboard, setIsRowFocusedWithKeyboard] =
     useState(false);
-  const trailingColumnRef = useRef<HTMLDivElement>(null);
-  const [trailingColumnWidth, setTrailingColumnWidth] = useState<number>();
-  const handleTrailingColumnResize = useCallback(
-    ({ width }: { width: number }) => {
-      setTrailingColumnWidth(width);
-    },
-    [],
-  );
+  const secondLineRef = useRef<HTMLDivElement>(null);
+  const [secondLineWidth, setSecondLineWidth] = useState<number>();
+  const handleSecondLineResize = useCallback(({ width }: { width: number }) => {
+    setSecondLineWidth(width);
+  }, []);
   const { targetHoveredRecordListRowInContextStore } =
     useTargetHoveredRecordListRowInContextStore();
 
@@ -343,7 +334,7 @@ export const RecordListRow = ({ recordId, rowRef }: RecordListRowProps) => {
     rowWidth: recordListRowWidth,
     populatedFieldCount: nonEmptyRecordFields.length,
     hasPinnedField: isListPinnedFieldDisplayedAtRowEnd,
-    trailingColumnWidth: hasTrailingColumn ? trailingColumnWidth : undefined,
+    secondLineWidth: hasTrailingColumn ? secondLineWidth : undefined,
     isCompact: recordIndexIsCompact,
   });
 
@@ -469,6 +460,7 @@ export const RecordListRow = ({ recordId, rowRef }: RecordListRowProps) => {
       recordId={recordId}
       fieldDefinition={listPinnedFieldDefinition}
       maxWidth={RECORD_LIST_ROW_FIELD_MAX_WIDTH}
+      isPinned
     />
   );
 
@@ -514,10 +506,8 @@ export const RecordListRow = ({ recordId, rowRef }: RecordListRowProps) => {
     >
       {recordIndexIsCompact ? (
         <StyledRow>
-          <StyledRecordIdentifierContainer>
-            {leadingSlot}
-            {recordTitle}
-          </StyledRecordIdentifierContainer>
+          {leadingSlot}
+          {recordTitle}
           <StyledFieldsContainer>
             {displayedRecordFields.map(({ recordField, fieldDefinition }) => (
               <RecordListRowField
@@ -537,11 +527,24 @@ export const RecordListRow = ({ recordId, rowRef }: RecordListRowProps) => {
           </StyledFieldsContainer>
         </StyledRow>
       ) : (
-        <StyledTwoLineRow $hasSecondLine={hasSecondLine}>
+        <StyledTwoLineRow
+          $hasSecondLine={hasSecondLine}
+          $isPinnedFieldMuted={
+            recordListRowIsShownAsRead &&
+            isListPinnedFieldDisplayedAtRowEnd &&
+            isFieldMetadataDateKind(listPinnedFieldDefinition.type)
+          }
+        >
           {leadingSlot}
           {recordTitle}
           {hasSecondLine && (
-            <StyledSecondLine>
+            <StyledSecondLine ref={secondLineRef}>
+              {hasTrailingColumn && (
+                <NodeDimensionEffect
+                  elementRef={secondLineRef}
+                  onDimensionChange={handleSecondLineResize}
+                />
+              )}
               <RecordListRowSecondLineFields
                 recordId={recordId}
                 displayedRecordFields={displayedRecordFields}
@@ -553,25 +556,8 @@ export const RecordListRow = ({ recordId, rowRef }: RecordListRowProps) => {
               )}
             </StyledSecondLine>
           )}
-          {hasTrailingColumn && (
-            <StyledTrailingColumn
-              ref={trailingColumnRef}
-              $isMuted={
-                recordListRowIsShownAsRead &&
-                isListPinnedFieldDisplayedAtRowEnd &&
-                isFieldMetadataDateKind(listPinnedFieldDefinition.type)
-              }
-            >
-              {hasSecondLine && (
-                <NodeDimensionEffect
-                  elementRef={trailingColumnRef}
-                  onDimensionChange={handleTrailingColumnResize}
-                />
-              )}
-              {pinnedField}
-              {pinnedCommands}
-            </StyledTrailingColumn>
-          )}
+          {pinnedField}
+          {pinnedCommands}
         </StyledTwoLineRow>
       )}
     </StyledRowContainer>

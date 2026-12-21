@@ -29,12 +29,14 @@ type RecordListRowFieldProps = {
   recordId: string;
   fieldDefinition: ColumnDefinition<FieldMetadata>;
   maxWidth?: number;
+  isPinned?: boolean;
 };
 
 export const RecordListRowField = ({
   recordId,
   fieldDefinition,
   maxWidth,
+  isPinned,
 }: RecordListRowFieldProps) => {
   return (
     <Tooltip.Trigger
@@ -43,6 +45,7 @@ export const RecordListRowField = ({
       render={
         <StyledFieldContainer
           $shouldFill={!isDefined(maxWidth)}
+          data-pinned={isPinned}
           style={{ maxWidth }}
         />
       }
