@@ -1,7 +1,8 @@
 import { type DefineEntity } from '@/sdk/define/common/types/define-entity.type';
 import { createValidationResult } from '@/sdk/define/common/utils/create-validation-result';
 import { type PageLayoutConfig } from '@/sdk/define/page-layouts/page-layout-config';
-import { validatePageLayoutConditionalAvailability } from '@/sdk/define/page-layouts/validate-page-layout-conditional-availability';
+import { convertRuleExpressionsToText } from '@/sdk/define/conditional-availability/convert-rule-expressions-to-text';
+import { validateConditionalAvailability } from '@/sdk/define/conditional-availability/validate-conditional-availability';
 import { validatePageLayoutWidget } from '@/sdk/define/page-layouts/validate-page-layout-widget';
 import { PageLayoutType, PageLayoutWidth } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
@@ -38,7 +39,7 @@ export const definePageLayout: DefineEntity<PageLayoutConfig> = (config) => {
 
   for (const tab of config.tabs ?? []) {
     errors.push(
-      ...validatePageLayoutConditionalAvailability({
+      ...validateConditionalAvailability({
         metadataName: 'pageLayoutTab',
         title: tab.title,
         conditionalAvailability: tab.conditionalAvailability,
@@ -57,5 +58,8 @@ export const definePageLayout: DefineEntity<PageLayoutConfig> = (config) => {
     }
   }
 
-  return createValidationResult({ config, errors });
+  return createValidationResult({
+    config: convertRuleExpressionsToText(config),
+    errors,
+  });
 };

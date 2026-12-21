@@ -1,4 +1,5 @@
 import { type ConditionalEvaluationValidationResult } from '@/conditional-evaluation/validate/types/ConditionalEvaluationValidationResult';
+import { type ExpressionNodeParseResult } from '@/expression/types/ExpressionNodeParseResult';
 import { type ExpressionSyntaxError } from '@/types/ExpressionSyntaxError';
 
 export type ConditionalEvaluationParseResult =
@@ -9,4 +10,5 @@ export type ConditionalEvaluationParseResult =
       errorMessage: string;
       errorParams: { maxLength: number };
     }
-  | ({ isValid: false } & ExpressionSyntaxError);
+  | ({ isValid: false } & ExpressionSyntaxError)
+  | Extract<ExpressionNodeParseResult, { isValid: false }>;

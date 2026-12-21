@@ -55,17 +55,9 @@ Set `conditionalAvailability` to show an entry only when a rule matches. This it
 
 ```ts
 import {
-  type ConditionalEvaluationNode,
   defineNavigationMenuItem,
   NavigationMenuItemType,
 } from 'twenty-sdk/define';
-
-const desktopOnly: ConditionalEvaluationNode = {
-  type: 'COMPARISON',
-  operator: 'EQUAL',
-  left: { type: 'VARIABLE', path: 'device' },
-  right: { type: 'LITERAL', value: 'DESKTOP' },
-};
 
 export default defineNavigationMenuItem({
   universalIdentifier: 'b6f0c5d2-2f43-4a8e-9a57-1c2d0e7f4b31',
@@ -74,7 +66,7 @@ export default defineNavigationMenuItem({
   position: 1,
   type: NavigationMenuItemType.LINK,
   link: 'https://example.com/reports',
-  conditionalAvailability: desktopOnly,
+  conditionalAvailability: 'device == "DESKTOP"',
 });
 ```
 

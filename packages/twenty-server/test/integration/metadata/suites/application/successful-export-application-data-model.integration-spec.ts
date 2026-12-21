@@ -650,6 +650,7 @@ const ticketPageLayout: PageLayoutManifest = {
       position: 0,
       icon: 'IconHome',
       layoutMode: PageLayoutTabLayoutMode.VERTICAL_LIST,
+      conditionalAvailability: 'isNonEmptyString(currentRecord.title)',
       widgets: [
         {
           universalIdentifier: TICKET_PAGE_FIELDS_WIDGET_ID,
@@ -660,6 +661,8 @@ const ticketPageLayout: PageLayoutManifest = {
             layoutMode: PageLayoutTabLayoutMode.VERTICAL_LIST,
             index: 0,
           },
+          conditionalAvailability:
+            'isDefined(currentRecord.project.id) and (device == "DESKTOP")',
           configuration: {
             configurationType: 'FIELDS',
             viewUniversalIdentifier: OPEN_TICKETS_VIEW_ID,
@@ -767,6 +770,7 @@ const ticketsNavigationItem: NavigationMenuItemManifest = {
   type: NavigationMenuItemType.OBJECT,
   position: 41,
   icon: 'IconTicket',
+  conditionalAvailability: 'permissionFlags.WORKSPACE_MEMBERS',
   parentUniversalIdentifier: TICKETS_NAVIGATION_FOLDER_ID,
   targetObjectUniversalIdentifier: TICKET_OBJECT_ID,
 };
