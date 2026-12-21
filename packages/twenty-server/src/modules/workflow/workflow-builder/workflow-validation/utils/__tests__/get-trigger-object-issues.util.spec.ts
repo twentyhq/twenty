@@ -1,3 +1,5 @@
+import { isWorkflowValidationIssueBlockingSave } from 'twenty-shared/workflow';
+
 import { getTriggerObjectIssues } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/get-trigger-object-issues.util';
 import {
   type WorkflowDatabaseEventTrigger,
@@ -56,6 +58,12 @@ describe('getTriggerObjectIssues', () => {
         suggestions: ['company.created'],
       }),
     ]);
+  });
+
+  it('keeps a draft whose trigger object was deleted editable', () => {
+    const [issue] = getIssues(buildDatabaseEventTrigger('deleted.created'));
+
+    expect(isWorkflowValidationIssueBlockingSave(issue)).toBe(false);
   });
 
   it('flags a manual trigger on records of an unknown object', () => {
