@@ -19,8 +19,16 @@ describe('getPreviousSecondPaneRecordEntries', () => {
     expect(
       getPreviousSecondPaneRecordEntries({ entries, currentEntryIndex: 4 }),
     ).toEqual([
-      { recordId: 'jane', href: ACME_WITH_JANE_NOTES_PATH, historyDelta: -2 },
-      { recordId: 'deal', href: ACME_WITH_DEAL_PATH, historyDelta: -1 },
+      {
+        recordId: 'jane',
+        href: ACME_WITH_JANE_NOTES_PATH,
+        historyOffsetFromCurrentEntry: -2,
+      },
+      {
+        recordId: 'deal',
+        href: ACME_WITH_DEAL_PATH,
+        historyOffsetFromCurrentEntry: -1,
+      },
     ]);
   });
 

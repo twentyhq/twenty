@@ -1,8 +1,9 @@
-import { useRecordIndexTableLazyQuery } from '@/object-record/record-index/hooks/useRecordIndexTableLazyQuery';
+import { useIsRecordIndexRestoredFromSplitView } from '@/object-record/record-index/hooks/useIsRecordIndexRestoredFromSplitView';
 import { useRecordTableContextOrThrow } from '@/object-record/record-table/contexts/RecordTableContext';
 
 import { visibleRecordFieldsComponentSelector } from '@/object-record/record-field/states/visibleRecordFieldsComponentSelector';
 import { recordTableWentFromEmptyToNotEmptyComponentState } from '@/object-record/record-table/states/recordTableWentFromEmptyToNotEmptyComponentState';
+import { useResetVirtualizationBecauseDataChanged } from '@/object-record/record-table/virtualization/hooks/useResetVirtualizationBecauseDataChanged';
 import { useTriggerInitialRecordTableDataLoad } from '@/object-record/record-table/virtualization/hooks/useTriggerInitialRecordTableDataLoad';
 import { isInitializingVirtualTableDataLoadingComponentState } from '@/object-record/record-table/virtualization/states/isInitializingVirtualTableDataLoadingComponentState';
 import { lastContextStoreVirtualizedViewIdComponentState } from '@/object-record/record-table/virtualization/states/lastContextStoreVirtualizedViewIdComponentState';
@@ -20,7 +21,9 @@ import { useEffect, useState } from 'react';
 export const RecordTableVirtualizedInitialDataLoadEffect = () => {
   const { recordTableId, objectNameSingular } = useRecordTableContextOrThrow();
 
-  const { queryIdentifier } = useRecordIndexTableLazyQuery(objectNameSingular);
+  const isRestoredFromSplitView = useIsRecordIndexRestoredFromSplitView();
+  const { resetVirtualizationBecauseDataChanged: refreshVisibleRows } =
+    useResetVirtualizationBecauseDataChanged(objectNameSingular);
 
   const [lastRecordTableQueryIdentifier, setLastRecordTableQueryIdentifier] =
     useAtomComponentState(lastRecordTableQueryIdentifierComponentState);
@@ -44,7 +47,7 @@ export const RecordTableVirtualizedInitialDataLoadEffect = () => {
     recordTableId,
   );
 
-  const { triggerInitialRecordTableDataLoad } =
+  const { queryIdentifier, triggerInitialRecordTableDataLoad } =
     useTriggerInitialRecordTableDataLoad();
 
   const [
@@ -83,7 +86,13 @@ export const RecordTableVirtualizedInitialDataLoadEffect = () => {
         setLastRecordTableQueryIdentifier(queryIdentifier);
         setLastContextStoreVirtualizedVisibleRecordFields(visibleRecordFields);
 
-        await triggerInitialRecordTableDataLoad();
+        const shouldRestoreVisibleRows =
+          !isInitializedOnMount && isRestoredFromSplitView;
+        const loadRecords = shouldRestoreVisibleRows
+          ? refreshVisibleRows
+          : triggerInitialRecordTableDataLoad;
+
+        await loadRecords();
       } else if (
         queryIdentifier !== lastRecordTableQueryIdentifier &&
         !isFetchingMoreRecords
@@ -129,6 +138,8 @@ export const RecordTableVirtualizedInitialDataLoadEffect = () => {
     setLastContextStoreVirtualizedVisibleRecordFields,
     visibleRecordFields,
     isInitializedOnMount,
+    isRestoredFromSplitView,
+    refreshVisibleRows,
     setIsInitializedOnMount,
   ]);
 
