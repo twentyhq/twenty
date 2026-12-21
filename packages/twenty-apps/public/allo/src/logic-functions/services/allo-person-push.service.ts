@@ -17,7 +17,7 @@ type AlloPersonPush = {
   person: AlloPerson;
 };
 
-// An update by filter skips trashed and destroyed people, where an update by id or an upsert would not
+// By filter, so a person destroyed meanwhile is skipped rather than recreated or failing the job
 const saveAlloContactIdOrThrow = ({
   personId,
   alloContactId,
@@ -73,7 +73,7 @@ export class AlloPersonPushService {
     const { alloContactId: newAlloContactId, outcome } =
       await this.createOrAdoptAlloContactOrThrow({ personId, person });
 
-    // Saved at once, so a job that times out never loses the contacts it made
+    // Saved at once, so a job killed by its timeout loses at most the contact it was making
     await saveAlloContactIdOrThrow({
       personId,
       alloContactId: newAlloContactId,

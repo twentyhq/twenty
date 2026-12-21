@@ -286,9 +286,10 @@ export const createFakeTwenty = () => {
       };
 
       if (!isString(parameters.id)) {
+        // Like Twenty's update by filter, trashed records match too
         return [...collection.values()]
           .filter((record) =>
-            matchesFilter({ record, filter: parameters.filter }),
+            matchesCondition({ value: record, condition: parameters.filter }),
           )
           .map(updateRecord);
       }

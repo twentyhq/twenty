@@ -6,8 +6,8 @@ import {
   type AlloApiService,
   type AlloCompany,
 } from 'src/logic-functions/services/allo-api.service';
-import { isAlloNotFoundError } from 'src/logic-functions/utils/is-allo-not-found-error.util';
 import { findAlloIdsSavedOnOtherRecordsOrThrow } from 'src/logic-functions/utils/find-allo-ids-saved-on-other-records-or-throw.util';
+import { isAlloNotFoundError } from 'src/logic-functions/utils/is-allo-not-found-error.util';
 
 type AlloCompanyUpdateOutcome = 'updated' | 'not-in-allo';
 

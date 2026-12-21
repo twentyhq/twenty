@@ -177,10 +177,13 @@ describe('AlloPersonPushService', () => {
     });
 
     await expect(pushPerson()).resolves.toBe('created');
-    expect(twenty.fake.list('people')).toContainEqual({
-      id: PERSON_ID,
-      deletedAt: '2026-12-21T10:00:00.000Z',
-    });
+    expect(twenty.fake.list('people')).toContainEqual(
+      expect.objectContaining({
+        id: PERSON_ID,
+        deletedAt: '2026-12-21T10:00:00.000Z',
+        alloContactId: 'per-created-1',
+      }),
+    );
   });
 
   it('should not recreate a person destroyed during the push', async () => {
