@@ -1,5 +1,6 @@
 import { RecordGroupTabs } from '@/object-record/record-group/components/RecordGroupTabs';
 import { RecordGroupTabsPortalProvider } from '@/object-record/record-group/components/RecordGroupTabsPortalProvider';
+import { RecordIndexScrollRestoration } from '@/object-record/record-index/components/RecordIndexScrollRestoration';
 import { RecordIndexRemoveSortingModal } from '@/object-record/record-index/components/RecordIndexRemoveSortingModal';
 import { hasRecordGroupsComponentSelector } from '@/object-record/record-group/states/selectors/hasRecordGroupsComponentSelector';
 import { RecordListBody } from '@/object-record/record-list/components/RecordListBody';
@@ -63,6 +64,7 @@ export const RecordList = () => {
                 <RecordListBody />
               )}
             </RecordListDragDropProvider>
+            <RecordIndexScrollRestoration />
           </ScrollWrapper>
         </RecordListFieldTooltip>
       </RecordGroupTabsPortalProvider>

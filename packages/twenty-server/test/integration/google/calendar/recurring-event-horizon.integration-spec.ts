@@ -245,6 +245,9 @@ describe('Google calendar recurring event horizon (integration)', () => {
 
   afterEach(async () => {
     await setCalendarChannelSyncEnabled(true);
+    await getCoreRepository<WorkspaceEntity>(WorkspaceEntity).restore({
+      id: workspaceId,
+    });
     await setWorkspaceActivationStatus(WorkspaceActivationStatus.ACTIVE);
     await getCoreRepository<ConnectedAccountEntity>(
       ConnectedAccountEntity,
@@ -462,6 +465,13 @@ describe('Google calendar recurring event horizon (integration)', () => {
       title: 'the workspace is suspended',
       pauseRecurringEventImport: () =>
         setWorkspaceActivationStatus(WorkspaceActivationStatus.SUSPENDED),
+    },
+    {
+      title: 'the workspace is soft-deleted',
+      pauseRecurringEventImport: () =>
+        getCoreRepository<WorkspaceEntity>(WorkspaceEntity).softDelete({
+          id: workspaceId,
+        }),
     },
   ])(
     'keeps the wake-up and checks again a day later while $title',
