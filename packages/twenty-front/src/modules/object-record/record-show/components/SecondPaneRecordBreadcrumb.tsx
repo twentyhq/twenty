@@ -1,4 +1,3 @@
-import { css } from '@linaria/core';
 import { useLingui } from '@lingui/react/macro';
 import { type MouseEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -7,7 +6,6 @@ import {
   Breadcrumb,
   type BreadcrumbItem,
 } from 'twenty-ui/primitives/navigation';
-import { themeCssVariables } from 'twenty-ui/theme';
 
 import { ObjectRecordShowPageBreadcrumb } from '@/object-record/record-show/components/ObjectRecordShowPageBreadcrumb';
 import { RecordShowPageHeaderRecordTitle } from '@/object-record/record-show/components/RecordShowPageHeaderRecordTitle';
@@ -16,10 +14,6 @@ import { secondPaneRecordBreadcrumbsSelector } from '@/object-record/record-show
 import { getChipLabel } from '@/ui/field/display/utils/getChipLabel';
 import { isNavigationModifierPressed } from '@/ui/navigation/utils/isNavigationModifierPressed';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
-
-const currentRecordClassName = css`
-  margin-inline-start: calc(-1 * ${themeCssVariables.spacing[1]} - 1px);
-`;
 
 type SecondPaneRecordBreadcrumbProps = {
   objectNameSingular: string;
@@ -76,8 +70,7 @@ export const SecondPaneRecordBreadcrumb = ({
   }
 
   links.push({
-    className: currentRecordClassName,
-    children: (
+    render: (
       <RecordShowPageHeaderRecordTitle
         objectNameSingular={objectNameSingular}
         objectRecordId={objectRecordId}

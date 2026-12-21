@@ -183,9 +183,11 @@ export const RelatedRecords: StoryObj<typeof SplitViewRecordBreadcrumbs> = {
       waitFor(() => {
         const breadcrumb = within(getBreadcrumb());
         const firstLink = breadcrumb.getByRole('link', { name: 'Jane Doe' });
+        const title = breadcrumb.getByText(currentRecord);
 
         expect(firstLink.getBoundingClientRect().width).toBeGreaterThan(0);
-        expect(breadcrumb.getByText(currentRecord)).toBeVisible();
+        expect(title).toBeVisible();
+        expect(title.closest('[aria-current="page"]')).toBeInTheDocument();
         expect(breadcrumb.getAllByRole('link')).toHaveLength(1);
       });
 
