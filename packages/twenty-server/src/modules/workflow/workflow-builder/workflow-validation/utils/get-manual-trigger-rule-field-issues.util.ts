@@ -45,6 +45,10 @@ export const getManualTriggerRuleFieldIssues = ({
   const { objectNameSingular } = availability;
   const objectId = objectIdByNameSingular[objectNameSingular];
 
+  if (!isDefined(objectId)) {
+    return [];
+  }
+
   return listExpressionFieldNodes(conditionalAvailability).flatMap(
     ({
       record,
@@ -74,11 +78,7 @@ export const getManualTriggerRuleFieldIssues = ({
         universalIdentifier: fieldUniversalIdentifier,
       });
 
-      if (
-        !isDefined(objectId) ||
-        !isDefined(field) ||
-        field.objectMetadataId !== objectId
-      ) {
+      if (!isDefined(field) || field.objectMetadataId !== objectId) {
         return [
           buildIssue(
             'FIELD_NOT_FOUND',

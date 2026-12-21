@@ -1,3 +1,4 @@
+import { msg } from '@lingui/core/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { type WorkflowValidationIssue } from 'twenty-shared/workflow';
 
@@ -17,6 +18,7 @@ export const getFormStepIssues = ({
         severity: 'error',
         code: 'MISSING_SETTING',
         message: `Form step "${stepLabel}" must have at least one field.`,
+        userFriendlyMessage: msg`Form step "${stepLabel}" must have at least one field`,
         stepId: step.id,
         path: 'settings.input',
       },
@@ -32,6 +34,7 @@ export const getFormStepIssues = ({
         severity: 'error',
         code: 'INVALID_SETTING_VALUE',
         message: `Form step "${stepLabel}" has several fields named "${name}": each name must be unique.`,
+        userFriendlyMessage: msg`Form step "${stepLabel}" fields must have unique names, but several are named "${name}"`,
         stepId: step.id,
         path: `settings.input.${index}.name`,
       });
@@ -42,6 +45,7 @@ export const getFormStepIssues = ({
         severity: 'error',
         code: 'MISSING_SETTING',
         message: `Form step "${stepLabel}" has no label for its field "${name}".`,
+        userFriendlyMessage: msg`Form step "${stepLabel}" fields must have a defined label, but "${name}" has none`,
         stepId: step.id,
         path: `settings.input.${index}.label`,
       });

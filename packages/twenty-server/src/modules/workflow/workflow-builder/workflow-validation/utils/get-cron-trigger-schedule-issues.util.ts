@@ -1,3 +1,4 @@
+import { msg } from '@lingui/core/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined } from 'twenty-shared/utils';
 import {
@@ -11,20 +12,27 @@ import { computeCronPatternFromSchedule } from 'src/modules/workflow/workflow-tr
 
 const getCronPatternProblem = (
   trigger: WorkflowCronTrigger,
-): Pick<WorkflowValidationIssue, 'code' | 'message'> | undefined => {
+):
+  | Pick<WorkflowValidationIssue, 'code' | 'message' | 'userFriendlyMessage'>
+  | undefined => {
   try {
     return isNonEmptyString(computeCronPatternFromSchedule(trigger))
       ? undefined
       : {
           code: 'MISSING_SETTING',
           message: 'No pattern provided in CUSTOM cron trigger',
+          userFriendlyMessage: msg`No pattern provided in CUSTOM cron trigger`,
         };
   } catch (error) {
     if (!(error instanceof WorkflowTriggerException)) {
       throw error;
     }
 
-    return { code: 'INVALID_SETTING_VALUE', message: error.message };
+    return {
+      code: 'INVALID_SETTING_VALUE',
+      message: error.message,
+      userFriendlyMessage: error.userFriendlyMessage,
+    };
   }
 };
 
