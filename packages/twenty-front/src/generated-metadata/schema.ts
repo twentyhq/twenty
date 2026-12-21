@@ -8480,7 +8480,6 @@ export type UpdateCommandMenuItemInput = {
   availabilityNativePageKey?: InputMaybe<Scalars['String']['input']>;
   availabilityObjectMetadataId?: InputMaybe<Scalars['UUID']['input']>;
   availabilityType?: InputMaybe<CommandMenuItemAvailabilityType>;
-  conditionalAvailability?: InputMaybe<Scalars['JSON']['input']>;
   engineComponentKey?: InputMaybe<EngineComponentKey>;
   hotKeys?: InputMaybe<Array<Scalars['String']['input']>>;
   icon?: InputMaybe<Scalars['String']['input']>;

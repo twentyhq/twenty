@@ -7,7 +7,6 @@ export const FLAT_COMMAND_MENU_ITEM_EDITABLE_PROPERTIES = [
   'position',
   'isPinned',
   'hotKeys',
-  'conditionalAvailability',
   'availabilityType',
   'availabilityObjectMetadataId',
   'availabilityNativePageKey',

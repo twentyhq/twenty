@@ -5909,7 +5909,6 @@ input UpdateCommandMenuItemInput {
   availabilityNativePageKey: String
   availabilityObjectMetadataId: UUID
   availabilityType: CommandMenuItemAvailabilityType
-  conditionalAvailability: JSON
   engineComponentKey: EngineComponentKey
   hotKeys: [String!]
   icon: String

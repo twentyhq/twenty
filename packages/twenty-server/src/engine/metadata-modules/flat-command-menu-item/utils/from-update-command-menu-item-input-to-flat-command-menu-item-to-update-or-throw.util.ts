@@ -73,16 +73,6 @@ export const fromUpdateCommandMenuItemInputToFlatCommandMenuItemToUpdateOrThrow 
       isSystemSideEffect: existingFlatCommandMenuItem.isSystemSideEffect,
     });
 
-    if (
-      shouldOverride &&
-      updateCommandMenuItemInput.conditionalAvailability !== undefined
-    ) {
-      throw new CommandMenuItemException(
-        'Cannot set a rule on a command owned by another application',
-        CommandMenuItemExceptionCode.INVALID_COMMAND_MENU_ITEM_INPUT,
-      );
-    }
-
     const { overrides: sanitizedOverrides, updatedEditableProperties } =
       sanitizeOverridableEntityInput({
         metadataName: 'commandMenuItem',
@@ -123,10 +113,6 @@ export const fromUpdateCommandMenuItemInputToFlatCommandMenuItemToUpdateOrThrow 
 
       flatCommandMenuItemToUpdate.availabilityObjectMetadataUniversalIdentifier =
         availabilityObjectMetadataUniversalIdentifier;
-    }
-
-    if (isDefined(updatedEditableProperties.conditionalAvailability)) {
-      flatCommandMenuItemToUpdate.conditionalAvailabilityExpression = null;
     }
 
     if (updatedEditableProperties.pageLayoutId !== undefined) {
