@@ -45,6 +45,9 @@ function fixture(t) {
       const shard = cases.find((entry) => entry.id === id).shard;
       const dir = 'shards/' + shard + '/baseline';
       const trace = [
+        { role: 'user', content: 'secret-prior' },
+        { role: 'tool_call', name: 'secret-setup', content: '{}' },
+        { role: 'tool_result', content: '{"success":true}' },
         { role: 'assistant', content: 'secret-setup' },
         { role: 'user', content: 'count' },
         { role: 'assistant', content: '', thinking: 'secret-thought' },
@@ -112,7 +115,9 @@ test('reassembles source order, deduplicates retries, shuffles blind requests an
       prompt: 'count',
       rubric: 'one',
       answer: '1',
-      actions: [{ name: 'increment', input: '{}' }],
+      actions: [
+        { name: 'increment', input: '{}', outcome: { status: 'unknown' } },
+      ],
     });
   }
   await merge(setup);

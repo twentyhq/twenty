@@ -3,6 +3,7 @@ import { readdirSync } from 'node:fs';
 
 import { matchesServedModel } from '../../.claude/hillclimb/_shared/harness.mjs';
 
+import { blindActions } from './blind-actions.mjs';
 import {
   RunError,
   digest,
@@ -165,15 +166,12 @@ function blindRequest(input, trace) {
     .filter((part) => part.role === 'assistant' && part.content)
     .map((part) => part.content)
     .join('\n\n');
-  const actions = scored
-    .filter((part) => part.role === 'tool_call')
-    .map((part) => ({ name: part.name, input: part.content }));
   return {
     id: randomUUID(),
     prompt: input.prompt,
     rubric: input.rubric,
     answer,
-    actions,
+    actions: blindActions(scored),
   };
 }
 
