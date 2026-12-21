@@ -8,15 +8,19 @@ import {
   TEST_STRIPE_SUBSCRIPTION_ID,
 } from 'test/integration/billing/utils/billing-credit-fixtures.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
+import { getCoreRepository } from 'test/integration/utils/get-core-repository.util';
 import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs-to-finish.util';
 import { type ApplicationBillingPrice } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type ApplicationService } from 'src/engine/core-modules/application/application.service';
+import { BillingPriceEntity } from 'src/engine/core-modules/billing/entities/billing-price.entity';
 import { BillingPlanKey } from 'src/engine/core-modules/billing/enums/billing-plan-key.enum';
+import { type BillingPortalWorkspaceService } from 'src/engine/core-modules/billing/services/billing-portal.workspace-service';
 import { type BillingSeatService } from 'src/engine/core-modules/billing/services/billing-seat.service';
 import { type BillingSubscriptionUpdateService } from 'src/engine/core-modules/billing/services/billing-subscription-update.service';
 import { type BillingSubscriptionService } from 'src/engine/core-modules/billing/services/billing-subscription.service';
+import { type StripeCheckoutService } from 'src/engine/core-modules/billing/stripe/services/stripe-checkout.service';
 import { type StripePriceService } from 'src/engine/core-modules/billing/stripe/services/stripe-price.service';
 import { type StripeProductService } from 'src/engine/core-modules/billing/stripe/services/stripe-product.service';
 import { type StripeSubscriptionScheduleService } from 'src/engine/core-modules/billing/stripe/services/stripe-subscription-schedule.service';
@@ -24,6 +28,9 @@ import { type StripeSubscriptionService } from 'src/engine/core-modules/billing/
 import { type SubscriptionWithSchedule } from 'src/engine/core-modules/billing/types/billing-subscription-with-schedule.type';
 import { SubscriptionUpdateType } from 'src/engine/core-modules/billing/types/billing-subscription-update.type';
 import { buildApplicationStripeProductId } from 'src/engine/core-modules/billing/utils/build-application-stripe-product-id.util';
+import { UserEntity } from 'src/engine/core-modules/user/user.entity';
+import { fromUserEntityToFlat } from 'src/engine/core-modules/user/utils/from-user-entity-to-flat.util';
+import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 
 type StripeItem = { id: string; price: { id: string }; quantity: number };
 type StripePhase = Stripe.SubscriptionScheduleUpdateParams.Phase;
@@ -138,6 +145,58 @@ describe('Application price billing (integration)', () => {
       item.id === BASE_SUBSCRIPTION_ITEM_ID
         ? { ...item, quantity: seats }
         : item,
+    );
+  };
+
+  const findCheckoutApplicationLineItem = async () => {
+    const createCheckoutSessionSpy = jest
+      .spyOn(
+        getAppProviderByClassName<StripeCheckoutService>(
+          'StripeCheckoutService',
+        ),
+        'createCheckoutSession',
+      )
+      .mockResolvedValue({
+        url: 'https://checkout.stripe.test/session',
+      } as Stripe.Response<Stripe.Checkout.Session>);
+
+    spies.push(createCheckoutSessionSpy);
+
+    const billingPrices = await getCoreRepository<BillingPriceEntity>(
+      BillingPriceEntity,
+    ).find({
+      where: [
+        { stripePriceId: BASE_MONTH_PRICE_ID },
+        { stripePriceId: CREDIT_PRICE_ID },
+      ],
+      relations: ['billingProduct'],
+    });
+
+    await getAppProviderByClassName<BillingPortalWorkspaceService>(
+      'BillingPortalWorkspaceService',
+    ).computeCheckoutSessionURL({
+      user: fromUserEntityToFlat(
+        await getCoreRepository<UserEntity>(UserEntity).findOneOrFail({
+          where: { userWorkspaces: { workspaceId } },
+        }),
+      ),
+      workspace: await getCoreRepository<WorkspaceEntity>(
+        WorkspaceEntity,
+      ).findOneByOrFail({ id: workspaceId }),
+      billingPricesPerPlan: {
+        baseProductPrices: billingPrices.filter(
+          ({ stripePriceId }) => stripePriceId === BASE_MONTH_PRICE_ID,
+        ),
+        resourceCreditProductPrices: billingPrices.filter(
+          ({ stripePriceId }) => stripePriceId === CREDIT_PRICE_ID,
+        ),
+      },
+      plan: BillingPlanKey.PRO,
+      isTrialLimitReached: true,
+    });
+
+    return createCheckoutSessionSpy.mock.calls[0][0].stripeSubscriptionLineItems.find(
+      ({ price }) => price === applicationMonthPriceId,
     );
   };
 
@@ -588,6 +647,19 @@ describe('Application price billing (integration)', () => {
         { price: applicationMonthPriceId, quantity: workspaceMemberCount },
       ]),
     );
+  }, 120000);
+
+  it('bills the price per member at checkout when the plan does not include it', async () => {
+    expect(await findCheckoutApplicationLineItem()).toEqual({
+      price: applicationMonthPriceId,
+      quantity: workspaceMemberCount,
+    });
+  }, 120000);
+
+  it('leaves a price the plan includes for every seat out of the checkout', async () => {
+    await includePriceOncePerSeat();
+
+    expect(await findCheckoutApplicationLineItem()).toBeUndefined();
   }, 120000);
 
   it('repairs the catalog entry of a subscribed application item instead of removing it', async () => {

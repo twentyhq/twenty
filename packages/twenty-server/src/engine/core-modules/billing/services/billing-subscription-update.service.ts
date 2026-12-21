@@ -38,8 +38,7 @@ import {
   type SubscriptionUpdate,
   SubscriptionUpdateType,
 } from 'src/engine/core-modules/billing/types/billing-subscription-update.type';
-import { buildApplicationItemsForInterval } from 'src/engine/core-modules/billing/utils/build-application-items-for-interval.util';
-import { computeBillableApplicationProducts } from 'src/engine/core-modules/billing/utils/compute-billable-application-products.util';
+import { buildBillableApplicationItems } from 'src/engine/core-modules/billing/utils/build-billable-application-items.util';
 import { computeImmediateSubscriptionUpdate } from 'src/engine/core-modules/billing/utils/compute-immediate-subscription-update.util';
 import { computeSubscriptionUpdateOptions } from 'src/engine/core-modules/billing/utils/compute-subscription-update-options.util';
 import { findSellableBaseProductPriceOrThrow } from 'src/engine/core-modules/billing/utils/find-sellable-base-product-price-or-throw.util';
@@ -53,7 +52,6 @@ import { getBillingPlanConfig } from 'src/engine/core-modules/billing/utils/get-
 import { getPlanSwitchOrThrow } from 'src/engine/core-modules/billing/utils/get-plan-switch-or-throw.util';
 import { getCurrentResourceCreditSubscriptionItemOrThrow } from 'src/engine/core-modules/billing/utils/get-resource-credit-subscription-item-or-throw.util';
 import { normalizePriceRef } from 'src/engine/core-modules/billing/utils/normalize-price-ref.util';
-import { parseIncludedApplicationPricesPerSeatOrThrow } from 'src/engine/core-modules/billing/utils/parse-included-application-prices-per-seat-or-throw.util';
 import { buildSchedulePhasesUpdate } from 'src/engine/core-modules/billing/utils/build-schedule-phases-update.util';
 import { buildSubscriptionItemsUpdate } from 'src/engine/core-modules/billing/utils/build-subscription-items-update.util';
 import { isSamePhaseSignature } from 'src/engine/core-modules/billing/utils/is-same-phase-signature.util';
@@ -984,13 +982,10 @@ export class BillingSubscriptionUpdateService {
 
     return {
       ...toUpdatePrices,
-      applicationItems: buildApplicationItemsForInterval({
-        targetApplicationProducts: computeBillableApplicationProducts({
-          targetApplicationProducts,
-          seats: toUpdatePrices.seats,
-          includedApplicationPricesPerSeat:
-            parseIncludedApplicationPricesPerSeatOrThrow(billingProduct),
-        }),
+      applicationItems: buildBillableApplicationItems({
+        targetApplicationProducts,
+        seats: toUpdatePrices.seats,
+        baseBillingProduct: billingProduct,
         interval,
       }),
     };
