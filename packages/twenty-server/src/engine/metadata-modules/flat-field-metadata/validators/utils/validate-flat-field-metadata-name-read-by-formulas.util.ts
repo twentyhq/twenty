@@ -1,7 +1,7 @@
 import { msg } from '@lingui/core/macro';
 import {
   isDefined,
-  isExpressionReservedName,
+  isFormulaReservedName,
   listFieldMetadataFormulaFieldNodes,
 } from 'twenty-shared/utils';
 
@@ -31,9 +31,9 @@ export const validateFlatFieldMetadataNameReadByFormulas = ({
       listFieldMetadataFormulaFieldNodes({ formula }).some(
         ({ fieldUniversalIdentifier, relationFieldUniversalIdentifier }) =>
           (relationFieldUniversalIdentifier === universalIdentifier &&
-            isExpressionReservedName({ name, isMember: false })) ||
+            isFormulaReservedName({ name, isMember: false })) ||
           (fieldUniversalIdentifier === universalIdentifier &&
-            isExpressionReservedName({
+            isFormulaReservedName({
               name,
               isMember: isDefined(relationFieldUniversalIdentifier),
             })),

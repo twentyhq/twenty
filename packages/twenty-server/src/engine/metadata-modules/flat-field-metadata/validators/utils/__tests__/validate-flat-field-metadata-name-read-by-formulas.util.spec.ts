@@ -36,11 +36,14 @@ const validate = ({
   });
 
 describe('validateFlatFieldMetadataNameReadByFormulas', () => {
-  it('should refuse a reserved name for a field a formula reads', () => {
-    expect(validate({ universalIdentifier: 'price-uid', name: 'now' })).toEqual(
-      [expect.objectContaining({ value: 'now' })],
-    );
-  });
+  it.each(['now', 'currentWorkspaceMember'])(
+    'should refuse the reserved name %s for a field a formula reads',
+    (name) => {
+      expect(validate({ universalIdentifier: 'price-uid', name })).toEqual([
+        expect.objectContaining({ value: name }),
+      ]);
+    },
+  );
 
   it('should accept a reserved name for a field no formula reads', () => {
     expect(validate({ universalIdentifier: 'name-uid', name: 'now' })).toEqual(

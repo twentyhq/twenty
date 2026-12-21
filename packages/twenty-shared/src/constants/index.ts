@@ -51,6 +51,8 @@ export { ENTERPRISE_INSTANCE_TYPE } from './EnterpriseInstanceType';
 export { EVENT_LOG_RETENTION } from './EventLogRetention';
 export { EVERYONE_PRINCIPAL_ID } from './EveryonePrincipalId';
 export { EXCLUDED_FIELD_NAMES_FROM_AGENT_TOOL_SCHEMA } from './ExcludedFieldNamesFromAgentToolSchema';
+export { EXPRESSION_CURRENT_WORKSPACE_MEMBER_ID_PATH } from './ExpressionCurrentWorkspaceMemberIdPath';
+export { EXPRESSION_CURRENT_WORKSPACE_MEMBER_VARIABLE_NAME } from './ExpressionCurrentWorkspaceMemberVariableName';
 export { EXPRESSION_DATE_PARTS } from './ExpressionDateParts';
 export { EXPRESSION_DATE_UNITS } from './ExpressionDateUnits';
 export { EXPRESSION_EMPTINESS_SUBFIELDS_BY_COMPOSITE_TYPE } from './ExpressionEmptinessSubfieldsByCompositeType';

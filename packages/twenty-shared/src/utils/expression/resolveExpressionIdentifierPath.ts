@@ -1,3 +1,4 @@
+import { EXPRESSION_CURRENT_WORKSPACE_MEMBER_VARIABLE_NAME } from '@/constants/ExpressionCurrentWorkspaceMemberVariableName';
 import { EXPRESSION_NOW_VARIABLE_NAME } from '@/constants/ExpressionNowVariableName';
 import { EXPRESSION_PREVIOUS_VARIABLE_NAME } from '@/constants/ExpressionPreviousVariableName';
 import { compositeTypeDefinitions } from '@/types/composite-types/composite-type-definitions';
@@ -124,12 +125,46 @@ const resolvePreviousValuePath = ({
     : { isResolved: false, ...subfieldError };
 };
 
+const CURRENT_WORKSPACE_MEMBER_ID_FIELD_NAME = 'id';
+
+const resolveCurrentWorkspaceMemberPath = ({
+  path,
+  memberSegments,
+}: {
+  path: string;
+  memberSegments: string[];
+}): ResolveExpressionIdentifierPathResult => {
+  const [fieldSegment, ...subfieldSegments] = memberSegments;
+
+  if (!isDefined(fieldSegment)) {
+    return { isResolved: true, bindings: {} };
+  }
+
+  if (fieldSegment !== CURRENT_WORKSPACE_MEMBER_ID_FIELD_NAME) {
+    return {
+      isResolved: false,
+      errorMessage: `Unknown field "${fieldSegment}" on "${EXPRESSION_CURRENT_WORKSPACE_MEMBER_VARIABLE_NAME}"`,
+      errorCode: 'UNKNOWN_RELATION_TARGET_FIELD',
+      errorParams: {
+        fieldName: fieldSegment,
+        relationFieldName: EXPRESSION_CURRENT_WORKSPACE_MEMBER_VARIABLE_NAME,
+      },
+    };
+  }
+
+  return subfieldSegments.length === 0
+    ? { isResolved: true, bindings: {} }
+    : { isResolved: false, ...buildNotAValueError(path) };
+};
+
 export const resolveExpressionIdentifierPath = ({
   path,
   fields,
+  shouldAllowCurrentWorkspaceMember = false,
 }: {
   path: string;
   fields: ExpressionFieldDescriptor[];
+  shouldAllowCurrentWorkspaceMember?: boolean;
 }): ResolveExpressionIdentifierPathResult => {
   const [rootSegment, ...memberSegments] = path.split('.');
 
@@ -145,6 +180,13 @@ export const resolveExpressionIdentifierPath = ({
 
   if (rootSegment === EXPRESSION_PREVIOUS_VARIABLE_NAME) {
     return resolvePreviousValuePath({ path, memberSegments, fields });
+  }
+
+  if (
+    shouldAllowCurrentWorkspaceMember &&
+    rootSegment === EXPRESSION_CURRENT_WORKSPACE_MEMBER_VARIABLE_NAME
+  ) {
+    return resolveCurrentWorkspaceMemberPath({ path, memberSegments });
   }
 
   const rootField = fields.find((field) => field.name === rootSegment);

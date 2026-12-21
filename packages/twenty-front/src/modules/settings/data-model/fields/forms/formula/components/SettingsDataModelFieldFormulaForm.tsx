@@ -8,6 +8,7 @@ import { Card } from 'twenty-ui/primitives/surfaces';
 import { v4 } from 'uuid';
 import { z } from 'zod';
 
+import { FORMULA_CURRENT_WORKSPACE_MEMBER_KEYWORD_DEFINITIONS } from '@/settings/data-model/fields/forms/formula/constants/FormulaCurrentWorkspaceMemberKeywordDefinitions';
 import { type FormulaExpressionAnalysis } from '@/settings/data-model/fields/forms/formula/hooks/useFormulaExpressionAnalysis';
 import { getFormulaFunctionDefinitions } from '@/settings/data-model/fields/forms/formula/utils/getFormulaFunctionDefinitions';
 import { ValidationRuleExpressionEditor } from '@/validation-rules/components/ValidationRuleExpressionEditor';
@@ -21,9 +22,12 @@ export const settingsDataModelFieldFormulaFormSchema = z.object({
 
 const FORMULA_FUNCTION_DEFINITIONS = getFormulaFunctionDefinitions();
 
-const FORMULA_KEYWORD_DEFINITIONS = VALIDATION_RULE_KEYWORDS.filter(
-  ({ name }) => name !== EXPRESSION_PREVIOUS_VARIABLE_NAME,
-);
+const FORMULA_KEYWORD_DEFINITIONS = [
+  ...VALIDATION_RULE_KEYWORDS.filter(
+    ({ name }) => name !== EXPRESSION_PREVIOUS_VARIABLE_NAME,
+  ),
+  ...FORMULA_CURRENT_WORKSPACE_MEMBER_KEYWORD_DEFINITIONS,
+];
 
 export type SettingsDataModelFieldFormulaFormValues = z.infer<
   typeof settingsDataModelFieldFormulaFormSchema

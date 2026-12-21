@@ -8,6 +8,7 @@ import { createExpressionEvaluator } from '@/utils/expression/createExpressionEv
 import { getFormulaEvaluationFromBindings } from '@/utils/formula/getFormulaEvaluationFromBindings';
 import { isFormulaEvaluationWrittenToColumn } from '@/utils/formula/isFormulaEvaluationWrittenToColumn';
 import { isDefined } from '@/utils/validation/isDefined';
+import { isExpressionCurrentWorkspaceMemberPath } from '@/utils/expression/isExpressionCurrentWorkspaceMemberPath';
 import { isExpressionPreviousValuePath } from '@/utils/expression/isExpressionPreviousValuePath';
 import { parseExpression } from '@/utils/expression/parseExpression';
 
@@ -61,6 +62,7 @@ export const compileFormulaExpression = ({
     expression,
     fields,
     shouldAllowAggregates: true,
+    shouldAllowCurrentWorkspaceMember: true,
   });
 
   if (!compilation.isValid) {
@@ -143,9 +145,13 @@ export const compileFormulaExpression = ({
 
   const isStored =
     isFormulaEvaluationWrittenToColumn(evaluation) || isAggregating;
-  // `now` moves without any record changing, so a stored value reading it would go stale
+  // Neither `now` nor the reader comes from a record, so a stored value reading one would be wrong for the next read
   const unsupportedPath = isStored
-    ? paths.find((path) => path === EXPRESSION_NOW_VARIABLE_NAME)
+    ? paths.find(
+        (path) =>
+          path === EXPRESSION_NOW_VARIABLE_NAME ||
+          isExpressionCurrentWorkspaceMemberPath(path),
+      )
     : undefined;
 
   const updatedAtPath = isStored ? findUpdatedAtPath(paths) : undefined;

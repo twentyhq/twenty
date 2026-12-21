@@ -94,6 +94,17 @@ describe('compileFormulaFieldToSql', () => {
     },
     {
       type: FieldMetadataType.BOOLEAN,
+      expression:
+        'isDefined(currentWorkspaceMember) and supplier == currentWorkspaceMember',
+      sql: '((:computedColumnCurrentWorkspaceMemberId::uuid IS NOT NULL) AND ("record"."supplierId" IS NOT DISTINCT FROM :computedColumnCurrentWorkspaceMemberId::uuid))',
+    },
+    {
+      type: FieldMetadataType.BOOLEAN,
+      expression: 'name == currentWorkspaceMember.id',
+      sql: '("record"."name" IS NOT DISTINCT FROM :computedColumnCurrentWorkspaceMemberId::text)',
+    },
+    {
+      type: FieldMetadataType.BOOLEAN,
       expression: 'dueDate < "2024-01-01" and includes(tags, "vip")',
       sql: `(COALESCE("record"."dueDate" < '2024-01-01'::date, FALSE) AND COALESCE('vip'::text = ANY("record"."tags"::text[]), FALSE))`,
     },

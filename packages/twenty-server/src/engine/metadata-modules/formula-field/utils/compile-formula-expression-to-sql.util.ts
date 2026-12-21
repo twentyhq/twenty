@@ -1,5 +1,9 @@
 import { isBoolean, isString } from '@sniptt/guards';
 import {
+  EXPRESSION_CURRENT_WORKSPACE_MEMBER_ID_PATH,
+  EXPRESSION_CURRENT_WORKSPACE_MEMBER_VARIABLE_NAME,
+} from 'twenty-shared/constants';
+import {
   EXPRESSION_PREFIX_FUNCTION_NAMES,
   EXPRESSION_SYMBOL_BY_ARITHMETIC_OPERATOR,
   EXPRESSION_SYMBOL_BY_COMPARISON_OPERATOR,
@@ -29,6 +33,7 @@ import {
   compileFormulaSqlUnaryOperatorOrThrow,
 } from 'src/engine/metadata-modules/formula-field/utils/compile-formula-sql-operator.util';
 import { buildTextLiteralValueOrThrow } from 'src/engine/metadata-modules/formula-field/utils/formula-sql-values.util';
+import { COMPUTED_COLUMN_CURRENT_WORKSPACE_MEMBER_ID_PARAMETER_NAME } from 'src/engine/twenty-orm/table-shape/constants/computed-column-current-workspace-member-id-parameter-name.constant';
 
 export type FormulaSqlReferenceResolver = (
   path: string,
@@ -39,6 +44,9 @@ export type FormulaSqlAggregationSourceResolver = (
 ) => FormulaSqlAggregationSource | undefined;
 
 const NOW_PATH = 'now';
+
+// A placeholder each statement binds, as the compiled formula is shared by every reader
+const CURRENT_WORKSPACE_MEMBER_ID_PLACEHOLDER = `:${COMPUTED_COLUMN_CURRENT_WORKSPACE_MEMBER_ID_PARAMETER_NAME}`;
 
 const compileLiteralOrThrow = (
   literal: string | number | boolean,
@@ -153,6 +161,20 @@ const compileNodeSqlOrThrow = ({
     case 'VARIABLE': {
       if (node.path === NOW_PATH) {
         return { sql: 'NOW()', type: 'dateTime' };
+      }
+
+      if (node.path === EXPRESSION_CURRENT_WORKSPACE_MEMBER_VARIABLE_NAME) {
+        return {
+          sql: `${CURRENT_WORKSPACE_MEMBER_ID_PLACEHOLDER}::uuid`,
+          type: 'record',
+        };
+      }
+
+      if (node.path === EXPRESSION_CURRENT_WORKSPACE_MEMBER_ID_PATH) {
+        return {
+          sql: `${CURRENT_WORKSPACE_MEMBER_ID_PLACEHOLDER}::text`,
+          type: 'text',
+        };
       }
 
       const value = context.resolveReference(node.path);

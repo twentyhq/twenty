@@ -1,3 +1,4 @@
+import { isUndefined } from '@sniptt/guards';
 import { type QueryConfig, types } from 'pg';
 import { FIELD_RESTRICTED_ADDITIONAL_PERMISSIONS_REQUIRED } from 'twenty-shared/constants';
 import { type FeatureFlagKey } from 'twenty-shared/types';
@@ -60,6 +61,7 @@ import {
   UNREADABLE_COLUMN_PLACEHOLDER_PARAMETER_NAME,
 } from 'src/engine/twenty-orm/sql/utils/build-select-statement.util';
 import { type SQLCondition } from 'src/engine/permissions/types/sql-condition.type';
+import { COMPUTED_COLUMN_CURRENT_WORKSPACE_MEMBER_ID_PARAMETER_NAME } from 'src/engine/twenty-orm/table-shape/constants/computed-column-current-workspace-member-id-parameter-name.constant';
 import { type WorkspaceTableShape } from 'src/engine/twenty-orm/table-shape/types/workspace-table-shape.type';
 import { escapeIdentifier } from 'src/engine/workspace-manager/workspace-migration/utils/remove-sql-injection.util';
 
@@ -78,6 +80,8 @@ export type QueryBuilderContext = {
   executor: QueryExecutor;
   recordReadRestrictions: RecordReadRestrictions;
   featureFlagsMap?: Partial<Record<FeatureFlagKey, boolean>>;
+  // Null without a member; left out, a statement reading it through a computed column is refused
+  currentWorkspaceMemberId?: string | null;
   tableShapeByObjectMetadataId: (
     objectMetadataId: string,
   ) => WorkspaceTableShape;
@@ -129,6 +133,13 @@ export class WorkspaceSelectQueryBuilder implements WhereExpressionLike {
     this.recordReadRestrictions = context.recordReadRestrictions;
     this.featureFlagsMap = context.featureFlagsMap ?? {};
     this.context = context;
+
+    if (!isUndefined(context.currentWorkspaceMemberId)) {
+      this.parameters = {
+        [COMPUTED_COLUMN_CURRENT_WORKSPACE_MEMBER_ID_PARAMETER_NAME]:
+          context.currentWorkspaceMemberId,
+      };
+    }
   }
 
   getJoinAliases(): { name: string; isToMany: boolean }[] {

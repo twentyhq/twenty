@@ -19,12 +19,15 @@ const PRIVATE_RECORD_ID = randomUUID();
 describe('Query-time formula on an object with private records', () => {
   let objectMetadataId: string;
 
-  const findRecords = async (token: string) => {
+  const findRecords = async (
+    token: string,
+    gqlFields = 'id constantFormula',
+  ): Promise<Record<string, unknown>[]> => {
     const response = await makeGraphqlApiRequest(
       findManyOperationFactory({
         objectMetadataSingularName: OBJECT_NAME,
         objectMetadataPluralName: OBJECT_PLURAL,
-        gqlFields: 'id constantFormula',
+        gqlFields,
       }),
       token,
     );
@@ -32,9 +35,14 @@ describe('Query-time formula on an object with private records', () => {
     expect(response.body.errors).toBeUndefined();
 
     return response.body.data[OBJECT_PLURAL].edges.map(
-      ({ node }: { node: { id: string; constantFormula: number } }) => node,
+      ({ node }: { node: Record<string, unknown> }) => node,
     );
   };
+
+  const findPublicRecordReadBy = async (token: string) =>
+    (await findRecords(token, 'id isCreatedByReader')).find(
+      ({ id }) => id === PUBLIC_RECORD_ID,
+    );
 
   beforeAll(async () => {
     await updateFeatureFlag({
@@ -66,6 +74,21 @@ describe('Query-time formula on an object with private records', () => {
         objectMetadataId,
         isLabelSyncedWithName: false,
         formula: { expression: '1' },
+      },
+    });
+
+    await createOneFieldMetadata({
+      expectToFail: false,
+      input: {
+        name: 'isCreatedByReader',
+        label: 'Is created by reader',
+        type: FieldMetadataType.BOOLEAN,
+        objectMetadataId,
+        isLabelSyncedWithName: false,
+        formula: {
+          expression:
+            'createdBy.workspaceMemberId == currentWorkspaceMember.id',
+        },
       },
     });
 
@@ -122,5 +145,18 @@ describe('Query-time formula on an object with private records', () => {
     expect(await findRecords(APPLE_JONY_MEMBER_ACCESS_TOKEN)).toEqual([
       { id: PUBLIC_RECORD_ID, constantFormula: 1 },
     ]);
+  });
+
+  it('should compute a formula reading the current workspace member for each reader', async () => {
+    expect(await findPublicRecordReadBy(APPLE_JANE_ADMIN_ACCESS_TOKEN)).toEqual(
+      { id: PUBLIC_RECORD_ID, isCreatedByReader: true },
+    );
+    expect(
+      await findPublicRecordReadBy(APPLE_JONY_MEMBER_ACCESS_TOKEN),
+    ).toEqual({ id: PUBLIC_RECORD_ID, isCreatedByReader: false });
+    expect(await findPublicRecordReadBy(API_KEY_ACCESS_TOKEN)).toEqual({
+      id: PUBLIC_RECORD_ID,
+      isCreatedByReader: false,
+    });
   });
 });

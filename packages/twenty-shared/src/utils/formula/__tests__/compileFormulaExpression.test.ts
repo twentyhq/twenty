@@ -301,6 +301,55 @@ describe('compileFormulaExpression', () => {
     });
   });
 
+  it('should read the current workspace member, and its id, without binding a field', () => {
+    expect(compile('company == currentWorkspaceMember')).toEqual({
+      isValid: true,
+      bindings: { company: 'opportunity-company' },
+    });
+    expect(compile('currentWorkspaceMember.id')).toEqual({
+      isValid: true,
+      bindings: {},
+    });
+  });
+
+  it('should reject any other field of the current workspace member', () => {
+    expect(compile('currentWorkspaceMember.name')).toMatchObject({
+      isValid: false,
+      errorCode: 'UNKNOWN_RELATION_TARGET_FIELD',
+      errorParams: {
+        fieldName: 'name',
+        relationFieldName: 'currentWorkspaceMember',
+      },
+    });
+  });
+
+  it.each(['STORED', 'WRITE_TIME'] as const)(
+    'should reject the current workspace member in a %s formula',
+    (evaluation) => {
+      expect(
+        compileFormulaExpression({
+          expression: 'isDefined(currentWorkspaceMember.id)',
+          fields: OPPORTUNITY_FIELDS,
+          evaluation,
+        }),
+      ).toMatchObject({
+        isValid: false,
+        errorCode: 'NOT_SUPPORTED_IN_STORED_FORMULA',
+        errorParams: { path: 'currentWorkspaceMember.id' },
+      });
+    },
+  );
+
+  it('should reject the current workspace member in a formula that aggregates', () => {
+    expect(
+      compile('count(tasks) > 0 and isDefined(currentWorkspaceMember)'),
+    ).toMatchObject({
+      isValid: false,
+      errorCode: 'NOT_SUPPORTED_IN_STORED_FORMULA',
+      errorParams: { path: 'currentWorkspaceMember' },
+    });
+  });
+
   it('should reject updatedAt in a formula computed on save', () => {
     expect(
       compileFormulaExpression({

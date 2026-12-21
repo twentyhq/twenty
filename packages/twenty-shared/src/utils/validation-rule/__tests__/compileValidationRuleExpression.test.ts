@@ -317,6 +317,20 @@ describe('compileValidationRuleExpression with previous values', () => {
       errorParams: { fieldName: 'closeDate' },
     });
   });
+
+  it('should not know the current workspace member, which only a formula can read', () => {
+    expect(
+      compileValidationRuleExpression({
+        expression: 'isDefined(currentWorkspaceMember)',
+        fields: OPPORTUNITY_FIELDS,
+      }),
+    ).toMatchObject({
+      isValid: false,
+      errorCode: 'UNKNOWN_FIELD',
+      errorParams: { fieldName: 'currentWorkspaceMember' },
+    });
+  });
+
   it('should reject an aggregate, which only a formula can compute', () => {
     expect(
       compileValidationRuleExpression({
