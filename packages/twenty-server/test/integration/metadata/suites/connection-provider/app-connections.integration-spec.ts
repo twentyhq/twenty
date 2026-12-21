@@ -87,6 +87,11 @@ describe('app connections API (e2e)', () => {
     accessToken: application.connectedAccountAccessToken,
   });
 
+  const expectedConnectionWithoutAccessToken = () => ({
+    ...expectedConnection(),
+    accessToken: null,
+  });
+
   beforeAll(async () => {
     application = await setupApplicationWithAppConnection({
       name: 'App Connections',
@@ -122,12 +127,12 @@ describe('app connections API (e2e)', () => {
     async ({ filter, isListed }) => {
       const response = await makeMetadataApiRequest(
         { query: LIST_APP_CONNECTIONS_QUERY, variables: { filter } },
-        applicationTokenWithoutUser,
+        application.applicationToken,
       );
 
       expect(response.body.errors).toBeUndefined();
       expect(response.body.data.appConnections).toEqual(
-        isListed ? [expectedConnection()] : [],
+        isListed ? [expectedConnectionWithoutAccessToken()] : [],
       );
     },
   );
@@ -167,12 +172,14 @@ describe('app connections API (e2e)', () => {
           ](),
           body: filter,
         },
-        applicationTokenWithoutUser,
+        application.applicationToken,
       );
 
       expect(response.status).toBe(200);
       expect(response.body).toEqual(
-        isListed ? [expect.objectContaining(expectedConnection())] : [],
+        isListed
+          ? [expect.objectContaining(expectedConnectionWithoutAccessToken())]
+          : [],
       );
     },
   );
@@ -192,11 +199,6 @@ describe('app connections API (e2e)', () => {
   });
 
   it('returns the connections without their access token to a token bound to a user', async () => {
-    const expectedConnectionWithoutAccessToken = {
-      ...expectedConnection(),
-      accessToken: null,
-    };
-
     const listResponse = await makeMetadataApiRequest(
       { query: LIST_APP_CONNECTIONS_QUERY },
       application.applicationToken,
@@ -204,7 +206,7 @@ describe('app connections API (e2e)', () => {
 
     expect(listResponse.body.errors).toBeUndefined();
     expect(listResponse.body.data.appConnections).toEqual([
-      expectedConnectionWithoutAccessToken,
+      expectedConnectionWithoutAccessToken(),
     ]);
 
     const getResponse = await makeMetadataApiRequest(
@@ -217,16 +219,11 @@ describe('app connections API (e2e)', () => {
 
     expect(getResponse.body.errors).toBeUndefined();
     expect(getResponse.body.data.appConnection).toEqual(
-      expectedConnectionWithoutAccessToken,
+      expectedConnectionWithoutAccessToken(),
     );
   });
 
   it('returns the connections without their access token to a token bound to a user over the deprecated REST endpoints', async () => {
-    const expectedConnectionWithoutAccessToken = {
-      ...expectedConnection(),
-      accessToken: null,
-    };
-
     const listResponse = await makeApplicationOnlyRestRequest(
       APPLICATION_ONLY_REST_REQUEST_FACTORIES['POST /apps/connections/list'](),
       application.applicationToken,
@@ -234,7 +231,7 @@ describe('app connections API (e2e)', () => {
 
     expect(listResponse.status).toBe(200);
     expect(listResponse.body).toEqual([
-      expect.objectContaining(expectedConnectionWithoutAccessToken),
+      expect.objectContaining(expectedConnectionWithoutAccessToken()),
     ]);
 
     const getResponse = await makeApplicationOnlyRestRequest(
@@ -246,7 +243,7 @@ describe('app connections API (e2e)', () => {
 
     expect(getResponse.status).toBe(200);
     expect(getResponse.body).toEqual(
-      expect.objectContaining(expectedConnectionWithoutAccessToken),
+      expect.objectContaining(expectedConnectionWithoutAccessToken()),
     );
   });
 });

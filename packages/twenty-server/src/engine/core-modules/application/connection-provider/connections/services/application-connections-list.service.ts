@@ -276,40 +276,18 @@ export class ApplicationConnectionsListService {
         authFailedReason: account.authFailedReason,
       };
 
-      if (provider.type === 'api-key') {
-        return {
-          ...connectionFields,
-          providerType: 'api-key',
-          accessToken: await this.resolveReadableAccessToken({
-            account,
-            workspaceId,
-            requestUserWorkspaceId,
-          }),
-        };
-      }
-
-      if (provider.type === 'custom') {
-        return {
-          ...connectionFields,
-          providerType: 'custom',
-          accessToken: isDefined(account.accessToken)
-            ? await this.resolveReadableAccessToken({
-                account,
-                workspaceId,
-                requestUserWorkspaceId,
-              })
-            : null,
-        };
-      }
+      const isRequestBoundToUser = isDefined(requestUserWorkspaceId);
+      const isAccessTokenMissing =
+        provider.type === 'custom' && !isDefined(account.accessToken);
 
       return {
         ...connectionFields,
-        providerType: 'oauth',
-        accessToken: await this.resolveReadableAccessToken({
-          account,
-          workspaceId,
-          requestUserWorkspaceId,
-        }),
+        providerType:
+          provider.type === 'oauth-discovery' ? 'oauth' : provider.type,
+        accessToken:
+          isRequestBoundToUser || isAccessTokenMissing
+            ? null
+            : await this.decryptAccessToken({ account, workspaceId }),
       };
     } catch (error) {
       this.logger.warn(
@@ -320,19 +298,13 @@ export class ApplicationConnectionsListService {
     }
   }
 
-  private async resolveReadableAccessToken({
+  private async decryptAccessToken({
     account,
     workspaceId,
-    requestUserWorkspaceId,
   }: {
     account: ConnectedAccountEntity;
     workspaceId: string;
-    requestUserWorkspaceId: string | null;
-  }): Promise<string | null> {
-    if (isDefined(requestUserWorkspaceId)) {
-      return null;
-    }
-
+  }): Promise<string> {
     const encryptedTokens = await this.refreshTokensService.resolveTokens(
       account,
       workspaceId,
