@@ -67,17 +67,15 @@ const insertClaimableRegistration = async (
   return id;
 };
 
-const readBrowserNonceCookie = (response: Response): string | undefined => {
+const readBrowserNonceSetCookie = (response: Response): string | undefined => {
   const cookies: string[] = [response.headers['set-cookie'] ?? []].flat();
 
-  return cookies
-    .find((cookie) =>
-      [
-        GITHUB_CLAIM_BROWSER_NONCE_COOKIE_NAME,
-        GITHUB_CLAIM_BROWSER_NONCE_SECURE_COOKIE_NAME,
-      ].some((name) => cookie.startsWith(`${name}=`)),
-    )
-    ?.split(';')[0];
+  return cookies.find((cookie) =>
+    [
+      GITHUB_CLAIM_BROWSER_NONCE_COOKIE_NAME,
+      GITHUB_CLAIM_BROWSER_NONCE_SECURE_COOKIE_NAME,
+    ].some((name) => cookie.startsWith(`${name}=`)),
+  );
 };
 
 const readOwnerWorkspaceId = async (
@@ -157,12 +155,12 @@ describe('Application registration GitHub claim (integration)', () => {
     expect(authorizationUrl.origin).toBe('https://github.com');
 
     const state = authorizationUrl.searchParams.get('state');
-    const browserCookie = readBrowserNonceCookie(response);
+    const setCookie = readBrowserNonceSetCookie(response);
 
     assertIsDefinedOrThrow(state);
-    assertIsDefinedOrThrow(browserCookie);
+    assertIsDefinedOrThrow(setCookie);
 
-    return { state, browserCookie };
+    return { state, setCookie, browserCookie: setCookie.split(';')[0] };
   };
 
   const callback = ({
@@ -291,6 +289,34 @@ describe('Application registration GitHub claim (integration)', () => {
       );
     }
   });
+
+  it.each([
+    { authCookieSameSite: 'lax', expectedSameSite: 'Lax' },
+    { authCookieSameSite: 'strict', expectedSameSite: 'Lax' },
+    { authCookieSameSite: 'none', expectedSameSite: 'None' },
+  ])(
+    'issues a SameSite=$expectedSameSite nonce cookie when AUTH_COOKIE_SAME_SITE is $authCookieSameSite',
+    async ({ authCookieSameSite, expectedSameSite }) => {
+      const registrationId = await insertClaimableRegistration(
+        dataSource,
+        `@${PUBLISHER_ORG}/same-site-${authCookieSameSite}`,
+      );
+
+      await updateConfigVariable({
+        input: { key: 'AUTH_COOKIE_SAME_SITE', value: authCookieSameSite },
+      });
+
+      try {
+        const { setCookie } = await startClaim(registrationId);
+
+        expect(setCookie.split('; ')).toContain(`SameSite=${expectedSameSite}`);
+      } finally {
+        await updateConfigVariable({
+          input: { key: 'AUTH_COOKIE_SAME_SITE', value: 'lax' },
+        });
+      }
+    },
+  );
 
   it('leaves the registration unowned when GitHub denies the authorization', async () => {
     const sourcePackage = `@${PUBLISHER_ORG}/denied`;

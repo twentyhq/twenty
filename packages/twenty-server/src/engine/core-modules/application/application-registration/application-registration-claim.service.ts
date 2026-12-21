@@ -265,7 +265,10 @@ export class ApplicationRegistrationClaimService {
     response.cookie(this.resolveBrowserNonceCookieName(), browserNonce, {
       httpOnly: true,
       secure: this.isSecureDeployment(),
-      sameSite: 'lax',
+      sameSite:
+        this.twentyConfigService.get('AUTH_COOKIE_SAME_SITE') === 'none'
+          ? 'none'
+          : 'lax',
       path: '/',
       maxAge: GITHUB_CLAIM_STATE_EXPIRES_IN_SECONDS * 1000,
     });
