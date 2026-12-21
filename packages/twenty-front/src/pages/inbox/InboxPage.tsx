@@ -20,6 +20,8 @@ import { InboxThreadPagination } from '@/inbox/components/InboxThreadPagination'
 import { INBOX_LIST_PANE_WIDTH } from '@/inbox/constants/InboxListPaneWidth';
 import { AI_CHAT_NEW_THREAD_PATH_SEGMENT } from '@/ai-chat/constants/AiChatNewThreadPathSegment';
 import { useInboxRecordSelectionInstanceId } from '@/inbox/hooks/useInboxRecordSelectionInstanceId';
+import { useSelectAiChatThread } from '@/ai-chat/hooks/useSelectAiChatThread';
+import { useInboxThreadChange } from '@/inbox/hooks/useInboxThreadChange';
 import { useInboxThreadListKeyboardNavigation } from '@/inbox/hooks/useInboxThreadListKeyboardNavigation';
 import { useIsInboxShowingDirectMessage } from '@/inbox/hooks/useIsInboxShowingDirectMessage';
 import { useIsInboxSplitView } from '@/inbox/hooks/useIsInboxSplitView';
@@ -92,6 +94,11 @@ const InboxPageContent = () => {
   const threadListContainerRef = useRef<HTMLDivElement>(null);
 
   const { navigateToInboxThread } = useNavigateToInboxThread();
+  const { selectAiChatThread } = useSelectAiChatThread();
+  const { handleThreadChange } = useInboxThreadChange({
+    onChatThreadChange: selectAiChatThread,
+    replace: true,
+  });
   const selectThread = (nextThreadId: string | null) =>
     navigateToInboxThread({ threadId: nextThreadId });
 
@@ -191,6 +198,7 @@ const InboxPageContent = () => {
             <InboxConversationPane isSplitView={isSplitLayout}>
               {isNewThreadShown && (
                 <AiChatNewThreadPageContent
+                  onThreadCreated={handleThreadChange}
                   headerIcon={<InboxNewThreadListToggle />}
                   showInformationBanner={!isSplitView}
                   headerActions={isMobile ? backToInboxButton : undefined}

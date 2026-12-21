@@ -12,7 +12,7 @@ import { NavigationDrawerPersonalInboxLink } from '@/inbox/components/Navigation
 import { NavigationDrawerInboxDirectMessagesSection } from '@/inbox/components/NavigationDrawerInboxDirectMessagesSection';
 import { InboxNewDirectMessageButton } from '@/inbox/components/InboxNewDirectMessageButton';
 import { INBOX_RECENT_THREADS_MAX_COUNT } from '@/inbox/constants/InboxRecentThreadsMaxCount';
-import { useAiChatThreadClick } from '@/ai-chat/threads/hooks/useAiChatThreadClick';
+import { useInboxThreadClick } from '@/inbox/hooks/useInboxThreadClick';
 import { INBOX_RECENTS_NAVIGATION_SECTION_ID } from '@/inbox/constants/InboxRecentsNavigationSectionId';
 import { useInboxDirectMessages } from '@/inbox/hooks/useInboxDirectMessages';
 import { useRecentInboxThreads } from '@/inbox/hooks/useRecentInboxThreads';
@@ -45,7 +45,7 @@ export const NavigationDrawerInboxContent = () => {
   const isExpanded = useIsNavigationDrawerContentExpanded();
 
   const aiChatPageThreadId = useAiChatPageThreadId();
-  const { handleThreadClick } = useAiChatThreadClick({
+  const { handleThreadClick, handleDirectMessageClick } = useInboxThreadClick({
     shouldOpenInFullPage: true,
   });
 
@@ -53,9 +53,7 @@ export const NavigationDrawerInboxContent = () => {
     InboxThreadConversationType.STANDARD,
   );
   const { directMessages, suggestedMembers } = useInboxDirectMessages();
-  const { switchToNewAiChat } = useSwitchToNewAiChat({
-    shouldOpenInFullPage: true,
-  });
+  const { switchToNewAiChat } = useSwitchToNewAiChat();
 
   if (isLoading) {
     return (
@@ -79,15 +77,13 @@ export const NavigationDrawerInboxContent = () => {
               directMessages={directMessages}
               suggestedMembers={suggestedMembers}
               currentThreadId={aiChatPageThreadId}
-              onSelect={(threadId) => handleThreadClick({ id: threadId })}
+              onSelect={handleDirectMessageClick}
               onSelectSuggestedMember={(workspaceMemberId) =>
                 switchToNewAiChat({
                   directMessageWorkspaceMemberIds: [workspaceMemberId],
                 })
               }
-              headerAction={
-                <InboxNewDirectMessageButton shouldOpenInFullPage />
-              }
+              headerAction={<InboxNewDirectMessageButton />}
             />
           )}
           {recentThreads.length > 0 && (

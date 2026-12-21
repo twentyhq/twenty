@@ -1,25 +1,39 @@
 import { useLingui } from '@lingui/react/macro';
 import { useStore } from 'jotai';
-import { AppPath } from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
+import { useContext } from 'react';
+import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
 import { useToast } from 'twenty-ui/components/feedback';
 
+import { isWorkspaceSetupChatActiveState } from '@/ai-chat/states/isWorkspaceSetupChatActiveState';
 import { aiChatThreadObjectMetadataItemSelector } from '@/ai-chat/threads/states/selectors/aiChatThreadObjectMetadataItemSelector';
+import { AppNavigatorContext } from '@/app/contexts/AppNavigatorContext';
+import { useWorkspaceRouteObjects } from '@/app/routing/components/WorkspaceRouteObjectsProvider';
 import { getToastOptionsFromError } from '@/error-handler/utils/getToastOptionsFromError';
 import { inboxDefaultViewNavigationRequestIdState } from '@/inbox/states/inboxDefaultViewNavigationRequestIdState';
 import { findInboxOpenView } from '@/inbox/utils/findInboxOpenView';
+import { getInboxViewPath } from '@/inbox/utils/getInboxViewPath';
+import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
 import { useLoadObjectViews } from '@/views/hooks/useLoadObjectViews';
 import { viewsFromObjectMetadataItemFamilySelector } from '@/views/states/selectors/viewsFromObjectMetadataItemFamilySelector';
-import { useNavigateApp } from '~/hooks/useNavigateApp';
 
 export const useNavigateToDefaultInboxView = () => {
   const store = useStore();
-  const navigateApp = useNavigateApp();
+  const appNavigator = useContext(AppNavigatorContext);
+  const routeObjects = useWorkspaceRouteObjects();
+  const { closeSidePanelMenu } = useSidePanelMenu();
   const { t } = useLingui();
   const { enqueueToast } = useToast();
   const { loadObjectViews } = useLoadObjectViews();
 
-  const navigateToDefaultInboxView = async (channelId?: string) => {
+  const navigateToDefaultInboxView = async ({
+    channelId,
+    threadId,
+    replace = false,
+  }: {
+    channelId?: string;
+    threadId?: string;
+    replace?: boolean;
+  } = {}) => {
     const inboxThreadMetadata = store.get(
       aiChatThreadObjectMetadataItemSelector.atom,
     );
@@ -49,6 +63,8 @@ export const useNavigateToDefaultInboxView = () => {
     let openView = getOpenView();
 
     if (!isDefined(openView)) {
+      const initialUrl = window.location.href;
+
       try {
         await loadObjectViews(inboxThreadMetadata.id);
       } catch (error) {
@@ -56,7 +72,10 @@ export const useNavigateToDefaultInboxView = () => {
         return;
       }
 
-      if (store.get(requestIdAtom) !== requestId) {
+      if (
+        store.get(requestIdAtom) !== requestId ||
+        window.location.href !== initialUrl
+      ) {
         return;
       }
 
@@ -71,11 +90,24 @@ export const useNavigateToDefaultInboxView = () => {
       return;
     }
 
-    navigateApp(
-      AppPath.RecordIndexPage,
-      { objectNamePlural: inboxThreadMetadata.namePlural },
-      { viewId: openView.id },
-      { state: { isAiChatHandoffSkipped: true } },
+    assertIsDefinedOrThrow(appNavigator);
+
+    if (isDefined(threadId)) {
+      store.set(isWorkspaceSetupChatActiveState.atom, false);
+      void closeSidePanelMenu();
+    }
+
+    const navigate = replace ? appNavigator.replace : appNavigator.push;
+
+    navigate(
+      getInboxViewPath({
+        routeObjects,
+        objectNamePlural: inboxThreadMetadata.namePlural,
+        viewId: openView.id,
+        threadId,
+      }),
+      { isAiChatHandoffSkipped: true },
+      { surface: 'main' },
     );
   };
 

@@ -5,9 +5,13 @@ import { useSelectAiChatThread } from '@/ai-chat/hooks/useSelectAiChatThread';
 import { newAiChatThreadIdState } from '@/ai-chat/states/newAiChatThreadIdState';
 import { getCurrentAiChatPageThreadId } from '@/ai-chat/utils/getCurrentAiChatPageThreadId';
 
-export const useSelectAiChatThreadFromNewChat = () => {
+export const useSelectAiChatThreadFromNewChat = (
+  onThreadCreated?: (threadId: string) => void,
+) => {
   const store = useStore();
   const { selectAiChatThread } = useSelectAiChatThread();
+
+  const selectThread = onThreadCreated ?? selectAiChatThread;
 
   const selectAiChatThreadFromNewChat = useCallback(
     (threadId: string) => {
@@ -16,10 +20,10 @@ export const useSelectAiChatThreadFromNewChat = () => {
         store.get(newAiChatThreadIdState.atom);
 
       if (isPageStillOnNewChat) {
-        selectAiChatThread(threadId);
+        selectThread(threadId);
       }
     },
-    [store, selectAiChatThread],
+    [store, selectThread],
   );
 
   return { selectAiChatThreadFromNewChat };

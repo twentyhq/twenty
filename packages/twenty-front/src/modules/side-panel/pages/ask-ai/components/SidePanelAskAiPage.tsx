@@ -2,6 +2,7 @@ import { styled } from '@linaria/react';
 
 import { AiChatSurfaceView } from '@/ai-chat/instance/components/AiChatSurfaceView';
 import { AI_CHAT_SURFACE } from '@/ai-chat/constants/AiChatSurface';
+import { useInboxThreadChange } from '@/inbox/hooks/useInboxThreadChange';
 import { useAskAiSidePanelThreadId } from '@/side-panel/hooks/useAskAiSidePanelThreadId';
 import { askAiSidePanelThreadIdComponentState } from '@/side-panel/states/askAiSidePanelThreadIdComponentState';
 import { SidePanelPageComponentInstanceContext } from '@/side-panel/states/contexts/SidePanelPageComponentInstanceContext';
@@ -21,6 +22,9 @@ export const SidePanelAskAiPage = () => {
   const setAskAiSidePanelThreadId = useSetAtomComponentState(
     askAiSidePanelThreadIdComponentState,
   );
+  const { handleThreadChange } = useInboxThreadChange({
+    onChatThreadChange: setAskAiSidePanelThreadId,
+  });
 
   return (
     <StyledContainer>
@@ -28,7 +32,7 @@ export const SidePanelAskAiPage = () => {
         surface={AI_CHAT_SURFACE.SIDE_PANEL}
         instanceId={sidePanelPageInstanceId}
         threadId={askAiSidePanelThreadId}
-        onThreadChange={setAskAiSidePanelThreadId}
+        onThreadChange={handleThreadChange}
       />
     </StyledContainer>
   );

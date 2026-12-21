@@ -20,19 +20,22 @@ const StyledChatContainer = styled.div`
 `;
 
 type AiChatNewThreadPageContentProps = {
+  onThreadCreated?: (threadId: string) => void;
   headerIcon?: ReactNode;
   headerActions?: ReactNode;
   showInformationBanner?: boolean;
 };
 
 export const AiChatNewThreadPageContent = ({
+  onThreadCreated,
   headerIcon,
   headerActions,
   showInformationBanner = true,
 }: AiChatNewThreadPageContentProps) => {
   const instanceId = useId();
   const newAiChatThreadId = useAtomStateValue(newAiChatThreadIdState);
-  const { selectAiChatThreadFromNewChat } = useSelectAiChatThreadFromNewChat();
+  const { selectAiChatThreadFromNewChat } =
+    useSelectAiChatThreadFromNewChat(onThreadCreated);
 
   return (
     <PageCardLayout

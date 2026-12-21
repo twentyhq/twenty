@@ -5,7 +5,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { AiChatSkeletonLoader } from '@/ai-chat/components/AiChatSkeletonLoader';
 import { useAiChatPageThreadId } from '@/ai-chat/hooks/useAiChatPageThreadId';
-import { useAiChatThreadClick } from '@/ai-chat/threads/hooks/useAiChatThreadClick';
+import { useInboxThreadClick } from '@/inbox/hooks/useInboxThreadClick';
 import { NavigationDrawerInboxThreadItem } from '@/inbox/components/NavigationDrawerInboxThreadItem';
 import { NavigationDrawerInboxThreadSection } from '@/inbox/components/NavigationDrawerInboxThreadSection';
 import { INBOX_RECENTS_NAVIGATION_SECTION_ID } from '@/inbox/constants/InboxRecentsNavigationSectionId';
@@ -28,7 +28,7 @@ export const NavigationMenuAiChatRecentsSection = ({
 }: NavigationMenuAiChatRecentsSectionProps) => {
   const { t } = useLingui();
   const currentThreadId = useAiChatPageThreadId();
-  const { handleThreadClick } = useAiChatThreadClick({
+  const { handleThreadClick } = useInboxThreadClick({
     shouldOpenInFullPage: true,
   });
   const isExpanded = useIsNavigationDrawerContentExpanded();
