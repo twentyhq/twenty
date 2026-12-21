@@ -15,8 +15,6 @@ import type { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspac
 import { FieldMetadataEntity } from 'src/engine/metadata-modules/field-metadata/field-metadata.entity';
 import { IndexMetadataEntity } from 'src/engine/metadata-modules/index-metadata/index-metadata.entity';
 
-const INDEX_FIELD_EXPRESSIONS = ['LOWER'] as const;
-
 @Entity({ name: 'indexFieldMetadata', schema: 'core' })
 @Index('IDX_INDEX_FIELD_METADATA_INDEX_METADATA_ID', ['indexMetadataId'])
 export class IndexFieldMetadataEntity implements Required<IndexFieldMetadataEntity> {
@@ -70,13 +68,6 @@ export class IndexFieldMetadataEntity implements Required<IndexFieldMetadataEnti
   })
   @Column({ type: 'text', nullable: true })
   subFieldName: string | null;
-
-  @WasIntroducedInUpgrade({
-    upgradeCommandName:
-      '2.75.0_AddIndexFieldExpressionFastInstanceCommand_1797874971514',
-  })
-  @Column({ type: 'enum', enum: [...INDEX_FIELD_EXPRESSIONS], nullable: true })
-  expression: (typeof INDEX_FIELD_EXPRESSIONS)[number] | null;
 
   @CreateDateColumn({ type: 'timestamptz' })
   createdAt: Date;

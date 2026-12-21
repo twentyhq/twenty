@@ -8,7 +8,7 @@ export type WorkspaceSchemaIndexType =
 
 export type WorkspaceSchemaIndexDefinition = {
   name: string;
-  columns: (string | { lower: string })[];
+  columns: string[];
   type?: WorkspaceSchemaIndexType;
   isUnique?: boolean;
   where?: string;

@@ -149,9 +149,6 @@ export const STANDARD_OBJECTS = {
       STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.calendarEventParticipant,
     fields: STANDARD_OBJECT_FIELDS.calendarEventParticipant,
     indexes: {
-      lowerHandleIndex: {
-        universalIdentifier: '9f6aa6b6-a6c5-46a6-9060-8fc291c38215',
-      },
       calendarEventIdIndex: {
         universalIdentifier: 'c458ad97-8b95-43de-9003-88eb68576049',
       },
@@ -771,9 +768,6 @@ export const STANDARD_OBJECTS = {
       STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.messageParticipant,
     fields: STANDARD_OBJECT_FIELDS.messageParticipant,
     indexes: {
-      lowerHandleIndex: {
-        universalIdentifier: '8ddb81d8-670f-4d82-b9a9-1c3856e2b505',
-      },
       messageIdIndex: {
         universalIdentifier: 'ab0863ba-f95e-493c-b86c-56e1bc7e5bc2',
       },

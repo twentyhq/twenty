@@ -14,7 +14,6 @@ import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system
 import { getWorkspaceRepositoryWithOptionalTransaction } from 'src/engine/twenty-orm/utils/get-workspace-repository-with-optional-transaction.util';
 import { type CalendarEventParticipantWorkspaceEntity } from 'src/modules/calendar/common/standard-objects/calendar-event-participant.workspace-entity';
 import { ParticipantTargetReconciliationService } from 'src/modules/match-participant/participant-target-reconciliation.service';
-import { getParticipantEmailCondition } from 'src/modules/match-participant/utils/get-participant-email-condition.util';
 import { chunkParticipantsById } from 'src/modules/match-participant/utils/chunk-participants-by-id.util';
 import { addPersonEmailFiltersToQueryBuilder } from 'src/modules/match-participant/utils/add-person-email-filters-to-query-builder';
 import { type PersonHandleField } from 'src/modules/match-participant/person-handle-field/types/person-handle-field.type';
@@ -305,12 +304,11 @@ export class MatchParticipantService<
         }
 
         const candidateEmails = [...emails];
-        const emailCondition = getParticipantEmailCondition(candidateEmails);
         const buildCandidateQuery = () =>
           participantRepository
             .createQueryBuilder('participant')
             .where(
-              `("participant"."workspaceMemberId" = ANY(:workspaceMemberIds) OR ${emailCondition})`,
+              '("participant"."workspaceMemberId" = ANY(:workspaceMemberIds) OR LOWER("participant"."handle") = ANY(:emails))',
               { workspaceMemberIds, emails: candidateEmails },
             )
             .orderBy('participant.id', 'ASC');
@@ -464,16 +462,17 @@ export class MatchParticipantService<
         }
 
         // emails before and after the change pick candidates, so links made any other way are left alone
-        const emails = [
-          ...new Set(
-            participantMatching.personEmails.map((email) =>
-              email.toLowerCase(),
-            ),
-          ),
-        ];
         const participantsWithEmailHandle = await participantRepository
           .createQueryBuilder('participant')
-          .where(getParticipantEmailCondition(emails), { emails })
+          .where('LOWER("participant"."handle") = ANY(:emails)', {
+            emails: [
+              ...new Set(
+                participantMatching.personEmails.map((email) =>
+                  email.toLowerCase(),
+                ),
+              ),
+            ],
+          })
           .getMany<ParticipantWorkspaceEntity>();
 
         const participantsToRematch = await this.withoutAppChannelParticipants({

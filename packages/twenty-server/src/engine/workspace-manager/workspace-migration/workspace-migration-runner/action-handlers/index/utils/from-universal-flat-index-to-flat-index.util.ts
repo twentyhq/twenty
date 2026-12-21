@@ -60,7 +60,6 @@ export const fromUniversalFlatIndexToFlatIndex = ({
           fieldMetadataId: fieldMetadata.id,
           order: universalFlatIndexFieldMetadata.order,
           subFieldName: universalFlatIndexFieldMetadata.subFieldName,
-          expression: universalFlatIndexFieldMetadata.expression ?? null,
           createdAt: now,
           updatedAt: now,
           workspaceId,

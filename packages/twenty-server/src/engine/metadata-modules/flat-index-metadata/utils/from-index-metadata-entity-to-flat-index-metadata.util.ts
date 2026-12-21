@@ -64,9 +64,6 @@ export const fromIndexMetadataEntityToFlatIndexMetadata = (
         return {
           order: indexFieldMetadata.order,
           subFieldName: indexFieldMetadata.subFieldName,
-          ...(isDefined(indexFieldMetadata.expression) && {
-            expression: indexFieldMetadata.expression,
-          }),
           createdAt: indexFieldMetadata.createdAt.toISOString(),
           updatedAt: indexFieldMetadata.updatedAt.toISOString(),
           indexMetadataUniversalIdentifier:

@@ -685,9 +685,6 @@ exports[`STANDARD_OBJECTS universal identifiers should never change without an e
       "calendarEventIdIndex": {
         "universalIdentifier": "c458ad97-8b95-43de-9003-88eb68576049",
       },
-      "lowerHandleIndex": {
-        "universalIdentifier": "9f6aa6b6-a6c5-46a6-9060-8fc291c38215",
-      },
       "personIdIndex": {
         "universalIdentifier": "30e9b75a-881f-4a85-aaf1-f2d2464be1cf",
       },
@@ -3039,9 +3036,6 @@ exports[`STANDARD_OBJECTS universal identifiers should never change without an e
       },
     },
     "indexes": {
-      "lowerHandleIndex": {
-        "universalIdentifier": "8ddb81d8-670f-4d82-b9a9-1c3856e2b505",
-      },
       "messageCampaignIdIndex": {
         "universalIdentifier": "e9bcdd77-cc8b-4532-833c-124dfdc8e5ff",
       },
