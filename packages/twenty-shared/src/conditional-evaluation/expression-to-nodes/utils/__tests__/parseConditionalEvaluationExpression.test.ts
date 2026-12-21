@@ -280,6 +280,22 @@ describe('parseConditionalEvaluationExpression', () => {
       });
     });
 
+    it('should read a field named now', () => {
+      expect(
+        parseConditionalEvaluationExpression({
+          expression: 'currentRecord.now == "x"',
+          metadataName: 'pageLayoutWidget',
+          fields: [
+            {
+              name: 'now',
+              type: FieldMetadataType.TEXT,
+              universalIdentifier: 'now-universal-identifier',
+            },
+          ],
+        }),
+      ).toMatchObject({ isValid: true });
+    });
+
     it('should print back to the same text', () => {
       const expression =
         'currentRecord.company.name == "Acme" and not (device == "MOBILE" or isDefined(currentRecord.amount.currencyCode))';

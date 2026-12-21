@@ -32,8 +32,9 @@ export const findConditionalEvaluationCurrentRecordPathError = ({
     const [fieldName] = fieldPath;
 
     if (
-      fieldName === EXPRESSION_NOW_VARIABLE_NAME ||
-      fieldName === EXPRESSION_PREVIOUS_VARIABLE_NAME
+      (fieldName === EXPRESSION_NOW_VARIABLE_NAME ||
+        fieldName === EXPRESSION_PREVIOUS_VARIABLE_NAME) &&
+      !fields.some((field) => field.name === fieldName)
     ) {
       return {
         isValid: false,
