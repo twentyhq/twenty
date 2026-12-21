@@ -1,10 +1,10 @@
 import { isDefined } from 'twenty-shared/utils';
 import {
-  getClosestCandidates,
   TRIGGER_STEP_ID,
   type WorkflowValidationIssue,
 } from 'twenty-shared/workflow';
 
+import { getUnknownObjectIssues } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/get-unknown-object-issues.util';
 import {
   type WorkflowDatabaseEventTrigger,
   type WorkflowManualTrigger,
@@ -44,27 +44,15 @@ export const getTriggerObjectIssues = ({
 }): WorkflowValidationIssue[] => {
   const triggerObject = getTriggerObject(trigger);
 
-  if (
-    !isDefined(triggerObject) ||
-    isDefined(objectIdByNameSingular[triggerObject.objectName])
-  ) {
+  if (!isDefined(triggerObject)) {
     return [];
   }
 
-  const { objectName, path, valueSuffix } = triggerObject;
-
-  return [
-    {
-      severity: 'error',
-      code: 'INVALID_SETTING_VALUE',
-      message: `The trigger targets object "${objectName}" which does not exist in this workspace.`,
-      stepId: TRIGGER_STEP_ID,
-      path,
-      hint: `Set ${path} to use the singular name of an object of this workspace, such as "company${valueSuffix}".`,
-      suggestions: getClosestCandidates(
-        objectName,
-        Object.keys(objectIdByNameSingular),
-      ).map((candidate) => `${candidate}${valueSuffix}`),
-    },
-  ];
+  return getUnknownObjectIssues({
+    ...triggerObject,
+    code: 'INVALID_SETTING_VALUE',
+    targetedBy: 'The trigger',
+    stepId: TRIGGER_STEP_ID,
+    objectIdByNameSingular,
+  });
 };
