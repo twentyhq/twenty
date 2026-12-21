@@ -133,6 +133,13 @@ const NEW_AI_CHAT_ITEM = createCommandMenuItem({
   engineComponentKey: EngineComponentKey.NEW_AI_CHAT,
 });
 
+const OPEN_CHAT_ITEM = createCommandMenuItem({
+  id: 'story-open-chat',
+  label: 'Open chat',
+  icon: 'IconMessage',
+  engineComponentKey: EngineComponentKey.VIEW_PREVIOUS_AI_CHATS,
+});
+
 const SELECTION_ITEM = createCommandMenuItem({
   id: 'story-update-records',
   label: 'Update records',
@@ -453,16 +460,23 @@ export const SearchKeepsMatchingSearchCommand: Story = {
 export const SearchKeepsMatchingAiCommands: Story = {
   decorators: [
     createDecorator({
-      commandMenuItems: [OTHER_ITEM, NEW_AI_CHAT_ITEM],
-      sidePanelSearch: 'new chat',
+      commandMenuItems: [OTHER_ITEM, NEW_AI_CHAT_ITEM, OPEN_CHAT_ITEM],
+      commandMenuContextApi: {
+        ...EMPTY_COMMAND_MENU_CONTEXT_API,
+        featureFlags: { IS_AI_CHAT_INBOX_ENABLED: true },
+      },
+      sidePanelSearch: 'chat',
       permissionFlags: [PermissionFlagType.AI],
     }),
   ],
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    expect(await canvas.findByText('“new chat”')).toBeVisible();
+    expect(await canvas.findByText('Inbox')).toBeVisible();
     expect(canvas.getByText('New chat')).toBeVisible();
+    expect(canvas.getByText('Open chat')).toBeVisible();
+    expect(canvas.getAllByText('Ask AI')).toHaveLength(2);
+    expect(canvas.getByText('“chat”')).toBeVisible();
   },
 };
 
