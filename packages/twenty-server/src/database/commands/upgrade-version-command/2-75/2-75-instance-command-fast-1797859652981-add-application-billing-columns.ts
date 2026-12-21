@@ -4,7 +4,7 @@ import { RegisteredInstanceCommand } from 'src/engine/core-modules/upgrade/decor
 import { FastInstanceCommand } from 'src/engine/core-modules/upgrade/interfaces/fast-instance-command.interface';
 
 @RegisteredInstanceCommand('2.75.0', 1797859652981)
-export class AddBillingColumnsToApplicationRegistrationFastInstanceCommand implements FastInstanceCommand {
+export class AddApplicationBillingColumnsFastInstanceCommand implements FastInstanceCommand {
   public async up(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(
       'ALTER TABLE "core"."applicationRegistration" ADD "billingPrices" jsonb',
@@ -12,9 +12,15 @@ export class AddBillingColumnsToApplicationRegistrationFastInstanceCommand imple
     await queryRunner.query(
       'ALTER TABLE "core"."applicationRegistration" ADD "billingOperationAmounts" jsonb',
     );
+    await queryRunner.query(
+      'ALTER TABLE "core"."application" ADD "acceptedBillingOperationAmounts" jsonb',
+    );
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {
+    await queryRunner.query(
+      'ALTER TABLE "core"."application" DROP COLUMN "acceptedBillingOperationAmounts"',
+    );
     await queryRunner.query(
       'ALTER TABLE "core"."applicationRegistration" DROP COLUMN "billingOperationAmounts"',
     );
