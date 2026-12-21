@@ -18,6 +18,7 @@ const keyValueFailures = new Map<string, Error>();
 const authFailureReports: { connectionId: string; reason?: string }[] = [];
 const enqueuedJobs: EnqueueJobsInput[] = [];
 const authFailureReporting: { failure: Error | null } = { failure: null };
+const connectionListing: { failure: Error | null } = { failure: null };
 
 const failIfBrokenOrThrow = ({
   operation,
@@ -46,12 +47,19 @@ export const fakeLogicFunctionSdk = {
     authFailureReports.length = 0;
     enqueuedJobs.length = 0;
     authFailureReporting.failure = null;
+    connectionListing.failure = null;
+  },
+  breakConnectionListing: (error: Error) => {
+    connectionListing.failure = error;
   },
   breakAuthFailureReporting: (error: Error) => {
     authFailureReporting.failure = error;
   },
   setConnection: ({ id, accessToken }: { id: string; accessToken: string }) => {
     connections.set(id, { status: 'connected', accessToken });
+  },
+  repairKv: () => {
+    keyValueFailures.clear();
   },
   breakConnection: ({ id, error }: { id: string; error: Error }) => {
     connections.set(id, { status: 'unreadable', error });
@@ -121,10 +129,20 @@ export const fakeLogicFunctionSdk = {
         accessToken: connection.accessToken,
       };
     },
-    listConnections: async ({ providerName }: { providerName?: string }) =>
-      providerName === ALLO_CONNECTION_PROVIDER_NAME
-        ? [...connections.keys()].map((id) => ({ id, providerName }))
-        : [],
+    listConnections: async ({ providerName }: { providerName?: string }) => {
+      if (isDefined(connectionListing.failure)) {
+        throw connectionListing.failure;
+      }
+
+      return providerName === ALLO_CONNECTION_PROVIDER_NAME
+        ? [...connections.entries()].map(([id, connection]) => ({
+            id,
+            providerName,
+            accessToken:
+              connection.status === 'connected' ? connection.accessToken : null,
+          }))
+        : [];
+    },
     reportConnectionAuthFailure: async (report: {
       connectionId: string;
       reason?: string;

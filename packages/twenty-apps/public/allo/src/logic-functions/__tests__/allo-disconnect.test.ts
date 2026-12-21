@@ -97,6 +97,26 @@ describe('alloDisconnectHandler', () => {
     expect([...fakeLogicFunctionSdk.serverClaims]).toEqual([OTHER_CLAIM_KEY]);
   });
 
+  it('should queue forgetting what the connection stored once in-flight pushes have timed out', async () => {
+    await runDisconnectHandlerOrThrow();
+
+    expect(fakeLogicFunctionSdk.enqueuedJobs).toEqual([
+      expect.objectContaining({
+        delayMs: 300_000,
+        jobs: [
+          expect.objectContaining({
+            payload: {
+              connectedAccountId: CONNECTION_ID,
+              runId: expect.any(String),
+              objectName: 'people',
+              page: 1,
+            },
+          }),
+        ],
+      }),
+    ]);
+  });
+
   it('should succeed when Allo no longer has the webhook', async () => {
     allo.fake = createFakeAllo();
     allo.fake.addApiKey({ apiKey: API_KEY, scopes: [], team: null });
@@ -165,7 +185,7 @@ describe('alloDisconnectHandler', () => {
     expect(errorSpy).not.toHaveBeenCalledWith(expect.stringContaining(API_KEY));
   });
 
-  it('should stop accepting deliveries even when Allo cannot delete the webhook', async () => {
+  it('should stop accepting deliveries and queue forgetting the keys even when Allo cannot delete the webhook', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     failDeletingTheStoredWebhook();
 
@@ -173,5 +193,6 @@ describe('alloDisconnectHandler', () => {
 
     expect(fakeLogicFunctionSdk.values.has(REGISTRATION_KEY)).toBe(false);
     expect(fakeLogicFunctionSdk.serverClaims.has(CLAIM_KEY)).toBe(false);
+    expect(fakeLogicFunctionSdk.enqueuedJobs).toHaveLength(1);
   });
 });

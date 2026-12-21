@@ -105,7 +105,12 @@ const matchesCondition = ({
     }
   });
 
-// Like Twenty's core API: trashed records only match a filter on deletedAt
+const hasDeletedAtFilter = (filter: unknown): boolean =>
+  isJsonRecord(filter) &&
+  (isDefined(filter.deletedAt) ||
+    [filter.and, filter.or, filter.not].flat().some(hasDeletedAtFilter));
+
+// Like Twenty's core API: trashed records are left out unless the filter, or one of its and/or/not parts, is on deletedAt
 const matchesFilter = ({
   record,
   filter,
@@ -113,8 +118,7 @@ const matchesFilter = ({
   record: FakeRecord;
   filter: unknown;
 }): boolean =>
-  (isJsonRecord(filter) && isDefined(filter.deletedAt)) ===
-    isDefined(record.deletedAt) &&
+  (hasDeletedAtFilter(filter) || !isDefined(record.deletedAt)) &&
   (!isDefined(filter) ||
     matchesCondition({ value: record, condition: filter }));
 

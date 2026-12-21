@@ -35,3 +35,6 @@
   field with the link to the person in Twenty, except on Allo accounts still
   on Allo's older contact model.
   The Allo key needs the CRM_READ and CRM_WRITE scopes for this.
+- When a connection is removed, delete its webhook secret, and in the
+  background which Allo contact or company each person and company in Twenty
+  was saved as. Contacts stay in Allo.
