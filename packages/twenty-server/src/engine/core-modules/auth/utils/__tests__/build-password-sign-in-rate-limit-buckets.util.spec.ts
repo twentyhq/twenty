@@ -3,7 +3,7 @@ import { buildPasswordSignInRateLimitBuckets } from 'src/engine/core-modules/aut
 const EMAIL = 'victor@example.com';
 const CLIENT_IP = '203.0.113.7';
 
-const bucket = (scope: string, limit: number) => ({
+const bucket = ({ scope, limit }: { scope: string; limit: number }) => ({
   key: `{password-sign-in}:${scope}`,
   burst: limit,
   refillPerWindow: limit,
@@ -22,10 +22,10 @@ describe('buildPasswordSignInRateLimitBuckets', () => {
   it('should limit an email per client, an email across clients and a client across emails', () => {
     expect(buildBuckets()).toEqual({
       emailBuckets: [
-        bucket(`email-and-ip:${CLIENT_IP}:${EMAIL}`, 10),
-        bucket(`email:${EMAIL}`, 100),
+        bucket({ scope: `email-and-ip:${CLIENT_IP}:${EMAIL}`, limit: 10 }),
+        bucket({ scope: `email:${EMAIL}`, limit: 100 }),
       ],
-      ipBuckets: [bucket(`ip:${CLIENT_IP}`, 50)],
+      ipBuckets: [bucket({ scope: `ip:${CLIENT_IP}`, limit: 50 })],
     });
   });
 
@@ -42,7 +42,7 @@ describe('buildPasswordSignInRateLimitBuckets', () => {
       expect(
         buildPasswordSignInRateLimitBuckets({ email: EMAIL, clientIp }),
       ).toEqual({
-        emailBuckets: [bucket(`email:${EMAIL}`, 100)],
+        emailBuckets: [bucket({ scope: `email:${EMAIL}`, limit: 100 })],
         ipBuckets: [],
       });
     },

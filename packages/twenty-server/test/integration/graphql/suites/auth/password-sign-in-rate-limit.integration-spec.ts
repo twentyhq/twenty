@@ -1,10 +1,10 @@
 import { createHash, randomUUID } from 'node:crypto';
 
-import gql from 'graphql-tag';
 import IORedis from 'ioredis';
 import { deleteUser } from 'test/integration/graphql/utils/delete-user.util';
 import { signInOperationFactory } from 'test/integration/graphql/utils/sign-in-operation-factory.util';
 import { signUpInWorkspaceAndGetAccessToken } from 'test/integration/graphql/utils/sign-up-in-workspace-and-get-access-token.util';
+import { updatePasswordViaResetTokenOperationFactory } from 'test/integration/graphql/utils/update-password-via-reset-token-operation-factory.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 
@@ -36,7 +36,13 @@ const clearPasswordSignInRateLimits = async () => {
   }
 };
 
-const signInAndGetErrorSubCode = async (email: string, password: string) => {
+const signInAndGetErrorSubCode = async ({
+  email,
+  password,
+}: {
+  email: string;
+  password: string;
+}) => {
   const response = await makeMetadataApiRequest(
     signInOperationFactory({ email, password }),
     null,
@@ -45,7 +51,13 @@ const signInAndGetErrorSubCode = async (email: string, password: string) => {
   return response.body.errors?.[0].extensions.subCode;
 };
 
-const resetPassword = async (email: string, newPassword: string) => {
+const resetPassword = async ({
+  email,
+  newPassword,
+}: {
+  email: string;
+  newPassword: string;
+}) => {
   const passwordResetToken = randomUUID();
 
   await testDataSource.query(
@@ -59,22 +71,10 @@ const resetPassword = async (email: string, newPassword: string) => {
   );
 
   return makeMetadataApiRequest(
-    {
-      query: gql`
-        mutation UpdatePasswordViaResetToken(
-          $passwordResetToken: String!
-          $newPassword: String!
-        ) {
-          updatePasswordViaResetToken(
-            passwordResetToken: $passwordResetToken
-            newPassword: $newPassword
-          ) {
-            success
-          }
-        }
-      `,
-      variables: { passwordResetToken, newPassword },
-    },
+    updatePasswordViaResetTokenOperationFactory({
+      passwordResetToken,
+      newPassword,
+    }),
     null,
   );
 };
@@ -93,20 +93,23 @@ describe('Password sign-in rate limiting (integration)', () => {
 
     try {
       for (let attempt = 0; attempt < perEmailAndIpLimit; attempt++) {
-        expect(await signInAndGetErrorSubCode(email, 'wrong-password')).toBe(
-          'FORBIDDEN_EXCEPTION',
-        );
+        expect(
+          await signInAndGetErrorSubCode({ email, password: 'wrong-password' }),
+        ).toBe('FORBIDDEN_EXCEPTION');
       }
 
-      expect(await signInAndGetErrorSubCode(email, PASSWORD)).toBe(
-        ThrottlerExceptionCode.LIMIT_REACHED,
-      );
+      expect(
+        await signInAndGetErrorSubCode({ email, password: PASSWORD }),
+      ).toBe(ThrottlerExceptionCode.LIMIT_REACHED);
 
-      const resetResponse = await resetPassword(email, NEW_PASSWORD);
+      const resetResponse = await resetPassword({
+        email,
+        newPassword: NEW_PASSWORD,
+      });
 
       expect(resetResponse.body.errors).toBeUndefined();
       expect(
-        await signInAndGetErrorSubCode(email, NEW_PASSWORD),
+        await signInAndGetErrorSubCode({ email, password: NEW_PASSWORD }),
       ).toBeUndefined();
     } finally {
       await deleteUser({ accessToken, expectToFail: false });
