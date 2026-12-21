@@ -331,6 +331,11 @@ const resolveValidationRuleTree = ({
   const savedTree = parseStoredExpressionTree({
     tree: existingFlatValidationRule?.tree,
   });
+  const fieldsAfterSync = buildFieldDescriptors({
+    objectUniversalIdentifier,
+    activeFieldsByObjectUniversalIdentifier:
+      fieldsAfterSyncByObjectUniversalIdentifier,
+  });
 
   if (
     isDefined(existingFlatValidationRule) &&
@@ -338,6 +343,7 @@ const resolveValidationRuleTree = ({
     isSavedExpressionTreeRenamedFromManifest({
       manifestExpression: expression,
       savedTree,
+      fieldsAfterSync,
       ownerFlatApplication,
       existingAllFlatEntityMaps,
     })
@@ -373,11 +379,6 @@ const resolveValidationRuleTree = ({
     return { tree: savedTree, isActive: false };
   }
 
-  const fieldsAfterSync = buildFieldDescriptors({
-    objectUniversalIdentifier,
-    activeFieldsByObjectUniversalIdentifier:
-      fieldsAfterSyncByObjectUniversalIdentifier,
-  });
   const compilationWithInactiveFields = compileValidationRuleExpression({
     expression,
     fields: fieldsAfterSync,

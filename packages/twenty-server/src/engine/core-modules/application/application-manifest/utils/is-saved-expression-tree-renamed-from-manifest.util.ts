@@ -7,6 +7,7 @@ import {
   type ExpressionNode,
   expressionNodeSchema,
 } from 'twenty-shared/expression';
+import { type ExpressionFieldDescriptor } from 'twenty-shared/types';
 import {
   isDefined,
   isPlainObject,
@@ -16,7 +17,12 @@ import {
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 
-type SavedPathSegment = { name: string } | { fieldUniversalIdentifier: string };
+type SavedPathSegment =
+  | { name: string }
+  | {
+      fieldUniversalIdentifier: string;
+      siblingFieldsAfterSync: ExpressionFieldDescriptor[];
+    };
 
 type IsRenamedFieldPath = (params: {
   path: string;
@@ -84,11 +90,13 @@ const isSameTreeUpToRenamedFields = ({
 export const isSavedExpressionTreeRenamedFromManifest = ({
   manifestExpression,
   savedTree,
+  fieldsAfterSync,
   ownerFlatApplication,
   existingAllFlatEntityMaps,
 }: {
   manifestExpression: string;
   savedTree: ExpressionNode;
+  fieldsAfterSync: ExpressionFieldDescriptor[];
   ownerFlatApplication: Pick<FlatApplication, 'id'>;
   existingAllFlatEntityMaps: Pick<AllFlatEntityMaps, 'flatFieldMetadataMaps'>;
 }): boolean => {
@@ -105,13 +113,26 @@ export const isSavedExpressionTreeRenamedFromManifest = ({
     },
   }) => {
     const segments = path.split('.');
+    const relationTargetFieldsAfterSync =
+      fieldsAfterSync.find(
+        (field) =>
+          field.universalIdentifier === relationFieldUniversalIdentifier,
+      )?.relationTargetFields ?? [];
     const savedSegments: SavedPathSegment[] = [
       isDefined(record) ? { name: record } : undefined,
       isPreviousValue ? { name: EXPRESSION_PREVIOUS_VARIABLE_NAME } : undefined,
       isDefined(relationFieldUniversalIdentifier)
-        ? { fieldUniversalIdentifier: relationFieldUniversalIdentifier }
+        ? {
+            fieldUniversalIdentifier: relationFieldUniversalIdentifier,
+            siblingFieldsAfterSync: fieldsAfterSync,
+          }
         : undefined,
-      { fieldUniversalIdentifier },
+      {
+        fieldUniversalIdentifier,
+        siblingFieldsAfterSync: isDefined(relationFieldUniversalIdentifier)
+          ? relationTargetFieldsAfterSync
+          : fieldsAfterSync,
+      },
       isDefined(subFieldName) ? { name: subFieldName } : undefined,
     ].filter(isDefined);
 
@@ -122,16 +143,31 @@ export const isSavedExpressionTreeRenamedFromManifest = ({
           return savedSegment.name === segments[index];
         }
 
+        const fieldNamedInManifest = savedSegment.siblingFieldsAfterSync.find(
+          (field) => field.name === segments[index],
+        );
+
+        if (isDefined(fieldNamedInManifest)) {
+          return (
+            fieldNamedInManifest.universalIdentifier ===
+            savedSegment.fieldUniversalIdentifier
+          );
+        }
+
         const existingField =
           existingAllFlatEntityMaps.flatFieldMetadataMaps.byUniversalIdentifier[
             savedSegment.fieldUniversalIdentifier
           ];
+        const isFieldKeptAfterSync = savedSegment.siblingFieldsAfterSync.some(
+          (field) =>
+            field.universalIdentifier === savedSegment.fieldUniversalIdentifier,
+        );
 
         // A deleted field has no name left to compare
         return (
           !isDefined(existingField) ||
           existingField.applicationId !== ownerFlatApplication.id ||
-          existingField.name === segments[index]
+          (!isFieldKeptAfterSync && existingField.name === segments[index])
         );
       })
     );

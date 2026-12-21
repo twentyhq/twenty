@@ -36,7 +36,19 @@ const SAVED_TREE = {
   ],
 };
 
-const isRenamed = (manifestExpression: string) => {
+const STAGE_FIELD_AFTER_SYNC = {
+  name: 'stage',
+  type: FieldMetadataType.SELECT,
+  universalIdentifier: 'stage',
+};
+
+const isRenamed = ({
+  manifestExpression,
+  stageFieldAfterSync = STAGE_FIELD_AFTER_SYNC,
+}: {
+  manifestExpression: string;
+  stageFieldAfterSync?: typeof STAGE_FIELD_AFTER_SYNC;
+}) => {
   const existingAllFlatEntityMaps = createEmptyAllFlatEntityMaps();
   const { byUniversalIdentifier } =
     existingAllFlatEntityMaps.flatFieldMetadataMaps;
@@ -66,6 +78,26 @@ const isRenamed = (manifestExpression: string) => {
   return isSavedExpressionTreeRenamedFromManifest({
     manifestExpression,
     savedTree: SAVED_TREE,
+    fieldsAfterSync: [
+      {
+        name: 'account',
+        type: FieldMetadataType.RELATION,
+        universalIdentifier: 'company',
+        relationTargetFields: [
+          {
+            name: 'headcount',
+            type: FieldMetadataType.NUMBER,
+            universalIdentifier: 'employees',
+          },
+          {
+            name: 'revenue',
+            type: FieldMetadataType.NUMBER,
+            universalIdentifier: 'revenue',
+          },
+        ],
+      },
+      stageFieldAfterSync,
+    ],
     ownerFlatApplication: OWNER_APPLICATION,
     existingAllFlatEntityMaps,
   });
@@ -79,12 +111,13 @@ describe('isSavedExpressionTreeRenamedFromManifest', () => {
   ])(
     'should keep a rule the manifest names with old names of fields outside the app: %s',
     (manifestExpression) => {
-      expect(isRenamed(manifestExpression)).toBe(true);
+      expect(isRenamed({ manifestExpression })).toBe(true);
     },
   );
 
   it.each([
     'company.employees > 5 and previous.stage != "WON"',
+    'company.revenue > 10 and previous.stage != "WON"',
     'company.employees > 10 and previous.phase != "WON"',
     'company.employees > 10 and stage != "WON"',
     'company.employees.amountMicros > 10 and previous.stage != "WON"',
@@ -93,7 +126,17 @@ describe('isSavedExpressionTreeRenamedFromManifest', () => {
   ])(
     'should not keep a rule the manifest changed otherwise: %s',
     (manifestExpression) => {
-      expect(isRenamed(manifestExpression)).toBe(false);
+      expect(isRenamed({ manifestExpression })).toBe(false);
     },
   );
+
+  it('should not keep a rule naming an own field by the name the app renames in this sync', () => {
+    expect(
+      isRenamed({
+        manifestExpression:
+          'company.employees > 10 and previous.stage != "WON"',
+        stageFieldAfterSync: { ...STAGE_FIELD_AFTER_SYNC, name: 'phase' },
+      }),
+    ).toBe(false);
+  });
 });

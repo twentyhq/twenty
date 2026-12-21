@@ -44,10 +44,12 @@ export const fromPageLayoutConditionalAvailabilityExpressionToNodeOrThrow = ({
 
   const isManifestRuleTheSavedRuleWithOldFieldNames =
     isDefined(expression) &&
+    isDefined(fields) &&
     isDefined(savedConditionalAvailability) &&
     isSavedExpressionTreeRenamedFromManifest({
       manifestExpression: expression,
       savedTree: savedConditionalAvailability,
+      fieldsAfterSync: fields,
       ownerFlatApplication,
       existingAllFlatEntityMaps,
     }) &&
