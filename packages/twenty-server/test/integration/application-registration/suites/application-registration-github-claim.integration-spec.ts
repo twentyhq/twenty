@@ -5,8 +5,11 @@ import { http, HttpResponse } from 'msw';
 import request from 'supertest';
 import { type DataSource } from 'typeorm';
 
+import { JwtTokenTypeEnum } from 'src/engine/core-modules/auth/types/jwt-token-type.enum';
+import { type JwtWrapperService } from 'src/engine/core-modules/jwt/services/jwt-wrapper.service';
 import { type TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
+import { USER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-users.util';
 
 import { buildAppleWorkspaceOrigin } from 'test/integration/graphql/utils/build-apple-workspace-origin.util';
 import { buildSignedInBrowserHeaders } from 'test/integration/metadata/suites/connection-provider/utils/build-signed-in-browser-headers.util';
@@ -320,6 +323,39 @@ describe('Application registration GitHub claim (integration)', () => {
       code: 'github-code',
       state,
     });
+    await expect(
+      readOwnerWorkspaceId(dataSource, registrationId),
+    ).resolves.toBeNull();
+  });
+
+  it('refuses to finish a claim for a workspace that no longer exists', async () => {
+    const registrationId = await insertClaimableRegistration(
+      dataSource,
+      `@${PUBLISHER_ORG}/missing-workspace`,
+    );
+
+    const state = await getAppProviderByClassName<JwtWrapperService>(
+      'JwtWrapperService',
+    ).signAsyncOrThrow(
+      {
+        sub: registrationId,
+        type: JwtTokenTypeEnum.APPLICATION_REGISTRATION_GITHUB_CLAIM_STATE,
+        applicationRegistrationId: registrationId,
+        workspaceId: crypto.randomUUID(),
+        userId: USER_DATA_SEED_IDS.JANE,
+      },
+      { expiresIn: '15m' },
+    );
+
+    const response = await callback({
+      query: { code: 'github-code', state },
+      headers: await buildBrowserHeaders(),
+    });
+
+    expect(response.status).toBe(302);
+    expect(
+      new URL(response.headers.location).searchParams.get('errorMessage'),
+    ).toContain('Workspace not found');
     await expect(
       readOwnerWorkspaceId(dataSource, registrationId),
     ).resolves.toBeNull();

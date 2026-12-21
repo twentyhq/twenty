@@ -57,18 +57,21 @@ export class ApplicationRegistrationClaimController {
         );
       }
 
+      if (!isDefined(workspace)) {
+        throw new Error('Workspace not found');
+      }
+
       const isSignedIn = await this.userSessionService.isBrowserSignedInAs({
         request,
         userId: statePayload.userId,
       });
 
       if (!isSignedIn) {
-        const workspaceHostCallbackUrl = isDefined(workspace)
-          ? this.workspaceDomainsService.findWorkspaceHostUrl({
-              request,
-              workspace,
-            })
-          : null;
+        const workspaceHostCallbackUrl =
+          this.workspaceDomainsService.findWorkspaceHostUrl({
+            request,
+            workspace,
+          });
 
         if (isDefined(workspaceHostCallbackUrl)) {
           return res.redirect(workspaceHostCallbackUrl);
@@ -84,10 +87,6 @@ export class ApplicationRegistrationClaimController {
         statePayload,
         code,
       });
-
-      if (workspace === null) {
-        throw new Error('Workspace not found');
-      }
 
       const url = this.workspaceDomainsService.buildWorkspaceURL({
         workspace,
