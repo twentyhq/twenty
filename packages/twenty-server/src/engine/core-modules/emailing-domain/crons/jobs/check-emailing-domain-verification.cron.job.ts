@@ -3,6 +3,7 @@ import { Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
 import { isNonEmptyString } from '@sniptt/guards';
+import { type CustomHostnameListResponse } from 'cloudflare/resources/custom-hostnames/custom-hostnames';
 import { Not, Repository } from 'typeorm';
 
 import { DnsManagerService } from 'src/engine/core-modules/dns-manager/services/dns-manager.service';
@@ -16,6 +17,7 @@ import { EmailingDomainEntity } from 'src/engine/core-modules/emailing-domain/em
 import { EmailingDomainService } from 'src/engine/core-modules/emailing-domain/services/emailing-domain.service';
 import { UnsubscribeHostnameService } from 'src/engine/core-modules/emailing-domain/services/unsubscribe-hostname.service';
 import { type UnsubscribeHostnameSweepPlan } from 'src/engine/core-modules/emailing-domain/types/unsubscribe-hostname-sweep-plan.type';
+import { pickUnsubscribeCustomHostname } from 'src/engine/core-modules/emailing-domain/utils/pick-unsubscribe-custom-hostname.util';
 import { selectUnsubscribeHostnamesToRepair } from 'src/engine/core-modules/emailing-domain/utils/select-unsubscribe-hostnames-to-repair.util';
 import { Process } from 'src/engine/core-modules/message-queue/decorators/process.decorator';
 import { Processor } from 'src/engine/core-modules/message-queue/decorators/processor.decorator';
@@ -102,14 +104,17 @@ export class CheckEmailingDomainVerificationCronJob {
       return;
     }
 
-    const customHostnames = await this.dnsManagerService.listHostnames();
+    const customHostnamesByHostname = new Map<
+      string,
+      CustomHostnameListResponse[]
+    >();
 
-    const customHostnameByHostname = new Map(
-      customHostnames.map((customHostname) => [
-        customHostname.hostname,
+    for (const customHostname of await this.dnsManagerService.listHostnames()) {
+      customHostnamesByHostname.set(customHostname.hostname, [
+        ...(customHostnamesByHostname.get(customHostname.hostname) ?? []),
         customHostname,
-      ]),
-    );
+      ]);
+    }
 
     const sweepHour = Math.floor(Date.now() / (60 * 60 * 1000));
 
@@ -126,8 +131,10 @@ export class CheckEmailingDomainVerificationCronJob {
         continue;
       }
 
-      const customHostname = customHostnameByHostname.get(
-        this.unsubscribeHostnameService.getHostname(emailingDomain),
+      const customHostname = pickUnsubscribeCustomHostname(
+        customHostnamesByHostname.get(
+          this.unsubscribeHostnameService.getHostname(emailingDomain),
+        ) ?? [],
       );
 
       await this.unsubscribeHostnameService

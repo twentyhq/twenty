@@ -1,1 +1,5 @@
-export type UnsubscribeHostnameRepair = 'NONE' | 'CREATE' | 'RESTART';
+export type UnsubscribeHostnameRepair =
+  | 'NONE'
+  | 'CREATE'
+  | 'RESTART'
+  | 'RECREATE';

@@ -14,16 +14,19 @@ describe('computeUnsubscribeHostnameReconciliation', () => {
     ).toEqual({ status: UnsubscribeHostnameStatus.PENDING, repair: 'RESTART' });
   });
 
-  it('should restart a hostname the provider deleted after its certificate timed out', () => {
+  it('should recreate a hostname the provider deleted after its certificate timed out', () => {
     expect(
       computeUnsubscribeHostnameReconciliation({
         customHostname: {
           status: 'deleted',
           ssl: { status: 'validation_timed_out' },
         },
-        previousStatus: UnsubscribeHostnameStatus.PENDING,
+        previousStatus: UnsubscribeHostnameStatus.ACTIVE,
       }),
-    ).toEqual({ status: UnsubscribeHostnameStatus.PENDING, repair: 'RESTART' });
+    ).toEqual({
+      status: UnsubscribeHostnameStatus.PENDING,
+      repair: 'RECREATE',
+    });
   });
 
   it('should register a hostname the provider does not know', () => {
@@ -97,13 +100,50 @@ describe('computeUnsubscribeHostnameReconciliation', () => {
           ssl: {
             status: 'pending_validation',
             validation_errors: [
-              { message: 'CAA record prevents issuance for this hostname' },
+              {
+                message:
+                  'CAA records block issuance. Please remove all CAA records or add records for this authority.',
+              },
             ],
           },
         },
         previousStatus: UnsubscribeHostnameStatus.PENDING,
       }),
     ).toEqual({ status: UnsubscribeHostnameStatus.FAILED, repair: 'RESTART' });
+  });
+
+  it('should wait while the certificate authority rate limits a hostname still being validated', () => {
+    expect(
+      computeUnsubscribeHostnameReconciliation({
+        customHostname: {
+          status: 'pending',
+          ssl: {
+            status: 'pending_validation',
+            validation_errors: [
+              { message: 'The authority has rate limited these domains.' },
+            ],
+          },
+        },
+        previousStatus: UnsubscribeHostnameStatus.PENDING,
+      }),
+    ).toEqual({ status: UnsubscribeHostnameStatus.PENDING, repair: 'NONE' });
+  });
+
+  it('should restart a hostname the provider gave up on despite a stale rate limit error', () => {
+    expect(
+      computeUnsubscribeHostnameReconciliation({
+        customHostname: {
+          status: 'moved',
+          ssl: {
+            status: 'pending_validation',
+            validation_errors: [
+              { message: 'The authority has rate limited these domains.' },
+            ],
+          },
+        },
+        previousStatus: UnsubscribeHostnameStatus.PENDING,
+      }),
+    ).toEqual({ status: UnsubscribeHostnameStatus.PENDING, repair: 'RESTART' });
   });
 
   it('should ignore a stale CAA error once the certificate is active', () => {

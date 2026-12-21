@@ -15,6 +15,7 @@ import {
   DnsManagerException,
   DnsManagerExceptionCode,
 } from 'src/engine/core-modules/dns-manager/exceptions/dns-manager.exception';
+import { isDeletedCustomHostname } from 'src/engine/core-modules/dns-manager/utils/is-deleted-custom-hostname.util';
 import { dnsManagerValidator } from 'src/engine/core-modules/dns-manager/validator/dns-manager.validate';
 import { DomainServerConfigService } from 'src/engine/core-modules/domain/domain-server-config/services/domain-server-config.service';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
@@ -64,6 +65,12 @@ export class DnsManagerService {
       );
     }
 
+    return this.createHostname(customDomain, options);
+  }
+
+  async createHostname(customDomain: string, options?: DnsManagerOptions) {
+    dnsManagerValidator.isCloudflareInstanceDefined(this.cloudflareClient);
+
     try {
       return await this.cloudflareClient.customHostnames.create({
         zone_id: this.getZoneId(options),
@@ -99,10 +106,10 @@ export class DnsManagerService {
     return customHostnames;
   }
 
-  async findHostname(
+  async findHostnames(
     hostname: string,
     options?: DnsManagerOptions,
-  ): Promise<CustomHostnameListResponse | undefined> {
+  ): Promise<CustomHostnameListResponse[]> {
     dnsManagerValidator.isCloudflareInstanceDefined(this.cloudflareClient);
 
     const customHostnames = await this.cloudflareClient.customHostnames.list({
@@ -110,7 +117,7 @@ export class DnsManagerService {
       hostname,
     });
 
-    return customHostnames.result.find(
+    return customHostnames.result.filter(
       (customHostname) => customHostname.hostname === hostname,
     );
   }
@@ -313,6 +320,14 @@ export class DnsManagerService {
 
     if (customHostnames.result.length === 1) {
       return customHostnames.result[0];
+    }
+
+    const liveCustomHostnames = customHostnames.result.filter(
+      (customHostname) => !isDeletedCustomHostname(customHostname),
+    );
+
+    if (liveCustomHostnames.length === 1) {
+      return liveCustomHostnames[0];
     }
 
     const hostnameCount = customHostnames.result.length;

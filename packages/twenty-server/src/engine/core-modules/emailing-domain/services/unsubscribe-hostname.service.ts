@@ -11,16 +11,20 @@ import {
   DnsManagerException,
   DnsManagerExceptionCode,
 } from 'src/engine/core-modules/dns-manager/exceptions/dns-manager.exception';
+import { isCloudflareConflictError } from 'src/engine/core-modules/dns-manager/utils/is-cloudflare-conflict-error.util';
 import { isCloudflareNotFoundError } from 'src/engine/core-modules/dns-manager/utils/is-cloudflare-not-found-error.util';
+import { isDeletedCustomHostname } from 'src/engine/core-modules/dns-manager/utils/is-deleted-custom-hostname.util';
 import { RECIPIENT_LINKS_HOSTNAME_PREFIX } from 'src/engine/core-modules/emailing-domain/constants/recipient-links-hostname-prefix.constant';
 import { UnsubscribeHostnameStatus } from 'src/engine/core-modules/emailing-domain/drivers/types/unsubscribe-hostname-status.type';
 import { type VerificationRecord } from 'src/engine/core-modules/emailing-domain/drivers/types/verifications-record.type';
 import { EmailingDomainEntity } from 'src/engine/core-modules/emailing-domain/emailing-domain.entity';
 import { type UnsubscribeHostnameReconciliation } from 'src/engine/core-modules/emailing-domain/types/unsubscribe-hostname-reconciliation.type';
+import { type UnsubscribeHostnameRepair } from 'src/engine/core-modules/emailing-domain/types/unsubscribe-hostname-repair.type';
 import { areCnameRecordsPublished } from 'src/engine/core-modules/emailing-domain/utils/are-cname-records-published.util';
 import { computeUnsubscribeHostnameReconciliation } from 'src/engine/core-modules/emailing-domain/utils/compute-unsubscribe-hostname-reconciliation.util';
 import { getUnsubscribeHostnameRepairCondition } from 'src/engine/core-modules/emailing-domain/utils/get-unsubscribe-hostname-repair-condition.util';
 import { getRegisteredUnsubscribeHostnames } from 'src/engine/core-modules/emailing-domain/utils/get-registered-unsubscribe-hostnames.util';
+import { pickUnsubscribeCustomHostname } from 'src/engine/core-modules/emailing-domain/utils/pick-unsubscribe-custom-hostname.util';
 import { ExceptionHandlerService } from 'src/engine/core-modules/exception-handler/exception-handler.service';
 import { DnsManagerService } from 'src/engine/core-modules/dns-manager/services/dns-manager.service';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
@@ -124,6 +128,7 @@ export class UnsubscribeHostnameService {
       hostname,
       customHostnameId:
         customHostname?.id ?? emailingDomain.unsubscribeHostnameId,
+      repair: reconciliation.repair,
     });
 
     await this.emailingDomainRepository.update(
@@ -133,16 +138,20 @@ export class UnsubscribeHostnameService {
     );
   }
 
-  // Cloudflare can drop a hostname while we still hold its id, and a deleted
-  // one can still block registering the same name, so fall back step by step.
   private async repairHostname({
     hostname,
     customHostnameId,
+    repair,
   }: {
     hostname: string;
     customHostnameId: string | null | undefined;
+    repair: UnsubscribeHostnameRepair;
   }): Promise<string> {
-    if (isNonEmptyString(customHostnameId)) {
+    if (!isNonEmptyString(customHostnameId)) {
+      return this.registerOrAdoptHostname(hostname);
+    }
+
+    if (repair === 'RESTART') {
       try {
         await this.dnsManagerService.restartHostnameValidation(
           customHostnameId,
@@ -150,19 +159,16 @@ export class UnsubscribeHostnameService {
 
         return customHostnameId;
       } catch (error) {
-        if (!isCloudflareNotFoundError(error)) {
+        if (
+          !isCloudflareNotFoundError(error) &&
+          !isCloudflareConflictError(error)
+        ) {
           throw error;
         }
       }
-
-      await this.dnsManagerService
-        .deleteHostname(customHostnameId)
-        .catch((error) => {
-          if (!isCloudflareNotFoundError(error)) {
-            throw error;
-          }
-        });
     }
+
+    await this.deleteHostnameIfPresent(customHostnameId);
 
     return this.registerOrAdoptHostname(hostname);
   }
@@ -170,7 +176,7 @@ export class UnsubscribeHostnameService {
   private async registerOrAdoptHostname(hostname: string): Promise<string> {
     try {
       const createdHostname =
-        await this.dnsManagerService.registerHostname(hostname);
+        await this.dnsManagerService.createHostname(hostname);
 
       return createdHostname.id;
     } catch (error) {
@@ -180,20 +186,43 @@ export class UnsubscribeHostnameService {
       ) {
         throw error;
       }
+    }
 
-      const existingHostnameId =
-        await this.dnsManagerService.getHostnameId(hostname);
+    const customHostnames =
+      await this.dnsManagerService.findHostnames(hostname);
 
-      if (!isNonEmptyString(existingHostnameId)) {
-        throw error;
-      }
+    const liveCustomHostname = customHostnames.find(
+      (customHostname) => !isDeletedCustomHostname(customHostname),
+    );
 
+    if (isDefined(liveCustomHostname)) {
       await this.dnsManagerService.restartHostnameValidation(
-        existingHostnameId,
+        liveCustomHostname.id,
       );
 
-      return existingHostnameId;
+      return liveCustomHostname.id;
     }
+
+    for (const customHostname of customHostnames) {
+      await this.deleteHostnameIfPresent(customHostname.id);
+    }
+
+    const createdHostname =
+      await this.dnsManagerService.createHostname(hostname);
+
+    return createdHostname.id;
+  }
+
+  private async deleteHostnameIfPresent(
+    customHostnameId: string,
+  ): Promise<void> {
+    await this.dnsManagerService
+      .deleteHostname(customHostnameId)
+      .catch((error) => {
+        if (!isCloudflareNotFoundError(error)) {
+          throw error;
+        }
+      });
   }
 
   private async areCnameRecordsPublished(
@@ -296,8 +325,10 @@ export class UnsubscribeHostnameService {
         return;
       }
 
-      const customHostname = await this.dnsManagerService.findHostname(
-        this.getHostname(emailingDomain),
+      const customHostname = pickUnsubscribeCustomHostname(
+        await this.dnsManagerService.findHostnames(
+          this.getHostname(emailingDomain),
+        ),
       );
 
       const reconciliation = await this.planReconciliation({

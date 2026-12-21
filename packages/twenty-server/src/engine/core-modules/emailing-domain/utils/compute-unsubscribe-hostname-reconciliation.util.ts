@@ -8,11 +8,16 @@ type CustomHostname = Pick<CustomHostnameListResponse, 'status' | 'ssl'>;
 
 const getHostnameState = (
   status: CustomHostname['status'],
-): 'SERVING' | 'BLOCKED' | 'NOT_SERVING' => {
+): 'SERVING' | 'VALIDATING' | 'BLOCKED' | 'DELETED' | 'NOT_SERVING' => {
   switch (status) {
     case 'active':
     case 'active_redeploying':
       return 'SERVING';
+    case 'pending':
+      return 'VALIDATING';
+    case 'deleted':
+    case 'pending_deletion':
+      return 'DELETED';
     case 'blocked':
     case 'pending_blocked':
     case 'test_blocked':
@@ -43,9 +48,9 @@ const getCertificateState = (
   }
 };
 
-const isBlockedByCertificateAuthority = (ssl: CustomHostname['ssl']) =>
+const hasValidationError = (ssl: CustomHostname['ssl'], text: string) =>
   (ssl.validation_errors ?? []).some((validationError) =>
-    validationError.message?.toLowerCase().includes('caa'),
+    validationError.message?.toLowerCase().includes(text),
   );
 
 export const computeUnsubscribeHostnameReconciliation = ({
@@ -60,6 +65,11 @@ export const computeUnsubscribeHostnameReconciliation = ({
   }
 
   const hostnameState = getHostnameState(customHostname.status);
+
+  // A deleted hostname can never come back, and it stops the name being registered again.
+  if (hostnameState === 'DELETED') {
+    return { status: UnsubscribeHostnameStatus.PENDING, repair: 'RECREATE' };
+  }
 
   if (hostnameState === 'BLOCKED') {
     return { status: UnsubscribeHostnameStatus.FAILED, repair: 'RESTART' };
@@ -80,9 +90,18 @@ export const computeUnsubscribeHostnameReconciliation = ({
     return { status: UnsubscribeHostnameStatus.ACTIVE, repair: 'NONE' };
   }
 
-  if (isBlockedByCertificateAuthority(customHostname.ssl)) {
-    return { status: UnsubscribeHostnameStatus.FAILED, repair: 'RESTART' };
-  }
+  const status = hasValidationError(customHostname.ssl, 'caa')
+    ? UnsubscribeHostnameStatus.FAILED
+    : UnsubscribeHostnameStatus.PENDING;
 
-  return { status: UnsubscribeHostnameStatus.PENDING, repair: 'RESTART' };
+  // Cloudflare keeps retrying on its own, and each restart extends the authority's rate limit.
+  const isWaitingForCertificateAuthority =
+    (hostnameState === 'SERVING' || hostnameState === 'VALIDATING') &&
+    certificateState === 'RENEWING' &&
+    hasValidationError(customHostname.ssl, 'rate limited');
+
+  return {
+    status,
+    repair: isWaitingForCertificateAuthority ? 'NONE' : 'RESTART',
+  };
 };
