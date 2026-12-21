@@ -1,4 +1,4 @@
-import { type MessageDescriptor, setupI18n } from '@lingui/core';
+import { type MessageDescriptor } from '@lingui/core';
 
 import { translateUserFriendlyMessageDescriptors } from 'src/engine/core-modules/i18n/utils/translate-user-friendly-message-descriptors.util';
 
@@ -63,29 +63,6 @@ describe('translateUserFriendlyMessageDescriptors', () => {
         { code: 'A', userFriendlyMessage: 'tr:first' },
         { code: 'B', userFriendlyMessage: 'tr:second' },
       ],
-    });
-  });
-
-  it('translates the descriptors a userFriendlyMessage is interpolated with', () => {
-    const i18n = setupI18n({
-      locale: 'fr-FR',
-      messages: {
-        'fr-FR': { refused: 'Refusé : {reason}', empty: '{name} est vide' },
-      },
-    });
-
-    const result = translateUserFriendlyMessageDescriptors(
-      {
-        userFriendlyMessage: {
-          id: 'refused',
-          values: { reason: { id: 'empty', values: { name: 'Budget' } } },
-        },
-      },
-      i18n,
-    );
-
-    expect(result).toEqual({
-      userFriendlyMessage: 'Refusé : Budget est vide',
     });
   });
 

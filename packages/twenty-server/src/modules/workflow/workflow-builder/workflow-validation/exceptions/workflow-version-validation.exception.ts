@@ -13,21 +13,14 @@ export enum WorkflowVersionValidationExceptionCode {
 // More would bury the first thing to fix; the full list stays in the logged message
 const MAX_ISSUES_SHOWN_TO_USER = 3;
 
-const describeIssuesForUser = (
-  issues: WorkflowValidationIssue[],
-): MessageDescriptor => {
-  const reasons = issues
+const describeIssuesForUser = (issues: WorkflowValidationIssue[]): string => {
+  const shown = issues
     .slice(0, MAX_ISSUES_SHOWN_TO_USER)
-    .map(({ message, userFriendlyMessage }) => userFriendlyMessage ?? message);
-  const joinedReasons = reasons.map((_, index) => `{${index}}`).join('; ');
-  const remaining = issues.length - reasons.length;
+    .map((issue) => issue.message)
+    .join('; ');
+  const remaining = issues.length - MAX_ISSUES_SHOWN_TO_USER;
 
-  return remaining > 0
-    ? {
-        id: `${joinedReasons} {more}`,
-        values: { ...reasons, more: msg`(+${remaining} more)` },
-      }
-    : { id: joinedReasons, values: { ...reasons } };
+  return remaining > 0 ? `${shown} (+${remaining} more)` : shown;
 };
 
 // Reasons are interpolated: "malformed" alone leaves someone hunting a field across every step
@@ -39,18 +32,9 @@ const getWorkflowVersionValidationExceptionUserFriendlyMessage = (
 
   switch (code) {
     case WorkflowVersionValidationExceptionCode.MALFORMED_WORKFLOW_VERSION:
-      return {
-        ...msg({ message: 'This workflow version cannot be saved. {reasons}' }),
-        values: { reasons },
-      };
+      return msg`This workflow version cannot be saved. ${reasons}`;
     case WorkflowVersionValidationExceptionCode.NON_ACTIVABLE_WORKFLOW_VERSION:
-      return {
-        ...msg({
-          message:
-            'This workflow version is not ready to be activated. {reasons}',
-        }),
-        values: { reasons },
-      };
+      return msg`This workflow version is not ready to be activated. ${reasons}`;
     default:
       assertUnreachable(code);
   }
@@ -73,6 +57,7 @@ export class WorkflowVersionValidationException extends CustomException<Workflow
 
     super(`${summary}: ${describeIssues(issues)}`, code, {
       userFriendlyMessage:
+        issues[0]?.userFriendlyMessage ??
         getWorkflowVersionValidationExceptionUserFriendlyMessage(code, issues),
     });
 
