@@ -34,20 +34,6 @@
   }
 }
 
-/* A page changes layout between a pane and the full page, so cross-fading
-   the two snapshots ghosts: only the full page layout is shown while it slides in. */
-:root:active-view-transition-type(expand-second-pane) {
-  &::view-transition-old(second-pane) {
-    animation: none;
-    opacity: 0;
-  }
-
-  &::view-transition-new(second-pane) {
-    animation: none;
-    mix-blend-mode: normal;
-  }
-}
-
 ::view-transition-group(.first-pane) {
   --pane-offset: -100%;
 }

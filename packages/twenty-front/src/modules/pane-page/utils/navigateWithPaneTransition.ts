@@ -10,7 +10,6 @@ import { getPaneTransitionType } from '@/pane-page/utils/getPaneTransitionType';
 import { slidePromotedPane } from '@/pane-page/utils/slidePromotedPane';
 
 const PROMOTE_SECOND_PANE = 'promote-second-pane';
-const EXPAND_SECOND_PANE = 'expand-second-pane';
 
 export const navigateWithPaneTransition = async ({
   store,
@@ -45,13 +44,6 @@ export const navigateWithPaneTransition = async ({
 
       if (paneTransitionType === 'promote') {
         transition.types.add(PROMOTE_SECOND_PANE);
-      }
-
-      if (
-        paneTransitionType === 'promote' &&
-        !isDefined(pendingNavigation?.destinationPanePageIds.second)
-      ) {
-        transition.types.add(EXPAND_SECOND_PANE);
       }
 
       return flushSync(navigate);
