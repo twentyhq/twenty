@@ -18,7 +18,7 @@ export const fromConditionalAvailabilityExpressionToNodeOrThrow = ({
 }: {
   expression: string | undefined;
   metadataName: ConditionalEvaluationMetadataName;
-  fields?: ExpressionFieldDescriptor[];
+  fields: ExpressionFieldDescriptor[] | undefined;
   entityLabel: string;
 }): ConditionalEvaluationNode | null => {
   const parseResult = parseConditionalEvaluationExpression({

@@ -34,6 +34,7 @@ export const fromNavigationMenuItemManifestToUniversalFlatNavigationMenuItem =
         fromConditionalAvailabilityExpressionToNodeOrThrow({
           expression: navigationMenuItemManifest.conditionalAvailability,
           metadataName: 'navigationMenuItem',
+          fields: undefined,
           entityLabel:
             navigationMenuItemManifest.name ??
             navigationMenuItemManifest.universalIdentifier,

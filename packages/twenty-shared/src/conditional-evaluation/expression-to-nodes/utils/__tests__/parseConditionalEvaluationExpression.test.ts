@@ -271,6 +271,8 @@ describe('parseConditionalEvaluationExpression', () => {
       ['currentRecord.stag', 'UNKNOWN_FIELD'],
       ['currentRecord.amount.amuntMicros', 'UNKNOWN_SUBFIELD'],
       ['currentRecord.people.city', 'NOT_A_TO_ONE_RELATION'],
+      ['currentRecord.previous.stage', 'UNKNOWN_FIELD'],
+      ['currentRecord.now', 'UNKNOWN_FIELD'],
     ])('should refuse %p', (path, errorCode) => {
       expect(parseRecordRule(`${path} == "x"`)).toMatchObject({
         isValid: false,

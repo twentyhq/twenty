@@ -1,4 +1,6 @@
 import { type ConditionalEvaluationNode } from '@/conditional-evaluation/common/types/ConditionalEvaluationNode';
+import { EXPRESSION_NOW_VARIABLE_NAME } from '@/constants/ExpressionNowVariableName';
+import { EXPRESSION_PREVIOUS_VARIABLE_NAME } from '@/constants/ExpressionPreviousVariableName';
 import { CONDITIONAL_EVALUATION_CURRENT_RECORD_VARIABLE_NAME } from '@/conditional-evaluation/expression-to-nodes/constants/ConditionalEvaluationCurrentRecordVariableName';
 import { type ConditionalEvaluationParseResult } from '@/conditional-evaluation/expression-to-nodes/types/ConditionalEvaluationParseResult';
 import { listConditionalEvaluationNodes } from '@/conditional-evaluation/validate/utils/listConditionalEvaluationNodes';
@@ -25,6 +27,20 @@ export const findConditionalEvaluationCurrentRecordPathError = ({
       fieldPath.length === 0
     ) {
       continue;
+    }
+
+    const [fieldName] = fieldPath;
+
+    if (
+      fieldName === EXPRESSION_NOW_VARIABLE_NAME ||
+      fieldName === EXPRESSION_PREVIOUS_VARIABLE_NAME
+    ) {
+      return {
+        isValid: false,
+        errorMessage: `Unknown field "${fieldName}"`,
+        errorCode: 'UNKNOWN_FIELD',
+        errorParams: { fieldName },
+      };
     }
 
     const resolution = resolveExpressionIdentifierPath({
