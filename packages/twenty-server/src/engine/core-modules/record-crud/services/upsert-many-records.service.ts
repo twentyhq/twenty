@@ -2,21 +2,21 @@ import { Injectable, Logger } from '@nestjs/common';
 
 import { isDefined } from 'twenty-shared/utils';
 
-import { type LabelMatchOnUpsert } from 'src/engine/api/common/common-query-runners/common-create-many-query-runner/types/label-match-on-upsert.type';
-import { type ExistingRecordPreservedOnUpsert } from 'src/engine/api/common/common-query-runners/common-create-many-query-runner/types/existing-record-preserved-on-upsert.type';
 import { CommonCreateManyQueryRunnerService } from 'src/engine/api/common/common-query-runners/common-create-many-query-runner/common-create-many-query-runner.service';
+import { type ExistingRecordPreservedOnUpsert } from 'src/engine/api/common/common-query-runners/common-create-many-query-runner/types/existing-record-preserved-on-upsert.type';
 import {
   RecordCrudException,
   RecordCrudExceptionCode,
 } from 'src/engine/core-modules/record-crud/exceptions/record-crud.exception';
 import { CommonApiContextBuilderService } from 'src/engine/core-modules/record-crud/services/common-api-context-builder.service';
 import { type UpsertManyRecordsParams } from 'src/engine/core-modules/record-crud/types/upsert-many-records-params.type';
-import { isFreshlyCreatedRecord } from 'src/engine/core-modules/record-crud/utils/is-freshly-created-record.util';
 import { buildLabelMatchOnUpsert } from 'src/engine/core-modules/record-crud/utils/build-label-match-on-upsert.util';
+import { buildUpsertManyRecordsMessage } from 'src/engine/core-modules/record-crud/utils/build-upsert-many-records-message.util';
 import { getRecordDisplayName } from 'src/engine/core-modules/record-crud/utils/get-record-display-name.util';
+import { isFreshlyCreatedRecord } from 'src/engine/core-modules/record-crud/utils/is-freshly-created-record.util';
 import { removeUndefinedFromRecord } from 'src/engine/core-modules/record-crud/utils/remove-undefined-from-record.util';
-import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
+import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { canObjectBeManagedByAutomation } from 'twenty-shared/workflow';
 
 @Injectable()
@@ -71,12 +71,11 @@ export class UpsertManyRecordsService {
           },
         );
 
-      const labelMatchOnUpsert: LabelMatchOnUpsert | undefined =
-        buildLabelMatchOnUpsert({
-          flatObjectMetadata,
-          flatFieldMetadataMaps,
-          flatSearchFieldMetadataMaps,
-        });
+      const labelMatchOnUpsert = buildLabelMatchOnUpsert({
+        flatObjectMetadata,
+        flatFieldMetadataMaps,
+        flatSearchFieldMetadataMaps,
+      });
 
       const { results: upsertedRecords } =
         await this.commonCreateManyRunner.execute(
@@ -114,33 +113,19 @@ export class UpsertManyRecordsService {
       const ambiguousLabels = labelMatchOnUpsert?.ambiguousLabels ?? [];
       const repeatedLabels = labelMatchOnUpsert?.repeatedLabels ?? [];
 
-      const message = [
-        `Upserted ${upsertedRecords.length} records in ${objectName} (created: ${createdCount}, updated: ${updatedCount})`,
-        ...(unchangedCount > 0
-          ? [`${unchangedCount} rows already matched existing records exactly`]
-          : []),
-        ...(skippedExistingRecords.length > 0
-          ? [
-              `${skippedExistingRecords.length} rows were NOT written because they would change values of existing records; ask the user before sending them again with updateExisting: true`,
-            ]
-          : []),
-        ...(ambiguousLabels.length > 0
-          ? [
-              `${ambiguousLabels.length} rows were NOT written because several existing records share their name (${ambiguousLabels.join(', ')}); ask the user which one is meant`,
-            ]
-          : []),
-        ...(repeatedLabels.length > 0
-          ? [
-              `${repeatedLabels.length} rows repeated the name of an earlier row and were not written again`,
-            ]
-          : []),
-      ].join('. ');
+      const upsertedRecordsMessage = `Upserted ${upsertedRecords.length} records in ${objectName} (created: ${createdCount}, updated: ${updatedCount})`;
 
-      this.logger.log(message);
+      this.logger.log(upsertedRecordsMessage);
 
       return {
         success: true,
-        message,
+        message: buildUpsertManyRecordsMessage({
+          upsertedRecordsMessage,
+          unchangedCount,
+          skippedExistingCount: skippedExistingRecords.length,
+          ambiguousLabels,
+          repeatedLabelsCount: repeatedLabels.length,
+        }),
         result: {
           records: params.slimResponse
             ? upsertedRecords.map((record) => ({

@@ -34,7 +34,6 @@ import { buildColumnsToReturn } from 'src/engine/api/common/utils/build-columns-
 import { buildColumnsToSelect } from 'src/engine/api/common/utils/build-columns-to-select';
 import { assertIsValidUuid } from 'src/engine/api/graphql/workspace-query-runner/utils/assert-is-valid-uuid.util';
 import { getAllSelectableColumnNames } from 'src/engine/api/utils/get-all-selectable-column-names.util';
-import { type LabelMatchOnUpsert } from 'src/engine/api/common/common-query-runners/common-create-many-query-runner/types/label-match-on-upsert.type';
 import { buildRecordLabelMatchCondition } from 'src/engine/api/common/common-query-runners/common-create-many-query-runner/utils/build-record-label-match-condition.util';
 import { getRecordLabelToMatch } from 'src/engine/api/common/common-query-runners/common-create-many-query-runner/utils/get-record-label-to-match.util';
 import { matchRecordsToInsertByLabel } from 'src/engine/api/common/common-query-runners/common-create-many-query-runner/utils/match-records-to-insert-by-label.util';
@@ -333,32 +332,18 @@ export class CommonCreateManyQueryRunnerService extends CommonRecordQueryRunnerS
       existingRecords,
     );
 
-    const { labelMatchOnUpsert } = queryRunnerContext;
-    const existingRecordsWithSameLabel = isDefined(labelMatchOnUpsert)
-      ? await this.findLiveRecordsWithSameLabel({
-          repository,
-          permissionsPrincipals: queryRunnerContext.permissionsPrincipals,
-          flatObjectMetadata,
-          flatFieldMetadataMaps,
-          recordsToInsert: categorizedRecords.recordsToInsert,
-          labelFieldName: labelMatchOnUpsert.labelFieldName,
-          searchVectorFieldName: labelMatchOnUpsert.searchVectorFieldName,
-          conflictingFieldGroups,
-        })
-      : [];
-    const { recordsToInsert, recordsMatchedByLabel } = isDefined(
-      labelMatchOnUpsert,
-    )
-      ? this.matchRecordsToInsertByLabel({
-          labelMatchOnUpsert,
-          recordsToInsert: categorizedRecords.recordsToInsert,
-          conflictingFieldGroups,
-          existingRecordsWithSameLabel,
-        })
-      : {
-          recordsToInsert: categorizedRecords.recordsToInsert,
-          recordsMatchedByLabel: [],
-        };
+    const {
+      recordsToInsert,
+      recordsMatchedByLabel,
+      existingRecordsWithSameLabel,
+    } = await this.matchRecordsToInsertByLabel({
+      repository,
+      flatObjectMetadata,
+      flatFieldMetadataMaps,
+      recordsToInsert: categorizedRecords.recordsToInsert,
+      conflictingFieldGroups,
+      queryRunnerContext,
+    });
 
     const { recordsToUpdate, preservedExistingRecords } =
       preserveExistingRecordsMatchedWithoutId({
@@ -455,21 +440,53 @@ export class CommonCreateManyQueryRunnerService extends CommonRecordQueryRunnerS
     });
   }
 
-  private matchRecordsToInsertByLabel({
-    labelMatchOnUpsert,
+  private async matchRecordsToInsertByLabel({
+    repository,
+    flatObjectMetadata,
+    flatFieldMetadataMaps,
     recordsToInsert,
     conflictingFieldGroups,
-    existingRecordsWithSameLabel,
+    queryRunnerContext,
   }: {
-    labelMatchOnUpsert: LabelMatchOnUpsert;
+    repository: WorkspaceRepository<ObjectLiteral>;
+    flatObjectMetadata: FlatObjectMetadata;
+    flatFieldMetadataMaps: FlatEntityMaps<OrmFlatFieldMetadata>;
     recordsToInsert: Partial<ObjectRecord>[];
     conflictingFieldGroups: ConflictingFieldGroup[];
+    queryRunnerContext: CommonExtendedQueryRunnerContext;
+  }): Promise<{
+    recordsToInsert: Partial<ObjectRecord>[];
+    recordsMatchedByLabel: PartialObjectRecordWithId[];
     existingRecordsWithSameLabel: PartialObjectRecordWithId[];
-  }) {
+  }> {
+    const { labelMatchOnUpsert, permissionsPrincipals } = queryRunnerContext;
+
+    if (!isDefined(labelMatchOnUpsert)) {
+      return {
+        recordsToInsert,
+        recordsMatchedByLabel: [],
+        existingRecordsWithSameLabel: [],
+      };
+    }
+
+    const { labelFieldName, searchVectorFieldName } = labelMatchOnUpsert;
+
+    const existingRecordsWithSameLabel =
+      await this.findLiveRecordsWithSameLabel({
+        repository,
+        permissionsPrincipals,
+        flatObjectMetadata,
+        flatFieldMetadataMaps,
+        recordsToInsert,
+        labelFieldName,
+        searchVectorFieldName,
+        conflictingFieldGroups,
+      });
+
     const { ambiguousLabels, repeatedLabels, ...matchedByLabel } =
       matchRecordsToInsertByLabel({
         recordsToInsert,
-        labelFieldName: labelMatchOnUpsert.labelFieldName,
+        labelFieldName,
         conflictingFieldGroups,
         existingRecordsWithSameLabel,
       });
@@ -477,7 +494,7 @@ export class CommonCreateManyQueryRunnerService extends CommonRecordQueryRunnerS
     labelMatchOnUpsert.ambiguousLabels.push(...ambiguousLabels);
     labelMatchOnUpsert.repeatedLabels.push(...repeatedLabels);
 
-    return matchedByLabel;
+    return { ...matchedByLabel, existingRecordsWithSameLabel };
   }
 
   private async findLiveRecordsWithSameLabel({

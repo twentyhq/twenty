@@ -6,6 +6,9 @@ import { type PartialObjectRecordWithId } from 'src/engine/api/common/common-que
 
 const IGNORED_INPUT_KEYS = ['id', 'createdBy', 'updatedBy'];
 
+const getTimestamp = (value: unknown): number =>
+  isDate(value) ? value.getTime() : Date.parse(String(value));
+
 const isEmptyValue = (value: unknown): boolean =>
   !isDefined(value) ||
   value === '' ||
@@ -20,10 +23,7 @@ const isInputValueHeldByExistingValue = (
   }
 
   if (isDate(inputValue) || isDate(existingValue)) {
-    return (
-      new Date(inputValue as string | Date).getTime() ===
-      new Date(existingValue as string | Date).getTime()
-    );
+    return getTimestamp(inputValue) === getTimestamp(existingValue);
   }
 
   if (isPlainObject(inputValue)) {
