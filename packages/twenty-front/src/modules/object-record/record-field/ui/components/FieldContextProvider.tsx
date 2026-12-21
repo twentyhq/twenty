@@ -17,7 +17,7 @@ export const FieldContextProvider = ({
   objectNameSingular,
   objectRecordId,
   customUseUpdateOneObjectHook,
-  overridenIsFieldEmpty,
+  overriddenIsFieldEmpty,
   onMouseEnter,
   anchorId,
   showLabel = true,
@@ -34,7 +34,7 @@ export const FieldContextProvider = ({
   objectNameSingular: string;
   objectRecordId: string;
   customUseUpdateOneObjectHook?: RecordUpdateHook;
-  overridenIsFieldEmpty?: boolean;
+  overriddenIsFieldEmpty?: boolean;
   onMouseEnter?: () => void;
   anchorId?: string;
   showLabel?: boolean;
@@ -92,7 +92,7 @@ export const FieldContextProvider = ({
         useUpdateRecord:
           customUseUpdateOneObjectHook ?? useUpdateOneObjectMutation,
         clearable,
-        overridenIsFieldEmpty,
+        overriddenIsFieldEmpty,
         isRecordFieldReadOnly,
         onMouseEnter,
         anchorId,

@@ -58,6 +58,17 @@ planned, a recap with action items offers to prepare the follow-up instead.
 Follow-up actions start off: turn on **Follow-up actions** in the app
 settings, which needs **AI summaries** on, to plan them for the workspace.
 
+Messages are sent by the app, whoever generated the summary, so a member
+without access to AI who clicks **Generate summary** does not hold them up.
+
+Nothing is sent for a meeting that ended more than a day before its summary
+was ready, for example when a summary is generated for an old recording.
+
+Each recap is linked to the people, companies and opportunities of its
+meeting, so it can be found from those records. A recap quotes the summary
+and its action items to the members who have the meeting on a calendar they
+connected, even when their role cannot open call recordings.
+
 ## Calls on record pages
 
 The app provides two record page widgets. Both read the meeting the recording

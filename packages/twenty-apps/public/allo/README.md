@@ -11,6 +11,9 @@
   opportunities they're the point of contact for
 - **New callers added as contacts** when no one in Twenty has their number
 - **Earlier calls filed** on a person as soon as you save their number
+- **Your people saved as Allo contacts**, with their name, job title, phones,
+  emails and company, so Allo shows who is calling, kept up to date when you
+  edit them in Twenty
 - **The last 30 days of calls imported** when you connect, with their
   transcripts and summaries
 - **Recording, transcript and Allo's AI summary** on each recorded call, kept
@@ -20,8 +23,9 @@
 ## Connect Allo
 
 1. In Allo, open **Settings → API** and create a key with the
-   **WEBHOOKS_READ_WRITE** and **CONVERSATIONS_READ** scopes (needs an Admin or
-   Manager role). Allo shows the key only once.
+   **WEBHOOKS_READ_WRITE**, **CONVERSATIONS_READ**, **CRM_READ** and
+   **CRM_WRITE** scopes (needs an Admin or Manager role). Allo shows the key
+   only once.
 2. In Twenty, open **Settings → Apps → Allo**, click **Add connection** in the
    **Overview** tab and paste the key.
 
@@ -38,6 +42,21 @@
   contacts, and a caller with no number on file is first matched by name to the
   one person with that name and no phone. Change both in the **Variables** tab.
 - **No audio over 500 MB.** Longer recordings keep their transcript and summary.
+- **Twenty decides the contact.** Saving a person in Twenty replaces the name,
+  phones and emails of their Allo contact, including one first saved in Allo.
+  A number saved without its country code isn't sent, and a person deleted in
+  Twenty keeps their Allo contact. People already in Twenty are sent when you
+  connect. That first sync, and an edit of more than 50 people or companies at
+  once, reach Allo at about 50 records every 20 seconds. Each contact gets a
+  **Twenty** field with the link to the person in Twenty, added back the next
+  time that person is sent if you delete it in Allo. Allo accounts still on
+  Allo's older contact model don't get the field.
+- **Companies follow their people.** A company is saved in Allo, or matched to
+  the Allo company with the same name, when its first person is sent. Edits
+  to its name or website in Twenty are sent after that. Clearing the website
+  in Twenty leaves the one in Allo.
+- **Leave Allo's own Twenty integration off.** With both on, every call is
+  logged twice.
 - **Allo tags aren't synced.**
 - **Deleted calls stay deleted.** A Call or recording you delete in Twenty is
   not brought back when Allo sends the call again.

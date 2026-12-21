@@ -32,7 +32,7 @@ export const useOpenMorphRelationManyToOneFieldInput = () => {
       recordId: string;
       prefix?: string;
     }) => {
-      const potentielFieldNames = fieldDefinition.metadata.morphRelations.map(
+      const potentialFieldNames = fieldDefinition.metadata.morphRelations.map(
         (morphRelation) => {
           return computeMorphRelationGqlFieldName({
             fieldName: fieldDefinition.metadata.fieldName,
@@ -45,7 +45,7 @@ export const useOpenMorphRelationManyToOneFieldInput = () => {
         },
       );
 
-      const fieldValue = potentielFieldNames
+      const fieldValue = potentialFieldNames
         .map((fieldName) => {
           return store.get(
             recordStoreFamilySelector.selectorFamily({

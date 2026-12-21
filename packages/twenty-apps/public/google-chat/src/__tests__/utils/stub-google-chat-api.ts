@@ -18,7 +18,9 @@ export const stubGoogleChatApi = ({
 }: {
   googleIdTokenKeys?: JSONWebKeySet;
   nextFailureStatuses?: number[];
-  tokenFailure?: { status: number; error: string } | 'UNREACHABLE';
+  tokenFailure?:
+    | { status: number; error: string; errorDescription?: string }
+    | 'UNREACHABLE';
 } = {}): GoogleChatApiCall[] => {
   const calls: GoogleChatApiCall[] = [];
   const pendingFailures = [...nextFailureStatuses];
@@ -42,7 +44,10 @@ export const stubGoogleChatApi = ({
             return {
               ok: false,
               status: tokenFailure.status,
-              json: async () => ({ error: tokenFailure.error }),
+              json: async () => ({
+                error: tokenFailure.error,
+                error_description: tokenFailure.errorDescription,
+              }),
             };
           }
 
