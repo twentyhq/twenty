@@ -59,6 +59,7 @@ const SettingsRolePermissionsFlagSections = ({
 }: {
   isEditable: boolean;
   assignment: 'users' | 'agents' | 'apiKeys';
+  hasAllAccess: boolean;
 }) => (
   <>
     <section aria-label="Layout permissions">
@@ -81,7 +82,7 @@ const meta: Meta<typeof SettingsRolePermissionsFlagSections> = {
     'Modules/Settings/Roles/RolePermissions/SettingsRolePermissionsFlagSections',
   component: SettingsRolePermissionsFlagSections,
   decorators: [ComponentDecorator],
-  args: { isEditable: true, assignment: 'users' },
+  args: { isEditable: true, assignment: 'users', hasAllAccess: false },
   beforeEach: ({ args }) => {
     jotaiStore.set(
       settingsPermissionFlagDefinitionsState.atom,
@@ -94,6 +95,8 @@ const meta: Meta<typeof SettingsRolePermissionsFlagSections> = {
       canBeAssignedToUsers: args.assignment === 'users',
       canBeAssignedToAgents: args.assignment === 'agents',
       canBeAssignedToApiKeys: args.assignment === 'apiKeys',
+      canUpdateAllSettings: args.hasAllAccess,
+      canAccessAllTools: args.hasAllAccess,
       permissionFlags: [
         { id: 'app-tool-grant', roleId: ROLE_ID, flag: APP_TOOL_FLAG },
       ],
@@ -164,6 +167,29 @@ export const ForAgents: Story = {
 export const ForApiKeys: Story = {
   args: { assignment: 'apiKeys' },
   play: ForUsers.play,
+};
+
+export const TurnOffAllAccessForAgents: Story = {
+  args: { assignment: 'agents', hasAllAccess: true },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.click(
+      await canvas.findByRole('switch', { name: 'Layout All Access' }),
+    );
+    await userEvent.click(
+      canvas.getByRole('switch', { name: 'Logic All Access' }),
+    );
+    await expect(
+      await canvas.findByRole('checkbox', { name: 'Configure notifications' }),
+    ).not.toBeChecked();
+    await expect(
+      canvas.getByRole('checkbox', { name: 'Configure notifications' }),
+    ).toBeEnabled();
+    await expect(
+      canvas.getByRole('checkbox', { name: 'Send notification' }),
+    ).toBeEnabled();
+    await expect(canvas.queryByRole('switch')).not.toBeInTheDocument();
+  },
 };
 
 export const ToggleApplicationFlags: Story = {
@@ -238,7 +264,11 @@ export const InitialRolesLoading: Story = {
   decorators: [ComponentWithRouterDecorator],
   render: () => (
     <SettingsRoleRouteGuard roleId={ROLE_ID}>
-      <SettingsRolePermissionsFlagSections isEditable assignment="users" />
+      <SettingsRolePermissionsFlagSections
+        isEditable
+        assignment="users"
+        hasAllAccess={false}
+      />
     </SettingsRoleRouteGuard>
   ),
   beforeEach: async () => {

@@ -22,7 +22,6 @@ const collectLeavesUnderPath = (
         light: value.light,
         dark: value.dark,
         unit: value.unit,
-        jsValue: value.jsValue,
       });
       continue;
     }

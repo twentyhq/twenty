@@ -3,7 +3,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { toDisplayCredits } from 'src/engine/core-modules/usage/utils/to-display-credits.util';
 import { type AgentRunDTO } from 'src/engine/metadata-modules/ai/ai-agent-runs/dtos/agent-run.dto';
-import { AgentMessageRole } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-message-role.enum';
+import { InboxMessageRole } from 'src/engine/metadata-modules/ai/ai-history/enums/inbox-message-role.enum';
 import { type AgentTurnWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-turn.workspace-entity';
 
 type AgentRunMessagePart = {
@@ -77,14 +77,14 @@ export const mapAgentTurnToAgentRun = (
       new Date(left.createdAt).getTime() - new Date(right.createdAt).getTime(),
   );
   // replies a caller hands over are input too; only messages the agent wrote carry its id
-  const agentMessages = messages.filter(
+  const inboxMessages = messages.filter(
     (message) =>
-      message.role === AgentMessageRole.ASSISTANT && isDefined(message.agentId),
+      message.role === InboxMessageRole.ASSISTANT && isDefined(message.agentId),
   );
   const inputMessages = messages.filter(
     (message) => !isDefined(message.agentId),
   );
-  const lastAgentMessage = agentMessages[agentMessages.length - 1];
+  const lastInboxMessage = inboxMessages[inboxMessages.length - 1];
 
   return {
     id: turn.id,
@@ -102,10 +102,10 @@ export const mapAgentTurnToAgentRun = (
     creatorSource: turn.createdBy.source,
     creatorName: turn.createdBy.name,
     input: joinText(inputMessages),
-    reply: isDefined(lastAgentMessage) ? joinText([lastAgentMessage]) : null,
+    reply: isDefined(lastInboxMessage) ? joinText([lastInboxMessage]) : null,
     toolNames: [
       ...new Set(
-        agentMessages
+        inboxMessages
           .flatMap((message) => sortParts(message.parts))
           .map((part) => part.toolName)
           .filter(isNonEmptyString),

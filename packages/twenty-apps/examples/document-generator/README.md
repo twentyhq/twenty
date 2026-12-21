@@ -12,5 +12,7 @@
 
 ## 📌 Heads up
 
+- Requires Twenty 2.59.0 or later.
+- Use sample data. Anyone with a generated web page link can read the document.
 - **Free to run** — generation uses no external API, so there's no per-document charge.
 - **A hands-on reference** — this is the app built in the [Document Generator tutorial](https://docs.twenty.com/developers/extend/apps/tutorials/document-generator/overview), a tour through most of the Twenty SDK.

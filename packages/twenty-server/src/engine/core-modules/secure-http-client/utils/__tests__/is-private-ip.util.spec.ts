@@ -145,6 +145,43 @@ describe('isPrivateIp', () => {
     });
   });
 
+  describe('IPv6 addresses embedding an IPv4 address', () => {
+    it('should detect NAT64 addresses embedding a private IPv4 as private', () => {
+      expect(isPrivateIp('64:ff9b::a9fe:a9fe')).toBe(true);
+      expect(isPrivateIp('64:ff9b::7f00:1')).toBe(true);
+      expect(isPrivateIp('64:ff9b::127.0.0.1')).toBe(true);
+      expect(isPrivateIp('64:ff9b:1::a00:1')).toBe(true);
+    });
+
+    it('should detect 6to4 addresses embedding a private IPv4 as private', () => {
+      expect(isPrivateIp('2002:a9fe:a9fe::')).toBe(true);
+      expect(isPrivateIp('2002:7f00:1::1')).toBe(true);
+    });
+
+    it('should detect IPv4-compatible and IPv4-translated private addresses as private', () => {
+      expect(isPrivateIp('::a9fe:a9fe')).toBe(true);
+      expect(isPrivateIp('::10.0.0.1')).toBe(true);
+      expect(isPrivateIp('::ffff:0:a00:1')).toBe(true);
+    });
+
+    it('should block the whole local-use NAT64 prefix', () => {
+      expect(isPrivateIp('64:ff9b:1:a9fe:a9:fe00::')).toBe(true);
+      expect(isPrivateIp('64:ff9b:1:808:808:808:808:808')).toBe(true);
+    });
+
+    it('should block the whole Teredo prefix', () => {
+      expect(isPrivateIp('2001:0:4136:e378:8000:63bf:3fff:fdd2')).toBe(true);
+      expect(isPrivateIp('2001:0:808:808::1')).toBe(true);
+      expect(isPrivateIp('2001:db9::1')).toBe(false);
+    });
+
+    it('should allow addresses embedding a public IPv4 through', () => {
+      expect(isPrivateIp('2002:0808:0808::')).toBe(false);
+      expect(isPrivateIp('64:ff9b::808:808')).toBe(false);
+      expect(isPrivateIp('::ffff:0:808:808')).toBe(false);
+    });
+  });
+
   describe('carrier-grade NAT (100.64.0.0/10)', () => {
     it('should detect 100.64.0.0 as private', () => {
       expect(isPrivateIp('100.64.0.0')).toBe(true);
@@ -264,6 +301,13 @@ describe('isLinkLocalIp', () => {
     expect(isLinkLocalIp('169.254.169.254')).toBe(true);
     expect(isLinkLocalIp('::ffff:a9fe:a9fe')).toBe(true);
     expect(isLinkLocalIp('fe80::1')).toBe(true);
+  });
+
+  it('should detect the cloud metadata address embedded in IPv6', () => {
+    expect(isLinkLocalIp('64:ff9b::a9fe:a9fe')).toBe(true);
+    expect(isLinkLocalIp('2002:a9fe:a9fe::')).toBe(true);
+    expect(isLinkLocalIp('::a9fe:a9fe')).toBe(true);
+    expect(isLinkLocalIp('64:ff9b:1:a9fe:a9:fe00::')).toBe(true);
   });
 
   it('should not flag other private or loopback addresses', () => {

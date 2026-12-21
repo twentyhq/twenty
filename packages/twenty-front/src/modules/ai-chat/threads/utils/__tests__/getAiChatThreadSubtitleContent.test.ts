@@ -4,7 +4,7 @@ import { getAiChatThreadSubtitleContent } from '@/ai-chat/threads/utils/getAiCha
 const buildThread = (
   thread: Partial<AiChatThreadRecord> = {},
 ): AiChatThreadRecord => ({
-  __typename: 'AgentChatThread',
+  __typename: 'InboxThread',
   id: 'thread',
   title: 'Renewal prep',
   deletedAt: null,

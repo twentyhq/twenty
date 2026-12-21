@@ -9,6 +9,7 @@ import {
   type RecordTableWidgetJunctionCreateThrough,
   type RecordTableWidgetNestedRelationCreateThrough,
 } from '@/object-record/record-table-widget/contexts/RecordTableWidgetContext';
+import { useDashboardWidgetRecordGqlOperationFilter } from '@/page-layout/dashboard-filters/hooks/useDashboardWidgetRecordGqlOperationFilter';
 import { useIsPageLayoutInEditMode } from '@/page-layout/hooks/useIsPageLayoutInEditMode';
 import { recordTableWidgetViewDraftByWidgetIdComponentFamilySelector } from '@/page-layout/states/selectors/recordTableWidgetViewDraftByWidgetIdComponentFamilySelector';
 import { constructViewFromRecordTableWidgetViewSnapshot } from '@/page-layout/widgets/record-table/utils/constructViewFromRecordTableWidgetViewSnapshot';
@@ -50,6 +51,12 @@ export const RecordTableWidgetRendererContent = ({
   });
 
   const isPageLayoutInEditMode = useIsPageLayoutInEditMode();
+
+  const dashboardWidgetRecordGqlOperationFilter =
+    useDashboardWidgetRecordGqlOperationFilter({
+      widgetId,
+      objectMetadataId: objectMetadataItem.id,
+    });
 
   const draftSnapshot = useAtomComponentFamilySelectorValue(
     recordTableWidgetViewDraftByWidgetIdComponentFamilySelector,
@@ -96,6 +103,7 @@ export const RecordTableWidgetRendererContent = ({
       viewId={viewId}
       widgetId={widgetId}
       recordLimit={recordLimit}
+      scopeFilter={dashboardWidgetRecordGqlOperationFilter}
       instanceIdSuffix={instanceIdSuffix}
       nestedRelationCreateThrough={nestedRelationCreateThrough}
       junctionCreateThrough={junctionCreateThrough}

@@ -8,7 +8,6 @@ import { buildRelatedRecordPathHopsJoin } from 'src/engine/permissions/internal/
 import { combineSQLConditionOutcomesWithOr } from 'src/engine/permissions/internal/record-permission-repository/utils/combine-sql-condition-outcomes-with-or.util';
 import { combineSQLConditions } from 'src/engine/permissions/internal/record-permission-repository/utils/combine-sql-conditions.util';
 import { type ResolvedRelatedRecordPath } from 'src/engine/permissions/internal/related-record-path/types/resolved-related-record-path.type';
-import { omitPermissionsUnableToReadField } from 'src/engine/permissions/internal/related-record-path/utils/omit-permissions-unable-to-read-field.util';
 import { resolveRelatedRecordPaths } from 'src/engine/permissions/internal/related-record-path/utils/resolve-related-record-paths.util';
 import { type RoleRecordsPermissions } from 'src/engine/permissions/types/role-records-permissions.type';
 import { type SQLCondition } from 'src/engine/permissions/types/sql-condition.type';
@@ -27,7 +26,7 @@ export const buildRelatedRecordPathJoinSQLCondition = ({
   tableAlias,
   metadataMaps,
   computedRecordPermissions,
-  computeRecordPermissions,
+  narrowPermissionsToFieldReaders,
   buildEntrySQLCondition,
   canRelatedRecordPathExtendAccessToObject,
   arePrivateRecordsApplicable,
@@ -38,9 +37,13 @@ export const buildRelatedRecordPathJoinSQLCondition = ({
   tableAlias: string;
   metadataMaps: PermissionsMetadataMaps;
   computedRecordPermissions: RoleRecordsPermissions;
-  computeRecordPermissions: (
-    metadataMaps: PermissionsMetadataMaps,
-  ) => RoleRecordsPermissions;
+  narrowPermissionsToFieldReaders: (args: {
+    objectMetadataId: string;
+    fieldMetadataId: string;
+  }) => {
+    metadataMaps: PermissionsMetadataMaps;
+    computedRecordPermissions: RoleRecordsPermissions;
+  };
   buildEntrySQLCondition: BuildEntrySQLCondition;
   canRelatedRecordPathExtendAccessToObject: (
     flatObjectMetadata: FlatObjectMetadata,
@@ -64,13 +67,13 @@ export const buildRelatedRecordPathJoinSQLCondition = ({
     targetTableAlias: string;
     visitedObjectMetadataIds: Set<string>;
   }): SQLCondition | boolean => {
-    const sourceMetadataMaps = omitPermissionsUnableToReadField({
-      metadataMaps,
+    const {
+      metadataMaps: sourceMetadataMaps,
+      computedRecordPermissions: sourceComputedRecordPermissions,
+    } = narrowPermissionsToFieldReaders({
       objectMetadataId: resolvedPath.sourceFlatObjectMetadata.id,
       fieldMetadataId: resolvedPath.hops[0].relationFieldMetadataId,
     });
-    const sourceComputedRecordPermissions =
-      computeRecordPermissions(sourceMetadataMaps);
     const hopTableAliases = resolvedPath.hops.map(buildNextTableAlias);
     const sourceTableAlias = hopTableAliases[0];
     const sourceSQLCondition = resolvedPath.isInherent

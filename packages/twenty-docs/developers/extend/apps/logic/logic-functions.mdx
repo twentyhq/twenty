@@ -9,6 +9,9 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 Logic functions are server-side TypeScript functions that run on the Twenty platform. They can be triggered by HTTP requests, cron schedules, or database events — and can also be exposed as tools for AI agents.
 
+Keep inline work short and predictable. For bulk edits, long imports and
+rate-limited services, see [when to batch or queue work](/developers/extend/apps/guides/logic-and-performance).
+
 <AccordionGroup>
 <Accordion title="defineLogicFunction" description="Define logic functions and their triggers">
 
@@ -44,15 +47,6 @@ export default defineLogicFunction({
     httpMethod: 'POST',
     isAuthRequired: true,
   },
-  /*eventTriggerSettings: {
-    on: 'recordEvent',
-    objectUniversalIdentifier:
-      STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.person.universalIdentifier,
-    action: 'created',
-  },*/
-  /*cronTriggerSettings: {
-    pattern: '0 0 1 1 *',
-  },*/
 });
 ```
 
@@ -380,13 +374,16 @@ const handler = async (event: RoutePayload) => {
   for billing and operational details.
 </Note>
 
-**Resolver contract.** The SDK's `LogicFunctionConfig` type enforces this at compile time: as soon as you set `serverRouteTriggerSettings`, your handler is constrained to return either a `Response`, or `{ workspaceId: string; targetLogicFunctionUniversalIdentifier: string; payload?: object }` (or a `Promise` of either). On the dispatch path, if the app is not installed in the `workspaceId`, nothing runs and the request is acknowledged with `200` and `{ queued: false, reason: "APPLICATION_NOT_INSTALLED" }`, so the provider stops redelivering an event no workspace can process. If the app is installed there but has no function with that `targetLogicFunctionUniversalIdentifier`, the request is rejected with `404`. A result that matches neither shape — including one whose identifiers are not UUIDs — is rejected with `502`.
+**Resolver contract.** The SDK's `LogicFunctionConfig` type enforces this at compile time: as soon as you set `serverRouteTriggerSettings`, your handler is constrained to return either a `Response`, or `{ workspaceId: string; targetLogicFunctionUniversalIdentifier: string; payload?: object; response?: Response }` (or a `Promise` of either). On the dispatch path, if the app is not installed in the `workspaceId`, nothing runs and the request is acknowledged with `200` and `{ queued: false, reason: "APPLICATION_NOT_INSTALLED" }`, so the provider stops redelivering an event no workspace can process. If the app is installed there but has no function with that `targetLogicFunctionUniversalIdentifier`, the request is rejected with `404`. A result that matches neither shape — including one whose identifiers are not UUIDs — is rejected with `502`.
 
 | Field                                    | Type                | Notes                                                                    |
 | ---------------------------------------- | ------------------- | ------------------------------------------------------------------------ |
 | `workspaceId`                            | `string`            | Workspace UUID where the target will run.                                |
 | `targetLogicFunctionUniversalIdentifier` | `string`            | `universalIdentifier` of the logic function to invoke in that workspace. |
 | `payload`                                | `object` (optional) | If set, replaces the request body sent to the target.                    |
+| `response`                               | `Response` (optional) | If set, sent to the caller in place of `{ queued: true }` once the target is queued, or in place of `{ queued: false }` when the app is not installed. Use it for providers that reject an acknowledgement body they do not recognize. Give it a `2xx` status: a provider that reads anything else as a failure redelivers the event, and the target runs once per delivery. |
+
+`response` needs Twenty 2.73 or later: an earlier server ignores it and still answers `{ queued: true }`, so declare `"twenty": ">=2.73.0"` in the `engines` of an app that returns it.
 
 <Warning>
   **Signature verification is your responsibility — verify in the resolver.**
@@ -450,6 +447,7 @@ The payload includes:
 | `workspaceId`                                    | Workspace where the event happened.                                                                        |
 | `objectMetadata`                                 | Metadata for the object that changed.                                                                      |
 | `recordId`                                       | Id of the changed record.                                                                                  |
+| `eventId`                                        | Stable ID of this change, shared across deliveries and retries.                                             |
 | `userId`, `userWorkspaceId`, `workspaceMemberId` | Actor fields when the event was caused by a workspace user.                                                |
 | `properties`                                     | Record data for the event, with `before`, `after`, `diff`, and `updatedFields` depending on the operation. |
 
@@ -572,24 +570,27 @@ const handler = async (event: PersonDestroyedEvent) => {
 
 #### Batching database events
 
-A bulk write emits many events at once: importing a mailbox, for instance, can update thousands of records in a single operation, and one call per record floods the queue. Set `batchMode` to receive them together:
+A bulk write can update thousands of records at once. Set `batchMode` to receive
+events together and watch the fields the handler uses. See [Queue enrichment
+after a bulk edit](/developers/extend/apps/guides/logic-and-performance#queue-enrichment-after-a-bulk-edit)
+for a complete trigger that paces calls to an external provider.
+
+The handler receives a `DatabaseEventBatchPayload` with the same metadata
+as `DatabaseEventPayload` and an `events` array for the individual changes.
 
 ```ts
-export default defineLogicFunction({
-  ...,
-  eventTriggerSettings: {
-    on: 'recordEvent',
-    objectUniversalIdentifier:
-      STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.person.universalIdentifier,
-    action: 'updated',
-    batchMode: true,
-  },
-});
-```
+import {
+  defineLogicFunction,
+  STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS,
+} from 'twenty-sdk/define';
+import type {
+  DatabaseEventBatchPayload,
+  ObjectRecordUpdateEvent,
+} from 'twenty-sdk/logic-function';
 
-The handler then receives a `DatabaseEventBatchPayload`, which carries the same metadata as `DatabaseEventPayload` but replaces the record-level fields with an `events` array:
+const PERSON = STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.person;
 
-```ts
+type Person = { emails?: { primaryEmail?: string } };
 type PeopleUpdatedBatch = DatabaseEventBatchPayload<
   ObjectRecordUpdateEvent<Person>
 >;
@@ -601,6 +602,20 @@ const handler = async (batch: PeopleUpdatedBatch) => {
 
   return { workspaceId: batch.workspaceId, updatedEmails };
 };
+
+export default defineLogicFunction({
+  universalIdentifier: 'dea21374-eb9d-4c0a-b163-515051269ca2',
+  name: 'on-person-email-updated',
+  timeoutSeconds: 5,
+  eventTriggerSettings: {
+    on: 'recordEvent',
+    objectUniversalIdentifier: PERSON.universalIdentifier,
+    action: 'updated',
+    watchedFieldUniversalIdentifiers: [PERSON.fields.emails.universalIdentifier],
+    batchMode: true,
+  },
+  handler,
+});
 ```
 
 <Note>
@@ -806,17 +821,54 @@ export default defineLogicFunction({
 });
 ```
 
-The component reads the call it is rendering with `useToolCall()`:
+The component reads the call it is rendering with `useToolCall()`, and answers an approval request with `useToolCallApproval()`:
 
 ```tsx src/front-components/invoice-preview.tsx
 import { defineFrontComponent } from 'twenty-sdk/define';
-import { useToolCall } from 'twenty-sdk/front-component';
+import { useToolCall, useToolCallApproval } from 'twenty-sdk/front-component';
+import { ApprovalCard } from 'twenty-ui/components/feedback';
+import { Button } from 'twenty-ui/primitives/input';
 
 const InvoicePreview = () => {
   const toolCall = useToolCall();
+  const { approve, reject, canAnswer, pendingDecision } = useToolCallApproval();
 
   if (toolCall === null) {
     return null;
+  }
+
+  if (
+    toolCall.status === 'approval-requested' ||
+    toolCall.status === 'approval-responded'
+  ) {
+    return (
+      <ApprovalCard
+        title="Generate invoice"
+        actions={
+          <>
+            <Button
+              size="sm"
+              disabled={!canAnswer}
+              loading={pendingDecision === 'reject'}
+              onClick={() => reject()}
+            >
+              Skip
+            </Button>
+            <Button
+              size="sm"
+              variant="solid"
+              disabled={!canAnswer}
+              loading={pendingDecision === 'approve'}
+              onClick={() => approve()}
+            >
+              Generate
+            </Button>
+          </>
+        }
+      >
+        Generate an invoice for this deal
+      </ApprovalCard>
+    );
   }
 
   if (toolCall.status !== 'output-available') {
@@ -841,7 +893,7 @@ export default defineFrontComponent({
 
 The component mounts as soon as the agent has finished streaming its arguments, so it owns the whole call, not just the result. When the call needs no approval, `toolCall.status` walks through `input-available` and then `output-available`, `output-denied` or `output-error`; `input` is what the agent proposed, `output` what your handler returned. Render each state you care about, since the step row is no longer there to cover them.
 
-When the agent proposes a call that waits for a person's approval, the component draws the whole approval card, buttons included, while `toolCall.status` is `approval-requested`, then `approval-responded` while the answer is sent. Once the person decides, the chat shows the decision, the arguments and any feedback in its own card, and no longer renders your component for that call. Use [`ApprovalCard`](/ui/components/feedback/approval-card) to match the built-in cards, and answer with `useToolCallApproval()`:
+When the agent proposes a call that waits for a person's approval, the component draws the whole approval card, buttons included, while `toolCall.status` is `approval-requested`, then `approval-responded` while the answer is sent. Once the person decides, the chat shows the decision, the arguments and any feedback in its own card, and no longer renders your component for that call. Since the agent can ask for approval of any tool, a tool's front component must render an [`ApprovalCard`](/ui/components/feedback/approval-card) and call `useToolCallApproval()` to answer it, as `InvoicePreview` does above. The build checks that the component's files use both. A component that misses either gets a build warning, and the app can then be neither published nor installed from its package. To run the tool with other arguments than the agent proposed, pass them to `approve`:
 
 ```tsx
 import { useToolCall, useToolCallApproval } from 'twenty-sdk/front-component';
@@ -1423,6 +1475,54 @@ Key points:
 - Uses the field's `universalIdentifier` (not its workspace-specific ID), so your upload code works across any workspace where your app is installed.
 - The MIME type is detected from the file contents once uploaded, so there is nothing to declare.
 - The returned `url` is a signed URL you can use to access the uploaded file.
+
+For a file too large to hold in memory, such as a call recording, stream it instead. Ask the metadata API for an upload target with the `createFileUpload` mutation, send the body with `uploadOrThrow` from `twenty-sdk/logic-function`, then confirm it with the `completeFileUpload` mutation:
+
+```ts
+import { MetadataApiClient } from 'twenty-client-sdk/metadata';
+import { uploadOrThrow } from 'twenty-sdk/logic-function';
+
+const download = await fetch(recordingUrl);
+const sizeBytes = Number(download.headers.get('content-length') ?? Number.NaN);
+
+// The upload declares its size up front, so refuse a download of unknown length
+if (!download.ok || !download.body || !Number.isSafeInteger(sizeBytes)) {
+  throw new Error(`Cannot stream ${recordingUrl}: no body or no known length`);
+}
+
+const metadataApiClient = new MetadataApiClient({ runAs: 'application' });
+const { createFileUpload: uploadTarget } = await metadataApiClient.mutation({
+  createFileUpload: {
+    __args: {
+      filename: 'recording.mp3',
+      size: sizeBytes,
+      fileFolder: 'FilesField',
+      fieldMetadataUniversalIdentifier: 'your-file-field-universal-identifier',
+    },
+    fileId: true,
+    uploadUrl: true,
+    contentType: true,
+  },
+});
+
+if (!uploadTarget) {
+  throw new Error('createFileUpload returned no upload target');
+}
+
+await uploadOrThrow({
+  body: download.body,
+  sizeBytes,
+  uploadUrl: uploadTarget.uploadUrl,
+  contentType: uploadTarget.contentType,
+  signal: AbortSignal.timeout(100_000),
+});
+
+await metadataApiClient.mutation({
+  completeFileUpload: { __args: { fileId: uploadTarget.fileId }, id: true },
+});
+```
+
+It sends the body over `node:http` without buffering it, and throws `UploadFailedError` (with `statusCode`) when the upload answers a non-2xx status. Pass `onProgress: (uploadedBytes) => ...` to follow the upload; it is called after each chunk with the bytes sent so far.
 
 </Accordion>
 </AccordionGroup>

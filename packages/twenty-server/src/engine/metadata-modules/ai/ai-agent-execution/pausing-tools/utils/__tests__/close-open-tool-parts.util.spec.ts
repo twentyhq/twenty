@@ -5,7 +5,7 @@ import {
 import { type FindOperator } from 'typeorm';
 
 import { closeOpenToolParts } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/utils/close-open-tool-parts.util';
-import { type AgentMessagePartWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-message-part.workspace-entity';
+import { type InboxMessagePartWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/inbox-message-part.workspace-entity';
 
 const PROPOSAL = {
   toolName: 'update_one_company',
@@ -38,7 +38,7 @@ const buildExpectedStatusGuard = (status: string) => ({
 });
 
 const closeParts = async (
-  parts: Partial<AgentMessagePartWorkspaceEntity>[],
+  parts: Partial<InboxMessagePartWorkspaceEntity>[],
 ) => {
   const messagePartRepository = {
     find: jest.fn().mockResolvedValue(parts),

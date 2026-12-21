@@ -4,6 +4,7 @@ import { type LogicFunctionExecutionContext } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
 import { LINKEDIN_CONNECTED_ACCOUNT_INPUT_SCHEMA_PROPERTY } from 'src/constants/linkedin-connected-account-input-schema-property.constant';
+import { LINKEDIN_SENDER_ACCOUNT_TOOL_INPUT_SCHEMA_PROPERTY } from 'src/constants/linkedin-sender-account-tool-input-schema-property.constant';
 import { LINKEDIN_SEND_MESSAGE_TIMEOUT_SECONDS } from 'src/constants/linkedin-send-message-timeout-seconds.constant';
 import { LINKEDIN_SEARCH_PEOPLE_ACTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { collectLinkedinSearchResults } from 'src/logic-functions/utils/collect-linkedin-search-results.util';
@@ -20,6 +21,7 @@ const NETWORK_DISTANCE_BY_OPTION: Record<string, 1 | 2 | 3> = {
 
 type LinkedinSearchPeopleActionInput = {
   connectedAccountId?: unknown;
+  senderAccount?: unknown;
   keywords?: unknown;
   firstName?: unknown;
   lastName?: unknown;
@@ -38,6 +40,7 @@ const getTrimmedString = (value: unknown): string | undefined => {
 export const linkedinSearchPeopleActionHandler = async (
   {
     connectedAccountId,
+    senderAccount,
     keywords,
     firstName,
     lastName,
@@ -78,6 +81,7 @@ export const linkedinSearchPeopleActionHandler = async (
 
   const { unipileAccountId } = await findLinkedinActionSenderOrThrow({
     connectedAccountId,
+    senderAccount,
     context,
   });
 
@@ -119,8 +123,29 @@ export default defineLogicFunction({
   description:
     'Searches LinkedIn people from a connected LinkedIn account by keywords, name, title, company and network distance.',
   timeoutSeconds: LINKEDIN_SEND_MESSAGE_TIMEOUT_SECONDS,
+  toolTriggerSettings: {
+    inputSchema: {
+      type: 'object',
+      properties: {
+        keywords: { type: 'string', description: 'Search keywords.' },
+        firstName: { type: 'string' },
+        lastName: { type: 'string' },
+        title: { type: 'string', description: 'Job title.' },
+        company: { type: 'string', description: 'Current company name.' },
+        networkDistance: {
+          type: 'string',
+          enum: Object.keys(NETWORK_DISTANCE_BY_OPTION),
+        },
+        maxResults: {
+          type: 'number',
+          description: 'Maximum number of results, up to 50.',
+        },
+        senderAccount: LINKEDIN_SENDER_ACCOUNT_TOOL_INPUT_SCHEMA_PROPERTY,
+      },
+    },
+  },
   workflowActionTriggerSettings: {
-    label: 'Search LinkedIn People',
+    label: 'Search People',
     icon: 'IconBrandLinkedin',
     inputSchema: [
       {

@@ -1,8 +1,8 @@
 import { type ActorMetadata } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
-import { AgentMessageRole } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-message-role.enum';
-import { type AgentMessageWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-message.workspace-entity';
+import { InboxMessageRole } from 'src/engine/metadata-modules/ai/ai-history/enums/inbox-message-role.enum';
+import { type InboxMessageWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/inbox-message.workspace-entity';
 import { type AgentTurnWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-turn.workspace-entity';
 
 export const isBuiltInAssistantMessage = ({
@@ -10,7 +10,7 @@ export const isBuiltInAssistantMessage = ({
   turn,
 }: {
   message: Pick<
-    AgentMessageWorkspaceEntity,
+    InboxMessageWorkspaceEntity,
     | 'role'
     | 'threadId'
     | 'turnId'
@@ -31,7 +31,7 @@ export const isBuiltInAssistantMessage = ({
     | null;
 }): boolean => {
   if (
-    message.role !== AgentMessageRole.ASSISTANT ||
+    message.role !== InboxMessageRole.ASSISTANT ||
     isDefined(message.agentId) ||
     isDefined(message.senderWorkspaceMemberId) ||
     isDefined(message.senderApplicationId) ||

@@ -103,7 +103,7 @@ export class TurnHiddenAgentMessagesIntoSystemMessagesCommand extends Provisione
 
     return isDefined(
       flatObjectMetadataMaps.byUniversalIdentifier[
-        STANDARD_OBJECTS.agentChatThread.universalIdentifier
+        STANDARD_OBJECTS.inboxThread.universalIdentifier
       ],
     );
   }

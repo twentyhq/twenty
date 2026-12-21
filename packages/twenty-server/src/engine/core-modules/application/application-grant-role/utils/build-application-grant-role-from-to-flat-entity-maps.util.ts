@@ -23,7 +23,7 @@ type ApplicationGrantRoleUniversalFlatEntityMaps = Pick<
   MetadataToFlatEntityMapsKey<ApplicationGrantRoleMetadataName>
 >;
 
-type GrantRoleAgentChatChannelRoleUniversalFlatEntityMaps = Pick<
+type GrantRoleInboxChannelRoleUniversalFlatEntityMaps = Pick<
   AllUniversalFlatEntityMaps,
   'flatAgentChatChannelRoleMaps'
 >;
@@ -294,7 +294,7 @@ const buildGrantRolePermissionUniversalFlatEntityMaps = ({
   };
 };
 
-const findAgentChatChannelRoleUniversalFlatEntityMaps = ({
+const findInboxChannelRoleUniversalFlatEntityMaps = ({
   flatRole,
   flatAgentChatChannelRoleMaps,
 }: {
@@ -320,7 +320,7 @@ const buildDesiredGrantRoleUniversalFlatEntityMaps = ({
   grantPermissions,
   now,
 }: BuildApplicationGrantRoleFromToFlatEntityMapsArgs): ApplicationGrantRoleUniversalFlatEntityMaps &
-  Partial<GrantRoleAgentChatChannelRoleUniversalFlatEntityMaps> => {
+  Partial<GrantRoleInboxChannelRoleUniversalFlatEntityMaps> => {
   const grantRoleIdentity = isDefined(existingGrantRole)
     ? {
         universalIdentifier: existingGrantRole.flatRole.universalIdentifier,
@@ -413,19 +413,19 @@ const buildDesiredGrantRoleUniversalFlatEntityMaps = ({
       ? {
           flatAgentChatChannelRoleMaps: toUniversalFlatEntityMaps(
             Object.values(
-              findAgentChatChannelRoleUniversalFlatEntityMaps({
+              findInboxChannelRoleUniversalFlatEntityMaps({
                 flatRole: requestedFlatRole,
                 flatAgentChatChannelRoleMaps,
               }).byUniversalIdentifier,
             )
               .filter(isDefined)
-              .map((flatAgentChatChannelRole) => ({
+              .map((flatInboxChannelRole) => ({
                 ...owner,
                 universalIdentifier: toCopyUniversalIdentifier(
-                  flatAgentChatChannelRole.universalIdentifier,
+                  flatInboxChannelRole.universalIdentifier,
                 ),
                 channelUniversalIdentifier:
-                  flatAgentChatChannelRole.channelUniversalIdentifier,
+                  flatInboxChannelRole.channelUniversalIdentifier,
               })),
           ),
         }
@@ -470,7 +470,7 @@ export const buildApplicationGrantRoleFromToFlatEntityMaps = (
     isDefined(to.flatAgentChatChannelRoleMaps)
       ? {
           flatAgentChatChannelRoleMaps: {
-            from: findAgentChatChannelRoleUniversalFlatEntityMaps({
+            from: findInboxChannelRoleUniversalFlatEntityMaps({
               flatRole: args.existingGrantRole?.flatRole,
               flatAgentChatChannelRoleMaps: args.flatAgentChatChannelRoleMaps,
             }),

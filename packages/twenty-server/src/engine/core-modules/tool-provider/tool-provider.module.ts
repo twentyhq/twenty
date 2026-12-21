@@ -20,7 +20,7 @@ import { McpServerToolsModule } from 'src/engine/metadata-modules/mcp-server/too
 import { ApplicationToolsModule } from 'src/engine/core-modules/application/application-tools/application-tools.module';
 import { SkillToolsModule } from 'src/engine/metadata-modules/skill/tools/skill-tools.module';
 import { AgentToolsModule } from 'src/engine/metadata-modules/ai/ai-agent/tools/agent-tools.module';
-import { AgentChatToolsModule } from 'src/engine/metadata-modules/ai/ai-chat/tools/agent-chat-tools.module';
+import { InboxToolsModule } from 'src/engine/metadata-modules/ai/ai-chat/tools/inbox-tools.module';
 import { ApplicationTranslationCatalogModule } from 'src/engine/metadata-modules/application-translation-catalog/application-translation-catalog.module';
 import { WorkspaceManyOrAllFlatEntityMapsCacheModule } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.module';
 import { McpServerClientModule } from 'src/engine/metadata-modules/mcp-server/mcp-server-client.module';
@@ -70,7 +70,7 @@ import { ToolRegistryService } from './services/tool-registry.service';
     McpServerToolsModule,
     ApplicationToolsModule,
     SkillToolsModule,
-    AgentChatToolsModule,
+    InboxToolsModule,
     MetadataToolsModule,
     SearchToolsModule,
     DashboardToolsModule,

@@ -391,6 +391,12 @@ msgstr "{0, plural, one {θέση} other {θέσεις}}"
 msgid "{0, plural, one {Send invite} other {Send # invites}}"
 msgstr "{0, plural, one {Αποστολή πρόσκλησης} other {Αποστολή # προσκλήσεων}}"
 
+#. js-lingui-id: RwRb1w
+#. placeholder {0}: invalidLabels.length
+#: src/modules/settings/data-model/fields/forms/select/hooks/useSelectOptionLabelsPaste.ts
+msgid "{0, plural, one {Skipped one option with an invalid API value} other {Skipped # options with invalid API values}}"
+msgstr "{0, plural, one {Παραλείφθηκε μία επιλογή με μη έγκυρη τιμή API} other {Παραλείφθηκαν # επιλογές με μη έγκυρες τιμές API}}"
+
 #. js-lingui-id: ZibzHZ
 #. placeholder {0}: records.length
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
@@ -601,12 +607,6 @@ msgstr "{0} γραφικά στοιχεία"
 msgid "{0} without an email address"
 msgstr "{0} χωρίς διεύθυνση email"
 
-#. js-lingui-id: 2UKfhY
-#. placeholder {0}: selectedItemNames.length
-#: src/modules/object-record/record-field/ui/form-types/components/FormWorkspaceMemberFilterValueInput.tsx
-msgid "{0} workspace members"
-msgstr "{0} μέλη χώρου εργασίας"
-
 #. js-lingui-id: vZ4SMq
 #. placeholder {0}: entry.label
 #: src/modules/side-panel/pages/edit-column/components/SidePanelEditColumnShowSelect.tsx
@@ -658,6 +658,16 @@ msgstr "{aggregateLabel} του {fieldLabel}"
 #: src/modules/settings/roles/role-permissions/field-permissions/components/SettingsRoleFieldsSelect.tsx
 msgid "{allowedFieldCount} of {fieldCount}"
 msgstr "{allowedFieldCount} του {fieldCount}"
+
+#. js-lingui-id: 58Yel5
+#: src/modules/settings/application-monitoring/components/ApplicationMonitoringSubscriptionPricesTable.tsx
+msgid "{amount} / account"
+msgstr "{amount} / λογαριασμό"
+
+#. js-lingui-id: wYcsdO
+#: src/modules/settings/application-monitoring/components/ApplicationMonitoringSubscriptionPricesTable.tsx
+msgid "{amount} / member"
+msgstr "{amount} / μέλος"
 
 #. js-lingui-id: QbSIWf
 #: src/modules/marketplace/utils/buildApplicationBillingSummary.ts
@@ -822,6 +832,18 @@ msgstr "{count} παραλήπτες"
 msgid "{countNonRelation, plural, one {# field} other {# fields}}"
 msgstr "{countNonRelation, plural, one {# πεδίο} other {# πεδία}}"
 
+#. js-lingui-id: Ml3Iez
+#: src/modules/settings/billing/hooks/usePurchaseCreditOneTimeTopUp.tsx
+msgid "{creditAmount, plural, one {{creditAmountDisplay} credit added.} other {{creditAmountDisplay} credits added.}}"
+msgstr "{creditAmount, plural, one {Προστέθηκε {creditAmountDisplay} μονάδα πίστωσης.} other {Προστέθηκαν {creditAmountDisplay} μονάδες πίστωσης.}}"
+
+#. js-lingui-id: XZs77J
+#. placeholder {0}: formatNumber(creditAmount)
+#. placeholder {1}: formatNumber(creditAmount)
+#: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
+msgid "{creditAmount, plural, one {Buy {0} credit} other {Buy {1} credits}}"
+msgstr "{creditAmount, plural, one {Αγοράστε {0} μονάδα πίστωσης} other {Αγοράστε {1} μονάδες πίστωσης}}"
+
 #. js-lingui-id: 0Iz7tg
 #: src/modules/settings/admin-panel/utils/formatAdminBillingArrangementDetails.ts
 msgid "{credits} credits/month"
@@ -838,12 +860,12 @@ msgid "{creditsReward, plural, one {{label}, earn {formattedCreditsReward} free 
 msgstr "{creditsReward, plural, one {{label}, κερδίστε {formattedCreditsReward} δωρεάν πίστωση} other {{label}, κερδίστε {formattedCreditsReward} δωρεάν πιστώσεις}}"
 
 #. js-lingui-id: hldPZo
-#: src/modules/settings/application-monitoring/components/ApplicationMonitoringCreditsSection.tsx
+#: src/modules/settings/application-monitoring/components/ApplicationMonitoringBillingSection.tsx
 msgid "{creditsUsedLabel} credits by operation type in this period"
 msgstr "{creditsUsedLabel} πιστώσεις ανά τύπο λειτουργίας σε αυτήν την περίοδο"
 
 #. js-lingui-id: XKF61U
-#: src/modules/settings/application-monitoring/components/ApplicationMonitoringCreditsSection.tsx
+#: src/modules/settings/application-monitoring/components/ApplicationMonitoringBillingSection.tsx
 msgid "{creditsUsedLabel} credits by operation type, across every install in this period"
 msgstr "{creditsUsedLabel} πιστώσεις ανά τύπο λειτουργίας, σε όλες τις εγκαταστάσεις σε αυτήν την περίοδο"
 
@@ -1601,6 +1623,11 @@ msgstr "{unreadableFieldCount, plural, one {Δεν είναι δυνατή η π
 msgid "{unresolvedCount, plural, one {# other object} other {# other objects}}"
 msgstr "{unresolvedCount, plural, one {# άλλο αντικείμενο} other {# άλλα αντικείμενα}}"
 
+#. js-lingui-id: eq7NWs
+#: src/modules/activities/emails/editor/utils/registerTemplateVariableMarkers.ts
+msgid "{variableName} is not an available variable."
+msgstr "Το {variableName} δεν είναι διαθέσιμη μεταβλητή."
+
 #. js-lingui-id: YdwR4T
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownCustomView.tsx
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownDefaultView.tsx
@@ -1812,11 +1839,6 @@ msgstr "1 έτος"
 msgid "1. Email"
 msgstr "1. Ηλεκτρονικό ταχυδρομείο"
 
-#. js-lingui-id: vb5TwV
-#: src/pages/settings/data-model/new-field/SettingsObjectNewFieldSelect.tsx
-msgid "1. Select a field type"
-msgstr "1. Επιλέξτε έναν τύπο πεδίου"
-
 #. js-lingui-id: 6WQdu8
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
@@ -1848,11 +1870,6 @@ msgstr "2 ώρες"
 #: src/modules/settings/developers/constants/ExpirationDates.ts
 msgid "2 years"
 msgstr "2 χρόνια"
-
-#. js-lingui-id: 0HAF12
-#: src/pages/settings/data-model/new-field/SettingsObjectNewFieldConfigure.tsx
-msgid "2. Configure field"
-msgstr "2. Διαμόρφωση πεδίου"
 
 #. js-lingui-id: 8aH7ml
 #: src/modules/logic-functions/components/LogicFunctionExecutionResult.tsx
@@ -2311,10 +2328,20 @@ msgstr "Ενεργοποίηση..."
 msgid "Active"
 msgstr "Ενεργό"
 
+#. js-lingui-id: P8Gux2
+#: src/modules/settings/application-monitoring/components/ApplicationMonitoringBillingSection.tsx
+msgid "Active and trialing subscriptions today, whatever the selected period"
+msgstr "Ενεργές και δοκιμαστικές συνδρομές σήμερα, ανεξάρτητα από την επιλεγμένη περίοδο"
+
 #. js-lingui-id: Mue4oc
 #: src/pages/settings/developers/SettingsDevelopers.tsx
 msgid "Active API keys created by you or your team."
 msgstr "Ενεργά API keys που έχουν δημιουργηθεί από εσάς ή την ομάδα σας."
+
+#. js-lingui-id: O5viXu
+#: src/modules/settings/application-monitoring/components/ApplicationMonitoringBillingSection.tsx
+msgid "Active subscriptions"
+msgstr "Ενεργές συνδρομές"
 
 #. js-lingui-id: QHjErc
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminHealthAccountSyncCountersTable.tsx
@@ -2377,7 +2404,7 @@ msgid "Add a card below to update your billing details and retry your payment."
 msgstr "Προσθέστε μια κάρτα παρακάτω για να ενημερώσετε τα στοιχεία χρέωσής σας και να προσπαθήσετε ξανά να πραγματοποιήσετε την πληρωμή σας."
 
 #. js-lingui-id: vzJ7AQ
-#: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectFormOptionDescriptionInput.tsx
+#: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectFormOptionRow.tsx
 msgid "Add a description"
 msgstr "Προσθήκη περιγραφής"
 
@@ -2539,11 +2566,6 @@ msgstr "Προσθήκη ως άτομο"
 msgid "Add BCC"
 msgstr "Προσθήκη κρυφής κοινοποίησης"
 
-#. js-lingui-id: 4gCq8e
-#: src/modules/side-panel/hooks/useOpenEmailBlockSettingsInSidePanel.ts
-msgid "Add block"
-msgstr "Προσθήκη μπλοκ"
-
 #. js-lingui-id: 46YgRZ
 #: src/modules/advanced-text-editor/components/AdvancedTextEditorBlockHandleMenu.tsx
 msgid "Add block below"
@@ -2621,11 +2643,6 @@ msgstr "Προσθέστε προσαρμοσμένα endpoints, ιδιωτικ�
 #: src/modules/settings/admin-panel/ai/components/SettingsAdminAiProviderListCard.tsx
 msgid "Add Custom Provider"
 msgstr "Προσθήκη Προσαρμοσμένου Παρόχου"
-
-#. js-lingui-id: PGPGsL
-#: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectFormOptionRow.tsx
-msgid "Add description"
-msgstr "Προσθήκη περιγραφής"
 
 #. js-lingui-id: 094J9M
 #: src/modules/activities/calendar/components/CalendarEventComposerFields.tsx
@@ -2792,6 +2809,7 @@ msgid "Add objects, views or links to this tab."
 msgstr "Προσθέστε αντικείμενα, προβολές ή συνδέσμους σε αυτήν την καρτέλα."
 
 #. js-lingui-id: Dl5lVI
+#: src/modules/settings/data-model/fields/forms/categories/components/SettingsDataModelFieldCategoriesForm.tsx
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectForm.tsx
 msgid "Add option"
 msgstr "Προσθήκη επιλογής"
@@ -2911,7 +2929,7 @@ msgstr "Προσθήκη ενότητας"
 #. js-lingui-id: 5mylAo
 #: src/modules/activities/emails/components/CampaignDetailsFields.tsx
 msgid "Add shared inbox"
-msgstr ""
+msgstr "Προσθήκη κοινόχρηστων εισερχομένων"
 
 #. js-lingui-id: TdZwYb
 #: src/modules/side-panel/pages/page-layout/components/record-table-settings/RecordTableSettingsSortsContent.tsx
@@ -3245,7 +3263,6 @@ msgstr "Διαχειριστές"
 
 #. js-lingui-id: sxkWRg
 #: src/modules/settings/components/SettingsMorphRelationMultiSelect.tsx
-#: src/modules/settings/data-model/constants/SettingsFieldTypeCategoryLabels.ts
 #: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideRow.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/mcp-tool-action/components/WorkflowEditActionMcpTool.tsx
@@ -3498,11 +3515,6 @@ msgstr "Η AI βρίσκεται σε παύση"
 msgid "AI matches your columns to fields, even renamed ones."
 msgstr "Η ΤΝ αντιστοιχίζει τις στήλες σας με πεδία, ακόμη και αν έχουν μετονομαστεί."
 
-#. js-lingui-id: OCOAU3
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "AI on settings forms"
-msgstr "Τεχνητή νοημοσύνη σε φόρμες ρυθμίσεων"
-
 #. js-lingui-id: Bkwb5U
 #: src/pages/settings/ai/SettingsAI.tsx
 msgid "AI settings"
@@ -3691,7 +3703,7 @@ msgstr "Όλες οι εφαρμογές"
 
 #. js-lingui-id: QWgUv2
 #: src/modules/inbox/components/NavigationDrawerInboxChannelRolesSubmenu.tsx
-#: src/modules/settings/roles/role-permissions/inbox-channels/components/SettingsRolePermissionsInboxChannelsSection.tsx
+#: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
 msgid "All channels"
 msgstr "Όλα τα κανάλια"
 
@@ -3777,7 +3789,7 @@ msgid "All messages"
 msgstr "Όλα τα μηνύματα"
 
 #. js-lingui-id: ypSiuQ
-#: src/modules/settings/developers/components/WebhookEntitySelect.tsx
+#: src/modules/settings/developers/constants/WebhookMetadataOptions.ts
 msgid "All Metadata"
 msgstr "Όλα τα Μεταδεδομένα"
 
@@ -3787,7 +3799,7 @@ msgid "all objects"
 msgstr "όλα τα Αντικείμενα"
 
 #. js-lingui-id: zIk4M6
-#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsAllObjectsCard.tsx
+#: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
 #: src/modules/side-panel/components/SidePanelObjectFilterDropdownContent.tsx
 msgid "All objects"
 msgstr "Όλα τα Αντικείμενα"
@@ -3846,11 +3858,6 @@ msgstr "Όλες οι εργασίες αντιμετωπίστηκαν. Δια�
 msgid "All the applications currently installed on this workspace"
 msgstr "Όλες οι εφαρμογές που είναι εγκατεστημένες αυτή τη στιγμή σε αυτόν τον χώρο εργασίας"
 
-#. js-lingui-id: JOwsLs
-#: src/modules/settings/data-model/constants/SettingsFieldTypeCategoryDescriptions.ts
-msgid "All the basic field types you need to start"
-msgstr "Όλοι οι βασικοί τύποι πεδίων που χρειάζεστε για να ξεκινήσετε"
-
 #. js-lingui-id: xP6s/m
 #: src/pages/settings/layout/SettingsLayout.tsx
 msgid "All the layout items declared on your workspace"
@@ -3875,6 +3882,12 @@ msgstr "Συνολική χρήση"
 #: src/modules/settings/billing/constants/UsageLimitSpenderTypePoolLabels.ts
 msgid "All users"
 msgstr "Όλοι οι χρήστες"
+
+#. js-lingui-id: OkVTu6
+#: src/modules/views/view-picker/components/InboxViewPicker.tsx
+#: src/modules/views/view-picker/components/InboxViewPicker.tsx
+msgid "All views"
+msgstr "Όλες οι προβολές"
 
 #. js-lingui-id: qf6r3X
 #: src/modules/settings/billing/constants/UsageLimitSpenderTypePoolLabels.ts
@@ -4155,6 +4168,7 @@ msgstr "Παρουσιάστηκε σφάλμα κατά τη μεταφόρτω
 #: src/modules/page-layout/hooks/useUpdatePageLayoutWithTabsAndWidgets.ts
 #: src/modules/related-record-paths/hooks/useRelatedRecordPathMutations.ts
 #: src/modules/settings/applications/hooks/useConnectApplicationWithApiKey.ts
+#: src/modules/settings/billing/hooks/usePurchaseCreditOneTimeTopUp.tsx
 #: src/modules/ui/feedback/toast/components/__tests__/AppToaster.test.tsx
 #: src/modules/views/hooks/internal/usePerformViewApiUpdate.ts
 #: src/modules/views/hooks/internal/usePerformViewEntityApiPersistOperation.ts
@@ -4190,6 +4204,7 @@ msgstr "Ένα αντικείμενο Τιμολόγια συνδεδεμένο 
 
 #. js-lingui-id: U+NKyj
 #: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectAboutForm.tsx
+#: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectFormAi.tsx
 msgid "An object with this name already exists"
 msgstr "Υπάρχει ήδη αντικείμενο με αυτό το όνομα"
 
@@ -4207,7 +4222,8 @@ msgstr "και"
 #. js-lingui-id: qVyNMm
 #: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityLogicalOperatorLabel.ts
 #: src/modules/object-record/advanced-filter/constants/AdvancedFilterLogicalOperatorOptions.ts
-#: src/modules/side-panel/pages/page-layout/components/ChartDashboardFilterRule.tsx
+#: src/modules/object-record/advanced-filter/side-panel/components/AdvancedFilterSidePanelLogicalOperatorCell.tsx
+#: src/modules/side-panel/pages/page-layout/components/DashboardFilterRule.tsx
 #: src/modules/workflow/workflow-steps/filters/components/WorkflowStepFilterLogicalOperatorCell.tsx
 msgid "And"
 msgstr "Και"
@@ -4236,6 +4252,11 @@ msgstr "Απαντημένες"
 #: src/modules/workflow/workflow-variables/utils/generate/generateClassifyOutputSchema.ts
 msgid "Answers"
 msgstr "Απαντήσεις"
+
+#. js-lingui-id: lu2qW5
+#: src/modules/page-layout/dashboard-filters/components/DashboardBooleanFilterDropdownContent.tsx
+msgid "Any"
+msgstr "Οποιοδήποτε"
 
 #. js-lingui-id: 9BhGWn
 #. placeholder {0}: fieldMetadataItem.label
@@ -4330,18 +4351,18 @@ msgid "API name"
 msgstr "Όνομα API"
 
 #. js-lingui-id: kAtj+q
-#: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldApiNameForm.tsx
-#: src/pages/settings/ai/components/SettingsSkillFormContent.tsx
+#: src/modules/settings/data-model/fields/forms/constants/SettingsFieldFormDefinition.ts
+#: src/pages/settings/ai/constants/SettingsSkillFormDefinition.ts
 msgid "API Name"
 msgstr "Όνομα API"
 
 #. js-lingui-id: lwCAhN
-#: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectApiNamesForm.tsx
+#: src/modules/settings/data-model/objects/forms/constants/SettingsObjectFormDefinition.ts
 msgid "API Name (Plural)"
 msgstr "Όνομα API (Πληθυντικός)"
 
 #. js-lingui-id: KclpRp
-#: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectApiNamesForm.tsx
+#: src/modules/settings/data-model/objects/forms/constants/SettingsObjectFormDefinition.ts
 msgid "API Name (Singular)"
 msgstr "Όνομα API (Ενικός)"
 
@@ -4377,10 +4398,10 @@ msgstr "Απορρίφθηκαν αιτήματα API και παραλείφθ�
 msgid "API requests rejected and trigger jobs skipped because the app hit a rate limit"
 msgstr "Απορρίφθηκαν αιτήματα API και παραλείφθηκαν εργασίες ενεργοποίησης επειδή η εφαρμογή έφτασε ένα όριο ρυθμού"
 
-#. js-lingui-id: Z3Brb2
+#. js-lingui-id: FdZ2SL
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectForm.tsx
-msgid "API values"
-msgstr "Τιμές API"
+msgid "API value"
+msgstr "Τιμή API"
 
 #. js-lingui-id: 0UMxlw
 #: src/modules/settings/experience/components/NumberFormatSelect.tsx
@@ -4438,11 +4459,6 @@ msgstr "Λειτουργία εφαρμογής"
 msgid "App owner workspace"
 msgstr "Χώρος εργασίας κατόχου εφαρμογής"
 
-#. js-lingui-id: 8sHJNv
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "App permission approval"
-msgstr "Έγκριση δικαιωμάτων εφαρμογής"
-
 #. js-lingui-id: i7gfzq
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 msgid "App registration ID"
@@ -4484,7 +4500,7 @@ msgid "Apple"
 msgstr "Apple"
 
 #. js-lingui-id: d7+zQ6
-#: src/modules/settings/roles/role-settings/components/SettingsRoleApplicability.tsx
+#: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
 msgid "Applicability"
 msgstr "Εφαρμογή"
 
@@ -4578,10 +4594,10 @@ msgstr "Εφαρμόζεται σε όλα τα αντικείμενα πριν 
 msgid "Apply"
 msgstr "Εφαρμογή"
 
-#. js-lingui-id: 2+R4Vf
+#. js-lingui-id: urztyI
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Apply private records on objects that aren't private by default. Always on for workspaces that have set record sharing. Turning this off makes records set as private on those objects visible again."
-msgstr "Εφαρμογή ιδιωτικών εγγραφών σε αντικείμενα που δεν είναι ιδιωτικά από προεπιλογή. Πάντα ενεργό για χώρους εργασίας που έχουν ορίσει κοινή χρήση εγγραφών. Η απενεργοποίησή του κάνει τις εγγραφές που έχουν οριστεί ως ιδιωτικές σε αυτά τα αντικείμενα ξανά ορατές."
+msgid "Apply private records. Turning this off makes records set as private visible again."
+msgstr "Εφαρμογή ιδιωτικών εγγραφών. Η απενεργοποίηση αυτής της επιλογής καθιστά ξανά ορατές τις εγγραφές που έχουν οριστεί ως ιδιωτικές."
 
 #. js-lingui-id: 9re43z
 #: src/modules/object-record/record-update-multiple/components/UpdateMultipleRecordsFooter.tsx
@@ -4640,7 +4656,7 @@ msgid "Approved Domains"
 msgstr "Εγκεκριμένοι Τομείς"
 
 #. js-lingui-id: or2K1Z
-#: src/modules/ai-chat/tool-calls/components/AiChatPendingToolCallRequests.tsx
+#: src/modules/ai-chat/tool-calls/components/AiChatPendingRequestsPager.tsx
 msgid "Approved requests run once this one is answered"
 msgstr "Τα εγκεκριμένα αιτήματα εκτελούνται μόλις απαντηθεί αυτό"
 
@@ -4934,6 +4950,11 @@ msgstr "Ζητήστε από έναν διαχειριστή που μπορε�
 msgid "Ask an admin with security access to change this"
 msgstr "Ζητήστε από έναν διαχειριστή με πρόσβαση ασφαλείας να το αλλάξει"
 
+#. js-lingui-id: v5scV8
+#: src/modules/ai-chat/composer/utils/getAiChatComposerPlaceholder.ts
+msgid "Ask for changes..."
+msgstr "Ζητήστε αλλαγές..."
+
 #. js-lingui-id: g8Yo6T
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentConversationFields.tsx
 msgid "Ask for human input"
@@ -4980,17 +5001,17 @@ msgid "Assign to member"
 msgstr "Ανάθεση σε μέλος"
 
 #. js-lingui-id: sqEW29
-#: src/modules/settings/roles/role-settings/components/SettingsRoleApplicability.tsx
+#: src/modules/settings/roles/role-settings/constants/SettingsRoleApplicabilityOptions.ts
 msgid "Assignable to Agents"
 msgstr "Αναθέσιμο στους Πράκτορες"
 
 #. js-lingui-id: kOksfH
-#: src/modules/settings/roles/role-settings/components/SettingsRoleApplicability.tsx
+#: src/modules/settings/roles/role-settings/constants/SettingsRoleApplicabilityOptions.ts
 msgid "Assignable to API Keys"
 msgstr "Αναθέσιμο στα Κλειδιά API"
 
 #. js-lingui-id: OUbMUU
-#: src/modules/settings/roles/role-settings/components/SettingsRoleApplicability.tsx
+#: src/modules/settings/roles/role-settings/constants/SettingsRoleApplicabilityOptions.ts
 msgid "Assignable to Workspace Members"
 msgstr ""
 
@@ -5022,6 +5043,7 @@ msgstr "Ανατέθηκε σε εσάς"
 #. js-lingui-id: ojKCLU
 #: src/modules/ai-chat/usage/components/AiChatContextChatDetailsFields.tsx
 #: src/modules/side-panel/pages/ai-chat-participants/components/SidePanelAiChatParticipantsPage.tsx
+#: src/modules/workflow/workflow-steps/workflow-actions/send-chat-message-action/components/WorkflowEditActionSendChatMessage.tsx
 msgid "Assignee"
 msgstr "Υπεύθυνος"
 
@@ -5487,7 +5509,7 @@ msgid "Back to customization"
 msgstr "Πίσω στην προσαρμογή"
 
 #. js-lingui-id: hIZQjn
-#: src/modules/side-panel/pages/page-layout/components/ChartDashboardFilterPicker.tsx
+#: src/modules/side-panel/pages/page-layout/components/DashboardFilterPicker.tsx
 msgid "Back to dashboard filters"
 msgstr "Επιστροφή στα φίλτρα πίνακα ελέγχου"
 
@@ -5514,7 +5536,6 @@ msgstr "υπόβαθρο"
 #. js-lingui-id: GtJbUa
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
 #: src/modules/advanced-text-editor/utils/getAdvancedTextEditorContainerAppearanceSettings.ts
-#: src/modules/error-handler/components/AppRootErrorFallback.tsx
 #: src/modules/side-panel/pages/email-block-settings/constants/EmailBodyThemeFields.ts
 #: src/modules/side-panel/pages/email-block-settings/constants/EmailPageThemeFields.ts
 msgid "Background"
@@ -5572,7 +5593,6 @@ msgid "Base URL is required"
 msgstr "Απαιτείται το βασικό URL"
 
 #. js-lingui-id: 0wJVK+
-#: src/modules/settings/data-model/constants/SettingsFieldTypeCategoryLabels.ts
 #: src/pages/onboarding/UpgradeFreeTrial.tsx
 msgid "Basic"
 msgstr "Βασικό"
@@ -5589,6 +5609,11 @@ msgstr "Κρυφή κοινοποίηση"
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionEmailBase.tsx
 msgid "BCC"
 msgstr "Κρυφή κοινοποίηση"
+
+#. js-lingui-id: 0RN/5C
+#: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
+msgid "before tax"
+msgstr "προ φόρων"
 
 #. js-lingui-id: tK9OCv
 #: src/pages/settings/ai/components/SettingsAiBehaviorSection.tsx
@@ -5852,6 +5877,7 @@ msgid "Breaches"
 msgstr "Παραβιάσεις"
 
 #. js-lingui-id: iu7tUI
+#: src/modules/object-record/record-show/components/SecondPaneRecordBreadcrumb.tsx
 #: src/modules/ui/navigation/bread-crumb/components/Breadcrumb.tsx
 #: src/modules/ui/navigation/bread-crumb/components/MobileBreadcrumb.tsx
 #: src/modules/ui/navigation/bread-crumb/components/MobileBreadcrumb.tsx
@@ -5901,7 +5927,7 @@ msgid "Browse the marketplace"
 msgstr "Περιηγηθείτε στο marketplace"
 
 #. js-lingui-id: GsXRxc
-#: src/modules/settings/data-model/indexes/forms/components/SettingsObjectIndexOptionsForm.tsx
+#: src/modules/settings/data-model/indexes/forms/constants/SettingsObjectIndexTypeLabels.ts
 msgid "BTREE (default, good for sorting and equality)"
 msgstr "BTREE (προεπιλογή, κατάλληλο για ταξινόμηση και συγκρίσεις ισότητας)"
 
@@ -6003,6 +6029,17 @@ msgstr "κουμπί"
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
 msgid "Button"
 msgstr "Κουμπί"
+
+#. js-lingui-id: 34+TCH
+#: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
+msgid "Buy credits"
+msgstr "Αγορά πιστώσεων"
+
+#. js-lingui-id: QUjEEO
+#: src/modules/settings/billing/components/internal/CreditOneTimeTopUpButton.tsx
+#: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
+msgid "Buy one-time credits"
+msgstr "Αγορά εφάπαξ πιστώσεων"
 
 #. js-lingui-id: 8ds4Hj
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
@@ -6324,6 +6361,8 @@ msgstr "Καναδάς"
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceCreditGrantModal.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceUsageLimitModal.tsx
 #: src/modules/settings/billing/components/AddCreditCardModal.tsx
+#: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
+#: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
 #: src/modules/settings/billing/components/internal/ResourceCreditPackagePickerModal.tsx
 #: src/modules/settings/billing/components/UpdatePaymentMethodModal.tsx
 #: src/modules/settings/components/SaveAndCancelButtons/CancelButton.tsx
@@ -6557,6 +6596,28 @@ msgstr "Καταλανικά"
 msgid "Catalog sync started. Try your lookup again in a moment."
 msgstr "Ο συγχρονισμός του καταλόγου ξεκίνησε. Δοκιμάστε ξανά την αναζήτησή σας σε λίγο."
 
+#. js-lingui-id: NUrY9o
+#: src/modules/settings/data-model/fields/forms/categories/components/SettingsDataModelFieldCategoriesForm.tsx
+msgid "Categories"
+msgstr "Κατηγορίες"
+
+#. js-lingui-id: K7tIrx
+#: src/modules/object-record/record-field/ui/meta-types/input/components/MultiItemFieldCategoryOptions.tsx
+#: src/modules/object-record/record-field/ui/meta-types/input/components/MultiItemFieldCategorySelect.tsx
+msgid "Category"
+msgstr "Κατηγορία"
+
+#. js-lingui-id: HaT0w4
+#: src/modules/object-record/record-field/ui/meta-types/input/components/PhonesFieldCategoryAndCountryPicker.tsx
+msgid "Category and country: {categoryLabel}, {countryLabel}"
+msgstr "Κατηγορία και χώρα: {categoryLabel}, {countryLabel}"
+
+#. js-lingui-id: 4WV9YV
+#. placeholder {0}: selectedCategory.label
+#: src/modules/object-record/record-field/ui/meta-types/input/components/MultiItemFieldCategorySelect.tsx
+msgid "Category: {0}"
+msgstr "Κατηγορία: {0}"
+
 #. js-lingui-id: RpYfjZ
 #: src/modules/activities/emails/recipients/components/EmailRecipientsFieldRows.tsx
 #: src/modules/activities/emails/recipients/components/EmailRecipientsFieldRows.tsx
@@ -6602,6 +6663,8 @@ msgstr "Αλλαγή email χρέωσης"
 
 #. js-lingui-id: feCRNv
 #: src/modules/auth/sign-in-up/components/EmailVerificationSent.tsx
+#: src/modules/settings/profile/components/EmailField.tsx
+#: src/modules/settings/profile/components/EmailField.tsx
 msgid "Change email"
 msgstr "Αλλαγή email"
 
@@ -6720,6 +6783,11 @@ msgstr "Ορατότητα καναλιών στα κλειδιά API"
 #: src/modules/side-panel/pages/move-ai-chat-to-channel/components/SidePanelMoveAiChatToChannelPage.tsx
 msgid "Channels"
 msgstr "Κανάλια"
+
+#. js-lingui-id: dNtGzS
+#: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
+msgid "Charged once, now, to your saved payment method. They don't renew and don't expire, unlike your monthly credits."
+msgstr "Χρεώνονται μία φορά, τώρα, στον αποθηκευμένο τρόπο πληρωμής σας. Δεν ανανεώνονται και δεν λήγουν, σε αντίθεση με τις μηνιαίες πιστώσεις σας."
 
 #. js-lingui-id: nuBbBr
 #: src/modules/side-panel/components/hooks/usePageLayoutHeaderInfo.ts
@@ -6970,6 +7038,11 @@ msgstr "Επιλέξτε ένα επίπεδο πρόσβασης διαθέσι
 #: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
 msgid "Choose an available calendar that can send invitations."
 msgstr "Επιλέξτε ένα διαθέσιμο ημερολόγιο που μπορεί να στέλνει προσκλήσεις."
+
+#. js-lingui-id: aZEi1O
+#: src/modules/side-panel/pages/page-layout/components/DashboardFilterCreateForm.tsx
+msgid "Choose an icon"
+msgstr "Επιλέξτε ένα εικονίδιο"
 
 #. js-lingui-id: 4yF6C2
 #: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
@@ -7350,14 +7423,13 @@ msgstr "Το Πρόχειρο απαιτεί ασφαλή σύνδεση (HTTPS)
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
 #: src/modules/object-record/object-sort-dropdown/components/ObjectSortDropdownButton.tsx
 #: src/modules/onboarding/components/OnboardingSkipDialog.tsx
-#: src/modules/page-layout/dashboard-filters/components/DashboardDateFilterDropdownContent.tsx
-#: src/modules/page-layout/dashboard-filters/components/DashboardSelectFilterDropdownContent.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardFilterDropdownHeader.tsx
 #: src/modules/related-record-paths/components/SettingsObjectRelatedRecordPathPicker.tsx
 #: src/modules/settings/applications/components/SettingsApplicationScreenshotLightbox.tsx
 #: src/modules/settings/experience/components/BrowserNotificationSetupDialog.tsx
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionMeValueSelect.tsx
-#: src/modules/side-panel/pages/page-layout/components/ChartDashboardFilterPicker.tsx
-#: src/modules/side-panel/pages/page-layout/components/ChartDashboardFilterPicker.tsx
+#: src/modules/side-panel/pages/page-layout/components/DashboardFilterPicker.tsx
+#: src/modules/side-panel/pages/page-layout/components/DashboardFilterPicker.tsx
 #: src/modules/ui/feedback/toast/components/__tests__/AppToaster.test.tsx
 #: src/modules/ui/feedback/toast/utils/getLocalizedToastProps.ts
 #: src/modules/workflow/workflow-steps/components/WorkflowDropdownStepOutputItems.tsx
@@ -7452,6 +7524,7 @@ msgid "code"
 msgstr "κώδικας"
 
 #. js-lingui-id: EWPtMO
+#: src/modules/activities/emails/editor/components/EmailBodyViewMenuSection.tsx
 #: src/modules/advanced-text-editor/components/TextBubbleMenu.tsx
 #: src/modules/ai-chat/message-content/components/CodeExecutionDisplay.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/code-action/components/WorkflowEditActionCode.tsx
@@ -7581,6 +7654,7 @@ msgstr "πτυσσόμενο"
 #: src/modules/ai-chat/components/AgentAvatarPickerMenu.tsx
 #: src/modules/ai-chat/components/AgentAvatarPickerMenu.tsx
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectFormOptionRow.tsx
+#: src/modules/settings/data-model/objects/forms/constants/SettingsObjectFormDefinition.ts
 msgid "Color"
 msgstr "Χρώμα"
 
@@ -7821,6 +7895,11 @@ msgstr "Αποτυχία απόδοσης του στοιχείου."
 msgid "Component name"
 msgstr "Όνομα στοιχείου"
 
+#. js-lingui-id: NXgQTE
+#: src/pages/front-components/FrontComponentPreviewPage.tsx
+msgid "Component preview"
+msgstr "Προεπισκόπηση στοιχείου"
+
 #. js-lingui-id: WcUICq
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
 msgid "Component preview with sample data"
@@ -7842,7 +7921,7 @@ msgid "Compute the amount from other fields, in micros: 1 unit is 1,000,000. Lea
 msgstr "Υπολογίστε το ποσό από άλλα πεδία, σε micros: 1 μονάδα είναι 1.000.000. Αφήστε το κενό για να εισαγάγετε τιμές χειροκίνητα."
 
 #. js-lingui-id: jBCG+s
-#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
+#: src/modules/settings/data-model/fields/forms/constants/SettingsFieldFormDefinition.ts
 msgid "Compute the value"
 msgstr "Υπολογισμός της τιμής"
 
@@ -7874,9 +7953,8 @@ msgstr "Υπολογίζεται κατά την ανάγνωση, επομέν�
 #. js-lingui-id: wpT1VN
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
-#: src/modules/validation-rules/components/SettingsValidationRuleForm.tsx
 #: src/modules/validation-rules/components/ValidationRuleExpressionEditor.tsx
-#: src/modules/validation-rules/utils/buildValidationRuleSettingsFormAiIntegration.ts
+#: src/modules/validation-rules/constants/ValidationRuleFormDefinition.ts
 msgid "Condition"
 msgstr "Προϋπόθεση"
 
@@ -8104,15 +8182,35 @@ msgstr "Επιβεβαιώστε τη διαγραφή του ρόλου {roleNa
 msgid "Confirm downgrade"
 msgstr "Επιβεβαίωση υποβάθμισης"
 
+#. js-lingui-id: 5/Lbx1
+#: src/modules/settings/profile/components/EmailField.tsx
+msgid "Confirm it is you before changing your email address."
+msgstr "Επιβεβαιώστε ότι είστε εσείς πριν αλλάξετε τη διεύθυνση email σας."
+
+#. js-lingui-id: oBe5E+
+#: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
+msgid "Confirm payment"
+msgstr "Επιβεβαίωση πληρωμής"
+
 #. js-lingui-id: 28b8wO
 #: src/modules/settings/members/components/MemberPermissionsTab.tsx
 msgid "Confirm role update"
 msgstr "Επιβεβαίωση ενημέρωσης ρόλου"
 
+#. js-lingui-id: VfSFPx
+#: src/modules/settings/billing/hooks/usePurchaseCreditOneTimeTopUp.tsx
+msgid "Confirm the payment on the page that just opened. Credits are added as soon as it goes through."
+msgstr "Επιβεβαιώστε την πληρωμή στη σελίδα που μόλις άνοιξε. Οι πιστώσεις προστίθενται μόλις ολοκληρωθεί."
+
 #. js-lingui-id: DDbn3x
 #: src/modules/settings/billing/components/internal/ResourceCreditPriceSelector.tsx
 msgid "Confirm upgrade"
 msgstr "Επιβεβαίωση αναβάθμισης"
+
+#. js-lingui-id: lYgvzc
+#: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
+msgid "Confirm your payment"
+msgstr "Επιβεβαιώστε την πληρωμή σας"
 
 #. js-lingui-id: YyxQbw
 #: src/pages/onboarding/PaymentSuccess.tsx
@@ -8170,8 +8268,8 @@ msgid "Connect an email account"
 msgstr "Σύνδεση λογαριασμού email"
 
 #. js-lingui-id: jm9kp5
-#: src/modules/side-panel/pages/page-layout/components/ChartDashboardFilterPickerTrigger.tsx
-#: src/modules/side-panel/pages/page-layout/components/ChartDashboardFilterPickerTrigger.tsx
+#: src/modules/side-panel/pages/page-layout/components/DashboardFilterPickerTrigger.tsx
+#: src/modules/side-panel/pages/page-layout/components/DashboardFilterPickerTrigger.tsx
 msgid "Connect dashboard filter"
 msgstr "Σύνδεση φίλτρου πίνακα ελέγχου"
 
@@ -8352,6 +8450,7 @@ msgstr "Περιλαμβάνει"
 #: src/modules/settings/applications/components/SettingsApplicationContentPageLayout.tsx
 #: src/modules/settings/applications/components/SettingsApplicationContentSummarySection.tsx
 #: src/modules/side-panel/pages/email-block-settings/components/EmailBlockInsertList.tsx
+#: src/modules/side-panel/pages/email-block-settings/components/EmailHtmlInsertList.tsx
 msgid "Content"
 msgstr "Περιεχόμενο"
 
@@ -8753,6 +8852,11 @@ msgstr "Δεν ήταν δυνατή η διεκδίκηση αυτής της �
 msgid "Could not complete the claim. Please try again."
 msgstr "Δεν ήταν δυνατή η ολοκλήρωση της διεκδίκησης. Δοκιμάστε ξανά."
 
+#. js-lingui-id: FbccpN
+#: src/modules/ai-chat/threads/hooks/useUpdateAiChatThreadInboxState.ts
+msgid "Could not confirm the inbox update."
+msgstr "Δεν ήταν δυνατή η επιβεβαίωση της ενημέρωσης εισερχομένων."
+
 #. js-lingui-id: VVRHmR
 #: src/modules/settings/security/components/approvedAccessDomains/SettingsSecurityApprovedAccessDomainRowDropdownMenu.tsx
 msgid "Could not delete approved access domain"
@@ -8957,6 +9061,11 @@ msgstr "Δεν ήταν δυνατή η ενημέρωση του αγαπημέ
 msgid "Couldn't upload the attachment."
 msgstr "Δεν ήταν δυνατή η μεταφόρτωση του συνημμένου."
 
+#. js-lingui-id: 020jSh
+#: src/modules/settings-form-ai/components/SettingsFormAiKeptFieldEdit.tsx
+msgid "Couldn't use that value for {label}, kept the current one"
+msgstr "Δεν ήταν δυνατή η χρήση αυτής της τιμής για το {label}, διατηρήθηκε η τρέχουσα"
+
 #. js-lingui-id: wBMjJ2
 #: src/modules/object-record/record-group/components/RecordGroupAggregateDropdownContent.tsx
 #: src/modules/object-record/record-table/record-table-footer/components/RecordTableColumnAggregateFooterDropdownContent.tsx
@@ -9027,6 +9136,7 @@ msgid "Counting recipients..."
 msgstr "Καταμέτρηση παραληπτών..."
 
 #. js-lingui-id: NW9vMU
+#: src/modules/object-record/record-field/ui/meta-types/input/components/PhonesFieldCategoryAndCountryPicker.tsx
 #: src/modules/ui/input/components/internal/phone/components/PhoneCountryPickerDropdownButton.tsx
 msgid "Countries"
 msgstr "Χώρες"
@@ -9034,6 +9144,8 @@ msgstr "Χώρες"
 #. js-lingui-id: JNCzPW
 #: src/modules/object-metadata/hooks/useSortSubFieldChoicesForField.ts
 #: src/modules/object-record/record-field/ui/form-types/components/FormAddressFieldInput.tsx
+#: src/modules/object-record/record-field/ui/meta-types/input/components/PhonesFieldCategoryAndCountryPicker.tsx
+#: src/modules/object-record/record-field/ui/meta-types/input/components/PhonesFieldCategoryAndCountryPicker.tsx
 #: src/modules/object-record/record-form/components/RecordFormAddressFieldInput.tsx
 #: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
 #: src/modules/settings/data-model/fields/forms/address/constants/DefaultSelectionAddressWithMessages.ts
@@ -9049,7 +9161,7 @@ msgstr "δημιουργία"
 
 #. js-lingui-id: hYgDIe
 #: src/modules/settings/workspace/components/WorkspaceAccentColorPreview.tsx
-#: src/modules/side-panel/pages/page-layout/components/ChartDashboardFilterCreateForm.tsx
+#: src/modules/side-panel/pages/page-layout/components/DashboardFilterCreateForm.tsx
 #: src/modules/side-panel/pages/record-creation-form/components/SidePanelRecordCreationFormPage.tsx
 #: src/modules/views/view-picker/components/ViewPickerCreateButton.tsx
 #: src/modules/views/view-picker/components/ViewPickerEditButton.tsx
@@ -9096,16 +9208,16 @@ msgstr "Δημιουργήστε μια νέα επαφή και συνδέστ�
 msgid "Create a new record in this view. Details: "
 msgstr "Δημιουργία νέας εγγραφής σε αυτήν την προβολή. Λεπτομέρειες: "
 
+#. js-lingui-id: yIRev4
+#: src/modules/auth/sign-in-up/components/internal/SignInUpPasswordField.tsx
+msgid "Create a password"
+msgstr "Δημιουργήστε έναν κωδικό πρόσβασης"
+
 #. js-lingui-id: n1Nbbe
 #: src/modules/ai-chat/suggested-prompts/contextual-suggested-prompts.ts
 #: src/modules/ai-chat/suggested-prompts/default-suggested-prompts.ts
 msgid "Create a record"
 msgstr "Δημιουργήστε μια εγγραφή"
-
-#. js-lingui-id: LhCBaa
-#: src/modules/settings/data-model/constants/SettingsFieldTypeCategoryDescriptions.ts
-msgid "Create a relation with other objects"
-msgstr "Δημιουργήστε μια σχέση με άλλα αντικείμενα"
 
 #. js-lingui-id: OW4ZDC
 #: src/modules/ai-chat/suggested-prompts/contextual-suggested-prompts.ts
@@ -9486,6 +9598,7 @@ msgstr "πιστώσεις"
 #: src/modules/ai-chat/usage/components/AiChatContextUsageDetails.tsx
 #: src/modules/object-core/agents/components/CoreAgentCreditsPerDayChart.tsx
 #: src/modules/object-core/agents/components/CoreAgentRunsContent.tsx
+#: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
 #: src/modules/settings/billing/components/SettingsBillingCreditsSection.tsx
 #: src/modules/settings/billing/components/SettingsBillingSubscriptionInfo.tsx
 #: src/modules/settings/billing/constants/UsageLimitUnitLabels.ts
@@ -9551,13 +9664,12 @@ msgstr "πιστώσεις χρησιμοποιήθηκαν"
 
 #. js-lingui-id: yLljbQ
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingContent.tsx
-#: src/modules/settings/application-monitoring/components/ApplicationMonitoringCreditsSection.tsx
-#: src/modules/settings/application-monitoring/components/ApplicationMonitoringCreditsSection.tsx
+#: src/modules/settings/application-monitoring/components/ApplicationMonitoringBillingSection.tsx
 msgid "Credits used"
 msgstr "Πιστώσεις χρησιμοποιήθηκαν"
 
 #. js-lingui-id: SF6cED
-#: src/modules/settings/application-monitoring/components/ApplicationMonitoringCreditsSection.tsx
+#: src/modules/settings/application-monitoring/components/ApplicationMonitoringBillingSection.tsx
 msgid "Credits used could not be loaded. Refresh to try again."
 msgstr "Δεν ήταν δυνατή η φόρτωση των χρησιμοποιημένων πιστώσεων. Ανανεώστε για να προσπαθήσετε ξανά."
 
@@ -10088,7 +10200,7 @@ msgstr "Φίλτρο Πίνακα Ελέγχου"
 #. js-lingui-id: OFfvOb
 #: src/modules/page-layout/dashboard-filters/components/DashboardFiltersBar.tsx
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-#: src/modules/side-panel/pages/page-layout/components/ChartDashboardFilterPicker.tsx
+#: src/modules/side-panel/pages/page-layout/components/DashboardFilterPicker.tsx
 msgid "Dashboard filters"
 msgstr "Φίλτρα Πίνακα Ελέγχου"
 
@@ -10255,6 +10367,7 @@ msgid "Date field"
 msgstr "Πεδίο ημερομηνίας"
 
 #. js-lingui-id: Lhd0oQ
+#: src/modules/settings/data-model/fields/forms/date/constants/SettingsDateFieldFormDefinition.ts
 #: src/modules/settings/experience/components/DateTimeSettingsDateFormatSelect.tsx
 #: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 msgid "Date format"
@@ -10413,12 +10526,12 @@ msgid "Default"
 msgstr "Προεπιλογή"
 
 #. js-lingui-id: mC21D6
-#: src/modules/settings/data-model/fields/forms/address/components/SettingsDataModelFieldAddressForm.tsx
+#: src/modules/settings/data-model/fields/forms/address/constants/SettingsAddressFieldFormDefinition.ts
 msgid "Default Country"
 msgstr "Προεπιλεγμένη Χώρα"
 
 #. js-lingui-id: 4zuPQL
-#: src/modules/settings/data-model/fields/forms/phones/components/SettingsDataModelFieldPhonesForm.tsx
+#: src/modules/settings/data-model/fields/forms/phones/constants/SettingsPhonesFieldFormDefinition.ts
 msgid "Default Country Code"
 msgstr "Προεπιλεγμένος Κωδικός Χώρας"
 
@@ -10445,8 +10558,8 @@ msgid "Default Role"
 msgstr "Προεπιλεγμένος Ρόλος"
 
 #. js-lingui-id: aQ8swY
-#: src/modules/settings/data-model/fields/forms/boolean/components/SettingsDataModelFieldBooleanForm.tsx
-#: src/modules/settings/data-model/fields/forms/currency/components/SettingsDataModelFieldCurrencyForm.tsx
+#: src/modules/settings/data-model/fields/forms/boolean/constants/SettingsBooleanFieldFormDefinition.ts
+#: src/modules/settings/data-model/fields/forms/currency/constants/SettingsCurrencyFieldFormDefinition.ts
 msgid "Default Value"
 msgstr "Προεπιλεγμένη Αξία"
 
@@ -11086,24 +11199,27 @@ msgstr "Περιγράψτε τι θέλετε να κάνει το AI..."
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/config-variables/components/ConfigVariableTable.tsx
+#: src/modules/settings/data-model/fields/forms/constants/SettingsFieldFormDefinition.ts
+#: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectForm.tsx
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectFormOptionRow.tsx
-#: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectFormOptionRow.tsx
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
+#: src/modules/settings/data-model/objects/forms/constants/SettingsObjectFormDefinition.ts
+#: src/modules/settings/developers/constants/SettingsWebhookFormDefinition.ts
 #: src/modules/settings/logic-functions/components/SettingsLogicFunctionNewForm.tsx
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerToolsTable.tsx
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentTable.tsx
 #: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsSettingsTableHeader.tsx
+#: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
 #: src/modules/settings/translations/components/SettingsMetadataTranslationsSection.tsx
-#: src/modules/validation-rules/utils/buildValidationRuleSettingsFormAiIntegration.ts
+#: src/modules/validation-rules/constants/ValidationRuleFormDefinition.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowClassifyQuestionCriteria.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionCreateCalendarEvent.tsx
 #: src/pages/settings/admin-panel/SettingsAdminWorkspaceDetail.tsx
+#: src/pages/settings/ai/constants/SettingsSkillFormDefinition.ts
 #: src/pages/settings/ai/SettingsToolDetail.tsx
 #: src/pages/settings/communications/SettingsWorkspaceNewUnsubscribeTopic.tsx
 #: src/pages/settings/communications/SettingsWorkspaceNewUnsubscribeTopic.tsx
 #: src/pages/settings/communications/SettingsWorkspaceUnsubscribeTopicDetail.tsx
 #: src/pages/settings/communications/SettingsWorkspaceUnsubscribeTopicDetail.tsx
-#: src/pages/settings/data-model/SettingsObjectFieldEdit.tsx
 msgid "Description"
 msgstr "Περιγραφή"
 
@@ -11119,9 +11235,16 @@ msgid "Description provided by the application"
 msgstr "Περιγραφή που παρέχεται από την εφαρμογή"
 
 #. js-lingui-id: BBqGS9
+#: src/modules/activities/emails/editor/components/EmailBodyDeviceMenuSection.tsx
 #: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterFields.ts
+#: src/modules/side-panel/pages/email-block-settings/components/EmailViewSection.tsx
 msgid "Desktop"
 msgstr "Υπολογιστής"
+
+#. js-lingui-id: rZHq1P
+#: src/modules/settings/data-model/fields/forms/constants/SettingsFieldFormDefinition.ts
+msgid "Destination object"
+msgstr "Αντικείμενο προορισμού"
 
 #. js-lingui-id: +ow7t4
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
@@ -11325,8 +11448,24 @@ msgstr "Απενεργοποιημένο"
 msgid "Discard"
 msgstr "Απόρριψη"
 
+#. js-lingui-id: VMZx2w
+#: src/modules/activities/emails/editor/components/EmailBodyEditor.tsx
+msgid "Discard HTML"
+msgstr "Απόρριψη HTML"
+
+#. js-lingui-id: 1AAQfm
+#: src/modules/activities/emails/editor/components/EmailBodyModeMenuSection.tsx
+#: src/modules/side-panel/pages/email-block-settings/components/EmailHtmlModeSection.tsx
+msgid "Discard HTML and start over"
+msgstr "Απόρριψη HTML και επανεκκίνηση"
+
+#. js-lingui-id: nDBkVj
+#: src/modules/activities/emails/editor/components/EmailBodyEditor.tsx
+msgid "Discard HTML?"
+msgstr "Απόρριψη HTML;"
+
 #. js-lingui-id: DXsVbj
-#: src/modules/side-panel/pages/page-layout/components/ChartDashboardFilterRule.tsx
+#: src/modules/side-panel/pages/page-layout/components/DashboardFilterRule.tsx
 msgid "Disconnect {filterLabel}"
 msgstr "Αποσύνδεση {filterLabel}"
 
@@ -11402,7 +11541,7 @@ msgid "Display as a plain number or a percentage"
 msgstr "Εμφανίστε ως απλό αριθμό ή ποσοστό"
 
 #. js-lingui-id: e/xgrw
-#: src/modules/settings/data-model/fields/forms/date/components/SettingsDataModelFieldDateForm.tsx
+#: src/modules/settings/data-model/fields/forms/date/constants/SettingsDateFieldFormDefinition.ts
 msgid "Display Format"
 msgstr "Μορφή εμφάνισης"
 
@@ -11871,6 +12010,11 @@ msgstr "Π.χ., \"Είμαστε μια εταιρεία B2B SaaS. Να χρησ
 msgid "e.g., summary, status, count"
 msgstr "π.χ., σύνοψη, κατάσταση, πλήθος"
 
+#. js-lingui-id: jBwjgM
+#: src/modules/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationForm.tsx
+msgid "Each {sourceObjectLabelSingular}"
+msgstr "Κάθε {sourceObjectLabelSingular}"
+
 #. js-lingui-id: npNQJR
 #: src/pages/settings/data-model/new-index/SettingsObjectNewIndex.tsx
 msgid "Each index speeds up reads on the fields it covers, but slows down every insert and update, and uses disk space. Only add an index when you know which queries it serves."
@@ -11922,6 +12066,7 @@ msgid "eddy@gmail.com, @apple.com"
 msgstr "eddy@gmail.com, @apple.com"
 
 #. js-lingui-id: ePK91l
+#: src/modules/activities/emails/editor/components/EmailBodyViewMenuSection.tsx
 #: src/modules/activities/emails/recipients/components/EmailRecipientChipMenuContent.tsx
 #: src/modules/navigation-menu-item/display/folder/components/NavigationMenuItemFolderNavigationDrawerItemDropdown.tsx
 #: src/modules/object-core/agents/constants/CoreAgentRecordAccessLevels.ts
@@ -11933,6 +12078,7 @@ msgstr "eddy@gmail.com, @apple.com"
 #: src/modules/settings/data-model/objects/components/SettingsObjectInactiveMenuDropDown.tsx
 #: src/modules/settings/profile/components/EmailField.tsx
 #: src/modules/settings/roles/role-permissions/object-overrides/constants/SettingsRoleObjectPermissionIconConfig.ts
+#: src/modules/side-panel/pages/email-block-settings/components/EmailViewSection.tsx
 #: src/modules/views/view-picker/components/ViewPickerOptionDropdown.tsx
 msgid "Edit"
 msgstr "Επεξεργασία"
@@ -11985,11 +12131,6 @@ msgstr "Επεξεργασία στήλης"
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
 msgid "Edit data structure and fields"
 msgstr "Επεξεργασία δομής δεδομένων και πεδίων"
-
-#. js-lingui-id: O32mmL
-#: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectFormOptionRow.tsx
-msgid "Edit description"
-msgstr "Επεξεργασία περιγραφής"
 
 #. js-lingui-id: ZwR0Vd
 #: src/modules/side-panel/pages/email-block-settings/components/EmailBoxSidesInput.tsx
@@ -12172,6 +12313,11 @@ msgstr "Επεξεργαστείτε το όνομα του υποτομέα σ�
 msgid "Editable Profile Fields"
 msgstr ""
 
+#. js-lingui-id: MRZxAn
+#: src/modules/activities/emails/components/ChatThreadMessage.tsx
+msgid "Edited"
+msgstr "Επεξεργάστηκε"
+
 #. js-lingui-id: uBAxNB
 #: src/modules/object-record/record-sharing/constants/RecordShareAccessLevelOptions.ts
 #: src/modules/side-panel/pages/page-layout/components/dropdown-content/FieldWidgetLayoutDropdownContent.tsx
@@ -12257,10 +12403,20 @@ msgstr "Email και Συνομιλία"
 msgid "Email and password are required"
 msgstr "Απαιτούνται email και κωδικός πρόσβασης"
 
+#. js-lingui-id: HZ02A6
+#: src/modules/activities/emails/editor/components/EmailBodyOptionsMenu.tsx
+msgid "Email body options"
+msgstr "Επιλογές σώματος email"
+
 #. js-lingui-id: unEEog
 #: src/pages/settings/security/SettingsSecurityApprovedAccessDomain.tsx
 msgid "Email cannot be empty"
 msgstr "Το email δεν μπορεί να είναι κενό"
+
+#. js-lingui-id: 0yFyUn
+#: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
+msgid "Email Categories"
+msgstr "Κατηγορίες email"
 
 #. js-lingui-id: ioPfqt
 #: src/modules/settings/unsubscribe-topics/components/SettingsWorkspaceUnsubscribeTopicSection.tsx
@@ -12311,6 +12467,11 @@ msgstr "Το email ή ο τομέας βρίσκεται ήδη στη λίστ�
 #: src/modules/settings/unsubscribers/utils/getUnsubscribePageHeaderDescription.ts
 msgid "Email preferences for {recipientEmailAddress}"
 msgstr "Προτιμήσεις email για {recipientEmailAddress}"
+
+#. js-lingui-id: ccVY/K
+#: src/modules/activities/emails/editor/components/EmailDocumentPreview.tsx
+msgid "Email preview"
+msgstr "Προεπισκόπηση email"
 
 #. js-lingui-id: xUDbZ0
 #: src/modules/settings/usage/constants/UsageOperationTypeLabels.ts
@@ -12652,7 +12813,7 @@ msgstr "Τελικό σημείο"
 
 #. js-lingui-id: T3juzf
 #: src/modules/log-console/constants/LogConsoleSources.tsx
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
+#: src/modules/settings/developers/constants/SettingsWebhookFormDefinition.ts
 msgid "Endpoint URL"
 msgstr "URL τελικού σημείου"
 
@@ -12841,7 +13002,7 @@ msgid "Enter CC emails, comma-separated"
 msgstr "Εισαγάγετε διευθύνσεις email για κοινοποίηση, χωρισμένες με κόμμα"
 
 #. js-lingui-id: FSFabs
-#: src/modules/object-record/advanced-filter/utils/getAdvancedFilterInputPlacedholderText.ts
+#: src/modules/object-record/advanced-filter/utils/getAdvancedFilterInputPlaceholderText.ts
 msgid "Enter date"
 msgstr "Εισαγωγή ημερομηνίας"
 
@@ -12908,7 +13069,7 @@ msgid "Enter Message-ID to reply to"
 msgstr "Εισαγάγετε το Message-ID στο οποίο θα απαντήσετε"
 
 #. js-lingui-id: 5L6L8T
-#: src/modules/object-record/advanced-filter/utils/getAdvancedFilterInputPlacedholderText.ts
+#: src/modules/object-record/advanced-filter/utils/getAdvancedFilterInputPlaceholderText.ts
 msgid "Enter number"
 msgstr "Εισαγάγετε έναν αριθμό"
 
@@ -13014,7 +13175,7 @@ msgstr "Εισαγάγετε έγκυρο JSON."
 #. js-lingui-id: pubQie
 #: src/modules/object-core/filters/components/CoreObjectFilterValueInput.tsx
 #: src/modules/object-record/advanced-filter/components/AdvancedFilterDropdownTextInput.tsx
-#: src/modules/object-record/advanced-filter/utils/getAdvancedFilterInputPlacedholderText.ts
+#: src/modules/object-record/advanced-filter/utils/getAdvancedFilterInputPlaceholderText.ts
 #: src/modules/object-record/record-field/ui/meta-types/input/components/ArrayFieldInput.tsx
 #: src/modules/object-record/record-form/components/RecordFormArrayFieldInput.tsx
 #: src/modules/settings/admin-panel/config-variables/components/ConfigVariableDatabaseInput.tsx
@@ -13025,7 +13186,7 @@ msgid "Enter value"
 msgstr "Εισαγωγή τιμής"
 
 #. js-lingui-id: hY7Lb3
-#: src/modules/object-record/advanced-filter/utils/getAdvancedFilterInputPlacedholderText.ts
+#: src/modules/object-record/advanced-filter/utils/getAdvancedFilterInputPlaceholderText.ts
 msgid "Enter value for {fieldLabel}"
 msgstr "Εισαγωγή τιμής για {fieldLabel}"
 
@@ -13150,11 +13311,6 @@ msgstr "Σφάλμα κατά τη διαγραφή του παρόχου ταυ
 #: src/modules/settings/security/components/sso/SettingsSecuritySsoRowDropdownMenu.tsx
 msgid "Error editing SSO Identity Provider"
 msgstr "Σφάλμα κατά την επεξεργασία του παρόχου ταυτότητας SSO"
-
-#. js-lingui-id: GdBN5t
-#: src/modules/error-handler/components/AppRootErrorFallback.tsx
-msgid "Error illustration"
-msgstr "Απεικόνιση σφάλματος"
 
 #. js-lingui-id: 9e/9KK
 #: src/modules/activities/timeline-activities/rows/calendar/components/EventCardCalendarEvent.tsx
@@ -13507,10 +13663,16 @@ msgstr ""
 #: src/modules/navigation-menu-item/edit/hooks/useNavigationMenuItemVisibilityOption.ts
 #: src/modules/object-core/workflows/constants/CoreWorkflowVisibilityOptions.ts
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownVisibilityContent.tsx
+#: src/modules/side-panel/pages/ai-chat-participants/components/SidePanelAddAiChatParticipantsPage.tsx
 #: src/modules/side-panel/pages/page-layout/components/WidgetVisibilitySettingItem.tsx
 #: src/modules/side-panel/pages/share-record/components/SidePanelShareRecordContent.tsx
 msgid "Everyone"
 msgstr "Όλοι"
+
+#. js-lingui-id: xifp8S
+#: src/modules/side-panel/pages/ai-chat-participants/components/SidePanelAddAiChatParticipantsPage.tsx
+msgid "Everyone in {workspaceName}"
+msgstr "Όλοι στο {workspaceName}"
 
 #. js-lingui-id: 2/si3Y
 #: src/modules/object-record/record-sharing/utils/getRecordSharingGeneralAccess.ts
@@ -13708,6 +13870,7 @@ msgid "Expand sidebar"
 msgstr "Επέκταση πλαϊνής γραμμής"
 
 #. js-lingui-id: 4bQAS8
+#: src/modules/activities/emails/editor/components/EmailBodyEditor.tsx
 #: src/modules/advanced-text-editor/components/FormAdvancedTextFieldInput.tsx
 msgid "Expand to full screen"
 msgstr "Ανάπτυξη σε πλήρη οθόνη"
@@ -14539,6 +14702,9 @@ msgstr "Επιστρέφει σε εναλλακτική λύση"
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownBooleanSelect.tsx
 #: src/modules/object-record/record-board/record-board-column/utils/getAggregateOperationShortLabel.ts
 #: src/modules/object-record/record-form/components/RecordFormBooleanFieldInput.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardBooleanFilterChip.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardBooleanFilterDropdownContent.tsx
+#: src/modules/settings-form-ai/constants/SettingsFormAiBooleanField.ts
 #: src/modules/settings/data-model/fields/forms/boolean/constants/BooleanDataModelSelectOptions.ts
 #: src/modules/side-panel/pages/page-layout/components/dropdown-content/ChartRatioOptionValueSelectionDropdownContent.tsx
 #: src/modules/side-panel/pages/page-layout/hooks/useChartSettingsValues.ts
@@ -14551,14 +14717,7 @@ msgstr "Ψευδής"
 msgid "Fast"
 msgstr "Γρήγορο"
 
-#. js-lingui-id: x77Ptp
-#: src/modules/navigation-menu-item/common/constants/NavigationMenuBuiltInSections.ts
-#: src/modules/navigation-menu-item/display/built-in-sections/components/NavigationMenuAiChatFavoritesSection.tsx
-msgid "Favorite chats"
-msgstr "Αγαπημένες συνομιλίες"
-
 #. js-lingui-id: X9kySA
-#: src/modules/inbox/components/NavigationDrawerInboxFavoritesSection.tsx
 #: src/modules/navigation-menu-item/common/constants/NavigationMenuBuiltInSections.ts
 #: src/modules/navigation-menu-item/display/sections/favorites/components/FavoritesSection.tsx
 msgid "Favorites"
@@ -14585,6 +14744,11 @@ msgstr "Οι δυνατότητες είναι ενεργές έως"
 msgid "Feedback: {feedback}"
 msgstr "Σχόλια: {feedback}"
 
+#. js-lingui-id: w9PLs0
+#: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
+msgid "Fewer credits"
+msgstr "Λιγότερες πιστώσεις"
+
 #. js-lingui-id: 2lOBKV
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
 msgid "field"
@@ -14593,7 +14757,7 @@ msgstr "πεδίο"
 #. js-lingui-id: AXjA78
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterFieldSelect.tsx
 #: src/modules/settings/applications/constants/ApplicationContentFilterLabels.ts
-#: src/modules/settings/developers/components/WebhookEntitySelect.tsx
+#: src/modules/settings/developers/constants/WebhookMetadataOptions.ts
 #: src/modules/side-panel/pages/page-layout/components/dropdown-content/FieldWidgetLayoutDropdownContent.tsx
 #: src/modules/side-panel/pages/page-layout/components/record-page/SidePanelRecordPageFieldSettings.tsx
 #: src/modules/side-panel/pages/page-layout/components/record-page/SidePanelRecordPageFieldSettings.tsx
@@ -14651,13 +14815,9 @@ msgstr "Το πεδίο πρέπει να είναι μοναδικό"
 
 #. js-lingui-id: nrXDdR
 #: src/modules/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationForm.tsx
+#: src/modules/settings/data-model/fields/preview/components/SettingsDataModelFieldPreviewLabel.tsx
 msgid "Field name"
 msgstr "Όνομα πεδίου"
-
-#. js-lingui-id: x07QTl
-#: src/modules/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationForm.tsx
-msgid "Field on destination"
-msgstr "Πεδίο στον προορισμό"
 
 #. js-lingui-id: 5Lk6iG
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
@@ -14706,7 +14866,7 @@ msgid "Field-level permissions"
 msgstr "Δικαιώματα Επιπέδου Πεδίου"
 
 #. js-lingui-id: 566M+6
-#: src/modules/side-panel/pages/page-layout/components/ChartDashboardFilterRule.tsx
+#: src/modules/side-panel/pages/page-layout/components/DashboardFilterRule.tsx
 msgid "Field: {fieldLabel}"
 msgstr "Πεδίο: {fieldLabel}"
 
@@ -14721,6 +14881,7 @@ msgstr "Πεδίο: {fieldLabel}"
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
+#: src/modules/settings/data-model/indexes/forms/constants/SettingsObjectIndexFormDefinition.ts
 #: src/modules/settings/data-model/object-details/components/SettingsObjectIndexTable.tsx
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectFields.tsx
 #: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
@@ -14732,7 +14893,6 @@ msgstr "Πεδίο: {fieldLabel}"
 #: src/modules/side-panel/pages/record-creation-form-settings/components/SidePanelRecordCreationFormSettingsPage.tsx
 #: src/modules/side-panel/utils/getSidePanelSubPageTitle.ts
 #: src/pages/settings/data-model/constants/SettingsObjectTableMetadata.ts
-#: src/pages/settings/data-model/new-index/SettingsObjectNewIndex.tsx
 #: src/pages/settings/layout/SettingsLayoutViewDetail.tsx
 msgid "Fields"
 msgstr "Πεδία"
@@ -14788,11 +14948,6 @@ msgstr "Πεδία προς προβολή"
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionUpdateRecord.tsx
 msgid "Fields to update"
 msgstr "Πεδία προς ενημέρωση"
-
-#. js-lingui-id: Dgd3Oe
-#: src/modules/validation-rules/components/SettingsValidationRulePreview.tsx
-msgid "Fields used in the condition show their values here."
-msgstr "Τα πεδία που χρησιμοποιούνται στην προϋπόθεση εμφανίζουν τις τιμές τους εδώ."
 
 #. js-lingui-id: 9k2rvq
 #: src/modules/views/types/ViewType.ts
@@ -14963,7 +15118,7 @@ msgid "Filter limits"
 msgstr "Φιλτράρισμα ορίων"
 
 #. js-lingui-id: j4aLwW
-#: src/modules/side-panel/pages/page-layout/components/ChartDashboardFilterCreateForm.tsx
+#: src/modules/side-panel/pages/page-layout/components/DashboardFilterCreateForm.tsx
 msgid "Filter name"
 msgstr "Όνομα φίλτρου"
 
@@ -14998,7 +15153,7 @@ msgid "filtering"
 msgstr ""
 
 #. js-lingui-id: cSev+j
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
+#: src/modules/settings/developers/constants/SettingsWebhookFormDefinition.ts
 #: src/modules/side-panel/utils/getSidePanelSubPageTitle.ts
 #: src/modules/side-panel/utils/getSidePanelSubPageTitle.ts
 #: src/pages/settings/layout/SettingsLayoutViewDetail.tsx
@@ -15096,7 +15251,7 @@ msgid "First event"
 msgstr "Πρώτο συμβάν"
 
 #. js-lingui-id: V1EGGU
-#: src/modules/activities/emails/hooks/useCampaignEmailEditorVariables.ts
+#: src/modules/activities/emails/hooks/useCampaignVariables.ts
 #: src/modules/object-metadata/hooks/useSortSubFieldChoicesForField.ts
 #: src/modules/object-record/record-field/ui/form-types/components/FormFullNameFieldInput.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/FullNameFieldInput.tsx
@@ -15256,7 +15411,7 @@ msgid "Form updated"
 msgstr "Η φόρμα ενημερώθηκε"
 
 #. js-lingui-id: kI1qVD
-#: src/modules/settings/data-model/fields/forms/currency/components/SettingsDataModelFieldCurrencyForm.tsx
+#: src/modules/settings/data-model/fields/forms/currency/constants/SettingsCurrencyFieldFormDefinition.ts
 #: src/modules/side-panel/pages/page-layout/components/__stories__/ChartSettings.stories.tsx
 #: src/modules/side-panel/pages/page-layout/constants/settings/ChartConfigurationSettingLabels.ts
 msgid "Format"
@@ -15292,15 +15447,13 @@ msgid "Forms are meant for manual triggers"
 msgstr "Οι φόρμες προορίζονται για μη αυτόματα εναύσματα"
 
 #. js-lingui-id: lpxWKi
-#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSectionContent.tsx
-#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSectionContent.tsx
+#: src/modules/settings/data-model/fields/forms/constants/SettingsFieldFormDefinition.ts
 #: src/modules/settings/data-model/object-details/components/SettingsObjectFieldItemTableRow.tsx
 msgid "Formula"
 msgstr "Τύπος"
 
 #. js-lingui-id: 2eN5Wv
-#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSectionContent.tsx
-#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSectionContent.tsx
+#: src/modules/settings/data-model/fields/forms/constants/SettingsFieldFormDefinition.ts
 msgid "Formula currency"
 msgstr "Νόμισμα τύπου"
 
@@ -15406,6 +15559,11 @@ msgstr "Από"
 msgid "From {0}, you will be charged {priceLabel}."
 msgstr "Από τις {0}, θα χρεωθείτε {priceLabel}."
 
+#. js-lingui-id: aCXNJO
+#: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
+msgid "From {minimumDisplay} to {maximumDisplay} credits, ${unitPriceDisplay} per credit."
+msgstr "Από {minimumDisplay} έως {maximumDisplay} πιστώσεις, ${unitPriceDisplay} ανά πίστωση."
+
 #. js-lingui-id: qR8gT9
 #: src/utils/cron-to-human/descriptors/getDayOfWeekDescription.ts
 msgid "from {startDay} to {endDay}"
@@ -15452,7 +15610,7 @@ msgid "Front components in iframes"
 msgstr "Front components σε iframes"
 
 #. js-lingui-id: g2Tj8R
-#: src/modules/settings/data-model/fields/forms/currency/components/SettingsDataModelFieldCurrencyForm.tsx
+#: src/modules/settings/data-model/fields/forms/currency/constants/CurrencyFormatSelectOptions.ts
 #: src/modules/side-panel/pages/page-layout/utils/getChartNumberFormatLabel.ts
 msgid "Full"
 msgstr "Πλήρες"
@@ -15478,7 +15636,7 @@ msgid "full admin panel access"
 msgstr "πλήρης πρόσβαση στον πίνακα διαχείρισης"
 
 #. js-lingui-id: 0W0FHK
-#: src/modules/activities/emails/hooks/useCampaignEmailEditorVariables.ts
+#: src/modules/activities/emails/hooks/useCampaignVariables.ts
 #: src/modules/object-record/record-field/ui/meta-types/input/components/FullNameFieldInput.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/FullNameFieldInput.tsx
 msgid "Full name"
@@ -15754,7 +15912,7 @@ msgid "Getting started steps"
 msgstr "Βήματα Ξεκινώντας"
 
 #. js-lingui-id: XXtAx5
-#: src/modules/settings/data-model/indexes/forms/components/SettingsObjectIndexOptionsForm.tsx
+#: src/modules/settings/data-model/indexes/forms/constants/SettingsObjectIndexTypeLabels.ts
 msgid "GIN (full-text search and JSONB)"
 msgstr "GIN (αναζήτηση πλήρους κειμένου και JSONB)"
 
@@ -15808,6 +15966,7 @@ msgid "Go to"
 msgstr "Μετάβαση σε"
 
 #. js-lingui-id: y0SPQU
+#: src/modules/settings/billing/hooks/usePurchaseCreditOneTimeTopUp.tsx
 #: src/modules/settings/billing/hooks/useWaitForPaymentRecovery.tsx
 msgid "Go to billing"
 msgstr "Μετάβαση στη χρέωση"
@@ -16397,14 +16556,10 @@ msgstr "Επισημασμένο απόσπασμα"
 msgid "Hire a partner to help you implement and customize Twenty."
 msgstr "Προσλάβετε έναν συνεργάτη για να σας βοηθήσει να υλοποιήσετε και να προσαρμόσετε το Twenty."
 
-#. js-lingui-id: tzpoU2
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Hold back wider access asked by a marketplace app upgrade until a member who can manage apps and roles approves it."
-msgstr "Αναστείλετε την ευρύτερη πρόσβαση που ζητείται από αναβάθμιση εφαρμογής marketplace, μέχρι να την εγκρίνει ένα μέλος που μπορεί να διαχειρίζεται εφαρμογές και ρόλους."
-
 #. js-lingui-id: i0qMbr
 #: src/modules/ai-chat/instance/components/AiChatNewThreadPageActions.tsx
 #: src/modules/navigation-menu-item/display/hooks/useHomeNavigationMenuTab.ts
+#: src/modules/settings/data-model/fields/forms/categories/components/SettingsDataModelFieldCategoriesForm.tsx
 msgid "Home"
 msgstr "Αρχική"
 
@@ -16444,6 +16599,12 @@ msgstr "Ώρες"
 #: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
 msgid "Hours between triggers"
 msgstr "Ώρες μεταξύ ενεργοποιήσεων"
+
+#. js-lingui-id: 8kjtmk
+#. placeholder {0}: objectMetadataItem.labelPlural
+#: src/modules/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationSection.tsx
+msgid "How {0} connect to another object"
+msgstr "Πώς συνδέονται τα {0} με ένα άλλο αντικείμενο"
 
 #. js-lingui-id: xUNmcx
 #: src/modules/settings/billing/components/SettingsBillingCreditsSection.tsx
@@ -16510,8 +16671,14 @@ msgstr "html"
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
+#: src/modules/side-panel/pages/email-block-settings/components/EmailHtmlModeSection.tsx
 msgid "HTML"
 msgstr "HTML"
+
+#. js-lingui-id: zsK9mH
+#: src/modules/activities/emails/editor/components/EmailBodyEditor.tsx
+msgid "HTML email"
+msgstr "Email HTML"
 
 #. js-lingui-id: LUTGt0
 #: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTestTab.tsx
@@ -16618,9 +16785,11 @@ msgid "iCal UID"
 msgstr "Ταυτότητα iCal"
 
 #. js-lingui-id: wwu18a
-#: src/modules/settings/data-model/fields/forms/utils/buildNewFieldSettingsFormAiIntegration.ts
-#: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectAboutForm.tsx
-#: src/modules/validation-rules/utils/buildValidationRuleSettingsFormAiIntegration.ts
+#: src/modules/settings/data-model/fields/forms/constants/SettingsFieldFormDefinition.ts
+#: src/modules/settings/data-model/objects/forms/constants/SettingsObjectFormDefinition.ts
+#: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
+#: src/modules/validation-rules/constants/ValidationRuleFormDefinition.ts
+#: src/pages/settings/ai/constants/SettingsSkillFormDefinition.ts
 #: src/pages/settings/applications/tabs/SettingsApplicationCommandMenuItemSettingsTab.tsx
 #: src/pages/settings/layout/SettingsLayoutViewDetail.tsx
 msgid "Icon"
@@ -16632,10 +16801,14 @@ msgid "Icon and color"
 msgstr "Εικονίδιο και χρώμα"
 
 #. js-lingui-id: XTWO+W
-#: src/pages/settings/data-model/new-field/SettingsObjectNewFieldConfigure.tsx
 #: src/pages/settings/data-model/SettingsObjectFieldEdit.tsx
 msgid "Icon and Name"
 msgstr "Εικονίδιο και Όνομα"
+
+#. js-lingui-id: PHl3wn
+#: src/modules/settings/data-model/fields/forms/constants/SettingsFieldFormDefinition.ts
+msgid "Icon on destination"
+msgstr "Εικονίδιο στον προορισμό"
 
 #. js-lingui-id: mcmuCe
 #: src/modules/ui/input/components/IconPicker.tsx
@@ -16735,7 +16908,7 @@ msgstr "εικόνα"
 #. js-lingui-id: hG89Ed
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
-#: src/modules/side-panel/pages/email-block-settings/components/EmailBlockInsertList.tsx
+#: src/modules/side-panel/pages/email-block-settings/components/EmailImageInsertItem.tsx
 #: src/pages/settings/admin-panel/SettingsAdminNewAiModel.tsx
 msgid "Image"
 msgstr "Εικόνα"
@@ -17020,6 +17193,7 @@ msgid "Inactive Skill Options"
 msgstr "Ανενεργές επιλογές δεξιότητας"
 
 #. js-lingui-id: Gp4Yi6
+#: src/modules/inbox/components/NavigationDrawerPersonalInboxLink.tsx
 #: src/modules/navigation-menu-item/common/constants/NavigationMenuBuiltInSections.ts
 #: src/modules/settings/experience/components/SettingsExperienceNotificationsTab.tsx
 msgid "Inbox"
@@ -17085,7 +17259,7 @@ msgstr "ευρετήριο"
 
 #. js-lingui-id: EIrE3l
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
-#: src/modules/settings/developers/components/WebhookEntitySelect.tsx
+#: src/modules/settings/developers/constants/WebhookMetadataOptions.ts
 msgid "Index"
 msgstr "Ευρετήριο"
 
@@ -17180,6 +17354,11 @@ msgstr "Ρυθμίσεις Εισόδου"
 #: src/modules/ai-chat/usage/components/AiChatContextUsageDetails.tsx
 msgid "Input tokens"
 msgstr "Διακριτικά εισόδου"
+
+#. js-lingui-id: S8Yqbl
+#: src/modules/side-panel/hooks/useOpenEmailBlockSettingsInSidePanel.ts
+msgid "Insert"
+msgstr "Εισαγωγή"
 
 #. js-lingui-id: Dlxuac
 #: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTestTab.tsx
@@ -17346,7 +17525,7 @@ msgstr "Οδηγία για το AI"
 #: src/modules/side-panel/pages/ai-chat-prompt-details/components/SidePanelAiChatPromptDetailsPageContent.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentGenerateStepPromptTab.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/form-action/components/WorkflowEditActionFormBuilder.tsx
-#: src/pages/settings/ai/components/SettingsSkillFormContent.tsx
+#: src/pages/settings/ai/constants/SettingsSkillFormDefinition.ts
 msgid "Instructions"
 msgstr "Οδηγίες"
 
@@ -17557,6 +17736,11 @@ msgstr "Μη έγκυρος αριθμός"
 #: src/modules/auth/sign-in-up/components/internal/SignInUpTwoFactorAuthenticationRecovery.tsx
 msgid "Invalid or expired code."
 msgstr "Μη έγκυρος ή ληγμένος κωδικός."
+
+#. js-lingui-id: jhMTGZ
+#: src/pages/front-components/FrontComponentPreviewPage.tsx
+msgid "Invalid preview link."
+msgstr "Μη έγκυρος σύνδεσμος προεπισκόπησης."
 
 #. js-lingui-id: sBZMWb
 #: src/modules/page-layout/widgets/components/PageLayoutWidgetNoDataDisplay.tsx
@@ -17799,6 +17983,11 @@ msgstr "URI Εκδότης"
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalArgumentsCard.tsx
 msgid "It moves to Deleted, where you can restore it"
 msgstr "Μεταφέρεται στα Διαγραμμένα, όπου μπορείτε να το επαναφέρετε"
+
+#. js-lingui-id: 5Z7p63
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalEmailCard.tsx
+msgid "It was written in HTML, which emails from the assistant no longer use. Discard it and ask the assistant to write it again."
+msgstr "Γράφτηκε σε HTML, το οποίο τα email από τον βοηθό δεν χρησιμοποιούν πλέον. Απορρίψτε το και ζητήστε από τον βοηθό να το γράψει ξανά."
 
 #. js-lingui-id: Lj7sBL
 #: src/modules/localization/hooks/useLocaleOptions.ts
@@ -18313,7 +18502,7 @@ msgid "Last message"
 msgstr "Τελευταίο μήνυμα"
 
 #. js-lingui-id: 1ZaQUH
-#: src/modules/activities/emails/hooks/useCampaignEmailEditorVariables.ts
+#: src/modules/activities/emails/hooks/useCampaignVariables.ts
 #: src/modules/object-metadata/hooks/useSortSubFieldChoicesForField.ts
 #: src/modules/object-record/record-field/ui/form-types/components/FormFullNameFieldInput.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/FullNameFieldInput.tsx
@@ -18412,6 +18601,7 @@ msgstr "Αργότερα σήμερα"
 
 #. js-lingui-id: wL3cK8
 #: src/modules/object-record/record-board/record-board-column/utils/getAggregateOperationShortLabel.ts
+#: src/modules/settings/admin-panel/apps/components/SettingsAdminApps.tsx
 msgid "Latest"
 msgstr "Τελευταίο"
 
@@ -18469,7 +18659,7 @@ msgid "Layout"
 msgstr "Διάταξη"
 
 #. js-lingui-id: MZiD3f
-#: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsSettingsSection.tsx
+#: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
 msgid "Layout All Access"
 msgstr "Πλήρης πρόσβαση στη διάταξη"
 
@@ -18490,7 +18680,7 @@ msgid "Layout mode: {0}"
 msgstr "Λειτουργία διάταξης: {0}"
 
 #. js-lingui-id: Yu6DEI
-#: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsSettingsSection.tsx
+#: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
 msgid "Layout permissions"
 msgstr "Δικαιώματα διάταξης"
 
@@ -18648,6 +18838,16 @@ msgstr "Επιτρέψτε στους χρήστες να περιορίζουν
 #: src/modules/settings/members/components/MemberTwoFactorAuthenticationRecoverySection.tsx
 msgid "Let this member sign in again if they lost their authenticator app"
 msgstr "Επιτρέψτε σε αυτό το μέλος να συνδεθεί ξανά αν έχασε την εφαρμογή ελέγχου ταυτότητας"
+
+#. js-lingui-id: lVGTDt
+#: src/modules/settings/data-model/fields/forms/categories/components/SettingsDataModelFieldCategoriesForm.tsx
+msgid "Let users pick a category for each email address, e.g. Work or Personal"
+msgstr "Επιτρέψτε στους χρήστες να επιλέγουν μια κατηγορία για κάθε διεύθυνση email, π.χ. Εργασία ή Προσωπικό"
+
+#. js-lingui-id: WQwPmc
+#: src/modules/settings/data-model/fields/forms/categories/components/SettingsDataModelFieldCategoriesForm.tsx
+msgid "Let users pick a category for each phone number, e.g. Mobile or Work"
+msgstr "Επιτρέψτε στους χρήστες να επιλέγουν μια κατηγορία για κάθε αριθμό τηλεφώνου, π.χ. Κινητό ή Εργασία"
 
 #. js-lingui-id: RIWS8s
 #: src/modules/ai-chat/workspace-setup/components/WorkspaceSetupChatPreamble.tsx
@@ -19169,10 +19369,11 @@ msgstr "Φόρτωση της προόδου σας"
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
-#: src/modules/object-record/record-field/ui/form-types/components/FormWorkspaceMemberFilterValueInputDropdownContent.tsx
+#: src/modules/object-record/record-field/ui/form-types/components/FormRelationFilterValueInputDropdownContent.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardRelationFilterRecordPicker.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminVersionDisplay.tsx
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentEntityPickerDropdown.tsx
-#: src/modules/views/hooks/useComputeRecordRelationFilterDisplayValue.tsx
+#: src/modules/views/hooks/useComputeRelationFilterDisplayValue.ts
 #: src/pages/settings/ai/components/SettingsAiBehaviorModeSelect.tsx
 msgid "Loading..."
 msgstr "Φόρτωση..."
@@ -19273,7 +19474,7 @@ msgid "Logic"
 msgstr "Λογική"
 
 #. js-lingui-id: j6smJJ
-#: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsToolSection.tsx
+#: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
 msgid "Logic All Access"
 msgstr "Πλήρης πρόσβαση στη λογική"
 
@@ -19289,11 +19490,6 @@ msgstr "Συνάρτηση λογικής"
 msgid "Logic function"
 msgstr "Συνάρτηση λογικής"
 
-#. js-lingui-id: dsUzXX
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Logic function egress proxy"
-msgstr "Διακομιστής μεσολάβησης εξόδου λογικής συνάρτησης"
-
 #. js-lingui-id: 9XdpdA
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringKpis.tsx
 msgid "Logic function runs across every install in this period"
@@ -19308,7 +19504,7 @@ msgid "Logic functions"
 msgstr "Συναρτήσεις λογικής"
 
 #. js-lingui-id: k2kPUY
-#: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsToolSection.tsx
+#: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
 msgid "Logic permissions"
 msgstr "Δικαιώματα λογικής"
 
@@ -19818,9 +20014,11 @@ msgstr "εγώ"
 #: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityRecordFilterFields.ts
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownActorSelect.tsx
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownRecordSelect.tsx
-#: src/modules/object-record/record-field/ui/form-types/components/FormWorkspaceMemberFilterValueInput.tsx
-#: src/modules/object-record/record-field/ui/form-types/components/FormWorkspaceMemberFilterValueInputDropdownContent.tsx
-#: src/modules/object-record/record-field/ui/form-types/components/FormWorkspaceMemberFilterValueInputDropdownContent.tsx
+#: src/modules/object-record/record-field/ui/form-types/components/FormRelationFilterValueInput.tsx
+#: src/modules/object-record/record-field/ui/form-types/components/FormRelationFilterValueInputDropdownContent.tsx
+#: src/modules/object-record/record-field/ui/form-types/components/FormRelationFilterValueInputDropdownContent.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardRelationFilterRecordPicker.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardRelationFilterRecordPicker.tsx
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionValueInput.tsx
 #: src/modules/views/utils/computeRelationFilterDisplayValue.ts
 msgid "Me"
@@ -20017,8 +20215,7 @@ msgstr "Συγχώνευση..."
 #: src/modules/object-core/agents/components/CoreAgentTestForm.tsx
 #: src/modules/settings/event-logs/utils/getColumnsForEventLogTable.tsx
 #: src/modules/side-panel/pages/start-app-conversation/components/SidePanelStartAppConversationPage.tsx
-#: src/modules/validation-rules/components/SettingsValidationRuleForm.tsx
-#: src/modules/validation-rules/utils/buildValidationRuleSettingsFormAiIntegration.ts
+#: src/modules/validation-rules/constants/ValidationRuleFormDefinition.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/send-chat-message-action/components/WorkflowEditActionSendChatMessage.tsx
 msgid "Message"
 msgstr "Μήνυμα"
@@ -20237,7 +20434,10 @@ msgid "Mission accomplished!"
 msgstr "Αποστολή ολοκληρώθηκε!"
 
 #. js-lingui-id: dMsM20
+#: src/modules/activities/emails/editor/components/EmailBodyDeviceMenuSection.tsx
 #: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterFields.ts
+#: src/modules/settings/data-model/fields/forms/categories/components/SettingsDataModelFieldCategoriesForm.tsx
+#: src/modules/side-panel/pages/email-block-settings/components/EmailViewSection.tsx
 msgid "Mobile"
 msgstr "Κινητό"
 
@@ -20402,6 +20602,11 @@ msgstr "Μηνιαία"
 msgid "Monthly on day {startDayOfMonth}"
 msgstr "Μηνιαία, την ημέρα {startDayOfMonth}"
 
+#. js-lingui-id: 2B6Rrd
+#: src/modules/settings/application-monitoring/components/ApplicationMonitoringBillingSection.tsx
+msgid "Monthly recurring revenue"
+msgstr "Μηνιαία επαναλαμβανόμενα έσοδα"
+
 #. js-lingui-id: 6jefe3
 #: src/modules/side-panel/pages/page-layout/utils/getDateGranularityPluralLabel.ts
 #: src/modules/side-panel/pages/page-layout/utils/getDateGranularityPluralLabel.ts
@@ -20432,10 +20637,10 @@ msgstr "Περισσότερα ({remainingCount})"
 msgid "More actions"
 msgstr "Περισσότερες ενέργειες"
 
-#. js-lingui-id: TzzH0D
-#: src/modules/settings/data-model/constants/SettingsFieldTypeCategoryDescriptions.ts
-msgid "More advanced fields for advanced projects"
-msgstr "Περισσότερα προηγμένα πεδία για προηγμένα έργα"
+#. js-lingui-id: plW9To
+#: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
+msgid "More credits"
+msgstr "Περισσότερες πιστώσεις"
 
 #. js-lingui-id: 3Siwmw
 #: src/modules/activities/emails/components/EmailThreadMessageAttachments.tsx
@@ -20457,6 +20662,7 @@ msgstr "Περισσότερα προηγμένα πεδία για προηγμ
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesConnectionRowDropdownMenu.tsx
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesRowDropdownMenu.tsx
 #: src/modules/settings/components/SettingsRevokeAccessDropdownMenu.tsx
+#: src/modules/settings/data-model/fields/forms/categories/components/SettingsDataModelFieldCategoryFormOptionRow.tsx
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectForm.tsx
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectFormOptionRow.tsx
 #: src/modules/settings/domains/components/SettingPublicDomainRowDropdownMenu.tsx
@@ -20608,6 +20814,11 @@ msgstr "Μεταφέρθηκε στον κάδο απορριμμάτων"
 msgid "Moves the end of a running trial to this date. Adding one again replaces the current extension."
 msgstr "Μετακινεί τη λήξη μιας ενεργής δοκιμαστικής περιόδου σε αυτή την ημερομηνία. Η προσθήκη νέας παράτασης αντικαθιστά την τρέχουσα παράταση."
 
+#. js-lingui-id: KL/6rB
+#: src/modules/settings/application-monitoring/components/ApplicationMonitoringSubscriptionPricesTable.tsx
+msgid "MRR"
+msgstr "ΜΕΕ"
+
 #. js-lingui-id: TpHstq
 #: src/modules/settings/billing/constants/UsageLimitUnitLabels.ts
 msgid "ms"
@@ -20707,7 +20918,7 @@ msgstr "N/A"
 #: src/modules/settings/components/SettingsDnsRecordsTable.tsx
 #: src/modules/settings/config-variables/components/ConfigVariableTable.tsx
 #: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
-#: src/modules/settings/data-model/fields/forms/utils/buildNewFieldSettingsFormAiIntegration.ts
+#: src/modules/settings/data-model/fields/forms/constants/SettingsFieldFormDefinition.ts
 #: src/modules/settings/data-model/object-details/components/SettingsObjectFieldTable.tsx
 #: src/modules/settings/data-model/object-details/components/SettingsObjectRelationsTable.tsx
 #: src/modules/settings/data-model/object-details/components/tabs/SettingsObjectSearchSection.tsx
@@ -20731,13 +20942,14 @@ msgstr "N/A"
 #: src/modules/settings/workspace/components/WorkspaceAccentColorPreview.tsx
 #: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 #: src/modules/sign-in-background-mock/constants/BackgroundMockColumns.ts
-#: src/modules/validation-rules/utils/buildValidationRuleSettingsFormAiIntegration.ts
+#: src/modules/validation-rules/constants/ValidationRuleFormDefinition.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowEditActionClassify.tsx
 #: src/pages/settings/admin-panel/SettingsAdminAiProviderDetail.tsx
 #: src/pages/settings/admin-panel/SettingsAdminUserDetail.tsx
 #: src/pages/settings/admin-panel/SettingsAdminWorkspaceDetail.tsx
 #: src/pages/settings/admin-panel/SettingsAdminWorkspaceDetail.tsx
 #: src/pages/settings/ai/components/SettingsAgentToolsTable.tsx
+#: src/pages/settings/ai/constants/SettingsSkillFormDefinition.ts
 #: src/pages/settings/ai/constants/SettingsSkillTableMetadata.ts
 #: src/pages/settings/applications/tabs/SettingsApplicationTimelineActivityTypeSettingsTab.tsx
 #: src/pages/settings/communications/SettingsWorkspaceNewUnsubscribeTopic.tsx
@@ -20762,8 +20974,14 @@ msgstr "Ονομάστε και περιγράψτε τη λειτουργία �
 msgid "Name and description"
 msgstr "Όνομα και περιγραφή"
 
+#. js-lingui-id: wa8ACs
+#: src/pages/settings/data-model/new-field/SettingsObjectNewFieldConfigure.tsx
+msgid "Name and type"
+msgstr "Όνομα και τύπος"
+
 #. js-lingui-id: VVSh3E
 #: src/modules/object-metadata/utils/metadataLabelErrorMessages.ts
+#: src/pages/settings/data-model/SettingsObjectFieldEdit.tsx
 msgid "Name cannot be empty."
 msgstr "Το όνομα δεν μπορεί να είναι κενό."
 
@@ -20799,6 +21017,26 @@ msgstr "Όνομα του API κλειδιού σας"
 #: src/pages/settings/general/SettingsGeneral.tsx
 msgid "Name of your workspace"
 msgstr "Όνομα του χώρου εργασίας σας"
+
+#. js-lingui-id: uvmJQI
+#: src/modules/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationForm.tsx
+msgid "Name on {destinationObjectLabelPlural}"
+msgstr "Όνομα στα {destinationObjectLabelPlural}"
+
+#. js-lingui-id: MxB1Ks
+#: src/modules/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationForm.tsx
+msgid "Name on {sourceObjectLabelPlural}"
+msgstr "Όνομα στα {sourceObjectLabelPlural}"
+
+#. js-lingui-id: 1Ec5/z
+#: src/modules/settings/data-model/fields/forms/constants/SettingsFieldFormDefinition.ts
+msgid "Name on destination"
+msgstr "Όνομα στον προορισμό"
+
+#. js-lingui-id: fyYEe5
+#: src/modules/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationForm.tsx
+msgid "Name on destination objects"
+msgstr "Όνομα στα αντικείμενα προορισμού"
 
 #. js-lingui-id: lxgzPN
 #: src/modules/object-metadata/utils/metadataLabelErrorMessages.ts
@@ -21016,8 +21254,8 @@ msgid "New credit pack"
 msgstr "Νέο πακέτο πιστώσεων"
 
 #. js-lingui-id: RHiIv2
-#: src/modules/side-panel/pages/page-layout/components/ChartDashboardFilterPicker.tsx
-#: src/modules/side-panel/pages/page-layout/components/ChartDashboardFilterPicker.tsx
+#: src/modules/side-panel/pages/page-layout/components/DashboardFilterPicker.tsx
+#: src/modules/side-panel/pages/page-layout/components/DashboardFilterPicker.tsx
 msgid "New dashboard filter"
 msgstr "Νέο φίλτρο πίνακα ελέγχου"
 
@@ -21044,12 +21282,12 @@ msgstr "Νέο Κανάλι Email"
 
 #. js-lingui-id: kV1LSq
 #: src/pages/settings/data-model/new-field/SettingsObjectNewFieldConfigure.tsx
-#: src/pages/settings/data-model/new-field/SettingsObjectNewFieldSelect.tsx
+#: src/pages/settings/data-model/new-field/SettingsObjectNewFieldConfigure.tsx
 msgid "New field"
 msgstr "Νέο πεδίο"
 
 #. js-lingui-id: 8YPqRx
-#: src/modules/settings/data-model/fields/forms/number/components/SettingsDataModelFieldNumberSettingsFormCard.tsx
+#: src/modules/settings/data-model/fields/preview/components/SettingsDataModelFieldPreviewBanner.tsx
 #: src/pages/settings/data-model/SettingsObjectDetailPage.tsx
 msgid "New Field"
 msgstr "Νέο Πεδίο"
@@ -21250,6 +21488,7 @@ msgstr "Επόμενο"
 
 #. js-lingui-id: IbfvuD
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalReviewDeck.tsx
+#: src/modules/ai-chat/tool-calls/components/AiChatPendingRequestsPager.tsx
 msgid "Next approval"
 msgstr "Επόμενη έγκριση"
 
@@ -21299,13 +21538,18 @@ msgstr "Επόμενο ζεύγος"
 msgid "Next period"
 msgstr "Επόμενη περίοδος"
 
+#. js-lingui-id: jdU2p1
+#: src/modules/ai-chat/tool-calls/components/AiChatQuestionGroup.tsx
+msgid "Next question"
+msgstr "Επόμενη ερώτηση"
+
 #. js-lingui-id: vpyN3x
 #: src/modules/validation-rules/components/SettingsValidationRulePreview.tsx
 msgid "Next record"
 msgstr "Επόμενη εγγραφή"
 
 #. js-lingui-id: +VXdSO
-#: src/modules/ai-chat/tool-calls/components/AiChatPendingToolCallRequests.tsx
+#: src/modules/ai-chat/tool-calls/components/AiChatPendingRequestsPager.tsx
 msgid "Next request"
 msgstr "Επόμενο αίτημα"
 
@@ -21529,15 +21773,21 @@ msgstr "Κανένα ημερολόγιο δεν ταιριάζει με την 
 msgid "No Call Recording"
 msgstr "Χωρίς ηχογράφηση κλήσης"
 
-#. js-lingui-id: 8Qo8A6
+#. js-lingui-id: OIYY7H
 #: src/modules/page-layout/widgets/call-recording-summary/components/CallRecordingSummaryBody.tsx
-msgid "No call recording exists for this calendar event yet."
-msgstr "Δεν υπάρχει ακόμη εγγραφή κλήσης για αυτό το συμβάν ημερολογίου."
+msgid "No call recording exists yet."
+msgstr "Δεν υπάρχει ακόμη εγγραφή κλήσης."
 
 #. js-lingui-id: c3+z7H
 #: src/modules/object-record/record-field/ui/form-types/components/FormCallingCodeSelectInput.tsx
 msgid "No calling code"
 msgstr "Χωρίς κωδικό κλήσης"
+
+#. js-lingui-id: uDbBFI
+#: src/modules/object-record/record-field/ui/meta-types/input/components/MultiItemFieldCategoryOptions.tsx
+#: src/modules/object-record/record-field/ui/meta-types/input/components/PhonesFieldCategoryAndCountryPicker.tsx
+msgid "No category"
+msgstr "Χωρίς κατηγορία"
 
 #. js-lingui-id: ydE3k+
 #: src/modules/side-panel/pages/move-ai-chat-to-channel/components/SidePanelMoveAiChatToChannelPage.tsx
@@ -21608,6 +21858,7 @@ msgstr "Δεν έχει δημιουργηθεί ακόμη αντίγραφο. 
 
 #. js-lingui-id: 4BSfjK
 #: src/modules/object-record/record-field/ui/form-types/components/FormCountrySelectInput.tsx
+#: src/modules/object-record/record-field/ui/meta-types/input/components/PhonesFieldCategoryAndCountryPicker.tsx
 #: src/modules/settings/data-model/fields/forms/address/components/SettingsDataModelFieldAddressForm.tsx
 #: src/modules/settings/data-model/fields/forms/phones/components/SettingsDataModelFieldPhonesForm.tsx
 #: src/modules/ui/input/components/internal/country/components/CountrySelect.tsx
@@ -21625,7 +21876,7 @@ msgid "No credit consumption recorded for this user."
 msgstr "Δεν έχει καταγραφεί κατανάλωση πιστώσεων για αυτόν τον χρήστη."
 
 #. js-lingui-id: aNs+VA
-#: src/modules/settings/application-monitoring/components/ApplicationMonitoringCreditsSection.tsx
+#: src/modules/settings/application-monitoring/components/ApplicationMonitoringBillingSection.tsx
 msgid "No credits used in this period"
 msgstr "Δεν χρησιμοποιήθηκαν πιστώσεις σε αυτήν την περίοδο"
 
@@ -22117,9 +22368,11 @@ msgstr "Δεν υπήρξε απόκριση από τον διακομιστή"
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownCurrencySelect.tsx
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownOptionSelect.tsx
 #: src/modules/object-record/record-column-lookup/components/RecordTableLookupTargetFieldSelectMenu.tsx
-#: src/modules/object-record/record-field/ui/form-types/components/FormWorkspaceMemberFilterValueInputDropdownContent.tsx
+#: src/modules/object-record/record-field/ui/form-types/components/FormRelationFilterValueInputDropdownContent.tsx
+#: src/modules/object-record/record-field/ui/meta-types/input/components/PhonesFieldCategoryAndCountryPicker.tsx
 #: src/modules/object-record/record-table/record-table-header/components/RecordTableHeaderPlusButtonContent.tsx
 #: src/modules/object-record/select/components/MultipleSelectDropdown.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardRelationFilterRecordPicker.tsx
 #: src/modules/page-layout/widgets/timeline/components/WidgetActionTimelineFilter.tsx
 #: src/modules/side-panel/pages/edit-column/components/SidePanelEditColumnShowSelect.tsx
 #: src/modules/ui/input/components/internal/country/components/CountrySelect.tsx
@@ -22261,11 +22514,6 @@ msgstr "Χωρίς θέμα"
 msgid "No Transcript"
 msgstr "Χωρίς απομαγνητοφώνηση"
 
-#. js-lingui-id: oHPm8v
-#: src/modules/page-layout/widgets/call-recording-transcript/components/CallRecordingTranscriptBody.tsx
-msgid "No transcript is available for this calendar event yet."
-msgstr "Δεν υπάρχει ακόμη διαθέσιμη απομαγνητοφώνηση για αυτό το συμβάν ημερολογίου."
-
 #. js-lingui-id: g+1H2/
 #: src/modules/page-layout/widgets/call-recording/utils/getCallRecordingStatusDisplayConfiguration.ts
 msgid "No transcript is available for this call recording yet."
@@ -22275,6 +22523,11 @@ msgstr "Δεν υπάρχει ακόμη διαθέσιμη απομαγνητο
 #: src/modules/page-layout/widgets/call-recording/utils/getCallRecordingStatusDisplayConfiguration.ts
 msgid "No transcript is available for this recording."
 msgstr "Δεν υπάρχει διαθέσιμη απομαγνητοφώνηση για αυτήν την εγγραφή."
+
+#. js-lingui-id: AnNDel
+#: src/modules/page-layout/widgets/call-recording-transcript/components/CallRecordingTranscriptBody.tsx
+msgid "No transcript is available yet."
+msgstr "Δεν υπάρχει ακόμη διαθέσιμη απομαγνητοφώνηση."
 
 #. js-lingui-id: ZCTuAQ
 #: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTriggersTab.tsx
@@ -22321,6 +22574,7 @@ msgstr "Δεν βρέθηκαν χρήστες που να αντιστοιχο�
 #. js-lingui-id: wJwIUq
 #: src/modules/object-record/record-field/ui/form-types/components/FormSelectFieldInput.tsx
 #: src/modules/object-record/record-filter/hooks/useGetRecordFilterDisplayValue.ts
+#: src/modules/page-layout/dashboard-filters/components/DashboardSelectFilterDropdownContent.tsx
 #: src/modules/page-layout/dashboard-filters/components/DashboardSelectFilterDropdownContent.tsx
 msgid "No value"
 msgstr "Καμία τιμή"
@@ -22659,7 +22913,7 @@ msgid "Nothing has gone out yet. The campaign returns to your drafts and you can
 msgstr "Δεν έχει σταλεί ακόμη τίποτα. Η καμπάνια επιστρέφει στα πρόχειρά σας και μπορείτε να την επεξεργαστείτε ή να την προγραμματίσετε ξανά."
 
 #. js-lingui-id: aU2N2e
-#: src/modules/ai-chat/tool-calls/components/AiChatPendingToolCallRequests.tsx
+#: src/modules/ai-chat/tool-calls/components/AiChatPendingRequestsPager.tsx
 msgid "Nothing runs until every request is answered"
 msgstr "Δεν εκτελείται τίποτα μέχρι να απαντηθούν όλα τα αιτήματα"
 
@@ -22772,8 +23026,8 @@ msgid "Number of days to retain logs ({minEventLogRetentionInDays}-{maxEventLogR
 msgstr "Αριθμός ημερών διατήρησης αρχείων καταγραφής ({minEventLogRetentionInDays}-{maxEventLogRetentionInDays} ημέρες)"
 
 #. js-lingui-id: 0fRFSb
-#: src/modules/settings/data-model/fields/forms/currency/components/SettingsDataModelFieldCurrencyForm.tsx
-#: src/modules/settings/data-model/fields/forms/number/components/SettingsDataModelFieldNumberForm.tsx
+#: src/modules/settings/data-model/fields/forms/currency/constants/SettingsCurrencyFieldFormDefinition.ts
+#: src/modules/settings/data-model/fields/forms/number/constants/SettingsNumberFieldFormDefinition.ts
 msgid "Number of decimals"
 msgstr "Αριθμός δεκαδικών"
 
@@ -22793,7 +23047,7 @@ msgid "Number of records to skip. Combine with Limit to page through results."
 msgstr "Αριθμός εγγραφών προς παράλειψη. Συνδυάστε με το Όριο για σελιδοποίηση των αποτελεσμάτων."
 
 #. js-lingui-id: qg5nhQ
-#: src/modules/settings/data-model/fields/forms/number/components/SettingsDataModelFieldNumberForm.tsx
+#: src/modules/settings/data-model/fields/forms/number/constants/SettingsNumberFieldFormDefinition.ts
 msgid "Number type"
 msgstr "Τύπος αριθμού"
 
@@ -22846,7 +23100,7 @@ msgstr "αντικείμενο"
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
-#: src/modules/settings/developers/components/WebhookEntitySelect.tsx
+#: src/modules/settings/developers/constants/WebhookMetadataOptions.ts
 #: src/modules/side-panel/components/SidePanelObjectFilterDropdownContent.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionCreateRecord.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionDeleteRecord.tsx
@@ -22867,11 +23121,6 @@ msgstr "Αντικείμενο"
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
 msgid "Object deleted"
 msgstr "Το αντικείμενο διαγράφηκε"
-
-#. js-lingui-id: Zrauom
-#: src/modules/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationForm.tsx
-msgid "Object destination"
-msgstr "Προορισμός αντικειμένου"
 
 #. js-lingui-id: /clmEa
 #: src/modules/settings/event-logs/components/EventLogTableSelector.tsx
@@ -22915,7 +23164,6 @@ msgstr "Αντικείμενα μοναδικά πεδία"
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectsSection.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentPermissionsObjectsList.tsx
 #: src/pages/settings/data-model/new-field/SettingsObjectNewFieldConfigure.tsx
-#: src/pages/settings/data-model/new-field/SettingsObjectNewFieldSelect.tsx
 #: src/pages/settings/data-model/new-index/SettingsObjectNewIndex.tsx
 #: src/pages/settings/data-model/SettingsNewObject.tsx
 #: src/pages/settings/data-model/SettingsObjectDetailPage.tsx
@@ -22948,6 +23196,11 @@ msgstr "Συνέβη στις"
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminQueueJobsTable.tsx
 msgid "of"
 msgstr "του"
+
+#. js-lingui-id: F/NzHy
+#: src/modules/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationForm.tsx
+msgid "Of"
+msgstr "Του"
 
 #. js-lingui-id: KNz3EF
 #: src/pages/not-found/NotFound.tsx
@@ -23504,7 +23757,7 @@ msgstr "Μόνο ανοίγματα και κλικ"
 #: src/modules/log-console/components/LogConsoleToolbar.tsx
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownInnerSelectOperandDropdown.tsx
 #: src/modules/page-layout/dashboard-filters/components/DashboardDateFilterOperandSelect.tsx
-#: src/modules/page-layout/dashboard-filters/components/DashboardSelectFilterDropdownContent.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardFilterOperandSelect.tsx
 #: src/pages/settings/layout/SettingsLayoutViewDetail.tsx
 msgid "Operand"
 msgstr "Οπεράνδος"
@@ -23561,6 +23814,7 @@ msgid "Opted out of this topic"
 msgstr "Έχουν εξαιρεθεί από αυτό το θέμα"
 
 #. js-lingui-id: ZRNHzg
+#: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectForm.tsx
 #: src/modules/ui/navigation/hooks/useShortcutAccessibleKeyLabels.ts
 msgid "Option"
 msgstr "Επιλογή"
@@ -23625,7 +23879,8 @@ msgstr "Προαιρετικό μυστικό που χρησιμοποιείτ�
 #: src/modules/settings/accounts/components/SettingsAccountsMessageChannelDetails.tsx
 #: src/modules/settings/admin-panel/config-variables/components/ConfigVariableFilterDropdown.tsx
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesMessageChannelDetails.tsx
-#: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectForm.tsx
+#: src/modules/settings/data-model/fields/forms/categories/components/SettingsDataModelFieldCategoriesForm.tsx
+#: src/modules/settings/data-model/fields/forms/constants/SettingsFieldFormDefinition.ts
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
 #: src/modules/side-panel/components/SidePanelOptionsDropdown.tsx
 #: src/modules/sign-in-background-mock/components/BackgroundMockViewBar.tsx
@@ -23634,15 +23889,15 @@ msgstr "Προαιρετικό μυστικό που χρησιμοποιείτ�
 msgid "Options"
 msgstr "Επιλογές"
 
+#. js-lingui-id: Ooq5nQ
+#: src/modules/object-metadata/validation-schemas/selectOptionsSchema.ts
+msgid "Options must have unique API values"
+msgstr "Οι επιλογές πρέπει να έχουν μοναδικές τιμές API"
+
 #. js-lingui-id: GkTbC9
 #: src/modules/object-metadata/validation-schemas/selectOptionsSchema.ts
 msgid "Options must have unique ids"
 msgstr "Οι επιλογές πρέπει να έχουν μοναδικά αναγνωριστικά"
-
-#. js-lingui-id: XJ1PR/
-#: src/modules/object-metadata/validation-schemas/selectOptionsSchema.ts
-msgid "Options must have unique values"
-msgstr "Οι επιλογές πρέπει να έχουν μοναδικές τιμές"
 
 #. js-lingui-id: rzGegJ
 #: src/modules/object-metadata/validation-schemas/selectOptionsSchema.ts
@@ -24058,6 +24313,11 @@ msgstr "Όνομα σελίδας"
 msgid "Page Not Found | Twenty"
 msgstr "Η Σελίδα Δεν Βρέθηκε | Twenty"
 
+#. js-lingui-id: 2OTzV/
+#: src/modules/side-panel/pages/email-block-settings/components/SidePanelEmailPageStylePage.tsx
+msgid "Page styles don't apply to an HTML email: its HTML sets its own styles."
+msgstr "Τα στυλ της σελίδας δεν εφαρμόζονται σε ένα email HTML: το HTML του ορίζει τα δικά του στυλ."
+
 #. js-lingui-id: QbrUIo
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 msgid "Page views"
@@ -24428,9 +24688,14 @@ msgid "Person created"
 msgstr "Το άτομο δημιουργήθηκε"
 
 #. js-lingui-id: 9Ch1Ry
-#: src/modules/activities/emails/hooks/useCampaignEmailEditorVariables.ts
+#: src/modules/activities/emails/hooks/useCampaignVariables.ts
 msgid "Person ID"
 msgstr "ID ατόμου"
+
+#. js-lingui-id: 7MuXko
+#: src/modules/settings/data-model/fields/forms/categories/components/SettingsDataModelFieldCategoriesForm.tsx
+msgid "Personal"
+msgstr "Προσωπικό"
 
 #. js-lingui-id: Lz7jRL
 #: src/modules/settings/billing/components/SettingsBillingSubscriptionInfo.tsx
@@ -24443,7 +24708,7 @@ msgstr "Προσωπική χρήση AI"
 #. js-lingui-id: uTWh6Z
 #: src/modules/activities/emails/components/CampaignDetailsFields.tsx
 msgid "Personal inbox"
-msgstr ""
+msgstr "Προσωπικά εισερχόμενα"
 
 #. js-lingui-id: /SoAQl
 #: src/modules/ai-chat/usage/components/AiChatContextUsageButton.tsx
@@ -24704,7 +24969,6 @@ msgid "Please reconnect your mailbox {mailboxHandle} to update your email aliase
 msgstr "Παρακαλούμε επανασυνδέστε το γραμματοκιβώτιό σας {mailboxHandle} για να ενημερώσετε τα ψευδώνυμα email σας:"
 
 #. js-lingui-id: CjNkdJ
-#: src/modules/error-handler/components/AppRootErrorFallback.tsx
 #: src/modules/error-handler/components/internal/AppErrorDisplay.tsx
 msgid "Please refresh the page."
 msgstr "Παρακαλώ ανανεώστε τη σελίδα."
@@ -24746,7 +25010,7 @@ msgid "Plum"
 msgstr "Δαμασκηνί"
 
 #. js-lingui-id: BPig2P
-#: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectAboutForm.tsx
+#: src/modules/settings/data-model/objects/forms/constants/SettingsObjectFormDefinition.ts
 #: src/modules/settings/translations/components/SettingsMetadataTranslationsSection.tsx
 msgid "Plural"
 msgstr "Πληθυντικός"
@@ -24871,8 +25135,8 @@ msgstr "Αποτροπή ανάθεσης της ίδιας τιμής σε δι
 
 #. js-lingui-id: rdUucN
 #: src/modules/activities/emails/components/EmailThreadMessageAttachments.tsx
+#: src/modules/activities/emails/editor/components/EmailBodyViewMenuSection.tsx
 #: src/modules/settings/components/SettingsPreviewCard.tsx
-#: src/modules/validation-rules/components/SettingsValidationRulePreview.tsx
 #: src/pages/settings/ai/components/SettingsAiModelTiersPreview.tsx
 #: src/pages/settings/applications/SettingsApplicationFrontComponentDetail.tsx
 #: src/pages/settings/legal/SettingsLegalDpaNew.tsx
@@ -24888,6 +25152,11 @@ msgstr "Η προεπισκόπηση δεν είναι διαθέσιμη"
 #: src/modules/settings/unsubscribers/components/SettingsUnsubscribePreview.tsx
 msgid "Preview of the page recipients see when they unsubscribe"
 msgstr "Προεπισκόπηση της σελίδας που βλέπουν οι παραλήπτες όταν καταργούν την εγγραφή τους"
+
+#. js-lingui-id: ln3cDc
+#: src/modules/activities/emails/editor/components/EmailBodyDeviceMenuSection.tsx
+msgid "Preview on"
+msgstr "Προεπισκόπηση σε"
 
 #. js-lingui-id: DHhJ7s
 #: src/modules/page-layout/widgets/graph/hooks/useGraphWidgetChartLabels.ts
@@ -24909,6 +25178,7 @@ msgstr "Προηγούμενες 7 ημέρες"
 
 #. js-lingui-id: ap92qV
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalReviewDeck.tsx
+#: src/modules/ai-chat/tool-calls/components/AiChatPendingRequestsPager.tsx
 msgid "Previous approval"
 msgstr "Προηγούμενη έγκριση"
 
@@ -24948,13 +25218,18 @@ msgstr "Προηγούμενο ζεύγος"
 msgid "Previous period"
 msgstr "Προηγούμενη περίοδος"
 
+#. js-lingui-id: iyJQ/j
+#: src/modules/ai-chat/tool-calls/components/AiChatQuestionGroup.tsx
+msgid "Previous question"
+msgstr "Προηγούμενη ερώτηση"
+
 #. js-lingui-id: gS9MCC
 #: src/modules/validation-rules/components/SettingsValidationRulePreview.tsx
 msgid "Previous record"
 msgstr "Προηγούμενη εγγραφή"
 
 #. js-lingui-id: ToM1t/
-#: src/modules/ai-chat/tool-calls/components/AiChatPendingToolCallRequests.tsx
+#: src/modules/ai-chat/tool-calls/components/AiChatPendingRequestsPager.tsx
 msgid "Previous request"
 msgstr "Προηγούμενο αίτημα"
 
@@ -24972,6 +25247,11 @@ msgstr "Προηγούμενο βήμα"
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalPreviousValuePopover.tsx
 msgid "Previous value:"
 msgstr "Προηγούμενη τιμή:"
+
+#. js-lingui-id: a7u1N9
+#: src/modules/settings/application-monitoring/components/ApplicationMonitoringSubscriptionPricesTable.tsx
+msgid "Price"
+msgstr "Τιμή"
 
 #. js-lingui-id: aHCEmh
 #: src/pages/settings/admin-panel/SettingsAdminNewAiModel.tsx
@@ -25011,6 +25291,11 @@ msgstr "URL κύριου συνδέσμου"
 #: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
 msgid "Primary Phone Calling Code"
 msgstr "Κύριος κωδικός κλήσης τηλεφώνου"
+
+#. js-lingui-id: fSkHa4
+#: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
+msgid "Primary Phone Category"
+msgstr "Κύρια κατηγορία τηλεφώνου"
 
 #. js-lingui-id: IKC0Ab
 #: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
@@ -25286,6 +25571,11 @@ msgstr "Εκτέλεση κώδικα Python"
 msgid "Quantity"
 msgstr "Ποσότητα"
 
+#. js-lingui-id: mL+KVF
+#: src/modules/settings/application-monitoring/components/ApplicationMonitoringBillingSection.tsx
+msgid "Quantity × unit price of active subscriptions, trials excluded, yearly prices spread over 12 months"
+msgstr "Ποσότητα × τιμή μονάδας των ενεργών συνδρομών, εξαιρούνται οι δοκιμές, οι ετήσιες τιμές επιμερίζονται σε 12 μήνες"
+
 #. js-lingui-id: 2vudsu
 #: src/modules/side-panel/pages/page-layout/utils/getDateGranularityLabel.ts
 msgid "Quarter"
@@ -25331,6 +25621,11 @@ msgstr "Η ερώτηση απαντήθηκε από τον/την {teammateDec
 #: src/modules/ai-chat/tool-calls/utils/getAnsweredQuestionsRowLabel.ts
 msgid "Question answered:"
 msgstr "Ερώτηση που απαντήθηκε:"
+
+#. js-lingui-id: VAp2U8
+#: src/modules/ai-chat/tool-calls/components/AiChatQuestionGroup.tsx
+msgid "Question navigation"
+msgstr "Πλοήγηση ερωτήσεων"
 
 #. js-lingui-id: pA8K5M
 #: src/modules/ai-chat/tool-calls/components/AiChatQuestionStatusRenderer.tsx
@@ -25817,7 +26112,7 @@ msgid "Record creation stopped. {formattedCreatedRecordsCount} records created."
 msgstr "Η δημιουργία εγγραφών σταμάτησε. Δημιουργήθηκαν {formattedCreatedRecordsCount} εγγραφές."
 
 #. js-lingui-id: S2Kvcv
-#: src/modules/object-record/advanced-filter/components/AdvancedFilterRecordFilterOptionsDropdown.tsx
+#: src/modules/object-record/advanced-filter/components/AdvancedFilterRuleOptionsDropdown.tsx
 msgid "Record filter rule options"
 msgstr "Επιλογές κανόνα φίλτρου εγγραφών"
 
@@ -26153,13 +26448,13 @@ msgstr "Γραφικό στοιχείο σχετικών εγγραφών"
 
 #. js-lingui-id: h9AYFD
 #: src/modules/related-record-paths/components/SettingsObjectRelatedRecordPathsSection.tsx
-#: src/modules/settings/data-model/constants/SettingsFieldTypeCategoryLabels.ts
+#: src/modules/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationSection.tsx
 msgid "Relation"
 msgstr "Σχέση"
 
 #. js-lingui-id: Kh9wUo
 #: src/modules/settings/data-model/constants/SettingsNonCompositeFieldTypeConfigs.ts
-#: src/modules/settings/data-model/fields/forms/components/SettingsObjectNewFieldSelector.tsx
+#: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldTypeSelect.tsx
 msgctxt "Field type"
 msgid "Relation"
 msgstr "Σχέση"
@@ -26170,7 +26465,7 @@ msgid "Relation between this object and other objects"
 msgstr "Σχέση μεταξύ αυτού του αντικειμένου και άλλων αντικειμένων"
 
 #. js-lingui-id: UiAJoB
-#: src/modules/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationForm.tsx
+#: src/modules/settings/data-model/fields/forms/constants/SettingsFieldFormDefinition.ts
 msgid "Relation type"
 msgstr "Τύπος σχέσης"
 
@@ -26206,7 +26501,6 @@ msgid "Release & transfer to this server"
 msgstr "Αποδέσμευση & μεταφορά σε αυτόν τον διακομιστή"
 
 #. js-lingui-id: HpK/8d
-#: src/modules/error-handler/components/AppRootErrorFallback.tsx
 #: src/modules/error-handler/components/internal/AppErrorDisplay.tsx
 #: src/modules/settings/domains/components/SettingPublicDomain.tsx
 #: src/modules/settings/domains/components/SettingsCustomDomain.tsx
@@ -26425,6 +26719,7 @@ msgid "Remove model \"{0}\""
 msgstr "Αφαίρεση μοντέλου \"{0}\""
 
 #. js-lingui-id: 00Lxnh
+#: src/modules/settings/data-model/fields/forms/categories/components/SettingsDataModelFieldCategoryFormOptionRow.tsx
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectFormOptionRow.tsx
 msgid "Remove option"
 msgstr "Αφαίρεση επιλογής"
@@ -26472,7 +26767,7 @@ msgid "Remove redirect URI"
 msgstr "Αφαίρεση URI ανακατεύθυνσης"
 
 #. js-lingui-id: SjxzXf
-#: src/modules/object-record/advanced-filter/components/AdvancedFilterRecordFilterOptionsDropdown.tsx
+#: src/modules/object-record/advanced-filter/components/AdvancedFilterRuleOptionsDropdown.tsx
 msgid "Remove rule"
 msgstr "Αφαίρεση κανόνα"
 
@@ -26698,7 +26993,7 @@ msgid "requests"
 msgstr "αιτήματα"
 
 #. js-lingui-id: PWfg7v
-#: src/modules/ai-chat/tool-calls/components/AiChatPendingToolCallRequests.tsx
+#: src/modules/ai-chat/tool-calls/components/AiChatPendingRequestsPager.tsx
 #: src/modules/settings/billing/constants/UsageLimitUnitLabels.ts
 msgid "Requests"
 msgstr "Αιτήματα"
@@ -27134,12 +27429,13 @@ msgstr "ρόλος"
 #. js-lingui-id: GDvlUT
 #: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterFields.ts
 #: src/modules/settings/developers/components/SettingsApiKeysTable.tsx
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
+#: src/modules/settings/developers/constants/SettingsWebhookFormDefinition.ts
 #: src/modules/settings/members/components/MemberPermissionsTab.tsx
 #: src/modules/side-panel/pages/share-record/hooks/useSidePanelShareRecordInvitation.ts
 #: src/pages/settings/developers/api-keys/SettingsDevelopersApiKeyDetail.tsx
 #: src/pages/settings/developers/api-keys/SettingsDevelopersApiKeysNew.tsx
 #: src/pages/settings/members/tabs/SettingsWorkspaceMembersInviteTab.tsx
+#: src/pages/settings/members/tabs/SettingsWorkspaceMembersTeamTab.tsx
 msgid "Role"
 msgstr "Ρόλος"
 
@@ -27149,13 +27445,13 @@ msgid "Role for {agentLabel} agent"
 msgstr ""
 
 #. js-lingui-id: iSfzXo
-#: src/modules/settings/roles/role-settings/components/SettingsRoleSettings.tsx
-#: src/modules/settings/roles/role/components/SettingsRoleLabelContainer.tsx
+#: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
 msgid "Role name"
 msgstr "Όνομα ρόλου"
 
 #. js-lingui-id: gF4nBH
 #: src/modules/settings/roles/role/components/SettingsRole.tsx
+#: src/modules/settings/roles/role/utils/buildRoleSettingsFormAiIntegration.ts
 msgid "Role name cannot be empty"
 msgstr "Το όνομα του ρόλου δεν μπορεί να είναι κενό"
 
@@ -27321,10 +27617,10 @@ msgstr "Εκτελέστε μια δοκιμή για να δείτε τι επ�
 msgid "Run a workflow and return here to view its executions"
 msgstr "Εκτελέστε ένα workflow και επιστρέψτε εδώ για να δείτε τις εκτελέσεις του"
 
-#. js-lingui-id: OI5vF+
+#. js-lingui-id: 9XmSB1
 #: src/modules/marketplace/constants/PermissionFlagSummaryConfigs.ts
-msgid "Run AI agents"
-msgstr "Εκτέλεση πρακτόρων AI"
+msgid "Run AI agents and start AI chats"
+msgstr "Εκτέλεση πρακτόρων AI και έναρξη συνομιλιών AI"
 
 #. js-lingui-id: jaxldt
 #: src/modules/ai/constants/ActionToolApproveLabels.ts
@@ -27691,11 +27987,14 @@ msgstr "SDK"
 #: src/modules/navigation/components/MultiWorkspaceDropdown/internal/MultiWorkspaceDropdownWorkspacesListComponents.tsx
 #: src/modules/navigation/components/MultiWorkspaceDropdown/internal/MultiWorkspaceDropdownWorkspacesListComponents.tsx
 #: src/modules/navigation/hooks/useMobileNavigationBarItems.ts
-#: src/modules/object-record/record-field/ui/form-types/components/FormWorkspaceMemberFilterValueInputDropdownContent.tsx
+#: src/modules/object-record/record-field/ui/form-types/components/FormRelationFilterValueInputDropdownContent.tsx
+#: src/modules/object-record/record-field/ui/meta-types/input/components/PhonesFieldCategoryAndCountryPicker.tsx
 #: src/modules/object-record/record-filter/utils/getRecordFilterTypeAndLabelFromFieldMetadata.ts
 #: src/modules/object-record/record-picker/multiple-record-picker/components/MultipleRecordPickerSearchInput.tsx
 #: src/modules/object-record/record-table-widget/components/RecordTableWidgetRelationPickerDropdownContent.tsx
 #: src/modules/object-record/record-table-widget/components/RecordTableWidgetRelationPickerDropdownContent.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardRelationFilterRecordPicker.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardSelectFilterDropdownContent.tsx
 #: src/modules/page-layout/widgets/timeline/components/WidgetActionTimelineFilter.tsx
 #: src/modules/settings/components/SettingsMorphRelationMultiSelect.tsx
 #: src/modules/settings/components/SettingsMorphRelationMultiSelect.tsx
@@ -27729,10 +28028,22 @@ msgstr "SDK"
 msgid "Search"
 msgstr "Αναζήτηση"
 
+#. js-lingui-id: +0u6pd
+#. placeholder {0}: selectFilter.label
+#: src/modules/page-layout/dashboard-filters/components/DashboardSelectFilterDropdownContent.tsx
+msgid "Search {0} options"
+msgstr "Αναζήτηση επιλογών {0}"
+
 #. js-lingui-id: xjlwdx
 #: src/modules/settings/applications/components/SettingsApplicationContentItemsTable.tsx
 msgid "Search {lowerCaseTypeLabel}..."
 msgstr "Αναζήτηση {lowerCaseTypeLabel}..."
+
+#. js-lingui-id: ZBqc3v
+#: src/modules/object-record/record-field/ui/form-types/components/FormRelationFilterValueInputDropdownContent.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardRelationFilterRecordPicker.tsx
+msgid "Search {targetObjectLabelPlural}"
+msgstr "Αναζήτηση {targetObjectLabelPlural}"
 
 #. js-lingui-id: g2dQp/
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionMeValueSelect.tsx
@@ -27784,11 +28095,6 @@ msgstr "Αναζήτηση ενός μέλους..."
 #: src/pages/settings/ai/components/SettingsAgentToolsTab.tsx
 msgid "Search a tool..."
 msgstr "Αναζήτηση εργαλείου..."
-
-#. js-lingui-id: lnDfeK
-#: src/modules/settings/data-model/fields/forms/components/SettingsObjectNewFieldSelector.tsx
-msgid "Search a type"
-msgstr "Αναζήτηση τύπου"
 
 #. js-lingui-id: JVbOF1
 #: src/modules/page-layout/widgets/timeline/components/WidgetActionTimelineFilter.tsx
@@ -27855,6 +28161,11 @@ msgstr "Αναζήτηση ημερολογίων διαθεσιμότητας"
 #: src/modules/settings/unsubscribers/components/SettingsUnsubscribersList.tsx
 msgid "Search by email address"
 msgstr "Αναζήτηση με βάση τη διεύθυνση email"
+
+#. js-lingui-id: ZVWXox
+#: src/pages/settings/members/tabs/SettingsWorkspaceMembersTeamTab.tsx
+msgid "Search by name, email or role..."
+msgstr "Αναζήτηση με όνομα, email ή ρόλο..."
 
 #. js-lingui-id: iRegw9
 #: src/modules/settings/admin-panel/components/SettingsAdminGeneral.tsx
@@ -27973,8 +28284,8 @@ msgid "Search fields..."
 msgstr "Αναζήτηση πεδίων..."
 
 #. js-lingui-id: 3Z98AW
-#: src/modules/side-panel/pages/page-layout/components/ChartDashboardFilterPicker.tsx
-#: src/modules/side-panel/pages/page-layout/components/ChartDashboardFilterPicker.tsx
+#: src/modules/side-panel/pages/page-layout/components/DashboardFilterPicker.tsx
+#: src/modules/side-panel/pages/page-layout/components/DashboardFilterPicker.tsx
 msgid "Search filters"
 msgstr "Αναζήτηση φίλτρων"
 
@@ -28084,11 +28395,6 @@ msgstr "Αναζήτηση βημάτων και πεδίων"
 #: src/modules/object-core/agents/components/SidePanelCoreAgentToolsPage.tsx
 msgid "Search tools"
 msgstr "Αναζήτηση εργαλείων"
-
-#. js-lingui-id: rws5EE
-#: src/modules/object-record/record-field/ui/form-types/components/FormWorkspaceMemberFilterValueInputDropdownContent.tsx
-msgid "Search workspace members"
-msgstr "Αναζήτηση μελών χώρου εργασίας"
 
 #. js-lingui-id: YIix5Y
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
@@ -28239,7 +28545,7 @@ msgid "Seconds"
 msgstr "Δευτερόλεπτα"
 
 #. js-lingui-id: 8VEDbV
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
+#: src/modules/settings/developers/constants/SettingsWebhookFormDefinition.ts
 msgid "Secret"
 msgstr "Μυστικό"
 
@@ -28316,6 +28622,11 @@ msgstr "Δείτε όλα τα {relationLabelPlural} που συνδέονται
 #: src/modules/page-layout/widgets/call-recording/components/WidgetActionCallRecordingSeeAll.tsx
 msgid "See all call recordings linked to this calendar event"
 msgstr "Δείτε όλες τις εγγραφές κλήσεων που συνδέονται με αυτό το συμβάν ημερολογίου"
+
+#. js-lingui-id: JEdasY
+#: src/modules/page-layout/widgets/call-recording/components/WidgetActionCallRecordingSeeAll.tsx
+msgid "See all call recordings linked to this call"
+msgstr "Δείτε όλες τις εγγραφές κλήσεων που συνδέονται με αυτήν την κλήση"
 
 #. js-lingui-id: B5odfQ
 #: src/modules/object-core/agents/constants/CoreAgentRecordAccessLevels.ts
@@ -28412,8 +28723,8 @@ msgstr "Μετάβαση στην εγγραφή στο {formattedStartTimestamp
 
 #. js-lingui-id: rG3WVm
 #: src/modules/object-record/record-field/ui/form-types/components/FormMultiRecordFieldChips.tsx
+#: src/modules/object-record/record-field/ui/form-types/components/FormRelationFilterValueInputTrigger.tsx
 #: src/modules/object-record/record-field/ui/form-types/components/FormSingleRecordFieldChip.tsx
-#: src/modules/object-record/record-field/ui/form-types/components/FormWorkspaceMemberFilterValueInputTrigger.tsx
 #: src/modules/spreadsheet-import/components/internal/getSpreadsheetImportSingleSelectColumn.tsx
 #: src/modules/spreadsheet-import/steps/components/ValidationStep/components/columns.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/form-action/constants/FormFieldDefaultTexts.ts
@@ -28434,12 +28745,17 @@ msgid "Select {0}"
 msgstr "Επιλέξτε {0}"
 
 #. js-lingui-id: qR6X1R
-#: src/modules/object-record/advanced-filter/utils/getAdvancedFilterInputPlacedholderText.ts
+#: src/modules/object-record/advanced-filter/utils/getAdvancedFilterInputPlaceholderText.ts
 msgid "Select {fieldLabel}"
 msgstr "Επιλέξτε {fieldLabel}"
 
+#. js-lingui-id: f4ujs0
+#: src/modules/object-record/record-field/ui/form-types/components/FormRelationFilterValueInput.tsx
+msgid "Select {targetObjectLabelPlural}"
+msgstr "Επιλέξτε {targetObjectLabelPlural}"
+
 #. js-lingui-id: XjisK1
-#: src/modules/object-record/advanced-filter/utils/getAdvancedFilterInputPlacedholderText.ts
+#: src/modules/object-record/advanced-filter/utils/getAdvancedFilterInputPlaceholderText.ts
 msgid "Select {targetObjectNameSingular}"
 msgstr "Επιλέξτε {targetObjectNameSingular}"
 
@@ -28581,7 +28897,7 @@ msgid "Select Action"
 msgstr "Επιλέξτε Ενέργεια"
 
 #. js-lingui-id: MJLc18
-#: src/modules/object-record/advanced-filter/utils/getAdvancedFilterInputPlacedholderText.ts
+#: src/modules/object-record/advanced-filter/utils/getAdvancedFilterInputPlaceholderText.ts
 msgid "Select actor"
 msgstr "Επιλέξτε παράγοντα"
 
@@ -28605,6 +28921,11 @@ msgstr "Επιλογή όλων των φορτωμένων γραμμών"
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalRecordReview.tsx
 msgid "Select all records"
 msgstr "Επιλογή όλων των εγγραφών"
+
+#. js-lingui-id: V5+/vK
+#: src/modules/side-panel/pages/ai-chat-participants/components/SidePanelAddAiChatParticipantsPage.tsx
+msgid "Select all results"
+msgstr "Επιλογή όλων των αποτελεσμάτων"
 
 #. js-lingui-id: /fhMKz
 #: src/modules/object-record/record-table/record-table-header/components/RecordTableHeaderCheckboxColumn.tsx
@@ -28808,11 +29129,6 @@ msgstr "Επιλέξτε Τύπο"
 msgid "Select value"
 msgstr "Επιλογή τιμής"
 
-#. js-lingui-id: W5z7K7
-#: src/modules/object-record/record-field/ui/form-types/components/FormWorkspaceMemberFilterValueInput.tsx
-msgid "Select workspace members"
-msgstr "Επιλέξτε μέλη χώρου εργασίας"
-
 #. js-lingui-id: 7c7atJ
 #: src/pages/settings/profile/appearance/components/SettingsExperienceGeneralTab.tsx
 msgid "Select your language and adjust the size of the interface"
@@ -28962,11 +29278,6 @@ msgstr "Αποστολή δοκιμαστικού email"
 msgid "Send Test Email"
 msgstr "Αποστολή δοκιμαστικού email"
 
-#. js-lingui-id: rzmUYS
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Send the logic functions of apps that declare outbound hosts through the egress proxy, which only connects each run to those hosts."
-msgstr "Στείλτε τις λογικές συναρτήσεις εφαρμογών που δηλώνουν εξερχόμενους κεντρικούς υπολογιστές μέσω του διακομιστή μεσολάβησης εξόδου, ο οποίος συνδέει κάθε εκτέλεση μόνο με αυτούς τους κεντρικούς υπολογιστές."
-
 #. js-lingui-id: /oZ3Nx
 #: src/modules/workflow/workflow-steps/workflow-actions/constants/actions/SendChatMessageAction.ts
 msgid "Send to Inbox"
@@ -29023,7 +29334,7 @@ msgstr "Αποστολή..."
 #. js-lingui-id: 4l4XLe
 #: src/modules/activities/emails/components/CampaignDetailsFields.tsx
 msgid "Sends up to {emailsPerDay} emails a day, {emailsPerMinute} a minute. Bounces are not tracked."
-msgstr ""
+msgstr "Στέλνει έως {emailsPerDay} email την ημέρα, {emailsPerMinute} το λεπτό. Οι επιστροφές δεν παρακολουθούνται."
 
 #. js-lingui-id: h69WC6
 #: src/modules/chat/components/ChatMessageReceipt.tsx
@@ -29076,6 +29387,7 @@ msgstr "Η πρόσβαση διαχειριστή διακομιστή ενημ
 #. js-lingui-id: WJSW19
 #: src/modules/settings/application-monitoring/constants/ApplicationLogSourceLabels.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
+#: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTriggersTab.tsx
 msgid "Server route"
 msgstr "Διαδρομή διακομιστή"
 
@@ -29402,7 +29714,7 @@ msgid "Shift"
 msgstr "Shift"
 
 #. js-lingui-id: RRXpo1
-#: src/modules/settings/data-model/fields/forms/currency/components/SettingsDataModelFieldCurrencyForm.tsx
+#: src/modules/settings/data-model/fields/forms/currency/constants/CurrencyFormatSelectOptions.ts
 #: src/modules/settings/data-model/fields/forms/number/constants/NumberDataModelSelectOptions.ts
 #: src/modules/side-panel/pages/page-layout/utils/getChartNumberFormatLabel.ts
 msgid "Short"
@@ -29451,11 +29763,6 @@ msgstr "Εμφάνιση {0}"
 #: src/modules/workflow/workflow-steps/workflow-actions/send-chat-message-action/components/WorkflowSendChatMessageToolArguments.tsx
 msgid "Show {hiddenOptionalCount} optional arguments"
 msgstr "Εμφάνιση {hiddenOptionalCount} προαιρετικών ορισμάτων"
-
-#. js-lingui-id: 0gwNwd
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Show a floating AI input on settings forms that fills the fields for you to review and save."
-msgstr "Εμφάνιση ενός αιωρούμενου πεδίου εισαγωγής τεχνητής νοημοσύνης σε φόρμες ρυθμίσεων, το οποίο συμπληρώνει τα πεδία ώστε να τα ελέγξετε και να τα αποθηκεύσετε."
 
 #. js-lingui-id: ydZ6yi
 #: src/modules/settings/advanced-sections/components/SettingsAdvancedSections.tsx
@@ -29568,8 +29875,7 @@ msgid "Show more"
 msgstr "Εμφάνιση περισσότερων"
 
 #. js-lingui-id: wdogIE
-#: src/modules/validation-rules/components/SettingsValidationRuleForm.tsx
-#: src/modules/validation-rules/utils/buildValidationRuleSettingsFormAiIntegration.ts
+#: src/modules/validation-rules/constants/ValidationRuleFormDefinition.ts
 msgid "Show on"
 msgstr "Εμφάνιση σε"
 
@@ -29614,6 +29920,11 @@ msgstr ""
 #: src/modules/workflow/workflow-steps/workflow-actions/form-action/components/WorkflowEditActionFormBuilder.tsx
 msgid "Shown above the fields, for example what to fill in and why"
 msgstr "Εμφανίζεται πάνω από τα πεδία, για παράδειγμα τι να συμπληρώσετε και γιατί"
+
+#. js-lingui-id: Uy4iQO
+#: src/modules/activities/emails/editor/components/EmailBodyViewMenuSection.tsx
+msgid "Side by side"
+msgstr "Δίπλα δίπλα"
 
 #. js-lingui-id: P7rcbf
 #: src/modules/navigation/constants/OpenRecordInOptions.ts
@@ -29735,7 +30046,7 @@ msgid "SingleSignOnService Location is not a valid URL"
 msgstr "Η τοποθεσία SingleSignOnService δεν είναι έγκυρο URL"
 
 #. js-lingui-id: maCaRp
-#: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectAboutForm.tsx
+#: src/modules/settings/data-model/objects/forms/constants/SettingsObjectFormDefinition.ts
 #: src/modules/settings/translations/components/SettingsMetadataTranslationsSection.tsx
 msgid "Singular"
 msgstr "Μοναδικός"
@@ -29833,10 +30144,10 @@ msgstr "Παράλειψη"
 msgid "Skip anyway"
 msgstr "Παράλειψη ούτως ή άλλως"
 
-#. js-lingui-id: TyudBs
-#: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectAboutForm.tsx
-msgid "Skip creating a Name field "
-msgstr "Παράλειψη δημιουργίας πεδίου Ονόματος "
+#. js-lingui-id: 8TUMYo
+#: src/modules/settings/data-model/objects/forms/constants/SettingsObjectFormDefinition.ts
+msgid "Skip creating a Name field"
+msgstr "Παράλειψη δημιουργίας πεδίου Ονόματος"
 
 #. js-lingui-id: PlF+NA
 #: src/modules/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationJunctionForm.tsx
@@ -30055,7 +30366,6 @@ msgstr "Σύντομα"
 #. js-lingui-id: wTrpxV
 #: src/modules/error-handler/components/AppFullScreenErrorFallback.tsx
 #: src/modules/error-handler/components/AppPageErrorFallback.tsx
-#: src/modules/error-handler/components/AppRootErrorFallback.tsx
 #: src/modules/error-handler/components/internal/AppErrorDisplay.tsx
 msgid "Sorry, something went wrong"
 msgstr "Λυπάμαι, κάτι πήγε στραβά"
@@ -30612,7 +30922,7 @@ msgid "Styled container for document content"
 msgstr "Μορφοποιημένο δοχείο για περιεχόμενο εγγράφου"
 
 #. js-lingui-id: WIUeUf
-#: src/modules/settings/data-model/fields/forms/address/components/SettingsDataModelFieldAddressForm.tsx
+#: src/modules/settings/data-model/fields/forms/address/constants/SettingsAddressFieldFormDefinition.ts
 msgid "Sub-Fields"
 msgstr "Υπο-Πεδία"
 
@@ -30774,6 +31084,8 @@ msgstr "Η συνδρομή θα αλλάξει σε μηνιαία χρέωση
 
 #. js-lingui-id: P6F38F
 #: src/modules/getting-started/components/step-preview/GettingStartedDataModelPreview.tsx
+#: src/modules/settings/application-monitoring/components/ApplicationMonitoringBillingSection.tsx
+#: src/modules/settings/application-monitoring/components/ApplicationMonitoringSubscriptionPricesTable.tsx
 msgid "Subscriptions"
 msgstr "Συνδρομές"
 
@@ -30943,6 +31255,18 @@ msgstr "Αλλαγή σε {planLabel}?"
 msgid "Switch to annual"
 msgstr "Αλλαγή σε ετήσιο πρόγραμμα"
 
+#. js-lingui-id: Do1ETM
+#: src/modules/activities/emails/editor/components/EmailBodyEditor.tsx
+#: src/modules/activities/emails/editor/components/EmailBodyModeMenuSection.tsx
+#: src/modules/side-panel/pages/email-block-settings/components/EmailHtmlModeSection.tsx
+msgid "Switch to HTML"
+msgstr "Αλλαγή σε HTML"
+
+#. js-lingui-id: PTP2QJ
+#: src/modules/activities/emails/editor/components/EmailBodyEditor.tsx
+msgid "Switch to HTML?"
+msgstr "Αλλαγή σε HTML;"
+
 #. js-lingui-id: rdZlzY
 #: src/modules/settings/billing/hooks/useBillingPlanActions.ts
 msgid "Switch to monthly"
@@ -31042,17 +31366,17 @@ msgid "Synchronize catalog"
 msgstr "Συγχρονισμός καταλόγου"
 
 #. js-lingui-id: AtzMpB
-#: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldApiNameForm.tsx
+#: src/modules/settings/data-model/fields/forms/constants/SettingsFieldFormDefinition.ts
 msgid "Synchronize Field Label and API Name"
 msgstr "Συγχρονίστε την Ετικέτα Πεδίου και το Όνομα API"
 
 #. js-lingui-id: PJAeaq
-#: src/pages/settings/ai/components/SettingsSkillFormContent.tsx
+#: src/pages/settings/ai/constants/SettingsSkillFormDefinition.ts
 msgid "Synchronize Label and API Name"
 msgstr "Συγχρονισμός ετικέτας και ονόματος API"
 
 #. js-lingui-id: WZ6bN9
-#: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectApiNamesForm.tsx
+#: src/modules/settings/data-model/objects/forms/constants/SettingsObjectFormDefinition.ts
 msgid "Synchronize Objects Labels and API Names"
 msgstr "Συγχρονισμός Ετικετών Αντικειμένων και Ονομάτων API"
 
@@ -31457,7 +31781,6 @@ msgstr "Η εφαρμογή συνεχίζει να εκτελείται με τ
 #. js-lingui-id: /Xs5/W
 #: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
 #: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
-#: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
 msgid "The assistant could not answer."
 msgstr "Ο βοηθός δεν μπόρεσε να απαντήσει."
 
@@ -31571,6 +31894,11 @@ msgstr ""
 msgid "The email associated to your account"
 msgstr "Το email που συνδέεται με τον λογαριασμό σας"
 
+#. js-lingui-id: FWwYdf
+#: src/modules/activities/emails/editor/components/EmailBodyEditor.tsx
+msgid "The email becomes one HTML document that you edit as code, starting from what it looks like now. You can't switch back to the visual editor; you can only discard the HTML and start over."
+msgstr "Το email μετατρέπεται σε ένα έγγραφο HTML που επεξεργάζεστε ως κώδικα, ξεκινώντας από την τρέχουσα εμφάνισή του. Δεν μπορείτε να επιστρέψετε στον οπτικό επεξεργαστή· μπορείτε μόνο να απορρίψετε το HTML και να ξεκινήσετε από την αρχή."
+
 #. js-lingui-id: pJahAY
 #: src/modules/activities/calendar/components/CalendarEventComposerFields.tsx
 msgid "The end date can't be before the first event."
@@ -31610,6 +31938,11 @@ msgstr "Η πρώτη τιμή που έχει οριστεί ή τίποτα ό
 #: src/pages/settings/legal/SettingsLegalDpaNew.tsx
 msgid "The full agreement with fields resolved for your deployment."
 msgstr "Η πλήρης συμφωνία με τα πεδία συμπληρωμένα για την εγκατάστασή σας."
+
+#. js-lingui-id: bkDiMp
+#: src/modules/activities/emails/editor/components/EmailBodyEditor.tsx
+msgid "The HTML is deleted and the email starts again empty in the visual editor."
+msgstr "Το HTML διαγράφεται και το email ξεκινά ξανά κενό στον οπτικό επεξεργαστή."
 
 #. js-lingui-id: diO3fm
 #: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerManual.tsx
@@ -31667,7 +32000,6 @@ msgid "The modes people and agents choose between"
 msgstr "Οι λειτουργίες μεταξύ των οποίων επιλέγουν οι χρήστες και οι πράκτορες"
 
 #. js-lingui-id: h8mvCd
-#: src/pages/settings/data-model/new-field/SettingsObjectNewFieldConfigure.tsx
 #: src/pages/settings/data-model/SettingsObjectFieldEdit.tsx
 msgid "The name and icon of this field"
 msgstr "Το όνομα και το εικονίδιο αυτού του πεδίου"
@@ -32264,11 +32596,6 @@ msgstr "Αυτή η στήλη μπορεί να εμφανίσει έως {QUER
 msgid "This component runs without a UI and renders nothing here."
 msgstr "Αυτό το στοιχείο εκτελείται χωρίς διεπαφή χρήστη (UI) και δεν αποδίδει τίποτα εδώ."
 
-#. js-lingui-id: 2p+00J
-#: src/modules/validation-rules/components/SettingsValidationRulePreview.tsx
-msgid "This condition doesn't read any field."
-msgstr "Αυτή η συνθήκη δεν διαβάζει κανένα πεδίο."
-
 #. js-lingui-id: LqhE3c
 #: src/pages/settings/applications/SettingsApplicationConnectionDetail.tsx
 msgid "This connection does not exist or is not available for this application."
@@ -32294,6 +32621,16 @@ msgstr "Αυτή η τιμή βάσης δεδομένων υπερισχύει 
 #: src/modules/settings/profile/devices/components/SettingsDeviceSessionRowRightComponent.tsx
 msgid "This device"
 msgstr "Αυτή η συσκευή"
+
+#. js-lingui-id: saW355
+#: src/modules/activities/emails/editor/components/EmailDocumentPreview.tsx
+msgid "This email can't be previewed."
+msgstr "Δεν είναι δυνατή η προεπισκόπηση αυτού του email."
+
+#. js-lingui-id: XOfYdV
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalEmailCard.tsx
+msgid "This email can't be sent"
+msgstr "Δεν είναι δυνατή η αποστολή αυτού του email"
 
 #. js-lingui-id: GyVWfy
 #: src/modules/ai-chat/threads/utils/getAiChatThreadSnoozeOptions.ts
@@ -32334,7 +32671,7 @@ msgstr "Αυτό παρέχει πρόσβαση σε αυτή την εφαρμ
 #. js-lingui-id: uWGsHv
 #: src/modules/activities/emails/components/CampaignDetailsFields.tsx
 msgid "This inbox is not connected to your account."
-msgstr ""
+msgstr "Αυτά τα εισερχόμενα δεν είναι συνδεδεμένα με τον λογαριασμό σας."
 
 #. js-lingui-id: 6IcJ94
 #: src/modules/settings/admin-panel/ai/hooks/useCustomAiProviderAccess.ts
@@ -32422,6 +32759,7 @@ msgid "This page has no content"
 msgstr "Αυτή η σελίδα δεν έχει περιεχόμενο"
 
 #. js-lingui-id: 45fXTY
+#: src/modules/inbox/hooks/useNavigateToDefaultInboxView.ts
 #: src/modules/ui/layout/page/components/WorkspaceRouteUnavailable.tsx
 msgid "This page isn't available."
 msgstr "Αυτή η σελίδα δεν είναι διαθέσιμη."
@@ -33041,6 +33379,7 @@ msgstr "Θέματα"
 
 #. js-lingui-id: 72c5Qo
 #: src/modules/page-layout/widgets/graph/graph-widget-pie-chart/hooks/usePieChartCenterMetricData.ts
+#: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
 #: src/modules/settings/billing/components/internal/SettingsBillingSubscriptionInfoCard.tsx
 msgid "Total"
 msgstr ""
@@ -33154,11 +33493,6 @@ msgstr "Μεταφράσεις"
 msgid "Trash"
 msgstr "Κάδος απορριμμάτων"
 
-#. js-lingui-id: R3UKip
-#: src/modules/inbox/components/NavigationDrawerInboxTriageSection.tsx
-msgid "Triage"
-msgstr "Ταξινόμηση"
-
 #. js-lingui-id: lhkaAC
 #: src/modules/settings/billing/components/internal/PlansTags.tsx
 #: src/modules/settings/billing/components/SettingsBillingSubscriptionInfo.tsx
@@ -33214,6 +33548,8 @@ msgstr "Δοκιμαστικό πλάνο"
 
 #. js-lingui-id: nDGpcY
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingContent.tsx
+#: src/modules/settings/application-monitoring/components/ApplicationMonitoringBillingSection.tsx
+#: src/modules/settings/application-monitoring/components/ApplicationMonitoringSubscriptionPricesTable.tsx
 msgid "Trialing"
 msgstr "Δοκιμαστική περίοδος"
 
@@ -33274,10 +33610,18 @@ msgstr "Ενεργοποιεί τη συνάρτηση όταν αλλάζει �
 msgid "Triggers the function with an HTTP request"
 msgstr "Ενεργοποιεί τη συνάρτηση με ένα αίτημα HTTP"
 
+#. js-lingui-id: jejLb4
+#: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTriggersTab.tsx
+msgid "Triggers the function with an HTTP request on the server"
+msgstr "Ενεργοποιεί τη συνάρτηση με ένα αίτημα HTTP στον διακομιστή"
+
 #. js-lingui-id: c+xCSz
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownBooleanSelect.tsx
 #: src/modules/object-record/record-board/record-board-column/utils/getAggregateOperationShortLabel.ts
 #: src/modules/object-record/record-form/components/RecordFormBooleanFieldInput.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardBooleanFilterChip.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardBooleanFilterDropdownContent.tsx
+#: src/modules/settings-form-ai/constants/SettingsFormAiBooleanField.ts
 #: src/modules/settings/data-model/fields/forms/boolean/constants/BooleanDataModelSelectOptions.ts
 #: src/modules/side-panel/pages/page-layout/components/dropdown-content/ChartRatioOptionValueSelectionDropdownContent.tsx
 #: src/modules/side-panel/pages/page-layout/hooks/useChartSettingsValues.ts
@@ -33526,7 +33870,9 @@ msgstr "Ο έλεγχος ταυτότητας δύο παραγόντων επ�
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/components/SettingsDnsRecordsTable.tsx
-#: src/modules/settings/data-model/indexes/forms/components/SettingsObjectIndexOptionsForm.tsx
+#: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldTypeSelect.tsx
+#: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldTypeSelect.tsx
+#: src/modules/settings/data-model/indexes/forms/constants/SettingsObjectIndexFormDefinition.ts
 #: src/modules/settings/data-model/object-details/components/SettingsObjectIndexTable.tsx
 #: src/modules/settings/data-model/object-details/components/SettingsObjectRelationsTable.tsx
 #: src/modules/settings/security/components/sso/SettingsSsoIdentitiesProvidersForm.tsx
@@ -33534,6 +33880,7 @@ msgstr "Ο έλεγχος ταυτότητας δύο παραγόντων επ�
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowEditActionClassify.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/form-action/components/WorkflowEditActionFormFieldSettings.tsx
 #: src/modules/workflow/workflow-variables/utils/generate/generateClassifyOutputSchema.ts
+#: src/pages/settings/data-model/new-field/SettingsObjectNewFieldConfigure.tsx
 #: src/pages/settings/layout/SettingsLayoutPageLayoutDetail.tsx
 #: src/pages/settings/layout/SettingsLayoutPageLayoutDetail.tsx
 #: src/pages/settings/layout/SettingsLayoutViewDetail.tsx
@@ -33728,8 +34075,7 @@ msgstr "Απεγκατάσταση {displayedUninstallProgress}"
 
 #. js-lingui-id: wSXm5S
 #: src/modules/object-record/record-board/record-board-column/utils/getAggregateOperationShortLabel.ts
-#: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldIsUniqueForm.tsx
-#: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldIsUniqueForm.tsx
+#: src/modules/settings/data-model/fields/forms/constants/SettingsFieldFormDefinition.ts
 #: src/modules/settings/data-model/object-details/components/SettingsObjectIndexTable.tsx
 msgid "Unique"
 msgstr "Μοναδικό"
@@ -33755,6 +34101,11 @@ msgstr "μονάδα"
 #: src/modules/settings/billing/components/SettingsBillingLimitForm.tsx
 msgid "Unit"
 msgstr "Μονάδα"
+
+#. js-lingui-id: phPGy4
+#: src/modules/settings/application-monitoring/components/ApplicationMonitoringSubscriptionPricesTable.tsx
+msgid "Unit price"
+msgstr "Τιμή μονάδας"
 
 #. js-lingui-id: Eh7Dql
 #: src/modules/ai/constants/DataResidencyConfig.ts
@@ -33850,6 +34201,14 @@ msgstr "Άγνωστο αντικείμενο"
 #: src/modules/settings/security/utils/parseSamlMetadataFromXmlFile.ts
 msgid "Unknown parsing error"
 msgstr "Άγνωστο σφάλμα ανάλυσης"
+
+#. js-lingui-id: O732R1
+#: src/modules/page-layout/dashboard-filters/components/DashboardRelationFilterChip.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardRelationFilterRecordPicker.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardRelationFilterRecordPicker.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardRelationFilterRecordPicker.tsx
+msgid "Unknown record"
+msgstr "Άγνωστη εγγραφή"
 
 #. js-lingui-id: lZSo+Q
 #: src/modules/activities/emails/components/EmailThreadMessageSender.tsx
@@ -34072,6 +34431,7 @@ msgstr "Έως {snoozedUntilDay}"
 #: src/modules/object-record/record-title-cell/components/RecordTitleCellTextFieldDisplay.tsx
 #: src/modules/object-record/record-title-cell/components/RecordTitleFullNameFieldDisplay.tsx
 #: src/modules/page-layout/hooks/usePageLayoutAddTabStrategy.ts
+#: src/modules/settings/data-model/fields/preview/hooks/usePreviewRecord.ts
 #: src/modules/ui/field/display/components/GlobalFilePreviewModal.tsx
 #: src/modules/ui/field/display/utils/getChipLabel.tsx
 #: src/pages/object-core/WorkflowCoreShowPage.tsx
@@ -34588,6 +34948,7 @@ msgstr "Το URI είναι υποχρεωτικό"
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldLinksVariantForm.tsx
 #: src/modules/settings/developers/components/SettingsWebhooksTable.tsx
+#: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTriggersTab.tsx
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerFormFields.tsx
 #: src/modules/settings/mcp-servers/components/SettingsMcpServersTable.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/http-request-action/components/WorkflowEditActionHttpRequest.tsx
@@ -34595,6 +34956,7 @@ msgid "URL"
 msgstr "Διεύθυνση URL"
 
 #. js-lingui-id: UtDm3q
+#: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTriggersTab.tsx
 #: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationFunctionDomainSection.tsx
 msgid "URL copied to clipboard"
@@ -34813,9 +35175,13 @@ msgstr "Χρησιμοποιείται σε όλη τη διεπαφή για ε
 #. js-lingui-id: xUOPoQ
 #: src/modules/settings/app-preferences/components/SettingsAccountGroupsSection.tsx
 #: src/modules/side-panel/pages/page-layout/components/SidePanelDashboardFilterSettings.tsx
-#: src/modules/side-panel/pages/page-layout/components/SidePanelDashboardFilterSettings.tsx
 msgid "Used by"
 msgstr "Χρησιμοποιείται από"
+
+#. js-lingui-id: ulWX6i
+#: src/modules/side-panel/pages/page-layout/components/DashboardFilterPicker.tsx
+msgid "Used on this widget"
+msgstr "Χρησιμοποιείται σε αυτό το γραφικό στοιχείο"
 
 #. js-lingui-id: AQVj2A
 #: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectAboutForm.tsx
@@ -35044,6 +35410,7 @@ msgstr "Η μεταβλητή δεν βρέθηκε"
 #. js-lingui-id: gpmbqk
 #: src/modules/settings/applications/components/SettingsApplicationDetailVariablesTab.tsx
 #: src/modules/side-panel/pages/email-block-settings/components/EmailBlockInsertList.tsx
+#: src/modules/side-panel/pages/email-block-settings/components/EmailHtmlInsertList.tsx
 #: src/pages/settings/accounts/SettingsApplicationPreferencesDetail.tsx
 #: src/pages/settings/applications/SettingsApplicationDetails.tsx
 msgid "Variables"
@@ -35153,6 +35520,7 @@ msgid "view"
 msgstr "προβολή"
 
 #. js-lingui-id: jpctdh
+#: src/modules/activities/emails/editor/components/EmailBodyViewMenuSection.tsx
 #: src/modules/command-menu-item/display/components/SidePanelCommandMenuItemDisplayPage.tsx
 #: src/modules/navigation-menu-item/display/object/utils/getObjectNavigationMenuItemSecondaryLabel.ts
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
@@ -35162,8 +35530,10 @@ msgstr "προβολή"
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/data-model/object-details/components/SettingsObjectFieldDisabledActionDropdown.tsx
 #: src/modules/settings/data-model/objects/components/SettingsObjectInactiveMenuDropDown.tsx
-#: src/modules/settings/developers/components/WebhookEntitySelect.tsx
+#: src/modules/settings/developers/constants/WebhookMetadataOptions.ts
 #: src/modules/side-panel/components/hooks/usePageLayoutHeaderInfo.ts
+#: src/modules/side-panel/pages/email-block-settings/components/EmailViewSection.tsx
+#: src/modules/side-panel/pages/email-block-settings/components/EmailViewSection.tsx
 #: src/pages/settings/layout/SettingsLayoutViewDetail.tsx
 msgid "View"
 msgstr "Προβολή"
@@ -35196,7 +35566,7 @@ msgid "view field"
 msgstr "πεδίο προβολής"
 
 #. js-lingui-id: cZPDyy
-#: src/modules/settings/developers/components/WebhookEntitySelect.tsx
+#: src/modules/settings/developers/constants/WebhookMetadataOptions.ts
 msgid "View Field"
 msgstr "Πεδίο Προβολής"
 
@@ -35661,7 +36031,7 @@ msgstr "webhook"
 
 #. js-lingui-id: TRDppN
 #: src/modules/object-record/object-filter-dropdown/constants/ActorSourceFilterOptions.ts
-#: src/modules/settings/developers/components/WebhookEntitySelect.tsx
+#: src/modules/settings/developers/constants/WebhookMetadataOptions.ts
 #: src/modules/workflow/constants/WorkflowStepDefaultNames.ts
 msgid "Webhook"
 msgstr "Webhook"
@@ -35837,6 +36207,26 @@ msgstr "Τι βλέπουν οι χρήστες όταν η συνθήκη εί�
 msgid "What should be classified?"
 msgstr "Τι πρέπει να ταξινομηθεί;"
 
+#. js-lingui-id: 0pCmeE
+#: src/modules/settings/data-model/fields/forms/utils/buildFieldSettingsFormAiIntegration.ts
+msgid "What should change on this field?"
+msgstr "Τι θα πρέπει να αλλάξει σε αυτό το πεδίο;"
+
+#. js-lingui-id: SJ5I01
+#: src/modules/settings/roles/role/utils/buildRoleSettingsFormAiIntegration.ts
+msgid "What should change on this role?"
+msgstr "Τι πρέπει να αλλάξει σε αυτόν τον ρόλο;"
+
+#. js-lingui-id: sFV192
+#: src/modules/validation-rules/utils/buildValidationRuleSettingsFormAiIntegration.ts
+msgid "What should change on this rule?"
+msgstr "Τι θα πρέπει να αλλάξει σε αυτόν τον κανόνα;"
+
+#. js-lingui-id: kel/zl
+#: src/modules/settings/developers/components/SettingsDevelopersWebhookFormAi.tsx
+msgid "What should change on this webhook?"
+msgstr "Τι θα πρέπει να αλλάξει σε αυτό το webhook;"
+
 #. js-lingui-id: Z1117Y
 #: src/modules/object-core/agents/components/CoreAgentSettingsContent.tsx
 msgid "What should the agent do every time it runs?"
@@ -35848,15 +36238,45 @@ msgid "What should the model decide?"
 msgstr "Τι πρέπει να αποφασίσει το μοντέλο;"
 
 #. js-lingui-id: /AYAHr
-#: src/modules/settings/data-model/fields/forms/utils/buildNewFieldSettingsFormAiIntegration.ts
+#: src/modules/settings/data-model/fields/forms/utils/buildFieldSettingsFormAiIntegration.ts
 msgid "What should this field hold?"
 msgstr "Τι πρέπει να περιέχει αυτό το πεδίο;"
+
+#. js-lingui-id: pMq6de
+#: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectFormAi.tsx
+msgid "What should this object track?"
+msgstr "Τι πρέπει να παρακολουθεί αυτό το αντικείμενο;"
+
+#. js-lingui-id: r6dEtT
+#: src/modules/settings/roles/role/utils/buildRoleSettingsFormAiIntegration.ts
+msgid "What should this role be able to do?"
+msgstr "Τι πρέπει να μπορεί να κάνει αυτός ο ρόλος;"
+
+#. js-lingui-id: 1C70Ft
+#: src/pages/settings/ai/components/SettingsSkillFormContent.tsx
+msgid "What should this skill teach agents?"
+msgstr "Τι πρέπει να διδάσκει αυτή η δεξιότητα στους πράκτορες;"
+
+#. js-lingui-id: EvWXkF
+#: src/modules/settings/developers/components/SettingsDevelopersWebhookFormAi.tsx
+msgid "What should this webhook send, and where?"
+msgstr "Τι θα πρέπει να στέλνει αυτό το webhook και πού;"
 
 #. js-lingui-id: cE4SvC
 #: src/pages/settings/developers/api-keys/SettingsDevelopersApiKeyDetail.tsx
 #: src/pages/settings/developers/api-keys/SettingsDevelopersApiKeysNew.tsx
 msgid "What this API can do: Select a user role to define its permissions."
 msgstr "Τι μπορεί να κάνει αυτό το API: Επιλέξτε έναν ρόλο χρήστη για να ορίσετε τα δικαιώματά του."
+
+#. js-lingui-id: OutoqL
+#: src/pages/settings/data-model/new-field/SettingsObjectNewFieldConfigure.tsx
+msgid "What this field holds"
+msgstr "Τι περιέχει αυτό το πεδίο"
+
+#. js-lingui-id: 3p/Lz9
+#: src/pages/settings/data-model/new-field/SettingsObjectNewFieldConfigure.tsx
+msgid "What this field is called and what it holds"
+msgstr "Πώς ονομάζεται αυτό το πεδίο και τι περιέχει"
 
 #. js-lingui-id: w7CKq8
 #: src/modules/object-core/agents/components/CoreAgentToolsSection.tsx
@@ -35942,7 +36362,7 @@ msgstr "Όταν λήξει η δοκιμαστική περίοδός σας, �
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterLogicalOperatorCell.tsx
 #: src/modules/object-record/advanced-filter/components/AdvancedFilterLogicalOperatorCell.tsx
 #: src/modules/object-record/advanced-filter/side-panel/components/AdvancedFilterSidePanelLogicalOperatorCell.tsx
-#: src/modules/side-panel/pages/page-layout/components/ChartDashboardFilterRule.tsx
+#: src/modules/side-panel/pages/page-layout/components/DashboardFilterRule.tsx
 #: src/modules/workflow/workflow-steps/filters/components/WorkflowStepFilterLogicalOperatorCell.tsx
 msgid "Where"
 msgstr "Όπου"
@@ -35982,6 +36402,11 @@ msgstr "Σε ποια {objectLabelPlural} εφαρμόζεται αυτό το �
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowConversationFields.tsx
 msgid "Which conversation with the recipient this step writes to"
 msgstr "Σε ποια συνομιλία με τον παραλήπτη γράφει αυτό το βήμα"
+
+#. js-lingui-id: lYKLiI
+#: src/modules/settings/data-model/indexes/forms/components/SettingsObjectNewIndexFormAi.tsx
+msgid "Which query should be faster?"
+msgstr "Ποιο ερώτημα θα πρέπει να είναι ταχύτερο;"
 
 #. js-lingui-id: ruTIpV
 #: src/modules/settings/applications/constants/ApplicationContentSections.ts
@@ -36083,6 +36508,12 @@ msgstr "Χωρίς κωδικό κλήσης"
 #: src/pages/onboarding/UpgradeFreeTrial.tsx
 msgid "without credit card"
 msgstr "χωρίς πιστωτική κάρτα"
+
+#. js-lingui-id: qRILxq
+#: src/modules/settings/data-model/fields/forms/categories/components/SettingsDataModelFieldCategoriesForm.tsx
+#: src/modules/settings/data-model/fields/forms/categories/components/SettingsDataModelFieldCategoriesForm.tsx
+msgid "Work"
+msgstr "Εργασία"
 
 #. js-lingui-id: bbhVev
 #: src/modules/ai-chat/thinking-steps/components/ThinkingStepsDisplay.tsx
@@ -36266,7 +36697,6 @@ msgstr "Έναρξη εργάσιμων ωρών"
 #: src/pages/settings/communications/SettingsWorkspaceUnsubscribe.tsx
 #: src/pages/settings/communications/SettingsWorkspaceUnsubscribeTopicDetail.tsx
 #: src/pages/settings/data-model/new-field/SettingsObjectNewFieldConfigure.tsx
-#: src/pages/settings/data-model/new-field/SettingsObjectNewFieldSelect.tsx
 #: src/pages/settings/data-model/new-index/SettingsObjectNewIndex.tsx
 #: src/pages/settings/data-model/SettingsNewObject.tsx
 #: src/pages/settings/data-model/SettingsObjectDetailPage.tsx
@@ -36400,7 +36830,6 @@ msgstr "Αναγνωριστικό μέλους χώρου εργασίας"
 
 #. js-lingui-id: wtxjAY
 #: src/modules/settings/event-logs/components/EventLogFilters.tsx
-#: src/modules/side-panel/pages/ai-chat-participants/components/SidePanelAddAiChatParticipantsPage.tsx
 #: src/pages/settings/admin-panel/SettingsAdminWorkspaceDetail.tsx
 #: src/pages/settings/members/SettingsWorkspaceMembers.tsx
 msgid "Workspace members"
@@ -36427,6 +36856,16 @@ msgstr "Οι προβολές χώρου εργασίας απαιτούν δι�
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationMonitoring.tsx
 msgid "Workspaces"
 msgstr "Περιοχές Εργασίας"
+
+#. js-lingui-id: fCq9SZ
+#: src/modules/settings/application-monitoring/components/ApplicationMonitoringBillingSection.tsx
+msgid "Workspaces in trial, not billed yet"
+msgstr "Χώροι εργασίας σε δοκιμή, δεν έχουν χρεωθεί ακόμη"
+
+#. js-lingui-id: w5cxnN
+#: src/modules/settings/application-monitoring/components/ApplicationMonitoringBillingSection.tsx
+msgid "Workspaces paying for at least one price of this app today"
+msgstr "Χώροι εργασίας που πληρώνουν σήμερα για τουλάχιστον μία τιμή αυτής της εφαρμογής"
 
 #. js-lingui-id: 33fb3H
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminUpgradeStatusListCard.tsx
@@ -36498,6 +36937,11 @@ msgstr "Γράψτε ένα μήνυμα"
 #: src/modules/ai-chat/composer/utils/getAiChatComposerPlaceholder.ts
 msgid "Write a message..."
 msgstr "Γράψτε ένα μήνυμα..."
+
+#. js-lingui-id: lJzKwX
+#: src/modules/activities/emails/editor/utils/registerTemplateVariableMarkers.ts
+msgid "Write a variable as {TEMPLATE_VARIABLE_SYNTAX_EXAMPLE}."
+msgstr "Γράψτε μια μεταβλητή ως {TEMPLATE_VARIABLE_SYNTAX_EXAMPLE}."
 
 #. js-lingui-id: RLDVWD
 #: src/modules/marketplace/utils/getRecordAccessLabel.ts
@@ -36793,6 +37237,11 @@ msgstr "Πρόκειται να αλλάξετε τον υποτομέα του 
 msgid "You’ve reached your AI usage limit."
 msgstr "Έχετε φτάσει το όριο χρήσης AI."
 
+#. js-lingui-id: tJWnYF
+#: src/modules/settings/profile/components/DeleteAccount.tsx
+msgid "Your account belongs to other workspaces. Leave this workspace, or sign in with another method to delete your account."
+msgstr "Ο λογαριασμός σας ανήκει σε άλλους χώρους εργασίας. Αποχωρήστε από αυτόν τον χώρο εργασίας ή συνδεθείτε με άλλη μέθοδο για να διαγράψετε τον λογαριασμό σας."
+
 #. js-lingui-id: typL0S
 #: src/modules/ai-chat/composer/utils/getAiChatDraftIntroStatus.ts
 msgid "Your AI assistant"
@@ -36802,6 +37251,11 @@ msgstr "Ο βοηθός ΤΝ σας"
 #: src/modules/apollo/services/ApolloFactory.ts
 msgid "Your app version is out of date. Please refresh the page."
 msgstr "Η έκδοση της εφαρμογής σας είναι παρωχημένη. Παρακαλώ ανανεώστε τη σελίδα."
+
+#. js-lingui-id: VH/FPp
+#: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
+msgid "Your bank asks you to confirm this payment on a secure page. Credits are added once it goes through."
+msgstr "Η τράπεζά σας ζητά να επιβεβαιώσετε αυτή την πληρωμή σε μια ασφαλή σελίδα. Οι πιστώσεις προστίθενται μόλις ολοκληρωθεί."
 
 #. js-lingui-id: V2wkfv
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
@@ -36927,6 +37381,16 @@ msgstr "Η δική σας απάντηση"
 #: src/modules/settings/billing/hooks/useSubmitSubscriptionPayment.ts
 msgid "Your payment details are incomplete. Please review and retry."
 msgstr "Τα στοιχεία πληρωμής σας είναι ελλιπή. Παρακαλούμε ελέγξτε τα και δοκιμάστε ξανά."
+
+#. js-lingui-id: c8dSu6
+#: src/modules/settings/billing/hooks/usePurchaseCreditOneTimeTopUp.tsx
+msgid "Your payment is not confirmed yet. Credits are added as soon as it goes through."
+msgstr "Η πληρωμή σας δεν έχει επιβεβαιωθεί ακόμη. Οι πιστώσεις προστίθενται μόλις ολοκληρωθεί."
+
+#. js-lingui-id: t8lswh
+#: src/modules/settings/billing/hooks/usePurchaseCreditOneTimeTopUp.tsx
+msgid "Your payment is processing. Credits are added as soon as it goes through."
+msgstr "Η πληρωμή σας βρίσκεται σε επεξεργασία. Οι πιστώσεις προστίθενται μόλις ολοκληρωθεί."
 
 #. js-lingui-id: jJdoqw
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts

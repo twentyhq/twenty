@@ -8,6 +8,7 @@ import {
   normalizePageLayoutTabManifest,
   getDeclaredLegacyRoleRecordsPermissionsKeys,
   isAppEventTriggerManifestSettings,
+  inboxChannelPermissionSchema,
   normalizeLegacyCompliantRoleManifest,
   serializeApplicationVariableValue,
 } from 'twenty-shared/application';
@@ -33,8 +34,8 @@ import { fromEventManifestToUniversalFlatEventMetadata } from 'src/engine/core-m
 import { fromFieldManifestToUniversalFlatFieldMetadata } from 'src/engine/core-modules/application/application-manifest/converters/from-field-manifest-to-universal-flat-field-metadata.util';
 import { fromFrontComponentManifestToUniversalFlatFrontComponent } from 'src/engine/core-modules/application/application-manifest/converters/from-front-component-manifest-to-universal-flat-front-component.util';
 import { fromIndexManifestToUniversalFlatIndex } from 'src/engine/core-modules/application/application-manifest/converters/from-index-manifest-to-universal-flat-index.util';
-import { fromInboxChannelManifestToUniversalFlatAgentChatChannel } from 'src/engine/core-modules/application/application-manifest/converters/from-inbox-channel-manifest-to-universal-flat-agent-chat-channel.util';
-import { fromInboxChannelRoleToUniversalFlatAgentChatChannelRole } from 'src/engine/core-modules/application/application-manifest/converters/from-inbox-channel-role-to-universal-flat-agent-chat-channel-role.util';
+import { fromInboxChannelManifestToUniversalFlatInboxChannel } from 'src/engine/core-modules/application/application-manifest/converters/from-inbox-channel-manifest-to-universal-flat-inbox-channel.util';
+import { fromInboxChannelRoleToUniversalFlatInboxChannelRole } from 'src/engine/core-modules/application/application-manifest/converters/from-inbox-channel-role-to-universal-flat-inbox-channel-role.util';
 import { fromLogicFunctionManifestToUniversalFlatLogicFunction } from 'src/engine/core-modules/application/application-manifest/converters/from-logic-function-manifest-to-universal-flat-logic-function.util';
 import { fromNavigationMenuItemManifestToUniversalFlatNavigationMenuItem } from 'src/engine/core-modules/application/application-manifest/converters/from-navigation-menu-item-manifest-to-universal-flat-navigation-menu-item.util';
 import { fromObjectManifestToUniversalFlatObjectMetadata } from 'src/engine/core-modules/application/application-manifest/converters/from-object-manifest-to-universal-flat-object-metadata.util';
@@ -154,6 +155,10 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
           allUniversalFlatEntityMaps.flatObjectMetadataMaps
             .byUniversalIdentifier[fieldManifest.objectUniversalIdentifier]
             ?.isSearchable,
+        existingObjectApplicationUniversalIdentifier:
+          existingAllFlatEntityMaps.flatObjectMetadataMaps
+            .byUniversalIdentifier[fieldManifest.objectUniversalIdentifier]
+            ?.applicationUniversalIdentifier,
       });
 
       this.addFieldMetadataAndOptions({
@@ -420,6 +425,15 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
     };
 
     for (const role of manifest.roles) {
+      const channelAccess = inboxChannelPermissionSchema.safeParse(role);
+
+      if (!channelAccess.success) {
+        throw new ApplicationException(
+          `Role "${role.universalIdentifier}" has invalid inbox channel permissions. ${channelAccess.error.message}`,
+          ApplicationExceptionCode.INVALID_INPUT,
+        );
+      }
+
       // A predicate that has no rule yet is still exported in the legacy properties
       const conflictingLegacyKeys = getDeclaredLegacyRoleRecordsPermissionsKeys(
         { role },
@@ -546,7 +560,7 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
 
       addUniversalFlatEntityToUniversalFlatEntityMapsThroughMutationOrThrow({
         universalFlatEntity:
-          fromInboxChannelManifestToUniversalFlatAgentChatChannel({
+          fromInboxChannelManifestToUniversalFlatInboxChannel({
             inboxChannelManifest,
             position: existingPosition ?? nextInboxChannelPosition++,
             applicationUniversalIdentifier,
@@ -568,7 +582,7 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
 
         addUniversalFlatEntityToUniversalFlatEntityMapsThroughMutationOrThrow({
           universalFlatEntity:
-            fromInboxChannelRoleToUniversalFlatAgentChatChannelRole({
+            fromInboxChannelRoleToUniversalFlatInboxChannelRole({
               inboxChannelUniversalIdentifier:
                 inboxChannelManifest.universalIdentifier,
               roleUniversalIdentifier,

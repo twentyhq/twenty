@@ -18,8 +18,11 @@ rely on evolve, and can be unlisted if they stop meeting the checklist.
 
 ## Review checklist
 
-All applicable items must pass. We recommend using an agent to self-evaluate
-each criterion with evidence and required fixes before submitting.
+All applicable items must pass. Before submitting, use the
+[app quality checklist](/developers/extend/apps/guides/checklist) to test the
+app and record evidence for each applicable criterion. You can also
+[review with a coding agent](/developers/extend/apps/guides/checklist#review-with-a-coding-agent).
+Twenty makes the listing decision.
 
 - [ ] **Publisher.** [Claim your app](/developers/extend/apps/operations/publishing#claiming-your-app)
   and [publish with provenance](/developers/extend/apps/operations/publishing#ci-publishing).
@@ -30,15 +33,15 @@ each criterion with evidence and required fixes before submitting.
 - [ ] **Functionality.** Setup and core workflows are easy to follow and work as
   advertised, without crashes, lost work, or duplicate records. No placeholder
   features or broken controls.
-- [ ] **Performance.** Respect shared API/job rate limits, handle throttling, and
-  follow the
-  [app development good practices](/developers/extend/apps/getting-started/good-practices).
+- [ ] **Performance.** Respect [shared API and job limits](/developers/extend/apps/getting-started/good-practices).
+  Check [bulk operations, throttling and recovery](/developers/extend/apps/guides/checklist#logic-and-performance)
+  for the triggers your app uses.
 - [ ] **Usefulness.** Complete a meaningful CRM task for a broader audience than
   one customer's setup. Small connectors and headless automations qualify.
 - [ ] **Native experience.** Reuse native objects, views, and workflows where appropriate.
   If the app has a UI, use
-  [`twenty-ui`](/developers/extend/apps/layout/front-components#using-twenty-ui-components)
-  and match Twenty's layouts, interactions, and accessibility conventions.
+  [`twenty-ui`](/developers/extend/apps/guides/user-interface#choose-a-control)
+  and verify [layout, interactions and accessibility](/developers/extend/apps/guides/checklist#user-interface).
 - [ ] **Privacy.** Explain what data leaves the workspace, where it goes and why,
   including AI providers, how long it is kept, and how it can be deleted.
 - [ ] **Maintenance and compatibility.** Declare supported Twenty versions, keep

@@ -22,7 +22,7 @@ import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 
 const RECORD_TARGETS_FIELD_UNIVERSAL_IDENTIFIER =
-  STANDARD_OBJECTS.agentChatThread.fields.recordTargets.universalIdentifier;
+  STANDARD_OBJECTS.inboxThread.fields.recordTargets.universalIdentifier;
 
 const CHAT_RECORD_TARGETS_RELATED_RECORD_PATH_UNIVERSAL_IDENTIFIER =
   getRelatedRecordPathUniversalIdentifier({

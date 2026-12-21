@@ -56,6 +56,7 @@ export const useRecordsForSelect = ({
   const { loading: selectedRecordsLoading, records: selectedRecordsData } =
     useFindManyRecords({
       filter: makeAndFilterVariables([selectedIdsFilter, filter]),
+      shouldIncludeTotalCount: false,
       orderBy: orderByField,
       objectNameSingular,
       recordGqlFields: identifierGqlFields,
@@ -76,6 +77,7 @@ export const useRecordsForSelect = ({
     records: filteredSelectedRecordsData,
   } = useFindManyRecords({
     filter: makeAndFilterVariables([searchFilter, selectedIdsFilter, filter]),
+    shouldIncludeTotalCount: false,
     orderBy: orderByField,
     objectNameSingular,
     recordGqlFields: identifierGqlFields,
@@ -89,6 +91,7 @@ export const useRecordsForSelect = ({
   const { loading: recordsToSelectLoading, records: recordsToSelectData } =
     useFindManyRecords({
       filter: makeAndFilterVariables([searchFilter, notFilter, filter]),
+      shouldIncludeTotalCount: false,
       limit: limit ?? DEFAULT_SEARCH_REQUEST_LIMIT,
       orderBy: orderByField,
       objectNameSingular,

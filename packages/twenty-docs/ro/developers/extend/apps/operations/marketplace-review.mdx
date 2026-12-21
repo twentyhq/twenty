@@ -17,8 +17,11 @@ se bazează evoluează și pot fi eliminate din listă dacă nu mai îndeplinesc
 
 ## Listă de verificare pentru revizuire {#review-checklist}
 
-Toate elementele aplicabile trebuie să treacă. Recomandăm utilizarea unui agent pentru a autoevalua
-fiecare criteriu cu dovezi și corecțiile necesare înainte de trimitere.
+Toate elementele aplicabile trebuie să treacă. Înainte de a trimite, utilizați
+[lista de verificare a calității aplicației](/ro/developers/extend/apps/guides/checklist) pentru a testa aplicația
+și a înregistra dovezi pentru fiecare criteriu aplicabil. De asemenea, puteți
+[revizui cu un agent de programare](/ro/developers/extend/apps/guides/checklist#review-with-a-coding-agent).
+Douăzeci iau decizia de includere pe listă.
 
 * [ ] **Editor.** [Revendicați aplicația](/ro/developers/extend/apps/operations/publishing#claiming-your-app)
   și [publicați cu proveniență](/ro/developers/extend/apps/operations/publishing#ci-publishing).
@@ -29,15 +32,15 @@ fiecare criteriu cu dovezi și corecțiile necesare înainte de trimitere.
 * [ ] **Funcționalitate.** Configurarea și fluxurile de lucru de bază sunt ușor de urmat și funcționează conform
   descrierii, fără blocări, muncă pierdută sau înregistrări duplicate. Fără funcționalități
   substitutive sau controale defecte.
-* [ ] **Performanță.** Respectați limitele de frecvență partajate pentru API/joburi, gestionați limitarea și
-  urmați
-  [bunele practici de dezvoltare a aplicațiilor](/ro/developers/extend/apps/getting-started/good-practices).
+* [ ] **Performanță.** Respectați [API partajat și limitele de joburi](/ro/developers/extend/apps/getting-started/good-practices).
+  Verifică [operațiuni în masă, încetinire și recuperare](/ro/developers/extend/apps/guides/checklist#logic-and-performance)
+  pentru factorii declanșatori ai aplicației.
 * [ ] **Utilitate.** Finalizați o sarcină CRM semnificativă pentru un public mai larg decât
   configurarea unui singur client. Conectorii mici și automatizările fără interfață se califică.
 * [ ] **Experiență nativă.** Reutilizați obiecte, vizualizări și fluxuri de lucru native, după caz.
-  Dacă aplicația are o interfață UI, utilizați
-  [`twenty-ui`](/ro/developers/extend/apps/layout/front-components#using-twenty-ui-components)
-  și respectați aspectele, interacțiunile și convențiile de accesibilitate ale Twenty.
+  Dacă aplicația are o interfață, folosește
+  [`twenty-ui`](/ro/developers/extend/apps/guides/user-interface#choose-a-control)
+  și verifică [layout, interactions and Accessibility](/ro/developers/extend/apps/guides/checklist#user-interface).
 * [ ] **Confidențialitate.** Explicați ce date părăsesc spațiul de lucru, unde ajung și de ce,
   inclusiv furnizorii de IA, cât timp sunt păstrate și cum pot fi șterse.
 * [ ] **Întreținere și compatibilitate.** Declarați versiunile Twenty acceptate, păstrați

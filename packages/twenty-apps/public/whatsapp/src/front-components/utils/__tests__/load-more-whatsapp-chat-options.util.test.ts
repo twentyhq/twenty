@@ -27,15 +27,28 @@ describe('loadMoreWhatsappChatOptions', () => {
 
     mocks.fetchWhatsappChatOptions.mockResolvedValue(page);
 
-    await expect(loadMoreWhatsappChatOptions(100)).resolves.toBe(page);
-    expect(mocks.fetchWhatsappChatOptions).toHaveBeenCalledExactlyOnceWith(100);
+    await expect(
+      loadMoreWhatsappChatOptions({
+        connectedAccountId: 'connected-account-id',
+        limit: 100,
+      }),
+    ).resolves.toBe(page);
+    expect(mocks.fetchWhatsappChatOptions).toHaveBeenCalledExactlyOnceWith({
+      connectedAccountId: 'connected-account-id',
+      limit: 100,
+    });
     expect(mocks.enqueueSnackbar).not.toHaveBeenCalled();
   });
 
   it('reports a failed request and returns no list, so the loaded one stays', async () => {
     mocks.fetchWhatsappChatOptions.mockRejectedValue(new Error('boom'));
 
-    await expect(loadMoreWhatsappChatOptions(100)).resolves.toBeUndefined();
+    await expect(
+      loadMoreWhatsappChatOptions({
+        connectedAccountId: 'connected-account-id',
+        limit: 100,
+      }),
+    ).resolves.toBeUndefined();
     expect(mocks.enqueueSnackbar).toHaveBeenCalledExactlyOnceWith({
       message: 'Could not load more WhatsApp conversations.',
       variant: 'error',

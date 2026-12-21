@@ -17,7 +17,7 @@ import { computeTwentyStandardApplicationAllFlatEntityMaps } from 'src/engine/wo
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 
-const INBOX_THREAD = STANDARD_OBJECTS.agentChatThread;
+const INBOX_THREAD = STANDARD_OBJECTS.inboxThread;
 
 const INBOX_VIEW_UNIVERSAL_IDENTIFIERS = [
   INBOX_THREAD.views.open.universalIdentifier,

@@ -30,6 +30,8 @@ describe('CommonQueryOrderGroupByParser - object alias in order-by clauses', () 
   const NAME_FIELD_UNIVERSAL_ID = 'rocket-name-field-universal-id';
   const DATE_FIELD_ID = 'rocket-launched-at-field-id';
   const DATE_FIELD_UNIVERSAL_ID = 'rocket-launched-at-field-universal-id';
+  const STATUS_FIELD_ID = 'rocket-status-field-id';
+  const STATUS_FIELD_UNIVERSAL_ID = 'rocket-status-field-universal-id';
 
   const nameField = getFlatFieldMetadataMock({
     universalIdentifier: NAME_FIELD_UNIVERSAL_ID,
@@ -47,6 +49,14 @@ describe('CommonQueryOrderGroupByParser - object alias in order-by clauses', () 
     name: 'launchedAt',
   });
 
+  const statusField = getFlatFieldMetadataMock({
+    universalIdentifier: STATUS_FIELD_UNIVERSAL_ID,
+    objectMetadataId: OBJECT_ID,
+    type: FieldMetadataType.SELECT,
+    id: STATUS_FIELD_ID,
+    name: 'status',
+  });
+
   // Custom object: physical table is `_rocket`, while the alias is `rocket`.
   const flatObjectMetadata = getFlatObjectMetadataMock({
     universalIdentifier: OBJECT_UNIVERSAL_ID,
@@ -54,17 +64,19 @@ describe('CommonQueryOrderGroupByParser - object alias in order-by clauses', () 
     nameSingular: 'rocket',
     namePlural: 'rockets',
     isCustom: true,
-    fieldIds: [NAME_FIELD_ID, DATE_FIELD_ID],
+    fieldIds: [NAME_FIELD_ID, DATE_FIELD_ID, STATUS_FIELD_ID],
   });
 
   const flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata> = {
     byUniversalIdentifier: {
       [NAME_FIELD_UNIVERSAL_ID]: nameField,
       [DATE_FIELD_UNIVERSAL_ID]: launchedAtField,
+      [STATUS_FIELD_UNIVERSAL_ID]: statusField,
     },
     universalIdentifierById: {
       [NAME_FIELD_ID]: NAME_FIELD_UNIVERSAL_ID,
       [DATE_FIELD_ID]: DATE_FIELD_UNIVERSAL_ID,
+      [STATUS_FIELD_ID]: STATUS_FIELD_UNIVERSAL_ID,
     },
     universalIdentifiersByApplicationId: {},
   };
@@ -113,6 +125,17 @@ describe('CommonQueryOrderGroupByParser - object alias in order-by clauses', () 
 
     expect(orderByKey).toBe(`"${objectAlias}"."name"`);
     expect(orderByKey).not.toContain(physicalTableName);
+  });
+
+  it('orders a select group-by natively, so groups follow option position', () => {
+    const parser = buildParser();
+
+    const result = parser.parse({
+      orderBy: [{ status: OrderByDirection.AscNullsFirst }],
+      groupByFields: [{ fieldMetadata: statusField }],
+    });
+
+    expect(Object.keys(result[0])).toEqual([`"${objectAlias}"."status"`]);
   });
 
   it('prefixes a date-granularity group-by order-by with the alias, not the physical table', () => {

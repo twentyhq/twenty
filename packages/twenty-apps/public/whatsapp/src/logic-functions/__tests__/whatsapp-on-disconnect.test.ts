@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
   listConnections: vi.fn(),
+  enqueueJobs: vi.fn(),
+  kvDelete: vi.fn(),
   removeWhatsappConnectionResources: vi.fn(),
 }));
 
@@ -11,6 +13,8 @@ vi.mock('twenty-sdk/define', () => ({
 
 vi.mock('twenty-sdk/logic-function', () => ({
   listConnections: mocks.listConnections,
+  enqueueJobs: mocks.enqueueJobs,
+  kv: { delete: mocks.kvDelete },
 }));
 
 vi.mock(
@@ -50,6 +54,7 @@ describe('whatsappOnDisconnectHandler', () => {
     ).toHaveBeenCalledExactlyOnceWith({
       connectedAccountId: 'connection-id',
       unipileAccountId: 'acc_1',
+      shouldDeleteMessageChannels: false,
     });
   });
 
@@ -69,10 +74,11 @@ describe('whatsappOnDisconnectHandler', () => {
     ).toHaveBeenCalledExactlyOnceWith({
       connectedAccountId: 'connection-id',
       unipileAccountId: 'acc_1',
+      shouldDeleteMessageChannels: false,
     });
   });
 
-  it('still removes the channel once the connection is gone', async () => {
+  it('still clears the sync state once the connection is gone', async () => {
     mocks.listConnections.mockResolvedValue([]);
 
     await whatsappOnDisconnectHandler(PAYLOAD);
@@ -82,6 +88,7 @@ describe('whatsappOnDisconnectHandler', () => {
     ).toHaveBeenCalledExactlyOnceWith({
       connectedAccountId: 'connection-id',
       unipileAccountId: null,
+      shouldDeleteMessageChannels: false,
     });
   });
 
@@ -92,5 +99,52 @@ describe('whatsappOnDisconnectHandler', () => {
       'Network error',
     );
     expect(mocks.removeWhatsappConnectionResources).not.toHaveBeenCalled();
+  });
+
+  it('forgets when the Unipile account was linked, so only a later sign-in counts as a reconnect', async () => {
+    mocks.listConnections.mockResolvedValue([
+      { id: 'connection-id', externalAccountId: 'acc_1' },
+    ]);
+    mocks.removeWhatsappConnectionResources.mockRejectedValue(
+      new Error('Unipile account acc_1 removal failed with 429'),
+    );
+
+    await expect(whatsappOnDisconnectHandler(PAYLOAD)).rejects.toThrow(
+      'removal failed with 429',
+    );
+    expect(mocks.kvDelete).toHaveBeenCalledExactlyOnceWith(
+      'whatsapp-unipile-account-linked-at:acc_1',
+    );
+  });
+
+  it('retries removing the Unipile account later when the removal fails', async () => {
+    mocks.listConnections.mockResolvedValue([
+      { id: 'connection-id', externalAccountId: 'acc_1' },
+    ]);
+    mocks.removeWhatsappConnectionResources.mockRejectedValue(
+      new Error('Unipile account acc_1 removal failed with 429'),
+    );
+
+    await expect(whatsappOnDisconnectHandler(PAYLOAD)).rejects.toThrow(
+      'removal failed with 429',
+    );
+    expect(mocks.enqueueJobs).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        jobs: [
+          {
+            jobId: expect.stringMatching(
+              /^whatsapp-remove-unipile-account-acc_1-\d+-0$/,
+            ),
+            payload: {
+              unipileAccountId: 'acc_1',
+              connectedAccountId: 'connection-id',
+              disconnectedAt: expect.any(String),
+              attempt: 0,
+            },
+          },
+        ],
+        delayMs: 60 * 1000,
+      }),
+    );
   });
 });

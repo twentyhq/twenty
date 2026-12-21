@@ -1,4 +1,4 @@
-export { STANDARD_AGENT_CHAT_THREAD_PAGE_LAYOUT_CONFIG } from './standard-agent-chat-thread-page-layout.config';
+export { STANDARD_INBOX_THREAD_PAGE_LAYOUT_CONFIG } from './standard-inbox-thread-page-layout.config';
 export { STANDARD_ATTACHMENT_PAGE_LAYOUT_CONFIG } from './standard-attachment-page-layout.config';
 export { STANDARD_BLOCKLIST_PAGE_LAYOUT_CONFIG } from './standard-blocklist-page-layout.config';
 export { STANDARD_CALENDAR_CHANNEL_EVENT_ASSOCIATION_PAGE_LAYOUT_CONFIG } from './standard-calendar-channel-event-association-page-layout.config';

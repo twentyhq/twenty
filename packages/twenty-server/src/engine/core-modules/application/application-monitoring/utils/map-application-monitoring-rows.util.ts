@@ -61,7 +61,7 @@ export const mapApplicationMonitoringRows = ({
   lookbackInHours: number;
   rows: ApplicationMonitoringRows;
   creditUsage: ApplicationMonitoringCreditUsage | null;
-}): ApplicationMonitoringDTO => {
+}): Omit<ApplicationMonitoringDTO, 'subscriptions'> => {
   const [totals] = rows.totals;
   const creditUsageBuckets = isDefined(creditUsage)
     ? groupCreditUsageByOperationLabel(creditUsage)

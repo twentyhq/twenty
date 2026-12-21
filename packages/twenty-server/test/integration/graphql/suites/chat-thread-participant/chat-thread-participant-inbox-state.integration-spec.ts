@@ -1,6 +1,6 @@
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
-import { AgentChatInboxAction } from 'src/engine/metadata-modules/ai/ai-chat/enums/agent-chat-inbox-action.enum';
-import { type AgentChatThreadParticipantService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-participant.service';
+import { InboxAction } from 'src/engine/metadata-modules/ai/ai-chat/enums/inbox-action.enum';
+import { type InboxThreadParticipantService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-participant.service';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
 import {
@@ -13,7 +13,8 @@ import {
   spyOnParticipantEvents,
   findParticipantEvents,
   listParticipantRecordIds,
-  setShareWithJony,
+  addParticipants,
+  runWithJonyReadingEveryChat,
 } from 'test/integration/graphql/suites/chat-thread-participant/utils/chat-thread-participant-test.util';
 
 describe('Chat thread participant inbox state through the authenticated API', () => {
@@ -48,7 +49,10 @@ describe('Chat thread participant inbox state through the authenticated API', ()
   it('writes every selected thread in one call, or none when one cannot be read', async () => {
     const threadIds = [await createTestThread(), await createTestThread()];
 
-    await setShareWithJony(threadIds[0], true);
+    await addParticipants({
+      threadId: threadIds[0],
+      workspaceMemberIds: [WORKSPACE_MEMBER_DATA_SEED_IDS.JONY],
+    });
 
     const refused = await runInboxAction('ARCHIVE', threadIds, {
       token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
@@ -57,9 +61,12 @@ describe('Chat thread participant inbox state through the authenticated API', ()
     expect(refused.body.errors[0].extensions.code).toBe('NOT_FOUND');
     expect(
       await findMyParticipant(threadIds[0], APPLE_JONY_MEMBER_ACCESS_TOKEN),
-    ).toBeUndefined();
+    ).toMatchObject({ archivedAt: null });
 
-    await setShareWithJony(threadIds[1], true);
+    await addParticipants({
+      threadId: threadIds[1],
+      workspaceMemberIds: [WORKSPACE_MEMBER_DATA_SEED_IDS.JONY],
+    });
 
     const archived = await runInboxAction('ARCHIVE', threadIds, {
       token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
@@ -76,27 +83,25 @@ describe('Chat thread participant inbox state through the authenticated API', ()
     );
   });
 
-  it('keeps a shared member state apart from the owner state', async () => {
+  it('keeps the state of a member who can read the chat apart from the owner state', async () => {
     const threadId = await createTestThread();
 
-    await setShareWithJony(threadId, true);
+    await runWithJonyReadingEveryChat(async () => {
+      expect(
+        await findMyParticipant(threadId, APPLE_JONY_MEMBER_ACCESS_TOKEN),
+      ).toBeUndefined();
 
-    // A thread shared with a member they never opened has no state yet,
-    // which reads as one they do not follow
-    expect(
-      await findMyParticipant(threadId, APPLE_JONY_MEMBER_ACCESS_TOKEN),
-    ).toBeUndefined();
+      const archived = await runInboxAction('ARCHIVE', threadId, {
+        token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
+      });
 
-    const archived = await runInboxAction('ARCHIVE', threadId, {
-      token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
-    });
-
-    expect(archived.body.errors).toBeUndefined();
-    expect(
-      archived.body.data.updateAgentChatThreadInboxState[0].archivedAt,
-    ).not.toBeNull();
-    expect(await findMyParticipant(threadId)).toMatchObject({
-      archivedAt: null,
+      expect(archived.body.errors).toBeUndefined();
+      expect(
+        archived.body.data.updateAgentChatThreadInboxState[0].archivedAt,
+      ).not.toBeNull();
+      expect(await findMyParticipant(threadId)).toMatchObject({
+        archivedAt: null,
+      });
     });
   });
 
@@ -179,7 +184,10 @@ describe('Chat thread participant inbox state through the authenticated API', ()
   it('lets only its member read a row', async () => {
     const threadId = await createTestThread();
 
-    await setShareWithJony(threadId, true);
+    await addParticipants({
+      threadId,
+      workspaceMemberIds: [WORKSPACE_MEMBER_DATA_SEED_IDS.JONY],
+    });
     await runInboxAction('ARCHIVE', threadId, {
       token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
     });
@@ -214,8 +222,8 @@ describe('Chat thread participant inbox state through the authenticated API', ()
 
     const eventSpy = spyOnParticipantEvents();
 
-    await getAppProviderByClassName<AgentChatThreadParticipantService>(
-      'AgentChatThreadParticipantService',
+    await getAppProviderByClassName<InboxThreadParticipantService>(
+      'InboxThreadParticipantService',
     ).endSnooze({
       workspaceId: SEED_APPLE_WORKSPACE_ID,
       workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
@@ -245,13 +253,13 @@ describe('Chat thread participant inbox state through the authenticated API', ()
     // The snooze was accepted while its time was still ahead, and its
     // queued end already ran and found nothing to end
     const [participant] =
-      await getAppProviderByClassName<AgentChatThreadParticipantService>(
-        'AgentChatThreadParticipantService',
+      await getAppProviderByClassName<InboxThreadParticipantService>(
+        'InboxThreadParticipantService',
       ).updateInboxState({
         workspaceId: SEED_APPLE_WORKSPACE_ID,
         workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
         threadIds: [threadId],
-        action: AgentChatInboxAction.SNOOZE,
+        action: InboxAction.SNOOZE,
         snoozedUntil,
       });
 
@@ -269,8 +277,8 @@ describe('Chat thread participant inbox state through the authenticated API', ()
 
     const eventSpy = spyOnParticipantEvents();
 
-    await getAppProviderByClassName<AgentChatThreadParticipantService>(
-      'AgentChatThreadParticipantService',
+    await getAppProviderByClassName<InboxThreadParticipantService>(
+      'InboxThreadParticipantService',
     ).endSnooze({
       workspaceId: SEED_APPLE_WORKSPACE_ID,
       workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
@@ -293,8 +301,8 @@ describe('Chat thread participant inbox state through the authenticated API', ()
 
     const eventSpy = spyOnParticipantEvents();
 
-    await getAppProviderByClassName<AgentChatThreadParticipantService>(
-      'AgentChatThreadParticipantService',
+    await getAppProviderByClassName<InboxThreadParticipantService>(
+      'InboxThreadParticipantService',
     ).endSnooze({
       workspaceId: SEED_APPLE_WORKSPACE_ID,
       workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,

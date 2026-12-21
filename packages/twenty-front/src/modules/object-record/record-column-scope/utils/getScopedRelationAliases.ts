@@ -35,9 +35,8 @@ const getRelatedRecordGqlFields = ({
   >;
   objectMetadataItems: EnrichedObjectMetadataItem[];
 }): RecordGqlFields => {
-  // A summary reads its aggregate, so it only needs the ids of the related records
   if (isDefined(summary)) {
-    return { id: true };
+    return {};
   }
 
   if (isDefined(scopedRelationJunction)) {
@@ -111,15 +110,11 @@ export const getScopedRelationAliases = ({
     const relationWithArguments: RecordGqlFieldsRelationWithArguments = {
       relationFieldName: fieldMetadataItem.name,
       filter,
-      orderBy,
-      // A summary only reads its aggregate; a first of 0 would lift the server's cap instead
+      orderBy: isDefined(summary) ? undefined : orderBy,
+      // Older servers still load related rows for aggregate-only selections.
       first: isDefined(summary) ? 1 : (relationScope.limit ?? undefined),
-      // The server caps the related records even without a limit, so the count of the left out ones is always needed
       aggregateGqlFieldNames: [
-        ...new Set([
-          TOTAL_COUNT_GQL_FIELD_NAME,
-          ...(isDefined(summary) ? [summary.aggregateGqlFieldName] : []),
-        ]),
+        summary?.aggregateGqlFieldName ?? TOTAL_COUNT_GQL_FIELD_NAME,
       ],
       recordGqlFields: {
         ...getRelatedRecordGqlFields({

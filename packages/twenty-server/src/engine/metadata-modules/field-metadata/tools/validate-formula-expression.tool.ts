@@ -43,7 +43,7 @@ const FORMULA_EVALUATION_MESSAGES: Record<
     'The formula is valid. It is stored: computed in the background, it reads null until its backfill reaches each record.',
 };
 
-const validateFormulaExpressionInputSchema = z.object({
+const validateFormulaExpressionInputSchema = z.strictObject({
   objectName: z
     .string()
     .describe(
@@ -170,8 +170,8 @@ export class ValidateFormulaExpressionTool extends BaseTool<
     const validationErrors = validateFlatFieldMetadataFormula({
       flatFieldMetadataToValidate: {
         ...formulaTranspilationResult.result,
-        isUnique: false,
-        isSearchable: false,
+        isUnique: existingFlatFieldMetadata?.isUnique ?? false,
+        isSearchable: existingFlatFieldMetadata?.isSearchable ?? false,
       },
       existingFormula: existingFlatFieldMetadata?.formula,
       universalFlatObjectMetadataMaps: flatObjectMetadataMaps,

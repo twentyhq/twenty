@@ -1,6 +1,6 @@
 import { getSystemSideEffectRoleTargetUniversalIdentifier } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
-import { v4 } from 'uuid';
+import { v4, v7 } from 'uuid';
 
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
@@ -65,7 +65,7 @@ export const fromCreateRoleTargetInputToFlatRoleTargetToCreate = ({
       : null;
 
   const flatRoleTargetToCreate: FlatRoleTarget = {
-    id: v4(),
+    id: v7(),
     roleId,
     roleUniversalIdentifier,
     userWorkspaceId: null,

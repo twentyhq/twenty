@@ -1,6 +1,6 @@
 import { forwardRef } from 'react';
 import { StandardObjectNameSingular } from 'twenty-shared/types';
-import { isAgentChatAssistantReference } from 'twenty-shared/ai';
+import { isInboxAssistantReference } from 'twenty-shared/ai';
 import { SuggestionListItem } from '@/ui/suggestion/components/SuggestionListItem';
 
 import type { MentionSearchResult } from '@/mention/types/MentionSearchResult';
@@ -33,7 +33,7 @@ const renderItem = ({
   onSelect: (item: MentionSearchResult) => void;
   id: string;
 }) => {
-  const isAssistantReference = isAgentChatAssistantReference({
+  const isAssistantReference = isInboxAssistantReference({
     kind: 'record',
     ...item,
   });

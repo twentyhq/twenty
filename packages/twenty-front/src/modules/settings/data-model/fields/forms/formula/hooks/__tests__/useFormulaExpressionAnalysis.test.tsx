@@ -90,13 +90,6 @@ describe('useFormulaExpressionAnalysis', () => {
     expect(analysis.compileExpression('employees * 2').isValid).toBe(true);
   });
 
-  it('should tell which expressions aggregate related records', () => {
-    const analysis = renderAnalysis({});
-
-    expect(analysis.isAggregatingExpression('count(people)')).toBe(true);
-    expect(analysis.isAggregatingExpression('employees * 2')).toBe(false);
-  });
-
   describe('compilation reuse', () => {
     beforeEach(() => {
       compileFormulaExpressionMock.mockClear();

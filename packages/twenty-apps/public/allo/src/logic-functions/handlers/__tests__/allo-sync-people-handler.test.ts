@@ -1,0 +1,184 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { RetryableLogicFunctionError } from 'twenty-sdk/logic-function';
+
+import {
+  ALLO_PUSH_PEOPLE_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
+  ALLO_SYNC_PEOPLE_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
+} from 'src/constants/universal-identifiers';
+import { createFakeTwenty } from 'src/logic-functions/services/__tests__/create-fake-twenty';
+import { fakeLogicFunctionSdk } from 'src/logic-functions/services/__tests__/fake-logic-function-sdk';
+
+const mocks = vi.hoisted(() => ({ query: vi.fn() }));
+
+vi.mock('twenty-sdk/logic-function', async (importOriginal) => {
+  const { fakeLogicFunctionSdk: fakeSdk } =
+    await import('src/logic-functions/services/__tests__/fake-logic-function-sdk');
+
+  return {
+    ...(await importOriginal<Record<string, unknown>>()),
+    ...fakeSdk.module,
+  };
+});
+
+vi.mock('twenty-client-sdk/core', () => ({
+  CoreApiClient: class CoreApiClient {
+    query = mocks.query;
+  },
+}));
+
+const { alloSyncPeopleHandler } =
+  await import('src/logic-functions/handlers/allo-sync-people-handler');
+
+const CONNECTION_ID = 'connection-1';
+
+const buildPerson = ({
+  index,
+  primaryPhoneNumber,
+}: {
+  index: number;
+  primaryPhoneNumber: string;
+}) => ({
+  id: `person-${String(index).padStart(3, '0')}`,
+  phones: { primaryPhoneNumber, primaryPhoneCallingCode: '+33' },
+});
+
+const twenty = { fake: createFakeTwenty() };
+
+const enqueuedJobsOf = (logicFunctionUniversalIdentifier: string) =>
+  fakeLogicFunctionSdk.enqueuedJobs.filter(
+    (enqueued) =>
+      enqueued.logicFunctionUniversalIdentifier ===
+      logicFunctionUniversalIdentifier,
+  );
+
+const pushedPersonIds = () =>
+  enqueuedJobsOf(ALLO_PUSH_PEOPLE_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER).flatMap(
+    ({ jobs }) => (jobs ?? []).map(({ payload }) => payload?.personIds),
+  );
+
+describe('alloSyncPeopleHandler', () => {
+  beforeEach(() => {
+    fakeLogicFunctionSdk.reset();
+    twenty.fake = createFakeTwenty();
+    mocks.query.mockReset();
+    mocks.query.mockImplementation(twenty.fake.query);
+  });
+
+  it('should queue the people with a phone number on one page and the next page after a pause', async () => {
+    twenty.fake.seed({
+      collection: 'people',
+      records: [
+        ...Array.from({ length: 51 }, (_, index) =>
+          buildPerson({ index, primaryPhoneNumber: '612345678' }),
+        ),
+        buildPerson({ index: 900, primaryPhoneNumber: '' }),
+      ],
+    });
+
+    await expect(
+      alloSyncPeopleHandler({ connectedAccountId: CONNECTION_ID, page: 1 }),
+    ).resolves.toEqual({
+      success: true,
+      queuedPersonCount: 50,
+      isNextPageQueued: true,
+    });
+    expect(pushedPersonIds()).toEqual([
+      Array.from(
+        { length: 50 },
+        (_, index) => buildPerson({ index, primaryPhoneNumber: '' }).id,
+      ),
+    ]);
+    expect(
+      enqueuedJobsOf(ALLO_SYNC_PEOPLE_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER),
+    ).toEqual([
+      expect.objectContaining({
+        delayMs: 20_000,
+        jobs: [
+          {
+            payload: {
+              connectedAccountId: CONNECTION_ID,
+              page: 2,
+              after: 'person-049',
+            },
+            jobId: `allo-sync-people-${CONNECTION_ID}-2`,
+          },
+        ],
+      }),
+    ]);
+  });
+
+  it('should stop after the last page', async () => {
+    twenty.fake.seed({
+      collection: 'people',
+      records: [
+        buildPerson({ index: 49, primaryPhoneNumber: '612345678' }),
+        buildPerson({ index: 50, primaryPhoneNumber: '612345678' }),
+      ],
+    });
+
+    await expect(
+      alloSyncPeopleHandler({
+        connectedAccountId: CONNECTION_ID,
+        page: 2,
+        after: 'person-049',
+      }),
+    ).resolves.toEqual({
+      success: true,
+      queuedPersonCount: 1,
+      isNextPageQueued: false,
+    });
+    expect(pushedPersonIds()).toEqual([['person-050']]);
+    expect(
+      enqueuedJobsOf(ALLO_SYNC_PEOPLE_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER),
+    ).toEqual([]);
+  });
+
+  it('should queue a person whose only number is an additional phone', async () => {
+    twenty.fake.seed({
+      collection: 'people',
+      records: [
+        {
+          id: 'person-additional',
+          phones: {
+            primaryPhoneNumber: '',
+            additionalPhones: [{ number: '612345678', callingCode: '+33' }],
+          },
+        },
+      ],
+    });
+
+    await alloSyncPeopleHandler({ connectedAccountId: CONNECTION_ID, page: 1 });
+
+    expect(pushedPersonIds()).toEqual([['person-additional']]);
+  });
+
+  it('should queue nothing when no one has a phone number', async () => {
+    twenty.fake.seed({
+      collection: 'people',
+      records: [buildPerson({ index: 1, primaryPhoneNumber: '' })],
+    });
+
+    await alloSyncPeopleHandler({ connectedAccountId: CONNECTION_ID, page: 1 });
+
+    expect(fakeLogicFunctionSdk.enqueuedJobs).toEqual([]);
+  });
+
+  it('should ask Twenty to retry when people cannot be read', async () => {
+    mocks.query.mockRejectedValue(new Error('core api unavailable'));
+
+    await expect(
+      alloSyncPeopleHandler({ connectedAccountId: CONNECTION_ID, page: 1 }),
+    ).rejects.toBeInstanceOf(RetryableLogicFunctionError);
+  });
+
+  it('should refuse an invalid job', async () => {
+    await expect(
+      alloSyncPeopleHandler({ connectedAccountId: CONNECTION_ID, page: 0 }),
+    ).resolves.toEqual({
+      success: false,
+      error: 'Invalid Allo people sync job',
+    });
+    expect(mocks.query).not.toHaveBeenCalled();
+  });
+});

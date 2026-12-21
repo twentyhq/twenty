@@ -1,7 +1,21 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { stubTelegramApi } from 'src/__tests__/utils/stub-telegram-api';
-import { telegramPostInstallHandler } from 'src/logic-functions/telegram-post-install';
+import { TELEGRAM_CONNECTION_LEGACY_LOGIN_REASON } from 'src/constants/telegram-bot-texts';
+
+const mocks = vi.hoisted(() => ({
+  listConnections: vi.fn(),
+  reportConnectionAuthFailure: vi.fn(),
+}));
+
+vi.mock('twenty-sdk/logic-function', async (importOriginal) => ({
+  ...(await importOriginal<Record<string, unknown>>()),
+  listConnections: mocks.listConnections,
+  reportConnectionAuthFailure: mocks.reportConnectionAuthFailure,
+}));
+
+const { telegramPostInstallHandler } =
+  await import('src/logic-functions/telegram-post-install');
 
 describe('installing or upgrading the Telegram app', () => {
   let telegramCalls: ReturnType<typeof stubTelegramApi>;
@@ -14,6 +28,8 @@ describe('installing or upgrading the Telegram app', () => {
       'https://twenty.example/webhooks/server/registration',
     );
     telegramCalls = stubTelegramApi();
+    vi.clearAllMocks();
+    mocks.listConnections.mockResolvedValue([]);
   });
 
   afterEach(() => {
@@ -44,6 +60,30 @@ describe('installing or upgrading the Telegram app', () => {
     });
 
     await expect(telegramPostInstallHandler()).rejects.toThrow();
+  });
+
+  it('asks members connected with Log in with Telegram to reconnect through Unipile', async () => {
+    mocks.listConnections.mockResolvedValue([
+      { id: 'legacy-connection', externalAccountId: '42', authFailedAt: null },
+      {
+        id: 'flagged-legacy-connection',
+        externalAccountId: '43',
+        authFailedAt: '2026-12-01T00:00:00.000Z',
+      },
+      {
+        id: 'unipile-connection',
+        externalAccountId: 'acc_1',
+        authFailedAt: null,
+      },
+    ]);
+
+    await expect(telegramPostInstallHandler()).resolves.toEqual({
+      flaggedLegacyConnectionCount: 1,
+    });
+    expect(mocks.reportConnectionAuthFailure).toHaveBeenCalledExactlyOnceWith({
+      connectionId: 'legacy-connection',
+      reason: TELEGRAM_CONNECTION_LEGACY_LOGIN_REASON,
+    });
   });
 
   it('leaves the webhook alone while the bot is not configured', async () => {

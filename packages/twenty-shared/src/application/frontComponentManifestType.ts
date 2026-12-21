@@ -46,4 +46,6 @@ export type FrontComponentManifest = {
   isHeadless?: boolean;
   widgetAvailability?: FrontComponentWidgetAvailabilityManifest;
   usesSdkClient?: boolean;
+  usesToolCallApproval?: boolean;
+  usesApprovalCard?: boolean;
 };

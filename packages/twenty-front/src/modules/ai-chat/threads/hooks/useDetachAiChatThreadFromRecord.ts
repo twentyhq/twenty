@@ -7,7 +7,7 @@ import { useDeleteManyRecords } from '@/object-record/hooks/useDeleteManyRecords
 export const useDetachAiChatThreadFromRecord = () => {
   const { enqueueToast } = useToast();
   const { deleteManyRecords: deleteLinks } = useDeleteManyRecords({
-    objectNameSingular: StandardObjectNameSingular.AgentChatThreadTarget,
+    objectNameSingular: StandardObjectNameSingular.InboxThreadTarget,
   });
 
   const detachChatThreadFromRecord = async (linkIds: string[]) => {

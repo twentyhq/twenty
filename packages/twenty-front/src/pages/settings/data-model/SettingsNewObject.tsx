@@ -5,6 +5,7 @@ import { SettingsPageContainer } from '@/settings/components/SettingsPageContain
 import { SETTINGS_OBJECT_MODEL_IS_LABEL_SYNCED_WITH_NAME_LABEL_DEFAULT_VALUE } from '@/settings/constants/SettingsObjectModel';
 import { SettingsAdvancedSections } from '@/settings/advanced-sections/components/SettingsAdvancedSections';
 import { SettingsDataModelObjectAboutForm } from '@/settings/data-model/objects/forms/components/SettingsDataModelObjectAboutForm';
+import { SettingsDataModelObjectFormAi } from '@/settings/data-model/objects/forms/components/SettingsDataModelObjectFormAi';
 import { SettingsDataModelObjectApiNamesForm } from '@/settings/data-model/objects/forms/components/SettingsDataModelObjectApiNamesForm';
 import { getConflictingObjectMetadataItem } from '@/settings/data-model/utils/getConflictingObjectMetadataItem';
 import {
@@ -99,6 +100,14 @@ export const SettingsNewObject = () => {
             isCancelDisabled={isSubmitting}
             onCancel={() => navigate(SettingsPath.Objects)}
             onSave={formConfig.handleSubmit(handleSave)}
+          />
+        }
+        floatingContent={
+          <SettingsDataModelObjectFormAi
+            conflictingObjectMetadataItem={
+              !isLoading ? conflictingObjectMetadataItem : undefined
+            }
+            onNewDirtyField={() => formConfig.trigger()}
           />
         }
       >

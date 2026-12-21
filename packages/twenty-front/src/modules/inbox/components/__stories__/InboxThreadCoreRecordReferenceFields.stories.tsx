@@ -49,8 +49,7 @@ const InboxThreadCoreRecordReferenceFieldStory = ({
           type: FieldMetadataType.UUID,
           metadata: {
             fieldName,
-            objectMetadataNameSingular:
-              StandardObjectNameSingular.AgentChatThread,
+            objectMetadataNameSingular: StandardObjectNameSingular.InboxThread,
           },
         },
       }}
@@ -83,7 +82,7 @@ const meta: Meta<typeof InboxThreadCoreRecordReferenceFieldStory> = {
       mockedWorkspaceMemberData,
     ]);
     jotaiStore.set(recordStoreFamilyState.atomFamily(INBOX_THREAD_ID), {
-      __typename: 'AgentChatThread',
+      __typename: 'InboxThread',
       id: INBOX_THREAD_ID,
       [args.fieldName]: args.coreRecordId,
     });

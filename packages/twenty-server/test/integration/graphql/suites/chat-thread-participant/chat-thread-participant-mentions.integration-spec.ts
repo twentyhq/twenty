@@ -3,13 +3,13 @@ import { EventEmitter, once } from 'node:events';
 import { waitForBlockedDatabaseQueryOrThrow } from 'test/integration/ai/utils/wait-for-blocked-database-query-or-throw.util';
 import { writeChatMemberMessage } from 'test/integration/ai/utils/write-chat-member-message.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
-import { AgentChatInboxDeliveryReason } from 'src/engine/metadata-modules/ai/ai-chat/enums/agent-chat-inbox-delivery-reason.enum';
-import { AgentChatMemberMessagePlacement } from 'src/engine/metadata-modules/ai/ai-chat/enums/agent-chat-member-message-placement.enum';
-import { type AgentChatInboxDeliveryService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-inbox-delivery.service';
-import { type AgentChatQueueService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-queue.service';
-import { type AgentChatThreadParticipantService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread-participant.service';
+import { InboxDeliveryReason } from 'src/engine/metadata-modules/ai/ai-chat/enums/inbox-delivery-reason.enum';
+import { InboxMemberMessagePlacement } from 'src/engine/metadata-modules/ai/ai-chat/enums/inbox-member-message-placement.enum';
+import { type InboxDeliveryService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-delivery.service';
+import { type InboxQueueService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-queue.service';
+import { type InboxThreadParticipantService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-participant.service';
 import { USER_WORKSPACE_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-user-workspaces.util';
-import { type AgentChatThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread.service';
+import { type InboxThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread.service';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
 import {
@@ -21,7 +21,7 @@ import {
   addParticipants,
   runInboxAction,
   findMyParticipant,
-  setShareWithJony,
+  runWithJonyReadingEveryChat,
 } from 'test/integration/graphql/suites/chat-thread-participant/utils/chat-thread-participant-test.util';
 import { findInboxAttention } from 'test/integration/graphql/suites/chat-thread-participant/utils/inbox-attention-test.util';
 
@@ -34,43 +34,42 @@ describe('Chat thread participant mentions through the authenticated API', () =>
   // Other tests' chats may stay open for the member, so counts are compared
   // with what they were before
   it('counts the open chats the member follows, from their own rows', async () => {
-    const before = await findJonyTriageCounts();
-    const threadId = await createTestThread();
+    await runWithJonyReadingEveryChat(async () => {
+      const before = await findJonyTriageCounts();
+      const threadId = await createTestThread();
 
-    expect(await findJonyTriageCounts()).toEqual(before);
+      expect(await findJonyTriageCounts()).toEqual(before);
 
-    await setShareWithJony(threadId, true);
-    await global.testDataSource.query(
-      `UPDATE ${SCHEMA}."inboxThread" SET "pendingQuestionMessageId" = $2 WHERE id = $1`,
-      [threadId, randomUUID()],
-    );
+      await global.testDataSource.query(
+        `UPDATE ${SCHEMA}."inboxThread" SET "pendingQuestionMessageId" = $2 WHERE id = $1`,
+        [threadId, randomUUID()],
+      );
 
-    // Being able to open a chat, reading it or marking it unread does not
-    // follow it
-    expect(await findJonyTriageCounts()).toEqual(before);
+      expect(await findJonyTriageCounts()).toEqual(before);
 
-    for (const action of ['UNREAD', 'READ'] as const) {
-      await runInboxAction(action, threadId, {
+      for (const action of ['UNREAD', 'READ'] as const) {
+        await runInboxAction(action, threadId, {
+          token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
+        });
+
+        expect(await findJonyTriageCounts()).toEqual(before);
+      }
+
+      await runInboxAction('SUBSCRIBE', threadId, {
+        token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
+      });
+
+      expect(await findJonyTriageCounts()).toMatchObject({
+        openCount: before.openCount + 1,
+        needsInputCount: before.needsInputCount + 1,
+      });
+
+      await runInboxAction('ARCHIVE', threadId, {
         token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
       });
 
       expect(await findJonyTriageCounts()).toEqual(before);
-    }
-
-    await runInboxAction('SUBSCRIBE', threadId, {
-      token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
     });
-
-    expect(await findJonyTriageCounts()).toMatchObject({
-      openCount: before.openCount + 1,
-      needsInputCount: before.needsInputCount + 1,
-    });
-
-    await runInboxAction('ARCHIVE', threadId, {
-      token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
-    });
-
-    expect(await findJonyTriageCounts()).toEqual(before);
   });
 
   it('counts the open chats the member was mentioned in or assigned', async () => {
@@ -179,11 +178,11 @@ describe('Chat thread participant mentions through the authenticated API', () =>
         workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
         userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JONY,
       },
-      thread: await getAppProviderByClassName<AgentChatThreadService>(
-        'AgentChatThreadService',
+      thread: await getAppProviderByClassName<InboxThreadService>(
+        'InboxThreadService',
       ).getWritableThread(buildJonyThreadAccess(threadId)),
       message: { text: 'I have handled this.' },
-      placement: AgentChatMemberMessagePlacement.RUNNING,
+      placement: InboxMemberMessagePlacement.RUNNING,
     });
 
     const repliedParticipant = await findMyParticipant(
@@ -220,8 +219,8 @@ describe('Chat thread participant mentions through the authenticated API', () =>
       doneParticipant!.lastMentionedAt,
     );
 
-    await getAppProviderByClassName<AgentChatThreadService>(
-      'AgentChatThreadService',
+    await getAppProviderByClassName<InboxThreadService>(
+      'InboxThreadService',
     ).recordThreadActivity({
       workspaceId: SEED_APPLE_WORKSPACE_ID,
       threadId,
@@ -283,16 +282,16 @@ describe('Chat thread participant mentions through the authenticated API', () =>
           workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
           userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JONY,
         },
-        thread: await getAppProviderByClassName<AgentChatThreadService>(
-          'AgentChatThreadService',
+        thread: await getAppProviderByClassName<InboxThreadService>(
+          'InboxThreadService',
         ).getWritableThread(buildJonyThreadAccess(threadId)),
         message: { text: 'On it' },
-        placement: AgentChatMemberMessagePlacement.QUEUED,
+        placement: InboxMemberMessagePlacement.QUEUED,
       });
 
     const deleteQueuedReply = (messageId: string) =>
-      getAppProviderByClassName<AgentChatQueueService>(
-        'AgentChatQueueService',
+      getAppProviderByClassName<InboxQueueService>(
+        'InboxQueueService',
       ).deleteQueuedMessage({
         workspaceId: SEED_APPLE_WORKSPACE_ID,
         messageId,
@@ -336,24 +335,23 @@ describe('Chat thread participant mentions through the authenticated API', () =>
       const writeEvents = new EventEmitter();
       const writeStarted = once(writeEvents, 'started');
       const writeResumed = once(writeEvents, 'resumed');
-      const write =
-        getAppProviderByClassName<AgentChatThreadParticipantService>(
-          'AgentChatThreadParticipantService',
-        ).resolveMention({
-          ...buildJonyThreadAccess(threadId),
-          writeResponse: async ({ manager, table }) => {
-            const [{ backendProcessId }] = await manager.query<
-              { backendProcessId: number }[]
-            >('SELECT pg_backend_pid() AS "backendProcessId"');
+      const write = getAppProviderByClassName<InboxThreadParticipantService>(
+        'InboxThreadParticipantService',
+      ).resolveMention({
+        ...buildJonyThreadAccess(threadId),
+        writeResponse: async ({ manager, table }) => {
+          const [{ backendProcessId }] = await manager.query<
+            { backendProcessId: number }[]
+          >('SELECT pg_backend_pid() AS "backendProcessId"');
 
-            writeEvents.emit('started', backendProcessId);
-            await writeResumed;
-            await manager.query(
-              `SELECT id FROM ${table('agentChatThread')} WHERE id = $1 FOR UPDATE`,
-              [threadId],
-            );
-          },
-        });
+          writeEvents.emit('started', backendProcessId);
+          await writeResumed;
+          await manager.query(
+            `SELECT id FROM ${table('inboxThread')} WHERE id = $1 FOR UPDATE`,
+            [threadId],
+          );
+        },
+      });
 
       const [blockingProcessId] = await writeStarted;
       const reply = queueReply(threadId);
@@ -371,15 +369,13 @@ describe('Chat thread participant mentions through the authenticated API', () =>
   it('delivers app recipients without creating or clearing an explicit mention', async () => {
     const threadId = await createTestThread();
     const inboxDeliveryService =
-      getAppProviderByClassName<AgentChatInboxDeliveryService>(
-        'AgentChatInboxDeliveryService',
-      );
+      getAppProviderByClassName<InboxDeliveryService>('InboxDeliveryService');
     const delivery = {
       workspaceId: SEED_APPLE_WORKSPACE_ID,
       workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
       threadId,
       workspaceMemberIds: [WORKSPACE_MEMBER_DATA_SEED_IDS.JONY],
-      reason: AgentChatInboxDeliveryReason.RECIPIENT,
+      reason: InboxDeliveryReason.RECIPIENT,
     };
 
     await inboxDeliveryService.deliverThreadToMemberInboxes(delivery);
@@ -422,8 +418,8 @@ describe('Chat thread participant mentions through the authenticated API', () =>
     });
 
     await expect(
-      getAppProviderByClassName<AgentChatThreadParticipantService>(
-        'AgentChatThreadParticipantService',
+      getAppProviderByClassName<InboxThreadParticipantService>(
+        'InboxThreadParticipantService',
       ).resolveMention({
         ...buildJonyThreadAccess(threadId),
         writeResponse: async () => {
@@ -449,8 +445,8 @@ describe('Chat thread participant mentions through the authenticated API', () =>
     const responseStarted = once(responseEvents, 'started');
     const responseFinished = once(responseEvents, 'finished');
     const participantService =
-      getAppProviderByClassName<AgentChatThreadParticipantService>(
-        'AgentChatThreadParticipantService',
+      getAppProviderByClassName<InboxThreadParticipantService>(
+        'InboxThreadParticipantService',
       );
     const response = participantService.resolveMention({
       ...buildJonyThreadAccess(threadId),

@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 
 import { isNonEmptyString, isString } from '@sniptt/guards';
 import { createHash } from 'crypto';
-import { basename, dirname, join } from 'path';
+import { basename, dirname, extname, join } from 'path';
 import { type Readable } from 'stream';
 import { v4 } from 'uuid';
 
@@ -486,12 +486,14 @@ export class FileStorageService {
     fileId,
     settings,
     queryRunner,
+    shouldAssertStorageStock = true,
   }: ResourceIdentifier & {
     sourceFile: string | Buffer | Uint8Array;
     applicationId?: string;
     fileId?: string;
     settings: FileSettings;
     queryRunner?: QueryRunner;
+    shouldAssertStorageStock?: boolean;
   }): Promise<FileEntity> {
     const driver = this.fileStorageDriverFactory.getCurrentDriver();
 
@@ -540,11 +542,13 @@ export class FileStorageService {
 
         const delta = buildStockDelta({ existingFile, size });
 
-        await this.assertStorageStockAvailable({
-          workspaceId,
-          applicationId: resolvedApplicationId,
-          delta,
-        });
+        if (shouldAssertStorageStock) {
+          await this.assertStorageStockAvailable({
+            workspaceId,
+            applicationId: resolvedApplicationId,
+            delta,
+          });
+        }
 
         const isStoredContentUnchanged =
           !isDefined(queryRunner) &&
@@ -1156,7 +1160,63 @@ export class FileStorageService {
     await driver.delete({ folderPath: workspaceId });
   }
 
-  async copyFile({
+  async copyFileToFolder({
+    file,
+    workspaceId,
+    to: { fileFolder, folderPath = '', applicationId },
+    settings,
+    shouldAssertStorageStock,
+  }: {
+    file: Pick<FileEntity, 'applicationId' | 'path' | 'mimeType' | 'size'>;
+    workspaceId: string;
+    to: {
+      fileFolder: FileFolder;
+      folderPath?: string;
+      applicationId: string;
+    };
+    settings: FileSettings;
+    shouldAssertStorageStock?: boolean;
+  }): Promise<FileEntity> {
+    const [
+      sourceApplicationUniversalIdentifier,
+      destinationApplicationUniversalIdentifier,
+    ] = await Promise.all([
+      this.resolveApplicationUniversalIdentifierOrThrow({
+        applicationId: file.applicationId,
+        workspaceId,
+      }),
+      this.resolveApplicationUniversalIdentifierOrThrow({
+        applicationId,
+        workspaceId,
+      }),
+    ]);
+
+    const copiedFileId = v4();
+
+    return this.copyFile({
+      from: {
+        workspaceId,
+        applicationUniversalIdentifier: sourceApplicationUniversalIdentifier,
+        fileFolder: file.path.split('/')[0] as FileFolder,
+        resourcePath: removeFileFolderFromFileEntityPath(file.path),
+      },
+      to: {
+        workspaceId,
+        applicationUniversalIdentifier:
+          destinationApplicationUniversalIdentifier,
+        fileFolder,
+        resourcePath: join(folderPath, `${copiedFileId}${extname(file.path)}`),
+      },
+      fileId: copiedFileId,
+      applicationId,
+      mimeType: file.mimeType,
+      size: file.size,
+      settings,
+      shouldAssertStorageStock,
+    });
+  }
+
+  private async copyFile({
     from,
     to,
     applicationId,

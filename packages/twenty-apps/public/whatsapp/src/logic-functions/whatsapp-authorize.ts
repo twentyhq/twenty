@@ -2,21 +2,19 @@ import { defineLogicFunction } from 'twenty-sdk/define';
 import {
   type AuthorizeConnectionPayload,
   type AuthorizeConnectionResult,
-  type LogicFunctionExecutionContext,
 } from 'twenty-sdk/logic-function';
 
 import { WHATSAPP_AUTHORIZE_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { createUnipileHostedAuthLink } from 'src/unipile/utils/create-unipile-hosted-auth-link.util';
-import { getOrCreateUnipileWorkspaceScopeId } from 'src/unipile/utils/get-or-create-unipile-workspace-scope-id.util';
 
-export const whatsappAuthorizeHandler = async (
-  { callbackUrl }: AuthorizeConnectionPayload,
-  { workspaceId }: Pick<LogicFunctionExecutionContext, 'workspaceId'>,
-): Promise<AuthorizeConnectionResult> => ({
+export const whatsappAuthorizeHandler = async ({
+  callbackUrl,
+  reconnectingConnection,
+}: AuthorizeConnectionPayload): Promise<AuthorizeConnectionResult> => ({
   authorizationUrl: await createUnipileHostedAuthLink({
     provider: 'whatsapp',
     callbackUrl,
-    accountScopeId: await getOrCreateUnipileWorkspaceScopeId(workspaceId),
+    reconnectingAccountId: reconnectingConnection?.externalAccountId,
     config: { whatsapp: { allow_methods: ['qr'] } },
   }),
 });

@@ -35,7 +35,7 @@ export const useAiChatThreadRecordTargets = ({
   );
   const { objectMetadataItems } = useObjectMetadataItems();
   const objectMorphJunctionConfig = useObjectMorphJunctionConfig({
-    objectNameSingular: StandardObjectNameSingular.AgentChatThread,
+    objectNameSingular: StandardObjectNameSingular.InboxThread,
   });
   const junctionConfig = isUsableJunctionConfig(objectMorphJunctionConfig)
     ? objectMorphJunctionConfig
@@ -61,7 +61,7 @@ export const useAiChatThreadRecordTargets = ({
     !isAiChatInboxEnabled || !isDefined(junctionConfig);
 
   const { record: thread, refetch } = useFindOneRecord({
-    objectNameSingular: StandardObjectNameSingular.AgentChatThread,
+    objectNameSingular: StandardObjectNameSingular.InboxThread,
     objectRecordId: threadId,
     recordGqlFields,
     skip: isThreadQuerySkipped,
@@ -69,7 +69,7 @@ export const useAiChatThreadRecordTargets = ({
 
   const linksOperationSignature = useMemo(
     () => ({
-      objectNameSingular: StandardObjectNameSingular.AgentChatThreadTarget,
+      objectNameSingular: StandardObjectNameSingular.InboxThreadTarget,
       variables: { filter: { threadId: { eq: threadId } } },
     }),
     [threadId],

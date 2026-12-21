@@ -189,11 +189,13 @@ export const SettingsApplicationRegistrationGeneralInfo = ({
         break;
     }
 
-    if (isNonEmptyString(registration.latestAvailableVersion)) {
+    if (isAdminView || isNonEmptyString(registration.latestAvailableVersion)) {
       items.push({
         Icon: IconVersions,
         label: t`Latest version`,
-        value: registration.latestAvailableVersion,
+        value: isNonEmptyString(registration.latestAvailableVersion)
+          ? registration.latestAvailableVersion
+          : '—',
       });
     }
 

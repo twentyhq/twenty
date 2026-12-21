@@ -9,6 +9,7 @@ import { doNotTranslate } from '@ui/utilities/internal/doNotTranslate';
 
 export const Breadcrumb = ({
   links,
+  truncate = 'current',
   className,
   render,
   ref,
@@ -22,6 +23,7 @@ export const Breadcrumb = ({
     props: {
       ...props,
       'aria-label': ariaLabel,
+      'data-truncate': truncate,
       className: clsx(styles.root, className),
       children: (
         <ol className={styles.list}>

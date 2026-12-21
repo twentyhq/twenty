@@ -76,10 +76,12 @@ describe('WorkspaceRepository.updateMany', () => {
       const firstEmail = {
         primaryEmail: 'first@example.com',
         additionalEmails: ['other@example.com'],
+        categories: null,
       };
       const secondEmail = {
         primaryEmail: 'second@example.com',
         additionalEmails: [],
+        categories: null,
       };
 
       await repository.insert([{ id: firstId }, { id: secondId }]);

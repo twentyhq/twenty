@@ -74,9 +74,34 @@ Apps are composed of **entities** — each defined as a TypeScript file with a s
 | **Views & Navigation** | Pre-configured list views and sidebar menu items                                    |
 | **Page layouts**       | Custom record detail pages with tabs and widgets                                    |
 
-Full reference: [Concepts](/developers/extend/apps/getting-started/concepts).
+Start with [Designing your app](/developers/extend/apps/guides/designing-your-app)
+to choose which entities you need. See [Concepts](/developers/extend/apps/getting-started/concepts)
+for the full list.
+
+## Building great apps
+
+- [User interface](/developers/extend/apps/guides/user-interface) covers when to use a view, a command or a widget and which Twenty UI controls fit each interaction.
+- [Logic and performance](/developers/extend/apps/guides/logic-and-performance) covers when to run work inline, batch it or enqueue jobs.
+- Use the [app quality checklist](/developers/extend/apps/guides/checklist) to test your app before sharing it.
 
 ## Build with AI agent skills
+
+The default starter includes `AGENTS.md` and `CLAUDE.md`. You can give any coding
+agent the [design guide](/developers/extend/apps/guides/designing-your-app) and
+[checklist](/developers/extend/apps/guides/checklist) directly. Try this in the
+starter project, replacing the first paragraph with your own task.
+
+```text
+Let sales reps enrich selected companies and review failed lookups.
+Our provider accepts one domain per call, up to 10 calls per minute per workspace.
+
+Read AGENTS.md and the linked Twenty app guides. Explain which native features
+you can reuse and what needs custom code. Build the smallest working version.
+Use the app quality checklist to review it. Include evidence for each pass
+and flag any checks you could not run.
+```
+
+Skills are optional.
 
 Official Twenty [Agent Skills](https://skills.sh/) teach coding agents the full app workflow: scaffolding, entity development, sync and deploy operations, and marketplace publishing. They install into Claude Code, Codex, Cursor, Pi, and any other harness supported by the `skills` CLI, and work against any Twenty instance, including self-hosted custom domains and localhost.
 

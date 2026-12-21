@@ -134,7 +134,6 @@ export type ThemeType = {
     transparent: string;
   };
   background: {
-    noisy: string;
     primary: string;
     secondary: string;
     tertiary: string;

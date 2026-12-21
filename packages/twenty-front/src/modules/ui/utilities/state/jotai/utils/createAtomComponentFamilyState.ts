@@ -7,6 +7,7 @@ import {
   type ComponentFamilyStateKey,
   type ComponentFamilyState,
 } from '@/ui/utilities/state/jotai/types/ComponentFamilyState';
+import { serializeFamilyKey } from '@/ui/utilities/state/jotai/utils/serializeFamilyKey';
 import { isDefined } from 'twenty-shared/utils';
 
 export const createAtomComponentFamilyState = <ValueType, FamilyKey>({
@@ -35,10 +36,7 @@ export const createAtomComponentFamilyState = <ValueType, FamilyKey>({
   }: ComponentFamilyStateKey<FamilyKey>): ReturnType<
     ComponentFamilyState<ValueType, FamilyKey>['atomFamily']
   > => {
-    const familyKeyStr =
-      typeof familyKey === 'string' ? familyKey : JSON.stringify(familyKey);
-
-    const cacheKey = `${instanceId}__${familyKeyStr}`;
+    const cacheKey = `${instanceId}__${serializeFamilyKey(familyKey)}`;
     const existing = atomCache.get(cacheKey);
 
     if (existing !== undefined) {

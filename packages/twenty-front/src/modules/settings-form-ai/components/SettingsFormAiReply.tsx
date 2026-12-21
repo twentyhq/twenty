@@ -51,7 +51,7 @@ export const SettingsFormAiReply = ({ reply }: SettingsFormAiReplyProps) => {
 
   return (
     <StyledReply role="status">
-      {hasText && <LazyMarkdownRenderer text={reply.text} noImage />}
+      {hasText && <LazyMarkdownRenderer text={reply.text} />}
       {keptFieldUpdates.map((fieldUpdate, index) => (
         <SettingsFormAiKeptFieldEdit
           key={`${fieldUpdate.fieldName}-${index}`}

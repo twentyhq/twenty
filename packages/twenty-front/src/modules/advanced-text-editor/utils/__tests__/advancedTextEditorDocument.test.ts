@@ -3,7 +3,10 @@ import { getInitialEditorContent } from '@/advanced-text-editor/utils/getInitial
 import { parseLegacyPlainTextDocument } from '@/advanced-text-editor/utils/parseLegacyPlainTextDocument';
 import { serializeAdvancedTextEditorDocument } from '@/advanced-text-editor/utils/serializeAdvancedTextEditorDocument';
 import { serializePlainTextAsAdvancedTextEditorDocument } from '@/advanced-text-editor/utils/serializePlainTextAsAdvancedTextEditorDocument';
-import { type Editor } from '@tiptap/core';
+import { Editor } from '@tiptap/core';
+import { Document } from '@tiptap/extension-document';
+import { Paragraph } from '@tiptap/extension-paragraph';
+import { Text } from '@tiptap/extension-text';
 import { TIPTAP_DOCUMENT_SCHEMA_VERSION } from 'twenty-shared/utils';
 
 describe('advanced text editor document persistence', () => {
@@ -15,9 +18,10 @@ describe('advanced text editor document persistence', () => {
   ];
 
   it('serializes every editor profile as a versioned TipTap document', () => {
-    const editor = {
-      getJSON: () => ({ type: 'doc', content }),
-    } as Editor;
+    const editor = new Editor({
+      extensions: [Document, Paragraph, Text],
+      content: { type: 'doc', content },
+    });
 
     expect(JSON.parse(serializeAdvancedTextEditorDocument(editor))).toEqual({
       type: 'doc',

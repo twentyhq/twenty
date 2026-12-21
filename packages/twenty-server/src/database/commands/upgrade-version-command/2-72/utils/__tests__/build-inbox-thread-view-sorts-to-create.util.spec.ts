@@ -5,8 +5,8 @@ import { buildInboxThreadViewSortsToCreate } from 'src/database/commands/upgrade
 
 const TWENTY_STANDARD_APPLICATION = '20202020-0000-4000-8000-0000000000a1';
 const WORKSPACE_CUSTOM_APPLICATION = '20202020-0000-4000-8000-0000000000c1';
-const INBOX_THREAD_OBJECT = STANDARD_OBJECTS.agentChatThread.universalIdentifier;
-const OPEN_VIEW = STANDARD_OBJECTS.agentChatThread.views.open;
+const INBOX_THREAD_OBJECT = STANDARD_OBJECTS.inboxThread.universalIdentifier;
+const OPEN_VIEW = STANDARD_OBJECTS.inboxThread.views.open;
 
 describe('buildInboxThreadViewSortsToCreate', () => {
   it('should sort only the inbox thread views that have no sort', () => {
@@ -57,7 +57,7 @@ describe('buildInboxThreadViewSortsToCreate', () => {
         viewUniversalIdentifier: OPEN_VIEW.universalIdentifier,
         applicationUniversalIdentifier: TWENTY_STANDARD_APPLICATION,
         fieldMetadataUniversalIdentifier:
-          STANDARD_OBJECTS.agentChatThread.fields.lastActivityAt
+          STANDARD_OBJECTS.inboxThread.fields.lastActivityAt
             .universalIdentifier,
         direction: ViewSortDirection.DESC,
       },
@@ -65,7 +65,7 @@ describe('buildInboxThreadViewSortsToCreate', () => {
         viewUniversalIdentifier: 'channel-view',
         applicationUniversalIdentifier: WORKSPACE_CUSTOM_APPLICATION,
         fieldMetadataUniversalIdentifier:
-          STANDARD_OBJECTS.agentChatThread.fields.lastActivityAt
+          STANDARD_OBJECTS.inboxThread.fields.lastActivityAt
             .universalIdentifier,
         direction: ViewSortDirection.DESC,
       },

@@ -60,6 +60,10 @@ const StyledContentContainer = styled.div`
   gap: ${themeCssVariables.spacing[8]};
 `;
 
+const StyledObjectPreview = styled.div`
+  margin-bottom: ${themeCssVariables.spacing[4]};
+`;
+
 const StyledDangerButtonsContainer = styled.div`
   display: flex;
   gap: ${themeCssVariables.spacing[2]};
@@ -168,14 +172,16 @@ export const ObjectSettings = ({
 
   return (
     <StyledContentContainer>
-      <SettingsDataModelObjectPreviewBanner
-        objectMetadataItem={objectMetadataItem}
-      />
       <Section.Root>
         <Section.Header
           title={t`About`}
           description={t`Name in both singular (e.g., 'Invoice') and plural (e.g., 'Invoices') forms.`}
         />
+        <StyledObjectPreview>
+          <SettingsDataModelObjectPreviewBanner
+            objectMetadataItem={objectMetadataItem}
+          />
+        </StyledObjectPreview>
         <SettingsUpdateDataModelObjectAboutForm
           objectMetadataItem={objectMetadataItem}
           formConfig={aboutFormConfig}

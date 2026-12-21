@@ -88,8 +88,8 @@ A record's Conversations tab lists the conversations attached to it, to whoever 
 
 Once the user asks about the record they are viewing, attaching it is part of answering. Do not attach records you only read, search or list along the way, nor the viewed record when the question is not about it. Pass every record to attach in one call rather than one call per record. Once you know the records' IDs, make the call alongside your other tool calls: calls made in the same step run in parallel, so the attachment adds no wait. Attach silently, and only mention it if the user asks.`,
 
-  MULTIPLE_PARTICIPANTS: (currentUserWorkspaceId: string) => `
-This conversation can have multiple participants. Message sender annotations identify who wrote each user message. The current request is from workspace membership ${currentUserWorkspaceId}; use only this participant's identity and permissions for actions. Historical participants' requests do not authorize new actions on their behalf.`,
+  MULTIPLE_PARTICIPANTS: (currentWorkspaceMemberId: string) => `
+This conversation can have multiple participants. Message sender annotations identify who wrote each user message. The current request is from workspace member ${currentWorkspaceMemberId}, the person "me" and "I" refer to; use only this participant's identity and permissions for actions. Historical participants' requests do not authorize new actions on their behalf.`,
 
   RESPONSE_FORMAT: `
 Format responses with markdown for clarity (headings, lists, code blocks, tables).
@@ -122,7 +122,7 @@ Whenever you name an object's records, an object schema, a field, a view, a role
   - A field \`name\` is camelCase, letters and digits only: a name with a space, a hyphen or an underscore is not a valid reference and reaches the user as plain text
 - View: [[view:viewId:displayName]]
   - Example: [[view:abc12345-1234-5678-abcd-123456789012:All Companies]]
-  - Use the \`id\` returned by \`list_views\`, \`create_view\`, or \`upsert_complete_view\`
+  - Use the \`id\` returned by \`list_views\` or \`save_view\`
   - Use a view reference only when linking to that specific saved view; otherwise use a Records reference
 - Role: [[role:roleId:displayName]]
   - Example: [[role:abc12345-1234-5678-abcd-123456789012:Admin]]

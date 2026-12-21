@@ -24,23 +24,19 @@ export const MarkdownLoadingSkeleton = () => {
   );
 };
 
-const MemoizedMarkdownBlock = memo(
-  ({ blockText, noImage }: { blockText: string; noImage?: boolean }) => (
-    <MarkdownRenderer noImage={noImage}>
-      {protectChatReferencesForMarkdown(blockText)}
-    </MarkdownRenderer>
-  ),
-);
+const MemoizedMarkdownBlock = memo(({ blockText }: { blockText: string }) => (
+  <MarkdownRenderer>
+    {protectChatReferencesForMarkdown(blockText)}
+  </MarkdownRenderer>
+));
 
 type LazyMarkdownContentProps = {
   text: string;
-  noImage?: boolean;
   displayMode?: MarkdownDisplayMode;
 };
 
 export const LazyMarkdownContent = ({
   text,
-  noImage,
   displayMode = 'default',
 }: LazyMarkdownContentProps) => {
   // oxlint-disable-next-line twenty/no-state-useref
@@ -60,11 +56,7 @@ export const LazyMarkdownContent = ({
       data-replay-ignore-mutations="true"
     >
       {markdownBlocks.map((blockText, blockIndex) => (
-        <MemoizedMarkdownBlock
-          key={blockIndex}
-          blockText={blockText}
-          noImage={noImage}
-        />
+        <MemoizedMarkdownBlock key={blockIndex} blockText={blockText} />
       ))}
     </StyledMarkdownContainer>
   );
@@ -74,14 +66,9 @@ type LazyMarkdownRendererProps = LazyMarkdownContentProps;
 
 export const LazyMarkdownRenderer = ({
   text,
-  noImage,
   displayMode,
 }: LazyMarkdownRendererProps) => (
   <Suspense fallback={<MarkdownLoadingSkeleton />}>
-    <LazyMarkdownContent
-      text={text}
-      noImage={noImage}
-      displayMode={displayMode}
-    />
+    <LazyMarkdownContent text={text} displayMode={displayMode} />
   </Suspense>
 );

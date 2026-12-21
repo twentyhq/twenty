@@ -33,6 +33,13 @@ import { ThrottlerService } from 'src/engine/core-modules/throttler/throttler.se
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { UserEntity } from 'src/engine/core-modules/user/user.entity';
 
+type ResendEmailVerificationTokenParams = {
+  email: string;
+  workspace: WorkspaceDomainConfig | undefined;
+  locale: keyof typeof APP_LOCALES;
+  affiliatePartnerName?: string;
+};
+
 @Injectable()
 export class EmailVerificationService {
   constructor(
@@ -131,12 +138,7 @@ export class EmailVerificationService {
     workspace,
     locale,
     affiliatePartnerName,
-  }: {
-    email: string;
-    workspace: WorkspaceDomainConfig | undefined;
-    locale: keyof typeof APP_LOCALES;
-    affiliatePartnerName?: string;
-  }) {
+  }: ResendEmailVerificationTokenParams) {
     if (!this.twentyConfigService.get('IS_EMAIL_VERIFICATION_REQUIRED')) {
       throw new EmailVerificationException(
         'Email verification token cannot be sent because email verification is not required',
@@ -181,6 +183,23 @@ export class EmailVerificationService {
     });
 
     return { success: true };
+  }
+
+  async resendEmailVerificationTokenUnlessRateLimited(
+    params: ResendEmailVerificationTokenParams,
+  ) {
+    try {
+      await this.resendEmailVerificationToken(params);
+    } catch (error) {
+      if (
+        error instanceof EmailVerificationException &&
+        error.code === EmailVerificationExceptionCode.RATE_LIMIT_EXCEEDED
+      ) {
+        return;
+      }
+
+      throw error;
+    }
   }
 
   async assertVerificationEmailCooldownElapsedOrThrow({

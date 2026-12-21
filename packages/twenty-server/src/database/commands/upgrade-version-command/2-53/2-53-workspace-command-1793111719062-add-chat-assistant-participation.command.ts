@@ -17,7 +17,7 @@ import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 
 const ASSISTANT_PARTICIPANT_FIELD_UNIVERSAL_IDENTIFIER =
-  STANDARD_OBJECTS.agentChatThread.fields.isAssistantParticipant
+  STANDARD_OBJECTS.inboxThread.fields.isAssistantParticipant
     .universalIdentifier;
 
 @RegisteredWorkspaceCommand('2.53.0', 1793111719062)
@@ -49,7 +49,7 @@ export class AddChatAssistantParticipationCommand extends ProvisionedWorkspaceCo
       ]);
     const threadObject =
       flatObjectMetadataMaps.byUniversalIdentifier[
-        STANDARD_OBJECTS.agentChatThread.universalIdentifier
+        STANDARD_OBJECTS.inboxThread.universalIdentifier
       ];
     const existingField =
       findFlatEntityByUniversalIdentifier<FlatFieldMetadata>({

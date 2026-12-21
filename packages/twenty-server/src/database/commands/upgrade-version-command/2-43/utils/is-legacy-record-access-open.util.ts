@@ -16,7 +16,7 @@ export const isLegacyRecordAccessOpen = ({
 }): boolean => {
   const thread =
     flatObjectMetadataMaps.byUniversalIdentifier[
-      STANDARD_OBJECTS.agentChatThread.universalIdentifier
+      STANDARD_OBJECTS.inboxThread.universalIdentifier
     ];
   // Missing or SYSTEM metadata has not passed the compatibility backfill yet.
   return (

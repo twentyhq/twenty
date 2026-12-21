@@ -1,6 +1,6 @@
 import { isNonEmptyArray } from 'twenty-shared/utils';
 
-import { AGENT_MESSAGE_ROLE } from '@/ai-chat/messages/constants/AgentMessageRole';
+import { INBOX_MESSAGE_ROLE } from '@/ai-chat/messages/constants/InboxMessageRole';
 import { aiChatLastReplyMessageIdFamilySelector } from '@/ai-chat/messages/states/selectors/aiChatLastReplyMessageIdFamilySelector';
 import { aiChatThreadIsStreamingFamilySelector } from '@/ai-chat/states/selectors/aiChatThreadIsStreamingFamilySelector';
 import { aiChatFirstUnreadMessageIdFamilySelector } from '@/ai-chat/messages/states/selectors/aiChatFirstUnreadMessageIdFamilySelector';
@@ -52,7 +52,7 @@ export const aiChatMessageGroupPositionsFamilySelector =
               isGroupedWithPreviousByIndex[index + 1] ?? false;
 
             const isReplyHead =
-              message.role === AGENT_MESSAGE_ROLE.ASSISTANT &&
+              message.role === INBOX_MESSAGE_ROLE.ASSISTANT &&
               !isGroupedWithPreviousByIndex[index];
             const nextGroupStartIndex = isReplyHead
               ? isGroupedWithPreviousByIndex.indexOf(false, index + 1)

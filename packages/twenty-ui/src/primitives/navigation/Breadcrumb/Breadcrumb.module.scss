@@ -34,6 +34,15 @@
   }
 }
 
+.root[data-truncate='all'] .item {
+  flex: 1 1 50%;
+  max-inline-size: max-content;
+
+  &:last-child {
+    flex-shrink: 0;
+  }
+}
+
 .content {
   color: var(--t-font-color-primary);
   display: block;

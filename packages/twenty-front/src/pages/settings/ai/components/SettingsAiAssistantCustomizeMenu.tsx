@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import {
-  AGENT_CHAT_ASSISTANT_NAME,
+  INBOX_ASSISTANT_NAME as AGENT_CHAT_ASSISTANT_NAME,
   DEFAULT_AI_CHAT_ASSISTANT_PROFILE,
   type AiChatAssistantProfile,
 } from 'twenty-shared/ai';

@@ -3,30 +3,26 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 const mocks = vi.hoisted(() => ({
   getUnipileAccount: vi.fn(),
   getUnipileUser: vi.fn(),
-  getOrCreateUnipileWorkspaceScopeId: vi.fn(),
   kvGet: vi.fn(),
+  kvSet: vi.fn(),
   updateAccount: vi.fn(),
+  removeAccount: vi.fn(),
 }));
 
-vi.mock('twenty-sdk/logic-function', () => ({ kv: { get: mocks.kvGet } }));
+vi.mock('twenty-sdk/logic-function', () => ({
+  kv: { get: mocks.kvGet, set: mocks.kvSet },
+}));
 
 vi.mock('@unipile/sdk', () => ({
   UnipileAccounts: class {
     updateAccount = mocks.updateAccount;
+    removeAccount = mocks.removeAccount;
   },
 }));
 
 vi.mock('src/unipile/utils/get-unipile-account.util', () => ({
   getUnipileAccount: mocks.getUnipileAccount,
 }));
-
-vi.mock(
-  'src/unipile/utils/get-or-create-unipile-workspace-scope-id.util',
-  () => ({
-    getOrCreateUnipileWorkspaceScopeId:
-      mocks.getOrCreateUnipileWorkspaceScopeId,
-  }),
-);
 
 vi.mock('src/unipile/utils/get-unipile-user.util', () => ({
   getUnipileUser: mocks.getUnipileUser,
@@ -65,7 +61,6 @@ describe('whatsappCallbackHandler', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.stubEnv('UNIPILE_API_KEY', 'unipile-key');
-    mocks.getOrCreateUnipileWorkspaceScopeId.mockResolvedValue(undefined);
   });
 
   afterEach(() => {
@@ -122,7 +117,6 @@ describe('whatsappCallbackHandler', () => {
     mocks.getUnipileAccount.mockResolvedValue({
       ...buildAccount('Ada Lovelace'),
       created_at: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
-      account_scope_id: null,
     });
 
     await expect(
@@ -144,56 +138,10 @@ describe('whatsappCallbackHandler', () => {
     expect(mocks.getUnipileAccount).toHaveBeenCalledExactlyOnceWith('acc_1');
   });
 
-  it('reconnects a number linked in the workspace Unipile Scope', async () => {
-    mocks.kvGet.mockResolvedValue('workspace-id');
-    mocks.getOrCreateUnipileWorkspaceScopeId.mockResolvedValue('scope-id');
-    mocks.getUnipileAccount.mockResolvedValue({
-      ...buildAccount('Ada Lovelace'),
-      account_scope_id: 'scope-id',
-    });
-
-    await expect(
-      whatsappCallbackHandler(
-        {
-          ...payload,
-          queryStringParameters: {
-            error_title: 'Account already exists',
-            error_detail: 'acc_1',
-          },
-        },
-        context,
-      ),
-    ).resolves.toMatchObject({ externalAccountId: 'acc_1' });
-  });
-
-  it('refuses to reconnect an account outside the workspace Unipile Scope', async () => {
-    mocks.kvGet.mockResolvedValue('workspace-id');
-    mocks.getOrCreateUnipileWorkspaceScopeId.mockResolvedValue('scope-id');
-    mocks.getUnipileAccount.mockResolvedValue({
-      ...buildAccount('Ada Lovelace'),
-      account_scope_id: 'another-scope-id',
-    });
-
-    await expect(
-      whatsappCallbackHandler(
-        {
-          ...payload,
-          queryStringParameters: {
-            error_title: 'Account already exists',
-            error_detail: 'acc_1',
-          },
-        },
-        context,
-      ),
-    ).rejects.toThrow('Account already exists: acc_1');
-    expect(mocks.updateAccount).not.toHaveBeenCalled();
-  });
-
   it('refuses to reconnect an account no workspace has claimed', async () => {
     mocks.kvGet.mockResolvedValue(null);
     mocks.getUnipileAccount.mockResolvedValue({
       ...buildAccount('Ada Lovelace'),
-      account_scope_id: null,
     });
 
     await expect(
@@ -224,6 +172,15 @@ describe('whatsappCallbackHandler', () => {
     expect(mocks.getUnipileUser).not.toHaveBeenCalled();
   });
 
+  it('refuses a new account another workspace claimed', async () => {
+    mocks.getUnipileAccount.mockResolvedValue(buildAccount('Ada'));
+    mocks.kvGet.mockResolvedValueOnce('other-workspace-id');
+
+    await expect(whatsappCallbackHandler(payload, context)).rejects.toThrow(
+      'Unipile account acc_1 is connected in another workspace',
+    );
+  });
+
   it('records the workspace on the Unipile account it just linked', async () => {
     mocks.getUnipileAccount.mockResolvedValue(buildAccount('Ada Lovelace'));
 
@@ -234,6 +191,10 @@ describe('whatsappCallbackHandler', () => {
         path: { account_id: 'acc_1' },
         body: { metadata: { workspaceId: 'workspace-id' } },
       }),
+    );
+    expect(mocks.kvSet).toHaveBeenCalledExactlyOnceWith(
+      'whatsapp-unipile-account-linked-at:acc_1',
+      expect.any(String),
     );
   });
 
@@ -247,6 +208,20 @@ describe('whatsappCallbackHandler', () => {
       'was not created by this QR code',
     );
     expect(mocks.updateAccount).not.toHaveBeenCalled();
+  });
+
+  it('reconnects an account this workspace claimed long before this QR code', async () => {
+    mocks.kvGet.mockResolvedValueOnce('workspace-id');
+    mocks.getUnipileAccount.mockResolvedValue({
+      ...buildAccount('Ada Lovelace'),
+      created_at: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
+    });
+
+    await expect(
+      whatsappCallbackHandler(payload, context),
+    ).resolves.toMatchObject({
+      externalAccountId: 'acc_1',
+    });
   });
 
   it('names the connection after the WhatsApp profile when the account is named by its number', async () => {
@@ -265,6 +240,82 @@ describe('whatsappCallbackHandler', () => {
     expect(mocks.getUnipileUser).toHaveBeenCalledExactlyOnceWith(
       expectedProfileRequest,
     );
+  });
+
+  it('takes the number from the WhatsApp profile when the account does not carry it', async () => {
+    mocks.getUnipileAccount.mockResolvedValue({
+      ...buildAccount('Ada Lovelace'),
+      user_id: '123456789@lid',
+    });
+    mocks.getUnipileUser.mockResolvedValue({
+      id: '33612345678@s.whatsapp.net',
+      display_name: 'Ada L.',
+    });
+
+    await expect(whatsappCallbackHandler(payload, context)).resolves.toEqual({
+      externalAccountId: 'acc_1',
+      handle: '+33612345678',
+      name: 'Ada Lovelace',
+    });
+  });
+
+  it('refuses and removes a new account that exposes no phone number, before claiming it', async () => {
+    mocks.getUnipileAccount.mockResolvedValue({
+      ...buildAccount('Ada Lovelace'),
+      user_id: '123456789@lid',
+    });
+    mocks.getUnipileUser.mockRejectedValue(new Error('Unipile is down'));
+    mocks.removeAccount.mockResolvedValue({ response: { status: 200 } });
+
+    await expect(whatsappCallbackHandler(payload, context)).rejects.toThrow(
+      'shows no phone number',
+    );
+    expect(mocks.removeAccount).toHaveBeenCalledWith(
+      expect.objectContaining({ path: { account_id: 'acc_1' } }),
+    );
+    expect(mocks.updateAccount).not.toHaveBeenCalled();
+  });
+
+  it('refuses without removing an account this workspace claimed when a repeated sign-in exposes no phone number', async () => {
+    mocks.kvGet.mockResolvedValue('workspace-id');
+    mocks.getUnipileAccount.mockResolvedValue({
+      ...buildAccount('Ada Lovelace'),
+      user_id: '123456789@lid',
+    });
+    mocks.getUnipileUser.mockRejectedValue(new Error('Unipile is down'));
+
+    await expect(whatsappCallbackHandler(payload, context)).rejects.toThrow(
+      'shows no phone number',
+    );
+    expect(mocks.removeAccount).not.toHaveBeenCalled();
+    expect(mocks.updateAccount).not.toHaveBeenCalled();
+  });
+
+  it('refuses without removing it an already linked account that exposes no phone number', async () => {
+    mocks.kvGet.mockResolvedValue('workspace-id');
+    mocks.getUnipileAccount.mockResolvedValue({
+      ...buildAccount('Ada Lovelace'),
+      user_id: '123456789@lid',
+    });
+    mocks.getUnipileUser.mockResolvedValue({
+      id: '123456789@lid',
+      display_name: 'Ada Lovelace',
+    });
+
+    await expect(
+      whatsappCallbackHandler(
+        {
+          ...payload,
+          queryStringParameters: {
+            error_title: 'Account already exists',
+            error_detail: 'acc_1',
+          },
+        },
+        context,
+      ),
+    ).rejects.toThrow('shows no phone number');
+    expect(mocks.removeAccount).not.toHaveBeenCalled();
+    expect(mocks.updateAccount).not.toHaveBeenCalled();
   });
 
   it('keeps a profile name made of emoji only', async () => {

@@ -78,7 +78,7 @@ export const preserveLegacyRecordAccess = async ({
       const legacyObjectAccess = legacyObjectAccessById.get(object.id);
       if (
         object.universalIdentifier ===
-          STANDARD_OBJECTS.agentChatThread.universalIdentifier ||
+          STANDARD_OBJECTS.inboxThread.universalIdentifier ||
         !isDefined(legacyObjectAccess) ||
         ![MetadataReadability.PRIVATE, MetadataReadability.INHERITED].includes(
           legacyObjectAccess.readability,

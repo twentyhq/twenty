@@ -15,12 +15,12 @@ import { computeTwentyStandardApplicationAllFlatEntityMapsWithLegacyAgentChatNam
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 
 const AGENT_CHAT_THREAD_ATTACHMENT_FIELD_UNIVERSAL_IDENTIFIERS = [
-  STANDARD_OBJECTS.attachment.fields.targetAgentChatThread.universalIdentifier,
-  STANDARD_OBJECTS.agentChatThread.fields.attachments.universalIdentifier,
+  STANDARD_OBJECTS.attachment.fields.targetInboxThread.universalIdentifier,
+  STANDARD_OBJECTS.inboxThread.fields.attachments.universalIdentifier,
 ];
 
 const AGENT_CHAT_THREAD_ATTACHMENT_INDEX_UNIVERSAL_IDENTIFIERS = [
-  STANDARD_OBJECTS.attachment.indexes.agentChatThreadIdIndex
+  STANDARD_OBJECTS.attachment.indexes.inboxThreadIdIndex
     .universalIdentifier,
 ];
 
@@ -57,7 +57,7 @@ export class AddAgentChatThreadAttachmentTargetCommand extends ProvisionedWorksp
     if (
       !isDefined(
         flatObjectMetadataMaps.byUniversalIdentifier[
-          STANDARD_OBJECTS.agentChatThread.universalIdentifier
+          STANDARD_OBJECTS.inboxThread.universalIdentifier
         ],
       )
     ) {

@@ -1,193 +1,89 @@
-import {
-  type CSSProperties,
-  type SyntheticEvent,
-  useCallback,
-  useEffect,
-  useState,
-} from 'react';
+import { isNonEmptyString } from '@sniptt/guards';
+import { useCallback, useEffect, useState } from 'react';
 import { CoreApiClient } from 'twenty-client-sdk/core';
-import { RestApiClient } from 'twenty-client-sdk/rest';
+import { RestApiClient, RestApiClientError } from 'twenty-client-sdk/rest';
 import { defineFrontComponent } from 'twenty-sdk/define';
 import {
   closeSidePanel,
   enqueueSnackbar,
   unmountFrontComponent,
   useSelectedRecordIds,
+  useTranslate,
 } from 'twenty-sdk/front-component';
+import { Callout } from 'twenty-ui/components/feedback';
+import { LightButton, MainButton } from 'twenty-ui/components/input';
+import { Button, Field, Select } from 'twenty-ui/primitives/input';
+import { Text } from 'twenty-ui/primitives/typography';
+import { useTheme } from 'twenty-ui/theme';
 
-import { GENERATE_DOCUMENT_FORM_FRONT_COMPONENT_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
+import {
+  GENERATE_DOCUMENT_FORM_FRONT_COMPONENT_UNIVERSAL_IDENTIFIER,
+  TEMPLATE_TARGET_PERSON,
+} from 'src/constants/universal-identifiers';
+import { type GenerateDocumentResult } from 'src/logic-functions/handlers/generate-document-handler';
 
-// Theme tokens are inlined as CSS-variable values: the SDK mocks the UI package
-// during manifest extraction, so importing them at module level would be undefined.
-const theme = {
-  spacing2: 'var(--t-spacing-2)',
-  spacing3: 'var(--t-spacing-3)',
-  spacing4: 'var(--t-spacing-4)',
-  spacing8: 'var(--t-spacing-8)',
-  bgPrimary: 'var(--t-background-primary)',
-  bgSecondary: 'var(--t-background-secondary)',
-  borderMedium: 'var(--t-border-color-medium)',
-  borderLight: 'var(--t-border-color-light)',
-  radiusSm: 'var(--t-border-radius-sm)',
-  fontPrimary: 'var(--t-font-color-primary)',
-  fontSecondary: 'var(--t-font-color-secondary)',
-  fontTertiary: 'var(--t-font-color-tertiary)',
-  fontInverted: 'var(--t-font-color-inverted)',
-  fontFamily: 'var(--t-font-family)',
-  sizeXs: 'var(--t-font-size-xs)',
-  sizeSm: 'var(--t-font-size-sm)',
-  sizeMd: 'var(--t-font-size-md)',
-  weightMedium: 'var(--t-font-weight-medium)',
-  weightSemiBold: 'var(--t-font-weight-semi-bold)',
-  blue: 'var(--t-color-blue)',
-  accent: 'var(--t-accent-accent4060)',
-};
-
-type Template = { id: string; name: string };
-
-type GenerateResponse = {
-  success: boolean;
-  message?: string;
-  documentId?: string;
-  missingTokens?: string[];
-  error?: string;
-};
-
-const readValue = (event: SyntheticEvent<HTMLElement>): string | undefined => {
-  const object = event as {
-    detail?: { value?: string };
-    target?: { value?: string };
-  };
-
-  return object.detail?.value ?? object.target?.value;
-};
-
-const styles: Record<string, CSSProperties> = {
-  container: {
-    fontFamily: theme.fontFamily,
-    fontSize: theme.sizeSm,
-    color: theme.fontPrimary,
-    background: theme.bgPrimary,
-    display: 'flex',
-    flexDirection: 'column',
-    height: '100%',
-    boxSizing: 'border-box',
-  },
-  header: {
-    padding: theme.spacing4,
-    borderBottom: `1px solid ${theme.borderLight}`,
-  },
-  title: {
-    fontSize: theme.sizeMd,
-    fontWeight: theme.weightSemiBold,
-    margin: 0,
-  },
-  subtitle: {
-    fontSize: theme.sizeSm,
-    color: theme.fontTertiary,
-    margin: `${theme.spacing2} 0 0`,
-  },
-  body: {
-    flex: 1,
-    padding: theme.spacing4,
-    display: 'flex',
-    flexDirection: 'column',
-    gap: theme.spacing2,
-  },
-  label: {
-    fontSize: theme.sizeXs,
-    fontWeight: theme.weightMedium,
-    color: theme.fontSecondary,
-  },
-  select: {
-    appearance: 'none',
-    WebkitAppearance: 'none',
-    background: theme.bgSecondary,
-    border: `1px solid ${theme.borderMedium}`,
-    borderRadius: theme.radiusSm,
-    padding: `${theme.spacing2} ${theme.spacing3}`,
-    color: theme.fontPrimary,
-    fontSize: theme.sizeSm,
-    fontFamily: theme.fontFamily,
-    height: theme.spacing8,
-    width: '100%',
-    boxSizing: 'border-box',
-    cursor: 'pointer',
-  },
-  footer: {
-    display: 'flex',
-    justifyContent: 'flex-end',
-    gap: theme.spacing2,
-    padding: theme.spacing3,
-    borderTop: `1px solid ${theme.borderLight}`,
-  },
-  button: {
-    height: theme.spacing8,
-    padding: `0 ${theme.spacing3}`,
-    borderRadius: theme.radiusSm,
-    fontSize: theme.sizeSm,
-    fontFamily: theme.fontFamily,
-    fontWeight: theme.weightMedium,
-    cursor: 'pointer',
-    border: '1px solid transparent',
-  },
-  secondary: {
-    background: theme.bgSecondary,
-    color: theme.fontSecondary,
-    border: `1px solid ${theme.borderMedium}`,
-  },
-  primary: { background: theme.blue, color: theme.fontInverted },
-  primaryDisabled: { background: theme.accent, cursor: 'not-allowed' },
-  helper: { fontSize: theme.sizeXs, color: theme.fontTertiary },
-};
+type TemplateOption = { value: string; label: string };
 
 const GenerateDocumentForm = () => {
+  const { t } = useTranslate();
+  const theme = useTheme();
   const selectedRecordIds = useSelectedRecordIds();
   const recordId = selectedRecordIds.length === 1 ? selectedRecordIds[0] : null;
+  const [templates, setTemplates] = useState<TemplateOption[]>([]);
+  const [templateId, setTemplateId] = useState<string | null>(null);
+  const [nextCursor, setNextCursor] = useState<string>();
+  const [isLoading, setIsLoading] = useState(true);
+  const [hasLoadFailed, setHasLoadFailed] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const [templates, setTemplates] = useState<Template[]>([]);
-  const [templateId, setTemplateId] = useState('');
-  const [loading, setLoading] = useState(true);
-  const [submitting, setSubmitting] = useState(false);
+  const loadTemplates = useCallback(
+    async (after?: string) => {
+      setIsLoading(true);
+      setHasLoadFailed(false);
 
-  const loadTemplates = useCallback(async () => {
-    setLoading(true);
+      try {
+        const isNextPage = isNonEmptyString(after);
+        const { documentTemplates } = await new CoreApiClient().query({
+          documentTemplates: {
+            __args: {
+              filter: { target: { eq: TEMPLATE_TARGET_PERSON } },
+              first: 100,
+              ...(isNextPage ? { after } : {}),
+            },
+            edges: { node: { id: true, name: true } },
+            pageInfo: { hasNextPage: true, endCursor: true },
+          },
+        });
 
-    try {
-      const client = new CoreApiClient();
-      const { documentTemplates } = await client.query({
-        documentTemplates: {
-          __args: { filter: { target: { eq: 'PERSON' } }, first: 100 },
-          edges: { node: { id: true, name: true } },
-        },
-      });
-
-      const list: Template[] =
-        documentTemplates?.edges?.map(
-          (edge: { node: { id: string; name?: string | null } }) => ({
-            id: edge.node.id,
-            name: edge.node.name ?? 'Untitled template',
+        const options: TemplateOption[] = documentTemplates.edges.map(
+          ({ node }: { node: { id: string; name?: string | null } }) => ({
+            value: node.id,
+            label: node.name || t('Untitled template'),
           }),
-        ) ?? [];
+        );
+        const { hasNextPage, endCursor } = documentTemplates.pageInfo;
 
-      setTemplates(list);
-
-      if (list.length > 0) {
-        setTemplateId(list[0].id);
+        setTemplates((current) =>
+          isNextPage ? [...current, ...options] : options,
+        );
+        setTemplateId((current) =>
+          isNextPage ? current : (options[0]?.value ?? null),
+        );
+        setNextCursor(hasNextPage ? (endCursor ?? undefined) : undefined);
+      } catch {
+        setHasLoadFailed(true);
+      } finally {
+        setIsLoading(false);
       }
-    } catch {
-      await enqueueSnackbar({
-        message: 'Failed to load templates.',
-        variant: 'error',
-      });
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+    },
+    [t],
+  );
 
   useEffect(() => {
-    loadTemplates();
-  }, [loadTemplates]);
+    if (isNonEmptyString(recordId)) {
+      void loadTemplates();
+    }
+  }, [loadTemplates, recordId]);
 
   const handleClose = () => {
     unmountFrontComponent();
@@ -195,33 +91,37 @@ const GenerateDocumentForm = () => {
   };
 
   const handleGenerate = async () => {
-    if (!templateId || !recordId) {
+    if (
+      !isNonEmptyString(templateId) ||
+      !isNonEmptyString(recordId) ||
+      isSubmitting
+    ) {
       return;
     }
 
-    setSubmitting(true);
+    setIsSubmitting(true);
 
     try {
-      const result = await new RestApiClient().post<GenerateResponse>(
+      const result = await new RestApiClient().post<GenerateDocumentResult>(
         '/s/documents/generate',
         { templateId, recordId },
       );
 
       if (!result.success) {
-        await enqueueSnackbar({
-          message: result.message ?? result.error ?? 'Generation failed.',
-          variant: 'error',
-        });
+        await enqueueSnackbar({ message: result.message, variant: 'error' });
 
         return;
       }
 
-      const missing = result.missingTokens?.length
-        ? ` (${result.missingTokens.length} placeholder(s) had no value)`
-        : '';
+      const missingCount = result.missingTokens?.length ?? 0;
 
       await enqueueSnackbar({
-        message: `Document generated${missing}. Find it in the Documents view.`,
+        message: missingCount
+          ? t('{message} Review missing values ({count}).', {
+              message: result.message,
+              count: missingCount,
+            })
+          : result.message,
         variant: 'success',
       });
 
@@ -229,81 +129,122 @@ const GenerateDocumentForm = () => {
     } catch (error) {
       await enqueueSnackbar({
         message:
-          error instanceof Error ? error.message : 'Generation failed.',
+          error instanceof RestApiClientError && error.status === 404
+            ? t(
+                'The person or template is unavailable. Reopen the form to refresh your choices.',
+              )
+            : t(
+                'Could not confirm generation. Check Documents before trying again.',
+              ),
         variant: 'error',
       });
     } finally {
-      setSubmitting(false);
+      setIsSubmitting(false);
     }
   };
 
-  const canSubmit =
-    templateId !== '' && recordId !== null && !submitting && !loading;
+  if (!isNonEmptyString(recordId)) {
+    return (
+      <Callout
+        status="warning"
+        title={t('Select one person to generate a document.')}
+      />
+    );
+  }
 
   return (
-    <div style={styles.container}>
-      <div style={styles.header}>
-        <h2 style={styles.title}>Generate document</h2>
-        <p style={styles.subtitle}>
-          Pick a template; it will be filled with this person's data.
-        </p>
-      </div>
-
-      <div style={styles.body}>
-        <label htmlFor="template-select" style={styles.label}>
-          Template
-        </label>
-        <select
-          id="template-select"
-          value={templateId}
-          onChange={(event) => {
-            const value = readValue(event);
-
-            if (typeof value === 'string') {
-              setTemplateId(value);
-            }
-          }}
-          style={styles.select}
-          disabled={loading || templates.length === 0}
-        >
-          {templates.length === 0 ? (
-            <option value="">No person templates yet</option>
-          ) : (
-            templates.map((template) => (
-              <option key={template.id} value={template.id}>
-                {template.name}
-              </option>
-            ))
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        gap: theme.spacing[3],
+        padding: theme.spacing[4],
+      }}
+    >
+      {hasLoadFailed && (
+        <Callout
+          role="alert"
+          status="error"
+          title={t('Could not load templates.')}
+          action={
+            <Callout.Action
+              onClick={() => loadTemplates(nextCursor)}
+              disabled={isSubmitting}
+            >
+              {t('Retry')}
+            </Callout.Action>
+          }
+        />
+      )}
+      {isLoading && <Text role="status">{t('Loading templates…')}</Text>}
+      {!isLoading && !hasLoadFailed && templates.length === 0 && (
+        <Callout
+          role="status"
+          status="neutral"
+          title={t('No person templates yet')}
+          description={t(
+            'Open Templates and create a template with the Person target.',
           )}
-        </select>
-        {recordId === null && (
-          <span style={styles.helper}>
-            Select a single person to generate a document.
-          </span>
-        )}
-      </div>
-
-      <div style={styles.footer}>
-        <button
-          type="button"
-          style={{ ...styles.button, ...styles.secondary }}
-          onClick={handleClose}
-          disabled={submitting}
+        />
+      )}
+      {templates.length > 0 && (
+        <Field.Root name="template">
+          <Field.Label>{t('Template')}</Field.Label>
+          <Select.Root<string>
+            items={templates}
+            value={templateId}
+            onValueChange={setTemplateId}
+            disabled={isSubmitting}
+          >
+            <Select.Trigger>
+              <Select.Value />
+              <Select.Icon />
+            </Select.Trigger>
+            <Select.Portal>
+              <Select.Positioner alignItemWithTrigger={false}>
+                <Select.Popup>
+                  {templates.map(({ value, label }) => (
+                    <Select.Item key={value} value={value}>
+                      <Select.ItemText>{label}</Select.ItemText>
+                      <Select.ItemIndicator />
+                    </Select.Item>
+                  ))}
+                </Select.Popup>
+              </Select.Positioner>
+            </Select.Portal>
+          </Select.Root>
+          <Field.Description>
+            {t('Twenty fills the template with the selected person’s data.')}
+          </Field.Description>
+        </Field.Root>
+      )}
+      {isNonEmptyString(nextCursor) && !isLoading && !hasLoadFailed && (
+        <LightButton
+          onClick={() => loadTemplates(nextCursor)}
+          disabled={isSubmitting}
         >
-          Cancel
-        </button>
-        <button
-          type="button"
-          style={{
-            ...styles.button,
-            ...styles.primary,
-            ...(canSubmit ? {} : styles.primaryDisabled),
-          }}
+          {t('Load more templates')}
+        </LightButton>
+      )}
+      <div
+        style={{
+          display: 'flex',
+          justifyContent: 'flex-end',
+          flexWrap: 'wrap',
+          gap: theme.spacing[2],
+        }}
+      >
+        <Button onClick={handleClose} disabled={isSubmitting}>
+          {t('Cancel')}
+        </Button>
+        <MainButton
+          color="accent"
           onClick={handleGenerate}
-          disabled={!canSubmit}
+          disabled={!isNonEmptyString(templateId) || isLoading}
+          loading={isSubmitting}
         >
-          {submitting ? 'Generating…' : 'Generate'}
-        </button>
+          {t('Generate')}
+        </MainButton>
       </div>
     </div>
   );

@@ -1,8 +1,8 @@
 import { useLingui } from '@lingui/react/macro';
 import { isDefined } from 'twenty-shared/utils';
 import {
-  AGENT_CHAT_THREAD_PRESET_FILTER,
-  type AgentChatThreadPresetFilter,
+  INBOX_THREAD_PRESET_FILTER,
+  type InboxThreadPresetFilter,
 } from 'twenty-shared/ai';
 
 import { InboxFilterDropdown } from '@/inbox/components/InboxFilterDropdown';
@@ -26,24 +26,23 @@ export const InboxPersonalViewDropdown = () => {
       : undefined;
   const { triageCounts } = useInboxAttention();
   const { openInboxPresetFilter } = useOpenInboxPresetFilter();
-  const countByPresetFilter: Partial<
-    Record<AgentChatThreadPresetFilter, number>
-  > = {
-    [AGENT_CHAT_THREAD_PRESET_FILTER.OPEN]: triageCounts.openCount,
-    [AGENT_CHAT_THREAD_PRESET_FILTER.NEEDS_INPUT]: triageCounts.needsInputCount,
-    [AGENT_CHAT_THREAD_PRESET_FILTER.MENTIONS]: triageCounts.mentionedCount,
-    [AGENT_CHAT_THREAD_PRESET_FILTER.ASSIGNED_TO_ME]:
-      triageCounts.assignedToMeCount,
-    [AGENT_CHAT_THREAD_PRESET_FILTER.ASSIGNED_TO_ANYONE]:
-      triageCounts.assignedCount,
-    [AGENT_CHAT_THREAD_PRESET_FILTER.UNASSIGNED]: triageCounts.unassignedCount,
-  };
+  const countByPresetFilter: Partial<Record<InboxThreadPresetFilter, number>> =
+    {
+      [INBOX_THREAD_PRESET_FILTER.OPEN]: triageCounts.openCount,
+      [INBOX_THREAD_PRESET_FILTER.NEEDS_INPUT]: triageCounts.needsInputCount,
+      [INBOX_THREAD_PRESET_FILTER.MENTIONS]: triageCounts.mentionedCount,
+      [INBOX_THREAD_PRESET_FILTER.ASSIGNED_TO_ME]:
+        triageCounts.assignedToMeCount,
+      [INBOX_THREAD_PRESET_FILTER.ASSIGNED_TO_ANYONE]:
+        triageCounts.assignedCount,
+      [INBOX_THREAD_PRESET_FILTER.UNASSIGNED]: triageCounts.unassignedCount,
+    };
 
   return (
     <InboxFilterDropdown
       isFiltered={
         isDefined(selectedPresetFilter) &&
-        selectedPresetFilter !== AGENT_CHAT_THREAD_PRESET_FILTER.OPEN &&
+        selectedPresetFilter !== INBOX_THREAD_PRESET_FILTER.OPEN &&
         isInboxOpenThreadPresetFilter(selectedPresetFilter)
       }
       options={INBOX_OPEN_THREAD_PRESET_FILTERS.map((presetFilter) => ({

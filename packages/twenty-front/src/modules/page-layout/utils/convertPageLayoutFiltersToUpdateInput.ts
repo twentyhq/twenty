@@ -14,6 +14,7 @@ export const convertPageLayoutFiltersToUpdateInput = ({
     position: filter.position,
     icon: filter.icon ?? null,
     fieldMetadataId: filter.fieldMetadataId ?? null,
+    targetObjectMetadataId: filter.targetObjectMetadataId ?? null,
     defaultValue: isDefined(filter.defaultValue)
       ? {
           operand: filter.defaultValue.operand,
@@ -21,9 +22,16 @@ export const convertPageLayoutFiltersToUpdateInput = ({
         }
       : null,
     bindings: filter.bindings.map(
-      ({ pageLayoutWidgetId, fieldMetadataId }) => ({
+      ({
         pageLayoutWidgetId,
         fieldMetadataId,
+        relationTargetFieldMetadataId,
+        subFieldName,
+      }) => ({
+        pageLayoutWidgetId,
+        fieldMetadataId,
+        relationTargetFieldMetadataId: relationTargetFieldMetadataId ?? null,
+        subFieldName: subFieldName ?? null,
       }),
     ),
   }));

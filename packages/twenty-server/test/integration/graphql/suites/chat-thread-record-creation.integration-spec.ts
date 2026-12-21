@@ -2,6 +2,8 @@ import { createChatParticipationTestContext } from 'test/integration/ai/utils/cr
 import { createManyOperationFactory } from 'test/integration/graphql/utils/create-many-operation-factory.util';
 import { createOneOperationFactory } from 'test/integration/graphql/utils/create-one-operation-factory.util';
 import { makeGraphqlApiRequest } from 'test/integration/graphql/utils/make-graphql-api-request.util';
+import { getWorkspaceCustomFlatApplication } from 'test/integration/logic-function-lambda/utils/get-workspace-custom-flat-application.util';
+import { generateAppleAdminApplicationTokenPair } from 'test/integration/utils/generate-apple-admin-application-token-pair.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { isDefined, isPlainObject } from 'twenty-shared/utils';
 
@@ -78,11 +80,23 @@ describe('Record API chat creation initializes personal inbox state', () => {
     );
   };
 
+  const insertUnownedThread = async (assigneeId: string | null = null) => {
+    const threadId = context.registerThread();
+
+    await global.testDataSource.query(
+      `INSERT INTO "${context.schema}"."inboxThread" (id, title, "assigneeId") VALUES ($1, 'Unowned', $2)`,
+      [threadId, assigneeId],
+    );
+
+    return threadId;
+  };
+
   const expectCreatorInboxState = async (threadId: string) => {
     const thread = await context.readThread(threadId);
     const participants = await context.readParticipants(threadId);
 
     expect(thread.workspaceMemberId).toBe(context.workspaceMemberId);
+    expect(thread.assigneeId).toBe(context.workspaceMemberId);
     expect(thread.lastActivityAt).toEqual(expect.anything());
     expect(participants).toEqual([
       expect.objectContaining({
@@ -157,12 +171,109 @@ describe('Record API chat creation initializes personal inbox state', () => {
       threadIds: [threadId],
     });
 
-    expect((await context.readThread(threadId)).workspaceMemberId).toBe(
-      context.workspaceMemberId,
-    );
+    expect(await context.readThread(threadId)).toMatchObject({
+      workspaceMemberId: context.workspaceMemberId,
+      assigneeId: context.workspaceMemberId,
+    });
     expect(await context.readParticipants(threadId)).toEqual(
       participantsBefore,
     );
+  });
+
+  it('keeps the assignee of an unowned chat the record API gives its creator', async () => {
+    const threadId = await insertUnownedThread(
+      WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
+    );
+    const authContext = await context.sharingService.getAuthContextOrThrow({
+      workspaceId: context.workspaceId,
+      workspaceMemberId: context.workspaceMemberId,
+    });
+
+    await context.threadService.assignCreatedThreadsToCreator({
+      authContext,
+      threadIds: [threadId],
+    });
+
+    expect(await context.readThread(threadId)).toMatchObject({
+      workspaceMemberId: context.workspaceMemberId,
+      assigneeId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
+    });
+  });
+
+  it('leaves unassigned an unowned chat with activity that the record API gives its creator', async () => {
+    const threadId = context.registerThread();
+
+    await global.testDataSource.query(
+      `INSERT INTO "${context.schema}"."inboxThread" (id, title, "lastActivityAt") VALUES ($1, 'Active', now())`,
+      [threadId],
+    );
+
+    const authContext = await context.sharingService.getAuthContextOrThrow({
+      workspaceId: context.workspaceId,
+      workspaceMemberId: context.workspaceMemberId,
+    });
+
+    await context.threadService.assignCreatedThreadsToCreator({
+      authContext,
+      threadIds: [threadId],
+    });
+
+    expect(await context.readThread(threadId)).toMatchObject({
+      workspaceMemberId: context.workspaceMemberId,
+      assigneeId: null,
+    });
+  });
+
+  it('leaves unassigned a chat a workflow or an app creates for its member through the record API', async () => {
+    const { id: applicationId } = await getWorkspaceCustomFlatApplication(
+      context.workspaceId,
+    );
+    const {
+      applicationAccessToken: { token },
+    } = await generateAppleAdminApplicationTokenPair({ applicationId });
+    const response = await makeGraphqlApiRequest(
+      createOneOperationFactory({
+        objectMetadataSingularName: 'inboxThread',
+        gqlFields: 'id',
+        data: { title: 'Created by an app for its member' },
+      }),
+      token,
+    );
+
+    expect(response.body.errors).toBeUndefined();
+    const threadId = context.registerThread(
+      response.body.data.createInboxThread.id,
+    );
+
+    expect(await context.readThread(threadId)).toMatchObject({
+      workspaceMemberId: context.workspaceMemberId,
+      assigneeId: null,
+    });
+    expect(await context.readParticipants(threadId)).toEqual([
+      expect.objectContaining({
+        workspaceMemberId: context.workspaceMemberId,
+        isSubscribed: true,
+      }),
+    ]);
+  });
+
+  it('leaves a chat a run opens or continues for a member unassigned, as they do not follow it', async () => {
+    const openedThreadId = context.registerThread();
+    const unownedThreadId = await insertUnownedThread();
+
+    for (const threadId of [openedThreadId, unownedThreadId]) {
+      await context.threadService.claimThreadForRun({
+        workspaceId: context.workspaceId,
+        workspaceMemberId: context.workspaceMemberId,
+        threadId,
+        title: 'Run',
+      });
+
+      expect(await context.readThread(threadId)).toMatchObject({
+        workspaceMemberId: context.workspaceMemberId,
+        assigneeId: null,
+      });
+    }
   });
 
   it('initializes the same creator inbox state through createChatThread', async () => {

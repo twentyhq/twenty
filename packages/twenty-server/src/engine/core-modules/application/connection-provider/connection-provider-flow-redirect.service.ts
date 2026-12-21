@@ -90,11 +90,8 @@ export class ConnectionProviderFlowRedirectService {
     request: Request;
     state: string | undefined;
   }): Promise<string | null> {
-    const serverHost = new URL(this.twentyConfigService.get('SERVER_URL')).host;
-
     if (
       !isNonEmptyString(state) ||
-      request.get('host') !== serverHost ||
       isNonEmptyArray(this.flowCookieService.readBrowserNonces(request))
     ) {
       return null;
@@ -108,23 +105,12 @@ export class ConnectionProviderFlowRedirectService {
         })
       : null;
 
-    if (!isDefined(workspace)) {
-      return null;
-    }
-
-    const workspaceCallbackUrl = this.workspaceDomainsService.buildWorkspaceURL(
-      {
-        workspace,
-        pathname: request.path,
-        searchParams: Object.fromEntries(
-          new URL(request.originalUrl, `http://${serverHost}`).searchParams,
-        ),
-      },
-    );
-
-    return workspaceCallbackUrl.host === serverHost
-      ? null
-      : workspaceCallbackUrl.toString();
+    return isDefined(workspace)
+      ? this.workspaceDomainsService.findWorkspaceHostUrl({
+          request,
+          workspace,
+        })
+      : null;
   }
 
   async redirectToErrorFromState({

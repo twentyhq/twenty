@@ -1,8 +1,10 @@
 import { type CoreApiClient } from 'twenty-client-sdk/core';
 
-import { TELEGRAM_ASSISTANT_REQUEST_STATUS } from 'src/logic-functions/constants/telegram-assistant-request-status';
-import { TELEGRAM_PLAIN_MESSAGE_MAX_LENGTH } from 'src/logic-functions/constants/telegram-plain-message-max-length';
-import { TELEGRAM_RICH_MESSAGE_MAX_LENGTH } from 'src/logic-functions/constants/telegram-rich-message-max-length';
+import {
+  TELEGRAM_ASSISTANT_REQUEST_STATUS,
+  TELEGRAM_PLAIN_MESSAGE_MAX_LENGTH,
+  TELEGRAM_RICH_MESSAGE_MAX_LENGTH,
+} from 'src/constants/telegram-bot';
 import { updateTelegramAssistantRequest } from 'src/logic-functions/data/update-telegram-assistant-request';
 import { buildTelegramAssistantAnswerText } from 'src/logic-functions/utils/build-telegram-assistant-answer-text';
 import { buildTelegramFeedbackKeyboard } from 'src/logic-functions/utils/build-telegram-feedback-keyboard';

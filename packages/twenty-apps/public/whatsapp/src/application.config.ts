@@ -40,17 +40,17 @@ export default defineApplication({
       isSecret: true,
       isRequired: true,
     },
-    UNIPILE_SERVICE_API_KEY: {
-      description:
-        'Optional Service API key of the same Unipile application. Lets each workspace link its accounts in its own Unipile Scope, so one WhatsApp account can be connected in several workspaces.',
-      isSecret: true,
-      isRequired: false,
-    },
     UNIPILE_WEBHOOK_SECRET: {
       description:
         'Signing secret of the Unipile webhook endpoint pointing at this app.',
       isSecret: true,
       isRequired: true,
+    },
+    UNIPILE_HOSTED_AUTH_DOMAIN: {
+      description:
+        'Hostname verified under Custom domains in Unipile, such as auth.example.com, that serves the connection page instead of auth.unipile.com. Leave empty to use auth.unipile.com.',
+      isSecret: false,
+      isRequired: false,
     },
   },
 });

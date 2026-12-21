@@ -20,7 +20,7 @@ const RUN_ON_WORKSPACE_ARGS = {
 };
 const SCHEMA = getWorkspaceSchemaName(SEED_APPLE_WORKSPACE_ID);
 const UNREAD_MESSAGE_COUNT_FIELD_UNIVERSAL_IDENTIFIER =
-  STANDARD_OBJECTS.agentChatThreadParticipant.fields.unreadMessageCount
+  STANDARD_OBJECTS.inboxThreadParticipant.fields.unreadMessageCount
     .universalIdentifier;
 
 describe('2-73 workspace command - add chat unread message count (integration)', () => {

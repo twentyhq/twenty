@@ -6,25 +6,21 @@ import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { useAiChatPageThreadId } from '@/ai-chat/hooks/useAiChatPageThreadId';
 import { useAiChatThreadClick } from '@/ai-chat/threads/hooks/useAiChatThreadClick';
 import { InboxNewDirectMessageButton } from '@/inbox/components/InboxNewDirectMessageButton';
-import { InboxThreadListFetchMoreTrigger } from '@/inbox/components/InboxThreadListFetchMoreTrigger';
 import { NavigationDrawerInboxDirectMessageItem } from '@/inbox/components/NavigationDrawerInboxDirectMessageItem';
 import { NavigationDrawerInboxSectionAttentionDot } from '@/inbox/components/NavigationDrawerInboxSectionAttentionDot';
+import { useInboxDirectMessages } from '@/inbox/hooks/useInboxDirectMessages';
 import { useInboxAttention } from '@/inbox/hooks/useInboxAttention';
 import { NavigationDrawerInboxSuggestedDirectMessageItem } from '@/inbox/components/NavigationDrawerInboxSuggestedDirectMessageItem';
-import { inboxDirectMessageSuggestedMembersSelector } from '@/inbox/states/selectors/inboxDirectMessageSuggestedMembersSelector';
 import { useSwitchToNewAiChat } from '@/ai-chat/composer/hooks/useSwitchToNewAiChat';
 import { INBOX_DIRECT_MESSAGES_NAVIGATION_SECTION_ID } from '@/inbox/constants/InboxDirectMessagesNavigationSectionId';
-import { INBOX_RECENT_THREAD_LIST_SOURCE } from '@/inbox/constants/InboxRecentThreadListSource';
-import { useInboxThreadList } from '@/inbox/hooks/useInboxThreadList';
-import { inboxDirectMessageSidebarItemsSelector } from '@/inbox/states/selectors/inboxDirectMessageSidebarItemsSelector';
 import { type InboxDirectMessageSidebarItem } from '@/inbox/types/InboxDirectMessageSidebarItem';
 import { getVisibleInboxDirectMessageSuggestedMembers } from '@/inbox/utils/getVisibleInboxDirectMessageSuggestedMembers';
 import { NavigationMenuSectionSeeMore } from '@/navigation-menu-item/display/sections/components/NavigationMenuSectionSeeMore';
 import { StyledNavigationMenuSectionHiddenItems } from '@/navigation-menu-item/display/sections/components/StyledNavigationMenuSectionHiddenItems';
 import { getNavigationSectionVisibleItems } from '@/navigation-menu-item/display/utils/getNavigationSectionVisibleItems';
 import { useSidePanelAiChatThreadId } from '@/side-panel/hooks/useSidePanelAiChatThreadId';
+import { FetchMoreTrigger } from '@/ui/utilities/scroll/components/FetchMoreTrigger';
 import { CollapsibleNavigationDrawerSection } from '@/ui/navigation/navigation-drawer/components/CollapsibleNavigationDrawerSection';
-import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 
 type NavigationMenuAiChatDirectMessagesSectionProps = {
   visibleItemLimit?: number | null;
@@ -46,38 +42,44 @@ export const NavigationMenuAiChatDirectMessagesSection = ({
   const { handleThreadClick } = useAiChatThreadClick({
     resetNavigationStack: true,
   });
-  const { inboxThreadList } = useInboxThreadList(
-    INBOX_RECENT_THREAD_LIST_SOURCE,
-  );
-  const inboxDirectMessageSidebarItems = useAtomStateValue(
-    inboxDirectMessageSidebarItemsSelector,
-  );
-  const inboxDirectMessageSuggestedMembers = useAtomStateValue(
-    inboxDirectMessageSuggestedMembersSelector,
-  );
+  const {
+    directMessages,
+    suggestedMembers,
+    hasNextPage,
+    endCursor,
+    fetchMoreThreads,
+  } = useInboxDirectMessages();
   const { switchToNewAiChat } = useSwitchToNewAiChat();
   const {
     visibleItems: visibleDirectMessages,
     hiddenItems: hiddenDirectMessages,
     hasHiddenItems,
   } = getNavigationSectionVisibleItems({
-    items: inboxDirectMessageSidebarItems,
+    items: directMessages,
     visibleItemLimit,
-    hasMoreItemsToLoad: inboxThreadList?.hasNextPage ?? false,
+    hasMoreItemsToLoad: hasNextPage,
   });
 
   const visibleSuggestedMembers = getVisibleInboxDirectMessageSuggestedMembers({
-    suggestedMembers: inboxDirectMessageSuggestedMembers,
-    directMessageCount: inboxDirectMessageSidebarItems.length,
+    suggestedMembers,
+    directMessageCount: directMessages.length,
     visibleItemLimit,
   });
 
+  const fetchMoreTrigger = (
+    <FetchMoreTrigger
+      key={endCursor}
+      hasNextPage={hasNextPage}
+      onFetchMore={fetchMoreThreads}
+    />
+  );
+
   if (
-    !isNonEmptyArray(inboxDirectMessageSidebarItems) &&
-    !isNonEmptyArray(inboxDirectMessageSuggestedMembers) &&
+    !isNonEmptyArray(directMessages) &&
+    !isNonEmptyArray(suggestedMembers) &&
     !isDefined(headerAction)
   ) {
-    return null;
+    return fetchMoreTrigger;
   }
 
   const renderDirectMessage = (
@@ -89,13 +91,6 @@ export const NavigationMenuAiChatDirectMessagesSection = ({
       attentionLevel={getDirectMessageAttentionLevel(directMessage.threadId)}
       isActive={directMessage.threadId === currentThreadId}
       onSelect={(threadId) => handleThreadClick({ id: threadId })}
-    />
-  );
-
-  const fetchMoreTrigger = (
-    <InboxThreadListFetchMoreTrigger
-      key={inboxThreadList?.endCursor ?? ''}
-      source={INBOX_RECENT_THREAD_LIST_SOURCE}
     />
   );
 

@@ -20,7 +20,7 @@ import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 
 const CHAT_RECORD_PAGE =
-  STANDARD_PAGE_LAYOUT_UNIVERSAL_IDENTIFIERS.agentChatThreadRecordPage;
+  STANDARD_PAGE_LAYOUT_UNIVERSAL_IDENTIFIERS.inboxThreadRecordPage;
 
 const PAGE_LAYOUT_UNIVERSAL_IDENTIFIER = CHAT_RECORD_PAGE.universalIdentifier;
 
@@ -66,7 +66,7 @@ export class AddChatRecordPageCommand extends ProvisionedWorkspaceCommandRunner 
     if (
       !isDefined(
         flatObjectMetadataMaps.byUniversalIdentifier[
-          STANDARD_OBJECTS.agentChatThread.universalIdentifier
+          STANDARD_OBJECTS.inboxThread.universalIdentifier
         ],
       )
     ) {

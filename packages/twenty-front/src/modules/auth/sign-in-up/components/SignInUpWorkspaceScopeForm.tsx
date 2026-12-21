@@ -8,6 +8,7 @@ import { useSignInUp } from '@/auth/sign-in-up/hooks/useSignInUp';
 import { useSignInUpForm } from '@/auth/sign-in-up/hooks/useSignInUpForm';
 import { useWorkspaceBypass } from '@/auth/sign-in-up/hooks/useWorkspaceBypass';
 import { SignInUpStep } from '@/auth/states/signInUpStepState';
+import { SignInUpMode } from '@/auth/types/SignInUpMode';
 import { workspaceAuthBypassProvidersState } from '@/workspace/states/workspaceAuthBypassProvidersState';
 import { workspaceAuthProvidersState } from '@/workspace/states/workspaceAuthProvidersState';
 import { Trans } from '@lingui/react/macro';
@@ -28,7 +29,7 @@ export const SignInUpWorkspaceScopeForm = () => {
 
   const { handleResetPassword } = useHandleResetPassword();
 
-  const { signInUpStep } = useSignInUp(form);
+  const { signInUpStep, signInUpMode } = useSignInUp(form);
 
   if (!workspaceAuthProviders) {
     return null;
@@ -66,14 +67,15 @@ export const SignInUpWorkspaceScopeForm = () => {
           </FormProvider>
         )}
       </StyledOnboardingContentContainer>
-      {signInUpStep === SignInUpStep.Password && (
-        <Button
-          variant="link"
-          onClick={handleResetPassword(form.getValues('email'))}
-        >
-          <Trans>Forgot your password?</Trans>
-        </Button>
-      )}
+      {signInUpStep === SignInUpStep.Password &&
+        signInUpMode === SignInUpMode.SignIn && (
+          <Button
+            variant="link"
+            onClick={handleResetPassword(form.getValues('email'))}
+          >
+            <Trans>Forgot your password?</Trans>
+          </Button>
+        )}
     </>
   );
 };

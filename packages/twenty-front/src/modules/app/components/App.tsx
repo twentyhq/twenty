@@ -3,7 +3,7 @@ import { I18nActivationGate } from '@/app/components/I18nActivationGate';
 import { LocaleDirectionProvider } from '@/app/components/LocaleDirectionProvider';
 import { ApolloDevLogEffect } from '@/apollo/components/ApolloDevLogEffect';
 import { AppErrorBoundary } from '@/error-handler/components/AppErrorBoundary';
-import { AppRootErrorFallback } from '@/error-handler/components/AppRootErrorFallback';
+import { AppFullScreenErrorFallback } from '@/error-handler/components/AppFullScreenErrorFallback';
 import { ExceptionHandlerProvider } from '@/error-handler/components/ExceptionHandlerProvider';
 import { ClickOutsideListenerContext } from '@/ui/utilities/pointer-event/contexts/ClickOutsideListenerContext';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
@@ -22,7 +22,7 @@ export const App = () => {
     <JotaiProvider store={jotaiStore}>
       <AppErrorBoundary
         resetOnLocationChange={false}
-        FallbackComponent={AppRootErrorFallback}
+        FallbackComponent={AppFullScreenErrorFallback}
       >
         <I18nActivationGate>
           <I18nProvider i18n={i18n}>

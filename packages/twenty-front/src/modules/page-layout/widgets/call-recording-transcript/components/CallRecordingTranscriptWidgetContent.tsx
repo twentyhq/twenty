@@ -35,13 +35,14 @@ export const CallRecordingTranscriptWidgetContent = () => {
 
   const playbackMedia = getCallRecordingPlaybackMedia(callRecordingForDisplay);
 
-  const calendarEventHeaderCount = canExposeCallRecordingData
+  const linkedCallRecordingsHeaderCount = canExposeCallRecordingData
     ? callRecordingsCount
     : 0;
 
   const headerCount =
-    callRecordingWidgetTarget?.targetKind === 'calendarEvent'
-      ? calendarEventHeaderCount
+    isDefined(callRecordingWidgetTarget) &&
+    callRecordingWidgetTarget.targetKind !== 'callRecording'
+      ? linkedCallRecordingsHeaderCount
       : undefined;
 
   return (

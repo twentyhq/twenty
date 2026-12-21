@@ -33,7 +33,7 @@ import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/
 import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { USER_WORKSPACE_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-user-workspaces.util';
-import { type AgentChatRoleWideAccessService } from 'src/engine/permissions/agent-chat-thread-access/services/agent-chat-role-wide-access.service';
+import { type InboxRoleWideAccessService } from 'src/engine/permissions/inbox-thread-access/services/inbox-role-wide-access.service';
 import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
 import { type AgentRunConversationService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-conversation.service';
 import { AgentTurnStatus } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-turn-status.enum';
@@ -276,8 +276,8 @@ describe('core workflow visibility (e2e)', () => {
       },
     });
 
-    await getAppProviderByClassName<AgentChatRoleWideAccessService>(
-      'AgentChatRoleWideAccessService',
+    await getAppProviderByClassName<InboxRoleWideAccessService>(
+      'InboxRoleWideAccessService',
     ).revokeOrThrow({ workspaceId: SEED_APPLE_WORKSPACE_ID, isDryRun: false });
 
     ({ coreWorkflowId, coreWorkflowVersionId, workspaceWorkflowId } =
@@ -706,7 +706,7 @@ describe('core workflow visibility (e2e)', () => {
             userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JANE,
             coreWorkflowVersionId: draftWorkflow.coreWorkflowVersionId,
           }),
-        ).resolves.toBe(true);
+        ).resolves.toEqual([]);
       });
 
       it('refuses to activate its draft for another member', async () => {

@@ -4,7 +4,7 @@ import { getAiChatThreadRollbackUpdate } from '@/ai-chat/threads/utils/getAiChat
 const buildThread = (
   fields: Partial<AiChatThreadRecord>,
 ): AiChatThreadRecord => ({
-  __typename: 'AgentChatThread',
+  __typename: 'InboxThread',
   id: 'thread',
   title: null,
   deletedAt: null,

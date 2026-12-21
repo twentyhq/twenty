@@ -61,7 +61,7 @@ describe('validatePageLayoutFilterValue', () => {
     ]);
   });
 
-  it('rejects a relative date', () => {
+  it('accepts a relative date', () => {
     expect(
       validatePageLayoutFilterValue({
         type: 'DATE',
@@ -70,11 +70,7 @@ describe('validatePageLayoutFilterValue', () => {
           value: 'PAST_7_DAY',
         },
       }),
-    ).toEqual([
-      expect.objectContaining({
-        code: PageLayoutFilterExceptionCode.INVALID_PAGE_LAYOUT_FILTER_DATA,
-      }),
-    ]);
+    ).toEqual([]);
   });
 
   it('rejects reversed date bounds', () => {
@@ -236,6 +232,115 @@ describe('validatePageLayoutFilterValue', () => {
           filterValue: { operand: ViewFilterOperand.IS, value: ME_VALUE },
         }),
       ).toEqual([]);
+    });
+  });
+
+  describe('number values', () => {
+    it.each([
+      ViewFilterOperand.GREATER_THAN_OR_EQUAL,
+      ViewFilterOperand.LESS_THAN_OR_EQUAL,
+      ViewFilterOperand.IS,
+    ])('accepts a number for %s', (operand) => {
+      expect(
+        validatePageLayoutFilterValue({
+          type: 'NUMBER',
+          filterValue: { operand, value: '10000' },
+        }),
+      ).toEqual([]);
+    });
+
+    it.each([
+      ViewFilterOperand.IS_NOT,
+      ViewFilterOperand.IS_EMPTY,
+      ViewFilterOperand.IS_NOT_EMPTY,
+    ])('rejects %s', (operand) => {
+      expect(
+        validatePageLayoutFilterValue({
+          type: 'NUMBER',
+          filterValue: { operand, value: '' },
+        }),
+      ).toEqual([
+        expect.objectContaining({
+          code: PageLayoutFilterExceptionCode.INVALID_PAGE_LAYOUT_FILTER_DATA,
+        }),
+      ]);
+    });
+
+    it('rejects a value that is not a number', () => {
+      expect(
+        validatePageLayoutFilterValue({
+          type: 'NUMBER',
+          filterValue: {
+            operand: ViewFilterOperand.GREATER_THAN_OR_EQUAL,
+            value: '10K',
+          },
+        }),
+      ).toEqual([
+        expect.objectContaining({
+          code: PageLayoutFilterExceptionCode.INVALID_PAGE_LAYOUT_FILTER_DATA,
+        }),
+      ]);
+    });
+  });
+
+  describe('text values', () => {
+    it('accepts text for contains', () => {
+      expect(
+        validatePageLayoutFilterValue({
+          type: 'TEXT',
+          filterValue: { operand: ViewFilterOperand.CONTAINS, value: 'acme' },
+        }),
+      ).toEqual([]);
+    });
+
+    it.each([
+      { operand: ViewFilterOperand.DOES_NOT_CONTAIN, value: 'acme' },
+      { operand: ViewFilterOperand.IS_EMPTY, value: '' },
+      { operand: ViewFilterOperand.IS_NOT_EMPTY, value: '' },
+    ])('accepts $operand', (filterValue) => {
+      expect(
+        validatePageLayoutFilterValue({ type: 'TEXT', filterValue }),
+      ).toEqual([]);
+    });
+
+    it.each([ViewFilterOperand.IS, ViewFilterOperand.IS_NOT])(
+      'rejects %s',
+      (operand) => {
+        expect(
+          validatePageLayoutFilterValue({
+            type: 'TEXT',
+            filterValue: { operand, value: 'acme' },
+          }),
+        ).toEqual([
+          expect.objectContaining({
+            code: PageLayoutFilterExceptionCode.INVALID_PAGE_LAYOUT_FILTER_DATA,
+          }),
+        ]);
+      },
+    );
+  });
+
+  describe('boolean values', () => {
+    it.each(['true', 'false'])('accepts %s', (value) => {
+      expect(
+        validatePageLayoutFilterValue({
+          type: 'BOOLEAN',
+          filterValue: { operand: ViewFilterOperand.IS, value },
+        }),
+      ).toEqual([]);
+    });
+
+    it('rejects a value that is neither true nor false', () => {
+      expect(
+        validatePageLayoutFilterValue({
+          type: 'BOOLEAN',
+          filterValue: { operand: ViewFilterOperand.IS, value: 'yes' },
+        }),
+      ).toEqual([
+        expect.objectContaining({
+          code: PageLayoutFilterExceptionCode.INVALID_PAGE_LAYOUT_FILTER_DATA,
+        }),
+      ]);
     });
   });
 });

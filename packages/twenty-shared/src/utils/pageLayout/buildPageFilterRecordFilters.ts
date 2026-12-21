@@ -1,10 +1,22 @@
+import { RATING_VALUES } from '@/constants/RatingValues';
 import { FieldMetadataType } from '@/types/FieldMetadataType';
+import { type FirstDayOfTheWeek } from '@/types/FirstDayOfTheWeek';
 import { ViewFilterOperand } from '@/types/ViewFilterOperand';
+import { isNonEmptyArray } from '@/utils/array/isNonEmptyArray';
+import { getRelativeDateFilterStringified } from '@/utils/filter/dates/utils/getRelativeDateFilterStringified';
+import { relativeDateFilterStringifiedSchema } from '@/utils/filter/dates/utils/relativeDateFilterStringifiedSchema';
 import { isRecordFilterValueValid } from '@/utils/filter/isRecordFilterValueValid';
+import { isExpectedSubFieldName } from '@/utils/filter/utils/isExpectedSubFieldName';
 import { type RecordFilter } from '@/utils/filter/turnRecordFilterGroupIntoGqlOperationFilter';
+import {
+  convertGreaterThanOrEqualRatingToArrayOfRatingValues,
+  convertLessThanOrEqualRatingToArrayOfRatingValues,
+  convertRatingToRatingValue,
+} from '@/utils/filter/utils/fieldRatingConvertors';
 import { arrayOfStringsOrVariablesSchema } from '@/utils/filter/utils/validation-schemas/arrayOfStringsOrVariablesSchema';
 import {
   instantFilterValueSchema,
+  numericFilterValueSchema,
   plainDateFilterValueSchema,
 } from '@/utils/filter/utils/validation-schemas/filterValueScalarSchemas';
 import { isDefined } from '@/utils/validation/isDefined';
@@ -20,6 +32,7 @@ type PageFilterBinding = {
   pageLayoutFilterId: string;
   fieldMetadataId: string;
   relationTargetFieldMetadataId?: string | null;
+  subFieldName?: string | null;
   fieldType: FieldMetadataType;
   // Option values of a bound select field, null for other fields: options it lacks are dropped, since its enum column cannot compare them.
   optionValues: string[] | null;
@@ -29,6 +42,68 @@ type PageFilterValue = {
   pageLayoutFilterId: string;
   operand: ViewFilterOperand;
   value: string;
+};
+
+const buildMatchNothingRecordFilters = (
+  field: Pick<
+    RecordFilter,
+    'fieldMetadataId' | 'relationTargetFieldMetadataId'
+  >,
+): Omit<RecordFilter, 'id'>[] => [
+  { ...field, operand: ViewFilterOperand.IS_EMPTY, value: '' },
+  { ...field, operand: ViewFilterOperand.IS_NOT_EMPTY, value: '' },
+];
+
+// A rating column is an enum, so a number outside its scores cannot be compared.
+const hasMatchingRatingScore = ({
+  operand,
+  value,
+}: Pick<PageFilterValue, 'operand' | 'value'>) => {
+  const rating = numericFilterValueSchema.safeParse(value).data;
+
+  if (!isDefined(rating)) {
+    return false;
+  }
+
+  switch (operand) {
+    case ViewFilterOperand.GREATER_THAN_OR_EQUAL:
+      return isNonEmptyArray(
+        convertGreaterThanOrEqualRatingToArrayOfRatingValues(rating),
+      );
+    case ViewFilterOperand.LESS_THAN_OR_EQUAL:
+      return isNonEmptyArray(
+        convertLessThanOrEqualRatingToArrayOfRatingValues(rating),
+      );
+    case ViewFilterOperand.IS:
+      return RATING_VALUES.some(
+        (ratingValue) => ratingValue === convertRatingToRatingValue(rating),
+      );
+    default:
+      return true;
+  }
+};
+
+const getViewerRelativeDateValue = ({
+  value,
+  timeZone,
+  firstDayOfTheWeek,
+}: {
+  value: string;
+  timeZone: string;
+  firstDayOfTheWeek: FirstDayOfTheWeek;
+}) => {
+  const relativeDateFilter =
+    relativeDateFilterStringifiedSchema.safeParse(value).data;
+
+  if (!isDefined(relativeDateFilter)) {
+    return value;
+  }
+
+  return getRelativeDateFilterStringified({
+    ...relativeDateFilter,
+    timezone: timeZone,
+    firstDayOfTheWeek,
+  });
 };
 
 const buildSelectPageFilterRecordFilters = ({
@@ -70,26 +145,26 @@ const buildSelectPageFilterRecordFilters = ({
   }
 
   // No record holds an option its field lacks: empty and not empty together match nothing.
-  return [
-    { ...field, operand: ViewFilterOperand.IS_EMPTY, value: '' },
-    { ...field, operand: ViewFilterOperand.IS_NOT_EMPTY, value: '' },
-  ];
+  return buildMatchNothingRecordFilters(field);
 };
 
 export const buildPageFilterRecordFilters = ({
   bindings,
   values,
   timeZone,
+  firstDayOfTheWeek,
 }: {
   bindings: PageFilterBinding[];
   values: PageFilterValue[];
   timeZone: string;
+  firstDayOfTheWeek: FirstDayOfTheWeek;
 }) =>
   bindings.flatMap<Omit<RecordFilter, 'id'>>(
     ({
       pageLayoutFilterId,
       fieldMetadataId,
       relationTargetFieldMetadataId,
+      subFieldName,
       fieldType,
       optionValues,
     }) => {
@@ -122,11 +197,66 @@ export const buildPageFilterRecordFilters = ({
       }
 
       if (
+        fieldType === FieldMetadataType.RATING &&
+        !hasMatchingRatingScore({ operand, value })
+      ) {
+        return buildMatchNothingRecordFilters({
+          fieldMetadataId,
+          relationTargetFieldMetadataId,
+        });
+      }
+
+      // The phone compiler drops a value without a digit, which would leave the chart unfiltered.
+      const isPhoneValueWithoutDigit =
+        fieldType === FieldMetadataType.PHONES && !/[0-9]/.test(value);
+
+      if (isPhoneValueWithoutDigit && operand === ViewFilterOperand.CONTAINS) {
+        return buildMatchNothingRecordFilters({
+          fieldMetadataId,
+          relationTargetFieldMetadataId,
+        });
+      }
+
+      if (
+        isPhoneValueWithoutDigit &&
+        operand === ViewFilterOperand.DOES_NOT_CONTAIN
+      ) {
+        return [];
+      }
+
+      if (operand === ViewFilterOperand.IS_RELATIVE) {
+        return [
+          {
+            fieldMetadataId,
+            relationTargetFieldMetadataId,
+            operand,
+            value: getViewerRelativeDateValue({
+              value,
+              timeZone,
+              firstDayOfTheWeek,
+            }),
+          },
+        ];
+      }
+
+      if (
         operand !== ViewFilterOperand.IS_AFTER &&
         operand !== ViewFilterOperand.IS_BEFORE
       ) {
         return [
-          { fieldMetadataId, relationTargetFieldMetadataId, operand, value },
+          {
+            fieldMetadataId,
+            relationTargetFieldMetadataId,
+            subFieldName: isExpectedSubFieldName(
+              FieldMetadataType.ACTOR,
+              'workspaceMemberId',
+              subFieldName,
+            )
+              ? subFieldName
+              : undefined,
+            operand,
+            value,
+          },
         ];
       }
 

@@ -171,6 +171,8 @@ export const triggerCreateRecordsOptimisticEffect = ({
           newEntries,
           orderBy: rootQueryVariables?.orderBy,
           readField,
+          objectMetadataItem,
+          objectMetadataItems,
         });
 
         return {

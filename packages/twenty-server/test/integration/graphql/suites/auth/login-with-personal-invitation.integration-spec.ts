@@ -1,10 +1,12 @@
-import { createHash, randomUUID } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
 
 import { sendInvitations } from 'test/integration/graphql/suites/user-session/utils/send-invitations.util';
 import { buildAppleWorkspaceOrigin } from 'test/integration/graphql/utils/build-apple-workspace-origin.util';
+import { countAppleWorkspaceMemberships } from 'test/integration/graphql/utils/count-apple-workspace-memberships.util';
 import { deleteUser } from 'test/integration/graphql/utils/delete-user.util';
 import { getAuthTokensFromLoginToken } from 'test/integration/graphql/utils/get-auth-tokens-from-login-token.util';
 import { getLoginTokenFromCredentialsQueryFactory } from 'test/integration/graphql/utils/get-login-token-from-credentials.query-factory.util';
+import { seedEmailVerificationToken } from 'test/integration/graphql/utils/seed-email-verification-token.util';
 import {
   deleteWorkspaceInvitationsByEmail,
   findWorkspaceInvitationsByEmail,
@@ -14,11 +16,7 @@ import { verifyEmailAndGetLoginTokenOperationFactory } from 'test/integration/gr
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { updateConfigVariable } from 'test/integration/twenty-config/utils/update-config-variable.util';
 
-import { AppTokenType } from 'src/engine/core-modules/app-token/app-token.entity';
-import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
-
 const PASSWORD = 'Login-with-invitation-1';
-const ONE_HOUR_IN_MS = 60 * 60 * 1000;
 
 const signUpUser = async (email: string): Promise<string> => {
   const { data } = await signUp({
@@ -38,36 +36,6 @@ const loginOnAppleWorkspace = (email: string, password: string) =>
     }),
     null,
   );
-
-const seedEmailVerificationToken = async (email: string): Promise<string> => {
-  const emailVerificationToken = randomUUID();
-
-  await testDataSource.query(
-    `INSERT INTO core."appToken" ("userId", "type", "value", "expiresAt", "context")
-     SELECT id, $2, $3, $4, $5::jsonb FROM core."user" WHERE email = $1`,
-    [
-      email,
-      AppTokenType.EmailVerificationToken,
-      createHash('sha256').update(emailVerificationToken).digest('hex'),
-      new Date(Date.now() + ONE_HOUR_IN_MS).toISOString(),
-      JSON.stringify({ email }),
-    ],
-  );
-
-  return emailVerificationToken;
-};
-
-const countAppleWorkspaceMemberships = async (email: string) => {
-  const [{ count }] = await testDataSource.query(
-    `SELECT count(*)::int AS count FROM core."userWorkspace" "userWorkspace"
-     JOIN core."user" "user" ON "user".id = "userWorkspace"."userId"
-     WHERE "user".email = $1 AND "userWorkspace"."workspaceId" = $2
-     AND "userWorkspace"."deletedAt" IS NULL`,
-    [email, SEED_APPLE_WORKSPACE_ID],
-  );
-
-  return count;
-};
 
 describe('getLoginTokenFromCredentials with a personal invitation (integration)', () => {
   let email: string;
@@ -93,7 +61,23 @@ describe('getLoginTokenFromCredentials with a personal invitation (integration)'
     expect(await findWorkspaceInvitationsByEmail({ email })).toHaveLength(1);
   });
 
-  it('joins the workspace through the invitation on the right password', async () => {
+  it('does not join the workspace through the invitation while the email is unverified', async () => {
+    const response = await loginOnAppleWorkspace(email, PASSWORD);
+
+    expect(response.body.data?.getLoginTokenFromCredentials).toBeFalsy();
+    expect(response.body.errors[0].message).toBe(
+      'Accept the invitation from the email link to join this workspace.',
+    );
+    expect(await findWorkspaceInvitationsByEmail({ email })).toHaveLength(1);
+    expect(await countAppleWorkspaceMemberships(email)).toBe(0);
+  });
+
+  it('joins the workspace through the invitation on the right password once the email is verified', async () => {
+    await testDataSource.query(
+      'UPDATE core."user" SET "isEmailVerified" = true WHERE email = $1',
+      [email],
+    );
+
     const response = await loginOnAppleWorkspace(email, PASSWORD);
 
     expect(response.body.errors).toBeUndefined();

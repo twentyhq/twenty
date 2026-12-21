@@ -1,0 +1,122 @@
+---
+title: User interface
+description: Choose a native surface for the task, build forms with Twenty UI and show users what happened.
+---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+Start where the user is already working. A sales rep who wants to **find
+companies that have never been enriched** can filter the Companies view by
+an empty [Last enriched at](/developers/extend/apps/guides/designing-your-app#choose-where-the-data-lives) field. Building a
+React table would mean recreating filtering, sorting, selection and navigation.
+
+## Choose a surface
+
+| User task | Recommended surface |
+| --- | --- |
+| Find or compare records | A [view](/developers/extend/apps/layout/views). Add a [sidebar item](/developers/extend/apps/layout/navigation-menu-items) if users need a shortcut. |
+| See information while reading a record | A field or a built-in [record page widget](/developers/extend/apps/layout/page-layouts). Add a front component widget for a custom interaction. |
+| Run a one-click action on a selection | A [headless command](/developers/extend/apps/layout/command-menu-items#headless-commands). Use `CommandModal` when the action needs confirmation. |
+| Choose options before running an action | A [command that opens a side panel](/developers/extend/apps/layout/front-components#basic-example). Keep the user on the current record or list. |
+| Change a setting | An [application variable](/developers/extend/apps/config/application#workspace-and-user-variables). Use a [settings menu item](/developers/extend/apps/layout/front-components#settings-menu-items) for a multi-step setup or connection manager. |
+| Explore metrics | A dashboard with built-in widgets. Reserve a [standalone page](/developers/extend/apps/layout/page-layouts#key-points) for a task that needs its own space, such as a route planner. |
+
+A background sync can ship without a page. Remove the starter's Welcome
+component, page layout and navigation item if they serve no purpose.
+
+## Choose a control
+
+Use `twenty-ui` for standard interactions. Use HTML for layout and custom
+content. Before building a control, check the [components](/ui/components/overview)
+and [primitives](/ui/primitives/overview) for an equivalent.
+
+| Interaction | Control | Import from |
+| --- | --- | --- |
+| Start the main action | [MainButton](/ui/components/input/main-button) with a precise label such as **Enrich companies** | `twenty-ui/components/input` |
+| Offer a secondary action | [LightButton](/ui/components/input/light-button) or a labelled [LightIconButton](/ui/components/input/light-icon-button) | `twenty-ui/components/input` |
+| Enter a value | [Field](/ui/primitives/input/field) with `Field.Label`, `Input` and validation feedback | `twenty-ui/primitives/input` |
+| Choose one of a few values | [Select](/ui/primitives/input/select) with `alignItemWithTrigger={false}` on `Select.Positioner` so it reopens in the sandbox | `twenty-ui/primitives/input` |
+| Search options or offer a menu of actions | [Dropdown](/ui/components/navigation/dropdown) with `type="picker"` or `type="menu"` respectively | `twenty-ui/components/navigation` |
+| Display a state or category | [Status](/ui/primitives/data-display/status) for a state, [Tag](/ui/primitives/data-display/tag) for a category | `twenty-ui/primitives/data-display` |
+| Explain a problem that needs attention | [Callout](/ui/components/feedback/callout) with a next action | `twenty-ui/components/feedback` |
+| Confirm a destructive change or acknowledge a save | [Host confirmation or snackbar](/developers/extend/apps/layout/front-components#host-communication-api) via `openCommandConfirmationModal` or `enqueueSnackbar` | `twenty-sdk/front-component` |
+
+Twenty supplies the theme and styles. Read [`useTheme()`](/developers/extend/apps/layout/front-components#theming-and-theme-tokens)
+inside the component. Use its spacing and color tokens, `Text` and `Heading`
+from `twenty-ui/primitives/typography`, and [individual icons](/developers/extend/apps/layout/front-components#icons)
+from `twenty-ui/icon`. Skip standalone theme setup and use the host for dialogs.
+Front components run in a [partial DOM](/developers/extend/apps/layout/front-components#current-limitations).
+
+## Show the outcome of a bulk action
+
+For **Enrich companies**, scope the command to Company selections. Read
+[`useSelectedRecordsFilter()`](/developers/extend/apps/layout/front-components#select-all)
+to include **Select all** and exclude unchecked rows. Stop if the filter is
+`null`. Treating a missing selection as an empty filter can affect every company.
+
+Send the selection to [one logic function](/developers/extend/apps/guides/logic-and-performance#track-a-bulk-action).
+Disable the submit button while the request is pending. Once the server accepts
+the work, show **Queued**. Keep the result available after the panel closes.
+
+This component takes the state of the whole operation from the app. A single
+completed job only tells you about its own part of the work.
+
+```tsx
+import { useTranslate } from 'twenty-sdk/front-component';
+import { Callout } from 'twenty-ui/components/feedback';
+import { Status } from 'twenty-ui/primitives/data-display';
+
+type EnrichmentResultProps = {
+  state: 'queued' | 'running' | 'completed' | 'failed';
+  onReview: () => void;
+};
+
+export const EnrichmentResult = ({ state, onReview }: EnrichmentResultProps) => {
+  const { t } = useTranslate();
+
+  if (state === 'failed') {
+    return (
+      <Callout
+        role="alert"
+        status="error"
+        title={t('Enrichment stopped')}
+        description={t('Review the affected companies before retrying.')}
+        action={
+          <Callout.Action onClick={onReview}>
+            {t('Review companies')}
+          </Callout.Action>
+        }
+      />
+    );
+  }
+
+  return (
+    <div role="status">
+      {state === 'completed' ? (
+        <Status color="green">{t('Enrichment complete')}</Status>
+      ) : (
+        <Status color="blue" loading={state === 'running'}>
+          {state === 'queued' ? t('Queued') : t('Enriching companies')}
+        </Status>
+      )}
+    </div>
+  );
+};
+```
+
+For a complete form with a picker and submit action, see
+[Building the UI](/developers/extend/apps/tutorials/document-generator/building-the-ui).
+Use the SDK's [translation helpers](/developers/extend/apps/operations/translations#marking-front-component-strings)
+for user-facing text.
+
+## Verify the interaction
+
+Open the real component inside Twenty. Try a narrow panel, a long translated
+label and both themes. Complete the task with the keyboard, including reopening
+a picker. Start with no data, then interrupt a save. Users should know what to
+do next and keep their input. For bulk actions, uncheck one row after **Select
+all** and confirm that it stays untouched.
+
+Record the results in the [app quality checklist](/developers/extend/apps/guides/checklist#user-interface).
+
+<PageBanner illustration="card-page-front-components" />

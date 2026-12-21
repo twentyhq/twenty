@@ -1,7 +1,9 @@
 import { defineLogicFunction } from 'twenty-sdk/define';
 import { type LogicFunctionExecutionContext } from 'twenty-sdk/logic-function';
 
+import { LINKEDIN_PROFILE_TOOL_INPUT_SCHEMA_PROPERTY } from 'src/constants/linkedin-profile-tool-input-schema-property.constant';
 import { LINKEDIN_CONNECTED_ACCOUNT_INPUT_SCHEMA_PROPERTY } from 'src/constants/linkedin-connected-account-input-schema-property.constant';
+import { LINKEDIN_SENDER_ACCOUNT_TOOL_INPUT_SCHEMA_PROPERTY } from 'src/constants/linkedin-sender-account-tool-input-schema-property.constant';
 import { LINKEDIN_SEND_MESSAGE_TIMEOUT_SECONDS } from 'src/constants/linkedin-send-message-timeout-seconds.constant';
 import { LINKEDIN_WITHDRAW_CONNECTION_REQUEST_ACTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { findLinkedinActionSenderOrThrow } from 'src/logic-functions/utils/find-linkedin-action-sender-or-throw.util';
@@ -12,12 +14,14 @@ import { cancelUnipileRelationRequest } from 'src/unipile/utils/cancel-unipile-r
 
 type LinkedinWithdrawConnectionRequestActionInput = {
   connectedAccountId?: unknown;
+  senderAccount?: unknown;
   recipientProfileUrl?: unknown;
 };
 
 export const linkedinWithdrawConnectionRequestActionHandler = async (
   {
     connectedAccountId,
+    senderAccount,
     recipientProfileUrl,
   }: LinkedinWithdrawConnectionRequestActionInput,
   context: Pick<LogicFunctionExecutionContext, 'userWorkspaceId'>,
@@ -26,6 +30,7 @@ export const linkedinWithdrawConnectionRequestActionHandler = async (
 
   const { unipileAccountId } = await findLinkedinActionSenderOrThrow({
     connectedAccountId,
+    senderAccount,
     context,
   });
 
@@ -56,8 +61,18 @@ export default defineLogicFunction({
   description:
     'Withdraws the pending LinkedIn connection request a connected LinkedIn account sent to a profile.',
   timeoutSeconds: LINKEDIN_SEND_MESSAGE_TIMEOUT_SECONDS,
+  toolTriggerSettings: {
+    inputSchema: {
+      type: 'object',
+      properties: {
+        recipientProfileUrl: LINKEDIN_PROFILE_TOOL_INPUT_SCHEMA_PROPERTY,
+        senderAccount: LINKEDIN_SENDER_ACCOUNT_TOOL_INPUT_SCHEMA_PROPERTY,
+      },
+      required: ['recipientProfileUrl'],
+    },
+  },
   workflowActionTriggerSettings: {
-    label: 'Withdraw LinkedIn Connection Request',
+    label: 'Withdraw Connection Request',
     icon: 'IconBrandLinkedin',
     inputSchema: [
       {

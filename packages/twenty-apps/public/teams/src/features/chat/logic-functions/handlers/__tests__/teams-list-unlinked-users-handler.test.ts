@@ -1,5 +1,4 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { isDefined } from 'twenty-sdk/utils';
 
 import { teamsListUnlinkedUsersHandler } from 'src/features/chat/logic-functions/handlers/teams-list-unlinked-users-handler';
 
@@ -7,6 +6,7 @@ const {
   hasRolesPermissionMock,
   getTeamsWorkspaceGraphAccessMock,
   collectGraphUsersMock,
+  fetchGraphJsonMock,
   listLinkedTeamsUserAadObjectIdsMock,
   readTeamsDirectoryMatchRunOutcomeMock,
   coreApiClientMock,
@@ -14,6 +14,7 @@ const {
   hasRolesPermissionMock: vi.fn(),
   getTeamsWorkspaceGraphAccessMock: vi.fn(),
   collectGraphUsersMock: vi.fn(),
+  fetchGraphJsonMock: vi.fn(),
   listLinkedTeamsUserAadObjectIdsMock: vi.fn(),
   readTeamsDirectoryMatchRunOutcomeMock: vi.fn(),
   coreApiClientMock: vi.fn(function () {
@@ -34,6 +35,11 @@ vi.mock(
 vi.mock('src/features/chat/logic-functions/utils/collect-graph-users', () => ({
   collectGraphUsers: collectGraphUsersMock,
 }));
+
+vi.mock(
+  'src/features/transcripts/logic-functions/utils/fetch-graph-json',
+  () => ({ fetchGraphJson: fetchGraphJsonMock }),
+);
 
 vi.mock(
   'src/features/chat/logic-functions/data/list-linked-teams-user-aad-object-ids',
@@ -59,6 +65,7 @@ const BOB = {
   displayName: 'Bob',
   userPrincipalName: 'bob@twenty.com',
 };
+const FIRST_PAGE = { value: [ADA, BOB] };
 
 describe('teamsListUnlinkedUsersHandler', () => {
   beforeEach(() => {
@@ -71,6 +78,7 @@ describe('teamsListUnlinkedUsersHandler', () => {
     });
     listLinkedTeamsUserAadObjectIdsMock.mockResolvedValue(new Set());
     readTeamsDirectoryMatchRunOutcomeMock.mockResolvedValue(undefined);
+    fetchGraphJsonMock.mockResolvedValue(FIRST_PAGE);
     collectGraphUsersMock.mockResolvedValue({
       users: [ADA, BOB],
       isTruncated: false,
@@ -83,7 +91,8 @@ describe('teamsListUnlinkedUsersHandler', () => {
     const result = await teamsListUnlinkedUsersHandler();
 
     expect(result.success).toBe(false);
-    expect(collectGraphUsersMock).not.toHaveBeenCalled();
+    expect(fetchGraphJsonMock).not.toHaveBeenCalled();
+    expect(listLinkedTeamsUserAadObjectIdsMock).not.toHaveBeenCalled();
   });
 
   it('fails when Teams is not connected', async () => {
@@ -95,29 +104,21 @@ describe('teamsListUnlinkedUsersHandler', () => {
     const result = await teamsListUnlinkedUsersHandler();
 
     expect(result.success).toBe(false);
-    expect(collectGraphUsersMock).not.toHaveBeenCalled();
+    expect(fetchGraphJsonMock).not.toHaveBeenCalled();
   });
 
-  it('maps directory users to options and excludes already-linked Entra ids', async () => {
+  it('collects from the prefetched first page, excludes already-linked Entra ids and maps users to options', async () => {
     listLinkedTeamsUserAadObjectIdsMock.mockResolvedValue(new Set(['aad-ada']));
-    collectGraphUsersMock.mockImplementation(
-      async ({
-        shouldCollectUser,
-      }: {
-        shouldCollectUser?: (user: { id: string }) => boolean;
-      }) => ({
-        users: [ADA, BOB].filter(
-          (user) => !isDefined(shouldCollectUser) || shouldCollectUser(user),
-        ),
-        isTruncated: false,
-      }),
-    );
+    collectGraphUsersMock.mockResolvedValue({
+      users: [BOB],
+      isTruncated: true,
+    });
 
     const result = await teamsListUnlinkedUsersHandler();
 
     expect(result).toEqual({
       success: true,
-      hasMore: false,
+      hasMore: true,
       hasAutoMatchFailed: false,
       teamsUsers: [
         {
@@ -131,20 +132,18 @@ describe('teamsListUnlinkedUsersHandler', () => {
       client: expect.anything(),
       teamsTenantId: 'tenant-1',
     });
-  });
-
-  it('passes the truncation flag through as hasMore', async () => {
-    collectGraphUsersMock.mockResolvedValue({
-      users: [ADA],
-      isTruncated: true,
+    expect(collectGraphUsersMock).toHaveBeenCalledTimes(1);
+    expect(collectGraphUsersMock).toHaveBeenCalledWith({
+      accessToken: 'token',
+      url: 'users?$select=id,displayName,mail,userPrincipalName&$top=200',
+      prefetchedFirstPage: FIRST_PAGE,
+      shouldCollectUser: expect.any(Function),
+      maxUsers: 20,
     });
 
-    const result = await teamsListUnlinkedUsersHandler();
+    const { shouldCollectUser } = collectGraphUsersMock.mock.calls[0][0];
 
-    expect(result.success).toBe(true);
-    if (result.success) {
-      expect(result.hasMore).toBe(true);
-    }
+    expect([ADA, BOB].filter(shouldCollectUser)).toEqual([BOB]);
   });
 
   it('flags a failed last auto-match run', async () => {
@@ -162,7 +161,7 @@ describe('teamsListUnlinkedUsersHandler', () => {
   });
 
   it('fails with a structured error when the directory read throws', async () => {
-    collectGraphUsersMock.mockRejectedValue(new Error('boom'));
+    fetchGraphJsonMock.mockRejectedValue(new Error('boom'));
 
     const result = await teamsListUnlinkedUsersHandler();
 

@@ -1,11 +1,11 @@
 {
   "name": "@twentyhq/telegram",
-  "version": "0.4.0",
-  "description": "Connect Telegram accounts to Twenty workspace members so they can use Twenty from Telegram.",
+  "version": "1.3.0",
+  "description": "Telegram in Twenty: members link their Telegram account by scanning a QR code, their conversations land on People timelines, and they can use Twenty from a direct message with the bot.",
   "author": "Twenty",
   "license": "MIT",
   "engines": {
-    "twenty": ">=2.68.0",
+    "twenty": ">=2.74.0",
     "node": "^26.5.1",
     "npm": "please-use-yarn",
     "yarn": ">=4.0.2"
@@ -30,7 +30,8 @@
     "test:watch": "vitest --config vitest.unit.config.ts"
   },
   "dependencies": {
-    "@sniptt/guards": "^0.2.0"
+    "@sniptt/guards": "^0.2.0",
+    "@unipile/sdk": "2.59.0"
   },
   "devDependencies": {
     "@emotion/react": "^11.14.0",
@@ -45,8 +46,8 @@
     "oxlint": "^0.16.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "twenty-client-sdk": "^2.68.0",
-    "twenty-sdk": "^2.68.0",
+    "twenty-client-sdk": "^2.74.0",
+    "twenty-sdk": "^2.74.0",
     "twenty-ui": "^2.62.0",
     "typescript": "^5.9.3",
     "vite-tsconfig-paths": "^4.2.1",

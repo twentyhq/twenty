@@ -13,6 +13,12 @@ const RESULT_BY_ALLO_WEBHOOK_STATE: Record<
   CheckConnectionResult
 > = {
   DELIVERING: { status: 'OK' },
+  DELIVERING_WITHOUT_ALL_TOPICS: {
+    status: 'WARNING',
+    title: 'Calls arrive from Allo without answer times or summary edits',
+    description:
+      'Twenty could not ask Allo to send answer times and summary edits. It tries again on the next check. If this message stays, reconnect with the same API key.',
+  },
   SETUP_INCOMPLETE: {
     status: 'WARNING',
     title: 'Calls from Allo do not reach Twenty yet',

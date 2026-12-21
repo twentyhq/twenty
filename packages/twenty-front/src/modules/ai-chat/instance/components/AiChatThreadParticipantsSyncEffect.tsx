@@ -20,7 +20,7 @@ export const AiChatThreadParticipantsSyncEffect = () => {
   const participantObjectMetadataItem = useAtomFamilySelectorValue(
     objectMetadataItemFamilySelector,
     {
-      objectName: StandardObjectNameSingular.AgentChatThreadParticipant,
+      objectName: StandardObjectNameSingular.InboxThreadParticipant,
       objectNameType: 'singular',
     },
   );
@@ -33,7 +33,7 @@ export const AiChatThreadParticipantsSyncEffect = () => {
 
   const ownParticipantOperationSignature = useMemo(
     () => ({
-      objectNameSingular: StandardObjectNameSingular.AgentChatThreadParticipant,
+      objectNameSingular: StandardObjectNameSingular.InboxThreadParticipant,
       variables: {
         filter: { workspaceMemberId: { eq: currentWorkspaceMemberId } },
       },
@@ -42,7 +42,7 @@ export const AiChatThreadParticipantsSyncEffect = () => {
   );
 
   useListenToEventsForQuery({
-    queryId: 'agent-chat-thread-participant-operations',
+    queryId: 'inbox-thread-participant-operations',
     operationSignature: ownParticipantOperationSignature,
     skip: !isParticipantSyncEnabled,
   });

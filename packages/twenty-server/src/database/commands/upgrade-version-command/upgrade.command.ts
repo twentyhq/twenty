@@ -1,8 +1,14 @@
+import { ModuleRef } from '@nestjs/core';
+
 import { Command, CommandRunner, Option } from 'nest-commander';
 import { isDefined } from 'twenty-shared/utils';
 
 import { CommandShutdownService } from 'src/database/commands/command-runners/command-shutdown.service';
+import { colorUpgradeLogs } from 'src/database/commands/command-runners/utils/color-upgrade-logs.util';
 import { CommandLogger } from 'src/database/commands/logger';
+import { LOGGER_DRIVER } from 'src/engine/core-modules/logger/logger.constants';
+import { UPGRADE_MAX_WORKERS } from 'src/engine/core-modules/upgrade/constants/upgrade-max-workers.constant';
+import { UpgradeDatabaseMonitorService } from 'src/engine/core-modules/upgrade/services/upgrade-database-monitor.service';
 import { UpgradeSequenceReaderService } from 'src/engine/core-modules/upgrade/services/upgrade-sequence-reader.service';
 import { UpgradeSequenceRunnerService } from 'src/engine/core-modules/upgrade/services/upgrade-sequence-runner.service';
 import { UpgradeStatusService } from 'src/engine/core-modules/upgrade/services/upgrade-status.service';
@@ -12,6 +18,8 @@ type RawUpgradeCommandOptions = {
   workspaceId?: Set<string>;
   startFromWorkspaceId?: string;
   workspaceCountLimit?: number;
+  maxWorkers?: number;
+  disableDatabasePause?: boolean;
   dryRun?: boolean;
   verbose?: boolean;
 };
@@ -20,6 +28,7 @@ export type ParsedUpgradeCommandOptions = {
   workspaceIds?: string[];
   startFromWorkspaceId?: string;
   workspaceCountLimit?: number;
+  maxWorkers?: number;
   dryRun?: boolean;
   verbose?: boolean;
 };
@@ -36,6 +45,8 @@ export class UpgradeCommand extends CommandRunner {
     protected readonly upgradeSequenceRunnerService: UpgradeSequenceRunnerService,
     protected readonly upgradeStatusService: UpgradeStatusService,
     protected readonly commandShutdownService: CommandShutdownService,
+    protected readonly upgradeDatabaseMonitorService: UpgradeDatabaseMonitorService,
+    private readonly moduleRef: ModuleRef,
   ) {
     super();
     this.logger = new CommandLogger({
@@ -106,6 +117,37 @@ export class UpgradeCommand extends CommandRunner {
     return limit;
   }
 
+  @Option({
+    flags: '--max-workers <count>',
+    description: `Number of workspaces upgraded in parallel, from 1 (default) to ${UPGRADE_MAX_WORKERS}.`,
+    required: false,
+  })
+  parseMaxWorkers(val: string): number {
+    const maxWorkers = Number(val);
+
+    if (
+      !/^\d+$/.test(val) ||
+      maxWorkers < 1 ||
+      maxWorkers > UPGRADE_MAX_WORKERS
+    ) {
+      throw new Error(
+        `Max workers must be an integer between 1 and ${UPGRADE_MAX_WORKERS}`,
+      );
+    }
+
+    return maxWorkers;
+  }
+
+  @Option({
+    flags: '--disable-database-pause',
+    description:
+      'Keep logging database samples but never pause, even when the database is under pressure.',
+    required: false,
+  })
+  parseDisableDatabasePause(): boolean {
+    return true;
+  }
+
   override async run(
     _passedParams: string[],
     options: RawUpgradeCommandOptions,
@@ -128,15 +170,22 @@ export class UpgradeCommand extends CommandRunner {
 
     this.commandShutdownService.listenToShutdownSignals();
 
+    const maxWorkers = options.maxWorkers ?? 1;
+    const restoreLogColors =
+      maxWorkers > 1 && process.stdout.isTTY
+        ? colorUpgradeLogs(this.moduleRef.get(LOGGER_DRIVER, { strict: false }))
+        : undefined;
+
     try {
       const sequence = this.upgradeSequenceReaderService.getUpgradeSequence();
 
       this.logger.log(
         formatUpgradeLog({
-          humanMessage: `Initialized upgrade sequence: ${sequence.length} step(s)`,
+          humanMessage: `Initialized upgrade sequence: ${sequence.length} step(s), ${maxWorkers} worker(s)`,
           event: 'sequence.initialized',
           logFields: {
             stepCount: sequence.length,
+            maxWorkers,
             dryRun: options.dryRun ?? false,
           },
         }),
@@ -157,11 +206,16 @@ export class UpgradeCommand extends CommandRunner {
         );
       }
 
+      await this.upgradeDatabaseMonitorService.start({
+        canPause: !options.disableDatabasePause,
+      });
+
       const { totalSuccesses, totalFailures } =
         await this.upgradeSequenceRunnerService.run({
           sequence,
           options: {
             ...options,
+            maxWorkers,
             workspaceIds: isDefined(options.workspaceId)
               ? Array.from(options.workspaceId)
               : undefined,
@@ -197,7 +251,9 @@ export class UpgradeCommand extends CommandRunner {
       );
       throw error;
     } finally {
+      await this.upgradeDatabaseMonitorService.stop();
       await this.safeInvalidateUpgradeStatusCache();
+      restoreLogColors?.();
     }
   }
 

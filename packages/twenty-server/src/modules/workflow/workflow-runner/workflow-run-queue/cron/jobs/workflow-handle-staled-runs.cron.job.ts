@@ -26,11 +26,13 @@ import {
   WorkflowHandleStaledRunsJob,
   WorkflowHandleStaledRunsJobData,
 } from 'src/modules/workflow/workflow-runner/workflow-run-queue/jobs/workflow-handle-staled-runs.job';
+import { createConcurrencyLimiter } from 'src/utils/create-concurrency-limiter.util';
 export const WORKFLOW_HANDLE_STALED_RUNS_CRON_PATTERN = '*/10 * * * *';
 
 const LAST_PARTITION_CACHE_KEY = 'workflow-handle-staled-runs:last-partition';
 const NUMBER_OF_PARTITIONS = 10;
-const WORKSPACE_BATCH_SIZE = 50;
+// Each check holds a core pool connection that the pod's other jobs share.
+const MAX_CONCURRENT_WORKSPACE_CHECKS = 5;
 
 @Processor(MessageQueue.cronQueue)
 export class WorkflowHandleStaledRunsCronJob {
@@ -69,32 +71,27 @@ export class WorkflowHandleStaledRunsCronJob {
       (_, index) => index % NUMBER_OF_PARTITIONS === partition,
     );
 
+    const runWithConcurrencyLimit = createConcurrencyLimiter(
+      MAX_CONCURRENT_WORKSPACE_CHECKS,
+    );
+
+    const results = await Promise.allSettled(
+      workspacesForThisRun.map((workspace) =>
+        runWithConcurrencyLimit(() => this.checkAndEnqueue(workspace.id)),
+      ),
+    );
+
     let enqueuedCount = 0;
 
-    for (
-      let workspaceIndex = 0;
-      workspaceIndex < workspacesForThisRun.length;
-      workspaceIndex += WORKSPACE_BATCH_SIZE
-    ) {
-      const batch = workspacesForThisRun.slice(
-        workspaceIndex,
-        workspaceIndex + WORKSPACE_BATCH_SIZE,
-      );
+    for (const [index, result] of results.entries()) {
+      if (result.status === 'fulfilled' && result.value) {
+        enqueuedCount++;
+      }
 
-      const results = await Promise.allSettled(
-        batch.map((workspace) => this.checkAndEnqueue(workspace.id)),
-      );
-
-      for (const [index, result] of results.entries()) {
-        if (result.status === 'fulfilled' && result.value) {
-          enqueuedCount++;
-        }
-
-        if (result.status === 'rejected') {
-          this.exceptionHandlerService.captureExceptions([result.reason], {
-            workspace: { id: batch[index].id },
-          });
-        }
+      if (result.status === 'rejected') {
+        this.exceptionHandlerService.captureExceptions([result.reason], {
+          workspace: { id: workspacesForThisRun[index].id },
+        });
       }
     }
 
@@ -104,37 +101,24 @@ export class WorkflowHandleStaledRunsCronJob {
   }
 
   private async checkAndEnqueue(workspaceId: string): Promise<boolean> {
-    const [
-      hasStaledRuns,
-      hasStuckStoppingRuns,
-      hasStuckRunningRuns,
-      hasFlaggedStuckRunningRuns,
-    ] = await Promise.all([
-      this.hasStaledRuns(workspaceId),
-      this.hasStuckStoppingRuns(workspaceId),
-      this.hasStuckRunningRuns(workspaceId),
-      this.hasFlaggedStuckRunningRuns(workspaceId),
-    ]);
+    const hasRunsToHandle =
+      (await this.hasFlaggedStuckRunningRuns(workspaceId)) ||
+      (await this.hasStaledOrStuckRuns(workspaceId));
 
-    if (
-      hasStaledRuns ||
-      hasStuckStoppingRuns ||
-      hasStuckRunningRuns ||
-      hasFlaggedStuckRunningRuns
-    ) {
-      await this.messageQueueService.add<WorkflowHandleStaledRunsJobData>(
-        WorkflowHandleStaledRunsJob.name,
-        { workspaceId },
-        {
-          workspaceId,
-          isWorkspaceJob: true,
-        },
-      );
-
-      return true;
+    if (!hasRunsToHandle) {
+      return false;
     }
 
-    return false;
+    await this.messageQueueService.add<WorkflowHandleStaledRunsJobData>(
+      WorkflowHandleStaledRunsJob.name,
+      { workspaceId },
+      {
+        workspaceId,
+        isWorkspaceJob: true,
+      },
+    );
+
+    return true;
   }
 
   private async getAndIncrementPartition(): Promise<number> {
@@ -152,41 +136,24 @@ export class WorkflowHandleStaledRunsCronJob {
     return partition;
   }
 
-  private async hasStaledRuns(workspaceId: string): Promise<boolean> {
+  private async hasStaledOrStuckRuns(workspaceId: string): Promise<boolean> {
     const schemaName = getWorkspaceSchemaName(workspaceId);
-    const thresholdDate = new Date(Date.now() - STALED_RUNS_THRESHOLD_MS);
+    const now = Date.now();
 
     const result = await this.coreDataSource.query(
-      `SELECT 1 FROM ${schemaName}."workflowRun" WHERE "status" = $1 AND ("enqueuedAt" < $2 OR "enqueuedAt" IS NULL) LIMIT 1`,
-      [WorkflowRunStatus.ENQUEUED, thresholdDate],
-    );
-
-    return result.length > 0;
-  }
-
-  private async hasStuckStoppingRuns(workspaceId: string): Promise<boolean> {
-    const schemaName = getWorkspaceSchemaName(workspaceId);
-    const thresholdDate = new Date(
-      Date.now() - STUCK_STOPPING_RUNS_THRESHOLD_MS,
-    );
-
-    const result = await this.coreDataSource.query(
-      `SELECT 1 FROM ${schemaName}."workflowRun" WHERE "status" = $1 AND "updatedAt" < $2 LIMIT 1`,
-      [WorkflowRunStatus.STOPPING, thresholdDate],
-    );
-
-    return result.length > 0;
-  }
-
-  private async hasStuckRunningRuns(workspaceId: string): Promise<boolean> {
-    const schemaName = getWorkspaceSchemaName(workspaceId);
-    const thresholdDate = new Date(
-      Date.now() - STUCK_RUNNING_RUNS_THRESHOLD_MS,
-    );
-
-    const result = await this.coreDataSource.query(
-      `SELECT 1 FROM ${schemaName}."workflowRun" WHERE "status" = $1 AND "updatedAt" < $2 LIMIT 1`,
-      [WorkflowRunStatus.RUNNING, thresholdDate],
+      `SELECT 1 FROM ${schemaName}."workflowRun"
+      WHERE ("status" = $1 AND ("enqueuedAt" < $2 OR "enqueuedAt" IS NULL))
+        OR ("status" = $3 AND "updatedAt" < $4)
+        OR ("status" = $5 AND "updatedAt" < $6)
+      LIMIT 1`,
+      [
+        WorkflowRunStatus.ENQUEUED,
+        new Date(now - STALED_RUNS_THRESHOLD_MS),
+        WorkflowRunStatus.STOPPING,
+        new Date(now - STUCK_STOPPING_RUNS_THRESHOLD_MS),
+        WorkflowRunStatus.RUNNING,
+        new Date(now - STUCK_RUNNING_RUNS_THRESHOLD_MS),
+      ],
     );
 
     return result.length > 0;

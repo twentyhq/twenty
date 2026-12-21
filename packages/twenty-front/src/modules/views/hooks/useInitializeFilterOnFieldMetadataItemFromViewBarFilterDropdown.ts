@@ -20,7 +20,7 @@ import { useAvailableComponentInstanceIdOrThrow } from '@/ui/utilities/state/com
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
 import { getFilterTypeFromFieldType, isDefined } from 'twenty-shared/utils';
-import { v4 } from 'uuid';
+import { v7 } from 'uuid';
 
 export const useInitializeFilterOnFieldMetadataItemFromViewBarFilterDropdown =
   () => {
@@ -63,7 +63,7 @@ export const useInitializeFilterOnFieldMetadataItemFromViewBarFilterDropdown =
 
     const store = useStore();
 
-    const initializeFilterOnFieldMetataItemFromViewBarFilterDropdown =
+    const initializeFilterOnFieldMetadataItemFromViewBarFilterDropdown =
       useCallback(
         (fieldMetadataItem: FieldMetadataItem) => {
           store.set(
@@ -128,7 +128,7 @@ export const useInitializeFilterOnFieldMetadataItemFromViewBarFilterDropdown =
               );
 
               const initialDateRecordFilter: RecordFilter = {
-                id: v4(),
+                id: v7(),
                 fieldMetadataId: fieldMetadataItem.id,
                 operand: defaultOperand,
                 displayValue,
@@ -162,6 +162,6 @@ export const useInitializeFilterOnFieldMetadataItemFromViewBarFilterDropdown =
       );
 
     return {
-      initializeFilterOnFieldMetataItemFromViewBarFilterDropdown,
+      initializeFilterOnFieldMetadataItemFromViewBarFilterDropdown,
     };
   };

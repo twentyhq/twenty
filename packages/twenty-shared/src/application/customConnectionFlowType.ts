@@ -2,6 +2,11 @@ export type AuthorizeConnectionPayload = {
   connectionProviderId: string;
   connectionProviderName: string;
   callbackUrl: string;
+  // Only set on Reconnect; older servers never send it
+  reconnectingConnection?: {
+    id: string;
+    externalAccountId: string | null;
+  };
 };
 
 export type AuthorizeConnectionResult = {

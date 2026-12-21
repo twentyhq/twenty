@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 
 import { isDefined } from 'twenty-shared/utils';
 
@@ -9,7 +9,9 @@ import { getRecordImageIdentifier } from 'src/engine/core-modules/record-crud/ut
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
+import { RECORD_IDENTIFIER_RESOLVERS } from 'src/engine/metadata-modules/navigation-menu-item/constants/record-identifier-resolvers.token';
 import { RecordIdentifierDTO } from 'src/engine/metadata-modules/navigation-menu-item/dtos/record-identifier.dto';
+import { type RecordIdentifierResolver } from 'src/engine/metadata-modules/navigation-menu-item/types/record-identifier-resolver.type';
 import { getMinimalSelectForRecordIdentifier } from 'src/engine/metadata-modules/navigation-menu-item/utils/get-minimal-select-for-record-identifier.util';
 import {
   PermissionsException,
@@ -23,6 +25,8 @@ import { FileFolder } from 'twenty-shared/types';
 export class NavigationMenuItemRecordIdentifierService {
   constructor(
     private readonly workspaceManyOrAllFlatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
+    @Inject(RECORD_IDENTIFIER_RESOLVERS)
+    private readonly recordIdentifierResolvers: RecordIdentifierResolver[],
     private readonly workspaceOrmManager: WorkspaceOrmManager,
     private readonly fileUrlService: FileUrlService,
     private readonly twentyConfigService: TwentyConfigService,
@@ -33,11 +37,13 @@ export class NavigationMenuItemRecordIdentifierService {
     targetObjectMetadataId,
     workspaceId,
     authContext,
+    userWorkspaceId,
   }: {
     targetRecordId: string;
     targetObjectMetadataId: string;
     workspaceId: string;
     authContext?: WorkspaceAuthContext;
+    userWorkspaceId?: string;
   }): Promise<RecordIdentifierDTO | null> {
     const { flatObjectMetadataMaps, flatFieldMetadataMaps } =
       await this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
@@ -56,10 +62,16 @@ export class NavigationMenuItemRecordIdentifierService {
       return null;
     }
 
-    const minimalSelectColumns = getMinimalSelectForRecordIdentifier({
-      flatObjectMetadata: objectMetadata,
-      flatFieldMetadataMaps,
-    });
+    const identifierResolver = this.recordIdentifierResolvers.find(
+      ({ objectNameSingular }) =>
+        objectNameSingular === objectMetadata.nameSingular,
+    );
+    const minimalSelectColumns =
+      identifierResolver?.selectColumns ??
+      getMinimalSelectForRecordIdentifier({
+        flatObjectMetadata: objectMetadata,
+        flatFieldMetadataMaps,
+      });
 
     const resolvedAuthContext: WorkspaceAuthContext =
       authContext ??
@@ -92,7 +104,7 @@ export class NavigationMenuItemRecordIdentifierService {
           return null;
         }
 
-        return formatResult<Record<string, unknown>>(
+        return formatResult<{ id: string }>(
           rawResult,
           objectMetadata,
           flatObjectMetadataMaps,
@@ -112,6 +124,17 @@ export class NavigationMenuItemRecordIdentifierService {
 
     if (!isDefined(record)) {
       return null;
+    }
+
+    if (isDefined(identifierResolver)) {
+      return identifierResolver.resolve({
+        workspaceId,
+        userWorkspaceId:
+          authContext?.type === 'user'
+            ? authContext.userWorkspaceId
+            : userWorkspaceId,
+        record,
+      });
     }
 
     const labelIdentifier = getRecordDisplayName(
@@ -136,7 +159,7 @@ export class NavigationMenuItemRecordIdentifierService {
     });
 
     return {
-      id: record.id as string,
+      id: record.id,
       labelIdentifier,
       imageIdentifier,
     };

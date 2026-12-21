@@ -26,14 +26,23 @@ yarn install
 
 Use `--path <directory>` for a different destination and `--display-name` or `--description` for metadata. The positional name is the package name.
 
-Twenty Cloud and self-hosted instances are supported. Ask for the existing Twenty workspace URL when connection is needed. If the user wants a local environment, run `twenty local start`, then authenticate separately with `twenty auth login`. A repository development environment also works.
+If the request is just scaffolding, stop after the files and dependencies are created.
+
+For Twenty Cloud or a self-hosted instance, ask for the workspace URL. For a local environment, run `twenty local start` or use the repository development environment.
+
+Run [browser sign-in](../../references/concepts/how-apps-work.md#browser-sign-in) in an interactive terminal (TTY).
 
 ```bash
 twenty auth login --url <twenty-instance-url> --name dev
+```
+
+Wait for the user to approve access in the browser and for login to succeed before installing the app.
+
+```bash
 twenty app apply --create --remote dev
 ```
 
-Only claim the app is installed after apply succeeds. If the request is just scaffolding, stop after the files and dependencies are created. Do not run broad validation unless requested. For integration tests, use the isolated test instance described in `../../references/develop-app/tests.md`.
+Only claim the app is installed after apply succeeds. Do not run broad validation unless requested. For integration tests, use the isolated test instance described in `../../references/develop-app/tests.md`.
 
 The template includes a main page, its layout and navigation item, and a health-check function. Remove the placeholder page with its layout and navigation if the app needs no UI. Extend the existing health check rather than declaring a second one.
 

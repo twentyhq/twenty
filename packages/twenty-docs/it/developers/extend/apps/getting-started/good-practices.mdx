@@ -1,11 +1,13 @@
 ---
-title: Buone pratiche
-description: Come sviluppare un'app che funzioni e si adatti bene a molti spazi di lavoro.
+title: Scala tra workspace
+description: Diffondi richieste di lavoro e batch ricorrenti per rimanere entro i limiti condivisi da tutte le installazioni della tua app.
 ---
 
 import { PageBanner } from "/snippets/page-banner.mdx"
 
 ## Panoramica {#overview}
+
+Usa [Logic and performance](/it/developers/extend/apps/guides/logic-and-performance) per decidere quando eseguire il lavoro in linea, in batch o in coda. Quindi stimare quante richieste e lavori tutte le installazioni genereranno nel minuto più trafficato.
 
 L'API di Twenty accetta **500 richieste al minuto per registrazione dell'applicazione** per le richieste effettuate da un'app a proprio nome: esecuzioni senza una persona alle spalle (cron, webhook, hook di installazione) e client creati con `runAs: 'application'`. Il budget è condiviso da ogni spazio di lavoro che ha installato l'app e le richieste che lo superano vengono rifiutate con un `429`. Le richieste effettuate in qualità della persona che ha attivato un'esecuzione vengono invece conteggiate rispetto ai limiti di quella persona. Le pratiche riportate di seguito mantengono un'app entro tale budget man mano che aumenta il numero di installazioni, e entro i limiti dei servizi che chiama.
 

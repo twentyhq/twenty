@@ -5,6 +5,13 @@ import { type RecordGqlFieldsRelationWithArguments } from '../../types/RecordGql
 import { sortKeysDeeply } from '../sortKeysDeeply';
 
 const RESPONSE_KEY_HASH_LENGTH = 16;
+const RESPONSE_KEY_SEPARATOR = '_';
+const RESPONSE_KEY_SUFFIX = new RegExp(
+  `${RESPONSE_KEY_SEPARATOR}[0-9a-f]{${RESPONSE_KEY_HASH_LENGTH}}$`,
+);
+
+export const isRelationWithArgumentsResponseKey = (key: string) =>
+  RESPONSE_KEY_SUFFIX.test(key);
 
 // Derived from the whole entry, so the query and its readers agree on the key without sharing state, and two entries share a key only when they select the same thing
 export const computeRelationWithArgumentsResponseKey = ({
@@ -19,5 +26,5 @@ export const computeRelationWithArgumentsResponseKey = ({
     sha256(utf8ToBytes(serializedArgumentsAndSelection)),
   ).slice(0, RESPONSE_KEY_HASH_LENGTH);
 
-  return `${relationFieldName}_${hash}`;
+  return `${relationFieldName}${RESPONSE_KEY_SEPARATOR}${hash}`;
 };

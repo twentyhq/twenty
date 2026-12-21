@@ -36,7 +36,7 @@ export const useSidePanelAiChatThreadId = () => {
   }
 
   return sidePanelRecord?.objectNameSingular ===
-    StandardObjectNameSingular.AgentChatThread
+    StandardObjectNameSingular.InboxThread
     ? sidePanelRecord.objectRecordId
     : undefined;
 };

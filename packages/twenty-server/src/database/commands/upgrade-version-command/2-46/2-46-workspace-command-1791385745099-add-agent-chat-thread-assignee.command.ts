@@ -22,13 +22,13 @@ import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 
 const ASSIGNEE_FIELD_UNIVERSAL_IDENTIFIERS = [
-  STANDARD_OBJECTS.agentChatThread.fields.assignee.universalIdentifier,
-  STANDARD_OBJECTS.workspaceMember.fields.assignedAgentChatThreads
+  STANDARD_OBJECTS.inboxThread.fields.assignee.universalIdentifier,
+  STANDARD_OBJECTS.workspaceMember.fields.assignedInboxThreads
     .universalIdentifier,
 ];
 
 const ASSIGNEE_INDEX_UNIVERSAL_IDENTIFIERS = [
-  STANDARD_OBJECTS.agentChatThread.indexes.assigneeIndex.universalIdentifier,
+  STANDARD_OBJECTS.inboxThread.indexes.assigneeIndex.universalIdentifier,
 ];
 
 const ASSIGNEE_COMMAND_MENU_ITEM_NAMES = ['assignAiChat'] as const;
@@ -71,7 +71,7 @@ export class AddAgentChatThreadAssigneeCommand extends ProvisionedWorkspaceComma
     if (
       !isDefined(
         flatObjectMetadataMaps.byUniversalIdentifier[
-          STANDARD_OBJECTS.agentChatThread.universalIdentifier
+          STANDARD_OBJECTS.inboxThread.universalIdentifier
         ],
       )
     ) {
@@ -139,11 +139,11 @@ export class AddAgentChatThreadAssigneeCommand extends ProvisionedWorkspaceComma
     // again for them first
     const threadObject =
       flatObjectMetadataMaps.byUniversalIdentifier[
-        STANDARD_OBJECTS.agentChatThread.universalIdentifier
+        STANDARD_OBJECTS.inboxThread.universalIdentifier
       ];
     const participantObject =
       flatObjectMetadataMaps.byUniversalIdentifier[
-        STANDARD_OBJECTS.agentChatThreadParticipant.universalIdentifier
+        STANDARD_OBJECTS.inboxThreadParticipant.universalIdentifier
       ];
 
     if (

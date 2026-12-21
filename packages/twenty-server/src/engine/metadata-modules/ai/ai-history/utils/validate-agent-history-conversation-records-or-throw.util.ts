@@ -1,7 +1,7 @@
 import { isArray, isNull, isString } from '@sniptt/guards';
 import { type ObjectLiteral } from 'typeorm';
 
-import { throwAgentChatThreadNotFound } from 'src/engine/metadata-modules/ai/ai-chat/utils/throw-agent-chat-thread-not-found.util';
+import { throwInboxThreadNotFound } from 'src/engine/metadata-modules/ai/ai-chat/utils/throw-inbox-thread-not-found.util';
 import { type AgentHistoryObjectName } from 'src/engine/metadata-modules/ai/ai-history/types/agent-history-object-name.type';
 
 export const validateAgentHistoryConversationRecordsOrThrow = ({
@@ -20,18 +20,17 @@ export const validateAgentHistoryConversationRecordsOrThrow = ({
   const normalizedThreadId = threadId?.toLowerCase() ?? null;
 
   for (const record of records) {
-    if (name === 'agentMessagePart') {
+    if (name === 'inboxMessagePart') {
       if (
         !isString(record.messageId) ||
         !writtenMessageIds.has(record.messageId.toLowerCase())
       ) {
-        return throwAgentChatThreadNotFound();
+        return throwInboxThreadNotFound();
       }
       continue;
     }
 
-    const recordThreadId =
-      name === 'agentChatThread' ? record.id : record.threadId;
+    const recordThreadId = name === 'inboxThread' ? record.id : record.threadId;
 
     const normalizedRecordThreadId = isString(recordThreadId)
       ? recordThreadId.toLowerCase()
@@ -40,7 +39,7 @@ export const validateAgentHistoryConversationRecordsOrThrow = ({
     const isUnscopedRecord = isNull(threadId) && name !== 'agentTurn';
 
     if (normalizedRecordThreadId !== normalizedThreadId || isUnscopedRecord) {
-      return throwAgentChatThreadNotFound();
+      return throwInboxThreadNotFound();
     }
   }
 };

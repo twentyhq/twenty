@@ -31,6 +31,7 @@ export const signUpInWorkspaceOperationFactory = ({
         loginToken {
           token
         }
+        isEmailVerified
         workspace {
           id
           workspaceUrls {

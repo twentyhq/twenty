@@ -46,6 +46,7 @@ import { UserEntity } from 'src/engine/core-modules/user/user.entity';
 import { UserExceptionCode } from 'src/engine/core-modules/user/user.exception';
 import { userValidator } from 'src/engine/core-modules/user/user.validate';
 import { WorkspaceService } from 'src/engine/core-modules/workspace/services/workspace.service';
+import { AuthProviderEnum } from 'src/engine/core-modules/workspace/types/workspace.type';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import {
   PermissionsException,
@@ -53,7 +54,7 @@ import {
   PermissionsExceptionMessage,
 } from 'src/engine/permissions/permissions.exception';
 import { InboxChannelThreadDetachService } from 'src/engine/metadata-modules/ai/ai-history/services/inbox-channel-thread-detach.service';
-import { AgentChatThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-chat-thread.workspace-entity';
+import { InboxThreadWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/inbox-thread.workspace-entity';
 import { AgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/agent-history-repository';
 import { InjectAgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/inject-agent-history-repository.decorator';
 import { RoleAssignmentWriteService } from 'src/engine/permissions/role-assignment/role-assignment-write.service';
@@ -85,8 +86,8 @@ export class UserService {
     private readonly twentyConfigService: TwentyConfigService,
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly eventLogEmitterService: EventLogEmitterService,
-    @InjectAgentHistoryRepository('agentChatThread')
-    private readonly agentChatThreadRepository: AgentHistoryRepository<AgentChatThreadWorkspaceEntity>,
+    @InjectAgentHistoryRepository('inboxThread')
+    private readonly inboxThreadRepository: AgentHistoryRepository<InboxThreadWorkspaceEntity>,
     private readonly settingPermissionsService: SettingPermissionsService,
     private readonly inboxChannelThreadDetachService: InboxChannelThreadDetachService,
   ) {}
@@ -267,7 +268,38 @@ export class UserService {
     }, authContext);
   }
 
-  async deleteUser(userId: string) {
+  // A workspace identity provider vouches for that workspace only, not for the user's other workspaces
+  async canDeleteUserWithAuthProvider({
+    userId,
+    authProvider,
+  }: {
+    userId: string;
+    authProvider: AuthProviderEnum | undefined;
+  }): Promise<boolean> {
+    if (authProvider !== AuthProviderEnum.SSO) {
+      return true;
+    }
+
+    return (await this.userWorkspaceService.countUserWorkspaces(userId)) <= 1;
+  }
+
+  async deleteUser({
+    userId,
+    authProvider,
+  }: {
+    userId: string;
+    authProvider: AuthProviderEnum | undefined;
+  }) {
+    if (!(await this.canDeleteUserWithAuthProvider({ userId, authProvider }))) {
+      throw new AuthException(
+        'User deletion through SSO is available only for users with a single workspace',
+        AuthExceptionCode.FORBIDDEN_EXCEPTION,
+        {
+          userFriendlyMessage: msg`Your account belongs to other workspaces. Leave this workspace instead, or sign in with another method to delete your account.`,
+        },
+      );
+    }
+
     const user = await this.userRepository.findOne({
       where: {
         id: userId,
@@ -498,7 +530,7 @@ export class UserService {
     ]);
 
     // After the membership is gone, so a failed removal keeps the history and threads created meanwhile are cleaned.
-    await this.agentChatThreadRepository.delete(workspaceId, {
+    await this.inboxThreadRepository.delete(workspaceId, {
       workspaceMemberId: workspaceMember.id,
     });
   }
@@ -562,6 +594,15 @@ export class UserService {
     assertIsDefinedOrThrow(user, error);
 
     return user;
+  }
+
+  async clearPasswordAndMarkEmailAsVerified(userId: string): Promise<void> {
+    await this.userRepository.update(userId, {
+      passwordHash: () => 'NULL',
+      isEmailVerified: true,
+    });
+
+    await this.coreEntityCacheService.invalidate('user', userId);
   }
 
   async markEmailAsVerified(userId: string, queryRunner?: QueryRunner) {

@@ -1,8 +1,5 @@
 import { isDefined } from 'twenty-shared/utils';
-import {
-  type AgentChatThreadInboxStatus,
-  getAgentChatThreadInboxStatus,
-} from 'twenty-shared/ai';
+import { type InboxThreadStatus, getInboxThreadStatus } from 'twenty-shared/ai';
 
 import { aiChatThreadParticipantsState } from '@/ai-chat/threads/states/aiChatThreadParticipantsState';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
@@ -12,7 +9,7 @@ import { createAtomFamilySelector } from '@/ui/utilities/state/jotai/utils/creat
 import { isDeeplyEqual } from '~/utils/isDeeplyEqual';
 
 export const aiChatThreadInboxStatusFamilySelector = createAtomFamilySelector<
-  AgentChatThreadInboxStatus,
+  InboxThreadStatus,
   string
 >({
   key: 'aiChatThreadInboxStatusFamilySelector',
@@ -23,7 +20,7 @@ export const aiChatThreadInboxStatusFamilySelector = createAtomFamilySelector<
       const visit = get(aiChatThreadViewVisitFamilyState, { threadId });
       const thread = get(aiChatThreadRecordFamilySelector, threadId);
       const currentWorkspaceMemberId = get(currentWorkspaceMemberState)?.id;
-      const status = getAgentChatThreadInboxStatus({
+      const status = getInboxThreadStatus({
         lastActivityAt: thread?.lastActivityAt,
         participant: participants.rowsByThreadId[threadId],
       });

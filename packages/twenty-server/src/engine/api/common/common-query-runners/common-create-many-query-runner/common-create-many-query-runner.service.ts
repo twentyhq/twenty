@@ -3,11 +3,12 @@ import { Injectable } from '@nestjs/common';
 import { msg } from '@lingui/core/macro';
 import { QUERY_MAX_RECORDS } from 'twenty-shared/constants';
 import { ObjectRecord } from 'twenty-shared/types';
-import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
+import { isDefined, isEmptyObject, isNonEmptyArray } from 'twenty-shared/utils';
 import { Brackets, In, InsertResult, ObjectLiteral } from 'typeorm';
 
 import { ID_ONLY_SELECTED_FIELDS } from 'src/engine/api/common/constants/id-only-selected-fields.constant';
 import { CommonRecordQueryRunnerService } from 'src/engine/api/common/common-query-runners/common-record-query-runner.service';
+import { getRecordQueryBatchKind } from 'src/engine/api/common/common-query-runners/metrics/get-record-query-batch-kind.util';
 import { type ConflictingFieldGroup } from 'src/engine/api/common/common-query-runners/common-create-many-query-runner/types/conflicting-field-group.type';
 import { PartialObjectRecordWithId } from 'src/engine/api/common/common-query-runners/common-create-many-query-runner/types/partial-object-record-with-id.type';
 import { buildWhereConditions } from 'src/engine/api/common/common-query-runners/common-create-many-query-runner/utils/build-where-conditions.util';
@@ -20,7 +21,6 @@ import {
 import { STANDARD_ERROR_MESSAGE } from 'src/engine/constants/standard-error-message.constant';
 import { computeMaxFieldCountPerRecord } from 'src/engine/api/common/common-query-runners/utils/compute-max-field-count-per-record.util';
 import { CommonBaseQueryRunnerContext } from 'src/engine/api/common/types/common-base-query-runner-context.type';
-import { type CommonRelationsAggregatedValues } from 'src/engine/api/common/types/common-aggregated-values.type';
 import { type CommonQueryRunResult } from 'src/engine/api/common/types/common-query-result.type';
 import { CommonExtendedQueryRunnerContext } from 'src/engine/api/common/types/common-extended-query-runner-context.type';
 import {
@@ -30,12 +30,10 @@ import {
   CreateManyQueryArgs,
 } from 'src/engine/api/common/types/common-query-args.type';
 import { CommonSelectedFieldsResult } from 'src/engine/api/common/types/common-selected-fields-result.type';
-import { type NestedRelationsReadPathOptions } from 'src/engine/api/common/types/nested-relations-read-path-options.type';
 import { buildColumnsToReturn } from 'src/engine/api/common/utils/build-columns-to-return';
 import { buildColumnsToSelect } from 'src/engine/api/common/utils/build-columns-to-select';
 import { assertIsValidUuid } from 'src/engine/api/graphql/workspace-query-runner/utils/assert-is-valid-uuid.util';
 import { getAllSelectableColumnNames } from 'src/engine/api/utils/get-all-selectable-column-names.util';
-import { WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { RecordPositionService } from 'src/engine/core-modules/record-position/services/record-position.service';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
@@ -124,6 +122,7 @@ export class CommonCreateManyQueryRunnerService extends CommonRecordQueryRunnerS
       flatObjectMetadataMaps,
       flatFieldMetadataMaps,
       flatIndexMaps,
+      measureQueryPhase,
     } = queryRunnerContext;
 
     if (!isDefined(flatIndexMaps)) {
@@ -134,33 +133,54 @@ export class CommonCreateManyQueryRunnerService extends CommonRecordQueryRunnerS
       );
     }
 
-    const objectRecords = await this.insertOrUpsertRecords({
-      repository,
-      flatObjectMetadata,
-      flatObjectMetadataMaps,
-      flatFieldMetadataMaps,
-      flatIndexMaps,
-      args,
-      workspaceId: authContext.workspace.id,
-      queryRunnerContext,
+    const kind = getRecordQueryBatchKind(args.data.length);
+
+    const objectRecords = await measureQueryPhase({
+      phase: args.upsert ? 'upsert' : 'insert',
+      kind,
+      run: () =>
+        this.insertOrUpsertRecords({
+          repository,
+          flatObjectMetadata,
+          flatObjectMetadataMaps,
+          flatFieldMetadataMaps,
+          flatIndexMaps,
+          args,
+          workspaceId: authContext.workspace.id,
+          queryRunnerContext,
+        }),
     });
 
-    const upsertedRecords = await this.fetchUpsertedRecords({
-      objectRecords,
-      flatObjectMetadata,
-      flatObjectMetadataMaps,
-      flatFieldMetadataMaps,
-      repository,
-      selectedFieldsResult: args.selectedFieldsResult,
+    const upsertedRecords = await measureQueryPhase({
+      phase: 'readback',
+      kind,
+      run: () =>
+        this.fetchUpsertedRecords({
+          objectRecords,
+          flatObjectMetadata,
+          flatObjectMetadataMaps,
+          flatFieldMetadataMaps,
+          repository,
+          selectedFieldsResult: args.selectedFieldsResult,
+        }),
     });
 
-    const relationAggregatedValues = await this.processNestedRelations({
-      records: upsertedRecords,
-      selection: args.selectedFieldsResult,
-      queryRunnerContext,
-      limit: QUERY_MAX_RECORDS,
-      repository,
-    });
+    const relationAggregatedValues = isEmptyObject(
+      args.selectedFieldsResult.relations,
+    )
+      ? {}
+      : await measureQueryPhase({
+          phase: 'relations',
+          kind,
+          run: () =>
+            this.processNestedRelations({
+              records: upsertedRecords,
+              selection: args.selectedFieldsResult,
+              queryRunnerContext,
+              limit: QUERY_MAX_RECORDS,
+              repository,
+            }),
+        });
 
     return { result: upsertedRecords, relationAggregatedValues };
   }

@@ -72,7 +72,12 @@ Deschideți cu o propunere de valoare și o captură de ecran, listați funcții
 
 ## Verifică înainte de livrare {#check-before-you-ship}
 
-Rulează aceleași porți CI face:
+Utilizați [lista de calitate a aplicației](/ro/developers/extend/apps/guides/checklist).
+Pentru această aplicație, încercați un spațiu de lucru fără șabloane, schimbați între documente,
+și verificați dacă o cerere eșuată păstrează șablonul selectat. Verificați care documente
+pot fi deschise oricui cu un link.
+
+Executați verificările aplicației și previzualizați modificările.
 
 ```bash filename="Terminal"
 yarn lint          # oxlint
@@ -96,12 +101,11 @@ twenty app publish
 twenty app publish --private -r <remote>
 ```
 
-`douăzeci de aplicații publish` construiește și publică în npm în mod implicit; `--private` încarcă în schimb o tarball
-într-un registru privat de douăzeci de servere. Pentru a întinde o aplicație publicată
-într-o piață de instanță, așteptați sincronizarea catalogului de piață al serverului.
-
-Detalii complete şi lista de verificare a versiunii:
-[Publishing](/ro/developers/extend/apps/operations/publishing).
+`douăzeci de aplicații de public` construiește și publică în npm în mod implicit. Folosește `--private` pentru a
+încărca o arhivă tar în registrul privat al unui server Twenty. O versiune npm are nevoie
+atât de [sincronizarea catalogului](/ro/developers/extend/apps/operations/publishing), cât și de
+[revizuirea marketplace-ului](/ro/developers/extend/apps/operations/marketplace-review)
+înainte de a apărea ca aplicație listată.
 
 ## Ai construit o aplicație 🎉 {#you-built-an-app-}
 

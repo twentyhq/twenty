@@ -15,6 +15,7 @@ Workflows created at runtime go through the core workflow API (`createCoreWorkfl
 - The workflow and each step need a stable `universalIdentifier`. The trigger's is optional.
 - `nextStepIds` wires the graph: the trigger points to the first steps, each step to the steps after it.
 - Trigger types: `MANUAL`, `CRON`, `DATABASE_EVENT`, `WEBHOOK`, `APP_EVENT`. `APP_EVENT` takes `settings: { eventUniversalIdentifier }` and only accepts an event the app declares (see `logic.md`); it needs twenty-sdk 2.70.0 or later and `"engines": { "twenty": ">=2.70.0" }`. Its `settings` also take an optional `filter` (`{ stepFilterGroups, stepFilters }`, the shape a `DATABASE_EVENT` trigger uses) on `{{trigger.properties.<name>}}`: an occurrence that does not match starts no run. Shipping a `filter` needs 2.72.0 or later on both, since older servers refuse the unknown setting. A workflow the app ships receives every occurrence of its own events; a workspace workflow on an event with a `connection` property is bound to one account picked in the builder (`settings.connectedAccountId`, not settable from the SDK).
+- Every filter condition, in a trigger `filter` or an `IF_ELSE` or `FILTER` step, reads its `stepOutputKey` from a variable: `{{trigger.properties.after.<field>}}` on a `DATABASE_EVENT` (`{{trigger.properties.before.<field>}}` on `deleted` and `destroyed`), `{{trigger.properties.<name>}}` on an `APP_EVENT`, `{{<step universalIdentifier>.<path>}}` for a step's output. A bare name is compared as that literal text, so `defineWorkflow` rejects it.
 - Reference objects, fields, logic functions and agents by universal identifier, never by name or id.
 - Triggers take optional `name`, `position` and `outputSchema`; steps take optional `position` and `outputSchema`. They only shape the builder view. Omit them to get the derived defaults.
 - `position: null` means no position. `outputSchema: {}` means an empty schema; omit `outputSchema` to derive it.
@@ -46,6 +47,7 @@ Workflows created at runtime go through the core workflow API (`createCoreWorkfl
 
 - `SEND_CHAT_MESSAGE` posts `title` and `text` to the inbox of `workspaceMemberId`, optionally with a `toolCall` the member approves before the run goes on, and an optional `conversation`.
 - Member ids only exist in one workspace: in app code, pass a variable such as `{{trigger.properties.after.assigneeId}}`.
+- `assigneeWorkspaceMemberId` (optional, a member id or variable) assigns the conversation while it has no assignee, as on `sendInboxMessage` (see `logic.md`). An assignee who cannot reply (no AI permission) fails the step without writing anything.
 - Member mentions in `text`, such as those in a note body passed as `{{trigger.properties.after.bodyV2.markdown}}`, notify those members, as in `sendInboxMessage` (see `logic.md`).
 
 ## Manual Record Trigger

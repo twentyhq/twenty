@@ -12,4 +12,10 @@ export class PageLayoutFilterBindingDTO {
 
   @Field(() => UUIDScalarType)
   fieldMetadataId: string;
+
+  @Field(() => UUIDScalarType, { nullable: true })
+  relationTargetFieldMetadataId: string | null;
+
+  @Field(() => String, { nullable: true })
+  subFieldName: string | null;
 }

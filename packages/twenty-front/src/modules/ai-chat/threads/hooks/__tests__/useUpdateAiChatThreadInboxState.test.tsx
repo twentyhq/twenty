@@ -3,7 +3,6 @@ import { createStore, Provider } from 'jotai';
 import { type ReactNode } from 'react';
 
 import { useUpdateAiChatThreadInboxState } from '@/ai-chat/threads/hooks/useUpdateAiChatThreadInboxState';
-import { aiChatReopenedThreadActivityState } from '@/ai-chat/threads/states/aiChatReopenedThreadActivityState';
 import { aiChatThreadParticipantsState } from '@/ai-chat/threads/states/aiChatThreadParticipantsState';
 import { aiChatThreadViewVisitFamilyState } from '@/ai-chat/states/view/aiChatThreadViewVisitFamilyState';
 import { recordStoreFamilyState } from '@/object-record/record-store/states/recordStoreFamilyState';
@@ -38,11 +37,19 @@ jest.mock('twenty-ui/components/feedback', () => ({
   useToast: () => ({ enqueueToast }),
 }));
 
+const buildAcceptedResponse = (writtenThreadIds: string[]) => ({
+  data: {
+    updateAgentChatThreadInboxState: writtenThreadIds.map((threadId) => ({
+      threadId,
+    })),
+  },
+});
+
 const renderUpdateInboxState = () => {
   const store = createStore();
 
   store.set(recordStoreFamilyState.atomFamily(THREAD_ID), {
-    __typename: 'AgentChatThread',
+    __typename: 'InboxThread',
     id: THREAD_ID,
     lastActivityAt: LAST_ACTIVITY_AT,
   } as never);
@@ -90,7 +97,9 @@ describe('useUpdateAiChatThreadInboxState', () => {
   });
 
   it('archives every selected thread in one request the server accepted', async () => {
-    mutate.mockResolvedValue({ data: {} });
+    mutate.mockResolvedValue(
+      buildAcceptedResponse([THREAD_ID, OTHER_THREAD_ID]),
+    );
     const { result, store } = renderUpdateInboxState();
 
     await act(async () => {
@@ -114,21 +123,48 @@ describe('useUpdateAiChatThreadInboxState', () => {
     expect(mutate).toHaveBeenCalledTimes(1);
   });
 
-  it('remembers the activity of each thread the member reopens', async () => {
-    mutate.mockResolvedValue({ data: {} });
+  it('puts back the member state of a thread the server skipped', async () => {
+    mutate.mockResolvedValue(buildAcceptedResponse([OTHER_THREAD_ID]));
     const { result, store } = renderUpdateInboxState();
+
+    store.set(aiChatThreadParticipantsState.atom, {
+      isLoaded: true,
+      rowsByThreadId: { [THREAD_ID]: READ_PARTICIPANT },
+    });
 
     await act(async () => {
       await result.current.updateAiChatThreadInboxState({
         threadIds: [THREAD_ID, OTHER_THREAD_ID],
-        action: AgentChatInboxAction.MOVE_TO_INBOX,
+        action: AgentChatInboxAction.UNSUBSCRIBE,
       });
     });
 
-    expect(store.get(aiChatReopenedThreadActivityState.atom)).toEqual({
-      [THREAD_ID]: LAST_ACTIVITY_AT,
-      [OTHER_THREAD_ID]: null,
+    const participants = store.get(
+      aiChatThreadParticipantsState.atom,
+    ).rowsByThreadId;
+
+    expect(participants[THREAD_ID]).toEqual(READ_PARTICIPANT);
+    expect(participants[OTHER_THREAD_ID]?.isSubscribed).toBe(false);
+    expect(enqueueToast).not.toHaveBeenCalled();
+  });
+
+  it('reports a missing mutation result and restores the optimistic participant', async () => {
+    mutate.mockResolvedValue({ data: undefined });
+    const { result, store } = renderUpdateInboxState();
+
+    await act(async () => {
+      await result.current.updateAiChatThreadInboxState({
+        threadIds: [THREAD_ID],
+        action: AgentChatInboxAction.SUBSCRIBE,
+      });
     });
+
+    expect(enqueueToast).toHaveBeenCalledWith(
+      expect.objectContaining({ status: 'error' }),
+    );
+    expect(
+      store.get(aiChatThreadParticipantsState.atom).rowsByThreadId[THREAD_ID],
+    ).toBeUndefined();
   });
 
   it('puts the member state back and reports a refused snooze', async () => {

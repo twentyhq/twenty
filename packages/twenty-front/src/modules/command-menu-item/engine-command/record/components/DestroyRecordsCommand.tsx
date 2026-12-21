@@ -90,8 +90,7 @@ export const DestroyRecordsCommand = () => {
     if (
       !isSingleRecord ||
       isInSidePanel ||
-      objectMetadataItem.nameSingular ===
-        StandardObjectNameSingular.AgentChatThread
+      objectMetadataItem.nameSingular === StandardObjectNameSingular.InboxThread
     ) {
       return;
     }

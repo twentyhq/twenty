@@ -11,6 +11,8 @@ import { SPLIT_VIEW_LIST_PANE_WIDTH_CSS_VARIABLE } from '@/pane-page/constants/S
 import { type PanePosition } from '@/pane-page/types/PanePosition';
 import { setFocusedPanePosition } from '@/pane-page/utils/setFocusedPanePosition';
 
+import '@/pane-page/components/pane-transitions.css';
+
 const StyledPane = styled.div`
   display: flex;
   flex: 1 1 0;
@@ -23,6 +25,26 @@ const StyledPane = styled.div`
         ${SPLIT_VIEW_LIST_PANE_WIDTH_CSS_VARIABLE},
         ${SPLIT_VIEW_LIST_PANE_WIDTH_CONSTRAINTS.default}px
       );
+  }
+
+  :root:active-view-transition-type(split-view) &[data-pane-position='first'] {
+    view-transition-class: split-pane first-pane;
+    view-transition-name: first-pane;
+  }
+
+  :root:active-view-transition-type(split-view) &[data-pane-position='second'] {
+    view-transition-class: split-pane second-pane;
+    view-transition-name: second-pane;
+  }
+
+  :root:active-view-transition-type(promote-second-pane)
+    &[data-pane-position='first'] {
+    view-transition-name: second-pane;
+  }
+
+  :root:active-view-transition-type(promote-second-pane)
+    &[data-pane-position='second'] {
+    view-transition-name: incoming-pane;
   }
 
   @media print {
@@ -58,6 +80,7 @@ export const Pane = ({
     >
       <PaneNavigatorProvider panePosition={panePosition}>
         <StyledPane
+          data-pane-position={panePosition}
           data-has-list-pane-width={hasListPaneWidth}
           onPointerDownCapture={focusPane}
           onFocusCapture={focusPane}

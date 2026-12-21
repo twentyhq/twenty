@@ -255,27 +255,46 @@ describe('getScopedRelationAliases', () => {
     expect(ctoAlias.responseKey).not.toBe(allPeopleAlias.responseKey);
   });
 
-  it('selects the aggregate of a summary and the id of one related record only', () => {
-    const [{ relationWithArguments, summary }] = getAliases({
-      recordFields: [
-        getPeopleColumn({
-          relationScope: {
-            ...CTO_RELATION_SCOPE,
-            sorts: [],
-            limit: null,
-            aggregateOperation: AggregateOperations.COUNT,
-          },
-        }),
-      ],
-    });
+  it.each([
+    {
+      aggregateOperation: AggregateOperations.COUNT,
+      aggregateGqlFieldName: 'totalCount',
+    },
+    {
+      aggregateOperation: AggregateOperations.MIN,
+      aggregateGqlFieldName: 'minCreatedAt',
+      relationTargetFieldMetadataId: createdAtField.id,
+    },
+  ])(
+    'selects only $aggregateGqlFieldName for a filtered summary',
+    ({
+      aggregateOperation,
+      aggregateGqlFieldName,
+      relationTargetFieldMetadataId,
+    }) => {
+      const [{ relationWithArguments }] = getAliases({
+        recordFields: [
+          getPeopleColumn({
+            relationScope: {
+              ...CTO_RELATION_SCOPE,
+              sorts: [],
+              limit: null,
+              aggregateOperation,
+            },
+            relationTargetFieldMetadataId,
+          }),
+        ],
+      });
 
-    expect(summary?.aggregateGqlFieldName).toBe('totalCount');
-    expect(relationWithArguments).toMatchObject({
-      first: 1,
-      aggregateGqlFieldNames: ['totalCount'],
-      recordGqlFields: { id: true },
-    });
-  });
+      expect(relationWithArguments).toEqual({
+        relationFieldName: 'people',
+        filter: CTO_RELATION_WITH_ARGUMENTS.filter,
+        first: 1,
+        aggregateGqlFieldNames: [aggregateGqlFieldName],
+        recordGqlFields: {},
+      });
+    },
+  );
 
   it('restricts a summary of a field the user cannot read', () => {
     const [{ isRestricted, summary }] = getAliases({

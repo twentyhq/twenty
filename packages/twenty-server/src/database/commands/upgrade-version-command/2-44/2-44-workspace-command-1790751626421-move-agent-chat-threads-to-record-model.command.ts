@@ -63,7 +63,7 @@ export class MoveAgentChatThreadsToRecordModelCommand extends ProvisionedWorkspa
     if (
       !isDefined(
         flatObjectMetadataMaps.byUniversalIdentifier[
-          STANDARD_OBJECTS.agentChatThread.universalIdentifier
+          STANDARD_OBJECTS.inboxThread.universalIdentifier
         ],
       )
     ) {
@@ -88,7 +88,7 @@ export class MoveAgentChatThreadsToRecordModelCommand extends ProvisionedWorkspa
     const archivedAtFieldFilter = `"workspaceId" = $1 AND "universalIdentifier" = $2`;
     const archivedAtFieldParameters = [
       workspaceId,
-      STANDARD_OBJECTS.agentChatThread.fields.archivedAt.universalIdentifier,
+      STANDARD_OBJECTS.inboxThread.fields.archivedAt.universalIdentifier,
     ];
     const [archivedAtField] = await this.coreDataSource.query<
       { writability: MetadataWritability }[]

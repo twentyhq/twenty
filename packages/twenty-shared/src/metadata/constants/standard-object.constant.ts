@@ -34,7 +34,7 @@ export const STANDARD_OBJECTS = {
       dashboardIdIndex: {
         universalIdentifier: 'c10eba2d-ff1a-4eab-9285-50481c12a003',
       },
-      agentChatThreadIdIndex: {
+      inboxThreadIdIndex: {
         universalIdentifier: '69857371-6ff9-48fa-a9de-db4f71593431',
       },
       messageIdIndex: {
@@ -1526,9 +1526,9 @@ export const STANDARD_OBJECTS = {
       }),
     },
   },
-  agentChatThread: {
-    universalIdentifier: STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.agentChatThread,
-    fields: STANDARD_OBJECT_FIELDS.agentChatThread,
+  inboxThread: {
+    universalIdentifier: STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.inboxThread,
+    fields: STANDARD_OBJECT_FIELDS.inboxThread,
     indexes: {
       directMessagePairUniqueIndex: {
         universalIdentifier: '365c5b24-cd52-4ebc-98d2-23c5684216d5',
@@ -1666,6 +1666,39 @@ export const STANDARD_OBJECTS = {
           },
         },
       },
+      unassigned: {
+        universalIdentifier: 'a3c7fc26-5626-484d-b681-dab5e49ef38f',
+        viewFields: {
+          title: {
+            universalIdentifier: '29f845ce-4fa1-411f-9160-fcbd98d09cd3',
+          },
+          channelId: {
+            universalIdentifier: '988220d9-56d3-439b-a4bf-9b8860f89cf5',
+          },
+          lastMessageSenderWorkspaceMemberId: {
+            universalIdentifier: '7279251c-ca6f-4976-8413-1ef8a7fd1e48',
+          },
+          lastMessageText: {
+            universalIdentifier: '86389e6e-ca76-4c91-9767-dacecd5c098a',
+          },
+          assignee: {
+            universalIdentifier: '01ba7afa-aa13-4203-9625-974d3abae74c',
+          },
+          createdAt: {
+            universalIdentifier: '14c39350-d383-4748-9860-e252bf2a834d',
+          },
+        },
+        viewFilters: {
+          assigneeIsEmpty: {
+            universalIdentifier: 'f10a5f4b-06ca-41e0-b2b1-617f62386d3b',
+          },
+        },
+        viewSorts: {
+          lastActivityAtDescending: {
+            universalIdentifier: '379db5a1-7077-4c0f-aeb9-3c400d2c5d1e',
+          },
+        },
+      },
       snoozed: {
         universalIdentifier: '31e8f41f-53ed-4dfd-aaa7-6d0d5dd2d56d',
         viewFields: {
@@ -1724,10 +1757,10 @@ export const STANDARD_OBJECTS = {
       },
     },
   },
-  agentChatThreadParticipant: {
+  inboxThreadParticipant: {
     universalIdentifier:
-      STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.agentChatThreadParticipant,
-    fields: STANDARD_OBJECT_FIELDS.agentChatThreadParticipant,
+      STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.inboxThreadParticipant,
+    fields: STANDARD_OBJECT_FIELDS.inboxThreadParticipant,
     indexes: {
       threadWorkspaceMemberUniqueIndex: {
         universalIdentifier: 'e5bbe244-cf74-49a3-938a-e6fff7a8710b',
@@ -1737,15 +1770,14 @@ export const STANDARD_OBJECTS = {
       },
     },
   },
-  agentChatThreadTarget: {
+  inboxThreadTarget: {
     universalIdentifier:
-      STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.agentChatThreadTarget,
-    fields: STANDARD_OBJECT_FIELDS.agentChatThreadTarget,
+      STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.inboxThreadTarget,
+    fields: STANDARD_OBJECT_FIELDS.inboxThreadTarget,
     morphIds: {
       targetMorphId: {
         morphId:
-          STANDARD_OBJECT_FIELDS.agentChatThreadTarget.target
-            .universalIdentifier,
+          STANDARD_OBJECT_FIELDS.inboxThreadTarget.target.universalIdentifier,
       },
     },
     indexes: {
@@ -1788,9 +1820,9 @@ export const STANDARD_OBJECTS = {
       },
     },
   },
-  agentMessage: {
-    universalIdentifier: STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.agentMessage,
-    fields: STANDARD_OBJECT_FIELDS.agentMessage,
+  inboxMessage: {
+    universalIdentifier: STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.inboxMessage,
+    fields: STANDARD_OBJECT_FIELDS.inboxMessage,
     indexes: {
       agentIndex: {
         universalIdentifier: '465b20e1-d4cd-4d80-a85b-78bd1f0e70ad',
@@ -1806,10 +1838,10 @@ export const STANDARD_OBJECTS = {
       },
     },
   },
-  agentMessageReaction: {
+  inboxMessageReaction: {
     universalIdentifier:
-      STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.agentMessageReaction,
-    fields: STANDARD_OBJECT_FIELDS.agentMessageReaction,
+      STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.inboxMessageReaction,
+    fields: STANDARD_OBJECT_FIELDS.inboxMessageReaction,
     indexes: {
       messageWorkspaceMemberEmojiUniqueIndex: {
         universalIdentifier: '4089a239-e2d0-4e3e-83e8-e9b555a8a31d',
@@ -1819,9 +1851,9 @@ export const STANDARD_OBJECTS = {
       },
     },
   },
-  agentMessagePart: {
-    universalIdentifier: STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.agentMessagePart,
-    fields: STANDARD_OBJECT_FIELDS.agentMessagePart,
+  inboxMessagePart: {
+    universalIdentifier: STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.inboxMessagePart,
+    fields: STANDARD_OBJECT_FIELDS.inboxMessagePart,
     indexes: {
       messageOrderIndex: {
         universalIdentifier: 'f5a08f6f-cf91-4996-9c21-2af64a17ca83',

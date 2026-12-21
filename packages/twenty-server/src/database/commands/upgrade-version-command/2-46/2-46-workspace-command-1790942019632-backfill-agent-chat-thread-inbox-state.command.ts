@@ -165,11 +165,11 @@ export class BackfillAgentChatThreadInboxStateCommand extends ProvisionedWorkspa
 
     const threadObject =
       flatObjectMetadataMaps.byUniversalIdentifier[
-        STANDARD_OBJECTS.agentChatThread.universalIdentifier
+        STANDARD_OBJECTS.inboxThread.universalIdentifier
       ];
     const participantObject =
       flatObjectMetadataMaps.byUniversalIdentifier[
-        STANDARD_OBJECTS.agentChatThreadParticipant.universalIdentifier
+        STANDARD_OBJECTS.inboxThreadParticipant.universalIdentifier
       ];
 
     if (!isDefined(threadObject) || !isDefined(participantObject)) {

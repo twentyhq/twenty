@@ -13,7 +13,10 @@ export const shouldDashboardDateFilterUseTime = ({
   fieldMetadataItemByIdMap,
 }: {
   filterValue: PageLayoutFilterDefaultValue;
-  bindings: Pick<PageLayoutFilterBinding, 'fieldMetadataId'>[];
+  bindings: Pick<
+    PageLayoutFilterBinding,
+    'fieldMetadataId' | 'relationTargetFieldMetadataId'
+  >[];
   fieldMetadataItemByIdMap: Map<string, Pick<FieldMetadataItem, 'type'>>;
 }) => {
   if (
@@ -24,9 +27,10 @@ export const shouldDashboardDateFilterUseTime = ({
   }
 
   const isBoundToDateTimeField = bindings.some(
-    ({ fieldMetadataId }) =>
-      fieldMetadataItemByIdMap.get(fieldMetadataId)?.type ===
-      FieldMetadataType.DATE_TIME,
+    ({ fieldMetadataId, relationTargetFieldMetadataId }) =>
+      fieldMetadataItemByIdMap.get(
+        relationTargetFieldMetadataId ?? fieldMetadataId,
+      )?.type === FieldMetadataType.DATE_TIME,
   );
 
   return (

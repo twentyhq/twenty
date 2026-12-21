@@ -3,6 +3,7 @@ import {
   deleteWorkspaceInvitationsByEmail,
   seedWorkspaceInvitation,
 } from 'test/integration/graphql/utils/seed-workspace-invitation.util';
+import { setEmailVerificationRequired } from 'test/integration/graphql/utils/set-email-verification-required.util';
 import { signUpInWorkspaceOperationFactory } from 'test/integration/graphql/utils/sign-up-in-workspace-operation-factory.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 
@@ -36,5 +37,26 @@ describe('signUpInWorkspace with an expired personal invitation (integration)', 
 
     expect(response.body.data?.signUpInWorkspace).toBeFalsy();
     expectOneNotInternalServerErrorSnapshot({ errors: response.body.errors });
+  });
+
+  it('denies access without the invitation token when email verification is required', async () => {
+    await setEmailVerificationRequired(true);
+
+    try {
+      const response = await makeMetadataApiRequest(
+        signUpInWorkspaceOperationFactory({
+          email,
+          workspaceId: SEED_APPLE_WORKSPACE_ID,
+        }),
+        undefined,
+      );
+
+      expect(response.body.data?.signUpInWorkspace).toBeFalsy();
+      expectOneNotInternalServerErrorSnapshot({
+        errors: response.body.errors,
+      });
+    } finally {
+      await setEmailVerificationRequired(false);
+    }
   });
 });

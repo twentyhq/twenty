@@ -10,6 +10,7 @@ import { TABLE_Z_INDEX } from '@/object-record/record-table/constants/TableZInde
 import { useRecordTableContextOrThrow } from '@/object-record/record-table/contexts/RecordTableContext';
 import { RecordTableAggregateFooterCell } from '@/object-record/record-table/record-table-footer/components/RecordTableAggregateFooterCell';
 import { RecordTableColumnAggregateFooterCellContext } from '@/object-record/record-table/record-table-footer/components/RecordTableColumnAggregateFooterCellContext';
+import { useAggregateRecordsForRecordTableFooter } from '@/object-record/record-table/record-table-footer/hooks/useAggregateRecordsForRecordTableFooter';
 import { themeCssVariables } from 'twenty-ui/theme';
 import { useIsMobile } from 'twenty-ui/utilities';
 
@@ -53,12 +54,26 @@ export const RecordTableAggregateFooter = ({
 }: {
   currentRecordGroupId?: string;
 }) => {
-  const { visibleRecordFields } = useRecordTableContextOrThrow();
   const isMobile = useIsMobile();
 
   if (isMobile) {
     return null;
   }
+
+  return (
+    <RecordTableAggregateFooterContent
+      currentRecordGroupId={currentRecordGroupId}
+    />
+  );
+};
+
+const RecordTableAggregateFooterContent = ({
+  currentRecordGroupId,
+}: {
+  currentRecordGroupId?: string;
+}) => {
+  const { visibleRecordFields } = useRecordTableContextOrThrow();
+  const { getColumnAggregate } = useAggregateRecordsForRecordTableFooter();
 
   return (
     <StyledAggregateFooterContainer>
@@ -70,6 +85,7 @@ export const RecordTableAggregateFooter = ({
             value={{
               viewFieldId: recordField.id || '',
               fieldMetadataId: recordField.fieldMetadataItemId,
+              aggregate: getColumnAggregate(recordField.id),
             }}
           >
             <RecordTableAggregateFooterCell

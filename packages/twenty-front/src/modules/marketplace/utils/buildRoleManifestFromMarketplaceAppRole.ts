@@ -10,6 +10,7 @@ export const buildRoleManifestFromMarketplaceAppRole = (
   icon: role.icon ?? undefined,
   canUpdateAllSettings: role.canUpdateAllSettings ?? undefined,
   canAccessAllTools: role.canAccessAllTools ?? undefined,
+  canAccessAllInboxChannels: role.canAccessAllInboxChannels ?? undefined,
   canReadAllObjectRecords: role.canReadAllObjectRecords ?? undefined,
   canUpdateAllObjectRecords: role.canUpdateAllObjectRecords ?? undefined,
   canSoftDeleteAllObjectRecords:

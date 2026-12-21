@@ -1,5 +1,5 @@
 import { objectMetadataItemFamilySelector } from '@/object-metadata/states/objectMetadataItemFamilySelector';
-import { useCalendarEventTargetRecordId } from '@/page-layout/widgets/call-recording/hooks/useCalendarEventTargetRecordId';
+import { useCallRecordingWidgetTarget } from '@/page-layout/widgets/call-recording/hooks/useCallRecordingWidgetTarget';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { indexViewIdFromObjectMetadataItemFamilySelector } from '@/views/states/selectors/indexViewIdFromObjectMetadataItemFamilySelector';
 import {
@@ -10,7 +10,7 @@ import {
 import { getAppPath, isDefined } from 'twenty-shared/utils';
 
 export const useCallRecordingsSeeAllHref = (): string | undefined => {
-  const calendarEventId = useCalendarEventTargetRecordId();
+  const callRecordingWidgetTarget = useCallRecordingWidgetTarget();
 
   const callRecordingObjectMetadataItem = useAtomFamilySelectorValue(
     objectMetadataItemFamilySelector,
@@ -26,7 +26,8 @@ export const useCallRecordingsSeeAllHref = (): string | undefined => {
   );
 
   if (
-    !isDefined(calendarEventId) ||
+    !isDefined(callRecordingWidgetTarget) ||
+    callRecordingWidgetTarget.targetKind === 'callRecording' ||
     !isDefined(callRecordingObjectMetadataItem)
   ) {
     return undefined;
@@ -39,9 +40,9 @@ export const useCallRecordingsSeeAllHref = (): string | undefined => {
     },
     {
       filter: {
-        calendarEvent: {
+        [callRecordingWidgetTarget.targetKind]: {
           [ViewFilterOperand.IS]: {
-            selectedRecordIds: [calendarEventId],
+            selectedRecordIds: [callRecordingWidgetTarget.recordId],
           },
         },
       },

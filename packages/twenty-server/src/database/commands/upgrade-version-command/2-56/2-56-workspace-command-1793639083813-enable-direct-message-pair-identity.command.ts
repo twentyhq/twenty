@@ -43,7 +43,7 @@ export class EnableDirectMessagePairIdentityCommand extends ProvisionedWorkspace
     );
     const pairIndex =
       flatIndexMaps.byUniversalIdentifier[
-        STANDARD_OBJECTS.agentChatThread.indexes.directMessagePairUniqueIndex
+        STANDARD_OBJECTS.inboxThread.indexes.directMessagePairUniqueIndex
           .universalIdentifier
       ];
 

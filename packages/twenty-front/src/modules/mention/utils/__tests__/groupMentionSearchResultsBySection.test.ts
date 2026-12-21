@@ -1,4 +1,4 @@
-import { AGENT_CHAT_ASSISTANT_MENTION_OBJECT_NAME_SINGULAR } from 'twenty-shared/ai';
+import { INBOX_ASSISTANT_MENTION_OBJECT_NAME_SINGULAR } from 'twenty-shared/ai';
 import { StandardObjectNameSingular } from 'twenty-shared/types';
 
 import type { MentionSearchResult } from '@/mention/types/MentionSearchResult';
@@ -36,10 +36,7 @@ describe('groupMentionSearchResultsBySection', () => {
     const items = [
       buildResult('Grace', StandardObjectNameSingular.WorkspaceMember),
       buildResult('Acme', StandardObjectNameSingular.Company),
-      buildResult(
-        'Assistant',
-        AGENT_CHAT_ASSISTANT_MENTION_OBJECT_NAME_SINGULAR,
-      ),
+      buildResult('Assistant', INBOX_ASSISTANT_MENTION_OBJECT_NAME_SINGULAR),
     ];
 
     expect(

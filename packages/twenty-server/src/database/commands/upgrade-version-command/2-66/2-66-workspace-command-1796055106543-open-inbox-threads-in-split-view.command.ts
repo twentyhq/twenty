@@ -37,7 +37,7 @@ export class OpenInboxThreadsInSplitViewCommand extends ProvisionedWorkspaceComm
 
     const inboxThreadFlatObjectMetadata =
       flatObjectMetadataMaps.byUniversalIdentifier[
-        STANDARD_OBJECTS.agentChatThread.universalIdentifier
+        STANDARD_OBJECTS.inboxThread.universalIdentifier
       ];
 
     if (

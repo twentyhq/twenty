@@ -56,7 +56,7 @@ export const CallRecordingSummaryBody = ({
       <CallRecordingWidgetEmptyStateDisplay
         animatedPlaceholderType="noCallRecording"
         title={t`No Call Recording`}
-        subTitle={t`No call recording exists for this calendar event yet.`}
+        subTitle={t`No call recording exists yet.`}
       />
     );
   }

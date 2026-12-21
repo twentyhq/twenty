@@ -7,6 +7,7 @@ import { themeCssVariables } from 'twenty-ui/theme';
 
 import { getFileType } from '@/activities/files/utils/getFileType';
 import { isImageFile } from '@/advanced-text-editor/utils/isImageFile';
+import { isUploadingNode } from '@/advanced-text-editor/utils/isUploadingNode';
 import { FileIcon } from '@/file/components/FileIcon';
 import { useLingui } from '@lingui/react/macro';
 
@@ -86,7 +87,7 @@ export const FileNodeView = ({
     updateAttributes({ url: uploadedFile.url, name: file.name });
   };
 
-  if (node.attrs.url.startsWith('blob:')) {
+  if (isUploadingNode(node)) {
     return (
       <NodeViewWrapper>
         <StyledFileLine contentEditable={false}>

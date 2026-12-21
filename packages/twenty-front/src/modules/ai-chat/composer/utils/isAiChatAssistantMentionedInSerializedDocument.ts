@@ -1,4 +1,4 @@
-import { AGENT_CHAT_ASSISTANT_MENTION_OBJECT_NAME_SINGULAR } from 'twenty-shared/ai';
+import { INBOX_ASSISTANT_MENTION_OBJECT_NAME_SINGULAR } from 'twenty-shared/ai';
 
 import { getAiChatMentionNodes } from '@/ai-chat/composer/utils/getAiChatMentionNodes';
 
@@ -8,5 +8,5 @@ export const isAiChatAssistantMentionedInSerializedDocument = (
   getAiChatMentionNodes(serializedDocument).some(
     ({ attrs: attributes }) =>
       attributes?.objectNameSingular ===
-      AGENT_CHAT_ASSISTANT_MENTION_OBJECT_NAME_SINGULAR,
+      INBOX_ASSISTANT_MENTION_OBJECT_NAME_SINGULAR,
   );

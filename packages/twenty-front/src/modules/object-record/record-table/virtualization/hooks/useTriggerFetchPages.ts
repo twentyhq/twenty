@@ -4,6 +4,7 @@ import { getContiguousIncrementalValues, isDefined } from 'twenty-shared/utils';
 import { useDebouncedCallback } from 'use-debounce';
 
 import { useLazyFindManyRecordsWithOffset } from '@/object-record/hooks/useLazyFindManyRecordsWithOffset';
+import { useRecordIndexContextOrThrow } from '@/object-record/record-index/contexts/RecordIndexContext';
 import { recordIndexRecordIdsByGroupComponentFamilyState } from '@/object-record/record-index/states/recordIndexRecordIdsByGroupComponentFamilyState';
 import { NO_RECORD_GROUP_FAMILY_KEY } from '@/object-record/record-index/states/selectors/recordIndexAllRecordIdsComponentSelector';
 import { useUpsertRecordsInStore } from '@/object-record/record-store/hooks/useUpsertRecordsInStore';
@@ -17,6 +18,7 @@ import { lowDetailsActivatedComponentState } from '@/object-record/record-table/
 import { numberOfPendingPageFetchesComponentState } from '@/object-record/record-table/virtualization/states/numberOfPendingPageFetchesComponentState';
 import { totalNumberOfRowsComponentState } from '@/object-record/record-table/virtualization/states/totalNumberOfRowsComponentState';
 import { getPagesWithUnloadedRows } from '@/object-record/record-table/virtualization/utils/getPagesWithUnloadedRows';
+import { getRecordTableFetchLimit } from '@/object-record/record-table/virtualization/utils/getRecordTableFetchLimit';
 import { getVirtualizationOverscanWindow } from '@/object-record/record-table/virtualization/utils/getVirtualizationOverscanWindow';
 import { useScrollWrapperHTMLElement } from '@/ui/utilities/scroll/hooks/useScrollWrapperHTMLElement';
 import { useAtomComponentFamilyStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentFamilyStateCallbackState';
@@ -27,6 +29,7 @@ const PAGING_FOR_UI_UPDATE = 10;
 const TIME_BETWEEN_TWO_REQUESTS = 25;
 
 export const useTriggerFetchPages = () => {
+  const { recordLimit } = useRecordIndexContextOrThrow();
   const { objectNameSingular, recordTableId } = useRecordTableContextOrThrow();
   const { getScrollWrapperElement } = useScrollWrapperHTMLElement();
   const store = useStore();
@@ -105,9 +108,17 @@ export const useTriggerFetchPages = () => {
       const startingRowIndexToFetch =
         firstPageToFetch * TABLE_VIRTUALIZATION_NUMBER_OF_RECORDS_PER_PAGE;
 
-      const numberOfRecordsToFetch =
-        (lastPageToFetch - firstPageToFetch + 1) *
-        TABLE_VIRTUALIZATION_NUMBER_OF_RECORDS_PER_PAGE;
+      const numberOfRecordsToFetch = getRecordTableFetchLimit({
+        recordLimit,
+        offset: startingRowIndexToFetch,
+        pageSize:
+          (lastPageToFetch - firstPageToFetch + 1) *
+          TABLE_VIRTUALIZATION_NUMBER_OF_RECORDS_PER_PAGE,
+      });
+
+      if (numberOfRecordsToFetch === 0) {
+        return;
+      }
 
       store.set(numberOfPendingPageFetchesCallbackState, (count) => count + 1);
 
@@ -161,6 +172,7 @@ export const useTriggerFetchPages = () => {
       lowDetailsActivatedCallbackState,
       numberOfPendingPageFetchesCallbackState,
       recordIdsByGroupCallbackState,
+      recordLimit,
       getScrollWrapperElement,
       store,
       totalNumberOfRowsCallbackState,

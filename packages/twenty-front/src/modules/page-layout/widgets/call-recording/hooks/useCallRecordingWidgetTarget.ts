@@ -13,6 +13,11 @@ export const useCallRecordingWidgetTarget = ():
         targetKind: 'calendarEvent',
         recordId: targetRecordIdentifier.id,
       };
+    case StandardObjectNameSingular.Call:
+      return {
+        targetKind: 'call',
+        recordId: targetRecordIdentifier.id,
+      };
     case StandardObjectNameSingular.CallRecording:
       return {
         targetKind: 'callRecording',

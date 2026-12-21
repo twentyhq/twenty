@@ -1,6 +1,6 @@
 import { type MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
-import { AGENT_CHAT_ASSISTANT_NAME } from 'twenty-shared/ai';
+import { INBOX_ASSISTANT_NAME } from 'twenty-shared/ai';
 import { assertUnreachable } from 'twenty-shared/utils';
 
 import { CustomException } from 'src/utils/custom-exception';
@@ -19,7 +19,7 @@ export enum AiExceptionCode {
   INVALID_CHAT_THREAD_SNOOZE_TIME = 'INVALID_CHAT_THREAD_SNOOZE_TIME',
   INVALID_CHAT_MESSAGE_REACTION_EMOJI = 'INVALID_CHAT_MESSAGE_REACTION_EMOJI',
   CHAT_THREAD_ASSIGNEE_CANNOT_REPLY = 'CHAT_THREAD_ASSIGNEE_CANNOT_REPLY',
-  CHAT_THREAD_ASSIGNEE_CANNOT_UNSUBSCRIBE = 'CHAT_THREAD_ASSIGNEE_CANNOT_UNSUBSCRIBE',
+  INVALID_CHAT_THREAD_ASSIGNEE = 'INVALID_CHAT_THREAD_ASSIGNEE',
   CHAT_THREAD_NOT_IN_CHANNEL = 'CHAT_THREAD_NOT_IN_CHANNEL',
   CHAT_THREAD_CANNOT_LEAVE_CHANNEL = 'CHAT_THREAD_CANNOT_LEAVE_CHANNEL',
   CHAT_CHANNEL_NOT_FOUND = 'CHAT_CHANNEL_NOT_FOUND',
@@ -82,8 +82,8 @@ const getAiExceptionUserFriendlyMessage = (code: AiExceptionCode) => {
       return msg`React with an emoji.`;
     case AiExceptionCode.CHAT_THREAD_ASSIGNEE_CANNOT_REPLY:
       return msg`This member can't reply in this chat, so it can't be assigned to them.`;
-    case AiExceptionCode.CHAT_THREAD_ASSIGNEE_CANNOT_UNSUBSCRIBE:
-      return msg`Unassign yourself before unsubscribing from this chat.`;
+    case AiExceptionCode.INVALID_CHAT_THREAD_ASSIGNEE:
+      return msg`Choose who to assign this chat to.`;
     case AiExceptionCode.CHAT_THREAD_NOT_IN_CHANNEL:
       return msg`This chat is not in a channel.`;
     case AiExceptionCode.CHAT_THREAD_CANNOT_LEAVE_CHANNEL:
@@ -145,7 +145,7 @@ const getAiExceptionUserFriendlyMessage = (code: AiExceptionCode) => {
     case AiExceptionCode.THREAD_AWAITING_ANSWER:
       return msg`This conversation is waiting on an earlier request. Send your message once it is answered or done.`;
     case AiExceptionCode.CHAT_RECIPIENTS_CANNOT_REPLY:
-      return msg`None of the people you picked can reply in this chat. Add ${AGENT_CHAT_ASSISTANT_NAME} or someone who can reply.`;
+      return msg`None of the people you picked can reply in this chat. Add ${INBOX_ASSISTANT_NAME} or someone who can reply.`;
     case AiExceptionCode.MODEL_NOT_ALLOWED_BY_DATA_POLICY:
       return msg`No AI model meets this workspace's privacy settings.`;
     default:

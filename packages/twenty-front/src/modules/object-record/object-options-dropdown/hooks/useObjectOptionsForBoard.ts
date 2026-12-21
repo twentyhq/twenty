@@ -18,7 +18,7 @@ import { mapRecordFieldToViewField } from '@/views/utils/mapRecordFieldToViewFie
 import { produce } from 'immer';
 import { findByProperty, isDefined } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
-import { v4 } from 'uuid';
+import { v7 } from 'uuid';
 import { mapArrayToObject } from '~/utils/array/mapArrayToObject';
 import { sortByProperty } from '~/utils/array/sortByProperty';
 
@@ -155,7 +155,7 @@ export const useObjectOptionsForBoard = ({
 
       const shouldShowFieldMetadataItem =
         updatedFieldDefinition.isVisible ?? false;
-      const corresponingRecordField = isDefined(
+      const correspondingRecordField = isDefined(
         updatedFieldDefinition.recordFieldId,
       )
         ? currentRecordFields.find(
@@ -167,11 +167,11 @@ export const useObjectOptionsForBoard = ({
             fieldMetadataItemId: updatedFieldDefinition.fieldMetadataId,
           });
 
-      const noExistingRecordField = !isDefined(corresponingRecordField);
+      const noExistingRecordField = !isDefined(correspondingRecordField);
 
       if (noExistingRecordField) {
         const recordFieldToUpsert: RecordField = {
-          id: v4(),
+          id: v7(),
           fieldMetadataItemId: updatedFieldDefinition.fieldMetadataId,
           size: 100,
           isVisible: shouldShowFieldMetadataItem,
@@ -212,12 +212,12 @@ export const useObjectOptionsForBoard = ({
         // TODO: remove after refactor
         setRecordIndexFieldDefinitions(modifiedRecordIndexFieldDefinitions);
       } else {
-        updateRecordField(corresponingRecordField.id, {
+        updateRecordField(correspondingRecordField.id, {
           isVisible: shouldShowFieldMetadataItem,
         });
 
         const updatedRecordField: RecordField = {
-          ...corresponingRecordField,
+          ...correspondingRecordField,
           isVisible: shouldShowFieldMetadataItem,
         };
 

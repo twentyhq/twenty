@@ -57,7 +57,7 @@ export const getRouteContextStoreValues = ({
 
   const objectNamePlural = routeParams?.objectNamePlural;
   const objectNameSingular = isAiChatPage
-    ? StandardObjectNameSingular.AgentChatThread
+    ? StandardObjectNameSingular.InboxThread
     : routeParams?.objectNameSingular;
 
   const objectMetadataItem = objectMetadataItems.find(

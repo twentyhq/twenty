@@ -5,8 +5,10 @@ import { Section } from 'twenty-ui/components/layout';
 
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { SettingsDataModelFieldFormulaEvaluationField } from '@/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField';
+import { SettingsDataModelFieldFormulaEvaluationEffect } from '@/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationEffect';
 import { SettingsDataModelFieldFormulaForm } from '@/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaForm';
 import { useFormulaExpressionAnalysis } from '@/settings/data-model/fields/forms/formula/hooks/useFormulaExpressionAnalysis';
+import { SETTINGS_FIELD_FORM_DEFINITION } from '@/settings/data-model/fields/forms/constants/SettingsFieldFormDefinition';
 
 const getFormulaSectionDescription = (fieldType: FieldMetadataType) => {
   if (fieldType === FieldMetadataType.SELECT) {
@@ -40,7 +42,6 @@ export const SettingsDataModelFieldFormulaSectionContent = ({
     fields,
     editorFields,
     compileExpression,
-    isAggregatingExpression,
     hasFormula,
     isAggregating,
     isComputableOnSave,
@@ -52,33 +53,36 @@ export const SettingsDataModelFieldFormulaSectionContent = ({
 
   return (
     <>
+      <SettingsDataModelFieldFormulaEvaluationEffect
+        isAggregating={isAggregating}
+      />
       <Section.Root>
         <Section.Header
-          title={t`Formula`}
+          title={t(SETTINGS_FIELD_FORM_DEFINITION.formula.label)}
           description={getFormulaSectionDescription(fieldType)}
         />
         <SettingsDataModelFieldFormulaForm
           fields={fields}
           editorFields={editorFields}
           compileExpression={compileExpression}
-          isAggregatingExpression={isAggregatingExpression}
           name="formula"
-          ariaLabel={t`Formula`}
+          ariaLabel={t(SETTINGS_FIELD_FORM_DEFINITION.formula.label)}
         />
       </Section.Root>
       {fieldType === FieldMetadataType.CURRENCY && (
         <Section.Root>
           <Section.Header
-            title={t`Formula currency`}
+            title={t(SETTINGS_FIELD_FORM_DEFINITION.formulaCurrencyCode.label)}
             description={t`The currency of the computed amount: a code in quotes such as "USD", or the currency code of another field.`}
           />
           <SettingsDataModelFieldFormulaForm
             fields={fields}
             editorFields={editorFields}
             compileExpression={compileExpression}
-            isAggregatingExpression={isAggregatingExpression}
             name="formulaCurrencyCode"
-            ariaLabel={t`Formula currency`}
+            ariaLabel={t(
+              SETTINGS_FIELD_FORM_DEFINITION.formulaCurrencyCode.label,
+            )}
           />
         </Section.Root>
       )}

@@ -1,4 +1,4 @@
-import { AgentChatInboxDeliveryReason } from 'src/engine/metadata-modules/ai/ai-chat/enums/agent-chat-inbox-delivery-reason.enum';
+import { InboxDeliveryReason } from 'src/engine/metadata-modules/ai/ai-chat/enums/inbox-delivery-reason.enum';
 import { randomUUID } from 'node:crypto';
 
 import { parse } from 'graphql';
@@ -6,7 +6,7 @@ import { buildFallbackProposedToolCall } from 'twenty-shared/ai';
 import { FeatureFlagKey } from 'twenty-shared/types';
 import { answerToolCall } from 'test/integration/graphql/suites/workflow/utils/answer-tool-call.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
-import { destroyAgentChatThread } from 'test/integration/utils/destroy-agent-chat-thread.util';
+import { destroyInboxThread } from 'test/integration/utils/destroy-inbox-thread.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 
 import { type FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
@@ -16,11 +16,11 @@ import { type ToolRegistryService } from 'src/engine/core-modules/tool-provider/
 import { getQueueToken } from 'src/engine/core-modules/message-queue/utils/get-queue-token.util';
 import { buildProposeToolCallPendingOutput } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/propose-tool-call.pausing-tool';
 import { type ToolCallAnswer } from 'src/engine/metadata-modules/ai/ai-tool-call-answer/types/tool-call-answer.type';
-import { AgentMessageRole } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-message-role.enum';
-import { type AgentChatInboxDeliveryService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-inbox-delivery.service';
-import { type AgentChatSharingService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-sharing.service';
-import { type AgentChatService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat.service';
-import { type AgentChatThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-chat-thread.service';
+import { InboxMessageRole } from 'src/engine/metadata-modules/ai/ai-history/enums/inbox-message-role.enum';
+import { type InboxDeliveryService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-delivery.service';
+import { type InboxSharingService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-sharing.service';
+import { type InboxService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox.service';
+import { type InboxThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread.service';
 import { type AgentConversationWriterService } from 'src/engine/metadata-modules/ai/ai-history/services/agent-conversation-writer.service';
 import { createAskQuestionTool } from 'src/engine/metadata-modules/ai/ai-chat/tools/ask-question.tool';
 import { type AiModelRegistryService } from 'src/engine/metadata-modules/ai/ai-models/services/ai-model-registry.service';
@@ -32,15 +32,13 @@ import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev
 const getFeatureFlagService = () =>
   getAppProviderByClassName<FeatureFlagService>('FeatureFlagService');
 const getInboxDeliveryService = () =>
-  getAppProviderByClassName<AgentChatInboxDeliveryService>(
-    'AgentChatInboxDeliveryService',
-  );
-const getAgentChatThreadService = () =>
-  getAppProviderByClassName<AgentChatThreadService>('AgentChatThreadService');
+  getAppProviderByClassName<InboxDeliveryService>('InboxDeliveryService');
+const getInboxThreadService = () =>
+  getAppProviderByClassName<InboxThreadService>('InboxThreadService');
 const getToolRegistryService = () =>
   getAppProviderByClassName<ToolRegistryService>('ToolRegistryService');
 const getSharingService = () =>
-  getAppProviderByClassName<AgentChatSharingService>('AgentChatSharingService');
+  getAppProviderByClassName<InboxSharingService>('InboxSharingService');
 
 const workspaceId = SEED_APPLE_WORKSPACE_ID;
 const schema = getWorkspaceSchemaName(workspaceId);
@@ -61,9 +59,8 @@ const buildProposalInput = (companyName: string) => ({
 
 describe('Answering a chat tool call', () => {
   const threadId = randomUUID();
-  let chat: AgentChatService;
+  let chat: InboxService;
   let enqueueStream: jest.SpyInstance;
-  let wasRecordSharingEnabled: boolean;
   const spies: jest.SpyInstance[] = [];
 
   const pauseOnQuestions = async (...toolCallIds: string[]) => {
@@ -72,7 +69,7 @@ describe('Answering a chat tool call', () => {
       threadId,
       workspaceMemberId,
       uiMessage: {
-        role: AgentMessageRole.USER,
+        role: InboxMessageRole.USER,
         parts: [{ type: 'text', text: 'Draft a quote' }],
       },
     });
@@ -214,14 +211,14 @@ describe('Answering a chat tool call', () => {
       workspaceMemberId,
       threadId,
       workspaceMemberIds: [WORKSPACE_MEMBER_DATA_SEED_IDS.JONY],
-      reason: AgentChatInboxDeliveryReason.RECIPIENT,
+      reason: InboxDeliveryReason.RECIPIENT,
     });
     await inboxDeliveryService.deliverThreadToMemberInboxes({
       workspaceId,
       workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
       threadId,
       workspaceMemberIds: [workspaceMemberId],
-      reason: AgentChatInboxDeliveryReason.MENTION,
+      reason: InboxDeliveryReason.MENTION,
     });
   };
 
@@ -253,17 +250,7 @@ describe('Answering a chat tool call', () => {
     });
 
   beforeAll(async () => {
-    chat = getAppProviderByClassName<AgentChatService>('AgentChatService');
-    wasRecordSharingEnabled = await getFeatureFlagService().isFeatureEnabled(
-      FeatureFlagKey.IS_RECORD_LEVEL_SHARING_ENABLED,
-      workspaceId,
-    );
-    await getFeatureFlagService().upsertWorkspaceFeatureFlag({
-      workspaceId,
-      featureFlag: FeatureFlagKey.IS_RECORD_LEVEL_SHARING_ENABLED,
-      value: true,
-    });
-
+    chat = getAppProviderByClassName<InboxService>('InboxService');
     const aiModelRegistryService =
       getAppProviderByClassName<AiModelRegistryService>(
         'AiModelRegistryService',
@@ -287,7 +274,7 @@ describe('Answering a chat tool call', () => {
       .mockResolvedValue(undefined as never);
     spies.push(enqueueStream);
 
-    await getAgentChatThreadService().createThread({
+    await getInboxThreadService().createThread({
       workspaceId,
       workspaceMemberId,
       id: threadId,
@@ -297,12 +284,7 @@ describe('Answering a chat tool call', () => {
 
   afterAll(async () => {
     spies.forEach((spy) => spy.mockRestore());
-    await destroyAgentChatThread({ threadId });
-    await getFeatureFlagService().upsertWorkspaceFeatureFlag({
-      workspaceId,
-      featureFlag: FeatureFlagKey.IS_RECORD_LEVEL_SHARING_ENABLED,
-      value: wasRecordSharingEnabled,
-    });
+    await destroyInboxThread({ threadId });
   });
 
   afterEach(async () => {
@@ -400,7 +382,7 @@ describe('Answering a chat tool call', () => {
       workspaceMemberId,
       threadId,
       workspaceMemberIds: [WORKSPACE_MEMBER_DATA_SEED_IDS.JONY],
-      reason: AgentChatInboxDeliveryReason.MENTION,
+      reason: InboxDeliveryReason.MENTION,
     });
     await markAsMentioned();
 
@@ -549,7 +531,7 @@ describe('Answering a chat tool call', () => {
 
   it('runs each queued approval as the member who approved it', async () => {
     expect(
-      await getSharingService().shareThreadWithMembers({
+      await getSharingService().findEligibleParticipantWorkspaceMemberIds({
         workspaceId,
         workspaceMemberId,
         threadId,

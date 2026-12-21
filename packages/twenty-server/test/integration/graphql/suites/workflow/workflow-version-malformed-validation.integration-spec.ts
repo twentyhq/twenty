@@ -21,7 +21,7 @@ const updateStepResponse = (
           $input: UpdateCoreWorkflowVersionStepInput!
         ) {
           updateCoreWorkflowVersionStep(input: $input) {
-            id
+            step
           }
         }
       `,
@@ -101,7 +101,7 @@ describe('Workflow version malformed validation (e2e)', () => {
       );
 
       expect(response.body.errors).toBeDefined();
-      expect(response.body.errors[0].extensions.code).toBe('FORBIDDEN');
+      expect(response.body.errors[0].extensions.code).toBe('BAD_USER_INPUT');
       expect(response.body.errors[0].message).toContain(
         'must be a serialized email document',
       );
@@ -140,7 +140,7 @@ describe('Workflow version malformed validation (e2e)', () => {
     );
 
     expect(response.body.errors).toBeDefined();
-    expect(response.body.errors[0].extensions.code).toBe('FORBIDDEN');
+    expect(response.body.errors[0].extensions.code).toBe('BAD_USER_INPUT');
     expect(response.body.errors[0].message).toMatch(/rich text/i);
   });
 
@@ -151,7 +151,7 @@ describe('Workflow version malformed validation (e2e)', () => {
     );
 
     expect(response.body.errors).toBeDefined();
-    expect(response.body.errors[0].extensions.code).toBe('FORBIDDEN');
+    expect(response.body.errors[0].extensions.code).toBe('BAD_USER_INPUT');
     expect(response.body.errors[0].message).toContain('does not exist');
   });
 
@@ -172,7 +172,7 @@ describe('Workflow version malformed validation (e2e)', () => {
     );
 
     expect(response.body.errors).toBeDefined();
-    expect(response.body.errors[0].extensions.code).toBe('FORBIDDEN');
+    expect(response.body.errors[0].extensions.code).toBe('BAD_USER_INPUT');
   });
 
   it('accepts a valid rich text object', async () => {
@@ -185,7 +185,7 @@ describe('Workflow version malformed validation (e2e)', () => {
     );
 
     expect(response.body.errors).toBeUndefined();
-    expect(response.body.data.updateCoreWorkflowVersionStep.id).toBe(
+    expect(response.body.data.updateCoreWorkflowVersionStep.step.id).toBe(
       createRecordStep.id,
     );
   });
@@ -222,7 +222,7 @@ describe('Workflow version malformed validation (e2e)', () => {
     );
 
     expect(response.body.errors).toBeDefined();
-    expect(response.body.errors[0].extensions.code).toBe('FORBIDDEN');
+    expect(response.body.errors[0].extensions.code).toBe('BAD_USER_INPUT');
     expect(response.body.errors[0].message).toContain(
       'Unrecognized key: "fieldsToUpdate"',
     );

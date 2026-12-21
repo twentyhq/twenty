@@ -10,6 +10,7 @@ import { SettingsOptionCardContentSwitch } from '@/settings/components/SettingsO
 import { type SettingsDataModelFieldIconLabelFormValues } from '@/settings/data-model/types/SettingsDataModelFieldIconLabelFormValues';
 import { SettingsTextInput } from '@/ui/input/components/SettingsTextInput';
 import { TooltipDelay } from '@/ui/layout/tooltip/constants/TooltipDelay';
+import { SETTINGS_FIELD_FORM_DEFINITION } from '@/settings/data-model/fields/forms/constants/SettingsFieldFormDefinition';
 import { IconInfoCircle, IconRefresh } from 'twenty-ui/icon';
 import { Collapsible } from 'twenty-ui/primitives/layout';
 import { Card, Tooltip } from 'twenty-ui/primitives/surfaces';
@@ -45,7 +46,9 @@ export const SettingsDataModelFieldApiNameForm = ({
           <Card.Root>
             <SettingsOptionCardContentSwitch
               Icon={IconRefresh}
-              title={t`Synchronize Field Label and API Name`}
+              title={t(
+                SETTINGS_FIELD_FORM_DEFINITION.isLabelSyncedWithName.label,
+              )}
               description={t`Should changing a field's label also change the API name?`}
               checked={value ?? true}
               disabled={readonly}
@@ -55,6 +58,7 @@ export const SettingsDataModelFieldApiNameForm = ({
                 if (value && isDefined(label)) {
                   setValue('name', computeMetadataNameFromLabel(label), {
                     shouldDirty: true,
+                    shouldValidate: true,
                   });
                 }
               }}
@@ -69,13 +73,18 @@ export const SettingsDataModelFieldApiNameForm = ({
               name="name"
               control={control}
               defaultValue={fieldMetadataItem.name}
-              render={({ field: { onChange, value } }) => (
+              render={({
+                field: { onBlur, onChange, value },
+                fieldState: { error },
+              }) => (
                 <SettingsTextInput
                   instanceId={`${fieldMetadataItem.id}-name`}
-                  label={t`API Name`}
+                  label={t(SETTINGS_FIELD_FORM_DEFINITION.name.label)}
                   placeholder={t`employees`}
                   value={value}
                   onChange={onChange}
+                  onBlur={onBlur}
+                  error={error?.message}
                   readOnly={readonly}
                   fullWidth
                   maxLength={IDENTIFIER_MAX_CHAR_LENGTH}

@@ -15,6 +15,8 @@ import { WorkspaceEventEmitter } from 'src/engine/workspace-event-emitter/worksp
 describe('ConnectionProviderConnectedAccountService', () => {
   let service: ConnectionProviderConnectedAccountService;
   const exists = jest.fn();
+  const findOne = jest.fn();
+  const validateCallerCanManageConnection = jest.fn();
 
   const assertAccountNotConnectedByAnotherMember = (
     connectedAccountId: string | null,
@@ -34,10 +36,13 @@ describe('ConnectionProviderConnectedAccountService', () => {
       providers: [
         ConnectionProviderConnectedAccountService,
         { provide: ConnectedAccountTokenEncryptionService, useValue: {} },
-        { provide: AppConnectionAccessService, useValue: {} },
+        {
+          provide: AppConnectionAccessService,
+          useValue: { validateCallerCanManageConnection },
+        },
         {
           provide: getRepositoryToken(ConnectedAccountEntity),
-          useValue: { exists },
+          useValue: { exists, findOne },
         },
         { provide: getRepositoryToken(UserEntity), useValue: {} },
         { provide: WorkspaceEventEmitter, useValue: {} },
@@ -81,6 +86,49 @@ describe('ConnectionProviderConnectedAccountService', () => {
 
     expect(exists).toHaveBeenCalledWith({
       where: expect.objectContaining({ id: Not('connected-account-id') }),
+    });
+  });
+
+  describe('assertCallerCanConnectOrThrow', () => {
+    const assertCallerCanConnect = (
+      reconnectingConnectedAccountId: string | null,
+    ) =>
+      service.assertCallerCanConnectOrThrow({
+        connectionProviderId: 'connection-provider-id',
+        workspaceId: 'workspace-id',
+        userWorkspaceId: 'user-workspace-id',
+        scope: 'USER',
+        reconnectingConnectedAccountId,
+      });
+
+    it('returns the connection being reconnected', async () => {
+      const reconnectTarget = {
+        id: 'connected-account-id',
+        externalAccountId: 'acc_1',
+      };
+
+      findOne.mockResolvedValue(reconnectTarget);
+
+      await expect(
+        assertCallerCanConnect('connected-account-id'),
+      ).resolves.toBe(reconnectTarget);
+      expect(validateCallerCanManageConnection).toHaveBeenCalled();
+    });
+
+    it('returns null when adding a connection', async () => {
+      await expect(assertCallerCanConnect(null)).resolves.toBeNull();
+      expect(findOne).not.toHaveBeenCalled();
+    });
+
+    it('refuses a connection the caller cannot reconnect', async () => {
+      findOne.mockResolvedValue(null);
+
+      await expect(
+        assertCallerCanConnect('connected-account-id'),
+      ).rejects.toMatchObject({
+        code: ConnectionProviderExceptionCode.FORBIDDEN,
+      });
+      expect(validateCallerCanManageConnection).not.toHaveBeenCalled();
     });
   });
 });

@@ -82,6 +82,15 @@ export class OAuthPropagatorController {
         url.href,
       );
 
-    return isDefined(workspace);
+    if (!isDefined(workspace)) {
+      return false;
+    }
+
+    const { customUrl, subdomainUrl } =
+      this.workspaceDomainsService.getWorkspaceUrls(workspace);
+
+    return [customUrl, subdomainUrl]
+      .filter(isDefined)
+      .some((workspaceUrl) => new URL(workspaceUrl).origin === url.origin);
   }
 }

@@ -20,6 +20,7 @@ import {
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { type WorkspaceRepository } from 'src/engine/twenty-orm/repository/workspace-repository';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
+import { CampaignImageService } from 'src/modules/emailing/services/campaign-image.service';
 import { CampaignVariableService } from 'src/modules/emailing/services/campaign-variable.service';
 import { MessageCampaignWorkspaceEntity } from 'src/modules/emailing/standard-objects/message-campaign.workspace-entity';
 import { collectCampaignVariableNamesOrThrow } from 'src/modules/emailing/utils/collect-campaign-variable-names-or-throw.util';
@@ -53,6 +54,7 @@ export class MessageCampaignDraftService {
   constructor(
     private readonly workspaceOrmManager: WorkspaceOrmManager,
     private readonly campaignVariableService: CampaignVariableService,
+    private readonly campaignImageService: CampaignImageService,
     private readonly actorFromAuthContextService: ActorFromAuthContextService,
   ) {}
 
@@ -97,11 +99,18 @@ export class MessageCampaignDraftService {
       );
     }
 
+    const storedBody = isDefined(stampedDocument)
+      ? await this.campaignImageService.storeImagesOrThrow({
+          document: stampedDocument,
+          workspaceId,
+        })
+      : undefined;
+
     const changedFields: Partial<MessageCampaignWorkspaceEntity> = {
       ...(isDefined(name) && { name }),
       ...(isDefined(subject) && { subject }),
-      ...(isDefined(stampedDocument) && {
-        bodyTemplate: JSON.stringify(stampedDocument),
+      ...(isDefined(storedBody) && {
+        bodyTemplate: JSON.stringify(storedBody.document),
       }),
       ...(isDefined(fromAddress) && {
         fromAddress: { primaryEmail: fromAddress, additionalEmails: null },
@@ -110,90 +119,101 @@ export class MessageCampaignDraftService {
       ...(isDefined(unsubscribeTopicId) && { unsubscribeTopicId }),
     };
 
-    return this.workspaceOrmManager.executeInWorkspaceContext(async () => {
-      const campaignRepository = this.workspaceOrmManager.getRepository(
-        MessageCampaignWorkspaceEntity,
-      );
+    return this.workspaceOrmManager
+      .executeInWorkspaceContext(async () => {
+        const campaignRepository = this.workspaceOrmManager.getRepository(
+          MessageCampaignWorkspaceEntity,
+        );
 
-      if (!isDefined(campaignId)) {
-        const copiedFields = isDefined(copyFromCampaignId)
-          ? await this.findCopiedFieldsOrThrow({
-              campaignRepository,
-              campaignId: copyFromCampaignId,
-            })
-          : {};
+        if (!isDefined(campaignId)) {
+          const copiedFields = isDefined(copyFromCampaignId)
+            ? await this.findCopiedFieldsOrThrow({
+                campaignRepository,
+                campaignId: copyFromCampaignId,
+              })
+            : {};
 
-        const createdCampaign = {
-          id: v4(),
-          name: DEFAULT_CAMPAIGN_NAME,
-          ...copiedFields,
-          ...changedFields,
-          status: MessageCampaignStatus.DRAFT,
-        };
+          const createdCampaign = {
+            id: v4(),
+            name: DEFAULT_CAMPAIGN_NAME,
+            ...copiedFields,
+            ...changedFields,
+            status: MessageCampaignStatus.DRAFT,
+          };
 
-        const [createdCampaignWithActor] =
-          await this.actorFromAuthContextService.injectActorFieldsOnCreate({
-            records: [createdCampaign],
-            objectMetadataNameSingular: 'messageCampaign',
-            authContext,
-          });
+          const [createdCampaignWithActor] =
+            await this.actorFromAuthContextService.injectActorFieldsOnCreate({
+              records: [createdCampaign],
+              objectMetadataNameSingular: 'messageCampaign',
+              authContext,
+            });
 
-        await campaignRepository.insert(createdCampaignWithActor);
+          await campaignRepository.insert(createdCampaignWithActor);
+
+          return {
+            campaignId: createdCampaign.id,
+            campaignName: createdCampaign.name,
+            created: true,
+            blockCount: stampedDocument?.content?.length,
+            variablesUsed,
+          };
+        }
+
+        if (Object.keys(changedFields).length === 0) {
+          throw new EmailingDomainException(
+            'Nothing to update: provide a name, subject, body, fromAddress, listId or unsubscribeTopicId',
+            EmailingDomainExceptionCode.MESSAGE_CAMPAIGN_NOT_SENDABLE,
+          );
+        }
+
+        const campaign = await campaignRepository.findOne({
+          where: { id: campaignId },
+        });
+
+        if (!isDefined(campaign)) {
+          throw new EmailingDomainException(
+            `Campaign ${campaignId} not found`,
+            EmailingDomainExceptionCode.MESSAGE_CAMPAIGN_NOT_FOUND,
+          );
+        }
+
+        if (campaign.status !== MessageCampaignStatus.DRAFT) {
+          throw new EmailingDomainException(
+            `Campaign ${campaignId} is ${campaign.status}; only draft campaigns can be edited`,
+            EmailingDomainExceptionCode.MESSAGE_CAMPAIGN_NOT_SENDABLE,
+          );
+        }
+
+        const { affected } = await campaignRepository.update(
+          { id: campaignId, status: MessageCampaignStatus.DRAFT },
+          changedFields,
+        );
+
+        if (affected !== 1) {
+          throw new EmailingDomainException(
+            `Campaign ${campaignId} is no longer an editable draft`,
+            EmailingDomainExceptionCode.MESSAGE_CAMPAIGN_NOT_SENDABLE,
+          );
+        }
 
         return {
-          campaignId: createdCampaign.id,
-          campaignName: createdCampaign.name,
-          created: true,
+          campaignId,
+          campaignName: name ?? campaign.name,
+          created: false,
           blockCount: stampedDocument?.content?.length,
           variablesUsed,
         };
-      }
+      }, authContext)
+      .catch(async (error) => {
+        if (error instanceof EmailingDomainException) {
+          await this.campaignImageService.deleteCopiedImages({
+            fileIds: storedBody?.copiedFileIds ?? [],
+            workspaceId,
+          });
+        }
 
-      if (Object.keys(changedFields).length === 0) {
-        throw new EmailingDomainException(
-          'Nothing to update: provide a name, subject, body, fromAddress, listId or unsubscribeTopicId',
-          EmailingDomainExceptionCode.MESSAGE_CAMPAIGN_NOT_SENDABLE,
-        );
-      }
-
-      const campaign = await campaignRepository.findOne({
-        where: { id: campaignId },
+        throw error;
       });
-
-      if (!isDefined(campaign)) {
-        throw new EmailingDomainException(
-          `Campaign ${campaignId} not found`,
-          EmailingDomainExceptionCode.MESSAGE_CAMPAIGN_NOT_FOUND,
-        );
-      }
-
-      if (campaign.status !== MessageCampaignStatus.DRAFT) {
-        throw new EmailingDomainException(
-          `Campaign ${campaignId} is ${campaign.status}; only draft campaigns can be edited`,
-          EmailingDomainExceptionCode.MESSAGE_CAMPAIGN_NOT_SENDABLE,
-        );
-      }
-
-      const { affected } = await campaignRepository.update(
-        { id: campaignId, status: MessageCampaignStatus.DRAFT },
-        changedFields,
-      );
-
-      if (affected !== 1) {
-        throw new EmailingDomainException(
-          `Campaign ${campaignId} is no longer an editable draft`,
-          EmailingDomainExceptionCode.MESSAGE_CAMPAIGN_NOT_SENDABLE,
-        );
-      }
-
-      return {
-        campaignId,
-        campaignName: name ?? campaign.name,
-        created: false,
-        blockCount: stampedDocument?.content?.length,
-        variablesUsed,
-      };
-    }, authContext);
   }
 
   private async findCopiedFieldsOrThrow({

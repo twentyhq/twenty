@@ -13,7 +13,7 @@ export const ChatObjectMetadataDecorator: Decorator = (Story) => {
   const isMetadataLoaded = objectMetadataItems.length > 0;
   const hasChatObjectMetadata = objectMetadataItems.some(
     ({ nameSingular }) =>
-      nameSingular === StandardObjectNameSingular.AgentChatThreadTarget,
+      nameSingular === StandardObjectNameSingular.InboxThreadTarget,
   );
 
   useEffect(() => {

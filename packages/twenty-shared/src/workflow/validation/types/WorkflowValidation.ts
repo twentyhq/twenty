@@ -1,5 +1,6 @@
 import { type workflowIfElseActionSettingsSchema } from '@/workflow/schemas/if-else-action-settings-schema';
 import { type workflowIteratorActionSettingsSchema } from '@/workflow/schemas/iterator-action-settings-schema';
+import { type WORKFLOW_VALIDATION_ISSUE_BLOCKING_LEVEL_BY_CODE } from '@/workflow/validation/constants/workflow-validation-issue-blocking-level-by-code.constant';
 import { type z } from 'zod';
 
 export type IfElseStepInput = z.infer<
@@ -12,36 +13,7 @@ export type IteratorStepInput = z.infer<
 export type WorkflowValidationSeverity = 'error' | 'warning';
 
 export type WorkflowValidationIssueCode =
-  | 'MISSING_TRIGGER'
-  | 'MISSING_TRIGGER_TYPE'
-  | 'NO_STEPS'
-  | 'TRIGGER_HAS_NO_NEXT_STEP'
-  | 'DUPLICATE_STEP_ID'
-  | 'DANGLING_REFERENCE'
-  | 'UNREACHABLE_STEP'
-  | 'INVALID_TRIGGER_PARAMS'
-  | 'INVALID_STEP_PARAMS'
-  | 'INVALID_RICH_TEXT_FIELD'
-  | 'OBJECT_NOT_FOUND'
-  | 'INCOMPLETE_PICK_RECORD_CONFIG'
-  | 'UPDATE_RECORD_MISSING_FIELDS_TO_UPDATE'
-  | 'INVALID_RECORD_FILTER_VALUE'
-  | 'IF_ELSE_INSUFFICIENT_BRANCHES'
-  | 'IF_ELSE_BRANCH_HAS_NO_NEXT_STEP'
-  | 'ITERATOR_MISSING_LOOP_BODY'
-  | 'WORKFLOW_CYCLE'
-  | 'ITERATOR_MISSING_RETURN'
-  | 'VARIABLE_INVALID_PATH'
-  | 'VARIABLE_UNKNOWN_STEP'
-  | 'VARIABLE_NOT_UPSTREAM'
-  | 'VARIABLE_MISSING_OUTPUT_SCHEMA'
-  | 'VARIABLE_PATH_NOT_FOUND'
-  | 'AI_AGENT_MISSING_PROMPT'
-  | 'AI_AGENT_CONFLICTING_CONFIG'
-  | 'AI_AGENT_MISSING_OUTPUT_VARIABLE'
-  | 'CONVERSATION_MISSING_KEY'
-  | 'CLASSIFY_MISSING_STATE'
-  | 'CLASSIFY_INCOMPLETE_QUESTION';
+  keyof typeof WORKFLOW_VALIDATION_ISSUE_BLOCKING_LEVEL_BY_CODE;
 
 export type WorkflowValidationIssue = {
   severity: WorkflowValidationSeverity;
@@ -78,6 +50,8 @@ export type ValidatableWorkflowTrigger = {
   settings?: {
     input?: unknown;
     outputSchema?: unknown;
+    eventName?: unknown;
+    filter?: unknown;
   } | null;
   nextStepIds?: string[] | null;
 };

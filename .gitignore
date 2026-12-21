@@ -4,6 +4,12 @@
 .claude/*
 !.claude/settings.json
 !.claude/skills/
+!.claude/hillclimb/
+.claude/hillclimb/**/traces/
+.claude/hillclimb/**/report.html
+.claude/hillclimb/**/trajectory/
+.claude/hillclimb/**/progress.txt
+.claude/hillclimb/**/baseline/ref/
 **/**/node_modules/
 .cache
 

@@ -101,47 +101,118 @@ function evaluateFilter(
   }
 }
 
-function evaluateFilterGroup(
-  groupId: string,
+type FilterGroupEvaluationContext = {
+  groupById: Map<string, StepFilterGroup>;
+  childGroupsByParentId: Map<string, StepFilterGroup[]>;
+  filtersByGroupId: Map<string, ResolvedFilter[]>;
+  resultByGroupId: Map<string, boolean>;
+  groupIdsInEvaluation: Set<string>;
+};
+
+const appendToMapEntry = <TItem>(
+  itemsByKey: Map<string, TItem[]>,
+  key: string,
+  item: TItem,
+) => {
+  const items = itemsByKey.get(key);
+
+  if (isDefined(items)) {
+    items.push(item);
+  } else {
+    itemsByKey.set(key, [item]);
+  }
+};
+
+const buildFilterGroupEvaluationContext = (
   filterGroups: StepFilterGroup[],
   filters: ResolvedFilter[],
+): FilterGroupEvaluationContext => {
+  const context: FilterGroupEvaluationContext = {
+    groupById: new Map(),
+    childGroupsByParentId: new Map(),
+    filtersByGroupId: new Map(),
+    resultByGroupId: new Map(),
+    groupIdsInEvaluation: new Set(),
+  };
+
+  for (const filterGroup of filterGroups) {
+    if (!context.groupById.has(filterGroup.id)) {
+      context.groupById.set(filterGroup.id, filterGroup);
+    }
+
+    if (isDefined(filterGroup.parentStepFilterGroupId)) {
+      appendToMapEntry(
+        context.childGroupsByParentId,
+        filterGroup.parentStepFilterGroupId,
+        filterGroup,
+      );
+    }
+  }
+
+  for (const filter of filters) {
+    appendToMapEntry(
+      context.filtersByGroupId,
+      filter.stepFilterGroupId,
+      filter,
+    );
+  }
+
+  return context;
+};
+
+function evaluateFilterGroup(
+  groupId: string,
+  context: FilterGroupEvaluationContext,
 ): boolean {
-  const group = filterGroups.find((g) => g.id === groupId);
+  const memoizedResult = context.resultByGroupId.get(groupId);
+
+  if (isDefined(memoizedResult)) {
+    return memoizedResult;
+  }
+
+  const group = context.groupById.get(groupId);
 
   if (!group) {
     throw new Error(`Filter group with id ${groupId} not found`);
   }
 
-  const childGroups = filterGroups
-    .filter((g) => g.parentStepFilterGroupId === groupId)
-    .sort(
-      (a, b) =>
-        (a.positionInStepFilterGroup || 0) - (b.positionInStepFilterGroup || 0),
-    );
-
-  const groupFilters = filters.filter((f) => f.stepFilterGroupId === groupId);
-
-  const filterResults = groupFilters.map((filter) => evaluateFilter(filter));
-
-  const childGroupResults = childGroups.map((childGroup) =>
-    evaluateFilterGroup(childGroup.id, filterGroups, filters),
-  );
-
-  const allResults = [...filterResults, ...childGroupResults];
-
-  if (allResults.length === 0) {
-    return true;
+  if (context.groupIdsInEvaluation.has(groupId)) {
+    throw new Error(`Filter group with id ${groupId} is nested in itself`);
   }
 
-  switch (group.logicalOperator) {
+  context.groupIdsInEvaluation.add(groupId);
+
+  const allResults = [
+    ...(context.filtersByGroupId.get(groupId) ?? []).map((filter) =>
+      evaluateFilter(filter),
+    ),
+    ...(context.childGroupsByParentId.get(groupId) ?? []).map((childGroup) =>
+      evaluateFilterGroup(childGroup.id, context),
+    ),
+  ];
+
+  const result =
+    allResults.length === 0 ||
+    evaluateLogicalOperator(group.logicalOperator, allResults);
+
+  context.resultByGroupId.set(groupId, result);
+
+  return result;
+}
+
+function evaluateLogicalOperator(
+  logicalOperator: StepFilterGroup['logicalOperator'],
+  results: boolean[],
+): boolean {
+  switch (logicalOperator) {
     case 'AND':
-      return allResults.every((result) => result);
+      return results.every((result) => result);
 
     case 'OR':
-      return allResults.some((result) => result);
+      return results.some((result) => result);
 
     default:
-      throw new Error(`Unknown logical operator: ${group.logicalOperator}`);
+      throw new Error(`Unknown logical operator: ${logicalOperator}`);
   }
 }
 
@@ -665,6 +736,13 @@ export function evaluateFilterConditions({
   if (filterGroups.length > 0) {
     const groupIds = new Set(filterGroups.map((g) => g.id));
 
+    if (groupIds.size !== filterGroups.length) {
+      throw new WorkflowStepExecutorException(
+        'Filter group ids must be unique',
+        WorkflowStepExecutorExceptionCode.INVALID_STEP_INPUT,
+      );
+    }
+
     for (const filter of filters) {
       if (!groupIds.has(filter.stepFilterGroupId)) {
         throw new Error(
@@ -682,8 +760,10 @@ export function evaluateFilterConditions({
     return filterResults.every((result) => result);
   }
 
+  const context = buildFilterGroupEvaluationContext(filterGroups, filters);
+
   const rootResults = rootGroups.map((rootGroup) =>
-    evaluateFilterGroup(rootGroup.id, filterGroups, filters),
+    evaluateFilterGroup(rootGroup.id, context),
   );
 
   return rootResults.every((result) => result);

@@ -8,6 +8,7 @@ export const PAGE_LAYOUT_FILTER_FRAGMENT = gql`
     icon
     position
     fieldMetadataId
+    targetObjectMetadataId
     defaultValue {
       operand
       value
@@ -16,6 +17,8 @@ export const PAGE_LAYOUT_FILTER_FRAGMENT = gql`
       id
       pageLayoutWidgetId
       fieldMetadataId
+      relationTargetFieldMetadataId
+      subFieldName
     }
   }
 `;

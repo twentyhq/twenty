@@ -46,11 +46,18 @@ const getYarnInstallEnvironment = ({
   ...env,
 });
 
+// Yarn sends the proxy URL's credentials as Proxy-Authorization when it opens each tunnel.
+const getProxyEnvironment = (proxyUrl) =>
+  proxyUrl === undefined
+    ? {}
+    : { YARN_HTTP_PROXY: proxyUrl, YARN_HTTPS_PROXY: proxyUrl };
+
 const installYarnDependencies = async ({
   directory,
   yarnEngineDirectory,
   args,
   env,
+  proxyUrl,
   timeout,
 }) => {
   await cp(yarnEngineDirectory, directory, { recursive: true });
@@ -60,7 +67,10 @@ const installYarnDependencies = async ({
     [join(directory, YARN_ENGINE_RELATIVE_PATH), ...args],
     {
       cwd: directory,
-      env: getYarnInstallEnvironment({ directory, env }),
+      env: getYarnInstallEnvironment({
+        directory,
+        env: { ...env, ...getProxyEnvironment(proxyUrl) },
+      }),
       timeout,
     },
   );

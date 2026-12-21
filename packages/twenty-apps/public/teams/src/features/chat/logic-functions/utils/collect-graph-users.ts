@@ -19,12 +19,14 @@ type CollectGraphUsersResult = {
 export const collectGraphUsers = async ({
   accessToken,
   url,
+  prefetchedFirstPage,
   shouldCollectUser,
   maxUsers,
   maxPages = DEFAULT_MAX_PAGES,
 }: {
   accessToken: string;
   url: string;
+  prefetchedFirstPage?: GraphCollectionPage<GraphUser>;
   shouldCollectUser?: (user: LinkableGraphUser) => boolean;
   maxUsers?: number;
   maxPages?: number;
@@ -38,10 +40,10 @@ export const collectGraphUsers = async ({
       return { users, isTruncated: false };
     }
 
-    const pageResult: GraphCollectionPage<GraphUser> = await fetchGraphJson({
-      accessToken,
-      url: nextUrl,
-    });
+    const pageResult: GraphCollectionPage<GraphUser> =
+      page === 0 && isDefined(prefetchedFirstPage)
+        ? prefetchedFirstPage
+        : await fetchGraphJson({ accessToken, url: nextUrl });
 
     const collectibleUsers = (pageResult.value ?? [])
       .filter(isLinkableGraphUser)

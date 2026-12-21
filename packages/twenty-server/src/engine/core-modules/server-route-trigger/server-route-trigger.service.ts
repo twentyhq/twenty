@@ -178,15 +178,19 @@ export class ServerRouteTriggerService {
         resolverResult.data,
       );
 
+      const defaultDispatchResponse = await this.enqueueTargetFunction({
+        resolver,
+        logicFunctionUniversalIdentifier:
+          dispatchResult.targetLogicFunctionUniversalIdentifier,
+        workspaceId: dispatchResult.workspaceId,
+        payload: dispatchResult.payload ?? event,
+        applicationRegistrationId,
+      });
+
       return {
-        response: await this.enqueueTargetFunction({
-          resolver,
-          logicFunctionUniversalIdentifier:
-            dispatchResult.targetLogicFunctionUniversalIdentifier,
-          workspaceId: dispatchResult.workspaceId,
-          payload: dispatchResult.payload ?? event,
-          applicationRegistrationId,
-        }),
+        response: isDefined(dispatchResult.response)
+          ? buildRouteTriggerResponse(dispatchResult.response)
+          : defaultDispatchResponse,
         isResolvedThroughDeprecatedRoute,
       };
     } catch (error) {

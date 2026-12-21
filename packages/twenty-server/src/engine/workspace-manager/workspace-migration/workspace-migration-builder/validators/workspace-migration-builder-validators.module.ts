@@ -37,8 +37,8 @@ import { FlatConnectionProviderValidatorService } from 'src/engine/workspace-man
 import { FlatMessagingProviderValidatorService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-messaging-provider-validator.service';
 import { FlatEventMetadataValidatorService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-event-metadata-validator.service';
 import { FlatTimelineActivityTypeValidatorService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service';
-import { FlatAgentChatChannelRoleValidatorService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-agent-chat-channel-role-validator.service';
-import { FlatAgentChatChannelValidatorService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-agent-chat-channel-validator.service';
+import { FlatInboxChannelRoleValidatorService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service';
+import { FlatInboxChannelValidatorService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-validator.service';
 import { FlatSettingsMenuItemValidatorService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-settings-menu-item-validator.service';
 import { FlatFieldMetadataOptionValidatorService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-metadata-option-validator.service';
 import { FlatRelatedRecordPathValidatorService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-related-record-path-validator.service';
@@ -85,8 +85,8 @@ import { FlatSearchFieldMetadataValidatorService } from 'src/engine/workspace-ma
     FlatEventMetadataValidatorService,
     FlatTimelineActivityTypeValidatorService,
     FlatSettingsMenuItemValidatorService,
-    FlatAgentChatChannelValidatorService,
-    FlatAgentChatChannelRoleValidatorService,
+    FlatInboxChannelValidatorService,
+    FlatInboxChannelRoleValidatorService,
     FlatFieldMetadataOptionValidatorService,
     FlatRelatedRecordPathValidatorService,
     FlatValidationRuleValidatorService,
@@ -129,8 +129,8 @@ import { FlatSearchFieldMetadataValidatorService } from 'src/engine/workspace-ma
     FlatEventMetadataValidatorService,
     FlatTimelineActivityTypeValidatorService,
     FlatSettingsMenuItemValidatorService,
-    FlatAgentChatChannelValidatorService,
-    FlatAgentChatChannelRoleValidatorService,
+    FlatInboxChannelValidatorService,
+    FlatInboxChannelRoleValidatorService,
     FlatFieldMetadataOptionValidatorService,
     FlatRelatedRecordPathValidatorService,
     FlatValidationRuleValidatorService,

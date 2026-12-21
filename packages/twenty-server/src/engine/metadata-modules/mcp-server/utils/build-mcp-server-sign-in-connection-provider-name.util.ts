@@ -5,4 +5,4 @@ export const buildMcpServerSignInConnectionProviderName = ({
   mcpServerName: string;
   connectionProviderId: string;
 }): string =>
-  `mcp-${mcpServerName.replace(/_/g, '-')}-${connectionProviderId.slice(0, 8)}`;
+  `mcp-${mcpServerName.replace(/_/g, '-')}-${connectionProviderId.slice(-8)}`;

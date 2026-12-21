@@ -80,6 +80,7 @@ describe('useTimelineActivities', () => {
     expect(useFindManyRecordsMock.useFindManyRecords).toHaveBeenCalledWith(
       expect.objectContaining({
         orderBy: [{ happensAt: 'DescNullsFirst' }],
+        shouldIncludeTotalCount: false,
       }),
     );
   });

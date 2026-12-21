@@ -4,6 +4,7 @@ import { selectAtom } from 'jotai/utils';
 import { type FamilySelector } from '@/ui/utilities/state/jotai/types/FamilySelector';
 import { type SelectorGetter } from '@/ui/utilities/state/jotai/types/SelectorCallbacks';
 import { buildGetHelper } from '@/ui/utilities/state/jotai/utils/buildGetHelper';
+import { serializeFamilyKey } from '@/ui/utilities/state/jotai/utils/serializeFamilyKey';
 import { isDefined } from 'twenty-shared/utils';
 
 export const createAtomFamilySelector = <ValueType, FamilyKey>({
@@ -18,8 +19,7 @@ export const createAtomFamilySelector = <ValueType, FamilyKey>({
   const atomCache = new Map<string, Atom<ValueType>>();
 
   const selectorFamily = (familyKey: FamilyKey): Atom<ValueType> => {
-    const cacheKey =
-      typeof familyKey === 'string' ? familyKey : JSON.stringify(familyKey);
+    const cacheKey = serializeFamilyKey(familyKey);
 
     const existing = atomCache.get(cacheKey);
 
