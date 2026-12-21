@@ -29,7 +29,6 @@ import { findWorkspaceBaseUrl } from 'src/logic-functions/utils/find-workspace-b
 import { getAlloPushRetryDelayMilliseconds } from 'src/logic-functions/utils/get-allo-push-retry-delay-milliseconds.util';
 import { isAlloKeyRejectedError } from 'src/logic-functions/utils/is-allo-key-rejected-error.util';
 import { isAlloRecordRefusedError } from 'src/logic-functions/utils/is-allo-record-refused-error.util';
-import { isJsonRecord } from 'src/logic-functions/utils/is-json-record.util';
 import { isPermanentAlloError } from 'src/logic-functions/utils/is-permanent-allo-error.util';
 import { toErrorMessage } from 'src/logic-functions/utils/to-error-message.util';
 
@@ -217,20 +216,6 @@ const pushPersonUnlessRefusedOrThrow = async ({
   }
 };
 
-const saveAlloContactIdsOrKeepUnsaved = async (
-  personPushService: AlloPersonPushService,
-): Promise<Record<string, string>> => {
-  try {
-    await personPushService.saveAlloContactIdsOrThrow();
-  } catch (error) {
-    console.error(
-      `[allo] Could not save the Allo contact ids of a failed push: ${toErrorMessage(error)}`,
-    );
-  }
-
-  return personPushService.getUnsavedAlloContactIds();
-};
-
 const isAlloPushPeopleJobPayload = (
   payload: Partial<Record<keyof AlloPushPeopleJobPayload, unknown>>,
 ): payload is AlloPushPeopleJobPayload =>
@@ -241,12 +226,7 @@ const isAlloPushPeopleJobPayload = (
   payload.personIds.every(isNonEmptyString) &&
   isNumber(payload.attempt) &&
   Number.isInteger(payload.attempt) &&
-  payload.attempt >= 1 &&
-  (!isDefined(payload.unsavedAlloContactIdByPersonId) ||
-    (isJsonRecord(payload.unsavedAlloContactIdByPersonId) &&
-      Object.values(payload.unsavedAlloContactIdByPersonId).every(
-        isNonEmptyString,
-      )));
+  payload.attempt >= 1;
 
 export const alloPushPeopleJobHandler = async (
   payload: Partial<Record<keyof AlloPushPeopleJobPayload, unknown>>,
@@ -255,16 +235,9 @@ export const alloPushPeopleJobHandler = async (
     return { success: false, error: 'Invalid Allo people push job' };
   }
 
-  const {
-    chainId,
-    connectedAccountId,
-    personIds,
-    attempt,
-    unsavedAlloContactIdByPersonId = {},
-  } = payload;
+  const { chainId, connectedAccountId, personIds, attempt } = payload;
   let pendingPersonIds = personIds;
   let pushedPersonCount = 0;
-  let personPushService: AlloPersonPushService | undefined;
 
   try {
     const alloApiService = await new AlloWebhookRegistrationService(
@@ -276,18 +249,8 @@ export const alloPushPeopleJobHandler = async (
       return { success: true, pushedPersonCount: 0 };
     }
 
-    personPushService = new AlloPersonPushService({
-      alloApiService,
-      unsavedAlloContactIdByPersonId,
-    });
-
-    // A failed attempt left these contacts unsaved, so another job may have taken them since
-    if (Object.keys(unsavedAlloContactIdByPersonId).length > 0) {
-      await personPushService.forgetAlloContactIdsTakenMeanwhileOrThrow();
-    }
-
     const pushServices = {
-      personPushService,
+      personPushService: new AlloPersonPushService(alloApiService),
       companyPushService: new AlloCompanyPushService(alloApiService),
       twentyLinkTarget:
         await findTwentyLinkTargetUnlessRefusedOrThrow(alloApiService),
@@ -303,20 +266,8 @@ export const alloPushPeopleJobHandler = async (
       pendingPersonIds = pendingPersonIds.slice(1);
     }
 
-    await personPushService.saveAlloContactIdsOrThrow();
-
     return { success: true, pushedPersonCount };
   } catch (error) {
-    // Allo already holds the contacts made so far, so the retry carries their ids rather than creating them again
-    const alloContactIdsLeftUnsaved = isDefined(personPushService)
-      ? await saveAlloContactIdsOrKeepUnsaved(personPushService)
-      : unsavedAlloContactIdByPersonId;
-    const retryPersonIds = [
-      ...new Set([
-        ...pendingPersonIds,
-        ...Object.keys(alloContactIdsLeftUnsaved),
-      ]),
-    ];
     const message = `[allo] Could not push people to Allo connection ${connectedAccountId}: ${toErrorMessage(error)}`;
 
     // A key made before contacts were pushed lacks the CRM scopes, and retrying won't add them
@@ -326,10 +277,6 @@ export const alloPushPeopleJobHandler = async (
       return { success: false, error: message };
     }
 
-    if (!isNonEmptyArray(retryPersonIds)) {
-      return { success: true, pushedPersonCount };
-    }
-
     if (attempt >= ALLO_PUSH_MAX_ATTEMPTS) {
       throw new RetryableLogicFunctionError(message);
     }
@@ -337,8 +284,7 @@ export const alloPushPeopleJobHandler = async (
     await enqueueAlloPushPeopleJobsOrThrow({
       chainId,
       connectedAccountId,
-      personIds: retryPersonIds,
-      unsavedAlloContactIdByPersonId: alloContactIdsLeftUnsaved,
+      personIds: pendingPersonIds,
       attempt: attempt + 1,
       delayMilliseconds: getAlloPushRetryDelayMilliseconds(attempt),
     });

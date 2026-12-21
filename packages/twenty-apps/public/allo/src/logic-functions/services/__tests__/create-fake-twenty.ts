@@ -19,7 +19,6 @@ const COLLECTION_BY_MUTATION: Record<string, string> = {
   createCallRecording: 'callRecordings',
   updateCallRecording: 'callRecordings',
   createPerson: 'people',
-  createPeople: 'people',
   updatePeople: 'people',
   updateCompanies: 'companies',
 };
@@ -156,6 +155,10 @@ export const createFakeTwenty = () => {
     records.forEach((record) =>
       getCollection(collection).set(record.id, record),
     );
+  };
+
+  const destroy = ({ collection, id }: { collection: string; id: string }) => {
+    getCollection(collection).delete(id);
   };
 
   const list = (collection: string): FakeRecord[] => [
@@ -314,22 +317,6 @@ export const createFakeTwenty = () => {
       throw new Error(`Cannot ${mutationName} a record without an id`);
     }
 
-    if (parameters.upsert) {
-      const upsertedRecords = records.map((record) => {
-        const upsertedRecord = {
-          ...collection.get(record.id),
-          ...record,
-          deletedAt: null,
-        };
-
-        collection.set(record.id, upsertedRecord);
-
-        return upsertedRecord;
-      });
-
-      return isArray(parameters.data) ? upsertedRecords : upsertedRecords[0];
-    }
-
     if (records.some((record) => collection.has(record.id))) {
       throw new Error(
         `duplicate key value violates unique constraint "${mutationName.replace(/^create/, '').toLowerCase()}_pkey"`,
@@ -369,6 +356,7 @@ export const createFakeTwenty = () => {
     query,
     mutation,
     seed,
+    destroy,
     list,
     setApiAllowance: (requestCount: number) => {
       apiAllowance.remaining = requestCount;

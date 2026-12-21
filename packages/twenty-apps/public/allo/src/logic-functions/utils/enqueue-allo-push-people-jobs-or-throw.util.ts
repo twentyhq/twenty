@@ -17,7 +17,6 @@ export type AlloPushPeopleJobPayload = {
   connectedAccountId: string;
   personIds: string[];
   attempt: number;
-  unsavedAlloContactIdByPersonId?: Record<string, string>;
 };
 
 export const enqueueAlloPushPeopleJobsOrThrow = async ({

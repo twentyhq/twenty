@@ -494,78 +494,9 @@ describe('alloPushPeopleJobHandler', () => {
         chainId: 'chain-1',
         connectedAccountId: CONNECTION_ID,
         personIds: ['person-2'],
-        unsavedAlloContactIdByPersonId: {},
         attempt: 2,
       },
     ]);
-  });
-
-  it('should hand the retry the contact ids it could not save, so people sharing a number get no second contact', async () => {
-    twenty.fake.seed({
-      collection: 'people',
-      records: [{ ...buildPerson(2), phones: buildPerson(1).phones }],
-    });
-    mocks.mutation.mockImplementation(async (request) =>
-      'createPeople' in request
-        ? Promise.reject(new Error('Too Many Requests'))
-        : twenty.fake.mutation(request),
-    );
-    vi.spyOn(console, 'error').mockImplementation(() => {});
-
-    await expect(runJob()).resolves.toEqual(
-      expect.objectContaining({ success: false, nextAttempt: 2 }),
-    );
-
-    const [retryPayload] = enqueuedPayloads();
-
-    expect(retryPayload).toEqual(
-      expect.objectContaining({
-        personIds: ['person-1', 'person-2'],
-        unsavedAlloContactIdByPersonId: {
-          'person-1': 'per-created-1',
-          'person-2': 'per-created-2',
-        },
-      }),
-    );
-
-    mocks.mutation.mockImplementation(twenty.fake.mutation);
-
-    await expect(
-      alloPushPeopleJobHandler({ ...retryPayload }),
-    ).resolves.toEqual({ success: true, pushedPersonCount: 2 });
-    expect(allo.fake.listPeople()).toHaveLength(2);
-    expect(
-      twenty.fake.list('people').map(({ alloContactId }) => alloContactId),
-    ).toEqual(['per-created-1', 'per-created-2']);
-  });
-
-  it('should not update a carried contact that another person took during the retry delay', async () => {
-    allo.fake.addPeople([
-      { id: 'per-taken', name: 'Reception', numbers: ['+33612345670'] },
-    ]);
-    twenty.fake.seed({
-      collection: 'people',
-      records: [{ id: 'person-9', alloContactId: 'per-taken' }],
-    });
-    vi.spyOn(console, 'warn').mockImplementation(() => {});
-
-    await alloPushPeopleJobHandler({
-      chainId: 'chain-1',
-      connectedAccountId: CONNECTION_ID,
-      personIds: ['person-1'],
-      unsavedAlloContactIdByPersonId: { 'person-1': 'per-taken' },
-      attempt: 2,
-    });
-
-    expect(allo.fake.listPeople()).toContainEqual(
-      expect.objectContaining({ id: 'per-taken', name: 'Reception' }),
-    );
-    expect(twenty.fake.list('people')).toContainEqual(
-      expect.objectContaining({
-        id: 'person-1',
-        alloContactId: 'per-created-1',
-      }),
-    );
   });
 
   it('should wait twice as long on each attempt, so a large import drains', async () => {

@@ -50,20 +50,14 @@ const savedAlloContactId = (): string | null => {
 };
 
 const createPersonPushService = () =>
-  new AlloPersonPushService({ alloApiService: new AlloApiService(API_KEY) });
+  new AlloPersonPushService(new AlloApiService(API_KEY));
 
-const pushPerson = async () => {
-  const personPushService = createPersonPushService();
-  const outcome = await personPushService.pushPersonOrThrow({
+const pushPerson = () =>
+  createPersonPushService().pushPersonOrThrow({
     personId: PERSON_ID,
     alloContactId: savedAlloContactId(),
     person: PERSON,
   });
-
-  await personPushService.saveAlloContactIdsOrThrow();
-
-  return outcome;
-};
 
 describe('AlloPersonPushService', () => {
   beforeEach(() => {
@@ -157,7 +151,7 @@ describe('AlloPersonPushService', () => {
 
   it('should take over the Allo person it created when saving its id failed', async () => {
     twenty.fake.runBeforeNextMutation({
-      mutationName: 'createPeople',
+      mutationName: 'updatePeople',
       run: () => {
         throw new Error('Twenty is unavailable');
       },
@@ -172,72 +166,33 @@ describe('AlloPersonPushService', () => {
     expect(savedAlloContactId()).toBe('per-created-1');
   });
 
-  it('should not give two people of one job the same Allo person', async () => {
-    const personPushService = createPersonPushService();
-
-    await expect(
-      personPushService.pushPersonOrThrow({
-        personId: 'person-reception',
-        alloContactId: null,
-        person: PERSON,
-      }),
-    ).resolves.toBe('created');
-    await expect(
-      personPushService.pushPersonOrThrow({
-        personId: PERSON_ID,
-        alloContactId: null,
-        person: PERSON,
-      }),
-    ).resolves.toBe('created');
-    await personPushService.saveAlloContactIdsOrThrow();
-
-    expect(
-      twenty.fake.list('people').map(({ id, alloContactId }) => ({
-        id,
-        alloContactId,
-      })),
-    ).toEqual([
-      { id: PERSON_ID, alloContactId: 'per-created-2' },
-      { id: 'person-reception', alloContactId: 'per-created-1' },
-    ]);
-  });
-
   it('should leave a person trashed during the push in the trash', async () => {
-    const personPushService = createPersonPushService();
-
-    await personPushService.pushPersonOrThrow({
-      personId: PERSON_ID,
-      alloContactId: null,
-      person: PERSON,
+    twenty.fake.runBeforeNextMutation({
+      mutationName: 'updatePeople',
+      run: () =>
+        twenty.fake.seed({
+          collection: 'people',
+          records: [{ id: PERSON_ID, deletedAt: '2026-12-21T10:00:00.000Z' }],
+        }),
     });
-    twenty.fake.seed({
-      collection: 'people',
-      records: [{ id: PERSON_ID, deletedAt: '2026-12-21T10:00:00.000Z' }],
-    });
-    await personPushService.saveAlloContactIdsOrThrow();
 
+    await expect(pushPerson()).resolves.toBe('created');
     expect(twenty.fake.list('people')).toContainEqual({
       id: PERSON_ID,
       deletedAt: '2026-12-21T10:00:00.000Z',
     });
   });
 
-  it('should not save a contact another job saved on another person meanwhile', async () => {
-    const personPushService = createPersonPushService();
-
-    vi.spyOn(console, 'warn').mockImplementation(() => {});
-    await personPushService.pushPersonOrThrow({
-      personId: PERSON_ID,
-      alloContactId: null,
-      person: PERSON,
+  it('should not recreate a person destroyed during the push', async () => {
+    twenty.fake.runBeforeNextMutation({
+      mutationName: 'updatePeople',
+      run: () => twenty.fake.destroy({ collection: 'people', id: PERSON_ID }),
     });
-    twenty.fake.seed({
-      collection: 'people',
-      records: [{ id: 'person-reception', alloContactId: 'per-created-1' }],
-    });
-    await personPushService.saveAlloContactIdsOrThrow();
 
-    expect(savedAlloContactId()).toBeNull();
+    await expect(pushPerson()).resolves.toBe('created');
+    expect(twenty.fake.list('people').map(({ id }) => id)).toEqual([
+      'person-reception',
+    ]);
   });
 
   it('should leave other conflicts to the caller', async () => {

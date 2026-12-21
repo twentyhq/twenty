@@ -1,15 +1,13 @@
-import { isNonEmptyArray, isNonEmptyString } from '@sniptt/guards';
+import { isNonEmptyString } from '@sniptt/guards';
 import { CoreApiClient } from 'twenty-client-sdk/core';
-import { isDefined } from 'twenty-sdk/utils';
 
 import {
   type AlloApiService,
   type AlloPerson,
 } from 'src/logic-functions/services/allo-api.service';
-import { AlloSyncError } from 'src/logic-functions/types/allo-sync-error';
+import { findAlloIdsSavedOnOtherRecordsOrThrow } from 'src/logic-functions/utils/find-allo-ids-saved-on-other-records-or-throw.util';
 import { isAlloNotFoundError } from 'src/logic-functions/utils/is-allo-not-found-error.util';
 import { isAlloNumberAlreadyAssignedError } from 'src/logic-functions/utils/is-allo-number-already-assigned-error.util';
-import { findAlloIdsSavedOnOtherRecordsOrThrow } from 'src/logic-functions/utils/find-allo-ids-saved-on-other-records-or-throw.util';
 
 export type AlloPersonPushOutcome = 'created' | 'adopted' | 'updated';
 
@@ -19,72 +17,48 @@ type AlloPersonPush = {
   person: AlloPerson;
 };
 
-// Upsert restores trashed people and recreates destroyed ones, so it only gets live people
-const saveAlloContactIdsOfLivePeopleOrThrow = async (
-  alloContactIdByPersonId: Map<string, string>,
-): Promise<void> => {
-  const personIds = [...alloContactIdByPersonId.keys()];
-  const client = new CoreApiClient();
-  const { people } = await client.query({
-    people: {
-      __args: { filter: { id: { in: personIds } }, first: personIds.length },
-      edges: { node: { id: true } },
+// An update by filter skips trashed and destroyed people, where an update by id or an upsert would not
+const saveAlloContactIdOrThrow = ({
+  personId,
+  alloContactId,
+}: {
+  personId: string;
+  alloContactId: string;
+}) =>
+  new CoreApiClient().mutation({
+    updatePeople: {
+      __args: { filter: { id: { eq: personId } }, data: { alloContactId } },
+      id: true,
     },
   });
 
-  if (!isDefined(people)) {
-    throw new AlloSyncError({ message: 'People query returned no connection' });
-  }
-
-  const livePeople = people.edges.map(
-    ({ node: { id } }: { node: { id: string } }) => ({
-      id,
-      alloContactId: alloContactIdByPersonId.get(id),
-    }),
-  );
-
-  if (isNonEmptyArray(livePeople)) {
-    await client.mutation({
-      createPeople: { __args: { data: livePeople, upsert: true }, id: true },
-    });
-  }
-};
+const isAlloContactSavedForAnotherPersonOrThrow = async ({
+  personId,
+  alloContactId,
+}: {
+  personId: string;
+  alloContactId: string;
+}): Promise<boolean> =>
+  (
+    await findAlloIdsSavedOnOtherRecordsOrThrow({
+      target: 'person',
+      recordIds: [personId],
+      alloIds: [alloContactId],
+    })
+  ).has(alloContactId);
 
 export class AlloPersonPushService {
-  // Saved once per job: the app's Twenty request budget is shared by every workspace
-  private readonly unsavedAlloContactIdByPersonId: Map<string, string>;
-
-  private readonly alloApiService: AlloApiService;
-
-  constructor({
-    alloApiService,
-    unsavedAlloContactIdByPersonId = {},
-  }: {
-    alloApiService: AlloApiService;
-    unsavedAlloContactIdByPersonId?: Record<string, string>;
-  }) {
-    this.alloApiService = alloApiService;
-    this.unsavedAlloContactIdByPersonId = new Map(
-      Object.entries(unsavedAlloContactIdByPersonId),
-    );
-  }
-
-  getUnsavedAlloContactIds(): Record<string, string> {
-    return Object.fromEntries(this.unsavedAlloContactIdByPersonId);
-  }
+  constructor(private readonly alloApiService: AlloApiService) {}
 
   async pushPersonOrThrow({
     personId,
     alloContactId,
     person,
   }: AlloPersonPush): Promise<AlloPersonPushOutcome> {
-    const knownAlloContactId =
-      this.unsavedAlloContactIdByPersonId.get(personId) ?? alloContactId;
-
-    if (isNonEmptyString(knownAlloContactId)) {
+    if (isNonEmptyString(alloContactId)) {
       try {
         await this.alloApiService.updatePersonOrThrow({
-          personId: knownAlloContactId,
+          personId: alloContactId,
           person,
         });
 
@@ -93,74 +67,19 @@ export class AlloPersonPushService {
         if (!isAlloNotFoundError(error)) {
           throw error;
         }
-
-        this.unsavedAlloContactIdByPersonId.delete(personId);
       }
     }
 
     const { alloContactId: newAlloContactId, outcome } =
       await this.createOrAdoptAlloContactOrThrow({ personId, person });
 
-    this.unsavedAlloContactIdByPersonId.set(personId, newAlloContactId);
-
-    return outcome;
-  }
-
-  // Another job saved such a contact first; this person gets its own contact on its next push
-  async forgetAlloContactIdsTakenMeanwhileOrThrow(): Promise<void> {
-    const alloContactIdsTakenMeanwhile =
-      await findAlloIdsSavedOnOtherRecordsOrThrow({
-        target: 'person',
-        recordIds: [...this.unsavedAlloContactIdByPersonId.keys()],
-        alloIds: [...this.unsavedAlloContactIdByPersonId.values()],
-      });
-
-    for (const [personId, alloContactId] of this
-      .unsavedAlloContactIdByPersonId) {
-      if (alloContactIdsTakenMeanwhile.has(alloContactId)) {
-        console.warn(
-          `[allo] Allo contact ${alloContactId} was saved on another person meanwhile, so person ${personId} keeps none`,
-        );
-        this.unsavedAlloContactIdByPersonId.delete(personId);
-      }
-    }
-  }
-
-  async saveAlloContactIdsOrThrow(): Promise<void> {
-    await this.forgetAlloContactIdsTakenMeanwhileOrThrow();
-
-    if (this.unsavedAlloContactIdByPersonId.size > 0) {
-      await saveAlloContactIdsOfLivePeopleOrThrow(
-        this.unsavedAlloContactIdByPersonId,
-      );
-    }
-
-    this.unsavedAlloContactIdByPersonId.clear();
-  }
-
-  private async isAlloContactTakenOrThrow({
-    personId,
-    alloContactId,
-  }: {
-    personId: string;
-    alloContactId: string;
-  }): Promise<boolean> {
-    const isTakenInThisJob = [...this.unsavedAlloContactIdByPersonId].some(
-      ([otherPersonId, otherAlloContactId]) =>
-        otherPersonId !== personId && otherAlloContactId === alloContactId,
-    );
-
-    if (isTakenInThisJob) {
-      return true;
-    }
-
-    const alloContactIdsTaken = await findAlloIdsSavedOnOtherRecordsOrThrow({
-      target: 'person',
-      recordIds: [personId],
-      alloIds: [alloContactId],
+    // Saved at once, so a job that times out never loses the contacts it made
+    await saveAlloContactIdOrThrow({
+      personId,
+      alloContactId: newAlloContactId,
     });
 
-    return alloContactIdsTaken.has(alloContactId);
+    return outcome;
   }
 
   // A contact saved by hand in Allo is taken over, but never one another Twenty person was pushed to
@@ -191,7 +110,10 @@ export class AlloPersonPushService {
 
       if (
         !isNonEmptyString(alloContactId) ||
-        (await this.isAlloContactTakenOrThrow({ personId, alloContactId }))
+        (await isAlloContactSavedForAnotherPersonOrThrow({
+          personId,
+          alloContactId,
+        }))
       ) {
         continue;
       }
