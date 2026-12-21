@@ -28,6 +28,7 @@ const buildMaps = (
     now: '2026-08-22T00:00:00.000Z',
     workspaceId: '20202020-0000-4000-8000-000000000001',
     twentyStandardApplicationId: '20202020-0000-4000-8000-000000000002',
+    excludedTimelineActivityTypeUniversalIdentifiers: [],
     hiddenTimelineActivityTypeColumnPropertyNames,
   });
 
@@ -88,5 +89,18 @@ describe('buildStandardFlatTimelineActivityTypeMaps', () => {
       getTimelineActivityTypeOrThrow(maps, 'attachmentLinked')
         .happensAtFieldUniversalIdentifier,
     ).toBeNull();
+  });
+
+  it('should place linked calls on their targets at the call start', () => {
+    expect(
+      getTimelineActivityTypeOrThrow(buildMaps(new Set()), 'callLinked'),
+    ).toMatchObject({
+      action: 'linked',
+      objectUniversalIdentifier: STANDARD_OBJECTS.call.universalIdentifier,
+      targetRelationFieldUniversalIdentifier:
+        STANDARD_OBJECTS.call.fields.callTargets.universalIdentifier,
+      happensAtFieldUniversalIdentifier:
+        STANDARD_OBJECTS.call.fields.startedAt.universalIdentifier,
+    });
   });
 });
