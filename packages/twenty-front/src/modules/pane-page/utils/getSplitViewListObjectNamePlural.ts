@@ -11,13 +11,11 @@ export const getSplitViewListObjectNamePlural = ({
   currentPanePageHistoryEntry,
 }: {
   paneRoutes: ResolvedPaneRoutes;
-  panePageIds: PanePageIds;
-  currentPanePageHistoryEntry:
-    | Pick<
-        PanePageHistoryEntry,
-        'panePageIds' | 'splitViewListObjectNamePlural'
-      >
-    | undefined;
+  panePageIds?: PanePageIds;
+  currentPanePageHistoryEntry?: Pick<
+    PanePageHistoryEntry,
+    'panePageIds' | 'splitViewListObjectNamePlural'
+  >;
 }) => {
   if (paneRoutes.type !== 'split') {
     return undefined;
@@ -29,7 +27,7 @@ export const getSplitViewListObjectNamePlural = ({
 
   const previousPanePageIds = currentPanePageHistoryEntry?.panePageIds;
 
-  if (!isDefined(previousPanePageIds?.second)) {
+  if (!isDefined(panePageIds) || !isDefined(previousPanePageIds?.second)) {
     return undefined;
   }
 
