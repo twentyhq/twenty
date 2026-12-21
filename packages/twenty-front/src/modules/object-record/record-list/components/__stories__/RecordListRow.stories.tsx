@@ -4,7 +4,6 @@ import { expect, fireEvent, userEvent, waitFor, within } from 'storybook/test';
 
 import { aiChatThreadParticipantsState } from '@/ai-chat/threads/states/aiChatThreadParticipantsState';
 import { getAiChatThreadParticipantFromRecord } from '@/ai-chat/threads/utils/getAiChatThreadParticipantFromRecord';
-import { currentWorkspaceMembersState } from '@/auth/states/currentWorkspaceMembersState';
 import { headlessCommandContextApisState } from '@/command-menu-item/engine-command/states/headlessCommandContextApisState';
 import { metadataStoreState } from '@/metadata-store/states/metadataStoreState';
 import { objectMetadataItemFamilySelector } from '@/object-metadata/states/objectMetadataItemFamilySelector';
@@ -36,7 +35,6 @@ import { graphqlMocks } from '~/testing/graphqlMocks';
 import { mockedCommandMenuItems } from '~/testing/mock-data/generated/metadata/command-menu-items/mock-command-menu-items-data';
 import { mockedCompanyRecords } from '~/testing/mock-data/generated/data/companies/mock-companies-data';
 import { mockedViews } from '~/testing/mock-data/generated/metadata/views/mock-views-data';
-import { mockedWorkspaceMemberData } from '~/testing/mock-data/users';
 import { getTestEnrichedObjectMetadataItemsMock } from '~/testing/utils/getTestEnrichedObjectMetadataItemsMock';
 
 const RecordListRowStory = () => <RecordList />;
@@ -57,14 +55,18 @@ const measureFirstRow = (canvasElement: HTMLElement) => {
     name: 'Open record',
   });
 
+  const title = within(firstRow)
+    .getByText(mockedCompanyRecords[0].name)
+    .getBoundingClientRect();
+  const firstField = within(firstRow)
+    .getByText(mockedCompanyRecords[0].domainName.primaryLinkUrl)
+    .getBoundingClientRect();
+
   return {
     height: firstRow.getBoundingClientRect().height,
-    titleBottom: within(firstRow)
-      .getByText(mockedCompanyRecords[0].name)
-      .getBoundingClientRect().bottom,
-    firstFieldTop: within(firstRow)
-      .getByText(mockedCompanyRecords[0].domainName.primaryLinkUrl)
-      .getBoundingClientRect().top,
+    title,
+    firstField,
+    titleInset: title.left - firstRow.getBoundingClientRect().left,
   };
 };
 
@@ -218,6 +220,18 @@ export const SelectsRecordWithRowCheckbox: Story = {
   },
 };
 
+const RELATIVE_DATE_TEXT = /^in | ago$/;
+
+const pinCreatedAt = () =>
+  jotaiStore.set(
+    recordIndexListPinnedFieldMetadataIdComponentState.atomFamily({
+      instanceId: companyRecordIndexId,
+    }),
+    companyObjectMetadataItem.fields.find(
+      (fieldMetadataItem) => fieldMetadataItem.name === 'createdAt',
+    )!.id,
+  );
+
 const companyPinnedCommandMenuItem = {
   ...mockedCommandMenuItems.find(
     (commandMenuItem) => commandMenuItem.shortLabel === 'Send Email',
@@ -250,6 +264,9 @@ export const RunsPinnedCommandOnHoveredRow: Story = {
     });
 
     try {
+      setRecordListIsCompact(false);
+      pinCreatedAt();
+
       const [hoveredRow, otherRow] = canvas.getAllByRole('button', {
         name: 'Open record',
       });
@@ -267,6 +284,13 @@ export const RunsPinnedCommandOnHoveredRow: Story = {
           name: companyPinnedCommandMenuItem.label,
         }),
       ).not.toBeInTheDocument();
+
+      await expect(
+        within(hoveredRow).getByText(RELATIVE_DATE_TEXT),
+      ).not.toBeVisible();
+      await expect(
+        within(otherRow).getByText(RELATIVE_DATE_TEXT),
+      ).toBeVisible();
 
       await userEvent.click(pinnedCommandButton);
 
@@ -289,6 +313,9 @@ export const RunsPinnedCommandOnHoveredRow: Story = {
           }),
         ).not.toBeInTheDocument(),
       );
+      await expect(
+        within(hoveredRow).getByText(RELATIVE_DATE_TEXT),
+      ).toBeVisible();
     } finally {
       jotaiStore.set(commandMenuItemsAtom, initialCommandMenuItems);
       jotaiStore.set(headlessCommandContextApisState.atom, new Map());
@@ -296,7 +323,6 @@ export const RunsPinnedCommandOnHoveredRow: Story = {
   },
 };
 
-const RELATIVE_DATE_TEXT = /^in | ago$/;
 const ROW_ENDING_WITH_OVERFLOW_CHIP = /\+\d+$/;
 const ROW_ENDING_WITH_RELATIVE_DATE_AFTER_OVERFLOW_CHIP =
   /\+\d+(in .+|.+ ago)$/;
@@ -330,14 +356,7 @@ export const PinnedField: Story = {
       expect(rows[0]).toHaveTextContent(ROW_ENDING_WITH_OVERFLOW_CHIP),
     );
 
-    jotaiStore.set(
-      recordIndexListPinnedFieldMetadataIdComponentState.atomFamily({
-        instanceId: companyRecordIndexId,
-      }),
-      companyObjectMetadataItem.fields.find(
-        (fieldMetadataItem) => fieldMetadataItem.name === 'createdAt',
-      )!.id,
-    );
+    pinCreatedAt();
 
     await waitFor(() =>
       expect(rows[0]).toHaveTextContent(
@@ -350,6 +369,21 @@ export const PinnedField: Story = {
         1,
       );
     }
+
+    setRecordListIsCompact(false);
+
+    await waitFor(() =>
+      expect(measureFirstRow(canvasElement).height).toBe(TWO_LINE_ROW_HEIGHT),
+    );
+
+    const { title } = measureFirstRow(canvasElement);
+    const pinnedDate = within(rows[0])
+      .getByText(RELATIVE_DATE_TEXT)
+      .getBoundingClientRect();
+    const dateCenter = pinnedDate.top + pinnedDate.height / 2;
+
+    await expect(dateCenter).toBeGreaterThanOrEqual(title.top);
+    await expect(dateCenter).toBeLessThanOrEqual(title.bottom);
   },
 };
 
@@ -369,9 +403,10 @@ export const CompactView: Story = {
 
     const twoLineRow = measureFirstRow(canvasElement);
 
-    await expect(twoLineRow.firstFieldTop).toBeGreaterThanOrEqual(
-      twoLineRow.titleBottom,
+    await expect(twoLineRow.firstField.top).toBeGreaterThanOrEqual(
+      twoLineRow.title.bottom,
     );
+    await expect(twoLineRow.titleInset).toBe(56);
 
     setRecordListIsCompact(true);
 
@@ -383,42 +418,28 @@ export const CompactView: Story = {
 
     const compactRow = measureFirstRow(canvasElement);
 
-    await expect(compactRow.firstFieldTop).toBeLessThan(compactRow.titleBottom);
+    await expect(compactRow.firstField.top).toBeLessThan(
+      compactRow.title.bottom,
+    );
   },
 };
 
 const INBOX_THREAD_LAST_ACTIVITY_AT = '2024-03-10T10:00:00.000Z';
 
-const INBOX_THREAD_CREATOR = { ...mockedWorkspaceMemberData, avatarUrl: null };
-
-const INBOX_THREAD_SECOND_WRITER = {
-  ...mockedWorkspaceMemberData,
-  id: '20202020-0000-4000-8000-000000000021',
-  avatarUrl: null,
-  name: { firstName: 'Jane', lastName: 'Doe' },
-};
-
 const READ_INBOX_THREAD_RECORD = {
   __typename: 'InboxThread',
   id: '20202020-0000-4000-8000-000000000022',
-  title: 'Read thread with one member',
+  title: 'Quarterly planning',
   deletedAt: null,
   lastActivityAt: INBOX_THREAD_LAST_ACTIVITY_AT,
-  workspaceMemberId: INBOX_THREAD_CREATOR.id,
-  writerWorkspaceMemberIds: [INBOX_THREAD_CREATOR.id],
 };
 
 const UNREAD_INBOX_THREAD_RECORD = {
   __typename: 'InboxThread',
   id: '20202020-0000-4000-8000-000000000023',
-  title: 'Unread thread with two members',
+  title: 'Design review',
   deletedAt: null,
   lastActivityAt: INBOX_THREAD_LAST_ACTIVITY_AT,
-  workspaceMemberId: INBOX_THREAD_CREATOR.id,
-  writerWorkspaceMemberIds: [
-    INBOX_THREAD_CREATOR.id,
-    INBOX_THREAD_SECOND_WRITER.id,
-  ],
 };
 
 const INBOX_THREAD_RECORDS = [
@@ -466,9 +487,13 @@ const InboxThreadRecordListRowsStory = () => {
   );
 };
 
-const expectInboxThreadRowsToShowMembersAndReadState = async (
-  canvasElement: HTMLElement,
-) => {
+const expectInboxThreadInitialsAndReadState = async ({
+  canvasElement,
+  avatarSize,
+}: {
+  canvasElement: HTMLElement;
+  avatarSize: number;
+}) => {
   const canvas = within(canvasElement);
   const [readInboxThreadRow, unreadInboxThreadRow] = canvas.getAllByRole(
     'button',
@@ -484,23 +509,19 @@ const expectInboxThreadRowsToShowMembersAndReadState = async (
       .fontWeight,
   ).toBe('500');
 
-  await expect(within(readInboxThreadRow).getAllByRole('img')).toHaveLength(1);
-  await expect(
-    within(unreadInboxThreadRow).getByRole('img', { name: 'Charles Test' }),
-  ).toBeVisible();
-  await expect(
-    within(unreadInboxThreadRow).getByRole('img', { name: 'Jane Doe' }),
-  ).toBeVisible();
+  const initial = within(unreadInboxThreadRow).getByText('D');
+
+  await expect(within(readInboxThreadRow).getByText('Q')).toBeVisible();
+  await expect(initial).toBeVisible();
+  await expect(initial.parentElement?.getBoundingClientRect().width).toBe(
+    avatarSize,
+  );
 };
 
 export const InboxThreadRows: Story = {
   decorators: [ChatObjectMetadataDecorator],
   render: () => <InboxThreadRecordListRowsStory />,
   beforeEach: () => {
-    jotaiStore.set(currentWorkspaceMembersState.atom, [
-      INBOX_THREAD_CREATOR,
-      INBOX_THREAD_SECOND_WRITER,
-    ]);
     jotaiStore.set(aiChatThreadParticipantsState.atom, {
       isLoaded: true,
       rowsByThreadId: {
@@ -545,7 +566,10 @@ export const InboxThreadRows: Story = {
       expect(firstRow.getBoundingClientRect().height).toBe(TWO_LINE_ROW_HEIGHT),
     );
 
-    await expectInboxThreadRowsToShowMembersAndReadState(canvasElement);
+    await expectInboxThreadInitialsAndReadState({
+      canvasElement,
+      avatarSize: 24,
+    });
 
     setRecordListIsCompact(true);
 
@@ -555,6 +579,9 @@ export const InboxThreadRows: Story = {
       ),
     );
 
-    await expectInboxThreadRowsToShowMembersAndReadState(canvasElement);
+    await expectInboxThreadInitialsAndReadState({
+      canvasElement,
+      avatarSize: 14,
+    });
   },
 };
