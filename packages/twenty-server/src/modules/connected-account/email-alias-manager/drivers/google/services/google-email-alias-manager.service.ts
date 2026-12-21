@@ -35,7 +35,7 @@ export class GoogleEmailAliasManagerService {
     );
 
     return {
-      handleAliases: aliases
+      sendAsAliases: aliases
         .map((alias) => alias.sendAsEmail ?? '')
         .filter(isNonEmptyString),
       memberEmailAliases: aliases

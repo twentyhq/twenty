@@ -83,7 +83,7 @@ export class EmailAliasManagerService {
       return connectedAccount.handleAliases ?? [];
     }
 
-    const { handleAliases, memberEmailAliases } =
+    const { sendAsAliases, memberEmailAliases } =
       await this.getHandleAliasesFromProvider(connectedAccount);
 
     const authContext = buildSystemAuthContext(workspaceId);
@@ -91,7 +91,7 @@ export class EmailAliasManagerService {
     await this.workspaceOrmManager.executeInWorkspaceContext(async () => {
       await this.connectedAccountRepository.update(
         { id: connectedAccount.id, workspaceId },
-        { handleAliases, memberEmailAliases },
+        { handleAliases: sendAsAliases, memberEmailAliases },
       );
     }, authContext);
 
@@ -109,7 +109,7 @@ export class EmailAliasManagerService {
       });
     }
 
-    return handleAliases;
+    return sendAsAliases;
   }
 
   private emitMemberEmailsChanged({
@@ -150,7 +150,7 @@ export class EmailAliasManagerService {
       case ConnectedAccountProvider.EMAIL_GROUP:
       case ConnectedAccountProvider.APP:
         return {
-          handleAliases: connectedAccount.handleAliases ?? [],
+          sendAsAliases: connectedAccount.handleAliases ?? [],
           memberEmailAliases: [],
         };
       default:

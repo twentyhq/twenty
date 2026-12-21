@@ -1,3 +1,4 @@
+import { isString } from '@sniptt/guards';
 import { type QueryRunner } from 'typeorm';
 
 import {
@@ -39,7 +40,9 @@ export class WorkspaceSchemaIndexManagerService {
     }
 
     const quotedColumns = index.columns.map((column) =>
-      escapeIdentifier(column),
+      isString(column)
+        ? escapeIdentifier(column)
+        : `LOWER(${escapeIdentifier(column.lower)})`,
     );
     const isUnique = index.isUnique ? 'UNIQUE' : '';
 

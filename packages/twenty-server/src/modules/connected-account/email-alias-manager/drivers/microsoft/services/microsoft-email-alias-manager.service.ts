@@ -29,7 +29,7 @@ export class MicrosoftEmailAliasManagerService {
       .nullish()
       .parse(response.proxyAddresses);
 
-    const handleAliases =
+    const sendAsAliases =
       proxyAddresses
         ?.filter((address) => {
           return address.startsWith('SMTP:') === false;
@@ -47,6 +47,6 @@ export class MicrosoftEmailAliasManagerService {
       .map((address) => address.slice('smtp:'.length).toLowerCase())
       .filter(isNonEmptyString);
 
-    return { handleAliases, memberEmailAliases };
+    return { sendAsAliases, memberEmailAliases };
   }
 }

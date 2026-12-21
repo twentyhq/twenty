@@ -1,12 +1,13 @@
 import { Injectable } from '@nestjs/common';
 
 import { FieldMetadataType } from 'twenty-shared/types';
-import { isNonEmptyArray } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { v7 } from 'uuid';
 
 import { WorkspaceMigrationRunnerActionHandler } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/interfaces/workspace-migration-runner-action-handler-service.interface';
 
 import { enrichRecordTableSchemaWithIsPrivate } from 'src/engine/permissions/private-record/utils/enrich-record-table-schema-with-is-private.util';
+import { PARTICIPANT_HANDLE_INDEXES } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/constants/participant-handle-indexes.constant';
 import { getDeferrableRecordPermissionIndexDefinitions } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/utils/get-deferrable-record-permission-index-definitions.util';
 import { enrichAccessGroupTableSchema } from 'src/engine/permissions/access-group/utils/enrich-access-group-table-schema.util';
 import { enrichRecordTableSchemaWithAccessGroupIds } from 'src/engine/permissions/access-group/utils/enrich-record-table-schema-with-access-group-ids.util';
@@ -215,11 +216,18 @@ export class CreateObjectActionHandlerService extends WorkspaceMigrationRunnerAc
       columnDefinitions: tableSchema.columnDefinitions,
     });
 
-    for (const index of tableSchema.indexDefinitions) {
-      if (!index.isUnique) {
-        continue;
-      }
+    const indexes = tableSchema.indexDefinitions.filter(
+      (index) => index.isUnique,
+    );
+    const participantHandleIndex = PARTICIPANT_HANDLE_INDEXES.find(
+      (definition) => definition.tableName === tableName,
+    );
 
+    if (isDefined(participantHandleIndex)) {
+      indexes.push(participantHandleIndex.index);
+    }
+
+    for (const index of indexes) {
       await this.workspaceSchemaManagerService.indexManager.createIndex({
         queryRunner,
         schemaName,
