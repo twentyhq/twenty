@@ -3515,11 +3515,6 @@ msgstr "KI is onderbreek"
 msgid "AI matches your columns to fields, even renamed ones."
 msgstr "KI koppel jou kolomme aan velde, selfs hernoemde velde."
 
-#. js-lingui-id: OCOAU3
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "AI on settings forms"
-msgstr "KI op instellingsvorms"
-
 #. js-lingui-id: Bkwb5U
 #: src/pages/settings/ai/SettingsAI.tsx
 msgid "AI settings"
@@ -29768,11 +29763,6 @@ msgstr "Wys {0}"
 #: src/modules/workflow/workflow-steps/workflow-actions/send-chat-message-action/components/WorkflowSendChatMessageToolArguments.tsx
 msgid "Show {hiddenOptionalCount} optional arguments"
 msgstr "Wys {hiddenOptionalCount} opsionele argumente"
-
-#. js-lingui-id: 0gwNwd
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Show a floating AI input on settings forms that fills the fields for you to review and save."
-msgstr "Wys 'n drywende KI-invoer op instellingsvorms wat die velde invul sodat jy dit kan hersien en stoor."
 
 #. js-lingui-id: ydZ6yi
 #: src/modules/settings/advanced-sections/components/SettingsAdvancedSections.tsx

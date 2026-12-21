@@ -3515,11 +3515,6 @@ msgstr "Sun’iy intellekt to‘xtatib qo‘yilgan"
 msgid "AI matches your columns to fields, even renamed ones."
 msgstr "AI ustunlaringizni maydonlarga, hatto nomi o'zgartirilganlarini ham moslashtiradi."
 
-#. js-lingui-id: OCOAU3
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "AI on settings forms"
-msgstr "Sozlamalar shakllarida AI"
-
 #. js-lingui-id: Bkwb5U
 #: src/pages/settings/ai/SettingsAI.tsx
 msgid "AI settings"
@@ -29768,11 +29763,6 @@ msgstr "Ko‘rsatish: {0}"
 #: src/modules/workflow/workflow-steps/workflow-actions/send-chat-message-action/components/WorkflowSendChatMessageToolArguments.tsx
 msgid "Show {hiddenOptionalCount} optional arguments"
 msgstr "{hiddenOptionalCount} ta ixtiyoriy argumentni ko‘rsatish"
-
-#. js-lingui-id: 0gwNwd
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Show a floating AI input on settings forms that fills the fields for you to review and save."
-msgstr "Ko‘rib chiqib, saqlashingiz uchun maydonlarni to‘ldiradigan sozlamalar shakllarida suzuvchi AI kiritishini ko‘rsating."
 
 #. js-lingui-id: ydZ6yi
 #: src/modules/settings/advanced-sections/components/SettingsAdvancedSections.tsx

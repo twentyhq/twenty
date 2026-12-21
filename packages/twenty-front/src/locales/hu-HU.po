@@ -3515,11 +3515,6 @@ msgstr "Az MI szünetel"
 msgid "AI matches your columns to fields, even renamed ones."
 msgstr "Az AI a mezőkhöz rendeli az oszlopait, még az átnevezetteket is."
 
-#. js-lingui-id: OCOAU3
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "AI on settings forms"
-msgstr "AI a beállítási űrlapokon"
-
 #. js-lingui-id: Bkwb5U
 #: src/pages/settings/ai/SettingsAI.tsx
 msgid "AI settings"
@@ -29768,11 +29763,6 @@ msgstr "{0} megjelenítése"
 #: src/modules/workflow/workflow-steps/workflow-actions/send-chat-message-action/components/WorkflowSendChatMessageToolArguments.tsx
 msgid "Show {hiddenOptionalCount} optional arguments"
 msgstr "{hiddenOptionalCount} opcionális argumentum megjelenítése"
-
-#. js-lingui-id: 0gwNwd
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Show a floating AI input on settings forms that fills the fields for you to review and save."
-msgstr "Megjelenít egy lebegő AI-beviteli mezőt a beállítási űrlapokon, amely kitölti a mezőket, hogy áttekinthesse és elmenthesse őket."
 
 #. js-lingui-id: ydZ6yi
 #: src/modules/settings/advanced-sections/components/SettingsAdvancedSections.tsx
