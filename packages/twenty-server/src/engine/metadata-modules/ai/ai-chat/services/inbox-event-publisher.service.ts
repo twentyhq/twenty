@@ -101,12 +101,6 @@ export class InboxEventPublisherService {
     return event;
   }
 
-  async resetStreamState(keyParts: InboxStreamStateKeyParts): Promise<void> {
-    const redis = this.redisClientService.getClient();
-
-    await redis.del(this.getStreamChunksKey(keyParts));
-  }
-
   async startStreamState({
     threadId,
     workspaceId,

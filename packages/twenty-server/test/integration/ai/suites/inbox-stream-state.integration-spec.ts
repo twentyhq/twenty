@@ -116,10 +116,6 @@ describe('Agent chat stream state', () => {
       }),
     ).toEqual({ chunks: [], maxSeq: 0 });
 
-    await eventPublisherService.resetStreamState({
-      workspaceId: otherWorkspaceId,
-      threadId,
-    });
     await eventPublisherService.resetOwnedStreamState({
       threadId,
       workspaceId: otherWorkspaceId,
