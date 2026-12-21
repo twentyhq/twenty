@@ -1,3 +1,5 @@
+import { BILLING_CHECKOUT_SESSION_QUERY_PARAM } from 'twenty-shared/constants';
+
 const APP_WELCOME_URL = 'https://app.twenty.com/welcome';
 
 // Read by the app at signup to start the trial on this plan.
@@ -28,7 +30,7 @@ export const SITE_URLS: Record<
   string
 > = {
   appWelcome: APP_WELCOME_URL,
-  appWelcomeOrganization: `${APP_WELCOME_URL}?billingCheckoutSession=${encodeURIComponent(ORGANIZATION_CHECKOUT_SESSION)}`,
+  appWelcomeOrganization: `${APP_WELCOME_URL}?${BILLING_CHECKOUT_SESSION_QUERY_PARAM}=${encodeURIComponent(ORGANIZATION_CHECKOUT_SESSION)}`,
   calBooking: 'https://cal.com/forms/f7841033-0a20-4958-8c92-4e34ec128a81',
   discord: 'https://discord.gg/cx5n4Jzs57',
   docsApi: 'https://docs.twenty.com/developers/extend/api',
