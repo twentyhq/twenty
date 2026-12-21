@@ -16,13 +16,22 @@ const OBJECT_PLURAL = 'privateFormulaRecords';
 const PUBLIC_RECORD_ID = randomUUID();
 const PRIVATE_RECORD_ID = randomUUID();
 
+type PrivateFormulaRecord = {
+  id: string;
+  constantFormula?: number;
+  isCreatedByReader?: boolean;
+};
+
 describe('Query-time formula on an object with private records', () => {
   let objectMetadataId: string;
 
-  const findRecords = async (
-    token: string,
+  const findRecords = async ({
+    token,
     gqlFields = 'id constantFormula',
-  ): Promise<Record<string, unknown>[]> => {
+  }: {
+    token: string;
+    gqlFields?: string;
+  }): Promise<PrivateFormulaRecord[]> => {
     const response = await makeGraphqlApiRequest(
       findManyOperationFactory({
         objectMetadataSingularName: OBJECT_NAME,
@@ -35,12 +44,12 @@ describe('Query-time formula on an object with private records', () => {
     expect(response.body.errors).toBeUndefined();
 
     return response.body.data[OBJECT_PLURAL].edges.map(
-      ({ node }: { node: Record<string, unknown> }) => node,
+      ({ node }: { node: PrivateFormulaRecord }) => node,
     );
   };
 
   const findPublicRecordReadBy = async (token: string) =>
-    (await findRecords(token, 'id isCreatedByReader')).find(
+    (await findRecords({ token, gqlFields: 'id isCreatedByReader' })).find(
       ({ id }) => id === PUBLIC_RECORD_ID,
     );
 
@@ -133,7 +142,7 @@ describe('Query-time formula on an object with private records', () => {
   });
 
   it('should read the formula on every record its creator can see', async () => {
-    expect(await findRecords(APPLE_JANE_ADMIN_ACCESS_TOKEN)).toEqual(
+    expect(await findRecords({ token: APPLE_JANE_ADMIN_ACCESS_TOKEN })).toEqual(
       expect.arrayContaining([
         { id: PUBLIC_RECORD_ID, constantFormula: 1 },
         { id: PRIVATE_RECORD_ID, constantFormula: 1 },
@@ -142,9 +151,9 @@ describe('Query-time formula on an object with private records', () => {
   });
 
   it('should read the formula and keep hiding the private record from someone else', async () => {
-    expect(await findRecords(APPLE_JONY_MEMBER_ACCESS_TOKEN)).toEqual([
-      { id: PUBLIC_RECORD_ID, constantFormula: 1 },
-    ]);
+    expect(
+      await findRecords({ token: APPLE_JONY_MEMBER_ACCESS_TOKEN }),
+    ).toEqual([{ id: PUBLIC_RECORD_ID, constantFormula: 1 }]);
   });
 
   it('should compute a formula reading the current workspace member for each reader', async () => {

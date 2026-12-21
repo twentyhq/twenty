@@ -17,7 +17,9 @@ const tableShapeReadingCurrentWorkspaceMember: WorkspaceTableShape = {
   ],
 };
 
-const readIds = async (currentWorkspaceMemberId?: string | null) => {
+const getExecutedStatement = async (
+  currentWorkspaceMemberId?: string | null,
+) => {
   const { queryBuilder, executedStatements } = buildQueryBuilder({
     tableShape: tableShapeReadingCurrentWorkspaceMember,
     currentWorkspaceMemberId,
@@ -30,7 +32,7 @@ const readIds = async (currentWorkspaceMemberId?: string | null) => {
 
 describe('WorkspaceSelectQueryBuilder current workspace member', () => {
   it('should bind the reader to a computed column that reads it', async () => {
-    const statement = await readIds('member-id');
+    const statement = await getExecutedStatement('member-id');
 
     expect(statement.text).toContain(
       '"record"."companyId" IS NOT DISTINCT FROM $1::uuid',
@@ -39,11 +41,11 @@ describe('WorkspaceSelectQueryBuilder current workspace member', () => {
   });
 
   it('should bind null when the reader is not a member', async () => {
-    expect((await readIds(null)).values).toEqual([null]);
+    expect((await getExecutedStatement(null)).values).toEqual([null]);
   });
 
   it('should refuse the statement when no reader was given', async () => {
-    await expect(readIds()).rejects.toThrow(
+    await expect(getExecutedStatement()).rejects.toThrow(
       'Parameter ":computedColumnCurrentWorkspaceMemberId" is referenced by the query but was never provided',
     );
   });
