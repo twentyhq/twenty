@@ -27,6 +27,7 @@ import { currentPageLayoutIdState } from '@/page-layout/states/currentPageLayout
 import { isDashboardInEditModeComponentState } from '@/page-layout/states/isDashboardInEditModeComponentState';
 import { viewFromViewIdFamilySelector } from '@/views/states/selectors/viewFromViewIdFamilySelector';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
+import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { useAtomComponentSelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorValue';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
@@ -43,6 +44,7 @@ import { isDefined, resolveObjectMetadataLabel } from 'twenty-shared/utils';
 import { useLocation } from 'react-router-dom';
 import { useIsMobile } from 'twenty-ui/utilities';
 
+import { FeatureFlagKey } from '~/generated-metadata/graphql';
 import { isInboxPath } from '~/utils/isInboxPath';
 
 export const useCurrentCommandMenuContextApi = (): CommandMenuContextApi => {
@@ -202,6 +204,15 @@ export const useCurrentCommandMenuContextApi = (): CommandMenuContextApi => {
   const isSelectAll = contextStoreTargetedRecordsRule.mode === 'exclusion';
 
   const currentUserContext = useConditionalAvailabilityCurrentUserContext();
+
+  const isCommandMenuItemConditionalAvailabilityEnabled = useIsFeatureEnabled(
+    FeatureFlagKey.IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED,
+  );
+
+  const hasCurrentRecord = isCommandMenuItemConditionalAvailabilityEnabled
+    ? !isSelectAll && selectedRecords.length === 1
+    : pageType === ContextStorePageType.Record;
+
   const isMobile = useIsMobile();
 
   const currentUser = useAtomStateValue(currentUserState);
@@ -229,8 +240,7 @@ export const useCurrentCommandMenuContextApi = (): CommandMenuContextApi => {
     numberOfSelectedRecords: contextStoreNumberOfSelectedRecords,
     objectPermissions,
     selectedRecords,
-    currentRecord:
-      !isSelectAll && selectedRecords.length === 1 ? selectedRecords[0] : null,
+    currentRecord: hasCurrentRecord ? (selectedRecords[0] ?? null) : null,
     ...currentUserContext,
     device: isMobile ? 'MOBILE' : 'DESKTOP',
     targetObjectReadPermissions,
