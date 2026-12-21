@@ -1,2 +1,0 @@
-export const ADD_BILLING_PRICES_TO_APPLICATION_REGISTRATION_UPGRADE_COMMAND_NAME =
-  '2.75.0_AddBillingPricesToApplicationRegistrationFastInstanceCommand_1797859652981';

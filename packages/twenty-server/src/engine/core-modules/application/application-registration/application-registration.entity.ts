@@ -15,8 +15,7 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
-import { ADD_BILLING_OPERATION_AMOUNTS_TO_APPLICATION_REGISTRATION_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-75/add-billing-operation-amounts-to-application-registration-upgrade-command-name.constant';
-import { ADD_BILLING_PRICES_TO_APPLICATION_REGISTRATION_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-75/add-billing-prices-to-application-registration-upgrade-command-name.constant';
+import { ADD_BILLING_COLUMNS_TO_APPLICATION_REGISTRATION_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-75/add-billing-columns-to-application-registration-upgrade-command-name.constant';
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
 import {
   type ApplicationBillingPrice,
@@ -210,14 +209,14 @@ export class ApplicationRegistrationEntity {
   @Column({ type: 'jsonb', nullable: true })
   @WasIntroducedInUpgrade({
     upgradeCommandName:
-      ADD_BILLING_PRICES_TO_APPLICATION_REGISTRATION_UPGRADE_COMMAND_NAME,
+      ADD_BILLING_COLUMNS_TO_APPLICATION_REGISTRATION_UPGRADE_COMMAND_NAME,
   })
   billingPrices: ApplicationBillingPrice[] | null;
 
   @Column({ type: 'jsonb', nullable: true })
   @WasIntroducedInUpgrade({
     upgradeCommandName:
-      ADD_BILLING_OPERATION_AMOUNTS_TO_APPLICATION_REGISTRATION_UPGRADE_COMMAND_NAME,
+      ADD_BILLING_COLUMNS_TO_APPLICATION_REGISTRATION_UPGRADE_COMMAND_NAME,
   })
   billingOperationAmounts: Record<
     string,

@@ -401,9 +401,8 @@ import { AddBillingSubscriptionItemStripeProductIdIndexFastInstanceCommand } fro
 import { AddNumberPageLayoutFilterTypeFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-73/2-73-instance-command-fast-1797343894148-add-number-page-layout-filter-type';
 import { AddTextPageLayoutFilterTypeFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-73/2-73-instance-command-fast-1797354464685-add-text-page-layout-filter-type';
 import { AddBooleanPageLayoutFilterTypeFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-73/2-73-instance-command-fast-1797356699456-add-boolean-page-layout-filter-type';
-import { AddBillingPricesToApplicationRegistrationFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-75/2-75-instance-command-fast-1797859652981-add-billing-prices-to-application-registration';
+import { AddBillingColumnsToApplicationRegistrationFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-75/2-75-instance-command-fast-1797859652981-add-billing-columns-to-application-registration';
 import { BackfillApplicationRegistrationBillingPricesSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-75/2-75-instance-command-slow-1797860480661-backfill-application-registration-billing-prices';
-import { AddBillingOperationAmountsToApplicationRegistrationFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-75/2-75-instance-command-fast-1797861025172-add-billing-operation-amounts-to-application-registration';
 
 export const INSTANCE_COMMANDS = [
   AddViewFieldGroupIdIndexOnViewFieldFastInstanceCommand,
@@ -807,7 +806,6 @@ export const INSTANCE_COMMANDS = [
   AddNumberPageLayoutFilterTypeFastInstanceCommand,
   AddTextPageLayoutFilterTypeFastInstanceCommand,
   AddBooleanPageLayoutFilterTypeFastInstanceCommand,
-  AddBillingPricesToApplicationRegistrationFastInstanceCommand,
+  AddBillingColumnsToApplicationRegistrationFastInstanceCommand,
   BackfillApplicationRegistrationBillingPricesSlowInstanceCommand,
-  AddBillingOperationAmountsToApplicationRegistrationFastInstanceCommand,
 ];
