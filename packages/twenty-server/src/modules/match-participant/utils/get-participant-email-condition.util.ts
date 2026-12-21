@@ -6,7 +6,6 @@ import {
 export const getParticipantEmailCondition = (emails: string[]): string => {
   const condition = 'LOWER("participant"."handle") = ANY(:emails)';
 
-  // Only use the partial index when every possible match fits in it.
   return emails.every(
     (email) => Buffer.byteLength(email) <= MAX_INDEXED_HANDLE_BYTES,
   )

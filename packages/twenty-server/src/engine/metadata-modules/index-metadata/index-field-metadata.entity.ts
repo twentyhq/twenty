@@ -71,7 +71,6 @@ export class IndexFieldMetadataEntity implements Required<IndexFieldMetadataEnti
   @Column({ type: 'text', nullable: true })
   subFieldName: string | null;
 
-  // Plain index fields have no expression.
   @WasIntroducedInUpgrade({
     upgradeCommandName:
       '2.75.0_AddIndexFieldExpressionFastInstanceCommand_1797874971514',

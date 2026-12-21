@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { Repository } from 'typeorm';
 
 import { InjectCacheStorage } from 'src/engine/core-modules/cache-storage/decorators/cache-storage.decorator';
@@ -95,7 +95,7 @@ export class MessagingMessagesImportService {
           if (
             !isDefined(connectedAccount.handleAliases) ||
             (!isDefined(connectedAccount.memberEmailAliases) &&
-              connectedAccount.handleAliases.length > 0 &&
+              isNonEmptyArray(connectedAccount.handleAliases) &&
               MEMBER_EMAIL_PROVIDERS.includes(connectedAccount.provider))
           ) {
             connectedAccount.handleAliases =

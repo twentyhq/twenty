@@ -57,7 +57,7 @@ describe('Participant matching with the handles of a member connected account (i
     verificationStatus: 'accepted',
     treatAsAlias: true,
   };
-  let cleanedUp = false;
+  let isChannelCleanedUp = false;
   const fixtures: { objectName: string; id: string }[] = [];
   const messageChannelMessageAssociationId = randomUUID();
   let channel: Awaited<ReturnType<typeof connectMessagingAccount>>;
@@ -148,7 +148,7 @@ describe('Participant matching with the handles of a member connected account (i
   }, 180000);
 
   afterAll(async () => {
-    if (!cleanedUp) {
+    if (!isChannelCleanedUp) {
       await channel?.cleanup();
     }
     await globalThis.testDataSource.query(
@@ -217,7 +217,7 @@ describe('Participant matching with the handles of a member connected account (i
 
   it('unlinks the earlier participant once the account is deleted', async () => {
     await channel.cleanup();
-    cleanedUp = true;
+    isChannelCleanedUp = true;
     await waitForAllJobsToFinish();
 
     expect(await findParticipantWorkspaceMemberIds(ALIAS)).toEqual([null]);

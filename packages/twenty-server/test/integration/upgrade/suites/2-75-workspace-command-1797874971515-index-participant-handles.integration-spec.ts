@@ -118,18 +118,19 @@ describe('2-75 workspace command - index participant handles (integration)', () 
 
   it('creates the same expression indexes on provisioning and upgrade, and repairs interrupted builds', async () => {
     const initialMetadata = await readMetadata();
-    const initialIndexes = await readIndexes();
+    const expectedIndexes = [
+      'calendarEventParticipant',
+      'messageParticipant',
+    ].map((tableName) =>
+      expect.objectContaining({
+        tableName,
+        valid: true,
+        expression: 'lower(handle)',
+      }),
+    );
 
     expect(initialMetadata).toHaveLength(2);
-    expect(initialIndexes).toEqual(
-      ['calendarEventParticipant', 'messageParticipant'].map((tableName) =>
-        expect.objectContaining({
-          tableName,
-          valid: true,
-          expression: 'lower(handle)',
-        }),
-      ),
-    );
+    expect(await readIndexes()).toEqual(expectedIndexes);
 
     const result =
       await getAppProviderByClassName<WorkspaceMigrationValidateBuildAndRunService>(
@@ -178,17 +179,7 @@ describe('2-75 workspace command - index participant handles (integration)', () 
       ),
     ).toEqual([{ attname: 'lower' }]);
 
-    expect(upgradedIndexes).toEqual(
-      initialIndexes.map(
-        ({
-          tableName,
-          expression,
-        }: {
-          tableName: string;
-          expression: string;
-        }) => expect.objectContaining({ tableName, expression, valid: true }),
-      ),
-    );
+    expect(upgradedIndexes).toEqual(expectedIndexes);
     expect(await readMetadata()).toEqual(
       initialMetadata.map(({ name }) =>
         expect.objectContaining({
