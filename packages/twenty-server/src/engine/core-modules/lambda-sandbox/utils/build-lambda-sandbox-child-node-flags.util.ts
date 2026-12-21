@@ -2,12 +2,12 @@
 export const buildLambdaSandboxChildNodeFlags = ({
   readableDirectory,
   writableDirectory,
-  allowNetwork,
+  shouldAllowNetwork,
   maxOldSpaceSizeMb,
 }: {
   readableDirectory: string;
   writableDirectory: string;
-  allowNetwork: boolean;
+  shouldAllowNetwork: boolean;
   maxOldSpaceSizeMb?: number;
 }): string[] => {
   const nodeFlags = [
@@ -19,7 +19,7 @@ export const buildLambdaSandboxChildNodeFlags = ({
     `--allow-fs-write=${writableDirectory}`,
   ];
 
-  if (allowNetwork) {
+  if (shouldAllowNetwork) {
     nodeFlags.push('--allow-net');
   }
 

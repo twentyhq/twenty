@@ -19,8 +19,6 @@ export const serveLambdaSandboxChild = <TPayload, TResult>(
           ).slice(0, LAMBDA_SANDBOX_MAX_DIAGNOSTIC_LENGTH),
         }),
       )
-      .then((outcome) =>
-        process.send?.(outcome, undefined, undefined, () => process.exit(0)),
-      );
+      .then((outcome) => process.send?.(outcome));
   });
 };

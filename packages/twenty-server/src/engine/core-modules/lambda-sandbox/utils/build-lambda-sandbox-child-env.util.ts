@@ -17,7 +17,6 @@ export const buildLambdaSandboxChildEnv = ({
     childEnv.NODE_USE_ENV_PROXY = '1';
     childEnv.HTTP_PROXY = egressProxyUrl;
     childEnv.HTTPS_PROXY = egressProxyUrl;
-    childEnv.NO_PROXY = '';
   }
 
   return childEnv;

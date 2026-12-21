@@ -29,14 +29,11 @@ export const runLambdaSandboxChild = async ({
       entryPath: await fs.realpath(entryPath),
       writableDirectory,
       egressProxyUrl,
+      timeoutMs,
       maxOldSpaceSizeMb,
     });
 
-    return await waitForLambdaSandboxChildOutcome({
-      child,
-      payload,
-      timeoutMs,
-    });
+    return await waitForLambdaSandboxChildOutcome({ child, payload });
   } finally {
     await fs.rm(writableDirectory, { recursive: true, force: true });
   }

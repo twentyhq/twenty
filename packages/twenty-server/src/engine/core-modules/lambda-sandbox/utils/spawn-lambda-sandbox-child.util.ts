@@ -8,11 +8,13 @@ export const spawnLambdaSandboxChild = ({
   entryPath,
   writableDirectory,
   egressProxyUrl,
+  timeoutMs,
   maxOldSpaceSizeMb,
 }: {
   entryPath: string;
   writableDirectory: string;
   egressProxyUrl?: string;
+  timeoutMs: number;
   maxOldSpaceSizeMb?: number;
 }): ChildProcess =>
   fork(entryPath, [], {
@@ -21,8 +23,10 @@ export const spawnLambdaSandboxChild = ({
     execArgv: buildLambdaSandboxChildNodeFlags({
       readableDirectory: dirname(entryPath),
       writableDirectory,
-      allowNetwork: egressProxyUrl !== undefined,
+      shouldAllowNetwork: egressProxyUrl !== undefined,
       maxOldSpaceSizeMb,
     }),
     stdio: ['ignore', 'ignore', 'pipe', 'ipc'],
+    signal: AbortSignal.timeout(Math.max(timeoutMs, 0)),
+    killSignal: 'SIGKILL',
   });

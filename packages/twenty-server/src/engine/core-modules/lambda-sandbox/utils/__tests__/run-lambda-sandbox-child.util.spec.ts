@@ -8,14 +8,14 @@ const CHILD_SCRIPTS = {
   echo: `
     console.log('noise from a parser');
     process.once('message', ({ payload }) =>
-      process.send({ type: 'succeeded', result: payload }, () => process.exit(0)),
+      process.send({ type: 'succeeded', result: payload }),
     );
   `,
   hang: 'setInterval(() => undefined, 1_000);',
   crash: "console.error('parser exploded'); process.exit(1);",
   nullResult: `
     process.once('message', () =>
-      process.send({ type: 'succeeded', result: null }, () => process.exit(0)),
+      process.send({ type: 'succeeded', result: null }),
     );
   `,
 };

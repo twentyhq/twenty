@@ -7,25 +7,13 @@ import { type LambdaSandboxRunOutcome } from 'src/engine/core-modules/lambda-san
 export const waitForLambdaSandboxChildOutcome = ({
   child,
   payload,
-  timeoutMs,
 }: {
   child: ChildProcess;
   payload: unknown;
-  timeoutMs: number;
 }): Promise<LambdaSandboxRunOutcome> =>
   new Promise((resolve) => {
     let outcome: LambdaSandboxRunOutcome | undefined;
     let stderrTail = '';
-
-    const stopChild = (stoppedOutcome: LambdaSandboxRunOutcome) => {
-      outcome ??= stoppedOutcome;
-      child.kill('SIGKILL');
-    };
-
-    const timeout = setTimeout(
-      () => stopChild({ type: 'timedOut' }),
-      Math.max(timeoutMs, 0),
-    );
 
     child.stderr?.on('data', (chunk: Buffer) => {
       stderrTail = (stderrTail + chunk.toString()).slice(
@@ -41,19 +29,23 @@ export const waitForLambdaSandboxChildOutcome = ({
             type: 'failed',
             reason: 'The child process sent an invalid result',
           };
+      child.kill('SIGKILL');
     });
-    child.once('error', (error) =>
-      stopChild({ type: 'failed', reason: error.message }),
-    );
-    child.once('close', () => {
-      clearTimeout(timeout);
+    child.once('error', (error) => {
+      outcome ??=
+        error.name === 'AbortError'
+          ? { type: 'timedOut' }
+          : { type: 'failed', reason: error.message };
+      child.kill('SIGKILL');
+    });
+    child.once('close', () =>
       resolve(
         outcome ?? {
           type: 'failed',
           reason: stderrTail || 'The child process exited without a result',
         },
-      );
-    });
+      ),
+    );
 
     child.send({ payload });
   });

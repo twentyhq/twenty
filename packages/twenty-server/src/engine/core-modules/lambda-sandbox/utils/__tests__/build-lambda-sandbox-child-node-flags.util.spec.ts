@@ -5,7 +5,7 @@ describe('buildLambdaSandboxChildNodeFlags', () => {
     const nodeFlags = buildLambdaSandboxChildNodeFlags({
       readableDirectory: '/var/task',
       writableDirectory: '/tmp/lambda-sandbox-1',
-      allowNetwork: false,
+      shouldAllowNetwork: false,
     });
 
     expect(nodeFlags).toContain('--permission');
@@ -27,7 +27,7 @@ describe('buildLambdaSandboxChildNodeFlags', () => {
       buildLambdaSandboxChildNodeFlags({
         readableDirectory: '/var/task',
         writableDirectory: '/tmp/lambda-sandbox-1',
-        allowNetwork: true,
+        shouldAllowNetwork: true,
       }),
     ).toContain('--allow-net');
   });
