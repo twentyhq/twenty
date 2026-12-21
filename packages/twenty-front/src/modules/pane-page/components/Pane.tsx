@@ -1,5 +1,6 @@
 import { styled } from '@linaria/react';
 import { useStore } from 'jotai';
+import { useCallback } from 'react';
 import { type Path } from 'react-router-dom';
 import { themeCssVariables } from 'twenty-ui/theme';
 
@@ -8,6 +9,7 @@ import { ContextStoreComponentInstanceContext } from '@/context-store/states/con
 import { PaneNavigatorProvider } from '@/pane-page/components/PaneNavigatorProvider';
 import { PanePageUnavailable } from '@/pane-page/components/PanePageUnavailable';
 import { SecondPaneHeaderButtons } from '@/pane-page/components/SecondPaneHeaderButtons';
+import { paneWidthFamilyState } from '@/pane-page/states/paneWidthFamilyState';
 import { splitViewSlidingPaneState } from '@/pane-page/states/splitViewSlidingPaneState';
 import { type PanePosition } from '@/pane-page/types/PanePosition';
 import { setFocusedPanePosition } from '@/pane-page/utils/setFocusedPanePosition';
@@ -15,6 +17,7 @@ import { SIDE_PANEL_WIDTH_VAR } from '@/side-panel/states/sidePanelWidthState';
 import { PageHeaderLeadingActionsContext } from '@/ui/layout/contexts/PageHeaderLeadingActionsContext';
 
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+import { useSetAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useSetAtomFamilyState';
 
 import '@/pane-page/components/pane-transitions.css';
 
@@ -83,6 +86,27 @@ export const Pane = ({
   const splitViewSlidingPane = useAtomStateValue(splitViewSlidingPaneState);
   const isSliding = splitViewSlidingPane?.position === panePosition;
 
+  const setPaneWidth = useSetAtomFamilyState(
+    paneWidthFamilyState,
+    panePosition,
+  );
+
+  // A ref callback measures before the first paint, so the page never renders for the wrong width
+  const observePaneWidth = useCallback(
+    (paneElement: HTMLDivElement) => {
+      setPaneWidth(paneElement.getBoundingClientRect().width);
+
+      const resizeObserver = new ResizeObserver(() =>
+        setPaneWidth(paneElement.getBoundingClientRect().width),
+      );
+
+      resizeObserver.observe(paneElement);
+
+      return () => resizeObserver.disconnect();
+    },
+    [setPaneWidth],
+  );
+
   const focusPane = () => setFocusedPanePosition({ store, panePosition });
 
   return (
@@ -91,6 +115,7 @@ export const Pane = ({
     >
       <PaneNavigatorProvider panePosition={panePosition}>
         <StyledPane
+          ref={observePaneWidth}
           data-pane-position={panePosition}
           data-sliding={isSliding}
           data-clears-side-panel={

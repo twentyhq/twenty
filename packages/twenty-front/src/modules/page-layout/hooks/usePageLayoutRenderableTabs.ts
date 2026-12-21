@@ -9,9 +9,11 @@ import { getTabsByDisplayMode } from '@/page-layout/utils/getTabsByDisplayMode';
 import { getTabsRenderableForTargetObject } from '@/page-layout/utils/getTabsRenderableForTargetObject';
 import { getTabsWithVisibleWidgets } from '@/page-layout/utils/getTabsWithVisibleWidgets';
 import { PaneContext } from '@/pane-page/contexts/PaneContext';
+import { isPaneNarrowFamilySelector } from '@/pane-page/states/selectors/isPaneNarrowFamilySelector';
 import { isSplitViewOpenSelector } from '@/pane-page/states/selectors/isSplitViewOpenSelector';
 import { useLayoutRenderingContext } from '@/ui/layout/contexts/LayoutRenderingContext';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
+import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useContext } from 'react';
 import { isDefined } from 'twenty-shared/utils';
@@ -23,6 +25,10 @@ export const usePageLayoutRenderableTabs = () => {
   const isInSidePanel = useWorkspaceSurface().type === 'side-panel';
   const pane = useContext(PaneContext);
   const isSplitViewOpen = useAtomStateValue(isSplitViewOpenSelector);
+  const isPaneNarrow = useAtomFamilySelectorValue(
+    isPaneNarrowFamilySelector,
+    pane?.panePosition ?? 'first',
+  );
   const { currentPageLayout } = useCurrentPageLayoutOrThrow();
   const isPageLayoutInEditMode = useIsPageLayoutInEditMode();
   const { objectMetadataItems } = useObjectMetadataItems();
@@ -62,7 +68,7 @@ export const usePageLayoutRenderableTabs = () => {
     pageLayoutType: currentPageLayout.type,
     isMobile,
     isInSidePanel,
-    isInSplitView: isDefined(pane) && isSplitViewOpen,
+    isInNarrowPane: isDefined(pane) && isSplitViewOpen && isPaneNarrow,
     isFirstTabPinned: getIsFirstTabPinned(currentPageLayout),
   });
 
