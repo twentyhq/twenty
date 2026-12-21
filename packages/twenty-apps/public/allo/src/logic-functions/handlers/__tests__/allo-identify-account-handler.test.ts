@@ -27,6 +27,13 @@ const NO_WEBHOOK_ADDRESS_MESSAGE =
 
 const allo = { fake: createFakeAllo() };
 
+const addTeamApiKeyWithEveryScope = () =>
+  allo.fake.addApiKey({
+    apiKey: API_KEY,
+    scopes: [READ_ONLY_SCOPE, 'WEBHOOKS_READ_WRITE', ...CRM_SCOPES],
+    team: { id: TEAM_ID, name: TEAM_NAME },
+  });
+
 const runIdentifyHandlerOrThrow = (accessToken: string = API_KEY) =>
   alloIdentifyAccountHandler({
     connectionProviderId: 'provider-1',
@@ -86,11 +93,7 @@ describe('alloIdentifyAccountHandler', () => {
       accessToken: 'ak_live_other_key',
       externalAccountId: 'team-2',
     });
-    allo.fake.addApiKey({
-      apiKey: API_KEY,
-      scopes: [READ_ONLY_SCOPE, 'WEBHOOKS_READ_WRITE', ...CRM_SCOPES],
-      team: { id: TEAM_ID, name: TEAM_NAME },
-    });
+    addTeamApiKeyWithEveryScope();
 
     await expect(runIdentifyHandlerOrThrow()).rejects.toThrow(
       'This workspace is already connected to another Allo team (Allo connection-1). Remove that connection first, or paste a key of the same team.',
@@ -103,11 +106,7 @@ describe('alloIdentifyAccountHandler', () => {
       accessToken: 'ak_live_other_key',
       externalAccountId: TEAM_ID,
     });
-    allo.fake.addApiKey({
-      apiKey: API_KEY,
-      scopes: [READ_ONLY_SCOPE, 'WEBHOOKS_READ_WRITE', ...CRM_SCOPES],
-      team: { id: TEAM_ID, name: TEAM_NAME },
-    });
+    addTeamApiKeyWithEveryScope();
 
     await expect(runIdentifyHandlerOrThrow()).resolves.toEqual(
       expect.objectContaining({ externalAccountId: TEAM_ID }),
@@ -118,11 +117,7 @@ describe('alloIdentifyAccountHandler', () => {
     fakeLogicFunctionSdk.breakListConnections(
       new Error('Twenty is unavailable'),
     );
-    allo.fake.addApiKey({
-      apiKey: API_KEY,
-      scopes: [READ_ONLY_SCOPE, 'WEBHOOKS_READ_WRITE', ...CRM_SCOPES],
-      team: { id: TEAM_ID, name: TEAM_NAME },
-    });
+    addTeamApiKeyWithEveryScope();
 
     await expect(runIdentifyHandlerOrThrow()).rejects.toThrow(
       'Could not check the Allo connections of this workspace (Twenty is unavailable). Try again in a moment.',
