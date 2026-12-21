@@ -12,7 +12,6 @@ describe('buildCallLinkedFlatTimelineActivityType', () => {
       now: NOW,
       workspaceId: WORKSPACE_ID,
       twentyStandardApplicationId: APPLICATION_ID,
-      excludedTimelineActivityTypeUniversalIdentifiers: [],
       hiddenTimelineActivityTypeColumnPropertyNames: new Set(),
     }).byUniversalIdentifier[
       CALL_LINKED_TIMELINE_ACTIVITY_TYPE_UNIVERSAL_IDENTIFIER

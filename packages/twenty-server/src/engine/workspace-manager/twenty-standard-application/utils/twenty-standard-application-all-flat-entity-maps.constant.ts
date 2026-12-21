@@ -7,7 +7,6 @@ import { type TwentyStandardAllFlatEntityMaps } from 'src/engine/workspace-manag
 import { buildStandardFlatInboxChannelMaps } from 'src/engine/workspace-manager/twenty-standard-application/utils/inbox-channel/build-standard-flat-inbox-channel-maps.util';
 import { buildStandardFlatFieldMetadataMaps } from 'src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/build-standard-flat-field-metadata-maps.util';
 import { getStandardObjectMetadataRelatedEntityIds } from 'src/engine/workspace-manager/twenty-standard-application/utils/get-standard-object-metadata-related-entity-ids.util';
-import { WORKSPACE_CREATION_ONLY_TIMELINE_ACTIVITY_TYPE_UNIVERSAL_IDENTIFIERS } from 'src/engine/workspace-manager/twenty-standard-application/constants/workspace-creation-only-timeline-activity-type-universal-identifiers.constant';
 import { WORKSPACE_CREATION_ONLY_WIDGET_TYPES } from 'src/engine/workspace-manager/twenty-standard-application/constants/workspace-creation-only-widget-types.constant';
 import { getStandardPageLayoutMetadataRelatedEntityIds } from 'src/engine/workspace-manager/twenty-standard-application/utils/get-standard-page-layout-metadata-related-entity-ids.util';
 import { buildStandardFlatFieldMetadataOptionMaps } from 'src/engine/workspace-manager/twenty-standard-application/utils/field-metadata-option/build-standard-flat-field-metadata-option-maps.util';
@@ -296,9 +295,6 @@ export const computeTwentyStandardApplicationAllFlatEntityMaps = ({
       now,
       workspaceId,
       twentyStandardApplicationId,
-      excludedTimelineActivityTypeUniversalIdentifiers: isWorkspaceCreation
-        ? []
-        : WORKSPACE_CREATION_ONLY_TIMELINE_ACTIVITY_TYPE_UNIVERSAL_IDENTIFIERS,
     });
 
   const flatAgentChatChannelMaps = buildStandardFlatInboxChannelMaps({

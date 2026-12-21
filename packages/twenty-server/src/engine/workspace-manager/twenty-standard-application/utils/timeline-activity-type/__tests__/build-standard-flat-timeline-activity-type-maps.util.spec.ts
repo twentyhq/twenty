@@ -28,7 +28,6 @@ const buildMaps = (
     now: '2026-08-22T00:00:00.000Z',
     workspaceId: '20202020-0000-4000-8000-000000000001',
     twentyStandardApplicationId: '20202020-0000-4000-8000-000000000002',
-    excludedTimelineActivityTypeUniversalIdentifiers: [],
     hiddenTimelineActivityTypeColumnPropertyNames,
   });
 

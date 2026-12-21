@@ -5,7 +5,6 @@ import { v4 } from 'uuid';
 import { CALL_LINKED_TIMELINE_ACTIVITY_TYPE_UNIVERSAL_IDENTIFIER } from 'src/database/commands/upgrade-version-command/2-75/constants/call-linked-timeline-activity-type-universal-identifier.constant';
 import { type FlatTimelineActivityType } from 'src/engine/metadata-modules/flat-timeline-activity-type/types/flat-timeline-activity-type.type';
 
-// Written out so replaying 2.75 does not pick up later changes to the standard type
 export const buildCallLinkedFlatTimelineActivityType = ({
   workspaceId,
   applicationId,
