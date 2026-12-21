@@ -4,9 +4,17 @@ import { BillingProductKey } from 'src/engine/core-modules/billing/enums/billing
 import { SubscriptionInterval } from 'src/engine/core-modules/billing/enums/billing-subscription-interval.enum';
 import { buildBillableApplicationItems } from 'src/engine/core-modules/billing/utils/build-billable-application-items.util';
 
+const APPLICATION_UNIVERSAL_IDENTIFIER = '5d1c7e90-3a4b-4f62-8e19-c0b7a2d4f683';
 const PRICE_UNIVERSAL_IDENTIFIER = 'b7e41d08-2a93-4f5c-8d16-0c9e3b5a7f21';
 
+const ONE_INCLUDED_PER_WORKSPACE_MEMBER = JSON.stringify({
+  prices: {
+    [PRICE_UNIVERSAL_IDENTIFIER]: { includedPerWorkspaceMember: 1 },
+  },
+});
+
 const buildTargetApplicationProduct = (quantity: number) => ({
+  applicationUniversalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,
   applicationPriceUniversalIdentifier: PRICE_UNIVERSAL_IDENTIFIER,
   billingProduct: {
     stripeProductId: 'prod_application',
@@ -22,13 +30,13 @@ const buildTargetApplicationProduct = (quantity: number) => ({
   quantity,
 });
 
-const buildBaseBillingProduct = (
-  includedApplicationPricesPerSeat?: string,
-) => ({
+const buildBaseBillingProduct = (planApplicationBilling?: string) => ({
   stripeProductId: 'prod_base',
   metadata: {
     productKey: BillingProductKey.BASE_PRODUCT,
-    includedApplicationPricesPerSeat,
+    ...(planApplicationBilling
+      ? { [`app:${APPLICATION_UNIVERSAL_IDENTIFIER}`]: planApplicationBilling }
+      : {}),
   },
 });
 
@@ -37,7 +45,7 @@ describe('buildBillableApplicationItems', () => {
     expect(
       buildBillableApplicationItems({
         targetApplicationProducts: [buildTargetApplicationProduct(3)],
-        seats: 2,
+        workspaceMemberCount: 2,
         baseBillingProduct: buildBaseBillingProduct(),
         interval: SubscriptionInterval.Month,
       }),
@@ -50,13 +58,13 @@ describe('buildBillableApplicationItems', () => {
     ]);
   });
 
-  it('bills only the quantity above what the base product includes per seat', () => {
+  it('bills only the quantity above what the base product includes per member', () => {
     expect(
       buildBillableApplicationItems({
         targetApplicationProducts: [buildTargetApplicationProduct(3)],
-        seats: 2,
+        workspaceMemberCount: 2,
         baseBillingProduct: buildBaseBillingProduct(
-          JSON.stringify({ [PRICE_UNIVERSAL_IDENTIFIER]: 1 }),
+          ONE_INCLUDED_PER_WORKSPACE_MEMBER,
         ),
         interval: SubscriptionInterval.Month,
       }),
@@ -69,13 +77,13 @@ describe('buildBillableApplicationItems', () => {
     ]);
   });
 
-  it('drops an item the seats fully cover', () => {
+  it('drops an item the members fully cover', () => {
     expect(
       buildBillableApplicationItems({
         targetApplicationProducts: [buildTargetApplicationProduct(2)],
-        seats: 2,
+        workspaceMemberCount: 2,
         baseBillingProduct: buildBaseBillingProduct(
-          JSON.stringify({ [PRICE_UNIVERSAL_IDENTIFIER]: 1 }),
+          ONE_INCLUDED_PER_WORKSPACE_MEMBER,
         ),
         interval: SubscriptionInterval.Month,
       }),

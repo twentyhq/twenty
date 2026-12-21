@@ -19,7 +19,7 @@ export class BillingProductMetadata {
 
   workspaceCreditsPerSeat?: string;
 
-  includedApplicationPricesPerSeat?: string;
-
+  // What the plan includes of an application is under one `app:<applicationUniversalIdentifier>`
+  // key per application: see parsePlanApplicationBillingOrThrow.
   [key: string]: string | undefined;
 }

@@ -8,6 +8,7 @@ import {
   assertUnreachable,
   findOrThrow,
   isDefined,
+  isNonEmptyArray,
 } from 'twenty-shared/utils';
 import { In, type Repository } from 'typeorm';
 
@@ -487,10 +488,16 @@ export class BillingSubscriptionUpdateService {
             ),
           );
 
+    // Stripe seats lag member changes by the seat sync delay, so plan inclusion counts members.
+    const workspaceMemberCount = isNonEmptyArray(updateApplicationProducts)
+      ? await this.billingSeatService.countWorkspaceMembers(workspaceId)
+      : 0;
+
     const toUpdateCurrentPrices = await this.computeTargetSubscriptionPrices({
       subscriptionUpdate,
       prices: { ...currentPrices, seats },
       targetApplicationProducts: updateApplicationProducts,
+      workspaceMemberCount,
     });
 
     const shouldUpdateAtPeriodEnd =
@@ -526,6 +533,7 @@ export class BillingSubscriptionUpdateService {
           subscriptionUpdate,
           prices: nextPhasePrices,
           targetApplicationProducts: updateApplicationProducts,
+          workspaceMemberCount,
         });
 
         await this.runSubscriptionScheduleUpdate({
@@ -571,6 +579,7 @@ export class BillingSubscriptionUpdateService {
           subscriptionUpdate,
           prices: nextPhasePrices,
           targetApplicationProducts: updateApplicationProducts,
+          workspaceMemberCount,
         });
 
         await this.runSubscriptionScheduleUpdate({
@@ -962,10 +971,12 @@ export class BillingSubscriptionUpdateService {
     subscriptionUpdate,
     prices,
     targetApplicationProducts,
+    workspaceMemberCount,
   }: {
     subscriptionUpdate: SubscriptionUpdate;
     prices: SubscriptionStripePrices;
     targetApplicationProducts: TargetApplicationProduct[];
+    workspaceMemberCount: number;
   }): Promise<SubscriptionStripePrices> {
     const toUpdatePrices = await this.computeSubscriptionPricesUpdate(
       subscriptionUpdate,
@@ -984,7 +995,7 @@ export class BillingSubscriptionUpdateService {
       ...toUpdatePrices,
       applicationItems: buildBillableApplicationItems({
         targetApplicationProducts,
-        seats: toUpdatePrices.seats,
+        workspaceMemberCount,
         baseBillingProduct: billingProduct,
         interval,
       }),

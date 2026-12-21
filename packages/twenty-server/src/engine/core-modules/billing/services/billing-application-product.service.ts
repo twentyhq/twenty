@@ -128,16 +128,20 @@ export class BillingApplicationProductService {
               : 0),
         });
 
-        return quantity > 0
-          ? [
-              {
-                applicationPriceUniversalIdentifier:
-                  declaredPrice.price.universalIdentifier,
-                billingProduct,
-                quantity,
-              },
-            ]
-          : [];
+        if (quantity <= 0) {
+          return [];
+        }
+
+        return [
+          {
+            applicationUniversalIdentifier:
+              declaredPrice.applicationUniversalIdentifier,
+            applicationPriceUniversalIdentifier:
+              declaredPrice.price.universalIdentifier,
+            billingProduct,
+            quantity,
+          },
+        ];
       },
     );
   }

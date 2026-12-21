@@ -1,29 +1,45 @@
 /* @license Enterprise */
 
+import { type PlanApplicationBilling } from 'src/engine/core-modules/billing/types/plan-application-billing.type';
 import { type TargetApplicationProduct } from 'src/engine/core-modules/billing/types/target-application-product.type';
 
 export const computeBillableApplicationProducts = <
   TTargetApplicationProduct extends Pick<
     TargetApplicationProduct,
-    'applicationPriceUniversalIdentifier' | 'quantity'
+    | 'applicationUniversalIdentifier'
+    | 'applicationPriceUniversalIdentifier'
+    | 'quantity'
   >,
 >({
   targetApplicationProducts,
-  seats,
-  includedApplicationPricesPerSeat,
+  workspaceMemberCount,
+  planApplicationBillingByApplicationUniversalIdentifier,
 }: {
   targetApplicationProducts: TTargetApplicationProduct[];
-  seats: number;
-  includedApplicationPricesPerSeat: Map<string, number>;
+  workspaceMemberCount: number;
+  planApplicationBillingByApplicationUniversalIdentifier: Map<
+    string,
+    PlanApplicationBilling
+  >;
 }): TTargetApplicationProduct[] =>
   targetApplicationProducts.flatMap((targetApplicationProduct) => {
-    const includedQuantityPerSeat =
-      includedApplicationPricesPerSeat.get(
-        targetApplicationProduct.applicationPriceUniversalIdentifier,
-      ) ?? 0;
+    const {
+      includedPerWorkspaceMember = 0,
+      includedPerWorkspace = 0,
+      isFullyIncluded = false,
+    } = planApplicationBillingByApplicationUniversalIdentifier.get(
+      targetApplicationProduct.applicationUniversalIdentifier,
+    )?.prices[targetApplicationProduct.applicationPriceUniversalIdentifier] ??
+    {};
 
     const quantity =
-      targetApplicationProduct.quantity - includedQuantityPerSeat * seats;
+      targetApplicationProduct.quantity -
+      includedPerWorkspaceMember * workspaceMemberCount -
+      includedPerWorkspace;
 
-    return quantity > 0 ? [{ ...targetApplicationProduct, quantity }] : [];
+    if (isFullyIncluded || quantity <= 0) {
+      return [];
+    }
+
+    return [{ ...targetApplicationProduct, quantity }];
   });

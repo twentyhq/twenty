@@ -6,16 +6,16 @@ import { type ApplicationSubscriptionItem } from 'src/engine/core-modules/billin
 import { type TargetApplicationProduct } from 'src/engine/core-modules/billing/types/target-application-product.type';
 import { buildApplicationItemsForInterval } from 'src/engine/core-modules/billing/utils/build-application-items-for-interval.util';
 import { computeBillableApplicationProducts } from 'src/engine/core-modules/billing/utils/compute-billable-application-products.util';
-import { parseIncludedApplicationPricesPerSeatOrThrow } from 'src/engine/core-modules/billing/utils/parse-included-application-prices-per-seat-or-throw.util';
+import { parsePlanApplicationBillingOrThrow } from 'src/engine/core-modules/billing/utils/parse-plan-application-billing-or-throw.util';
 
 export const buildBillableApplicationItems = ({
   targetApplicationProducts,
-  seats,
+  workspaceMemberCount,
   baseBillingProduct,
   interval,
 }: {
   targetApplicationProducts: TargetApplicationProduct[];
-  seats: number;
+  workspaceMemberCount: number;
   baseBillingProduct: Pick<
     BillingProductEntity,
     'stripeProductId' | 'metadata'
@@ -25,9 +25,9 @@ export const buildBillableApplicationItems = ({
   buildApplicationItemsForInterval({
     targetApplicationProducts: computeBillableApplicationProducts({
       targetApplicationProducts,
-      seats,
-      includedApplicationPricesPerSeat:
-        parseIncludedApplicationPricesPerSeatOrThrow(baseBillingProduct),
+      workspaceMemberCount,
+      planApplicationBillingByApplicationUniversalIdentifier:
+        parsePlanApplicationBillingOrThrow(baseBillingProduct),
     }),
     interval,
   });

@@ -3,6 +3,7 @@
 import { type BillingPriceEntity } from 'src/engine/core-modules/billing/entities/billing-price.entity';
 
 export type TargetApplicationProduct = {
+  applicationUniversalIdentifier: string;
   applicationPriceUniversalIdentifier: string;
   billingProduct: {
     stripeProductId: string;

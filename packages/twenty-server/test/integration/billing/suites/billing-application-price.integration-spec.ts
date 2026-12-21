@@ -27,6 +27,7 @@ import { type StripeSubscriptionScheduleService } from 'src/engine/core-modules/
 import { type StripeSubscriptionService } from 'src/engine/core-modules/billing/stripe/services/stripe-subscription.service';
 import { type SubscriptionWithSchedule } from 'src/engine/core-modules/billing/types/billing-subscription-with-schedule.type';
 import { SubscriptionUpdateType } from 'src/engine/core-modules/billing/types/billing-subscription-update.type';
+import { type PlanApplicationPrice } from 'src/engine/core-modules/billing/types/plan-application-billing.type';
 import { buildApplicationStripeProductId } from 'src/engine/core-modules/billing/utils/build-application-stripe-product-id.util';
 import { UserEntity } from 'src/engine/core-modules/user/user.entity';
 import { fromUserEntityToFlat } from 'src/engine/core-modules/user/utils/from-user-entity-to-flat.util';
@@ -126,15 +127,21 @@ describe('Application price billing (integration)', () => {
       ],
     );
 
-  const includePriceOncePerSeat = async () =>
+  const includePriceInPlan = async (
+    planApplicationPrice: PlanApplicationPrice = {
+      includedPerWorkspaceMember: 1,
+    },
+  ) =>
     query(
       `UPDATE core."billingProduct" SET metadata = metadata || $2::jsonb
        WHERE "stripeProductId" = $1`,
       [
         BASE_PRODUCT_ID,
         JSON.stringify({
-          includedApplicationPricesPerSeat: JSON.stringify({
-            [PER_MEMBER_PRICE.universalIdentifier]: 1,
+          [`app:${applicationUniversalIdentifier}`]: JSON.stringify({
+            prices: {
+              [PER_MEMBER_PRICE.universalIdentifier]: planApplicationPrice,
+            },
           }),
         }),
       ],
@@ -532,8 +539,8 @@ describe('Application price billing (integration)', () => {
     expect(findStripeItem(applicationMonthPriceId)).toBeUndefined();
   }, 120000);
 
-  it('does not bill a price the plan includes for every seat', async () => {
-    await includePriceOncePerSeat();
+  it('does not bill a price the plan includes for every member', async () => {
+    await includePriceInPlan();
     setStripeSeats(workspaceMemberCount);
 
     await notifyInstallationChanged();
@@ -542,13 +549,33 @@ describe('Application price billing (integration)', () => {
     expect(findStripeItem(applicationMonthPriceId)).toBeUndefined();
   }, 120000);
 
-  it('bills only the quantity above what the plan includes per seat', async () => {
-    await includePriceOncePerSeat();
+  it('does not bill an included price for a member the seat sync has not billed yet', async () => {
+    await includePriceInPlan();
     setStripeSeats(workspaceMemberCount - 1);
 
     await notifyInstallationChanged();
 
-    expect(findStripeItem(applicationMonthPriceId)?.quantity).toBe(1);
+    expect(updateSubscriptionSpy).not.toHaveBeenCalled();
+    expect(findStripeItem(applicationMonthPriceId)).toBeUndefined();
+  }, 120000);
+
+  it('bills only the quantity above what the plan includes per workspace', async () => {
+    await includePriceInPlan({ includedPerWorkspace: 1 });
+
+    await notifyInstallationChanged();
+
+    expect(findStripeItem(applicationMonthPriceId)?.quantity).toBe(
+      workspaceMemberCount - 1,
+    );
+  }, 120000);
+
+  it('does not bill a price the plan fully includes', async () => {
+    await includePriceInPlan({ isFullyIncluded: true });
+
+    await notifyInstallationChanged();
+
+    expect(updateSubscriptionSpy).not.toHaveBeenCalled();
+    expect(findStripeItem(applicationMonthPriceId)).toBeUndefined();
   }, 120000);
 
   it('stops billing a price once the plan includes it', async () => {
@@ -559,14 +586,14 @@ describe('Application price billing (integration)', () => {
       workspaceMemberCount,
     );
 
-    await includePriceOncePerSeat();
+    await includePriceInPlan();
     await notifyInstallationChanged();
 
     expect(findStripeItem(applicationMonthPriceId)).toBeUndefined();
   }, 120000);
 
-  it('bills an included price again once a seat decrease leaves units uncovered', async () => {
-    await includePriceOncePerSeat();
+  it('keeps an included price unbilled when the billed seats drop below the member count', async () => {
+    await includePriceInPlan();
     setStripeSeats(workspaceMemberCount);
     await notifyInstallationChanged();
 
@@ -583,7 +610,7 @@ describe('Application price billing (integration)', () => {
     expect(findStripeItem(BASE_MONTH_PRICE_ID)?.quantity).toBe(
       workspaceMemberCount - 1,
     );
-    expect(findStripeItem(applicationMonthPriceId)?.quantity).toBe(1);
+    expect(findStripeItem(applicationMonthPriceId)).toBeUndefined();
   }, 120000);
 
   it('bills an included price from the next phase of a downgrade to a plan without it', async () => {
@@ -621,7 +648,7 @@ describe('Application price billing (integration)', () => {
       monthPriceId: PRO_CREDIT_MONTH_PRICE_ID,
       monthAmountCents: 1000,
     });
-    await includePriceOncePerSeat();
+    await includePriceInPlan();
     setStripeSeats(workspaceMemberCount);
     await notifyInstallationChanged();
 
@@ -656,8 +683,8 @@ describe('Application price billing (integration)', () => {
     });
   }, 120000);
 
-  it('leaves a price the plan includes for every seat out of the checkout', async () => {
-    await includePriceOncePerSeat();
+  it('leaves a price the plan includes for every member out of the checkout', async () => {
+    await includePriceInPlan();
 
     expect(await findCheckoutApplicationLineItem()).toBeUndefined();
   }, 120000);
