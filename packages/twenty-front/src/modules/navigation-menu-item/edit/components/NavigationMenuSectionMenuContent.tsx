@@ -80,7 +80,9 @@ export const NavigationMenuSectionMenuContent = ({
   };
 
   const isBuiltInSection = isNavigationMenuItemBuiltInSection(section);
-  const isVisibleItemLimitEditable = section.builtInSectionKey !== 'favorites';
+  const isVisibleItemLimitEditable =
+    section.builtInSectionKey !== 'favorites' &&
+    section.builtInSectionKey !== 'aiChatInbox';
   const visibleItemLimit = section.visibleItemLimit ?? null;
 
   const getVisibleItemLimitLabel = (limit: number | null) =>

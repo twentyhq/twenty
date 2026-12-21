@@ -29,7 +29,7 @@ export type GenericFieldContextType = {
   clearable?: boolean;
   maxWidth?: number;
   isCentered?: boolean;
-  overridenIsFieldEmpty?: boolean;
+  overriddenIsFieldEmpty?: boolean;
   displayedMaxRows?: number;
   isDisplayModeFixHeight?: boolean;
   isRecordFieldReadOnly: boolean;

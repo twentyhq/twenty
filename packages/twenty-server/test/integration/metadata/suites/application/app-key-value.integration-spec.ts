@@ -145,7 +145,7 @@ describe('application key-value store (e2e)', () => {
     expect(deleteAgainResponse.body.data.deleteAppKeyValue).toBe(false);
   });
 
-  it('lets a token bound to a user read an entry but not write or delete it', async () => {
+  it('refuses reads, writes and deletes with a token bound to a user', async () => {
     const key = `${KEY_PREFIX}:user-bound`;
 
     await makeMetadataApiRequest(
@@ -156,15 +156,9 @@ describe('application key-value store (e2e)', () => {
       appToken,
     );
 
-    const getResponse = await makeMetadataApiRequest(
-      { query: GET_APP_KEY_VALUE, variables: { key } },
-      userBoundAppToken,
-    );
-
-    expect(getResponse.body.errors).toBeUndefined();
-    expect(getResponse.body.data.appKeyValue.value).toBe('kept');
-
     const refusedRequests = [
+      { query: GET_APP_KEY_VALUE, variables: { key } },
+      { query: GET_APP_KEY_VALUE, variables: { key, scope: 'SERVER' } },
       {
         query: SET_APP_KEY_VALUE,
         variables: { input: { key, value: 'overwritten' } },

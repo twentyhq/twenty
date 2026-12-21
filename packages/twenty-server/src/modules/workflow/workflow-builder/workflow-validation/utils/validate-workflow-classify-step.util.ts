@@ -79,9 +79,10 @@ export const validateWorkflowClassifyStep = ({
   if (!isNonEmptyString(input?.state)) {
     issues.push({
       severity: 'error',
-      code: 'CLASSIFY_MISSING_STATE',
+      code: 'MISSING_SETTING',
       message: `Classify step "${stepLabel}" has nothing to classify.`,
       stepId: step.id,
+      path: 'settings.input.state',
     });
   }
 

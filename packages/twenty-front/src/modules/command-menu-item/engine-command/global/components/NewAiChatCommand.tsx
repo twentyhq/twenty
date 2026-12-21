@@ -1,4 +1,8 @@
 import { useLocation } from 'react-router-dom';
+import { isDefined } from 'twenty-shared/utils';
+
+import { activeInboxViewSelector } from '@/inbox/states/selectors/activeInboxViewSelector';
+import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 
 import { useSwitchToNewAiChatInInboxChannel } from '@/inbox/hooks/useSwitchToNewAiChatInInboxChannel';
 import { HeadlessEngineCommandWrapperEffect } from '@/command-menu-item/engine-command/components/HeadlessEngineCommandWrapperEffect';
@@ -7,7 +11,9 @@ import { isAiModePath } from '~/utils/isAiModePath';
 
 export const NewAiChatCommand = () => {
   const { pathname } = useLocation();
-  const shouldOpenInFullPage = isAiModePath(pathname);
+  const activeInboxView = useAtomStateValue(activeInboxViewSelector);
+  const shouldOpenInFullPage =
+    isAiModePath(pathname) || isDefined(activeInboxView);
   const { closeSidePanelMenu } = useSidePanelMenu();
   const { switchToNewAiChat } = useSwitchToNewAiChatInInboxChannel({
     shouldOpenInFullPage,

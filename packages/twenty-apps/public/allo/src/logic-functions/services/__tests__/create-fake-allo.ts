@@ -1,8 +1,11 @@
-import { isArray, isString } from '@sniptt/guards';
+import { isArray, isNonEmptyString, isString } from '@sniptt/guards';
 import { isDefined } from 'twenty-sdk/utils';
 
 import { ALLO_WEBHOOK_TOPICS } from 'src/constants/allo-webhook-topics.constant';
-import { isJsonRecord } from 'src/logic-functions/utils/is-json-record.util';
+import {
+  isJsonRecord,
+  type JsonRecord,
+} from 'src/logic-functions/utils/is-json-record.util';
 
 type FakeAlloApiKey = {
   scopes: string[];
@@ -20,10 +23,17 @@ export type FakeAlloWebhook = {
 
 type FakeAlloCreation = Pick<FakeAlloWebhook, 'id' | 'created_at'>;
 
+export type FakeAlloPerson = JsonRecord & { id: string; numbers: string[] };
+
+export type FakeAlloCompany = JsonRecord & { id: string; name: string };
+
 type FakeAlloAnswer = () =>
   Response | undefined | Promise<Response | undefined>;
 
 const WEBHOOKS_PATH = '/v2/api/webhooks';
+const PEOPLE_PATH = '/v2/api/crm/people';
+const COMPANIES_PATH = '/v2/api/crm/companies';
+const PERSON_ATTRIBUTES_PATH = '/v2/api/crm/attributes';
 const CLOCK_START = Date.UTC(2026, 0, 1);
 const API_KEY_PREFIX = 'Api-Key ';
 
@@ -77,6 +87,189 @@ export const createFakeAllo = () => {
   const created = { count: 0 };
   const nextCreations: FakeAlloCreation[] = [];
   const clock = { tick: 0 };
+  const people = new Map<string, FakeAlloPerson>();
+  const createdPeople = { count: 0 };
+  const companies = new Map<string, FakeAlloCompany>();
+  const personAttributes = new Map<string, string>();
+
+  const createPersonAttribute = (body: RequestInit['body']): Response => {
+    const request: unknown = JSON.parse(String(body));
+
+    if (
+      !isJsonRecord(request) ||
+      !isNonEmptyString(request.label) ||
+      request.type !== 'TEXT'
+    ) {
+      return errorResponse({ status: 400, code: 'INVALID_REQUEST' });
+    }
+
+    const key = request.label.toLowerCase();
+    const isExistingAttribute = personAttributes.has(key);
+
+    personAttributes.set(key, request.label);
+
+    return jsonResponse({
+      status: 201,
+      body: {
+        data: {
+          key,
+          label: request.label,
+          type: 'TEXT',
+          already_existed: isExistingAttribute,
+        },
+      },
+    });
+  };
+
+  const answerCompanies = ({
+    route,
+    path,
+    body,
+  }: {
+    route: string;
+    path: string;
+    body: RequestInit['body'];
+  }): Response => {
+    const storedCompany = companies.get(
+      decodeURIComponent(path.slice(`${COMPANIES_PATH}/`.length)),
+    );
+
+    const isStoredCompanyRoute =
+      route.startsWith('GET ') || route.startsWith('PUT ');
+
+    if (isStoredCompanyRoute && !isDefined(storedCompany)) {
+      return errorResponse({ status: 404, code: 'COMPANY_NOT_FOUND' });
+    }
+
+    if (route.startsWith('GET ')) {
+      return jsonResponse({ body: { data: storedCompany } });
+    }
+
+    const request: unknown = JSON.parse(String(body));
+
+    if (!isJsonRecord(request)) {
+      return errorResponse({ status: 400, code: 'INVALID_REQUEST' });
+    }
+
+    if (route.startsWith('PUT ') && isDefined(storedCompany)) {
+      companies.set(storedCompany.id, { ...storedCompany, ...request });
+
+      return jsonResponse({ body: { data: companies.get(storedCompany.id) } });
+    }
+
+    if (route === `POST ${COMPANIES_PATH}/search`) {
+      const name =
+        isJsonRecord(request.filters) && isString(request.filters.name)
+          ? request.filters.name.toLowerCase()
+          : '';
+
+      return jsonResponse({
+        body: {
+          data: [...companies.values()].filter((company) =>
+            company.name.toLowerCase().includes(name),
+          ),
+        },
+      });
+    }
+
+    if (route !== `POST ${COMPANIES_PATH}` || !isNonEmptyString(request.name)) {
+      return errorResponse({ status: 400, code: 'MISSING_FIELD' });
+    }
+
+    const company = {
+      ...request,
+      id: `com-created-${companies.size + 1}`,
+      name: request.name,
+    };
+
+    companies.set(company.id, company);
+
+    return jsonResponse({ body: { data: company } });
+  };
+
+  const findPersonByPhoneNumber = (phoneNumber: unknown) =>
+    [...people.values()].find(({ numbers }) =>
+      numbers.some((number) => number === phoneNumber),
+    );
+
+  const answerPeople = ({
+    route,
+    path,
+    body,
+  }: {
+    route: string;
+    path: string;
+    body: RequestInit['body'];
+  }): Response => {
+    const request: unknown = JSON.parse(String(body));
+
+    if (!isJsonRecord(request)) {
+      return errorResponse({ status: 400, code: 'INVALID_REQUEST' });
+    }
+
+    if (route === `POST ${PEOPLE_PATH}/search`) {
+      if (!isJsonRecord(request.filters)) {
+        return errorResponse({ status: 400, code: 'MISSING_FIELD' });
+      }
+
+      const person = findPersonByPhoneNumber(request.filters.phone_number);
+
+      return jsonResponse({
+        body: { data: isDefined(person) ? [person] : [] },
+      });
+    }
+
+    const numbers = isArray(request.numbers) ? request.numbers : [];
+    const { allow_duplicate_number: _allowDuplicateNumber, ...fields } =
+      request;
+
+    if (route === `POST ${PEOPLE_PATH}`) {
+      if (
+        numbers.length === 0 ||
+        (!isNonEmptyString(request.name) &&
+          !isNonEmptyString(request.last_name))
+      ) {
+        return errorResponse({ status: 400, code: 'MISSING_FIELD' });
+      }
+
+      if (
+        !request.allow_duplicate_number &&
+        numbers.some((number) => isDefined(findPersonByPhoneNumber(number)))
+      ) {
+        return errorResponse({ status: 409, code: 'NUMBER_ALREADY_ASSIGNED' });
+      }
+
+      createdPeople.count += 1;
+
+      const person = {
+        ...fields,
+        id: `per-created-${createdPeople.count}`,
+        numbers: numbers.filter(isString),
+      };
+
+      people.set(person.id, person);
+
+      return jsonResponse({ body: { data: person } });
+    }
+
+    const person = people.get(
+      decodeURIComponent(path.slice(`${PEOPLE_PATH}/`.length)),
+    );
+
+    if (!isDefined(person) || !route.startsWith('PUT ')) {
+      return errorResponse({ status: 404, code: 'PERSON_NOT_FOUND' });
+    }
+
+    people.set(person.id, {
+      ...person,
+      ...fields,
+      numbers: isArray(request.numbers)
+        ? numbers.filter(isString)
+        : person.numbers,
+    });
+
+    return jsonResponse({ body: { data: people.get(person.id) } });
+  };
 
   const storeWebhook = (webhook: FakeAlloWebhook) => {
     clock.tick += 1;
@@ -164,6 +357,18 @@ export const createFakeAllo = () => {
       return createWebhook(body);
     }
 
+    if (route === `POST ${PERSON_ATTRIBUTES_PATH}`) {
+      return createPersonAttribute(body);
+    }
+
+    if (path.startsWith(PEOPLE_PATH)) {
+      return answerPeople({ route, path, body });
+    }
+
+    if (path.startsWith(COMPANIES_PATH)) {
+      return answerCompanies({ route, path, body });
+    }
+
     const webhook = findWebhook(path);
 
     if (!isDefined(webhook)) {
@@ -228,6 +433,18 @@ export const createFakeAllo = () => {
       }
     },
     listWebhooks: () => [...webhooks.values()],
+    addPeople: (peopleToAdd: FakeAlloPerson[]) => {
+      for (const person of peopleToAdd) {
+        people.set(person.id, person);
+      }
+    },
+    listPeople: () => [...people.values()],
+    addCompanies: (companiesToAdd: FakeAlloCompany[]) => {
+      for (const company of companiesToAdd) {
+        companies.set(company.id, company);
+      }
+    },
+    listCompanies: () => [...companies.values()],
     createNextWebhooksAs: (creations: FakeAlloCreation[]) => {
       nextCreations.push(...creations);
     },

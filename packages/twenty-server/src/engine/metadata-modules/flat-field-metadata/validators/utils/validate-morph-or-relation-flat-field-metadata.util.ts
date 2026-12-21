@@ -9,7 +9,7 @@ import { type FlatFieldMetadataValidationError } from 'src/engine/metadata-modul
 import { isMorphOrRelationUniversalFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/utils/is-morph-or-relation-flat-field-metadata.util';
 import { validateCrossApplicationRelationOnDelete } from 'src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-cross-application-relation-on-delete.util';
 import { validateJunctionTargetSettings } from 'src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-junction-target-settings.util';
-import { validateMorphOrRelationFlatFieldJoinColumName } from 'src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-join-column-name.util';
+import { validateMorphOrRelationFlatFieldJoinColumnName } from 'src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-join-column-name.util';
 import { validateMorphOrRelationFlatFieldOnDelete } from 'src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-on-delete.util';
 import { validateMorphOrRelationFlatFieldSettingsUpdate } from 'src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-settings-update.util';
 import { type UniversalFlatEntityUpdate } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-entity-update.type';
@@ -62,7 +62,7 @@ export const validateMorphOrRelationFlatFieldMetadataUpdates = ({
 
   if (isNameUpdated) {
     errors.push(
-      ...validateMorphOrRelationFlatFieldJoinColumName({
+      ...validateMorphOrRelationFlatFieldJoinColumnName({
         buildOptions,
         universalFlatFieldMetadata,
         optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
@@ -229,7 +229,7 @@ export const validateMorphOrRelationFlatFieldMetadata = ({
     );
   } else {
     errors.push(
-      ...validateMorphOrRelationFlatFieldJoinColumName({
+      ...validateMorphOrRelationFlatFieldJoinColumnName({
         buildOptions,
         universalFlatFieldMetadata: universalFlatFieldMetadataToValidate,
         optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {

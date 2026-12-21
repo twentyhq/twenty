@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.15.2
+
+- Read the "Hide suggestion" state from a logic function. The settings tab read the dismissal from the app's key-value store directly, and Twenty is restricting reads to logic functions too (twentyhq/twenty#33862). The tab now calls a `get-view-fields-suggestion-dismissal` route that returns the same entry.
+- Update to this version before upgrading Twenty to the release that includes twentyhq/twenty#33862. On that release, earlier versions can no longer read the dismissal, so the settings tab stops suggesting the last contact columns. This version also works on earlier Twenty releases.
+
 ## 1.15.1
 
 - Save "Hide suggestion" from a logic function. The settings tab wrote the dismissal to the app's key-value store directly, and Twenty is restricting those writes to logic functions (twentyhq/twenty#33812). The button now enqueues a `dismiss-view-fields-suggestion` job that stores the same entry, so the health check reads it as before.

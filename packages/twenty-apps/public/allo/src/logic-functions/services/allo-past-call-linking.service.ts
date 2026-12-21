@@ -7,10 +7,8 @@ import { ALLO_INTERRUPTED_CLAIM_RESUME_WINDOW_MILLISECONDS } from 'src/constants
 import { AlloCallChildRecordsService } from 'src/logic-functions/services/allo-call-child-records.service';
 import { AlloSyncError } from 'src/logic-functions/types/allo-sync-error';
 import { getApplicationIdOrThrow } from 'src/logic-functions/utils/get-application-id-or-throw.util';
-import {
-  getPersonPhoneDigits,
-  type PersonPhones,
-} from 'src/logic-functions/utils/get-person-phone-digits.util';
+import { getPersonPhoneDigits } from 'src/logic-functions/utils/get-person-phone-digits.util';
+import { type PersonPhones } from 'src/logic-functions/utils/get-person-phones.util';
 import { normalizePhoneHandle } from 'src/logic-functions/utils/normalize-phone-handle.util';
 
 const PARTICIPANTS_PER_PAGE = 200;

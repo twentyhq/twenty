@@ -12,7 +12,6 @@ import { type WorkflowSettingDeclaration } from 'src/modules/workflow/workflow-b
 import { type WorkflowStepRule } from 'src/modules/workflow/workflow-builder/workflow-validation/types/workflow-step-rule.type';
 import { type WorkflowTriggerRule } from 'src/modules/workflow/workflow-builder/workflow-validation/types/workflow-trigger-rule.type';
 import { type WorkflowValidationContext } from 'src/modules/workflow/workflow-builder/workflow-validation/types/workflow-validation-context.type';
-import { getWorkflowRecordStepMetadataIssues } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/get-workflow-record-step-metadata-issues.util';
 import { getWorkflowStepSettingIssues } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/get-workflow-step-setting-issues.util';
 import { type WorkflowAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
 import { type WorkflowTrigger } from 'src/modules/workflow/workflow-trigger/types/workflow-trigger.type';
@@ -62,16 +61,5 @@ export const validateWorkflowContent = async ({
     steps.map((step) => getStepIssues(step, context)),
   );
 
-  return [
-    ...errors,
-    ...warnings,
-    ...triggerIssues,
-    ...stepIssues.flat(),
-    ...getWorkflowRecordStepMetadataIssues({
-      steps,
-      flatObjectMetadataMaps: context.flatObjectMetadataMaps,
-      flatFieldMetadataMaps: context.flatFieldMetadataMaps,
-      objectIdByNameSingular: context.objectIdByNameSingular,
-    }),
-  ];
+  return [...errors, ...warnings, ...triggerIssues, ...stepIssues.flat()];
 };

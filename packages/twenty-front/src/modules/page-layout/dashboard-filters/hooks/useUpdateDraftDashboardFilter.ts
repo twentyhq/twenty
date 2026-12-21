@@ -17,7 +17,7 @@ export const useUpdateDraftDashboardFilter = (
       edit,
     }: {
       filterId: string;
-      edit: Partial<Pick<PageLayoutFilter, 'defaultValue' | 'label'>>;
+      edit: Partial<Pick<PageLayoutFilter, 'defaultValue' | 'icon' | 'label'>>;
     }) => {
       setPageLayoutDraft((draft) => ({
         ...draft,

@@ -677,7 +677,7 @@ msgstr "Aloqa filtri faol maqsadli obyektni talab qiladi"
 #. js-lingui-id: c3kEFp
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-cross-application-relation-on-delete.util.ts
 msgid "A relation on an object owned by another application cannot cascade on delete"
-msgstr ""
+msgstr "Boshqa ilovaga tegishli obyektning aloqasi o‘chirishda kaskadli bo‘la olmaydi"
 
 #. js-lingui-id: OrK1uF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope.util.ts
@@ -8317,7 +8317,7 @@ msgstr "Noto‘g‘ri obyekt kiritmasi."
 #. js-lingui-id: /uGJp3
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-on-delete.util.ts
 msgid "Invalid on delete action"
-msgstr ""
+msgstr "O‘chirishdagi amal noto‘g‘ri"
 
 #. js-lingui-id: iZZwJc
 #: src/engine/core-modules/record-export/services/record-export.workspace-service.ts
@@ -13061,7 +13061,7 @@ msgstr "Bog‘lanish doirasini saralashda noto‘g‘ri yo‘nalish mavjud"
 #. js-lingui-id: PwYm9H
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-settings-update.util.ts
 msgid "Relation settings must include the relation type"
-msgstr ""
+msgstr "Aloqa sozlamalari aloqa turini o‘z ichiga olishi kerak"
 
 #. js-lingui-id: naAbIC
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-relation-flat-field-metadata.util.ts

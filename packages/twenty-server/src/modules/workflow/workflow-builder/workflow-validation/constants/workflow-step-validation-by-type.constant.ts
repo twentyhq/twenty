@@ -3,6 +3,7 @@ import { WorkflowActionType } from 'twenty-shared/workflow';
 import { type WorkflowSettingDeclaration } from 'src/modules/workflow/workflow-builder/workflow-validation/types/workflow-setting-declaration.type';
 import { type WorkflowStepRule } from 'src/modules/workflow/workflow-builder/workflow-validation/types/workflow-step-rule.type';
 import { getCodeStepCompilationIssues } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/get-code-step-compilation-issues.util';
+import { getEmailStepBodyIssues } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/get-email-step-body-issues.util';
 import { getFormStepIssues } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util';
 import { getPickRecordLoadBalanceIssues } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/get-pick-record-load-balance-issues.util';
 import { getWaitForEventNameIssues } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/get-wait-for-event-name-issues.util';
@@ -52,11 +53,21 @@ export const WORKFLOW_STEP_VALIDATION_BY_TYPE: WorkflowStepValidationByType = {
     settings: [{ kind: 'OBJECT_REFERENCE', inputKey: 'objectName' }],
     rules: [],
   },
-  [WorkflowActionType.DRAFT_EMAIL]: NO_VALIDATION,
+  [WorkflowActionType.DRAFT_EMAIL]: {
+    settings: [],
+    rules: [getEmailStepBodyIssues],
+  },
   [WorkflowActionType.EMPTY]: NO_VALIDATION,
   [WorkflowActionType.FILTER]: NO_VALIDATION,
   [WorkflowActionType.FIND_RECORDS]: {
-    settings: [{ kind: 'OBJECT_REFERENCE', inputKey: 'objectName' }],
+    settings: [
+      { kind: 'OBJECT_REFERENCE', inputKey: 'objectName' },
+      {
+        kind: 'RECORD_FILTER',
+        inputKey: 'filter',
+        objectInputKey: 'objectName',
+      },
+    ],
     rules: [],
   },
   [WorkflowActionType.FORM]: {
@@ -76,7 +87,10 @@ export const WORKFLOW_STEP_VALIDATION_BY_TYPE: WorkflowStepValidationByType = {
     settings: [],
     rules: [validateWorkflowConversationStep],
   },
-  [WorkflowActionType.SEND_EMAIL]: NO_VALIDATION,
+  [WorkflowActionType.SEND_EMAIL]: {
+    settings: [],
+    rules: [getEmailStepBodyIssues],
+  },
   [WorkflowActionType.UPDATE_RECORD]: {
     settings: [
       { kind: 'OBJECT_REFERENCE', inputKey: 'objectName' },

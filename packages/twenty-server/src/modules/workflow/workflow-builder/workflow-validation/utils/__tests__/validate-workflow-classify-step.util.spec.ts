@@ -49,7 +49,7 @@ describe('validateWorkflowClassifyStep', () => {
   });
 
   it('should refuse activation with nothing to classify', () => {
-    expect(codesFor({ state: '' })).toEqual(['CLASSIFY_MISSING_STATE']);
+    expect(codesFor({ state: '' })).toEqual(['MISSING_SETTING']);
   });
 
   it('should refuse activation with no questions', () => {
@@ -73,7 +73,7 @@ describe('validateWorkflowClassifyStep', () => {
           },
         ],
       }),
-    ).toEqual(['CLASSIFY_MISSING_STATE', 'CLASSIFY_INCOMPLETE_QUESTION']);
+    ).toEqual(['MISSING_SETTING', 'CLASSIFY_INCOMPLETE_QUESTION']);
   });
 
   it('should refuse a choice question with no options', () => {
