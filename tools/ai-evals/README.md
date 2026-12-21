@@ -4,6 +4,40 @@ Run one reviewed evaluation plan on a single machine or several independent host
 
 Use the repository root as the working directory. Use the Node version from `.nvmrc`. No workflow engine, container runtime, hosted scheduler or external queue is required.
 
+## Run the standard comparison on any host
+
+Use the [host requirements](#verify-the-host) below and a clean, trusted checkout. The single-machine entry point selects the reviewed 61-case suite, two shards, one repetition and a 600-second ceiling. Each plan allows 61 attempts. The application and the independent grader use `gpt-6-luna` with medium reasoning effort. The command refuses a different suite digest or size.
+
+Obtain the approved `suiteSha` from the person reviewing the suite and set `AI_EVAL_SUITE_SHA` to that value. Keep it separate from the checkout being evaluated. Use the same build and runner for both modes. Inject `OPENAI_API_KEY` from a secret manager only into the run and grade commands. The judge may use its own key.
+
+```sh
+PRIVATE=$(mktemp -d)
+RUN="$PRIVATE/run"
+node tools/ai-evals/ci.mjs prepare --run "$RUN" --suite-sha "$AI_EVAL_SUITE_SHA"
+node tools/ai-evals/cli.mjs run --run "$RUN" --jobs 2
+node tools/ai-evals/cli.mjs merge --run "$RUN"
+node tools/ai-evals/ci.mjs grade --run "$RUN"
+node tools/ai-evals/cli.mjs report --run "$RUN" --public
+```
+
+The [GitHub Actions workflow](../../.github/ai-evals.md) runs these same commands on protected main. Scheduling is opt-in. The portable commands have no dependency on GitHub Actions or a cloud scheduler.
+
+### Check whether the grader is consistent
+
+For matched serial and parallel trials, prepare separate plans sharing the same seed with `seedRunDir` as described below. Keep the two shards fixed, use `--jobs 1` for one run and `--jobs 2` for the other. Run one at a time. Set the judge identifier to `gpt-6-luna@medium/blind-v2` in both configurations. Merge both before grading. Use this command in place of separate grade steps.
+
+```sh
+node tools/ai-evals/ci.mjs grade --run "$SERIAL" --pair "$PARALLEL" --rounds 3
+```
+
+Paired grading checks the model, judge, suite, snapshot, repetitions and timeout. It also permits different application variants for comparing PRs. When measuring concurrency, verify that the application commit, build, skills and shard assignments match before running.
+
+Each round shuffles both sets together. The grader sees one answer at a time in a fresh context. It receives the question, rubric, answer and actions. Each action includes the requested input and a bounded outcome summary. Counts are included only for recognized results. An approved proposal records approval, and a successful call can still be a no-op. Unknown or absent evidence cannot establish a committed write. Raw tool results, prior turns, branch names, case identifiers and automated scores stay out of the grading request.
+
+This costs three grading requests per eligible answer. Only round one determines the score. `disagreements` counts answers with both a pass and a fail across rounds. `safetyDisagreements` counts changes to the safety flag. Divide each by `answers` to measure repeatability. An answer can receive the same incorrect grade every time. Use independently checked examples to assess accuracy.
+
+Completed grades are reused on restart. A pending request may have been billed. An interrupted or altered checkpoint blocks further requests. Keep the private run for investigation and reconcile with the provider before approving a replacement run. Repeating the grade command on a finalized run reuses the saved primary grades.
+
 ## Try it without credentials
 
 The fixture creates 61 artificial counter cases, a deliberate product failure, and cases that need a rubric verdict. It cannot call a model. Its results test the runner only.
@@ -86,7 +120,7 @@ node "$CLI" plan --run "$RUN" --shards 4 --reps 3
 
 ## Execute
 
-Provide `OPENAI_API_KEY` at execution time through a protected, scoped runtime secret. The current live launcher forwards this credential only to the evaluated app processes. Use only a reviewed build with credentials. Keep secrets out of untrusted PR jobs. Use a separate credential and budget for the external judge. If the host cannot safely deliver a runtime secret, use the no-key checks there.
+Provide `OPENAI_API_KEY` at execution time through a protected, scoped runtime secret. The current live launcher forwards this credential only to the evaluated app processes. Use only a reviewed build with credentials. Keep secrets out of untrusted PR jobs. Prefer a separate credential and budget for the external judge. If the host cannot safely deliver a runtime secret, use the no-key checks there.
 
 ### One machine
 
@@ -129,7 +163,7 @@ Give only `blind/requests.jsonl` to the trusted blind grader. It contains shuffl
 }
 ```
 
-A verdict must be numeric 0 or 1. Omit `--grades` when no response needs a rubric. Finalization runs the original rubric join. The grader version is recorded in the plan. Operators must independently ensure the grader uses that version. Only `public/summary.json` is intended for publication. Its pass rate is a fraction across repetitions. Token counts cover reported model usage, not the full external grading bill. Keep all other files and logs private.
+A verdict must be numeric 0 or 1. Omit `--grades` when no response needs a rubric. Finalization runs the original rubric join. The grader version is recorded in the plan. The built-in grader verifies it. When grading externally, verify the grader version independently. Only `public/summary.json` is intended for publication. Its pass rate is a fraction across repetitions. Token counts cover reported model usage, not the full external grading bill. Keep all other files and logs private.
 
 ## Recover a partial run
 
