@@ -178,7 +178,15 @@ export const RelatedRecords: StoryObj<typeof SplitViewRecordBreadcrumbs> = {
     const getBreadcrumb = () =>
       canvas.getByRole('navigation', { name: 'Breadcrumb' });
     const expectBreadcrumb = async (label: string) =>
-      waitFor(() => expect(getBreadcrumb().textContent).toBe(label));
+      waitFor(() => {
+        const breadcrumb = getBreadcrumb();
+
+        expect(breadcrumb.textContent).toBe(label);
+
+        for (const link of within(breadcrumb).getAllByRole('link')) {
+          expect(link.getBoundingClientRect().width).toBeGreaterThan(0);
+        }
+      });
 
     await userEvent.click(
       await canvas.findByRole('link', { name: 'Jane Doe' }),
