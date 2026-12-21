@@ -12,20 +12,19 @@ import { NodeDimensionEffect } from '@/ui/utilities/dimensions/components/NodeDi
 import { useAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyState';
 import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
 
-const StyledPanes = styled.div<{ firstPaneWidth: string }>`
-  display: flex;
+const StyledPanes = styled.div<{ firstPaneWidth: string; isSplit: boolean }>`
+  display: ${({ isSplit }) => (isSplit ? 'grid' : 'flex')};
   flex: 1 1 0;
+  grid-template-columns:
+    clamp(
+      ${SPLIT_VIEW_PANE_WIDTH_CONSTRAINTS.min}px,
+      ${({ firstPaneWidth }) => firstPaneWidth},
+      100% - ${SPLIT_VIEW_PANE_WIDTH_CONSTRAINTS.min}px
+    )
+    auto minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
   min-height: 0;
   min-width: 0;
-
-  & > :first-child:not(:only-child) {
-    flex: 0 0
-      clamp(
-        ${SPLIT_VIEW_PANE_WIDTH_CONSTRAINTS.min}px,
-        ${({ firstPaneWidth }) => firstPaneWidth},
-        100% - ${SPLIT_VIEW_PANE_WIDTH_CONSTRAINTS.min}px
-      );
-  }
 
   @media print {
     display: block;
@@ -80,6 +79,7 @@ export const PanesLayout = ({
   };
 
   const { min, listDefault } = SPLIT_VIEW_PANE_WIDTH_CONSTRAINTS;
+  const isSplit = isDefined(secondPane);
   const maxWidth = Math.max(min, panesWidth - min);
   const defaultWidth = isDefined(listObjectNamePlural) ? listDefault : null;
   const width = liveWidth ?? savedWidth ?? defaultWidth;
@@ -87,10 +87,11 @@ export const PanesLayout = ({
   return (
     <StyledPanes
       ref={panesRef}
+      isSplit={isSplit}
       firstPaneWidth={isDefined(width) ? `${width}px` : '50%'}
     >
       {firstPane}
-      {isDefined(secondPane) && (
+      {isSplit && (
         <>
           <NodeDimensionEffect
             elementRef={panesRef}
