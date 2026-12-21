@@ -9,10 +9,7 @@ import { formatShortcut } from 'twenty-ui/primitives/typography';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { PaneContext } from '@/pane-page/contexts/PaneContext';
-import { type PaneContextValue } from '@/pane-page/types/PaneContextValue';
-import { isOutsideFocusedPane } from '@/pane-page/utils/isOutsideFocusedPane';
-import { PageFocusId } from '@/types/PageFocusId';
-import { useHotkeysOnFocusedElement } from '@/ui/utilities/hotkey/hooks/useHotkeysOnFocusedElement';
+import { useGlobalHotkeys } from '@/ui/utilities/hotkey/hooks/useGlobalHotkeys';
 
 const StyledButtons = styled.div`
   align-items: center;
@@ -22,24 +19,21 @@ const StyledButtons = styled.div`
 `;
 
 type OpenInFullPageShortcutEffectProps = {
-  pane: PaneContextValue;
   openInFullPage: () => void;
 };
 
 const OpenInFullPageShortcutEffect = ({
-  pane,
   openInFullPage,
 }: OpenInFullPageShortcutEffectProps) => {
-  useHotkeysOnFocusedElement({
+  useGlobalHotkeys({
     keys: ['ctrl+Enter,meta+Enter'],
     callback: openInFullPage,
-    focusId: PageFocusId.RecordShowPage,
+    containsModifier: true,
     dependencies: [openInFullPage],
     options: {
       // Fields and composers being edited keep cmd+enter for themselves
       enableOnFormTags: false,
       enableOnContentEditable: false,
-      ignoreEventWhen: () => isOutsideFocusedPane(pane),
     },
   });
 
@@ -69,10 +63,7 @@ export const SecondPaneHeaderButtons = () => {
 
   return (
     <StyledButtons>
-      <OpenInFullPageShortcutEffect
-        pane={pane}
-        openInFullPage={openInFullPage}
-      />
+      <OpenInFullPageShortcutEffect openInFullPage={openInFullPage} />
       <IconButton
         size="sm"
         variant="ghost"
