@@ -94,7 +94,7 @@ export const PanesLayout = ({
 }: PanesLayoutProps) => {
   const { t } = useLingui();
   const panesRef = useRef<HTMLDivElement>(null);
-  const hasResizedSincePressRef = useRef(false);
+  const [hasResizedSincePress, setHasResizedSincePress] = useState(false);
   const [savedWidth, setSavedWidth] = useAtomFamilyState(
     splitViewFirstPaneWidthFamilyState,
     splitViewOriginListObjectNamePlural ?? null,
@@ -116,11 +116,11 @@ export const PanesLayout = ({
   );
 
   const handleResizePress = () => {
-    hasResizedSincePressRef.current = false;
+    setHasResizedSincePress(false);
   };
 
   const handleResizeStart = () => {
-    hasResizedSincePressRef.current = true;
+    setHasResizedSincePress(true);
     setIsResizablePanelDragging(true);
   };
 
@@ -131,7 +131,7 @@ export const PanesLayout = ({
 
   const handleWidthReset = () => {
     // A click followed by a quick drag ends in a double-click, which must not undo the drag
-    if (hasResizedSincePressRef.current) {
+    if (hasResizedSincePress) {
       return;
     }
 
