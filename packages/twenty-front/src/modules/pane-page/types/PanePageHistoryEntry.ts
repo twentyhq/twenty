@@ -6,4 +6,5 @@ export type PanePageHistoryEntry = {
   search: string;
   hash: string;
   panePageIds: PanePageIds;
+  splitViewListObjectNamePlural?: string;
 };

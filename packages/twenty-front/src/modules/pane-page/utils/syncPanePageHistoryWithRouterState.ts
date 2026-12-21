@@ -13,6 +13,7 @@ import { getCurrentPanePageHistoryEntry } from '@/pane-page/utils/getCurrentPane
 import { getPanePageHistoryAfterLocationChange } from '@/pane-page/utils/getPanePageHistoryAfterLocationChange';
 import { getPanePageIdsForLocation } from '@/pane-page/utils/getPanePageIdsForLocation';
 import { getReleasedPanePageIds } from '@/pane-page/utils/getReleasedPanePageIds';
+import { getSplitViewListObjectNamePlural } from '@/pane-page/utils/getSplitViewListObjectNamePlural';
 import { isPanePageScopedId } from '@/pane-page/utils/isPanePageScopedId';
 import { setPanePagePointers } from '@/pane-page/utils/setPanePagePointers';
 import { releaseComponentStatesByCacheKey } from '@/ui/utilities/state/component-state/utils/releaseComponentStatesByCacheKey';
@@ -47,6 +48,11 @@ export const syncPanePageHistoryWithRouterState = ({
     currentPanePageHistoryEntry,
     pathname: location.pathname,
   });
+  const paneRoutes = resolvePaneRoutes({
+    routeObjects,
+    location,
+    canDisplaySplitView,
+  });
 
   const nextPanePageHistory = getPanePageHistoryAfterLocationChange({
     panePageHistory,
@@ -57,6 +63,11 @@ export const syncPanePageHistoryWithRouterState = ({
       search: location.search,
       hash: location.hash,
       panePageIds,
+      splitViewListObjectNamePlural: getSplitViewListObjectNamePlural({
+        paneRoutes,
+        panePageIds,
+        currentPanePageHistoryEntry,
+      }),
     },
   });
 
@@ -83,11 +94,6 @@ export const syncPanePageHistoryWithRouterState = ({
   }
 
   const { panePageIds: nextPanePageIds } = nextPanePageHistoryEntry;
-  const paneRoutes = resolvePaneRoutes({
-    routeObjects,
-    location,
-    canDisplaySplitView,
-  });
 
   const setPanePageRouteContextStoreValues = ({
     panePageId,
