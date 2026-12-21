@@ -52,12 +52,17 @@ const StyledHint = styled.span<{ isSettled: boolean }>`
   white-space: nowrap;
 `;
 
+// The chevron slides with the hint width animation, so it rotates on the same curve
 const StyledChevron = styled.span`
   color: ${themeCssVariables.font.color.tertiary};
   display: flex;
   flex-shrink: 0;
   margin-left: ${themeCssVariables.spacing[2]};
   transition: color ${FAST_DURATION} ease;
+
+  & > svg {
+    transition-timing-function: ${MOTION_EASING};
+  }
 
   @media (prefers-reduced-motion: reduce) {
     transition: none;
