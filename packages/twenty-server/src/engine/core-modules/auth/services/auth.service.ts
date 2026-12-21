@@ -1233,6 +1233,12 @@ export class AuthService {
       const url = this.domainServerConfigService.buildBaseUrl({
         pathname: AppPath.SignInUp,
         searchParams: {
+          ...(isNonEmptyString(billingCheckoutSessionState)
+            ? {
+                [BILLING_CHECKOUT_SESSION_QUERY_PARAM]:
+                  billingCheckoutSessionState,
+              }
+            : {}),
           ...(isNonEmptyString(returnToPath) && returnToPath.startsWith('/')
             ? { returnToPath }
             : {}),
