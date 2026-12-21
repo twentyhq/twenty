@@ -31,9 +31,7 @@ export const SplitViewListPaneResizeHandle = ({
   const [liveListPaneWidth, setLiveListPaneWidth] = useState<number | null>(
     null,
   );
-  const [maxListPaneWidth, setMaxListPaneWidth] = useState(
-    SPLIT_VIEW_LIST_PANE_WIDTH_CONSTRAINTS.max,
-  );
+  const [maxListPaneWidth, setMaxListPaneWidth] = useState(listPaneWidth);
   const setIsResizablePanelDragging = useSetAtomState(
     isResizablePanelDraggingState,
   );
