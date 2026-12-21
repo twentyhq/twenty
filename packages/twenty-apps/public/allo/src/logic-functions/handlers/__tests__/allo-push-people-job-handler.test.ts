@@ -4,7 +4,11 @@ import { createFakeAllo } from 'src/logic-functions/services/__tests__/create-fa
 import { createFakeTwenty } from 'src/logic-functions/services/__tests__/create-fake-twenty';
 import { fakeLogicFunctionSdk } from 'src/logic-functions/services/__tests__/fake-logic-function-sdk';
 
-const mocks = vi.hoisted(() => ({ query: vi.fn(), metadataQuery: vi.fn() }));
+const mocks = vi.hoisted(() => ({
+  query: vi.fn(),
+  mutation: vi.fn(),
+  metadataQuery: vi.fn(),
+}));
 
 vi.mock('twenty-sdk/logic-function', async (importOriginal) => {
   const { fakeLogicFunctionSdk: fakeSdk } =
@@ -19,6 +23,7 @@ vi.mock('twenty-sdk/logic-function', async (importOriginal) => {
 vi.mock('twenty-client-sdk/core', () => ({
   CoreApiClient: class CoreApiClient {
     query = mocks.query;
+    mutation = mocks.mutation;
   },
 }));
 
@@ -69,7 +74,12 @@ describe('alloPushPeopleJobHandler', () => {
       collection: 'people',
       records: [buildPerson(1), buildPerson(2)],
     });
+    twenty.fake.seed({
+      collection: 'companies',
+      records: [{ id: 'company-1' }],
+    });
     mocks.query.mockImplementation(twenty.fake.query);
+    mocks.mutation.mockImplementation(twenty.fake.mutation);
     mocks.metadataQuery.mockReset();
     mocks.metadataQuery.mockResolvedValue({
       currentWorkspace: {
@@ -127,10 +137,10 @@ describe('alloPushPeopleJobHandler', () => {
     allo.fake.addPeople([
       { id: 'per-existing', name: 'Old', numbers: ['+33612345671'] },
     ]);
-    fakeLogicFunctionSdk.values.set(
-      `allo-person-id:${CONNECTION_ID}:person-1`,
-      'per-existing',
-    );
+    twenty.fake.seed({
+      collection: 'people',
+      records: [{ ...buildPerson(1), alloContactId: 'per-existing' }],
+    });
 
     await runJob();
 
@@ -154,13 +164,11 @@ describe('alloPushPeopleJobHandler', () => {
         company_id: 'com-1',
       },
     ]);
-    fakeLogicFunctionSdk.values.set(
-      `allo-person-id:${CONNECTION_ID}:person-1`,
-      'per-existing',
-    );
     twenty.fake.seed({
       collection: 'people',
-      records: [{ ...buildPerson(1), company: null }],
+      records: [
+        { ...buildPerson(1), alloContactId: 'per-existing', company: null },
+      ],
     });
 
     await runJob();
@@ -352,13 +360,16 @@ describe('alloPushPeopleJobHandler', () => {
     twenty.fake.seed({
       collection: 'people',
       records: [
-        { ...buildPerson(1), company: { id: 'company-1', name: 'Acme' } },
+        {
+          ...buildPerson(1),
+          company: {
+            id: 'company-1',
+            alloCompanyId: 'com-deleted',
+            name: 'Acme',
+          },
+        },
       ],
     });
-    fakeLogicFunctionSdk.values.set(
-      `allo-company-id:${CONNECTION_ID}:company-1`,
-      'com-deleted',
-    );
 
     await runJob();
 

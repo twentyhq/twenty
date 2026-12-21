@@ -1,53 +1,85 @@
 import { isNonEmptyString } from '@sniptt/guards';
-import { kv } from 'twenty-sdk/logic-function';
+import { CoreApiClient } from 'twenty-client-sdk/core';
+import { isDefined } from 'twenty-sdk/utils';
 
 import {
   type AlloApiService,
   type AlloCompany,
 } from 'src/logic-functions/services/allo-api.service';
-import { getAlloCompanyIdKey } from 'src/logic-functions/utils/get-allo-company-id-key.util';
-import { getAlloCompanyOwnerKey } from 'src/logic-functions/utils/get-allo-company-owner-key.util';
+import { AlloSyncError } from 'src/logic-functions/types/allo-sync-error';
 import { isAlloNotFoundError } from 'src/logic-functions/utils/is-allo-not-found-error.util';
 
 type AlloCompanyUpdateOutcome = 'updated' | 'not-in-allo';
 
-export class AlloCompanyPushService {
-  constructor(
-    private readonly connection: {
-      connectedAccountId: string;
-      alloApiService: AlloApiService;
+const saveAlloCompanyIdOrThrow = ({
+  companyId,
+  alloCompanyId,
+}: {
+  companyId: string;
+  alloCompanyId: string | null;
+}) =>
+  new CoreApiClient().mutation({
+    updateCompany: {
+      __args: { id: companyId, data: { alloCompanyId } },
+      id: true,
     },
-  ) {}
+  });
+
+const isAlloCompanySavedForAnotherCompanyOrThrow = async ({
+  companyId,
+  alloCompanyId,
+}: {
+  companyId: string;
+  alloCompanyId: string;
+}): Promise<boolean> => {
+  const { companies } = await new CoreApiClient().query({
+    companies: {
+      __args: {
+        filter: {
+          alloCompanyId: { eq: alloCompanyId },
+          id: { neq: companyId },
+        },
+        first: 1,
+      },
+      edges: { node: { id: true } },
+    },
+  });
+
+  if (!isDefined(companies)) {
+    throw new AlloSyncError({
+      message: 'Companies query returned no connection',
+    });
+  }
+
+  return companies.edges.length > 0;
+};
+
+export class AlloCompanyPushService {
+  constructor(private readonly alloApiService: AlloApiService) {}
 
   async findOrCreateAlloCompanyIdOrThrow({
     companyId,
+    alloCompanyId: savedAlloCompanyId,
     company,
   }: {
     companyId: string;
+    alloCompanyId: string | null;
     company: AlloCompany;
   }): Promise<string> {
-    const { connectedAccountId, alloApiService } = this.connection;
-    const idKey = getAlloCompanyIdKey({ connectedAccountId, companyId });
-    const storedAlloCompanyId = await kv.get<string>(idKey);
-
     if (
-      isNonEmptyString(storedAlloCompanyId) &&
-      (await alloApiService.hasCompanyOrThrow(storedAlloCompanyId))
+      isNonEmptyString(savedAlloCompanyId) &&
+      (await this.alloApiService.hasCompanyOrThrow(savedAlloCompanyId))
     ) {
-      return storedAlloCompanyId;
+      return savedAlloCompanyId;
     }
 
     const alloCompanyId =
       (await this.findUnclaimedAlloCompanyIdOrThrow({
         companyId,
         name: company.name,
-      })) ?? (await alloApiService.createCompanyOrThrow(company));
+      })) ?? (await this.alloApiService.createCompanyOrThrow(company));
 
-    await kv.set(
-      getAlloCompanyOwnerKey({ connectedAccountId, alloCompanyId }),
-      companyId,
-    );
-    await kv.set(idKey, alloCompanyId);
+    await saveAlloCompanyIdOrThrow({ companyId, alloCompanyId });
 
     return alloCompanyId;
   }
@@ -62,7 +94,7 @@ export class AlloCompanyPushService {
     company: Pick<AlloCompany, 'name' | 'website'>;
   }): Promise<AlloCompanyUpdateOutcome> {
     try {
-      await this.connection.alloApiService.updateCompanyOrThrow({
+      await this.alloApiService.updateCompanyOrThrow({
         alloCompanyId,
         company,
       });
@@ -73,12 +105,7 @@ export class AlloCompanyPushService {
         throw error;
       }
 
-      await kv.delete(
-        getAlloCompanyIdKey({
-          connectedAccountId: this.connection.connectedAccountId,
-          companyId,
-        }),
-      );
+      await saveAlloCompanyIdOrThrow({ companyId, alloCompanyId: null });
 
       return 'not-in-allo';
     }
@@ -92,17 +119,15 @@ export class AlloCompanyPushService {
     name: string;
   }): Promise<string | null> {
     const alloCompanyIds =
-      await this.connection.alloApiService.findCompanyIdsByNameOrThrow(name);
+      await this.alloApiService.findCompanyIdsByNameOrThrow(name);
 
     for (const alloCompanyId of alloCompanyIds) {
-      const ownerId = await kv.get<string>(
-        getAlloCompanyOwnerKey({
-          connectedAccountId: this.connection.connectedAccountId,
+      if (
+        !(await isAlloCompanySavedForAnotherCompanyOrThrow({
+          companyId,
           alloCompanyId,
-        }),
-      );
-
-      if (!isNonEmptyString(ownerId) || ownerId === companyId) {
+        }))
+      ) {
         return alloCompanyId;
       }
     }

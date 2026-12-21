@@ -51,6 +51,10 @@
   **Twenty** field with the link to the person in Twenty, added back the next
   time that person is sent if you delete it in Allo. Allo accounts still on
   Allo's older contact model don't get the field.
+- **Saving a contact updates the person.** People and companies keep the id of
+  their Allo contact or company in a read-only field, so the first sync updates
+  every person and company it sends. Workflows that run on any person or
+  company update run for each of them.
 - **Companies follow their people.** A company is saved in Allo, or matched to
   the Allo company with the same name, when its first person is sent. Edits
   to its name or website in Twenty are sent after that. Clearing the website

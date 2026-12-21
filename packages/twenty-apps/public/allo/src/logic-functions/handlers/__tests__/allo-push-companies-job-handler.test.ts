@@ -5,9 +5,8 @@ import { RetryableLogicFunctionError } from 'twenty-sdk/logic-function';
 import { createFakeAllo } from 'src/logic-functions/services/__tests__/create-fake-allo';
 import { createFakeTwenty } from 'src/logic-functions/services/__tests__/create-fake-twenty';
 import { fakeLogicFunctionSdk } from 'src/logic-functions/services/__tests__/fake-logic-function-sdk';
-import { getAlloCompanyIdKey } from 'src/logic-functions/utils/get-allo-company-id-key.util';
 
-const mocks = vi.hoisted(() => ({ query: vi.fn() }));
+const mocks = vi.hoisted(() => ({ query: vi.fn(), mutation: vi.fn() }));
 
 vi.mock('twenty-sdk/logic-function', async (importOriginal) => {
   const { fakeLogicFunctionSdk: fakeSdk } =
@@ -22,6 +21,7 @@ vi.mock('twenty-sdk/logic-function', async (importOriginal) => {
 vi.mock('twenty-client-sdk/core', () => ({
   CoreApiClient: class CoreApiClient {
     query = mocks.query;
+    mutation = mocks.mutation;
   },
 }));
 
@@ -30,9 +30,6 @@ const { alloPushCompaniesJobHandler } =
 
 const API_KEY = 'ak_live_test_key';
 const CONNECTION_ID = 'connection-1';
-
-const getCompanyKey = (companyId: string) =>
-  getAlloCompanyIdKey({ connectedAccountId: CONNECTION_ID, companyId });
 
 const allo = { fake: createFakeAllo() };
 const twenty = { fake: createFakeTwenty() };
@@ -73,8 +70,6 @@ describe('alloPushCompaniesJobHandler', () => {
       id: CONNECTION_ID,
       accessToken: API_KEY,
     });
-    fakeLogicFunctionSdk.values.set(getCompanyKey('company-1'), 'com-1');
-    fakeLogicFunctionSdk.values.set(getCompanyKey('company-2'), 'com-2');
     allo.fake = createFakeAllo();
     allo.fake.addApiKey({ apiKey: API_KEY, scopes: [], team: null });
     allo.fake.addCompanies([
@@ -88,14 +83,20 @@ describe('alloPushCompaniesJobHandler', () => {
       records: [
         {
           id: 'company-1',
+          alloCompanyId: 'com-1',
           name: ' Acme Inc ',
           domainName: { primaryLinkUrl: 'acme.com' },
         },
-        { id: 'company-2', name: 'Globex Corp', domainName: null },
+        {
+          id: 'company-2',
+          alloCompanyId: 'com-2',
+          name: 'Globex Corp',
+          domainName: null,
+        },
       ],
     });
-    mocks.query.mockReset();
     mocks.query.mockImplementation(twenty.fake.query);
+    mocks.mutation.mockImplementation(twenty.fake.mutation);
   });
 
   afterEach(() => {
@@ -114,14 +115,23 @@ describe('alloPushCompaniesJobHandler', () => {
     ]);
   });
 
-  it('should leave companies not in Allo yet to their first person, without reading them', async () => {
-    fakeLogicFunctionSdk.values.clear();
+  it('should leave companies not in Allo yet to their first person', async () => {
+    twenty.fake.seed({
+      collection: 'companies',
+      records: [
+        { id: 'company-1', name: 'Acme Inc' },
+        { id: 'company-2', name: 'Globex Corp', alloCompanyId: null },
+      ],
+    });
 
     await expect(runJob()).resolves.toEqual({
       success: true,
       updatedCompanyCount: 0,
     });
-    expect(mocks.query).not.toHaveBeenCalled();
+    expect(allo.fake.listCompanies()).toEqual([
+      { id: 'com-1', name: 'Acme' },
+      { id: 'com-2', name: 'Globex', website: 'globex.com' },
+    ]);
   });
 
   it('should forget an Allo company that was deleted in Allo', async () => {
@@ -135,27 +145,30 @@ describe('alloPushCompaniesJobHandler', () => {
     expect(warn).toHaveBeenCalledWith(
       expect.stringContaining('company-1: deleted in Allo'),
     );
-    expect(fakeLogicFunctionSdk.values.has(getCompanyKey('company-1'))).toBe(
-      false,
+    expect(twenty.fake.list('companies')).toContainEqual(
+      expect.objectContaining({ id: 'company-1', alloCompanyId: null }),
     );
   });
 
   it('should skip companies deleted in Twenty or left without a name', async () => {
-    twenty.fake = createFakeTwenty();
     twenty.fake.seed({
       collection: 'companies',
-      records: [{ id: 'company-2', name: ' ' }],
+      records: [
+        {
+          id: 'company-1',
+          alloCompanyId: 'com-1',
+          name: 'Acme Inc',
+          deletedAt: '2026-12-21T10:00:00.000Z',
+        },
+        { id: 'company-2', alloCompanyId: 'com-2', name: ' ' },
+      ],
     });
-    mocks.query.mockImplementation(twenty.fake.query);
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
     await expect(runJob()).resolves.toEqual({
       success: true,
       updatedCompanyCount: 0,
     });
-    expect(warn).toHaveBeenCalledWith(
-      expect.stringContaining('company-1: deleted in Twenty'),
-    );
     expect(warn).toHaveBeenCalledWith(
       expect.stringContaining('company-2: it has no name'),
     );

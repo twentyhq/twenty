@@ -19,7 +19,9 @@ const COLLECTION_BY_MUTATION: Record<string, string> = {
   createCallRecording: 'callRecordings',
   updateCallRecording: 'callRecordings',
   createPerson: 'people',
+  updatePerson: 'people',
   updatePeople: 'people',
+  updateCompany: 'companies',
 };
 
 const isFakeRecord = (value: unknown): value is FakeRecord =>
