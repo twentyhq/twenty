@@ -32585,6 +32585,11 @@ msgstr "Não foi possível abrir este chat. Tente selecioná-lo novamente."
 msgid "This chat is no longer available."
 msgstr "Este chat não está mais disponível."
 
+#. js-lingui-id: BG+jMe
+#: src/pages/settings/applications/utils/getClaimErrorContent.ts
+msgid "This claim must finish in a browser signed in as the user who started it. Please start it again."
+msgstr ""
+
 #. js-lingui-id: GsXQeq
 #: src/modules/side-panel/pages/edit-column/components/SidePanelEditColumnForm.tsx
 msgid "This column can show up to {QUERY_MAX_RECORDS_FROM_RELATION} records."

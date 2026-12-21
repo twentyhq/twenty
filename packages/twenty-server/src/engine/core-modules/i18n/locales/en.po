@@ -16512,6 +16512,11 @@ msgstr "This chat has no owner, so it has to stay in a channel."
 msgid "This chat is not in a channel."
 msgstr "This chat is not in a channel."
 
+#. js-lingui-id: BG+jMe
+#: src/engine/core-modules/application/application-registration/application-registration.exception.ts
+msgid "This claim must finish in a browser signed in as the user who started it. Please start it again."
+msgstr "This claim must finish in a browser signed in as the user who started it. Please start it again."
+
 #. js-lingui-id: TjTe43
 #: src/engine/metadata-modules/logic-function/services/logic-function-from-source.service.ts
 msgid "This code belongs to a published workflow version. Edit it from a draft."
