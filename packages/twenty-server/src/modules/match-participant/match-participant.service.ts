@@ -174,12 +174,12 @@ export class MatchParticipantService<
         matchWith === 'workspaceMemberOnly') &&
       !isDefined(personHandleField);
 
-    const workspaceMemberIdByEmail = shouldMatchWithWorkspaceMember
-      ? (workspaceMemberIdByHandle ??
-        (await this.workspaceMemberHandleService.findWorkspaceMemberIdByHandle(
+    if (shouldMatchWithWorkspaceMember) {
+      workspaceMemberIdByHandle ??=
+        await this.workspaceMemberHandleService.findWorkspaceMemberIdByHandle(
           workspaceId,
-        )))
-      : undefined;
+        );
+    }
 
     const chunkedParticipants = chunkParticipantsById(participants);
 
@@ -223,7 +223,7 @@ export class MatchParticipantService<
             }),
             ...(shouldMatchWithWorkspaceMember && {
               workspaceMemberId:
-                workspaceMemberIdByEmail?.get(
+                workspaceMemberIdByHandle?.get(
                   participant.handle.toLowerCase(),
                 ) ?? null,
             }),
