@@ -124,16 +124,15 @@ describe('matchRecordsToInsertByLabel', () => {
       [{ name: 'acme tools', employees: 90 }],
       [ACME],
     );
-    const preserve = (shouldPreserve: boolean) =>
+    const preserve = (existingRecordIdsMatchedWithoutId: string[]) =>
       preserveExistingRecordsMatchedWithoutId({
-        shouldPreserve,
         matchedRecords: recordsMatchedByLabel,
         existingRecords: [ACME],
-        existingRecordIdsMatchedWithoutId: ['acme-id'],
+        existingRecordIdsMatchedWithoutId,
       });
 
     it('should leave the existing record untouched and report the row', () => {
-      expect(preserve(true)).toEqual({
+      expect(preserve(['acme-id'])).toEqual({
         recordsToUpdate: [],
         preservedExistingRecords: [
           { existingRecord: ACME, wouldHaveChanged: true },
@@ -146,7 +145,6 @@ describe('matchRecordsToInsertByLabel', () => {
 
       expect(
         preserveExistingRecordsMatchedWithoutId({
-          shouldPreserve: true,
           matchedRecords: nameOnly.recordsMatchedByLabel,
           existingRecords: [ACME],
           existingRecordIdsMatchedWithoutId: ['acme-id'],
@@ -155,7 +153,7 @@ describe('matchRecordsToInsertByLabel', () => {
     });
 
     it('should update the existing record when the user opted in', () => {
-      expect(preserve(false)).toEqual({
+      expect(preserve([])).toEqual({
         recordsToUpdate: [{ id: 'acme-id', name: 'Acme Tools', employees: 90 }],
         preservedExistingRecords: [],
       });

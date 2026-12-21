@@ -22,7 +22,7 @@ export const generateUpsertManyRecordInputSchema = ({
       updateExisting: {
         type: 'boolean',
         description:
-          'Defaults to true. Set to false to protect existing records: a row that matches an existing record through a unique field, without naming its id, is not written when it would change that record, and is returned in skippedExistingRecords instead. Rows that name an id are always updated.',
+          'When omitted, records matched through a unique field are updated. Set to false to protect existing records: a row that matches an existing record without naming its id is not written when it would change that record, and is returned in skippedExistingRecords instead. A company matched by its name alone is protected the same way unless this is true. Rows that name an id are always updated.',
       },
     },
   };

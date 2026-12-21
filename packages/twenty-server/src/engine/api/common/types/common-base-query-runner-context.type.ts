@@ -1,4 +1,4 @@
-import { type ExistingRecordPreservedOnUpsert } from 'src/engine/api/common/common-query-runners/common-create-many-query-runner/types/existing-record-preserved-on-upsert.type';
+import { type ExistingRecordsPreservationOnUpsert } from 'src/engine/api/common/common-query-runners/common-create-many-query-runner/types/existing-records-preservation-on-upsert.type';
 import { type LabelMatchOnUpsert } from 'src/engine/api/common/common-query-runners/common-create-many-query-runner/types/label-match-on-upsert.type';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
@@ -17,6 +17,6 @@ export type CommonBaseQueryRunnerContext = {
   transactionScope?: WorkspaceTransactionScope;
   nestedOperationDepth?: number;
   nestedCreateRecordsCounter?: { count: number };
-  existingRecordsPreservedOnUpsert?: ExistingRecordPreservedOnUpsert[];
+  existingRecordsPreservationOnUpsert?: ExistingRecordsPreservationOnUpsert;
   labelMatchOnUpsert?: LabelMatchOnUpsert;
 };

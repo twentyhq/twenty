@@ -37,24 +37,9 @@ describe('preserveExistingRecordsMatchedWithoutId', () => {
     { id: 'r3', jobTitle: 'Lead designer' },
   ];
 
-  it('should update every matched record when preservation is off', () => {
-    expect(
-      preserveExistingRecordsMatchedWithoutId({
-        shouldPreserve: false,
-        matchedRecords,
-        existingRecords,
-        existingRecordIdsMatchedWithoutId: ['r1', 'r2'],
-      }),
-    ).toEqual({
-      recordsToUpdate: matchedRecords,
-      preservedExistingRecords: [],
-    });
-  });
-
   it('should not update records matched through a unique field and say which would have changed', () => {
     const { recordsToUpdate, preservedExistingRecords } =
       preserveExistingRecordsMatchedWithoutId({
-        shouldPreserve: true,
         matchedRecords,
         existingRecords,
         existingRecordIdsMatchedWithoutId: ['r1', 'r2'],
@@ -70,7 +55,6 @@ describe('preserveExistingRecordsMatchedWithoutId', () => {
   it('should still update records addressed by their id', () => {
     const { recordsToUpdate, preservedExistingRecords } =
       preserveExistingRecordsMatchedWithoutId({
-        shouldPreserve: true,
         matchedRecords,
         existingRecords,
         existingRecordIdsMatchedWithoutId: [],

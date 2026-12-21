@@ -5,12 +5,10 @@ import { type PartialObjectRecordWithId } from 'src/engine/api/common/common-que
 import { wouldRecordInputChangeExistingRecord } from 'src/engine/api/common/common-query-runners/common-create-many-query-runner/utils/would-record-input-change-existing-record.util';
 
 export const preserveExistingRecordsMatchedWithoutId = ({
-  shouldPreserve,
   matchedRecords,
   existingRecords,
   existingRecordIdsMatchedWithoutId,
 }: {
-  shouldPreserve: boolean;
   matchedRecords: PartialObjectRecordWithId[];
   existingRecords: PartialObjectRecordWithId[];
   existingRecordIdsMatchedWithoutId: string[];
@@ -18,10 +16,6 @@ export const preserveExistingRecordsMatchedWithoutId = ({
   recordsToUpdate: PartialObjectRecordWithId[];
   preservedExistingRecords: ExistingRecordPreservedOnUpsert[];
 } => {
-  if (!shouldPreserve) {
-    return { recordsToUpdate: matchedRecords, preservedExistingRecords: [] };
-  }
-
   const preservedRecordIds = new Set(existingRecordIdsMatchedWithoutId);
   const existingRecordById = new Map(
     existingRecords.map((existingRecord) => [

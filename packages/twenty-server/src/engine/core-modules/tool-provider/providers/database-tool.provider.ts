@@ -1,6 +1,7 @@
 import { type I18n } from '@lingui/core';
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
+import { isBoolean } from '@sniptt/guards';
 
 import {
   type EffectiveObjectPermissions,
@@ -232,7 +233,9 @@ export class DatabaseToolProvider implements ToolProvider {
           authContext,
           createdBy: context.actorMetadata,
           slimResponse: true,
-          shouldPreserveExistingRecords: args.updateExisting === false,
+          updateExisting: isBoolean(args.updateExisting)
+            ? args.updateExisting
+            : undefined,
         });
 
         return this.appendFileResolutionNotes(output, notes);

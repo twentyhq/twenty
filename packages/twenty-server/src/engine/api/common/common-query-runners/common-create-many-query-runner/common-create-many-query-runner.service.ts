@@ -345,23 +345,30 @@ export class CommonCreateManyQueryRunnerService extends CommonRecordQueryRunnerS
       queryRunnerContext,
     });
 
+    const { existingRecordsPreservationOnUpsert } = queryRunnerContext;
+    const existingRecordIdsMatchedByLabel = recordsMatchedByLabel.map(
+      ({ id }) => id,
+    );
+
     const { recordsToUpdate, preservedExistingRecords } =
       preserveExistingRecordsMatchedWithoutId({
-        shouldPreserve: isDefined(
-          queryRunnerContext.existingRecordsPreservedOnUpsert,
-        ),
         matchedRecords: [
           ...categorizedRecords.recordsToUpdate,
           ...recordsMatchedByLabel,
         ],
         existingRecords: [...existingRecords, ...existingRecordsWithSameLabel],
         existingRecordIdsMatchedWithoutId: [
-          ...categorizedRecords.existingRecordIdsMatchedWithoutId,
-          ...recordsMatchedByLabel.map(({ id }) => id),
+          ...(existingRecordsPreservationOnUpsert?.scope ===
+          'MATCHED_WITHOUT_ID'
+            ? categorizedRecords.existingRecordIdsMatchedWithoutId
+            : []),
+          ...(isDefined(existingRecordsPreservationOnUpsert)
+            ? existingRecordIdsMatchedByLabel
+            : []),
         ],
       });
 
-    queryRunnerContext.existingRecordsPreservedOnUpsert?.push(
+    existingRecordsPreservationOnUpsert?.preservedExistingRecords.push(
       ...preservedExistingRecords,
     );
 

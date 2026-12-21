@@ -3,13 +3,13 @@ import { Injectable, Logger } from '@nestjs/common';
 import { isDefined } from 'twenty-shared/utils';
 
 import { CommonCreateManyQueryRunnerService } from 'src/engine/api/common/common-query-runners/common-create-many-query-runner/common-create-many-query-runner.service';
-import { type ExistingRecordPreservedOnUpsert } from 'src/engine/api/common/common-query-runners/common-create-many-query-runner/types/existing-record-preserved-on-upsert.type';
 import {
   RecordCrudException,
   RecordCrudExceptionCode,
 } from 'src/engine/core-modules/record-crud/exceptions/record-crud.exception';
 import { CommonApiContextBuilderService } from 'src/engine/core-modules/record-crud/services/common-api-context-builder.service';
 import { type UpsertManyRecordsParams } from 'src/engine/core-modules/record-crud/types/upsert-many-records-params.type';
+import { buildExistingRecordsPreservationOnUpsert } from 'src/engine/core-modules/record-crud/utils/build-existing-records-preservation-on-upsert.util';
 import { buildLabelMatchOnUpsert } from 'src/engine/core-modules/record-crud/utils/build-label-match-on-upsert.util';
 import { buildUpsertManyRecordsMessage } from 'src/engine/core-modules/record-crud/utils/build-upsert-many-records-message.util';
 import { getRecordDisplayName } from 'src/engine/core-modules/record-crud/utils/get-record-display-name.util';
@@ -59,10 +59,6 @@ export class UpsertManyRecordsService {
         ...(isDefined(params.createdBy) && { createdBy: params.createdBy }),
       }));
 
-      const existingRecordsPreservedOnUpsert:
-        | ExistingRecordPreservedOnUpsert[]
-        | undefined = params.shouldPreserveExistingRecords ? [] : undefined;
-
       const { flatSearchFieldMetadataMaps } =
         await this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
           {
@@ -77,6 +73,12 @@ export class UpsertManyRecordsService {
         flatSearchFieldMetadataMaps,
       });
 
+      const existingRecordsPreservationOnUpsert =
+        buildExistingRecordsPreservationOnUpsert({
+          updateExisting: params.updateExisting,
+          isMatchingByLabel: isDefined(labelMatchOnUpsert),
+        });
+
       const { results: upsertedRecords } =
         await this.commonCreateManyRunner.execute(
           {
@@ -86,7 +88,7 @@ export class UpsertManyRecordsService {
           },
           {
             ...queryRunnerContext,
-            existingRecordsPreservedOnUpsert,
+            existingRecordsPreservationOnUpsert,
             labelMatchOnUpsert,
           },
         );
@@ -96,7 +98,9 @@ export class UpsertManyRecordsService {
       ).length;
       const updatedCount = upsertedRecords.length - createdCount;
 
-      const skippedExistingRecords = (existingRecordsPreservedOnUpsert ?? [])
+      const preservedExistingRecords =
+        existingRecordsPreservationOnUpsert?.preservedExistingRecords ?? [];
+      const skippedExistingRecords = preservedExistingRecords
         .filter(({ wouldHaveChanged }) => wouldHaveChanged)
         .map(({ existingRecord }) => ({
           id: existingRecord.id,
@@ -107,8 +111,7 @@ export class UpsertManyRecordsService {
           ),
         }));
       const unchangedCount =
-        (existingRecordsPreservedOnUpsert?.length ?? 0) -
-        skippedExistingRecords.length;
+        preservedExistingRecords.length - skippedExistingRecords.length;
 
       const ambiguousLabels = labelMatchOnUpsert?.ambiguousLabels ?? [];
       const repeatedLabels = labelMatchOnUpsert?.repeatedLabels ?? [];
@@ -140,7 +143,7 @@ export class UpsertManyRecordsService {
           created: createdCount,
           updated: updatedCount,
           total: upsertedRecords.length,
-          ...(isDefined(existingRecordsPreservedOnUpsert) && {
+          ...(isDefined(existingRecordsPreservationOnUpsert) && {
             unchanged: unchangedCount,
             skippedExisting: skippedExistingRecords.length,
             skippedExistingRecords,
