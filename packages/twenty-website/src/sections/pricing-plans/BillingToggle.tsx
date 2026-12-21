@@ -4,7 +4,6 @@ import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react';
 import { styled } from '@linaria/react';
 
-import { usePricingState } from '@/pricing-state';
 import {
   color,
   FONT_WEIGHT,
@@ -93,7 +92,6 @@ export function BillingToggle({
   onBillingChange: (billing: PlansBillingPeriod) => void;
 }) {
   const { i18n } = useLingui();
-  const { hosting } = usePricingState();
 
   return (
     <ToggleTrack aria-label={i18n._(msg`Billing period`)} role="radiogroup">
@@ -116,7 +114,7 @@ export function BillingToggle({
         type="button"
       >
         {i18n._(msg`Yearly`)}
-        <DiscountBadge>{hosting === 'cloud' ? '-25%' : '-24%'}</DiscountBadge>
+        <DiscountBadge>-25%</DiscountBadge>
       </ToggleOption>
     </ToggleTrack>
   );
