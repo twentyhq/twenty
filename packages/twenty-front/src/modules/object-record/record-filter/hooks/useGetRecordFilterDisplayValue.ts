@@ -2,7 +2,9 @@ import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { Temporal } from 'temporal-polyfill';
 
+import { aiChatAccessibleChannelsSelector } from '@/ai-chat/threads/states/selectors/aiChatAccessibleChannelsSelector';
 import { useGetFieldMetadataItemByIdOrThrow } from '@/object-metadata/hooks/useGetFieldMetadataItemById';
+import { fieldMetadataItemByIdMapSelector } from '@/object-metadata/states/fieldMetadataItemByIdMapSelector';
 import { useGetDateFilterDisplayValue } from '@/object-record/object-filter-dropdown/hooks/useGetDateFilterDisplayValue';
 import { useGetDateRangeFilterDisplayValue } from '@/object-record/object-filter-dropdown/hooks/useGetDateRangeFilterDisplayValue';
 import { useGetDateTimeFilterDisplayValue } from '@/object-record/object-filter-dropdown/hooks/useGetDateTimeFilterDisplayValue';
@@ -16,6 +18,8 @@ import { isRecordFilterConsideredEmpty } from '@/object-record/record-filter/uti
 import { useUserTimezone } from '@/ui/input/components/internal/date/hooks/useUserTimezone';
 import { getTimezoneAbbreviationForZonedDateTime } from '@/ui/input/components/internal/date/utils/getTimeZoneAbbreviationForZonedDateTime';
 import { useCurrencies } from '@/ui/input/components/internal/hooks/useCurrencies';
+import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { isStandaloneVariableString } from 'twenty-shared/workflow';
 
 import {
@@ -24,9 +28,11 @@ import {
   type Nullable,
 } from 'twenty-shared/types';
 import {
+  arrayOfUuidOrVariableSchema,
   isDefined,
   isEmptinessOperand,
   isExpectedSubFieldName,
+  isNonEmptyArray,
   parseJson,
   relativeDateFilterStringifiedSchema,
 } from 'twenty-shared/utils';
@@ -46,6 +52,12 @@ export const useGetRecordFilterDisplayValue = () => {
     useGetFieldMetadataItemByIdOrThrow();
 
   const currencies = useCurrencies();
+  const fieldMetadataItemByIdMap = useAtomStateValue(
+    fieldMetadataItemByIdMapSelector,
+  );
+  const aiChatAccessibleChannels = useAtomStateValue(
+    aiChatAccessibleChannelsSelector,
+  );
 
   const getRecordFilterDisplayValue = (
     recordFilter?: Nullable<RecordFilter>,
@@ -242,6 +254,24 @@ export const useGetRecordFilterDisplayValue = () => {
             .map((currency) => currency.label),
         );
       }
+    }
+
+    const isInboxChannelFilter =
+      filterType === 'UUID' &&
+      fieldMetadataItemByIdMap.get(recordFilter.fieldMetadataId)
+        ?.universalIdentifier ===
+        STANDARD_OBJECTS.inboxThread.fields.channelId.universalIdentifier;
+
+    if (isInboxChannelFilter && !operandIsEmptiness && !recordFilterIsEmpty) {
+      const channelIds = arrayOfUuidOrVariableSchema.parse(filterValue);
+      const channelNames = channelIds.map(
+        (id) =>
+          aiChatAccessibleChannels.find((channel) => channel.id === id)?.name,
+      );
+
+      return isNonEmptyArray(channelNames) && channelNames.every(isDefined)
+        ? channelNames.join(', ')
+        : recordFilter.displayValue;
     }
 
     if (!operandIsEmptiness && !recordFilterIsEmpty) {
