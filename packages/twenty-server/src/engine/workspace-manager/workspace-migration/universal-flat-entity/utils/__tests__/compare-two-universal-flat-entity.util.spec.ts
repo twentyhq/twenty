@@ -42,6 +42,8 @@ const buildPageLayoutTab = ({
     pageLayoutUniversalIdentifier,
     applicationUniversalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,
     now,
+    conditionalAvailabilityFields: undefined,
+    existingApplicationState: undefined,
   });
 
 const buildApplicationVariable = ({ isSecret }: { isSecret: boolean }) =>
@@ -64,6 +66,8 @@ const buildViewField = ({ position }: { position: number }) =>
     viewUniversalIdentifier: 'view-universal-identifier',
     applicationUniversalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,
     now: NOW,
+    conditionalAvailabilityFields: undefined,
+    existingApplicationState: undefined,
   });
 
 type TestContext<T extends AllMetadataName = AllMetadataName> = FromTo<

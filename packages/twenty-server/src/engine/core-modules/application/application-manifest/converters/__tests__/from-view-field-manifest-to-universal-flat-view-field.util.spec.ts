@@ -17,6 +17,8 @@ describe('fromViewFieldManifestToUniversalFlatViewField', () => {
       viewUniversalIdentifier,
       applicationUniversalIdentifier,
       now,
+      conditionalAvailabilityFields: undefined,
+      existingApplicationState: undefined,
     });
 
     expect(result.universalIdentifier).toBe('vf-uuid-1');
@@ -44,6 +46,8 @@ describe('fromViewFieldManifestToUniversalFlatViewField', () => {
       viewUniversalIdentifier,
       applicationUniversalIdentifier,
       now,
+      conditionalAvailabilityFields: undefined,
+      existingApplicationState: undefined,
     });
 
     expect(result.isVisible).toBe(false);
@@ -70,6 +74,8 @@ describe('fromViewFieldManifestToUniversalFlatViewField', () => {
         viewUniversalIdentifier,
         applicationUniversalIdentifier,
         now,
+        conditionalAvailabilityFields: undefined,
+        existingApplicationState: undefined,
       });
 
       expect(result.label).toBe(expectedLabel);

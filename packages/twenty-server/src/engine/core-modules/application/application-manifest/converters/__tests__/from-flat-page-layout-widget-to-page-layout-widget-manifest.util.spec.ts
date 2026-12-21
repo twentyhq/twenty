@@ -60,6 +60,8 @@ const forward = (
     pageLayoutTabUniversalIdentifier: TAB_UID,
     applicationUniversalIdentifier: APP_UID,
     now: NOW,
+    conditionalAvailabilityFields: undefined,
+    existingApplicationState: undefined,
   });
 
 describe('fromFlatPageLayoutWidgetToPageLayoutWidgetManifest', () => {

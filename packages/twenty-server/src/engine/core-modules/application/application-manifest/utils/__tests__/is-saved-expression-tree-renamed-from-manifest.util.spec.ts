@@ -1,8 +1,9 @@
 /* @license Enterprise */
 
+import { type ExpressionNode } from 'twenty-shared/expression';
 import { FieldMetadataType } from 'twenty-shared/types';
 
-import { isSavedValidationRuleTreeRenamedFromManifest } from 'src/engine/core-modules/application/application-manifest/utils/is-saved-validation-rule-tree-renamed-from-manifest.util';
+import { isSavedExpressionTreeRenamedFromManifest } from 'src/engine/core-modules/application/application-manifest/utils/is-saved-expression-tree-renamed-from-manifest.util';
 import { createEmptyAllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-all-flat-entity-maps.constant';
 import { getFlatFieldMetadataMock } from 'src/engine/metadata-modules/flat-field-metadata/__mocks__/get-flat-field-metadata.mock';
 
@@ -36,7 +37,23 @@ const SAVED_TREE = {
   ],
 };
 
-const isRenamed = (manifestExpression: string) => {
+// currentRecord.account.headcount > 10, read by identifier
+const SAVED_VISIBILITY_RULE_TREE = {
+  type: 'COMPARISON' as const,
+  operator: 'GREATER_THAN' as const,
+  left: {
+    type: 'FIELD' as const,
+    record: 'currentRecord',
+    relationFieldUniversalIdentifier: 'company',
+    fieldUniversalIdentifier: 'employees',
+  },
+  right: { type: 'LITERAL' as const, value: 10 },
+};
+
+const isRenamed = (
+  manifestExpression: string,
+  savedTree: ExpressionNode = SAVED_TREE,
+) => {
   const existingAllFlatEntityMaps = createEmptyAllFlatEntityMaps();
   const { byUniversalIdentifier } =
     existingAllFlatEntityMaps.flatFieldMetadataMaps;
@@ -63,15 +80,15 @@ const isRenamed = (manifestExpression: string) => {
     applicationId: OWNER_APPLICATION.id,
   });
 
-  return isSavedValidationRuleTreeRenamedFromManifest({
+  return isSavedExpressionTreeRenamedFromManifest({
     manifestExpression,
-    savedTree: SAVED_TREE,
+    savedTree,
     ownerFlatApplication: OWNER_APPLICATION,
     existingAllFlatEntityMaps,
   });
 };
 
-describe('isSavedValidationRuleTreeRenamedFromManifest', () => {
+describe('isSavedExpressionTreeRenamedFromManifest', () => {
   it.each([
     'account.headcount > 10 and previous.stage != "WON"',
     'company.employees > 10 and previous.stage != "WON"',
@@ -94,6 +111,31 @@ describe('isSavedValidationRuleTreeRenamedFromManifest', () => {
     'should not keep a rule the manifest changed otherwise: %s',
     (manifestExpression) => {
       expect(isRenamed(manifestExpression)).toBe(false);
+    },
+  );
+
+  it.each([
+    'currentRecord.account.headcount > 10',
+    'currentRecord.company.employees > 10',
+  ])(
+    'should keep a visibility rule the manifest names with old names of fields outside the app: %s',
+    (manifestExpression) => {
+      expect(isRenamed(manifestExpression, SAVED_VISIBILITY_RULE_TREE)).toBe(
+        true,
+      );
+    },
+  );
+
+  it.each([
+    'account.headcount > 10',
+    'currentRecord.account.headcount > 5',
+    'currentWorkspaceMember.account.headcount > 10',
+  ])(
+    'should not keep a visibility rule the manifest changed otherwise: %s',
+    (manifestExpression) => {
+      expect(isRenamed(manifestExpression, SAVED_VISIBILITY_RULE_TREE)).toBe(
+        false,
+      );
     },
   );
 });

@@ -20,6 +20,8 @@ describe('fromPageLayoutTabManifestToUniversalFlatPageLayoutTab', () => {
       pageLayoutUniversalIdentifier,
       applicationUniversalIdentifier,
       now,
+      conditionalAvailabilityFields: undefined,
+      existingApplicationState: undefined,
     });
 
     expect(result.universalIdentifier).toBe('tab-uuid-1');
@@ -50,6 +52,8 @@ describe('fromPageLayoutTabManifestToUniversalFlatPageLayoutTab', () => {
       pageLayoutUniversalIdentifier,
       applicationUniversalIdentifier,
       now,
+      conditionalAvailabilityFields: undefined,
+      existingApplicationState: undefined,
     });
 
     expect(result.title).toBe('Details');

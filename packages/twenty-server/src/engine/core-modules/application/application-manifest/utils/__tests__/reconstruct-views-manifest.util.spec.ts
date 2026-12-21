@@ -215,6 +215,8 @@ const buildFlatViewField = ({
     viewUniversalIdentifier,
     applicationUniversalIdentifier: APP_UID,
     now: NOW,
+    conditionalAvailabilityFields: undefined,
+    existingApplicationState: undefined,
   }),
   id: `${viewFieldManifest.universalIdentifier}-id`,
   workspaceId: WORKSPACE_ID,

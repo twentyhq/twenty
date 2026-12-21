@@ -23,6 +23,7 @@ import { fromAgentManifestToUniversalFlatRoleTarget } from 'src/engine/core-modu
 import { fromApplicationVariableManifestToUniversalFlatApplicationVariable } from 'src/engine/core-modules/application/application-manifest/converters/from-application-variable-manifest-to-universal-flat-application-variable.util';
 import { fromCommandMenuItemManifestToUniversalFlatCommandMenuItem } from 'src/engine/core-modules/application/application-manifest/converters/from-command-menu-item-manifest-to-universal-flat-command-menu-item.util';
 import { fromRoleManifestToUniversalFlatRecordsPermissionsOrThrow } from 'src/engine/core-modules/application/application-manifest/converters/from-role-manifest-to-universal-flat-records-permissions.util';
+import { type ExistingApplicationState } from 'src/engine/core-modules/application/application-manifest/types/existing-application-state.type';
 import { getConnectionProviderManifestLogicFunctionReferences } from 'src/engine/core-modules/application/application-manifest/utils/get-connection-provider-manifest-logic-function-references.util';
 import { fromConnectionProviderManifestToUniversalFlatConnectionProvider } from 'src/engine/core-modules/application/application-manifest/converters/from-connection-provider-manifest-to-universal-flat-connection-provider.util';
 import { fromMcpServerManifestToUniversalFlatMcpServer } from 'src/engine/core-modules/application/application-manifest/converters/from-mcp-server-manifest-to-universal-flat-mcp-server.util';
@@ -259,6 +260,11 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
       allUniversalFlatEntityMaps,
       existingAllFlatEntityMaps,
     ];
+
+    const existingApplicationState: ExistingApplicationState = {
+      ownerFlatApplication,
+      existingAllFlatEntityMaps,
+    };
 
     const applicationEventUniversalIdentifiers = new Set(
       (manifest.events ?? []).map(
@@ -689,6 +695,7 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
             viewFieldManifest,
             viewUniversalIdentifier: viewManifest.universalIdentifier,
             conditionalAvailabilityFields: viewConditionalAvailabilityFields,
+            existingApplicationState,
             applicationUniversalIdentifier,
             now,
           }),
@@ -783,6 +790,7 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
                 allFlatEntityMapsList,
               }),
           }),
+          existingApplicationState,
           applicationUniversalIdentifier,
           now,
         }),
@@ -826,6 +834,7 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
             objectUniversalIdentifier:
               pageLayoutManifest.objectUniversalIdentifier,
           }),
+          existingApplicationState,
           applicationUniversalIdentifier,
           now,
           allUniversalFlatEntityMaps,
@@ -863,6 +872,7 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
               allFlatEntityMapsList,
             }),
         }),
+        existingApplicationState,
         applicationUniversalIdentifier,
         now,
         allUniversalFlatEntityMaps,
@@ -896,6 +906,7 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
                   allFlatEntityMapsList,
                 }),
             }),
+            existingApplicationState,
             applicationUniversalIdentifier,
             now,
           }),
@@ -1057,6 +1068,7 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
     pageLayoutUniversalIdentifier,
     pageLayoutType,
     conditionalAvailabilityFields,
+    existingApplicationState,
     applicationUniversalIdentifier,
     now,
     allUniversalFlatEntityMaps,
@@ -1065,6 +1077,7 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
     pageLayoutUniversalIdentifier: string;
     pageLayoutType: PageLayoutManifest['type'] | undefined;
     conditionalAvailabilityFields: ExpressionFieldDescriptor[] | undefined;
+    existingApplicationState: ExistingApplicationState;
     applicationUniversalIdentifier: string;
     now: string;
     allUniversalFlatEntityMaps: AllFlatEntityMaps;
@@ -1089,6 +1102,7 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
           pageLayoutTabManifest: pageLayoutTab,
           pageLayoutUniversalIdentifier,
           conditionalAvailabilityFields,
+          existingApplicationState,
           applicationUniversalIdentifier,
           now,
         }),
@@ -1103,6 +1117,7 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
             pageLayoutWidgetManifest,
             pageLayoutTabUniversalIdentifier: pageLayoutTab.universalIdentifier,
             conditionalAvailabilityFields,
+            existingApplicationState,
             applicationUniversalIdentifier,
             now,
           }),

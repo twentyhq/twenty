@@ -57,6 +57,8 @@ const forward = (
     pageLayoutUniversalIdentifier: PAGE_LAYOUT_UID,
     applicationUniversalIdentifier: APP_UID,
     now: NOW,
+    conditionalAvailabilityFields: undefined,
+    existingApplicationState: undefined,
   });
 
 describe('fromFlatPageLayoutTabToPageLayoutTabManifest', () => {

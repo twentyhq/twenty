@@ -598,6 +598,8 @@ const EXPORTED_KINDS: ExportedKind[] = [
         flatViewField: fromViewFieldManifestToUniversalFlatViewField({
           viewFieldManifest: STANDALONE_VIEW_FIELD_MANIFEST,
           ...VIEW_CHILD_CONVERSION_CONTEXT,
+          conditionalAvailabilityFields: undefined,
+          existingApplicationState: undefined,
         }),
       }),
     ),
@@ -721,6 +723,8 @@ const EXPORTED_KINDS: ExportedKind[] = [
             pageLayoutUniversalIdentifier: PAGE_LAYOUT_UID,
             applicationUniversalIdentifier: APP_UID,
             now: NOW,
+            conditionalAvailabilityFields: undefined,
+            existingApplicationState: undefined,
           }),
         widgets: [PAGE_LAYOUT_WIDGET_MANIFEST],
       }),
@@ -739,6 +743,8 @@ const EXPORTED_KINDS: ExportedKind[] = [
             pageLayoutTabUniversalIdentifier: PAGE_LAYOUT_TAB_UID,
             applicationUniversalIdentifier: APP_UID,
             now: NOW,
+            conditionalAvailabilityFields: undefined,
+            existingApplicationState: undefined,
           }),
         position: {
           layoutMode: PageLayoutTabLayoutMode.VERTICAL_LIST,

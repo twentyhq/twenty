@@ -20,7 +20,7 @@ import {
 } from 'twenty-shared/utils';
 
 import { fromValidationRuleManifestToUniversalFlatValidationRule } from 'src/engine/core-modules/application/application-manifest/converters/from-validation-rule-manifest-to-universal-flat-validation-rule.util';
-import { isSavedValidationRuleTreeRenamedFromManifest } from 'src/engine/core-modules/application/application-manifest/utils/is-saved-validation-rule-tree-renamed-from-manifest.util';
+import { isSavedExpressionTreeRenamedFromManifest } from 'src/engine/core-modules/application/application-manifest/utils/is-saved-expression-tree-renamed-from-manifest.util';
 import {
   ApplicationException,
   ApplicationExceptionCode,
@@ -335,7 +335,7 @@ const resolveValidationRuleTree = ({
   if (
     isDefined(existingFlatValidationRule) &&
     isDefined(savedTree) &&
-    isSavedValidationRuleTreeRenamedFromManifest({
+    isSavedExpressionTreeRenamedFromManifest({
       manifestExpression: expression,
       savedTree,
       ownerFlatApplication,

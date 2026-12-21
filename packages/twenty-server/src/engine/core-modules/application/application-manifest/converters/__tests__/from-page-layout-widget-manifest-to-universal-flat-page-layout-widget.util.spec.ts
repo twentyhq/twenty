@@ -31,6 +31,8 @@ describe('fromPageLayoutWidgetManifestToUniversalFlatPageLayoutWidget', () => {
       pageLayoutTabUniversalIdentifier,
       applicationUniversalIdentifier,
       now,
+      conditionalAvailabilityFields: undefined,
+      existingApplicationState: undefined,
     });
 
     expect(result.universalIdentifier).toBe('widget-uuid-1');
@@ -82,6 +84,8 @@ describe('fromPageLayoutWidgetManifestToUniversalFlatPageLayoutWidget', () => {
       pageLayoutTabUniversalIdentifier,
       applicationUniversalIdentifier,
       now,
+      conditionalAvailabilityFields: undefined,
+      existingApplicationState: undefined,
     });
 
     expect(result.title).toBe('Iframe Widget');
@@ -122,6 +126,8 @@ describe('fromPageLayoutWidgetManifestToUniversalFlatPageLayoutWidget', () => {
       pageLayoutTabUniversalIdentifier,
       applicationUniversalIdentifier,
       now,
+      conditionalAvailabilityFields: undefined,
+      existingApplicationState: undefined,
     });
 
     expect(result.position).toEqual({
@@ -156,6 +162,8 @@ describe('fromPageLayoutWidgetManifestToUniversalFlatPageLayoutWidget', () => {
       pageLayoutTabUniversalIdentifier,
       applicationUniversalIdentifier,
       now,
+      conditionalAvailabilityFields: undefined,
+      existingApplicationState: undefined,
     });
 
     expect(result.conditionalDisplay).toEqual(conditionalDisplay);
@@ -193,6 +201,8 @@ describe('fromPageLayoutWidgetManifestToUniversalFlatPageLayoutWidget', () => {
       pageLayoutTabUniversalIdentifier,
       applicationUniversalIdentifier,
       now,
+      conditionalAvailabilityFields: undefined,
+      existingApplicationState: undefined,
     });
 
     expect(result.conditionalDisplay).toEqual(conditionalDisplay);

@@ -76,6 +76,8 @@ const forward = (viewFieldManifest: ViewFieldManifest) =>
     viewUniversalIdentifier: VIEW_UID,
     applicationUniversalIdentifier: APP_UID,
     now: NOW,
+    conditionalAvailabilityFields: undefined,
+    existingApplicationState: undefined,
   });
 
 const roundTripFlatViewField = (flatViewField: UniversalFlatViewField) =>
