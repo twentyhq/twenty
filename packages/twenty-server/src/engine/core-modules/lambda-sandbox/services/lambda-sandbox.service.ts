@@ -2,7 +2,6 @@ import { Injectable } from '@nestjs/common';
 
 import { isDefined } from 'twenty-shared/utils';
 
-import { LAMBDA_SANDBOX_MAX_PAYLOAD_BYTES } from 'src/engine/core-modules/lambda-sandbox/constants/lambda-sandbox-max-payload-bytes.constant';
 import {
   LambdaSandboxException,
   LambdaSandboxExceptionCode,
@@ -23,12 +22,6 @@ export class LambdaSandboxService {
     private readonly lambdaSandboxDriverFactory: LambdaSandboxDriverFactory,
   ) {}
 
-  canEnforce(egress: LambdaSandboxEgress): boolean {
-    return this.lambdaSandboxDriverFactory
-      .getCurrentDriver()
-      .canEnforce(egress);
-  }
-
   async invoke({
     sandboxFunction,
     workspaceId,
@@ -40,25 +33,16 @@ export class LambdaSandboxService {
     payload: unknown;
     egress: LambdaSandboxEgress;
   }): Promise<unknown> {
-    const driver = this.lambdaSandboxDriverFactory.getCurrentDriver();
-
-    if (!driver.canEnforce(egress)) {
-      throw new LambdaSandboxException(
-        `${sandboxFunction.name} cannot run here with egress ${egress.type}`,
-        LambdaSandboxExceptionCode.EGRESS_NOT_ENFORCEABLE,
-      );
-    }
-
     const payloadByteLength = Buffer.byteLength(JSON.stringify(payload) ?? '');
 
-    if (payloadByteLength > LAMBDA_SANDBOX_MAX_PAYLOAD_BYTES) {
+    if (payloadByteLength > 5_500_000) {
       throw new LambdaSandboxException(
-        `The input of ${sandboxFunction.name} is ${payloadByteLength} bytes, more than the ${LAMBDA_SANDBOX_MAX_PAYLOAD_BYTES} a sandbox accepts`,
+        `The input of ${sandboxFunction.name} is ${payloadByteLength} bytes, more than the 5.5 MB a sandbox accepts`,
         LambdaSandboxExceptionCode.PAYLOAD_TOO_LARGE,
       );
     }
 
-    return driver.invoke({
+    return this.lambdaSandboxDriverFactory.getCurrentDriver().invoke({
       sandboxFunction,
       handlerCode: await this.getHandlerCode(sandboxFunction),
       workspaceId,

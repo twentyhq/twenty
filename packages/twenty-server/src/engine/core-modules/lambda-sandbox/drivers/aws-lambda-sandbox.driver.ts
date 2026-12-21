@@ -1,6 +1,5 @@
 import { isNonEmptyString } from '@sniptt/guards';
 
-import { LAMBDA_SANDBOX_INVOKE_TIMEOUT_MARGIN_MS } from 'src/engine/core-modules/lambda-sandbox/constants/lambda-sandbox-invoke-timeout-margin-ms.constant';
 import {
   LambdaSandboxException,
   LambdaSandboxExceptionCode,
@@ -24,11 +23,6 @@ export class AwsLambdaSandboxDriver implements LambdaSandboxDriver {
     private readonly lambdaNetworkService: LambdaNetworkService,
   ) {}
 
-  // Without the VPC, a Lambda reaches the internet directly and the egress proxy cannot filter it
-  canEnforce(): boolean {
-    return this.lambdaToolFunctionsService.isSystemFunctionVpcConfigured();
-  }
-
   async invoke({
     sandboxFunction,
     handlerCode,
@@ -42,6 +36,14 @@ export class AwsLambdaSandboxDriver implements LambdaSandboxDriver {
     payload: unknown;
     egress: LambdaSandboxEgress;
   }): Promise<unknown> {
+    // Without the VPC, a Lambda reaches the internet directly and the egress proxy cannot filter it
+    if (!this.lambdaToolFunctionsService.isSystemFunctionVpcConfigured()) {
+      throw new LambdaSandboxException(
+        `${sandboxFunction.name} cannot run in a Lambda without the Lambda VPC`,
+        LambdaSandboxExceptionCode.EGRESS_NOT_ENFORCEABLE,
+      );
+    }
+
     const invocation: LambdaSandboxInvocation<unknown> = {
       payload,
       egressProxyUrl: await this.getEgressProxyUrl({
@@ -58,9 +60,7 @@ export class AwsLambdaSandboxDriver implements LambdaSandboxDriver {
           handlerCode,
           memoryMb: sandboxFunction.memoryMb,
           timeoutSeconds: sandboxFunction.timeoutSeconds,
-          invokeTimeoutMs:
-            sandboxFunction.timeoutSeconds * 1_000 +
-            LAMBDA_SANDBOX_INVOKE_TIMEOUT_MARGIN_MS,
+          invokeTimeoutMs: sandboxFunction.timeoutSeconds * 1_000 + 15_000,
         },
         tenantId: workspaceId,
         payload: invocation,

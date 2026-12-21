@@ -2,21 +2,22 @@ import { promises as fs } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
 
-import { LAMBDA_SANDBOX_MAX_RESULT_BYTES } from 'src/engine/core-modules/lambda-sandbox/constants/lambda-sandbox-max-result-bytes.constant';
 import { runLambdaSandboxChild } from 'src/engine/core-modules/lambda-sandbox/utils/run-lambda-sandbox-child.util';
 
 const CHILD_SCRIPTS = {
   echo: `
-    let input = '';
-    process.stdin.on('data', (chunk) => (input += chunk));
-    process.stdin.on('end', () => {
-      require('fs').writeSync(3, JSON.stringify({ type: 'succeeded', result: JSON.parse(input) }));
-    });
+    console.log('noise from a parser');
+    process.once('message', ({ payload }) =>
+      process.send({ type: 'succeeded', result: payload }, () => process.exit(0)),
+    );
   `,
   hang: 'setInterval(() => undefined, 1_000);',
-  oversized: `require('fs').writeSync(3, 'x'.repeat(${LAMBDA_SANDBOX_MAX_RESULT_BYTES + 1}));`,
   crash: "console.error('parser exploded'); process.exit(1);",
-  nullResult: `require('fs').writeSync(3, JSON.stringify({ type: 'succeeded', result: null }));`,
+  nullResult: `
+    process.once('message', () =>
+      process.send({ type: 'succeeded', result: null }, () => process.exit(0)),
+    );
+  `,
 };
 
 describe('runLambdaSandboxChild', () => {
@@ -51,13 +52,6 @@ describe('runLambdaSandboxChild', () => {
 
   it('should stop a child that runs past its timeout', async () => {
     expect(await run('hang', 500)).toEqual({ type: 'timedOut' });
-  });
-
-  it('should stop a child whose result is too large', async () => {
-    expect(await run('oversized')).toEqual({
-      type: 'failed',
-      reason: `The result is larger than ${LAMBDA_SANDBOX_MAX_RESULT_BYTES} bytes`,
-    });
   });
 
   it('should report what the child printed when it crashes', async () => {

@@ -2,7 +2,6 @@ import { type LambdaSandboxEgress } from 'src/engine/core-modules/lambda-sandbox
 import { type LambdaSandboxFunction } from 'src/engine/core-modules/lambda-sandbox/types/lambda-sandbox-function.type';
 
 export type LambdaSandboxDriver = {
-  canEnforce(egress: LambdaSandboxEgress): boolean;
   invoke(params: {
     sandboxFunction: LambdaSandboxFunction;
     handlerCode: string;

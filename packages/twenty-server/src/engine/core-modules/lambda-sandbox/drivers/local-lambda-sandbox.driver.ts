@@ -1,6 +1,10 @@
 import { promises as fs } from 'fs';
 import { join } from 'path';
 
+import {
+  LambdaSandboxException,
+  LambdaSandboxExceptionCode,
+} from 'src/engine/core-modules/lambda-sandbox/exceptions/lambda-sandbox.exception';
 import { type LambdaSandboxDriver } from 'src/engine/core-modules/lambda-sandbox/types/lambda-sandbox-driver.type';
 import { type LambdaSandboxEgress } from 'src/engine/core-modules/lambda-sandbox/types/lambda-sandbox-egress.type';
 import { type LambdaSandboxFunction } from 'src/engine/core-modules/lambda-sandbox/types/lambda-sandbox-function.type';
@@ -29,20 +33,11 @@ export class LocalLambdaSandboxDriver implements LambdaSandboxDriver {
     this.maxOldSpaceSizeMb = maxOldSpaceSizeMb;
   }
 
-  // Node's permission model only switches the network on or off, and only denies it from Node 25
-  canEnforce(egress: LambdaSandboxEgress): boolean {
-    switch (egress.type) {
-      case 'denyAll':
-        return process.allowedNodeEnvironmentFlags.has('--allow-net');
-      case 'allowlist':
-        return false;
-    }
-  }
-
   async invoke({
     sandboxFunction,
     handlerCode,
     payload,
+    egress,
   }: {
     sandboxFunction: LambdaSandboxFunction;
     handlerCode: string;
@@ -50,6 +45,17 @@ export class LocalLambdaSandboxDriver implements LambdaSandboxDriver {
     payload: unknown;
     egress: LambdaSandboxEgress;
   }): Promise<unknown> {
+    // Node's permission model only switches the network on or off, and only denies it from Node 25
+    if (
+      egress.type === 'allowlist' ||
+      !process.allowedNodeEnvironmentFlags.has('--allow-net')
+    ) {
+      throw new LambdaSandboxException(
+        `${sandboxFunction.name} cannot run locally with egress ${egress.type}`,
+        LambdaSandboxExceptionCode.EGRESS_NOT_ENFORCEABLE,
+      );
+    }
+
     const outcome = await this.runWithConcurrencyLimit(async () => {
       const temporaryDirManager = new TemporaryDirManager();
 
