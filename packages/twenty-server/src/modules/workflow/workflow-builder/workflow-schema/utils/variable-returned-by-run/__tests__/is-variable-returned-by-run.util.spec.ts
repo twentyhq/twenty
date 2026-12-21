@@ -8,7 +8,7 @@ import { getFlatFieldMetadataMock } from 'src/engine/metadata-modules/flat-field
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
 import { getFlatObjectMetadataMock } from 'src/engine/metadata-modules/flat-object-metadata/__mocks__/get-flat-object-metadata.mock';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
-import { isVariableReturnedByRun } from 'src/modules/workflow/workflow-builder/workflow-schema/utils/is-variable-returned-by-run.util';
+import { isVariableReturnedByRun } from 'src/modules/workflow/workflow-builder/workflow-schema/utils/variable-returned-by-run/is-variable-returned-by-run.util';
 import { type WorkflowAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
 import {
   type WorkflowTrigger,
@@ -267,6 +267,21 @@ describe('isVariableReturnedByRun', () => {
     ],
   ])('on a %s step with %j, %s: %s', (type, input, path, expected) => {
     expect(isReturnedByStep({ type, input, path })).toBe(expected);
+  });
+
+  it('accepts what an email step returns beyond its output schema', () => {
+    expect(
+      isReturnedByStep({
+        type: WorkflowActionType.SEND_EMAIL,
+        input: {
+          connectedAccountId: '33333333-3333-4333-8333-333333333333',
+          recipients: { to: 'ada@example.com' },
+          subject: 'Hello',
+          body: 'Hi',
+        },
+        path: 'subject',
+      }),
+    ).toBe(true);
   });
 
   it.each([

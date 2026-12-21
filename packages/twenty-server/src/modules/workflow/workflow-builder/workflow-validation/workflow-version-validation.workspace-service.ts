@@ -13,7 +13,7 @@ import {
   WorkflowVersionValidationException,
   WorkflowVersionValidationExceptionCode,
 } from 'src/modules/workflow/workflow-builder/workflow-validation/exceptions/workflow-version-validation.exception';
-import { isVariableReturnedByRun } from 'src/modules/workflow/workflow-builder/workflow-schema/utils/is-variable-returned-by-run.util';
+import { isVariableReturnedByRun } from 'src/modules/workflow/workflow-builder/workflow-schema/utils/variable-returned-by-run/is-variable-returned-by-run.util';
 import { WorkflowSchemaWorkspaceService } from 'src/modules/workflow/workflow-builder/workflow-schema/workflow-schema.workspace-service';
 import { type WorkflowValidationApplicationContext } from 'src/modules/workflow/workflow-builder/workflow-validation/types/workflow-validation-context.type';
 import { validateWorkflowContent } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/validate-workflow-content.util';
@@ -97,7 +97,7 @@ export class WorkflowVersionValidationWorkspaceService {
   }: WorkflowVersionValidationArgs): Promise<WorkflowValidationIssue[]> {
     const [metadata, contentWithOutputSchemas] = await Promise.all([
       this.workflowMetadataReadService.getFlatEntityMaps(workspaceId),
-      this.workflowSchemaService.fillDataModelOutputSchemas({
+      this.workflowSchemaService.fillNonPersistedOutputSchemas({
         trigger,
         steps: steps ?? [],
         workspaceId,

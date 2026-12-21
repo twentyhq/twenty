@@ -163,7 +163,7 @@ const buildTool = () => {
     enrichStepsOutputSchema: jest
       .fn()
       .mockImplementation(async ({ steps }) => steps),
-    fillDataModelOutputSchemas: jest
+    fillNonPersistedOutputSchemas: jest
       .fn()
       .mockImplementation(async ({ trigger, steps }) => ({ trigger, steps })),
   };

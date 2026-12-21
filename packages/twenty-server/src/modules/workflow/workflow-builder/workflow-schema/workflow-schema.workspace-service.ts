@@ -7,7 +7,7 @@ import {
   getOutputSchemaFromValue,
   getDeclaredOutputSchema,
 } from 'twenty-shared/logic-function';
-import { isDefined, isValidVariable } from 'twenty-shared/utils';
+import { isDefined, isEmptyObject, isValidVariable } from 'twenty-shared/utils';
 import {
   BaseOutputSchemaV2,
   buildAppEventTriggerOutputSchema,
@@ -18,6 +18,7 @@ import {
   GlobalAvailability,
   isBaseOutputSchemaV2,
   isFlattenedArrayOutputSchema,
+  isOutputSchemaPersisted,
   navigateOutputSchemaProperty,
   SingleRecordAvailability,
   TRIGGER_STEP_ID,
@@ -42,7 +43,6 @@ import {
   WorkflowCommonExceptionCode,
 } from 'src/modules/workflow/common/exceptions/workflow-common.exception';
 import { WorkflowMetadataReadService } from 'src/modules/workflow/common/workspace-services/workflow-metadata-read.workspace-service';
-import { IS_DATA_MODEL_OUTPUT_TYPE } from 'src/modules/workflow/workflow-builder/workflow-schema/constants/is-data-model-output-type.constant';
 import { DEFAULT_ITERATOR_CURRENT_ITEM } from 'src/modules/workflow/workflow-builder/workflow-schema/constants/default-iterator-current-item.const';
 import {
   Leaf,
@@ -290,7 +290,7 @@ export class WorkflowSchemaWorkspaceService {
     );
   }
 
-  async fillDataModelOutputSchemas({
+  async fillNonPersistedOutputSchemas({
     trigger,
     steps,
     workspaceId,
@@ -322,7 +322,10 @@ export class WorkflowSchemaWorkspaceService {
     workspaceId: string;
   }): Promise<WorkflowTrigger> {
     const outputSchema = workflowTriggerSchema.safeParse(trigger).success
-      ? await this.computeDataModelOutputSchema({ step: trigger, workspaceId })
+      ? await this.computeNonPersistedOutputSchema({
+          step: trigger,
+          workspaceId,
+        })
       : undefined;
 
     if (!isDefined(outputSchema)) {
@@ -344,7 +347,7 @@ export class WorkflowSchemaWorkspaceService {
     workspaceId: string;
   }): Promise<WorkflowAction> {
     const outputSchema = workflowActionSchema.safeParse(step).success
-      ? await this.computeDataModelOutputSchema({ step, workspaceId })
+      ? await this.computeNonPersistedOutputSchema({ step, workspaceId })
       : undefined;
 
     if (!isDefined(outputSchema)) {
@@ -358,16 +361,23 @@ export class WorkflowSchemaWorkspaceService {
     return result;
   }
 
-  private async computeDataModelOutputSchema({
+  private async computeNonPersistedOutputSchema({
     step,
     workspaceId,
   }: {
     step: WorkflowTrigger | WorkflowAction;
     workspaceId: string;
   }): Promise<OutputSchema | undefined> {
-    return IS_DATA_MODEL_OUTPUT_TYPE[step.type]
-      ? this.computeStepOutputSchemaIfObjectExists({ step, workspaceId })
-      : undefined;
+    if (isOutputSchemaPersisted(step.type)) {
+      return undefined;
+    }
+
+    const outputSchema = await this.computeStepOutputSchemaIfObjectExists({
+      step,
+      workspaceId,
+    });
+
+    return isEmptyObject(outputSchema) ? undefined : outputSchema;
   }
 
   private computeOutputSchemaFromExpectedSample(

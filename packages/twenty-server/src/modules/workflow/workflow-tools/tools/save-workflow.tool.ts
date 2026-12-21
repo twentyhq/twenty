@@ -618,7 +618,7 @@ export class SaveWorkflowTool extends WorkflowBaseTool<
               workflowVersionContent: { trigger, steps },
             })
           : undefined,
-        this.workflowSchemaService.fillDataModelOutputSchemas({
+        this.workflowSchemaService.fillNonPersistedOutputSchemas({
           trigger: null,
           steps,
           workspaceId: context.workspaceId,
