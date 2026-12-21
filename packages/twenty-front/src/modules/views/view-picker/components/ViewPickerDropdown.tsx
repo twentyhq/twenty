@@ -15,6 +15,7 @@ import { useViewPickerClose } from '@/views/view-picker/hooks/useViewPickerClose
 import { useViewPickerMode } from '@/views/view-picker/hooks/useViewPickerMode';
 import { getViewPickerDropdownId } from '@/views/view-picker/utils/getViewPickerDropdownId';
 import { styled } from '@linaria/react';
+import { useState } from 'react';
 import { StandardObjectNameSingular } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { OverflowingTextWithTooltip } from 'twenty-ui/primitives/typography';
@@ -83,6 +84,8 @@ export const ViewPickerDropdown = () => {
   const { recordIndexId, objectNameSingular } = useRecordIndexContextOrThrow();
   const isInbox = objectNameSingular === StandardObjectNameSingular.InboxThread;
   const dropdownId = getViewPickerDropdownId(recordIndexId);
+  const [allViewsButton, setAllViewsButton] =
+    useState<HTMLButtonElement | null>(null);
 
   const isDropdownOpen = useAtomComponentStateValue(
     isDropdownOpenComponentState,
@@ -97,13 +100,17 @@ export const ViewPickerDropdown = () => {
       dropdownId={dropdownId}
       dropdownOffset={{ x: 0, y: 8 }}
       dropdownPlacement="bottom-start"
+      positionReference={allViewsButton}
       onClickOutside={handleClose}
       clickableComponentWidth={isInbox ? '100%' : 'auto'}
       clickableComponentRole={isInbox ? 'presentation' : 'button'}
       disableClickForClickableComponent={isInbox}
       clickableComponent={
         isInbox ? (
-          <InboxViewPicker isOpen={isDropdownOpen} />
+          <InboxViewPicker
+            allViewsButtonRef={setAllViewsButton}
+            isOpen={isDropdownOpen}
+          />
         ) : (
           <CurrentViewButton isOpen={isDropdownOpen} />
         )
