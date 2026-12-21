@@ -95,6 +95,7 @@ export const AgentOutputSchemaFieldHeader = ({
         <StyledChevron>
           <IconChevronExpand
             isExpanded={isExpanded}
+            variant="disclosure"
             size={theme.icon.size.sm}
           />
         </StyledChevron>
