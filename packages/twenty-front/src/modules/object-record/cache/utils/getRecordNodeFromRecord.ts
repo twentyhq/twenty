@@ -285,6 +285,7 @@ export const getRecordNodeFromRecord = <T extends ObjectRecord>({
           }
           case FieldMetadataType.ADDRESS:
           case FieldMetadataType.FULL_NAME:
+          case FieldMetadataType.ICON:
           case FieldMetadataType.CURRENCY: {
             return [
               gqlField,

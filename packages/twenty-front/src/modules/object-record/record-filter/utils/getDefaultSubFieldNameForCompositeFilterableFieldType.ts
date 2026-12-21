@@ -28,6 +28,8 @@ export const getDefaultSubFieldNameForCompositeFilterableFieldType = (
       return 'name';
     case 'FULL_NAME':
       return undefined;
+    case 'ICON':
+      return undefined;
     default:
       assertUnreachable(compositeFieldType);
   }

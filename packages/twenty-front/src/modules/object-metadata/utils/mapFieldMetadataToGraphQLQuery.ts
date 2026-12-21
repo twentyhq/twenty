@@ -305,6 +305,15 @@ ${mapObjectMetadataToGraphQLQuery({
 }`);
   }
 
+  if (fieldType === FieldMetadataType.ICON) {
+    return doNotTranslate(`${gqlField}
+{
+  name
+  color
+  backgroundColor
+}`);
+  }
+
   if (fieldType === FieldMetadataType.ADDRESS) {
     return doNotTranslate(`${gqlField}
 {

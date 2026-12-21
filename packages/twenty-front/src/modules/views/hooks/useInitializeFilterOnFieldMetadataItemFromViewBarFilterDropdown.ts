@@ -19,7 +19,11 @@ import { useAvailableComponentInstanceIdOrThrow } from '@/ui/utilities/state/com
 
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
-import { getFilterTypeFromFieldType, isDefined } from 'twenty-shared/utils';
+import {
+  getFilterTypeFromFieldType,
+  isDefined,
+  isEmptinessOperand,
+} from 'twenty-shared/utils';
 import { v7 } from 'uuid';
 
 export const useInitializeFilterOnFieldMetadataItemFromViewBarFilterDropdown =
@@ -121,13 +125,17 @@ export const useInitializeFilterOnFieldMetadataItemFromViewBarFilterDropdown =
           } else {
             store.set(selectedOperandInDropdownCallbackState, defaultOperand);
 
-            if (filterType === 'DATE' || filterType === 'DATE_TIME') {
+            if (
+              filterType === 'DATE' ||
+              filterType === 'DATE_TIME' ||
+              isEmptinessOperand(defaultOperand)
+            ) {
               const { displayValue, value } = getInitialFilterValue(
                 filterType,
                 defaultOperand,
               );
 
-              const initialDateRecordFilter: RecordFilter = {
+              const initialRecordFilter: RecordFilter = {
                 id: v7(),
                 fieldMetadataId: fieldMetadataItem.id,
                 operand: defaultOperand,
@@ -137,11 +145,11 @@ export const useInitializeFilterOnFieldMetadataItemFromViewBarFilterDropdown =
                 value,
               };
 
-              upsertObjectFilterDropdownCurrentFilter(initialDateRecordFilter);
+              upsertObjectFilterDropdownCurrentFilter(initialRecordFilter);
 
               store.set(
                 objectFilterDropdownCurrentRecordFilterCallbackState,
-                initialDateRecordFilter,
+                initialRecordFilter,
               );
             }
           }

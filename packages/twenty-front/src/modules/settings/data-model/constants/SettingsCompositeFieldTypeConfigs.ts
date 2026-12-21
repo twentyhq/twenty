@@ -7,6 +7,7 @@ import {
   type FieldCurrencyValue,
   type FieldEmailsValue,
   type FieldFullNameValue,
+  type FieldIconValue,
   type FieldLinksValue,
   type FieldPhonesValue,
   type FieldRichTextValue,
@@ -19,6 +20,7 @@ import {
 } from 'twenty-shared/constants';
 import { ConnectedAccountProvider } from 'twenty-shared/types';
 import {
+  IconApps,
   IllustrationIconCurrency,
   IllustrationIconLink,
   IllustrationIconMail,
@@ -595,4 +597,46 @@ export const SETTINGS_COMPOSITE_FIELD_TYPE_CONFIGS = {
       },
     ]),
   } as const satisfies SettingsCompositeFieldTypeConfig<FieldRichTextValue>,
+  [FieldMetadataType.ICON]: {
+    label: msg({ message: `Icon`, context: 'Field type' }),
+    Icon: IconApps,
+    category: 'Basic',
+    subFields: [
+      {
+        subFieldName:
+          COMPOSITE_FIELD_TYPE_SUB_FIELDS_NAMES[FieldMetadataType.ICON].name,
+        subFieldLabel:
+          COMPOSITE_FIELD_SUB_FIELD_LABEL_MESSAGES[FieldMetadataType.ICON].name,
+        isImportable: false,
+        isFilterable: false,
+        isIncludedInUniqueConstraint: false,
+      },
+      {
+        subFieldName:
+          COMPOSITE_FIELD_TYPE_SUB_FIELDS_NAMES[FieldMetadataType.ICON].color,
+        subFieldLabel:
+          COMPOSITE_FIELD_SUB_FIELD_LABEL_MESSAGES[FieldMetadataType.ICON]
+            .color,
+        isImportable: false,
+        isFilterable: false,
+        isIncludedInUniqueConstraint: false,
+      },
+      {
+        subFieldName:
+          COMPOSITE_FIELD_TYPE_SUB_FIELDS_NAMES[FieldMetadataType.ICON]
+            .backgroundColor,
+        subFieldLabel:
+          COMPOSITE_FIELD_SUB_FIELD_LABEL_MESSAGES[FieldMetadataType.ICON]
+            .backgroundColor,
+        isImportable: false,
+        isFilterable: false,
+        isIncludedInUniqueConstraint: false,
+      },
+    ],
+    exampleValues: doNotTranslate([
+      { name: 'IconRocket', color: 'blue', backgroundColor: null },
+      { name: 'IconHeart', color: 'red', backgroundColor: null },
+      { name: 'IconStar', color: 'yellow', backgroundColor: null },
+    ]),
+  } as const satisfies SettingsCompositeFieldTypeConfig<FieldIconValue>,
 } as const satisfies SettingsCompositeFieldTypeConfigArray;

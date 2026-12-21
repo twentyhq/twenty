@@ -15,6 +15,8 @@ import { isFieldEmails } from '@/object-record/record-field/ui/types/guards/isFi
 import { isFieldEmailsValue } from '@/object-record/record-field/ui/types/guards/isFieldEmailsValue';
 import { isFieldFullName } from '@/object-record/record-field/ui/types/guards/isFieldFullName';
 import { isFieldFullNameValue } from '@/object-record/record-field/ui/types/guards/isFieldFullNameValue';
+import { isFieldIcon } from '@/object-record/record-field/ui/types/guards/isFieldIcon';
+import { isFieldIconValue } from '@/object-record/record-field/ui/types/guards/isFieldIconValue';
 import { isFieldLinks } from '@/object-record/record-field/ui/types/guards/isFieldLinks';
 import { isFieldLinksValue } from '@/object-record/record-field/ui/types/guards/isFieldLinksValue';
 import { isFieldMultiSelect } from '@/object-record/record-field/ui/types/guards/isFieldMultiSelect';
@@ -162,6 +164,9 @@ export const usePersistField = ({
       const fieldIsFiles =
         isFieldFiles(fieldDefinition) && isFieldFilesValue(valueToPersist);
 
+      const fieldIsIcon =
+        isFieldIcon(fieldDefinition) && isFieldIconValue(valueToPersist);
+
       const fieldIsUIReadOnly = !(
         fieldDefinition.metadata.isUIEditable ?? true
       );
@@ -190,7 +195,8 @@ export const usePersistField = ({
         fieldIsRawJson ||
         fieldIsArray ||
         fieldIsFiles ||
-        fieldIsRichText;
+        fieldIsRichText ||
+        fieldIsIcon;
 
       if (isValuePersistable) {
         const fieldName = fieldDefinition.metadata.fieldName;

@@ -13,6 +13,7 @@ import {
   type FieldEmailsMetadata,
   type FieldFilesMetadata,
   type FieldFullNameMetadata,
+  type FieldIconMetadata,
   type FieldLinkMetadata,
   type FieldLinksMetadata,
   type FieldMetadata,
@@ -83,7 +84,9 @@ type AssertFieldMetadataFunction = <
                                                   ? FieldArrayMetadata
                                                   : E extends 'PHONES'
                                                     ? FieldPhonesMetadata
-                                                    : never),
+                                                    : E extends 'ICON'
+                                                      ? FieldIconMetadata
+                                                      : never),
 >(
   fieldType: E,
   fieldTypeGuard: (

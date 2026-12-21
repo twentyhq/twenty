@@ -11,6 +11,7 @@ export const COMPOSITE_FIELD_TYPES = [
   'FULL_NAME',
   'ACTOR',
   'RICH_TEXT',
+  'ICON',
 ] as const;
 
 type CompositeFieldTypeBaseLiteral = (typeof COMPOSITE_FIELD_TYPES)[number];
