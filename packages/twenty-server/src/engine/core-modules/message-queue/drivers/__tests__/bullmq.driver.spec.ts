@@ -740,7 +740,6 @@ describe('BullMQDriver worker capacity gauges', () => {
 
   it('reports how long the next job to start has been waiting', async () => {
     mockGetJobs.mockResolvedValue([
-      { timestamp: NOW - 4_000, opts: {}, attemptsStarted: 0 },
       { timestamp: NOW - 9_000, opts: { delay: 2_000 }, attemptsStarted: 0 },
     ]);
 
@@ -752,18 +751,32 @@ describe('BullMQDriver worker capacity gauges', () => {
     ]);
 
     expect(mockGetJobs).toHaveBeenCalledWith(
-      ['waiting', 'prioritized'],
+      ['waiting', 'paused', 'prioritized'],
       0,
       0,
       true,
     );
   });
 
-  it('reports no wait when no job waits or the head job is a retry', async () => {
+  it('measures the waiting list head before an older prioritized job', async () => {
+    mockGetJobs.mockResolvedValue([
+      { timestamp: NOW - 30_000, opts: {}, attemptsStarted: 0 },
+      { timestamp: NOW - 600_000, opts: {}, attemptsStarted: 0 },
+    ]);
+
+    await expect(
+      collectGauge('twenty_queue_head_job_wait_ms'),
+    ).resolves.toEqual([
+      { value: 30_000, attributes: { queue: MessageQueue.workflowQueue } },
+      { value: 30_000, attributes: { queue: MessageQueue.recordExportQueue } },
+    ]);
+  });
+
+  it('reports no wait when no job waits or the head job already ran once', async () => {
     mockGetJobs
       .mockResolvedValueOnce([])
       .mockResolvedValueOnce([
-        { timestamp: NOW - 60_000, opts: {}, attemptsStarted: 2 },
+        { timestamp: NOW - 60_000, opts: {}, attemptsStarted: 1 },
       ]);
 
     await expect(

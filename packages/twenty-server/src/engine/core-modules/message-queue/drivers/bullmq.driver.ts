@@ -337,21 +337,21 @@ export class BullMQDriver
 
     for (const queueName of this.getWorkedQueueNames()) {
       try {
-        const headJobs = await this.queueMap[queueName].getJobs(
-          ['waiting', 'prioritized'],
-          0,
-          0,
-          true,
-        );
-        const now = Date.now();
+        const [headJob] = (
+          await this.queueMap[queueName].getJobs(
+            ['waiting', 'paused', 'prioritized'],
+            0,
+            0,
+            true,
+          )
+        ).filter(isDefined);
+        const isFirstAttempt =
+          isDefined(headJob) && headJob.attemptsStarted === 0;
 
         observations.push({
-          value: Math.max(
-            0,
-            ...headJobs
-              .filter(isDefined)
-              .map((job) => computeJobQueueWaitMs({ job, now }) ?? 0),
-          ),
+          value: isFirstAttempt
+            ? (computeJobQueueWaitMs({ job: headJob, now: Date.now() }) ?? 0)
+            : 0,
           attributes: { queue: queueName },
         });
       } catch (error) {
