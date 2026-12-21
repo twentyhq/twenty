@@ -1,4 +1,3 @@
-import { isNonEmptyString } from '@sniptt/guards';
 import groupBy from 'lodash.groupby';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -7,6 +6,7 @@ import { INBOX_CHANNEL_VIEW_DEFINITIONS } from 'src/engine/metadata-modules/inbo
 import { type InboxChannelViewCandidateMaps } from 'src/engine/metadata-modules/inbox-channel/types/inbox-channel-view-candidate-maps.type';
 import { type InboxChannelViewsToCreate } from 'src/engine/metadata-modules/inbox-channel/types/inbox-channel-views-to-create.type';
 import { buildInboxChannelViewsToCreate } from 'src/engine/metadata-modules/inbox-channel/utils/build-inbox-channel-views-to-create.util';
+import { doesInboxChannelViewMatchDefinition } from 'src/engine/metadata-modules/inbox-channel/utils/does-inbox-channel-view-match-definition.util';
 import { getInboxChannelIdFromViewFilter } from 'src/engine/metadata-modules/inbox-channel/utils/get-inbox-channel-id-from-view-filter.util';
 
 type ChannelView = Pick<
@@ -31,50 +31,16 @@ export const buildInboxChannelViewsToCreateForChannels = ({
     getInboxChannelIdFromViewFilter(filter),
   );
 
-  const matchesDefinition = ({
-    viewUniversalIdentifier,
-    definition,
-  }: {
-    viewUniversalIdentifier: string;
-    definition: (typeof INBOX_CHANNEL_VIEW_DEFINITIONS)[number];
-  }) => {
-    const view = flatViewMaps.byUniversalIdentifier[viewUniversalIdentifier];
-
-    if (
-      view?.presetFilter !== definition.presetFilter ||
-      view.isPrivate ||
-      isNonEmptyString(view.anyFieldFilterValue)
-    ) {
-      return false;
-    }
-
-    const viewFilters = filtersByView[viewUniversalIdentifier];
-    const { filter } = definition;
-
-    if (!isDefined(filter)) {
-      return viewFilters.length === 1;
-    }
-
-    return (
-      viewFilters.length === 2 &&
-      viewFilters.some(
-        (savedFilter) =>
-          !isDefined(savedFilter.viewFilterGroupId) &&
-          !isDefined(savedFilter.relationTargetFieldMetadataId) &&
-          savedFilter.fieldMetadataUniversalIdentifier ===
-            filter.fieldMetadataUniversalIdentifier &&
-          savedFilter.operand === filter.operand &&
-          savedFilter.value === filter.value,
-      )
-    );
-  };
-
   const channelViewsToCreate = channelIds.map((channelId) => {
     const channelFilters = filtersByChannel[channelId] ?? [];
     const missingDefinitions = INBOX_CHANNEL_VIEW_DEFINITIONS.filter(
       (definition) =>
         !channelFilters.some(({ viewUniversalIdentifier }) =>
-          matchesDefinition({ viewUniversalIdentifier, definition }),
+          doesInboxChannelViewMatchDefinition({
+            view: flatViewMaps.byUniversalIdentifier[viewUniversalIdentifier],
+            viewFilters: filtersByView[viewUniversalIdentifier],
+            definition,
+          }),
         ),
     );
 
