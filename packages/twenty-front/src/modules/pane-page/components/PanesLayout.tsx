@@ -135,7 +135,7 @@ export const PanesLayout = ({
       ref={panesRef}
       isSplit={isSplit}
       firstPaneWidth={isDefined(width) ? `${width}px` : '50%'}
-      data-side-panel-moving={isSidePanelMoving}
+      data-side-panel-moving={isSidePanelMoving && isDefined(slidingPane)}
       style={
         isDefined(slidingPane)
           ? getSlidingPanesStyle({
