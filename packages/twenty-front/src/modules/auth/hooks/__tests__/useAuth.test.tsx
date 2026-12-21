@@ -13,6 +13,7 @@ import {
   token,
 } from '@/auth/hooks/__mocks__/useAuth';
 import { affiliatePartnerNameState } from '@/auth/states/affiliatePartnerNameState';
+import { billingCheckoutSessionState } from '@/auth/states/billingCheckoutSessionState';
 import { isEmailVerificationRequiredState } from '@/client-config/states/isEmailVerificationRequiredState';
 import {
   type CurrentUser,
@@ -27,14 +28,25 @@ import {
   SignInUpStep,
   signInUpStepState,
 } from '@/auth/states/signInUpStepState';
+import { BILLING_CHECKOUT_SESSION_DEFAULT_VALUE } from '@/settings/billing/constants/BillingCheckoutSessionDefaultValue';
 import { renderHook, waitFor } from '@testing-library/react';
 import { clear } from 'idb-keyval';
 import { getDefaultStore } from 'jotai';
 import { AppPath } from 'twenty-shared/types';
 import { WorkspaceActivationStatus } from 'twenty-shared/workspace';
 import { ToastProvider } from 'twenty-ui/components/feedback';
+import {
+  BillingPlanKey,
+  SubscriptionInterval,
+} from '~/generated-metadata/graphql';
 
 const redirectSpy = jest.fn();
+
+const ORGANIZATION_CHECKOUT_SESSION = {
+  plan: BillingPlanKey.ORGANIZATION_V2,
+  interval: SubscriptionInterval.Month,
+  requirePaymentMethod: true,
+};
 
 jest.mock('idb-keyval', () => ({
   createStore: jest.fn(() => ({ store: 'mock' })),
@@ -123,6 +135,10 @@ describe('useAuth', () => {
     jest.clearAllMocks();
     getDefaultStore().set(returnToPathState.atom, '');
     getDefaultStore().set(affiliatePartnerNameState.atom, null);
+    getDefaultStore().set(
+      billingCheckoutSessionState.atom,
+      BILLING_CHECKOUT_SESSION_DEFAULT_VALUE,
+    );
     getDefaultStore().set(isEmailVerificationRequiredState.atom, false);
     getDefaultStore().set(signInUpStepState.atom, SignInUpStep.Init);
   });
@@ -217,6 +233,43 @@ describe('useAuth', () => {
     const parsed = new URL(calledWithUrl);
 
     expect(parsed.searchParams.has('returnToPath')).toBe(false);
+  });
+
+  it('should forward the plan picked before signing in to /auth/google', async () => {
+    getDefaultStore().set(
+      billingCheckoutSessionState.atom,
+      ORGANIZATION_CHECKOUT_SESSION,
+    );
+
+    const { result } = renderHooks();
+
+    await act(async () => {
+      await result.current.signInWithGoogle({
+        action: 'create-new-workspace',
+      });
+    });
+
+    const [redirectUrl] = redirectSpy.mock.calls[0];
+
+    expect(
+      new URL(redirectUrl).searchParams.get('billingCheckoutSessionState'),
+    ).toBe(JSON.stringify(ORGANIZATION_CHECKOUT_SESSION));
+  });
+
+  it('should not forward a checkout session when no plan was picked', async () => {
+    const { result } = renderHooks();
+
+    await act(async () => {
+      await result.current.signInWithMicrosoft({
+        action: 'create-new-workspace',
+      });
+    });
+
+    const [redirectUrl] = redirectSpy.mock.calls[0];
+
+    expect(
+      new URL(redirectUrl).searchParams.has('billingCheckoutSessionState'),
+    ).toBe(false);
   });
 
   it('should handle sign-out', async () => {
