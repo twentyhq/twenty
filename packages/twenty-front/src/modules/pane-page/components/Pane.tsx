@@ -1,60 +1,23 @@
 import { styled } from '@linaria/react';
 import { useStore } from 'jotai';
 import { type Path } from 'react-router-dom';
-import { themeCssVariables } from 'twenty-ui/theme';
 
 import { WorkspaceRoutes } from '@/app/routing/components/WorkspaceRoutes';
 import { ContextStoreComponentInstanceContext } from '@/context-store/states/contexts/ContextStoreComponentInstanceContext';
 import { PaneNavigatorProvider } from '@/pane-page/components/PaneNavigatorProvider';
 import { PanePageUnavailable } from '@/pane-page/components/PanePageUnavailable';
 import { SecondPaneHeaderButtons } from '@/pane-page/components/SecondPaneHeaderButtons';
-import { SPLIT_VIEW_LIST_PANE_WIDTH_CONSTRAINTS } from '@/pane-page/constants/SplitViewListPaneWidthConstraints';
-import { SPLIT_VIEW_LIST_PANE_WIDTH_CSS_VARIABLE } from '@/pane-page/constants/SplitViewListPaneWidthCssVariable';
 import { type PanePosition } from '@/pane-page/types/PanePosition';
-import { type PaneSlideState } from '@/pane-page/types/PaneSlideState';
-import { PageHeaderLeadingActionsContext } from '@/ui/layout/contexts/PageHeaderLeadingActionsContext';
 import { setFocusedPanePosition } from '@/pane-page/utils/setFocusedPanePosition';
+import { PageHeaderLeadingActionsContext } from '@/ui/layout/contexts/PageHeaderLeadingActionsContext';
 
 import '@/pane-page/components/pane-transitions.css';
 
-const StyledPane = styled.div<{ slidingPaneWidth?: number }>`
+const StyledPane = styled.div`
   display: flex;
   flex: 1 1 0;
   min-height: 0;
   min-width: 0;
-
-  &[data-has-list-pane-width='true'] {
-    flex: 0 0
-      var(
-        ${SPLIT_VIEW_LIST_PANE_WIDTH_CSS_VARIABLE},
-        ${SPLIT_VIEW_LIST_PANE_WIDTH_CONSTRAINTS.default}px
-      );
-  }
-
-  [data-side-panel-moving='true'] > & {
-    transition: margin calc(${themeCssVariables.animation.duration.normal} * 1s);
-  }
-
-  &[data-slide-state='filling'] {
-    flex: 1 1 0px;
-  }
-
-  &[data-slide-state='out'],
-  &[data-slide-state='returning'] {
-    flex: 0 0 ${({ slidingPaneWidth }) => slidingPaneWidth ?? 0}px;
-  }
-
-  &[data-slide-state='out'][data-pane-position='first'] {
-    margin-inline-start: calc(
-      -1 * ${({ slidingPaneWidth }) => slidingPaneWidth ?? 0}px
-    );
-  }
-
-  &[data-slide-state='out'][data-pane-position='second'] {
-    margin-inline-end: calc(
-      -1 * ${({ slidingPaneWidth }) => slidingPaneWidth ?? 0}px
-    );
-  }
 
   :root:active-view-transition-type(split-view) &[data-pane-position='first'] {
     view-transition-class: split-pane first-pane;
@@ -83,27 +46,23 @@ const StyledPane = styled.div<{ slidingPaneWidth?: number }>`
   }
 `;
 
-const PANE_HEADER_LEADING_ACTIONS = <SecondPaneHeaderButtons />;
-
 const CONTEXT_STORE_INSTANCE_BY_PANE_POSITION = {
   first: { instanceId: 'first' },
   second: { instanceId: 'second' },
 } satisfies Record<PanePosition, { instanceId: PanePosition }>;
 
+const PANE_HEADER_LEADING_ACTIONS = <SecondPaneHeaderButtons />;
+
 type PaneProps = {
   panePosition: PanePosition;
   location: Path;
-  hasListPaneWidth?: boolean;
-  slideState?: PaneSlideState;
-  slidingPaneWidth?: number;
+  isPushedOut?: boolean;
 };
 
 export const Pane = ({
   panePosition,
   location,
-  hasListPaneWidth = false,
-  slideState,
-  slidingPaneWidth,
+  isPushedOut = false,
 }: PaneProps) => {
   const store = useStore();
 
@@ -116,10 +75,7 @@ export const Pane = ({
       <PaneNavigatorProvider panePosition={panePosition}>
         <StyledPane
           data-pane-position={panePosition}
-          data-has-list-pane-width={hasListPaneWidth}
-          data-slide-state={slideState}
-          slidingPaneWidth={slidingPaneWidth}
-          inert={slideState === 'out'}
+          inert={isPushedOut}
           onPointerDownCapture={focusPane}
           onFocusCapture={focusPane}
         >

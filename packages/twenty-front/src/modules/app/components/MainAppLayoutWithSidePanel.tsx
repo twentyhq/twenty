@@ -31,6 +31,7 @@ const StyledMainColumn = styled.div`
   flex-direction: column;
   min-height: 0;
   min-width: 0;
+  overflow-x: clip;
   position: relative;
 
   @media print {
