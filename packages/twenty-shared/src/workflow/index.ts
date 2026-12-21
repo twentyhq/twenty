@@ -251,6 +251,7 @@ export type {
 } from './workflow-schema/types/OutputSchema';
 export { buildAppEventTriggerOutputSchema } from './workflow-schema/utils/build-app-event-trigger-output-schema';
 export { buildManualTriggerMetadataNode } from './workflow-schema/utils/build-manual-trigger-metadata-node';
+export { canRunReadVariable } from './workflow-schema/utils/can-run-read-variable';
 export { collectOutputSchemaPaths } from './workflow-schema/utils/collect-output-schema-paths';
 export type { OutputSchemaPathFailure } from './workflow-schema/utils/find-output-schema-path-failure';
 export { findOutputSchemaPathFailure } from './workflow-schema/utils/find-output-schema-path-failure';
@@ -258,6 +259,7 @@ export {
   isFlattenedArrayOutputSchema,
   getCurrentItemSchemaFromFlattenedArrayOutputSchema,
 } from './workflow-schema/utils/flattened-array-output-schema';
+export { isOutputSchemaPersisted } from './workflow-schema/utils/is-output-schema-persisted';
 export { navigateOutputSchemaProperty } from './workflow-schema/utils/navigate-output-schema-property';
 export type { ResolvedVariable } from './workflow-schema/utils/resolve-variable-path-in-output-schema';
 export {
