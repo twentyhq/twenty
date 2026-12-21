@@ -5,16 +5,16 @@ import { resolvePaneRoutes } from '@/app/routing/split-view/utils/resolvePaneRou
 import { Pane } from '@/pane-page/components/Pane';
 import { PanesLayout } from '@/pane-page/components/PanesLayout';
 import { useCanDisplaySplitView } from '@/pane-page/hooks/useCanDisplaySplitView';
-import { splitViewListObjectNamePluralSelector } from '@/pane-page/states/selectors/splitViewListObjectNamePluralSelector';
-import { getSplitViewListObjectNamePlural } from '@/pane-page/utils/getSplitViewListObjectNamePlural';
+import { splitViewOriginListObjectNamePluralSelector } from '@/pane-page/states/selectors/splitViewOriginListObjectNamePluralSelector';
+import { getSplitViewOriginListObjectNamePlural } from '@/pane-page/utils/getSplitViewOriginListObjectNamePlural';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 
 export const Panes = () => {
   const location = useLocation();
   const routeObjects = useWorkspaceRouteObjects();
   const canDisplaySplitView = useCanDisplaySplitView();
-  const splitViewListObjectNamePlural = useAtomStateValue(
-    splitViewListObjectNamePluralSelector,
+  const splitViewOriginListObjectNamePlural = useAtomStateValue(
+    splitViewOriginListObjectNamePluralSelector,
   );
 
   const paneRoutes = resolvePaneRoutes({
@@ -29,9 +29,9 @@ export const Panes = () => {
 
   return (
     <PanesLayout
-      listObjectNamePlural={
-        getSplitViewListObjectNamePlural({ paneRoutes }) ??
-        splitViewListObjectNamePlural
+      splitViewOriginListObjectNamePlural={
+        getSplitViewOriginListObjectNamePlural({ paneRoutes }) ??
+        splitViewOriginListObjectNamePlural
       }
       firstPane={
         <Pane panePosition="first" location={paneRoutes.first.location} />

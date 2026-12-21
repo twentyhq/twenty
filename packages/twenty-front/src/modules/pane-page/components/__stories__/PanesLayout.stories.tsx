@@ -26,16 +26,16 @@ const StyledPane = styled.div`
 
 type PanesLayoutStoryProps = {
   panesWidth: number;
-  listObjectNamePlural?: string;
+  splitViewOriginListObjectNamePlural?: string;
 };
 
 const PanesLayoutStory = ({
   panesWidth,
-  listObjectNamePlural,
+  splitViewOriginListObjectNamePlural,
 }: PanesLayoutStoryProps) => (
   <StyledPanes widthInPixels={panesWidth}>
     <PanesLayout
-      listObjectNamePlural={listObjectNamePlural}
+      splitViewOriginListObjectNamePlural={splitViewOriginListObjectNamePlural}
       firstPane={<StyledPane>First pane</StyledPane>}
       secondPane={<StyledPane>Record</StyledPane>}
     />
@@ -62,7 +62,7 @@ const meta: Meta<typeof PanesLayoutStory> = {
   title: 'Modules/PanePage/PanesLayout',
   component: PanesLayoutStory,
   decorators: [ComponentDecorator],
-  args: { panesWidth: 1000, listObjectNamePlural: 'companies' },
+  args: { panesWidth: 1000, splitViewOriginListObjectNamePlural: 'companies' },
   beforeEach: () => {
     jotaiStore.set(standalonePaneWidthAtom, null);
     jotaiStore.set(
@@ -104,7 +104,7 @@ export const ResizesWithKeyboard: Story = {
 };
 
 export const TwoRecordsWithoutAList: Story = {
-  args: { listObjectNamePlural: undefined },
+  args: { splitViewOriginListObjectNamePlural: undefined },
   play: async ({ canvasElement }) => {
     await expectFirstPaneWidth({ canvasElement, width: '500px' });
     await waitFor(() =>

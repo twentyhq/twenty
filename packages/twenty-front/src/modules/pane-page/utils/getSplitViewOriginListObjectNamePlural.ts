@@ -5,7 +5,7 @@ import { type ResolvedPaneRoutes } from '@/app/routing/split-view/types/Resolved
 import { type PanePageHistoryEntry } from '@/pane-page/types/PanePageHistoryEntry';
 import { type PanePageIds } from '@/pane-page/types/PanePageIds';
 
-export const getSplitViewListObjectNamePlural = ({
+export const getSplitViewOriginListObjectNamePlural = ({
   paneRoutes,
   panePageIds,
   currentPanePageHistoryEntry,
@@ -14,7 +14,7 @@ export const getSplitViewListObjectNamePlural = ({
   panePageIds?: PanePageIds;
   currentPanePageHistoryEntry?: Pick<
     PanePageHistoryEntry,
-    'panePageIds' | 'splitViewListObjectNamePlural'
+    'panePageIds' | 'splitViewOriginListObjectNamePlural'
   >;
 }) => {
   if (paneRoutes.type !== 'split') {
@@ -37,6 +37,6 @@ export const getSplitViewListObjectNamePlural = ({
     panePageIds.second === previousPanePageIds.second;
 
   return isContinuingSplitView
-    ? currentPanePageHistoryEntry?.splitViewListObjectNamePlural
+    ? currentPanePageHistoryEntry?.splitViewOriginListObjectNamePlural
     : undefined;
 };

@@ -13,7 +13,7 @@ import { getCurrentPanePageHistoryEntry } from '@/pane-page/utils/getCurrentPane
 import { getPanePageHistoryAfterLocationChange } from '@/pane-page/utils/getPanePageHistoryAfterLocationChange';
 import { getPanePageIdsForLocation } from '@/pane-page/utils/getPanePageIdsForLocation';
 import { getReleasedPanePageIds } from '@/pane-page/utils/getReleasedPanePageIds';
-import { getSplitViewListObjectNamePlural } from '@/pane-page/utils/getSplitViewListObjectNamePlural';
+import { getSplitViewOriginListObjectNamePlural } from '@/pane-page/utils/getSplitViewOriginListObjectNamePlural';
 import { isPanePageScopedId } from '@/pane-page/utils/isPanePageScopedId';
 import { setPanePagePointers } from '@/pane-page/utils/setPanePagePointers';
 import { releaseComponentStatesByCacheKey } from '@/ui/utilities/state/component-state/utils/releaseComponentStatesByCacheKey';
@@ -63,11 +63,12 @@ export const syncPanePageHistoryWithRouterState = ({
       search: location.search,
       hash: location.hash,
       panePageIds,
-      splitViewListObjectNamePlural: getSplitViewListObjectNamePlural({
-        paneRoutes,
-        panePageIds,
-        currentPanePageHistoryEntry,
-      }),
+      splitViewOriginListObjectNamePlural:
+        getSplitViewOriginListObjectNamePlural({
+          paneRoutes,
+          panePageIds,
+          currentPanePageHistoryEntry,
+        }),
     },
   });
 

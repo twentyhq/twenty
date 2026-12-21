@@ -6,7 +6,7 @@ import { contextStoreEntryIdByInstanceIdFamilyState } from '@/context-store/stat
 import { setRouteContextStoreValues } from '@/context-store/utils/setRouteContextStoreValues';
 import { getRecordIndexIdFromObjectNamePluralAndViewId } from '@/object-record/utils/getRecordIndexIdFromObjectNamePluralAndViewId';
 import { focusedPanePositionState } from '@/pane-page/states/focusedPanePositionState';
-import { splitViewListObjectNamePluralSelector } from '@/pane-page/states/selectors/splitViewListObjectNamePluralSelector';
+import { splitViewOriginListObjectNamePluralSelector } from '@/pane-page/states/selectors/splitViewOriginListObjectNamePluralSelector';
 import { getPanePageScopedId } from '@/pane-page/utils/getPanePageScopedId';
 import { setFocusedPanePosition } from '@/pane-page/utils/setFocusedPanePosition';
 import { syncPanePageHistoryWithRouterState } from '@/pane-page/utils/syncPanePageHistoryWithRouterState';
@@ -74,7 +74,7 @@ describe('syncPanePageHistoryWithRouterState', () => {
       '/object/company/globex/split/object/person/john',
     ]) {
       syncWithPath({ store, path });
-      expect(store.get(splitViewListObjectNamePluralSelector.atom)).toBe(
+      expect(store.get(splitViewOriginListObjectNamePluralSelector.atom)).toBe(
         'people',
       );
     }
@@ -86,7 +86,7 @@ describe('syncPanePageHistoryWithRouterState', () => {
     });
 
     expect(
-      store.get(splitViewListObjectNamePluralSelector.atom),
+      store.get(splitViewOriginListObjectNamePluralSelector.atom),
     ).toBeUndefined();
   });
 

@@ -35,13 +35,13 @@ const StyledPanes = styled.div<{ firstPaneWidth: string; isSplit: boolean }>`
 `;
 
 type PanesLayoutProps = {
-  listObjectNamePlural?: string;
+  splitViewOriginListObjectNamePlural?: string;
   firstPane: ReactElement;
   secondPane: ReactElement | null;
 };
 
 export const PanesLayout = ({
-  listObjectNamePlural,
+  splitViewOriginListObjectNamePlural,
   firstPane,
   secondPane,
 }: PanesLayoutProps) => {
@@ -49,7 +49,7 @@ export const PanesLayout = ({
   const panesRef = useRef<HTMLDivElement>(null);
   const [savedWidth, setSavedWidth] = useAtomFamilyState(
     splitViewFirstPaneWidthFamilyState,
-    listObjectNamePlural ?? null,
+    splitViewOriginListObjectNamePlural ?? null,
   );
   const [liveWidth, setLiveWidth] = useState<number | null>(null);
   const [panesWidth, setPanesWidth] = useState(0);
@@ -81,7 +81,9 @@ export const PanesLayout = ({
   const { min, listDefault } = SPLIT_VIEW_PANE_WIDTH_CONSTRAINTS;
   const isSplit = isDefined(secondPane);
   const maxWidth = Math.max(min, panesWidth - min);
-  const defaultWidth = isDefined(listObjectNamePlural) ? listDefault : null;
+  const defaultWidth = isDefined(splitViewOriginListObjectNamePlural)
+    ? listDefault
+    : null;
   const width = liveWidth ?? savedWidth ?? defaultWidth;
 
   return (
