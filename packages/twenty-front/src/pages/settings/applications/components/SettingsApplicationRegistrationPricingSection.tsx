@@ -9,9 +9,8 @@ import { Section } from 'twenty-ui/components/layout';
 import { IconPlus, IconTrash } from 'twenty-ui/icon';
 import { Button } from 'twenty-ui/primitives/input';
 import { themeCssVariables } from 'twenty-ui/theme';
-import { z } from 'zod';
 
-import { isValidApplicationBillingPriceAmount } from '@/settings/applications/utils/isValidApplicationBillingPriceAmount';
+import { getApplicationRegistrationPricingFormSchema } from '@/settings/applications/validation-schemas/applicationRegistrationPricingFormSchema';
 import { Select } from '@/ui/input/components/Select';
 import { SettingsTextInput } from '@/ui/input/components/SettingsTextInput';
 import {
@@ -65,22 +64,6 @@ export const SettingsApplicationRegistrationPricingSection = ({
     UpdateApplicationRegistrationBillingDocument,
   );
 
-  const validationSchema = z.object({
-    prices: z.array(
-      z.object({
-        universalIdentifier: z.string().nullable(),
-        label: z
-          .string()
-          .trim()
-          .min(1, t`Label is required`),
-        amount: z
-          .string()
-          .refine(isValidApplicationBillingPriceAmount, t`Invalid amount`),
-        per: z.enum(ApplicationBillingPriceUnit).nullable(),
-      }),
-    ),
-  });
-
   const {
     control,
     handleSubmit,
@@ -88,7 +71,7 @@ export const SettingsApplicationRegistrationPricingSection = ({
     formState: { isDirty },
   } = useForm<FormValues>({
     mode: 'onSubmit',
-    resolver: zodResolver(validationSchema),
+    resolver: zodResolver(getApplicationRegistrationPricingFormSchema()),
     defaultValues: {
       prices: buildApplicationRegistrationPriceFormValues(billingPrices),
     },
