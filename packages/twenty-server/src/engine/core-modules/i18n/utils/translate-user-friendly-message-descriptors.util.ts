@@ -6,21 +6,28 @@ const USER_FRIENDLY_MESSAGE_KEY = 'userFriendlyMessage';
 const isMessageDescriptor = (value: unknown): value is MessageDescriptor =>
   isObject(value) && 'id' in value && isString(value.id);
 
-const translateMessageDescriptor = (
-  descriptor: MessageDescriptor,
-  i18n: Pick<I18n, '_'>,
-): string =>
-  i18n._({
+const translateMessageDescriptor = ({
+  descriptor,
+  i18n,
+}: {
+  descriptor: MessageDescriptor;
+  i18n: Pick<I18n, '_'>;
+}): string => {
+  // Not inlined in the call below: lingui extract crashes on a spread in an object given to i18n._
+  const descriptorWithTranslatedValues: MessageDescriptor = {
     ...descriptor,
     values: Object.fromEntries(
       Object.entries(descriptor.values ?? {}).map(([name, value]) => [
         name,
         isMessageDescriptor(value)
-          ? translateMessageDescriptor(value, i18n)
+          ? translateMessageDescriptor({ descriptor: value, i18n })
           : value,
       ]),
     ),
-  });
+  };
+
+  return i18n._(descriptorWithTranslatedValues);
+};
 
 const translateValueRecursively = (
   value: unknown,
@@ -28,7 +35,7 @@ const translateValueRecursively = (
   parentKey?: string,
 ): unknown => {
   if (parentKey === USER_FRIENDLY_MESSAGE_KEY && isMessageDescriptor(value)) {
-    return translateMessageDescriptor(value, i18n);
+    return translateMessageDescriptor({ descriptor: value, i18n });
   }
 
   if (isArray(value)) {

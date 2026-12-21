@@ -18,7 +18,9 @@ const getReasonForUser = ({
   code,
   message,
   userFriendlyMessage,
-}: WorkflowValidationIssue): MessageDescriptor | string =>
+}: Pick<WorkflowValidationIssue, 'code' | 'message' | 'userFriendlyMessage'>):
+  | MessageDescriptor
+  | string =>
   userFriendlyMessage ??
   WORKFLOW_VALIDATION_ISSUE_USER_FRIENDLY_MESSAGE_BY_CODE[code] ??
   message;

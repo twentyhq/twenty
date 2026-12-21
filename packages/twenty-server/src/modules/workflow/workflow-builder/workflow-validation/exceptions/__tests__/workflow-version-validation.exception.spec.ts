@@ -48,17 +48,28 @@ const issue = (message: string): WorkflowValidationIssue => ({
   message,
 });
 
-const emptyFormStep = {
+const emptyFormStep: WorkflowFormAction = {
   id: 'step-1',
   name: 'Ask budget',
   type: WorkflowActionType.FORM,
-  settings: { input: [] as WorkflowFormAction['settings']['input'] },
-} as WorkflowFormAction;
+  valid: true,
+  settings: {
+    input: [],
+    outputSchema: {},
+    errorHandlingOptions: {
+      retryOnFailure: { value: 0 },
+      continueOnFailure: { value: false },
+    },
+  },
+};
 
-const userMessageOf = (
-  { userFriendlyMessage }: WorkflowVersionValidationException,
-  i18n: I18n = englishI18n,
-) =>
+const getUserMessage = ({
+  exception: { userFriendlyMessage },
+  i18n = englishI18n,
+}: {
+  exception: Pick<WorkflowVersionValidationException, 'userFriendlyMessage'>;
+  i18n?: I18n;
+}) =>
   translateUserFriendlyMessageDescriptors({ userFriendlyMessage }, i18n)
     .userFriendlyMessage;
 
@@ -73,8 +84,8 @@ describe('WorkflowVersionValidationException', () => {
       ],
     );
 
-    expect(userMessageOf(exception)).toContain('cannot be saved');
-    expect(userMessageOf(exception)).toContain('Answer name is required');
+    expect(getUserMessage({ exception })).toContain('cannot be saved');
+    expect(getUserMessage({ exception })).toContain('Answer name is required');
   });
 
   it('should tell the user why the version cannot be activated', () => {
@@ -83,8 +94,10 @@ describe('WorkflowVersionValidationException', () => {
       [issue('Classify step "Classify" has nothing to classify.')],
     );
 
-    expect(userMessageOf(exception)).toContain('not ready to be activated');
-    expect(userMessageOf(exception)).toContain('has nothing to classify');
+    expect(getUserMessage({ exception })).toContain(
+      'not ready to be activated',
+    );
+    expect(getUserMessage({ exception })).toContain('has nothing to classify');
   });
 
   it('should show the first few reasons and count the rest', () => {
@@ -93,7 +106,7 @@ describe('WorkflowVersionValidationException', () => {
       ['first', 'second', 'third', 'fourth', 'fifth'].map(issue),
     );
 
-    const message = userMessageOf(exception);
+    const message = getUserMessage({ exception });
 
     expect(message).toContain('first; second; third');
     expect(message).toContain('(+2 more)');
@@ -115,7 +128,7 @@ describe('WorkflowVersionValidationException', () => {
       ],
     );
 
-    expect(userMessageOf(exception, frenchI18n)).toBe(
+    expect(getUserMessage({ exception, i18n: frenchI18n })).toBe(
       'Cette version de workflow n\'est pas prête à être activée. La version du flux de travail ne contient pas de déclencheur; L\'action de formulaire "Ask budget" doit avoir au moins un champ; No translated text for {{trigger.id}} (+1 de plus)',
     );
     expect(exception.message).toContain(
