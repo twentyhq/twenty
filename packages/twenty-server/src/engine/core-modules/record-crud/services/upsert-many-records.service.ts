@@ -29,7 +29,14 @@ export class UpsertManyRecordsService {
   ) {}
 
   async execute(params: UpsertManyRecordsParams): Promise<ToolOutput> {
-    const { objectName, objectRecords, authContext } = params;
+    const {
+      objectName,
+      objectRecords,
+      authContext,
+      shouldPreserveExistingRecords = false,
+      shouldMatchByName = false,
+      shouldUpdateRecordsMatchedByName = false,
+    } = params;
 
     try {
       const {
@@ -60,11 +67,6 @@ export class UpsertManyRecordsService {
         ...(isDefined(params.createdBy) && { createdBy: params.createdBy }),
       }));
 
-      const {
-        shouldPreserveExistingRecords = false,
-        shouldMatchByName = false,
-        shouldUpdateRecordsMatchedByName = false,
-      } = params;
       const shouldReportPreservedRecords =
         shouldPreserveExistingRecords ||
         (shouldMatchByName && !shouldUpdateRecordsMatchedByName);
@@ -113,14 +115,6 @@ export class UpsertManyRecordsService {
         `${upsertedRecordsMessage} in workspace ${authContext.workspace.id} (unchanged: ${unchangedCount}, skipped: ${skippedExistingCount}, ambiguous: ${ambiguousLabels.length}, repeated: ${repeatedLabelsCount})`,
       );
 
-      const message = buildUpsertManyRecordsMessage({
-        upsertedRecordsMessage,
-        unchangedCount,
-        skippedExistingCount,
-        ambiguousLabels,
-        repeatedLabelsCount,
-      });
-
       const toSlimRecord = (record: Partial<ObjectRecord>) => ({
         id: record.id,
         displayName: getRecordDisplayName(
@@ -132,7 +126,13 @@ export class UpsertManyRecordsService {
 
       return {
         success: true,
-        message,
+        message: buildUpsertManyRecordsMessage({
+          upsertedRecordsMessage,
+          unchangedCount,
+          skippedExistingCount,
+          ambiguousLabels,
+          repeatedLabelsCount,
+        }),
         result: {
           records: params.slimResponse
             ? upsertedRecords.map(toSlimRecord)
@@ -142,15 +142,15 @@ export class UpsertManyRecordsService {
           total: upsertedRecords.length,
           ...(shouldReportPreservedRecords &&
             isDefined(split) && {
-              unchanged: split.unchangedExistingRecords.length,
-              skippedExisting: split.skippedExistingRecords.length,
+              unchanged: unchangedCount,
+              skippedExisting: skippedExistingCount,
               skippedExistingRecords:
                 split.skippedExistingRecords.map(toSlimRecord),
             }),
           ...(shouldMatchByName &&
             isDefined(split) && {
-              ambiguousNames: split.ambiguousLabels,
-              repeatedRows: split.repeatedLabels.length,
+              ambiguousNames: ambiguousLabels,
+              repeatedRows: repeatedLabelsCount,
             }),
         },
       };

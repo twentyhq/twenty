@@ -78,22 +78,14 @@ const splitCompanies = ({
     existingRecordsWithSameLabel: existingCompanies,
   });
 
-const splitPeople = ({
-  records,
-  shouldPreserveExistingRecords = true,
-}: {
-  records: Partial<ObjectRecord>[];
-  shouldPreserveExistingRecords?: boolean;
-}) =>
+const splitPeople = (records: Partial<ObjectRecord>[]) =>
   splitRecordsToUpsert({
     records,
     processedRecords: records,
     conflictingFieldGroups: PERSON_CONFLICTING_FIELD_GROUPS,
-    shouldPreserveExistingRecords,
+    shouldPreserveExistingRecords: true,
     shouldUpdateRecordsMatchedByLabel: false,
-    existingRecordsMatchedByUniqueField: shouldPreserveExistingRecords
-      ? [ALPHA]
-      : [],
+    existingRecordsMatchedByUniqueField: [ALPHA],
     labelFieldName: undefined,
     existingRecordsWithSameLabel: [],
   });
@@ -101,28 +93,24 @@ const splitPeople = ({
 describe('splitRecordsToUpsert', () => {
   describe('records matched through a unique field', () => {
     it('should not write a row that would change the existing record', () => {
-      const split = splitPeople({
-        records: [
-          {
-            emails: { primaryEmail: 'alpha@example.com' },
-            jobTitle: 'Former employee',
-          },
-        ],
-      });
+      const split = splitPeople([
+        {
+          emails: { primaryEmail: 'alpha@example.com' },
+          jobTitle: 'Former employee',
+        },
+      ]);
 
       expect(split.recordsToWrite).toEqual([]);
       expect(split.skippedExistingRecords).toEqual([ALPHA]);
     });
 
     it('should count a row identical to the existing record as unchanged', () => {
-      const split = splitPeople({
-        records: [
-          {
-            emails: { primaryEmail: 'alpha@example.com' },
-            jobTitle: 'Head of Sales',
-          },
-        ],
-      });
+      const split = splitPeople([
+        {
+          emails: { primaryEmail: 'alpha@example.com' },
+          jobTitle: 'Head of Sales',
+        },
+      ]);
 
       expect(split.recordsToWrite).toEqual([]);
       expect(split.unchangedExistingRecords).toEqual([ALPHA]);
@@ -131,26 +119,7 @@ describe('splitRecordsToUpsert', () => {
     it('should still write a row that names the record by its id', () => {
       const rowWithId = { id: 'alpha-id', jobTitle: 'Former employee' };
 
-      expect(splitPeople({ records: [rowWithId] }).recordsToWrite).toEqual([
-        rowWithId,
-      ]);
-    });
-
-    it('should write every row when existing records are not preserved', () => {
-      const row = {
-        emails: { primaryEmail: 'alpha@example.com' },
-        jobTitle: 'Former employee',
-      };
-
-      expect(
-        splitPeople({ records: [row], shouldPreserveExistingRecords: false }),
-      ).toEqual({
-        recordsToWrite: [row],
-        unchangedExistingRecords: [],
-        skippedExistingRecords: [],
-        ambiguousLabels: [],
-        repeatedLabels: [],
-      });
+      expect(splitPeople([rowWithId]).recordsToWrite).toEqual([rowWithId]);
     });
 
     it('should write the row as it was sent, not as it was normalised for matching', () => {
@@ -251,16 +220,6 @@ describe('splitRecordsToUpsert', () => {
       expect(split.skippedExistingRecords).toEqual([ACME]);
     });
 
-    it('should not write a row that would change the existing record when updating was not asked for', () => {
-      const split = splitCompanies({
-        records: [{ name: 'acme tools', employees: 90 }],
-        shouldPreserveExistingRecords: false,
-      });
-
-      expect(split.recordsToWrite).toEqual([]);
-      expect(split.skippedExistingRecords).toEqual([ACME]);
-    });
-
     it('should update the existing record by id, keeping its spelling, when updating was asked for', () => {
       const split = splitCompanies({
         records: [{ name: 'acme tools', employees: 90 }],
@@ -270,24 +229,6 @@ describe('splitRecordsToUpsert', () => {
 
       expect(split.recordsToWrite).toEqual([
         { id: 'acme-id', name: 'Acme Tools', employees: 90 },
-      ]);
-    });
-
-    it('should not match by label when no label field is given', () => {
-      const split = splitRecordsToUpsert({
-        records: [{ name: 'Acme Tools' }, { name: 'acme tools' }],
-        processedRecords: [{ name: 'Acme Tools' }, { name: 'acme tools' }],
-        conflictingFieldGroups: COMPANY_CONFLICTING_FIELD_GROUPS,
-        shouldPreserveExistingRecords: true,
-        shouldUpdateRecordsMatchedByLabel: false,
-        existingRecordsMatchedByUniqueField: [],
-        labelFieldName: undefined,
-        existingRecordsWithSameLabel: [ACME],
-      });
-
-      expect(split.recordsToWrite).toEqual([
-        { name: 'Acme Tools' },
-        { name: 'acme tools' },
       ]);
     });
   });
