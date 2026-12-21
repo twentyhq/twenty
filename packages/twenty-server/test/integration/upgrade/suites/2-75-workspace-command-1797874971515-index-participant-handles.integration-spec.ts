@@ -171,6 +171,13 @@ describe('2-75 workspace command - index participant handles (integration)', () 
 
     const upgradedIndexes = await readIndexes();
 
+    expect(
+      await global.testDataSource.query(
+        'SELECT attname FROM pg_stats WHERE schemaname = $1 AND tablename = $2',
+        [schema, initialMetadata[0].name],
+      ),
+    ).toEqual([{ attname: 'lower' }]);
+
     expect(upgradedIndexes).toEqual(
       initialIndexes.map(
         ({
