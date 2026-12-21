@@ -2142,7 +2142,7 @@ export class ConfigVariables {
   @ConfigVariablesMetadata({
     group: ConfigVariablesGroup.RATE_LIMITING,
     description:
-      'Time-to-live for the password sign-in rate limiting window, in milliseconds',
+      'Time-to-live for the password sign-in rate limiting window, in milliseconds. 0 disables password sign-in rate limiting.',
     type: ConfigVariableType.NUMBER,
   })
   @CastToPositiveNumber()
@@ -2151,16 +2151,25 @@ export class ConfigVariables {
   @ConfigVariablesMetadata({
     group: ConfigVariablesGroup.RATE_LIMITING,
     description:
-      'Maximum number of failed password sign-in attempts for a single email address in the rate limiting window, whether or not an account uses that address',
+      'Maximum number of failed password sign-in attempts for a single email address from a single client IP (or IPv6 /64 network) in the rate limiting window. 0 disables this limit.',
     type: ConfigVariableType.NUMBER,
   })
   @CastToPositiveNumber()
-  PASSWORD_SIGN_IN_RATE_LIMITING_PER_EMAIL_LIMIT = 10;
+  PASSWORD_SIGN_IN_RATE_LIMITING_PER_EMAIL_AND_IP_LIMIT = 10;
 
   @ConfigVariablesMetadata({
     group: ConfigVariablesGroup.RATE_LIMITING,
     description:
-      'Maximum number of failed password sign-in attempts from a single client IP in the rate limiting window, across all email addresses',
+      'Maximum number of failed password sign-in attempts for a single email address in the rate limiting window, across all client IPs. Keep it well above the per email and IP limit, so that a single client cannot use it up. 0 disables this limit.',
+    type: ConfigVariableType.NUMBER,
+  })
+  @CastToPositiveNumber()
+  PASSWORD_SIGN_IN_RATE_LIMITING_PER_EMAIL_LIMIT = 100;
+
+  @ConfigVariablesMetadata({
+    group: ConfigVariablesGroup.RATE_LIMITING,
+    description:
+      'Maximum number of failed password sign-in attempts from a single client IP (or IPv6 /64 network) in the rate limiting window, across all email addresses. 0 disables this limit.',
     type: ConfigVariableType.NUMBER,
   })
   @CastToPositiveNumber()

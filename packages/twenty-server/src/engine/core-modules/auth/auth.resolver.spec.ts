@@ -7,6 +7,7 @@ import { AppTokenEntity } from 'src/engine/core-modules/app-token/app-token.enti
 import { AuthExceptionCode } from 'src/engine/core-modules/auth/auth.exception';
 import { EventLogEmitterService } from 'src/engine/core-modules/event-logs/emit/event-log-emitter.service';
 import { ImpersonationAuthorizationService } from 'src/engine/core-modules/impersonation/services/impersonation-authorization.service';
+import { PasswordSignInThrottlerService } from 'src/engine/core-modules/auth/services/password-sign-in-throttler.service';
 import { SignInUpService } from 'src/engine/core-modules/auth/services/sign-in-up.service';
 import { AccessTokenService } from 'src/engine/core-modules/auth/token/services/access-token.service';
 import { SsoExchangeTokenService } from 'src/engine/core-modules/auth/token/services/sso-exchange-token.service';
@@ -195,8 +196,14 @@ describe('AuthResolver', () => {
           provide: ThrottlerService,
           useValue: {
             tokenBucketThrottleOrThrow: jest.fn(),
-            tryConsumeTokenBuckets: jest.fn().mockResolvedValue([1, 0, 0]),
-            tokenBucketRefund: jest.fn(),
+          },
+        },
+        {
+          provide: PasswordSignInThrottlerService,
+          useValue: {
+            runPasswordCheckOrThrow: jest.fn(({ checkPassword }) =>
+              checkPassword(),
+            ),
           },
         },
         {
@@ -258,7 +265,7 @@ describe('AuthResolver', () => {
         },
         {
           provide: TwentyConfigService,
-          useValue: { get: jest.fn() },
+          useValue: {},
         },
         {
           provide: EventLogEmitterService,
