@@ -16,6 +16,7 @@ import { setFocusedPanePosition } from '@/pane-page/utils/setFocusedPanePosition
 import { SIDE_PANEL_WIDTH_VAR } from '@/side-panel/states/sidePanelWidthState';
 import { PageHeaderLeadingActionsContext } from '@/ui/layout/contexts/PageHeaderLeadingActionsContext';
 
+import { getUiZoom } from '@/ui/theme/utils/getUiZoom';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useSetAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useSetAtomFamilyState';
 
@@ -94,11 +95,12 @@ export const Pane = ({
   // A ref callback measures before the first paint, so the page never renders for the wrong width
   const observePaneWidth = useCallback(
     (paneElement: HTMLDivElement) => {
-      setPaneWidth(paneElement.getBoundingClientRect().width);
+      const measurePaneWidth = () =>
+        setPaneWidth(paneElement.getBoundingClientRect().width / getUiZoom());
 
-      const resizeObserver = new ResizeObserver(() =>
-        setPaneWidth(paneElement.getBoundingClientRect().width),
-      );
+      measurePaneWidth();
+
+      const resizeObserver = new ResizeObserver(measurePaneWidth);
 
       resizeObserver.observe(paneElement);
 
