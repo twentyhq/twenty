@@ -5,11 +5,16 @@ import { isDefined } from 'twenty-shared/utils';
 import { Brackets } from 'typeorm';
 
 import { DataArgProcessorService } from 'src/engine/api/common/common-args-processors/data-arg-processor/data-arg-processor.service';
+import {
+  CommonQueryRunnerException,
+  CommonQueryRunnerExceptionCode,
+} from 'src/engine/api/common/common-query-runners/errors/common-query-runner.exception';
 import { type ConflictingFieldGroup } from 'src/engine/api/common/common-query-runners/common-create-many-query-runner/types/conflicting-field-group.type';
 import { type PartialObjectRecordWithId } from 'src/engine/api/common/common-query-runners/common-create-many-query-runner/types/partial-object-record-with-id.type';
 import { buildWhereConditions } from 'src/engine/api/common/common-query-runners/common-create-many-query-runner/utils/build-where-conditions.util';
 import { getConflictingFields } from 'src/engine/api/common/common-query-runners/common-create-many-query-runner/utils/get-conflicting-fields.util';
 import { getAllSelectableColumnNames } from 'src/engine/api/utils/get-all-selectable-column-names.util';
+import { STANDARD_ERROR_MESSAGE } from 'src/engine/constants/standard-error-message.constant';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { type LabelMatchOnUpsert } from 'src/engine/core-modules/record-crud/types/label-match-on-upsert.type';
 import { buildLabelMatchOnUpsert } from 'src/engine/core-modules/record-crud/utils/build-label-match-on-upsert.util';
@@ -70,11 +75,16 @@ export class UpsertManyRecordsSplitService {
       flatIndexMaps,
     } = context;
 
-    if (
-      (!shouldPreserveExistingRecords && !shouldMatchByName) ||
-      !isDefined(flatIndexMaps)
-    ) {
+    if (!shouldPreserveExistingRecords && !shouldMatchByName) {
       return undefined;
+    }
+
+    if (!isDefined(flatIndexMaps)) {
+      throw new CommonQueryRunnerException(
+        'Missing flatIndexMaps to split the records to upsert',
+        CommonQueryRunnerExceptionCode.MISSING_FLAT_INDEX_MAPS,
+        { userFriendlyMessage: STANDARD_ERROR_MESSAGE },
+      );
     }
 
     const processedRecords = await this.dataArgProcessorService.process({

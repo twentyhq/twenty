@@ -3,6 +3,7 @@ import { FieldMetadataType } from 'twenty-shared/types';
 
 import { buildLabelMatchOnUpsert } from 'src/engine/core-modules/record-crud/utils/build-label-match-on-upsert.util';
 import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
+import { type SyncableFlatEntity } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-from.type';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { addFlatEntityToFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/add-flat-entity-to-flat-entity-maps-or-throw.util';
 import { getFlatFieldMetadataMock } from 'src/engine/metadata-modules/flat-field-metadata/__mocks__/get-flat-field-metadata.mock';
@@ -13,6 +14,15 @@ import { type FlatSearchFieldMetadata } from 'src/engine/metadata-modules/flat-s
 const OBJECT_ID = 'company-object-id';
 const NAME_FIELD_ID = 'name-field-id';
 const SEARCH_VECTOR_FIELD_ID = 'search-vector-field-id';
+
+const buildFlatEntityMaps = <TFlatEntity extends SyncableFlatEntity>(
+  flatEntities: TFlatEntity[],
+) =>
+  flatEntities.reduce<FlatEntityMaps<TFlatEntity>>(
+    (flatEntityMaps, flatEntity) =>
+      addFlatEntityToFlatEntityMapsOrThrow({ flatEntity, flatEntityMaps }),
+    createEmptyFlatEntityMaps(),
+  );
 
 const buildObject = (universalIdentifier: string) =>
   getFlatObjectMetadataMock({
@@ -25,7 +35,7 @@ const buildObject = (universalIdentifier: string) =>
 const buildFieldMaps = (
   nameFieldType: FieldMetadataType = FieldMetadataType.TEXT,
 ) =>
-  [
+  buildFlatEntityMaps<FlatFieldMetadata>([
     getFlatFieldMetadataMock({
       id: NAME_FIELD_ID,
       universalIdentifier: 'name-field-uid',
@@ -40,11 +50,7 @@ const buildFieldMaps = (
       type: FieldMetadataType.TS_VECTOR,
       name: 'searchVector',
     }),
-  ].reduce<FlatEntityMaps<FlatFieldMetadata>>(
-    (flatEntityMaps, flatEntity) =>
-      addFlatEntityToFlatEntityMapsOrThrow({ flatEntity, flatEntityMaps }),
-    createEmptyFlatEntityMaps(),
-  );
+  ]);
 
 const NAME_SEARCH_FIELD: FlatSearchFieldMetadata = {
   id: 'name-search-field-id',
@@ -65,13 +71,6 @@ const NAME_SEARCH_FIELD: FlatSearchFieldMetadata = {
   updatedAt: '2024-01-01T00:00:00.000Z',
 };
 
-const buildSearchFieldMaps = (searchFields: FlatSearchFieldMetadata[]) =>
-  searchFields.reduce<FlatEntityMaps<FlatSearchFieldMetadata>>(
-    (flatEntityMaps, flatEntity) =>
-      addFlatEntityToFlatEntityMapsOrThrow({ flatEntity, flatEntityMaps }),
-    createEmptyFlatEntityMaps(),
-  );
-
 describe('buildLabelMatchOnUpsert', () => {
   it('matches companies by name and names the search vector that holds it', () => {
     expect(
@@ -80,7 +79,8 @@ describe('buildLabelMatchOnUpsert', () => {
           STANDARD_OBJECTS.company.universalIdentifier,
         ),
         flatFieldMetadataMaps: buildFieldMaps(),
-        flatSearchFieldMetadataMaps: buildSearchFieldMaps([NAME_SEARCH_FIELD]),
+        flatSearchFieldMetadataMaps:
+          buildFlatEntityMaps<FlatSearchFieldMetadata>([NAME_SEARCH_FIELD]),
       }),
     ).toEqual({
       labelFieldName: 'name',
@@ -95,7 +95,8 @@ describe('buildLabelMatchOnUpsert', () => {
           STANDARD_OBJECTS.company.universalIdentifier,
         ),
         flatFieldMetadataMaps: buildFieldMaps(),
-        flatSearchFieldMetadataMaps: buildSearchFieldMaps([]),
+        flatSearchFieldMetadataMaps:
+          buildFlatEntityMaps<FlatSearchFieldMetadata>([]),
       })?.searchVectorFieldName,
     ).toBeUndefined();
   });
@@ -107,7 +108,8 @@ describe('buildLabelMatchOnUpsert', () => {
           STANDARD_OBJECTS.person.universalIdentifier,
         ),
         flatFieldMetadataMaps: buildFieldMaps(),
-        flatSearchFieldMetadataMaps: buildSearchFieldMaps([NAME_SEARCH_FIELD]),
+        flatSearchFieldMetadataMaps:
+          buildFlatEntityMaps<FlatSearchFieldMetadata>([NAME_SEARCH_FIELD]),
       }),
     ).toBeUndefined();
   });
@@ -119,7 +121,8 @@ describe('buildLabelMatchOnUpsert', () => {
           STANDARD_OBJECTS.company.universalIdentifier,
         ),
         flatFieldMetadataMaps: buildFieldMaps(FieldMetadataType.FULL_NAME),
-        flatSearchFieldMetadataMaps: buildSearchFieldMaps([NAME_SEARCH_FIELD]),
+        flatSearchFieldMetadataMaps:
+          buildFlatEntityMaps<FlatSearchFieldMetadata>([NAME_SEARCH_FIELD]),
       }),
     ).toBeUndefined();
   });
