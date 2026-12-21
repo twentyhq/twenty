@@ -48,13 +48,13 @@
 }
 
 .sm {
-  --tw-segmented-control-block-size: var(--t-spacing-6);
+  --tw-segmented-control-block-size: var(--t-control-height-sm);
   --tw-segmented-control-item-size: var(--t-spacing-5);
   --tw-segmented-control-padding: 1px;
 }
 
 .md {
-  --tw-segmented-control-block-size: var(--t-spacing-8);
+  --tw-segmented-control-block-size: var(--t-control-height-lg);
   --tw-segmented-control-item-size: var(--t-spacing-6);
   --tw-segmented-control-padding: 3px;
 }

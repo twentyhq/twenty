@@ -63,23 +63,9 @@ const StyledAdornmentContainer = styled.div<StyledAdornmentContainerProps>`
   display: flex;
   font-size: ${themeCssVariables.font.size.md};
   font-weight: ${themeCssVariables.font.weight.medium};
-  height: ${({ sizeVariant }) =>
-    sizeVariant === 'xs'
-      ? '20px'
-      : sizeVariant === 'sm'
-        ? '24px'
-        : sizeVariant === 'md'
-          ? '28px'
-          : '32px'};
+  height: ${({ sizeVariant }) => themeCssVariables.input.height[sizeVariant]};
   justify-content: center;
-  line-height: ${({ sizeVariant }) =>
-    sizeVariant === 'xs'
-      ? '20px'
-      : sizeVariant === 'sm'
-        ? '24px'
-        : sizeVariant === 'md'
-          ? '28px'
-          : '32px'};
+  line-height: ${({ sizeVariant }) => themeCssVariables.input.height[sizeVariant]};
   min-width: fit-content;
 
   padding: ${themeCssVariables.spacing[2]};
@@ -92,13 +78,12 @@ const StyledInput = styled.input<
     | 'LeftIcon'
     | 'RightIcon'
     | 'error'
-    | 'sizeVariant'
     | 'width'
     | 'inheritFontStyles'
     | 'autoGrow'
     | 'rightAdornment'
     | 'leftAdornment'
-  >
+  > & { sizeVariant: TextInputSize }
 >`
   background-color: ${themeCssVariables.background.transparent.lighter};
   border: 1px solid
@@ -123,14 +108,7 @@ const StyledInput = styled.input<
     inheritFontStyles ? 'inherit' : themeCssVariables.font.size.md};
   font-weight: ${({ inheritFontStyles }) =>
     inheritFontStyles ? 'inherit' : themeCssVariables.font.weight.regular};
-  height: ${({ sizeVariant }) =>
-    sizeVariant === 'xs'
-      ? '20px'
-      : sizeVariant === 'sm'
-        ? '24px'
-        : sizeVariant === 'md'
-          ? '28px'
-          : '32px'};
+  height: ${({ sizeVariant }) => themeCssVariables.input.height[sizeVariant]};
   max-width: ${({ autoGrow }) => (autoGrow ? '100%' : 'none')};
   outline: none;
   padding: ${({ sizeVariant, autoGrow }) =>
@@ -428,16 +406,16 @@ const autogrowBaseStyle = css`
 `;
 
 const autogrowHeightXs = css`
-  height: 20px;
+  height: ${themeCssVariables.input.height.xs};
 `;
 const autogrowHeightSm = css`
-  height: 24px;
+  height: ${themeCssVariables.input.height.sm};
 `;
 const autogrowHeightMd = css`
-  height: 28px;
+  height: ${themeCssVariables.input.height.md};
 `;
 const autogrowHeightLg = css`
-  height: 32px;
+  height: ${themeCssVariables.input.height.lg};
 `;
 
 const AUTOGROW_HEIGHT_MAP: Record<TextInputSize, string> = {
