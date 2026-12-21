@@ -19,7 +19,12 @@ export const getFieldValueSourceDefinition = ({
     fieldNames: [fieldDefinition.metadata.fieldName],
   }).at(0);
 
-  return isDefined(coreRecordReferenceField)
-    ? getCoreRecordIdFieldDefinition(coreRecordReferenceField)
-    : fieldDefinition;
+  if (
+    !isDefined(coreRecordReferenceField) ||
+    coreRecordReferenceField.displayType === 'text'
+  ) {
+    return fieldDefinition;
+  }
+
+  return getCoreRecordIdFieldDefinition(coreRecordReferenceField);
 };

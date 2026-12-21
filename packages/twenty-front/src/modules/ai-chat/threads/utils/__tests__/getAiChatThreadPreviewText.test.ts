@@ -28,9 +28,15 @@ const getText = ({
   });
 
 describe('getAiChatThreadPreviewText', () => {
-  it('names the member who wrote the last message', () => {
+  it('prefixes the message with the sender’s first name', () => {
     expect(getText({ lastMessageSenderWorkspaceMemberId: 'teammate' })).toBe(
-      'Tim Apple: Legal is reviewing the terms',
+      'Tim: Legal is reviewing the terms',
+    );
+  });
+
+  it('keeps the message when the sender has left the workspace', () => {
+    expect(getText({ lastMessageSenderWorkspaceMemberId: 'former' })).toBe(
+      'Former member: Legal is reviewing the terms',
     );
   });
 

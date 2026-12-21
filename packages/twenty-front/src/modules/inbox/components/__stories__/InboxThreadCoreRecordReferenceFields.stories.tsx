@@ -20,8 +20,12 @@ const SALES_CHANNEL_ID = '20202020-0000-4000-8000-000000000002';
 const FORMER_MEMBER_ID = '20202020-0000-4000-8000-000000000003';
 
 type InboxThreadCoreRecordReferenceFieldStoryProps = {
-  fieldName: 'channelId' | 'lastMessageSenderWorkspaceMemberId';
+  fieldName:
+    | 'channelId'
+    | 'lastMessageSenderWorkspaceMemberId'
+    | 'lastMessageText';
   coreRecordId: string | null;
+  lastMessageText?: string;
 };
 
 const InboxThreadCoreRecordReferenceFieldStory = ({
@@ -46,7 +50,10 @@ const InboxThreadCoreRecordReferenceFieldStory = ({
           fieldMetadataId: `${fieldName}-field-metadata-id`,
           label: fieldName,
           iconName: 'IconHash',
-          type: FieldMetadataType.UUID,
+          type:
+            fieldName === 'lastMessageText'
+              ? FieldMetadataType.TEXT
+              : FieldMetadataType.UUID,
           metadata: {
             fieldName,
             objectMetadataNameSingular: StandardObjectNameSingular.InboxThread,
@@ -84,7 +91,10 @@ const meta: Meta<typeof InboxThreadCoreRecordReferenceFieldStory> = {
     jotaiStore.set(recordStoreFamilyState.atomFamily(INBOX_THREAD_ID), {
       __typename: 'InboxThread',
       id: INBOX_THREAD_ID,
-      [args.fieldName]: args.coreRecordId,
+      channelId: args.fieldName === 'channelId' ? args.coreRecordId : null,
+      lastMessageSenderWorkspaceMemberId:
+        args.fieldName === 'channelId' ? null : args.coreRecordId,
+      lastMessageText: args.lastMessageText,
     });
   },
 };
@@ -111,6 +121,34 @@ export const Sender: Story = {
     const canvas = within(canvasElement);
 
     await expect(await canvas.findByText('Charles Test')).toBeVisible();
+  },
+};
+
+export const LastMessage: Story = {
+  args: {
+    fieldName: 'lastMessageText',
+    coreRecordId: mockedWorkspaceMemberData.id,
+    lastMessageText:
+      '@Nora can you take Globex? Their procurement asked for a security review.',
+  },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+
+    await expect(
+      await canvas.findByText(`Charles: ${args.lastMessageText}`),
+    ).toBeVisible();
+    await expect(canvas.queryByText('Charles Test')).not.toBeInTheDocument();
+
+    jotaiStore.set(recordStoreFamilyState.atomFamily(INBOX_THREAD_ID), {
+      __typename: 'InboxThread',
+      id: INBOX_THREAD_ID,
+      lastMessageSenderWorkspaceMemberId: null,
+      lastMessageText: 'The security review is ready.',
+    });
+
+    await expect(
+      await canvas.findByText('The security review is ready.'),
+    ).toBeVisible();
   },
 };
 

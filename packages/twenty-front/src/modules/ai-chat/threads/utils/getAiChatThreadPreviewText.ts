@@ -38,6 +38,7 @@ export const getAiChatThreadPreviewText = ({
   const senderLabel = getAiChatSenderLabel({
     sender: workspaceMembers.find(({ id }) => id === senderId),
     isCurrentWorkspaceMember: senderId === currentWorkspaceMemberId,
+    shouldUseShortName: true,
   });
 
   return t`${senderLabel}: ${text}`;

@@ -4,7 +4,7 @@ import { getWorkspaceMemberNameOrEmail } from 'twenty-shared/workspace';
 import { type PartialWorkspaceMember } from '@/settings/roles/types/RoleWithPartialMembers';
 
 export const getAiChatParticipantShortName = (
-  workspaceMember: PartialWorkspaceMember,
+  workspaceMember: Pick<PartialWorkspaceMember, 'name' | 'userEmail'>,
 ) =>
   isNonEmptyString(workspaceMember.name.firstName)
     ? workspaceMember.name.firstName

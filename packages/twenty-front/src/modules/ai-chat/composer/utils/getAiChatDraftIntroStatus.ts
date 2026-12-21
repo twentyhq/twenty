@@ -2,7 +2,7 @@ import { type MessageDescriptor } from '@lingui/core';
 import { msg, plural } from '@lingui/core/macro';
 import { isDefined } from 'twenty-shared/utils';
 
-import { getAiChatParticipantShortName } from '@/ai-chat/composer/utils/getAiChatParticipantShortName';
+import { getAiChatParticipantShortName } from '@/ai-chat/utils/getAiChatParticipantShortName';
 import { type PartialWorkspaceMember } from '@/settings/roles/types/RoleWithPartialMembers';
 
 type GetAiChatDraftIntroStatusArgs = {

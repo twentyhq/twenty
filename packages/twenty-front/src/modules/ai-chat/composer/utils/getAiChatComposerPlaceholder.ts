@@ -3,7 +3,7 @@ import { msg } from '@lingui/core/macro';
 import { isNonEmptyArray } from 'twenty-shared/utils';
 
 import { formatAiChatParticipantNames } from '@/ai-chat/composer/utils/formatAiChatParticipantNames';
-import { getAiChatParticipantShortName } from '@/ai-chat/composer/utils/getAiChatParticipantShortName';
+import { getAiChatParticipantShortName } from '@/ai-chat/utils/getAiChatParticipantShortName';
 import { type PartialWorkspaceMember } from '@/settings/roles/types/RoleWithPartialMembers';
 
 type GetAiChatComposerPlaceholderArgs = {

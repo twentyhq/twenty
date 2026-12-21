@@ -24,6 +24,36 @@ const THREAD_WITHOUT_SENDER = {
 };
 
 describe('isRecordListRowFieldValueEmpty', () => {
+  it.each([
+    { senderId: null, message: 'Hello', isEmpty: false },
+    { senderId: 'member', message: null, isEmpty: true },
+  ])(
+    'uses the text itself to determine whether a preview is empty ($message)',
+    ({ senderId, message, isEmpty }) => {
+      expect(
+        isRecordListRowFieldValueEmpty({
+          fieldDefinition: {
+            type: FieldMetadataType.TEXT,
+            metadata: {
+              fieldName: 'message',
+              objectMetadataNameSingular: 'thread',
+            },
+          },
+          record: { ...THREAD_WITHOUT_SENDER, senderId, message },
+          coreRecordReferenceFields: [
+            {
+              objectNameSingular: 'thread',
+              fieldName: 'message',
+              coreRecordIdFieldName: 'senderId',
+              displayType: 'text',
+              CoreRecordDisplay: () => null,
+            },
+          ],
+        }),
+      ).toBe(isEmpty);
+    },
+  );
+
   it('treats a core record reference without a core record id as empty', () => {
     expect(
       isRecordListRowFieldValueEmpty({

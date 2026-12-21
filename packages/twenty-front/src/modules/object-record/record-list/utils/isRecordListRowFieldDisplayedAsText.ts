@@ -2,7 +2,6 @@ import { type CoreRecordReferenceField } from '@/object-record/record-field/ui/t
 import { type FieldDefinition } from '@/object-record/record-field/ui/types/FieldDefinition';
 import { type FieldMetadata } from '@/object-record/record-field/ui/types/FieldMetadata';
 import { getMatchingCoreRecordReferenceFields } from '@/object-record/record-field/ui/utils/getMatchingCoreRecordReferenceFields';
-import { isNonEmptyArray } from 'twenty-shared/utils';
 import { FieldMetadataType } from '~/generated-metadata/graphql';
 
 const FIELD_TYPES_DISPLAYED_AS_TEXT = new Set<FieldMetadataType>([
@@ -25,10 +24,8 @@ export const isRecordListRowFieldDisplayedAsText = ({
   coreRecordReferenceFields: CoreRecordReferenceField[];
 }) =>
   FIELD_TYPES_DISPLAYED_AS_TEXT.has(fieldDefinition.type) &&
-  !isNonEmptyArray(
-    getMatchingCoreRecordReferenceFields({
-      coreRecordReferenceFields,
-      objectNameSingular: fieldDefinition.metadata.objectMetadataNameSingular,
-      fieldNames: [fieldDefinition.metadata.fieldName],
-    }),
-  );
+  getMatchingCoreRecordReferenceFields({
+    coreRecordReferenceFields,
+    objectNameSingular: fieldDefinition.metadata.objectMetadataNameSingular,
+    fieldNames: [fieldDefinition.metadata.fieldName],
+  }).every(({ displayType }) => displayType === 'text');

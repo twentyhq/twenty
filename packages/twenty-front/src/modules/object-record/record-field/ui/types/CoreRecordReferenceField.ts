@@ -4,6 +4,17 @@ export type CoreRecordReferenceField = {
   objectNameSingular: string;
   fieldName: string;
   coreRecordIdFieldName: string;
-  CoreRecordDisplay: ComponentType<{ coreRecordId: string }>;
-  EmptyCoreRecordDisplay?: ComponentType;
-};
+} & (
+  | {
+      displayType?: 'chip';
+      CoreRecordDisplay: ComponentType<{ coreRecordId: string }>;
+      EmptyCoreRecordDisplay?: ComponentType;
+    }
+  | {
+      displayType: 'text';
+      CoreRecordDisplay: ComponentType<{
+        coreRecordId: string | null | undefined;
+      }>;
+      EmptyCoreRecordDisplay?: never;
+    }
+);

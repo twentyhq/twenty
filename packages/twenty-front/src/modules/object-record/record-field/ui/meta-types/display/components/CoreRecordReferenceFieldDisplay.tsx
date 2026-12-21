@@ -25,8 +25,12 @@ export const CoreRecordReferenceFieldDisplay = ({
     coreRecordIdFieldDefinition,
   );
 
-  const { CoreRecordDisplay, EmptyCoreRecordDisplay } =
+  const { CoreRecordDisplay, EmptyCoreRecordDisplay, displayType } =
     coreRecordReferenceField;
+
+  if (displayType === 'text') {
+    return <CoreRecordDisplay coreRecordId={coreRecordId} />;
+  }
 
   if (!isDefined(coreRecordId)) {
     return isDefined(EmptyCoreRecordDisplay) ? (

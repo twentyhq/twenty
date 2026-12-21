@@ -163,7 +163,7 @@ export const Default: Story = {
 
     await expect(
       canvas.getByText(
-        'Sarah Lin: I shared the renewal details and next steps with the team.',
+        'Sarah: I shared the renewal details and next steps with the team.',
       ),
     ).toBeVisible();
   },
