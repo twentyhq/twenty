@@ -1,5 +1,5 @@
 import { InformationBannerWrapper } from '@/information-banner/components/InformationBannerWrapper';
-import { PAGE_CARD_FRAME_VARS } from '@/ui/layout/page/constants/PageCardFrameVars';
+import { PAGE_CARD_FRAME_VARIABLES } from '@/ui/layout/page/constants/PageCardFrameVariables';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 import { styled } from '@linaria/react';
 import { type ReactNode } from 'react';
@@ -43,12 +43,18 @@ const StyledMainCardWrapper = styled.div`
 const StyledCard = styled.div`
   background: ${themeCssVariables.background.primary};
   border-color: ${themeCssVariables.border.color.medium};
-  border-end-end-radius: var(${PAGE_CARD_FRAME_VARS.inlineEndRadius}, 0);
-  border-end-start-radius: var(${PAGE_CARD_FRAME_VARS.inlineStartRadius}, 0);
-  border-start-end-radius: var(${PAGE_CARD_FRAME_VARS.inlineEndRadius}, 0);
-  border-start-start-radius: var(${PAGE_CARD_FRAME_VARS.inlineStartRadius}, 0);
+  border-end-end-radius: var(${PAGE_CARD_FRAME_VARIABLES.inlineEndRadius}, 0);
+  border-end-start-radius: var(
+    ${PAGE_CARD_FRAME_VARIABLES.inlineStartRadius},
+    0
+  );
+  border-start-end-radius: var(${PAGE_CARD_FRAME_VARIABLES.inlineEndRadius}, 0);
+  border-start-start-radius: var(
+    ${PAGE_CARD_FRAME_VARIABLES.inlineStartRadius},
+    0
+  );
   border-style: solid;
-  border-width: var(${PAGE_CARD_FRAME_VARS.borderWidth}, 0 0 0 1px);
+  border-width: var(${PAGE_CARD_FRAME_VARIABLES.borderWidth}, 0 0 0 1px);
   box-shadow: ${themeCssVariables.boxShadow.sidebar};
   box-sizing: border-box;
   display: flex;
