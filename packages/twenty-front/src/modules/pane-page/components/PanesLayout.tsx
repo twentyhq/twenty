@@ -94,6 +94,7 @@ export const PanesLayout = ({
 }: PanesLayoutProps) => {
   const { t } = useLingui();
   const panesRef = useRef<HTMLDivElement>(null);
+  const hasResizedSincePressRef = useRef(false);
   const [savedWidth, setSavedWidth] = useAtomFamilyState(
     splitViewFirstPaneWidthFamilyState,
     splitViewOriginListObjectNamePlural ?? null,
@@ -114,7 +115,12 @@ export const PanesLayout = ({
     [],
   );
 
+  const handleResizePress = () => {
+    hasResizedSincePressRef.current = false;
+  };
+
   const handleResizeStart = () => {
+    hasResizedSincePressRef.current = true;
     setIsResizablePanelDragging(true);
   };
 
@@ -124,6 +130,11 @@ export const PanesLayout = ({
   };
 
   const handleWidthReset = () => {
+    // A click followed by a quick drag ends in a double-click, which must not undo the drag
+    if (hasResizedSincePressRef.current) {
+      return;
+    }
+
     setSavedWidth(null);
     setLiveWidth(null);
   };
@@ -188,6 +199,7 @@ export const PanesLayout = ({
               onValueCommitted={handleWidthCommitted}
               onResizeStart={handleResizeStart}
               onResizeEnd={handleResizeEnd}
+              onPointerDown={handleResizePress}
               onDoubleClick={handleWidthReset}
               scale={getUiZoom}
               aria-label={t`Resize split view`}
