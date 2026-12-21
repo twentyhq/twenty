@@ -1,15 +1,20 @@
 import { styled } from '@linaria/react';
 import { useStore } from 'jotai';
 import { type Path } from 'react-router-dom';
+import { themeCssVariables } from 'twenty-ui/theme';
 
 import { WorkspaceRoutes } from '@/app/routing/components/WorkspaceRoutes';
 import { ContextStoreComponentInstanceContext } from '@/context-store/states/contexts/ContextStoreComponentInstanceContext';
 import { PaneNavigatorProvider } from '@/pane-page/components/PaneNavigatorProvider';
 import { PanePageUnavailable } from '@/pane-page/components/PanePageUnavailable';
 import { SecondPaneHeaderButtons } from '@/pane-page/components/SecondPaneHeaderButtons';
+import { splitViewSlidingPaneState } from '@/pane-page/states/splitViewSlidingPaneState';
 import { type PanePosition } from '@/pane-page/types/PanePosition';
 import { setFocusedPanePosition } from '@/pane-page/utils/setFocusedPanePosition';
+import { SIDE_PANEL_WIDTH_VAR } from '@/side-panel/states/sidePanelWidthState';
 import { PageHeaderLeadingActionsContext } from '@/ui/layout/contexts/PageHeaderLeadingActionsContext';
+
+import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 
 import '@/pane-page/components/pane-transitions.css';
 
@@ -18,6 +23,16 @@ const StyledPane = styled.div`
   flex: 1 1 0;
   min-height: 0;
   min-width: 0;
+
+  &[data-sliding='true'] {
+    transition: margin calc(${themeCssVariables.animation.duration.normal} * 1s);
+  }
+
+  /* Margins, not a transform, keep the pane in step with the side panel opening before it */
+  &[data-clears-side-panel='true'] {
+    margin-inline: var(${SIDE_PANEL_WIDTH_VAR})
+      calc(-1 * var(${SIDE_PANEL_WIDTH_VAR}));
+  }
 
   :root:active-view-transition-type(split-view) &[data-pane-position='first'] {
     view-transition-class: split-pane first-pane;
@@ -65,6 +80,8 @@ export const Pane = ({
   isPushedOut = false,
 }: PaneProps) => {
   const store = useStore();
+  const splitViewSlidingPane = useAtomStateValue(splitViewSlidingPaneState);
+  const isSliding = splitViewSlidingPane?.position === panePosition;
 
   const focusPane = () => setFocusedPanePosition({ store, panePosition });
 
@@ -75,6 +92,10 @@ export const Pane = ({
       <PaneNavigatorProvider panePosition={panePosition}>
         <StyledPane
           data-pane-position={panePosition}
+          data-sliding={isSliding}
+          data-clears-side-panel={
+            isSliding && isPushedOut && panePosition === 'second'
+          }
           inert={isPushedOut}
           onPointerDownCapture={focusPane}
           onFocusCapture={focusPane}

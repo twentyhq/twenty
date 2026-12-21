@@ -5,7 +5,7 @@ import { SIDE_PANEL_CLICK_OUTSIDE_ID } from '@/side-panel/constants/SidePanelCli
 import { SIDE_PANEL_CONSTRAINTS } from '@/side-panel/constants/SidePanelConstraints';
 import { useSidePanelCloseAnimationCompleteCleanup } from '@/side-panel/hooks/useSidePanelCloseAnimationCompleteCleanup';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
-import { splitViewSlidingPaneState } from '@/pane-page/states/splitViewSlidingPaneState';
+import { sidePanelSlideOffsetState } from '@/side-panel/states/sidePanelSlideOffsetState';
 import { isSidePanelClosingState } from '@/side-panel/states/isSidePanelClosingState';
 import { isSidePanelOpenedState } from '@/side-panel/states/isSidePanelOpenedState';
 import {
@@ -25,16 +25,14 @@ import { useReducedMotion } from 'framer-motion';
 import { useStore } from 'jotai';
 import { type AnimationEvent, useCallback, useState } from 'react';
 import { isSidePanelShrinkingFromFullWidthState } from '@/side-panel/states/isSidePanelShrinkingFromFullWidthState';
-import { isDefined } from 'twenty-shared/utils';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 const StyledSidePanelWrapper = styled.div<{
   isOpen: boolean;
   isResizing: boolean;
-  splitSlideOffset: number;
+  slideOffset: number;
 }>`
-  --side-panel-split-slide-offset: ${({ splitSlideOffset }) =>
-    splitSlideOffset}px;
+  --side-panel-slide-offset: ${({ slideOffset }) => slideOffset}px;
 
   flex-shrink: 0;
   min-width: 0;
@@ -51,31 +49,31 @@ const StyledSidePanelWrapper = styled.div<{
     }
   }
 
-  @keyframes sidePanelSlideInBetweenPanes {
+  @keyframes sidePanelSlideIn {
     from {
-      inset-inline-start: calc(-1 * var(--side-panel-split-slide-offset));
+      inset-inline-start: calc(-1 * var(--side-panel-slide-offset));
     }
   }
 
-  @keyframes sidePanelSlideOutBetweenPanes {
+  @keyframes sidePanelSlideOut {
     to {
-      inset-inline-start: calc(-1 * var(--side-panel-split-slide-offset));
+      inset-inline-start: calc(-1 * var(--side-panel-slide-offset));
     }
   }
 
-  &[data-split-slide='in'],
-  &[data-split-slide='out'] {
+  &[data-slide='in'],
+  &[data-slide='out'] {
     inset-inline-start: 0;
     position: relative;
   }
 
-  &[data-split-slide='in'] {
-    animation: sidePanelSlideInBetweenPanes
+  &[data-slide='in'] {
+    animation: sidePanelSlideIn
       calc(${themeCssVariables.animation.duration.normal} * 1s);
   }
 
-  &[data-split-slide='out'] {
-    animation: sidePanelSlideOutBetweenPanes
+  &[data-slide='out'] {
+    animation: sidePanelSlideOut
       calc(${themeCssVariables.animation.duration.normal} * 1s);
   }
 
@@ -136,13 +134,9 @@ export const SidePanelForDesktop = () => {
     isResizablePanelDraggingState,
   );
 
-  const splitViewSlidingPane = useAtomStateValue(splitViewSlidingPaneState);
-  const slidingPaneBesidePanel =
-    splitViewSlidingPane?.position === 'second' ? splitViewSlidingPane : null;
-  const splitSlideDirection = isSidePanelOpened ? 'in' : 'out';
-  const splitSlide = isDefined(slidingPaneBesidePanel)
-    ? splitSlideDirection
-    : undefined;
+  const sidePanelSlideOffset = useAtomStateValue(sidePanelSlideOffsetState);
+  const slideDirection = isSidePanelOpened ? 'in' : 'out';
+  const slide = sidePanelSlideOffset > 0 ? slideDirection : undefined;
 
   const shouldShowContent = isSidePanelOpened || shouldRenderContent;
 
@@ -240,8 +234,8 @@ export const SidePanelForDesktop = () => {
         onTransitionEnd={handleTransitionEnd}
         onAnimationEnd={handleAnimationEnd}
         data-shrink-from-full-width={isShrinkingFromFullWidth}
-        data-split-slide={splitSlide}
-        splitSlideOffset={slidingPaneBesidePanel?.width ?? 0}
+        data-slide={slide}
+        slideOffset={sidePanelSlideOffset}
         data-side-panel=""
         data-click-outside-id={SIDE_PANEL_CLICK_OUTSIDE_ID}
       >

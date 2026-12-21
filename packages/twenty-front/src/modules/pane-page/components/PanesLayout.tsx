@@ -13,7 +13,6 @@ import { type PanePosition } from '@/pane-page/types/PanePosition';
 import { getSlidingPanesStyle } from '@/pane-page/utils/getSlidingPanesStyle';
 import { isSidePanelClosingState } from '@/side-panel/states/isSidePanelClosingState';
 import { isSidePanelOpenedState } from '@/side-panel/states/isSidePanelOpenedState';
-import { SIDE_PANEL_WIDTH_VAR } from '@/side-panel/states/sidePanelWidthState';
 import { isResizablePanelDraggingState } from '@/ui/layout/resizable-panel/states/isResizablePanelDraggingState';
 import { getUiZoom } from '@/ui/theme/utils/getUiZoom';
 import { NodeDimensionEffect } from '@/ui/utilities/dimensions/components/NodeDimensionEffect';
@@ -37,18 +36,6 @@ const StyledPanes = styled.div<{ firstPaneWidth: string; isSplit: boolean }>`
 
   &[data-side-panel-moving='true'] {
     transition: margin calc(${themeCssVariables.animation.duration.normal} * 1s);
-
-    > [data-pane-position='second'] {
-      transition: margin
-        calc(${themeCssVariables.animation.duration.normal} * 1s);
-    }
-  }
-
-  /* The side panel opens between the panes, so the record also clears the panel's width.
-     Margins keep it in step with the panel's width, which a transform would not. */
-  &[data-sliding-pane-out='second'] > [data-pane-position='second'] {
-    margin-inline: var(${SIDE_PANEL_WIDTH_VAR})
-      calc(-1 * var(${SIDE_PANEL_WIDTH_VAR}));
   }
 
   @media print {
@@ -128,9 +115,6 @@ export const PanesLayout = ({
       firstPaneWidth={isDefined(width) ? `${width}px` : '50%'}
       data-side-panel-moving={
         isSidePanelMoving && isDefined(splitViewSlidingPane)
-      }
-      data-sliding-pane-out={
-        isSlidingPaneOut ? splitViewSlidingPane?.position : undefined
       }
       style={
         isDefined(splitViewSlidingPane)
