@@ -2,10 +2,13 @@ import { FieldMetadataType } from 'twenty-shared/types';
 import { WorkflowActionType } from 'twenty-shared/workflow';
 
 import { getFormStepIssues } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util';
+import { type FormFieldMetadata } from 'src/modules/workflow/workflow-executor/workflow-actions/form/types/workflow-form-action-settings.type';
 import { type WorkflowFormAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
 
 const getIssues = (
-  fields: Partial<WorkflowFormAction['settings']['input'][number]>[],
+  fields: Partial<
+    Pick<FormFieldMetadata, 'name' | 'label' | 'type' | 'settings'>
+  >[],
 ) =>
   getFormStepIssues({
     step: {

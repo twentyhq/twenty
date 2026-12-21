@@ -32,6 +32,7 @@ const emptyFormStepIssues = getFormStepIssues({
       },
     },
   },
+  objectIdByNameSingular: {},
 });
 
 const userMessageOf = (exception: WorkflowVersionValidationException): string =>
