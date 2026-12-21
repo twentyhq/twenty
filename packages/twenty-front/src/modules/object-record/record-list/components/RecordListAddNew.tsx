@@ -16,8 +16,9 @@ import { IconPlus } from 'twenty-ui/icon';
 import { logError } from '~/utils/logError';
 import { useLingui } from '@lingui/react/macro';
 
-const StyledAddNewContainer = styled.div`
-  padding-inline: var(--record-list-control-inset, 0px);
+const StyledAddNewButton = styled.button`
+  margin-inline: var(--record-list-control-inset, 0px);
+  max-inline-size: calc(100% - 2 * var(--record-list-control-inset, 0px));
 `;
 
 export const RecordListAddNew = () => {
@@ -82,16 +83,15 @@ export const RecordListAddNew = () => {
   };
 
   return (
-    <StyledAddNewContainer>
-      <LightButton
-        emphasis="subtle"
-        size="sm"
-        startIcon={<IconPlus />}
-        type="button"
-        onClick={handleCreateRecord}
-      >
-        {t`Add new`}
-      </LightButton>
-    </StyledAddNewContainer>
+    <LightButton
+      render={<StyledAddNewButton />}
+      emphasis="subtle"
+      size="sm"
+      startIcon={<IconPlus />}
+      type="button"
+      onClick={handleCreateRecord}
+    >
+      {t`Add new`}
+    </LightButton>
   );
 };
