@@ -123,6 +123,7 @@ export class ApplicationConnectionsListService {
         this.refreshAndMap(
           account,
           workspaceId,
+          requestUserWorkspaceId,
           providerById,
           flatWorkspaceMemberMaps.idByUserWorkspaceId[
             account.userWorkspaceId
@@ -179,6 +180,7 @@ export class ApplicationConnectionsListService {
     const dto = await this.refreshAndMap(
       account,
       workspaceId,
+      requestUserWorkspaceId,
       new Map([[provider.id, provider]]),
       flatWorkspaceMemberMaps.idByUserWorkspaceId[account.userWorkspaceId] ??
         null,
@@ -232,6 +234,7 @@ export class ApplicationConnectionsListService {
   private async refreshAndMap(
     account: ConnectedAccountEntity,
     workspaceId: string,
+    requestUserWorkspaceId: string | null,
     providerById: Map<string, ConnectionProviderEntity>,
     workspaceMemberId: string | null,
   ): Promise<AppConnectionDto | null> {
@@ -277,7 +280,11 @@ export class ApplicationConnectionsListService {
         return {
           ...connectionFields,
           providerType: 'api-key',
-          accessToken: await this.decryptAccessToken({ account, workspaceId }),
+          accessToken: await this.resolveReadableAccessToken({
+            account,
+            workspaceId,
+            requestUserWorkspaceId,
+          }),
         };
       }
 
@@ -286,7 +293,11 @@ export class ApplicationConnectionsListService {
           ...connectionFields,
           providerType: 'custom',
           accessToken: isDefined(account.accessToken)
-            ? await this.decryptAccessToken({ account, workspaceId })
+            ? await this.resolveReadableAccessToken({
+                account,
+                workspaceId,
+                requestUserWorkspaceId,
+              })
             : null,
         };
       }
@@ -294,7 +305,11 @@ export class ApplicationConnectionsListService {
       return {
         ...connectionFields,
         providerType: 'oauth',
-        accessToken: await this.decryptAccessToken({ account, workspaceId }),
+        accessToken: await this.resolveReadableAccessToken({
+          account,
+          workspaceId,
+          requestUserWorkspaceId,
+        }),
       };
     } catch (error) {
       this.logger.warn(
@@ -305,13 +320,19 @@ export class ApplicationConnectionsListService {
     }
   }
 
-  private async decryptAccessToken({
+  private async resolveReadableAccessToken({
     account,
     workspaceId,
+    requestUserWorkspaceId,
   }: {
     account: ConnectedAccountEntity;
     workspaceId: string;
-  }): Promise<string> {
+    requestUserWorkspaceId: string | null;
+  }): Promise<string | null> {
+    if (isDefined(requestUserWorkspaceId)) {
+      return null;
+    }
+
     const encryptedTokens = await this.refreshTokensService.resolveTokens(
       account,
       workspaceId,
