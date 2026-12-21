@@ -93,7 +93,10 @@ export const ResizesWithKeyboard: Story = {
     await expectListPaneWidth({ canvasElement, width: '410px' });
 
     await userEvent.keyboard('{End}');
-    await expectListPaneWidth({ canvasElement, width: '600px' });
+    await expectListPaneWidth({ canvasElement, width: '680px' });
+    await expect(within(canvasElement).getByText('Record')).toHaveStyle({
+      width: '320px',
+    });
 
     await userEvent.keyboard('{Home}');
     await expectListPaneWidth({ canvasElement, width: '320px' });
@@ -127,6 +130,8 @@ export const ResizesRightToLeft: Story = {
   ],
   play: async ({ canvasElement }) => {
     const resizeHandle = getResizeHandle(canvasElement);
+
+    await expectListPaneWidth({ canvasElement, width: '400px' });
 
     await userEvent.tab();
     await expect(resizeHandle).toHaveFocus();

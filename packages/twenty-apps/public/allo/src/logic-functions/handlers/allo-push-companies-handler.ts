@@ -3,19 +3,16 @@ import { randomUUID } from 'node:crypto';
 import { isNonEmptyArray } from '@sniptt/guards';
 import {
   type DatabaseEventBatchPayload,
-  listConnections,
   type ObjectRecordUpdateEvent,
-  RetryableLogicFunctionError,
 } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
-import { ALLO_CONNECTION_PROVIDER_NAME } from 'src/constants/allo-connection-provider-name.constant';
 import {
   buildAlloCompany,
   type PushableCompanyRecord,
 } from 'src/logic-functions/utils/build-allo-company.util';
 import { enqueueAlloPushCompaniesJobsOrThrow } from 'src/logic-functions/utils/enqueue-allo-push-companies-jobs-or-throw.util';
-import { toErrorMessage } from 'src/logic-functions/utils/to-error-message.util';
+import { listOneAlloConnectionPerTeamOrThrow } from 'src/logic-functions/utils/list-one-allo-connection-per-team-or-throw.util';
 
 export const alloPushCompaniesHandler = async (
   batch: Pick<
@@ -41,13 +38,7 @@ export const alloPushCompaniesHandler = async (
     return { scheduledCompanyCount: 0 };
   }
 
-  const connections = await listConnections({
-    providerName: ALLO_CONNECTION_PROVIDER_NAME,
-  }).catch((error: unknown) => {
-    throw new RetryableLogicFunctionError(
-      `[allo] Could not list the Allo connections: ${toErrorMessage(error)}`,
-    );
-  });
+  const connections = await listOneAlloConnectionPerTeamOrThrow();
 
   for (const { id } of connections) {
     await enqueueAlloPushCompaniesJobsOrThrow({
