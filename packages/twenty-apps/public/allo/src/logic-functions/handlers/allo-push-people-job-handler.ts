@@ -281,6 +281,11 @@ export const alloPushPeopleJobHandler = async (
       unsavedAlloContactIdByPersonId,
     });
 
+    // A failed attempt left these contacts unsaved, so another job may have taken them since
+    if (Object.keys(unsavedAlloContactIdByPersonId).length > 0) {
+      await personPushService.forgetAlloContactIdsTakenMeanwhileOrThrow();
+    }
+
     const pushServices = {
       personPushService,
       companyPushService: new AlloCompanyPushService(alloApiService),

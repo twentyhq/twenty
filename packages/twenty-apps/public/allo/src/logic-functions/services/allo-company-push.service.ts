@@ -122,9 +122,11 @@ export class AlloCompanyPushService {
   }): Promise<string | null> {
     const alloCompanyIds =
       await this.alloApiService.findCompanyIdsByNameOrThrow(name);
-    const alloCompanyIdsTakenInThisJob = [...this.alloCompanyIdByCompanyId]
-      .filter(([otherCompanyId]) => otherCompanyId !== companyId)
-      .map(([, otherAlloCompanyId]) => otherAlloCompanyId);
+    const alloCompanyIdsTakenInThisJob = new Set(
+      [...this.alloCompanyIdByCompanyId]
+        .filter(([otherCompanyId]) => otherCompanyId !== companyId)
+        .map(([, otherAlloCompanyId]) => otherAlloCompanyId),
+    );
     const alloCompanyIdsTakenInTwenty =
       await findAlloIdsSavedOnOtherRecordsOrThrow({
         target: 'company',
@@ -135,7 +137,7 @@ export class AlloCompanyPushService {
     return (
       alloCompanyIds.find(
         (alloCompanyId) =>
-          !alloCompanyIdsTakenInThisJob.includes(alloCompanyId) &&
+          !alloCompanyIdsTakenInThisJob.has(alloCompanyId) &&
           !alloCompanyIdsTakenInTwenty.has(alloCompanyId),
       ) ?? null
     );

@@ -6,6 +6,9 @@ import { AlloSyncError } from 'src/logic-functions/types/allo-sync-error';
 
 type AlloIdTarget = 'person' | 'company';
 
+// Twenty's page limit: one id may sit on several records, so a short page could hide a taken id
+const QUERY_MAX_RECORDS = 200;
+
 const ALLO_ID_FIELD_BY_TARGET: Record<
   AlloIdTarget,
   { collection: string; fieldName: string }
@@ -40,15 +43,22 @@ export const findAlloIdsSavedOnOtherRecordsOrThrow = async ({
             { deletedAt: { is: 'NOT_NULL' } },
           ],
         },
-        first: alloIds.length,
+        first: QUERY_MAX_RECORDS,
       },
       edges: { node: { id: true, [fieldName]: true } },
+      pageInfo: { hasNextPage: true },
     },
   });
 
   if (!isDefined(records)) {
     throw new AlloSyncError({
       message: `${collection} query returned no connection`,
+    });
+  }
+
+  if (records.pageInfo.hasNextPage === true) {
+    throw new AlloSyncError({
+      message: `More than ${QUERY_MAX_RECORDS} ${collection} share these Allo ids`,
     });
   }
 

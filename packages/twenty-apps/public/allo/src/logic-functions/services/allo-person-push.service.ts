@@ -107,7 +107,8 @@ export class AlloPersonPushService {
     return outcome;
   }
 
-  async saveAlloContactIdsOrThrow(): Promise<void> {
+  // Another job saved such a contact first; this person gets its own contact on its next push
+  async forgetAlloContactIdsTakenMeanwhileOrThrow(): Promise<void> {
     const alloContactIdsTakenMeanwhile =
       await findAlloIdsSavedOnOtherRecordsOrThrow({
         target: 'person',
@@ -115,7 +116,6 @@ export class AlloPersonPushService {
         alloIds: [...this.unsavedAlloContactIdByPersonId.values()],
       });
 
-    // A job running at the same time took the same contact first, so this person finds another next time
     for (const [personId, alloContactId] of this
       .unsavedAlloContactIdByPersonId) {
       if (alloContactIdsTakenMeanwhile.has(alloContactId)) {
@@ -125,6 +125,10 @@ export class AlloPersonPushService {
         this.unsavedAlloContactIdByPersonId.delete(personId);
       }
     }
+  }
+
+  async saveAlloContactIdsOrThrow(): Promise<void> {
+    await this.forgetAlloContactIdsTakenMeanwhileOrThrow();
 
     if (this.unsavedAlloContactIdByPersonId.size > 0) {
       await saveAlloContactIdsOfLivePeopleOrThrow(

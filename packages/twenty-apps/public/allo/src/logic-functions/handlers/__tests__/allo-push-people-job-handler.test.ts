@@ -539,6 +539,35 @@ describe('alloPushPeopleJobHandler', () => {
     ).toEqual(['per-created-1', 'per-created-2']);
   });
 
+  it('should not update a carried contact that another person took during the retry delay', async () => {
+    allo.fake.addPeople([
+      { id: 'per-taken', name: 'Reception', numbers: ['+33612345670'] },
+    ]);
+    twenty.fake.seed({
+      collection: 'people',
+      records: [{ id: 'person-9', alloContactId: 'per-taken' }],
+    });
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+    await alloPushPeopleJobHandler({
+      chainId: 'chain-1',
+      connectedAccountId: CONNECTION_ID,
+      personIds: ['person-1'],
+      unsavedAlloContactIdByPersonId: { 'person-1': 'per-taken' },
+      attempt: 2,
+    });
+
+    expect(allo.fake.listPeople()).toContainEqual(
+      expect.objectContaining({ id: 'per-taken', name: 'Reception' }),
+    );
+    expect(twenty.fake.list('people')).toContainEqual(
+      expect.objectContaining({
+        id: 'person-1',
+        alloContactId: 'per-created-1',
+      }),
+    );
+  });
+
   it('should wait twice as long on each attempt, so a large import drains', async () => {
     allo.fake.answer({
       method: 'POST',
