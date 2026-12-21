@@ -198,7 +198,7 @@ export function PlanCard({
   const { i18n } = useLingui();
   const tier = PLANS_DATA[tierId];
   const cell = tier.cells[hosting][billing];
-  const iconWidth = tier.icon.widthPx ?? 80;
+  const { src: iconSrc, widthPx: iconWidth } = tier.icon.artwork[hosting];
   const href = tier.ctaHref[hosting];
   const variant = highlighted ? 'filled' : 'outlined';
   const { comparisonItemKeys, phase, visibleItems } = useFeatureTransition(
@@ -231,7 +231,7 @@ export function PlanCard({
             alt={tier.icon.alt}
             fill
             sizes={`${iconWidth}px`}
-            src={tier.icon.src}
+            src={iconSrc}
           />
         </CardIcon>
       </CardHeader>

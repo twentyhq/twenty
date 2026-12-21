@@ -41,6 +41,15 @@ export const PLAN_TABLE_DATA: PlanTableDataType = {
       type: 'row',
     },
     {
+      appliesTo: 'cloud',
+      featureLabel: msg`LinkedIn messaging`,
+      tiers: {
+        organization: { kind: 'yes', label: msg`Yes` },
+        pro: { kind: 'dash' },
+      },
+      type: 'row',
+    },
+    {
       featureLabel: msg`Permissions`,
       selfHostTiers: {
         organization: CUSTOM_PERMISSIONS,
@@ -52,7 +61,7 @@ export const PLAN_TABLE_DATA: PlanTableDataType = {
       },
       tiers: {
         organization: CUSTOM_PERMISSIONS,
-        pro: { kind: 'text', text: msg`Admin & Member` },
+        pro: { kind: 'text', text: msg`Standard`, detail: msg`Admin & Member` },
       },
       type: 'row',
     },
@@ -69,7 +78,7 @@ export const PLAN_TABLE_DATA: PlanTableDataType = {
       appliesTo: 'selfHost',
       featureLabel: msg`SCIM provisioning`,
       tiers: {
-        enterprise: { kind: 'text', text: msg`Planned` },
+        enterprise: { kind: 'yes', label: msg`Yes` },
         organization: { kind: 'dash' },
         pro: { kind: 'dash' },
       },
@@ -79,7 +88,7 @@ export const PLAN_TABLE_DATA: PlanTableDataType = {
       appliesTo: 'cloud',
       featureLabel: msg`SSO & SCIM`,
       tiers: {
-        enterprise: { kind: 'text', text: msg`SAML/OIDC · SCIM planned` },
+        enterprise: { kind: 'text', text: msg`SAML/OIDC · SCIM` },
         organization: { kind: 'dash' },
         pro: { kind: 'dash' },
       },
@@ -443,8 +452,13 @@ export const PLAN_TABLE_DATA: PlanTableDataType = {
     },
     {
       featureLabel: msg`Log retention`,
-      tiers: {
+      selfHostTiers: {
         organization: { kind: 'text', text: msg`Custom, up to 3 years` },
+        pro: { kind: 'text', text: msg`2 hours` },
+      },
+      tiers: {
+        enterprise: { kind: 'text', text: msg`Custom, up to 3 years` },
+        organization: { kind: 'text', text: msg`2 hours` },
         pro: { kind: 'text', text: msg`2 hours` },
       },
       type: 'row',
@@ -547,15 +561,6 @@ export const PLAN_TABLE_DATA: PlanTableDataType = {
       tiers: {
         organization: { kind: 'yes', label: msg`Yes` },
         pro: { kind: 'yes', label: msg`Yes` },
-      },
-      type: 'row',
-    },
-    {
-      appliesTo: 'cloud',
-      featureLabel: msg`Custom domain (crm.yourco.com)`,
-      tiers: {
-        organization: { kind: 'yes', label: msg`Yes` },
-        pro: { kind: 'dash' },
       },
       type: 'row',
     },

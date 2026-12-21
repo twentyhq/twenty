@@ -47,7 +47,7 @@ export const FAQ_QUESTIONS: Record<
     },
     {
       question: msg`Which plans include single sign-on (SSO)?`,
-      answer: msg`On Cloud, only Enterprise includes SSO. When you self-host, both Organization and Enterprise include SSO via SAML or OIDC. SCIM provisioning is planned for Enterprise in both cases.`,
+      answer: msg`On Cloud, only Enterprise includes SSO. When you self-host, both Organization and Enterprise include SSO via SAML or OIDC. Both hosting options include SCIM provisioning on Enterprise only.`,
     },
   ],
 

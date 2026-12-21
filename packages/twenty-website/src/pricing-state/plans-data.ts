@@ -16,7 +16,6 @@ import {
   IconUser,
   IconUsers,
   IconWallet,
-  IconWorld,
   type IconComponent,
 } from '@/icons';
 import { doNotTranslate } from 'twenty-shared/i18n';
@@ -69,7 +68,10 @@ type PlansTier = {
   ctaHref: Partial<Record<PlansHostingMode, string>>;
   featuresIntro: Record<PlansHostingMode, MessageDescriptor>;
   heading: Record<PlansHostingMode, MessageDescriptor>;
-  icon: { alt: string; src: string; widthPx?: number };
+  icon: {
+    alt: string;
+    artwork: Record<PlansHostingMode, { src: string; widthPx: number }>;
+  };
   tagline: Record<PlansHostingMode, MessageDescriptor>;
 };
 
@@ -83,6 +85,11 @@ const PLAN_LOGOS = {
     alt: doNotTranslate('Google'),
     shape: 'circle',
     src: '/images/shared/companies/logos/google.webp',
+  },
+  linkedin: {
+    alt: doNotTranslate('LinkedIn'),
+    shape: 'square',
+    src: '/images/shared/companies/logos/linkedin.webp',
   },
   microsoft: {
     alt: doNotTranslate('Microsoft'),
@@ -171,7 +178,7 @@ const SINGLE_SIGN_ON: PlanFeature = {
 };
 
 const SCIM_PROVISIONING: PlanFeature = {
-  title: msg`SCIM provisioning (planned)`,
+  title: msg`SCIM provisioning`,
   description: msg`Sync users with your directory`,
   visual: { kind: 'icon', icon: IconUsers },
 };
@@ -182,17 +189,20 @@ const ORGANIZATION_FEATURES_CLOUD: PlanFeature[] = [
     description: msg`Free hours shared across your workspace`,
     visual: { kind: 'logos', logos: [PLAN_LOGOS.callRecorder] },
   },
+  {
+    title: msg`LinkedIn messaging`,
+    description: msg`Sync your LinkedIn conversations with Twenty`,
+    visual: {
+      kind: 'logos',
+      logos: [PLAN_LOGOS.linkedin],
+    },
+  },
   PERMISSIONS,
   VALIDATION_RULES,
   {
     title: msg`Spending controls`,
     description: msg`Set usage limits for team members and apps`,
     visual: { kind: 'icon', icon: IconWallet },
-  },
-  {
-    title: msg`Custom domain`,
-    description: msg`Run Twenty at crm.yourcompany.com`,
-    visual: { kind: 'icon', icon: IconWorld },
   },
 ];
 
@@ -280,8 +290,13 @@ export const PLANS_DATA: Record<PlansTierId, PlansTier> = {
     heading: { cloud: msg`Enterprise`, selfHost: msg`Enterprise` },
     icon: {
       alt: 'Enterprise plan icon',
-      src: '/images/pricing/plans/enterprise.webp',
-      widthPx: 55,
+      artwork: {
+        cloud: { src: '/images/pricing/plans/enterprise.webp', widthPx: 55 },
+        selfHost: {
+          src: '/images/pricing/plans/server-satellite.webp',
+          widthPx: 64,
+        },
+      },
     },
     tagline: {
       cloud: msg`More control and priority support.`,
@@ -322,8 +337,13 @@ export const PLANS_DATA: Record<PlansTierId, PlansTier> = {
     heading: { cloud: msg`Organization`, selfHost: msg`Organization` },
     icon: {
       alt: 'Organization plan icon',
-      src: '/images/pricing/plans/organization.webp',
-      widthPx: 75,
+      artwork: {
+        cloud: { src: '/images/pricing/plans/organization.webp', widthPx: 75 },
+        selfHost: {
+          src: '/images/pricing/plans/three-servers.webp',
+          widthPx: 64,
+        },
+      },
     },
     tagline: {
       cloud: msg`Control access and keep data accurate.`,
@@ -361,8 +381,13 @@ export const PLANS_DATA: Record<PlansTierId, PlansTier> = {
     heading: { cloud: msg`Pro`, selfHost: msg`Pro` },
     icon: {
       alt: 'Pro plan icon',
-      src: '/images/pricing/plans/pro.webp',
-      widthPx: 57,
+      artwork: {
+        cloud: { src: '/images/pricing/plans/pro.webp', widthPx: 57 },
+        selfHost: {
+          src: '/images/pricing/plans/retro-desktop.webp',
+          widthPx: 64,
+        },
+      },
     },
     tagline: {
       cloud: msg`For one team, hosted by Twenty.`,

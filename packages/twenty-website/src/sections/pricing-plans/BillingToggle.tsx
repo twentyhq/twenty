@@ -79,6 +79,7 @@ const DiscountBadge = styled.span`
   font-family: ${fontFamily('sans')};
   font-size: ${fontSize(2.5)};
   font-weight: ${FONT_WEIGHT.medium};
+  font-variant-numeric: tabular-nums;
   height: 24px;
   justify-content: center;
   padding-inline: ${spacing(1.5)};
@@ -115,9 +116,7 @@ export function BillingToggle({
         type="button"
       >
         {i18n._(msg`Yearly`)}
-        <DiscountBadge>
-          {hosting === 'cloud' ? i18n._(msg`Save up to 25%`) : '-24%'}
-        </DiscountBadge>
+        <DiscountBadge>{hosting === 'cloud' ? '-25%' : '-24%'}</DiscountBadge>
       </ToggleOption>
     </ToggleTrack>
   );
