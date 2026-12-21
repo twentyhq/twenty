@@ -56,7 +56,7 @@ export const findAlloIdsSavedOnOtherRecordsOrThrow = async ({
     });
   }
 
-  if (records.pageInfo.hasNextPage === true) {
+  if (records.pageInfo.hasNextPage) {
     throw new AlloSyncError({
       message: `More than ${QUERY_MAX_RECORDS} ${collection} share these Allo ids`,
     });
@@ -64,7 +64,9 @@ export const findAlloIdsSavedOnOtherRecordsOrThrow = async ({
 
   return new Set(
     records.edges
-      .map(({ node }: { node: Record<string, unknown> }) => node[fieldName])
+      .map(
+        ({ node }: { node: Record<string, string | null> }) => node[fieldName],
+      )
       .filter(isString),
   );
 };

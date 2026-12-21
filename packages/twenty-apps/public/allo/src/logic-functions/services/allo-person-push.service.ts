@@ -19,8 +19,7 @@ type AlloPersonPush = {
   person: AlloPerson;
 };
 
-// One upsert instead of one update per person. Upsert creates a destroyed person and restores
-// a trashed one, so it only gets the people still live right before it.
+// Upsert restores trashed people and recreates destroyed ones, so it only gets live people
 const saveAlloContactIdsOfLivePeopleOrThrow = async (
   alloContactIdByPersonId: Map<string, string>,
 ): Promise<void> => {

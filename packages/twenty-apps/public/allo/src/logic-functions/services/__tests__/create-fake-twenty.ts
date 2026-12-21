@@ -315,7 +315,7 @@ export const createFakeTwenty = () => {
     }
 
     // Like Twenty's upsert: an existing record is merged and leaves the trash
-    if (parameters.upsert === true) {
+    if (parameters.upsert) {
       const upsertedRecords = records.map((record) => {
         const upsertedRecord = {
           ...collection.get(record.id),
