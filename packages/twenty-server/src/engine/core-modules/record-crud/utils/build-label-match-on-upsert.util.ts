@@ -18,7 +18,10 @@ export const buildLabelMatchOnUpsert = ({
   flatFieldMetadataMaps,
   flatSearchFieldMetadataMaps,
 }: {
-  flatObjectMetadata: FlatObjectMetadata;
+  flatObjectMetadata: Pick<
+    FlatObjectMetadata,
+    'universalIdentifier' | 'labelIdentifierFieldMetadataId'
+  >;
   flatFieldMetadataMaps: FlatEntityMaps<OrmFlatFieldMetadata>;
   flatSearchFieldMetadataMaps: FlatEntityMaps<FlatSearchFieldMetadata>;
 }): LabelMatchOnUpsert | undefined => {

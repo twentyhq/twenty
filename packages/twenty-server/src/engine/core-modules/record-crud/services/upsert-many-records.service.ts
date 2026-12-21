@@ -102,15 +102,23 @@ export class UpsertManyRecordsService {
       ).length;
       const updatedCount = upsertedRecords.length - createdCount;
 
-      const message = buildUpsertManyRecordsMessage({
-        upsertedRecordsMessage: `Upserted ${upsertedRecords.length} records in ${objectName} (created: ${createdCount}, updated: ${updatedCount})`,
-        unchangedCount: split?.unchangedExistingRecords.length ?? 0,
-        skippedExistingCount: split?.skippedExistingRecords.length ?? 0,
-        ambiguousLabels: split?.ambiguousLabels ?? [],
-        repeatedLabelsCount: split?.repeatedLabels.length ?? 0,
-      });
+      const upsertedRecordsMessage = `Upserted ${upsertedRecords.length} records in ${objectName} (created: ${createdCount}, updated: ${updatedCount})`;
+      const unchangedCount = split?.unchangedExistingRecords.length ?? 0;
+      const skippedExistingCount = split?.skippedExistingRecords.length ?? 0;
+      const ambiguousLabels = split?.ambiguousLabels ?? [];
+      const repeatedLabelsCount = split?.repeatedLabels.length ?? 0;
 
-      this.logger.log(message);
+      this.logger.log(
+        `${upsertedRecordsMessage} in workspace ${authContext.workspace.id} (unchanged: ${unchangedCount}, skipped: ${skippedExistingCount}, ambiguous: ${ambiguousLabels.length}, repeated: ${repeatedLabelsCount})`,
+      );
+
+      const message = buildUpsertManyRecordsMessage({
+        upsertedRecordsMessage,
+        unchangedCount,
+        skippedExistingCount,
+        ambiguousLabels,
+        repeatedLabelsCount,
+      });
 
       const toSlimRecord = (record: Partial<ObjectRecord>) => ({
         id: record.id,
