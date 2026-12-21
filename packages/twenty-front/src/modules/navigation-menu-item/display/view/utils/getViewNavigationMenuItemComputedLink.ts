@@ -1,4 +1,5 @@
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
+import { VIEW_ONLY_SEARCH_PARAMETER } from '@/views/constants/ViewOnlySearchParameter';
 import { type View } from '@/views/types/View';
 import { AppPath } from 'twenty-shared/types';
 import { getAppPath, isDefined } from 'twenty-shared/utils';
@@ -22,6 +23,6 @@ export const getViewNavigationMenuItemComputedLink = (
   return getAppPath(
     AppPath.RecordIndexPage,
     { objectNamePlural: objectMetadataItem.namePlural },
-    { viewId: item.viewId! },
+    { viewId: item.viewId!, [VIEW_ONLY_SEARCH_PARAMETER]: true },
   );
 };

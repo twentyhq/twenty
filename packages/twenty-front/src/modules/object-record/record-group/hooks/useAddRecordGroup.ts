@@ -7,6 +7,7 @@ import { usePerformViewGroupApiPersist } from '@/views/hooks/internal/usePerform
 import { useCanPersistViewChanges } from '@/views/hooks/useCanPersistViewChanges';
 import { useGetViewFromState } from '@/views/hooks/useGetViewFromState';
 import { type ViewGroup } from '@/views/types/ViewGroup';
+import { useUpdateViewDraft } from '@/views/view-draft/hooks/useUpdateViewDraft';
 import { useStore } from 'jotai';
 import { isDefined } from 'twenty-shared/utils';
 import { v7 } from 'uuid';
@@ -18,6 +19,7 @@ export const useAddRecordGroup = () => {
   const { objectMetadataItem } = useContextStoreObjectMetadataItemOrThrow();
   const { recordIndexId } = useRecordIndexContextOrThrow();
   const { setRecordGroupsFromViewGroups } = useSetRecordGroups();
+  const { hasViewDraft, setViewDraftGroups } = useUpdateViewDraft();
 
   const currentViewIdCallbackState = useAtomComponentStateCallbackState(
     contextStoreCurrentViewIdComponentState,
@@ -61,6 +63,15 @@ export const useAddRecordGroup = () => {
       isVisible: true,
       position: maxPosition + 1,
     };
+
+    if (hasViewDraft(currentViewId)) {
+      setViewDraftGroups({
+        viewId: currentViewId,
+        viewGroups: [newViewGroup],
+      });
+
+      return;
+    }
 
     const result = await performViewGroupApiCreate({
       inputs: [

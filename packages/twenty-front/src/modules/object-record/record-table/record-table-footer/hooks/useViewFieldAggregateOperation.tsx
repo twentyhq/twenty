@@ -11,6 +11,7 @@ import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/use
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 import { usePerformViewFieldApiPersist } from '@/views/hooks/internal/usePerformViewFieldApiPersist';
 import { useGetCurrentViewOnly } from '@/views/hooks/useGetCurrentViewOnly';
+import { useUpdateViewDraft } from '@/views/view-draft/hooks/useUpdateViewDraft';
 import { useContext } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
@@ -46,6 +47,7 @@ export const useViewFieldAggregateOperation = () => {
   );
 
   const { performViewFieldApiUpdate } = usePerformViewFieldApiPersist();
+  const { hasViewDraft, setViewDraftFields } = useUpdateViewDraft();
 
   const updateViewFieldAggregateOperation = async (
     aggregateOperation: ExtendedAggregateOperations | null,
@@ -72,6 +74,19 @@ export const useViewFieldAggregateOperation = () => {
     }
 
     if (persistTarget.target !== 'api') {
+      return;
+    }
+
+    if (isDefined(currentView) && hasViewDraft(currentView.id)) {
+      setViewDraftFields({
+        viewId: currentView.id,
+        viewFields: [
+          {
+            ...currentViewField,
+            aggregateOperation: aggregateOperationForPersistence,
+          },
+        ],
+      });
       return;
     }
 

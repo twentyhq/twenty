@@ -5,6 +5,10 @@ import { StyledDropdownButtonContainer } from '@/ui/layout/dropdown/components/S
 import { isDropdownOpenComponentState } from '@/ui/layout/dropdown/states/isDropdownOpenComponentState';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useGetRecordIndexTotalCount } from '@/views/hooks/internal/useGetRecordIndexTotalCount';
+import { useIsAllViewsEnabled } from '@/views/hooks/useIsAllViewsEnabled';
+import { useIsSingleViewPage } from '@/views/hooks/useIsSingleViewPage';
+import { AllViewsListContent } from '@/views/view-picker/components/AllViewsListContent';
+import { ViewPillBar } from '@/views/view-picker/components/ViewPillBar';
 import { useGetCurrentViewOnly } from '@/views/hooks/useGetCurrentViewOnly';
 import { InboxViewPicker } from '@/views/view-picker/components/InboxViewPicker';
 import { ViewPickerContentCreateMode } from '@/views/view-picker/components/ViewPickerContentCreateMode';
@@ -51,6 +55,10 @@ const StyledViewName = styled.span`
   }
 `;
 
+const StyledEmptyTrigger = styled.div`
+  height: ${themeCssVariables.spacing[6]};
+`;
+
 const CurrentViewButton = ({ isOpen }: { isOpen: boolean }) => {
   const { t } = useLingui();
   const theme = useTheme();
@@ -92,6 +100,10 @@ export const ViewPickerDropdown = () => {
     dropdownId,
   );
 
+  const isAllViewsEnabled = useIsAllViewsEnabled(objectNameSingular);
+  const isSingleViewPage = useIsSingleViewPage();
+  const hasPillTrigger = isInbox || isAllViewsEnabled;
+
   const { viewPickerMode } = useViewPickerMode();
   const { handleClose } = useViewPickerClose();
 
@@ -102,23 +114,40 @@ export const ViewPickerDropdown = () => {
       dropdownPlacement="bottom-start"
       positionReference={dropdownAnchor}
       onClickOutside={handleClose}
-      clickableComponentWidth={isInbox ? '100%' : 'auto'}
-      clickableComponentRole={isInbox ? 'presentation' : 'button'}
-      disableClickForClickableComponent={isInbox}
-      clickableComponent={
-        isInbox ? (
-          <InboxViewPicker
-            dropdownAnchorRef={setDropdownAnchor}
-            isOpen={isDropdownOpen}
+      clickableComponentWidth={hasPillTrigger ? '100%' : 'auto'}
+      clickableComponentRole={hasPillTrigger ? 'presentation' : 'button'}
+      disableClickForClickableComponent={hasPillTrigger}
+      clickableComponent={(() => {
+        if (isInbox) {
+          return (
+            <InboxViewPicker
+              dropdownAnchorRef={setDropdownAnchor}
+              isOpen={isDropdownOpen}
+            />
+          );
+        }
+
+        if (isSingleViewPage) {
+          return <StyledEmptyTrigger />;
+        }
+
+        return isAllViewsEnabled ? (
+          <ViewPillBar
+            allViewsDropdownAnchorRef={setDropdownAnchor}
+            isAllViewsDropdownOpen={isDropdownOpen}
           />
         ) : (
           <CurrentViewButton isOpen={isDropdownOpen} />
-        )
-      }
+        );
+      })()}
       dropdownComponents={(() => {
         switch (viewPickerMode) {
           case 'list':
-            return <ViewPickerListContent />;
+            return isAllViewsEnabled ? (
+              <AllViewsListContent />
+            ) : (
+              <ViewPickerListContent />
+            );
           case 'create-empty':
           case 'create-from-current':
             return (

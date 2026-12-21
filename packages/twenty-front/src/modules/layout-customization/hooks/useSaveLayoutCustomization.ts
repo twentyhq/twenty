@@ -21,6 +21,7 @@ import { convertPageLayoutDraftToUpdateInput } from '@/page-layout/utils/convert
 import { convertPageLayoutToTabLayouts } from '@/page-layout/utils/convertPageLayoutToTabLayouts';
 import { toDraftPageLayout } from '@/page-layout/utils/toDraftPageLayout';
 import { transformPageLayout } from '@/page-layout/utils/transformPageLayout';
+import { useSaveLayoutCustomizationViewDrafts } from '@/views/view-draft/hooks/useSaveLayoutCustomizationViewDrafts';
 import { useLingui } from '@lingui/react/macro';
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
@@ -47,6 +48,8 @@ export const useSaveLayoutCustomization = () => {
     useCreatePendingRecordTableWidgetViews();
   const { exitLayoutCustomizationMode } = useExitLayoutCustomizationMode();
   const { savePageLayoutWidgetsData } = useSavePageLayoutWidgetsData();
+  const { saveLayoutCustomizationViewDrafts } =
+    useSaveLayoutCustomizationViewDrafts();
 
   const save = useCallback(async () => {
     store.set(isLayoutCustomizationSavingState.atom, true);
@@ -184,6 +187,10 @@ export const useSaveLayoutCustomization = () => {
         await savePageLayoutWidgetsData(pageLayoutId);
       }
 
+      if (!(await saveLayoutCustomizationViewDrafts())) {
+        hasAnyFailure = true;
+      }
+
       if (hasAnyFailure) {
         enqueueToast({
           status: 'error',
@@ -212,6 +219,7 @@ export const useSaveLayoutCustomization = () => {
     createPendingRecordTableWidgetViews,
     updatePageLayoutWithTabsAndWidgets,
     savePageLayoutWidgetsData,
+    saveLayoutCustomizationViewDrafts,
     exitLayoutCustomizationMode,
     enqueueToast,
     store,

@@ -6,6 +6,7 @@ import { useLoadRecordIndexStates } from '@/object-record/record-index/hooks/use
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
 import { usePerformViewApiUpdate } from '@/views/hooks/internal/usePerformViewApiUpdate';
 import { useGetViewFromState } from '@/views/hooks/useGetViewFromState';
+import { useUpdateViewDraft } from '@/views/view-draft/hooks/useUpdateViewDraft';
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
 import { isDefined } from 'twenty-shared/utils';
@@ -21,6 +22,7 @@ export const useHandleRecordGroupField = () => {
 
   const { performViewApiUpdate } = usePerformViewApiUpdate();
   const { loadRecordIndexStates } = useLoadRecordIndexStates();
+  const { hasViewDraft, setViewDraftSettings } = useUpdateViewDraft();
 
   const store = useStore();
 
@@ -32,6 +34,15 @@ export const useHandleRecordGroupField = () => {
       viewId: string;
       mainGroupByFieldMetadataId: string | null;
     }) => {
+      if (hasViewDraft(viewId)) {
+        setViewDraftSettings({
+          viewId,
+          settings: { mainGroupByFieldMetadataId },
+        });
+
+        return;
+      }
+
       const updatedViewResult = await performViewApiUpdate({
         id: viewId,
         input: {
@@ -51,7 +62,13 @@ export const useHandleRecordGroupField = () => {
 
       loadRecordIndexStates(updatedView, objectMetadataItem);
     },
-    [performViewApiUpdate, loadRecordIndexStates, objectMetadataItem],
+    [
+      performViewApiUpdate,
+      loadRecordIndexStates,
+      objectMetadataItem,
+      hasViewDraft,
+      setViewDraftSettings,
+    ],
   );
 
   const handleRecordGroupFieldChange = useCallback(

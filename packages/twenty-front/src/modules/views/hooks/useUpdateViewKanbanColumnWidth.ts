@@ -4,6 +4,7 @@ import { getViewPersistTarget } from '@/object-record/record-table-widget/utils/
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { usePerformViewApiUpdate } from '@/views/hooks/internal/usePerformViewApiUpdate';
 import { useCanPersistViewChanges } from '@/views/hooks/useCanPersistViewChanges';
+import { useUpdateViewDraft } from '@/views/view-draft/hooks/useUpdateViewDraft';
 import { useCallback, useContext } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -14,6 +15,7 @@ export const useUpdateViewKanbanColumnWidth = () => {
   );
   const { performViewApiUpdate } = usePerformViewApiUpdate();
   const recordTableWidgetContext = useContext(RecordTableWidgetContext);
+  const { hasViewDraft, setViewDraftSettings } = useUpdateViewDraft();
 
   const updateViewKanbanColumnWidth = useCallback(
     async (kanbanColumnWidth: number) => {
@@ -32,6 +34,15 @@ export const useUpdateViewKanbanColumnWidth = () => {
         return;
       }
 
+      if (hasViewDraft(contextStoreCurrentViewId)) {
+        setViewDraftSettings({
+          viewId: contextStoreCurrentViewId,
+          settings: { kanbanColumnWidth },
+        });
+
+        return;
+      }
+
       await performViewApiUpdate({
         id: contextStoreCurrentViewId,
         input: {
@@ -44,6 +55,8 @@ export const useUpdateViewKanbanColumnWidth = () => {
       contextStoreCurrentViewId,
       performViewApiUpdate,
       recordTableWidgetContext,
+      hasViewDraft,
+      setViewDraftSettings,
     ],
   );
 

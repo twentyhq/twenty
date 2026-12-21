@@ -13,6 +13,7 @@ import { usePerformViewFilterGroupApiPersist } from '@/views/hooks/internal/useP
 import { usePerformViewSortApiPersist } from '@/views/hooks/internal/usePerformViewSortApiPersist';
 import { viewFromViewIdFamilySelector } from '@/views/states/selectors/viewFromViewIdFamilySelector';
 import { type GraphQLView } from '@/views/types/GraphQLView';
+import { type View } from '@/views/types/View';
 import { ViewType } from '@/views/types/ViewType';
 import { isRecordFieldSupportedByViewType } from '@/object-record/record-field/utils/isRecordFieldSupportedByViewType';
 import { duplicateViewFiltersAndViewFilterGroups } from '@/views/utils/duplicateViewFiltersAndViewFilterGroups';
@@ -81,6 +82,7 @@ export const useCreateViewFromCurrentView = (viewBarComponentId?: string) => {
         calendarEndFieldMetadataId,
         type,
         isPrivate,
+        position,
       }: Partial<
         Pick<
           GraphQLView,
@@ -92,9 +94,14 @@ export const useCreateViewFromCurrentView = (viewBarComponentId?: string) => {
           | 'calendarEndFieldMetadataId'
           | 'type'
           | 'isPrivate'
+          | 'position'
         >
       >,
       shouldCopyFiltersAndSortsAndAggregate?: boolean,
+      {
+        savedViewToCopy,
+        shouldStartEmpty = false,
+      }: { savedViewToCopy?: View; shouldStartEmpty?: boolean } = {},
     ): Promise<string | undefined> => {
       const existingCurrentViewId = store.get(currentViewId);
 
@@ -102,11 +109,13 @@ export const useCreateViewFromCurrentView = (viewBarComponentId?: string) => {
         return undefined;
       }
 
-      const sourceView = store.get(
-        viewFromViewIdFamilySelector.selectorFamily({
-          viewId: existingCurrentViewId,
-        }),
-      );
+      const sourceView =
+        savedViewToCopy ??
+        store.get(
+          viewFromViewIdFamilySelector.selectorFamily({
+            viewId: existingCurrentViewId,
+          }),
+        );
 
       if (!isDefined(sourceView)) {
         return undefined;
@@ -143,11 +152,17 @@ export const useCreateViewFromCurrentView = (viewBarComponentId?: string) => {
               : mainGroupByFieldMetadataId,
             type: viewType,
             objectMetadataId: sourceView.objectMetadataId,
-            anyFieldFilterValue: anyFieldFilterValue,
-            presetFilter: sourceView.presetFilter,
+            anyFieldFilterValue: isDefined(savedViewToCopy)
+              ? savedViewToCopy.anyFieldFilterValue
+              : shouldStartEmpty
+                ? undefined
+                : anyFieldFilterValue,
+            presetFilter: shouldStartEmpty
+              ? undefined
+              : sourceView.presetFilter,
             calendarLayout:
               viewType === ViewType.CALENDAR
-                ? ViewCalendarLayout.MONTH
+                ? (savedViewToCopy?.calendarLayout ?? ViewCalendarLayout.MONTH)
                 : undefined,
             calendarFieldMetadataId:
               viewType === ViewType.CALENDAR
@@ -158,6 +173,13 @@ export const useCreateViewFromCurrentView = (viewBarComponentId?: string) => {
                 ? calendarEndFieldMetadataId
                 : undefined,
             isPrivate,
+            position,
+            ...(isDefined(savedViewToCopy) && {
+              isCompact: savedViewToCopy.isCompact,
+              shouldHideEmptyGroups: savedViewToCopy.shouldHideEmptyGroups,
+              listPinnedFieldMetadataId:
+                savedViewToCopy.listPinnedFieldMetadataId,
+            }),
           },
         },
         objectMetadataItem.id,
@@ -214,17 +236,18 @@ export const useCreateViewFromCurrentView = (viewBarComponentId?: string) => {
       }
 
       if (shouldCopyFiltersAndSortsAndAggregate === true) {
-        const viewFilterGroupsToCopy = currentRecordFilterGroups.map(
-          (recordFilterGroup) =>
-            mapRecordFilterGroupToViewFilterGroup({
-              recordFilterGroup,
-              view: { id: newViewId },
-            }),
-        );
+        const viewFilterGroupsToCopy = isDefined(savedViewToCopy)
+          ? (savedViewToCopy.viewFilterGroups ?? [])
+          : currentRecordFilterGroups.map((recordFilterGroup) =>
+              mapRecordFilterGroupToViewFilterGroup({
+                recordFilterGroup,
+                view: { id: newViewId },
+              }),
+            );
 
-        const viewFiltersToCopy = currentRecordFilters.map(
-          mapRecordFilterToViewFilter,
-        );
+        const viewFiltersToCopy = isDefined(savedViewToCopy)
+          ? savedViewToCopy.viewFilters
+          : currentRecordFilters.map(mapRecordFilterToViewFilter);
 
         const {
           duplicatedViewFilterGroups: viewFilterGroupsToCreate,
@@ -234,12 +257,16 @@ export const useCreateViewFromCurrentView = (viewBarComponentId?: string) => {
           viewFiltersToDuplicate: viewFiltersToCopy,
         });
 
-        const viewSortsToCreate = currentRecordSorts
-          .map((recordSort) => mapRecordSortToViewSort(recordSort))
-          .map((viewSort) => ({
-            ...viewSort,
-            id: v7(),
-          }));
+        const viewSortsToCopy = isDefined(savedViewToCopy)
+          ? savedViewToCopy.viewSorts
+          : currentRecordSorts.map((recordSort) =>
+              mapRecordSortToViewSort(recordSort),
+            );
+
+        const viewSortsToCreate = viewSortsToCopy.map((viewSort) => ({
+          ...viewSort,
+          id: v7(),
+        }));
 
         const filterGroupResult = await performViewFilterGroupApiCreate(
           viewFilterGroupsToCreate,

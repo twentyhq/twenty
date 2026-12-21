@@ -1,3 +1,4 @@
+import { ContextStoreComponentInstanceContext } from '@/context-store/states/contexts/ContextStoreComponentInstanceContext';
 import { currentRecordFieldsComponentState } from '@/object-record/record-field/states/currentRecordFieldsComponentState';
 import { type RecordField } from '@/object-record/record-field/types/RecordField';
 import { recordIndexViewTypeState } from '@/object-record/record-index/states/recordIndexViewTypeState';
@@ -49,7 +50,13 @@ const currentRecordFieldsAtom = currentRecordFieldsComponentState.atomFamily({
 const renderDeleteHook = (store: ReturnType<typeof createStore>) =>
   renderHook(() => useDeleteRecordTableColumn(RECORD_TABLE_ID), {
     wrapper: ({ children }: { children: ReactNode }) => (
-      <JotaiProvider store={store}>{children}</JotaiProvider>
+      <JotaiProvider store={store}>
+        <ContextStoreComponentInstanceContext.Provider
+          value={{ instanceId: 'context-store-id' }}
+        >
+          {children}
+        </ContextStoreComponentInstanceContext.Provider>
+      </JotaiProvider>
     ),
   });
 

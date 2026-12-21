@@ -239,29 +239,15 @@ export const useLoadRecordIndexStates = () => {
     [ambientViewInstanceId, store],
   );
 
-  const loadRecordIndexStates = useCallback(
+  const loadRecordIndexDisplayStates = useCallback(
     (
       view: View,
       objectMetadataItem: EnrichedObjectMetadataItem,
-      options?: { skipGlobalIndexStates?: boolean; recordIndexId?: string },
+      options?: {
+        recordIndexId?: string;
+        shouldClearMissingAggregate?: boolean;
+      },
     ) => {
-      const flattenedFieldMetadataItems = store.get(
-        flattenedFieldMetadataItemsSelector.atom,
-      );
-      const recordFilters = mapViewFiltersToFilters(
-        view.viewFilters,
-        flattenedFieldMetadataItems,
-      );
-
-      const recordFilterGroups = mapViewFilterGroupsToRecordFilterGroups(
-        view.viewFilterGroups ?? [],
-      );
-
-      const contextStoreFilters = mapViewFiltersToFilters(
-        view.viewFilters,
-        flattenedFieldMetadataItems,
-      );
-
       let recordIndexGroupFieldMetadataItemValue = undefined;
       if (isDefined(view.mainGroupByFieldMetadataId)) {
         const { fieldMetadataItem } = getFieldMetadataItemByIdOrThrow(
@@ -296,41 +282,12 @@ export const useLoadRecordIndexStates = () => {
         instanceId: recordIndexId,
       });
 
-      const currentRecordFiltersAtom =
-        currentRecordFiltersComponentState.atomFamily({
-          instanceId: recordIndexId,
-        });
-      const anyFieldFilterValueAtom =
-        anyFieldFilterValueComponentState.atomFamily({
-          instanceId: recordIndexId,
-        });
-      const currentRecordFilterGroupsAtom =
-        currentRecordFilterGroupsComponentState.atomFamily({
-          instanceId: recordIndexId,
-        });
-      const currentRecordSortsAtom =
-        currentRecordSortsComponentState.atomFamily({
-          instanceId: recordIndexId,
-        });
-
       syncRecordIndexViewFields(view, objectMetadataItem, {
         recordIndexId,
       });
 
       store.set(
-        atom(null, (get, batchSet) => {
-          batchSet(currentRecordFiltersAtom, recordFilters);
-          batchSet(currentRecordFilterGroupsAtom, recordFilterGroups);
-          batchSet(anyFieldFilterValueAtom, view.anyFieldFilterValue ?? '');
-
-          batchSet(currentRecordSortsAtom, view.viewSorts);
-
-          const prevRule = get(contextStoreTargetedRecordsRuleAtom);
-          batchSet(contextStoreTargetedRecordsRuleAtom, {
-            ...prevRule,
-            filters: contextStoreFilters,
-          });
-
+        atom(null, (_get, batchSet) => {
           batchSet(recordIndexViewTypeAtom, view.type);
 
           const recordCalendarInstanceId = recordIndexId;
@@ -394,17 +351,23 @@ export const useLoadRecordIndexStates = () => {
             );
           }
 
-          if (isDefined(convertedAggregateOperation)) {
+          if (
+            isDefined(convertedAggregateOperation) ||
+            options?.shouldClearMissingAggregate === true
+          ) {
             batchSet(
               recordIndexGroupAggregateOperationAtom,
-              convertedAggregateOperation,
+              convertedAggregateOperation ?? null,
             );
           }
 
-          if (isDefined(recordIndexGroupAggregateFieldMetadataItemValue)) {
+          if (
+            isDefined(recordIndexGroupAggregateFieldMetadataItemValue) ||
+            options?.shouldClearMissingAggregate === true
+          ) {
             batchSet(
               recordIndexGroupAggregateFieldMetadataItemAtom,
-              recordIndexGroupAggregateFieldMetadataItemValue,
+              recordIndexGroupAggregateFieldMetadataItemValue ?? null,
             );
           }
         }),
@@ -420,7 +383,6 @@ export const useLoadRecordIndexStates = () => {
     [
       store,
       ambientViewInstanceId,
-      contextStoreTargetedRecordsRuleAtom,
       recordIndexGroupFieldMetadataItemAtom,
       recordIndexGroupAggregateOperationAtom,
       recordIndexGroupAggregateFieldMetadataItemAtom,
@@ -434,8 +396,87 @@ export const useLoadRecordIndexStates = () => {
     ],
   );
 
+  const loadRecordIndexStates = useCallback(
+    (
+      view: View,
+      objectMetadataItem: EnrichedObjectMetadataItem,
+      options?: { skipGlobalIndexStates?: boolean; recordIndexId?: string },
+    ) => {
+      const flattenedFieldMetadataItems = store.get(
+        flattenedFieldMetadataItemsSelector.atom,
+      );
+      const recordFilters = mapViewFiltersToFilters(
+        view.viewFilters,
+        flattenedFieldMetadataItems,
+      );
+
+      const recordFilterGroups = mapViewFilterGroupsToRecordFilterGroups(
+        view.viewFilterGroups ?? [],
+      );
+
+      const contextStoreFilters = mapViewFiltersToFilters(
+        view.viewFilters,
+        flattenedFieldMetadataItems,
+      );
+
+      const recordIndexId =
+        options?.recordIndexId ??
+        ambientViewInstanceId ??
+        getRecordIndexIdFromObjectNamePluralAndViewId(
+          objectMetadataItem.namePlural,
+          view.id,
+        );
+
+      store.set(
+        atom(null, (get, batchSet) => {
+          batchSet(
+            currentRecordFiltersComponentState.atomFamily({
+              instanceId: recordIndexId,
+            }),
+            recordFilters,
+          );
+          batchSet(
+            currentRecordFilterGroupsComponentState.atomFamily({
+              instanceId: recordIndexId,
+            }),
+            recordFilterGroups,
+          );
+          batchSet(
+            anyFieldFilterValueComponentState.atomFamily({
+              instanceId: recordIndexId,
+            }),
+            view.anyFieldFilterValue ?? '',
+          );
+          batchSet(
+            currentRecordSortsComponentState.atomFamily({
+              instanceId: recordIndexId,
+            }),
+            view.viewSorts,
+          );
+
+          const prevRule = get(contextStoreTargetedRecordsRuleAtom);
+          batchSet(contextStoreTargetedRecordsRuleAtom, {
+            ...prevRule,
+            filters: contextStoreFilters,
+          });
+        }),
+      );
+
+      loadRecordIndexDisplayStates(view, objectMetadataItem, {
+        recordIndexId,
+      });
+    },
+    [
+      store,
+      ambientViewInstanceId,
+      contextStoreTargetedRecordsRuleAtom,
+      loadRecordIndexDisplayStates,
+    ],
+  );
+
   return {
     loadRecordIndexStates,
+    loadRecordIndexDisplayStates,
     syncRecordIndexViewFields,
   };
 };

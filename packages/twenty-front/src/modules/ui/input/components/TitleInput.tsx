@@ -22,6 +22,7 @@ type CommonInputProps = {
   onTab?: () => void;
   onShiftTab?: () => void;
   sizeVariant?: TextInputSize;
+  shouldKeepOutsideClick?: boolean;
 };
 
 type InputProps = CommonInputProps & {
@@ -97,6 +98,7 @@ const Input = ({
   onShiftTab,
   setIsOpened,
   sizeVariant,
+  shouldKeepOutsideClick = false,
 }: InputProps & { setIsOpened: (isOpened: boolean) => void }) => {
   const wrapperRef = useRef<HTMLInputElement>(null);
 
@@ -129,7 +131,10 @@ const Input = ({
       onEscape?.();
     },
     onClickOutside: (event) => {
-      event.stopImmediatePropagation();
+      if (!shouldKeepOutsideClick) {
+        event.stopImmediatePropagation();
+      }
+
       handleLeaveFocus();
       onClickOutside?.();
     },
@@ -176,6 +181,7 @@ export const TitleInput = ({
   shouldFocus,
   onFocus,
   textColor,
+  shouldKeepOutsideClick,
 }: TitleInputProps) => {
   const [isOpened, setIsOpened] = useState(false);
 
@@ -204,6 +210,7 @@ export const TitleInput = ({
           onTab={onTab}
           onShiftTab={onShiftTab}
           setIsOpened={setIsOpened}
+          shouldKeepOutsideClick={shouldKeepOutsideClick}
         />
       ) : (
         <StyledDiv

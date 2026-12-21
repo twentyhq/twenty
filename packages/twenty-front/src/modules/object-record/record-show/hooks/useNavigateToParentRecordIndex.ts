@@ -7,6 +7,7 @@ import { useContextStoreInstanceId } from '@/context-store/hooks/useContextStore
 import { contextStoreRecordShowParentViewComponentState } from '@/context-store/states/contextStoreRecordShowParentViewComponentState';
 import { lastShowPageRecordIdState } from '@/object-record/record-field/ui/states/lastShowPageRecordId';
 import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
+import { VIEW_ONLY_SEARCH_PARAMETER } from '@/views/constants/ViewOnlySearchParameter';
 import { useNavigateApp } from '~/hooks/useNavigateApp';
 
 export const useNavigateToParentRecordIndex = ({
@@ -39,6 +40,8 @@ export const useNavigateToParentRecordIndex = ({
         viewId: isNonEmptyString(urlViewId)
           ? urlViewId
           : parentView?.parentViewId,
+        [VIEW_ONLY_SEARCH_PARAMETER]:
+          searchParams.get(VIEW_ONLY_SEARCH_PARAMETER) ?? undefined,
       },
     );
     setLastShowPageRecordId(objectRecordId);

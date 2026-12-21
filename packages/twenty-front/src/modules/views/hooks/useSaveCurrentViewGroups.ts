@@ -7,6 +7,7 @@ import { usePerformViewGroupApiPersist } from '@/views/hooks/internal/usePerform
 import { useCanPersistViewChanges } from '@/views/hooks/useCanPersistViewChanges';
 import { useGetViewFromState } from '@/views/hooks/useGetViewFromState';
 import { type ViewGroup } from '@/views/types/ViewGroup';
+import { useUpdateViewDraft } from '@/views/view-draft/hooks/useUpdateViewDraft';
 import { isDefined } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import { isDeeplyEqual } from '~/utils/isDeeplyEqual';
@@ -22,6 +23,7 @@ export const useSaveCurrentViewGroups = () => {
   );
 
   const store = useStore();
+  const { hasViewDraft, setViewDraftGroups } = useUpdateViewDraft();
 
   const saveViewGroup = useCallback(
     async (viewGroupToSave: ViewGroup) => {
@@ -49,6 +51,15 @@ export const useSaveCurrentViewGroups = () => {
       );
 
       if (!isDefined(existingField)) {
+        return;
+      }
+
+      if (hasViewDraft(currentViewId)) {
+        setViewDraftGroups({
+          viewId: currentViewId,
+          viewGroups: [viewGroupToSave],
+        });
+
         return;
       }
 
@@ -86,6 +97,8 @@ export const useSaveCurrentViewGroups = () => {
       currentViewIdCallbackState,
       getViewFromState,
       performViewGroupApiUpdate,
+      hasViewDraft,
+      setViewDraftGroups,
     ],
   );
 
@@ -104,6 +117,15 @@ export const useSaveCurrentViewGroups = () => {
       const view = getViewFromState(currentViewId);
 
       if (!isDefined(view)) {
+        return;
+      }
+
+      if (hasViewDraft(currentViewId)) {
+        setViewDraftGroups({
+          viewId: currentViewId,
+          viewGroups: viewGroupsToSave,
+        });
+
         return;
       }
 
@@ -160,6 +182,8 @@ export const useSaveCurrentViewGroups = () => {
       currentViewIdCallbackState,
       getViewFromState,
       performViewGroupApiUpdate,
+      hasViewDraft,
+      setViewDraftGroups,
     ],
   );
 

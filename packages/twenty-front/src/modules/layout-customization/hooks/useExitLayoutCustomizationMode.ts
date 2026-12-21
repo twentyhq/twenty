@@ -12,6 +12,7 @@ import { useResetRecordIndexSelection } from '@/object-record/record-index/hooks
 import { pageLayoutEditingWidgetIdComponentState } from '@/page-layout/states/pageLayoutEditingWidgetIdComponentState';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
 import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
+import { useDiscardLayoutCustomizationViewDrafts } from '@/views/view-draft/hooks/useDiscardLayoutCustomizationViewDrafts';
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
 
@@ -19,6 +20,8 @@ export const useExitLayoutCustomizationMode = () => {
   const store = useStore();
 
   const { closeSidePanelMenu } = useSidePanelMenu();
+  const { discardLayoutCustomizationViewDrafts } =
+    useDiscardLayoutCustomizationViewDrafts();
   const { resetRecordIndexSelection } = useResetRecordIndexSelection(
     MAIN_CONTEXT_STORE_INSTANCE_ID,
   );
@@ -55,6 +58,7 @@ export const useExitLayoutCustomizationMode = () => {
     store.set(navigationMenuTabIdToPickIconState.atom, null);
     store.set(navigationMenuSectionIdAddingItemState.atom, null);
     store.set(commandMenuItemsDraftState.atom, null);
+    discardLayoutCustomizationViewDrafts();
     setIsLayoutCustomizationModeEnabled(false);
     closeSidePanelMenu();
   }, [
@@ -63,6 +67,7 @@ export const useExitLayoutCustomizationMode = () => {
     setSelectedNavigationMenuItemIdInEditMode,
     setIsLayoutCustomizationModeEnabled,
     closeSidePanelMenu,
+    discardLayoutCustomizationViewDrafts,
     store,
   ]);
 

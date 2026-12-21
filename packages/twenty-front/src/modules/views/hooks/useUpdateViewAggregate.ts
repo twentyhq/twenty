@@ -8,6 +8,7 @@ import { convertExtendedAggregateOperationToAggregateOperation } from '@/object-
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { usePerformViewApiUpdate } from '@/views/hooks/internal/usePerformViewApiUpdate';
 import { useCanPersistViewChanges } from '@/views/hooks/useCanPersistViewChanges';
+import { useUpdateViewDraft } from '@/views/view-draft/hooks/useUpdateViewDraft';
 import { useCallback, useContext } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { type View as GqlView } from '~/generated-metadata/graphql';
@@ -19,6 +20,7 @@ export const useUpdateViewAggregate = () => {
   );
   const { performViewApiUpdate } = usePerformViewApiUpdate();
   const { loadRecordIndexStates } = useLoadRecordIndexStates();
+  const { hasViewDraft, setViewDraftSettings } = useUpdateViewDraft();
 
   const recordTableWidgetContext = useContext(RecordTableWidgetContext);
 
@@ -62,6 +64,18 @@ export const useUpdateViewAggregate = () => {
         return;
       }
 
+      if (hasViewDraft(contextStoreCurrentViewId)) {
+        setViewDraftSettings({
+          viewId: contextStoreCurrentViewId,
+          settings: {
+            kanbanAggregateOperationFieldMetadataId,
+            kanbanAggregateOperation: convertedKanbanAggregateOperation,
+          },
+        });
+
+        return;
+      }
+
       const updatedViewResult = await performViewApiUpdate({
         id: contextStoreCurrentViewId,
         input: {
@@ -87,6 +101,8 @@ export const useUpdateViewAggregate = () => {
       performViewApiUpdate,
       loadRecordIndexStates,
       recordTableWidgetContext,
+      hasViewDraft,
+      setViewDraftSettings,
     ],
   );
 

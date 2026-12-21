@@ -5,6 +5,7 @@ import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/st
 import { useFilteredObjectMetadataItems } from '@/object-metadata/hooks/useFilteredObjectMetadataItems';
 import { RecordIndexPageHeaderTitle } from '@/object-record/record-index/components/RecordIndexPageHeaderTitle';
 import { RecordIndexPageHeaderIcon } from '@/object-record/record-index/components/RecordIndexPageHeaderIcon';
+import { SingleViewPageBreadcrumb } from '@/object-record/record-index/components/SingleViewPageBreadcrumb';
 import { useRecordIndexContextOrThrow } from '@/object-record/record-index/contexts/RecordIndexContext';
 import { SecondPaneCloseButton } from '@/pane-page/components/SecondPaneCloseButton';
 import { SidePanelPageTitleSyncEffect } from '@/side-panel/components/SidePanelPageTitleSyncEffect';
@@ -13,6 +14,7 @@ import { PageCardHeader } from '@/ui/layout/page/components/PageCardHeader';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+import { useIsSingleViewPage } from '@/views/hooks/useIsSingleViewPage';
 import { isDefined } from 'twenty-shared/utils';
 
 export const RecordIndexPageHeader = () => {
@@ -29,6 +31,8 @@ export const RecordIndexPageHeader = () => {
 
   const objectMetadataItem =
     findObjectMetadataItemByNamePlural(objectNamePlural);
+
+  const isSingleViewPage = useIsSingleViewPage();
 
   const label = objectMetadataItem?.labelPlural ?? objectNamePlural;
 
@@ -47,10 +51,14 @@ export const RecordIndexPageHeader = () => {
           <RecordIndexPageHeaderIcon objectMetadataItem={objectMetadataItem} />
         }
         title={
-          <RecordIndexPageHeaderTitle
-            label={label}
-            numberOfSelectedRecords={contextStoreNumberOfSelectedRecords}
-          />
+          isSingleViewPage && contextStoreNumberOfSelectedRecords === 0 ? (
+            <SingleViewPageBreadcrumb objectLabel={label} />
+          ) : (
+            <RecordIndexPageHeaderTitle
+              label={label}
+              numberOfSelectedRecords={contextStoreNumberOfSelectedRecords}
+            />
+          )
         }
         actionButton={
           isDefined(contextStoreCurrentViewId) ? (

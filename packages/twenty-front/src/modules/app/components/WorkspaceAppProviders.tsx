@@ -1,3 +1,5 @@
+import { SplitViewExitEffect } from '@/views/view-settings/components/SplitViewExitEffect';
+import { ViewSettingsCleanupEffect } from '@/views/view-settings/components/ViewSettingsCleanupEffect';
 import { StrictMode } from 'react';
 import { Outlet } from 'react-router-dom';
 
@@ -102,6 +104,8 @@ export const WorkspaceAppProviders = () => {
                   <TrackPageViewEffect />
                   <RequestFreshCaptchaTokenEffect />
                   <PageChangeEffect />
+                  <SplitViewExitEffect />
+                  <ViewSettingsCleanupEffect />
                   <CompanyEnrichmentOnboardingEffect />
                   <SignOutOnOtherTabSignOutEffect />
                 </SSEProvider>

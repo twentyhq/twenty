@@ -20,6 +20,8 @@ import { focusedPanePositionState } from '@/pane-page/states/focusedPanePosition
 import { getPaneLocation } from '@/pane-page/utils/getPaneLocation';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+import { VIEW_ONLY_SEARCH_PARAMETER } from '@/views/constants/ViewOnlySearchParameter';
+import { useIsAllViewsEnabled } from '@/views/hooks/useIsAllViewsEnabled';
 import { viewsSelector } from '@/views/states/selectors/viewsSelector';
 import { lastVisitedViewPerObjectMetadataItemState } from '@/navigation/states/lastVisitedViewPerObjectMetadataItemState';
 
@@ -68,6 +70,14 @@ export const useIdentifyActiveNavigationMenuItems = (): {
         objectRecordId: '',
       }) + '/',
     );
+
+  const isAllViewsEnabled = useIsAllViewsEnabled(
+    currentObjectMetadataItem?.nameSingular ?? '',
+  );
+  const shouldHighlightViews =
+    !isAllViewsEnabled ||
+    new URLSearchParams(currentSearch).get(VIEW_ONLY_SEARCH_PARAMETER) ===
+      'true';
 
   const contextStoreCurrentViewId = useAtomComponentStateValue(
     contextStoreCurrentViewIdComponentState,
@@ -199,6 +209,7 @@ export const useIdentifyActiveNavigationMenuItems = (): {
         .filter(
           (item) =>
             item.type === NavigationMenuItemType.VIEW &&
+            shouldHighlightViews &&
             isDefined(contextStoreCurrentViewId) &&
             item.viewId === contextStoreCurrentViewId,
         )
@@ -246,6 +257,7 @@ export const useIdentifyActiveNavigationMenuItems = (): {
       currentObjectMetadataItem,
       isOnRecordShowPage,
       contextStoreCurrentViewId,
+      shouldHighlightViews,
     ]);
 
   return { activeNavigationMenuItemIds, objectMetadataIdForOpenedSection };

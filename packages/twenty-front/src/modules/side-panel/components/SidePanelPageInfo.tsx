@@ -5,6 +5,7 @@ import { SidePanelMultipleRecordsInfo } from '@/side-panel/components/SidePanelM
 import { HeaderIdentifier } from '@/ui/layout/page/components/HeaderIdentifier';
 import { SidePanelPageLayoutInfo } from '@/side-panel/components/SidePanelPageLayoutInfo';
 import { SidePanelSendCampaignInfo } from '@/side-panel/components/SidePanelSendCampaignInfo';
+import { SidePanelViewSettingsInfo } from '@/side-panel/components/SidePanelViewSettingsInfo';
 import { SidePanelWorkflowStepInfo } from '@/side-panel/components/SidePanelWorkflowStepInfo';
 import { SidePanelPages } from 'twenty-shared/types';
 import { useTheme } from 'twenty-ui/theme';
@@ -45,6 +46,18 @@ export const SidePanelPageInfo = ({ pageChip }: SidePanelPageInfoProps) => {
     return (
       <SidePanelPageLayoutInfo
         pageLayoutId={pageLayoutSidePanelTarget.pageLayoutId}
+      />
+    );
+  }
+
+  if (
+    pageChip.page?.page === SidePanelPages.ViewSettings &&
+    isDefined(pageChip.page.pageId)
+  ) {
+    return (
+      <SidePanelViewSettingsInfo
+        key={pageChip.page.pageId}
+        sidePanelPageInstanceId={pageChip.page.pageId}
       />
     );
   }
