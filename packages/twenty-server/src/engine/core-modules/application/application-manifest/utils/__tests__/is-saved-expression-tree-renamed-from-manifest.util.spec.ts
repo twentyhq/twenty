@@ -37,7 +37,6 @@ const SAVED_TREE = {
   ],
 };
 
-// currentRecord.account.headcount > 10, read by identifier
 const SAVED_VISIBILITY_RULE_TREE = {
   type: 'COMPARISON' as const,
   operator: 'GREATER_THAN' as const,
@@ -50,10 +49,13 @@ const SAVED_VISIBILITY_RULE_TREE = {
   right: { type: 'LITERAL' as const, value: 10 },
 };
 
-const isRenamed = (
-  manifestExpression: string,
-  savedTree: ExpressionNode = SAVED_TREE,
-) => {
+const isRenamed = ({
+  manifestExpression,
+  savedTree = SAVED_TREE,
+}: {
+  manifestExpression: string;
+  savedTree?: ExpressionNode;
+}) => {
   const existingAllFlatEntityMaps = createEmptyAllFlatEntityMaps();
   const { byUniversalIdentifier } =
     existingAllFlatEntityMaps.flatFieldMetadataMaps;
@@ -96,7 +98,7 @@ describe('isSavedExpressionTreeRenamedFromManifest', () => {
   ])(
     'should keep a rule the manifest names with old names of fields outside the app: %s',
     (manifestExpression) => {
-      expect(isRenamed(manifestExpression)).toBe(true);
+      expect(isRenamed({ manifestExpression })).toBe(true);
     },
   );
 
@@ -110,7 +112,7 @@ describe('isSavedExpressionTreeRenamedFromManifest', () => {
   ])(
     'should not keep a rule the manifest changed otherwise: %s',
     (manifestExpression) => {
-      expect(isRenamed(manifestExpression)).toBe(false);
+      expect(isRenamed({ manifestExpression })).toBe(false);
     },
   );
 
@@ -120,9 +122,12 @@ describe('isSavedExpressionTreeRenamedFromManifest', () => {
   ])(
     'should keep a visibility rule the manifest names with old names of fields outside the app: %s',
     (manifestExpression) => {
-      expect(isRenamed(manifestExpression, SAVED_VISIBILITY_RULE_TREE)).toBe(
-        true,
-      );
+      expect(
+        isRenamed({
+          manifestExpression,
+          savedTree: SAVED_VISIBILITY_RULE_TREE,
+        }),
+      ).toBe(true);
     },
   );
 
@@ -133,9 +138,12 @@ describe('isSavedExpressionTreeRenamedFromManifest', () => {
   ])(
     'should not keep a visibility rule the manifest changed otherwise: %s',
     (manifestExpression) => {
-      expect(isRenamed(manifestExpression, SAVED_VISIBILITY_RULE_TREE)).toBe(
-        false,
-      );
+      expect(
+        isRenamed({
+          manifestExpression,
+          savedTree: SAVED_VISIBILITY_RULE_TREE,
+        }),
+      ).toBe(false);
     },
   );
 });
