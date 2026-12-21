@@ -8,18 +8,12 @@ import { useCreateNewIndexRecord } from '@/object-record/record-table/hooks/useC
 import { canCreateRecordsForObjectMetadataItem } from '@/object-record/utils/canCreateRecordsForObjectMetadataItem';
 import { useAtomComponentSelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorValue';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
-import { styled } from '@linaria/react';
 import { isDefined } from 'twenty-shared/utils';
 import { useToast } from 'twenty-ui/components/feedback';
 import { LightButton } from 'twenty-ui/components/input';
 import { IconPlus } from 'twenty-ui/icon';
 import { logError } from '~/utils/logError';
 import { useLingui } from '@lingui/react/macro';
-
-const StyledAddNewButton = styled.button`
-  margin-inline: var(--record-list-control-inset, 0px);
-  max-inline-size: calc(100% - 2 * var(--record-list-control-inset, 0px));
-`;
 
 export const RecordListAddNew = () => {
   const { t } = useLingui();
@@ -84,7 +78,6 @@ export const RecordListAddNew = () => {
 
   return (
     <LightButton
-      render={<StyledAddNewButton />}
       emphasis="subtle"
       size="sm"
       startIcon={<IconPlus />}
