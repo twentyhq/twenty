@@ -3723,7 +3723,7 @@ msgstr "اختر السجلات أو أنا"
 #: src/modules/workflow/workflow-builder/workflow-validation/utils/get-app-event-trigger-account-issues.util.ts
 #: src/modules/workflow/workflow-tools/utils/__tests__/build-workflow-validation-report.util.spec.ts
 msgid "Choose the account whose events start the workflow"
-msgstr ""
+msgstr "اختر الحساب الذي تبدأ أحداثه سير العمل"
 
 #. js-lingui-id: 8+4T+u
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -7064,28 +7064,28 @@ msgstr "خصائص التحديث المحظورة لبيانات التعريف
 #. js-lingui-id: oCIRvu
 #: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
 msgid "Form step \"{stepLabel}\" fields must have a defined label, but \"{name}\" has none"
-msgstr ""
+msgstr "يجب أن تحتوي حقول خطوة النموذج \"{stepLabel}\" على تسمية محددة، ولكن \"{name}\" ليس له تسمية"
 
 #. js-lingui-id: gAEJmc
 #: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
 msgid "Form step \"{stepLabel}\" fields must have unique names, but several are named \"{name}\""
-msgstr ""
+msgstr "يجب أن تكون لحقول خطوة النموذج \"{stepLabel}\" أسماء فريدة، لكن عدة حقول تحمل الاسم \"{name}\""
 
 #. js-lingui-id: zjibvB
 #: src/modules/workflow/workflow-builder/workflow-validation/exceptions/__tests__/workflow-version-validation.exception.spec.ts
 #: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
 msgid "Form step \"{stepLabel}\" must have at least one field"
-msgstr ""
+msgstr "يجب أن تحتوي خطوة النموذج \"{stepLabel}\" على حقل واحد على الأقل"
 
 #. js-lingui-id: h7AbYc
 #: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
 msgid "Form step \"{stepLabel}\" record fields must have an object, but \"{name}\" has none"
-msgstr ""
+msgstr "يجب أن تحتوي حقول السجل في خطوة النموذج \"{stepLabel}\" على كائن، لكن \"{name}\" لا يحتوي على أي كائن"
 
 #. js-lingui-id: 5DQlJv
 #: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
 msgid "Form step \"{stepLabel}\" record fields must use an existing object, but \"{name}\" uses \"{objectName}\""
-msgstr ""
+msgstr "يجب أن تستخدم حقول السجل في خطوة النموذج \"{stepLabel}\" كائنًا موجودًا، لكن \"{name}\" يستخدم \"{objectName}\""
 
 #. js-lingui-id: CjVkbV
 #: src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-web-push-notification.util.ts
@@ -10585,7 +10585,7 @@ msgstr "لم يتم تكوين نطاق صادر لـ {handleDomain}. تحقّق
 #. js-lingui-id: MWAUHo
 #: src/modules/workflow/workflow-builder/workflow-validation/utils/get-cron-trigger-schedule-issues.util.ts
 msgid "No pattern provided in CUSTOM cron trigger"
-msgstr ""
+msgstr "لم يتم توفير نمط في مشغل الكرون المخصص"
 
 #. js-lingui-id: 2iURlq
 #: src/engine/metadata-modules/object-permission/field-permission/field-permission.service.ts
@@ -16520,7 +16520,7 @@ msgstr "هذه الدردشة ليست في قناة."
 #. js-lingui-id: BG+jMe
 #: src/engine/core-modules/application/application-registration/application-registration.exception.ts
 msgid "This claim must finish in a browser signed in as the user who started it. Please start it again."
-msgstr ""
+msgstr "يجب إكمال هذه المطالبة في متصفح مسجّل الدخول باسم المستخدم الذي بدأها. يُرجى بدؤها مرة أخرى."
 
 #. js-lingui-id: TjTe43
 #: src/engine/metadata-modules/logic-function/services/logic-function-from-source.service.ts
@@ -18996,12 +18996,12 @@ msgstr "البريد الصوتي"
 #. js-lingui-id: ic7qg5
 #: src/modules/workflow/workflow-builder/workflow-validation/utils/get-wait-for-event-name-issues.util.ts
 msgid "Wait for event step \"{stepLabel}\" must have a valid event"
-msgstr ""
+msgstr "يجب أن تحتوي خطوة انتظار الحدث \"{stepLabel}\" على حدث صالح"
 
 #. js-lingui-id: elCFpG
 #: src/modules/workflow/workflow-builder/workflow-validation/utils/get-wait-for-event-name-issues.util.ts
 msgid "Wait for event step \"{stepLabel}\" must use an existing object, but \"{objectName}\" does not exist"
-msgstr ""
+msgstr "يجب أن تستخدم خطوة انتظار الحدث \"{stepLabel}\" كائنًا موجودًا، لكن \"{objectName}\" غير موجود"
 
 #. js-lingui-id: vuzFx0
 #: src/engine/metadata-modules/timeline-activity-type/constants/standard-timeline-activity-type-definitions.constant.ts

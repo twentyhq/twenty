@@ -27161,7 +27161,7 @@ msgstr "Змінити розмір бічної панелі"
 #. js-lingui-id: zFMPO0
 #: src/modules/pane-page/components/PanesLayout.tsx
 msgid "Resize split view"
-msgstr ""
+msgstr "Змінити розмір розділеного подання"
 
 #. js-lingui-id: N0vrR6
 #: src/modules/settings/billing/components/internal/ResourceCreditPriceSelector.tsx
@@ -32585,7 +32585,7 @@ msgstr "Цей чат більше недоступний."
 #. js-lingui-id: BG+jMe
 #: src/pages/settings/applications/utils/getClaimErrorContent.ts
 msgid "This claim must finish in a browser signed in as the user who started it. Please start it again."
-msgstr ""
+msgstr "Цю заявку потрібно завершити в браузері, у якому виконано вхід як користувач, що її розпочав. Будь ласка, розпочніть її знову."
 
 #. js-lingui-id: GsXQeq
 #: src/modules/side-panel/pages/edit-column/components/SidePanelEditColumnForm.tsx

@@ -27161,7 +27161,7 @@ msgstr "Redimensionează panoul lateral"
 #. js-lingui-id: zFMPO0
 #: src/modules/pane-page/components/PanesLayout.tsx
 msgid "Resize split view"
-msgstr ""
+msgstr "Redimensionează vizualizarea divizată"
 
 #. js-lingui-id: N0vrR6
 #: src/modules/settings/billing/components/internal/ResourceCreditPriceSelector.tsx
@@ -32583,7 +32583,7 @@ msgstr "Această conversație nu mai este disponibilă."
 #. js-lingui-id: BG+jMe
 #: src/pages/settings/applications/utils/getClaimErrorContent.ts
 msgid "This claim must finish in a browser signed in as the user who started it. Please start it again."
-msgstr ""
+msgstr "Această solicitare trebuie finalizată într-un browser în care este autentificat utilizatorul care a inițiat-o. Vă rugăm să o începeți din nou."
 
 #. js-lingui-id: GsXQeq
 #: src/modules/side-panel/pages/edit-column/components/SidePanelEditColumnForm.tsx

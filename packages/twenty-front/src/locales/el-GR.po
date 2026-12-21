@@ -27161,7 +27161,7 @@ msgstr "Αλλαγή μεγέθους πλευρικού πάνελ"
 #. js-lingui-id: zFMPO0
 #: src/modules/pane-page/components/PanesLayout.tsx
 msgid "Resize split view"
-msgstr ""
+msgstr "Αλλαγή μεγέθους διαιρεμένης προβολής"
 
 #. js-lingui-id: N0vrR6
 #: src/modules/settings/billing/components/internal/ResourceCreditPriceSelector.tsx
@@ -32585,7 +32585,7 @@ msgstr "Αυτή η συνομιλία δεν είναι πλέον διαθέσ
 #. js-lingui-id: BG+jMe
 #: src/pages/settings/applications/utils/getClaimErrorContent.ts
 msgid "This claim must finish in a browser signed in as the user who started it. Please start it again."
-msgstr ""
+msgstr "Αυτή η διεκδίκηση πρέπει να ολοκληρωθεί σε ένα πρόγραμμα περιήγησης όπου έχει συνδεθεί ο χρήστης που την ξεκίνησε. Ξεκινήστε την ξανά."
 
 #. js-lingui-id: GsXQeq
 #: src/modules/side-panel/pages/edit-column/components/SidePanelEditColumnForm.tsx

@@ -3723,7 +3723,7 @@ msgstr "Chọn bản ghi hoặc Tôi"
 #: src/modules/workflow/workflow-builder/workflow-validation/utils/get-app-event-trigger-account-issues.util.ts
 #: src/modules/workflow/workflow-tools/utils/__tests__/build-workflow-validation-report.util.spec.ts
 msgid "Choose the account whose events start the workflow"
-msgstr ""
+msgstr "Chọn tài khoản có các sự kiện khởi động quy trình làm việc"
 
 #. js-lingui-id: 8+4T+u
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -7064,28 +7064,28 @@ msgstr "Các thuộc tính được cập nhật bị cấm đối với siêu d
 #. js-lingui-id: oCIRvu
 #: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
 msgid "Form step \"{stepLabel}\" fields must have a defined label, but \"{name}\" has none"
-msgstr ""
+msgstr "Các trường trong bước biểu mẫu \"{stepLabel}\" phải có nhãn được xác định, nhưng \"{name}\" thì không có"
 
 #. js-lingui-id: gAEJmc
 #: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
 msgid "Form step \"{stepLabel}\" fields must have unique names, but several are named \"{name}\""
-msgstr ""
+msgstr "Các trường trong bước biểu mẫu \"{stepLabel}\" phải có tên duy nhất, nhưng có nhiều trường được đặt tên là \"{name}\""
 
 #. js-lingui-id: zjibvB
 #: src/modules/workflow/workflow-builder/workflow-validation/exceptions/__tests__/workflow-version-validation.exception.spec.ts
 #: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
 msgid "Form step \"{stepLabel}\" must have at least one field"
-msgstr ""
+msgstr "Bước biểu mẫu \"{stepLabel}\" phải có ít nhất một trường"
 
 #. js-lingui-id: h7AbYc
 #: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
 msgid "Form step \"{stepLabel}\" record fields must have an object, but \"{name}\" has none"
-msgstr ""
+msgstr "Các trường bản ghi của bước biểu mẫu \"{stepLabel}\" phải có một đối tượng, nhưng \"{name}\" không có đối tượng nào"
 
 #. js-lingui-id: 5DQlJv
 #: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
 msgid "Form step \"{stepLabel}\" record fields must use an existing object, but \"{name}\" uses \"{objectName}\""
-msgstr ""
+msgstr "Các trường bản ghi của bước biểu mẫu \"{stepLabel}\" phải sử dụng một đối tượng hiện có, nhưng \"{name}\" sử dụng \"{objectName}\""
 
 #. js-lingui-id: CjVkbV
 #: src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-web-push-notification.util.ts
@@ -10585,7 +10585,7 @@ msgstr "Chưa cấu hình tên miền gửi đi cho {handleDomain}. Hãy xác mi
 #. js-lingui-id: MWAUHo
 #: src/modules/workflow/workflow-builder/workflow-validation/utils/get-cron-trigger-schedule-issues.util.ts
 msgid "No pattern provided in CUSTOM cron trigger"
-msgstr ""
+msgstr "Không có mẫu nào được cung cấp trong kích hoạt cron TÙY CHỈNH"
 
 #. js-lingui-id: 2iURlq
 #: src/engine/metadata-modules/object-permission/field-permission/field-permission.service.ts
@@ -16520,7 +16520,7 @@ msgstr "Cuộc trò chuyện này không nằm trong một kênh."
 #. js-lingui-id: BG+jMe
 #: src/engine/core-modules/application/application-registration/application-registration.exception.ts
 msgid "This claim must finish in a browser signed in as the user who started it. Please start it again."
-msgstr ""
+msgstr "Yêu cầu này phải được hoàn tất trong trình duyệt đã đăng nhập với tư cách người dùng đã bắt đầu yêu cầu đó. Vui lòng bắt đầu lại."
 
 #. js-lingui-id: TjTe43
 #: src/engine/metadata-modules/logic-function/services/logic-function-from-source.service.ts
@@ -18996,12 +18996,12 @@ msgstr "Thư thoại"
 #. js-lingui-id: ic7qg5
 #: src/modules/workflow/workflow-builder/workflow-validation/utils/get-wait-for-event-name-issues.util.ts
 msgid "Wait for event step \"{stepLabel}\" must have a valid event"
-msgstr ""
+msgstr "Bước chờ sự kiện \"{stepLabel}\" phải có một sự kiện hợp lệ"
 
 #. js-lingui-id: elCFpG
 #: src/modules/workflow/workflow-builder/workflow-validation/utils/get-wait-for-event-name-issues.util.ts
 msgid "Wait for event step \"{stepLabel}\" must use an existing object, but \"{objectName}\" does not exist"
-msgstr ""
+msgstr "Bước chờ sự kiện \"{stepLabel}\" phải sử dụng một đối tượng hiện có, nhưng \"{objectName}\" không tồn tại"
 
 #. js-lingui-id: vuzFx0
 #: src/engine/metadata-modules/timeline-activity-type/constants/standard-timeline-activity-type-definitions.constant.ts
