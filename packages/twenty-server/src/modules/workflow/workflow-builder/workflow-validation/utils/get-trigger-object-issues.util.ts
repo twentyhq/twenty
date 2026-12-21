@@ -44,12 +44,15 @@ export const getTriggerObjectIssues = ({
 }): WorkflowValidationIssue[] => {
   const triggerObject = getTriggerObject(trigger);
 
-  return isDefined(triggerObject)
-    ? getUnknownObjectIssues({
-        ...triggerObject,
-        targetedBy: 'The trigger',
-        stepId: TRIGGER_STEP_ID,
-        objectIdByNameSingular,
-      })
-    : [];
+  if (!isDefined(triggerObject)) {
+    return [];
+  }
+
+  return getUnknownObjectIssues({
+    ...triggerObject,
+    code: 'INVALID_SETTING_VALUE',
+    targetedBy: 'The trigger',
+    stepId: TRIGGER_STEP_ID,
+    objectIdByNameSingular,
+  });
 };

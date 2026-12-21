@@ -19,6 +19,7 @@ export const getWaitForEventNameIssues = ({
     const [objectName, action] = eventName.split('.');
 
     return getUnknownObjectIssues({
+      code: 'INVALID_SETTING_VALUE',
       objectName,
       targetedBy: `Step "${stepLabel}"`,
       stepId: step.id,

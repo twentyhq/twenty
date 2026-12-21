@@ -77,6 +77,7 @@ export const getFormStepIssues = ({
 
     issues.push(
       ...getUnknownObjectIssues({
+        code: 'INVALID_SETTING_VALUE',
         objectName,
         targetedBy: `Form step "${stepLabel}" field "${name}"`,
         stepId: step.id,

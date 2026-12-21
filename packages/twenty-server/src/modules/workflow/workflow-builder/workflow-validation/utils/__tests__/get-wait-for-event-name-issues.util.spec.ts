@@ -1,7 +1,6 @@
 import { WorkflowActionType } from 'twenty-shared/workflow';
 
 import { getWaitForEventNameIssues } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/get-wait-for-event-name-issues.util';
-import { type WorkflowWaitForEventAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
 
 const getIssues = (eventName: string) =>
   getWaitForEventNameIssues({
@@ -9,8 +8,16 @@ const getIssues = (eventName: string) =>
       id: 'step-1',
       name: 'Wait for reply',
       type: WorkflowActionType.WAIT_FOR_EVENT,
-      settings: { input: { eventName } },
-    } as WorkflowWaitForEventAction,
+      valid: true,
+      settings: {
+        input: { eventName },
+        outputSchema: {},
+        errorHandlingOptions: {
+          retryOnFailure: { value: 0 },
+          continueOnFailure: { value: false },
+        },
+      },
+    },
     objectIdByNameSingular: { company: 'company-id', person: 'person-id' },
   });
 
