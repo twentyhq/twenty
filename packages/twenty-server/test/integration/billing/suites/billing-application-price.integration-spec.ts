@@ -107,6 +107,28 @@ describe('Application price billing (integration)', () => {
       ],
     );
 
+  const includePriceOncePerSeat = async () =>
+    query(
+      `UPDATE core."billingProduct" SET metadata = metadata || $2::jsonb
+       WHERE "stripeProductId" = $1`,
+      [
+        BASE_PRODUCT_ID,
+        JSON.stringify({
+          includedApplicationPricesPerSeat: JSON.stringify({
+            [PER_MEMBER_PRICE.universalIdentifier]: 1,
+          }),
+        }),
+      ],
+    );
+
+  const setStripeSeats = (seats: number) => {
+    stripeItems = stripeItems.map((item) =>
+      item.id === BASE_SUBSCRIPTION_ITEM_ID
+        ? { ...item, quantity: seats }
+        : item,
+    );
+  };
+
   beforeEach(async () => {
     jest.useRealTimers();
 
@@ -377,6 +399,39 @@ describe('Application price billing (integration)', () => {
       ).chargeApplications({ workspaceId });
 
     expect(result).toEqual({ isPaymentDeclined: true });
+    expect(findStripeItem(applicationMonthPriceId)).toBeUndefined();
+  }, 120000);
+
+  it('does not bill a price the plan includes for every seat', async () => {
+    await includePriceOncePerSeat();
+    setStripeSeats(workspaceMemberCount);
+
+    await notifyInstallationChanged();
+
+    expect(updateSubscriptionSpy).not.toHaveBeenCalled();
+    expect(findStripeItem(applicationMonthPriceId)).toBeUndefined();
+  }, 120000);
+
+  it('bills only the quantity above what the plan includes per seat', async () => {
+    await includePriceOncePerSeat();
+    setStripeSeats(workspaceMemberCount - 1);
+
+    await notifyInstallationChanged();
+
+    expect(findStripeItem(applicationMonthPriceId)?.quantity).toBe(1);
+  }, 120000);
+
+  it('stops billing a price once the plan includes it', async () => {
+    setStripeSeats(workspaceMemberCount);
+    await notifyInstallationChanged();
+
+    expect(findStripeItem(applicationMonthPriceId)?.quantity).toBe(
+      workspaceMemberCount,
+    );
+
+    await includePriceOncePerSeat();
+    await notifyInstallationChanged();
+
     expect(findStripeItem(applicationMonthPriceId)).toBeUndefined();
   }, 120000);
 

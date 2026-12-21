@@ -128,7 +128,16 @@ export class BillingApplicationProductService {
               : 0),
         });
 
-        return quantity > 0 ? [{ billingProduct, quantity }] : [];
+        return quantity > 0
+          ? [
+              {
+                applicationPriceUniversalIdentifier:
+                  declaredPrice.price.universalIdentifier,
+                billingProduct,
+                quantity,
+              },
+            ]
+          : [];
       },
     );
   }

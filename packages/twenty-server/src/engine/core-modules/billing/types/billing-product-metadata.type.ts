@@ -19,5 +19,7 @@ export class BillingProductMetadata {
 
   workspaceCreditsPerSeat?: string;
 
+  includedApplicationPricesPerSeat?: string;
+
   [key: string]: string | undefined;
 }
