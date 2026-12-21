@@ -1,10 +1,11 @@
 import { styled } from '@linaria/react';
+import { Avatar } from 'twenty-ui/primitives/data-display';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { AiChatThreadActivityTime } from '@/ai-chat/threads/components/AiChatThreadActivityTime';
-import { AiChatThreadAvatar } from '@/ai-chat/threads/components/AiChatThreadAvatar';
 import { AiChatThreadSubtitle } from '@/ai-chat/threads/components/AiChatThreadSubtitle';
 import { AiChatThreadTitle } from '@/ai-chat/threads/components/AiChatThreadTitle';
+import { useAiChatThreadDisplayLabel } from '@/ai-chat/threads/hooks/useAiChatThreadDisplayLabel';
 import { INBOX_SELECTION_PILE_MAX_CARDS } from '@/inbox/constants/InboxSelectionPileMaxCards';
 import { type AiChatThreadRecord } from '@/ai-chat/threads/types/AiChatThreadRecord';
 
@@ -55,6 +56,38 @@ const StyledHeading = styled.div`
   min-width: 0;
 `;
 
+type InboxSelectionPileCardProps = {
+  thread: AiChatThreadRecord;
+  depth: number;
+};
+
+const InboxSelectionPileCard = ({
+  thread,
+  depth,
+}: InboxSelectionPileCardProps) => {
+  const displayLabel = useAiChatThreadDisplayLabel({ thread });
+
+  return (
+    <StyledCard $depth={depth}>
+      <StyledLeading>
+        <Avatar
+          name={displayLabel}
+          colorSeed={thread.id}
+          size="lg"
+          shape="circle"
+        />
+      </StyledLeading>
+      <StyledContent>
+        <StyledHeading>
+          <AiChatThreadTitle thread={thread} displayLabel={displayLabel} />
+          <AiChatThreadActivityTime thread={thread} />
+        </StyledHeading>
+        <AiChatThreadSubtitle thread={thread} />
+      </StyledContent>
+    </StyledCard>
+  );
+};
+
 type InboxSelectionPileProps = {
   threads: AiChatThreadRecord[];
 };
@@ -65,18 +98,11 @@ export const InboxSelectionPile = ({ threads }: InboxSelectionPileProps) => {
   return (
     <StyledPile aria-hidden>
       {pileThreads.map((thread, index) => (
-        <StyledCard key={thread.id} $depth={pileThreads.length - 1 - index}>
-          <StyledLeading>
-            <AiChatThreadAvatar thread={thread} />
-          </StyledLeading>
-          <StyledContent>
-            <StyledHeading>
-              <AiChatThreadTitle thread={thread} />
-              <AiChatThreadActivityTime thread={thread} />
-            </StyledHeading>
-            <AiChatThreadSubtitle thread={thread} />
-          </StyledContent>
-        </StyledCard>
+        <InboxSelectionPileCard
+          key={thread.id}
+          thread={thread}
+          depth={pileThreads.length - 1 - index}
+        />
       ))}
     </StyledPile>
   );

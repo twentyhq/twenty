@@ -19,14 +19,16 @@ export const secondPaneRecordBreadcrumbsSelector = createAtomSelector({
 
     const allowRequestsToTwentyIcons = get(allowRequestsToTwentyIconsState);
 
-    return previousRecordEntries.map(({ recordId, href, historyDelta }) => ({
-      href,
-      historyDelta,
-      recordName: get(recordStoreIdentifierFamilySelector, {
-        recordId,
-        allowRequestsToTwentyIcons,
-      })?.name,
-    }));
+    return previousRecordEntries.map(
+      ({ recordId, href, historyOffsetFromCurrentEntry }) => ({
+        href,
+        historyOffsetFromCurrentEntry,
+        recordName: get(recordStoreIdentifierFamilySelector, {
+          recordId,
+          allowRequestsToTwentyIcons,
+        })?.name,
+      }),
+    );
   },
   areEqual: fastDeepEqual,
 });

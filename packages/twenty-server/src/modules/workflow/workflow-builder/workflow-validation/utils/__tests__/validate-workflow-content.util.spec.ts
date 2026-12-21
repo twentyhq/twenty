@@ -150,7 +150,7 @@ describe('validateWorkflowContent', () => {
       { eventName: 'company.renamed' },
       ['INVALID_SETTING_VALUE'],
     ],
-    [WorkflowActionType.WAIT_FOR_EVENT, { eventName: 'company.updated' }, []],
+    [WorkflowActionType.WAIT_FOR_EVENT, { eventName: 'note.updated' }, []],
   ])('runs the rules of a %s step: %j', async (type, input, expectedCodes) => {
     expect(await getCodes({ steps: [buildStep(type, input)] })).toEqual(
       expectedCodes,

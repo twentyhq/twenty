@@ -84,7 +84,7 @@ export const ViewPickerDropdown = () => {
   const { recordIndexId, objectNameSingular } = useRecordIndexContextOrThrow();
   const isInbox = objectNameSingular === StandardObjectNameSingular.InboxThread;
   const dropdownId = getViewPickerDropdownId(recordIndexId);
-  const [allViewsButton, setAllViewsButton] =
+  const [dropdownAnchor, setDropdownAnchor] =
     useState<HTMLButtonElement | null>(null);
 
   const isDropdownOpen = useAtomComponentStateValue(
@@ -100,7 +100,7 @@ export const ViewPickerDropdown = () => {
       dropdownId={dropdownId}
       dropdownOffset={{ x: 0, y: 8 }}
       dropdownPlacement="bottom-start"
-      positionReference={allViewsButton}
+      positionReference={dropdownAnchor}
       onClickOutside={handleClose}
       clickableComponentWidth={isInbox ? '100%' : 'auto'}
       clickableComponentRole={isInbox ? 'presentation' : 'button'}
@@ -108,7 +108,7 @@ export const ViewPickerDropdown = () => {
       clickableComponent={
         isInbox ? (
           <InboxViewPicker
-            allViewsButtonRef={setAllViewsButton}
+            dropdownAnchorRef={setDropdownAnchor}
             isOpen={isDropdownOpen}
           />
         ) : (

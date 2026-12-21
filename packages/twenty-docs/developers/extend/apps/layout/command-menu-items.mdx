@@ -89,6 +89,10 @@ These represent the current state of the page:
 | `numberOfSelectedRecords` | `number` | Number of currently selected records |
 | `isSelectAll` | `boolean` | Whether "select all" is active |
 | `selectedRecords` | `array` | The selected record objects |
+| `currentRecord` | `object \| null` | The record shown on a record page, otherwise `null` |
+| `currentRole` | `object` | The member's role, as `{ universalIdentifier, readableObjectUniversalIdentifiers, updatableObjectUniversalIdentifiers }` |
+| `currentWorkspaceMember` | `object` | The current workspace member, as `{ id }` |
+| `device` | `string` | `'MOBILE'` on a mobile screen, otherwise `'DESKTOP'` |
 | `favoriteRecordIds` | `array` | IDs of favorited records |
 | `objectPermissions` | `object` | Permissions for the current object type |
 | `targetObjectReadPermissions` | `object` | Read permissions for the target object |

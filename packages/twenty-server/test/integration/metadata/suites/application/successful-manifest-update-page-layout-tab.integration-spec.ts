@@ -170,7 +170,7 @@ describe('Manifest update - page layout tabs (standalone)', () => {
             title: 'Insights',
             position: 1000,
             layoutMode: PageLayoutTabLayoutMode.CANVAS,
-            conditionalAvailability,
+            conditionalAvailability: 'currentRecord.showInsights',
           },
         ],
       }),

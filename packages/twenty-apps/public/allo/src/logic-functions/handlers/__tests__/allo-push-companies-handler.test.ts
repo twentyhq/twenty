@@ -27,14 +27,21 @@ describe('alloPushCompaniesHandler', () => {
     fakeLogicFunctionSdk.reset();
   });
 
-  it('should queue the edited companies once for each Allo connection', async () => {
+  it('should queue the edited companies once for each Allo team', async () => {
     fakeLogicFunctionSdk.setConnection({
       id: 'connection-1',
       accessToken: API_KEY,
+      externalAccountId: 'team-1',
     });
     fakeLogicFunctionSdk.setConnection({
       id: 'connection-2',
       accessToken: API_KEY,
+      externalAccountId: 'team-2',
+    });
+    fakeLogicFunctionSdk.setConnection({
+      id: 'connection-3',
+      accessToken: API_KEY,
+      externalAccountId: 'team-2',
     });
 
     await expect(
