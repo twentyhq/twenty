@@ -47,6 +47,7 @@ const RELATED_RECORD_BY_SOURCE_OBJECT_NAME: Record<string, ObjectRecord> = {
   },
   person: { __typename: 'Opportunity', id: 'deal', name: 'Deal' },
   opportunity: { __typename: 'Task', id: 'task', title: 'Follow up' },
+  task: { __typename: 'Note', id: 'note', title: 'Meeting notes' },
 };
 
 const RecordPageWithRelatedRecordLink = () => {
@@ -175,40 +176,73 @@ export default meta;
 export const RelatedRecords: StoryObj<typeof SplitViewRecordBreadcrumbs> = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
     const getBreadcrumb = () =>
       canvas.getByRole('navigation', { name: 'Breadcrumb' });
-    const expectBreadcrumb = async (label: string) =>
+    const expectBreadcrumb = async (currentRecord: string) =>
       waitFor(() => {
-        const breadcrumb = getBreadcrumb();
+        const breadcrumb = within(getBreadcrumb());
+        const firstLink = breadcrumb.getByRole('link', { name: 'Jane Doe' });
 
-        expect(breadcrumb.textContent).toBe(label);
-
-        for (const link of within(breadcrumb).getAllByRole('link')) {
-          expect(link.getBoundingClientRect().width).toBeGreaterThan(0);
-        }
+        expect(firstLink.getBoundingClientRect().width).toBeGreaterThan(0);
+        expect(breadcrumb.getByText(currentRecord)).toBeVisible();
+        expect(breadcrumb.getAllByRole('link')).toHaveLength(1);
       });
+
+    const openHistory = async () => {
+      await userEvent.click(
+        within(getBreadcrumb()).getByRole('button', {
+          name: 'Navigation history',
+        }),
+      );
+
+      return within(
+        await body.findByRole('menu', { name: 'Navigation history' }),
+      );
+    };
 
     await userEvent.click(
       await canvas.findByRole('link', { name: 'Jane Doe' }),
     );
     await userEvent.click(await canvas.findByRole('link', { name: 'Deal' }));
-    await expectBreadcrumb('Jane Doe/Deal');
+    await expectBreadcrumb('Deal');
+    await expect(
+      within(getBreadcrumb()).queryByRole('button', {
+        name: 'Navigation history',
+      }),
+    ).not.toBeInTheDocument();
     await userEvent.click(
       await canvas.findByRole('link', { name: 'Follow up' }),
     );
-    await expectBreadcrumb('Jane Doe/Deal/Follow up');
+    await expectBreadcrumb('Follow up');
+    await userEvent.click(
+      await canvas.findByRole('link', { name: 'Meeting notes' }),
+    );
+    await expectBreadcrumb('Meeting notes');
     await expect(canvas.getByText(COMPANY.name)).toBeInTheDocument();
 
-    await userEvent.click(
-      within(getBreadcrumb()).getByRole('link', { name: 'Deal' }),
+    const history = await openHistory();
+    await expect(
+      history.getAllByRole('menuitem').map((item) => item.textContent),
+    ).toEqual(['Deal', 'Follow up']);
+    await userEvent.click(history.getByRole('menuitem', { name: 'Follow up' }));
+    await expectBreadcrumb('Follow up');
+    await waitFor(() =>
+      expect(
+        body.queryByRole('menu', { name: 'Navigation history' }),
+      ).not.toBeInTheDocument(),
     );
-    await expectBreadcrumb('Jane Doe/Deal');
+    const previousHistory = await openHistory();
+    await userEvent.click(
+      previousHistory.getByRole('menuitem', { name: 'Deal' }),
+    );
+    await expectBreadcrumb('Deal');
     await userEvent.click(canvas.getByRole('button', { name: 'Back' }));
     await canvas.findByRole('link', { name: 'Deal' });
     await userEvent.click(canvas.getByRole('button', { name: 'Forward' }));
-    await expectBreadcrumb('Jane Doe/Deal');
+    await expectBreadcrumb('Deal');
     await userEvent.click(canvas.getByRole('button', { name: 'Forward' }));
-    await expectBreadcrumb('Jane Doe/Deal/Follow up');
+    await expectBreadcrumb('Follow up');
 
     await userEvent.click(
       within(getBreadcrumb()).getByRole('link', { name: 'Jane Doe' }),
