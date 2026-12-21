@@ -22,7 +22,7 @@ const StyledButton = styled.button<{ isNavigationDrawerExpanded: boolean }>`
     isNavigationDrawerExpanded ? themeCssVariables.spacing[2] : '0'};
   height: ${({ isNavigationDrawerExpanded }) =>
     isNavigationDrawerExpanded
-      ? themeCssVariables.spacing[7]
+      ? themeCssVariables.control.height.md
       : `${NAVIGATION_DRAWER_COLLAPSED_BUTTON_SIZE}px`};
   max-width: 100%;
   min-width: 0;

@@ -28,14 +28,14 @@
   align-items: center;
   cursor: pointer;
   display: flex;
-  block-size: 24px;
+  block-size: var(--t-control-height-sm);
   position: relative;
   touch-action: none;
   user-select: none;
 
   &[data-orientation='vertical'] {
     block-size: 100%;
-    inline-size: 24px;
+    inline-size: var(--t-control-height-sm);
     justify-content: center;
   }
 

@@ -42,7 +42,7 @@ const StyledChip = styled.div<{
   display: inline-flex;
   flex-direction: row;
   flex-shrink: 0;
-  height: 20px;
+  height: ${themeCssVariables.control.height.xs};
   max-width: 100%;
   padding-left: ${themeCssVariables.spacing[1]};
   padding-right: ${({ deletable }) =>
@@ -86,12 +86,12 @@ const StyledDelete = styled.button`
   cursor: pointer;
   display: flex;
   font-size: ${themeCssVariables.font.size.sm};
-  height: 20px;
+  height: ${themeCssVariables.buttons.height.xs};
   justify-content: center;
   margin: 0;
   padding: 0;
   user-select: none;
-  width: 20px;
+  width: ${themeCssVariables.buttons.height.xs};
 `;
 
 type BaseChipProps = {

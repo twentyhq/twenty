@@ -26,7 +26,7 @@ const StyledSection = styled.div<{ isExpanded: boolean }>`
 
 const StyledSearchButton = styled.button`
   && {
-    block-size: ${themeCssVariables.spacing[7]};
+    block-size: ${themeCssVariables.input.height.md};
     gap: ${themeCssVariables.spacing[2]};
     padding-inline: ${themeCssVariables.spacing[1]};
   }
