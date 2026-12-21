@@ -99,8 +99,11 @@ export const fromCreateCommandMenuItemInputToFlatCommandMenuItemToCreate = ({
       createCommandMenuItemInput.availabilityObjectMetadataId ?? null,
     availabilityNativePageKey:
       createCommandMenuItemInput.availabilityNativePageKey ?? null,
-    conditionalAvailabilityExpression:
-      createCommandMenuItemInput.conditionalAvailabilityExpression ?? null,
+    conditionalAvailabilityExpression: isDefined(
+      createCommandMenuItemInput.conditionalAvailability,
+    )
+      ? null
+      : (createCommandMenuItemInput.conditionalAvailabilityExpression ?? null),
     conditionalPinnedExpression:
       createCommandMenuItemInput.conditionalPinnedExpression ?? null,
     conditionalAvailability:
