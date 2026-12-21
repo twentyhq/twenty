@@ -9,6 +9,7 @@ import { EmailingDomainDTO } from 'src/engine/core-modules/emailing-domain/dtos/
 import { EmailGroupAccessGraphqlApiExceptionFilter } from 'src/engine/core-modules/emailing-domain/filters/email-group-access-graphql-api-exception.filter';
 import { EmailingDomainGraphqlApiExceptionFilter } from 'src/engine/core-modules/emailing-domain/filters/emailing-domain-graphql-api-exception.filter';
 import { EmailGroupAccessService } from 'src/engine/core-modules/emailing-domain/services/email-group-access.service';
+import { UnsubscribeHostnameService } from 'src/engine/core-modules/emailing-domain/services/unsubscribe-hostname.service';
 import { EmailingDomainService } from 'src/engine/core-modules/emailing-domain/services/emailing-domain.service';
 import { ResolverValidationPipe } from 'src/engine/core-modules/graphql/pipes/resolver-validation.pipe';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
@@ -43,6 +44,7 @@ export class EmailingDomainResolver {
   constructor(
     private readonly emailingDomainService: EmailingDomainService,
     private readonly emailGroupAccessService: EmailGroupAccessService,
+    private readonly unsubscribeHostnameService: UnsubscribeHostnameService,
   ) {}
 
   @Mutation(() => EmailingDomainDTO)
@@ -82,6 +84,9 @@ export class EmailingDomainResolver {
     @AuthWorkspace() currentWorkspace: WorkspaceEntity,
   ): Promise<EmailingDomainDTO> {
     this.emailGroupAccessService.validateEmailGroupAccessOrThrow();
+
+    // Runs first so a failing sending-domain check cannot skip it.
+    await this.unsubscribeHostnameService.sync(currentWorkspace.id, id);
 
     const emailingDomain =
       await this.emailingDomainService.verifyEmailingDomain({

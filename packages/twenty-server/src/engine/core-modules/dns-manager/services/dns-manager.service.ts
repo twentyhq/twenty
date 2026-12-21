@@ -64,11 +64,83 @@ export class DnsManagerService {
       );
     }
 
-    return this.cloudflareClient.customHostnames.create({
+    try {
+      return await this.cloudflareClient.customHostnames.create({
+        zone_id: this.getZoneId(options),
+        hostname: customDomain,
+        ssl: this.sslParams,
+      });
+    } catch (error) {
+      if (error instanceof Cloudflare.ConflictError) {
+        throw new DnsManagerException(
+          'Hostname already registered',
+          DnsManagerExceptionCode.HOSTNAME_ALREADY_REGISTERED,
+          { userFriendlyMessage: msg`Domain is already registered` },
+        );
+      }
+
+      throw error;
+    }
+  }
+
+  async listHostnames(
+    options?: DnsManagerOptions,
+  ): Promise<CustomHostnameListResponse[]> {
+    dnsManagerValidator.isCloudflareInstanceDefined(this.cloudflareClient);
+
+    const customHostnames: CustomHostnameListResponse[] = [];
+
+    for await (const customHostname of this.cloudflareClient.customHostnames.list(
+      { zone_id: this.getZoneId(options), per_page: 1000 },
+    )) {
+      customHostnames.push(customHostname);
+    }
+
+    return customHostnames;
+  }
+
+  async findHostname(
+    hostname: string,
+    options?: DnsManagerOptions,
+  ): Promise<CustomHostnameListResponse | undefined> {
+    dnsManagerValidator.isCloudflareInstanceDefined(this.cloudflareClient);
+
+    const customHostnames = await this.cloudflareClient.customHostnames.list({
       zone_id: this.getZoneId(options),
-      hostname: customDomain,
-      ssl: this.sslParams,
+      hostname,
     });
+
+    return customHostnames.result.find(
+      (customHostname) => customHostname.hostname === hostname,
+    );
+  }
+
+  getCnameRecords({
+    hostname,
+    ssl,
+    options,
+  }: {
+    hostname: string;
+    ssl?: CustomHostnameListResponse['ssl'];
+    options?: DnsManagerOptions;
+  }) {
+    const dcvRecords =
+      sslDcvDelegationSchema.safeParse(ssl).data?.dcv_delegation_records?.[0];
+
+    return {
+      redirection: {
+        key: hostname,
+        value: options?.isPublicDomain
+          ? this.domainServerConfigService.getPublicDomainUrl().hostname
+          : this.domainServerConfigService.getBaseUrl().hostname,
+      },
+      ssl: {
+        key: dcvRecords?.cname ?? `_acme-challenge.${hostname}`,
+        value:
+          dcvRecords?.cname_target ??
+          `${hostname}.${this.twentyConfigService.get('CLOUDFLARE_DCV_DELEGATION_ID')}.dcv.cloudflare.com`,
+      },
+    };
   }
 
   async getHostnameWithRecords(
@@ -98,8 +170,7 @@ export class DnsManagerService {
 
     const statuses = this.getHostnameStatuses(customHostname);
 
-    const dcvRecords =
-      sslDcvDelegationSchema.safeParse(ssl).data?.dcv_delegation_records?.[0];
+    const cnameRecords = this.getCnameRecords({ hostname, ssl, options });
 
     return {
       id: id,
@@ -109,19 +180,13 @@ export class DnsManagerService {
           validationType: 'redirection' as const,
           type: 'cname',
           status: statuses.redirection,
-          key: hostname,
-          value: options?.isPublicDomain
-            ? this.domainServerConfigService.getPublicDomainUrl().hostname
-            : this.domainServerConfigService.getBaseUrl().hostname,
+          ...cnameRecords.redirection,
         },
         {
           validationType: 'ssl' as const,
           type: 'cname',
           status: statuses.ssl,
-          key: dcvRecords?.cname ?? `_acme-challenge.${hostname}`,
-          value:
-            dcvRecords?.cname_target ??
-            `${hostname}.${this.twentyConfigService.get('CLOUDFLARE_DCV_DELEGATION_ID')}.dcv.cloudflare.com`,
+          ...cnameRecords.ssl,
         },
       ],
     };
@@ -156,15 +221,21 @@ export class DnsManagerService {
 
     assertIsDefinedOrThrow(publicDomainWithRecords);
 
-    await this.cloudflareClient.customHostnames.edit(
-      publicDomainWithRecords.id,
-      {
-        zone_id: this.getZoneId(options),
-        ssl: this.sslParams,
-      },
-    );
+    await this.restartHostnameValidation(publicDomainWithRecords.id, options);
 
     return publicDomainWithRecords;
+  }
+
+  async restartHostnameValidation(
+    customHostnameId: string,
+    options?: DnsManagerOptions,
+  ) {
+    dnsManagerValidator.isCloudflareInstanceDefined(this.cloudflareClient);
+
+    await this.cloudflareClient.customHostnames.edit(customHostnameId, {
+      zone_id: this.getZoneId(options),
+      ssl: this.sslParams,
+    });
   }
 
   async deleteHostnameSilently(hostname: string, options?: DnsManagerOptions) {
