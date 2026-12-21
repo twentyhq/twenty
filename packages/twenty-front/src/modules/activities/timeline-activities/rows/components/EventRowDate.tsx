@@ -4,12 +4,12 @@ import { useId } from 'react';
 
 import { useDateTimeFormat } from '@/localization/hooks/useDateTimeFormat';
 import { dateLocaleState } from '@/localization/states/dateLocaleState';
-import { formatCompactRelativeTime } from '@/localization/utils/formatCompactRelativeTime';
 import { formatDateTimeString } from '@/object-record/record-field/ui/utils/formatDateTimeString';
 import { TooltipDelay } from '@/ui/layout/tooltip/constants/TooltipDelay';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { Tooltip } from 'twenty-ui/primitives/surfaces';
 import { MOBILE_VIEWPORT, themeCssVariables } from 'twenty-ui/theme';
+import { beautifyPastDateRelativeToNowShort } from '~/utils/date-utils';
 
 const StyledEventRowDate = styled.div`
   @media (max-width: ${MOBILE_VIEWPORT}px) {
@@ -50,8 +50,9 @@ export const EventRowDate = ({ happensAt }: EventRowDateProps) => {
       side="left"
     >
       <StyledEventRowDate id={dateElementId} tabIndex={0}>
-        {formatCompactRelativeTime({
-          isoDate: happensAt,
+        {beautifyPastDateRelativeToNowShort({
+          pastDate: happensAt,
+          addSuffix: true,
           locale: localeCatalog.code,
         })}
       </StyledEventRowDate>

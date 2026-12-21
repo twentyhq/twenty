@@ -42,19 +42,23 @@ export const AiChatThreadActivityTime = ({
       case 'SNOOZE_ENDED':
         return t`Snooze ended`;
       case 'DONE': {
-        const doneTime = beautifyPastDateRelativeToNowShort(event.at);
+        const doneTime = beautifyPastDateRelativeToNowShort({
+          pastDate: event.at,
+        });
 
         return t`Done ${doneTime}`;
       }
       case 'UNSUBSCRIBED': {
-        const unsubscribedTime = beautifyPastDateRelativeToNowShort(event.at);
+        const unsubscribedTime = beautifyPastDateRelativeToNowShort({
+          pastDate: event.at,
+        });
 
         return t`Unsubscribed ${unsubscribedTime}`;
       }
       default:
-        return beautifyPastDateRelativeToNowShort(
-          getAiChatThreadLastActivityAt(thread),
-        );
+        return beautifyPastDateRelativeToNowShort({
+          pastDate: getAiChatThreadLastActivityAt(thread),
+        });
     }
   };
 
