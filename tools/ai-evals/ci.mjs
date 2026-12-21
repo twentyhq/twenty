@@ -46,7 +46,7 @@ async function setup(runDir, suiteSha) {
     maxJobs: 2,
     maxAttempts: identity.caseCount,
   };
-  await prepare({ runDir, config, signal: signal.signal });
+  await prepare({ runDir, config, synthetic: false, signal: signal.signal });
   const plan = await planRun(runDir, 2, 1);
   return { planned: plan.caseCount, shards: plan.shards };
 }
