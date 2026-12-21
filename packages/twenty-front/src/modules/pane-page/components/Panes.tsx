@@ -11,6 +11,7 @@ import { SplitViewListPaneResizeHandle } from '@/pane-page/components/SplitViewL
 import { useCanDisplaySplitView } from '@/pane-page/hooks/useCanDisplaySplitView';
 import { focusedPanePositionState } from '@/pane-page/states/focusedPanePositionState';
 import { type PanePosition } from '@/pane-page/types/PanePosition';
+import { type PaneSlideState } from '@/pane-page/types/PaneSlideState';
 import { getPushedOutPanePosition } from '@/pane-page/utils/getPushedOutPanePosition';
 import { isSidePanelClosingState } from '@/side-panel/states/isSidePanelClosingState';
 import { isSidePanelOpenedState } from '@/side-panel/states/isSidePanelOpenedState';
@@ -98,19 +99,18 @@ export const Panes = () => {
       ? paneRoutes.first.params.objectNamePlural
       : undefined;
 
-  const getPaneSlide = (panePosition: PanePosition) => {
+  const getPaneSlideState = (
+    panePosition: PanePosition,
+  ): PaneSlideState | undefined => {
     if (!isDefined(slidingPane) || !isDefined(secondPaneRoute)) {
       return undefined;
     }
 
     if (slidingPane.position !== panePosition) {
-      return { state: 'filling' } as const;
+      return 'filling';
     }
 
-    return {
-      state: pushedOutPanePosition === panePosition ? 'out' : 'returning',
-      width: slidingPane.width,
-    } as const;
+    return pushedOutPanePosition === panePosition ? 'out' : 'returning';
   };
 
   return (
@@ -119,7 +119,8 @@ export const Panes = () => {
         panePosition="first"
         location={paneRoutes.first.location}
         hasListPaneWidth={isDefined(listBesideRecordObjectNamePlural)}
-        slide={getPaneSlide('first')}
+        slideState={getPaneSlideState('first')}
+        slidingPaneWidth={slidingPane?.width}
       />
       {isDefined(listBesideRecordObjectNamePlural) &&
         !isDefined(slidingPane) && (
@@ -132,7 +133,8 @@ export const Panes = () => {
         <Pane
           panePosition="second"
           location={secondPaneRoute.location}
-          slide={getPaneSlide('second')}
+          slideState={getPaneSlideState('second')}
+          slidingPaneWidth={slidingPane?.width}
         />
       )}
     </StyledPanes>

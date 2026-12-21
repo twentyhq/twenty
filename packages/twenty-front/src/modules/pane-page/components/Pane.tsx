@@ -1,7 +1,6 @@
 import { styled } from '@linaria/react';
 import { useStore } from 'jotai';
 import { type Path } from 'react-router-dom';
-import { isDefined } from 'twenty-shared/utils';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { WorkspaceRoutes } from '@/app/routing/components/WorkspaceRoutes';
@@ -12,6 +11,7 @@ import { SecondPaneHeaderButtons } from '@/pane-page/components/SecondPaneHeader
 import { SPLIT_VIEW_LIST_PANE_WIDTH_CONSTRAINTS } from '@/pane-page/constants/SplitViewListPaneWidthConstraints';
 import { SPLIT_VIEW_LIST_PANE_WIDTH_CSS_VARIABLE } from '@/pane-page/constants/SplitViewListPaneWidthCssVariable';
 import { type PanePosition } from '@/pane-page/types/PanePosition';
+import { type PaneSlideState } from '@/pane-page/types/PaneSlideState';
 import { PageHeaderLeadingActionsContext } from '@/ui/layout/contexts/PageHeaderLeadingActionsContext';
 import { setFocusedPanePosition } from '@/pane-page/utils/setFocusedPanePosition';
 
@@ -94,14 +94,16 @@ type PaneProps = {
   panePosition: PanePosition;
   location: Path;
   hasListPaneWidth?: boolean;
-  slide?: { state: 'filling' } | { state: 'out' | 'returning'; width: number };
+  slideState?: PaneSlideState;
+  slidingPaneWidth?: number;
 };
 
 export const Pane = ({
   panePosition,
   location,
   hasListPaneWidth = false,
-  slide,
+  slideState,
+  slidingPaneWidth,
 }: PaneProps) => {
   const store = useStore();
 
@@ -115,13 +117,9 @@ export const Pane = ({
         <StyledPane
           data-pane-position={panePosition}
           data-has-list-pane-width={hasListPaneWidth}
-          data-slide-state={slide?.state}
-          slidingPaneWidth={
-            isDefined(slide) && slide.state !== 'filling'
-              ? slide.width
-              : undefined
-          }
-          inert={slide?.state === 'out'}
+          data-slide-state={slideState}
+          slidingPaneWidth={slidingPaneWidth}
+          inert={slideState === 'out'}
           onPointerDownCapture={focusPane}
           onFocusCapture={focusPane}
         >
