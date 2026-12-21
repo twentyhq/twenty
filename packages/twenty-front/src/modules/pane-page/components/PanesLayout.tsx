@@ -1,12 +1,6 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import {
-  type ReactElement,
-  useCallback,
-  useLayoutEffect,
-  useRef,
-  useState,
-} from 'react';
+import { type ReactElement, useCallback, useRef, useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { ResizeHandle } from 'twenty-ui/primitives/layout';
 import { themeCssVariables } from 'twenty-ui/theme';
@@ -15,6 +9,7 @@ import { SPLIT_VIEW_PANE_WIDTH_CONSTRAINTS } from '@/pane-page/constants/SplitVi
 import { splitViewFirstPaneWidthFamilyState } from '@/pane-page/states/splitViewFirstPaneWidthFamilyState';
 import { type PanePosition } from '@/pane-page/types/PanePosition';
 import { getSlidingPanesStyle } from '@/pane-page/utils/getSlidingPanesStyle';
+import { getSplitViewPaneWidth } from '@/pane-page/utils/getSplitViewPaneWidth';
 import { isSidePanelClosingState } from '@/side-panel/states/isSidePanelClosingState';
 import { isSidePanelOpenedState } from '@/side-panel/states/isSidePanelOpenedState';
 import { isResizablePanelDraggingState } from '@/ui/layout/resizable-panel/states/isResizablePanelDraggingState';
@@ -81,38 +76,6 @@ export const PanesLayout = ({
     width: number;
   } | null>(null);
 
-  // The pane keeps the width it had before sliding, so its page never reflows on the way out or back
-  useLayoutEffect(() => {
-    if (
-      !isDefined(pushedOutPanePosition) ||
-      slidingPane?.position === pushedOutPanePosition
-    ) {
-      return;
-    }
-
-    const paneElement = Array.from(panesRef.current?.children ?? []).find(
-      (element) =>
-        element instanceof HTMLElement &&
-        element.dataset.panePosition === pushedOutPanePosition,
-    );
-
-    if (isDefined(paneElement)) {
-      setSlidingPane({
-        position: pushedOutPanePosition,
-        width: paneElement.getBoundingClientRect().width / getUiZoom(),
-      });
-    }
-  }, [pushedOutPanePosition, slidingPane]);
-
-  const isSidePanelMoving = isSidePanelOpened || isSidePanelClosing;
-
-  if (
-    isDefined(slidingPane) &&
-    (!isSidePanelMoving || !isDefined(secondPane))
-  ) {
-    setSlidingPane(null);
-  }
-
   const handlePanesDimensionChange = useCallback(
     ({ width }: { width: number }) => {
       setPanesWidth(width);
@@ -141,6 +104,31 @@ export const PanesLayout = ({
     ? listDefault
     : null;
   const width = liveWidth ?? savedWidth ?? defaultWidth;
+
+  const isSidePanelMoving = isSidePanelOpened || isSidePanelClosing;
+
+  if (
+    isDefined(slidingPane) &&
+    (!isSidePanelMoving || !isDefined(secondPane))
+  ) {
+    setSlidingPane(null);
+  }
+
+  // The pane keeps the width it had before sliding, so its page never reflows on the way out or back
+  if (
+    isDefined(pushedOutPanePosition) &&
+    slidingPane?.position !== pushedOutPanePosition &&
+    panesWidth > 0
+  ) {
+    setSlidingPane({
+      position: pushedOutPanePosition,
+      width: getSplitViewPaneWidth({
+        panePosition: pushedOutPanePosition,
+        panesWidth,
+        firstPaneWidth: width,
+      }),
+    });
+  }
 
   return (
     <StyledPanes
