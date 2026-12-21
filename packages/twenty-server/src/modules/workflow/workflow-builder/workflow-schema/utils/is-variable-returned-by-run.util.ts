@@ -101,7 +101,9 @@ const isReturnedByDatabaseEvent = ({
     canRunReadRecordPath({
       objectName,
       recordPath,
-      areRelationsLoaded: sidesWithRelations.includes(side),
+      loadedRelations: sidesWithRelations.includes(side)
+        ? 'MANY_TO_ONE'
+        : 'NONE',
       dataModel,
     })
   );
@@ -134,7 +136,7 @@ const isReturnedByWaitForEvent = ({
     canRunReadRecordPath({
       objectName: event.objectName,
       recordPath,
-      areRelationsLoaded: false,
+      loadedRelations: 'NONE',
       dataModel,
     })
   );
@@ -160,7 +162,7 @@ const isReturnedByManualTrigger = ({
     return canRunReadRecordPath({
       objectName: availability.objectNameSingular,
       recordPath: payloadPath,
-      areRelationsLoaded: true,
+      loadedRelations: 'MANY_TO_ONE',
       dataModel,
     });
   }
@@ -225,7 +227,7 @@ const isReturnedByStep = ({
       return canRunReadRecordPath({
         objectName: step.settings.input.objectName,
         recordPath: propertyPath,
-        areRelationsLoaded: false,
+        loadedRelations: 'NONE',
         dataModel,
       });
     case WorkflowActionType.FIND_RECORDS:
@@ -234,7 +236,7 @@ const isReturnedByStep = ({
         canRunReadRecordPath({
           objectName: step.settings.input.objectName,
           recordPath: nestedPath,
-          areRelationsLoaded: false,
+          loadedRelations: 'NONE',
           dataModel,
         })
       );
@@ -248,7 +250,7 @@ const isReturnedByStep = ({
         canRunReadRecordPath({
           objectName,
           recordPath: nestedPath,
-          areRelationsLoaded: true,
+          loadedRelations: 'ALL_EXCEPT_MORPH',
           dataModel,
         })
       );

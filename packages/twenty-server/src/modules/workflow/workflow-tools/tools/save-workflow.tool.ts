@@ -612,7 +612,7 @@ export class SaveWorkflowTool extends WorkflowBaseTool<
     const [triggerOutputSchema, { steps: stepsWithOutputSchemas }] =
       await Promise.all([
         isDefined(trigger)
-          ? this.workflowSchemaService.computeStepOutputSchema({
+          ? this.workflowSchemaService.computeStepOutputSchemaIfObjectExists({
               step: trigger,
               workspaceId: context.workspaceId,
               workflowVersionContent: { trigger, steps },

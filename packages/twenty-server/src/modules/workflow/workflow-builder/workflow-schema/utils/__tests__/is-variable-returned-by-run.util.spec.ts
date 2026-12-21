@@ -17,6 +17,7 @@ import {
 
 const PERSON_ID = 'person-id';
 const COMPANY_ID = 'company-id';
+const NOTE_ID = 'note-id';
 const STEP_ID = '11111111-1111-4111-8111-111111111111';
 
 const fields = [
@@ -50,7 +51,27 @@ const fields = [
     objectMetadataId: PERSON_ID,
     name: 'notes',
     type: FieldMetadataType.RELATION,
+    relationTargetObjectMetadataId: NOTE_ID,
     settings: { relationType: RelationType.ONE_TO_MANY },
+  }),
+  getFlatFieldMetadataMock({
+    id: 'owner-id',
+    universalIdentifier: 'owner-id',
+    objectMetadataId: PERSON_ID,
+    name: 'owner',
+    type: FieldMetadataType.MORPH_RELATION,
+    relationTargetObjectMetadataId: COMPANY_ID,
+    settings: {
+      relationType: RelationType.MANY_TO_ONE,
+      joinColumnName: 'ownerId',
+    },
+  }),
+  getFlatFieldMetadataMock({
+    id: 'note-title-id',
+    universalIdentifier: 'note-title-id',
+    objectMetadataId: NOTE_ID,
+    name: 'title',
+    type: FieldMetadataType.TEXT,
   }),
   getFlatFieldMetadataMock({
     id: 'company-name-id',
@@ -76,6 +97,12 @@ const objects = [
     nameSingular: 'company',
     fieldIds: ['company-name-id'],
   }),
+  getFlatObjectMetadataMock({
+    id: NOTE_ID,
+    universalIdentifier: NOTE_ID,
+    nameSingular: 'note',
+    fieldIds: ['note-title-id'],
+  }),
 ];
 
 const dataModel = {
@@ -89,7 +116,11 @@ const dataModel = {
       addFlatEntityToFlatEntityMapsOrThrow({ flatEntity, flatEntityMaps }),
     createEmptyFlatEntityMaps(),
   ),
-  objectIdByNameSingular: { person: PERSON_ID, company: COMPANY_ID },
+  objectIdByNameSingular: {
+    person: PERSON_ID,
+    company: COMPANY_ID,
+    note: NOTE_ID,
+  },
 };
 
 const isReturnedByEvent = ({
@@ -154,7 +185,7 @@ describe('isVariableReturnedByRun', () => {
     ['person.updated', 'properties.after.company', true],
     ['person.updated', 'properties.after.company.nme', false],
     ['person.updated', 'properties.after.company.company', false],
-    ['person.updated', 'properties.after.notes.0.name', false],
+    ['person.updated', 'properties.after.notes.0.title', false],
     ['person.created', 'properties.after.company.name', true],
     ['person.created', 'properties.before.jobTitle', false],
     ['person.created', 'properties.updatedFields', false],
@@ -234,21 +265,33 @@ describe('isVariableReturnedByRun', () => {
       'record.company.name',
       false,
     ],
-    [
-      WorkflowActionType.FORM,
-      [
-        {
-          id: '22222222-2222-4222-8222-222222222222',
-          name: 'contact',
-          label: 'Contact',
-          type: 'RECORD',
-          settings: { objectName: 'person' },
-        },
-      ],
-      'contact.company.name',
-      true,
-    ],
   ])('on a %s step with %j, %s: %s', (type, input, path, expected) => {
     expect(isReturnedByStep({ type, input, path })).toBe(expected);
+  });
+
+  it.each([
+    ['contact.company.name', true],
+    ['contact.notes', true],
+    ['contact.notes.length', true],
+    ['contact.notes.0.title', true],
+    ['contact.notes.0.titel', false],
+    ['contact.notes.title', false],
+    ['contact.owner.name', false],
+  ])('on a record picked in a form, %s: %s', (path, expected) => {
+    expect(
+      isReturnedByStep({
+        type: WorkflowActionType.FORM,
+        input: [
+          {
+            id: '22222222-2222-4222-8222-222222222222',
+            name: 'contact',
+            label: 'Contact',
+            type: 'RECORD',
+            settings: { objectName: 'person' },
+          },
+        ],
+        path,
+      }),
+    ).toBe(expected);
   });
 });

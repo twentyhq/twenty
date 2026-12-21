@@ -1,3 +1,4 @@
+import { FieldMetadataType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { resolveVariablePathInOutputSchema } from 'twenty-shared/workflow';
 
@@ -11,19 +12,31 @@ import { type WorkflowValidationContext } from 'src/modules/workflow/workflow-bu
 
 export type WorkflowDataModel = Omit<WorkflowValidationContext, 'application'>;
 
+type LoadedRelations = 'NONE' | 'MANY_TO_ONE' | 'ALL_EXCEPT_MORPH';
+
+const getListItemPath = (listPath: string[]): string[] | undefined => {
+  const [segment, ...itemPath] = listPath;
+
+  if (!isDefined(segment) || (segment === 'length' && itemPath.length === 0)) {
+    return [];
+  }
+
+  return /^\d+$/.test(segment) ? itemPath : undefined;
+};
+
 const canRunReadObjectRecordPath = ({
   flatObjectMetadata,
   recordPath,
-  areRelationsLoaded,
+  loadedRelations,
   dataModel,
 }: {
   flatObjectMetadata: FlatObjectMetadata;
   recordPath: string[];
-  areRelationsLoaded: boolean;
+  loadedRelations: LoadedRelations;
   dataModel: WorkflowDataModel;
 }): boolean => {
   const { flatObjectMetadataMaps, flatFieldMetadataMaps } = dataModel;
-  const [fieldName, ...relatedRecordPath] = recordPath;
+  const [fieldName, ...relationPath] = recordPath;
 
   if (!isDefined(fieldName)) {
     return true;
@@ -67,9 +80,12 @@ const canRunReadObjectRecordPath = ({
     return !shouldGenerateFieldFakeValue(field);
   }
 
+  const isManyToOne = Object.values(fieldIdByJoinColumnName).includes(field.id);
+
   const isLoadedRelation =
-    areRelationsLoaded &&
-    Object.values(fieldIdByJoinColumnName).includes(field.id);
+    loadedRelations === 'ALL_EXCEPT_MORPH'
+      ? field.type === FieldMetadataType.RELATION
+      : loadedRelations === 'MANY_TO_ONE' && isManyToOne;
 
   const relatedFlatObjectMetadata = isLoadedRelation
     ? findFlatEntityByIdInFlatEntityMaps({
@@ -78,12 +94,17 @@ const canRunReadObjectRecordPath = ({
       })
     : undefined;
 
+  const relatedRecordPath = isManyToOne
+    ? relationPath
+    : getListItemPath(relationPath);
+
   return (
     isDefined(relatedFlatObjectMetadata) &&
+    isDefined(relatedRecordPath) &&
     canRunReadObjectRecordPath({
       flatObjectMetadata: relatedFlatObjectMetadata,
       recordPath: relatedRecordPath,
-      areRelationsLoaded: false,
+      loadedRelations: 'NONE',
       dataModel,
     })
   );
@@ -92,12 +113,12 @@ const canRunReadObjectRecordPath = ({
 export const canRunReadRecordPath = ({
   objectName,
   recordPath,
-  areRelationsLoaded,
+  loadedRelations,
   dataModel,
 }: {
   objectName: string;
   recordPath: string[];
-  areRelationsLoaded: boolean;
+  loadedRelations: LoadedRelations;
   dataModel: WorkflowDataModel;
 }): boolean => {
   const flatObjectMetadata = findFlatEntityByIdInFlatEntityMaps({
@@ -110,7 +131,7 @@ export const canRunReadRecordPath = ({
     canRunReadObjectRecordPath({
       flatObjectMetadata,
       recordPath,
-      areRelationsLoaded,
+      loadedRelations,
       dataModel,
     })
   );

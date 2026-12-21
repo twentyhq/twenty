@@ -67,6 +67,12 @@ type WorkflowVersionContent = {
   steps: WorkflowAction[] | null;
 };
 
+type ComputeStepOutputSchemaArgs = {
+  step: WorkflowTrigger | WorkflowAction;
+  workspaceId: string;
+  workflowVersionContent?: WorkflowVersionContent;
+};
+
 @Injectable()
 export class WorkflowSchemaWorkspaceService {
   private readonly logger = new Logger(WorkflowSchemaWorkspaceService.name);
@@ -80,11 +86,7 @@ export class WorkflowSchemaWorkspaceService {
     step,
     workspaceId,
     workflowVersionContent,
-  }: {
-    step: WorkflowTrigger | WorkflowAction;
-    workspaceId: string;
-    workflowVersionContent?: WorkflowVersionContent;
-  }): Promise<OutputSchema> {
+  }: ComputeStepOutputSchemaArgs): Promise<OutputSchema> {
     const stepType = step.type;
 
     switch (stepType) {
@@ -195,6 +197,23 @@ export class WorkflowSchemaWorkspaceService {
       }
       default:
         return {};
+    }
+  }
+
+  async computeStepOutputSchemaIfObjectExists(
+    args: ComputeStepOutputSchemaArgs,
+  ): Promise<OutputSchema | undefined> {
+    try {
+      return await this.computeStepOutputSchema(args);
+    } catch (error) {
+      if (
+        error instanceof WorkflowCommonException &&
+        error.code === WorkflowCommonExceptionCode.OBJECT_METADATA_NOT_FOUND
+      ) {
+        return undefined;
+      }
+
+      throw error;
     }
   }
 
@@ -346,22 +365,9 @@ export class WorkflowSchemaWorkspaceService {
     step: WorkflowTrigger | WorkflowAction;
     workspaceId: string;
   }): Promise<OutputSchema | undefined> {
-    if (!IS_DATA_MODEL_OUTPUT_TYPE[step.type]) {
-      return undefined;
-    }
-
-    try {
-      return await this.computeStepOutputSchema({ step, workspaceId });
-    } catch (error) {
-      if (
-        error instanceof WorkflowCommonException &&
-        error.code === WorkflowCommonExceptionCode.OBJECT_METADATA_NOT_FOUND
-      ) {
-        return undefined;
-      }
-
-      throw error;
-    }
+    return IS_DATA_MODEL_OUTPUT_TYPE[step.type]
+      ? this.computeStepOutputSchemaIfObjectExists({ step, workspaceId })
+      : undefined;
   }
 
   private computeOutputSchemaFromExpectedSample(
