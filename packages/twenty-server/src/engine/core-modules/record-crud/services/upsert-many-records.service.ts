@@ -4,7 +4,6 @@ import { type ObjectRecord } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { CommonCreateManyQueryRunnerService } from 'src/engine/api/common/common-query-runners/common-create-many-query-runner/common-create-many-query-runner.service';
-import { type ExistingRecordPreservedOnUpsert } from 'src/engine/api/common/common-query-runners/common-create-many-query-runner/types/existing-record-preserved-on-upsert.type';
 import {
   RecordCrudException,
   RecordCrudExceptionCode,
@@ -12,13 +11,11 @@ import {
 import { CommonApiContextBuilderService } from 'src/engine/core-modules/record-crud/services/common-api-context-builder.service';
 import { type UpsertManyRecordsParams } from 'src/engine/core-modules/record-crud/types/upsert-many-records-params.type';
 import { UpsertManyRecordsSplitService } from 'src/engine/core-modules/record-crud/services/upsert-many-records-split.service';
-import { buildUpsertSplitMessages } from 'src/engine/core-modules/record-crud/utils/build-upsert-split-messages.util';
+import { buildUpsertManyRecordsMessage } from 'src/engine/core-modules/record-crud/utils/build-upsert-many-records-message.util';
 import { isFreshlyCreatedRecord } from 'src/engine/core-modules/record-crud/utils/is-freshly-created-record.util';
 import { getRecordDisplayName } from 'src/engine/core-modules/record-crud/utils/get-record-display-name.util';
-import { isFreshlyCreatedRecord } from 'src/engine/core-modules/record-crud/utils/is-freshly-created-record.util';
 import { removeUndefinedFromRecord } from 'src/engine/core-modules/record-crud/utils/remove-undefined-from-record.util';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
-import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { canObjectBeManagedByAutomation } from 'twenty-shared/workflow';
 
 @Injectable()
@@ -105,12 +102,15 @@ export class UpsertManyRecordsService {
       ).length;
       const updatedCount = upsertedRecords.length - createdCount;
 
-      const message = [
-        `Upserted ${upsertedRecords.length} records in ${objectName} (created: ${createdCount}, updated: ${updatedCount})`,
-        ...buildUpsertSplitMessages(split),
-      ].join('. ');
+      const message = buildUpsertManyRecordsMessage({
+        upsertedRecordsMessage: `Upserted ${upsertedRecords.length} records in ${objectName} (created: ${createdCount}, updated: ${updatedCount})`,
+        unchangedCount: split?.unchangedExistingRecords.length ?? 0,
+        skippedExistingCount: split?.skippedExistingRecords.length ?? 0,
+        ambiguousLabels: split?.ambiguousLabels ?? [],
+        repeatedLabelsCount: split?.repeatedLabels.length ?? 0,
+      });
 
-      this.logger.log(upsertedRecordsMessage);
+      this.logger.log(message);
 
       const toSlimRecord = (record: Partial<ObjectRecord>) => ({
         id: record.id,
@@ -123,13 +123,7 @@ export class UpsertManyRecordsService {
 
       return {
         success: true,
-        message: buildUpsertManyRecordsMessage({
-          upsertedRecordsMessage,
-          unchangedCount,
-          skippedExistingCount: skippedExistingRecords.length,
-          ambiguousLabels,
-          repeatedLabelsCount: repeatedLabels.length,
-        }),
+        message,
         result: {
           records: params.slimResponse
             ? upsertedRecords.map(toSlimRecord)

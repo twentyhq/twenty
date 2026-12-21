@@ -1,4 +1,4 @@
-import { isDate, isNumber, isString } from '@sniptt/guards';
+import { isDate, isNumber } from '@sniptt/guards';
 import { type ObjectRecord } from 'twenty-shared/types';
 import { fastDeepEqual, isDefined, isPlainObject } from 'twenty-shared/utils';
 
@@ -14,9 +14,6 @@ const isEmptyValue = (value: unknown): boolean =>
   value === '' ||
   (Array.isArray(value) && value.length === 0);
 
-const isDateOrDateString = (value: unknown): value is string | Date =>
-  isDate(value) || isString(value);
-
 const isInputValueHeldByExistingValue = ({
   inputValue,
   existingValue,
@@ -29,11 +26,7 @@ const isInputValueHeldByExistingValue = ({
   }
 
   if (isDate(inputValue) || isDate(existingValue)) {
-    return (
-      isDateOrDateString(inputValue) &&
-      isDateOrDateString(existingValue) &&
-      new Date(inputValue).getTime() === new Date(existingValue).getTime()
-    );
+    return getTimestamp(inputValue) === getTimestamp(existingValue);
   }
 
   if (isPlainObject(inputValue)) {

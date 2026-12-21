@@ -25,10 +25,13 @@ type UpsertManyPayload = {
   result: UpsertManyResult;
 };
 
-const upsertManyThroughMcp = async (
-  toolName: 'upsert_many_people' | 'upsert_many_companies',
-  toolArguments: Record<string, unknown>,
-): Promise<UpsertManyResult> => {
+const upsertManyThroughMcp = async ({
+  toolName,
+  toolArguments,
+}: {
+  toolName: 'upsert_many_people' | 'upsert_many_companies';
+  toolArguments: Record<string, unknown>;
+}): Promise<UpsertManyResult> => {
   const response = await request(`http://localhost:${APP_PORT}`)
     .post('/mcp')
     .set('Authorization', `Bearer ${API_KEY_ACCESS_TOKEN}`)
@@ -72,10 +75,10 @@ describe('upsert_many MCP tools on existing records (integration)', () => {
   let createdCompanyIds: string[] = [];
 
   const upsertPeople = async (toolArguments: Record<string, unknown>) => {
-    const result = await upsertManyThroughMcp(
-      'upsert_many_people',
+    const result = await upsertManyThroughMcp({
+      toolName: 'upsert_many_people',
       toolArguments,
-    );
+    });
 
     createdPersonIds.push(...result.records.map(({ id }) => id));
 
@@ -83,10 +86,10 @@ describe('upsert_many MCP tools on existing records (integration)', () => {
   };
 
   const upsertCompanies = async (toolArguments: Record<string, unknown>) => {
-    const result = await upsertManyThroughMcp(
-      'upsert_many_companies',
+    const result = await upsertManyThroughMcp({
+      toolName: 'upsert_many_companies',
       toolArguments,
-    );
+    });
 
     createdCompanyIds.push(...result.records.map(({ id }) => id));
 
@@ -184,6 +187,7 @@ describe('upsert_many MCP tools on existing records (integration)', () => {
 
         const result = await upsertCompanies({
           updateExisting: false,
+          matchByName: true,
           records: [
             { name: `  ${companyName.toUpperCase().replace(' ', '   ')} ` },
           ],
@@ -217,6 +221,7 @@ describe('upsert_many MCP tools on existing records (integration)', () => {
       });
 
       const result = await upsertCompanies({
+        matchByName: true,
         records: [{ name: companyName, employees: 12 }],
       });
 
@@ -232,11 +237,40 @@ describe('upsert_many MCP tools on existing records (integration)', () => {
       const companyName = `Upsert Repeated ${RUN_ID}`;
 
       const result = await upsertCompanies({
+        matchByName: true,
         records: [{ name: companyName }, { name: companyName.toLowerCase() }],
       });
 
       expect(result).toMatchObject({ created: 1, repeatedRows: 1 });
       expect(await findLiveCompanyIdsByName(companyName)).toHaveLength(1);
+    });
+
+    it('should update the existing company when matchByName is set and existing records may be updated', async () => {
+      const companyName = `Upsert Agreed ${RUN_ID}`;
+
+      await upsertCompanies({ records: [{ name: companyName, employees: 5 }] });
+
+      const result = await upsertCompanies({
+        matchByName: true,
+        records: [{ name: companyName.toLowerCase(), employees: 12 }],
+      });
+
+      expect(result).toMatchObject({ created: 0, updated: 1 });
+      expect(await findLiveCompanyIdsByName(companyName)).toHaveLength(1);
+    });
+
+    it('should create a second company with the same name by default', async () => {
+      const companyName = `Upsert Default ${RUN_ID}`;
+
+      await upsertCompanies({ records: [{ name: companyName }] });
+
+      const result = await upsertCompanies({
+        records: [{ name: companyName }],
+      });
+
+      expect(result).toMatchObject({ created: 1, updated: 0 });
+      expect(result.ambiguousNames).toBeUndefined();
+      expect(await findLiveCompanyIdsByName(companyName)).toHaveLength(2);
     });
   });
 });

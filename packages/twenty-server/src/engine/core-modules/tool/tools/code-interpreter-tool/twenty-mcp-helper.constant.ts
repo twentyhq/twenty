@@ -126,8 +126,11 @@ class TwentyMCP:
               'skipped_existing': int,
               'skipped_existing_samples': [ {id, displayName}, ... up to 10 ],
               'ambiguous_names': [ str, ... ], 'repeated_rows': int,
-              'failed': int, 'errors': [ {offset, error}, ... up to 10 ] }
-            plus a 'note' saying what to do when rows were skipped.
+              'failed': int, 'errors': [ {offset, error}, ... up to 10 ],
+              'note': str or None, 'ambiguous_note': str or None }
+            'note' says what to do when rows were skipped, 'ambiguous_note'
+            what to do with 'ambiguous_names'. Both are None when there is
+            nothing to do.
 
         Example:
             summary = twenty.bulk_upsert('people', people_rows)
@@ -136,46 +139,61 @@ class TwentyMCP:
         created, updated, unchanged, skipped, failed = 0, 0, 0, 0, 0
         skipped_samples, errors = [], []
         ambiguous_names, repeated_rows = [], 0
+        update_existing = bool(update_existing)
+        required_keys = ['created', 'updated', 'ambiguousNames', 'repeatedRows']
+        if not update_existing:
+            required_keys += ['unchanged', 'skippedExisting',
+                              'skippedExistingRecords']
         for offset in range(0, len(records), size):
             chunk = records[offset:offset + size]
             try:
                 result = self.call_tool('upsert_many_' + plural, {
                     'records': chunk,
-                    'updateExisting': bool(update_existing),
+                    'updateExisting': update_existing,
                     'matchByName': True,
                 })
-                if isinstance(result, dict):
-                    created += int(result.get('created', 0))
-                    updated += int(result.get('updated', 0))
-                    unchanged += int(result.get('unchanged', 0))
-                    skipped += int(result.get('skippedExisting', 0))
-                    for skipped_record in result.get('skippedExistingRecords', []):
+                if not isinstance(result, dict):
+                    raise RuntimeError('upsert_many returned no result')
+                missing = [key for key in required_keys if key not in result]
+                if missing:
+                    raise RuntimeError(
+                        'upsert_many did not report ' + ', '.join(missing)
+                        + '; check these rows before sending them again')
+                created += int(result['created'])
+                updated += int(result['updated'])
+                if not update_existing:
+                    unchanged += int(result['unchanged'])
+                    skipped += int(result['skippedExisting'])
+                    for skipped_record in result['skippedExistingRecords']:
                         if len(skipped_samples) < 10:
                             skipped_samples.append(skipped_record)
-                    ambiguous_names.extend(result.get('ambiguousNames', []))
-                    repeated_rows += int(result.get('repeatedRows', 0))
+                ambiguous_names.extend(result['ambiguousNames'])
+                repeated_rows += int(result['repeatedRows'])
             except Exception as exc:
                 failed += len(chunk)
                 if len(errors) < 10:
                     errors.append({'offset': offset, 'error': str(exc)})
-        summary = {'created': created, 'updated': updated,
-                   'upserted': created + updated, 'unchanged': unchanged,
-                   'skipped_existing': skipped,
-                   'skipped_existing_samples': skipped_samples,
-                   'ambiguous_names': ambiguous_names,
-                   'repeated_rows': repeated_rows,
-                   'failed': failed, 'errors': errors}
+        note = None
         if skipped > 0:
-            summary['note'] = (
+            note = (
                 f"{skipped} rows were NOT written: they match existing records and "
                 "would change their values. Do not update them in this run. Tell the "
                 "user how many and ask whether to update them; only after a yes, "
                 "send those rows again with update_existing=True.")
+        ambiguous_note = None
         if len(ambiguous_names) > 0:
-            summary['ambiguous_note'] = (
+            ambiguous_note = (
                 f"{len(ambiguous_names)} rows were NOT written: several existing "
                 "records share each of these names, so the right one is unknown. "
                 "Tell the user and ask which record is meant.")
+        return {'created': created, 'updated': updated,
+                'upserted': created + updated, 'unchanged': unchanged,
+                'skipped_existing': skipped,
+                'skipped_existing_samples': skipped_samples,
+                'ambiguous_names': ambiguous_names,
+                'repeated_rows': repeated_rows,
+                'failed': failed, 'errors': errors,
+                'note': note, 'ambiguous_note': ambiguous_note}
         return summary
 
     def lookup_by(self, plural: str, field: str, values: list, select: list = None):
