@@ -1,8 +1,10 @@
 import { isNumber } from '@sniptt/guards';
 import { isDefined } from 'twenty-sdk/utils';
 
-import { TELEGRAM_API_REQUEST_TIMEOUT_MS } from 'src/logic-functions/constants/telegram-api-request-timeout-ms';
-import { TELEGRAM_SEND_RETRY_MAX_WAIT_SECONDS } from 'src/logic-functions/constants/telegram-send-retry-max-wait-seconds';
+import {
+  TELEGRAM_API_REQUEST_TIMEOUT_MS,
+  TELEGRAM_SEND_RETRY_MAX_WAIT_SECONDS,
+} from 'src/constants/telegram-bot';
 import { TelegramApiError } from 'src/logic-functions/types/telegram-api-error';
 import { type TelegramInlineKeyboardMarkup } from 'src/logic-functions/types/telegram-inline-keyboard-markup.type';
 import { callTelegramApiOrThrow } from 'src/logic-functions/utils/call-telegram-api-or-throw';

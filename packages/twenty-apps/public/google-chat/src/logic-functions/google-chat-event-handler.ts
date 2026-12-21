@@ -17,10 +17,12 @@ import { type GoogleChatEventHandlerResult } from 'src/logic-functions/types/goo
 import { type GoogleChatEventsDispatchPayload } from 'src/logic-functions/types/google-chat-events-dispatch-payload.type';
 import { answerGoogleChatAssistantRequest } from 'src/logic-functions/utils/answer-google-chat-assistant-request';
 import { connectGoogleChatDomain } from 'src/logic-functions/utils/connect-google-chat-domain';
+import { forgetGoogleChatSpace } from 'src/logic-functions/utils/forget-google-chat-space';
 import { getGoogleChatAccessTokenOrThrow } from 'src/logic-functions/utils/get-google-chat-access-token-or-throw';
 import { getGoogleChatCredentialsOrThrow } from 'src/logic-functions/utils/get-google-chat-credentials-or-throw';
 import { isGoogleChatHelpRequest } from 'src/logic-functions/utils/is-google-chat-help-request';
 import { parseGoogleChatEvent } from 'src/logic-functions/utils/parse-google-chat-event';
+import { rememberGoogleChatSpace } from 'src/logic-functions/utils/remember-google-chat-space';
 import { resolveGoogleChatSenderWorkspaceMemberId } from 'src/logic-functions/utils/resolve-google-chat-sender-workspace-member-id';
 import { sendGoogleChatMessage } from 'src/logic-functions/utils/send-google-chat-message';
 
@@ -49,7 +51,24 @@ export const googleChatEventHandler = async (
     return { outcome: 'SKIPPED' };
   }
 
+  if (event.kind === 'REMOVED_FROM_SPACE') {
+    await forgetGoogleChatSpace(event.spaceName);
+
+    return { outcome: 'SPACE_FORGOTTEN' };
+  }
+
   const { sender, replyTarget } = event;
+
+  if (!event.isDirectMessage && isNonEmptyString(sender.domainId)) {
+    await rememberGoogleChatSpace({
+      spaceName: replyTarget.spaceName,
+      displayName: event.spaceDisplayName,
+      domainId: sender.domainId,
+    }).catch((error: unknown) =>
+      console.warn('[google-chat] could not remember the space', error),
+    );
+  }
+
   const accessToken = await getGoogleChatAccessTokenOrThrow(
     getGoogleChatCredentialsOrThrow(),
   );
@@ -126,7 +145,7 @@ export default defineLogicFunction({
   universalIdentifier: GOOGLE_CHAT_EVENT_HANDLER_UNIVERSAL_IDENTIFIER,
   name: 'google-chat-event-handler',
   description:
-    'Receives a verified Google Chat event from the events route, in the workspace that connected the organization of its sender. Connects the organization when the message holds a valid connect code, welcomes a member who opens a direct message, and otherwise matches the sender to a workspace member by email, records the message as a Google Chat Assistant Request, once per message, runs the Google Chat Assistant agent as that member and posts the answer back to the conversation. Messages from senders no member matches are not stored.',
+    'Receives a verified Google Chat event from the events route, in the workspace that connected the organization of its sender. Connects the organization when the message holds a valid connect code, welcomes a member who opens a direct message, forgets a space the app was removed from, and otherwise matches the sender to a workspace member by email, records the message as a Google Chat Assistant Request, once per message, runs the Google Chat Assistant agent as that member and posts the answer back to the conversation. Messages from senders no member matches are not stored.',
   timeoutSeconds: GOOGLE_CHAT_ASSISTANT_REQUEST_TIMEOUT_SECONDS,
   handler: googleChatEventHandler,
 });

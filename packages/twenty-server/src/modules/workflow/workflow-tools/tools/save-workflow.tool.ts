@@ -39,10 +39,9 @@ import { workflowStepConnectionOptionsSchema } from 'src/modules/workflow/workfl
 import { WorkflowBaseTool } from 'src/modules/workflow/workflow-tools/tools/workflow-base.tool';
 import { type WorkflowToolContext } from 'src/modules/workflow/workflow-tools/types/workflow-tool-context.type';
 import { assertIfElseStepsEndWithElseBranchOrThrow } from 'src/modules/workflow/workflow-tools/utils/assert-if-else-steps-end-with-else-branch-or-throw.util';
-import {
-  collectWorkflowValidationIssues,
-  type WorkflowValidationIssueOutput,
-} from 'src/modules/workflow/workflow-tools/utils/collect-workflow-validation-issues.util';
+import { buildWorkflowToolFailureOutput } from 'src/modules/workflow/workflow-tools/utils/build-workflow-tool-failure-output.util';
+import { buildWorkflowValidationReport } from 'src/modules/workflow/workflow-tools/utils/build-workflow-validation-report.util';
+import { describeWorkflowValidationReport } from 'src/modules/workflow/workflow-tools/utils/describe-workflow-validation-report.util';
 import { findCurrentCoreWorkflowVersion } from 'src/modules/workflow/workflow-tools/utils/find-current-core-workflow-version.util';
 import { type WorkflowTrigger } from 'src/modules/workflow/workflow-trigger/types/workflow-trigger.type';
 
@@ -127,7 +126,7 @@ type SavedWorkflowVersion = {
 - Without coreWorkflowId it creates a workflow (name is required).
 - With coreWorkflowId it replaces the workflow's draft with this graph. A workflow without a draft (active or deactivated) gets a new draft, and its published version keeps running until the draft is activated. Read the graph with get_workflow, change it, and send it back whole: steps left out are removed.
 - Connections come from each step's nextStepIds, IF_ELSE branches and ITERATOR loop settings, as get_workflow returns them; edges adds connections on top, which is the simplest way to wire a new graph.
-- Every save runs the check activation runs and returns the issues to fix, plus each step's output schema (the fields later steps can reference). dryRun: true runs the same checks and saves nothing.
+- Every save runs the check activation runs and returns the issues to fix, the warnings (likely mistakes that do not block activation), plus each step's output schema (the fields later steps can reference). dryRun: true runs the same checks and saves nothing.
 - activate: true activates the saved version when it has no issues.
 
 CRITICAL SCHEMA REQUIREMENTS:
@@ -151,7 +150,7 @@ Common mistakes to avoid:
 - Using "RECORD_CREATED" instead of "DATABASE_EVENT"
 - Missing the "name" and "valid" fields in steps
 - Missing the "objectRecord" field in CREATE_RECORD actions
-- Omitting settings.input.code on new CODE steps: write the TypeScript source there (exporting \`main\` as an async arrow function, \`export const main = async (params: { ... }) => { ... }\`, whose params receive settings.input.logicFunctionInput); do not set settings.input.logicFunctionId.
+- Omitting settings.input.code on new CODE steps: write the TypeScript source there (exporting \`main\` as an async arrow function, \`export const main = async (params: { ... }) => { ... }\`, whose params object is settings.input.logicFunctionInput itself, so a logicFunctionInput key "count" is read as params.count, not params.logicFunctionInput.count); do not set settings.input.logicFunctionId.
 - Setting an AI_AGENT step's agentId without being asked to run that agent: a step without agentId carries its own settings.input.instructions (system prompt), prompt (the message sent on each run), modelId, responseFormat and scope (the objects it may read or change, same shape as a role manifest's permissions, with object universal identifiers; no data access when unset). A step with agentId runs that existing agent: the agent supplies the instructions, model and permissions, and its response format unless the step sets settings.input.responseFormat.
 
 Variable references: {{trigger.properties.after.fieldName}} for a DATABASE_EVENT trigger's record ({{trigger.properties.before.fieldName}} for deleted events), {{trigger.payload.fieldName}} for a MANUAL trigger's selected record, {{trigger.fieldName}} for a WEBHOOK trigger's request body, {{<step-id>.fieldName}} for step outputs (step-id is the step's UUID, not its name). The path mirrors the step's output schema exactly and is addressed directly; Twenty does not add a "result" wrapper. A FIND_RECORDS step exposes {{<find-step-id>.all}} and {{<find-step-id>.first.id}}, not {{<find-step-id>.result.all}}.
@@ -205,7 +204,11 @@ export class SaveWorkflowTool extends WorkflowBaseTool<
       });
 
       if (parameters.dryRun) {
-        return await this.checkWithoutSaving({ context, content });
+        return await this.checkWithoutSaving({
+          context,
+          coreWorkflowId,
+          content,
+        });
       }
 
       const savedVersion =
@@ -229,11 +232,10 @@ export class SaveWorkflowTool extends WorkflowBaseTool<
         shouldActivate: parameters.activate ?? false,
       });
     } catch (error) {
-      return {
-        success: false,
-        error: error.message,
-        message: `Failed to save workflow, nothing was saved: ${error.message}`,
-      };
+      return buildWorkflowToolFailureOutput({
+        error,
+        messagePrefix: 'Failed to save workflow, nothing was saved',
+      });
     }
   }
 
@@ -338,11 +340,21 @@ export class SaveWorkflowTool extends WorkflowBaseTool<
 
   private async checkWithoutSaving({
     context,
+    coreWorkflowId,
     content,
   }: {
     context: WorkflowToolContext;
+    coreWorkflowId: string | undefined;
     content: WorkflowContent;
   }): Promise<ToolOutput> {
+    const coreWorkflow = isDefined(coreWorkflowId)
+      ? await this.coreWorkflowListService.findOneById({
+          workspaceId: context.workspaceId,
+          callerApplication: undefined,
+          coreWorkflowId,
+        })
+      : null;
+
     const steps =
       (await this.workflowSchemaService.enrichStepsOutputSchema({
         trigger: content.trigger,
@@ -350,24 +362,23 @@ export class SaveWorkflowTool extends WorkflowBaseTool<
         workspaceId: context.workspaceId,
       })) ?? [];
 
-    const issues = await collectWorkflowValidationIssues(() =>
-      this.workflowVersionValidationService.assertWorkflowVersionIsActivableOrThrow(
-        {
-          workspaceId: context.workspaceId,
-          trigger: content.trigger,
-          steps,
-        },
-      ),
+    const validationReport = buildWorkflowValidationReport(
+      await this.workflowVersionValidationService.validate({
+        workspaceId: context.workspaceId,
+        // a saved new workflow lands in the workspace custom application
+        applicationId:
+          coreWorkflow?.applicationId ??
+          context.authContext.workspace.workspaceCustomApplicationId,
+        trigger: content.trigger,
+        steps,
+      }),
     );
 
     return {
       success: true,
-      message: describeIssues({
-        issues,
-        prefix: 'Dry run, nothing was saved',
-      }),
+      message: `Dry run, nothing was saved. ${describeWorkflowValidationReport(validationReport)}`,
       result: {
-        issues,
+        ...validationReport,
         outputSchemas: await this.buildOutputSchemas({
           context,
           trigger: content.trigger,
@@ -514,12 +525,13 @@ export class SaveWorkflowTool extends WorkflowBaseTool<
     const { workspaceId } = context;
     const { coreWorkflowVersionId, name } = savedVersion;
 
-    const issues = await collectWorkflowValidationIssues(() =>
-      this.coreWorkflowLifecycleService.validateCoreWorkflowVersion({
+    const validationReport = buildWorkflowValidationReport(
+      await this.coreWorkflowLifecycleService.validateCoreWorkflowVersion({
         workspaceId,
         coreWorkflowVersionId,
       }),
     );
+    const { issues, warnings } = validationReport;
 
     const savedContent =
       await this.coreWorkflowVersionListService.findOneByCoreWorkflowVersionId({
@@ -539,7 +551,7 @@ export class SaveWorkflowTool extends WorkflowBaseTool<
       ...savedVersion,
       status: CoreWorkflowVersionStatus.DRAFT,
       stepIds: (savedContent.steps ?? []).map((step) => step.id),
-      issues,
+      ...validationReport,
       outputSchemas: await this.buildOutputSchemas({
         context,
         trigger: savedContent.trigger,
@@ -550,10 +562,7 @@ export class SaveWorkflowTool extends WorkflowBaseTool<
     if (!shouldActivate) {
       return {
         success: true,
-        message: describeIssues({
-          issues,
-          prefix: `Saved the draft of workflow "${name}"`,
-        }),
+        message: `Saved the draft of workflow "${name}". ${describeWorkflowValidationReport(validationReport)}`,
         result,
       };
     }
@@ -583,7 +592,10 @@ export class SaveWorkflowTool extends WorkflowBaseTool<
 
     return {
       success: true,
-      message: `Saved and activated workflow "${name}"`,
+      message:
+        warnings.length === 0
+          ? `Saved and activated workflow "${name}"`
+          : `Saved and activated workflow "${name}" with ${warnings.length} warning(s): fix those that are not intended.`,
       result: { ...result, status: CoreWorkflowVersionStatus.ACTIVE },
     };
   }
@@ -597,19 +609,30 @@ export class SaveWorkflowTool extends WorkflowBaseTool<
     trigger: WorkflowTrigger | null;
     steps: WorkflowAction[];
   }): Promise<Record<string, unknown>> {
-    const triggerOutputSchema = isDefined(trigger)
-      ? await this.workflowSchemaService.computeStepOutputSchema({
-          step: trigger,
+    const [triggerOutputSchema, { steps: stepsWithOutputSchemas }] =
+      await Promise.all([
+        isDefined(trigger)
+          ? this.workflowSchemaService.computeStepOutputSchemaIfObjectExists({
+              step: trigger,
+              workspaceId: context.workspaceId,
+              workflowVersionContent: { trigger, steps },
+            })
+          : undefined,
+        this.workflowSchemaService.fillNonPersistedOutputSchemas({
+          trigger: null,
+          steps,
           workspaceId: context.workspaceId,
-          workflowVersionContent: { trigger, steps },
-        })
-      : undefined;
+        }),
+      ]);
 
     return Object.fromEntries([
       ...(isDefined(triggerOutputSchema)
         ? [[TRIGGER_STEP_ID, triggerOutputSchema]]
         : []),
-      ...steps.map((step) => [step.id, step.settings.outputSchema]),
+      ...stepsWithOutputSchemas.map((step) => [
+        step.id,
+        step.settings.outputSchema,
+      ]),
     ]);
   }
 }
@@ -657,14 +680,3 @@ const findReusedAgentId = (step: WorkflowAction): string | undefined =>
   isNonEmptyString(step.settings.input.agentId)
     ? step.settings.input.agentId
     : undefined;
-
-const describeIssues = ({
-  issues,
-  prefix,
-}: {
-  issues: WorkflowValidationIssueOutput[];
-  prefix: string;
-}): string =>
-  issues.length === 0
-    ? `${prefix}. It can be activated.`
-    : `${prefix}. It has ${issues.length} issue(s) to fix before it can be activated.`;

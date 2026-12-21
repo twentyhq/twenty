@@ -42,6 +42,7 @@ export type AgentActorContext = {
   actorMetadata: ActorMetadata;
   userId: string;
   userWorkspaceId: string;
+  workspaceMemberId: string;
   userContext: UserContext;
 };
 
@@ -151,6 +152,7 @@ export class AgentActorContextService {
       actorMetadata,
       userId: userWorkspace.userId,
       userWorkspaceId,
+      workspaceMemberId: workspaceMember.id,
       userContext,
     };
   }

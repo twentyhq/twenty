@@ -332,6 +332,11 @@ msgstr "Bitim yutildi"
 msgid "A DNS manager error occurred."
 msgstr "DNS menejeri xatosi yuz berdi."
 
+#. js-lingui-id: A6pqe9
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
+msgid "A field linking to many records can only be filtered by a field of those records"
+msgstr "Ko‘plab yozuvlarga bog‘langan maydon faqat o‘sha yozuvlarning maydoni bo‘yicha filtrlanishi mumkin"
+
 #. js-lingui-id: othZF2
 #: src/engine/metadata-modules/field-metadata/field-metadata.exception.ts
 msgid "A field with this name already exists."
@@ -342,10 +347,20 @@ msgstr "Bu nomga ega maydon allaqachon mavjud."
 msgid "A filter binding cannot be moved to another filter or widget"
 msgstr "Filtr bog‘lanishini boshqa filtr yoki vidjetga ko‘chirib bo‘lmaydi"
 
+#. js-lingui-id: /nWgg7
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
+msgid "A filter can only use a related record field on a many-to-one or one-to-many relation field"
+msgstr "Filtr faqat ko‘pdan-birga yoki birdan-ko‘pga munosabat maydonidagi bog‘liq yozuv maydonidan foydalanishi mumkin"
+
 #. js-lingui-id: FEJqdp
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 msgid "A filter cannot be moved to another page layout"
 msgstr "Filtrni boshqa sahifa maketiga ko‘chirib bo‘lmaydi"
+
+#. js-lingui-id: aR+Nq1
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
+msgid "A filter cannot compare a one-to-many relation: filter on a field of the related records instead"
+msgstr "Filtr birdan-ko‘pga munosabatni taqqoslay olmaydi: buning o‘rniga bog‘liq yozuvlar maydoni bo‘yicha filtrlang"
 
 #. js-lingui-id: +xlrfF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
@@ -659,6 +674,11 @@ msgstr "Bog‘liq yozuvning bog‘lanishidan filtrlash yoki saralash uchun foyda
 msgid "A relation filter requires an active target object"
 msgstr "Aloqa filtri faol maqsadli obyektni talab qiladi"
 
+#. js-lingui-id: c3kEFp
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-cross-application-relation-on-delete.util.ts
+msgid "A relation on an object owned by another application cannot cascade on delete"
+msgstr "Boshqa ilovaga tegishli obyektning aloqasi o‘chirishda kaskadli bo‘la olmaydi"
+
 #. js-lingui-id: OrK1uF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope.util.ts
 msgid "A relation scope can only be set on a one-to-many relation field"
@@ -680,7 +700,7 @@ msgid "A required field is missing."
 msgstr "Majburiy maydonlardan biri yetishmaydi."
 
 #. js-lingui-id: /ffPWJ
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "A required field is missing. Please provide all required values and try again."
 msgstr "Majburiy maydon kiritilmagan. Iltimos, barcha majburiy qiymatlarni kiriting va qaytadan urinib ko‘ring."
 
@@ -788,12 +808,6 @@ msgstr "Siz uchun ikki faktorli autentifikatsiyani tiklash kodi yaratildi"
 msgid "A user with this email already exists."
 msgstr "Bu elektron pochtaga ega foydalanuvchi allaqachon mavjud."
 
-#. js-lingui-id: wSP1qx
-#: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
-#: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
-msgid "A valid agentChatChannelUniversalIdentifier is required for AGENT_CHAT_CHANNEL type"
-msgstr "AGENT_CHAT_CHANNEL turi uchun to‘g‘ri agentChatChannelUniversalIdentifier majburiy"
-
 #. js-lingui-id: rIulqG
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
@@ -805,6 +819,12 @@ msgstr "AGENT turi uchun to‘g‘ri agentUniversalIdentifier talab qilinadi"
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
 msgid "A valid builtInSectionKey is required for a built-in SECTION"
 msgstr "O‘rnatilgan SECTION uchun yaroqli builtInSectionKey talab qilinadi"
+
+#. js-lingui-id: VIrttE
+#: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
+#: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
+msgid "A valid inbox channel is required for a channel navigation item"
+msgstr "Kanal navigatsiyasi elementi uchun yaroqli kiruvchi xabarlar kanali talab qilinadi"
 
 #. js-lingui-id: Dwa/Bm
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
@@ -968,6 +988,11 @@ msgstr "Ish maydoni a'zosi bog'lanishi bog'liq yozuvlarida o'qish uchun maydonni
 msgid "A workspace-wide blocklist entry cannot target a workspace member."
 msgstr "Ish maydoni bo‘ylab amal qiladigan blok ro‘yxati yozuvi ish maydoni a’zosini nishonga ola olmaydi."
 
+#. js-lingui-id: 6ZrjuE
+#: src/engine/core-modules/auth/services/auth.service.ts
+msgid "Accept the invitation from the email link to join this workspace."
+msgstr "Ushbu ish maydoniga qo‘shilish uchun elektron pochtadagi havola orqali taklifni qabul qiling."
+
 #. js-lingui-id: spjW+Z
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -1037,6 +1062,11 @@ msgstr "Kompaniyalar uchun hisob egasi"
 #: src/engine/core-modules/auth/controllers/sso-auth.controller.ts
 msgid "Accounts with admin panel or impersonation access cannot join a workspace through SSO. Accept the invitation with another sign-in method."
 msgstr "Administrator paneliga yoki boshqa foydalanuvchi nomidan kirish huquqiga ega hisoblar SSO orqali ish maydoniga qo‘shila olmaydi. Taklifni boshqa kirish usuli orqali qabul qiling."
+
+#. js-lingui-id: B4EqXY
+#: src/engine/core-modules/user-workspace/user-workspace.service.ts
+msgid "Accounts with admin panel or impersonation access cannot join another workspace on this server."
+msgstr "Administrator paneli yoki boshqa foydalanuvchi nomidan kirish huquqiga ega hisoblar ushbu serverdagi boshqa ish maydoniga qo‘shila olmaydi."
 
 #. js-lingui-id: j0DfGR
 #: src/engine/core-modules/auth/services/reset-password.service.ts
@@ -1108,18 +1138,6 @@ msgstr "Yangilash uchun hech bo‘lmaganda bitta maydon qo‘shing."
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-response-format.util.ts
 msgid "Add at least one output field to the JSON response format"
 msgstr "JSON javob formatiga kamida bitta natija maydonini qo‘shing"
-
-#. js-lingui-id: 4tXFgx
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.label"
-msgid "Add Block"
-msgstr "Blok qo‘shish"
-
-#. js-lingui-id: eCsjN4
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.shortLabel"
-msgid "Add Block"
-msgstr "Blok qo‘shish"
 
 #. js-lingui-id: h82HzE
 #: src/engine/metadata-modules/page-layout/tools/schemas/widget.schema.ts
@@ -2058,7 +2076,7 @@ msgid "Assigned tasks"
 msgstr "Biriktirilgan vazifalar"
 
 #. js-lingui-id: n0weTx
-#: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-inbox-thread-views.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/constants/inbox-thread-filtered-view-definitions.constant.ts
 msgctxt "view.name"
 msgid "Assigned to me"
 msgstr "Menga biriktirilgan"
@@ -3194,7 +3212,7 @@ msgid "Canceled"
 msgstr "Bekor qilingan"
 
 #. js-lingui-id: vxbVwc
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
+#: src/modules/workflow/workflow-trigger/utils/assert-version-status-is-activable-or-throw.util.ts
 msgid "Cannot activate non-draft or non-last-published version"
 msgstr "Qoralama yoki oxirgi nashr etilgan versiyadan boshqasini faollashtirib bo‘lmaydi"
 
@@ -3621,6 +3639,11 @@ msgstr "Raqam, valyuta yoki reyting maydonini tanlang."
 msgid "Choose a relation field pointing to the filter's object."
 msgstr "Filtr obyektiga ishora qiluvchi munosabat maydonini tanlang."
 
+#. js-lingui-id: Mr+OAA
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-relation-target-message.util.ts
+msgid "Choose a relation field to filter on a related record."
+msgstr "Tegishli yozuv bo‘yicha filtrlash uchun aloqa maydonini tanlang."
+
 #. js-lingui-id: nVYJ32
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
 msgid "Choose a select or multi-select field"
@@ -3655,7 +3678,7 @@ msgid "Choose an active field from the widget's object."
 msgstr "Vidjet obyektidan faol maydonni tanlang."
 
 #. js-lingui-id: it28xQ
-#: src/engine/metadata-modules/flat-page-layout-filter-binding/validators/utils/validate-page-layout-filter-binding-target.util.ts
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-relation-target-message.util.ts
 msgid "Choose an active field on the related record."
 msgstr "Tegishli yozuvdan faol maydonni tanlang."
 
@@ -3697,14 +3720,10 @@ msgid "Choose records or Me"
 msgstr "Yozuvlar yoki Men-ni tanlang"
 
 #. js-lingui-id: 5S0frv
-#: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-app-event-trigger-account-issues.util.ts
+#: src/modules/workflow/workflow-tools/utils/__tests__/build-workflow-validation-report.util.spec.ts
 msgid "Choose the account whose events start the workflow"
-msgstr "Voqealari ish jarayonini boshlaydigan hisobni tanlang"
-
-#. js-lingui-id: Jofmpw
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Choose the app event that starts the workflow"
-msgstr "Ish jarayonini boshlaydigan ilova hodisasini tanlang"
+msgstr ""
 
 #. js-lingui-id: 8+4T+u
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -3750,6 +3769,11 @@ msgstr "Filtr parametrlari olinadigan tanlash maydonini tanlang"
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 msgid "Choose the whole field, not one of its parts."
 msgstr "Uning qismlaridan birini emas, butun maydonni tanlang."
+
+#. js-lingui-id: OA93vc
+#: src/engine/metadata-modules/ai/ai.exception.ts
+msgid "Choose who to assign this chat to."
+msgstr "Bu chatni kimga biriktirishni tanlang."
 
 #. js-lingui-id: SSZBFZ
 #: src/engine/core-modules/workspace-invitation/services/workspace-invitation.service.ts
@@ -5519,6 +5543,7 @@ msgid "Done"
 msgstr "Bajarildi"
 
 #. js-lingui-id: yXCB4Q
+#: src/engine/metadata-modules/inbox-channel/constants/inbox-channel-view-definitions.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-inbox-thread-views.util.ts
 msgctxt "view.name"
 msgid "Done"
@@ -5781,12 +5806,6 @@ msgstr "Email o‘zgarmagan."
 #. js-lingui-id: E8dv/h
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
-msgid "Email Style"
-msgstr "Elektron pochta uslubi"
-
-#. js-lingui-id: Bug5E7
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.shortLabel"
 msgid "Email Style"
 msgstr "Elektron pochta uslubi"
 
@@ -6917,6 +6936,21 @@ msgstr "\"Files\" maydoni yagona (unique) maydonlar uchun qo‘llab-quvvatlanmay
 msgid "Filter binding not found"
 msgstr "Filtr bog‘lanishi topilmadi"
 
+#. js-lingui-id: t6luI0
+#: src/engine/metadata-modules/flat-view/utils/sort-complete-view-filter-groups-parent-first-or-throw.util.ts
+msgid "Filter group \"{missingParentFilterGroupId}\" is not in filterGroups"
+msgstr "\"{missingParentFilterGroupId}\" filtr guruhi filterGroups ichida mavjud emas"
+
+#. js-lingui-id: 5ALFbX
+#: src/engine/metadata-modules/flat-view/utils/build-view-filter-and-filter-group-flat-operations-or-throw.util.ts
+msgid "Filter group \"{reference}\" is not in filterGroups"
+msgstr "\"{reference}\" filtr guruhi filterGroups ichida mavjud emas"
+
+#. js-lingui-id: IQzagE
+#: src/engine/metadata-modules/flat-view/utils/sort-complete-view-filter-groups-parent-first-or-throw.util.ts
+msgid "Filter groups cannot contain each other"
+msgstr "Filtr guruhlari bir-birini o‘z ichiga ololmaydi"
+
 #. js-lingui-id: rhr0z0
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
@@ -6947,9 +6981,19 @@ msgstr "Filtr mavjud bo‘lmagan tanlov parametridan foydalanmoqda"
 
 #. js-lingui-id: NCkLG1
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-invalid-view-filter-value-error.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-invalid-view-filter-value-error-from-issue.util.ts
 msgid "Filter value is not valid for this operand"
 msgstr "Ushbu operand uchun filtr qiymati yaroqsiz"
+
+#. js-lingui-id: YFjJGZ
+#: src/engine/metadata-modules/flat-view/utils/sort-complete-view-filter-groups-parent-first-or-throw.util.ts
+msgid "filterGroups can have only one group without parentFilterGroupId; nest the others under it"
+msgstr "filterGroups parentFilterGroupId qiymatisiz faqat bitta guruhga ega bo‘lishi mumkin; qolganlarini uning ostiga joylashtiring"
+
+#. js-lingui-id: lbRvDA
+#: src/engine/metadata-modules/flat-view/utils/build-complete-view-children-flat-operations-or-throw.util.ts
+msgid "filterGroups must be sent with the filters they contain"
+msgstr "filterGroups o‘z ichidagi filtrlar bilan birga yuborilishi kerak"
 
 #. js-lingui-id: 8oFGnQ
 #: src/engine/api/common/utils/assert-no-to-many-joins-or-throw.util.ts
@@ -7017,23 +7061,25 @@ msgstr "Keyingi xat bo‘yicha ko‘rsatmalar"
 msgid "Forbidden updated properties for relation field metadata"
 msgstr "Bog‘lanish (relation) maydon metama’lumoti uchun yangilashga taqiqlangan xususiyatlar"
 
-#. js-lingui-id: kuN9I4
-#: src/modules/workflow/workflow-trigger/utils/assert-form-step-is-valid.util.ts
-msgid "Form action fields must have a defined label and type"
-msgstr "Forma amali maydonlarida aniqlangan yorliq va turi bo‘lishi shart"
+#. js-lingui-id: oCIRvu
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
+msgid "Form step \"{stepLabel}\" fields must have a defined label, but \"{name}\" has none"
+msgstr ""
 
-#. js-lingui-id: QK3OvQ
-#: src/modules/workflow/workflow-trigger/utils/assert-form-step-is-valid.util.ts
-msgid "Form action fields must have unique names"
-msgstr "Forma amali maydonlarining nomlari noyob bo‘lishi kerak"
+#. js-lingui-id: gAEJmc
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
+msgid "Form step \"{stepLabel}\" fields must have unique names, but several are named \"{name}\""
+msgstr ""
 
-#. js-lingui-id: KYP1t5
-#: src/modules/workflow/workflow-trigger/utils/assert-form-step-is-valid.util.ts
-msgid "Form action must have at least one field"
-msgstr "Forma amali kamida bitta maydonga ega bo‘lishi kerak"
+#. js-lingui-id: zjibvB
+#: src/modules/workflow/workflow-builder/workflow-validation/exceptions/__tests__/workflow-version-validation.exception.spec.ts
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
+msgid "Form step \"{stepLabel}\" must have at least one field"
+msgstr ""
 
 #. js-lingui-id: CjVkbV
 #: src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-web-push-notification.util.ts
+#: src/engine/metadata-modules/ai/ai-history/services/inbox-thread-record-identifier.service.ts
 msgid "Former member"
 msgstr "Sobiq a’zo"
 
@@ -7331,6 +7377,11 @@ msgctxt "fieldMetadata.label"
 msgid "Group hash"
 msgstr "Guruh xeshi"
 
+#. js-lingui-id: Fy9zo0
+#: src/engine/metadata-modules/flat-view/utils/build-view-group-flat-operations-or-throw.util.ts
+msgid "groups needs a view grouped by a field (mainGroupByFieldName)"
+msgstr "guruhlar maydon bo‘yicha guruhlangan ko‘rinishni talab qiladi (mainGroupByFieldName)"
+
 #. js-lingui-id: cGqZJs
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Hand over won deals"
@@ -7607,6 +7658,11 @@ msgstr "Kiruvchi"
 msgid "Inbox is not enabled for this workspace."
 msgstr "Ushbu ish maydoni uchun Inbox yoqilmagan."
 
+#. js-lingui-id: WBGrrQ
+#: src/engine/metadata-modules/navigation-menu-item/utils/resolve-navigation-menu-item-inbox-channel-id-or-throw.util.ts
+msgid "inboxChannelId and agentChatChannelId must match."
+msgstr "inboxChannelId va agentChatChannelId mos kelishi kerak."
+
 #. js-lingui-id: iffSt5
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-channel-message-association-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -7700,6 +7756,18 @@ msgstr "Kirish tokenlari"
 msgctxt "fieldMetadata.label"
 msgid "Input Tokens"
 msgstr "Kirish tokenlari"
+
+#. js-lingui-id: Vn8I/6
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Insert"
+msgstr "Kiritish"
+
+#. js-lingui-id: R0ahHa
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.shortLabel"
+msgid "Insert"
+msgstr "Kiritish"
 
 #. js-lingui-id: 5u6qKW
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
@@ -7838,6 +7906,11 @@ msgstr "Noto‘g‘ri Captcha, iltimos, boshqa qurilmadan urinib ko‘ring"
 msgid "Invalid captcha. Please try again."
 msgstr "Noto‘g‘ri captcha. Iltimos, qayta urinib ko‘ring."
 
+#. js-lingui-id: 3w8D0Z
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-categories-flat-field-metadata.util.ts
+msgid "Invalid categories in field settings"
+msgstr "Maydon sozlamalaridagi toifalar noto‘g‘ri"
+
 #. js-lingui-id: 5CSWB5
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "Invalid classification request."
@@ -7944,11 +8017,6 @@ msgstr "Kredit miqdori noto‘g‘ri."
 #: src/engine/metadata-modules/object-metadata/object-metadata.exception.ts
 msgid "Invalid data format."
 msgstr "Noto‘g‘ri ma’lumotlar formati."
-
-#. js-lingui-id: 4EtFrA
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid day value. Should be integer greater than 1"
-msgstr "Kun qiymati yaroqsiz. 1 dan katta butun son bo‘lishi kerak"
 
 #. js-lingui-id: i++4Wk
 #: src/engine/api/rest/input-request-parsers/rest-input-request-parser.exception.ts
@@ -8155,17 +8223,6 @@ msgstr "Front komponent manbasi yaroqsiz."
 msgid "Invalid group by parameter."
 msgstr "Noto‘g‘ri group by parametri."
 
-#. js-lingui-id: MBpeQ6
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid hour value. Should be integer between 0 and 23"
-msgstr "Soat qiymati yaroqsiz. 0 dan 23 gacha bo‘lgan butun son bo‘lishi kerak"
-
-#. js-lingui-id: 9xsjn9
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid hour value. Should be integer greater than 1"
-msgstr "Soat qiymati yaroqsiz. 1 dan katta butun son bo‘lishi kerak"
-
 #. js-lingui-id: 6WLJFQ
 #: src/engine/core-modules/sso/sso.exception.ts
 msgid "Invalid identity provider type."
@@ -8179,7 +8236,7 @@ msgstr "Ilovani ro‘yxatga olish uchun kiritilgan ma’lumotlar yaroqsiz."
 #. js-lingui-id: t7SpQO
 #: src/engine/core-modules/application/application.exception.ts
 #: src/engine/core-modules/auth/auth.exception.ts
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "Invalid input provided."
 msgstr "Noto‘g‘ri kiritma berilgan."
 
@@ -8248,20 +8305,9 @@ msgstr "Xabar jildi kiritmasi noto‘g‘ri."
 msgid "Invalid messaging provider input."
 msgstr "Xabar almashish provayderi kiritmasi noto‘g‘ri."
 
-#. js-lingui-id: iBBCnf
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid minute value. Should be integer between 0 and 59"
-msgstr "Daqiqa qiymati yaroqsiz. 0 dan 59 gacha bo‘lgan butun son bo‘lishi kerak"
-
-#. js-lingui-id: hYcFSd
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid minute value. Should be integer greater than 1"
-msgstr "Daqiqa qiymati yaroqsiz. 1 dan katta butun son bo‘lishi kerak"
-
 #. js-lingui-id: dxo2BJ
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-relation-flat-field-metadata.util.ts
+#: src/engine/metadata-modules/metadata-side-effect/handlers/field-metadata/services/field-morph-relation-head-on-create-side-effect-handler.service.ts
 msgid "Invalid morph relation field"
 msgstr "Noto‘g‘ri morph munosabat maydoni"
 
@@ -8289,6 +8335,11 @@ msgstr "\"{widgetTitle}\" fields vidjeti uchun newFieldDefaultVisibility yaroqsi
 #: src/engine/metadata-modules/object-metadata/object-metadata.exception.ts
 msgid "Invalid object input."
 msgstr "Noto‘g‘ri obyekt kiritmasi."
+
+#. js-lingui-id: /uGJp3
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-on-delete.util.ts
+msgid "Invalid on delete action"
+msgstr "O‘chirishdagi amal noto‘g‘ri"
 
 #. js-lingui-id: iZZwJc
 #: src/engine/core-modules/record-export/services/record-export.workspace-service.ts
@@ -8453,11 +8504,6 @@ msgstr "Yaroqsiz qator darajasidagi ruxsat qoidasi maʼlumotlari."
 msgid "Invalid seed project configuration."
 msgstr "Boshlang‘ich loyihaning konfiguratsiyasi yaroqsiz."
 
-#. js-lingui-id: ApP70c
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid setting type provided in cron trigger"
-msgstr "Cron trigger’da ko‘rsatilgan sozlama turi yaroqsiz"
-
 #. js-lingui-id: TwpiII
 #: src/engine/metadata-modules/settings-menu-item/settings-menu-item.exception.ts
 msgid "Invalid settings menu item input."
@@ -8503,11 +8549,6 @@ msgstr "Noto‘g‘ri maqsad URL. Iltimos, yaroqli HTTP yoki HTTPS URL kiriting.
 #: src/engine/metadata-modules/timeline-activity-type/timeline-activity-type.exception.ts
 msgid "Invalid timeline activity type input."
 msgstr "Vaqt jadvali faoliyati turi uchun kiritilgan ma’lumot noto‘g‘ri."
-
-#. js-lingui-id: sHcAMD
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid trigger type for enabling workflow trigger"
-msgstr "Ish jarayoni triggerini yoqish uchun trigger turi yaroqsiz"
 
 #. js-lingui-id: spfaiG
 #: src/engine/core-modules/two-factor-authentication/two-factor-authentication.exception.ts
@@ -8801,6 +8842,12 @@ msgctxt "fieldMetadata.label"
 msgid "Is draft"
 msgstr "Qoralama"
 
+#. js-lingui-id: WfrNrG
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.label"
+msgid "Is edited"
+msgstr "Tahrirlangan"
+
 #. js-lingui-id: 9mlimr
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -8831,7 +8878,7 @@ msgid "IS_CONFIG_VARIABLES_IN_DB_ENABLED is false on your server. Please add ENT
 msgstr "Serveringizda IS_CONFIG_VARIABLES_IN_DB_ENABLED qiymati false. Iltimos, ENTERPRISE_KEY ni .env faylingizga qo‘lda qo‘shing."
 
 #. js-lingui-id: DE2In0
-#: src/engine/permissions/metadata-share/metadata-share.exception.ts
+#: src/engine/permissions/internal/metadata-share/metadata-share.exception.ts
 msgid "It can only be shared with another member or a role of this workspace."
 msgstr "Uni faqat boshqa a’zo yoki ushbu ish maydonining roli bilan ulashish mumkin."
 
@@ -9642,6 +9689,7 @@ msgid "Members of a role who receive the same evaluated grant"
 msgstr "Bir xil baholangan ruxsatni oladigan rol a’zolari"
 
 #. js-lingui-id: 3dY3eR
+#: src/engine/metadata-modules/inbox-channel/constants/inbox-channel-view-definitions.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-inbox-thread-views.util.ts
 msgctxt "view.name"
 msgid "Mentions"
@@ -10179,11 +10227,6 @@ msgstr "Migratsiyani bajarish muvaffaqiyatsiz tugadi."
 msgid "Min"
 msgstr "Min"
 
-#. js-lingui-id: G6wJK8
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Minute value cannot exceed 60. For intervals greater than 60 minutes, use the \"Hours\" trigger type or a custom cron expression"
-msgstr "Daqiqalar qiymati 60 dan oshmasligi kerak. 60 daqiqadan katta oraliqlar uchun \"Hours\" trigger turidan yoki maxsus cron ifodasidan foydalaning"
-
 #. js-lingui-id: lCnasH
 #: src/engine/workspace-cache/exceptions/workspace-cache.exception.ts
 msgid "Missing decorator configuration."
@@ -10416,7 +10459,7 @@ msgid "Needs Action"
 msgstr "Harakat talab qilinadi"
 
 #. js-lingui-id: xYrVeE
-#: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-inbox-thread-views.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/constants/inbox-thread-filtered-view-definitions.constant.ts
 msgctxt "view.name"
 msgid "Needs input"
 msgstr "Kiritish talab qilinadi"
@@ -10439,6 +10482,7 @@ msgstr "Hisobingiz uchun yangi zaxira kodlari yaratildi"
 
 #. js-lingui-id: hIQkLb
 #: src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-web-push-notification.util.ts
+#: src/engine/metadata-modules/ai/ai-history/services/inbox-thread-record-identifier.service.ts
 msgid "New chat"
 msgstr "Yangi chat"
 
@@ -10496,11 +10540,6 @@ msgstr "Tasniflash modeli sozlanmagan."
 msgid "No connected account found for id \"{connectedAccountId}\""
 msgstr "\"{connectedAccountId}\" identifikatoriga ega ulangan hisob topilmadi"
 
-#. js-lingui-id: hQQZse
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "No event name provided in database event trigger"
-msgstr "Ma’lumotlar bazasi hodisa triggerida hodisa nomi ko‘rsatilmagan"
-
 #. js-lingui-id: oRDTVp
 #: src/modules/calendar/calendar-event-creation-manager/services/calendar-event-composer.service.ts
 msgid "No Google, Microsoft or CalDAV account with calendar sync is connected in this workspace"
@@ -10510,11 +10549,6 @@ msgstr "Ushbu ish maydonida taqvim sinxronlashiga ega Google, Microsoft yoki Cal
 #: src/engine/core-modules/search/exceptions/search.exception.ts
 msgid "No identifier to search by was found."
 msgstr "Qidirish uchun identifikator topilmadi."
-
-#. js-lingui-id: 9bu19u
-#: src/modules/workflow/workflow-trigger/utils/assert-form-step-is-valid.util.ts
-msgid "No input provided in form step"
-msgstr "Forma bosqichida kiritish (input) taqdim etilmagan"
 
 #. js-lingui-id: jNd9S2
 #: src/engine/core-modules/tool/tools/email-tool/exceptions/email-tool.exception.ts
@@ -10539,9 +10573,9 @@ msgid "No outbound domain configured for {handleDomain}. Verify it under Outboun
 msgstr "{handleDomain} uchun chiquvchi domen sozlanmagan. {0} dan yuborish uchun uni Chiquvchi domenlar bo‘limida tasdiqlang."
 
 #. js-lingui-id: MWAUHo
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-cron-trigger-schedule-issues.util.ts
 msgid "No pattern provided in CUSTOM cron trigger"
-msgstr "CUSTOM cron triggerida namunasi ko‘rsatilmagan"
+msgstr ""
 
 #. js-lingui-id: 2iURlq
 #: src/engine/metadata-modules/object-permission/field-permission/field-permission.service.ts
@@ -10582,26 +10616,6 @@ msgstr "Ushbu foydalanuvchi uchun ish maydonida birorta ham rol topilmadi."
 #: src/engine/twenty-orm/exceptions/twenty-orm.exception.ts
 msgid "No role found for user."
 msgstr "Foydalanuvchi uchun hech qanday rol topilmadi."
-
-#. js-lingui-id: pOu4u/
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "No schedule provided in cron trigger"
-msgstr "Cron triggerida jadval (schedule) ko‘rsatilmagan"
-
-#. js-lingui-id: cLUBlS
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "No setting type provided in cron trigger"
-msgstr "Cron triggerida sozlama turi ko‘rsatilmagan"
-
-#. js-lingui-id: QwbSxD
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "No steps provided in workflow version"
-msgstr "Ish jarayoni versiyasida bosqichlar ko‘rsatilmagan"
-
-#. js-lingui-id: 6dP8sB
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "No trigger type provided"
-msgstr "Trigger turi ko‘rsatilmagan"
 
 #. js-lingui-id: /BipSk
 #: src/engine/permissions/utils/permission-graphql-api-exception-handler.util.ts
@@ -10646,7 +10660,7 @@ msgid "Not found"
 msgstr "Topilmadi"
 
 #. js-lingui-id: 5x1WfW
-#: src/engine/permissions/metadata-share/metadata-share.exception.ts
+#: src/engine/permissions/internal/metadata-share/metadata-share.exception.ts
 msgid "Not found."
 msgstr "Topilmadi."
 
@@ -11054,11 +11068,6 @@ msgstr "Xuddi shu universal identifikatorli obyekt allaqachon mavjud"
 msgid "ObjectMetadataId is required to create a view."
 msgstr "Ko‘rinish yaratish uchun ObjectMetadataId talab qilinadi."
 
-#. js-lingui-id: UOTni0
-#: src/engine/metadata-modules/view/tools/services/complete-view-upsert.service.ts
-msgid "ObjectMetadataId is required when creating a view"
-msgstr "Ko‘rinish yaratishda ObjectMetadataId talab qilinadi"
-
 #. js-lingui-id: rmu9zf
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Objects, fields and views adapt to the way your team works."
@@ -11124,6 +11133,11 @@ msgstr "Faqat bitta yozuvga bog‘langan maydonni o‘sha yozuv maydoni bo‘yic
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/resolve-flat-view-field-relation-scope-field-reference.util.ts
 msgid "Only a field linking to one record can use a field of that record"
 msgstr "Faqat bitta yozuvga bog‘langan maydon o‘sha yozuv maydonidan foydalanishi mumkin"
+
+#. js-lingui-id: S/A6ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
+msgid "Only a relation field can be filtered by a field of the related records"
+msgstr "Faqat bog‘lanish maydoni bog‘langan yozuvlar maydoni bo‘yicha filtrlanishi mumkin"
 
 #. js-lingui-id: vyABRy
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-target-object.util.ts
@@ -11231,7 +11245,7 @@ msgid "Only one full-height widget is allowed per tab"
 msgstr "Har bir varaq uchun faqat bitta to‘liq balandlikdagi vidjetga ruxsat beriladi"
 
 #. js-lingui-id: 6Uqlvg
-#: src/engine/permissions/metadata-share/metadata-share.exception.ts
+#: src/engine/permissions/internal/metadata-share/metadata-share.exception.ts
 msgid "Only private items can be shared."
 msgstr "Faqat shaxsiy elementlarni ulashish mumkin."
 
@@ -11277,6 +11291,7 @@ msgid "Only the workspace member who created this workflow can delete it"
 msgstr "Bu ish jarayonini faqat uni yaratgan ish maydoni a'zosi o‘chirishi mumkin"
 
 #. js-lingui-id: /Ybnwz
+#: src/engine/metadata-modules/inbox-channel/constants/inbox-channel-view-definitions.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-inbox-thread-views.util.ts
 msgctxt "view.name"
 msgid "Open"
@@ -12766,6 +12781,11 @@ msgctxt "fieldMetadata.description"
 msgid "Recording summary"
 msgstr "Yozuvning qisqacha mazmuni"
 
+#. js-lingui-id: u6R571
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
+msgid "Records cannot be filtered by a deactivated field"
+msgstr "Yozuvlarni faolsizlantirilgan maydon bo‘yicha filtrlab bo‘lmaydi"
+
 #. js-lingui-id: vyBbUK
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-sort-relation-target.util.ts
 msgid "Records cannot be sorted by a deactivated field"
@@ -13064,6 +13084,11 @@ msgstr "Bog‘lanish doirasi chegarasi 1 va {QUERY_MAX_RECORDS_FROM_RELATION} or
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope-sort.util.ts
 msgid "Relation scope sort has an invalid direction"
 msgstr "Bog‘lanish doirasini saralashda noto‘g‘ri yo‘nalish mavjud"
+
+#. js-lingui-id: PwYm9H
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-settings-update.util.ts
+msgid "Relation settings must include the relation type"
+msgstr "Aloqa sozlamalari aloqa turini o‘z ichiga olishi kerak"
 
 #. js-lingui-id: naAbIC
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-relation-flat-field-metadata.util.ts
@@ -14362,6 +14387,7 @@ msgid "Snooze time must be in the future."
 msgstr "Keyinga qoldirish vaqti kelajakda bo‘lishi kerak."
 
 #. js-lingui-id: dVYfIF
+#: src/engine/metadata-modules/inbox-channel/constants/inbox-channel-view-definitions.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-inbox-thread-views.util.ts
 msgctxt "view.name"
 msgid "Snoozed"
@@ -14757,6 +14783,12 @@ msgstr "Toʻxtatilgan"
 msgctxt "fieldMetadata.label"
 msgid "Stopping"
 msgstr "Toʻxtatilmoqda"
+
+#. js-lingui-id: inUB1y
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.shortLabel"
+msgid "Style"
+msgstr "Uslub"
 
 #. js-lingui-id: An2IAh
 #: src/engine/core-modules/workspace/workspace.exception.ts
@@ -15581,9 +15613,15 @@ msgstr "\"{field}\" maydonini yangilab bo‘lmaydi. Iltimos, ish maydoni adminis
 msgid "The field configured for this widget could not be found."
 msgstr "Ushbu vidjet uchun sozlangan maydon topilmadi."
 
+#. js-lingui-id: YUJSyF
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
+msgid "The field must belong to the object of the view"
+msgstr "Maydon ko‘rinish obyektiga tegishli bo‘lishi kerak"
+
 #. js-lingui-id: 0J6BFZ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/resolve-flat-view-field-relation-scope-field-reference.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-sort-relation-target.util.ts
 msgid "The field must belong to the related object"
 msgstr "Maydon bog‘liq obyektga tegishli bo‘lishi kerak"
@@ -15623,6 +15661,11 @@ msgstr "Fayl bo‘sh yoki ruxsat etilgan maksimal hajmdan oshib ketgan."
 #: src/engine/core-modules/file/files-field/services/files-field.service.ts
 msgid "The file upload has not been completed. Please retry the upload."
 msgstr "Faylni yuklash yakunlanmadi. Iltimos, qayta yuklab ko‘ring."
+
+#. js-lingui-id: s+0yXb
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
+msgid "The filtered field must belong to the view object"
+msgstr "Filtrlanadigan maydon ko‘rinish obyektiga tegishli bo‘lishi kerak"
 
 #. js-lingui-id: 2T6q1O
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
@@ -15911,12 +15954,14 @@ msgstr "Bog‘liq yozuv maydoni ushbu jamlash amalini qo‘llab-quvvatlamaydi"
 
 #. js-lingui-id: X5MbyB
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-sort-relation-target.util.ts
 msgid "The related record field must be active"
 msgstr "Bog‘liq yozuv maydoni faol bo‘lishi kerak"
 
 #. js-lingui-id: pm7NPy
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-sort-relation-target.util.ts
 msgid "The related record field must belong to the relation target object"
 msgstr "Bog‘liq yozuv maydoni munosabat maqsad obyektiga tegishli bo‘lishi kerak"
@@ -16068,6 +16113,11 @@ msgstr "Vaqt jadvali faoliyati turini qayta belgilash ushbu hodisaga mos kelmayd
 msgid "The trigger fields used by this timeline activity type are not available"
 msgstr "Ushbu vaqt jadvali faoliyati turi foydalanadigan trigger maydonlari mavjud emas"
 
+#. js-lingui-id: kgwfBL
+#: src/engine/metadata-modules/flat-role/utils/get-inbox-channel-access-from-role-input-or-throw.util.ts
+msgid "The two settings for access to all inbox channels must agree."
+msgstr "Barcha kiruvchi qutilar kanallariga kirish uchun ikkita sozlama bir-biriga mos bo‘lishi kerak."
+
 #. js-lingui-id: J1prza
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -16179,12 +16229,12 @@ msgid "The workspace member who last updated the record"
 msgstr "Yozuvni oxirgi bo‘lib yangilagan ish maydoni aʼzosi"
 
 #. js-lingui-id: lRojhv
-#: src/engine/permissions/record-share/services/record-share-principal.service.ts
+#: src/engine/permissions/internal/record-share/services/record-share-principal.service.ts
 msgid "Their role cannot access these records, and this object is only shared with roles that can."
 msgstr "Ularning roli ushbu yozuvlarga kira olmaydi va bu obyekt faqat kira oladigan rollar bilan ulashiladi."
 
 #. js-lingui-id: qX/4Ez
-#: src/engine/permissions/record-share/services/record-share-principal.service.ts
+#: src/engine/permissions/internal/record-share/services/record-share-principal.service.ts
 msgid "Their role cannot see this record, and this object is only shared with people who can."
 msgstr "Ularning roli ushbu yozuvni ko‘ra olmaydi va bu obyekt faqat ko‘ra oladigan odamlar bilan ulashiladi."
 
@@ -16355,6 +16405,11 @@ msgstr "Ushbu ilova yangilanmoqda. Uni o‘rnatishdan oldin jarayon tugashini ku
 msgid "This application is being upgraded. Please wait for it to finish before uninstalling it."
 msgstr "Ushbu ilova yangilanmoqda. Uni o‘chirib tashlashdan oldin jarayon tugashini kuting."
 
+#. js-lingui-id: +4NsfJ
+#: src/engine/core-modules/auth/services/auth.service.ts
+msgid "This application is not installed in this workspace. Ask an admin to install it first."
+msgstr "Bu ilova ushbu ish maydonida o‘rnatilmagan. Avval uni o‘rnatishini administratordan so‘rang."
+
 #. js-lingui-id: J6svMA
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-application-variable-scope.util.ts
 msgid "This application variable scope is not supported."
@@ -16425,11 +16480,6 @@ msgstr "Ushbu kampaniya ro‘yxati chiqindilar qutisida. Uni tiklang yoki Kimga 
 #: src/engine/core-modules/billing/billing.exception.ts
 msgid "This change would bill more members than the hard seat cap allows."
 msgstr "Bu o‘zgarish qat’iy o‘rinlar limiti ruxsat berganidan ko‘proq a’zoni hisob-kitobga kiritadi."
-
-#. js-lingui-id: ++V0t/
-#: src/engine/core-modules/workflow/services/core-workflow-version-write.service.ts
-msgid "This change would corrupt the workflow, it was not saved"
-msgstr "Bu o‘zgarish ish jarayonini buzadi, shu sababli u saqlanmadi"
 
 #. js-lingui-id: ThXjDv
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
@@ -16561,6 +16611,11 @@ msgstr "Ushbu qoralama yangilanmoqda. Qayta urinib ko‘ring."
 #: src/engine/metadata-modules/ai/ai-front-component/utils/get-accessible-front-component-draft-or-throw.util.ts
 msgid "This draft was superseded, saved or belongs to another chat. Start a new draft."
 msgstr "Bu qoralama almashtirildi, saqlandi yoki boshqa chatga tegishli. Yangi qoralama boshlang."
+
+#. js-lingui-id: saW355
+#: src/engine/core-modules/email/resolvers/email-document.resolver.ts
+msgid "This email can't be previewed."
+msgstr "Bu e-pochtani oldindan ko‘rib bo‘lmaydi."
 
 #. js-lingui-id: NcQ6eO
 #: src/engine/core-modules/user/user.exception.ts
@@ -16774,6 +16829,11 @@ msgstr "Bu MCP serveri ushbu ish jarayoni uchun mavjud emas."
 msgid "This member can't reply in this chat, so it can't be assigned to them."
 msgstr "Bu a’zo ushbu chatda javob bera olmaydi, shuning uchun uni unga biriktirib bo‘lmaydi."
 
+#. js-lingui-id: rC5w+o
+#: src/engine/core-modules/user-workspace/services/user-workspace-successor.service.ts
+msgid "This member cannot be removed: no admin is left to take over their connected accounts, private views and workflows."
+msgstr "Bu a’zoni o‘chirib bo‘lmaydi: uning ulangan hisoblari, shaxsiy ko‘rinishlari va ish jarayonlarini qabul qilib oladigan administrator qolmagan."
+
 #. js-lingui-id: fbSots
 #: src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-recovery.service.ts
 msgid "This member hasn't set up two-factor authentication, so there is nothing to recover."
@@ -16875,7 +16935,7 @@ msgid "This operation is not supported."
 msgstr "Ushbu operatsiya qo‘llab-quvvatlanmaydi."
 
 #. js-lingui-id: fxy039
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "This operation references a record that does not exist or cannot be modified due to existing relationships."
 msgstr "Ushbu amal mavjud bo‘lmagan yoki mavjud munosabatlar tufayli o‘zgartirib bo‘lmaydigan yozuvga murojaat qiladi."
 
@@ -16931,12 +16991,12 @@ msgid "This public domain is already registered."
 msgstr "Ushbu ommaviy domen allaqachon ro‘yxatdan o‘tgan."
 
 #. js-lingui-id: TjUnO1
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "This record already exists. Please check your data and try again."
 msgstr "Bu yozuv allaqachon mavjud. Iltimos, ma’lumotlaringizni tekshiring va qayta urinib ko‘ring."
 
 #. js-lingui-id: BQ4MUY
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "This record cannot be deleted because it is still referenced by other records."
 msgstr "Ushbu yozuvni o‘chirib bo‘lmaydi, chunki u hanuz boshqa yozuvlar tomonidan ishlatilmoqda."
 
@@ -17810,11 +17870,6 @@ msgctxt "fieldMetadata.label"
 msgid "Type"
 msgstr "Turi"
 
-#. js-lingui-id: Qx95XY
-#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-metadata.util.ts
-msgid "Udpated field is not a morph relation or a relation"
-msgstr "Yangilangan maydon morph munosabat yoki oddiy munosabat emas"
-
 #. js-lingui-id: y1AZAF
 #: src/database/commands/agent-history/agent-history-migration-state.exception.ts
 #: src/engine/metadata-modules/ai/ai-history/exceptions/agent-history-storage.exception.ts
@@ -17825,6 +17880,12 @@ msgstr "AI tarixiga kirib bo‘lmadi. Iltimos, qayta urinib ko‘ring."
 #: src/engine/core-modules/application/application.exception.ts
 msgid "Unable to retrieve the application package."
 msgstr "Ilova paketini olib bo‘lmadi."
+
+#. js-lingui-id: vHiFP/
+#: src/engine/workspace-manager/twenty-standard-application/constants/inbox-thread-filtered-view-definitions.constant.ts
+msgctxt "view.name"
+msgid "Unassigned"
+msgstr "Tayinlanmagan"
 
 #. js-lingui-id: ysWwLd
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
@@ -18125,6 +18186,11 @@ msgstr "Yangilangan vaqt"
 msgctxt "fieldMetadata.label"
 msgid "Updated by"
 msgstr "Kim tomonidan yangilangan"
+
+#. js-lingui-id: P2pWsr
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-metadata.util.ts
+msgid "Updated field is not a morph relation or a relation"
+msgstr "Yangilangan maydon morph munosabat yoki oddiy munosabat emas"
 
 #. js-lingui-id: r5C2wB
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-metadata-validator.service.ts
@@ -18435,13 +18501,13 @@ msgstr "Tekshirish qoidalari Organization rejasini talab qiladi."
 
 #. js-lingui-id: sFN4Dx
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-invalid-view-filter-value-error.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-invalid-view-filter-value-error-from-issue.util.ts
 msgid "Value \"{stringifiedValue}\" is not valid for operand \"{operand}\" on field type \"{filterType}\"."
 msgstr "\"{stringifiedValue}\" qiymati \"{filterType}\" turidagi maydonda \"{operand}\" operand uchun yaroqsiz."
 
 #. js-lingui-id: ccqQWi
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-invalid-view-filter-value-error.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-invalid-view-filter-value-error-from-issue.util.ts
 msgid "Value \"{stringifiedValue}\" is not valid for operand \"{operand}\" on field type \"{filterType}\". {hint}"
 msgstr "\"{stringifiedValue}\" qiymati \"{filterType}\" turidagi maydonda \"{operand}\" operand uchun yaroqsiz. {hint}"
 
@@ -18690,6 +18756,11 @@ msgstr "Yangilash uchun ko‘rinish filtri topilmadi"
 msgid "View filter with this universal identifier already exists"
 msgstr "Ushbu universal identifikatorli ko‘rinish filtri allaqachon mavjud"
 
+#. js-lingui-id: 9/YdJt
+#: src/engine/metadata-modules/flat-view/utils/build-view-group-flat-operations-or-throw.util.ts
+msgid "View group \"{unknownFieldValue}\" does not exist. Available values: {availableFieldValueList}"
+msgstr "\"{unknownFieldValue}\" ko‘rinish guruhi mavjud emas. Mavjud qiymatlar: {availableFieldValueList}"
+
 #. js-lingui-id: MGbEFN
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-group-validator.service.ts
 msgid "View group metadata already exists"
@@ -18907,10 +18978,10 @@ msgctxt "fieldMetadata.label"
 msgid "Voicemail"
 msgstr "Ovozli pochta"
 
-#. js-lingui-id: 4KUXUa
-#: src/modules/workflow/workflow-trigger/utils/assert-wait-for-event-step-is-valid.util.ts
-msgid "Wait for event step must have a valid event"
-msgstr "Hodisani kutish qadami yaroqli hodisaga ega bo‘lishi kerak"
+#. js-lingui-id: ic7qg5
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-wait-for-event-name-issues.util.ts
+msgid "Wait for event step \"{stepLabel}\" must have a valid event"
+msgstr ""
 
 #. js-lingui-id: vuzFx0
 #: src/engine/metadata-modules/timeline-activity-type/constants/standard-timeline-activity-type-definitions.constant.ts
@@ -18953,8 +19024,8 @@ msgid "Watched fields only apply to \"updated\" and \"upserted\" database event 
 msgstr "Kuzatiladigan maydonlar faqat \"updated\" va \"upserted\" ma’lumotlar bazasi hodisasi triggerlariga tegishli"
 
 #. js-lingui-id: xvV2NJ
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "We are experiencing a temporary issue with our database. Please try again later."
 msgstr "Ma’lumotlar bazamizda vaqtinchalik muammo yuz bermoqda. Iltimos, birozdan so‘ng yana urinib ko‘ring."
 
@@ -19212,6 +19283,12 @@ msgstr "Qo‘ng‘iroq qabul qilinganmi yoki amalga oshirilganmi"
 msgctxt "fieldMetadata.description"
 msgid "Whether the handle is blocked for a single workspace member or for the whole workspace"
 msgstr "Handle bitta ish joyi a’zosi yoki butun ish joyi uchun bloklanganligini bildiradi"
+
+#. js-lingui-id: PlqYdh
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.description"
+msgid "Whether the sender edited this message after sending it"
+msgstr "Jo‘natuvchi bu xabarni yuborgandan keyin tahrirlaganmi"
 
 #. js-lingui-id: zsdmbN
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
@@ -19498,11 +19575,6 @@ msgstr "Ish jarayoni versiyasi allaqachon mavjud"
 msgid "Workflow version changed, please reload and retry"
 msgstr "Ish jarayoni versiyasi o‘zgardi, qayta yuklang va qayta urinib ko‘ring"
 
-#. js-lingui-id: k4DPlQ
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Workflow version does not contain trigger"
-msgstr "Ish jarayoni versiyasida trigger yo‘q"
-
 #. js-lingui-id: my+JB0
 #: src/engine/core-modules/workflow/services/core-workflow-version-write.service.ts
 msgid "Workflow version is not a draft"
@@ -19514,6 +19586,7 @@ msgid "Workflow version is not correctly linked to its workflow"
 msgstr "Ish jarayoni versiyasi o‘z ish jarayoniga to‘g‘ri bog‘lanmagan"
 
 #. js-lingui-id: S+fmLx
+#: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
 #: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
 msgid "Workflow version is not correctly linked, please retry later"
 msgstr "Ish jarayoni versiyasi to‘g‘ri bog‘lanmagan, keyinroq qayta urinib ko‘ring"
@@ -20225,6 +20298,11 @@ msgstr "Blok ro‘yxatini boshqarish uchun siz autentifikatsiyadan o‘tgan bo�
 #: src/engine/guards/utils/get-request-or-throw-when-unauthenticated.util.ts
 msgid "You must be authenticated to perform this action."
 msgstr "Bu amalni bajarish uchun siz autentifikatsiyadan o‘tgan bo‘lishingiz kerak."
+
+#. js-lingui-id: LhO0Lj
+#: src/engine/core-modules/user/services/user.service.ts
+msgid "Your account belongs to other workspaces. Leave this workspace instead, or sign in with another method to delete your account."
+msgstr "Hisobingiz boshqa ish joylariga tegishli. Buning o‘rniga bu ish joyini tark eting yoki hisobingizni o‘chirish uchun boshqa usul bilan kiring."
 
 #. js-lingui-id: nIaLfQ
 #: src/engine/core-modules/usage-limit/utils/build-quota-exhausted-exception.util.ts

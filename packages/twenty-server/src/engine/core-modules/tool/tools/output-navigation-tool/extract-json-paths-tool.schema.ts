@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { EXTRACT_JSON_PATHS_MAX_PATH_LENGTH } from 'src/engine/core-modules/tool/tools/output-navigation-tool/constants/extract-json-paths-max-path-length.constant';
 
-export const ExtractJsonPathsInputZodSchema = z.object({
+export const ExtractJsonPathsInputZodSchema = z.strictObject({
   fileId: z
     .string()
     .describe(

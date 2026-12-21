@@ -1,4 +1,4 @@
-import { DASHBOARD_FILTER_TYPE_ICONS } from '@/page-layout/dashboard-filters/constants/DashboardFilterTypeIcons';
+import { getDashboardFilterIcon } from '@/page-layout/dashboard-filters/utils/getDashboardFilterIcon';
 import { useOpenDashboardFilterSettings } from '@/page-layout/dashboard-filters/hooks/useOpenDashboardFilterSettings';
 import { useIsPageLayoutInEditMode } from '@/page-layout/hooks/useIsPageLayoutInEditMode';
 import { SIDE_PANEL_CLICK_OUTSIDE_ID } from '@/side-panel/constants/SidePanelClickOutsideId';
@@ -33,9 +33,7 @@ export const DashboardFilterChipDropdown = ({
   const isPageLayoutInEditMode = useIsPageLayoutInEditMode();
   const { openDashboardFilterSettings } = useOpenDashboardFilterSettings();
 
-  const FilterIcon = isDefined(filter.icon)
-    ? getIcon(filter.icon)
-    : DASHBOARD_FILTER_TYPE_ICONS[filter.type];
+  const FilterIcon = getDashboardFilterIcon({ filter, getIcon });
 
   const handleOpenChange = (isOpen: boolean) => {
     if (isOpen && isPageLayoutInEditMode) {

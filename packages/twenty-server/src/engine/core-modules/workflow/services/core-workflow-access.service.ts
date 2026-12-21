@@ -173,7 +173,10 @@ export class CoreWorkflowAccessService {
   }: {
     workspaceId: string;
     coreWorkflowVersionId: string;
-  }): Promise<WorkflowVersionEntity | null> {
+  }): Promise<{
+    coreWorkflowVersion: WorkflowVersionEntity;
+    coreWorkflow: WorkflowEntity | null;
+  } | null> {
     const loaded = await this.findCoreWorkflowVersionWithWorkflow({
       workspaceId,
       coreWorkflowVersionId,
@@ -190,7 +193,7 @@ export class CoreWorkflowAccessService {
       });
     }
 
-    return loaded.coreWorkflowVersion;
+    return loaded;
   }
 
   async findEditableCoreWorkflowVersionOrThrow({

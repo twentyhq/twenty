@@ -9,6 +9,9 @@ import { PageBanner } from "/snippets/page-banner.mdx"
 
 Funcțiile de logică sunt funcții TypeScript pe partea de server care rulează pe platforma Twenty. Acestea pot fi declanșate de solicitări HTTP, programări cron sau evenimente din baza de date — și pot fi, de asemenea, expuse ca instrumente pentru agenți AI.
 
+Menţineţi munca în linie scurtă şi predictibilă. Pentru editări în vrac, importuri lungi și servicii
+limitate de frecvență, vedeți [când să încărcați sau să faceți trecerea](/ro/developers/extend/apps/guides/logic-and-performance).
+
 <AccordionGroup>
 <Accordion title="defineLogicFunction" description="Definiți funcții logice și declanșatoarele acestora">
 
@@ -44,15 +47,6 @@ export default defineLogicFunction({
     httpMethod: 'POST',
     isAuthRequired: true,
   },
-  /*eventTriggerSettings: {
-    on: 'recordEvent',
-    objectUniversalIdentifier:
-      STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.person.universalIdentifier,
-    action: 'created',
-  },*/
-  /*cronTriggerSettings: {
-    pattern: '0 0 1 1 *',
-  },*/
 });
 ```
 
@@ -381,13 +375,16 @@ const handler = async (event: RoutePayload) => {
   pentru detalii despre facturare și funcționare.
 </Note>
 
-**Contractul resolver-ului.** Tipul `LogicFunctionConfig` din SDK impune acest lucru la compilare: de îndată ce setați `serverRouteTriggerSettings`, handler-ul este constrâns să returneze fie un `Response`, fie `{ workspaceId: string; targetLogicFunctionUniversalIdentifier: string; payload?: object }` (sau un `Promise` al uneia dintre acestea). Pe calea de dispecerizare, dacă aplicația nu este instalată în `workspaceId`, nu se execută nimic, iar solicitarea este confirmată cu `200` și `{ queued: false, reason: "APPLICATION_NOT_INSTALLED" }`, astfel încât furnizorul nu mai livrează din nou un eveniment pe care niciun spațiu de lucru nu îl poate procesa. Dacă aplicația este instalată acolo, dar nu are nicio funcție cu acel `targetLogicFunctionUniversalIdentifier`, solicitarea este respinsă cu `404`. Un rezultat care nu corespunde niciuneia dintre forme — inclusiv unul ale cărui identificatoare nu sunt UUID-uri — este respins cu `502`.
+\*\*Contractul de rezolvare. \* Tipul de 'LogicFunctionConfig' al SDK face acest lucru la momentul compilării: imediat ce setați `serverRouteTriggerSettings`, manipulatorul dumneavoastră este constrâns să returneze fie un `Response`, fie `{ workspaceId: șir; targetLogicFunctionUniversalIdentifier: șir; încărcătură? obiect; răspuns?: Răspuns }` (sau fie un `Promise`). Pe calea de dispecerizare, dacă aplicația nu este instalată în `workspaceId`, nu se execută nimic, iar solicitarea este confirmată cu `200` și `{ queued: false, reason: "APPLICATION_NOT_INSTALLED" }`, astfel încât furnizorul nu mai livrează din nou un eveniment pe care niciun spațiu de lucru nu îl poate procesa. Dacă aplicația este instalată acolo, dar nu are nicio funcție cu acel `targetLogicFunctionUniversalIdentifier`, solicitarea este respinsă cu `404`. Un rezultat care nu corespunde niciuneia dintre forme — inclusiv unul ale cărui identificatoare nu sunt UUID-uri — este respins cu `502`.
 
-| Câmp                                     | Tip                 | Notițe                                                                            |
-| ---------------------------------------- | ------------------- | --------------------------------------------------------------------------------- |
-| `workspaceId`                            | `șir`               | UUID-ul workspace-ului în care va rula ținta.                                     |
-| `targetLogicFunctionUniversalIdentifier` | `șir`               | `universalIdentifier` al funcției logice care trebuie invocată în acel workspace. |
-| `payload`                                | `object` (opțional) | Dacă este setat, înlocuiește corpul cererii trimis către țintă.                   |
+| Câmp                                     | Tip                   | Notițe                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| ---------------------------------------- | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `workspaceId`                            | `șir`                 | UUID-ul workspace-ului în care va rula ținta.                                                                                                                                                                                                                                                                                                                                                                                             |
+| `targetLogicFunctionUniversalIdentifier` | `șir`                 | `universalIdentifier` al funcției logice care trebuie invocată în acel workspace.                                                                                                                                                                                                                                                                                                                                                         |
+| `payload`                                | `object` (opțional)   | Dacă este setat, înlocuiește corpul cererii trimis către țintă.                                                                                                                                                                                                                                                                                                                                                                           |
+| `răspunde`                               | `Response` (opțional) | Dacă este setat, este trimis apelantului în locul lui `{ queued: true }` odată ce ținta este pusă în coadă sau în locul lui `{ queued: false }` când aplicația nu este instalată. Utilizați-l pentru furnizorii care resping un corp de confirmare pe care nu îl recunosc. Atribuiți-i o stare `2xx`: un furnizor care interpretează orice altceva ca eșec livrează din nou evenimentul, iar ținta rulează o dată pentru fiecare livrare. |
+
+`response` are nevoie de 20 2.73 sau mai târziu: un server anterior îl ignoră şi încă mai răspunde la `{ în aşteptare: adevărat }`, declară deci `"twenty": ">=2. 3.0"` în `motoarele` unei aplicații care o returnează.
 
 <Warning>
   **Verificarea semnăturii este responsabilitatea dvs. — verificați în resolver.**
@@ -451,6 +448,7 @@ Payload-ul include:
 | `workspaceId`                                    | Spațiul de lucru în care a avut loc evenimentul.                                                               |
 | `objectMetadata`                                 | Metadate pentru obiectul care s-a modificat.                                                                   |
 | `recordId`                                       | ID-ul înregistrării modificate.                                                                                |
+| `eventId`                                        | ID stabil al acestei modificări, partajat între livrări și recuperări.                                         |
 | `userId`, `userWorkspaceId`, `workspaceMemberId` | Câmpurile actorului atunci când evenimentul a fost cauzat de un utilizator al spațiului de lucru.              |
 | `properties`                                     | Datele înregistrării pentru eveniment, cu `before`, `after`, `diff` și `updatedFields` în funcție de operație. |
 
@@ -573,24 +571,27 @@ const handler = async (event: PersonDestroyedEvent) => {
 
 #### Gruparea în loturi a evenimentelor bazei de date
 
-O scriere în masă emite multe evenimente simultan: de exemplu, importarea unei cutii poștale poate actualiza mii de înregistrări într-o singură operație, iar un apel pentru fiecare înregistrare inundă coada. Setați `batchMode` pentru a le primi împreună:
+O scriere în masă poate actualiza mii de înregistrări simultan. Setați `batchMode` pentru a primi evenimente
+împreună și urmăriți câmpurile pe care le folosește gestionarul. Vezi Coada de îmbogățire
+după o editare în masă
+pentru un declanșator complet care face apeluri către un furnizor extern.
+
+Managerul primește un `DatabaseEventBatchPayload` cu aceleași metadate
+ca `DatabaseEventPayload` și un array `events` pentru modificările individuale.
 
 ```ts
-export default defineLogicFunction({
-  ...,
-  eventTriggerSettings: {
-    on: 'recordEvent',
-    objectUniversalIdentifier:
-      STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.person.universalIdentifier,
-    action: 'updated',
-    batchMode: true,
-  },
-});
-```
+import {
+  defineLogicFunction,
+  STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS,
+} from 'twenty-sdk/define';
+import type {
+  DatabaseEventBatchPayload,
+  ObjectRecordUpdateEvent,
+} from 'twenty-sdk/logic-function';
 
-Funcția de gestionare primește apoi un `DatabaseEventBatchPayload`, care conține aceleași metadate ca `DatabaseEventPayload`, dar înlocuiește câmpurile de la nivelul înregistrării cu o matrice `events`:
+const PERSON = STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.person;
 
-```ts
+type Person = { emails?: { primaryEmail?: string } };
 type PeopleUpdatedBatch = DatabaseEventBatchPayload<
   ObjectRecordUpdateEvent<Person>
 >;
@@ -602,6 +603,20 @@ const handler = async (batch: PeopleUpdatedBatch) => {
 
   return { workspaceId: batch.workspaceId, updatedEmails };
 };
+
+export default defineLogicFunction({
+  universalIdentifier: 'dea21374-eb9d-4c0a-b163-515051269ca2',
+  name: 'on-person-email-updated',
+  timeoutSeconds: 5,
+  eventTriggerSettings: {
+    on: 'recordEvent',
+    objectUniversalIdentifier: PERSON.universalIdentifier,
+    action: 'updated',
+    watchedFieldUniversalIdentifiers: [PERSON.fields.emails.universalIdentifier],
+    batchMode: true,
+  },
+  handler,
+});
 ```
 
 <Note>
@@ -807,17 +822,54 @@ export default defineLogicFunction({
 });
 ```
 
-Componenta citește apelul pe care îl afișează folosind `useToolCall()`:
+Componenta citește apelul pe care îl redă cu `useToolCall()` și răspunde la o solicitare de aprobare cu `useToolCallApproval()`:
 
 ```tsx src/front-components/invoice-preview.tsx
 import { defineFrontComponent } from 'twenty-sdk/define';
-import { useToolCall } from 'twenty-sdk/front-component';
+import { useToolCall, useToolCallApproval } from 'twenty-sdk/front-component';
+import { ApprovalCard } from 'twenty-ui/components/feedback';
+import { Button } from 'twenty-ui/primitives/input';
 
 const InvoicePreview = () => {
   const toolCall = useToolCall();
+  const { approve, reject, canAnswer, pendingDecision } = useToolCallApproval();
 
   if (toolCall === null) {
     return null;
+  }
+
+  if (
+    toolCall.status === 'approval-requested' ||
+    toolCall.status === 'approval-responded'
+  ) {
+    return (
+      <ApprovalCard
+        title="Generate invoice"
+        actions={
+          <>
+            <Button
+              size="sm"
+              disabled={!canAnswer}
+              loading={pendingDecision === 'reject'}
+              onClick={() => reject()}
+            >
+              Skip
+            </Button>
+            <Button
+              size="sm"
+              variant="solid"
+              disabled={!canAnswer}
+              loading={pendingDecision === 'approve'}
+              onClick={() => approve()}
+            >
+              Generate
+            </Button>
+          </>
+        }
+      >
+        Generate an invoice for this deal
+      </ApprovalCard>
+    );
   }
 
   if (toolCall.status !== 'output-available') {
@@ -842,7 +894,7 @@ export default defineFrontComponent({
 
 Componenta se montează imediat ce agentul a terminat transmiterea în flux a argumentelor sale, astfel încât gestionează întregul apel, nu doar rezultatul. Când apelul nu necesită aprobare, `toolCall.status` trece prin `input-available` și apoi prin `output-available`, `output-denied` sau `output-error`; `input` este ceea ce a propus agentul, iar `output` este ceea ce a returnat gestionarul tău. Afișați fiecare stare care vă interesează, deoarece rândul de pași nu mai este disponibil pentru a le acoperi.
 
-Când agentul propune un apel care așteaptă aprobarea unei persoane, componenta afișează întregul card de aprobare, inclusiv butoanele, în timp ce `toolCall.status` este `approval-requested`, apoi `approval-responded` în timp ce răspunsul este trimis. După ce persoana decide, conversația afișează decizia, argumentele și orice feedback în propriul card și nu mai redă componenta ta pentru acel apel. Folosește [`ApprovalCard`](/ro/ui/components/feedback/approval-card) pentru a te alinia cardurilor încorporate și răspunde cu `useToolCallApproval()`:
+Când agentul propune un apel care așteaptă aprobarea unei persoane, componenta afișează întregul card de aprobare, inclusiv butoanele, în timp ce `toolCall.status` este `approval-requested`, apoi `approval-responded` în timp ce răspunsul este trimis. După ce persoana decide, conversația afișează decizia, argumentele și orice feedback în propriul card și nu mai redă componenta ta pentru acel apel. Deoarece agentul poate solicita aprobarea pentru orice instrument, componenta front-end a unui instrument trebuie să redea un [`ApprovalCard`](/ro/ui/components/feedback/approval-card) și să apeleze `useToolCallApproval()` pentru a răspunde la acesta, așa cum face `InvoicePreview` mai sus. Procesul de build verifică dacă fișierele componentei le folosesc pe ambele. O componentă căreia îi lipsește oricare dintre ele primește un avertisment de build, iar aplicația nu poate fi apoi nici publicată, nici instalată din pachetul său. Pentru a rula instrumentul cu alte argumente decât cele propuse de agent, transmiteți-le către `approve`:
 
 ```tsx
 import { useToolCall, useToolCallApproval } from 'twenty-sdk/front-component';
@@ -1418,6 +1470,54 @@ Puncte cheie:
 * Folosește `universalIdentifier` al câmpului (nu ID-ul specific spațiului de lucru), astfel încât codul dvs. de încărcare funcționează în orice spațiu de lucru în care aplicația dvs. este instalată.
 * Tipul MIME este detectat din conținutul fișierului după încărcare, deci nu există nimic de declarat.
 * `url` returnat este un URL semnat pe care îl puteți folosi pentru a accesa fișierul încărcat.
+
+Pentru un fișier prea mare pentru a fi păstrat în memorie, cum ar fi o înregistrare a unui apel, transmiteți-l ca flux în schimb. Solicitați API-ului de metadate o țintă de încărcare cu mutația `createFileUpload`, trimiteți corpul cu `uploadOrThrow` din `twenty-sdk/logic-function`, apoi confirmați-l cu mutația `completeFileUpload`:
+
+```ts
+import { MetadataApiClient } from 'twenty-client-sdk/metadata';
+import { uploadOrThrow } from 'twenty-sdk/logic-function';
+
+const download = await fetch(recordingUrl);
+const sizeBytes = Number(download.headers.get('content-length') ?? Number.NaN);
+
+// The upload declares its size up front, so refuse a download of unknown length
+if (!download.ok || !download.body || !Number.isSafeInteger(sizeBytes)) {
+  throw new Error(`Cannot stream ${recordingUrl}: no body or no known length`);
+}
+
+const metadataApiClient = new MetadataApiClient({ runAs: 'application' });
+const { createFileUpload: uploadTarget } = await metadataApiClient.mutation({
+  createFileUpload: {
+    __args: {
+      filename: 'recording.mp3',
+      size: sizeBytes,
+      fileFolder: 'FilesField',
+      fieldMetadataUniversalIdentifier: 'your-file-field-universal-identifier',
+    },
+    fileId: true,
+    uploadUrl: true,
+    contentType: true,
+  },
+});
+
+if (!uploadTarget) {
+  throw new Error('createFileUpload returned no upload target');
+}
+
+await uploadOrThrow({
+  body: download.body,
+  sizeBytes,
+  uploadUrl: uploadTarget.uploadUrl,
+  contentType: uploadTarget.contentType,
+  signal: AbortSignal.timeout(100_000),
+});
+
+await metadataApiClient.mutation({
+  completeFileUpload: { __args: { fileId: uploadTarget.fileId }, id: true },
+});
+```
+
+Acesta trimite corpul prin `node:http` fără a-l stoca în tampon și lansează `UploadFailedError` (cu `statusCode`) atunci când încărcarea răspunde cu un status care nu este 2xx. Transmiteți `onProgress: (uploadedBytes) => ...` pentru a urmări încărcarea; acesta este apelat după fiecare fragment cu octeții trimiși până în acel moment.
 
 </Accordion>
 </AccordionGroup>

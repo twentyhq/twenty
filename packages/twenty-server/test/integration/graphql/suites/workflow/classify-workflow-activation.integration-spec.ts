@@ -42,7 +42,7 @@ const updateStep = (
         $input: UpdateCoreWorkflowVersionStepInput!
       ) {
         updateCoreWorkflowVersionStep(input: $input) {
-          id
+          step
         }
       }
     `,
@@ -155,7 +155,7 @@ describe('Classify step activation (e2e)', () => {
     );
 
     expect(response.body.errors).toBeDefined();
-    expect(response.body.errors[0].extensions.code).toBe('FORBIDDEN');
+    expect(response.body.errors[0].extensions.code).toBe('BAD_USER_INPUT');
     expect(response.body.errors[0].message).toContain(
       'Workflow version is malformed',
     );

@@ -18,6 +18,7 @@ import { SettingsPageLayout } from '@/settings/components/layout/SettingsPageLay
 import { FIELD_NAME_MAXIMUM_LENGTH } from '@/settings/data-model/constants/FieldNameMaximumLength';
 import { SettingsDataModelFieldApiNameForm } from '@/settings/data-model/fields/forms/components/SettingsDataModelFieldApiNameForm';
 import { SettingsDataModelFieldDescriptionForm } from '@/settings/data-model/fields/forms/components/SettingsDataModelFieldDescriptionForm';
+import { SettingsDataModelFieldFormAi } from '@/settings/data-model/fields/forms/components/SettingsDataModelFieldFormAi';
 import { SettingsDataModelFieldIconLabelForm } from '@/settings/data-model/fields/forms/components/SettingsDataModelFieldIconLabelForm';
 import { SettingsDataModelFieldFormulaSection } from '@/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSection';
 import { SettingsDataModelFieldRelationPreviewBanner } from '@/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationPreviewBanner';
@@ -67,6 +68,7 @@ import { FieldMetadataType } from '~/generated-metadata/graphql';
 import { useNavigateApp } from '~/hooks/useNavigateApp';
 import { useNavigateSettings } from '~/hooks/useNavigateSettings';
 import { getFieldMetadataItemInitialValues } from '@/settings/data-model/fields/forms/utils/getFieldMetadataItemInitialValues';
+import { SETTINGS_FIELD_FORM_DEFINITION } from '@/settings/data-model/fields/forms/constants/SettingsFieldFormDefinition';
 
 const DELETE_FIELD_MODAL_ID = 'delete-field-confirmation-modal';
 const DEACTIVATE_FIELD_MODAL_ID = 'deactivate-field-confirmation-modal';
@@ -467,6 +469,15 @@ export const SettingsObjectFieldEdit = () => {
               onSave={formConfig.handleSubmit(handleSave)}
             />
           }
+          floatingContent={
+            isFieldPropertiesReadonly ? undefined : (
+              <SettingsDataModelFieldFormAi
+                objectMetadataItem={objectMetadataItem}
+                fieldType={fieldMetadataItem.type}
+                fieldMetadataItem={fieldMetadataItem}
+              />
+            )
+          }
         >
           <SettingsPageContainer>
             {isRelationLayout ? (
@@ -533,7 +544,7 @@ export const SettingsObjectFieldEdit = () => {
             )}
             <Section.Root>
               <Section.Header
-                title={t`Description`}
+                title={t(SETTINGS_FIELD_FORM_DEFINITION.description.label)}
                 description={t`The description of this field`}
               />
               <SettingsDataModelFieldDescriptionForm

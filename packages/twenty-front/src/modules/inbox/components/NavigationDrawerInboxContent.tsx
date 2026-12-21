@@ -1,28 +1,23 @@
 import { useIsNavigationDrawerContentExpanded } from '@/ui/navigation/navigation-drawer/hooks/useIsNavigationDrawerContentExpanded';
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
+import { InboxThreadConversationType } from 'twenty-shared/ai';
 import { isNonEmptyArray } from 'twenty-shared/utils';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { AiChatSkeletonLoader } from '@/ai-chat/components/AiChatSkeletonLoader';
 import { NavigationDrawerInboxChannelsSection } from '@/inbox/components/NavigationDrawerInboxChannelsSection';
-import { NavigationDrawerInboxFavoritesSection } from '@/inbox/components/NavigationDrawerInboxFavoritesSection';
 import { NavigationDrawerInboxThreadSection } from '@/inbox/components/NavigationDrawerInboxThreadSection';
-import { NavigationDrawerInboxTriageSection } from '@/inbox/components/NavigationDrawerInboxTriageSection';
+import { NavigationDrawerPersonalInboxLink } from '@/inbox/components/NavigationDrawerPersonalInboxLink';
 import { NavigationDrawerInboxDirectMessagesSection } from '@/inbox/components/NavigationDrawerInboxDirectMessagesSection';
 import { InboxNewDirectMessageButton } from '@/inbox/components/InboxNewDirectMessageButton';
 import { INBOX_RECENT_THREADS_MAX_COUNT } from '@/inbox/constants/InboxRecentThreadsMaxCount';
 import { useAiChatThreadClick } from '@/ai-chat/threads/hooks/useAiChatThreadClick';
-import { INBOX_RECENT_THREAD_LIST_SOURCE } from '@/inbox/constants/InboxRecentThreadListSource';
 import { INBOX_RECENTS_NAVIGATION_SECTION_ID } from '@/inbox/constants/InboxRecentsNavigationSectionId';
-import { useInboxThreadList } from '@/inbox/hooks/useInboxThreadList';
-import { inboxDirectMessageSidebarItemsSelector } from '@/inbox/states/selectors/inboxDirectMessageSidebarItemsSelector';
-import { inboxDirectMessageSuggestedMembersSelector } from '@/inbox/states/selectors/inboxDirectMessageSuggestedMembersSelector';
+import { useInboxDirectMessages } from '@/inbox/hooks/useInboxDirectMessages';
+import { useRecentInboxThreads } from '@/inbox/hooks/useRecentInboxThreads';
 import { useSwitchToNewAiChat } from '@/ai-chat/composer/hooks/useSwitchToNewAiChat';
 import { useAiChatPageThreadId } from '@/ai-chat/hooks/useAiChatPageThreadId';
-import { inboxFavoriteThreadsSelector } from '@/inbox/states/selectors/inboxFavoriteThreadsSelector';
-import { filterInboxRecentThreads } from '@/inbox/utils/filterInboxRecentThreads';
-import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 
 const StyledContainer = styled.div`
   display: flex;
@@ -54,21 +49,15 @@ export const NavigationDrawerInboxContent = () => {
     shouldOpenInFullPage: true,
   });
 
-  const { threads, isLoading } = useInboxThreadList(
-    INBOX_RECENT_THREAD_LIST_SOURCE,
+  const { threads, isLoading } = useRecentInboxThreads(
+    InboxThreadConversationType.STANDARD,
   );
-  const inboxFavoriteThreads = useAtomStateValue(inboxFavoriteThreadsSelector);
-  const inboxDirectMessageSidebarItems = useAtomStateValue(
-    inboxDirectMessageSidebarItemsSelector,
-  );
-  const inboxDirectMessageSuggestedMembers = useAtomStateValue(
-    inboxDirectMessageSuggestedMembersSelector,
-  );
+  const { directMessages, suggestedMembers } = useInboxDirectMessages();
   const { switchToNewAiChat } = useSwitchToNewAiChat({
     shouldOpenInFullPage: true,
   });
 
-  if (isLoading && threads.length === 0) {
+  if (isLoading) {
     return (
       <StyledContainer>
         {isExpanded && <AiChatSkeletonLoader />}
@@ -76,28 +65,19 @@ export const NavigationDrawerInboxContent = () => {
     );
   }
 
-  const recentThreads = filterInboxRecentThreads({
-    threads,
-    favoriteThreads: inboxFavoriteThreads,
-    shouldExcludeDirectMessages: true,
-  }).slice(0, INBOX_RECENT_THREADS_MAX_COUNT);
+  const recentThreads = threads.slice(0, INBOX_RECENT_THREADS_MAX_COUNT);
 
   return (
     <StyledContainer>
       <StyledThreadList>
         <StyledSectionsContainer>
-          <NavigationDrawerInboxTriageSection />
-          <NavigationDrawerInboxFavoritesSection
-            threads={inboxFavoriteThreads}
-            currentThreadId={aiChatPageThreadId}
-            onThreadClick={handleThreadClick}
-          />
+          <NavigationDrawerPersonalInboxLink />
           <NavigationDrawerInboxChannelsSection />
-          {(isNonEmptyArray(inboxDirectMessageSidebarItems) ||
-            isNonEmptyArray(inboxDirectMessageSuggestedMembers)) && (
+          {(isNonEmptyArray(directMessages) ||
+            isNonEmptyArray(suggestedMembers)) && (
             <NavigationDrawerInboxDirectMessagesSection
-              directMessages={inboxDirectMessageSidebarItems}
-              suggestedMembers={inboxDirectMessageSuggestedMembers}
+              directMessages={directMessages}
+              suggestedMembers={suggestedMembers}
               currentThreadId={aiChatPageThreadId}
               onSelect={(threadId) => handleThreadClick({ id: threadId })}
               onSelectSuggestedMember={(workspaceMemberId) =>

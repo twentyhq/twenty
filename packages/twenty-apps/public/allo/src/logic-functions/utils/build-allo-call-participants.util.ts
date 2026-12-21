@@ -1,16 +1,8 @@
-import { isNonEmptyString } from '@sniptt/guards';
-
+import { ALLO_EXTERNAL_PARTY_ROLE_BY_CALL_DIRECTION } from 'src/constants/allo-external-party-role-by-call-direction.constant';
 import { type AlloCallCompletedEvent } from 'src/logic-functions/types/allo-call-completed-event.type';
 import { type CallParticipantRecord } from 'src/logic-functions/types/call-sync-fields.type';
 import { computeAlloRecordId } from 'src/logic-functions/utils/compute-allo-record-id.util';
-import { getPhoneDigits } from 'src/logic-functions/utils/get-phone-digits.util';
-
-// Same +digits form as the server's canonicalizePersonHandle, so handles match people
-const normalizePhoneHandle = (phoneNumber: string | null): string | null => {
-  const digits = getPhoneDigits(phoneNumber);
-
-  return isNonEmptyString(digits) ? `+${digits}` : null;
-};
+import { normalizePhoneHandle } from 'src/logic-functions/utils/normalize-phone-handle.util';
 
 export const buildAlloCallParticipants = ({
   call,
@@ -28,7 +20,8 @@ export const buildAlloCallParticipants = ({
 }): CallParticipantRecord[] => {
   const externalSide = { personId, workspaceMemberId: null };
   const teammateSide = { personId: null, workspaceMemberId };
-  const isOutbound = call.type === 'OUTBOUND';
+  const externalPartyRole =
+    ALLO_EXTERNAL_PARTY_ROLE_BY_CALL_DIRECTION[call.type];
 
   return [
     {
@@ -37,7 +30,7 @@ export const buildAlloCallParticipants = ({
       role: 'FROM',
       handle: normalizePhoneHandle(call.fromNumber),
       displayName: call.fromName,
-      ...(isOutbound ? teammateSide : externalSide),
+      ...(externalPartyRole === 'FROM' ? externalSide : teammateSide),
     },
     {
       id: computeAlloRecordId(`call-participant:${call.id}:TO`),
@@ -45,7 +38,7 @@ export const buildAlloCallParticipants = ({
       role: 'TO',
       handle: normalizePhoneHandle(call.toNumber),
       displayName: call.toName,
-      ...(isOutbound ? externalSide : teammateSide),
+      ...(externalPartyRole === 'TO' ? externalSide : teammateSide),
     },
   ];
 };

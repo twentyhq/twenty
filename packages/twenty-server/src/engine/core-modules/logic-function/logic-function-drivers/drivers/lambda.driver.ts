@@ -13,6 +13,7 @@ import {
   EGRESS_PROXY_URL_ENV_VARIABLE_NAME,
   WARM_UP_INVOKE_TIMEOUT_MS,
 } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/constants/lambda-driver.constant';
+import { type LambdaNetworkService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-network.service';
 import { LambdaAwsClientService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-aws-client.service';
 import { LambdaExecutorCodeService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-executor-code.service';
 import { LambdaExecutorConfigurationService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-executor-configuration.service';
@@ -25,8 +26,6 @@ import {
   type LambdaDriverWarmUpPayload,
   LambdaExecutionPhase,
 } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/types/lambda-driver.type';
-import { buildEgressProxyUrl } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/build-egress-proxy-url.util';
-import { importEgressProxyTokenKey } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/import-egress-proxy-token-key.util';
 import { HTTP_EGRESS_UNAVAILABLE_ERROR_CODE } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/build-http-egress-unavailable-response.util';
 import { isLambdaRequestTimeout } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/is-lambda-request-timeout.util';
 import { buildLogicFunctionTimeoutResult } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/build-logic-function-timeout-result.util';
@@ -53,7 +52,7 @@ import { getWorkflowCodeStepLogicFunctionId } from 'src/engine/core-modules/logi
 import { type LogicFunctionResourceService } from 'src/engine/core-modules/logic-function/logic-function-resource/logic-function-resource.service';
 import { type HttpEgressRequest } from 'src/engine/core-modules/tool/tools/http-tool/types/http-egress-request.type';
 import { type HttpEgressResponse } from 'src/engine/core-modules/tool/tools/http-tool/types/http-egress-response.type';
-import { HANDLER_NAME_REGEX } from 'src/engine/metadata-modules/logic-function/constants/handler.contant';
+import { HANDLER_NAME_REGEX } from 'src/engine/metadata-modules/logic-function/constants/handler.constant';
 import { LogicFunctionExecutionStatus } from 'src/engine/metadata-modules/logic-function/dtos/logic-function-execution-result.dto';
 import { LogicFunctionExecutionMode } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
 import {
@@ -80,20 +79,11 @@ export class LambdaDriver implements LogicFunctionDriver {
   private readonly layerManager: LambdaLayerManagerService;
   private readonly executorManager: LambdaExecutorManagerService;
   private readonly logicFunctionResourceService: LogicFunctionResourceService;
-  private readonly egressProxyConfig:
-    | { url: string; tokenPrivateKey: Promise<CryptoKey> }
-    | undefined;
+  private readonly lambdaNetworkService: LambdaNetworkService;
 
   constructor(options: LambdaDriverOptions) {
     this.logicFunctionResourceService = options.logicFunctionResourceService;
-    this.egressProxyConfig = isDefined(options.egressProxyConfig)
-      ? {
-          url: options.egressProxyConfig.url,
-          tokenPrivateKey: this.importEgressProxyTokenPrivateKey(
-            options.egressProxyConfig.tokenPrivateKey,
-          ),
-        }
-      : undefined;
+    this.lambdaNetworkService = options.lambdaNetworkService;
     this.awsClient = new LambdaAwsClientService(options);
     this.toolFunctions = new LambdaToolFunctionsService(
       options,
@@ -117,7 +107,7 @@ export class LambdaDriver implements LogicFunctionDriver {
       new LambdaExecutorConfigurationService(
         this.awsClient,
         this.layerManager,
-        options.vpcConfig,
+        options.lambdaNetworkService.getVpcConfig(),
       ),
       new LambdaExecutorCodeService(
         this.awsClient,
@@ -181,7 +171,10 @@ export class LambdaDriver implements LogicFunctionDriver {
   }
 
   private isEgressProxied(isEgressProxyEnabled: boolean): boolean {
-    return isEgressProxyEnabled && isDefined(this.egressProxyConfig);
+    return (
+      isEgressProxyEnabled &&
+      isDefined(this.lambdaNetworkService.getEgressProxyConfig())
+    );
   }
 
   async warmUp({
@@ -430,19 +423,6 @@ export class LambdaDriver implements LogicFunctionDriver {
     }
   }
 
-  private importEgressProxyTokenPrivateKey(key: string): Promise<CryptoKey> {
-    const privateKey = importEgressProxyTokenKey({ key, usage: 'sign' });
-
-    privateKey.catch((error: unknown) =>
-      this.logger.error(
-        'LOGIC_FUNCTION_EGRESS_PROXY_TOKEN_PRIVATE_KEY is not a valid Ed25519 private key',
-        error,
-      ),
-    );
-
-    return privateKey;
-  }
-
   private async buildEgressProxyEnv({
     flatLogicFunction,
     proxiedOutboundHosts,
@@ -451,23 +431,20 @@ export class LambdaDriver implements LogicFunctionDriver {
     flatLogicFunction: Pick<ExecutableFlatLogicFunction, 'id' | 'workspaceId'>;
     timeoutMs: number;
   }): Promise<Record<string, string>> {
-    if (
-      !isDefined(proxiedOutboundHosts) ||
-      !isDefined(this.egressProxyConfig)
-    ) {
+    if (!isDefined(proxiedOutboundHosts)) {
       return {};
     }
 
-    return {
-      [EGRESS_PROXY_URL_ENV_VARIABLE_NAME]: await buildEgressProxyUrl({
-        egressProxyUrl: this.egressProxyConfig.url,
-        tokenPrivateKey: await this.egressProxyConfig.tokenPrivateKey,
-        workspaceId: flatLogicFunction.workspaceId,
-        logicFunctionId: flatLogicFunction.id,
-        allowedOutboundHosts: proxiedOutboundHosts,
-        timeoutMs,
-      }),
-    };
+    const egressProxyUrl = await this.lambdaNetworkService.getEgressProxyUrl({
+      workspaceId: flatLogicFunction.workspaceId,
+      logicFunctionId: flatLogicFunction.id,
+      allowedOutboundHosts: proxiedOutboundHosts,
+      timeoutMs,
+    });
+
+    return isDefined(egressProxyUrl)
+      ? { [EGRESS_PROXY_URL_ENV_VARIABLE_NAME]: egressProxyUrl }
+      : {};
   }
 
   async executeHttpRequest(

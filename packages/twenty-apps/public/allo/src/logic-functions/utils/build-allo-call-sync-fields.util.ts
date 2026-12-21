@@ -4,15 +4,10 @@ import { isDefined } from 'twenty-sdk/utils';
 import { ALLO_RESULT_TO_CALL_STATUS } from 'src/constants/allo-result-to-call-status.constant';
 import { type AlloCallCompletedEvent } from 'src/logic-functions/types/allo-call-completed-event.type';
 import {
-  type CallDirection,
   type CallStatus,
   type CallSyncFields,
 } from 'src/logic-functions/types/call-sync-fields.type';
 import { buildAlloCallTitleAndTimes } from 'src/logic-functions/utils/build-allo-call-title-and-times.util';
-
-const getCallDirection = (
-  call: Pick<AlloCallCompletedEvent, 'type'>,
-): CallDirection => (call.type === 'OUTBOUND' ? 'OUTBOUND' : 'INBOUND');
 
 const getCallStatus = (
   call: Pick<AlloCallCompletedEvent, 'result' | 'lengthInMinutes'>,
@@ -49,7 +44,7 @@ export const buildAlloCallSyncFields = ({
 
   return {
     title,
-    direction: getCallDirection(call),
+    direction: call.type,
     status: getCallStatus(call),
     startedAt,
     endedAt,

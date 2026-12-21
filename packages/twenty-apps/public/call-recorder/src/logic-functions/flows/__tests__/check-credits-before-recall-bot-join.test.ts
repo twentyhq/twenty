@@ -6,6 +6,7 @@ import { checkCreditsBeforeRecallBotJoin } from 'src/logic-functions/flows/check
 const getCreditAvailabilityMock = vi.hoisted(() => vi.fn());
 
 vi.mock('twenty-sdk/billing', () => ({
+  getBillingSubscription: async () => null,
   getCreditAvailability: getCreditAvailabilityMock,
 }));
 

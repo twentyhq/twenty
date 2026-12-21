@@ -1,8 +1,7 @@
-import { isNonEmptyString, isString, isUndefined } from '@sniptt/guards';
+import { isNonEmptyString } from '@sniptt/guards';
 import {
   type SettingsFormAiEditableField,
   type SettingsFormAiForm,
-  type SettingsFormAiValue,
 } from 'twenty-shared/ai';
 import { isNonEmptyArray } from 'twenty-shared/utils';
 import { z } from 'zod';
@@ -12,8 +11,9 @@ import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.
 const TYPE_DESCRIPTIONS: Partial<
   Record<SettingsFormAiEditableField['type'], string>
 > = {
-  ICON: ' A Tabler icon name, PascalCase with the Icon prefix, such as IconBuildingSkyscraper. Whenever you fill or rename the form, also set one that matches what it describes.',
+  ICON: ' A Tabler icon name, PascalCase with the Icon prefix, such as IconBuildingSkyscraper.',
   LIST: ' The whole list, in order: include every item to keep.',
+  MULTI_SELECT: ' The whole selection, in order: include every option to keep.',
 };
 
 const buildValueSchema = ({
@@ -27,12 +27,25 @@ const buildValueSchema = ({
 
       return isNonEmptyArray(optionValues) ? z.enum(optionValues) : z.null();
     }
+    case 'MULTI_SELECT': {
+      const optionValues = options?.map(({ value }) => value) ?? [];
+
+      return isNonEmptyArray(optionValues)
+        ? z.array(z.enum(optionValues)).max(2000)
+        : z.array(z.string()).max(0);
+    }
     case 'LIST':
       return z
         .array(
           z
             .object({
               label: z.string().trim().min(1),
+              value: z
+                .string()
+                .optional()
+                .describe(
+                  'The value of an item that already has one, to keep even when you rename it. Leave it out for a new item.',
+                ),
               ...(isNonEmptyArray(itemColors) && {
                 color: z.enum(itemColors).optional(),
               }),
@@ -57,8 +70,11 @@ const buildFieldValueSchema = ({
   'label' | 'description' | 'type' | 'isNullable' | 'options' | 'itemColors'
 >) => {
   const valueSchema = buildValueSchema({ type, options, itemColors });
-  const optionsDescription = isNonEmptyArray(options)
-    ? ` Options: ${options.map(({ value, label: optionLabel }) => `${value} (${optionLabel})`).join(', ')}.`
+  const optionsToDescribe = options?.filter(
+    (option) => option.label !== option.value,
+  );
+  const optionsDescription = isNonEmptyArray(optionsToDescribe)
+    ? ` Options: ${optionsToDescribe.map(({ value, label: optionLabel }) => `${value} (${optionLabel})`).join(', ')}.`
     : '';
   const itemColorsDescription = isNonEmptyArray(itemColors)
     ? ` Item colors: ${itemColors.join(', ')}.`
@@ -91,11 +107,9 @@ export const createUpdateFormFieldsTool = ({
     )
     .strict(),
   execute: async (
-    input: Record<string, SettingsFormAiValue | undefined>,
+    update: SettingsFormAiForm['values'],
   ): Promise<ToolOutput> => {
-    const updatedFields = editableFields.filter(
-      ({ name }) => !isUndefined(input[name]),
-    );
+    const updatedFields = editableFields.filter(({ name }) => name in update);
 
     if (!isNonEmptyArray(updatedFields)) {
       return {
@@ -105,16 +119,7 @@ export const createUpdateFormFieldsTool = ({
       };
     }
 
-    onUpdate(
-      Object.fromEntries(
-        updatedFields.map(({ name, isNullable }) => [
-          name,
-          isNullable && isString(input[name]) && !isNonEmptyString(input[name])
-            ? null
-            : (input[name] ?? null),
-        ]),
-      ),
-    );
+    onUpdate(update);
 
     return {
       success: true,

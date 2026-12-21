@@ -6,7 +6,7 @@ import { type FlatViewFieldGroup } from '@/metadata-store/types/FlatViewFieldGro
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
 import { isDefined } from 'twenty-shared/utils';
-import { v4 as uuidv4 } from 'uuid';
+import { v7 } from 'uuid';
 
 export type CloneViewResult = {
   newViewId: string;
@@ -42,12 +42,12 @@ export const useCloneViewInMetadataStore = () => {
         (group) => group.viewId === sourceViewId && group.isActive,
       );
 
-      const newViewId = uuidv4();
+      const newViewId = v7();
 
       const oldGroupIdToNewGroupId = new Map<string, string>();
 
       for (const group of sourceViewFieldGroups) {
-        oldGroupIdToNewGroupId.set(group.id, uuidv4());
+        oldGroupIdToNewGroupId.set(group.id, v7());
       }
 
       const copiedView: FlatView = {
@@ -58,14 +58,14 @@ export const useCloneViewInMetadataStore = () => {
       const copiedViewFieldGroups: FlatViewFieldGroup[] =
         sourceViewFieldGroups.map((group) => ({
           ...group,
-          id: oldGroupIdToNewGroupId.get(group.id) ?? uuidv4(),
+          id: oldGroupIdToNewGroupId.get(group.id) ?? v7(),
           viewId: newViewId,
         }));
 
       const copiedViewFields: FlatViewField[] = sourceViewFields.map(
         (field) => ({
           ...field,
-          id: uuidv4(),
+          id: v7(),
           viewId: newViewId,
           viewFieldGroupId: isDefined(field.viewFieldGroupId)
             ? (oldGroupIdToNewGroupId.get(field.viewFieldGroupId) ?? null)

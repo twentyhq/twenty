@@ -5,7 +5,7 @@ import { msg } from '@lingui/core/macro';
 import { isDefined } from 'twenty-shared/utils';
 import isEqual from 'lodash.isequal';
 import { DataSource } from 'typeorm';
-import { v4 as uuidv4 } from 'uuid';
+import { v4, v7 } from 'uuid';
 
 import {
   WorkflowVersionEntity,
@@ -27,9 +27,8 @@ import {
   WorkflowQueryValidationException,
   WorkflowQueryValidationExceptionCode,
 } from 'src/modules/workflow/common/exceptions/workflow-query-validation.exception';
-import { WorkflowMetadataReadService } from 'src/modules/workflow/common/workspace-services/workflow-metadata-read.workspace-service';
 import { WorkflowSchemaWorkspaceService } from 'src/modules/workflow/workflow-builder/workflow-schema/workflow-schema.workspace-service';
-import { assertWorkflowVersionIsNotMalformedOrThrow } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/assert-workflow-version-is-not-malformed-or-throw.util';
+import { WorkflowVersionValidationWorkspaceService } from 'src/modules/workflow/workflow-builder/workflow-validation/workflow-version-validation.workspace-service';
 import { type WorkflowAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
 import { type WorkflowTrigger } from 'src/modules/workflow/workflow-trigger/types/workflow-trigger.type';
 
@@ -53,7 +52,7 @@ export class CoreWorkflowVersionWriteService {
     private readonly applicationService: ApplicationService,
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly coreWorkflowAccessService: CoreWorkflowAccessService,
-    private readonly workflowMetadataReadService: WorkflowMetadataReadService,
+    private readonly workflowVersionValidationWorkspaceService: WorkflowVersionValidationWorkspaceService,
     private readonly postgresAdvisoryLockService: PostgresAdvisoryLockService,
     private readonly workflowSchemaWorkspaceService: WorkflowSchemaWorkspaceService,
   ) {}
@@ -139,12 +138,13 @@ export class CoreWorkflowVersionWriteService {
   }): Promise<CoreWorkflowVersionContent> {
     const versionedSteps = ensureWorkflowStepsTipTapSchemaVersion(callerSteps);
 
-    await this.assertContentIsNotMalformed({
-      workspaceId,
-      coreWorkflowVersionId,
-      trigger,
-      steps: versionedSteps,
-    });
+    await this.workflowVersionValidationWorkspaceService.assertWorkflowVersionIsNotMalformedOrThrow(
+      {
+        workspaceId,
+        trigger,
+        steps: versionedSteps,
+      },
+    );
 
     const steps =
       await this.workflowSchemaWorkspaceService.enrichStepsOutputSchema({
@@ -269,12 +269,13 @@ export class CoreWorkflowVersionWriteService {
   }): Promise<{ coreWorkflowVersionId: string }> {
     const versionedSteps = ensureWorkflowStepsTipTapSchemaVersion(callerSteps);
 
-    await this.assertContentIsNotMalformed({
-      workspaceId,
-      coreWorkflowVersionId: 'new draft',
-      trigger,
-      steps: versionedSteps,
-    });
+    await this.workflowVersionValidationWorkspaceService.assertWorkflowVersionIsNotMalformedOrThrow(
+      {
+        workspaceId,
+        trigger,
+        steps: versionedSteps,
+      },
+    );
 
     const steps =
       await this.workflowSchemaWorkspaceService.enrichStepsOutputSchema({
@@ -283,7 +284,7 @@ export class CoreWorkflowVersionWriteService {
         workspaceId,
       });
 
-    const coreWorkflowVersionId = uuidv4();
+    const coreWorkflowVersionId = v7();
 
     const { workspaceCustomFlatApplication } =
       await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
@@ -303,7 +304,7 @@ export class CoreWorkflowVersionWriteService {
           flatEntityToCreate: [
             {
               id: coreWorkflowVersionId,
-              universalIdentifier: uuidv4(),
+              universalIdentifier: v4(),
               workflowId: workspaceWorkflowId,
               coreWorkflowUniversalIdentifier,
               triggers: isDefined(trigger) ? [trigger] : null,
@@ -323,41 +324,5 @@ export class CoreWorkflowVersionWriteService {
     });
 
     return { coreWorkflowVersionId };
-  }
-
-  private async assertContentIsNotMalformed({
-    workspaceId,
-    coreWorkflowVersionId,
-    trigger,
-    steps,
-  }: {
-    workspaceId: string;
-    coreWorkflowVersionId: string;
-    trigger: WorkflowTrigger | null;
-    steps: WorkflowAction[] | null;
-  }): Promise<void> {
-    const {
-      flatObjectMetadataMaps,
-      flatFieldMetadataMaps,
-      objectIdByNameSingular,
-    } = await this.workflowMetadataReadService.getFlatEntityMaps(workspaceId);
-
-    try {
-      assertWorkflowVersionIsNotMalformedOrThrow({
-        trigger,
-        steps,
-        flatObjectMetadataMaps,
-        flatFieldMetadataMaps,
-        objectIdByNameSingular,
-      });
-    } catch (error) {
-      throw new WorkflowQueryValidationException(
-        `Refusing malformed content write on core workflow version '${coreWorkflowVersionId}': ${error instanceof Error ? error.message : String(error)}`,
-        WorkflowQueryValidationExceptionCode.FORBIDDEN,
-        {
-          userFriendlyMessage: msg`This change would corrupt the workflow, it was not saved`,
-        },
-      );
-    }
   }
 }

@@ -13,6 +13,7 @@ export const LOGIC_FUNCTION_FRAGMENT = gql`
     cronTriggerSettings
     databaseEventTriggerSettings
     httpRouteTriggerSettings
+    serverRouteTriggerSettings
     toolTriggerSettings
     workflowActionTriggerSettings
     applicationId

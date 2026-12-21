@@ -1,11 +1,11 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
-import { PROVISIONED_WORKSPACE_ACTIVATION_STATUSES } from 'twenty-shared/workspace';
 import { MoreThanOrEqual, QueryRunner, Repository } from 'typeorm';
 
 import { activationStatusIn } from 'src/database/commands/command-runners/utils/activation-status-in.util';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
+import { UPGRADABLE_WORKSPACE_ACTIVATION_STATUSES } from 'src/engine/workspace-manager/workspace-version/constants/upgradable-workspace-activation-statuses.constant';
 
 @Injectable()
 export class WorkspaceVersionService {
@@ -18,7 +18,7 @@ export class WorkspaceVersionService {
     return this.workspaceRepository.exists({
       where: {
         activationStatus: activationStatusIn(
-          PROVISIONED_WORKSPACE_ACTIVATION_STATUSES,
+          UPGRADABLE_WORKSPACE_ACTIVATION_STATUSES,
         ),
       },
     });
@@ -41,7 +41,7 @@ export class WorkspaceVersionService {
       select: ['id'],
       where: {
         activationStatus: activationStatusIn(
-          PROVISIONED_WORKSPACE_ACTIVATION_STATUSES,
+          UPGRADABLE_WORKSPACE_ACTIVATION_STATUSES,
         ),
         ...(startFromWorkspaceId
           ? { id: MoreThanOrEqual(startFromWorkspaceId) }

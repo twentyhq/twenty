@@ -134,7 +134,7 @@ describe('Application lifecycle hooks around a grant approval', () => {
   it('tells the post-install hook of an upgrade that its wider access is pending', async () => {
     await installVersionWithHooks({
       version: '2.0.0',
-      request: COMPANY_READ_REQUESTED,
+      request: { ...COMPANY_READ_REQUESTED, canAccessAllInboxChannels: true },
     });
 
     expect(executedPayloads()).toEqual([
@@ -180,7 +180,8 @@ describe('Application lifecycle hooks around a grant approval', () => {
           },
           canUpdateAllSettings: false,
           canAccessAllTools: false,
-          canAccessAllAgentChatChannels: false,
+          canAccessAllInboxChannels: true,
+          canAccessAllAgentChatChannels: true,
           permissionFlagUniversalIdentifiers: [],
         },
       },
@@ -190,7 +191,10 @@ describe('Application lifecycle hooks around a grant approval', () => {
   it('tells the post-install hook of an upgrade with nothing pending that its access is in place', async () => {
     await installVersionWithHooks({
       version: '3.0.0',
-      request: COMPANY_READ_REQUESTED,
+      request: {
+        ...COMPANY_READ_REQUESTED,
+        canAccessAllAgentChatChannels: true,
+      },
     });
 
     expect(executedPayloads()).toEqual([

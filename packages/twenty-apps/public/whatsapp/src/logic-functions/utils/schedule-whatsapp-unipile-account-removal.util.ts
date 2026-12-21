@@ -1,3 +1,4 @@
+import { isNonEmptyString } from '@sniptt/guards';
 import { enqueueJobs } from 'twenty-sdk/logic-function';
 
 import { WHATSAPP_REMOVE_UNIPILE_ACCOUNT_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
@@ -5,6 +6,8 @@ import { type WhatsappRemoveUnipileAccountJobPayload } from 'src/logic-functions
 
 export const scheduleWhatsappUnipileAccountRemoval = async ({
   unipileAccountId,
+  connectedAccountId,
+  disconnectedAt,
   attempt = 0,
   delayMs,
 }: WhatsappRemoveUnipileAccountJobPayload & {
@@ -15,8 +18,21 @@ export const scheduleWhatsappUnipileAccountRemoval = async ({
       WHATSAPP_REMOVE_UNIPILE_ACCOUNT_UNIVERSAL_IDENTIFIER,
     jobs: [
       {
-        jobId: `whatsapp-remove-unipile-account-${unipileAccountId}-${attempt}`,
-        payload: { unipileAccountId, attempt },
+        // Finished jobs keep their id for a while, so each disconnect gets its own
+        jobId: [
+          'whatsapp-remove-unipile-account',
+          unipileAccountId,
+          ...(isNonEmptyString(disconnectedAt)
+            ? [Date.parse(disconnectedAt)]
+            : []),
+          attempt,
+        ].join('-'),
+        payload: {
+          unipileAccountId,
+          connectedAccountId,
+          disconnectedAt,
+          attempt,
+        },
       },
     ],
     delayMs,

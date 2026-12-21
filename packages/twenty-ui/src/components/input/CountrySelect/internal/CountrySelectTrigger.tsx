@@ -129,7 +129,10 @@ export const CountrySelectTrigger = ({
             <span className={selectStyles.value} id={selectedValueId}>
               <OverflowingTextWithTooltip text={selectedLabel} />
             </span>
-            <span className={selectStyles.icon} aria-hidden="true">
+            <span
+              className={clsx(selectStyles.icon, selectStyles.chevron)}
+              aria-hidden="true"
+            >
               <IconChevronDown />
             </span>
           </>

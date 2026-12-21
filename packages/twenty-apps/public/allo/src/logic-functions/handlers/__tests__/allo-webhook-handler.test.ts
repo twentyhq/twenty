@@ -416,6 +416,18 @@ describe('alloWebhookHandler', () => {
     ).resolves.toEqual({ success: false, error: 'Invalid Allo webhook event' });
   });
 
+  it.each([
+    ['without a call type', { type: null }],
+    ['with an unknown call type', { type: 'INTERNAL' }],
+  ])('should refuse a call.completed event %s', async (_case, data) => {
+    const rawBody = buildCallCompletedBody(data);
+
+    await expect(
+      alloWebhookHandler(buildDelivery({ rawBody })),
+    ).resolves.toEqual({ success: false, error: 'Invalid Allo webhook event' });
+    expect(twenty.fake.list('calls')).toEqual([]);
+  });
+
   it('should save a call whose dates are not dates, without its times', async () => {
     const rawBody = buildCallCompletedBody({
       start_date: 'not a date',
@@ -492,20 +504,107 @@ describe('alloWebhookHandler', () => {
       });
     });
 
-    it('should keep an edit made before the call arrived over the AI summary', async () => {
-      await expect(
-        alloWebhookHandler(
-          buildDelivery({
-            rawBody: buildSummaryUpdatedBody({ version: 2, content: 'Edited' }),
-          }),
-        ),
-      ).resolves.toMatchObject({ summaryOutcome: 'STORED' });
+    it('should keep an edit over the AI summary when the call is delivered again', async () => {
+      await alloWebhookHandler(buildDelivery({ rawBody: RECORDED_CALL_BODY }));
+      await alloWebhookHandler(
+        buildDelivery({
+          rawBody: buildSummaryUpdatedBody({ version: 2, content: 'Edited' }),
+        }),
+      );
 
       await alloWebhookHandler(buildDelivery({ rawBody: RECORDED_CALL_BODY }));
 
       expect(twenty.fake.list('callRecordings')[0]?.summary).toMatchObject({
         markdown: 'Edited',
       });
+    });
+
+    it('should put an edit on a recording in the trash without restoring it', async () => {
+      twenty.fake.seed({
+        collection: 'callRecordings',
+        records: [{ id: CALL_RECORDING_ID, deletedAt: '2026-12-10T00:00:00Z' }],
+      });
+
+      await expect(
+        alloWebhookHandler(
+          buildDelivery({
+            rawBody: buildSummaryUpdatedBody({ version: 2, content: 'Edited' }),
+          }),
+        ),
+      ).resolves.toMatchObject({ summaryOutcome: 'UPDATED' });
+      expect(twenty.fake.list('callRecordings')).toEqual([
+        expect.objectContaining({
+          deletedAt: '2026-12-10T00:00:00Z',
+          summary: { blocknote: null, markdown: 'Edited' },
+        }),
+      ]);
+    });
+
+    it('should ignore an older edit of a recording in the trash', async () => {
+      twenty.fake.seed({
+        collection: 'callRecordings',
+        records: [
+          {
+            id: CALL_RECORDING_ID,
+            deletedAt: '2026-12-10T00:00:00Z',
+            alloSummaryVersion: 3,
+          },
+        ],
+      });
+
+      await expect(
+        alloWebhookHandler(
+          buildDelivery({
+            rawBody: buildSummaryUpdatedBody({ version: 2, content: 'Older' }),
+          }),
+        ),
+      ).resolves.toMatchObject({ summaryOutcome: 'SKIPPED_OLDER' });
+    });
+
+    it('should skip an edit of a call trashed before its recording was saved', async () => {
+      twenty.fake.seed({
+        collection: 'calls',
+        records: [
+          {
+            id: computeAlloRecordId('call:cll_1'),
+            deletedAt: '2026-12-10T00:00:00Z',
+          },
+        ],
+      });
+
+      await expect(
+        alloWebhookHandler(
+          buildDelivery({
+            rawBody: buildSummaryUpdatedBody({ version: 2, content: 'Edited' }),
+          }),
+        ),
+      ).resolves.toMatchObject({ summaryOutcome: 'SKIPPED_DELETED' });
+      expect(twenty.fake.list('callRecordings')).toEqual([]);
+    });
+
+    it('should fail an edit of a live call whose recording is not saved yet', async () => {
+      twenty.fake.seed({
+        collection: 'calls',
+        records: [{ id: computeAlloRecordId('call:cll_1') }],
+      });
+
+      await expect(
+        alloWebhookHandler(
+          buildDelivery({
+            rawBody: buildSummaryUpdatedBody({ version: 2, content: 'Edited' }),
+          }),
+        ),
+      ).rejects.toThrow('the recording of Allo call cll_1 does not exist yet');
+    });
+
+    it('should fail an edit that arrives before its call', async () => {
+      await expect(
+        alloWebhookHandler(
+          buildDelivery({
+            rawBody: buildSummaryUpdatedBody({ version: 2, content: 'Edited' }),
+          }),
+        ),
+      ).rejects.toThrow('the recording of Allo call cll_1 does not exist yet');
     });
 
     it('should refuse a summary.updated event without a version', async () => {
@@ -520,14 +619,6 @@ describe('alloWebhookHandler', () => {
         success: false,
         error: 'Invalid Allo webhook event',
       });
-    });
-
-    it('should fail a delivery when the stored summary is not one this app wrote', async () => {
-      storedValues.set('allo-summary:cll_1', 'Edited');
-
-      await expect(
-        alloWebhookHandler(buildDelivery({ rawBody: RECORDED_CALL_BODY })),
-      ).rejects.toThrow('is not a { version, content } record');
     });
   });
 
@@ -661,7 +752,7 @@ describe('alloWebhookHandler', () => {
       );
     });
 
-    it('should name the call and its recording after the linked person', async () => {
+    it('should name the call, its recording and the caller in the transcript after the linked person', async () => {
       twenty.fake.seed({
         collection: 'people',
         records: [
@@ -687,6 +778,12 @@ describe('alloWebhookHandler', () => {
       expect(twenty.fake.list('callRecordings')).toEqual([
         expect.objectContaining({ title: 'Call with Marie Curie' }),
       ]);
+      expect(twenty.fake.list('callRecordings')[0]).toMatchObject({
+        transcript: [
+          { participant: { name: 'Marie Curie' } },
+          { participant: { name: 'Acme' } },
+        ],
+      });
     });
 
     it('should ask Allo for a fresh link when the event carries none', async () => {

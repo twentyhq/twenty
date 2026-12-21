@@ -65,6 +65,7 @@ export const parseGoogleChatEvent = (
           ? undefined
           : toOptionalString(message.thread?.name),
       },
+      spaceDisplayName: toOptionalString(space.displayName),
       messageName: message.name,
       text: (message.argumentText ?? message.text ?? '').trim(),
       isDirectMessage,
@@ -79,7 +80,18 @@ export const parseGoogleChatEvent = (
       kind: 'ADDED_TO_SPACE',
       sender,
       replyTarget: { spaceName: addedToSpace.name, threadName: undefined },
+      spaceDisplayName: toOptionalString(addedToSpace.displayName),
       isDirectMessage: isDirectMessageSpace(addedToSpace),
+    };
+  }
+
+  const removedFromSpace = event?.chat?.removedFromSpacePayload?.space;
+
+  if (isNonEmptyString(removedFromSpace?.name)) {
+    return {
+      kind: 'REMOVED_FROM_SPACE',
+      sender,
+      spaceName: removedFromSpace.name,
     };
   }
 

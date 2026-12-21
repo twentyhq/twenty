@@ -7,6 +7,7 @@ import {
 } from 'src/database/commands/command-runners/workspace-iterator.service';
 import { type ParsedUpgradeCommandOptions } from 'src/database/commands/upgrade-version-command/upgrade.command';
 import { InstanceCommandRunnerService } from 'src/engine/core-modules/upgrade/services/instance-command-runner.service';
+import { UpgradeDatabaseMonitorService } from 'src/engine/core-modules/upgrade/services/upgrade-database-monitor.service';
 import {
   UpgradeMigrationService,
   WorkspaceLastAttemptedCommand,
@@ -42,6 +43,7 @@ export class UpgradeSequenceRunnerService {
     private readonly workspaceIteratorService: WorkspaceIteratorService,
     private readonly workspaceVersionService: WorkspaceVersionService,
     private readonly commandShutdownService: CommandShutdownService,
+    private readonly upgradeDatabaseMonitorService: UpgradeDatabaseMonitorService,
   ) {}
 
   async run({
@@ -423,6 +425,10 @@ export class UpgradeSequenceRunnerService {
       workspaceIds,
       dryRun: options.dryRun,
       maxWorkers: options.maxWorkers,
+      waitUntilWorkspaceCanStart: (workspace) =>
+        this.upgradeDatabaseMonitorService.waitUntilWorkspaceCanStart(
+          workspace,
+        ),
       callback: async (context) => {
         const workspaceCursor = workspaceCursors.get(context.workspaceId);
 

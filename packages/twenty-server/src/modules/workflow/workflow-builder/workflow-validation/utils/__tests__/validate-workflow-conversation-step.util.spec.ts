@@ -25,17 +25,17 @@ describe('validateWorkflowConversationStep', () => {
   it.each([undefined, { scope: 'RUN' as const }, { scope: 'STEP' as const }])(
     'accepts a conversation that needs no key: %o',
     (conversation) => {
-      expect(validateWorkflowConversationStep(buildStep(conversation))).toEqual(
-        [],
-      );
+      expect(
+        validateWorkflowConversationStep({ step: buildStep(conversation) }),
+      ).toEqual([]);
     },
   );
 
   it('accepts a shared conversation with a key', () => {
     expect(
-      validateWorkflowConversationStep(
-        buildStep({ scope: 'KEY', key: '{{trigger.object.id}}' }),
-      ),
+      validateWorkflowConversationStep({
+        step: buildStep({ scope: 'KEY', key: '{{trigger.object.id}}' }),
+      }),
     ).toEqual([]);
   });
 
@@ -43,12 +43,15 @@ describe('validateWorkflowConversationStep', () => {
     'blocks activation of a shared conversation without a key: %o',
     (key) => {
       expect(
-        validateWorkflowConversationStep(buildStep({ scope: 'KEY', key })),
+        validateWorkflowConversationStep({
+          step: buildStep({ scope: 'KEY', key }),
+        }),
       ).toEqual([
         expect.objectContaining({
-          code: 'CONVERSATION_MISSING_KEY',
+          code: 'MISSING_SETTING',
           severity: 'error',
           stepId: 'step-id',
+          path: 'settings.input.conversation.key',
         }),
       ]);
     },

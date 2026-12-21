@@ -11,8 +11,8 @@ import {
   TELEGRAM_UPDATE_HANDLER_UNIVERSAL_IDENTIFIER,
   TELEGRAM_UPDATES_RESOLVER_UNIVERSAL_IDENTIFIER,
 } from 'src/constants/universal-identifiers';
-import { TELEGRAM_NOT_CONNECTED_TEXT } from 'src/logic-functions/constants/telegram-not-connected-text';
-import { TELEGRAM_WEBHOOK_SECRET_HEADER_NAME } from 'src/logic-functions/constants/telegram-webhook-secret-header-name';
+import { TELEGRAM_NOT_CONNECTED_TEXT } from 'src/constants/telegram-bot-texts';
+import { TELEGRAM_WEBHOOK_SECRET_HEADER_NAME } from 'src/constants/telegram-bot';
 import { type TelegramUpdate } from 'src/logic-functions/types/telegram-update.type';
 import { type TelegramUpdatesDispatchPayload } from 'src/logic-functions/types/telegram-updates-dispatch-payload.type';
 import { buildTelegramCallbackQueryWebhookReply } from 'src/logic-functions/utils/build-telegram-callback-query-webhook-reply';

@@ -11,6 +11,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 export const buildChartDrilldownQueryParams = ({
   objectMetadataItem,
+  fieldMetadataItemByIdMap,
   configuration,
   dashboardRecordFilters = [],
   clickedData,
@@ -40,6 +41,7 @@ export const buildChartDrilldownQueryParams = ({
     recordFilters,
     recordFilterGroups,
     objectMetadataItem,
+    fieldMetadataItemByIdMap,
   }).forEach((value, key) => {
     drilldownQueryParams.append(key, value);
   });

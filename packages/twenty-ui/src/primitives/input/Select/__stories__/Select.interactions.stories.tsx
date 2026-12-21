@@ -101,6 +101,11 @@ export const Disabled: Story = {
   play: async ({ canvasElement, args }) => {
     const trigger = within(canvasElement).getByRole('combobox');
     await expect(trigger).toBeDisabled();
+    await expect(trigger.querySelector('svg')).toHaveStyle({
+      color: getComputedStyle(trigger)
+        .getPropertyValue('--t-font-color-extra-light')
+        .trim(),
+    });
     await userEvent.click(trigger);
     await userEvent.tab();
     await expect(trigger).not.toHaveFocus();
@@ -814,6 +819,9 @@ export const NativeCompositionAndRefs: Story = {
   play: async ({ canvasElement }) => {
     const trigger = within(canvasElement).getByRole('combobox', {
       name: 'Fruit',
+    });
+    await expect(trigger.querySelector('svg')).toHaveStyle({
+      color: getComputedStyle(trigger).color,
     });
     await expect(triggerRef.current).toBe(trigger);
     await expect(inputRef.current).toBeInstanceOf(HTMLInputElement);

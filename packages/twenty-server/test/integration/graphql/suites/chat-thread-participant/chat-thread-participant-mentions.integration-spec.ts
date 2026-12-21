@@ -21,7 +21,7 @@ import {
   addParticipants,
   runInboxAction,
   findMyParticipant,
-  setShareWithJony,
+  runWithJonyReadingEveryChat,
 } from 'test/integration/graphql/suites/chat-thread-participant/utils/chat-thread-participant-test.util';
 import { findInboxAttention } from 'test/integration/graphql/suites/chat-thread-participant/utils/inbox-attention-test.util';
 
@@ -34,43 +34,42 @@ describe('Chat thread participant mentions through the authenticated API', () =>
   // Other tests' chats may stay open for the member, so counts are compared
   // with what they were before
   it('counts the open chats the member follows, from their own rows', async () => {
-    const before = await findJonyTriageCounts();
-    const threadId = await createTestThread();
+    await runWithJonyReadingEveryChat(async () => {
+      const before = await findJonyTriageCounts();
+      const threadId = await createTestThread();
 
-    expect(await findJonyTriageCounts()).toEqual(before);
+      expect(await findJonyTriageCounts()).toEqual(before);
 
-    await setShareWithJony(threadId, true);
-    await global.testDataSource.query(
-      `UPDATE ${SCHEMA}."inboxThread" SET "pendingQuestionMessageId" = $2 WHERE id = $1`,
-      [threadId, randomUUID()],
-    );
+      await global.testDataSource.query(
+        `UPDATE ${SCHEMA}."inboxThread" SET "pendingQuestionMessageId" = $2 WHERE id = $1`,
+        [threadId, randomUUID()],
+      );
 
-    // Being able to open a chat, reading it or marking it unread does not
-    // follow it
-    expect(await findJonyTriageCounts()).toEqual(before);
+      expect(await findJonyTriageCounts()).toEqual(before);
 
-    for (const action of ['UNREAD', 'READ'] as const) {
-      await runInboxAction(action, threadId, {
+      for (const action of ['UNREAD', 'READ'] as const) {
+        await runInboxAction(action, threadId, {
+          token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
+        });
+
+        expect(await findJonyTriageCounts()).toEqual(before);
+      }
+
+      await runInboxAction('SUBSCRIBE', threadId, {
+        token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
+      });
+
+      expect(await findJonyTriageCounts()).toMatchObject({
+        openCount: before.openCount + 1,
+        needsInputCount: before.needsInputCount + 1,
+      });
+
+      await runInboxAction('ARCHIVE', threadId, {
         token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
       });
 
       expect(await findJonyTriageCounts()).toEqual(before);
-    }
-
-    await runInboxAction('SUBSCRIBE', threadId, {
-      token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
     });
-
-    expect(await findJonyTriageCounts()).toMatchObject({
-      openCount: before.openCount + 1,
-      needsInputCount: before.needsInputCount + 1,
-    });
-
-    await runInboxAction('ARCHIVE', threadId, {
-      token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
-    });
-
-    expect(await findJonyTriageCounts()).toEqual(before);
   });
 
   it('counts the open chats the member was mentioned in or assigned', async () => {

@@ -17,6 +17,7 @@ import { buildGroupByFieldObject } from '@/page-layout/widgets/graph/utils/build
 import { useAtomComponentSelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorValue';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+import { useRecordIndexScopeFilter } from '@/object-record/record-index/hooks/useRecordIndexScopeFilter';
 import { useCurrentViewPresetFilterAsRecordGqlOperationFilter } from '@/views/hooks/useCurrentViewPresetFilterAsRecordGqlOperationFilter';
 import { useQuery } from '@apollo/client/react';
 import { useMemo } from 'react';
@@ -124,6 +125,8 @@ export const useRecordIndexGroupsAggregatesGroupBy = ({
   const currentViewPresetFilterAsRecordGqlOperationFilter =
     useCurrentViewPresetFilterAsRecordGqlOperationFilter();
 
+  const scopeFilter = useRecordIndexScopeFilter();
+
   const { data, loading, error } = useQuery(groupByAggregateQuery, {
     skip:
       !isDefined(objectMetadataItem) ||
@@ -136,6 +139,7 @@ export const useRecordIndexGroupsAggregatesGroupBy = ({
         requestFilters,
         recordGroupOptionsFilter,
         currentViewPresetFilterAsRecordGqlOperationFilter,
+        scopeFilter,
       ]),
       groupBy: {
         ...groupByGqlInput,

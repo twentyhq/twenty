@@ -27,12 +27,24 @@ export class RolePermissionsService {
     private readonly principalPermissionsReadService: PrincipalPermissionsReadService,
   ) {}
 
-  public findRoleIds({
+  // Empty for the system, which acts with no role
+  async findRoleIds({
     authContext,
   }: {
     authContext: PermissionsAuthContext | undefined;
   }): Promise<string[]> {
-    return this.findPrincipalRoleIds(authContext);
+    if (!isDefined(authContext)) {
+      return [];
+    }
+
+    const principals =
+      await this.principalPermissionsReadService.resolvePermissionsPrincipals({
+        authContext,
+      });
+
+    return isDefined(principals)
+      ? getPermissionsPrincipalsRoleIds(principals)
+      : [];
   }
 
   async findUserWorkspaceRoleIdsOrThrow({
@@ -127,23 +139,5 @@ export class RolePermissionsService {
       flatWorkspaceMemberMaps,
       userWorkspaceRoleMap,
     });
-  }
-
-  // Empty for the system, which acts with no role
-  private async findPrincipalRoleIds(
-    authContext: PermissionsAuthContext | undefined,
-  ): Promise<string[]> {
-    if (!isDefined(authContext)) {
-      return [];
-    }
-
-    const principals =
-      await this.principalPermissionsReadService.resolvePermissionsPrincipals({
-        authContext,
-      });
-
-    return isDefined(principals)
-      ? getPermissionsPrincipalsRoleIds(principals)
-      : [];
   }
 }

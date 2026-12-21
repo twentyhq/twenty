@@ -2,9 +2,11 @@ import { isNonEmptyString } from '@sniptt/guards';
 import { type CoreApiClient } from 'twenty-client-sdk/core';
 import { isDefined } from 'twenty-sdk/utils';
 
-import { TELEGRAM_ASSISTANT_FAILURE_TEXT } from 'src/logic-functions/constants/telegram-assistant-failure-text';
-import { TELEGRAM_ASSISTANT_HISTORY_TURN_LIMIT } from 'src/logic-functions/constants/telegram-assistant-history-turn-limit';
-import { TELEGRAM_ASSISTANT_REQUEST_STATUS } from 'src/logic-functions/constants/telegram-assistant-request-status';
+import { TELEGRAM_ASSISTANT_FAILURE_TEXT } from 'src/constants/telegram-bot-texts';
+import {
+  TELEGRAM_ASSISTANT_HISTORY_TURN_LIMIT,
+  TELEGRAM_ASSISTANT_REQUEST_STATUS,
+} from 'src/constants/telegram-bot';
 import { type TelegramAssistantTurn } from 'src/logic-functions/types/telegram-assistant-turn.type';
 
 type TelegramAssistantHistoryNode = {

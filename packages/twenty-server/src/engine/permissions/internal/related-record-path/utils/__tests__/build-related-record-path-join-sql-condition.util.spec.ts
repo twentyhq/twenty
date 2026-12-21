@@ -5,7 +5,7 @@ import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/typ
 import { type OrmFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/orm-flat-field-metadata.type';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 import { type FlatRelatedRecordPath } from 'src/engine/metadata-modules/flat-related-record-path/types/flat-related-record-path.type';
-import { NO_ROLE_RECORDS_PERMISSIONS } from 'src/engine/permissions/constants/no-role-records-permissions.constant';
+import { NO_ROLE_RECORDS_PERMISSIONS } from 'src/engine/permissions/internal/constants/no-role-records-permissions.constant';
 import { type PermissionsMetadataMaps } from 'src/engine/permissions/internal/combine/types/permissions-access-request.type';
 import {
   type BuildEntrySQLCondition,
@@ -195,14 +195,19 @@ const buildAttachmentCondition = ({
   entryByObject: Record<string, boolean | 'owned'>;
   disabledObjectNames?: string[];
   privateObjectNames?: string[];
-}) =>
-  buildRelatedRecordPathJoinSQLCondition({
+}) => {
+  const metadataMaps = buildMetadataMaps(metadataMapsArgs);
+
+  return buildRelatedRecordPathJoinSQLCondition({
     workspaceId: WORKSPACE_ID,
     flatObjectMetadata: attachment,
     tableAlias: 'attachment',
-    metadataMaps: buildMetadataMaps(metadataMapsArgs),
+    metadataMaps,
     computedRecordPermissions: NO_ROLE_RECORDS_PERMISSIONS,
-    computeRecordPermissions: () => NO_ROLE_RECORDS_PERMISSIONS,
+    narrowPermissionsToFieldReaders: () => ({
+      metadataMaps,
+      computedRecordPermissions: NO_ROLE_RECORDS_PERMISSIONS,
+    }),
     buildEntrySQLCondition: buildEntrySQLConditionFrom(entryByObject),
     canRelatedRecordPathExtendAccessToObject: (flatObjectMetadata) =>
       !disabledObjectNames.includes(flatObjectMetadata.nameSingular),
@@ -210,6 +215,7 @@ const buildAttachmentCondition = ({
       privateObjectNames.includes(flatObjectMetadata.nameSingular),
     isUncorrelated,
   });
+};
 
 describe('buildRelatedRecordPathJoinSQLCondition', () => {
   it('returns the entry condition when no path leads to the object', () => {
@@ -401,7 +407,10 @@ describe('buildRelatedRecordPathJoinSQLCondition', () => {
         tableAlias: 'attachment',
         metadataMaps,
         computedRecordPermissions: NO_ROLE_RECORDS_PERMISSIONS,
-        computeRecordPermissions: () => NO_ROLE_RECORDS_PERMISSIONS,
+        narrowPermissionsToFieldReaders: () => ({
+          metadataMaps,
+          computedRecordPermissions: NO_ROLE_RECORDS_PERMISSIONS,
+        }),
         buildEntrySQLCondition: buildEntrySQLConditionFrom({
           company: true,
         }),
@@ -411,10 +420,13 @@ describe('buildRelatedRecordPathJoinSQLCondition', () => {
     ).toBe(false);
   });
 
-  it('builds a path source entry from permissions computed on its narrowed metadata maps', () => {
+  it('builds a path source entry from the permissions narrowed to the readers of its relation field', () => {
     const metadataMaps = buildMetadataMaps({ paths: [companyAttachmentsPath] });
-    const narrowedRecordPermissions = { ...NO_ROLE_RECORDS_PERMISSIONS };
-    const computeRecordPermissions = jest.fn(() => narrowedRecordPermissions);
+    const narrowedPermissions = {
+      metadataMaps: { ...metadataMaps },
+      computedRecordPermissions: { ...NO_ROLE_RECORDS_PERMISSIONS },
+    };
+    const narrowPermissionsToFieldReaders = jest.fn(() => narrowedPermissions);
     const buildEntrySQLCondition = jest.fn<
       ReturnType<BuildEntrySQLCondition>,
       Parameters<BuildEntrySQLCondition>
@@ -428,7 +440,7 @@ describe('buildRelatedRecordPathJoinSQLCondition', () => {
       tableAlias: 'attachment',
       metadataMaps,
       computedRecordPermissions: NO_ROLE_RECORDS_PERMISSIONS,
-      computeRecordPermissions,
+      narrowPermissionsToFieldReaders,
       buildEntrySQLCondition,
       canRelatedRecordPathExtendAccessToObject: () => true,
       arePrivateRecordsApplicable: () => false,
@@ -438,12 +450,13 @@ describe('buildRelatedRecordPathJoinSQLCondition', () => {
       .map(([entry]) => entry)
       .find(({ flatObjectMetadata }) => flatObjectMetadata === company);
 
-    expect(companyEntry?.metadataMaps).not.toBe(metadataMaps);
-    expect(computeRecordPermissions).toHaveBeenCalledWith(
-      companyEntry?.metadataMaps,
-    );
+    expect(narrowPermissionsToFieldReaders).toHaveBeenCalledWith({
+      objectMetadataId: 'company',
+      fieldMetadataId: 'companyAttachments',
+    });
+    expect(companyEntry?.metadataMaps).toBe(narrowedPermissions.metadataMaps);
     expect(companyEntry?.computedRecordPermissions).toBe(
-      narrowedRecordPermissions,
+      narrowedPermissions.computedRecordPermissions,
     );
   });
 });

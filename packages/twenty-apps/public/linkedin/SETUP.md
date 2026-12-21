@@ -14,7 +14,7 @@ LinkedIn accounts are connected through [Unipile](https://www.unipile.com) (API 
 1. In your Unipile application, create an **Account key** (API keys → Account key). A service key also works but grants more than the app needs.
 2. Add a webhook endpoint:
    - **URL**: `https://<twenty-server>/webhooks/server/<application-registration-id>/67c42401-744a-4cc6-afd8-ba9f5accded3`, where `<application-registration-id>` is the last segment of the app's page URL under **Settings → Developers → Apps → My apps** (`/settings/developers/apps/<application-registration-id>`). URLs without the registration id are deprecated and will stop resolving.
-   - **Events**: `message.new`, `message.receipt.read`, `relation.new`, `account.status.disconnected`, `account.status.errored`
+   - **Events**: `message.new`, `message.update`, `message.delete`, `message.receipt.read`, `relation.new`, `account.status.disconnected`, `account.status.errored`
    - **Accounts**: leave empty so every connected account is covered, including future ones.
 
 The WhatsApp app can share the same Unipile application: give each app its own webhook endpoint, each one ignores the events of the other provider.
@@ -25,6 +25,7 @@ The WhatsApp app can share the same Unipile application: give each app its own w
 2. Open LinkedIn under **Settings → Developers → Apps → My apps** and, in the **Config** tab, set these **Server Variables**:
    - `UNIPILE_API_KEY`: the Unipile account key
    - `UNIPILE_WEBHOOK_SECRET`: the webhook endpoint's signing secret
+   - `UNIPILE_HOSTED_AUTH_DOMAIN` (optional): a hostname verified under Unipile's Custom domains, such as `auth.example.com`, to serve the connection page instead of `auth.unipile.com`
 3. Members connect from **Settings → Apps preferences → LinkedIn**.
 
 ## How it works
@@ -38,8 +39,9 @@ The WhatsApp app can share the same Unipile application: give each app its own w
 | Connection check | `linkedin-check-connection` | Reads the Unipile account's status when a member opens their connections, and shows a banner when it is signed out or interrupted |
 | Reply | `linkedin-send-message` | Sends a reply written in Twenty to the conversation's Unipile chat; the `message.new` webhook that follows is de-duplicated on the returned message id |
 | Install, upgrade | `linkedin-post-install` | Binds channels connected before replies existed to the `linkedin-messaging` provider, and keeps connections made before 1.2.0 on **All chats**, their import policy until **Selected chats** became the default |
-| Disconnect, uninstall | `linkedin-on-disconnect`, `linkedin-uninstall` | Deletes the channel and the Unipile account, which Unipile bills per connected account |
-| Failed removal | `linkedin-remove-unipile-account` | Deletes the Unipile account of a disconnected connection when the disconnect could not, retrying for a day |
+| Disconnect, uninstall | `linkedin-on-disconnect`, `linkedin-uninstall` | Deletes the Unipile account, which Unipile bills per connected account. A disconnect keeps the channel and its messages; deleting the synced data or uninstalling deletes them |
+| Failed removal | `linkedin-remove-unipile-account` | Deletes the Unipile account of a disconnected connection when the disconnect could not, retrying for a day unless the account is connected again |
+| Person LinkedIn link | `linkedin-normalize-link-on-person-created`, `linkedin-normalize-link-on-person-updated` | Rewrites a Person **LinkedIn** link that carries a country subdomain (`fr.linkedin.com`), a query (`?originalSubdomain=fr`) or a subpage as `https://www.linkedin.com/in/<identifier>`, the form participants are stored under, so the person is matched to their messages |
 | History import | `linkedin-refresh-history-import` | Checks a running import every 10 minutes while nobody has the settings open: queues lost conversations again and records the run as finished |
 
 Unipile only exposes internal `ACo…` profile ids on messages, so the app looks up each participant's public profile URL once and caches it. LinkedIn limits profile lookups to roughly 100 a day per account.
@@ -55,7 +57,7 @@ Everything that talks to Unipile lives in `src/unipile` and depends on nothing e
 - **You can pick the conversations to import.** In **Import**, choose **Selected chats** and tick the conversations Twenty should bring in: only those are imported, new messages and history alike, whoever is in them. The list shows your 200 most recent conversations at most, and up to 200 can be selected.
 - **Contacts only and group chats start from names.** There, a participant's LinkedIn profile is first looked up only when a Person has the same first and last name, so a contact saved under another name is not recognized until their LinkedIn URL is known. Once a contact is found and contact auto-creation applies, the other participants are looked up too, so they can be created.
 - **A group conversation shows on every member.** Each message of a group is linked to all its members, so the conversation appears on the record of each of them. Members of groups imported earlier are linked the next time the history is imported.
-- **Namesakes are not guessed.** When several People share a participant's name, nobody is linked: add the LinkedIn URL to the right Person and their messages link to it.
+- **Namesakes are not guessed.** When several People share a participant's name, nobody is linked: add the LinkedIn URL to the right Person and their messages link to it. A URL with a country subdomain, a query or a subpage is rewritten as `https://www.linkedin.com/in/<identifier>` so it matches.
 - **Settings are per connection.** Import, visibility, contact auto-creation and people matching live in **Settings → Apps preferences → LinkedIn → Sync** and apply to one of your connections: with several, pick the one to configure at the top of the page.
 
 ## Workflow triggers
@@ -124,6 +126,8 @@ As with **On message received**, a workflow cannot be activated without an accou
 The input is a string with `format: 'connection'`, so the step saves the chosen Twenty connection ID in `connectedAccountId`. An unknown or inaccessible ID fails at execution; the action never falls back to another account. Opening an existing step preserves its selection.
 
 Personal accounts can only be used by a workflow running as their owner. A workflow launched manually runs as the member who launched it; from Twenty 2.72.0, one started by a record, schedule, webhook or app event trigger runs as the member who created it. The actions therefore fail in a workflow created by someone else, in one whose creator was removed, and in a workflow shipped by an app. A run without a member can only use a workspace-shared account; the app currently declares personal connections. Entering an account ID does not grant permission to use it.
+
+When **Send from** is empty and several LinkedIn accounts are available to the run, an action fails and lists them instead of picking one. As AI tools, the actions take the handle of the account to use in `senderAccount`.
 
 In **Send Message**, the recipient is a searchable dropdown too. It lists the people of the one-to-one conversations among the 100 most recent conversations of the account chosen in **Send from**, with their LinkedIn picture, and saves their profile URL. It stays empty until an account of the member configuring the step is chosen. The list is kept for five minutes per account, so a conversation started in the meantime shows up after that. For anyone else, map the field to a previous step that holds a LinkedIn profile URL or identifier. The connection request recipient stays a text input: its recipients are not contacts yet.
 

@@ -1,5 +1,5 @@
 import { trimAndRemoveDuplicatedWhitespacesFromObjectStringProperties } from 'twenty-shared/utils';
-import { v4 } from 'uuid';
+import { v4, v7 } from 'uuid';
 
 import { LogicFunctionExecutionMode } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
 import { type CreateLogicFunctionFromSourceInput } from 'src/engine/metadata-modules/logic-function/dtos/create-logic-function-from-source.input';
@@ -31,7 +31,7 @@ export const fromCreateLogicFunctionFromSourceInputToUniversalFlatLogicFunctionT
         ['name', 'description'],
       );
 
-    const id = createLogicFunctionFromSourceInput.id ?? v4();
+    const id = createLogicFunctionFromSourceInput.id ?? v7();
 
     return {
       id,

@@ -14,7 +14,7 @@ WhatsApp accounts are connected through [Unipile](https://www.unipile.com) (API 
 1. In your Unipile application, create an **Account key** (API keys → Account key). A service key also works but grants more than the app needs.
 2. Add a webhook endpoint:
    - **URL**: `https://<twenty-server>/webhooks/server/<application-registration-id>/c667f8d9-3b73-4319-b655-ccc0293631ec`, where `<application-registration-id>` is the last segment of the app's page URL under **Settings → Developers → Apps → My apps** (`/settings/developers/apps/<application-registration-id>`). URLs without the registration id are deprecated and will stop resolving.
-   - **Events**: `message.new`, `message.receipt.read`, `account.status.disconnected`, `account.status.errored`, `account.initial_sync.completed`
+   - **Events**: `message.new`, `message.update`, `message.delete`, `message.receipt.read`, `account.status.disconnected`, `account.status.errored`, `account.initial_sync.completed`
    - **Accounts**: leave empty so every connected account is covered, including future ones.
 
 The LinkedIn app can share the same Unipile application: give each app its own webhook endpoint, each one ignores the events of the other provider.
@@ -25,6 +25,7 @@ The LinkedIn app can share the same Unipile application: give each app its own w
 2. Open WhatsApp under **Settings → Developers → Apps → My apps** and, in the **Config** tab, set these **Server Variables**:
    - `UNIPILE_API_KEY`: the Unipile account key
    - `UNIPILE_WEBHOOK_SECRET`: the webhook endpoint's signing secret
+   - `UNIPILE_HOSTED_AUTH_DOMAIN` (optional): a hostname verified under Unipile's Custom domains, such as `auth.example.com`, to serve the connection page instead of `auth.unipile.com`
 3. Members connect from **Settings → Apps preferences → WhatsApp**.
 
 ## How it works
@@ -38,8 +39,8 @@ The LinkedIn app can share the same Unipile application: give each app its own w
 | Connection check | `whatsapp-check-connection` | Reads the Unipile account's status when a member opens their connections, and shows a banner when it is signed out or interrupted |
 | Reply | `whatsapp-send-message` | Sends a reply written in Twenty to the conversation's Unipile chat; the `message.new` webhook that follows is de-duplicated on the returned message id |
 | Upgrade | `whatsapp-post-install` | Keeps connections that never saved an import policy on the default they had: **All chats** before 0.2.0, **Contacts only** before 1.2.0 |
-| Disconnect, uninstall | `whatsapp-on-disconnect`, `whatsapp-uninstall` | Deletes the channel and the Unipile account, which Unipile bills per connected account |
-| Failed removal | `whatsapp-remove-unipile-account` | Deletes the Unipile account of a disconnected connection when the disconnect could not, retrying for a day |
+| Disconnect, uninstall | `whatsapp-on-disconnect`, `whatsapp-uninstall` | Deletes the Unipile account, which Unipile bills per connected account. A disconnect keeps the channel and its messages; deleting the synced data or uninstalling deletes them |
+| Failed removal | `whatsapp-remove-unipile-account` | Deletes the Unipile account of a disconnected connection when the disconnect could not, retrying for a day unless the account is connected again |
 | History import | `whatsapp-refresh-history-import` | Checks a running import every 10 minutes while nobody has the settings open: queues lost conversations again and records the run as finished |
 
 Participants are identified by their phone number, read from the `public_identifier` Unipile exposes or from a `…@s.whatsapp.net` id. Participants WhatsApp only identifies by a `…@lid` id have no known number and are left out.
@@ -112,6 +113,7 @@ As with **On message received**, a workflow cannot be activated without an accou
 **Send Message** sends text, and optionally files from its **Attachments** input (25 MB in total, like replies sent from Twenty), to a phone number, in the existing conversation with it or in a new one. **Create Group** creates a group named as given with the listed phone numbers (comma-separated, or a list), and posts the optional first message. Both take numbers in international form (`+33 6 12 34 56 78`), have a **Send from** account picker listing the WhatsApp accounts of the member configuring the step, with an **Add account** row that opens the app's preferences, and return `chatId` and `messageId`.
 
 - **They only run as the account's owner.** A workflow launched manually runs as the member who launched it; one started by a record, schedule, webhook or app trigger runs as the member who created it. The actions fail in a workflow created by someone else, in one whose creator was removed, and in a workflow shipped by an app.
+- **Several accounts need a choice.** When **Send from** is empty and several WhatsApp accounts are available to the run, an action fails and lists them instead of picking one. As AI tools, the actions take the handle of the account to use in `senderAccount`.
 - **WhatsApp watches outreach.** A recent account can be restricted after a few new conversations, and so can one sending many messages nobody answers. Space out sends and favour people who already talk with the account.
 - **Groups follow members' privacy settings.** WhatsApp can refuse to add someone who only lets their contacts add them to groups.
 
@@ -132,5 +134,5 @@ twenty app dev --create
 - **New messages do not arrive**: Unipile must have a webhook endpoint of its own for this app, pointing at `whatsapp-webhook-resolver`; the LinkedIn app's endpoint answers `Not a LinkedIn event` to WhatsApp deliveries. Check the endpoint's deliveries in the Unipile dashboard, then watch `twenty app logs --name whatsapp-handle-webhook-event`: an event that is not imported logs why.
 - **The webhook answers `No workspace claims this account`**: the account's connection hook did not finish. Disconnect and reconnect WhatsApp.
 - **Messages land on no Person**: the Person's **Phones** field must hold the participant's number with its calling code (`+33 6 12 34 56 78`).
-- **The connection fails with `exposes no WhatsApp phone number`**: Unipile returned neither a phone number nor a `…@s.whatsapp.net` id for the account; check the account in the Unipile dashboard.
+- **The connection fails with `shows no phone number`**: Unipile returned neither a phone number nor a `…@s.whatsapp.net` id for the account; check the account in the Unipile dashboard.
 - **Every reconnection adds an account in Unipile**: remove the stale ones from the Unipile dashboard; each is billed.

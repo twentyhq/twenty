@@ -24,6 +24,8 @@ export { upsertIntoArrayOfObjectsComparingId } from './array/upsertIntoArrayOfOb
 export { upsertPropertiesOfItemIntoArrayOfObjectsComparingId } from './array/upsertPropertiesOfItemIntoArrayOfObjectsComparingId';
 export { assertUnreachable } from './assertUnreachable';
 export { base64UrlEncode } from './base64UrlEncode';
+export type { CreditOneTimeTopUpSubscription } from './billing/isCreditOneTimeTopUpAllowed';
+export { isCreditOneTimeTopUpAllowed } from './billing/isCreditOneTimeTopUpAllowed';
 export { evictLeastRecentlyUsed } from './cache/evictLeastRecentlyUsed';
 export { memoizeLeastRecentlyUsed } from './cache/memoizeLeastRecentlyUsed';
 export { readLruEntry } from './cache/readLruEntry';
@@ -191,6 +193,7 @@ export {
   getNextPeriodStart,
 } from './filter/dates/utils/getNextPeriodStart';
 export { getPeriodStart } from './filter/dates/utils/getPeriodStart';
+export { getRelativeDateFilterStringified } from './filter/dates/utils/getRelativeDateFilterStringified';
 export { isSubDayRelativeDateFilterUnit } from './filter/dates/utils/isSubDayRelativeDateFilterUnit';
 export { parseDateRangeFilterValueOrThrow } from './filter/dates/utils/parseDateRangeFilterValueOrThrow';
 export { relativeDateFilterAmountSchema } from './filter/dates/utils/relativeDateFilterAmountSchema';
@@ -344,6 +347,8 @@ export { normalizeViewFieldLabel } from './normalizeViewFieldLabel';
 export { buildPageFilterRecordFilters } from './pageLayout/buildPageFilterRecordFilters';
 export { getDefaultTabLayoutMode } from './pageLayout/getDefaultTabLayoutMode';
 export { getPageLayoutFilterOperands } from './pageLayout/getPageLayoutFilterOperands';
+export type { PageLayoutFilterValueIssue } from './pageLayout/getPageLayoutFilterValueIssue';
+export { getPageLayoutFilterValueIssue } from './pageLayout/getPageLayoutFilterValueIssue';
 export { getPageLayoutWidgetHeightBehavior } from './pageLayout/getPageLayoutWidgetHeightBehavior';
 export { isFrontComponentAvailableInWidgetPicker } from './pageLayout/isFrontComponentAvailableInWidgetPicker';
 export { reindexWidgetsToVerticalListPositions } from './pageLayout/reindexWidgetsToVerticalListPositions';
@@ -367,6 +372,7 @@ export { appendCopySuffix } from './strings/appendCopySuffix';
 export { camelToKebab } from './strings/camelToKebab';
 export { camelToSnakeCase } from './strings/camelToSnakeCase';
 export { capitalize } from './strings/capitalize';
+export { isUpperSnakeCase } from './strings/isUpperSnakeCase';
 export { kebabToCamelCase } from './strings/kebabToCamelCase';
 export { pascalCase } from './strings/pascalCase';
 export { pascalToKebab } from './strings/pascalToKebab';
@@ -379,6 +385,9 @@ export { parseTemplateVariableWithFallback } from './template-variable/parse-tem
 export { replaceTemplateVariables } from './template-variable/replace-template-variables';
 export { TEMPLATE_VARIABLE_PATTERN } from './template-variable/template-variable-pattern';
 export type { TemplateVariableWithFallback } from './template-variable/template-variable-with-fallback';
+export { buildEmailDocumentSchema } from './tiptap/build-email-document-schema';
+export { buildEmailDocument } from './tiptap/build-email-document';
+export { buildHtmlModeEmailDocument } from './tiptap/build-html-mode-email-document';
 export type { CanvasTheme } from './tiptap/canvas-theme';
 export { CANVAS_THEME_DEFAULTS } from './tiptap/canvas-theme';
 export { convertBlockNoteToRichTextDocument } from './tiptap/convert-blocknote-to-rich-text-document';
@@ -388,11 +397,13 @@ export { convertTipTapBlocksToDocument } from './tiptap/convert-tiptap-blocks-to
 export { convertTipTapBlocksToMarkdown } from './tiptap/convert-tiptap-blocks-to-markdown';
 export type { EmailBodyInput } from './tiptap/email-body-input-schema';
 export { emailBodyInputSchema } from './tiptap/email-body-input-schema';
+export type { EmailDocumentBlockNodeType } from './tiptap/email-document-block-node-type';
 export type { EmailDocumentMarkType } from './tiptap/email-document-mark-catalog';
 export {
   EMAIL_DOCUMENT_MARK_CATALOG,
   isEmailDocumentMarkType,
 } from './tiptap/email-document-mark-catalog';
+export type { EmailDocumentMode } from './tiptap/email-document-mode';
 export type {
   EmailDocumentNodeType,
   RenderedEmailDocumentNodeType,
@@ -407,15 +418,18 @@ export { EMAIL_DOCUMENT_SCHEMA_VERSION } from './tiptap/email-document-schema-ve
 export type { EmailDocument } from './tiptap/email-document-schema';
 export { emailDocumentSchema } from './tiptap/email-document-schema';
 export type { EmailDocumentStringContext } from './tiptap/email-document-string-context';
+export type { EmailDocumentSurface } from './tiptap/email-document-surface';
+export { EMAIL_DOCUMENT_SURFACES } from './tiptap/email-document-surfaces';
 export { EMAIL_TYPOGRAPHY } from './tiptap/email-typography';
 export { EMPTY_EMAIL_DOCUMENT } from './tiptap/empty-email-document';
-export { getFullHtmlEmailIfWholeBody } from './tiptap/get-full-html-email-if-whole-body';
+export { getEmailDocumentMode } from './tiptap/get-email-document-mode';
 export { getTipTapFileUrlAttributeName } from './tiptap/get-tiptap-file-url-attribute-name';
 export { isCanvasTheme } from './tiptap/is-canvas-theme';
 export { isEmailDocumentShape } from './tiptap/is-email-document-shape';
 export { isStorableRichTextUrl } from './tiptap/is-storable-rich-text-url';
 export type { CampaignVariableDefinition } from './tiptap/list-campaign-variables-for-fields';
 export { listCampaignVariablesForFields } from './tiptap/list-campaign-variables-for-fields';
+export { messageEmailDocumentSchema } from './tiptap/message-email-document-schema';
 export {
   parseEmailDocument,
   parseCanonicalEmailDocument,

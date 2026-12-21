@@ -1,4 +1,4 @@
-import { v4 } from 'uuid';
+import { v7 } from 'uuid';
 
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { type IdByUniversalIdentifierByMetadataName } from 'src/engine/workspace-manager/workspace-migration/services/utils/enrich-create-workspace-migration-action-with-ids.util';
@@ -13,7 +13,7 @@ const preallocateIds = ({
   return Object.fromEntries(
     Object.keys(toByUniversalIdentifier).map((universalIdentifier) => [
       universalIdentifier,
-      fromByUniversalIdentifier[universalIdentifier]?.id ?? v4(),
+      fromByUniversalIdentifier[universalIdentifier]?.id ?? v7(),
     ]),
   );
 };

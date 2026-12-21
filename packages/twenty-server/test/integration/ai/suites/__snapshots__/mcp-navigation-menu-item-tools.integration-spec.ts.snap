@@ -5,6 +5,7 @@ exports[`MCP navigation menu item tools (integration) should describe the naviga
   {
     "description": "List navigation menu items (shared workspace navigation and/or the current user's personal favorites). Returns items sorted by position.",
     "inputSchema": {
+      "additionalProperties": false,
       "properties": {
         "limit": {
           "default": 100,
@@ -64,6 +65,7 @@ Note: creating a new custom object via create_objects already auto-creates an OB
     "inputSchema": {
       "anyOf": [
         {
+          "additionalProperties": false,
           "properties": {
             "color": {
               "description": "Optional hex colour",
@@ -108,13 +110,13 @@ Note: creating a new custom object via create_objects already auto-creates an OB
           "type": "object",
         },
         {
+          "additionalProperties": false,
           "properties": {
             "builtInSectionKey": {
-              "description": "Adds a built-in section instead of a custom one: favorites (personal favorites), aiChatInbox (Inbox), aiChatFavorites (Favorite chats), aiChatChannels (Channels), aiChatDirectMessages (Direct messages), aiChatRecents (Recent chats) or aiAgents (Agents).",
+              "description": "Adds a built-in section instead of a custom one: favorites (personal favorites), aiChatInbox (Inbox), aiChatChannels (Channels), aiChatDirectMessages (Direct messages), aiChatRecents (Recent chats) or aiAgents (Agents).",
               "enum": [
                 "favorites",
                 "aiChatInbox",
-                "aiChatFavorites",
                 "aiChatChannels",
                 "aiChatDirectMessages",
                 "aiChatRecents",
@@ -164,6 +166,7 @@ Note: creating a new custom object via create_objects already auto-creates an OB
           "type": "object",
         },
         {
+          "additionalProperties": false,
           "properties": {
             "color": {
               "description": "Optional hex colour",
@@ -208,6 +211,7 @@ Note: creating a new custom object via create_objects already auto-creates an OB
           "type": "object",
         },
         {
+          "additionalProperties": false,
           "properties": {
             "color": {
               "description": "Optional hex colour",
@@ -258,6 +262,7 @@ Note: creating a new custom object via create_objects already auto-creates an OB
           "type": "object",
         },
         {
+          "additionalProperties": false,
           "properties": {
             "color": {
               "description": "Optional hex colour",
@@ -310,6 +315,7 @@ Note: creating a new custom object via create_objects already auto-creates an OB
           "type": "object",
         },
         {
+          "additionalProperties": false,
           "properties": {
             "color": {
               "description": "Optional hex colour",
@@ -359,6 +365,7 @@ Note: creating a new custom object via create_objects already auto-creates an OB
           "type": "object",
         },
         {
+          "additionalProperties": false,
           "properties": {
             "color": {
               "description": "Optional hex colour",
@@ -417,6 +424,7 @@ Note: creating a new custom object via create_objects already auto-creates an OB
           "type": "object",
         },
         {
+          "additionalProperties": false,
           "properties": {
             "color": {
               "description": "Optional hex colour",
@@ -466,6 +474,7 @@ Note: creating a new custom object via create_objects already auto-creates an OB
           "type": "object",
         },
         {
+          "additionalProperties": false,
           "properties": {
             "color": {
               "description": "Optional hex colour",
@@ -524,6 +533,7 @@ Note: creating a new custom object via create_objects already auto-creates an OB
   {
     "description": "Update a navigation menu item (rename, recolor, move between folders, sections and tabs, reorder, hide or show again). Type and target ids are immutable — delete and recreate to convert one variant into another.",
     "inputSchema": {
+      "additionalProperties": false,
       "properties": {
         "color": {
           "description": "New hex colour",
@@ -585,6 +595,7 @@ Note: creating a new custom object via create_objects already auto-creates an OB
   {
     "description": "Delete a navigation menu item. Deleting a tab, a section or a folder also deletes everything inside it.",
     "inputSchema": {
+      "additionalProperties": false,
       "properties": {
         "id": {
           "description": "Id of the navigation menu item to delete",

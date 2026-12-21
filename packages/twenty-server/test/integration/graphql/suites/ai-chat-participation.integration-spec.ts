@@ -1,8 +1,8 @@
-import { InboxDeliveryReason } from 'src/engine/metadata-modules/ai/ai-chat/enums/inbox-delivery-reason.enum';
 import { randomUUID } from 'node:crypto';
 
 import { configureChatParticipationModels } from 'test/integration/ai/utils/configure-chat-participation-models.util';
 import { createChatParticipationTestContext } from 'test/integration/ai/utils/create-chat-participation-test-context.util';
+import { runWithReadOnlyChatPermission } from 'test/integration/ai/utils/run-with-read-only-chat-permission.util';
 import { READ_CHAT_MESSAGES } from 'test/integration/ai/utils/read-chat-messages-query.constant';
 import { retryChatMessageOperationFactory } from 'test/integration/graphql/utils/retry-chat-message-operation-factory.util';
 import { saveDirectMessageAssistantModeOperationFactory } from 'test/integration/graphql/utils/save-direct-message-assistant-mode-operation-factory.util';
@@ -10,7 +10,7 @@ import { sendChatParticipationMessage } from 'test/integration/graphql/utils/sen
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs-to-finish.util';
-import { FeatureFlagKey, RecordShareAccessLevel } from 'twenty-shared/types';
+import { FeatureFlagKey } from 'twenty-shared/types';
 import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
 
 import { DatabaseEventAction } from 'src/engine/workspace-event-emitter/enums/database-event-action';
@@ -19,6 +19,7 @@ import { type InboxDirectMessageIdentityService } from 'src/engine/metadata-modu
 import { InboxMessageRole } from 'src/engine/metadata-modules/ai/ai-history/enums/inbox-message-role.enum';
 import { AgentTurnStatus } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-turn-status.enum';
 import { type WorkspaceEventEmitter } from 'src/engine/workspace-event-emitter/workspace-event-emitter';
+import { USER_WORKSPACE_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-user-workspaces.util';
 import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
 
 describe('Chat participation through the authenticated API', () => {
@@ -50,14 +51,6 @@ describe('Chat participation through the authenticated API', () => {
     });
   });
 
-  const addJonyAsParticipant = (threadId: string) =>
-    context.inboxDeliveryService.deliverThreadToMemberInboxes({
-      workspaceId: context.workspaceId,
-      workspaceMemberId: context.workspaceMemberId,
-      threadId,
-      workspaceMemberIds: [WORKSPACE_MEMBER_DATA_SEED_IDS.JONY],
-      reason: InboxDeliveryReason.RECIPIENT,
-    });
   const createDirectMessage = async () =>
     context.registerThread(
       await getAppProviderByClassName<InboxDirectMessageIdentityService>(
@@ -392,15 +385,16 @@ describe('Chat participation through the authenticated API', () => {
   it('refuses a read-only sender without changing ownership or adding a message', async () => {
     const threadId = await context.createThread(false);
 
-    await context.share({
-      threadId,
-      recipientWorkspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
-      accessLevel: RecordShareAccessLevel.READ,
-    });
-    const response = await sendChatParticipationMessage({
-      threadId,
-      isAssistantMentioned: true,
-      token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
+    const response = await runWithReadOnlyChatPermission({
+      workspaceId: context.workspaceId,
+      userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JONY,
+      work: async () => {
+        return sendChatParticipationMessage({
+          threadId,
+          isAssistantMentioned: true,
+          token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
+        });
+      },
     });
 
     expect(response.body.errors).toBeDefined();
@@ -421,11 +415,7 @@ describe('Chat participation through the authenticated API', () => {
     const senderId = WORKSPACE_MEMBER_DATA_SEED_IDS.JONY;
     const recipientId = WORKSPACE_MEMBER_DATA_SEED_IDS.TIM;
 
-    await context.share({
-      threadId,
-      recipientWorkspaceMemberId: senderId,
-      accessLevel: RecordShareAccessLevel.READ_WRITE,
-    });
+    await context.addJonyAsParticipant(threadId);
 
     expect(
       await context.sharingService.findEligibleParticipantWorkspaceMemberIds({
@@ -510,7 +500,7 @@ describe('Chat participation through the authenticated API', () => {
   it('keeps Marcel excluded for a cached client that omits the mention signal', async () => {
     const threadId = await context.createThread(false);
 
-    await addJonyAsParticipant(threadId);
+    await context.addJonyAsParticipant(threadId);
     await context.saveMessage({ threadId });
     const response = await sendChatParticipationMessage({
       threadId,
@@ -531,7 +521,7 @@ describe('Chat participation through the authenticated API', () => {
     });
     const threadId = await context.createThread();
 
-    await addJonyAsParticipant(threadId);
+    await context.addJonyAsParticipant(threadId);
     const response = await sendChatParticipationMessage({
       threadId,
       isAssistantMentioned: null,

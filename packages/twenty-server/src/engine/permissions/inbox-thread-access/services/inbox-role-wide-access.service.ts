@@ -5,11 +5,11 @@ import {
   TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER,
 } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
-import { v4 } from 'uuid';
+import { v7 } from 'uuid';
 
 import { type FlatObjectPermission } from 'src/engine/metadata-modules/flat-object-permission/types/flat-object-permission.type';
 import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-role.type';
-import { INBOX_OBJECT_UNIVERSAL_IDENTIFIERS } from 'src/engine/permissions/inbox-thread-access/constants/inbox-object-universal-identifiers.constant';
+import { INBOX_OBJECT_UNIVERSAL_IDENTIFIERS } from 'src/engine/permissions/internal/inbox-thread-access/constants/inbox-object-universal-identifiers.constant';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
@@ -75,7 +75,7 @@ export class InboxRoleWideAccessService {
           operationsByApplication,
           applicationUniversalIdentifier,
         }).flatEntityToCreate.push({
-          id: v4(),
+          id: v7(),
           universalIdentifier: getObjectPermissionUniversalIdentifier({
             applicationUniversalIdentifier,
             roleUniversalIdentifier: flatRole.universalIdentifier,

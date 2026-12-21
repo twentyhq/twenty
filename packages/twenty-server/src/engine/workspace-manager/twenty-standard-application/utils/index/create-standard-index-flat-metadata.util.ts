@@ -1,7 +1,7 @@
 import { getIndexUniversalIdentifier } from 'twenty-shared/application';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { isDefined } from 'twenty-shared/utils';
-import { v4 } from 'uuid';
+import { v7 } from 'uuid';
 
 import { findFlatEntityByUniversalIdentifierOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier-or-throw.util';
 import { findManyFlatEntityByUniversalIdentifierInUniversalFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-many-flat-entity-by-universal-identifier-in-universal-flat-entity-maps-or-throw.util';
@@ -15,7 +15,7 @@ import { TWENTY_STANDARD_APPLICATION } from 'src/engine/workspace-manager/twenty
 import { type AllStandardObjectFieldName } from 'src/engine/workspace-manager/twenty-standard-application/types/all-standard-object-field-name.type';
 import { type AllStandardObjectIndexName } from 'src/engine/workspace-manager/twenty-standard-application/types/all-standard-object-index-name.type';
 import { type AllStandardObjectName } from 'src/engine/workspace-manager/twenty-standard-application/types/all-standard-object-name.type';
-import { type StandardBuilderArgs } from 'src/engine/workspace-manager/twenty-standard-application/types/metadata-standard-buillder-args.type';
+import { type StandardBuilderArgs } from 'src/engine/workspace-manager/twenty-standard-application/types/metadata-standard-builder-args.type';
 import { type UniversalFlatIndexFieldMetadata } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-index-metadata.type';
 
 export type CreateStandardIndexOptions<O extends AllStandardObjectName> = {
@@ -89,7 +89,7 @@ export const createStandardIndexFlatMetadata = <
       flatEntityMaps: flatFieldMetadataMaps,
     });
 
-  const indexId = v4();
+  const indexId = v7();
 
   const computedIndexName = computeFlatIndexNameOrThrow({
     flatObjectMetadata,
@@ -140,12 +140,12 @@ export const createStandardIndexFlatMetadata = <
   return {
     ...universalFlatIndex,
     applicationId: twentyStandardApplicationId,
-    id: v4(),
+    id: indexId,
     flatIndexFieldMetadatas: relatedFieldIds.map<FlatIndexFieldMetadata>(
       (fieldMetadataId, index) => ({
         createdAt: now,
         fieldMetadataId,
-        id: v4(),
+        id: v7(),
         indexMetadataId: indexId,
         order: index,
         subFieldName: null,

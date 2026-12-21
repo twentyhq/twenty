@@ -1,7 +1,6 @@
 import { Test } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 
-import { FeatureFlagKey } from 'twenty-shared/types';
 import { WorkspaceActivationStatus } from 'twenty-shared/workspace';
 
 import { CoreEntityCacheService } from 'src/engine/core-entity-cache/services/core-entity-cache.service';
@@ -135,13 +134,11 @@ describe('LogicFunctionExecutorService.executeBuiltCode', () => {
 describe('LogicFunctionExecutorService.warmUp', () => {
   const createWarmUpExecutorService = async ({
     isApplicationStopped = false,
-    isEgressProxyFlagEnabled = false,
     allowedOutboundHosts = null,
     driverEnsureExecutorUpToDate = jest.fn().mockResolvedValue(undefined),
     driverWarmUp = jest.fn().mockResolvedValue(undefined),
   }: {
     isApplicationStopped?: boolean;
-    isEgressProxyFlagEnabled?: boolean;
     allowedOutboundHosts?: string[] | null;
     driverEnsureExecutorUpToDate?: jest.Mock;
     driverWarmUp?: jest.Mock;
@@ -180,10 +177,6 @@ describe('LogicFunctionExecutorService.warmUp', () => {
           provide: WorkspaceCacheService,
           useValue: {
             getOrRecompute: jest.fn().mockResolvedValue({
-              featureFlagsMap: {
-                [FeatureFlagKey.IS_LOGIC_FUNCTION_EGRESS_PROXY_ENABLED]:
-                  isEgressProxyFlagEnabled,
-              },
               flatLogicFunctionMaps: {
                 byUniversalIdentifier: {
                   'logic-function-universal-identifier': flatLogicFunction,
@@ -314,20 +307,26 @@ describe('LogicFunctionExecutorService.warmUp', () => {
     });
   });
 
-  it.each([
-    [false, ['api.example.com']],
-    [true, null],
-  ])(
-    'warms up without the egress proxy when the flag is %s and the app declares %j',
-    async (isEgressProxyFlagEnabled, allowedOutboundHosts) => {
+  it('warms up without the egress proxy when the app declares no outbound hosts', async () => {
+    const { logicFunctionExecutorService, driverWarmUp } =
+      await createWarmUpExecutorService();
+
+    await logicFunctionExecutorService.warmUp({
+      workspaceId: 'workspace-id',
+      logicFunctionId: 'logic-function-id',
+    });
+
+    expect(driverWarmUp.mock.calls[0][0].proxiedOutboundHosts).toBeUndefined();
+  });
+
+  it.each([[['api.example.com']], [[]]])(
+    'warms up a function whose app declares %j through the egress proxy with the hosts its runs get',
+    async (allowedOutboundHosts) => {
       const {
         logicFunctionExecutorService,
         driverEnsureExecutorUpToDate,
         driverWarmUp,
-      } = await createWarmUpExecutorService({
-        isEgressProxyFlagEnabled,
-        allowedOutboundHosts,
-      });
+      } = await createWarmUpExecutorService({ allowedOutboundHosts });
 
       await logicFunctionExecutorService.warmUp({
         workspaceId: 'workspace-id',
@@ -335,38 +334,15 @@ describe('LogicFunctionExecutorService.warmUp', () => {
       });
 
       expect(driverEnsureExecutorUpToDate).toHaveBeenCalledWith(
-        expect.objectContaining({ isEgressProxyEnabled: false }),
+        expect.objectContaining({ isEgressProxyEnabled: true }),
       );
-      expect(
-        driverWarmUp.mock.calls[0][0].proxiedOutboundHosts,
-      ).toBeUndefined();
+      expect(driverWarmUp).toHaveBeenCalledWith(
+        expect.objectContaining({
+          proxiedOutboundHosts: expect.arrayContaining(allowedOutboundHosts),
+        }),
+      );
     },
   );
-
-  it('warms up a function whose runs go through the egress proxy with the hosts its runs get', async () => {
-    const {
-      logicFunctionExecutorService,
-      driverEnsureExecutorUpToDate,
-      driverWarmUp,
-    } = await createWarmUpExecutorService({
-      isEgressProxyFlagEnabled: true,
-      allowedOutboundHosts: ['api.example.com'],
-    });
-
-    await logicFunctionExecutorService.warmUp({
-      workspaceId: 'workspace-id',
-      logicFunctionId: 'logic-function-id',
-    });
-
-    expect(driverEnsureExecutorUpToDate).toHaveBeenCalledWith(
-      expect.objectContaining({ isEgressProxyEnabled: true }),
-    );
-    expect(driverWarmUp).toHaveBeenCalledWith(
-      expect.objectContaining({
-        proxiedOutboundHosts: expect.arrayContaining(['api.example.com']),
-      }),
-    );
-  });
 
   it("keeps the application's OAuth client secrets out of its environment", async () => {
     const { logicFunctionExecutorService, driverWarmUp } =

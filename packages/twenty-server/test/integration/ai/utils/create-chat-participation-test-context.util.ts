@@ -3,22 +3,16 @@ import { randomUUID } from 'node:crypto';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { getCoreRepository } from 'test/integration/utils/get-core-repository.util';
 import { resolveWorkspaceMemberAuthContext } from 'test/integration/utils/resolve-workspace-member-auth-context.util';
-import { setManualRecordShare } from 'test/integration/utils/set-manual-record-share.util';
 import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs-to-finish.util';
 import { type InboxThreadConversationType } from 'twenty-shared/ai';
-import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
-import {
-  FeatureFlagKey,
-  RecordShareAccessLevel,
-  RecordSharePrincipalType,
-} from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
+import { FeatureFlagKey } from 'twenty-shared/types';
 
 import { type FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
 import { type CoreEntityCacheService } from 'src/engine/core-entity-cache/services/core-entity-cache.service';
 import { AiChatAssistantMode } from 'src/engine/core-modules/workspace/enums/ai-chat-assistant-mode.enum';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { InboxChannelEntity } from 'src/engine/metadata-modules/inbox-channel/entities/inbox-channel.entity';
+import { InboxDeliveryReason } from 'src/engine/metadata-modules/ai/ai-chat/enums/inbox-delivery-reason.enum';
 import { type InboxReplyExecutionPolicyService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-reply-execution-policy.service';
 import { type InboxAssistantParticipationService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-assistant-participation.service';
 import { type InboxReplyPolicyService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-reply-policy.service';
@@ -28,7 +22,6 @@ import { type InboxSharingService } from 'src/engine/metadata-modules/ai/ai-chat
 import { type InboxThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread.service';
 import { InboxMessageRole } from 'src/engine/metadata-modules/ai/ai-history/enums/inbox-message-role.enum';
 import { AgentTurnStatus } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-turn-status.enum';
-import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { USER_WORKSPACE_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-user-workspaces.util';
@@ -90,18 +83,9 @@ export const createChatParticipationTestContext = async () => {
     FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,
     workspaceId,
   );
-  const wasRecordSharingEnabled = await featureFlagService.isFeatureEnabled(
-    FeatureFlagKey.IS_RECORD_LEVEL_SHARING_ENABLED,
-    workspaceId,
-  );
   await featureFlagService.upsertWorkspaceFeatureFlag({
     workspaceId,
     featureFlag: FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,
-    value: true,
-  });
-  await featureFlagService.upsertWorkspaceFeatureFlag({
-    workspaceId,
-    featureFlag: FeatureFlagKey.IS_RECORD_LEVEL_SHARING_ENABLED,
     value: true,
   });
 
@@ -212,45 +196,14 @@ export const createChatParticipationTestContext = async () => {
      FROM "${schema}"."inboxThreadParticipant" WHERE "threadId" = $1`,
       [threadId],
     );
-  const share = async ({
-    threadId,
-    recipientWorkspaceMemberId,
-    accessLevel,
-  }: {
-    threadId: string;
-    recipientWorkspaceMemberId: string;
-    accessLevel: RecordShareAccessLevel;
-  }) => {
-    const cache = getAppProviderByClassName<WorkspaceCacheService>(
-      'WorkspaceCacheService',
-    );
-    const { flatObjectMetadataMaps } = await cache.getOrRecompute(workspaceId, [
-      'flatObjectMetadataMaps',
-    ]);
-    const objectMetadata =
-      flatObjectMetadataMaps.byUniversalIdentifier[
-        STANDARD_OBJECTS.inboxThread.universalIdentifier
-      ];
-
-    expect(objectMetadata).toBeDefined();
-
-    if (!isDefined(objectMetadata)) {
-      return;
-    }
-
-    await setManualRecordShare({
+  const addJonyAsParticipant = (threadId: string) =>
+    inboxDeliveryService.deliverThreadToMemberInboxes({
       workspaceId,
-      enabled: true,
-      share: {
-        objectMetadataId: objectMetadata.id,
-        recordId: threadId,
-        sourceId: threadId,
-        principalType: RecordSharePrincipalType.WORKSPACE_MEMBER,
-        principalId: recipientWorkspaceMemberId,
-        accessLevel,
-      },
+      workspaceMemberId,
+      threadId,
+      workspaceMemberIds: [WORKSPACE_MEMBER_DATA_SEED_IDS.JONY],
+      reason: InboxDeliveryReason.RECIPIENT,
     });
-  };
   const saveMessage = ({
     threadId,
     id = randomUUID(),
@@ -292,21 +245,10 @@ export const createChatParticipationTestContext = async () => {
     createChannelThread,
     readThread,
     readParticipants,
-    share,
+    addJonyAsParticipant,
     saveMessage,
     cleanup: async () => {
       await waitForAllJobsToFinish();
-      await global.testDataSource.query(
-        `DELETE FROM "${schema}"."recordShare" WHERE "recordId" IN (
-          SELECT id FROM "${schema}"."inboxThread" WHERE id = ANY($1::uuid[])
-          UNION ALL SELECT id FROM "${schema}"."agentTurn" WHERE "threadId" = ANY($1::uuid[])
-          UNION ALL SELECT id FROM "${schema}"."inboxMessage" WHERE "threadId" = ANY($1::uuid[])
-          UNION ALL SELECT part.id FROM "${schema}"."inboxMessagePart" part
-            JOIN "${schema}"."inboxMessage" message ON message.id = part."messageId"
-            WHERE message."threadId" = ANY($1::uuid[])
-        )`,
-        [[...threadIds]],
-      );
       await global.testDataSource.query(
         `DELETE FROM "${schema}"."inboxThread" WHERE id = ANY($1::uuid[])`,
         [[...threadIds]],
@@ -315,11 +257,6 @@ export const createChatParticipationTestContext = async () => {
         workspaceId,
         featureFlag: FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,
         value: wasInboxEnabled,
-      });
-      await featureFlagService.upsertWorkspaceFeatureFlag({
-        workspaceId,
-        featureFlag: FeatureFlagKey.IS_RECORD_LEVEL_SHARING_ENABLED,
-        value: wasRecordSharingEnabled,
       });
       await setAssistantModes({
         aiChatDirectMessageAssistantMode:

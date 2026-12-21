@@ -108,7 +108,7 @@ describe('CoreWorkflowVersionMutationWorkspaceService.updateStep', () => {
       },
     );
 
-    const updatedStep = await service.updateStep({
+    const { step: updatedStep } = await service.updateStep({
       workspaceId: WORKSPACE_ID,
       coreWorkflowVersionId: CORE_WORKFLOW_VERSION_ID,
       step,
@@ -145,7 +145,7 @@ describe('CoreWorkflowVersionMutationWorkspaceService.updateStep', () => {
       input: { agentId: 'agent-id', prompt: 'Qualify the lead' },
     });
 
-    const updatedStep = await service.updateStep({
+    const { step: updatedStep } = await service.updateStep({
       workspaceId: WORKSPACE_ID,
       coreWorkflowVersionId: CORE_WORKFLOW_VERSION_ID,
       step,

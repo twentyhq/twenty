@@ -1166,6 +1166,13 @@
         "description": "Replaces the link root element, for example with a router link."
       },
       {
+        "name": "startElement",
+        "type": "ReactNode",
+        "required": false,
+        "defaultValue": null,
+        "description": "Content before the label, such as an icon."
+      },
+      {
         "name": "style",
         "type": "CSSProperties",
         "required": false,
@@ -8484,6 +8491,13 @@
         "required": false,
         "defaultValue": null,
         "description": "Inline styles applied to the root navigation element."
+      },
+      {
+        "name": "truncate",
+        "type": "\"all\" | \"current\"",
+        "required": false,
+        "defaultValue": "current",
+        "description": "By default, only the final label can truncate. Set `all` to let earlier labels shrink while giving the final label priority."
       }
     ]
   },
@@ -15057,6 +15071,13 @@
         "description": "Controlled zero-based item index. Navigation is disabled when the index is not an integer within the collection bounds."
       },
       {
+        "name": "isCompact",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "false",
+        "description": "Uses round buttons and keeps the position text on one line with fixed-width digits, for short counts such as 2/5."
+      },
+      {
         "name": "nextLabel",
         "type": "string",
         "required": true,
@@ -15651,6 +15672,27 @@
         "defaultValue": null,
         "description": "What the card asks about. It stays on one line and is cut with an ellipsis when it is long, and can hold other nodes, such as a record chip. Leave it and icon empty for a card without a header."
       }
+    ],
+    "parts": [
+      {
+        "name": "HeightLimit",
+        "props": [
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "required": true,
+            "defaultValue": null,
+            "description": "The cards to cap. They do not have to be direct children."
+          },
+          {
+            "name": "maxHeight",
+            "type": "string",
+            "required": true,
+            "defaultValue": null,
+            "description": "CSS length that caps the height of every card inside. A taller card scrolls its content while its header and footer stay in place."
+          }
+        ]
+      }
     ]
   },
   {
@@ -15872,6 +15914,97 @@
             "required": false,
             "defaultValue": null,
             "description": "Style applied to the element, or a function that\nreturns a style object based on the component's state."
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "ErrorState",
+    "entryPoint": "twenty-ui/components/feedback",
+    "slug": "components/feedback/error-state",
+    "props": [],
+    "parts": [
+      {
+        "name": "Root",
+        "props": [
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "required": false,
+            "defaultValue": null,
+            "description": "Illustration, message, and recovery actions."
+          },
+          {
+            "name": "render",
+            "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, {}>",
+            "required": false,
+            "defaultValue": null,
+            "description": "Allows you to replace the component's HTML element\nwith a different tag, or compose it with another component.\n\nAccepts a `ReactElement` or a function that returns the element to render."
+          }
+        ]
+      },
+      {
+        "name": "Content",
+        "props": [
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "required": false,
+            "defaultValue": null,
+            "description": "Title and optional description."
+          },
+          {
+            "name": "render",
+            "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, {}>",
+            "required": false,
+            "defaultValue": null,
+            "description": "Allows you to replace the component's HTML element\nwith a different tag, or compose it with another component.\n\nAccepts a `ReactElement` or a function that returns the element to render."
+          }
+        ]
+      },
+      {
+        "name": "Title",
+        "props": [
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "required": false,
+            "defaultValue": null,
+            "description": "Short heading that identifies what failed."
+          },
+          {
+            "name": "level",
+            "type": "1 | 2 | 3 | 4 | 5 | 6",
+            "required": false,
+            "defaultValue": null,
+            "description": "Semantic heading level, from `h1` through `h6`. Does not change the visual size. Defaults to `2`."
+          },
+          {
+            "name": "render",
+            "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, {}>",
+            "required": false,
+            "defaultValue": null,
+            "description": "Allows you to replace the component's HTML element\nwith a different tag, or compose it with another component.\n\nAccepts a `ReactElement` or a function that returns the element to render."
+          }
+        ]
+      },
+      {
+        "name": "Description",
+        "props": [
+          {
+            "name": "children",
+            "type": "ReactNode",
+            "required": false,
+            "defaultValue": null,
+            "description": "Explanation that wraps to fit the available width."
+          },
+          {
+            "name": "render",
+            "type": "ReactElement<unknown, string | JSXElementConstructor<any>> | ComponentRenderFn<HTMLProps, {}>",
+            "required": false,
+            "defaultValue": null,
+            "description": "Allows you to replace the component's HTML element\nwith a different tag, or compose it with another component.\n\nAccepts a `ReactElement` or a function that returns the element to render."
           }
         ]
       }

@@ -1,4 +1,4 @@
-import { v4 } from 'uuid';
+import { v7 } from 'uuid';
 
 import {
   WORKSPACE_CUSTOM_APPLICATION_GRANTED_ROLE_LABEL,
@@ -20,7 +20,7 @@ export const buildWorkspaceCustomApplicationGrantedFlatRole = ({
   const now = new Date().toISOString();
 
   return {
-    id: v4(),
+    id: v7(),
     universalIdentifier:
       WORKSPACE_CUSTOM_APPLICATION_GRANTED_ROLE_UNIVERSAL_IDENTIFIER,
     label: WORKSPACE_CUSTOM_APPLICATION_GRANTED_ROLE_LABEL,

@@ -14,11 +14,14 @@ const COLLECTION_BY_MUTATION: Record<string, string> = {
   createCall: 'calls',
   updateCall: 'calls',
   createCallParticipants: 'callParticipants',
+  updateCallParticipants: 'callParticipants',
   createCallTargets: 'callTargets',
   createCallRecording: 'callRecordings',
   updateCallRecording: 'callRecordings',
+  updateCallRecordings: 'callRecordings',
   createPerson: 'people',
   updatePeople: 'people',
+  updateCompanies: 'companies',
 };
 
 const isFakeRecord = (value: unknown): value is FakeRecord =>
@@ -76,8 +79,16 @@ const matchesCondition = ({
           isArray(operand) &&
           operand.some((part) => matchesCondition({ value, condition: part }))
         );
+      case 'not':
+        return !matchesCondition({ value, condition: operand });
       case 'eq':
         return value === operand;
+      case 'neq':
+        return isDefined(value) && value !== operand;
+      case 'gte':
+        return isString(value) && isString(operand) && value >= operand;
+      case 'lt':
+        return isNumber(value) && isNumber(operand) && value < operand;
       case 'in':
         return isArray(operand) && operand.includes(value);
       case 'like':
@@ -100,6 +111,17 @@ const matchesCondition = ({
     }
   });
 
+const hasDeletedAtFilter = (filter: unknown): boolean =>
+  isJsonRecord(filter) &&
+  (isDefined(filter.deletedAt) ||
+    ['and', 'or', 'not'].some((key) => {
+      const parts = filter[key];
+
+      return isArray(parts)
+        ? parts.some(hasDeletedAtFilter)
+        : hasDeletedAtFilter(parts);
+    }));
+
 // Like Twenty's core API: trashed records only match a filter on deletedAt
 const matchesFilter = ({
   record,
@@ -108,14 +130,14 @@ const matchesFilter = ({
   record: FakeRecord;
   filter: unknown;
 }): boolean =>
-  (isJsonRecord(filter) && isDefined(filter.deletedAt)) ===
-    isDefined(record.deletedAt) &&
+  (hasDeletedAtFilter(filter) || !isDefined(record.deletedAt)) &&
   (!isDefined(filter) ||
     matchesCondition({ value: record, condition: filter }));
 
 export const createFakeTwenty = () => {
   const collections = new Map<string, Map<string, FakeRecord>>();
   const failure: { error: Error | null } = { error: null };
+  const apiAllowance = { remaining: Number.POSITIVE_INFINITY };
   const beforeMutation = new Map<string, () => void>();
 
   const getCollection = (name: string): Map<string, FakeRecord> => {
@@ -138,17 +160,30 @@ export const createFakeTwenty = () => {
     );
   };
 
+  const destroy = ({ collection, id }: { collection: string; id: string }) => {
+    getCollection(collection).delete(id);
+  };
+
   const list = (collection: string): FakeRecord[] => [
     ...getCollection(collection).values(),
   ];
 
-  const failIfBrokenOrThrow = () => {
+  // Like Twenty's application API rate limit: every root field is one request
+  const failIfBrokenOrThrow = (request: JsonRecord) => {
     if (isDefined(failure.error)) {
       throw failure.error;
     }
+
+    const requestCount = Object.keys(request).length;
+
+    if (apiAllowance.remaining < requestCount) {
+      throw new Error('Too Many Requests');
+    }
+
+    apiAllowance.remaining -= requestCount;
   };
 
-  const readConnection = ({
+  const readConnectionOrThrow = ({
     collection,
     selection,
   }: {
@@ -159,35 +194,66 @@ export const createFakeTwenty = () => {
       isJsonRecord(selection) && isJsonRecord(selection.__args)
         ? selection.__args
         : {};
-    const matchingRecords = list(collection).filter((record) =>
-      matchesFilter({ record, filter: parameters.filter }),
-    );
-    const start = isString(parameters.after) ? Number(parameters.after) : 0;
-    const end =
-      start +
+    const orderByField =
+      isArray(parameters.orderBy) && isJsonRecord(parameters.orderBy[0])
+        ? Object.keys(parameters.orderBy[0])[0]
+        : undefined;
+    const sortKey = (record: FakeRecord): string[] => [
+      isDefined(orderByField) ? String(record[orderByField] ?? '') : '',
+      record.id,
+    ];
+    const compareRecords = (left: FakeRecord, right: FakeRecord): number => {
+      const [leftKey, rightKey] = [sortKey(left), sortKey(right)];
+      const differingIndex = leftKey.findIndex(
+        (part, index) => part !== rightKey[index],
+      );
+
+      if (differingIndex === -1) {
+        return 0;
+      }
+
+      return leftKey[differingIndex] < rightKey[differingIndex] ? -1 : 1;
+    };
+    const cursorRecord = isString(parameters.after)
+      ? getCollection(collection).get(parameters.after)
+      : undefined;
+
+    if (isString(parameters.after) && !isDefined(cursorRecord)) {
+      throw new Error(`Unknown cursor ${parameters.after}`);
+    }
+
+    // Like Twenty's keyset cursors: ordered by orderBy then id, a page starts after the cursor even once that record no longer matches
+    const matchingRecords = list(collection)
+      .filter(
+        (record) =>
+          !isDefined(cursorRecord) || compareRecords(record, cursorRecord) > 0,
+      )
+      .filter((record) => matchesFilter({ record, filter: parameters.filter }))
+      .sort(compareRecords);
+    const pageRecords = matchingRecords.slice(
+      0,
       Math.min(
         isNumber(parameters.first) ? parameters.first : QUERY_MAX_RECORDS,
         QUERY_MAX_RECORDS,
-      );
+      ),
+    );
 
     return {
-      edges: matchingRecords
-        .slice(start, end)
-        .map((record) => ({ node: record })),
+      edges: pageRecords.map((record) => ({ node: record })),
       pageInfo: {
-        hasNextPage: end < matchingRecords.length,
-        endCursor: String(end),
+        hasNextPage: pageRecords.length < matchingRecords.length,
+        endCursor: pageRecords[pageRecords.length - 1]?.id ?? null,
       },
     };
   };
 
   const query = async (request: JsonRecord) => {
-    failIfBrokenOrThrow();
+    failIfBrokenOrThrow(request);
 
     return Object.fromEntries(
       Object.entries(request).map(([collection, selection]) => [
         collection,
-        readConnection({ collection, selection }),
+        readConnectionOrThrow({ collection, selection }),
       ]),
     );
   };
@@ -211,7 +277,11 @@ export const createFakeTwenty = () => {
       }
 
       const updateRecord = (record: FakeRecord): FakeRecord => {
-        const updatedRecord = { ...record, ...data };
+        const updatedRecord = {
+          ...record,
+          ...data,
+          updatedAt: new Date().toISOString(),
+        };
 
         collection.set(record.id, updatedRecord);
 
@@ -219,9 +289,10 @@ export const createFakeTwenty = () => {
       };
 
       if (!isString(parameters.id)) {
+        // Like Twenty's update by filter, trashed records match too
         return [...collection.values()]
           .filter((record) =>
-            matchesFilter({ record, filter: parameters.filter }),
+            matchesCondition({ value: record, condition: parameters.filter }),
           )
           .map(updateRecord);
       }
@@ -262,7 +333,7 @@ export const createFakeTwenty = () => {
   };
 
   const mutation = async (request: JsonRecord) => {
-    failIfBrokenOrThrow();
+    failIfBrokenOrThrow(request);
 
     return Object.fromEntries(
       Object.entries(request).map(([mutationName, selection]) => {
@@ -289,7 +360,11 @@ export const createFakeTwenty = () => {
     query,
     mutation,
     seed,
+    destroy,
     list,
+    setApiAllowance: (requestCount: number) => {
+      apiAllowance.remaining = requestCount;
+    },
     breakWith: (error: Error) => {
       failure.error = error;
     },

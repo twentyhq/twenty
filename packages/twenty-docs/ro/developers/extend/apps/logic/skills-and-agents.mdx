@@ -171,8 +171,8 @@ export default defineMcpServer({
 Puncte cheie:
 * `name` este în snake_case (litere mici, cifre și caractere de subliniere, începe cu o literă, maximum 32 de caractere) și este unic în spațiul de lucru. Acesta este prefixul numelor instrumentelor serverului.
 * `url` trebuie să fie un URL HTTP sau HTTPS.
-* `connectionProviderUniversalIdentifier` (opțional) face referire la un [furnizor de conexiune](/ro/developers/extend/apps/logic/connections) declarat de aceeași aplicație. Apelurile trimit tokenul de acces al conexiunii respective ca token Bearer. Omiteți-l pentru un server public. Un server care își publică propriile setări OAuth utilizează un furnizor `oauth-discovery` al cărui `resourceUrl` este URL-ul serverului (Twenty 2.59.0 sau o versiune ulterioară).
-* URL-ul nu se poate modifica într-o versiune ulterioară cât timp același furnizor de conexiune rămâne asociat. Modificarea URL-ului înseamnă asocierea unui alt furnizor în același timp, astfel încât tokenurile să nu fie trimise niciodată către o altă gazdă.
+* `connectionProviderUniversalIdentifier` (opțional) face referire la un [furnizor de conexiune](/ro/developers/extend/apps/logic/connections) declarat de aceeași aplicație. Apelurile trimit tokenul de acces al conexiunii respective ca token Bearer. Omiteți-l pentru un server public. Un server care își publică propriile setări OAuth utilizează un furnizor `oauth-discovery` al cărui `resourceUrl` este URL-ul serverului (Twenty 2.59.0 sau o versiune ulterioară). `url` trebuie să fie `resourceUrl` al furnizorului sau o cale din cadrul acestuia pe aceeași origine; în caz contrar, sincronizarea unei versiuni care adaugă serverul sau îl leagă de acel furnizor eșuează.
+* URL-ul nu se poate modifica într-o versiune ulterioară cât timp același furnizor de conexiune rămâne asociat. Modificarea URL-ului înseamnă asocierea unui alt furnizor în același timp, astfel încât tokenurile să nu fie trimise niciodată către o altă gazdă. Pentru a trece la un URL din afara `resourceUrl` al unui furnizor `oauth-discovery`, declarați un furnizor nou cu un nou `universalIdentifier`; membrii se conectează din nou.
 * Spațiile de lucru pot dezactiva serverul; o versiune ulterioară a aplicației păstrează această opțiune.
 * Necesită `"engines": { "twenty": ">=2.53.0" }`.
 
@@ -364,7 +364,7 @@ de către agent și cheia `thread` pe care o treci la \`runAgent()"; tu
 
 ```ts src/logic-functions/follow-conversation.ts
 import {
-  isAgentChatTurnEndEvent,
+  isAgentTurnEndEvent,
   listConversationMessages,
   streamConversation,
 } from 'twenty-sdk/logic-function';
@@ -399,16 +399,19 @@ for await (const event of streamConversation({
   }
 
   // the reply's save, or why it stopped, such as credits-exhausted
-  if (isAgentChatTurnEndEvent(event)) {
+  if (isAgentTurnEndEvent(event)) {
     abortController.abort();
   }
 }
 ```
 
-* Evenimentele sunt ale chatului: `stream-chunk` transportă un AI SDK
-  `UIMessageChunk` şi un `seq`, şi notificări precum `mesaj` persistă`  (un mesaj a fost salvat: un membru sau răspunsul, care transportă contul său`turnId`), `credits-exhausted`(răspunsul s-a oprit atunci când spațiul de lucru a expirat
-    din credite),`queue-updated`sau`stream-error\` spune când
-  să citească din nou istoria. Un "keepalive" vine odată conectat, apoi la fiecare
+* `streamConversation()` produce evenimente de tipul `AgentStreamEvent`.
+  Un eveniment `stream-chunk` conține un `UIMessageChunk` AI SDK
+  și un `seq`, iar notificările precum `message-persisted`
+  (un mesaj a fost salvat: al unui membru sau răspunsul, care conține
+  `turnId` al rulării sale), `credits-exhausted` (răspunsul s-a oprit când spațiul de lucru a rămas
+  fără credite), `queue-updated` sau `stream-error` indică momentul în care
+  să citiți din nou istoricul. Un "keepalive" vine odată conectat, apoi la fiecare
   câteva secunde: citește istoria din primul, de când ce s-a întâmplat înainte de
   este acolo.
 * Pentru a transforma bucățile în mesaje cum face chatul, țineți-le în

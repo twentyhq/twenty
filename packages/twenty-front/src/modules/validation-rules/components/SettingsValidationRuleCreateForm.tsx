@@ -76,6 +76,7 @@ export const SettingsValidationRuleCreateForm = ({
       floatingContent={
         <SettingsFormAi
           integration={buildValidationRuleSettingsFormAiIntegration({
+            isNewRule: true,
             objectMetadataItem,
             values,
             validationErrors: formErrors,

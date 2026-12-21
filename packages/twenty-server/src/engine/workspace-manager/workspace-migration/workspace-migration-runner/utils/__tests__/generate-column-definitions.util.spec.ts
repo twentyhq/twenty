@@ -260,7 +260,7 @@ describe('Generate Column Definitions', () => {
         workspaceId,
       });
 
-      expect(columns).toHaveLength(4);
+      expect(columns).toHaveLength(5);
       expect(columns).toEqual([
         expect.objectContaining({
           name: 'phonePrimaryPhoneNumber',
@@ -273,6 +273,10 @@ describe('Generate Column Definitions', () => {
         expect.objectContaining({
           name: 'phonePrimaryPhoneCallingCode',
           default: "'+1'::text",
+        }),
+        expect.objectContaining({
+          name: 'phonePrimaryPhoneCategory',
+          default: 'NULL',
         }),
         expect.objectContaining({
           name: 'phoneAdditionalPhones',
@@ -302,7 +306,7 @@ describe('Generate Column Definitions', () => {
         workspaceId,
       });
 
-      expect(columns).toHaveLength(4);
+      expect(columns).toHaveLength(5);
       expect(columns).toEqual([
         expect.objectContaining({
           name: 'phonePrimaryPhoneNumber',
@@ -314,6 +318,10 @@ describe('Generate Column Definitions', () => {
         }),
         expect.objectContaining({
           name: 'phonePrimaryPhoneCallingCode',
+          default: 'NULL',
+        }),
+        expect.objectContaining({
+          name: 'phonePrimaryPhoneCategory',
           default: 'NULL',
         }),
         expect.objectContaining({

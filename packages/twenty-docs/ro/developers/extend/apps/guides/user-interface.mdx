@@ -1,0 +1,122 @@
+---
+title: Interfață utilizator
+description: Alegeți o suprafață nativă pentru sarcină, construiți formulare cu 20 de UI și arătați utilizatorilor ce s-a întâmplat.
+---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+Începe de unde utilizatorul funcționează deja. Un câmp de vânzări care dorește să **găsească
+companii care nu au fost niciodată îmbogățite** poate filtra viziunea companiilor de la
+un câmp gol [Ultimul îmbogățit la](/ro/developers/extend/apps/guides/designing-your-app#choose-where-the-data-lives). Construirea unui tabel
+React ar însemna recrearea filtrării, sortării, selecției și navigării.
+
+## Alegeți o suprafață {#choose-a-surface}
+
+| Sarcina utilizator                                | Suprafață recomandată                                                                                                                                                                                                                                                                  |
+| ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Găsește sau compară înregistrările                | A [view](/ro/developers/extend/apps/layout/views). Adaugă un [articol din bara laterală](/ro/developers/extend/apps/layout/navigation-menu-items) dacă utilizatorii au nevoie de o comandă rapidă.                                                                                           |
+| Vezi informații în timp ce citești o înregistrare | Un câmp sau un [widget pagină de înregistrare](/ro/developers/extend/apps/layout/page-layouts). Adăugați un widget pentru componenta frontală pentru o interacțiune personalizată.                                                                                                        |
+| Rulează o acțiune cu un singur clic pe o selecție | O [comandă fără nume](/ro/developers/extend/apps/layout/command-menu-items#headless-commands). Utilizaţi `CommandModal` când acţiunea are nevoie de confirmare.                                                                                                                           |
+| Alegeți opțiunile înainte de a rula o acțiune     | O [comandă care deschide un panou lateral](/ro/developers/extend/apps/layout/front-components#basic-example). Păstraţi utilizatorul în înregistrarea sau lista curentă.                                                                                                                   |
+| Modifică o setare                                 | O [variabila aplicație](/ro/developers/extend/apps/config/application#workspace-and-user-variables). Utilizați un [element din meniul setărilor](/ro/developers/extend/apps/layout/front-components#settings-menu-items) pentru o configurare sau un manager de conexiune cu mai mulți pași. |
+| Explorează măsurători                             | Un tablou de bord cu widget-uri integrate. Rezervați o [pagină independentă](/ro/developers/extend/apps/layout/page-layouts#key-points) pentru o sarcină care are nevoie de propriul spațiu, cum ar fi un planificator de rute.                                                           |
+
+O sincronizare de fundal poate fi livrată fără o pagină. Elimină componenta
+de Bun venit al începătorului, aspectul paginii şi elementul de navigare dacă nu servesc nici unui scop.
+
+## Alege un control {#choose-a-control}
+
+Utilizaţi `twenty-ui` pentru interacţiunile standard. Folosește HTML pentru aspect și conținut personalizat
+Înainte de a construi o comandă, verificați [components](/ro/ui/components/overview)
+și [primitives](/ro/ui/primitives/overview) pentru un echivalent.
+
+| Interacţiune                                           | Control                                                                                                                                                           | Importă din                         |
+| ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| Începe acțiunea principală                             | [MainButton](/ro/ui/components/input/main-button) cu o etichetă precisă cum ar fi \*\*Companiile Enrich \*\*                                                         | `twenty-ui/components/input`        |
+| Oferă o acțiune secundară                              | [LightButton](/ro/ui/components/input/light-button) sau eticheta [LightIconButton](/ro/ui/components/input/light-icon-button)                                           | `twenty-ui/components/input`        |
+| Introduceți o valoare                                  | [Field](/ro/ui/primitives/input/field) cu `Field.Label`, `Input` și feedback de validare                                                                             | `twenty-ui/primitives/input`        |
+| Alegeți una dintre câteva valori                       | [Select](/ro/ui/primitives/input/select) cu `alignItemWithTrigger={false}` pe `Select.Positioner` astfel încât să se redeschidă în sandbox                           | `twenty-ui/primitives/input`        |
+| Opțiuni de căutare sau oferă un meniu de acțiuni       | [Dropdown](/ro/ui/components/navigation/dropdown) cu `type="picker"` sau `type="menu"`                                                                               | `twenty-ui/components/navigation`   |
+| Afișează un județ sau o categorie                      | [Status](/ro/ui/primitives/data-display/status) pentru un stat, [Tag](/ro/ui/primitives/data-display/tag) pentru o categorie                                            | `twenty-ui/primitives/data-display` |
+| Explicați o problemă care necesită atenție             | [Callout](/ro/ui/components/feedback/callout) cu următoarea acțiune                                                                                                  | `twenty-ui/components/feedback`     |
+| Confirmă o modificare distructivă sau acceptă salvarea | [Confirmare gazdă sau snackbar](/ro/developers/extend/apps/layout/front-components#host-communication-api) prin `openCommandConfirmationModal` sau `enqueueSnackbar` | `twenty-sdk/front-component`        |
+
+Douăzeci de persoane oferă tema şi stilurile. Citiți [`useTheme()`](/ro/developers/extend/apps/layout/front-components#theming-and-theme-tokens)
+în interiorul componentei. Folosiți spațierea și tokenurile de culoare, `Text` și `Heading`
+din `douăzeci și unu de primitives/typography`, și [iconițe individuale](/ro/developers/extend/apps/layout/front-components#icons)
+din `douăzeci enty-ui/icon`. Sari peste configurarea temelor autonome și folosește gazda pentru dialoguri.
+Componentele frontului rulează în [parțial DOM](/ro/developers/extend/apps/layout/front-components#current-limitations).
+
+## Arată rezultatul unei acțiuni în masă {#show-the-outcome-of-a-bulk-action}
+
+Pentru **Enrich companies**, aplicați comanda selecțiilor companiei. Citiți
+[`useSelectedRecordsFilter()`](/ro/developers/extend/apps/layout/front-components#select-all)
+pentru a include **Selectați toate** și a exclude rândurile nebifate. Opriți dacă filtrul este
+`null`. Tratarea unei selecții lipsă ca filtru gol poate afecta fiecare firmă.
+
+Trimite selecția către [o funcție logică](/ro/developers/extend/apps/guides/logic-and-performance#track-a-bulk-action).
+Dezactivați butonul de adăugare în timp ce solicitarea este în așteptare. După ce serverul acceptă
+lucrarea, afișați **În așteptare**. Păstraţi rezultatul disponibil după închiderea panoului.
+
+Această componentă preia starea întregii operațiuni din aplicație. O singură lucrare
+terminată vă spune doar despre propria parte a lucrării.
+
+```tsx
+import { useTranslate } from 'twenty-sdk/front-component';
+import { Callout } from 'twenty-ui/components/feedback';
+import { Status } from 'twenty-ui/primitives/data-display';
+
+type EnrichmentResultProps = {
+  state: 'queued' | 'running' | 'completed' | 'failed';
+  onReview: () => void;
+};
+
+export const EnrichmentResult = ({ state, onReview }: EnrichmentResultProps) => {
+  const { t } = useTranslate();
+
+  if (state === 'failed') {
+    return (
+      <Callout
+        role="alert"
+        status="error"
+        title={t('Enrichment stopped')}
+        description={t('Review the affected companies before retrying.')}
+        action={
+          <Callout.Action onClick={onReview}>
+            {t('Review companies')}
+          </Callout.Action>
+        }
+      />
+    );
+  }
+
+  return (
+    <div role="status">
+      {state === 'completed' ? (
+        <Status color="green">{t('Enrichment complete')}</Status>
+      ) : (
+        <Status color="blue" loading={state === 'running'}>
+          {state === 'queued' ? t('Queued') : t('Enriching companies')}
+        </Status>
+      )}
+    </div>
+  );
+};
+```
+
+Pentru un formular complet cu un selector și trimiterea acțiunii, vezi
+[Construirea UI](/ro/developers/extend/apps/tutorials/document-generator/building-the-ui).
+Utilizați [asistenți pentru traducere](/ro/developers/extend/apps/operations/translations#marking-front-component-strings)
+de la SDK pentru textul cu față.
+
+## Verifică interacțiunea {#verify-the-interaction}
+
+Deschide componenta reală în Twenty. Încercaţi un panou îngust, o etichetă
+lungă tradusă şi ambele teme. Finalizează sarcina cu tastatura, inclusiv redeschiderea
+un selector. Începeți fără date, apoi întrerupeți salvarea. Utilizatorii ar trebui să știe ce să facă mai departe
+și să păstreze intrările. Pentru acțiuni în masă, debifați un rând după **Selectați
+toate** și confirmați că rămâne neatins.
+
+Înregistrați rezultatele în [lista de verificare a calității aplicației](/ro/developers/extend/apps/guides/checklist#user-interface).
+
+<PageBanner illustration="card-page-front-components" />
