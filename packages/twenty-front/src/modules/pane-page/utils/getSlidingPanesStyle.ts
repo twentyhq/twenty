@@ -15,13 +15,13 @@ export const getSlidingPanesStyle = ({
 
   if (slidingPanePosition === 'first') {
     return {
-      gridTemplateColumns: `${slidingPaneWidth}px auto minmax(0, 1fr)`,
+      gridTemplateColumns: `${slidingPaneWidth}px minmax(0, 1fr)`,
       marginInlineStart: offset,
     };
   }
 
   return {
-    gridTemplateColumns: `minmax(0, 1fr) auto ${slidingPaneWidth}px`,
+    gridTemplateColumns: `minmax(0, 1fr) ${slidingPaneWidth}px`,
     marginInlineEnd: offset,
   };
 };

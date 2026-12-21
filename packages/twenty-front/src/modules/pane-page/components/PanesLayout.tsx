@@ -153,9 +153,7 @@ export const PanesLayout = ({
             elementRef={panesRef}
             onDimensionChange={handlePanesDimensionChange}
           />
-          {isDefined(slidingPane) ? (
-            <div />
-          ) : (
+          {!isDefined(slidingPane) && (
             <ResizeHandle
               axis="x"
               placement="gap"
