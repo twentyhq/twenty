@@ -1,5 +1,6 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
+import { useStore } from 'jotai';
 import { useContext } from 'react';
 import { createPath } from 'react-router-dom';
 import { isDefined } from 'twenty-shared/utils';
@@ -9,6 +10,7 @@ import { formatShortcut } from 'twenty-ui/primitives/typography';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { PaneContext } from '@/pane-page/contexts/PaneContext';
+import { isSidePanelOpenedState } from '@/side-panel/states/isSidePanelOpenedState';
 import { useGlobalHotkeys } from '@/ui/utilities/hotkey/hooks/useGlobalHotkeys';
 
 const StyledButtons = styled.div`
@@ -25,6 +27,8 @@ type OpenInFullPageShortcutEffectProps = {
 const OpenInFullPageShortcutEffect = ({
   openInFullPage,
 }: OpenInFullPageShortcutEffectProps) => {
+  const store = useStore();
+
   useGlobalHotkeys({
     keys: ['ctrl+Enter,meta+Enter'],
     callback: openInFullPage,
@@ -34,6 +38,8 @@ const OpenInFullPageShortcutEffect = ({
       // Fields and composers being edited keep cmd+enter for themselves
       enableOnFormTags: false,
       enableOnContentEditable: false,
+      // An open side panel has its own cmd+enter
+      ignoreEventWhen: () => store.get(isSidePanelOpenedState.atom),
     },
   });
 
