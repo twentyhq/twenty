@@ -1932,6 +1932,7 @@ export type CreateApplicationRegistration = {
 };
 
 export type CreateApplicationRegistrationInput = {
+  isOAuthOnly?: InputMaybe<Scalars['Boolean']['input']>;
   name: Scalars['String']['input'];
   oAuthRedirectUris?: InputMaybe<Array<Scalars['String']['input']>>;
   oAuthScopes?: InputMaybe<Array<Scalars['String']['input']>>;

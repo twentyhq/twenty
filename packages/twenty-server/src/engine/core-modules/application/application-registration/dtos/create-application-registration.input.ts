@@ -3,6 +3,7 @@ import { Field, InputType } from '@nestjs/graphql';
 import {
   ArrayMaxSize,
   IsArray,
+  IsBoolean,
   IsOptional,
   IsString,
   IsUUID,
@@ -36,4 +37,9 @@ export class CreateApplicationRegistrationInput {
   @MaxLength(256, { each: true })
   @IsOptional()
   oAuthScopes?: string[];
+
+  @Field({ nullable: true })
+  @IsBoolean()
+  @IsOptional()
+  isOAuthOnly?: boolean;
 }

@@ -99,6 +99,7 @@ export class StaleRegistrationCleanupService {
       .where('registration.sourceType = :sourceType', {
         sourceType: ApplicationRegistrationSourceType.OAUTH_ONLY,
       })
+      .andWhere('registration.ownerWorkspaceId IS NULL')
       .andWhere('registration.createdAt < :cutoffDate', { cutoffDate })
       .orderBy('registration.createdAt', 'ASC')
       .take(batchSize);
