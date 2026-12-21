@@ -1,5 +1,4 @@
 import { type ReactNode } from 'react';
-import { StandardObjectNameSingular } from 'twenty-shared/types';
 
 import { ObjectSortDropdownButton } from '@/object-record/object-sort-dropdown/components/ObjectSortDropdownButton';
 import { useRecordIndexContextOrThrow } from '@/object-record/record-index/contexts/RecordIndexContext';
@@ -21,6 +20,7 @@ type ViewBarProps = {
   className?: string;
   optionsDropdownButton: ReactNode;
   isReadOnly?: boolean;
+  shouldShowViewControls: boolean;
 };
 
 export const ViewBar = ({
@@ -28,9 +28,9 @@ export const ViewBar = ({
   className,
   optionsDropdownButton,
   isReadOnly = false,
+  shouldShowViewControls,
 }: ViewBarProps) => {
-  const { objectNamePlural, objectNameSingular, recordIndexId } =
-    useRecordIndexContextOrThrow();
+  const { objectNamePlural, recordIndexId } = useRecordIndexContextOrThrow();
 
   if (!objectNamePlural) {
     return;
@@ -41,9 +41,6 @@ export const ViewBar = ({
       <TopBar className={className} leftComponent={<ViewPickerDropdown />} />
     );
   }
-
-  const shouldShowViewControls =
-    objectNameSingular !== StandardObjectNameSingular.InboxThread;
 
   return (
     <ObjectSortDropdownComponentInstanceContext.Provider
