@@ -20,10 +20,7 @@ const COLLECTION_BY_MUTATION: Record<string, string> = {
   updateCallRecording: 'callRecordings',
   createPerson: 'people',
   createPeople: 'people',
-  updatePerson: 'people',
   updatePeople: 'people',
-  createCompanies: 'companies',
-  updateCompany: 'companies',
   updateCompanies: 'companies',
 };
 
@@ -82,6 +79,8 @@ const matchesCondition = ({
           isArray(operand) &&
           operand.some((part) => matchesCondition({ value, condition: part }))
         );
+      case 'not':
+        return !matchesCondition({ value, condition: operand });
       case 'eq':
         return value === operand;
       case 'neq':

@@ -1,4 +1,4 @@
-import { isNonEmptyString } from '@sniptt/guards';
+import { isNonEmptyArray, isNonEmptyString } from '@sniptt/guards';
 import { CoreApiClient } from 'twenty-client-sdk/core';
 import { isDefined } from 'twenty-sdk/utils';
 
@@ -9,7 +9,7 @@ import {
 import { AlloSyncError } from 'src/logic-functions/types/allo-sync-error';
 import { isAlloNotFoundError } from 'src/logic-functions/utils/is-allo-not-found-error.util';
 import { isAlloNumberAlreadyAssignedError } from 'src/logic-functions/utils/is-allo-number-already-assigned-error.util';
-import { saveAlloIdsOrThrow } from 'src/logic-functions/utils/save-allo-ids-or-throw.util';
+import { findAlloIdsSavedOnOtherRecordsOrThrow } from 'src/logic-functions/utils/find-allo-ids-saved-on-other-records-or-throw.util';
 
 export type AlloPersonPushOutcome = 'created' | 'adopted' | 'updated';
 
@@ -19,27 +19,16 @@ type AlloPersonPush = {
   person: AlloPerson;
 };
 
-// Trashed people keep their contact, so restoring one doesn't leave two people on it
-const isAlloContactSavedForAnotherPersonOrThrow = async ({
-  personId,
-  alloContactId,
-}: {
-  personId: string;
-  alloContactId: string;
-}): Promise<boolean> => {
-  const { people } = await new CoreApiClient().query({
+// One upsert instead of one update per person. Upsert creates a destroyed person and restores
+// a trashed one, so it only gets the people still live right before it.
+const saveAlloContactIdsOfLivePeopleOrThrow = async (
+  alloContactIdByPersonId: Map<string, string>,
+): Promise<void> => {
+  const personIds = [...alloContactIdByPersonId.keys()];
+  const client = new CoreApiClient();
+  const { people } = await client.query({
     people: {
-      __args: {
-        filter: {
-          alloContactId: { eq: alloContactId },
-          id: { neq: personId },
-          or: [
-            { deletedAt: { is: 'NULL' } },
-            { deletedAt: { is: 'NOT_NULL' } },
-          ],
-        },
-        first: 1,
-      },
+      __args: { filter: { id: { in: personIds } }, first: personIds.length },
       edges: { node: { id: true } },
     },
   });
@@ -48,17 +37,34 @@ const isAlloContactSavedForAnotherPersonOrThrow = async ({
     throw new AlloSyncError({ message: 'People query returned no connection' });
   }
 
-  return people.edges.length > 0;
+  const livePeople = people.edges.map(
+    ({ node: { id } }: { node: { id: string } }) => ({
+      id,
+      alloContactId: alloContactIdByPersonId.get(id),
+    }),
+  );
+
+  if (isNonEmptyArray(livePeople)) {
+    await client.mutation({
+      createPeople: { __args: { data: livePeople, upsert: true }, id: true },
+    });
+  }
 };
 
 export class AlloPersonPushService {
   // Saved once per job: the app's Twenty request budget is shared by every workspace
   private readonly unsavedAlloContactIdByPersonId: Map<string, string>;
 
-  constructor(
-    private readonly alloApiService: AlloApiService,
-    unsavedAlloContactIdByPersonId: Record<string, string> = {},
-  ) {
+  private readonly alloApiService: AlloApiService;
+
+  constructor({
+    alloApiService,
+    unsavedAlloContactIdByPersonId = {},
+  }: {
+    alloApiService: AlloApiService;
+    unsavedAlloContactIdByPersonId?: Record<string, string>;
+  }) {
+    this.alloApiService = alloApiService;
     this.unsavedAlloContactIdByPersonId = new Map(
       Object.entries(unsavedAlloContactIdByPersonId),
     );
@@ -102,10 +108,30 @@ export class AlloPersonPushService {
   }
 
   async saveAlloContactIdsOrThrow(): Promise<void> {
-    await saveAlloIdsOrThrow({
-      target: 'person',
-      alloIdByRecordId: this.unsavedAlloContactIdByPersonId,
-    });
+    const alloContactIdsTakenMeanwhile =
+      await findAlloIdsSavedOnOtherRecordsOrThrow({
+        target: 'person',
+        recordIds: [...this.unsavedAlloContactIdByPersonId.keys()],
+        alloIds: [...this.unsavedAlloContactIdByPersonId.values()],
+      });
+
+    // A job running at the same time took the same contact first, so this person finds another next time
+    for (const [personId, alloContactId] of this
+      .unsavedAlloContactIdByPersonId) {
+      if (alloContactIdsTakenMeanwhile.has(alloContactId)) {
+        console.warn(
+          `[allo] Allo contact ${alloContactId} was saved on another person meanwhile, so person ${personId} keeps none`,
+        );
+        this.unsavedAlloContactIdByPersonId.delete(personId);
+      }
+    }
+
+    if (this.unsavedAlloContactIdByPersonId.size > 0) {
+      await saveAlloContactIdsOfLivePeopleOrThrow(
+        this.unsavedAlloContactIdByPersonId,
+      );
+    }
+
     this.unsavedAlloContactIdByPersonId.clear();
   }
 
@@ -121,13 +147,17 @@ export class AlloPersonPushService {
         otherPersonId !== personId && otherAlloContactId === alloContactId,
     );
 
-    return (
-      isTakenInThisJob ||
-      (await isAlloContactSavedForAnotherPersonOrThrow({
-        personId,
-        alloContactId,
-      }))
-    );
+    if (isTakenInThisJob) {
+      return true;
+    }
+
+    const alloContactIdsTaken = await findAlloIdsSavedOnOtherRecordsOrThrow({
+      target: 'person',
+      recordIds: [personId],
+      alloIds: [alloContactId],
+    });
+
+    return alloContactIdsTaken.has(alloContactId);
   }
 
   // A contact saved by hand in Allo is taken over, but never one another Twenty person was pushed to

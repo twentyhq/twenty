@@ -217,7 +217,7 @@ const pushPersonUnlessRefusedOrThrow = async ({
   }
 };
 
-const findAlloContactIdsLeftUnsaved = async (
+const saveAlloContactIdsOrKeepUnsaved = async (
   personPushService: AlloPersonPushService,
 ): Promise<Record<string, string>> => {
   try {
@@ -276,10 +276,10 @@ export const alloPushPeopleJobHandler = async (
       return { success: true, pushedPersonCount: 0 };
     }
 
-    personPushService = new AlloPersonPushService(
+    personPushService = new AlloPersonPushService({
       alloApiService,
       unsavedAlloContactIdByPersonId,
-    );
+    });
 
     const pushServices = {
       personPushService,
@@ -304,7 +304,7 @@ export const alloPushPeopleJobHandler = async (
   } catch (error) {
     // Allo already holds the contacts made so far, so the retry carries their ids rather than creating them again
     const alloContactIdsLeftUnsaved = isDefined(personPushService)
-      ? await findAlloContactIdsLeftUnsaved(personPushService)
+      ? await saveAlloContactIdsOrKeepUnsaved(personPushService)
       : unsavedAlloContactIdByPersonId;
     const retryPersonIds = [
       ...new Set([

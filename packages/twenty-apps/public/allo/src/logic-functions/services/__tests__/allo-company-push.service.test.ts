@@ -129,7 +129,7 @@ describe('AlloCompanyPushService', () => {
 
   it('should reuse the company it created when saving its id failed', async () => {
     twenty.fake.runBeforeNextMutation({
-      mutationName: 'createCompanies',
+      mutationName: 'updateCompanies',
       run: () => {
         throw new Error('Twenty is unavailable');
       },

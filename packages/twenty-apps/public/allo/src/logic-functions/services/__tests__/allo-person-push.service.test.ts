@@ -50,7 +50,7 @@ const savedAlloContactId = (): string | null => {
 };
 
 const createPersonPushService = () =>
-  new AlloPersonPushService(new AlloApiService(API_KEY));
+  new AlloPersonPushService({ alloApiService: new AlloApiService(API_KEY) });
 
 const pushPerson = async () => {
   const personPushService = createPersonPushService();
@@ -220,6 +220,24 @@ describe('AlloPersonPushService', () => {
       id: PERSON_ID,
       deletedAt: '2026-12-21T10:00:00.000Z',
     });
+  });
+
+  it('should not save a contact another job saved on another person meanwhile', async () => {
+    const personPushService = createPersonPushService();
+
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    await personPushService.pushPersonOrThrow({
+      personId: PERSON_ID,
+      alloContactId: null,
+      person: PERSON,
+    });
+    twenty.fake.seed({
+      collection: 'people',
+      records: [{ id: 'person-reception', alloContactId: 'per-created-1' }],
+    });
+    await personPushService.saveAlloContactIdsOrThrow();
+
+    expect(savedAlloContactId()).toBeNull();
   });
 
   it('should leave other conflicts to the caller', async () => {

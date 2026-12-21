@@ -6,9 +6,8 @@ import {
   type AlloApiService,
   type AlloCompany,
 } from 'src/logic-functions/services/allo-api.service';
-import { AlloSyncError } from 'src/logic-functions/types/allo-sync-error';
 import { isAlloNotFoundError } from 'src/logic-functions/utils/is-allo-not-found-error.util';
-import { saveAlloIdsOrThrow } from 'src/logic-functions/utils/save-allo-ids-or-throw.util';
+import { findAlloIdsSavedOnOtherRecordsOrThrow } from 'src/logic-functions/utils/find-allo-ids-saved-on-other-records-or-throw.util';
 
 type AlloCompanyUpdateOutcome = 'updated' | 'not-in-allo';
 
@@ -30,39 +29,19 @@ const forgetAlloCompanyIdOrThrow = ({
     },
   });
 
-// Trashed companies keep their Allo company, so restoring one doesn't leave two companies on it
-const isAlloCompanySavedForAnotherCompanyOrThrow = async ({
+const saveAlloCompanyIdOrThrow = ({
   companyId,
   alloCompanyId,
 }: {
   companyId: string;
   alloCompanyId: string;
-}): Promise<boolean> => {
-  const { companies } = await new CoreApiClient().query({
-    companies: {
-      __args: {
-        filter: {
-          alloCompanyId: { eq: alloCompanyId },
-          id: { neq: companyId },
-          or: [
-            { deletedAt: { is: 'NULL' } },
-            { deletedAt: { is: 'NOT_NULL' } },
-          ],
-        },
-        first: 1,
-      },
-      edges: { node: { id: true } },
+}) =>
+  new CoreApiClient().mutation({
+    updateCompanies: {
+      __args: { filter: { id: { eq: companyId } }, data: { alloCompanyId } },
+      id: true,
     },
   });
-
-  if (!isDefined(companies)) {
-    throw new AlloSyncError({
-      message: 'Companies query returned no connection',
-    });
-  }
-
-  return companies.edges.length > 0;
-};
 
 export class AlloCompanyPushService {
   // A job reads its people before sending any, so a company created for one of them is only known here
@@ -101,10 +80,7 @@ export class AlloCompanyPushService {
       })) ?? (await this.alloApiService.createCompanyOrThrow(company));
 
     // Saved at once, unlike contacts: another job may look for this company by name meanwhile
-    await saveAlloIdsOrThrow({
-      target: 'company',
-      alloIdByRecordId: new Map([[companyId, alloCompanyId]]),
-    });
+    await saveAlloCompanyIdOrThrow({ companyId, alloCompanyId });
     this.alloCompanyIdByCompanyId.set(companyId, alloCompanyId);
 
     return alloCompanyId;
@@ -146,24 +122,22 @@ export class AlloCompanyPushService {
   }): Promise<string | null> {
     const alloCompanyIds =
       await this.alloApiService.findCompanyIdsByNameOrThrow(name);
+    const alloCompanyIdsTakenInThisJob = [...this.alloCompanyIdByCompanyId]
+      .filter(([otherCompanyId]) => otherCompanyId !== companyId)
+      .map(([, otherAlloCompanyId]) => otherAlloCompanyId);
+    const alloCompanyIdsTakenInTwenty =
+      await findAlloIdsSavedOnOtherRecordsOrThrow({
+        target: 'company',
+        recordIds: [companyId],
+        alloIds: alloCompanyIds,
+      });
 
-    for (const alloCompanyId of alloCompanyIds) {
-      const isTakenInThisJob = [...this.alloCompanyIdByCompanyId].some(
-        ([otherCompanyId, otherAlloCompanyId]) =>
-          otherCompanyId !== companyId && otherAlloCompanyId === alloCompanyId,
-      );
-
-      if (
-        !isTakenInThisJob &&
-        !(await isAlloCompanySavedForAnotherCompanyOrThrow({
-          companyId,
-          alloCompanyId,
-        }))
-      ) {
-        return alloCompanyId;
-      }
-    }
-
-    return null;
+    return (
+      alloCompanyIds.find(
+        (alloCompanyId) =>
+          !alloCompanyIdsTakenInThisJob.includes(alloCompanyId) &&
+          !alloCompanyIdsTakenInTwenty.has(alloCompanyId),
+      ) ?? null
+    );
   }
 }
