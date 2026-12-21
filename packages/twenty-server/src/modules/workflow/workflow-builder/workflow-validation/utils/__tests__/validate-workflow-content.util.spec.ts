@@ -159,7 +159,12 @@ describe('validateWorkflowContent', () => {
 
   it('reports only the schema problem of a step whose configuration does not parse', async () => {
     const codes = await getCodes({
-      steps: [buildStep(WorkflowActionType.CREATE_RECORD, { objectName: 1 })],
+      steps: [
+        buildStep(WorkflowActionType.CREATE_RECORD, {
+          objectName: 'ghost',
+          objectRecord: 'not a record',
+        }),
+      ],
     });
 
     expect([...new Set(codes)]).toEqual(['INVALID_STEP_PARAMS']);
