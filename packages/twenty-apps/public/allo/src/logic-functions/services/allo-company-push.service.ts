@@ -67,7 +67,6 @@ const isAlloCompanySavedForAnotherCompanyOrThrow = async ({
 export class AlloCompanyPushService {
   // A job reads its people before sending any, so a company created for one of them is only known here
   private readonly alloCompanyIdByCompanyId = new Map<string, string>();
-  private readonly unsavedAlloCompanyIdByCompanyId = new Map<string, string>();
 
   constructor(private readonly alloApiService: AlloApiService) {}
 
@@ -101,18 +100,14 @@ export class AlloCompanyPushService {
         name: company.name,
       })) ?? (await this.alloApiService.createCompanyOrThrow(company));
 
-    this.alloCompanyIdByCompanyId.set(companyId, alloCompanyId);
-    this.unsavedAlloCompanyIdByCompanyId.set(companyId, alloCompanyId);
-
-    return alloCompanyId;
-  }
-
-  async saveAlloCompanyIdsOrThrow(): Promise<void> {
+    // Saved at once, unlike contacts: another job may look for this company by name meanwhile
     await saveAlloIdsOrThrow({
       target: 'company',
-      alloIdByRecordId: this.unsavedAlloCompanyIdByCompanyId,
+      alloIdByRecordId: new Map([[companyId, alloCompanyId]]),
     });
-    this.unsavedAlloCompanyIdByCompanyId.clear();
+    this.alloCompanyIdByCompanyId.set(companyId, alloCompanyId);
+
+    return alloCompanyId;
   }
 
   async updateAlloCompanyOrThrow({

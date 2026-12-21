@@ -45,19 +45,12 @@ const savedAlloCompanyId = (): string | null => {
 const createCompanyPushService = () =>
   new AlloCompanyPushService(new AlloApiService(API_KEY));
 
-const findOrCreateAlloCompanyId = async () => {
-  const companyPushService = createCompanyPushService();
-  const alloCompanyId =
-    await companyPushService.findOrCreateAlloCompanyIdOrThrow({
-      companyId: COMPANY_ID,
-      alloCompanyId: savedAlloCompanyId(),
-      company: COMPANY,
-    });
-
-  await companyPushService.saveAlloCompanyIdsOrThrow();
-
-  return alloCompanyId;
-};
+const findOrCreateAlloCompanyId = () =>
+  createCompanyPushService().findOrCreateAlloCompanyIdOrThrow({
+    companyId: COMPANY_ID,
+    alloCompanyId: savedAlloCompanyId(),
+    company: COMPANY,
+  });
 
 describe('AlloCompanyPushService', () => {
   beforeEach(() => {

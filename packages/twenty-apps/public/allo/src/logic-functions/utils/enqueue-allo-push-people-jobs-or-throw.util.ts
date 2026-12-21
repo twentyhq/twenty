@@ -17,6 +17,8 @@ export type AlloPushPeopleJobPayload = {
   connectedAccountId: string;
   personIds: string[];
   attempt: number;
+  // Ids a failed attempt got from Allo but could not save in Twenty
+  unsavedAlloContactIdByPersonId?: Record<string, string>;
 };
 
 export const enqueueAlloPushPeopleJobsOrThrow = async ({

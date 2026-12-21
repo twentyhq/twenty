@@ -24,15 +24,14 @@ export const listOneAlloConnectionPerTeamOrThrow = async (): Promise<
       Number(isDefined(left.authFailedAt)) -
       Number(isDefined(right.authFailedAt)),
   );
-  const connectionByTeam = new Map<string, AppConnection>();
+  // Keys without a team count as one team, as the identify check lets them all in
+  const connectionByTeamId = new Map<string | null, AppConnection>();
 
   for (const connection of workingConnectionsFirst) {
-    const teamKey = connection.externalAccountId ?? connection.id;
-
-    if (!connectionByTeam.has(teamKey)) {
-      connectionByTeam.set(teamKey, connection);
+    if (!connectionByTeamId.has(connection.externalAccountId)) {
+      connectionByTeamId.set(connection.externalAccountId, connection);
     }
   }
 
-  return [...connectionByTeam.values()];
+  return [...connectionByTeamId.values()];
 };

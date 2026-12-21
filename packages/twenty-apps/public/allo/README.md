@@ -55,8 +55,9 @@
   Allo team: a key of another team is refused until its connection is removed.
 - **Saving a contact updates the person.** People and companies keep the id of
   their Allo contact or company in a read-only field, so the first sync updates
-  every person and company it sends. Workflows that run on any person or
-  company update run for each of them.
+  every person and company it sends. Each one shows that update in its
+  timeline, and workflows that run on any person or company update run for
+  each of them.
 - **Companies follow their people.** A company is saved in Allo, or matched to
   the Allo company with the same name, when its first person is sent. Edits
   to its name or website in Twenty are sent after that. Clearing the website

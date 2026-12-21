@@ -494,12 +494,17 @@ describe('alloPushPeopleJobHandler', () => {
         chainId: 'chain-1',
         connectedAccountId: CONNECTION_ID,
         personIds: ['person-2'],
+        unsavedAlloContactIdByPersonId: {},
         attempt: 2,
       },
     ]);
   });
 
-  it('should retry every person, without duplicating their contacts, when their Allo ids cannot be saved', async () => {
+  it('should hand the retry the contact ids it could not save, so people sharing a number get no second contact', async () => {
+    twenty.fake.seed({
+      collection: 'people',
+      records: [{ ...buildPerson(2), phones: buildPerson(1).phones }],
+    });
     mocks.mutation.mockImplementation(async (request) =>
       'createPeople' in request
         ? Promise.reject(new Error('Too Many Requests'))
@@ -510,16 +515,24 @@ describe('alloPushPeopleJobHandler', () => {
     await expect(runJob()).resolves.toEqual(
       expect.objectContaining({ success: false, nextAttempt: 2 }),
     );
-    expect(enqueuedPayloads()).toEqual([
-      expect.objectContaining({ personIds: ['person-1', 'person-2'] }),
-    ]);
+
+    const [retryPayload] = enqueuedPayloads();
+
+    expect(retryPayload).toEqual(
+      expect.objectContaining({
+        personIds: ['person-1', 'person-2'],
+        unsavedAlloContactIdByPersonId: {
+          'person-1': 'per-created-1',
+          'person-2': 'per-created-2',
+        },
+      }),
+    );
 
     mocks.mutation.mockImplementation(twenty.fake.mutation);
 
-    await expect(runJob(2)).resolves.toEqual({
-      success: true,
-      pushedPersonCount: 2,
-    });
+    await expect(
+      alloPushPeopleJobHandler({ ...retryPayload }),
+    ).resolves.toEqual({ success: true, pushedPersonCount: 2 });
     expect(allo.fake.listPeople()).toHaveLength(2);
     expect(
       twenty.fake.list('people').map(({ alloContactId }) => alloContactId),

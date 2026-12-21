@@ -53,19 +53,33 @@ const isAlloContactSavedForAnotherPersonOrThrow = async ({
 
 export class AlloPersonPushService {
   // Saved once per job: the app's Twenty request budget is shared by every workspace
-  private readonly unsavedAlloContactIdByPersonId = new Map<string, string>();
+  private readonly unsavedAlloContactIdByPersonId: Map<string, string>;
 
-  constructor(private readonly alloApiService: AlloApiService) {}
+  constructor(
+    private readonly alloApiService: AlloApiService,
+    unsavedAlloContactIdByPersonId: Record<string, string> = {},
+  ) {
+    this.unsavedAlloContactIdByPersonId = new Map(
+      Object.entries(unsavedAlloContactIdByPersonId),
+    );
+  }
+
+  getUnsavedAlloContactIds(): Record<string, string> {
+    return Object.fromEntries(this.unsavedAlloContactIdByPersonId);
+  }
 
   async pushPersonOrThrow({
     personId,
     alloContactId,
     person,
   }: AlloPersonPush): Promise<AlloPersonPushOutcome> {
-    if (isNonEmptyString(alloContactId)) {
+    const knownAlloContactId =
+      this.unsavedAlloContactIdByPersonId.get(personId) ?? alloContactId;
+
+    if (isNonEmptyString(knownAlloContactId)) {
       try {
         await this.alloApiService.updatePersonOrThrow({
-          personId: alloContactId,
+          personId: knownAlloContactId,
           person,
         });
 
@@ -74,6 +88,8 @@ export class AlloPersonPushService {
         if (!isAlloNotFoundError(error)) {
           throw error;
         }
+
+        this.unsavedAlloContactIdByPersonId.delete(personId);
       }
     }
 
