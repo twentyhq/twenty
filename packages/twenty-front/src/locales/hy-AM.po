@@ -27134,11 +27134,6 @@ msgstr "Փոխել {label} սյունակի չափը"
 msgid "Resize input"
 msgstr "Փոխել մուտքագրման դաշտի չափը"
 
-#. js-lingui-id: 16Ic6d
-#: src/modules/pane-page/components/SplitViewListPaneResizeHandle.tsx
-msgid "Resize list"
-msgstr "Փոխել ցանկի չափը"
-
 #. js-lingui-id: vGU/RI
 #: src/modules/log-console/components/LogConsole.tsx
 msgid "Resize log console"
@@ -27168,6 +27163,11 @@ msgstr "Փոխել ելքի չափը"
 #: src/modules/side-panel/components/SidePanelForDesktop.tsx
 msgid "Resize side panel"
 msgstr "Փոխել կողային վահանակի չափը"
+
+#. js-lingui-id: zFMPO0
+#: src/modules/pane-page/components/PanesLayout.tsx
+msgid "Resize split view"
+msgstr ""
 
 #. js-lingui-id: N0vrR6
 #: src/modules/settings/billing/components/internal/ResourceCreditPriceSelector.tsx
