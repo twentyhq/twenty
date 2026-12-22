@@ -102,12 +102,7 @@ export class ConnectedAccountMetadataService {
         }),
       )
       .filter((connectedAccount) =>
-        isDefined(userWorkspaceId)
-          ? isConnectedAccountUsableByCaller({
-              connectedAccount,
-              userWorkspaceId,
-            })
-          : connectedAccount.scope === 'WORKSPACE',
+        isConnectedAccountUsableByCaller({ connectedAccount, userWorkspaceId }),
       );
   }
 
@@ -226,7 +221,7 @@ export class ConnectedAccountMetadataService {
     workspaceId,
   }: {
     id: string;
-    userWorkspaceId: string;
+    userWorkspaceId: string | undefined;
     workspaceId: string;
   }): Promise<ConnectedAccountEntity> {
     const connectedAccount = await this.findByIdOrThrow({ id, workspaceId });
@@ -235,7 +230,7 @@ export class ConnectedAccountMetadataService {
       !isConnectedAccountUsableByCaller({ connectedAccount, userWorkspaceId })
     ) {
       throw new ConnectedAccountException(
-        `Connected account ${id} is not usable by user workspace ${userWorkspaceId}`,
+        `Connected account ${id} is not usable by ${isDefined(userWorkspaceId) ? `user workspace ${userWorkspaceId}` : 'a caller without a user workspace'}`,
         ConnectedAccountExceptionCode.CONNECTED_ACCOUNT_OWNERSHIP_VIOLATION,
       );
     }

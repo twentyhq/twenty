@@ -36,8 +36,28 @@ export class DraftEmailTool implements Tool {
     parameters: EmailToolInput,
     context: ToolExecutionContext,
   ): Promise<ToolOutput> {
+    return this.run(parameters, context, (args) =>
+      this.emailComposerService.composeEmail(args),
+    );
+  }
+
+  // See EmailComposerService.composeEmailForWorkflowStep
+  async executeWorkflowStep(
+    parameters: EmailToolInput,
+    context: ToolExecutionContext,
+  ): Promise<ToolOutput> {
+    return this.run(parameters, context, (args) =>
+      this.emailComposerService.composeEmailForWorkflowStep(args),
+    );
+  }
+
+  private async run(
+    parameters: EmailToolInput,
+    context: ToolExecutionContext,
+    composeEmail: EmailComposerService['composeEmail'],
+  ): Promise<ToolOutput> {
     try {
-      const result = await this.emailComposerService.composeEmail({
+      const result = await composeEmail({
         parameters: {
           ...parameters,
           body: convertEmailBodyInputToEmailDocument(parameters.body),

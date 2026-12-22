@@ -66,4 +66,13 @@ describe('selectConnectedAccountIdForCaller', () => {
       }),
     ).toBeUndefined();
   });
+
+  it('only offers a workspace-shared account to a caller without a user workspace', () => {
+    expect(
+      selectConnectedAccountIdForCaller({
+        connectedAccounts: [colleagueAccount, ownAccount, sharedAccount],
+        userWorkspaceId: undefined,
+      }),
+    ).toBe('shared-account-id');
+  });
 });
