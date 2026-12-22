@@ -75,6 +75,8 @@ export enum SettingsPath {
   AvailableApplicationContentTypeDetail = 'applications/available/:availableApplicationId/content/:contentType',
   ApplicationRegistrationDetail = 'developers/apps/:applicationRegistrationId',
   ApplicationRegistrationMonitoring = 'developers/apps/:applicationRegistrationId/monitoring',
+  ApplicationRegistrationNewPrice = 'developers/apps/:applicationRegistrationId/prices/new',
+  ApplicationRegistrationPriceDetail = 'developers/apps/:applicationRegistrationId/prices/:priceUniversalIdentifier',
   LogicFunctions = 'functions',
   NewLogicFunction = 'functions/new',
   LogicFunctionDetail = 'functions/:logicFunctionId',
