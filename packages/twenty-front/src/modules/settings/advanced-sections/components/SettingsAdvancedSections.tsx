@@ -1,3 +1,4 @@
+import { css } from '@linaria/core';
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { type ReactNode, useRef, useState } from 'react';
@@ -53,16 +54,16 @@ const StyledHint = styled.span<{ isSettled: boolean }>`
 `;
 
 // The chevron slides with the hint width animation, so it rotates on the same curve
+const chevronRotationClassName = css`
+  transition-timing-function: ${MOTION_EASING};
+`;
+
 const StyledChevron = styled.span`
   color: ${themeCssVariables.font.color.tertiary};
   display: flex;
   flex-shrink: 0;
   margin-left: ${themeCssVariables.spacing[2]};
   transition: color ${FAST_DURATION} ease;
-
-  & > svg {
-    transition-timing-function: ${MOTION_EASING};
-  }
 
   @media (prefers-reduced-motion: reduce) {
     transition: none;
@@ -229,7 +230,11 @@ export const SettingsAdvancedSections = ({
           </StyledHint>
         </StyledHintTrack>
         <StyledChevron>
-          <IconChevronExpand isExpanded={isOpen} size={theme.icon.size.sm} />
+          <IconChevronExpand
+            isExpanded={isOpen}
+            size={theme.icon.size.sm}
+            className={chevronRotationClassName}
+          />
         </StyledChevron>
         <StyledRule />
       </Collapsible.Trigger>
