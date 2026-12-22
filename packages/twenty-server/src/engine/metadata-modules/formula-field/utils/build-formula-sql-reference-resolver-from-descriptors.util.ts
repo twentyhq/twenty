@@ -14,7 +14,6 @@ import { COMPUTED_COLUMN_CURRENT_WORKSPACE_MEMBER_ID_PARAMETER_NAME } from 'src/
 import { COMPUTED_COLUMN_RECORD_ALIAS } from 'src/engine/twenty-orm/table-shape/constants/computed-column-record-alias.constant';
 
 const LOOKUP_ALIAS = 'lookup';
-// No column holds the reader: each statement binds it, as the compiled formula is shared by every reader
 const CURRENT_WORKSPACE_MEMBER_ID_SQL = `:${COMPUTED_COLUMN_CURRENT_WORKSPACE_MEMBER_ID_PARAMETER_NAME}::uuid`;
 
 type FormulaSqlFieldRead = {

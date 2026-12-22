@@ -5,7 +5,6 @@ import { FieldMetadataType } from '@/types/FieldMetadataType';
 import { RelationType } from '@/types/RelationType';
 import { isDefined } from '@/utils/validation/isDefined';
 
-// The reader is read like a relation to a workspace member, and a field of the object with the same name hides it
 export const addCurrentWorkspaceMemberExpressionField = ({
   fields,
   workspaceMemberFields,

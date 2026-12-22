@@ -80,7 +80,6 @@ export type QueryBuilderContext = {
   executor: QueryExecutor;
   recordReadRestrictions: RecordReadRestrictions;
   featureFlagsMap?: Partial<Record<FeatureFlagKey, boolean>>;
-  // Null without a member; left out, a statement reading it through a computed column is refused
   currentWorkspaceMemberId?: string | null;
   tableShapeByObjectMetadataId: (
     objectMetadataId: string,

@@ -14,7 +14,6 @@ type CurrentWorkspaceMemberRelationObject = Pick<
   'id' | 'nameSingular' | 'namePlural'
 >;
 
-// No field holds the reader, so the editor lists it as a relation of the object to its workspace member
 export const buildCurrentWorkspaceMemberFieldMetadataItem = ({
   objectMetadataItem,
   workspaceMemberObjectMetadataItem,
