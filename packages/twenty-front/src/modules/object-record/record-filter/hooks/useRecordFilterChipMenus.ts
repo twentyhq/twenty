@@ -1,5 +1,6 @@
 import { useStore } from 'jotai';
 import { useCallback, useState, useSyncExternalStore } from 'react';
+import { isDefined } from 'twenty-shared/utils';
 import { type DropdownDismissEvent } from 'twenty-ui/components/navigation';
 
 import { useCloseDropdown } from '@/ui/layout/dropdown/hooks/useCloseDropdown';
@@ -14,6 +15,18 @@ export const useRecordFilterChipMenus = (menuDropdownIds: string[]) => {
   const [chipElement, setChipElement] = useState<HTMLDivElement | null>(null);
   const [segmentElement, setSegmentElement] = useState<HTMLElement | null>(
     null,
+  );
+
+  // A chip that mounts again leaves the pressed segment off the page.
+  const handleChipElementChange = useCallback(
+    (newChipElement: HTMLDivElement | null) => {
+      setChipElement(newChipElement);
+
+      if (!isDefined(newChipElement)) {
+        setSegmentElement(null);
+      }
+    },
+    [],
   );
 
   const valueSegmentRef = useCallback(
@@ -61,7 +74,7 @@ export const useRecordFilterChipMenus = (menuDropdownIds: string[]) => {
 
   return {
     menuAnchorElement: segmentElement ?? chipElement,
-    setChipElement,
+    setChipElement: handleChipElementChange,
     setSegmentElement,
     valueSegmentRef,
     openMenuDropdownId,

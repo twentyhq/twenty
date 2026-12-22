@@ -1,3 +1,4 @@
+import { FILTER_CHIP_MENU_COLLISION_AVOIDANCE } from '@/object-record/record-filter/constants/FilterChipMenuCollisionAvoidance';
 import { useRecordFilterChipMenus } from '@/object-record/record-filter/hooks/useRecordFilterChipMenus';
 import { getEmptyRecordFilterChipInput } from '@/object-record/record-filter/utils/getEmptyRecordFilterChipInput';
 import { currentRecordFiltersComponentState } from '@/object-record/record-filter/states/currentRecordFiltersComponentState';
@@ -284,13 +285,18 @@ export const EditableFilterDropdownButton = ({
         <DropdownContent
           anchor={menuAnchorElement}
           sideOffset={8}
+          collisionAvoidance={FILTER_CHIP_MENU_COLLISION_AVOIDANCE}
           finalFocus={getFinalFocusElement}
           width={GenericDropdownContentWidth.Large}
           aria-label={t`${recordFilter.label} filter`}
         >
           {editableFilterChipOpenedSegment === 'field' && (
             <EditableFilterChipFieldMenu
-              selectedFieldMetadataItemId={recordFilter.fieldMetadataId}
+              selectedFieldMetadataItemId={
+                isDefined(recordFilter.relationTargetFieldMetadataId)
+                  ? undefined
+                  : recordFilter.fieldMetadataId
+              }
               onFieldSelect={handleFieldSelect}
             />
           )}

@@ -112,6 +112,34 @@
   returns a class based on the component's state.
 </ParamField>
 
+<ParamField body="Content.collisionAvoidance" type="CollisionAvoidance">
+  Determines how to handle collisions when positioning the popup.
+
+  `side` controls overflow on the preferred placement axis (`top`/`bottom` or `left`/`right`):
+  - `'flip'`: keep the requested side when it fits; otherwise try the opposite side
+    (`top` and `bottom`, or `left` and `right`).
+  - `'shift'`: never change side; keep the requested side and move the popup within
+    the clipping boundary so it stays visible.
+  - `'none'`: do not correct side-axis overflow.
+
+  `align` controls overflow on the alignment axis (`start`/`center`/`end`):
+  - `'flip'`: keep side, but swap `start` and `end` when the requested alignment overflows.
+  - `'shift'`: keep side and requested alignment, then nudge the popup along the
+    alignment axis to fit.
+  - `'none'`: do not correct alignment-axis overflow.
+
+  `fallbackAxisSide` controls fallback behavior on the perpendicular axis when the
+  preferred axis cannot fit:
+  - `'start'`: allow perpendicular fallback and try the logical start side first
+    (`top` before `bottom`, or `left` before `right` in LTR).
+  - `'end'`: allow perpendicular fallback and try the logical end side first
+    (`bottom` before `top`, or `right` before `left` in LTR).
+  - `'none'`: do not fallback to the perpendicular axis.
+
+  When `side` is `'shift'`, explicitly setting `align` only supports `'shift'` or `'none'`.
+  If `align` is omitted, it defaults to `'flip'`.
+</ParamField>
+
 <ParamField body="Content.collisionPadding" type="Padding" default="5">
   Additional space to maintain from the edge of the collision boundary.
 </ParamField>

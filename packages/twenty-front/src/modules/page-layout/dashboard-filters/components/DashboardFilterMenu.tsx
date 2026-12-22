@@ -2,6 +2,7 @@ import { type ComponentProps } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { type DropdownDismissEvent } from 'twenty-ui/components/navigation';
 
+import { FILTER_CHIP_MENU_COLLISION_AVOIDANCE } from '@/object-record/record-filter/constants/FilterChipMenuCollisionAvoidance';
 import { type DashboardFilterChipPlacement } from '@/page-layout/dashboard-filters/types/DashboardFilterChipPlacement';
 import { useIsPageLayoutInEditMode } from '@/page-layout/hooks/useIsPageLayoutInEditMode';
 import { SIDE_PANEL_CLICK_OUTSIDE_ID } from '@/side-panel/constants/SidePanelClickOutsideId';
@@ -57,6 +58,7 @@ export const DashboardFilterMenu = ({
       <DropdownContent
         anchor={anchor}
         sideOffset={8}
+        collisionAvoidance={FILTER_CHIP_MENU_COLLISION_AVOIDANCE}
         finalFocus={finalFocus}
         width={width}
         aria-label={ariaLabel}

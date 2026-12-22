@@ -25,7 +25,7 @@ import { useCheckIsSoftDeleteFilter } from '@/object-record/record-filter/hooks/
 import { anyFieldFilterValueComponentState } from '@/object-record/record-filter/states/anyFieldFilterValueComponentState';
 import { isDropdownOpenComponentState } from '@/ui/layout/dropdown/states/isDropdownOpenComponentState';
 import { ScrollWrapper } from '@/ui/utilities/scroll/components/ScrollWrapper';
-import { HIDDEN_SCROLLBAR_CSS } from '@/ui/utilities/scroll/styles/HiddenScrollbarCSS';
+import { TOUCH_HIDDEN_SCROLLBAR_CSS } from '@/ui/utilities/scroll/styles/TouchHiddenScrollbarCSS';
 import { AnyFieldSearchDropdownButton } from '@/views/components/AnyFieldSearchDropdownButton';
 import { useRecordIndexContextOrThrow } from '@/object-record/record-index/contexts/RecordIndexContext';
 import { getAnyFieldSearchDropdownId } from '@/views/utils/getAnyFieldSearchDropdownId';
@@ -86,7 +86,7 @@ const StyledFilterContainer = styled.div`
 `;
 
 const StyledChipScrollWrapper = styled(ScrollWrapper)`
-  ${HIDDEN_SCROLLBAR_CSS}
+  ${TOUCH_HIDDEN_SCROLLBAR_CSS}
 `;
 
 const StyledSeparatorContainer = styled.div`

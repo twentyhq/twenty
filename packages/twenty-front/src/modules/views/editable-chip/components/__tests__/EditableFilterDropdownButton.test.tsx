@@ -72,7 +72,23 @@ const buildSavedFilter = ({
   };
 };
 
+const companyEmployeesFilter: RecordFilter = {
+  ...buildSavedFilter({
+    fieldName: 'company',
+    subFieldName: undefined,
+    value: '10',
+  }),
+  id: 'company-employees',
+  label: 'Company → Employees',
+  type: 'NUMBER',
+  relationTargetFieldMetadataId: getMockFieldMetadataItemOrThrow({
+    objectMetadataItem: getMockObjectMetadataItemOrThrow('company'),
+    fieldName: 'employees',
+  }).id,
+};
+
 const savedFilters = [
+  companyEmployeesFilter,
   buildSavedFilter({
     fieldName: 'createdBy',
     subFieldName: 'source',
@@ -221,6 +237,21 @@ describe('EditableFilterDropdownButton', () => {
       expect(screen.getByLabelText('Amount value')).toHaveValue('100');
     },
   );
+
+  it('does not tick the relation of a filter on one of its fields', async () => {
+    const user = renderFilterBar();
+
+    await user.click(
+      await screen.findByRole('button', { name: 'Load company-employees' }),
+    );
+    await user.click(
+      await screen.findByRole('button', { name: 'Company → Employees' }),
+    );
+
+    expect(
+      await screen.findByRole('option', { name: 'Company' }),
+    ).toHaveAttribute('aria-selected', 'false');
+  });
 
   it('marks only the segment whose menu is open as expanded', async () => {
     const user = renderFilterBar();

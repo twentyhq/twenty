@@ -7,7 +7,7 @@ import { useCurrentPageLayoutOrThrow } from '@/page-layout/hooks/useCurrentPageL
 import { useIsPageLayoutInEditMode } from '@/page-layout/hooks/useIsPageLayoutInEditMode';
 import { usePageLayoutTabWithVisibleWidgetsOrThrow } from '@/page-layout/hooks/usePageLayoutTabWithVisibleWidgetsOrThrow';
 import { ScrollWrapper } from '@/ui/utilities/scroll/components/ScrollWrapper';
-import { HIDDEN_SCROLLBAR_CSS } from '@/ui/utilities/scroll/styles/HiddenScrollbarCSS';
+import { TOUCH_HIDDEN_SCROLLBAR_CSS } from '@/ui/utilities/scroll/styles/TouchHiddenScrollbarCSS';
 import { useLingui } from '@lingui/react/macro';
 import { styled } from '@linaria/react';
 import { isNonEmptyArray } from 'twenty-shared/utils';
@@ -31,7 +31,7 @@ const StyledChipsContainer = styled.div`
 `;
 
 const StyledChipsScrollWrapper = styled(ScrollWrapper)`
-  ${HIDDEN_SCROLLBAR_CSS}
+  ${TOUCH_HIDDEN_SCROLLBAR_CSS}
 `;
 
 const StyledChips = styled.div`

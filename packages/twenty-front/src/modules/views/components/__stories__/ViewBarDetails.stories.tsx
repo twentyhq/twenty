@@ -47,6 +47,43 @@ const meta: Meta<typeof ViewBarDetails> = {
 export default meta;
 type Story = StoryObj<typeof ViewBarDetails>;
 
+const loadNameFilter = async ({
+  viewBarId,
+  value,
+}: {
+  viewBarId: string;
+  value: string;
+}) => {
+  const nameField = getMockFieldMetadataItemOrThrow({
+    objectMetadataItem: getMockObjectMetadataItemOrThrow('company'),
+    fieldName: 'name',
+  });
+
+  await waitFor(() =>
+    expect(
+      jotaiStore.get(
+        contextStoreCurrentViewIdComponentState.atomFamily({
+          instanceId: MAIN_CONTEXT_STORE_INSTANCE_ID,
+        }),
+      ),
+    ).toBe(companyView.id),
+  );
+  jotaiStore.set(
+    currentRecordFiltersComponentState.atomFamily({ instanceId: viewBarId }),
+    [
+      {
+        id: 'name-filter',
+        fieldMetadataId: nameField.id,
+        label: nameField.label,
+        type: 'TEXT',
+        operand: ViewFilterOperand.CONTAINS,
+        value,
+        displayValue: value,
+      },
+    ],
+  );
+};
+
 export const PresetFilter: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -79,36 +116,7 @@ export const AddFilterWhileTheOnlyFilterIsEmpty: Story = {
   args: { hasFilterButton: true },
   play: async ({ canvasElement, args }) => {
     const canvas = within(canvasElement);
-    const nameField = getMockFieldMetadataItemOrThrow({
-      objectMetadataItem: getMockObjectMetadataItemOrThrow('company'),
-      fieldName: 'name',
-    });
-
-    await waitFor(() =>
-      expect(
-        jotaiStore.get(
-          contextStoreCurrentViewIdComponentState.atomFamily({
-            instanceId: MAIN_CONTEXT_STORE_INSTANCE_ID,
-          }),
-        ),
-      ).toBe(companyView.id),
-    );
-    jotaiStore.set(
-      currentRecordFiltersComponentState.atomFamily({
-        instanceId: args.viewBarId,
-      }),
-      [
-        {
-          id: 'empty-name-filter',
-          fieldMetadataId: nameField.id,
-          label: nameField.label,
-          type: 'TEXT',
-          operand: ViewFilterOperand.CONTAINS,
-          value: '',
-          displayValue: '',
-        },
-      ],
-    );
+    await loadNameFilter({ viewBarId: args.viewBarId, value: '' });
 
     await waitFor(async () =>
       expect(
@@ -123,5 +131,35 @@ export const AddFilterWhileTheOnlyFilterIsEmpty: Story = {
     await expect(
       await screen.findByRole('dialog', { name: 'Add filter' }),
     ).toBeVisible();
+  },
+};
+
+export const FieldMenuStaysUnderItsChip: Story = {
+  args: { hasFilterButton: true },
+  decorators: [
+    (Story) => (
+      <div style={{ paddingTop: '45vh' }}>
+        <Story />
+      </div>
+    ),
+  ],
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+
+    await loadNameFilter({ viewBarId: args.viewBarId, value: 'Acme' });
+
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Add filter' }),
+    );
+
+    const chip = canvas.getByRole('group', { name: 'Select field filter' });
+    const menu = await screen.findByRole('dialog', { name: 'Add filter' });
+
+    await waitFor(() =>
+      expect(menu.getBoundingClientRect().left).toBeCloseTo(
+        chip.getBoundingClientRect().left,
+        0,
+      ),
+    );
   },
 };

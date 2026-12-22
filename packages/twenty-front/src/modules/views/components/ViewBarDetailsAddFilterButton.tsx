@@ -8,6 +8,7 @@ import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataIte
 import { ObjectFilterDropdownComponentInstanceContext } from '@/object-record/object-filter-dropdown/states/contexts/ObjectFilterDropdownComponentInstanceContext';
 import { objectFilterDropdownSearchInputComponentState } from '@/object-record/object-filter-dropdown/states/objectFilterDropdownSearchInputComponentState';
 import { useRecordIndexContextOrThrow } from '@/object-record/record-index/contexts/RecordIndexContext';
+import { FILTER_CHIP_MENU_COLLISION_AVOIDANCE } from '@/object-record/record-filter/constants/FilterChipMenuCollisionAvoidance';
 import { RecordFilterChip } from '@/object-record/record-filter/components/RecordFilterChip';
 import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent';
 import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
@@ -95,6 +96,7 @@ export const ViewBarDetailsAddFilterButton = () => {
         <DropdownContent
           anchor={chipRef}
           sideOffset={8}
+          collisionAvoidance={FILTER_CHIP_MENU_COLLISION_AVOIDANCE}
           finalFocus={false}
           width={GenericDropdownContentWidth.Large}
           aria-label={t`Add filter`}

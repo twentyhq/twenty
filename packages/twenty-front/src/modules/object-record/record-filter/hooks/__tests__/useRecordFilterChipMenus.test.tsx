@@ -7,7 +7,13 @@ import { RecordFilterOperand } from 'twenty-shared/types';
 import { RecordFilterChip } from '@/object-record/record-filter/components/RecordFilterChip';
 import { useRecordFilterChipMenus } from '@/object-record/record-filter/hooks/useRecordFilterChipMenus';
 
-const ChipWithAnchor = ({ valueLabel }: { valueLabel: string }) => {
+const ChipWithAnchor = ({
+  chipKey,
+  valueLabel,
+}: {
+  chipKey?: string;
+  valueLabel: string;
+}) => {
   const {
     menuAnchorElement,
     setChipElement,
@@ -18,6 +24,7 @@ const ChipWithAnchor = ({ valueLabel }: { valueLabel: string }) => {
   return (
     <>
       <RecordFilterChip
+        key={chipKey}
         ref={setChipElement}
         valueSegmentRef={valueSegmentRef}
         fieldLabel="Stage"
@@ -33,9 +40,9 @@ const ChipWithAnchor = ({ valueLabel }: { valueLabel: string }) => {
   );
 };
 
-const renderChip = (valueLabel: string) => (
+const renderChip = (valueLabel: string, chipKey?: string) => (
   <I18nProvider i18n={i18n}>
-    <ChipWithAnchor valueLabel={valueLabel} />
+    <ChipWithAnchor chipKey={chipKey} valueLabel={valueLabel} />
   </I18nProvider>
 );
 
@@ -57,5 +64,14 @@ describe('useRecordFilterChipMenus', () => {
     rerender(renderChip(''));
 
     expect(screen.getByRole('status')).toHaveTextContent('is');
+  });
+
+  it('anchors the menu to the new chip when the chip mounts again', async () => {
+    const { rerender } = render(renderChip('New', 'text-chip'));
+
+    await userEvent.click(screen.getByRole('button', { name: 'Stage' }));
+    rerender(renderChip('New', 'relation-chip'));
+
+    expect(screen.getByRole('status')).toHaveTextContent('group');
   });
 });
