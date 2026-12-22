@@ -7,13 +7,17 @@ import { StandardObjectNameSingular } from 'twenty-shared/types';
 import { isNonEmptyArray } from 'twenty-shared/utils';
 
 import { CommonFindManyQueryRunnerService } from 'src/engine/api/common/common-query-runners/common-find-many-query-runner.service';
+import {
+  CommonQueryRunnerException,
+  CommonQueryRunnerExceptionCode,
+} from 'src/engine/api/common/common-query-runners/errors/common-query-runner.exception';
 import { isRecordFilterEmpty } from 'src/engine/api/common/common-query-runners/utils/is-record-filter-empty.util';
 import { DEFAULT_ID_ORDER_BY_TIEBREAKER } from 'src/engine/api/common/constants/default-id-order-by-tiebreaker.constant';
+import { type CommonBaseQueryRunnerContext } from 'src/engine/api/common/types/common-base-query-runner-context.type';
 import { type ObjectRecordFilter } from 'src/engine/api/graphql/workspace-query-builder/interfaces/object-record.interface';
 import { type UserWorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { CommonApiContextBuilderService } from 'src/engine/core-modules/record-crud/services/common-api-context-builder.service';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
-import { hasValidInboxThreadFilterShape } from 'src/engine/metadata-modules/ai/ai-chat/utils/has-valid-inbox-thread-filter-shape.util';
 import {
   AiException,
   AiExceptionCode,
@@ -38,10 +42,7 @@ export class InboxThreadFilterService {
     filter: Partial<ObjectRecordFilter>;
     processBatch: (threadIds: string[]) => Promise<number>;
   }): Promise<number> {
-    if (
-      !hasValidInboxThreadFilterShape(filter) ||
-      isRecordFilterEmpty(filter)
-    ) {
+    if (isRecordFilterEmpty(filter)) {
       throw new AiException(
         doNotTranslate('A non-empty filter is required for bulk chat actions'),
         AiExceptionCode.INVALID_AGENT_INPUT,
@@ -64,22 +65,12 @@ export class InboxThreadFilterService {
     let skippedCount = 0;
 
     while (true) {
-      const {
-        results: { records, pageInfo },
-      } = await this.commonFindManyRunner.execute(
-        {
-          filter,
-          first: batchSize,
-          orderBy: [DEFAULT_ID_ORDER_BY_TIEBREAKER],
-          after,
-          selectedFields: {
-            fields: { id: true },
-            aggregates: [],
-            relations: {},
-          },
-        },
+      const { records, pageInfo } = await this.findThreadPageOrThrow({
+        filter,
+        first: batchSize,
+        after,
         queryRunnerContext,
-      );
+      });
 
       const nextCursor = pageInfo.endCursor ?? undefined;
       const canAdvance = isNonEmptyString(nextCursor) && nextCursor !== after;
@@ -100,6 +91,50 @@ export class InboxThreadFilterService {
       }
 
       after = nextCursor;
+    }
+  }
+
+  private async findThreadPageOrThrow({
+    filter,
+    first,
+    after,
+    queryRunnerContext,
+  }: {
+    filter: Partial<ObjectRecordFilter>;
+    first: number;
+    after: string | undefined;
+    queryRunnerContext: CommonBaseQueryRunnerContext;
+  }) {
+    try {
+      const { results } = await this.commonFindManyRunner.execute(
+        {
+          filter,
+          first,
+          orderBy: [DEFAULT_ID_ORDER_BY_TIEBREAKER],
+          after,
+          selectedFields: {
+            fields: { id: true },
+            aggregates: [],
+            relations: {},
+          },
+        },
+        queryRunnerContext,
+      );
+
+      return results;
+    } catch (error) {
+      if (
+        !(error instanceof CommonQueryRunnerException) ||
+        error.code !== CommonQueryRunnerExceptionCode.INVALID_ARGS_FILTER
+      ) {
+        throw error;
+      }
+
+      throw new AiException(
+        error.message,
+        AiExceptionCode.INVALID_AGENT_INPUT,
+        { userFriendlyMessage: error.userFriendlyMessage },
+      );
     }
   }
 }
