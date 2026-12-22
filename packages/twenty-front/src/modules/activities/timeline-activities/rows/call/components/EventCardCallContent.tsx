@@ -109,12 +109,17 @@ export const EventCardCallContent = ({
     });
 
   const handleKeyDown = (keyboardEvent: KeyboardEvent<HTMLDivElement>) => {
-    if (keyboardEvent.key === 'Enter' || keyboardEvent.key === ' ') {
-      keyboardEvent.preventDefault();
-      if (!keyboardEvent.repeat) {
-        handleOpen();
-      }
+    if (keyboardEvent.key !== 'Enter' && keyboardEvent.key !== ' ') {
+      return;
     }
+
+    keyboardEvent.preventDefault();
+
+    if (keyboardEvent.repeat) {
+      return;
+    }
+
+    handleOpen();
   };
 
   return (
