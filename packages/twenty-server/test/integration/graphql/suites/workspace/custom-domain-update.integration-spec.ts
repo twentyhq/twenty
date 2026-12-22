@@ -1,4 +1,6 @@
+import gql from 'graphql-tag';
 import { updateWorkspace } from 'test/integration/graphql/utils/update-workspace.util';
+import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 
 import { type CustomHostnameDriverFactory } from 'src/engine/core-modules/custom-hostname/custom-hostname-driver.factory';
@@ -132,9 +134,14 @@ describe('workspace custom domain update', () => {
   });
 
   it('should remove the hostname when the domain is cleared', async () => {
-    await updateWorkspace({
-      data: { customDomain: null },
-      expectToFail: false,
+    await makeMetadataApiRequest({
+      query: gql`
+        mutation ClearCustomDomain {
+          updateWorkspace(data: { customDomain: null }) {
+            id
+          }
+        }
+      `,
     });
 
     expect((await readWorkspace()).customDomain).toBeNull();

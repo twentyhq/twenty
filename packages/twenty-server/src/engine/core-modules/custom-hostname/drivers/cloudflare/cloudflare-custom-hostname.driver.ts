@@ -1,7 +1,11 @@
 /* @license Enterprise */
 import { msg } from '@lingui/core/macro';
 import Cloudflare from 'cloudflare';
-import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
+import {
+  assertIsDefinedOrThrow,
+  isDefined,
+  isNonEmptyArray,
+} from 'twenty-shared/utils';
 
 import { CLOUDFLARE_SSL_PARAMS } from 'src/engine/core-modules/custom-hostname/drivers/cloudflare/constants/cloudflare-ssl-params.constant';
 import { type CloudflareCustomHostnameDriverOptions } from 'src/engine/core-modules/custom-hostname/drivers/cloudflare/types/cloudflare-custom-hostname-driver-options.type';
@@ -35,6 +39,10 @@ export class CloudflareCustomHostnameDriver implements CustomHostnameDriver {
       zone_id: zoneId,
       hostname,
     });
+
+    if (!isNonEmptyArray(result)) {
+      return [];
+    }
 
     const dcvDelegationId = await this.getDcvDelegationId(zoneId);
 
