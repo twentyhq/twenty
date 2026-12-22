@@ -6,8 +6,6 @@ import { getObjectPermissionsForObject } from '@/object-metadata/utils/getObject
 import { RecordIndexViewBar } from '@/object-record/record-index/components/RecordIndexViewBar';
 import { RecordComponentInstanceContextsWrapper } from '@/object-record/components/RecordComponentInstanceContextsWrapper';
 import { RecordFieldColumnsProvider } from '@/object-record/record-column-scope/components/RecordFieldColumnsProvider';
-import { useObjectPermissions } from '@/object-record/hooks/useObjectPermissions';
-import { lastShowPageRecordIdState } from '@/object-record/record-field/ui/states/lastShowPageRecordId';
 import { RecordIndexContainer } from '@/object-record/record-index/components/RecordIndexContainer';
 import { RecordIndexContainerContextStoreNumberOfSelectedRecordsEffect } from '@/object-record/record-index/components/RecordIndexContainerContextStoreNumberOfSelectedRecordsEffect';
 import { RecordIndexEmptyStateNotShared } from '@/object-record/record-index/components/RecordIndexEmptyStateNotShared';
@@ -16,17 +14,16 @@ import { RecordIndexPageHeader } from '@/object-record/record-index/components/R
 import { RecordIndexSavedViewSyncEffect } from '@/object-record/record-index/components/RecordIndexSavedViewSyncEffect';
 import { RecordIndexViewDraftSyncEffect } from '@/object-record/record-index/components/RecordIndexViewDraftSyncEffect';
 import { RecordIndexViewFieldsSSESyncEffect } from '@/object-record/record-index/components/RecordIndexViewFieldsSSESyncEffect';
-import { useHandleIndexIdentifierClick } from '@/object-record/record-index/hooks/useHandleIndexIdentifierClick';
-import { useRecordIndexFieldMetadataDerivedStates } from '@/object-record/record-index/hooks/useRecordIndexFieldMetadataDerivedStates';
+import { useRecordIndexContextValue } from '@/object-record/record-index/hooks/useRecordIndexContextValue';
 import { useRecordIndexIdFromCurrentContextStore } from '@/object-record/record-index/hooks/useRecordIndexIdFromCurrentContextStore';
 import { RECORD_INDEX_DRAG_SELECT_BOUNDARY_CLASS } from '@/ui/utilities/drag-select/constants/RecordIndexDragSelectBoundaryClass';
 import { PageCardLayout } from '@/ui/layout/page/components/PageCardLayout';
 import { PageTitle } from '@/ui/utilities/page-title/components/PageTitle';
 import { useIsAllViewsEnabled } from '@/views/hooks/useIsAllViewsEnabled';
 import { ViewComponentInstanceContext } from '@/views/states/contexts/ViewComponentInstanceContext';
+import { RecordIndexViewSettingsEffect } from '@/views/view-settings/components/RecordIndexViewSettingsEffect';
 import { styled } from '@linaria/react';
-import { memo, useCallback } from 'react';
-import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
+import { memo } from 'react';
 import { canAccessThroughAllRecordsOrRlsPermission } from 'twenty-shared/utils';
 
 const StyledIndexContainer = styled.div`
@@ -37,19 +34,11 @@ const StyledIndexContainer = styled.div`
 `;
 
 export const RecordIndexContainerGater = memo(() => {
-  const setLastShowPageRecordId = useSetAtomComponentState(
-    lastShowPageRecordIdState,
-  );
-
   const { recordIndexId, objectMetadataItem } =
     useRecordIndexIdFromCurrentContextStore();
 
-  const handleIndexRecordsLoaded = useCallback(() => {
-    // TODO: find a better way to reset this state ?
-    setLastShowPageRecordId(null);
-  }, [setLastShowPageRecordId]);
-
-  const { indexIdentifierUrl } = useHandleIndexIdentifierClick({
+  const recordIndexContextValue = useRecordIndexContextValue({
+    recordIndexId,
     objectMetadataItem,
   });
 
@@ -57,9 +46,8 @@ export const RecordIndexContainerGater = memo(() => {
     objectMetadataItem.nameSingular,
   );
 
-  const { objectPermissionsByObjectMetadataId } = useObjectPermissions();
   const objectPermissions = getObjectPermissionsForObject(
-    objectPermissionsByObjectMetadataId,
+    recordIndexContextValue.objectPermissionsByObjectMetadataId,
     objectMetadataItem.id,
   );
 
@@ -67,16 +55,6 @@ export const RecordIndexContainerGater = memo(() => {
     objectRecordsPermissions: objectPermissions,
     operationType: 'read',
   });
-
-  const {
-    fieldDefinitionByFieldMetadataItemId,
-    fieldMetadataItemByFieldMetadataItemId,
-    labelIdentifierFieldMetadataItem,
-    recordFieldByFieldMetadataItemId,
-  } = useRecordIndexFieldMetadataDerivedStates(
-    objectMetadataItem,
-    recordIndexId,
-  );
 
   const indexContent = (
     <StyledIndexContainer className={RECORD_INDEX_DRAG_SELECT_BOUNDARY_CLASS}>
@@ -92,22 +70,7 @@ export const RecordIndexContainerGater = memo(() => {
   );
 
   return (
-    <RecordIndexContextProvider
-      value={{
-        objectPermissionsByObjectMetadataId,
-        recordIndexId,
-        viewBarInstanceId: recordIndexId,
-        objectNamePlural: objectMetadataItem.namePlural,
-        objectNameSingular: objectMetadataItem.nameSingular,
-        objectMetadataItem,
-        onIndexRecordsLoaded: handleIndexRecordsLoaded,
-        indexIdentifierUrl,
-        recordFieldByFieldMetadataItemId,
-        labelIdentifierFieldMetadataItem,
-        fieldMetadataItemByFieldMetadataItemId,
-        fieldDefinitionByFieldMetadataItemId,
-      }}
-    >
+    <RecordIndexContextProvider value={recordIndexContextValue}>
       <ViewComponentInstanceContext.Provider
         value={{ instanceId: recordIndexId }}
       >
@@ -136,6 +99,7 @@ export const RecordIndexContainerGater = memo(() => {
         <RecordIndexViewFieldsSSESyncEffect />
         <RecordIndexSavedViewSyncEffect />
         {isAllViewsEnabled && <RecordIndexViewDraftSyncEffect />}
+        {isAllViewsEnabled && <RecordIndexViewSettingsEffect />}
       </ViewComponentInstanceContext.Provider>
     </RecordIndexContextProvider>
   );

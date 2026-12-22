@@ -1,4 +1,5 @@
 import { type OnDestinationPageInitialization } from '@/app/types/OnDestinationPageInitialization';
+import { useSidePanelHistory } from '@/side-panel/hooks/useSidePanelHistory';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
 import { useOpenRoutedPageInSidePanel } from '@/side-panel/routing/hooks/useOpenRoutedPageInSidePanel';
 import { isSidePanelOpenedState } from '@/side-panel/states/isSidePanelOpenedState';
@@ -10,7 +11,11 @@ import { getRecordPageTabListInstanceId } from '@/page-layout/utils/getRecordPag
 import { setRecordPageActiveTabId } from '@/page-layout/utils/setRecordPageActiveTabId';
 import { getRecordShowParamsFromPath } from '@/side-panel/routing/utils/getRecordShowParamsFromPath';
 import { activeTabIdComponentState } from '@/ui/layout/tab-list/states/activeTabIdComponentState';
-import { AppPath, StandardObjectNameSingular } from 'twenty-shared/types';
+import {
+  AppPath,
+  SidePanelPages,
+  StandardObjectNameSingular,
+} from 'twenty-shared/types';
 
 import { useRunWorkflowRunOpeningInSidePanelEffects } from '@/workflow/hooks/useRunWorkflowRunOpeningInSidePanelEffects';
 import { t } from '@lingui/core/macro';
@@ -25,6 +30,7 @@ export const useOpenRecordInSidePanel = () => {
   const store = useStore();
 
   const { closeSidePanelMenu } = useSidePanelMenu();
+  const { navigateSidePanelHistory } = useSidePanelHistory();
   const { openRoutedPageInSidePanel } = useOpenRoutedPageInSidePanel();
   const { runWorkflowRunOpeningInSidePanelEffects } =
     useRunWorkflowRunOpeningInSidePanelEffects();
@@ -94,6 +100,15 @@ export const useOpenRecordInSidePanel = () => {
       }
 
       const navigationStack = store.get(sidePanelNavigationStackState.atom);
+      const viewSettingsPageIndex = store.get(isSidePanelOpenedState.atom)
+        ? navigationStack.findIndex(
+            ({ page }) => page === SidePanelPages.ViewSettings,
+          )
+        : -1;
+      // Leaving the settings of a view drops its unsaved changes, so the record opens on top
+      const shouldKeepViewSettings = viewSettingsPageIndex !== -1;
+      const shouldResetNavigationStack =
+        resetNavigationStack && !shouldKeepViewSettings;
 
       const currentNavigationStackItem = navigationStack.at(-1);
       const currentRoutedLocation = currentNavigationStackItem?.routedLocation;
@@ -109,12 +124,12 @@ export const useOpenRecordInSidePanel = () => {
         isDefined(currentNavigationStackItem) &&
         currentRoutedLocation?.pathname === recordPath
       ) {
-        if (isDefined(tab) || resetNavigationStack) {
+        if (isDefined(tab) || shouldResetNavigationStack) {
           openRoutedPageInSidePanel({
             path: recordPathWithTab,
             pageTitle: currentNavigationStackItem.pageTitle,
             replaceCurrent: true,
-            resetNavigationStack,
+            resetNavigationStack: shouldResetNavigationStack,
           });
         }
 
@@ -162,12 +177,16 @@ export const useOpenRecordInSidePanel = () => {
           )
         : null;
 
+      if (resetNavigationStack && shouldKeepViewSettings) {
+        navigateSidePanelHistory(viewSettingsPageIndex);
+      }
+
       const pageComponentInstanceId = openRoutedPageInSidePanel({
         path: recordPathWithTab,
         pageTitle: isNewRecord
           ? t`New ${objectMetadataItem.labelSingular}`
           : undefined,
-        resetNavigationStack,
+        resetNavigationStack: shouldResetNavigationStack,
       });
 
       if (!isDefined(pageComponentInstanceId)) {
@@ -209,6 +228,7 @@ export const useOpenRecordInSidePanel = () => {
       closeSidePanelMenu,
       isMobile,
       navigate,
+      navigateSidePanelHistory,
       openRoutedPageInSidePanel,
       runWorkflowRunOpeningInSidePanelEffects,
       store,

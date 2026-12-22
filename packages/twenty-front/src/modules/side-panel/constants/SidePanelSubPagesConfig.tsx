@@ -5,6 +5,8 @@ import { SidePanelFieldsLayoutSubPage } from '@/side-panel/pages/page-layout/com
 import { SidePanelWidgetVisibilitySubPage } from '@/side-panel/pages/page-layout/components/SidePanelWidgetVisibilitySubPage';
 import { SidePanelRecordTableFilterSubPage } from '@/side-panel/pages/page-layout/components/record-table-settings/SidePanelRecordTableFilterSubPage';
 import { SidePanelRecordTableSortSubPage } from '@/side-panel/pages/page-layout/components/record-table-settings/SidePanelRecordTableSortSubPage';
+import { SidePanelViewSettingsFieldsSubPage } from '@/side-panel/pages/view-settings/components/SidePanelViewSettingsFieldsSubPage';
+import { SidePanelViewSettingsHiddenFieldsSubPage } from '@/side-panel/pages/view-settings/components/SidePanelViewSettingsHiddenFieldsSubPage';
 import { SidePanelSubPages } from '@/side-panel/types/SidePanelSubPages';
 import React from 'react';
 
@@ -33,5 +35,13 @@ export const SIDE_PANEL_SUB_PAGES_CONFIG = new Map<
   [
     SidePanelSubPages.PageLayoutFieldVisibility,
     <SidePanelFieldVisibilitySubPage />,
+  ],
+  [
+    SidePanelSubPages.ViewSettingsFields,
+    <SidePanelViewSettingsFieldsSubPage />,
+  ],
+  [
+    SidePanelSubPages.ViewSettingsHiddenFields,
+    <SidePanelViewSettingsHiddenFieldsSubPage />,
   ],
 ]);

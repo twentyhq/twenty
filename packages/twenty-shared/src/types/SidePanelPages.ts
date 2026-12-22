@@ -67,4 +67,5 @@ export enum SidePanelPages {
   AiChatPromptDetails = 'ai-chat-prompt-details',
   EditColumn = 'edit-column',
   NavigationMenuItemVisibility = 'navigation-menu-item-visibility',
+  ViewSettings = 'view-settings',
 }
