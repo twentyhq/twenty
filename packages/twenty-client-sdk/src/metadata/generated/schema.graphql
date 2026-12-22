@@ -587,6 +587,24 @@ type ApplicationAuthorization {
   workspaceId: UUID!
 }
 
+type ApplicationBillingOperationAmount {
+  creditsPerUnitMicro: Int
+  label: String!
+  operation: String!
+  status: ApplicationBillingOperationAmountStatus!
+}
+
+input ApplicationBillingOperationAmountInput {
+  creditsPerUnitMicro: Int!
+  operation: String!
+}
+
+enum ApplicationBillingOperationAmountStatus {
+  DECLARED
+  PENDING
+  RETIRED
+}
+
 type ApplicationBillingPrice {
   amountCents: Int!
   billingPeriod: ApplicationBillingPricePeriod!
@@ -923,6 +941,7 @@ type ApplicationPreferences {
 }
 
 type ApplicationRegistration {
+  billingOperationAmounts: [ApplicationBillingOperationAmount!]!
   billingPrices: [ApplicationBillingPrice!]!
   createdAt: DateTime!
   galleryImagesUrls: [String!]!
@@ -5882,7 +5901,8 @@ input UpdateApplicationInput {
 }
 
 input UpdateApplicationRegistrationBillingInput {
-  billingPrices: [ApplicationBillingPriceInput!]!
+  billingOperationAmounts: [ApplicationBillingOperationAmountInput!]
+  billingPrices: [ApplicationBillingPriceInput!]
   id: String!
 }
 

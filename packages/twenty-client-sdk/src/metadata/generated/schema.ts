@@ -458,6 +458,16 @@ export interface ApplicationAuthorization {
     __typename: 'ApplicationAuthorization'
 }
 
+export interface ApplicationBillingOperationAmount {
+    creditsPerUnitMicro?: Scalars['Int']
+    label: Scalars['String']
+    operation: Scalars['String']
+    status: ApplicationBillingOperationAmountStatus
+    __typename: 'ApplicationBillingOperationAmount'
+}
+
+export type ApplicationBillingOperationAmountStatus = 'DECLARED' | 'PENDING' | 'RETIRED'
+
 export interface ApplicationBillingPrice {
     amountCents: Scalars['Int']
     billingPeriod: ApplicationBillingPricePeriod
@@ -790,6 +800,7 @@ export interface ApplicationPreferences {
 }
 
 export interface ApplicationRegistration {
+    billingOperationAmounts: ApplicationBillingOperationAmount[]
     billingPrices: ApplicationBillingPrice[]
     createdAt: Scalars['DateTime']
     galleryImagesUrls: Scalars['String'][]
@@ -5432,6 +5443,17 @@ export interface ApplicationAuthorizationGenqlSelection{
     __scalar?: boolean | number
 }
 
+export interface ApplicationBillingOperationAmountGenqlSelection{
+    creditsPerUnitMicro?: boolean | number
+    label?: boolean | number
+    operation?: boolean | number
+    status?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+export interface ApplicationBillingOperationAmountInput {creditsPerUnitMicro: Scalars['Int'],operation: Scalars['String']}
+
 export interface ApplicationBillingPriceGenqlSelection{
     amountCents?: boolean | number
     billingPeriod?: boolean | number
@@ -5787,6 +5809,7 @@ export interface ApplicationPreferencesGenqlSelection{
 }
 
 export interface ApplicationRegistrationGenqlSelection{
+    billingOperationAmounts?: ApplicationBillingOperationAmountGenqlSelection
     billingPrices?: ApplicationBillingPriceGenqlSelection
     createdAt?: boolean | number
     galleryImagesUrls?: boolean | number
@@ -9740,7 +9763,7 @@ export interface UpdateAppMessageChannelInput {displayName?: (Scalars['String'] 
 
 export interface UpdateApplicationInput {autoUpgrade?: (Scalars['Boolean'] | null)}
 
-export interface UpdateApplicationRegistrationBillingInput {billingPrices: ApplicationBillingPriceInput[],id: Scalars['String']}
+export interface UpdateApplicationRegistrationBillingInput {billingOperationAmounts?: (ApplicationBillingOperationAmountInput[] | null),billingPrices?: (ApplicationBillingPriceInput[] | null),id: Scalars['String']}
 
 export interface UpdateApplicationRegistrationInput {id: Scalars['String'],update: UpdateApplicationRegistrationPayload}
 
@@ -10954,6 +10977,14 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     export const isApplicationAuthorization = (obj?: { __typename?: any } | null): obj is ApplicationAuthorization => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isApplicationAuthorization"')
       return ApplicationAuthorization_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const ApplicationBillingOperationAmount_possibleTypes: string[] = ['ApplicationBillingOperationAmount']
+    export const isApplicationBillingOperationAmount = (obj?: { __typename?: any } | null): obj is ApplicationBillingOperationAmount => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isApplicationBillingOperationAmount"')
+      return ApplicationBillingOperationAmount_possibleTypes.includes(obj.__typename)
     }
     
 
@@ -14056,6 +14087,12 @@ export const enumAnalyticsType = {
 export const enumAppKeyValueScope = {
    SERVER: 'SERVER' as const,
    WORKSPACE: 'WORKSPACE' as const
+}
+
+export const enumApplicationBillingOperationAmountStatus = {
+   DECLARED: 'DECLARED' as const,
+   PENDING: 'PENDING' as const,
+   RETIRED: 'RETIRED' as const
 }
 
 export const enumApplicationBillingPriceCurrency = {

@@ -6,6 +6,7 @@ import { warnIfErrorButNotExpectedToFail } from 'test/integration/metadata/utils
 import { warnIfNoErrorButExpectedToFail } from 'test/integration/metadata/utils/warn-if-no-error-but-expected-to-fail.util';
 
 import { type UpdateApplicationRegistrationBillingInput } from 'src/engine/core-modules/application/application-registration/dtos/update-application-registration-billing.input';
+import { type ApplicationBillingOperationAmountDTO } from 'src/engine/core-modules/application/dtos/application-billing-operation-amount.dto';
 import { type ApplicationBillingPriceDTO } from 'src/engine/core-modules/application/dtos/application-billing-price.dto';
 
 export const updateApplicationRegistrationBilling = async ({
@@ -16,6 +17,7 @@ export const updateApplicationRegistrationBilling = async ({
   updateApplicationRegistrationBilling: {
     id: string;
     billingPrices: ApplicationBillingPriceDTO[];
+    billingOperationAmounts: ApplicationBillingOperationAmountDTO[];
   };
 }> => {
   const graphqlOperation = updateApplicationRegistrationBillingQueryFactory({
