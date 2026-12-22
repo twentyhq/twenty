@@ -247,16 +247,23 @@ export default defineApplicationRole({
 
 A `user` message can carry `attachments`, so the agent sees a screenshot or a
 PDF instead of only its name. Each entry references a file your app has already
-uploaded into the `agent-chat` folder:
+uploaded into the `agent-chat` folder, which `uploadAgentAttachment` does:
 
 ```ts src/logic-functions/describe-screenshot.ts
+import { runAgent, uploadAgentAttachment } from 'twenty-sdk/logic-function';
+
+const screenshot = await uploadAgentAttachment({
+  filename: 'error.png',
+  content: screenshotBytes,
+});
+
 const { result } = await runAgent({
   agentUniversalIdentifier: 'b3c4d5e6-f7a8-9012-bcde-f34567890123',
   input: [
     {
       role: 'user',
       content: 'What does this error screen say?',
-      attachments: [{ fileId: uploadedFileId, filename: 'error.png' }],
+      attachments: [screenshot],
     },
   ],
 });

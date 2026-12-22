@@ -104,7 +104,12 @@ export type { SyncMessageFoldersInput } from '@/sdk/logic-function/messaging/syn
 export type { AppMessageFolder } from '@/sdk/logic-function/messaging/types/app-message-folder.type';
 
 export { runAgent } from '@/sdk/logic-function/agents/run-agent';
-export type { RunAgentInput, RunAgentResult } from 'twenty-shared/application';
+export type {
+  RunAgentInput,
+  RunAgentMessageAttachment,
+  RunAgentResult,
+} from 'twenty-shared/application';
+export { uploadAgentAttachment } from '@/sdk/logic-function/agents/upload-agent-attachment';
 export { listConversationMessages } from '@/sdk/logic-function/agents/list-conversation-messages';
 export { streamConversation } from '@/sdk/logic-function/agents/stream-conversation';
 export type { StreamConversationInput } from '@/sdk/logic-function/agents/stream-conversation';
