@@ -5,8 +5,11 @@ import {
 } from 'test/integration/graphql/suites/chat-channel/utils/chat-channel-test.util';
 import { assertGraphQLSuccessfulResponse } from 'test/integration/graphql/utils/graphql-test-assertions.util';
 import { ARCHIVE_INBOX_THREADS_BY_FILTER } from 'test/integration/graphql/suites/chat-thread-participant/utils/archive-inbox-threads-by-filter-mutation.constant';
+import { SNOOZE_INBOX_THREADS_BY_FILTER } from 'test/integration/graphql/suites/chat-thread-participant/utils/snooze-inbox-threads-by-filter-mutation.constant';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
+import { expectEventually } from 'test/integration/utils/expect-eventually.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
+import { mockConfigVariables } from 'test/integration/utils/mock-config-variables.util';
 import { InboxAction } from 'src/engine/metadata-modules/ai/ai-chat/enums/inbox-action.enum';
 import { type InboxThreadParticipantService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-participant.service';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
@@ -122,6 +125,35 @@ describe('Chat thread participant inbox state through the authenticated API', ()
     });
   });
 
+  it('snoozes the matches past the mutation limit in the background', async () => {
+    const threadIds = [await createTestThread(), await createTestThread()];
+    const snoozedUntil = buildFutureSnoozedUntil();
+
+    mockConfigVariables({ MUTATION_MAXIMUM_AFFECTED_RECORDS: 1 });
+
+    const response = await makeMetadataApiRequest({
+      query: SNOOZE_INBOX_THREADS_BY_FILTER,
+      variables: {
+        target: 'PERSONAL',
+        snoozedUntil,
+        filter: { id: { in: threadIds } },
+      },
+    });
+
+    assertGraphQLSuccessfulResponse(response);
+    expect(response.body.data.result).toEqual({
+      skippedCount: 0,
+      isContinuingInBackground: true,
+    });
+    await expectEventually(async () => {
+      for (const threadId of threadIds) {
+        expect(await findMyParticipant(threadId)).toMatchObject({
+          snoozedUntil,
+        });
+      }
+    });
+  });
+
   describe('Filtered channel actions', () => {
     const {
       createChannel,
@@ -167,7 +199,7 @@ describe('Chat thread participant inbox state through the authenticated API', ()
         expect(
           await findMyParticipant(personalId, APPLE_JONY_MEMBER_ACCESS_TOKEN),
         ).toMatchObject({ archivedAt: null });
-        expect(response.body.data.skippedCount).toBe(2);
+        expect(response.body.data.result.skippedCount).toBe(2);
       });
     });
   });

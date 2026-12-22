@@ -36,12 +36,14 @@ export class InboxThreadFilterService {
   async processBatchesOrThrow({
     authContext,
     filter,
+    after: firstCursor,
     processBatch,
   }: {
     authContext: UserWorkspaceAuthContext;
     filter: Partial<ObjectRecordFilter>;
+    after?: string;
     processBatch: (threadIds: string[]) => Promise<number>;
-  }): Promise<number> {
+  }): Promise<{ skippedCount: number; nextCursor?: string }> {
     if (isRecordFilterEmpty(filter)) {
       throw new AiException(
         doNotTranslate('A non-empty filter is required for bulk chat actions'),
@@ -56,18 +58,21 @@ export class InboxThreadFilterService {
       authContext,
       objectName: StandardObjectNameSingular.InboxThread,
     });
-    const batchSize = Math.min(
-      MAX_THREAD_BATCH_SIZE,
-      this.twentyConfigService.get('MUTATION_MAXIMUM_AFFECTED_RECORDS'),
+    const maximumThreadCount = this.twentyConfigService.get(
+      'MUTATION_MAXIMUM_AFFECTED_RECORDS',
     );
 
-    let after: string | undefined;
+    let after = firstCursor;
     let skippedCount = 0;
+    let processedThreadCount = 0;
 
     while (true) {
       const { records, pageInfo } = await this.findThreadPageOrThrow({
         filter,
-        first: batchSize,
+        first: Math.min(
+          MAX_THREAD_BATCH_SIZE,
+          maximumThreadCount - processedThreadCount,
+        ),
         after,
         queryRunnerContext,
       });
@@ -87,7 +92,13 @@ export class InboxThreadFilterService {
       }
 
       if (!pageInfo.hasNextPage) {
-        return skippedCount;
+        return { skippedCount };
+      }
+
+      processedThreadCount += records.length;
+
+      if (processedThreadCount >= maximumThreadCount) {
+        return { skippedCount, nextCursor };
       }
 
       after = nextCursor;

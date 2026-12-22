@@ -17,7 +17,9 @@ import { makeGraphqlApiRequest } from 'test/integration/graphql/utils/make-graph
 import { ARCHIVE_INBOX_THREADS_BY_FILTER } from 'test/integration/graphql/suites/chat-thread-participant/utils/archive-inbox-threads-by-filter-mutation.constant';
 import { ASSIGN_INBOX_THREADS_BY_FILTER } from 'test/integration/graphql/suites/chat-thread-participant/utils/assign-inbox-threads-by-filter-mutation.constant';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
+import { expectEventually } from 'test/integration/utils/expect-eventually.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
+import { mockConfigVariables } from 'test/integration/utils/mock-config-variables.util';
 import { type InboxThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread.service';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
@@ -184,7 +186,7 @@ describe('Chat view preset filters through the record API', () => {
     });
 
     assertGraphQLSuccessfulResponse(response);
-    expect(response.body.data.skippedCount).toBe(0);
+    expect(response.body.data.result.skippedCount).toBe(0);
     expect(
       (await findChannelThreadIds(channelId, { status: 'DONE' })).threadIds,
     ).toEqual([selectedId]);
@@ -193,12 +195,15 @@ describe('Chat view preset filters through the record API', () => {
     ).toEqual([excludedId]);
   });
 
-  it('unassigns every thread matching the filter across batches, as matches leave the filter', async () => {
+  it('unassigns the matches past the mutation limit in the background, as matches leave the filter', async () => {
     const batchSize = 30;
+    const mutationLimit = batchSize + 1;
     const { channelId, threadIds } = await createThreadsInStates(
-      Array.from({ length: batchSize + 2 }, () => []),
+      Array.from({ length: mutationLimit + 2 }, () => []),
     );
     const [excludedId, ...selectedIds] = threadIds;
+
+    mockConfigVariables({ MUTATION_MAXIMUM_AFFECTED_RECORDS: mutationLimit });
 
     const response = await makeMetadataApiRequest({
       query: ASSIGN_INBOX_THREADS_BY_FILTER,
@@ -215,13 +220,18 @@ describe('Chat view preset filters through the record API', () => {
     });
 
     assertGraphQLSuccessfulResponse(response);
-    expect(response.body.data.skippedCount).toBe(0);
-    expect(
-      await findThreadIds({
-        channelId: { eq: channelId },
-        assigneeId: { is: 'NULL' },
-      }),
-    ).toEqual(selectedIds.sort());
+    expect(response.body.data.result).toEqual({
+      skippedCount: 0,
+      isContinuingInBackground: true,
+    });
+    await expectEventually(async () =>
+      expect(
+        await findThreadIds({
+          channelId: { eq: channelId },
+          assigneeId: { is: 'NULL' },
+        }),
+      ).toEqual(selectedIds.sort()),
+    );
     expect(
       await findThreadIds({
         channelId: { eq: channelId },
