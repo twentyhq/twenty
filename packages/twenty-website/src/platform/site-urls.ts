@@ -1,6 +1,17 @@
+import { BILLING_CHECKOUT_SESSION_QUERY_PARAM } from 'twenty-shared/constants';
+
+const APP_WELCOME_URL = 'https://app.twenty.com/welcome';
+
+const ORGANIZATION_CHECKOUT_SESSION = JSON.stringify({
+  plan: 'ORGANIZATION_V2',
+  interval: 'Month',
+  requirePaymentMethod: true,
+});
+
 // Sections and data files never inline external URLs.
 export const SITE_URLS: Record<
   | 'appWelcome'
+  | 'appWelcomeOrganization'
   | 'calBooking'
   | 'discord'
   | 'docsApi'
@@ -17,7 +28,8 @@ export const SITE_URLS: Record<
   | 'x',
   string
 > = {
-  appWelcome: 'https://app.twenty.com/welcome',
+  appWelcome: APP_WELCOME_URL,
+  appWelcomeOrganization: `${APP_WELCOME_URL}?${BILLING_CHECKOUT_SESSION_QUERY_PARAM}=${encodeURIComponent(ORGANIZATION_CHECKOUT_SESSION)}`,
   calBooking: 'https://cal.com/forms/f7841033-0a20-4958-8c92-4e34ec128a81',
   discord: 'https://discord.gg/cx5n4Jzs57',
   docsApi: 'https://docs.twenty.com/developers/extend/api',
