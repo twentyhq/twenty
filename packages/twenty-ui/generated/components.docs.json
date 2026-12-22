@@ -16243,6 +16243,13 @@
         "description": "Replaces the div root while preserving icon content and native props."
       },
       {
+        "name": "size",
+        "type": "\"lg\" | \"md\"",
+        "required": false,
+        "defaultValue": "md",
+        "description": "Tile size: md (16px) or lg (24px). The icon keeps its own size."
+      },
+      {
         "name": "style",
         "type": "CSSProperties",
         "required": false,

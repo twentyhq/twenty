@@ -306,7 +306,8 @@ const STANDARD_TIMELINE_ACTIVITY_TYPE_DEFINITION_SOURCES: StandardTimelineActivi
         context: 'timelineActivityType.label',
       }),
       icon: 'IconPhone',
-      frontComponentUniversalIdentifier: null,
+      frontComponentUniversalIdentifier:
+        STANDARD_TIMELINE_ACTIVITY_RENDERER_UNIVERSAL_IDENTIFIERS.call,
       emit: {
         on: 'linked',
         objectUniversalIdentifier: STANDARD_OBJECTS.call.universalIdentifier,

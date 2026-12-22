@@ -132,7 +132,6 @@ export const FILTER_VALUE_SCHEMAS_MAP = {
   TS_VECTOR: {
     [ViewFilterOperand.VECTOR_SEARCH]: nonEmptyStringFilterValueSchema,
   },
-  ICON: {},
 } as const satisfies FilterValueSchemasMap;
 
 export const COMPOSITE_SUB_FIELD_VALUE_SCHEMAS = {

@@ -146,12 +146,6 @@ export const SHARED_FILTER_JSON_SCHEMAS = {
       lastName: textFilter({ hasAffixOperators: true }),
     },
   },
-  IconFilter: {
-    type: 'object',
-    properties: {
-      name: { type: 'object', properties: { is: NULL_CHECK_REFERENCE } },
-    },
-  },
   EmailsFilter: {
     type: 'object',
     properties: { primaryEmail: textFilter({ format: 'email' }) },
