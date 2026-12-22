@@ -20,7 +20,6 @@ import { buildSpeedBuckets } from 'src/engine/core-modules/usage-limit/utils/bui
 import { buildSpendersFromAuthContext } from 'src/engine/core-modules/usage-limit/utils/build-spenders-from-auth-context.util';
 import { findSpeedLimitDefaultDefinitionsForSpenders } from 'src/engine/core-modules/usage-limit/utils/find-speed-limit-default-definitions-for-spenders.util';
 import { findUsageLimitDefinition } from 'src/engine/core-modules/usage-limit/utils/find-usage-limit-definition.util';
-import { isCrossWorkspaceSpeedLimitDefault } from 'src/engine/core-modules/usage-limit/utils/is-cross-workspace-speed-limit-default.util';
 import { type UsageOperationType } from 'src/engine/core-modules/usage/enums/usage-operation-type.enum';
 import { type UsageResourceType } from 'src/engine/core-modules/usage/enums/usage-resource-type.enum';
 import { WorkspaceCacheException } from 'src/engine/workspace-cache/exceptions/workspace-cache.exception';
@@ -264,17 +263,11 @@ export class UsageLimitSpeedService {
   }): Promise<SpeedLimitDefault[]> {
     const speedLimitDefaults = await Promise.all(
       speedLimitDefaultDefinitions.map(async (speedLimitDefaultDefinition) => {
-        const { limitValueConfigVariable, windowMsConfigVariable } =
-          speedLimitDefaultDefinition;
-
-        const maxTokens = isCrossWorkspaceSpeedLimitDefault(
-          speedLimitDefaultDefinition,
-        )
-          ? this.twentyConfigService.get(limitValueConfigVariable)
-          : await this.usageLimitDefaultValueService.findDefaultLimitValue({
-              workspaceId,
-              limitValueConfigVariable,
-            });
+        const maxTokens =
+          await this.usageLimitDefaultValueService.findDefaultLimitValue({
+            workspaceId,
+            usageLimitDefault: speedLimitDefaultDefinition,
+          });
 
         return isDefined(maxTokens)
           ? [
@@ -283,7 +276,9 @@ export class UsageLimitSpeedService {
                 counterScope: speedLimitDefaultDefinition.counterScope,
                 isOverridable: speedLimitDefaultDefinition.isOverridable,
                 maxTokens,
-                windowMs: this.twentyConfigService.get(windowMsConfigVariable),
+                windowMs: this.twentyConfigService.get(
+                  speedLimitDefaultDefinition.windowMsConfigVariable,
+                ),
               },
             ]
           : [];

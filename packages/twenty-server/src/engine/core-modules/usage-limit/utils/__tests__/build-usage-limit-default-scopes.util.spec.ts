@@ -63,7 +63,7 @@ describe('buildUsageLimitDefaultScopes', () => {
     );
   });
 
-  it('gives a speed default counted per workspace its default limit value', () => {
+  it('gives a speed default its default limit value', () => {
     expect(
       buildApiSpeedDefaultScopes({ API_RATE_LIMITING_LONG_LIMIT: 50 }),
     ).toEqual([
@@ -73,19 +73,13 @@ describe('buildUsageLimitDefaultScopes', () => {
     ]);
   });
 
-  it('leaves out a speed default counted per workspace that has no value', () => {
+  it('leaves out a speed default that has no value', () => {
     expect(
       buildApiSpeedDefaultScopes({ API_RATE_LIMITING_LONG_LIMIT: null }),
     ).toEqual([
       { spenderType: 'apiKey', limitValue: 1000 },
       { spenderType: 'application', limitValue: 1000 },
     ]);
-  });
-
-  it('reads a speed default counted across workspaces from its config variable', () => {
-    expect(
-      buildApiSpeedDefaultScopes({ APPLICATION_API_RATE_LIMITING_LIMIT: 5 }),
-    ).toContainEqual({ spenderType: 'application', limitValue: 1000 });
   });
 
   it('keeps the per-member AI credit default without a value, so an operator can still override it', () => {
