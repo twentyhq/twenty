@@ -3,18 +3,11 @@ import { type FieldMetadataDefaultValueAvatar } from 'twenty-shared/types';
 import { validateAvatarFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-avatar-flat-field-metadata.util';
 
 const callValidator = ({
-  defaultValue = null,
-  maxNumberOfValues = 1,
+  defaultValue,
 }: {
-  defaultValue?: FieldMetadataDefaultValueAvatar | null;
-  maxNumberOfValues?: number;
+  defaultValue: FieldMetadataDefaultValueAvatar | null;
 }) =>
-  validateAvatarFlatFieldMetadata({
-    flatEntityToValidate: {
-      defaultValue,
-      universalSettings: { maxNumberOfValues },
-    },
-  });
+  validateAvatarFlatFieldMetadata({ flatEntityToValidate: { defaultValue } });
 
 describe('validateAvatarFlatFieldMetadata', () => {
   it('should return no errors for a single default kind with palette colors', () => {
@@ -28,10 +21,6 @@ describe('validateAvatarFlatFieldMetadata', () => {
         },
       }),
     ).toEqual([]);
-  });
-
-  it('should return an error when more than one image is allowed', () => {
-    expect(callValidator({ maxNumberOfValues: 2 })).toHaveLength(1);
   });
 
   it('should return an error when the default value sets an icon and an emoji', () => {

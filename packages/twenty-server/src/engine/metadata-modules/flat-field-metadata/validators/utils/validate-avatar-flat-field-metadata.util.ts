@@ -4,7 +4,6 @@ import { QUOTED_STRING_REGEX, TAG_COLORS } from 'twenty-shared/constants';
 import { type FieldMetadataType } from 'twenty-shared/types';
 import { isDefined, isTagColor } from 'twenty-shared/utils';
 
-import { AVATAR_FIELD_MAX_NUMBER_OF_FILES } from 'src/engine/metadata-modules/field-metadata/constants/avatar-field-max-number-of-files.constant';
 import { FieldMetadataExceptionCode } from 'src/engine/metadata-modules/field-metadata/field-metadata.exception';
 import { type FlatFieldMetadataValidationError } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata-validation-error.type';
 import { isNullEquivalentTextDefaultValue } from 'src/engine/metadata-modules/flat-field-metadata/utils/is-null-equivalent-text-default-value.util';
@@ -17,24 +16,14 @@ const isDefaultSubFieldSet = (
   !isNullEquivalentTextDefaultValue(defaultSubFieldValue);
 
 export const validateAvatarFlatFieldMetadata = ({
-  flatEntityToValidate: { defaultValue, universalSettings },
+  flatEntityToValidate: { defaultValue },
 }: {
   flatEntityToValidate: Pick<
     UniversalFlatFieldMetadata<FieldMetadataType.AVATAR>,
-    'defaultValue' | 'universalSettings'
+    'defaultValue'
   >;
 }): FlatFieldMetadataValidationError[] => {
   const errors: FlatFieldMetadataValidationError[] = [];
-
-  if (
-    universalSettings?.maxNumberOfValues !== AVATAR_FIELD_MAX_NUMBER_OF_FILES
-  ) {
-    errors.push({
-      code: FieldMetadataExceptionCode.INVALID_FIELD_INPUT,
-      message: `Avatar field settings must set maxNumberOfValues to ${AVATAR_FIELD_MAX_NUMBER_OF_FILES}`,
-      userFriendlyMessage: msg`An avatar holds only one image`,
-    });
-  }
 
   if (!isDefined(defaultValue)) {
     return errors;

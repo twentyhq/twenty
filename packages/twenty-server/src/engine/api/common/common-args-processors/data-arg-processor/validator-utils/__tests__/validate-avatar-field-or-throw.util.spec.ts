@@ -14,7 +14,6 @@ const validate = (value: unknown) =>
   validateAvatarFieldOrThrow({
     value,
     fieldName: 'testField',
-    settings: { maxNumberOfValues: 1 },
   });
 
 describe('validateAvatarFieldOrThrow', () => {

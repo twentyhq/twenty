@@ -1,9 +1,6 @@
 import { msg } from '@lingui/core/macro';
 import { isNull } from '@sniptt/guards';
-import {
-  FieldMetadataType,
-  type FieldMetadataSettingsMapping,
-} from 'twenty-shared/types';
+import { FieldMetadataType } from 'twenty-shared/types';
 
 import { type AvatarFieldInput } from 'src/engine/api/common/common-args-processors/data-arg-processor/types/avatar-field-input.type';
 import { getWrittenAvatarKindSubFieldNames } from 'src/engine/api/common/common-args-processors/data-arg-processor/utils/get-written-avatar-kind-sub-field-names.util';
@@ -16,15 +13,14 @@ import {
   CommonQueryRunnerException,
   CommonQueryRunnerExceptionCode,
 } from 'src/engine/api/common/common-query-runners/errors/common-query-runner.exception';
+import { AVATAR_FIELD_MAX_NUMBER_OF_FILES } from 'src/engine/core-modules/file/files-field/constants/avatar-field-max-number-of-files.constant';
 
 export const validateAvatarFieldOrThrow = ({
   value,
   fieldName,
-  settings,
 }: {
   value: unknown;
   fieldName: string;
-  settings: FieldMetadataSettingsMapping[FieldMetadataType.AVATAR] | null;
 }): AvatarFieldInput | null => {
   const expectedShapeMessage = buildExpectedCompositeShapeMessageOrThrow(
     FieldMetadataType.AVATAR,
@@ -61,7 +57,7 @@ export const validateAvatarFieldOrThrow = ({
         validatedValue.files = validateFilesFieldOrThrow(
           subFieldValue,
           `${fieldName}.${subField}`,
-          settings,
+          { maxNumberOfValues: AVATAR_FIELD_MAX_NUMBER_OF_FILES },
         );
         break;
       default:

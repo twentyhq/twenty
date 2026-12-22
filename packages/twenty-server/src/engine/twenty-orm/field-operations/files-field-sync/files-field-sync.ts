@@ -20,6 +20,7 @@ import { STANDARD_ERROR_MESSAGE } from 'src/engine/constants/standard-error-mess
 import { getFlatFieldsFromFlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/utils/get-flat-fields-for-flat-object-metadata.util';
 import { FileEntity } from 'src/engine/core-modules/file/entities/file.entity';
 import { FILES_ALLOWED_MIME_TYPES_BY_FIELD_TYPE } from 'src/engine/core-modules/file/files-field/constants/files-allowed-mime-types-by-field-type.constant';
+import { FILES_MAX_NUMBER_OF_VALUES_BY_FIELD_TYPE } from 'src/engine/core-modules/file/files-field/constants/files-max-number-of-values-by-field-type.constant';
 import { isFieldHoldingFiles } from 'src/engine/core-modules/file/files-field/utils/is-field-holding-files.util';
 import { readFilesValue } from 'src/engine/core-modules/file/files-field/utils/read-files-value.util';
 import { writeFilesValue } from 'src/engine/core-modules/file/files-field/utils/write-files-value.util';
@@ -279,12 +280,14 @@ export class FilesFieldSync {
     filesField: OrmFlatFieldMetadata,
     newFilesValue: FileItem[],
   ): void {
-    const filesFieldMaxNumberOfValues = (
-      filesField.settings as
-        | Partial<FieldMetadataSettingsMapping[FieldMetadataType.FILES]>
-        | null
-        | undefined
-    )?.maxNumberOfValues;
+    const filesFieldMaxNumberOfValues =
+      FILES_MAX_NUMBER_OF_VALUES_BY_FIELD_TYPE[filesField.type] ??
+      (
+        filesField.settings as
+          | Partial<FieldMetadataSettingsMapping[FieldMetadataType.FILES]>
+          | null
+          | undefined
+      )?.maxNumberOfValues;
 
     if (
       isDefined(filesFieldMaxNumberOfValues) &&

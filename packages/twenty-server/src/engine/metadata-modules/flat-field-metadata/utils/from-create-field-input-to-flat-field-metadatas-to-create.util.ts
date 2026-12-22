@@ -11,7 +11,6 @@ import {
 import { v4 } from 'uuid';
 
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
-import { AVATAR_FIELD_MAX_NUMBER_OF_FILES } from 'src/engine/metadata-modules/field-metadata/constants/avatar-field-max-number-of-files.constant';
 import { type CreateFieldInput } from 'src/engine/metadata-modules/field-metadata/dtos/create-field.input';
 import { FieldMetadataExceptionCode } from 'src/engine/metadata-modules/field-metadata/field-metadata.exception';
 import { generateRatingOptions } from 'src/engine/metadata-modules/field-metadata/utils/generate-rating-optionts.util';
@@ -169,9 +168,7 @@ export const fromCreateFieldInputToFlatFieldMetadatasToCreate = async ({
             {
               ...commonFlatFieldMetadata,
               type: createFieldInput.type,
-              universalSettings: {
-                maxNumberOfValues: AVATAR_FIELD_MAX_NUMBER_OF_FILES,
-              },
+              universalSettings: null,
             },
           ],
           indexMetadatas: [],

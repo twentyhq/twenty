@@ -359,12 +359,6 @@ export class DataArgProcessorService {
         const validatedValue = validateAvatarFieldOrThrow({
           value,
           fieldName: key,
-          settings: isFieldMetadataSettingsOfType(
-            fieldMetadata.settings,
-            FieldMetadataType.AVATAR,
-          )
-            ? fieldMetadata.settings
-            : null,
         });
 
         return transformAvatarField(validatedValue);

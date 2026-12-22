@@ -11,7 +11,6 @@ import {
   ApplicationException,
   ApplicationExceptionCode,
 } from 'src/engine/core-modules/application/application.exception';
-import { AVATAR_FIELD_MAX_NUMBER_OF_FILES } from 'src/engine/metadata-modules/field-metadata/constants/avatar-field-max-number-of-files.constant';
 import { type CompositeFieldMetadataType } from 'src/engine/metadata-modules/field-metadata/types/composite-field-metadata-type.type';
 import { generateDefaultValue } from 'src/engine/metadata-modules/field-metadata/utils/generate-default-value';
 import { isAuditLoggableField } from 'src/engine/metadata-modules/field-metadata/utils/is-audit-loggable-field.util';
@@ -114,10 +113,6 @@ const resolveManifestFieldUniversalSettings = ({
       ...fieldManifest.universalSettings,
       onDelete: RelationOnDeleteAction.SET_NULL,
     };
-  }
-
-  if (fieldManifest.type === FieldMetadataType.AVATAR) {
-    return { maxNumberOfValues: AVATAR_FIELD_MAX_NUMBER_OF_FILES };
   }
 
   return fieldManifest.universalSettings ?? null;
