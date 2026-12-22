@@ -589,6 +589,7 @@ type ApplicationAuthorization {
 
 type ApplicationBillingOperationAmount {
   creditsPerUnitMicro: Int
+  isPending: Boolean!
   label: String!
   operation: String!
 }

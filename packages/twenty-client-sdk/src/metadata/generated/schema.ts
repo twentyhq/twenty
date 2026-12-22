@@ -460,6 +460,7 @@ export interface ApplicationAuthorization {
 
 export interface ApplicationBillingOperationAmount {
     creditsPerUnitMicro?: Scalars['Int']
+    isPending: Scalars['Boolean']
     label: Scalars['String']
     operation: Scalars['String']
     __typename: 'ApplicationBillingOperationAmount'
@@ -5442,6 +5443,7 @@ export interface ApplicationAuthorizationGenqlSelection{
 
 export interface ApplicationBillingOperationAmountGenqlSelection{
     creditsPerUnitMicro?: boolean | number
+    isPending?: boolean | number
     label?: boolean | number
     operation?: boolean | number
     __typename?: boolean | number

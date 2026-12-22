@@ -1290,6 +1290,9 @@ export default {
             "creditsPerUnitMicro": [
                 2
             ],
+            "isPending": [
+                1
+            ],
             "label": [
                 4
             ],
