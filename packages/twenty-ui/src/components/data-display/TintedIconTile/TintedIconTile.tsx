@@ -9,14 +9,16 @@ import { type TintedIconTileProps } from './types/TintedIconTileProps';
 
 export const TintedIconTile = ({
   icon,
-  color = DEFAULT_THEME_COLOR_FALLBACK,
+  backgroundColor = DEFAULT_THEME_COLOR_FALLBACK,
+  iconColor,
   className,
   style,
   render,
   ref,
   ...props
 }: TintedIconTileProps) => {
-  const colorShades = getIconTileColorShades(color);
+  const backgroundColorShades = getIconTileColorShades(backgroundColor);
+  const iconColorShades = getIconTileColorShades(iconColor ?? backgroundColor);
 
   return useRender({
     render,
@@ -25,8 +27,8 @@ export const TintedIconTile = ({
       ...props,
       className: clsx(styles.root, className),
       style: {
-        backgroundColor: colorShades.backgroundColor,
-        color: colorShades.iconColor,
+        backgroundColor: backgroundColorShades.backgroundColor,
+        color: iconColorShades.iconColor,
         ...style,
       },
       children: <span aria-hidden="true">{icon}</span>,
