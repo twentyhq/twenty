@@ -14,6 +14,10 @@ import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/use
 import { useLingui } from '@lingui/react/macro';
 import { isDefined } from 'twenty-shared/utils';
 import { IconArrowDown, IconArrowUp, IconX } from 'twenty-ui/icon';
+import {
+  OverflowingTextTooltipModeProvider,
+  OverflowingTextWithTooltip,
+} from 'twenty-ui/primitives/typography';
 import { ViewSortDirection } from '~/generated-metadata/graphql';
 
 type EditableSortChipProps = {
@@ -90,7 +94,9 @@ export const EditableSortChip = ({ recordSort }: EditableSortChipProps) => {
       startIcon={isDescending ? <IconArrowDown /> : <IconArrowUp />}
       onClick={isDefined(subFieldChoices) ? undefined : toggleDirection}
     >
-      {propertyLabel}
+      <OverflowingTextTooltipModeProvider mode="measure-on-open">
+        <OverflowingTextWithTooltip text={propertyLabel} tooltipPlace="top" />
+      </OverflowingTextTooltipModeProvider>
     </FilterChip.Property>
   );
 

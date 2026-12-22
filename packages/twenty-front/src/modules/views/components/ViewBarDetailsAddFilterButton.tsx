@@ -81,7 +81,6 @@ export const ViewBarDetailsAddFilterButton = () => {
       <RecordFilterChip
         ref={handleChipRef}
         fieldLabel={t`Select field`}
-        operandLabel=""
         valueLabel=""
         Icon={IconFilter}
         onSegmentClick={openFieldMenu}

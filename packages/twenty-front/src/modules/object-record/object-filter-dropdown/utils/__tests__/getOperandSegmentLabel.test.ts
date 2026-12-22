@@ -12,7 +12,6 @@ describe('getOperandSegmentLabel', () => {
     [ViewFilterOperand.IS_BETWEEN, 'is between'],
     [ViewFilterOperand.IS_EMPTY, 'is empty'],
     [ViewFilterOperand.VECTOR_SEARCH, ''],
-    [undefined, ''],
   ])('labels %s as "%s"', (operand, expectedLabel) => {
     expect(getOperandSegmentLabel({ operand })).toBe(expectedLabel);
   });

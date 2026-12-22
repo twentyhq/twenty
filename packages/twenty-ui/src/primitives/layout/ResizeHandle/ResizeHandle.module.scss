@@ -131,3 +131,30 @@
   > .bar {
   transform: scaleX(1.2);
 }
+
+.area[data-grip-on-hover] > .bar {
+  flex-shrink: 0;
+  opacity: 0;
+  transition:
+    background-color duration(fast),
+    opacity duration(fast),
+    transform duration(fast);
+
+  @media print {
+    display: none;
+  }
+}
+
+.area[data-grip-on-hover]:not([data-disabled]):is(
+    :hover,
+    :focus-visible,
+    [data-resizing]
+  )
+  > .bar {
+  background-color: var(--t-font-color-tertiary);
+  opacity: 1;
+}
+
+.area[data-grip-on-hover][data-resizing]:not([data-disabled]) > .bar {
+  background-color: var(--t-accent-accent9);
+}

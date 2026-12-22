@@ -35,11 +35,19 @@ export const Panes = () => {
           : undefined
       }
       firstPane={
-        <Pane panePosition="first" location={paneRoutes.first.location} />
+        <Pane
+          panePosition="first"
+          location={paneRoutes.first.location}
+          isSplitViewDisplayed={paneRoutes.type === 'split'}
+        />
       }
       secondPane={
         paneRoutes.type === 'split' ? (
-          <Pane panePosition="second" location={paneRoutes.second.location} />
+          <Pane
+            panePosition="second"
+            location={paneRoutes.second.location}
+            isSplitViewDisplayed
+          />
         ) : null
       }
     />

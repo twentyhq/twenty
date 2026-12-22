@@ -1,6 +1,5 @@
 import { useContext } from 'react';
 
-import { SecondPaneCloseButton } from '@/pane-page/components/SecondPaneCloseButton';
 import { PaneContext } from '@/pane-page/contexts/PaneContext';
 import { PageCardHeader } from '@/ui/layout/page/components/PageCardHeader';
 import { PageCardLayout } from '@/ui/layout/page/components/PageCardLayout';
@@ -14,9 +13,7 @@ export const PanePageUnavailable = () => {
   }
 
   return (
-    <PageCardLayout
-      header={<PageCardHeader actionButton={<SecondPaneCloseButton />} />}
-    >
+    <PageCardLayout header={<PageCardHeader />}>
       <WorkspaceRouteUnavailable />
     </PageCardLayout>
   );

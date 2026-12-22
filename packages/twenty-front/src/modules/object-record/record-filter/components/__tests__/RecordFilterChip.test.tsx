@@ -18,7 +18,7 @@ describe('RecordFilterChip', () => {
     render(
       <RecordFilterChip
         fieldLabel="Name"
-        operandLabel="contains"
+        operand={RecordFilterOperand.CONTAINS}
         valueLabel="acme"
         onSegmentClick={onSegmentClick}
       />,
@@ -47,7 +47,7 @@ describe('RecordFilterChip', () => {
       render(
         <RecordFilterChip
           fieldLabel="Archived"
-          operandLabel="is"
+          operand={RecordFilterOperand.IS}
           valueLabel="True"
           isFieldEditable={isFieldEditable}
           isOperandEditable={isOperandEditable}
@@ -69,7 +69,7 @@ describe('RecordFilterChip', () => {
     render(
       <RecordFilterChip
         fieldLabel="Name"
-        operandLabel="contains"
+        operand={RecordFilterOperand.CONTAINS}
         valueLabel=""
         valueInput={<input aria-label="Name value" onBlur={onBlur} />}
         onSegmentClick={jest.fn()}
@@ -91,7 +91,6 @@ describe('RecordFilterChip', () => {
       <RecordFilterChip
         fieldLabel="Amount"
         operand={RecordFilterOperand.GREATER_THAN_OR_EQUAL}
-        operandLabel="≥"
         valueLabel="100"
       />,
       { wrapper: Wrapper },
@@ -110,7 +109,7 @@ describe('RecordFilterChip', () => {
       <div onClick={onClick}>
         <RecordFilterChip
           fieldLabel="Name"
-          operandLabel="contains"
+          operand={RecordFilterOperand.CONTAINS}
           valueLabel="acme"
           onRemove={onRemove}
         />

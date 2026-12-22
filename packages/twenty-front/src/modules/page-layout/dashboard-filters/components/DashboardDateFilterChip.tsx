@@ -5,7 +5,7 @@ import { DATE_PICKER_DROPDOWN_CONTENT_WIDTH } from '@/object-record/object-filte
 import { DashboardDateFilterValuePicker } from '@/page-layout/dashboard-filters/components/DashboardDateFilterValuePicker';
 import { DashboardFilterChipDropdown } from '@/page-layout/dashboard-filters/components/DashboardFilterChipDropdown';
 import { convertDashboardDateFilterToRecordFilter } from '@/page-layout/dashboard-filters/utils/convertDashboardDateFilterToRecordFilter';
-import { useGetRecordFilterChipLabels } from '@/views/hooks/useGetRecordFilterChipLabels';
+import { useGetRecordFilterValueLabel } from '@/views/hooks/useGetRecordFilterValueLabel';
 import { isDefined } from 'twenty-shared/utils';
 import { type PageLayoutFilter } from '~/generated-metadata/graphql';
 
@@ -19,14 +19,14 @@ type DashboardDateFilterChipProps = {
 export const DashboardDateFilterChip = ({
   dateFilter,
 }: DashboardDateFilterChipProps) => {
-  const { getRecordFilterChipLabels } = useGetRecordFilterChipLabels();
+  const { getRecordFilterValueLabel } = useGetRecordFilterValueLabel();
 
   const recordFilter = convertDashboardDateFilterToRecordFilter(dateFilter);
 
   const { userTimezone } = useUserTimezone();
   const filterValue = getDashboardFilterValue(dateFilter);
   const valueLabel = isDefined(recordFilter)
-    ? getRecordFilterChipLabels({ recordFilter }).valueLabel
+    ? getRecordFilterValueLabel(recordFilter)
     : undefined;
 
   return (

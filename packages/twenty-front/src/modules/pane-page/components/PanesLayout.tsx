@@ -3,13 +3,21 @@ import { useLingui } from '@lingui/react/macro';
 import { type ReactElement, useCallback, useRef, useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { ResizeHandle } from 'twenty-ui/primitives/layout';
+import { themeCssVariables } from 'twenty-ui/theme';
 
 import { SPLIT_VIEW_PANE_WIDTH_CONSTRAINTS } from '@/pane-page/constants/SplitViewPaneWidthConstraints';
+import { SplitViewSlidingPaneEffect } from '@/pane-page/components/SplitViewSlidingPaneEffect';
+import { focusedPanePositionState } from '@/pane-page/states/focusedPanePositionState';
 import { splitViewFirstPaneWidthFamilyState } from '@/pane-page/states/splitViewFirstPaneWidthFamilyState';
+import { splitViewSlidingPaneState } from '@/pane-page/states/splitViewSlidingPaneState';
+import { getPushedOutPanePosition } from '@/pane-page/utils/getPushedOutPanePosition';
+import { getSlidingPanesStyle } from '@/pane-page/utils/getSlidingPanesStyle';
+import { isSidePanelOpenedState } from '@/side-panel/states/isSidePanelOpenedState';
 import { isResizablePanelDraggingState } from '@/ui/layout/resizable-panel/states/isResizablePanelDraggingState';
 import { getUiZoom } from '@/ui/theme/utils/getUiZoom';
 import { NodeDimensionEffect } from '@/ui/utilities/dimensions/components/NodeDimensionEffect';
 import { useAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyState';
+import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
 
 const StyledPanes = styled.div<{ firstPaneWidth: string; isSplit: boolean }>`
@@ -25,6 +33,10 @@ const StyledPanes = styled.div<{ firstPaneWidth: string; isSplit: boolean }>`
   grid-template-rows: minmax(0, 1fr);
   min-height: 0;
   min-width: 0;
+
+  &[data-sliding='true'] {
+    transition: margin calc(${themeCssVariables.animation.duration.normal} * 1s);
+  }
 
   @media print {
     display: block;
@@ -56,6 +68,9 @@ export const PanesLayout = ({
   const setIsResizablePanelDragging = useSetAtomState(
     isResizablePanelDraggingState,
   );
+  const isSidePanelOpened = useAtomStateValue(isSidePanelOpenedState);
+  const focusedPanePosition = useAtomStateValue(focusedPanePositionState);
+  const splitViewSlidingPane = useAtomStateValue(splitViewSlidingPaneState);
 
   const handlePanesDimensionChange = useCallback(
     ({ width }: { width: number }) => {
@@ -73,6 +88,11 @@ export const PanesLayout = ({
     setLiveWidth(null);
   };
 
+  const handleWidthReset = () => {
+    setSavedWidth(null);
+    setLiveWidth(null);
+  };
+
   const handleResizeEnd = () => {
     setLiveWidth(null);
     setIsResizablePanelDragging(false);
@@ -86,12 +106,29 @@ export const PanesLayout = ({
     : null;
   const width = liveWidth ?? savedWidth ?? defaultWidth;
 
+  const pushedOutPanePosition = getPushedOutPanePosition({
+    isSplitViewDisplayed: isSplit,
+    isSidePanelOpened,
+    focusedPanePosition,
+  });
+
   return (
     <StyledPanes
       ref={panesRef}
       isSplit={isSplit}
       firstPaneWidth={isDefined(width) ? `${width}px` : '50%'}
+      data-sliding={isDefined(splitViewSlidingPane)}
+      style={getSlidingPanesStyle({
+        splitViewSlidingPane,
+        pushedOutPanePosition,
+      })}
     >
+      <SplitViewSlidingPaneEffect
+        pushedOutPanePosition={pushedOutPanePosition}
+        isSplit={isSplit}
+        panesWidth={panesWidth}
+        firstPaneWidth={width}
+      />
       {firstPane}
       {isSplit && (
         <>
@@ -99,19 +136,23 @@ export const PanesLayout = ({
             elementRef={panesRef}
             onDimensionChange={handlePanesDimensionChange}
           />
-          <ResizeHandle
-            axis="x"
-            placement="gap"
-            min={min}
-            max={maxWidth}
-            value={width ?? panesWidth / 2}
-            onValueChange={setLiveWidth}
-            onValueCommitted={handleWidthCommitted}
-            onResizeStart={handleResizeStart}
-            onResizeEnd={handleResizeEnd}
-            scale={getUiZoom}
-            aria-label={t`Resize split view`}
-          />
+          {!isDefined(splitViewSlidingPane) && (
+            <ResizeHandle
+              axis="x"
+              placement="gap"
+              min={min}
+              max={maxWidth}
+              value={width ?? panesWidth / 2}
+              onValueChange={setLiveWidth}
+              onValueCommitted={handleWidthCommitted}
+              onResizeStart={handleResizeStart}
+              onResizeEnd={handleResizeEnd}
+              onReset={handleWidthReset}
+              hasGripOnHover
+              scale={getUiZoom}
+              aria-label={t`Resize split view`}
+            />
+          )}
           {secondPane}
         </>
       )}

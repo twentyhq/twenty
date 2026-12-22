@@ -192,7 +192,6 @@ export const DashboardFilterChipDropdown = ({
           isFieldEditable={false}
           isOperandEditable={hasOperandMenu}
           operand={filterValue.operand}
-          operandLabel={operandLabel}
           valueLabel={
             hasValueMenu && !isNonEmptyString(valueLabel) ? t`Any` : valueLabel
           }

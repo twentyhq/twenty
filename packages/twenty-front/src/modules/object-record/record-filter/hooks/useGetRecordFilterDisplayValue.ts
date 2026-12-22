@@ -245,17 +245,20 @@ export const useGetRecordFilterDisplayValue = () => {
       }
     }
 
+    const countryNames = isExpectedSubFieldName(
+      FieldMetadataType.ADDRESS,
+      'addressCountry',
+      recordFilter.subFieldName,
+    )
+      ? parseJson<string[]>(recordFilter.value)
+      : null;
+
     if (
       !operandIsEmptiness &&
       !recordFilterIsEmpty &&
-      filterType === 'ADDRESS' &&
-      recordFilter.subFieldName === 'addressCountry'
+      Array.isArray(countryNames)
     ) {
-      const countryNames = parseJson<string[]>(recordFilter.value);
-
-      if (Array.isArray(countryNames)) {
-        return getCountryFilterDisplayValue(countryNames);
-      }
+      return getCountryFilterDisplayValue(countryNames);
     }
 
     if (filterType === 'BOOLEAN' && filterValue === 'true') {

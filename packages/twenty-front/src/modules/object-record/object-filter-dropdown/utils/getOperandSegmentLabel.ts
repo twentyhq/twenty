@@ -1,43 +1,51 @@
 import { t } from '@lingui/core/macro';
-import { isNonEmptyString } from '@sniptt/guards';
 import { ViewFilterOperand } from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
 
-const getOperandSegmentLabels = (
-  timeZoneAbbreviationSuffix: string,
-): Partial<Record<ViewFilterOperand, string>> => ({
-  [ViewFilterOperand.IS]: t`is`,
-  [ViewFilterOperand.IS_RELATIVE]: t`is`,
-  [ViewFilterOperand.IS_NOT]: t`is not`,
-  [ViewFilterOperand.CONTAINS]: t`contains`,
-  [ViewFilterOperand.DOES_NOT_CONTAIN]: t`doesn't contain`,
-  [ViewFilterOperand.GREATER_THAN_OR_EQUAL]: '≥',
-  [ViewFilterOperand.LESS_THAN_OR_EQUAL]: '≤',
-  [ViewFilterOperand.IS_BEFORE]: t`is before`,
-  [ViewFilterOperand.IS_AFTER]: t`is after or equal`,
-  [ViewFilterOperand.IS_BETWEEN]: t`is between`,
-  [ViewFilterOperand.IS_NOT_NULL]: t`is not null`,
-  [ViewFilterOperand.IS_EMPTY]: t`is empty`,
-  [ViewFilterOperand.IS_NOT_EMPTY]: t`is not empty`,
-  [ViewFilterOperand.IS_IN_PAST]: t`is in past`,
-  [ViewFilterOperand.IS_IN_FUTURE]: t`is in future`,
-  [ViewFilterOperand.IS_TODAY]: t`is today${timeZoneAbbreviationSuffix}`,
-});
+import { getTimeZoneAbbreviationSuffix } from '@/object-record/object-filter-dropdown/utils/getTimeZoneAbbreviationSuffix';
 
 export const getOperandSegmentLabel = ({
   operand,
   timeZoneAbbreviation,
 }: {
-  operand: ViewFilterOperand | null | undefined;
+  operand: ViewFilterOperand;
   timeZoneAbbreviation?: string | null;
 }) => {
-  if (!isDefined(operand)) {
-    return '';
+  const timeZoneAbbreviationSuffix =
+    getTimeZoneAbbreviationSuffix(timeZoneAbbreviation);
+
+  switch (operand) {
+    case ViewFilterOperand.IS:
+    case ViewFilterOperand.IS_RELATIVE:
+      return t`is`;
+    case ViewFilterOperand.IS_NOT:
+      return t`is not`;
+    case ViewFilterOperand.CONTAINS:
+      return t`contains`;
+    case ViewFilterOperand.DOES_NOT_CONTAIN:
+      return t`doesn't contain`;
+    case ViewFilterOperand.GREATER_THAN_OR_EQUAL:
+      return '≥';
+    case ViewFilterOperand.LESS_THAN_OR_EQUAL:
+      return '≤';
+    case ViewFilterOperand.IS_BEFORE:
+      return t`is before`;
+    case ViewFilterOperand.IS_AFTER:
+      return t`is after or equal`;
+    case ViewFilterOperand.IS_BETWEEN:
+      return t`is between`;
+    case ViewFilterOperand.IS_NOT_NULL:
+      return t`is not null`;
+    case ViewFilterOperand.IS_EMPTY:
+      return t`is empty`;
+    case ViewFilterOperand.IS_NOT_EMPTY:
+      return t`is not empty`;
+    case ViewFilterOperand.IS_IN_PAST:
+      return t`is in past`;
+    case ViewFilterOperand.IS_IN_FUTURE:
+      return t`is in future`;
+    case ViewFilterOperand.IS_TODAY:
+      return t`is today${timeZoneAbbreviationSuffix}`;
+    default:
+      return '';
   }
-
-  const timeZoneAbbreviationSuffix = isNonEmptyString(timeZoneAbbreviation)
-    ? ` (${timeZoneAbbreviation})`
-    : '';
-
-  return getOperandSegmentLabels(timeZoneAbbreviationSuffix)[operand] ?? '';
 };

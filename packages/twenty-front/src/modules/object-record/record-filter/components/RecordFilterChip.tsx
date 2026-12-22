@@ -15,19 +15,25 @@ import {
   IconRestore,
   IconX,
 } from 'twenty-ui/icon';
+import {
+  OverflowingTextTooltipModeProvider,
+  OverflowingTextWithTooltip,
+} from 'twenty-ui/primitives/typography';
 
 import { getOperandLabel } from '@/object-record/object-filter-dropdown/utils/getOperandLabel';
+import { getOperandSegmentLabel } from '@/object-record/object-filter-dropdown/utils/getOperandSegmentLabel';
+import { useOperandTimeZoneAbbreviation } from '@/object-record/record-filter/hooks/useOperandTimeZoneAbbreviation';
 import { type RecordFilterChipSegment } from '@/object-record/record-filter/types/RecordFilterChipSegment';
 
 type RecordFilterChipProps = {
   fieldLabel: string;
   operand?: RecordFilterOperand;
-  operandLabel: string;
   valueLabel: string;
   valueInput?: ReactNode;
   Icon?: IconComponent;
   isFieldEditable?: boolean;
   isOperandEditable?: boolean;
+  isEditorOpen?: boolean;
   openedSegment?: RecordFilterChipSegment;
   onSegmentClick?: (
     segment: RecordFilterChipSegment,
@@ -44,12 +50,12 @@ type RecordFilterChipProps = {
 export const RecordFilterChip = ({
   fieldLabel,
   operand,
-  operandLabel,
   valueLabel,
   valueInput,
   Icon,
   isFieldEditable = true,
   isOperandEditable = true,
+  isEditorOpen,
   openedSegment,
   onSegmentClick,
   onRemove,
@@ -60,16 +66,22 @@ export const RecordFilterChip = ({
   ref,
 }: RecordFilterChipProps) => {
   const { t } = useLingui();
+  const timeZoneAbbreviation = useOperandTimeZoneAbbreviation();
+
+  const operandLabel = isDefined(operand)
+    ? getOperandSegmentLabel({ operand, timeZoneAbbreviation })
+    : '';
 
   const handleSegmentClick =
     (segment: RecordFilterChipSegment) =>
     (event: MouseEvent<HTMLButtonElement>) =>
       onSegmentClick?.(segment, event);
 
-  const menuPopupType = isDefined(onSegmentClick) ? 'dialog' : undefined;
+  const menuPopupType =
+    isDefined(onSegmentClick) || isDefined(isEditorOpen) ? 'dialog' : undefined;
 
   const getIsSegmentExpanded = (segment: RecordFilterChipSegment) =>
-    isDefined(onSegmentClick) ? openedSegment === segment : undefined;
+    isDefined(onSegmentClick) ? openedSegment === segment : isEditorOpen;
 
   const isOperandLabelSymbol =
     operand === RecordFilterOperand.GREATER_THAN_OR_EQUAL ||
@@ -83,84 +95,90 @@ export const RecordFilterChip = ({
   };
 
   return (
-    <FilterChip.Root
-      ref={ref}
-      aria-label={t`${fieldLabel} filter`}
-      data-click-outside-id={clickOutsideId}
-      onBlur={onBlur}
-    >
-      <FilterChip.Property
-        aria-haspopup={isFieldEditable ? menuPopupType : undefined}
-        aria-expanded={
-          isFieldEditable ? getIsSegmentExpanded('field') : undefined
-        }
-        data-popup-open={openedSegment === 'field' ? '' : undefined}
-        startIcon={isDefined(Icon) ? <Icon /> : undefined}
-        disabled={!isFieldEditable}
-        onMouseDown={keepInlineValueFocused}
-        onClick={handleSegmentClick('field')}
+    // The default mode only shows the tooltip from the second hover on.
+    <OverflowingTextTooltipModeProvider mode="measure-on-open">
+      <FilterChip.Root
+        ref={ref}
+        aria-label={t`${fieldLabel} filter`}
+        data-click-outside-id={clickOutsideId}
+        onBlur={onBlur}
       >
-        {fieldLabel}
-      </FilterChip.Property>
-      {isNonEmptyString(operandLabel) && (
-        <FilterChip.Operator
-          aria-haspopup={isOperandEditable ? menuPopupType : undefined}
+        <FilterChip.Property
+          aria-haspopup={isFieldEditable ? menuPopupType : undefined}
           aria-expanded={
-            isOperandEditable ? getIsSegmentExpanded('operand') : undefined
+            isFieldEditable ? getIsSegmentExpanded('field') : undefined
           }
-          data-popup-open={openedSegment === 'operand' ? '' : undefined}
-          aria-label={
-            isOperandLabelSymbol ? getOperandLabel(operand) : undefined
-          }
-          disabled={!isOperandEditable}
+          data-popup-open={openedSegment === 'field' ? '' : undefined}
+          startIcon={isDefined(Icon) ? <Icon /> : undefined}
+          disabled={!isFieldEditable}
           onMouseDown={keepInlineValueFocused}
-          onClick={handleSegmentClick('operand')}
+          onClick={handleSegmentClick('field')}
         >
-          {operandLabel}
-        </FilterChip.Operator>
-      )}
-      {isDefined(valueInput)
-        ? valueInput
-        : isNonEmptyString(valueLabel) && (
-            <FilterChip.Value
-              aria-haspopup={menuPopupType}
-              aria-expanded={getIsSegmentExpanded('value')}
-              data-popup-open={openedSegment === 'value' ? '' : undefined}
-              onClick={handleSegmentClick('value')}
-            >
-              {valueLabel}
-            </FilterChip.Value>
-          )}
-      {isDefined(onCustomize) && (
-        <FilterChip.Action
-          aria-label={t`Customize filter`}
-          onMouseDown={keepInlineValueFocused}
-          onClick={onCustomize}
-        >
-          <IconAdjustments />
-        </FilterChip.Action>
-      )}
-      {isDefined(onReset) && (
-        <FilterChip.Action
-          aria-label={t`Reset ${fieldLabel} filter`}
-          onMouseDown={keepInlineValueFocused}
-          onClick={onReset}
-        >
-          <IconRestore />
-        </FilterChip.Action>
-      )}
-      {isDefined(onRemove) && (
-        <FilterChip.Action
-          aria-label={
-            isNonEmptyString(operandLabel)
-              ? t`Remove ${fieldLabel} filter`
-              : t`Remove filter`
-          }
-          onClick={handleRemoveClick}
-        >
-          <IconX />
-        </FilterChip.Action>
-      )}
-    </FilterChip.Root>
+          <OverflowingTextWithTooltip text={fieldLabel} tooltipPlace="top" />
+        </FilterChip.Property>
+        {isNonEmptyString(operandLabel) && (
+          <FilterChip.Operator
+            aria-haspopup={isOperandEditable ? menuPopupType : undefined}
+            aria-expanded={
+              isOperandEditable ? getIsSegmentExpanded('operand') : undefined
+            }
+            data-popup-open={openedSegment === 'operand' ? '' : undefined}
+            aria-label={
+              isOperandLabelSymbol ? getOperandLabel(operand) : undefined
+            }
+            disabled={!isOperandEditable}
+            onMouseDown={keepInlineValueFocused}
+            onClick={handleSegmentClick('operand')}
+          >
+            {operandLabel}
+          </FilterChip.Operator>
+        )}
+        {isDefined(valueInput)
+          ? valueInput
+          : isNonEmptyString(valueLabel) && (
+              <FilterChip.Value
+                aria-haspopup={menuPopupType}
+                aria-expanded={getIsSegmentExpanded('value')}
+                data-popup-open={openedSegment === 'value' ? '' : undefined}
+                onClick={handleSegmentClick('value')}
+              >
+                <OverflowingTextWithTooltip
+                  text={valueLabel}
+                  tooltipPlace="top"
+                />
+              </FilterChip.Value>
+            )}
+        {isDefined(onCustomize) && (
+          <FilterChip.Action
+            aria-label={t`Customize filter`}
+            onMouseDown={keepInlineValueFocused}
+            onClick={onCustomize}
+          >
+            <IconAdjustments />
+          </FilterChip.Action>
+        )}
+        {isDefined(onReset) && (
+          <FilterChip.Action
+            aria-label={t`Reset ${fieldLabel} filter`}
+            onMouseDown={keepInlineValueFocused}
+            onClick={onReset}
+          >
+            <IconRestore />
+          </FilterChip.Action>
+        )}
+        {isDefined(onRemove) && (
+          <FilterChip.Action
+            aria-label={
+              isNonEmptyString(operandLabel)
+                ? t`Remove ${fieldLabel} filter`
+                : t`Remove filter`
+            }
+            onClick={handleRemoveClick}
+          >
+            <IconX />
+          </FilterChip.Action>
+        )}
+      </FilterChip.Root>
+    </OverflowingTextTooltipModeProvider>
   );
 };

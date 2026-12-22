@@ -2,7 +2,8 @@ import { type ComponentProps, type Ref } from 'react';
 import { useFieldMetadataItemByIdOrThrow } from '@/object-metadata/hooks/useFieldMetadataItemByIdOrThrow';
 import { type RecordFilter } from '@/object-record/record-filter/types/RecordFilter';
 import { RecordFilterChip } from '@/object-record/record-filter/components/RecordFilterChip';
-import { useComputeRecordRelationFilterChipLabels } from '@/views/hooks/useComputeRecordRelationFilterChipLabels';
+import { useComputeRecordRelationFilterDisplayValue } from '@/views/hooks/useComputeRecordRelationFilterDisplayValue';
+import { useGetRecordFilterValueLabel } from '@/views/hooks/useGetRecordFilterValueLabel';
 import { useIcons } from 'twenty-ui/icon/provider';
 
 type EditableRelationFilterChipProps = {
@@ -30,18 +31,20 @@ export const EditableRelationFilterChip = ({
 
   const FieldMetadataItemIcon = getIcon(fieldMetadataItem.icon);
 
-  const { operandLabel, valueLabel } = useComputeRecordRelationFilterChipLabels(
-    {
-      recordFilter,
-    },
-  );
+  const { displayValue } = useComputeRecordRelationFilterDisplayValue({
+    recordFilter,
+  });
+
+  const { getRecordFilterValueLabel } = useGetRecordFilterValueLabel();
 
   return (
     <RecordFilterChip
-      fieldLabel={fieldMetadataItem.label}
+      fieldLabel={recordFilter.label}
       operand={recordFilter.operand}
-      operandLabel={operandLabel}
-      valueLabel={valueLabel}
+      valueLabel={getRecordFilterValueLabel({
+        ...recordFilter,
+        displayValue,
+      })}
       Icon={FieldMetadataItemIcon}
       onRemove={onRemove}
       onSegmentClick={onSegmentClick}

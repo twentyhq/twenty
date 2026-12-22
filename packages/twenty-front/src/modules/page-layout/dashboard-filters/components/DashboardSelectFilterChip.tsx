@@ -4,7 +4,7 @@ import { DashboardSelectFilterDropdownContent } from '@/page-layout/dashboard-fi
 import { convertDashboardSelectFilterToRecordFilterOrThrow } from '@/page-layout/dashboard-filters/utils/convertDashboardSelectFilterToRecordFilterOrThrow';
 import { getDashboardFilterValue } from '@/page-layout/dashboard-filters/utils/getDashboardFilterValue';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
-import { useGetRecordFilterChipLabels } from '@/views/hooks/useGetRecordFilterChipLabels';
+import { useGetRecordFilterValueLabel } from '@/views/hooks/useGetRecordFilterValueLabel';
 import { isDefined } from 'twenty-shared/utils';
 import { type PageLayoutFilter } from '~/generated-metadata/graphql';
 
@@ -18,7 +18,7 @@ type DashboardSelectFilterChipProps = {
 export const DashboardSelectFilterChip = ({
   selectFilter,
 }: DashboardSelectFilterChipProps) => {
-  const { getRecordFilterChipLabels } = useGetRecordFilterChipLabels();
+  const { getRecordFilterValueLabel } = useGetRecordFilterValueLabel();
   const { foundFieldMetadataItem: sourceFieldMetadataItem } =
     useAtomFamilySelectorValue(fieldMetadataItemByIdSelector, {
       fieldMetadataItemId: selectFilter.fieldMetadataId ?? '',
@@ -31,7 +31,7 @@ export const DashboardSelectFilterChip = ({
 
   const filterValue = getDashboardFilterValue(selectFilter);
   const valueLabel = isDefined(recordFilter)
-    ? getRecordFilterChipLabels({ recordFilter }).valueLabel
+    ? getRecordFilterValueLabel(recordFilter)
     : undefined;
 
   return (

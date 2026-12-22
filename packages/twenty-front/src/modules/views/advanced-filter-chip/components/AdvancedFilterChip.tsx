@@ -19,7 +19,13 @@ import { isDefined } from 'twenty-shared/utils';
 import { FilterChip } from 'twenty-ui/components/input';
 import { IconFilter, IconX } from 'twenty-ui/icon';
 
-export const AdvancedFilterChip = () => {
+type AdvancedFilterChipProps = {
+  isEditorOpen: boolean;
+};
+
+export const AdvancedFilterChip = ({
+  isEditorOpen,
+}: AdvancedFilterChipProps) => {
   const { t } = useLingui();
   const { closeDropdown } = useCloseDropdown();
 
@@ -115,7 +121,11 @@ export const AdvancedFilterChip = () => {
       aria-label={chipLabel}
       color={hasAnyDeletedAtFilterInAdvancedFilters ? 'danger' : 'neutral'}
     >
-      <FilterChip.Property startIcon={<IconFilter />}>
+      <FilterChip.Property
+        aria-haspopup="dialog"
+        aria-expanded={isEditorOpen}
+        startIcon={<IconFilter />}
+      >
         {chipLabel}
       </FilterChip.Property>
       <FilterChip.Action
