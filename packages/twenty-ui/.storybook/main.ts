@@ -25,6 +25,20 @@ const config: StorybookConfig = {
 
   framework: '@storybook/react-vite',
 
+  // Prototype: the default docgen misses props inherited from a primitive
+  // (size, disabled). This one follows the types; React's own HTML attributes
+  // are left out.
+  typescript: {
+    reactDocgen: 'react-docgen-typescript',
+    reactDocgenTypescriptOptions: {
+      tsconfigPath: path.resolve(dirname, '../tsconfig.json'),
+      shouldExtractLiteralValuesFromEnum: true,
+      shouldRemoveUndefinedFromOptional: true,
+      propFilter: (prop) =>
+        !(prop.parent?.fileName ?? '').includes('node_modules/@types/react'),
+    },
+  },
+
   viteFinal: async (viteConfig) => {
     const plugins = [...(viteConfig.plugins ?? [])];
 
