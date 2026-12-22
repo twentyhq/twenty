@@ -83,11 +83,7 @@ export const NavigationDrawerInboxContent = () => {
               currentThreadId={sidePanelThreadId ?? aiChatPageThreadId}
               onSelect={handleDirectMessageClick}
               onSelectSuggestedMember={handleNewDirectMessageClick}
-              headerAction={
-                <InboxNewDirectMessageButton
-                  onClick={() => handleNewDirectMessageClick()}
-                />
-              }
+              headerAction={<InboxNewDirectMessageButton />}
             />
           )}
           {recentThreads.length > 0 && (
