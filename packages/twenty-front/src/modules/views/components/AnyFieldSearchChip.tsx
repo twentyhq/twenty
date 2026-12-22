@@ -1,12 +1,17 @@
+import { RecordFilterChip } from '@/object-record/record-filter/components/RecordFilterChip';
 import { anyFieldFilterValueComponentState } from '@/object-record/record-filter/states/anyFieldFilterValueComponentState';
 import { useCloseDropdown } from '@/ui/layout/dropdown/hooks/useCloseDropdown';
 import { useAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentState';
-import { SortOrFilterChip } from '@/views/components/SortOrFilterChip';
-import { ViewBarFilterDropdownIds } from '@/views/constants/ViewBarFilterDropdownIds';
 import { useLingui } from '@lingui/react/macro';
 import { IconFilter } from 'twenty-ui/icon';
 
-export const AnyFieldSearchChip = () => {
+type AnyFieldSearchChipProps = {
+  isEditorOpen: boolean;
+};
+
+export const AnyFieldSearchChip = ({
+  isEditorOpen,
+}: AnyFieldSearchChipProps) => {
   const { t } = useLingui();
 
   const { closeDropdown } = useCloseDropdown();
@@ -21,13 +26,13 @@ export const AnyFieldSearchChip = () => {
   };
 
   return (
-    <SortOrFilterChip
-      testId={ViewBarFilterDropdownIds.ADVANCED}
-      labelKey={t`Any field`}
-      labelValue={`: ${anyFieldFilterValue}`}
+    <RecordFilterChip
+      fieldLabel={t`Any field`}
+      operandLabel={t`contains`}
+      valueLabel={anyFieldFilterValue}
       Icon={IconFilter}
+      isEditorOpen={isEditorOpen}
       onRemove={handleRemoveClick}
-      type="filter"
     />
   );
 };
