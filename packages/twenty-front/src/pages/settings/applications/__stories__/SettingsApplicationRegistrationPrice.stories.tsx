@@ -287,5 +287,28 @@ export const BlocksDeleteWhileSaving: Story = {
     await waitFor(() => expect(saveRequest).toHaveBeenCalledTimes(1));
     await expect(canvas.getByRole('button', { name: 'Delete' })).toBeDisabled();
     await expect(canvas.getByRole('button', { name: 'Save' })).toBeDisabled();
+    await expect(canvas.getByRole('button', { name: 'Cancel' })).toBeDisabled();
+  },
+};
+
+export const KeepsDeleteDialogOpenWhileDeleting: Story = {
+  beforeEach: () => {
+    saveResponseDelay = 1000;
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Delete' }),
+    );
+    await userEvent.click(
+      within(await body.findByRole('dialog')).getByRole('button', {
+        name: 'Delete',
+      }),
+    );
+
+    await waitFor(() => expect(saveRequest).toHaveBeenCalledTimes(1));
+    await expect(body.getByRole('dialog')).toBeVisible();
   },
 };

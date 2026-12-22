@@ -67,18 +67,24 @@ export const SettingsApplicationRegistrationPriceForm = ({
 
   const pricesFormValues =
     buildApplicationRegistrationPriceFormValues(billingPrices);
+  const editedPriceIndex = pricesFormValues.findIndex(
+    ({ universalIdentifier }) =>
+      universalIdentifier === billingPrice?.universalIdentifier,
+  );
 
   const {
     control,
     handleSubmit,
-    formState: { isDirty, isValid },
+    formState: { isDirty, isValid, isSubmitting },
   } = useForm<ApplicationRegistrationPriceFormValues>({
     mode: 'onTouched',
     resolver: zodResolver(getApplicationRegistrationPriceFormSchema()),
-    defaultValues: pricesFormValues.find(
-      ({ universalIdentifier }) =>
-        universalIdentifier === billingPrice?.universalIdentifier,
-    ) ?? { universalIdentifier: null, label: '', amount: '', per: null },
+    defaultValues: pricesFormValues[editedPriceIndex] ?? {
+      universalIdentifier: null,
+      label: '',
+      amount: '',
+      per: null,
+    },
   });
 
   const navigateToConfigTab = () =>
@@ -107,14 +113,9 @@ export const SettingsApplicationRegistrationPriceForm = ({
   const savePrice = handleSubmit(async (priceFormValues) => {
     try {
       await updateBillingPrices(
-        isDefined(billingPrice)
-          ? pricesFormValues.map((existingPriceFormValues) =>
-              existingPriceFormValues.universalIdentifier ===
-              billingPrice.universalIdentifier
-                ? priceFormValues
-                : existingPriceFormValues,
-            )
-          : [...pricesFormValues, priceFormValues],
+        editedPriceIndex === -1
+          ? [...pricesFormValues, priceFormValues]
+          : pricesFormValues.with(editedPriceIndex, priceFormValues),
       );
       enqueueToast({ status: 'success', children: t`Price saved` });
       navigateToConfigTab();
@@ -173,7 +174,8 @@ export const SettingsApplicationRegistrationPriceForm = ({
             onSave={savePrice}
             onCancel={navigateToConfigTab}
             isSaveDisabled={!isDirty || !isValid || isSaving}
-            isLoading={isSaving}
+            isCancelDisabled={isSaving}
+            isLoading={isSubmitting}
           />
         }
       >
@@ -269,6 +271,7 @@ export const SettingsApplicationRegistrationPriceForm = ({
         onConfirmClick={deletePrice}
         loading={isSaving}
         confirmButtonText={t`Delete`}
+        shouldWaitForConfirmBeforeClosing
       />
     </>
   );
