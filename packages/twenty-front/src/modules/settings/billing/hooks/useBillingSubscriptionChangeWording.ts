@@ -169,7 +169,6 @@ export const useBillingSubscriptionChangeWording = () => {
     return isUpgrade ? t`Upgrade to ${planLabel}?` : t`Switch to ${planLabel}?`;
   };
 
-  // With the same name on both plans, nothing else tells what the cheaper one loses
   const getSameLabelDowngradeNote = (targetPlanKey: BillingPlanKey) => {
     const lostFeatureLabels = getFeatureLabelsLostOnPlanSwitch({
       currentPlanKey,
