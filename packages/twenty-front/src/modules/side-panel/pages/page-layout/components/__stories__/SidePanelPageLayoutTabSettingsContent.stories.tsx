@@ -155,7 +155,6 @@ const meta: Meta<typeof SidePanelPageLayoutTabSettingsContent> = {
     ]);
   },
   decorators: [
-    ToastDecorator,
     (Story, { parameters }) => (
       <MemoryRouter
         initialEntries={[
@@ -184,6 +183,7 @@ const meta: Meta<typeof SidePanelPageLayoutTabSettingsContent> = {
         </LayoutRenderingProvider>
       </MemoryRouter>
     ),
+    ToastDecorator,
   ],
   play: async ({ canvasElement, parameters }) => {
     const canvas = within(canvasElement);
