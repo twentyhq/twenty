@@ -43,8 +43,6 @@ import { MessageChannelEntity } from 'src/engine/metadata-modules/message-channe
 import { type MessageChannelDeletedEvent } from 'src/engine/metadata-modules/message-channel/types/message-channel-deleted.type';
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 import { WorkspaceEventEmitter } from 'src/engine/workspace-event-emitter/workspace-event-emitter';
-import { selectConnectedAccountIdForCaller } from 'src/engine/core-modules/tool/tools/email-tool/utils/select-connected-account-id-for-caller.util';
-import { isCalendarCreationSupportedProvider } from 'src/modules/calendar/calendar-event-creation-manager/utils/is-calendar-creation-supported-provider.util';
 import { CalendarWebhookSubscriptionService } from 'src/modules/connected-account/webhook-subscription-manager/services/calendar-webhook-subscription.service';
 import { MessagingWebhookSubscriptionService } from 'src/modules/connected-account/webhook-subscription-manager/services/messaging-webhook-subscription.service';
 
@@ -111,33 +109,6 @@ export class ConnectedAccountMetadataService {
             })
           : connectedAccount.scope === 'WORKSPACE',
       );
-  }
-
-  async findDefaultCalendarAccountIdForCaller({
-    workspaceId,
-    userWorkspaceId,
-  }: {
-    workspaceId: string;
-    userWorkspaceId: string;
-  }): Promise<string | undefined> {
-    const calendarChannels = await this.calendarChannelRepository.find({
-      where: {
-        workspaceId,
-        isSyncEnabled: true,
-        connectedAccount: { archivedAt: IsNull() },
-      },
-      relations: { connectedAccount: true },
-      order: { createdAt: 'ASC' },
-    });
-
-    return selectConnectedAccountIdForCaller({
-      connectedAccounts: calendarChannels
-        .map(({ connectedAccount }) => connectedAccount)
-        .filter(({ provider }) =>
-          isCalendarCreationSupportedProvider(provider),
-        ),
-      userWorkspaceId,
-    });
   }
 
   async findUsableByCaller({

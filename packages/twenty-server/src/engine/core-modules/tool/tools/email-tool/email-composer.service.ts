@@ -32,9 +32,10 @@ import { EmailComposerResult } from 'src/engine/core-modules/tool/tools/email-to
 import { getEmailRecipientsError } from 'src/engine/core-modules/email/utils/get-email-recipients-error.util';
 import { parseCommaSeparatedEmails } from 'src/engine/core-modules/email/utils/parse-comma-separated-emails.util';
 import { parseEmailDocumentOrThrow } from 'src/engine/core-modules/tool/tools/email-tool/utils/parse-email-document-or-throw.util';
-import { selectConnectedAccountIdForCaller } from 'src/engine/core-modules/tool/tools/email-tool/utils/select-connected-account-id-for-caller.util';
 import { type ToolExecutionContext } from 'src/engine/core-modules/tool/types/tool-execution-context.type';
 import { ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
+import { isConnectedAccountUsableByCaller } from 'src/engine/metadata-modules/connected-account/utils/is-connected-account-usable-by-caller.util';
+import { selectConnectedAccountIdForCaller } from 'src/engine/metadata-modules/connected-account/utils/select-connected-account-id-for-caller.util';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/inject-workspace-scoped-repository.decorator';
@@ -66,10 +67,12 @@ export class EmailComposerService {
   private async getConnectedAccountOrThrow({
     connectedAccountId,
     workspaceId,
+    restrictConnectedAccountsToUserWorkspaceId,
     operation,
   }: {
     connectedAccountId: string;
     workspaceId: string;
+    restrictConnectedAccountsToUserWorkspaceId?: string;
     operation: EmailOperation;
   }): Promise<ConnectedAccountEntity> {
     if (!isValidUuid(connectedAccountId)) {
@@ -91,7 +94,14 @@ export class EmailComposerService {
         },
       });
 
-      if (!isDefined(connectedAccount)) {
+      if (
+        !isDefined(connectedAccount) ||
+        (isDefined(restrictConnectedAccountsToUserWorkspaceId) &&
+          !isConnectedAccountUsableByCaller({
+            connectedAccount,
+            userWorkspaceId: restrictConnectedAccountsToUserWorkspaceId,
+          }))
+      ) {
         throw new EmailToolException(
           `No connected account found for id '${connectedAccountId}'`,
           EmailToolExceptionCode.CONNECTED_ACCOUNT_NOT_FOUND,
@@ -363,7 +373,11 @@ export class EmailComposerService {
     context: ToolExecutionContext;
     operation: EmailOperation;
   }): Promise<EmailComposerResult> {
-    const { workspaceId, userWorkspaceId } = context;
+    const {
+      workspaceId,
+      userWorkspaceId,
+      restrictConnectedAccountsToUserWorkspaceId,
+    } = context;
     const { subject, body, files, inReplyTo, fromHandle } = parameters;
     let { connectedAccountId } = parameters;
 
@@ -400,6 +414,7 @@ export class EmailComposerService {
     const connectedAccount = await this.getConnectedAccountOrThrow({
       connectedAccountId,
       workspaceId,
+      restrictConnectedAccountsToUserWorkspaceId,
       operation,
     });
 

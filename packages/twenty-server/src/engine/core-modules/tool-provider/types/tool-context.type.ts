@@ -24,6 +24,5 @@ export type ToolContext = {
   excludedToolNames?: ReadonlySet<string>;
   // The host of an external MCP client confirms destructive calls before sending them
   isMcpClientCall?: boolean;
-  // No member started the run, even when it acts with one's access, as a workflow does with its creator's
   isAutomatedRun?: boolean;
 };

@@ -6,6 +6,7 @@ import {
   createCoreWorkflow,
   deleteCoreWorkflows,
 } from 'test/integration/graphql/suites/workflow/utils/core-workflow.util';
+import { findToolCallAwaitingAnswer } from 'test/integration/graphql/suites/workflow/utils/find-tool-call-awaiting-answer.util';
 import { runWorkflowActionStep } from 'test/integration/graphql/suites/workflow/utils/run-workflow-action-step.util';
 import { workflowGraphqlRequest } from 'test/integration/graphql/suites/workflow/utils/workflow-graphql-request.util';
 import { waitForWorkflowRunStepStatus } from 'test/integration/graphql/suites/workflow/utils/workflow-run-test.util';
@@ -262,25 +263,12 @@ describe('Send chat message workflow step', () => {
       stepId: string;
       response: Record<string, unknown>;
     }) => {
-      await waitForWorkflowRunStepStatus(workflowRunId, stepId, 'PENDING');
-
-      const [{ threadId }] = await global.testDataSource.query(
-        `SELECT condition->>'threadId' AS "threadId" FROM core."pendingWakeUp" WHERE "ownerType" = 'WORKFLOW_STEP' AND "ownerId" = $1 AND "ownerKey" = $2 AND condition->>'type' = 'ANSWER'`,
-        [workflowRunId, stepId],
-      );
+      const { threadId, toolCallId, toolOutput } =
+        await findToolCallAwaitingAnswer({ workflowRunId, stepId });
 
       postedThreadId = threadId;
 
-      const [part] = await global.testDataSource.query(
-        `SELECT p."toolCallId", p."toolOutput"
-         FROM "${SCHEMA}"."inboxMessagePart" p
-         JOIN "${SCHEMA}"."inboxMessage" m ON m.id = p."messageId"
-         WHERE m."threadId" = $1 AND p."toolName" = 'propose_tool_call'
-           AND p."toolOutput"->'result'->>'status' = 'pending'`,
-        [threadId],
-      );
-
-      expect(part.toolOutput.result).toMatchObject({
+      expect(toolOutput.result).toMatchObject({
         status: 'pending',
         isPostedByWorkflow: true,
         proposal: {
@@ -291,7 +279,7 @@ describe('Send chat message workflow step', () => {
       });
 
       const answer = await answerToolCall({
-        toolCall: { threadId, toolCallId: part.toolCallId },
+        toolCall: { threadId, toolCallId },
         response,
       });
 

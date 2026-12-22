@@ -5,12 +5,14 @@ import { type MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { MAX_EMAIL_RECIPIENTS } from 'twenty-shared/constants';
-import { isDefined, isValidUuid } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray, isValidUuid } from 'twenty-shared/utils';
 import { type Repository } from 'typeorm';
 import { z } from 'zod';
 
 import { CalendarChannelEntity } from 'src/engine/metadata-modules/calendar-channel/entities/calendar-channel.entity';
 import { ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
+import { isConnectedAccountUsableByCaller } from 'src/engine/metadata-modules/connected-account/utils/is-connected-account-usable-by-caller.util';
+import { selectConnectedAccountIdForCaller } from 'src/engine/metadata-modules/connected-account/utils/select-connected-account-id-for-caller.util';
 import { getMissingCreateEventScopes } from 'src/modules/calendar/calendar-event-creation-manager/utils/get-missing-create-event-scopes.util';
 import { isCalendarCreationSupportedProvider } from 'src/modules/calendar/calendar-event-creation-manager/utils/is-calendar-creation-supported-provider.util';
 import { isValidTimeZone } from 'src/modules/calendar/calendar-event-creation-manager/utils/is-valid-time-zone.util';
@@ -44,20 +46,26 @@ export class CalendarEventComposerService {
     private readonly calendarChannelRepository: Repository<CalendarChannelEntity>,
   ) {}
 
-  async composeCalendarEvent(
-    params: ComposeCalendarEventParams,
-    workspaceId: string,
-  ): Promise<CalendarEventComposerResult> {
-    const normalizedInput = this.normalizeAndValidateInput(params);
+  async composeCalendarEvent({
+    parameters,
+    workspaceId,
+    restrictConnectedAccountsToUserWorkspaceId,
+  }: {
+    parameters: ComposeCalendarEventParams;
+    workspaceId: string;
+    restrictConnectedAccountsToUserWorkspaceId?: string;
+  }): Promise<CalendarEventComposerResult> {
+    const normalizedInput = this.normalizeAndValidateInput(parameters);
 
     if ('error' in normalizedInput) {
       return { success: false, error: normalizedInput.error };
     }
 
-    const resolution = await this.resolveCalendarAccount(
-      params.connectedAccountId,
+    const resolution = await this.resolveCalendarAccount({
+      connectedAccountId: parameters.connectedAccountId,
       workspaceId,
-    );
+      restrictConnectedAccountsToUserWorkspaceId,
+    });
 
     if ('error' in resolution) {
       return { success: false, error: resolution.error };
@@ -212,10 +220,15 @@ export class CalendarEventComposerService {
       .filter((email) => email.length > 0);
   }
 
-  private async resolveCalendarAccount(
-    connectedAccountId: string | undefined,
-    workspaceId: string,
-  ): Promise<ResolvedCalendarAccount> {
+  private async resolveCalendarAccount({
+    connectedAccountId,
+    workspaceId,
+    restrictConnectedAccountsToUserWorkspaceId,
+  }: {
+    connectedAccountId: string | undefined;
+    workspaceId: string;
+    restrictConnectedAccountsToUserWorkspaceId: string | undefined;
+  }): Promise<ResolvedCalendarAccount> {
     // A blank id (the workflow node's default) falls back to the default account.
     if (isNonEmptyString(connectedAccountId)) {
       if (!isValidUuid(connectedAccountId)) {
@@ -228,7 +241,14 @@ export class CalendarEventComposerService {
         where: { id: connectedAccountId, workspaceId },
       });
 
-      if (!isDefined(connectedAccount)) {
+      if (
+        !isDefined(connectedAccount) ||
+        (isDefined(restrictConnectedAccountsToUserWorkspaceId) &&
+          !isConnectedAccountUsableByCaller({
+            connectedAccount,
+            userWorkspaceId: restrictConnectedAccountsToUserWorkspaceId,
+          }))
+      ) {
         return {
           error: msg`No connected account found for id "${connectedAccountId}"`,
         };
@@ -254,36 +274,69 @@ export class CalendarEventComposerService {
       return { connectedAccount, calendarChannel };
     }
 
-    return this.resolveDefaultCalendarAccount(workspaceId);
+    return this.resolveDefaultCalendarAccount({
+      workspaceId,
+      restrictConnectedAccountsToUserWorkspaceId,
+    });
   }
 
   // Only sync-enabled channels are eligible: a created event is reconciled by the
   // provider sync, which skips channels whose sync is disabled.
-  private async resolveDefaultCalendarAccount(
-    workspaceId: string,
-  ): Promise<ResolvedCalendarAccount> {
+  private async resolveDefaultCalendarAccount({
+    workspaceId,
+    restrictConnectedAccountsToUserWorkspaceId,
+  }: {
+    workspaceId: string;
+    restrictConnectedAccountsToUserWorkspaceId: string | undefined;
+  }): Promise<ResolvedCalendarAccount> {
     const calendarChannels = await this.calendarChannelRepository.find({
       where: { workspaceId, isSyncEnabled: true },
       relations: { connectedAccount: true },
       order: { createdAt: 'ASC' },
     });
 
-    const calendarChannel = calendarChannels.find(
+    const eligibleCalendarChannels = calendarChannels.filter(
       (channel) =>
         isDefined(channel.connectedAccount) &&
         !isDefined(channel.connectedAccount.archivedAt) &&
         isCalendarCreationSupportedProvider(channel.connectedAccount.provider),
     );
 
-    if (!isDefined(calendarChannel)) {
+    if (!isNonEmptyArray(eligibleCalendarChannels)) {
       return {
         error: msg`No Google, Microsoft or CalDAV account with calendar sync is connected in this workspace`,
       };
     }
 
+    if (!isDefined(restrictConnectedAccountsToUserWorkspaceId)) {
+      const [calendarChannel] = eligibleCalendarChannels;
+
+      return {
+        connectedAccount: calendarChannel.connectedAccount,
+        calendarChannel,
+      };
+    }
+
+    const usableConnectedAccountId = selectConnectedAccountIdForCaller({
+      connectedAccounts: eligibleCalendarChannels.map(
+        ({ connectedAccount }) => connectedAccount,
+      ),
+      userWorkspaceId: restrictConnectedAccountsToUserWorkspaceId,
+    });
+    const usableCalendarChannel = eligibleCalendarChannels.find(
+      ({ connectedAccountId }) =>
+        connectedAccountId === usableConnectedAccountId,
+    );
+
+    if (!isDefined(usableCalendarChannel)) {
+      return {
+        error: msg`No Google, Microsoft or CalDAV account with calendar sync is available to this user`,
+      };
+    }
+
     return {
-      connectedAccount: calendarChannel.connectedAccount,
-      calendarChannel,
+      connectedAccount: usableCalendarChannel.connectedAccount,
+      calendarChannel: usableCalendarChannel,
     };
   }
 

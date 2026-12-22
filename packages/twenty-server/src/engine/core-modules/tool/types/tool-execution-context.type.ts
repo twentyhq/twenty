@@ -9,6 +9,7 @@ export type ToolExecutionContext = {
   actorMetadata?: ActorMetadata;
   userId?: string;
   userWorkspaceId?: string;
+  restrictConnectedAccountsToUserWorkspaceId?: string;
   workspaceMemberId?: string;
   agentId?: string;
   threadId?: string;

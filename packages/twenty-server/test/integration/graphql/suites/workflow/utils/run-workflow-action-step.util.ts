@@ -14,6 +14,7 @@ import {
 } from 'test/integration/graphql/suites/workflow/utils/workflow-run-test.util';
 
 type WorkflowActionStepType =
+  | 'AI_AGENT'
   | 'SEND_EMAIL'
   | 'DRAFT_EMAIL'
   | 'SEND_CHAT_MESSAGE'

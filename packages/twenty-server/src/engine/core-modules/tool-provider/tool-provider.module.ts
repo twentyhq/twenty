@@ -16,7 +16,6 @@ import { RecordFilesResolverService } from 'src/engine/core-modules/tool-provide
 import { ToolExecutorService } from 'src/engine/core-modules/tool-provider/services/tool-executor.service';
 import { ToolModule } from 'src/engine/core-modules/tool/tool.module';
 import { UserEntity } from 'src/engine/core-modules/user/user.entity';
-import { ConnectedAccountMetadataModule } from 'src/engine/metadata-modules/connected-account/connected-account-metadata.module';
 import { McpServerToolsModule } from 'src/engine/metadata-modules/mcp-server/tools/mcp-server-tools.module';
 import { ApplicationToolsModule } from 'src/engine/core-modules/application/application-tools/application-tools.module';
 import { SkillToolsModule } from 'src/engine/metadata-modules/skill/tools/skill-tools.module';
@@ -51,7 +50,6 @@ import { ToolRegistryService } from './services/tool-registry.service';
   imports: [
     DiscoveryModule,
     ApplicationTranslationCatalogModule,
-    ConnectedAccountMetadataModule,
     ToolModule,
     RecordCrudModule,
     FeatureFlagModule,

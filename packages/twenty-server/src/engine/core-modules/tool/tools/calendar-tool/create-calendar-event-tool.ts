@@ -33,10 +33,12 @@ export class CreateCalendarEventTool implements Tool {
   ): Promise<ToolOutput> {
     try {
       const result =
-        await this.calendarEventComposerService.composeCalendarEvent(
+        await this.calendarEventComposerService.composeCalendarEvent({
           parameters,
-          context.workspaceId,
-        );
+          workspaceId: context.workspaceId,
+          restrictConnectedAccountsToUserWorkspaceId:
+            context.restrictConnectedAccountsToUserWorkspaceId,
+        });
 
       if (!result.success) {
         return {

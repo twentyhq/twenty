@@ -134,22 +134,40 @@ export class InboxActorService {
     threadId: string;
     messageId: string;
   }): Promise<boolean> {
-    const toolCallMessage = await this.messages.findOne(workspaceId, {
-      where: { id: messageId, threadId, role: InboxMessageRole.ASSISTANT },
-      select: ['turnId'],
+    const turnId = await this.findToolCallTurnId({
+      workspaceId,
+      threadId,
+      messageId,
     });
 
-    if (!isDefined(toolCallMessage?.turnId)) {
+    if (!isDefined(turnId)) {
       return false;
     }
 
     const turnStarter = await this.findTurnStarter({
       workspaceId,
       threadId,
-      turnId: toolCallMessage.turnId,
+      turnId,
     });
 
     return !isDefined(turnStarter);
+  }
+
+  private async findToolCallTurnId({
+    workspaceId,
+    threadId,
+    messageId,
+  }: {
+    workspaceId: string;
+    threadId: string;
+    messageId: string;
+  }): Promise<string | null> {
+    const toolCallMessage = await this.messages.findOne(workspaceId, {
+      where: { id: messageId, threadId, role: InboxMessageRole.ASSISTANT },
+      select: ['turnId'],
+    });
+
+    return toolCallMessage?.turnId ?? null;
   }
 
   private async loadThreadOwnerWorkspaceMemberId({
@@ -249,11 +267,12 @@ export class InboxActorService {
     threadId: string;
     messageId: string;
   }): Promise<string | null> {
-    const toolCallMessage = await this.messages.findOne(workspaceId, {
-      where: { id: messageId, threadId, role: InboxMessageRole.ASSISTANT },
-      select: ['turnId'],
+    const turnId = await this.findToolCallTurnId({
+      workspaceId,
+      threadId,
+      messageId,
     });
-    if (!isDefined(toolCallMessage?.turnId)) {
+    if (!isDefined(turnId)) {
       throw new AiException(
         'Tool call turn not found',
         AiExceptionCode.MESSAGE_NOT_FOUND,
@@ -262,7 +281,7 @@ export class InboxActorService {
     const turnPromptMessage = await this.messages.findOne(workspaceId, {
       where: {
         threadId,
-        turnId: toolCallMessage.turnId,
+        turnId,
         role: InboxMessageRole.USER,
       },
       select: ['senderApplicationId'],
@@ -273,7 +292,7 @@ export class InboxActorService {
       (await this.findTurnStarter({
         workspaceId,
         threadId,
-        turnId: toolCallMessage.turnId,
+        turnId,
       }));
     const request = workspaceAuthContextStorage.getStore();
     if (

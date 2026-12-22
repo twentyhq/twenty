@@ -69,8 +69,8 @@ export class CreateCalendarEventResolver {
       });
 
       const result =
-        await this.calendarEventComposerService.composeCalendarEvent(
-          {
+        await this.calendarEventComposerService.composeCalendarEvent({
+          parameters: {
             connectedAccountId: input.connectedAccountId,
             title: input.title,
             description: input.description,
@@ -84,8 +84,8 @@ export class CreateCalendarEventResolver {
             addConferencing: input.addConferencing,
             recurrence: input.recurrence,
           },
-          workspace.id,
-        );
+          workspaceId: workspace.id,
+        });
 
       if (!result.success) {
         return {
