@@ -11,6 +11,7 @@ import { panePageHistoryState } from '@/pane-page/states/panePageHistoryState';
 import { pendingPanePageNavigationState } from '@/pane-page/states/pendingPanePageNavigationState';
 import { getCurrentPanePageHistoryEntry } from '@/pane-page/utils/getCurrentPanePageHistoryEntry';
 import { getPanePageHistoryAfterLocationChange } from '@/pane-page/utils/getPanePageHistoryAfterLocationChange';
+import { getPanePageHistoryAtLocationKey } from '@/pane-page/utils/getPanePageHistoryAtLocationKey';
 import { getPanePageIdsForLocation } from '@/pane-page/utils/getPanePageIdsForLocation';
 import { getReleasedPanePageIds } from '@/pane-page/utils/getReleasedPanePageIds';
 import { isPanePageScopedId } from '@/pane-page/utils/isPanePageScopedId';
@@ -37,19 +38,13 @@ export const syncPanePageHistoryWithRouterState = ({
     return;
   }
 
-  const isHistoryTransitionInterrupted =
-    historyAction !== NavigationType.Pop &&
-    isDefined(previousLocationKey) &&
-    previousLocationKey !== displayedEntry?.locationKey;
-  const previousEntryIndex = isHistoryTransitionInterrupted
-    ? displayedHistory.entries.findIndex(
-        (entry) => entry.locationKey === previousLocationKey,
-      )
-    : -1;
   const panePageHistory =
-    previousEntryIndex === -1
+    historyAction === NavigationType.Pop
       ? displayedHistory
-      : { ...displayedHistory, currentEntryIndex: previousEntryIndex };
+      : getPanePageHistoryAtLocationKey({
+          panePageHistory: displayedHistory,
+          locationKey: previousLocationKey,
+        });
 
   const pendingPanePageNavigation = store.get(
     pendingPanePageNavigationState.atom,

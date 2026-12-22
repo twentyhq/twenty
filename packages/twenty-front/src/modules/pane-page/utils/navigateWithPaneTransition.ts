@@ -65,7 +65,10 @@ export const navigateWithPaneTransition = async ({
     return;
   }
 
-  if (transition.types.has(PROMOTE_SECOND_PANE)) {
+  if (
+    paneTransitionType === 'promote' &&
+    transition.types.has(PROMOTE_SECOND_PANE)
+  ) {
     slidePromotedPane();
   }
 };
