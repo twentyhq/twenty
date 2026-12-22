@@ -2,6 +2,7 @@ import gql from 'graphql-tag';
 import { buildBaseManifest } from 'test/integration/metadata/suites/application/utils/build-base-manifest.util';
 import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
 import { createAppTarball } from 'test/integration/metadata/suites/application/utils/create-app-tarball.util';
+import { installApplication } from 'test/integration/metadata/suites/application/utils/install-application.util';
 import { uploadAppTarball } from 'test/integration/metadata/suites/application/utils/upload-app-tarball.util';
 import { insertApplicationRegistrationWithVariable } from 'test/integration/metadata/suites/application-registration/utils/insert-application-registration-with-variable.util';
 import { updateApplicationRegistrationBilling } from 'test/integration/metadata/suites/application-registration/utils/update-application-registration-billing.util';
@@ -61,6 +62,36 @@ const findStoredBillingPrices = async (
   );
 
   return registration.billingPrices;
+};
+
+const findAcceptedBillingPrices = async (): Promise<
+  ApplicationBillingPrice[] | null
+> => {
+  const [application] = await globalThis.testDataSource.query(
+    `SELECT "acceptedBillingPrices" FROM core."application"
+     WHERE "universalIdentifier" = $1 AND "deletedAt" IS NULL`,
+    [UPLOADED_APP_UNIVERSAL_IDENTIFIER],
+  );
+
+  return application.acceptedBillingPrices;
+};
+
+const uploadVersionAndEditRegistrationPrice = async (): Promise<void> => {
+  const applicationRegistrationId =
+    await uploadVersionWithManifestPrice('1.0.0');
+
+  await updateApplicationRegistrationBilling({
+    input: {
+      id: applicationRegistrationId,
+      billingPrices: [
+        {
+          universalIdentifier: MANIFEST_PRICE.universalIdentifier,
+          label: MANIFEST_PRICE.label,
+          amountCents: 2500,
+        },
+      ],
+    },
+  });
 };
 
 const setRegistrationPricingEnabled = (value: boolean) =>
@@ -260,6 +291,33 @@ describe('Application registration billing prices on a manifest upload', () => {
     expect(await findStoredBillingPrices(applicationRegistrationId)).toEqual([
       { ...MANIFEST_PRICE, amountCents: 2500 },
     ]);
+  });
+
+  it('should accept the price edited on the registration on install', async () => {
+    await uploadVersionAndEditRegistrationPrice();
+
+    await installApplication({
+      input: { universalIdentifier: UPLOADED_APP_UNIVERSAL_IDENTIFIER },
+    });
+
+    expect(await findAcceptedBillingPrices()).toEqual([
+      { ...MANIFEST_PRICE, amountCents: 2500 },
+    ]);
+  });
+
+  it('should accept the manifest price on install once the flag is turned off', async () => {
+    await uploadVersionAndEditRegistrationPrice();
+    await setRegistrationPricingEnabled(false);
+
+    try {
+      await installApplication({
+        input: { universalIdentifier: UPLOADED_APP_UNIVERSAL_IDENTIFIER },
+      });
+    } finally {
+      await setRegistrationPricingEnabled(true);
+    }
+
+    expect(await findAcceptedBillingPrices()).toEqual([MANIFEST_PRICE]);
   });
 
   it('should copy the manifest prices on the first upload of a registration created without any', async () => {

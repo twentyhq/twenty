@@ -7894,7 +7894,7 @@ msgstr "無效的頭像形狀"
 #. js-lingui-id: vENBws
 #: src/engine/core-modules/billing/billing.exception.ts
 msgid "Invalid billing product metadata."
-msgstr ""
+msgstr "無效的帳單產品中繼資料。"
 
 #. js-lingui-id: mIrUSZ
 #: src/engine/core-modules/imap-smtp-caldav-connection/services/imap-smtp-caldav-connection.service.ts
@@ -9481,7 +9481,7 @@ msgstr "查看我匯入的資料，並建議我經營業務所需的物件、欄
 #: src/engine/metadata-modules/timeline-activity-type/constants/standard-timeline-activity-type-definitions.constant.ts
 msgctxt "timelineActivityType.label"
 msgid "made or received a call"
-msgstr ""
+msgstr "撥打或接聽電話"
 
 #. js-lingui-id: AgKpIa
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
@@ -15550,6 +15550,11 @@ msgstr "此組織金鑰的開發實例槽位已在另一台伺服器上使用。
 msgid "The domain does not match your email domain."
 msgstr "此網域與您的電子郵件網域不相符。"
 
+#. js-lingui-id: NpS448
+#: src/engine/core-modules/application/application-package/utils/assert-tarball-integrity-or-throw.util.ts
+msgid "The downloaded application package does not match its published checksum, so it was not installed."
+msgstr ""
+
 #. js-lingui-id: usKG5/
 #: src/engine/core-modules/tool/tools/email-tool/exceptions/email-tool.exception.ts
 msgid "The email content is invalid."
@@ -16435,6 +16440,11 @@ msgstr "此工作區未安裝此應用程式。請要求管理員先安裝。"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-application-variable-scope.util.ts
 msgid "This application variable scope is not supported."
 msgstr "不支援此應用程式變數範圍。"
+
+#. js-lingui-id: HhxejA
+#: src/engine/core-modules/application/application-registration-version/utils/resolve-expected-tarball-integrity-or-throw.util.ts
+msgid "This application version was changed on its registry after it was first seen, so it was not installed."
+msgstr ""
 
 #. js-lingui-id: akCeIt
 #: src/engine/core-modules/billing/billing.exception.ts

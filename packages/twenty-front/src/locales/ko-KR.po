@@ -2861,7 +2861,7 @@ msgstr "전화번호 추가"
 #. js-lingui-id: LrQp6h
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 msgid "Add price"
-msgstr ""
+msgstr "가격 추가"
 
 #. js-lingui-id: Cw27zP
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowEditActionClassify.tsx
@@ -4541,7 +4541,7 @@ msgstr "응용 프로그램 로그"
 #. js-lingui-id: z7ZvZI
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Application pricing settings"
-msgstr ""
+msgstr "애플리케이션 가격 설정"
 
 #. js-lingui-id: Ko+Gd2
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationDetail.tsx
@@ -5700,7 +5700,7 @@ msgstr "월별 청구"
 #. js-lingui-id: LvsN4a
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 msgid "Billed per"
-msgstr ""
+msgstr "청구 기준"
 
 #. js-lingui-id: R+w/Va
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingContent.tsx
@@ -6035,6 +6035,12 @@ msgstr "{applicationName}와(과) 함께 번들됨"
 msgid "Burst"
 msgstr "버스트"
 
+#. js-lingui-id: 9L4esT
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgctxt "call kind"
+msgid "Busy"
+msgstr ""
+
 #. js-lingui-id: yjeERL
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
 msgid "button"
@@ -6241,10 +6247,22 @@ msgstr "캘린더 보기"
 msgid "Calendar widget"
 msgstr "캘린더 위젯"
 
+#. js-lingui-id: 6nJheT
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgctxt "call kind"
+msgid "Call"
+msgstr ""
+
 #. js-lingui-id: oQhLzs
 #: src/modules/side-panel/pages/ai-chat-tool-call/components/SidePanelAiChatToolCallPageContent.tsx
 msgid "Call ID"
 msgstr "호출 ID"
+
+#. js-lingui-id: 1JMm/F
+#: src/modules/activities/timeline-activities/rows/call/components/EventCardCall.tsx
+#: src/modules/activities/timeline-activities/rows/call/components/EventCardCall.tsx
+msgid "Call not found"
+msgstr ""
 
 #. js-lingui-id: cHma9m
 #: src/modules/activities/calendar/components/CalendarEventCallRecorderAvatar.tsx
@@ -7504,7 +7522,7 @@ msgid "Close side panel"
 msgstr "사이드 패널 닫기"
 
 #. js-lingui-id: DywiB6
-#: src/modules/pane-page/components/SecondPaneCloseButton.tsx
+#: src/modules/pane-page/components/SecondPaneHeaderButtons.tsx
 msgid "Close split view"
 msgstr "분할 보기 닫기"
 
@@ -8371,7 +8389,7 @@ msgstr "연결됨"
 #. js-lingui-id: o+a0y2
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 msgid "Connected account"
-msgstr ""
+msgstr "연결된 계정"
 
 #. js-lingui-id: YGP/lN
 #: src/modules/settings/profile/connected-apps/components/SettingsProfileConnectedAppsSection.tsx
@@ -13333,6 +13351,11 @@ msgstr "SSO ID 공급자 편집 오류"
 msgid "Error loading calendar event"
 msgstr "캘린더 이벤트 로드 오류"
 
+#. js-lingui-id: 5zcL7M
+#: src/modules/activities/timeline-activities/rows/call/components/EventCardCall.tsx
+msgid "Error loading call"
+msgstr ""
+
 #. js-lingui-id: 2GvilU
 #: src/modules/activities/timeline-activities/rows/message/components/EventCardMessage.tsx
 msgid "Error loading message"
@@ -13392,7 +13415,7 @@ msgstr ""
 #. js-lingui-id: G+FtVP
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 msgid "Error updating prices"
-msgstr ""
+msgstr "가격을 업데이트하는 중 오류가 발생했습니다"
 
 #. js-lingui-id: fQYyhK
 #: src/pages/settings/applications/tabs/SettingsApplicationRegistrationOAuthTab.tsx
@@ -14105,6 +14128,11 @@ msgstr "실패"
 #: src/modules/object-core/workflows/components/CoreWorkflowOverviewTab.tsx
 msgid "Failed · 14d"
 msgstr "실패 · 14일"
+
+#. js-lingui-id: FFlA6N
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgid "Failed call"
+msgstr ""
 
 #. js-lingui-id: hGfbkg
 #: src/modules/activities/files/utils/downloadFile.ts
@@ -17242,6 +17270,11 @@ msgstr "좌석당 포함"
 msgid "Includes"
 msgstr "포함 항목"
 
+#. js-lingui-id: RLj2uV
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgid "Incoming call"
+msgstr ""
+
 #. js-lingui-id: mtGDyy
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingContent.tsx
 #: src/modules/settings/billing/components/SettingsBillingSubscriptionInfo.tsx
@@ -17617,7 +17650,7 @@ msgstr "잘못된 이중 인증 정보입니다."
 #. js-lingui-id: 5zbbOn
 #: src/modules/settings/applications/validation-schemas/applicationRegistrationPricingFormSchema.ts
 msgid "Invalid amount"
-msgstr ""
+msgstr "잘못된 금액"
 
 #. js-lingui-id: 9TgH9p
 #: src/modules/settings/security/components/SettingsSecurityAuthBypassOptionsList.tsx
@@ -18846,7 +18879,7 @@ msgstr "뷰어가 변경할 수 있는 필터를 대시보드에 추가할 수 �
 #. js-lingui-id: o0fNx6
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let developers set the prices of their applications in the registration settings instead of the manifest."
-msgstr ""
+msgstr "개발자가 매니페스트 대신 등록 설정에서 애플리케이션의 가격을 설정할 수 있도록 합니다."
 
 #. js-lingui-id: aTNzjg
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectOpenRecordInPicker.tsx
@@ -19399,6 +19432,7 @@ msgstr "진행 상황을 불러오는 중"
 
 #. js-lingui-id: Z3FXyt
 #: src/modules/activities/timeline-activities/rows/calendar/components/EventCardCalendarEvent.tsx
+#: src/modules/activities/timeline-activities/rows/call/components/EventCardCall.tsx
 #: src/modules/activities/timeline-activities/rows/message/components/EventCardMessage.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
@@ -20442,6 +20476,11 @@ msgstr "분"
 msgid "Minutes between triggers"
 msgstr "트리거 간의 분"
 
+#. js-lingui-id: CegUTw
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgid "Missed call"
+msgstr ""
+
 #. js-lingui-id: 0z4Od/
 #: src/pages/settings/applications/components/SettingsClaimApplicationSection.tsx
 msgid "Missing authorization URL"
@@ -20639,7 +20678,7 @@ msgstr "매월 {startDayOfMonth}일"
 #. js-lingui-id: x1QJS3
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 msgid "Monthly prices for new installations. Existing installations keep the price they accepted."
-msgstr ""
+msgstr "신규 설치에 대한 월별 가격입니다. 기존 설치는 동의한 가격을 유지합니다."
 
 #. js-lingui-id: 2B6Rrd
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringBillingSection.tsx
@@ -21729,6 +21768,11 @@ msgstr "이 인스턴스에 구성된 AI 제공업체가 없습니다."
 #: src/modules/settings/admin-panel/ai/components/SettingsAdminAI.tsx
 msgid "No AI usage data recorded yet."
 msgstr "아직 AI 사용량 데이터가 기록되지 않았습니다."
+
+#. js-lingui-id: 5P+oLK
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgid "No answer"
+msgstr ""
 
 #. js-lingui-id: 9mx36q
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentTable.tsx
@@ -23415,6 +23459,11 @@ msgstr "일회성"
 msgid "One-to-one conversations between people"
 msgstr "사람 간 일대일 대화"
 
+#. js-lingui-id: FseQqG
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgid "Ongoing call"
+msgstr ""
+
 #. js-lingui-id: oXOSPE
 #: src/modules/ai-chat/composer/utils/getAiChatDraftIntroStatus.ts
 #: src/modules/ai-chat/threads/components/AiChatMemberPresence.tsx
@@ -23666,6 +23715,7 @@ msgid "Open in app"
 msgstr "앱에서 열기"
 
 #. js-lingui-id: D/Ckos
+#: src/modules/pane-page/components/SecondPaneHeaderButtons.tsx
 #: src/modules/side-panel/routing/hooks/useExpandRoutedSidePanelPage.ts
 msgid "Open in full page"
 msgstr "전체 페이지로 열기"
@@ -24147,6 +24197,11 @@ msgstr "결과"
 msgid "Outcome unknown"
 msgstr "결과 알 수 없음"
 
+#. js-lingui-id: h32Vje
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgid "Outgoing call"
+msgstr ""
+
 #. js-lingui-id: gdC3cZ
 #: src/modules/settings/app-preferences/constants/BuiltInAccountApps.ts
 msgid "Outlook"
@@ -24611,7 +24666,7 @@ msgstr "구성원당"
 #. js-lingui-id: Ko6I56
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 msgid "Per member"
-msgstr ""
+msgstr "구성원당"
 
 #. js-lingui-id: JxgXH1
 #: src/modules/settings/billing/components/SettingsBillingApplicationsSection.tsx
@@ -25301,7 +25356,7 @@ msgstr "가격"
 #. js-lingui-id: BxXOEr
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 msgid "Prices updated"
-msgstr ""
+msgstr "가격이 업데이트되었습니다"
 
 #. js-lingui-id: aHCEmh
 #: src/pages/settings/admin-panel/SettingsAdminNewAiModel.tsx
@@ -26794,7 +26849,7 @@ msgstr "권한 제거"
 #. js-lingui-id: OyIryn
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 msgid "Remove price"
-msgstr ""
+msgstr "가격 제거"
 
 #. js-lingui-id: bKJVLZ
 #: src/pages/settings/admin-panel/SettingsAdminAiProviderDetail.tsx
@@ -35806,6 +35861,12 @@ msgstr "시각화"
 msgid "Visualize data model"
 msgstr "데이터 모델 시각화"
 
+#. js-lingui-id: E2V6Vk
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgctxt "call kind"
+msgid "Voicemail"
+msgstr ""
+
 #. js-lingui-id: Ii6BOL
 #: src/modules/ai-chat/components/AiModelTierInformationButton.tsx
 msgid "Vs Balanced mode"
@@ -37222,6 +37283,11 @@ msgstr "이 위젯을 볼 권한이 없습니다"
 #: src/modules/navigation/components/MainNavigationDrawerEmptyState.tsx
 msgid "You don't have access to anything in this tab."
 msgstr "이 탭의 어떤 항목에도 접근할 수 없습니다."
+
+#. js-lingui-id: IO4sZZ
+#: src/modules/activities/timeline-activities/rows/call/components/EventCardCall.tsx
+msgid "You don't have access to this call"
+msgstr ""
 
 #. js-lingui-id: SDVtJI
 #: src/modules/object-record/record-index/components/RecordIndexEmptyStateNotShared.tsx

@@ -2861,7 +2861,7 @@ msgstr "Tilføj telefon"
 #. js-lingui-id: LrQp6h
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 msgid "Add price"
-msgstr ""
+msgstr "Tilføj pris"
 
 #. js-lingui-id: Cw27zP
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowEditActionClassify.tsx
@@ -4541,7 +4541,7 @@ msgstr "Applikationslogfiler"
 #. js-lingui-id: z7ZvZI
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Application pricing settings"
-msgstr ""
+msgstr "Prisindstillinger for applikation"
 
 #. js-lingui-id: Ko+Gd2
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationDetail.tsx
@@ -5700,7 +5700,7 @@ msgstr "Faktureret månedligt"
 #. js-lingui-id: LvsN4a
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 msgid "Billed per"
-msgstr ""
+msgstr "Faktureres pr."
 
 #. js-lingui-id: R+w/Va
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingContent.tsx
@@ -6035,6 +6035,12 @@ msgstr "Leveres sammen med {applicationName}"
 msgid "Burst"
 msgstr "Spidsbelastning"
 
+#. js-lingui-id: 9L4esT
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgctxt "call kind"
+msgid "Busy"
+msgstr ""
+
 #. js-lingui-id: yjeERL
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
 msgid "button"
@@ -6241,10 +6247,22 @@ msgstr "Kalendervisning"
 msgid "Calendar widget"
 msgstr "Kalender-widget"
 
+#. js-lingui-id: 6nJheT
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgctxt "call kind"
+msgid "Call"
+msgstr ""
+
 #. js-lingui-id: oQhLzs
 #: src/modules/side-panel/pages/ai-chat-tool-call/components/SidePanelAiChatToolCallPageContent.tsx
 msgid "Call ID"
 msgstr "Opkalds-ID"
+
+#. js-lingui-id: 1JMm/F
+#: src/modules/activities/timeline-activities/rows/call/components/EventCardCall.tsx
+#: src/modules/activities/timeline-activities/rows/call/components/EventCardCall.tsx
+msgid "Call not found"
+msgstr ""
 
 #. js-lingui-id: cHma9m
 #: src/modules/activities/calendar/components/CalendarEventCallRecorderAvatar.tsx
@@ -7504,7 +7522,7 @@ msgid "Close side panel"
 msgstr "Luk sidepanelet"
 
 #. js-lingui-id: DywiB6
-#: src/modules/pane-page/components/SecondPaneCloseButton.tsx
+#: src/modules/pane-page/components/SecondPaneHeaderButtons.tsx
 msgid "Close split view"
 msgstr "Luk opdelt visning"
 
@@ -8371,7 +8389,7 @@ msgstr "Forbundet"
 #. js-lingui-id: o+a0y2
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 msgid "Connected account"
-msgstr ""
+msgstr "Forbundet konto"
 
 #. js-lingui-id: YGP/lN
 #: src/modules/settings/profile/connected-apps/components/SettingsProfileConnectedAppsSection.tsx
@@ -13333,6 +13351,11 @@ msgstr "Fejl ved redigering af SSO Identitetsudbyder"
 msgid "Error loading calendar event"
 msgstr "Fejl ved indlæsning af kalenderbegivenhed"
 
+#. js-lingui-id: 5zcL7M
+#: src/modules/activities/timeline-activities/rows/call/components/EventCardCall.tsx
+msgid "Error loading call"
+msgstr ""
+
 #. js-lingui-id: 2GvilU
 #: src/modules/activities/timeline-activities/rows/message/components/EventCardMessage.tsx
 msgid "Error loading message"
@@ -13392,7 +13415,7 @@ msgstr "Fejl under afinstallering"
 #. js-lingui-id: G+FtVP
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 msgid "Error updating prices"
-msgstr ""
+msgstr "Fejl ved opdatering af priser"
 
 #. js-lingui-id: fQYyhK
 #: src/pages/settings/applications/tabs/SettingsApplicationRegistrationOAuthTab.tsx
@@ -14105,6 +14128,11 @@ msgstr "Mislykkedes"
 #: src/modules/object-core/workflows/components/CoreWorkflowOverviewTab.tsx
 msgid "Failed · 14d"
 msgstr "Mislykkedes · 14d"
+
+#. js-lingui-id: FFlA6N
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgid "Failed call"
+msgstr ""
 
 #. js-lingui-id: hGfbkg
 #: src/modules/activities/files/utils/downloadFile.ts
@@ -17242,6 +17270,11 @@ msgstr "Inkluderet pr. plads"
 msgid "Includes"
 msgstr "Inkluderer"
 
+#. js-lingui-id: RLj2uV
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgid "Incoming call"
+msgstr ""
+
 #. js-lingui-id: mtGDyy
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingContent.tsx
 #: src/modules/settings/billing/components/SettingsBillingSubscriptionInfo.tsx
@@ -17617,7 +17650,7 @@ msgstr "Ugyldige 2FA-oplysninger."
 #. js-lingui-id: 5zbbOn
 #: src/modules/settings/applications/validation-schemas/applicationRegistrationPricingFormSchema.ts
 msgid "Invalid amount"
-msgstr ""
+msgstr "Ugyldigt beløb"
 
 #. js-lingui-id: 9TgH9p
 #: src/modules/settings/security/components/SettingsSecurityAuthBypassOptionsList.tsx
@@ -18846,7 +18879,7 @@ msgstr "Lad dashboards have filtre, som seerne kan ændre. Hvert filter gælder 
 #. js-lingui-id: o0fNx6
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let developers set the prices of their applications in the registration settings instead of the manifest."
-msgstr ""
+msgstr "Lad udviklere angive priserne på deres applikationer i registreringsindstillingerne i stedet for i manifestet."
 
 #. js-lingui-id: aTNzjg
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectOpenRecordInPicker.tsx
@@ -19399,6 +19432,7 @@ msgstr "Indlæser din status"
 
 #. js-lingui-id: Z3FXyt
 #: src/modules/activities/timeline-activities/rows/calendar/components/EventCardCalendarEvent.tsx
+#: src/modules/activities/timeline-activities/rows/call/components/EventCardCall.tsx
 #: src/modules/activities/timeline-activities/rows/message/components/EventCardMessage.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
@@ -20442,6 +20476,11 @@ msgstr "Minutter"
 msgid "Minutes between triggers"
 msgstr "Minutter mellem udløsere"
 
+#. js-lingui-id: CegUTw
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgid "Missed call"
+msgstr ""
+
 #. js-lingui-id: 0z4Od/
 #: src/pages/settings/applications/components/SettingsClaimApplicationSection.tsx
 msgid "Missing authorization URL"
@@ -20639,7 +20678,7 @@ msgstr "Månedligt den {startDayOfMonth}"
 #. js-lingui-id: x1QJS3
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 msgid "Monthly prices for new installations. Existing installations keep the price they accepted."
-msgstr ""
+msgstr "Månedlige priser for nye installationer. Eksisterende installationer beholder den pris, de accepterede."
 
 #. js-lingui-id: 2B6Rrd
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringBillingSection.tsx
@@ -21729,6 +21768,11 @@ msgstr "Ingen AI-udbyder er konfigureret på denne instans."
 #: src/modules/settings/admin-panel/ai/components/SettingsAdminAI.tsx
 msgid "No AI usage data recorded yet."
 msgstr "Ingen AI-forbrugsdata registreret endnu."
+
+#. js-lingui-id: 5P+oLK
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgid "No answer"
+msgstr ""
 
 #. js-lingui-id: 9mx36q
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentTable.tsx
@@ -23415,6 +23459,11 @@ msgstr "Engangs"
 msgid "One-to-one conversations between people"
 msgstr "En-til-en-samtaler mellem personer"
 
+#. js-lingui-id: FseQqG
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgid "Ongoing call"
+msgstr ""
+
 #. js-lingui-id: oXOSPE
 #: src/modules/ai-chat/composer/utils/getAiChatDraftIntroStatus.ts
 #: src/modules/ai-chat/threads/components/AiChatMemberPresence.tsx
@@ -23666,6 +23715,7 @@ msgid "Open in app"
 msgstr "Åbn i app"
 
 #. js-lingui-id: D/Ckos
+#: src/modules/pane-page/components/SecondPaneHeaderButtons.tsx
 #: src/modules/side-panel/routing/hooks/useExpandRoutedSidePanelPage.ts
 msgid "Open in full page"
 msgstr "Åbn på hel side"
@@ -24147,6 +24197,11 @@ msgstr "Resultat"
 msgid "Outcome unknown"
 msgstr "Ukendt resultat"
 
+#. js-lingui-id: h32Vje
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgid "Outgoing call"
+msgstr ""
+
 #. js-lingui-id: gdC3cZ
 #: src/modules/settings/app-preferences/constants/BuiltInAccountApps.ts
 msgid "Outlook"
@@ -24611,7 +24666,7 @@ msgstr "pr. medlem"
 #. js-lingui-id: Ko6I56
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 msgid "Per member"
-msgstr ""
+msgstr "Pr. medlem"
 
 #. js-lingui-id: JxgXH1
 #: src/modules/settings/billing/components/SettingsBillingApplicationsSection.tsx
@@ -25301,7 +25356,7 @@ msgstr "Pris"
 #. js-lingui-id: BxXOEr
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 msgid "Prices updated"
-msgstr ""
+msgstr "Priser opdateret"
 
 #. js-lingui-id: aHCEmh
 #: src/pages/settings/admin-panel/SettingsAdminNewAiModel.tsx
@@ -26794,7 +26849,7 @@ msgstr "Fjern tilladelse"
 #. js-lingui-id: OyIryn
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 msgid "Remove price"
-msgstr ""
+msgstr "Fjern pris"
 
 #. js-lingui-id: bKJVLZ
 #: src/pages/settings/admin-panel/SettingsAdminAiProviderDetail.tsx
@@ -35808,6 +35863,12 @@ msgstr "Visualiser"
 msgid "Visualize data model"
 msgstr "Visualisér datamodel"
 
+#. js-lingui-id: E2V6Vk
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgctxt "call kind"
+msgid "Voicemail"
+msgstr ""
+
 #. js-lingui-id: Ii6BOL
 #: src/modules/ai-chat/components/AiModelTierInformationButton.tsx
 msgid "Vs Balanced mode"
@@ -37224,6 +37285,11 @@ msgstr "Du har ikke tilladelse til at se denne widget"
 #: src/modules/navigation/components/MainNavigationDrawerEmptyState.tsx
 msgid "You don't have access to anything in this tab."
 msgstr "Du har ikke adgang til noget på denne fane."
+
+#. js-lingui-id: IO4sZZ
+#: src/modules/activities/timeline-activities/rows/call/components/EventCardCall.tsx
+msgid "You don't have access to this call"
+msgstr ""
 
 #. js-lingui-id: SDVtJI
 #: src/modules/object-record/record-index/components/RecordIndexEmptyStateNotShared.tsx

@@ -39,7 +39,7 @@ export class MessagingGetMessagesService {
     >,
     messageChannel: Pick<
       MessageChannelEntity,
-      'messageFolders' | 'messageFolderImportPolicy'
+      'messageFolders' | 'messageFolderImportPolicy' | 'excludeGroupEmails'
     >,
   ): Promise<GetMessagesResponse> {
     switch (connectedAccount.provider) {
