@@ -7,16 +7,21 @@ import {
   type ViewDraft,
   type ViewFieldChanges,
 } from '@/views/view-draft/types/ViewDraft';
-import { getViewFieldChanges } from '@/views/view-draft/utils/getViewFieldChanges';
+import {
+  getViewFieldChanges,
+  pickEditableViewFieldProperties,
+} from '@/views/view-draft/utils/getViewFieldChanges';
 
 export const setViewFieldsInViewDraft = ({
   view,
   viewDraft,
   viewFields,
+  shouldKeepTouchedProperties = false,
 }: {
   view: View;
   viewDraft: ViewDraft;
   viewFields: ViewField[];
+  shouldKeepTouchedProperties?: boolean;
 }): ViewDraft => {
   const nextViewFieldIds = new Set(viewFields.map(({ id }) => id));
 
@@ -27,10 +32,19 @@ export const setViewFieldsInViewDraft = ({
     const savedViewField = view.viewFields.find(findById(viewField.id));
 
     if (isDefined(savedViewField)) {
-      nextViewFieldChangesById[viewField.id] = getViewFieldChanges({
-        viewField,
-        savedViewField,
-      });
+      const touchedProperties = shouldKeepTouchedProperties
+        ? Object.fromEntries(
+            Object.entries(pickEditableViewFieldProperties(viewField)).filter(
+              ([key]) =>
+                key in (viewDraft.viewFieldChangesById[viewField.id] ?? {}),
+            ),
+          )
+        : {};
+
+      nextViewFieldChangesById[viewField.id] = {
+        ...touchedProperties,
+        ...getViewFieldChanges({ viewField, savedViewField }),
+      };
     } else {
       createdViewFields.push(viewField);
     }

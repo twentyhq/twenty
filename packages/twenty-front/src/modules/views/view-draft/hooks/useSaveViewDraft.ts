@@ -6,6 +6,7 @@ import { usePerformViewApiUpdate } from '@/views/hooks/internal/usePerformViewAp
 import { usePerformViewFieldApiPersist } from '@/views/hooks/internal/usePerformViewFieldApiPersist';
 import { usePerformViewGroupApiPersist } from '@/views/hooks/internal/usePerformViewGroupApiPersist';
 import { persistedViewsSelector } from '@/views/states/selectors/persistedViewsSelector';
+import { savingViewDraftIdsState } from '@/views/view-draft/states/savingViewDraftIdsState';
 import { viewDraftsState } from '@/views/view-draft/states/viewDraftsState';
 import { computeViewDraftChanges } from '@/views/view-draft/utils/computeViewDraftChanges';
 import { removeSavedChangesFromViewDraft } from '@/views/view-draft/utils/removeSavedChangesFromViewDraft';
@@ -21,7 +22,7 @@ export const useSaveViewDraft = () => {
     performViewFieldApiDestroy,
   } = usePerformViewFieldApiPersist();
 
-  const saveViewDraft = useCallback(
+  const saveViewDraftChanges = useCallback(
     async (viewId: string): Promise<boolean> => {
       const savedViewDraft = store.get(viewDraftsState.atom)[viewId];
 
@@ -126,6 +127,24 @@ export const useSaveViewDraft = () => {
       performViewFieldApiUpdate,
       performViewFieldApiDestroy,
     ],
+  );
+
+  const saveViewDraft = useCallback(
+    async (viewId: string): Promise<boolean> => {
+      store.set(savingViewDraftIdsState.atom, (viewIds) => [
+        ...viewIds,
+        viewId,
+      ]);
+
+      try {
+        return await saveViewDraftChanges(viewId);
+      } finally {
+        store.set(savingViewDraftIdsState.atom, (viewIds) =>
+          viewIds.filter((savingViewId) => savingViewId !== viewId),
+        );
+      }
+    },
+    [saveViewDraftChanges, store],
   );
 
   return { saveViewDraft };

@@ -8,6 +8,7 @@ import { type View } from '@/views/types/View';
 import { type ViewField } from '@/views/types/ViewField';
 import { type ViewGroup } from '@/views/types/ViewGroup';
 import { EMPTY_VIEW_DRAFT } from '@/views/view-draft/constants/EmptyViewDraft';
+import { savingViewDraftIdsState } from '@/views/view-draft/states/savingViewDraftIdsState';
 import { viewDraftsState } from '@/views/view-draft/states/viewDraftsState';
 import {
   type ViewDisplaySettings,
@@ -102,9 +103,16 @@ export const useUpdateViewDraft = () => {
       updateViewDraft({
         viewId,
         update: ({ view, viewDraft }) =>
-          setViewFieldsInViewDraft({ view, viewDraft, viewFields }),
+          setViewFieldsInViewDraft({
+            view,
+            viewDraft,
+            viewFields,
+            shouldKeepTouchedProperties: store
+              .get(savingViewDraftIdsState.atom)
+              .includes(viewId),
+          }),
       }),
-    [updateViewDraft],
+    [store, updateViewDraft],
   );
 
   const removeViewDraftField = useCallback(

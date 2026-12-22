@@ -158,6 +158,28 @@ describe('setViewFieldsInViewDraft', () => {
 
     expect(isViewDraftEmpty(viewDraft)).toBe(true);
   });
+
+  it('should keep a column put back while its view is saving', () => {
+    const viewDraftBeingSaved = {
+      ...EMPTY_VIEW_DRAFT,
+      viewFieldChangesById: { city: { size: 240 } },
+    };
+
+    const viewDraft = setViewFieldsInViewDraft({
+      view,
+      viewDraft: viewDraftBeingSaved,
+      viewFields: [buildViewField('city')],
+      shouldKeepTouchedProperties: true,
+    });
+
+    expect(viewDraft.viewFieldChangesById).toEqual({ city: { size: 100 } });
+    expect(
+      removeSavedChangesFromViewDraft({
+        viewDraft,
+        savedViewDraft: viewDraftBeingSaved,
+      }).viewFieldChangesById,
+    ).toEqual({ city: { size: 100 } });
+  });
 });
 
 describe('removeSavedChangesFromViewDraft', () => {

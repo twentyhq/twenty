@@ -3,7 +3,7 @@ import { type ViewFieldChanges } from '@/views/view-draft/types/ViewDraft';
 import { getDirtyFields } from '~/utils/getDirtyFields';
 import { removeTypenames } from '~/utils/removeTypenames';
 
-const pickEditableProperties = ({
+export const pickEditableViewFieldProperties = ({
   position,
   size,
   isVisible,
@@ -29,6 +29,6 @@ export const getViewFieldChanges = ({
   savedViewField: ViewField;
 }): ViewFieldChanges =>
   getDirtyFields(
-    pickEditableProperties(viewField),
-    pickEditableProperties(savedViewField),
+    pickEditableViewFieldProperties(viewField),
+    pickEditableViewFieldProperties(savedViewField),
   );
