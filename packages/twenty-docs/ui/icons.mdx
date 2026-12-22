@@ -9,7 +9,7 @@ import IconReference from '/snippets/ui/generated/icon/icon.mdx';
 import IconsProviderReference from '/snippets/ui/generated/icon/icons-provider.mdx';
 import IllustrationIconWrapperReference from '/snippets/ui/generated/icon/illustration-icon-wrapper.mdx';
 import ThinkingOrbitLoaderIconReference from '/snippets/ui/generated/icon/thinking-orbit-loader-icon.mdx';
-import IconChevronExpandReference from '/snippets/ui/generated/icon/icon-chevron-expand.mdx';
+import AnimatedChevronReference from '/snippets/ui/generated/icon/animated-chevron.mdx';
 import IconCatalog from '/snippets/ui/generated/icon/catalog.mdx';
 
 ## Overview
@@ -84,12 +84,12 @@ export const CalendarIllustration = () => (
 
 ## Expand chevron
 
-`IconChevronExpand` is the chevron for anything that opens and closes, such as a section header, a folder or an expand button. Pass the open state as `isExpanded` and it rotates with one shared timing, which turns off for reduced motion. Use `variant="disclosure"` for trees and sections that point to the inline end when closed, and the default `toggle` for panels that point down when closed. It is decorative, so keep `aria-expanded` and the accessible name on the surrounding control.
+`AnimatedChevron` is the chevron for anything that opens and closes, such as a section header, a folder or an expand button. Pass the open state as `isExpanded` and it rotates with one shared timing, which turns off for reduced motion. Use `variant="disclosure"` for trees and sections that point to the inline end when closed, and the default `toggle` for panels that point down when closed. It is decorative, so keep `aria-expanded` and the accessible name on the surrounding control.
 
 ```tsx
 import { useState } from 'react';
 import { LightIconButton } from 'twenty-ui/components/input';
-import { IconChevronExpand } from 'twenty-ui/icon';
+import { AnimatedChevron } from 'twenty-ui/icon';
 
 export const FolderToggle = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -100,13 +100,13 @@ export const FolderToggle = () => {
       aria-expanded={isOpen}
       onClick={() => setIsOpen(!isOpen)}
     >
-      <IconChevronExpand isExpanded={isOpen} variant="disclosure" />
+      <AnimatedChevron isExpanded={isOpen} variant="disclosure" />
     </LightIconButton>
   );
 };
 ```
 
-<IconChevronExpandReference />
+<AnimatedChevronReference />
 
 ## Named icon catalog
 

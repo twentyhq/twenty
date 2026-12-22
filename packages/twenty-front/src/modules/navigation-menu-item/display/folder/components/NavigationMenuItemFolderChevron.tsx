@@ -1,4 +1,4 @@
-import { IconChevronExpand } from 'twenty-ui/icon';
+import { AnimatedChevron } from 'twenty-ui/icon';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
 type NavigationMenuItemFolderChevronProps = {
@@ -11,7 +11,7 @@ export const NavigationMenuItemFolderChevron = ({
   const theme = useTheme();
 
   return (
-    <IconChevronExpand
+    <AnimatedChevron
       isExpanded={isOpen}
       variant="disclosure"
       size={theme.icon.size.sm}

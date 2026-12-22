@@ -1,8 +1,8 @@
 import { type ComponentProps } from 'react';
 
-import { type IconChevronExpand } from '../src/icon/components/IconChevronExpand';
+import { type AnimatedChevron } from '../src/icon/components/AnimatedChevron';
 
-export const ICON_CHEVRON_EXPAND_PROP_DESCRIPTIONS = {
+export const ANIMATED_CHEVRON_PROP_DESCRIPTIONS = {
   isExpanded: 'Whether the container the chevron controls is open.',
   variant:
     'toggle points down and turns up when open. disclosure points to the inline end and turns down when open.',
@@ -12,5 +12,5 @@ export const ICON_CHEVRON_EXPAND_PROP_DESCRIPTIONS = {
   className:
     'Class applied to the SVG. The icon is always hidden from assistive technology.',
 } satisfies Partial<
-  Record<keyof ComponentProps<typeof IconChevronExpand>, string>
+  Record<keyof ComponentProps<typeof AnimatedChevron>, string>
 >;

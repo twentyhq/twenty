@@ -8,7 +8,7 @@ import { getToolDisplayMessage } from '@/ai/utils/tool-display/getToolDisplayMes
 import { useLingui } from '@lingui/react/macro';
 import { isDefined } from 'twenty-shared/utils';
 import { JsonTree } from 'twenty-ui/components/data-display';
-import { IconCheck, IconChevronExpand, IconCircleX } from 'twenty-ui/icon';
+import { IconCheck, AnimatedChevron, IconCircleX } from 'twenty-ui/icon';
 import { Badge } from 'twenty-ui/primitives/data-display';
 import { Collapsible } from 'twenty-ui/primitives/layout';
 import { Tabs } from 'twenty-ui/primitives/navigation';
@@ -156,10 +156,7 @@ export const WorkflowRunStepLogsToolCallRow = ({
           <StatusIcon size={theme.icon.size.sm} />
         </StyledIconContainer>
         {isExpandable && (
-          <IconChevronExpand
-            isExpanded={isExpanded}
-            size={theme.icon.size.sm}
-          />
+          <AnimatedChevron isExpanded={isExpanded} size={theme.icon.size.sm} />
         )}
       </StyledRightContent>
     </>

@@ -3,7 +3,7 @@ import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { type ReactNode, useRef, useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
-import { IconChevronExpand } from 'twenty-ui/icon';
+import { AnimatedChevron } from 'twenty-ui/icon';
 import { Collapsible } from 'twenty-ui/primitives/layout';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
@@ -230,7 +230,7 @@ export const SettingsAdvancedSections = ({
           </StyledHint>
         </StyledHintTrack>
         <StyledChevron>
-          <IconChevronExpand
+          <AnimatedChevron
             isExpanded={isOpen}
             size={theme.icon.size.sm}
             className={chevronRotationClassName}

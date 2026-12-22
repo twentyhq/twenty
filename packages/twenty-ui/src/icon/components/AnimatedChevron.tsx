@@ -2,9 +2,9 @@ import { IconChevronDown } from '@ui/icon/components/TablerIcons';
 import { type IconComponentProps } from '@ui/icon/types/IconComponent';
 import { clsx } from 'clsx';
 
-import styles from './IconChevronExpand.module.scss';
+import styles from './AnimatedChevron.module.scss';
 
-type IconChevronExpandProps = Pick<
+type AnimatedChevronProps = Pick<
   IconComponentProps,
   'size' | 'stroke' | 'color' | 'className'
 > & {
@@ -12,12 +12,12 @@ type IconChevronExpandProps = Pick<
   variant?: 'disclosure' | 'toggle';
 };
 
-export const IconChevronExpand = ({
+export const AnimatedChevron = ({
   isExpanded,
   variant = 'toggle',
   className,
   ...iconProps
-}: IconChevronExpandProps) => (
+}: AnimatedChevronProps) => (
   <IconChevronDown
     {...iconProps}
     aria-hidden

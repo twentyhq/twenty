@@ -34,7 +34,7 @@ import { doNotTranslate } from 'twenty-shared/i18n';
 import { LightIconButton } from 'twenty-ui/components/input';
 import { Dropdown } from 'twenty-ui/components/navigation';
 import {
-  IconChevronExpand,
+  AnimatedChevron,
   IconDotsVertical,
   IconTrash,
   IconUnlink,
@@ -198,7 +198,7 @@ export const RecordDetailRelationRecordsListItem = ({
         <StyledClickableZone onClick={handleClick} data-testid="expand-button">
           <StyledHoverRevealedAction className="displayOnHover">
             <LightIconButton emphasis="subtle" aria-label={t`Expand relation`}>
-              <IconChevronExpand isExpanded={isExpanded} />
+              <AnimatedChevron isExpanded={isExpanded} />
             </LightIconButton>
           </StyledHoverRevealedAction>
         </StyledClickableZone>

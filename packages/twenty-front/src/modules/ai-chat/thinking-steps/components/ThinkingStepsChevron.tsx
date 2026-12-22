@@ -1,5 +1,5 @@
 import { styled } from '@linaria/react';
-import { IconChevronExpand } from 'twenty-ui/icon';
+import { AnimatedChevron } from 'twenty-ui/icon';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
 const StyledChevronContainer = styled.span`
@@ -43,7 +43,7 @@ export const ThinkingStepsChevron = ({
     <StyledChevronContainer
       data-is-shown-on-hover={isShownOnHover || undefined}
     >
-      <IconChevronExpand
+      <AnimatedChevron
         isExpanded={isExpanded}
         variant="disclosure"
         size={theme.icon.size.sm}

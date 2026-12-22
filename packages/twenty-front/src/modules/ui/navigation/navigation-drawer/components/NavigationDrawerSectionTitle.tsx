@@ -3,7 +3,7 @@ import { useIsMobile } from 'twenty-ui/utilities';
 import { styled } from '@linaria/react';
 import React from 'react';
 import { isDefined } from 'twenty-shared/utils';
-import { IconChevronExpand } from 'twenty-ui/icon';
+import { AnimatedChevron } from 'twenty-ui/icon';
 import { Text } from 'twenty-ui/primitives/typography';
 import { useTheme, themeCssVariables } from 'twenty-ui/theme';
 
@@ -100,7 +100,7 @@ export const NavigationDrawerSectionTitle = ({
         {labelAccessory}
         {isOpen !== undefined && (
           <StyledChevron>
-            <IconChevronExpand
+            <AnimatedChevron
               isExpanded={isOpen}
               variant="disclosure"
               size="12px"

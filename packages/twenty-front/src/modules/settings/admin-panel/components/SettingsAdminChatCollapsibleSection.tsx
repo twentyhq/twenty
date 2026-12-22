@@ -2,7 +2,7 @@ import { styled } from '@linaria/react';
 import { type ReactNode, useState } from 'react';
 
 import { Button } from 'twenty-ui/primitives/input';
-import { IconChevronExpand } from 'twenty-ui/icon';
+import { AnimatedChevron } from 'twenty-ui/icon';
 import { Collapsible } from 'twenty-ui/primitives/layout';
 import { themeCssVariables } from 'twenty-ui/theme';
 
@@ -39,7 +39,7 @@ export const SettingsAdminChatCollapsibleSection = ({
       <Collapsible.Trigger render={<Button variant="link" />}>
         {label}
         <StyledChevron>
-          <IconChevronExpand isExpanded={isExpanded} size={14} />
+          <AnimatedChevron isExpanded={isExpanded} size={14} />
         </StyledChevron>
       </Collapsible.Trigger>
       <Collapsible.Panel>{children}</Collapsible.Panel>
