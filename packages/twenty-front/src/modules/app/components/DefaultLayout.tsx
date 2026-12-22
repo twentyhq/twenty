@@ -11,7 +11,8 @@ import { LAYOUT_CUSTOMIZATION_VIEWPORT_PADDING } from '@/layout-customization/co
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { computeLayoutCustomizationFit } from '@/layout-customization/utils/computeLayoutCustomizationFit';
 import { MobileNavigationBar } from '@/navigation/components/MobileNavigationBar';
-import { PageDragDropProvider } from '@/navigation-menu-item/display/dnd/providers/PageDragDropProvider';
+import { NavigationSections } from '@/navigation-menu-item/common/constants/NavigationSections';
+import { NavigationMenuItemDndKitProvider } from '@/navigation-menu-item/display/dnd/providers/NavigationMenuItemDndKitProvider';
 import { NodeDimensionEffect } from '@/ui/utilities/dimensions/components/NodeDimensionEffect';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useIsMobile } from 'twenty-ui/utilities';
@@ -183,7 +184,9 @@ export const DefaultLayout = () => {
               <InformationBannerIsImpersonating />
               {isMobile && <LayoutCustomizationMobileBar />}
               <StyledPageContainer>
-                <PageDragDropProvider>
+                <NavigationMenuItemDndKitProvider
+                  section={NavigationSections.WORKSPACE}
+                >
                   <KeyboardShortcutMenu />
                   <DefaultLayoutNavigationDrawer />
                   <StyledMainContainer>
@@ -191,7 +194,7 @@ export const DefaultLayout = () => {
                       <Outlet />
                     </AppErrorBoundary>
                   </StyledMainContainer>
-                </PageDragDropProvider>
+                </NavigationMenuItemDndKitProvider>
               </StyledPageContainer>
               {isMobile && <MobileNavigationBar />}
             </AppErrorBoundary>
