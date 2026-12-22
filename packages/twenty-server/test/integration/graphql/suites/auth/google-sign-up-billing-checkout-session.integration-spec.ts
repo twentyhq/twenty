@@ -12,7 +12,7 @@ import { v4 as uuidv4 } from 'uuid';
 
 import { SEED_YCOMBINATOR_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 
-const EMAIL = `google-sign-up-checkout-session-${uuidv4()}@acme.test`;
+const EMAIL = `google-checkout-${uuidv4()}@acme.test`;
 
 const BILLING_CHECKOUT_SESSION = JSON.stringify({
   plan: 'ORGANIZATION_V2',
