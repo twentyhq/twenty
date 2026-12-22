@@ -46,39 +46,6 @@ const StyledPanes = styled.div<{ firstPaneWidth: string; isSplit: boolean }>`
   }
 `;
 
-const StyledGrip = styled.div`
-  background: ${themeCssVariables.background.quaternary};
-  border-radius: ${themeCssVariables.border.radius.pill};
-  corner-shape: round;
-  height: ${themeCssVariables.spacing[8]};
-  inset-block-start: 50%;
-  inset-inline-start: 50%;
-  opacity: 0;
-  position: absolute;
-  transition:
-    background calc(${themeCssVariables.animation.duration.fast} * 1s),
-    opacity calc(${themeCssVariables.animation.duration.fast} * 1s);
-  translate: -50% -50%;
-  width: 3px;
-
-  [role='separator']:is(:hover, :focus-visible, [data-resizing]) > & {
-    background: ${themeCssVariables.font.color.tertiary};
-    opacity: 1;
-  }
-
-  [role='separator'][data-resizing] > & {
-    background: ${themeCssVariables.accent.accent9};
-  }
-
-  :root:dir(rtl) & {
-    translate: 50% -50%;
-  }
-
-  @media print {
-    display: none;
-  }
-`;
-
 type PanesLayoutProps = {
   splitViewOriginListObjectNamePlural?: string;
   firstPane: ReactElement;
@@ -92,7 +59,6 @@ export const PanesLayout = ({
 }: PanesLayoutProps) => {
   const { t } = useLingui();
   const panesRef = useRef<HTMLDivElement>(null);
-  const [hasResizedSincePress, setHasResizedSincePress] = useState(false);
   const [savedWidth, setSavedWidth] = useAtomFamilyState(
     splitViewFirstPaneWidthFamilyState,
     splitViewOriginListObjectNamePlural ?? null,
@@ -113,12 +79,7 @@ export const PanesLayout = ({
     [],
   );
 
-  const handleResizePress = () => {
-    setHasResizedSincePress(false);
-  };
-
   const handleResizeStart = () => {
-    setHasResizedSincePress(true);
     setIsResizablePanelDragging(true);
   };
 
@@ -128,11 +89,6 @@ export const PanesLayout = ({
   };
 
   const handleWidthReset = () => {
-    // A click followed by a quick drag ends in a double-click, which must not undo the drag
-    if (hasResizedSincePress) {
-      return;
-    }
-
     setSavedWidth(null);
     setLiveWidth(null);
   };
@@ -191,13 +147,11 @@ export const PanesLayout = ({
               onValueCommitted={handleWidthCommitted}
               onResizeStart={handleResizeStart}
               onResizeEnd={handleResizeEnd}
-              onPointerDown={handleResizePress}
-              onDoubleClick={handleWidthReset}
+              onReset={handleWidthReset}
+              hasGripOnHover
               scale={getUiZoom}
               aria-label={t`Resize split view`}
-            >
-              <StyledGrip />
-            </ResizeHandle>
+            />
           )}
           {secondPane}
         </>
