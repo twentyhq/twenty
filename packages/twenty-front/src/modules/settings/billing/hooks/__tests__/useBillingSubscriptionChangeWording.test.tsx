@@ -20,31 +20,81 @@ import { mockCurrentWorkspace } from '~/testing/mock-data/users';
 i18n.load({ [SOURCE_LOCALE]: messages });
 i18n.activate(SOURCE_LOCALE);
 
-const mockBuildPlan = (
-  planKey: BillingPlanKey,
-  upgradePlanKeys: BillingPlanKey[],
-  downgradePlanKeys: BillingPlanKey[],
-) => ({
+const buildPlan = ({
+  downgradePlanKeys = [],
+  isSellable = false,
   planKey,
+  upgradePlanKeys = [],
+}: {
+  downgradePlanKeys?: BillingPlanKey[];
+  isSellable?: boolean;
+  planKey: BillingPlanKey;
+  upgradePlanKeys?: BillingPlanKey[];
+}) => ({
+  planKey,
+  isSellable,
   upgradePlanKeys,
   downgradePlanKeys,
   baseProducts: [],
   resourceCreditProducts: [],
 });
 
-const mockPlans = [
-  mockBuildPlan(BillingPlanKey.PRO, [BillingPlanKey.PRO_V2], []),
-  mockBuildPlan(
-    BillingPlanKey.ORGANIZATION_V2,
-    [],
-    [BillingPlanKey.ORGANIZATION_V3, BillingPlanKey.PRO_V2],
-  ),
+const TWO_PLANS_ON_SALE = [
+  buildPlan({
+    planKey: BillingPlanKey.PRO_V2,
+    isSellable: true,
+    upgradePlanKeys: [BillingPlanKey.ORGANIZATION_V2],
+  }),
+  buildPlan({
+    planKey: BillingPlanKey.ORGANIZATION_V2,
+    isSellable: true,
+    downgradePlanKeys: [BillingPlanKey.PRO_V2],
+  }),
+  buildPlan({
+    planKey: BillingPlanKey.PRO,
+    upgradePlanKeys: [BillingPlanKey.PRO_V2, BillingPlanKey.ORGANIZATION_V2],
+  }),
 ];
 
+const THREE_PLANS_ON_SALE = [
+  buildPlan({
+    planKey: BillingPlanKey.PRO_V2,
+    isSellable: true,
+    upgradePlanKeys: [
+      BillingPlanKey.ORGANIZATION_V3,
+      BillingPlanKey.ENTERPRISE_V2,
+    ],
+  }),
+  buildPlan({
+    planKey: BillingPlanKey.ORGANIZATION_V3,
+    isSellable: true,
+    upgradePlanKeys: [BillingPlanKey.ENTERPRISE_V2],
+    downgradePlanKeys: [BillingPlanKey.PRO_V2],
+  }),
+  buildPlan({
+    planKey: BillingPlanKey.ENTERPRISE_V2,
+    isSellable: true,
+    downgradePlanKeys: [BillingPlanKey.ORGANIZATION_V3, BillingPlanKey.PRO_V2],
+  }),
+  buildPlan({
+    planKey: BillingPlanKey.ORGANIZATION_V2,
+    downgradePlanKeys: [BillingPlanKey.ORGANIZATION_V3, BillingPlanKey.PRO_V2],
+  }),
+  buildPlan({
+    planKey: BillingPlanKey.PRO,
+    upgradePlanKeys: [
+      BillingPlanKey.PRO_V2,
+      BillingPlanKey.ORGANIZATION_V3,
+      BillingPlanKey.ENTERPRISE_V2,
+    ],
+  }),
+];
+
+const mockListPlans = jest.fn();
 const mockUseNextPlan = jest.fn();
 
 jest.mock('@/settings/billing/hooks/usePlans', () => ({
-  usePlans: () => ({ isPlansLoaded: true, listPlans: () => mockPlans }),
+  usePlans: () => ({ isPlansLoaded: true, listPlans: mockListPlans }),
 }));
 
 jest.mock('@/settings/billing/hooks/useNextPlan', () => ({
@@ -106,6 +156,7 @@ const getWording = ({
 
 describe('useBillingSubscriptionChangeWording', () => {
   beforeEach(() => {
+    mockListPlans.mockReturnValue(THREE_PLANS_ON_SALE);
     mockUseNextPlan.mockReturnValue({ nextPlan: undefined });
   });
 
@@ -172,7 +223,9 @@ describe('useBillingSubscriptionChangeWording', () => {
     );
   });
 
-  it('should keep the new version wording for an upgrade to a plan with the same name', () => {
+  it('should say what is lost on an upgrade to a plan with the same name', () => {
+    mockListPlans.mockReturnValue(TWO_PLANS_ON_SALE);
+
     expect(
       getWording({
         change: { type: 'SWITCH_PLAN', targetPlanKey: BillingPlanKey.PRO_V2 },
@@ -181,11 +234,13 @@ describe('useBillingSubscriptionChangeWording', () => {
     ).toEqual({
       title: 'Move to the new Pro plan?',
       subtitle:
-        'Your plan moves to the new Pro plan immediately, with a prorated charge for the rest of your current billing period. You will be charged $9 per user per month, billed annually.',
+        'Your plan moves to the new Pro plan immediately, with a prorated charge for the rest of your current billing period. You will be charged $9 per user per month, billed annually. Not included in the new Pro plan: Read/Edit/Delete permissions, Field-level permissions.',
     });
   });
 
-  it('should keep the plain wording for a downgrade to a plan with another name', () => {
+  it('should say what is lost on a downgrade to a plan with another name', () => {
+    mockListPlans.mockReturnValue(TWO_PLANS_ON_SALE);
+
     expect(
       getWording({
         change: { type: 'SWITCH_PLAN', targetPlanKey: BillingPlanKey.PRO_V2 },
@@ -194,7 +249,41 @@ describe('useBillingSubscriptionChangeWording', () => {
     ).toEqual({
       title: 'Switch to Pro?',
       subtitle:
-        'Your plan switches to Pro on Feb 3, 2027, at the end of your current billing period. From Feb 3, 2027, you will be charged $9 per user per month, billed annually.',
+        'Your plan switches to Pro on Feb 3, 2027, at the end of your current billing period. From Feb 3, 2027, you will be charged $9 per user per month, billed annually. Not included in Pro: SSO, Read/Edit/Delete permissions, Field-level permissions, Record-level permissions, Encryption key rotation, Audit logs, Priority support, Implementation partners, Custom domain (crm.yourco.com), Install shared tarball app. Log retention drops to 2 hours and older logs are deleted.',
+    });
+  });
+
+  it('should say what is lost on an upgrade to a plan with another name', () => {
+    expect(
+      getWording({
+        change: {
+          type: 'SWITCH_PLAN',
+          targetPlanKey: BillingPlanKey.ORGANIZATION_V3,
+        },
+        currentPlanKey: BillingPlanKey.PRO,
+      }),
+    ).toEqual({
+      title: 'Upgrade to Organization?',
+      subtitle:
+        'Your plan switches to Organization immediately, with a prorated charge for the rest of your current billing period. You will be charged $19 per user per month, billed annually. Not included in Organization: Index management.',
+    });
+  });
+
+  it('should add no note when the switch loses nothing', () => {
+    mockListPlans.mockReturnValue(TWO_PLANS_ON_SALE);
+
+    expect(
+      getWording({
+        change: {
+          type: 'SWITCH_PLAN',
+          targetPlanKey: BillingPlanKey.ORGANIZATION_V2,
+        },
+        currentPlanKey: BillingPlanKey.PRO_V2,
+      }),
+    ).toEqual({
+      title: 'Upgrade to Organization?',
+      subtitle:
+        'Your plan switches to Organization immediately, with a prorated charge for the rest of your current billing period. You will be charged $39 per user per month, billed annually.',
     });
   });
 });

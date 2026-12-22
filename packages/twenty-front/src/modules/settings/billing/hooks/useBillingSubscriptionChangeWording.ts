@@ -1,17 +1,20 @@
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { useNumberFormat } from '@/localization/hooks/useNumberFormat';
-import { SETTINGS_BILLING_LOG_RETENTION_COMPARISON_ROW } from '@/settings/billing/constants/SettingsBillingLogRetentionComparisonRow';
+import { SETTINGS_BILLING_SHORT_LOG_RETENTION_TEXT } from '@/settings/billing/constants/SettingsBillingShortLogRetentionText';
 import { useBillingWording } from '@/settings/billing/hooks/useBillingWording';
 import { useCurrentPlan } from '@/settings/billing/hooks/useCurrentPlan';
 import { useFormatPrices } from '@/settings/billing/hooks/useFormatPrices';
 import { useNextInterval } from '@/settings/billing/hooks/useNextInterval';
 import { useNextPlan } from '@/settings/billing/hooks/useNextPlan';
+import { usePlans } from '@/settings/billing/hooks/usePlans';
 import { type BillingSubscriptionChange } from '@/settings/billing/types/BillingSubscriptionChange';
 import { type BillingSubscriptionChangeWording } from '@/settings/billing/types/BillingSubscriptionChangeWording';
 import { type SettingsBillingPlanInterval } from '@/settings/billing/types/SettingsBillingPlanComparison';
 import { getFeatureLabelsLostOnPlanSwitch } from '@/settings/billing/utils/getFeatureLabelsLostOnPlanSwitch';
+import { getSellableBillingPlanKeys } from '@/settings/billing/utils/getSellableBillingPlanKeys';
 import { isBillingSubscriptionChangeImmediate } from '@/settings/billing/utils/isBillingSubscriptionChangeImmediate';
 import { isBillingSubscriptionChangeUpgrade } from '@/settings/billing/utils/isBillingSubscriptionChangeUpgrade';
+import { isLogRetentionShortenedOnPlanSwitch } from '@/settings/billing/utils/isLogRetentionShortenedOnPlanSwitch';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useSubscriptionStatus } from '@/workspace/hooks/useSubscriptionStatus';
 import { useLingui } from '@lingui/react/macro';
@@ -43,6 +46,11 @@ export const useBillingSubscriptionChangeWording = () => {
 
   const { currentPlan } = useCurrentPlan();
   const currentPlanKey = currentPlan.planKey;
+  const { listPlans } = usePlans();
+  const displayedPlanKeys = [
+    currentPlanKey,
+    ...getSellableBillingPlanKeys(listPlans()),
+  ];
   const { nextPlan } = useNextPlan();
   const { nextInterval } = useNextInterval();
   const upcomingPlanKey = nextPlan?.planKey ?? currentPlanKey;
@@ -171,16 +179,14 @@ export const useBillingSubscriptionChangeWording = () => {
     return isUpgrade ? t`Upgrade to ${planLabel}?` : t`Switch to ${planLabel}?`;
   };
 
-  const getSameLabelDowngradeNote = (targetPlanKey: BillingPlanKey) => {
+  const getLostFeaturesNote = (targetPlanKey: BillingPlanKey) => {
     const lostFeatureLabels = getFeatureLabelsLostOnPlanSwitch({
       currentPlanKey,
+      displayedPlanKeys,
       targetPlanKey,
     });
 
-    if (
-      !isDowngradeToSameLabel(targetPlanKey) ||
-      !isNonEmptyArray(lostFeatureLabels)
-    ) {
+    if (!isNonEmptyArray(lostFeatureLabels)) {
       return undefined;
     }
 
@@ -189,20 +195,19 @@ export const useBillingSubscriptionChangeWording = () => {
       .map((featureLabel) => t(featureLabel))
       .join(', ');
 
-    return t`Not included in the new ${planLabel} plan: ${lostFeatures}.`;
+    return hasSameLabelAsCurrentPlan(targetPlanKey)
+      ? t`Not included in the new ${planLabel} plan: ${lostFeatures}.`
+      : t`Not included in ${planLabel}: ${lostFeatures}.`;
   };
 
   const getLogRetentionNote = (targetPlanKey: BillingPlanKey) => {
-    const { plans } = SETTINGS_BILLING_LOG_RETENTION_COMPARISON_ROW;
-    const currentLogRetention = t(plans[currentPlanKey].text);
-    const targetLogRetention = t(plans[targetPlanKey].text);
-
     if (
-      !isDowngradeToSameLabel(targetPlanKey) ||
-      currentLogRetention === targetLogRetention
+      !isLogRetentionShortenedOnPlanSwitch({ currentPlanKey, targetPlanKey })
     ) {
       return undefined;
     }
+
+    const targetLogRetention = t(SETTINGS_BILLING_SHORT_LOG_RETENTION_TEXT);
 
     return t`Log retention drops to ${targetLogRetention} and older logs are deleted.`;
   };
@@ -245,7 +250,7 @@ export const useBillingSubscriptionChangeWording = () => {
         planKey: change.targetPlanKey,
         timing: getChargeTiming(change),
       }),
-      getSameLabelDowngradeNote(change.targetPlanKey),
+      getLostFeaturesNote(change.targetPlanKey),
       getLogRetentionNote(change.targetPlanKey),
       isDefined(selectedInterval) && selectedInterval !== upcomingInterval
         ? getStepNote(selectedInterval)
