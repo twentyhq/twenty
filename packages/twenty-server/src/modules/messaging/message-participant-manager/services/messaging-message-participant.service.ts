@@ -183,6 +183,7 @@ export class MessagingMessageParticipantService {
     await this.workspaceOrmManager.executeInWorkspaceContext(
       async () => {
         await this.matchParticipantService.matchParticipants({
+          workspaceId,
           participants,
           sourceRecordIds: messageIds,
           objectMetadataName: 'messageParticipant',

@@ -5,6 +5,7 @@ import { getWorkspaceRepositoryWithOptionalTransaction } from 'src/engine/twenty
 import { type WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { MatchParticipantService } from 'src/modules/match-participant/match-participant.service';
 import { type ParticipantTargetReconciliationService } from 'src/modules/match-participant/participant-target-reconciliation.service';
+import { type WorkspaceMemberHandleService } from 'src/modules/match-participant/workspace-member-handle.service';
 import { type MessageParticipantWorkspaceEntity } from 'src/modules/messaging/common/standard-objects/message-participant.workspace-entity';
 
 jest.mock(
@@ -45,6 +46,7 @@ describe('MatchParticipantService', () => {
           reconcileParticipantTargets: jest.fn(),
         } as unknown as ParticipantTargetReconciliationService,
         {} as Repository<MessageChannelEntity>,
+        {} as WorkspaceMemberHandleService,
       );
 
     const participants = Array.from({ length: 300 }, (_, index) => ({
@@ -56,6 +58,7 @@ describe('MatchParticipantService', () => {
     })) as unknown as MessageParticipantWorkspaceEntity[];
 
     await service.matchParticipants({
+      workspaceId: 'workspace-id',
       participants,
       sourceRecordIds: ['message-id'],
       objectMetadataName: 'messageParticipant',

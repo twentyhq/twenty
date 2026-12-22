@@ -22,6 +22,7 @@ import { findPersonByPrimaryOrAdditionalEmail } from 'src/modules/match-particip
 import { type MessageChannelMessageAssociationWorkspaceEntity } from 'src/modules/messaging/common/standard-objects/message-channel-message-association.workspace-entity';
 import { type MessageParticipantWorkspaceEntity } from 'src/modules/messaging/common/standard-objects/message-participant.workspace-entity';
 import { type PersonWorkspaceEntity } from 'src/modules/person/standard-objects/person.workspace-entity';
+import { WorkspaceMemberHandleService } from 'src/modules/match-participant/workspace-member-handle.service';
 import { WorkspaceMemberWorkspaceEntity } from 'src/modules/workspace-member/standard-objects/workspace-member.workspace-entity';
 
 type ObjectMetadataName = 'messageParticipant' | 'calendarEventParticipant';
@@ -66,6 +67,7 @@ export type MatchParticipantsArgs<
         'id' | 'handle' | 'workspaceMemberId' | 'personId' | 'messageId'
       >,
 > = {
+  workspaceId: string;
   participants: ParticipantWorkspaceEntity[];
   sourceRecordIds: string[];
   objectMetadataName: ObjectMetadataName;
@@ -90,6 +92,7 @@ export class MatchParticipantService<
     private readonly participantTargetReconciliationService: ParticipantTargetReconciliationService,
     @InjectRepository(MessageChannelEntity)
     private readonly messageChannelRepository: Repository<MessageChannelEntity>,
+    private readonly workspaceMemberHandleService: WorkspaceMemberHandleService,
   ) {}
 
   private getParticipantRepository({
@@ -107,6 +110,7 @@ export class MatchParticipantService<
   }
 
   public async matchParticipants({
+    workspaceId,
     participants,
     sourceRecordIds,
     objectMetadataName,
@@ -177,6 +181,13 @@ export class MatchParticipantService<
         matchWith === 'workspaceMemberOnly') &&
       !isDefined(personHandleField);
 
+    const workspaceMemberIdByConnectedAccountHandle =
+      shouldMatchWithWorkspaceMember
+        ? await this.workspaceMemberHandleService.findWorkspaceMemberIdByConnectedAccountHandle(
+            workspaceId,
+          )
+        : new Map<string, string>();
+
     const chunkSize = 200;
     const chunkedParticipants = chunk(
       [...participants].sort((first, second) =>
@@ -235,9 +246,12 @@ export class MatchParticipantService<
               personId: isDefined(person) ? person.id : null,
             }),
             ...(shouldMatchWithWorkspaceMember && {
-              workspaceMemberId: isDefined(workspaceMember)
-                ? workspaceMember.id
-                : null,
+              workspaceMemberId:
+                workspaceMember?.id ??
+                workspaceMemberIdByConnectedAccountHandle.get(
+                  participant.handle.toLowerCase(),
+                ) ??
+                null,
             }),
           };
 
@@ -300,6 +314,7 @@ export class MatchParticipantService<
         })) as ParticipantWorkspaceEntity[];
 
         await this.matchParticipants({
+          workspaceId,
           matchWith: 'workspaceMemberOnly',
           participants: rematchedParticipants,
           sourceRecordIds: this.getSourceRecordIds(rematchedParticipants),
@@ -360,6 +375,7 @@ export class MatchParticipantService<
         );
 
         await this.matchParticipants({
+          workspaceId,
           matchWith: 'personOnly',
           participants: participantsToRematch,
           sourceRecordIds: this.getSourceRecordIds(participantsToRematch),
@@ -412,6 +428,7 @@ export class MatchParticipantService<
         });
 
         await this.matchParticipants({
+          workspaceId,
           matchWith: 'personOnly',
           participants: participantsToRematch,
           sourceRecordIds: this.getSourceRecordIds(participantsToRematch),
