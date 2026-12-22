@@ -1,0 +1,33 @@
+import { isNonEmptyString } from '@sniptt/guards';
+import { isDefined } from 'twenty-shared/utils';
+
+import { type Call } from '@/activities/timeline-activities/rows/call/types/Call';
+import { type CallParticipant } from '@/activities/timeline-activities/rows/call/types/CallParticipant';
+
+const isOtherParty = (
+  direction: string,
+  participant: CallParticipant,
+): boolean =>
+  (direction === 'INBOUND' && participant.role === 'FROM') ||
+  (direction === 'OUTBOUND' && participant.role === 'TO');
+
+export const getCallOtherPartyUnsavedHandles = ({
+  direction,
+  callParticipants = [],
+}: Pick<Call, 'direction' | 'callParticipants'>): string[] => {
+  if (!isDefined(direction)) {
+    return [];
+  }
+
+  const handles = callParticipants
+    .filter(
+      (participant) =>
+        isOtherParty(direction, participant) &&
+        !isDefined(participant.personId) &&
+        !isDefined(participant.workspaceMemberId),
+    )
+    .map((participant) => participant.handle)
+    .filter(isNonEmptyString);
+
+  return [...new Set(handles)];
+};

@@ -2,12 +2,14 @@ import { styled } from '@linaria/react';
 import { isNonEmptyString } from '@sniptt/guards';
 import { useContext } from 'react';
 import { StandardObjectNameSingular } from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { useIcons } from 'twenty-ui/icon/provider';
-import { themeCssVariables, useTheme } from 'twenty-ui/theme';
+import { type ThemeColor, themeCssVariables, useTheme } from 'twenty-ui/theme';
 
+import { CalendarEventParticipantsAvatarGroup } from '@/activities/calendar/components/CalendarEventParticipantsAvatarGroup';
 import { type Call } from '@/activities/timeline-activities/rows/call/types/Call';
 import { getCallKind } from '@/activities/timeline-activities/rows/call/utils/getCallKind';
+import { getCallOtherPartyUnsavedHandles } from '@/activities/timeline-activities/rows/call/utils/getCallOtherPartyUnsavedHandles';
 import { useOpenRecordInSidePanel } from '@/side-panel/hooks/useOpenRecordInSidePanel';
 import { UserContext } from '@/users/contexts/UserContext';
 import { formatToHumanReadableTime } from '~/utils/format/formatDate';
@@ -21,11 +23,12 @@ const StyledEventCardCallContainer = styled.div`
   width: 100%;
 `;
 
-const StyledCallIcon = styled.div`
+const StyledCallIcon = styled.div<{ statusColor: ThemeColor }>`
   align-items: center;
-  border: 1px solid ${themeCssVariables.border.color.medium};
+  background: ${({ statusColor }) =>
+    themeCssVariables.tag.background[statusColor]};
   border-radius: ${themeCssVariables.spacing[1]};
-  color: ${themeCssVariables.font.color.secondary};
+  color: ${({ statusColor }) => themeCssVariables.tag.text[statusColor]};
   display: flex;
   justify-content: center;
   padding: ${themeCssVariables.spacing[2]};
@@ -37,6 +40,13 @@ const StyledCallContent = styled.div`
   gap: ${themeCssVariables.spacing[1]};
   overflow: hidden;
   width: 100%;
+`;
+
+const StyledCallTop = styled.div`
+  align-items: center;
+  display: flex;
+  gap: ${themeCssVariables.spacing[2]};
+  justify-content: space-between;
 `;
 
 const StyledCallKind = styled.div`
@@ -53,9 +63,13 @@ const StyledCallDetails = styled.div`
 
 type EventCardCallContentProps = {
   call: Call;
+  statusColor: ThemeColor;
 };
 
-export const EventCardCallContent = ({ call }: EventCardCallContentProps) => {
+export const EventCardCallContent = ({
+  call,
+  statusColor,
+}: EventCardCallContentProps) => {
   const { openRecordInSidePanel } = useOpenRecordInSidePanel();
   const { timeZone } = useContext(UserContext);
   const theme = useTheme();
@@ -74,7 +88,14 @@ export const EventCardCallContent = ({ call }: EventCardCallContentProps) => {
             new Date(call.answeredAt).getTime(),
         )
       : null;
-  const details = [call.title, startedAtTime, duration]
+  const callParticipants = call.callParticipants ?? [];
+
+  const details = [
+    call.title,
+    ...getCallOtherPartyUnsavedHandles(call),
+    startedAtTime,
+    duration,
+  ]
     .filter(isNonEmptyString)
     .join(' · ');
 
@@ -87,11 +108,18 @@ export const EventCardCallContent = ({ call }: EventCardCallContentProps) => {
         })
       }
     >
-      <StyledCallIcon>
+      <StyledCallIcon statusColor={statusColor}>
         <CallKindIcon size={theme.icon.size.md} />
       </StyledCallIcon>
       <StyledCallContent>
-        <StyledCallKind>{label}</StyledCallKind>
+        <StyledCallTop>
+          <StyledCallKind>{label}</StyledCallKind>
+          {isNonEmptyArray(callParticipants) && (
+            <CalendarEventParticipantsAvatarGroup
+              participants={callParticipants}
+            />
+          )}
+        </StyledCallTop>
         {isNonEmptyString(details) && (
           <StyledCallDetails>{details}</StyledCallDetails>
         )}

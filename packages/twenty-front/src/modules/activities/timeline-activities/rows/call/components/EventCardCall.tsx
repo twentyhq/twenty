@@ -2,9 +2,11 @@ import { CombinedGraphQLErrors } from '@apollo/client/errors';
 import { useLingui } from '@lingui/react/macro';
 import { StandardObjectNameSingular } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
+import { DEFAULT_THEME_COLOR_FALLBACK } from 'twenty-ui/theme';
 
 import { EventCardCallContent } from '@/activities/timeline-activities/rows/call/components/EventCardCallContent';
 import { type Call } from '@/activities/timeline-activities/rows/call/types/Call';
+import { useObjectMetadataItem } from '@/object-metadata/hooks/useObjectMetadataItem';
 import { useFindOneRecord } from '@/object-record/hooks/useFindOneRecord';
 
 type EventCardCallProps = {
@@ -13,6 +15,9 @@ type EventCardCallProps = {
 
 export const EventCardCall = ({ callId }: EventCardCallProps) => {
   const { t } = useLingui();
+  const { objectMetadataItem: callMetadataItem } = useObjectMetadataItem({
+    objectNameSingular: StandardObjectNameSingular.Call,
+  });
 
   const {
     record: call,
@@ -29,6 +34,16 @@ export const EventCardCall = ({ callId }: EventCardCallProps) => {
       startedAt: true,
       answeredAt: true,
       endedAt: true,
+      callParticipants: {
+        id: true,
+        role: true,
+        handle: true,
+        personId: true,
+        workspaceMemberId: true,
+        displayName: true,
+        person: true,
+        workspaceMember: true,
+      },
     },
   });
 
@@ -56,5 +71,11 @@ export const EventCardCall = ({ callId }: EventCardCallProps) => {
     return <div>{t`Call not found`}</div>;
   }
 
-  return <EventCardCallContent call={call} />;
+  const statusColor =
+    callMetadataItem.fields
+      .find((field) => field.name === 'status')
+      ?.options?.find((option) => option.value === call.status)?.color ??
+    DEFAULT_THEME_COLOR_FALLBACK;
+
+  return <EventCardCallContent call={call} statusColor={statusColor} />;
 };

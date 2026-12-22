@@ -1,6 +1,6 @@
 import { CalendarEventCallRecorderAvatar } from '@/activities/calendar/components/CalendarEventCallRecorderAvatar';
 import { type CalendarEventCallRecording } from '@/activities/calendar/types/CalendarEventCallRecording';
-import { type CalendarEventParticipant } from '@/activities/calendar/types/CalendarEventParticipant';
+import { type AvatarGroupParticipant } from '@/activities/calendar/types/AvatarGroupParticipant';
 import { isTimelineCalendarEventParticipant } from '@/activities/calendar/types/guards/IsTimelineCalendarEventParticipant';
 import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined } from 'twenty-shared/utils';
@@ -10,7 +10,7 @@ import { type TimelineCalendarEventParticipant } from '~/generated/graphql';
 import { getAbsoluteImageUrl } from '~/utils/image/getAbsoluteImageUrl';
 
 type CalendarEventParticipantsAvatarGroupProps = {
-  participants: CalendarEventParticipant[] | TimelineCalendarEventParticipant[];
+  participants: AvatarGroupParticipant[] | TimelineCalendarEventParticipant[];
   callRecordings?: CalendarEventCallRecording[];
 };
 
@@ -46,7 +46,7 @@ export const CalendarEventParticipantsAvatarGroup = ({
           participant.person?.avatarUrl ||
           participant.workspaceMember?.avatarUrl ||
           '',
-        handle: participant.handle,
+        handle: participant.handle ?? '',
       };
     });
 

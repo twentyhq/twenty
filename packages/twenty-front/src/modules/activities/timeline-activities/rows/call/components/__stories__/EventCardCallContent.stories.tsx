@@ -1,8 +1,9 @@
 import { type Meta, type StoryObj } from '@storybook/react-vite';
-import { within } from 'storybook/test';
+import { expect, within } from 'storybook/test';
 import { ComponentDecorator } from 'twenty-ui/testing';
 
 import { EventCardCallContent } from '@/activities/timeline-activities/rows/call/components/EventCardCallContent';
+import { mockedWorkspaceMemberData } from '~/testing/mock-data/users';
 import { IconsProviderDecorator } from '~/testing/decorators/IconsProviderDecorator';
 import { MemoryRouterDecorator } from '~/testing/decorators/MemoryRouterDecorator';
 
@@ -29,11 +30,38 @@ export const Incoming: Story = {
       startedAt: '2024-05-06T10:15:00Z',
       answeredAt: '2024-05-06T10:15:05Z',
       endedAt: '2024-05-06T10:18:25Z',
+      callParticipants: [
+        {
+          id: '1',
+          role: 'FROM',
+          handle: '+15551234567',
+          displayName: null,
+          personId: null,
+          workspaceMemberId: null,
+          person: null,
+          workspaceMember: null,
+        },
+        {
+          id: '2',
+          role: 'TO',
+          handle: '+15550001111',
+          displayName: 'Charles Test',
+          personId: null,
+          workspaceMemberId: mockedWorkspaceMemberData.id,
+          person: null,
+          workspaceMember: mockedWorkspaceMemberData,
+        },
+      ],
       __typename: 'Call',
     },
+    statusColor: 'green',
   },
   play: async ({ canvasElement }) => {
-    await within(canvasElement).findByText('Incoming call');
+    const canvas = within(canvasElement);
+
+    await canvas.findByText('Incoming call');
+    await canvas.findByText(/\+15551234567/);
+    expect(canvas.queryByText(/\+15550001111/)).toBeNull();
   },
 };
 
@@ -47,8 +75,10 @@ export const Missed: Story = {
       startedAt: '2024-05-06T10:15:00Z',
       answeredAt: null,
       endedAt: null,
+      callParticipants: [],
       __typename: 'Call',
     },
+    statusColor: 'orange',
   },
   play: async ({ canvasElement }) => {
     await within(canvasElement).findByText('Missed call');
