@@ -14,8 +14,7 @@ const meta: Meta<typeof RecordFilterChip> = {
     operand: RecordFilterOperand.CONTAINS,
     valueLabel: 'acme',
     Icon: IconTarget,
-    isEditorOpen: false,
-    onClick: fn(),
+    onSegmentClick: fn(),
     onRemove: fn(),
   },
 };
@@ -31,7 +30,7 @@ export const Default: Story = {
       await userEvent.click(await canvas.findByRole('button', { name }));
     }
 
-    await expect(args.onClick).toHaveBeenCalledTimes(3);
+    await expect(args.onSegmentClick).toHaveBeenCalledTimes(3);
   },
 };
 
@@ -44,7 +43,7 @@ export const Remove: Story = {
     );
 
     await expect(args.onRemove).toHaveBeenCalledTimes(1);
-    await expect(args.onClick).not.toHaveBeenCalled();
+    await expect(args.onSegmentClick).not.toHaveBeenCalled();
   },
 };
 

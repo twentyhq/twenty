@@ -1,23 +1,40 @@
+import {
+  type ComponentProps,
+  type FocusEventHandler,
+  type ReactNode,
+  type Ref,
+} from 'react';
 import { useFieldMetadataItemByIdOrThrow } from '@/object-metadata/hooks/useFieldMetadataItemByIdOrThrow';
 import { type RecordFilter } from '@/object-record/record-filter/types/RecordFilter';
+import { getRecordFilterOperands } from '@/object-record/record-filter/utils/getRecordFilterOperands';
 import { RecordFilterChip } from '@/object-record/record-filter/components/RecordFilterChip';
 import { getRecordFilterChipFieldLabel } from '@/views/editable-chip/utils/getRecordFilterChipFieldLabel';
-import { useGetRecordFilterValueLabel } from '@/views/hooks/useGetRecordFilterValueLabel';
+import { useGetRecordFilterValueLabel } from '@/object-record/record-filter/hooks/useGetRecordFilterValueLabel';
 
 import { useIcons } from 'twenty-ui/icon/provider';
 
 type EditableFilterChipProps = {
   recordFilter: RecordFilter;
-  isEditorOpen: boolean;
-  onClick: () => void;
   onRemove: () => void;
+  onSegmentClick?: ComponentProps<typeof RecordFilterChip>['onSegmentClick'];
+  openedSegment?: ComponentProps<typeof RecordFilterChip>['openedSegment'];
+  onBlur?: FocusEventHandler<HTMLDivElement>;
+  clickOutsideId?: string;
+  valueSegmentRef?: Ref<HTMLElement>;
+  ref?: Ref<HTMLDivElement>;
+  valueInput?: ReactNode;
 };
 
 export const EditableFilterChip = ({
   recordFilter,
-  isEditorOpen,
-  onClick,
   onRemove,
+  onSegmentClick,
+  openedSegment,
+  onBlur,
+  clickOutsideId,
+  valueSegmentRef,
+  ref,
+  valueInput,
 }: EditableFilterChipProps) => {
   const { getIcon } = useIcons();
 
@@ -29,6 +46,12 @@ export const EditableFilterChip = ({
 
   const FieldMetadataItemIcon = getIcon(fieldMetadataItem.icon);
 
+  const isOperandEditable =
+    getRecordFilterOperands({
+      filterType: recordFilter.type,
+      subFieldName: recordFilter.subFieldName,
+    }).length > 1;
+
   return (
     <RecordFilterChip
       fieldLabel={getRecordFilterChipFieldLabel({
@@ -38,9 +61,15 @@ export const EditableFilterChip = ({
       operand={recordFilter.operand}
       valueLabel={getRecordFilterValueLabel(recordFilter)}
       Icon={FieldMetadataItemIcon}
-      isEditorOpen={isEditorOpen}
-      onClick={onClick}
+      isOperandEditable={isOperandEditable}
       onRemove={onRemove}
+      onSegmentClick={onSegmentClick}
+      openedSegment={openedSegment}
+      onBlur={onBlur}
+      clickOutsideId={clickOutsideId}
+      valueSegmentRef={valueSegmentRef}
+      ref={ref}
+      valueInput={valueInput}
     />
   );
 };

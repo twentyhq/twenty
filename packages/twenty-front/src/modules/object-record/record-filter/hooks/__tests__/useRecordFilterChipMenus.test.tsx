@@ -1,0 +1,61 @@
+import { i18n } from '@lingui/core';
+import { I18nProvider } from '@lingui/react';
+import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { RecordFilterOperand } from 'twenty-shared/types';
+
+import { RecordFilterChip } from '@/object-record/record-filter/components/RecordFilterChip';
+import { useRecordFilterChipMenus } from '@/object-record/record-filter/hooks/useRecordFilterChipMenus';
+
+const ChipWithAnchor = ({ valueLabel }: { valueLabel: string }) => {
+  const {
+    menuAnchorElement,
+    setChipElement,
+    setSegmentElement,
+    valueSegmentRef,
+  } = useRecordFilterChipMenus([]);
+
+  return (
+    <>
+      <RecordFilterChip
+        ref={setChipElement}
+        valueSegmentRef={valueSegmentRef}
+        fieldLabel="Stage"
+        operand={RecordFilterOperand.IS}
+        valueLabel={valueLabel}
+        onSegmentClick={(_, event) => setSegmentElement(event.currentTarget)}
+      />
+      <output>
+        {menuAnchorElement?.getAttribute('role') ??
+          menuAnchorElement?.textContent}
+      </output>
+    </>
+  );
+};
+
+const renderChip = (valueLabel: string) => (
+  <I18nProvider i18n={i18n}>
+    <ChipWithAnchor valueLabel={valueLabel} />
+  </I18nProvider>
+);
+
+describe('useRecordFilterChipMenus', () => {
+  it('anchors the menu to the chip once the pressed value is gone', async () => {
+    const { rerender } = render(renderChip('New'));
+
+    await userEvent.click(screen.getByRole('button', { name: 'New' }));
+    expect(screen.getByRole('status')).toHaveTextContent('New');
+
+    rerender(renderChip(''));
+    expect(screen.getByRole('status')).toHaveTextContent('group');
+  });
+
+  it('keeps the menu under the condition when the value goes away', async () => {
+    const { rerender } = render(renderChip('New'));
+
+    await userEvent.click(screen.getByRole('button', { name: 'is' }));
+    rerender(renderChip(''));
+
+    expect(screen.getByRole('status')).toHaveTextContent('is');
+  });
+});
