@@ -1,6 +1,5 @@
 import { TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER } from 'twenty-shared/application';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
-import { STANDARD_TIMELINE_ACTIVITY_RENDERER_UNIVERSAL_IDENTIFIERS } from 'twenty-shared/timeline';
 import { v4 } from 'uuid';
 
 import { CALL_LINKED_TIMELINE_ACTIVITY_TYPE_UNIVERSAL_IDENTIFIER } from 'src/database/commands/upgrade-version-command/2-75/constants/call-linked-timeline-activity-type-universal-identifier.constant';
@@ -25,8 +24,7 @@ export const buildCallLinkedFlatTimelineActivityType = ({
   label: 'made or received a call',
   action: 'linked',
   icon: 'IconPhone',
-  frontComponentUniversalIdentifier:
-    STANDARD_TIMELINE_ACTIVITY_RENDERER_UNIVERSAL_IDENTIFIERS.call,
+  frontComponentUniversalIdentifier: null,
   objectUniversalIdentifier: STANDARD_OBJECTS.call.universalIdentifier,
   targetRelationFieldUniversalIdentifier:
     STANDARD_OBJECTS.call.fields.callTargets.universalIdentifier,
