@@ -15,6 +15,12 @@ const EventCardCalendarEvent = lazy(() =>
   ),
 );
 
+const EventCardCall = lazy(() =>
+  import('@/activities/timeline-activities/rows/call/components/EventCardCall').then(
+    (module) => ({ default: module.EventCardCall }),
+  ),
+);
+
 const EventCardMessage = lazy(() =>
   import('@/activities/timeline-activities/rows/message/components/EventCardMessage').then(
     (module) => ({ default: module.EventCardMessage }),
@@ -45,6 +51,15 @@ const CalendarEventTimelineActivityRenderer = ({
     <EventCardCalendarEvent calendarEventId={event.linkedRecordId} />
   ) : null;
 
+type CallTimelineActivityRendererProps = StandardTimelineActivityRendererProps;
+
+const CallTimelineActivityRenderer = ({
+  event,
+}: CallTimelineActivityRendererProps) =>
+  isTimelineActivityWithLinkedRecord(event) ? (
+    <EventCardCall callId={event.linkedRecordId} />
+  ) : null;
+
 const STANDARD_TIMELINE_ACTIVITY_RENDERERS: Record<
   StandardTimelineActivityRendererUniversalIdentifier,
   ComponentType<StandardTimelineActivityRendererProps>
@@ -53,6 +68,8 @@ const STANDARD_TIMELINE_ACTIVITY_RENDERERS: Record<
     MessageTimelineActivityRenderer,
   [STANDARD_TIMELINE_ACTIVITY_RENDERER_UNIVERSAL_IDENTIFIERS.calendarEvent]:
     CalendarEventTimelineActivityRenderer,
+  [STANDARD_TIMELINE_ACTIVITY_RENDERER_UNIVERSAL_IDENTIFIERS.call]:
+    CallTimelineActivityRenderer,
 };
 
 export const getStandardTimelineActivityRenderer = (
