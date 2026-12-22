@@ -524,6 +524,7 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
                   "EMAILS",
                   "FILES",
                   "FULL_NAME",
+                  "ICON",
                   "LINKS",
                   "MORPH_RELATION",
                   "MULTI_SELECT",

@@ -2858,6 +2858,11 @@ msgstr "Adicionar permissão"
 msgid "Add Phone"
 msgstr "Adicionar telefone"
 
+#. js-lingui-id: LrQp6h
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
+msgid "Add price"
+msgstr "Adicionar preço"
+
 #. js-lingui-id: Cw27zP
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowEditActionClassify.tsx
 msgid "Add question"
@@ -4099,6 +4104,7 @@ msgstr "Âmbar"
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceCreditGrantsTable.tsx
 #: src/modules/settings/billing/utils/getUsageLimitAmountInput.ts
 #: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 msgid "Amount"
 msgstr "Valor"
 
@@ -4531,6 +4537,11 @@ msgstr "Aplicação instalada com sucesso."
 #: src/modules/settings/event-logs/components/EventLogTableSelector.tsx
 msgid "Application Logs"
 msgstr "Logs da aplicação"
+
+#. js-lingui-id: z7ZvZI
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Application pricing settings"
+msgstr "Configurações de preços da aplicação"
 
 #. js-lingui-id: Ko+Gd2
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationDetail.tsx
@@ -5541,6 +5552,11 @@ msgstr "plano de fundo"
 msgid "Background"
 msgstr "Plano de fundo"
 
+#. js-lingui-id: k1bLf+
+#: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
+msgid "Background Color"
+msgstr ""
+
 #. js-lingui-id: Hv/jpu
 #: src/modules/advanced-text-editor/components/RichTextColorDropdown.tsx
 msgid "Background Colors"
@@ -5685,6 +5701,11 @@ msgstr "Cobre do seu espaço de trabalho {price} por membro"
 #: src/modules/settings/billing/components/internal/SettingsBillingPlanComparisonTable.tsx
 msgid "Billed monthly"
 msgstr "Cobrado mensalmente"
+
+#. js-lingui-id: LvsN4a
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
+msgid "Billed per"
+msgstr "Cobrado por"
 
 #. js-lingui-id: R+w/Va
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingContent.tsx
@@ -7488,7 +7509,7 @@ msgid "Close side panel"
 msgstr "Fechar painel lateral"
 
 #. js-lingui-id: DywiB6
-#: src/modules/pane-page/components/SecondPaneCloseButton.tsx
+#: src/modules/pane-page/components/SecondPaneHeaderButtons.tsx
 msgid "Close split view"
 msgstr "Fechar visualização dividida"
 
@@ -7653,6 +7674,7 @@ msgstr "recolhível"
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
 #: src/modules/ai-chat/components/AgentAvatarPickerMenu.tsx
 #: src/modules/ai-chat/components/AgentAvatarPickerMenu.tsx
+#: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectFormOptionRow.tsx
 #: src/modules/settings/data-model/objects/forms/constants/SettingsObjectFormDefinition.ts
 msgid "Color"
@@ -8351,6 +8373,11 @@ msgstr "Conecte sua própria conta {0} a este servidor para usá-la em seu nome.
 #: src/pages/settings/applications/SettingsApplicationConnectionDetail.tsx
 msgid "Connected"
 msgstr "Conectado"
+
+#. js-lingui-id: o+a0y2
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
+msgid "Connected account"
+msgstr "Conta conectada"
 
 #. js-lingui-id: YGP/lN
 #: src/modules/settings/profile/connected-apps/components/SettingsProfileConnectedAppsSection.tsx
@@ -9445,11 +9472,6 @@ msgstr "Criar, editar e excluir visualizações do workspace"
 #: src/pages/settings/applications/tabs/SettingsApplicationFrontComponentSettingsTab.tsx
 msgid "Created"
 msgstr "Criado"
-
-#. js-lingui-id: 4fBuqE
-#: src/modules/object-record/record-show/components/RecordIdentifierBarCreatedAt.tsx
-msgid "Created {beautifiedCreatedAt}"
-msgstr "Criado {beautifiedCreatedAt}"
 
 #. js-lingui-id: 6vWyWm
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
@@ -13372,6 +13394,11 @@ msgstr "Erro ao transferir a chave da Organização"
 #: src/modules/settings/applications/hooks/useUninstallApplication.ts
 msgid "Error uninstalling application."
 msgstr "Erro ao desinstalar o aplicativo."
+
+#. js-lingui-id: G+FtVP
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
+msgid "Error updating prices"
+msgstr "Erro ao atualizar preços"
 
 #. js-lingui-id: fQYyhK
 #: src/pages/settings/applications/tabs/SettingsApplicationRegistrationOAuthTab.tsx
@@ -17593,6 +17620,11 @@ msgstr "Alternância de intervalo foi cancelada."
 msgid "Invalid 2FA information."
 msgstr "Informações de 2FA inválidas."
 
+#. js-lingui-id: 5zbbOn
+#: src/modules/settings/applications/validation-schemas/applicationRegistrationPricingFormSchema.ts
+msgid "Invalid amount"
+msgstr "Valor inválido"
+
 #. js-lingui-id: 9TgH9p
 #: src/modules/settings/security/components/SettingsSecurityAuthBypassOptionsList.tsx
 msgid "Invalid auth bypass provider"
@@ -18277,6 +18309,7 @@ msgstr "Laboratório"
 #: src/modules/workflow/workflow-steps/workflow-actions/form-action/components/WorkflowFormFieldSettingsText.tsx
 #: src/pages/settings/admin-panel/SettingsAdminNewAiModel.tsx
 #: src/pages/settings/admin-panel/SettingsAdminNewAiProvider.tsx
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationCommandMenuItemSettingsTab.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationTimelineActivityTypeSettingsTab.tsx
 msgid "Label"
@@ -18288,6 +18321,7 @@ msgid "Label is not transliterable"
 msgstr "O rótulo não é transliterável"
 
 #. js-lingui-id: w8Rv8T
+#: src/modules/settings/applications/validation-schemas/applicationRegistrationPricingFormSchema.ts
 #: src/modules/settings/mcp-servers/validation-schemas/mcpServerFormSchema.ts
 #: src/pages/settings/admin-panel/SettingsAdminNewAiModel.tsx
 #: src/pages/settings/admin-panel/SettingsAdminNewAiProvider.tsx
@@ -18814,6 +18848,11 @@ msgstr "Permita que os criadores compartilhem seus fluxos de trabalho privados c
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let dashboards have filters that viewers can change. Each filter applies to the widgets that use it."
 msgstr "Permita que os painéis tenham filtros que os visualizadores possam alterar. Cada filtro se aplica aos widgets que o utilizam."
+
+#. js-lingui-id: o0fNx6
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Let developers set the prices of their applications in the registration settings instead of the manifest."
+msgstr "Permitir que os desenvolvedores definam os preços de seus aplicativos nas configurações de registro em vez de no manifesto."
 
 #. js-lingui-id: aTNzjg
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectOpenRecordInPicker.tsx
@@ -20074,6 +20113,7 @@ msgstr "Título de seção médio"
 #: src/modules/log-console/constants/LogConsolePageViewColumns.tsx
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 #: src/modules/log-console/constants/LogConsoleSources.tsx
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 msgid "Member"
 msgstr "Membro"
 
@@ -20602,6 +20642,11 @@ msgstr "Mensal"
 msgid "Monthly on day {startDayOfMonth}"
 msgstr "Mensalmente no dia {startDayOfMonth}"
 
+#. js-lingui-id: x1QJS3
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
+msgid "Monthly prices for new installations. Existing installations keep the price they accepted."
+msgstr "Preços mensais para novas instalações. As instalações existentes mantêm o preço que aceitaram."
+
 #. js-lingui-id: 2B6Rrd
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringBillingSection.tsx
 msgid "Monthly recurring revenue"
@@ -20917,6 +20962,7 @@ msgstr "N/A"
 #: src/modules/settings/applications/components/SettingsApplicationTableHeaderRow.tsx
 #: src/modules/settings/components/SettingsDnsRecordsTable.tsx
 #: src/modules/settings/config-variables/components/ConfigVariableTable.tsx
+#: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
 #: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
 #: src/modules/settings/data-model/fields/forms/constants/SettingsFieldFormDefinition.ts
 #: src/modules/settings/data-model/object-details/components/SettingsObjectFieldTable.tsx
@@ -23627,6 +23673,7 @@ msgid "Open in app"
 msgstr "Abrir no aplicativo"
 
 #. js-lingui-id: D/Ckos
+#: src/modules/pane-page/components/SecondPaneHeaderButtons.tsx
 #: src/modules/side-panel/routing/hooks/useExpandRoutedSidePanelPage.ts
 msgid "Open in full page"
 msgstr "Abrir em página inteira"
@@ -24569,6 +24616,11 @@ msgstr "Por"
 msgid "per member"
 msgstr "por membro"
 
+#. js-lingui-id: Ko6I56
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
+msgid "Per member"
+msgstr "Por membro"
+
 #. js-lingui-id: JxgXH1
 #: src/modules/settings/billing/components/SettingsBillingApplicationsSection.tsx
 msgid "Per month"
@@ -25254,8 +25306,14 @@ msgstr "Valor anterior:"
 msgid "Price"
 msgstr "Preço"
 
+#. js-lingui-id: BxXOEr
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
+msgid "Prices updated"
+msgstr "Preços atualizados"
+
 #. js-lingui-id: aHCEmh
 #: src/pages/settings/admin-panel/SettingsAdminNewAiModel.tsx
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 msgid "Pricing"
 msgstr "Preços"
 
@@ -26741,6 +26799,11 @@ msgstr "Remover substituição"
 msgid "Remove permission"
 msgstr "Remover permissão"
 
+#. js-lingui-id: OyIryn
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
+msgid "Remove price"
+msgstr "Remover preço"
+
 #. js-lingui-id: bKJVLZ
 #: src/pages/settings/admin-panel/SettingsAdminAiProviderDetail.tsx
 msgid "Remove provider"
@@ -27166,7 +27229,7 @@ msgstr "Redimensionar painel lateral"
 #. js-lingui-id: zFMPO0
 #: src/modules/pane-page/components/PanesLayout.tsx
 msgid "Resize split view"
-msgstr ""
+msgstr "Redimensionar visualização dividida"
 
 #. js-lingui-id: N0vrR6
 #: src/modules/settings/billing/components/internal/ResourceCreditPriceSelector.tsx
@@ -27807,6 +27870,7 @@ msgstr "Sábado"
 #: src/modules/side-panel/pages/record-update-form/components/SidePanelRecordUpdateFormPage.tsx
 #: src/modules/validation-rules/components/SettingsValidationRuleCreateForm.tsx
 #: src/modules/validation-rules/components/SettingsValidationRuleEditForm.tsx
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 #: src/pages/settings/data-model/new-field/SettingsObjectNewFieldConfigure.tsx
 msgid "Save"
 msgstr "Salvar"
@@ -32588,7 +32652,7 @@ msgstr "Este chat não está mais disponível."
 #. js-lingui-id: BG+jMe
 #: src/pages/settings/applications/utils/getClaimErrorContent.ts
 msgid "This claim must finish in a browser signed in as the user who started it. Please start it again."
-msgstr ""
+msgstr "Esta solicitação deve ser concluída em um navegador conectado como o usuário que a iniciou. Inicie-a novamente."
 
 #. js-lingui-id: GsXQeq
 #: src/modules/side-panel/pages/edit-column/components/SidePanelEditColumnForm.tsx
@@ -35706,6 +35770,7 @@ msgstr "Violeta"
 #: src/modules/side-panel/hooks/useNavigationMenuItemVisibilitySidePanel.ts
 #: src/modules/side-panel/pages/page-layout/components/WidgetVisibilitySettingItem.tsx
 #: src/modules/side-panel/utils/getSidePanelSubPageTitle.ts
+#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerManual.tsx
 #: src/pages/settings/communications/SettingsWorkspaceNewUnsubscribeTopic.tsx
 #: src/pages/settings/communications/SettingsWorkspaceUnsubscribeTopicDetail.tsx
 msgid "Visibility"
@@ -36678,6 +36743,7 @@ msgstr "Início do horário de trabalho"
 #: src/pages/settings/ai/SettingsAiUsageUserDetail.tsx
 #: src/pages/settings/ai/SettingsToolDetail.tsx
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationInstalledWorkspaces.tsx
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 #: src/pages/settings/applications/SettingsApplicationCommandMenuItemDetail.tsx
 #: src/pages/settings/applications/SettingsApplicationConnectionDetail.tsx
 #: src/pages/settings/applications/SettingsApplicationConnectWithApiKey.tsx

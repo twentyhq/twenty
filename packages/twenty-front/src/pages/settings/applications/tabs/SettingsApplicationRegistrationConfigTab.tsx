@@ -1,6 +1,7 @@
 import type { ApplicationRegistrationData } from '~/pages/settings/applications/tabs/types/ApplicationRegistrationData';
 import { useMutation, useQuery } from '@apollo/client/react';
 import {
+  FeatureFlagKey,
   FindApplicationRegistrationVariablesDocument,
   UpdateApplicationRegistrationVariableDocument,
 } from '~/generated-metadata/graphql';
@@ -20,6 +21,10 @@ import { SettingsApplicationVariableInput } from '@/settings/applications/compon
 import { SettingsApplicationVariableLabelRow } from '@/settings/applications/components/SettingsApplicationVariableLabelRow';
 import { shouldDisplayVariable } from '@/settings/applications/utils/shouldDisplayVariable';
 import { useApolloAdminClient } from '@/settings/admin-panel/apollo/hooks/useApolloAdminClient';
+import { billingState } from '@/client-config/states/billingState';
+import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
+import { SettingsApplicationRegistrationPricingSection } from '~/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection';
 
 type ConfigVariable = {
   id: string;
@@ -80,6 +85,11 @@ export const SettingsApplicationRegistrationConfigTab = ({
 }) => {
   const { t } = useLingui();
   const apolloAdminClient = useApolloAdminClient();
+  const isBillingEnabled =
+    useAtomStateValue(billingState)?.isBillingEnabled ?? false;
+  const isRegistrationPricingEnabled = useIsFeatureEnabled(
+    FeatureFlagKey.IS_APPLICATION_REGISTRATION_PRICING_ENABLED,
+  );
 
   const applicationRegistrationId = registration.id;
 
@@ -142,30 +152,38 @@ export const SettingsApplicationRegistrationConfigTab = ({
   };
 
   return (
-    variables.length > 0 && (
-      <Section.Root>
-        <Section.Header
-          title={t`Server Variables`}
-          description={t`Server variables are applied to all workspace installations.`}
+    <>
+      {isRegistrationPricingEnabled && isBillingEnabled && !isAdminView && (
+        <SettingsApplicationRegistrationPricingSection
+          applicationRegistrationId={applicationRegistrationId}
+          billingPrices={registration.billingPrices ?? []}
         />
-        <StyledContainer>
-          {variables.map((variable) => {
-            return (
-              <div key={variable.key}>
-                <SettingsApplicationVariableLabelRow
-                  variableKey={variable.key}
-                  isDeprecated={variable.isDeprecated}
-                  description={variable.description}
-                />
-                <ConfigVariableInput
-                  variable={variable as ConfigVariable}
-                  onUpdate={handleUpdate}
-                />
-              </div>
-            );
-          })}
-        </StyledContainer>
-      </Section.Root>
-    )
+      )}
+      {variables.length > 0 && (
+        <Section.Root>
+          <Section.Header
+            title={t`Server Variables`}
+            description={t`Server variables are applied to all workspace installations.`}
+          />
+          <StyledContainer>
+            {variables.map((variable) => {
+              return (
+                <div key={variable.key}>
+                  <SettingsApplicationVariableLabelRow
+                    variableKey={variable.key}
+                    isDeprecated={variable.isDeprecated}
+                    description={variable.description}
+                  />
+                  <ConfigVariableInput
+                    variable={variable as ConfigVariable}
+                    onUpdate={handleUpdate}
+                  />
+                </div>
+              );
+            })}
+          </StyledContainer>
+        </Section.Root>
+      )}
+    </>
   );
 };

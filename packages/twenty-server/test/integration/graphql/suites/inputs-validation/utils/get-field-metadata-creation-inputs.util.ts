@@ -104,6 +104,12 @@ export const getFieldMetadataCreationInputs = (
       type: FieldMetadataType.FULL_NAME,
       objectMetadataId,
     },
+    [FieldMetadataType.ICON]: {
+      name: 'iconField',
+      label: 'iconField',
+      type: FieldMetadataType.ICON,
+      objectMetadataId,
+    },
     [FieldMetadataType.RATING]: {
       name: 'ratingField',
       label: 'ratingField',

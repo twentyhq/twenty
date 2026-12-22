@@ -66,6 +66,8 @@ the match. A workspace admin can remove a match in the app settings.
 - **In a space, mention the app.** It replies in the thread of the message.
 - **Recent context only.** The app remembers the last 10 questions of a
   conversation.
+- **Live status.** While it works on an answer, the app's reply says what it
+  is doing, such as looking up companies, and is then replaced by the answer.
 - **Slow answers arrive late.** After about three and a half minutes the app
   says it is still working, then sends the answer when the run ends, for up to
   30 minutes.

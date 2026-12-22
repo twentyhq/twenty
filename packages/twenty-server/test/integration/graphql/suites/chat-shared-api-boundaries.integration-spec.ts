@@ -141,7 +141,6 @@ describe('Shared conversation API boundaries', () => {
     expect((await context.readThread(threadId)).workspaceMemberId).toBe(
       context.workspaceMemberId,
     );
-    await publisher.resetStreamState(threadId);
   });
 
   it('denies a viewer send, restore, queued deletion and cancellation while allowing an editor to delete a queued message', async () => {

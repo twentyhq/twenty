@@ -7,6 +7,8 @@ import { ApplicationRegistrationEntity } from 'src/engine/core-modules/applicati
 import { ApplicationRegistrationConfigurationIssue } from 'src/engine/core-modules/application/application-registration/enums/application-registration-configuration-issue.enum';
 import { type AdminApplicationRegistrationListItem } from 'src/engine/core-modules/application/application-registration/dtos/paginated-application-registrations.dto';
 import { getApplicationAuthorDisplayName } from 'src/engine/core-modules/application/application-registration/utils/get-application-author-display-name.util';
+import { ApplicationBillingPriceDTO } from 'src/engine/core-modules/application/dtos/application-billing-price.dto';
+import { toApplicationBillingPriceDto } from 'src/engine/core-modules/application/utils/to-application-billing-price-dto.util';
 import { type IDataloaders } from 'src/engine/dataloaders/dataloader.interface';
 import { NoPermissionGuard } from 'src/engine/guards/no-permission.guard';
 
@@ -83,6 +85,14 @@ export class AdminPanelApplicationRegistrationResolver {
     return this.applicationRegistrationAssetUrlService.buildLogoUrl(
       registration,
     );
+  }
+
+  @ResolveField(() => [ApplicationBillingPriceDTO])
+  @UseGuards(NoPermissionGuard)
+  billingPrices(
+    @Parent() registration: ApplicationRegistrationEntity,
+  ): ApplicationBillingPriceDTO[] {
+    return (registration.billingPrices ?? []).map(toApplicationBillingPriceDto);
   }
 
   @ResolveField(() => [String])

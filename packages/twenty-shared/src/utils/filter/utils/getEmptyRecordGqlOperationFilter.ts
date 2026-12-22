@@ -396,6 +396,16 @@ export const getEmptyRecordGqlOperationFilter = ({
         recordFilter,
       });
       break;
+    case 'ICON':
+      emptyRecordFilter = {
+        and: generateILikeFiltersForCompositeFields(
+          '',
+          correspondingField.name,
+          [isSubFieldFilter ? compositeFieldName : 'name'],
+          true,
+        ),
+      };
+      break;
     default:
       throw new CustomError(
         `Unsupported empty filter type ${filterType}`,

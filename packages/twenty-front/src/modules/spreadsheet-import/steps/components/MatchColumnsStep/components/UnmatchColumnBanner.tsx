@@ -1,6 +1,6 @@
 import { styled } from '@linaria/react';
 import { InlineBanner } from 'twenty-ui/components/feedback';
-import { IconChevronDown } from 'twenty-ui/icon';
+import { ExpansionChevron } from 'twenty-ui/icon';
 import { Collapsible } from 'twenty-ui/primitives/layout';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
@@ -10,16 +10,6 @@ const StyledTriggerButton = styled.button`
   gap: ${themeCssVariables.spacing[2]};
   text-align: start;
   width: 100%;
-
-  > svg {
-    flex-shrink: 0;
-    transition: transform
-      calc(${themeCssVariables.animation.duration.normal} * 1s) ease;
-  }
-
-  &[data-panel-open] > svg {
-    transform: rotate(180deg);
-  }
 `;
 
 const StyledText = styled.span`
@@ -32,11 +22,13 @@ const StyledText = styled.span`
 type UnmatchColumnBannerProps = {
   message: string;
   allMatched: boolean;
+  isExpanded: boolean;
 };
 
 export const UnmatchColumnBanner = ({
   message,
   allMatched,
+  isExpanded,
 }: UnmatchColumnBannerProps) => {
   const theme = useTheme();
 
@@ -44,7 +36,7 @@ export const UnmatchColumnBanner = ({
     <InlineBanner embedded color={allMatched ? 'blue' : 'gray'}>
       <Collapsible.Trigger render={<StyledTriggerButton />}>
         <StyledText>{message}</StyledText>
-        <IconChevronDown size={theme.icon.size.md} />
+        <ExpansionChevron isExpanded={isExpanded} size={theme.icon.size.md} />
       </Collapsible.Trigger>
     </InlineBanner>
   );
