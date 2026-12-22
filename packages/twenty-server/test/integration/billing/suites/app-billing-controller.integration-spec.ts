@@ -223,6 +223,17 @@ describe('AppBillingController (integration)', () => {
       expectChargedEvent({ creditsUsedMicro: 333_333, quantity: 30 });
     });
 
+    it('refuses a null amount, as a NaN is serialized, when an amount is accepted', async () => {
+      const response = await chargeOperation({
+        operation: 'recordCall',
+        creditsUsedMicro: null,
+        quantity: 30,
+      });
+
+      expect(response.status).toBe(400);
+      expect(chargeSpy).not.toHaveBeenCalled();
+    });
+
     it('refuses a charge without an amount for an operation that has none accepted', async () => {
       const response = await chargeOperation({
         operation: 'enrichPerson',

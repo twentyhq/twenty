@@ -78,6 +78,22 @@ describe('resolveChargeCreditsUsedMicroOrThrow', () => {
     ).toThrow(new BadRequestException(message));
   });
 
+  it.each([-50_000, 0.5, Number.NaN])(
+    'refuses to charge an accepted amount of %s',
+    (acceptedCreditsPerUnitMicro) => {
+      expect(() =>
+        resolveChargeCreditsUsedMicroOrThrow({
+          charge: { operation: 'enrichPerson', quantity: 3 },
+          acceptedCreditsPerUnitMicro,
+        }),
+      ).toThrow(
+        new BadRequestException(
+          'Billable operation "enrichPerson" has an invalid amount set.',
+        ),
+      );
+    },
+  );
+
   it('refuses a quantity that takes the accepted amount above the maximum of a charge', () => {
     expect(() =>
       resolveChargeCreditsUsedMicroOrThrow({

@@ -29,6 +29,16 @@ export const resolveChargeCreditsUsedMicroOrThrow = ({
     );
   }
 
+  // jsonb is untrusted: a negative or fractional amount would record a refund or a non-integer charge
+  if (
+    !Number.isInteger(acceptedCreditsPerUnitMicro) ||
+    acceptedCreditsPerUnitMicro < 0
+  ) {
+    throw new BadRequestException(
+      `Billable operation "${charge.operation}" has an invalid amount set.`,
+    );
+  }
+
   const creditsUsedMicro = acceptedCreditsPerUnitMicro * charge.quantity;
 
   if (creditsUsedMicro > MAX_CREDITS_USED_MICRO_PER_CHARGE) {
