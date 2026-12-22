@@ -5,20 +5,17 @@ import { Provider as JotaiProvider } from 'jotai';
 import { type ReactNode } from 'react';
 import { SOURCE_LOCALE } from 'twenty-shared/translations';
 
-import {
-  type CurrentWorkspace,
-  currentWorkspaceState,
-} from '@/auth/states/currentWorkspaceState';
+import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { useBillingSubscriptionChangeWording } from '@/settings/billing/hooks/useBillingSubscriptionChangeWording';
 import { type BillingSubscriptionChange } from '@/settings/billing/types/BillingSubscriptionChange';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 import {
   BillingPlanKey,
-  BillingProductKey,
   SubscriptionInterval,
   SubscriptionStatus,
 } from '~/generated-metadata/graphql';
 import { messages } from '~/locales/generated/en';
+import { mockCurrentWorkspace } from '~/testing/mock-data/users';
 
 i18n.load({ [SOURCE_LOCALE]: messages });
 i18n.activate(SOURCE_LOCALE);
@@ -69,25 +66,30 @@ const getWording = ({
   currentPlanKey: BillingPlanKey;
   status?: SubscriptionStatus;
 }) => {
+  const { currentBillingSubscription } = mockCurrentWorkspace;
+  const [baseItem] = currentBillingSubscription.billingSubscriptionItems;
+
   jotaiStore.set(currentWorkspaceState.atom, {
-    id: '1',
+    ...mockCurrentWorkspace,
     currentBillingSubscription: {
+      ...currentBillingSubscription,
       status,
       interval: SubscriptionInterval.Year,
       currentPeriodEnd: '2027-02-03T12:00:00.000Z',
-      phases: [],
       billingSubscriptionItems: [
         {
+          ...baseItem,
           billingProduct: {
+            ...baseItem.billingProduct,
             metadata: {
+              ...baseItem.billingProduct.metadata,
               planKey: currentPlanKey,
-              productKey: BillingProductKey.BASE_PRODUCT,
             },
           },
         },
       ],
     },
-  } as unknown as CurrentWorkspace);
+  });
 
   const { result, unmount } = renderHook(
     () => useBillingSubscriptionChangeWording(),
@@ -119,7 +121,7 @@ describe('useBillingSubscriptionChangeWording', () => {
     ).toEqual({
       title: 'Switch to the new Organization plan?',
       subtitle:
-        'Your plan switches to the new Organization plan on Feb 3, 2027, at the end of your current billing period. From Feb 3, 2027, you will be charged $19 per user per month, billed annually. The new Organization plan does not include SSO or audit logs.',
+        'Your plan switches to the new Organization plan on Feb 3, 2027, at the end of your current billing period. From Feb 3, 2027, you will be charged $19 per user per month, billed annually. Not included in the new Organization plan: SSO, Index management, Audit logs, Priority support.',
     });
   });
 
@@ -136,7 +138,7 @@ describe('useBillingSubscriptionChangeWording', () => {
     ).toEqual({
       title: 'Switch to the new Organization plan?',
       subtitle:
-        'Your plan moves to the new Organization plan immediately and your trial continues. When your trial ends, you will be charged $19 per user per month, billed annually. The new Organization plan does not include SSO or audit logs.',
+        'Your plan moves to the new Organization plan immediately and your trial continues. When your trial ends, you will be charged $19 per user per month, billed annually. Not included in the new Organization plan: SSO, Index management, Audit logs, Priority support.',
     });
   });
 

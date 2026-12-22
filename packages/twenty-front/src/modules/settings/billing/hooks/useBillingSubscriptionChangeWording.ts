@@ -8,6 +8,7 @@ import { useNextPlan } from '@/settings/billing/hooks/useNextPlan';
 import { type BillingSubscriptionChange } from '@/settings/billing/types/BillingSubscriptionChange';
 import { type BillingSubscriptionChangeWording } from '@/settings/billing/types/BillingSubscriptionChangeWording';
 import { type SettingsBillingPlanInterval } from '@/settings/billing/types/SettingsBillingPlanComparison';
+import { getFeatureLabelsLostOnPlanSwitch } from '@/settings/billing/utils/getFeatureLabelsLostOnPlanSwitch';
 import { isBillingSubscriptionChangeImmediate } from '@/settings/billing/utils/isBillingSubscriptionChangeImmediate';
 import { isBillingSubscriptionChangeUpgrade } from '@/settings/billing/utils/isBillingSubscriptionChangeUpgrade';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
@@ -17,6 +18,7 @@ import {
   assertIsDefinedOrThrow,
   assertUnreachable,
   isDefined,
+  isNonEmptyArray,
 } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import {
@@ -168,10 +170,25 @@ export const useBillingSubscriptionChangeWording = () => {
   };
 
   // With the same name on both plans, nothing else tells what the cheaper one loses
-  const getSameLabelDowngradeNote = (planKey: BillingPlanKey) => {
-    const planLabel = getBillingPlanLabel(planKey);
+  const getSameLabelDowngradeNote = (targetPlanKey: BillingPlanKey) => {
+    const lostFeatureLabels = getFeatureLabelsLostOnPlanSwitch({
+      currentPlanKey,
+      targetPlanKey,
+    });
 
-    return t`The new ${planLabel} plan does not include SSO or audit logs.`;
+    if (
+      !isDowngradeToSameLabel(targetPlanKey) ||
+      !isNonEmptyArray(lostFeatureLabels)
+    ) {
+      return undefined;
+    }
+
+    const planLabel = getBillingPlanLabel(targetPlanKey);
+    const lostFeatures = lostFeatureLabels
+      .map((featureLabel) => t(featureLabel))
+      .join(', ');
+
+    return t`Not included in the new ${planLabel} plan: ${lostFeatures}.`;
   };
 
   const getSwitchIntervalLeadSentence = (
@@ -212,9 +229,7 @@ export const useBillingSubscriptionChangeWording = () => {
         planKey: change.targetPlanKey,
         timing: getChargeTiming(change),
       }),
-      isDowngradeToSameLabel(change.targetPlanKey)
-        ? getSameLabelDowngradeNote(change.targetPlanKey)
-        : undefined,
+      getSameLabelDowngradeNote(change.targetPlanKey),
       isDefined(selectedInterval) && selectedInterval !== upcomingInterval
         ? getStepNote(selectedInterval)
         : undefined,
