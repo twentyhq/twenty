@@ -35,9 +35,14 @@ const findParticipantWorkspaceMemberIds = async ({
 }) => {
   const participants = await findRecordNodesByFilter<{
     workspaceMemberId: string | null;
-  }>(objectMetadataSingularName, objectMetadataPluralName, 'workspaceMemberId', {
-    handle: { eq: handle },
-  });
+  }>(
+    objectMetadataSingularName,
+    objectMetadataPluralName,
+    'workspaceMemberId',
+    {
+      handle: { eq: handle },
+    },
+  );
 
   return participants.map((participant) => participant.workspaceMemberId);
 };
