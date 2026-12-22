@@ -18,18 +18,19 @@ export const resolveAcceptedBillingOperationAmountsOnInstallCompleted = ({
   acceptedBillingOperationAmounts: BillingOperationAmounts | null | undefined;
   registrationBillingOperationAmounts: BillingOperationAmounts | null;
   declaredOperations: BillableOperations;
-}): BillingOperationAmounts | undefined =>
-  isDefined(registrationBillingOperationAmounts)
-    ? {
-        ...Object.fromEntries(
-          Object.entries(registrationBillingOperationAmounts).filter(
-            ([operation]) =>
-              Object.prototype.hasOwnProperty.call(
-                declaredOperations,
-                operation,
-              ),
-          ),
-        ),
-        ...acceptedBillingOperationAmounts,
-      }
-    : undefined;
+}): BillingOperationAmounts | undefined => {
+  if (!isDefined(registrationBillingOperationAmounts)) {
+    return undefined;
+  }
+
+  const declaredRegistrationBillingOperationAmounts = Object.fromEntries(
+    Object.entries(registrationBillingOperationAmounts).filter(([operation]) =>
+      Object.prototype.hasOwnProperty.call(declaredOperations, operation),
+    ),
+  );
+
+  return {
+    ...declaredRegistrationBillingOperationAmounts,
+    ...acceptedBillingOperationAmounts,
+  };
+};

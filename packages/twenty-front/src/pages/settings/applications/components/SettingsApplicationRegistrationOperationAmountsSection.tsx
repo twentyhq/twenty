@@ -138,8 +138,30 @@ export const SettingsApplicationRegistrationOperationAmountsSection = ({
       />
       <form onSubmit={submit}>
         <StyledOperations>
-          {fields.map((field, index) =>
-            field.isPending ? (
+          {fields.map((field, index) => {
+            const creditsInput = (
+              <Controller
+                name={`operations.${index}.credits`}
+                control={control}
+                render={({
+                  field: { value, onChange },
+                  fieldState: { error },
+                }) => (
+                  <SettingsTextInput
+                    instanceId={`application-registration-operation-credits-${field.id}`}
+                    label={field.isPending ? t`Credits` : field.label}
+                    placeholder="0.05"
+                    value={value}
+                    onChange={onChange}
+                    error={error?.message}
+                    disabled={loading}
+                    fullWidth
+                  />
+                )}
+              />
+            );
+
+            return field.isPending ? (
               <Fragment key={field.id}>
                 <StyledPendingOperationName>
                   <Controller
@@ -162,25 +184,7 @@ export const SettingsApplicationRegistrationOperationAmountsSection = ({
                     )}
                   />
                 </StyledPendingOperationName>
-                <Controller
-                  name={`operations.${index}.credits`}
-                  control={control}
-                  render={({
-                    field: { value, onChange },
-                    fieldState: { error },
-                  }) => (
-                    <SettingsTextInput
-                      instanceId={`application-registration-operation-credits-${field.id}`}
-                      label={t`Credits`}
-                      placeholder="0.05"
-                      value={value}
-                      onChange={onChange}
-                      error={error?.message}
-                      disabled={loading}
-                      fullWidth
-                    />
-                  )}
-                />
+                {creditsInput}
                 <IconButton
                   aria-label={t`Remove operation`}
                   onClick={() => remove(index)}
@@ -195,28 +199,10 @@ export const SettingsApplicationRegistrationOperationAmountsSection = ({
                 key={field.id}
                 hasRowActionColumn={hasPendingOperation}
               >
-                <Controller
-                  name={`operations.${index}.credits`}
-                  control={control}
-                  render={({
-                    field: { value, onChange },
-                    fieldState: { error },
-                  }) => (
-                    <SettingsTextInput
-                      instanceId={`application-registration-operation-credits-${field.id}`}
-                      label={field.label}
-                      placeholder="0.05"
-                      value={value}
-                      onChange={onChange}
-                      error={error?.message}
-                      disabled={loading}
-                      fullWidth
-                    />
-                  )}
-                />
+                {creditsInput}
               </StyledDeclaredOperation>
-            ),
-          )}
+            );
+          })}
         </StyledOperations>
         <StyledButtons>
           <Button

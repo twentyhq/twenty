@@ -32,10 +32,13 @@ const PERSON_ENRICHMENT_OPERATIONS: BillableOperations = {
   enrichPerson: { label: 'Person enrichment' },
 };
 
-const uploadVersionWithManifestPrice = async (
-  version: string,
-  operations: BillableOperations = PERSON_ENRICHMENT_OPERATIONS,
-): Promise<string> => {
+const uploadVersionWithManifestPrice = async ({
+  version,
+  operations = PERSON_ENRICHMENT_OPERATIONS,
+}: {
+  version: string;
+  operations?: BillableOperations;
+}): Promise<string> => {
   const baseManifest = buildBaseManifest({
     appId: UPLOADED_APP_UNIVERSAL_IDENTIFIER,
     roleId: UPLOADED_APP_ROLE_UNIVERSAL_IDENTIFIER,
@@ -93,8 +96,9 @@ const findInstalledApplication = async (): Promise<{
 };
 
 const uploadVersionAndEditRegistrationPrice = async (): Promise<void> => {
-  const applicationRegistrationId =
-    await uploadVersionWithManifestPrice('1.0.0');
+  const applicationRegistrationId = await uploadVersionWithManifestPrice({
+    version: '1.0.0',
+  });
 
   await updateApplicationRegistrationBilling({
     input: {
@@ -286,8 +290,9 @@ describe('Application registration billing prices on a manifest upload', () => {
   });
 
   it('should keep a price edited on the registration when a new version is uploaded', async () => {
-    const applicationRegistrationId =
-      await uploadVersionWithManifestPrice('1.0.0');
+    const applicationRegistrationId = await uploadVersionWithManifestPrice({
+      version: '1.0.0',
+    });
 
     await updateApplicationRegistrationBilling({
       input: {
@@ -302,7 +307,7 @@ describe('Application registration billing prices on a manifest upload', () => {
       },
     });
 
-    await uploadVersionWithManifestPrice('1.1.0');
+    await uploadVersionWithManifestPrice({ version: '1.1.0' });
 
     expect(await findStoredBillingPrices(applicationRegistrationId)).toEqual([
       { ...MANIFEST_PRICE, amountCents: 2500 },
@@ -339,8 +344,9 @@ describe('Application registration billing prices on a manifest upload', () => {
   });
 
   it('should set an amount on a declared operation and leave the prices untouched', async () => {
-    const applicationRegistrationId =
-      await uploadVersionWithManifestPrice('1.0.0');
+    const applicationRegistrationId = await uploadVersionWithManifestPrice({
+      version: '1.0.0',
+    });
 
     const { data } = await updateApplicationRegistrationBilling({
       input: {
@@ -365,8 +371,9 @@ describe('Application registration billing prices on a manifest upload', () => {
   });
 
   it('should store as pending an amount set ahead for an operation no version declares yet', async () => {
-    const applicationRegistrationId =
-      await uploadVersionWithManifestPrice('1.0.0');
+    const applicationRegistrationId = await uploadVersionWithManifestPrice({
+      version: '1.0.0',
+    });
 
     const { data } = await updateApplicationRegistrationBilling({
       input: {
@@ -396,8 +403,9 @@ describe('Application registration billing prices on a manifest upload', () => {
   });
 
   it('should accept an amount set ahead only once the installed version declares its operation', async () => {
-    const applicationRegistrationId =
-      await uploadVersionWithManifestPrice('1.0.0');
+    const applicationRegistrationId = await uploadVersionWithManifestPrice({
+      version: '1.0.0',
+    });
 
     await updateApplicationRegistrationBilling({
       input: {
@@ -416,9 +424,12 @@ describe('Application registration billing prices on a manifest upload', () => {
       (await findInstalledApplication()).acceptedBillingOperationAmounts,
     ).toEqual({ enrichPerson: { creditsPerUnitMicro: 50000 } });
 
-    await uploadVersionWithManifestPrice('1.1.0', {
-      ...PERSON_ENRICHMENT_OPERATIONS,
-      enrichCompany: { label: 'Company enrichment' },
+    await uploadVersionWithManifestPrice({
+      version: '1.1.0',
+      operations: {
+        ...PERSON_ENRICHMENT_OPERATIONS,
+        enrichCompany: { label: 'Company enrichment' },
+      },
     });
     await installApplication({
       input: { universalIdentifier: UPLOADED_APP_UNIVERSAL_IDENTIFIER },
@@ -433,8 +444,9 @@ describe('Application registration billing prices on a manifest upload', () => {
   });
 
   it('should reject an operation name that ends with a space', async () => {
-    const applicationRegistrationId =
-      await uploadVersionWithManifestPrice('1.0.0');
+    const applicationRegistrationId = await uploadVersionWithManifestPrice({
+      version: '1.0.0',
+    });
 
     const { errors } = await updateApplicationRegistrationBilling({
       input: {
@@ -450,8 +462,9 @@ describe('Application registration billing prices on a manifest upload', () => {
   });
 
   it('should keep the operation amount accepted on install when the registration raises it', async () => {
-    const applicationRegistrationId =
-      await uploadVersionWithManifestPrice('1.0.0');
+    const applicationRegistrationId = await uploadVersionWithManifestPrice({
+      version: '1.0.0',
+    });
 
     await updateApplicationRegistrationBilling({
       input: {
@@ -472,7 +485,7 @@ describe('Application registration billing prices on a manifest upload', () => {
         ],
       },
     });
-    await uploadVersionWithManifestPrice('1.1.0');
+    await uploadVersionWithManifestPrice({ version: '1.1.0' });
     await installApplication({
       input: { universalIdentifier: UPLOADED_APP_UNIVERSAL_IDENTIFIER },
     });
@@ -509,7 +522,7 @@ describe('Application registration billing prices on a manifest upload', () => {
 
     expect(await findStoredBillingPrices(applicationRegistrationId)).toBeNull();
 
-    await uploadVersionWithManifestPrice('1.0.0');
+    await uploadVersionWithManifestPrice({ version: '1.0.0' });
 
     expect(await findStoredBillingPrices(applicationRegistrationId)).toEqual([
       MANIFEST_PRICE,

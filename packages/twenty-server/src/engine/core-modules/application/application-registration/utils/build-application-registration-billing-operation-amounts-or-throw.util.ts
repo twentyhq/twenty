@@ -5,8 +5,7 @@ import {
 import { type ApplicationBillingOperationAmountInput } from 'src/engine/core-modules/application/application-registration/dtos/application-billing-operation-amount.input';
 import { type ApplicationBillingOperationAmount } from 'src/engine/core-modules/application/types/application-billing-operation-amount.type';
 
-// An operation no published version declares yet is accepted: its amount has to exist
-// before the version that declares it is published, or the first upgrades copy none.
+// An undeclared operation is accepted: its amount must exist before the version declaring it is published.
 export const buildApplicationRegistrationBillingOperationAmountsOrThrow = (
   billingOperationAmountInputs: ApplicationBillingOperationAmountInput[],
 ): Record<string, ApplicationBillingOperationAmount> => {
