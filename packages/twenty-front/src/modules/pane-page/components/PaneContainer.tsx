@@ -41,7 +41,6 @@ const StyledPane = styled.div`
     transition: margin calc(${themeCssVariables.animation.duration.normal} * 1s);
   }
 
-  /* Margins, not a transform, keep the pane in step with the side panel opening before it */
   &[data-clears-side-panel='true'] {
     margin-inline: var(${SIDE_PANEL_WIDTH_VAR})
       calc(-1 * var(${SIDE_PANEL_WIDTH_VAR}));

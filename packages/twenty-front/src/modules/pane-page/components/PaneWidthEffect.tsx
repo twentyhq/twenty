@@ -20,7 +20,6 @@ export const PaneWidthEffect = ({
     panePosition,
   );
 
-  // A layout effect measures before the first paint, so the page never renders for the wrong width
   useLayoutEffect(() => {
     if (!isDefined(paneElement)) {
       return;

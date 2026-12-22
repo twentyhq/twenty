@@ -32,7 +32,6 @@ export const SplitViewSlidingPaneEffect = ({
 
   const setSidePanelSlideOffset = useSetAtomState(sidePanelSlideOffsetState);
 
-  // The pane keeps the width it had before sliding, so its page never reflows on the way out or back
   useLayoutEffect(() => {
     const isSidePanelMoving = isSidePanelOpened || isSidePanelClosing;
 
