@@ -6040,6 +6040,12 @@ msgstr "随 {applicationName} 一起提供"
 msgid "Burst"
 msgstr "突发"
 
+#. js-lingui-id: 9L4esT
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgctxt "call kind"
+msgid "Busy"
+msgstr ""
+
 #. js-lingui-id: yjeERL
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
 msgid "button"
@@ -6246,10 +6252,22 @@ msgstr "日历视图"
 msgid "Calendar widget"
 msgstr "日历小部件"
 
+#. js-lingui-id: 6nJheT
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgctxt "call kind"
+msgid "Call"
+msgstr ""
+
 #. js-lingui-id: oQhLzs
 #: src/modules/side-panel/pages/ai-chat-tool-call/components/SidePanelAiChatToolCallPageContent.tsx
 msgid "Call ID"
 msgstr "调用 ID"
+
+#. js-lingui-id: 1JMm/F
+#: src/modules/activities/timeline-activities/rows/call/components/EventCardCall.tsx
+#: src/modules/activities/timeline-activities/rows/call/components/EventCardCall.tsx
+msgid "Call not found"
+msgstr ""
 
 #. js-lingui-id: cHma9m
 #: src/modules/activities/calendar/components/CalendarEventCallRecorderAvatar.tsx
@@ -13339,6 +13357,11 @@ msgstr "编辑 SSO 身份提供商时出错"
 msgid "Error loading calendar event"
 msgstr "加载日历事件时出错"
 
+#. js-lingui-id: 5zcL7M
+#: src/modules/activities/timeline-activities/rows/call/components/EventCardCall.tsx
+msgid "Error loading call"
+msgstr ""
+
 #. js-lingui-id: 2GvilU
 #: src/modules/activities/timeline-activities/rows/message/components/EventCardMessage.tsx
 msgid "Error loading message"
@@ -14111,6 +14134,11 @@ msgstr "失败"
 #: src/modules/object-core/workflows/components/CoreWorkflowOverviewTab.tsx
 msgid "Failed · 14d"
 msgstr "失败 · 14天"
+
+#. js-lingui-id: FFlA6N
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgid "Failed call"
+msgstr ""
 
 #. js-lingui-id: hGfbkg
 #: src/modules/activities/files/utils/downloadFile.ts
@@ -17248,6 +17276,11 @@ msgstr "每个席位包含"
 msgid "Includes"
 msgstr "包含"
 
+#. js-lingui-id: RLj2uV
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgid "Incoming call"
+msgstr ""
+
 #. js-lingui-id: mtGDyy
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingContent.tsx
 #: src/modules/settings/billing/components/SettingsBillingSubscriptionInfo.tsx
@@ -19405,6 +19438,7 @@ msgstr "正在加载您的进度"
 
 #. js-lingui-id: Z3FXyt
 #: src/modules/activities/timeline-activities/rows/calendar/components/EventCardCalendarEvent.tsx
+#: src/modules/activities/timeline-activities/rows/call/components/EventCardCall.tsx
 #: src/modules/activities/timeline-activities/rows/message/components/EventCardMessage.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
@@ -20447,6 +20481,11 @@ msgstr "分钟"
 #: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
 msgid "Minutes between triggers"
 msgstr "触发之间的分钟数"
+
+#. js-lingui-id: CegUTw
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgid "Missed call"
+msgstr ""
 
 #. js-lingui-id: 0z4Od/
 #: src/pages/settings/applications/components/SettingsClaimApplicationSection.tsx
@@ -21736,6 +21775,11 @@ msgstr "此实例未配置 AI 提供商。"
 #: src/modules/settings/admin-panel/ai/components/SettingsAdminAI.tsx
 msgid "No AI usage data recorded yet."
 msgstr "尚未记录任何 AI 用量数据。"
+
+#. js-lingui-id: 5P+oLK
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgid "No answer"
+msgstr ""
 
 #. js-lingui-id: 9mx36q
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentTable.tsx
@@ -23422,6 +23466,11 @@ msgstr "一次性"
 msgid "One-to-one conversations between people"
 msgstr "人员之间的一对一对话"
 
+#. js-lingui-id: FseQqG
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgid "Ongoing call"
+msgstr ""
+
 #. js-lingui-id: oXOSPE
 #: src/modules/ai-chat/composer/utils/getAiChatDraftIntroStatus.ts
 #: src/modules/ai-chat/threads/components/AiChatMemberPresence.tsx
@@ -24154,6 +24203,11 @@ msgstr "结果"
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalOutcome.tsx
 msgid "Outcome unknown"
 msgstr "结果未知"
+
+#. js-lingui-id: h32Vje
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgid "Outgoing call"
+msgstr ""
 
 #. js-lingui-id: gdC3cZ
 #: src/modules/settings/app-preferences/constants/BuiltInAccountApps.ts
@@ -35814,6 +35868,12 @@ msgstr "可视化"
 msgid "Visualize data model"
 msgstr "可视化数据模型"
 
+#. js-lingui-id: E2V6Vk
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgctxt "call kind"
+msgid "Voicemail"
+msgstr ""
+
 #. js-lingui-id: Ii6BOL
 #: src/modules/ai-chat/components/AiModelTierInformationButton.tsx
 msgid "Vs Balanced mode"
@@ -37230,6 +37290,11 @@ msgstr "您没有权限查看此小部件"
 #: src/modules/navigation/components/MainNavigationDrawerEmptyState.tsx
 msgid "You don't have access to anything in this tab."
 msgstr "您无权访问此标签页中的任何内容。"
+
+#. js-lingui-id: IO4sZZ
+#: src/modules/activities/timeline-activities/rows/call/components/EventCardCall.tsx
+msgid "You don't have access to this call"
+msgstr ""
 
 #. js-lingui-id: SDVtJI
 #: src/modules/object-record/record-index/components/RecordIndexEmptyStateNotShared.tsx
