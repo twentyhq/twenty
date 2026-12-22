@@ -49,7 +49,7 @@ const isFieldAvailable = (field: FieldMetadataEntity, forResponse: boolean) => {
   }
 };
 
-const getFilesSchemaObject = (forResponse: boolean): SchemaObject => ({
+const getFilesSchemaObject = (isForResponse: boolean): SchemaObject => ({
   type: 'array',
   items: {
     type: 'object',
@@ -61,7 +61,7 @@ const getFilesSchemaObject = (forResponse: boolean): SchemaObject => ({
       label: {
         type: 'string',
       },
-      ...(forResponse
+      ...(isForResponse
         ? {
             extension: {
               type: 'string',
