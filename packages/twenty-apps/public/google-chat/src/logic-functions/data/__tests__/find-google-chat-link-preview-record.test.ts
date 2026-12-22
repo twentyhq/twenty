@@ -10,23 +10,29 @@ describe('finding the record of a link to preview', () => {
     records: { companies: [COMPANY] },
   });
 
-  const find = (
-    objectNameSingular: 'company' | 'person',
+  const find = ({
+    objectNameSingular,
     recordId = COMPANY.id,
-  ) =>
+  }: {
+    objectNameSingular: 'company' | 'person';
+    recordId?: string;
+  }) =>
     findGoogleChatLinkPreviewRecord({
       client,
       recordLink: { objectNameSingular, recordId, url: '' },
     });
 
   it('reads the record among the records of its object', async () => {
-    expect(await find('company')).toEqual(COMPANY);
-    expect(await find('person')).toBeUndefined();
+    expect(await find({ objectNameSingular: 'company' })).toEqual(COMPANY);
+    expect(await find({ objectNameSingular: 'person' })).toBeUndefined();
   });
 
   it('finds nothing for an id no record has', async () => {
     expect(
-      await find('company', '00000000-0000-4000-8000-000000000000'),
+      await find({
+        objectNameSingular: 'company',
+        recordId: '00000000-0000-4000-8000-000000000000',
+      }),
     ).toBeUndefined();
   });
 });

@@ -1,6 +1,5 @@
 type FullName = { firstName?: string | null; lastName?: string | null };
 
-// Fields of every previewed object, each record holding only those of its own
 export type GoogleChatLinkPreviewRecord = {
   name?: string | FullName | null;
   jobTitle?: string | null;
