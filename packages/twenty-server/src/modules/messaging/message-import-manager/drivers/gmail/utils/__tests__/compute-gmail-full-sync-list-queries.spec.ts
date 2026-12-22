@@ -7,6 +7,7 @@ describe('computeGmailFullSyncListQueries', () => {
       const result = computeGmailFullSyncListQueries({
         messageFolders: [{ externalId: 'INBOX', isSynced: false }],
         messageFolderImportPolicy: MessageFolderImportPolicy.SELECTED_FOLDERS,
+        excludeGroupEmails: true,
       });
 
       expect(result).toEqual([]);
@@ -20,6 +21,7 @@ describe('computeGmailFullSyncListQueries', () => {
           { externalId: 'INBOX', isSynced: false },
         ],
         messageFolderImportPolicy: MessageFolderImportPolicy.SELECTED_FOLDERS,
+        excludeGroupEmails: true,
       });
 
       expect(result.map((query) => query.labelIds)).toEqual([
@@ -42,6 +44,7 @@ describe('computeGmailFullSyncListQueries', () => {
           { externalId: 'Label_1', isSynced: false },
         ],
         messageFolderImportPolicy: MessageFolderImportPolicy.SELECTED_FOLDERS,
+        excludeGroupEmails: true,
       });
 
       expect(result).toHaveLength(1);
@@ -59,6 +62,7 @@ describe('computeGmailFullSyncListQueries', () => {
           { externalId: 'SENT', isSynced: false },
         ],
         messageFolderImportPolicy: MessageFolderImportPolicy.SELECTED_FOLDERS,
+        excludeGroupEmails: true,
       });
 
       expect(result.map((query) => query.labelIds)).toEqual([
@@ -79,6 +83,7 @@ describe('computeGmailFullSyncListQueries', () => {
           { externalId: 'Label_1', isSynced: true },
         ],
         messageFolderImportPolicy: MessageFolderImportPolicy.SELECTED_FOLDERS,
+        excludeGroupEmails: true,
       });
 
       expect(result).toHaveLength(1);
@@ -95,6 +100,7 @@ describe('computeGmailFullSyncListQueries', () => {
           { externalId: 'INBOX', isSynced: false },
         ],
         messageFolderImportPolicy: MessageFolderImportPolicy.SELECTED_FOLDERS,
+        excludeGroupEmails: true,
       });
 
       expect(result.map((query) => query.labelIds)).toEqual([['Label_1']]);
@@ -108,6 +114,7 @@ describe('computeGmailFullSyncListQueries', () => {
           { externalId: 'SENT', isSynced: false },
         ],
         messageFolderImportPolicy: MessageFolderImportPolicy.SELECTED_FOLDERS,
+        excludeGroupEmails: true,
       });
 
       expect(result).toHaveLength(1);
@@ -123,6 +130,7 @@ describe('computeGmailFullSyncListQueries', () => {
           { externalId: 'Label_grandchild', isSynced: false },
         ],
         messageFolderImportPolicy: MessageFolderImportPolicy.SELECTED_FOLDERS,
+        excludeGroupEmails: true,
       });
 
       expect(result.map((query) => query.labelIds)).toEqual([['Label_child']]);
@@ -136,6 +144,7 @@ describe('computeGmailFullSyncListQueries', () => {
           { externalId: 'Label_grandchild', isSynced: false },
         ],
         messageFolderImportPolicy: MessageFolderImportPolicy.SELECTED_FOLDERS,
+        excludeGroupEmails: true,
       });
 
       expect(result.map((query) => query.labelIds)).toEqual([['Label_parent']]);
@@ -149,6 +158,7 @@ describe('computeGmailFullSyncListQueries', () => {
           { externalId: 'Label_grandchild', isSynced: true },
         ],
         messageFolderImportPolicy: MessageFolderImportPolicy.SELECTED_FOLDERS,
+        excludeGroupEmails: true,
       });
 
       expect(result.map((query) => query.labelIds)).toEqual([
@@ -165,6 +175,7 @@ describe('computeGmailFullSyncListQueries', () => {
             { externalId: 'INBOX', isSynced: false },
           ],
           messageFolderImportPolicy: MessageFolderImportPolicy.SELECTED_FOLDERS,
+          excludeGroupEmails: true,
         });
 
         expect(result).toHaveLength(1);
@@ -182,6 +193,7 @@ describe('computeGmailFullSyncListQueries', () => {
           { externalId: 'INBOX', isSynced: false },
         ],
         messageFolderImportPolicy: MessageFolderImportPolicy.SELECTED_FOLDERS,
+        excludeGroupEmails: true,
       });
 
       expect(result.map((query) => query.labelIds)).toEqual([
@@ -200,6 +212,7 @@ describe('computeGmailFullSyncListQueries', () => {
       const result = computeGmailFullSyncListQueries({
         messageFolders: [{ externalId: 'INBOX', isSynced: false }],
         messageFolderImportPolicy: MessageFolderImportPolicy.ALL_FOLDERS,
+        excludeGroupEmails: true,
       });
 
       expect(result).toHaveLength(1);
@@ -212,6 +225,28 @@ describe('computeGmailFullSyncListQueries', () => {
       expect(result[0].searchFilter).toContain('-category:social');
       expect(result[0].searchFilter).toContain('-category:forums');
       expect(result[0].searchFilter).toContain('-category:updates');
+    });
+  });
+
+  describe('group emails included', () => {
+    it('lists Forums mail and keeps the other category exclusions', () => {
+      for (const messageFolderImportPolicy of [
+        MessageFolderImportPolicy.ALL_FOLDERS,
+        MessageFolderImportPolicy.SELECTED_FOLDERS,
+      ]) {
+        const [{ searchFilter }] = computeGmailFullSyncListQueries({
+          messageFolders: [
+            { externalId: 'INBOX', isSynced: true },
+            { externalId: 'SENT', isSynced: false },
+          ],
+          messageFolderImportPolicy,
+          excludeGroupEmails: false,
+        });
+
+        expect(searchFilter).not.toContain('-category:forums');
+        expect(searchFilter).toContain('-category:promotions');
+        expect(searchFilter).toContain('-label:spam');
+      }
     });
   });
 });

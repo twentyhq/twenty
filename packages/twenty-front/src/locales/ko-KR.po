@@ -2861,7 +2861,7 @@ msgstr "전화번호 추가"
 #. js-lingui-id: LrQp6h
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 msgid "Add price"
-msgstr ""
+msgstr "가격 추가"
 
 #. js-lingui-id: Cw27zP
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowEditActionClassify.tsx
@@ -4541,7 +4541,7 @@ msgstr "응용 프로그램 로그"
 #. js-lingui-id: z7ZvZI
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Application pricing settings"
-msgstr ""
+msgstr "애플리케이션 가격 설정"
 
 #. js-lingui-id: Ko+Gd2
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationDetail.tsx
@@ -5700,7 +5700,7 @@ msgstr "월별 청구"
 #. js-lingui-id: LvsN4a
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 msgid "Billed per"
-msgstr ""
+msgstr "청구 기준"
 
 #. js-lingui-id: R+w/Va
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingContent.tsx
@@ -8371,7 +8371,7 @@ msgstr "연결됨"
 #. js-lingui-id: o+a0y2
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 msgid "Connected account"
-msgstr ""
+msgstr "연결된 계정"
 
 #. js-lingui-id: YGP/lN
 #: src/modules/settings/profile/connected-apps/components/SettingsProfileConnectedAppsSection.tsx
@@ -13392,7 +13392,7 @@ msgstr ""
 #. js-lingui-id: G+FtVP
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 msgid "Error updating prices"
-msgstr ""
+msgstr "가격을 업데이트하는 중 오류가 발생했습니다"
 
 #. js-lingui-id: fQYyhK
 #: src/pages/settings/applications/tabs/SettingsApplicationRegistrationOAuthTab.tsx
@@ -17617,7 +17617,7 @@ msgstr "잘못된 이중 인증 정보입니다."
 #. js-lingui-id: 5zbbOn
 #: src/modules/settings/applications/validation-schemas/applicationRegistrationPricingFormSchema.ts
 msgid "Invalid amount"
-msgstr ""
+msgstr "잘못된 금액"
 
 #. js-lingui-id: 9TgH9p
 #: src/modules/settings/security/components/SettingsSecurityAuthBypassOptionsList.tsx
@@ -18846,7 +18846,7 @@ msgstr "뷰어가 변경할 수 있는 필터를 대시보드에 추가할 수 �
 #. js-lingui-id: o0fNx6
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let developers set the prices of their applications in the registration settings instead of the manifest."
-msgstr ""
+msgstr "개발자가 매니페스트 대신 등록 설정에서 애플리케이션의 가격을 설정할 수 있도록 합니다."
 
 #. js-lingui-id: aTNzjg
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectOpenRecordInPicker.tsx
@@ -20639,7 +20639,7 @@ msgstr "매월 {startDayOfMonth}일"
 #. js-lingui-id: x1QJS3
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 msgid "Monthly prices for new installations. Existing installations keep the price they accepted."
-msgstr ""
+msgstr "신규 설치에 대한 월별 가격입니다. 기존 설치는 동의한 가격을 유지합니다."
 
 #. js-lingui-id: 2B6Rrd
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringBillingSection.tsx
@@ -24611,7 +24611,7 @@ msgstr "구성원당"
 #. js-lingui-id: Ko6I56
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 msgid "Per member"
-msgstr ""
+msgstr "구성원당"
 
 #. js-lingui-id: JxgXH1
 #: src/modules/settings/billing/components/SettingsBillingApplicationsSection.tsx
@@ -25301,7 +25301,7 @@ msgstr "가격"
 #. js-lingui-id: BxXOEr
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 msgid "Prices updated"
-msgstr ""
+msgstr "가격이 업데이트되었습니다"
 
 #. js-lingui-id: aHCEmh
 #: src/pages/settings/admin-panel/SettingsAdminNewAiModel.tsx
@@ -26794,7 +26794,7 @@ msgstr "권한 제거"
 #. js-lingui-id: OyIryn
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 msgid "Remove price"
-msgstr ""
+msgstr "가격 제거"
 
 #. js-lingui-id: bKJVLZ
 #: src/pages/settings/admin-panel/SettingsAdminAiProviderDetail.tsx
