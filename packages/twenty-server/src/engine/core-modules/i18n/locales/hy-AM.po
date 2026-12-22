@@ -15565,6 +15565,11 @@ msgstr "Այս Կազմակերպության բանալու համար նախա
 msgid "The domain does not match your email domain."
 msgstr "Դոմեյնը չի համապատասխանում ձեր էլ. հասցեի դոմեյնին։"
 
+#. js-lingui-id: NpS448
+#: src/engine/core-modules/application/application-package/utils/assert-tarball-integrity-or-throw.util.ts
+msgid "The downloaded application package does not match its published checksum, so it was not installed."
+msgstr ""
+
 #. js-lingui-id: usKG5/
 #: src/engine/core-modules/tool/tools/email-tool/exceptions/email-tool.exception.ts
 msgid "The email content is invalid."
@@ -16450,6 +16455,11 @@ msgstr "Այս հավելվածը տեղադրված չէ այս աշխատան�
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-application-variable-scope.util.ts
 msgid "This application variable scope is not supported."
 msgstr "Հավելվածի փոփոխականի այս ծավալը չի աջակցվում։"
+
+#. js-lingui-id: HhxejA
+#: src/engine/core-modules/application/application-registration-version/utils/resolve-expected-tarball-integrity-or-throw.util.ts
+msgid "This application version was changed on its registry after it was first seen, so it was not installed."
+msgstr ""
 
 #. js-lingui-id: akCeIt
 #: src/engine/core-modules/billing/billing.exception.ts
