@@ -58,8 +58,15 @@ export const PresetFilter: Story = {
       { ...companyView, presetFilter: ViewPresetFilter.INBOX_OPEN },
     ]);
 
-    await expect(await canvas.findByText('Status')).toBeVisible();
-    await expect(canvas.getByText(': Open')).toBeVisible();
-    await expect(canvas.queryByRole('button')).not.toBeInTheDocument();
+    const presetChip = within(
+      await canvas.findByRole('group', { name: 'Status filter' }),
+    );
+
+    for (const name of ['Status', 'is', 'Open']) {
+      await expect(presetChip.getByRole('button', { name })).toBeDisabled();
+    }
+    await expect(
+      canvas.queryByRole('button', { name: /Remove/ }),
+    ).not.toBeInTheDocument();
   },
 };
