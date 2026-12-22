@@ -39,6 +39,7 @@ export const indexMetadataGraphqlApiExceptionHandler = (error: Error) => {
       case IndexMetadataExceptionCode.DUPLICATE_UNIQUE_INDEX:
         throw new UserInputError(error);
       case IndexMetadataExceptionCode.CANNOT_DELETE_SYSTEM_INDEX:
+      case IndexMetadataExceptionCode.CUSTOM_INDEXES_NOT_ENTITLED:
         throw new ForbiddenError(error);
       case IndexMetadataExceptionCode.CUSTOM_INDEX_LIMIT_REACHED:
         throw new ConflictError(error);

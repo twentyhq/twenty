@@ -5,13 +5,17 @@ import { useCreateOneIndexMetadataItem } from '@/object-metadata/hooks/useCreate
 import { useFilteredObjectMetadataItems } from '@/object-metadata/hooks/useFilteredObjectMetadataItems';
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { SEARCH_VECTOR_FIELD_NAME } from '@/object-record/constants/SearchVectorFieldName';
+import { useBillingEntitlementPlanLabel } from '@/settings/billing/hooks/useBillingEntitlementPlanLabel';
 import { SaveAndCancelButtons } from '@/settings/components/SaveAndCancelButtons/SaveAndCancelButtons';
+import { SettingsEnterpriseFeatureGateCard } from '@/settings/components/SettingsEnterpriseFeatureGateCard';
 import { SettingsPageContainer } from '@/settings/components/SettingsPageContainer';
 import { SettingsPageLayout } from '@/settings/components/layout/SettingsPageLayout';
 import { SettingsObjectIndexFieldsForm } from '@/settings/data-model/indexes/forms/components/SettingsObjectIndexFieldsForm';
 import { SettingsObjectIndexOptionsForm } from '@/settings/data-model/indexes/forms/components/SettingsObjectIndexOptionsForm';
 import { SettingsObjectNewIndexFormAi } from '@/settings/data-model/indexes/forms/components/SettingsObjectNewIndexFormAi';
 import { SETTINGS_OBJECT_INDEX_FORM_DEFINITION } from '@/settings/data-model/indexes/forms/constants/SettingsObjectIndexFormDefinition';
+import { useHasCustomIndexesEntitlement } from '@/settings/data-model/indexes/hooks/useHasCustomIndexesEntitlement';
+import { OrganizationAdornment } from '@/settings/enterprise/components/OrganizationAdornment';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -27,7 +31,7 @@ import { Callout, useToast } from 'twenty-ui/components/feedback';
 import { Section } from 'twenty-ui/components/layout';
 import { IconAlertTriangle } from 'twenty-ui/icon';
 import { themeCssVariables } from 'twenty-ui/theme';
-import { IndexType } from '~/generated-metadata/graphql';
+import { BillingEntitlementKey, IndexType } from '~/generated-metadata/graphql';
 import { useNavigateApp } from '~/hooks/useNavigateApp';
 import { useNavigateSettings } from '~/hooks/useNavigateSettings';
 import {
@@ -92,6 +96,10 @@ export const SettingsObjectNewIndex = () => {
 
   const isDDLLocked = useAtomStateValue(isDDLLockedState);
   const currentWorkspace = useAtomStateValue(currentWorkspaceState);
+  const hasCustomIndexesEntitlement = useHasCustomIndexesEntitlement();
+  const customIndexesPlanLabel = useBillingEntitlementPlanLabel(
+    BillingEntitlementKey.CUSTOM_INDEXES,
+  );
 
   const indexableFields = useMemo(
     () =>
@@ -105,6 +113,54 @@ export const SettingsObjectNewIndex = () => {
     return workspaceSurface.type === 'side-panel' ? (
       <WorkspaceRouteUnavailable />
     ) : null;
+  }
+
+  const breadcrumbLinks = [
+    {
+      children: t`Workspace`,
+      href: getSettingsPath(SettingsPath.General),
+    },
+    {
+      children: t`Objects`,
+      href: getSettingsPath(SettingsPath.Objects),
+    },
+    {
+      children: activeObjectMetadataItem.labelPlural,
+      href: getSettingsPath(SettingsPath.ObjectDetail, {
+        objectNamePlural,
+      }),
+    },
+    {
+      children: t`Indexes`,
+      href: getSettingsPath(SettingsPath.ObjectIndexes, {
+        objectNamePlural,
+      }),
+    },
+    { children: t`New Index` },
+  ];
+
+  if (!hasCustomIndexesEntitlement) {
+    return (
+      <SettingsPageLayout title={t`New Index`} links={breadcrumbLinks}>
+        <SettingsPageContainer>
+          <Section.Root>
+            <Section.Header
+              title={t`Indexes`}
+              description={t`Speed up reads on the fields you filter or sort by most`}
+              actions={
+                <OrganizationAdornment
+                  entitlementKey={BillingEntitlementKey.CUSTOM_INDEXES}
+                />
+              }
+            />
+            <SettingsEnterpriseFeatureGateCard
+              entitlementKey={BillingEntitlementKey.CUSTOM_INDEXES}
+              description={t`Upgrade to ${customIndexesPlanLabel} to create indexes.`}
+            />
+          </Section.Root>
+        </SettingsPageContainer>
+      </SettingsPageLayout>
+    );
   }
 
   const customIndexCount = activeObjectMetadataItem.indexMetadatas.filter(
@@ -142,29 +198,7 @@ export const SettingsObjectNewIndex = () => {
     >
       <SettingsPageLayout
         title={t`New Index`}
-        links={[
-          {
-            children: t`Workspace`,
-            href: getSettingsPath(SettingsPath.General),
-          },
-          {
-            children: t`Objects`,
-            href: getSettingsPath(SettingsPath.Objects),
-          },
-          {
-            children: activeObjectMetadataItem.labelPlural,
-            href: getSettingsPath(SettingsPath.ObjectDetail, {
-              objectNamePlural,
-            }),
-          },
-          {
-            children: t`Indexes`,
-            href: getSettingsPath(SettingsPath.ObjectIndexes, {
-              objectNamePlural,
-            }),
-          },
-          { children: t`New Index` },
-        ]}
+        links={breadcrumbLinks}
         actionButton={
           <SaveAndCancelButtons
             isLoading={isSubmitting}

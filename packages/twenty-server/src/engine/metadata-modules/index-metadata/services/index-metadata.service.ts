@@ -8,6 +8,8 @@ import { isDefined } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
 
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
+import { BillingEntitlementKey } from 'src/engine/core-modules/billing/enums/billing-entitlement-key.enum';
+import { BillingSubscriptionService } from 'src/engine/core-modules/billing/services/billing-subscription.service';
 import { isCompositeFieldMetadataType } from 'src/engine/metadata-modules/field-metadata/utils/is-composite-field-metadata-type.util';
 import { isMorphOrRelationFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/utils/is-morph-or-relation-flat-field-metadata.util';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
@@ -32,7 +34,28 @@ export class IndexMetadataService {
     private readonly flatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
     private readonly workspaceMigrationValidateBuildAndRunService: WorkspaceMigrationValidateBuildAndRunService,
     private readonly applicationService: ApplicationService,
+    private readonly billingSubscriptionService: BillingSubscriptionService,
   ) {}
+
+  private async assertHasCustomIndexesEntitlementOrThrow(
+    workspaceId: string,
+  ): Promise<void> {
+    const hasCustomIndexesEntitlement =
+      await this.billingSubscriptionService.getWorkspaceEntitlementValue(
+        workspaceId,
+        BillingEntitlementKey.CUSTOM_INDEXES,
+      );
+
+    if (!hasCustomIndexesEntitlement) {
+      throw new IndexMetadataException(
+        'Custom indexes are not included in the workspace plan',
+        IndexMetadataExceptionCode.CUSTOM_INDEXES_NOT_ENTITLED,
+        {
+          userFriendlyMessage: msg`Creating indexes requires the Enterprise plan.`,
+        },
+      );
+    }
+  }
 
   async createOne({
     createIndexInput,
@@ -41,6 +64,8 @@ export class IndexMetadataService {
     createIndexInput: CreateIndexInput;
     workspaceId: string;
   }): Promise<FlatIndexMetadata> {
+    await this.assertHasCustomIndexesEntitlementOrThrow(workspaceId);
+
     const { fields: fieldInputs } = createIndexInput;
 
     if (fieldInputs.length === 0) {
