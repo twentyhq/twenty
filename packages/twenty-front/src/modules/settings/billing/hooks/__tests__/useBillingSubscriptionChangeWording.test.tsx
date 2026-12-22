@@ -121,7 +121,7 @@ describe('useBillingSubscriptionChangeWording', () => {
     ).toEqual({
       title: 'Switch to the new Organization plan?',
       subtitle:
-        'Your plan switches to the new Organization plan on Feb 3, 2027, at the end of your current billing period. From Feb 3, 2027, you will be charged $19 per user per month, billed annually. Not included in the new Organization plan: SSO, Index management, Audit logs, Priority support.',
+        'Your plan switches to the new Organization plan on Feb 3, 2027, at the end of your current billing period. From Feb 3, 2027, you will be charged $19 per user per month, billed annually. Not included in the new Organization plan: SSO, Index management, Audit logs, Priority support. Log retention drops to 2 hours and older logs are deleted.',
     });
   });
 
@@ -138,7 +138,7 @@ describe('useBillingSubscriptionChangeWording', () => {
     ).toEqual({
       title: 'Switch to the new Organization plan?',
       subtitle:
-        'Your plan moves to the new Organization plan immediately and your trial continues. When your trial ends, you will be charged $19 per user per month, billed annually. Not included in the new Organization plan: SSO, Index management, Audit logs, Priority support.',
+        'Your plan moves to the new Organization plan immediately and your trial continues. When your trial ends, you will be charged $19 per user per month, billed annually. Not included in the new Organization plan: SSO, Index management, Audit logs, Priority support. Log retention drops to 2 hours and older logs are deleted.',
     });
   });
 
@@ -154,6 +154,21 @@ describe('useBillingSubscriptionChangeWording', () => {
       }).subtitle,
     ).toBe(
       'This cancels the scheduled switch to the new Organization plan on Feb 3, 2027. You stay on your current Organization plan. You are charged $39 per user per month, billed annually.',
+    );
+  });
+
+  it('should tell the two plans apart when canceling an interval switch keeps that downgrade', () => {
+    mockUseNextPlan.mockReturnValue({
+      nextPlan: { planKey: BillingPlanKey.ORGANIZATION_V3 },
+    });
+
+    expect(
+      getWording({
+        change: { type: 'CANCEL_INTERVAL_SWITCH' },
+        currentPlanKey: BillingPlanKey.ORGANIZATION_V2,
+      }).subtitle,
+    ).toContain(
+      'Your scheduled switch to the new Organization plan on Feb 3, 2027 is kept.',
     );
   });
 

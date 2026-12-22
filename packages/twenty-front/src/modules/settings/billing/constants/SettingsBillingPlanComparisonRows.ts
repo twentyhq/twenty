@@ -1,5 +1,6 @@
 import { msg } from '@lingui/core/macro';
 
+import { SETTINGS_BILLING_LOG_RETENTION_COMPARISON_ROW } from '@/settings/billing/constants/SettingsBillingLogRetentionComparisonRow';
 import { SETTINGS_BILLING_PERSONAL_AI_USAGE_COMPARISON_ROW } from '@/settings/billing/constants/SettingsBillingPersonalAiUsageComparisonRow';
 import { SETTINGS_BILLING_THREE_PLAN_PACKAGING_PLAN_KEYS } from '@/settings/billing/constants/SettingsBillingThreePlanPackagingPlanKeys';
 import { type SettingsBillingPlanComparisonRow } from '@/settings/billing/types/SettingsBillingPlanComparison';
@@ -513,27 +514,7 @@ export const SETTINGS_BILLING_PLAN_COMPARISON_ROWS = [
     },
     type: 'feature',
   },
-  {
-    featureLabel: msg`Log retention`,
-    plans: {
-      [BillingPlanKey.ENTERPRISE]: {
-        kind: 'text',
-        text: msg`Custom, up to 3 years`,
-      },
-      [BillingPlanKey.ENTERPRISE_V2]: {
-        kind: 'text',
-        text: msg`Custom, up to 3 years`,
-      },
-      [BillingPlanKey.ORGANIZATION_V2]: {
-        kind: 'text',
-        text: msg`Custom, up to 3 years`,
-      },
-      [BillingPlanKey.ORGANIZATION_V3]: { kind: 'text', text: msg`2 hours` },
-      [BillingPlanKey.PRO]: { kind: 'text', text: msg`2 hours` },
-      [BillingPlanKey.PRO_V2]: { kind: 'text', text: msg`2 hours` },
-    },
-    type: 'feature',
-  },
+  SETTINGS_BILLING_LOG_RETENTION_COMPARISON_ROW,
   {
     featureLabel: msg`Environments`,
     plans: {
