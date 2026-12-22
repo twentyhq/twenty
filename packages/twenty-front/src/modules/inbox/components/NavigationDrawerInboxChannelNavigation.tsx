@@ -41,8 +41,7 @@ export const NavigationDrawerInboxChannelNavigation = ({
     : InboxAttentionLevel.NONE;
   const hasChannelAttention =
     channelAttentionLevel !== InboxAttentionLevel.NONE;
-  const openChannelInbox = () =>
-    void navigateToDefaultInboxView({ channelId: channel.id });
+  const openChannelInbox = () => void navigateToDefaultInboxView(channel.id);
 
   return (
     <>

@@ -97,7 +97,7 @@ export const NavigationDrawerInboxChannelsSection = ({
     const channelId = await createInboxChannel(trimmedName);
 
     if (isDefined(channelId)) {
-      await navigateToDefaultInboxView({ channelId });
+      await navigateToDefaultInboxView(channelId);
     }
   };
 

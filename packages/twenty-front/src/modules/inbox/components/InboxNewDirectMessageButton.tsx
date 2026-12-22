@@ -4,9 +4,15 @@ import { IconPlus } from 'twenty-ui/icon';
 
 import { useSwitchToNewAiChat } from '@/ai-chat/composer/hooks/useSwitchToNewAiChat';
 
-export const InboxNewDirectMessageButton = () => {
+type InboxNewDirectMessageButtonProps = {
+  shouldOpenInFullPage: boolean;
+};
+
+export const InboxNewDirectMessageButton = ({
+  shouldOpenInFullPage,
+}: InboxNewDirectMessageButtonProps) => {
   const { t } = useLingui();
-  const { switchToNewAiChat } = useSwitchToNewAiChat();
+  const { switchToNewAiChat } = useSwitchToNewAiChat({ shouldOpenInFullPage });
 
   return (
     <LightIconButton

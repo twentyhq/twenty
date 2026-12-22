@@ -136,12 +136,6 @@ jest.mock('@/inbox/components/InboxThreadListFetchMoreTrigger', () => ({
   InboxThreadListFetchMoreTrigger: () => null,
 }));
 
-jest.mock('@/inbox/hooks/useNavigateToDefaultInboxView', () => ({
-  useNavigateToDefaultInboxView: () => ({
-    navigateToDefaultInboxView: jest.fn(),
-  }),
-}));
-
 jest.mock('@/inbox/hooks/useLoadInboxThreadList', () => ({
   useLoadInboxThreadList: () => ({
     loadInboxThreadList: jest.fn(),

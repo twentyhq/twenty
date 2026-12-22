@@ -71,7 +71,7 @@ export const useOpenAiChatFromPicker = () => {
 
       handleThreadClick(thread);
 
-      if (isAiModePath(pathname)) {
+      if (isAiModePath(pathname) && isPickerStillOpen()) {
         void closeSidePanelMenu();
       }
     } catch (error) {

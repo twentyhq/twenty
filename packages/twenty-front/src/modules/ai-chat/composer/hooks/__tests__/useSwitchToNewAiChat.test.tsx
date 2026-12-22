@@ -86,7 +86,7 @@ describe('useSwitchToNewAiChat', () => {
     expect(isComposerFocused).toBe(false);
     expect(mockOpenAiChatThread).toHaveBeenCalledWith({
       threadId: NEW_THREAD_ID,
-      shouldOpenInFullPage: true,
+      shouldOpenInFullPage: false,
     });
   });
 
@@ -104,10 +104,6 @@ describe('useSwitchToNewAiChat', () => {
     });
     expect(isRecipientFieldFocused).toBe(false);
     expect(isComposerFocused).toBe(true);
-    expect(mockOpenAiChatThread).toHaveBeenCalledWith({
-      threadId: NEW_THREAD_ID,
-      shouldOpenInFullPage: true,
-    });
   });
 
   it('keeps the current recipients when no direct message is requested', () => {
@@ -121,10 +117,6 @@ describe('useSwitchToNewAiChat', () => {
     });
     expect(isRecipientFieldFocused).toBe(false);
     expect(isComposerFocused).toBe(true);
-    expect(mockOpenAiChatThread).toHaveBeenCalledWith({
-      threadId: NEW_THREAD_ID,
-      shouldOpenInFullPage: false,
-    });
   });
 
   it('addresses the assistant again when the current draft is a direct message', () => {

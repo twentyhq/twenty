@@ -1,13 +1,13 @@
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
 
+import { useSelectAiChatThread } from '@/ai-chat/hooks/useSelectAiChatThread';
 import { newAiChatThreadIdState } from '@/ai-chat/states/newAiChatThreadIdState';
 import { getCurrentAiChatPageThreadId } from '@/ai-chat/utils/getCurrentAiChatPageThreadId';
 
-export const useSelectAiChatThreadFromNewChat = (
-  selectThread: (threadId: string) => void,
-) => {
+export const useSelectAiChatThreadFromNewChat = () => {
   const store = useStore();
+  const { selectAiChatThread } = useSelectAiChatThread();
 
   const selectAiChatThreadFromNewChat = useCallback(
     (threadId: string) => {
@@ -16,10 +16,10 @@ export const useSelectAiChatThreadFromNewChat = (
         store.get(newAiChatThreadIdState.atom);
 
       if (isPageStillOnNewChat) {
-        selectThread(threadId);
+        selectAiChatThread(threadId);
       }
     },
-    [store, selectThread],
+    [store, selectAiChatThread],
   );
 
   return { selectAiChatThreadFromNewChat };

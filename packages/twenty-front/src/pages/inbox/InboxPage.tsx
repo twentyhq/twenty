@@ -39,7 +39,7 @@ import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomState
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { FeatureFlagKey } from '~/generated-metadata/graphql';
 import { useNavigateToInboxThread } from '@/inbox/hooks/useNavigateToInboxThread';
-import { InboxNewThreadPageContent } from '@/inbox/components/InboxNewThreadPageContent';
+import { AiChatNewThreadPageContent } from '@/ai-chat/instance/components/AiChatNewThreadPageContent';
 import { InboxThreadPageContent } from '@/inbox/components/InboxThreadPageContent';
 import { InboxNewThreadListToggle } from '@/inbox/components/InboxNewThreadListToggle';
 
@@ -190,7 +190,7 @@ const InboxPageContent = () => {
           {(isNewThreadShown || isThreadShown) && (
             <InboxConversationPane isSplitView={isSplitLayout}>
               {isNewThreadShown && (
-                <InboxNewThreadPageContent
+                <AiChatNewThreadPageContent
                   headerIcon={<InboxNewThreadListToggle />}
                   showInformationBanner={!isSplitView}
                   headerActions={isMobile ? backToInboxButton : undefined}

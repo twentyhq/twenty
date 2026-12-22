@@ -1,5 +1,4 @@
 import { useStore } from 'jotai';
-import { isDefined } from 'twenty-shared/utils';
 
 import { useOpenAiChatThread } from '@/ai-chat/hooks/useOpenAiChatThread';
 import { getSwitchedAiChatNewThreadRecipients } from '@/ai-chat/composer/utils/getSwitchedAiChatNewThreadRecipients';
@@ -15,7 +14,7 @@ type UseSwitchToNewAiChatParams = {
 };
 
 export const useSwitchToNewAiChat = ({
-  shouldOpenInFullPage: shouldOpenChatInFullPage = false,
+  shouldOpenInFullPage = false,
 }: UseSwitchToNewAiChatParams = {}) => {
   const store = useStore();
   const { openAiChatThread } = useOpenAiChatThread();
@@ -28,8 +27,6 @@ export const useSwitchToNewAiChat = ({
     directMessageWorkspaceMemberIds?: string[];
   } = {}) => {
     const newAiChatThreadId = store.get(newAiChatThreadIdState.atom);
-    const shouldOpenInFullPage =
-      shouldOpenChatInFullPage || isDefined(directMessageWorkspaceMemberIds);
     const isShownInPage =
       shouldOpenInFullPage || isAiModePath(window.location.pathname);
     const newThreadRecipients = getSwitchedAiChatNewThreadRecipients({

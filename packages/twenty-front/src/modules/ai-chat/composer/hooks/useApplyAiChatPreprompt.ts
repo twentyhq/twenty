@@ -3,7 +3,6 @@ import { WorkspaceActivationStatus } from 'twenty-shared/workspace';
 
 import { useSendAiChatMessage } from '@/ai-chat/composer/hooks/useSendAiChatMessage';
 import { writeAiChatPromptDraft } from '@/ai-chat/composer/utils/writeAiChatPromptDraft';
-import { useSelectAiChatThread } from '@/ai-chat/hooks/useSelectAiChatThread';
 import { useSelectAiChatThreadFromNewChat } from '@/ai-chat/hooks/useSelectAiChatThreadFromNewChat';
 import { aiChatThreadReplyIsSendingFamilyState } from '@/ai-chat/states/reply/aiChatThreadReplyIsSendingFamilyState';
 import { aiChatComposerShouldFocusFamilyState } from '@/ai-chat/states/composer/aiChatComposerShouldFocusFamilyState';
@@ -13,9 +12,7 @@ import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 export const useApplyAiChatPreprompt = () => {
   const store = useStore();
   const { sendAiChatMessage } = useSendAiChatMessage();
-  const { selectAiChatThread } = useSelectAiChatThread();
-  const { selectAiChatThreadFromNewChat } =
-    useSelectAiChatThreadFromNewChat(selectAiChatThread);
+  const { selectAiChatThreadFromNewChat } = useSelectAiChatThreadFromNewChat();
 
   const applyAiChatPreprompt = async ({
     threadId,

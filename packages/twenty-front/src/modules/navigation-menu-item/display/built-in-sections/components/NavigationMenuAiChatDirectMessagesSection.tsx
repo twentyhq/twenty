@@ -18,6 +18,7 @@ import { getVisibleInboxDirectMessageSuggestedMembers } from '@/inbox/utils/getV
 import { NavigationMenuSectionSeeMore } from '@/navigation-menu-item/display/sections/components/NavigationMenuSectionSeeMore';
 import { StyledNavigationMenuSectionHiddenItems } from '@/navigation-menu-item/display/sections/components/StyledNavigationMenuSectionHiddenItems';
 import { getNavigationSectionVisibleItems } from '@/navigation-menu-item/display/utils/getNavigationSectionVisibleItems';
+import { useSidePanelAiChatThreadId } from '@/side-panel/hooks/useSidePanelAiChatThreadId';
 import { FetchMoreTrigger } from '@/ui/utilities/scroll/components/FetchMoreTrigger';
 import { CollapsibleNavigationDrawerSection } from '@/ui/navigation/navigation-drawer/components/CollapsibleNavigationDrawerSection';
 
@@ -35,7 +36,9 @@ export const NavigationMenuAiChatDirectMessagesSection = ({
     directMessages: directMessageAttentions,
     getDirectMessageAttentionLevel,
   } = useInboxAttention();
-  const currentThreadId = useAiChatPageThreadId();
+  const sidePanelThreadId = useSidePanelAiChatThreadId();
+  const pageThreadId = useAiChatPageThreadId();
+  const currentThreadId = sidePanelThreadId ?? pageThreadId;
   const { handleDirectMessageClick } = useInboxThreadClick();
   const {
     directMessages,
@@ -100,7 +103,11 @@ export const NavigationMenuAiChatDirectMessagesSection = ({
           )}
         />
       }
-      rightIcon={headerAction ?? <InboxNewDirectMessageButton />}
+      rightIcon={
+        headerAction ?? (
+          <InboxNewDirectMessageButton shouldOpenInFullPage={false} />
+        )
+      }
       alwaysShowRightIcon={isDefined(headerAction)}
     >
       {visibleDirectMessages.map(renderDirectMessage)}
