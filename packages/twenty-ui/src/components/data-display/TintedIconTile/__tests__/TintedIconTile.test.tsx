@@ -2,6 +2,8 @@ import { runComponentConformance } from '@test-utilities/conformance/runComponen
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
+import { themeCssVariables } from '@ui/theme';
+
 import { TintedIconTile } from '../TintedIconTile';
 
 runComponentConformance({
@@ -32,11 +34,27 @@ describe('TintedIconTile content', () => {
     expect(screen.queryByRole('img', { name: 'Internal artwork' })).toBeNull();
   });
 
+  it('takes the icon shade from iconColor and the background shade from backgroundColor', () => {
+    render(
+      <TintedIconTile
+        icon={<svg />}
+        backgroundColor="blue"
+        iconColor="red"
+        data-testid="tile"
+      />,
+    );
+
+    const tile = screen.getByTestId('tile');
+
+    expect(tile.style.color).toBe(themeCssVariables.color.red10);
+    expect(tile.style.backgroundColor).toBe(themeCssVariables.color.blue4);
+  });
+
   it('allows styles to override palette defaults and tile geometry', () => {
     render(
       <TintedIconTile
         icon={<svg width="20" height="20" />}
-        color="blue"
+        backgroundColor="blue"
         data-testid="tile"
         style={{
           width: 32,

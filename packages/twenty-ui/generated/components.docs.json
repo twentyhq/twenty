@@ -15519,6 +15519,13 @@
     "slug": "components/data-display/tinted-icon-tile",
     "props": [
       {
+        "name": "backgroundColor",
+        "type": "string | null",
+        "required": false,
+        "defaultValue": "gray",
+        "description": "Theme palette name used to derive the tile background shade. Invalid names use the default theme color."
+      },
+      {
         "name": "className",
         "type": "string",
         "required": false,
@@ -15526,18 +15533,18 @@
         "description": "CSS class applied to the tile root."
       },
       {
-        "name": "color",
-        "type": "string | null",
-        "required": false,
-        "defaultValue": "gray",
-        "description": "Theme palette name used to derive the background and foreground shades. Invalid names use the default theme color."
-      },
-      {
         "name": "icon",
         "type": "ReactNode",
         "required": true,
         "defaultValue": null,
         "description": "Decorative icon content. The caller controls its dimensions and stroke."
+      },
+      {
+        "name": "iconColor",
+        "type": "string | null",
+        "required": false,
+        "defaultValue": null,
+        "description": "Theme palette name used to derive the icon shade. Defaults to backgroundColor."
       },
       {
         "name": "render",

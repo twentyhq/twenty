@@ -12,7 +12,10 @@ const meta = {
   component: TintedIconTile,
   decorators: [ComponentDecorator],
   parameters: { a11y: A11Y_DEFER_COLOR_CONTRAST },
-  args: { icon: <IconBuildingSkyscraper size={16} />, color: 'blue' },
+  args: {
+    icon: <IconBuildingSkyscraper size={16} />,
+    backgroundColor: 'blue',
+  },
 } satisfies Meta<typeof TintedIconTile>;
 
 export default meta;
@@ -26,6 +29,41 @@ export const Display: Story = {
       <Text>Companies</Text>
     </Text>
   ),
+};
+
+const ICON_AND_BACKGROUND_COLOR_PAIRS = [
+  { iconColor: 'red', backgroundColor: 'blue', label: 'Red on blue' },
+  { iconColor: 'blue', backgroundColor: 'amber', label: 'Blue on amber' },
+  { iconColor: 'gray', backgroundColor: 'purple', label: 'Gray on purple' },
+  { iconColor: 'green', backgroundColor: 'green', label: 'Green on green' },
+  { iconColor: 'yellow', backgroundColor: 'orange', label: 'Yellow on orange' },
+];
+
+export const IconColor: Story = {
+  render: (args) => (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+      {ICON_AND_BACKGROUND_COLOR_PAIRS.map(
+        ({ iconColor, backgroundColor, label }) => (
+          <Text
+            key={label}
+            style={{ display: 'flex', alignItems: 'center', gap: 12 }}
+          >
+            <TintedIconTile
+              {...args}
+              backgroundColor={backgroundColor}
+              iconColor={iconColor}
+            />
+            <Text>{label}</Text>
+          </Text>
+        ),
+      )}
+    </div>
+  ),
+};
+
+export const IconColorDark: Story = {
+  ...IconColor,
+  globals: { colorScheme: 'dark' },
 };
 
 export const Geometry: Story = {

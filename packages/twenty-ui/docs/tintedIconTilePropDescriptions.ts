@@ -4,8 +4,10 @@ import { type TintedIconTile } from '../src/components/data-display/TintedIconTi
 
 export const TINTED_ICON_TILE_PROP_DESCRIPTIONS = {
   icon: 'Decorative icon content. The caller controls its dimensions and stroke.',
-  color:
-    'Theme palette name used to derive the background and foreground shades. Invalid names use the default theme color.',
+  backgroundColor:
+    'Theme palette name used to derive the tile background shade. Invalid names use the default theme color.',
+  iconColor:
+    'Theme palette name used to derive the icon shade. Defaults to backgroundColor.',
   className: 'CSS class applied to the tile root.',
   style: 'Inline styles override tile geometry and palette defaults.',
   render:
