@@ -144,6 +144,8 @@ await chargeCredits({
 
 <Warning>
   Operation amounts are being rolled out and are off by default: until they are enabled for the workspace that owns your app, send `creditsUsedMicro` with every charge.
+
+  A charge sent without `creditsUsedMicro` is not billed when no amount applies: the server rejects it, and `chargeCredits` logs the rejection without throwing. That is the case while amounts are not enabled, in a workspace that has not copied the amount yet, and on a server older than Twenty 2.75. Declare `"engines": { "twenty": ">=2.75.0" }` in `package.json` before you remove `creditsUsedMicro`.
 </Warning>
 
 Instead of sending an amount with each charge, you can set one per operation and charge by name alone:
