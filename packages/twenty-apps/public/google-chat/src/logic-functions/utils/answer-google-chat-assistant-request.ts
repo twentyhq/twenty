@@ -91,6 +91,7 @@ export const answerGoogleChatAssistantRequest = async ({
     const responseText = await runGoogleChatAssistantAgentOrThrow({
       requestId,
       requestText,
+      importedAttachments: { attachments: [], refusedFiles: [] },
       history,
       workspaceMemberId,
       workspaceBaseUrl,
