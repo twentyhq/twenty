@@ -24,6 +24,7 @@ import { useApolloAdminClient } from '@/settings/admin-panel/apollo/hooks/useApo
 import { billingState } from '@/client-config/states/billingState';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
+import { SettingsApplicationRegistrationOperationAmountsSection } from '~/pages/settings/applications/components/SettingsApplicationRegistrationOperationAmountsSection';
 import { SettingsApplicationRegistrationPricingSection } from '~/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection';
 
 type ConfigVariable = {
@@ -179,10 +180,16 @@ export const SettingsApplicationRegistrationConfigTab = ({
         </Section.Root>
       )}
       {isRegistrationPricingEnabled && isBillingEnabled && !isAdminView && (
-        <SettingsApplicationRegistrationPricingSection
-          applicationRegistrationId={applicationRegistrationId}
-          billingPrices={registration.billingPrices ?? []}
-        />
+        <>
+          <SettingsApplicationRegistrationOperationAmountsSection
+            applicationRegistrationId={applicationRegistrationId}
+            billingOperationAmounts={registration.billingOperationAmounts ?? []}
+          />
+          <SettingsApplicationRegistrationPricingSection
+            applicationRegistrationId={applicationRegistrationId}
+            billingPrices={registration.billingPrices ?? []}
+          />
+        </>
       )}
     </>
   );
