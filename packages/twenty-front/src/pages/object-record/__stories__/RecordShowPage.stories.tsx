@@ -1,7 +1,7 @@
 import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { HttpResponse, graphql } from 'msw';
 import { useEffect } from 'react';
-import { expect, within } from 'storybook/test';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import { getRecordFromRecordNode } from '@/object-record/cache/utils/getRecordFromRecordNode';
 import { useUpdateMetadataStoreDraft } from '@/metadata-store/hooks/useUpdateMetadataStoreDraft';
@@ -10,6 +10,7 @@ import { newRecordTitleCellToOpenState } from '@/object-record/record-title-cell
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import {
+  FieldMetadataType,
   PageLayoutTabLayoutMode,
   PageLayoutType,
   WidgetConfigurationType,
@@ -24,6 +25,7 @@ import { graphqlMocks } from '~/testing/graphqlMocks';
 import { mockedPersonRecords } from '~/testing/mock-data/generated/data/people/mock-people-data';
 import { mockedWorkspaceMemberData } from '~/testing/mock-data/users';
 import { generateMockRecordConnection } from '~/testing/utils/generateMockRecordConnection';
+import { getMockFieldMetadataItemOrThrow } from '~/testing/utils/getMockFieldMetadataItemOrThrow';
 import { getMockObjectMetadataItemOrThrow } from '~/testing/utils/getMockObjectMetadataItemOrThrow';
 
 import { RecordShowPage } from '~/pages/object-record/RecordShowPage';
@@ -117,6 +119,67 @@ const SeedPersonPageLayoutEffect = () => {
   return null;
 };
 
+const PERSON_ICON_FIELD_METADATA_ID = '20202020-6e1b-4c0d-9a51-3f7d2c8b9e10';
+
+const personIconFieldMetadataItem = {
+  ...getMockFieldMetadataItemOrThrow({
+    objectMetadataItem: personObjectMetadataItem,
+    fieldName: 'jobTitle',
+  }),
+  id: PERSON_ICON_FIELD_METADATA_ID,
+  universalIdentifier: PERSON_ICON_FIELD_METADATA_ID,
+  objectMetadataId: personObjectMetadataItem.id,
+  type: FieldMetadataType.ICON,
+  name: 'icon',
+  label: 'Icon',
+  icon: 'IconIcons',
+};
+
+const {
+  fields: _fields,
+  readableFields: _readableFields,
+  updatableFields: _updatableFields,
+  indexMetadatas: _indexMetadatas,
+  ...personFlatObjectMetadataItem
+} = personObjectMetadataItem;
+
+const EMPTY_PERSON_ICON = {
+  __typename: 'Icon' as const,
+  name: null,
+  color: null,
+  backgroundColor: null,
+};
+
+const updatePersonIcon = fn();
+
+const SeedPersonIconImageIdentifierEffect = () => {
+  const { addToDraft, applyChanges } = useUpdateMetadataStoreDraft();
+  const isMinimalMetadataReady = useAtomStateValue(isMinimalMetadataReadyState);
+
+  useEffect(() => {
+    if (!isMinimalMetadataReady) {
+      return;
+    }
+
+    addToDraft({
+      key: 'fieldMetadataItems',
+      items: [personIconFieldMetadataItem],
+    });
+    addToDraft({
+      key: 'objectMetadataItems',
+      items: [
+        {
+          ...personFlatObjectMetadataItem,
+          imageIdentifierFieldMetadataId: PERSON_ICON_FIELD_METADATA_ID,
+        },
+      ],
+    });
+    applyChanges();
+  }, [isMinimalMetadataReady, addToDraft, applyChanges]);
+
+  return null;
+};
+
 const meta: Meta<PageDecoratorArgs> = {
   title: 'Pages/ObjectRecord/RecordShowPage',
   component: RecordShowPage,
@@ -203,5 +266,94 @@ export const OpensNewRecordTitle: Story = {
 
     expect(await canvas.findByDisplayValue('Jeffery')).toBeVisible();
     expect(jotaiStore.get(newRecordTitleCellToOpenState.atom)).toBeNull();
+  },
+};
+
+export const PicksIconFromHeaderAvatar: Story = {
+  decorators: [
+    (Story) => (
+      <>
+        <SeedPersonIconImageIdentifierEffect />
+        <Story />
+      </>
+    ),
+  ],
+  parameters: {
+    msw: {
+      handlers: [
+        graphql.query('FindManyPeople', () => {
+          return HttpResponse.json({
+            data: {
+              people: generateMockRecordConnection({
+                objectNameSingular: 'person',
+                records: flatPersonRecords.map((record) => ({
+                  ...record,
+                  icon: EMPTY_PERSON_ICON,
+                })),
+              }),
+            },
+          });
+        }),
+        graphql.query('FindOnePerson', () => {
+          return HttpResponse.json({
+            data: {
+              person: { ...mockedPersonRecords[0], icon: EMPTY_PERSON_ICON },
+            },
+          });
+        }),
+        graphql.mutation('UpdateOnePerson', ({ variables }) => {
+          updatePersonIcon(variables.input.icon);
+
+          return HttpResponse.json({
+            data: {
+              updatePerson: {
+                ...mockedPersonRecords[0],
+                icon: { __typename: 'Icon', ...variables.input.icon },
+              },
+            },
+          });
+        }),
+        graphql.query('FindOneworkspaceMember', () => {
+          return HttpResponse.json({
+            data: {
+              workspaceMember: mockedWorkspaceMemberData,
+            },
+          });
+        }),
+        graphqlMocks.handlers,
+      ],
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+
+    await userEvent.click(
+      await body.findByRole(
+        'button',
+        { name: 'Choose icon' },
+        { timeout: 5000 },
+      ),
+    );
+
+    const dialog = await body.findByRole('dialog', { name: 'Choose icon' });
+
+    await userEvent.type(
+      within(dialog).getByRole('searchbox', { name: 'Search icon' }),
+      'Rocket',
+    );
+    await userEvent.click(
+      await within(dialog).findByRole('option', { name: 'Icon Rocket' }),
+    );
+
+    await waitFor(() =>
+      expect(updatePersonIcon).toHaveBeenCalledWith({
+        name: 'IconRocket',
+        color: null,
+        backgroundColor: null,
+      }),
+    );
+    await waitFor(() =>
+      expect(body.queryByRole('dialog')).not.toBeInTheDocument(),
+    );
   },
 };

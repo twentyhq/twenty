@@ -132,6 +132,34 @@ describe('getRecordImageIdentifier', () => {
     expect(result).toBe(null);
   });
 
+  it('returns null for an ICON image identifier', async () => {
+    const iconField = getFlatFieldMetadataMock({
+      universalIdentifier: 'icon-ui',
+      objectMetadataId: 'pet-id',
+      id: 'icon-id',
+      name: 'icon',
+      type: FieldMetadataType.ICON,
+    });
+    const pet = getFlatObjectMetadataMock({
+      universalIdentifier: 'pet-ui',
+      id: 'pet-id',
+      nameSingular: 'pet',
+      imageIdentifierFieldMetadataId: 'icon-id',
+    });
+
+    const result = await getRecordImageIdentifier({
+      record: {
+        icon: { name: 'IconDog', color: 'blue', backgroundColor: null },
+      },
+      flatObjectMetadata: pet,
+      flatFieldMetadataMaps: buildFieldMaps([iconField]),
+      allowRequestsToTwentyIcons: true,
+      signUrl,
+    });
+
+    expect(result).toBe(null);
+  });
+
   it('prefers the overrides column over the base image identifier', async () => {
     const baseTextField = getFlatFieldMetadataMock({
       universalIdentifier: 'text-ui',

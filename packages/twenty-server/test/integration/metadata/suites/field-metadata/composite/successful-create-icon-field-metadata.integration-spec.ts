@@ -8,6 +8,7 @@ import { FieldMetadataType } from 'twenty-shared/types';
 
 describe('Icon field metadata creation tests suite', () => {
   let createdObjectMetadataId: string;
+  let createdIconFieldMetadataId: string;
 
   beforeAll(async () => {
     const { data } = await createOneObjectMetadata({
@@ -68,6 +69,8 @@ describe('Icon field metadata creation tests suite', () => {
       defaultValue,
     });
 
+    createdIconFieldMetadataId = data.createOneField.id;
+
     const response = await makeGraphqlApiRequest(
       createOneOperationFactory({
         objectMetadataSingularName: 'testIconObject',
@@ -89,5 +92,26 @@ describe('Icon field metadata creation tests suite', () => {
       color: 'blue',
       backgroundColor: null,
     });
+  });
+
+  it('should be accepted as the image identifier of its object', async () => {
+    const { data, errors } = await updateOneObjectMetadata({
+      expectToFail: false,
+      input: {
+        idToUpdate: createdObjectMetadataId,
+        updatePayload: {
+          imageIdentifierFieldMetadataId: createdIconFieldMetadataId,
+        },
+      },
+      gqlFields: `
+        id
+        imageIdentifierFieldMetadataId
+      `,
+    });
+
+    expect(errors).toBeUndefined();
+    expect(data.updateOneObject.imageIdentifierFieldMetadataId).toBe(
+      createdIconFieldMetadataId,
+    );
   });
 });

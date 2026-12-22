@@ -4,6 +4,7 @@ import { getLabelIdentifierFieldMetadataItem } from '@/object-metadata/utils/get
 import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
 import { type ObjectRecordIdentifier } from '@/object-record/types/ObjectRecordIdentifier';
 
+import { getAvatarIcon } from './getAvatarIcon';
 import { getAvatarShape } from './getAvatarShape';
 import { getAvatarUrl } from './getAvatarUrl';
 import { getLabelIdentifierFieldValue } from './getLabelIdentifierFieldValue';
@@ -44,6 +45,11 @@ export const getObjectRecordIdentifier = ({
     allowRequestsToTwentyIcons,
   );
 
+  const avatarIcon = getAvatarIcon({
+    record,
+    imageIdentifierFieldMetadataItem: imageIdentifierFieldMetadata,
+  });
+
   const linkToShowPage = getLinkToShowPage(
     objectMetadataItem.nameSingular,
     record,
@@ -54,6 +60,7 @@ export const getObjectRecordIdentifier = ({
     name: `${labelIdentifierFieldValue}`,
     avatarUrl,
     avatarShape,
+    avatarIcon,
     linkToShowPage,
   };
 };

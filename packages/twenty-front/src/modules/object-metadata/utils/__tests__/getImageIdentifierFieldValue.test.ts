@@ -82,7 +82,7 @@ describe('getImageIdentifierFieldValue', () => {
     });
   });
 
-  it('returns null for unsupported field types (image identifiers are constrained to FILES/LINKS)', () => {
+  it('returns null for field types that do not resolve to an image url', () => {
     expect(
       getImageIdentifierFieldValue(
         buildRecord('https://example.com/avatar.png'),
