@@ -116,13 +116,17 @@ export const compileFormulaExpression = ({
 
   const isStored =
     isFormulaEvaluationWrittenToColumn(evaluation) || isAggregating;
-  const isQueryTimeOnlyPath = (path: string) =>
-    path === EXPRESSION_NOW_VARIABLE_NAME ||
-    fields.some(
-      ({ name, formulaEvaluation }) =>
-        formulaEvaluation === 'QUERY_TIME' &&
-        (path === name || path.startsWith(`${name}.`)),
+  const isQueryTimeOnlyPath = (path: string) => {
+    const [rootSegment] = path.split('.');
+
+    return (
+      path === EXPRESSION_NOW_VARIABLE_NAME ||
+      fields.some(
+        ({ name, formulaEvaluation }) =>
+          name === rootSegment && formulaEvaluation === 'QUERY_TIME',
+      )
     );
+  };
   const unsupportedPath = isStored
     ? paths.find(isQueryTimeOnlyPath)
     : undefined;

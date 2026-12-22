@@ -57,13 +57,15 @@ export const buildFormulaSqlReferenceResolverFromDescriptors = ({
       ? buildRecordColumnValue(relationRecordColumn)?.sql
       : undefined;
 
-    return isDefined(recordIdExpression)
-      ? registerLookup({
-          relationFieldName,
-          recordIdExpression,
-          targetFieldUniversalIdentifier,
-        })
-      : undefined;
+    if (!isDefined(recordIdExpression)) {
+      return undefined;
+    }
+
+    return registerLookup({
+      relationFieldName,
+      recordIdExpression,
+      targetFieldUniversalIdentifier,
+    });
   };
 
   return (path) => {

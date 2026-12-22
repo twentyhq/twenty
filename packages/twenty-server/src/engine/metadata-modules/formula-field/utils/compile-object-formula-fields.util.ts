@@ -69,13 +69,14 @@ const compileObjectFormulaFields = ({
         alias: string;
         fieldUniversalIdentifier?: string;
       }) => {
-        const readFlatFieldMetadata =
-          flatFieldMetadataMaps.byUniversalIdentifier[fieldUniversalIdentifier];
+        const fieldMetadataId =
+          flatFieldMetadataMaps.byUniversalIdentifier[fieldUniversalIdentifier]
+            ?.id;
 
-        if (isDefined(readFlatFieldMetadata)) {
-          dependencyByKey.set(`${alias}.${readFlatFieldMetadata.id}`, {
+        if (isDefined(fieldMetadataId)) {
+          dependencyByKey.set(`${alias}.${fieldMetadataId}`, {
             alias,
-            fieldMetadataId: readFlatFieldMetadata.id,
+            fieldMetadataId,
           });
         }
       };

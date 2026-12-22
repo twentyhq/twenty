@@ -48,11 +48,7 @@ const FIELDS: ExpressionFieldDescriptor[] = [
       toDescriptor({ name: 'dueDate', type: FieldMetadataType.DATE }),
     ],
   },
-  buildCurrentWorkspaceMemberExpressionField({
-    workspaceMemberFields: [
-      toDescriptor({ name: 'userEmail', type: FieldMetadataType.TEXT }),
-    ],
-  }),
+  buildCurrentWorkspaceMemberExpressionField({ workspaceMemberFields: [] }),
 ];
 
 const LINES_FROM_SQL =
@@ -103,11 +99,6 @@ describe('compileFormulaFieldToSql', () => {
       expression:
         'isDefined($currentWorkspaceMember) and supplier == $currentWorkspaceMember',
       sql: '((:computedColumnCurrentWorkspaceMemberId::uuid IS NOT NULL) AND ("record"."supplierId" IS NOT DISTINCT FROM :computedColumnCurrentWorkspaceMemberId::uuid))',
-    },
-    {
-      type: FieldMetadataType.BOOLEAN,
-      expression: 'name == $currentWorkspaceMember.userEmail',
-      sql: '("record"."name" IS NOT DISTINCT FROM "lookup"."userEmail")',
     },
     {
       type: FieldMetadataType.BOOLEAN,

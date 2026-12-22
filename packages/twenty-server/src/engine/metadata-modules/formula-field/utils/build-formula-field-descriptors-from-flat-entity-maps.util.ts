@@ -1,4 +1,3 @@
-import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { type ExpressionFieldDescriptor } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -19,39 +18,21 @@ export const buildFormulaFieldDescriptorsFromFlatEntityMaps = ({
   flatFieldMetadataMaps: FlatEntityMaps<OrmFlatFieldMetadata>;
 }): ExpressionFieldDescriptor[] =>
   buildFormulaFieldDescriptors({
-    flatFieldMetadatas: getFlatFieldsFromFlatObjectMetadata(
-      flatObjectMetadata,
-      flatFieldMetadataMaps,
-    ),
+    flatObjectMetadata,
+    flatObjectMetadataMaps,
     getSettings: ({ settings }) => settings,
-    findRelationTargetFlatFieldMetadatas: ({
+    findFlatFieldMetadatas: (sourceFlatObjectMetadata: FlatObjectMetadata) =>
+      getFlatFieldsFromFlatObjectMetadata(
+        sourceFlatObjectMetadata,
+        flatFieldMetadataMaps,
+      ),
+    findRelationTargetFlatObjectMetadata: ({
       relationTargetObjectMetadataId,
-    }) => {
-      const targetFlatObjectMetadata = isDefined(relationTargetObjectMetadataId)
+    }) =>
+      isDefined(relationTargetObjectMetadataId)
         ? findFlatEntityByIdInFlatEntityMaps({
             flatEntityId: relationTargetObjectMetadataId,
             flatEntityMaps: flatObjectMetadataMaps,
           })
-        : undefined;
-
-      return isDefined(targetFlatObjectMetadata)
-        ? getFlatFieldsFromFlatObjectMetadata(
-            targetFlatObjectMetadata,
-            flatFieldMetadataMaps,
-          )
-        : [];
-    },
-    findWorkspaceMemberFlatFieldMetadatas: () => {
-      const workspaceMemberFlatObjectMetadata =
-        flatObjectMetadataMaps.byUniversalIdentifier[
-          STANDARD_OBJECTS.workspaceMember.universalIdentifier
-        ];
-
-      return isDefined(workspaceMemberFlatObjectMetadata)
-        ? getFlatFieldsFromFlatObjectMetadata(
-            workspaceMemberFlatObjectMetadata,
-            flatFieldMetadataMaps,
-          )
-        : undefined;
-    },
+        : undefined,
   });

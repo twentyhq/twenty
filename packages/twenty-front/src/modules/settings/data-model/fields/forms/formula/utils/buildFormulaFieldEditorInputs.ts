@@ -1,5 +1,4 @@
 import { t } from '@lingui/core/macro';
-import { EXPRESSION_CURRENT_WORKSPACE_MEMBER_FIELD_NAME } from 'twenty-shared/constants';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { type ExpressionFieldDescriptor } from 'twenty-shared/types';
 import {
@@ -90,21 +89,21 @@ export const buildFormulaFieldEditorInputs = ({
     return { fields, editorFields };
   }
 
-  return {
-    fields: [
-      ...fields,
-      buildCurrentWorkspaceMemberExpressionField({
-        workspaceMemberFields: buildValidationRuleFieldDescriptors({
-          objectMetadataItem: workspaceMemberObjectMetadataItem,
-          objectMetadataItems: [],
-        }),
+  const currentWorkspaceMemberField =
+    buildCurrentWorkspaceMemberExpressionField({
+      workspaceMemberFields: buildValidationRuleFieldDescriptors({
+        objectMetadataItem: workspaceMemberObjectMetadataItem,
+        objectMetadataItems: [],
       }),
-    ],
+    });
+
+  return {
+    fields: [...fields, currentWorkspaceMemberField],
     editorFields: [
       ...editorFields,
       ...buildValidationRuleRelationEditorFields({
         relation: {
-          name: EXPRESSION_CURRENT_WORKSPACE_MEMBER_FIELD_NAME,
+          name: currentWorkspaceMemberField.name,
           label: t`Current workspace member`,
         },
         objectMetadataItem: storedObjectMetadataItem,
