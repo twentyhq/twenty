@@ -7,6 +7,7 @@ import {
 } from 'test/integration/metadata/suites/application-registration/utils/insert-application-registration-with-variable.util';
 import { readApplicationRegistrationState } from 'test/integration/metadata/suites/application-registration/utils/read-application-registration-state.util';
 import { rotateApplicationRegistrationClientSecret } from 'test/integration/metadata/suites/application-registration/utils/rotate-application-registration-client-secret.util';
+import { updateApplicationRegistrationBilling } from 'test/integration/metadata/suites/application-registration/utils/update-application-registration-billing.util';
 import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
 import {
   type ApplicationWithResources,
@@ -114,6 +115,22 @@ const mutationTestCases: EachTestingContext<MutationTestContext>[] = [
           update: {
             name: 'Renamed by an application',
             oAuthRedirectUris: ['https://application.example.com/callback'],
+          },
+          token,
+          expectToFail: true,
+        }),
+    },
+  },
+  {
+    title: 'updateApplicationRegistrationBilling',
+    context: {
+      requestTargetRegistration: ({ targetRegistration, token }) =>
+        updateApplicationRegistrationBilling({
+          input: {
+            id: targetRegistration.applicationRegistrationId,
+            billingPrices: [
+              { label: 'Set by an application', amountCents: 100 },
+            ],
           },
           token,
           expectToFail: true,

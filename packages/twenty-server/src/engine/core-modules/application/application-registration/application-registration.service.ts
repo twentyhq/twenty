@@ -12,7 +12,7 @@ import {
   TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER,
   type Manifest,
 } from 'twenty-shared/application';
-import { FileFolder } from 'twenty-shared/types';
+import { FeatureFlagKey, FileFolder } from 'twenty-shared/types';
 import {
   isDefined,
   isNonEmptyArray,
@@ -52,6 +52,7 @@ import {
   ApplicationRegistrationException,
   ApplicationRegistrationExceptionCode,
 } from 'src/engine/core-modules/application/application-registration/application-registration.exception';
+import { type UpdateApplicationRegistrationBillingInput } from 'src/engine/core-modules/application/application-registration/dtos/update-application-registration-billing.input';
 import {
   type AdminUpdateApplicationRegistrationInput,
   type AdminUpdateApplicationRegistrationPayload,
@@ -68,6 +69,7 @@ import {
 import { ApplicationRegistrationSourceType } from 'src/engine/core-modules/application/application-registration/enums/application-registration-source-type.enum';
 import { type ApplicationInstallation } from 'src/engine/core-modules/application/application-registration/types/application-installation.type';
 import { buildRegistrationManifestUpdateFields } from 'src/engine/core-modules/application/application-registration/utils/build-registration-manifest-update-fields.util';
+import { buildApplicationRegistrationBillingPricesOrThrow } from 'src/engine/core-modules/application/application-registration/utils/build-application-registration-billing-prices-or-throw.util';
 import { fromManifestApplicationToRegistrationFields } from 'src/engine/core-modules/application/application-registration/utils/from-manifest-application-to-registration-fields.util';
 import { getApplicationAuthorDisplayName } from 'src/engine/core-modules/application/application-registration/utils/get-application-author-display-name.util';
 import { serializeApplicationRegistrationForBroadcast } from 'src/engine/core-modules/application/application-registration/utils/serialize-application-registration-for-broadcast.util';
@@ -82,6 +84,7 @@ import {
   type UpgradeApplicationsJobData,
 } from 'src/engine/core-modules/application/jobs/upgrade-applications.job-constants';
 import { CacheLockService } from 'src/engine/core-modules/cache-lock/cache-lock.service';
+import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
 import { FileStorageService } from 'src/engine/core-modules/file-storage/services/file-storage.service';
 import { ServerFileStorageService } from 'src/engine/core-modules/file-storage/services/server-file-storage.service';
 import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decorators/message-queue.decorator';
@@ -153,7 +156,17 @@ export class ApplicationRegistrationService {
     private readonly applicationUpgradeQueueService: MessageQueueService,
     private readonly workspaceEventBroadcaster: WorkspaceEventBroadcaster,
     private readonly applicationRegistrationLookupService: ApplicationRegistrationLookupService,
+    private readonly featureFlagService: FeatureFlagService,
   ) {}
+
+  private async isRegistrationPricingEnabled(
+    workspaceId: string,
+  ): Promise<boolean> {
+    return this.featureFlagService.isFeatureEnabled(
+      FeatureFlagKey.IS_APPLICATION_REGISTRATION_PRICING_ENABLED,
+      workspaceId,
+    );
+  }
 
   async broadcastApplicationRegistrationUpdatedById(
     applicationRegistrationId: string,
@@ -557,6 +570,33 @@ export class ApplicationRegistrationService {
     });
   }
 
+  async updateBilling({
+    input: { id, billingPrices: billingPriceInputs },
+    ownerWorkspaceId,
+  }: {
+    input: UpdateApplicationRegistrationBillingInput;
+    ownerWorkspaceId: string;
+  }): Promise<ApplicationRegistrationEntity> {
+    const existingRegistration =
+      await this.applicationRegistrationLookupService.findOneByIdOrThrow({
+        applicationRegistrationId: id,
+        ownerWorkspaceId,
+      });
+
+    await this.applicationRegistrationRepository.update(id, {
+      billingPrices: buildApplicationRegistrationBillingPricesOrThrow({
+        existingBillingPrices: existingRegistration.billingPrices ?? [],
+        billingPriceInputs,
+      }),
+    });
+    await this.invalidateMarketplaceAppsCache();
+
+    return this.applicationRegistrationLookupService.findOneByIdOrThrow({
+      applicationRegistrationId: id,
+      ownerWorkspaceId,
+    });
+  }
+
   async updateGlobal(
     input: AdminUpdateApplicationRegistrationInput,
   ): Promise<ApplicationRegistrationEntity> {
@@ -690,6 +730,12 @@ export class ApplicationRegistrationService {
         const manifestUpdateFields = buildRegistrationManifestUpdateFields({
           manifestApplication: manifest.application,
           existingGalleryImages: existing.galleryImages,
+          shouldKeepRegistrationBillingPrices:
+            isDefined(existing.billingPrices) &&
+            isDefined(existing.ownerWorkspaceId) &&
+            (await this.isRegistrationPricingEnabled(
+              existing.ownerWorkspaceId,
+            )),
         });
 
         // The stored logo file belongs to the previous logo path.

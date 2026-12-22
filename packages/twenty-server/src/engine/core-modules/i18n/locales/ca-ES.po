@@ -3723,7 +3723,7 @@ msgstr "Trieu registres o Jo"
 #: src/modules/workflow/workflow-builder/workflow-validation/utils/get-app-event-trigger-account-issues.util.ts
 #: src/modules/workflow/workflow-tools/utils/__tests__/build-workflow-validation-report.util.spec.ts
 msgid "Choose the account whose events start the workflow"
-msgstr ""
+msgstr "Trieu el compte els esdeveniments del qual inicien el flux de treball"
 
 #. js-lingui-id: 8+4T+u
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -7064,28 +7064,28 @@ msgstr "Propietats actualitzades prohibides per a metadades de camp relacional."
 #. js-lingui-id: oCIRvu
 #: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
 msgid "Form step \"{stepLabel}\" fields must have a defined label, but \"{name}\" has none"
-msgstr ""
+msgstr "Els camps del pas del formulari \"{stepLabel}\" han de tenir una etiqueta definida, però \"{name}\" no en té cap"
 
 #. js-lingui-id: gAEJmc
 #: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
 msgid "Form step \"{stepLabel}\" fields must have unique names, but several are named \"{name}\""
-msgstr ""
+msgstr "Els camps del pas de formulari \"{stepLabel}\" han de tenir noms únics, però diversos s'anomenen \"{name}\""
 
 #. js-lingui-id: zjibvB
 #: src/modules/workflow/workflow-builder/workflow-validation/exceptions/__tests__/workflow-version-validation.exception.spec.ts
 #: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
 msgid "Form step \"{stepLabel}\" must have at least one field"
-msgstr ""
+msgstr "El pas de formulari \"{stepLabel}\" ha de tenir almenys un camp"
 
 #. js-lingui-id: h7AbYc
 #: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
 msgid "Form step \"{stepLabel}\" record fields must have an object, but \"{name}\" has none"
-msgstr ""
+msgstr "Els camps de registre del pas de formulari \"{stepLabel}\" han de tenir un objecte, però \"{name}\" no en té cap"
 
 #. js-lingui-id: 5DQlJv
 #: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
 msgid "Form step \"{stepLabel}\" record fields must use an existing object, but \"{name}\" uses \"{objectName}\""
-msgstr ""
+msgstr "Els camps de registre del pas de formulari \"{stepLabel}\" han d'utilitzar un objecte existent, però \"{name}\" utilitza \"{objectName}\""
 
 #. js-lingui-id: CjVkbV
 #: src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-web-push-notification.util.ts
@@ -7890,6 +7890,11 @@ msgstr "Cara d'avatar no vàlida"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-avatar.util.ts
 msgid "Invalid avatar shape"
 msgstr "Forma de l'avatar no vàlida"
+
+#. js-lingui-id: vENBws
+#: src/engine/core-modules/billing/billing.exception.ts
+msgid "Invalid billing product metadata."
+msgstr ""
 
 #. js-lingui-id: mIrUSZ
 #: src/engine/core-modules/imap-smtp-caldav-connection/services/imap-smtp-caldav-connection.service.ts
@@ -9472,6 +9477,12 @@ msgstr "La funció lògica amb el mateix identificador universal ja existeix"
 msgid "Look at the data I imported and suggest the objects, fields and views I need to run my business. Ask me what I want to track before creating anything."
 msgstr "Mira les dades que he importat i suggereix els objectes, camps i vistes que necessito per gestionar el meu negoci. Pregunta'm què vull fer el seguiment abans de crear res."
 
+#. js-lingui-id: zCtQ8s
+#: src/engine/metadata-modules/timeline-activity-type/constants/standard-timeline-activity-type-definitions.constant.ts
+msgctxt "timelineActivityType.label"
+msgid "made or received a call"
+msgstr ""
+
 #. js-lingui-id: AgKpIa
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Mailbox connected"
@@ -10585,7 +10596,7 @@ msgstr "No hi ha cap domini sortint configurat per a {handleDomain}. Verifica'l 
 #. js-lingui-id: MWAUHo
 #: src/modules/workflow/workflow-builder/workflow-validation/utils/get-cron-trigger-schedule-issues.util.ts
 msgid "No pattern provided in CUSTOM cron trigger"
-msgstr ""
+msgstr "No s'ha proporcionat cap patró en el trigger CUSTOM cron"
 
 #. js-lingui-id: 2iURlq
 #: src/engine/metadata-modules/object-permission/field-permission/field-permission.service.ts
@@ -16520,7 +16531,7 @@ msgstr "Aquest xat no és en un canal."
 #. js-lingui-id: BG+jMe
 #: src/engine/core-modules/application/application-registration/application-registration.exception.ts
 msgid "This claim must finish in a browser signed in as the user who started it. Please start it again."
-msgstr ""
+msgstr "Aquesta sol·licitud s'ha de finalitzar en un navegador en què hagi iniciat la sessió l'usuari que l'ha iniciada. Torneu-la a iniciar."
 
 #. js-lingui-id: TjTe43
 #: src/engine/metadata-modules/logic-function/services/logic-function-from-source.service.ts
@@ -18996,12 +19007,12 @@ msgstr "Bústia de veu"
 #. js-lingui-id: ic7qg5
 #: src/modules/workflow/workflow-builder/workflow-validation/utils/get-wait-for-event-name-issues.util.ts
 msgid "Wait for event step \"{stepLabel}\" must have a valid event"
-msgstr ""
+msgstr "El pas d'espera d'esdeveniment \"{stepLabel}\" ha de tenir un esdeveniment vàlid"
 
 #. js-lingui-id: elCFpG
 #: src/modules/workflow/workflow-builder/workflow-validation/utils/get-wait-for-event-name-issues.util.ts
 msgid "Wait for event step \"{stepLabel}\" must use an existing object, but \"{objectName}\" does not exist"
-msgstr ""
+msgstr "El pas d'espera d'un esdeveniment \"{stepLabel}\" ha d'utilitzar un objecte existent, però \"{objectName}\" no existeix"
 
 #. js-lingui-id: vuzFx0
 #: src/engine/metadata-modules/timeline-activity-type/constants/standard-timeline-activity-type-definitions.constant.ts

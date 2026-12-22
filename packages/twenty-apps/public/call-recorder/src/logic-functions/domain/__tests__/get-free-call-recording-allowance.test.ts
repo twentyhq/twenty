@@ -12,18 +12,25 @@ const ORGANIZATION_SUBSCRIPTION = {
 const NOW = new Date('2026-12-17T15:00:00.000Z');
 
 describe('getFreeCallRecordingAllowance', () => {
-  it('gives 20 hours per seat for the calendar month on the Organization plan', () => {
-    expect(
-      getFreeCallRecordingAllowance({
-        subscription: ORGANIZATION_SUBSCRIPTION,
-        now: NOW,
-      }),
-    ).toEqual({
-      freeMinutes: 2_400,
-      usedMinutesKey: 'free-call-minutes:2026-12',
-      resetsAt: '2027-01-01T00:00:00.000Z',
-    });
-  });
+  it.each([
+    { planKey: 'ORGANIZATION_V3', hoursPerSeat: 10, freeMinutes: 1_200 },
+    { planKey: 'ORGANIZATION_V2', hoursPerSeat: 20, freeMinutes: 2_400 },
+    { planKey: 'ENTERPRISE_V2', hoursPerSeat: 20, freeMinutes: 2_400 },
+  ])(
+    'gives $hoursPerSeat hours per seat for the calendar month on $planKey',
+    ({ planKey, freeMinutes }) => {
+      expect(
+        getFreeCallRecordingAllowance({
+          subscription: { ...ORGANIZATION_SUBSCRIPTION, planKey },
+          now: NOW,
+        }),
+      ).toEqual({
+        freeMinutes,
+        usedMinutesKey: 'free-call-minutes:2026-12',
+        resetsAt: '2027-01-01T00:00:00.000Z',
+      });
+    },
+  );
 
   it.each([
     {
@@ -48,25 +55,30 @@ describe('getFreeCallRecordingAllowance', () => {
     },
   );
 
-  it('gives 5 hours for the whole trial, whatever the seats', () => {
-    expect(
-      getFreeCallRecordingAllowance({
-        subscription: {
-          ...ORGANIZATION_SUBSCRIPTION,
-          isTrialing: true,
-          seats: 12,
-        },
-        now: NOW,
-      }),
-    ).toEqual({
-      freeMinutes: 300,
-      usedMinutesKey: 'free-call-minutes:trial',
-      resetsAt: undefined,
-    });
-  });
+  it.each(['PRO_V2', 'ORGANIZATION_V3', 'ENTERPRISE_V2'])(
+    'gives 5 hours for the whole trial on %s, whatever the seats',
+    (planKey) => {
+      expect(
+        getFreeCallRecordingAllowance({
+          subscription: {
+            ...ORGANIZATION_SUBSCRIPTION,
+            planKey,
+            isTrialing: true,
+            seats: 12,
+          },
+          now: NOW,
+        }),
+      ).toEqual({
+        freeMinutes: 300,
+        usedMinutesKey: 'free-call-minutes:trial',
+        resetsAt: undefined,
+      });
+    },
+  );
 
   it.each([
-    { case: 'another plan', subscription: { planKey: 'PRO_V2' } },
+    { case: 'the Pro plan', subscription: { planKey: 'PRO_V2' } },
+    { case: 'an Early plan', subscription: { planKey: 'ENTERPRISE' } },
     { case: 'an unknown plan', subscription: { planKey: null } },
     { case: 'no billed seat', subscription: { seats: 0 } },
   ])('gives nothing on $case', ({ subscription }) => {

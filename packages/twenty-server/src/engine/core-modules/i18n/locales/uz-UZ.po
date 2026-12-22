@@ -3723,7 +3723,7 @@ msgstr "Yozuvlar yoki Men-ni tanlang"
 #: src/modules/workflow/workflow-builder/workflow-validation/utils/get-app-event-trigger-account-issues.util.ts
 #: src/modules/workflow/workflow-tools/utils/__tests__/build-workflow-validation-report.util.spec.ts
 msgid "Choose the account whose events start the workflow"
-msgstr ""
+msgstr "Ish jarayonini boshlaydigan hodisalarga ega hisobni tanlang"
 
 #. js-lingui-id: 8+4T+u
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -7064,28 +7064,28 @@ msgstr "Bog‘lanish (relation) maydon metama’lumoti uchun yangilashga taqiqla
 #. js-lingui-id: oCIRvu
 #: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
 msgid "Form step \"{stepLabel}\" fields must have a defined label, but \"{name}\" has none"
-msgstr ""
+msgstr "\"{stepLabel}\" shakl bosqichi maydonlarida belgilangan yorliq bo‘lishi kerak, ammo \"{name}\"da yorliq yo‘q"
 
 #. js-lingui-id: gAEJmc
 #: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
 msgid "Form step \"{stepLabel}\" fields must have unique names, but several are named \"{name}\""
-msgstr ""
+msgstr "\"{stepLabel}\" forma bosqichidagi maydonlar noyob nomlarga ega bo‘lishi kerak, biroq bir nechtasi \"{name}\" deb nomlangan"
 
 #. js-lingui-id: zjibvB
 #: src/modules/workflow/workflow-builder/workflow-validation/exceptions/__tests__/workflow-version-validation.exception.spec.ts
 #: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
 msgid "Form step \"{stepLabel}\" must have at least one field"
-msgstr ""
+msgstr "\"{stepLabel}\" forma bosqichi kamida bitta maydonga ega bo‘lishi kerak"
 
 #. js-lingui-id: h7AbYc
 #: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
 msgid "Form step \"{stepLabel}\" record fields must have an object, but \"{name}\" has none"
-msgstr ""
+msgstr "\"{stepLabel}\" forma bosqichining yozuv maydonlarida obyekt bo‘lishi kerak, ammo \"{name}\"da u yo‘q"
 
 #. js-lingui-id: 5DQlJv
 #: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
 msgid "Form step \"{stepLabel}\" record fields must use an existing object, but \"{name}\" uses \"{objectName}\""
-msgstr ""
+msgstr "\"{stepLabel}\" forma bosqichining yozuv maydonlarida mavjud obyekt ishlatilishi kerak, ammo \"{name}\" \"{objectName}\"dan foydalanadi"
 
 #. js-lingui-id: CjVkbV
 #: src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-web-push-notification.util.ts
@@ -7890,6 +7890,11 @@ msgstr "Avatar yuzi yaroqsiz"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-avatar.util.ts
 msgid "Invalid avatar shape"
 msgstr "Yaroqsiz avatar shakli"
+
+#. js-lingui-id: vENBws
+#: src/engine/core-modules/billing/billing.exception.ts
+msgid "Invalid billing product metadata."
+msgstr ""
 
 #. js-lingui-id: mIrUSZ
 #: src/engine/core-modules/imap-smtp-caldav-connection/services/imap-smtp-caldav-connection.service.ts
@@ -9472,6 +9477,12 @@ msgstr "Xuddi shu universal identifikatorli mantiqiy funksiya allaqachon mavjud"
 msgid "Look at the data I imported and suggest the objects, fields and views I need to run my business. Ask me what I want to track before creating anything."
 msgstr "Import qilgan ma’lumotlarimni ko‘rib chiqing va biznesimni yuritish uchun kerak bo‘ladigan obyektlar, maydonlar va ko‘rinishlarni taklif qiling. Biror narsa yaratishdan oldin mendan nimani kuzatmoqchi ekanimni so‘rang."
 
+#. js-lingui-id: zCtQ8s
+#: src/engine/metadata-modules/timeline-activity-type/constants/standard-timeline-activity-type-definitions.constant.ts
+msgctxt "timelineActivityType.label"
+msgid "made or received a call"
+msgstr ""
+
 #. js-lingui-id: AgKpIa
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Mailbox connected"
@@ -10585,7 +10596,7 @@ msgstr "{handleDomain} uchun chiquvchi domen sozlanmagan. {0} dan yuborish uchun
 #. js-lingui-id: MWAUHo
 #: src/modules/workflow/workflow-builder/workflow-validation/utils/get-cron-trigger-schedule-issues.util.ts
 msgid "No pattern provided in CUSTOM cron trigger"
-msgstr ""
+msgstr "CUSTOM cron triggerida namunasi ko‘rsatilmagan"
 
 #. js-lingui-id: 2iURlq
 #: src/engine/metadata-modules/object-permission/field-permission/field-permission.service.ts
@@ -16520,7 +16531,7 @@ msgstr "Bu chat kanalda emas."
 #. js-lingui-id: BG+jMe
 #: src/engine/core-modules/application/application-registration/application-registration.exception.ts
 msgid "This claim must finish in a browser signed in as the user who started it. Please start it again."
-msgstr ""
+msgstr "Bu daʼvo uni boshlagan foydalanuvchi tizimga kirgan brauzerda yakunlanishi kerak. Iltimos, uni qayta boshlang."
 
 #. js-lingui-id: TjTe43
 #: src/engine/metadata-modules/logic-function/services/logic-function-from-source.service.ts
@@ -18996,12 +19007,12 @@ msgstr "Ovozli pochta"
 #. js-lingui-id: ic7qg5
 #: src/modules/workflow/workflow-builder/workflow-validation/utils/get-wait-for-event-name-issues.util.ts
 msgid "Wait for event step \"{stepLabel}\" must have a valid event"
-msgstr ""
+msgstr "\"{stepLabel}\" hodisasini kutish bosqichi yaroqli hodisaga ega bo‘lishi kerak"
 
 #. js-lingui-id: elCFpG
 #: src/modules/workflow/workflow-builder/workflow-validation/utils/get-wait-for-event-name-issues.util.ts
 msgid "Wait for event step \"{stepLabel}\" must use an existing object, but \"{objectName}\" does not exist"
-msgstr ""
+msgstr "\"{stepLabel}\" hodisasini kutish bosqichida mavjud obyekt ishlatilishi kerak, ammo \"{objectName}\" mavjud emas"
 
 #. js-lingui-id: vuzFx0
 #: src/engine/metadata-modules/timeline-activity-type/constants/standard-timeline-activity-type-definitions.constant.ts

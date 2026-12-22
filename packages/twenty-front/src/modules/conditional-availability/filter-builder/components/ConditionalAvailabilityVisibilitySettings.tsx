@@ -36,6 +36,7 @@ type ConditionalAvailabilityVisibilitySettingsProps = {
   ) => void;
   isHidden?: boolean;
   onHiddenChange?: (isHidden: boolean) => void;
+  readonly?: boolean;
 };
 
 type Visibility = 'EVERYONE' | 'HIDDEN' | 'CUSTOM_RULE';
@@ -47,6 +48,7 @@ export const ConditionalAvailabilityVisibilitySettings = ({
   onConditionalAvailabilityChange,
   isHidden = false,
   onHiddenChange,
+  readonly = false,
 }: ConditionalAvailabilityVisibilitySettingsProps) => {
   const { t } = useLingui();
 
@@ -141,12 +143,14 @@ export const ConditionalAvailabilityVisibilitySettings = ({
         value={visibility}
         onChange={handleVisibilityChange}
         fullWidth
+        disabled={readonly}
       />
       {isDefined(defaultFilterGroup) && (
         <ConditionalAvailabilityFilterBuilder
           instanceId={instanceId}
           filterFields={filterFields}
           defaultValue={defaultFilterGroup}
+          readonly={readonly}
           onFilterSettingsUpdate={handleFilterSettingsUpdate}
         />
       )}

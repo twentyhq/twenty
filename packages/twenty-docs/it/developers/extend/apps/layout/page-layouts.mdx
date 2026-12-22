@@ -75,24 +75,7 @@ export default definePageLayout({
 Imposta `conditionalAvailability` su una scheda o un widget per renderlo visibile quando una regola corrisponde. La stessa proprietà funziona nelle definizioni autonome e negli array `tabs` e `widgets`. Questo esempio aggiunge una scheda **Proposal** con un promemoria che appare solo quando l'opportunità è nella fase Proposal.
 
 ```ts src/page-layout-tabs/proposal.page-layout-tab.ts
-import {
-  type ConditionalEvaluationNode,
-  definePageLayoutTab,
-  STANDARD_OBJECT,
-  STANDARD_PAGE_LAYOUT,
-} from 'twenty-sdk/define';
-
-const proposalStage: ConditionalEvaluationNode = {
-  type: 'COMPARISON',
-  operator: 'EQUAL',
-  left: {
-    type: 'FIELD',
-    record: 'currentRecord',
-    fieldUniversalIdentifier:
-      STANDARD_OBJECT.opportunity.fields.stage.universalIdentifier,
-  },
-  right: { type: 'LITERAL', value: 'PROPOSAL' },
-};
+import { definePageLayoutTab, STANDARD_PAGE_LAYOUT } from 'twenty-sdk/define';
 
 export default definePageLayoutTab({
   universalIdentifier: '14c75240-f0f1-4804-8e10-e4eb94ca718e',
@@ -101,7 +84,7 @@ export default definePageLayoutTab({
   title: 'Proposal',
   position: 100,
   layoutMode: 'VERTICAL_LIST',
-  conditionalAvailability: proposalStage,
+  conditionalAvailability: 'currentRecord.stage == "PROPOSAL"',
   widgets: [
     {
       universalIdentifier: '6ed38651-556d-457b-b8bb-4122eab6b546',
@@ -116,22 +99,29 @@ export default definePageLayoutTab({
 });
 ```
 
-I nodi `FIELD` utilizzano l'identificatore universale del campo, pertanto la regola rimane valida anche se il campo viene rinominato. Quando l'app aggiunge o modifica una regola, la sincronizzazione verifica i riferimenti ai relativi campi nell'area di lavoro, inclusi i campi che l'app crea nella stessa sincronizzazione.
+Una regola usa gli stessi operatori di una [regola di convalida](/it/developers/extend/apps/data/validation-rules#writing-expressions), senza operazioni aritmetiche, `||` o `in`, e può leggere:
+
+* `currentRecord.stage`, un campo del record, e `currentRecord.company.name`, un campo tramite una relazione molti-a-uno.
+* `device`, che è `"DESKTOP"` o `"MOBILE"`, `currentRole`, `currentWorkspaceMember.id`, `selectedRecords`, `featureFlags.NAME` e `permissionFlags.ROLES`.
+* `isDefined`, `isNonEmptyString`, `includes` e le altre [funzioni usate dai comandi](/it/developers/extend/apps/layout/command-menu-items#operators), come `someEquals`.
+
+`twenty app build` non riesce a elaborare una regola che non può leggere, ad esempio una con una virgoletta mancante o una variabile sconosciuta. Il server controlla i nomi dei campi durante l'applicazione, inclusi i campi che l'app crea nella stessa sincronizzazione.
+
+Puoi anche scrivere una regola con `ruleExpression`, usata dal builder delle [regole di convalida](/it/developers/extend/apps/data/validation-rules#writing-expressions). Produce lo stesso testo:
+
+```ts
+const { and, eq, field } = ruleExpression;
+
+conditionalAvailability: and(
+  eq(field('currentRecord.stage'), 'PROPOSAL'),
+  eq(field('device'), 'DESKTOP'),
+),
+```
 
 Una regola può anche dipendere da ciò che il ruolo attuale del membro può fare con un oggetto. `currentRole.readableObjectUniversalIdentifiers` e `currentRole.updatableObjectUniversalIdentifiers` elencano gli oggetti i cui record il ruolo può leggere e aggiornare. Questa regola corrisponde ai membri che possono aggiornare le aziende:
 
 ```ts
-const canUpdateCompanies: ConditionalEvaluationNode = {
-  type: 'FUNCTION_CALL',
-  functionName: 'includes',
-  arguments: [
-    {
-      type: 'VARIABLE',
-      path: 'currentRole.updatableObjectUniversalIdentifiers',
-    },
-    { type: 'LITERAL', value: STANDARD_OBJECT.company.universalIdentifier },
-  ],
-};
+conditionalAvailability: `includes(currentRole.updatableObjectUniversalIdentifiers, "${STANDARD_OBJECT.company.universalIdentifier}")`,
 ```
 
 Le regole di visibilità nascondono solo le schede e i widget. Utilizza [ruoli](/it/developers/extend/apps/config/roles) per controllare l'accesso ai record stessi.

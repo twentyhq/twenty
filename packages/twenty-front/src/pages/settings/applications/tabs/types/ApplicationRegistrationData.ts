@@ -1,4 +1,7 @@
-import type { ApplicationRegistrationSourceType } from '~/generated-metadata/graphql';
+import type {
+  ApplicationBillingPrice,
+  ApplicationRegistrationSourceType,
+} from '~/generated-metadata/graphql';
 
 export type ApplicationRegistrationData = {
   id: string;
@@ -11,4 +14,8 @@ export type ApplicationRegistrationData = {
   oAuthClientId: string;
   oAuthScopes?: string[] | null;
   oAuthRedirectUris?: string[] | null;
+  billingPrices?: Pick<
+    ApplicationBillingPrice,
+    'universalIdentifier' | 'label' | 'amountCents' | 'per'
+  >[];
 };
