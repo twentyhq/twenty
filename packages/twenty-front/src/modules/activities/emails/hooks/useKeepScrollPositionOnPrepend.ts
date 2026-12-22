@@ -5,9 +5,11 @@ import { getScrollBottomInPx } from '@/ui/utilities/scroll/utils/getScrollBottom
 
 export const useKeepScrollPositionOnPrepend = ({
   scrollContainerRef,
+  scrollContentRef,
   firstItemId,
 }: {
   scrollContainerRef: RefObject<HTMLElement | null>;
+  scrollContentRef: RefObject<HTMLElement | null>;
   firstItemId: string | undefined;
 }) => {
   // Tracks a scroll offset, which must not re-render the thread on every scroll
@@ -16,23 +18,33 @@ export const useKeepScrollPositionOnPrepend = ({
 
   useEffect(() => {
     const scrollContainerElement = scrollContainerRef.current;
+    const scrollContentElement = scrollContentRef.current;
 
-    if (!isDefined(scrollContainerElement)) {
+    if (
+      !isDefined(scrollContainerElement) ||
+      !isDefined(scrollContentElement)
+    ) {
       return;
     }
 
-    const handleScroll = () => {
+    const storeScrollBottom = () => {
       scrollBottomInPxRef.current = getScrollBottomInPx(scrollContainerElement);
     };
 
-    scrollContainerElement.addEventListener('scroll', handleScroll, {
+    // Media loading or the composer growing moves the bottom without a scroll
+    const resizeObserver = new ResizeObserver(storeScrollBottom);
+
+    scrollContainerElement.addEventListener('scroll', storeScrollBottom, {
       passive: true,
     });
+    resizeObserver.observe(scrollContainerElement);
+    resizeObserver.observe(scrollContentElement);
 
     return () => {
-      scrollContainerElement.removeEventListener('scroll', handleScroll);
+      scrollContainerElement.removeEventListener('scroll', storeScrollBottom);
+      resizeObserver.disconnect();
     };
-  }, [scrollContainerRef]);
+  }, [scrollContainerRef, scrollContentRef]);
 
   // Items added above the viewport keep its distance to the bottom unchanged
   useLayoutEffect(() => {

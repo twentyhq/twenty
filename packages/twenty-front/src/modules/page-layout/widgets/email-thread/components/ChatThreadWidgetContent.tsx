@@ -77,6 +77,7 @@ export const ChatThreadWidgetContent = ({
 
   useKeepScrollPositionOnPrepend({
     scrollContainerRef,
+    scrollContentRef,
     firstItemId: messages[0]?.id,
   });
 

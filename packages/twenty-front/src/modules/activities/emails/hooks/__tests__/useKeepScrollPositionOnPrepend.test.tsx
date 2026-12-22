@@ -5,12 +5,32 @@ import { useKeepScrollPositionOnPrepend } from '@/activities/emails/hooks/useKee
 
 const VIEWPORT_HEIGHT = 100;
 
+const originalResizeObserver = globalThis.ResizeObserver;
+
 let scrollHeight = 500;
+let notifyResize = () => {};
+
+class ResizeObserverStub implements ResizeObserver {
+  constructor(callback: ResizeObserverCallback) {
+    notifyResize = () => callback([], this);
+  }
+
+  observe() {}
+
+  unobserve() {}
+
+  disconnect() {}
+}
 
 const ScrollContainer = ({ firstItemId }: { firstItemId: string }) => {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const scrollContentRef = useRef<HTMLDivElement>(null);
 
-  useKeepScrollPositionOnPrepend({ scrollContainerRef, firstItemId });
+  useKeepScrollPositionOnPrepend({
+    scrollContainerRef,
+    scrollContentRef,
+    firstItemId,
+  });
 
   return (
     <div
@@ -30,14 +50,24 @@ const ScrollContainer = ({ firstItemId }: { firstItemId: string }) => {
         }
       }}
     >
-      messages
+      <div ref={scrollContentRef}>messages</div>
     </div>
   );
 };
 
+const growContentTo = (height: number) => {
+  scrollHeight = height;
+  notifyResize();
+};
+
 describe('useKeepScrollPositionOnPrepend', () => {
   beforeEach(() => {
+    globalThis.ResizeObserver = ResizeObserverStub;
     scrollHeight = 500;
+  });
+
+  afterEach(() => {
+    globalThis.ResizeObserver = originalResizeObserver;
   });
 
   it('opens on the latest messages', () => {
@@ -59,6 +89,20 @@ describe('useKeepScrollPositionOnPrepend', () => {
     expect(scrollContainer.scrollTop).toBe(800);
   });
 
+  it('keeps the messages on screen in place when media below them resized before older ones load', () => {
+    const { rerender } = render(<ScrollContainer firstItemId="message-200" />);
+    const scrollContainer = screen.getByRole('log');
+
+    scrollContainer.scrollTop = 0;
+    fireEvent.scroll(scrollContainer);
+    growContentTo(700);
+
+    scrollHeight = 1000;
+    rerender(<ScrollContainer firstItemId="message-1" />);
+
+    expect(scrollContainer.scrollTop).toBe(300);
+  });
+
   it('leaves the position alone when messages are added below', () => {
     const { rerender } = render(<ScrollContainer firstItemId="message-200" />);
     const scrollContainer = screen.getByRole('log');
@@ -66,7 +110,7 @@ describe('useKeepScrollPositionOnPrepend', () => {
     scrollContainer.scrollTop = 150;
     fireEvent.scroll(scrollContainer);
 
-    scrollHeight = 560;
+    growContentTo(560);
     rerender(<ScrollContainer firstItemId="message-200" />);
 
     expect(scrollContainer.scrollTop).toBe(150);

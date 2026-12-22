@@ -43,7 +43,6 @@ export const useEmailThread = (threadId: string | null) => {
   const { messageThreadChannel, messageThreadChannelLoading } =
     useMessageThreadChannel(threadId ?? '', { skip: !threadId });
 
-  // A chat opens on its latest messages and loads older ones on demand
   const isNewestFirst = isChatTimelineThreadChannel(messageThreadChannel);
 
   const FETCH_ALL_MESSAGES_OPERATION_SIGNATURE =
@@ -78,7 +77,6 @@ export const useEmailThread = (threadId: string | null) => {
     ? fetchedMessages.toReversed()
     : fetchedMessages;
 
-  // Oldest first, the latest message only comes with the last page
   const isLatestMessageLoaded =
     isNewestFirst || (!messagesLoading && !hasNextPage);
   const lastMessageId = isLatestMessageLoaded
