@@ -180,8 +180,8 @@ jest.mock('@/ai-chat/instance/components/AiChatNewThreadPageHeader', () => ({
   ),
 }));
 
-jest.mock('@/inbox/components/InboxThreadPageContent', () => ({
-  InboxThreadPageContent: ({
+jest.mock('@/ai-chat/instance/components/AiChatThreadPageContent', () => ({
+  AiChatThreadPageContent: ({
     threadId,
     headerTitlePrefix,
     headerActions,
