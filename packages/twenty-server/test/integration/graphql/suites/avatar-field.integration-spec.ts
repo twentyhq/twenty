@@ -1,3 +1,4 @@
+import gql from 'graphql-tag';
 import { createOneOperationFactory } from 'test/integration/graphql/utils/create-one-operation-factory.util';
 import { findManyOperationFactory } from 'test/integration/graphql/utils/find-many-operation-factory.util';
 import { makeGraphqlApiRequest } from 'test/integration/graphql/utils/make-graphql-api-request.util';
@@ -44,12 +45,7 @@ const EMPTY_PICTURE_FILTER = {
         { picture: { emoji: { ilike: '' } } },
       ],
     },
-    {
-      or: [
-        { picture: { files: { is: 'NULL' } } },
-        { picture: { files: { like: '[]' } } },
-      ],
-    },
+    { picture: { files: { is: 'NULL' } } },
   ],
 };
 
@@ -175,7 +171,7 @@ describe('Avatar field', () => {
       iconColor: 'blue',
       emoji: '🚀',
       backgroundColor: 'turquoise',
-      files: [],
+      files: null,
     });
 
     const fileId = await uploadFile({
@@ -216,7 +212,7 @@ describe('Avatar field', () => {
       iconColor: 'blue',
       emoji: null,
       backgroundColor: 'turquoise',
-      files: [],
+      files: null,
     });
   });
 
@@ -249,6 +245,24 @@ describe('Avatar field', () => {
 
     expect(emptyRecordIds).toContain(withRemovedIconId);
     expect(emptyRecordIds).not.toContain(withEmojiId);
+
+    const aggregateResponse = await makeGraphqlApiRequest({
+      query: gql`
+        query AvatarTestObjects($filter: AvatarTestObjectFilterInput) {
+          avatarTestObjects(filter: $filter) {
+            countEmptyPicture
+            countNotEmptyPicture
+          }
+        }
+      `,
+      variables: { filter: { id: { in: [withRemovedIconId, withEmojiId] } } },
+    });
+
+    expect(aggregateResponse.body.errors).toBeUndefined();
+    expect(aggregateResponse.body.data.avatarTestObjects).toEqual({
+      countEmptyPicture: 1,
+      countNotEmptyPicture: 1,
+    });
   });
 
   it('should refuse a write that sets two kinds at once', async () => {

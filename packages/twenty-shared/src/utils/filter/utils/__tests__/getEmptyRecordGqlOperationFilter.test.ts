@@ -283,12 +283,7 @@ describe('getEmptyRecordGqlOperationFilter', () => {
               { testField: { emoji: { ilike: '' } } },
             ],
           },
-          {
-            or: [
-              { testField: { files: { is: 'NULL' } } },
-              { testField: { files: { like: '[]' } } },
-            ],
-          },
+          { testField: { files: { is: 'NULL' } } },
         ],
       });
     });
