@@ -16,6 +16,6 @@ export type ApplicationRegistrationData = {
   oAuthRedirectUris?: string[] | null;
   billingPrices?: Pick<
     ApplicationBillingPrice,
-    'universalIdentifier' | 'label' | 'amountCents' | 'per'
+    'universalIdentifier' | 'label' | 'amountCents' | 'currency' | 'per'
   >[];
 };
