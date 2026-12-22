@@ -13,8 +13,12 @@ import { AuthGraphqlApiExceptionFilter } from 'src/engine/core-modules/auth/filt
 import { type UserWorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { AuthContext } from 'src/engine/decorators/auth/auth-context.decorator';
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
+import { InboxActionTarget } from 'src/engine/metadata-modules/ai/ai-chat/enums/inbox-action-target.enum';
+import { InboxAction } from 'src/engine/metadata-modules/ai/ai-chat/enums/inbox-action.enum';
 import { InboxThreadFilterService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-filter.service';
+import { InboxThreadTriageService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-triage.service';
 import { InboxThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread.service';
+import { assertValidInboxSnoozeTimeOrThrow } from 'src/engine/metadata-modules/ai/ai-chat/utils/assert-valid-inbox-snooze-time-or-throw.util';
 import {
   AiException,
   AiExceptionCode,
@@ -44,8 +48,39 @@ import { AiGraphqlApiExceptionInterceptor } from 'src/engine/metadata-modules/ai
 export class InboxThreadBulkActionResolver {
   constructor(
     private readonly threadFilterService: InboxThreadFilterService,
+    private readonly triageService: InboxThreadTriageService,
     private readonly threadService: InboxThreadService,
   ) {}
+
+  @Mutation(() => Int, {
+    description: 'Updates matching threads and returns the number skipped.',
+  })
+  async updateAgentChatThreadInboxStateByFilter(
+    @Args('filter', { type: () => GraphQLJSON })
+    filter: Partial<ObjectRecordFilter>,
+    @Args('action', { type: () => InboxAction })
+    action: InboxAction,
+    @Args('target', { type: () => InboxActionTarget })
+    target: InboxActionTarget,
+    @Args('snoozedUntil', { type: () => Date, nullable: true })
+    snoozedUntil: Date | null,
+    @AuthContext() authContext: UserWorkspaceAuthContext,
+  ): Promise<number> {
+    assertValidInboxSnoozeTimeOrThrow({ action, snoozedUntil });
+
+    return this.threadFilterService.processBatchesOrThrow({
+      authContext,
+      filter,
+      processBatch: (threadIds) =>
+        this.triageService.updateInboxStateBatch({
+          authContext,
+          threadIds,
+          action,
+          target,
+          snoozedUntil: snoozedUntil ?? null,
+        }),
+    });
+  }
 
   @Mutation(() => Int, {
     description: 'Assigns matching threads and returns the number skipped.',

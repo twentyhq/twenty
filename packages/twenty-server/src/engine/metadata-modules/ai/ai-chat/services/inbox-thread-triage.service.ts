@@ -5,12 +5,14 @@ import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { In, IsNull, Not } from 'typeorm';
 
 import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-auth-context.guard';
+import { type UserWorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decorators/message-queue.decorator';
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
 import { MessageQueueService } from 'src/engine/core-modules/message-queue/services/message-queue.service';
 import { INBOX_THREAD_SNOOZE_END_JOB_RETRY_OPTIONS } from 'src/engine/metadata-modules/ai/ai-chat/constants/inbox-thread-snooze-end-job-retry-options.constant';
 import { INBOX_THREAD_SNOOZE_END_RECHECK_MINIMUM_DELAY_MS } from 'src/engine/metadata-modules/ai/ai-chat/constants/inbox-thread-snooze-end-recheck-minimum-delay-ms.constant';
 import { type InboxThreadParticipantDTO } from 'src/engine/metadata-modules/ai/ai-chat/dtos/inbox-thread-participant.dto';
+import { InboxActionTarget } from 'src/engine/metadata-modules/ai/ai-chat/enums/inbox-action-target.enum';
 import { InboxAction } from 'src/engine/metadata-modules/ai/ai-chat/enums/inbox-action.enum';
 import { END_INBOX_CHANNEL_SNOOZE_JOB_NAME } from 'src/engine/metadata-modules/ai/ai-chat/jobs/end-inbox-channel-snooze-job-name.constant';
 import { type EndInboxChannelSnoozeJobData } from 'src/engine/metadata-modules/ai/ai-chat/jobs/end-inbox-channel-snooze-job.types';
@@ -154,7 +156,70 @@ export class InboxThreadTriageService {
     snoozedUntil?: Date | null;
     isCallerInboxKept?: boolean;
   }): Promise<void> {
-    const change = buildInboxThreadTriageChange({ action, snoozedUntil });
+    const change = this.buildChannelChangeOrThrow({ action, snoozedUntil });
+    const threads = await this.sharingService.getCallerWritableThreadsOrThrow({
+      authContext,
+      threadIds,
+    });
+
+    if (threads.some(({ channelId }) => !isDefined(channelId))) {
+      throw new AiException(
+        'The chat is not in a channel',
+        AiExceptionCode.CHAT_THREAD_NOT_IN_CHANNEL,
+      );
+    }
+
+    await this.applyToWritableChannelThreads({
+      authContext,
+      threads,
+      change,
+      isCallerInboxKept,
+    });
+  }
+
+  async updateInboxStateBatch({
+    authContext,
+    threadIds,
+    action,
+    target,
+    snoozedUntil,
+  }: {
+    authContext: UserWorkspaceAuthContext;
+    threadIds: string[];
+    action: InboxAction;
+    target: InboxActionTarget;
+    snoozedUntil: Date | null;
+  }): Promise<number> {
+    if (target === InboxActionTarget.PERSONAL) {
+      const participants = await this.updateInboxState({
+        workspaceId: authContext.workspace.id,
+        workspaceMemberId: authContext.workspaceMemberId,
+        threadIds,
+        action,
+        snoozedUntil,
+      });
+
+      return threadIds.length - participants.length;
+    }
+
+    const change = this.buildChannelChangeOrThrow({ action, snoozedUntil });
+    const writableThreads = await this.sharingService.findCallerWritableThreads(
+      { authContext, threadIds },
+    );
+    const updatedThreadCount = await this.applyToWritableChannelThreads({
+      authContext,
+      threads: writableThreads.filter(({ channelId }) => isDefined(channelId)),
+      change,
+    });
+
+    return threadIds.length - updatedThreadCount;
+  }
+
+  private buildChannelChangeOrThrow(args: {
+    action: InboxAction;
+    snoozedUntil: Date | null;
+  }): InboxThreadTriageChange {
+    const change = buildInboxThreadTriageChange(args);
 
     if (!isDefined(change)) {
       throw new AiException(
@@ -166,43 +231,48 @@ export class InboxThreadTriageService {
       );
     }
 
+    return change;
+  }
+
+  private async applyToWritableChannelThreads({
+    authContext,
+    threads,
+    change,
+    isCallerInboxKept = false,
+  }: {
+    authContext: AgentInboxCallerAuthContext;
+    threads: InboxThreadWorkspaceEntity[];
+    change: InboxThreadTriageChange;
+    isCallerInboxKept?: boolean;
+  }): Promise<number> {
+    if (!isNonEmptyArray(threads)) {
+      return 0;
+    }
+
     const workspaceId = authContext.workspace.id;
     const workspaceMemberId = isUserAuthContext(authContext)
       ? authContext.workspaceMemberId
       : null;
-    const uniqueThreadIds = [...new Set(threadIds)].sort();
-    const threadsBefore =
-      await this.sharingService.getCallerWritableThreadsOrThrow({
-        authContext,
-        threadIds: uniqueThreadIds,
-      });
-
-    if (threadsBefore.some(({ channelId }) => !isDefined(channelId))) {
-      throw new AiException(
-        'The chat is not in a channel',
-        AiExceptionCode.CHAT_THREAD_NOT_IN_CHANNEL,
-      );
-    }
-
+    const threadIds = threads.map(({ id }) => id).sort();
     const followedThreadIds =
       !isCallerInboxKept && isDefined(workspaceMemberId)
         ? await this.participantService.findFollowedThreadIds({
             workspaceId,
             workspaceMemberId,
-            threadIds: uniqueThreadIds,
+            threadIds,
           })
         : new Set<string>();
 
     await this.prepareChannelCopyWritesOrThrow({
       workspaceId,
-      threadIds: uniqueThreadIds,
+      threadIds,
       change,
     });
 
     const channelCopyWrite = this.buildChannelCopyWrite({
       change,
       workspaceMemberId,
-      threadIds: uniqueThreadIds,
+      threadIds,
       isAssigneeOnly: false,
     });
 
@@ -210,7 +280,7 @@ export class InboxThreadTriageService {
       await this.participantService.updateInboxState({
         workspaceId,
         workspaceMemberId,
-        threadIds: uniqueThreadIds.filter((threadId) =>
+        threadIds: threadIds.filter((threadId) =>
           followedThreadIds.has(threadId),
         ),
         action: change.action,
@@ -224,9 +294,11 @@ export class InboxThreadTriageService {
 
     await this.emitChannelCopiesUpdated({
       workspaceId,
-      threadsBefore,
+      threadsBefore: threads,
       threadsAfter: channelCopyWrite.threadsAfter,
     });
+
+    return channelCopyWrite.threadsAfter.size;
   }
 
   // Keeps channelSnoozedUntil: it records what brought the chat back
