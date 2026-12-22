@@ -39,7 +39,11 @@ export const SettingsAdminChatCollapsibleSection = ({
       <Collapsible.Trigger render={<Button variant="link" />}>
         {label}
         <StyledChevron>
-          <ExpansionChevron isExpanded={isExpanded} size={14} />
+          <ExpansionChevron
+            isExpanded={isExpanded}
+            variant="disclosure"
+            size={14}
+          />
         </StyledChevron>
       </Collapsible.Trigger>
       <Collapsible.Panel>{children}</Collapsible.Panel>

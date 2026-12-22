@@ -70,6 +70,7 @@ export const CommandMenuItemCollapsibleSectionHeading = ({
           >
             <ExpansionChevron
               isExpanded={isOpen}
+              variant="disclosure"
               size={theme.icon.size.md}
               stroke={theme.icon.stroke.sm}
             />

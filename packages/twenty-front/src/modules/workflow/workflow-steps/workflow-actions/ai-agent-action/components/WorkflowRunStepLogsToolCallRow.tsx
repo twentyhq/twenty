@@ -156,7 +156,11 @@ export const WorkflowRunStepLogsToolCallRow = ({
           <StatusIcon size={theme.icon.size.sm} />
         </StyledIconContainer>
         {isExpandable && (
-          <ExpansionChevron isExpanded={isExpanded} size={theme.icon.size.sm} />
+          <ExpansionChevron
+            isExpanded={isExpanded}
+            variant="disclosure"
+            size={theme.icon.size.sm}
+          />
         )}
       </StyledRightContent>
     </>

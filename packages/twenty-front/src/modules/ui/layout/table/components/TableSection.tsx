@@ -58,6 +58,7 @@ export const TableSection = ({
         </Text>
         <ExpansionChevron
           isExpanded={isExpanded}
+          variant="disclosure"
           size={theme.icon.size.md}
           stroke={theme.icon.stroke.sm}
           color={theme.font.color.light}

@@ -175,7 +175,11 @@ export const SettingsRolePermissionsObjectOverrideRow = ({
           {accessLabel}
         </TableCell>
         <TableCell align="right" color={themeCssVariables.font.color.tertiary}>
-          <ExpansionChevron isExpanded={isExpanded} size={theme.icon.size.md} />
+          <ExpansionChevron
+            isExpanded={isExpanded}
+            variant="disclosure"
+            size={theme.icon.size.md}
+          />
         </TableCell>
       </TableRow>
       <Collapsible.Panel dimension="height">
