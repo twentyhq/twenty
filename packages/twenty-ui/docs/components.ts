@@ -54,7 +54,7 @@ import { ICON_PROP_DESCRIPTIONS } from './iconPropDescriptions';
 import { ICONS_PROVIDER_PROP_DESCRIPTIONS } from './iconsProviderPropDescriptions';
 import { ILLUSTRATION_ICON_WRAPPER_PROP_DESCRIPTIONS } from './illustrationIconWrapperPropDescriptions';
 import { THINKING_ORBIT_LOADER_ICON_PROP_DESCRIPTIONS } from './thinkingOrbitLoaderIconPropDescriptions';
-import { ANIMATED_CHEVRON_PROP_DESCRIPTIONS } from './animatedChevronPropDescriptions';
+import { EXPANSION_CHEVRON_PROP_DESCRIPTIONS } from './expansionChevronPropDescriptions';
 import { COMPONENT_STORYBOOK_LAYOUT_PROP_DESCRIPTIONS } from './componentStorybookLayoutPropDescriptions';
 import { GROUPED_CATALOG_PROP_DESCRIPTIONS } from './groupedCatalogPropDescriptions';
 import { COLLAPSIBLE_PART_PROP_DESCRIPTIONS } from './collapsiblePropDescriptions';
@@ -1333,11 +1333,11 @@ export const DOCUMENTED_COMPONENTS = [
     propDescriptions: THINKING_ORBIT_LOADER_ICON_PROP_DESCRIPTIONS,
   },
   {
-    name: 'AnimatedChevron',
-    source: 'icon/components/AnimatedChevron.tsx',
+    name: 'ExpansionChevron',
+    source: 'icon/components/ExpansionChevron.tsx',
     entryPoint: 'twenty-ui/icon',
-    slug: 'icon/animated-chevron',
-    propDescriptions: ANIMATED_CHEVRON_PROP_DESCRIPTIONS,
+    slug: 'icon/expansion-chevron',
+    propDescriptions: EXPANSION_CHEVRON_PROP_DESCRIPTIONS,
   },
   {
     name: 'ComponentStorybookLayout',

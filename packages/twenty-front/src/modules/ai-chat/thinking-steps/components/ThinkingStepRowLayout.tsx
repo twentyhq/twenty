@@ -2,7 +2,7 @@ import { styled } from '@linaria/react';
 import { isNonEmptyString } from '@sniptt/guards';
 import { type ReactNode, useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
-import { AnimatedChevron } from 'twenty-ui/icon';
+import { ExpansionChevron } from 'twenty-ui/icon';
 import { Collapsible } from 'twenty-ui/primitives/layout';
 import { OverflowingTextWithTooltip } from 'twenty-ui/primitives/typography';
 import { themeCssVariables } from 'twenty-ui/theme';
@@ -200,7 +200,7 @@ export const ThinkingStepRowLayout = ({
         </StyledRowText>
         {isExpandable && (
           <StyledChevronContainer>
-            <AnimatedChevron
+            <ExpansionChevron
               isExpanded={isExpanded}
               variant="disclosure"
               size={14}

@@ -2,7 +2,7 @@ import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataIte
 import { RecordGroupChip } from '@/object-record/record-group/components/RecordGroupChip';
 import { type RecordGroupDefinition } from '@/object-record/record-group/types/RecordGroupDefinition';
 import { styled } from '@linaria/react';
-import { AnimatedChevron } from 'twenty-ui/icon';
+import { ExpansionChevron } from 'twenty-ui/icon';
 import { useTheme, themeCssVariables } from 'twenty-ui/theme';
 import { useLingui } from '@lingui/react/macro';
 
@@ -59,7 +59,7 @@ export const RecordGroupSectionHeader = ({
       <StyledChevronContainer
         style={{ minWidth: chevronWidth, width: chevronWidth }}
       >
-        <AnimatedChevron
+        <ExpansionChevron
           isExpanded={isExpanded}
           variant="disclosure"
           size={theme.icon.size.sm}

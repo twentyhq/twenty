@@ -1,6 +1,6 @@
 import { styled } from '@linaria/react';
 import { type ReactNode, useState } from 'react';
-import { AnimatedChevron } from 'twenty-ui/icon';
+import { ExpansionChevron } from 'twenty-ui/icon';
 import { Text } from 'twenty-ui/primitives/typography';
 import { useTheme, themeCssVariables } from 'twenty-ui/theme';
 import { TableBody } from './TableBody';
@@ -56,7 +56,7 @@ export const TableSection = ({
         <Text size="xs" weight="semibold" color="light">
           {title}
         </Text>
-        <AnimatedChevron
+        <ExpansionChevron
           isExpanded={isExpanded}
           size={theme.icon.size.md}
           stroke={theme.icon.stroke.sm}

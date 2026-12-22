@@ -18219,9 +18219,9 @@
     ]
   },
   {
-    "name": "AnimatedChevron",
+    "name": "ExpansionChevron",
     "entryPoint": "twenty-ui/icon",
-    "slug": "icon/animated-chevron",
+    "slug": "icon/expansion-chevron",
     "props": [
       {
         "name": "className",

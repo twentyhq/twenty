@@ -2,7 +2,7 @@ import { styled } from '@linaria/react';
 import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined } from 'twenty-shared/utils';
 import { LightIconButton } from 'twenty-ui/components/input';
-import { AnimatedChevron, IconVariable, IconX } from 'twenty-ui/icon';
+import { ExpansionChevron, IconVariable, IconX } from 'twenty-ui/icon';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 import { useLingui } from '@lingui/react/macro';
 
@@ -93,7 +93,7 @@ export const AgentOutputSchemaFieldHeader = ({
           </StyledName>
         </StyledTitle>
         <StyledChevron>
-          <AnimatedChevron
+          <ExpansionChevron
             isExpanded={isExpanded}
             variant="disclosure"
             size={theme.icon.size.sm}

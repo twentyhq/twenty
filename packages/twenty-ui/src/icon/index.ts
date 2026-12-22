@@ -7,7 +7,7 @@
  *                              |___/
  */
 
-export { AnimatedChevron } from './components/AnimatedChevron';
+export { ExpansionChevron } from './components/ExpansionChevron';
 export { IconAddressBook } from './components/IconAddressBook';
 export { IconBrandAnthropic } from './components/IconBrandAnthropic';
 export { IconBrandGemini } from './components/IconBrandGemini';

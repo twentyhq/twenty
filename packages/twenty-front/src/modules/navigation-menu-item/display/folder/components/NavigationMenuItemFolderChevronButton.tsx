@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import type React from 'react';
 import { LightIconButton } from 'twenty-ui/components/input';
-import { AnimatedChevron } from 'twenty-ui/icon';
+import { ExpansionChevron } from 'twenty-ui/icon';
 
 type NavigationMenuItemFolderChevronButtonProps = {
   isOpen: boolean;
@@ -22,7 +22,7 @@ export const NavigationMenuItemFolderChevronButton = ({
       onClick={onClick}
       aria-expanded={isOpen}
     >
-      <AnimatedChevron isExpanded={isOpen} variant="disclosure" />
+      <ExpansionChevron isExpanded={isOpen} variant="disclosure" />
     </LightIconButton>
   );
 };

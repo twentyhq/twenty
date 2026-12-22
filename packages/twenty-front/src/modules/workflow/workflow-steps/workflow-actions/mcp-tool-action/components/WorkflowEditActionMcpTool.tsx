@@ -32,7 +32,7 @@ import { jsonSchemaToInputSchema } from 'twenty-shared/logic-function';
 import { isDefined, isEmptyObject } from 'twenty-shared/utils';
 import { getDefaultMcpToolInputFromJsonSchema } from 'twenty-shared/workflow';
 import { Callout } from 'twenty-ui/components/feedback';
-import { AnimatedChevron, IconPlayerPlay, IconSettings } from 'twenty-ui/icon';
+import { ExpansionChevron, IconPlayerPlay, IconSettings } from 'twenty-ui/icon';
 import { Button } from 'twenty-ui/primitives/input';
 import { Collapsible } from 'twenty-ui/primitives/layout';
 import { themeCssVariables } from 'twenty-ui/theme';
@@ -253,7 +253,7 @@ export const WorkflowEditActionMcpTool = ({
                   variant="link"
                   endIcon={
                     <StyledAdvancedChevron>
-                      <AnimatedChevron
+                      <ExpansionChevron
                         isExpanded={isAdvancedSectionOpen}
                         size={14}
                       />

@@ -1,6 +1,6 @@
 import { styled } from '@linaria/react';
 import { InlineBanner } from 'twenty-ui/components/feedback';
-import { AnimatedChevron } from 'twenty-ui/icon';
+import { ExpansionChevron } from 'twenty-ui/icon';
 import { Collapsible } from 'twenty-ui/primitives/layout';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
@@ -36,7 +36,7 @@ export const UnmatchColumnBanner = ({
     <InlineBanner embedded color={allMatched ? 'blue' : 'gray'}>
       <Collapsible.Trigger render={<StyledTriggerButton />}>
         <StyledText>{message}</StyledText>
-        <AnimatedChevron isExpanded={isExpanded} size={theme.icon.size.md} />
+        <ExpansionChevron isExpanded={isExpanded} size={theme.icon.size.md} />
       </Collapsible.Trigger>
     </InlineBanner>
   );

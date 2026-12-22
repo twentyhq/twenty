@@ -1,7 +1,7 @@
 import { styled } from '@linaria/react';
 import { useState } from 'react';
 import { Section } from 'twenty-ui/components/layout';
-import { AnimatedChevron } from 'twenty-ui/icon';
+import { ExpansionChevron } from 'twenty-ui/icon';
 import { Collapsible } from 'twenty-ui/primitives/layout';
 import { useTheme, themeCssVariables } from 'twenty-ui/theme';
 
@@ -68,7 +68,7 @@ export const FieldsWidgetGroupContainer = ({
       <Collapsible.Root open={isExpanded} onOpenChange={setIsExpanded}>
         <Collapsible.Trigger render={<StyledHeader />}>
           <StyledTitleLabel isSection={isSection}>{title}</StyledTitleLabel>
-          <AnimatedChevron
+          <ExpansionChevron
             isExpanded={isExpanded}
             variant="disclosure"
             size="12px"
