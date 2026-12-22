@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
 
 import { fetchAllThreadMessagesOperationSignatureFactory } from '@/activities/emails/graphql/operation-signatures/factories/fetchAllThreadMessagesOperationSignatureFactory';
+import { useMessageThreadChannel } from '@/activities/emails/hooks/useMessageThreadChannel';
 import { useReplyConnectedAccount } from '@/activities/emails/hooks/useReplyConnectedAccount';
 import { type EmailThread } from '@/activities/emails/types/EmailThread';
 import { type EmailThreadMessage } from '@/activities/emails/types/EmailThreadMessage';
 import { type EmailThreadMessageParticipant } from '@/activities/emails/types/EmailThreadMessageParticipant';
 import { type EmailThreadMessageWithSender } from '@/activities/emails/types/EmailThreadMessageWithSender';
 import { type MessageChannelMessageAssociation } from '@/activities/emails/types/MessageChannelMessageAssociation';
+import { isChatTimelineThreadChannel } from '@/activities/emails/utils/isChatTimelineThreadChannel';
 import { useFindManyRecords } from '@/object-record/hooks/useFindManyRecords';
 import { useFindOneRecord } from '@/object-record/hooks/useFindOneRecord';
 import { useMyMessageChannels } from '@/settings/accounts/hooks/useMyMessageChannels';
@@ -38,13 +40,20 @@ export const useEmailThread = (threadId: string | null) => {
     }
   }, [thread, upsertRecordsInStore]);
 
+  const { messageThreadChannel, messageThreadChannelLoading } =
+    useMessageThreadChannel(threadId ?? '', { skip: !threadId });
+
+  // A chat opens on its latest messages and loads older ones on demand
+  const isNewestFirst = isChatTimelineThreadChannel(messageThreadChannel);
+
   const FETCH_ALL_MESSAGES_OPERATION_SIGNATURE =
     fetchAllThreadMessagesOperationSignatureFactory({
       messageThreadId: threadId,
+      isNewestFirst,
     });
 
   const {
-    records: newestFirstMessages,
+    records: fetchedMessages,
     loading: messagesLoading,
     fetchMoreRecords,
     hasNextPage,
@@ -57,7 +66,7 @@ export const useEmailThread = (threadId: string | null) => {
       FETCH_ALL_MESSAGES_OPERATION_SIGNATURE.objectNameSingular,
     orderBy: FETCH_ALL_MESSAGES_OPERATION_SIGNATURE.variables.orderBy,
     recordGqlFields: FETCH_ALL_MESSAGES_OPERATION_SIGNATURE.fields,
-    skip: !threadId,
+    skip: !threadId || messageThreadChannelLoading,
   });
 
   const isFetchingMoreRecords = useAtomFamilyStateValue(
@@ -65,8 +74,16 @@ export const useEmailThread = (threadId: string | null) => {
     messagesQueryIdentifier,
   );
 
-  const messages = newestFirstMessages.toReversed();
-  const lastMessageId = messages.at(-1)?.id ?? null;
+  const messages = isNewestFirst
+    ? fetchedMessages.toReversed()
+    : fetchedMessages;
+
+  // Oldest first, the latest message only comes with the last page
+  const isLatestMessageLoaded =
+    isNewestFirst || (!messagesLoading && !hasNextPage);
+  const lastMessageId = isLatestMessageLoaded
+    ? (messages.at(-1)?.id ?? null)
+    : null;
 
   const fetchMoreMessages = useCallback(() => {
     if (!messagesLoading && hasNextPage) {
@@ -194,7 +211,8 @@ export const useEmailThread = (threadId: string | null) => {
     connectedAccountHandle,
     connectedAccountProvider,
     messageChannelHandle,
-    threadLoading: threadRecordLoading || messagesLoading,
+    threadLoading:
+      threadRecordLoading || messageThreadChannelLoading || messagesLoading,
     isFetchingMoreMessages: isFetchingMoreRecords,
     messageChannelLoading,
     lastMessageExternalId,

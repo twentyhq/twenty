@@ -135,10 +135,6 @@ export const EmailThreadWidgetContent = ({
     <StyledWidgetContentContainer>
       <WidgetRelationsHeader />
       <StyledWidgetScrollContainer>
-        <CustomResolverFetchMoreLoader
-          loading={loading}
-          onLastRowVisible={onFetchMoreMessages}
-        />
         {firstMessages.map((message) => (
           <EmailThreadMessage
             key={message.id}
@@ -156,6 +152,10 @@ export const EmailThreadWidgetContent = ({
           isExpanded
           hideBottomBorder
           onDraftClick={handleDraftClick}
+        />
+        <CustomResolverFetchMoreLoader
+          loading={loading}
+          onLastRowVisible={onFetchMoreMessages}
         />
       </StyledWidgetScrollContainer>
       {canReply ? (

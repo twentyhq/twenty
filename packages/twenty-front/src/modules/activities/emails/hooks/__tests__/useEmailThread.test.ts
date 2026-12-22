@@ -2,13 +2,19 @@ import { renderHook } from '@testing-library/react';
 import { StandardObjectNameSingular } from 'twenty-shared/types';
 
 import { useEmailThread } from '@/activities/emails/hooks/useEmailThread';
+import { MessageChannelType } from '~/generated/graphql';
 
 const mockUseFindManyRecords = jest.fn();
+const mockUseMessageThreadChannel = jest.fn();
 const mockUseAtomFamilyStateValue = jest.fn();
 
 jest.mock('@/object-record/hooks/useFindManyRecords', () => ({
   useFindManyRecords: (args: { objectNameSingular: string }) =>
     mockUseFindManyRecords(args),
+}));
+
+jest.mock('@/activities/emails/hooks/useMessageThreadChannel', () => ({
+  useMessageThreadChannel: () => mockUseMessageThreadChannel(),
 }));
 
 jest.mock('@/object-record/hooks/useFindOneRecord', () => ({
@@ -37,6 +43,18 @@ jest.mock('@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue', () => ({
 }));
 
 const THREAD = { id: 'thread-id' };
+
+const EMAIL_CHANNEL = {
+  type: MessageChannelType.EMAIL,
+  conversationStyle: null,
+};
+const CHAT_CHANNEL = { type: MessageChannelType.APP, conversationStyle: null };
+
+const getMessagesOrderBy = () =>
+  mockUseFindManyRecords.mock.calls.find(
+    ([{ objectNameSingular }]) =>
+      objectNameSingular === StandardObjectNameSingular.Message,
+  )?.[0].orderBy;
 
 const buildMessage = (id: string) => ({ id, messageParticipants: [] });
 
@@ -80,9 +98,17 @@ describe('useEmailThread', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockUseAtomFamilyStateValue.mockReturnValue(false);
+    mockUseMessageThreadChannel.mockReturnValue({
+      messageThreadChannel: EMAIL_CHANNEL,
+      messageThreadChannelLoading: false,
+    });
   });
 
-  it('returns the newest page oldest first and replies on the channel of its latest message', () => {
+  it('opens a chat on its newest page and replies on the channel of its latest message', () => {
+    mockUseMessageThreadChannel.mockReturnValue({
+      messageThreadChannel: CHAT_CHANNEL,
+      messageThreadChannelLoading: false,
+    });
     stubQueries({
       messages: [buildMessage('message-3'), buildMessage('message-2')],
       hasNextPage: true,
@@ -97,10 +123,53 @@ describe('useEmailThread', () => {
 
     const { result } = renderHook(() => useEmailThread('thread-id'));
 
+    expect(getMessagesOrderBy()).toEqual([{ receivedAt: 'DescNullsFirst' }]);
     expect(result.current.messages.map(({ id }) => id)).toEqual([
       'message-2',
       'message-3',
     ]);
+    expect(result.current.lastMessageChannelId).toBe('channel-id');
+  });
+
+  it('opens an email thread on its oldest page and waits for the last one to pick the reply channel', () => {
+    stubQueries({
+      messages: [buildMessage('message-1'), buildMessage('message-2')],
+      hasNextPage: true,
+      associations: [
+        {
+          id: 'association-2',
+          messageId: 'message-2',
+          messageChannelId: 'channel-id',
+        },
+      ],
+    });
+
+    const { result, rerender } = renderHook(() => useEmailThread('thread-id'));
+
+    expect(getMessagesOrderBy()).toEqual([{ receivedAt: 'AscNullsLast' }]);
+    expect(result.current.messages.map(({ id }) => id)).toEqual([
+      'message-1',
+      'message-2',
+    ]);
+    expect(result.current.lastMessageChannelId).toBeNull();
+
+    stubQueries({
+      messages: [
+        buildMessage('message-1'),
+        buildMessage('message-2'),
+        buildMessage('message-3'),
+      ],
+      associations: [
+        {
+          id: 'association-3',
+          messageId: 'message-3',
+          messageChannelId: 'channel-id',
+        },
+      ],
+    });
+
+    rerender();
+
     expect(result.current.lastMessageChannelId).toBe('channel-id');
   });
 
@@ -121,7 +190,7 @@ describe('useEmailThread', () => {
     expect(result.current.lastMessageChannelId).toBe('channel-id');
 
     stubQueries({
-      messages: [buildMessage('message-2'), buildMessage('message-1')],
+      messages: [buildMessage('message-1'), buildMessage('message-2')],
       associations: [],
     });
 
