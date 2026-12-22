@@ -560,9 +560,9 @@ export class WorkspaceService {
     let customDomainRegistered = false;
 
     if (payload.customDomain === null && isDefined(workspace.customDomain)) {
-      await this.customHostnameService.deleteHostnameSilently(
-        workspace.customDomain,
-      );
+      await this.customHostnameService.deleteHostnameSilently({
+        hostname: workspace.customDomain,
+      });
       workspace.isCustomDomainEnabled = false;
     }
 
@@ -676,7 +676,7 @@ export class WorkspaceService {
     } catch (error) {
       if (payload.customDomain && customDomainRegistered) {
         this.customHostnameService
-          .deleteHostnameSilently(payload.customDomain)
+          .deleteHostnameSilently({ hostname: payload.customDomain })
           .catch((err) => {
             this.exceptionHandlerService.captureExceptions([err]);
           });
@@ -1123,9 +1123,9 @@ export class WorkspaceService {
     );
 
     if (workspace.customDomain) {
-      await this.customHostnameService.deleteHostnameSilently(
-        workspace.customDomain,
-      );
+      await this.customHostnameService.deleteHostnameSilently({
+        hostname: workspace.customDomain,
+      });
       this.logger.log(`workspace ${workspace.id} custom domain deleted`);
     }
 

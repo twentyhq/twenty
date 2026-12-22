@@ -51,8 +51,9 @@ export class UnsubscribeHostnameService {
 
   private async registerOrAdoptHostname(hostname: string): Promise<string> {
     try {
-      const createdHostname =
-        await this.customHostnameService.registerHostname(hostname);
+      const createdHostname = await this.customHostnameService.registerHostname(
+        { hostname },
+      );
 
       return createdHostname.id;
     } catch (error) {
@@ -61,7 +62,7 @@ export class UnsubscribeHostnameService {
         error.code === CustomHostnameExceptionCode.HOSTNAME_ALREADY_REGISTERED
       ) {
         const existingHostnameId =
-          await this.customHostnameService.getHostnameId(hostname);
+          await this.customHostnameService.getHostnameId({ hostname });
 
         if (isNonEmptyString(existingHostnameId)) {
           return existingHostnameId;
@@ -77,9 +78,9 @@ export class UnsubscribeHostnameService {
       return;
     }
 
-    const isWorking = await this.customHostnameService.isHostnameWorking(
-      emailingDomain.unsubscribeHostname,
-    );
+    const isWorking = await this.customHostnameService.isHostnameWorking({
+      hostname: emailingDomain.unsubscribeHostname,
+    });
 
     await this.emailingDomainRepository.update(
       emailingDomain.workspaceId,
@@ -100,9 +101,9 @@ export class UnsubscribeHostnameService {
     for (const unsubscribeHostname of getRegisteredUnsubscribeHostnames([
       emailingDomain,
     ])) {
-      await this.customHostnameService.deleteHostnameSilently(
-        unsubscribeHostname,
-      );
+      await this.customHostnameService.deleteHostnameSilently({
+        hostname: unsubscribeHostname,
+      });
     }
   }
 
@@ -185,9 +186,9 @@ export class UnsubscribeHostnameService {
 
     try {
       const hostnameWithRecords =
-        await this.customHostnameService.getHostnameWithRecords(
-          emailingDomain.unsubscribeHostname,
-        );
+        await this.customHostnameService.getHostnameWithRecords({
+          hostname: emailingDomain.unsubscribeHostname,
+        });
 
       if (!isDefined(hostnameWithRecords)) {
         return [];

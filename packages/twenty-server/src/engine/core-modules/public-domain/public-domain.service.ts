@@ -68,7 +68,8 @@ export class PublicDomainService {
       id: publicDomain.id,
     });
 
-    await this.customHostnameService.deleteHostnameSilently(formattedDomain, {
+    await this.customHostnameService.deleteHostnameSilently({
+      hostname: formattedDomain,
       isPublicDomain: true,
     });
   }
@@ -129,7 +130,8 @@ export class PublicDomainService {
       );
     }
 
-    await this.customHostnameService.registerHostname(formattedDomain, {
+    await this.customHostnameService.registerHostname({
+      hostname: formattedDomain,
       isPublicDomain: true,
     });
 
@@ -139,7 +141,8 @@ export class PublicDomainService {
         { domain: formattedDomain, applicationId },
       );
     } catch (error) {
-      await this.customHostnameService.deleteHostnameSilently(formattedDomain, {
+      await this.customHostnameService.deleteHostnameSilently({
+        hostname: formattedDomain,
         isPublicDomain: true,
       });
 
@@ -192,19 +195,18 @@ export class PublicDomainService {
   ): Promise<DomainValidRecords | undefined> {
     const publicDomainWithRecords =
       domainValidRecords ??
-      (await this.customHostnameService.getHostnameWithRecords(
-        publicDomain.domain,
-        {
-          isPublicDomain: true,
-        },
-      ));
+      (await this.customHostnameService.getHostnameWithRecords({
+        hostname: publicDomain.domain,
+        isPublicDomain: true,
+      }));
 
     if (!publicDomainWithRecords) {
       return;
     }
 
     const isCustomDomainWorking =
-      await this.customHostnameService.isHostnameWorking(publicDomain.domain, {
+      await this.customHostnameService.isHostnameWorking({
+        hostname: publicDomain.domain,
         isPublicDomain: true,
       });
 

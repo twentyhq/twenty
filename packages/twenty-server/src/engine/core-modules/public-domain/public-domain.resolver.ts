@@ -161,10 +161,7 @@ export class PublicDomainResolver {
     );
 
     const domainValidRecords = await this.customHostnameService.refreshHostname(
-      domain,
-      {
-        isPublicDomain: true,
-      },
+      { hostname: domain, isPublicDomain: true },
     );
 
     return this.publicDomainService.checkPublicDomainValidRecords(

@@ -726,7 +726,7 @@ export class WorkspaceResolver {
     );
 
     const domainValidRecords = await this.customHostnameService.refreshHostname(
-      workspace.customDomain,
+      { hostname: workspace.customDomain },
     );
 
     return this.customDomainManagerService.checkCustomDomainValidRecords(

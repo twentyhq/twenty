@@ -1,14 +1,6 @@
+import { type CustomHostnameIdInput } from 'src/engine/core-modules/custom-hostname/types/custom-hostname-id-input.type';
+import { type CustomHostnameInput } from 'src/engine/core-modules/custom-hostname/types/custom-hostname-input.type';
 import { type CustomHostname } from 'src/engine/core-modules/custom-hostname/types/custom-hostname.type';
-
-export type CustomHostnameInput = {
-  hostname: string;
-  isPublicDomain?: boolean;
-};
-
-export type CustomHostnameIdInput = {
-  hostnameId: string;
-  isPublicDomain?: boolean;
-};
 
 export type CustomHostnameDriver = {
   findHostnames(input: CustomHostnameInput): Promise<CustomHostname[]>;

@@ -10,12 +10,10 @@ import {
   CustomHostnameException,
   CustomHostnameExceptionCode,
 } from 'src/engine/core-modules/custom-hostname/exceptions/custom-hostname.exception';
+import { type CustomHostnameInput } from 'src/engine/core-modules/custom-hostname/types/custom-hostname-input.type';
 import { type CustomHostname } from 'src/engine/core-modules/custom-hostname/types/custom-hostname.type';
+import { type UpdateCustomHostnameInput } from 'src/engine/core-modules/custom-hostname/types/update-custom-hostname-input.type';
 import { DomainServerConfigService } from 'src/engine/core-modules/domain/domain-server-config/services/domain-server-config.service';
-
-type CustomHostnameOptions = {
-  isPublicDomain?: boolean;
-};
 
 @Injectable()
 export class CustomHostnameService {
@@ -28,13 +26,10 @@ export class CustomHostnameService {
     return isDefined(this.customHostnameDriverFactory.getCurrentDriver());
   }
 
-  async registerHostname(
-    customDomain: string,
-    options?: CustomHostnameOptions,
-  ) {
+  async registerHostname({ hostname, isPublicDomain }: CustomHostnameInput) {
     const driver = this.customHostnameDriverFactory.getCurrentDriverOrThrow();
 
-    if (isDefined(await this.getHostnameId(customDomain, options))) {
+    if (isDefined(await this.getHostnameId({ hostname, isPublicDomain }))) {
       throw new CustomHostnameException(
         'Hostname already registered',
         CustomHostnameExceptionCode.HOSTNAME_ALREADY_REGISTERED,
@@ -42,15 +37,15 @@ export class CustomHostnameService {
       );
     }
 
-    return driver.createHostname({ hostname: customDomain, ...options });
+    return driver.createHostname({ hostname, isPublicDomain });
   }
 
-  async getHostnameWithRecords(
-    domain: string,
-    options?: CustomHostnameOptions,
-  ): Promise<DomainValidRecords | undefined> {
+  async getHostnameWithRecords({
+    hostname,
+    isPublicDomain,
+  }: CustomHostnameInput): Promise<DomainValidRecords | undefined> {
     if (
-      options?.isPublicDomain &&
+      isPublicDomain &&
       !isDefined(this.domainServerConfigService.getPublicDomainUrl().hostname)
     ) {
       throw new CustomHostnameException(
@@ -62,25 +57,27 @@ export class CustomHostnameService {
       );
     }
 
-    const customHostname = await this.findHostname(domain, options);
+    const customHostname = await this.findHostname({
+      hostname,
+      isPublicDomain,
+    });
 
     if (!isDefined(customHostname)) {
       return undefined;
     }
 
-    const { id, hostname, certificateCnameRecord, recordStatuses } =
-      customHostname;
+    const { id, certificateCnameRecord, recordStatuses } = customHostname;
 
     return {
       id,
-      domain: hostname,
+      domain: customHostname.hostname,
       records: [
         {
           validationType: 'redirection' as const,
           type: 'cname',
           status: recordStatuses.redirection,
-          key: hostname,
-          value: options?.isPublicDomain
+          key: customHostname.hostname,
+          value: isPublicDomain
             ? this.domainServerConfigService.getPublicDomainUrl().hostname
             : this.domainServerConfigService.getBaseUrl().hostname,
         },
@@ -95,42 +92,42 @@ export class CustomHostnameService {
     };
   }
 
-  async updateHostname(
-    fromHostname: string,
-    toHostname: string,
-    options?: CustomHostnameOptions,
-  ) {
-    await this.deleteHostnameIfExists({ hostname: fromHostname, options });
+  async updateHostname({
+    fromHostname,
+    toHostname,
+    isPublicDomain,
+  }: UpdateCustomHostnameInput) {
+    await this.deleteHostnameIfExists({
+      hostname: fromHostname,
+      isPublicDomain,
+    });
 
-    return this.registerHostname(toHostname, options);
+    return this.registerHostname({ hostname: toHostname, isPublicDomain });
   }
 
-  async refreshHostname(hostname: string, options?: CustomHostnameOptions) {
+  async refreshHostname({ hostname, isPublicDomain }: CustomHostnameInput) {
     const driver = this.customHostnameDriverFactory.getCurrentDriverOrThrow();
 
-    const publicDomainWithRecords = await this.getHostnameWithRecords(
+    const publicDomainWithRecords = await this.getHostnameWithRecords({
       hostname,
-      options,
-    );
+      isPublicDomain,
+    });
 
     assertIsDefinedOrThrow(publicDomainWithRecords);
 
     await driver.restartHostnameValidation({
       hostnameId: publicDomainWithRecords.id,
-      ...options,
+      isPublicDomain,
     });
 
     return publicDomainWithRecords;
   }
 
-  async deleteHostnameSilently(
-    hostname: string,
-    options?: CustomHostnameOptions,
-  ) {
+  async deleteHostnameSilently(input: CustomHostnameInput) {
     this.customHostnameDriverFactory.getCurrentDriverOrThrow();
 
     try {
-      await this.deleteHostnameIfExists({ hostname, options });
+      await this.deleteHostnameIfExists(input);
     } catch {
       return;
     }
@@ -138,22 +135,19 @@ export class CustomHostnameService {
 
   async deleteHostnameIfExists({
     hostname,
-    options,
-  }: {
-    hostname: string;
-    options?: CustomHostnameOptions;
-  }) {
+    isPublicDomain,
+  }: CustomHostnameInput) {
     const driver = this.customHostnameDriverFactory.getCurrentDriverOrThrow();
 
-    const hostnameId = await this.getHostnameId(hostname, options);
+    const hostnameId = await this.getHostnameId({ hostname, isPublicDomain });
 
     if (isDefined(hostnameId)) {
-      await driver.deleteHostname({ hostnameId, ...options });
+      await driver.deleteHostname({ hostnameId, isPublicDomain });
     }
   }
 
-  async isHostnameWorking(hostname: string, options?: CustomHostnameOptions) {
-    const customHostname = await this.findHostname(hostname, options);
+  async isHostnameWorking(input: CustomHostnameInput) {
+    const customHostname = await this.findHostname(input);
 
     return (
       customHostname?.recordStatuses.redirection === 'success' &&
@@ -161,19 +155,19 @@ export class CustomHostnameService {
     );
   }
 
-  async getHostnameId(hostname: string, options?: CustomHostnameOptions) {
-    const customHostname = await this.findHostname(hostname, options);
+  async getHostnameId(input: CustomHostnameInput) {
+    const customHostname = await this.findHostname(input);
 
     return customHostname?.id;
   }
 
-  private async findHostname(
-    hostname: string,
-    options?: CustomHostnameOptions,
-  ): Promise<CustomHostname | undefined> {
+  private async findHostname({
+    hostname,
+    isPublicDomain,
+  }: CustomHostnameInput): Promise<CustomHostname | undefined> {
     const customHostnames = await this.customHostnameDriverFactory
       .getCurrentDriverOrThrow()
-      .findHostnames({ hostname, ...options });
+      .findHostnames({ hostname, isPublicDomain });
 
     if (customHostnames.length > 1) {
       const hostnameCount = customHostnames.length;
