@@ -4,6 +4,7 @@ import { WorkspaceActivationStatus } from 'twenty-shared/workspace';
 import { IsNull, Not, Raw, Repository } from 'typeorm';
 
 import { SentryCronMonitor } from 'src/engine/core-modules/cron/sentry-cron-monitor.decorator';
+import { ExceptionHandlerService } from 'src/engine/core-modules/exception-handler/exception-handler.service';
 import { CustomDomainManagerService } from 'src/engine/core-modules/domain/custom-domain-manager/services/custom-domain-manager.service';
 import { Process } from 'src/engine/core-modules/message-queue/decorators/process.decorator';
 import { Processor } from 'src/engine/core-modules/message-queue/decorators/processor.decorator';
@@ -18,6 +19,7 @@ export class CheckCustomDomainValidRecordsCronJob {
     @InjectRepository(WorkspaceEntity)
     private readonly workspaceRepository: Repository<WorkspaceEntity>,
     private readonly customDomainManagerService: CustomDomainManagerService,
+    private readonly exceptionHandlerService: ExceptionHandlerService,
   ) {}
 
   @Process(CheckCustomDomainValidRecordsCronJob.name)
@@ -43,9 +45,9 @@ export class CheckCustomDomainValidRecordsCronJob {
           workspace,
         );
       } catch (error) {
-        throw new Error(
-          `[${CheckCustomDomainValidRecordsCronJob.name}] Cannot check custom domain for workspaces: ${error.message}`,
-        );
+        this.exceptionHandlerService.captureExceptions([error], {
+          workspace: { id: workspace.id },
+        });
       }
     }
   }

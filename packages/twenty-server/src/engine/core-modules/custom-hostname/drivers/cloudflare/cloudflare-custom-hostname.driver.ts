@@ -1,6 +1,7 @@
 /* @license Enterprise */
 import { msg } from '@lingui/core/macro';
 import Cloudflare from 'cloudflare';
+import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
 
 import { CLOUDFLARE_SSL_PARAMS } from 'src/engine/core-modules/custom-hostname/drivers/cloudflare/constants/cloudflare-ssl-params.constant';
 import { type CloudflareCustomHostnameDriverOptions } from 'src/engine/core-modules/custom-hostname/drivers/cloudflare/types/cloudflare-custom-hostname-driver-options.type';
@@ -18,6 +19,7 @@ import { type CustomHostname } from 'src/engine/core-modules/custom-hostname/typ
 
 export class CloudflareCustomHostnameDriver implements CustomHostnameDriver {
   private readonly cloudflareClient: Cloudflare;
+  private readonly dcvDelegationIdByZoneId = new Map<string, string>();
 
   constructor(private readonly options: CloudflareCustomHostnameDriverOptions) {
     this.cloudflareClient = new Cloudflare({ apiToken: options.apiKey });
@@ -27,10 +29,14 @@ export class CloudflareCustomHostnameDriver implements CustomHostnameDriver {
     hostname,
     isPublicDomain,
   }: CustomHostnameInput): Promise<CustomHostname[]> {
+    const zoneId = this.getZoneId(isPublicDomain);
+
     const { result } = await this.cloudflareClient.customHostnames.list({
-      zone_id: this.getZoneId(isPublicDomain),
+      zone_id: zoneId,
       hostname,
     });
+
+    const dcvDelegationId = await this.getDcvDelegationId(zoneId);
 
     return result.map((customHostname) => ({
       id: customHostname.id,
@@ -38,7 +44,7 @@ export class CloudflareCustomHostnameDriver implements CustomHostnameDriver {
       certificateCnameRecord: getCloudflareCertificateCnameRecord({
         hostname: customHostname.hostname,
         ssl: customHostname.ssl,
-        dcvDelegationId: this.options.dcvDelegationId,
+        dcvDelegationId,
       }),
       recordStatuses: {
         redirection: getRecordStatusFromCloudflareHostnameStatus(
@@ -54,11 +60,15 @@ export class CloudflareCustomHostnameDriver implements CustomHostnameDriver {
     isPublicDomain,
   }: CustomHostnameInput): Promise<Pick<CustomHostname, 'id'>> {
     try {
-      const { id } = await this.cloudflareClient.customHostnames.create({
-        zone_id: this.getZoneId(isPublicDomain),
-        hostname,
-        ssl: CLOUDFLARE_SSL_PARAMS,
-      });
+      // A retry after a lost reply would conflict with the hostname we just created.
+      const { id } = await this.cloudflareClient.customHostnames.create(
+        {
+          zone_id: this.getZoneId(isPublicDomain),
+          hostname,
+          ssl: CLOUDFLARE_SSL_PARAMS,
+        },
+        { maxRetries: 0 },
+      );
 
       return { id };
     } catch (error) {
@@ -111,6 +121,24 @@ export class CloudflareCustomHostnameDriver implements CustomHostnameDriver {
 
       throw error;
     }
+  }
+
+  private async getDcvDelegationId(zoneId: string): Promise<string> {
+    const cachedDcvDelegationId = this.dcvDelegationIdByZoneId.get(zoneId);
+
+    if (isDefined(cachedDcvDelegationId)) {
+      return cachedDcvDelegationId;
+    }
+
+    const { uuid } = await this.cloudflareClient.dcvDelegation.get({
+      zone_id: zoneId,
+    });
+
+    assertIsDefinedOrThrow(uuid);
+
+    this.dcvDelegationIdByZoneId.set(zoneId, uuid);
+
+    return uuid;
   }
 
   private getZoneId(isPublicDomain?: boolean): string {

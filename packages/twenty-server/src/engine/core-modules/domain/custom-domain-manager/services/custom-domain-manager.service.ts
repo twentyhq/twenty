@@ -80,16 +80,9 @@ export class CustomDomainManagerService {
       return;
     }
 
-    if (isDefined(workspace.customDomain)) {
-      await this.customHostnameService.updateHostname({
-        fromHostname: workspace.customDomain,
-        toHostname: customDomain,
-      });
-    } else {
-      await this.customHostnameService.registerHostname({
-        hostname: customDomain,
-      });
-    }
+    await this.customHostnameService.registerHostname({
+      hostname: customDomain,
+    });
   }
 
   async checkCustomDomainValidRecords(
@@ -103,8 +96,6 @@ export class CustomDomainManagerService {
       (await this.customHostnameService.getHostnameWithRecords({
         hostname: workspace.customDomain,
       }));
-
-    assertIsDefinedOrThrow(customDomainWithRecords);
 
     const isCustomDomainWorking =
       await this.customHostnameService.isHostnameWorking({
@@ -129,6 +120,8 @@ export class CustomDomainManagerService {
         {},
       );
     }
+
+    assertIsDefinedOrThrow(customDomainWithRecords);
 
     return {
       ...customDomainWithRecords,

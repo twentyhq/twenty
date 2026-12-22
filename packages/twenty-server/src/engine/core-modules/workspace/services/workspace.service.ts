@@ -557,26 +557,6 @@ export class WorkspaceService {
       });
     }
 
-    let customDomainRegistered = false;
-
-    if (payload.customDomain === null && isDefined(workspace.customDomain)) {
-      await this.customHostnameService.deleteHostnameSilently({
-        hostname: workspace.customDomain,
-      });
-      workspace.isCustomDomainEnabled = false;
-    }
-
-    if (
-      payload.customDomain &&
-      workspace.customDomain !== payload.customDomain
-    ) {
-      await this.customDomainManagerService.setCustomDomain(
-        workspace,
-        payload.customDomain,
-      );
-      customDomainRegistered = true;
-    }
-
     const authProvidersBySystem = {
       google: this.twentyConfigService.get('AUTH_GOOGLE_ENABLED'),
       password: this.twentyConfigService.get('AUTH_PASSWORD_ENABLED'),
@@ -649,6 +629,19 @@ export class WorkspaceService {
       payload.isInternalImportEnabled ??
       payload.isInternalMessagesImportEnabled;
 
+    let customDomainRegistered = false;
+
+    if (
+      payload.customDomain &&
+      workspace.customDomain !== payload.customDomain
+    ) {
+      await this.customDomainManagerService.setCustomDomain(
+        workspace,
+        payload.customDomain,
+      );
+      customDomainRegistered = true;
+    }
+
     let updatedWorkspace: WorkspaceEntity;
 
     try {
@@ -693,6 +686,16 @@ export class WorkspaceService {
       await this.fileCorePictureService.deleteCorePicture({
         fileId: workspace.logoFileId,
         workspaceId: workspace.id,
+      });
+    }
+
+    if (
+      isDefined(workspace.customDomain) &&
+      workspace.customDomain !== updatedWorkspace.customDomain &&
+      this.customHostnameService.isConfigured()
+    ) {
+      await this.customHostnameService.deleteHostnameSilently({
+        hostname: workspace.customDomain,
       });
     }
 

@@ -12,7 +12,6 @@ import {
 } from 'src/engine/core-modules/custom-hostname/exceptions/custom-hostname.exception';
 import { type CustomHostnameInput } from 'src/engine/core-modules/custom-hostname/types/custom-hostname-input.type';
 import { type CustomHostname } from 'src/engine/core-modules/custom-hostname/types/custom-hostname.type';
-import { type UpdateCustomHostnameInput } from 'src/engine/core-modules/custom-hostname/types/update-custom-hostname-input.type';
 import { DomainServerConfigService } from 'src/engine/core-modules/domain/domain-server-config/services/domain-server-config.service';
 import { ExceptionHandlerService } from 'src/engine/core-modules/exception-handler/exception-handler.service';
 
@@ -39,7 +38,22 @@ export class CustomHostnameService {
       );
     }
 
-    return driver.createHostname({ hostname, isPublicDomain });
+    try {
+      return await driver.createHostname({ hostname, isPublicDomain });
+    } catch (error) {
+      if (error instanceof CustomHostnameException) {
+        throw error;
+      }
+
+      // The hostname did not exist just before, so if it does now only the reply was lost.
+      const hostnameId = await this.getHostnameId({ hostname, isPublicDomain });
+
+      if (!isDefined(hostnameId)) {
+        throw error;
+      }
+
+      return { id: hostnameId };
+    }
   }
 
   async getHostnameWithRecords({
@@ -92,19 +106,6 @@ export class CustomHostnameService {
         },
       ],
     };
-  }
-
-  async updateHostname({
-    fromHostname,
-    toHostname,
-    isPublicDomain,
-  }: UpdateCustomHostnameInput) {
-    await this.deleteHostnameIfExists({
-      hostname: fromHostname,
-      isPublicDomain,
-    });
-
-    return this.registerHostname({ hostname: toHostname, isPublicDomain });
   }
 
   async refreshHostname({ hostname, isPublicDomain }: CustomHostnameInput) {

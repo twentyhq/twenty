@@ -2,6 +2,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 
 import { Repository, Raw } from 'typeorm';
 
+import { ExceptionHandlerService } from 'src/engine/core-modules/exception-handler/exception-handler.service';
 import { Process } from 'src/engine/core-modules/message-queue/decorators/process.decorator';
 import { Processor } from 'src/engine/core-modules/message-queue/decorators/processor.decorator';
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
@@ -19,6 +20,7 @@ export class CheckPublicDomainsValidRecordsCronJob {
     @InjectRepository(PublicDomainEntity)
     private readonly publicDomainRepository: Repository<PublicDomainEntity>,
     private readonly publicDomainService: PublicDomainService,
+    private readonly exceptionHandlerService: ExceptionHandlerService,
   ) {}
 
   @Process(CheckPublicDomainsValidRecordsCronJob.name)
@@ -42,9 +44,9 @@ export class CheckPublicDomainsValidRecordsCronJob {
           publicDomain,
         );
       } catch (error) {
-        throw new Error(
-          `[${CheckPublicDomainsValidRecordsCronJob.name}] Cannot check public domain: ${error.message}`,
-        );
+        this.exceptionHandlerService.captureExceptions([error], {
+          workspace: { id: publicDomain.workspaceId },
+        });
       }
     }
   }

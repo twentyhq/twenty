@@ -38,9 +38,6 @@ export class CustomHostnameDriverFactory extends DriverFactoryBase<CustomHostnam
       publicDomainZoneId: this.twentyConfigService.get(
         'CLOUDFLARE_PUBLIC_DOMAIN_ZONE_ID',
       ),
-      dcvDelegationId: this.twentyConfigService.get(
-        'CLOUDFLARE_DCV_DELEGATION_ID',
-      ),
     });
   }
 

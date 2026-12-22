@@ -2255,15 +2255,6 @@ export class ConfigVariables {
   @ConfigVariablesMetadata({
     group: ConfigVariablesGroup.CLOUDFLARE_CONFIG,
     description:
-      'Id to generate value for CNAME record to validate ownership and manage ssl for custom hostname with Cloudflare',
-    type: ConfigVariableType.STRING,
-  })
-  @IsOptional()
-  CLOUDFLARE_DCV_DELEGATION_ID: string;
-
-  @ConfigVariablesMetadata({
-    group: ConfigVariablesGroup.CLOUDFLARE_CONFIG,
-    description:
       'Store the visitor location headers Cloudflare adds (cf-ipcountry, ' +
       'cf-region, cf-ipcity) on user sessions. Only enable when every ' +
       'request reaches the server through Cloudflare: otherwise clients ' +
