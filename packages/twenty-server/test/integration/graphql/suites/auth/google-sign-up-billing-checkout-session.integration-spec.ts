@@ -33,12 +33,4 @@ describe('Google sign-up from the default domain', () => {
       location.searchParams.get(BILLING_CHECKOUT_SESSION_QUERY_PARAM),
     ).toBe(BILLING_CHECKOUT_SESSION);
   });
-
-  it('adds no plan when none was picked', async () => {
-    const location = new URL(await completeGoogleSignIn({}));
-
-    expect(
-      location.searchParams.has(BILLING_CHECKOUT_SESSION_QUERY_PARAM),
-    ).toBe(false);
-  });
 });

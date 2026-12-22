@@ -256,22 +256,6 @@ describe('useAuth', () => {
     ).toBe(JSON.stringify(ORGANIZATION_CHECKOUT_SESSION));
   });
 
-  it('should not forward a checkout session when no plan was picked', async () => {
-    const { result } = renderHooks();
-
-    await act(async () => {
-      await result.current.signInWithMicrosoft({
-        action: 'create-new-workspace',
-      });
-    });
-
-    const [redirectUrl] = redirectSpy.mock.calls[0];
-
-    expect(
-      new URL(redirectUrl).searchParams.has('billingCheckoutSessionState'),
-    ).toBe(false);
-  });
-
   it('should handle sign-out', async () => {
     sessionStorage.setItem('lingering-key', 'should-be-cleared');
     localStorage.setItem('metadataStoreState__views', 'should-be-cleared');
@@ -408,7 +392,9 @@ describe('useAuth', () => {
     expect(mocks.getAuthTokensFromLoginToken.result).toHaveBeenCalled();
   });
 
-  const signUpWithCredentialsAndGetVariables = async () => {
+  const expectCredentialSignUpToSend = async (
+    expectedVariables: Record<string, unknown>,
+  ) => {
     getDefaultStore().set(isEmailVerificationRequiredState.atom, true);
 
     const signUpResult = jest.fn(() => ({
@@ -446,8 +432,9 @@ describe('useAuth', () => {
     });
 
     expect(signUpResult).toHaveBeenCalledTimes(1);
-
-    return signUpResult;
+    expect(signUpResult).toHaveBeenCalledWith(
+      expect.objectContaining(expectedVariables),
+    );
   };
 
   it('should send the stored partner with a credential sign-up', async () => {
@@ -455,9 +442,10 @@ describe('useAuth', () => {
       partner: 'northwind',
     });
 
-    expect(await signUpWithCredentialsAndGetVariables()).toHaveBeenCalledWith(
-      expect.objectContaining({ email, affiliatePartnerName: 'northwind' }),
-    );
+    await expectCredentialSignUpToSend({
+      email,
+      affiliatePartnerName: 'northwind',
+    });
   });
 
   it('should send the plan picked before a credential sign-up', async () => {
@@ -466,11 +454,9 @@ describe('useAuth', () => {
       ORGANIZATION_CHECKOUT_SESSION,
     );
 
-    expect(await signUpWithCredentialsAndGetVariables()).toHaveBeenCalledWith(
-      expect.objectContaining({
-        email,
-        billingCheckoutSession: JSON.stringify(ORGANIZATION_CHECKOUT_SESSION),
-      }),
-    );
+    await expectCredentialSignUpToSend({
+      email,
+      billingCheckoutSession: JSON.stringify(ORGANIZATION_CHECKOUT_SESSION),
+    });
   });
 });

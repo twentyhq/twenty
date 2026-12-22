@@ -933,7 +933,7 @@ export class AuthService {
       pathname: AppPath.Verify,
       searchParams: {
         loginToken,
-        ...(billingCheckoutSessionState
+        ...(isNonEmptyString(billingCheckoutSessionState)
           ? {
               [BILLING_CHECKOUT_SESSION_QUERY_PARAM]:
                 billingCheckoutSessionState,
