@@ -1,6 +1,6 @@
 import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
-import { expect, fn, userEvent, within } from 'storybook/test';
+import { expect, fireEvent, fn, userEvent, within } from 'storybook/test';
 
 import {
   IconBuildingSkyscraper,
@@ -48,7 +48,20 @@ export const DisplayInteraction: Story = {
     const canvas = within(canvasElement);
     const group = canvas.getByRole('group', { name: 'ARR filter' });
 
+    const segments = within(group).getAllByRole('button');
+
     await expect(group.getBoundingClientRect().height).toBe(24);
+    await expect(segments.map((segment) => segment.textContent)).toEqual([
+      'ARR',
+      '≥',
+      '$1,000,000',
+      '',
+    ]);
+    for (const segment of segments) {
+      await expect(segment).toHaveAttribute('data-variant', 'ghost');
+      await expect(segment).toHaveAttribute('data-color', 'neutral');
+      await expect(segment).toHaveAttribute('data-size', 'sm');
+    }
 
     await userEvent.tab();
     await expect(
@@ -168,6 +181,9 @@ export const InlineValueInteraction: Story = {
         .getBoundingClientRect().height,
     ).toBe(24);
 
+    fireEvent.keyDown(input, { key: 'Enter', isComposing: true });
+    await expect(input).toHaveFocus();
+
     for (const key of ['{Enter}', '{Escape}']) {
       await userEvent.click(input);
       await userEvent.keyboard(key);
@@ -206,6 +222,15 @@ export const Danger: Story = {
       </FilterChip.Action>
     </FilterChip.Root>
   ),
+};
+
+export const DangerInteraction: Story = {
+  ...Danger,
+  play: async ({ canvasElement }) => {
+    for (const segment of within(canvasElement).getAllByRole('button')) {
+      await expect(segment).toHaveAttribute('data-color', 'danger');
+    }
+  },
 };
 
 export const FixedSegments: Story = {
