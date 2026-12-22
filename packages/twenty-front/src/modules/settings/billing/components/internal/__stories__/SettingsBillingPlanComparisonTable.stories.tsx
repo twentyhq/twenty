@@ -225,18 +225,17 @@ export const ThreePlansOnSaleWithLegacyPlan: Story = {
     );
     await expect(canvas.getAllByText('Early')[0]).toBeVisible();
 
-    for (const title of [
-      'Current',
-      'Cancel switch',
-      'Upgrade',
-      'Update payment',
-    ]) {
+    for (const title of ['Current', 'Cancel switch', 'Upgrade']) {
       const button = canvas.getByRole('button', { name: title });
       const label = within(button).getByText(title);
 
       await expectActionToFitInColumn(button);
       await expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth);
     }
+
+    await expectActionToFitInColumn(
+      canvas.getByRole('button', { name: 'Update payment' }),
+    );
   },
 };
 

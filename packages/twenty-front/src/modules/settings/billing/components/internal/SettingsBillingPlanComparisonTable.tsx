@@ -216,8 +216,7 @@ const StyledPriceSuffix = styled.span`
 `;
 
 const StyledActionSlot = styled.div<{ isCompact: boolean }>`
-  max-width: ${({ isCompact }) =>
-    isCompact ? `calc(100% + ${themeCssVariables.spacing[1]})` : 'none'};
+  max-width: ${({ isCompact }) => (isCompact ? '100%' : 'none')};
   min-width: 0;
 
   @media (max-width: ${MOBILE_VIEWPORT}px) {
