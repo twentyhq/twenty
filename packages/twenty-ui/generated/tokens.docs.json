@@ -6951,10 +6951,38 @@
     "isNumber": false
   },
   {
+    "path": "text.body.lineHeight",
+    "cssVariable": "--t-text-body-line-height",
+    "light": "16px",
+    "dark": "16px",
+    "isNumber": false
+  },
+  {
+    "path": "text.body.lineHeightParagraph",
+    "cssVariable": "--t-text-body-line-height-paragraph",
+    "light": "20px",
+    "dark": "20px",
+    "isNumber": false
+  },
+  {
+    "path": "text.body.lineHeightReading",
+    "cssVariable": "--t-text-body-line-height-reading",
+    "light": "24px",
+    "dark": "24px",
+    "isNumber": false
+  },
+  {
     "path": "text.body.size",
     "cssVariable": "--t-text-body-size",
     "light": "13px",
     "dark": "13px",
+    "isNumber": false
+  },
+  {
+    "path": "text.caption.lineHeight",
+    "cssVariable": "--t-text-caption-line-height",
+    "light": "14px",
+    "dark": "14px",
     "isNumber": false
   },
   {
@@ -6965,10 +6993,24 @@
     "isNumber": false
   },
   {
+    "path": "text.description.lineHeight",
+    "cssVariable": "--t-text-description-line-height",
+    "light": "16px",
+    "dark": "16px",
+    "isNumber": false
+  },
+  {
     "path": "text.description.size",
     "cssVariable": "--t-text-description-size",
     "light": "12px",
     "dark": "12px",
+    "isNumber": false
+  },
+  {
+    "path": "text.display.lineHeight",
+    "cssVariable": "--t-text-display-line-height",
+    "light": "26px",
+    "dark": "26px",
     "isNumber": false
   },
   {
@@ -7035,10 +7077,24 @@
     "isNumber": true
   },
   {
+    "path": "text.micro.lineHeight",
+    "cssVariable": "--t-text-micro-line-height",
+    "light": "10px",
+    "dark": "10px",
+    "isNumber": false
+  },
+  {
     "path": "text.micro.size",
     "cssVariable": "--t-text-micro-size",
     "light": "8px",
     "dark": "8px",
+    "isNumber": false
+  },
+  {
+    "path": "text.page.lineHeight",
+    "cssVariable": "--t-text-page-line-height",
+    "light": "20px",
+    "dark": "20px",
     "isNumber": false
   },
   {
@@ -7056,6 +7112,13 @@
     "isNumber": true
   },
   {
+    "path": "text.section.lineHeight",
+    "cssVariable": "--t-text-section-line-height",
+    "light": "16px",
+    "dark": "16px",
+    "isNumber": false
+  },
+  {
     "path": "text.section.size",
     "cssVariable": "--t-text-section-size",
     "light": "13px",
@@ -7068,6 +7131,13 @@
     "light": "600",
     "dark": "600",
     "isNumber": true
+  },
+  {
+    "path": "text.title.lineHeight",
+    "cssVariable": "--t-text-title-line-height",
+    "light": "24px",
+    "dark": "24px",
+    "isNumber": false
   },
   {
     "path": "text.title.size",

@@ -45,30 +45,40 @@ export const THEME_DARK: typeof THEME_LIGHT = {
     display: {
       size: '24px',
       weight: 600,
+      lineHeight: '26px',
     },
     title: {
       size: '20px',
       weight: 600,
+      lineHeight: '24px',
     },
     page: {
       size: '16px',
       weight: 600,
+      lineHeight: '20px',
     },
     section: {
       size: '13px',
       weight: 600,
+      lineHeight: '16px',
     },
     body: {
       size: '13px',
+      lineHeight: '16px',
+      lineHeightParagraph: '20px',
+      lineHeightReading: '24px',
     },
     description: {
       size: '12px',
+      lineHeight: '16px',
     },
     caption: {
       size: '11px',
+      lineHeight: '14px',
     },
     micro: {
       size: '8px',
+      lineHeight: '10px',
     },
     lineHeight: {
       lg: 1.5,

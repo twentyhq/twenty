@@ -42,30 +42,40 @@ export const themeCssVariables = {
     display: {
       size: 'var(--t-text-display-size)',
       weight: 'var(--t-text-display-weight)',
+      lineHeight: 'var(--t-text-display-line-height)',
     },
     title: {
       size: 'var(--t-text-title-size)',
       weight: 'var(--t-text-title-weight)',
+      lineHeight: 'var(--t-text-title-line-height)',
     },
     page: {
       size: 'var(--t-text-page-size)',
       weight: 'var(--t-text-page-weight)',
+      lineHeight: 'var(--t-text-page-line-height)',
     },
     section: {
       size: 'var(--t-text-section-size)',
       weight: 'var(--t-text-section-weight)',
+      lineHeight: 'var(--t-text-section-line-height)',
     },
     body: {
       size: 'var(--t-text-body-size)',
+      lineHeight: 'var(--t-text-body-line-height)',
+      lineHeightParagraph: 'var(--t-text-body-line-height-paragraph)',
+      lineHeightReading: 'var(--t-text-body-line-height-reading)',
     },
     description: {
       size: 'var(--t-text-description-size)',
+      lineHeight: 'var(--t-text-description-line-height)',
     },
     caption: {
       size: 'var(--t-text-caption-size)',
+      lineHeight: 'var(--t-text-caption-line-height)',
     },
     micro: {
       size: 'var(--t-text-micro-size)',
+      lineHeight: 'var(--t-text-micro-line-height)',
     },
     lineHeight: {
       lg: 'var(--t-text-line-height-lg)',

@@ -11,8 +11,8 @@ export const StyledMarkdownContainer = styled.div<{
   border-radius: ${themeCssVariables.border.radius.sm};
   line-height: ${({ displayMode }) =>
     displayMode === 'default'
-      ? `calc(${themeCssVariables.text.lineHeight.lg} * 100%)`
-      : themeCssVariables.spacing[6]};
+      ? themeCssVariables.text.body.lineHeightParagraph
+      : themeCssVariables.text.body.lineHeightReading};
   margin: ${({ displayMode }) =>
     displayMode === 'default' ? `${themeCssVariables.spacing['1.5']} 0` : '0'};
   overflow-x: auto;
@@ -63,22 +63,22 @@ export const StyledMarkdownContainer = styled.div<{
   }
 
   h1 {
-    font-size: 1.6em;
-    line-height: 1.25;
+    font-size: ${themeCssVariables.text.title.size};
+    line-height: ${themeCssVariables.text.title.lineHeight};
     margin-bottom: 12px;
     margin-top: 24px;
   }
 
   h2 {
-    font-size: 1.3em;
-    line-height: 1.25;
+    font-size: ${themeCssVariables.text.page.size};
+    line-height: ${themeCssVariables.text.page.lineHeight};
     margin-bottom: 10px;
     margin-top: 20px;
   }
 
   h3 {
-    font-size: 1.15em;
-    line-height: 1.25;
+    font-size: ${themeCssVariables.text.section.size};
+    line-height: ${themeCssVariables.text.section.lineHeight};
     margin-bottom: 8px;
     margin-top: 18px;
   }
@@ -139,7 +139,7 @@ export const StyledMarkdownContainer = styled.div<{
     background-color: ${themeCssVariables.background.transparent.light};
     border-radius: ${themeCssVariables.border.radius.sm};
     font-family: ${themeCssVariables.code.font.family}, monospace;
-    font-size: 0.9em;
+    font-size: ${themeCssVariables.text.description.size};
     padding: ${themeCssVariables.spacing[0]} ${themeCssVariables.spacing[1]};
   }
 

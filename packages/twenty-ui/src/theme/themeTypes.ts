@@ -42,30 +42,40 @@ export type ThemeType = {
     display: {
       size: string;
       weight: number;
+      lineHeight: string;
     };
     title: {
       size: string;
       weight: number;
+      lineHeight: string;
     };
     page: {
       size: string;
       weight: number;
+      lineHeight: string;
     };
     section: {
       size: string;
       weight: number;
+      lineHeight: string;
     };
     body: {
       size: string;
+      lineHeight: string;
+      lineHeightParagraph: string;
+      lineHeightReading: string;
     };
     description: {
       size: string;
+      lineHeight: string;
     };
     caption: {
       size: string;
+      lineHeight: string;
     };
     micro: {
       size: string;
+      lineHeight: string;
     };
     lineHeight: {
       lg: number;
