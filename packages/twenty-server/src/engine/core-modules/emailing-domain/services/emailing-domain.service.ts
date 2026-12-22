@@ -113,7 +113,10 @@ export class EmailingDomainService {
         verifiedAt: isVerifiedOnCreation ? new Date() : null,
       });
 
-    await this.unsubscribeHostnameService.sync(workspaceId, emailingDomain.id);
+    await this.unsubscribeHostnameService.sync({
+      workspaceId,
+      emailingDomainId: emailingDomain.id,
+    });
 
     return this.withDnsRecords(
       await this.emailingDomainRepository.findOneOrFail(workspaceId, {

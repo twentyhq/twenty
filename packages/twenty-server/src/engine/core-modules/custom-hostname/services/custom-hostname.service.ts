@@ -79,7 +79,10 @@ export class CustomHostnameService {
     customHostname: { hostname, certificateCnameRecord, recordStatuses },
     isPublicDomain,
   }: {
-    customHostname: CustomHostname;
+    customHostname: Pick<
+      CustomHostname,
+      'hostname' | 'certificateCnameRecord' | 'recordStatuses'
+    >;
     isPublicDomain?: boolean;
   }): DomainValidRecords['records'] {
     return [

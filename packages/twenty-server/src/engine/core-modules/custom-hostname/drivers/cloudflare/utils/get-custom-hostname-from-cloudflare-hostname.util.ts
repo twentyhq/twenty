@@ -11,7 +11,10 @@ export const getCustomHostnameFromCloudflareHostname = ({
   cloudflareHostname: { id, hostname, status, ssl },
   dcvDelegationId,
 }: {
-  cloudflareHostname: CustomHostnameListResponse;
+  cloudflareHostname: Pick<
+    CustomHostnameListResponse,
+    'id' | 'hostname' | 'status' | 'ssl'
+  >;
   dcvDelegationId: string;
 }): CustomHostname => ({
   id,

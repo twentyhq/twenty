@@ -168,7 +168,13 @@ export class UnsubscribeHostnameService {
     }
   }
 
-  async sync(workspaceId: string, emailingDomainId: string): Promise<void> {
+  async sync({
+    workspaceId,
+    emailingDomainId,
+  }: {
+    workspaceId: string;
+    emailingDomainId: string;
+  }): Promise<void> {
     try {
       if (!this.customHostnameService.isConfigured()) {
         await this.useServerHostname(workspaceId, emailingDomainId);

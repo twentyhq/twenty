@@ -86,7 +86,10 @@ export class EmailingDomainResolver {
     this.emailGroupAccessService.validateEmailGroupAccessOrThrow();
 
     // Runs first so a failing sending-domain check cannot skip it.
-    await this.unsubscribeHostnameService.sync(currentWorkspace.id, id);
+    await this.unsubscribeHostnameService.sync({
+      workspaceId: currentWorkspace.id,
+      emailingDomainId: id,
+    });
 
     const emailingDomain =
       await this.emailingDomainService.verifyEmailingDomain({
