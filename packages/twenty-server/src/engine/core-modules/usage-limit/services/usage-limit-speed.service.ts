@@ -12,12 +12,10 @@ import {
 } from 'src/engine/core-modules/usage-limit/exceptions/usage-limit.exception';
 import { UsageLimitDefaultValueService } from 'src/engine/core-modules/usage-limit/services/usage-limit-default-value.service';
 import { UsageLimitEntitlementService } from 'src/engine/core-modules/usage-limit/services/usage-limit-entitlement.service';
-import { type FlatUsageLimit } from 'src/engine/core-modules/usage-limit/types/flat-usage-limit.type';
 import { type SpeedBucketOutcome } from 'src/engine/core-modules/usage-limit/types/speed-bucket-outcome.type';
 import { type SpeedBucketRequest } from 'src/engine/core-modules/usage-limit/types/speed-bucket-request.type';
 import { type SpeedLimitDefaultDefinition } from 'src/engine/core-modules/usage-limit/types/speed-limit-default-definition.type';
 import { type SpeedLimitDefault } from 'src/engine/core-modules/usage-limit/types/speed-limit-default.type';
-import { type UsageLimits } from 'src/engine/core-modules/usage-limit/types/usage-limits.type';
 import { buildSpeedBuckets } from 'src/engine/core-modules/usage-limit/utils/build-speed-buckets.util';
 import { buildSpendersFromAuthContext } from 'src/engine/core-modules/usage-limit/utils/build-spenders-from-auth-context.util';
 import { findSpeedLimitDefaultDefinitionsForSpenders } from 'src/engine/core-modules/usage-limit/utils/find-speed-limit-default-definitions-for-spenders.util';
@@ -217,36 +215,44 @@ export class UsageLimitSpeedService {
       return [];
     }
 
-    const limits = await this.findLimitsAdmittingOnFailure({
-      workspaceId: authContext.workspace.id,
-      resourceType,
-    });
+    const workspaceId = authContext.workspace.id;
 
-    if (!isDefined(limits)) {
+    try {
+      const [{ usageLimits }, speedLimitDefaults] = await Promise.all([
+        this.workspaceCacheService.getOrRecompute(workspaceId, ['usageLimits']),
+        this.buildSpeedLimitDefaults({
+          workspaceId,
+          speedLimitDefaultDefinitions:
+            findSpeedLimitDefaultDefinitionsForSpenders({
+              speedLimitDefaultDefinitions: definition.defaults,
+              spenders: buildSpendersFromAuthContext(authContext),
+              operationType,
+            }),
+        }),
+      ]);
+
+      return buildSpeedBuckets({
+        speedLimitDefaults,
+        limits: await this.usageLimitEntitlementService.findEnforceableLimits({
+          workspaceId,
+          limits: usageLimits.byResourceType[resourceType] ?? [],
+        }),
+        authContext,
+        resourceType,
+        operationType,
+      });
+    } catch (error) {
+      if (error instanceof WorkspaceCacheException) {
+        throw error;
+      }
+
+      this.logger.error(
+        'Usage limits unavailable, enforcement degraded',
+        error,
+      );
+
       return [];
     }
-
-    const enforceableLimits =
-      await this.usageLimitEntitlementService.findEnforceableLimits({
-        workspaceId: authContext.workspace.id,
-        limits,
-      });
-
-    return buildSpeedBuckets({
-      speedLimitDefaults: await this.buildSpeedLimitDefaults({
-        workspaceId: authContext.workspace.id,
-        speedLimitDefaultDefinitions:
-          findSpeedLimitDefaultDefinitionsForSpenders({
-            speedLimitDefaultDefinitions: definition.defaults,
-            spenders: buildSpendersFromAuthContext(authContext),
-            operationType,
-          }),
-      }),
-      limits: enforceableLimits,
-      authContext,
-      resourceType,
-      operationType,
-    });
   }
 
   private async buildSpeedLimitDefaults({
@@ -258,10 +264,17 @@ export class UsageLimitSpeedService {
   }): Promise<SpeedLimitDefault[]> {
     const speedLimitDefaults = await Promise.all(
       speedLimitDefaultDefinitions.map(async (speedLimitDefaultDefinition) => {
-        const maxTokens = await this.findDefaultLimitValueAdmittingOnFailure({
-          workspaceId,
+        const { limitValueConfigVariable, windowMsConfigVariable } =
+          speedLimitDefaultDefinition;
+
+        const maxTokens = isCrossWorkspaceSpeedLimitDefault(
           speedLimitDefaultDefinition,
-        });
+        )
+          ? this.twentyConfigService.get(limitValueConfigVariable)
+          : await this.usageLimitDefaultValueService.findDefaultLimitValue({
+              workspaceId,
+              limitValueConfigVariable,
+            });
 
         return isDefined(maxTokens)
           ? [
@@ -270,9 +283,7 @@ export class UsageLimitSpeedService {
                 counterScope: speedLimitDefaultDefinition.counterScope,
                 isOverridable: speedLimitDefaultDefinition.isOverridable,
                 maxTokens,
-                windowMs: this.twentyConfigService.get(
-                  speedLimitDefaultDefinition.windowMsConfigVariable,
-                ),
+                windowMs: this.twentyConfigService.get(windowMsConfigVariable),
               },
             ]
           : [];
@@ -280,67 +291,5 @@ export class UsageLimitSpeedService {
     );
 
     return speedLimitDefaults.flat();
-  }
-
-  private async findDefaultLimitValueAdmittingOnFailure({
-    workspaceId,
-    speedLimitDefaultDefinition,
-  }: {
-    workspaceId: string;
-    speedLimitDefaultDefinition: SpeedLimitDefaultDefinition;
-  }): Promise<number | null> {
-    if (isCrossWorkspaceSpeedLimitDefault(speedLimitDefaultDefinition)) {
-      return this.twentyConfigService.get(
-        speedLimitDefaultDefinition.limitValueConfigVariable,
-      );
-    }
-
-    try {
-      return await this.usageLimitDefaultValueService.findDefaultLimitValue({
-        workspaceId,
-        limitValueConfigVariable:
-          speedLimitDefaultDefinition.limitValueConfigVariable,
-      });
-    } catch (error) {
-      if (error instanceof WorkspaceCacheException) {
-        throw error;
-      }
-
-      this.logger.error(
-        `Usage limit default unavailable for workspace ${workspaceId}, enforcement degraded: ${error instanceof Error ? error.message : 'unknown error'}`,
-      );
-
-      return null;
-    }
-  }
-
-  private async findLimitsAdmittingOnFailure({
-    workspaceId,
-    resourceType,
-  }: {
-    workspaceId: string;
-    resourceType: UsageResourceType;
-  }): Promise<FlatUsageLimit[] | null> {
-    let usageLimits: UsageLimits;
-
-    try {
-      ({ usageLimits } = await this.workspaceCacheService.getOrRecompute(
-        workspaceId,
-        ['usageLimits'],
-      ));
-    } catch (error) {
-      if (error instanceof WorkspaceCacheException) {
-        throw error;
-      }
-
-      this.logger.error(
-        'Usage limits unavailable, enforcement degraded',
-        error,
-      );
-
-      return null;
-    }
-
-    return usageLimits.byResourceType[resourceType] ?? [];
   }
 }
