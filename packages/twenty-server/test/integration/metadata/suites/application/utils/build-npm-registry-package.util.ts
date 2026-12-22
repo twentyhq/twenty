@@ -1,5 +1,4 @@
-import { createHash } from 'crypto';
-
+import { computeNpmIntegrity } from 'test/integration/metadata/suites/application/utils/compute-npm-integrity.util';
 import { createAppTarball } from 'test/integration/metadata/suites/application/utils/create-app-tarball.util';
 
 type RegistryVersionMetadata = {
@@ -8,18 +7,13 @@ type RegistryVersionMetadata = {
   dist: { tarball: string; integrity?: string };
 };
 
-export const computeNpmIntegrity = (contents: Buffer | string): string =>
-  `sha512-${createHash('sha512').update(contents).digest('base64')}`;
-
 export type StubbedRegistryPackage = {
   tarballUrl: string;
   tarballBuffer: Buffer;
   metadata: RegistryVersionMetadata;
 };
 
-// Builds the registry metadata and tarball a stubbed npm registry serves for
-// one package version. Each override forges a mismatch the install path must
-// reject; a null metadataIntegrity stands for a registry that gives none.
+// Each override forges a mismatch the install must reject; a null integrity is a registry giving none
 export const buildNpmRegistryPackage = async ({
   registryBaseUrl,
   packageName,

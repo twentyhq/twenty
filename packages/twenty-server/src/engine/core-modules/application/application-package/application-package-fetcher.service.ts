@@ -287,8 +287,7 @@ export class ApplicationPackageFetcherService implements OnModuleInit {
         );
       }
 
-      // The integrity was checked for the version the registry named: the
-      // install records the version the package declares, so they must agree
+      // The integrity was checked for the registry's version, the install records the declared one
       if (packageJson.version !== version) {
         throw new ApplicationException(
           `Downloaded package declares version ${packageJson.version} but the registry resolved ${packageReference}`,

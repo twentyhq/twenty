@@ -1,5 +1,6 @@
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { type Manifest } from 'twenty-shared/application';
+import { isDefined } from 'twenty-shared/utils';
 
 import { type MarketplaceCatalogSyncService } from 'src/engine/core-modules/application/application-marketplace/marketplace-catalog-sync.service';
 import { type MarketplaceService } from 'src/engine/core-modules/application/application-marketplace/marketplace.service';
@@ -47,7 +48,7 @@ export const syncMarketplaceCatalogFromRegistryPackage = async ({
           'findRegistryArtifact',
         )
         .mockResolvedValue(
-          tarballUrl === null ? null : { tarballUrl, integrity },
+          isDefined(tarballUrl) ? { tarballUrl, integrity } : null,
         )
     : undefined;
 

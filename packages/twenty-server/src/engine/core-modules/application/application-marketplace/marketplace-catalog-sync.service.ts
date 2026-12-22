@@ -164,7 +164,10 @@ export class MarketplaceCatalogSyncService {
         },
       );
 
-    if (isDefined(recordedVersion?.tarballUrl)) {
+    if (
+      isDefined(recordedVersion?.tarballUrl) &&
+      isDefined(recordedVersion.integrity)
+    ) {
       return;
     }
 

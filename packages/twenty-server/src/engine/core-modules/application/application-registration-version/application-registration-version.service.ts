@@ -100,8 +100,7 @@ export class ApplicationRegistrationVersionService {
       return;
     }
 
-    // Another install or a catalog sync may have recorded this version since
-    // the package was resolved: the integrity recorded first is the one kept
+    // An install or a sync may have recorded this version since it was resolved: the first one wins
     const recordedIntegrity = isDefined(publishedVersion.integrity)
       ? publishedVersion.integrity
       : await this.recordIntegrityWhileUnset({

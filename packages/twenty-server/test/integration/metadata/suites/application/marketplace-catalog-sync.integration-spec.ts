@@ -3,11 +3,9 @@ import crypto from 'crypto';
 import { gql } from 'graphql-tag';
 import request from 'supertest';
 import { buildBaseManifest } from 'test/integration/metadata/suites/application/utils/build-base-manifest.util';
-import {
-  buildNpmRegistryPackage,
-  computeNpmIntegrity,
-} from 'test/integration/metadata/suites/application/utils/build-npm-registry-package.util';
+import { buildNpmRegistryPackage } from 'test/integration/metadata/suites/application/utils/build-npm-registry-package.util';
 import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
+import { computeNpmIntegrity } from 'test/integration/metadata/suites/application/utils/compute-npm-integrity.util';
 import { createAppTarball } from 'test/integration/metadata/suites/application/utils/create-app-tarball.util';
 import { findApplicationRegistrationByUniversalIdentifier } from 'test/integration/metadata/suites/application/utils/find-application-registration-by-universal-identifier.util';
 import { insertCatalogApplicationRegistration } from 'test/integration/metadata/suites/application/utils/insert-catalog-application-registration.util';
@@ -846,6 +844,45 @@ describe('Marketplace Catalog Sync (integration)', () => {
           tarballUrl,
         },
       ]);
+    });
+
+    it('fills the integrity of a version recorded before integrity was kept', async () => {
+      const universalIdentifier = crypto.randomUUID();
+      const registrationId = await insertCatalogRegistration({
+        universalIdentifier,
+        name: 'Versioned App',
+        sourcePackage: SOURCE_PACKAGE,
+        latestAvailableVersion: '1.0.0',
+      });
+      const tarballUrl = `https://registry.example.com/${SOURCE_PACKAGE}/-/versioned-app-1.0.0.tgz`;
+      const integrity = computeNpmIntegrity('versioned-app-1.0.0');
+
+      await ds.query(
+        `INSERT INTO core."applicationRegistrationVersion"
+          ("applicationRegistrationId", version, "sourceType", "sourcePackage", "tarballUrl")
+         VALUES ($1, '1.0.0', 'npm', $2, $3)`,
+        [registrationId, SOURCE_PACKAGE, tarballUrl],
+      );
+
+      await syncMarketplaceCatalogFromRegistryPackage({
+        packageName: SOURCE_PACKAGE,
+        version: '1.0.0',
+        manifest: buildBaseManifest({
+          appId: universalIdentifier,
+          roleId: crypto.randomUUID(),
+        }),
+        tarballUrl,
+        integrity,
+      });
+
+      expect(
+        await ds.query(
+          `SELECT version, integrity
+           FROM core."applicationRegistrationVersion"
+           WHERE "applicationRegistrationId" = $1`,
+          [registrationId],
+        ),
+      ).toEqual([{ version: '1.0.0', integrity }]);
     });
 
     it('leaves a version unrecorded until the registry provides its artifact', async () => {

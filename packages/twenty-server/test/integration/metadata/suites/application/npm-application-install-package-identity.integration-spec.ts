@@ -3,9 +3,9 @@ import { type BaseGraphQLError } from 'src/engine/core-modules/graphql/utils/gra
 import { buildBaseManifest } from 'test/integration/metadata/suites/application/utils/build-base-manifest.util';
 import {
   buildNpmRegistryPackage,
-  computeNpmIntegrity,
   type StubbedRegistryPackage,
 } from 'test/integration/metadata/suites/application/utils/build-npm-registry-package.util';
+import { computeNpmIntegrity } from 'test/integration/metadata/suites/application/utils/compute-npm-integrity.util';
 import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
 import { insertCatalogApplicationRegistration } from 'test/integration/metadata/suites/application/utils/insert-catalog-application-registration.util';
 import { installApplication } from 'test/integration/metadata/suites/application/utils/install-application.util';
@@ -301,7 +301,6 @@ describe('npm application install package identity (integration)', () => {
       });
 
       expectPackageResolutionFailure(errors);
-      // Refused on the metadata alone: the tarball is never downloaded.
       expect(stub.requestedUrls).toEqual([expectedMetadataUrl()]);
       expect(await findInstalledApplication()).toBeUndefined();
     } finally {
@@ -329,8 +328,7 @@ describe('npm application install package identity (integration)', () => {
   });
 
   it('rejects a package that declares a recorded version under another registry version', async () => {
-    // The registry names a version nothing is recorded for, with the
-    // integrity of the bytes it serves: only the declared version is pinned.
+    // The registry names an unrecorded version with its bytes' integrity: only the declared one is pinned
     const registryPackage = await buildRegistryPackage({
       metadataVersion: OTHER_VERSION,
     });
