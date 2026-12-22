@@ -15,9 +15,11 @@ export const stubGoogleChatApi = ({
   googleIdTokenKeys,
   nextFailureStatuses = [],
   tokenFailure,
+  mediaResponses = {},
   fileUploadStatus = 200,
 }: {
   fileUploadStatus?: number;
+  mediaResponses?: Record<string, () => Response>;
   googleIdTokenKeys?: JSONWebKeySet;
   nextFailureStatuses?: number[];
   tokenFailure?:
@@ -79,6 +81,14 @@ export const stubGoogleChatApi = ({
           query: Object.fromEntries(url.searchParams),
           body: isDefined(init.body) ? JSON.parse(String(init.body)) : {},
         });
+
+        const mediaResponse = Object.entries(mediaResponses).find(
+          ([mediaResourceName]) => path === `media/${mediaResourceName}`,
+        );
+
+        if (isDefined(mediaResponse)) {
+          return mediaResponse[1]();
+        }
 
         const failureStatus = pendingFailures.shift();
 

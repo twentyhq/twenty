@@ -1,4 +1,4 @@
-import { isNonEmptyArray, isNonEmptyString } from '@sniptt/guards';
+import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined } from 'twenty-sdk/utils';
 
 import { GOOGLE_CHAT_DIRECT_MESSAGE_SPACE_TYPE } from 'src/logic-functions/constants/google-chat-direct-message-space-type';
@@ -7,9 +7,8 @@ import { type GoogleChatEvent } from 'src/logic-functions/types/google-chat-even
 import { type GoogleChatInboundEvent } from 'src/logic-functions/types/google-chat-inbound-event.type';
 import { type GoogleChatSender } from 'src/logic-functions/types/google-chat-sender.type';
 import { type GoogleChatSpace } from 'src/logic-functions/types/google-chat-space.type';
-
-const toOptionalString = (value: string | undefined) =>
-  isNonEmptyString(value) ? value : undefined;
+import { parseGoogleChatAttachments } from 'src/logic-functions/utils/parse-google-chat-attachments';
+import { toOptionalString } from 'src/logic-functions/utils/to-optional-string';
 
 const parseSender = (
   event: GoogleChatEvent | undefined,
@@ -69,7 +68,7 @@ export const parseGoogleChatEvent = (
       messageName: message.name,
       text: (message.argumentText ?? message.text ?? '').trim(),
       isDirectMessage,
-      hasAttachment: isNonEmptyArray(message.attachment),
+      attachments: parseGoogleChatAttachments(message.attachment),
     };
   }
 
