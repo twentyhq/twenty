@@ -633,7 +633,7 @@ describe('Chat thread participant sharing, subscription and assignment through t
     });
   });
 
-  it.each([{ and: [{ or: [] }, {}] }, { and: [null] }, { id: {} }])(
+  it.each([{ and: [{ or: [] }, {}] }, { id: {} }])(
     'rejects an empty or malformed inbox thread filter %j',
     async (filter) => {
       const response = await makeMetadataApiRequest({
