@@ -5,11 +5,11 @@ import { PageCardLayout } from '@/ui/layout/page/components/PageCardLayout';
 import { SKELETON_HEIGHT_SIZES } from 'twenty-ui/primitives/feedback';
 
 type SettingsSkeletonLoaderProps = {
-  showContentSkeleton?: boolean;
+  shouldShowContentSkeleton?: boolean;
 };
 
 export const SettingsSkeletonLoader = ({
-  showContentSkeleton = true,
+  shouldShowContentSkeleton = true,
 }: SettingsSkeletonLoaderProps) => {
   return (
     <PageCardLayout
@@ -27,7 +27,7 @@ export const SettingsSkeletonLoader = ({
       }
       showInformationBanner={false}
     >
-      {showContentSkeleton && <SettingsPageContentSkeleton />}
+      {shouldShowContentSkeleton && <SettingsPageContentSkeleton />}
     </PageCardLayout>
   );
 };

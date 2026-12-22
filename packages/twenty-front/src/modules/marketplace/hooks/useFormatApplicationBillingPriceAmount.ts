@@ -1,10 +1,10 @@
 import { useCallback } from 'react';
 
 import { useNumberFormat } from '@/localization/hooks/useNumberFormat';
-import { getCurrencyPrefix } from '@/localization/utils/getCurrencyPrefix';
+import { formatApplicationBillingPriceAmount as formatApplicationBillingPriceAmountUtil } from '@/marketplace/utils/formatApplicationBillingPriceAmount';
 
 export const useFormatApplicationBillingPriceAmount = () => {
-  const { formatNumber } = useNumberFormat();
+  const { numberFormat } = useNumberFormat();
 
   const formatApplicationBillingPriceAmount = useCallback(
     ({
@@ -14,11 +14,12 @@ export const useFormatApplicationBillingPriceAmount = () => {
       amountCents: number;
       currency: string;
     }): string =>
-      `${getCurrencyPrefix(currency)}${formatNumber(amountCents / 100, {
-        decimals: 2,
-        minimumDecimals: 2,
-      })}`,
-    [formatNumber],
+      formatApplicationBillingPriceAmountUtil({
+        amountCents,
+        currency,
+        numberFormat,
+      }),
+    [numberFormat],
   );
 
   return { formatApplicationBillingPriceAmount };
