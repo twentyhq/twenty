@@ -2,7 +2,6 @@ import { BILLING_CHECKOUT_SESSION_QUERY_PARAM } from 'twenty-shared/constants';
 
 const APP_WELCOME_URL = 'https://app.twenty.com/welcome';
 
-// Read by the app at signup to start the trial on this plan.
 const ORGANIZATION_CHECKOUT_SESSION = JSON.stringify({
   plan: 'ORGANIZATION_V2',
   interval: 'Month',
