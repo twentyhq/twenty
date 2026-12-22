@@ -19,6 +19,7 @@ import { type SpeedLimitDefaultDefinition } from 'src/engine/core-modules/usage-
 import { type SpeedLimitDefault } from 'src/engine/core-modules/usage-limit/types/speed-limit-default.type';
 import { type UsageLimits } from 'src/engine/core-modules/usage-limit/types/usage-limits.type';
 import { buildSpeedBuckets } from 'src/engine/core-modules/usage-limit/utils/build-speed-buckets.util';
+import { buildSpendersFromAuthContext } from 'src/engine/core-modules/usage-limit/utils/build-spenders-from-auth-context.util';
 import { findUsageLimitDefinition } from 'src/engine/core-modules/usage-limit/utils/find-usage-limit-definition.util';
 import { type UsageOperationType } from 'src/engine/core-modules/usage/enums/usage-operation-type.enum';
 import { type UsageResourceType } from 'src/engine/core-modules/usage/enums/usage-resource-type.enum';
@@ -229,12 +230,17 @@ export class UsageLimitSpeedService {
         limits,
       });
 
+    const spenderTypes = buildSpendersFromAuthContext(authContext).map(
+      ({ spenderType }) => spenderType,
+    );
+
     return buildSpeedBuckets({
       speedLimitDefaults: await this.buildSpeedLimitDefaults({
         workspaceId: authContext.workspace.id,
         speedLimitDefaultDefinitions: definition.defaults.filter(
           (speedLimitDefaultDefinition) =>
-            speedLimitDefaultDefinition.operationType === operationType,
+            speedLimitDefaultDefinition.operationType === operationType &&
+            spenderTypes.includes(speedLimitDefaultDefinition.spenderType),
         ),
       }),
       limits: enforceableLimits,
@@ -298,6 +304,10 @@ export class UsageLimitSpeedService {
           speedLimitDefaultDefinition.limitValueConfigVariable,
       });
     } catch (error) {
+      if (error instanceof WorkspaceCacheException) {
+        throw error;
+      }
+
       this.logger.error(
         `Usage limit default unavailable for workspace ${workspaceId}, enforcement degraded: ${error instanceof Error ? error.message : 'unknown error'}`,
       );
