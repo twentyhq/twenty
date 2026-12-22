@@ -84,7 +84,7 @@ export class SendEmailTool implements Tool {
     context,
   }: {
     result: EmailComposerResult;
-    context: ToolExecutionContext;
+    context: Pick<ToolExecutionContext, 'workspaceId' | 'actorMetadata'>;
   }): Promise<ToolOutput> {
     if (!result.success) {
       const errorMessage = this.i18nService
