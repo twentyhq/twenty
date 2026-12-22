@@ -2612,6 +2612,9 @@ export default {
             "isBillingEnabled": [
                 1
             ],
+            "sellablePlanKeys": [
+                138
+            ],
             "stripePublishableKey": [
                 4
             ],

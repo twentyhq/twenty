@@ -8,9 +8,10 @@ import { Tooltip } from 'twenty-ui/primitives/surfaces';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { billingState } from '@/client-config/states/billingState';
+import { useBillingEntitlementPlanLabel } from '@/settings/billing/hooks/useBillingEntitlementPlanLabel';
 import { TooltipDelay } from '@/ui/layout/tooltip/constants/TooltipDelay';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
-import { useLingui } from '@lingui/react/macro';
+import { type BillingEntitlementKey } from '~/generated-metadata/graphql';
 
 const pillClassName = css`
   align-items: center;
@@ -47,18 +48,19 @@ const iconOnlyPillClassName = css`
 `;
 
 type OrganizationAdornmentProps = {
+  entitlementKey?: BillingEntitlementKey;
   tooltipContent?: string;
   iconOnly?: boolean;
 };
 
 export const OrganizationAdornment = ({
+  entitlementKey,
   tooltipContent,
   iconOnly = false,
 }: OrganizationAdornmentProps) => {
-  const { t } = useLingui();
   const billing = useAtomStateValue(billingState);
   const isBillingEnabled = billing?.isBillingEnabled ?? false;
-  const label = t`Organization`;
+  const label = useBillingEntitlementPlanLabel(entitlementKey);
   const className = cx(
     pillClassName,
     iconOnly ? iconOnlyPillClassName : labelledPillClassName,
