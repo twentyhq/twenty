@@ -10,8 +10,8 @@ import { CUSTOM_DOMAIN_ACTIVATED_EVENT } from 'src/engine/core-modules/event-log
 import { CUSTOM_DOMAIN_DEACTIVATED_EVENT } from 'src/engine/core-modules/event-logs/emit/events/workspace-event/custom-domain/custom-domain-deactivated';
 import { BillingEntitlementKey } from 'src/engine/core-modules/billing/enums/billing-entitlement-key.enum';
 import { BillingService } from 'src/engine/core-modules/billing/services/billing.service';
-import { DomainValidRecords } from 'src/engine/core-modules/dns-manager/dtos/domain-valid-records';
-import { DnsManagerService } from 'src/engine/core-modules/dns-manager/services/dns-manager.service';
+import { DomainValidRecords } from 'src/engine/core-modules/custom-hostname/dtos/domain-valid-records';
+import { CustomHostnameService } from 'src/engine/core-modules/custom-hostname/services/custom-hostname.service';
 import { PublicDomainEntity } from 'src/engine/core-modules/public-domain/public-domain.entity';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import {
@@ -29,7 +29,7 @@ export class CustomDomainManagerService {
     @InjectRepository(PublicDomainEntity)
     private readonly publicDomainRepository: Repository<PublicDomainEntity>,
     private readonly billingService: BillingService,
-    private readonly dnsManagerService: DnsManagerService,
+    private readonly customHostnameService: CustomHostnameService,
     private readonly eventLogEmitterService: EventLogEmitterService,
   ) {}
 
@@ -81,12 +81,12 @@ export class CustomDomainManagerService {
     }
 
     if (isDefined(workspace.customDomain)) {
-      await this.dnsManagerService.updateHostname(
+      await this.customHostnameService.updateHostname(
         workspace.customDomain,
         customDomain,
       );
     } else {
-      await this.dnsManagerService.registerHostname(customDomain);
+      await this.customHostnameService.registerHostname(customDomain);
     }
   }
 
@@ -98,14 +98,16 @@ export class CustomDomainManagerService {
 
     const customDomainWithRecords =
       domainValidRecord ??
-      (await this.dnsManagerService.getHostnameWithRecords(
+      (await this.customHostnameService.getHostnameWithRecords(
         workspace.customDomain,
       ));
 
     assertIsDefinedOrThrow(customDomainWithRecords);
 
     const isCustomDomainWorking =
-      await this.dnsManagerService.isHostnameWorking(workspace.customDomain);
+      await this.customHostnameService.isHostnameWorking(
+        workspace.customDomain,
+      );
 
     if (workspace.isCustomDomainEnabled !== isCustomDomainWorking) {
       workspace.isCustomDomainEnabled = isCustomDomainWorking;

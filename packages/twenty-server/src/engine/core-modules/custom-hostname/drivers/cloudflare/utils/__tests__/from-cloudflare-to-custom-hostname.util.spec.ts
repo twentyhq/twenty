@@ -1,10 +1,12 @@
 import { type CustomHostnameListResponse } from 'cloudflare/resources/custom-hostnames/custom-hostnames';
 
-import { fromCloudflareCustomHostnameToDnsHostname } from 'src/engine/core-modules/dns-manager/drivers/cloudflare/utils/from-cloudflare-custom-hostname-to-dns-hostname.util';
+import { fromCloudflareToCustomHostname } from 'src/engine/core-modules/custom-hostname/drivers/cloudflare/utils/from-cloudflare-to-custom-hostname.util';
 
-const toDnsHostname = (overrides: Partial<CustomHostnameListResponse> = {}) =>
-  fromCloudflareCustomHostnameToDnsHostname({
-    customHostname: {
+const toCustomHostname = (
+  overrides: Partial<CustomHostnameListResponse> = {},
+) =>
+  fromCloudflareToCustomHostname({
+    cloudflareCustomHostname: {
       id: 'hostname-id',
       hostname: 'crm.example.com',
       created_at: '2020-01-01T00:00:00.000Z',
@@ -14,7 +16,7 @@ const toDnsHostname = (overrides: Partial<CustomHostnameListResponse> = {}) =>
     dcvDelegationId: 'delegation-id',
   });
 
-describe('fromCloudflareCustomHostnameToDnsHostname', () => {
+describe('fromCloudflareToCustomHostname', () => {
   it.each([
     ['active', 'success'],
     ['pending_validation', 'pending'],
@@ -22,14 +24,14 @@ describe('fromCloudflareCustomHostnameToDnsHostname', () => {
     [undefined, 'pending'],
     ['validation_timed_out', 'validation_timed_out'],
   ] as const)('maps ssl status %s to %s', (status, expected) => {
-    expect(toDnsHostname({ ssl: { status } }).recordStatuses.ssl).toBe(
+    expect(toCustomHostname({ ssl: { status } }).recordStatuses.ssl).toBe(
       expected,
     );
   });
 
   it('reports the redirection as pending right after creation', () => {
     expect(
-      toDnsHostname({
+      toCustomHostname({
         created_at: new Date().toISOString(),
         verification_errors: ['custom hostname does not CNAME to this zone.'],
       }).recordStatuses.redirection,
@@ -38,14 +40,14 @@ describe('fromCloudflareCustomHostnameToDnsHostname', () => {
 
   it('reports a redirection error when the hostname does not point to the zone', () => {
     expect(
-      toDnsHostname({
+      toCustomHostname({
         verification_errors: ['custom hostname does not CNAME to this zone.'],
       }).recordStatuses.redirection,
     ).toBe('error');
   });
 
   it('reports the redirection as working otherwise', () => {
-    expect(toDnsHostname().recordStatuses.redirection).toBe('success');
+    expect(toCustomHostname().recordStatuses.redirection).toBe('success');
   });
 
   it('uses the certificate record returned by Cloudflare', () => {
@@ -56,14 +58,14 @@ describe('fromCloudflareCustomHostnameToDnsHostname', () => {
       ],
     };
 
-    expect(toDnsHostname({ ssl }).certificateRecord).toEqual({
+    expect(toCustomHostname({ ssl }).certificateCnameRecord).toEqual({
       key: 'record-key',
       value: 'record-value',
     });
   });
 
   it('builds the certificate record from the delegation id when Cloudflare returns none', () => {
-    expect(toDnsHostname().certificateRecord).toEqual({
+    expect(toCustomHostname().certificateCnameRecord).toEqual({
       key: '_acme-challenge.crm.example.com',
       value: 'crm.example.com.delegation-id.dcv.cloudflare.com',
     });

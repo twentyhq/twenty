@@ -53,7 +53,7 @@ import { PreInstalledAppsService } from 'src/engine/core-modules/application/pre
 import { type AuthContextUser } from 'src/engine/core-modules/auth/types/auth-context.type';
 import { BillingSubscriptionService } from 'src/engine/core-modules/billing/services/billing-subscription.service';
 import { BillingService } from 'src/engine/core-modules/billing/services/billing.service';
-import { DnsManagerService } from 'src/engine/core-modules/dns-manager/services/dns-manager.service';
+import { CustomHostnameService } from 'src/engine/core-modules/custom-hostname/services/custom-hostname.service';
 import { CustomDomainManagerService } from 'src/engine/core-modules/domain/custom-domain-manager/services/custom-domain-manager.service';
 import { SubdomainManagerService } from 'src/engine/core-modules/domain/subdomain-manager/services/subdomain-manager.service';
 import { EmailingDomainEntity } from 'src/engine/core-modules/emailing-domain/emailing-domain.entity';
@@ -208,7 +208,7 @@ export class WorkspaceService {
     private readonly twentyConfigService: TwentyConfigService,
     private readonly exceptionHandlerService: ExceptionHandlerService,
     private readonly settingPermissionsService: SettingPermissionsService,
-    private readonly dnsManagerService: DnsManagerService,
+    private readonly customHostnameService: CustomHostnameService,
     private readonly unsubscribeHostnameService: UnsubscribeHostnameService,
     private readonly flatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
     private readonly applicationService: ApplicationService,
@@ -560,7 +560,7 @@ export class WorkspaceService {
     let customDomainRegistered = false;
 
     if (payload.customDomain === null && isDefined(workspace.customDomain)) {
-      await this.dnsManagerService.deleteHostnameSilently(
+      await this.customHostnameService.deleteHostnameSilently(
         workspace.customDomain,
       );
       workspace.isCustomDomainEnabled = false;
@@ -675,7 +675,7 @@ export class WorkspaceService {
       });
     } catch (error) {
       if (payload.customDomain && customDomainRegistered) {
-        this.dnsManagerService
+        this.customHostnameService
           .deleteHostnameSilently(payload.customDomain)
           .catch((err) => {
             this.exceptionHandlerService.captureExceptions([err]);
@@ -1123,7 +1123,7 @@ export class WorkspaceService {
     );
 
     if (workspace.customDomain) {
-      await this.dnsManagerService.deleteHostnameSilently(
+      await this.customHostnameService.deleteHostnameSilently(
         workspace.customDomain,
       );
       this.logger.log(`workspace ${workspace.id} custom domain deleted`);

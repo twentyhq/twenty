@@ -1,6 +1,6 @@
-export type DnsHostname = {
+export type CustomHostname = {
   id: string;
   hostname: string;
-  certificateRecord: { key: string; value: string };
+  certificateCnameRecord: { key: string; value: string };
   recordStatuses: { redirection: string; ssl: string };
 };

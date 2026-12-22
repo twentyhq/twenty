@@ -4,7 +4,7 @@ import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined } from 'twenty-shared/utils';
 import { z } from 'zod';
 
-import { type DnsHostname } from 'src/engine/core-modules/dns-manager/types/dns-hostname.type';
+import { type CustomHostname } from 'src/engine/core-modules/custom-hostname/types/custom-hostname.type';
 
 const NEW_HOSTNAME_GRACE_PERIOD_IN_MS = 10_000;
 
@@ -50,17 +50,17 @@ const getSslStatus = ({
   return ssl.status === 'active' ? 'success' : ssl.status;
 };
 
-export const fromCloudflareCustomHostnameToDnsHostname = ({
-  customHostname,
+export const fromCloudflareToCustomHostname = ({
+  cloudflareCustomHostname,
   dcvDelegationId,
 }: {
-  customHostname: Pick<
+  cloudflareCustomHostname: Pick<
     CustomHostnameListResponse,
     'id' | 'hostname' | 'ssl' | 'created_at' | 'verification_errors'
   >;
   dcvDelegationId: string;
-}): DnsHostname => {
-  const { id, hostname, ssl } = customHostname;
+}): CustomHostname => {
+  const { id, hostname, ssl } = cloudflareCustomHostname;
 
   const dcvRecord =
     sslDcvDelegationSchema.safeParse(ssl).data?.dcv_delegation_records?.[0];
@@ -68,15 +68,15 @@ export const fromCloudflareCustomHostnameToDnsHostname = ({
   return {
     id,
     hostname,
-    certificateRecord: {
+    certificateCnameRecord: {
       key: dcvRecord?.cname ?? `_acme-challenge.${hostname}`,
       value:
         dcvRecord?.cname_target ??
         `${hostname}.${dcvDelegationId}.dcv.cloudflare.com`,
     },
     recordStatuses: {
-      redirection: getRedirectionStatus(customHostname),
-      ssl: getSslStatus(customHostname),
+      redirection: getRedirectionStatus(cloudflareCustomHostname),
+      ssl: getSslStatus(cloudflareCustomHostname),
     },
   };
 };

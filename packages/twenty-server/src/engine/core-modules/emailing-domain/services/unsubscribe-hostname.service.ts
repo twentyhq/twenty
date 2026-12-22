@@ -5,15 +5,15 @@ import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined } from 'twenty-shared/utils';
 
 import {
-  DnsManagerException,
-  DnsManagerExceptionCode,
-} from 'src/engine/core-modules/dns-manager/exceptions/dns-manager.exception';
+  CustomHostnameException,
+  CustomHostnameExceptionCode,
+} from 'src/engine/core-modules/custom-hostname/exceptions/custom-hostname.exception';
 import { RECIPIENT_LINKS_HOSTNAME_PREFIX } from 'src/engine/core-modules/emailing-domain/constants/recipient-links-hostname-prefix.constant';
 import { UnsubscribeHostnameStatus } from 'src/engine/core-modules/emailing-domain/drivers/types/unsubscribe-hostname-status.type';
 import { type VerificationRecord } from 'src/engine/core-modules/emailing-domain/drivers/types/verifications-record.type';
 import { EmailingDomainEntity } from 'src/engine/core-modules/emailing-domain/emailing-domain.entity';
 import { getRegisteredUnsubscribeHostnames } from 'src/engine/core-modules/emailing-domain/utils/get-registered-unsubscribe-hostnames.util';
-import { DnsManagerService } from 'src/engine/core-modules/dns-manager/services/dns-manager.service';
+import { CustomHostnameService } from 'src/engine/core-modules/custom-hostname/services/custom-hostname.service';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/inject-workspace-scoped-repository.decorator';
 import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
@@ -25,7 +25,7 @@ export class UnsubscribeHostnameService {
   constructor(
     @InjectWorkspaceScopedRepository(EmailingDomainEntity)
     private readonly emailingDomainRepository: WorkspaceScopedRepository<EmailingDomainEntity>,
-    private readonly dnsManagerService: DnsManagerService,
+    private readonly customHostnameService: CustomHostnameService,
     private readonly twentyConfigService: TwentyConfigService,
   ) {}
 
@@ -52,16 +52,16 @@ export class UnsubscribeHostnameService {
   private async registerOrAdoptHostname(hostname: string): Promise<string> {
     try {
       const createdHostname =
-        await this.dnsManagerService.registerHostname(hostname);
+        await this.customHostnameService.registerHostname(hostname);
 
       return createdHostname.id;
     } catch (error) {
       if (
-        error instanceof DnsManagerException &&
-        error.code === DnsManagerExceptionCode.HOSTNAME_ALREADY_REGISTERED
+        error instanceof CustomHostnameException &&
+        error.code === CustomHostnameExceptionCode.HOSTNAME_ALREADY_REGISTERED
       ) {
         const existingHostnameId =
-          await this.dnsManagerService.getHostnameId(hostname);
+          await this.customHostnameService.getHostnameId(hostname);
 
         if (isNonEmptyString(existingHostnameId)) {
           return existingHostnameId;
@@ -77,7 +77,7 @@ export class UnsubscribeHostnameService {
       return;
     }
 
-    const isWorking = await this.dnsManagerService.isHostnameWorking(
+    const isWorking = await this.customHostnameService.isHostnameWorking(
       emailingDomain.unsubscribeHostname,
     );
 
@@ -93,28 +93,30 @@ export class UnsubscribeHostnameService {
   }
 
   async deprovision(emailingDomain: EmailingDomainEntity): Promise<void> {
-    if (!this.dnsManagerService.isConfigured()) {
+    if (!this.customHostnameService.isConfigured()) {
       return;
     }
 
     for (const unsubscribeHostname of getRegisteredUnsubscribeHostnames([
       emailingDomain,
     ])) {
-      await this.dnsManagerService.deleteHostnameSilently(unsubscribeHostname);
+      await this.customHostnameService.deleteHostnameSilently(
+        unsubscribeHostname,
+      );
     }
   }
 
   async deprovisionAllOrThrow(
     emailingDomains: EmailingDomainEntity[],
   ): Promise<void> {
-    if (!this.dnsManagerService.isConfigured()) {
+    if (!this.customHostnameService.isConfigured()) {
       return;
     }
 
     for (const unsubscribeHostname of getRegisteredUnsubscribeHostnames(
       emailingDomains,
     )) {
-      await this.dnsManagerService.deleteHostnameIfExists({
+      await this.customHostnameService.deleteHostnameIfExists({
         hostname: unsubscribeHostname,
       });
     }
@@ -126,7 +128,7 @@ export class UnsubscribeHostnameService {
     { provision }: { provision: boolean },
   ): Promise<void> {
     try {
-      if (!this.dnsManagerService.isConfigured()) {
+      if (!this.customHostnameService.isConfigured()) {
         await this.useServerHostname(workspaceId, emailingDomainId);
 
         return;
@@ -175,7 +177,7 @@ export class UnsubscribeHostnameService {
     emailingDomain: EmailingDomainEntity,
   ): Promise<VerificationRecord[]> {
     if (
-      !this.dnsManagerService.isConfigured() ||
+      !this.customHostnameService.isConfigured() ||
       !isNonEmptyString(emailingDomain.unsubscribeHostname)
     ) {
       return [];
@@ -183,7 +185,7 @@ export class UnsubscribeHostnameService {
 
     try {
       const hostnameWithRecords =
-        await this.dnsManagerService.getHostnameWithRecords(
+        await this.customHostnameService.getHostnameWithRecords(
           emailingDomain.unsubscribeHostname,
         );
 

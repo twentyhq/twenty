@@ -6,22 +6,22 @@ import {
   CustomException,
 } from 'src/utils/custom-exception';
 
-export class DnsManagerException extends CustomException<
-  keyof typeof DnsManagerExceptionCode
+export class CustomHostnameException extends CustomException<
+  keyof typeof CustomHostnameExceptionCode
 > {
   constructor(
     message: string,
-    code: keyof typeof DnsManagerExceptionCode,
+    code: keyof typeof CustomHostnameExceptionCode,
     { userFriendlyMessage }: { userFriendlyMessage?: MessageDescriptor } = {},
   ) {
     super(message, code, {
       userFriendlyMessage:
-        userFriendlyMessage ?? msg`A DNS manager error occurred.`,
+        userFriendlyMessage ?? msg`A custom hostname error occurred.`,
     });
   }
 }
 
-export const DnsManagerExceptionCode = appendCommonExceptionCode({
+export const CustomHostnameExceptionCode = appendCommonExceptionCode({
   HOSTNAME_ALREADY_REGISTERED: 'HOSTNAME_ALREADY_REGISTERED',
   HOSTNAME_NOT_REGISTERED: 'HOSTNAME_NOT_REGISTERED',
   INVALID_INPUT_DATA: 'INVALID_INPUT_DATA',

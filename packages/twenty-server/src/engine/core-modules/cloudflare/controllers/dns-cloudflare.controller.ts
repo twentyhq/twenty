@@ -8,13 +8,13 @@ import { ApiPath } from 'twenty-shared/types';
 import { AuthRestApiExceptionFilter } from 'src/engine/core-modules/auth/filters/auth-rest-api-exception.filter';
 import { CloudflareSecretMatchGuard } from 'src/engine/core-modules/cloudflare/guards/cloudflare-secret.guard';
 import { DnsCloudflareService } from 'src/engine/core-modules/cloudflare/services/dns-cloudflare.service';
-import { DnsManagerExceptionFilter } from 'src/engine/core-modules/dns-manager/exceptions/dns-manager-exception-filter';
+import { CustomHostnameExceptionFilter } from 'src/engine/core-modules/custom-hostname/exceptions/custom-hostname-exception-filter';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { NoPermissionGuard } from 'src/engine/guards/no-permission.guard';
 import { PublicEndpointGuard } from 'src/engine/guards/public-endpoint.guard';
 
 @Controller()
-@UseFilters(AuthRestApiExceptionFilter, DnsManagerExceptionFilter)
+@UseFilters(AuthRestApiExceptionFilter, CustomHostnameExceptionFilter)
 export class DnsCloudflareController {
   constructor(
     protected readonly dnsCloudflareService: DnsCloudflareService,

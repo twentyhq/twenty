@@ -2,14 +2,14 @@
 import Cloudflare from 'cloudflare';
 import { type CustomHostnameCreateParams } from 'cloudflare/resources/custom-hostnames/custom-hostnames';
 
-import { type CloudflareDnsDriverOptions } from 'src/engine/core-modules/dns-manager/drivers/cloudflare/types/cloudflare-dns-driver-options.type';
-import { fromCloudflareCustomHostnameToDnsHostname } from 'src/engine/core-modules/dns-manager/drivers/cloudflare/utils/from-cloudflare-custom-hostname-to-dns-hostname.util';
+import { type CloudflareCustomHostnameDriverOptions } from 'src/engine/core-modules/custom-hostname/drivers/cloudflare/types/cloudflare-custom-hostname-driver-options.type';
+import { fromCloudflareToCustomHostname } from 'src/engine/core-modules/custom-hostname/drivers/cloudflare/utils/from-cloudflare-to-custom-hostname.util';
 import {
-  type DnsHostnameIdInput,
-  type DnsHostnameNameInput,
-  type DnsManagerDriver,
-} from 'src/engine/core-modules/dns-manager/drivers/types/dns-manager-driver.type';
-import { type DnsHostname } from 'src/engine/core-modules/dns-manager/types/dns-hostname.type';
+  type CustomHostnameIdInput,
+  type CustomHostnameInput,
+  type CustomHostnameDriver,
+} from 'src/engine/core-modules/custom-hostname/drivers/types/custom-hostname-driver.type';
+import { type CustomHostname } from 'src/engine/core-modules/custom-hostname/types/custom-hostname.type';
 
 const SSL_PARAMS: CustomHostnameCreateParams['ssl'] = {
   method: 'txt',
@@ -25,25 +25,25 @@ const SSL_PARAMS: CustomHostnameCreateParams['ssl'] = {
   wildcard: false,
 };
 
-export class CloudflareDnsDriver implements DnsManagerDriver {
+export class CloudflareCustomHostnameDriver implements CustomHostnameDriver {
   private readonly cloudflareClient: Cloudflare;
 
-  constructor(private readonly options: CloudflareDnsDriverOptions) {
+  constructor(private readonly options: CloudflareCustomHostnameDriverOptions) {
     this.cloudflareClient = new Cloudflare({ apiToken: options.apiKey });
   }
 
   async findHostnames({
     hostname,
     isPublicDomain,
-  }: DnsHostnameNameInput): Promise<DnsHostname[]> {
+  }: CustomHostnameInput): Promise<CustomHostname[]> {
     const { result } = await this.cloudflareClient.customHostnames.list({
       zone_id: this.getZoneId(isPublicDomain),
       hostname,
     });
 
-    return result.map((customHostname) =>
-      fromCloudflareCustomHostnameToDnsHostname({
-        customHostname,
+    return result.map((cloudflareCustomHostname) =>
+      fromCloudflareToCustomHostname({
+        cloudflareCustomHostname,
         dcvDelegationId: this.options.dcvDelegationId,
       }),
     );
@@ -52,7 +52,7 @@ export class CloudflareDnsDriver implements DnsManagerDriver {
   async createHostname({
     hostname,
     isPublicDomain,
-  }: DnsHostnameNameInput): Promise<Pick<DnsHostname, 'id'>> {
+  }: CustomHostnameInput): Promise<Pick<CustomHostname, 'id'>> {
     const { id } = await this.cloudflareClient.customHostnames.create({
       zone_id: this.getZoneId(isPublicDomain),
       hostname,
@@ -65,7 +65,7 @@ export class CloudflareDnsDriver implements DnsManagerDriver {
   async restartHostnameValidation({
     hostnameId,
     isPublicDomain,
-  }: DnsHostnameIdInput): Promise<void> {
+  }: CustomHostnameIdInput): Promise<void> {
     await this.cloudflareClient.customHostnames.edit(hostnameId, {
       zone_id: this.getZoneId(isPublicDomain),
       ssl: SSL_PARAMS,
@@ -75,7 +75,7 @@ export class CloudflareDnsDriver implements DnsManagerDriver {
   async deleteHostname({
     hostnameId,
     isPublicDomain,
-  }: DnsHostnameIdInput): Promise<void> {
+  }: CustomHostnameIdInput): Promise<void> {
     await this.cloudflareClient.customHostnames.delete(hostnameId, {
       zone_id: this.getZoneId(isPublicDomain),
     });

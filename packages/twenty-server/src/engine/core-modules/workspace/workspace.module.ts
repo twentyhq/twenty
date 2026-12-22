@@ -9,7 +9,7 @@ import { CacheLockModule } from 'src/engine/core-modules/cache-lock/cache-lock.m
 import { BillingModule } from 'src/engine/core-modules/billing/billing.module';
 import { EventLogRetentionModule } from 'src/engine/core-modules/event-logs/retention/event-log-retention.module';
 import { CompanyEnrichmentModule } from 'src/engine/core-modules/company-enrichment/company-enrichment.module';
-import { DnsManagerModule } from 'src/engine/core-modules/dns-manager/dns-manager.module';
+import { CustomHostnameModule } from 'src/engine/core-modules/custom-hostname/custom-hostname.module';
 import { CustomDomainManagerModule } from 'src/engine/core-modules/domain/custom-domain-manager/custom-domain-manager.module';
 import { SubdomainManagerModule } from 'src/engine/core-modules/domain/subdomain-manager/subdomain-manager.module';
 import { WorkspaceDomainsModule } from 'src/engine/core-modules/domain/workspace-domains/workspace-domains.module';
@@ -73,7 +73,7 @@ import { ChannelVisibilityModule } from 'src/engine/permissions/channel-visibili
     RoleModule,
     RoleAssignmentModule,
     AiAgentModule,
-    DnsManagerModule,
+    CustomHostnameModule,
     EmailingDomainModule,
     WorkspaceDomainsModule,
     SubdomainManagerModule,

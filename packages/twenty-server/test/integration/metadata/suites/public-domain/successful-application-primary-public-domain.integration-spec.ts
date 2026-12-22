@@ -1,7 +1,7 @@
 import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
 import { findOneApplication } from 'test/integration/metadata/suites/application/utils/find-one-application.util';
 import { deletePublicDomain } from 'test/integration/metadata/suites/public-domain/utils/delete-public-domain.util';
-import { mockDnsHostnameDeletion } from 'test/integration/metadata/suites/public-domain/utils/mock-dns-hostname-deletion.util';
+import { mockCustomHostnameDeletion } from 'test/integration/metadata/suites/public-domain/utils/mock-custom-hostname-deletion.util';
 import { setApplicationPrimaryPublicDomain } from 'test/integration/metadata/suites/public-domain/utils/set-application-primary-public-domain.util';
 import {
   deletePublicDomains,
@@ -79,7 +79,7 @@ describe('Application primary public domain should succeed', () => {
       await setupEchoFunctionsUrlApplication({
         name: 'Deleted Primary Public Domain App',
       });
-    const dnsHostnameDeletion = mockDnsHostnameDeletion();
+    const customHostnameDeletion = mockCustomHostnameDeletion();
 
     try {
       await insertPublicDomain({
@@ -121,7 +121,7 @@ describe('Application primary public domain should succeed', () => {
         `https://${olderPublicDomain}`,
       );
     } finally {
-      dnsHostnameDeletion.mockRestore();
+      customHostnameDeletion.mockRestore();
       await deletePublicDomains([olderPublicDomain, primaryPublicDomain]);
       await cleanupApplicationAndAppRegistration({
         applicationUniversalIdentifier,
@@ -136,7 +136,7 @@ describe('Application primary public domain should succeed', () => {
       await setupEchoFunctionsUrlApplication({
         name: 'Kept Primary Public Domain App',
       });
-    const dnsHostnameDeletion = mockDnsHostnameDeletion();
+    const customHostnameDeletion = mockCustomHostnameDeletion();
 
     try {
       await insertPublicDomain({
@@ -178,7 +178,7 @@ describe('Application primary public domain should succeed', () => {
         `https://${primaryPublicDomain}`,
       );
     } finally {
-      dnsHostnameDeletion.mockRestore();
+      customHostnameDeletion.mockRestore();
       await deletePublicDomains([deletedPublicDomain, primaryPublicDomain]);
       await cleanupApplicationAndAppRegistration({
         applicationUniversalIdentifier,

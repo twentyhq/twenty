@@ -7,7 +7,7 @@ import { Repository } from 'typeorm';
 
 import { ApplicationEntity } from 'src/engine/core-modules/application/application.entity';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
-import { DnsManagerService } from 'src/engine/core-modules/dns-manager/services/dns-manager.service';
+import { CustomHostnameService } from 'src/engine/core-modules/custom-hostname/services/custom-hostname.service';
 import { DomainServerConfigService } from 'src/engine/core-modules/domain/domain-server-config/services/domain-server-config.service';
 import { PublicDomainDTO } from 'src/engine/core-modules/public-domain/dtos/public-domain.dto';
 import { PublicDomainEntity } from 'src/engine/core-modules/public-domain/public-domain.entity';
@@ -16,13 +16,13 @@ import {
   PublicDomainExceptionCode,
 } from 'src/engine/core-modules/public-domain/public-domain.exception';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
-import { DomainValidRecords } from 'src/engine/core-modules/dns-manager/dtos/domain-valid-records';
+import { DomainValidRecords } from 'src/engine/core-modules/custom-hostname/dtos/domain-valid-records';
 import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/inject-workspace-scoped-repository.decorator';
 import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
 @Injectable()
 export class PublicDomainService {
   constructor(
-    private readonly dnsManagerService: DnsManagerService,
+    private readonly customHostnameService: CustomHostnameService,
     private readonly domainServerConfigService: DomainServerConfigService,
     private readonly applicationService: ApplicationService,
     @InjectWorkspaceScopedRepository(PublicDomainEntity)
@@ -68,7 +68,7 @@ export class PublicDomainService {
       id: publicDomain.id,
     });
 
-    await this.dnsManagerService.deleteHostnameSilently(formattedDomain, {
+    await this.customHostnameService.deleteHostnameSilently(formattedDomain, {
       isPublicDomain: true,
     });
   }
@@ -129,7 +129,7 @@ export class PublicDomainService {
       );
     }
 
-    await this.dnsManagerService.registerHostname(formattedDomain, {
+    await this.customHostnameService.registerHostname(formattedDomain, {
       isPublicDomain: true,
     });
 
@@ -139,7 +139,7 @@ export class PublicDomainService {
         { domain: formattedDomain, applicationId },
       );
     } catch (error) {
-      await this.dnsManagerService.deleteHostnameSilently(formattedDomain, {
+      await this.customHostnameService.deleteHostnameSilently(formattedDomain, {
         isPublicDomain: true,
       });
 
@@ -192,7 +192,7 @@ export class PublicDomainService {
   ): Promise<DomainValidRecords | undefined> {
     const publicDomainWithRecords =
       domainValidRecords ??
-      (await this.dnsManagerService.getHostnameWithRecords(
+      (await this.customHostnameService.getHostnameWithRecords(
         publicDomain.domain,
         {
           isPublicDomain: true,
@@ -204,7 +204,7 @@ export class PublicDomainService {
     }
 
     const isCustomDomainWorking =
-      await this.dnsManagerService.isHostnameWorking(publicDomain.domain, {
+      await this.customHostnameService.isHostnameWorking(publicDomain.domain, {
         isPublicDomain: true,
       });
 

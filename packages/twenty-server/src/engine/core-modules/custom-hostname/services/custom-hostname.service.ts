@@ -4,37 +4,40 @@ import { Injectable } from '@nestjs/common';
 import { msg } from '@lingui/core/macro';
 import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
 
-import { DnsManagerDriverFactory } from 'src/engine/core-modules/dns-manager/dns-manager-driver.factory';
-import { type DomainValidRecords } from 'src/engine/core-modules/dns-manager/dtos/domain-valid-records';
+import { CustomHostnameDriverFactory } from 'src/engine/core-modules/custom-hostname/custom-hostname-driver.factory';
+import { type DomainValidRecords } from 'src/engine/core-modules/custom-hostname/dtos/domain-valid-records';
 import {
-  DnsManagerException,
-  DnsManagerExceptionCode,
-} from 'src/engine/core-modules/dns-manager/exceptions/dns-manager.exception';
-import { type DnsHostname } from 'src/engine/core-modules/dns-manager/types/dns-hostname.type';
+  CustomHostnameException,
+  CustomHostnameExceptionCode,
+} from 'src/engine/core-modules/custom-hostname/exceptions/custom-hostname.exception';
+import { type CustomHostname } from 'src/engine/core-modules/custom-hostname/types/custom-hostname.type';
 import { DomainServerConfigService } from 'src/engine/core-modules/domain/domain-server-config/services/domain-server-config.service';
 
-type DnsManagerOptions = {
+type CustomHostnameOptions = {
   isPublicDomain?: boolean;
 };
 
 @Injectable()
-export class DnsManagerService {
+export class CustomHostnameService {
   constructor(
-    private readonly dnsManagerDriverFactory: DnsManagerDriverFactory,
+    private readonly customHostnameDriverFactory: CustomHostnameDriverFactory,
     private readonly domainServerConfigService: DomainServerConfigService,
   ) {}
 
   isConfigured(): boolean {
-    return isDefined(this.dnsManagerDriverFactory.getCurrentDriver());
+    return isDefined(this.customHostnameDriverFactory.getCurrentDriver());
   }
 
-  async registerHostname(customDomain: string, options?: DnsManagerOptions) {
-    const driver = this.dnsManagerDriverFactory.getCurrentDriverOrThrow();
+  async registerHostname(
+    customDomain: string,
+    options?: CustomHostnameOptions,
+  ) {
+    const driver = this.customHostnameDriverFactory.getCurrentDriverOrThrow();
 
     if (isDefined(await this.getHostnameId(customDomain, options))) {
-      throw new DnsManagerException(
+      throw new CustomHostnameException(
         'Hostname already registered',
-        DnsManagerExceptionCode.HOSTNAME_ALREADY_REGISTERED,
+        CustomHostnameExceptionCode.HOSTNAME_ALREADY_REGISTERED,
         { userFriendlyMessage: msg`Domain is already registered` },
       );
     }
@@ -44,28 +47,29 @@ export class DnsManagerService {
 
   async getHostnameWithRecords(
     domain: string,
-    options?: DnsManagerOptions,
+    options?: CustomHostnameOptions,
   ): Promise<DomainValidRecords | undefined> {
     if (
       options?.isPublicDomain &&
       !isDefined(this.domainServerConfigService.getPublicDomainUrl().hostname)
     ) {
-      throw new DnsManagerException(
+      throw new CustomHostnameException(
         'Missing public domain URL',
-        DnsManagerExceptionCode.MISSING_PUBLIC_DOMAIN_URL,
+        CustomHostnameExceptionCode.MISSING_PUBLIC_DOMAIN_URL,
         {
           userFriendlyMessage: msg`Public domain URL is not defined. Please set the PUBLIC_DOMAIN_URL environment variable`,
         },
       );
     }
 
-    const dnsHostname = await this.findHostname(domain, options);
+    const customHostname = await this.findHostname(domain, options);
 
-    if (!isDefined(dnsHostname)) {
+    if (!isDefined(customHostname)) {
       return undefined;
     }
 
-    const { id, hostname, certificateRecord, recordStatuses } = dnsHostname;
+    const { id, hostname, certificateCnameRecord, recordStatuses } =
+      customHostname;
 
     return {
       id,
@@ -84,8 +88,8 @@ export class DnsManagerService {
           validationType: 'ssl' as const,
           type: 'cname',
           status: recordStatuses.ssl,
-          key: certificateRecord.key,
-          value: certificateRecord.value,
+          key: certificateCnameRecord.key,
+          value: certificateCnameRecord.value,
         },
       ],
     };
@@ -94,15 +98,15 @@ export class DnsManagerService {
   async updateHostname(
     fromHostname: string,
     toHostname: string,
-    options?: DnsManagerOptions,
+    options?: CustomHostnameOptions,
   ) {
     await this.deleteHostnameIfExists({ hostname: fromHostname, options });
 
     return this.registerHostname(toHostname, options);
   }
 
-  async refreshHostname(hostname: string, options?: DnsManagerOptions) {
-    const driver = this.dnsManagerDriverFactory.getCurrentDriverOrThrow();
+  async refreshHostname(hostname: string, options?: CustomHostnameOptions) {
+    const driver = this.customHostnameDriverFactory.getCurrentDriverOrThrow();
 
     const publicDomainWithRecords = await this.getHostnameWithRecords(
       hostname,
@@ -119,8 +123,11 @@ export class DnsManagerService {
     return publicDomainWithRecords;
   }
 
-  async deleteHostnameSilently(hostname: string, options?: DnsManagerOptions) {
-    this.dnsManagerDriverFactory.getCurrentDriverOrThrow();
+  async deleteHostnameSilently(
+    hostname: string,
+    options?: CustomHostnameOptions,
+  ) {
+    this.customHostnameDriverFactory.getCurrentDriverOrThrow();
 
     try {
       await this.deleteHostnameIfExists({ hostname, options });
@@ -134,9 +141,9 @@ export class DnsManagerService {
     options,
   }: {
     hostname: string;
-    options?: DnsManagerOptions;
+    options?: CustomHostnameOptions;
   }) {
-    const driver = this.dnsManagerDriverFactory.getCurrentDriverOrThrow();
+    const driver = this.customHostnameDriverFactory.getCurrentDriverOrThrow();
 
     const hostnameId = await this.getHostnameId(hostname, options);
 
@@ -145,42 +152,42 @@ export class DnsManagerService {
     }
   }
 
-  async isHostnameWorking(hostname: string, options?: DnsManagerOptions) {
-    const dnsHostname = await this.findHostname(hostname, options);
+  async isHostnameWorking(hostname: string, options?: CustomHostnameOptions) {
+    const customHostname = await this.findHostname(hostname, options);
 
     return (
-      dnsHostname?.recordStatuses.redirection === 'success' &&
-      dnsHostname.recordStatuses.ssl === 'success'
+      customHostname?.recordStatuses.redirection === 'success' &&
+      customHostname.recordStatuses.ssl === 'success'
     );
   }
 
-  async getHostnameId(hostname: string, options?: DnsManagerOptions) {
-    const dnsHostname = await this.findHostname(hostname, options);
+  async getHostnameId(hostname: string, options?: CustomHostnameOptions) {
+    const customHostname = await this.findHostname(hostname, options);
 
-    return dnsHostname?.id;
+    return customHostname?.id;
   }
 
   private async findHostname(
     hostname: string,
-    options?: DnsManagerOptions,
-  ): Promise<DnsHostname | undefined> {
-    const dnsHostnames = await this.dnsManagerDriverFactory
+    options?: CustomHostnameOptions,
+  ): Promise<CustomHostname | undefined> {
+    const customHostnames = await this.customHostnameDriverFactory
       .getCurrentDriverOrThrow()
       .findHostnames({ hostname, ...options });
 
-    if (dnsHostnames.length > 1) {
-      const hostnameCount = dnsHostnames.length;
+    if (customHostnames.length > 1) {
+      const hostnameCount = customHostnames.length;
       const domainName = hostname;
 
-      throw new DnsManagerException(
+      throw new CustomHostnameException(
         'More than one custom hostname found',
-        DnsManagerExceptionCode.MULTIPLE_HOSTNAMES_FOUND,
+        CustomHostnameExceptionCode.MULTIPLE_HOSTNAMES_FOUND,
         {
           userFriendlyMessage: msg`${hostnameCount} hostnames found for domain "${domainName}". Expect 1`,
         },
       );
     }
 
-    return dnsHostnames[0];
+    return customHostnames[0];
   }
 }
