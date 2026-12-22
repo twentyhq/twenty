@@ -50,6 +50,37 @@ export const ListsPrices: Story = {
     await expect(
       canvas.getByRole('button', { name: 'Add price' }),
     ).toBeVisible();
+    await expect(
+      canvas.getByRole('link', { name: /Per member/ }),
+    ).toHaveAttribute(
+      'href',
+      '/settings/developers/apps/20202020-6a7b-4c3d-8e4f-000000000010/prices/20202020-6a7b-4c3d-8e4f-000000000022',
+    );
+  },
+};
+
+const LONG_LABEL =
+  'Per member of the workspace, including guests, service accounts and every seat added during the billing period';
+
+export const TruncatesLongLabel: Story = {
+  args: {
+    billingPrices: [
+      {
+        universalIdentifier: '20202020-6a7b-4c3d-8e4f-000000000021',
+        label: LONG_LABEL,
+        amountCents: 4900,
+        currency: ApplicationBillingPriceCurrency.USD,
+        per: ApplicationBillingPriceUnit.WORKSPACE_MEMBER,
+      },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    const label = await canvas.findByText(LONG_LABEL);
+
+    await expect(label.scrollWidth).toBeGreaterThan(label.clientWidth);
+    await expect(canvas.getByText('$49.00')).toBeVisible();
   },
 };
 

@@ -4,7 +4,13 @@ import { PageCardHeader } from '@/ui/layout/page/components/PageCardHeader';
 import { PageCardLayout } from '@/ui/layout/page/components/PageCardLayout';
 import { SKELETON_HEIGHT_SIZES } from 'twenty-ui/primitives/feedback';
 
-export const SettingsSkeletonLoader = () => {
+type SettingsSkeletonLoaderProps = {
+  showContentSkeleton?: boolean;
+};
+
+export const SettingsSkeletonLoader = ({
+  showContentSkeleton = true,
+}: SettingsSkeletonLoaderProps) => {
   return (
     <PageCardLayout
       header={
@@ -21,7 +27,7 @@ export const SettingsSkeletonLoader = () => {
       }
       showInformationBanner={false}
     >
-      <SettingsPageContentSkeleton />
+      {showContentSkeleton && <SettingsPageContentSkeleton />}
     </PageCardLayout>
   );
 };

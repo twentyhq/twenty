@@ -1,5 +1,5 @@
 import { type Meta, type StoryObj } from '@storybook/react-vite';
-import { graphql, type GraphQLResponseBody, HttpResponse } from 'msw';
+import { delay, graphql, type GraphQLResponseBody, HttpResponse } from 'msw';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 
 import {
@@ -88,6 +88,7 @@ const BILLING_PRICES = [
 ];
 
 const saveRequest = fn();
+let saveResponseDelay = 0;
 
 const handlers = [
   graphql.query('FindOneApplicationRegistration', () =>
@@ -102,8 +103,9 @@ const handlers = [
   graphql.mutation<
     UpdateApplicationRegistrationBillingMutation,
     UpdateApplicationRegistrationBillingMutationVariables
-  >('UpdateApplicationRegistrationBilling', ({ variables }) => {
+  >('UpdateApplicationRegistrationBilling', async ({ variables }) => {
     saveRequest(variables.input.billingPrices);
+    await delay(saveResponseDelay);
 
     return HttpResponse.json<
       GraphQLResponseBody<UpdateApplicationRegistrationBillingMutation>
@@ -141,6 +143,7 @@ const meta: Meta<PageDecoratorArgs> = {
   },
   beforeEach: async () => {
     saveRequest.mockClear();
+    saveResponseDelay = 0;
     await mockedApolloClient.clearStore();
   },
   parameters: {
@@ -265,5 +268,24 @@ export const DeletesPrice: Story = {
         },
       ]),
     );
+  },
+};
+
+export const BlocksDeleteWhileSaving: Story = {
+  beforeEach: () => {
+    saveResponseDelay = 1000;
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    const amountInput = await canvas.findByLabelText('Amount');
+
+    await userEvent.clear(amountInput);
+    await userEvent.type(amountInput, '9.5');
+    await userEvent.click(canvas.getByRole('button', { name: 'Save' }));
+
+    await waitFor(() => expect(saveRequest).toHaveBeenCalledTimes(1));
+    await expect(canvas.getByRole('button', { name: 'Delete' })).toBeDisabled();
+    await expect(canvas.getByRole('button', { name: 'Save' })).toBeDisabled();
   },
 };

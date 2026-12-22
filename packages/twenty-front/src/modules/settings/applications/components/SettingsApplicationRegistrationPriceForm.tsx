@@ -172,7 +172,7 @@ export const SettingsApplicationRegistrationPriceForm = ({
           <SaveAndCancelButtons
             onSave={savePrice}
             onCancel={navigateToConfigTab}
-            isSaveDisabled={!isDirty || !isValid}
+            isSaveDisabled={!isDirty || !isValid || isSaving}
             isLoading={isSaving}
           />
         }
@@ -256,6 +256,7 @@ export const SettingsApplicationRegistrationPriceForm = ({
                 onClick={() => openDialog(DELETE_PRICE_DIALOG_ID)}
                 variant="outline"
                 color="danger"
+                disabled={isSaving}
               >{t`Delete`}</Button>
             </Section.Root>
           )}
@@ -266,6 +267,7 @@ export const SettingsApplicationRegistrationPriceForm = ({
         title={t`Delete price`}
         subtitle={t`New installations will no longer pay this price. Existing installations keep the price they accepted.`}
         onConfirmClick={deletePrice}
+        loading={isSaving}
         confirmButtonText={t`Delete`}
       />
     </>

@@ -1,6 +1,8 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { SettingsPath } from 'twenty-shared/types';
+import { getSettingsPath } from 'twenty-shared/utils';
+import { OverflowingTextWithTooltip } from 'twenty-ui/primitives/typography';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { useFormatApplicationBillingPriceAmount } from '@/marketplace/hooks/useFormatApplicationBillingPriceAmount';
@@ -12,8 +14,9 @@ import {
 import { type ApplicationBillingPrice } from '~/generated-metadata/graphql';
 import { useNavigateSettings } from '~/hooks/useNavigateSettings';
 
-const StyledLabel = styled.span`
+const StyledLabel = styled.div`
   color: ${themeCssVariables.font.color.primary};
+  min-width: 0;
 `;
 
 type PricingSectionPrice = Pick<
@@ -29,7 +32,9 @@ type SettingsApplicationRegistrationPricingSectionProps = {
 };
 
 const LabelCell = ({ item }: { item: PricingSectionRow }) => (
-  <StyledLabel>{item.label}</StyledLabel>
+  <StyledLabel>
+    <OverflowingTextWithTooltip text={item.label} />
+  </StyledLabel>
 );
 
 const UnitCell = ({ item }: { item: PricingSectionRow }) =>
@@ -52,7 +57,7 @@ export const SettingsApplicationRegistrationPricingSection = ({
   const navigateSettings = useNavigateSettings();
 
   const columns: SettingsTableListSectionColumn<PricingSectionRow>[] = [
-    { label: t`Label`, Cell: LabelCell },
+    { label: t`Label`, overflow: 'hidden', Cell: LabelCell },
     { label: t`Billed per`, Cell: UnitCell },
     { label: t`Amount`, Cell: AmountCell },
   ];
@@ -68,8 +73,8 @@ export const SettingsApplicationRegistrationPricingSection = ({
       columns={columns}
       gridAutoColumns="3fr 2fr 2fr"
       showRowChevron
-      onRowClick={({ universalIdentifier }) =>
-        navigateSettings(SettingsPath.ApplicationRegistrationPriceDetail, {
+      getRowLink={({ universalIdentifier }) =>
+        getSettingsPath(SettingsPath.ApplicationRegistrationPriceDetail, {
           applicationRegistrationId,
           priceUniversalIdentifier: universalIdentifier,
         })

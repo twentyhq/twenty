@@ -28,7 +28,7 @@ export const SettingsApplicationRegistrationPrice = () => {
   const registration = data?.findOneApplicationRegistration;
 
   if (loading) {
-    return <SettingsSkeletonLoader />;
+    return <SettingsSkeletonLoader showContentSkeleton={false} />;
   }
 
   if (!isDefined(registration)) {
