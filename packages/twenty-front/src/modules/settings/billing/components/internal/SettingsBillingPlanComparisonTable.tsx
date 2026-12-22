@@ -87,8 +87,6 @@ const StyledMobilePlanNamesGrid = styled.div<{ planCount: number }>`
 `;
 
 const StyledComparisonTable = styled.div<ComparisonGridLayout>`
-  --plan-comparison-cell-padding-inline: ${({ isCompact }) =>
-    isCompact ? themeCssVariables.spacing[2] : themeCssVariables.spacing[4]};
   display: grid;
   grid-template-columns: ${({ isCompact, planCount }) =>
     getComparisonGridColumnsWithLabel({ isCompact, planCount })};
@@ -128,7 +126,7 @@ const StyledComparisonBodyGrid = styled.div<ComparisonGridLayout>`
   }
 `;
 
-const StyledHeaderCell = styled.div`
+const StyledHeaderCell = styled.div<{ isCompact: boolean }>`
   align-items: flex-start;
   background: ${themeCssVariables.background.secondary};
   display: flex;
@@ -139,7 +137,8 @@ const StyledHeaderCell = styled.div`
   min-width: 0;
   overflow: clip;
   padding: ${themeCssVariables.spacing[4]}
-    var(--plan-comparison-cell-padding-inline);
+    ${({ isCompact }) =>
+      isCompact ? themeCssVariables.spacing[2] : themeCssVariables.spacing[4]};
 
   @media (max-width: ${MOBILE_VIEWPORT}px) {
     gap: ${themeCssVariables.spacing[4]};
@@ -281,7 +280,7 @@ export const SettingsBillingPlanComparisonTable = ({
       >
         <StyledStickyHeaderContainer>
           <StyledComparisonHeaderGrid>
-            <StyledHeaderCell>
+            <StyledHeaderCell isCompact={isCompact}>
               <StyledHeaderText>
                 <StyledComparisonTitle>{t`Compare plans`}</StyledComparisonTitle>
                 <StyledPlanSubtitle>
@@ -303,7 +302,7 @@ export const SettingsBillingPlanComparisonTable = ({
               const price = planPrices[planKey][billingInterval];
 
               return (
-                <StyledHeaderCell key={planKey}>
+                <StyledHeaderCell isCompact={isCompact} key={planKey}>
                   <StyledHeaderText>
                     <StyledPlanTitle>
                       {getPlanTitle({ isLegacy, planKey })}
@@ -358,6 +357,7 @@ export const SettingsBillingPlanComparisonTable = ({
             <SettingsBillingPlanComparisonTableRow
               key={`row-${rowIndex}`}
               hasTopBorder={rowIndex > 0}
+              isCompact={isCompact}
               planKeys={comparedPlans.map(({ planKey }) => planKey)}
               row={row}
             />
