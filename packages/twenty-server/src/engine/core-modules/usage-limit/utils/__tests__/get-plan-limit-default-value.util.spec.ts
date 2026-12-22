@@ -37,12 +37,116 @@ describe('getPlanLimitDefaultValue', () => {
       expect(
         getPlanLimitDefaultValue({
           usageLimitDefaultsByPlan,
-          planKey,
-          isTrialing,
+          subscriptionPlan: { planKey, isTrialing },
           limitValueConfigVariable,
           instanceValue: INSTANCE_VALUE,
         }),
       ).toBe(expected);
+    },
+  );
+
+  it('keeps the instance value without a subscription', () => {
+    expect(
+      getPlanLimitDefaultValue({
+        usageLimitDefaultsByPlan,
+        subscriptionPlan: null,
+        limitValueConfigVariable: 'WORKSPACE_RECORD_LIMIT',
+        instanceValue: INSTANCE_VALUE,
+      }),
+    ).toBe(INSTANCE_VALUE);
+  });
+});
+
+describe('getPlanLimitDefaultValue for the per-minute API limit', () => {
+  const INSTANCE_API_LIMIT = 100;
+
+  const usageLimitDefaultsByPlanWithoutApiLimit: Record<
+    string,
+    PlanUsageLimitDefaults
+  > = {
+    PRO_V2: { AI_USER_CREDITS_LIMIT: 830_000 },
+    ORGANIZATION_V2: { AI_USER_CREDITS_LIMIT: 4_160_000 },
+    TRIAL: { AI_USER_CREDITS_LIMIT: null },
+  };
+
+  const usageLimitDefaultsByPlanWithApiLimit: Record<
+    string,
+    PlanUsageLimitDefaults
+  > = {
+    ...usageLimitDefaultsByPlanWithoutApiLimit,
+    PRO_V2: {
+      AI_USER_CREDITS_LIMIT: 830_000,
+      API_RATE_LIMITING_LONG_LIMIT: 50,
+    },
+  };
+
+  const getApiLimit = ({
+    usageLimitDefaultsByPlan,
+    subscriptionPlan,
+  }: {
+    usageLimitDefaultsByPlan: Record<string, PlanUsageLimitDefaults>;
+    subscriptionPlan: { planKey: string | null; isTrialing: boolean } | null;
+  }) =>
+    getPlanLimitDefaultValue({
+      usageLimitDefaultsByPlan,
+      subscriptionPlan,
+      limitValueConfigVariable: 'API_RATE_LIMITING_LONG_LIMIT',
+      instanceValue: INSTANCE_API_LIMIT,
+    });
+
+  it('gives a plan the value it sets', () => {
+    expect(
+      getApiLimit({
+        usageLimitDefaultsByPlan: usageLimitDefaultsByPlanWithApiLimit,
+        subscriptionPlan: { planKey: 'PRO_V2', isTrialing: false },
+      }),
+    ).toBe(50);
+  });
+
+  it.each(['PRO', 'ORGANIZATION_V2', 'ORGANIZATION_V3', 'ENTERPRISE_V2'])(
+    'keeps the instance value on %s, which sets none',
+    (planKey) => {
+      expect(
+        getApiLimit({
+          usageLimitDefaultsByPlan: usageLimitDefaultsByPlanWithApiLimit,
+          subscriptionPlan: { planKey, isTrialing: false },
+        }),
+      ).toBe(INSTANCE_API_LIMIT);
+    },
+  );
+
+  it('keeps the instance value without a subscription', () => {
+    expect(
+      getApiLimit({
+        usageLimitDefaultsByPlan: usageLimitDefaultsByPlanWithApiLimit,
+        subscriptionPlan: null,
+      }),
+    ).toBe(INSTANCE_API_LIMIT);
+  });
+
+  it('follows the plan during a trial when TRIAL sets none', () => {
+    expect(
+      getApiLimit({
+        usageLimitDefaultsByPlan: usageLimitDefaultsByPlanWithApiLimit,
+        subscriptionPlan: { planKey: 'PRO_V2', isTrialing: true },
+      }),
+    ).toBe(50);
+  });
+
+  it.each<{ planKey: string | null; isTrialing: boolean } | null>([
+    { planKey: 'PRO_V2', isTrialing: false },
+    { planKey: 'PRO_V2', isTrialing: true },
+    { planKey: 'ORGANIZATION_V2', isTrialing: false },
+    null,
+  ])(
+    'keeps the instance value for %j when no plan sets one',
+    (subscriptionPlan) => {
+      expect(
+        getApiLimit({
+          usageLimitDefaultsByPlan: usageLimitDefaultsByPlanWithoutApiLimit,
+          subscriptionPlan,
+        }),
+      ).toBe(INSTANCE_API_LIMIT);
     },
   );
 });

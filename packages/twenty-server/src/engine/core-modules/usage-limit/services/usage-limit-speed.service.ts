@@ -10,10 +10,13 @@ import {
   UsageLimitException,
   UsageLimitExceptionCode,
 } from 'src/engine/core-modules/usage-limit/exceptions/usage-limit.exception';
+import { UsageLimitDefaultValueService } from 'src/engine/core-modules/usage-limit/services/usage-limit-default-value.service';
 import { UsageLimitEntitlementService } from 'src/engine/core-modules/usage-limit/services/usage-limit-entitlement.service';
 import { type FlatUsageLimit } from 'src/engine/core-modules/usage-limit/types/flat-usage-limit.type';
 import { type SpeedBucketOutcome } from 'src/engine/core-modules/usage-limit/types/speed-bucket-outcome.type';
 import { type SpeedBucketRequest } from 'src/engine/core-modules/usage-limit/types/speed-bucket-request.type';
+import { type SpeedLimitDefaultDefinition } from 'src/engine/core-modules/usage-limit/types/speed-limit-default-definition.type';
+import { type SpeedLimitDefault } from 'src/engine/core-modules/usage-limit/types/speed-limit-default.type';
 import { type UsageLimits } from 'src/engine/core-modules/usage-limit/types/usage-limits.type';
 import { buildSpeedBuckets } from 'src/engine/core-modules/usage-limit/utils/build-speed-buckets.util';
 import { findUsageLimitDefinition } from 'src/engine/core-modules/usage-limit/utils/find-usage-limit-definition.util';
@@ -31,6 +34,7 @@ export class UsageLimitSpeedService {
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly twentyConfigService: TwentyConfigService,
     private readonly usageLimitEntitlementService: UsageLimitEntitlementService,
+    private readonly usageLimitDefaultValueService: UsageLimitDefaultValueService,
   ) {}
 
   async consumeOrThrow({
@@ -226,27 +230,80 @@ export class UsageLimitSpeedService {
       });
 
     return buildSpeedBuckets({
-      speedLimitDefaults: definition.defaults
-        .filter(
+      speedLimitDefaults: await this.buildSpeedLimitDefaults({
+        workspaceId: authContext.workspace.id,
+        speedLimitDefaultDefinitions: definition.defaults.filter(
           (speedLimitDefaultDefinition) =>
             speedLimitDefaultDefinition.operationType === operationType,
-        )
-        .map((speedLimitDefaultDefinition) => ({
-          spenderType: speedLimitDefaultDefinition.spenderType,
-          counterScope: speedLimitDefaultDefinition.counterScope,
-          isOverridable: speedLimitDefaultDefinition.isOverridable,
-          maxTokens: this.twentyConfigService.get(
-            speedLimitDefaultDefinition.limitValueConfigVariable,
-          ),
-          windowMs: this.twentyConfigService.get(
-            speedLimitDefaultDefinition.windowMsConfigVariable,
-          ),
-        })),
+        ),
+      }),
       limits: enforceableLimits,
       authContext,
       resourceType,
       operationType,
     });
+  }
+
+  private async buildSpeedLimitDefaults({
+    workspaceId,
+    speedLimitDefaultDefinitions,
+  }: {
+    workspaceId: string;
+    speedLimitDefaultDefinitions: SpeedLimitDefaultDefinition[];
+  }): Promise<SpeedLimitDefault[]> {
+    const speedLimitDefaults = await Promise.all(
+      speedLimitDefaultDefinitions.map(async (speedLimitDefaultDefinition) => {
+        const maxTokens = await this.findDefaultLimitValueAdmittingOnFailure({
+          workspaceId,
+          speedLimitDefaultDefinition,
+        });
+
+        return isDefined(maxTokens)
+          ? [
+              {
+                spenderType: speedLimitDefaultDefinition.spenderType,
+                counterScope: speedLimitDefaultDefinition.counterScope,
+                isOverridable: speedLimitDefaultDefinition.isOverridable,
+                maxTokens,
+                windowMs: this.twentyConfigService.get(
+                  speedLimitDefaultDefinition.windowMsConfigVariable,
+                ),
+              },
+            ]
+          : [];
+      }),
+    );
+
+    return speedLimitDefaults.flat();
+  }
+
+  private async findDefaultLimitValueAdmittingOnFailure({
+    workspaceId,
+    speedLimitDefaultDefinition,
+  }: {
+    workspaceId: string;
+    speedLimitDefaultDefinition: SpeedLimitDefaultDefinition;
+  }): Promise<number | null> {
+    // A counter every workspace shares cannot take one workspace's plan value
+    if (speedLimitDefaultDefinition.counterScope === 'crossWorkspace') {
+      return this.twentyConfigService.get(
+        speedLimitDefaultDefinition.limitValueConfigVariable,
+      );
+    }
+
+    try {
+      return await this.usageLimitDefaultValueService.findDefaultLimitValue({
+        workspaceId,
+        limitValueConfigVariable:
+          speedLimitDefaultDefinition.limitValueConfigVariable,
+      });
+    } catch (error) {
+      this.logger.error(
+        `Usage limit default unavailable for workspace ${workspaceId}, enforcement degraded: ${error instanceof Error ? error.message : 'unknown error'}`,
+      );
+
+      return null;
+    }
   }
 
   private async findLimitsAdmittingOnFailure({

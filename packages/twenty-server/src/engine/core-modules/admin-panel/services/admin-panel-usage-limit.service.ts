@@ -52,10 +52,8 @@ export class AdminPanelUsageLimitService {
   ): Promise<Map<OptionalNumericConfigVariableKey, number | null>> {
     const limitValueConfigVariables = new Set(
       Object.values(UsageResourceType).flatMap((resourceType) =>
-        findUsageLimitDefaults({ resourceType }).flatMap((usageLimitDefault) =>
-          usageLimitDefault.limitKind === 'speed'
-            ? []
-            : [usageLimitDefault.limitValueConfigVariable],
+        findUsageLimitDefaults({ resourceType }).map(
+          (usageLimitDefault) => usageLimitDefault.limitValueConfigVariable,
         ),
       ),
     );

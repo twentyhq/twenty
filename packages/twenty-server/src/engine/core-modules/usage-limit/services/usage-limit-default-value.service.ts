@@ -1,7 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
 import { isUndefined } from '@sniptt/guards';
-import { isDefined } from 'twenty-shared/utils';
 
 import { BillingCreditAllowanceService } from 'src/engine/core-modules/billing/services/billing-credit-allowance.service';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
@@ -38,17 +37,12 @@ export class UsageLimitDefaultValueService {
       return instanceValue;
     }
 
-    const subscriptionPlan =
-      await this.billingCreditAllowanceService.getSubscriptionPlan(workspaceId);
-
-    if (!isDefined(subscriptionPlan)) {
-      return instanceValue;
-    }
-
     return getPlanLimitDefaultValue({
       usageLimitDefaultsByPlan,
-      planKey: subscriptionPlan.planKey,
-      isTrialing: subscriptionPlan.isTrialing,
+      subscriptionPlan:
+        await this.billingCreditAllowanceService.getSubscriptionPlan(
+          workspaceId,
+        ),
       limitValueConfigVariable,
       instanceValue,
     });

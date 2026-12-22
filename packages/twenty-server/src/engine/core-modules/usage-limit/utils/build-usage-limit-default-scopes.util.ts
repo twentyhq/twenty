@@ -48,7 +48,8 @@ export const buildUsageLimitDefaultScopes = ({
   Object.values(UsageResourceType).flatMap((resourceType) =>
     findUsageLimitDefaults({ resourceType }).flatMap((usageLimitDefault) => {
       const limitValue =
-        usageLimitDefault.limitKind === 'speed'
+        usageLimitDefault.limitKind === 'speed' &&
+        usageLimitDefault.counterScope === 'crossWorkspace'
           ? getConfigValue(usageLimitDefault.limitValueConfigVariable)
           : getDefaultLimitValue(usageLimitDefault.limitValueConfigVariable);
       const operationType = getUsageLimitDefaultOverrideOperationType(
