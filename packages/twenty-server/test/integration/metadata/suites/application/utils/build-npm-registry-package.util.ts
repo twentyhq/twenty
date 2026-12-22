@@ -18,11 +18,8 @@ export type StubbedRegistryPackage = {
 };
 
 // Builds the registry metadata and tarball a stubbed npm registry serves for
-// one package version. Overrides let a test forge the mismatches the install
-// path must reject: a metadata or package.json name that is not the requested
-// package, a manifest identifier that is not the registration's, an
-// integrity that is not the tarball's (null for a registry that gives none),
-// or a metadata or package.json version that is not the requested one.
+// one package version. Each override forges a mismatch the install path must
+// reject; a null metadataIntegrity stands for a registry that gives none.
 export const buildNpmRegistryPackage = async ({
   registryBaseUrl,
   packageName,
