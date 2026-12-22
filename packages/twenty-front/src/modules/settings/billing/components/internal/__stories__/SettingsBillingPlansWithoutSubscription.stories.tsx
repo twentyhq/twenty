@@ -4,6 +4,7 @@ import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { ComponentDecorator } from 'twenty-ui/testing';
 
 import { SettingsBillingPlansWithoutSubscription } from '@/settings/billing/components/internal/SettingsBillingPlansWithoutSubscription';
+import { SETTINGS_BILLING_PLAN_PRICE_FALLBACKS } from '@/settings/billing/constants/SettingsBillingPlanPriceFallbacks';
 import {
   BillingPlanKey,
   SubscriptionInterval,
@@ -12,11 +13,6 @@ import { MemoryRouterDecorator } from '~/testing/decorators/MemoryRouterDecorato
 import { ToastDecorator } from '~/testing/decorators/ToastDecorator';
 
 const onCheckoutSession = fn();
-
-const PLAN_PRICE = {
-  [SubscriptionInterval.Year]: 19,
-  [SubscriptionInterval.Month]: 25,
-};
 
 const meta: Meta<typeof SettingsBillingPlansWithoutSubscription> = {
   title: 'Modules/Settings/Billing/SettingsBillingPlansWithoutSubscription',
@@ -37,17 +33,12 @@ const meta: Meta<typeof SettingsBillingPlansWithoutSubscription> = {
   args: {
     billingInterval: SubscriptionInterval.Year,
     comparedPlanKeys: [
-      BillingPlanKey.ENTERPRISE,
       BillingPlanKey.PRO_V2,
-      BillingPlanKey.ORGANIZATION_V2,
+      BillingPlanKey.ORGANIZATION_V3,
+      BillingPlanKey.ENTERPRISE_V2,
     ],
     onBillingIntervalChange: fn(),
-    planPrices: {
-      [BillingPlanKey.PRO]: PLAN_PRICE,
-      [BillingPlanKey.ENTERPRISE]: PLAN_PRICE,
-      [BillingPlanKey.PRO_V2]: PLAN_PRICE,
-      [BillingPlanKey.ORGANIZATION_V2]: PLAN_PRICE,
-    },
+    planPrices: SETTINGS_BILLING_PLAN_PRICE_FALLBACKS,
   },
   beforeEach: () => {
     onCheckoutSession.mockClear();
@@ -71,7 +62,7 @@ export const ChooseThirdPlan: Story = {
       () =>
         expect(onCheckoutSession).toHaveBeenLastCalledWith(
           expect.objectContaining({
-            plan: BillingPlanKey.ORGANIZATION_V2,
+            plan: BillingPlanKey.ENTERPRISE_V2,
             recurringInterval: SubscriptionInterval.Year,
             requirePaymentMethod: true,
           }),

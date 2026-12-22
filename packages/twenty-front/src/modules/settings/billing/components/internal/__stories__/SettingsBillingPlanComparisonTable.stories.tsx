@@ -124,14 +124,6 @@ export const WithLegacyPlan: Story = {
   },
 };
 
-const THREE_PLANS_ON_SALE_PRICES = {
-  ...meta.args.planPrices,
-  [BillingPlanKey.ORGANIZATION_V2]: {
-    [SubscriptionInterval.Year]: 39,
-    [SubscriptionInterval.Month]: 52,
-  },
-};
-
 export const ThreePlansOnSale: Story = {
   args: {
     comparedPlans: [
@@ -146,7 +138,7 @@ export const ThreePlansOnSale: Story = {
           title: 'Current',
           variant: 'outline',
         },
-        planKey: BillingPlanKey.ENTERPRISE,
+        planKey: BillingPlanKey.ORGANIZATION_V3,
       },
       {
         action: {
@@ -155,10 +147,9 @@ export const ThreePlansOnSale: Story = {
           title: 'Upgrade',
           variant: 'solid',
         },
-        planKey: BillingPlanKey.ORGANIZATION_V2,
+        planKey: BillingPlanKey.ENTERPRISE_V2,
       },
     ],
-    planPrices: THREE_PLANS_ON_SALE_PRICES,
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -187,7 +178,7 @@ const buildFourColumnPlans = (
   },
   {
     action: { Icon: IconX, title: switchTitle, variant: 'outline' },
-    planKey: BillingPlanKey.PRO,
+    planKey: BillingPlanKey.PRO_V2,
   },
   {
     action: {
@@ -196,11 +187,11 @@ const buildFourColumnPlans = (
       title: 'Upgrade',
       variant: 'solid',
     },
-    planKey: BillingPlanKey.PRO_V2,
+    planKey: BillingPlanKey.ORGANIZATION_V3,
   },
   {
     action: { title: 'Update payment', variant: 'outline' },
-    planKey: BillingPlanKey.ORGANIZATION_V2,
+    planKey: BillingPlanKey.ENTERPRISE_V2,
   },
 ];
 
@@ -217,7 +208,6 @@ export const ThreePlansOnSaleWithLegacyPlan: Story = {
   parameters: { container: { width: 800 } },
   args: {
     comparedPlans: buildFourColumnPlans('Cancel switch'),
-    planPrices: THREE_PLANS_ON_SALE_PRICES,
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -248,7 +238,6 @@ export const ThreePlansOnSaleWithLongActionLabel: Story = {
   parameters: { container: { width: 800 } },
   args: {
     comparedPlans: buildFourColumnPlans('Cancel the scheduled switch'),
-    planPrices: THREE_PLANS_ON_SALE_PRICES,
   },
   play: async ({ canvasElement }) => {
     const longLabelButton = within(canvasElement).getByRole('button', {
