@@ -92,6 +92,11 @@ const buildService = (triggerType: WorkflowTriggerType) => {
       workspaceCacheService as never,
       {} as never,
     ),
+    {
+      resolveAuthorityOrThrow: jest
+        .fn()
+        .mockResolvedValue({ type: 'application' }),
+    } as never,
     messageQueueService as never,
   );
 

@@ -19,9 +19,9 @@ export const areLimitingRolesReadingRelatedRecordPathRelations = ({
     ...getPermissionsPrincipalsLimitingRoleIds(principals)
       .map((limitingRoleId) => metadataMaps.rolesPermissions[limitingRoleId])
       .filter(isDefined),
-    ...(isDefined(principals.runtimeLimitingRole)
-      ? [principals.runtimeLimitingRole.recordsPermissions]
-      : []),
+    ...(principals.runtimeLimitingRoles ?? []).map(
+      ({ recordsPermissions }) => recordsPermissions,
+    ),
   ];
 
   if (limitingRolesRecordsPermissions.length === 0) {
