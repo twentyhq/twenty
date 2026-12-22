@@ -7,6 +7,7 @@ import { join } from 'path';
 
 import { isAxiosError } from 'axios';
 import bytes from 'bytes';
+import semver from 'semver';
 import { type Manifest } from 'twenty-shared/application';
 import { FileFolder } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
@@ -23,7 +24,7 @@ import { extractTarballSecurely } from 'src/engine/core-modules/application/appl
 import { assertValidNpmVersionSpec } from 'src/engine/core-modules/application/application-package/utils/is-valid-npm-version-spec.util';
 import { pickSha512Integrity } from 'src/engine/core-modules/application/application-package/utils/pick-sha512-integrity.util';
 import { readJsonFileOrThrow } from 'src/engine/core-modules/application/application-package/utils/read-json-file.util';
-import { resolveExpectedTarballIntegrityOrThrow } from 'src/engine/core-modules/application/application-package/utils/resolve-expected-tarball-integrity-or-throw.util';
+import { resolveExpectedTarballIntegrityOrThrow } from 'src/engine/core-modules/application/application-registration-version/utils/resolve-expected-tarball-integrity-or-throw.util';
 import { resolvePackageContentDir } from 'src/engine/core-modules/application/application-package/utils/tarball-utils';
 import { ApplicationRegistrationVersionService } from 'src/engine/core-modules/application/application-registration-version/application-registration-version.service';
 import { ApplicationRegistrationEntity } from 'src/engine/core-modules/application/application-registration/application-registration.entity';
@@ -52,7 +53,7 @@ export type ResolvedPackage = {
   manifest: Manifest;
   packageJson: PackageJson;
   registryTarballUrl?: string;
-  registryIntegrity?: string;
+  tarballIntegrity?: string;
 };
 
 type RegistryArtifact = {
@@ -167,12 +168,12 @@ export class ApplicationPackageFetcherService implements OnModuleInit {
       assertValidNpmPackageName(packageName);
       assertValidNpmVersionSpec(version);
 
-      return await this.fetchRegistryArtifactOrThrow(
-        this.twentyConfigService.get('APP_REGISTRY_URL'),
-        packageName,
-        version,
-        this.twentyConfigService.get('APP_REGISTRY_TOKEN'),
-      );
+      return await this.fetchRegistryArtifactOrThrow({
+        registryUrl: this.twentyConfigService.get('APP_REGISTRY_URL'),
+        sourcePackage: packageName,
+        versionSpec: version,
+        authToken: this.twentyConfigService.get('APP_REGISTRY_TOKEN'),
+      });
     } catch (error) {
       if (!(error instanceof ApplicationException)) {
         throw error;
@@ -221,13 +222,25 @@ export class ApplicationPackageFetcherService implements OnModuleInit {
         version,
         tarballUrl,
         integrity: registryIntegrity,
-      } = await this.fetchRegistryArtifactOrThrow(
+      } = await this.fetchRegistryArtifactOrThrow({
         registryUrl,
         sourcePackage,
         versionSpec,
         authToken,
-      );
+      });
       const packageReference = `${sourcePackage}@${version}`;
+
+      const requestedVersion = semver.valid(versionSpec);
+
+      if (
+        isDefined(requestedVersion) &&
+        requestedVersion !== semver.valid(version)
+      ) {
+        throw new ApplicationException(
+          `Registry resolved ${sourcePackage}@${versionSpec} to version ${version}`,
+          ApplicationExceptionCode.PACKAGE_RESOLUTION_FAILED,
+        );
+      }
 
       const recordedVersion =
         await this.applicationRegistrationVersionService.findOneByApplicationRegistrationIdAndVersion(
@@ -274,13 +287,22 @@ export class ApplicationPackageFetcherService implements OnModuleInit {
         );
       }
 
+      // The integrity was checked for the version the registry named: the
+      // install records the version the package declares, so they must agree
+      if (packageJson.version !== version) {
+        throw new ApplicationException(
+          `Downloaded package declares version ${packageJson.version} but the registry resolved ${packageReference}`,
+          ApplicationExceptionCode.PACKAGE_RESOLUTION_FAILED,
+        );
+      }
+
       return {
         extractedDir: contentDir,
         cleanupDir: workDir,
         manifest,
         packageJson,
         registryTarballUrl: tarballUrl,
-        registryIntegrity: expectedIntegrity,
+        tarballIntegrity: expectedIntegrity,
       };
     } catch (error) {
       await this.cleanupExtractedDir(workDir);
@@ -431,12 +453,17 @@ export class ApplicationPackageFetcherService implements OnModuleInit {
     };
   }
 
-  private async fetchRegistryArtifactOrThrow(
-    registryUrl: string,
-    sourcePackage: string,
-    versionSpec: string,
-    authToken?: string,
-  ): Promise<RegistryArtifact> {
+  private async fetchRegistryArtifactOrThrow({
+    registryUrl,
+    sourcePackage,
+    versionSpec,
+    authToken,
+  }: {
+    registryUrl: string;
+    sourcePackage: string;
+    versionSpec: string;
+    authToken?: string;
+  }): Promise<RegistryArtifact> {
     const encodedName = encodeURIComponent(sourcePackage);
     const encodedVersionSpec = encodeURIComponent(versionSpec);
     const baseUrl = registryUrl.replace(/\/$/, '');

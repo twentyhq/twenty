@@ -4,6 +4,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { isDefined } from 'twenty-shared/utils';
 import { type EntityManager, IsNull, Repository } from 'typeorm';
 
+import { resolveExpectedTarballIntegrityOrThrow } from 'src/engine/core-modules/application/application-registration-version/utils/resolve-expected-tarball-integrity-or-throw.util';
 import { ApplicationRegistrationVersionEntity } from 'src/engine/core-modules/application/application-registration-version/application-registration-version.entity';
 import { ApplicationRegistrationSourceType } from 'src/engine/core-modules/application/application-registration/enums/application-registration-source-type.enum';
 import { type FileEntity } from 'src/engine/core-modules/file/entities/file.entity';
@@ -95,12 +96,44 @@ export class ApplicationRegistrationVersionService {
       );
     }
 
-    if (isDefined(integrity) && !isDefined(publishedVersion.integrity)) {
-      await this.applicationRegistrationVersionRepository.update(
-        { id: publishedVersion.id },
-        { integrity },
-      );
+    if (!isDefined(integrity)) {
+      return;
     }
+
+    // Another install or a catalog sync may have recorded this version since
+    // the package was resolved: the integrity recorded first is the one kept
+    const recordedIntegrity = isDefined(publishedVersion.integrity)
+      ? publishedVersion.integrity
+      : await this.recordIntegrityWhileUnset({
+          applicationRegistrationVersionId: publishedVersion.id,
+          integrity,
+        });
+
+    resolveExpectedTarballIntegrityOrThrow({
+      recordedIntegrity,
+      registryIntegrity: integrity,
+      packageReference: `${sourcePackage ?? applicationRegistrationId}@${version}`,
+    });
+  }
+
+  private async recordIntegrityWhileUnset({
+    applicationRegistrationVersionId,
+    integrity,
+  }: {
+    applicationRegistrationVersionId: string;
+    integrity: string;
+  }): Promise<string | null | undefined> {
+    await this.applicationRegistrationVersionRepository.update(
+      { id: applicationRegistrationVersionId, integrity: IsNull() },
+      { integrity },
+    );
+
+    const recordedVersion =
+      await this.applicationRegistrationVersionRepository.findOne({
+        where: { id: applicationRegistrationVersionId },
+      });
+
+    return recordedVersion?.integrity;
   }
 
   async findOneByApplicationRegistrationIdAndVersion({

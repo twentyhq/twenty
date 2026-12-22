@@ -1,4 +1,4 @@
-import { resolveExpectedTarballIntegrityOrThrow } from 'src/engine/core-modules/application/application-package/utils/resolve-expected-tarball-integrity-or-throw.util';
+import { resolveExpectedTarballIntegrityOrThrow } from 'src/engine/core-modules/application/application-registration-version/utils/resolve-expected-tarball-integrity-or-throw.util';
 import { ApplicationExceptionCode } from 'src/engine/core-modules/application/application.exception';
 
 const RECORDED_INTEGRITY = `sha512-${'A'.repeat(86)}==`;

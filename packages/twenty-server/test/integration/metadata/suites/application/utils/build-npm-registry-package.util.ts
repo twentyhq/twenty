@@ -20,8 +20,9 @@ export type StubbedRegistryPackage = {
 // Builds the registry metadata and tarball a stubbed npm registry serves for
 // one package version. Overrides let a test forge the mismatches the install
 // path must reject: a metadata or package.json name that is not the requested
-// package, a manifest identifier that is not the registration's, or an
-// integrity that is not the tarball's (null for a registry that gives none).
+// package, a manifest identifier that is not the registration's, an
+// integrity that is not the tarball's (null for a registry that gives none),
+// or a metadata or package.json version that is not the requested one.
 export const buildNpmRegistryPackage = async ({
   registryBaseUrl,
   packageName,
@@ -29,7 +30,9 @@ export const buildNpmRegistryPackage = async ({
   manifestJson,
   packageJsonName = packageName,
   metadataName = packageName,
+  metadataVersion = version,
   metadataIntegrity,
+  packageJsonVersion = version,
 }: {
   registryBaseUrl: string;
   packageName: string;
@@ -37,11 +40,16 @@ export const buildNpmRegistryPackage = async ({
   manifestJson: string;
   packageJsonName?: string;
   metadataName?: string | null;
+  metadataVersion?: string;
   metadataIntegrity?: string | null;
+  packageJsonVersion?: string;
 }): Promise<StubbedRegistryPackage> => {
   const tarballBuffer = await createAppTarball({
     'manifest.json': manifestJson,
-    'package.json': JSON.stringify({ name: packageJsonName, version }),
+    'package.json': JSON.stringify({
+      name: packageJsonName,
+      version: packageJsonVersion,
+    }),
   });
 
   const integrity =
@@ -56,7 +64,7 @@ export const buildNpmRegistryPackage = async ({
     tarballBuffer,
     metadata: {
       name: metadataName,
-      version,
+      version: metadataVersion,
       dist: {
         tarball: tarballUrl,
         ...(integrity === null ? {} : { integrity }),

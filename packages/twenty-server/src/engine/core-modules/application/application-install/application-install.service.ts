@@ -491,7 +491,7 @@ export class ApplicationInstallService {
           version: newVersion,
           sourcePackage: appRegistration.sourcePackage,
           tarballUrl: resolvedPackage.registryTarballUrl,
-          integrity: resolvedPackage.registryIntegrity ?? null,
+          integrity: resolvedPackage.tarballIntegrity ?? null,
         });
       }
 

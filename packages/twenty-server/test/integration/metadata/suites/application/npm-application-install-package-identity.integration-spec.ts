@@ -26,6 +26,7 @@ const APP_UNIVERSAL_IDENTIFIER = 'b4a1a0e2-1b6a-4b2f-9c58-0d2a5d5b6f10';
 const FOREIGN_APP_IDENTIFIER = 'e7d3c8f1-5a2b-4c9d-8e6f-1a2b3c4d5e6f';
 const ROLE_UNIVERSAL_IDENTIFIER = 'a1b2c3d4-5e6f-4a7b-8c9d-0e1f2a3b4c5d';
 const VALID_VERSION = '1.2.3';
+const OTHER_VERSION = '9.9.9';
 const TRAVERSAL_VERSION = '../@evil/pkg/latest';
 const SUBSTITUTE_PACKAGE_NAME = '@evil/substitute-app';
 
@@ -105,13 +106,17 @@ describe('npm application install package identity (integration)', () => {
   const buildRegistryPackage = ({
     manifestAppId = APP_UNIVERSAL_IDENTIFIER,
     metadataName,
+    metadataVersion,
     metadataIntegrity,
     packageJsonName,
+    packageJsonVersion,
   }: {
     manifestAppId?: string;
     metadataName?: string | null;
+    metadataVersion?: string;
     metadataIntegrity?: string | null;
     packageJsonName?: string;
+    packageJsonVersion?: string;
   } = {}): Promise<StubbedRegistryPackage> =>
     buildNpmRegistryPackage({
       registryBaseUrl,
@@ -124,8 +129,10 @@ describe('npm application install package identity (integration)', () => {
         }),
       ),
       metadataName,
+      metadataVersion,
       metadataIntegrity,
       packageJsonName,
+      packageJsonVersion,
     });
 
   const expectedMetadataUrl = () =>
@@ -298,6 +305,90 @@ describe('npm application install package identity (integration)', () => {
       expect(stub.requestedUrls).toEqual([expectedMetadataUrl()]);
       expect(await findInstalledApplication()).toBeUndefined();
     } finally {
+      await deleteRecordedVersions();
+    }
+  });
+
+  it('rejects a registry answer that resolves an exact version to another one', async () => {
+    const stub = stubNpmRegistry(
+      await buildRegistryPackage({ metadataVersion: OTHER_VERSION }),
+    );
+
+    activeStub = stub;
+
+    const { errors } = await installApplication({
+      input: {
+        universalIdentifier: APP_UNIVERSAL_IDENTIFIER,
+        version: VALID_VERSION,
+      },
+      expectToFail: true,
+    });
+
+    expectPackageResolutionFailure(errors);
+    expect(stub.requestedUrls).toEqual([expectedMetadataUrl()]);
+  });
+
+  it('rejects a package that declares a recorded version under another registry version', async () => {
+    // The registry names a version nothing is recorded for, with the
+    // integrity of the bytes it serves: only the declared version is pinned.
+    const registryPackage = await buildRegistryPackage({
+      metadataVersion: OTHER_VERSION,
+    });
+
+    activeStub = stubNpmRegistry(registryPackage);
+    await insertRecordedVersion({
+      tarballUrl: registryPackage.tarballUrl,
+      integrity: computeNpmIntegrity('the tarball first seen'),
+    });
+
+    try {
+      const { errors } = await installApplication({
+        input: { universalIdentifier: APP_UNIVERSAL_IDENTIFIER },
+        expectToFail: true,
+      });
+
+      expectPackageResolutionFailure(errors);
+      expect(await findInstalledApplication()).toBeUndefined();
+    } finally {
+      await deleteRecordedVersions();
+    }
+  });
+
+  it('rejects an install whose version got another integrity recorded while it was resolving', async () => {
+    const registryPackage = await buildRegistryPackage();
+
+    activeStub = stubNpmRegistry(registryPackage);
+
+    const versionService = getApplicationRegistrationVersionService();
+    const createApplicationRegistrationVersion =
+      versionService.createApplicationRegistrationVersion.bind(versionService);
+    const createApplicationRegistrationVersionSpy = jest
+      .spyOn(versionService, 'createApplicationRegistrationVersion')
+      .mockImplementationOnce(async (params, entityManager) => {
+        await insertRecordedVersion({
+          tarballUrl: registryPackage.tarballUrl,
+          integrity: computeNpmIntegrity('the tarball another install saw'),
+        });
+
+        return createApplicationRegistrationVersion(params, entityManager);
+      });
+
+    try {
+      const { errors } = await installApplication({
+        input: {
+          universalIdentifier: APP_UNIVERSAL_IDENTIFIER,
+          version: VALID_VERSION,
+        },
+        expectToFail: true,
+      });
+
+      expectPackageResolutionFailure(errors);
+      expect(await findInstalledApplication()).toBeUndefined();
+      expect(await findRecordedIntegrity()).toBe(
+        computeNpmIntegrity('the tarball another install saw'),
+      );
+    } finally {
+      createApplicationRegistrationVersionSpy.mockRestore();
       await deleteRecordedVersions();
     }
   });
