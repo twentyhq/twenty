@@ -19,6 +19,7 @@ export const MainNavigationDrawerTabReflowEffect = ({
   const [positionByTabKey] = useState(
     () => new Map<string, NavigationDrawerTabPosition>(),
   );
+  const [measuredDrawer] = useState(() => ({ height: 0 }));
   const durationInMs = theme.animation.duration.normal * 1000;
 
   useLayoutEffect(() => {
@@ -31,6 +32,11 @@ export const MainNavigationDrawerTabReflowEffect = ({
     const previousPositionByTabKey = new Map(positionByTabKey);
     const tabCells = getNavigationDrawerTabCells(switcher);
 
+    // Tabs pinned to the bottom follow the drawer height when the page scale or the window changes
+    const drawerHeight = switcher.offsetParent?.clientHeight ?? 0;
+    const hasDrawerHeightChanged = drawerHeight !== measuredDrawer.height;
+
+    measuredDrawer.height = drawerHeight;
     positionByTabKey.clear();
 
     for (const { tabKey, element } of tabCells) {
@@ -47,7 +53,8 @@ export const MainNavigationDrawerTabReflowEffect = ({
     if (
       previousPositionByTabKey.size === 0 ||
       shouldReduceMotion ||
-      isTabDropSettling
+      isTabDropSettling ||
+      hasDrawerHeightChanged
     ) {
       return;
     }

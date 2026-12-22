@@ -4,13 +4,13 @@ import { isWorkspaceAccentColor } from 'twenty-shared/workspace';
 // Salesfarce: remove with the theme
 import { SalesfarceTheme } from '@/salesfarce/components/SalesfarceTheme';
 import { salesfarceIsActiveState } from '@/salesfarce/states/salesfarceIsActiveState';
-import { UI_SCALE_MULTIPLIERS } from '@/ui/theme/constants/UiScaleMultipliers';
-import { getEffectiveUiScale } from '@/ui/theme/utils/getEffectiveUiScale';
+import { getEffectiveUiScalePercentage } from '@/ui/theme/utils/getEffectiveUiScalePercentage';
 import { useSystemColorScheme } from '@/ui/theme/hooks/useSystemColorScheme';
 import { persistedColorSchemeState } from '@/ui/theme/states/persistedColorSchemeState';
 import { persistedUiScaleStepState } from '@/ui/theme/states/persistedUiScaleStepState';
 import { persistedWorkspaceAccentColorState } from '@/ui/theme/states/persistedWorkspaceAccentColorState';
 import { persistedWorkspaceUiScaleState } from '@/ui/theme/states/persistedWorkspaceUiScaleState';
+import { previewedUiScalePercentageState } from '@/ui/theme/states/previewedUiScalePercentageState';
 import { WorkspaceAccentColorPersistEffect } from '@/ui/theme/effect-components/WorkspaceAccentColorPersistEffect';
 import { WorkspaceUiScalePersistEffect } from '@/ui/theme/effect-components/WorkspaceUiScalePersistEffect';
 import { useAtomState } from '@/ui/utilities/state/jotai/hooks/useAtomState';
@@ -39,7 +39,10 @@ export const BaseThemeProvider = ({ children }: BaseThemeProviderProps) => {
   const persistedWorkspaceUiScale = useAtomStateValue(
     persistedWorkspaceUiScaleState,
   );
-  const uiScale = getEffectiveUiScale({
+  const previewedUiScalePercentage = useAtomStateValue(
+    previewedUiScalePercentageState,
+  );
+  const uiScalePercentage = getEffectiveUiScalePercentage({
     memberUiScale: persistedUiScaleStep,
     workspaceUiScale: persistedWorkspaceUiScale,
   });
@@ -68,7 +71,7 @@ export const BaseThemeProvider = ({ children }: BaseThemeProviderProps) => {
             ? persistedWorkspaceAccentColor
             : undefined
         }
-        scale={UI_SCALE_MULTIPLIERS[uiScale]}
+        scale={(previewedUiScalePercentage ?? uiScalePercentage) / 100}
       >
         {children}
       </ThemeProvider>

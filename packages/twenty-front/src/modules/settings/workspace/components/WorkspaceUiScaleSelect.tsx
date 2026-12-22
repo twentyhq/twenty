@@ -1,46 +1,49 @@
 import { useLingui } from '@lingui/react/macro';
+import { doNotTranslate } from 'twenty-shared/i18n';
 import {
   DEFAULT_WORKSPACE_UI_SCALE,
-  isWorkspaceUiScale,
-  type WorkspaceUiScale,
+  getUiScalePercentage,
 } from 'twenty-shared/workspace';
+import { IconArrowBackUp } from 'twenty-ui/icon';
 
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
-import { useUiScaleSelectOptions } from '@/settings/hooks/useUiScaleSelectOptions';
+import { UiScaleDropdown } from '@/settings/components/UiScaleDropdown';
 import { useOptimisticWorkspaceUpdate } from '@/settings/workspace/hooks/useOptimisticWorkspaceUpdate';
-import { Select } from '@/ui/input/components/Select';
+import { getEffectiveUiScalePercentage } from '@/ui/theme/utils/getEffectiveUiScalePercentage';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+import { useUiScale } from '@/workspace-member/hooks/useUiScale';
 
 export const WorkspaceUiScaleSelect = () => {
   const { t } = useLingui();
   const currentWorkspace = useAtomStateValue(currentWorkspaceState);
   const { updateWorkspaceOptimistically } = useOptimisticWorkspaceUpdate();
+  const { uiScaleStep } = useUiScale();
 
-  const uiScale = isWorkspaceUiScale(currentWorkspace?.uiScale)
-    ? currentWorkspace.uiScale
-    : DEFAULT_WORKSPACE_UI_SCALE;
-
-  const { workspaceScaleOptions } = useUiScaleSelectOptions(uiScale);
-
-  const handleChange = (scale: WorkspaceUiScale) => {
-    if (scale === uiScale) {
-      return;
-    }
-
-    void updateWorkspaceOptimistically({ uiScale: scale });
-  };
+  const percentage = getEffectiveUiScalePercentage({
+    memberUiScale: doNotTranslate('Default'),
+    workspaceUiScale: currentWorkspace?.uiScale,
+  });
+  const defaultPercentage = getUiScalePercentage(DEFAULT_WORKSPACE_UI_SCALE);
 
   return (
-    <Select<WorkspaceUiScale>
+    <UiScaleDropdown
       dropdownId="workspace-ui-scale-select"
-      ariaLabel={t`Scale`}
-      dropdownWidthAuto
-      fullWidth
-      needIconCheck
-      selectSizeVariant="small"
-      value={uiScale}
-      options={workspaceScaleOptions}
-      onChange={handleChange}
+      percentage={percentage}
+      shouldPreviewOnPage={uiScaleStep === 'Default'}
+      onPercentageChange={(newPercentage) =>
+        void updateWorkspaceOptimistically({ uiScale: `${newPercentage}` })
+      }
+      defaultOption={{
+        label: t`Reset to default`,
+        Icon: IconArrowBackUp,
+        percentage: defaultPercentage,
+        isSelected: percentage === defaultPercentage,
+        isInherited: false,
+        onSelect: () =>
+          void updateWorkspaceOptimistically({
+            uiScale: DEFAULT_WORKSPACE_UI_SCALE,
+          }),
+      }}
     />
   );
 };
