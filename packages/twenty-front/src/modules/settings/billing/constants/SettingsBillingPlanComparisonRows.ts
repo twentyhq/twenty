@@ -738,7 +738,7 @@ export const SETTINGS_BILLING_PLAN_COMPARISON_ROWS = [
         kind: 'text',
         text: msg`100 per minute`,
       },
-      [BillingPlanKey.PRO]: { kind: 'text', text: msg`50 per minute` },
+      [BillingPlanKey.PRO]: { kind: 'text', text: msg`100 per minute` },
       [BillingPlanKey.PRO_V2]: { kind: 'text', text: msg`50 per minute` },
     },
     type: 'feature',
