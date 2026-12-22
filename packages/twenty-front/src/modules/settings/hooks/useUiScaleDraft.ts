@@ -1,9 +1,7 @@
-import { type RefObject, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { type SliderRootProps } from 'twenty-ui/primitives/input';
 import { useDebouncedCallback } from 'use-debounce';
-
-import { getUiZoom } from '@/ui/theme/utils/getUiZoom';
 
 const KEYBOARD_COMMIT_DELAY_MS = 300;
 
@@ -15,80 +13,71 @@ type SliderCommitEventDetails = Parameters<
   NonNullable<SliderRootProps<number>['onValueCommitted']>
 >[1];
 
-type DragPlacement = {
-  triggerRect: DOMRect;
-  zoom: number;
+type UiScaleDraft = {
+  percentage: number;
+  source: 'keyboard' | 'mouse' | 'touch';
 };
 
-type UseUiScaleDraftArgs = {
-  triggerRef: RefObject<HTMLElement | null>;
-  onPercentageChange: (percentage: number) => void;
-};
-
-export const useUiScaleDraft = ({
-  triggerRef,
-  onPercentageChange,
-}: UseUiScaleDraftArgs) => {
-  const [draftPercentage, setDraftPercentage] = useState<number | null>(null);
-  const [dragPlacement, setDragPlacement] = useState<DragPlacement | null>(
-    null,
-  );
-
-  const clearDraft = () => {
-    setDraftPercentage(null);
-    setDragPlacement(null);
-  };
+export const useUiScaleDraft = (
+  onPercentageChange: (percentage: number) => void,
+) => {
+  const [draft, setDraft] = useState<UiScaleDraft | null>(null);
 
   const commitPercentage = useDebouncedCallback((newPercentage: number) => {
     onPercentageChange(newPercentage);
-    clearDraft();
+    setDraft(null);
   }, KEYBOARD_COMMIT_DELAY_MS);
 
+  useEffect(() => () => void commitPercentage.flush(), [commitPercentage]);
+
   const changeDraft = (
-    newPercentage: number,
+    percentage: number,
     { reason }: SliderChangeEventDetails,
   ) => {
-    if (reason !== 'keyboard') {
-      commitPercentage.cancel();
-
-      if (!isDefined(dragPlacement) && isDefined(triggerRef.current)) {
-        setDragPlacement({
-          triggerRect: triggerRef.current.getBoundingClientRect(),
-          zoom: getUiZoom(),
-        });
-      }
+    if (reason === 'keyboard') {
+      setDraft({ percentage, source: 'keyboard' });
+      return;
     }
 
-    setDraftPercentage(newPercentage);
+    commitPercentage.cancel();
+    setDraft({ percentage, source: 'touch' });
   };
 
   const commitDraft = (
-    newPercentage: number,
+    percentage: number,
     { reason }: SliderCommitEventDetails,
   ) => {
-    commitPercentage(newPercentage);
+    commitPercentage(percentage);
 
     if (reason !== 'keyboard') {
       commitPercentage.flush();
     }
   };
 
-  const flushDraft = () => {
-    commitPercentage.flush();
-    clearDraft();
-  };
-
   const discardDraft = () => {
     commitPercentage.cancel();
-    clearDraft();
+    setDraft(null);
+  };
+
+  const changeDraftWithMouse = (percentage: number) =>
+    setDraft({ percentage, source: 'mouse' });
+
+  const flushPendingCommit = () => void commitPercentage.flush();
+
+  const commitMouseDraft = () => {
+    if (isDefined(draft)) {
+      commitPercentage(draft.percentage);
+      commitPercentage.flush();
+    }
   };
 
   return {
-    draftPercentage,
-    dragPlacement,
+    draft,
     changeDraft,
     commitDraft,
-    flushDraft,
     discardDraft,
+    changeDraftWithMouse,
+    flushPendingCommit,
+    commitMouseDraft,
   };
 };

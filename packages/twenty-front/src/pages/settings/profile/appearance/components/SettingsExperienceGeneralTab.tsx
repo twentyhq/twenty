@@ -10,7 +10,7 @@ import { SETTINGS_EXPERIENCE_SECTION_IDS } from '@/settings/experience/constants
 import { SETTINGS_EXPERIENCE_TABS } from '@/settings/experience/constants/SettingsExperienceTabs';
 import { useLingui } from '@lingui/react/macro';
 import { Section } from 'twenty-ui/components/layout';
-import { IconLanguage, IconTextSize } from 'twenty-ui/icon';
+import { IconLanguage } from 'twenty-ui/icon';
 import { Card } from 'twenty-ui/primitives/surfaces';
 import { SettingsAppearance } from '~/pages/settings/profile/appearance/components/SettingsAppearance';
 import { LocalePicker } from '~/pages/settings/profile/appearance/components/LocalePicker';
@@ -51,13 +51,7 @@ export const SettingsExperienceGeneralTab = () => {
               >
                 <LocalePicker />
               </SettingsOptionCardContentSelect>
-              <SettingsOptionCardContentSelect
-                Icon={IconTextSize}
-                title={t`Scale`}
-                description={t`Size of the interface, or the workspace default`}
-              >
-                <UiScalePicker />
-              </SettingsOptionCardContentSelect>
+              <UiScalePicker />
             </Card.Root>
           </StyledSettingsSelectGroup>
         </Section.Root>

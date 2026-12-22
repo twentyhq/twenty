@@ -4,16 +4,17 @@ import {
   DEFAULT_WORKSPACE_UI_SCALE,
   getUiScalePercentage,
 } from 'twenty-shared/workspace';
-import { IconArrowBackUp } from 'twenty-ui/icon';
+import { IconTextSize } from 'twenty-ui/icon';
 
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
-import { UiScaleDropdown } from '@/settings/components/UiScaleDropdown';
+import { SettingsOptionCardContentSelect } from '@/settings/components/SettingsOptions/SettingsOptionCardContentSelect';
+import { UiScaleSlider } from '@/settings/components/UiScaleSlider';
 import { useOptimisticWorkspaceUpdate } from '@/settings/workspace/hooks/useOptimisticWorkspaceUpdate';
 import { getEffectiveUiScalePercentage } from '@/ui/theme/utils/getEffectiveUiScalePercentage';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useUiScale } from '@/workspace-member/hooks/useUiScale';
 
-export const WorkspaceUiScaleSelect = () => {
+export const WorkspaceUiScalePicker = () => {
   const { t } = useLingui();
   const currentWorkspace = useAtomStateValue(currentWorkspaceState);
   const { updateWorkspaceOptimistically } = useOptimisticWorkspaceUpdate();
@@ -26,24 +27,27 @@ export const WorkspaceUiScaleSelect = () => {
   const defaultPercentage = getUiScalePercentage(DEFAULT_WORKSPACE_UI_SCALE);
 
   return (
-    <UiScaleDropdown
-      dropdownId="workspace-ui-scale-select"
-      percentage={percentage}
-      shouldPreviewOnPage={uiScaleStep === 'Default'}
-      onPercentageChange={(newPercentage) =>
-        void updateWorkspaceOptimistically({ uiScale: `${newPercentage}` })
-      }
-      defaultOption={{
-        label: t`Reset to default`,
-        Icon: IconArrowBackUp,
-        percentage: defaultPercentage,
-        isSelected: percentage === defaultPercentage,
-        isInherited: false,
-        onSelect: () =>
-          void updateWorkspaceOptimistically({
-            uiScale: DEFAULT_WORKSPACE_UI_SCALE,
-          }),
-      }}
-    />
+    <SettingsOptionCardContentSelect
+      Icon={IconTextSize}
+      title={t`Scale`}
+      description={t`${percentage}% for members who have not picked their own`}
+    >
+      <UiScaleSlider
+        percentage={percentage}
+        shouldPreviewOnPage={uiScaleStep === 'Default'}
+        onPercentageChange={(newPercentage) =>
+          void updateWorkspaceOptimistically({ uiScale: `${newPercentage}` })
+        }
+        defaultScale={{
+          percentage: defaultPercentage,
+          isSelected: percentage === defaultPercentage,
+          resetLabel: t`Reset to default`,
+          onReset: () =>
+            void updateWorkspaceOptimistically({
+              uiScale: DEFAULT_WORKSPACE_UI_SCALE,
+            }),
+        }}
+      />
+    </SettingsOptionCardContentSelect>
   );
 };

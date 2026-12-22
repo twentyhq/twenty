@@ -109,6 +109,11 @@ export const TWENTY_UI_OVERRIDE_EXEMPTIONS = [
   },
   {
     filePath:
+      'packages/twenty-front/src/modules/settings/components/UiScaleSlider.tsx',
+    reason: 'Slider.Track stays visible on a dark settings card',
+  },
+  {
+    filePath:
       'packages/twenty-front/src/modules/settings/config-variables/components/ConfigVariableEdit.tsx',
     reason: 'Section.Header without trailing margin above the variable input',
   },
