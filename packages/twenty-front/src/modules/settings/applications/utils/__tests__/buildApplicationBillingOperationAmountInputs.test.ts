@@ -1,5 +1,4 @@
 import { buildApplicationBillingOperationAmountInputs } from '@/settings/applications/utils/buildApplicationBillingOperationAmountInputs';
-import { ApplicationBillingOperationAmountStatus } from '~/generated-metadata/graphql';
 
 describe('buildApplicationBillingOperationAmountInputs', () => {
   it('should convert credits to micro-credits and leave out the operations with no amount', () => {
@@ -7,27 +6,19 @@ describe('buildApplicationBillingOperationAmountInputs', () => {
       buildApplicationBillingOperationAmountInputs([
         {
           operation: 'enrichPerson',
-          label: 'Person enrichment',
           credits: '0.05',
-          status: ApplicationBillingOperationAmountStatus.DECLARED,
         },
         {
           operation: 'enrichCompany',
-          label: 'Company enrichment',
           credits: '',
-          status: ApplicationBillingOperationAmountStatus.DECLARED,
         },
         {
           operation: 'freeLookup',
-          label: 'Free lookup',
           credits: '0',
-          status: ApplicationBillingOperationAmountStatus.DECLARED,
         },
         {
           operation: 'enrichLead',
-          label: '',
           credits: '0.2',
-          status: ApplicationBillingOperationAmountStatus.PENDING,
         },
       ]),
     ).toEqual([

@@ -9,7 +9,7 @@ import {
   type UpdateApplicationRegistrationBillingMutation,
   type UpdateApplicationRegistrationBillingMutationVariables,
 } from '~/generated-metadata/graphql';
-import { SettingsApplicationRegistrationOperationAmountsSection } from '~/pages/settings/applications/components/SettingsApplicationRegistrationOperationAmountsSection';
+import { SettingsApplicationRegistrationOperationAmountsSection } from '@/settings/applications/components/SettingsApplicationRegistrationOperationAmountsSection';
 import { ToastDecorator } from '~/testing/decorators/ToastDecorator';
 
 const SAVE_DELAY_MS = 1000;
@@ -92,7 +92,7 @@ const meta: Meta<
   typeof SettingsApplicationRegistrationOperationAmountsSection
 > = {
   title:
-    'Pages/Settings/Applications/SettingsApplicationRegistrationOperationAmountsSection',
+    'Modules/Settings/Applications/SettingsApplicationRegistrationOperationAmountsSection',
   component: SettingsApplicationRegistrationOperationAmountsSection,
   decorators: [ToastDecorator, ComponentDecorator],
   args: {

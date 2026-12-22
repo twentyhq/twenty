@@ -5,7 +5,10 @@ import { convertApplicationBillingOperationCreditsToMicro } from '@/settings/app
 import { type ApplicationBillingOperationAmountInput } from '~/generated-metadata/graphql';
 
 export const buildApplicationBillingOperationAmountInputs = (
-  operations: ApplicationRegistrationOperationAmountFormValues[],
+  operations: Pick<
+    ApplicationRegistrationOperationAmountFormValues,
+    'operation' | 'credits'
+  >[],
 ): ApplicationBillingOperationAmountInput[] =>
   operations
     .filter(({ credits }) => isNonEmptyString(credits))
