@@ -11,6 +11,7 @@ import { resolveRuntimeLimitingRole } from 'src/engine/permissions/role/utils/re
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import {
   type WorkflowRunAuthority,
+  type WorkflowRunIdentity,
   type WorkflowRunLimit,
 } from 'src/modules/workflow/common/types/workflow-run-identity.type';
 import {
@@ -31,6 +32,27 @@ export class WorkflowRunIdentityService {
     private readonly coreEntityCacheService: CoreEntityCacheService,
     private readonly flatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
   ) {}
+
+  async resolveIdentityOrThrow({
+    workspaceId,
+    workflow,
+    createdBy,
+    limits,
+  }: {
+    workspaceId: string;
+    workflow: RunWorkflow;
+    createdBy: Pick<ActorMetadata, 'source' | 'workspaceMemberId'>;
+    limits: WorkflowRunLimit[];
+  }): Promise<WorkflowRunIdentity> {
+    return {
+      authority: await this.resolveAuthorityOrThrow({
+        workspaceId,
+        workflow,
+        createdBy,
+      }),
+      limits,
+    };
+  }
 
   async resolveAuthorityOrThrow({
     workspaceId,
@@ -109,7 +131,6 @@ export class WorkflowRunIdentityService {
       );
     }
 
-    // App workflows keep their application role
     if (workflow.applicationId !== workspace.workspaceCustomApplicationId) {
       return undefined;
     }

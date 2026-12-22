@@ -76,15 +76,12 @@ export class CoreWorkflowRunnerService {
         trigger,
         steps,
         createdBy,
-        identity: {
-          authority:
-            await this.workflowRunIdentityService.resolveAuthorityOrThrow({
-              workspaceId,
-              workflow,
-              createdBy,
-            }),
+        identity: await this.workflowRunIdentityService.resolveIdentityOrThrow({
+          workspaceId,
+          workflow,
+          createdBy,
           limits,
-        },
+        }),
         workflowRunId,
         status: WorkflowRunStatus.ENQUEUED,
         triggerPayload: payload,
@@ -147,15 +144,12 @@ export class CoreWorkflowRunnerService {
       trigger,
       steps,
       createdBy,
-      identity: {
-        authority:
-          await this.workflowRunIdentityService.resolveAuthorityOrThrow({
-            workspaceId,
-            workflow,
-            createdBy,
-          }),
+      identity: await this.workflowRunIdentityService.resolveIdentityOrThrow({
+        workspaceId,
+        workflow,
+        createdBy,
         limits: [],
-      },
+      }),
       status: WorkflowRunStatus.FAILED,
       triggerPayload: payload,
       error,
