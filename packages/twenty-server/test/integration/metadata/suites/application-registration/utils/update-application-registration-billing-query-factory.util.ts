@@ -26,7 +26,7 @@ export const updateApplicationRegistrationBillingQueryFactory = ({
           operation
           label
           creditsPerUnitMicro
-          isPending
+          status
         }
       }
     }

@@ -383,7 +383,7 @@ describe('Application registration billing prices on a manifest upload', () => {
           operation: 'enrichPerson',
           label: 'Person enrichment',
           creditsPerUnitMicro: 50000,
-          isPending: false,
+          status: 'DECLARED',
         },
       ],
     });
@@ -410,7 +410,7 @@ describe('Application registration billing prices on a manifest upload', () => {
           operation
           label
           creditsPerUnitMicro
-          isPending
+          status
         }
       `,
     });
@@ -425,7 +425,7 @@ describe('Application registration billing prices on a manifest upload', () => {
           operation: 'enrichPerson',
           label: 'Person enrichment',
           creditsPerUnitMicro: 50000,
-          isPending: false,
+          status: 'DECLARED',
         },
       ],
     });
@@ -452,13 +452,13 @@ describe('Application registration billing prices on a manifest upload', () => {
         operation: 'enrichPerson',
         label: 'Person enrichment',
         creditsPerUnitMicro: null,
-        isPending: false,
+        status: 'DECLARED',
       },
       {
         operation: 'enrichCompany',
         label: 'enrichCompany',
         creditsPerUnitMicro: 50000,
-        isPending: true,
+        status: 'PENDING',
       },
     ]);
   });
@@ -488,7 +488,7 @@ describe('Application registration billing prices on a manifest upload', () => {
         billingOperationAmounts {
           operation
           creditsPerUnitMicro
-          isPending
+          status
         }
       `,
     });
@@ -500,7 +500,7 @@ describe('Application registration billing prices on a manifest upload', () => {
       {
         operation: 'enrichPerson',
         creditsPerUnitMicro: 30000,
-        isPending: false,
+        status: 'DECLARED',
       },
     ]);
   });
@@ -544,6 +544,62 @@ describe('Application registration billing prices on a manifest upload', () => {
       enrichPerson: { creditsPerUnitMicro: 50000 },
       enrichCompany: { creditsPerUnitMicro: 120000 },
     });
+  });
+
+  it('should list as retired an operation the latest version dropped while a workspace is still installed on a version that declares it', async () => {
+    const applicationRegistrationId = await uploadVersionWithManifestPrice({
+      version: '1.0.0',
+    });
+
+    await updateApplicationRegistrationBilling({
+      input: {
+        id: applicationRegistrationId,
+        billingOperationAmounts: [
+          { operation: 'enrichPerson', creditsPerUnitMicro: 50000 },
+          { operation: 'enrichCompany', creditsPerUnitMicro: 120000 },
+        ],
+      },
+    });
+    await installApplication({
+      input: { universalIdentifier: UPLOADED_APP_UNIVERSAL_IDENTIFIER },
+    });
+    await uploadVersionWithManifestPrice({
+      version: '1.1.0',
+      operations: { enrichLead: { label: 'Lead enrichment' } },
+    });
+
+    const { data } = await findManyApplicationRegistrations({
+      gqlFields: `
+        id
+        billingOperationAmounts {
+          operation
+          creditsPerUnitMicro
+          status
+        }
+      `,
+    });
+
+    expect(
+      data.findManyApplicationRegistrations.find(
+        (registration) => registration.id === applicationRegistrationId,
+      )?.billingOperationAmounts,
+    ).toEqual([
+      {
+        operation: 'enrichLead',
+        creditsPerUnitMicro: null,
+        status: 'DECLARED',
+      },
+      {
+        operation: 'enrichPerson',
+        creditsPerUnitMicro: 50000,
+        status: 'RETIRED',
+      },
+      {
+        operation: 'enrichCompany',
+        creditsPerUnitMicro: 120000,
+        status: 'PENDING',
+      },
+    ]);
   });
 
   it('should reject an operation name that ends with a space', async () => {

@@ -1,5 +1,7 @@
 import { Field, Int, ObjectType } from '@nestjs/graphql';
 
+import { ApplicationBillingOperationAmountStatus } from 'src/engine/core-modules/application/dtos/application-billing-operation-amount-status.enum';
+
 @ObjectType('ApplicationBillingOperationAmount')
 export class ApplicationBillingOperationAmountDTO {
   @Field()
@@ -12,7 +14,6 @@ export class ApplicationBillingOperationAmountDTO {
   @Field(() => Int, { nullable: true })
   creditsPerUnitMicro: number | null;
 
-  // Set ahead for an operation no published version declares yet
-  @Field()
-  isPending: boolean;
+  @Field(() => ApplicationBillingOperationAmountStatus)
+  status: ApplicationBillingOperationAmountStatus;
 }

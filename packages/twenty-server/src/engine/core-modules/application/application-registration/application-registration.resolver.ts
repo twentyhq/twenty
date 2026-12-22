@@ -645,13 +645,19 @@ export class ApplicationRegistrationResolver {
       await context.loaders.applicationRegistrationBillingLoader.load({
         applicationRegistrationId: registration.id,
       });
+    // Any workspace can read a registration: unreleased and retired operations stay with its owner
+    const isReadByOwner =
+      isDefined(workspace) && registration.ownerWorkspaceId === workspace.id;
 
     return toApplicationBillingOperationAmountDtos({
       declaredOperations: billing?.operations ?? {},
       billingOperationAmounts: registration.billingOperationAmounts,
-      // Any workspace can read a registration: unreleased operations stay with its owner
-      shouldIncludePendingOperations:
-        isDefined(workspace) && registration.ownerWorkspaceId === workspace.id,
+      shouldIncludeUndeclaredOperations: isReadByOwner,
+      installedOperationNames: isReadByOwner
+        ? await context.loaders.applicationRegistrationInstalledBillingOperationNamesLoader.load(
+            { applicationRegistrationId: registration.id },
+          )
+        : [],
     });
   }
 

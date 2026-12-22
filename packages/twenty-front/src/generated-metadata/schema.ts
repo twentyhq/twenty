@@ -631,15 +631,21 @@ export type ApplicationAuthorization = {
 export type ApplicationBillingOperationAmount = {
   __typename?: 'ApplicationBillingOperationAmount';
   creditsPerUnitMicro?: Maybe<Scalars['Int']['output']>;
-  isPending: Scalars['Boolean']['output'];
   label: Scalars['String']['output'];
   operation: Scalars['String']['output'];
+  status: ApplicationBillingOperationAmountStatus;
 };
 
 export type ApplicationBillingOperationAmountInput = {
   creditsPerUnitMicro: Scalars['Int']['input'];
   operation: Scalars['String']['input'];
 };
+
+export enum ApplicationBillingOperationAmountStatus {
+  DECLARED = 'DECLARED',
+  PENDING = 'PENDING',
+  RETIRED = 'RETIRED'
+}
 
 export type ApplicationBillingPrice = {
   __typename?: 'ApplicationBillingPrice';

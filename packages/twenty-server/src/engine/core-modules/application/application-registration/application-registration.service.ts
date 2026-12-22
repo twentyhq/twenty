@@ -1483,6 +1483,48 @@ export class ApplicationRegistrationService {
     return new Map(rows.map((row) => [row.id, row.billing]));
   }
 
+  async findInstalledBillingOperationNamesByApplicationRegistrationIds(
+    applicationRegistrationIds: string[],
+  ): Promise<Map<string, string[]>> {
+    if (!isNonEmptyArray(applicationRegistrationIds)) {
+      return new Map();
+    }
+
+    const rows = await this.applicationRepository
+      .createQueryBuilder('application')
+      .select(
+        'application."applicationRegistrationId"',
+        'applicationRegistrationId',
+      )
+      .addSelect(
+        "jsonb_object_keys(application.billing -> 'operations')",
+        'operation',
+      )
+      .distinct(true)
+      .innerJoin('application.workspace', 'workspace')
+      .where(
+        'application."applicationRegistrationId" IN (:...applicationRegistrationIds)',
+        { applicationRegistrationIds },
+      )
+      .andWhere('application."deletedAt" IS NULL')
+      .andWhere('workspace."deletedAt" IS NULL')
+      // jsonb_object_keys throws on anything but an object
+      .andWhere("jsonb_typeof(application.billing -> 'operations') = 'object'")
+      .getRawMany<{ applicationRegistrationId: string; operation: string }>();
+
+    const operationNamesByRegistrationId = new Map<string, string[]>();
+
+    for (const { applicationRegistrationId, operation } of rows) {
+      operationNamesByRegistrationId.set(applicationRegistrationId, [
+        ...(operationNamesByRegistrationId.get(applicationRegistrationId) ??
+          []),
+        operation,
+      ]);
+    }
+
+    return operationNamesByRegistrationId;
+  }
+
   async findUniversalIdentifierAndBilling(
     applicationRegistrationId: string,
   ): Promise<{

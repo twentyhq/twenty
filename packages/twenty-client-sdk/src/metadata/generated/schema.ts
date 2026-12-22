@@ -460,11 +460,13 @@ export interface ApplicationAuthorization {
 
 export interface ApplicationBillingOperationAmount {
     creditsPerUnitMicro?: Scalars['Int']
-    isPending: Scalars['Boolean']
     label: Scalars['String']
     operation: Scalars['String']
+    status: ApplicationBillingOperationAmountStatus
     __typename: 'ApplicationBillingOperationAmount'
 }
+
+export type ApplicationBillingOperationAmountStatus = 'DECLARED' | 'PENDING' | 'RETIRED'
 
 export interface ApplicationBillingPrice {
     amountCents: Scalars['Int']
@@ -5443,9 +5445,9 @@ export interface ApplicationAuthorizationGenqlSelection{
 
 export interface ApplicationBillingOperationAmountGenqlSelection{
     creditsPerUnitMicro?: boolean | number
-    isPending?: boolean | number
     label?: boolean | number
     operation?: boolean | number
+    status?: boolean | number
     __typename?: boolean | number
     __scalar?: boolean | number
 }
@@ -14085,6 +14087,12 @@ export const enumAnalyticsType = {
 export const enumAppKeyValueScope = {
    SERVER: 'SERVER' as const,
    WORKSPACE: 'WORKSPACE' as const
+}
+
+export const enumApplicationBillingOperationAmountStatus = {
+   DECLARED: 'DECLARED' as const,
+   PENDING: 'PENDING' as const,
+   RETIRED: 'RETIRED' as const
 }
 
 export const enumApplicationBillingPriceCurrency = {

@@ -13,20 +13,21 @@ describe('toApplicationBillingOperationAmountDtos', () => {
         billingOperationAmounts: {
           enrichPerson: { creditsPerUnitMicro: 50_000 },
         },
-        shouldIncludePendingOperations: true,
+        shouldIncludeUndeclaredOperations: true,
+        installedOperationNames: [],
       }),
     ).toEqual([
       {
         operation: 'enrichPerson',
         label: 'Person enrichment',
         creditsPerUnitMicro: 50_000,
-        isPending: false,
+        status: 'DECLARED',
       },
       {
         operation: 'enrichCompany',
         label: 'Company enrichment',
         creditsPerUnitMicro: null,
-        isPending: false,
+        status: 'DECLARED',
       },
     ]);
   });
@@ -40,26 +41,60 @@ describe('toApplicationBillingOperationAmountDtos', () => {
           billingOperationAmounts: {
             [operation]: { creditsPerUnitMicro: 20_000 },
           },
-          shouldIncludePendingOperations: true,
+          shouldIncludeUndeclaredOperations: true,
+          installedOperationNames: [],
         }),
       ).toEqual([
         {
           operation: 'enrichPerson',
           label: 'Person enrichment',
           creditsPerUnitMicro: null,
-          isPending: false,
+          status: 'DECLARED',
         },
         {
           operation,
           label: operation,
           creditsPerUnitMicro: 20_000,
-          isPending: true,
+          status: 'PENDING',
         },
       ]);
     },
   );
 
-  it('leaves the amounts set ahead out when pending operations are not included', () => {
+  it('lists as retired an amount whose operation only installed versions still declare', () => {
+    expect(
+      toApplicationBillingOperationAmountDtos({
+        declaredOperations: { enrichPerson: { label: 'Person enrichment' } },
+        billingOperationAmounts: {
+          enrichLead: { creditsPerUnitMicro: 20_000 },
+          enrichCompany: { creditsPerUnitMicro: 30_000 },
+        },
+        shouldIncludeUndeclaredOperations: true,
+        installedOperationNames: ['enrichPerson', 'enrichCompany'],
+      }),
+    ).toEqual([
+      {
+        operation: 'enrichPerson',
+        label: 'Person enrichment',
+        creditsPerUnitMicro: null,
+        status: 'DECLARED',
+      },
+      {
+        operation: 'enrichLead',
+        label: 'enrichLead',
+        creditsPerUnitMicro: 20_000,
+        status: 'PENDING',
+      },
+      {
+        operation: 'enrichCompany',
+        label: 'enrichCompany',
+        creditsPerUnitMicro: 30_000,
+        status: 'RETIRED',
+      },
+    ]);
+  });
+
+  it('leaves out the amounts of undeclared operations when they are not included', () => {
     expect(
       toApplicationBillingOperationAmountDtos({
         declaredOperations: { enrichPerson: { label: 'Person enrichment' } },
@@ -67,14 +102,15 @@ describe('toApplicationBillingOperationAmountDtos', () => {
           enrichPerson: { creditsPerUnitMicro: 50_000 },
           enrichLead: { creditsPerUnitMicro: 20_000 },
         },
-        shouldIncludePendingOperations: false,
+        shouldIncludeUndeclaredOperations: false,
+        installedOperationNames: [],
       }),
     ).toEqual([
       {
         operation: 'enrichPerson',
         label: 'Person enrichment',
         creditsPerUnitMicro: 50_000,
-        isPending: false,
+        status: 'DECLARED',
       },
     ]);
   });
@@ -84,7 +120,8 @@ describe('toApplicationBillingOperationAmountDtos', () => {
       toApplicationBillingOperationAmountDtos({
         declaredOperations: {},
         billingOperationAmounts: null,
-        shouldIncludePendingOperations: true,
+        shouldIncludeUndeclaredOperations: true,
+        installedOperationNames: [],
       }),
     ).toEqual([]);
   });

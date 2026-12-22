@@ -184,6 +184,11 @@ export interface IDataloaders {
     ApplicationBilling | null
   >;
 
+  applicationRegistrationInstalledBillingOperationNamesLoader: DataLoader<
+    ApplicationRegistrationBillingLoaderPayload,
+    string[]
+  >;
+
   applicationAuthorIdentifiersLoader: DataLoader<
     ApplicationAuthorIdentifiersLoaderPayload,
     ApplicationAuthorIdentifiers

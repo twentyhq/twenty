@@ -365,6 +365,8 @@ export class DataloaderService {
       this.createApplicationRegistrationInstallCountLoader();
     const applicationRegistrationBillingLoader =
       this.createApplicationRegistrationBillingLoader();
+    const applicationRegistrationInstalledBillingOperationNamesLoader =
+      this.createApplicationRegistrationInstalledBillingOperationNamesLoader();
     const applicationAuthorIdentifiersLoader =
       this.createApplicationAuthorIdentifiersLoader();
     const applicationTranslationCatalogLoader =
@@ -403,6 +405,7 @@ export class DataloaderService {
       applicationRegistrationConfigurationIssuesLoader,
       applicationRegistrationInstallCountLoader,
       applicationRegistrationBillingLoader,
+      applicationRegistrationInstalledBillingOperationNamesLoader,
       applicationAuthorIdentifiersLoader,
       applicationTranslationCatalogLoader,
       workspaceMembersByRoleIdLoader,
@@ -1082,6 +1085,24 @@ export class DataloaderService {
       return params.map(
         (param) =>
           billingByRegistrationId.get(param.applicationRegistrationId) ?? null,
+      );
+    });
+  }
+
+  private createApplicationRegistrationInstalledBillingOperationNamesLoader() {
+    return new DataLoader<
+      ApplicationRegistrationBillingLoaderPayload,
+      string[]
+    >(async (params: ApplicationRegistrationBillingLoaderPayload[]) => {
+      const operationNamesByRegistrationId =
+        await this.applicationRegistrationService.findInstalledBillingOperationNamesByApplicationRegistrationIds(
+          params.map((param) => param.applicationRegistrationId),
+        );
+
+      return params.map(
+        (param) =>
+          operationNamesByRegistrationId.get(param.applicationRegistrationId) ??
+          [],
       );
     });
   }

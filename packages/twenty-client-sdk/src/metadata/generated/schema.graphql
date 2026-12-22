@@ -589,14 +589,20 @@ type ApplicationAuthorization {
 
 type ApplicationBillingOperationAmount {
   creditsPerUnitMicro: Int
-  isPending: Boolean!
   label: String!
   operation: String!
+  status: ApplicationBillingOperationAmountStatus!
 }
 
 input ApplicationBillingOperationAmountInput {
   creditsPerUnitMicro: Int!
   operation: String!
+}
+
+enum ApplicationBillingOperationAmountStatus {
+  DECLARED
+  PENDING
+  RETIRED
 }
 
 type ApplicationBillingPrice {

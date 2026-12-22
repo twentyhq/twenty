@@ -5,6 +5,6 @@ export const APPLICATION_BILLING_OPERATION_AMOUNT_FRAGMENT = gql`
     operation
     label
     creditsPerUnitMicro
-    isPending
+    status
   }
 `;
