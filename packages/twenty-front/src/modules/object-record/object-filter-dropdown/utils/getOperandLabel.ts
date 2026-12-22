@@ -91,10 +91,13 @@ export const getOperandLabelShort = (
   }
 };
 
-export const getOperandSegmentLabel = (
-  operand: ViewFilterOperand | null | undefined,
-  timeZoneAbbreviation?: string | null | undefined,
-) => {
+export const getOperandSegmentLabel = ({
+  operand,
+  timeZoneAbbreviation,
+}: {
+  operand: ViewFilterOperand | null | undefined;
+  timeZoneAbbreviation?: string | null;
+}) => {
   const timeZoneAbbreviationSuffix =
     getTimeZoneAbbreviationSuffix(timeZoneAbbreviation);
 
