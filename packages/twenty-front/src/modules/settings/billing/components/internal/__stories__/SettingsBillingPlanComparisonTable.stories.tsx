@@ -1,7 +1,7 @@
 import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { type ComponentProps, useState } from 'react';
 import { expect, fn, userEvent, within } from 'storybook/test';
-import { IconArrowDown, IconArrowUp, IconCheck, IconX } from 'twenty-ui/icon';
+import { IconArrowUp, IconCheck, IconX } from 'twenty-ui/icon';
 import { ComponentDecorator } from 'twenty-ui/testing';
 
 import { SettingsBillingPlanComparisonTable } from '@/settings/billing/components/internal/SettingsBillingPlanComparisonTable';
@@ -124,11 +124,24 @@ export const WithLegacyPlan: Story = {
   },
 };
 
+const expectActionToFitInColumn = async (button: HTMLElement) => {
+  const column = button.parentElement?.parentElement;
+
+  await expect(button.getBoundingClientRect().right).toBeLessThanOrEqual(
+    column?.getBoundingClientRect().right ?? 0,
+  );
+};
+
 export const ThreePlansOnSale: Story = {
+  parameters: { container: { width: 800 } },
   args: {
     comparedPlans: [
       {
-        action: { Icon: IconArrowDown, title: 'Switch', variant: 'outline' },
+        action: {
+          Icon: IconX,
+          title: 'Cancel the scheduled switch',
+          variant: 'outline',
+        },
         planKey: BillingPlanKey.PRO_V2,
       },
       {
@@ -154,9 +167,11 @@ export const ThreePlansOnSale: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    await expect(canvas.getByRole('button', { name: 'Switch' })).toBeVisible();
-    await expect(canvas.getByRole('button', { name: 'Current' })).toBeVisible();
-    await expect(canvas.getByRole('button', { name: 'Upgrade' })).toBeVisible();
+    for (const title of ['Cancel the scheduled switch', 'Current', 'Upgrade']) {
+      await expectActionToFitInColumn(
+        canvas.getByRole('button', { name: title }),
+      );
+    }
     await expect(canvas.queryByText('Early')).not.toBeInTheDocument();
   },
 };
@@ -195,15 +210,6 @@ const buildFourColumnPlans = (
   },
 ];
 
-const expectToFitInside = async (
-  element: HTMLElement,
-  container: HTMLElement | null | undefined,
-) => {
-  await expect(element.getBoundingClientRect().right).toBeLessThanOrEqual(
-    container?.getBoundingClientRect().right ?? 0,
-  );
-};
-
 export const ThreePlansOnSaleWithLegacyPlan: Story = {
   parameters: { container: { width: 800 } },
   args: {
@@ -228,7 +234,7 @@ export const ThreePlansOnSaleWithLegacyPlan: Story = {
       const button = canvas.getByRole('button', { name: title });
       const label = within(button).getByText(title);
 
-      await expectToFitInside(button, button.parentElement?.parentElement);
+      await expectActionToFitInColumn(button);
       await expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth);
     }
   },
@@ -240,13 +246,10 @@ export const ThreePlansOnSaleWithLongActionLabel: Story = {
     comparedPlans: buildFourColumnPlans('Cancel the scheduled switch'),
   },
   play: async ({ canvasElement }) => {
-    const longLabelButton = within(canvasElement).getByRole('button', {
-      name: 'Cancel the scheduled switch',
-    });
-
-    await expectToFitInside(
-      longLabelButton,
-      longLabelButton.parentElement?.parentElement,
+    await expectActionToFitInColumn(
+      within(canvasElement).getByRole('button', {
+        name: 'Cancel the scheduled switch',
+      }),
     );
   },
 };

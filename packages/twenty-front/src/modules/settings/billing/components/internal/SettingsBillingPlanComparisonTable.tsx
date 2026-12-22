@@ -30,18 +30,20 @@ type SettingsBillingPlanComparisonTableProps = {
   planPrices: SettingsBillingPlanPrices;
 };
 
+type ComparisonGridLayout = { isCompact: boolean; planCount: number };
+
 const STICKY_HEADER_TOP_OFFSET = themeCssVariables.spacing[6];
 
-const COMPACT_LAYOUT_MIN_PLAN_COUNT = 4;
-
-const isCompactLayout = (planCount: number) =>
-  planCount >= COMPACT_LAYOUT_MIN_PLAN_COUNT;
+const COMPACT_LAYOUT_MIN_ON_SALE_PLAN_COUNT = 3;
 
 const getComparisonGridColumns = (columnCount: number) =>
   `repeat(${columnCount}, minmax(0, 1fr))`;
 
-const getComparisonGridColumnsWithLabel = (planCount: number) =>
-  isCompactLayout(planCount)
+const getComparisonGridColumnsWithLabel = ({
+  isCompact,
+  planCount,
+}: ComparisonGridLayout) =>
+  isCompact
     ? `minmax(min-content, 1fr) ${getComparisonGridColumns(planCount)}`
     : getComparisonGridColumns(planCount + 1);
 
@@ -84,14 +86,12 @@ const StyledMobilePlanNamesGrid = styled.div<{ planCount: number }>`
   }
 `;
 
-const StyledComparisonTable = styled.div<{ planCount: number }>`
-  --plan-comparison-cell-padding-inline: ${({ planCount }) =>
-    isCompactLayout(planCount)
-      ? themeCssVariables.spacing[2]
-      : themeCssVariables.spacing[4]};
+const StyledComparisonTable = styled.div<ComparisonGridLayout>`
+  --plan-comparison-cell-padding-inline: ${({ isCompact }) =>
+    isCompact ? themeCssVariables.spacing[2] : themeCssVariables.spacing[4]};
   display: grid;
-  grid-template-columns: ${({ planCount }) =>
-    getComparisonGridColumnsWithLabel(planCount)};
+  grid-template-columns: ${({ isCompact, planCount }) =>
+    getComparisonGridColumnsWithLabel({ isCompact, planCount })};
   row-gap: ${themeCssVariables.spacing[2]};
   width: 100%;
 
@@ -113,13 +113,12 @@ const StyledComparisonHeaderGrid = styled.div`
   width: 100%;
 `;
 
-const StyledComparisonBodyGrid = styled.div<{ planCount: number }>`
+const StyledComparisonBodyGrid = styled.div<ComparisonGridLayout>`
   display: grid;
   grid-column: 1 / -1;
   grid-template-columns: subgrid;
   overflow: clip;
-  overflow-wrap: ${({ planCount }) =>
-    isCompactLayout(planCount) ? 'anywhere' : 'normal'};
+  overflow-wrap: ${({ isCompact }) => (isCompact ? 'anywhere' : 'normal')};
   width: 100%;
 
   @media (max-width: ${MOBILE_VIEWPORT}px) {
@@ -242,7 +241,10 @@ export const SettingsBillingPlanComparisonTable = ({
   const formatAnimatedPrice = (value: number) =>
     formatNumber(Math.max(0, value));
 
-  const isCompact = isCompactLayout(comparedPlans.length);
+  const onSalePlanCount = comparedPlans.filter(
+    ({ isLegacy }) => !isLegacy,
+  ).length;
+  const isCompact = onSalePlanCount >= COMPACT_LAYOUT_MIN_ON_SALE_PLAN_COUNT;
 
   const getPlanTitle = ({
     isLegacy,
@@ -273,7 +275,10 @@ export const SettingsBillingPlanComparisonTable = ({
 
   return (
     <StyledContentContainer>
-      <StyledComparisonTable planCount={comparedPlans.length}>
+      <StyledComparisonTable
+        isCompact={isCompact}
+        planCount={comparedPlans.length}
+      >
         <StyledStickyHeaderContainer>
           <StyledComparisonHeaderGrid>
             <StyledHeaderCell>
@@ -345,7 +350,10 @@ export const SettingsBillingPlanComparisonTable = ({
           ))}
         </StyledMobilePlanNamesGrid>
 
-        <StyledComparisonBodyGrid planCount={comparedPlans.length}>
+        <StyledComparisonBodyGrid
+          isCompact={isCompact}
+          planCount={comparedPlans.length}
+        >
           {SETTINGS_BILLING_PLAN_COMPARISON_ROWS.map((row, rowIndex) => (
             <SettingsBillingPlanComparisonTableRow
               key={`row-${rowIndex}`}
