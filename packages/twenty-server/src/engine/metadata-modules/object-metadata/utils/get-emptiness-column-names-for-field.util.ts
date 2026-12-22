@@ -16,7 +16,6 @@ const DEFAULT_BEARING_COMPOSITE_PROPERTIES: Partial<
     'primaryPhoneCountryCode',
     'primaryPhoneCallingCode',
   ],
-  [FieldMetadataType.ICON]: ['color', 'backgroundColor'],
 };
 
 const getCompositeEmptinessColumnNames = (
@@ -61,7 +60,6 @@ export const getEmptinessColumnNamesForField = (
     case FieldMetadataType.LINKS:
     case FieldMetadataType.EMAILS:
     case FieldMetadataType.RICH_TEXT:
-    case FieldMetadataType.ICON:
       return getCompositeEmptinessColumnNames(flatFieldMetadata);
     case FieldMetadataType.ACTOR:
     case FieldMetadataType.BOOLEAN:

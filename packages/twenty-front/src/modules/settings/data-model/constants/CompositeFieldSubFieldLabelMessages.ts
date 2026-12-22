@@ -56,9 +56,4 @@ export const COMPOSITE_FIELD_SUB_FIELD_LABEL_MESSAGES: {
     tiptap: msg`TipTap`,
     files: msg`Files`,
   },
-  [FieldMetadataType.ICON]: {
-    name: msg`Name`,
-    color: msg`Color`,
-    backgroundColor: msg`Background Color`,
-  },
 };
