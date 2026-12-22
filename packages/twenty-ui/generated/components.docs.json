@@ -2692,6 +2692,13 @@
         "description": "Called for a click without dragging, Enter, or Space."
       },
       {
+        "name": "onReset",
+        "type": "(() => void)",
+        "required": false,
+        "defaultValue": null,
+        "description": "Called for a double-click that did not end a drag, Delete, or Backspace. Restore the default size here; an uncontrolled handle returns to `defaultValue`."
+      },
+      {
         "name": "onResizeEnd",
         "type": "((details: { cancelled: boolean; value: number; }) => void)",
         "required": false,
@@ -2739,6 +2746,13 @@
         "required": false,
         "defaultValue": "1",
         "description": "Pointer scale or resolver sampled at pointer down. Movement is divided by this positive scale; keyboard steps are unchanged."
+      },
+      {
+        "name": "showGripOnHover",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "false",
+        "description": "Reveals the grip only on hover, keyboard focus, and while resizing. Gap handles have no grip without it."
       },
       {
         "name": "step",

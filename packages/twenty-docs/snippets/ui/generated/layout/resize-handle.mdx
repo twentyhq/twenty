@@ -47,6 +47,10 @@
   Called for a click without dragging, Enter, or Space.
 </ParamField>
 
+<ParamField body="onReset" type="(() =&gt; void)">
+  Called for a double-click that did not end a drag, Delete, or Backspace. Restore the default size here; an uncontrolled handle returns to `defaultValue`.
+</ParamField>
+
 <ParamField body="onResizeEnd" type="((details: { cancelled: boolean; value: number; }) =&gt; void)">
   Called after a started drag ends, with its final value and whether it was cancelled. Cancellation restores the starting value within the current bounds.
 </ParamField>
@@ -76,6 +80,10 @@
 
 <ParamField body="scale" type="number | (() =&gt; number)" default="1">
   Pointer scale or resolver sampled at pointer down. Movement is divided by this positive scale; keyboard steps are unchanged.
+</ParamField>
+
+<ParamField body="showGripOnHover" type="boolean" default="false">
+  Reveals the grip only on hover, keyboard focus, and while resizing. Gap handles have no grip without it.
 </ParamField>
 
 <ParamField body="step" type="number" default="10">
