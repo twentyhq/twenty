@@ -33,5 +33,7 @@ export const getCallKind = ({
       return isInbound
         ? { label: t`Incoming call`, iconName: 'IconPhoneIncoming' }
         : { label: t`Outgoing call`, iconName: 'IconPhoneOutgoing' };
+    default:
+      return { label: t`Call`, iconName: 'IconPhone' };
   }
 };

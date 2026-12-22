@@ -1,13 +1,19 @@
 import { type Meta, type StoryObj } from '@storybook/react-vite';
+import { within } from 'storybook/test';
 import { ComponentDecorator } from 'twenty-ui/testing';
 
 import { EventCardCallContent } from '@/activities/timeline-activities/rows/call/components/EventCardCallContent';
+import { IconsProviderDecorator } from '~/testing/decorators/IconsProviderDecorator';
 import { MemoryRouterDecorator } from '~/testing/decorators/MemoryRouterDecorator';
 
 const meta: Meta<typeof EventCardCallContent> = {
   title: 'Modules/TimelineActivities/Rows/Call/EventCardCallContent',
   component: EventCardCallContent,
-  decorators: [MemoryRouterDecorator, ComponentDecorator],
+  decorators: [
+    MemoryRouterDecorator,
+    ComponentDecorator,
+    IconsProviderDecorator,
+  ],
 };
 
 export default meta;
@@ -26,6 +32,9 @@ export const Incoming: Story = {
       __typename: 'Call',
     },
   },
+  play: async ({ canvasElement }) => {
+    await within(canvasElement).findByText('Incoming call');
+  },
 };
 
 export const Missed: Story = {
@@ -40,5 +49,8 @@ export const Missed: Story = {
       endedAt: null,
       __typename: 'Call',
     },
+  },
+  play: async ({ canvasElement }) => {
+    await within(canvasElement).findByText('Missed call');
   },
 };

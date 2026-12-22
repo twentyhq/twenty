@@ -1,19 +1,8 @@
-export type CallDirection = 'INBOUND' | 'OUTBOUND';
-
-export type CallStatus =
-  | 'RINGING'
-  | 'IN_PROGRESS'
-  | 'ANSWERED'
-  | 'NO_ANSWER'
-  | 'BUSY'
-  | 'VOICEMAIL'
-  | 'FAILED';
-
 export type Call = {
   id: string;
   title: string | null;
-  direction: CallDirection;
-  status: CallStatus;
+  direction: string;
+  status: string;
   startedAt: string | null;
   answeredAt: string | null;
   endedAt: string | null;

@@ -12,7 +12,8 @@ describe('getCallKind', () => {
     ['OUTBOUND', 'FAILED', 'Failed call', 'IconPhoneOff'],
     ['INBOUND', 'RINGING', 'Ongoing call', 'IconPhoneCalling'],
     ['OUTBOUND', 'IN_PROGRESS', 'Ongoing call', 'IconPhoneCalling'],
-  ] as const)(
+    ['INBOUND', 'TRANSFERRED', 'Call', 'IconPhone'],
+  ])(
     'labels a %s %s call as %s',
     (direction, status, expectedLabel, expectedIconName) => {
       expect(getCallKind({ direction, status })).toEqual({
