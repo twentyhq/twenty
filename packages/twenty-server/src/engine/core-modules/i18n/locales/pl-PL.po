@@ -7891,6 +7891,11 @@ msgstr "Nieprawidłowa twarz awatara"
 msgid "Invalid avatar shape"
 msgstr "Nieprawidłowy kształt awatara"
 
+#. js-lingui-id: vENBws
+#: src/engine/core-modules/billing/billing.exception.ts
+msgid "Invalid billing product metadata."
+msgstr "Nieprawidłowe metadane produktu rozliczeniowego."
+
 #. js-lingui-id: mIrUSZ
 #: src/engine/core-modules/imap-smtp-caldav-connection/services/imap-smtp-caldav-connection.service.ts
 msgid "Invalid CALDAV credentials. Please check your username and password."
@@ -9476,7 +9481,7 @@ msgstr "Przeanalizuj zaimportowane przeze mnie dane i zaproponuj obiekty, pola o
 #: src/engine/metadata-modules/timeline-activity-type/constants/standard-timeline-activity-type-definitions.constant.ts
 msgctxt "timelineActivityType.label"
 msgid "made or received a call"
-msgstr ""
+msgstr "wykonał lub odebrał połączenie"
 
 #. js-lingui-id: AgKpIa
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts

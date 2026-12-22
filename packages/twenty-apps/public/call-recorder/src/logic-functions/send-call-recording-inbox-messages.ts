@@ -35,7 +35,7 @@ export default defineLogicFunction({
     SEND_CALL_RECORDING_INBOX_MESSAGES_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
   name: 'send-call-recording-inbox-messages',
   description:
-    "Sends the inbox messages of one call recording as an enqueued job, so they go out with the app's access whoever saved the summary: a one-time message for members without recaps, and a recap for members who asked for one.",
+    "Sends the inbox messages of one call recording as an enqueued job, so they go out with the app's access whoever saved the summary: a recap for each member of the meeting, except members who turned recaps off.",
   timeoutSeconds: POST_CALL_RECORDING_TO_INBOX_TIMEOUT_SECONDS,
   handler: sendCallRecordingInboxMessagesHandler,
 });

@@ -3,8 +3,8 @@ import { http, HttpResponse } from 'msw';
 
 import { type MswHandler } from 'test/integration/utils/http-mock.util';
 
-// Applies only the onboarding import's `in:` term; full sync exclusions and labelIds are ignored.
 const INCLUDED_LABEL_REGEX = /(?:^|\s)in:(\w+)/g;
+const EXCLUDED_CATEGORY_REGEX = /(?:^|\s)-category:(\w+)/g;
 
 const matchesSearchFilter = (
   message: gmail_v1.Schema$Message,
@@ -12,6 +12,9 @@ const matchesSearchFilter = (
 ): boolean =>
   [...searchFilter.matchAll(INCLUDED_LABEL_REGEX)].every(([, labelName]) =>
     message.labelIds?.includes(labelName.toUpperCase()),
+  ) &&
+  ![...searchFilter.matchAll(EXCLUDED_CATEGORY_REGEX)].some(([, category]) =>
+    message.labelIds?.includes(`CATEGORY_${category.toUpperCase()}`),
   );
 
 export const gmailMessageListHandler = (

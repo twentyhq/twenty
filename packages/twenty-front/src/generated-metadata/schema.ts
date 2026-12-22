@@ -2959,6 +2959,7 @@ export enum FieldMetadataType {
   EMAILS = 'EMAILS',
   FILES = 'FILES',
   FULL_NAME = 'FULL_NAME',
+  ICON = 'ICON',
   LINKS = 'LINKS',
   MORPH_RELATION = 'MORPH_RELATION',
   MULTI_SELECT = 'MULTI_SELECT',

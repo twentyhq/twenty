@@ -217,6 +217,20 @@ export const failingCreateInputByFieldMetadataType: {
       },
     },
   ],
+  [FieldMetadataType.ICON]: [
+    {
+      input: {
+        iconField: 'not-an-icon',
+      },
+    },
+    {
+      input: {
+        iconField: {
+          name: 1,
+        },
+      },
+    },
+  ],
   [FieldMetadataType.LINKS]: [
     {
       input: {

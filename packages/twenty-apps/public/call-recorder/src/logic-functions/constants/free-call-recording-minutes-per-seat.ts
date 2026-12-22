@@ -1,1 +1,0 @@
-export const FREE_CALL_RECORDING_MINUTES_PER_SEAT = 20 * 60;
