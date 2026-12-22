@@ -9569,9 +9569,6 @@ export default {
                     "affiliatePartnerName": [
                         4
                     ],
-                    "billingCheckoutSession": [
-                        4
-                    ],
                     "email": [
                         4,
                         "String!"
@@ -10007,9 +10004,6 @@ export default {
                 117,
                 {
                     "affiliatePartnerName": [
-                        4
-                    ],
-                    "billingCheckoutSession": [
                         4
                     ],
                     "captchaToken": [

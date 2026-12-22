@@ -21,9 +21,4 @@ export class ResendEmailVerificationTokenInput {
   @IsOptional()
   @Matches(PARTNER_PATTERN)
   affiliatePartnerName?: string;
-
-  @Field(() => String, { nullable: true })
-  @IsString()
-  @IsOptional()
-  billingCheckoutSession?: string;
 }

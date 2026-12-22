@@ -8,7 +8,6 @@ export const SIGN_UP = gql`
     $locale: String
     $verifyEmailRedirectPath: String
     $affiliatePartnerName: String
-    $billingCheckoutSession: String
   ) {
     signUp(
       email: $email
@@ -17,7 +16,6 @@ export const SIGN_UP = gql`
       locale: $locale
       verifyEmailRedirectPath: $verifyEmailRedirectPath
       affiliatePartnerName: $affiliatePartnerName
-      billingCheckoutSession: $billingCheckoutSession
     ) {
       availableWorkspaces {
         ...AvailableWorkspacesFragment

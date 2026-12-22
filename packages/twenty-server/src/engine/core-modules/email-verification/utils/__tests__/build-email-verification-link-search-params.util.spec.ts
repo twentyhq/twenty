@@ -15,26 +15,6 @@ describe('buildEmailVerificationLinkSearchParams', () => {
     });
   });
 
-  it('should carry the plan picked before signing up', () => {
-    const billingCheckoutSession = JSON.stringify({
-      plan: 'ORGANIZATION_V2',
-      interval: 'Month',
-      requirePaymentMethod: true,
-    });
-
-    expect(
-      buildEmailVerificationLinkSearchParams({
-        emailVerificationToken: 'token',
-        email: 'tim@apple.dev',
-        billingCheckoutSession,
-      }),
-    ).toEqual({
-      emailVerificationToken: 'token',
-      email: 'tim@apple.dev',
-      billingCheckoutSession,
-    });
-  });
-
   it('should keep the redirect path as nextPath', () => {
     expect(
       buildEmailVerificationLinkSearchParams({

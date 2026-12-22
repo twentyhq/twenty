@@ -1,8 +1,6 @@
 import { useCallback } from 'react';
 
 import { affiliatePartnerNameState } from '@/auth/states/affiliatePartnerNameState';
-import { billingCheckoutSessionState } from '@/auth/states/billingCheckoutSessionState';
-import { serializeNonDefaultBillingCheckoutSession } from '@/auth/utils/serializeNonDefaultBillingCheckoutSession';
 import { useOrigin } from '@/domain-manager/hooks/useOrigin';
 import { getToastOptionsFromError } from '@/error-handler/utils/getToastOptionsFromError';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
@@ -20,9 +18,6 @@ export const useHandleResendEmailVerificationToken = () => {
   const affiliatePartnerName = useAtomStateValue(
     affiliatePartnerNameState,
   )?.partner;
-  const billingCheckoutSession = serializeNonDefaultBillingCheckoutSession(
-    useAtomStateValue(billingCheckoutSessionState),
-  );
 
   const handleResendEmailVerificationToken = useCallback(
     (email: string | null) => {
@@ -38,7 +33,6 @@ export const useHandleResendEmailVerificationToken = () => {
               email,
               origin,
               affiliatePartnerName,
-              billingCheckoutSession,
             },
           });
 
@@ -55,13 +49,7 @@ export const useHandleResendEmailVerificationToken = () => {
         }
       };
     },
-    [
-      enqueueToast,
-      resendEmailVerificationToken,
-      origin,
-      affiliatePartnerName,
-      billingCheckoutSession,
-    ],
+    [enqueueToast, resendEmailVerificationToken, origin, affiliatePartnerName],
   );
 
   return { handleResendEmailVerificationToken, loading };

@@ -456,7 +456,9 @@ describe('useAuth', () => {
 
     await expectCredentialSignUpToSend({
       email,
-      billingCheckoutSession: JSON.stringify(ORGANIZATION_CHECKOUT_SESSION),
+      verifyEmailRedirectPath: expect.stringContaining(
+        `billingCheckoutSession=${encodeURIComponent(JSON.stringify(ORGANIZATION_CHECKOUT_SESSION))}`,
+      ),
     });
   });
 });

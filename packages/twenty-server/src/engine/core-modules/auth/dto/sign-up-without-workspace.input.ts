@@ -12,9 +12,4 @@ export class SignUpWithoutWorkspaceInput extends UserCredentialsInput {
   @IsOptional()
   @Matches(PARTNER_PATTERN)
   affiliatePartnerName?: string;
-
-  @Field(() => String, { nullable: true })
-  @IsString()
-  @IsOptional()
-  billingCheckoutSession?: string;
 }

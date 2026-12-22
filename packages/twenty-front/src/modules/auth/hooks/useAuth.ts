@@ -58,6 +58,7 @@ import { isMultiWorkspaceEnabledState } from '@/client-config/states/isMultiWork
 import { useLastAuthenticatedWorkspaceDomain } from '@/domain-manager/hooks/useLastAuthenticatedWorkspaceDomain';
 import { useOrigin } from '@/domain-manager/hooks/useOrigin';
 import { useRedirect } from '@/domain-manager/hooks/useRedirect';
+import { useBuildSearchParamsFromUrlSyncedStates } from '@/domain-manager/hooks/useBuildSearchParamsFromUrlSyncedStates';
 import { useRedirectToWorkspaceDomain } from '@/domain-manager/hooks/useRedirectToWorkspaceDomain';
 import { isChooseWorkspaceActionRequested } from '@/auth/utils/isChooseWorkspaceActionRequested';
 import { isCreateNewWorkspaceActionRequested } from '@/auth/utils/isCreateNewWorkspaceActionRequested';
@@ -67,7 +68,7 @@ import { updateAppBadge } from '@/web-push/utils/updateAppBadge';
 import { i18n } from '@lingui/core';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { SOURCE_LOCALE } from 'twenty-shared/translations';
-import { isDefined } from 'twenty-shared/utils';
+import { getAppPath, isDefined } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import { getWorkspaceUrl } from '~/utils/getWorkspaceUrl';
 import { isGraphqlErrorOfType } from '~/utils/is-graphql-error-of-type.util';
@@ -95,6 +96,8 @@ export const useAuth = () => {
   const setSignInUpStep = useSetAtomState(signInUpStepState);
   const { redirect } = useRedirect();
   const { redirectToWorkspaceDomain } = useRedirectToWorkspaceDomain();
+  const { buildSearchParamsFromUrlSyncedStates } =
+    useBuildSearchParamsFromUrlSyncedStates();
 
   const [getLoginTokenFromCredentials] = useMutation(
     GetLoginTokenFromCredentialsDocument,
@@ -409,8 +412,10 @@ export const useAuth = () => {
           locale: i18n.locale ?? SOURCE_LOCALE,
           affiliatePartnerName: store.get(affiliatePartnerNameState.atom)
             ?.partner,
-          billingCheckoutSession: serializeNonDefaultBillingCheckoutSession(
-            store.get(billingCheckoutSessionState.atom),
+          verifyEmailRedirectPath: getAppPath(
+            AppPath.SignInUp,
+            undefined,
+            await buildSearchParamsFromUrlSyncedStates(),
           ),
         },
       });
@@ -447,6 +452,7 @@ export const useAuth = () => {
       loadCurrentUser,
       setSignInUpStep,
       navigateAfterMultiWorkspaceSignInUp,
+      buildSearchParamsFromUrlSyncedStates,
     ],
   );
 

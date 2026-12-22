@@ -47,8 +47,6 @@ export class EmailVerificationResolver {
       locale: context.req.locale,
       affiliatePartnerName:
         resendEmailVerificationTokenInput.affiliatePartnerName,
-      billingCheckoutSession:
-        resendEmailVerificationTokenInput.billingCheckoutSession,
     });
   }
 }
