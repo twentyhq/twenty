@@ -14,12 +14,14 @@ import { type CustomHostnameInput } from 'src/engine/core-modules/custom-hostnam
 import { type CustomHostname } from 'src/engine/core-modules/custom-hostname/types/custom-hostname.type';
 import { type UpdateCustomHostnameInput } from 'src/engine/core-modules/custom-hostname/types/update-custom-hostname-input.type';
 import { DomainServerConfigService } from 'src/engine/core-modules/domain/domain-server-config/services/domain-server-config.service';
+import { ExceptionHandlerService } from 'src/engine/core-modules/exception-handler/exception-handler.service';
 
 @Injectable()
 export class CustomHostnameService {
   constructor(
     private readonly customHostnameDriverFactory: CustomHostnameDriverFactory,
     private readonly domainServerConfigService: DomainServerConfigService,
+    private readonly exceptionHandlerService: ExceptionHandlerService,
   ) {}
 
   isConfigured(): boolean {
@@ -128,8 +130,8 @@ export class CustomHostnameService {
 
     try {
       await this.deleteHostnameIfExists(input);
-    } catch {
-      return;
+    } catch (error) {
+      this.exceptionHandlerService.captureExceptions([error]);
     }
   }
 
