@@ -50,7 +50,7 @@ const StyledMainText = styled.div`
 `;
 
 type ObjectOptionsDropdownMenuViewNameProps = {
-  currentView: Pick<View, 'name' | 'icon' | 'key'>;
+  currentView: Pick<View, 'id' | 'name' | 'icon' | 'key'>;
 };
 
 export const ObjectOptionsDropdownMenuViewName = ({

@@ -114,7 +114,7 @@ export const ViewPillBar = ({
   );
   const [pillMenu, setPillMenu] = useState<{
     viewId: string;
-    anchor: HTMLButtonElement;
+    anchor: HTMLElement;
   } | null>(null);
 
   const pillCandidates = visibleViews.filter(
@@ -157,16 +157,13 @@ export const ViewPillBar = ({
 
   const openPillMenu = (
     viewId: string,
-    { currentTarget }: MouseEvent<HTMLButtonElement>,
+    { currentTarget }: MouseEvent<HTMLElement>,
   ) => {
     setPillMenu({ viewId, anchor: currentTarget });
     openDropdown({ dropdownComponentInstanceIdFromProps: pillMenuDropdownId });
   };
 
-  const handlePillClick = (
-    viewId: string,
-    event: MouseEvent<HTMLButtonElement>,
-  ) => {
+  const handlePillClick = (viewId: string, event: MouseEvent<HTMLElement>) => {
     closeAllViews();
 
     if (isLayoutCustomizationModeEnabled) {
@@ -180,7 +177,7 @@ export const ViewPillBar = ({
 
   const handlePillContextMenu = (
     viewId: string,
-    event: MouseEvent<HTMLButtonElement>,
+    event: MouseEvent<HTMLElement>,
   ) => {
     event.preventDefault();
 

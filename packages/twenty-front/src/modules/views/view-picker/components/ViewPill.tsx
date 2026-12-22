@@ -47,8 +47,8 @@ type ViewPillProps = {
   isEdited: boolean;
   isLayoutCustomizationModeEnabled: boolean;
   isMenuOpen: boolean;
-  onClick: (event: MouseEvent<HTMLButtonElement>) => void;
-  onContextMenu: (event: MouseEvent<HTMLButtonElement>) => void;
+  onClick: (event: MouseEvent<HTMLElement>) => void;
+  onContextMenu: (event: MouseEvent<HTMLElement>) => void;
 };
 
 export const ViewPill = ({
