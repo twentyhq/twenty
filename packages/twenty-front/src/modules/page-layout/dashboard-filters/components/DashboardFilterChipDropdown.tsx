@@ -99,10 +99,10 @@ export const DashboardFilterChipDropdown = ({
   const FilterIcon = getDashboardFilterIcon({ filter, getIcon });
   const operands = getPageLayoutFilterOperands(filter.type);
   const hasOperandMenu = operands.length > 1;
-  const operandLabel = getOperandSegmentLabel(
-    filterValue.operand,
+  const operandLabel = getOperandSegmentLabel({
+    operand: filterValue.operand,
     timeZoneAbbreviation,
-  );
+  });
   const isValueExpected = isRecordFilterOperandExpectingValue(
     filterValue.operand,
   );

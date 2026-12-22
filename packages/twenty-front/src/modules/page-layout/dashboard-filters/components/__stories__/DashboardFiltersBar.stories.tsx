@@ -276,7 +276,9 @@ const findReportingPeriodValueLabel = (canvasElement: HTMLElement) =>
   waitFor(() => {
     const valueLabel = getReportingPeriodValueLabel(canvasElement);
 
-    expect(valueLabel).not.toBeNull();
+    if (!isDefined(valueLabel)) {
+      throw new Error('The reporting period value is not displayed');
+    }
 
     return valueLabel;
   });
@@ -838,7 +840,7 @@ export const ViewerPicksADate: Story = {
     const savedValueLabel = await findReportingPeriodValueLabel(canvasElement);
 
     await userEvent.click(
-      await canvas.findByRole('button', { name: savedValueLabel ?? '' }),
+      await canvas.findByRole('button', { name: savedValueLabel }),
     );
     await userEvent.click(
       await body.findByRole('gridcell', {
@@ -863,7 +865,7 @@ export const ViewerClearsTheDate: Story = {
 
     const savedValueLabel = await findReportingPeriodValueLabel(canvasElement);
     await userEvent.click(
-      await canvas.findByRole('button', { name: savedValueLabel ?? '' }),
+      await canvas.findByRole('button', { name: savedValueLabel }),
     );
     await userEvent.click(await body.findByText('Clear'));
 

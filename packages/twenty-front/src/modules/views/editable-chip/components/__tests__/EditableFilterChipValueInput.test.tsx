@@ -54,6 +54,7 @@ describe('EditableFilterChipValueInput', () => {
     ['CURRENCY', '1234567.89', NumberFormat.DOTS_AND_COMMA, '1.234.567,89'],
     ['NUMBER', '1234.5', NumberFormat.DOTS_AND_COMMA, '1.234,5'],
     ['PHONES', '33612345678', NumberFormat.COMMAS_AND_DOT, '33612345678'],
+    ['PHONES', '+33 6 12 34', NumberFormat.COMMAS_AND_DOT, '+33 6 12 34'],
   ] as const)(
     'shows a %s value of %s in the %s format',
     (type, value, numberFormat, expected) => {

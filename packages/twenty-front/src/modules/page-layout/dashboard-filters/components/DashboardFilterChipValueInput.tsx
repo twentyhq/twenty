@@ -39,8 +39,8 @@ export const DashboardFilterChipValueInput = ({
     });
   };
 
-  if (placement === 'settings') {
-    return type === 'number' ? (
+  if (placement === 'settings' && type === 'number') {
+    return (
       <FormNumberFieldInput
         defaultValue={filterValue.value}
         placeholder={t`Value`}
@@ -48,7 +48,11 @@ export const DashboardFilterChipValueInput = ({
           handleValueChange(isDefined(value) ? String(value) : '')
         }
       />
-    ) : (
+    );
+  }
+
+  if (placement === 'settings') {
+    return (
       <SettingsTextInput
         instanceId={valueInputId}
         id={valueInputId}

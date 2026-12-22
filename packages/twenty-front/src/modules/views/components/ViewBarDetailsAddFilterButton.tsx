@@ -96,6 +96,7 @@ export const ViewBarDetailsAddFilterButton = () => {
         <DropdownContent
           anchor={chipRef}
           sideOffset={8}
+          finalFocus={false}
           width={GenericDropdownContentWidth.Large}
           aria-label={t`Add filter`}
         >

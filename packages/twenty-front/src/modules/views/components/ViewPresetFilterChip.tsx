@@ -27,7 +27,7 @@ export const ViewPresetFilterChip = ({
       {isDefined(labelValue) && (
         <>
           <FilterChip.Operator disabled>
-            {getOperandSegmentLabel(ViewFilterOperand.IS)}
+            {getOperandSegmentLabel({ operand: ViewFilterOperand.IS })}
           </FilterChip.Operator>
           <FilterChip.Value disabled>{t(labelValue)}</FilterChip.Value>
         </>

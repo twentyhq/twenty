@@ -56,12 +56,14 @@ export const ObjectFilterDropdownFilterInput = ({
         return <ObjectFilterDropdownDateRangeInput />;
       }
 
-      return filterType === 'DATE' ||
-        selectedOperandInDropdown === ViewFilterOperand.IS ? (
-        <ObjectFilterDropdownDateInput />
-      ) : (
-        <ObjectFilterDropdownDateTimeInput />
-      );
+      if (
+        filterType === 'DATE' ||
+        selectedOperandInDropdown === ViewFilterOperand.IS
+      ) {
+        return <ObjectFilterDropdownDateInput />;
+      }
+
+      return <ObjectFilterDropdownDateTimeInput />;
     case 'RATING':
       return <ObjectFilterDropdownRatingInput />;
     case 'RELATION':

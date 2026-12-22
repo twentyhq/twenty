@@ -16,6 +16,7 @@ import {
 } from '@/object-record/record-index/contexts/RecordIndexContext';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { EditableFilterDropdownButton } from '@/views/editable-chip/components/EditableFilterDropdownButton';
+import { ViewBarDetailsAddFilterButton } from '@/views/components/ViewBarDetailsAddFilterButton';
 import { getEditableChipObjectFilterDropdownComponentInstanceId } from '@/views/editable-chip/utils/getEditableChipObjectFilterDropdownComponentInstanceId';
 import { useStartRecordFilterInViewBar } from '@/views/hooks/useStartRecordFilterInViewBar';
 import { getJestMetadataAndApolloMocksWrapper } from '~/testing/jest/getJestMetadataAndApolloMocksWrapper';
@@ -110,6 +111,7 @@ const FilterBar = () => {
           <EditableFilterDropdownButton recordFilter={recordFilter} />
         </ObjectFilterDropdownComponentInstanceContext.Provider>
       ))}
+      <ViewBarDetailsAddFilterButton />
     </>
   );
 };
@@ -225,6 +227,30 @@ describe('EditableFilterDropdownButton', () => {
 
     await waitFor(() =>
       expect(screen.queryByRole('group', { name: 'Name filter' })).toBeNull(),
+    );
+  });
+
+  it('does not hand the focus to another value when a filter is added', async () => {
+    const user = renderFilterBar();
+
+    await user.click(await screen.findByRole('button', { name: 'Add Name' }));
+    await user.type(await screen.findByLabelText('Name value'), 'Acme');
+    await user.click(screen.getByRole('button', { name: 'contains' }));
+    await user.click(
+      await screen.findByRole('option', { name: "Doesn't contain" }),
+    );
+    await waitFor(() =>
+      expect(screen.getByLabelText('Name value')).toHaveFocus(),
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Add filter' }));
+    await user.click(await screen.findByRole('option', { name: 'Stage' }));
+
+    expect(
+      await screen.findByRole('group', { name: 'Stage filter' }),
+    ).toBeVisible();
+    await waitFor(() =>
+      expect(screen.getByLabelText('Name value')).not.toHaveFocus(),
     );
   });
 

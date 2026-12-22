@@ -86,7 +86,7 @@ export const EditableSortChip = ({ recordSort }: EditableSortChipProps) => {
 
   const property = (
     <FilterChip.Property
-      aria-label={`${propertyLabel}, ${directionLabel}`}
+      aria-label={t`${propertyLabel}, ${directionLabel}`}
       startIcon={isDescending ? <IconArrowDown /> : <IconArrowUp />}
       onClick={isDefined(subFieldChoices) ? undefined : toggleDirection}
     >

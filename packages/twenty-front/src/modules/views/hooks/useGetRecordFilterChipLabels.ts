@@ -14,10 +14,10 @@ export const useGetRecordFilterChipLabels = () => {
   }: {
     recordFilter: RecordFilter;
   }) => {
-    const operandLabel = getOperandSegmentLabel(
-      recordFilter.operand,
+    const operandLabel = getOperandSegmentLabel({
+      operand: recordFilter.operand,
       timeZoneAbbreviation,
-    );
+    });
 
     if (
       !isRecordFilterOperandExpectingValue(recordFilter.operand) ||

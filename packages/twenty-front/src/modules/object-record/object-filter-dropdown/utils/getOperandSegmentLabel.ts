@@ -24,10 +24,13 @@ const getOperandSegmentLabels = (
   [ViewFilterOperand.IS_TODAY]: t`is today${timeZoneAbbreviationSuffix}`,
 });
 
-export const getOperandSegmentLabel = (
-  operand: ViewFilterOperand | null | undefined,
-  timeZoneAbbreviation?: string | null | undefined,
-) => {
+export const getOperandSegmentLabel = ({
+  operand,
+  timeZoneAbbreviation,
+}: {
+  operand: ViewFilterOperand | null | undefined;
+  timeZoneAbbreviation?: string | null;
+}) => {
   if (!isDefined(operand)) {
     return '';
   }

@@ -65,13 +65,13 @@ export const DashboardRelationFilterChip = ({
       filterValue={filterValue}
       valueLabel={getValueLabel()}
     >
-      {isDefined(targetObjectMetadataItem) && (
+      {isDefined(targetObjectMetadataItem) ? (
         <DashboardRelationFilterRecordPicker
           relationFilter={relationFilter}
           filterValue={filterValue}
           targetObjectMetadataItem={targetObjectMetadataItem}
         />
-      )}
+      ) : undefined}
     </DashboardFilterChipDropdown>
   );
 };

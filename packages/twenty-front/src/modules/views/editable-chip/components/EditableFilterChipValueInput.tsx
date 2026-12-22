@@ -88,7 +88,7 @@ export const EditableFilterChipValueInput = ({
       id={valueInputId}
       aria-label={t`${recordFilter.label} value`}
       placeholder={t`Value`}
-      type={recordFilter.type === 'PHONES' ? 'number' : 'text'}
+      type={recordFilter.type === 'PHONES' ? 'tel' : 'text'}
       inputMode={isLocalizedNumber ? 'decimal' : undefined}
       value={numberDraft ?? formattedValue ?? recordFilter.value}
       autoFocus={recordFilter.value === ''}

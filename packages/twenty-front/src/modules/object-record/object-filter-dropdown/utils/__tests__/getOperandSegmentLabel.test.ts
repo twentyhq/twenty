@@ -14,12 +14,15 @@ describe('getOperandSegmentLabel', () => {
     [ViewFilterOperand.VECTOR_SEARCH, ''],
     [undefined, ''],
   ])('labels %s as "%s"', (operand, expectedLabel) => {
-    expect(getOperandSegmentLabel(operand)).toBe(expectedLabel);
+    expect(getOperandSegmentLabel({ operand })).toBe(expectedLabel);
   });
 
   it('appends the time zone to today', () => {
-    expect(getOperandSegmentLabel(ViewFilterOperand.IS_TODAY, 'CET')).toBe(
-      'is today (CET)',
-    );
+    expect(
+      getOperandSegmentLabel({
+        operand: ViewFilterOperand.IS_TODAY,
+        timeZoneAbbreviation: 'CET',
+      }),
+    ).toBe('is today (CET)');
   });
 });
