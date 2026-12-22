@@ -26,9 +26,9 @@ export const getClosestCandidates = (
   return comparableCandidates
     .map((candidate) => ({
       candidate,
-      distance: getEditDistance(target, candidate, getMaxDistance(candidate)),
+      distance: getEditDistance(target, candidate),
     }))
-    .filter(({ distance }) => Number.isFinite(distance))
+    .filter(({ candidate, distance }) => distance <= getMaxDistance(candidate))
     .sort((a, b) => a.distance - b.distance)
     .slice(0, MAX_CLOSEST_CANDIDATES)
     .map(({ candidate }) => candidate);

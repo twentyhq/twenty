@@ -26,10 +26,4 @@ describe('getEditDistance', () => {
     expect(getEditDistance('name', '')).toBe(4);
     expect(getEditDistance('', '')).toBe(0);
   });
-
-  it('should return Infinity above the maximum distance', () => {
-    expect(getEditDistance('name', 'names and more', 3)).toBe(Infinity);
-    expect(getEditDistance('kitten', 'sitting', 2)).toBe(Infinity);
-    expect(getEditDistance('kitten', 'sitting', 3)).toBe(3);
-  });
 });

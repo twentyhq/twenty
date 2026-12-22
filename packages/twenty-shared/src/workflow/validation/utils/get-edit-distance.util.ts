@@ -1,13 +1,5 @@
 // Levenshtein edit distance
-export const getEditDistance = (
-  source: string,
-  target: string,
-  maxDistance = Infinity,
-): number => {
-  if (Math.abs(source.length - target.length) > maxDistance) {
-    return Infinity;
-  }
-
+export const getEditDistance = (source: string, target: string): number => {
   let previousRow = Array.from(
     { length: target.length + 1 },
     (_, columnIndex) => columnIndex,
@@ -32,7 +24,5 @@ export const getEditDistance = (
     previousRow = currentRow;
   }
 
-  const distance = previousRow[target.length]!;
-
-  return distance > maxDistance ? Infinity : distance;
+  return previousRow[target.length]!;
 };

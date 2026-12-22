@@ -3,6 +3,9 @@ import { getEditDistance } from 'twenty-shared/workflow';
 const MAX_TOOL_NAME_SUGGESTIONS = 3;
 const PREFIX_MATCH_WEIGHT = 0.5;
 
+const getMaxDistance = (candidate: string): number =>
+  Math.ceil(candidate.length / 2);
+
 const getCommonPrefixLength = (left: string, right: string): number => {
   const maxLength = Math.min(left.length, right.length);
   let index = 0;
@@ -19,16 +22,20 @@ export const findSimilarToolNames = (
   candidateToolNames: string[],
 ): string[] =>
   candidateToolNames
+    .filter(
+      (candidate) =>
+        Math.abs(candidate.length - toolName.length) <=
+        getMaxDistance(candidate),
+    )
     .map((candidate) => ({
       candidate,
-      distance: getEditDistance(
-        toolName,
-        candidate,
-        Math.ceil(candidate.length / 2),
-      ),
+      distance: getEditDistance(toolName, candidate),
       prefixLength: getCommonPrefixLength(toolName, candidate),
     }))
-    .filter(({ distance }) => distance > 0 && Number.isFinite(distance))
+    .filter(
+      ({ candidate, distance }) =>
+        distance > 0 && distance <= getMaxDistance(candidate),
+    )
     // Reward a shared operation prefix so the same-operation candidate (the
     // correct plural form) ranks ahead of a closer-but-different operation.
     .sort((left, right) => {
