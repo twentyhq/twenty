@@ -1,19 +1,21 @@
 import { ConnectedAccountProvider } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
+import { type FlatWorkspaceMemberMaps } from 'src/engine/core-modules/user/types/flat-workspace-member-maps.type';
 import { type ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
 
 export const buildWorkspaceMemberIdByConnectedAccountHandle = ({
   connectedAccounts,
-  idByUserWorkspaceId,
+  flatWorkspaceMemberMaps,
 }: {
   connectedAccounts: Pick<
     ConnectedAccountEntity,
     'provider' | 'userWorkspaceId' | 'handle'
   >[];
-  idByUserWorkspaceId: Partial<Record<string, string>>;
+  flatWorkspaceMemberMaps: Pick<FlatWorkspaceMemberMaps, 'idByUserWorkspaceId'>;
 }) => {
   const workspaceMemberIdByHandle = new Map<string, string>();
+  const claimingWorkspaceMemberIdByHandle = new Map<string, string>();
   const sharedHandles = new Set<string>();
 
   for (const connectedAccount of connectedAccounts) {
@@ -25,25 +27,34 @@ export const buildWorkspaceMemberIdByConnectedAccountHandle = ({
     }
 
     const workspaceMemberId =
-      idByUserWorkspaceId[connectedAccount.userWorkspaceId];
+      flatWorkspaceMemberMaps.idByUserWorkspaceId[
+        connectedAccount.userWorkspaceId
+      ];
 
     if (!isDefined(workspaceMemberId)) {
       continue;
     }
 
-    const existingWorkspaceMemberId = workspaceMemberIdByHandle.get(handle);
+    const claimingWorkspaceMemberId =
+      claimingWorkspaceMemberIdByHandle.get(handle);
 
     if (
-      isDefined(existingWorkspaceMemberId) &&
-      existingWorkspaceMemberId !== workspaceMemberId
+      isDefined(claimingWorkspaceMemberId) &&
+      claimingWorkspaceMemberId !== workspaceMemberId
     ) {
       sharedHandles.add(handle);
     }
 
-    workspaceMemberIdByHandle.set(handle, workspaceMemberId);
+    claimingWorkspaceMemberIdByHandle.set(handle, workspaceMemberId);
+
+    // An IMAP handle is typed in, not proven by the provider: it can contest an address, never own it
+    if (
+      connectedAccount.provider !== ConnectedAccountProvider.IMAP_SMTP_CALDAV
+    ) {
+      workspaceMemberIdByHandle.set(handle, workspaceMemberId);
+    }
   }
 
-  // An address several members or a shared inbox answer to identifies nobody
   for (const sharedHandle of sharedHandles) {
     workspaceMemberIdByHandle.delete(sharedHandle);
   }

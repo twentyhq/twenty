@@ -184,7 +184,16 @@ export class MatchParticipantService<
     const workspaceMemberIdByConnectedAccountHandle =
       shouldMatchWithWorkspaceMember
         ? await this.workspaceMemberHandleService.findWorkspaceMemberIdByConnectedAccountHandle(
-            workspaceId,
+            {
+              workspaceId,
+              handles: [
+                ...new Set(
+                  participants
+                    .map((participant) => participant.handle?.toLowerCase())
+                    .filter(isDefined),
+                ),
+              ],
+            },
           )
         : new Map<string, string>();
 

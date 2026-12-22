@@ -6,6 +6,7 @@ import {
 } from 'twenty-shared/types';
 
 import { CalendarChannelEntity } from 'src/engine/metadata-modules/calendar-channel/entities/calendar-channel.entity';
+import { ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
 import { MessageChannelEntity } from 'src/engine/metadata-modules/message-channel/entities/message-channel.entity';
 import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
 
@@ -19,8 +20,9 @@ import { runCalendarChannelEventsImport } from 'test/integration/utils/run-calen
 import { runCalendarChannelListFetch } from 'test/integration/utils/run-calendar-channel-list-fetch.util';
 import { runMessageChannelSync } from 'test/integration/utils/run-message-channel-sync.util';
 
-// Differs from the login email of the member who connects it
-const HANDLE = `jane-${randomUUID()}@side-project.test`;
+const NON_LOGIN_HANDLE = `jane-${randomUUID()}@side-project.test`;
+const ARCHIVED_HANDLE = `archived-${randomUUID()}@side-project.test`;
+const LOGIN_EMAIL_OF_ANOTHER_MEMBER = 'scott.forstall@apple.dev';
 const EXTERNAL_HANDLE = `external-${randomUUID()}@customer.test`;
 const EXTERNAL_ATTENDEE = `attendee-${randomUUID()}@customer.test`;
 
@@ -49,16 +51,17 @@ const findParticipantWorkspaceMemberIds = async ({
 
 describe('Participant matching on the address of a connected account (integration)', () => {
   const google = setupGoogleMock({
-    handle: HANDLE,
-    inbox: [gmailMessage({ from: HANDLE, to: EXTERNAL_HANDLE })],
+    handle: NON_LOGIN_HANDLE,
+    inbox: [gmailMessage({ from: NON_LOGIN_HANDLE, to: EXTERNAL_HANDLE })],
   });
 
   let channel: Awaited<ReturnType<typeof connectMessagingAccount>>;
+  let otherConnectedAccounts: ConnectedAccountEntity[] = [];
 
   beforeAll(async () => {
     channel = await connectMessagingAccount({
       provider: ConnectedAccountProvider.GOOGLE,
-      handle: HANDLE,
+      handle: NON_LOGIN_HANDLE,
     });
 
     await getCoreRepository<MessageChannelEntity>(MessageChannelEntity).update(
@@ -76,12 +79,30 @@ describe('Participant matching on the address of a connected account (integratio
       { isContactAutoCreationEnabled: false },
     );
 
+    const connectedAccountRepository =
+      getCoreRepository<ConnectedAccountEntity>(ConnectedAccountEntity);
+
+    const { id: _id, ...connectedAccount } =
+      await connectedAccountRepository.findOneByOrFail({
+        id: channel.connectedAccountId,
+      });
+
+    otherConnectedAccounts = await connectedAccountRepository.save([
+      { ...connectedAccount, handle: ARCHIVED_HANDLE, archivedAt: new Date() },
+      { ...connectedAccount, handle: LOGIN_EMAIL_OF_ANOTHER_MEMBER },
+    ]);
+
     await runMessageChannelSync(channel.channelId);
 
     google.serveCalendarEvents([
       googleCalendarEvent({
         summary: `Calendar event ${randomUUID()}`,
-        attendees: [{ email: HANDLE }, { email: EXTERNAL_ATTENDEE }],
+        attendees: [
+          { email: NON_LOGIN_HANDLE },
+          { email: EXTERNAL_ATTENDEE },
+          { email: ARCHIVED_HANDLE },
+          { email: LOGIN_EMAIL_OF_ANOTHER_MEMBER },
+        ],
       }),
     ]);
 
@@ -90,6 +111,9 @@ describe('Participant matching on the address of a connected account (integratio
   }, 180000);
 
   afterAll(async () => {
+    await getCoreRepository<ConnectedAccountEntity>(
+      ConnectedAccountEntity,
+    ).remove(otherConnectedAccounts);
     await channel?.cleanup();
   });
 
@@ -98,7 +122,7 @@ describe('Participant matching on the address of a connected account (integratio
       await findParticipantWorkspaceMemberIds({
         objectMetadataSingularName: 'messageParticipant',
         objectMetadataPluralName: 'messageParticipants',
-        handle: HANDLE,
+        handle: NON_LOGIN_HANDLE,
       }),
     ).toEqual([WORKSPACE_MEMBER_DATA_SEED_IDS.JANE]);
 
@@ -116,7 +140,7 @@ describe('Participant matching on the address of a connected account (integratio
       await findParticipantWorkspaceMemberIds({
         objectMetadataSingularName: 'calendarEventParticipant',
         objectMetadataPluralName: 'calendarEventParticipants',
-        handle: HANDLE,
+        handle: NON_LOGIN_HANDLE,
       }),
     ).toEqual([WORKSPACE_MEMBER_DATA_SEED_IDS.JANE]);
 
@@ -125,6 +149,26 @@ describe('Participant matching on the address of a connected account (integratio
         objectMetadataSingularName: 'calendarEventParticipant',
         objectMetadataPluralName: 'calendarEventParticipants',
         handle: EXTERNAL_ATTENDEE,
+      }),
+    ).toEqual([null]);
+  }, 60000);
+
+  it('keeps the login email ahead of an address another member connected', async () => {
+    expect(
+      await findParticipantWorkspaceMemberIds({
+        objectMetadataSingularName: 'calendarEventParticipant',
+        objectMetadataPluralName: 'calendarEventParticipants',
+        handle: LOGIN_EMAIL_OF_ANOTHER_MEMBER,
+      }),
+    ).toEqual([WORKSPACE_MEMBER_DATA_SEED_IDS.SCOTT]);
+  }, 60000);
+
+  it('does not link participants on the address of an archived account', async () => {
+    expect(
+      await findParticipantWorkspaceMemberIds({
+        objectMetadataSingularName: 'calendarEventParticipant',
+        objectMetadataPluralName: 'calendarEventParticipants',
+        handle: ARCHIVED_HANDLE,
       }),
     ).toEqual([null]);
   }, 60000);

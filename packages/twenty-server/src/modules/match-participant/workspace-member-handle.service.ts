@@ -16,7 +16,13 @@ export class WorkspaceMemberHandleService {
     private readonly connectedAccountRepository: Repository<ConnectedAccountEntity>,
   ) {}
 
-  async findWorkspaceMemberIdByConnectedAccountHandle(workspaceId: string) {
+  async findWorkspaceMemberIdByConnectedAccountHandle({
+    workspaceId,
+    handles,
+  }: {
+    workspaceId: string;
+    handles: string[];
+  }) {
     const [{ flatWorkspaceMemberMaps }, connectedAccounts] = await Promise.all([
       this.workspaceCacheService.getOrRecompute(workspaceId, [
         'flatWorkspaceMemberMaps',
@@ -25,15 +31,18 @@ export class WorkspaceMemberHandleService {
         where: [
           {
             workspaceId,
+            handle: In(handles),
             archivedAt: IsNull(),
             scope: 'USER',
             provider: In([
               ConnectedAccountProvider.GOOGLE,
               ConnectedAccountProvider.MICROSOFT,
+              ConnectedAccountProvider.IMAP_SMTP_CALDAV,
             ]),
           },
           {
             workspaceId,
+            handle: In(handles),
             archivedAt: IsNull(),
             provider: ConnectedAccountProvider.EMAIL_GROUP,
           },
@@ -44,7 +53,7 @@ export class WorkspaceMemberHandleService {
 
     return buildWorkspaceMemberIdByConnectedAccountHandle({
       connectedAccounts,
-      idByUserWorkspaceId: flatWorkspaceMemberMaps.idByUserWorkspaceId,
+      flatWorkspaceMemberMaps,
     });
   }
 }
