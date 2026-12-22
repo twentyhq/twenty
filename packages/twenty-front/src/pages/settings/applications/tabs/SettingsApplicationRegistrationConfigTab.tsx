@@ -153,12 +153,6 @@ export const SettingsApplicationRegistrationConfigTab = ({
 
   return (
     <>
-      {isRegistrationPricingEnabled && isBillingEnabled && !isAdminView && (
-        <SettingsApplicationRegistrationPricingSection
-          applicationRegistrationId={applicationRegistrationId}
-          billingPrices={registration.billingPrices ?? []}
-        />
-      )}
       {variables.length > 0 && (
         <Section.Root>
           <Section.Header
@@ -183,6 +177,12 @@ export const SettingsApplicationRegistrationConfigTab = ({
             })}
           </StyledContainer>
         </Section.Root>
+      )}
+      {isRegistrationPricingEnabled && isBillingEnabled && !isAdminView && (
+        <SettingsApplicationRegistrationPricingSection
+          applicationRegistrationId={applicationRegistrationId}
+          billingPrices={registration.billingPrices ?? []}
+        />
       )}
     </>
   );
