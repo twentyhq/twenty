@@ -5552,11 +5552,6 @@ msgstr "پس‌زمینه"
 msgid "Background"
 msgstr "پس‌زمینه"
 
-#. js-lingui-id: k1bLf+
-#: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
-msgid "Background Color"
-msgstr ""
-
 #. js-lingui-id: Hv/jpu
 #: src/modules/advanced-text-editor/components/RichTextColorDropdown.tsx
 msgid "Background Colors"
@@ -6040,6 +6035,12 @@ msgstr "همراه با {applicationName} بسته‌بندی شده است"
 msgid "Burst"
 msgstr "اوج"
 
+#. js-lingui-id: 9L4esT
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgctxt "call kind"
+msgid "Busy"
+msgstr ""
+
 #. js-lingui-id: yjeERL
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
 msgid "button"
@@ -6246,10 +6247,22 @@ msgstr "نمای تقویم"
 msgid "Calendar widget"
 msgstr "ویجت تقویم"
 
+#. js-lingui-id: 6nJheT
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgctxt "call kind"
+msgid "Call"
+msgstr ""
+
 #. js-lingui-id: oQhLzs
 #: src/modules/side-panel/pages/ai-chat-tool-call/components/SidePanelAiChatToolCallPageContent.tsx
 msgid "Call ID"
 msgstr "شناسه فراخوانی"
+
+#. js-lingui-id: 1JMm/F
+#: src/modules/activities/timeline-activities/rows/call/components/EventCardCall.tsx
+#: src/modules/activities/timeline-activities/rows/call/components/EventCardCall.tsx
+msgid "Call not found"
+msgstr ""
 
 #. js-lingui-id: cHma9m
 #: src/modules/activities/calendar/components/CalendarEventCallRecorderAvatar.tsx
@@ -7674,7 +7687,6 @@ msgstr "جمع‌شونده"
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
 #: src/modules/ai-chat/components/AgentAvatarPickerMenu.tsx
 #: src/modules/ai-chat/components/AgentAvatarPickerMenu.tsx
-#: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectFormOptionRow.tsx
 #: src/modules/settings/data-model/objects/forms/constants/SettingsObjectFormDefinition.ts
 msgid "Color"
@@ -13339,6 +13351,11 @@ msgstr "خطا در ویرایش ارائه‌دهنده هویت SSO"
 msgid "Error loading calendar event"
 msgstr "خطا در بارگذاری رویداد تقویم"
 
+#. js-lingui-id: 5zcL7M
+#: src/modules/activities/timeline-activities/rows/call/components/EventCardCall.tsx
+msgid "Error loading call"
+msgstr ""
+
 #. js-lingui-id: 2GvilU
 #: src/modules/activities/timeline-activities/rows/message/components/EventCardMessage.tsx
 msgid "Error loading message"
@@ -14111,6 +14128,11 @@ msgstr "ناموفق"
 #: src/modules/object-core/workflows/components/CoreWorkflowOverviewTab.tsx
 msgid "Failed · 14d"
 msgstr "ناموفق · ۱۴ روز"
+
+#. js-lingui-id: FFlA6N
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgid "Failed call"
+msgstr ""
 
 #. js-lingui-id: hGfbkg
 #: src/modules/activities/files/utils/downloadFile.ts
@@ -17248,6 +17270,11 @@ msgstr "شامل هر صندلی"
 msgid "Includes"
 msgstr "شامل"
 
+#. js-lingui-id: RLj2uV
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgid "Incoming call"
+msgstr ""
+
 #. js-lingui-id: mtGDyy
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingContent.tsx
 #: src/modules/settings/billing/components/SettingsBillingSubscriptionInfo.tsx
@@ -19405,6 +19432,7 @@ msgstr "در حال بارگیری پیشرفت شما"
 
 #. js-lingui-id: Z3FXyt
 #: src/modules/activities/timeline-activities/rows/calendar/components/EventCardCalendarEvent.tsx
+#: src/modules/activities/timeline-activities/rows/call/components/EventCardCall.tsx
 #: src/modules/activities/timeline-activities/rows/message/components/EventCardMessage.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
@@ -20448,6 +20476,11 @@ msgstr "دقیقه‌ها"
 msgid "Minutes between triggers"
 msgstr "دقیقه‌های بین راه‌اندازی‌ها"
 
+#. js-lingui-id: CegUTw
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgid "Missed call"
+msgstr ""
+
 #. js-lingui-id: 0z4Od/
 #: src/pages/settings/applications/components/SettingsClaimApplicationSection.tsx
 msgid "Missing authorization URL"
@@ -20962,7 +20995,6 @@ msgstr "ناموجود"
 #: src/modules/settings/applications/components/SettingsApplicationTableHeaderRow.tsx
 #: src/modules/settings/components/SettingsDnsRecordsTable.tsx
 #: src/modules/settings/config-variables/components/ConfigVariableTable.tsx
-#: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
 #: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
 #: src/modules/settings/data-model/fields/forms/constants/SettingsFieldFormDefinition.ts
 #: src/modules/settings/data-model/object-details/components/SettingsObjectFieldTable.tsx
@@ -21736,6 +21768,11 @@ msgstr "هیچ ارائه‌دهنده هوش مصنوعی در این نمون�
 #: src/modules/settings/admin-panel/ai/components/SettingsAdminAI.tsx
 msgid "No AI usage data recorded yet."
 msgstr "هنوز داده‌ای از استفاده هوش مصنوعی ثبت نشده است."
+
+#. js-lingui-id: 5P+oLK
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgid "No answer"
+msgstr ""
 
 #. js-lingui-id: 9mx36q
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentTable.tsx
@@ -23422,6 +23459,11 @@ msgstr "یک‌باره"
 msgid "One-to-one conversations between people"
 msgstr "گفت‌وگوهای دونفره بین افراد"
 
+#. js-lingui-id: FseQqG
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgid "Ongoing call"
+msgstr ""
+
 #. js-lingui-id: oXOSPE
 #: src/modules/ai-chat/composer/utils/getAiChatDraftIntroStatus.ts
 #: src/modules/ai-chat/threads/components/AiChatMemberPresence.tsx
@@ -24154,6 +24196,11 @@ msgstr "نتیجه"
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalOutcome.tsx
 msgid "Outcome unknown"
 msgstr "نتیجه نامشخص است"
+
+#. js-lingui-id: h32Vje
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgid "Outgoing call"
+msgstr ""
 
 #. js-lingui-id: gdC3cZ
 #: src/modules/settings/app-preferences/constants/BuiltInAccountApps.ts
@@ -35814,6 +35861,12 @@ msgstr "تجسم"
 msgid "Visualize data model"
 msgstr "تجسم مدل داده"
 
+#. js-lingui-id: E2V6Vk
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgctxt "call kind"
+msgid "Voicemail"
+msgstr ""
+
 #. js-lingui-id: Ii6BOL
 #: src/modules/ai-chat/components/AiModelTierInformationButton.tsx
 msgid "Vs Balanced mode"
@@ -37230,6 +37283,11 @@ msgstr "شما مجوز مشاهده این ویجت را ندارید"
 #: src/modules/navigation/components/MainNavigationDrawerEmptyState.tsx
 msgid "You don't have access to anything in this tab."
 msgstr "به هیچ‌چیز در این زبانه دسترسی ندارید."
+
+#. js-lingui-id: IO4sZZ
+#: src/modules/activities/timeline-activities/rows/call/components/EventCardCall.tsx
+msgid "You don't have access to this call"
+msgstr ""
 
 #. js-lingui-id: SDVtJI
 #: src/modules/object-record/record-index/components/RecordIndexEmptyStateNotShared.tsx

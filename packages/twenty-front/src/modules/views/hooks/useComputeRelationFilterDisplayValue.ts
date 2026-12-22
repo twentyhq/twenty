@@ -45,7 +45,7 @@ export const useComputeRelationFilterDisplayValue = ({
   });
 
   if (loading) {
-    return { displayValue: t`Loading...`, loading };
+    return { displayValue: t`Loading...` };
   }
 
   const displayValue = computeRelationFilterDisplayValue({
@@ -55,5 +55,5 @@ export const useComputeRelationFilterDisplayValue = ({
     isCurrentRecordSelected,
   });
 
-  return { displayValue, loading };
+  return { displayValue };
 };

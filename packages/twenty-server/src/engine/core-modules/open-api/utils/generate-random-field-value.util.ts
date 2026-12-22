@@ -101,14 +101,6 @@ export const generateRandomFieldValue = ({
       };
     }
 
-    case FieldMetadataType.ICON: {
-      return {
-        name: 'IconStar',
-        color: 'blue',
-        backgroundColor: null,
-      };
-    }
-
     case FieldMetadataType.RATING: {
       return 'RATING_5';
     }

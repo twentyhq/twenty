@@ -764,22 +764,6 @@ export const successfulFilterInputByFieldMetadataType: {
       },
     },
   ],
-  [FieldMetadataType.ICON]: [
-    {
-      gqlFilterInput: { iconField: { name: { is: 'NULL' } } },
-      restFilterInput: 'iconField.name[is]:NULL',
-      validateFilter: (record: Record<string, any>) => {
-        return record.iconField.name === null;
-      },
-    },
-    {
-      gqlFilterInput: { iconField: { name: { is: 'NOT_NULL' } } },
-      restFilterInput: 'iconField.name[is]:NOT_NULL',
-      validateFilter: (record: Record<string, any>) => {
-        return record.iconField.name === 'IconBug';
-      },
-    },
-  ],
   [FieldMetadataType.RATING]: [
     {
       gqlFilterInput: { ratingField: { eq: 'RATING_5' } },

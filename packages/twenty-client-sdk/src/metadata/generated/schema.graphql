@@ -2811,7 +2811,6 @@ enum FieldMetadataType {
   EMAILS
   FILES
   FULL_NAME
-  ICON
   LINKS
   MORPH_RELATION
   MULTI_SELECT

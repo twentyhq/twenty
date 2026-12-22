@@ -5,6 +5,7 @@ import { getAppProviderByClassName } from 'test/integration/utils/get-app-provid
 
 import { type AddCallTimelineActivityTypeCommand } from 'src/database/commands/upgrade-version-command/2-75/2-75-workspace-command-1797867735437-add-call-timeline-activity-type.command';
 import { CALL_LINKED_TIMELINE_ACTIVITY_TYPE_UNIVERSAL_IDENTIFIER } from 'src/database/commands/upgrade-version-command/2-75/constants/call-linked-timeline-activity-type-universal-identifier.constant';
+import { CALL_TIMELINE_ACTIVITY_RENDERER_UNIVERSAL_IDENTIFIER } from 'src/database/commands/upgrade-version-command/2-75/constants/call-timeline-activity-renderer-universal-identifier.constant';
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { type WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
@@ -83,6 +84,8 @@ describe('2-75 workspace command - add call timeline activity type (integration)
         name: 'callLinked',
         action: 'linked',
         isActive: true,
+        frontComponentUniversalIdentifier:
+          CALL_TIMELINE_ACTIVITY_RENDERER_UNIVERSAL_IDENTIFIER,
       },
     ]);
   });

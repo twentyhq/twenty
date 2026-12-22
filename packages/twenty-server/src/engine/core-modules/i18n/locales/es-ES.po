@@ -7510,11 +7510,6 @@ msgctxt "fieldMetadata.label"
 msgid "iCal UID"
 msgstr "UID de iCal"
 
-#. js-lingui-id: QDaHbi
-#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-icon-flat-field-metadata.util.ts
-msgid "Icon default value has an unsupported color"
-msgstr ""
-
 #. js-lingui-id: OtYhMx
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/build-standard-target-flat-field-metadatas.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-access-group-standard-flat-field-metadata.util.ts
@@ -7935,11 +7930,6 @@ msgstr "Categorías no válidas en la configuración del campo"
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "Invalid classification request."
 msgstr "Solicitud de clasificación no válida."
-
-#. js-lingui-id: EGQ4Ob
-#: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-icon-color-sub-field-or-throw.util.ts
-msgid "Invalid color for icon."
-msgstr ""
 
 #. js-lingui-id: lyfeGa
 #: src/engine/metadata-modules/command-menu-item/command-menu-item.exception.ts
@@ -8669,11 +8659,6 @@ msgstr "Valor no válido para el campo FILES \"{fieldName}\" - {errorMessage}"
 #: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-full-name-field-or-throw.util.ts
 msgid "Invalid value for full name."
 msgstr "Valor no válido para nombre completo."
-
-#. js-lingui-id: gYiz7D
-#: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-icon-field-or-throw.util.ts
-msgid "Invalid value for icon."
-msgstr ""
 
 #. js-lingui-id: UiMJoF
 #: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-raw-json-field-or-throw.util.ts

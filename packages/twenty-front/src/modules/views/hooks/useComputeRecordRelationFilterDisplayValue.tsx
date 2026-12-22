@@ -37,8 +37,9 @@ export const useComputeRecordRelationFilterDisplayValue = ({
       getRelationFilterTargetObjectMetadataItems({
         fieldMetadataItem,
         objectMetadataItems,
+        subFieldName: recordFilter.subFieldName,
       }),
-    [fieldMetadataItem, objectMetadataItems],
+    [fieldMetadataItem, objectMetadataItems, recordFilter.subFieldName],
   );
 
   return useComputeRelationFilterDisplayValue({
