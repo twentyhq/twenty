@@ -7,8 +7,7 @@ import { type CallParticipant } from '@/activities/timeline-activities/rows/call
 const isOtherParty = ({
   direction,
   participant,
-}: {
-  direction: string;
+}: Pick<Call, 'direction'> & {
   participant: Pick<CallParticipant, 'role'>;
 }): boolean =>
   (direction === 'INBOUND' && participant.role === 'FROM') ||
