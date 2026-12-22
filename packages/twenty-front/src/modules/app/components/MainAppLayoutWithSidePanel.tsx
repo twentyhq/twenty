@@ -13,6 +13,7 @@ const StyledRow = styled.div`
   flex-direction: row;
   min-height: 0;
   min-width: 0;
+  overflow-x: clip;
 
   @media print {
     display: block;
