@@ -13,6 +13,7 @@ import { ToastDecorator } from '~/testing/decorators/ToastDecorator';
 
 const SAVE_DELAY_MS = 1000;
 const APPLICATION_REGISTRATION_ID = '20202020-6a7b-4c3d-8e4f-000000000010';
+const DECLARED_OPERATIONS = ['enrichPerson', 'recordMeeting'];
 
 const saveRequest = fn();
 
@@ -60,13 +61,26 @@ const buildSaveHandler = ({ isSlow = false }: { isSlow?: boolean } = {}) =>
                 variables.input.billingOperationAmounts?.find(
                   ({ operation }) => operation === 'enrichPerson',
                 )?.creditsPerUnitMicro ?? null,
+              isPending: false,
             },
             {
               __typename: 'ApplicationBillingOperationAmount',
               operation: 'recordMeeting',
               label: 'Meeting recording',
               creditsPerUnitMicro: null,
+              isPending: false,
             },
+            ...(variables.input.billingOperationAmounts ?? [])
+              .filter(
+                ({ operation }) => !DECLARED_OPERATIONS.includes(operation),
+              )
+              .map(({ operation, creditsPerUnitMicro }) => ({
+                __typename: 'ApplicationBillingOperationAmount' as const,
+                operation,
+                label: operation,
+                creditsPerUnitMicro,
+                isPending: true,
+              })),
           ],
         },
       },
@@ -87,11 +101,13 @@ const meta: Meta<
         operation: 'enrichPerson',
         label: 'Person enrichment',
         creditsPerUnitMicro: 50_000,
+        isPending: false,
       },
       {
         operation: 'recordMeeting',
         label: 'Meeting recording',
         creditsPerUnitMicro: null,
+        isPending: false,
       },
     ],
   },
@@ -173,6 +189,110 @@ export const RejectsAnInvalidAmount: Story = {
 
     await userEvent.clear(personEnrichmentInput);
     await userEvent.type(personEnrichmentInput, 'five');
+    await userEvent.click(canvas.getByRole('button', { name: 'Save' }));
+
+    expect(await canvas.findByText('Invalid amount')).toBeVisible();
+    expect(saveRequest).not.toHaveBeenCalled();
+  },
+};
+
+export const SavesAnAmountSetAheadForAPendingOperation: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Add operation' }),
+    );
+    await userEvent.type(
+      canvas.getByLabelText('Pending operation'),
+      'enrichCompany',
+    );
+    await userEvent.type(canvas.getByLabelText('Credits'), '0.12');
+    await userEvent.click(canvas.getByRole('button', { name: 'Save' }));
+
+    await waitFor(() =>
+      expect(saveRequest).toHaveBeenCalledWith([
+        { operation: 'enrichPerson', creditsPerUnitMicro: 50_000 },
+        { operation: 'enrichCompany', creditsPerUnitMicro: 120_000 },
+      ]),
+    );
+    await waitFor(() =>
+      expect(canvas.getByRole('button', { name: 'Save' })).toBeDisabled(),
+    );
+    expect(canvas.getByLabelText('Pending operation')).toHaveValue(
+      'enrichCompany',
+    );
+  },
+};
+
+export const RemovesAPendingOperation: Story = {
+  args: {
+    billingOperationAmounts: [
+      {
+        operation: 'enrichPerson',
+        label: 'Person enrichment',
+        creditsPerUnitMicro: 50_000,
+        isPending: false,
+      },
+      {
+        operation: 'enrichCompany',
+        label: 'enrichCompany',
+        creditsPerUnitMicro: 120_000,
+        isPending: true,
+      },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    expect(await canvas.findByLabelText('Pending operation')).toHaveValue(
+      'enrichCompany',
+    );
+
+    await userEvent.click(
+      canvas.getByRole('button', { name: 'Remove operation' }),
+    );
+    await userEvent.click(canvas.getByRole('button', { name: 'Save' }));
+
+    await waitFor(() =>
+      expect(saveRequest).toHaveBeenCalledWith([
+        { operation: 'enrichPerson', creditsPerUnitMicro: 50_000 },
+      ]),
+    );
+    expect(canvas.queryByLabelText('Pending operation')).toBeNull();
+  },
+};
+
+export const RejectsAPendingOperationAlreadyListed: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Add operation' }),
+    );
+    await userEvent.type(
+      canvas.getByLabelText('Pending operation'),
+      'enrichPerson',
+    );
+    await userEvent.type(canvas.getByLabelText('Credits'), '0.12');
+    await userEvent.click(canvas.getByRole('button', { name: 'Save' }));
+
+    expect(await canvas.findByText('Operation already listed')).toBeVisible();
+    expect(saveRequest).not.toHaveBeenCalled();
+  },
+};
+
+export const RejectsAPendingOperationWithoutAnAmount: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Add operation' }),
+    );
+    await userEvent.type(
+      canvas.getByLabelText('Pending operation'),
+      'enrichCompany',
+    );
     await userEvent.click(canvas.getByRole('button', { name: 'Save' }));
 
     expect(await canvas.findByText('Invalid amount')).toBeVisible();

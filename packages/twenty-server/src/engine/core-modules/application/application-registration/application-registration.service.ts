@@ -591,11 +591,9 @@ export class ApplicationRegistrationService {
       ...(isDefined(billingOperationAmountInputs)
         ? {
             billingOperationAmounts:
-              buildApplicationRegistrationBillingOperationAmountsOrThrow({
-                declaredOperations:
-                  (await this.findBilling(id))?.operations ?? {},
+              buildApplicationRegistrationBillingOperationAmountsOrThrow(
                 billingOperationAmountInputs,
-              }),
+              ),
           }
         : {}),
     });

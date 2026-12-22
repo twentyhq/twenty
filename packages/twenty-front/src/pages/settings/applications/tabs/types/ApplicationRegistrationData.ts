@@ -21,6 +21,6 @@ export type ApplicationRegistrationData = {
   >[];
   billingOperationAmounts?: Pick<
     ApplicationBillingOperationAmount,
-    'operation' | 'label' | 'creditsPerUnitMicro'
+    'operation' | 'label' | 'creditsPerUnitMicro' | 'isPending'
   >[];
 };

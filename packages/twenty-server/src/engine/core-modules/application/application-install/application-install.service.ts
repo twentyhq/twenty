@@ -587,6 +587,8 @@ export class ApplicationInstallService {
               await this.applicationRegistrationBillingService.resolveBillingOperationAmounts(
                 appRegistration,
               ),
+            declaredOperations:
+              resolvedPackage.manifest.application.billing?.operations ?? {},
           }),
         workspaceId: params.workspaceId,
       };

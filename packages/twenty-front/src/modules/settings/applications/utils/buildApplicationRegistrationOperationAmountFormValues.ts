@@ -7,13 +7,16 @@ import { type ApplicationBillingOperationAmount } from '~/generated-metadata/gra
 export const buildApplicationRegistrationOperationAmountFormValues = (
   billingOperationAmounts: Pick<
     ApplicationBillingOperationAmount,
-    'operation' | 'label' | 'creditsPerUnitMicro'
+    'operation' | 'label' | 'creditsPerUnitMicro' | 'isPending'
   >[],
 ): ApplicationRegistrationOperationAmountFormValues[] =>
-  billingOperationAmounts.map(({ operation, label, creditsPerUnitMicro }) => ({
-    operation,
-    label,
-    credits: isDefined(creditsPerUnitMicro)
-      ? String(creditsPerUnitMicro / INTERNAL_CREDITS_PER_DISPLAY_CREDIT)
-      : '',
-  }));
+  billingOperationAmounts.map(
+    ({ operation, label, creditsPerUnitMicro, isPending }) => ({
+      operation,
+      label,
+      credits: isDefined(creditsPerUnitMicro)
+        ? String(creditsPerUnitMicro / INTERNAL_CREDITS_PER_DISPLAY_CREDIT)
+        : '',
+      isPending,
+    }),
+  );

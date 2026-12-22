@@ -8,7 +8,10 @@ import { insertApplicationRegistrationWithVariable } from 'test/integration/meta
 import { updateApplicationRegistrationBilling } from 'test/integration/metadata/suites/application-registration/utils/update-application-registration-billing.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
-import { type ApplicationBillingPrice } from 'twenty-shared/application';
+import {
+  type ApplicationBillingPrice,
+  type BillableOperations,
+} from 'twenty-shared/application';
 import { FeatureFlagKey } from 'twenty-shared/types';
 import { isValidUuid } from 'twenty-shared/utils';
 
@@ -25,8 +28,13 @@ const MANIFEST_PRICE: ApplicationBillingPrice = {
   amountCents: 1000,
 };
 
+const PERSON_ENRICHMENT_OPERATIONS: BillableOperations = {
+  enrichPerson: { label: 'Person enrichment' },
+};
+
 const uploadVersionWithManifestPrice = async (
   version: string,
+  operations: BillableOperations = PERSON_ENRICHMENT_OPERATIONS,
 ): Promise<string> => {
   const baseManifest = buildBaseManifest({
     appId: UPLOADED_APP_UNIVERSAL_IDENTIFIER,
@@ -41,7 +49,7 @@ const uploadVersionWithManifestPrice = async (
           ...baseManifest.application,
           billing: {
             prices: [MANIFEST_PRICE],
-            operations: { enrichPerson: { label: 'Person enrichment' } },
+            operations,
           },
         },
       }),
@@ -350,12 +358,81 @@ describe('Application registration billing prices on a manifest upload', () => {
           operation: 'enrichPerson',
           label: 'Person enrichment',
           creditsPerUnitMicro: 50000,
+          isPending: false,
         },
       ],
     });
   });
 
-  it('should reject an amount on an operation the application does not declare', async () => {
+  it('should store as pending an amount set ahead for an operation no version declares yet', async () => {
+    const applicationRegistrationId =
+      await uploadVersionWithManifestPrice('1.0.0');
+
+    const { data } = await updateApplicationRegistrationBilling({
+      input: {
+        id: applicationRegistrationId,
+        billingOperationAmounts: [
+          { operation: 'enrichCompany', creditsPerUnitMicro: 50000 },
+        ],
+      },
+    });
+
+    expect(
+      data.updateApplicationRegistrationBilling.billingOperationAmounts,
+    ).toEqual([
+      {
+        operation: 'enrichPerson',
+        label: 'Person enrichment',
+        creditsPerUnitMicro: null,
+        isPending: false,
+      },
+      {
+        operation: 'enrichCompany',
+        label: 'enrichCompany',
+        creditsPerUnitMicro: 50000,
+        isPending: true,
+      },
+    ]);
+  });
+
+  it('should accept an amount set ahead only once the installed version declares its operation', async () => {
+    const applicationRegistrationId =
+      await uploadVersionWithManifestPrice('1.0.0');
+
+    await updateApplicationRegistrationBilling({
+      input: {
+        id: applicationRegistrationId,
+        billingOperationAmounts: [
+          { operation: 'enrichPerson', creditsPerUnitMicro: 50000 },
+          { operation: 'enrichCompany', creditsPerUnitMicro: 120000 },
+        ],
+      },
+    });
+    await installApplication({
+      input: { universalIdentifier: UPLOADED_APP_UNIVERSAL_IDENTIFIER },
+    });
+
+    expect(
+      (await findInstalledApplication()).acceptedBillingOperationAmounts,
+    ).toEqual({ enrichPerson: { creditsPerUnitMicro: 50000 } });
+
+    await uploadVersionWithManifestPrice('1.1.0', {
+      ...PERSON_ENRICHMENT_OPERATIONS,
+      enrichCompany: { label: 'Company enrichment' },
+    });
+    await installApplication({
+      input: { universalIdentifier: UPLOADED_APP_UNIVERSAL_IDENTIFIER },
+    });
+
+    expect(
+      (await findInstalledApplication()).acceptedBillingOperationAmounts,
+    ).toEqual({
+      enrichPerson: { creditsPerUnitMicro: 50000 },
+      enrichCompany: { creditsPerUnitMicro: 120000 },
+    });
+  });
+
+  it('should reject an operation name that ends with a space', async () => {
     const applicationRegistrationId =
       await uploadVersionWithManifestPrice('1.0.0');
 
@@ -363,13 +440,13 @@ describe('Application registration billing prices on a manifest upload', () => {
       input: {
         id: applicationRegistrationId,
         billingOperationAmounts: [
-          { operation: 'enrichCompany', creditsPerUnitMicro: 50000 },
+          { operation: 'enrichCompany ', creditsPerUnitMicro: 50000 },
         ],
       },
       expectToFail: true,
     });
 
-    expect(errors[0].message).toContain('is not declared by this application');
+    expect(errors[0].message).toContain('starts or ends with a space');
   });
 
   it('should keep the operation amount accepted on install when the registration raises it', async () => {

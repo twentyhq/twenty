@@ -14,15 +14,30 @@ export const toApplicationBillingOperationAmountDtos = ({
     string,
     ApplicationBillingOperationAmount
   > | null;
-}): ApplicationBillingOperationAmountDTO[] =>
-  Object.entries(declaredOperations).map(([operation, declaredOperation]) => ({
-    operation,
-    label: isNonEmptyString(declaredOperation?.label)
-      ? declaredOperation.label
-      : operation,
-    creditsPerUnitMicro:
-      findApplicationBillingOperationAmount({
-        billingOperationAmounts,
-        operation,
-      })?.creditsPerUnitMicro ?? null,
-  }));
+}): ApplicationBillingOperationAmountDTO[] => [
+  ...Object.entries(declaredOperations).map(
+    ([operation, declaredOperation]) => ({
+      operation,
+      label: isNonEmptyString(declaredOperation?.label)
+        ? declaredOperation.label
+        : operation,
+      creditsPerUnitMicro:
+        findApplicationBillingOperationAmount({
+          billingOperationAmounts,
+          operation,
+        })?.creditsPerUnitMicro ?? null,
+      isPending: false,
+    }),
+  ),
+  ...Object.entries(billingOperationAmounts ?? {})
+    .filter(
+      ([operation]) =>
+        !Object.prototype.hasOwnProperty.call(declaredOperations, operation),
+    )
+    .map(([operation, { creditsPerUnitMicro }]) => ({
+      operation,
+      label: operation,
+      creditsPerUnitMicro,
+      isPending: true,
+    })),
+];

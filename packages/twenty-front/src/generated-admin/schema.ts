@@ -314,6 +314,7 @@ export enum AiModelTier {
 export type ApplicationBillingOperationAmount = {
   __typename?: 'ApplicationBillingOperationAmount';
   creditsPerUnitMicro?: Maybe<Scalars['Int']['output']>;
+  isPending: Scalars['Boolean']['output'];
   label: Scalars['String']['output'];
   operation: Scalars['String']['output'];
 };

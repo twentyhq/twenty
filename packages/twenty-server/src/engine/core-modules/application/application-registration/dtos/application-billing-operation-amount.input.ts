@@ -8,14 +8,17 @@ import {
   MaxLength,
   Min,
 } from 'class-validator';
-import { MAX_APPLICATION_BILLING_OPERATION_CREDITS_PER_UNIT_MICRO } from 'twenty-shared/application';
+import {
+  MAX_APPLICATION_BILLING_OPERATION_CREDITS_PER_UNIT_MICRO,
+  MAX_APPLICATION_BILLING_OPERATION_NAME_LENGTH,
+} from 'twenty-shared/application';
 
 @InputType()
 export class ApplicationBillingOperationAmountInput {
   @Field()
   @IsString()
   @IsNotEmpty()
-  @MaxLength(256)
+  @MaxLength(MAX_APPLICATION_BILLING_OPERATION_NAME_LENGTH)
   operation: string;
 
   @Field(() => Int)

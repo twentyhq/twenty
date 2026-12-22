@@ -1,5 +1,3 @@
-import { type BillableOperations } from 'twenty-shared/application';
-
 import {
   ApplicationRegistrationException,
   ApplicationRegistrationExceptionCode,
@@ -7,13 +5,11 @@ import {
 import { type ApplicationBillingOperationAmountInput } from 'src/engine/core-modules/application/application-registration/dtos/application-billing-operation-amount.input';
 import { type ApplicationBillingOperationAmount } from 'src/engine/core-modules/application/types/application-billing-operation-amount.type';
 
-export const buildApplicationRegistrationBillingOperationAmountsOrThrow = ({
-  declaredOperations,
-  billingOperationAmountInputs,
-}: {
-  declaredOperations: BillableOperations;
-  billingOperationAmountInputs: ApplicationBillingOperationAmountInput[];
-}): Record<string, ApplicationBillingOperationAmount> => {
+// An operation no published version declares yet is accepted: its amount has to exist
+// before the version that declares it is published, or the first upgrades copy none.
+export const buildApplicationRegistrationBillingOperationAmountsOrThrow = (
+  billingOperationAmountInputs: ApplicationBillingOperationAmountInput[],
+): Record<string, ApplicationBillingOperationAmount> => {
   const billingOperationAmounts = new Map<
     string,
     ApplicationBillingOperationAmount
@@ -23,10 +19,9 @@ export const buildApplicationRegistrationBillingOperationAmountsOrThrow = ({
     operation,
     creditsPerUnitMicro,
   } of billingOperationAmountInputs) {
-    // Own-property only: `constructor` or `__proto__` would pass for a declared operation
-    if (!Object.prototype.hasOwnProperty.call(declaredOperations, operation)) {
+    if (operation !== operation.trim()) {
       throw new ApplicationRegistrationException(
-        `Billing operation "${operation}" is not declared by this application`,
+        `Billing operation "${operation}" starts or ends with a space`,
         ApplicationRegistrationExceptionCode.INVALID_INPUT,
       );
     }

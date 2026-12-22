@@ -16,7 +16,6 @@ import { themeCssVariables } from 'twenty-ui/theme';
 import { useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
 import { type ApplicationVariableOption } from 'twenty-shared/application';
-import { isNonEmptyArray } from 'twenty-shared/utils';
 import { useDebouncedCallback } from 'use-debounce';
 import { SettingsApplicationVariableInput } from '@/settings/applications/components/SettingsApplicationVariableInput';
 import { SettingsApplicationVariableLabelRow } from '@/settings/applications/components/SettingsApplicationVariableLabelRow';
@@ -161,15 +160,12 @@ export const SettingsApplicationRegistrationConfigTab = ({
           billingPrices={registration.billingPrices ?? []}
         />
       )}
-      {isRegistrationPricingEnabled &&
-        isBillingEnabled &&
-        !isAdminView &&
-        isNonEmptyArray(registration.billingOperationAmounts) && (
-          <SettingsApplicationRegistrationOperationAmountsSection
-            applicationRegistrationId={applicationRegistrationId}
-            billingOperationAmounts={registration.billingOperationAmounts}
-          />
-        )}
+      {isRegistrationPricingEnabled && isBillingEnabled && !isAdminView && (
+        <SettingsApplicationRegistrationOperationAmountsSection
+          applicationRegistrationId={applicationRegistrationId}
+          billingOperationAmounts={registration.billingOperationAmounts ?? []}
+        />
+      )}
       {variables.length > 0 && (
         <Section.Root>
           <Section.Header
