@@ -2861,7 +2861,7 @@ msgstr "Lisää puhelinnumero"
 #. js-lingui-id: LrQp6h
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 msgid "Add price"
-msgstr ""
+msgstr "Lisää hinta"
 
 #. js-lingui-id: Cw27zP
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowEditActionClassify.tsx
@@ -4541,7 +4541,7 @@ msgstr "Sovelluslokit"
 #. js-lingui-id: z7ZvZI
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Application pricing settings"
-msgstr ""
+msgstr "Sovelluksen hinnoitteluasetukset"
 
 #. js-lingui-id: Ko+Gd2
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationDetail.tsx
@@ -5700,7 +5700,7 @@ msgstr "Laskutetaan kuukausittain"
 #. js-lingui-id: LvsN4a
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 msgid "Billed per"
-msgstr ""
+msgstr "Laskutetaan per"
 
 #. js-lingui-id: R+w/Va
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingContent.tsx
@@ -8371,7 +8371,7 @@ msgstr "Yhdistetty"
 #. js-lingui-id: o+a0y2
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 msgid "Connected account"
-msgstr ""
+msgstr "Liitetty tili"
 
 #. js-lingui-id: YGP/lN
 #: src/modules/settings/profile/connected-apps/components/SettingsProfileConnectedAppsSection.tsx
@@ -13392,7 +13392,7 @@ msgstr ""
 #. js-lingui-id: G+FtVP
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 msgid "Error updating prices"
-msgstr ""
+msgstr "Virhe hintoja päivitettäessä"
 
 #. js-lingui-id: fQYyhK
 #: src/pages/settings/applications/tabs/SettingsApplicationRegistrationOAuthTab.tsx
@@ -17617,7 +17617,7 @@ msgstr "Virheelliset 2FA-tiedot."
 #. js-lingui-id: 5zbbOn
 #: src/modules/settings/applications/validation-schemas/applicationRegistrationPricingFormSchema.ts
 msgid "Invalid amount"
-msgstr ""
+msgstr "Virheellinen määrä"
 
 #. js-lingui-id: 9TgH9p
 #: src/modules/settings/security/components/SettingsSecurityAuthBypassOptionsList.tsx
@@ -18846,7 +18846,7 @@ msgstr "Salli koontinäyttöjen suodattimet, joita tarkastelijat voivat muuttaa.
 #. js-lingui-id: o0fNx6
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let developers set the prices of their applications in the registration settings instead of the manifest."
-msgstr ""
+msgstr "Salli kehittäjien määrittää sovellustensa hinnat rekisteröintiasetuksissa manifestin sijaan."
 
 #. js-lingui-id: aTNzjg
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectOpenRecordInPicker.tsx
@@ -20639,7 +20639,7 @@ msgstr "Kuukausittain päivänä {startDayOfMonth}"
 #. js-lingui-id: x1QJS3
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 msgid "Monthly prices for new installations. Existing installations keep the price they accepted."
-msgstr ""
+msgstr "Kuukausihinnat uusille asennuksille. Nykyiset asennukset säilyttävät hyväksymänsä hinnan."
 
 #. js-lingui-id: 2B6Rrd
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringBillingSection.tsx
@@ -24611,7 +24611,7 @@ msgstr "jäsentä kohden"
 #. js-lingui-id: Ko6I56
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 msgid "Per member"
-msgstr ""
+msgstr "Jäsentä kohden"
 
 #. js-lingui-id: JxgXH1
 #: src/modules/settings/billing/components/SettingsBillingApplicationsSection.tsx
@@ -25301,7 +25301,7 @@ msgstr "Hinta"
 #. js-lingui-id: BxXOEr
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 msgid "Prices updated"
-msgstr ""
+msgstr "Hinnat päivitetty"
 
 #. js-lingui-id: aHCEmh
 #: src/pages/settings/admin-panel/SettingsAdminNewAiModel.tsx
@@ -26794,7 +26794,7 @@ msgstr "Poista käyttöoikeus"
 #. js-lingui-id: OyIryn
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 msgid "Remove price"
-msgstr ""
+msgstr "Poista hinta"
 
 #. js-lingui-id: bKJVLZ
 #: src/pages/settings/admin-panel/SettingsAdminAiProviderDetail.tsx
