@@ -12,19 +12,17 @@ const DEFAULT_WORKSPACE_AUTO_LOGIN_WINDOW_MS = ms(
 
 export const canCredentialAutoLoginIntoWorkspaces = ({
   isWorkspaceScopedCredential,
-  isCredentialWorkspaceOnCustomDomain,
   authenticatedAt,
   autoLoginWindow,
   now,
 }: {
   isWorkspaceScopedCredential: boolean;
-  isCredentialWorkspaceOnCustomDomain: boolean;
   authenticatedAt: Date | undefined;
   autoLoginWindow: string;
   now: Date;
 }): boolean => {
   if (isWorkspaceScopedCredential) {
-    return !isCredentialWorkspaceOnCustomDomain;
+    return false;
   }
 
   // Legacy JWT pairs carry no authentication time, so they keep pre-session behavior

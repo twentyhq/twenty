@@ -4,24 +4,22 @@ const now = new Date('2026-01-01T12:00:00.000Z');
 const autoLoginWindow = '10m';
 
 describe('canCredentialAutoLoginIntoWorkspaces', () => {
-  it('should allow a workspace-scoped credential whatever its age', () => {
+  it('should refuse a workspace-scoped credential inside the window', () => {
     expect(
       canCredentialAutoLoginIntoWorkspaces({
         isWorkspaceScopedCredential: true,
-        isCredentialWorkspaceOnCustomDomain: false,
-        authenticatedAt: new Date('2025-01-01T12:00:00.000Z'),
+        authenticatedAt: new Date('2026-01-01T11:59:00.000Z'),
         autoLoginWindow,
         now,
       }),
-    ).toBe(true);
+    ).toBe(false);
   });
 
-  it('should refuse a credential scoped to a workspace served on a custom domain', () => {
+  it('should refuse a workspace-scoped credential with no authentication time', () => {
     expect(
       canCredentialAutoLoginIntoWorkspaces({
         isWorkspaceScopedCredential: true,
-        isCredentialWorkspaceOnCustomDomain: true,
-        authenticatedAt: new Date('2026-01-01T11:59:00.000Z'),
+        authenticatedAt: undefined,
         autoLoginWindow,
         now,
       }),
@@ -32,7 +30,6 @@ describe('canCredentialAutoLoginIntoWorkspaces', () => {
     expect(
       canCredentialAutoLoginIntoWorkspaces({
         isWorkspaceScopedCredential: false,
-        isCredentialWorkspaceOnCustomDomain: false,
         authenticatedAt: new Date('2026-01-01T11:55:00.000Z'),
         autoLoginWindow,
         now,
@@ -44,7 +41,6 @@ describe('canCredentialAutoLoginIntoWorkspaces', () => {
     expect(
       canCredentialAutoLoginIntoWorkspaces({
         isWorkspaceScopedCredential: false,
-        isCredentialWorkspaceOnCustomDomain: false,
         authenticatedAt: new Date('2026-01-01T11:49:00.000Z'),
         autoLoginWindow,
         now,
@@ -56,7 +52,6 @@ describe('canCredentialAutoLoginIntoWorkspaces', () => {
     expect(
       canCredentialAutoLoginIntoWorkspaces({
         isWorkspaceScopedCredential: false,
-        isCredentialWorkspaceOnCustomDomain: false,
         authenticatedAt: undefined,
         autoLoginWindow,
         now,
@@ -68,7 +63,6 @@ describe('canCredentialAutoLoginIntoWorkspaces', () => {
     expect(
       canCredentialAutoLoginIntoWorkspaces({
         isWorkspaceScopedCredential: false,
-        isCredentialWorkspaceOnCustomDomain: false,
         authenticatedAt: new Date('2026-01-01T11:55:00.000Z'),
         autoLoginWindow: 'not-a-duration',
         now,
@@ -78,7 +72,6 @@ describe('canCredentialAutoLoginIntoWorkspaces', () => {
     expect(
       canCredentialAutoLoginIntoWorkspaces({
         isWorkspaceScopedCredential: false,
-        isCredentialWorkspaceOnCustomDomain: false,
         authenticatedAt: new Date('2020-01-01T00:00:00.000Z'),
         autoLoginWindow: 'not-a-duration',
         now,
@@ -90,7 +83,6 @@ describe('canCredentialAutoLoginIntoWorkspaces', () => {
     expect(
       canCredentialAutoLoginIntoWorkspaces({
         isWorkspaceScopedCredential: false,
-        isCredentialWorkspaceOnCustomDomain: false,
         authenticatedAt: new Date('2026-01-01T11:55:00.000Z'),
         autoLoginWindow: '-1d',
         now,
@@ -102,7 +94,6 @@ describe('canCredentialAutoLoginIntoWorkspaces', () => {
     expect(
       canCredentialAutoLoginIntoWorkspaces({
         isWorkspaceScopedCredential: false,
-        isCredentialWorkspaceOnCustomDomain: false,
         authenticatedAt: new Date('2026-01-01T11:59:59.000Z'),
         autoLoginWindow: '0s',
         now,
