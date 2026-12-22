@@ -6,10 +6,13 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { prepareNewAiChat } from '@/ai-chat/composer/utils/prepareNewAiChat';
 import { AI_CHAT_NEW_THREAD_PATH_SEGMENT } from '@/ai-chat/constants/AiChatNewThreadPathSegment';
+import { isWorkspaceSetupChatActiveState } from '@/ai-chat/states/isWorkspaceSetupChatActiveState';
 import { useAiChatThreadClick } from '@/ai-chat/threads/hooks/useAiChatThreadClick';
 import { type AiChatThreadRecord } from '@/ai-chat/threads/types/AiChatThreadRecord';
+import { getAiChatPageThreadId } from '@/ai-chat/utils/getAiChatPageThreadId';
 import { useWorkspaceRouteObjects } from '@/app/routing/components/WorkspaceRouteObjectsProvider';
 import { getDirectMessagePath } from '@/inbox/utils/getDirectMessagePath';
+import { isNewInboxThreadShownAtPathname } from '@/inbox/utils/isNewInboxThreadShownAtPathname';
 import { useResolveOpenRecordIn } from '@/object-record/record-index/hooks/useResolveOpenRecordIn';
 import { getRecordShowPagePath } from '@/object-record/record-index/utils/getRecordShowPagePath';
 import { useOpenRecordInSidePanel } from '@/side-panel/hooks/useOpenRecordInSidePanel';
@@ -64,12 +67,25 @@ export const useInboxThreadClick = (
   };
 
   const handleNewDirectMessageClick = (workspaceMemberId?: string) => {
-    prepareNewAiChat({
+    store.set(isWorkspaceSetupChatActiveState.atom, false);
+
+    const newAiChatThreadId = prepareNewAiChat({
       store,
       directMessageWorkspaceMemberIds: isDefined(workspaceMemberId)
         ? [workspaceMemberId]
         : [],
     });
+    const isNewChatShownInMainPage =
+      isNewInboxThreadShownAtPathname(location.pathname) ||
+      getAiChatPageThreadId({
+        pathname: location.pathname,
+        newAiChatThreadId,
+      }) === newAiChatThreadId;
+
+    if (openRecordIn === OpenRecordIn.SIDE_PANEL && isNewChatShownInMainPage) {
+      return;
+    }
+
     handleDirectMessageClick(AI_CHAT_NEW_THREAD_PATH_SEGMENT);
   };
 

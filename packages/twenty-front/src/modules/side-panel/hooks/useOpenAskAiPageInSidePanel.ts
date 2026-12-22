@@ -1,5 +1,7 @@
 import { resetAiChatNewThreadDirectMessageRecipients } from '@/ai-chat/composer/utils/resetAiChatNewThreadDirectMessageRecipients';
 import { aiChatUISessionStartTimeState } from '@/ai-chat/states/aiChatUISessionStartTimeState';
+import { newAiChatThreadIdState } from '@/ai-chat/states/newAiChatThreadIdState';
+import { isNewInboxThreadShownAtPathname } from '@/inbox/utils/isNewInboxThreadShownAtPathname';
 import { askAiSidePanelThreadIdComponentState } from '@/side-panel/states/askAiSidePanelThreadIdComponentState';
 import { useIsWorkspaceActivationStatusEqualsTo } from '@/workspace/hooks/useIsWorkspaceActivationStatusEqualsTo';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
@@ -40,6 +42,17 @@ export const useOpenAskAiPageInSidePanel = () => {
       isContinuedFromFullWidth?: boolean;
     } = {}) => {
       if (isWorkspaceSuspended || isCurrentPathAiChatPage()) {
+        return;
+      }
+
+      const isNewChat =
+        !isDefined(threadId) ||
+        threadId === store.get(newAiChatThreadIdState.atom);
+
+      if (
+        isNewChat &&
+        isNewInboxThreadShownAtPathname(window.location.pathname)
+      ) {
         return;
       }
 

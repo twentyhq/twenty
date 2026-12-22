@@ -87,9 +87,12 @@ export const createPaneContextValue = ({
     },
     openInFullPage: () => {
       const paneLocation = getLocationOfPane(panePosition);
+      const firstPaneLocation = getLocationOfPane('first');
 
-      if (isDefined(paneLocation)) {
-        parentAppNavigator.push(createPath(paneLocation));
+      if (isDefined(paneLocation) && isDefined(firstPaneLocation)) {
+        parentAppNavigator.push(createPath(paneLocation), {
+          returnLocation: createPath(firstPaneLocation),
+        });
       }
     },
     closeSecondPane: () => {

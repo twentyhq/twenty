@@ -1,5 +1,5 @@
 import { styled } from '@linaria/react';
-import { type ReactNode, useContext, useId } from 'react';
+import { type ReactNode, useId } from 'react';
 
 import { AiChatCloseButton } from '@/ai-chat/components/AiChatCloseButton';
 import { AiChatNewThreadPageHeader } from '@/ai-chat/instance/components/AiChatNewThreadPageHeader';
@@ -7,7 +7,7 @@ import { AiChatSurfaceView } from '@/ai-chat/instance/components/AiChatSurfaceVi
 import { AI_CHAT_SURFACE } from '@/ai-chat/constants/AiChatSurface';
 import { useSelectAiChatThreadFromNewChat } from '@/ai-chat/hooks/useSelectAiChatThreadFromNewChat';
 import { newAiChatThreadIdState } from '@/ai-chat/states/newAiChatThreadIdState';
-import { PaneContext } from '@/pane-page/contexts/PaneContext';
+import { isSplitViewOpenSelector } from '@/pane-page/states/selectors/isSplitViewOpenSelector';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 import { PageCardLayout } from '@/ui/layout/page/components/PageCardLayout';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
@@ -36,9 +36,9 @@ export const AiChatNewThreadPageContent = ({
   showInformationBanner = true,
 }: AiChatNewThreadPageContentProps) => {
   const instanceId = useId();
-  const pane = useContext(PaneContext);
   const isInSidePanel = useWorkspaceSurface().type === 'side-panel';
-  const isFullPage = !isInSidePanel && pane?.panePosition !== 'second';
+  const isSplitViewOpen = useAtomStateValue(isSplitViewOpenSelector);
+  const isFullPage = !isInSidePanel && !isSplitViewOpen;
   const newAiChatThreadId = useAtomStateValue(newAiChatThreadIdState);
   const { selectAiChatThreadFromNewChat } = useSelectAiChatThreadFromNewChat({
     isRecordPage,

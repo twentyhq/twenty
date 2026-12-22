@@ -9,6 +9,7 @@ import { getRecordPageTabListInstanceId } from '@/page-layout/utils/getRecordPag
 import { setRecordPageActiveTabId } from '@/page-layout/utils/setRecordPageActiveTabId';
 import { contextStoreRecordShowParentViewComponentState } from '@/context-store/states/contextStoreRecordShowParentViewComponentState';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
+import { getPathWithoutSidePanel } from '@/side-panel/routing/utils/getPathWithoutSidePanel';
 import { SidePanelPageComponentInstanceContext } from '@/side-panel/states/contexts/SidePanelPageComponentInstanceContext';
 import { sidePanelNavigationStackState } from '@/side-panel/states/sidePanelNavigationStackState';
 import { useCloseDropdown } from '@/ui/layout/dropdown/hooks/useCloseDropdown';
@@ -101,6 +102,7 @@ export const useNavigateToRecordPageFromSidePanel = () => {
           hash:
             expandedRoutedLocation?.hash ??
             `#${encodeURIComponent(fallbackTabId)}`,
+          state: { returnLocation: getPathWithoutSidePanel(window.location) },
           onDestinationPageInitialization: (destinationPageId) =>
             store.set(
               contextStoreRecordShowParentViewComponentState.atomFamily({

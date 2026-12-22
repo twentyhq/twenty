@@ -161,6 +161,7 @@ describe('useNavigateToRecordPageFromSidePanel', () => {
       {
         surface: 'main',
         hash: '#files',
+        state: { returnLocation: '/' },
         onDestinationPageInitialization: expect.any(Function),
       },
     );
@@ -248,6 +249,7 @@ describe('useNavigateToRecordPageFromSidePanel', () => {
       {
         surface: 'main',
         hash: '#timeline',
+        state: { returnLocation: '/' },
         onDestinationPageInitialization: expect.any(Function),
       },
     );
@@ -272,6 +274,7 @@ describe('useNavigateToRecordPageFromSidePanel', () => {
         {
           surface: 'main',
           hash: '#richText',
+          state: { returnLocation: '/' },
           onDestinationPageInitialization: expect.any(Function),
         },
       );
