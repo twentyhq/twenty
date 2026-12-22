@@ -138,7 +138,41 @@ await chargeCredits({
 });
 ```
 
-`creditsUsedMicro` is the amount in micro-credits (1 USD = 1,000,000). `quantity` is how many units the charge covers, in the unit implied by the operation's category — minutes for `CALL_RECORDING`, invocations for `CODE_EXECUTION`, and so on.
+`creditsUsedMicro` is the amount in micro-credits (1 USD = 1,000,000), optional once an [amount is set on your app](#amounts-set-on-your-app) for the operation. `quantity` is how many units the charge covers, in the unit implied by the operation's category — minutes for `CALL_RECORDING`, invocations for `CODE_EXECUTION`, and so on.
+
+### Amounts set on your app
+
+<Warning>
+  Operation amounts are being rolled out and are off by default: until they are enabled for the workspace that owns your app, send `creditsUsedMicro` with every charge.
+
+  A charge sent without `creditsUsedMicro` is not billed when no amount applies: the server rejects it, and `chargeCredits` logs the rejection without throwing. That is the case while amounts are not enabled, in a workspace that has not copied the amount yet, and on a server older than Twenty 2.75. Declare `"engines": { "twenty": ">=2.75.0" }` in `package.json` before you remove `creditsUsedMicro`.
+</Warning>
+
+Instead of sending an amount with each charge, you can set one per operation and charge by name alone:
+
+```ts
+await chargeCredits({ operation: 'enrichPerson', quantity: 3 });
+```
+
+Go to **Settings > Developers > Apps**, open your app under **My apps**, and set the **Operation credits** in the **Config** tab: the credits charged for one unit of each declared operation. The charge above then costs three times the amount set for `enrichPerson`.
+
+- A workspace keeps the amounts it installed your app with, like its [prices](#prices). Changing an amount applies to new installations only; an upgrade adds the amount of an operation the workspace had none for, and leaves the others as accepted.
+- A workspace copies the amounts of the operations its version declares, once, when its install or upgrade completes. An amount set after that reaches it at its next upgrade only.
+- `creditsUsedMicro` stays in charge when you send it: the amount you send is the one charged, with or without an amount set. Keep sending it when a flat amount per unit cannot express what you bill, such as free minutes deducted before charging.
+- A charge with neither `creditsUsedMicro` nor an amount set for its operation is rejected. So is one whose quantity takes the amount above 1,000,000,000 micro-credits.
+- Amounts apply to declared operations only: a charge without `operation` always needs `creditsUsedMicro`.
+
+#### Setting an amount before you publish
+
+Set the amount of a new operation before you publish the version that declares it: a workspace that upgrades before the amount exists has none to charge.
+
+**Add operation** in the same section takes the name of an operation no published version declares yet, with its amount. It shows as a **Pending operation**: versions that do not declare it ignore it, and every install or upgrade to a version that does copies its amount.
+
+- **A new operation**: add it as a pending operation under the exact name you will declare, then publish the version that declares it.
+- **An operation that sends `creditsUsedMicro` today**: keep sending it, set the amount, and publish an upgrade so existing workspaces copy it. Remove `creditsUsedMicro` only once the workspaces you support have upgraded.
+- **A renamed operation**: it is a new operation. Add the new name as a pending operation before you publish the rename.
+
+A pending name must match the declared one exactly, including its case: a misspelled name stays pending and is never copied.
 
 Notes:
 
