@@ -1,5 +1,9 @@
 import { type ClientConfig } from '@/client-config/types/ClientConfig';
-import { CaptchaDriverType, SupportDriver } from '~/generated-metadata/graphql';
+import {
+  BillingPlanKey,
+  CaptchaDriverType,
+  SupportDriver,
+} from '~/generated-metadata/graphql';
 
 export const mockedClientConfig: ClientConfig = {
   aiModels: [],
@@ -41,6 +45,7 @@ export const mockedClientConfig: ClientConfig = {
         isCreditCardRequired: false,
       },
     ],
+    sellablePlanKeys: [BillingPlanKey.PRO_V2, BillingPlanKey.ORGANIZATION_V2],
   },
   captcha: {
     provider: CaptchaDriverType.GOOGLE_RECAPTCHA,
