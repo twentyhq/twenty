@@ -29,7 +29,8 @@ const StyledFeatureCell = styled.div<{
   line-height: 1.4;
   min-height: 40px;
   min-width: 0;
-  padding: ${themeCssVariables.spacing[2]} ${themeCssVariables.spacing[4]};
+  padding: ${themeCssVariables.spacing[2]}
+    var(--plan-comparison-cell-padding-inline);
 
   @media (max-width: ${MOBILE_VIEWPORT}px) {
     border-top: 0;
@@ -63,7 +64,7 @@ const StyledCategoryCell = styled.div<{ hasTopBorder?: boolean }>`
   grid-column: 1 / -1;
   line-height: 1.4;
   min-height: 40px;
-  padding: 0 ${themeCssVariables.spacing[4]};
+  padding: 0 var(--plan-comparison-cell-padding-inline);
 
   @media (max-width: ${MOBILE_VIEWPORT}px) {
     padding: 0 ${themeCssVariables.spacing[2]};

@@ -202,6 +202,11 @@ export const ThreePlansOnSaleWithLegacyPlan: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
+    const earlyPlanName = canvas.getAllByText('Organization')[0];
+
+    await expect(earlyPlanName.scrollWidth).toBeLessThanOrEqual(
+      earlyPlanName.clientWidth,
+    );
     await expect(canvas.getAllByText('Early')[0]).toBeVisible();
     await expect(canvas.getByRole('button', { name: 'Current' })).toBeVisible();
     await expect(
