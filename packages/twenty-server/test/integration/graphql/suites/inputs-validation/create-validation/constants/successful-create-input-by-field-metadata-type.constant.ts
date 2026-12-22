@@ -380,6 +380,38 @@ export const successfulCreateInputByFieldMetadataType: {
       },
     },
   ],
+  [FieldMetadataType.ICON]: [
+    {
+      input: {
+        iconField: {
+          name: 'IconBug',
+          color: 'blue',
+          backgroundColor: 'gray',
+        },
+      },
+      validateInput: (record: Record<string, any>) => {
+        return (
+          record.iconField.name === 'IconBug' &&
+          record.iconField.color === 'blue' &&
+          record.iconField.backgroundColor === 'gray'
+        );
+      },
+    },
+    {
+      input: {
+        iconField: {
+          name: '',
+        },
+      },
+      validateInput: (record: Record<string, any>) => {
+        return (
+          record.iconField.name === null &&
+          record.iconField.color === null &&
+          record.iconField.backgroundColor === null
+        );
+      },
+    },
+  ],
   [FieldMetadataType.LINKS]: [
     {
       input: {

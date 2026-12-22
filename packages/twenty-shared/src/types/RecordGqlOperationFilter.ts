@@ -109,6 +109,12 @@ export type FullNameFilter = {
   lastName?: StringFilter;
 };
 
+export type IconFilter = {
+  name?: StringFilter;
+  color?: StringFilter;
+  backgroundColor?: StringFilter;
+};
+
 export type AddressFilter = {
   addressStreet1?: StringFilter;
   addressStreet2?: StringFilter;
@@ -199,6 +205,7 @@ export type LeafFilter =
   | CurrencyFilter
   | UrlFilter
   | FullNameFilter
+  | IconFilter
   | BooleanFilter
   | AddressFilter
   | LinksFilter

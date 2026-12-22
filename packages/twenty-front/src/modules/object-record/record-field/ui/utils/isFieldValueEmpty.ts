@@ -20,6 +20,8 @@ import { isFieldEmails } from '@/object-record/record-field/ui/types/guards/isFi
 import { isFieldEmailsValue } from '@/object-record/record-field/ui/types/guards/isFieldEmailsValue';
 import { isFieldFullName } from '@/object-record/record-field/ui/types/guards/isFieldFullName';
 import { isFieldFullNameValue } from '@/object-record/record-field/ui/types/guards/isFieldFullNameValue';
+import { isFieldIcon } from '@/object-record/record-field/ui/types/guards/isFieldIcon';
+import { isFieldIconValue } from '@/object-record/record-field/ui/types/guards/isFieldIconValue';
 import { isFieldLinks } from '@/object-record/record-field/ui/types/guards/isFieldLinks';
 import { isFieldLinksValue } from '@/object-record/record-field/ui/types/guards/isFieldLinksValue';
 import { isFieldMorphRelation } from '@/object-record/record-field/ui/types/guards/isFieldMorphRelation';
@@ -132,6 +134,10 @@ export const isFieldValueEmpty = ({
       (isValueEmpty(fieldValue?.firstName) &&
         isValueEmpty(fieldValue?.lastName))
     );
+  }
+
+  if (isFieldIcon(fieldDefinition)) {
+    return !isFieldIconValue(fieldValue) || isValueEmpty(fieldValue.name);
   }
 
   if (isFieldAddress(fieldDefinition)) {

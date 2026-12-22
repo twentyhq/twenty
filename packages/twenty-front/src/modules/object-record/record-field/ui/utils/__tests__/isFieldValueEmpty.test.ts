@@ -116,6 +116,21 @@ describe('isFieldValueEmpty', () => {
     ).toBe(false);
   });
 
+  it('should return correct value for icon field', () => {
+    expect(
+      isFieldValueEmpty({
+        fieldDefinition: { type: FieldMetadataType.ICON },
+        fieldValue: { name: null, color: 'blue', backgroundColor: null },
+      }),
+    ).toBe(true);
+    expect(
+      isFieldValueEmpty({
+        fieldDefinition: { type: FieldMetadataType.ICON },
+        fieldValue: { name: 'IconRocket', color: null, backgroundColor: null },
+      }),
+    ).toBe(false);
+  });
+
   it('should return correct value for links field', () => {
     expect(
       isFieldValueEmpty({

@@ -1,0 +1,9 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`Create input validation - ICON Gql create input - failure ICON - should fail with : {"iconField":"not-an-icon"} 1`] = `"Invalid object value 'not-an-icon' for field "iconField". Expected an object with sub-fields: name, color, backgroundColor."`;
+
+exports[`Create input validation - ICON Gql create input - failure ICON - should fail with : {"iconField":{"name":1}} 1`] = `"Invalid string value 1 for text field "iconField.name""`;
+
+exports[`Create input validation - ICON Rest create input - failure ICON - should fail with : {"iconField":"not-an-icon"} 1`] = `"["Invalid object value 'not-an-icon' for field \\"iconField\\". Expected an object with sub-fields: name, color, backgroundColor."]"`;
+
+exports[`Create input validation - ICON Rest create input - failure ICON - should fail with : {"iconField":{"name":1}} 1`] = `"["Invalid string value 1 for text field \\"iconField.name\\""]"`;
