@@ -8,6 +8,7 @@ import {
   buildAddedToSpaceEvent,
   buildDirectMessageEvent,
   buildDriveAttachment,
+  buildLinkPreviewEvent,
   buildMentionEvent,
   buildUploadedAttachment,
 } from 'src/__tests__/utils/google-chat-event-fixtures';
@@ -434,6 +435,18 @@ describe('Google Chat event handler', () => {
           ),
         }),
       );
+    });
+
+    it('does not answer a link pasted in a space as if it were a question', async () => {
+      expect(
+        await handle(
+          buildLinkPreviewEvent({
+            url: 'https://acme.twenty.example/object/person/1',
+          }),
+        ),
+      ).toBe('SKIPPED');
+      expect(apiCalls).toHaveLength(0);
+      expect(runAgent).not.toHaveBeenCalled();
     });
 
     it('skips an event with nothing to answer', async () => {
