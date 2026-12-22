@@ -105,4 +105,41 @@ describe('EditableRelationFilterChip', () => {
       screen.queryByText(/isCurrentRecordSelected/),
     ).not.toBeInTheDocument();
   });
+
+  it('should name the related field a filter goes through', () => {
+    render(
+      <EditableRelationFilterChip
+        recordFilter={{ ...currentRecordFilter, label: 'Company → Created by' }}
+        isEditorOpen={false}
+        onClick={jest.fn()}
+        onRemove={jest.fn()}
+      />,
+      { wrapper: Wrapper },
+    );
+
+    expect(
+      screen.getByRole('button', { name: 'Company → Created by' }),
+    ).toBeInTheDocument();
+  });
+
+  it('should not show a leftover value once the condition is "is empty"', () => {
+    render(
+      <EditableRelationFilterChip
+        recordFilter={{
+          ...currentRecordFilter,
+          operand: ViewFilterOperand.IS_EMPTY,
+          value: JSON.stringify({ selectedRecordIds: ['company-id'] }),
+        }}
+        isEditorOpen={false}
+        onClick={jest.fn()}
+        onRemove={jest.fn()}
+      />,
+      { wrapper: Wrapper },
+    );
+
+    expect(
+      screen.getByRole('button', { name: 'is empty' }),
+    ).toBeInTheDocument();
+    expect(screen.queryByText('Loading...')).not.toBeInTheDocument();
+  });
 });

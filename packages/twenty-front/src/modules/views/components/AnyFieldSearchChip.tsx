@@ -3,6 +3,7 @@ import { anyFieldFilterValueComponentState } from '@/object-record/record-filter
 import { useCloseDropdown } from '@/ui/layout/dropdown/hooks/useCloseDropdown';
 import { useAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentState';
 import { useLingui } from '@lingui/react/macro';
+import { RecordFilterOperand } from 'twenty-shared/types';
 import { IconFilter } from 'twenty-ui/icon';
 
 type AnyFieldSearchChipProps = {
@@ -28,7 +29,7 @@ export const AnyFieldSearchChip = ({
   return (
     <RecordFilterChip
       fieldLabel={t`Any field`}
-      operandLabel={t`contains`}
+      operand={RecordFilterOperand.CONTAINS}
       valueLabel={anyFieldFilterValue}
       Icon={IconFilter}
       isEditorOpen={isEditorOpen}

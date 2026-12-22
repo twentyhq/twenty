@@ -4,13 +4,20 @@ import { type MouseEvent } from 'react';
 import { RecordFilterOperand } from 'twenty-shared/types';
 import { FilterChip } from 'twenty-ui/components/input';
 import { type IconComponent, IconX } from 'twenty-ui/icon';
+import {
+  OverflowingTextTooltipModeProvider,
+  OverflowingTextWithTooltip,
+} from 'twenty-ui/primitives/typography';
 
-import { getOperandLabel } from '@/object-record/object-filter-dropdown/utils/getOperandLabel';
+import {
+  getOperandLabel,
+  getOperandSegmentLabel,
+} from '@/object-record/object-filter-dropdown/utils/getOperandLabel';
+import { useOperandTimeZoneAbbreviation } from '@/object-record/record-filter/hooks/useOperandTimeZoneAbbreviation';
 
 type RecordFilterChipProps = {
   fieldLabel: string;
-  operand?: RecordFilterOperand;
-  operandLabel: string;
+  operand: RecordFilterOperand;
   valueLabel: string;
   Icon: IconComponent;
   isEditorOpen: boolean;
@@ -21,7 +28,6 @@ type RecordFilterChipProps = {
 export const RecordFilterChip = ({
   fieldLabel,
   operand,
-  operandLabel,
   valueLabel,
   Icon,
   isEditorOpen,
@@ -29,6 +35,12 @@ export const RecordFilterChip = ({
   onRemove,
 }: RecordFilterChipProps) => {
   const { t } = useLingui();
+  const timeZoneAbbreviation = useOperandTimeZoneAbbreviation();
+
+  const operandLabel = getOperandSegmentLabel({
+    operand,
+    timeZoneAbbreviation,
+  });
 
   const isOperandLabelSymbol =
     operand === RecordFilterOperand.GREATER_THAN_OR_EQUAL ||
@@ -40,42 +52,45 @@ export const RecordFilterChip = ({
   };
 
   return (
-    <FilterChip.Root aria-label={t`${fieldLabel} filter`}>
-      <FilterChip.Property
-        aria-haspopup="dialog"
-        aria-expanded={isEditorOpen}
-        onClick={onClick}
-        startIcon={<Icon />}
-      >
-        {fieldLabel}
-      </FilterChip.Property>
-      {isNonEmptyString(operandLabel) && (
-        <FilterChip.Operator
+    // The default mode only shows the tooltip from the second hover on.
+    <OverflowingTextTooltipModeProvider mode="measure-on-open">
+      <FilterChip.Root aria-label={t`${fieldLabel} filter`}>
+        <FilterChip.Property
           aria-haspopup="dialog"
           aria-expanded={isEditorOpen}
           onClick={onClick}
-          aria-label={
-            isOperandLabelSymbol ? getOperandLabel(operand) : undefined
-          }
+          startIcon={<Icon />}
         >
-          {operandLabel}
-        </FilterChip.Operator>
-      )}
-      {isNonEmptyString(valueLabel) && (
-        <FilterChip.Value
-          aria-haspopup="dialog"
-          aria-expanded={isEditorOpen}
-          onClick={onClick}
+          <OverflowingTextWithTooltip text={fieldLabel} />
+        </FilterChip.Property>
+        {isNonEmptyString(operandLabel) && (
+          <FilterChip.Operator
+            aria-haspopup="dialog"
+            aria-expanded={isEditorOpen}
+            onClick={onClick}
+            aria-label={
+              isOperandLabelSymbol ? getOperandLabel(operand) : undefined
+            }
+          >
+            {operandLabel}
+          </FilterChip.Operator>
+        )}
+        {isNonEmptyString(valueLabel) && (
+          <FilterChip.Value
+            aria-haspopup="dialog"
+            aria-expanded={isEditorOpen}
+            onClick={onClick}
+          >
+            <OverflowingTextWithTooltip text={valueLabel} />
+          </FilterChip.Value>
+        )}
+        <FilterChip.Action
+          aria-label={t`Remove ${fieldLabel} filter`}
+          onClick={handleRemoveClick}
         >
-          {valueLabel}
-        </FilterChip.Value>
-      )}
-      <FilterChip.Action
-        aria-label={t`Remove ${fieldLabel} filter`}
-        onClick={handleRemoveClick}
-      >
-        <IconX />
-      </FilterChip.Action>
-    </FilterChip.Root>
+          <IconX />
+        </FilterChip.Action>
+      </FilterChip.Root>
+    </OverflowingTextTooltipModeProvider>
   );
 };

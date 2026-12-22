@@ -12,7 +12,6 @@ const meta: Meta<typeof RecordFilterChip> = {
   args: {
     fieldLabel: 'Name',
     operand: RecordFilterOperand.CONTAINS,
-    operandLabel: 'contains',
     valueLabel: 'acme',
     Icon: IconTarget,
     isEditorOpen: false,
@@ -53,7 +52,6 @@ export const SymbolOperand: Story = {
   args: {
     fieldLabel: 'Amount',
     operand: RecordFilterOperand.GREATER_THAN_OR_EQUAL,
-    operandLabel: '≥',
     valueLabel: '100',
     Icon: IconCurrencyDollar,
   },
@@ -66,10 +64,26 @@ export const SymbolOperand: Story = {
   },
 };
 
+export const LongLabels: Story = {
+  args: {
+    fieldLabel: 'Company → Annual recurring revenue owner',
+    valueLabel: 'A value that is much longer than the chip can show',
+  },
+  play: async ({ canvasElement, args }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+
+    await userEvent.hover(await canvas.findByText(args.valueLabel));
+
+    await expect(await body.findByRole('tooltip')).toHaveTextContent(
+      args.valueLabel,
+    );
+  },
+};
+
 export const WithoutValue: Story = {
   args: {
     operand: RecordFilterOperand.IS_EMPTY,
-    operandLabel: 'is empty',
     valueLabel: '',
   },
 };

@@ -5,7 +5,7 @@ import { getDefaultSubFieldNameForCompositeFilterableFieldType } from '@/object-
 import { type RecordFilter } from '@/object-record/record-filter/types/RecordFilter';
 import { isValidSubFieldName } from '@/settings/data-model/utils/isValidSubFieldName';
 import { RecordFilterChip } from '@/object-record/record-filter/components/RecordFilterChip';
-import { useGetRecordFilterChipLabels } from '@/views/hooks/useGetRecordFilterChipLabels';
+import { useGetRecordFilterValueLabel } from '@/views/hooks/useGetRecordFilterValueLabel';
 
 import { isNonEmptyString } from '@sniptt/guards';
 import { useIcons } from 'twenty-ui/icon/provider';
@@ -30,7 +30,7 @@ export const EditableFilterChip = ({
     recordFilter.fieldMetadataId,
   );
 
-  const { getRecordFilterChipLabels } = useGetRecordFilterChipLabels();
+  const { getRecordFilterValueLabel } = useGetRecordFilterValueLabel();
 
   const FieldMetadataItemIcon = getIcon(fieldMetadataItem.icon);
 
@@ -55,16 +55,11 @@ export const EditableFilterChip = ({
     ? `${recordFilter.label} / ${subFieldLabel}`
     : recordFilter.label;
 
-  const { operandLabel, valueLabel } = getRecordFilterChipLabels({
-    recordFilter,
-  });
-
   return (
     <RecordFilterChip
       fieldLabel={fieldNameLabel}
       operand={recordFilter.operand}
-      operandLabel={operandLabel}
-      valueLabel={valueLabel}
+      valueLabel={getRecordFilterValueLabel(recordFilter)}
       Icon={FieldMetadataItemIcon}
       isEditorOpen={isEditorOpen}
       onClick={onClick}
