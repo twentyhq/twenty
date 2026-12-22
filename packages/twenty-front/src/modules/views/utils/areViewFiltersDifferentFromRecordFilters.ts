@@ -3,7 +3,7 @@ import { type ViewFilter } from '@/views/types/ViewFilter';
 import { getViewFiltersToCreate } from '@/views/utils/getViewFiltersToCreate';
 import { getViewFiltersToDelete } from '@/views/utils/getViewFiltersToDelete';
 import { getViewFiltersToUpdate } from '@/views/utils/getViewFiltersToUpdate';
-import { mapRecordFilterToViewFilter } from '@/views/utils/mapRecordFilterToViewFilter';
+import { mapRecordFiltersToViewFilters } from '@/views/utils/mapRecordFiltersToViewFilters';
 import { isNonEmptyArray } from 'twenty-shared/utils';
 
 export const areViewFiltersDifferentFromRecordFilters = ({
@@ -13,9 +13,8 @@ export const areViewFiltersDifferentFromRecordFilters = ({
   viewFilters: ViewFilter[];
   recordFilters: RecordFilter[];
 }) => {
-  const viewFiltersFromRecordFilters = recordFilters.map(
-    mapRecordFilterToViewFilter,
-  );
+  const viewFiltersFromRecordFilters =
+    mapRecordFiltersToViewFilters(recordFilters);
 
   return (
     isNonEmptyArray(

@@ -18,7 +18,7 @@ import { isRecordFieldSupportedByViewType } from '@/object-record/record-field/u
 import { duplicateViewFiltersAndViewFilterGroups } from '@/views/utils/duplicateViewFiltersAndViewFilterGroups';
 import { getNewViewDefaultViewSorts } from '@/views/utils/getNewViewDefaultViewSorts';
 import { mapRecordFilterGroupToViewFilterGroup } from '@/views/utils/mapRecordFilterGroupToViewFilterGroup';
-import { mapRecordFilterToViewFilter } from '@/views/utils/mapRecordFilterToViewFilter';
+import { mapRecordFiltersToViewFilters } from '@/views/utils/mapRecordFiltersToViewFilters';
 import { mapRecordSortToViewSort } from '@/views/utils/mapRecordSortToViewSort';
 import { mapViewSortToCreateViewSortMutationVariables } from '@/views/utils/mapViewSortToCreateViewSortMutationVariables';
 import { useStore } from 'jotai';
@@ -222,9 +222,8 @@ export const useCreateViewFromCurrentView = (viewBarComponentId?: string) => {
             }),
         );
 
-        const viewFiltersToCopy = currentRecordFilters.map(
-          mapRecordFilterToViewFilter,
-        );
+        const viewFiltersToCopy =
+          mapRecordFiltersToViewFilters(currentRecordFilters);
 
         const {
           duplicatedViewFilterGroups: viewFilterGroupsToCreate,
