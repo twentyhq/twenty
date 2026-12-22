@@ -4,6 +4,7 @@ import { type RecordSort } from '@/object-record/record-sort/types/RecordSort';
 
 export type ContextStoreRecordShowParentView = {
   parentViewId?: string;
+  isParentViewOpenedAlone?: boolean;
   parentViewComponentId: string;
   parentViewObjectNameSingular: string;
   parentViewFilterGroups: RecordFilterGroup[];

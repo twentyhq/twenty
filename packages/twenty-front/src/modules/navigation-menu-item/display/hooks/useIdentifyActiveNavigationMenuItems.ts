@@ -20,6 +20,8 @@ import { focusedPanePositionState } from '@/pane-page/states/focusedPanePosition
 import { getPaneLocation } from '@/pane-page/utils/getPaneLocation';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+import { VIEW_ONLY_SEARCH_PARAMETER } from '@/views/constants/ViewOnlySearchParameter';
+import { useIsAllViewsEnabled } from '@/views/hooks/useIsAllViewsEnabled';
 import { viewsSelector } from '@/views/states/selectors/viewsSelector';
 import { lastVisitedViewPerObjectMetadataItemState } from '@/navigation/states/lastVisitedViewPerObjectMetadataItemState';
 
@@ -69,6 +71,14 @@ export const useIdentifyActiveNavigationMenuItems = (): {
       }) + '/',
     );
 
+  const isAllViewsEnabled = useIsAllViewsEnabled(
+    currentObjectMetadataItem?.nameSingular,
+  );
+  const shouldHighlightViews =
+    !isAllViewsEnabled ||
+    new URLSearchParams(currentSearch).get(VIEW_ONLY_SEARCH_PARAMETER) ===
+      'true';
+
   const contextStoreCurrentViewId = useAtomComponentStateValue(
     contextStoreCurrentViewIdComponentState,
     MAIN_CONTEXT_STORE_INSTANCE_ID,
@@ -87,6 +97,7 @@ export const useIdentifyActiveNavigationMenuItems = (): {
               item: lastClickedItem,
               objectMetadataItems,
               views,
+              isAllViewsEnabled,
               lastVisitedViewPerObjectMetadataItem,
             });
           const lastClickedObjectMetadataId =
@@ -160,6 +171,7 @@ export const useIdentifyActiveNavigationMenuItems = (): {
               item,
               objectMetadataItems,
               views,
+              isAllViewsEnabled,
               lastVisitedViewPerObjectMetadataItem,
             });
             return link === currentPath;
@@ -199,6 +211,7 @@ export const useIdentifyActiveNavigationMenuItems = (): {
         .filter(
           (item) =>
             item.type === NavigationMenuItemType.VIEW &&
+            shouldHighlightViews &&
             isDefined(contextStoreCurrentViewId) &&
             item.viewId === contextStoreCurrentViewId,
         )
@@ -246,6 +259,8 @@ export const useIdentifyActiveNavigationMenuItems = (): {
       currentObjectMetadataItem,
       isOnRecordShowPage,
       contextStoreCurrentViewId,
+      isAllViewsEnabled,
+      shouldHighlightViews,
     ]);
 
   return { activeNavigationMenuItemIds, objectMetadataIdForOpenedSection };

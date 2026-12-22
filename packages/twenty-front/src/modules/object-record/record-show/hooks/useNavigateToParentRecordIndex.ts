@@ -10,6 +10,7 @@ import { contextStoreRecordShowParentViewComponentState } from '@/context-store/
 import { lastShowPageRecordIdState } from '@/object-record/record-field/ui/states/lastShowPageRecordId';
 import { PaneContext } from '@/pane-page/contexts/PaneContext';
 import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
+import { VIEW_ONLY_SEARCH_PARAMETER } from '@/views/constants/ViewOnlySearchParameter';
 import { useNavigateApp } from '~/hooks/useNavigateApp';
 
 export const useNavigateToParentRecordIndex = ({
@@ -50,11 +51,17 @@ export const useNavigateToParentRecordIndex = ({
     navigateApp(
       AppPath.RecordIndexPage,
       { objectNamePlural },
-      {
-        viewId: isNonEmptyString(urlViewId)
-          ? urlViewId
-          : parentView?.parentViewId,
-      },
+      isNonEmptyString(urlViewId)
+        ? {
+            viewId: urlViewId,
+            [VIEW_ONLY_SEARCH_PARAMETER]:
+              searchParams.get(VIEW_ONLY_SEARCH_PARAMETER) ?? undefined,
+          }
+        : {
+            viewId: parentView?.parentViewId,
+            [VIEW_ONLY_SEARCH_PARAMETER]:
+              parentView?.isParentViewOpenedAlone === true ? 'true' : undefined,
+          },
     );
     setLastShowPageRecordId(objectRecordId);
   };

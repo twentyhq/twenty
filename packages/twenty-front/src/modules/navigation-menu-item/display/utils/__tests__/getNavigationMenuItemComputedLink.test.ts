@@ -43,6 +43,7 @@ describe('getNavigationMenuItemComputedLink', () => {
       item: objectItem,
       objectMetadataItems,
       views,
+      isAllViewsEnabled: false,
       lastVisitedViewPerObjectMetadataItem: { 'obj-1': 'view-custom' },
     });
 
@@ -57,6 +58,7 @@ describe('getNavigationMenuItemComputedLink', () => {
       item: objectItem,
       objectMetadataItems,
       views,
+      isAllViewsEnabled: false,
       lastVisitedViewPerObjectMetadataItem: null,
     });
 
@@ -68,9 +70,31 @@ describe('getNavigationMenuItemComputedLink', () => {
       item: objectItem,
       objectMetadataItems,
       views,
+      isAllViewsEnabled: false,
       lastVisitedViewPerObjectMetadataItem: { 'obj-2': 'view-other' },
     });
 
     expect(link).toBe('/objects/people?viewId=view-index');
   });
+
+  it.each([
+    [false, '/objects/people?viewId=view-index'],
+    [true, '/objects/people?viewId=view-index&viewOnly=true'],
+  ])(
+    'should open a view item on its own page only with All views on (%s)',
+    (isAllViewsEnabled, expectedLink) => {
+      const link = getNavigationMenuItemComputedLink({
+        item: {
+          ...objectItem,
+          type: NavigationMenuItemType.VIEW,
+          viewId: 'view-index',
+        },
+        objectMetadataItems,
+        views,
+        isAllViewsEnabled,
+      });
+
+      expect(link).toBe(expectedLink);
+    },
+  );
 });
