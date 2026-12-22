@@ -95,7 +95,7 @@ export const EditableSortChip = ({ recordSort }: EditableSortChipProps) => {
       onClick={isDefined(subFieldChoices) ? undefined : toggleDirection}
     >
       <OverflowingTextTooltipModeProvider mode="measure-on-open">
-        <OverflowingTextWithTooltip text={propertyLabel} />
+        <OverflowingTextWithTooltip text={propertyLabel} tooltipPlace="top" />
       </OverflowingTextTooltipModeProvider>
     </FilterChip.Property>
   );

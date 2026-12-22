@@ -1,4 +1,4 @@
-import { getOperandSegmentLabel } from '@/object-record/object-filter-dropdown/utils/getOperandLabel';
+import { getOperandSegmentLabel } from '@/object-record/object-filter-dropdown/utils/getOperandSegmentLabel';
 import { getViewPresetFilterLabel } from '@/views/utils/getViewPresetFilterLabel';
 import { useLingui } from '@lingui/react/macro';
 import { ViewFilterOperand, type ViewPresetFilter } from 'twenty-shared/types';

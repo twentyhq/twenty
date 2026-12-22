@@ -1,14 +1,12 @@
 import { useGetRecordFilterDisplayValue } from '@/object-record/record-filter/hooks/useGetRecordFilterDisplayValue';
 import { type RecordFilter } from '@/object-record/record-filter/types/RecordFilter';
-import { isRecordFilterConsideredEmpty } from '@/object-record/record-filter/utils/isRecordFilterConsideredEmpty';
-import { isRecordFilterOperandExpectingValue } from 'twenty-shared/utils';
+import { hasRecordFilterValueToDisplay } from '@/object-record/record-filter/utils/hasRecordFilterValueToDisplay';
 
 export const useGetRecordFilterValueLabel = () => {
   const { getRecordFilterDisplayValue } = useGetRecordFilterDisplayValue();
 
   const getRecordFilterValueLabel = (recordFilter: RecordFilter) =>
-    isRecordFilterOperandExpectingValue(recordFilter.operand) &&
-    !isRecordFilterConsideredEmpty(recordFilter)
+    hasRecordFilterValueToDisplay(recordFilter)
       ? getRecordFilterDisplayValue(recordFilter)
       : '';
 

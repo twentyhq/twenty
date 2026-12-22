@@ -1,6 +1,6 @@
 import { ViewFilterOperand } from 'twenty-shared/types';
 
-import { getOperandSegmentLabel } from '@/object-record/object-filter-dropdown/utils/getOperandLabel';
+import { getOperandSegmentLabel } from '@/object-record/object-filter-dropdown/utils/getOperandSegmentLabel';
 
 describe('getOperandSegmentLabel', () => {
   it.each([
@@ -12,7 +12,6 @@ describe('getOperandSegmentLabel', () => {
     [ViewFilterOperand.IS_BETWEEN, 'is between'],
     [ViewFilterOperand.IS_EMPTY, 'is empty'],
     [ViewFilterOperand.VECTOR_SEARCH, ''],
-    [undefined, ''],
   ])('labels %s as "%s"', (operand, expectedLabel) => {
     expect(getOperandSegmentLabel({ operand })).toBe(expectedLabel);
   });

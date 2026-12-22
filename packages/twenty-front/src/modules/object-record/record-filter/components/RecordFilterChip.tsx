@@ -9,10 +9,8 @@ import {
   OverflowingTextWithTooltip,
 } from 'twenty-ui/primitives/typography';
 
-import {
-  getOperandLabel,
-  getOperandSegmentLabel,
-} from '@/object-record/object-filter-dropdown/utils/getOperandLabel';
+import { getOperandLabel } from '@/object-record/object-filter-dropdown/utils/getOperandLabel';
+import { getOperandSegmentLabel } from '@/object-record/object-filter-dropdown/utils/getOperandSegmentLabel';
 import { useOperandTimeZoneAbbreviation } from '@/object-record/record-filter/hooks/useOperandTimeZoneAbbreviation';
 
 type RecordFilterChipProps = {
@@ -61,7 +59,7 @@ export const RecordFilterChip = ({
           onClick={onClick}
           startIcon={<Icon />}
         >
-          <OverflowingTextWithTooltip text={fieldLabel} />
+          <OverflowingTextWithTooltip text={fieldLabel} tooltipPlace="top" />
         </FilterChip.Property>
         {isNonEmptyString(operandLabel) && (
           <FilterChip.Operator
@@ -81,7 +79,7 @@ export const RecordFilterChip = ({
             aria-expanded={isEditorOpen}
             onClick={onClick}
           >
-            <OverflowingTextWithTooltip text={valueLabel} />
+            <OverflowingTextWithTooltip text={valueLabel} tooltipPlace="top" />
           </FilterChip.Value>
         )}
         <FilterChip.Action
