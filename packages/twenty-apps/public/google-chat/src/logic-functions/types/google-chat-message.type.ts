@@ -9,7 +9,6 @@ export type GoogleChatMessage = {
   thread?: { name?: string };
   space?: GoogleChatSpace;
   attachment?: GoogleChatAttachment[];
-  // Set when the message holds a link matching a link preview URL pattern of the Chat app
   matchedUrl?: { url?: string };
   annotations?: {
     type?: string;
