@@ -2858,6 +2858,11 @@ msgstr "Ավելացնել թույլտվություն"
 msgid "Add Phone"
 msgstr "Ավելացնել հեռախոս"
 
+#. js-lingui-id: LrQp6h
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
+msgid "Add price"
+msgstr "Ավելացնել գին"
+
 #. js-lingui-id: Cw27zP
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowEditActionClassify.tsx
 msgid "Add question"
@@ -4099,6 +4104,7 @@ msgstr "Սաթագույն"
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceCreditGrantsTable.tsx
 #: src/modules/settings/billing/utils/getUsageLimitAmountInput.ts
 #: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 msgid "Amount"
 msgstr "Գումար"
 
@@ -4531,6 +4537,11 @@ msgstr "Հավելվածը հաջողությամբ տեղադրվեց։"
 #: src/modules/settings/event-logs/components/EventLogTableSelector.tsx
 msgid "Application Logs"
 msgstr "Հավելվածի մատյաններ"
+
+#. js-lingui-id: z7ZvZI
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Application pricing settings"
+msgstr "Հավելվածի գնագոյացման կարգավորումներ"
 
 #. js-lingui-id: Ko+Gd2
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationDetail.tsx
@@ -5541,6 +5552,11 @@ msgstr "ֆոն"
 msgid "Background"
 msgstr "Ֆոն"
 
+#. js-lingui-id: k1bLf+
+#: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
+msgid "Background Color"
+msgstr ""
+
 #. js-lingui-id: Hv/jpu
 #: src/modules/advanced-text-editor/components/RichTextColorDropdown.tsx
 msgid "Background Colors"
@@ -5685,6 +5701,11 @@ msgstr "Գանձեք {price} ձեր աշխատանքային տարածքի յո
 #: src/modules/settings/billing/components/internal/SettingsBillingPlanComparisonTable.tsx
 msgid "Billed monthly"
 msgstr "Ամսական վճարումով"
+
+#. js-lingui-id: LvsN4a
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
+msgid "Billed per"
+msgstr "Հաշվարկվում է ըստ"
 
 #. js-lingui-id: R+w/Va
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingContent.tsx
@@ -7653,6 +7674,7 @@ msgstr "ծալվող"
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
 #: src/modules/ai-chat/components/AgentAvatarPickerMenu.tsx
 #: src/modules/ai-chat/components/AgentAvatarPickerMenu.tsx
+#: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectFormOptionRow.tsx
 #: src/modules/settings/data-model/objects/forms/constants/SettingsObjectFormDefinition.ts
 msgid "Color"
@@ -8351,6 +8373,11 @@ msgstr "Միացրեք ձեր սեփական {0} հաշիվը այս սերվե�
 #: src/pages/settings/applications/SettingsApplicationConnectionDetail.tsx
 msgid "Connected"
 msgstr "Միացված է"
+
+#. js-lingui-id: o+a0y2
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
+msgid "Connected account"
+msgstr "Միացված հաշիվ"
 
 #. js-lingui-id: YGP/lN
 #: src/modules/settings/profile/connected-apps/components/SettingsProfileConnectedAppsSection.tsx
@@ -13368,6 +13395,11 @@ msgstr "Կազմակերպության բանալու փոխանցման սխա�
 msgid "Error uninstalling application."
 msgstr "Սխալ՝ հավելվածը ապատեղադրելիս։"
 
+#. js-lingui-id: G+FtVP
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
+msgid "Error updating prices"
+msgstr "Սխալ՝ գները թարմացնելիս"
+
 #. js-lingui-id: fQYyhK
 #: src/pages/settings/applications/tabs/SettingsApplicationRegistrationOAuthTab.tsx
 msgid "Error updating redirect URIs"
@@ -17588,6 +17620,11 @@ msgstr "Ինտերվալի փոփոխությունը չեղարկվեց։"
 msgid "Invalid 2FA information."
 msgstr "Սխալ 2FA տվյալներ։"
 
+#. js-lingui-id: 5zbbOn
+#: src/modules/settings/applications/validation-schemas/applicationRegistrationPricingFormSchema.ts
+msgid "Invalid amount"
+msgstr "Անվավեր գումար"
+
 #. js-lingui-id: 9TgH9p
 #: src/modules/settings/security/components/SettingsSecurityAuthBypassOptionsList.tsx
 msgid "Invalid auth bypass provider"
@@ -18272,6 +18309,7 @@ msgstr "Լաբորատորիա"
 #: src/modules/workflow/workflow-steps/workflow-actions/form-action/components/WorkflowFormFieldSettingsText.tsx
 #: src/pages/settings/admin-panel/SettingsAdminNewAiModel.tsx
 #: src/pages/settings/admin-panel/SettingsAdminNewAiProvider.tsx
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationCommandMenuItemSettingsTab.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationTimelineActivityTypeSettingsTab.tsx
 msgid "Label"
@@ -18283,6 +18321,7 @@ msgid "Label is not transliterable"
 msgstr "Պիտակը տառադարձելի չէ"
 
 #. js-lingui-id: w8Rv8T
+#: src/modules/settings/applications/validation-schemas/applicationRegistrationPricingFormSchema.ts
 #: src/modules/settings/mcp-servers/validation-schemas/mcpServerFormSchema.ts
 #: src/pages/settings/admin-panel/SettingsAdminNewAiModel.tsx
 #: src/pages/settings/admin-panel/SettingsAdminNewAiProvider.tsx
@@ -18809,6 +18848,11 @@ msgstr "Թույլ տվեք ստեղծողներին կիսվել իրենց մ�
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let dashboards have filters that viewers can change. Each filter applies to the widgets that use it."
 msgstr "Թույլ տվեք վահանակներին ունենալ զտիչներ, որոնք դիտողները կարող են փոխել։ Յուրաքանչյուր զտիչ կիրառվում է այն օգտագործող վիջեթների նկատմամբ։"
+
+#. js-lingui-id: o0fNx6
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Let developers set the prices of their applications in the registration settings instead of the manifest."
+msgstr "Թույլ տալ մշակողներին իրենց հավելվածների գները սահմանել գրանցման կարգավորումներում՝ մանիֆեստի փոխարեն։"
 
 #. js-lingui-id: aTNzjg
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectOpenRecordInPicker.tsx
@@ -20069,6 +20113,7 @@ msgstr "Միջին բաժնի վերնագիր"
 #: src/modules/log-console/constants/LogConsolePageViewColumns.tsx
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 #: src/modules/log-console/constants/LogConsoleSources.tsx
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 msgid "Member"
 msgstr "Անդամ"
 
@@ -20597,6 +20642,11 @@ msgstr "Ամսական"
 msgid "Monthly on day {startDayOfMonth}"
 msgstr "Ամեն ամիս՝ {startDayOfMonth}-ին"
 
+#. js-lingui-id: x1QJS3
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
+msgid "Monthly prices for new installations. Existing installations keep the price they accepted."
+msgstr "Նոր տեղադրումների ամսական գներ։ Գոյություն ունեցող տեղադրումները պահպանում են իրենց ընդունած գինը։"
+
 #. js-lingui-id: 2B6Rrd
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringBillingSection.tsx
 msgid "Monthly recurring revenue"
@@ -20912,6 +20962,7 @@ msgstr "N/A"
 #: src/modules/settings/applications/components/SettingsApplicationTableHeaderRow.tsx
 #: src/modules/settings/components/SettingsDnsRecordsTable.tsx
 #: src/modules/settings/config-variables/components/ConfigVariableTable.tsx
+#: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
 #: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
 #: src/modules/settings/data-model/fields/forms/constants/SettingsFieldFormDefinition.ts
 #: src/modules/settings/data-model/object-details/components/SettingsObjectFieldTable.tsx
@@ -24564,6 +24615,11 @@ msgstr "Յուրաքանչյուր"
 msgid "per member"
 msgstr "յուրաքանչյուր անդամի համար"
 
+#. js-lingui-id: Ko6I56
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
+msgid "Per member"
+msgstr "Մեկ անդամի համար"
+
 #. js-lingui-id: JxgXH1
 #: src/modules/settings/billing/components/SettingsBillingApplicationsSection.tsx
 msgid "Per month"
@@ -25249,8 +25305,14 @@ msgstr "Նախորդ արժեքը:"
 msgid "Price"
 msgstr "Գին"
 
+#. js-lingui-id: BxXOEr
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
+msgid "Prices updated"
+msgstr "Գները թարմացվել են"
+
 #. js-lingui-id: aHCEmh
 #: src/pages/settings/admin-panel/SettingsAdminNewAiModel.tsx
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 msgid "Pricing"
 msgstr "Գնագոյացում"
 
@@ -26736,6 +26798,11 @@ msgstr "Հեռացնել բացառությունը"
 msgid "Remove permission"
 msgstr "Հեռացնել թույլտվությունը"
 
+#. js-lingui-id: OyIryn
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
+msgid "Remove price"
+msgstr "Հեռացնել գինը"
+
 #. js-lingui-id: bKJVLZ
 #: src/pages/settings/admin-panel/SettingsAdminAiProviderDetail.tsx
 msgid "Remove provider"
@@ -27802,6 +27869,7 @@ msgstr "Շաբաթ"
 #: src/modules/side-panel/pages/record-update-form/components/SidePanelRecordUpdateFormPage.tsx
 #: src/modules/validation-rules/components/SettingsValidationRuleCreateForm.tsx
 #: src/modules/validation-rules/components/SettingsValidationRuleEditForm.tsx
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 #: src/pages/settings/data-model/new-field/SettingsObjectNewFieldConfigure.tsx
 msgid "Save"
 msgstr "Պահպանել"
@@ -36674,6 +36742,7 @@ msgstr "Աշխատանքային ժամերի սկիզբ"
 #: src/pages/settings/ai/SettingsAiUsageUserDetail.tsx
 #: src/pages/settings/ai/SettingsToolDetail.tsx
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationInstalledWorkspaces.tsx
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 #: src/pages/settings/applications/SettingsApplicationCommandMenuItemDetail.tsx
 #: src/pages/settings/applications/SettingsApplicationConnectionDetail.tsx
 #: src/pages/settings/applications/SettingsApplicationConnectWithApiKey.tsx

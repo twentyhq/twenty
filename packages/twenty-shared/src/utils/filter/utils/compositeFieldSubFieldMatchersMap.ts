@@ -96,4 +96,9 @@ export const COMPOSITE_FIELD_SUB_FIELD_MATCHERS_MAP: Partial<
     primaryPhoneCallingCode: matchString,
     additionalPhones: matchRawJson,
   },
+  [FieldMetadataType.ICON]: {
+    name: matchString,
+    color: matchString,
+    backgroundColor: matchString,
+  },
 };

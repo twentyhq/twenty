@@ -337,7 +337,7 @@ export const PLANS_DATA: Record<PlansTierId, PlansTier> = {
     },
     cta: {
       cloud: {
-        href: SITE_URLS.appWelcome,
+        href: SITE_URLS.appWelcomeOrganization,
         label: msg`Start for free`,
       },
       selfHost: {

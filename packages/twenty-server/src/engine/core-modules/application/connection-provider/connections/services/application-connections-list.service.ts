@@ -120,14 +120,16 @@ export class ApplicationConnectionsListService {
 
     const refreshed = await Promise.all(
       accounts.map((account) =>
-        this.refreshAndMap(
+        this.refreshAndMap({
           account,
           workspaceId,
+          requestUserWorkspaceId,
           providerById,
-          flatWorkspaceMemberMaps.idByUserWorkspaceId[
-            account.userWorkspaceId
-          ] ?? null,
-        ),
+          workspaceMemberId:
+            flatWorkspaceMemberMaps.idByUserWorkspaceId[
+              account.userWorkspaceId
+            ] ?? null,
+        }),
       ),
     );
 
@@ -176,13 +178,15 @@ export class ApplicationConnectionsListService {
         'flatWorkspaceMemberMaps',
       ]);
 
-    const dto = await this.refreshAndMap(
+    const dto = await this.refreshAndMap({
       account,
       workspaceId,
-      new Map([[provider.id, provider]]),
-      flatWorkspaceMemberMaps.idByUserWorkspaceId[account.userWorkspaceId] ??
+      requestUserWorkspaceId,
+      providerById: new Map([[provider.id, provider]]),
+      workspaceMemberId:
+        flatWorkspaceMemberMaps.idByUserWorkspaceId[account.userWorkspaceId] ??
         null,
-    );
+    });
 
     if (!isDefined(dto)) {
       throw new ConnectionProviderException(
@@ -229,12 +233,19 @@ export class ApplicationConnectionsListService {
     ];
   }
 
-  private async refreshAndMap(
-    account: ConnectedAccountEntity,
-    workspaceId: string,
-    providerById: Map<string, ConnectionProviderEntity>,
-    workspaceMemberId: string | null,
-  ): Promise<AppConnectionDto | null> {
+  private async refreshAndMap({
+    account,
+    workspaceId,
+    requestUserWorkspaceId,
+    providerById,
+    workspaceMemberId,
+  }: {
+    account: ConnectedAccountEntity;
+    workspaceId: string;
+    requestUserWorkspaceId: string | null;
+    providerById: Map<string, ConnectionProviderEntity>;
+    workspaceMemberId: string | null;
+  }): Promise<AppConnectionDto | null> {
     const provider = isDefined(account.connectionProviderId)
       ? providerById.get(account.connectionProviderId)
       : undefined;
@@ -273,28 +284,18 @@ export class ApplicationConnectionsListService {
         authFailedReason: account.authFailedReason,
       };
 
-      if (provider.type === 'api-key') {
-        return {
-          ...connectionFields,
-          providerType: 'api-key',
-          accessToken: await this.decryptAccessToken({ account, workspaceId }),
-        };
-      }
-
-      if (provider.type === 'custom') {
-        return {
-          ...connectionFields,
-          providerType: 'custom',
-          accessToken: isDefined(account.accessToken)
-            ? await this.decryptAccessToken({ account, workspaceId })
-            : null,
-        };
-      }
+      const isRequestBoundToUser = isDefined(requestUserWorkspaceId);
+      const isAccessTokenMissing =
+        provider.type === 'custom' && !isDefined(account.accessToken);
 
       return {
         ...connectionFields,
-        providerType: 'oauth',
-        accessToken: await this.decryptAccessToken({ account, workspaceId }),
+        providerType:
+          provider.type === 'oauth-discovery' ? 'oauth' : provider.type,
+        accessToken:
+          isRequestBoundToUser || isAccessTokenMissing
+            ? null
+            : await this.decryptAccessToken({ account, workspaceId }),
       };
     } catch (error) {
       this.logger.warn(

@@ -7510,6 +7510,11 @@ msgctxt "fieldMetadata.label"
 msgid "iCal UID"
 msgstr "iCal-tunniste"
 
+#. js-lingui-id: QDaHbi
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-icon-flat-field-metadata.util.ts
+msgid "Icon default value has an unsupported color"
+msgstr ""
+
 #. js-lingui-id: OtYhMx
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/build-standard-target-flat-field-metadatas.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-access-group-standard-flat-field-metadata.util.ts
@@ -7891,6 +7896,11 @@ msgstr "Virheelliset avatarin kasvot"
 msgid "Invalid avatar shape"
 msgstr "Virheellinen avatarin muoto"
 
+#. js-lingui-id: vENBws
+#: src/engine/core-modules/billing/billing.exception.ts
+msgid "Invalid billing product metadata."
+msgstr "Virheelliset laskutustuotteen metatiedot."
+
 #. js-lingui-id: mIrUSZ
 #: src/engine/core-modules/imap-smtp-caldav-connection/services/imap-smtp-caldav-connection.service.ts
 msgid "Invalid CALDAV credentials. Please check your username and password."
@@ -7925,6 +7935,11 @@ msgstr "Virheelliset luokat kenttäasetuksissa"
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "Invalid classification request."
 msgstr "Virheellinen luokittelupyyntö."
+
+#. js-lingui-id: EGQ4Ob
+#: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-icon-color-sub-field-or-throw.util.ts
+msgid "Invalid color for icon."
+msgstr ""
 
 #. js-lingui-id: lyfeGa
 #: src/engine/metadata-modules/command-menu-item/command-menu-item.exception.ts
@@ -8654,6 +8669,11 @@ msgstr "Virheellinen arvo FILES-kentälle \"{fieldName}\" - {errorMessage}"
 #: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-full-name-field-or-throw.util.ts
 msgid "Invalid value for full name."
 msgstr "Virheellinen arvo koko nimelle."
+
+#. js-lingui-id: gYiz7D
+#: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-icon-field-or-throw.util.ts
+msgid "Invalid value for icon."
+msgstr ""
 
 #. js-lingui-id: UiMJoF
 #: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-raw-json-field-or-throw.util.ts
@@ -9471,6 +9491,12 @@ msgstr "Logiikkafunktio, jolla on sama universaalitunniste, on jo olemassa"
 #: src/engine/core-modules/getting-started/utils/get-getting-started-data-model-prompt.util.ts
 msgid "Look at the data I imported and suggest the objects, fields and views I need to run my business. Ask me what I want to track before creating anything."
 msgstr "Tarkastele tuomiani tietoja ja ehdota liiketoimintani hoitamiseen tarvitsemiani objekteja, kenttiä ja näkymiä. Kysy minulta, mitä haluan seurata, ennen kuin luot mitään."
+
+#. js-lingui-id: zCtQ8s
+#: src/engine/metadata-modules/timeline-activity-type/constants/standard-timeline-activity-type-definitions.constant.ts
+msgctxt "timelineActivityType.label"
+msgid "made or received a call"
+msgstr "soitti tai vastaanotti puhelun"
 
 #. js-lingui-id: AgKpIa
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts

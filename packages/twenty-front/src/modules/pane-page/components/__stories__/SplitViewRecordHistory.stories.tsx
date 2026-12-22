@@ -33,7 +33,6 @@ import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
 import { getSplitViewRecordHistoryMocks } from '@/pane-page/components/__stories__/getSplitViewRecordHistoryMocks';
 import { PanePageHistoryEffect } from '@/pane-page/components/PanePageHistoryEffect';
 import { Panes } from '@/pane-page/components/Panes';
-import { SecondPaneCloseButton } from '@/pane-page/components/SecondPaneCloseButton';
 import { PageCardLayout } from '@/ui/layout/page/components/PageCardLayout';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 import { RecordIndexPage } from '~/pages/object-record/RecordIndexPage';
@@ -82,9 +81,7 @@ const RecordPageWithRelatedRecordLink = () => {
             titleMode="record-title"
             objectNameSingular={objectNameSingular}
             objectRecordId={objectRecordId}
-          >
-            <SecondPaneCloseButton />
-          </RecordShowPageHeader>
+          />
         }
       >
         {isDefined(relatedRecord) && (
@@ -283,3 +280,26 @@ export const DirectSplitLink: StoryObj<typeof SplitViewRecordHistory> = {
     ).toBeInTheDocument();
   },
 };
+
+export const OpenSecondPaneInFullPage: StoryObj<typeof SplitViewRecordHistory> =
+  {
+    args: {
+      initialPath: `/object/company/${mockedCompanyRecords[0].id}/split/object/person/jane`,
+    },
+    play: async ({ canvasElement }) => {
+      const canvas = within(canvasElement);
+      await userEvent.click(
+        await canvas.findByRole('button', { name: 'Open in full page' }),
+      );
+      await waitFor(() =>
+        expect(
+          canvas.queryByRole('link', { name: 'Jane Doe' }),
+        ).not.toBeInTheDocument(),
+      );
+      await expect(
+        await canvas.findByRole('link', { name: 'Deal' }),
+      ).toBeInTheDocument();
+      await userEvent.click(canvas.getByRole('button', { name: 'Back' }));
+      await canvas.findByRole('button', { name: 'Close split view' });
+    },
+  };
