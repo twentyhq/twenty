@@ -7894,7 +7894,7 @@ msgstr "无效的头像形状"
 #. js-lingui-id: vENBws
 #: src/engine/core-modules/billing/billing.exception.ts
 msgid "Invalid billing product metadata."
-msgstr ""
+msgstr "账单产品元数据无效。"
 
 #. js-lingui-id: mIrUSZ
 #: src/engine/core-modules/imap-smtp-caldav-connection/services/imap-smtp-caldav-connection.service.ts
@@ -9481,7 +9481,7 @@ msgstr "查看我导入的数据，并建议我经营业务所需的对象、字
 #: src/engine/metadata-modules/timeline-activity-type/constants/standard-timeline-activity-type-definitions.constant.ts
 msgctxt "timelineActivityType.label"
 msgid "made or received a call"
-msgstr ""
+msgstr "拨打或接听电话"
 
 #. js-lingui-id: AgKpIa
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts

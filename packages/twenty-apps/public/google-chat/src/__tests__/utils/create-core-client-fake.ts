@@ -54,7 +54,13 @@ const LINK_FILTER_FIELDS: (keyof LinkRecord)[] = [
   'workspaceMemberId',
 ];
 
-type FakeQuery = {
+const RECORD_QUERY_FIELDS = ['people', 'companies', 'opportunities'] as const;
+
+type RecordQuery = { __args: { filter: { id: { eq: string } } } };
+
+type FakeQuery = Partial<
+  Record<(typeof RECORD_QUERY_FIELDS)[number], RecordQuery>
+> & {
   googleChatAssistantRequests?: {
     __args: { filter: RequestFilter; first: number };
   };
@@ -79,6 +85,13 @@ type FakeMutation = {
   };
 };
 
+type FakeRecords = Partial<
+  Record<
+    (typeof RECORD_QUERY_FIELDS)[number],
+    ({ id: string } & Record<string, unknown>)[]
+  >
+>;
+
 const toConnection = <TNode>(nodes: TNode[]) => ({
   edges: nodes.map((node) => ({ node })),
   pageInfo: { hasNextPage: false, endCursor: null },
@@ -87,9 +100,11 @@ const toConnection = <TNode>(nodes: TNode[]) => ({
 export const createCoreClientFake = ({
   members = [],
   links = [],
+  records = {},
 }: {
   members?: { id: string; userEmail: string }[];
   links?: LinkRecord[];
+  records?: FakeRecords;
 } = {}) => {
   const requests: RequestRecord[] = [];
   const state = { links: [...links], requests };
@@ -122,6 +137,20 @@ export const createCoreClientFake = ({
                 .slice(0, first),
             ),
           };
+        }
+
+        for (const queryField of RECORD_QUERY_FIELDS) {
+          const recordId = query[queryField]?.__args.filter.id.eq;
+
+          if (isDefined(recordId)) {
+            return {
+              [queryField]: toConnection(
+                (records[queryField] ?? []).filter(
+                  (record) => record.id === recordId,
+                ),
+              ),
+            };
+          }
         }
 
         if (isDefined(query.workspaceMembers)) {

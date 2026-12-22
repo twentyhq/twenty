@@ -1,4 +1,4 @@
-import { isNonEmptyString } from '@sniptt/guards';
+import { isNonEmptyArray, isNonEmptyString } from '@sniptt/guards';
 import { CoreApiClient } from 'twenty-client-sdk/core';
 import { defineLogicFunction } from 'twenty-sdk/define';
 import { isDefined } from 'twenty-sdk/utils';
@@ -69,6 +69,10 @@ export const googleChatEventHandler = async (
     );
   }
 
+  if (event.kind === 'MESSAGE' && isDefined(event.linkPreviewUrl)) {
+    return { outcome: 'SKIPPED' };
+  }
+
   const accessToken = await getGoogleChatAccessTokenOrThrow(
     getGoogleChatCredentialsOrThrow(),
   );
@@ -100,7 +104,7 @@ export const googleChatEventHandler = async (
     return { outcome: 'WELCOMED' };
   }
 
-  if (!isNonEmptyString(event.text) && event.hasAttachment) {
+  if (!isNonEmptyString(event.text) && isNonEmptyArray(event.attachments)) {
     await reply(GOOGLE_CHAT_ASSISTANT_UNSUPPORTED_MESSAGE_TEXT);
 
     return { outcome: 'UNSUPPORTED_MESSAGE' };

@@ -6,5 +6,6 @@ export type TintedIconTileProps = Omit<
   'children' | 'color'
 > & {
   icon: ReactNode;
-  color?: string | null;
+  backgroundColor?: string | null;
+  iconColor?: string | null;
 };

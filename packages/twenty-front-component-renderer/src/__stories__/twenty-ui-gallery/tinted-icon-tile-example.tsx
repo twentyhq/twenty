@@ -24,7 +24,7 @@ export const TintedIconTileExample = () => {
             <path d="M2 2h16v16H2z" />
           </svg>
         }
-        color="blue"
+        backgroundColor="blue"
         role="img"
         aria-label="Custom company tile"
         className="custom-tile"
