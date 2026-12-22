@@ -35,13 +35,15 @@ const buildRuleReadingField = ({
 const buildFlatPageLayoutTab = ({
   universalIdentifier,
   conditionalAvailability,
+  pageLayoutUniversalIdentifier = 'company-record-page',
 }: {
   universalIdentifier: string;
   conditionalAvailability: ConditionalEvaluationNode | null;
+  pageLayoutUniversalIdentifier?: string;
 }): FlatPageLayoutTab => ({
   ...buildUniversalFlatPageLayoutTab({
     universalIdentifier,
-    pageLayoutUniversalIdentifier: 'company-record-page',
+    pageLayoutUniversalIdentifier,
   }),
   id: `${universalIdentifier}-id`,
   workspaceId: 'workspace-id',
@@ -352,6 +354,38 @@ describe('FieldConditionalAvailabilityOnDeleteSideEffectHandlerService', () => {
             flatEntityToDelete: {
               [COMPANY_FLAT_OBJECT_MOCK.universalIdentifier]:
                 COMPANY_FLAT_OBJECT_MOCK,
+            },
+          },
+        },
+      }),
+    ).toEqual({ status: 'noop' });
+  });
+
+  it('leaves a tab alone when the object owning its layout is deleted too', () => {
+    const tabOnDeletedObject = buildFlatPageLayoutTab({
+      universalIdentifier: 'tab-on-contract',
+      pageLayoutUniversalIdentifier: 'contract-record-page',
+      conditionalAvailability: buildRuleReadingField({
+        relationFieldUniversalIdentifier: 'contract-company',
+        fieldUniversalIdentifier: EMPLOYEES_FIELD_UNIVERSAL_IDENTIFIER,
+      }),
+    });
+    const deletedContractObject = {
+      ...COMPANY_FLAT_OBJECT_MOCK,
+      universalIdentifier: 'contract',
+      pageLayoutUniversalIdentifiers: ['contract-record-page'],
+    };
+
+    expect(
+      buildSideEffects({
+        flatPageLayoutTabs: [tabOnDeletedObject],
+        allFlatEntityOperationRecordByMetadataName: {
+          objectMetadata: {
+            flatEntityToCreate: {},
+            flatEntityToUpdate: {},
+            flatEntityToDelete: {
+              [deletedContractObject.universalIdentifier]:
+                deletedContractObject,
             },
           },
         },

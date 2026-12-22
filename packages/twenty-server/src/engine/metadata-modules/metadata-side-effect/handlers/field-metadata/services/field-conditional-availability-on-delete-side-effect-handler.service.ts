@@ -77,6 +77,26 @@ export class FieldConditionalAvailabilityOnDeleteSideEffectHandlerService extend
           ruleFieldMetadataUniversalIdentifiers,
       });
 
+    const deletedObjectPageLayoutUniversalIdentifiers = new Set(
+      Object.values(deletedFlatObjectMetadatas)
+        .filter(isDefined)
+        .flatMap(
+          ({ pageLayoutUniversalIdentifiers }) =>
+            pageLayoutUniversalIdentifiers,
+        ),
+    );
+
+    const isPageLayoutRemovedBySameDeletion = (
+      pageLayoutUniversalIdentifier: string,
+    ) =>
+      deletedObjectPageLayoutUniversalIdentifiers.has(
+        pageLayoutUniversalIdentifier,
+      ) ||
+      isDefined(
+        allFlatEntityOperationRecordByMetadataName.pageLayout
+          ?.flatEntityToDelete[pageLayoutUniversalIdentifier],
+      );
+
     const operations: MetadataSideEffectOperationsByMetadataName = {};
 
     const pageLayoutTabToUpdate = this.computeFlatEntityToUpdate({
@@ -86,11 +106,8 @@ export class FieldConditionalAvailabilityOnDeleteSideEffectHandlerService extend
       pendingOperations:
         allFlatEntityOperationRecordByMetadataName.pageLayoutTab,
       isRemovedBySameDeletion: (flatPageLayoutTab) =>
-        isDefined(
-          allFlatEntityOperationRecordByMetadataName.pageLayout
-            ?.flatEntityToDelete[
-            flatPageLayoutTab.pageLayoutUniversalIdentifier
-          ],
+        isPageLayoutRemovedBySameDeletion(
+          flatPageLayoutTab.pageLayoutUniversalIdentifier,
         ),
       computeUpdatedFlatEntity: (flatPageLayoutTab) => {
         const conditionalAvailability = isReadingDeletedField(
@@ -129,23 +146,35 @@ export class FieldConditionalAvailabilityOnDeleteSideEffectHandlerService extend
       ),
       pendingOperations:
         allFlatEntityOperationRecordByMetadataName.pageLayoutWidget,
-      isRemovedBySameDeletion: (flatPageLayoutWidget) =>
-        this.isPageLayoutWidgetDisplayingDeletedField({
-          flatPageLayoutWidget,
-          deletedFieldMetadataUniversalIdentifiers,
-        }) ||
-        (isDefined(flatPageLayoutWidget.objectMetadataUniversalIdentifier) &&
-          isDefined(
-            deletedFlatObjectMetadatas[
-              flatPageLayoutWidget.objectMetadataUniversalIdentifier
-            ],
-          )) ||
-        isDefined(
-          allFlatEntityOperationRecordByMetadataName.pageLayoutTab
-            ?.flatEntityToDelete[
+      isRemovedBySameDeletion: (flatPageLayoutWidget) => {
+        const flatPageLayoutTab =
+          relatedFlatEntityMaps.flatPageLayoutTabMaps.byUniversalIdentifier[
             flatPageLayoutWidget.pageLayoutTabUniversalIdentifier
-          ],
-        ),
+          ];
+
+        return (
+          this.isPageLayoutWidgetDisplayingDeletedField({
+            flatPageLayoutWidget,
+            deletedFieldMetadataUniversalIdentifiers,
+          }) ||
+          (isDefined(flatPageLayoutWidget.objectMetadataUniversalIdentifier) &&
+            isDefined(
+              deletedFlatObjectMetadatas[
+                flatPageLayoutWidget.objectMetadataUniversalIdentifier
+              ],
+            )) ||
+          isDefined(
+            allFlatEntityOperationRecordByMetadataName.pageLayoutTab
+              ?.flatEntityToDelete[
+              flatPageLayoutWidget.pageLayoutTabUniversalIdentifier
+            ],
+          ) ||
+          (isDefined(flatPageLayoutTab) &&
+            isPageLayoutRemovedBySameDeletion(
+              flatPageLayoutTab.pageLayoutUniversalIdentifier,
+            ))
+        );
+      },
       computeUpdatedFlatEntity: (flatPageLayoutWidget) => {
         const conditionalAvailability = isReadingDeletedField(
           flatPageLayoutWidget.conditionalAvailability,

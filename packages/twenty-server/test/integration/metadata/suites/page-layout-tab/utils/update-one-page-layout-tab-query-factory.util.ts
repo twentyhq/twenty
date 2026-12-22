@@ -36,6 +36,7 @@ export const updateOnePageLayoutTabQueryFactory = ({
       position: input.position,
       icon: input.icon,
       layoutMode: input.layoutMode,
+      conditionalAvailability: input.conditionalAvailability,
     },
   },
 });
