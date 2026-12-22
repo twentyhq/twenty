@@ -2671,6 +2671,13 @@
         "description": "Physical panel edge. Determines the movement axis and increasing direction, independently of text direction."
       },
       {
+        "name": "hasGripOnHover",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "false",
+        "description": "Reveals the grip only on hover, keyboard focus, and while resizing. Gap handles have no grip without it."
+      },
+      {
         "name": "max",
         "type": "number",
         "required": false,
@@ -2690,6 +2697,13 @@
         "required": false,
         "defaultValue": null,
         "description": "Called for a click without dragging, Enter, or Space."
+      },
+      {
+        "name": "onReset",
+        "type": "(() => void)",
+        "required": false,
+        "defaultValue": null,
+        "description": "Called for a double-click that did not end a drag, Delete, or Backspace. Restore the default size here; an uncontrolled handle returns to `defaultValue`."
       },
       {
         "name": "onResizeEnd",
