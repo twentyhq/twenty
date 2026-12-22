@@ -3,30 +3,29 @@
 import { isDefined } from 'twenty-shared/utils';
 
 import { type ApplicationSubscriptionItem } from 'src/engine/core-modules/billing/types/subscription-stripe-prices.type';
-import { type TargetApplicationProduct } from 'src/engine/core-modules/billing/types/target-application-product.type';
+
+export type SubscribedApplicationItem = Pick<
+  ApplicationSubscriptionItem,
+  | 'stripeProductId'
+  | 'applicationUniversalIdentifier'
+  | 'applicationPriceUniversalIdentifier'
+>;
 
 // A price billed at a plan amount sits on another product than the accepted one, so the product alone cannot tell.
 export const isSubscribedApplicationProduct = ({
   applicationItem,
-  targetApplicationProduct,
+  applicationProduct,
 }: {
-  applicationItem: Pick<
-    ApplicationSubscriptionItem,
-    | 'stripeProductId'
-    | 'applicationUniversalIdentifier'
-    | 'applicationPriceUniversalIdentifier'
-  >;
-  targetApplicationProduct: Pick<
-    TargetApplicationProduct,
-    | 'applicationUniversalIdentifier'
-    | 'applicationPriceUniversalIdentifier'
-    | 'billingProduct'
-  >;
+  applicationItem: SubscribedApplicationItem;
+  applicationProduct: {
+    applicationUniversalIdentifier: string;
+    applicationPriceUniversalIdentifier: string;
+    stripeProductId: string;
+  };
 }): boolean =>
-  applicationItem.stripeProductId ===
-    targetApplicationProduct.billingProduct.stripeProductId ||
+  applicationItem.stripeProductId === applicationProduct.stripeProductId ||
   (isDefined(applicationItem.applicationPriceUniversalIdentifier) &&
     applicationItem.applicationUniversalIdentifier ===
-      targetApplicationProduct.applicationUniversalIdentifier &&
+      applicationProduct.applicationUniversalIdentifier &&
     applicationItem.applicationPriceUniversalIdentifier ===
-      targetApplicationProduct.applicationPriceUniversalIdentifier);
+      applicationProduct.applicationPriceUniversalIdentifier);

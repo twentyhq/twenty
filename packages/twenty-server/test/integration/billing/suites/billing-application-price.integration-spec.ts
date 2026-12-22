@@ -211,6 +211,83 @@ describe('Application price billing (integration)', () => {
       ({ price }) => price === applicationMonthPriceId,
     );
 
+  // Stripe as it answers for the accepted product once its yearly price is gone from the catalog
+  const mockMissingYearPriceOfAcceptedProduct = () => {
+    const stripeProductService =
+      getAppProviderByClassName<StripeProductService>('StripeProductService');
+    const stripePriceService =
+      getAppProviderByClassName<StripePriceService>('StripePriceService');
+
+    const buildStripePrice = ({
+      id,
+      interval,
+      unitAmount,
+    }: {
+      id: string;
+      interval: 'month' | 'year';
+      unitAmount: number;
+    }) =>
+      ({
+        id,
+        active: true,
+        product: applicationStripeProductId,
+        currency: 'usd',
+        nickname: null,
+        tax_behavior: 'unspecified',
+        type: 'recurring',
+        billing_scheme: 'per_unit',
+        unit_amount_decimal: null,
+        unit_amount: unitAmount,
+        transform_quantity: null,
+        recurring: { interval, usage_type: 'licensed' },
+        metadata: {},
+      }) as unknown as Stripe.Price;
+
+    const createPriceSpy = jest
+      .spyOn(stripePriceService, 'createPrice')
+      .mockImplementation(async () =>
+        buildStripePrice({
+          id: `${applicationMonthPriceId}_year`,
+          interval: 'year',
+          unitAmount: PER_MEMBER_PRICE.amountCents * 12,
+        }),
+      );
+
+    spies.push(
+      createPriceSpy,
+      jest.spyOn(stripeProductService, 'getOrCreateProduct').mockImplementation(
+        async () =>
+          ({
+            id: applicationStripeProductId,
+            name: 'Test Application - Per member',
+            active: true,
+            description: '',
+            images: [],
+            marketing_features: [],
+            default_price: null,
+            unit_label: null,
+            url: null,
+            tax_code: null,
+            metadata: {
+              productKey: 'APPLICATION',
+              priceUsageBased: 'LICENSED',
+            },
+          }) as unknown as Stripe.Product,
+      ),
+      jest
+        .spyOn(stripePriceService, 'getPricesByProductId')
+        .mockImplementation(async () => [
+          buildStripePrice({
+            id: applicationMonthPriceId,
+            interval: 'month',
+            unitAmount: PER_MEMBER_PRICE.amountCents,
+          }),
+        ]),
+    );
+
+    return createPriceSpy;
+  };
+
   beforeEach(async () => {
     jest.useRealTimers();
 
@@ -763,6 +840,32 @@ describe('Application price billing (integration)', () => {
       ).not.toContainEqual(expect.objectContaining({ deleted: true }));
     }, 120000);
 
+    it('keeps the item billed at the plan amount through a seat update while the accepted product is repaired', async () => {
+      await notifyInstallationChanged();
+      await query(
+        `DELETE FROM core."billingPrice" WHERE "stripePriceId" = $1`,
+        [`${applicationMonthPriceId}_year`],
+      );
+
+      const createPriceSpy = mockMissingYearPriceOfAcceptedProduct();
+
+      await getAppProviderByClassName<BillingSubscriptionUpdateService>(
+        'BillingSubscriptionUpdateService',
+      ).updateSubscription(workspaceId, billingSubscriptionId, {
+        type: SubscriptionUpdateType.QUANTITIES,
+        newSeats: billedSeats,
+      });
+      await waitForAllJobsToFinish();
+
+      expect(createPriceSpy).toHaveBeenCalledTimes(1);
+      expect(findStripeItem(planAmountMonthPriceId)?.quantity).toBe(
+        workspaceMemberCount,
+      );
+      expect(
+        updateSubscriptionSpy.mock.calls.flatMap(([, { items = [] }]) => items),
+      ).not.toContainEqual(expect.objectContaining({ deleted: true }));
+    }, 120000);
+
     it('bills the price at the plan amount at checkout', async () => {
       const createCheckoutSessionLineItems = await findCheckoutLineItems();
 
@@ -779,77 +882,7 @@ describe('Application price billing (integration)', () => {
       `${applicationMonthPriceId}_year`,
     ]);
 
-    const stripeProductService =
-      getAppProviderByClassName<StripeProductService>('StripeProductService');
-    const stripePriceService =
-      getAppProviderByClassName<StripePriceService>('StripePriceService');
-
-    const buildStripePrice = ({
-      id,
-      interval,
-      unitAmount,
-    }: {
-      id: string;
-      interval: 'month' | 'year';
-      unitAmount: number;
-    }) =>
-      ({
-        id,
-        active: true,
-        product: applicationStripeProductId,
-        currency: 'usd',
-        nickname: null,
-        tax_behavior: 'unspecified',
-        type: 'recurring',
-        billing_scheme: 'per_unit',
-        unit_amount_decimal: null,
-        unit_amount: unitAmount,
-        transform_quantity: null,
-        recurring: { interval, usage_type: 'licensed' },
-        metadata: {},
-      }) as unknown as Stripe.Price;
-
-    const createPriceSpy = jest
-      .spyOn(stripePriceService, 'createPrice')
-      .mockImplementation(async () =>
-        buildStripePrice({
-          id: `${applicationMonthPriceId}_year`,
-          interval: 'year',
-          unitAmount: PER_MEMBER_PRICE.amountCents * 12,
-        }),
-      );
-
-    spies.push(
-      createPriceSpy,
-      jest.spyOn(stripeProductService, 'getOrCreateProduct').mockImplementation(
-        async () =>
-          ({
-            id: applicationStripeProductId,
-            name: 'Test Application - Per member',
-            active: true,
-            description: '',
-            images: [],
-            marketing_features: [],
-            default_price: null,
-            unit_label: null,
-            url: null,
-            tax_code: null,
-            metadata: {
-              productKey: 'APPLICATION',
-              priceUsageBased: 'LICENSED',
-            },
-          }) as unknown as Stripe.Product,
-      ),
-      jest
-        .spyOn(stripePriceService, 'getPricesByProductId')
-        .mockImplementation(async () => [
-          buildStripePrice({
-            id: applicationMonthPriceId,
-            interval: 'month',
-            unitAmount: PER_MEMBER_PRICE.amountCents,
-          }),
-        ]),
-    );
+    const createPriceSpy = mockMissingYearPriceOfAcceptedProduct();
 
     await getAppProviderByClassName<BillingSubscriptionUpdateService>(
       'BillingSubscriptionUpdateService',

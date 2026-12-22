@@ -2,10 +2,10 @@
 
 import { isSubscribedApplicationProduct } from 'src/engine/core-modules/billing/utils/is-subscribed-application-product.util';
 
-const TARGET_APPLICATION_PRODUCT = {
+const APPLICATION_PRODUCT = {
   applicationUniversalIdentifier: '5d1c7e90-3a4b-4f62-8e19-c0b7a2d4f683',
   applicationPriceUniversalIdentifier: 'b7e41d08-2a93-4f5c-8d16-0c9e3b5a7f21',
-  billingProduct: { stripeProductId: 'app_price_accepted', billingPrices: [] },
+  stripeProductId: 'app_price_accepted',
 };
 
 describe('isSubscribedApplicationProduct', () => {
@@ -13,7 +13,7 @@ describe('isSubscribedApplicationProduct', () => {
     expect(
       isSubscribedApplicationProduct({
         applicationItem: { stripeProductId: 'app_price_accepted' },
-        targetApplicationProduct: TARGET_APPLICATION_PRODUCT,
+        applicationProduct: APPLICATION_PRODUCT,
       }),
     ).toBe(true);
   });
@@ -24,11 +24,11 @@ describe('isSubscribedApplicationProduct', () => {
         applicationItem: {
           stripeProductId: 'app_price_plan_amount',
           applicationUniversalIdentifier:
-            TARGET_APPLICATION_PRODUCT.applicationUniversalIdentifier,
+            APPLICATION_PRODUCT.applicationUniversalIdentifier,
           applicationPriceUniversalIdentifier:
-            TARGET_APPLICATION_PRODUCT.applicationPriceUniversalIdentifier,
+            APPLICATION_PRODUCT.applicationPriceUniversalIdentifier,
         },
-        targetApplicationProduct: TARGET_APPLICATION_PRODUCT,
+        applicationProduct: APPLICATION_PRODUCT,
       }),
     ).toBe(true);
   });
@@ -60,12 +60,12 @@ describe('isSubscribedApplicationProduct', () => {
         applicationItem: {
           stripeProductId: 'app_price_other',
           applicationUniversalIdentifier:
-            TARGET_APPLICATION_PRODUCT.applicationUniversalIdentifier,
+            APPLICATION_PRODUCT.applicationUniversalIdentifier,
           applicationPriceUniversalIdentifier:
-            TARGET_APPLICATION_PRODUCT.applicationPriceUniversalIdentifier,
+            APPLICATION_PRODUCT.applicationPriceUniversalIdentifier,
           ...overrides,
         },
-        targetApplicationProduct: TARGET_APPLICATION_PRODUCT,
+        applicationProduct: APPLICATION_PRODUCT,
       }),
     ).toBe(false);
   });

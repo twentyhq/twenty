@@ -469,9 +469,7 @@ export class BillingSubscriptionUpdateService {
       await this.billingApplicationProductService.findTargetApplicationProducts(
         {
           workspaceId,
-          subscribedStripeProductIds: currentPrices.applicationItems.map(
-            ({ stripeProductId }) => stripeProductId,
-          ),
+          subscribedApplicationItems: currentPrices.applicationItems,
           additionalConnectedAccountApplicationId:
             subscriptionUpdate.type === SubscriptionUpdateType.APPLICATIONS
               ? subscriptionUpdate.additionalConnectedAccountApplicationId
@@ -486,7 +484,11 @@ export class BillingSubscriptionUpdateService {
             currentPrices.applicationItems.some((applicationItem) =>
               isSubscribedApplicationProduct({
                 applicationItem,
-                targetApplicationProduct,
+                applicationProduct: {
+                  ...targetApplicationProduct,
+                  stripeProductId:
+                    targetApplicationProduct.billingProduct.stripeProductId,
+                },
               }),
             ),
           );

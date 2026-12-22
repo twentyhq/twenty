@@ -28,6 +28,10 @@ import {
   type DeclaredApplicationPrice,
 } from 'src/engine/core-modules/billing/utils/collect-declared-application-prices.util';
 import { computeApplicationPriceQuantity } from 'src/engine/core-modules/billing/utils/compute-application-price-quantity.util';
+import {
+  isSubscribedApplicationProduct,
+  type SubscribedApplicationItem,
+} from 'src/engine/core-modules/billing/utils/is-subscribed-application-product.util';
 import { parsePlanApplicationBillingOrThrow } from 'src/engine/core-modules/billing/utils/parse-plan-application-billing-or-throw.util';
 import { transformStripePriceToDatabasePrice } from 'src/engine/core-modules/billing/utils/transform-stripe-price-to-database-price.util';
 import { transformStripeProductToDatabaseProduct } from 'src/engine/core-modules/billing/utils/transform-stripe-product-to-database-product.util';
@@ -62,11 +66,11 @@ export class BillingApplicationProductService {
 
   async findTargetApplicationProducts({
     workspaceId,
-    subscribedStripeProductIds = [],
+    subscribedApplicationItems = [],
     additionalConnectedAccountApplicationId,
   }: {
     workspaceId: string;
-    subscribedStripeProductIds?: string[];
+    subscribedApplicationItems?: SubscribedApplicationItem[];
     additionalConnectedAccountApplicationId?: string;
   }): Promise<TargetApplicationProduct[]> {
     const declaredPrices = await this.findDeclaredPrices(workspaceId);
@@ -99,7 +103,18 @@ export class BillingApplicationProductService {
       catalogEntries.map(async (catalogEntry) => {
         if (
           isDefined(catalogEntry.billingProduct) ||
-          !subscribedStripeProductIds.includes(catalogEntry.stripeProductId)
+          !subscribedApplicationItems.some((applicationItem) =>
+            isSubscribedApplicationProduct({
+              applicationItem,
+              applicationProduct: {
+                applicationUniversalIdentifier:
+                  catalogEntry.declaredPrice.applicationUniversalIdentifier,
+                applicationPriceUniversalIdentifier:
+                  catalogEntry.declaredPrice.price.universalIdentifier,
+                stripeProductId: catalogEntry.stripeProductId,
+              },
+            }),
+          )
         ) {
           return catalogEntry;
         }
@@ -172,37 +187,60 @@ export class BillingApplicationProductService {
     const planApplicationBillingByApplicationUniversalIdentifier =
       parsePlanApplicationBillingOrThrow(baseBillingProduct);
 
-    return await Promise.all(
-      targetApplicationProducts.map(async (targetApplicationProduct) => {
+    const planPrices = targetApplicationProducts.flatMap(
+      ({
+        applicationUniversalIdentifier,
+        applicationPriceUniversalIdentifier,
+        applicationName,
+        price,
+      }) => {
         const amountCents =
           planApplicationBillingByApplicationUniversalIdentifier.get(
-            targetApplicationProduct.applicationUniversalIdentifier,
-          )?.prices[
-            targetApplicationProduct.applicationPriceUniversalIdentifier
-          ]?.amountCents;
+            applicationUniversalIdentifier,
+          )?.prices[applicationPriceUniversalIdentifier]?.amountCents;
 
-        if (
-          !isDefined(amountCents) ||
-          amountCents === targetApplicationProduct.price.amountCents
-        ) {
-          return targetApplicationProduct;
-        }
-
-        const planPrice = {
-          applicationUniversalIdentifier:
-            targetApplicationProduct.applicationUniversalIdentifier,
-          applicationName: targetApplicationProduct.applicationName,
-          price: { ...targetApplicationProduct.price, amountCents },
-        };
-        const [{ billingProduct }] = await this.findCatalogEntries([planPrice]);
-
-        return {
-          ...targetApplicationProduct,
-          billingProduct:
-            billingProduct ?? (await this.createProduct(planPrice)),
-        };
-      }),
+        return !isDefined(amountCents) || amountCents === price.amountCents
+          ? []
+          : [
+              {
+                applicationUniversalIdentifier,
+                applicationName,
+                price: { ...price, amountCents },
+              },
+            ];
+      },
     );
+
+    if (!isNonEmptyArray(planPrices)) {
+      return targetApplicationProducts;
+    }
+
+    const planCatalogEntries = await Promise.all(
+      (await this.findCatalogEntries(planPrices)).map(
+        async ({ declaredPrice, billingProduct }) => ({
+          declaredPrice,
+          billingProduct:
+            billingProduct ?? (await this.createProduct(declaredPrice)),
+        }),
+      ),
+    );
+
+    return targetApplicationProducts.map((targetApplicationProduct) => {
+      const planCatalogEntry = planCatalogEntries.find(
+        ({ declaredPrice }) =>
+          declaredPrice.applicationUniversalIdentifier ===
+            targetApplicationProduct.applicationUniversalIdentifier &&
+          declaredPrice.price.universalIdentifier ===
+            targetApplicationProduct.applicationPriceUniversalIdentifier,
+      );
+
+      return isDefined(planCatalogEntry)
+        ? {
+            ...targetApplicationProduct,
+            billingProduct: planCatalogEntry.billingProduct,
+          }
+        : targetApplicationProduct;
+    });
   }
 
   async findConnectedAccountOwners({
