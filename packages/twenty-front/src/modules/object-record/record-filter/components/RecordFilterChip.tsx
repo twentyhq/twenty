@@ -44,6 +44,7 @@ type RecordFilterChipProps = {
   onReset?: () => void;
   onBlur?: FocusEventHandler<HTMLDivElement>;
   clickOutsideId?: string;
+  valueSegmentRef?: Ref<HTMLElement>;
   ref?: Ref<HTMLDivElement>;
 };
 
@@ -63,6 +64,7 @@ export const RecordFilterChip = ({
   onReset,
   onBlur,
   clickOutsideId,
+  valueSegmentRef,
   ref,
 }: RecordFilterChipProps) => {
   const { t } = useLingui();
@@ -137,6 +139,7 @@ export const RecordFilterChip = ({
           ? valueInput
           : isNonEmptyString(valueLabel) && (
               <FilterChip.Value
+                ref={valueSegmentRef}
                 aria-haspopup={menuPopupType}
                 aria-expanded={getIsSegmentExpanded('value')}
                 data-popup-open={openedSegment === 'value' ? '' : undefined}

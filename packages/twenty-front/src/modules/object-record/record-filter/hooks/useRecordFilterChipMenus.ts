@@ -1,6 +1,5 @@
 import { useStore } from 'jotai';
-import { useLayoutEffect, useState, useSyncExternalStore } from 'react';
-import { isDefined } from 'twenty-shared/utils';
+import { useCallback, useState, useSyncExternalStore } from 'react';
 import { type DropdownDismissEvent } from 'twenty-ui/components/navigation';
 
 import { useCloseDropdown } from '@/ui/layout/dropdown/hooks/useCloseDropdown';
@@ -17,12 +16,15 @@ export const useRecordFilterChipMenus = (menuDropdownIds: string[]) => {
     null,
   );
 
-  // oxlint-disable-next-line react-hooks/exhaustive-deps
-  useLayoutEffect(() => {
-    if (isDefined(segmentElement) && !segmentElement.isConnected) {
-      setSegmentElement(null);
-    }
-  });
+  const valueSegmentRef = useCallback(
+    (valueSegmentElement: HTMLElement | null) => () =>
+      setSegmentElement((currentSegmentElement) =>
+        currentSegmentElement === valueSegmentElement
+          ? null
+          : currentSegmentElement,
+      ),
+    [],
+  );
 
   const getMenuOpenState = (dropdownId: string) =>
     isDropdownOpenComponentState.atomFamily({ instanceId: dropdownId });
@@ -61,6 +63,7 @@ export const useRecordFilterChipMenus = (menuDropdownIds: string[]) => {
     menuAnchorElement: segmentElement ?? chipElement,
     setChipElement,
     setSegmentElement,
+    valueSegmentRef,
     openMenuDropdownId,
     getIsMenuOpen,
     getIsAnyMenuOpen,

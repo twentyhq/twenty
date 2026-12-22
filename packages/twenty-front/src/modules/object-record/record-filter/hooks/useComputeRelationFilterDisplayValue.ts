@@ -1,8 +1,8 @@
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { useCombinedFindManyRecords } from '@/object-record/multiple-objects/hooks/useCombinedFindManyRecords';
 import { parseRelationFilterValue } from '@/object-record/record-filter/utils/parseRelationFilterValue';
-import { computeRelationFilterDisplayValue } from '@/views/utils/computeRelationFilterDisplayValue';
-import { getRelationFilterRecordsOperationSignatures } from '@/views/utils/getRelationFilterRecordsOperationSignatures';
+import { computeRelationFilterDisplayValue } from '@/object-record/record-filter/utils/computeRelationFilterDisplayValue';
+import { getRelationFilterRecordsOperationSignatures } from '@/object-record/record-filter/utils/getRelationFilterRecordsOperationSignatures';
 import { useLingui } from '@lingui/react/macro';
 import { useMemo } from 'react';
 import { isNonEmptyArray } from 'twenty-shared/utils';

@@ -3,7 +3,7 @@ import { DashboardFilterChipDropdown } from '@/page-layout/dashboard-filters/com
 import { DashboardRelationFilterRecordPicker } from '@/page-layout/dashboard-filters/components/DashboardRelationFilterRecordPicker';
 import { getDashboardFilterValue } from '@/page-layout/dashboard-filters/utils/getDashboardFilterValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
-import { useComputeRelationFilterDisplayValue } from '@/views/hooks/useComputeRelationFilterDisplayValue';
+import { useComputeRelationFilterDisplayValue } from '@/object-record/record-filter/hooks/useComputeRelationFilterDisplayValue';
 import { isNonEmptyString } from '@sniptt/guards';
 import { useLingui } from '@lingui/react/macro';
 import { useMemo } from 'react';

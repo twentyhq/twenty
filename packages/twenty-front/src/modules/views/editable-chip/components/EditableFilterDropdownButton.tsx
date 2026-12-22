@@ -61,6 +61,7 @@ export const EditableFilterDropdownButton = ({
     menuAnchorElement,
     setChipElement,
     setSegmentElement,
+    valueSegmentRef,
     openMenuDropdownId,
     getIsMenuOpen,
     getIsAnyMenuOpen,
@@ -257,6 +258,7 @@ export const EditableFilterDropdownButton = ({
     <>
       <ChipComponent
         ref={handleChipRef}
+        valueSegmentRef={valueSegmentRef}
         recordFilter={recordFilter}
         clickOutsideId={valueDropdownId}
         onRemove={handleRemove}

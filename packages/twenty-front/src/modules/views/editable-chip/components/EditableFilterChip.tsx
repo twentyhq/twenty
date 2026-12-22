@@ -9,7 +9,7 @@ import { type RecordFilter } from '@/object-record/record-filter/types/RecordFil
 import { getRecordFilterOperands } from '@/object-record/record-filter/utils/getRecordFilterOperands';
 import { RecordFilterChip } from '@/object-record/record-filter/components/RecordFilterChip';
 import { getRecordFilterChipFieldLabel } from '@/views/editable-chip/utils/getRecordFilterChipFieldLabel';
-import { useGetRecordFilterValueLabel } from '@/views/hooks/useGetRecordFilterValueLabel';
+import { useGetRecordFilterValueLabel } from '@/object-record/record-filter/hooks/useGetRecordFilterValueLabel';
 
 import { useIcons } from 'twenty-ui/icon/provider';
 
@@ -20,6 +20,7 @@ type EditableFilterChipProps = {
   openedSegment?: ComponentProps<typeof RecordFilterChip>['openedSegment'];
   onBlur?: FocusEventHandler<HTMLDivElement>;
   clickOutsideId?: string;
+  valueSegmentRef?: Ref<HTMLElement>;
   ref?: Ref<HTMLDivElement>;
   valueInput?: ReactNode;
 };
@@ -31,6 +32,7 @@ export const EditableFilterChip = ({
   openedSegment,
   onBlur,
   clickOutsideId,
+  valueSegmentRef,
   ref,
   valueInput,
 }: EditableFilterChipProps) => {
@@ -65,6 +67,7 @@ export const EditableFilterChip = ({
       openedSegment={openedSegment}
       onBlur={onBlur}
       clickOutsideId={clickOutsideId}
+      valueSegmentRef={valueSegmentRef}
       ref={ref}
       valueInput={valueInput}
     />

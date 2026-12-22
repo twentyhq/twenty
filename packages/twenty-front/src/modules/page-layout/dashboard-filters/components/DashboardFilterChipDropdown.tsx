@@ -78,6 +78,7 @@ export const DashboardFilterChipDropdown = ({
     menuAnchorElement,
     setChipElement,
     setSegmentElement,
+    valueSegmentRef,
     openMenuDropdownId,
     getIsMenuOpen,
     openMenu,
@@ -188,6 +189,7 @@ export const DashboardFilterChipDropdown = ({
       ) : (
         <RecordFilterChip
           ref={setChipElement}
+          valueSegmentRef={valueSegmentRef}
           fieldLabel={filter.label}
           isFieldEditable={false}
           isOperandEditable={hasOperandMenu}
