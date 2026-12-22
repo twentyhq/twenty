@@ -108,17 +108,29 @@ export const useBillingSubscriptionChangeWording = () => {
       : 'SCHEDULED';
   };
 
+  const hasSameLabelAsCurrentPlan = (planKey: BillingPlanKey) =>
+    getBillingPlanLabel(planKey) === getBillingPlanLabel(currentPlanKey);
+
+  const isDowngradeToSameLabel = (planKey: BillingPlanKey) =>
+    hasSameLabelAsCurrentPlan(planKey) &&
+    currentPlan.downgradePlanKeys.includes(planKey);
+
   const getSwitchPlanLeadSentence = (
     change: Extract<BillingSubscriptionChange, { type: 'SWITCH_PLAN' }>,
   ) => {
     const planLabel = getBillingPlanLabel(change.targetPlanKey);
-    const isNewVersionOfCurrentPlan =
-      planLabel === getBillingPlanLabel(currentPlanKey);
+    const isNewVersionOfCurrentPlan = hasSameLabelAsCurrentPlan(
+      change.targetPlanKey,
+    );
 
     if (isTrialing) {
       return isNewVersionOfCurrentPlan
         ? t`Your plan moves to the new ${planLabel} plan immediately and your trial continues.`
         : t`Your plan switches to ${planLabel} immediately and your trial continues.`;
+    }
+
+    if (isDowngradeToSameLabel(change.targetPlanKey)) {
+      return t`Your plan switches to the new ${planLabel} plan on ${getBeautifiedRenewDate()}, at the end of your current billing period.`;
     }
 
     if (currentPlan.downgradePlanKeys.includes(change.targetPlanKey)) {
@@ -137,7 +149,11 @@ export const useBillingSubscriptionChangeWording = () => {
   ) => {
     const planLabel = getBillingPlanLabel(change.targetPlanKey);
 
-    if (planLabel === getBillingPlanLabel(currentPlanKey)) {
+    if (isDowngradeToSameLabel(change.targetPlanKey)) {
+      return t`Switch to the new ${planLabel} plan?`;
+    }
+
+    if (hasSameLabelAsCurrentPlan(change.targetPlanKey)) {
       return t`Move to the new ${planLabel} plan?`;
     }
 
@@ -149,6 +165,13 @@ export const useBillingSubscriptionChangeWording = () => {
     });
 
     return isUpgrade ? t`Upgrade to ${planLabel}?` : t`Switch to ${planLabel}?`;
+  };
+
+  // With the same name on both plans, nothing else tells what the cheaper one loses
+  const getSameLabelDowngradeNote = (planKey: BillingPlanKey) => {
+    const planLabel = getBillingPlanLabel(planKey);
+
+    return t`The new ${planLabel} plan does not include SSO or audit logs.`;
   };
 
   const getSwitchIntervalLeadSentence = (
@@ -189,6 +212,9 @@ export const useBillingSubscriptionChangeWording = () => {
         planKey: change.targetPlanKey,
         timing: getChargeTiming(change),
       }),
+      isDowngradeToSameLabel(change.targetPlanKey)
+        ? getSameLabelDowngradeNote(change.targetPlanKey)
+        : undefined,
       isDefined(selectedInterval) && selectedInterval !== upcomingInterval
         ? getStepNote(selectedInterval)
         : undefined,
@@ -222,8 +248,15 @@ export const useBillingSubscriptionChangeWording = () => {
     return {
       title: t`Cancel plan switching?`,
       subtitle: [
-        t`This cancels the scheduled switch to ${upcomingPlanLabel} on ${getBeautifiedRenewDate()}.`,
-        t`You stay on the ${currentPlanLabel} plan.`,
+        ...(hasSameLabelAsCurrentPlan(upcomingPlanKey)
+          ? [
+              t`This cancels the scheduled switch to the new ${upcomingPlanLabel} plan on ${getBeautifiedRenewDate()}.`,
+              t`You stay on your current ${currentPlanLabel} plan.`,
+            ]
+          : [
+              t`This cancels the scheduled switch to ${upcomingPlanLabel} on ${getBeautifiedRenewDate()}.`,
+              t`You stay on the ${currentPlanLabel} plan.`,
+            ]),
         ...(isIntervalSwitchScheduled
           ? [
               t`Your scheduled switch to ${upcomingIntervalAdjective} billing on ${getBeautifiedRenewDate()} is kept.`,
