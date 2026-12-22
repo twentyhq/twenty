@@ -32,6 +32,11 @@ export const FilterChipInput = ({
   const handleKeyDown: FilterChipInputProps['onKeyDown'] = (event) => {
     onKeyDown?.(event);
 
+    // Enter and Escape also confirm or cancel an IME composition.
+    if (event.nativeEvent.isComposing) {
+      return;
+    }
+
     if (event.key === 'Enter' || event.key === 'Escape') {
       event.currentTarget.blur();
     }

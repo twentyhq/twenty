@@ -22,8 +22,7 @@
     --tw-button-color: var(--t-font-color-primary);
   }
 
-  & > .primary[data-disabled],
-  & > .operator[data-disabled] {
+  & > [data-emphasis='standard'][data-disabled] {
     cursor: default;
     opacity: 1;
   }
