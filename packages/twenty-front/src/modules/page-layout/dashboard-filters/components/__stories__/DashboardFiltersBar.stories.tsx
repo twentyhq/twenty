@@ -387,6 +387,35 @@ export const RestoresTheLastPicksOfThisTab: Story = {
   },
 };
 
+export const EscapeReturnsFocusToTheOpenedSegment: Story = {
+  beforeEach: () => {
+    jotaiStore.set(
+      pageLayoutPersistedComponentState.atomFamily({
+        instanceId: PAGE_LAYOUT_ID,
+      }),
+      { ...pageLayout, filters: [stageFilter] },
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+
+    await userEvent.click(await canvas.findByRole('button', { name: 'is' }));
+    await body.findByRole('option', { name: 'Is not' });
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() =>
+      expect(canvas.getByRole('button', { name: 'is' })).toHaveFocus(),
+    );
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Meeting' }));
+    await body.findByRole('option', { name: 'Proposal' });
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() =>
+      expect(canvas.getByRole('button', { name: 'Meeting' })).toHaveFocus(),
+    );
+  },
+};
+
 export const ViewerPicksSelectOptionsThenResets: Story = {
   beforeEach: () => {
     jotaiStore.set(

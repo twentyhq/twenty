@@ -40,7 +40,13 @@ const ChipWithAnchor = ({
   );
 };
 
-const renderChip = (valueLabel: string, chipKey?: string) => (
+const renderChip = ({
+  valueLabel,
+  chipKey,
+}: {
+  valueLabel: string;
+  chipKey?: string;
+}) => (
   <I18nProvider i18n={i18n}>
     <ChipWithAnchor chipKey={chipKey} valueLabel={valueLabel} />
   </I18nProvider>
@@ -48,29 +54,31 @@ const renderChip = (valueLabel: string, chipKey?: string) => (
 
 describe('useRecordFilterChipMenus', () => {
   it('anchors the menu to the chip once the pressed value is gone', async () => {
-    const { rerender } = render(renderChip('New'));
+    const { rerender } = render(renderChip({ valueLabel: 'New' }));
 
     await userEvent.click(screen.getByRole('button', { name: 'New' }));
     expect(screen.getByRole('status')).toHaveTextContent('New');
 
-    rerender(renderChip(''));
+    rerender(renderChip({ valueLabel: '' }));
     expect(screen.getByRole('status')).toHaveTextContent('group');
   });
 
   it('keeps the menu under the condition when the value goes away', async () => {
-    const { rerender } = render(renderChip('New'));
+    const { rerender } = render(renderChip({ valueLabel: 'New' }));
 
     await userEvent.click(screen.getByRole('button', { name: 'is' }));
-    rerender(renderChip(''));
+    rerender(renderChip({ valueLabel: '' }));
 
     expect(screen.getByRole('status')).toHaveTextContent('is');
   });
 
   it('anchors the menu to the new chip when the chip mounts again', async () => {
-    const { rerender } = render(renderChip('New', 'text-chip'));
+    const { rerender } = render(
+      renderChip({ valueLabel: 'New', chipKey: 'text-chip' }),
+    );
 
     await userEvent.click(screen.getByRole('button', { name: 'Stage' }));
-    rerender(renderChip('New', 'relation-chip'));
+    rerender(renderChip({ valueLabel: 'New', chipKey: 'relation-chip' }));
 
     expect(screen.getByRole('status')).toHaveTextContent('group');
   });
