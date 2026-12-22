@@ -1,9 +1,22 @@
-import { isNonEmptyString } from '@sniptt/guards';
+import { runInNewContext } from 'node:vm';
+
+import { isNonEmptyString, isObject } from '@sniptt/guards';
 
 import { MAX_SEARCH_OUTPUT_CONTEXT_CHARS } from 'src/engine/core-modules/tool/tools/output-navigation-tool/constants/max-search-output-context-chars.constant';
 import { MAX_SEARCH_OUTPUT_MATCHES } from 'src/engine/core-modules/tool/tools/output-navigation-tool/constants/max-search-output-matches.constant';
 import { SEARCH_OUTPUT_MAX_MATCH_LENGTH } from 'src/engine/core-modules/tool/tools/output-navigation-tool/constants/search-output-max-match-length.constant';
+import { SEARCH_OUTPUT_TIMEOUT_MS } from 'src/engine/core-modules/tool/tools/output-navigation-tool/constants/search-output-timeout-ms.constant';
 import { isDefined } from 'twenty-shared/utils';
+
+export class SearchOutputTimeoutError extends Error {}
+
+type SearchOutputParams = {
+  content: string;
+  pattern: string;
+  maxMatches: number;
+  offset: number;
+  contextChars: number;
+};
 
 type SearchMatch = {
   charOffset: number;
@@ -58,19 +71,13 @@ const buildContext = ({
   return `${prefix}${content.slice(start, end)}${suffix}`;
 };
 
-export const searchOutput = ({
+const findMatches = ({
   content,
   pattern,
   maxMatches,
   offset,
   contextChars,
-}: {
-  content: string;
-  pattern: string;
-  maxMatches: number;
-  offset: number;
-  contextChars: number;
-}): SearchOutputResult => {
+}: SearchOutputParams): SearchOutputResult => {
   if (!isNonEmptyString(pattern)) {
     throw new Error('Search pattern must be a non-empty string.');
   }
@@ -118,4 +125,26 @@ export const searchOutput = ({
     totalMatches,
     hasMore: offset + matches.length < totalMatches,
   };
+};
+
+export const searchOutput = (
+  params: SearchOutputParams,
+): SearchOutputResult => {
+  try {
+    return runInNewContext(
+      'findMatches()',
+      { findMatches: () => findMatches(params) },
+      { timeout: SEARCH_OUTPUT_TIMEOUT_MS },
+    );
+  } catch (error) {
+    if (
+      isObject(error) &&
+      'code' in error &&
+      error.code === 'ERR_SCRIPT_EXECUTION_TIMEOUT'
+    ) {
+      throw new SearchOutputTimeoutError('Search pattern took too long.');
+    }
+
+    throw error;
+  }
 };
