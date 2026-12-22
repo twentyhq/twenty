@@ -53,6 +53,7 @@ export const applyViewDraftToView = ({
   const viewWithDraftSettings = {
     ...view,
     ...viewDraft.settings,
+    ...viewDraft.filtersAndSorts,
     name: isNonEmptyString(viewDraft.settings.name?.trim())
       ? viewDraft.settings.name
       : view.name,

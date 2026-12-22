@@ -400,7 +400,11 @@ export const useLoadRecordIndexStates = () => {
     (
       view: View,
       objectMetadataItem: EnrichedObjectMetadataItem,
-      options?: { skipGlobalIndexStates?: boolean; recordIndexId?: string },
+      options?: {
+        skipGlobalIndexStates?: boolean;
+        recordIndexId?: string;
+        shouldClearMissingAggregate?: boolean;
+      },
     ) => {
       const flattenedFieldMetadataItems = store.get(
         flattenedFieldMetadataItemsSelector.atom,
@@ -464,6 +468,7 @@ export const useLoadRecordIndexStates = () => {
 
       loadRecordIndexDisplayStates(view, objectMetadataItem, {
         recordIndexId,
+        shouldClearMissingAggregate: options?.shouldClearMissingAggregate,
       });
     },
     [

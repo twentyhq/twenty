@@ -6,6 +6,7 @@ import { flattenedFieldMetadataItemsSelector } from '@/object-metadata/states/fl
 import { persistedViewsSelector } from '@/views/states/selectors/persistedViewsSelector';
 import { type View } from '@/views/types/View';
 import { type ViewField } from '@/views/types/ViewField';
+import { type ViewFiltersAndSorts } from '@/views/types/ViewFiltersAndSorts';
 import { type ViewGroup } from '@/views/types/ViewGroup';
 import { EMPTY_VIEW_DRAFT } from '@/views/view-draft/constants/EmptyViewDraft';
 import { savingViewDraftIdsState } from '@/views/view-draft/states/savingViewDraftIdsState';
@@ -135,6 +136,21 @@ export const useUpdateViewDraft = () => {
     [updateViewDraft],
   );
 
+  const setViewDraftFiltersAndSorts = useCallback(
+    ({
+      viewId,
+      filtersAndSorts,
+    }: {
+      viewId: string;
+      filtersAndSorts: ViewFiltersAndSorts;
+    }) =>
+      updateViewDraft({
+        viewId,
+        update: ({ viewDraft }) => ({ ...viewDraft, filtersAndSorts }),
+      }),
+    [updateViewDraft],
+  );
+
   return {
     startViewDraft,
     removeViewDrafts,
@@ -142,5 +158,6 @@ export const useUpdateViewDraft = () => {
     setViewDraftFields,
     removeViewDraftField,
     setViewDraftGroups,
+    setViewDraftFiltersAndSorts,
   };
 };

@@ -1,5 +1,7 @@
 import { styled } from '@linaria/react';
 
+import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
+import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
 import { IconButton } from 'twenty-ui/components/input';
 import { Dropdown } from 'twenty-ui/components/navigation';
@@ -16,6 +18,8 @@ import { useAreViewFilterGroupsDifferentFromRecordFilterGroups } from '@/views/h
 import { useAreViewFiltersDifferentFromRecordFilters } from '@/views/hooks/useAreViewFiltersDifferentFromRecordFilters';
 import { useAreViewSortsDifferentFromRecordSorts } from '@/views/hooks/useAreViewSortsDifferentFromRecordSorts';
 import { useCanPersistViewChanges } from '@/views/hooks/useCanPersistViewChanges';
+import { useGetViewCapabilities } from '@/views/hooks/useGetViewCapabilities';
+import { useIsAllViewsEnabled } from '@/views/hooks/useIsAllViewsEnabled';
 import { useGetCurrentViewOnly } from '@/views/hooks/useGetCurrentViewOnly';
 import { useIsViewAnyFieldFilterDifferentFromCurrentAnyFieldFilter } from '@/views/hooks/useIsViewAnyFieldFilterDifferentFromCurrentAnyFieldFilter';
 import { useSaveCurrentViewFiltersAndSorts } from '@/views/hooks/useSaveCurrentViewFiltersAndSorts';
@@ -23,7 +27,7 @@ import { getViewPickerDropdownId } from '@/views/view-picker/utils/getViewPicker
 import { useViewPickerMode } from '@/views/view-picker/hooks/useViewPickerMode';
 import { viewPickerReferenceViewIdComponentState } from '@/views/view-picker/states/viewPickerReferenceViewIdComponentState';
 import { isDefined } from 'twenty-shared/utils';
-import { IconChevronDown, IconPlus } from 'twenty-ui/icon';
+import { IconChevronDown, IconPencil, IconPlus } from 'twenty-ui/icon';
 import { Button, ButtonGroup } from 'twenty-ui/primitives/input';
 import { themeCssVariables } from 'twenty-ui/theme';
 import { useLingui } from '@lingui/react/macro';
@@ -36,7 +40,8 @@ const StyledContainer = styled.div`
 
 export const UpdateViewButtonGroup = () => {
   const { t } = useLingui();
-  const { saveCurrentViewFilterAndSorts } = useSaveCurrentViewFiltersAndSorts();
+  const { saveCurrentViewFilterAndSorts, editCurrentViewWithFiltersAndSorts } =
+    useSaveCurrentViewFiltersAndSorts();
   const { canPersistChanges } = useCanPersistViewChanges();
 
   const { setViewPickerMode } = useViewPickerMode();
@@ -45,10 +50,23 @@ export const UpdateViewButtonGroup = () => {
     contextStoreCurrentViewIdComponentState,
   );
 
-  const { recordIndexId } = useRecordIndexContextOrThrow();
+  const { recordIndexId, objectNameSingular } = useRecordIndexContextOrThrow();
   const updateViewButtonDropdownId = `${UPDATE_VIEW_BUTTON_DROPDOWN_ID}-${recordIndexId}`;
   const { openDropdown: openViewPickerDropdown } = useOpenDropdown();
   const { currentView } = useGetCurrentViewOnly();
+  const isAllViewsEnabled = useIsAllViewsEnabled(objectNameSingular);
+  const isLayoutCustomizationModeEnabled = useAtomStateValue(
+    isLayoutCustomizationModeEnabledState,
+  );
+  const { getViewCapabilities } = useGetViewCapabilities();
+
+  const isOnlyEditableInLayoutCustomization =
+    isAllViewsEnabled &&
+    !isLayoutCustomizationModeEnabled &&
+    canPersistChanges &&
+    isDefined(currentView) &&
+    getViewCapabilities(currentView).editSurface === 'layoutCustomization';
+
   const isDropdownOpen = useAtomComponentStateValue(
     isDropdownOpenComponentState,
     getViewPickerDropdownId(recordIndexId),
@@ -115,10 +133,16 @@ export const UpdateViewButtonGroup = () => {
     <StyledContainer>
       {currentView?.key !== 'INDEX' ? (
         <ButtonGroup size="sm" variant="solid" color="accent">
-          <Button
-            onClick={handleUpdateViewClick}
-            disabled={!canPersistChanges}
-          >{t`Update view`}</Button>
+          {isOnlyEditableInLayoutCustomization ? (
+            <Button
+              onClick={handleSaveAsNewViewClick}
+            >{t`Save as new view`}</Button>
+          ) : (
+            <Button
+              onClick={handleUpdateViewClick}
+              disabled={!canPersistChanges}
+            >{t`Update view`}</Button>
+          )}
           <DropdownRoot dropdownId={updateViewButtonDropdownId} type="menu">
             <Dropdown.Trigger
               render={
@@ -129,10 +153,17 @@ export const UpdateViewButtonGroup = () => {
             />
             <DropdownContent align="end" finalFocus={() => !isDropdownOpen}>
               <Dropdown.Section>
-                <Dropdown.ActionItem
-                  onClick={handleCreateViewClick}
-                  startIcon={<IconPlus />}
-                >{t`Create view`}</Dropdown.ActionItem>
+                {isOnlyEditableInLayoutCustomization ? (
+                  <Dropdown.ActionItem
+                    onClick={editCurrentViewWithFiltersAndSorts}
+                    startIcon={<IconPencil />}
+                  >{t`Edit view`}</Dropdown.ActionItem>
+                ) : (
+                  <Dropdown.ActionItem
+                    onClick={handleCreateViewClick}
+                    startIcon={<IconPlus />}
+                  >{t`Create view`}</Dropdown.ActionItem>
+                )}
               </Dropdown.Section>
             </DropdownContent>
           </DropdownRoot>

@@ -6,13 +6,15 @@ import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/st
 import { useLoadRecordIndexStates } from '@/object-record/record-index/hooks/useLoadRecordIndexStates';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useGetCurrentViewOnly } from '@/views/hooks/useGetCurrentViewOnly';
+import { areViewFiltersAndSortsDifferent } from '@/views/utils/areViewFiltersAndSortsDifferent';
 import { viewDraftsState } from '@/views/view-draft/states/viewDraftsState';
 
 export const RecordIndexViewDraftSyncEffect = () => {
   const { currentView } = useGetCurrentViewOnly();
   const viewDrafts = useAtomStateValue(viewDraftsState);
   const { objectMetadataItem } = useContextStoreObjectMetadataItemOrThrow();
-  const { loadRecordIndexDisplayStates } = useLoadRecordIndexStates();
+  const { loadRecordIndexStates, loadRecordIndexDisplayStates } =
+    useLoadRecordIndexStates();
 
   const isLayoutCustomizationModeEnabled = useAtomStateValue(
     isLayoutCustomizationModeEnabledState,
@@ -42,13 +44,21 @@ export const RecordIndexViewDraftSyncEffect = () => {
       return;
     }
 
-    loadRecordIndexDisplayStates(currentView, objectMetadataItem, {
+    const loadStates = areViewFiltersAndSortsDifferent(
+      previousView,
+      currentView,
+    )
+      ? loadRecordIndexStates
+      : loadRecordIndexDisplayStates;
+
+    loadStates(currentView, objectMetadataItem, {
       shouldClearMissingAggregate: true,
     });
   }, [
     currentView,
     isEdited,
     loadRecordIndexDisplayStates,
+    loadRecordIndexStates,
     objectMetadataItem,
     previousView,
     wasEdited,

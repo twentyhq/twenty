@@ -216,4 +216,62 @@ describe('removeSavedChangesFromViewDraft', () => {
       viewFieldChangesById: { city: { position: 2 } },
     });
   });
+
+  it('should drop saved filters but keep those changed during the save', () => {
+    const filtersAndSorts = {
+      viewFilters: [],
+      viewSorts: [],
+      anyFieldFilterValue: 'acme',
+    };
+    const newerFiltersAndSorts = {
+      ...filtersAndSorts,
+      anyFieldFilterValue: 'airbnb',
+    };
+
+    expect(
+      isViewDraftEmpty(
+        removeSavedChangesFromViewDraft({
+          viewDraft: { ...EMPTY_VIEW_DRAFT, filtersAndSorts },
+          savedViewDraft: { ...EMPTY_VIEW_DRAFT, filtersAndSorts },
+        }),
+      ),
+    ).toBe(true);
+    expect(
+      removeSavedChangesFromViewDraft({
+        viewDraft: {
+          ...EMPTY_VIEW_DRAFT,
+          filtersAndSorts: newerFiltersAndSorts,
+        },
+        savedViewDraft: { ...EMPTY_VIEW_DRAFT, filtersAndSorts },
+      }).filtersAndSorts,
+    ).toBe(newerFiltersAndSorts);
+  });
+});
+
+describe('a view draft with filters', () => {
+  const viewDraft = {
+    ...EMPTY_VIEW_DRAFT,
+    filtersAndSorts: {
+      viewFilters: [],
+      viewSorts: [],
+      anyFieldFilterValue: 'acme',
+    },
+  };
+
+  it('should be unsaved and show on the view', () => {
+    expect(isViewDraftEmpty(viewDraft)).toBe(false);
+    expect(isViewDraftDirty({ view, viewDraft })).toBe(true);
+    expect(applyViewDraftToView({ view, viewDraft }).anyFieldFilterValue).toBe(
+      'acme',
+    );
+  });
+
+  it('should have nothing to save once the view has the same filters', () => {
+    expect(
+      isViewDraftDirty({
+        view: { ...view, anyFieldFilterValue: 'acme' },
+        viewDraft,
+      }),
+    ).toBe(false);
+  });
 });

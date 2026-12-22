@@ -1,22 +1,112 @@
-import { useSaveAnyFieldFilterToView } from '@/views/hooks/useSaveAnyFieldFilterToView';
-import { useSaveRecordFiltersAndGroupFiltersToViewFiltersAndGroupFilters } from '@/views/hooks/useSaveRecordFiltersAndGroupFiltersToViewFiltersAndGroupFilters';
-import { useSaveRecordSortsToViewSorts } from '@/views/hooks/useSaveRecordSortsToViewSorts';
+import { useStore } from 'jotai';
+import { useCallback } from 'react';
+import { isDefined } from 'twenty-shared/utils';
+
+import { currentRecordFilterGroupsComponentState } from '@/object-record/record-filter-group/states/currentRecordFilterGroupsComponentState';
+import { anyFieldFilterValueComponentState } from '@/object-record/record-filter/states/anyFieldFilterValueComponentState';
+import { currentRecordFiltersComponentState } from '@/object-record/record-filter/states/currentRecordFiltersComponentState';
+import { currentRecordSortsComponentState } from '@/object-record/record-sort/states/currentRecordSortsComponentState';
+import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
+import { useCanPersistViewChanges } from '@/views/hooks/useCanPersistViewChanges';
+import { useGetCurrentViewOnly } from '@/views/hooks/useGetCurrentViewOnly';
+import { usePersistViewFiltersAndSorts } from '@/views/hooks/usePersistViewFiltersAndSorts';
+import { type View } from '@/views/types/View';
+import { type ViewFiltersAndSorts } from '@/views/types/ViewFiltersAndSorts';
+import { mapRecordFilterGroupToViewFilterGroup } from '@/views/utils/mapRecordFilterGroupToViewFilterGroup';
+import { mapRecordFilterToViewFilter } from '@/views/utils/mapRecordFilterToViewFilter';
+import { mapRecordSortToViewSort } from '@/views/utils/mapRecordSortToViewSort';
+import { useGetViewPersistTarget } from '@/views/view-draft/hooks/useGetViewPersistTarget';
+import { useUpdateViewDraft } from '@/views/view-draft/hooks/useUpdateViewDraft';
+import { useEnterLayoutCustomizationModeOnViews } from '@/views/view-settings/hooks/useEnterLayoutCustomizationModeOnViews';
 
 export const useSaveCurrentViewFiltersAndSorts = () => {
-  const { saveRecordFiltersAndGroupFiltersToViewFiltersAndGroupFilters } =
-    useSaveRecordFiltersAndGroupFiltersToViewFiltersAndGroupFilters();
+  const store = useStore();
+  const { currentView } = useGetCurrentViewOnly();
+  const { canPersistChanges } = useCanPersistViewChanges();
+  const { getViewPersistTarget } = useGetViewPersistTarget();
+  const { setViewDraftFiltersAndSorts } = useUpdateViewDraft();
+  const { persistViewFiltersAndSorts } = usePersistViewFiltersAndSorts();
+  const { enterLayoutCustomizationModeOnViews } =
+    useEnterLayoutCustomizationModeOnViews();
 
-  const { saveRecordSortsToViewSorts } = useSaveRecordSortsToViewSorts();
+  const currentRecordFiltersCallbackState = useAtomComponentStateCallbackState(
+    currentRecordFiltersComponentState,
+  );
+  const currentRecordFilterGroupsCallbackState =
+    useAtomComponentStateCallbackState(currentRecordFilterGroupsComponentState);
+  const currentRecordSortsCallbackState = useAtomComponentStateCallbackState(
+    currentRecordSortsComponentState,
+  );
+  const anyFieldFilterValueCallbackState = useAtomComponentStateCallbackState(
+    anyFieldFilterValueComponentState,
+  );
 
-  const { saveAnyFieldFilterToView } = useSaveAnyFieldFilterToView();
+  const getCurrentFiltersAndSorts = useCallback(
+    (view: View): ViewFiltersAndSorts => ({
+      viewFilters: store
+        .get(currentRecordFiltersCallbackState)
+        .map(mapRecordFilterToViewFilter),
+      viewFilterGroups: store
+        .get(currentRecordFilterGroupsCallbackState)
+        .map((recordFilterGroup) =>
+          mapRecordFilterGroupToViewFilterGroup({ recordFilterGroup, view }),
+        ),
+      viewSorts: store
+        .get(currentRecordSortsCallbackState)
+        .map(mapRecordSortToViewSort),
+      anyFieldFilterValue: store.get(anyFieldFilterValueCallbackState),
+    }),
+    [
+      store,
+      currentRecordFiltersCallbackState,
+      currentRecordFilterGroupsCallbackState,
+      currentRecordSortsCallbackState,
+      anyFieldFilterValueCallbackState,
+    ],
+  );
 
-  const saveCurrentViewFilterAndSorts = async () => {
-    await saveRecordSortsToViewSorts();
-    await saveRecordFiltersAndGroupFiltersToViewFiltersAndGroupFilters();
-    await saveAnyFieldFilterToView();
-  };
+  const saveCurrentViewFilterAndSorts = useCallback(async () => {
+    if (!canPersistChanges || !isDefined(currentView)) {
+      return;
+    }
+
+    const filtersAndSorts = getCurrentFiltersAndSorts(currentView);
+
+    if (getViewPersistTarget(currentView.id).target === 'viewDraft') {
+      setViewDraftFiltersAndSorts({ viewId: currentView.id, filtersAndSorts });
+      return;
+    }
+
+    await persistViewFiltersAndSorts({ view: currentView, filtersAndSorts });
+  }, [
+    canPersistChanges,
+    currentView,
+    getCurrentFiltersAndSorts,
+    getViewPersistTarget,
+    persistViewFiltersAndSorts,
+    setViewDraftFiltersAndSorts,
+  ]);
+
+  const editCurrentViewWithFiltersAndSorts = useCallback(async () => {
+    if (!isDefined(currentView)) {
+      return;
+    }
+
+    // Read first: leaving a split view reloads the list with the saved filters
+    const filtersAndSorts = getCurrentFiltersAndSorts(currentView);
+
+    if (await enterLayoutCustomizationModeOnViews(currentView.id)) {
+      setViewDraftFiltersAndSorts({ viewId: currentView.id, filtersAndSorts });
+    }
+  }, [
+    currentView,
+    enterLayoutCustomizationModeOnViews,
+    getCurrentFiltersAndSorts,
+    setViewDraftFiltersAndSorts,
+  ]);
 
   return {
     saveCurrentViewFilterAndSorts,
+    editCurrentViewWithFiltersAndSorts,
   };
 };

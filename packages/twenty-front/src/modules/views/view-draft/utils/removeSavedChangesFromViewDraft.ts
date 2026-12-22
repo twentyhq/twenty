@@ -46,4 +46,7 @@ export const removeSavedChangesFromViewDraft = ({
   viewGroups: viewDraft.viewGroups.filter(
     (viewGroup) => !savedViewDraft.viewGroups.includes(viewGroup),
   ),
+  ...(viewDraft.filtersAndSorts !== savedViewDraft.filtersAndSorts && {
+    filtersAndSorts: viewDraft.filtersAndSorts,
+  }),
 });

@@ -5,6 +5,7 @@ import { findById, isDefined } from 'twenty-shared/utils';
 import { usePerformViewApiUpdate } from '@/views/hooks/internal/usePerformViewApiUpdate';
 import { usePerformViewFieldApiPersist } from '@/views/hooks/internal/usePerformViewFieldApiPersist';
 import { usePerformViewGroupApiPersist } from '@/views/hooks/internal/usePerformViewGroupApiPersist';
+import { usePersistViewFiltersAndSorts } from '@/views/hooks/usePersistViewFiltersAndSorts';
 import { persistedViewsSelector } from '@/views/states/selectors/persistedViewsSelector';
 import { savingViewDraftIdsState } from '@/views/view-draft/states/savingViewDraftIdsState';
 import { viewDraftsState } from '@/views/view-draft/states/viewDraftsState';
@@ -14,6 +15,7 @@ import { removeSavedChangesFromViewDraft } from '@/views/view-draft/utils/remove
 export const useSaveViewDraft = () => {
   const store = useStore();
   const { performViewApiUpdate } = usePerformViewApiUpdate();
+  const { persistViewFiltersAndSorts } = usePersistViewFiltersAndSorts();
   const { performViewGroupApiCreate, performViewGroupApiUpdate } =
     usePerformViewGroupApiPersist();
   const {
@@ -30,10 +32,11 @@ export const useSaveViewDraft = () => {
         return true;
       }
 
+      const getPersistedView = () =>
+        store.get(persistedViewsSelector.atom).find(findById(viewId));
+
       const getRemainingChanges = () => {
-        const view = store
-          .get(persistedViewsSelector.atom)
-          .find(findById(viewId));
+        const view = getPersistedView();
 
         return isDefined(view)
           ? computeViewDraftChanges({ view, viewDraft: savedViewDraft })
@@ -102,6 +105,20 @@ export const useSaveViewDraft = () => {
         }
       }
 
+      if (isDefined(savedViewDraft.filtersAndSorts)) {
+        const view = getPersistedView();
+
+        if (
+          !isDefined(view) ||
+          !(await persistViewFiltersAndSorts({
+            view,
+            filtersAndSorts: savedViewDraft.filtersAndSorts,
+          }))
+        ) {
+          return false;
+        }
+      }
+
       store.set(viewDraftsState.atom, (viewDrafts) => {
         const viewDraft = viewDrafts[viewId];
 
@@ -121,6 +138,7 @@ export const useSaveViewDraft = () => {
     [
       store,
       performViewApiUpdate,
+      persistViewFiltersAndSorts,
       performViewGroupApiCreate,
       performViewGroupApiUpdate,
       performViewFieldApiCreate,

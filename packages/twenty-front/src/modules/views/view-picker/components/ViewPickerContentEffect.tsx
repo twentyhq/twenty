@@ -7,6 +7,7 @@ import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/use
 import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { viewsFromObjectMetadataItemFamilySelector } from '@/views/states/selectors/viewsFromObjectMetadataItemFamilySelector';
+import { useIsAllViewsEnabled } from '@/views/hooks/useIsAllViewsEnabled';
 import { viewTypeIconKeyMapping } from '@/views/types/ViewType';
 import { useGetAvailableFieldsForCalendar } from '@/views/view-picker/hooks/useGetAvailableFieldsForCalendar';
 import { useGetAvailableFieldsToGroupRecordsBy } from '@/views/view-picker/hooks/useGetAvailableFieldsToGroupRecordsBy';
@@ -74,6 +75,9 @@ export const ViewPickerContentEffect = () => {
     useGetAvailableFieldsToGroupRecordsBy();
   const { availableFieldsForCalendar } = useGetAvailableFieldsForCalendar();
   const hasViewPermission = useHasPermissionFlag(PermissionFlagType.VIEWS);
+  const isAllViewsEnabled = useIsAllViewsEnabled(
+    objectMetadataItem.nameSingular,
+  );
 
   useEffect(() => {
     if (
@@ -89,7 +93,7 @@ export const ViewPickerContentEffect = () => {
         setViewPickerSelectedIcon(referenceView.icon);
       }
       setViewPickerIsPrivate(
-        hasViewPermission ? referenceView.isPrivate : true,
+        isAllViewsEnabled || !hasViewPermission || referenceView.isPrivate,
       );
       setViewPickerInputName(referenceView.name);
       setViewPickerType(referenceView.type);
@@ -117,6 +121,7 @@ export const ViewPickerContentEffect = () => {
     viewPickerMode,
     viewPickerType,
     hasViewPermission,
+    isAllViewsEnabled,
     availableFieldsForCalendar,
   ]);
 

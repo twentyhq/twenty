@@ -1,5 +1,6 @@
 import { type View } from '@/views/types/View';
 import { type ViewField } from '@/views/types/ViewField';
+import { type ViewFiltersAndSorts } from '@/views/types/ViewFiltersAndSorts';
 import { type ViewGroup } from '@/views/types/ViewGroup';
 
 export type ViewDisplaySettings = Pick<
@@ -42,4 +43,5 @@ export type ViewDraft = {
   viewFieldChangesById: Record<string, ViewFieldChanges>;
   removedViewFieldIds: string[];
   viewGroups: ViewGroup[];
+  filtersAndSorts?: ViewFiltersAndSorts;
 };
