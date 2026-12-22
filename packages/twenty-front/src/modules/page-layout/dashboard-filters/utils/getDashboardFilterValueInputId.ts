@@ -1,4 +1,4 @@
-import { type DashboardFilterChipPlacement } from '@/page-layout/dashboard-filters/contexts/DashboardFilterChipPlacementContext';
+import { type DashboardFilterChipPlacement } from '@/page-layout/dashboard-filters/types/DashboardFilterChipPlacement';
 
 export const getDashboardFilterValueInputId = (
   filterId: string,

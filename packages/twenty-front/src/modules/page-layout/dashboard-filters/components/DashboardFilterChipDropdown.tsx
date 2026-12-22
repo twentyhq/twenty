@@ -1,7 +1,3 @@
-import { DashboardFilterDefaultValueField } from '@/page-layout/dashboard-filters/components/DashboardFilterDefaultValueField';
-import { DashboardFilterChipPlacementContext } from '@/page-layout/dashboard-filters/contexts/DashboardFilterChipPlacementContext';
-import { useRecordFilterChipMenus } from '@/object-record/record-filter/hooks/useRecordFilterChipMenus';
-import { getEmptyRecordFilterChipInput } from '@/object-record/record-filter/utils/getEmptyRecordFilterChipInput';
 import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import {
@@ -9,7 +5,6 @@ import {
   type KeyboardEvent,
   type MouseEvent,
   type ReactNode,
-  useContext,
 } from 'react';
 import { type RecordFilterOperand } from 'twenty-shared/types';
 import {
@@ -17,23 +12,18 @@ import {
   isDefined,
   isRecordFilterOperandExpectingValue,
 } from 'twenty-shared/utils';
-import { type DropdownDismissEvent } from 'twenty-ui/components/navigation';
-import { useIcons } from 'twenty-ui/icon/provider';
 
-import { getOperandSegmentLabel } from '@/object-record/object-filter-dropdown/utils/getOperandSegmentLabel';
-import { useOperandTimeZoneAbbreviation } from '@/object-record/record-filter/hooks/useOperandTimeZoneAbbreviation';
-import { RecordFilterChip } from '@/object-record/record-filter/components/RecordFilterChip';
 import { RecordFilterChipOperandMenu } from '@/object-record/record-filter/components/RecordFilterChipOperandMenu';
+import { useRecordFilterChipMenus } from '@/object-record/record-filter/hooks/useRecordFilterChipMenus';
 import { type RecordFilterChipSegment } from '@/object-record/record-filter/types/RecordFilterChipSegment';
-import { useResetDashboardFilters } from '@/page-layout/dashboard-filters/hooks/useResetDashboardFilters';
+import { getEmptyRecordFilterChipInput } from '@/object-record/record-filter/utils/getEmptyRecordFilterChipInput';
+import { DashboardFilterBarChip } from '@/page-layout/dashboard-filters/components/DashboardFilterBarChip';
+import { DashboardFilterDefaultValueField } from '@/page-layout/dashboard-filters/components/DashboardFilterDefaultValueField';
+import { DashboardFilterMenu } from '@/page-layout/dashboard-filters/components/DashboardFilterMenu';
 import { useSetDashboardFilterValue } from '@/page-layout/dashboard-filters/hooks/useSetDashboardFilterValue';
-import { useOpenDashboardFilterSettings } from '@/page-layout/dashboard-filters/hooks/useOpenDashboardFilterSettings';
-import { getDashboardFilterIcon } from '@/page-layout/dashboard-filters/utils/getDashboardFilterIcon';
+import { type DashboardFilterChipPlacement } from '@/page-layout/dashboard-filters/types/DashboardFilterChipPlacement';
 import { getDashboardFilterValueInputId } from '@/page-layout/dashboard-filters/utils/getDashboardFilterValueInputId';
-import { useIsPageLayoutInEditMode } from '@/page-layout/hooks/useIsPageLayoutInEditMode';
-import { SIDE_PANEL_CLICK_OUTSIDE_ID } from '@/side-panel/constants/SidePanelClickOutsideId';
-import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent';
-import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
+import { type DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent';
 import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/GenericDropdownContentWidth';
 import {
   type PageLayoutFilter,
@@ -41,6 +31,7 @@ import {
 } from '~/generated-metadata/graphql';
 
 type DashboardFilterChipDropdownProps = {
+  placement: DashboardFilterChipPlacement;
   filter: Pick<PageLayoutFilter, 'id' | 'type' | 'label' | 'icon'>;
   filterValue: PageLayoutFilterDefaultValue;
   valueLabel?: string;
@@ -52,6 +43,7 @@ type DashboardFilterChipDropdownProps = {
 };
 
 export const DashboardFilterChipDropdown = ({
+  placement,
   filter,
   filterValue,
   valueLabel = '',
@@ -63,16 +55,10 @@ export const DashboardFilterChipDropdown = ({
   children,
 }: DashboardFilterChipDropdownProps) => {
   const { t } = useLingui();
-  const { getIcon } = useIcons();
-  const isPageLayoutInEditMode = useIsPageLayoutInEditMode();
-  const { openDashboardFilterSettings } = useOpenDashboardFilterSettings();
   const { setDashboardFilterValue } = useSetDashboardFilterValue();
-  const timeZoneAbbreviation = useOperandTimeZoneAbbreviation();
 
-  const placement = useContext(DashboardFilterChipPlacementContext);
   const valueDropdownId = `dashboard-filter-${placement}-${filter.id}`;
   const operandDropdownId = `${valueDropdownId}-operand`;
-  const valueInputId = getDashboardFilterValueInputId(filter.id, placement);
 
   const {
     menuAnchorElement,
@@ -86,40 +72,20 @@ export const DashboardFilterChipDropdown = ({
     isChipPress,
   } = useRecordFilterChipMenus([valueDropdownId, operandDropdownId]);
 
-  const getOpenedSegment = (): RecordFilterChipSegment | undefined => {
-    if (openMenuDropdownId === valueDropdownId) {
-      return 'value';
-    }
-
-    return openMenuDropdownId === operandDropdownId ? 'operand' : undefined;
-  };
-
-  const { resettableFilterCount, resetDashboardFilters } =
-    useResetDashboardFilters([filter.id]);
-
-  const FilterIcon = getDashboardFilterIcon({ filter, getIcon });
   const operands = getPageLayoutFilterOperands(filter.type);
   const hasOperandMenu = operands.length > 1;
-  const operandLabel = getOperandSegmentLabel({
-    operand: filterValue.operand,
-    timeZoneAbbreviation,
-  });
   const isValueExpected = isRecordFilterOperandExpectingValue(
     filterValue.operand,
   );
   const displayedValueInput = isValueExpected ? valueInput : undefined;
   const hasValueMenu = isDefined(children) && isValueExpected;
 
-  const openFilterSettings = () =>
-    openDashboardFilterSettings({
-      filterId: filter.id,
-      label: filter.label,
-      Icon: FilterIcon,
-    });
+  const getOpenedSegment = (): RecordFilterChipSegment | undefined => {
+    if (openMenuDropdownId === valueDropdownId) {
+      return 'value';
+    }
 
-  const handleReset = () => {
-    closeMenus();
-    resetDashboardFilters();
+    return openMenuDropdownId === operandDropdownId ? 'operand' : undefined;
   };
 
   const handleSegmentClick = (
@@ -156,91 +122,68 @@ export const DashboardFilterChipDropdown = ({
     }
   };
 
-  const handleInteractOutside = (event: DropdownDismissEvent) => {
-    const isEditedFromSidePanel =
-      placement === 'bar' &&
-      isPageLayoutInEditMode &&
-      isDefined(
-        event.target?.closest(
-          `[data-click-outside-id="${SIDE_PANEL_CLICK_OUTSIDE_ID}"]`,
-        ),
-      );
-
-    if (isChipPress(event) || isEditedFromSidePanel) {
-      event.preventDefault();
-    }
-  };
-
   const getOperandMenuFinalFocus = () =>
-    getEmptyRecordFilterChipInput(valueInputId) ?? true;
+    getEmptyRecordFilterChipInput(
+      getDashboardFilterValueInputId(filter.id, placement),
+    ) ?? true;
 
   return (
     <>
       {placement === 'settings' ? (
         <DashboardFilterDefaultValueField
           ref={setChipElement}
-          operandLabel={operandLabel}
+          operand={filterValue.operand}
           isOperandEditable={hasOperandMenu}
           valueLabel={valueLabel}
           valueInput={displayedValueInput}
-          isValueExpected={isValueExpected}
           onSegmentClick={handleSegmentClick}
         />
       ) : (
-        <RecordFilterChip
+        <DashboardFilterBarChip
           ref={setChipElement}
           valueSegmentRef={valueSegmentRef}
-          fieldLabel={filter.label}
-          isFieldEditable={false}
-          isOperandEditable={hasOperandMenu}
+          filter={filter}
           operand={filterValue.operand}
+          isOperandEditable={hasOperandMenu}
           valueLabel={
             hasValueMenu && !isNonEmptyString(valueLabel) ? t`Any` : valueLabel
           }
           valueInput={displayedValueInput}
-          Icon={FilterIcon}
-          onSegmentClick={handleSegmentClick}
           openedSegment={getOpenedSegment()}
-          onCustomize={isPageLayoutInEditMode ? openFilterSettings : undefined}
-          onReset={resettableFilterCount > 0 ? handleReset : undefined}
+          onSegmentClick={handleSegmentClick}
+          closeMenus={closeMenus}
         />
       )}
       {hasOperandMenu && (
-        <DropdownRoot
+        <DashboardFilterMenu
           dropdownId={operandDropdownId}
           type="picker"
-          onInteractOutside={handleInteractOutside}
+          anchor={menuAnchorElement}
+          finalFocus={getOperandMenuFinalFocus}
+          width={GenericDropdownContentWidth.Large}
+          aria-label={t`${filter.label} conditions`}
+          placement={placement}
+          isChipPress={isChipPress}
         >
-          <DropdownContent
-            anchor={menuAnchorElement}
-            sideOffset={8}
-            finalFocus={getOperandMenuFinalFocus}
-            width={GenericDropdownContentWidth.Large}
-            aria-label={t`${filter.label} conditions`}
-          >
-            <RecordFilterChipOperandMenu
-              operands={operands}
-              selectedOperand={filterValue.operand}
-              onOperandSelect={handleOperandSelect}
-            />
-          </DropdownContent>
-        </DropdownRoot>
+          <RecordFilterChipOperandMenu
+            operands={operands}
+            selectedOperand={filterValue.operand}
+            onOperandSelect={handleOperandSelect}
+          />
+        </DashboardFilterMenu>
       )}
       {hasValueMenu && (
-        <DropdownRoot
+        <DashboardFilterMenu
           dropdownId={valueDropdownId}
           type={dropdownType}
-          onInteractOutside={handleInteractOutside}
+          anchor={menuAnchorElement}
+          width={contentWidth}
+          aria-label={filter.label}
+          placement={placement}
+          isChipPress={isChipPress}
         >
-          <DropdownContent
-            anchor={menuAnchorElement}
-            sideOffset={8}
-            width={contentWidth}
-            aria-label={filter.label}
-          >
-            {children}
-          </DropdownContent>
-        </DropdownRoot>
+          {children}
+        </DashboardFilterMenu>
       )}
     </>
   );

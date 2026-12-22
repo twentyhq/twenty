@@ -74,7 +74,11 @@ export const DashboardFiltersBar = ({
             >
               <StyledChips>
                 {boundFilters.map((filter) => (
-                  <DashboardFilterChip key={filter.id} filter={filter} />
+                  <DashboardFilterChip
+                    key={filter.id}
+                    placement="bar"
+                    filter={filter}
+                  />
                 ))}
               </StyledChips>
             </StyledChipsScrollWrapper>

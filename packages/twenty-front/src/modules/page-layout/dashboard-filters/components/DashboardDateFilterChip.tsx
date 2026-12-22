@@ -1,4 +1,5 @@
 import { getDashboardDateFilterValueForOperand } from '@/page-layout/dashboard-filters/utils/getDashboardDateFilterValueForOperand';
+import { type DashboardFilterChipPlacement } from '@/page-layout/dashboard-filters/types/DashboardFilterChipPlacement';
 import { getDashboardFilterValue } from '@/page-layout/dashboard-filters/utils/getDashboardFilterValue';
 import { useUserTimezone } from '@/ui/input/components/internal/date/hooks/useUserTimezone';
 import { DATE_PICKER_DROPDOWN_CONTENT_WIDTH } from '@/object-record/object-filter-dropdown/constants/DatePickerDropdownContentWidth';
@@ -10,6 +11,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { type PageLayoutFilter } from '~/generated-metadata/graphql';
 
 type DashboardDateFilterChipProps = {
+  placement: DashboardFilterChipPlacement;
   dateFilter: Pick<
     PageLayoutFilter,
     'id' | 'type' | 'label' | 'icon' | 'bindings' | 'defaultValue'
@@ -17,6 +19,7 @@ type DashboardDateFilterChipProps = {
 };
 
 export const DashboardDateFilterChip = ({
+  placement,
   dateFilter,
 }: DashboardDateFilterChipProps) => {
   const { getRecordFilterValueLabel } = useGetRecordFilterValueLabel();
@@ -31,6 +34,7 @@ export const DashboardDateFilterChip = ({
 
   return (
     <DashboardFilterChipDropdown
+      placement={placement}
       filter={dateFilter}
       filterValue={filterValue}
       valueLabel={valueLabel}

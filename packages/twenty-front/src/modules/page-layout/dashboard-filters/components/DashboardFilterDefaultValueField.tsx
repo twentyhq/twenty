@@ -7,9 +7,15 @@ import {
   type ReactNode,
   type Ref,
 } from 'react';
-import { isDefined } from 'twenty-shared/utils';
+import { type RecordFilterOperand } from 'twenty-shared/types';
+import {
+  isDefined,
+  isRecordFilterOperandExpectingValue,
+} from 'twenty-shared/utils';
 import { themeCssVariables } from 'twenty-ui/theme';
 
+import { getOperandSegmentLabel } from '@/object-record/object-filter-dropdown/utils/getOperandSegmentLabel';
+import { useOperandTimeZoneAbbreviation } from '@/object-record/record-filter/hooks/useOperandTimeZoneAbbreviation';
 import { type RecordFilterChipSegment } from '@/object-record/record-filter/types/RecordFilterChipSegment';
 import { SelectControl } from '@/ui/input/components/SelectControl';
 
@@ -37,11 +43,10 @@ const StyledValueContainer = styled.div`
 `;
 
 type DashboardFilterDefaultValueFieldProps = {
-  operandLabel: string;
+  operand: RecordFilterOperand;
   isOperandEditable: boolean;
   valueLabel: string;
   valueInput?: ReactNode;
-  isValueExpected: boolean;
   onSegmentClick: (
     segment: RecordFilterChipSegment,
     event: MouseEvent<HTMLElement> | KeyboardEvent<HTMLElement>,
@@ -50,15 +55,15 @@ type DashboardFilterDefaultValueFieldProps = {
 };
 
 export const DashboardFilterDefaultValueField = ({
-  operandLabel,
+  operand,
   isOperandEditable,
   valueLabel,
   valueInput,
-  isValueExpected,
   onSegmentClick,
   ref,
 }: DashboardFilterDefaultValueFieldProps) => {
   const { t } = useLingui();
+  const timeZoneAbbreviation = useOperandTimeZoneAbbreviation();
 
   const handleClick =
     (segment: RecordFilterChipSegment) => (event: MouseEvent<HTMLElement>) =>
@@ -78,7 +83,7 @@ export const DashboardFilterDefaultValueField = ({
       return <StyledValueContainer>{valueInput}</StyledValueContainer>;
     }
 
-    if (!isValueExpected) {
+    if (!isRecordFilterOperandExpectingValue(operand)) {
       return null;
     }
 
@@ -114,7 +119,10 @@ export const DashboardFilterDefaultValueField = ({
         onKeyDown={isOperandEditable ? handleKeyDown('operand') : undefined}
       >
         <SelectControl
-          selectedOption={{ label: operandLabel, value: null }}
+          selectedOption={{
+            label: getOperandSegmentLabel({ operand, timeZoneAbbreviation }),
+            value: null,
+          }}
           isDisabled={!isOperandEditable}
         />
       </StyledOperandContainer>

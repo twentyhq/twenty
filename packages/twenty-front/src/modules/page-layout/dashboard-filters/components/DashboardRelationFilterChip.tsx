@@ -1,6 +1,7 @@
 import { objectMetadataItemsByIdMapSelector } from '@/object-metadata/states/objectMetadataItemsByIdMapSelector';
 import { DashboardFilterChipDropdown } from '@/page-layout/dashboard-filters/components/DashboardFilterChipDropdown';
 import { DashboardRelationFilterRecordPicker } from '@/page-layout/dashboard-filters/components/DashboardRelationFilterRecordPicker';
+import { type DashboardFilterChipPlacement } from '@/page-layout/dashboard-filters/types/DashboardFilterChipPlacement';
 import { getDashboardFilterValue } from '@/page-layout/dashboard-filters/utils/getDashboardFilterValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useComputeRelationFilterDisplayValue } from '@/object-record/record-filter/hooks/useComputeRelationFilterDisplayValue';
@@ -15,6 +16,7 @@ import {
 import { type PageLayoutFilter } from '~/generated-metadata/graphql';
 
 type DashboardRelationFilterChipProps = {
+  placement: DashboardFilterChipPlacement;
   relationFilter: Pick<
     PageLayoutFilter,
     'id' | 'type' | 'label' | 'icon' | 'targetObjectMetadataId' | 'defaultValue'
@@ -22,6 +24,7 @@ type DashboardRelationFilterChipProps = {
 };
 
 export const DashboardRelationFilterChip = ({
+  placement,
   relationFilter,
 }: DashboardRelationFilterChipProps) => {
   const { t } = useLingui();
@@ -61,6 +64,7 @@ export const DashboardRelationFilterChip = ({
 
   return (
     <DashboardFilterChipDropdown
+      placement={placement}
       filter={relationFilter}
       filterValue={filterValue}
       valueLabel={getValueLabel()}
