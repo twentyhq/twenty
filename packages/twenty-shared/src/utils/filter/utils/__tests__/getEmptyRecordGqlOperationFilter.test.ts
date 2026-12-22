@@ -281,6 +281,30 @@ describe('getEmptyRecordGqlOperationFilter', () => {
       });
     });
 
+    it.each(['color', 'backgroundColor'])(
+      'should check the %s subfield for ICON type',
+      (subFieldName) => {
+        const result = getEmptyRecordGqlOperationFilter(
+          makeParams(
+            FieldMetadataType.ICON,
+            ViewFilterOperand.IS_EMPTY,
+            subFieldName,
+          ),
+        );
+
+        expect(result).toEqual({
+          and: [
+            {
+              or: [
+                { testField: { [subFieldName]: { is: 'NULL' } } },
+                { testField: { [subFieldName]: { ilike: '' } } },
+              ],
+            },
+          ],
+        });
+      },
+    );
+
     it('should handle PHONES type without subfield', () => {
       const result = getEmptyRecordGqlOperationFilter(
         makeParams(FieldMetadataType.PHONES),

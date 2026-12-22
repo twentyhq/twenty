@@ -401,7 +401,7 @@ export const getEmptyRecordGqlOperationFilter = ({
         and: generateILikeFiltersForCompositeFields(
           '',
           correspondingField.name,
-          ['name'],
+          [isSubFieldFilter ? compositeFieldName : 'name'],
           true,
         ),
       };
