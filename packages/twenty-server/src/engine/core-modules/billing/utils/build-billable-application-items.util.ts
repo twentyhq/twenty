@@ -16,7 +16,13 @@ export const buildBillableApplicationItems = ({
   baseBillingProduct,
   interval,
 }: {
-  targetApplicationProducts: TargetApplicationProduct[];
+  targetApplicationProducts: Pick<
+    TargetApplicationProduct,
+    | 'applicationUniversalIdentifier'
+    | 'applicationPriceUniversalIdentifier'
+    | 'billingProduct'
+    | 'quantity'
+  >[];
   workspaceMemberCount: number;
   baseBillingProduct: Pick<
     BillingProductEntity,

@@ -453,14 +453,15 @@ export class BillingPortalWorkspaceService {
         { workspaceId: workspace.id },
       );
 
-    const stripeSubscriptionLineItems = this.getStripeSubscriptionLineItems({
-      quantity,
-      workspaceMemberCount: isNonEmptyArray(targetApplicationProducts)
-        ? await this.billingSeatService.countWorkspaceMembers(workspace.id)
-        : 0,
-      billingPricesPerPlan,
-      targetApplicationProducts,
-    });
+    const stripeSubscriptionLineItems =
+      await this.getStripeSubscriptionLineItems({
+        quantity,
+        workspaceMemberCount: isNonEmptyArray(targetApplicationProducts)
+          ? await this.billingSeatService.countWorkspaceMembers(workspace.id)
+          : 0,
+        billingPricesPerPlan,
+        targetApplicationProducts,
+      });
 
     return {
       successUrl,
@@ -582,7 +583,7 @@ export class BillingPortalWorkspaceService {
     });
   }
 
-  private getStripeSubscriptionLineItems({
+  private async getStripeSubscriptionLineItems({
     quantity,
     workspaceMemberCount,
     billingPricesPerPlan,
@@ -592,7 +593,7 @@ export class BillingPortalWorkspaceService {
     workspaceMemberCount: number;
     billingPricesPerPlan: BillingGetPricesPerPlanResult;
     targetApplicationProducts: TargetApplicationProduct[];
-  }): Stripe.Checkout.SessionCreateParams.LineItem[] {
+  }): Promise<Stripe.Checkout.SessionCreateParams.LineItem[]> {
     const defaultBaseProductPrice = findSellableBaseProductPriceOrThrow(
       billingPricesPerPlan.baseProductPrices,
     );
@@ -614,7 +615,11 @@ export class BillingPortalWorkspaceService {
         quantity: 1,
       },
       ...buildBillableApplicationItems({
-        targetApplicationProducts,
+        targetApplicationProducts:
+          await this.billingApplicationProductService.applyPlanPriceAmounts({
+            targetApplicationProducts,
+            baseBillingProduct,
+          }),
         workspaceMemberCount,
         baseBillingProduct,
         interval: defaultBaseProductPrice.interval,

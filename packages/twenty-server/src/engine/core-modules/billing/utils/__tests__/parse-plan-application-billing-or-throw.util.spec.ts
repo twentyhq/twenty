@@ -69,6 +69,40 @@ describe('parsePlanApplicationBillingOrThrow', () => {
     );
   });
 
+  it('reads the amount the plan sets for a price, alone or with an included quantity', () => {
+    expect(
+      parsePlanApplicationBillingOrThrow(
+        buildProduct({
+          [`app:${APPLICATION_UNIVERSAL_IDENTIFIER}`]: buildPrices({
+            amountCents: 500,
+          }),
+          [`app:${OTHER_APPLICATION_UNIVERSAL_IDENTIFIER}`]: buildPrices({
+            amountCents: 500,
+            includedPerWorkspace: 1,
+          }),
+        }),
+      ),
+    ).toEqual(
+      new Map([
+        [
+          APPLICATION_UNIVERSAL_IDENTIFIER,
+          { prices: { [PRICE_UNIVERSAL_IDENTIFIER]: { amountCents: 500 } } },
+        ],
+        [
+          OTHER_APPLICATION_UNIVERSAL_IDENTIFIER,
+          {
+            prices: {
+              [PRICE_UNIVERSAL_IDENTIFIER]: {
+                amountCents: 500,
+                includedPerWorkspace: 1,
+              },
+            },
+          },
+        ],
+      ]),
+    );
+  });
+
   it.each([
     ['malformed JSON', '{'],
     [
@@ -91,6 +125,13 @@ describe('parsePlanApplicationBillingOrThrow', () => {
     ['a zero quantity', buildPrices({ includedPerWorkspace: 0 })],
     ['a fractional quantity', buildPrices({ includedPerWorkspaceMember: 0.5 })],
     ['a full inclusion turned off', buildPrices({ isFullyIncluded: false })],
+    ['a zero amount', buildPrices({ amountCents: 0 })],
+    ['a fractional amount', buildPrices({ amountCents: 499.5 })],
+    ['an amount above the maximum', buildPrices({ amountCents: 100_000_000 })],
+    [
+      'an amount on a fully included price',
+      buildPrices({ amountCents: 500, isFullyIncluded: true }),
+    ],
   ])('throws on %s', (_case, planApplicationBilling) => {
     const parse = () =>
       parsePlanApplicationBillingOrThrow(

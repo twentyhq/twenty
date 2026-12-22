@@ -155,7 +155,7 @@ describe('Application price billing (integration)', () => {
     );
   };
 
-  const findCheckoutApplicationLineItem = async () => {
+  const findCheckoutLineItems = async () => {
     const createCheckoutSessionSpy = jest
       .spyOn(
         getAppProviderByClassName<StripeCheckoutService>(
@@ -202,10 +202,14 @@ describe('Application price billing (integration)', () => {
       isTrialLimitReached: true,
     });
 
-    return createCheckoutSessionSpy.mock.calls[0][0].stripeSubscriptionLineItems.find(
+    return createCheckoutSessionSpy.mock.calls[0][0]
+      .stripeSubscriptionLineItems;
+  };
+
+  const findCheckoutApplicationLineItem = async () =>
+    (await findCheckoutLineItems()).find(
       ({ price }) => price === applicationMonthPriceId,
     );
-  };
 
   beforeEach(async () => {
     jest.useRealTimers();
@@ -688,6 +692,86 @@ describe('Application price billing (integration)', () => {
 
     expect(await findCheckoutApplicationLineItem()).toBeUndefined();
   }, 120000);
+
+  describe('with an amount set by the plan', () => {
+    const PLAN_AMOUNT_CENTS = 150;
+    let planAmountMonthPriceId: string;
+
+    beforeEach(async () => {
+      const planAmountStripeProductId = buildApplicationStripeProductId({
+        applicationUniversalIdentifier,
+        price: { ...PER_MEMBER_PRICE, amountCents: PLAN_AMOUNT_CENTS },
+      });
+
+      planAmountMonthPriceId = `price_${planAmountStripeProductId}`;
+
+      await query(
+        `INSERT INTO core."billingProduct" ("stripeProductId", active, name, description, metadata)
+         VALUES ($1, true, 'Test Application - Per member', '', $2)`,
+        [
+          planAmountStripeProductId,
+          JSON.stringify({
+            productKey: 'APPLICATION',
+            priceUsageBased: 'LICENSED',
+            applicationUniversalIdentifier,
+            applicationPriceUniversalIdentifier:
+              PER_MEMBER_PRICE.universalIdentifier,
+          }),
+        ],
+      );
+      await insertMonthAndYearPrices({
+        stripeProductId: planAmountStripeProductId,
+        monthPriceId: planAmountMonthPriceId,
+        monthAmountCents: PLAN_AMOUNT_CENTS,
+      });
+      await includePriceInPlan({ amountCents: PLAN_AMOUNT_CENTS });
+    });
+
+    afterEach(async () => {
+      await query(
+        `DELETE FROM core."billingProduct" WHERE "stripeProductId" = $1`,
+        [planAmountMonthPriceId.replace('price_', '')],
+      );
+    });
+
+    it('bills the price at the plan amount instead of the accepted one', async () => {
+      await notifyInstallationChanged();
+
+      expect(findStripeItem(planAmountMonthPriceId)?.quantity).toBe(
+        workspaceMemberCount,
+      );
+      expect(findStripeItem(applicationMonthPriceId)).toBeUndefined();
+    }, 120000);
+
+    it('keeps the item billed at the plan amount through a seat update', async () => {
+      await notifyInstallationChanged();
+
+      await getAppProviderByClassName<BillingSubscriptionUpdateService>(
+        'BillingSubscriptionUpdateService',
+      ).updateSubscription(workspaceId, billingSubscriptionId, {
+        type: SubscriptionUpdateType.QUANTITIES,
+        newSeats: billedSeats,
+      });
+      await waitForAllJobsToFinish();
+
+      expect(findStripeItem(BASE_MONTH_PRICE_ID)?.quantity).toBe(billedSeats);
+      expect(findStripeItem(planAmountMonthPriceId)?.quantity).toBe(
+        workspaceMemberCount,
+      );
+      expect(
+        updateSubscriptionSpy.mock.calls.flatMap(([, { items = [] }]) => items),
+      ).not.toContainEqual(expect.objectContaining({ deleted: true }));
+    }, 120000);
+
+    it('bills the price at the plan amount at checkout', async () => {
+      const createCheckoutSessionLineItems = await findCheckoutLineItems();
+
+      expect(createCheckoutSessionLineItems).toContainEqual({
+        price: planAmountMonthPriceId,
+        quantity: workspaceMemberCount,
+      });
+    }, 120000);
+  });
 
   it('repairs the catalog entry of a subscribed application item instead of removing it', async () => {
     await notifyInstallationChanged();
