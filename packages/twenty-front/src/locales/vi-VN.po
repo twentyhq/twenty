@@ -61,11 +61,6 @@ msgstr ": Trống"
 msgid ": Future"
 msgstr ": Tương lai"
 
-#. js-lingui-id: uhan84
-#: src/modules/views/hooks/useComputeRecordRelationFilterLabelValue.tsx
-msgid ": Loading..."
-msgstr ": Đang tải..."
-
 #. js-lingui-id: Nk/d+Z
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
 msgid ": Not"
@@ -832,6 +827,11 @@ msgstr "{count} người nhận"
 msgid "{countNonRelation, plural, one {# field} other {# fields}}"
 msgstr "{countNonRelation, plural, other {# trường}}"
 
+#. js-lingui-id: 3+for0
+#: src/modules/object-record/object-filter-dropdown/utils/getCountryFilterDisplayValue.ts
+msgid "{countryCount, plural, one {# country} other {# countries}}"
+msgstr ""
+
 #. js-lingui-id: Ml3Iez
 #: src/modules/settings/billing/hooks/usePurchaseCreditOneTimeTopUp.tsx
 msgid "{creditAmount, plural, one {{creditAmountDisplay} credit added.} other {{creditAmountDisplay} credits added.}}"
@@ -966,6 +966,12 @@ msgstr "{fieldCount} trường trên {recordLabel}"
 #: src/modules/page-layout/widgets/fields/components/FieldsConfigurationEditor.tsx
 msgid "{fieldLabel} · Visibility"
 msgstr "{fieldLabel} · Khả năng hiển thị"
+
+#. js-lingui-id: Q6lSje
+#: src/modules/object-record/record-filter/components/RecordFilterChip.tsx
+#: src/modules/views/components/ViewPresetFilterChip.tsx
+msgid "{fieldLabel} filter"
+msgstr ""
 
 #. js-lingui-id: /9/Y5z
 #: src/modules/spreadsheet-import/steps/components/UploadStep/components/DropZone.tsx
@@ -1134,6 +1140,17 @@ msgstr "{label} (Tự động)"
 msgid "{label} (deprecated)"
 msgstr "{label} (không còn được hỗ trợ)"
 
+#. js-lingui-id: 6cIOfZ
+#: src/modules/views/components/SoftDeleteFilterChip.tsx
+msgid "{label} filter"
+msgstr ""
+
+#. js-lingui-id: SJ7pLq
+#: src/modules/views/editable-chip/components/EditableSortChip.tsx
+#: src/modules/views/editable-chip/components/EditableSortChip.tsx
+msgid "{label} sort"
+msgstr ""
+
 #. js-lingui-id: q8vaHD
 #: src/modules/object-core/workflows/versions/components/CoreWorkflowVersionsListItem.tsx
 msgid "{label}, {statusLabel}"
@@ -1289,6 +1306,11 @@ msgstr "Bản ghi {positionLabel} được ưu tiên"
 #: src/modules/ai-chat/tool-calls/components/AiChatFormCardContent.tsx
 msgid "{prefilledCount} of {fieldCount} fields prefilled"
 msgstr "Đã điền sẵn {prefilledCount} trong số {fieldCount} trường"
+
+#. js-lingui-id: NOJJ2Z
+#: src/modules/views/editable-chip/components/EditableSortChip.tsx
+msgid "{propertyLabel}, {directionLabel}"
+msgstr ""
 
 #. js-lingui-id: LA2w8d
 #: src/modules/settings/applications/components/SettingsApplicationConnectionProviderSection.tsx
@@ -4896,6 +4918,7 @@ msgstr "tăng dần"
 #: src/modules/object-record/object-sort-dropdown/components/ObjectSortDropdownButton.tsx
 #: src/modules/side-panel/pages/page-layout/components/record-table-settings/RecordTableSettingsSortsContent.tsx
 #: src/modules/views/editable-chip/components/EditableSortChip.tsx
+#: src/modules/views/editable-chip/components/EditableSortChip.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/find-records-action/components/WorkflowFindRecordsSorts.tsx
 msgid "Ascending"
 msgstr "Tăng dần"
@@ -6035,6 +6058,12 @@ msgstr "Đóng gói kèm {applicationName}"
 msgid "Burst"
 msgstr "Đột biến"
 
+#. js-lingui-id: 9L4esT
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgctxt "call kind"
+msgid "Busy"
+msgstr ""
+
 #. js-lingui-id: yjeERL
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
 msgid "button"
@@ -6241,10 +6270,22 @@ msgstr "Xem lịch"
 msgid "Calendar widget"
 msgstr "Widget lịch"
 
+#. js-lingui-id: 6nJheT
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgctxt "call kind"
+msgid "Call"
+msgstr ""
+
 #. js-lingui-id: oQhLzs
 #: src/modules/side-panel/pages/ai-chat-tool-call/components/SidePanelAiChatToolCallPageContent.tsx
 msgid "Call ID"
 msgstr "ID Cuộc gọi"
+
+#. js-lingui-id: 1JMm/F
+#: src/modules/activities/timeline-activities/rows/call/components/EventCardCall.tsx
+#: src/modules/activities/timeline-activities/rows/call/components/EventCardCall.tsx
+msgid "Call not found"
+msgstr ""
 
 #. js-lingui-id: cHma9m
 #: src/modules/activities/calendar/components/CalendarEventCallRecorderAvatar.tsx
@@ -7504,7 +7545,7 @@ msgid "Close side panel"
 msgstr "Đóng ngăn bên"
 
 #. js-lingui-id: DywiB6
-#: src/modules/pane-page/components/SecondPaneCloseButton.tsx
+#: src/modules/pane-page/components/SecondPaneHeaderButtons.tsx
 msgid "Close split view"
 msgstr "Đóng chế độ xem chia đôi"
 
@@ -8459,6 +8500,11 @@ msgstr "Liên hệ quản trị viên của bạn để tiếp tục sử dụng
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
 msgid "container"
 msgstr "vùng chứa"
+
+#. js-lingui-id: V3hvHK
+#: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
+msgid "contains"
+msgstr ""
 
 #. js-lingui-id: /5mghO
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
@@ -11180,6 +11226,7 @@ msgstr "giảm dần"
 #: src/modules/object-record/object-sort-dropdown/components/ObjectSortDropdownButton.tsx
 #: src/modules/side-panel/pages/page-layout/components/record-table-settings/RecordTableSettingsSortsContent.tsx
 #: src/modules/views/editable-chip/components/EditableSortChip.tsx
+#: src/modules/views/editable-chip/components/EditableSortChip.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/find-records-action/components/WorkflowFindRecordsSorts.tsx
 msgid "Descending"
 msgstr "Giảm dần"
@@ -11661,6 +11708,11 @@ msgstr "Tài liệu"
 #: src/modules/activities/calendar/components/CalendarEventComposerRecurrenceFields.tsx
 msgid "Does not repeat"
 msgstr "Không lặp lại"
+
+#. js-lingui-id: 1JWTz1
+#: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
+msgid "doesn't contain"
+msgstr ""
 
 #. js-lingui-id: U9q4zF
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
@@ -13333,6 +13385,11 @@ msgstr "Lỗi khi chỉnh sửa Nhà Cung Cấp Định Danh SSO"
 msgid "Error loading calendar event"
 msgstr "Lỗi khi tải sự kiện lịch"
 
+#. js-lingui-id: 5zcL7M
+#: src/modules/activities/timeline-activities/rows/call/components/EventCardCall.tsx
+msgid "Error loading call"
+msgstr ""
+
 #. js-lingui-id: 2GvilU
 #: src/modules/activities/timeline-activities/rows/message/components/EventCardMessage.tsx
 msgid "Error loading message"
@@ -14106,6 +14163,11 @@ msgstr "Thất bại"
 msgid "Failed · 14d"
 msgstr "Thất bại · 14d"
 
+#. js-lingui-id: FFlA6N
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgid "Failed call"
+msgstr ""
+
 #. js-lingui-id: hGfbkg
 #: src/modules/activities/files/utils/downloadFile.ts
 msgid "Failed downloading file"
@@ -14721,7 +14783,9 @@ msgstr "Dự phòng sang"
 
 #. js-lingui-id: ocUvR+
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownBooleanSelect.tsx
+#: src/modules/object-record/object-filter-dropdown/hooks/useGetInitialFilterValue.ts
 #: src/modules/object-record/record-board/record-board-column/utils/getAggregateOperationShortLabel.ts
+#: src/modules/object-record/record-filter/hooks/useGetRecordFilterDisplayValue.ts
 #: src/modules/object-record/record-form/components/RecordFormBooleanFieldInput.tsx
 #: src/modules/page-layout/dashboard-filters/components/DashboardBooleanFilterChip.tsx
 #: src/modules/page-layout/dashboard-filters/components/DashboardBooleanFilterDropdownContent.tsx
@@ -17242,6 +17306,11 @@ msgstr "Bao gồm cho mỗi chỗ ngồi"
 msgid "Includes"
 msgstr "Bao gồm"
 
+#. js-lingui-id: RLj2uV
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgid "Incoming call"
+msgstr ""
+
 #. js-lingui-id: mtGDyy
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingContent.tsx
 #: src/modules/settings/billing/components/SettingsBillingSubscriptionInfo.tsx
@@ -17874,11 +17943,21 @@ msgstr "Hóa đơn"
 msgid "Iris"
 msgstr "Tím iris"
 
+#. js-lingui-id: e0sHua
+#: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
+msgid "is"
+msgstr ""
+
 #. js-lingui-id: W153SA
 #: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterOperatorLabel.ts
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
 msgid "Is"
 msgstr "Là"
+
+#. js-lingui-id: EKHLgg
+#: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
+msgid "is after or equal"
+msgstr ""
 
 #. js-lingui-id: jI6+Q3
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
@@ -17890,25 +17969,50 @@ msgstr "Sau hoặc bằng"
 msgid "Is any of"
 msgstr "Là một trong số"
 
+#. js-lingui-id: c5G6RY
+#: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
+msgid "is before"
+msgstr ""
+
 #. js-lingui-id: NgIlDJ
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
 msgid "Is before"
 msgstr "Là trước"
+
+#. js-lingui-id: w69moh
+#: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
+msgid "is between"
+msgstr ""
 
 #. js-lingui-id: mayM2x
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
 msgid "Is between"
 msgstr "Nằm trong khoảng"
 
+#. js-lingui-id: 5YQ+ks
+#: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
+msgid "is empty"
+msgstr ""
+
 #. js-lingui-id: Hte7bc
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
 msgid "Is empty"
 msgstr "Là trống"
 
+#. js-lingui-id: 8+pwcF
+#: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
+msgid "is in future"
+msgstr ""
+
 #. js-lingui-id: glSyvW
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
 msgid "Is in future"
 msgstr "Là trong tương lai"
+
+#. js-lingui-id: ZP475r
+#: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
+msgid "is in past"
+msgstr ""
 
 #. js-lingui-id: F9Vw4E
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
@@ -17919,6 +18023,11 @@ msgstr "Là trong quá khứ"
 #: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterOperatorLabel.ts
 msgid "Is none of"
 msgstr "Không là giá trị nào trong số"
+
+#. js-lingui-id: kihN8/
+#: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
+msgid "is not"
+msgstr ""
 
 #. js-lingui-id: 5pz6vU
 #: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterOperatorLabel.ts
@@ -17976,10 +18085,20 @@ msgstr "không phải là một URL hợp lệ"
 msgid "is not a valid UUID"
 msgstr "không phải là một UUID hợp lệ"
 
+#. js-lingui-id: Y6yeW3
+#: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
+msgid "is not empty"
+msgstr ""
+
 #. js-lingui-id: ldI7NO
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
 msgid "Is not empty"
 msgstr "Không trống"
+
+#. js-lingui-id: fcAA4A
+#: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
+msgid "is not null"
+msgstr ""
 
 #. js-lingui-id: HQFVAU
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
@@ -17990,6 +18109,11 @@ msgstr "Không phải là null"
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
 msgid "Is relative"
 msgstr "Là tương đối"
+
+#. js-lingui-id: 7YHIRC
+#: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
+msgid "is today{timeZoneAbbreviationSuffix}"
+msgstr ""
 
 #. js-lingui-id: 8vhfz7
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
@@ -19399,6 +19523,7 @@ msgstr "Đang tải tiến độ của bạn"
 
 #. js-lingui-id: Z3FXyt
 #: src/modules/activities/timeline-activities/rows/calendar/components/EventCardCalendarEvent.tsx
+#: src/modules/activities/timeline-activities/rows/call/components/EventCardCall.tsx
 #: src/modules/activities/timeline-activities/rows/message/components/EventCardMessage.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
@@ -20441,6 +20566,11 @@ msgstr "Phút"
 #: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerCronForm.tsx
 msgid "Minutes between triggers"
 msgstr "Số phút giữa các kích hoạt"
+
+#. js-lingui-id: CegUTw
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgid "Missed call"
+msgstr ""
 
 #. js-lingui-id: 0z4Od/
 #: src/pages/settings/applications/components/SettingsClaimApplicationSection.tsx
@@ -21729,6 +21859,11 @@ msgstr "Không có nhà cung cấp AI nào được cấu hình trên phiên b�
 #: src/modules/settings/admin-panel/ai/components/SettingsAdminAI.tsx
 msgid "No AI usage data recorded yet."
 msgstr "Chưa có dữ liệu sử dụng AI nào được ghi nhận."
+
+#. js-lingui-id: 5P+oLK
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgid "No answer"
+msgstr ""
 
 #. js-lingui-id: 9mx36q
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentTable.tsx
@@ -23415,6 +23550,11 @@ msgstr "Một lần"
 msgid "One-to-one conversations between people"
 msgstr "Cuộc trò chuyện một-một giữa mọi người"
 
+#. js-lingui-id: FseQqG
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgid "Ongoing call"
+msgstr ""
+
 #. js-lingui-id: oXOSPE
 #: src/modules/ai-chat/composer/utils/getAiChatDraftIntroStatus.ts
 #: src/modules/ai-chat/threads/components/AiChatMemberPresence.tsx
@@ -23666,6 +23806,7 @@ msgid "Open in app"
 msgstr "Mở trong ứng dụng"
 
 #. js-lingui-id: D/Ckos
+#: src/modules/pane-page/components/SecondPaneHeaderButtons.tsx
 #: src/modules/side-panel/routing/hooks/useExpandRoutedSidePanelPage.ts
 msgid "Open in full page"
 msgstr "Mở ở trang đầy đủ"
@@ -24146,6 +24287,11 @@ msgstr "Kết quả"
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalOutcome.tsx
 msgid "Outcome unknown"
 msgstr "Không rõ kết quả"
+
+#. js-lingui-id: h32Vje
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgid "Outgoing call"
+msgstr ""
 
 #. js-lingui-id: gdC3cZ
 #: src/modules/settings/app-preferences/constants/BuiltInAccountApps.ts
@@ -26628,6 +26774,11 @@ msgstr "Xóa {0} mục menu điều hướng?"
 msgid "Remove {assistantName}"
 msgstr "Xóa {assistantName}"
 
+#. js-lingui-id: 5IZyR0
+#: src/modules/object-record/record-filter/components/RecordFilterChip.tsx
+msgid "Remove {fieldLabel} filter"
+msgstr ""
+
 #. js-lingui-id: 9iDzU8
 #: src/modules/chat/components/ChatAttachmentTile.tsx
 msgid "Remove {fileName}"
@@ -26638,6 +26789,16 @@ msgstr "Xóa {fileName}"
 #: src/modules/chat/components/ChatRecipientChip.tsx
 msgid "Remove {label}"
 msgstr "Xóa {label}"
+
+#. js-lingui-id: AIL7gQ
+#: src/modules/views/components/SoftDeleteFilterChip.tsx
+msgid "Remove {label} filter"
+msgstr ""
+
+#. js-lingui-id: b1C2gA
+#: src/modules/views/editable-chip/components/EditableSortChip.tsx
+msgid "Remove {label} sort"
+msgstr ""
 
 #. js-lingui-id: elnmVe
 #: src/modules/object-core/agents/components/CoreAgentTriggersSection.tsx
@@ -26668,6 +26829,11 @@ msgstr "Xóa quyền truy cập vào {objectLabel}"
 #: src/modules/object-core/agents/components/CoreAgentDataAccessSection.tsx
 msgid "Remove access to all records"
 msgstr "Xóa quyền truy cập vào tất cả bản ghi"
+
+#. js-lingui-id: +NKo8t
+#: src/modules/views/advanced-filter-chip/components/AdvancedFilterChip.tsx
+msgid "Remove advanced filter"
+msgstr ""
 
 #. js-lingui-id: VjbCv0
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectForm.tsx
@@ -33678,6 +33844,7 @@ msgstr "Kích hoạt hàm bằng yêu cầu HTTP trên máy chủ"
 #. js-lingui-id: c+xCSz
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownBooleanSelect.tsx
 #: src/modules/object-record/record-board/record-board-column/utils/getAggregateOperationShortLabel.ts
+#: src/modules/object-record/record-filter/hooks/useGetRecordFilterDisplayValue.ts
 #: src/modules/object-record/record-form/components/RecordFormBooleanFieldInput.tsx
 #: src/modules/page-layout/dashboard-filters/components/DashboardBooleanFilterChip.tsx
 #: src/modules/page-layout/dashboard-filters/components/DashboardBooleanFilterDropdownContent.tsx
@@ -35806,6 +35973,12 @@ msgstr "Trực quan hóa"
 msgid "Visualize data model"
 msgstr "Trực quan hóa mô hình dữ liệu"
 
+#. js-lingui-id: E2V6Vk
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgctxt "call kind"
+msgid "Voicemail"
+msgstr ""
+
 #. js-lingui-id: Ii6BOL
 #: src/modules/ai-chat/components/AiModelTierInformationButton.tsx
 msgid "Vs Balanced mode"
@@ -37222,6 +37395,11 @@ msgstr "Bạn không có quyền xem tiện ích này"
 #: src/modules/navigation/components/MainNavigationDrawerEmptyState.tsx
 msgid "You don't have access to anything in this tab."
 msgstr "Bạn không có quyền truy cập vào bất kỳ nội dung nào trong tab này."
+
+#. js-lingui-id: IO4sZZ
+#: src/modules/activities/timeline-activities/rows/call/components/EventCardCall.tsx
+msgid "You don't have access to this call"
+msgstr ""
 
 #. js-lingui-id: SDVtJI
 #: src/modules/object-record/record-index/components/RecordIndexEmptyStateNotShared.tsx

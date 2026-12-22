@@ -2,6 +2,7 @@ import { gql } from 'graphql-tag';
 import { buildBaseManifest } from 'test/integration/metadata/suites/application/utils/build-base-manifest.util';
 import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
 import { generateAppleAdminApplicationTokenPair } from 'test/integration/utils/generate-apple-admin-application-token-pair.util';
+import { generateApplicationTokenPair } from 'test/integration/utils/generate-application-token-pair.util';
 import { setupApplicationForSync } from 'test/integration/metadata/suites/application/utils/setup-application-for-sync.util';
 import { syncApplication } from 'test/integration/metadata/suites/application/utils/sync-application.util';
 import { findConnectionProvidersByApplication } from 'test/integration/metadata/suites/connection-provider/utils/find-connection-providers-by-application.util';
@@ -10,6 +11,7 @@ import { type Manifest } from 'twenty-shared/application';
 import { ConnectedAccountProvider } from 'twenty-shared/types';
 import { v4 as uuidv4 } from 'uuid';
 
+import { AUTH_PRINCIPAL_REFUSED_MESSAGE } from 'src/engine/guards/constants/auth-principal-refused-message.constant';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 
 const REPORT_AUTH_FAILURE_MUTATION = gql`
@@ -82,6 +84,7 @@ const findAuthFailure = async (
 
 describe('reportAppConnectionAuthFailure resolver (e2e)', () => {
   let owningApplicationToken: string;
+  let userBoundOwningApplicationToken: string;
   let adminUserWorkspaceId: string;
   let owningApplicationDbId: string;
   let owningProviderDbId: string;
@@ -190,12 +193,19 @@ describe('reportAppConnectionAuthFailure resolver (e2e)', () => {
 
     adminUserWorkspaceId = userWorkspace.id;
 
-    // Carries the admin's userWorkspaceId alongside the owning applicationId.
-    const tokenPair = await generateAppleAdminApplicationTokenPair({
+    const tokenPair = await generateApplicationTokenPair({
+      workspaceId: SEED_APPLE_WORKSPACE_ID,
       applicationId: owningApplicationDbId,
     });
 
     owningApplicationToken = tokenPair.applicationAccessToken.token;
+
+    const userBoundTokenPair = await generateAppleAdminApplicationTokenPair({
+      applicationId: owningApplicationDbId,
+    });
+
+    userBoundOwningApplicationToken =
+      userBoundTokenPair.applicationAccessToken.token;
   }, 180000);
 
   afterEach(async () => {
@@ -308,23 +318,27 @@ describe('reportAppConnectionAuthFailure resolver (e2e)', () => {
     });
   });
 
-  it("refuses another user's USER-scoped connection", async () => {
+  it('refuses a token bound to a user on a workspace-shared connection', async () => {
     const connectedAccountId = uuidv4();
 
     await insertAppConnection({
       id: connectedAccountId,
       applicationId: owningApplicationDbId,
       connectionProviderId: owningProviderDbId,
-      scope: 'USER',
-      userWorkspaceId: uuidv4(),
+      scope: 'WORKSPACE',
+      userWorkspaceId: adminUserWorkspaceId,
     });
 
     const response = await reportAuthFailure({
       id: connectedAccountId,
       reason: 'Should never be written',
+      token: userBoundOwningApplicationToken,
     });
 
-    expect(response.body.errors).toBeDefined();
+    expect(response.body.errors[0].extensions.code).toBe('FORBIDDEN');
+    expect(response.body.errors[0].message).toBe(
+      AUTH_PRINCIPAL_REFUSED_MESSAGE,
+    );
     expect(await findAuthFailure(connectedAccountId)).toEqual({
       authFailedAt: null,
       authFailedReason: null,

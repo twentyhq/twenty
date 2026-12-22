@@ -1,3 +1,4 @@
+import { useLingui } from '@lingui/react/macro';
 import { Temporal } from 'temporal-polyfill';
 
 import { useGetDateFilterDisplayValue } from '@/object-record/object-filter-dropdown/hooks/useGetDateFilterDisplayValue';
@@ -23,6 +24,7 @@ const activeDatePickerOperands = [
 ];
 
 export const useGetInitialFilterValue = () => {
+  const { t } = useLingui();
   const { userTimezone } = useUserTimezone();
   const { getDateFilterDisplayValue } = useGetDateFilterDisplayValue();
   const { getDateTimeFilterDisplayValue } = useGetDateTimeFilterDisplayValue();
@@ -99,7 +101,7 @@ export const useGetInitialFilterValue = () => {
       }
       case 'BOOLEAN': {
         if (newOperand === RecordFilterOperand.IS) {
-          return { value: 'false', displayValue: 'false' };
+          return { value: 'false', displayValue: t`False` };
         }
 
         break;

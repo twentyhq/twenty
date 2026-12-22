@@ -8,6 +8,7 @@ export const TINTED_ICON_TILE_PROP_DESCRIPTIONS = {
     'Theme palette name used to derive the tile background shade. Invalid names use the default theme color.',
   iconColor:
     'Theme palette name used to derive the icon shade. Defaults to backgroundColor.',
+  size: 'Tile size: md (16px) or lg (24px). The icon keeps its own size.',
   className: 'CSS class applied to the tile root.',
   style: 'Inline styles override tile geometry and palette defaults.',
   render:

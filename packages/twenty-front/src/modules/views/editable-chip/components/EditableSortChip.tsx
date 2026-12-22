@@ -6,14 +6,18 @@ import { useSortSubFieldChoicesForField } from '@/object-metadata/hooks/useSortS
 import { useRemoveRecordSort } from '@/object-record/record-sort/hooks/useRemoveRecordSort';
 import { useUpsertRecordSort } from '@/object-record/record-sort/hooks/useUpsertRecordSort';
 import { type RecordSort } from '@/object-record/record-sort/types/RecordSort';
+import { FilterChip } from 'twenty-ui/components/input';
 import { Dropdown } from 'twenty-ui/components/navigation';
 import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
 import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
-import { SortOrFilterChip } from '@/views/components/SortOrFilterChip';
 import { useLingui } from '@lingui/react/macro';
 import { isDefined } from 'twenty-shared/utils';
-import { IconArrowDown, IconArrowUp } from 'twenty-ui/icon';
+import { IconArrowDown, IconArrowUp, IconX } from 'twenty-ui/icon';
+import {
+  OverflowingTextTooltipModeProvider,
+  OverflowingTextWithTooltip,
+} from 'twenty-ui/primitives/typography';
 import { ViewSortDirection } from '~/generated-metadata/graphql';
 
 type EditableSortChipProps = {
@@ -68,38 +72,49 @@ export const EditableSortChip = ({ recordSort }: EditableSortChipProps) => {
     upsertRecordSort({ ...recordSort, subFieldName: value });
   };
 
-  const Icon =
-    recordSort.direction === ViewSortDirection.DESC
-      ? IconArrowDown
-      : IconArrowUp;
+  const isDescending = recordSort.direction === ViewSortDirection.DESC;
+  const directionLabel = isDescending ? t`Descending` : t`Ascending`;
+
+  const removeButton = (
+    <FilterChip.Action
+      aria-label={t`Remove ${label} sort`}
+      onClick={handleRemove}
+    >
+      <IconX />
+    </FilterChip.Action>
+  );
+
+  const propertyLabel = isDefined(subFieldChoices)
+    ? `${label} · ${subFieldChoices.selectedLabel}`
+    : label;
+
+  const property = (
+    <FilterChip.Property
+      aria-label={t`${propertyLabel}, ${directionLabel}`}
+      startIcon={isDescending ? <IconArrowDown /> : <IconArrowUp />}
+      onClick={isDefined(subFieldChoices) ? undefined : toggleDirection}
+    >
+      <OverflowingTextTooltipModeProvider mode="measure-on-open">
+        <OverflowingTextWithTooltip text={propertyLabel} tooltipPlace="top" />
+      </OverflowingTextTooltipModeProvider>
+    </FilterChip.Property>
+  );
 
   if (!isDefined(subFieldChoices)) {
     return (
-      <SortOrFilterChip
-        key={recordSort.fieldMetadataId}
-        testId={recordSort.fieldMetadataId}
-        labelValue={label}
-        Icon={Icon}
-        onRemove={handleRemove}
-        onClick={toggleDirection}
-        type="sort"
-      />
+      <FilterChip.Root aria-label={t`${label} sort`}>
+        {property}
+        {removeButton}
+      </FilterChip.Root>
     );
   }
 
   return (
     <DropdownRoot dropdownId={dropdownId} type="picker">
-      <Dropdown.Trigger render={<div />} nativeButton={false}>
-        <SortOrFilterChip
-          key={recordSort.fieldMetadataId}
-          testId={recordSort.fieldMetadataId}
-          labelValue={label}
-          labelSubField={subFieldChoices.selectedLabel}
-          Icon={Icon}
-          onRemove={handleRemove}
-          type="sort"
-        />
-      </Dropdown.Trigger>
+      <FilterChip.Root aria-label={t`${label} sort`}>
+        <Dropdown.Trigger render={property} />
+        {removeButton}
+      </FilterChip.Root>
       <DropdownContent sideOffset={8}>
         <Dropdown.Section>
           <Dropdown.OptionItem

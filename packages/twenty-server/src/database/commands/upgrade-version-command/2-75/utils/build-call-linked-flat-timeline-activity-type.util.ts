@@ -3,6 +3,7 @@ import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { v4 } from 'uuid';
 
 import { CALL_LINKED_TIMELINE_ACTIVITY_TYPE_UNIVERSAL_IDENTIFIER } from 'src/database/commands/upgrade-version-command/2-75/constants/call-linked-timeline-activity-type-universal-identifier.constant';
+import { CALL_TIMELINE_ACTIVITY_RENDERER_UNIVERSAL_IDENTIFIER } from 'src/database/commands/upgrade-version-command/2-75/constants/call-timeline-activity-renderer-universal-identifier.constant';
 import { type FlatTimelineActivityType } from 'src/engine/metadata-modules/flat-timeline-activity-type/types/flat-timeline-activity-type.type';
 
 export const buildCallLinkedFlatTimelineActivityType = ({
@@ -24,7 +25,8 @@ export const buildCallLinkedFlatTimelineActivityType = ({
   label: 'made or received a call',
   action: 'linked',
   icon: 'IconPhone',
-  frontComponentUniversalIdentifier: null,
+  frontComponentUniversalIdentifier:
+    CALL_TIMELINE_ACTIVITY_RENDERER_UNIVERSAL_IDENTIFIER,
   objectUniversalIdentifier: STANDARD_OBJECTS.call.universalIdentifier,
   targetRelationFieldUniversalIdentifier:
     STANDARD_OBJECTS.call.fields.callTargets.universalIdentifier,

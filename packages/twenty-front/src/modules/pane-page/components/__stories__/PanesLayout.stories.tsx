@@ -100,6 +100,10 @@ export const ResizesWithKeyboard: Story = {
     await userEvent.keyboard('{Home}');
     await expectFirstPaneWidth({ canvasElement, width: '320px' });
     await expect(jotaiStore.get(companiesListPaneWidthAtom)).toBe(320);
+
+    await userEvent.dblClick(resizeHandle);
+    await expectFirstPaneWidth({ canvasElement, width: '400px' });
+    await expect(jotaiStore.get(companiesListPaneWidthAtom)).toBeNull();
   },
 };
 

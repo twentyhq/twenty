@@ -97,7 +97,8 @@
       "ShouldExpandNodeInitiallyProps": "components/data-display/JsonTree/types/ShouldExpandNodeInitiallyProps",
       "StackIconProps": "components/data-display/StackIcon/types/StackIconProps",
       "TextLinkProps": "components/data-display/TextLink/types/TextLinkProps",
-      "TintedIconTileProps": "components/data-display/TintedIconTile/types/TintedIconTileProps"
+      "TintedIconTileProps": "components/data-display/TintedIconTile/types/TintedIconTileProps",
+      "TintedIconTileSize": "components/data-display/TintedIconTile/types/TintedIconTileSize"
     }
   },
   "components/feedback": {
@@ -369,6 +370,7 @@
       "IconCheckbox": "icon/components/TablerIcons",
       "IconChecks": "icon/components/TablerIcons",
       "IconChevronDown": "icon/components/TablerIcons",
+      "ExpansionChevron": "icon/components/ExpansionChevron",
       "IconChevronLeft": "icon/components/TablerIcons",
       "IconChevronRight": "icon/components/TablerIcons",
       "IconChevronRightPipe": "icon/components/TablerIcons",

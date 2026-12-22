@@ -11,6 +11,7 @@ export const TintedIconTile = ({
   icon,
   backgroundColor = DEFAULT_THEME_COLOR_FALLBACK,
   iconColor,
+  size = 'md',
   className,
   style,
   render,
@@ -25,6 +26,7 @@ export const TintedIconTile = ({
     ref,
     props: {
       ...props,
+      'data-size': size,
       className: clsx(styles.root, className),
       style: {
         backgroundColor: backgroundColorShades.backgroundColor,
