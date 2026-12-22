@@ -24271,12 +24271,12 @@ __metadata:
   languageName: node
   linkType: hard
 
-"cron-parser@npm:5.1.1":
-  version: 5.1.1
-  resolution: "cron-parser@npm:5.1.1"
+"cron-parser@npm:5.10.1":
+  version: 5.10.1
+  resolution: "cron-parser@npm:5.10.1"
   dependencies:
-    luxon: "npm:^3.6.1"
-  checksum: 10c0/6e0a62833111974884407eb9e2c57f4d6abdddf302f9e43097363c57a1e32bd950f17fb4f14d857ce44bf73a6e5822918c9e5951a4b274c2eb02d5ec03e34b15
+    luxon: "npm:^3.7.2"
+  checksum: 10c0/e5150167be9a5dddeaf2a8b27a52d6d449f3f2c99222cab1e4773973eb935117a9218ea050438b869183f00a7af6cdb2638f601172da57ba828ed1b5bc5165a5
   languageName: node
   linkType: hard
 
@@ -33080,14 +33080,14 @@ __metadata:
   languageName: node
   linkType: hard
 
-"luxon@npm:^3.2.1, luxon@npm:^3.6.1":
+"luxon@npm:^3.2.1":
   version: 3.6.1
   resolution: "luxon@npm:3.6.1"
   checksum: 10c0/906d57a9dc4d1de9383f2e9223e378c298607c1b4d17b6657b836a3cd120feb1c1de3b5d06d846a3417e1ca764de8476e8c23b3cd4083b5cdb870adcb06a99d5
   languageName: node
   linkType: hard
 
-"luxon@npm:~3.7.0":
+"luxon@npm:^3.7.2, luxon@npm:~3.7.0":
   version: 3.7.2
   resolution: "luxon@npm:3.7.2"
   checksum: 10c0/ed8f0f637826c08c343a29dd478b00628be93bba6f068417b1d8896b61cb61c6deacbe1df1e057dbd9298334044afa150f9aaabbeb3181418ac8520acfdc2ae2
@@ -43173,7 +43173,7 @@ __metadata:
     buffer: "npm:^6.0.3"
     clsx: "npm:^2.1.1"
     country-flag-icons: "npm:^1.5.11"
-    cron-parser: "npm:5.1.1"
+    cron-parser: "npm:5.10.1"
     date-fns: "npm:^4.4.0"
     date-fns-tz: "npm:^3.2.0"
     deep-equal: "npm:^2.2.2"
@@ -43453,7 +43453,7 @@ __metadata:
     class-validator: "npm:0.14.0"
     cloudflare: "npm:^4.5.0"
     connect-redis: "npm:^7.1.1"
-    cron-parser: "npm:5.1.1"
+    cron-parser: "npm:5.10.1"
     dataloader: "npm:2.2.2"
     date-fns: "npm:4.4.0"
     digest-fetch: "npm:^3.1.1"
@@ -43483,6 +43483,7 @@ __metadata:
     imapflow: "npm:2.0.2"
     ioredis: "npm:5.10.1"
     ioredis-mock: "npm:8.13.1"
+    ip-address: "npm:^10.1.1"
     jest: "npm:29.7.0"
     jsdom: "npm:^30.0.1"
     json-schema: "npm:0.4.0"

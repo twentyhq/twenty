@@ -2858,6 +2858,11 @@ msgstr "Adjon hozzá jogosultságot"
 msgid "Add Phone"
 msgstr "Telefonszám hozzáadása"
 
+#. js-lingui-id: LrQp6h
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
+msgid "Add price"
+msgstr "Ár hozzáadása"
+
 #. js-lingui-id: Cw27zP
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowEditActionClassify.tsx
 msgid "Add question"
@@ -4099,6 +4104,7 @@ msgstr "Borostyán"
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceCreditGrantsTable.tsx
 #: src/modules/settings/billing/utils/getUsageLimitAmountInput.ts
 #: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 msgid "Amount"
 msgstr "Összeg"
 
@@ -4531,6 +4537,11 @@ msgstr "Az alkalmazás sikeresen telepítve."
 #: src/modules/settings/event-logs/components/EventLogTableSelector.tsx
 msgid "Application Logs"
 msgstr "Alkalmazásnaplók"
+
+#. js-lingui-id: z7ZvZI
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Application pricing settings"
+msgstr "Alkalmazás árazási beállításai"
 
 #. js-lingui-id: Ko+Gd2
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationDetail.tsx
@@ -5685,6 +5696,11 @@ msgstr "Számlázza ki a munkaterületét {price} tagonkénti áron"
 #: src/modules/settings/billing/components/internal/SettingsBillingPlanComparisonTable.tsx
 msgid "Billed monthly"
 msgstr "Havonta számlázva"
+
+#. js-lingui-id: LvsN4a
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
+msgid "Billed per"
+msgstr "Számlázás alapja"
 
 #. js-lingui-id: R+w/Va
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingContent.tsx
@@ -8352,6 +8368,11 @@ msgstr "Csatlakoztassa saját {0}-fiókját ehhez a kiszolgálóhoz, hogy az az 
 msgid "Connected"
 msgstr "Csatlakoztatva"
 
+#. js-lingui-id: o+a0y2
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
+msgid "Connected account"
+msgstr "Csatlakoztatott fiók"
+
 #. js-lingui-id: YGP/lN
 #: src/modules/settings/profile/connected-apps/components/SettingsProfileConnectedAppsSection.tsx
 msgid "Connected apps"
@@ -9445,11 +9466,6 @@ msgstr "Munkaterület nézetek létrehozása, szerkesztése és törlése"
 #: src/pages/settings/applications/tabs/SettingsApplicationFrontComponentSettingsTab.tsx
 msgid "Created"
 msgstr "Létrehozva"
-
-#. js-lingui-id: 4fBuqE
-#: src/modules/object-record/record-show/components/RecordIdentifierBarCreatedAt.tsx
-msgid "Created {beautifiedCreatedAt}"
-msgstr ""
 
 #. js-lingui-id: 6vWyWm
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
@@ -13372,6 +13388,11 @@ msgstr "Hiba a szervezeti kulcs átvitelekor"
 #: src/modules/settings/applications/hooks/useUninstallApplication.ts
 msgid "Error uninstalling application."
 msgstr ""
+
+#. js-lingui-id: G+FtVP
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
+msgid "Error updating prices"
+msgstr "Hiba az árak frissítésekor"
 
 #. js-lingui-id: fQYyhK
 #: src/pages/settings/applications/tabs/SettingsApplicationRegistrationOAuthTab.tsx
@@ -17593,6 +17614,11 @@ msgstr "Az intervallumváltás törlésre került."
 msgid "Invalid 2FA information."
 msgstr "Érvénytelen 2FA információ."
 
+#. js-lingui-id: 5zbbOn
+#: src/modules/settings/applications/validation-schemas/applicationRegistrationPricingFormSchema.ts
+msgid "Invalid amount"
+msgstr "Érvénytelen összeg"
+
 #. js-lingui-id: 9TgH9p
 #: src/modules/settings/security/components/SettingsSecurityAuthBypassOptionsList.tsx
 msgid "Invalid auth bypass provider"
@@ -18277,6 +18303,7 @@ msgstr "Labor"
 #: src/modules/workflow/workflow-steps/workflow-actions/form-action/components/WorkflowFormFieldSettingsText.tsx
 #: src/pages/settings/admin-panel/SettingsAdminNewAiModel.tsx
 #: src/pages/settings/admin-panel/SettingsAdminNewAiProvider.tsx
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationCommandMenuItemSettingsTab.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationTimelineActivityTypeSettingsTab.tsx
 msgid "Label"
@@ -18288,6 +18315,7 @@ msgid "Label is not transliterable"
 msgstr "A címke nem írható át"
 
 #. js-lingui-id: w8Rv8T
+#: src/modules/settings/applications/validation-schemas/applicationRegistrationPricingFormSchema.ts
 #: src/modules/settings/mcp-servers/validation-schemas/mcpServerFormSchema.ts
 #: src/pages/settings/admin-panel/SettingsAdminNewAiModel.tsx
 #: src/pages/settings/admin-panel/SettingsAdminNewAiProvider.tsx
@@ -18814,6 +18842,11 @@ msgstr "Az alkotók megoszthatják privát workflow-jaikat más tagokkal."
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let dashboards have filters that viewers can change. Each filter applies to the widgets that use it."
 msgstr "Lehetővé teszi, hogy az irányítópultok olyan szűrőkkel rendelkezzenek, amelyeket a megtekintők módosíthatnak. Minden szűrő az azt használó widgetekre vonatkozik."
+
+#. js-lingui-id: o0fNx6
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Let developers set the prices of their applications in the registration settings instead of the manifest."
+msgstr "Engedélyezze a fejlesztőknek, hogy alkalmazásaik árait a regisztrációs beállításokban adják meg a manifest helyett."
 
 #. js-lingui-id: aTNzjg
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectOpenRecordInPicker.tsx
@@ -20074,6 +20107,7 @@ msgstr "Közepes méretű szakaszcím"
 #: src/modules/log-console/constants/LogConsolePageViewColumns.tsx
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 #: src/modules/log-console/constants/LogConsoleSources.tsx
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 msgid "Member"
 msgstr "Tag"
 
@@ -20601,6 +20635,11 @@ msgstr "Havi"
 #: src/modules/activities/calendar/components/CalendarEventComposerRecurrenceFields.tsx
 msgid "Monthly on day {startDayOfMonth}"
 msgstr "Havonta, {startDayOfMonth}. napon"
+
+#. js-lingui-id: x1QJS3
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
+msgid "Monthly prices for new installations. Existing installations keep the price they accepted."
+msgstr "Az új telepítések havi árai. A meglévő telepítések megtartják az általuk elfogadott árat."
 
 #. js-lingui-id: 2B6Rrd
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringBillingSection.tsx
@@ -24569,6 +24608,11 @@ msgstr "Időszakonként"
 msgid "per member"
 msgstr "tagoként"
 
+#. js-lingui-id: Ko6I56
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
+msgid "Per member"
+msgstr "Tagonként"
+
 #. js-lingui-id: JxgXH1
 #: src/modules/settings/billing/components/SettingsBillingApplicationsSection.tsx
 msgid "Per month"
@@ -25254,8 +25298,14 @@ msgstr "Előző érték:"
 msgid "Price"
 msgstr "Ár"
 
+#. js-lingui-id: BxXOEr
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
+msgid "Prices updated"
+msgstr "Árak frissítve"
+
 #. js-lingui-id: aHCEmh
 #: src/pages/settings/admin-panel/SettingsAdminNewAiModel.tsx
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 msgid "Pricing"
 msgstr "Árazás"
 
@@ -26741,6 +26791,11 @@ msgstr "Felülbírálás eltávolítása"
 msgid "Remove permission"
 msgstr "Jogosultság eltávolítása"
 
+#. js-lingui-id: OyIryn
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
+msgid "Remove price"
+msgstr "Ár eltávolítása"
+
 #. js-lingui-id: bKJVLZ
 #: src/pages/settings/admin-panel/SettingsAdminAiProviderDetail.tsx
 msgid "Remove provider"
@@ -27166,7 +27221,7 @@ msgstr "Oldalsó panel átméretezése"
 #. js-lingui-id: zFMPO0
 #: src/modules/pane-page/components/PanesLayout.tsx
 msgid "Resize split view"
-msgstr ""
+msgstr "Osztott nézet átméretezése"
 
 #. js-lingui-id: N0vrR6
 #: src/modules/settings/billing/components/internal/ResourceCreditPriceSelector.tsx
@@ -27807,6 +27862,7 @@ msgstr "Szombat"
 #: src/modules/side-panel/pages/record-update-form/components/SidePanelRecordUpdateFormPage.tsx
 #: src/modules/validation-rules/components/SettingsValidationRuleCreateForm.tsx
 #: src/modules/validation-rules/components/SettingsValidationRuleEditForm.tsx
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 #: src/pages/settings/data-model/new-field/SettingsObjectNewFieldConfigure.tsx
 msgid "Save"
 msgstr "Mentés"
@@ -32585,6 +32641,11 @@ msgstr "Ez a csevegés nem nyitható meg. Próbálja meg újra kiválasztani."
 msgid "This chat is no longer available."
 msgstr "Ez a csevegés már nem érhető el."
 
+#. js-lingui-id: BG+jMe
+#: src/pages/settings/applications/utils/getClaimErrorContent.ts
+msgid "This claim must finish in a browser signed in as the user who started it. Please start it again."
+msgstr "Ezt az igénylést abban a böngészőben kell befejezni, amelyben be van jelentkezve az azt elindító felhasználó. Kérjük, indítsa el újra."
+
 #. js-lingui-id: GsXQeq
 #: src/modules/side-panel/pages/edit-column/components/SidePanelEditColumnForm.tsx
 msgid "This column can show up to {QUERY_MAX_RECORDS_FROM_RELATION} records."
@@ -35701,6 +35762,7 @@ msgstr "Ibolya"
 #: src/modules/side-panel/hooks/useNavigationMenuItemVisibilitySidePanel.ts
 #: src/modules/side-panel/pages/page-layout/components/WidgetVisibilitySettingItem.tsx
 #: src/modules/side-panel/utils/getSidePanelSubPageTitle.ts
+#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerManual.tsx
 #: src/pages/settings/communications/SettingsWorkspaceNewUnsubscribeTopic.tsx
 #: src/pages/settings/communications/SettingsWorkspaceUnsubscribeTopicDetail.tsx
 msgid "Visibility"
@@ -36673,6 +36735,7 @@ msgstr "Munkaidő kezdete"
 #: src/pages/settings/ai/SettingsAiUsageUserDetail.tsx
 #: src/pages/settings/ai/SettingsToolDetail.tsx
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationInstalledWorkspaces.tsx
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 #: src/pages/settings/applications/SettingsApplicationCommandMenuItemDetail.tsx
 #: src/pages/settings/applications/SettingsApplicationConnectionDetail.tsx
 #: src/pages/settings/applications/SettingsApplicationConnectWithApiKey.tsx

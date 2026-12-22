@@ -36,7 +36,10 @@ export class GmailGetMessageListService {
       'provider' | 'id' | 'handle'
     >,
     messageFolders: Pick<MessageFolderEntity, 'externalId' | 'isSynced'>[],
-    messageChannel: Pick<MessageChannelEntity, 'messageFolderImportPolicy'>,
+    messageChannel: Pick<
+      MessageChannelEntity,
+      'messageFolderImportPolicy' | 'excludeGroupEmails'
+    >,
   ): Promise<GetMessageListsResponse> {
     const oAuth2Client = await this.googleOAuth2ClientProvider.getClient(
       connectedAccount.id,
@@ -64,6 +67,7 @@ export class GmailGetMessageListService {
     const listQueries = computeGmailFullSyncListQueries({
       messageFolders,
       messageFolderImportPolicy: messageChannel.messageFolderImportPolicy,
+      excludeGroupEmails: messageChannel.excludeGroupEmails,
     });
 
     const messageExternalIds = new Set<string>();
@@ -166,7 +170,9 @@ export class GmailGetMessageListService {
     messageChannel,
     connectedAccount,
     messageFolders,
-  }: GetMessageListsArgs): Promise<GetMessageListsResponse> {
+  }: GetMessageListsArgs & {
+    messageChannel: Pick<MessageChannelEntity, 'excludeGroupEmails'>;
+  }): Promise<GetMessageListsResponse> {
     if (
       messageChannel.messageFolderImportPolicy ===
       MessageFolderImportPolicy.SELECTED_FOLDERS

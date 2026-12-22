@@ -72,6 +72,18 @@ const findInstalledApplication = async (): Promise<{
   return application;
 };
 
+const findRegistrationBillingPrices = async (): Promise<
+  ApplicationBillingPrice[] | null
+> => {
+  const [registration] = await globalThis.testDataSource.query(
+    `SELECT "billingPrices" FROM core."applicationRegistration"
+     WHERE "universalIdentifier" = $1 AND "deletedAt" IS NULL`,
+    [APP_UNIVERSAL_IDENTIFIER],
+  );
+
+  return registration.billingPrices;
+};
+
 describe('Application accepted billing prices', () => {
   beforeAll(() => {
     jest.useRealTimers();
@@ -96,6 +108,7 @@ describe('Application accepted billing prices', () => {
       declaredPrices: [TEN_DOLLARS_PRICE],
       acceptedBillingPrices: [TEN_DOLLARS_PRICE],
     });
+    expect(await findRegistrationBillingPrices()).toEqual([TEN_DOLLARS_PRICE]);
   });
 
   it('keeps the accepted prices when an upgrade changes the amount and the unit', async () => {
@@ -112,6 +125,9 @@ describe('Application accepted billing prices', () => {
       declaredPrices: [TWENTY_DOLLARS_PER_MEMBER_PRICE],
       acceptedBillingPrices: [TEN_DOLLARS_PRICE],
     });
+    expect(await findRegistrationBillingPrices()).toEqual([
+      TWENTY_DOLLARS_PER_MEMBER_PRICE,
+    ]);
   });
 
   it('rejects an upload declaring an invalid price and keeps the accepted prices', async () => {
@@ -126,6 +142,9 @@ describe('Application accepted billing prices', () => {
       declaredPrices: [TWENTY_DOLLARS_PER_MEMBER_PRICE],
       acceptedBillingPrices: [TEN_DOLLARS_PRICE],
     });
+    expect(await findRegistrationBillingPrices()).toEqual([
+      TWENTY_DOLLARS_PER_MEMBER_PRICE,
+    ]);
 
     await uploadVersion({
       version: '3.0.1',

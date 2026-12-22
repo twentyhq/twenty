@@ -12,7 +12,7 @@ import {
 import { type GraphQLResolveInfo } from 'graphql';
 import GraphQLUpload from 'graphql-upload/GraphQLUpload.mjs';
 import { PermissionFlagType } from 'twenty-shared/constants';
-import { FileFolder } from 'twenty-shared/types';
+import { FeatureFlagKey, FileFolder } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type IDataloaders } from 'src/engine/dataloaders/dataloader.interface';
@@ -40,7 +40,10 @@ import { CreateApplicationRegistrationDTO } from 'src/engine/core-modules/applic
 import { CreateApplicationRegistrationInput } from 'src/engine/core-modules/application/application-registration/dtos/create-application-registration.input';
 import { RotateClientSecretDTO } from 'src/engine/core-modules/application/application-registration/dtos/rotate-client-secret.dto';
 import { TransferApplicationRegistrationOwnershipInput } from 'src/engine/core-modules/application/application-registration/dtos/transfer-application-registration-ownership.input';
+import { UpdateApplicationRegistrationBillingInput } from 'src/engine/core-modules/application/application-registration/dtos/update-application-registration-billing.input';
 import { UpdateApplicationRegistrationInput } from 'src/engine/core-modules/application/application-registration/dtos/update-application-registration.input';
+import { ApplicationBillingPriceDTO } from 'src/engine/core-modules/application/dtos/application-billing-price.dto';
+import { toApplicationBillingPriceDto } from 'src/engine/core-modules/application/utils/to-application-billing-price-dto.util';
 import { ApplicationRegistrationSourceType } from 'src/engine/core-modules/application/application-registration/enums/application-registration-source-type.enum';
 import { AuthGraphqlApiExceptionFilter } from 'src/engine/core-modules/auth/filters/auth-graphql-api-exception.filter';
 import { FileUploadGraphqlApiExceptionFilter } from 'src/engine/core-modules/file/file-upload/filters/file-upload-graphql-api-exception.filter';
@@ -101,6 +104,13 @@ const APPLICATION_REGISTRATION_WRITE_ACCESS_POLICY: AccessPolicy = {
   requiredPermissionFlags: [PermissionFlagType.API_KEYS_AND_WEBHOOKS],
 };
 
+const APPLICATION_REGISTRATION_BILLING_WRITE_ACCESS_POLICY: AccessPolicy = {
+  ...APPLICATION_REGISTRATION_WRITE_ACCESS_POLICY,
+  requiredFeatureFlags: [
+    FeatureFlagKey.IS_APPLICATION_REGISTRATION_PRICING_ENABLED,
+  ],
+};
+
 const APPLICATION_TARBALL_UPLOAD_ACCESS_POLICY: AccessPolicy = {
   authPrincipals: {
     userSession: {
@@ -127,6 +137,21 @@ const APPLICATION_REGISTRATION_CLAIM_ACCESS_POLICY: AccessPolicy = {
     apiKey: true,
     oauthClient: true,
     application: true,
+  },
+  requiredPermissionFlags: [PermissionFlagType.APPLICATIONS],
+};
+
+const APPLICATION_REGISTRATION_GITHUB_CLAIM_ACCESS_POLICY: AccessPolicy = {
+  authPrincipals: {
+    userSession: {
+      standard: true,
+      impersonated: true,
+      playground: true,
+      workspaceAgnostic: false,
+    },
+    apiKey: false,
+    oauthClient: { withUser: true, withoutUser: false },
+    application: { withUser: true, withoutUser: false },
   },
   requiredPermissionFlags: [PermissionFlagType.APPLICATIONS],
 };
@@ -295,6 +320,26 @@ export class ApplicationRegistrationResolver {
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
   ): Promise<ApplicationRegistrationEntity> {
     return this.applicationRegistrationService.update(input, workspaceId);
+  }
+
+  @UseGuards(
+    AccessPolicyGuard(APPLICATION_REGISTRATION_BILLING_WRITE_ACCESS_POLICY),
+    ApplicationTargetGuard,
+  )
+  @Mutation(() => ApplicationRegistrationEntity)
+  async updateApplicationRegistrationBilling(
+    @ApplicationTargetArg<UpdateApplicationRegistrationBillingInput>('input', {
+      kind: 'applicationRegistrationId',
+      idKey: 'id',
+      requireApplicationRegistrationOwnership: true,
+    })
+    input: UpdateApplicationRegistrationBillingInput,
+    @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
+  ): Promise<ApplicationRegistrationEntity> {
+    return this.applicationRegistrationService.updateBilling({
+      input,
+      ownerWorkspaceId: workspaceId,
+    });
   }
 
   @UseGuards(
@@ -507,7 +552,7 @@ export class ApplicationRegistrationResolver {
   }
 
   @UseGuards(
-    AccessPolicyGuard(APPLICATION_REGISTRATION_CLAIM_ACCESS_POLICY),
+    AccessPolicyGuard(APPLICATION_REGISTRATION_GITHUB_CLAIM_ACCESS_POLICY),
     ApplicationTargetGuard,
   )
   @Query(() => String)
@@ -519,13 +564,13 @@ export class ApplicationRegistrationResolver {
     })
     { applicationRegistrationId }: ApplicationRegistrationClaimInput,
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
-    @AuthUser({ allowUndefined: true }) user: UserEntity | undefined,
+    @AuthUser() { id: userId }: UserEntity,
   ): Promise<string> {
     return this.applicationRegistrationClaimService.buildGithubAuthorizationUrl(
       {
         applicationRegistrationId,
         workspaceId,
-        userId: user?.id ?? null,
+        userId,
       },
     );
   }
@@ -576,6 +621,14 @@ export class ApplicationRegistrationResolver {
     return this.applicationRegistrationAssetUrlService.buildLogoUrl(
       registration,
     );
+  }
+
+  @ResolveField(() => [ApplicationBillingPriceDTO])
+  @UseGuards(NoPermissionGuard)
+  billingPrices(
+    @Parent() registration: ApplicationRegistrationEntity,
+  ): ApplicationBillingPriceDTO[] {
+    return (registration.billingPrices ?? []).map(toApplicationBillingPriceDto);
   }
 
   @ResolveField(() => [String])

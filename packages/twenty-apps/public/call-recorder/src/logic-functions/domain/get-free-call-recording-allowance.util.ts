@@ -1,9 +1,8 @@
-import { isNull } from '@sniptt/guards';
+import { isNull, isUndefined } from '@sniptt/guards';
 import { type BillingSubscriptionSummary } from 'twenty-sdk/billing';
 
 import { FREE_CALL_RECORDING_MINUTES_KEY_PREFIX } from 'src/logic-functions/constants/free-call-recording-minutes-key-prefix';
-import { FREE_CALL_RECORDING_MINUTES_PER_SEAT } from 'src/logic-functions/constants/free-call-recording-minutes-per-seat';
-import { FREE_CALL_RECORDING_PLAN_KEY } from 'src/logic-functions/constants/free-call-recording-plan-key';
+import { FREE_CALL_RECORDING_MINUTES_PER_SEAT_BY_PLAN_KEY } from 'src/logic-functions/constants/free-call-recording-minutes-per-seat-by-plan-key';
 import { FREE_CALL_RECORDING_TRIAL_MINUTES } from 'src/logic-functions/constants/free-call-recording-trial-minutes';
 import { type FreeCallRecordingAllowance } from 'src/logic-functions/types/free-call-recording-allowance.type';
 
@@ -29,10 +28,11 @@ export const getFreeCallRecordingAllowance = ({
     };
   }
 
-  if (
-    subscription.planKey !== FREE_CALL_RECORDING_PLAN_KEY ||
-    subscription.seats <= 0
-  ) {
+  const freeMinutesPerSeat = isNull(subscription.planKey)
+    ? undefined
+    : FREE_CALL_RECORDING_MINUTES_PER_SEAT_BY_PLAN_KEY[subscription.planKey];
+
+  if (isUndefined(freeMinutesPerSeat) || subscription.seats <= 0) {
     return undefined;
   }
 
@@ -44,7 +44,7 @@ export const getFreeCallRecordingAllowance = ({
   );
 
   return {
-    freeMinutes: FREE_CALL_RECORDING_MINUTES_PER_SEAT * subscription.seats,
+    freeMinutes: freeMinutesPerSeat * subscription.seats,
     usedMinutesKey: `${FREE_CALL_RECORDING_MINUTES_KEY_PREFIX}:${monthStart.toISOString().slice(0, 7)}`,
     resetsAt: nextMonthStart.toISOString(),
   };
