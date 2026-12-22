@@ -1,10 +1,5 @@
 import { useStore } from 'jotai';
-import {
-  createPath,
-  resolvePath,
-  useLocation,
-  useNavigate,
-} from 'react-router-dom';
+import { createPath, useLocation, useNavigate } from 'react-router-dom';
 import { InboxThreadConversationType } from 'twenty-shared/ai';
 import { OpenRecordIn, StandardObjectNameSingular } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
@@ -14,10 +9,9 @@ import { AI_CHAT_NEW_THREAD_PATH_SEGMENT } from '@/ai-chat/constants/AiChatNewTh
 import { useAiChatThreadClick } from '@/ai-chat/threads/hooks/useAiChatThreadClick';
 import { type AiChatThreadRecord } from '@/ai-chat/threads/types/AiChatThreadRecord';
 import { useWorkspaceRouteObjects } from '@/app/routing/components/WorkspaceRouteObjectsProvider';
-import { buildSplitViewPathFromPaneLocations } from '@/app/routing/split-view/utils/buildSplitViewPathFromPaneLocations';
+import { getDirectMessagePath } from '@/inbox/utils/getDirectMessagePath';
 import { useResolveOpenRecordIn } from '@/object-record/record-index/hooks/useResolveOpenRecordIn';
 import { getRecordShowPagePath } from '@/object-record/record-index/utils/getRecordShowPagePath';
-import { getPaneLocation } from '@/pane-page/utils/getPaneLocation';
 import { useOpenRecordInSidePanel } from '@/side-panel/hooks/useOpenRecordInSidePanel';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
@@ -49,24 +43,14 @@ export const useInboxThreadClick = (
       return;
     }
 
-    const recordPath = getRecordShowPagePath({ objectNameSingular, recordId });
-    const firstPaneLocation = getPaneLocation({
-      location,
-      panePosition: 'first',
-    });
-    const splitViewPath =
-      openRecordIn === OpenRecordIn.SPLIT_VIEW &&
-      firstPaneLocation.pathname !== recordPath
-        ? buildSplitViewPathFromPaneLocations({
-            routeObjects,
-            firstPaneLocation,
-            secondPaneLocation: resolvePath(recordPath),
-          })
-        : null;
-
     void closeSidePanelMenu();
 
-    const destination = splitViewPath ?? recordPath;
+    const destination = getDirectMessagePath({
+      recordPath: getRecordShowPagePath({ objectNameSingular, recordId }),
+      openRecordIn,
+      location,
+      routeObjects,
+    });
     const returnLocation = createPath(location);
 
     if (destination === returnLocation) {
