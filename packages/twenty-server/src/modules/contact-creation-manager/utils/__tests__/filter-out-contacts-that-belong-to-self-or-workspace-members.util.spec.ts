@@ -53,4 +53,20 @@ describe('filterOutContactsThatBelongToSelfOrWorkspaceMembers', () => {
 
     expect(result).toEqual([contact('alice@acme.com')]);
   });
+
+  it('drops addresses and aliases that teammates connected', () => {
+    const result = filterOutContactsThatBelongToSelfOrWorkspaceMembers(
+      [
+        contact('Teammate@side.com'),
+        contact('alias@side.com'),
+        contact('bob@other.com'),
+      ],
+      account('me@acme.com'),
+      [],
+      false,
+      [account('teammate@side.com', ['Alias@side.com'])],
+    );
+
+    expect(result).toEqual([contact('bob@other.com')]);
+  });
 });

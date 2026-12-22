@@ -152,6 +152,7 @@ export class CalendarEventParticipantService {
         }
 
         await this.matchParticipantService.matchParticipants({
+          workspaceId,
           participants: savedParticipants,
           sourceRecordIds: calendarEventIds,
           objectMetadataName: 'calendarEventParticipant',

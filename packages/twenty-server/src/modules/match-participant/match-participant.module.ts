@@ -1,17 +1,19 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
+import { ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
 import { MessageChannelEntity } from 'src/engine/metadata-modules/message-channel/entities/message-channel.entity';
 import { ReconcilePersonCompanyTargetsJob } from 'src/modules/match-participant/jobs/reconcile-person-company-targets.job';
 import { ParticipantTargetPersonListener } from 'src/modules/match-participant/listeners/participant-target-person.listener';
 import { MatchParticipantService } from 'src/modules/match-participant/match-participant.service';
 import { PersonHandleFieldService } from 'src/modules/match-participant/person-handle-field/person-handle-field.service';
 import { ParticipantTargetReconciliationService } from 'src/modules/match-participant/participant-target-reconciliation.service';
+import { WorkspaceMemberHandleService } from 'src/modules/match-participant/workspace-member-handle/workspace-member-handle.service';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([MessageChannelEntity]),
+    TypeOrmModule.forFeature([ConnectedAccountEntity, MessageChannelEntity]),
     WorkspaceCacheModule,
   ],
   providers: [
@@ -20,11 +22,13 @@ import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache
     PersonHandleFieldService,
     ReconcilePersonCompanyTargetsJob,
     ParticipantTargetPersonListener,
+    WorkspaceMemberHandleService,
   ],
   exports: [
     MatchParticipantService,
     ParticipantTargetReconciliationService,
     PersonHandleFieldService,
+    WorkspaceMemberHandleService,
   ],
 })
 export class MatchParticipantModule {}

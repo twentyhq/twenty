@@ -4,10 +4,15 @@ import { GOOGLE_ALIAS_DISPLAY_NAME } from 'test/integration/google/mocks/google-
 import { GOOGLE_OAUTH_SCOPES } from 'test/integration/google/mocks/google-oauth-scopes.constant';
 import { type MswHandler } from 'test/integration/utils/http-mock.util';
 
-export const googleIdentityHandlers = (
-  handle: string,
-  aliases: string[] = [],
-): MswHandler[] => [
+export const googleIdentityHandlers = ({
+  handle,
+  aliases = [],
+  pendingAliases = [],
+}: {
+  handle: string;
+  aliases?: string[];
+  pendingAliases?: string[];
+}): MswHandler[] => [
   http.get('https://www.googleapis.com/oauth2/v3/userinfo', () =>
     HttpResponse.json({
       sub: `google-user-id-${handle}`,
@@ -39,6 +44,13 @@ export const googleIdentityHandlers = (
           sendAsEmail: alias,
           displayName: GOOGLE_ALIAS_DISPLAY_NAME,
           isPrimary: false,
+          verificationStatus: 'accepted',
+        })),
+        ...pendingAliases.map((alias) => ({
+          sendAsEmail: alias,
+          displayName: GOOGLE_ALIAS_DISPLAY_NAME,
+          isPrimary: false,
+          verificationStatus: 'pending',
         })),
       ],
     }),

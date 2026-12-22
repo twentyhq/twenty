@@ -5,10 +5,13 @@ import { ConnectedAccountProvider } from 'twenty-shared/types';
 import { assertUnreachable, isDefined } from 'twenty-shared/utils';
 import { Repository } from 'typeorm';
 
+import { CONNECTED_ACCOUNT_HANDLES_ADDED_EVENT } from 'src/engine/metadata-modules/connected-account/constants/connected-account-handles-added.constant';
 import { ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
+import { type ConnectedAccountHandlesAddedEvent } from 'src/engine/metadata-modules/connected-account/types/connected-account-handles-added.type';
 import { MessageChannelEntity } from 'src/engine/metadata-modules/message-channel/entities/message-channel.entity';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
+import { WorkspaceEventEmitter } from 'src/engine/workspace-event-emitter/workspace-event-emitter';
 import { GoogleEmailAliasManagerService } from 'src/modules/connected-account/email-alias-manager/drivers/google/services/google-email-alias-manager.service';
 import { MicrosoftEmailAliasManagerService } from 'src/modules/connected-account/email-alias-manager/drivers/microsoft/services/microsoft-email-alias-manager.service';
 
@@ -18,6 +21,7 @@ export class EmailAliasManagerService {
     private readonly googleEmailAliasManagerService: GoogleEmailAliasManagerService,
     private readonly microsoftEmailAliasManagerService: MicrosoftEmailAliasManagerService,
     private readonly workspaceOrmManager: WorkspaceOrmManager,
+    private readonly workspaceEventEmitter: WorkspaceEventEmitter,
     @InjectRepository(ConnectedAccountEntity)
     private readonly connectedAccountRepository: Repository<ConnectedAccountEntity>,
     @InjectRepository(MessageChannelEntity)
@@ -49,6 +53,23 @@ export class EmailAliasManagerService {
         },
       );
     }, authContext);
+
+    const hasNewAlias = handleAliases.some(
+      (alias) => !connectedAccount.handleAliases?.includes(alias),
+    );
+
+    if (hasNewAlias) {
+      this.workspaceEventEmitter.emitCustomBatchEvent<ConnectedAccountHandlesAddedEvent>(
+        CONNECTED_ACCOUNT_HANDLES_ADDED_EVENT,
+        [
+          {
+            connectedAccountId: connectedAccount.id,
+            userWorkspaceId: connectedAccount.userWorkspaceId,
+          },
+        ],
+        workspaceId,
+      );
+    }
 
     return handleAliases;
   }

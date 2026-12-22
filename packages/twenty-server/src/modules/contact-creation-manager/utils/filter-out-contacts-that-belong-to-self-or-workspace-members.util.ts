@@ -3,6 +3,8 @@ import { isDefined, isWorkDomain } from 'twenty-shared/utils';
 import { type ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
 import { type Contact } from 'src/modules/contact-creation-manager/types/contact.type';
 import { getDomainNameFromHandle } from 'src/modules/contact-creation-manager/utils/get-domain-name-from-handle.util';
+import { type ConnectedAccountHandles } from 'src/modules/match-participant/workspace-member-handle/types/connected-account-handles.type';
+import { getConnectedAccountHandles } from 'src/modules/match-participant/workspace-member-handle/utils/get-connected-account-handles.util';
 import { type WorkspaceMemberWorkspaceEntity } from 'src/modules/workspace-member/standard-objects/workspace-member.workspace-entity';
 
 export function filterOutContactsThatBelongToSelfOrWorkspaceMembers(
@@ -10,6 +12,10 @@ export function filterOutContactsThatBelongToSelfOrWorkspaceMembers(
   connectedAccount: ConnectedAccountEntity,
   workspaceMembers: WorkspaceMemberWorkspaceEntity[],
   isInternalMessagesImportEnabled: boolean = false,
+  workspaceConnectedAccounts: Pick<
+    ConnectedAccountHandles,
+    'handle' | 'handleAliases'
+  >[] = [],
 ): Contact[] {
   if (!isDefined(connectedAccount.handle)) {
     throw new Error('Connected account handle is missing');
@@ -18,12 +24,11 @@ export function filterOutContactsThatBelongToSelfOrWorkspaceMembers(
     connectedAccount.handle,
   ).toLowerCase();
 
-  const allHandles = [
-    connectedAccount.handle.toLowerCase(),
-    ...(connectedAccount.handleAliases || []).map((handle) =>
-      handle.toLowerCase(),
+  const connectedHandles = new Set(
+    [connectedAccount, ...workspaceConnectedAccounts].flatMap(
+      getConnectedAccountHandles,
     ),
-  ];
+  );
 
   const workspaceMembersMap = workspaceMembers.reduce(
     (map, workspaceMember) => {
@@ -45,6 +50,6 @@ export function filterOutContactsThatBelongToSelfOrWorkspaceMembers(
         !isWorkDomain(selfDomainName) ||
         isInternalMessagesImportEnabled) &&
       !workspaceMembersMap.get(contact.handle.toLowerCase()) &&
-      !allHandles.includes(contact.handle.toLowerCase()),
+      !connectedHandles.has(contact.handle.toLowerCase()),
   );
 }

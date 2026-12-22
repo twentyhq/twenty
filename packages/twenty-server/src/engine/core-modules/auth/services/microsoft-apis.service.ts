@@ -30,10 +30,13 @@ import { MessageQueueService } from 'src/engine/core-modules/message-queue/servi
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
 import { CalendarChannelEntity } from 'src/engine/metadata-modules/calendar-channel/entities/calendar-channel.entity';
+import { CONNECTED_ACCOUNT_HANDLES_ADDED_EVENT } from 'src/engine/metadata-modules/connected-account/constants/connected-account-handles-added.constant';
 import { ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
+import { type ConnectedAccountHandlesAddedEvent } from 'src/engine/metadata-modules/connected-account/types/connected-account-handles-added.type';
 import { MessageChannelEntity } from 'src/engine/metadata-modules/message-channel/entities/message-channel.entity';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
+import { WorkspaceEventEmitter } from 'src/engine/workspace-event-emitter/workspace-event-emitter';
 import {
   CalendarEventListFetchJob,
   type CalendarEventListFetchJobData,
@@ -78,6 +81,7 @@ export class MicrosoftAPIsService {
     private readonly twentyConfigService: TwentyConfigService,
     private readonly syncMessageFoldersService: SyncMessageFoldersService,
     private readonly emailAliasManagerService: EmailAliasManagerService,
+    private readonly workspaceEventEmitter: WorkspaceEventEmitter,
     private readonly onboardingRecentMessagesImportService: OnboardingRecentMessagesImportService,
     @InjectRepository(ConnectedAccountEntity)
     private readonly connectedAccountRepository: Repository<ConnectedAccountEntity>,
@@ -253,6 +257,17 @@ export class MicrosoftAPIsService {
               );
           }
         },
+      );
+
+      this.workspaceEventEmitter.emitCustomBatchEvent<ConnectedAccountHandlesAddedEvent>(
+        CONNECTED_ACCOUNT_HANDLES_ADDED_EVENT,
+        [
+          {
+            connectedAccountId: newOrExistingConnectedAccountId,
+            userWorkspaceId,
+          },
+        ],
+        workspaceId,
       );
 
       await this.channelVisibilityRuleSyncSchedulerService.scheduleSync(

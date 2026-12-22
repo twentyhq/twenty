@@ -19,6 +19,7 @@ import { type PersonHandleField } from 'src/modules/match-participant/person-han
 import { addPersonHandleFiltersToQueryBuilder } from 'src/modules/match-participant/person-handle-field/utils/add-person-handle-filters-to-query-builder.util';
 import { findPersonByCanonicalHandle } from 'src/modules/match-participant/person-handle-field/utils/find-person-by-canonical-handle.util';
 import { findPersonByPrimaryOrAdditionalEmail } from 'src/modules/match-participant/utils/find-person-by-primary-or-additional-email';
+import { WorkspaceMemberHandleService } from 'src/modules/match-participant/workspace-member-handle/workspace-member-handle.service';
 import { type MessageChannelMessageAssociationWorkspaceEntity } from 'src/modules/messaging/common/standard-objects/message-channel-message-association.workspace-entity';
 import { type MessageParticipantWorkspaceEntity } from 'src/modules/messaging/common/standard-objects/message-participant.workspace-entity';
 import { type PersonWorkspaceEntity } from 'src/modules/person/standard-objects/person.workspace-entity';
@@ -66,6 +67,7 @@ export type MatchParticipantsArgs<
         'id' | 'handle' | 'workspaceMemberId' | 'personId' | 'messageId'
       >,
 > = {
+  workspaceId: string;
   participants: ParticipantWorkspaceEntity[];
   sourceRecordIds: string[];
   objectMetadataName: ObjectMetadataName;
@@ -90,6 +92,7 @@ export class MatchParticipantService<
     private readonly participantTargetReconciliationService: ParticipantTargetReconciliationService,
     @InjectRepository(MessageChannelEntity)
     private readonly messageChannelRepository: Repository<MessageChannelEntity>,
+    private readonly workspaceMemberHandleService: WorkspaceMemberHandleService,
   ) {}
 
   private getParticipantRepository({
@@ -107,6 +110,7 @@ export class MatchParticipantService<
   }
 
   public async matchParticipants({
+    workspaceId,
     participants,
     sourceRecordIds,
     objectMetadataName,
@@ -177,6 +181,12 @@ export class MatchParticipantService<
         matchWith === 'workspaceMemberOnly') &&
       !isDefined(personHandleField);
 
+    const workspaceMemberIdByConnectedHandle = shouldMatchWithWorkspaceMember
+      ? await this.workspaceMemberHandleService.findWorkspaceMemberIdByConnectedHandle(
+          workspaceId,
+        )
+      : new Map<string, string>();
+
     const chunkSize = 200;
     const chunkedParticipants = chunk(
       [...participants].sort((first, second) =>
@@ -228,9 +238,10 @@ export class MatchParticipantService<
 
           const lowercasedHandle = participant.handle.toLowerCase();
 
-          const matchedWorkspaceMemberId = workspaceMembers.find(
-            ({ userEmail }) => userEmail?.toLowerCase() === lowercasedHandle,
-          )?.id;
+          const matchedWorkspaceMemberId =
+            workspaceMembers.find(
+              ({ userEmail }) => userEmail?.toLowerCase() === lowercasedHandle,
+            )?.id ?? workspaceMemberIdByConnectedHandle.get(lowercasedHandle);
 
           const newParticipant = {
             ...participant,
@@ -323,9 +334,23 @@ export class MatchParticipantService<
           )
           .find({ where: { id: In(participantMatching.workspaceMemberIds) } });
 
-        const handles = workspaceMembers
-          .map(({ userEmail }) => userEmail?.toLowerCase())
-          .filter(isDefined);
+        const workspaceMemberIdByConnectedHandle =
+          await this.workspaceMemberHandleService.findWorkspaceMemberIdByConnectedHandle(
+            workspaceId,
+          );
+
+        const handles = [
+          ...workspaceMembers
+            .map(({ userEmail }) => userEmail?.toLowerCase())
+            .filter(isDefined),
+          ...[...workspaceMemberIdByConnectedHandle]
+            .filter(([, workspaceMemberId]) =>
+              participantMatching.workspaceMemberIds.includes(
+                workspaceMemberId,
+              ),
+            )
+            .map(([handle]) => handle),
+        ];
 
         if (!isNonEmptyArray(handles)) {
           return;
@@ -345,6 +370,7 @@ export class MatchParticipantService<
         });
 
         await this.matchParticipants({
+          workspaceId,
           matchWith: 'workspaceMemberOnly',
           participants: participantsToLink,
           sourceRecordIds: this.getSourceRecordIds(participantsToLink),
@@ -405,6 +431,7 @@ export class MatchParticipantService<
         );
 
         await this.matchParticipants({
+          workspaceId,
           matchWith: 'personOnly',
           participants: participantsToRematch,
           sourceRecordIds: this.getSourceRecordIds(participantsToRematch),
@@ -457,6 +484,7 @@ export class MatchParticipantService<
         });
 
         await this.matchParticipants({
+          workspaceId,
           matchWith: 'personOnly',
           participants: participantsToRematch,
           sourceRecordIds: this.getSourceRecordIds(participantsToRematch),

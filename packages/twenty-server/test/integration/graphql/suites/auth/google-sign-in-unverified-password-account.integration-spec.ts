@@ -75,7 +75,10 @@ const expectPasswordClearedAndSessionsRevoked = async () => {
 };
 
 describe('Google sign-in onto an unverified password account', () => {
-  setupHttpMock(...googleTokenHandlers(), ...googleIdentityHandlers(EMAIL));
+  setupHttpMock(
+    ...googleTokenHandlers(),
+    ...googleIdentityHandlers({ handle: EMAIL }),
+  );
 
   afterEach(async () => {
     await deleteWorkspaceInvitationsByEmail({

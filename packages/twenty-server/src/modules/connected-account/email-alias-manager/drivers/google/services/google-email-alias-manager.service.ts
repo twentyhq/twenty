@@ -6,6 +6,8 @@ import { GmailEmailAliasErrorHandlerService } from 'src/modules/connected-accoun
 import { GoogleOAuth2ClientProvider } from 'src/modules/connected-account/oauth2-client-manager/drivers/google/google-oauth2-client.provider';
 import { type ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
 
+const GOOGLE_PENDING_VERIFICATION_STATUS = 'pending';
+
 @Injectable()
 export class GoogleEmailAliasManagerService {
   constructor(
@@ -31,8 +33,12 @@ export class GoogleEmailAliasManagerService {
 
     return (
       sendAsResponse.data.sendAs
-        ?.filter((alias) => alias.isPrimary !== true)
-        .map((alias) => alias.sendAsEmail || '')
+        ?.filter(
+          (alias) =>
+            alias.isPrimary !== true &&
+            alias.verificationStatus !== GOOGLE_PENDING_VERIFICATION_STATUS,
+        )
+        .map((alias) => (alias.sendAsEmail ?? '').toLowerCase())
         .filter((email) => email.length > 0) ?? []
     );
   }

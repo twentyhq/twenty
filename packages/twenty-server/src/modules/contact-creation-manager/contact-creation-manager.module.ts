@@ -9,12 +9,14 @@ import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.ent
 import { CreateCompanyAndPersonService } from 'src/modules/contact-creation-manager/services/create-company-and-contact.service';
 import { CreateCompanyService } from 'src/modules/contact-creation-manager/services/create-company.service';
 import { CreatePersonService } from 'src/modules/contact-creation-manager/services/create-person.service';
+import { MatchParticipantModule } from 'src/modules/match-participant/match-participant.module';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([UserWorkspaceEntity, WorkspaceEntity]),
     SecureHttpClientModule,
     FeatureFlagModule,
+    MatchParticipantModule,
   ],
   providers: [
     WorkspaceInternalImportService,
