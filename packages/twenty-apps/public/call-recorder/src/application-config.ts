@@ -47,7 +47,6 @@ import { CALL_RECORDER_USE_WORKSPACE_LOGO_ENV_VAR_NAME } from 'src/logic-functio
 import { CALL_RECORDER_WAITING_ROOM_TIMEOUT_SECONDS } from 'src/logic-functions/constants/call-recorder-waiting-room-timeout-seconds';
 import { CALL_RECORDER_WAITING_ROOM_TIMEOUT_SECONDS_ENV_VAR_NAME } from 'src/logic-functions/constants/call-recorder-waiting-room-timeout-seconds-env-var-name';
 import { DEFAULT_CALL_RECORDER_CALENDAR_BOT_SCHEDULING_ENABLED } from 'src/logic-functions/constants/default-call-recorder-calendar-bot-scheduling-enabled';
-import { DEFAULT_CALL_RECORDER_INBOX_ENABLED } from 'src/logic-functions/constants/default-call-recorder-inbox-enabled';
 import { DEFAULT_CALL_RECORDER_JOIN_EARLY_MINUTES } from 'src/logic-functions/constants/default-call-recorder-join-early-minutes';
 import { DEFAULT_CALL_RECORDER_NAME } from 'src/logic-functions/constants/default-call-recorder-name';
 import { DEFAULT_CALL_RECORDER_RECORDING_NOTICE_ENABLED } from 'src/logic-functions/constants/default-call-recorder-recording-notice-enabled';
@@ -217,7 +216,7 @@ export default defineApplication({
         'Whether members get a recap in their inbox after each recorded call, with follow-ups an AI agent plans for them to approve. Uses AI credits. When off, members cannot turn recaps on.',
       isSecret: false,
       type: FieldType.BOOLEAN,
-      value: DEFAULT_CALL_RECORDER_INBOX_ENABLED,
+      value: true,
     },
     [CALL_RECORDER_ADDITIONAL_SUMMARY_PROMPT_ENV_VAR_NAME]: {
       universalIdentifier:

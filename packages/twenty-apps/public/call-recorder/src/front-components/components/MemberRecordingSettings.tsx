@@ -22,7 +22,6 @@ import { CALL_RECORDER_MEMBER_RECORDING_PREFERENCE_ENV_VAR_NAME } from 'src/logi
 import { DEFAULT_MEMBER_RECORDING_PREFERENCE } from 'src/logic-functions/constants/default-member-recording-preference';
 import { type MemberRecordingPreference } from 'src/logic-functions/types/member-recording-preference.type';
 import { isMemberRecordingPreference } from 'src/logic-functions/utils/is-member-recording-preference.util';
-import { DEFAULT_CALL_RECORDER_INBOX_ENABLED } from 'src/logic-functions/constants/default-call-recorder-inbox-enabled';
 import { parseBooleanApplicationVariableValue } from 'src/logic-functions/utils/parse-boolean-application-variable-value.util';
 
 export const MemberRecordingSettings = () => {
@@ -33,7 +32,7 @@ export const MemberRecordingSettings = () => {
     rawValue: getApplicationVariableValue(
       CALL_RECORDER_INBOX_ENABLED_ENV_VAR_NAME,
     ),
-    defaultValue: DEFAULT_CALL_RECORDER_INBOX_ENABLED,
+    defaultValue: true,
   });
   const [savedMemberRecordingPreference, setSavedMemberRecordingPreference] =
     useState<MemberRecordingPreference>(() => {

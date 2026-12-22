@@ -19,7 +19,6 @@ import { useAutosaveApplicationVariable } from 'src/front-components/hooks/use-a
 import { useIsInboxEnabled } from 'src/front-components/hooks/use-is-inbox-enabled';
 import { getApplicationVariableValue } from 'src/front-components/utils/get-application-variable-value.util';
 import { serializeRichTextMarkdown } from 'src/front-components/utils/serialize-rich-text-markdown.util';
-import { DEFAULT_CALL_RECORDER_INBOX_ENABLED } from 'src/logic-functions/constants/default-call-recorder-inbox-enabled';
 import { extractRichTextMarkdown } from 'src/logic-functions/utils/extract-rich-text-markdown.util';
 import { parseBooleanApplicationVariableValue } from 'src/logic-functions/utils/parse-boolean-application-variable-value.util';
 
@@ -42,7 +41,7 @@ export const TranscriptionSection = () => {
       rawValue: getApplicationVariableValue(
         CALL_RECORDER_INBOX_ENABLED_ROW.variableKey,
       ),
-      defaultValue: DEFAULT_CALL_RECORDER_INBOX_ENABLED,
+      defaultValue: true,
     }),
   );
   const [promptMarkdown, setPromptMarkdown] = useState(
@@ -120,20 +119,18 @@ export const TranscriptionSection = () => {
             Icon={CALL_RECORDER_SUMMARY_ENABLED_ROW.Icon}
             title={CALL_RECORDER_SUMMARY_ENABLED_ROW.title}
             description={CALL_RECORDER_SUMMARY_ENABLED_ROW.description}
-            divider={isInboxEnabled}
+            divider
             checked={isSummaryEnabled}
             onChange={handleSummaryEnabledChange}
           />
-          {isInboxEnabled && (
-            <SettingsOptionCardContentSwitch
-              Icon={CALL_RECORDER_INBOX_ENABLED_ROW.Icon}
-              title={CALL_RECORDER_INBOX_ENABLED_ROW.title}
-              description={CALL_RECORDER_INBOX_ENABLED_ROW.description}
-              disabled={!isSummaryEnabled}
-              checked={isInboxRecapsEnabled}
-              onChange={handleInboxRecapsEnabledChange}
-            />
-          )}
+          <SettingsOptionCardContentSwitch
+            Icon={CALL_RECORDER_INBOX_ENABLED_ROW.Icon}
+            title={CALL_RECORDER_INBOX_ENABLED_ROW.title}
+            description={CALL_RECORDER_INBOX_ENABLED_ROW.description}
+            disabled={!isInboxEnabled || !isSummaryEnabled}
+            checked={isInboxRecapsEnabled}
+            onChange={handleInboxRecapsEnabledChange}
+          />
         </Card.Root>
         <Field.Root disabled={!isSummaryEnabled}>
           <Field.Label>{CALL_RECORDER_SUMMARY_PROMPT_FIELD.label}</Field.Label>

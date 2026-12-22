@@ -45,11 +45,12 @@ ones, only external ones, or none.
 
 ## Recaps in the inbox
 
-Recaps start off for the workspace: an admin turns on **Send recaps and
-follow-ups to the inbox** in the app settings, which needs Inbox and **AI
-summaries** on. Until then members see no recap setting and nothing is sent.
+Recaps are on for the workspace by default. An admin can turn off **Send
+recaps and follow-ups to the inbox** in the app settings, which needs Inbox
+and **AI summaries** on. While it is off, members see no recap setting and
+nothing is sent.
 
-Once it is on, each member gets a recap in their inbox after each of their
+While it is on, each member gets a recap in their inbox after each of their
 recorded calls, unless they turn off **Recaps in my inbox**, which then sends
 them nothing and plans nothing for them: a card for the meeting, with its title
 and attendees as they are allowed to see them, then the summary and the
