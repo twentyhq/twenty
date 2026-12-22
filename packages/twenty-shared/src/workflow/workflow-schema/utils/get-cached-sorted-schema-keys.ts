@@ -2,7 +2,7 @@ import { isDefined } from '@/utils';
 
 const sortedKeysBySchema = new WeakMap<object, string[]>();
 
-export const getSortedSchemaKeys = (schema: object): string[] => {
+export const getCachedSortedSchemaKeys = (schema: object): string[] => {
   const knownKeys = sortedKeysBySchema.get(schema);
 
   if (isDefined(knownKeys)) {

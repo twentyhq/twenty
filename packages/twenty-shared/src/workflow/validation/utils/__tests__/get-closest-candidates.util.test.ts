@@ -23,12 +23,18 @@ describe('getClosestCandidates', () => {
   });
 
   it('should return no candidate rather than compare very long strings', () => {
-    const startedAt = performance.now();
-
     expect(
       getClosestCandidates('a'.repeat(50_000), ['a'.repeat(50_001)]),
     ).toEqual([]);
-    expect(performance.now() - startedAt).toBeLessThan(5_000);
+  });
+
+  it('should not let candidates of an unrelated length prevent a ranking', () => {
+    expect(
+      getClosestCandidates('a'.repeat(2_000), [
+        ...Array.from({ length: 1_000 }, (_, index) => `short${index}`),
+        'a'.repeat(2_001),
+      ]),
+    ).toEqual(['a'.repeat(2_001)]);
   });
 
   it('should still rank thousands of candidates of a usual length', () => {

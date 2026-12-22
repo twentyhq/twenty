@@ -1,7 +1,7 @@
 import { isDefined, isPlainObject } from '@/utils';
 import { OUTPUT_SCHEMA_MAX_COLLECTED_PATHS } from '@/workflow/constants/OutputSchemaMaxCollectedPaths';
 import { VARIABLE_PATH_MAX_LENGTH } from '@/workflow/constants/VariablePathMaxLength';
-import { getSortedSchemaKeys } from '@/workflow/workflow-schema/utils/get-sorted-schema-keys';
+import { getCachedSortedSchemaKeys } from '@/workflow/workflow-schema/utils/get-cached-sorted-schema-keys';
 import { isBoolean, isString } from 'class-validator';
 
 export type ResolvedVariable = {
@@ -118,7 +118,7 @@ const resolveInFieldsMap = (
 
   const pathPrefix = `${segments.join('.')}.`;
 
-  return hasKeyStartingWith(getSortedSchemaKeys(fields), pathPrefix)
+  return hasKeyStartingWith(getCachedSortedSchemaKeys(fields), pathPrefix)
     ? { found: true }
     : NOT_FOUND;
 };

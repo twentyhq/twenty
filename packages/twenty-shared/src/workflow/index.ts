@@ -261,7 +261,7 @@ export {
   isFlattenedArrayOutputSchema,
   getCurrentItemSchemaFromFlattenedArrayOutputSchema,
 } from './workflow-schema/utils/flattened-array-output-schema';
-export { getSortedSchemaKeys } from './workflow-schema/utils/get-sorted-schema-keys';
+export { getCachedSortedSchemaKeys } from './workflow-schema/utils/get-cached-sorted-schema-keys';
 export { isOutputSchemaPersisted } from './workflow-schema/utils/is-output-schema-persisted';
 export { navigateOutputSchemaProperty } from './workflow-schema/utils/navigate-output-schema-property';
 export type { ResolvedVariable } from './workflow-schema/utils/resolve-variable-path-in-output-schema';
