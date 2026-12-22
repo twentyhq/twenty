@@ -3193,6 +3193,16 @@ enum InboxPreferenceKey {
   MENTION
 }
 
+type InboxThreadBulkActionResult {
+  """
+  True when more threads matched than one request handles. A job handles the rest.
+  """
+  isContinuingInBackground: Boolean!
+
+  """Threads skipped among those handled before the response."""
+  skippedCount: Int!
+}
+
 input InboxThreadRecordInput {
   objectNameSingular: String!
   recordId: UUID!
@@ -3838,8 +3848,8 @@ type Mutation {
   archiveInboxThread(input: ArchiveInboxThreadInput!): Boolean!
   assignAgentChatThread(assigneeWorkspaceMemberId: UUID, threadId: UUID!): Boolean!
 
-  """Assigns matching threads and returns the number skipped."""
-  assignInboxThreadsByFilter(assigneeWorkspaceMemberId: UUID, filter: JSON!): Int!
+  """Assigns matching threads, in the background past the mutation limit."""
+  assignInboxThreadsByFilter(assigneeWorkspaceMemberId: UUID, filter: JSON!): InboxThreadBulkActionResult!
   assignRoleToAgent(agentId: UUID!, roleId: UUID!): Boolean!
   assignRoleToApiKey(apiKeyId: UUID!, roleId: UUID!): Boolean!
   attachRecordToInboxThread(input: InboxThreadRecordInput!): Boolean!
@@ -4081,8 +4091,8 @@ type Mutation {
   updateAgentChatThreadChannelInboxState(action: AgentChatInboxAction!, snoozedUntil: DateTime, threadIds: [UUID!]!): Boolean!
   updateAgentChatThreadInboxState(action: AgentChatInboxAction!, snoozedUntil: DateTime, threadIds: [UUID!]!): [AgentChatThreadParticipant!]!
 
-  """Updates matching threads and returns the number skipped."""
-  updateAgentChatThreadInboxStateByFilter(action: AgentChatInboxAction!, filter: JSON!, snoozedUntil: DateTime, target: AgentChatInboxActionTarget!): Int!
+  """Updates matching threads, in the background past the mutation limit."""
+  updateAgentChatThreadInboxStateByFilter(action: AgentChatInboxAction!, filter: JSON!, snoozedUntil: DateTime, target: AgentChatInboxActionTarget!): InboxThreadBulkActionResult!
   updateApiKey(input: UpdateApiKeyInput!): ApiKey
   updateAppMessageChannel(input: UpdateAppMessageChannelInput!): MessageChannel!
   updateApplication(id: UUID!, input: UpdateApplicationInput!): Application!

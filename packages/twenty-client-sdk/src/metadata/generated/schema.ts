@@ -2158,6 +2158,14 @@ export interface InboxPreference {
 
 export type InboxPreferenceKey = 'ASSIGNED' | 'ASSIGNED_INPUT' | 'DIRECT_MESSAGE' | 'FOLLOWED' | 'MENTION'
 
+export interface InboxThreadBulkActionResult {
+    /** True when more threads matched than one request handles. A job handles the rest. */
+    isContinuingInBackground: Scalars['Boolean']
+    /** Threads skipped among those handled before the response. */
+    skippedCount: Scalars['Int']
+    __typename: 'InboxThreadBulkActionResult'
+}
+
 export interface InboxTriageCounts {
     assignedCount: Scalars['Int']
     assignedToMeCount: Scalars['Int']
@@ -2678,8 +2686,8 @@ export interface Mutation {
     approveApplicationPendingPermissions: Application
     archiveInboxThread: Scalars['Boolean']
     assignAgentChatThread: Scalars['Boolean']
-    /** Assigns matching threads and returns the number skipped. */
-    assignInboxThreadsByFilter: Scalars['Int']
+    /** Assigns matching threads, in the background past the mutation limit. */
+    assignInboxThreadsByFilter: InboxThreadBulkActionResult
     assignRoleToAgent: Scalars['Boolean']
     assignRoleToApiKey: Scalars['Boolean']
     attachRecordToInboxThread: Scalars['Boolean']
@@ -2928,8 +2936,8 @@ export interface Mutation {
     updateAgentChatChannel: AgentChatChannel
     updateAgentChatThreadChannelInboxState: Scalars['Boolean']
     updateAgentChatThreadInboxState: AgentChatThreadParticipant[]
-    /** Updates matching threads and returns the number skipped. */
-    updateAgentChatThreadInboxStateByFilter: Scalars['Int']
+    /** Updates matching threads, in the background past the mutation limit. */
+    updateAgentChatThreadInboxStateByFilter: InboxThreadBulkActionResult
     updateApiKey?: ApiKey
     updateAppMessageChannel: MessageChannel
     updateApplication: Application
@@ -7419,6 +7427,15 @@ export interface InboxPreferenceGenqlSelection{
 
 export interface InboxPreferenceInput {badge?: (InboxAttentionLevel | null),key: InboxPreferenceKey,push?: (Scalars['Boolean'] | null)}
 
+export interface InboxThreadBulkActionResultGenqlSelection{
+    /** True when more threads matched than one request handles. A job handles the rest. */
+    isContinuingInBackground?: boolean | number
+    /** Threads skipped among those handled before the response. */
+    skippedCount?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
 export interface InboxThreadRecordInput {objectNameSingular: Scalars['String'],recordId: Scalars['UUID'],threadId: Scalars['UUID']}
 
 export interface InboxTriageCountsGenqlSelection{
@@ -7960,8 +7977,8 @@ export interface MutationGenqlSelection{
     approveApplicationPendingPermissions?: (ApplicationGenqlSelection & { __args: {applicationId: Scalars['UUID'], applicationVersion: Scalars['String']} })
     archiveInboxThread?: { __args: {input: ArchiveInboxThreadInput} }
     assignAgentChatThread?: { __args: {assigneeWorkspaceMemberId?: (Scalars['UUID'] | null), threadId: Scalars['UUID']} }
-    /** Assigns matching threads and returns the number skipped. */
-    assignInboxThreadsByFilter?: { __args: {assigneeWorkspaceMemberId?: (Scalars['UUID'] | null), filter: Scalars['JSON']} }
+    /** Assigns matching threads, in the background past the mutation limit. */
+    assignInboxThreadsByFilter?: (InboxThreadBulkActionResultGenqlSelection & { __args: {assigneeWorkspaceMemberId?: (Scalars['UUID'] | null), filter: Scalars['JSON']} })
     assignRoleToAgent?: { __args: {agentId: Scalars['UUID'], roleId: Scalars['UUID']} }
     assignRoleToApiKey?: { __args: {apiKeyId: Scalars['UUID'], roleId: Scalars['UUID']} }
     attachRecordToInboxThread?: { __args: {input: InboxThreadRecordInput} }
@@ -8210,8 +8227,8 @@ export interface MutationGenqlSelection{
     updateAgentChatChannel?: (AgentChatChannelGenqlSelection & { __args: {channelId: Scalars['UUID'], input: UpdateAgentChatChannelInput} })
     updateAgentChatThreadChannelInboxState?: { __args: {action: AgentChatInboxAction, snoozedUntil?: (Scalars['DateTime'] | null), threadIds: Scalars['UUID'][]} }
     updateAgentChatThreadInboxState?: (AgentChatThreadParticipantGenqlSelection & { __args: {action: AgentChatInboxAction, snoozedUntil?: (Scalars['DateTime'] | null), threadIds: Scalars['UUID'][]} })
-    /** Updates matching threads and returns the number skipped. */
-    updateAgentChatThreadInboxStateByFilter?: { __args: {action: AgentChatInboxAction, filter: Scalars['JSON'], snoozedUntil?: (Scalars['DateTime'] | null), target: AgentChatInboxActionTarget} }
+    /** Updates matching threads, in the background past the mutation limit. */
+    updateAgentChatThreadInboxStateByFilter?: (InboxThreadBulkActionResultGenqlSelection & { __args: {action: AgentChatInboxAction, filter: Scalars['JSON'], snoozedUntil?: (Scalars['DateTime'] | null), target: AgentChatInboxActionTarget} })
     updateApiKey?: (ApiKeyGenqlSelection & { __args: {input: UpdateApiKeyInput} })
     updateAppMessageChannel?: (MessageChannelGenqlSelection & { __args: {input: UpdateAppMessageChannelInput} })
     updateApplication?: (ApplicationGenqlSelection & { __args: {id: Scalars['UUID'], input: UpdateApplicationInput} })
@@ -12308,6 +12325,14 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     export const isInboxPreference = (obj?: { __typename?: any } | null): obj is InboxPreference => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isInboxPreference"')
       return InboxPreference_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const InboxThreadBulkActionResult_possibleTypes: string[] = ['InboxThreadBulkActionResult']
+    export const isInboxThreadBulkActionResult = (obj?: { __typename?: any } | null): obj is InboxThreadBulkActionResult => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isInboxThreadBulkActionResult"')
+      return InboxThreadBulkActionResult_possibleTypes.includes(obj.__typename)
     }
     
 
