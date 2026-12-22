@@ -10,6 +10,7 @@ const compositeFieldTypes = [
   FieldMetadataType.RICH_TEXT,
   FieldMetadataType.ACTOR,
   FieldMetadataType.ICON,
+  FieldMetadataType.AVATAR,
 ] as const;
 
 export type CompositeFieldMetadataType = (typeof compositeFieldTypes)[number];

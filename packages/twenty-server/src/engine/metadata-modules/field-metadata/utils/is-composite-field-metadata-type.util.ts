@@ -10,7 +10,8 @@ export const isCompositeFieldMetadataType = (
   | FieldMetadataType.EMAILS
   | FieldMetadataType.PHONES
   | FieldMetadataType.RICH_TEXT
-  | FieldMetadataType.ICON => {
+  | FieldMetadataType.ICON
+  | FieldMetadataType.AVATAR => {
   return [
     FieldMetadataType.CURRENCY,
     FieldMetadataType.FULL_NAME,
@@ -21,5 +22,6 @@ export const isCompositeFieldMetadataType = (
     FieldMetadataType.PHONES,
     FieldMetadataType.RICH_TEXT,
     FieldMetadataType.ICON,
+    FieldMetadataType.AVATAR,
   ].includes(type);
 };

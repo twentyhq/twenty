@@ -72,6 +72,17 @@ export const mergeFieldValues = (
         (value) => isPlainObject(value) && hasRecordFieldValue(value.name),
       );
 
+    case FieldMetadataType.AVATAR:
+      return defaultMergeFieldValue(
+        recordsWithValues,
+        priorityRecordId,
+        (value) =>
+          isPlainObject(value) &&
+          (hasRecordFieldValue(value.iconName) ||
+            hasRecordFieldValue(value.emoji) ||
+            hasRecordFieldValue(value.files)),
+      );
+
     case FieldMetadataType.RICH_TEXT:
       return defaultMergeFieldValue(
         recordsWithValues as { value: RichTextMetadata; recordId: string }[],

@@ -36,6 +36,7 @@ const SHARED_VALUE_NAME_BY_FIELD_TYPE: Partial<
   [FieldMetadataType.CURRENCY]: 'CurrencyValue',
   [FieldMetadataType.FULL_NAME]: 'FullNameValue',
   [FieldMetadataType.ICON]: 'IconValue',
+  [FieldMetadataType.AVATAR]: 'AvatarValue',
   [FieldMetadataType.ADDRESS]: 'AddressValue',
   [FieldMetadataType.EMAILS]: 'EmailsValue',
   [FieldMetadataType.PHONES]: 'PhonesValue',

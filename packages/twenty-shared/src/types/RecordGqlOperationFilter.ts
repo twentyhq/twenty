@@ -115,6 +115,14 @@ export type IconFilter = {
   backgroundColor?: StringFilter;
 };
 
+export type AvatarFilter = {
+  iconName?: StringFilter;
+  iconColor?: StringFilter;
+  emoji?: StringFilter;
+  backgroundColor?: StringFilter;
+  files?: RawJsonFilter;
+};
+
 export type AddressFilter = {
   addressStreet1?: StringFilter;
   addressStreet2?: StringFilter;
@@ -206,6 +214,7 @@ export type LeafFilter =
   | UrlFilter
   | FullNameFilter
   | IconFilter
+  | AvatarFilter
   | BooleanFilter
   | AddressFilter
   | LinksFilter

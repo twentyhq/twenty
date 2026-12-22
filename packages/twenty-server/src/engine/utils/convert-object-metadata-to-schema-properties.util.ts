@@ -49,6 +49,32 @@ const isFieldAvailable = (field: FieldMetadataEntity, forResponse: boolean) => {
   }
 };
 
+const getFilesSchemaObject = (forResponse: boolean): SchemaObject => ({
+  type: 'array',
+  items: {
+    type: 'object',
+    properties: {
+      fileId: {
+        type: 'string',
+        format: 'uuid',
+      },
+      label: {
+        type: 'string',
+      },
+      ...(forResponse
+        ? {
+            extension: {
+              type: 'string',
+            },
+            url: {
+              type: 'string',
+            },
+          }
+        : {}),
+    },
+  },
+});
+
 const getFieldProperties = (field: FieldMetadataEntity): SchemaObject => {
   switch (field.type) {
     case FieldMetadataType.UUID: {
@@ -255,6 +281,28 @@ export const convertObjectMetadataToSchemaProperties = ({
           },
         };
         break;
+      case FieldMetadataType.AVATAR:
+        itemProperty = {
+          type: 'object',
+          properties: {
+            iconName: {
+              type: 'string',
+            },
+            iconColor: {
+              type: 'string',
+              enum: [...TAG_COLORS],
+            },
+            emoji: {
+              type: 'string',
+            },
+            backgroundColor: {
+              type: 'string',
+              enum: [...TAG_COLORS],
+            },
+            files: getFilesSchemaObject(forResponse),
+          },
+        };
+        break;
       case FieldMetadataType.ADDRESS:
         itemProperty = {
           type: 'object',
@@ -387,31 +435,7 @@ export const convertObjectMetadataToSchemaProperties = ({
         };
         break;
       case FieldMetadataType.FILES:
-        itemProperty = {
-          type: 'array',
-          items: {
-            type: 'object',
-            properties: {
-              fileId: {
-                type: 'string',
-                format: 'uuid',
-              },
-              label: {
-                type: 'string',
-              },
-              ...(forResponse
-                ? {
-                    extension: {
-                      type: 'string',
-                    },
-                    url: {
-                      type: 'string',
-                    },
-                  }
-                : {}),
-            },
-          },
-        };
+        itemProperty = getFilesSchemaObject(forResponse);
         break;
       default:
         itemProperty = getFieldProperties(field);

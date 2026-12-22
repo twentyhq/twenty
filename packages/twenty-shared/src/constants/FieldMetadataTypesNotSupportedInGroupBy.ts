@@ -7,4 +7,5 @@ export const FIELD_METADATA_TYPES_NOT_SUPPORTED_IN_GROUP_BY =
     FieldMetadataType.FILES,
     FieldMetadataType.POSITION,
     FieldMetadataType.ICON,
+    FieldMetadataType.AVATAR,
   ]);

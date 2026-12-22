@@ -61,4 +61,11 @@ export const COMPOSITE_FIELD_SUB_FIELD_LABEL_MESSAGES: {
     color: msg`Color`,
     backgroundColor: msg`Background Color`,
   },
+  [FieldMetadataType.AVATAR]: {
+    iconName: msg`Icon Name`,
+    iconColor: msg`Icon Color`,
+    emoji: msg`Emoji`,
+    backgroundColor: msg`Background Color`,
+    files: msg`Image`,
+  },
 };

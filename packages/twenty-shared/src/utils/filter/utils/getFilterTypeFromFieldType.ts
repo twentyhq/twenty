@@ -50,6 +50,8 @@ export const getFilterTypeFromFieldType = (
       return 'UUID';
     case FieldMetadataType.ICON:
       return 'ICON';
+    case FieldMetadataType.AVATAR:
+      return 'AVATAR';
     default:
       return 'TEXT';
   }

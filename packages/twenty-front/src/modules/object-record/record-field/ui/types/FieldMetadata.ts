@@ -5,6 +5,7 @@ import { type CurrencyCode } from 'twenty-shared/constants';
 import {
   ConnectedAccountProvider,
   type AllowedAddressSubField,
+  type AvatarMetadata,
   type FieldMetadataCategoriesSettings,
   type FieldMetadataMultiItemSettings,
   type FileCategory,
@@ -107,6 +108,10 @@ export type FieldFullNameMetadata = BaseFieldMetadata & {
 
 export type FieldIconMetadata = BaseFieldMetadata & {
   settings?: null;
+};
+
+export type FieldAvatarMetadata = BaseFieldMetadata & {
+  settings?: FieldMetadataMultiItemSettings | null;
 };
 
 export type FieldEmailMetadata = BaseFieldMetadata & {
@@ -219,6 +224,7 @@ export type FieldFilesMetadata = BaseFieldMetadata & {
 };
 
 export type FieldMetadata =
+  | FieldAvatarMetadata
   | FieldBooleanMetadata
   | FieldCurrencyMetadata
   | FieldDateTimeMetadata
@@ -285,6 +291,7 @@ export type FormFieldCurrencyValue = {
 };
 export type FieldFullNameValue = { firstName: string; lastName: string };
 export type FieldIconValue = IconMetadata;
+export type FieldAvatarValue = AvatarMetadata;
 export type FieldAddressValue = {
   addressStreet1: string | null;
   addressStreet2: string | null;

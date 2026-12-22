@@ -9,4 +9,5 @@ export const EXPRESSION_EMPTINESS_SUBFIELDS_BY_COMPOSITE_TYPE: Partial<
   [FieldMetadataType.EMAILS]: ['primaryEmail'],
   [FieldMetadataType.PHONES]: ['primaryPhoneNumber'],
   [FieldMetadataType.ICON]: ['name'],
+  [FieldMetadataType.AVATAR]: ['iconName', 'emoji', 'files'],
 };

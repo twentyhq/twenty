@@ -2804,6 +2804,7 @@ enum FieldMetadataType {
   ACTOR
   ADDRESS
   ARRAY
+  AVATAR
   BOOLEAN
   CURRENCY
   DATE

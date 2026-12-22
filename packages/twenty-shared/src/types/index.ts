@@ -46,6 +46,11 @@ export {
 } from './composite-types/actor.composite-type';
 export type { AddressMetadata } from './composite-types/address.composite-type';
 export { addressCompositeType } from './composite-types/address.composite-type';
+export type {
+  AvatarFile,
+  AvatarMetadata,
+} from './composite-types/avatar.composite-type';
+export { avatarCompositeType } from './composite-types/avatar.composite-type';
 export { compositeTypeDefinitions } from './composite-types/composite-type-definitions';
 export type {
   CompositeProperty,
@@ -120,6 +125,7 @@ export type {
   FieldMetadataDefaultValueCurrency,
   FieldMetadataDefaultValueFullName,
   FieldMetadataDefaultValueIcon,
+  FieldMetadataDefaultValueAvatar,
   FieldMetadataDefaultValueAddress,
   FieldMetadataDefaultValueLinks,
   FieldMetadataDefaultActor,
@@ -319,6 +325,7 @@ export type {
   UrlFilter,
   FullNameFilter,
   IconFilter,
+  AvatarFilter,
   AddressFilter,
   LinksFilter,
   ActorFilter,

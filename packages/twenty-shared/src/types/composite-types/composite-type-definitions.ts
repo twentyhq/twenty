@@ -2,6 +2,7 @@ import { FieldMetadataType } from '../FieldMetadataType';
 import type { CompositeType } from './composite-type.interface';
 import { actorCompositeType } from './actor.composite-type';
 import { addressCompositeType } from './address.composite-type';
+import { avatarCompositeType } from './avatar.composite-type';
 import { currencyCompositeType } from './currency.composite-type';
 import { emailsCompositeType } from './emails.composite-type';
 import { fullNameCompositeType } from './full-name.composite-type';
@@ -23,4 +24,5 @@ export const compositeTypeDefinitions = new Map<
   [FieldMetadataType.PHONES, phonesCompositeType],
   [FieldMetadataType.RICH_TEXT, richTextCompositeType],
   [FieldMetadataType.ICON, iconCompositeType],
+  [FieldMetadataType.AVATAR, avatarCompositeType],
 ]);

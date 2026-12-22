@@ -101,4 +101,11 @@ export const COMPOSITE_FIELD_SUB_FIELD_MATCHERS_MAP: Partial<
     color: matchString,
     backgroundColor: matchString,
   },
+  [FieldMetadataType.AVATAR]: {
+    iconName: matchString,
+    iconColor: matchString,
+    emoji: matchString,
+    backgroundColor: matchString,
+    files: matchRawJson,
+  },
 };

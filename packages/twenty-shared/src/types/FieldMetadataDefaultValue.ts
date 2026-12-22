@@ -37,6 +37,13 @@ export type FieldMetadataDefaultValueIcon = {
   backgroundColor: string | null;
 };
 
+export type FieldMetadataDefaultValueAvatar = {
+  iconName: string | null;
+  iconColor: string | null;
+  emoji: string | null;
+  backgroundColor: string | null;
+};
+
 export type FieldMetadataDefaultValueAddress = {
   addressStreet1: string | null;
   addressStreet2: string | null;
@@ -101,6 +108,7 @@ export type FieldMetadataDefaultValueMapping = {
   [FieldMetadataType.ACTOR]: FieldMetadataDefaultActor | null;
   [FieldMetadataType.ARRAY]: string[] | null;
   [FieldMetadataType.ICON]: FieldMetadataDefaultValueIcon | null;
+  [FieldMetadataType.AVATAR]: FieldMetadataDefaultValueAvatar | null;
 };
 
 export type FieldMetadataFunctionDefaultValue =

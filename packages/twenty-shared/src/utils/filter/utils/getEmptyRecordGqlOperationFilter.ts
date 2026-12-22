@@ -406,6 +406,44 @@ export const getEmptyRecordGqlOperationFilter = ({
         ),
       };
       break;
+    case 'AVATAR': {
+      const emptyFilesFilter: RecordGqlOperationFilter = {
+        or: [
+          { [correspondingField.name]: { files: { is: 'NULL' } } },
+          { [correspondingField.name]: { files: { like: '[]' } } },
+        ],
+      };
+
+      if (compositeFieldName === 'files') {
+        emptyRecordFilter = emptyFilesFilter;
+        break;
+      }
+
+      if (isSubFieldFilter) {
+        emptyRecordFilter = {
+          and: generateILikeFiltersForCompositeFields(
+            '',
+            correspondingField.name,
+            [compositeFieldName],
+            true,
+          ),
+        };
+        break;
+      }
+
+      emptyRecordFilter = {
+        and: [
+          ...generateILikeFiltersForCompositeFields(
+            '',
+            correspondingField.name,
+            ['iconName', 'emoji'],
+            true,
+          ),
+          emptyFilesFilter,
+        ],
+      };
+      break;
+    }
     default:
       throw new CustomError(
         `Unsupported empty filter type ${filterType}`,

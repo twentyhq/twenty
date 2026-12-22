@@ -424,6 +424,7 @@ export const buildRecordFromImportedStructuredRow = ({
       case FieldMetadataType.POSITION:
       case FieldMetadataType.TS_VECTOR:
       case FieldMetadataType.ICON:
+      case FieldMetadataType.AVATAR:
         break;
       default:
         assertUnreachable(field.type);

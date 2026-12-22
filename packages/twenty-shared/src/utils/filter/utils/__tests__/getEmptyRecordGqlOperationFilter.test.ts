@@ -305,6 +305,56 @@ describe('getEmptyRecordGqlOperationFilter', () => {
       },
     );
 
+    it('should check the icon, the emoji and the image for AVATAR type', () => {
+      const result = getEmptyRecordGqlOperationFilter(
+        makeParams(FieldMetadataType.AVATAR),
+      );
+
+      expect(result).toEqual({
+        and: [
+          {
+            or: [
+              { testField: { iconName: { is: 'NULL' } } },
+              { testField: { iconName: { ilike: '' } } },
+            ],
+          },
+          {
+            or: [
+              { testField: { emoji: { is: 'NULL' } } },
+              { testField: { emoji: { ilike: '' } } },
+            ],
+          },
+          {
+            or: [
+              { testField: { files: { is: 'NULL' } } },
+              { testField: { files: { like: '[]' } } },
+            ],
+          },
+        ],
+      });
+    });
+
+    it('should check only the targeted subfield for AVATAR type', () => {
+      const result = getEmptyRecordGqlOperationFilter(
+        makeParams(
+          FieldMetadataType.AVATAR,
+          ViewFilterOperand.IS_EMPTY,
+          'iconColor',
+        ),
+      );
+
+      expect(result).toEqual({
+        and: [
+          {
+            or: [
+              { testField: { iconColor: { is: 'NULL' } } },
+              { testField: { iconColor: { ilike: '' } } },
+            ],
+          },
+        ],
+      });
+    });
+
     it('should handle PHONES type without subfield', () => {
       const result = getEmptyRecordGqlOperationFilter(
         makeParams(FieldMetadataType.PHONES),

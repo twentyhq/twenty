@@ -19,6 +19,7 @@ import { type WorkspaceInternalContext } from 'src/engine/twenty-orm/interfaces/
 import { STANDARD_ERROR_MESSAGE } from 'src/engine/constants/standard-error-message.constant';
 import { getFlatFieldsFromFlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/utils/get-flat-fields-for-flat-object-metadata.util';
 import { FileEntity } from 'src/engine/core-modules/file/entities/file.entity';
+import { FILES_ALLOWED_MIME_TYPES_BY_FIELD_TYPE } from 'src/engine/core-modules/file/files-field/constants/files-allowed-mime-types-by-field-type.constant';
 import { isFieldHoldingFiles } from 'src/engine/core-modules/file/files-field/utils/is-field-holding-files.util';
 import { readFilesValue } from 'src/engine/core-modules/file/files-field/utils/read-files-value.util';
 import { writeFilesValue } from 'src/engine/core-modules/file/files-field/utils/write-files-value.util';
@@ -320,6 +321,28 @@ export class FilesFieldSync {
     }
   }
 
+  private validateFileMimeTypeOrThrow({
+    fileId,
+    mimeType,
+    allowedMimeTypes,
+  }: {
+    fileId: string;
+    mimeType: string;
+    allowedMimeTypes: readonly string[] | undefined;
+  }): void {
+    if (!isDefined(allowedMimeTypes) || allowedMimeTypes.includes(mimeType)) {
+      return;
+    }
+
+    throw new TwentyOrmException(
+      `File ${fileId} of type ${mimeType} is not accepted by this field. Accepted types: ${allowedMimeTypes.join(', ')}`,
+      TwentyOrmExceptionCode.INVALID_INPUT,
+      {
+        userFriendlyMessage: msg`This field does not accept this type of file.`,
+      },
+    );
+  }
+
   private validateAndComputeFilesFieldDiff(
     entity: Record<string, unknown>,
     filesField: OrmFlatFieldMetadata,
@@ -458,12 +481,21 @@ export class FilesFieldSync {
       filesFields.map((field) => [field.name, field.universalIdentifier]),
     );
 
+    const fieldNameToAllowedMimeTypes = new Map(
+      filesFields.map((field) => [
+        field.name,
+        FILES_ALLOWED_MIME_TYPES_BY_FIELD_TYPE[field.type],
+      ]),
+    );
+
     const fileIdToFieldUniversalIdentifier = new Map<string, string>();
+    const fileIdToAllowedMimeTypes = new Map<string, readonly string[]>();
 
     for (const entityDiffs of Object.values(filesFieldDiffByEntityIndex)) {
       for (const [fieldName, diff] of Object.entries(entityDiffs)) {
         const fieldUniversalIdentifier =
           fieldNameToUniversalIdentifier.get(fieldName);
+        const allowedMimeTypes = fieldNameToAllowedMimeTypes.get(fieldName);
 
         diff.toAdd.forEach((file) => {
           if (allFileIds.toAdd.has(file.fileId)) {
@@ -485,6 +517,10 @@ export class FilesFieldSync {
               file.fileId,
               fieldUniversalIdentifier,
             );
+          }
+
+          if (isDefined(allowedMimeTypes)) {
+            fileIdToAllowedMimeTypes.set(file.fileId, allowedMimeTypes);
           }
         });
         diff.toUpdate.forEach((file) => {
@@ -512,7 +548,7 @@ export class FilesFieldSync {
         id: In([...allFileIdsToFetch, ...allFileIds.toRemove]),
         workspaceId,
       },
-      select: ['id', 'path', 'settings', 'status'],
+      select: ['id', 'path', 'settings', 'status', 'mimeType'],
     });
 
     const existingFileMap = new Map(
@@ -563,6 +599,12 @@ export class FilesFieldSync {
               },
             );
           }
+
+          this.validateFileMimeTypeOrThrow({
+            fileId: file.fileId,
+            mimeType: fileEntity.mimeType,
+            allowedMimeTypes: fileIdToAllowedMimeTypes.get(file.fileId),
+          });
 
           file.extension = path.extname(fileEntity.path);
         }

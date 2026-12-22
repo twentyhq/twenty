@@ -517,6 +517,7 @@ exports[`MCP metadata tools (integration) should describe the metadata tools to 
                   "ACTOR",
                   "ADDRESS",
                   "ARRAY",
+                  "AVATAR",
                   "BOOLEAN",
                   "CURRENCY",
                   "DATE",
