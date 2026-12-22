@@ -1105,7 +1105,7 @@ export interface BillingPlan {
 
 
 /** The different billing plans available */
-export type BillingPlanKey = 'ENTERPRISE' | 'ORGANIZATION_V2' | 'PRO' | 'PRO_V2'
+export type BillingPlanKey = 'ENTERPRISE' | 'ENTERPRISE_V2' | 'ORGANIZATION_V2' | 'ORGANIZATION_V3' | 'PRO' | 'PRO_V2'
 
 export interface BillingPriceLicensed {
     creditAmount?: Scalars['Float']
@@ -14134,7 +14134,9 @@ export const enumBillingEntitlementKey = {
 
 export const enumBillingPlanKey = {
    ENTERPRISE: 'ENTERPRISE' as const,
+   ENTERPRISE_V2: 'ENTERPRISE_V2' as const,
    ORGANIZATION_V2: 'ORGANIZATION_V2' as const,
+   ORGANIZATION_V3: 'ORGANIZATION_V3' as const,
    PRO: 'PRO' as const,
    PRO_V2: 'PRO_V2' as const
 }

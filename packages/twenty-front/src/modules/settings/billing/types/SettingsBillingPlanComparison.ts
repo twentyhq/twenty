@@ -26,6 +26,7 @@ export type SettingsBillingPlanComparisonCategoryRow = {
 };
 
 export type SettingsBillingPlanComparisonFeatureRow = {
+  displayedWithPlanKeys?: BillingPlanKey[];
   featureLabel: MessageDescriptor;
   plans: Record<BillingPlanKey, SettingsBillingPlanComparisonCell>;
   type: 'feature';

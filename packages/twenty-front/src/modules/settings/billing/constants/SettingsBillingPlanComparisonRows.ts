@@ -1,6 +1,7 @@
 import { msg } from '@lingui/core/macro';
 
 import { SETTINGS_BILLING_PERSONAL_AI_USAGE_COMPARISON_ROW } from '@/settings/billing/constants/SettingsBillingPersonalAiUsageComparisonRow';
+import { SETTINGS_BILLING_THREE_PLAN_PACKAGING_PLAN_KEYS } from '@/settings/billing/constants/SettingsBillingThreePlanPackagingPlanKeys';
 import { type SettingsBillingPlanComparisonRow } from '@/settings/billing/types/SettingsBillingPlanComparison';
 import { BillingPlanKey } from '~/generated-metadata/graphql';
 
@@ -15,10 +16,20 @@ export const SETTINGS_BILLING_PLAN_COMPARISON_ROWS = [
         kind: 'text',
         text: msg`5 credits/month`,
       },
+      [BillingPlanKey.ENTERPRISE_V2]: {
+        detail: msg`≈ 40,000 workflow steps`,
+        kind: 'text',
+        text: msg`4 credits/user/month`,
+      },
       [BillingPlanKey.ORGANIZATION_V2]: {
         detail: msg`≈ 40,000 workflow steps`,
         kind: 'text',
         text: msg`4 credits/user/month`,
+      },
+      [BillingPlanKey.ORGANIZATION_V3]: {
+        detail: msg`≈ 20,000 workflow steps`,
+        kind: 'text',
+        text: msg`2 credits/user/month`,
       },
       [BillingPlanKey.PRO]: {
         detail: msg`≈ 50,000 workflow steps`,
@@ -34,6 +45,56 @@ export const SETTINGS_BILLING_PLAN_COMPARISON_ROWS = [
     type: 'feature',
   },
   {
+    displayedWithPlanKeys: SETTINGS_BILLING_THREE_PLAN_PACKAGING_PLAN_KEYS,
+    featureLabel: msg`Call Recorder`,
+    plans: {
+      [BillingPlanKey.ENTERPRISE]: { kind: 'text', text: msg`No free hours` },
+      [BillingPlanKey.ENTERPRISE_V2]: {
+        detail: msg`Shared by the workspace`,
+        kind: 'text',
+        text: msg`20 free hours/user/month`,
+      },
+      [BillingPlanKey.ORGANIZATION_V2]: {
+        detail: msg`Shared by the workspace`,
+        kind: 'text',
+        text: msg`20 free hours/user/month`,
+      },
+      [BillingPlanKey.ORGANIZATION_V3]: {
+        detail: msg`Shared by the workspace`,
+        kind: 'text',
+        text: msg`10 free hours/user/month`,
+      },
+      [BillingPlanKey.PRO]: { kind: 'text', text: msg`No free hours` },
+      [BillingPlanKey.PRO_V2]: { kind: 'text', text: msg`No free hours` },
+    },
+    type: 'feature',
+  },
+  {
+    displayedWithPlanKeys: SETTINGS_BILLING_THREE_PLAN_PACKAGING_PLAN_KEYS,
+    featureLabel: msg`LinkedIn messaging`,
+    plans: {
+      [BillingPlanKey.ENTERPRISE]: {
+        kind: 'text',
+        text: msg`$7/account/month`,
+      },
+      [BillingPlanKey.ENTERPRISE_V2]: {
+        kind: 'text',
+        text: msg`1 free account/user`,
+      },
+      [BillingPlanKey.ORGANIZATION_V2]: {
+        kind: 'text',
+        text: msg`1 free account/user`,
+      },
+      [BillingPlanKey.ORGANIZATION_V3]: {
+        kind: 'text',
+        text: msg`1 free account/user`,
+      },
+      [BillingPlanKey.PRO]: { kind: 'text', text: msg`$7/account/month` },
+      [BillingPlanKey.PRO_V2]: { kind: 'text', text: msg`$7/account/month` },
+    },
+    type: 'feature',
+  },
+  {
     featureLabel: msg`Permissions`,
     plans: {
       [BillingPlanKey.ENTERPRISE]: {
@@ -41,7 +102,17 @@ export const SETTINGS_BILLING_PLAN_COMPARISON_ROWS = [
         kind: 'text',
         text: msg`Custom roles`,
       },
+      [BillingPlanKey.ENTERPRISE_V2]: {
+        detail: msg`down to fields and rows`,
+        kind: 'text',
+        text: msg`Custom roles`,
+      },
       [BillingPlanKey.ORGANIZATION_V2]: {
+        detail: msg`down to fields and rows`,
+        kind: 'text',
+        text: msg`Custom roles`,
+      },
+      [BillingPlanKey.ORGANIZATION_V3]: {
         detail: msg`down to fields and rows`,
         kind: 'text',
         text: msg`Custom roles`,
@@ -59,8 +130,23 @@ export const SETTINGS_BILLING_PLAN_COMPARISON_ROWS = [
     featureLabel: msg`SSO`,
     plans: {
       [BillingPlanKey.ENTERPRISE]: { kind: 'text', text: msg`SAML/OIDC` },
+      [BillingPlanKey.ENTERPRISE_V2]: { kind: 'text', text: msg`SAML/OIDC` },
       [BillingPlanKey.ORGANIZATION_V2]: { kind: 'text', text: msg`SAML/OIDC` },
+      [BillingPlanKey.ORGANIZATION_V3]: { kind: 'excluded' },
       [BillingPlanKey.PRO]: { kind: 'excluded' },
+      [BillingPlanKey.PRO_V2]: { kind: 'excluded' },
+    },
+    type: 'feature',
+  },
+  {
+    displayedWithPlanKeys: SETTINGS_BILLING_THREE_PLAN_PACKAGING_PLAN_KEYS,
+    featureLabel: msg`Index management`,
+    plans: {
+      [BillingPlanKey.ENTERPRISE]: { kind: 'included' },
+      [BillingPlanKey.ENTERPRISE_V2]: { kind: 'included' },
+      [BillingPlanKey.ORGANIZATION_V2]: { kind: 'included' },
+      [BillingPlanKey.ORGANIZATION_V3]: { kind: 'excluded' },
+      [BillingPlanKey.PRO]: { kind: 'included' },
       [BillingPlanKey.PRO_V2]: { kind: 'excluded' },
     },
     type: 'feature',
@@ -69,7 +155,12 @@ export const SETTINGS_BILLING_PLAN_COMPARISON_ROWS = [
     featureLabel: msg`Support`,
     plans: {
       [BillingPlanKey.ENTERPRISE]: { kind: 'text', text: msg`Priority` },
+      [BillingPlanKey.ENTERPRISE_V2]: { kind: 'text', text: msg`Priority` },
       [BillingPlanKey.ORGANIZATION_V2]: { kind: 'text', text: msg`Priority` },
+      [BillingPlanKey.ORGANIZATION_V3]: {
+        kind: 'text',
+        text: msg`Email and chat`,
+      },
       [BillingPlanKey.PRO]: { kind: 'text', text: msg`Email and chat` },
       [BillingPlanKey.PRO_V2]: { kind: 'text', text: msg`Email and chat` },
     },
@@ -80,7 +171,9 @@ export const SETTINGS_BILLING_PLAN_COMPARISON_ROWS = [
     featureLabel: msg`Seats limit`,
     plans: {
       [BillingPlanKey.ENTERPRISE]: { kind: 'text', text: msg`Unlimited` },
+      [BillingPlanKey.ENTERPRISE_V2]: { kind: 'text', text: msg`Unlimited` },
       [BillingPlanKey.ORGANIZATION_V2]: { kind: 'text', text: msg`Unlimited` },
+      [BillingPlanKey.ORGANIZATION_V3]: { kind: 'text', text: msg`Unlimited` },
       [BillingPlanKey.PRO]: { kind: 'text', text: msg`Unlimited` },
       [BillingPlanKey.PRO_V2]: { kind: 'text', text: msg`Unlimited` },
     },
@@ -90,7 +183,9 @@ export const SETTINGS_BILLING_PLAN_COMPARISON_ROWS = [
     featureLabel: msg`Custom objects`,
     plans: {
       [BillingPlanKey.ENTERPRISE]: { kind: 'text', text: msg`Unlimited` },
+      [BillingPlanKey.ENTERPRISE_V2]: { kind: 'text', text: msg`Unlimited` },
       [BillingPlanKey.ORGANIZATION_V2]: { kind: 'text', text: msg`Unlimited` },
+      [BillingPlanKey.ORGANIZATION_V3]: { kind: 'text', text: msg`Unlimited` },
       [BillingPlanKey.PRO]: { kind: 'text', text: msg`Unlimited` },
       [BillingPlanKey.PRO_V2]: { kind: 'text', text: msg`Unlimited` },
     },
@@ -100,7 +195,9 @@ export const SETTINGS_BILLING_PLAN_COMPARISON_ROWS = [
     featureLabel: msg`Custom fields`,
     plans: {
       [BillingPlanKey.ENTERPRISE]: { kind: 'text', text: msg`Unlimited` },
+      [BillingPlanKey.ENTERPRISE_V2]: { kind: 'text', text: msg`Unlimited` },
       [BillingPlanKey.ORGANIZATION_V2]: { kind: 'text', text: msg`Unlimited` },
+      [BillingPlanKey.ORGANIZATION_V3]: { kind: 'text', text: msg`Unlimited` },
       [BillingPlanKey.PRO]: { kind: 'text', text: msg`Unlimited` },
       [BillingPlanKey.PRO_V2]: { kind: 'text', text: msg`Unlimited` },
     },
@@ -110,7 +207,9 @@ export const SETTINGS_BILLING_PLAN_COMPARISON_ROWS = [
     featureLabel: msg`Custom views`,
     plans: {
       [BillingPlanKey.ENTERPRISE]: { kind: 'text', text: msg`Unlimited` },
+      [BillingPlanKey.ENTERPRISE_V2]: { kind: 'text', text: msg`Unlimited` },
       [BillingPlanKey.ORGANIZATION_V2]: { kind: 'text', text: msg`Unlimited` },
+      [BillingPlanKey.ORGANIZATION_V3]: { kind: 'text', text: msg`Unlimited` },
       [BillingPlanKey.PRO]: { kind: 'text', text: msg`Unlimited` },
       [BillingPlanKey.PRO_V2]: { kind: 'text', text: msg`Unlimited` },
     },
@@ -123,7 +222,15 @@ export const SETTINGS_BILLING_PLAN_COMPARISON_ROWS = [
         kind: 'text',
         text: msg`Table, Kanban, Calendar`,
       },
+      [BillingPlanKey.ENTERPRISE_V2]: {
+        kind: 'text',
+        text: msg`Table, Kanban, Calendar`,
+      },
       [BillingPlanKey.ORGANIZATION_V2]: {
+        kind: 'text',
+        text: msg`Table, Kanban, Calendar`,
+      },
+      [BillingPlanKey.ORGANIZATION_V3]: {
         kind: 'text',
         text: msg`Table, Kanban, Calendar`,
       },
@@ -142,7 +249,9 @@ export const SETTINGS_BILLING_PLAN_COMPARISON_ROWS = [
     featureLabel: msg`Custom layout`,
     plans: {
       [BillingPlanKey.ENTERPRISE]: { kind: 'text', text: msg`Unlimited` },
+      [BillingPlanKey.ENTERPRISE_V2]: { kind: 'text', text: msg`Unlimited` },
       [BillingPlanKey.ORGANIZATION_V2]: { kind: 'text', text: msg`Unlimited` },
+      [BillingPlanKey.ORGANIZATION_V3]: { kind: 'text', text: msg`Unlimited` },
       [BillingPlanKey.PRO]: { kind: 'text', text: msg`Unlimited` },
       [BillingPlanKey.PRO_V2]: { kind: 'text', text: msg`Unlimited` },
     },
@@ -152,7 +261,9 @@ export const SETTINGS_BILLING_PLAN_COMPARISON_ROWS = [
     featureLabel: msg`Records`,
     plans: {
       [BillingPlanKey.ENTERPRISE]: { kind: 'text', text: msg`Unlimited` },
+      [BillingPlanKey.ENTERPRISE_V2]: { kind: 'text', text: msg`Unlimited` },
       [BillingPlanKey.ORGANIZATION_V2]: { kind: 'text', text: msg`Unlimited` },
+      [BillingPlanKey.ORGANIZATION_V3]: { kind: 'text', text: msg`Unlimited` },
       [BillingPlanKey.PRO]: { kind: 'text', text: msg`Unlimited` },
       [BillingPlanKey.PRO_V2]: { kind: 'text', text: msg`Unlimited` },
     },
@@ -162,7 +273,9 @@ export const SETTINGS_BILLING_PLAN_COMPARISON_ROWS = [
     featureLabel: msg`CSV import & export`,
     plans: {
       [BillingPlanKey.ENTERPRISE]: { kind: 'included' },
+      [BillingPlanKey.ENTERPRISE_V2]: { kind: 'included' },
       [BillingPlanKey.ORGANIZATION_V2]: { kind: 'included' },
+      [BillingPlanKey.ORGANIZATION_V3]: { kind: 'included' },
       [BillingPlanKey.PRO]: { kind: 'included' },
       [BillingPlanKey.PRO_V2]: { kind: 'included' },
     },
@@ -172,7 +285,9 @@ export const SETTINGS_BILLING_PLAN_COMPARISON_ROWS = [
     featureLabel: msg`Languages`,
     plans: {
       [BillingPlanKey.ENTERPRISE]: { kind: 'text', text: msg`30+` },
+      [BillingPlanKey.ENTERPRISE_V2]: { kind: 'text', text: msg`30+` },
       [BillingPlanKey.ORGANIZATION_V2]: { kind: 'text', text: msg`30+` },
+      [BillingPlanKey.ORGANIZATION_V3]: { kind: 'text', text: msg`30+` },
       [BillingPlanKey.PRO]: { kind: 'text', text: msg`30+` },
       [BillingPlanKey.PRO_V2]: { kind: 'text', text: msg`30+` },
     },
@@ -183,7 +298,9 @@ export const SETTINGS_BILLING_PLAN_COMPARISON_ROWS = [
     featureLabel: msg`Number of dashboards`,
     plans: {
       [BillingPlanKey.ENTERPRISE]: { kind: 'text', text: msg`Unlimited` },
+      [BillingPlanKey.ENTERPRISE_V2]: { kind: 'text', text: msg`Unlimited` },
       [BillingPlanKey.ORGANIZATION_V2]: { kind: 'text', text: msg`Unlimited` },
+      [BillingPlanKey.ORGANIZATION_V3]: { kind: 'text', text: msg`Unlimited` },
       [BillingPlanKey.PRO]: { kind: 'text', text: msg`Unlimited` },
       [BillingPlanKey.PRO_V2]: { kind: 'text', text: msg`Unlimited` },
     },
@@ -194,7 +311,9 @@ export const SETTINGS_BILLING_PLAN_COMPARISON_ROWS = [
     featureLabel: msg`Internet accounts per user`,
     plans: {
       [BillingPlanKey.ENTERPRISE]: { kind: 'text', text: msg`Unlimited` },
+      [BillingPlanKey.ENTERPRISE_V2]: { kind: 'text', text: msg`Unlimited` },
       [BillingPlanKey.ORGANIZATION_V2]: { kind: 'text', text: msg`Unlimited` },
+      [BillingPlanKey.ORGANIZATION_V3]: { kind: 'text', text: msg`Unlimited` },
       [BillingPlanKey.PRO]: { kind: 'text', text: msg`Unlimited` },
       [BillingPlanKey.PRO_V2]: { kind: 'text', text: msg`Unlimited` },
     },
@@ -204,7 +323,9 @@ export const SETTINGS_BILLING_PLAN_COMPARISON_ROWS = [
     featureLabel: msg`Folder/Label import`,
     plans: {
       [BillingPlanKey.ENTERPRISE]: { kind: 'included' },
+      [BillingPlanKey.ENTERPRISE_V2]: { kind: 'included' },
       [BillingPlanKey.ORGANIZATION_V2]: { kind: 'included' },
+      [BillingPlanKey.ORGANIZATION_V3]: { kind: 'included' },
       [BillingPlanKey.PRO]: { kind: 'included' },
       [BillingPlanKey.PRO_V2]: { kind: 'included' },
     },
@@ -217,7 +338,15 @@ export const SETTINGS_BILLING_PLAN_COMPARISON_ROWS = [
         kind: 'text',
         text: msg`Fully customizable`,
       },
+      [BillingPlanKey.ENTERPRISE_V2]: {
+        kind: 'text',
+        text: msg`Fully customizable`,
+      },
       [BillingPlanKey.ORGANIZATION_V2]: {
+        kind: 'text',
+        text: msg`Fully customizable`,
+      },
+      [BillingPlanKey.ORGANIZATION_V3]: {
         kind: 'text',
         text: msg`Fully customizable`,
       },
@@ -231,7 +360,9 @@ export const SETTINGS_BILLING_PLAN_COMPARISON_ROWS = [
     featureLabel: msg`Workflows`,
     plans: {
       [BillingPlanKey.ENTERPRISE]: { kind: 'included' },
+      [BillingPlanKey.ENTERPRISE_V2]: { kind: 'included' },
       [BillingPlanKey.ORGANIZATION_V2]: { kind: 'included' },
+      [BillingPlanKey.ORGANIZATION_V3]: { kind: 'included' },
       [BillingPlanKey.PRO]: { kind: 'included' },
       [BillingPlanKey.PRO_V2]: { kind: 'included' },
     },
@@ -241,7 +372,9 @@ export const SETTINGS_BILLING_PLAN_COMPARISON_ROWS = [
     featureLabel: msg`AI agents`,
     plans: {
       [BillingPlanKey.ENTERPRISE]: { kind: 'included' },
+      [BillingPlanKey.ENTERPRISE_V2]: { kind: 'included' },
       [BillingPlanKey.ORGANIZATION_V2]: { kind: 'included' },
+      [BillingPlanKey.ORGANIZATION_V3]: { kind: 'included' },
       [BillingPlanKey.PRO]: { kind: 'included' },
       [BillingPlanKey.PRO_V2]: { kind: 'included' },
     },
@@ -255,7 +388,17 @@ export const SETTINGS_BILLING_PLAN_COMPARISON_ROWS = [
         kind: 'text',
         text: msg`Credit packs`,
       },
+      [BillingPlanKey.ENTERPRISE_V2]: {
+        detail: msg`$1 per credit, from $20/month`,
+        kind: 'text',
+        text: msg`Credit packs`,
+      },
       [BillingPlanKey.ORGANIZATION_V2]: {
+        detail: msg`$1 per credit, from $20/month`,
+        kind: 'text',
+        text: msg`Credit packs`,
+      },
+      [BillingPlanKey.ORGANIZATION_V3]: {
         detail: msg`$1 per credit, from $20/month`,
         kind: 'text',
         text: msg`Credit packs`,
@@ -278,7 +421,9 @@ export const SETTINGS_BILLING_PLAN_COMPARISON_ROWS = [
     featureLabel: msg`Two-factor authentication`,
     plans: {
       [BillingPlanKey.ENTERPRISE]: { kind: 'included' },
+      [BillingPlanKey.ENTERPRISE_V2]: { kind: 'included' },
       [BillingPlanKey.ORGANIZATION_V2]: { kind: 'included' },
+      [BillingPlanKey.ORGANIZATION_V3]: { kind: 'included' },
       [BillingPlanKey.PRO]: { kind: 'included' },
       [BillingPlanKey.PRO_V2]: { kind: 'included' },
     },
@@ -288,7 +433,9 @@ export const SETTINGS_BILLING_PLAN_COMPARISON_ROWS = [
     featureLabel: msg`User roles`,
     plans: {
       [BillingPlanKey.ENTERPRISE]: { kind: 'text', text: msg`Unlimited` },
+      [BillingPlanKey.ENTERPRISE_V2]: { kind: 'text', text: msg`Unlimited` },
       [BillingPlanKey.ORGANIZATION_V2]: { kind: 'text', text: msg`Unlimited` },
+      [BillingPlanKey.ORGANIZATION_V3]: { kind: 'text', text: msg`Unlimited` },
       [BillingPlanKey.PRO]: { kind: 'text', text: msg`Unlimited` },
       [BillingPlanKey.PRO_V2]: { kind: 'text', text: msg`Admin & Member` },
     },
@@ -298,7 +445,9 @@ export const SETTINGS_BILLING_PLAN_COMPARISON_ROWS = [
     featureLabel: msg`Read/Edit/Delete permissions`,
     plans: {
       [BillingPlanKey.ENTERPRISE]: { kind: 'text', text: msg`Unlimited` },
+      [BillingPlanKey.ENTERPRISE_V2]: { kind: 'text', text: msg`Unlimited` },
       [BillingPlanKey.ORGANIZATION_V2]: { kind: 'text', text: msg`Unlimited` },
+      [BillingPlanKey.ORGANIZATION_V3]: { kind: 'text', text: msg`Unlimited` },
       [BillingPlanKey.PRO]: { kind: 'text', text: msg`Unlimited` },
       [BillingPlanKey.PRO_V2]: { kind: 'excluded' },
     },
@@ -308,7 +457,9 @@ export const SETTINGS_BILLING_PLAN_COMPARISON_ROWS = [
     featureLabel: msg`Field-level permissions`,
     plans: {
       [BillingPlanKey.ENTERPRISE]: { kind: 'text', text: msg`Unlimited` },
+      [BillingPlanKey.ENTERPRISE_V2]: { kind: 'text', text: msg`Unlimited` },
       [BillingPlanKey.ORGANIZATION_V2]: { kind: 'text', text: msg`Unlimited` },
+      [BillingPlanKey.ORGANIZATION_V3]: { kind: 'text', text: msg`Unlimited` },
       [BillingPlanKey.PRO]: { kind: 'text', text: msg`Unlimited` },
       [BillingPlanKey.PRO_V2]: { kind: 'excluded' },
     },
@@ -318,7 +469,9 @@ export const SETTINGS_BILLING_PLAN_COMPARISON_ROWS = [
     featureLabel: msg`Record-level permissions`,
     plans: {
       [BillingPlanKey.ENTERPRISE]: { kind: 'text', text: msg`Unlimited` },
+      [BillingPlanKey.ENTERPRISE_V2]: { kind: 'text', text: msg`Unlimited` },
       [BillingPlanKey.ORGANIZATION_V2]: { kind: 'text', text: msg`Unlimited` },
+      [BillingPlanKey.ORGANIZATION_V3]: { kind: 'text', text: msg`Unlimited` },
       [BillingPlanKey.PRO]: { kind: 'excluded' },
       [BillingPlanKey.PRO_V2]: { kind: 'excluded' },
     },
@@ -328,7 +481,9 @@ export const SETTINGS_BILLING_PLAN_COMPARISON_ROWS = [
     featureLabel: msg`Encryption key rotation`,
     plans: {
       [BillingPlanKey.ENTERPRISE]: { kind: 'included' },
+      [BillingPlanKey.ENTERPRISE_V2]: { kind: 'included' },
       [BillingPlanKey.ORGANIZATION_V2]: { kind: 'included' },
+      [BillingPlanKey.ORGANIZATION_V3]: { kind: 'included' },
       [BillingPlanKey.PRO]: { kind: 'excluded' },
       [BillingPlanKey.PRO_V2]: { kind: 'excluded' },
     },
@@ -338,7 +493,9 @@ export const SETTINGS_BILLING_PLAN_COMPARISON_ROWS = [
     featureLabel: msg`Record change logs`,
     plans: {
       [BillingPlanKey.ENTERPRISE]: { kind: 'included' },
+      [BillingPlanKey.ENTERPRISE_V2]: { kind: 'included' },
       [BillingPlanKey.ORGANIZATION_V2]: { kind: 'included' },
+      [BillingPlanKey.ORGANIZATION_V3]: { kind: 'included' },
       [BillingPlanKey.PRO]: { kind: 'included' },
       [BillingPlanKey.PRO_V2]: { kind: 'included' },
     },
@@ -348,7 +505,9 @@ export const SETTINGS_BILLING_PLAN_COMPARISON_ROWS = [
     featureLabel: msg`Audit logs`,
     plans: {
       [BillingPlanKey.ENTERPRISE]: { kind: 'included' },
+      [BillingPlanKey.ENTERPRISE_V2]: { kind: 'included' },
       [BillingPlanKey.ORGANIZATION_V2]: { kind: 'included' },
+      [BillingPlanKey.ORGANIZATION_V3]: { kind: 'excluded' },
       [BillingPlanKey.PRO]: { kind: 'excluded' },
       [BillingPlanKey.PRO_V2]: { kind: 'excluded' },
     },
@@ -361,10 +520,15 @@ export const SETTINGS_BILLING_PLAN_COMPARISON_ROWS = [
         kind: 'text',
         text: msg`Custom, up to 3 years`,
       },
+      [BillingPlanKey.ENTERPRISE_V2]: {
+        kind: 'text',
+        text: msg`Custom, up to 3 years`,
+      },
       [BillingPlanKey.ORGANIZATION_V2]: {
         kind: 'text',
         text: msg`Custom, up to 3 years`,
       },
+      [BillingPlanKey.ORGANIZATION_V3]: { kind: 'text', text: msg`2 hours` },
       [BillingPlanKey.PRO]: { kind: 'text', text: msg`2 hours` },
       [BillingPlanKey.PRO_V2]: { kind: 'text', text: msg`2 hours` },
     },
@@ -377,7 +541,15 @@ export const SETTINGS_BILLING_PLAN_COMPARISON_ROWS = [
         kind: 'text',
         text: msg`Local, Production`,
       },
+      [BillingPlanKey.ENTERPRISE_V2]: {
+        kind: 'text',
+        text: msg`Local, Production`,
+      },
       [BillingPlanKey.ORGANIZATION_V2]: {
+        kind: 'text',
+        text: msg`Local, Production`,
+      },
+      [BillingPlanKey.ORGANIZATION_V3]: {
         kind: 'text',
         text: msg`Local, Production`,
       },
@@ -390,7 +562,9 @@ export const SETTINGS_BILLING_PLAN_COMPARISON_ROWS = [
     featureLabel: msg`Impersonate users`,
     plans: {
       [BillingPlanKey.ENTERPRISE]: { kind: 'included' },
+      [BillingPlanKey.ENTERPRISE_V2]: { kind: 'included' },
       [BillingPlanKey.ORGANIZATION_V2]: { kind: 'included' },
+      [BillingPlanKey.ORGANIZATION_V3]: { kind: 'included' },
       [BillingPlanKey.PRO]: { kind: 'included' },
       [BillingPlanKey.PRO_V2]: { kind: 'included' },
     },
@@ -400,7 +574,9 @@ export const SETTINGS_BILLING_PLAN_COMPARISON_ROWS = [
     featureLabel: msg`Data Processing Agreement (DPA)`,
     plans: {
       [BillingPlanKey.ENTERPRISE]: { kind: 'included' },
+      [BillingPlanKey.ENTERPRISE_V2]: { kind: 'included' },
       [BillingPlanKey.ORGANIZATION_V2]: { kind: 'included' },
+      [BillingPlanKey.ORGANIZATION_V3]: { kind: 'included' },
       [BillingPlanKey.PRO]: { kind: 'included' },
       [BillingPlanKey.PRO_V2]: { kind: 'included' },
     },
@@ -411,7 +587,9 @@ export const SETTINGS_BILLING_PLAN_COMPARISON_ROWS = [
     featureLabel: msg`Community`,
     plans: {
       [BillingPlanKey.ENTERPRISE]: { kind: 'included' },
+      [BillingPlanKey.ENTERPRISE_V2]: { kind: 'included' },
       [BillingPlanKey.ORGANIZATION_V2]: { kind: 'included' },
+      [BillingPlanKey.ORGANIZATION_V3]: { kind: 'included' },
       [BillingPlanKey.PRO]: { kind: 'included' },
       [BillingPlanKey.PRO_V2]: { kind: 'included' },
     },
@@ -421,7 +599,9 @@ export const SETTINGS_BILLING_PLAN_COMPARISON_ROWS = [
     featureLabel: msg`Help center`,
     plans: {
       [BillingPlanKey.ENTERPRISE]: { kind: 'included' },
+      [BillingPlanKey.ENTERPRISE_V2]: { kind: 'included' },
       [BillingPlanKey.ORGANIZATION_V2]: { kind: 'included' },
+      [BillingPlanKey.ORGANIZATION_V3]: { kind: 'included' },
       [BillingPlanKey.PRO]: { kind: 'included' },
       [BillingPlanKey.PRO_V2]: { kind: 'included' },
     },
@@ -431,7 +611,9 @@ export const SETTINGS_BILLING_PLAN_COMPARISON_ROWS = [
     featureLabel: msg`Email and Chat`,
     plans: {
       [BillingPlanKey.ENTERPRISE]: { kind: 'included' },
+      [BillingPlanKey.ENTERPRISE_V2]: { kind: 'included' },
       [BillingPlanKey.ORGANIZATION_V2]: { kind: 'included' },
+      [BillingPlanKey.ORGANIZATION_V3]: { kind: 'included' },
       [BillingPlanKey.PRO]: { kind: 'included' },
       [BillingPlanKey.PRO_V2]: { kind: 'included' },
     },
@@ -441,7 +623,9 @@ export const SETTINGS_BILLING_PLAN_COMPARISON_ROWS = [
     featureLabel: msg`Priority support`,
     plans: {
       [BillingPlanKey.ENTERPRISE]: { kind: 'included' },
+      [BillingPlanKey.ENTERPRISE_V2]: { kind: 'included' },
       [BillingPlanKey.ORGANIZATION_V2]: { kind: 'included' },
+      [BillingPlanKey.ORGANIZATION_V3]: { kind: 'excluded' },
       [BillingPlanKey.PRO]: { kind: 'excluded' },
       [BillingPlanKey.PRO_V2]: { kind: 'excluded' },
     },
@@ -451,7 +635,9 @@ export const SETTINGS_BILLING_PLAN_COMPARISON_ROWS = [
     featureLabel: msg`Implementation partners`,
     plans: {
       [BillingPlanKey.ENTERPRISE]: { kind: 'included' },
+      [BillingPlanKey.ENTERPRISE_V2]: { kind: 'included' },
       [BillingPlanKey.ORGANIZATION_V2]: { kind: 'included' },
+      [BillingPlanKey.ORGANIZATION_V3]: { kind: 'included' },
       [BillingPlanKey.PRO]: { kind: 'excluded' },
       [BillingPlanKey.PRO_V2]: { kind: 'excluded' },
     },
@@ -462,7 +648,9 @@ export const SETTINGS_BILLING_PLAN_COMPARISON_ROWS = [
     featureLabel: msg`Custom apps`,
     plans: {
       [BillingPlanKey.ENTERPRISE]: { kind: 'text', text: msg`Unlimited` },
+      [BillingPlanKey.ENTERPRISE_V2]: { kind: 'text', text: msg`Unlimited` },
       [BillingPlanKey.ORGANIZATION_V2]: { kind: 'text', text: msg`Unlimited` },
+      [BillingPlanKey.ORGANIZATION_V3]: { kind: 'text', text: msg`Unlimited` },
       [BillingPlanKey.PRO]: { kind: 'text', text: msg`Unlimited` },
       [BillingPlanKey.PRO_V2]: { kind: 'text', text: msg`Unlimited` },
     },
@@ -472,7 +660,9 @@ export const SETTINGS_BILLING_PLAN_COMPARISON_ROWS = [
     featureLabel: msg`Subdomain (yourco.twenty.com)`,
     plans: {
       [BillingPlanKey.ENTERPRISE]: { kind: 'included' },
+      [BillingPlanKey.ENTERPRISE_V2]: { kind: 'included' },
       [BillingPlanKey.ORGANIZATION_V2]: { kind: 'included' },
+      [BillingPlanKey.ORGANIZATION_V3]: { kind: 'included' },
       [BillingPlanKey.PRO]: { kind: 'included' },
       [BillingPlanKey.PRO_V2]: { kind: 'included' },
     },
@@ -482,7 +672,9 @@ export const SETTINGS_BILLING_PLAN_COMPARISON_ROWS = [
     featureLabel: msg`Custom domain (crm.yourco.com)`,
     plans: {
       [BillingPlanKey.ENTERPRISE]: { kind: 'included' },
+      [BillingPlanKey.ENTERPRISE_V2]: { kind: 'included' },
       [BillingPlanKey.ORGANIZATION_V2]: { kind: 'included' },
+      [BillingPlanKey.ORGANIZATION_V3]: { kind: 'included' },
       [BillingPlanKey.PRO]: { kind: 'excluded' },
       [BillingPlanKey.PRO_V2]: { kind: 'excluded' },
     },
@@ -493,7 +685,9 @@ export const SETTINGS_BILLING_PLAN_COMPARISON_ROWS = [
     featureLabel: msg`REST & GraphQL API`,
     plans: {
       [BillingPlanKey.ENTERPRISE]: { kind: 'included' },
+      [BillingPlanKey.ENTERPRISE_V2]: { kind: 'included' },
       [BillingPlanKey.ORGANIZATION_V2]: { kind: 'included' },
+      [BillingPlanKey.ORGANIZATION_V3]: { kind: 'included' },
       [BillingPlanKey.PRO]: { kind: 'included' },
       [BillingPlanKey.PRO_V2]: { kind: 'included' },
     },
@@ -503,7 +697,9 @@ export const SETTINGS_BILLING_PLAN_COMPARISON_ROWS = [
     featureLabel: msg`Webhooks`,
     plans: {
       [BillingPlanKey.ENTERPRISE]: { kind: 'included' },
+      [BillingPlanKey.ENTERPRISE_V2]: { kind: 'included' },
       [BillingPlanKey.ORGANIZATION_V2]: { kind: 'included' },
+      [BillingPlanKey.ORGANIZATION_V3]: { kind: 'included' },
       [BillingPlanKey.PRO]: { kind: 'included' },
       [BillingPlanKey.PRO_V2]: { kind: 'included' },
     },
@@ -513,7 +709,9 @@ export const SETTINGS_BILLING_PLAN_COMPARISON_ROWS = [
     featureLabel: msg`MCP server`,
     plans: {
       [BillingPlanKey.ENTERPRISE]: { kind: 'included' },
+      [BillingPlanKey.ENTERPRISE_V2]: { kind: 'included' },
       [BillingPlanKey.ORGANIZATION_V2]: { kind: 'included' },
+      [BillingPlanKey.ORGANIZATION_V3]: { kind: 'included' },
       [BillingPlanKey.PRO]: { kind: 'included' },
       [BillingPlanKey.PRO_V2]: { kind: 'included' },
     },
@@ -523,7 +721,9 @@ export const SETTINGS_BILLING_PLAN_COMPARISON_ROWS = [
     featureLabel: msg`App logs`,
     plans: {
       [BillingPlanKey.ENTERPRISE]: { kind: 'included' },
+      [BillingPlanKey.ENTERPRISE_V2]: { kind: 'included' },
       [BillingPlanKey.ORGANIZATION_V2]: { kind: 'included' },
+      [BillingPlanKey.ORGANIZATION_V3]: { kind: 'included' },
       [BillingPlanKey.PRO]: { kind: 'included' },
       [BillingPlanKey.PRO_V2]: { kind: 'included' },
     },
@@ -533,7 +733,9 @@ export const SETTINGS_BILLING_PLAN_COMPARISON_ROWS = [
     featureLabel: msg`Install shared tarball app`,
     plans: {
       [BillingPlanKey.ENTERPRISE]: { kind: 'included' },
+      [BillingPlanKey.ENTERPRISE_V2]: { kind: 'included' },
       [BillingPlanKey.ORGANIZATION_V2]: { kind: 'included' },
+      [BillingPlanKey.ORGANIZATION_V3]: { kind: 'included' },
       [BillingPlanKey.PRO]: { kind: 'excluded' },
       [BillingPlanKey.PRO_V2]: { kind: 'excluded' },
     },
@@ -543,7 +745,15 @@ export const SETTINGS_BILLING_PLAN_COMPARISON_ROWS = [
     featureLabel: msg`API calls`,
     plans: {
       [BillingPlanKey.ENTERPRISE]: { kind: 'text', text: msg`100 per minute` },
+      [BillingPlanKey.ENTERPRISE_V2]: {
+        kind: 'text',
+        text: msg`100 per minute`,
+      },
       [BillingPlanKey.ORGANIZATION_V2]: {
+        kind: 'text',
+        text: msg`100 per minute`,
+      },
+      [BillingPlanKey.ORGANIZATION_V3]: {
         kind: 'text',
         text: msg`100 per minute`,
       },

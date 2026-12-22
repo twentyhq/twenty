@@ -167,6 +167,14 @@ export const SettingsBillingPlanComparisonTableRow = ({
     );
   }
 
+  const isDisplayed =
+    !isDefined(row.displayedWithPlanKeys) ||
+    row.displayedWithPlanKeys.some((planKey) => planKeys.includes(planKey));
+
+  if (!isDisplayed) {
+    return null;
+  }
+
   return (
     <>
       <StyledFeatureLabelCell hasTopBorder={hasTopBorder} isLabel>
