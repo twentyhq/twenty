@@ -92,6 +92,19 @@ export const Geometry: Story = {
   },
 };
 
+export const Large: Story = {
+  ...Display,
+  args: { size: 'lg' },
+  play: async ({ canvasElement }) => {
+    const icon = canvasElement.querySelector('svg')!;
+    const tile = icon.parentElement!.parentElement!;
+
+    await expect(tile.getBoundingClientRect().width).toBe(24);
+    await expect(tile.getBoundingClientRect().height).toBe(24);
+    await expect(icon.getBoundingClientRect().width).toBe(16);
+  },
+};
+
 export const CustomNode: Story = {
   args: {
     icon: (
