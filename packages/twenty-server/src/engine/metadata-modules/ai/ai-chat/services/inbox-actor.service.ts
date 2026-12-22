@@ -125,6 +125,33 @@ export class InboxActorService {
     };
   }
 
+  async isToolCallFromAutomatedRun({
+    workspaceId,
+    threadId,
+    messageId,
+  }: {
+    workspaceId: string;
+    threadId: string;
+    messageId: string;
+  }): Promise<boolean> {
+    const toolCallMessage = await this.messages.findOne(workspaceId, {
+      where: { id: messageId, threadId, role: InboxMessageRole.ASSISTANT },
+      select: ['turnId'],
+    });
+
+    if (!isDefined(toolCallMessage?.turnId)) {
+      return false;
+    }
+
+    const turnStarter = await this.findTurnStarter({
+      workspaceId,
+      threadId,
+      turnId: toolCallMessage.turnId,
+    });
+
+    return !isDefined(turnStarter);
+  }
+
   private async loadThreadOwnerWorkspaceMemberId({
     workspaceId,
     threadId,

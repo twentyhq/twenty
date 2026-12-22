@@ -238,6 +238,7 @@ export class ToolCallAnswerService {
           pausingToolCall,
           answer: toolCallAnswer,
           threadId,
+          messageId: toolPart.messageId,
           workspaceId,
         }));
 

@@ -538,7 +538,7 @@ export class AgentRunTurnService {
     persona,
     workspaceId,
     threadId,
-    executionContext: { authContext, actorMetadata },
+    executionContext: { authContext, actorMetadata, turnCreatedBy },
     toolLoadingStrategy,
     toolsetOverride,
   }: Pick<
@@ -567,6 +567,7 @@ export class AgentRunTurnService {
       authContext: runAuthContext,
       application: persona.application,
       actorMetadata,
+      isAutomatedRun: !isDefined(turnCreatedBy.workspaceMemberId),
       excludedToolNames: new Set([
         ...OUTPUT_NAVIGATION_TOOL_NAMES,
         ...AGENT_RUN_EXCLUDED_TOOL_NAMES,

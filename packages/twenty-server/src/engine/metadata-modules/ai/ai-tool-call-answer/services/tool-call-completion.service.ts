@@ -56,11 +56,13 @@ export class ToolCallCompletionService {
     pausingToolCall,
     answer,
     threadId,
+    messageId,
     workspaceId,
   }: {
     pausingToolCall: PausingToolCall;
     answer: ToolCallAnswer;
     threadId: string;
+    messageId: string;
     workspaceId: string;
   }): Promise<PausingToolCompletion> {
     const memberAuthContext = await this.findMemberAuthContext({
@@ -88,6 +90,7 @@ export class ToolCallCompletionService {
           workspaceId,
           userWorkspaceId: memberAuthContext.userWorkspaceId,
           threadId,
+          messageId,
         }),
       }),
     );
@@ -180,6 +183,7 @@ export class ToolCallCompletionService {
       pausingToolCall,
       answer: queuedAnswer,
       threadId,
+      messageId,
       workspaceId,
     });
     const completedToolResult = addDecidedByToToolResult({
@@ -278,10 +282,12 @@ export class ToolCallCompletionService {
     workspaceId,
     userWorkspaceId,
     threadId,
+    messageId,
   }: {
     workspaceId: string;
     userWorkspaceId: string;
     threadId: string;
+    messageId: string;
   }): PausingToolCompletionContext {
     let toolContext: Promise<ToolContext> | undefined;
 
@@ -292,6 +298,7 @@ export class ToolCallCompletionService {
           workspaceId,
           userWorkspaceId,
           threadId,
+          messageId,
         });
 
         return this.toolRegistryService.resolveAndExecute(toolName, args, {
@@ -306,10 +313,12 @@ export class ToolCallCompletionService {
     workspaceId,
     userWorkspaceId,
     threadId,
+    messageId,
   }: {
     workspaceId: string;
     userWorkspaceId: string;
     threadId: string;
+    messageId: string;
   }): Promise<ToolContext> {
     const authContext = workspaceAuthContextStorage.getStore();
 
@@ -340,6 +349,11 @@ export class ToolCallCompletionService {
       userId,
       userWorkspaceId,
       threadId,
+      isAutomatedRun: await this.actorService.isToolCallFromAutomatedRun({
+        workspaceId,
+        threadId,
+        messageId,
+      }),
       locale: userContext.locale as ToolContext['locale'],
     };
   }

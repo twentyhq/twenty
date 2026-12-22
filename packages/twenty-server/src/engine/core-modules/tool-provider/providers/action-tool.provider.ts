@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
+import { isNonEmptyString } from '@sniptt/guards';
 import { PermissionFlagType } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 import { z } from 'zod';
@@ -43,8 +44,16 @@ import { type ToolInput } from 'src/engine/core-modules/tool/types/tool-input.ty
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 import { type Tool } from 'src/engine/core-modules/tool/types/tool.type';
 import { buildInvalidToolArgumentsOutput } from 'src/engine/core-modules/tool/utils/build-invalid-tool-arguments-output.util';
+import { ConnectedAccountMetadataService } from 'src/engine/metadata-modules/connected-account/connected-account-metadata.service';
+import { isConnectedAccountUsableByCaller } from 'src/engine/metadata-modules/connected-account/utils/is-connected-account-usable-by-caller.util';
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 import { SaveCampaignTool } from 'src/modules/emailing/tools/save-campaign-tool';
+
+const CONNECTED_ACCOUNT_TOOL_NAMES = new Set([
+  'send_email',
+  'draft_email',
+  'create_calendar_event',
+]);
 
 @Injectable()
 export class ActionToolProvider implements ToolProvider {
@@ -68,6 +77,7 @@ export class ActionToolProvider implements ToolProvider {
     private readonly readFileTool: ReadFileTool,
     private readonly codeInterpreterService: CodeInterpreterService,
     private readonly settingPermissionsService: SettingPermissionsService,
+    private readonly connectedAccountMetadataService: ConnectedAccountMetadataService,
     private readonly i18nService: I18nService,
   ) {
     this.toolMap = new Map<string, Tool>([
@@ -290,7 +300,21 @@ export class ActionToolProvider implements ToolProvider {
       });
     }
 
-    return tool.execute(parsedInput.data as ToolInput, {
+    const resolution = await this.resolveConnectedAccountForCaller({
+      toolName,
+      input: parsedInput.data as ToolInput,
+      context,
+    });
+
+    if ('error' in resolution) {
+      return {
+        success: false,
+        message: `Failed to execute ${toolName}`,
+        error: resolution.error,
+      };
+    }
+
+    return tool.execute(resolution.input, {
       workspaceId: context.workspaceId,
       actorMetadata: context.actorMetadata,
       userId: context.userId,
@@ -305,6 +329,57 @@ export class ActionToolProvider implements ToolProvider {
       authContext: context.authContext,
       onCodeExecutionUpdate: context.onCodeExecutionUpdate,
     });
+  }
+
+  // Checked here and not in the composers, which workflow steps share: a step may use another member's account
+  private async resolveConnectedAccountForCaller({
+    toolName,
+    input,
+    context: { workspaceId, userWorkspaceId, isAutomatedRun = false },
+  }: {
+    toolName: string;
+    input: ToolInput;
+    context: ToolContext;
+  }): Promise<{ input: ToolInput } | { error: string }> {
+    if (
+      !CONNECTED_ACCOUNT_TOOL_NAMES.has(toolName) ||
+      !isDefined(userWorkspaceId) ||
+      isAutomatedRun
+    ) {
+      return { input };
+    }
+
+    if (isNonEmptyString(input.connectedAccountId)) {
+      const connectedAccount =
+        await this.connectedAccountMetadataService.findById({
+          id: input.connectedAccountId,
+          workspaceId,
+        });
+
+      return isDefined(connectedAccount) &&
+        isConnectedAccountUsableByCaller({ connectedAccount, userWorkspaceId })
+        ? { input }
+        : {
+            error: `No connected account the user can use was found for id '${input.connectedAccountId}'`,
+          };
+    }
+
+    // the email composer already defaults to an account the caller can use
+    if (toolName !== 'create_calendar_event') {
+      return { input };
+    }
+
+    const connectedAccountId =
+      await this.connectedAccountMetadataService.findDefaultCalendarAccountIdForCaller(
+        { workspaceId, userWorkspaceId },
+      );
+
+    return isDefined(connectedAccountId)
+      ? { input: { ...input, connectedAccountId } }
+      : {
+          error:
+            'The user has no connected Google, Microsoft or CalDAV account with calendar sync enabled',
+        };
   }
 
   private buildDescriptor(
