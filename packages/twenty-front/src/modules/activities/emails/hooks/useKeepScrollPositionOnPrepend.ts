@@ -46,7 +46,6 @@ export const useKeepScrollPositionOnPrepend = ({
     };
   }, [scrollContainerRef, scrollContentRef]);
 
-  // Items added above the viewport keep its distance to the bottom unchanged
   useLayoutEffect(() => {
     const scrollContainerElement = scrollContainerRef.current;
 
