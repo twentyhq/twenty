@@ -42,7 +42,9 @@ import { RotateClientSecretDTO } from 'src/engine/core-modules/application/appli
 import { TransferApplicationRegistrationOwnershipInput } from 'src/engine/core-modules/application/application-registration/dtos/transfer-application-registration-ownership.input';
 import { UpdateApplicationRegistrationBillingInput } from 'src/engine/core-modules/application/application-registration/dtos/update-application-registration-billing.input';
 import { UpdateApplicationRegistrationInput } from 'src/engine/core-modules/application/application-registration/dtos/update-application-registration.input';
+import { ApplicationBillingOperationAmountDTO } from 'src/engine/core-modules/application/dtos/application-billing-operation-amount.dto';
 import { ApplicationBillingPriceDTO } from 'src/engine/core-modules/application/dtos/application-billing-price.dto';
+import { toApplicationBillingOperationAmountDtos } from 'src/engine/core-modules/application/utils/to-application-billing-operation-amount-dtos.util';
 import { toApplicationBillingPriceDto } from 'src/engine/core-modules/application/utils/to-application-billing-price-dto.util';
 import { ApplicationRegistrationSourceType } from 'src/engine/core-modules/application/application-registration/enums/application-registration-source-type.enum';
 import { AuthGraphqlApiExceptionFilter } from 'src/engine/core-modules/auth/filters/auth-graphql-api-exception.filter';
@@ -629,6 +631,19 @@ export class ApplicationRegistrationResolver {
     @Parent() registration: ApplicationRegistrationEntity,
   ): ApplicationBillingPriceDTO[] {
     return (registration.billingPrices ?? []).map(toApplicationBillingPriceDto);
+  }
+
+  @ResolveField(() => [ApplicationBillingOperationAmountDTO])
+  @UseGuards(NoPermissionGuard)
+  async billingOperationAmounts(
+    @Parent() registration: ApplicationRegistrationEntity,
+  ): Promise<ApplicationBillingOperationAmountDTO[]> {
+    return toApplicationBillingOperationAmountDtos({
+      declaredOperations:
+        (await this.applicationRegistrationService.findBilling(registration.id))
+          ?.operations ?? {},
+      billingOperationAmounts: registration.billingOperationAmounts,
+    });
   }
 
   @ResolveField(() => [String])

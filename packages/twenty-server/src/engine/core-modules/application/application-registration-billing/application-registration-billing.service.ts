@@ -9,6 +9,10 @@ import { Repository } from 'typeorm';
 import { ApplicationRegistrationEntity } from 'src/engine/core-modules/application/application-registration/application-registration.entity';
 import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
 
+type BillingOperationAmounts = NonNullable<
+  ApplicationRegistrationEntity['billingOperationAmounts']
+>;
+
 type RegistrationBillingPriceSource = Pick<
   ApplicationRegistrationEntity,
   'billingPrices' | 'ownerWorkspaceId'
@@ -29,11 +33,7 @@ export class ApplicationRegistrationBillingService {
   }: RegistrationBillingPriceSource): Promise<boolean> {
     return (
       isDefined(billingPrices) &&
-      isDefined(ownerWorkspaceId) &&
-      (await this.featureFlagService.isFeatureEnabled(
-        FeatureFlagKey.IS_APPLICATION_REGISTRATION_PRICING_ENABLED,
-        ownerWorkspaceId,
-      ))
+      (await this.isRegistrationPricingEnabled(ownerWorkspaceId))
     );
   }
 
@@ -47,6 +47,31 @@ export class ApplicationRegistrationBillingService {
     return (await this.areBillingPricesManagedOnRegistration(registration))
       ? (registration.billingPrices ?? undefined)
       : manifestBillingPrices;
+  }
+
+  async resolveBillingOperationAmounts({
+    billingOperationAmounts,
+    ownerWorkspaceId,
+  }: Pick<
+    ApplicationRegistrationEntity,
+    'billingOperationAmounts' | 'ownerWorkspaceId'
+  >): Promise<BillingOperationAmounts | null> {
+    return isDefined(billingOperationAmounts) &&
+      (await this.isRegistrationPricingEnabled(ownerWorkspaceId))
+      ? billingOperationAmounts
+      : null;
+  }
+
+  private async isRegistrationPricingEnabled(
+    ownerWorkspaceId: string | null,
+  ): Promise<boolean> {
+    return (
+      isDefined(ownerWorkspaceId) &&
+      (await this.featureFlagService.isFeatureEnabled(
+        FeatureFlagKey.IS_APPLICATION_REGISTRATION_PRICING_ENABLED,
+        ownerWorkspaceId,
+      ))
+    );
   }
 
   // For callers that only hold the manifest billing: the full registration row can be large

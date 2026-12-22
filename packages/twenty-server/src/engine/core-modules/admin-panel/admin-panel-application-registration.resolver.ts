@@ -3,11 +3,14 @@ import { Context, Int, Parent, ResolveField } from '@nestjs/graphql';
 
 import { AdminResolver } from 'src/engine/api/graphql/graphql-config/decorators/admin-resolver.decorator';
 import { ApplicationRegistrationAssetUrlService } from 'src/engine/core-modules/application/application-registration/application-registration-asset-url.service';
+import { ApplicationRegistrationService } from 'src/engine/core-modules/application/application-registration/application-registration.service';
 import { ApplicationRegistrationEntity } from 'src/engine/core-modules/application/application-registration/application-registration.entity';
 import { ApplicationRegistrationConfigurationIssue } from 'src/engine/core-modules/application/application-registration/enums/application-registration-configuration-issue.enum';
 import { type AdminApplicationRegistrationListItem } from 'src/engine/core-modules/application/application-registration/dtos/paginated-application-registrations.dto';
 import { getApplicationAuthorDisplayName } from 'src/engine/core-modules/application/application-registration/utils/get-application-author-display-name.util';
+import { ApplicationBillingOperationAmountDTO } from 'src/engine/core-modules/application/dtos/application-billing-operation-amount.dto';
 import { ApplicationBillingPriceDTO } from 'src/engine/core-modules/application/dtos/application-billing-price.dto';
+import { toApplicationBillingOperationAmountDtos } from 'src/engine/core-modules/application/utils/to-application-billing-operation-amount-dtos.util';
 import { toApplicationBillingPriceDto } from 'src/engine/core-modules/application/utils/to-application-billing-price-dto.util';
 import { type IDataloaders } from 'src/engine/dataloaders/dataloader.interface';
 import { NoPermissionGuard } from 'src/engine/guards/no-permission.guard';
@@ -16,6 +19,7 @@ import { NoPermissionGuard } from 'src/engine/guards/no-permission.guard';
 export class AdminPanelApplicationRegistrationResolver {
   constructor(
     private readonly applicationRegistrationAssetUrlService: ApplicationRegistrationAssetUrlService,
+    private readonly applicationRegistrationService: ApplicationRegistrationService,
   ) {}
 
   @ResolveField(() => Boolean)
@@ -93,6 +97,19 @@ export class AdminPanelApplicationRegistrationResolver {
     @Parent() registration: ApplicationRegistrationEntity,
   ): ApplicationBillingPriceDTO[] {
     return (registration.billingPrices ?? []).map(toApplicationBillingPriceDto);
+  }
+
+  @ResolveField(() => [ApplicationBillingOperationAmountDTO])
+  @UseGuards(NoPermissionGuard)
+  async billingOperationAmounts(
+    @Parent() registration: ApplicationRegistrationEntity,
+  ): Promise<ApplicationBillingOperationAmountDTO[]> {
+    return toApplicationBillingOperationAmountDtos({
+      declaredOperations:
+        (await this.applicationRegistrationService.findBilling(registration.id))
+          ?.operations ?? {},
+      billingOperationAmounts: registration.billingOperationAmounts,
+    });
   }
 
   @ResolveField(() => [String])
