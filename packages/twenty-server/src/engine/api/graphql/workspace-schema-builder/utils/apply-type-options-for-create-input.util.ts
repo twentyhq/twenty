@@ -30,11 +30,7 @@ export const applyTypeOptionsForCreateInput = <
     );
   }
 
-  if (
-    isDefined(options.nullable) &&
-    !options.nullable &&
-    !isDefined(options.defaultValue)
-  ) {
+  if (options.nullable === false && !isDefined(options.defaultValue)) {
     graphqlType = new GraphQLNonNull(graphqlType) as unknown as T;
   }
 

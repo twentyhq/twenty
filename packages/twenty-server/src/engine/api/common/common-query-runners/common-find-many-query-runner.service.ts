@@ -202,9 +202,7 @@ export class CommonFindManyQueryRunnerService extends CommonBaseQueryRunnerServi
 
     const aggregateNames = Object.keys(args.selectedFieldsResult.aggregates);
     const shouldFetchPage =
-      !isDefined(args.shouldIncludePage) ||
-      args.shouldIncludePage ||
-      aggregateNames.length === 0;
+      args.shouldIncludePage !== false || aggregateNames.length === 0;
 
     const fetchPageWithRelations = async () => {
       // Raw rows carry the ordered join columns, so cursors get relation values whatever the client selected
