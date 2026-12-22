@@ -4,6 +4,7 @@ import { expect, within } from 'storybook/test';
 import { IconBuildingSkyscraper } from '@ui/icon';
 import { Text } from '@ui/primitives/typography/Text/Text';
 import { A11Y_DEFER_COLOR_CONTRAST, ComponentDecorator } from '@ui/testing';
+import { themeCssVariables } from '@ui/theme';
 
 import { TintedIconTile } from '../TintedIconTile';
 
@@ -41,12 +42,22 @@ const ICON_AND_BACKGROUND_COLOR_PAIRS = [
 
 export const IconColor: Story = {
   render: (args) => (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+    <div
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        gap: themeCssVariables.spacing[2],
+      }}
+    >
       {ICON_AND_BACKGROUND_COLOR_PAIRS.map(
         ({ iconColor, backgroundColor, label }) => (
           <Text
             key={label}
-            style={{ display: 'flex', alignItems: 'center', gap: 12 }}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: themeCssVariables.spacing[3],
+            }}
           >
             <TintedIconTile
               {...args}
