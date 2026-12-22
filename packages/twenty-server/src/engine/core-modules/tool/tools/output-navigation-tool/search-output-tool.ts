@@ -93,8 +93,7 @@ export class SearchOutputTool implements Tool {
         return {
           success: false,
           message: 'Search took too long',
-          error:
-            'The pattern took too long to match against this file. Use literal text or a simpler pattern without nested or overlapping repetition.',
+          error: error.message,
         };
       }
 

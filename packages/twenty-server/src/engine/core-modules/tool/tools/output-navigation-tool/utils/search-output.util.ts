@@ -142,7 +142,9 @@ export const searchOutput = (
       'code' in error &&
       error.code === 'ERR_SCRIPT_EXECUTION_TIMEOUT'
     ) {
-      throw new SearchOutputTimeoutError('Search pattern took too long.');
+      throw new SearchOutputTimeoutError(
+        'The pattern took too long to match. Search for literal text, or replace ".*" and nested repetition with a bounded form such as ".{0,100}": the file is often a single long line. Text around each match is already returned as context.',
+      );
     }
 
     throw error;

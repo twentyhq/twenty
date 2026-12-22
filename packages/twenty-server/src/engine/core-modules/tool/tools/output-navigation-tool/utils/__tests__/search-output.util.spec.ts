@@ -205,7 +205,7 @@ describe('searchOutput', () => {
 
     expect(() =>
       searchOutput({
-        content: `${'a'.repeat(26)}b`,
+        content: `${'a'.repeat(28)}b`,
         pattern: '(a+)+$',
         maxMatches: 10,
         offset: 0,
