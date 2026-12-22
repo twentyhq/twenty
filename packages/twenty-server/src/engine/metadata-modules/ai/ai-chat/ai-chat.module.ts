@@ -37,6 +37,7 @@ import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspac
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
 
 import { AgentInboxProposalService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-inbox-proposal.service';
+import { ContinueInboxThreadBulkActionJob } from 'src/engine/metadata-modules/ai/ai-chat/jobs/continue-inbox-thread-bulk-action.job';
 import { FlushQueuedInboxMessagesJob } from 'src/engine/metadata-modules/ai/ai-chat/jobs/flush-queued-inbox-messages.job';
 import { StreamInboxJob } from 'src/engine/metadata-modules/ai/ai-chat/jobs/stream-inbox.job';
 import { InboxResolver } from 'src/engine/metadata-modules/ai/ai-chat/resolvers/inbox.resolver';
@@ -44,6 +45,7 @@ import { InboxThreadResolver } from 'src/engine/metadata-modules/ai/ai-chat/reso
 import { InboxChannelResolver } from 'src/engine/metadata-modules/ai/ai-chat/resolvers/inbox-channel.resolver';
 import { InboxThreadParticipantResolver } from 'src/engine/metadata-modules/ai/ai-chat/resolvers/inbox-thread-participant.resolver';
 import { InboxThreadBulkActionResolver } from 'src/engine/metadata-modules/ai/ai-chat/resolvers/inbox-thread-bulk-action.resolver';
+import { InboxThreadBulkActionService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-bulk-action.service';
 import { InboxThreadFilterService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-filter.service';
 import { InboxMessageReactionResolver } from 'src/engine/metadata-modules/ai/ai-chat/resolvers/inbox-message-reaction.resolver';
 import { InboxMessageReactionService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-message-reaction.service';
@@ -114,6 +116,8 @@ import { InboxWebPushNotificationService } from 'src/engine/metadata-modules/ai/
     InboxChannelResolver,
     InboxThreadParticipantResolver,
     InboxThreadBulkActionResolver,
+    InboxThreadBulkActionService,
+    ContinueInboxThreadBulkActionJob,
     InboxThreadFilterService,
     InboxMessageReactionResolver,
     InboxMessageReactionService,

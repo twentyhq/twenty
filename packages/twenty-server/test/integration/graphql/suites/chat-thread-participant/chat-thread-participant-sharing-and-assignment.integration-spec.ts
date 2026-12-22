@@ -683,7 +683,10 @@ describe('Chat thread participant sharing, subscription and assignment through t
     });
 
     expect(response.body.errors).toBeUndefined();
-    expect(response.body.data.skippedCount).toBe(0);
+    expect(response.body.data.result).toEqual({
+      skippedCount: 0,
+      isContinuingInBackground: false,
+    });
     for (const threadId of [sharedId, privateId]) {
       expect(await readAssigneeId(threadId)).toBe(assigneeWorkspaceMemberId);
       expect(
@@ -720,7 +723,7 @@ describe('Chat thread participant sharing, subscription and assignment through t
       );
 
       expect(response.body.errors).toBeUndefined();
-      expect(response.body.data.skippedCount).toBe(1);
+      expect(response.body.data.result.skippedCount).toBe(1);
       expect(await readAssigneeId(readOnlyId)).toBe(
         WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
       );

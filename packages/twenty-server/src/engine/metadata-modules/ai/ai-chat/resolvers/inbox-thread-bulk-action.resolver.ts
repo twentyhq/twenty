@@ -1,5 +1,5 @@
 import { UseFilters, UseGuards, UseInterceptors } from '@nestjs/common';
-import { Args, Int, Mutation } from '@nestjs/graphql';
+import { Args, Mutation } from '@nestjs/graphql';
 
 import { isUndefined } from '@sniptt/guards';
 import GraphQLJSON from 'graphql-type-json';
@@ -13,11 +13,10 @@ import { AuthGraphqlApiExceptionFilter } from 'src/engine/core-modules/auth/filt
 import { type UserWorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { AuthContext } from 'src/engine/decorators/auth/auth-context.decorator';
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
+import { InboxThreadBulkActionResultDTO } from 'src/engine/metadata-modules/ai/ai-chat/dtos/inbox-thread-bulk-action-result.dto';
 import { InboxActionTarget } from 'src/engine/metadata-modules/ai/ai-chat/enums/inbox-action-target.enum';
 import { InboxAction } from 'src/engine/metadata-modules/ai/ai-chat/enums/inbox-action.enum';
-import { InboxThreadFilterService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-filter.service';
-import { InboxThreadTriageService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-triage.service';
-import { InboxThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread.service';
+import { InboxThreadBulkActionService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-bulk-action.service';
 import { assertValidInboxSnoozeTimeOrThrow } from 'src/engine/metadata-modules/ai/ai-chat/utils/assert-valid-inbox-snooze-time-or-throw.util';
 import {
   AiException,
@@ -47,13 +46,12 @@ import { AiGraphqlApiExceptionInterceptor } from 'src/engine/metadata-modules/ai
 @MetadataResolver()
 export class InboxThreadBulkActionResolver {
   constructor(
-    private readonly threadFilterService: InboxThreadFilterService,
-    private readonly triageService: InboxThreadTriageService,
-    private readonly threadService: InboxThreadService,
+    private readonly bulkActionService: InboxThreadBulkActionService,
   ) {}
 
-  @Mutation(() => Int, {
-    description: 'Updates matching threads and returns the number skipped.',
+  @Mutation(() => InboxThreadBulkActionResultDTO, {
+    description:
+      'Updates matching threads, in the background past the mutation limit.',
   })
   async updateAgentChatThreadInboxStateByFilter(
     @Args('filter', { type: () => GraphQLJSON })
@@ -65,25 +63,24 @@ export class InboxThreadBulkActionResolver {
     @Args('snoozedUntil', { type: () => Date, nullable: true })
     snoozedUntil: Date | null,
     @AuthContext() authContext: UserWorkspaceAuthContext,
-  ): Promise<number> {
+  ): Promise<InboxThreadBulkActionResultDTO> {
     assertValidInboxSnoozeTimeOrThrow({ action, snoozedUntil });
 
-    return this.threadFilterService.processBatchesOrThrow({
+    return this.bulkActionService.runOrThrow({
       authContext,
       filter,
-      processBatch: (threadIds) =>
-        this.triageService.updateInboxStateBatch({
-          authContext,
-          threadIds,
-          action,
-          target,
-          snoozedUntil: snoozedUntil ?? null,
-        }),
+      action: {
+        type: 'updateInboxState',
+        action,
+        target,
+        snoozedUntil: snoozedUntil?.toISOString() ?? null,
+      },
     });
   }
 
-  @Mutation(() => Int, {
-    description: 'Assigns matching threads and returns the number skipped.',
+  @Mutation(() => InboxThreadBulkActionResultDTO, {
+    description:
+      'Assigns matching threads, in the background past the mutation limit.',
   })
   async assignInboxThreadsByFilter(
     @Args('filter', { type: () => GraphQLJSON })
@@ -94,7 +91,7 @@ export class InboxThreadBulkActionResolver {
     })
     assigneeWorkspaceMemberId: string | null | undefined,
     @AuthContext() authContext: UserWorkspaceAuthContext,
-  ): Promise<number> {
+  ): Promise<InboxThreadBulkActionResultDTO> {
     if (isUndefined(assigneeWorkspaceMemberId)) {
       throw new AiException(
         'Assignee must be a workspace member id, or null to unassign',
@@ -102,15 +99,10 @@ export class InboxThreadBulkActionResolver {
       );
     }
 
-    return this.threadFilterService.processBatchesOrThrow({
+    return this.bulkActionService.runOrThrow({
       authContext,
       filter,
-      processBatch: (threadIds) =>
-        this.threadService.assignBatch({
-          authContext,
-          threadIds,
-          assigneeWorkspaceMemberId,
-        }),
+      action: { type: 'assign', assigneeWorkspaceMemberId },
     });
   }
 }
