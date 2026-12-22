@@ -43,6 +43,7 @@ import {
   IconTag,
 } from 'twenty-ui/icon';
 import {
+  type BillingPlanKey,
   CancelSwitchResourceCreditPriceDocument,
   PermissionFlagType,
   SubscriptionInterval,
@@ -106,6 +107,7 @@ export const SettingsBillingSubscriptionInfo = ({
     getBeautifiedRenewDate,
     getBillingPlanLabel,
     getIntervalLabelAsAdjectiveCapitalize,
+    hasSameLabelAsCurrentPlan,
   } = useBillingWording();
   const { getBillingSubscriptionChangeWording } =
     useBillingSubscriptionChangeWording();
@@ -317,13 +319,21 @@ export const SettingsBillingSubscriptionInfo = ({
   const canCancelPlanSwitch =
     isDefined(nextPlan) && currentPlan.planKey !== nextPlan.planKey;
 
+  const getScheduledPlanLabel = (planKey: BillingPlanKey) => {
+    const scheduledPlanLabel = getBillingPlanLabel(planKey);
+
+    return hasSameLabelAsCurrentPlan(planKey)
+      ? t`${scheduledPlanLabel} (new)`
+      : scheduledPlanLabel;
+  };
+
   const scheduledChangeItems = [
     ...(nextPlan && currentPlan.planKey !== nextPlan.planKey
       ? [
           {
             Icon: IconTag,
             label: t`Plan`,
-            value: getBillingPlanLabel(nextPlan.planKey),
+            value: getScheduledPlanLabel(nextPlan.planKey),
           },
         ]
       : []),

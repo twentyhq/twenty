@@ -5,6 +5,7 @@ import { IconArrowUp } from 'twenty-ui/icon';
 import { ComponentDecorator } from 'twenty-ui/testing';
 
 import { SettingsBillingPlanComparisonTable } from '@/settings/billing/components/internal/SettingsBillingPlanComparisonTable';
+import { SETTINGS_BILLING_PLAN_PRICE_FALLBACKS } from '@/settings/billing/constants/SettingsBillingPlanPriceFallbacks';
 import {
   BillingPlanKey,
   SubscriptionInterval,
@@ -45,24 +46,7 @@ const meta = {
         planKey: BillingPlanKey.ENTERPRISE,
       },
     ],
-    planPrices: {
-      [BillingPlanKey.PRO]: {
-        [SubscriptionInterval.Year]: 9,
-        [SubscriptionInterval.Month]: 12,
-      },
-      [BillingPlanKey.ENTERPRISE]: {
-        [SubscriptionInterval.Year]: 19,
-        [SubscriptionInterval.Month]: 25,
-      },
-      [BillingPlanKey.PRO_V2]: {
-        [SubscriptionInterval.Year]: 9,
-        [SubscriptionInterval.Month]: 12,
-      },
-      [BillingPlanKey.ORGANIZATION_V2]: {
-        [SubscriptionInterval.Year]: 19,
-        [SubscriptionInterval.Month]: 25,
-      },
-    },
+    planPrices: SETTINGS_BILLING_PLAN_PRICE_FALLBACKS,
   },
   render: (args) => <BillingComparison {...args} />,
 } satisfies Meta<typeof SettingsBillingPlanComparisonTable>;
