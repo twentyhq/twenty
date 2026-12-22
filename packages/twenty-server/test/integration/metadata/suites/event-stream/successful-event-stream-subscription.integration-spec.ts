@@ -1,30 +1,14 @@
 import { createClient } from 'graphql-sse';
-import gql from 'graphql-tag';
 import { createOneOperation } from 'test/integration/graphql/utils/create-one-operation.util';
 import { destroyOneOperation } from 'test/integration/graphql/utils/destroy-one-operation.util';
-import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
+import { addQueryToEventStream } from 'test/integration/metadata/suites/event-stream/utils/add-query-to-event-stream.util';
+import { onEventSubscriptionQueryFactory } from 'test/integration/metadata/suites/event-stream/utils/on-event-subscription-query-factory.util';
 import { v4 } from 'uuid';
 
 import {
   type EventSubscriptionDTO,
   type ObjectRecordEventWithQueryIdsDTO,
 } from 'src/engine/subscriptions/dtos/event-subscription.dto';
-
-const ON_EVENT_SUBSCRIPTION = `
-  subscription OnEventSubscription($eventStreamId: String!) {
-    onEventSubscription(eventStreamId: $eventStreamId) {
-      eventStreamId
-      objectRecordEventsWithQueryIds {
-        queryIds
-        objectRecordEvent {
-          action
-          objectNameSingular
-          recordId
-        }
-      }
-    }
-  }
-`;
 
 describe('event stream subscription should succeed', () => {
   const companyId = v4();
@@ -48,7 +32,7 @@ describe('event stream subscription should succeed', () => {
   it('should deliver a created record to the query registered on the stream', async () => {
     const events = client.iterate<{
       onEventSubscription: EventSubscriptionDTO;
-    }>({ query: ON_EVENT_SUBSCRIPTION, variables: { eventStreamId } });
+    }>(onEventSubscriptionQueryFactory({ eventStreamId }));
 
     const { value: connectedEvent } = await events.next();
 
@@ -58,24 +42,16 @@ describe('event stream subscription should succeed', () => {
       objectRecordEventsWithQueryIds: [],
     });
 
-    const addQueryResponse = await makeMetadataApiRequest({
-      query: gql`
-        mutation AddQueryToEventStream($input: AddQuerySubscriptionInput!) {
-          addQueryToEventStream(input: $input)
-        }
-      `,
-      variables: {
-        input: {
-          eventStreamId,
-          queryId,
-          operationSignature: { objectNameSingular: 'company', variables: {} },
-        },
+    const { data, errors } = await addQueryToEventStream({
+      input: {
+        eventStreamId,
+        queryId,
+        operationSignature: { objectNameSingular: 'company', variables: {} },
       },
     });
 
-    expect(addQueryResponse.body).toEqual({
-      data: { addQueryToEventStream: true },
-    });
+    expect(errors).toBeUndefined();
+    expect(data).toEqual({ addQueryToEventStream: true });
 
     await createOneOperation({
       objectMetadataSingularName: 'company',
