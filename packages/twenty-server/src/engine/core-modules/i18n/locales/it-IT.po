@@ -10561,6 +10561,11 @@ msgstr "Nessun modello di classificazione configurato."
 msgid "No connected account found for id \"{connectedAccountId}\""
 msgstr "Nessun account connesso trovato per l'ID \"{connectedAccountId}\""
 
+#. js-lingui-id: clzF4d
+#: src/modules/calendar/calendar-event-creation-manager/services/calendar-event-composer.service.ts
+msgid "No Google, Microsoft or CalDAV account with calendar sync is available to you in this workspace"
+msgstr ""
+
 #. js-lingui-id: oRDTVp
 #: src/modules/calendar/calendar-event-creation-manager/services/calendar-event-composer.service.ts
 msgid "No Google, Microsoft or CalDAV account with calendar sync is connected in this workspace"
