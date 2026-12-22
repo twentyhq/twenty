@@ -1211,7 +1211,7 @@ export class ConfigVariables {
   @ConfigVariablesMetadata({
     group: ConfigVariablesGroup.BILLING_CONFIG,
     description:
-      'Usage limit default values per billing plan, for quota and stock defaults and for speed defaults counted per workspace, keyed by plan key then by the default\'s config variable, as {"PRO":{"WORKSPACE_RECORD_LIMIT":1000000,"API_RATE_LIMITING_LONG_LIMIT":50},"ENTERPRISE":{"WORKSPACE_RECORD_LIMIT":null},"TRIAL":{"AI_USER_CREDITS_LIMIT":null}}. TRIAL applies to every trialing subscription and wins over its plan. null means no limit, and a variable left out keeps its own value',
+      'Usage limit default values per billing plan, for quota and stock defaults and for speed defaults counted per workspace, keyed by plan key then by the default\'s config variable, as {"PRO_V2":{"WORKSPACE_RECORD_LIMIT":1000000,"API_RATE_LIMITING_LONG_LIMIT":50},"ENTERPRISE":{"WORKSPACE_RECORD_LIMIT":null},"TRIAL":{"AI_USER_CREDITS_LIMIT":null}}. TRIAL applies to every trialing subscription and wins over its plan. null means no limit, and a variable left out keeps its own value',
     isHiddenInAdminPanel: true,
     type: ConfigVariableType.JSON,
   })

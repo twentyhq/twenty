@@ -20,7 +20,9 @@ import { type SpeedLimitDefault } from 'src/engine/core-modules/usage-limit/type
 import { type UsageLimits } from 'src/engine/core-modules/usage-limit/types/usage-limits.type';
 import { buildSpeedBuckets } from 'src/engine/core-modules/usage-limit/utils/build-speed-buckets.util';
 import { buildSpendersFromAuthContext } from 'src/engine/core-modules/usage-limit/utils/build-spenders-from-auth-context.util';
+import { findSpeedLimitDefaultDefinitionsForSpenders } from 'src/engine/core-modules/usage-limit/utils/find-speed-limit-default-definitions-for-spenders.util';
 import { findUsageLimitDefinition } from 'src/engine/core-modules/usage-limit/utils/find-usage-limit-definition.util';
+import { isCrossWorkspaceSpeedLimitDefault } from 'src/engine/core-modules/usage-limit/utils/is-cross-workspace-speed-limit-default.util';
 import { type UsageOperationType } from 'src/engine/core-modules/usage/enums/usage-operation-type.enum';
 import { type UsageResourceType } from 'src/engine/core-modules/usage/enums/usage-resource-type.enum';
 import { WorkspaceCacheException } from 'src/engine/workspace-cache/exceptions/workspace-cache.exception';
@@ -230,18 +232,15 @@ export class UsageLimitSpeedService {
         limits,
       });
 
-    const spenderTypes = buildSpendersFromAuthContext(authContext).map(
-      ({ spenderType }) => spenderType,
-    );
-
     return buildSpeedBuckets({
       speedLimitDefaults: await this.buildSpeedLimitDefaults({
         workspaceId: authContext.workspace.id,
-        speedLimitDefaultDefinitions: definition.defaults.filter(
-          (speedLimitDefaultDefinition) =>
-            speedLimitDefaultDefinition.operationType === operationType &&
-            spenderTypes.includes(speedLimitDefaultDefinition.spenderType),
-        ),
+        speedLimitDefaultDefinitions:
+          findSpeedLimitDefaultDefinitionsForSpenders({
+            speedLimitDefaultDefinitions: definition.defaults,
+            spenders: buildSpendersFromAuthContext(authContext),
+            operationType,
+          }),
       }),
       limits: enforceableLimits,
       authContext,
@@ -290,8 +289,7 @@ export class UsageLimitSpeedService {
     workspaceId: string;
     speedLimitDefaultDefinition: SpeedLimitDefaultDefinition;
   }): Promise<number | null> {
-    // A counter every workspace shares cannot take one workspace's plan value
-    if (speedLimitDefaultDefinition.counterScope === 'crossWorkspace') {
+    if (isCrossWorkspaceSpeedLimitDefault(speedLimitDefaultDefinition)) {
       return this.twentyConfigService.get(
         speedLimitDefaultDefinition.limitValueConfigVariable,
       );

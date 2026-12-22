@@ -7,6 +7,7 @@ import { type UsageLimitScope } from 'src/engine/core-modules/usage-limit/utils/
 import { findUsageLimitDefaults } from 'src/engine/core-modules/usage-limit/utils/find-usage-limit-defaults.util';
 import { getUsageLimitDefaultOperationTypes } from 'src/engine/core-modules/usage-limit/utils/get-usage-limit-default-operation-types.util';
 import { getUsageLimitDefaultOverrideOperationType } from 'src/engine/core-modules/usage-limit/utils/get-usage-limit-default-override-operation-type.util';
+import { isCrossWorkspaceSpeedLimitDefault } from 'src/engine/core-modules/usage-limit/utils/is-cross-workspace-speed-limit-default.util';
 import { UsageResourceType } from 'src/engine/core-modules/usage/enums/usage-resource-type.enum';
 
 export type UsageLimitDefaultScope = UsageLimitScope & {
@@ -47,11 +48,9 @@ export const buildUsageLimitDefaultScopes = ({
 }): UsageLimitDefaultScope[] =>
   Object.values(UsageResourceType).flatMap((resourceType) =>
     findUsageLimitDefaults({ resourceType }).flatMap((usageLimitDefault) => {
-      const limitValue =
-        usageLimitDefault.limitKind === 'speed' &&
-        usageLimitDefault.counterScope === 'crossWorkspace'
-          ? getConfigValue(usageLimitDefault.limitValueConfigVariable)
-          : getDefaultLimitValue(usageLimitDefault.limitValueConfigVariable);
+      const limitValue = isCrossWorkspaceSpeedLimitDefault(usageLimitDefault)
+        ? getConfigValue(usageLimitDefault.limitValueConfigVariable)
+        : getDefaultLimitValue(usageLimitDefault.limitValueConfigVariable);
       const operationType = getUsageLimitDefaultOverrideOperationType(
         getUsageLimitDefaultOperationTypes(usageLimitDefault),
       );
