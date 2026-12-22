@@ -1,17 +1,20 @@
+import { randomBytes } from 'node:crypto';
+
 import { isNonEmptyString } from '@sniptt/guards';
 import { defineLogicFunction } from 'twenty-sdk/define';
-import { jsonSchemaToInputSchema, kv } from 'twenty-sdk/logic-function';
+import { jsonSchemaToInputSchema } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
 import { GOOGLE_CHAT_SEND_MESSAGE_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { googleChatSendMessageInputSchema } from 'src/logic-functions/schemas/google-chat-send-message-input.schema';
 import { type GoogleChatSendMessageInput } from 'src/logic-functions/types/google-chat-send-message-input.type';
 import { type GoogleChatSendMessageResult } from 'src/logic-functions/types/google-chat-send-message-result.type';
-import { buildGoogleChatSentMessageKvKey } from 'src/logic-functions/utils/build-google-chat-sent-message-kv-key';
+import { buildGoogleChatMessageIdPrefix } from 'src/logic-functions/utils/build-google-chat-message-id-prefix';
 import { createGoogleChatMessage } from 'src/logic-functions/utils/create-google-chat-message';
 import { findGoogleChatKnownSpace } from 'src/logic-functions/utils/find-google-chat-known-space';
 import { getGoogleChatAccessTokenOrThrow } from 'src/logic-functions/utils/get-google-chat-access-token-or-throw';
 import { getGoogleChatCredentialsOrThrow } from 'src/logic-functions/utils/get-google-chat-credentials-or-throw';
+import { getOrCreateGoogleChatMessageTag } from 'src/logic-functions/utils/get-or-create-google-chat-message-tag';
 import { readGoogleChatKnownSpaces } from 'src/logic-functions/utils/read-google-chat-known-spaces';
 import { toErrorMessage } from 'src/logic-functions/utils/to-error-message';
 
@@ -38,6 +41,11 @@ export const googleChatSendMessageHandler = async ({
       };
     }
 
+    // The ID carries this workspace's tag, which is how the update and delete steps recognise the messages it sent
+    const messageId = `${buildGoogleChatMessageIdPrefix(
+      await getOrCreateGoogleChatMessageTag(),
+    )}${randomBytes(16).toString('hex')}`;
+
     const message = await createGoogleChatMessage({
       accessToken: await getGoogleChatAccessTokenOrThrow(
         getGoogleChatCredentialsOrThrow(),
@@ -47,24 +55,13 @@ export const googleChatSendMessageHandler = async ({
         threadName: isNonEmptyString(threadName) ? threadName : undefined,
       },
       text: messageText,
+      messageId,
     });
-
-    if (isNonEmptyString(message.name)) {
-      // Not fatal: the message is already posted, and failing here would make a retry post it twice
-      await kv
-        .set(buildGoogleChatSentMessageKvKey(message.name), true)
-        .catch((error: unknown) =>
-          console.warn(
-            '[google-chat] could not record the sent message',
-            error,
-          ),
-        );
-    }
 
     return {
       success: true,
       spaceName: knownSpace.spaceName,
-      messageName: message.name,
+      messageName: `${knownSpace.spaceName}/messages/${messageId}`,
       threadName: message.thread?.name,
     };
   } catch (error) {

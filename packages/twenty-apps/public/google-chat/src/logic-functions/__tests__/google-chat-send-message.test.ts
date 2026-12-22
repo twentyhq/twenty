@@ -63,13 +63,16 @@ describe('sending a Google Chat message from Twenty', () => {
     ).resolves.toEqual({
       success: true,
       spaceName: SPACE_NAME,
-      messageName: `${SPACE_NAME}/messages/reply-1`,
+      messageName: expect.stringMatching(
+        /^spaces\/AAQA7xHX9I8\/messages\/client-[0-9a-f]{16}-[0-9a-f]{32}$/,
+      ),
       threadName: undefined,
     });
     expect(apiCalls).toMatchObject([
       {
         httpMethod: 'POST',
         path: `${SPACE_NAME}/messages`,
+        query: { messageId: expect.stringMatching(/^client-[0-9a-f]{16}-/) },
         body: { text: 'Deal won: *Acme*' },
       },
     ]);

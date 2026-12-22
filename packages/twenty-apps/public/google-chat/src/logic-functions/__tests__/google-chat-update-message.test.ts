@@ -26,10 +26,10 @@ vi.mock('twenty-sdk/logic-function', async (importOriginal) => ({
 
 const SPACE_NAME = 'spaces/AAQA7xHX9I8';
 const DOMAIN_ID = '10bst6t';
-const MESSAGE_NAME = `${SPACE_NAME}/messages/reply-1`;
 
 describe('updating a Google Chat message from Twenty', () => {
   let kvFake: KvFake;
+  let sentMessageName: string;
   let apiCalls: ReturnType<typeof stubGoogleChatApi>;
   let serviceAccountKeyJson: string;
 
@@ -54,17 +54,21 @@ describe('updating a Google Chat message from Twenty', () => {
       },
     ]);
     await googleChatEventHandler({ event: buildAddedToSpaceEvent('SPACE') });
-    await googleChatSendMessageHandler({
+    const sentMessage = await googleChatSendMessageHandler({
       space: SPACE_NAME,
       messageText: 'Deal won',
     });
+
+    sentMessageName = sentMessage.success
+      ? (sentMessage.messageName ?? '')
+      : '';
     apiCalls.length = 0;
   });
 
-  it('refuses a message in its space that it did not send', async () => {
+  it('refuses a message in its space that another workspace sent', async () => {
     await expect(
       googleChatUpdateMessageHandler({
-        messageName: `${SPACE_NAME}/messages/lmOxKRGgo3c.lmOxKRGgo3c`,
+        messageName: `${SPACE_NAME}/messages/client-0000000000000000-abc`,
         messageText: 'Edited',
       }),
     ).resolves.toMatchObject({
@@ -77,14 +81,14 @@ describe('updating a Google Chat message from Twenty', () => {
   it('updates a message in a reachable space', async () => {
     await expect(
       googleChatUpdateMessageHandler({
-        messageName: MESSAGE_NAME,
+        messageName: sentMessageName,
         messageText: 'Edited',
       }),
-    ).resolves.toEqual({ success: true, messageName: MESSAGE_NAME });
+    ).resolves.toEqual({ success: true, messageName: sentMessageName });
     expect(apiCalls).toMatchObject([
       {
         httpMethod: 'PATCH',
-        path: MESSAGE_NAME,
+        path: sentMessageName,
         query: { updateMask: 'text' },
         body: { text: 'Edited' },
       },
@@ -119,7 +123,7 @@ describe('updating a Google Chat message from Twenty', () => {
 
     await expect(
       googleChatUpdateMessageHandler({
-        messageName: MESSAGE_NAME,
+        messageName: sentMessageName,
         messageText: 'Edited',
       }),
     ).resolves.toMatchObject({ success: false });

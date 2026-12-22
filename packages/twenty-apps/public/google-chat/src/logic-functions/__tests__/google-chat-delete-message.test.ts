@@ -26,10 +26,10 @@ vi.mock('twenty-sdk/logic-function', async (importOriginal) => ({
 
 const SPACE_NAME = 'spaces/AAQA7xHX9I8';
 const DOMAIN_ID = '10bst6t';
-const MESSAGE_NAME = `${SPACE_NAME}/messages/reply-1`;
 
 describe('deleting a Google Chat message from Twenty', () => {
   let kvFake: KvFake;
+  let sentMessageName: string;
   let apiCalls: ReturnType<typeof stubGoogleChatApi>;
   let serviceAccountKeyJson: string;
 
@@ -54,17 +54,21 @@ describe('deleting a Google Chat message from Twenty', () => {
       },
     ]);
     await googleChatEventHandler({ event: buildAddedToSpaceEvent('SPACE') });
-    await googleChatSendMessageHandler({
+    const sentMessage = await googleChatSendMessageHandler({
       space: SPACE_NAME,
       messageText: 'Deal won',
     });
+
+    sentMessageName = sentMessage.success
+      ? (sentMessage.messageName ?? '')
+      : '';
     apiCalls.length = 0;
   });
 
-  it('refuses a message in its space that it did not send', async () => {
+  it('refuses a message in its space that another workspace sent', async () => {
     await expect(
       googleChatDeleteMessageHandler({
-        messageName: `${SPACE_NAME}/messages/lmOxKRGgo3c.lmOxKRGgo3c`,
+        messageName: `${SPACE_NAME}/messages/client-0000000000000000-abc`,
       }),
     ).resolves.toMatchObject({
       success: false,
@@ -75,10 +79,10 @@ describe('deleting a Google Chat message from Twenty', () => {
 
   it('deletes a message in a reachable space', async () => {
     await expect(
-      googleChatDeleteMessageHandler({ messageName: MESSAGE_NAME }),
-    ).resolves.toEqual({ success: true, messageName: MESSAGE_NAME });
+      googleChatDeleteMessageHandler({ messageName: sentMessageName }),
+    ).resolves.toEqual({ success: true, messageName: sentMessageName });
     expect(apiCalls).toMatchObject([
-      { httpMethod: 'DELETE', path: MESSAGE_NAME },
+      { httpMethod: 'DELETE', path: sentMessageName },
     ]);
   });
 
@@ -98,7 +102,7 @@ describe('deleting a Google Chat message from Twenty', () => {
     await disconnectGoogleChatDomain(DOMAIN_ID);
 
     await expect(
-      googleChatDeleteMessageHandler({ messageName: MESSAGE_NAME }),
+      googleChatDeleteMessageHandler({ messageName: sentMessageName }),
     ).resolves.toMatchObject({ success: false });
     expect(apiCalls).toEqual([]);
   });
@@ -107,7 +111,7 @@ describe('deleting a Google Chat message from Twenty', () => {
     apiCalls = stubGoogleChatApi({ nextFailureStatuses: [403] });
 
     await expect(
-      googleChatDeleteMessageHandler({ messageName: MESSAGE_NAME }),
+      googleChatDeleteMessageHandler({ messageName: sentMessageName }),
     ).resolves.toMatchObject({ success: false });
   });
 });

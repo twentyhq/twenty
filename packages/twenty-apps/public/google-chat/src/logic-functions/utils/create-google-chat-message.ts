@@ -7,11 +7,13 @@ export const createGoogleChatMessage = async ({
   accessToken,
   replyTarget,
   text,
+  messageId,
   deadlineAtMs,
 }: {
   accessToken: string;
   replyTarget: GoogleChatReplyTarget;
   text: string;
+  messageId?: string;
   deadlineAtMs?: number;
 }): Promise<{ name?: string; thread?: { name?: string } }> => {
   const { spaceName, threadName } = replyTarget;
@@ -21,9 +23,12 @@ export const createGoogleChatMessage = async ({
     accessToken,
     httpMethod: 'POST',
     path: `${spaceName}/messages`,
-    query: isThreadReply
-      ? { messageReplyOption: 'REPLY_MESSAGE_FALLBACK_TO_NEW_THREAD' }
-      : undefined,
+    query: {
+      ...(isThreadReply
+        ? { messageReplyOption: 'REPLY_MESSAGE_FALLBACK_TO_NEW_THREAD' }
+        : {}),
+      ...(isNonEmptyString(messageId) ? { messageId } : {}),
+    },
     body: {
       text,
       ...(isThreadReply ? { thread: { name: threadName } } : {}),
