@@ -3,7 +3,6 @@ import { useCallback } from 'react';
 import { fieldMetadataItemIdUsedInDropdownComponentState } from '@/object-record/object-filter-dropdown/states/fieldMetadataItemIdUsedInDropdownComponentState';
 import { objectFilterDropdownAnyFieldSearchIsSelectedComponentState } from '@/object-record/object-filter-dropdown/states/objectFilterDropdownAnyFieldSearchIsSelectedComponentState';
 import { objectFilterDropdownCurrentRecordFilterComponentState } from '@/object-record/object-filter-dropdown/states/objectFilterDropdownCurrentRecordFilterComponentState';
-import { objectFilterDropdownFilterIsSelectedComponentState } from '@/object-record/object-filter-dropdown/states/objectFilterDropdownFilterIsSelectedComponentState';
 import { objectFilterDropdownSearchInputComponentState } from '@/object-record/object-filter-dropdown/states/objectFilterDropdownSearchInputComponentState';
 import { selectedOperandInDropdownComponentState } from '@/object-record/object-filter-dropdown/states/selectedOperandInDropdownComponentState';
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
@@ -26,12 +25,6 @@ export const useResetFilterDropdown = (componentInstanceId?: string) => {
     componentInstanceId,
   );
 
-  const objectFilterDropdownFilterIsSelected =
-    useAtomComponentStateCallbackState(
-      objectFilterDropdownFilterIsSelectedComponentState,
-      componentInstanceId,
-    );
-
   const objectFilterDropdownAnyFieldSearchIsSelected =
     useAtomComponentStateCallbackState(
       objectFilterDropdownAnyFieldSearchIsSelectedComponentState,
@@ -47,14 +40,12 @@ export const useResetFilterDropdown = (componentInstanceId?: string) => {
   const resetFilterDropdown = useCallback(() => {
     store.set(objectFilterDropdownSearchInput, '');
     store.set(selectedOperandInDropdown, null);
-    store.set(objectFilterDropdownFilterIsSelected, false);
     store.set(fieldMetadataItemIdUsedInDropdown, null);
     store.set(objectFilterDropdownCurrentRecordFilter, null);
     store.set(objectFilterDropdownAnyFieldSearchIsSelected, false);
   }, [
     objectFilterDropdownSearchInput,
     selectedOperandInDropdown,
-    objectFilterDropdownFilterIsSelected,
     fieldMetadataItemIdUsedInDropdown,
     objectFilterDropdownCurrentRecordFilter,
     objectFilterDropdownAnyFieldSearchIsSelected,
