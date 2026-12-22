@@ -2858,6 +2858,11 @@ msgstr "Berechtigung hinzufügen"
 msgid "Add Phone"
 msgstr "Telefonnummer hinzufügen"
 
+#. js-lingui-id: LrQp6h
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
+msgid "Add price"
+msgstr "Preis hinzufügen"
+
 #. js-lingui-id: Cw27zP
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowEditActionClassify.tsx
 msgid "Add question"
@@ -3515,11 +3520,6 @@ msgstr "KI ist pausiert"
 msgid "AI matches your columns to fields, even renamed ones."
 msgstr "KI ordnet Ihre Spalten Feldern zu, auch umbenannten."
 
-#. js-lingui-id: OCOAU3
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "AI on settings forms"
-msgstr "KI in Einstellungsformularen"
-
 #. js-lingui-id: Bkwb5U
 #: src/pages/settings/ai/SettingsAI.tsx
 msgid "AI settings"
@@ -4104,6 +4104,7 @@ msgstr "Bernstein"
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceCreditGrantsTable.tsx
 #: src/modules/settings/billing/utils/getUsageLimitAmountInput.ts
 #: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 msgid "Amount"
 msgstr "Betrag"
 
@@ -4536,6 +4537,11 @@ msgstr "Anwendung erfolgreich installiert."
 #: src/modules/settings/event-logs/components/EventLogTableSelector.tsx
 msgid "Application Logs"
 msgstr "Anwendungsprotokolle"
+
+#. js-lingui-id: z7ZvZI
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Application pricing settings"
+msgstr "Preiseinstellungen für Anwendungen"
 
 #. js-lingui-id: Ko+Gd2
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationDetail.tsx
@@ -5690,6 +5696,11 @@ msgstr "Stelle deinem Arbeitsbereich {price} pro Mitglied in Rechnung"
 #: src/modules/settings/billing/components/internal/SettingsBillingPlanComparisonTable.tsx
 msgid "Billed monthly"
 msgstr "Monatlich abgerechnet"
+
+#. js-lingui-id: LvsN4a
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
+msgid "Billed per"
+msgstr "Abgerechnet pro"
 
 #. js-lingui-id: R+w/Va
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingContent.tsx
@@ -8357,6 +8368,11 @@ msgstr "Verbinde dein eigenes {0}-Konto für diesen Server, damit es in deinem N
 msgid "Connected"
 msgstr "Verbunden"
 
+#. js-lingui-id: o+a0y2
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
+msgid "Connected account"
+msgstr "Verbundenes Konto"
+
 #. js-lingui-id: YGP/lN
 #: src/modules/settings/profile/connected-apps/components/SettingsProfileConnectedAppsSection.tsx
 msgid "Connected apps"
@@ -9450,11 +9466,6 @@ msgstr "Arbeitsplatzansichten erstellen, bearbeiten und löschen"
 #: src/pages/settings/applications/tabs/SettingsApplicationFrontComponentSettingsTab.tsx
 msgid "Created"
 msgstr "Erstellt"
-
-#. js-lingui-id: 4fBuqE
-#: src/modules/object-record/record-show/components/RecordIdentifierBarCreatedAt.tsx
-msgid "Created {beautifiedCreatedAt}"
-msgstr "Hinzugefügt am {beautifiedCreatedAt}"
 
 #. js-lingui-id: 6vWyWm
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
@@ -13378,6 +13389,11 @@ msgstr "Fehler beim Übertragen des Organisationsschlüssels"
 msgid "Error uninstalling application."
 msgstr "Fehler beim Deinstallieren der Anwendung."
 
+#. js-lingui-id: G+FtVP
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
+msgid "Error updating prices"
+msgstr "Fehler beim Aktualisieren der Preise"
+
 #. js-lingui-id: fQYyhK
 #: src/pages/settings/applications/tabs/SettingsApplicationRegistrationOAuthTab.tsx
 msgid "Error updating redirect URIs"
@@ -17198,6 +17214,7 @@ msgid "Inactive Skill Options"
 msgstr "Inaktive Skill-Optionen"
 
 #. js-lingui-id: Gp4Yi6
+#: src/modules/command-menu-item/display/components/SidePanelCommandMenuItemDisplayPage.tsx
 #: src/modules/inbox/components/NavigationDrawerPersonalInboxLink.tsx
 #: src/modules/navigation-menu-item/common/constants/NavigationMenuBuiltInSections.ts
 #: src/modules/settings/experience/components/SettingsExperienceNotificationsTab.tsx
@@ -17596,6 +17613,11 @@ msgstr "Der Intervallwechsel wurde abgebrochen."
 #: src/modules/settings/two-factor-authentication/components/DeleteTwoFactorAuthenticationMethod.tsx
 msgid "Invalid 2FA information."
 msgstr "Ungültige 2FA-Informationen."
+
+#. js-lingui-id: 5zbbOn
+#: src/modules/settings/applications/validation-schemas/applicationRegistrationPricingFormSchema.ts
+msgid "Invalid amount"
+msgstr "Ungültiger Betrag"
 
 #. js-lingui-id: 9TgH9p
 #: src/modules/settings/security/components/SettingsSecurityAuthBypassOptionsList.tsx
@@ -18281,6 +18303,7 @@ msgstr "Labor"
 #: src/modules/workflow/workflow-steps/workflow-actions/form-action/components/WorkflowFormFieldSettingsText.tsx
 #: src/pages/settings/admin-panel/SettingsAdminNewAiModel.tsx
 #: src/pages/settings/admin-panel/SettingsAdminNewAiProvider.tsx
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationCommandMenuItemSettingsTab.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationTimelineActivityTypeSettingsTab.tsx
 msgid "Label"
@@ -18292,6 +18315,7 @@ msgid "Label is not transliterable"
 msgstr "Bezeichnung kann nicht transliteriert werden"
 
 #. js-lingui-id: w8Rv8T
+#: src/modules/settings/applications/validation-schemas/applicationRegistrationPricingFormSchema.ts
 #: src/modules/settings/mcp-servers/validation-schemas/mcpServerFormSchema.ts
 #: src/pages/settings/admin-panel/SettingsAdminNewAiModel.tsx
 #: src/pages/settings/admin-panel/SettingsAdminNewAiProvider.tsx
@@ -18818,6 +18842,11 @@ msgstr "Ermöglichen Sie Erstellern, ihre privaten Workflows mit anderen Mitglie
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let dashboards have filters that viewers can change. Each filter applies to the widgets that use it."
 msgstr "Ermöglichen Sie Dashboards Filter, die Betrachter ändern können. Jeder Filter gilt für die Widgets, die ihn verwenden."
+
+#. js-lingui-id: o0fNx6
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Let developers set the prices of their applications in the registration settings instead of the manifest."
+msgstr "Entwicklern erlauben, die Preise ihrer Anwendungen in den Registrierungseinstellungen statt im Manifest festzulegen."
 
 #. js-lingui-id: aTNzjg
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectOpenRecordInPicker.tsx
@@ -20075,10 +20104,10 @@ msgid "Medium section heading"
 msgstr "Mittlere Sektionsüberschrift"
 
 #. js-lingui-id: OvoEq7
-#: src/modules/ai-chat/threads/components/AiChatThreadAvatar.tsx
 #: src/modules/log-console/constants/LogConsolePageViewColumns.tsx
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 #: src/modules/log-console/constants/LogConsoleSources.tsx
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 msgid "Member"
 msgstr "Mitglied"
 
@@ -20607,6 +20636,11 @@ msgstr "Monatlich"
 msgid "Monthly on day {startDayOfMonth}"
 msgstr "Monatlich am {startDayOfMonth}"
 
+#. js-lingui-id: x1QJS3
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
+msgid "Monthly prices for new installations. Existing installations keep the price they accepted."
+msgstr "Monatliche Preise für neue Installationen. Bestehende Installationen behalten den Preis bei, dem sie zugestimmt haben."
+
 #. js-lingui-id: 2B6Rrd
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringBillingSection.tsx
 msgid "Monthly recurring revenue"
@@ -21076,6 +21110,7 @@ msgid "Navigation"
 msgstr "Navigation"
 
 #. js-lingui-id: kBNHN1
+#: src/modules/object-record/record-show/components/SecondPaneRecordHistoryDropdown.tsx
 #: src/modules/side-panel/components/SidePanelBackButton.tsx
 msgid "Navigation history"
 msgstr "Navigationsverlauf"
@@ -24573,6 +24608,11 @@ msgstr "Pro"
 msgid "per member"
 msgstr "pro Mitglied"
 
+#. js-lingui-id: Ko6I56
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
+msgid "Per member"
+msgstr "Pro Mitglied"
+
 #. js-lingui-id: JxgXH1
 #: src/modules/settings/billing/components/SettingsBillingApplicationsSection.tsx
 msgid "Per month"
@@ -25258,8 +25298,14 @@ msgstr "Vorheriger Wert:"
 msgid "Price"
 msgstr "Preis"
 
+#. js-lingui-id: BxXOEr
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
+msgid "Prices updated"
+msgstr "Preise aktualisiert"
+
 #. js-lingui-id: aHCEmh
 #: src/pages/settings/admin-panel/SettingsAdminNewAiModel.tsx
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 msgid "Pricing"
 msgstr "Preisgestaltung"
 
@@ -26745,6 +26791,11 @@ msgstr "Überschreibung entfernen"
 msgid "Remove permission"
 msgstr "Berechtigung entfernen"
 
+#. js-lingui-id: OyIryn
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
+msgid "Remove price"
+msgstr "Preis entfernen"
+
 #. js-lingui-id: bKJVLZ
 #: src/pages/settings/admin-panel/SettingsAdminAiProviderDetail.tsx
 msgid "Remove provider"
@@ -27137,11 +27188,6 @@ msgstr "Größe der Spalte {label} ändern"
 msgid "Resize input"
 msgstr "Eingabegröße ändern"
 
-#. js-lingui-id: 16Ic6d
-#: src/modules/pane-page/components/SplitViewListPaneResizeHandle.tsx
-msgid "Resize list"
-msgstr "Listengröße ändern"
-
 #. js-lingui-id: vGU/RI
 #: src/modules/log-console/components/LogConsole.tsx
 msgid "Resize log console"
@@ -27171,6 +27217,11 @@ msgstr "Ausgabegröße ändern"
 #: src/modules/side-panel/components/SidePanelForDesktop.tsx
 msgid "Resize side panel"
 msgstr "Größe des Seitenpanels ändern"
+
+#. js-lingui-id: zFMPO0
+#: src/modules/pane-page/components/PanesLayout.tsx
+msgid "Resize split view"
+msgstr "Geteilte Ansicht skalieren"
 
 #. js-lingui-id: N0vrR6
 #: src/modules/settings/billing/components/internal/ResourceCreditPriceSelector.tsx
@@ -27811,6 +27862,7 @@ msgstr "Samstag"
 #: src/modules/side-panel/pages/record-update-form/components/SidePanelRecordUpdateFormPage.tsx
 #: src/modules/validation-rules/components/SettingsValidationRuleCreateForm.tsx
 #: src/modules/validation-rules/components/SettingsValidationRuleEditForm.tsx
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 #: src/pages/settings/data-model/new-field/SettingsObjectNewFieldConfigure.tsx
 msgid "Save"
 msgstr "Speichern"
@@ -29768,11 +29820,6 @@ msgstr "{0} anzeigen"
 #: src/modules/workflow/workflow-steps/workflow-actions/send-chat-message-action/components/WorkflowSendChatMessageToolArguments.tsx
 msgid "Show {hiddenOptionalCount} optional arguments"
 msgstr "{hiddenOptionalCount} optionale Argumente anzeigen"
-
-#. js-lingui-id: 0gwNwd
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Show a floating AI input on settings forms that fills the fields for you to review and save."
-msgstr "Zeige eine schwebende KI-Eingabe in Einstellungsformularen an, die die Felder ausfüllt, damit du sie überprüfen und speichern kannst."
 
 #. js-lingui-id: ydZ6yi
 #: src/modules/settings/advanced-sections/components/SettingsAdvancedSections.tsx
@@ -32594,6 +32641,11 @@ msgstr "Dieser Chat konnte nicht geöffnet werden. Versuchen Sie, ihn erneut aus
 msgid "This chat is no longer available."
 msgstr "Dieser Chat ist nicht mehr verfügbar."
 
+#. js-lingui-id: BG+jMe
+#: src/pages/settings/applications/utils/getClaimErrorContent.ts
+msgid "This claim must finish in a browser signed in as the user who started it. Please start it again."
+msgstr "Dieser Anspruch muss in einem Browser abgeschlossen werden, der als der Benutzer angemeldet ist, der ihn gestartet hat. Bitte starten Sie ihn erneut."
+
 #. js-lingui-id: GsXQeq
 #: src/modules/side-panel/pages/edit-column/components/SidePanelEditColumnForm.tsx
 msgid "This column can show up to {QUERY_MAX_RECORDS_FROM_RELATION} records."
@@ -34425,8 +34477,7 @@ msgid "Until {snoozedUntilDay}"
 msgstr "Bis {snoozedUntilDay}"
 
 #. js-lingui-id: wja8aL
-#: src/modules/ai-chat/threads/components/AiChatThreadTitle.tsx
-#: src/modules/inbox/components/InboxThreadListItem.tsx
+#: src/modules/ai-chat/threads/hooks/useAiChatThreadDisplayLabel.ts
 #: src/modules/log-console/components/LogConsoleDetailPanel.tsx
 #: src/modules/log-console/components/LogConsoleRecordCell.tsx
 #: src/modules/navigation-menu-item/display/automation/hooks/useAutomationNavigationMenuItemTarget.ts
@@ -35711,6 +35762,7 @@ msgstr "Violett"
 #: src/modules/side-panel/hooks/useNavigationMenuItemVisibilitySidePanel.ts
 #: src/modules/side-panel/pages/page-layout/components/WidgetVisibilitySettingItem.tsx
 #: src/modules/side-panel/utils/getSidePanelSubPageTitle.ts
+#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerManual.tsx
 #: src/pages/settings/communications/SettingsWorkspaceNewUnsubscribeTopic.tsx
 #: src/pages/settings/communications/SettingsWorkspaceUnsubscribeTopicDetail.tsx
 msgid "Visibility"
@@ -36683,6 +36735,7 @@ msgstr "Beginn der Arbeitszeit"
 #: src/pages/settings/ai/SettingsAiUsageUserDetail.tsx
 #: src/pages/settings/ai/SettingsToolDetail.tsx
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationInstalledWorkspaces.tsx
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 #: src/pages/settings/applications/SettingsApplicationCommandMenuItemDetail.tsx
 #: src/pages/settings/applications/SettingsApplicationConnectionDetail.tsx
 #: src/pages/settings/applications/SettingsApplicationConnectWithApiKey.tsx

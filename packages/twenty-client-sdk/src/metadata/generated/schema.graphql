@@ -601,6 +601,13 @@ enum ApplicationBillingPriceCurrency {
   USD
 }
 
+input ApplicationBillingPriceInput {
+  amountCents: Int!
+  label: String!
+  per: ApplicationBillingPriceUnit
+  universalIdentifier: String
+}
+
 enum ApplicationBillingPricePeriod {
   MONTHLY
 }
@@ -916,6 +923,7 @@ type ApplicationPreferences {
 }
 
 type ApplicationRegistration {
+  billingPrices: [ApplicationBillingPrice!]!
   createdAt: DateTime!
   galleryImagesUrls: [String!]!
   id: UUID!
@@ -1839,6 +1847,7 @@ input CreateCommandMenuItemInput {
   availabilityNativePageKey: String
   availabilityObjectMetadataId: UUID
   availabilityType: CommandMenuItemAvailabilityType
+  conditionalAvailability: JSON
   conditionalAvailabilityExpression: String
   conditionalPinnedExpression: String
   coreWorkflowVersionId: UUID
@@ -2696,6 +2705,7 @@ enum FeatureFlagKey {
   IS_ADMIN_CHANNEL_WRITE_ACCESS_RESTORED
   IS_AI_CHAT_INBOX_ENABLED
   IS_AI_DATA_POLICY_ENABLED
+  IS_APPLICATION_REGISTRATION_PRICING_ENABLED
   IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS
   IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED
   IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED
@@ -2709,7 +2719,6 @@ enum FeatureFlagKey {
   IS_RECORD_GROUP_TABS_ENABLED
   IS_RECORD_LEVEL_SHARING_ENABLED
   IS_REST_METADATA_API_NEW_FORMAT_DIRECT
-  IS_SETTINGS_FORM_AI_ENABLED
 }
 
 type Field {
@@ -4067,6 +4076,7 @@ type Mutation {
   updateAppMessageChannel(input: UpdateAppMessageChannelInput!): MessageChannel!
   updateApplication(id: UUID!, input: UpdateApplicationInput!): Application!
   updateApplicationRegistration(input: UpdateApplicationRegistrationInput!): ApplicationRegistration!
+  updateApplicationRegistrationBilling(input: UpdateApplicationRegistrationBillingInput!): ApplicationRegistration!
   updateApplicationRegistrationVariable(input: UpdateApplicationRegistrationVariableInput!): ApplicationRegistrationVariable!
   updateCalendarChannel(input: UpdateCalendarChannelInput!): CalendarChannel!
   updateCommandMenuItem(input: UpdateCommandMenuItemInput!): CommandMenuItem!
@@ -5867,6 +5877,11 @@ input UpdateAppMessageChannelInput {
 
 input UpdateApplicationInput {
   autoUpgrade: Boolean
+}
+
+input UpdateApplicationRegistrationBillingInput {
+  billingPrices: [ApplicationBillingPriceInput!]!
+  id: String!
 }
 
 input UpdateApplicationRegistrationInput {

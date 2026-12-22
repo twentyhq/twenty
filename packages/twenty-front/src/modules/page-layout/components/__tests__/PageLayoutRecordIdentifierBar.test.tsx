@@ -75,7 +75,7 @@ describe('PageLayoutRecordIdentifierBar', () => {
       { wrapper: Wrapper },
     );
 
-    expect(screen.queryByText('Created 2 days ago')).not.toBeInTheDocument();
+    expect(screen.queryByText('2d')).not.toBeInTheDocument();
     expect(screen.getByText('Home')).toBeVisible();
 
     rerender(
@@ -85,7 +85,7 @@ describe('PageLayoutRecordIdentifierBar', () => {
       />,
     );
 
-    const createdAt = screen.getByText('Created 2 days ago');
+    const createdAt = screen.getByText('2d');
 
     expect(screen.getByText('Google').parentElement).not.toContainElement(
       createdAt,
@@ -107,7 +107,7 @@ describe('PageLayoutRecordIdentifierBar', () => {
       { wrapper: Wrapper },
     );
 
-    expect(screen.queryByText('Created 2 days ago')).not.toBeInTheDocument();
+    expect(screen.queryByText('2d')).not.toBeInTheDocument();
 
     expect(screen.queryByText('Tasks')).not.toBeInTheDocument();
 
@@ -129,7 +129,7 @@ describe('PageLayoutRecordIdentifierBar', () => {
     expect(
       screen.queryByRole('button', { name: 'Edit pinned tab: Tasks' }),
     ).not.toBeInTheDocument();
-    expect(screen.queryByText('Created 2 days ago')).not.toBeInTheDocument();
+    expect(screen.queryByText('2d')).not.toBeInTheDocument();
   });
 
   it('does not show pinned tab settings outside edit mode', () => {
@@ -170,7 +170,7 @@ describe('PageLayoutRecordIdentifierBar', () => {
     expect(
       screen.queryByRole('button', { name: 'Edit pinned tab: Tasks' }),
     ).not.toBeInTheDocument();
-    expect(screen.getByText('Created 2 days ago')).toBeVisible();
+    expect(screen.getByText('2d')).toBeVisible();
   });
 
   it('does not render an empty tab cell when the tab list is false', () => {
@@ -185,7 +185,7 @@ describe('PageLayoutRecordIdentifierBar', () => {
     const identifierCell = screen.getByText('Google').parentElement;
     const bar = identifierCell?.parentElement;
 
-    expect(bar).toHaveTextContent('GoogleCreated 2 days ago');
+    expect(bar).toHaveTextContent('Google2d');
     expect(bar?.children).toHaveLength(2);
   });
 
@@ -201,6 +201,6 @@ describe('PageLayoutRecordIdentifierBar', () => {
     );
 
     expect(screen.getByText('Google')).toBeVisible();
-    expect(screen.queryByText(/^Created /)).not.toBeInTheDocument();
+    expect(screen.queryByText(/^\d+d$/)).not.toBeInTheDocument();
   });
 });

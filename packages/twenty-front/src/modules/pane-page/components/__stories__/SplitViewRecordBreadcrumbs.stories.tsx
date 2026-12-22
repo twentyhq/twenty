@@ -9,6 +9,7 @@ import {
 } from 'react-router-dom';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import { Button } from 'twenty-ui/primitives/input';
+import { Text } from 'twenty-ui/primitives/typography';
 import { AppPath, OpenRecordIn } from 'twenty-shared/types';
 import {
   assertIsDefinedOrThrow,
@@ -47,6 +48,7 @@ const RELATED_RECORD_BY_SOURCE_OBJECT_NAME: Record<string, ObjectRecord> = {
   },
   person: { __typename: 'Opportunity', id: 'deal', name: 'Deal' },
   opportunity: { __typename: 'Task', id: 'task', title: 'Follow up' },
+  task: { __typename: 'Note', id: 'note', title: 'Meeting notes' },
 };
 
 const RecordPageWithRelatedRecordLink = () => {
@@ -84,6 +86,10 @@ const RecordPageWithRelatedRecordLink = () => {
 
 const routeObjects = [
   {
+    path: AppPath.RecordIndexPage,
+    element: <Text>People</Text>,
+  },
+  {
     path: AppPath.RecordShowPage,
     element: <RecordPageWithRelatedRecordLink />,
   },
@@ -106,7 +112,13 @@ const InitializeSplitViewRecordsEffect = () => {
   return null;
 };
 
-const SplitViewRecordBreadcrumbs = () => {
+type SplitViewRecordBreadcrumbsProps = {
+  initialPath?: string;
+};
+
+const SplitViewRecordBreadcrumbs = ({
+  initialPath = `/object/company/${COMPANY.id}`,
+}: SplitViewRecordBreadcrumbsProps) => {
   const [router] = useState(() =>
     createMemoryRouter(
       [
@@ -117,7 +129,7 @@ const SplitViewRecordBreadcrumbs = () => {
           children: [{ path: '*', element: <Panes /> }],
         },
       ],
-      { initialEntries: [`/object/company/${COMPANY.id}`] },
+      { initialEntries: [initialPath] },
     ),
   );
 
@@ -172,35 +184,119 @@ const meta: Meta<typeof SplitViewRecordBreadcrumbs> = {
 
 export default meta;
 
+export const ResizeAcrossNavigation: StoryObj<
+  typeof SplitViewRecordBreadcrumbs
+> = {
+  args: { initialPath: `/objects/people/split/object/company/${COMPANY.id}` },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const getDivider = () =>
+      canvas.getByRole('separator', { name: 'Resize split view' });
+    const expectFirstPaneWidth = (width: string) =>
+      waitFor(() =>
+        expect(getDivider().previousElementSibling).toHaveStyle({ width }),
+      );
+
+    await canvas.findByText('People');
+    await waitFor(() =>
+      expect(
+        Number(getDivider().getAttribute('aria-valuemax')),
+      ).toBeGreaterThanOrEqual(340),
+    );
+    getDivider().focus();
+    await userEvent.keyboard('{Home}{ArrowRight}');
+    await expectFirstPaneWidth('330px');
+
+    await userEvent.click(
+      await canvas.findByRole('link', { name: 'Jane Doe' }),
+    );
+    await canvas.findByRole('link', { name: 'Deal' });
+    await expectFirstPaneWidth('330px');
+    getDivider().focus();
+    await userEvent.keyboard('{ArrowRight}');
+    await expectFirstPaneWidth('340px');
+
+    await userEvent.click(canvas.getByRole('button', { name: 'Back' }));
+    await canvas.findByText('People');
+    await expectFirstPaneWidth('340px');
+    await userEvent.click(canvas.getByRole('button', { name: 'Forward' }));
+    await canvas.findByRole('link', { name: 'Deal' });
+    await expectFirstPaneWidth('340px');
+  },
+};
+
 export const RelatedRecords: StoryObj<typeof SplitViewRecordBreadcrumbs> = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
     const getBreadcrumb = () =>
       canvas.getByRole('navigation', { name: 'Breadcrumb' });
-    const expectBreadcrumb = async (label: string) =>
-      waitFor(() => expect(getBreadcrumb().textContent).toBe(label));
+    const expectBreadcrumb = async (currentRecord: string) =>
+      waitFor(() => {
+        const breadcrumb = within(getBreadcrumb());
+        const firstLink = breadcrumb.getByRole('link', { name: 'Jane Doe' });
+        const title = breadcrumb.getByText(currentRecord);
+
+        expect(firstLink.getBoundingClientRect().width).toBeGreaterThan(0);
+        expect(title).toBeVisible();
+        expect(title.closest('[aria-current="page"]')).toBeInTheDocument();
+        expect(breadcrumb.getAllByRole('link')).toHaveLength(1);
+      });
+
+    const openHistory = async () => {
+      await userEvent.click(
+        within(getBreadcrumb()).getByRole('button', {
+          name: 'Navigation history',
+        }),
+      );
+
+      return within(
+        await body.findByRole('menu', { name: 'Navigation history' }),
+      );
+    };
 
     await userEvent.click(
       await canvas.findByRole('link', { name: 'Jane Doe' }),
     );
     await userEvent.click(await canvas.findByRole('link', { name: 'Deal' }));
-    await expectBreadcrumb('Jane Doe/Deal');
+    await expectBreadcrumb('Deal');
+    await expect(
+      within(getBreadcrumb()).queryByRole('button', {
+        name: 'Navigation history',
+      }),
+    ).not.toBeInTheDocument();
     await userEvent.click(
       await canvas.findByRole('link', { name: 'Follow up' }),
     );
-    await expectBreadcrumb('Jane Doe/Deal/Follow up');
+    await expectBreadcrumb('Follow up');
+    await userEvent.click(
+      await canvas.findByRole('link', { name: 'Meeting notes' }),
+    );
+    await expectBreadcrumb('Meeting notes');
     await expect(canvas.getByText(COMPANY.name)).toBeInTheDocument();
 
-    await userEvent.click(
-      within(getBreadcrumb()).getByRole('link', { name: 'Deal' }),
+    const history = await openHistory();
+    await expect(
+      history.getAllByRole('menuitem').map((item) => item.textContent),
+    ).toEqual(['Deal', 'Follow up']);
+    await userEvent.click(history.getByRole('menuitem', { name: 'Follow up' }));
+    await expectBreadcrumb('Follow up');
+    await waitFor(() =>
+      expect(
+        body.queryByRole('menu', { name: 'Navigation history' }),
+      ).not.toBeInTheDocument(),
     );
-    await expectBreadcrumb('Jane Doe/Deal');
+    const previousHistory = await openHistory();
+    await userEvent.click(
+      previousHistory.getByRole('menuitem', { name: 'Deal' }),
+    );
+    await expectBreadcrumb('Deal');
     await userEvent.click(canvas.getByRole('button', { name: 'Back' }));
     await canvas.findByRole('link', { name: 'Deal' });
     await userEvent.click(canvas.getByRole('button', { name: 'Forward' }));
-    await expectBreadcrumb('Jane Doe/Deal');
+    await expectBreadcrumb('Deal');
     await userEvent.click(canvas.getByRole('button', { name: 'Forward' }));
-    await expectBreadcrumb('Jane Doe/Deal/Follow up');
+    await expectBreadcrumb('Follow up');
 
     await userEvent.click(
       within(getBreadcrumb()).getByRole('link', { name: 'Jane Doe' }),

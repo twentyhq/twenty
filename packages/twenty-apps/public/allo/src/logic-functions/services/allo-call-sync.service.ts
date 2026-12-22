@@ -50,12 +50,7 @@ export class AlloCallSyncService {
   }): Promise<AlloCallSyncResult & { personName: string | null }> {
     const callId = getAlloCallId(call.id);
 
-    if (
-      await this.doesCallMatchOrThrow({
-        id: { eq: callId },
-        deletedAt: { is: 'NOT_NULL' },
-      })
-    ) {
+    if (await this.isCallTrashedOrThrow(call.id)) {
       return {
         outcome: 'SKIPPED_DELETED',
         createdParticipantCount: 0,
@@ -196,6 +191,13 @@ export class AlloCallSyncService {
     }
   }
 
+  async isCallTrashedOrThrow(alloCallId: string): Promise<boolean> {
+    return this.doesCallMatchOrThrow({
+      id: { eq: getAlloCallId(alloCallId) },
+      deletedAt: { is: 'NOT_NULL' },
+    });
+  }
+
   private async doesCallMatchOrThrow(filter: CallFilter): Promise<boolean> {
     const { calls } = await this.coreApiClient.query({
       calls: {
@@ -205,7 +207,9 @@ export class AlloCallSyncService {
     });
 
     if (!isDefined(calls)) {
-      throw new Error('Calls query returned no connection');
+      throw new AlloSyncError({
+        message: 'Calls query returned no connection',
+      });
     }
 
     return isNonEmptyArray(calls.edges);

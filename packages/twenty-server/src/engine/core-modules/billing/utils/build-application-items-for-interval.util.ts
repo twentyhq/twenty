@@ -9,7 +9,10 @@ export const buildApplicationItemsForInterval = ({
   targetApplicationProducts,
   interval,
 }: {
-  targetApplicationProducts: TargetApplicationProduct[];
+  targetApplicationProducts: Pick<
+    TargetApplicationProduct,
+    'billingProduct' | 'quantity'
+  >[];
   interval: SubscriptionInterval;
 }): ApplicationSubscriptionItem[] =>
   targetApplicationProducts.map(({ billingProduct, quantity }) => ({

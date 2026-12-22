@@ -27,14 +27,21 @@ describe('alloPushCompaniesHandler', () => {
     fakeLogicFunctionSdk.reset();
   });
 
-  it('should queue the edited companies once for each Allo connection', async () => {
+  it('should queue the edited companies once for each Allo team', async () => {
     fakeLogicFunctionSdk.setConnection({
       id: 'connection-1',
       accessToken: API_KEY,
+      externalAccountId: 'team-1',
     });
     fakeLogicFunctionSdk.setConnection({
       id: 'connection-2',
       accessToken: API_KEY,
+      externalAccountId: 'team-2',
+    });
+    fakeLogicFunctionSdk.setConnection({
+      id: 'connection-3',
+      accessToken: API_KEY,
+      externalAccountId: 'team-2',
     });
 
     await expect(
@@ -60,6 +67,26 @@ describe('alloPushCompaniesHandler', () => {
         companyIds: ['company-1'],
         attempt: 1,
       },
+    ]);
+  });
+
+  it('should pace a bulk edit like the first sync', async () => {
+    fakeLogicFunctionSdk.setConnection({
+      id: 'connection-1',
+      accessToken: API_KEY,
+    });
+
+    await alloPushCompaniesHandler({
+      events: Array.from({ length: 51 }, (_, index) => ({
+        properties: { after: { id: `company-${index}`, name: 'Acme' } },
+      })),
+    });
+
+    expect(fakeLogicFunctionSdk.enqueuedJobs).toEqual([
+      expect.objectContaining({
+        limiter: { max: 1, durationMs: 20_000 },
+        jobs: [expect.anything(), expect.anything()],
+      }),
     ]);
   });
 

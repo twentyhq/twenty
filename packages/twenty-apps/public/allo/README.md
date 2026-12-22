@@ -46,10 +46,18 @@
   phones and emails of their Allo contact, including one first saved in Allo.
   A number saved without its country code isn't sent, and a person deleted in
   Twenty keeps their Allo contact. People already in Twenty are sent when you
-  connect, about 50 every 20 seconds. Each contact gets a **Twenty** field with
-  the link to the person in Twenty, added back the next time that person is
-  sent if you delete it in Allo. Allo accounts still on Allo's older contact
-  model don't get the field.
+  connect. That first sync, and an edit of more than 50 people or companies at
+  once, reach Allo at about 50 records every 20 seconds. Each contact gets a
+  **Twenty** field with the link to the person in Twenty, added back the next
+  time that person is sent if you delete it in Allo. Allo accounts still on
+  Allo's older contact model don't get the field.
+- **One Allo team per workspace.** Every connection must use a key of the same
+  Allo team: a key of another team is refused until its connection is removed.
+- **Saving a contact updates the person.** People and companies keep the id of
+  their Allo contact or company in a read-only field, so the first sync updates
+  every person and company it sends. Each one shows that update in its
+  timeline, and workflows that run on any person or company update run for
+  each of them.
 - **Companies follow their people.** A company is saved in Allo, or matched to
   the Allo company with the same name, when its first person is sent. Edits
   to its name or website in Twenty are sent after that. Clearing the website

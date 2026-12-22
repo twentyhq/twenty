@@ -8,6 +8,7 @@ import {
   ALLO_PUSH_RECORDS_PER_JOB,
 } from 'src/constants/allo-push.constant';
 import { ALLO_PUSH_PEOPLE_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
+import { getAlloPushJobScheduling } from 'src/logic-functions/utils/get-allo-push-job-scheduling.util';
 import { splitIntoChainedJobs } from 'src/logic-functions/utils/split-into-chained-jobs.util';
 import { toErrorMessage } from 'src/logic-functions/utils/to-error-message.util';
 
@@ -43,7 +44,10 @@ export const enqueueAlloPushPeopleJobsOrThrow = async ({
         ALLO_PUSH_PEOPLE_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
       jobs,
       retryLimit: ALLO_PUSH_JOB_RETRY_LIMIT,
-      delayMs: delayMilliseconds,
+      ...getAlloPushJobScheduling({
+        delayMilliseconds,
+        jobCount: jobs.length,
+      }),
     });
   } catch (error) {
     throw new RetryableLogicFunctionError(

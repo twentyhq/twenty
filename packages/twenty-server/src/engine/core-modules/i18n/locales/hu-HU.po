@@ -3719,6 +3719,12 @@ msgstr "Válasszon ki egy személyt vagy egy szerepkört a megosztáshoz."
 msgid "Choose records or Me"
 msgstr "Válasszon rekordokat vagy az Én lehetőséget"
 
+#. js-lingui-id: 5S0frv
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-app-event-trigger-account-issues.util.ts
+#: src/modules/workflow/workflow-tools/utils/__tests__/build-workflow-validation-report.util.spec.ts
+msgid "Choose the account whose events start the workflow"
+msgstr "Válassza ki azt a fiókot, რომლის eseményei elindítják a munkafolyamatot"
+
 #. js-lingui-id: 8+4T+u
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
 msgid "Choose the field and the values to keep on the related records"
@@ -7055,6 +7061,32 @@ msgstr "Utókövetési utasítások"
 msgid "Forbidden updated properties for relation field metadata"
 msgstr "Tiltott frissítési tulajdonságok a kapcsolat mező metaadatához"
 
+#. js-lingui-id: oCIRvu
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
+msgid "Form step \"{stepLabel}\" fields must have a defined label, but \"{name}\" has none"
+msgstr "A(z) „{stepLabel}” űrlaplépés mezőihez megadott címkével kell rendelkezniük, de „{name}” mezőhöz nincs megadva címke"
+
+#. js-lingui-id: gAEJmc
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
+msgid "Form step \"{stepLabel}\" fields must have unique names, but several are named \"{name}\""
+msgstr "Az „{stepLabel}” űrlaplépés mezőinek egyedi nevekkel kell rendelkezniük, de többnek is „{name}” a neve"
+
+#. js-lingui-id: zjibvB
+#: src/modules/workflow/workflow-builder/workflow-validation/exceptions/__tests__/workflow-version-validation.exception.spec.ts
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
+msgid "Form step \"{stepLabel}\" must have at least one field"
+msgstr "Az „{stepLabel}” űrlaplépésnek legalább egy mezővel kell rendelkeznie"
+
+#. js-lingui-id: h7AbYc
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
+msgid "Form step \"{stepLabel}\" record fields must have an object, but \"{name}\" has none"
+msgstr "A \"{stepLabel}\" űrlaplépés rekordmezőinek objektummal kell rendelkezniük, de \"{name}\" nem rendelkezik ilyennel"
+
+#. js-lingui-id: 5DQlJv
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
+msgid "Form step \"{stepLabel}\" record fields must use an existing object, but \"{name}\" uses \"{objectName}\""
+msgstr "A \"{stepLabel}\" űrlaplépés rekordmezőinek létező objektumot kell használniuk, de \"{name}\" a \"{objectName}\" nevű objektumot használja"
+
 #. js-lingui-id: CjVkbV
 #: src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-web-push-notification.util.ts
 #: src/engine/metadata-modules/ai/ai-history/services/inbox-thread-record-identifier.service.ts
@@ -7858,6 +7890,11 @@ msgstr "Érvénytelen avatararc"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-avatar.util.ts
 msgid "Invalid avatar shape"
 msgstr "Érvénytelen avatáralak"
+
+#. js-lingui-id: vENBws
+#: src/engine/core-modules/billing/billing.exception.ts
+msgid "Invalid billing product metadata."
+msgstr "Érvénytelen számlázási termék metaadatai."
 
 #. js-lingui-id: mIrUSZ
 #: src/engine/core-modules/imap-smtp-caldav-connection/services/imap-smtp-caldav-connection.service.ts
@@ -9440,6 +9477,12 @@ msgstr "Ugyanazzal az univerzális azonosítóval rendelkező logikai függvény
 msgid "Look at the data I imported and suggest the objects, fields and views I need to run my business. Ask me what I want to track before creating anything."
 msgstr "Tekintse meg az importált adatokat, és javasolja azokat az objektumokat, mezőket és nézeteket, amelyekre szükségem van a vállalkozásom működtetéséhez. Mielőtt bármit létrehozna, kérdezze meg, mit szeretnék nyomon követni."
 
+#. js-lingui-id: zCtQ8s
+#: src/engine/metadata-modules/timeline-activity-type/constants/standard-timeline-activity-type-definitions.constant.ts
+msgctxt "timelineActivityType.label"
+msgid "made or received a call"
+msgstr "hívást kezdeményezett vagy fogadott"
+
 #. js-lingui-id: AgKpIa
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Mailbox connected"
@@ -10549,6 +10592,11 @@ msgstr "A listán senki sem kaphatja meg a kampányt."
 #: src/modules/messaging/message-outbound-manager/drivers/email-group/services/email-group-message-outbound.service.ts
 msgid "No outbound domain configured for {handleDomain}. Verify it under Outbound Domains to send from {0}."
 msgstr "Nincs kimenő domain beállítva ehhez: {handleDomain}. Ellenőrizze a Kimenő domainek alatt, hogy erről küldhessen: {0}."
+
+#. js-lingui-id: MWAUHo
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-cron-trigger-schedule-issues.util.ts
+msgid "No pattern provided in CUSTOM cron trigger"
+msgstr "Nincs minta megadva a CUSTOM cron triggerhez"
 
 #. js-lingui-id: 2iURlq
 #: src/engine/metadata-modules/object-permission/field-permission/field-permission.service.ts
@@ -16480,6 +16528,11 @@ msgstr "Ennek a csevegésnek nincs tulajdonosa, ezért csatornában kell maradni
 msgid "This chat is not in a channel."
 msgstr "Ez a csevegés nincs csatornában."
 
+#. js-lingui-id: BG+jMe
+#: src/engine/core-modules/application/application-registration/application-registration.exception.ts
+msgid "This claim must finish in a browser signed in as the user who started it. Please start it again."
+msgstr "Ennek az igénylésnek abban a böngészőben kell befejeződnie, amelyben az azt elindító felhasználó be van jelentkezve. Kérjük, indítsa újra."
+
 #. js-lingui-id: TjTe43
 #: src/engine/metadata-modules/logic-function/services/logic-function-from-source.service.ts
 msgid "This code belongs to a published workflow version. Edit it from a draft."
@@ -18950,6 +19003,16 @@ msgstr "A láthatósági korlátozások csak egy mezőket tartalmazó widget né
 msgctxt "fieldMetadata.label"
 msgid "Voicemail"
 msgstr "Hangposta"
+
+#. js-lingui-id: ic7qg5
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-wait-for-event-name-issues.util.ts
+msgid "Wait for event step \"{stepLabel}\" must have a valid event"
+msgstr "Az „{stepLabel}” eseményre várakozási lépésnek érvényes eseménnyel kell rendelkeznie"
+
+#. js-lingui-id: elCFpG
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-wait-for-event-name-issues.util.ts
+msgid "Wait for event step \"{stepLabel}\" must use an existing object, but \"{objectName}\" does not exist"
+msgstr "Az eseményre váró \"{stepLabel}\" lépésnek létező objektumot kell használnia, de \"{objectName}\" nem létezik"
 
 #. js-lingui-id: vuzFx0
 #: src/engine/metadata-modules/timeline-activity-type/constants/standard-timeline-activity-type-definitions.constant.ts

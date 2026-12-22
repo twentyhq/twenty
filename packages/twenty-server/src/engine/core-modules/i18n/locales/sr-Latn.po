@@ -3719,6 +3719,12 @@ msgstr "Izaberite jednu osobu ili jednu ulogu sa kojom ćete deliti."
 msgid "Choose records or Me"
 msgstr "Izaberite zapise ili Mene"
 
+#. js-lingui-id: 5S0frv
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-app-event-trigger-account-issues.util.ts
+#: src/modules/workflow/workflow-tools/utils/__tests__/build-workflow-validation-report.util.spec.ts
+msgid "Choose the account whose events start the workflow"
+msgstr "Izaberite nalog čiji događaji pokreću tok rada"
+
 #. js-lingui-id: 8+4T+u
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
 msgid "Choose the field and the values to keep on the related records"
@@ -7055,6 +7061,32 @@ msgstr "Uputstva za propratnu poruku"
 msgid "Forbidden updated properties for relation field metadata"
 msgstr "Zabranjene ažurirane osobine za metapodatke relacije polja"
 
+#. js-lingui-id: oCIRvu
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
+msgid "Form step \"{stepLabel}\" fields must have a defined label, but \"{name}\" has none"
+msgstr "Polja koraka obrasca \"{stepLabel}\" moraju imati definisanu oznaku, ali je \"{name}\" nema"
+
+#. js-lingui-id: gAEJmc
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
+msgid "Form step \"{stepLabel}\" fields must have unique names, but several are named \"{name}\""
+msgstr "Polja koraka formulara \"{stepLabel}\" moraju imati jedinstvene nazive, ali nekoliko njih se zove \"{name}\""
+
+#. js-lingui-id: zjibvB
+#: src/modules/workflow/workflow-builder/workflow-validation/exceptions/__tests__/workflow-version-validation.exception.spec.ts
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
+msgid "Form step \"{stepLabel}\" must have at least one field"
+msgstr "Korak formulara \"{stepLabel}\" mora imati bar jedno polje"
+
+#. js-lingui-id: h7AbYc
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
+msgid "Form step \"{stepLabel}\" record fields must have an object, but \"{name}\" has none"
+msgstr "Polja zapisa koraka obrasca \"{stepLabel}\" moraju imati objekat, ali ga \"{name}\" nema"
+
+#. js-lingui-id: 5DQlJv
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
+msgid "Form step \"{stepLabel}\" record fields must use an existing object, but \"{name}\" uses \"{objectName}\""
+msgstr "Polja zapisa koraka obrasca \"{stepLabel}\" moraju koristiti postojeći objekat, ali \"{name}\" koristi \"{objectName}\""
+
 #. js-lingui-id: CjVkbV
 #: src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-web-push-notification.util.ts
 #: src/engine/metadata-modules/ai/ai-history/services/inbox-thread-record-identifier.service.ts
@@ -7858,6 +7890,11 @@ msgstr "Nevažeće lice avatara"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-avatar.util.ts
 msgid "Invalid avatar shape"
 msgstr "Nevažeći oblik avatara"
+
+#. js-lingui-id: vENBws
+#: src/engine/core-modules/billing/billing.exception.ts
+msgid "Invalid billing product metadata."
+msgstr "Nevažeći metapodaci proizvoda za naplatu."
 
 #. js-lingui-id: mIrUSZ
 #: src/engine/core-modules/imap-smtp-caldav-connection/services/imap-smtp-caldav-connection.service.ts
@@ -9440,6 +9477,12 @@ msgstr "Logička funkcija sa istim univerzalnim identifikatorom već postoji"
 msgid "Look at the data I imported and suggest the objects, fields and views I need to run my business. Ask me what I want to track before creating anything."
 msgstr "Pogledajte podatke koje sam uvezao i predložite objekte, polja i prikaze koji su mi potrebni za vođenje poslovanja. Pre nego što bilo šta kreirate, pitajte me šta želim da pratim."
 
+#. js-lingui-id: zCtQ8s
+#: src/engine/metadata-modules/timeline-activity-type/constants/standard-timeline-activity-type-definitions.constant.ts
+msgctxt "timelineActivityType.label"
+msgid "made or received a call"
+msgstr "upućeno ili primljeno pozivanje"
+
 #. js-lingui-id: AgKpIa
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Mailbox connected"
@@ -10549,6 +10592,11 @@ msgstr "Niko sa ove liste ne može da primi kampanju."
 #: src/modules/messaging/message-outbound-manager/drivers/email-group/services/email-group-message-outbound.service.ts
 msgid "No outbound domain configured for {handleDomain}. Verify it under Outbound Domains to send from {0}."
 msgstr "Nije konfigurisan odlazni domen za {handleDomain}. Verifikujte ga u okviru Odlazni domeni da biste slali sa {0}."
+
+#. js-lingui-id: MWAUHo
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-cron-trigger-schedule-issues.util.ts
+msgid "No pattern provided in CUSTOM cron trigger"
+msgstr "Nije dat šablon u KOPSTOM krona pokretaču"
 
 #. js-lingui-id: 2iURlq
 #: src/engine/metadata-modules/object-permission/field-permission/field-permission.service.ts
@@ -16480,6 +16528,11 @@ msgstr "Ovaj čet nema vlasnika, pa mora ostati u kanalu."
 msgid "This chat is not in a channel."
 msgstr "Ovaj čet nije u kanalu."
 
+#. js-lingui-id: BG+jMe
+#: src/engine/core-modules/application/application-registration/application-registration.exception.ts
+msgid "This claim must finish in a browser signed in as the user who started it. Please start it again."
+msgstr "Ovaj zahtev se mora završiti u pregledaču u kojem je prijavljen korisnik koji ga je pokrenuo. Pokrenite ga ponovo."
+
 #. js-lingui-id: TjTe43
 #: src/engine/metadata-modules/logic-function/services/logic-function-from-source.service.ts
 msgid "This code belongs to a published workflow version. Edit it from a draft."
@@ -18950,6 +19003,16 @@ msgstr "Ograničenja vidljivosti podržana su samo za polja prikaza vidžeta za 
 msgctxt "fieldMetadata.label"
 msgid "Voicemail"
 msgstr "Govorna pošta"
+
+#. js-lingui-id: ic7qg5
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-wait-for-event-name-issues.util.ts
+msgid "Wait for event step \"{stepLabel}\" must have a valid event"
+msgstr "Korak čekanja na događaj \"{stepLabel}\" mora imati važeći događaj"
+
+#. js-lingui-id: elCFpG
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-wait-for-event-name-issues.util.ts
+msgid "Wait for event step \"{stepLabel}\" must use an existing object, but \"{objectName}\" does not exist"
+msgstr "Korak čekanja na događaj \"{stepLabel}\" mora koristiti postojeći objekat, ali \"{objectName}\" ne postoji"
 
 #. js-lingui-id: vuzFx0
 #: src/engine/metadata-modules/timeline-activity-type/constants/standard-timeline-activity-type-definitions.constant.ts

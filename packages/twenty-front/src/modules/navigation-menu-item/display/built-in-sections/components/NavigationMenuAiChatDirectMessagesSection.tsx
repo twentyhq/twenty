@@ -4,7 +4,7 @@ import { type ReactNode } from 'react';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import { useAiChatPageThreadId } from '@/ai-chat/hooks/useAiChatPageThreadId';
-import { useAiChatThreadClick } from '@/ai-chat/threads/hooks/useAiChatThreadClick';
+import { useInboxThreadClick } from '@/inbox/hooks/useInboxThreadClick';
 import { InboxNewDirectMessageButton } from '@/inbox/components/InboxNewDirectMessageButton';
 import { NavigationDrawerInboxDirectMessageItem } from '@/inbox/components/NavigationDrawerInboxDirectMessageItem';
 import { NavigationDrawerInboxSectionAttentionDot } from '@/inbox/components/NavigationDrawerInboxSectionAttentionDot';
@@ -39,9 +39,7 @@ export const NavigationMenuAiChatDirectMessagesSection = ({
   const sidePanelThreadId = useSidePanelAiChatThreadId();
   const pageThreadId = useAiChatPageThreadId();
   const currentThreadId = sidePanelThreadId ?? pageThreadId;
-  const { handleThreadClick } = useAiChatThreadClick({
-    resetNavigationStack: true,
-  });
+  const { handleDirectMessageClick } = useInboxThreadClick();
   const {
     directMessages,
     suggestedMembers,
@@ -90,7 +88,7 @@ export const NavigationMenuAiChatDirectMessagesSection = ({
       directMessage={directMessage}
       attentionLevel={getDirectMessageAttentionLevel(directMessage.threadId)}
       isActive={directMessage.threadId === currentThreadId}
-      onSelect={(threadId) => handleThreadClick({ id: threadId })}
+      onSelect={handleDirectMessageClick}
     />
   );
 

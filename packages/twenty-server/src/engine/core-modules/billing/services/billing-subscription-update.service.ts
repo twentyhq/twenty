@@ -8,6 +8,7 @@ import {
   assertUnreachable,
   findOrThrow,
   isDefined,
+  isNonEmptyArray,
 } from 'twenty-shared/utils';
 import { In, type Repository } from 'typeorm';
 
@@ -38,7 +39,7 @@ import {
   type SubscriptionUpdate,
   SubscriptionUpdateType,
 } from 'src/engine/core-modules/billing/types/billing-subscription-update.type';
-import { buildApplicationItemsForInterval } from 'src/engine/core-modules/billing/utils/build-application-items-for-interval.util';
+import { buildBillableApplicationItems } from 'src/engine/core-modules/billing/utils/build-billable-application-items.util';
 import { computeImmediateSubscriptionUpdate } from 'src/engine/core-modules/billing/utils/compute-immediate-subscription-update.util';
 import { computeSubscriptionUpdateOptions } from 'src/engine/core-modules/billing/utils/compute-subscription-update-options.util';
 import { findSellableBaseProductPriceOrThrow } from 'src/engine/core-modules/billing/utils/find-sellable-base-product-price-or-throw.util';
@@ -487,10 +488,16 @@ export class BillingSubscriptionUpdateService {
             ),
           );
 
+    // Stripe seats lag member changes by the seat sync delay, so plan inclusion counts members.
+    const workspaceMemberCount = isNonEmptyArray(updateApplicationProducts)
+      ? await this.billingSeatService.countWorkspaceMembers(workspaceId)
+      : 0;
+
     const toUpdateCurrentPrices = await this.computeTargetSubscriptionPrices({
       subscriptionUpdate,
       prices: { ...currentPrices, seats },
       targetApplicationProducts: updateApplicationProducts,
+      workspaceMemberCount,
     });
 
     const shouldUpdateAtPeriodEnd =
@@ -526,6 +533,7 @@ export class BillingSubscriptionUpdateService {
           subscriptionUpdate,
           prices: nextPhasePrices,
           targetApplicationProducts: updateApplicationProducts,
+          workspaceMemberCount,
         });
 
         await this.runSubscriptionScheduleUpdate({
@@ -571,6 +579,7 @@ export class BillingSubscriptionUpdateService {
           subscriptionUpdate,
           prices: nextPhasePrices,
           targetApplicationProducts: updateApplicationProducts,
+          workspaceMemberCount,
         });
 
         await this.runSubscriptionScheduleUpdate({
@@ -962,24 +971,32 @@ export class BillingSubscriptionUpdateService {
     subscriptionUpdate,
     prices,
     targetApplicationProducts,
+    workspaceMemberCount,
   }: {
     subscriptionUpdate: SubscriptionUpdate;
     prices: SubscriptionStripePrices;
     targetApplicationProducts: TargetApplicationProduct[];
+    workspaceMemberCount: number;
   }): Promise<SubscriptionStripePrices> {
     const toUpdatePrices = await this.computeSubscriptionPricesUpdate(
       subscriptionUpdate,
       prices,
     );
 
-    const { interval } = await this.billingPriceRepository.findOneOrFail({
-      where: { stripePriceId: toUpdatePrices.baseProductPriceId },
-    });
+    const { interval, billingProduct } =
+      await this.billingPriceRepository.findOneOrFail({
+        where: { stripePriceId: toUpdatePrices.baseProductPriceId },
+        relations: ['billingProduct'],
+      });
+
+    assertIsDefinedOrThrow(billingProduct);
 
     return {
       ...toUpdatePrices,
-      applicationItems: buildApplicationItemsForInterval({
+      applicationItems: buildBillableApplicationItems({
         targetApplicationProducts,
+        workspaceMemberCount,
+        baseBillingProduct: billingProduct,
         interval,
       }),
     };

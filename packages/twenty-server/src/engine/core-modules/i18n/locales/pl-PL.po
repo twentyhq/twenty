@@ -3719,6 +3719,12 @@ msgstr "Wybierz jedną osobę lub jedną rolę, której chcesz udostępnić."
 msgid "Choose records or Me"
 msgstr "Wybierz rekordy lub Ja"
 
+#. js-lingui-id: 5S0frv
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-app-event-trigger-account-issues.util.ts
+#: src/modules/workflow/workflow-tools/utils/__tests__/build-workflow-validation-report.util.spec.ts
+msgid "Choose the account whose events start the workflow"
+msgstr "Wybierz konto, którego zdarzenia uruchamiają przepływ pracy"
+
 #. js-lingui-id: 8+4T+u
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
 msgid "Choose the field and the values to keep on the related records"
@@ -7055,6 +7061,32 @@ msgstr "Instrukcje dotyczące follow-upu"
 msgid "Forbidden updated properties for relation field metadata"
 msgstr "Niedozwolone właściwości aktualizacji dla metadanych pola powiązania"
 
+#. js-lingui-id: oCIRvu
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
+msgid "Form step \"{stepLabel}\" fields must have a defined label, but \"{name}\" has none"
+msgstr "Pola kroku formularza \"{stepLabel}\" muszą mieć zdefiniowaną etykietę, ale pole \"{name}\" jej nie ma"
+
+#. js-lingui-id: gAEJmc
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
+msgid "Form step \"{stepLabel}\" fields must have unique names, but several are named \"{name}\""
+msgstr "Pola w kroku formularza \"{stepLabel}\" muszą mieć unikalne nazwy, ale kilka z nich nosi nazwę \"{name}\""
+
+#. js-lingui-id: zjibvB
+#: src/modules/workflow/workflow-builder/workflow-validation/exceptions/__tests__/workflow-version-validation.exception.spec.ts
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
+msgid "Form step \"{stepLabel}\" must have at least one field"
+msgstr "Krok formularza \"{stepLabel}\" musi zawierać co najmniej jedno pole"
+
+#. js-lingui-id: h7AbYc
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
+msgid "Form step \"{stepLabel}\" record fields must have an object, but \"{name}\" has none"
+msgstr "Pola rekordu kroku formularza \"{stepLabel}\" muszą mieć obiekt, ale \"{name}\" go nie ma"
+
+#. js-lingui-id: 5DQlJv
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
+msgid "Form step \"{stepLabel}\" record fields must use an existing object, but \"{name}\" uses \"{objectName}\""
+msgstr "Pola rekordu kroku formularza \"{stepLabel}\" muszą używać istniejącego obiektu, ale \"{name}\" używa \"{objectName}\""
+
 #. js-lingui-id: CjVkbV
 #: src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-web-push-notification.util.ts
 #: src/engine/metadata-modules/ai/ai-history/services/inbox-thread-record-identifier.service.ts
@@ -7858,6 +7890,11 @@ msgstr "Nieprawidłowa twarz awatara"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-avatar.util.ts
 msgid "Invalid avatar shape"
 msgstr "Nieprawidłowy kształt awatara"
+
+#. js-lingui-id: vENBws
+#: src/engine/core-modules/billing/billing.exception.ts
+msgid "Invalid billing product metadata."
+msgstr "Nieprawidłowe metadane produktu rozliczeniowego."
 
 #. js-lingui-id: mIrUSZ
 #: src/engine/core-modules/imap-smtp-caldav-connection/services/imap-smtp-caldav-connection.service.ts
@@ -9440,6 +9477,12 @@ msgstr "Funkcja logiczna o tym samym uniwersalnym identyfikatorze już istnieje"
 msgid "Look at the data I imported and suggest the objects, fields and views I need to run my business. Ask me what I want to track before creating anything."
 msgstr "Przeanalizuj zaimportowane przeze mnie dane i zaproponuj obiekty, pola oraz widoki potrzebne do prowadzenia mojej firmy. Zanim cokolwiek utworzysz, zapytaj mnie, co chcę śledzić."
 
+#. js-lingui-id: zCtQ8s
+#: src/engine/metadata-modules/timeline-activity-type/constants/standard-timeline-activity-type-definitions.constant.ts
+msgctxt "timelineActivityType.label"
+msgid "made or received a call"
+msgstr "wykonał lub odebrał połączenie"
+
 #. js-lingui-id: AgKpIa
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Mailbox connected"
@@ -10549,6 +10592,11 @@ msgstr "Nikt z tej listy nie może otrzymać kampanii."
 #: src/modules/messaging/message-outbound-manager/drivers/email-group/services/email-group-message-outbound.service.ts
 msgid "No outbound domain configured for {handleDomain}. Verify it under Outbound Domains to send from {0}."
 msgstr "Nie skonfigurowano domeny wychodzącej dla {handleDomain}. Zweryfikuj ją w sekcji Domeny wychodzące, aby wysyłać z {0}."
+
+#. js-lingui-id: MWAUHo
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-cron-trigger-schedule-issues.util.ts
+msgid "No pattern provided in CUSTOM cron trigger"
+msgstr "Nie podano wzorca w niestandardowym wyzwalaczu cron"
 
 #. js-lingui-id: 2iURlq
 #: src/engine/metadata-modules/object-permission/field-permission/field-permission.service.ts
@@ -16480,6 +16528,11 @@ msgstr "Ta rozmowa nie ma właściciela, więc musi pozostać w kanale."
 msgid "This chat is not in a channel."
 msgstr "Ta rozmowa nie znajduje się w kanale."
 
+#. js-lingui-id: BG+jMe
+#: src/engine/core-modules/application/application-registration/application-registration.exception.ts
+msgid "This claim must finish in a browser signed in as the user who started it. Please start it again."
+msgstr "To roszczenie musi zostać zakończone w przeglądarce zalogowanej jako użytkownik, który je rozpoczął. Rozpocznij je ponownie."
+
 #. js-lingui-id: TjTe43
 #: src/engine/metadata-modules/logic-function/services/logic-function-from-source.service.ts
 msgid "This code belongs to a published workflow version. Edit it from a draft."
@@ -18950,6 +19003,16 @@ msgstr "Ograniczenia widoczności są obsługiwane tylko w polach widoku widżet
 msgctxt "fieldMetadata.label"
 msgid "Voicemail"
 msgstr "Poczta głosowa"
+
+#. js-lingui-id: ic7qg5
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-wait-for-event-name-issues.util.ts
+msgid "Wait for event step \"{stepLabel}\" must have a valid event"
+msgstr "Krok oczekiwania na zdarzenie \"{stepLabel}\" musi mieć prawidłowe zdarzenie"
+
+#. js-lingui-id: elCFpG
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-wait-for-event-name-issues.util.ts
+msgid "Wait for event step \"{stepLabel}\" must use an existing object, but \"{objectName}\" does not exist"
+msgstr "Krok oczekiwania na zdarzenie \"{stepLabel}\" musi używać istniejącego obiektu, ale \"{objectName}\" nie istnieje"
 
 #. js-lingui-id: vuzFx0
 #: src/engine/metadata-modules/timeline-activity-type/constants/standard-timeline-activity-type-definitions.constant.ts

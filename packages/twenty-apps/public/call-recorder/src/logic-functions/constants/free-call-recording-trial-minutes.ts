@@ -1,0 +1,1 @@
+export const FREE_CALL_RECORDING_TRIAL_MINUTES = 5 * 60;
