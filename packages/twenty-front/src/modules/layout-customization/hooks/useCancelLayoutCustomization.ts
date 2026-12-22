@@ -1,3 +1,5 @@
+import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
+import { useContextStoreObjectMetadataItem } from '@/context-store/hooks/useContextStoreObjectMetadataItem';
 import { useExitLayoutCustomizationMode } from '@/layout-customization/hooks/useExitLayoutCustomizationMode';
 import { activeCustomizationPageLayoutIdsState } from '@/layout-customization/states/activeCustomizationPageLayoutIdsState';
 import { fieldsWidgetEditorModeDraftComponentState } from '@/page-layout/states/fieldsWidgetEditorModeDraftComponentState';
@@ -13,6 +15,8 @@ import { recordTableWidgetViewDraftComponentState } from '@/page-layout/states/r
 import { recordTableWidgetViewPersistedComponentState } from '@/page-layout/states/recordTableWidgetViewPersistedComponentState';
 import { convertPageLayoutToTabLayouts } from '@/page-layout/utils/convertPageLayoutToTabLayouts';
 import { toDraftPageLayout } from '@/page-layout/utils/toDraftPageLayout';
+import { useIsAllViewsEnabled } from '@/views/hooks/useIsAllViewsEnabled';
+import { requestFiltersAndSortsRestoration } from '@/views/view-draft/utils/requestFiltersAndSortsRestoration';
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
 import { isDefined } from 'twenty-shared/utils';
@@ -20,6 +24,12 @@ import { isDefined } from 'twenty-shared/utils';
 export const useCancelLayoutCustomization = () => {
   const store = useStore();
   const { exitLayoutCustomizationMode } = useExitLayoutCustomizationMode();
+  const { objectMetadataItem } = useContextStoreObjectMetadataItem(
+    MAIN_CONTEXT_STORE_INSTANCE_ID,
+  );
+  const isAllViewsEnabled = useIsAllViewsEnabled(
+    objectMetadataItem?.nameSingular,
+  );
 
   const cancel = useCallback(() => {
     const activePageLayoutIds = store.get(
@@ -98,8 +108,11 @@ export const useCancelLayoutCustomization = () => {
       );
     }
 
+    if (isAllViewsEnabled) {
+      requestFiltersAndSortsRestoration(store);
+    }
     exitLayoutCustomizationMode();
-  }, [store, exitLayoutCustomizationMode]);
+  }, [store, exitLayoutCustomizationMode, isAllViewsEnabled]);
 
   return { cancel };
 };

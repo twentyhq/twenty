@@ -5,4 +5,5 @@ export const EMPTY_VIEW_LIST_DRAFT: ViewListDraft = {
   deletedViewIds: [],
   createdViewIds: [],
   initialViewId: undefined,
+  initialFiltersAndSorts: undefined,
 };
