@@ -140,10 +140,13 @@ const buildFragmentMap = (
   return fragmentMap;
 };
 
-const resolveFragmentMetadata = (
-  fragmentName: string,
-  fragmentAnalysisContext: FragmentAnalysisContext,
-): FragmentMetadata | undefined => {
+const resolveFragmentMetadata = ({
+  fragmentName,
+  fragmentAnalysisContext,
+}: {
+  fragmentName: string;
+  fragmentAnalysisContext: FragmentAnalysisContext;
+}): FragmentMetadata | undefined => {
   const { fragmentMap, fragmentMetadataByName, fragmentNamesInProgress } =
     fragmentAnalysisContext;
 
@@ -167,11 +170,11 @@ const resolveFragmentMetadata = (
 
   fragmentNamesInProgress.add(fragmentName);
 
-  const metadata = analyzeSelectionSet(
-    fragment.selectionSet.selections,
+  const metadata = analyzeSelectionSet({
+    selections: fragment.selectionSet.selections,
     fragmentAnalysisContext,
-    0,
-  );
+    currentDepth: 0,
+  });
 
   fragmentNamesInProgress.delete(fragmentName);
 
@@ -186,11 +189,15 @@ const resolveFragmentMetadata = (
   return result;
 };
 
-const analyzeSelectionSet = (
-  selections: readonly SelectionNode[],
-  fragmentAnalysisContext: FragmentAnalysisContext,
-  currentDepth: number,
-): {
+const analyzeSelectionSet = ({
+  selections,
+  fragmentAnalysisContext,
+  currentDepth,
+}: {
+  selections: readonly SelectionNode[];
+  fragmentAnalysisContext: FragmentAnalysisContext;
+  currentDepth: number;
+}): {
   fieldsCount: number;
   maxDepth: number;
   rootFieldNames: string[];
@@ -219,11 +226,11 @@ const analyzeSelectionSet = (
         }
 
         if (fieldNode.selectionSet) {
-          const nestedResult = analyzeSelectionSet(
-            fieldNode.selectionSet.selections,
+          const nestedResult = analyzeSelectionSet({
+            selections: fieldNode.selectionSet.selections,
             fragmentAnalysisContext,
-            fieldDepth,
-          );
+            currentDepth: fieldDepth,
+          });
 
           fieldsCount += nestedResult.fieldsCount;
           maxDepth = Math.max(maxDepth, nestedResult.maxDepth);
@@ -233,11 +240,11 @@ const analyzeSelectionSet = (
 
       case Kind.INLINE_FRAGMENT: {
         if (selection.selectionSet) {
-          const nestedResult = analyzeSelectionSet(
-            selection.selectionSet.selections,
+          const nestedResult = analyzeSelectionSet({
+            selections: selection.selectionSet.selections,
             fragmentAnalysisContext,
             currentDepth,
-          );
+          });
 
           fieldsCount += nestedResult.fieldsCount;
           maxDepth = Math.max(maxDepth, nestedResult.maxDepth);
@@ -251,10 +258,10 @@ const analyzeSelectionSet = (
 
       case Kind.FRAGMENT_SPREAD: {
         const fragmentName = selection.name.value;
-        const metadata = resolveFragmentMetadata(
+        const metadata = resolveFragmentMetadata({
           fragmentName,
           fragmentAnalysisContext,
-        );
+        });
 
         if (isDefined(metadata)) {
           fieldsCount += metadata.fieldsCount;
@@ -294,11 +301,11 @@ const analyzeDocument = (
       definition.kind === Kind.OPERATION_DEFINITION &&
       definition.selectionSet
     ) {
-      const result = analyzeSelectionSet(
-        definition.selectionSet.selections,
+      const result = analyzeSelectionSet({
+        selections: definition.selectionSet.selections,
         fragmentAnalysisContext,
-        0,
-      );
+        currentDepth: 0,
+      });
 
       requestedFieldsCount += result.fieldsCount;
       maxNestedDepth = Math.max(maxNestedDepth, result.maxDepth);
