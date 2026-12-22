@@ -51,7 +51,7 @@ describe('MatchParticipantService', () => {
       id: buildId(index % 2 === 0 ? index : 1000 - index),
       handle: `person-${index}@example.com`,
       personId: 'previous-person-id',
-      workspaceMemberId: null,
+      workspaceMemberId: index % 3 === 0 ? 'workspace-member-id' : null,
       messageId: 'message-id',
     })) as unknown as MessageParticipantWorkspaceEntity[];
 

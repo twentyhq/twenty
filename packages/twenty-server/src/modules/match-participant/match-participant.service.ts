@@ -202,7 +202,9 @@ export class MatchParticipantService<
       const workspaceMembers = shouldMatchWithWorkspaceMember
         ? await workspaceMemberRepository.find({
             where: {
-              userEmail: Any(uniqueParticipantsHandles),
+              userEmail: Any(
+                uniqueParticipantsHandles.map((handle) => handle.toLowerCase()),
+              ),
             },
           })
         : [];
@@ -224,10 +226,11 @@ export class MatchParticipantService<
                 email: participant.handle,
               });
 
-          const workspaceMember = workspaceMembers.find(
-            (workspaceMember) =>
-              workspaceMember.userEmail === participant.handle,
-          );
+          const lowercasedHandle = participant.handle.toLowerCase();
+
+          const matchedWorkspaceMemberId = workspaceMembers.find(
+            ({ userEmail }) => userEmail?.toLowerCase() === lowercasedHandle,
+          )?.id;
 
           const newParticipant = {
             ...participant,
@@ -235,9 +238,10 @@ export class MatchParticipantService<
               personId: isDefined(person) ? person.id : null,
             }),
             ...(shouldMatchWithWorkspaceMember && {
-              workspaceMemberId: isDefined(workspaceMember)
-                ? workspaceMember.id
-                : null,
+              workspaceMemberId:
+                participant.workspaceMemberId ??
+                matchedWorkspaceMemberId ??
+                null,
             }),
           };
 
@@ -252,15 +256,40 @@ export class MatchParticipantService<
         })
         .filter(isDefined);
 
-      await participantRepository.updateMany(
-        partipantsToBeUpdated.map((participant) => ({
-          criteria: participant.id,
-          partialEntity: {
-            personId: participant.personId,
-            workspaceMemberId: participant.workspaceMemberId,
-          },
-        })),
+      const isLinkedToWorkspaceMember = ({
+        workspaceMemberId,
+      }: Pick<ParticipantWorkspaceEntity, 'workspaceMemberId'>) =>
+        shouldMatchWithWorkspaceMember && isDefined(workspaceMemberId);
+
+      const participantsLinkedToWorkspaceMember = partipantsToBeUpdated.filter(
+        isLinkedToWorkspaceMember,
       );
+      const participantsMatchedWithPersonOnly = partipantsToBeUpdated.filter(
+        (participant) => !isLinkedToWorkspaceMember(participant),
+      );
+
+      if (isNonEmptyArray(participantsLinkedToWorkspaceMember)) {
+        await participantRepository.updateMany(
+          participantsLinkedToWorkspaceMember.map(
+            ({ id, personId, workspaceMemberId }) => ({
+              criteria: id,
+              partialEntity: {
+                ...(shouldMatchWithPerson && { personId }),
+                workspaceMemberId,
+              },
+            }),
+          ),
+        );
+      }
+
+      if (isNonEmptyArray(participantsMatchedWithPersonOnly)) {
+        await participantRepository.updateMany(
+          participantsMatchedWithPersonOnly.map(({ id, personId }) => ({
+            criteria: id,
+            partialEntity: { personId },
+          })),
+        );
+      }
     }
 
     if (shouldReconcileTargets) {
@@ -288,21 +317,37 @@ export class MatchParticipantService<
           transactionScope,
         });
 
-        const participants = await participantRepository.find({
-          where: {
-            workspaceMemberId: In(participantMatching.workspaceMemberIds),
-          },
-        });
+        const workspaceMembers = await transactionScope
+          .getRepositoryWithoutPermissionChecks<WorkspaceMemberWorkspaceEntity>(
+            'workspaceMember',
+          )
+          .find({ where: { id: In(participantMatching.workspaceMemberIds) } });
 
-        const rematchedParticipants = participants.map((participant) => ({
-          ...participant,
-          workspaceMemberId: null,
-        })) as ParticipantWorkspaceEntity[];
+        const handles = workspaceMembers
+          .map(({ userEmail }) => userEmail?.toLowerCase())
+          .filter(isDefined);
+
+        if (!isNonEmptyArray(handles)) {
+          return;
+        }
+
+        const unlinkedParticipants = await participantRepository
+          .createQueryBuilder('participant')
+          .where('LOWER("participant"."handle") = ANY(:handles)', { handles })
+          .andWhere('"participant"."workspaceMemberId" IS NULL')
+          .getMany<ParticipantWorkspaceEntity>();
+
+        const participantsToLink = await this.withoutAppChannelParticipants({
+          participants: unlinkedParticipants,
+          objectMetadataName,
+          workspaceId,
+          transactionScope,
+        });
 
         await this.matchParticipants({
           matchWith: 'workspaceMemberOnly',
-          participants: rematchedParticipants,
-          sourceRecordIds: this.getSourceRecordIds(rematchedParticipants),
+          participants: participantsToLink,
+          sourceRecordIds: this.getSourceRecordIds(participantsToLink),
           objectMetadataName,
           transactionScope,
         });
