@@ -70,6 +70,8 @@ describe('EditableRelationFilterChip', () => {
     render(
       <EditableRelationFilterChip
         recordFilter={morphRecordFilter}
+        isEditorOpen={false}
+        onClick={jest.fn()}
         onRemove={jest.fn()}
       />,
       {
@@ -80,13 +82,17 @@ describe('EditableRelationFilterChip', () => {
     expect(
       screen.getByText(morphRelationFieldMetadataItem.label),
     ).toBeInTheDocument();
-    expect(screen.getByText(/NotEmpty/)).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', { name: 'is not empty' }),
+    ).toBeInTheDocument();
   });
 
   it('should render a current record filter as This record', () => {
     render(
       <EditableRelationFilterChip
         recordFilter={currentRecordFilter}
+        isEditorOpen={false}
+        onClick={jest.fn()}
         onRemove={jest.fn()}
       />,
       {
