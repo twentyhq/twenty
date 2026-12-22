@@ -21,6 +21,12 @@ type FragmentMetadata = {
   rootFieldNames: Set<string>;
 };
 
+type FragmentAnalysisContext = {
+  fragmentMap: Map<string, FragmentDefinitionNode>;
+  fragmentMetadataByName: Map<string, FragmentMetadata>;
+  fragmentNamesInProgress: Set<string>;
+};
+
 type AnalysisResult = {
   requestedFieldsCount: number;
   requestedRootResolversCount: number;
@@ -136,19 +142,38 @@ const buildFragmentMap = (
 
 const resolveFragmentMetadata = (
   fragmentName: string,
-  fragmentMap: Map<string, FragmentDefinitionNode>,
+  fragmentAnalysisContext: FragmentAnalysisContext,
 ): FragmentMetadata | undefined => {
+  const { fragmentMap, fragmentMetadataByName, fragmentNamesInProgress } =
+    fragmentAnalysisContext;
+
+  const cachedMetadata = fragmentMetadataByName.get(fragmentName);
+
+  if (isDefined(cachedMetadata)) {
+    return cachedMetadata;
+  }
+
   const fragment = fragmentMap.get(fragmentName);
 
   if (!isDefined(fragment)) {
     return undefined;
   }
 
+  if (fragmentNamesInProgress.has(fragmentName)) {
+    throw new UserInputError(
+      `Query too complex - Fragment cycle detected: "${fragmentName}"`,
+    );
+  }
+
+  fragmentNamesInProgress.add(fragmentName);
+
   const metadata = analyzeSelectionSet(
     fragment.selectionSet.selections,
-    fragmentMap,
+    fragmentAnalysisContext,
     0,
   );
+
+  fragmentNamesInProgress.delete(fragmentName);
 
   const result: FragmentMetadata = {
     fieldsCount: metadata.fieldsCount,
@@ -156,12 +181,14 @@ const resolveFragmentMetadata = (
     rootFieldNames: new Set(metadata.rootFieldNames),
   };
 
+  fragmentMetadataByName.set(fragmentName, result);
+
   return result;
 };
 
 const analyzeSelectionSet = (
   selections: readonly SelectionNode[],
-  fragmentMap: Map<string, FragmentDefinitionNode>,
+  fragmentAnalysisContext: FragmentAnalysisContext,
   currentDepth: number,
 ): {
   fieldsCount: number;
@@ -194,7 +221,7 @@ const analyzeSelectionSet = (
         if (fieldNode.selectionSet) {
           const nestedResult = analyzeSelectionSet(
             fieldNode.selectionSet.selections,
-            fragmentMap,
+            fragmentAnalysisContext,
             fieldDepth,
           );
 
@@ -208,7 +235,7 @@ const analyzeSelectionSet = (
         if (selection.selectionSet) {
           const nestedResult = analyzeSelectionSet(
             selection.selectionSet.selections,
-            fragmentMap,
+            fragmentAnalysisContext,
             currentDepth,
           );
 
@@ -224,7 +251,10 @@ const analyzeSelectionSet = (
 
       case Kind.FRAGMENT_SPREAD: {
         const fragmentName = selection.name.value;
-        const metadata = resolveFragmentMetadata(fragmentName, fragmentMap);
+        const metadata = resolveFragmentMetadata(
+          fragmentName,
+          fragmentAnalysisContext,
+        );
 
         if (isDefined(metadata)) {
           fieldsCount += metadata.fieldsCount;
@@ -253,6 +283,11 @@ const analyzeDocument = (
   let requestedRootResolversCount = 0;
   let maxNestedDepth = 0;
   const rootResolverNames: string[] = [];
+  const fragmentAnalysisContext: FragmentAnalysisContext = {
+    fragmentMap,
+    fragmentMetadataByName: new Map(),
+    fragmentNamesInProgress: new Set(),
+  };
 
   for (const definition of document.definitions) {
     if (
@@ -261,7 +296,7 @@ const analyzeDocument = (
     ) {
       const result = analyzeSelectionSet(
         definition.selectionSet.selections,
-        fragmentMap,
+        fragmentAnalysisContext,
         0,
       );
 
