@@ -13,6 +13,9 @@ describe('getCallKind', () => {
     ['INBOUND', 'RINGING', 'Ongoing call', 'IconPhoneCalling'],
     ['OUTBOUND', 'IN_PROGRESS', 'Ongoing call', 'IconPhoneCalling'],
     ['INBOUND', 'TRANSFERRED', 'Call', 'IconPhone'],
+    [null, 'ANSWERED', 'Call', 'IconPhone'],
+    ['FORWARDED', 'NO_ANSWER', 'Call', 'IconPhone'],
+    ['INBOUND', null, 'Call', 'IconPhone'],
   ])(
     'labels a %s %s call as %s',
     (direction, status, expectedLabel, expectedIconName) => {

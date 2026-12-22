@@ -11,29 +11,49 @@ export const getCallKind = ({
   direction,
   status,
 }: Pick<Call, 'direction' | 'status'>): CallKind => {
-  const isInbound = direction === 'INBOUND';
-
-  switch (status) {
-    case 'RINGING':
-    case 'IN_PROGRESS':
-      return { label: t`Ongoing call`, iconName: 'IconPhoneCalling' };
-    case 'NO_ANSWER':
-      return isInbound
-        ? { label: t`Missed call`, iconName: 'IconPhoneX' }
-        : { label: t`No answer`, iconName: 'IconPhoneX' };
-    case 'BUSY':
-      return isInbound
-        ? { label: t`Missed call`, iconName: 'IconPhoneX' }
-        : { label: t`Busy`, iconName: 'IconPhoneX' };
-    case 'VOICEMAIL':
-      return { label: t`Voicemail`, iconName: 'IconPhoneX' };
-    case 'FAILED':
-      return { label: t`Failed call`, iconName: 'IconPhoneOff' };
-    case 'ANSWERED':
-      return isInbound
-        ? { label: t`Incoming call`, iconName: 'IconPhoneIncoming' }
-        : { label: t`Outgoing call`, iconName: 'IconPhoneOutgoing' };
-    default:
-      return { label: t`Call`, iconName: 'IconPhone' };
+  if (status === 'RINGING' || status === 'IN_PROGRESS') {
+    return { label: t`Ongoing call`, iconName: 'IconPhoneCalling' };
   }
+
+  if (status === 'VOICEMAIL') {
+    return {
+      label: t({ message: 'Voicemail', context: 'call kind' }),
+      iconName: 'IconPhoneX',
+    };
+  }
+
+  if (status === 'FAILED') {
+    return { label: t`Failed call`, iconName: 'IconPhoneOff' };
+  }
+
+  if (direction === 'INBOUND' && status === 'ANSWERED') {
+    return { label: t`Incoming call`, iconName: 'IconPhoneIncoming' };
+  }
+
+  if (
+    direction === 'INBOUND' &&
+    (status === 'NO_ANSWER' || status === 'BUSY')
+  ) {
+    return { label: t`Missed call`, iconName: 'IconPhoneX' };
+  }
+
+  if (direction === 'OUTBOUND' && status === 'ANSWERED') {
+    return { label: t`Outgoing call`, iconName: 'IconPhoneOutgoing' };
+  }
+
+  if (direction === 'OUTBOUND' && status === 'NO_ANSWER') {
+    return { label: t`No answer`, iconName: 'IconPhoneX' };
+  }
+
+  if (direction === 'OUTBOUND' && status === 'BUSY') {
+    return {
+      label: t({ message: 'Busy', context: 'call kind' }),
+      iconName: 'IconPhoneX',
+    };
+  }
+
+  return {
+    label: t({ message: 'Call', context: 'call kind' }),
+    iconName: 'IconPhone',
+  };
 };
