@@ -579,24 +579,27 @@ export class ApplicationRegistrationService {
         ownerWorkspaceId,
       });
 
-    await this.applicationRegistrationRepository.update(id, {
-      ...(isDefined(billingPriceInputs)
-        ? {
-            billingPrices: buildApplicationRegistrationBillingPricesOrThrow({
-              existingBillingPrices: existingRegistration.billingPrices ?? [],
-              billingPriceInputs,
-            }),
-          }
-        : {}),
-      ...(isDefined(billingOperationAmountInputs)
-        ? {
-            billingOperationAmounts:
-              buildApplicationRegistrationBillingOperationAmountsOrThrow(
-                billingOperationAmountInputs,
-              ),
-          }
-        : {}),
-    });
+    const billingUpdate: Pick<
+      QueryDeepPartialEntity<ApplicationRegistrationEntity>,
+      'billingPrices' | 'billingOperationAmounts'
+    > = {};
+
+    if (isDefined(billingPriceInputs)) {
+      billingUpdate.billingPrices =
+        buildApplicationRegistrationBillingPricesOrThrow({
+          existingBillingPrices: existingRegistration.billingPrices ?? [],
+          billingPriceInputs,
+        });
+    }
+
+    if (isDefined(billingOperationAmountInputs)) {
+      billingUpdate.billingOperationAmounts =
+        buildApplicationRegistrationBillingOperationAmountsOrThrow(
+          billingOperationAmountInputs,
+        );
+    }
+
+    await this.applicationRegistrationRepository.update(id, billingUpdate);
     await this.invalidateMarketplaceAppsCache();
 
     return this.applicationRegistrationLookupService.findOneByIdOrThrow({
@@ -1456,6 +1459,28 @@ export class ApplicationRegistrationService {
       .getRawOne<{ billing: ApplicationBilling | null }>();
 
     return row?.billing ?? null;
+  }
+
+  async findBillingByApplicationRegistrationIds(
+    applicationRegistrationIds: string[],
+  ): Promise<Map<string, ApplicationBilling | null>> {
+    if (!isNonEmptyArray(applicationRegistrationIds)) {
+      return new Map();
+    }
+
+    const rows = await this.applicationRegistrationRepository
+      .createQueryBuilder('registration')
+      .select('registration.id', 'id')
+      .addSelect(
+        "registration.manifest -> 'application' -> 'billing'",
+        'billing',
+      )
+      .where('registration.id IN (:...applicationRegistrationIds)', {
+        applicationRegistrationIds,
+      })
+      .getRawMany<{ id: string; billing: ApplicationBilling | null }>();
+
+    return new Map(rows.map((row) => [row.id, row.billing]));
   }
 
   async findUniversalIdentifierAndBilling(

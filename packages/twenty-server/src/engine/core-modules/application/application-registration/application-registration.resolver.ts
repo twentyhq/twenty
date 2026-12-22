@@ -637,11 +637,15 @@ export class ApplicationRegistrationResolver {
   @UseGuards(NoPermissionGuard)
   async billingOperationAmounts(
     @Parent() registration: ApplicationRegistrationEntity,
+    @Context() context: { loaders: IDataloaders },
   ): Promise<ApplicationBillingOperationAmountDTO[]> {
+    const billing =
+      await context.loaders.applicationRegistrationBillingLoader.load({
+        applicationRegistrationId: registration.id,
+      });
+
     return toApplicationBillingOperationAmountDtos({
-      declaredOperations:
-        (await this.applicationRegistrationService.findBilling(registration.id))
-          ?.operations ?? {},
+      declaredOperations: billing?.operations ?? {},
       billingOperationAmounts: registration.billingOperationAmounts,
     });
   }

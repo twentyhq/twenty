@@ -4,6 +4,7 @@ import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/
 import { createAppTarball } from 'test/integration/metadata/suites/application/utils/create-app-tarball.util';
 import { installApplication } from 'test/integration/metadata/suites/application/utils/install-application.util';
 import { uploadAppTarball } from 'test/integration/metadata/suites/application/utils/upload-app-tarball.util';
+import { findManyApplicationRegistrations } from 'test/integration/metadata/suites/application-registration/utils/find-many-application-registrations.util';
 import { insertApplicationRegistrationWithVariable } from 'test/integration/metadata/suites/application-registration/utils/insert-application-registration-with-variable.util';
 import { updateApplicationRegistrationBilling } from 'test/integration/metadata/suites/application-registration/utils/update-application-registration-billing.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
@@ -359,6 +360,48 @@ describe('Application registration billing prices on a manifest upload', () => {
 
     expect(data.updateApplicationRegistrationBilling).toMatchObject({
       billingPrices: [expect.objectContaining({ amountCents: 1000 })],
+      billingOperationAmounts: [
+        {
+          operation: 'enrichPerson',
+          label: 'Person enrichment',
+          creditsPerUnitMicro: 50000,
+          isPending: false,
+        },
+      ],
+    });
+  });
+
+  it('should resolve the operation amounts of a registration read in the list', async () => {
+    const applicationRegistrationId = await uploadVersionWithManifestPrice({
+      version: '1.0.0',
+    });
+
+    await updateApplicationRegistrationBilling({
+      input: {
+        id: applicationRegistrationId,
+        billingOperationAmounts: [
+          { operation: 'enrichPerson', creditsPerUnitMicro: 50000 },
+        ],
+      },
+    });
+
+    const { data } = await findManyApplicationRegistrations({
+      gqlFields: `
+        id
+        billingOperationAmounts {
+          operation
+          label
+          creditsPerUnitMicro
+          isPending
+        }
+      `,
+    });
+
+    expect(
+      data.findManyApplicationRegistrations.find(
+        (registration) => registration.id === applicationRegistrationId,
+      ),
+    ).toMatchObject({
       billingOperationAmounts: [
         {
           operation: 'enrichPerson',

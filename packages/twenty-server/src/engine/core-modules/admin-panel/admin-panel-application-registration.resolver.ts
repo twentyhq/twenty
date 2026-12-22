@@ -3,7 +3,6 @@ import { Context, Int, Parent, ResolveField } from '@nestjs/graphql';
 
 import { AdminResolver } from 'src/engine/api/graphql/graphql-config/decorators/admin-resolver.decorator';
 import { ApplicationRegistrationAssetUrlService } from 'src/engine/core-modules/application/application-registration/application-registration-asset-url.service';
-import { ApplicationRegistrationService } from 'src/engine/core-modules/application/application-registration/application-registration.service';
 import { ApplicationRegistrationEntity } from 'src/engine/core-modules/application/application-registration/application-registration.entity';
 import { ApplicationRegistrationConfigurationIssue } from 'src/engine/core-modules/application/application-registration/enums/application-registration-configuration-issue.enum';
 import { type AdminApplicationRegistrationListItem } from 'src/engine/core-modules/application/application-registration/dtos/paginated-application-registrations.dto';
@@ -19,7 +18,6 @@ import { NoPermissionGuard } from 'src/engine/guards/no-permission.guard';
 export class AdminPanelApplicationRegistrationResolver {
   constructor(
     private readonly applicationRegistrationAssetUrlService: ApplicationRegistrationAssetUrlService,
-    private readonly applicationRegistrationService: ApplicationRegistrationService,
   ) {}
 
   @ResolveField(() => Boolean)
@@ -103,11 +101,15 @@ export class AdminPanelApplicationRegistrationResolver {
   @UseGuards(NoPermissionGuard)
   async billingOperationAmounts(
     @Parent() registration: ApplicationRegistrationEntity,
+    @Context() context: { loaders: IDataloaders },
   ): Promise<ApplicationBillingOperationAmountDTO[]> {
+    const billing =
+      await context.loaders.applicationRegistrationBillingLoader.load({
+        applicationRegistrationId: registration.id,
+      });
+
     return toApplicationBillingOperationAmountDtos({
-      declaredOperations:
-        (await this.applicationRegistrationService.findBilling(registration.id))
-          ?.operations ?? {},
+      declaredOperations: billing?.operations ?? {},
       billingOperationAmounts: registration.billingOperationAmounts,
     });
   }
