@@ -1,25 +1,23 @@
 import { useFieldMetadataItemByIdOrThrow } from '@/object-metadata/hooks/useFieldMetadataItemByIdOrThrow';
-import { getCompositeSubFieldLabel } from '@/object-record/object-filter-dropdown/utils/getCompositeSubFieldLabel';
-import { isCompositeFieldType } from '@/object-record/object-filter-dropdown/utils/isCompositeFieldType';
 import { type RecordFilter } from '@/object-record/record-filter/types/RecordFilter';
-import { isValidSubFieldName } from '@/settings/data-model/utils/isValidSubFieldName';
-import { SortOrFilterChip } from '@/views/components/SortOrFilterChip';
-import { useGetRecordFilterChipLabelValue } from '@/views/hooks/useGetRecordFilterChipLabelValue';
+import { RecordFilterChip } from '@/object-record/record-filter/components/RecordFilterChip';
+import { getRecordFilterChipFieldLabel } from '@/views/editable-chip/utils/getRecordFilterChipFieldLabel';
+import { useGetRecordFilterValueLabel } from '@/views/hooks/useGetRecordFilterValueLabel';
 
-import { isNonEmptyString } from '@sniptt/guards';
 import { useIcons } from 'twenty-ui/icon/provider';
-import { FieldMetadataType } from '~/generated-metadata/graphql';
 
 type EditableFilterChipProps = {
   recordFilter: RecordFilter;
+  isEditorOpen: boolean;
+  onClick: () => void;
   onRemove: () => void;
-  onClick?: () => void;
 };
 
 export const EditableFilterChip = ({
   recordFilter,
-  onRemove,
+  isEditorOpen,
   onClick,
+  onRemove,
 }: EditableFilterChipProps) => {
   const { getIcon } = useIcons();
 
@@ -27,42 +25,22 @@ export const EditableFilterChip = ({
     recordFilter.fieldMetadataId,
   );
 
-  const { getRecordFilterChipLabelValue } = useGetRecordFilterChipLabelValue();
+  const { getRecordFilterValueLabel } = useGetRecordFilterValueLabel();
 
   const FieldMetadataItemIcon = getIcon(fieldMetadataItem.icon);
 
-  const recordFilterSubFieldName = recordFilter.subFieldName;
-
-  const subFieldLabel =
-    isCompositeFieldType(fieldMetadataItem.type) &&
-    fieldMetadataItem.type !== FieldMetadataType.ACTOR &&
-    isNonEmptyString(recordFilterSubFieldName) &&
-    isValidSubFieldName(recordFilterSubFieldName)
-      ? getCompositeSubFieldLabel(
-          fieldMetadataItem.type,
-          recordFilterSubFieldName,
-        )
-      : '';
-
-  const fieldNameLabel = isNonEmptyString(subFieldLabel)
-    ? `${recordFilter.label} / ${subFieldLabel}`
-    : recordFilter.label;
-
-  const labelKey = `${fieldNameLabel}`;
-  const labelValue = getRecordFilterChipLabelValue({
-    recordFilter,
-  });
-
   return (
-    <SortOrFilterChip
-      key={recordFilter.id}
-      testId={recordFilter.id}
-      labelKey={labelKey}
-      labelValue={labelValue}
+    <RecordFilterChip
+      fieldLabel={getRecordFilterChipFieldLabel({
+        recordFilter,
+        fieldType: fieldMetadataItem.type,
+      })}
+      operand={recordFilter.operand}
+      valueLabel={getRecordFilterValueLabel(recordFilter)}
       Icon={FieldMetadataItemIcon}
-      onRemove={onRemove}
+      isEditorOpen={isEditorOpen}
       onClick={onClick}
-      type="filter"
+      onRemove={onRemove}
     />
   );
 };
