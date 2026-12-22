@@ -246,4 +246,63 @@ describe('app connections API (e2e)', () => {
       expect.objectContaining(expectedConnectionWithoutAccessToken()),
     );
   });
+
+  describe('when the access token cannot be refreshed', () => {
+    const setRefreshToken = (refreshToken: string | null) =>
+      globalThis.testDataSource.query(
+        `UPDATE core."connectedAccount" SET "refreshToken" = $2 WHERE id = $1`,
+        [application.connectedAccountId, refreshToken],
+      );
+
+    beforeAll(() => setRefreshToken('enc:v2:unreadable'));
+
+    afterAll(() => setRefreshToken(null));
+
+    it('still returns the connection to a token bound to a user', async () => {
+      const listResponse = await makeMetadataApiRequest(
+        { query: LIST_APP_CONNECTIONS_QUERY },
+        application.applicationToken,
+      );
+
+      expect(listResponse.body.errors).toBeUndefined();
+      expect(listResponse.body.data.appConnections).toEqual([
+        expectedConnectionWithoutAccessToken(),
+      ]);
+
+      const getResponse = await makeMetadataApiRequest(
+        {
+          query: GET_APP_CONNECTION_QUERY,
+          variables: { id: application.connectedAccountId },
+        },
+        application.applicationToken,
+      );
+
+      expect(getResponse.body.errors).toBeUndefined();
+      expect(getResponse.body.data.appConnection).toEqual(
+        expectedConnectionWithoutAccessToken(),
+      );
+    });
+
+    it('does not return the connection to a token without a user', async () => {
+      const listResponse = await makeMetadataApiRequest(
+        { query: LIST_APP_CONNECTIONS_QUERY },
+        applicationTokenWithoutUser,
+      );
+
+      expect(listResponse.body.errors).toBeUndefined();
+      expect(listResponse.body.data.appConnections).toEqual([]);
+
+      const getResponse = await makeMetadataApiRequest(
+        {
+          query: GET_APP_CONNECTION_QUERY,
+          variables: { id: application.connectedAccountId },
+        },
+        applicationTokenWithoutUser,
+      );
+
+      expect(getResponse.body.errors[0].extensions.subCode).toBe(
+        'REFRESH_FAILED',
+      );
+    });
+  });
 });
