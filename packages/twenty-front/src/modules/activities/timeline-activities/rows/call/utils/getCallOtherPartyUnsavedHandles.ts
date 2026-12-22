@@ -4,10 +4,13 @@ import { isDefined } from 'twenty-shared/utils';
 import { type Call } from '@/activities/timeline-activities/rows/call/types/Call';
 import { type CallParticipant } from '@/activities/timeline-activities/rows/call/types/CallParticipant';
 
-const isOtherParty = (
-  direction: string,
-  participant: CallParticipant,
-): boolean =>
+const isOtherParty = ({
+  direction,
+  participant,
+}: {
+  direction: string;
+  participant: Pick<CallParticipant, 'role'>;
+}): boolean =>
   (direction === 'INBOUND' && participant.role === 'FROM') ||
   (direction === 'OUTBOUND' && participant.role === 'TO');
 
@@ -22,7 +25,7 @@ export const getCallOtherPartyUnsavedHandles = ({
   const handles = callParticipants
     .filter(
       (participant) =>
-        isOtherParty(direction, participant) &&
+        isOtherParty({ direction, participant }) &&
         !isDefined(participant.personId) &&
         !isDefined(participant.workspaceMemberId),
     )

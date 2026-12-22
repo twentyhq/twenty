@@ -9,6 +9,8 @@ import { Avatar } from 'twenty-ui/primitives/data-display';
 import { type TimelineCalendarEventParticipant } from '~/generated/graphql';
 import { getAbsoluteImageUrl } from '~/utils/image/getAbsoluteImageUrl';
 
+type AvatarGroupEntry = Omit<TimelineCalendarEventParticipant, 'handle'>;
+
 type CalendarEventParticipantsAvatarGroupProps = {
   participants: AvatarGroupParticipant[] | TimelineCalendarEventParticipant[];
   callRecordings?: CalendarEventCallRecording[];
@@ -18,8 +20,8 @@ export const CalendarEventParticipantsAvatarGroup = ({
   participants,
   callRecordings = [],
 }: CalendarEventParticipantsAvatarGroupProps) => {
-  const timelineParticipants: TimelineCalendarEventParticipant[] =
-    participants.map((participant) => {
+  const timelineParticipants: AvatarGroupEntry[] = participants.map(
+    (participant) => {
       if (isTimelineCalendarEventParticipant(participant)) {
         return participant;
       }
@@ -46,9 +48,9 @@ export const CalendarEventParticipantsAvatarGroup = ({
           participant.person?.avatarUrl ||
           participant.workspaceMember?.avatarUrl ||
           '',
-        handle: participant.handle ?? '',
       };
-    });
+    },
+  );
 
   return (
     <AvatarGroup
