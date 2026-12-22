@@ -91,9 +91,7 @@ export const readingDirectionsTest: TwentyUiGalleryPlayFunction = async ({
     await userEvent.click(collapse);
     const expand = await content.findByRole('button', { name: 'Expand node' });
     await waitFor(() =>
-      expect(
-        getComputedStyle(expand.querySelector('svg')!.parentElement!).transform,
-      ).toBe(
+      expect(getComputedStyle(expand.querySelector('svg')!).transform).toBe(
         direction === 'rtl'
           ? 'matrix(0, 1, -1, 0, 0, 0)'
           : 'matrix(0, -1, 1, 0, 0, 0)',

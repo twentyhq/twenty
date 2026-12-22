@@ -7510,6 +7510,11 @@ msgctxt "fieldMetadata.label"
 msgid "iCal UID"
 msgstr "UID do iCal"
 
+#. js-lingui-id: QDaHbi
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-icon-flat-field-metadata.util.ts
+msgid "Icon default value has an unsupported color"
+msgstr ""
+
 #. js-lingui-id: OtYhMx
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/build-standard-target-flat-field-metadatas.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-access-group-standard-flat-field-metadata.util.ts
@@ -7930,6 +7935,11 @@ msgstr "Categorias inválidas nas configurações de campo"
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "Invalid classification request."
 msgstr "Solicitação de classificação inválida."
+
+#. js-lingui-id: EGQ4Ob
+#: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-icon-color-sub-field-or-throw.util.ts
+msgid "Invalid color for icon."
+msgstr ""
 
 #. js-lingui-id: lyfeGa
 #: src/engine/metadata-modules/command-menu-item/command-menu-item.exception.ts
@@ -8659,6 +8669,11 @@ msgstr "Valor inválido para o campo FILES \"{fieldName}\" - {errorMessage}"
 #: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-full-name-field-or-throw.util.ts
 msgid "Invalid value for full name."
 msgstr "Valor inválido para nome completo."
+
+#. js-lingui-id: gYiz7D
+#: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-icon-field-or-throw.util.ts
+msgid "Invalid value for icon."
+msgstr ""
 
 #. js-lingui-id: UiMJoF
 #: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-raw-json-field-or-throw.util.ts
@@ -15550,6 +15565,11 @@ msgstr "O slot de instância de desenvolvimento para esta chave da Organização
 msgid "The domain does not match your email domain."
 msgstr "O domínio não corresponde ao seu domínio de e-mail."
 
+#. js-lingui-id: NpS448
+#: src/engine/core-modules/application/application-package/utils/assert-tarball-integrity-or-throw.util.ts
+msgid "The downloaded application package does not match its published checksum, so it was not installed."
+msgstr ""
+
 #. js-lingui-id: usKG5/
 #: src/engine/core-modules/tool/tools/email-tool/exceptions/email-tool.exception.ts
 msgid "The email content is invalid."
@@ -16435,6 +16455,11 @@ msgstr "Este aplicativo não está instalado neste espaço de trabalho. Peça a 
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-application-variable-scope.util.ts
 msgid "This application variable scope is not supported."
 msgstr "Este escopo de variável da aplicação não é compatível."
+
+#. js-lingui-id: HhxejA
+#: src/engine/core-modules/application/application-registration-version/utils/resolve-expected-tarball-integrity-or-throw.util.ts
+msgid "This application version was changed on its registry after it was first seen, so it was not installed."
+msgstr ""
 
 #. js-lingui-id: akCeIt
 #: src/engine/core-modules/billing/billing.exception.ts

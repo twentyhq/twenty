@@ -184,7 +184,6 @@ export const fromCreateFieldInputToFlatFieldMetadatasToCreate = async ({
     case FieldMetadataType.CURRENCY:
     case FieldMetadataType.FILES:
     case FieldMetadataType.FULL_NAME:
-    case FieldMetadataType.ICON:
     case FieldMetadataType.POSITION:
     case FieldMetadataType.ADDRESS:
     case FieldMetadataType.RAW_JSON:

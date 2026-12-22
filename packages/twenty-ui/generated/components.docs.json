@@ -16243,6 +16243,13 @@
         "description": "Replaces the div root while preserving icon content and native props."
       },
       {
+        "name": "size",
+        "type": "\"lg\" | \"md\"",
+        "required": false,
+        "defaultValue": "md",
+        "description": "Tile size: md (16px) or lg (24px). The icon keeps its own size."
+      },
+      {
         "name": "style",
         "type": "CSSProperties",
         "required": false,
@@ -18215,6 +18222,55 @@
         "required": false,
         "defaultValue": "1.6",
         "description": "Stroke width of the orbit path."
+      }
+    ]
+  },
+  {
+    "name": "ExpansionChevron",
+    "entryPoint": "twenty-ui/icon",
+    "slug": "icon/expansion-chevron",
+    "props": [
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "defaultValue": null,
+        "description": "Class applied to the SVG. The icon is always hidden from assistive technology."
+      },
+      {
+        "name": "color",
+        "type": "string",
+        "required": false,
+        "defaultValue": null,
+        "description": "Stroke color of the chevron."
+      },
+      {
+        "name": "isExpanded",
+        "type": "boolean",
+        "required": true,
+        "defaultValue": null,
+        "description": "Whether the container the chevron controls is open."
+      },
+      {
+        "name": "size",
+        "type": "string | number",
+        "required": false,
+        "defaultValue": null,
+        "description": "Width and height in pixels."
+      },
+      {
+        "name": "stroke",
+        "type": "string | number",
+        "required": false,
+        "defaultValue": null,
+        "description": "Stroke width of the chevron."
+      },
+      {
+        "name": "variant",
+        "type": "\"disclosure\" | \"toggle\"",
+        "required": false,
+        "defaultValue": "toggle",
+        "description": "toggle points down and turns up when open. disclosure points to the inline end and turns down when open."
       }
     ]
   },

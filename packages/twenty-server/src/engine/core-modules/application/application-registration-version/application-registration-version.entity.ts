@@ -13,6 +13,7 @@ import {
 } from 'typeorm';
 
 import { ADD_APPLICATION_REGISTRATION_VERSIONS_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-48/add-application-registration-versions-upgrade-command-name.constant';
+import { ADD_INTEGRITY_TO_APPLICATION_REGISTRATION_VERSION_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-75/add-integrity-to-application-registration-version-upgrade-command-name.constant';
 import { ApplicationRegistrationEntity } from 'src/engine/core-modules/application/application-registration/application-registration.entity';
 import { ApplicationRegistrationSourceType } from 'src/engine/core-modules/application/application-registration/enums/application-registration-source-type.enum';
 import { FileEntity } from 'src/engine/core-modules/file/entities/file.entity';
@@ -65,6 +66,13 @@ export class ApplicationRegistrationVersionEntity {
 
   @Column({ nullable: true, type: 'varchar' })
   tarballUrl: string | null;
+
+  @WasIntroducedInUpgrade({
+    upgradeCommandName:
+      ADD_INTEGRITY_TO_APPLICATION_REGISTRATION_VERSION_UPGRADE_COMMAND_NAME,
+  })
+  @Column({ nullable: true, type: 'varchar' })
+  integrity: string | null;
 
   @Column({ type: 'timestamptz', nullable: false, default: () => 'now()' })
   publishedAt: Date;

@@ -184,10 +184,6 @@ export const setupTestObjectsWithAllFieldTypes = async (
             firstName: 'John',
             lastName: 'Doe',
           },
-          iconField: {
-            name: 'IconBug',
-            color: 'blue',
-          },
           ratingField: 'RATING_5',
           selectField: 'OPTION_1',
           multiSelectField: ['OPTION_1'],
