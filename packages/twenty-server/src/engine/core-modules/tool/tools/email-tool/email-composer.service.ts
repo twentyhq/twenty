@@ -80,7 +80,7 @@ export class EmailComposerService {
     userWorkspaceId: string | undefined;
   }): void {
     try {
-      this.connectedAccountMetadataService.assertUsableByCaller({
+      this.connectedAccountMetadataService.assertUsableByCallerOrThrow({
         connectedAccount,
         userWorkspaceId,
       });

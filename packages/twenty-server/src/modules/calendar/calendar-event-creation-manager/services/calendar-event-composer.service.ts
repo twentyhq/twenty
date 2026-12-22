@@ -264,15 +264,12 @@ export class CalendarEventComposerService {
         };
       }
 
-      const connectedAccount = isWorkflowStep
-        ? await this.connectedAccountRepository.findOne({
-            where: { id: connectedAccountId, workspaceId },
-          })
-        : await this.findConnectedAccountUsableByCaller({
-            connectedAccountId,
-            workspaceId,
-            userWorkspaceId,
-          });
+      const connectedAccount = await this.findNamedConnectedAccount({
+        connectedAccountId,
+        workspaceId,
+        userWorkspaceId,
+        isWorkflowStep,
+      });
 
       if (!isDefined(connectedAccount)) {
         return {
@@ -311,15 +308,23 @@ export class CalendarEventComposerService {
     });
   }
 
-  private async findConnectedAccountUsableByCaller({
+  private async findNamedConnectedAccount({
     connectedAccountId,
     workspaceId,
     userWorkspaceId,
+    isWorkflowStep,
   }: {
     connectedAccountId: string;
     workspaceId: string;
     userWorkspaceId: string | undefined;
-  }): Promise<ConnectedAccountEntity | { error: MessageDescriptor }> {
+    isWorkflowStep: boolean;
+  }): Promise<ConnectedAccountEntity | { error: MessageDescriptor } | null> {
+    if (isWorkflowStep) {
+      return this.connectedAccountRepository.findOne({
+        where: { id: connectedAccountId, workspaceId },
+      });
+    }
+
     try {
       return await this.connectedAccountMetadataService.verifyUsableByCaller({
         id: connectedAccountId,

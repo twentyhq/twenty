@@ -38,25 +38,32 @@ type ConnectedAccountState = {
   scopes: string[] | null;
 };
 
-const readConnectedAccountStates = async (): Promise<
-  ConnectedAccountState[]
-> =>
+const readConnectedAccountStates = async (): Promise<ConnectedAccountState[]> =>
   global.testDataSource.query(
     `SELECT id, scope, scopes FROM core."connectedAccount" WHERE id = ANY($1)`,
     [TESTED_CONNECTED_ACCOUNT_IDS],
   );
 
-const setScope = async (connectedAccountId: string, scope: string) => {
+const setScope = async ({
+  connectedAccountId,
+  scope,
+}: {
+  connectedAccountId: string;
+  scope: string;
+}) => {
   await global.testDataSource.query(
     `UPDATE core."connectedAccount" SET scope = $1 WHERE id = $2`,
     [scope, connectedAccountId],
   );
 };
 
-const setScopes = async (
-  connectedAccountId: string,
-  scopes: string[] | null,
-) => {
+const setScopes = async ({
+  connectedAccountId,
+  scopes,
+}: {
+  connectedAccountId: string;
+  scopes: string[] | null;
+}) => {
   await global.testDataSource.query(
     `UPDATE core."connectedAccount" SET scopes = $1 WHERE id = $2`,
     [scopes, connectedAccountId],
@@ -74,19 +81,22 @@ describe('CalendarEventComposerService connected account resolution (integration
     initialStates = await readConnectedAccountStates();
 
     for (const connectedAccountId of TESTED_CONNECTED_ACCOUNT_IDS) {
-      await setScopes(connectedAccountId, [GOOGLE_CALENDAR_EVENTS_SCOPE]);
+      await setScopes({
+        connectedAccountId,
+        scopes: [GOOGLE_CALENDAR_EVENTS_SCOPE],
+      });
     }
   });
 
   afterEach(async () => {
     for (const { id, scope } of initialStates) {
-      await setScope(id, scope);
+      await setScope({ connectedAccountId: id, scope });
     }
   });
 
   afterAll(async () => {
     for (const { id, scopes } of initialStates) {
-      await setScopes(id, scopes);
+      await setScopes({ connectedAccountId: id, scopes });
     }
   });
 
@@ -133,7 +143,10 @@ describe('CalendarEventComposerService connected account resolution (integration
     });
 
     it('uses a colleague account once it is shared with the whole workspace', async () => {
-      await setScope(JONY_CONNECTED_ACCOUNT_ID, 'WORKSPACE');
+      await setScope({
+        connectedAccountId: JONY_CONNECTED_ACCOUNT_ID,
+        scope: 'WORKSPACE',
+      });
 
       const result = await service.composeCalendarEvent({
         parameters: {
@@ -205,7 +218,10 @@ describe('CalendarEventComposerService connected account resolution (integration
     );
 
     it('falls back to an account shared with the whole workspace', async () => {
-      await setScope(JONY_CONNECTED_ACCOUNT_ID, 'WORKSPACE');
+      await setScope({
+        connectedAccountId: JONY_CONNECTED_ACCOUNT_ID,
+        scope: 'WORKSPACE',
+      });
 
       const result = await service.composeCalendarEvent({
         parameters: baseParameters,

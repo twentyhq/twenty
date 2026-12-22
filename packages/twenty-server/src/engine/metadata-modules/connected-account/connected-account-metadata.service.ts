@@ -226,12 +226,12 @@ export class ConnectedAccountMetadataService {
   }): Promise<ConnectedAccountEntity> {
     const connectedAccount = await this.findByIdOrThrow({ id, workspaceId });
 
-    this.assertUsableByCaller({ connectedAccount, userWorkspaceId });
+    this.assertUsableByCallerOrThrow({ connectedAccount, userWorkspaceId });
 
     return connectedAccount;
   }
 
-  assertUsableByCaller({
+  assertUsableByCallerOrThrow({
     connectedAccount,
     userWorkspaceId,
   }: {
