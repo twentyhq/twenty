@@ -8,8 +8,7 @@ type BillingOperationAmounts = Record<
   ApplicationBillingOperationAmount
 >;
 
-// An accepted amount never changes; an upgrade only adds the operations the workspace has no amount for yet.
-// Amounts set ahead for an operation the installed version does not declare wait for the version that does.
+// Accepted amounts are frozen at install: an upgrade may only add amounts the workspace has none for.
 export const resolveAcceptedBillingOperationAmountsOnInstallCompleted = ({
   acceptedBillingOperationAmounts,
   registrationBillingOperationAmounts,

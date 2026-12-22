@@ -161,7 +161,18 @@ export const SettingsApplicationRegistrationOperationAmountsSection = ({
               />
             );
 
-            return field.isPending ? (
+            if (!field.isPending) {
+              return (
+                <StyledDeclaredOperation
+                  key={field.id}
+                  hasRowActionColumn={hasPendingOperation}
+                >
+                  {creditsInput}
+                </StyledDeclaredOperation>
+              );
+            }
+
+            return (
               <Fragment key={field.id}>
                 <StyledPendingOperationName>
                   <Controller
@@ -194,13 +205,6 @@ export const SettingsApplicationRegistrationOperationAmountsSection = ({
                   <IconTrash />
                 </IconButton>
               </Fragment>
-            ) : (
-              <StyledDeclaredOperation
-                key={field.id}
-                hasRowActionColumn={hasPendingOperation}
-              >
-                {creditsInput}
-              </StyledDeclaredOperation>
             );
           })}
         </StyledOperations>
