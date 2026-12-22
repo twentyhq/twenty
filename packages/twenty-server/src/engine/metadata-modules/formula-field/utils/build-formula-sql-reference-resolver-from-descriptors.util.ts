@@ -45,13 +45,17 @@ export const buildFormulaSqlReferenceResolverFromDescriptors = ({
         fieldUniversalIdentifier: recordColumn.fieldUniversalIdentifier,
       });
 
-      return recordColumn.fieldUniversalIdentifier ===
+      if (
+        recordColumn.fieldUniversalIdentifier ===
         EXPRESSION_CURRENT_WORKSPACE_MEMBER_FIELD_UNIVERSAL_IDENTIFIER
-        ? { sql: CURRENT_WORKSPACE_MEMBER_ID_SQL, type: 'record' }
-        : buildFormulaSqlColumnValue({
-            alias: COMPUTED_COLUMN_RECORD_ALIAS,
-            formulaSqlColumn: recordColumn,
-          });
+      ) {
+        return { sql: CURRENT_WORKSPACE_MEMBER_ID_SQL, type: 'record' };
+      }
+
+      return buildFormulaSqlColumnValue({
+        alias: COMPUTED_COLUMN_RECORD_ALIAS,
+        formulaSqlColumn: recordColumn,
+      });
     }
 
     const [relationFieldName, ...targetPathSegments] = path.split('.');

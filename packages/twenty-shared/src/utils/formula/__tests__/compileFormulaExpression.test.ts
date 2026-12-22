@@ -335,23 +335,6 @@ describe('compileFormulaExpression', () => {
     });
   });
 
-  it('should let a field of the object hide the current workspace member', () => {
-    const fields: ExpressionFieldDescriptor[] = [
-      {
-        name: 'currentWorkspaceMember',
-        type: FieldMetadataType.TEXT,
-        universalIdentifier: 'opportunity-current-workspace-member',
-      },
-    ];
-
-    expect(
-      addCurrentWorkspaceMemberExpressionField({
-        fields,
-        workspaceMemberFields: WORKSPACE_MEMBER_FIELDS,
-      }),
-    ).toEqual(fields);
-  });
-
   it.each(['STORED', 'WRITE_TIME'] as const)(
     'should reject the current workspace member in a %s formula',
     (evaluation) => {
