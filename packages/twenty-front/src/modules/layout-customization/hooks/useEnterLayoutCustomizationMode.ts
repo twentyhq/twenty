@@ -7,6 +7,8 @@ import { IconPencil } from 'twenty-ui/icon';
 
 import { commandMenuItemsDraftState } from '@/command-menu-item/edit/states/commandMenuItemsDraftState';
 import { commandMenuItemsSelector } from '@/command-menu-item/states/commandMenuItemsSelector';
+import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
+import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
 import { activeCustomizationPageLayoutIdsState } from '@/layout-customization/states/activeCustomizationPageLayoutIdsState';
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { currentNavigationMenuTabIdState } from '@/navigation-menu-item/common/states/currentNavigationMenuTabIdState';
@@ -21,6 +23,8 @@ import { useNavigateSidePanel } from '@/side-panel/hooks/useNavigateSidePanel';
 import { isSidePanelOpenedState } from '@/side-panel/states/isSidePanelOpenedState';
 import { sidePanelPageInfoSelector } from '@/side-panel/states/sidePanelPageInfoSelector';
 import { isNavigationDrawerExpandedState } from '@/ui/navigation/states/isNavigationDrawerExpanded';
+import { EMPTY_VIEW_LIST_DRAFT } from '@/views/view-draft/constants/EmptyViewListDraft';
+import { viewListDraftState } from '@/views/view-draft/states/viewListDraftState';
 import { useToast } from 'twenty-ui/components/feedback';
 import { useIsMobile } from 'twenty-ui/utilities';
 
@@ -80,6 +84,15 @@ export const useEnterLayoutCustomizationMode = () => {
     store.set(commandMenuItemsDraftState.atom, persistedCommandMenuItems);
 
     store.set(activeCustomizationPageLayoutIdsState.atom, []);
+
+    store.set(viewListDraftState.atom, {
+      ...EMPTY_VIEW_LIST_DRAFT,
+      initialViewId: store.get(
+        contextStoreCurrentViewIdComponentState.atomFamily({
+          instanceId: MAIN_CONTEXT_STORE_INSTANCE_ID,
+        }),
+      ),
+    });
 
     if (isDefined(activeNavigationMenuTabId)) {
       store.set(

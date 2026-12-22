@@ -1,8 +1,12 @@
+import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
 import { currentRecordFieldsComponentState } from '@/object-record/record-field/states/currentRecordFieldsComponentState';
 import { isRecordFieldSupportedByViewType } from '@/object-record/record-field/utils/isRecordFieldSupportedByViewType';
 import { recordIndexViewTypeState } from '@/object-record/record-index/states/recordIndexViewTypeState';
+import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
 import { usePerformViewFieldApiPersist } from '@/views/hooks/internal/usePerformViewFieldApiPersist';
 import { useCanPersistViewChanges } from '@/views/hooks/useCanPersistViewChanges';
+import { useGetViewPersistTarget } from '@/views/view-draft/hooks/useGetViewPersistTarget';
+import { useUpdateViewDraft } from '@/views/view-draft/hooks/useUpdateViewDraft';
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
 import { isDefined } from 'twenty-shared/utils';
@@ -11,6 +15,11 @@ export const useDeleteRecordTableColumn = (recordTableId: string) => {
   const store = useStore();
   const { performViewFieldApiDestroy } = usePerformViewFieldApiPersist();
   const { canPersistChanges } = useCanPersistViewChanges();
+  const { getViewPersistTarget } = useGetViewPersistTarget();
+  const { removeViewDraftField } = useUpdateViewDraft();
+  const currentViewIdCallbackState = useAtomComponentStateCallbackState(
+    contextStoreCurrentViewIdComponentState,
+  );
 
   const deleteRecordTableColumn = useCallback(
     async (recordFieldId: string) => {
@@ -31,6 +40,20 @@ export const useDeleteRecordTableColumn = (recordTableId: string) => {
           (recordField) => recordField.id !== recordFieldId,
         ),
       );
+
+      const currentViewId = store.get(currentViewIdCallbackState);
+
+      if (
+        isDefined(currentViewId) &&
+        getViewPersistTarget(currentViewId).target === 'viewDraft'
+      ) {
+        removeViewDraftField({
+          viewId: currentViewId,
+          viewFieldId: recordFieldId,
+        });
+
+        return true;
+      }
 
       const result = await performViewFieldApiDestroy([
         { input: { id: recordFieldId } },
@@ -71,7 +94,15 @@ export const useDeleteRecordTableColumn = (recordTableId: string) => {
 
       return result.status === 'successful';
     },
-    [canPersistChanges, performViewFieldApiDestroy, recordTableId, store],
+    [
+      canPersistChanges,
+      currentViewIdCallbackState,
+      getViewPersistTarget,
+      performViewFieldApiDestroy,
+      recordTableId,
+      removeViewDraftField,
+      store,
+    ],
   );
 
   return { deleteRecordTableColumn };

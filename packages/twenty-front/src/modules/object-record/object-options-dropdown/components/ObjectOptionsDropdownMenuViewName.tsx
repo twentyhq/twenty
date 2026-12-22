@@ -8,6 +8,7 @@ import { useAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useAtomC
 import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
 import { type View } from '@/views/types/View';
 import { viewPickerIsDirtyComponentState } from '@/views/view-picker/states/viewPickerIsDirtyComponentState';
+import { useGetViewPersistTarget } from '@/views/view-draft/hooks/useGetViewPersistTarget';
 import { viewPickerSelectedIconComponentState } from '@/views/view-picker/states/viewPickerSelectedIconComponentState';
 import { styled } from '@linaria/react';
 import { useEffect, useRef, useState } from 'react';
@@ -49,7 +50,7 @@ const StyledMainText = styled.div`
 `;
 
 type ObjectOptionsDropdownMenuViewNameProps = {
-  currentView: Pick<View, 'name' | 'icon' | 'key'>;
+  currentView: Pick<View, 'id' | 'name' | 'icon' | 'key'>;
 };
 
 export const ObjectOptionsDropdownMenuViewName = ({
@@ -63,7 +64,9 @@ export const ObjectOptionsDropdownMenuViewName = ({
     viewPickerIsDirtyComponentState,
   );
 
-  const { setAndPersistViewIcon } = useUpdateObjectViewOptions();
+  const { setAndPersistViewIcon, setAndPersistViewName } =
+    useUpdateObjectViewOptions();
+  const { getViewPersistTarget } = useGetViewPersistTarget();
 
   const [viewName, setViewName] = useState(currentView?.name);
 
@@ -77,6 +80,17 @@ export const ObjectOptionsDropdownMenuViewName = ({
     setViewPickerIsDirty(true);
     setViewPickerSelectedIcon(iconKey);
     setAndPersistViewIcon(iconKey);
+  };
+
+  const handleNameChange = (name: string) => {
+    setViewName(name);
+
+    // Still pending when Cancel is clicked, a debounced draft edit would be saved for good
+    if (getViewPersistTarget(currentView.id).target === 'viewDraft') {
+      setAndPersistViewName(name);
+    } else {
+      debouncedSetAndPersistViewName(name);
+    }
   };
 
   useEffect(() => {
@@ -113,10 +127,7 @@ export const ObjectOptionsDropdownMenuViewName = ({
             />
             <TextInput
               value={viewName}
-              onChange={(value) => {
-                setViewName(value);
-                debouncedSetAndPersistViewName(value);
-              }}
+              onChange={handleNameChange}
               autoGrow={false}
               sizeVariant="sm"
               fullWidth

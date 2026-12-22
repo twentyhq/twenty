@@ -1,14 +1,14 @@
 import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { useLoadRecordIndexStates } from '@/object-record/record-index/hooks/useLoadRecordIndexStates';
-import { RecordTableWidgetContext } from '@/object-record/record-table-widget/contexts/RecordTableWidgetContext';
-import { getViewPersistTarget } from '@/object-record/record-table-widget/utils/getViewPersistTarget';
 import { type ExtendedAggregateOperations } from '@/object-record/record-table/types/ExtendedAggregateOperations';
 import { convertExtendedAggregateOperationToAggregateOperation } from '@/object-record/utils/convertExtendedAggregateOperationToAggregateOperation';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { usePerformViewApiUpdate } from '@/views/hooks/internal/usePerformViewApiUpdate';
 import { useCanPersistViewChanges } from '@/views/hooks/useCanPersistViewChanges';
-import { useCallback, useContext } from 'react';
+import { useGetViewPersistTarget } from '@/views/view-draft/hooks/useGetViewPersistTarget';
+import { useUpdateViewDraft } from '@/views/view-draft/hooks/useUpdateViewDraft';
+import { useCallback } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { type View as GqlView } from '~/generated-metadata/graphql';
 
@@ -19,8 +19,8 @@ export const useUpdateViewAggregate = () => {
   );
   const { performViewApiUpdate } = usePerformViewApiUpdate();
   const { loadRecordIndexStates } = useLoadRecordIndexStates();
-
-  const recordTableWidgetContext = useContext(RecordTableWidgetContext);
+  const { getViewPersistTarget } = useGetViewPersistTarget();
+  const { setViewDraftSettings } = useUpdateViewDraft();
 
   const updateViewAggregate = useCallback(
     async ({
@@ -40,7 +40,7 @@ export const useUpdateViewAggregate = () => {
           )
         : null;
 
-      const persistTarget = getViewPersistTarget(recordTableWidgetContext);
+      const persistTarget = getViewPersistTarget(contextStoreCurrentViewId);
 
       if (persistTarget.target === 'none') {
         return;
@@ -59,6 +59,18 @@ export const useUpdateViewAggregate = () => {
       }
 
       if (!isDefined(contextStoreCurrentViewId)) {
+        return;
+      }
+
+      if (persistTarget.target === 'viewDraft') {
+        setViewDraftSettings({
+          viewId: contextStoreCurrentViewId,
+          settings: {
+            kanbanAggregateOperationFieldMetadataId,
+            kanbanAggregateOperation: convertedKanbanAggregateOperation,
+          },
+        });
+
         return;
       }
 
@@ -86,7 +98,8 @@ export const useUpdateViewAggregate = () => {
       contextStoreCurrentViewId,
       performViewApiUpdate,
       loadRecordIndexStates,
-      recordTableWidgetContext,
+      getViewPersistTarget,
+      setViewDraftSettings,
     ],
   );
 

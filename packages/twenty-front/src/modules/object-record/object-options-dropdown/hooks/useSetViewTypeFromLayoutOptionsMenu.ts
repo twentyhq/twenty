@@ -7,6 +7,7 @@ import { recordIndexViewTypeState } from '@/object-record/record-index/states/re
 import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
 import { useUpdateCurrentView } from '@/views/hooks/useUpdateCurrentView';
 import { viewsSelector } from '@/views/states/selectors/viewsSelector';
+import { useGetViewPersistTarget } from '@/views/view-draft/hooks/useGetViewPersistTarget';
 import { type GraphQLView } from '@/views/types/GraphQLView';
 import { type ViewWithRelations } from '@/views/types/ViewWithRelations';
 import { ViewType, viewTypeIconKeyMapping } from '@/views/types/ViewType';
@@ -36,6 +37,7 @@ export const useSetViewTypeFromLayoutOptionsMenu = () => {
   const contextStoreInstanceId = useContextStoreInstanceId();
 
   const store = useStore();
+  const { getViewPersistTarget } = useGetViewPersistTarget();
 
   // Nothing else reloads the type-dependent fields here; the latest view keeps columns changed meanwhile
   const syncViewFieldsForViewType = useCallback(
@@ -122,16 +124,18 @@ export const useSetViewTypeFromLayoutOptionsMenu = () => {
 
           setRecordIndexViewType(viewType);
 
-          loadRecordIndexStates(
-            {
-              ...currentView,
-              type: viewType,
-              calendarFieldMetadataId,
-              calendarEndFieldMetadataId: null,
-              calendarLayout: ViewCalendarLayout.MONTH,
-            },
-            objectMetadataItem,
-          );
+          if (getViewPersistTarget(currentViewId).target !== 'viewDraft') {
+            loadRecordIndexStates(
+              {
+                ...currentView,
+                type: viewType,
+                calendarFieldMetadataId,
+                calendarEndFieldMetadataId: null,
+                calendarLayout: ViewCalendarLayout.MONTH,
+              },
+              objectMetadataItem,
+            );
+          }
 
           if (shouldChangeIcon(currentView.icon, currentView.type)) {
             updateCurrentViewParams.icon = viewTypeIconKeyMapping(viewType);
@@ -165,6 +169,7 @@ export const useSetViewTypeFromLayoutOptionsMenu = () => {
       syncViewFieldsForViewType,
       objectMetadataItem,
       contextStoreInstanceId,
+      getViewPersistTarget,
     ],
   );
 

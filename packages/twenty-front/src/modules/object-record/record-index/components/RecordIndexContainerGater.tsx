@@ -14,6 +14,7 @@ import { RecordIndexEmptyStateNotShared } from '@/object-record/record-index/com
 import { RecordIndexLoadBaseOnContextStoreEffect } from '@/object-record/record-index/components/RecordIndexLoadBaseOnContextStoreEffect';
 import { RecordIndexPageHeader } from '@/object-record/record-index/components/RecordIndexPageHeader';
 import { RecordIndexSavedViewSyncEffect } from '@/object-record/record-index/components/RecordIndexSavedViewSyncEffect';
+import { RecordIndexViewDraftSyncEffect } from '@/object-record/record-index/components/RecordIndexViewDraftSyncEffect';
 import { RecordIndexViewFieldsSSESyncEffect } from '@/object-record/record-index/components/RecordIndexViewFieldsSSESyncEffect';
 import { useHandleIndexIdentifierClick } from '@/object-record/record-index/hooks/useHandleIndexIdentifierClick';
 import { useRecordIndexFieldMetadataDerivedStates } from '@/object-record/record-index/hooks/useRecordIndexFieldMetadataDerivedStates';
@@ -21,6 +22,7 @@ import { useRecordIndexIdFromCurrentContextStore } from '@/object-record/record-
 import { RECORD_INDEX_DRAG_SELECT_BOUNDARY_CLASS } from '@/ui/utilities/drag-select/constants/RecordIndexDragSelectBoundaryClass';
 import { PageCardLayout } from '@/ui/layout/page/components/PageCardLayout';
 import { PageTitle } from '@/ui/utilities/page-title/components/PageTitle';
+import { useIsAllViewsEnabled } from '@/views/hooks/useIsAllViewsEnabled';
 import { ViewComponentInstanceContext } from '@/views/states/contexts/ViewComponentInstanceContext';
 import { styled } from '@linaria/react';
 import { memo, useCallback } from 'react';
@@ -50,6 +52,10 @@ export const RecordIndexContainerGater = memo(() => {
   const { indexIdentifierUrl } = useHandleIndexIdentifierClick({
     objectMetadataItem,
   });
+
+  const isAllViewsEnabled = useIsAllViewsEnabled(
+    objectMetadataItem.nameSingular,
+  );
 
   const { objectPermissionsByObjectMetadataId } = useObjectPermissions();
   const objectPermissions = getObjectPermissionsForObject(
@@ -129,6 +135,7 @@ export const RecordIndexContainerGater = memo(() => {
         <RecordIndexLoadBaseOnContextStoreEffect />
         <RecordIndexViewFieldsSSESyncEffect />
         <RecordIndexSavedViewSyncEffect />
+        {isAllViewsEnabled && <RecordIndexViewDraftSyncEffect />}
       </ViewComponentInstanceContext.Provider>
     </RecordIndexContextProvider>
   );

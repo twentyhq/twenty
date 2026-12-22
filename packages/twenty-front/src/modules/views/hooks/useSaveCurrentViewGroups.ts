@@ -7,6 +7,8 @@ import { usePerformViewGroupApiPersist } from '@/views/hooks/internal/usePerform
 import { useCanPersistViewChanges } from '@/views/hooks/useCanPersistViewChanges';
 import { useGetViewFromState } from '@/views/hooks/useGetViewFromState';
 import { type ViewGroup } from '@/views/types/ViewGroup';
+import { useGetViewPersistTarget } from '@/views/view-draft/hooks/useGetViewPersistTarget';
+import { useUpdateViewDraft } from '@/views/view-draft/hooks/useUpdateViewDraft';
 import { isDefined } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import { isDeeplyEqual } from '~/utils/isDeeplyEqual';
@@ -22,6 +24,8 @@ export const useSaveCurrentViewGroups = () => {
   );
 
   const store = useStore();
+  const { getViewPersistTarget } = useGetViewPersistTarget();
+  const { setViewDraftGroups } = useUpdateViewDraft();
 
   const saveViewGroup = useCallback(
     async (viewGroupToSave: ViewGroup) => {
@@ -49,6 +53,15 @@ export const useSaveCurrentViewGroups = () => {
       );
 
       if (!isDefined(existingField)) {
+        return;
+      }
+
+      if (getViewPersistTarget(currentViewId).target === 'viewDraft') {
+        setViewDraftGroups({
+          viewId: currentViewId,
+          viewGroups: [viewGroupToSave],
+        });
+
         return;
       }
 
@@ -86,6 +99,8 @@ export const useSaveCurrentViewGroups = () => {
       currentViewIdCallbackState,
       getViewFromState,
       performViewGroupApiUpdate,
+      getViewPersistTarget,
+      setViewDraftGroups,
     ],
   );
 
@@ -104,6 +119,15 @@ export const useSaveCurrentViewGroups = () => {
       const view = getViewFromState(currentViewId);
 
       if (!isDefined(view)) {
+        return;
+      }
+
+      if (getViewPersistTarget(currentViewId).target === 'viewDraft') {
+        setViewDraftGroups({
+          viewId: currentViewId,
+          viewGroups: viewGroupsToSave,
+        });
+
         return;
       }
 
@@ -160,6 +184,8 @@ export const useSaveCurrentViewGroups = () => {
       currentViewIdCallbackState,
       getViewFromState,
       performViewGroupApiUpdate,
+      getViewPersistTarget,
+      setViewDraftGroups,
     ],
   );
 
