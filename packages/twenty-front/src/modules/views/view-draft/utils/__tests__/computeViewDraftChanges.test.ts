@@ -123,7 +123,7 @@ describe('computeViewDraftChanges', () => {
 });
 
 describe('setViewFieldsInViewDraft', () => {
-  it('should keep the width a teammate saved after a column was moved', () => {
+  it('should only send the moved position, keeping the width a teammate saved', () => {
     const viewDraft = setViewFieldsInViewDraft({
       view,
       viewDraft: EMPTY_VIEW_DRAFT,
@@ -143,10 +143,7 @@ describe('setViewFieldsInViewDraft', () => {
     });
 
     expect(viewFieldsToUpdate).toHaveLength(1);
-    expect(viewFieldsToUpdate[0].input.update).toMatchObject({
-      position: 5,
-      size: 320,
-    });
+    expect(viewFieldsToUpdate[0].input.update).toEqual({ position: 5 });
   });
 
   it('should forget a column put back to its saved state', () => {

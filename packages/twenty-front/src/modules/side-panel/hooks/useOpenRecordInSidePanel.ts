@@ -1,8 +1,8 @@
 import { type OnDestinationPageInitialization } from '@/app/types/OnDestinationPageInitialization';
+import { useSidePanelHistory } from '@/side-panel/hooks/useSidePanelHistory';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
 import { useOpenRoutedPageInSidePanel } from '@/side-panel/routing/hooks/useOpenRoutedPageInSidePanel';
 import { isSidePanelOpenedState } from '@/side-panel/states/isSidePanelOpenedState';
-import { releaseRemovedRoutedFlowStateScopes } from '@/side-panel/routing/utils/releaseRemovedRoutedFlowStateScopes';
 import { sidePanelNavigationStackState } from '@/side-panel/states/sidePanelNavigationStackState';
 import { objectMetadataItemFamilySelector } from '@/object-metadata/states/objectMetadataItemFamilySelector';
 import { getLabelIdentifierFieldMetadataItem } from '@/object-metadata/utils/getLabelIdentifierFieldMetadataItem';
@@ -30,6 +30,7 @@ export const useOpenRecordInSidePanel = () => {
   const store = useStore();
 
   const { closeSidePanelMenu } = useSidePanelMenu();
+  const { navigateSidePanelHistory } = useSidePanelHistory();
   const { openRoutedPageInSidePanel } = useOpenRoutedPageInSidePanel();
   const { runWorkflowRunOpeningInSidePanelEffects } =
     useRunWorkflowRunOpeningInSidePanelEffects();
@@ -177,16 +178,7 @@ export const useOpenRecordInSidePanel = () => {
         : null;
 
       if (resetNavigationStack && shouldKeepViewSettings) {
-        const remainingItems = navigationStack.slice(
-          0,
-          viewSettingsPageIndex + 1,
-        );
-
-        store.set(sidePanelNavigationStackState.atom, remainingItems);
-        releaseRemovedRoutedFlowStateScopes({
-          removedItems: navigationStack.slice(viewSettingsPageIndex + 1),
-          remainingItems,
-        });
+        navigateSidePanelHistory(viewSettingsPageIndex);
       }
 
       const pageComponentInstanceId = openRoutedPageInSidePanel({
@@ -236,6 +228,7 @@ export const useOpenRecordInSidePanel = () => {
       closeSidePanelMenu,
       isMobile,
       navigate,
+      navigateSidePanelHistory,
       openRoutedPageInSidePanel,
       runWorkflowRunOpeningInSidePanelEffects,
       store,

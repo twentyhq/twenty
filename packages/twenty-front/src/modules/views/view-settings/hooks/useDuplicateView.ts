@@ -2,6 +2,7 @@ import { t } from '@lingui/core/macro';
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
 import { findById, isDefined } from 'twenty-shared/utils';
+import { v7 } from 'uuid';
 
 import { useCreateViewFromCurrentView } from '@/views/hooks/useCreateViewFromCurrentView';
 import { usePerformViewGroupApiPersist } from '@/views/hooks/internal/usePerformViewGroupApiPersist';
@@ -9,6 +10,7 @@ import { persistedViewsSelector } from '@/views/states/selectors/persistedViewsS
 import { viewsFromObjectMetadataItemFamilySelector } from '@/views/states/selectors/viewsFromObjectMetadataItemFamilySelector';
 import { viewsSelector } from '@/views/states/selectors/viewsSelector';
 import { computeViewGroupsToCreateAndUpdate } from '@/views/view-draft/utils/computeViewGroupsToCreateAndUpdate';
+import { useDestroyIncompleteView } from '@/views/view-settings/hooks/useDestroyIncompleteView';
 import { getNextViewPosition } from '@/views/view-settings/utils/getNextViewPosition';
 
 export const useDuplicateView = ({
@@ -20,6 +22,7 @@ export const useDuplicateView = ({
   const { createViewFromCurrentView } = useCreateViewFromCurrentView();
   const { performViewGroupApiCreate, performViewGroupApiUpdate } =
     usePerformViewGroupApiPersist();
+  const { destroyIncompleteView } = useDestroyIncompleteView();
 
   const duplicateView = useCallback(
     async (viewId: string) => {
@@ -30,9 +33,11 @@ export const useDuplicateView = ({
       }
 
       const viewName = view.name;
+      const copyViewId = v7();
 
       const createdViewId = await createViewFromCurrentView(
         {
+          id: copyViewId,
           name: t`${viewName} copy`,
           icon: view.icon,
           type: view.type,
@@ -52,6 +57,8 @@ export const useDuplicateView = ({
       );
 
       if (!isDefined(createdViewId)) {
+        await destroyIncompleteView(copyViewId);
+
         return;
       }
 
@@ -63,10 +70,17 @@ export const useDuplicateView = ({
               ?.viewGroups ?? [],
         });
 
-      await performViewGroupApiUpdate({
+      const { status: updateStatus } = await performViewGroupApiUpdate({
         inputs: viewGroupsToUpdate.map(({ id, ...update }) => ({ id, update })),
       });
-      await performViewGroupApiCreate({
+
+      if (updateStatus === 'failed') {
+        await destroyIncompleteView(createdViewId);
+
+        return;
+      }
+
+      const { status: createStatus } = await performViewGroupApiCreate({
         inputs: viewGroupsToCreate.map(
           ({ fieldValue, isVisible, position }) => ({
             fieldValue,
@@ -77,11 +91,18 @@ export const useDuplicateView = ({
         ),
       });
 
+      if (createStatus === 'failed') {
+        await destroyIncompleteView(createdViewId);
+
+        return;
+      }
+
       changeView(createdViewId);
     },
     [
       changeView,
       createViewFromCurrentView,
+      destroyIncompleteView,
       performViewGroupApiCreate,
       performViewGroupApiUpdate,
       store,

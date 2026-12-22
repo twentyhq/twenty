@@ -53,6 +53,7 @@ export const computeViewDraftChanges = ({
         })),
       ],
       currentViewFields: view.viewFields,
+      shouldSendChangedPropertiesOnly: true,
     });
 
   const { viewGroupsToCreate, viewGroupsToUpdate } =

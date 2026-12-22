@@ -2,6 +2,7 @@ import { useStore } from 'jotai';
 import { useCallback } from 'react';
 import { AppPath } from 'twenty-shared/types';
 import { getAppPath, isDefined } from 'twenty-shared/utils';
+import { v7 } from 'uuid';
 
 import { useRecordIndexContextOrThrow } from '@/object-record/record-index/contexts/RecordIndexContext';
 import { parseSplitViewPaneLocationsFromPath } from '@/app/routing/split-view/utils/parseSplitViewPaneLocationsFromPath';
@@ -12,6 +13,7 @@ import { useCreateViewFromCurrentView } from '@/views/hooks/useCreateViewFromCur
 import { viewsFromObjectMetadataItemFamilySelector } from '@/views/states/selectors/viewsFromObjectMetadataItemFamilySelector';
 import { ViewType, viewTypeIconKeyMapping } from '@/views/types/ViewType';
 import { viewListDraftState } from '@/views/view-draft/states/viewListDraftState';
+import { useDestroyIncompleteView } from '@/views/view-settings/hooks/useDestroyIncompleteView';
 import { useEnterLayoutCustomizationModeOnViews } from '@/views/view-settings/hooks/useEnterLayoutCustomizationModeOnViews';
 import { viewSettingsRequestState } from '@/views/view-settings/states/viewSettingsRequestState';
 import { getNextViewPosition } from '@/views/view-settings/utils/getNextViewPosition';
@@ -24,6 +26,7 @@ export const useAddView = () => {
   const hasViewsPermission = useHasPermissionFlag(PermissionFlagType.VIEWS);
   const hasLayoutsPermission = useHasPermissionFlag(PermissionFlagType.LAYOUTS);
   const { createViewFromCurrentView } = useCreateViewFromCurrentView();
+  const { destroyIncompleteView } = useDestroyIncompleteView();
   const { changeView } = useChangeView();
   const navigateOutsideSplitView = useNavigateOutsideSplitView();
   const { enterLayoutCustomizationModeOnViews } =
@@ -44,8 +47,10 @@ export const useAddView = () => {
         return;
       }
 
+      const viewId = v7();
       const createdViewId = await createViewFromCurrentView(
         {
+          id: viewId,
           name,
           icon: viewTypeIconKeyMapping(ViewType.TABLE),
           type: ViewType.TABLE,
@@ -64,6 +69,8 @@ export const useAddView = () => {
       );
 
       if (!isDefined(createdViewId)) {
+        await destroyIncompleteView(viewId);
+
         return;
       }
 
@@ -94,6 +101,7 @@ export const useAddView = () => {
     [
       changeView,
       createViewFromCurrentView,
+      destroyIncompleteView,
       enterLayoutCustomizationModeOnViews,
       hasLayoutsPermission,
       hasViewsPermission,

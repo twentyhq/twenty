@@ -13,10 +13,12 @@ export const computeViewFieldsToCreateAndUpdate = ({
   viewId,
   viewFieldsToSave,
   currentViewFields,
+  shouldSendChangedPropertiesOnly = false,
 }: {
   viewId: string;
   viewFieldsToSave: Omit<ViewField, 'definition'>[];
   currentViewFields: ViewField[];
+  shouldSendChangedPropertiesOnly?: boolean;
 }) => {
   const viewFieldsToCreate: CreateViewFieldInput[] = [];
   const viewFieldsToUpdate: UpdateViewFieldMutationVariables[] = [];
@@ -59,13 +61,15 @@ export const computeViewFieldsToCreateAndUpdate = ({
       input: {
         id: existingField.id,
         // Column settings are sent only when changed, so a resize never rewrites them
-        update: {
-          aggregateOperation: createViewFieldInput.aggregateOperation,
-          isVisible: createViewFieldInput.isVisible,
-          position: createViewFieldInput.position,
-          size: createViewFieldInput.size,
-          ...changedProperties,
-        },
+        update: shouldSendChangedPropertiesOnly
+          ? changedProperties
+          : {
+              aggregateOperation: createViewFieldInput.aggregateOperation,
+              isVisible: createViewFieldInput.isVisible,
+              position: createViewFieldInput.position,
+              size: createViewFieldInput.size,
+              ...changedProperties,
+            },
       },
     });
   }

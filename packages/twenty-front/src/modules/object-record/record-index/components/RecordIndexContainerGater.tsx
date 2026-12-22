@@ -98,7 +98,7 @@ export const RecordIndexContainerGater = memo(() => {
         <RecordIndexLoadBaseOnContextStoreEffect />
         <RecordIndexViewFieldsSSESyncEffect />
         <RecordIndexSavedViewSyncEffect />
-        <RecordIndexViewDraftSyncEffect />
+        {isAllViewsEnabled && <RecordIndexViewDraftSyncEffect />}
         {isAllViewsEnabled && <RecordIndexViewSettingsEffect />}
       </ViewComponentInstanceContext.Provider>
     </RecordIndexContextProvider>

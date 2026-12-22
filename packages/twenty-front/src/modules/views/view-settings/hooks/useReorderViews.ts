@@ -15,7 +15,7 @@ export const useReorderViews = () => {
 
   const reorderViews = useCallback(
     (
-      sectionViews: Pick<View, 'id'>[],
+      sectionViews: Pick<View, 'id' | 'position'>[],
       { source, destination }: DraggableListDropResult,
     ) => {
       if (!isDefined(destination)) {
