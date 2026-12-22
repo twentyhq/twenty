@@ -7891,6 +7891,11 @@ msgstr "Ogiltigt avataransikte"
 msgid "Invalid avatar shape"
 msgstr "Ogiltig avatarform"
 
+#. js-lingui-id: vENBws
+#: src/engine/core-modules/billing/billing.exception.ts
+msgid "Invalid billing product metadata."
+msgstr "Ogiltiga metadata för faktureringsprodukt."
+
 #. js-lingui-id: mIrUSZ
 #: src/engine/core-modules/imap-smtp-caldav-connection/services/imap-smtp-caldav-connection.service.ts
 msgid "Invalid CALDAV credentials. Please check your username and password."
@@ -9471,6 +9476,12 @@ msgstr "Logikfunktion med samma universella identifierare finns redan"
 #: src/engine/core-modules/getting-started/utils/get-getting-started-data-model-prompt.util.ts
 msgid "Look at the data I imported and suggest the objects, fields and views I need to run my business. Ask me what I want to track before creating anything."
 msgstr "Granska data jag importerade och föreslå de objekt, fält och vyer jag behöver för att driva min verksamhet. Fråga mig vad jag vill spåra innan du skapar något."
+
+#. js-lingui-id: zCtQ8s
+#: src/engine/metadata-modules/timeline-activity-type/constants/standard-timeline-activity-type-definitions.constant.ts
+msgctxt "timelineActivityType.label"
+msgid "made or received a call"
+msgstr "ringde eller tog emot ett samtal"
 
 #. js-lingui-id: AgKpIa
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts

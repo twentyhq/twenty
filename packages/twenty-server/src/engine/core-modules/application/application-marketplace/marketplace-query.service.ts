@@ -23,7 +23,8 @@ import { DomainServerConfigService } from 'src/engine/core-modules/domain/domain
 import { MarketplaceAppDTO } from 'src/engine/core-modules/application/application-marketplace/dtos/marketplace-app.dto';
 import { MarketplaceAppDetailDTO } from 'src/engine/core-modules/application/application-marketplace/dtos/marketplace-app-detail.dto';
 import { doesApplicationBillCredits } from 'src/engine/core-modules/application/utils/does-application-bill-credits.util';
-import { toManifestBillingPriceDtos } from 'src/engine/core-modules/application/utils/to-manifest-billing-price-dtos.util';
+import { ApplicationRegistrationBillingService } from 'src/engine/core-modules/application/application-registration-billing/application-registration-billing.service';
+import { toApplicationBillingPriceDtos } from 'src/engine/core-modules/application/utils/to-application-billing-price-dtos.util';
 import { toApplicationCapabilities } from 'src/engine/core-modules/application/utils/to-application-capabilities.util';
 import { toRequestedIframeMediaPermissionsOrThrow } from 'src/engine/core-modules/application/utils/to-requested-iframe-media-permissions-or-throw.util';
 import { MarketplaceAppRoleDTO } from 'src/engine/core-modules/application/application-marketplace/dtos/marketplace-app-role.dto';
@@ -45,6 +46,7 @@ export class MarketplaceQueryService {
     private readonly coreEntityCacheService: CoreEntityCacheService,
     private readonly applicationService: ApplicationService,
     private readonly domainServerConfigService: DomainServerConfigService,
+    private readonly applicationRegistrationBillingService: ApplicationRegistrationBillingService,
   ) {}
 
   async findManyMarketplaceApps({
@@ -264,7 +266,14 @@ export class MarketplaceQueryService {
       ),
       billsCredits: doesApplicationBillCredits(manifest?.application?.billing),
       billingPrices: shouldIncludeBillingPrices
-        ? toManifestBillingPriceDtos(manifest?.application?.billing)
+        ? toApplicationBillingPriceDtos(
+            await this.applicationRegistrationBillingService.resolveBillingPrices(
+              {
+                registration,
+                manifestBillingPrices: manifest?.application?.billing?.prices,
+              },
+            ),
+          )
         : [],
       content: isDefined(manifest)
         ? buildApplicationContentFromManifest(manifest)

@@ -1,14 +1,14 @@
 import {
-  type ApplicationBilling,
+  type ApplicationBillingPrice,
   isApplicationBillingPrice,
 } from 'twenty-shared/application';
 
 import { type ApplicationBillingPriceDTO } from 'src/engine/core-modules/application/dtos/application-billing-price.dto';
 import { toApplicationBillingPriceDto } from 'src/engine/core-modules/application/utils/to-application-billing-price-dto.util';
 
-export const toManifestBillingPriceDtos = (
-  billing: Pick<ApplicationBilling, 'prices'> | undefined,
+export const toApplicationBillingPriceDtos = (
+  prices: ApplicationBillingPrice[] | undefined,
 ): ApplicationBillingPriceDTO[] =>
-  (billing?.prices ?? [])
+  (prices ?? [])
     .filter(isApplicationBillingPrice)
     .map(toApplicationBillingPriceDto);

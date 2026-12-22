@@ -95,7 +95,7 @@
     "buffer": "^6.0.3",
     "clsx": "^2.1.1",
     "country-flag-icons": "^1.5.11",
-    "cron-parser": "5.1.1",
+    "cron-parser": "5.10.1",
     "date-fns": "^4.4.0",
     "date-fns-tz": "^3.2.0",
     "deep-equal": "^2.2.2",

@@ -7891,6 +7891,11 @@ msgstr "Cara d'avatar no vàlida"
 msgid "Invalid avatar shape"
 msgstr "Forma de l'avatar no vàlida"
 
+#. js-lingui-id: vENBws
+#: src/engine/core-modules/billing/billing.exception.ts
+msgid "Invalid billing product metadata."
+msgstr "Metadades del producte de facturació no vàlides."
+
 #. js-lingui-id: mIrUSZ
 #: src/engine/core-modules/imap-smtp-caldav-connection/services/imap-smtp-caldav-connection.service.ts
 msgid "Invalid CALDAV credentials. Please check your username and password."
@@ -9471,6 +9476,12 @@ msgstr "La funció lògica amb el mateix identificador universal ja existeix"
 #: src/engine/core-modules/getting-started/utils/get-getting-started-data-model-prompt.util.ts
 msgid "Look at the data I imported and suggest the objects, fields and views I need to run my business. Ask me what I want to track before creating anything."
 msgstr "Mira les dades que he importat i suggereix els objectes, camps i vistes que necessito per gestionar el meu negoci. Pregunta'm què vull fer el seguiment abans de crear res."
+
+#. js-lingui-id: zCtQ8s
+#: src/engine/metadata-modules/timeline-activity-type/constants/standard-timeline-activity-type-definitions.constant.ts
+msgctxt "timelineActivityType.label"
+msgid "made or received a call"
+msgstr "ha fet o ha rebut una trucada"
 
 #. js-lingui-id: AgKpIa
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
