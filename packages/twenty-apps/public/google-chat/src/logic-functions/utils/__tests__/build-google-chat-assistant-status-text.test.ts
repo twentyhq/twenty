@@ -2,7 +2,13 @@ import { describe, expect, it } from 'vitest';
 
 import { buildGoogleChatAssistantStatusText } from 'src/logic-functions/utils/build-google-chat-assistant-status-text';
 
-const toolCall = (toolName: string, input: unknown = {}) => ({
+const toolCall = ({
+  toolName,
+  input = {},
+}: {
+  toolName: string;
+  input?: unknown;
+}) => ({
   type: 'tool-input-available',
   toolCallId: `call-${toolName}`,
   toolName,
@@ -11,28 +17,46 @@ const toolCall = (toolName: string, input: unknown = {}) => ({
 
 describe('building the Google Chat assistant status text', () => {
   it.each([
-    [toolCall('find_many_companies'), '_Looking up companies…_'],
-    [toolCall('find_one_survey_result'), '_Looking up one survey result…_'],
-    [toolCall('create_one_person'), '_Creating one person…_'],
-    [toolCall('group_by_opportunities'), '_Summarizing opportunities…_'],
+    [toolCall({ toolName: 'find_many_companies' }), '_Looking up companies…_'],
     [
-      toolCall('find_records', { objectName: 'surveyResult' }),
+      toolCall({ toolName: 'find_one_survey_result' }),
+      '_Looking up one survey result…_',
+    ],
+    [toolCall({ toolName: 'create_one_person' }), '_Creating one person…_'],
+    [
+      toolCall({ toolName: 'group_by_opportunities' }),
+      '_Summarizing opportunities…_',
+    ],
+    [
+      toolCall({
+        toolName: 'find_records',
+        input: { objectName: 'surveyResult' },
+      }),
       '_Looking up survey result records…_',
     ],
-    [toolCall('update_record'), '_Updating records…_'],
-    [toolCall('search_records', { query: 'acme' }), '_Searching records…_'],
-    [toolCall('send_email'), '_Running send email…_'],
+    [toolCall({ toolName: 'update_record' }), '_Updating records…_'],
     [
-      toolCall('execute_tool', {
-        toolName: 'find_many_companies',
-        arguments: { limit: 5 },
+      toolCall({ toolName: 'search_records', input: { query: 'acme' } }),
+      '_Searching records…_',
+    ],
+    [toolCall({ toolName: 'send_email' }), '_Running send email…_'],
+    [
+      toolCall({
+        toolName: 'execute_tool',
+        input: {
+          toolName: 'find_many_companies',
+          arguments: { limit: 5 },
+        },
       }),
       '_Looking up companies…_',
     ],
     [
-      toolCall('execute_tool', {
-        toolName: 'find_records',
-        arguments: { objectName: 'company' },
+      toolCall({
+        toolName: 'execute_tool',
+        input: {
+          toolName: 'find_records',
+          arguments: { objectName: 'company' },
+        },
       }),
       '_Looking up company records…_',
     ],
@@ -43,10 +67,13 @@ describe('building the Google Chat assistant status text', () => {
   it('describes the latest tool call a reader can make sense of', () => {
     expect(
       buildGoogleChatAssistantStatusText([
-        toolCall('find_many_companies'),
+        toolCall({ toolName: 'find_many_companies' }),
         { type: 'tool-output-available', toolCallId: 'call-1', output: [] },
-        toolCall('update_one_company'),
-        toolCall('learn_tools', { toolNames: ['send_email'] }),
+        toolCall({ toolName: 'update_one_company' }),
+        toolCall({
+          toolName: 'learn_tools',
+          input: { toolNames: ['send_email'] },
+        }),
         { type: 'text-delta', id: 'text-1', delta: 'Done' },
       ]),
     ).toBe('_Updating one company…_');
@@ -57,8 +84,8 @@ describe('building the Google Chat assistant status text', () => {
       buildGoogleChatAssistantStatusText([
         { type: 'start' },
         { type: 'tool-input-start', toolCallId: 'call-1', toolName: 'x' },
-        toolCall('learn_tools'),
-        toolCall('execute_tool', 'not an object'),
+        toolCall({ toolName: 'learn_tools' }),
+        toolCall({ toolName: 'execute_tool', input: 'not an object' }),
       ]),
     ).toBeUndefined();
   });

@@ -30,6 +30,7 @@ type Holder = {
   kv?: KvFake['kv'];
   coreClient?: ReturnType<typeof createCoreClientFake>['client'];
   runAgent?: (...args: unknown[]) => unknown;
+  listConversationMessages?: () => unknown;
 };
 
 const holder = vi.hoisted((): Holder => ({}));
@@ -43,6 +44,7 @@ vi.mock('twenty-sdk/logic-function', async (importOriginal) => ({
     },
   ),
   runAgent: (...args: unknown[]) => holder.runAgent?.(...args),
+  listConversationMessages: () => holder.listConversationMessages?.(),
 }));
 
 vi.mock('twenty-client-sdk/core', () => ({
@@ -216,6 +218,53 @@ describe('Google Chat event handler', () => {
           googleChatUserId: 'users/115509827760933330055',
           workspaceMemberId: 'member-1',
         },
+      ]);
+    });
+
+    it('says what the agent is doing while it runs, then replaces it with the answer', async () => {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+      holder.listConversationMessages = async () => ({
+        messages: [],
+        streamCatchup: {
+          chunks: [
+            {
+              type: 'tool-input-available',
+              toolName: 'find_many_companies',
+              input: {},
+            },
+          ],
+          maxSeq: 1,
+          error: null,
+        },
+      });
+      runAgent.mockImplementation(async () => {
+        await vi.advanceTimersByTimeAsync(10_000);
+
+        return {
+          success: true,
+          result: { response: 'You have 3 open deals.' },
+        };
+      });
+
+      try {
+        expect(
+          await handle(
+            buildDirectMessageEvent({ text: 'How many open deals?' }),
+          ),
+        ).toBe('ANSWERED');
+      } finally {
+        vi.useRealTimers();
+      }
+
+      expect(apiCalls.map(({ path }) => path)).toEqual([
+        'spaces/5-V3-aAAAAE/messages',
+        'spaces/5-V3-aAAAAE/messages/reply-1',
+        'spaces/5-V3-aAAAAE/messages/reply-1',
+      ]);
+      expect(sentTexts()).toEqual([
+        GOOGLE_CHAT_ASSISTANT_THINKING_TEXT,
+        '_Looking up companies…_',
+        'You have 3 open deals.',
       ]);
     });
 
