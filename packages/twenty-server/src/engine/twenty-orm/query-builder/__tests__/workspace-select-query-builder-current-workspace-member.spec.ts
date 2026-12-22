@@ -2,6 +2,7 @@ import {
   buildQueryBuilder,
   personTableShape,
 } from 'src/engine/twenty-orm/query-builder/__tests__/workspace-select-query-builder-test-shapes.util';
+import { COMPUTED_COLUMN_CURRENT_WORKSPACE_MEMBER_ID_PARAMETER_NAME } from 'src/engine/twenty-orm/table-shape/constants/computed-column-current-workspace-member-id-parameter-name.constant';
 import { type WorkspaceTableShape } from 'src/engine/twenty-orm/table-shape/types/workspace-table-shape.type';
 
 const tableShapeReadingCurrentWorkspaceMember: WorkspaceTableShape = {
@@ -17,13 +18,40 @@ const tableShapeReadingCurrentWorkspaceMember: WorkspaceTableShape = {
   ],
 };
 
-const getExecutedStatement = async (
+const tableShapeReadingCurrentWorkspaceMemberField: WorkspaceTableShape = {
+  ...personTableShape,
+  computedLookupShapes: [
+    {
+      alias: 'lookup0',
+      targetObjectMetadataId: 'workspace-member-object',
+      recordIdExpression: ':computedColumnCurrentWorkspaceMemberId::uuid',
+    },
+  ],
+  computedColumnShapes: [
+    {
+      columnName: 'readerName',
+      sqlType: 'text',
+      expression: '"lookup0"."name"',
+      dependencies: [
+        { alias: 'lookup0', fieldMetadataId: 'workspace-member-name' },
+      ],
+    },
+  ],
+};
+
+const buildQueryBuilderReadingCurrentWorkspaceMember = (
   currentWorkspaceMemberId?: string | null,
-) => {
-  const { queryBuilder, executedStatements } = buildQueryBuilder({
+) =>
+  buildQueryBuilder({
     tableShape: tableShapeReadingCurrentWorkspaceMember,
     currentWorkspaceMemberId,
   });
+
+const getExecutedStatement = async (
+  currentWorkspaceMemberId?: string | null,
+) => {
+  const { queryBuilder, executedStatements } =
+    buildQueryBuilderReadingCurrentWorkspaceMember(currentWorkspaceMemberId);
 
   await queryBuilder.setFindOptions({ select: { id: true } }).getMany();
 
@@ -48,5 +76,49 @@ describe('WorkspaceSelectQueryBuilder current workspace member', () => {
     await expect(getExecutedStatement()).rejects.toThrow(
       'Parameter ":computedColumnCurrentWorkspaceMemberId" is referenced by the query but was never provided',
     );
+  });
+
+  it('should keep the reader of the query context when a parameter takes its name', async () => {
+    const { queryBuilder, executedStatements } =
+      buildQueryBuilderReadingCurrentWorkspaceMember('member-id');
+
+    await queryBuilder
+      .setParameter(
+        COMPUTED_COLUMN_CURRENT_WORKSPACE_MEMBER_ID_PARAMETER_NAME,
+        'another-member-id',
+      )
+      .getMany();
+
+    expect(executedStatements[0].values).toEqual(['member-id']);
+  });
+
+  it('should bind the reader to a count and to a cloned builder', async () => {
+    const { queryBuilder, executedStatements } =
+      buildQueryBuilderReadingCurrentWorkspaceMember('member-id');
+
+    await queryBuilder.where('person.isOwnedByReader = TRUE').getCount();
+    await queryBuilder.clone().getMany();
+
+    expect(executedStatements.map(({ values }) => values)).toEqual([
+      ['member-id'],
+      ['member-id'],
+    ]);
+  });
+
+  it('should read a field of the reader as NULL, without joining, when the reader cannot read it', async () => {
+    const { queryBuilder, executedStatements } = buildQueryBuilder({
+      tableShape: tableShapeReadingCurrentWorkspaceMemberField,
+      currentWorkspaceMemberId: 'member-id',
+      recordReadRestrictions: {
+        unreadableFieldMetadataIds: new Set(['workspace-member-name']),
+        unreadableObjectMetadataIds: new Set(),
+      },
+    });
+
+    await queryBuilder.getMany();
+
+    expect(executedStatements[0].text).toContain('NULL::text AS "readerName"');
+    expect(executedStatements[0].text).not.toContain('JOIN');
+    expect(executedStatements[0].values).toEqual([]);
   });
 });

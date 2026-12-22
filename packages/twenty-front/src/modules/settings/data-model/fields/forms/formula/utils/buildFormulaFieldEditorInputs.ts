@@ -1,8 +1,9 @@
-import { EXPRESSION_CURRENT_WORKSPACE_MEMBER_FIELD_UNIVERSAL_IDENTIFIER } from 'twenty-shared/constants';
+import { t } from '@lingui/core/macro';
+import { EXPRESSION_CURRENT_WORKSPACE_MEMBER_FIELD_NAME } from 'twenty-shared/constants';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { type ExpressionFieldDescriptor } from 'twenty-shared/types';
 import {
-  addCurrentWorkspaceMemberExpressionField,
+  buildCurrentWorkspaceMemberExpressionField,
   getFieldMetadataFormulaEvaluation,
   isDefined,
   isQueryTimeFormulaFieldMetadata,
@@ -10,10 +11,11 @@ import {
 } from 'twenty-shared/utils';
 
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
-import { buildCurrentWorkspaceMemberFieldMetadataItem } from '@/settings/data-model/fields/forms/formula/utils/buildCurrentWorkspaceMemberFieldMetadataItem';
 import { type ValidationRuleEditorField } from '@/validation-rules/types/ValidationRuleEditorField';
+import { type ValidationRuleEditorObject } from '@/validation-rules/types/ValidationRuleEditorObject';
 import { buildValidationRuleEditorFields } from '@/validation-rules/utils/buildValidationRuleEditorFields';
 import { buildValidationRuleFieldDescriptors } from '@/validation-rules/utils/buildValidationRuleFieldDescriptors';
+import { buildValidationRuleRelationEditorFields } from '@/validation-rules/utils/buildValidationRuleRelationEditorFields';
 import { RelationType } from '~/generated-metadata/graphql';
 
 // One-to-many relations are read inside aggregates such as count(tasks)
@@ -22,18 +24,8 @@ const FORMULA_READABLE_RELATION_TYPES = [
   RelationType.ONE_TO_MANY,
 ];
 
-type FormulaFieldEditorObject = Pick<
-  EnrichedObjectMetadataItem,
-  | 'id'
-  | 'fields'
-  | 'labelSingular'
-  | 'icon'
-  | 'nameSingular'
-  | 'namePlural'
-  | 'createdAt'
-  | 'updatedAt'
-  | 'universalIdentifier'
->;
+type FormulaFieldEditorObject = ValidationRuleEditorObject &
+  Pick<EnrichedObjectMetadataItem, 'universalIdentifier'>;
 
 export const buildFormulaFieldEditorInputs = ({
   objectMetadataItem,
@@ -69,62 +61,55 @@ export const buildFormulaFieldEditorInputs = ({
     ]),
   );
 
+  // A formula computed on save cannot read one computed in the background, so the compiler needs to tell them apart
+  const fields = buildValidationRuleFieldDescriptors({
+    objectMetadataItem: storedObjectMetadataItem,
+    objectMetadataItems: storedObjectMetadataItems,
+    readableRelationTypes: FORMULA_READABLE_RELATION_TYPES,
+  }).map((fieldDescriptor) => {
+    const formulaEvaluation = formulaEvaluationByFieldName.get(
+      fieldDescriptor.name,
+    );
+
+    return isDefined(formulaEvaluation)
+      ? { ...fieldDescriptor, formulaEvaluation }
+      : fieldDescriptor;
+  });
+  const editorFields = buildValidationRuleEditorFields({
+    objectMetadataItem: storedObjectMetadataItem,
+    objectMetadataItems: storedObjectMetadataItems,
+    readableRelationTypes: FORMULA_READABLE_RELATION_TYPES,
+  }).filter(({ path }) => !isExpressionPreviousValuePath(path));
   const workspaceMemberObjectMetadataItem = storedObjectMetadataItems.find(
     ({ universalIdentifier }) =>
       universalIdentifier ===
       STANDARD_OBJECTS.workspaceMember.universalIdentifier,
   );
 
-  const fields = addCurrentWorkspaceMemberExpressionField({
-    // A formula computed on save cannot read one computed in the background, so the compiler needs to tell them apart
-    fields: buildValidationRuleFieldDescriptors({
-      objectMetadataItem: storedObjectMetadataItem,
-      objectMetadataItems: storedObjectMetadataItems,
-      readableRelationTypes: FORMULA_READABLE_RELATION_TYPES,
-    }).map((fieldDescriptor) => {
-      const formulaEvaluation = formulaEvaluationByFieldName.get(
-        fieldDescriptor.name,
-      );
-
-      return isDefined(formulaEvaluation)
-        ? { ...fieldDescriptor, formulaEvaluation }
-        : fieldDescriptor;
-    }),
-    workspaceMemberFields: isDefined(workspaceMemberObjectMetadataItem)
-      ? buildValidationRuleFieldDescriptors({
-          objectMetadataItem: workspaceMemberObjectMetadataItem,
-          objectMetadataItems: [],
-        })
-      : undefined,
-  });
-  const isCurrentWorkspaceMemberReadable = fields.some(
-    ({ universalIdentifier }) =>
-      universalIdentifier ===
-      EXPRESSION_CURRENT_WORKSPACE_MEMBER_FIELD_UNIVERSAL_IDENTIFIER,
-  );
-  const currentWorkspaceMemberFieldMetadataItems =
-    isCurrentWorkspaceMemberReadable &&
-    isDefined(workspaceMemberObjectMetadataItem)
-      ? [
-          buildCurrentWorkspaceMemberFieldMetadataItem({
-            objectMetadataItem: storedObjectMetadataItem,
-            workspaceMemberObjectMetadataItem,
-          }),
-        ]
-      : [];
+  if (!isDefined(workspaceMemberObjectMetadataItem)) {
+    return { fields, editorFields };
+  }
 
   return {
-    fields,
-    editorFields: buildValidationRuleEditorFields({
-      objectMetadataItem: {
-        ...storedObjectMetadataItem,
-        fields: [
-          ...storedObjectMetadataItem.fields,
-          ...currentWorkspaceMemberFieldMetadataItems,
-        ],
-      },
-      objectMetadataItems: storedObjectMetadataItems,
-      readableRelationTypes: FORMULA_READABLE_RELATION_TYPES,
-    }).filter(({ path }) => !isExpressionPreviousValuePath(path)),
+    fields: [
+      ...fields,
+      buildCurrentWorkspaceMemberExpressionField({
+        workspaceMemberFields: buildValidationRuleFieldDescriptors({
+          objectMetadataItem: workspaceMemberObjectMetadataItem,
+          objectMetadataItems: [],
+        }),
+      }),
+    ],
+    editorFields: [
+      ...editorFields,
+      ...buildValidationRuleRelationEditorFields({
+        relation: {
+          name: EXPRESSION_CURRENT_WORKSPACE_MEMBER_FIELD_NAME,
+          label: t`Current workspace member`,
+        },
+        objectMetadataItem: storedObjectMetadataItem,
+        targetObjectMetadataItem: workspaceMemberObjectMetadataItem,
+      }),
+    ],
   };
 };

@@ -96,7 +96,7 @@ describe('Query-time formula on an object with private records', () => {
         isLabelSyncedWithName: false,
         formula: {
           expression:
-            'createdBy.workspaceMemberId == currentWorkspaceMember.id',
+            'createdBy.workspaceMemberId == $currentWorkspaceMember.id',
         },
       },
     });

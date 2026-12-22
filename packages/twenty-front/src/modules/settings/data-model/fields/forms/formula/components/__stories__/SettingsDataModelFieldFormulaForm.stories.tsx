@@ -112,7 +112,7 @@ export const RejectsRelatedRecordsOutsideAnAggregate: Story = {
 export const AcceptsTheCurrentWorkspaceMember: Story = {
   decorators: [
     buildFormDecorator(
-      'isDefined(currentWorkspaceMember) and createdBy.workspaceMemberId == currentWorkspaceMember.id',
+      'isDefined($currentWorkspaceMember) and createdBy.workspaceMemberId == $currentWorkspaceMember.id',
     ),
   ],
   play: async ({ canvasElement }) => {

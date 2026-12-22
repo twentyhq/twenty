@@ -5,7 +5,7 @@ import {
   type ExpressionFieldDescriptor,
 } from 'twenty-shared/types';
 import {
-  addCurrentWorkspaceMemberExpressionField,
+  buildCurrentWorkspaceMemberExpressionField,
   getFieldMetadataFormulaEvaluation,
   isDefined,
   isQueryTimeFormulaFieldMetadata,
@@ -87,10 +87,19 @@ export const buildFormulaFieldDescriptors = <
       };
     });
 
-  return addCurrentWorkspaceMemberExpressionField({
-    fields,
-    workspaceMemberFields: findWorkspaceMemberFlatFieldMetadatas()
-      ?.filter(isStored)
-      .map(toScalarFieldDescriptor),
-  });
+  const workspaceMemberFlatFieldMetadatas =
+    findWorkspaceMemberFlatFieldMetadatas();
+
+  if (!isDefined(workspaceMemberFlatFieldMetadatas)) {
+    return fields;
+  }
+
+  return [
+    ...fields,
+    buildCurrentWorkspaceMemberExpressionField({
+      workspaceMemberFields: workspaceMemberFlatFieldMetadatas
+        .filter(isStored)
+        .map(toScalarFieldDescriptor),
+    }),
+  ];
 };

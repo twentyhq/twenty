@@ -132,13 +132,6 @@ export class WorkspaceSelectQueryBuilder implements WhereExpressionLike {
     this.recordReadRestrictions = context.recordReadRestrictions;
     this.featureFlagsMap = context.featureFlagsMap ?? {};
     this.context = context;
-
-    if (!isUndefined(context.currentWorkspaceMemberId)) {
-      this.parameters = {
-        [COMPUTED_COLUMN_CURRENT_WORKSPACE_MEMBER_ID_PARAMETER_NAME]:
-          context.currentWorkspaceMemberId,
-      };
-    }
   }
 
   getJoinAliases(): { name: string; isToMany: boolean }[] {
@@ -297,7 +290,15 @@ export class WorkspaceSelectQueryBuilder implements WhereExpressionLike {
   }
 
   getParameters(): Record<string, unknown> {
-    return { ...this.parameters };
+    const { currentWorkspaceMemberId } = this.context;
+
+    return isUndefined(currentWorkspaceMemberId)
+      ? { ...this.parameters }
+      : {
+          ...this.parameters,
+          [COMPUTED_COLUMN_CURRENT_WORKSPACE_MEMBER_ID_PARAMETER_NAME]:
+            currentWorkspaceMemberId,
+        };
   }
 
   setFindOptions(findOptions: FindOptionsLike): this {
@@ -824,7 +825,7 @@ export class WorkspaceSelectQueryBuilder implements WhereExpressionLike {
     );
     const compiled = compileTwentyOrmStatement({
       sql,
-      parameters: this.parameters,
+      parameters: this.getParameters(),
     });
     const rows = await this.context.executor.execute(compiled);
 
@@ -1003,7 +1004,7 @@ export class WorkspaceSelectQueryBuilder implements WhereExpressionLike {
       whereClauses: selectQueryBuilder.whereClauses,
       rowAccessConditions: selectQueryBuilder.rowAccessConditions,
       includeDeleted: selectQueryBuilder.includeDeleted,
-      parameters: selectQueryBuilder.parameters,
+      parameters: selectQueryBuilder.getParameters(),
     });
   }
 
@@ -1427,7 +1428,10 @@ export class WorkspaceSelectQueryBuilder implements WhereExpressionLike {
 
     return {
       sql: buildSelectStatement(state),
-      parameters: { ...this.parameters, ...buildPaginationParameters(state) },
+      parameters: {
+        ...this.getParameters(),
+        ...buildPaginationParameters(state),
+      },
     };
   }
 

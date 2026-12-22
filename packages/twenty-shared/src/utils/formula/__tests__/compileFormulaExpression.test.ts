@@ -2,7 +2,7 @@ import { FieldMetadataType } from '@/types/FieldMetadataType';
 import { RelationType } from '@/types/RelationType';
 import { type ExpressionFieldDescriptor } from '@/types/ExpressionFieldDescriptor';
 import { EXPRESSION_CURRENT_WORKSPACE_MEMBER_FIELD_UNIVERSAL_IDENTIFIER } from '@/constants/ExpressionCurrentWorkspaceMemberFieldUniversalIdentifier';
-import { addCurrentWorkspaceMemberExpressionField } from '@/utils/formula/addCurrentWorkspaceMemberExpressionField';
+import { buildCurrentWorkspaceMemberExpressionField } from '@/utils/formula/buildCurrentWorkspaceMemberExpressionField';
 import { compileFormulaExpression } from '@/utils/formula/compileFormulaExpression';
 
 const COMPANY_FIELDS: ExpressionFieldDescriptor[] = [
@@ -84,11 +84,12 @@ const WORKSPACE_MEMBER_FIELDS: ExpressionFieldDescriptor[] = [
   },
 ];
 
-const FIELDS_WITH_CURRENT_WORKSPACE_MEMBER =
-  addCurrentWorkspaceMemberExpressionField({
-    fields: OPPORTUNITY_FIELDS,
+const FIELDS_WITH_CURRENT_WORKSPACE_MEMBER: ExpressionFieldDescriptor[] = [
+  ...OPPORTUNITY_FIELDS,
+  buildCurrentWorkspaceMemberExpressionField({
     workspaceMemberFields: WORKSPACE_MEMBER_FIELDS,
-  });
+  }),
+];
 
 describe('compileFormulaExpression', () => {
   it('should accept an expression that does not return true or false', () => {
@@ -321,16 +322,41 @@ describe('compileFormulaExpression', () => {
     expect(
       compileFormulaExpression({
         expression:
-          'company == currentWorkspaceMember or currentWorkspaceMember.userEmail == "tim@apple.dev"',
+          'company == $currentWorkspaceMember or $currentWorkspaceMember.userEmail == "tim@apple.dev"',
         fields: FIELDS_WITH_CURRENT_WORKSPACE_MEMBER,
       }),
     ).toEqual({
       isValid: true,
       bindings: {
         company: 'opportunity-company',
-        currentWorkspaceMember:
+        $currentWorkspaceMember:
           EXPRESSION_CURRENT_WORKSPACE_MEMBER_FIELD_UNIVERSAL_IDENTIFIER,
-        'currentWorkspaceMember.userEmail': 'workspace-member-user-email',
+        '$currentWorkspaceMember.userEmail': 'workspace-member-user-email',
+      },
+    });
+  });
+
+  it('should keep the current workspace member apart from a field of the same name', () => {
+    expect(
+      compileFormulaExpression({
+        expression:
+          'currentWorkspaceMember == $currentWorkspaceMember.userEmail',
+        fields: [
+          ...FIELDS_WITH_CURRENT_WORKSPACE_MEMBER,
+          {
+            name: 'currentWorkspaceMember',
+            type: FieldMetadataType.TEXT,
+            universalIdentifier: 'opportunity-current-workspace-member',
+          },
+        ],
+      }),
+    ).toEqual({
+      isValid: true,
+      bindings: {
+        currentWorkspaceMember: 'opportunity-current-workspace-member',
+        $currentWorkspaceMember:
+          EXPRESSION_CURRENT_WORKSPACE_MEMBER_FIELD_UNIVERSAL_IDENTIFIER,
+        '$currentWorkspaceMember.userEmail': 'workspace-member-user-email',
       },
     });
   });
@@ -340,14 +366,14 @@ describe('compileFormulaExpression', () => {
     (evaluation) => {
       expect(
         compileFormulaExpression({
-          expression: 'currentWorkspaceMember.userEmail',
+          expression: '$currentWorkspaceMember.userEmail',
           fields: FIELDS_WITH_CURRENT_WORKSPACE_MEMBER,
           evaluation,
         }),
       ).toMatchObject({
         isValid: false,
         errorCode: 'NOT_SUPPORTED_IN_STORED_FORMULA',
-        errorParams: { path: 'currentWorkspaceMember.userEmail' },
+        errorParams: { path: '$currentWorkspaceMember.userEmail' },
       });
     },
   );
@@ -355,13 +381,13 @@ describe('compileFormulaExpression', () => {
   it('should reject the current workspace member in a formula that aggregates', () => {
     expect(
       compileFormulaExpression({
-        expression: 'count(tasks) > 0 and isDefined(currentWorkspaceMember)',
+        expression: 'count(tasks) > 0 and isDefined($currentWorkspaceMember)',
         fields: FIELDS_WITH_CURRENT_WORKSPACE_MEMBER,
       }),
     ).toMatchObject({
       isValid: false,
       errorCode: 'NOT_SUPPORTED_IN_STORED_FORMULA',
-      errorParams: { path: 'currentWorkspaceMember' },
+      errorParams: { path: '$currentWorkspaceMember' },
     });
   });
 

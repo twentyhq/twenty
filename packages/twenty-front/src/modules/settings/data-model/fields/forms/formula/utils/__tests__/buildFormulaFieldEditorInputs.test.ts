@@ -82,16 +82,19 @@ describe('buildFormulaFieldEditorInputs', () => {
 
     expect(
       fields
-        .find(({ name }) => name === 'currentWorkspaceMember')
+        .find(({ name }) => name === '$currentWorkspaceMember')
         ?.relationTargetFields?.map(({ name }) => name),
     ).toContain('userEmail');
     expect(editorFields.map(({ path }) => path)).toEqual(
       expect.arrayContaining([
-        'currentWorkspaceMember',
-        'currentWorkspaceMember.userEmail',
-        'currentWorkspaceMember.name.firstName',
+        '$currentWorkspaceMember',
+        '$currentWorkspaceMember.userEmail',
+        '$currentWorkspaceMember.name.firstName',
       ]),
     );
+    expect(
+      editorFields.find(({ path }) => path === '$currentWorkspaceMember'),
+    ).toMatchObject({ label: 'Current workspace member', hasMembers: true });
   });
 
   it('should offer stored formula fields, which other formulas can read', () => {

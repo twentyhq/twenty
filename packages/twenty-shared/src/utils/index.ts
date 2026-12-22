@@ -302,7 +302,7 @@ export {
 } from './filter/utils/validation-schemas/jsonRelationFilterValueSchema';
 export { formatBytes } from './format/formatBytes';
 export { formatToShortNumber } from './format/formatToShortNumber';
-export { addCurrentWorkspaceMemberExpressionField } from './formula/addCurrentWorkspaceMemberExpressionField';
+export { buildCurrentWorkspaceMemberExpressionField } from './formula/buildCurrentWorkspaceMemberExpressionField';
 export { compileFormulaExpression } from './formula/compileFormulaExpression';
 export { getFieldMetadataFormulaCurrencyCodeExpression } from './formula/getFieldMetadataFormulaCurrencyCodeExpression';
 export { getFieldMetadataFormulaEvaluation } from './formula/getFieldMetadataFormulaEvaluation';

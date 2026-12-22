@@ -14,7 +14,7 @@ import { buildFormulaSqlReferenceResolverFromDescriptors } from 'src/engine/meta
 import { type CompiledFormulaField } from 'src/engine/metadata-modules/formula-field/types/compiled-formula-field.type';
 import { type CompiledObjectFormulaFields } from 'src/engine/metadata-modules/formula-field/types/compiled-object-formula-fields.type';
 import { compileFormulaFieldColumns } from 'src/engine/metadata-modules/formula-field/utils/compile-formula-field-columns.util';
-import { createFormulaLookupAliasAllocator } from 'src/engine/metadata-modules/formula-field/utils/create-formula-lookup-alias-allocator.util';
+import { createFormulaLookupRegistry } from 'src/engine/metadata-modules/formula-field/utils/create-formula-lookup-registry.util';
 import { COMPUTED_COLUMN_RECORD_ALIAS } from 'src/engine/twenty-orm/table-shape/constants/computed-column-record-alias.constant';
 import { computeObjectTargetTable } from 'src/engine/utils/compute-object-target-table.util';
 
@@ -46,8 +46,9 @@ const compileObjectFormulaFields = ({
     flatObjectMetadataMaps,
     flatFieldMetadataMaps,
   });
-  const { getLookupAlias, getLookups } = createFormulaLookupAliasAllocator();
-  const readObjectMetadataIdByAlias = new Map<string, string>();
+  const { registerLookup, getLookupShapes } = createFormulaLookupRegistry({
+    flatFieldMetadataMaps,
+  });
   const resolveAggregationSource = buildFormulaSqlAggregationSourceResolver({
     flatObjectMetadata,
     flatObjectMetadataMaps,
@@ -76,10 +77,6 @@ const compileObjectFormulaFields = ({
             alias,
             fieldMetadataId: readFlatFieldMetadata.id,
           });
-          readObjectMetadataIdByAlias.set(
-            alias,
-            readFlatFieldMetadata.objectMetadataId,
-          );
         }
       };
 
@@ -91,7 +88,7 @@ const compileObjectFormulaFields = ({
           tableName,
           resolveReference: buildFormulaSqlReferenceResolverFromDescriptors({
             fields,
-            getLookupAlias,
+            registerLookup,
             onFieldRead: addDependency,
           }),
           // count() reads no field of the related records, so the relation is recorded here
@@ -124,21 +121,7 @@ const compileObjectFormulaFields = ({
     },
   );
 
-  const resolveRelationRecordId =
-    buildFormulaSqlReferenceResolverFromDescriptors({ fields });
-
-  return {
-    formulaFields,
-    lookupShapes: getLookups().flatMap(({ alias, relationFieldName }) => {
-      const targetObjectMetadataId = readObjectMetadataIdByAlias.get(alias);
-      const recordIdExpression =
-        resolveRelationRecordId(relationFieldName)?.sql;
-
-      return isDefined(targetObjectMetadataId) && isDefined(recordIdExpression)
-        ? [{ alias, targetObjectMetadataId, recordIdExpression }]
-        : [];
-    }),
-  };
+  return { formulaFields, lookupShapes: getLookupShapes() };
 };
 
 const compilationCache = new WeakMap<
