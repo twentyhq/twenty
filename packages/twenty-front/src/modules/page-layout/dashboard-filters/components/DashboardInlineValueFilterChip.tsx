@@ -1,5 +1,5 @@
 import { DashboardFilterChipDropdown } from '@/page-layout/dashboard-filters/components/DashboardFilterChipDropdown';
-import { DashboardFilterChipValueInput } from '@/page-layout/dashboard-filters/components/DashboardFilterChipValueInput';
+import { RecordFilterChipValueInput } from '@/object-record/record-filter/components/RecordFilterChipValueInput';
 import { DashboardFilterDefaultValueInlineInput } from '@/page-layout/dashboard-filters/components/DashboardFilterDefaultValueInlineInput';
 import { useSetDashboardFilterValue } from '@/page-layout/dashboard-filters/hooks/useSetDashboardFilterValue';
 import { type DashboardFilterChipPlacement } from '@/page-layout/dashboard-filters/types/DashboardFilterChipPlacement';
@@ -34,7 +34,7 @@ export const DashboardInlineValueFilterChip = ({
   const ValueInput =
     placement === 'settings'
       ? DashboardFilterDefaultValueInlineInput
-      : DashboardFilterChipValueInput;
+      : RecordFilterChipValueInput;
 
   return (
     <DashboardFilterChipDropdown

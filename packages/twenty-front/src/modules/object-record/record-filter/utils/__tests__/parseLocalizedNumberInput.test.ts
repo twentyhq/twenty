@@ -1,6 +1,6 @@
 import { NumberFormat } from '@/localization/constants/NumberFormat';
 import { getSeparatorsForNumberFormat } from '@/localization/utils/getSeparatorsForNumberFormat';
-import { parseLocalizedNumberInput } from '@/views/editable-chip/utils/parseLocalizedNumberInput';
+import { parseLocalizedNumberInput } from '@/object-record/record-filter/utils/parseLocalizedNumberInput';
 
 describe('parseLocalizedNumberInput', () => {
   it.each([

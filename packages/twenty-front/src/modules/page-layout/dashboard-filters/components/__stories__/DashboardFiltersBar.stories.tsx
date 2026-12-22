@@ -1,3 +1,5 @@
+import { NumberFormat } from '@/localization/constants/NumberFormat';
+import { workspaceMemberFormatPreferencesState } from '@/localization/states/workspaceMemberFormatPreferencesState';
 import { DashboardFiltersBar } from '@/page-layout/dashboard-filters/components/DashboardFiltersBar';
 import { lastDashboardFilterOverridesFamilyState } from '@/page-layout/dashboard-filters/states/lastDashboardFilterOverridesFamilyState';
 import { dashboardFilterEditingIdComponentState } from '@/page-layout/dashboard-filters/states/dashboardFilterEditingIdComponentState';
@@ -607,16 +609,31 @@ export const ViewerTypesANumberThenResets: Story = {
       }),
       { ...pageLayout, filters: [amountFilter] },
     );
+
+    const formatPreferences = jotaiStore.get(
+      workspaceMemberFormatPreferencesState.atom,
+    );
+
+    jotaiStore.set(workspaceMemberFormatPreferencesState.atom, {
+      ...formatPreferences,
+      numberFormat: NumberFormat.DOTS_AND_COMMA,
+    });
+
+    return () =>
+      jotaiStore.set(
+        workspaceMemberFormatPreferencesState.atom,
+        formatPreferences,
+      );
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const body = within(canvasElement.ownerDocument.body);
 
-    const input = await canvas.findByRole('spinbutton', {
+    const input = await canvas.findByRole('textbox', {
       name: 'Amount value',
     });
 
-    await expect(input).toHaveValue(10000);
+    await expect(input).toHaveValue('10.000');
     await userEvent.click(
       await canvas.findByRole('button', { name: 'Greater than or equal' }),
     );
@@ -626,16 +643,16 @@ export const ViewerTypesANumberThenResets: Story = {
 
     await canvas.findByText('≤');
     await userEvent.clear(input);
-    await userEvent.type(input, '500{Enter}');
+    await userEvent.type(input, '1500,5{Enter}');
 
-    await expect(input).toHaveValue(500);
+    await expect(input).toHaveValue('1.500,5');
     await expect(input).not.toHaveFocus();
     await userEvent.click(
       await canvas.findByRole('button', { name: /^Reset .+ filter$/ }),
     );
 
     await canvas.findByText('≥');
-    await waitFor(() => expect(input).toHaveValue(10000));
+    await waitFor(() => expect(input).toHaveValue('10.000'));
   },
 };
 
@@ -782,7 +799,7 @@ export const ViewerResetsAllFilters: Story = {
     const nameInput = await canvas.findByRole('textbox', {
       name: 'Name value',
     });
-    const amountInput = await canvas.findByRole('spinbutton', {
+    const amountInput = await canvas.findByRole('textbox', {
       name: 'Amount value',
     });
 
@@ -797,7 +814,7 @@ export const ViewerResetsAllFilters: Story = {
     );
 
     await waitFor(() => expect(nameInput).toHaveValue('acme'));
-    expect(amountInput).toHaveValue(10000);
+    expect(amountInput).toHaveValue('10,000');
     expect(canvas.queryByRole('button', { name: /^Reset/ })).toBeNull();
   },
 };
