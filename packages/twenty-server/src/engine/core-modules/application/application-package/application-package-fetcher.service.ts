@@ -17,11 +17,15 @@ import { z } from 'zod';
 
 import { buildBundledApplicationPackageJson } from 'src/engine/core-modules/application/application-bundled/utils/build-bundled-application-package-json.util';
 import { findBundledApplication } from 'src/engine/core-modules/application/application-bundled/utils/find-bundled-application.util';
+import { assertTarballIntegrityOrThrow } from 'src/engine/core-modules/application/application-package/utils/assert-tarball-integrity-or-throw.util';
 import { assertValidNpmPackageName } from 'src/engine/core-modules/application/application-package/utils/assert-valid-npm-package-name.util';
 import { extractTarballSecurely } from 'src/engine/core-modules/application/application-package/utils/extract-tarball-securely.util';
 import { assertValidNpmVersionSpec } from 'src/engine/core-modules/application/application-package/utils/is-valid-npm-version-spec.util';
+import { pickSha512Integrity } from 'src/engine/core-modules/application/application-package/utils/pick-sha512-integrity.util';
 import { readJsonFileOrThrow } from 'src/engine/core-modules/application/application-package/utils/read-json-file.util';
+import { resolveExpectedTarballIntegrityOrThrow } from 'src/engine/core-modules/application/application-package/utils/resolve-expected-tarball-integrity-or-throw.util';
 import { resolvePackageContentDir } from 'src/engine/core-modules/application/application-package/utils/tarball-utils';
+import { ApplicationRegistrationVersionService } from 'src/engine/core-modules/application/application-registration-version/application-registration-version.service';
 import { ApplicationRegistrationEntity } from 'src/engine/core-modules/application/application-registration/application-registration.entity';
 import { ApplicationRegistrationSourceType } from 'src/engine/core-modules/application/application-registration/enums/application-registration-source-type.enum';
 import { ApplicationEntity } from 'src/engine/core-modules/application/application.entity';
@@ -48,11 +52,24 @@ export type ResolvedPackage = {
   manifest: Manifest;
   packageJson: PackageJson;
   registryTarballUrl?: string;
+  registryIntegrity?: string;
+};
+
+type RegistryArtifact = {
+  version: string;
+  tarballUrl: string;
+  integrity: string | null;
 };
 
 const registryVersionMetadataSchema = z.object({
   name: z.string(),
-  dist: z.object({ tarball: z.string().optional() }).optional(),
+  version: z.string(),
+  dist: z
+    .object({
+      tarball: z.string().optional(),
+      integrity: z.string().optional(),
+    })
+    .optional(),
 });
 
 @Injectable()
@@ -63,6 +80,7 @@ export class ApplicationPackageFetcherService implements OnModuleInit {
     private readonly twentyConfigService: TwentyConfigService,
     private readonly fileStorageService: FileStorageService,
     private readonly secureHttpClientService: SecureHttpClientService,
+    private readonly applicationRegistrationVersionService: ApplicationRegistrationVersionService,
     // Tarball lookup keyed by ApplicationRegistration id (catalog rows have null ownerWorkspaceId).
     // eslint-disable-next-line twenty/prefer-workspace-scoped-repository
     @InjectRepository(FileEntity)
@@ -120,10 +138,11 @@ export class ApplicationPackageFetcherService implements OnModuleInit {
           );
         }
 
-        return this.resolveFromNpm(
-          appRegistration.sourcePackage,
-          options?.targetVersion,
-        );
+        return this.resolveFromNpm({
+          applicationRegistrationId: appRegistration.id,
+          sourcePackage: appRegistration.sourcePackage,
+          targetVersion: options?.targetVersion,
+        });
       case ApplicationRegistrationSourceType.TARBALL:
         return this.resolveFromTarball(appRegistration);
       case ApplicationRegistrationSourceType.BUNDLED:
@@ -137,18 +156,18 @@ export class ApplicationPackageFetcherService implements OnModuleInit {
     }
   }
 
-  async findRegistryTarballUrl({
+  async findRegistryArtifact({
     packageName,
     version,
   }: {
     packageName: string;
     version: string;
-  }): Promise<string | null> {
+  }): Promise<Pick<RegistryArtifact, 'tarballUrl' | 'integrity'> | null> {
     try {
       assertValidNpmPackageName(packageName);
       assertValidNpmVersionSpec(version);
 
-      return await this.fetchRegistryTarballUrlOrThrow(
+      return await this.fetchRegistryArtifactOrThrow(
         this.twentyConfigService.get('APP_REGISTRY_URL'),
         packageName,
         version,
@@ -175,10 +194,15 @@ export class ApplicationPackageFetcherService implements OnModuleInit {
     }
   }
 
-  private async resolveFromNpm(
-    sourcePackage: string,
-    targetVersion?: string,
-  ): Promise<ResolvedPackage> {
+  private async resolveFromNpm({
+    applicationRegistrationId,
+    sourcePackage,
+    targetVersion,
+  }: {
+    applicationRegistrationId: string;
+    sourcePackage: string;
+    targetVersion?: string;
+  }): Promise<ResolvedPackage> {
     const workDir = join(APP_FETCHER_TMPDIR, v4());
 
     await fs.mkdir(workDir, { recursive: true });
@@ -193,18 +217,39 @@ export class ApplicationPackageFetcherService implements OnModuleInit {
 
       assertValidNpmVersionSpec(versionSpec);
 
-      const tarballUrl = await this.fetchRegistryTarballUrlOrThrow(
+      const {
+        version,
+        tarballUrl,
+        integrity: registryIntegrity,
+      } = await this.fetchRegistryArtifactOrThrow(
         registryUrl,
         sourcePackage,
         versionSpec,
         authToken,
       );
+      const packageReference = `${sourcePackage}@${version}`;
+
+      const recordedVersion =
+        await this.applicationRegistrationVersionService.findOneByApplicationRegistrationIdAndVersion(
+          { applicationRegistrationId, version },
+        );
+      const expectedIntegrity = resolveExpectedTarballIntegrityOrThrow({
+        recordedIntegrity: recordedVersion?.integrity,
+        registryIntegrity,
+        packageReference,
+      });
 
       const tarballBuffer = await this.downloadTarball(
         tarballUrl,
         registryUrl,
         authToken,
       );
+
+      assertTarballIntegrityOrThrow({
+        tarball: tarballBuffer,
+        expectedIntegrity,
+        packageReference,
+      });
 
       const tarballPath = join(workDir, 'package.tgz');
 
@@ -235,6 +280,7 @@ export class ApplicationPackageFetcherService implements OnModuleInit {
         manifest,
         packageJson,
         registryTarballUrl: tarballUrl,
+        registryIntegrity: expectedIntegrity,
       };
     } catch (error) {
       await this.cleanupExtractedDir(workDir);
@@ -385,12 +431,12 @@ export class ApplicationPackageFetcherService implements OnModuleInit {
     };
   }
 
-  private async fetchRegistryTarballUrlOrThrow(
+  private async fetchRegistryArtifactOrThrow(
     registryUrl: string,
     sourcePackage: string,
     versionSpec: string,
     authToken?: string,
-  ): Promise<string> {
+  ): Promise<RegistryArtifact> {
     const encodedName = encodeURIComponent(sourcePackage);
     const encodedVersionSpec = encodeURIComponent(versionSpec);
     const baseUrl = registryUrl.replace(/\/$/, '');
@@ -451,7 +497,11 @@ export class ApplicationPackageFetcherService implements OnModuleInit {
       );
     }
 
-    return tarballUrl;
+    return {
+      version: metadata.version,
+      tarballUrl,
+      integrity: pickSha512Integrity(metadata.dist?.integrity),
+    };
   }
 
   private async downloadTarball(

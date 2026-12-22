@@ -13,6 +13,7 @@ export const syncMarketplaceCatalogFromRegistryPackage = async ({
   manifest,
   asset = null,
   tarballUrl = null,
+  integrity = null,
   shouldStubRegistryTarball = true,
 }: {
   packageName: string;
@@ -20,6 +21,7 @@ export const syncMarketplaceCatalogFromRegistryPackage = async ({
   manifest: Manifest;
   asset?: Buffer | null;
   tarballUrl?: string | null;
+  integrity?: string | null;
   shouldStubRegistryTarball?: boolean;
 }): Promise<void> => {
   const marketplaceService =
@@ -36,15 +38,17 @@ export const syncMarketplaceCatalogFromRegistryPackage = async ({
   const fetchAssetFromRegistryCdnSpy = jest
     .spyOn(marketplaceService, 'fetchAssetFromRegistryCdn')
     .mockResolvedValue(asset);
-  const findRegistryTarballUrlSpy = shouldStubRegistryTarball
+  const findRegistryArtifactSpy = shouldStubRegistryTarball
     ? jest
         .spyOn(
           getAppProviderByClassName<ApplicationPackageFetcherService>(
             'ApplicationPackageFetcherService',
           ),
-          'findRegistryTarballUrl',
+          'findRegistryArtifact',
         )
-        .mockResolvedValue(tarballUrl)
+        .mockResolvedValue(
+          tarballUrl === null ? null : { tarballUrl, integrity },
+        )
     : undefined;
 
   try {
@@ -55,6 +59,6 @@ export const syncMarketplaceCatalogFromRegistryPackage = async ({
     fetchAppsFromRegistrySpy.mockRestore();
     fetchManifestFromRegistryCdnSpy.mockRestore();
     fetchAssetFromRegistryCdnSpy.mockRestore();
-    findRegistryTarballUrlSpy?.mockRestore();
+    findRegistryArtifactSpy?.mockRestore();
   }
 };

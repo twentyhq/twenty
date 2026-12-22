@@ -15,6 +15,7 @@ export type CreateApplicationRegistrationVersionParams = {
   sourcePackage?: string | null;
   tarballFileId?: string | null;
   tarballUrl?: string | null;
+  integrity?: string | null;
 };
 
 @Injectable()
@@ -45,6 +46,7 @@ export class ApplicationRegistrationVersionService {
         sourcePackage: params.sourcePackage ?? null,
         tarballFileId: params.tarballFileId ?? null,
         tarballUrl: params.tarballUrl ?? null,
+        integrity: params.integrity ?? null,
         publishedAt: new Date(),
       })
       .orIgnore()
@@ -69,11 +71,13 @@ export class ApplicationRegistrationVersionService {
     version,
     sourcePackage,
     tarballUrl,
+    integrity,
   }: {
     applicationRegistrationId: string;
     version: string;
     sourcePackage: string | null;
     tarballUrl: string;
+    integrity: string | null;
   }): Promise<void> {
     const publishedVersion = await this.createApplicationRegistrationVersion({
       applicationRegistrationId,
@@ -81,12 +85,20 @@ export class ApplicationRegistrationVersionService {
       sourceType: ApplicationRegistrationSourceType.NPM,
       sourcePackage,
       tarballUrl,
+      integrity,
     });
 
     if (!isDefined(publishedVersion.tarballUrl)) {
       await this.applicationRegistrationVersionRepository.update(
         { id: publishedVersion.id, tarballUrl: IsNull() },
         { tarballUrl },
+      );
+    }
+
+    if (isDefined(integrity) && !isDefined(publishedVersion.integrity)) {
+      await this.applicationRegistrationVersionRepository.update(
+        { id: publishedVersion.id },
+        { integrity },
       );
     }
   }

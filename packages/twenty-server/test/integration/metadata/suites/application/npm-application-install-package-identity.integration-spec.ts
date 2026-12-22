@@ -3,6 +3,7 @@ import { type BaseGraphQLError } from 'src/engine/core-modules/graphql/utils/gra
 import { buildBaseManifest } from 'test/integration/metadata/suites/application/utils/build-base-manifest.util';
 import {
   buildNpmRegistryPackage,
+  computeNpmIntegrity,
   type StubbedRegistryPackage,
 } from 'test/integration/metadata/suites/application/utils/build-npm-registry-package.util';
 import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
@@ -43,14 +44,38 @@ const deleteRecordedVersions = async (): Promise<void> => {
   );
 };
 
-const insertRecordedVersion = async (tarballUrl: string): Promise<void> => {
+const insertRecordedVersion = async ({
+  tarballUrl,
+  integrity = null,
+}: {
+  tarballUrl: string;
+  integrity?: string | null;
+}): Promise<void> => {
   await globalThis.testDataSource.query(
     `INSERT INTO core."applicationRegistrationVersion"
-      ("applicationRegistrationId", version, "sourceType", "sourcePackage", "tarballUrl")
-     SELECT id, $2, 'npm', $3, $4 FROM core."applicationRegistration"
+      ("applicationRegistrationId", version, "sourceType", "sourcePackage", "tarballUrl", integrity)
+     SELECT id, $2, 'npm', $3, $4, $5 FROM core."applicationRegistration"
      WHERE "universalIdentifier" = $1`,
-    [APP_UNIVERSAL_IDENTIFIER, VALID_VERSION, PACKAGE_NAME, tarballUrl],
+    [
+      APP_UNIVERSAL_IDENTIFIER,
+      VALID_VERSION,
+      PACKAGE_NAME,
+      tarballUrl,
+      integrity,
+    ],
   );
+};
+
+const findRecordedIntegrity = async (): Promise<string | null | undefined> => {
+  const [recordedVersion] = await globalThis.testDataSource.query(
+    `SELECT version.integrity FROM core."applicationRegistrationVersion" AS version
+     JOIN core."applicationRegistration" AS registration
+       ON registration.id = version."applicationRegistrationId"
+     WHERE registration."universalIdentifier" = $1 AND version.version = $2`,
+    [APP_UNIVERSAL_IDENTIFIER, VALID_VERSION],
+  );
+
+  return recordedVersion?.integrity;
 };
 
 const getApplicationRegistrationVersionService = () =>
@@ -80,10 +105,12 @@ describe('npm application install package identity (integration)', () => {
   const buildRegistryPackage = ({
     manifestAppId = APP_UNIVERSAL_IDENTIFIER,
     metadataName,
+    metadataIntegrity,
     packageJsonName,
   }: {
     manifestAppId?: string;
     metadataName?: string | null;
+    metadataIntegrity?: string | null;
     packageJsonName?: string;
   } = {}): Promise<StubbedRegistryPackage> =>
     buildNpmRegistryPackage({
@@ -97,6 +124,7 @@ describe('npm application install package identity (integration)', () => {
         }),
       ),
       metadataName,
+      metadataIntegrity,
       packageJsonName,
     });
 
@@ -206,11 +234,79 @@ describe('npm application install package identity (integration)', () => {
     expectPackageResolutionFailure(errors);
   });
 
+  it('rejects a tarball that does not match the integrity its registry announces', async () => {
+    const stub = stubNpmRegistry(
+      await buildRegistryPackage({
+        metadataIntegrity: computeNpmIntegrity('another tarball'),
+      }),
+    );
+
+    activeStub = stub;
+
+    const { errors } = await installApplication({
+      input: {
+        universalIdentifier: APP_UNIVERSAL_IDENTIFIER,
+        version: VALID_VERSION,
+      },
+      expectToFail: true,
+    });
+
+    expectPackageResolutionFailure(errors);
+    expect(await findInstalledApplication()).toBeUndefined();
+  });
+
+  it('rejects a version the registry gives no sha512 integrity for', async () => {
+    const stub = stubNpmRegistry(
+      await buildRegistryPackage({ metadataIntegrity: null }),
+    );
+
+    activeStub = stub;
+
+    const { errors } = await installApplication({
+      input: {
+        universalIdentifier: APP_UNIVERSAL_IDENTIFIER,
+        version: VALID_VERSION,
+      },
+      expectToFail: true,
+    });
+
+    expectPackageResolutionFailure(errors);
+    expect(stub.requestedUrls).toEqual([expectedMetadataUrl()]);
+  });
+
+  it('rejects a version whose registry integrity is not the one recorded for it', async () => {
+    const registryPackage = await buildRegistryPackage();
+    const stub = stubNpmRegistry(registryPackage);
+
+    activeStub = stub;
+    await insertRecordedVersion({
+      tarballUrl: registryPackage.tarballUrl,
+      integrity: computeNpmIntegrity('the tarball first seen'),
+    });
+
+    try {
+      const { errors } = await installApplication({
+        input: {
+          universalIdentifier: APP_UNIVERSAL_IDENTIFIER,
+          version: VALID_VERSION,
+        },
+        expectToFail: true,
+      });
+
+      expectPackageResolutionFailure(errors);
+      // Refused on the metadata alone: the tarball is never downloaded.
+      expect(stub.requestedUrls).toEqual([expectedMetadataUrl()]);
+      expect(await findInstalledApplication()).toBeUndefined();
+    } finally {
+      await deleteRecordedVersions();
+    }
+  });
+
   it('reuses an already published npm version', async () => {
     const registryPackage = await buildRegistryPackage();
 
     activeStub = stubNpmRegistry(registryPackage);
-    await insertRecordedVersion(registryPackage.tarballUrl);
+    await insertRecordedVersion({ tarballUrl: registryPackage.tarballUrl });
 
     try {
       const { errors } = await installApplication({
@@ -230,6 +326,9 @@ describe('npm application install package identity (integration)', () => {
       expect(recordedVersion).toEqual({
         id: application?.publishedVersionId,
       });
+      expect(await findRecordedIntegrity()).toBe(
+        registryPackage.metadata.dist.integrity,
+      );
     } finally {
       await uninstallApplication({
         universalIdentifier: APP_UNIVERSAL_IDENTIFIER,
@@ -290,7 +389,7 @@ describe('npm application install package identity (integration)', () => {
       expect(application).toBeDefined();
 
       const [installedVersion] = await globalThis.testDataSource.query(
-        `SELECT id, version, "sourceType", "sourcePackage", "tarballUrl", "tarballFileId"
+        `SELECT id, version, "sourceType", "sourcePackage", "tarballUrl", integrity, "tarballFileId"
            FROM core."applicationRegistrationVersion"
            WHERE id = $1`,
         [application?.publishedVersionId],
@@ -302,6 +401,7 @@ describe('npm application install package identity (integration)', () => {
         sourceType: 'npm',
         sourcePackage: PACKAGE_NAME,
         tarballUrl: registryPackage.tarballUrl,
+        integrity: computeNpmIntegrity(registryPackage.tarballBuffer),
         tarballFileId: null,
       });
     } finally {

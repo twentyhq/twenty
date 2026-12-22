@@ -3,7 +3,10 @@ import crypto from 'crypto';
 import { gql } from 'graphql-tag';
 import request from 'supertest';
 import { buildBaseManifest } from 'test/integration/metadata/suites/application/utils/build-base-manifest.util';
-import { buildNpmRegistryPackage } from 'test/integration/metadata/suites/application/utils/build-npm-registry-package.util';
+import {
+  buildNpmRegistryPackage,
+  computeNpmIntegrity,
+} from 'test/integration/metadata/suites/application/utils/build-npm-registry-package.util';
 import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
 import { createAppTarball } from 'test/integration/metadata/suites/application/utils/create-app-tarball.util';
 import { findApplicationRegistrationByUniversalIdentifier } from 'test/integration/metadata/suites/application/utils/find-application-registration-by-universal-identifier.util';
@@ -738,7 +741,7 @@ describe('Marketplace Catalog Sync (integration)', () => {
       });
     });
 
-    it('records each catalog version once with the registry tarball URL', async () => {
+    it('records each catalog version once with the registry tarball URL and integrity', async () => {
       const universalIdentifier = crypto.randomUUID();
       const registrationId = await insertCatalogRegistration({
         universalIdentifier,
@@ -747,6 +750,7 @@ describe('Marketplace Catalog Sync (integration)', () => {
         latestAvailableVersion: '1.0.0',
       });
       const tarballUrl = `https://registry.example.com/${SOURCE_PACKAGE}/-/versioned-app-2.0.0.tgz`;
+      const integrity = computeNpmIntegrity('versioned-app-2.0.0');
       const syncVersionTwo = () =>
         syncMarketplaceCatalogFromRegistryPackage({
           packageName: SOURCE_PACKAGE,
@@ -756,10 +760,11 @@ describe('Marketplace Catalog Sync (integration)', () => {
             roleId: crypto.randomUUID(),
           }),
           tarballUrl,
+          integrity,
         });
       const findVersionRows = () =>
         ds.query(
-          `SELECT version, "sourceType", "sourcePackage", "tarballUrl"
+          `SELECT version, "sourceType", "sourcePackage", "tarballUrl", integrity
            FROM core."applicationRegistrationVersion"
            WHERE "applicationRegistrationId" = $1`,
           [registrationId],
@@ -771,7 +776,7 @@ describe('Marketplace Catalog Sync (integration)', () => {
         getAppProviderByClassName<ApplicationPackageFetcherService>(
           'ApplicationPackageFetcherService',
         ),
-        'findRegistryTarballUrl',
+        'findRegistryArtifact',
       );
 
       try {
@@ -795,6 +800,7 @@ describe('Marketplace Catalog Sync (integration)', () => {
           sourceType: 'npm',
           sourcePackage: SOURCE_PACKAGE,
           tarballUrl,
+          integrity,
         },
       ]);
     });
