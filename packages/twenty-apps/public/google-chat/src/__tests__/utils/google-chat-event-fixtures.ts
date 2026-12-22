@@ -1,3 +1,4 @@
+import { type GoogleChatAttachment } from 'src/logic-functions/types/google-chat-attachment.type';
 import { type GoogleChatEvent } from 'src/logic-functions/types/google-chat-event.type';
 
 const SENDER = {
@@ -31,7 +32,7 @@ export const buildDirectMessageEvent = ({
 }: {
   text: string;
   user?: Partial<typeof SENDER>;
-  attachment?: object[];
+  attachment?: GoogleChatAttachment[];
 }): GoogleChatEvent => ({
   chat: {
     user: { ...SENDER, ...user },
@@ -81,4 +82,21 @@ export const buildRemovedFromSpaceEvent = (): GoogleChatEvent => ({
     user: SENDER,
     removedFromSpacePayload: { space: ROOM_SPACE },
   },
+});
+
+export const buildUploadedAttachment = (
+  attachment: Partial<GoogleChatAttachment> = {},
+): GoogleChatAttachment => ({
+  contentName: 'quote.pdf',
+  contentType: 'application/pdf',
+  source: 'UPLOADED_CONTENT',
+  attachmentDataRef: { resourceName: 'ClxzcGFjZXMvNS1WMy1hQUFBQUU' },
+  ...attachment,
+});
+
+export const buildDriveAttachment = (): GoogleChatAttachment => ({
+  contentName: 'Forecast',
+  contentType: 'application/vnd.google-apps.spreadsheet',
+  source: 'DRIVE_FILE',
+  driveDataRef: { driveFileId: '1aBcD' },
 });

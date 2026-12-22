@@ -3,8 +3,10 @@ import { describe, expect, it } from 'vitest';
 import {
   buildAddedToSpaceEvent,
   buildDirectMessageEvent,
+  buildDriveAttachment,
   buildMentionEvent,
   buildRemovedFromSpaceEvent,
+  buildUploadedAttachment,
 } from 'src/__tests__/utils/google-chat-event-fixtures';
 import { parseGoogleChatEvent } from 'src/logic-functions/utils/parse-google-chat-event';
 
@@ -24,7 +26,7 @@ describe('parsing a Google Chat event', () => {
       messageName: 'spaces/5-V3-aAAAAE/messages/Xy-Bl2clKhc.Xy-Bl2clKhc',
       text: 'hello',
       isDirectMessage: true,
-      hasAttachment: false,
+      attachments: [],
     });
   });
 
@@ -39,6 +41,45 @@ describe('parsing a Google Chat event', () => {
         spaceName: 'spaces/AAQA7xHX9I8',
         threadName: 'spaces/AAQA7xHX9I8/threads/lmOxKRGgo3c',
       },
+    });
+  });
+
+  it('reads an uploaded file with the name the media API serves it under', () => {
+    expect(
+      parseGoogleChatEvent(
+        buildDirectMessageEvent({
+          text: 'summarize',
+          attachment: [buildUploadedAttachment({ contentType: 'Image/PNG' })],
+        }),
+      ),
+    ).toMatchObject({
+      attachments: [
+        {
+          fileName: 'quote.pdf',
+          contentType: 'image/png',
+          isDriveFile: false,
+          mediaResourceName: 'ClxzcGFjZXMvNS1WMy1hQUFBQUU',
+        },
+      ],
+    });
+  });
+
+  it('reads a Google Drive file as one it cannot download', () => {
+    expect(
+      parseGoogleChatEvent(
+        buildDirectMessageEvent({
+          text: 'summarize',
+          attachment: [buildDriveAttachment()],
+        }),
+      ),
+    ).toMatchObject({
+      attachments: [
+        {
+          fileName: 'Forecast',
+          isDriveFile: true,
+          mediaResourceName: undefined,
+        },
+      ],
     });
   });
 
