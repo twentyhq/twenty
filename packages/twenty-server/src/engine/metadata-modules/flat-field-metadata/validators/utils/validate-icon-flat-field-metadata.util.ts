@@ -5,15 +5,18 @@ import { type FieldMetadataType } from 'twenty-shared/types';
 import { isDefined, isTagColor } from 'twenty-shared/utils';
 
 import { FieldMetadataExceptionCode } from 'src/engine/metadata-modules/field-metadata/field-metadata.exception';
-import { type FlatFieldMetadataTypeValidationArgs } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata-type-validator.type';
 import { type FlatFieldMetadataValidationError } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata-validation-error.type';
 import { isNullEquivalentTextDefaultValue } from 'src/engine/metadata-modules/flat-field-metadata/utils/is-null-equivalent-text-default-value.util';
+import { type UniversalFlatFieldMetadata } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-field-metadata.type';
 
 export const validateIconFlatFieldMetadata = ({
-  flatEntityToValidate,
-}: FlatFieldMetadataTypeValidationArgs<FieldMetadataType.ICON>): FlatFieldMetadataValidationError[] => {
-  const defaultValue = flatEntityToValidate.defaultValue;
-
+  flatEntityToValidate: { defaultValue },
+}: {
+  flatEntityToValidate: Pick<
+    UniversalFlatFieldMetadata<FieldMetadataType.ICON>,
+    'defaultValue'
+  >;
+}): FlatFieldMetadataValidationError[] => {
   if (!isDefined(defaultValue)) {
     return [];
   }
