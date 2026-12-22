@@ -4198,6 +4198,7 @@ msgstr "كهرماني"
 #: src/modules/object-record/record-field/ui/form-types/components/FormCurrencyFieldInput.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceCreditGrantModal.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceCreditGrantsTable.tsx
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 #: src/modules/settings/billing/utils/getUsageLimitAmountInput.ts
 #: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
@@ -5796,6 +5797,7 @@ msgid "Billed monthly"
 msgstr "تُفوتر شهريًا"
 
 #. js-lingui-id: LvsN4a
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 msgid "Billed per"
 msgstr "تُحتسب الفاتورة لكل"
@@ -8491,7 +8493,7 @@ msgid "Connected"
 msgstr "متصل"
 
 #. js-lingui-id: o+a0y2
-#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
+#: src/modules/settings/applications/utils/getApplicationBillingPriceUnitOptions.ts
 msgid "Connected account"
 msgstr "الحساب المتصل"
 
@@ -10300,6 +10302,7 @@ msgid "Daily, kept 30 days"
 msgstr "يوميًا، يُحتفظ به لمدة 30 يومًا"
 
 #. js-lingui-id: Zz6Cxn
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 #: src/modules/settings/billing/components/SettingsBillingLimitEditForm.tsx
 #: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
 #: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
@@ -10805,6 +10808,8 @@ msgstr "حذف"
 #: src/modules/page-layout/widgets/fields/components/FieldsConfigurationGroupDropdown.tsx
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminDeleteJobsConfirmationModal.tsx
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminQueueJobRowDropdownMenu.tsx
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 #: src/modules/settings/billing/components/SettingsBillingLimitEditForm.tsx
 #: src/modules/settings/data-model/object-details/components/SettingsObjectFieldDisabledActionDropdown.tsx
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
@@ -11084,6 +11089,11 @@ msgstr "حذف الخيار"
 msgid "Delete or transfer this app registration"
 msgstr "احذف أو انقل تسجيل هذا التطبيق"
 
+#. js-lingui-id: SCB5ix
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "Delete price"
+msgstr ""
+
 #. js-lingui-id: LUsa0/
 #: src/modules/workflow/workflow-steps/workflow-actions/constants/actions/DeleteRecordAction.ts
 msgid "Delete Record"
@@ -11153,6 +11163,11 @@ msgstr "حذف هذا التكامل"
 #: src/modules/settings/billing/components/SettingsBillingLimitEditForm.tsx
 msgid "Delete this limit?"
 msgstr "حذف هذا الحد؟"
+
+#. js-lingui-id: yfPdsb
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "Delete this price"
+msgstr ""
 
 #. js-lingui-id: c0vHQI
 #: src/modules/settings/roles/role-settings/components/SettingsRoleSettings.tsx
@@ -13476,6 +13491,11 @@ msgstr "خطأ في حذف التطبيق"
 msgid "Error deleting invitation"
 msgstr "خطأ في حذف الدعوة"
 
+#. js-lingui-id: FsJTZF
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "Error deleting price"
+msgstr ""
+
 #. js-lingui-id: cyvTSq
 #: src/modules/settings/security/components/sso/SettingsSecuritySsoRowDropdownMenu.tsx
 msgid "Error deleting SSO Identity Provider"
@@ -13541,6 +13561,11 @@ msgstr "خطأ في إعادة تعيين المتغيّر"
 msgid "Error rotating client secret"
 msgstr "خطأ في تدوير سر العميل"
 
+#. js-lingui-id: wbaWJF
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "Error saving price"
+msgstr ""
+
 #. js-lingui-id: 2AvJlR
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
 msgid "Error transferring the Organization key"
@@ -13551,11 +13576,6 @@ msgstr "خطأ في نقل مفتاح المؤسسة"
 #: src/modules/settings/applications/hooks/useUninstallApplication.ts
 msgid "Error uninstalling application."
 msgstr "خطأ في إلغاء تثبيت التطبيق."
-
-#. js-lingui-id: G+FtVP
-#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
-msgid "Error updating prices"
-msgstr "خطأ في تحديث الأسعار"
 
 #. js-lingui-id: fQYyhK
 #: src/pages/settings/applications/tabs/SettingsApplicationRegistrationOAuthTab.tsx
@@ -17798,7 +17818,7 @@ msgid "Invalid 2FA information."
 msgstr "معلومات المصادقة الثنائية غير صالحة."
 
 #. js-lingui-id: 5zbbOn
-#: src/modules/settings/applications/validation-schemas/applicationRegistrationPricingFormSchema.ts
+#: src/modules/settings/applications/validation-schemas/applicationRegistrationPriceFormSchema.ts
 msgid "Invalid amount"
 msgstr "مبلغ غير صالح"
 
@@ -18531,6 +18551,7 @@ msgstr "مختبر"
 
 #. js-lingui-id: 87a/t/
 #: src/modules/object-record/record-field/ui/meta-types/input/components/LinksFieldEditInputs.tsx
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerLabelField.tsx
 #: src/modules/settings/mcp-servers/components/SettingsMcpServersTable.tsx
 #: src/modules/settings/translations/components/SettingsMetadataTranslationsSection.tsx
@@ -18553,7 +18574,7 @@ msgid "Label is not transliterable"
 msgstr "لا يمكن كتابة التسمية بأحرف لاتينية"
 
 #. js-lingui-id: w8Rv8T
-#: src/modules/settings/applications/validation-schemas/applicationRegistrationPricingFormSchema.ts
+#: src/modules/settings/applications/validation-schemas/applicationRegistrationPriceFormSchema.ts
 #: src/modules/settings/mcp-servers/validation-schemas/mcpServerFormSchema.ts
 #: src/pages/settings/admin-panel/SettingsAdminNewAiModel.tsx
 #: src/pages/settings/admin-panel/SettingsAdminNewAiProvider.tsx
@@ -20358,7 +20379,7 @@ msgstr "عنوان قسم متوسط"
 #: src/modules/log-console/constants/LogConsolePageViewColumns.tsx
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 #: src/modules/log-console/constants/LogConsoleSources.tsx
-#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
+#: src/modules/settings/applications/utils/getApplicationBillingPriceUnitOptions.ts
 msgid "Member"
 msgstr "عضو"
 
@@ -20886,6 +20907,11 @@ msgstr "شهري"
 #: src/modules/settings/enterprise/components/EnterprisePlanModal.tsx
 msgid "Monthly"
 msgstr "شهري"
+
+#. js-lingui-id: tIs2Ao
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "Monthly amount for new installations"
+msgstr ""
 
 #. js-lingui-id: WHc/gS
 #: src/modules/activities/calendar/components/CalendarEventComposerRecurrenceFields.tsx
@@ -21621,6 +21647,11 @@ msgstr "ستظهر الرسائل الجديدة في البريد الوارد 
 msgid "New Index"
 msgstr "فهرس جديد"
 
+#. js-lingui-id: TG/4lL
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "New installations will no longer pay this price. Existing installations keep the price they accepted."
+msgstr ""
+
 #. js-lingui-id: o8MyXb
 #: src/pages/settings/developers/api-keys/SettingsDevelopersApiKeysNew.tsx
 msgid "New key"
@@ -21668,6 +21699,11 @@ msgstr "كائن جديد"
 #: src/pages/auth/PasswordReset.tsx
 msgid "New Password"
 msgstr "كلمة سر جديدة"
+
+#. js-lingui-id: E4mcPK
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "New price"
+msgstr ""
 
 #. js-lingui-id: b7dIer
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideNewRuleButton.tsx
@@ -24894,7 +24930,7 @@ msgid "per member"
 msgstr "لكل عضو"
 
 #. js-lingui-id: Ko6I56
-#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 msgid "Per member"
 msgstr "لكل عضو"
 
@@ -25580,13 +25616,19 @@ msgstr "القيمة السابقة:"
 
 #. js-lingui-id: a7u1N9
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringSubscriptionPricesTable.tsx
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 msgid "Price"
 msgstr "السعر"
 
-#. js-lingui-id: BxXOEr
-#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
-msgid "Prices updated"
-msgstr "تم تحديث الأسعار"
+#. js-lingui-id: CueauF
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "Price deleted"
+msgstr ""
+
+#. js-lingui-id: RKNnLI
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "Price saved"
+msgstr ""
 
 #. js-lingui-id: aHCEmh
 #: src/pages/settings/admin-panel/SettingsAdminNewAiModel.tsx
@@ -27098,11 +27140,6 @@ msgstr "إزالة التجاوز"
 msgid "Remove permission"
 msgstr "إزالة الإذن"
 
-#. js-lingui-id: OyIryn
-#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
-msgid "Remove price"
-msgstr "إزالة السعر"
-
 #. js-lingui-id: bKJVLZ
 #: src/pages/settings/admin-panel/SettingsAdminAiProviderDetail.tsx
 msgid "Remove provider"
@@ -28179,7 +28216,6 @@ msgstr "السبت"
 #: src/modules/side-panel/pages/record-update-form/components/SidePanelRecordUpdateFormPage.tsx
 #: src/modules/validation-rules/components/SettingsValidationRuleCreateForm.tsx
 #: src/modules/validation-rules/components/SettingsValidationRuleEditForm.tsx
-#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 #: src/pages/settings/data-model/new-field/SettingsObjectNewFieldConfigure.tsx
 msgid "Save"
 msgstr "حفظ"
@@ -32007,6 +32043,11 @@ msgstr "يرى زملاء الفريق الأشخاص الذين تتحدث إل
 #: src/modules/settings/emailing-domains/utils/getEmailingDomainStatusDisplay.ts
 msgid "Temporary Failure"
 msgstr "فشل مؤقت"
+
+#. js-lingui-id: 4Y5H+g
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "Terms"
+msgstr ""
 
 #. js-lingui-id: h0xgxg
 #: src/modules/settings/applications/components/SettingsApplicationAboutSidebar.tsx
@@ -36616,6 +36657,11 @@ msgstr "ما الذي يضيفه {applicationName} إلى مساحة العمل 
 msgid "What {roleLabel} can do on {objectLabelPlural} matching this record-level permission."
 msgstr "ما يمكن أن يفعله {roleLabel} في {objectLabelPlural} المطابقة لهذا الإذن على مستوى السجل."
 
+#. js-lingui-id: OWfn/t
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "What a workspace sees and pays for when it installs the application"
+msgstr ""
+
 #. js-lingui-id: 1rpyKy
 #: src/modules/object-core/agents/components/CoreAgentModelSection.tsx
 msgid "What AI model should your agent run on"
@@ -37094,6 +37140,8 @@ msgstr "بداية ساعات العمل"
 #: src/modules/settings/admin-panel/components/SettingsAdminGeneral.tsx
 #: src/modules/settings/ai/utils/getSettingsAiBreadcrumbLinks.ts
 #: src/modules/settings/applications/components/SettingsApplicationContentPageLayout.tsx
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+#: src/modules/settings/applications/utils/getApplicationBillingPriceUnitOptions.ts
 #: src/modules/settings/billing/components/SettingsBillingLimitEditForm.tsx
 #: src/modules/settings/billing/components/SettingsBillingLimitSpenderSelect.tsx
 #: src/modules/settings/billing/components/SettingsBillingLimitSpenderSelect.tsx
@@ -37119,7 +37167,6 @@ msgstr "بداية ساعات العمل"
 #: src/pages/settings/ai/SettingsAiUsageUserDetail.tsx
 #: src/pages/settings/ai/SettingsToolDetail.tsx
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationInstalledWorkspaces.tsx
-#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 #: src/pages/settings/applications/SettingsApplicationCommandMenuItemDetail.tsx
 #: src/pages/settings/applications/SettingsApplicationConnectionDetail.tsx
 #: src/pages/settings/applications/SettingsApplicationConnectWithApiKey.tsx
