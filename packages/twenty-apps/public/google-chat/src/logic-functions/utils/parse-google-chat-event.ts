@@ -4,6 +4,7 @@ import { isDefined } from 'twenty-sdk/utils';
 import { GOOGLE_CHAT_DIRECT_MESSAGE_SPACE_TYPE } from 'src/logic-functions/constants/google-chat-direct-message-space-type';
 import { GOOGLE_CHAT_HUMAN_USER_TYPE } from 'src/logic-functions/constants/google-chat-human-user-type';
 import { type GoogleChatEvent } from 'src/logic-functions/types/google-chat-event.type';
+import { type GoogleChatMessage } from 'src/logic-functions/types/google-chat-message.type';
 import { type GoogleChatInboundEvent } from 'src/logic-functions/types/google-chat-inbound-event.type';
 import { type GoogleChatSender } from 'src/logic-functions/types/google-chat-sender.type';
 import { type GoogleChatSpace } from 'src/logic-functions/types/google-chat-space.type';
@@ -33,6 +34,15 @@ const parseSender = (
 
 const isDirectMessageSpace = (space: GoogleChatSpace | undefined) =>
   space?.spaceType === GOOGLE_CHAT_DIRECT_MESSAGE_SPACE_TYPE;
+
+const mentionsApp = (message: GoogleChatMessage) =>
+  (message.annotations ?? []).some(
+    (annotation) =>
+      annotation.type === 'USER_MENTION' &&
+      annotation.userMention?.user?.type === 'BOT',
+  ) ||
+  (isDefined(message.argumentText) &&
+    message.argumentText.trim() !== (message.text ?? '').trim());
 
 export const parseGoogleChatEvent = (
   event: GoogleChatEvent | undefined,
@@ -70,6 +80,10 @@ export const parseGoogleChatEvent = (
       text: (message.argumentText ?? message.text ?? '').trim(),
       isDirectMessage,
       hasAttachment: isNonEmptyArray(message.attachment),
+      linkPreviewUrl:
+        isDirectMessage || mentionsApp(message)
+          ? undefined
+          : toOptionalString(message.matchedUrl?.url),
     };
   }
 

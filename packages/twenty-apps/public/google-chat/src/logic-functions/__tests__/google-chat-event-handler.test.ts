@@ -7,6 +7,7 @@ import { createServiceAccountKey } from 'src/__tests__/utils/create-service-acco
 import {
   buildAddedToSpaceEvent,
   buildDirectMessageEvent,
+  buildLinkPreviewEvent,
   buildMentionEvent,
 } from 'src/__tests__/utils/google-chat-event-fixtures';
 import { stubGoogleChatApi } from 'src/__tests__/utils/stub-google-chat-api';
@@ -302,6 +303,18 @@ describe('Google Chat event handler', () => {
       expect(sentTexts()).toEqual([
         GOOGLE_CHAT_ASSISTANT_UNSUPPORTED_MESSAGE_TEXT,
       ]);
+      expect(runAgent).not.toHaveBeenCalled();
+    });
+
+    it('does not answer a link pasted in a space as if it were a question', async () => {
+      expect(
+        await handle(
+          buildLinkPreviewEvent({
+            url: 'https://acme.twenty.example/object/person/1',
+          }),
+        ),
+      ).toBe('SKIPPED');
+      expect(apiCalls).toHaveLength(0);
       expect(runAgent).not.toHaveBeenCalled();
     });
 

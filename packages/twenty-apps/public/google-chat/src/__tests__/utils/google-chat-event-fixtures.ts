@@ -49,7 +49,10 @@ export const buildDirectMessageEvent = ({
   },
 });
 
-export const buildMentionEvent = (question: string): GoogleChatEvent => ({
+export const buildMentionEvent = (
+  question: string,
+  matchedUrl?: { url: string },
+): GoogleChatEvent => ({
   chat: {
     user: SENDER,
     messagePayload: {
@@ -58,8 +61,35 @@ export const buildMentionEvent = (question: string): GoogleChatEvent => ({
         name: 'spaces/AAQA7xHX9I8/messages/lmOxKRGgo3c.lmOxKRGgo3c',
         text: `@Twenty ${question}`,
         argumentText: ` ${question}`,
+        annotations: [
+          { type: 'USER_MENTION', userMention: { user: { type: 'BOT' } } },
+        ],
+        matchedUrl,
         thread: { name: 'spaces/AAQA7xHX9I8/threads/lmOxKRGgo3c' },
         space: ROOM_SPACE,
+      },
+    },
+  },
+});
+
+export const buildLinkPreviewEvent = ({
+  url,
+  user,
+}: {
+  url: string;
+  user?: Partial<typeof SENDER>;
+}): GoogleChatEvent => ({
+  chat: {
+    user: { ...SENDER, ...user },
+    messagePayload: {
+      space: ROOM_SPACE,
+      message: {
+        name: 'spaces/AAQA7xHX9I8/messages/pQ3nWk8sT1c.pQ3nWk8sT1c',
+        text: `Have a look at ${url}`,
+        argumentText: `Have a look at ${url}`,
+        thread: { name: 'spaces/AAQA7xHX9I8/threads/pQ3nWk8sT1c' },
+        space: ROOM_SPACE,
+        matchedUrl: { url },
       },
     },
   },

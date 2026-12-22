@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   buildAddedToSpaceEvent,
   buildDirectMessageEvent,
+  buildLinkPreviewEvent,
   buildMentionEvent,
   buildRemovedFromSpaceEvent,
 } from 'src/__tests__/utils/google-chat-event-fixtures';
@@ -40,6 +41,19 @@ describe('parsing a Google Chat event', () => {
         threadName: 'spaces/AAQA7xHX9I8/threads/lmOxKRGgo3c',
       },
     });
+  });
+
+  it('reads a link pasted in a space as a link to preview, unless the app is addressed', () => {
+    const url = 'https://acme.twenty.example/object/person/1';
+
+    expect(parseGoogleChatEvent(buildLinkPreviewEvent({ url }))).toMatchObject({
+      kind: 'MESSAGE',
+      linkPreviewUrl: url,
+      replyTarget: { threadName: 'spaces/AAQA7xHX9I8/threads/pQ3nWk8sT1c' },
+    });
+    expect(
+      parseGoogleChatEvent(buildMentionEvent(`who is ${url}`, { url })),
+    ).toMatchObject({ kind: 'MESSAGE', linkPreviewUrl: undefined });
   });
 
   it('reads the app being added to a space', () => {

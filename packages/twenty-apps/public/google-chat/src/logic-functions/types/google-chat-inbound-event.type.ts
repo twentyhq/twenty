@@ -11,6 +11,8 @@ export type GoogleChatInboundEvent =
       text: string;
       isDirectMessage: boolean;
       hasAttachment: boolean;
+      // Set when Google sent the message only for its link: the app was not addressed
+      linkPreviewUrl: string | undefined;
     }
   | {
       kind: 'ADDED_TO_SPACE';
