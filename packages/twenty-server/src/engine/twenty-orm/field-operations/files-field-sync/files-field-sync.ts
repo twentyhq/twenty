@@ -30,6 +30,7 @@ import {
   TwentyOrmException,
   TwentyOrmExceptionCode,
 } from 'src/engine/twenty-orm/exceptions/twenty-orm.exception';
+import { validateFileMimeTypeOrThrow } from 'src/engine/twenty-orm/field-operations/files-field-sync/utils/validate-file-mime-type-or-throw.util';
 import { getObjectMetadataFromEntityTarget } from 'src/engine/twenty-orm/utils/get-object-metadata-from-entity-target.util';
 
 type FileItem = {
@@ -321,28 +322,6 @@ export class FilesFieldSync {
     }
   }
 
-  private validateFileMimeTypeOrThrow({
-    fileId,
-    mimeType,
-    allowedMimeTypes,
-  }: {
-    fileId: string;
-    mimeType: string;
-    allowedMimeTypes: readonly string[] | undefined;
-  }): void {
-    if (!isDefined(allowedMimeTypes) || allowedMimeTypes.includes(mimeType)) {
-      return;
-    }
-
-    throw new TwentyOrmException(
-      `File ${fileId} of type ${mimeType} is not accepted by this field. Accepted types: ${allowedMimeTypes.join(', ')}`,
-      TwentyOrmExceptionCode.INVALID_INPUT,
-      {
-        userFriendlyMessage: msg`This field does not accept this type of file.`,
-      },
-    );
-  }
-
   private validateAndComputeFilesFieldDiff(
     entity: Record<string, unknown>,
     filesField: OrmFlatFieldMetadata,
@@ -600,7 +579,7 @@ export class FilesFieldSync {
             );
           }
 
-          this.validateFileMimeTypeOrThrow({
+          validateFileMimeTypeOrThrow({
             fileId: file.fileId,
             mimeType: fileEntity.mimeType,
             allowedMimeTypes: fileIdToAllowedMimeTypes.get(file.fileId),
