@@ -207,11 +207,6 @@ export const TWENTY_UI_OVERRIDE_EXEMPTIONS = [
   },
   {
     filePath:
-      'packages/twenty-front/src/modules/ui/layout/dropdown/components/DropdownContent.tsx',
-    reason: 'Dropdown.Content keeps its zoom while the page scale is previewed',
-  },
-  {
-    filePath:
       'packages/twenty-front/src/modules/ui/layout/tab-list/components/TabListRoot.tsx',
     reason: 'Tabs.Root rendered as a display contents adapter',
   },

@@ -30,7 +30,6 @@ export const useUiScaleDraft = ({
   onPercentageChange,
 }: UseUiScaleDraftArgs) => {
   const [draftPercentage, setDraftPercentage] = useState<number | null>(null);
-  // Previewing moves and resizes the page, so the panel holds still under the pointer until release
   const [dragPlacement, setDragPlacement] = useState<DragPlacement | null>(
     null,
   );

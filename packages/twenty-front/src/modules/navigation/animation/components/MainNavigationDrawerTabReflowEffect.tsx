@@ -32,7 +32,6 @@ export const MainNavigationDrawerTabReflowEffect = ({
     const previousPositionByTabKey = new Map(positionByTabKey);
     const tabCells = getNavigationDrawerTabCells(switcher);
 
-    // Tabs pinned to the bottom follow the drawer height when the page scale or the window changes
     const drawerHeight = switcher.offsetParent?.clientHeight ?? 0;
     const hasDrawerHeightChanged = drawerHeight !== measuredDrawer.height;
 

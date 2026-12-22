@@ -41,7 +41,6 @@ const renderUiScaleDropdown = async ({ isDefaultInherited = false } = {}) => {
 
   await user.click(trigger);
 
-  // Base UI hides the thumb until it can measure the track, which jsdom never lays out
   const slider = await screen.findByRole('slider', { hidden: true });
 
   act(() => slider.focus());

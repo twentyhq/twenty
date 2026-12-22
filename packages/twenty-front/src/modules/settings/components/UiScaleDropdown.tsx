@@ -5,17 +5,13 @@ import { doNotTranslate } from 'twenty-shared/i18n';
 import { isDefined } from 'twenty-shared/utils';
 import { UI_SCALE_PERCENTAGE_RANGE } from 'twenty-shared/workspace';
 import { Dropdown } from 'twenty-ui/components/navigation';
-import {
-  type IconComponent,
-  IconZoomIn,
-  IconZoomOut,
-  IconZoomReset,
-} from 'twenty-ui/icon';
+import { type IconComponent } from 'twenty-ui/icon';
 import { VisuallyHidden } from 'twenty-ui/primitives/accessibility';
 import { Slider } from 'twenty-ui/primitives/input';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { useUiScaleDraft } from '@/settings/hooks/useUiScaleDraft';
+import { getUiScaleIcon } from '@/settings/utils/getUiScaleIcon';
 import { SelectControl } from '@/ui/input/components/SelectControl';
 import { useSelectTriggerFocus } from '@/ui/input/hooks/useSelectTriggerFocus';
 import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent';
@@ -24,6 +20,11 @@ import { UiScalePreviewEffect } from '@/ui/theme/effect-components/UiScalePrevie
 
 const StyledTrigger = styled.div`
   outline: none;
+`;
+
+const StyledPanel = styled.div<{ heldZoom?: number }>`
+  zoom: ${({ heldZoom }) =>
+    isDefined(heldZoom) ? `calc(${heldZoom} / var(--t-zoom, 1))` : 'normal'};
 `;
 
 const StyledSliderContainer = styled.div`
@@ -74,13 +75,6 @@ export const UiScaleDropdown = ({
   const isDefaultSelected =
     defaultOption.isSelected && !isDefined(draftPercentage);
 
-  const PercentageIcon =
-    displayedPercentage < 100
-      ? IconZoomOut
-      : displayedPercentage > 100
-        ? IconZoomIn
-        : IconZoomReset;
-
   const selectedOption =
     isDefaultSelected && defaultOption.isInherited
       ? {
@@ -92,7 +86,7 @@ export const UiScaleDropdown = ({
       : {
           value: displayedPercentage,
           label: `${displayedPercentage}%`,
-          Icon: PercentageIcon,
+          Icon: getUiScaleIcon(displayedPercentage),
         };
 
   const handleOpenChange = (isOpen: boolean) => {
@@ -131,10 +125,9 @@ export const UiScaleDropdown = ({
       <DropdownContent
         width={
           isDefined(dragPlacement)
-            ? dragPlacement.triggerRect.width / dragPlacement.zoom
+            ? `calc(${dragPlacement.triggerRect.width}px / var(--t-zoom, 1))`
             : 'var(--anchor-width)'
         }
-        zoom={dragPlacement?.zoom}
         anchor={
           isDefined(dragPlacement)
             ? { getBoundingClientRect: () => dragPlacement.triggerRect }
@@ -143,37 +136,39 @@ export const UiScaleDropdown = ({
         align="start"
         aria-label={t`Scale`}
       >
-        <StyledSliderContainer>
-          <Slider.Root
-            value={displayedPercentage}
-            min={UI_SCALE_PERCENTAGE_RANGE.min}
-            max={UI_SCALE_PERCENTAGE_RANGE.max}
-            onValueChange={changeDraft}
-            onValueCommitted={commitDraft}
-          >
-            <StyledSliderHeader>
-              <Slider.Label>{t`Scale`}</Slider.Label>
-              <Slider.Value>{(_, [value]) => `${value}%`}</Slider.Value>
-            </StyledSliderHeader>
-            <Slider.Control>
-              <Slider.Track>
-                <Slider.Indicator />
-                <Slider.Thumb getAriaValueText={(_, value) => `${value}%`} />
-              </Slider.Track>
-            </Slider.Control>
-          </Slider.Root>
-        </StyledSliderContainer>
-        <Dropdown.Separator />
-        <Dropdown.Section>
-          <Dropdown.ActionItem
-            startIcon={<defaultOption.Icon />}
-            description={`${defaultOption.percentage}%`}
-            disabled={isDefaultSelected}
-            onClick={handleSelectDefault}
-          >
-            {defaultOption.label}
-          </Dropdown.ActionItem>
-        </Dropdown.Section>
+        <StyledPanel heldZoom={dragPlacement?.zoom}>
+          <StyledSliderContainer>
+            <Slider.Root
+              value={displayedPercentage}
+              min={UI_SCALE_PERCENTAGE_RANGE.min}
+              max={UI_SCALE_PERCENTAGE_RANGE.max}
+              onValueChange={changeDraft}
+              onValueCommitted={commitDraft}
+            >
+              <StyledSliderHeader>
+                <Slider.Label>{t`Scale`}</Slider.Label>
+                <Slider.Value>{(_, [value]) => `${value}%`}</Slider.Value>
+              </StyledSliderHeader>
+              <Slider.Control>
+                <Slider.Track>
+                  <Slider.Indicator />
+                  <Slider.Thumb getAriaValueText={(_, value) => `${value}%`} />
+                </Slider.Track>
+              </Slider.Control>
+            </Slider.Root>
+          </StyledSliderContainer>
+          <Dropdown.Separator />
+          <Dropdown.Section>
+            <Dropdown.ActionItem
+              startIcon={<defaultOption.Icon />}
+              description={`${defaultOption.percentage}%`}
+              disabled={isDefaultSelected}
+              onClick={handleSelectDefault}
+            >
+              {defaultOption.label}
+            </Dropdown.ActionItem>
+          </Dropdown.Section>
+        </StyledPanel>
       </DropdownContent>
     </DropdownRoot>
   );

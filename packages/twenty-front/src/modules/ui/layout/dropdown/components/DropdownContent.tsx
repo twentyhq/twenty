@@ -1,5 +1,4 @@
 import { type ComponentProps, useContext } from 'react';
-import { isDefined } from 'twenty-shared/utils';
 import { Dropdown } from 'twenty-ui/components/navigation';
 
 import { DropdownClickOutsideListenerExclusion } from '@/ui/layout/dropdown/components/DropdownClickOutsideListenerExclusion';
@@ -21,9 +20,7 @@ type DropdownContentProps = Pick<
   | 'finalFocus'
   | 'aria-label'
   | 'ref'
-> & {
-  zoom?: number;
-};
+>;
 
 export const DropdownContent = ({
   children,
@@ -34,7 +31,6 @@ export const DropdownContent = ({
   anchor,
   collisionPadding,
   width,
-  zoom,
   onKeyDown,
   onClick,
   initialFocus,
@@ -55,7 +51,6 @@ export const DropdownContent = ({
       anchor={anchor}
       collisionPadding={collisionPadding}
       width={width}
-      style={isDefined(zoom) ? { zoom } : undefined}
       onKeyDown={onKeyDown}
       onClick={onClick}
       initialFocus={initialFocus}
