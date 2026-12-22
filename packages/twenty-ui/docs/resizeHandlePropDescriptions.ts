@@ -27,7 +27,7 @@ export const RESIZE_HANDLE_PROP_DESCRIPTIONS = {
   onActivate: 'Called for a click without dragging, Enter, or Space.',
   onReset:
     'Called for a double-click that did not end a drag, Delete, or Backspace. Restore the default size here; an uncontrolled handle returns to `defaultValue`.',
-  showGripOnHover:
+  hasGripOnHover:
     'Reveals the grip only on hover, keyboard focus, and while resizing. Gap handles have no grip without it.',
   min: 'Minimum allowed size.',
   max: 'Maximum allowed size.',

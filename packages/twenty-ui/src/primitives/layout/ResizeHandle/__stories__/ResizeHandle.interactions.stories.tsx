@@ -241,7 +241,7 @@ export const GapGripOnHover: Story = {
   render: (args) => (
     <div style={{ display: 'flex', gap: 40 }}>
       <ResizeHandle {...args} aria-label="Without grip" />
-      <ResizeHandle {...args} aria-label="With grip" showGripOnHover />
+      <ResizeHandle {...args} aria-label="With grip" hasGripOnHover />
     </div>
   ),
   play: async ({ canvasElement }) => {

@@ -35,6 +35,10 @@
   Physical panel edge. Determines the movement axis and increasing direction, independently of text direction.
 </ParamField>
 
+<ParamField body="hasGripOnHover" type="boolean" default="false">
+  Reveals the grip only on hover, keyboard focus, and while resizing. Gap handles have no grip without it.
+</ParamField>
+
 <ParamField body="max" type="number" default="500">
   Maximum allowed size.
 </ParamField>
@@ -80,10 +84,6 @@
 
 <ParamField body="scale" type="number | (() =&gt; number)" default="1">
   Pointer scale or resolver sampled at pointer down. Movement is divided by this positive scale; keyboard steps are unchanged.
-</ParamField>
-
-<ParamField body="showGripOnHover" type="boolean" default="false">
-  Reveals the grip only on hover, keyboard focus, and while resizing. Gap handles have no grip without it.
 </ParamField>
 
 <ParamField body="step" type="number" default="10">

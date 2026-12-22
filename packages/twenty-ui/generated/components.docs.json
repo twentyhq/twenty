@@ -2671,6 +2671,13 @@
         "description": "Physical panel edge. Determines the movement axis and increasing direction, independently of text direction."
       },
       {
+        "name": "hasGripOnHover",
+        "type": "boolean",
+        "required": false,
+        "defaultValue": "false",
+        "description": "Reveals the grip only on hover, keyboard focus, and while resizing. Gap handles have no grip without it."
+      },
+      {
         "name": "max",
         "type": "number",
         "required": false,
@@ -2746,13 +2753,6 @@
         "required": false,
         "defaultValue": "1",
         "description": "Pointer scale or resolver sampled at pointer down. Movement is divided by this positive scale; keyboard steps are unchanged."
-      },
-      {
-        "name": "showGripOnHover",
-        "type": "boolean",
-        "required": false,
-        "defaultValue": "false",
-        "description": "Reveals the grip only on hover, keyboard focus, and while resizing. Gap handles have no grip without it."
       },
       {
         "name": "step",

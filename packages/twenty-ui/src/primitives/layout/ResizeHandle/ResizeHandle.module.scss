@@ -132,7 +132,7 @@
   transform: scaleX(1.2);
 }
 
-.area[data-show-grip-on-hover] > .bar {
+.area[data-grip-on-hover] > .bar {
   flex-shrink: 0;
   opacity: 0;
   transition:
@@ -145,7 +145,7 @@
   }
 }
 
-.area[data-show-grip-on-hover]:not([data-disabled]):is(
+.area[data-grip-on-hover]:not([data-disabled]):is(
     :hover,
     :focus-visible,
     [data-resizing]
@@ -155,6 +155,6 @@
   opacity: 1;
 }
 
-.area[data-show-grip-on-hover][data-resizing]:not([data-disabled]) > .bar {
+.area[data-grip-on-hover][data-resizing]:not([data-disabled]) > .bar {
   background-color: var(--t-accent-accent9);
 }

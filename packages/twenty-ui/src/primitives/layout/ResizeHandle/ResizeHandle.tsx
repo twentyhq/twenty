@@ -31,13 +31,13 @@ export const ResizeHandle = ({
   onResizeEnd,
   onActivate,
   onReset,
-  showGripOnHover = false,
+  hasGripOnHover = false,
   min = RESIZE_HANDLE_DEFAULTS.min,
   max = RESIZE_HANDLE_DEFAULTS.max,
   step = RESIZE_HANDLE_DEFAULTS.step,
   disabled = false,
   className,
-  children = placement === 'gap' && !showGripOnHover ? null : (
+  children = placement === 'gap' && !hasGripOnHover ? null : (
     <div className={styles.bar} />
   ),
   render,
@@ -116,7 +116,7 @@ export const ResizeHandle = ({
         className: clsx(styles.area, className),
         children,
       }),
-      'data-show-grip-on-hover': showGripOnHover || undefined,
+      'data-grip-on-hover': hasGripOnHover || undefined,
     },
   });
 };

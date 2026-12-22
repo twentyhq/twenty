@@ -29,7 +29,7 @@ export type ResizeHandleProps = Omit<
     onResizeEnd?: (details: { cancelled: boolean; value: number }) => void;
     onActivate?: () => void;
     onReset?: () => void;
-    showGripOnHover?: boolean;
+    hasGripOnHover?: boolean;
     min?: number;
     max?: number;
     step?: number;
