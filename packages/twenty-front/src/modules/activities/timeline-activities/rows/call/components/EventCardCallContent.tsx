@@ -10,7 +10,7 @@ import { type ThemeColor, themeCssVariables, useTheme } from 'twenty-ui/theme';
 import { CalendarEventParticipantsAvatarGroup } from '@/activities/calendar/components/CalendarEventParticipantsAvatarGroup';
 import { type Call } from '@/activities/timeline-activities/rows/call/types/Call';
 import { getCallKind } from '@/activities/timeline-activities/rows/call/utils/getCallKind';
-import { getCallOtherPartyUnsavedHandles } from '@/activities/timeline-activities/rows/call/utils/getCallOtherPartyUnsavedHandles';
+import { getUnsavedExternalParticipantHandles } from '@/activities/timeline-activities/rows/call/utils/getUnsavedExternalParticipantHandles';
 import { useOpenRecordInSidePanel } from '@/side-panel/hooks/useOpenRecordInSidePanel';
 import { UserContext } from '@/users/contexts/UserContext';
 import { formatToHumanReadableTime } from '~/utils/format/formatDate';
@@ -95,7 +95,7 @@ export const EventCardCallContent = ({
 
   const details = [
     call.title,
-    ...getCallOtherPartyUnsavedHandles(call),
+    ...getUnsavedExternalParticipantHandles(call),
     startedAtTime,
     duration,
   ]

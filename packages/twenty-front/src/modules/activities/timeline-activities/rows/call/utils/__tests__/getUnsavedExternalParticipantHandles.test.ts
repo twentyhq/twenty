@@ -1,5 +1,5 @@
 import { type CallParticipant } from '@/activities/timeline-activities/rows/call/types/CallParticipant';
-import { getCallOtherPartyUnsavedHandles } from '@/activities/timeline-activities/rows/call/utils/getCallOtherPartyUnsavedHandles';
+import { getUnsavedExternalParticipantHandles } from '@/activities/timeline-activities/rows/call/utils/getUnsavedExternalParticipantHandles';
 
 const buildParticipant = (
   overrides: Partial<CallParticipant>,
@@ -18,10 +18,10 @@ const buildParticipant = (
 const caller = buildParticipant({ role: 'FROM', handle: '+15551234567' });
 const callee = buildParticipant({ role: 'TO', handle: '+15550001111' });
 
-describe('getCallOtherPartyUnsavedHandles', () => {
+describe('getUnsavedExternalParticipantHandles', () => {
   it('should return the caller number on an inbound call', () => {
     expect(
-      getCallOtherPartyUnsavedHandles({
+      getUnsavedExternalParticipantHandles({
         direction: 'INBOUND',
         callParticipants: [caller, callee],
       }),
@@ -30,7 +30,7 @@ describe('getCallOtherPartyUnsavedHandles', () => {
 
   it('should return the callee number on an outbound call', () => {
     expect(
-      getCallOtherPartyUnsavedHandles({
+      getUnsavedExternalParticipantHandles({
         direction: 'OUTBOUND',
         callParticipants: [caller, callee],
       }),
@@ -41,7 +41,7 @@ describe('getCallOtherPartyUnsavedHandles', () => {
     'should return nothing when the direction is %s',
     (direction) => {
       expect(
-        getCallOtherPartyUnsavedHandles({
+        getUnsavedExternalParticipantHandles({
           direction,
           callParticipants: [caller, callee],
         }),
@@ -51,7 +51,7 @@ describe('getCallOtherPartyUnsavedHandles', () => {
 
   it('should skip a saved person or workspace member', () => {
     expect(
-      getCallOtherPartyUnsavedHandles({
+      getUnsavedExternalParticipantHandles({
         direction: 'INBOUND',
         callParticipants: [
           buildParticipant({ personId: 'person-id' }),
@@ -63,7 +63,7 @@ describe('getCallOtherPartyUnsavedHandles', () => {
 
   it('should skip a missing handle and list a repeated one once', () => {
     expect(
-      getCallOtherPartyUnsavedHandles({
+      getUnsavedExternalParticipantHandles({
         direction: 'INBOUND',
         callParticipants: [
           buildParticipant({ handle: null }),
@@ -75,8 +75,8 @@ describe('getCallOtherPartyUnsavedHandles', () => {
   });
 
   it('should return nothing when participants were not loaded', () => {
-    expect(getCallOtherPartyUnsavedHandles({ direction: 'INBOUND' })).toEqual(
-      [],
-    );
+    expect(
+      getUnsavedExternalParticipantHandles({ direction: 'INBOUND' }),
+    ).toEqual([]);
   });
 });
