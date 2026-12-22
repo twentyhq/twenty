@@ -19,12 +19,15 @@ const COMPOSITE_SUBFIELD_LABELS_BY_FIELD_TYPE: Partial<
   Record<FieldMetadataType, Record<string, MessageDescriptor>>
 > = COMPOSITE_FIELD_SUB_FIELD_LABEL_MESSAGES;
 
-const getCompositeSubfieldLabel = (
-  type: FieldMetadataType,
-  subfieldName: string,
-): string => {
+const getCompositeSubfieldLabel = ({
+  fieldMetadataType,
+  subfieldName,
+}: {
+  fieldMetadataType: FieldMetadataType;
+  subfieldName: string;
+}): string => {
   const subfieldLabel =
-    COMPOSITE_SUBFIELD_LABELS_BY_FIELD_TYPE[type]?.[subfieldName];
+    COMPOSITE_SUBFIELD_LABELS_BY_FIELD_TYPE[fieldMetadataType]?.[subfieldName];
 
   return isDefined(subfieldLabel) ? t(subfieldLabel) : subfieldName;
 };
@@ -36,7 +39,10 @@ export const buildValidationRuleScalarEditorFields = ({
   parentLabel,
   readsRelatedRecord,
 }: {
-  fieldMetadataItem: FieldMetadataItem;
+  fieldMetadataItem: Pick<
+    FieldMetadataItem,
+    'name' | 'type' | 'label' | 'icon' | 'options' | 'isSystem'
+  >;
   objectMetadataItem: Pick<
     ValidationRuleEditorObject,
     'labelSingular' | 'icon'
@@ -73,7 +79,10 @@ export const buildValidationRuleScalarEditorFields = ({
   ).map((property) => ({
     ...field,
     path: `${path}.${property.name}`,
-    label: getCompositeSubfieldLabel(fieldMetadataItem.type, property.name),
+    label: getCompositeSubfieldLabel({
+      fieldMetadataType: fieldMetadataItem.type,
+      subfieldName: property.name,
+    }),
     parentLabel: isDefined(parentLabel)
       ? `${parentLabel} › ${fieldMetadataItem.label}`
       : fieldMetadataItem.label,

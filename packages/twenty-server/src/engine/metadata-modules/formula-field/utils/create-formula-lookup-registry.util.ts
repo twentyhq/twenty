@@ -8,7 +8,10 @@ import { type WorkspaceComputedLookupShape } from 'src/engine/twenty-orm/table-s
 export const createFormulaLookupRegistry = ({
   flatFieldMetadataMaps,
 }: {
-  flatFieldMetadataMaps: FlatEntityMaps<OrmFlatFieldMetadata>;
+  flatFieldMetadataMaps: Pick<
+    FlatEntityMaps<OrmFlatFieldMetadata>,
+    'byUniversalIdentifier'
+  >;
 }): {
   registerLookup: (lookup: FormulaSqlLookup) => string | undefined;
   getLookupShapes: () => WorkspaceComputedLookupShape[];
