@@ -4,6 +4,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { AuthException } from 'src/engine/core-modules/auth/auth.exception';
 import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-auth-context.guard';
+import { type ActingWorkflow } from 'src/engine/core-modules/auth/types/acting-workflow.type';
 import {
   withWorkspaceAuthContext,
   workspaceAuthContextStorage,
@@ -56,14 +57,14 @@ export class ToolCallCompletionService {
     pausingToolCall,
     answer,
     threadId,
-    messageId,
     workspaceId,
+    actingWorkflow,
   }: {
     pausingToolCall: PausingToolCall;
     answer: ToolCallAnswer;
     threadId: string;
-    messageId: string;
     workspaceId: string;
+    actingWorkflow?: ActingWorkflow;
   }): Promise<PausingToolCompletion> {
     const memberAuthContext = await this.findMemberAuthContext({
       workspaceId,
@@ -90,7 +91,7 @@ export class ToolCallCompletionService {
           workspaceId,
           userWorkspaceId: memberAuthContext.userWorkspaceId,
           threadId,
-          messageId,
+          actingWorkflow,
         }),
       }),
     );
@@ -102,12 +103,14 @@ export class ToolCallCompletionService {
     messageId,
     workspaceId,
     streamId,
+    actingWorkflow,
   }: {
     queuedToolParts: QueuedToolPart[];
     threadId: string;
     messageId: string;
     workspaceId: string;
     streamId: string;
+    actingWorkflow?: ActingWorkflow;
   }): Promise<Map<string, Record<string, unknown>>> {
     const toolResultsByPartId = new Map<string, Record<string, unknown>>();
     const stopHeartbeat = this.streamHeartbeatService.startRunning(streamId);
@@ -119,6 +122,7 @@ export class ToolCallCompletionService {
           threadId,
           messageId,
           workspaceId,
+          actingWorkflow,
         });
 
         if (isDefined(toolResult)) {
@@ -145,11 +149,13 @@ export class ToolCallCompletionService {
     threadId,
     messageId,
     workspaceId,
+    actingWorkflow,
   }: {
     queuedToolPart: QueuedToolPart;
     threadId: string;
     messageId: string;
     workspaceId: string;
+    actingWorkflow?: ActingWorkflow;
   }): Promise<Record<string, unknown> | undefined> {
     const pausingToolCall = parsePausingToolCall(queuedToolPart);
     const queuedAnswer = readQueuedToolCallAnswer(queuedToolPart.toolOutput);
@@ -183,8 +189,8 @@ export class ToolCallCompletionService {
       pausingToolCall,
       answer: queuedAnswer,
       threadId,
-      messageId,
       workspaceId,
+      actingWorkflow,
     });
     const completedToolResult = addDecidedByToToolResult({
       toolResult: completion.toolResult,
@@ -282,12 +288,12 @@ export class ToolCallCompletionService {
     workspaceId,
     userWorkspaceId,
     threadId,
-    messageId,
+    actingWorkflow,
   }: {
     workspaceId: string;
     userWorkspaceId: string;
     threadId: string;
-    messageId: string;
+    actingWorkflow?: ActingWorkflow;
   }): PausingToolCompletionContext {
     let toolContext: Promise<ToolContext> | undefined;
 
@@ -298,7 +304,7 @@ export class ToolCallCompletionService {
           workspaceId,
           userWorkspaceId,
           threadId,
-          messageId,
+          actingWorkflow,
         });
 
         return this.toolRegistryService.resolveAndExecute(toolName, args, {
@@ -313,12 +319,12 @@ export class ToolCallCompletionService {
     workspaceId,
     userWorkspaceId,
     threadId,
-    messageId,
+    actingWorkflow,
   }: {
     workspaceId: string;
     userWorkspaceId: string;
     threadId: string;
-    messageId: string;
+    actingWorkflow?: ActingWorkflow;
   }): Promise<ToolContext> {
     const authContext = workspaceAuthContextStorage.getStore();
 
@@ -344,16 +350,13 @@ export class ToolCallCompletionService {
 
     return {
       workspaceId,
-      authContext,
+      authContext: isDefined(actingWorkflow)
+        ? { ...authContext, actingWorkflow }
+        : authContext,
       actorMetadata,
       userId,
       userWorkspaceId,
       threadId,
-      isAutomatedRun: await this.actorService.isToolCallFromAutomatedRun({
-        workspaceId,
-        threadId,
-        messageId,
-      }),
       locale: userContext.locale as ToolContext['locale'],
     };
   }

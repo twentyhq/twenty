@@ -36,8 +36,7 @@ export class CreateCalendarEventTool implements Tool {
         await this.calendarEventComposerService.composeCalendarEvent({
           parameters,
           workspaceId: context.workspaceId,
-          restrictConnectedAccountsToUserWorkspaceId:
-            context.restrictConnectedAccountsToUserWorkspaceId,
+          authContext: context.authContext,
         });
 
       if (!result.success) {

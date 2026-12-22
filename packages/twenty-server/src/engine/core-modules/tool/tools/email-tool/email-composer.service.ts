@@ -34,6 +34,7 @@ import { parseCommaSeparatedEmails } from 'src/engine/core-modules/email/utils/p
 import { parseEmailDocumentOrThrow } from 'src/engine/core-modules/tool/tools/email-tool/utils/parse-email-document-or-throw.util';
 import { type ToolExecutionContext } from 'src/engine/core-modules/tool/types/tool-execution-context.type';
 import { ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
+import { getCallerUserWorkspaceId } from 'src/engine/metadata-modules/connected-account/utils/get-caller-user-workspace-id.util';
 import { isConnectedAccountUsableByCaller } from 'src/engine/metadata-modules/connected-account/utils/is-connected-account-usable-by-caller.util';
 import { selectConnectedAccountIdForCaller } from 'src/engine/metadata-modules/connected-account/utils/select-connected-account-id-for-caller.util';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
@@ -67,12 +68,12 @@ export class EmailComposerService {
   private async getConnectedAccountOrThrow({
     connectedAccountId,
     workspaceId,
-    restrictConnectedAccountsToUserWorkspaceId,
+    callerUserWorkspaceId,
     operation,
   }: {
     connectedAccountId: string;
     workspaceId: string;
-    restrictConnectedAccountsToUserWorkspaceId?: string;
+    callerUserWorkspaceId?: string;
     operation: EmailOperation;
   }): Promise<ConnectedAccountEntity> {
     if (!isValidUuid(connectedAccountId)) {
@@ -96,10 +97,10 @@ export class EmailComposerService {
 
       if (
         !isDefined(connectedAccount) ||
-        (isDefined(restrictConnectedAccountsToUserWorkspaceId) &&
+        (isDefined(callerUserWorkspaceId) &&
           !isConnectedAccountUsableByCaller({
             connectedAccount,
-            userWorkspaceId: restrictConnectedAccountsToUserWorkspaceId,
+            userWorkspaceId: callerUserWorkspaceId,
           }))
       ) {
         throw new EmailToolException(
@@ -373,11 +374,7 @@ export class EmailComposerService {
     context: ToolExecutionContext;
     operation: EmailOperation;
   }): Promise<EmailComposerResult> {
-    const {
-      workspaceId,
-      userWorkspaceId,
-      restrictConnectedAccountsToUserWorkspaceId,
-    } = context;
+    const { workspaceId, userWorkspaceId, authContext } = context;
     const { subject, body, files, inReplyTo, fromHandle } = parameters;
     let { connectedAccountId } = parameters;
 
@@ -414,7 +411,7 @@ export class EmailComposerService {
     const connectedAccount = await this.getConnectedAccountOrThrow({
       connectedAccountId,
       workspaceId,
-      restrictConnectedAccountsToUserWorkspaceId,
+      callerUserWorkspaceId: getCallerUserWorkspaceId(authContext),
       operation,
     });
 

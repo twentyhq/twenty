@@ -9,8 +9,10 @@ import { isDefined, isNonEmptyArray, isValidUuid } from 'twenty-shared/utils';
 import { type Repository } from 'typeorm';
 import { z } from 'zod';
 
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { CalendarChannelEntity } from 'src/engine/metadata-modules/calendar-channel/entities/calendar-channel.entity';
 import { ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
+import { getCallerUserWorkspaceId } from 'src/engine/metadata-modules/connected-account/utils/get-caller-user-workspace-id.util';
 import { isConnectedAccountUsableByCaller } from 'src/engine/metadata-modules/connected-account/utils/is-connected-account-usable-by-caller.util';
 import { selectConnectedAccountIdForCaller } from 'src/engine/metadata-modules/connected-account/utils/select-connected-account-id-for-caller.util';
 import { getMissingCreateEventScopes } from 'src/modules/calendar/calendar-event-creation-manager/utils/get-missing-create-event-scopes.util';
@@ -49,11 +51,11 @@ export class CalendarEventComposerService {
   async composeCalendarEvent({
     parameters,
     workspaceId,
-    restrictConnectedAccountsToUserWorkspaceId,
+    authContext,
   }: {
     parameters: ComposeCalendarEventParams;
     workspaceId: string;
-    restrictConnectedAccountsToUserWorkspaceId?: string;
+    authContext?: WorkspaceAuthContext;
   }): Promise<CalendarEventComposerResult> {
     const normalizedInput = this.normalizeAndValidateInput(parameters);
 
@@ -64,7 +66,7 @@ export class CalendarEventComposerService {
     const resolution = await this.resolveCalendarAccount({
       connectedAccountId: parameters.connectedAccountId,
       workspaceId,
-      restrictConnectedAccountsToUserWorkspaceId,
+      callerUserWorkspaceId: getCallerUserWorkspaceId(authContext),
     });
 
     if ('error' in resolution) {
@@ -223,11 +225,11 @@ export class CalendarEventComposerService {
   private async resolveCalendarAccount({
     connectedAccountId,
     workspaceId,
-    restrictConnectedAccountsToUserWorkspaceId,
+    callerUserWorkspaceId,
   }: {
     connectedAccountId: string | undefined;
     workspaceId: string;
-    restrictConnectedAccountsToUserWorkspaceId: string | undefined;
+    callerUserWorkspaceId: string | undefined;
   }): Promise<ResolvedCalendarAccount> {
     // A blank id (the workflow node's default) falls back to the default account.
     if (isNonEmptyString(connectedAccountId)) {
@@ -243,10 +245,10 @@ export class CalendarEventComposerService {
 
       if (
         !isDefined(connectedAccount) ||
-        (isDefined(restrictConnectedAccountsToUserWorkspaceId) &&
+        (isDefined(callerUserWorkspaceId) &&
           !isConnectedAccountUsableByCaller({
             connectedAccount,
-            userWorkspaceId: restrictConnectedAccountsToUserWorkspaceId,
+            userWorkspaceId: callerUserWorkspaceId,
           }))
       ) {
         return {
@@ -276,7 +278,7 @@ export class CalendarEventComposerService {
 
     return this.resolveDefaultCalendarAccount({
       workspaceId,
-      restrictConnectedAccountsToUserWorkspaceId,
+      callerUserWorkspaceId,
     });
   }
 
@@ -284,10 +286,10 @@ export class CalendarEventComposerService {
   // provider sync, which skips channels whose sync is disabled.
   private async resolveDefaultCalendarAccount({
     workspaceId,
-    restrictConnectedAccountsToUserWorkspaceId,
+    callerUserWorkspaceId,
   }: {
     workspaceId: string;
-    restrictConnectedAccountsToUserWorkspaceId: string | undefined;
+    callerUserWorkspaceId: string | undefined;
   }): Promise<ResolvedCalendarAccount> {
     const calendarChannels = await this.calendarChannelRepository.find({
       where: { workspaceId, isSyncEnabled: true },
@@ -308,7 +310,7 @@ export class CalendarEventComposerService {
       };
     }
 
-    if (!isDefined(restrictConnectedAccountsToUserWorkspaceId)) {
+    if (!isDefined(callerUserWorkspaceId)) {
       const [calendarChannel] = eligibleCalendarChannels;
 
       return {
@@ -321,7 +323,7 @@ export class CalendarEventComposerService {
       connectedAccounts: eligibleCalendarChannels.map(
         ({ connectedAccount }) => connectedAccount,
       ),
-      userWorkspaceId: restrictConnectedAccountsToUserWorkspaceId,
+      userWorkspaceId: callerUserWorkspaceId,
     });
     const usableCalendarChannel = eligibleCalendarChannels.find(
       ({ connectedAccountId }) =>

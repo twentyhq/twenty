@@ -5,6 +5,7 @@ import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { type FlatApplicationCacheMaps } from 'src/engine/core-modules/application/types/flat-application-cache-maps.type';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { canCallerReachApplication } from 'src/engine/core-modules/application/utils/can-caller-reach-application.util';
+import { type ActingWorkflow } from 'src/engine/core-modules/auth/types/acting-workflow.type';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { buildApplicationAuthContext } from 'src/engine/core-modules/auth/utils/build-application-auth-context.util';
 import { buildUserAuthContext } from 'src/engine/core-modules/auth/utils/build-user-auth-context.util';
@@ -146,16 +147,19 @@ export class WorkflowExecutionContextService {
       workspace,
     });
 
+    const actingWorkflow = { id: workflow.id, name: workflow.name };
+
     const authContext = isDefined(actingWorkspaceMemberId)
       ? await this.buildMemberAuthContext({
           workspaceMemberId: actingWorkspaceMemberId,
           workspace,
           application,
+          actingWorkflow,
         })
       : buildApplicationAuthContext({
           workspace,
           application,
-          actingWorkflow: { id: workflow.id, name: workflow.name },
+          actingWorkflow,
         });
 
     if (
@@ -305,10 +309,12 @@ export class WorkflowExecutionContextService {
     workspaceMemberId,
     workspace,
     application,
+    actingWorkflow,
   }: {
     workspaceMemberId: string;
     workspace: FlatWorkspace;
     application: FlatApplication;
+    actingWorkflow: ActingWorkflow;
   }): Promise<WorkspaceAuthContext> {
     const workspaceMember =
       await this.userWorkspaceService.getWorkspaceMemberOrThrow({
@@ -331,6 +337,7 @@ export class WorkflowExecutionContextService {
       workspaceMember,
       userSessionVariant: 'standard',
       application,
+      actingWorkflow,
     });
   }
 

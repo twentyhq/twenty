@@ -7,6 +7,7 @@ import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import { ToolCallAnswerRecorderService } from 'src/engine/metadata-modules/ai/ai-tool-call-answer/services/tool-call-answer-recorder.service';
 import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-auth-context.guard';
+import { type ActingWorkflow } from 'src/engine/core-modules/auth/types/acting-workflow.type';
 import { workspaceAuthContextStorage } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
 import { type PendingWakeUpEntity } from 'src/engine/core-modules/pending-wake-up/entities/pending-wake-up.entity';
 import { PendingWakeUpOwnerHandlerRegistryService } from 'src/engine/core-modules/pending-wake-up/services/pending-wake-up-owner-handler-registry.service';
@@ -238,7 +239,6 @@ export class ToolCallAnswerService {
           pausingToolCall,
           answer: toolCallAnswer,
           threadId,
-          messageId: toolPart.messageId,
           workspaceId,
         }));
 
@@ -289,6 +289,7 @@ export class ToolCallAnswerService {
             messageId: toolPart.messageId,
             workspaceId,
             streamId,
+            actingWorkflow: await this.findActingWorkflow(wakeUp),
           });
 
         toolResult = queuedToolResults.get(toolPart.id) ?? toolResult;
@@ -414,6 +415,38 @@ export class ToolCallAnswerService {
 
       throw error;
     }
+  }
+
+  private async findActingWorkflow(
+    wakeUp: PendingWakeUpEntity | null,
+  ): Promise<ActingWorkflow | undefined> {
+    if (!isDefined(wakeUp)) {
+      return undefined;
+    }
+
+    const wakeUpOwnerHandler =
+      this.pendingWakeUpOwnerHandlerRegistry.getHandlerOrThrow(
+        wakeUp.ownerType,
+      );
+    const ownerState = await wakeUpOwnerHandler.getOwnerState(wakeUp);
+
+    if (ownerState.status !== 'WAITING') {
+      return undefined;
+    }
+
+    const readPermissions = await wakeUpOwnerHandler.getReadPermissions({
+      wakeUp,
+      owner: ownerState.owner,
+    });
+
+    if (
+      !isDefined(readPermissions) ||
+      !('actingWorkflow' in readPermissions.authContext)
+    ) {
+      return undefined;
+    }
+
+    return readPermissions.authContext.actingWorkflow;
   }
 
   private async failAfterAnswer({

@@ -260,22 +260,24 @@ describe('Connected account used by AI email and calendar tools (integration)', 
       colleagueAccount.connectedAccountId,
     );
 
-    mockScriptedAiModel(({ callIndex }) =>
-      callIndex === 0
-        ? {
-            content: [
-              {
-                type: 'tool-call',
-                toolCallId: 'send-email',
-                toolName: 'send_email',
-                input: JSON.stringify(emailArguments),
-              },
-            ],
-            finishReason: { unified: 'tool-calls', raw: undefined },
-            usage: SCRIPTED_MODEL_USAGE,
-          }
-        : answerWith('Done'),
-    );
+    mockScriptedAiModel(({ callIndex }) => {
+      if (callIndex > 0) {
+        return answerWith('Done');
+      }
+
+      return {
+        content: [
+          {
+            type: 'tool-call',
+            toolCallId: 'send-email',
+            toolName: 'send_email',
+            input: JSON.stringify(emailArguments),
+          },
+        ],
+        finishReason: { unified: 'tool-calls', raw: undefined },
+        usage: SCRIPTED_MODEL_USAGE,
+      };
+    });
 
     expect(
       await runWorkflowActionStep({

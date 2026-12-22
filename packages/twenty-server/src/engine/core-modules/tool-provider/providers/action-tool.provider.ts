@@ -295,9 +295,6 @@ export class ActionToolProvider implements ToolProvider {
       actorMetadata: context.actorMetadata,
       userId: context.userId,
       userWorkspaceId: context.userWorkspaceId,
-      restrictConnectedAccountsToUserWorkspaceId: context.isAutomatedRun
-        ? undefined
-        : context.userWorkspaceId,
       workspaceMemberId:
         isDefined(context.authContext) && isUserAuthContext(context.authContext)
           ? context.authContext.workspaceMemberId
