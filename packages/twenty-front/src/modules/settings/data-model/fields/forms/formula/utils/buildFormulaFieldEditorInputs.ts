@@ -102,24 +102,27 @@ export const buildFormulaFieldEditorInputs = ({
       universalIdentifier ===
       EXPRESSION_CURRENT_WORKSPACE_MEMBER_FIELD_UNIVERSAL_IDENTIFIER,
   );
+  const currentWorkspaceMemberFieldMetadataItems =
+    isCurrentWorkspaceMemberReadable &&
+    isDefined(workspaceMemberObjectMetadataItem)
+      ? [
+          buildCurrentWorkspaceMemberFieldMetadataItem({
+            objectMetadataItem: storedObjectMetadataItem,
+            workspaceMemberObjectMetadataItem,
+          }),
+        ]
+      : [];
 
   return {
     fields,
     editorFields: buildValidationRuleEditorFields({
-      objectMetadataItem:
-        isCurrentWorkspaceMemberReadable &&
-        isDefined(workspaceMemberObjectMetadataItem)
-          ? {
-              ...storedObjectMetadataItem,
-              fields: [
-                ...storedObjectMetadataItem.fields,
-                buildCurrentWorkspaceMemberFieldMetadataItem({
-                  objectMetadataItem: storedObjectMetadataItem,
-                  workspaceMemberObjectMetadataItem,
-                }),
-              ],
-            }
-          : storedObjectMetadataItem,
+      objectMetadataItem: {
+        ...storedObjectMetadataItem,
+        fields: [
+          ...storedObjectMetadataItem.fields,
+          ...currentWorkspaceMemberFieldMetadataItems,
+        ],
+      },
       objectMetadataItems: storedObjectMetadataItems,
       readableRelationTypes: FORMULA_READABLE_RELATION_TYPES,
     }).filter(({ path }) => !isExpressionPreviousValuePath(path)),

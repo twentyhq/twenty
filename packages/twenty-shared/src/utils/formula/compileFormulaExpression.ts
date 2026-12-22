@@ -117,16 +117,15 @@ export const compileFormulaExpression = ({
   const isStored =
     isFormulaEvaluationWrittenToColumn(evaluation) || isAggregating;
   // Neither comes from a stored record, so a stored value reading one would be wrong for the next read
+  const isQueryTimeOnlyPath = (path: string) =>
+    path === EXPRESSION_NOW_VARIABLE_NAME ||
+    fields.some(
+      ({ name, formulaEvaluation }) =>
+        formulaEvaluation === 'QUERY_TIME' &&
+        (path === name || path.startsWith(`${name}.`)),
+    );
   const unsupportedPath = isStored
-    ? paths.find(
-        (path) =>
-          path === EXPRESSION_NOW_VARIABLE_NAME ||
-          fields.some(
-            ({ name, formulaEvaluation }) =>
-              formulaEvaluation === 'QUERY_TIME' &&
-              (path === name || path.startsWith(`${name}.`)),
-          ),
-      )
+    ? paths.find(isQueryTimeOnlyPath)
     : undefined;
 
   if (isDefined(unsupportedPath)) {

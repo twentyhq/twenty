@@ -12,21 +12,25 @@ export const addCurrentWorkspaceMemberExpressionField = ({
 }: {
   fields: ExpressionFieldDescriptor[];
   workspaceMemberFields: ExpressionFieldDescriptor[] | undefined;
-}): ExpressionFieldDescriptor[] =>
-  !isDefined(workspaceMemberFields) ||
-  fields.some(
+}): ExpressionFieldDescriptor[] => {
+  const isHiddenByField = fields.some(
     ({ name }) => name === EXPRESSION_CURRENT_WORKSPACE_MEMBER_FIELD_NAME,
-  )
-    ? fields
-    : [
-        ...fields,
-        {
-          name: EXPRESSION_CURRENT_WORKSPACE_MEMBER_FIELD_NAME,
-          type: FieldMetadataType.RELATION,
-          universalIdentifier:
-            EXPRESSION_CURRENT_WORKSPACE_MEMBER_FIELD_UNIVERSAL_IDENTIFIER,
-          relationType: RelationType.MANY_TO_ONE,
-          formulaEvaluation: 'QUERY_TIME',
-          relationTargetFields: workspaceMemberFields,
-        },
-      ];
+  );
+
+  if (!isDefined(workspaceMemberFields) || isHiddenByField) {
+    return fields;
+  }
+
+  return [
+    ...fields,
+    {
+      name: EXPRESSION_CURRENT_WORKSPACE_MEMBER_FIELD_NAME,
+      type: FieldMetadataType.RELATION,
+      universalIdentifier:
+        EXPRESSION_CURRENT_WORKSPACE_MEMBER_FIELD_UNIVERSAL_IDENTIFIER,
+      relationType: RelationType.MANY_TO_ONE,
+      formulaEvaluation: 'QUERY_TIME',
+      relationTargetFields: workspaceMemberFields,
+    },
+  ];
+};
