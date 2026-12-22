@@ -9,7 +9,7 @@ import { ApplicationMonitoringService } from 'src/engine/core-modules/applicatio
 import { ApplicationRegistrationLookupModule } from 'src/engine/core-modules/application/application-registration/application-registration-lookup/application-registration-lookup.module';
 import { ApplicationRegistrationModule } from 'src/engine/core-modules/application/application-registration/application-registration.module';
 import { EventLogRetentionModule } from 'src/engine/core-modules/event-logs/retention/event-log-retention.module';
-import { ApplicationRegistrationBillingPriceModule } from 'src/engine/core-modules/application/application-registration-billing-price/application-registration-billing-price.module';
+import { ApplicationRegistrationBillingModule } from 'src/engine/core-modules/application/application-registration-billing/application-registration-billing.module';
 import { FeatureFlagModule } from 'src/engine/core-modules/feature-flag/feature-flag.module';
 import { FileUrlModule } from 'src/engine/core-modules/file/file-url/file-url.module';
 import { UsageAnalyticsModule } from 'src/engine/core-modules/usage/usage-analytics.module';
@@ -22,7 +22,7 @@ import { PermissionsModule } from 'src/engine/permissions/permissions.module';
   imports: [
     TypeOrmModule.forFeature([WorkspaceEntity]),
     ApplicationLookupModule,
-    ApplicationRegistrationBillingPriceModule,
+    ApplicationRegistrationBillingModule,
     ApplicationRegistrationLookupModule,
     ApplicationRegistrationModule,
     BillingModule,

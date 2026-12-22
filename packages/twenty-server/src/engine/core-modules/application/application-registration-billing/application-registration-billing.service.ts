@@ -15,7 +15,7 @@ type RegistrationBillingPriceSource = Pick<
 >;
 
 @Injectable()
-export class ApplicationRegistrationBillingPriceService {
+export class ApplicationRegistrationBillingService {
   constructor(
     @InjectRepository(ApplicationRegistrationEntity)
     private readonly applicationRegistrationRepository: Repository<ApplicationRegistrationEntity>,

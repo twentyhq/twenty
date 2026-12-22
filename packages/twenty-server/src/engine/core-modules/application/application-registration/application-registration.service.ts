@@ -84,7 +84,7 @@ import {
   type UpgradeApplicationsJobData,
 } from 'src/engine/core-modules/application/jobs/upgrade-applications.job-constants';
 import { CacheLockService } from 'src/engine/core-modules/cache-lock/cache-lock.service';
-import { ApplicationRegistrationBillingPriceService } from 'src/engine/core-modules/application/application-registration-billing-price/application-registration-billing-price.service';
+import { ApplicationRegistrationBillingService } from 'src/engine/core-modules/application/application-registration-billing/application-registration-billing.service';
 import { FileStorageService } from 'src/engine/core-modules/file-storage/services/file-storage.service';
 import { ServerFileStorageService } from 'src/engine/core-modules/file-storage/services/server-file-storage.service';
 import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decorators/message-queue.decorator';
@@ -156,7 +156,7 @@ export class ApplicationRegistrationService {
     private readonly applicationUpgradeQueueService: MessageQueueService,
     private readonly workspaceEventBroadcaster: WorkspaceEventBroadcaster,
     private readonly applicationRegistrationLookupService: ApplicationRegistrationLookupService,
-    private readonly applicationRegistrationBillingPriceService: ApplicationRegistrationBillingPriceService,
+    private readonly applicationRegistrationBillingService: ApplicationRegistrationBillingService,
   ) {}
 
   async broadcastApplicationRegistrationUpdatedById(
@@ -722,7 +722,7 @@ export class ApplicationRegistrationService {
           manifestApplication: manifest.application,
           existingGalleryImages: existing.galleryImages,
           shouldKeepRegistrationBillingPrices:
-            await this.applicationRegistrationBillingPriceService.areBillingPricesManagedOnRegistration(
+            await this.applicationRegistrationBillingService.areBillingPricesManagedOnRegistration(
               existing,
             ),
         });

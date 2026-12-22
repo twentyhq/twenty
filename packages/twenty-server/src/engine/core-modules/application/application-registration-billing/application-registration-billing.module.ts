@@ -1,7 +1,7 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
-import { ApplicationRegistrationBillingPriceService } from 'src/engine/core-modules/application/application-registration-billing-price/application-registration-billing-price.service';
+import { ApplicationRegistrationBillingService } from 'src/engine/core-modules/application/application-registration-billing/application-registration-billing.service';
 import { ApplicationRegistrationEntity } from 'src/engine/core-modules/application/application-registration/application-registration.entity';
 import { FeatureFlagModule } from 'src/engine/core-modules/feature-flag/feature-flag.module';
 
@@ -10,7 +10,7 @@ import { FeatureFlagModule } from 'src/engine/core-modules/feature-flag/feature-
     TypeOrmModule.forFeature([ApplicationRegistrationEntity]),
     FeatureFlagModule,
   ],
-  providers: [ApplicationRegistrationBillingPriceService],
-  exports: [ApplicationRegistrationBillingPriceService],
+  providers: [ApplicationRegistrationBillingService],
+  exports: [ApplicationRegistrationBillingService],
 })
-export class ApplicationRegistrationBillingPriceModule {}
+export class ApplicationRegistrationBillingModule {}

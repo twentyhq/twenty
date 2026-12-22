@@ -2,7 +2,7 @@ import { type ApplicationBillingPrice } from 'twenty-shared/application';
 import { FeatureFlagKey } from 'twenty-shared/types';
 import { type Repository } from 'typeorm';
 
-import { ApplicationRegistrationBillingPriceService } from 'src/engine/core-modules/application/application-registration-billing-price/application-registration-billing-price.service';
+import { ApplicationRegistrationBillingService } from 'src/engine/core-modules/application/application-registration-billing/application-registration-billing.service';
 import { type ApplicationRegistrationEntity } from 'src/engine/core-modules/application/application-registration/application-registration.entity';
 import { type FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
 
@@ -20,11 +20,11 @@ const buildPrice = (amountCents: number): ApplicationBillingPrice => ({
 const MANIFEST_PRICES = [buildPrice(1000)];
 const REGISTRATION_PRICES = [buildPrice(2500)];
 
-describe('ApplicationRegistrationBillingPriceService', () => {
+describe('ApplicationRegistrationBillingService', () => {
   const isFeatureEnabled = jest.fn();
   const findOne = jest.fn();
 
-  const service = new ApplicationRegistrationBillingPriceService(
+  const service = new ApplicationRegistrationBillingService(
     { findOne } as unknown as Repository<ApplicationRegistrationEntity>,
     { isFeatureEnabled } as unknown as FeatureFlagService,
   );
