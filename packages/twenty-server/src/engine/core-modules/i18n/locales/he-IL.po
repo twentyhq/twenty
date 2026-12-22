@@ -9472,6 +9472,12 @@ msgstr "פונקציה לוגית עם אותו מזהה אוניברסלי כב
 msgid "Look at the data I imported and suggest the objects, fields and views I need to run my business. Ask me what I want to track before creating anything."
 msgstr "עיין בנתונים שייבאתי והצע את האובייקטים, השדות והתצוגות שאני צריך כדי לנהל את העסק שלי. שאל אותי מה אני רוצה לעקוב אחריו לפני יצירת דבר כלשהו."
 
+#. js-lingui-id: zCtQ8s
+#: src/engine/metadata-modules/timeline-activity-type/constants/standard-timeline-activity-type-definitions.constant.ts
+msgctxt "timelineActivityType.label"
+msgid "made or received a call"
+msgstr ""
+
 #. js-lingui-id: AgKpIa
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Mailbox connected"

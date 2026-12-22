@@ -311,6 +311,29 @@ export enum AiModelTier {
   smart = 'smart'
 }
 
+export type ApplicationBillingPrice = {
+  __typename?: 'ApplicationBillingPrice';
+  amountCents: Scalars['Int']['output'];
+  billingPeriod: ApplicationBillingPricePeriod;
+  currency: ApplicationBillingPriceCurrency;
+  label: Scalars['String']['output'];
+  per?: Maybe<ApplicationBillingPriceUnit>;
+  type: ApplicationBillingPriceType;
+  universalIdentifier: Scalars['String']['output'];
+};
+
+export enum ApplicationBillingPriceCurrency {
+  USD = 'USD'
+}
+
+export enum ApplicationBillingPricePeriod {
+  MONTHLY = 'MONTHLY'
+}
+
+export enum ApplicationBillingPriceType {
+  RECURRING = 'RECURRING'
+}
+
 export enum ApplicationBillingPriceUnit {
   CONNECTED_ACCOUNT = 'CONNECTED_ACCOUNT',
   WORKSPACE_MEMBER = 'WORKSPACE_MEMBER'
@@ -404,6 +427,7 @@ export type ApplicationMonitoringWorkspace = {
 export type ApplicationRegistration = {
   __typename?: 'ApplicationRegistration';
   author?: Maybe<Scalars['String']['output']>;
+  billingPrices: Array<ApplicationBillingPrice>;
   configurationIssues: Array<ApplicationRegistrationConfigurationIssue>;
   createdAt: Scalars['DateTime']['output'];
   galleryImagesUrls: Array<Scalars['String']['output']>;
@@ -624,6 +648,7 @@ export enum FeatureFlagKey {
   IS_AI_CHAT_INBOX_ENABLED = 'IS_AI_CHAT_INBOX_ENABLED',
   IS_AI_DATA_POLICY_ENABLED = 'IS_AI_DATA_POLICY_ENABLED',
   IS_ALL_VIEWS_ENABLED = 'IS_ALL_VIEWS_ENABLED',
+  IS_APPLICATION_REGISTRATION_PRICING_ENABLED = 'IS_APPLICATION_REGISTRATION_PRICING_ENABLED',
   IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS = 'IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS',
   IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED = 'IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED',
   IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED = 'IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED',

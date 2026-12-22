@@ -9472,6 +9472,12 @@ msgstr "Η λογική συνάρτηση με το ίδιο καθολικό �
 msgid "Look at the data I imported and suggest the objects, fields and views I need to run my business. Ask me what I want to track before creating anything."
 msgstr "Εξετάστε τα δεδομένα που εισήγαγα και προτείνετε τα αντικείμενα, τα πεδία και τις προβολές που χρειάζομαι για να διευθύνω την επιχείρησή μου. Ρωτήστε με τι θέλω να παρακολουθώ πριν δημιουργήσετε οτιδήποτε."
 
+#. js-lingui-id: zCtQ8s
+#: src/engine/metadata-modules/timeline-activity-type/constants/standard-timeline-activity-type-definitions.constant.ts
+msgctxt "timelineActivityType.label"
+msgid "made or received a call"
+msgstr ""
+
 #. js-lingui-id: AgKpIa
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Mailbox connected"

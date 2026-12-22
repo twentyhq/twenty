@@ -9472,6 +9472,12 @@ msgstr "Նույն ունիվերսալ նույնացուցիչով տրամա�
 msgid "Look at the data I imported and suggest the objects, fields and views I need to run my business. Ask me what I want to track before creating anything."
 msgstr "Դիտարկեք իմ ներմուծած տվյալները և առաջարկեք իմ բիզնեսը կառավարելու համար անհրաժեշտ օբյեկտները, դաշտերը և տեսքերը։ Նախքան որևէ բան ստեղծելը հարցրեք, թե ինչ եմ ուզում հետևել։"
 
+#. js-lingui-id: zCtQ8s
+#: src/engine/metadata-modules/timeline-activity-type/constants/standard-timeline-activity-type-definitions.constant.ts
+msgctxt "timelineActivityType.label"
+msgid "made or received a call"
+msgstr ""
+
 #. js-lingui-id: AgKpIa
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Mailbox connected"

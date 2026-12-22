@@ -19,4 +19,6 @@ export enum FeatureFlagKey {
   IS_MCP_APPS_ENABLED = 'IS_MCP_APPS_ENABLED',
   IS_METADATA_SHARING_ENABLED = 'IS_METADATA_SHARING_ENABLED',
   IS_ALL_VIEWS_ENABLED = 'IS_ALL_VIEWS_ENABLED',
+  // TODO(@martmull): turn on once installs and the marketplace read registration.billingPrices, then remove
+  IS_APPLICATION_REGISTRATION_PRICING_ENABLED = 'IS_APPLICATION_REGISTRATION_PRICING_ENABLED',
 }

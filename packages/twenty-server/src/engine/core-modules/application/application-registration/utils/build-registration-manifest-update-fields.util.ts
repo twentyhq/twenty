@@ -8,12 +8,20 @@ import { fromManifestApplicationToRegistrationFields } from 'src/engine/core-mod
 export const buildRegistrationManifestUpdateFields = ({
   manifestApplication,
   existingGalleryImages,
+  shouldKeepRegistrationBillingPrices,
 }: {
   manifestApplication: Partial<ApplicationManifest> | undefined;
   existingGalleryImages: ApplicationRegistrationGalleryImage[] | null;
+  shouldKeepRegistrationBillingPrices: boolean;
 }) => {
-  const registrationFields =
+  const { billingPrices, ...manifestFields } =
     fromManifestApplicationToRegistrationFields(manifestApplication);
+
+  // Once prices are edited on the registration, the manifest only seeds a registration that has none stored.
+  const registrationFields = {
+    ...manifestFields,
+    ...(shouldKeepRegistrationBillingPrices ? {} : { billingPrices }),
+  };
 
   const existingFileIdByPath = new Map(
     (existingGalleryImages ?? []).map(({ path, fileId }) => [path, fileId]),
