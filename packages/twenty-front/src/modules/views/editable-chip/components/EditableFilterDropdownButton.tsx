@@ -238,7 +238,7 @@ export const EditableFilterDropdownButton = ({
     if (isDefined(existingRecordFilterOnField)) {
       closeMenus();
       removeRecordFilter({ recordFilterId: recordFilter.id });
-      startRecordFilterInViewBar(fieldMetadataItem);
+      startRecordFilterInViewBar({ fieldMetadataItem });
       return;
     }
 

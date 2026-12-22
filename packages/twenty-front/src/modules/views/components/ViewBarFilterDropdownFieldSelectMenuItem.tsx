@@ -33,7 +33,9 @@ export const ViewBarFilterDropdownFieldSelectMenuItem = ({
   const handleClick = () => {
     resetSelectedItem();
     closeDropdown();
-    startRecordFilterInViewBar(fieldMetadataItemToSelect);
+    startRecordFilterInViewBar({
+      fieldMetadataItem: fieldMetadataItemToSelect,
+    });
   };
 
   return (

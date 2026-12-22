@@ -18,6 +18,11 @@ import { getEditableChipValueInputId } from '@/views/editable-chip/utils/getEdit
 import { isRecordFilterValueTypedInline } from '@/views/editable-chip/utils/isRecordFilterValueTypedInline';
 import { useSetEditableFilterChipDropdownStates } from '@/views/hooks/useSetEditableFilterChipDropdownStates';
 
+type FilteredFieldMetadataItems = {
+  fieldMetadataItem: FieldMetadataItem;
+  relationTargetFieldMetadataItem?: FieldMetadataItem;
+};
+
 export const useStartRecordFilterInViewBar = () => {
   const store = useStore();
   const currentRecordFiltersCallbackState = useAtomComponentStateCallbackState(
@@ -33,22 +38,25 @@ export const useStartRecordFilterInViewBar = () => {
   const { setEditableFilterChipDropdownStates } =
     useSetEditableFilterChipDropdownStates();
 
-  const createEmptyRecordFilter = (
-    fieldMetadataItem: FieldMetadataItem,
-    relationTargetFieldMetadataItem?: FieldMetadataItem,
-  ) =>
-    isDefined(relationTargetFieldMetadataItem)
-      ? createEmptyRelationTargetRecordFilter({
-          sourceFieldMetadataItem: fieldMetadataItem,
-          relationTargetFieldMetadataItem,
-        }).newRecordFilter
-      : createEmptyRecordFilterFromFieldMetadataItem(fieldMetadataItem)
-          .newRecordFilter;
+  const createEmptyRecordFilter = ({
+    fieldMetadataItem,
+    relationTargetFieldMetadataItem,
+  }: FilteredFieldMetadataItems) => {
+    if (!isDefined(relationTargetFieldMetadataItem)) {
+      return createEmptyRecordFilterFromFieldMetadataItem(fieldMetadataItem)
+        .newRecordFilter;
+    }
 
-  const startRecordFilterInViewBar = (
-    fieldMetadataItem: FieldMetadataItem,
-    relationTargetFieldMetadataItem?: FieldMetadataItem,
-  ) => {
+    return createEmptyRelationTargetRecordFilter({
+      sourceFieldMetadataItem: fieldMetadataItem,
+      relationTargetFieldMetadataItem,
+    }).newRecordFilter;
+  };
+
+  const startRecordFilterInViewBar = ({
+    fieldMetadataItem,
+    relationTargetFieldMetadataItem,
+  }: FilteredFieldMetadataItems) => {
     const existingRecordFilter = findNonAdvancedRecordFilterForColumn({
       recordFilters: store.get(currentRecordFiltersCallbackState),
       fieldMetadataItemId: fieldMetadataItem.id,
@@ -57,10 +65,10 @@ export const useStartRecordFilterInViewBar = () => {
 
     const recordFilter =
       existingRecordFilter ??
-      createEmptyRecordFilter(
+      createEmptyRecordFilter({
         fieldMetadataItem,
         relationTargetFieldMetadataItem,
-      );
+      });
 
     if (!isDefined(existingRecordFilter)) {
       upsertRecordFilter(recordFilter);

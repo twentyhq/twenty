@@ -30,10 +30,10 @@ export const useOpenRecordFilterChipFromTableHeader = () => {
       );
     }
 
-    startRecordFilterInViewBar(
-      correspondingFieldMetadataItem,
+    startRecordFilterInViewBar({
+      fieldMetadataItem: correspondingFieldMetadataItem,
       relationTargetFieldMetadataItem,
-    );
+    });
   };
 
   return { openRecordFilterChipFromTableHeader };

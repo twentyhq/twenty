@@ -86,7 +86,9 @@ const FilterBar = () => {
       {filterFields.map((field) => (
         <button
           key={field.id}
-          onClick={() => startRecordFilterInViewBar(field)}
+          onClick={() =>
+            startRecordFilterInViewBar({ fieldMetadataItem: field })
+          }
         >
           {`Add ${field.label}`}
         </button>

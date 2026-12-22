@@ -61,7 +61,7 @@ export const ViewBarDetailsAddFilterButton = () => {
 
   const handleFieldSelect = (fieldMetadataItem: FieldMetadataItem) => {
     closeFieldMenu();
-    startRecordFilterInViewBar(fieldMetadataItem);
+    startRecordFilterInViewBar({ fieldMetadataItem });
   };
 
   if (!isDropdownOpen) {
