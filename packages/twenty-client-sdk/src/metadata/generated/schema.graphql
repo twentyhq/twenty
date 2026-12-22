@@ -1183,6 +1183,7 @@ scalar BigInt
 type Billing {
   billingUrl: String
   isBillingEnabled: Boolean!
+  sellablePlanKeys: [BillingPlanKey!]!
   stripePublishableKey: String
   trialPeriods: [BillingTrialPeriod!]!
 }
