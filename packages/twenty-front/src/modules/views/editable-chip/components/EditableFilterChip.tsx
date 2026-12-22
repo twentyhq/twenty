@@ -3,6 +3,7 @@ import { useFieldMetadataItemByIdOrThrow } from '@/object-metadata/hooks/useFiel
 import { getCompositeSubFieldLabel } from '@/object-record/object-filter-dropdown/utils/getCompositeSubFieldLabel';
 import { isCompositeFieldType } from '@/object-record/object-filter-dropdown/utils/isCompositeFieldType';
 import { getDefaultSubFieldNameForCompositeFilterableFieldType } from '@/object-record/record-filter/utils/getDefaultSubFieldNameForCompositeFilterableFieldType';
+import { getRecordFilterOperands } from '@/object-record/record-filter/utils/getRecordFilterOperands';
 import { type RecordFilter } from '@/object-record/record-filter/types/RecordFilter';
 import { isValidSubFieldName } from '@/settings/data-model/utils/isValidSubFieldName';
 import { RecordFilterChip } from '@/object-record/record-filter/components/RecordFilterChip';
@@ -66,6 +67,12 @@ export const EditableFilterChip = ({
     recordFilter,
   });
 
+  const isOperandEditable =
+    getRecordFilterOperands({
+      filterType: recordFilter.type,
+      subFieldName: recordFilter.subFieldName,
+    }).length > 1;
+
   return (
     <RecordFilterChip
       fieldLabel={fieldNameLabel}
@@ -73,6 +80,7 @@ export const EditableFilterChip = ({
       operandLabel={operandLabel}
       valueLabel={valueLabel}
       Icon={FieldMetadataItemIcon}
+      isOperandEditable={isOperandEditable}
       onRemove={onRemove}
       onSegmentClick={onSegmentClick}
       openedSegment={openedSegment}

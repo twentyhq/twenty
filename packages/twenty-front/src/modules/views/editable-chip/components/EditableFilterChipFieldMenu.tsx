@@ -43,10 +43,13 @@ export const EditableFilterChipFieldMenu = ({
     );
   };
 
-  const renderFieldSection = (
-    label: string,
-    fieldMetadataItems: FieldMetadataItem[],
-  ) => (
+  const renderFieldSection = ({
+    label,
+    fieldMetadataItems,
+  }: {
+    label: string;
+    fieldMetadataItems: FieldMetadataItem[];
+  }) => (
     <Dropdown.Section label={label}>
       <Dropdown.SelectionGroup
         aria-label={label}
@@ -71,15 +74,15 @@ export const EditableFilterChipFieldMenu = ({
         onValueChange={setObjectFilterDropdownSearchInput}
       />
       {isNonEmptyArray(selectableVisibleFieldMetadataItems) &&
-        renderFieldSection(
-          t`Visible fields`,
-          selectableVisibleFieldMetadataItems,
-        )}
+        renderFieldSection({
+          label: t`Visible fields`,
+          fieldMetadataItems: selectableVisibleFieldMetadataItems,
+        })}
       {isNonEmptyArray(selectableHiddenFieldMetadataItems) &&
-        renderFieldSection(
-          t`Hidden fields`,
-          selectableHiddenFieldMetadataItems,
-        )}
+        renderFieldSection({
+          label: t`Hidden fields`,
+          fieldMetadataItems: selectableHiddenFieldMetadataItems,
+        })}
       {hasNoResults && <Dropdown.Empty>{t`No fields found`}</Dropdown.Empty>}
     </>
   );

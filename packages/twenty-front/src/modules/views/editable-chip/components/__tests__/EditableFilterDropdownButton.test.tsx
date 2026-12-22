@@ -41,11 +41,13 @@ const filterFields = ['stage', 'amount', 'name', 'closeDate'].map((fieldName) =>
   }),
 );
 
-const buildSavedFilter = (
-  fieldName: string,
-  subFieldName: RecordFilter['subFieldName'],
-  value: string,
-): RecordFilter => {
+const buildSavedFilter = ({
+  fieldName,
+  subFieldName,
+  value,
+}: Pick<RecordFilter, 'subFieldName' | 'value'> & {
+  fieldName: string;
+}): RecordFilter => {
   const { id, label, type } = getMockFieldMetadataItemOrThrow({
     objectMetadataItem: opportunity,
     fieldName,
@@ -64,13 +66,21 @@ const buildSavedFilter = (
 };
 
 const savedFilters = [
-  buildSavedFilter('createdBy', 'source', '["EMAIL"]'),
-  buildSavedFilter('amount', 'currencyCode', '["EUR"]'),
-  buildSavedFilter(
-    'createdBy',
-    'workspaceMemberId',
-    '{"isCurrentWorkspaceMemberSelected":true,"selectedRecordIds":[]}',
-  ),
+  buildSavedFilter({
+    fieldName: 'createdBy',
+    subFieldName: 'source',
+    value: '["EMAIL"]',
+  }),
+  buildSavedFilter({
+    fieldName: 'amount',
+    subFieldName: 'currencyCode',
+    value: '["EUR"]',
+  }),
+  buildSavedFilter({
+    fieldName: 'createdBy',
+    subFieldName: 'workspaceMemberId',
+    value: '{"isCurrentWorkspaceMemberSelected":true,"selectedRecordIds":[]}',
+  }),
 ];
 
 const FilterBar = () => {

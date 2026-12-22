@@ -75,6 +75,23 @@ describe('useGetRecordFilterDisplayValue', () => {
   });
 
   it.each([
+    { value: 'true', expected: 'True' },
+    { value: 'false', expected: 'False' },
+  ])('displays $expected for a saved yes/no filter', ({ value, expected }) => {
+    expect(
+      renderGetRecordFilterDisplayValue()({
+        id: 'boolean-filter',
+        fieldMetadataId: 'boolean-field',
+        value,
+        displayValue: value,
+        type: 'BOOLEAN',
+        operand: ViewFilterOperand.IS,
+        label: 'Good with kids',
+      }),
+    ).toBe(expected);
+  });
+
+  it.each([
     { countries: ['France', 'Spain'], expected: 'France, Spain' },
     {
       countries: ['France', 'Spain', 'Italy', 'Peru', 'Chile', 'Japan'],

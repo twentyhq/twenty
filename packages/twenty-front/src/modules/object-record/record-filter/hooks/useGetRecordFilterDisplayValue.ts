@@ -258,6 +258,14 @@ export const useGetRecordFilterDisplayValue = () => {
       }
     }
 
+    if (filterType === 'BOOLEAN' && filterValue === 'true') {
+      return t`True`;
+    }
+
+    if (filterType === 'BOOLEAN' && filterValue === 'false') {
+      return t`False`;
+    }
+
     if (!operandIsEmptiness && !recordFilterIsEmpty) {
       return `${recordFilter.displayValue}`;
     }
