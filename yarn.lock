@@ -10164,18 +10164,18 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@nestjs/config@npm:^12.0.1":
-  version: 12.0.1
-  resolution: "@nestjs/config@npm:12.0.1"
+"@nestjs/config@npm:^12.1.1":
+  version: 12.1.1
+  resolution: "@nestjs/config@npm:12.1.1"
   dependencies:
     "@standard-schema/spec": "npm:1.1.0"
     dotenv: "npm:18.0.3"
     dotenv-expand: "npm:13.0.0"
-    es-toolkit: "npm:1.52.0"
+    es-toolkit: "npm:1.53.1"
   peerDependencies:
     "@nestjs/common": ^11.0.0 || ^12.0.0
     rxjs: ^7.1.0
-  checksum: 10c0/47856f42f26ece433ba504c2a140987dab0416dcf4c77bd9d4928170db46efb683a6b5426ee28826a82e11953e7071b53a3d92c1ce1b87fb7cf62c687dc22ba7
+  checksum: 10c0/c6931abf2f1729f8ac752ba1879002265cb9b073479b46c6c675f31ef4e00c31abe85010f5cc697fe9e3b8b3ad41b3519ccffd11e8acd78f1cb570ac624fd71f
   languageName: node
   linkType: hard
 
@@ -26141,9 +26141,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"es-toolkit@npm:1.52.0":
-  version: 1.52.0
-  resolution: "es-toolkit@npm:1.52.0"
+"es-toolkit@npm:1.53.1":
+  version: 1.53.1
+  resolution: "es-toolkit@npm:1.53.1"
   dependenciesMeta:
     "@trivago/prettier-plugin-sort-imports@4.3.0":
       unplugged: true
@@ -26151,7 +26151,7 @@ __metadata:
       unplugged: true
     vitepress-plugin-sandpack@1.1.4:
       unplugged: true
-  checksum: 10c0/465988c0a6b84b6d1d171287cbbe40c3247a1f94acea210ae14bc66b7d90c93e6839bd6937cbaf2a1d206669f3179eb26141a89d9125969a4b8e58cb7d86a2ca
+  checksum: 10c0/d91b1585acbc7768adbf8767b6c554c4112658fda9ccd5d244db5a853e9ee336dd1269422bc21ff63ec798d39c343b4dde5968c2a05c153163c5b91c2de5abcd
   languageName: node
   linkType: hard
 
@@ -26166,16 +26166,12 @@ __metadata:
   linkType: hard
 
 "es-toolkit@npm:^1.39.3":
-  version: 1.50.0
-  resolution: "es-toolkit@npm:1.50.0"
+  version: 1.54.0
+  resolution: "es-toolkit@npm:1.54.0"
   dependenciesMeta:
-    "@trivago/prettier-plugin-sort-imports@4.3.0":
-      unplugged: true
-    prettier-plugin-sort-re-exports@0.0.1:
-      unplugged: true
     vitepress-plugin-sandpack@1.1.4:
       unplugged: true
-  checksum: 10c0/80e3a212d337df6f20ed0330d1b62dda25f3ef6d4c83a33f13d521ccbf5b4ad1ac3e7e638572abd6080627f522707de76a5c9360350b713e5392739083ee1f24
+  checksum: 10c0/9f286c21f58f74a1085dfe404999a3faa0795bfd21ccd8676131326e4b51d65831b652015f2a4a5e61154eab4a86b84e2d2a384167d68e869d21345044ee800b
   languageName: node
   linkType: hard
 
@@ -43382,7 +43378,7 @@ __metadata:
     "@nestjs/cache-manager": "npm:^12.0.1"
     "@nestjs/cli": "npm:^12.0.15"
     "@nestjs/common": "npm:12.3.0"
-    "@nestjs/config": "npm:^12.0.1"
+    "@nestjs/config": "npm:^12.1.1"
     "@nestjs/core": "npm:^12.3.0"
     "@nestjs/event-emitter": "npm:12.0.1"
     "@nestjs/graphql": "patch:@nestjs/graphql@npm%3A14.2.2#~/.yarn/patches/@nestjs-graphql-npm-14.2.2-2da5d9532f.patch"
