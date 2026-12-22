@@ -135,7 +135,7 @@ import { type AccessPolicy } from 'src/engine/guards/types/access-policy.type';
 const WORKSPACE_CREATION_ACCESS_POLICY: AccessPolicy = {
   authPrincipals: {
     userSession: {
-      standard: true,
+      standard: false,
       impersonated: false,
       playground: false,
       workspaceAgnostic: true,

@@ -1,4 +1,8 @@
+import { randomUUID } from 'crypto';
+
 import { checkWorkspaceSubdomainAvailabilityQueryFactory } from 'test/integration/graphql/utils/check-workspace-subdomain-availability-query-factory.util';
+import { deleteUser } from 'test/integration/graphql/utils/delete-user.util';
+import { signUp } from 'test/integration/graphql/utils/sign-up.util';
 import { updateWorkspace } from 'test/integration/graphql/utils/update-workspace.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { updateConfigVariable } from 'test/integration/twenty-config/utils/update-config-variable.util';
@@ -6,7 +10,20 @@ import { updateConfigVariable } from 'test/integration/twenty-config/utils/updat
 import { ErrorCode } from 'src/engine/core-modules/graphql/utils/graphql-errors.util';
 
 describe('Additional reserved subdomains', () => {
+  let workspaceAgnosticToken: string;
+
   beforeAll(async () => {
+    const { data } = await signUp({
+      input: {
+        email: `reserved-subdomains-${randomUUID()}@example.com`,
+        password: 'Applecar2025!',
+      },
+      expectToFail: false,
+    });
+
+    workspaceAgnosticToken =
+      data.signUp.tokens.accessOrWorkspaceAgnosticToken.token;
+
     await updateConfigVariable({
       input: {
         key: 'ADDITIONAL_RESERVED_SUBDOMAINS',
@@ -19,6 +36,11 @@ describe('Additional reserved subdomains', () => {
     await updateConfigVariable({
       input: { key: 'ADDITIONAL_RESERVED_SUBDOMAINS', value: [] },
     });
+
+    await deleteUser({
+      accessToken: workspaceAgnosticToken,
+      expectToFail: false,
+    });
   });
 
   it.each(['dedicated-instance', 'mixed-case-instance'])(
@@ -26,6 +48,7 @@ describe('Additional reserved subdomains', () => {
     async (subdomain) => {
       const response = await makeMetadataApiRequest(
         checkWorkspaceSubdomainAvailabilityQueryFactory({ subdomain }),
+        workspaceAgnosticToken,
       );
 
       expect(response.body.errors).toBeUndefined();
@@ -45,6 +68,7 @@ describe('Additional reserved subdomains', () => {
       checkWorkspaceSubdomainAvailabilityQueryFactory({
         subdomain: 'shared-instance',
       }),
+      workspaceAgnosticToken,
     );
 
     expect(response.body.errors).toBeUndefined();
