@@ -6,6 +6,7 @@ import {
 
 import { type FlatObjectMetadataValidationError } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata-validation-error.type';
 import { type ObjectMetadataMinimalInformation } from 'src/engine/metadata-modules/flat-object-metadata/types/object-metadata-minimal-information.type';
+import { isObjectNameSingularCollidingWithCompositeFieldType } from 'src/engine/metadata-modules/flat-object-metadata/validators/utils/is-object-name-singular-colliding-with-composite-field-type.util';
 import { ObjectMetadataExceptionCode } from 'src/engine/metadata-modules/object-metadata/object-metadata.exception';
 import { IDENTIFIER_MIN_CHAR_LENGTH } from 'src/engine/metadata-modules/utils/constants/identifier-min-char-length.constants';
 import { type UniversalFlatObjectMetadata } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-object-metadata.type';
@@ -71,6 +72,15 @@ export const validateFlatObjectMetadataNames = ({
         value: name,
       });
     }
+  }
+
+  if (isObjectNameSingularCollidingWithCompositeFieldType(nameSingular)) {
+    errors.push({
+      code: ObjectMetadataExceptionCode.INVALID_OBJECT_INPUT,
+      message: `This name is used by a field type. Use a different name.`,
+      userFriendlyMessage: msg`This name is used by a field type. Use a different name.`,
+      value: nameSingular,
+    });
   }
 
   const namesAreIdentical =
