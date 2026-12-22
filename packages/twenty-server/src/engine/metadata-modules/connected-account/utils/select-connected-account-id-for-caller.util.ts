@@ -9,7 +9,7 @@ export const selectConnectedAccountIdForCaller = ({
     ConnectedAccountEntity,
     'id' | 'scope' | 'userWorkspaceId'
   >[];
-  userWorkspaceId: string;
+  userWorkspaceId: string | undefined;
 }): string | undefined => {
   const ownAccount = connectedAccounts.find(
     (connectedAccount) => connectedAccount.userWorkspaceId === userWorkspaceId,

@@ -10,7 +10,10 @@ import { type Repository } from 'typeorm';
 import { z } from 'zod';
 
 import { CalendarChannelEntity } from 'src/engine/metadata-modules/calendar-channel/entities/calendar-channel.entity';
+import { ConnectedAccountMetadataService } from 'src/engine/metadata-modules/connected-account/connected-account-metadata.service';
+import { ConnectedAccountException } from 'src/engine/metadata-modules/connected-account/connected-account.exception';
 import { ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
+import { selectConnectedAccountIdForCaller } from 'src/engine/metadata-modules/connected-account/utils/select-connected-account-id-for-caller.util';
 import { getMissingCreateEventScopes } from 'src/modules/calendar/calendar-event-creation-manager/utils/get-missing-create-event-scopes.util';
 import { isCalendarCreationSupportedProvider } from 'src/modules/calendar/calendar-event-creation-manager/utils/is-calendar-creation-supported-provider.util';
 import { isValidTimeZone } from 'src/modules/calendar/calendar-event-creation-manager/utils/is-valid-time-zone.util';
@@ -33,6 +36,12 @@ type ResolvedCalendarAccount =
     }
   | { error: MessageDescriptor };
 
+type ComposeCalendarEventArgs = {
+  parameters: ComposeCalendarEventParams;
+  workspaceId: string;
+  userWorkspaceId: string | undefined;
+};
+
 @Injectable()
 export class CalendarEventComposerService {
   private readonly emailSchema = z.string().trim().pipe(z.email());
@@ -42,22 +51,46 @@ export class CalendarEventComposerService {
     private readonly connectedAccountRepository: Repository<ConnectedAccountEntity>,
     @InjectRepository(CalendarChannelEntity)
     private readonly calendarChannelRepository: Repository<CalendarChannelEntity>,
+    private readonly connectedAccountMetadataService: ConnectedAccountMetadataService,
   ) {}
 
   async composeCalendarEvent(
-    params: ComposeCalendarEventParams,
-    workspaceId: string,
+    args: ComposeCalendarEventArgs,
   ): Promise<CalendarEventComposerResult> {
-    const normalizedInput = this.normalizeAndValidateInput(params);
+    return this.compose({ ...args, isWorkflowStep: false });
+  }
+
+  // Workflow executor only: a step creates the event on the account picked in it, whoever runs the workflow
+  async composeCalendarEventForWorkflowStep(
+    args: Omit<ComposeCalendarEventArgs, 'userWorkspaceId'>,
+  ): Promise<CalendarEventComposerResult> {
+    return this.compose({
+      ...args,
+      userWorkspaceId: undefined,
+      isWorkflowStep: true,
+    });
+  }
+
+  private async compose({
+    parameters,
+    workspaceId,
+    userWorkspaceId,
+    isWorkflowStep,
+  }: ComposeCalendarEventArgs & {
+    isWorkflowStep: boolean;
+  }): Promise<CalendarEventComposerResult> {
+    const normalizedInput = this.normalizeAndValidateInput(parameters);
 
     if ('error' in normalizedInput) {
       return { success: false, error: normalizedInput.error };
     }
 
-    const resolution = await this.resolveCalendarAccount(
-      params.connectedAccountId,
+    const resolution = await this.resolveCalendarAccount({
+      connectedAccountId: parameters.connectedAccountId,
       workspaceId,
-    );
+      userWorkspaceId,
+      isWorkflowStep,
+    });
 
     if ('error' in resolution) {
       return { success: false, error: resolution.error };
@@ -212,10 +245,17 @@ export class CalendarEventComposerService {
       .filter((email) => email.length > 0);
   }
 
-  private async resolveCalendarAccount(
-    connectedAccountId: string | undefined,
-    workspaceId: string,
-  ): Promise<ResolvedCalendarAccount> {
+  private async resolveCalendarAccount({
+    connectedAccountId,
+    workspaceId,
+    userWorkspaceId,
+    isWorkflowStep,
+  }: {
+    connectedAccountId: string | undefined;
+    workspaceId: string;
+    userWorkspaceId: string | undefined;
+    isWorkflowStep: boolean;
+  }): Promise<ResolvedCalendarAccount> {
     // A blank id (the workflow node's default) falls back to the default account.
     if (isNonEmptyString(connectedAccountId)) {
       if (!isValidUuid(connectedAccountId)) {
@@ -224,14 +264,21 @@ export class CalendarEventComposerService {
         };
       }
 
-      const connectedAccount = await this.connectedAccountRepository.findOne({
-        where: { id: connectedAccountId, workspaceId },
+      const connectedAccount = await this.findNamedConnectedAccount({
+        connectedAccountId,
+        workspaceId,
+        userWorkspaceId,
+        isWorkflowStep,
       });
 
       if (!isDefined(connectedAccount)) {
         return {
           error: msg`No connected account found for id "${connectedAccountId}"`,
         };
+      }
+
+      if ('error' in connectedAccount) {
+        return connectedAccount;
       }
 
       if (!isCalendarCreationSupportedProvider(connectedAccount.provider)) {
@@ -254,30 +301,98 @@ export class CalendarEventComposerService {
       return { connectedAccount, calendarChannel };
     }
 
-    return this.resolveDefaultCalendarAccount(workspaceId);
+    return this.resolveDefaultCalendarAccount({
+      workspaceId,
+      userWorkspaceId,
+      isWorkflowStep,
+    });
+  }
+
+  private async findNamedConnectedAccount({
+    connectedAccountId,
+    workspaceId,
+    userWorkspaceId,
+    isWorkflowStep,
+  }: {
+    connectedAccountId: string;
+    workspaceId: string;
+    userWorkspaceId: string | undefined;
+    isWorkflowStep: boolean;
+  }): Promise<ConnectedAccountEntity | { error: MessageDescriptor } | null> {
+    if (isWorkflowStep) {
+      return this.connectedAccountRepository.findOne({
+        where: { id: connectedAccountId, workspaceId },
+      });
+    }
+
+    try {
+      return await this.connectedAccountMetadataService.verifyUsableByCaller({
+        id: connectedAccountId,
+        userWorkspaceId,
+        workspaceId,
+      });
+    } catch (error) {
+      if (error instanceof ConnectedAccountException) {
+        return { error: error.userFriendlyMessage };
+      }
+
+      throw error;
+    }
   }
 
   // Only sync-enabled channels are eligible: a created event is reconciled by the
   // provider sync, which skips channels whose sync is disabled.
-  private async resolveDefaultCalendarAccount(
-    workspaceId: string,
-  ): Promise<ResolvedCalendarAccount> {
+  private async resolveDefaultCalendarAccount({
+    workspaceId,
+    userWorkspaceId,
+    isWorkflowStep,
+  }: {
+    workspaceId: string;
+    userWorkspaceId: string | undefined;
+    isWorkflowStep: boolean;
+  }): Promise<ResolvedCalendarAccount> {
     const calendarChannels = await this.calendarChannelRepository.find({
       where: { workspaceId, isSyncEnabled: true },
       relations: { connectedAccount: true },
       order: { createdAt: 'ASC' },
     });
 
-    const calendarChannel = calendarChannels.find(
+    const eligibleCalendarChannels = calendarChannels.filter(
       (channel) =>
         isDefined(channel.connectedAccount) &&
         !isDefined(channel.connectedAccount.archivedAt) &&
         isCalendarCreationSupportedProvider(channel.connectedAccount.provider),
     );
 
+    if (isWorkflowStep) {
+      const [calendarChannel] = eligibleCalendarChannels;
+
+      if (!isDefined(calendarChannel)) {
+        return {
+          error: msg`No Google, Microsoft or CalDAV account with calendar sync is connected in this workspace`,
+        };
+      }
+
+      return {
+        connectedAccount: calendarChannel.connectedAccount,
+        calendarChannel,
+      };
+    }
+
+    const callerConnectedAccountId = selectConnectedAccountIdForCaller({
+      connectedAccounts: eligibleCalendarChannels.map(
+        (channel) => channel.connectedAccount,
+      ),
+      userWorkspaceId,
+    });
+
+    const calendarChannel = eligibleCalendarChannels.find(
+      (channel) => channel.connectedAccount.id === callerConnectedAccountId,
+    );
+
     if (!isDefined(calendarChannel)) {
       return {
-        error: msg`No Google, Microsoft or CalDAV account with calendar sync is connected in this workspace`,
+        error: msg`No Google, Microsoft or CalDAV account with calendar sync is available to you in this workspace`,
       };
     }
 
