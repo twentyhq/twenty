@@ -154,8 +154,8 @@ const PRO_FEATURES_SELF_HOST: PlanFeature[] = [
 ];
 
 const PERMISSIONS: PlanFeature = {
-  title: msg`Permissions`,
-  description: msg`Control what each team member can see and do`,
+  title: msg`Full permissions`,
+  description: msg`Control who can see and edit each record`,
   visual: { kind: 'icon', icon: IconLock },
 };
 
