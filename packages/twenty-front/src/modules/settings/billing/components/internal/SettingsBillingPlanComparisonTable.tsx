@@ -19,6 +19,7 @@ import { Button } from 'twenty-ui/primitives/input';
 import { Tag } from 'twenty-ui/primitives/data-display';
 import { Tooltip } from 'twenty-ui/primitives/surfaces';
 import { MOBILE_VIEWPORT, themeCssVariables } from 'twenty-ui/theme';
+import { useIsMobile } from 'twenty-ui/utilities';
 import { SubscriptionInterval } from '~/generated-metadata/graphql';
 
 type SettingsBillingPlanComparisonTableProps = {
@@ -34,7 +35,7 @@ type ComparisonGridLayout = { isCompact: boolean; planCount: number };
 
 const STICKY_HEADER_TOP_OFFSET = themeCssVariables.spacing[6];
 
-const COMPACT_LAYOUT_MIN_ON_SALE_PLAN_COUNT = 3;
+const COMPACT_LAYOUT_MIN_PLAN_COUNT = 3;
 
 const getComparisonGridColumns = (columnCount: number) =>
   `repeat(${columnCount}, minmax(0, 1fr))`;
@@ -240,10 +241,9 @@ export const SettingsBillingPlanComparisonTable = ({
   const formatAnimatedPrice = (value: number) =>
     formatNumber(Math.max(0, value));
 
-  const onSalePlanCount = comparedPlans.filter(
-    ({ isLegacy }) => !isLegacy,
-  ).length;
-  const isCompact = onSalePlanCount >= COMPACT_LAYOUT_MIN_ON_SALE_PLAN_COUNT;
+  const isMobile = useIsMobile();
+  const isCompact = comparedPlans.length >= COMPACT_LAYOUT_MIN_PLAN_COUNT;
+  const hasActionIcons = !isCompact || isMobile;
 
   const getPlanTitle = ({
     isLegacy,
@@ -321,7 +321,7 @@ export const SettingsBillingPlanComparisonTable = ({
                   <StyledActionSlot isCompact={isCompact}>
                     <Button
                       startIcon={
-                        isDefined(action.Icon) && !isCompact ? (
+                        isDefined(action.Icon) && hasActionIcons ? (
                           <action.Icon />
                         ) : undefined
                       }

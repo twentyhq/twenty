@@ -274,3 +274,16 @@ export const MobileBillingPeriod: Story = {
   },
   globals: { viewport: { value: 'mobile1' } },
 };
+
+export const MobileThreePlansOnSale: Story = {
+  parameters: { container: { width: 320 } },
+  args: ThreePlansOnSale.args,
+  play: async ({ canvasElement }) => {
+    const upgradeButton = within(canvasElement).getByRole('button', {
+      name: 'Upgrade',
+    });
+
+    await expect(upgradeButton.querySelector('svg')).toBeVisible();
+  },
+  globals: { viewport: { value: 'mobile1' } },
+};
