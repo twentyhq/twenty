@@ -1,9 +1,10 @@
 import { styled } from '@linaria/react';
 import { isNonEmptyString } from '@sniptt/guards';
-import { useContext } from 'react';
+import { type KeyboardEvent, useContext } from 'react';
 import { StandardObjectNameSingular } from 'twenty-shared/types';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { useIcons } from 'twenty-ui/icon/provider';
+import { OverflowingTextWithTooltip } from 'twenty-ui/primitives/typography';
 import { type ThemeColor, themeCssVariables, useTheme } from 'twenty-ui/theme';
 
 import { CalendarEventParticipantsAvatarGroup } from '@/activities/calendar/components/CalendarEventParticipantsAvatarGroup';
@@ -21,6 +22,11 @@ const StyledEventCardCallContainer = styled.div`
   display: flex;
   gap: ${themeCssVariables.spacing[2]};
   width: 100%;
+
+  &:focus-visible {
+    outline: 2px solid ${themeCssVariables.accent.accent9};
+    outline-offset: -2px;
+  }
 `;
 
 const StyledCallIcon = styled.div<{ statusColor: ThemeColor }>`
@@ -56,9 +62,6 @@ const StyledCallKind = styled.div`
 
 const StyledCallDetails = styled.div`
   color: ${themeCssVariables.font.color.tertiary};
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 `;
 
 type EventCardCallContentProps = {
@@ -99,14 +102,27 @@ export const EventCardCallContent = ({
     .filter(isNonEmptyString)
     .join(' · ');
 
+  const handleOpen = () =>
+    openRecordInSidePanel({
+      recordId: call.id,
+      objectNameSingular: StandardObjectNameSingular.Call,
+    });
+
+  const handleKeyDown = (keyboardEvent: KeyboardEvent<HTMLDivElement>) => {
+    if (keyboardEvent.key === 'Enter' || keyboardEvent.key === ' ') {
+      keyboardEvent.preventDefault();
+      if (!keyboardEvent.repeat) {
+        handleOpen();
+      }
+    }
+  };
+
   return (
     <StyledEventCardCallContainer
-      onClick={() =>
-        openRecordInSidePanel({
-          recordId: call.id,
-          objectNameSingular: StandardObjectNameSingular.Call,
-        })
-      }
+      role="button"
+      tabIndex={0}
+      onClick={handleOpen}
+      onKeyDown={handleKeyDown}
     >
       <StyledCallIcon statusColor={statusColor}>
         <CallKindIcon size={theme.icon.size.md} />
@@ -121,7 +137,9 @@ export const EventCardCallContent = ({
           )}
         </StyledCallTop>
         {isNonEmptyString(details) && (
-          <StyledCallDetails>{details}</StyledCallDetails>
+          <StyledCallDetails>
+            <OverflowingTextWithTooltip text={details} />
+          </StyledCallDetails>
         )}
       </StyledCallContent>
     </StyledEventCardCallContainer>

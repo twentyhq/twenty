@@ -1,5 +1,5 @@
 import { type Meta, type StoryObj } from '@storybook/react-vite';
-import { expect, within } from 'storybook/test';
+import { expect, userEvent, within } from 'storybook/test';
 import { ComponentDecorator } from 'twenty-ui/testing';
 
 import { EventCardCallContent } from '@/activities/timeline-activities/rows/call/components/EventCardCallContent';
@@ -62,6 +62,11 @@ export const Incoming: Story = {
     await canvas.findByText('Incoming call');
     await canvas.findByText(/\+15551234567/);
     expect(canvas.queryByText(/\+15550001111/)).toBeNull();
+
+    await userEvent.tab();
+    expect(
+      canvas.getByRole('button', { name: /incoming call/i }),
+    ).toHaveFocus();
   },
 };
 
