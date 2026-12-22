@@ -75,6 +75,7 @@ export class WorkflowVersionValidationWorkspaceService {
         )),
         application: null,
       },
+      shouldValidateVariableReferences: false,
     });
 
     const blockingIssues = issues.filter(isWorkflowValidationIssueBlockingSave);

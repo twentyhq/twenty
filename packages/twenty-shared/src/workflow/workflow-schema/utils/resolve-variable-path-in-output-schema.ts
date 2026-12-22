@@ -1,4 +1,6 @@
 import { isDefined, isPlainObject } from '@/utils';
+import { OUTPUT_SCHEMA_MAX_COLLECTED_PATHS } from '@/workflow/constants/OutputSchemaMaxCollectedPaths';
+import { VARIABLE_PATH_MAX_LENGTH } from '@/workflow/constants/VariablePathMaxLength';
 import { isBoolean, isString } from 'class-validator';
 
 export type ResolvedVariable = {
@@ -182,14 +184,29 @@ export const resolveVariablePathInOutputSchema = ({
 }: {
   schema: unknown;
   propertyPath: string[];
-}): ResolvedVariable => resolveInSchema(schema, propertyPath);
+}): ResolvedVariable =>
+  propertyPath.join('.').length > VARIABLE_PATH_MAX_LENGTH
+    ? NOT_FOUND
+    : resolveInSchema(schema, propertyPath);
 
-const collectFromFieldsMap = (fields: Record<string, unknown>): string[] => {
-  const paths: string[] = [];
-
+const collectFromFieldsMap = (
+  fields: Record<string, unknown>,
+  prefix = '',
+  paths: string[] = [],
+): string[] => {
   for (const [key, field] of Object.entries(fields)) {
+    if (paths.length >= OUTPUT_SCHEMA_MAX_COLLECTED_PATHS) {
+      break;
+    }
+
+    const path = `${prefix}${key}`;
+
+    if (path.length > VARIABLE_PATH_MAX_LENGTH) {
+      continue;
+    }
+
     if (isSchemaField(field)) {
-      paths.push(key);
+      paths.push(path);
 
       if (field.isLeaf) {
         continue;
@@ -198,21 +215,15 @@ const collectFromFieldsMap = (fields: Record<string, unknown>): string[] => {
       const value = field.value;
 
       if (isRecordOutputSchema(value)) {
-        for (const sub of collectFromFieldsMap(value.fields)) {
-          paths.push(`${key}.${sub}`);
-        }
+        collectFromFieldsMap(value.fields, `${path}.`, paths);
       } else if (isPlainObject(value)) {
-        for (const sub of collectFromFieldsMap(value)) {
-          paths.push(`${key}.${sub}`);
-        }
+        collectFromFieldsMap(value, `${path}.`, paths);
       }
     } else if (isDefined(field)) {
-      paths.push(key);
+      paths.push(path);
 
       if (isPlainObject(field)) {
-        for (const sub of collectFromFieldsMap(field)) {
-          paths.push(`${key}.${sub}`);
-        }
+        collectFromFieldsMap(field, `${path}.`, paths);
       }
     }
   }

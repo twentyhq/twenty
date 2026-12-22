@@ -21,7 +21,11 @@ export const findSimilarToolNames = (
   candidateToolNames
     .map((candidate) => ({
       candidate,
-      distance: getEditDistance(toolName, candidate),
+      distance: getEditDistance(
+        toolName,
+        candidate,
+        Math.ceil(candidate.length / 2),
+      ),
       prefixLength: getCommonPrefixLength(toolName, candidate),
     }))
     .filter(

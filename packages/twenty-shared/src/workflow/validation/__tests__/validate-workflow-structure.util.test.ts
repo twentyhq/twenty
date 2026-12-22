@@ -1,6 +1,7 @@
 import { StepLogicalOperator } from '@/types/StepFilters';
 import { WorkflowActionType } from '@/workflow/types/WorkflowActionType';
 import { isWorkflowValidationIssueBlockingActivation } from '@/workflow/validation/utils/is-workflow-validation-issue-blocking-activation.util';
+import { isWorkflowValidationIssueBlockingSave } from '@/workflow/validation/utils/is-workflow-validation-issue-blocking-save.util';
 import {
   type ValidatableWorkflow,
   type ValidatableWorkflowStep,
@@ -266,5 +267,67 @@ describe('validateWorkflowStructure', () => {
         }),
       ]);
     });
+  });
+
+  it('should leave out only issues that never block a save when variable references are not validated', () => {
+    const workflow = buildManualWorkflow([
+      {
+        id: FILTER_ID,
+        name: 'Filter',
+        type: WorkflowActionType.FILTER,
+        nextStepIds: [HTTP_ID],
+        settings: {
+          input: {
+            values: [
+              '{{.}}',
+              '{{unknown.name}}',
+              `{{${HTTP_ID}.name}}`,
+              `{{${FILTER_ID}.naem}}`,
+            ],
+            stepFilters: [
+              { stepOutputKey: 'name' },
+              {
+                stepOutputKey: '{{trigger.amount}}',
+                compositeFieldSubFieldName: 'amountMicros',
+              },
+              {
+                type: 'TEXT',
+                operand: 'IS_AFTER',
+                stepOutputKey: '{{trigger.name}}',
+              },
+            ],
+          },
+          outputSchema: {
+            name: { isLeaf: true, type: 'string', label: 'name', value: '' },
+          },
+        },
+      },
+      buildStep({ id: HTTP_ID, name: 'Next' }),
+    ]);
+    const { errors, warnings } = validateWorkflowStructure(workflow);
+    const resultWithoutVariables = validateWorkflowStructure(workflow, {
+      shouldValidateVariableReferences: false,
+    });
+    const leftOutIssues = errors.filter(
+      (issue) =>
+        !resultWithoutVariables.errors.some(({ code }) => code === issue.code),
+    );
+
+    expect(leftOutIssues.map((issue) => issue.code).sort()).toEqual([
+      'STEP_FILTER_NOT_A_VARIABLE',
+      'STEP_FILTER_OPERAND_NOT_SUPPORTED',
+      'STEP_FILTER_SUB_FIELD_NOT_IN_VARIABLE',
+      'VARIABLE_INVALID_PATH',
+      'VARIABLE_NOT_UPSTREAM',
+      'VARIABLE_PATH_NOT_FOUND',
+      'VARIABLE_UNKNOWN_STEP',
+    ]);
+    expect(leftOutIssues.filter(isWorkflowValidationIssueBlockingSave)).toEqual(
+      [],
+    );
+    expect(errors).toHaveLength(
+      resultWithoutVariables.errors.length + leftOutIssues.length,
+    );
+    expect(resultWithoutVariables.warnings).toEqual(warnings);
   });
 });

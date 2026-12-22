@@ -26,4 +26,13 @@ describe('getEditDistance', () => {
     expect(getEditDistance('name', '')).toBe(4);
     expect(getEditDistance('', '')).toBe(0);
   });
+
+  it('should return Infinity when the lengths alone exceed the maximum distance', () => {
+    expect(getEditDistance('name', 'names and more', 3)).toBe(Infinity);
+    expect(getEditDistance('names and more', 'name', 3)).toBe(Infinity);
+  });
+
+  it('should return the distance when the lengths allow the maximum distance', () => {
+    expect(getEditDistance('kitten', 'sitting', 3)).toBe(3);
+  });
 });

@@ -26,6 +26,9 @@ const buildResult = (
 
 export const validateWorkflowStructure = (
   workflow: ValidatableWorkflow,
+  {
+    shouldValidateVariableReferences = true,
+  }: { shouldValidateVariableReferences?: boolean } = {},
 ): WorkflowValidationResult => {
   const issues: WorkflowValidationIssue[] = [];
 
@@ -64,13 +67,16 @@ export const validateWorkflowStructure = (
   issues.push(...validateWorkflowGraph({ workflow, graph }));
   issues.push(...validateWorkflowExecutionPaths({ workflow, graph }));
   issues.push(...validateWorkflowStepParams(workflow));
-  issues.push(
-    ...validateWorkflowVariableReferences({
-      workflow,
-      graph,
-      stepsById,
-    }),
-  );
+
+  if (shouldValidateVariableReferences) {
+    issues.push(
+      ...validateWorkflowVariableReferences({
+        workflow,
+        graph,
+        stepsById,
+      }),
+    );
+  }
 
   return buildResult(issues);
 };

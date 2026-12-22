@@ -198,6 +198,8 @@ const getStepFilterIssues = ({
   ];
 };
 
+const MAX_ISSUES_WITH_SUGGESTED_PATHS = 100;
+
 export const validateWorkflowVariableReferences = ({
   workflow,
   graph,
@@ -209,6 +211,7 @@ export const validateWorkflowVariableReferences = ({
 }): WorkflowValidationIssue[] => {
   const issues: WorkflowValidationIssue[] = [];
   const stepIds = new Set(workflow.steps?.map((step) => step.id) ?? []);
+  let pathNotFoundIssueCount = 0;
 
   for (const step of getStepsReferencingVariables(workflow)) {
     const variablePrefix =
@@ -276,17 +279,20 @@ export const validateWorkflowVariableReferences = ({
         continue;
       }
 
-      issues.push(
-        ...validateVariablePathAgainstOutputSchema({
-          step,
-          variable,
-          pathSegments,
-          referencedStepId,
-          isTriggerReference,
-          trigger: workflow.trigger,
-          stepsById,
-        }),
-      );
+      const pathNotFoundIssues = validateVariablePathAgainstOutputSchema({
+        step,
+        variable,
+        pathSegments,
+        referencedStepId,
+        isTriggerReference,
+        trigger: workflow.trigger,
+        stepsById,
+        shouldSuggestPaths:
+          pathNotFoundIssueCount < MAX_ISSUES_WITH_SUGGESTED_PATHS,
+      });
+
+      pathNotFoundIssueCount += pathNotFoundIssues.length;
+      issues.push(...pathNotFoundIssues);
     }
   }
 
@@ -301,6 +307,7 @@ const validateVariablePathAgainstOutputSchema = ({
   isTriggerReference,
   trigger,
   stepsById,
+  shouldSuggestPaths,
 }: {
   step: ValidatableWorkflowStep;
   variable: string;
@@ -309,6 +316,7 @@ const validateVariablePathAgainstOutputSchema = ({
   isTriggerReference: boolean;
   trigger: ValidatableWorkflow['trigger'];
   stepsById: Map<string, ValidatableWorkflowStep>;
+  shouldSuggestPaths: boolean;
 }): WorkflowValidationIssue[] => {
   const propertyPath = pathSegments.slice(1);
 
@@ -336,6 +344,18 @@ const validateVariablePathAgainstOutputSchema = ({
   });
 
   if (!resolved.found || !canRunReadVariable(variable)) {
+    const issue: WorkflowValidationIssue = {
+      severity: 'error',
+      code: 'VARIABLE_PATH_NOT_FOUND',
+      message: `Step "${step.name ?? step.id}" references variable "{{${variable}}}" but the path "${propertyPath.join('.')}" was not found in the output of step "${referencedStepId}".`,
+      stepId: step.id,
+      path: variable,
+    };
+
+    if (!shouldSuggestPaths) {
+      return [issue];
+    }
+
     const suggestions = resolved.found
       ? [joinReadableVariablePath(pathSegments)]
       : getVariablePathSuggestions({
@@ -364,11 +384,7 @@ const validateVariablePathAgainstOutputSchema = ({
 
     return [
       {
-        severity: 'error',
-        code: 'VARIABLE_PATH_NOT_FOUND',
-        message: `Step "${step.name ?? step.id}" references variable "{{${variable}}}" but the path "${propertyPath.join('.')}" was not found in the output of step "${referencedStepId}".`,
-        stepId: step.id,
-        path: variable,
+        ...issue,
         ...(isDefined(hint) ? { hint } : {}),
         ...(isNonEmptyArray(suggestions) ? { suggestions } : {}),
         ...(isNonEmptyArray(availablePaths) ? { availablePaths } : {}),

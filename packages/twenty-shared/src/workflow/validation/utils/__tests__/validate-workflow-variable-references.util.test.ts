@@ -658,4 +658,69 @@ describe('validateWorkflowVariableReferences', () => {
       ]);
     });
   });
+
+  describe('large workflows', () => {
+    const selfReferencingWorkflow = (
+      paths: string[],
+      outputSchema: unknown,
+    ): ValidatableWorkflow => ({
+      trigger: { type: 'MANUAL', nextStepIds: ['s1'] },
+      steps: [
+        {
+          id: 's1',
+          type: 'HTTP_REQUEST',
+          settings: {
+            input: { values: paths.map((path) => `{{s1.${path}}}`) },
+            outputSchema,
+          },
+        },
+      ],
+    });
+
+    it('should flag every broken path but only suggest paths for the first ones', () => {
+      const issues = getIssues(
+        selfReferencingWorkflow(
+          Array.from({ length: 150 }, (_, index) => `naem${index % 10}`),
+          OUTPUT_SCHEMA,
+        ),
+      );
+
+      expect(issues).toHaveLength(150);
+      expect(
+        issues.every((issue) => issue.code === 'VARIABLE_PATH_NOT_FOUND'),
+      ).toBe(true);
+      expect(
+        issues.filter((issue) => isDefined(issue.availablePaths)),
+      ).toHaveLength(100);
+      expect(issues[0]?.suggestions).toEqual(['s1.name']);
+      expect(issues[149]?.hint).toBeUndefined();
+    });
+
+    it('should check long paths against a large schema quickly', () => {
+      const startedAt = performance.now();
+      const issues = getIssues(
+        selfReferencingWorkflow(
+          [
+            Array.from({ length: 100_000 }, () => 'a').join('.'),
+            'b'.repeat(100_000),
+          ],
+          {
+            fields: Object.fromEntries(
+              Array.from({ length: 20 }, (_, index) => [
+                `${index}${'c'.repeat(100_000)}`,
+                { isLeaf: true, type: 'TEXT', label: 'Field', value: '' },
+              ]),
+            ),
+            _outputSchemaType: 'RECORD',
+          },
+        ),
+      );
+
+      expect(issues.map((issue) => issue.code)).toEqual([
+        'VARIABLE_PATH_NOT_FOUND',
+        'VARIABLE_PATH_NOT_FOUND',
+      ]);
+      expect(performance.now() - startedAt).toBeLessThan(5_000);
+    });
+  });
 });
