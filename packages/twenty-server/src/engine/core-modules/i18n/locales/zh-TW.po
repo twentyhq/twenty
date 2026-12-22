@@ -9472,6 +9472,12 @@ msgstr "具有相同通用識別碼的邏輯函式已存在"
 msgid "Look at the data I imported and suggest the objects, fields and views I need to run my business. Ask me what I want to track before creating anything."
 msgstr "查看我匯入的資料，並建議我經營業務所需的物件、欄位和檢視。在建立任何內容之前，先詢問我想追蹤什麼。"
 
+#. js-lingui-id: zCtQ8s
+#: src/engine/metadata-modules/timeline-activity-type/constants/standard-timeline-activity-type-definitions.constant.ts
+msgctxt "timelineActivityType.label"
+msgid "made or received a call"
+msgstr ""
+
 #. js-lingui-id: AgKpIa
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Mailbox connected"
