@@ -213,33 +213,11 @@ We strongly recommend setting up Twenty behind a reverse proxy with SSL terminat
 
 ### ClickHouse for audit logs and analytics
 
-Audit logs, usage analytics, AI usage analytics and app monitoring read their data from ClickHouse. Without it, these settings pages show a message such as "ClickHouse is required for audit logs. Contact your administrator." The default `docker-compose.yml` doesn't include a ClickHouse service, so you run ClickHouse separately and point Twenty at it.
+Audit logs, usage analytics and app monitoring need ClickHouse, which the default `docker-compose.yml` doesn't include. Run it separately, set `CLICKHOUSE_URL` for the server and worker (the last path segment is the database name, for example `http://default:password@clickhouse-host:8123/twenty`), then run the ClickHouse migrations, and again after each upgrade:
 
-1. **Set `CLICKHOUSE_URL`**
-
-    Add the connection URL to your `.env` file. The last path segment is the database name:
-
-    ```ini
-    CLICKHOUSE_URL=http://default:your_clickhouse_password@your-clickhouse-host:8123/twenty
-    ```
-
-2. **Forward it to the containers**
-
-    `docker-compose.yml` only passes the variables listed under `environment`, so add `CLICKHOUSE_URL` to both the `server` and `worker` services:
-
-    ```yaml
-    environment:
-      CLICKHOUSE_URL: ${CLICKHOUSE_URL}
-    ```
-
-3. **Restart and run the ClickHouse migrations**
-
-    The startup script migrates Postgres only, so create the ClickHouse database and tables yourself. Run this again after upgrades to apply new ClickHouse migrations:
-
-    ```bash
-    docker compose up -d
-    docker compose exec server yarn clickhouse:migrate:prod
-    ```
+```bash
+docker compose exec server yarn clickhouse:migrate:prod
+```
 
 
 ## Backup and Restore
