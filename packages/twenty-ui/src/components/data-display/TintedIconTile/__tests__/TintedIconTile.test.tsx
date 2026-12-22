@@ -2,7 +2,7 @@ import { runComponentConformance } from '@test-utilities/conformance/runComponen
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import { themeCssVariables } from '@ui/theme';
+import { getIconTileColorShades } from '@ui/components/data-display/TintedIconTile/utils/getIconTileColorShades';
 
 import { TintedIconTile } from '../TintedIconTile';
 
@@ -46,8 +46,10 @@ describe('TintedIconTile content', () => {
 
     const tile = screen.getByTestId('tile');
 
-    expect(tile.style.color).toBe(themeCssVariables.color.red10);
-    expect(tile.style.backgroundColor).toBe(themeCssVariables.color.blue4);
+    expect(tile.style.color).toBe(getIconTileColorShades('red').iconColor);
+    expect(tile.style.backgroundColor).toBe(
+      getIconTileColorShades('blue').backgroundColor,
+    );
   });
 
   it('allows styles to override palette defaults and tile geometry', () => {
