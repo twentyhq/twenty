@@ -12,7 +12,7 @@ import {
   TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER,
   type Manifest,
 } from 'twenty-shared/application';
-import { FeatureFlagKey, FileFolder } from 'twenty-shared/types';
+import { FileFolder } from 'twenty-shared/types';
 import {
   isDefined,
   isNonEmptyArray,
@@ -84,7 +84,7 @@ import {
   type UpgradeApplicationsJobData,
 } from 'src/engine/core-modules/application/jobs/upgrade-applications.job-constants';
 import { CacheLockService } from 'src/engine/core-modules/cache-lock/cache-lock.service';
-import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
+import { ApplicationRegistrationBillingPriceService } from 'src/engine/core-modules/application/application-registration-billing-price/application-registration-billing-price.service';
 import { FileStorageService } from 'src/engine/core-modules/file-storage/services/file-storage.service';
 import { ServerFileStorageService } from 'src/engine/core-modules/file-storage/services/server-file-storage.service';
 import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decorators/message-queue.decorator';
@@ -156,17 +156,8 @@ export class ApplicationRegistrationService {
     private readonly applicationUpgradeQueueService: MessageQueueService,
     private readonly workspaceEventBroadcaster: WorkspaceEventBroadcaster,
     private readonly applicationRegistrationLookupService: ApplicationRegistrationLookupService,
-    private readonly featureFlagService: FeatureFlagService,
+    private readonly applicationRegistrationBillingPriceService: ApplicationRegistrationBillingPriceService,
   ) {}
-
-  private async isRegistrationPricingEnabled(
-    workspaceId: string,
-  ): Promise<boolean> {
-    return this.featureFlagService.isFeatureEnabled(
-      FeatureFlagKey.IS_APPLICATION_REGISTRATION_PRICING_ENABLED,
-      workspaceId,
-    );
-  }
 
   async broadcastApplicationRegistrationUpdatedById(
     applicationRegistrationId: string,
@@ -731,11 +722,9 @@ export class ApplicationRegistrationService {
           manifestApplication: manifest.application,
           existingGalleryImages: existing.galleryImages,
           shouldKeepRegistrationBillingPrices:
-            isDefined(existing.billingPrices) &&
-            isDefined(existing.ownerWorkspaceId) &&
-            (await this.isRegistrationPricingEnabled(
-              existing.ownerWorkspaceId,
-            )),
+            await this.applicationRegistrationBillingPriceService.areBillingPricesManagedOnRegistration(
+              existing,
+            ),
         });
 
         // The stored logo file belongs to the previous logo path.
