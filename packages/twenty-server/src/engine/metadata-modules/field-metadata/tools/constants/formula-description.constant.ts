@@ -12,7 +12,7 @@ export const FORMULA_EXPRESSION_DESCRIPTION = [
   'Reference fields by name, with dot access for a composite part (amount.amountMicros) or a field of a many-to-one related record (company.name).',
   `Aggregate a one-to-many relation with count(relation, condition?), or with ${FIELD_AGGREGATE_FUNCTION_NAMES.join(', ')} taking (relation.field, condition?), e.g. count(tasks), sum(opportunities.amount.amountMicros, opportunities.stage == 'CUSTOMER'), join(people.emails.primaryEmail).`,
   'Same operators and functions as validation rules.',
-  'currentWorkspaceMember is the workspace member reading the record, null for an API key or an automation: compare it with a relation to a member (owner == currentWorkspaceMember), or read currentWorkspaceMember.id as text. Guard with isDefined(currentWorkspaceMember) when the compared value can be empty, as two empty values are equal.',
+  'currentWorkspaceMember is the workspace member reading the record, null for an API key or an automation. It reads like a to-one relation: compare it with a relation to a member (owner == currentWorkspaceMember), or read one of its fields (currentWorkspaceMember.userEmail). Guard with isDefined(currentWorkspaceMember) when the compared value can be empty, as two empty values are equal.',
 ].join(' ');
 
 export const FORMULA_EXPRESSION_TO_SAVE_DESCRIPTION = `${FORMULA_EXPRESSION_DESCRIPTION} Check the expression with validate_formula_expression first.`;

@@ -1,3 +1,4 @@
+import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { type ExpressionFieldDescriptor } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -78,6 +79,18 @@ export const buildFormulaFieldDescriptorsFromUniversalFlatEntityMaps = ({
       return isDefined(targetUniversalFlatObjectMetadata)
         ? findUniversalFlatFieldMetadatas(targetUniversalFlatObjectMetadata)
         : [];
+    },
+    findWorkspaceMemberFlatFieldMetadatas: () => {
+      const workspaceMemberUniversalFlatObjectMetadata =
+        universalFlatObjectMetadataMaps.byUniversalIdentifier[
+          STANDARD_OBJECTS.workspaceMember.universalIdentifier
+        ];
+
+      return isDefined(workspaceMemberUniversalFlatObjectMetadata)
+        ? findUniversalFlatFieldMetadatas(
+            workspaceMemberUniversalFlatObjectMetadata,
+          )
+        : undefined;
     },
   });
 };

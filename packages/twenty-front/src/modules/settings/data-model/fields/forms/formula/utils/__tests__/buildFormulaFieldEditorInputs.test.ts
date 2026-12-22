@@ -74,6 +74,26 @@ describe('buildFormulaFieldEditorInputs', () => {
     );
   });
 
+  it('should offer the current workspace member and its fields like a to-one relation', () => {
+    const { fields, editorFields } = buildFormulaFieldEditorInputs({
+      objectMetadataItem: findObjectMetadataItemOrThrow('person'),
+      objectMetadataItems,
+    });
+
+    expect(
+      fields
+        .find(({ name }) => name === 'currentWorkspaceMember')
+        ?.relationTargetFields?.map(({ name }) => name),
+    ).toContain('userEmail');
+    expect(editorFields.map(({ path }) => path)).toEqual(
+      expect.arrayContaining([
+        'currentWorkspaceMember',
+        'currentWorkspaceMember.userEmail',
+        'currentWorkspaceMember.name.firstName',
+      ]),
+    );
+  });
+
   it('should offer stored formula fields, which other formulas can read', () => {
     const { fields } = buildFormulaFieldEditorInputs({
       objectMetadataItem: findObjectMetadataItemOrThrow('company'),

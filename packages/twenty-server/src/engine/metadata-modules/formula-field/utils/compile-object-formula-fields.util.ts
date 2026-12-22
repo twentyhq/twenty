@@ -46,8 +46,8 @@ const compileObjectFormulaFields = ({
     flatObjectMetadataMaps,
     flatFieldMetadataMaps,
   });
-  const { getLookupAlias, getLookupShapes } =
-    createFormulaLookupAliasAllocator();
+  const { getLookupAlias, getLookups } = createFormulaLookupAliasAllocator();
+  const readObjectMetadataIdByAlias = new Map<string, string>();
   const resolveAggregationSource = buildFormulaSqlAggregationSourceResolver({
     flatObjectMetadata,
     flatObjectMetadataMaps,
@@ -68,15 +68,18 @@ const compileObjectFormulaFields = ({
         alias: string;
         fieldUniversalIdentifier?: string;
       }) => {
-        const fieldMetadataId =
-          flatFieldMetadataMaps.byUniversalIdentifier[fieldUniversalIdentifier]
-            ?.id;
+        const readFlatFieldMetadata =
+          flatFieldMetadataMaps.byUniversalIdentifier[fieldUniversalIdentifier];
 
-        if (isDefined(fieldMetadataId)) {
-          dependencyByKey.set(`${alias}.${fieldMetadataId}`, {
+        if (isDefined(readFlatFieldMetadata)) {
+          dependencyByKey.set(`${alias}.${readFlatFieldMetadata.id}`, {
             alias,
-            fieldMetadataId,
+            fieldMetadataId: readFlatFieldMetadata.id,
           });
+          readObjectMetadataIdByAlias.set(
+            alias,
+            readFlatFieldMetadata.objectMetadataId,
+          );
         }
       };
 
@@ -121,7 +124,21 @@ const compileObjectFormulaFields = ({
     },
   );
 
-  return { formulaFields, lookupShapes: getLookupShapes() };
+  const resolveRelationRecordId =
+    buildFormulaSqlReferenceResolverFromDescriptors({ fields });
+
+  return {
+    formulaFields,
+    lookupShapes: getLookups().flatMap(({ alias, relationFieldName }) => {
+      const targetObjectMetadataId = readObjectMetadataIdByAlias.get(alias);
+      const recordIdExpression =
+        resolveRelationRecordId(relationFieldName)?.sql;
+
+      return isDefined(targetObjectMetadataId) && isDefined(recordIdExpression)
+        ? [{ alias, targetObjectMetadataId, recordIdExpression }]
+        : [];
+    }),
+  };
 };
 
 const compilationCache = new WeakMap<

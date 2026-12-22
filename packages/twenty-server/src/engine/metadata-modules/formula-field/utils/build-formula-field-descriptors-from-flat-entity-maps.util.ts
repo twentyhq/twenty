@@ -1,3 +1,4 @@
+import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { type ExpressionFieldDescriptor } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -39,5 +40,18 @@ export const buildFormulaFieldDescriptorsFromFlatEntityMaps = ({
             flatFieldMetadataMaps,
           )
         : [];
+    },
+    findWorkspaceMemberFlatFieldMetadatas: () => {
+      const workspaceMemberFlatObjectMetadata =
+        flatObjectMetadataMaps.byUniversalIdentifier[
+          STANDARD_OBJECTS.workspaceMember.universalIdentifier
+        ];
+
+      return isDefined(workspaceMemberFlatObjectMetadata)
+        ? getFlatFieldsFromFlatObjectMetadata(
+            workspaceMemberFlatObjectMetadata,
+            flatFieldMetadataMaps,
+          )
+        : undefined;
     },
   });

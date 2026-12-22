@@ -204,7 +204,6 @@ export const ValidationRuleExpressionEditor = ({
       ValidationRuleExpressionExtension.configure({
         getFieldNodeAttributes,
         functionNames: functionDefinitions?.map(({ name }) => name),
-        keywordNames: keywordDefinitions?.map(({ name }) => name),
       }),
     ],
     content: initialContent,

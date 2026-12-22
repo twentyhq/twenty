@@ -5,6 +5,7 @@ import {
   type ExpressionFieldDescriptor,
 } from 'twenty-shared/types';
 import {
+  addCurrentWorkspaceMemberExpressionField,
   getFieldMetadataFormulaEvaluation,
   isDefined,
   isQueryTimeFormulaFieldMetadata,
@@ -26,6 +27,7 @@ type FormulaFieldDescriptorSourceReader<
   findRelationTargetFlatFieldMetadatas: (
     flatFieldMetadata: TFlatFieldMetadata,
   ) => TFlatFieldMetadata[];
+  findWorkspaceMemberFlatFieldMetadatas: () => TFlatFieldMetadata[] | undefined;
 };
 
 const toScalarFieldDescriptor = ({
@@ -51,34 +53,44 @@ export const buildFormulaFieldDescriptors = <
   flatFieldMetadatas,
   getSettings,
   findRelationTargetFlatFieldMetadatas,
+  findWorkspaceMemberFlatFieldMetadatas,
 }: {
   flatFieldMetadatas: TFlatFieldMetadata[];
 } & FormulaFieldDescriptorSourceReader<TFlatFieldMetadata>): ExpressionFieldDescriptor[] => {
   const isStored = (flatFieldMetadata: TFlatFieldMetadata) =>
     !isQueryTimeFormulaFieldMetadata(flatFieldMetadata);
 
-  return flatFieldMetadatas.filter(isStored).map((flatFieldMetadata) => {
-    const settings = getSettings(flatFieldMetadata);
-    const relationType =
-      isDefined(settings) && 'relationType' in settings
-        ? settings.relationType
-        : undefined;
+  const fields = flatFieldMetadatas
+    .filter(isStored)
+    .map((flatFieldMetadata) => {
+      const settings = getSettings(flatFieldMetadata);
+      const relationType =
+        isDefined(settings) && 'relationType' in settings
+          ? settings.relationType
+          : undefined;
 
-    if (
-      relationType !== RelationType.MANY_TO_ONE &&
-      relationType !== RelationType.ONE_TO_MANY
-    ) {
-      return toScalarFieldDescriptor(flatFieldMetadata);
-    }
+      if (
+        relationType !== RelationType.MANY_TO_ONE &&
+        relationType !== RelationType.ONE_TO_MANY
+      ) {
+        return toScalarFieldDescriptor(flatFieldMetadata);
+      }
 
-    return {
-      ...toScalarFieldDescriptor(flatFieldMetadata),
-      relationType,
-      relationTargetFields: findRelationTargetFlatFieldMetadatas(
-        flatFieldMetadata,
-      )
-        .filter(isStored)
-        .map(toScalarFieldDescriptor),
-    };
+      return {
+        ...toScalarFieldDescriptor(flatFieldMetadata),
+        relationType,
+        relationTargetFields: findRelationTargetFlatFieldMetadatas(
+          flatFieldMetadata,
+        )
+          .filter(isStored)
+          .map(toScalarFieldDescriptor),
+      };
+    });
+
+  return addCurrentWorkspaceMemberExpressionField({
+    fields,
+    workspaceMemberFields: findWorkspaceMemberFlatFieldMetadatas()
+      ?.filter(isStored)
+      .map(toScalarFieldDescriptor),
   });
 };

@@ -1,8 +1,11 @@
+import { EXPRESSION_CURRENT_WORKSPACE_MEMBER_FIELD_UNIVERSAL_IDENTIFIER } from 'twenty-shared/constants';
+import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { FieldMetadataType } from 'twenty-shared/types';
 
 import { addAllFlatEntitiesToFlatEntityMaps } from 'src/engine/core-modules/application/application-manifest/utils/__tests__/add-all-flat-entities-to-flat-entity-maps.test-util';
 import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
 import { getFlatFieldMetadataMock } from 'src/engine/metadata-modules/flat-field-metadata/__mocks__/get-flat-field-metadata.mock';
+import { getFlatObjectMetadataMock } from 'src/engine/metadata-modules/flat-object-metadata/__mocks__/get-flat-object-metadata.mock';
 import {
   FORMULA_FLAT_FIELD_METADATA_MAPS_MOCK,
   FORMULA_FLAT_OBJECT_METADATA_MAPS_MOCK,
@@ -42,7 +45,11 @@ describe('buildFormulaComputedColumnShapes', () => {
     const { computedColumnShapes, computedLookupShapes } = buildGadgetShapes();
 
     expect(computedLookupShapes).toEqual([
-      { alias: 'lookup0', relationFieldName: 'supplier' },
+      {
+        alias: 'lookup0',
+        targetObjectMetadataId: FORMULA_SUPPLIER_FLAT_OBJECT_METADATA_MOCK.id,
+        recordIdExpression: '"record"."supplierId"',
+      },
     ]);
     expect(
       computedColumnShapes.find(
@@ -58,6 +65,89 @@ describe('buildFormulaComputedColumnShapes', () => {
         { alias: 'lookup0', fieldMetadataId: 'supplier-revenue' },
       ],
     });
+  });
+
+  it('should read the current workspace member through a lookup on the id each statement binds', () => {
+    const workspaceMemberEmailFlatFieldMetadata = getFlatFieldMetadataMock({
+      id: 'workspace-member-user-email',
+      universalIdentifier: 'workspace-member-user-email-uid',
+      name: 'userEmail',
+      type: FieldMetadataType.TEXT,
+      objectMetadataId: 'workspace-member-object',
+      objectMetadataUniversalIdentifier:
+        STANDARD_OBJECTS.workspaceMember.universalIdentifier,
+    });
+    const readerEmailFlatFieldMetadata = getFlatFieldMetadataMock({
+      id: 'gadget-reader-email',
+      universalIdentifier: 'gadget-reader-email-uid',
+      name: 'readerEmail',
+      type: FieldMetadataType.TEXT,
+      objectMetadataId: FORMULA_GADGET_FLAT_OBJECT_METADATA_MOCK.id,
+      objectMetadataUniversalIdentifier:
+        FORMULA_GADGET_FLAT_OBJECT_METADATA_MOCK.universalIdentifier,
+      formula: {
+        tree: {
+          type: 'FIELD',
+          fieldUniversalIdentifier:
+            workspaceMemberEmailFlatFieldMetadata.universalIdentifier,
+          relationFieldUniversalIdentifier:
+            EXPRESSION_CURRENT_WORKSPACE_MEMBER_FIELD_UNIVERSAL_IDENTIFIER,
+        },
+      },
+    });
+    const gadgetFlatObjectMetadata = {
+      ...FORMULA_GADGET_FLAT_OBJECT_METADATA_MOCK,
+      fieldIds: [readerEmailFlatFieldMetadata.id],
+      fieldUniversalIdentifiers: [
+        readerEmailFlatFieldMetadata.universalIdentifier,
+      ],
+    };
+    const { computedColumnShapes, computedLookupShapes } =
+      buildFormulaComputedColumnShapes({
+        flatObjectMetadata: gadgetFlatObjectMetadata,
+        flatObjectMetadataMaps: addAllFlatEntitiesToFlatEntityMaps({
+          flatEntities: [
+            gadgetFlatObjectMetadata,
+            getFlatObjectMetadataMock({
+              id: 'workspace-member-object',
+              universalIdentifier:
+                STANDARD_OBJECTS.workspaceMember.universalIdentifier,
+              nameSingular: 'workspaceMember',
+              fieldIds: [workspaceMemberEmailFlatFieldMetadata.id],
+              fieldUniversalIdentifiers: [
+                workspaceMemberEmailFlatFieldMetadata.universalIdentifier,
+              ],
+            }),
+          ],
+          flatEntityMaps: createEmptyFlatEntityMaps(),
+        }),
+        flatFieldMetadataMaps: addAllFlatEntitiesToFlatEntityMaps({
+          flatEntities: [
+            workspaceMemberEmailFlatFieldMetadata,
+            readerEmailFlatFieldMetadata,
+          ],
+          flatEntityMaps: createEmptyFlatEntityMaps(),
+        }),
+        schemaName: 'workspace',
+      });
+
+    expect(computedLookupShapes).toEqual([
+      {
+        alias: 'lookup0',
+        targetObjectMetadataId: 'workspace-member-object',
+        recordIdExpression: ':computedColumnCurrentWorkspaceMemberId::uuid',
+      },
+    ]);
+    expect(computedColumnShapes).toEqual([
+      {
+        columnName: 'readerEmail',
+        sqlType: 'text',
+        expression: '"lookup0"."userEmail"',
+        dependencies: [
+          { alias: 'lookup0', fieldMetadataId: 'workspace-member-user-email' },
+        ],
+      },
+    ]);
   });
 
   it('should compute one column per stored column of a currency formula', () => {

@@ -1,5 +1,8 @@
+import { EXPRESSION_CURRENT_WORKSPACE_MEMBER_FIELD_UNIVERSAL_IDENTIFIER } from 'twenty-shared/constants';
+import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { type ExpressionFieldDescriptor } from 'twenty-shared/types';
 import {
+  addCurrentWorkspaceMemberExpressionField,
   getFieldMetadataFormulaEvaluation,
   isDefined,
   isQueryTimeFormulaFieldMetadata,
@@ -7,6 +10,7 @@ import {
 } from 'twenty-shared/utils';
 
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
+import { buildCurrentWorkspaceMemberFieldMetadataItem } from '@/settings/data-model/fields/forms/formula/utils/buildCurrentWorkspaceMemberFieldMetadataItem';
 import { type ValidationRuleEditorField } from '@/validation-rules/types/ValidationRuleEditorField';
 import { buildValidationRuleEditorFields } from '@/validation-rules/utils/buildValidationRuleEditorFields';
 import { buildValidationRuleFieldDescriptors } from '@/validation-rules/utils/buildValidationRuleFieldDescriptors';
@@ -20,7 +24,15 @@ const FORMULA_READABLE_RELATION_TYPES = [
 
 type FormulaFieldEditorObject = Pick<
   EnrichedObjectMetadataItem,
-  'id' | 'fields' | 'labelSingular' | 'icon'
+  | 'id'
+  | 'fields'
+  | 'labelSingular'
+  | 'icon'
+  | 'nameSingular'
+  | 'namePlural'
+  | 'createdAt'
+  | 'updatedAt'
+  | 'universalIdentifier'
 >;
 
 export const buildFormulaFieldEditorInputs = ({
@@ -57,7 +69,13 @@ export const buildFormulaFieldEditorInputs = ({
     ]),
   );
 
-  return {
+  const workspaceMemberObjectMetadataItem = storedObjectMetadataItems.find(
+    ({ universalIdentifier }) =>
+      universalIdentifier ===
+      STANDARD_OBJECTS.workspaceMember.universalIdentifier,
+  );
+
+  const fields = addCurrentWorkspaceMemberExpressionField({
     // A formula computed on save cannot read one computed in the background, so the compiler needs to tell them apart
     fields: buildValidationRuleFieldDescriptors({
       objectMetadataItem: storedObjectMetadataItem,
@@ -72,8 +90,36 @@ export const buildFormulaFieldEditorInputs = ({
         ? { ...fieldDescriptor, formulaEvaluation }
         : fieldDescriptor;
     }),
+    workspaceMemberFields: isDefined(workspaceMemberObjectMetadataItem)
+      ? buildValidationRuleFieldDescriptors({
+          objectMetadataItem: workspaceMemberObjectMetadataItem,
+          objectMetadataItems: [],
+        })
+      : undefined,
+  });
+  const isCurrentWorkspaceMemberReadable = fields.some(
+    ({ universalIdentifier }) =>
+      universalIdentifier ===
+      EXPRESSION_CURRENT_WORKSPACE_MEMBER_FIELD_UNIVERSAL_IDENTIFIER,
+  );
+
+  return {
+    fields,
     editorFields: buildValidationRuleEditorFields({
-      objectMetadataItem: storedObjectMetadataItem,
+      objectMetadataItem:
+        isCurrentWorkspaceMemberReadable &&
+        isDefined(workspaceMemberObjectMetadataItem)
+          ? {
+              ...storedObjectMetadataItem,
+              fields: [
+                ...storedObjectMetadataItem.fields,
+                buildCurrentWorkspaceMemberFieldMetadataItem({
+                  objectMetadataItem: storedObjectMetadataItem,
+                  workspaceMemberObjectMetadataItem,
+                }),
+              ],
+            }
+          : storedObjectMetadataItem,
       objectMetadataItems: storedObjectMetadataItems,
       readableRelationTypes: FORMULA_READABLE_RELATION_TYPES,
     }).filter(({ path }) => !isExpressionPreviousValuePath(path)),

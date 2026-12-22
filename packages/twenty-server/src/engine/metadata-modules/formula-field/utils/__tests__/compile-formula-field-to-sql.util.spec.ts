@@ -4,6 +4,7 @@ import {
   RelationType,
   type ExpressionFieldDescriptor,
 } from 'twenty-shared/types';
+import { addCurrentWorkspaceMemberExpressionField } from 'twenty-shared/utils';
 
 import { buildFormulaSqlReferenceResolverFromDescriptors } from 'src/engine/metadata-modules/formula-field/utils/build-formula-sql-reference-resolver-from-descriptors.util';
 import { compileFormulaFieldToSql } from 'src/engine/metadata-modules/formula-field/utils/compile-formula-field-to-sql.util';
@@ -20,34 +21,39 @@ const toDescriptor = ({
   universalIdentifier: `${name}-uid`,
 });
 
-const FIELDS: ExpressionFieldDescriptor[] = [
-  toDescriptor({ name: 'name', type: FieldMetadataType.TEXT }),
-  toDescriptor({ name: 'price', type: FieldMetadataType.NUMBER }),
-  toDescriptor({ name: 'isActive', type: FieldMetadataType.BOOLEAN }),
-  toDescriptor({ name: 'createdAt', type: FieldMetadataType.DATE_TIME }),
-  toDescriptor({ name: 'dueDate', type: FieldMetadataType.DATE }),
-  toDescriptor({ name: 'tags', type: FieldMetadataType.MULTI_SELECT }),
-  toDescriptor({ name: 'stage', type: FieldMetadataType.SELECT }),
-  toDescriptor({ name: 'amount', type: FieldMetadataType.CURRENCY }),
-  toDescriptor({ name: 'payload', type: FieldMetadataType.RAW_JSON }),
-  {
-    ...toDescriptor({ name: 'supplier', type: FieldMetadataType.RELATION }),
-    relationType: RelationType.MANY_TO_ONE,
-    relationTargetFields: [
-      toDescriptor({ name: 'name', type: FieldMetadataType.TEXT }),
-    ],
-  },
-  {
-    ...toDescriptor({ name: 'lines', type: FieldMetadataType.RELATION }),
-    relationType: RelationType.ONE_TO_MANY,
-    relationTargetFields: [
-      toDescriptor({ name: 'name', type: FieldMetadataType.TEXT }),
-      toDescriptor({ name: 'price', type: FieldMetadataType.NUMBER }),
-      toDescriptor({ name: 'isActive', type: FieldMetadataType.BOOLEAN }),
-      toDescriptor({ name: 'dueDate', type: FieldMetadataType.DATE }),
-    ],
-  },
-];
+const FIELDS = addCurrentWorkspaceMemberExpressionField({
+  workspaceMemberFields: [
+    toDescriptor({ name: 'userEmail', type: FieldMetadataType.TEXT }),
+  ],
+  fields: [
+    toDescriptor({ name: 'name', type: FieldMetadataType.TEXT }),
+    toDescriptor({ name: 'price', type: FieldMetadataType.NUMBER }),
+    toDescriptor({ name: 'isActive', type: FieldMetadataType.BOOLEAN }),
+    toDescriptor({ name: 'createdAt', type: FieldMetadataType.DATE_TIME }),
+    toDescriptor({ name: 'dueDate', type: FieldMetadataType.DATE }),
+    toDescriptor({ name: 'tags', type: FieldMetadataType.MULTI_SELECT }),
+    toDescriptor({ name: 'stage', type: FieldMetadataType.SELECT }),
+    toDescriptor({ name: 'amount', type: FieldMetadataType.CURRENCY }),
+    toDescriptor({ name: 'payload', type: FieldMetadataType.RAW_JSON }),
+    {
+      ...toDescriptor({ name: 'supplier', type: FieldMetadataType.RELATION }),
+      relationType: RelationType.MANY_TO_ONE,
+      relationTargetFields: [
+        toDescriptor({ name: 'name', type: FieldMetadataType.TEXT }),
+      ],
+    },
+    {
+      ...toDescriptor({ name: 'lines', type: FieldMetadataType.RELATION }),
+      relationType: RelationType.ONE_TO_MANY,
+      relationTargetFields: [
+        toDescriptor({ name: 'name', type: FieldMetadataType.TEXT }),
+        toDescriptor({ name: 'price', type: FieldMetadataType.NUMBER }),
+        toDescriptor({ name: 'isActive', type: FieldMetadataType.BOOLEAN }),
+        toDescriptor({ name: 'dueDate', type: FieldMetadataType.DATE }),
+      ],
+    },
+  ],
+});
 
 const LINES_FROM_SQL =
   'FROM "workspace"."line" AS "aggregate_lines" WHERE "aggregate_lines"."gadgetId" = "record"."id" AND "aggregate_lines"."deletedAt" IS NULL';
@@ -100,8 +106,8 @@ describe('compileFormulaFieldToSql', () => {
     },
     {
       type: FieldMetadataType.BOOLEAN,
-      expression: 'name == currentWorkspaceMember.id',
-      sql: '("record"."name" IS NOT DISTINCT FROM :computedColumnCurrentWorkspaceMemberId::text)',
+      expression: 'name == currentWorkspaceMember.userEmail',
+      sql: '("record"."name" IS NOT DISTINCT FROM "lookup"."userEmail")',
     },
     {
       type: FieldMetadataType.BOOLEAN,

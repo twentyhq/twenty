@@ -1,6 +1,9 @@
 import { FieldMetadataType } from '@/types/FieldMetadataType';
 import { RelationType } from '@/types/RelationType';
 import { type ExpressionFieldDescriptor } from '@/types/ExpressionFieldDescriptor';
+import { EXPRESSION_CURRENT_WORKSPACE_MEMBER_FIELD_UNIVERSAL_IDENTIFIER } from '@/constants/ExpressionCurrentWorkspaceMemberFieldUniversalIdentifier';
+import { type FieldMetadataFormulaEvaluation } from '@/types/FieldMetadataFormulaEvaluation';
+import { addCurrentWorkspaceMemberExpressionField } from '@/utils/formula/addCurrentWorkspaceMemberExpressionField';
 import { compileFormulaExpression } from '@/utils/formula/compileFormulaExpression';
 
 const COMPANY_FIELDS: ExpressionFieldDescriptor[] = [
@@ -73,6 +76,27 @@ const OPPORTUNITY_FIELDS: ExpressionFieldDescriptor[] = [
 
 const compile = (expression: string) =>
   compileFormulaExpression({ expression, fields: OPPORTUNITY_FIELDS });
+
+const WORKSPACE_MEMBER_FIELDS: ExpressionFieldDescriptor[] = [
+  {
+    name: 'userEmail',
+    type: FieldMetadataType.TEXT,
+    universalIdentifier: 'workspace-member-user-email',
+  },
+];
+
+const compileWithCurrentWorkspaceMember = (
+  expression: string,
+  evaluation?: FieldMetadataFormulaEvaluation,
+) =>
+  compileFormulaExpression({
+    expression,
+    fields: addCurrentWorkspaceMemberExpressionField({
+      fields: OPPORTUNITY_FIELDS,
+      workspaceMemberFields: WORKSPACE_MEMBER_FIELDS,
+    }),
+    evaluation,
+  });
 
 describe('compileFormulaExpression', () => {
   it('should accept an expression that does not return true or false', () => {
@@ -301,48 +325,60 @@ describe('compileFormulaExpression', () => {
     });
   });
 
-  it('should read the current workspace member, and its id, without binding a field', () => {
-    expect(compile('company == currentWorkspaceMember')).toEqual({
+  it('should read the current workspace member like a to-one relation', () => {
+    expect(
+      compileWithCurrentWorkspaceMember(
+        'company == currentWorkspaceMember or currentWorkspaceMember.userEmail == "tim@apple.dev"',
+      ),
+    ).toEqual({
       isValid: true,
-      bindings: { company: 'opportunity-company' },
-    });
-    expect(compile('currentWorkspaceMember.id')).toEqual({
-      isValid: true,
-      bindings: {},
+      bindings: {
+        company: 'opportunity-company',
+        currentWorkspaceMember:
+          EXPRESSION_CURRENT_WORKSPACE_MEMBER_FIELD_UNIVERSAL_IDENTIFIER,
+        'currentWorkspaceMember.userEmail': 'workspace-member-user-email',
+      },
     });
   });
 
-  it('should reject any other field of the current workspace member', () => {
-    expect(compile('currentWorkspaceMember.name')).toMatchObject({
-      isValid: false,
-      errorCode: 'UNKNOWN_RELATION_TARGET_FIELD',
-      errorParams: {
-        fieldName: 'name',
-        relationFieldName: 'currentWorkspaceMember',
+  it('should let a field of the object hide the current workspace member', () => {
+    const fields: ExpressionFieldDescriptor[] = [
+      {
+        name: 'currentWorkspaceMember',
+        type: FieldMetadataType.TEXT,
+        universalIdentifier: 'opportunity-current-workspace-member',
       },
-    });
+    ];
+
+    expect(
+      addCurrentWorkspaceMemberExpressionField({
+        fields,
+        workspaceMemberFields: WORKSPACE_MEMBER_FIELDS,
+      }),
+    ).toEqual(fields);
   });
 
   it.each(['STORED', 'WRITE_TIME'] as const)(
     'should reject the current workspace member in a %s formula',
     (evaluation) => {
       expect(
-        compileFormulaExpression({
-          expression: 'isDefined(currentWorkspaceMember.id)',
-          fields: OPPORTUNITY_FIELDS,
+        compileWithCurrentWorkspaceMember(
+          'currentWorkspaceMember.userEmail',
           evaluation,
-        }),
+        ),
       ).toMatchObject({
         isValid: false,
         errorCode: 'NOT_SUPPORTED_IN_STORED_FORMULA',
-        errorParams: { path: 'currentWorkspaceMember.id' },
+        errorParams: { path: 'currentWorkspaceMember.userEmail' },
       });
     },
   );
 
   it('should reject the current workspace member in a formula that aggregates', () => {
     expect(
-      compile('count(tasks) > 0 and isDefined(currentWorkspaceMember)'),
+      compileWithCurrentWorkspaceMember(
+        'count(tasks) > 0 and isDefined(currentWorkspaceMember)',
+      ),
     ).toMatchObject({
       isValid: false,
       errorCode: 'NOT_SUPPORTED_IN_STORED_FORMULA',

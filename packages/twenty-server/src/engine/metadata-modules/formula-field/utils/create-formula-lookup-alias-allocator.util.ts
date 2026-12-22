@@ -1,8 +1,6 @@
-import { type WorkspaceComputedLookupShape } from 'src/engine/twenty-orm/table-shape/types/workspace-table-shape.type';
-
 export const createFormulaLookupAliasAllocator = (): {
   getLookupAlias: (relationFieldName: string) => string;
-  getLookupShapes: () => WorkspaceComputedLookupShape[];
+  getLookups: () => { alias: string; relationFieldName: string }[];
 } => {
   const lookupAliasByRelationFieldName = new Map<string, string>();
 
@@ -16,7 +14,7 @@ export const createFormulaLookupAliasAllocator = (): {
 
       return lookupAlias;
     },
-    getLookupShapes: () =>
+    getLookups: () =>
       [...lookupAliasByRelationFieldName].map(([relationFieldName, alias]) => ({
         alias,
         relationFieldName,

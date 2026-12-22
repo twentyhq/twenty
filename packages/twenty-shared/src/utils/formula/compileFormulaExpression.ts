@@ -8,7 +8,6 @@ import { createExpressionEvaluator } from '@/utils/expression/createExpressionEv
 import { getFormulaEvaluationFromBindings } from '@/utils/formula/getFormulaEvaluationFromBindings';
 import { isFormulaEvaluationWrittenToColumn } from '@/utils/formula/isFormulaEvaluationWrittenToColumn';
 import { isDefined } from '@/utils/validation/isDefined';
-import { isExpressionCurrentWorkspaceMemberPath } from '@/utils/expression/isExpressionCurrentWorkspaceMemberPath';
 import { isExpressionPreviousValuePath } from '@/utils/expression/isExpressionPreviousValuePath';
 import { parseExpression } from '@/utils/expression/parseExpression';
 
@@ -62,7 +61,6 @@ export const compileFormulaExpression = ({
     expression,
     fields,
     shouldAllowAggregates: true,
-    shouldAllowCurrentWorkspaceMember: true,
   });
 
   if (!compilation.isValid) {
@@ -116,6 +114,30 @@ export const compileFormulaExpression = ({
     };
   }
 
+  const isStored =
+    isFormulaEvaluationWrittenToColumn(evaluation) || isAggregating;
+  // Neither comes from a stored record, so a stored value reading one would be wrong for the next read
+  const unsupportedPath = isStored
+    ? paths.find(
+        (path) =>
+          path === EXPRESSION_NOW_VARIABLE_NAME ||
+          fields.some(
+            ({ name, formulaEvaluation }) =>
+              formulaEvaluation === 'QUERY_TIME' &&
+              (path === name || path.startsWith(`${name}.`)),
+          ),
+      )
+    : undefined;
+
+  if (isDefined(unsupportedPath)) {
+    return {
+      isValid: false,
+      errorMessage: `A stored formula cannot read "${unsupportedPath}". Read it from a live formula instead.`,
+      errorCode: 'NOT_SUPPORTED_IN_STORED_FORMULA',
+      errorParams: { path: unsupportedPath },
+    };
+  }
+
   if (evaluation === 'WRITE_TIME') {
     const readFields = Object.values(compilation.bindings).map(
       (universalIdentifier) =>
@@ -143,17 +165,6 @@ export const compileFormulaExpression = ({
     }
   }
 
-  const isStored =
-    isFormulaEvaluationWrittenToColumn(evaluation) || isAggregating;
-  // Neither `now` nor the reader comes from a record, so a stored value reading one would be wrong for the next read
-  const unsupportedPath = isStored
-    ? paths.find(
-        (path) =>
-          path === EXPRESSION_NOW_VARIABLE_NAME ||
-          isExpressionCurrentWorkspaceMemberPath(path),
-      )
-    : undefined;
-
   const updatedAtPath = isStored ? findUpdatedAtPath(paths) : undefined;
 
   if (isDefined(updatedAtPath)) {
@@ -162,15 +173,6 @@ export const compileFormulaExpression = ({
       errorMessage: `A stored formula cannot read "${updatedAtPath}"`,
       errorCode: 'UPDATED_AT_IN_STORED_FORMULA',
       errorParams: { path: updatedAtPath },
-    };
-  }
-
-  if (isDefined(unsupportedPath)) {
-    return {
-      isValid: false,
-      errorMessage: `A stored formula cannot read "${unsupportedPath}". Read it from a live formula instead.`,
-      errorCode: 'NOT_SUPPORTED_IN_STORED_FORMULA',
-      errorParams: { path: unsupportedPath },
     };
   }
 

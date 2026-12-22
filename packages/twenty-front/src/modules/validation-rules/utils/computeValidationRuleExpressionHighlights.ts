@@ -9,19 +9,15 @@ import {
 } from '@/validation-rules/types/ValidationRuleExpressionHighlight';
 
 const VALIDATION_RULE_FUNCTION_NAMES = Object.keys(EXPRESSION_FUNCTIONS);
-const VALIDATION_RULE_KEYWORD_NAMES = VALIDATION_RULE_KEYWORDS.map(
-  ({ name }) => name,
-);
+const KEYWORD_NAMES = VALIDATION_RULE_KEYWORDS.map(({ name }) => name);
 const OPERATOR_CHARACTERS = '=!<>+-*/%?:|&';
 
 const getHighlightKind = ({
   token,
   functionNames,
-  keywordNames,
 }: {
   token: Pick<ExpressionToken, 'type' | 'text'>;
   functionNames: string[];
-  keywordNames: string[];
 }): ValidationRuleExpressionHighlightKind | null => {
   switch (token.type) {
     case 'string':
@@ -34,7 +30,7 @@ const getHighlightKind = ({
         return 'function';
       }
 
-      return keywordNames.includes(token.text) ? 'keyword' : null;
+      return KEYWORD_NAMES.includes(token.text) ? 'keyword' : null;
     case 'symbol':
       return OPERATOR_CHARACTERS.includes(token.text) ? 'operator' : null;
     default:
@@ -45,14 +41,12 @@ const getHighlightKind = ({
 export const computeValidationRuleExpressionHighlights = ({
   expression,
   functionNames = VALIDATION_RULE_FUNCTION_NAMES,
-  keywordNames = VALIDATION_RULE_KEYWORD_NAMES,
 }: {
   expression: string;
   functionNames?: string[];
-  keywordNames?: string[];
 }): ValidationRuleExpressionHighlight[] =>
   tokenizeExpression(expression).flatMap((token) => {
-    const kind = getHighlightKind({ token, functionNames, keywordNames });
+    const kind = getHighlightKind({ token, functionNames });
 
     return isDefined(kind)
       ? [{ kind, start: token.start, end: token.end }]

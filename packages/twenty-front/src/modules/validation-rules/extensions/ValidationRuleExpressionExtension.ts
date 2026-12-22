@@ -19,7 +19,6 @@ type ValidationRuleExpressionExtensionOptions = {
     path: string,
   ) => ValidationRuleFieldNodeAttributes | null;
   functionNames?: string[];
-  keywordNames?: string[];
 };
 
 const PARAGRAPH_CONTENT_START_POSITION = 1;
@@ -38,8 +37,7 @@ export const ValidationRuleExpressionExtension =
     }),
 
     addProseMirrorPlugins() {
-      const { getFieldNodeAttributes, functionNames, keywordNames } =
-        this.options;
+      const { getFieldNodeAttributes, functionNames } = this.options;
 
       return [
         new Plugin({
@@ -113,7 +111,6 @@ export const ValidationRuleExpressionExtension =
                 computeValidationRuleExpressionHighlights({
                   expression: getValidationRuleEditorText(doc),
                   functionNames,
-                  keywordNames,
                 }).flatMap(({ kind, start, end }) => {
                   const from = getValidationRuleEditorPositionFromTextOffset(
                     doc,

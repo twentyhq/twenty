@@ -132,7 +132,6 @@ export { findExpressionAggregationError } from './expression/findExpressionAggre
 export { getExpressionArgumentCountError } from './expression/getExpressionArgumentCountError';
 export { getExpressionPreviousValueFieldPath } from './expression/getExpressionPreviousValueFieldPath';
 export { getExpressionSyntaxError } from './expression/getExpressionSyntaxError';
-export { isExpressionCurrentWorkspaceMemberPath } from './expression/isExpressionCurrentWorkspaceMemberPath';
 export { isExpressionDateInRelativeRange } from './expression/isExpressionDateInRelativeRange';
 export { isExpressionFunctionName } from './expression/isExpressionFunctionName';
 export { isExpressionPreviousValuePath } from './expression/isExpressionPreviousValuePath';
@@ -303,6 +302,7 @@ export {
 } from './filter/utils/validation-schemas/jsonRelationFilterValueSchema';
 export { formatBytes } from './format/formatBytes';
 export { formatToShortNumber } from './format/formatToShortNumber';
+export { addCurrentWorkspaceMemberExpressionField } from './formula/addCurrentWorkspaceMemberExpressionField';
 export { compileFormulaExpression } from './formula/compileFormulaExpression';
 export { getFieldMetadataFormulaCurrencyCodeExpression } from './formula/getFieldMetadataFormulaCurrencyCodeExpression';
 export { getFieldMetadataFormulaEvaluation } from './formula/getFieldMetadataFormulaEvaluation';
@@ -314,7 +314,6 @@ export { isFormulaAggregateFunctionName } from './formula/isFormulaAggregateFunc
 export { isFormulaEvaluationWrittenToColumn } from './formula/isFormulaEvaluationWrittenToColumn';
 export { isFormulaFieldMetadata } from './formula/isFormulaFieldMetadata';
 export { isFormulaFieldMetadataType } from './formula/isFormulaFieldMetadataType';
-export { isFormulaReservedName } from './formula/isFormulaReservedName';
 export { isQueryTimeFormulaFieldMetadata } from './formula/isQueryTimeFormulaFieldMetadata';
 export { listFieldMetadataFormulaFieldNodes } from './formula/listFieldMetadataFormulaFieldNodes';
 export { printFieldMetadataFormula } from './formula/printFieldMetadataFormula';
