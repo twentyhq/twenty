@@ -14,6 +14,7 @@ import {
 import { assertGraphQLSuccessfulResponse } from 'test/integration/graphql/utils/graphql-test-assertions.util';
 import { findManyOperationFactory } from 'test/integration/graphql/utils/find-many-operation-factory.util';
 import { makeGraphqlApiRequest } from 'test/integration/graphql/utils/make-graphql-api-request.util';
+import { ARCHIVE_INBOX_THREADS_BY_FILTER } from 'test/integration/graphql/suites/chat-thread-participant/utils/archive-inbox-threads-by-filter-mutation.constant';
 import { ASSIGN_INBOX_THREADS_BY_FILTER } from 'test/integration/graphql/suites/chat-thread-participant/utils/assign-inbox-threads-by-filter-mutation.constant';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
@@ -154,6 +155,43 @@ describe('Chat view preset filters through the record API', () => {
 
     return { channelId, threadIds };
   };
+
+  it('archives only the selected open channel copies', async () => {
+    const { channelId, threadIds } = await createThreadsInStates([
+      [],
+      [],
+      [snoozeInChannel],
+    ]);
+    const [excludedId, selectedId] = threadIds;
+    const viewFilter = {
+      and: [
+        {},
+        { channelId: { eq: channelId } },
+        turnViewPresetFilterIntoRecordGqlOperationFilter({
+          presetFilter: ViewPresetFilter.INBOX_CHANNEL_OPEN,
+          currentWorkspaceMemberId: JANE,
+        }),
+        { not: { id: { in: [excludedId] } } },
+      ],
+    };
+
+    const response = await makeMetadataApiRequest({
+      query: ARCHIVE_INBOX_THREADS_BY_FILTER,
+      variables: {
+        target: 'CHANNEL',
+        filter: { and: [{ deletedAt: { is: 'NULL' } }, viewFilter] },
+      },
+    });
+
+    assertGraphQLSuccessfulResponse(response);
+    expect(response.body.data.skippedCount).toBe(0);
+    expect(
+      (await findChannelThreadIds(channelId, { status: 'DONE' })).threadIds,
+    ).toEqual([selectedId]);
+    expect(
+      (await findChannelThreadIds(channelId, { status: 'OPEN' })).threadIds,
+    ).toEqual([excludedId]);
+  });
 
   it('unassigns every thread matching the filter across batches, as matches leave the filter', async () => {
     const batchSize = 30;

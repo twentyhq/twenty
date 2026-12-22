@@ -7,7 +7,6 @@ import {
 import { Args, Mutation } from '@nestjs/graphql';
 
 import { PermissionFlagType } from 'twenty-shared/constants';
-import { isDefined } from 'twenty-shared/utils';
 
 import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorators/metadata-resolver.decorator';
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
@@ -22,10 +21,7 @@ import { InboxAction } from 'src/engine/metadata-modules/ai/ai-chat/enums/inbox-
 import { InboxDeliveryReason } from 'src/engine/metadata-modules/ai/ai-chat/enums/inbox-delivery-reason.enum';
 import { InboxDeliveryService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-delivery.service';
 import { InboxThreadTriageService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-triage.service';
-import {
-  AiException,
-  AiExceptionCode,
-} from 'src/engine/metadata-modules/ai/ai.exception';
+import { assertValidInboxSnoozeTimeOrThrow } from 'src/engine/metadata-modules/ai/ai-chat/utils/assert-valid-inbox-snooze-time-or-throw.util';
 import { AiGraphqlApiExceptionInterceptor } from 'src/engine/metadata-modules/ai/interceptors/ai-graphql-api-exception.interceptor';
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 
@@ -65,15 +61,7 @@ export class InboxThreadParticipantResolver {
     @AuthWorkspaceMemberId() workspaceMemberId: string,
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
   ): Promise<InboxThreadParticipantDTO[]> {
-    if (
-      action === InboxAction.SNOOZE &&
-      (!isDefined(snoozedUntil) || snoozedUntil.getTime() <= Date.now())
-    ) {
-      throw new AiException(
-        'Snooze time must be in the future',
-        AiExceptionCode.INVALID_CHAT_THREAD_SNOOZE_TIME,
-      );
-    }
+    assertValidInboxSnoozeTimeOrThrow({ action, snoozedUntil });
 
     return this.triageService.updateInboxState({
       threadIds,
