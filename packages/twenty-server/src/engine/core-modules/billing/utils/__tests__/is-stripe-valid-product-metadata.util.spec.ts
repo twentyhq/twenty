@@ -74,6 +74,43 @@ describe('isStripeValidProductMetadata', () => {
     expect(isStripeValidProductMetadata(metadata)).toBe(false);
   });
 
+  it('should return true for a base product with valid application terms', () => {
+    const metadata: Stripe.Metadata = {
+      planKey: BillingPlanKey.PRO,
+      productKey: BillingProductKey.BASE_PRODUCT,
+      'app:5d1c7e90-3a4b-4f62-8e19-c0b7a2d4f683': JSON.stringify({
+        prices: {
+          'b7e41d08-2a93-4f5c-8d16-0c9e3b5a7f21': {
+            includedPerWorkspaceMember: 1,
+          },
+        },
+      }),
+    };
+
+    expect(isStripeValidProductMetadata(metadata)).toBe(true);
+  });
+
+  it.each([
+    [
+      'malformed application terms',
+      'app:5d1c7e90-3a4b-4f62-8e19-c0b7a2d4f683',
+      '{',
+    ],
+    [
+      'an application key that is not a UUID',
+      'app:linkedin',
+      JSON.stringify({ prices: {} }),
+    ],
+  ])('should return false for a base product with %s', (_case, key, value) => {
+    const metadata: Stripe.Metadata = {
+      planKey: BillingPlanKey.PRO,
+      productKey: BillingProductKey.BASE_PRODUCT,
+      [key]: value,
+    };
+
+    expect(isStripeValidProductMetadata(metadata)).toBe(false);
+  });
+
   it('should return false if the metadata does not have the required keys', () => {
     const metadata: Stripe.Metadata = {
       randomKey: 'randomValue',
