@@ -439,7 +439,7 @@ msgstr "{0} 个退信或投诉的收件人被跳过了。￼￼￼￼￼￼￼�
 #. placeholder {0}: filter.label
 #: src/modules/page-layout/dashboard-filters/components/DashboardFilterChipDropdown.tsx
 msgid "{0} conditions"
-msgstr ""
+msgstr "{0} 个条件"
 
 #. js-lingui-id: C+O9y6
 #. placeholder {0}: objectMetadataItem.labelSingular
@@ -469,7 +469,7 @@ msgstr "{0}个字段"
 #. placeholder {0}: recordFilter.label
 #: src/modules/views/editable-chip/components/EditableFilterDropdownButton.tsx
 msgid "{0} filter"
-msgstr ""
+msgstr "{0} 个筛选器"
 
 #. js-lingui-id: l8kqMU
 #. placeholder {0}: loadBalanceObjectMetadataItem.labelPlural
@@ -842,7 +842,7 @@ msgstr "{countNonRelation, plural, other {# 个字段}}"
 #. js-lingui-id: 3+for0
 #: src/modules/object-record/object-filter-dropdown/utils/getCountryFilterDisplayValue.ts
 msgid "{countryCount, plural, one {# country} other {# countries}}"
-msgstr ""
+msgstr "{countryCount, plural, other {# 个国家}}"
 
 #. js-lingui-id: Ml3Iez
 #: src/modules/settings/billing/hooks/usePurchaseCreditOneTimeTopUp.tsx
@@ -983,7 +983,7 @@ msgstr "{fieldLabel} · 可见性"
 #: src/modules/object-record/record-filter/components/RecordFilterChip.tsx
 #: src/modules/views/components/ViewPresetFilterChip.tsx
 msgid "{fieldLabel} filter"
-msgstr ""
+msgstr "{fieldLabel} 筛选条件"
 
 #. js-lingui-id: /9/Y5z
 #: src/modules/spreadsheet-import/steps/components/UploadStep/components/DropZone.tsx
@@ -1155,19 +1155,19 @@ msgstr "{label}（已弃用）"
 #. js-lingui-id: 6cIOfZ
 #: src/modules/views/components/SoftDeleteFilterChip.tsx
 msgid "{label} filter"
-msgstr ""
+msgstr "{label} 筛选条件"
 
 #. js-lingui-id: SJ7pLq
 #: src/modules/views/editable-chip/components/EditableSortChip.tsx
 #: src/modules/views/editable-chip/components/EditableSortChip.tsx
 msgid "{label} sort"
-msgstr ""
+msgstr "按 {label} 排序"
 
 #. js-lingui-id: PhDePs
 #: src/modules/object-record/record-filter/components/RecordFilterChipValueInput.tsx
 #: src/modules/page-layout/dashboard-filters/components/DashboardFilterDefaultValueInlineInput.tsx
 msgid "{label} value"
-msgstr ""
+msgstr "{label} 值"
 
 #. js-lingui-id: q8vaHD
 #: src/modules/object-core/workflows/versions/components/CoreWorkflowVersionsListItem.tsx
@@ -1328,7 +1328,7 @@ msgstr "{fieldCount} 个字段中已预填 {prefilledCount} 个"
 #. js-lingui-id: NOJJ2Z
 #: src/modules/views/editable-chip/components/EditableSortChip.tsx
 msgid "{propertyLabel}, {directionLabel}"
-msgstr ""
+msgstr "{propertyLabel}，{directionLabel}"
 
 #. js-lingui-id: LA2w8d
 #: src/modules/settings/applications/components/SettingsApplicationConnectionProviderSection.tsx
@@ -1456,7 +1456,7 @@ msgstr "{runCount, plural, other {# 轮}}"
 #. js-lingui-id: 1dBEjB
 #: src/modules/settings/billing/components/SettingsBillingSubscriptionInfo.tsx
 msgid "{scheduledPlanLabel} (new)"
-msgstr ""
+msgstr "{scheduledPlanLabel}（新）"
 
 #. js-lingui-id: yHihjH
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceUsageLimitModal.tsx
@@ -1765,12 +1765,12 @@ msgstr "≈ 每周 100 个 AI 任务"
 #. js-lingui-id: VIKLFF
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "≈ 20,000 workflow steps"
-msgstr ""
+msgstr "约 20,000 个工作流步骤"
 
 #. js-lingui-id: 7djVDS
 #: src/modules/settings/billing/constants/SettingsBillingPersonalAiUsageComparisonRow.ts
 msgid "≈ 200 AI tasks/week"
-msgstr ""
+msgstr "约 200 个 AI 任务/周"
 
 #. js-lingui-id: qjBGD6
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
@@ -1841,7 +1841,7 @@ msgstr "每积分 $1，$20/月起"
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "$7/account/month"
-msgstr ""
+msgstr "$7/账户/月"
 
 #. js-lingui-id: Cx0xl3
 #: src/modules/workflow/workflow-steps/workflow-actions/delay-actions/components/WorkflowEditActionDelay.tsx
@@ -1874,7 +1874,7 @@ msgstr "每用户每月 1 积分"
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "1 free account/user"
-msgstr ""
+msgstr "1 个免费账户/用户"
 
 #. js-lingui-id: 4pzLrc
 #: src/modules/settings/data-model/object-details/components/SettingsObjectRelationItemTableRow.tsx
@@ -1915,7 +1915,7 @@ msgstr "1. 邮件"
 #. js-lingui-id: gk85TS
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "10 free hours/user/month"
-msgstr ""
+msgstr "10 个免费小时/用户/月"
 
 #. js-lingui-id: 6WQdu8
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
@@ -1943,7 +1943,7 @@ msgstr "2 列"
 #. js-lingui-id: zuUNV3
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "2 credits/user/month"
-msgstr ""
+msgstr "2 积分/用户/月"
 
 #. js-lingui-id: Ur5nZV
 #: src/modules/settings/billing/constants/SettingsBillingLogRetentionComparisonRow.ts
@@ -1961,7 +1961,7 @@ msgstr "2 年"
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "20 free hours/user/month"
-msgstr ""
+msgstr "20 个免费小时/用户/月"
 
 #. js-lingui-id: 8aH7ml
 #: src/modules/logic-functions/components/LogicFunctionExecutionResult.tsx
@@ -4198,6 +4198,7 @@ msgstr "琥珀色"
 #: src/modules/object-record/record-field/ui/form-types/components/FormCurrencyFieldInput.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceCreditGrantModal.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceCreditGrantsTable.tsx
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 #: src/modules/settings/billing/utils/getUsageLimitAmountInput.ts
 #: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
@@ -5796,6 +5797,7 @@ msgid "Billed monthly"
 msgstr "按月计费"
 
 #. js-lingui-id: LvsN4a
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 msgid "Billed per"
 msgstr "计费方式"
@@ -6137,7 +6139,7 @@ msgstr "突发"
 #: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
 msgctxt "call kind"
 msgid "Busy"
-msgstr ""
+msgstr "忙碌"
 
 #. js-lingui-id: yjeERL
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
@@ -6349,7 +6351,7 @@ msgstr "日历小部件"
 #: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
 msgctxt "call kind"
 msgid "Call"
-msgstr ""
+msgstr "通话"
 
 #. js-lingui-id: oQhLzs
 #: src/modules/side-panel/pages/ai-chat-tool-call/components/SidePanelAiChatToolCallPageContent.tsx
@@ -6360,7 +6362,7 @@ msgstr "调用 ID"
 #: src/modules/activities/timeline-activities/rows/call/components/EventCardCall.tsx
 #: src/modules/activities/timeline-activities/rows/call/components/EventCardCall.tsx
 msgid "Call not found"
-msgstr ""
+msgstr "未找到通话"
 
 #. js-lingui-id: cHma9m
 #: src/modules/activities/calendar/components/CalendarEventCallRecorderAvatar.tsx
@@ -6370,7 +6372,7 @@ msgstr "通话录音"
 #. js-lingui-id: ZChgvl
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "Call Recorder"
-msgstr ""
+msgstr "通话录音"
 
 #. js-lingui-id: wYLT8I
 #: src/modules/onboarding/components/free-credits/OnboardingFreeCreditsPopoverContent.tsx
@@ -8491,7 +8493,7 @@ msgid "Connected"
 msgstr "已连接"
 
 #. js-lingui-id: o+a0y2
-#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
+#: src/modules/settings/applications/utils/getApplicationBillingPriceUnitOptions.ts
 msgid "Connected account"
 msgstr "已连接账户"
 
@@ -8585,7 +8587,7 @@ msgstr "容器"
 #. js-lingui-id: V3hvHK
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
 msgid "contains"
-msgstr ""
+msgstr "包含"
 
 #. js-lingui-id: /5mghO
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
@@ -10205,7 +10207,7 @@ msgstr "自定义字段"
 #. js-lingui-id: faqkHL
 #: src/modules/object-record/record-filter/components/RecordFilterChip.tsx
 msgid "Customize filter"
-msgstr ""
+msgstr "自定义筛选器"
 
 #. js-lingui-id: s60PUr
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectLayout.tsx
@@ -10300,6 +10302,7 @@ msgid "Daily, kept 30 days"
 msgstr "每日，保留 30 天"
 
 #. js-lingui-id: Zz6Cxn
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 #: src/modules/settings/billing/components/SettingsBillingLimitEditForm.tsx
 #: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
 #: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
@@ -10715,7 +10718,7 @@ msgstr "默认角色"
 #: src/modules/side-panel/pages/page-layout/components/DashboardFilterCreateForm.tsx
 #: src/modules/side-panel/pages/page-layout/components/SidePanelDashboardFilterSettings.tsx
 msgid "Default value"
-msgstr ""
+msgstr "默认值"
 
 #. js-lingui-id: aQ8swY
 #: src/modules/settings/data-model/fields/forms/boolean/constants/SettingsBooleanFieldFormDefinition.ts
@@ -10805,6 +10808,8 @@ msgstr "删除"
 #: src/modules/page-layout/widgets/fields/components/FieldsConfigurationGroupDropdown.tsx
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminDeleteJobsConfirmationModal.tsx
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminQueueJobRowDropdownMenu.tsx
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 #: src/modules/settings/billing/components/SettingsBillingLimitEditForm.tsx
 #: src/modules/settings/data-model/object-details/components/SettingsObjectFieldDisabledActionDropdown.tsx
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
@@ -11084,6 +11089,11 @@ msgstr "删除选项"
 msgid "Delete or transfer this app registration"
 msgstr "删除或转移此应用注册"
 
+#. js-lingui-id: SCB5ix
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "Delete price"
+msgstr "删除价格"
+
 #. js-lingui-id: LUsa0/
 #: src/modules/workflow/workflow-steps/workflow-actions/constants/actions/DeleteRecordAction.ts
 msgid "Delete Record"
@@ -11153,6 +11163,11 @@ msgstr "删除此集成"
 #: src/modules/settings/billing/components/SettingsBillingLimitEditForm.tsx
 msgid "Delete this limit?"
 msgstr "删除此限额？"
+
+#. js-lingui-id: yfPdsb
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "Delete this price"
+msgstr "删除此价格"
 
 #. js-lingui-id: c0vHQI
 #: src/modules/settings/roles/role-settings/components/SettingsRoleSettings.tsx
@@ -11810,7 +11825,7 @@ msgstr "不重复"
 #. js-lingui-id: 1JWTz1
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
 msgid "doesn't contain"
-msgstr ""
+msgstr "不包含"
 
 #. js-lingui-id: U9q4zF
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
@@ -13378,6 +13393,11 @@ msgstr "请输入您的双因素身份验证代码以进行确认。"
 #. js-lingui-id: GpB8YV
 #: src/modules/settings/billing/constants/BillingPlanLabels.ts
 msgid "Enterprise"
+msgstr "企业"
+
+#. js-lingui-id: rmZVdg
+#: src/modules/settings/components/SettingsEnterpriseFeatureGateCard.tsx
+msgid "Enterprise feature"
 msgstr ""
 
 #. js-lingui-id: YKwRCb
@@ -13476,6 +13496,11 @@ msgstr "删除应用时出错"
 msgid "Error deleting invitation"
 msgstr "删除邀请时出错"
 
+#. js-lingui-id: FsJTZF
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "Error deleting price"
+msgstr "删除价格时出错"
+
 #. js-lingui-id: cyvTSq
 #: src/modules/settings/security/components/sso/SettingsSecuritySsoRowDropdownMenu.tsx
 msgid "Error deleting SSO Identity Provider"
@@ -13494,7 +13519,7 @@ msgstr "加载日历事件时出错"
 #. js-lingui-id: 5zcL7M
 #: src/modules/activities/timeline-activities/rows/call/components/EventCardCall.tsx
 msgid "Error loading call"
-msgstr ""
+msgstr "加载通话时出错"
 
 #. js-lingui-id: 2GvilU
 #: src/modules/activities/timeline-activities/rows/message/components/EventCardMessage.tsx
@@ -13541,6 +13566,11 @@ msgstr "重置变量时出错"
 msgid "Error rotating client secret"
 msgstr "轮换客户端密钥时出错"
 
+#. js-lingui-id: wbaWJF
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "Error saving price"
+msgstr "保存价格时出错"
+
 #. js-lingui-id: 2AvJlR
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
 msgid "Error transferring the Organization key"
@@ -13551,11 +13581,6 @@ msgstr "转移组织密钥时出错"
 #: src/modules/settings/applications/hooks/useUninstallApplication.ts
 msgid "Error uninstalling application."
 msgstr ""
-
-#. js-lingui-id: G+FtVP
-#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
-msgid "Error updating prices"
-msgstr "更新价格时出错"
 
 #. js-lingui-id: fQYyhK
 #: src/pages/settings/applications/tabs/SettingsApplicationRegistrationOAuthTab.tsx
@@ -14272,7 +14297,7 @@ msgstr "失败 · 14天"
 #. js-lingui-id: FFlA6N
 #: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
 msgid "Failed call"
-msgstr ""
+msgstr "呼叫失败"
 
 #. js-lingui-id: hGfbkg
 #: src/modules/activities/files/utils/downloadFile.ts
@@ -17418,7 +17443,7 @@ msgstr "包含"
 #. js-lingui-id: RLj2uV
 #: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
 msgid "Incoming call"
-msgstr ""
+msgstr "呼入电话"
 
 #. js-lingui-id: mtGDyy
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingContent.tsx
@@ -17476,7 +17501,7 @@ msgstr "索引已删除"
 #. js-lingui-id: R8LmVW
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "Index management"
-msgstr ""
+msgstr "索引管理"
 
 #. js-lingui-id: pZ/USH
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
@@ -17798,7 +17823,7 @@ msgid "Invalid 2FA information."
 msgstr "无效的 2FA 信息。"
 
 #. js-lingui-id: 5zbbOn
-#: src/modules/settings/applications/validation-schemas/applicationRegistrationPricingFormSchema.ts
+#: src/modules/settings/applications/validation-schemas/applicationRegistrationPriceFormSchema.ts
 msgid "Invalid amount"
 msgstr "金额无效"
 
@@ -18060,7 +18085,7 @@ msgstr "鸢尾色"
 #. js-lingui-id: e0sHua
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
 msgid "is"
-msgstr ""
+msgstr "是"
 
 #. js-lingui-id: W153SA
 #: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterOperatorLabel.ts
@@ -18071,7 +18096,7 @@ msgstr "是"
 #. js-lingui-id: EKHLgg
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
 msgid "is after or equal"
-msgstr ""
+msgstr "为晚于或等于"
 
 #. js-lingui-id: jI6+Q3
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
@@ -18086,7 +18111,7 @@ msgstr "是以下任一项"
 #. js-lingui-id: c5G6RY
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
 msgid "is before"
-msgstr ""
+msgstr "在之前"
 
 #. js-lingui-id: NgIlDJ
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
@@ -18096,7 +18121,7 @@ msgstr "在之前"
 #. js-lingui-id: w69moh
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
 msgid "is between"
-msgstr ""
+msgstr "介于之间"
 
 #. js-lingui-id: mayM2x
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
@@ -18106,7 +18131,7 @@ msgstr "介于"
 #. js-lingui-id: 5YQ+ks
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
 msgid "is empty"
-msgstr ""
+msgstr "为空"
 
 #. js-lingui-id: Hte7bc
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
@@ -18116,7 +18141,7 @@ msgstr "为空"
 #. js-lingui-id: 8+pwcF
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
 msgid "is in future"
-msgstr ""
+msgstr "在未来"
 
 #. js-lingui-id: glSyvW
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
@@ -18126,7 +18151,7 @@ msgstr "在未来"
 #. js-lingui-id: ZP475r
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
 msgid "is in past"
-msgstr ""
+msgstr "在过去"
 
 #. js-lingui-id: F9Vw4E
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
@@ -18141,7 +18166,7 @@ msgstr "不属于以下任一项"
 #. js-lingui-id: kihN8/
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
 msgid "is not"
-msgstr ""
+msgstr "不是"
 
 #. js-lingui-id: 5pz6vU
 #: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterOperatorLabel.ts
@@ -18202,7 +18227,7 @@ msgstr "不是有效的 UUID"
 #. js-lingui-id: Y6yeW3
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
 msgid "is not empty"
-msgstr ""
+msgstr "不为空"
 
 #. js-lingui-id: ldI7NO
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
@@ -18212,7 +18237,7 @@ msgstr "不为空"
 #. js-lingui-id: fcAA4A
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
 msgid "is not null"
-msgstr ""
+msgstr "不是零值"
 
 #. js-lingui-id: HQFVAU
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
@@ -18227,7 +18252,7 @@ msgstr "是相对的"
 #. js-lingui-id: 7YHIRC
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
 msgid "is today{timeZoneAbbreviationSuffix}"
-msgstr ""
+msgstr "为今天{timeZoneAbbreviationSuffix}"
 
 #. js-lingui-id: 8vhfz7
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
@@ -18531,6 +18556,7 @@ msgstr "实验室"
 
 #. js-lingui-id: 87a/t/
 #: src/modules/object-record/record-field/ui/meta-types/input/components/LinksFieldEditInputs.tsx
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerLabelField.tsx
 #: src/modules/settings/mcp-servers/components/SettingsMcpServersTable.tsx
 #: src/modules/settings/translations/components/SettingsMetadataTranslationsSection.tsx
@@ -18553,7 +18579,7 @@ msgid "Label is not transliterable"
 msgstr "标签不可音译"
 
 #. js-lingui-id: w8Rv8T
-#: src/modules/settings/applications/validation-schemas/applicationRegistrationPricingFormSchema.ts
+#: src/modules/settings/applications/validation-schemas/applicationRegistrationPriceFormSchema.ts
 #: src/modules/settings/mcp-servers/validation-schemas/mcpServerFormSchema.ts
 #: src/pages/settings/admin-panel/SettingsAdminNewAiModel.tsx
 #: src/pages/settings/admin-panel/SettingsAdminNewAiProvider.tsx
@@ -19265,10 +19291,10 @@ msgstr "限制"
 msgid "Limits could not be loaded."
 msgstr "无法加载限额。"
 
-#. js-lingui-id: iGG0MA
+#. js-lingui-id: ZqqV9c
 #: src/modules/settings/billing/components/SettingsBillingLimitsTable.tsx
-msgid "Limits on members, API keys and apps require the Organization plan."
-msgstr "成员、API 密钥和应用的限额需要 Organization 套餐。"
+msgid "Limits on members, API keys and apps require the {usageLimitPlanLabel} plan."
+msgstr ""
 
 #. js-lingui-id: DXCDta
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
@@ -19381,7 +19407,7 @@ msgstr "已关联的记录"
 #. js-lingui-id: ZAl4Is
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "LinkedIn messaging"
-msgstr ""
+msgstr "LinkedIn 消息"
 
 #. js-lingui-id: tVNrrY
 #: src/modules/settings/data-model/constants/SettingsCompositeFieldTypeConfigs.ts
@@ -19731,7 +19757,7 @@ msgstr "日志保留期"
 #. js-lingui-id: +wPzzT
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
 msgid "Log retention drops to {targetLogRetention} and older logs are deleted."
-msgstr ""
+msgstr "日志保留期缩短至 {targetLogRetention}，较早的日志将被删除。"
 
 #. js-lingui-id: ZQMmpY
 #: src/modules/log-console/components/LogConsole.tsx
@@ -20358,7 +20384,7 @@ msgstr ""
 #: src/modules/log-console/constants/LogConsolePageViewColumns.tsx
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 #: src/modules/log-console/constants/LogConsoleSources.tsx
-#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
+#: src/modules/settings/applications/utils/getApplicationBillingPriceUnitOptions.ts
 msgid "Member"
 msgstr "成员"
 
@@ -20696,7 +20722,7 @@ msgstr "触发之间的分钟数"
 #. js-lingui-id: CegUTw
 #: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
 msgid "Missed call"
-msgstr ""
+msgstr "未接来电"
 
 #. js-lingui-id: 0z4Od/
 #: src/pages/settings/applications/components/SettingsClaimApplicationSection.tsx
@@ -20886,6 +20912,11 @@ msgstr "每月"
 #: src/modules/settings/enterprise/components/EnterprisePlanModal.tsx
 msgid "Monthly"
 msgstr "每月"
+
+#. js-lingui-id: tIs2Ao
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "Monthly amount for new installations"
+msgstr "新安装的每月金额"
 
 #. js-lingui-id: WHc/gS
 #: src/modules/activities/calendar/components/CalendarEventComposerRecurrenceFields.tsx
@@ -21621,6 +21652,11 @@ msgstr "新收件箱消息将以这种方式显示"
 msgid "New Index"
 msgstr "新建索引"
 
+#. js-lingui-id: TG/4lL
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "New installations will no longer pay this price. Existing installations keep the price they accepted."
+msgstr "新安装将不再支付此价格。现有安装将保留其接受的价格。"
+
 #. js-lingui-id: o8MyXb
 #: src/pages/settings/developers/api-keys/SettingsDevelopersApiKeysNew.tsx
 msgid "New key"
@@ -21668,6 +21704,11 @@ msgstr "新对象"
 #: src/pages/auth/PasswordReset.tsx
 msgid "New Password"
 msgstr "新密码"
+
+#. js-lingui-id: E4mcPK
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "New price"
+msgstr "新价格"
 
 #. js-lingui-id: b7dIer
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideNewRuleButton.tsx
@@ -21989,7 +22030,7 @@ msgstr "尚未记录任何 AI 用量数据。"
 #. js-lingui-id: 5P+oLK
 #: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
 msgid "No answer"
-msgstr ""
+msgstr "未接听"
 
 #. js-lingui-id: 9mx36q
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentTable.tsx
@@ -22346,7 +22387,7 @@ msgstr "此账户未找到文件夹"
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "No free hours"
-msgstr ""
+msgstr "无免费小时"
 
 #. js-lingui-id: /2AEiG
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringFunctionsTable.tsx
@@ -23117,7 +23158,7 @@ msgstr "不包含"
 #. js-lingui-id: xIq8qT
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
 msgid "Not included in the new {planLabel} plan: {lostFeatures}."
-msgstr ""
+msgstr "新 {planLabel} 方案不包含：{lostFeatures}。"
 
 #. js-lingui-id: i/2ImT
 #: src/modules/settings/admin-panel/apps/components/SettingsAdminApps.tsx
@@ -23692,7 +23733,7 @@ msgstr "人员之间的一对一对话"
 #. js-lingui-id: FseQqG
 #: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
 msgid "Ongoing call"
-msgstr ""
+msgstr "通话进行中"
 
 #. js-lingui-id: oXOSPE
 #: src/modules/ai-chat/composer/utils/getAiChatDraftIntroStatus.ts
@@ -24268,7 +24309,6 @@ msgstr ""
 #: src/modules/settings/billing/constants/BillingPlanLabels.ts
 #: src/modules/settings/billing/constants/BillingPlanLabels.ts
 #: src/modules/settings/billing/constants/BillingPlanLabels.ts
-#: src/modules/settings/enterprise/components/OrganizationAdornment.tsx
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
 msgid "Organization"
@@ -24428,7 +24468,7 @@ msgstr "结果未知"
 #. js-lingui-id: h32Vje
 #: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
 msgid "Outgoing call"
-msgstr ""
+msgstr "呼出电话"
 
 #. js-lingui-id: gdC3cZ
 #: src/modules/settings/app-preferences/constants/BuiltInAccountApps.ts
@@ -24894,7 +24934,7 @@ msgid "per member"
 msgstr "每位成员"
 
 #. js-lingui-id: Ko6I56
-#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 msgid "Per member"
 msgstr "每位成员"
 
@@ -25580,13 +25620,19 @@ msgstr "先前值："
 
 #. js-lingui-id: a7u1N9
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringSubscriptionPricesTable.tsx
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 msgid "Price"
 msgstr "价格"
 
-#. js-lingui-id: BxXOEr
-#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
-msgid "Prices updated"
-msgstr "价格已更新"
+#. js-lingui-id: CueauF
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "Price deleted"
+msgstr "价格已删除"
+
+#. js-lingui-id: RKNnLI
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "Price saved"
+msgstr "价格已保存"
 
 #. js-lingui-id: aHCEmh
 #: src/pages/settings/admin-panel/SettingsAdminNewAiModel.tsx
@@ -26917,7 +26963,7 @@ msgstr "移除 {assistantName}"
 #. js-lingui-id: 5IZyR0
 #: src/modules/object-record/record-filter/components/RecordFilterChip.tsx
 msgid "Remove {fieldLabel} filter"
-msgstr ""
+msgstr "移除 {fieldLabel} 过滤器"
 
 #. js-lingui-id: 9iDzU8
 #: src/modules/chat/components/ChatAttachmentTile.tsx
@@ -26933,12 +26979,12 @@ msgstr "移除 {label}"
 #. js-lingui-id: AIL7gQ
 #: src/modules/views/components/SoftDeleteFilterChip.tsx
 msgid "Remove {label} filter"
-msgstr ""
+msgstr "移除 {label} 过滤器"
 
 #. js-lingui-id: b1C2gA
 #: src/modules/views/editable-chip/components/EditableSortChip.tsx
 msgid "Remove {label} sort"
-msgstr ""
+msgstr "移除 {label} 排序"
 
 #. js-lingui-id: elnmVe
 #: src/modules/object-core/agents/components/CoreAgentTriggersSection.tsx
@@ -26973,7 +27019,7 @@ msgstr "移除对所有记录的访问权限"
 #. js-lingui-id: +NKo8t
 #: src/modules/views/advanced-filter-chip/components/AdvancedFilterChip.tsx
 msgid "Remove advanced filter"
-msgstr ""
+msgstr "移除高级筛选"
 
 #. js-lingui-id: VjbCv0
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectForm.tsx
@@ -27097,11 +27143,6 @@ msgstr "移除覆盖"
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentPermissionsPermissionRow.tsx
 msgid "Remove permission"
 msgstr "移除权限"
-
-#. js-lingui-id: OyIryn
-#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
-msgid "Remove price"
-msgstr "移除价格"
 
 #. js-lingui-id: bKJVLZ
 #: src/pages/settings/admin-panel/SettingsAdminAiProviderDetail.tsx
@@ -27426,7 +27467,7 @@ msgstr "重置"
 #. js-lingui-id: kNvyyg
 #: src/modules/object-record/record-filter/components/RecordFilterChip.tsx
 msgid "Reset {fieldLabel} filter"
-msgstr ""
+msgstr "重置 {fieldLabel} 筛选器"
 
 #. js-lingui-id: 1BEcEg
 #: src/modules/settings/two-factor-authentication/components/DeleteTwoFactorAuthenticationMethod.tsx
@@ -27437,7 +27478,7 @@ msgstr "重置 2FA"
 #. js-lingui-id: 5FOB1h
 #: src/modules/page-layout/dashboard-filters/components/DashboardFiltersResetButton.tsx
 msgid "Reset all"
-msgstr ""
+msgstr "全部重置"
 
 #. js-lingui-id: kw0Yv1
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectLayout.tsx
@@ -28179,7 +28220,6 @@ msgstr "星期六"
 #: src/modules/side-panel/pages/record-update-form/components/SidePanelRecordUpdateFormPage.tsx
 #: src/modules/validation-rules/components/SettingsValidationRuleCreateForm.tsx
 #: src/modules/validation-rules/components/SettingsValidationRuleEditForm.tsx
-#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 #: src/pages/settings/data-model/new-field/SettingsObjectNewFieldConfigure.tsx
 msgid "Save"
 msgstr "保存"
@@ -30055,7 +30095,7 @@ msgstr "跨运行按键共享"
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "Shared by the workspace"
-msgstr ""
+msgstr "由工作区共享"
 
 #. js-lingui-id: JTP6zD
 #: src/pages/settings/communications/SettingsWorkspaceCommunicationGroupChannelDetail.tsx
@@ -31471,7 +31511,7 @@ msgstr "订阅将于 {0} 切换为按月计费。"
 #. placeholder {0}: getBeautifiedRenewDate()
 #: src/modules/settings/billing/hooks/useApplyBillingSubscriptionChange.ts
 msgid "Subscription will be switched to the new {planLabel} plan on {0}."
-msgstr ""
+msgstr "订阅将于 {0} 切换至新 {planLabel} 方案。"
 
 #. js-lingui-id: P6F38F
 #: src/modules/getting-started/components/step-preview/GettingStartedDataModelPreview.tsx
@@ -31676,7 +31716,7 @@ msgstr "切换为生产实例"
 #. js-lingui-id: M9WlQj
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
 msgid "Switch to the new {planLabel} plan?"
-msgstr ""
+msgstr "切换到新 {planLabel} 方案？"
 
 #. js-lingui-id: QfzgpH
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
@@ -32007,6 +32047,11 @@ msgstr "队友可以看到您与谁交谈，但看不到您写的内容。"
 #: src/modules/settings/emailing-domains/utils/getEmailingDomainStatusDisplay.ts
 msgid "Temporary Failure"
 msgstr "临时故障"
+
+#. js-lingui-id: 4Y5H+g
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "Terms"
+msgstr "条款"
 
 #. js-lingui-id: h0xgxg
 #: src/modules/settings/applications/components/SettingsApplicationAboutSidebar.tsx
@@ -32976,7 +33021,7 @@ msgstr "这将取消原定于 {0} 切换为 {upcomingPlanLabel} 的安排。"
 #. placeholder {0}: getBeautifiedRenewDate()
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
 msgid "This cancels the scheduled switch to the new {upcomingPlanLabel} plan on {0}."
-msgstr ""
+msgstr "这将取消原定于 {0} 切换到新 {upcomingPlanLabel} 方案的安排。"
 
 #. js-lingui-id: kcwAVF
 #: src/modules/side-panel/pages/search-ai-chats/components/SidePanelAiChatPickerList.tsx
@@ -35156,6 +35201,17 @@ msgstr "升级到 {0}"
 msgid "Upgrade to {0} credits for ${1}/{2}."
 msgstr "升级至 {0} 积分，价格为 ${1}/{2}。"
 
+#. js-lingui-id: KV+N7u
+#: src/modules/log-console/components/LogConsole.tsx
+#: src/modules/settings/event-logs/components/SettingsLogs.tsx
+msgid "Upgrade to {auditLogsPlanLabel} to see these logs."
+msgstr ""
+
+#. js-lingui-id: U1YpEh
+#: src/modules/settings/roles/components/SettingsRolesList.tsx
+msgid "Upgrade to {customRolesPlanLabel} to create custom roles"
+msgstr ""
+
 #. js-lingui-id: ifDKU9
 #: src/modules/settings/billing/hooks/useBillingPlanActions.ts
 msgid "Upgrade to {planLabel}"
@@ -35166,6 +35222,36 @@ msgstr "升级到 {planLabel}"
 msgid "Upgrade to {planLabel}?"
 msgstr "升级到 {planLabel}?"
 
+#. js-lingui-id: UcSPfo
+#: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
+msgid "Upgrade to {relatedRecordsPlanLabel} to set related records."
+msgstr ""
+
+#. js-lingui-id: h9BPJk
+#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideNewRuleButton.tsx
+msgid "Upgrade to {rowLevelPermissionsPlanLabel} to add record-level permissions"
+msgstr ""
+
+#. js-lingui-id: i9jLfj
+#: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
+msgid "Upgrade to {rowLevelPermissionsPlanLabel} to set record-level conditions."
+msgstr ""
+
+#. js-lingui-id: +X4C45
+#: src/modules/settings/security/components/SettingsSecuritySettings.tsx
+msgid "Upgrade to {ssoPlanLabel} to configure SSO."
+msgstr ""
+
+#. js-lingui-id: kYa8iP
+#: src/modules/settings/billing/components/SettingsBillingLimitSpenderSelect.tsx
+msgid "Upgrade to {usageLimitPlanLabel}"
+msgstr ""
+
+#. js-lingui-id: P/r+sF
+#: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
+msgid "Upgrade to {validationRulesPlanLabel} to set validation rules."
+msgstr ""
+
 #. js-lingui-id: mjRbV9
 #: src/modules/settings/billing/hooks/useBillingPlanActions.ts
 msgid "Upgrade to annual"
@@ -35175,47 +35261,6 @@ msgstr "升级为按年计费"
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
 msgid "Upgrade to annual billing?"
 msgstr "升级为按年计费？"
-
-#. js-lingui-id: LiRjC+
-#: src/modules/settings/billing/components/SettingsBillingLimitSpenderSelect.tsx
-msgid "Upgrade to Organization"
-msgstr "升级到组织计划"
-
-#. js-lingui-id: fmKKr1
-#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideNewRuleButton.tsx
-msgid "Upgrade to Organization to add record-level permissions"
-msgstr "升级到组织版以添加记录级权限"
-
-#. js-lingui-id: SN4fM+
-#: src/modules/settings/security/components/SettingsSecuritySettings.tsx
-msgid "Upgrade to Organization to configure SSO."
-msgstr "升级到组织版以配置 SSO。"
-
-#. js-lingui-id: LNDff6
-#: src/modules/settings/roles/components/SettingsRolesList.tsx
-msgid "Upgrade to Organization to create custom roles"
-msgstr "升级到组织版以创建自定义角色"
-
-#. js-lingui-id: 1BvxoG
-#: src/modules/log-console/components/LogConsole.tsx
-#: src/modules/settings/event-logs/components/SettingsLogs.tsx
-msgid "Upgrade to Organization to see these logs."
-msgstr "升级到组织版以查看这些日志。"
-
-#. js-lingui-id: +C+fSY
-#: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
-msgid "Upgrade to Organization to set record-level conditions."
-msgstr "升级到组织版以设置记录级条件。"
-
-#. js-lingui-id: fbsbMC
-#: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
-msgid "Upgrade to Organization to set related records."
-msgstr "升级到组织版以设置相关记录。"
-
-#. js-lingui-id: Pe/uhP
-#: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
-msgid "Upgrade to Organization to set validation rules."
-msgstr "升级到组织版以设置验证规则。"
 
 #. js-lingui-id: KzLXgo
 #: src/modules/settings/admin-panel/ai/components/SettingsAdminAI.tsx
@@ -36188,7 +36233,7 @@ msgstr "可视化数据模型"
 #: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
 msgctxt "call kind"
 msgid "Voicemail"
-msgstr ""
+msgstr "语音信箱"
 
 #. js-lingui-id: Ii6BOL
 #: src/modules/ai-chat/components/AiModelTierInformationButton.tsx
@@ -36615,6 +36660,11 @@ msgstr "{applicationName} 向您的工作区添加的内容"
 #: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleAllowsSection.tsx
 msgid "What {roleLabel} can do on {objectLabelPlural} matching this record-level permission."
 msgstr "{roleLabel} 可以对符合此记录级权限的 {objectLabelPlural} 执行的操作。"
+
+#. js-lingui-id: OWfn/t
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "What a workspace sees and pays for when it installs the application"
+msgstr "工作区安装该应用程序时看到并支付的内容"
 
 #. js-lingui-id: 1rpyKy
 #: src/modules/object-core/agents/components/CoreAgentModelSection.tsx
@@ -37094,6 +37144,8 @@ msgstr "工作时间开始"
 #: src/modules/settings/admin-panel/components/SettingsAdminGeneral.tsx
 #: src/modules/settings/ai/utils/getSettingsAiBreadcrumbLinks.ts
 #: src/modules/settings/applications/components/SettingsApplicationContentPageLayout.tsx
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+#: src/modules/settings/applications/utils/getApplicationBillingPriceUnitOptions.ts
 #: src/modules/settings/billing/components/SettingsBillingLimitEditForm.tsx
 #: src/modules/settings/billing/components/SettingsBillingLimitSpenderSelect.tsx
 #: src/modules/settings/billing/components/SettingsBillingLimitSpenderSelect.tsx
@@ -37119,7 +37171,6 @@ msgstr "工作时间开始"
 #: src/pages/settings/ai/SettingsAiUsageUserDetail.tsx
 #: src/pages/settings/ai/SettingsToolDetail.tsx
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationInstalledWorkspaces.tsx
-#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 #: src/pages/settings/applications/SettingsApplicationCommandMenuItemDetail.tsx
 #: src/pages/settings/applications/SettingsApplicationConnectionDetail.tsx
 #: src/pages/settings/applications/SettingsApplicationConnectWithApiKey.tsx
@@ -37610,7 +37661,7 @@ msgstr "您无权访问此标签页中的任何内容。"
 #. js-lingui-id: IO4sZZ
 #: src/modules/activities/timeline-activities/rows/call/components/EventCardCall.tsx
 msgid "You don't have access to this call"
-msgstr ""
+msgstr "您无权访问此通话"
 
 #. js-lingui-id: SDVtJI
 #: src/modules/object-record/record-index/components/RecordIndexEmptyStateNotShared.tsx
@@ -37645,7 +37696,7 @@ msgstr "您继续使用 {currentPlanLabel} 方案。"
 #. js-lingui-id: u5XEeZ
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
 msgid "You stay on your current {currentPlanLabel} plan."
-msgstr ""
+msgstr "您将继续使用当前的 {currentPlanLabel} 方案。"
 
 #. js-lingui-id: VW98bk
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
@@ -37882,7 +37933,7 @@ msgstr "您的方案将在当前计费周期结束时的 {0} 切换为 {planLabe
 #. placeholder {0}: getBeautifiedRenewDate()
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
 msgid "Your plan switches to the new {planLabel} plan on {0}, at the end of your current billing period."
-msgstr ""
+msgstr "您的方案将在当前计费周期结束时，于 {0} 切换至新 {planLabel} 方案。"
 
 #. js-lingui-id: iizYt1
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
@@ -37925,7 +37976,7 @@ msgstr "您原定于 {0} 切换为 {upcomingPlanLabel} 的安排将保留。"
 #. placeholder {0}: getBeautifiedRenewDate()
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
 msgid "Your scheduled switch to the new {upcomingPlanLabel} plan on {0} is kept."
-msgstr ""
+msgstr "将保留原定于 {0} 切换到新 {upcomingPlanLabel} 方案的安排。"
 
 #. js-lingui-id: 319YPG
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
