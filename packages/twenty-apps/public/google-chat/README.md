@@ -62,7 +62,10 @@ the match. A workspace admin can remove a match in the app settings.
 - **Emails have to match.** A sender whose Google account email is not the
   email of a workspace member gets a fixed reply, and their message is not
   saved.
-- **Text only.** Attachments are not read.
+- **Files need a question.** The app reads PDF, PNG, JPEG, GIF and WebP files
+  uploaded with a question, up to 10 MB each and 10 per message. It says so
+  when it cannot read a file. Google Drive files are not read: upload the file
+  to the chat instead.
 - **In a space, mention the app.** It replies in the thread of the message.
 - **Recent context only.** The app remembers the last 10 questions of a
   conversation.

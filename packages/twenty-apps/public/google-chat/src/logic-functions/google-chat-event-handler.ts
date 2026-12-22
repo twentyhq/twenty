@@ -132,6 +132,7 @@ export const googleChatEventHandler = async (
     googleChatUserId: sender.googleChatUserId,
     workspaceMemberId,
     requestText: event.text,
+    attachments: event.attachments,
     agentDeadlineAtMs:
       startedAtMs + GOOGLE_CHAT_ASSISTANT_AGENT_BUDGET_SECONDS * 1000,
     deliveryDeadlineAtMs:
@@ -145,7 +146,7 @@ export default defineLogicFunction({
   universalIdentifier: GOOGLE_CHAT_EVENT_HANDLER_UNIVERSAL_IDENTIFIER,
   name: 'google-chat-event-handler',
   description:
-    'Receives a verified Google Chat event from the events route, in the workspace that connected the organization of its sender. Connects the organization when the message holds a valid connect code, welcomes a member who opens a direct message, forgets a space the app was removed from, and otherwise matches the sender to a workspace member by email, records the message as a Google Chat Assistant Request, once per message, runs the Google Chat Assistant agent as that member and posts the answer back to the conversation. Messages from senders no member matches are not stored.',
+    'Receives a verified Google Chat event from the events route, in the workspace that connected the organization of its sender. Connects the organization when the message holds a valid connect code, welcomes a member who opens a direct message, forgets a space the app was removed from, and otherwise matches the sender to a workspace member by email, records the message as a Google Chat Assistant Request, once per message, runs the Google Chat Assistant agent as that member, with the PDF and image files uploaded with the message, and posts the answer back to the conversation. Messages from senders no member matches are not stored.',
   timeoutSeconds: GOOGLE_CHAT_ASSISTANT_REQUEST_TIMEOUT_SECONDS,
   handler: googleChatEventHandler,
 });

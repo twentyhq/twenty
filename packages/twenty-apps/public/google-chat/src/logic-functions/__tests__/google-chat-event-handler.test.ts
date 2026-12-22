@@ -7,7 +7,9 @@ import { createServiceAccountKey } from 'src/__tests__/utils/create-service-acco
 import {
   buildAddedToSpaceEvent,
   buildDirectMessageEvent,
+  buildDriveAttachment,
   buildMentionEvent,
+  buildUploadedAttachment,
 } from 'src/__tests__/utils/google-chat-event-fixtures';
 import { stubGoogleChatApi } from 'src/__tests__/utils/stub-google-chat-api';
 import { GOOGLE_CHAT_ASSISTANT_HELP_TEXT } from 'src/logic-functions/constants/google-chat-assistant-help-text';
@@ -55,6 +57,14 @@ vi.mock('twenty-client-sdk/metadata', () => ({
       currentWorkspace: {
         workspaceUrls: { subdomainUrl: 'https://acme.twenty.example/' },
       },
+    });
+    mutation = async () => ({
+      createFileUpload: {
+        fileId: 'file-1',
+        uploadUrl: 'https://files.twenty.example/upload',
+        contentType: 'application/pdf',
+      },
+      completeFileUpload: { id: 'file-1' },
     });
   },
 }));
@@ -303,6 +313,78 @@ describe('Google Chat event handler', () => {
         GOOGLE_CHAT_ASSISTANT_UNSUPPORTED_MESSAGE_TEXT,
       ]);
       expect(runAgent).not.toHaveBeenCalled();
+    });
+
+    it('hands a file uploaded with a question to the agent', async () => {
+      apiCalls = stubGoogleChatApi({
+        googleIdTokenKeys,
+        mediaResponses: {
+          ClxzcGFjZXMvNS1WMy1hQUFBQUU: () => new Response(new Uint8Array([1])),
+        },
+      });
+
+      expect(
+        await handle(
+          buildDirectMessageEvent({
+            text: 'Summarize this quote',
+            attachment: [buildUploadedAttachment()],
+          }),
+        ),
+      ).toBe('ANSWERED');
+      expect(runAgent).toHaveBeenCalledWith(
+        expect.objectContaining({
+          input: [
+            {
+              role: 'user',
+              content: 'Summarize this quote',
+              attachments: [{ fileId: 'file-1', filename: 'quote.pdf' }],
+            },
+          ],
+          additionalInstructions: expect.stringContaining('- "quote.pdf"'),
+        }),
+      );
+      expect(
+        apiCalls.map(({ httpMethod, path }) => `${httpMethod} ${path}`),
+      ).toEqual([
+        'GET media/ClxzcGFjZXMvNS1WMy1hQUFBQUU',
+        'PUT /upload',
+        'POST spaces/5-V3-aAAAAE/messages',
+        'PATCH spaces/5-V3-aAAAAE/messages/reply-3',
+      ]);
+    });
+
+    it('says which files it could not read and still answers the question', async () => {
+      expect(
+        await handle(
+          buildDirectMessageEvent({
+            text: 'Summarize these',
+            attachment: [
+              buildDriveAttachment(),
+              buildUploadedAttachment({
+                contentName: 'data.csv',
+                contentType: 'text/csv',
+              }),
+            ],
+          }),
+        ),
+      ).toBe('ANSWERED');
+      expect(sentTexts()).toEqual([
+        [
+          'I could not read some of the files you sent:',
+          '- `Forecast`: Google Drive files cannot be read. Upload the file to the chat instead.',
+          '- `data.csv`: only PDF, PNG, JPEG, GIF and WebP files can be read.',
+        ].join('\n'),
+        GOOGLE_CHAT_ASSISTANT_THINKING_TEXT,
+        'You have 3 open deals.',
+      ]);
+      expect(runAgent).toHaveBeenCalledWith(
+        expect.objectContaining({
+          input: 'Summarize these',
+          additionalInstructions: expect.stringContaining(
+            'These files reach you as names only',
+          ),
+        }),
+      );
     });
 
     it('skips an event with nothing to answer', async () => {
