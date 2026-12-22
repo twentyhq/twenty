@@ -390,8 +390,7 @@ export class EmailComposerService {
     return this.compose({ ...args, isWorkflowStep: false });
   }
 
-  // For the workflow executor only: a Send Email or Draft Email step sends from the account picked in it, whoever
-  // runs the workflow. Every other path goes through composeEmail, which holds the caller to the mailboxes they can use.
+  // Workflow executor only: a step sends from the account picked in it, whoever runs the workflow
   async composeEmailForWorkflowStep(
     args: ComposeEmailArgs,
   ): Promise<EmailComposerResult> {

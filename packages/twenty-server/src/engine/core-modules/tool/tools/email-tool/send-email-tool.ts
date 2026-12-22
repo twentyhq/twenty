@@ -34,26 +34,34 @@ export class SendEmailTool implements Tool {
     parameters: EmailToolInput,
     context: ToolExecutionContext,
   ): Promise<ToolOutput> {
-    return this.run(parameters, context, (args) =>
-      this.emailComposerService.composeEmail(args),
-    );
+    return this.run({
+      parameters,
+      context,
+      composeEmail: (args) => this.emailComposerService.composeEmail(args),
+    });
   }
 
-  // See EmailComposerService.composeEmailForWorkflowStep
   async executeWorkflowStep(
     parameters: EmailToolInput,
     context: ToolExecutionContext,
   ): Promise<ToolOutput> {
-    return this.run(parameters, context, (args) =>
-      this.emailComposerService.composeEmailForWorkflowStep(args),
-    );
+    return this.run({
+      parameters,
+      context,
+      composeEmail: (args) =>
+        this.emailComposerService.composeEmailForWorkflowStep(args),
+    });
   }
 
-  private async run(
-    parameters: EmailToolInput,
-    context: ToolExecutionContext,
-    composeEmail: EmailComposerService['composeEmail'],
-  ): Promise<ToolOutput> {
+  private async run({
+    parameters,
+    context,
+    composeEmail,
+  }: {
+    parameters: EmailToolInput;
+    context: ToolExecutionContext;
+    composeEmail: EmailComposerService['composeEmail'];
+  }): Promise<ToolOutput> {
     try {
       const result = await composeEmail({
         parameters: {
