@@ -3084,6 +3084,13 @@
             "description": "CSS class applied to the element, or a function that\nreturns a class based on the component's state."
           },
           {
+            "name": "color",
+            "type": "\"accent\" | \"danger\" | \"inherit\" | \"neutral\" | \"success\"",
+            "required": false,
+            "defaultValue": null,
+            "description": "Semantic color of the button. `inherit` uses the surrounding text color for the label, icons, loader, and outline border, with translucent black interaction surfaces. It supports outline, ghost, soft, and link. Resolving solid with inherit throws, including appearance inherited from ButtonGroup and wrapper defaults."
+          },
+          {
             "name": "disabled",
             "type": "boolean",
             "required": false,
@@ -3096,6 +3103,13 @@
             "required": false,
             "defaultValue": null,
             "description": "Adds a shadow and backdrop blur. Neutral outline buttons also use elevated surface colors."
+          },
+          {
+            "name": "emphasis",
+            "type": "\"standard\" | \"subtle\"",
+            "required": false,
+            "defaultValue": "standard",
+            "description": "Uses secondary or tertiary text for neutral buttons. Semantic colors and solid surfaces retain their contrast treatment."
           },
           {
             "name": "endIcon",

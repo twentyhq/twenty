@@ -1,6 +1,6 @@
 import { type LightButtonProps } from '@ui/components/input/LightButton/types/LightButtonProps';
 
-export type FilterChipPropertyProps = Omit<
+export type FilterChipSegmentProps = Omit<
   LightButtonProps,
   'color' | 'emphasis'
 >;
