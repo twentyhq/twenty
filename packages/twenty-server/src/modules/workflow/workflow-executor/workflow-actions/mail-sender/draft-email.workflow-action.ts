@@ -14,7 +14,7 @@ import {
 } from 'src/modules/workflow/workflow-executor/exceptions/workflow-step-executor.exception';
 import { WorkflowExecutionContextService } from 'src/modules/workflow/workflow-executor/services/workflow-execution-context.service';
 import { EmailWorkflowActionBase } from 'src/modules/workflow/workflow-executor/workflow-actions/mail-sender/email-workflow-action.base';
-import { type EmailWorkflowStepTool } from 'src/modules/workflow/workflow-executor/workflow-actions/mail-sender/types/email-workflow-step-tool.type';
+import { type WorkflowStepTool } from 'src/modules/workflow/workflow-executor/workflow-actions/tool-backed/types/workflow-step-tool.type';
 import { isWorkflowDraftEmailAction } from 'src/modules/workflow/workflow-executor/workflow-actions/mail-sender/guards/is-workflow-draft-email-action.guard';
 import { type WorkflowAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
 import { WorkflowRunStepLogWorkspaceService } from 'src/modules/workflow/workflow-runner/workflow-run/workflow-run-step-log.workspace-service';
@@ -41,7 +41,7 @@ export class DraftEmailWorkflowAction extends EmailWorkflowActionBase {
     );
   }
 
-  protected getTool(): EmailWorkflowStepTool {
+  protected getTool(): WorkflowStepTool {
     return this.draftEmailTool;
   }
 

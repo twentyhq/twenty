@@ -226,16 +226,29 @@ export class ConnectedAccountMetadataService {
   }): Promise<ConnectedAccountEntity> {
     const connectedAccount = await this.findByIdOrThrow({ id, workspaceId });
 
+    this.assertUsableByCaller({ connectedAccount, userWorkspaceId });
+
+    return connectedAccount;
+  }
+
+  assertUsableByCaller({
+    connectedAccount,
+    userWorkspaceId,
+  }: {
+    connectedAccount: Pick<
+      ConnectedAccountEntity,
+      'id' | 'scope' | 'userWorkspaceId'
+    >;
+    userWorkspaceId: string | undefined;
+  }): void {
     if (
       !isConnectedAccountUsableByCaller({ connectedAccount, userWorkspaceId })
     ) {
       throw new ConnectedAccountException(
-        `Connected account ${id} is not usable by ${isDefined(userWorkspaceId) ? `user workspace ${userWorkspaceId}` : 'a caller without a user workspace'}`,
+        `Connected account ${connectedAccount.id} is not usable by ${isDefined(userWorkspaceId) ? `user workspace ${userWorkspaceId}` : 'a caller without a user workspace'}`,
         ConnectedAccountExceptionCode.CONNECTED_ACCOUNT_OWNERSHIP_VIOLATION,
       );
     }
-
-    return connectedAccount;
   }
 
   async isAdministrableByCaller({

@@ -3,7 +3,7 @@ import { type ToolInput } from 'src/engine/core-modules/tool/types/tool-input.ty
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 import { type Tool } from 'src/engine/core-modules/tool/types/tool.type';
 
-export type EmailWorkflowStepTool = Tool & {
+export type WorkflowStepTool = Tool & {
   executeWorkflowStep(
     input: ToolInput,
     context: ToolExecutionContext,

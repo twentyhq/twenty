@@ -244,7 +244,7 @@ describe('EmailComposerService connected account resolution (integration)', () =
             },
             operation: EmailOperation.SEND,
           }),
-        ).rejects.toThrow(/not found|No connected account found/);
+        ).rejects.toThrow('No connected account found for id');
       },
     );
 
@@ -310,7 +310,7 @@ describe('EmailComposerService connected account resolution (integration)', () =
           operation: EmailOperation.SEND,
         }),
       ).rejects.toThrow(
-        `Connected account ${UNKNOWN_CONNECTED_ACCOUNT_ID} not found`,
+        `No connected account found for id '${UNKNOWN_CONNECTED_ACCOUNT_ID}'`,
       );
     });
 

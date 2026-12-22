@@ -32,7 +32,7 @@ import { EmailComposerResult } from 'src/engine/core-modules/tool/tools/email-to
 import { getEmailRecipientsError } from 'src/engine/core-modules/email/utils/get-email-recipients-error.util';
 import { parseCommaSeparatedEmails } from 'src/engine/core-modules/email/utils/parse-comma-separated-emails.util';
 import { parseEmailDocumentOrThrow } from 'src/engine/core-modules/tool/tools/email-tool/utils/parse-email-document-or-throw.util';
-import { selectConnectedAccountIdForCaller } from 'src/engine/core-modules/tool/tools/email-tool/utils/select-connected-account-id-for-caller.util';
+import { selectConnectedAccountIdForCaller } from 'src/engine/metadata-modules/connected-account/utils/select-connected-account-id-for-caller.util';
 import { type ToolExecutionContext } from 'src/engine/core-modules/tool/types/tool-execution-context.type';
 import { ConnectedAccountMetadataService } from 'src/engine/metadata-modules/connected-account/connected-account-metadata.service';
 import { ConnectedAccountException } from 'src/engine/metadata-modules/connected-account/connected-account.exception';
@@ -72,20 +72,17 @@ export class EmailComposerService {
     private readonly connectedAccountMetadataService: ConnectedAccountMetadataService,
   ) {}
 
-  private async assertConnectedAccountUsableByCallerOrThrow({
-    connectedAccountId,
-    workspaceId,
+  private assertConnectedAccountUsableByCallerOrThrow({
+    connectedAccount,
     userWorkspaceId,
   }: {
-    connectedAccountId: string;
-    workspaceId: string;
+    connectedAccount: ConnectedAccountEntity;
     userWorkspaceId: string | undefined;
-  }): Promise<void> {
+  }): void {
     try {
-      await this.connectedAccountMetadataService.verifyUsableByCaller({
-        id: connectedAccountId,
+      this.connectedAccountMetadataService.assertUsableByCaller({
+        connectedAccount,
         userWorkspaceId,
-        workspaceId,
       });
     } catch (error) {
       if (error instanceof ConnectedAccountException) {
@@ -103,11 +100,15 @@ export class EmailComposerService {
   private async getConnectedAccountOrThrow({
     connectedAccountId,
     workspaceId,
+    userWorkspaceId,
     operation,
+    isWorkflowStep,
   }: {
     connectedAccountId: string;
     workspaceId: string;
+    userWorkspaceId: string | undefined;
     operation: EmailOperation;
+    isWorkflowStep: boolean;
   }): Promise<ConnectedAccountEntity> {
     const authContext = buildSystemAuthContext(workspaceId);
 
@@ -126,6 +127,13 @@ export class EmailComposerService {
           `No connected account found for id '${connectedAccountId}'`,
           EmailToolExceptionCode.CONNECTED_ACCOUNT_NOT_FOUND,
         );
+      }
+
+      if (!isWorkflowStep) {
+        this.assertConnectedAccountUsableByCallerOrThrow({
+          connectedAccount,
+          userWorkspaceId,
+        });
       }
 
       if (
@@ -438,27 +446,19 @@ export class EmailComposerService {
         operation,
         isWorkflowStep,
       });
-    } else {
-      if (!isValidUuid(connectedAccountId)) {
-        throw new EmailToolException(
-          `Connected account id is not a valid UUID`,
-          EmailToolExceptionCode.INVALID_CONNECTED_ACCOUNT_ID,
-        );
-      }
-
-      if (!isWorkflowStep) {
-        await this.assertConnectedAccountUsableByCallerOrThrow({
-          connectedAccountId,
-          workspaceId,
-          userWorkspaceId,
-        });
-      }
+    } else if (!isValidUuid(connectedAccountId)) {
+      throw new EmailToolException(
+        `Connected account id is not a valid UUID`,
+        EmailToolExceptionCode.INVALID_CONNECTED_ACCOUNT_ID,
+      );
     }
 
     const connectedAccount = await this.getConnectedAccountOrThrow({
       connectedAccountId,
       workspaceId,
+      userWorkspaceId,
       operation,
+      isWorkflowStep,
     });
 
     const messageChannel =
