@@ -1,3 +1,4 @@
+// Christmas: delete this file with the theme
 import { i18n } from '@lingui/core';
 import { I18nProvider } from '@lingui/react';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';

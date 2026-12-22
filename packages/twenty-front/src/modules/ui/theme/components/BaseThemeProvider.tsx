@@ -64,13 +64,14 @@ export const BaseThemeProvider = ({ children }: BaseThemeProviderProps) => {
       <WorkspaceUiScalePersistEffect />
       <ThemeProvider
         // Salesfarce: on removal, drop "&& !salesfarceIsActive"
-        // Christmas: on removal, drop "|| christmasIsActive" and "&& !christmasIsActive"
+        // Christmas: on removal, drop "|| christmasIsActive"
         colorScheme={
           (effectiveColorScheme === 'Dark' && !salesfarceIsActive) ||
           christmasIsActive
             ? 'dark'
             : 'light'
         }
+        // Christmas: on removal, drop "&& !christmasIsActive"
         accentColor={
           isWorkspaceAccentColor(persistedWorkspaceAccentColor) &&
           !salesfarceIsActive &&
