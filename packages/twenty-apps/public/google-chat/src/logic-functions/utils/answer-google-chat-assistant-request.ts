@@ -12,6 +12,7 @@ import { keepWaitingForGoogleChatAssistantAnswer } from 'src/logic-functions/uti
 import { recordGoogleChatAssistantRequestOrThrow } from 'src/logic-functions/utils/record-google-chat-assistant-request-or-throw';
 import { runGoogleChatAssistantAgentOrThrow } from 'src/logic-functions/utils/run-google-chat-assistant-agent-or-throw';
 import { sendGoogleChatMessage } from 'src/logic-functions/utils/send-google-chat-message';
+import { startGoogleChatAssistantStatusUpdates } from 'src/logic-functions/utils/start-google-chat-assistant-status-updates';
 
 export const answerGoogleChatAssistantRequest = async ({
   client,
@@ -82,6 +83,11 @@ export const answerGoogleChatAssistantRequest = async ({
       fetchWorkspaceBaseUrl(),
     ]);
 
+    const stopStatusUpdates = startGoogleChatAssistantStatusUpdates({
+      accessToken,
+      placeholderMessageName,
+      requestId,
+    });
     const responseText = await runGoogleChatAssistantAgentOrThrow({
       requestId,
       requestText,
@@ -89,7 +95,7 @@ export const answerGoogleChatAssistantRequest = async ({
       workspaceMemberId,
       workspaceBaseUrl,
       deadlineAtMs: agentDeadlineAtMs,
-    });
+    }).finally(stopStatusUpdates);
 
     await deliverGoogleChatAssistantAnswer({
       ...request,
