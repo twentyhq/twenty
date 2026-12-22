@@ -2,6 +2,7 @@ import { isNonEmptyString, isString } from '@sniptt/guards';
 import { isDefined } from 'twenty-sdk/utils';
 
 import { type GoogleChatLinkPreviewRecord } from 'src/logic-functions/types/google-chat-link-preview-record.type';
+import { type GoogleChatRecordCard } from 'src/logic-functions/types/google-chat-record-card.type';
 import { type GoogleChatRecordLink } from 'src/logic-functions/types/google-chat-record-link.type';
 
 const OBJECT_LABELS: Record<
@@ -19,7 +20,6 @@ const formatAmount = (amount: GoogleChatLinkPreviewRecord['amount']) =>
     ? `${amount.amountMicros / 1_000_000} ${amount.currencyCode ?? ''}`.trim()
     : undefined;
 
-// SCREENING reads better as Screening
 const formatOption = (option: string | null | undefined) =>
   isNonEmptyString(option)
     ? `${option[0]}${option.slice(1).toLowerCase().replace(/_/g, ' ')}`
@@ -33,9 +33,9 @@ export const buildGoogleChatRecordCard = ({
   recordLink,
   record,
 }: {
-  recordLink: GoogleChatRecordLink;
+  recordLink: Pick<GoogleChatRecordLink, 'objectNameSingular' | 'url'>;
   record: GoogleChatLinkPreviewRecord;
-}) => {
+}): GoogleChatRecordCard | undefined => {
   const title = formatName(record.name);
 
   if (!isNonEmptyString(title)) {

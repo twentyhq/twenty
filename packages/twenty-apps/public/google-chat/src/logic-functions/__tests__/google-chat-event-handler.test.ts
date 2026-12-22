@@ -62,7 +62,13 @@ vi.mock('twenty-client-sdk/metadata', () => ({
   },
 }));
 
-const decoratedText = (topLabel: string, text: string) => ({
+const decoratedText = ({
+  topLabel,
+  text,
+}: {
+  topLabel: string;
+  text: string;
+}) => ({
   decoratedText: { topLabel, text },
 });
 
@@ -413,10 +419,19 @@ describe('Google Chat event handler', () => {
                   sections: [
                     {
                       widgets: [
-                        decoratedText('Stage', 'Proposal sent'),
-                        decoratedText('Amount', '12500 USD'),
-                        decoratedText('Close date', '2027-01-31'),
-                        decoratedText('Company', 'Acme'),
+                        decoratedText({
+                          topLabel: 'Stage',
+                          text: 'Proposal sent',
+                        }),
+                        decoratedText({
+                          topLabel: 'Amount',
+                          text: '12500 USD',
+                        }),
+                        decoratedText({
+                          topLabel: 'Close date',
+                          text: '2027-01-31',
+                        }),
+                        decoratedText({ topLabel: 'Company', text: 'Acme' }),
                         {
                           buttonList: {
                             buttons: [

@@ -1,4 +1,3 @@
-import { isNonEmptyString } from '@sniptt/guards';
 import { type CoreApiClient } from 'twenty-client-sdk/core';
 import { isDefined } from 'twenty-sdk/utils';
 
@@ -6,7 +5,7 @@ import { findGoogleChatLinkPreviewRecord } from 'src/logic-functions/data/find-g
 import { type GoogleChatReplyTarget } from 'src/logic-functions/types/google-chat-reply-target.type';
 import { type GoogleChatSender } from 'src/logic-functions/types/google-chat-sender.type';
 import { buildGoogleChatRecordCard } from 'src/logic-functions/utils/build-google-chat-record-card';
-import { callGoogleChatApiOrThrow } from 'src/logic-functions/utils/call-google-chat-api-or-throw';
+import { createGoogleChatMessage } from 'src/logic-functions/utils/create-google-chat-message';
 import { fetchWorkspaceBaseUrls } from 'src/logic-functions/utils/fetch-workspace-base-url';
 import { getGoogleChatAccessTokenOrThrow } from 'src/logic-functions/utils/get-google-chat-access-token-or-throw';
 import { getGoogleChatCredentialsOrThrow } from 'src/logic-functions/utils/get-google-chat-credentials-or-throw';
@@ -40,14 +39,7 @@ export const previewGoogleChatRecordLink = async ({
     return false;
   }
 
-  const record = await findGoogleChatLinkPreviewRecord({
-    client,
-    recordLink,
-  }).catch((error: unknown) => {
-    console.warn('[google-chat] could not read a record to preview', error);
-
-    return undefined;
-  });
+  const record = await findGoogleChatLinkPreviewRecord({ client, recordLink });
   const card = isDefined(record)
     ? buildGoogleChatRecordCard({ recordLink, record })
     : undefined;
@@ -56,25 +48,14 @@ export const previewGoogleChatRecordLink = async ({
     return false;
   }
 
-  const { spaceName, threadName } = replyTarget;
-
-  await callGoogleChatApiOrThrow({
+  await createGoogleChatMessage({
     accessToken: await getGoogleChatAccessTokenOrThrow(
       getGoogleChatCredentialsOrThrow(),
     ),
-    httpMethod: 'POST',
-    path: `${spaceName}/messages`,
-    query: {
-      // Google returns the first card when an event is delivered twice
-      requestId: messageName,
-      ...(isNonEmptyString(threadName)
-        ? { messageReplyOption: 'REPLY_MESSAGE_FALLBACK_TO_NEW_THREAD' }
-        : {}),
-    },
-    body: {
-      cardsV2: [card],
-      ...(isNonEmptyString(threadName) ? { thread: { name: threadName } } : {}),
-    },
+    replyTarget,
+    // Google returns the first card when an event is delivered twice
+    requestId: messageName,
+    cardsV2: [card],
   });
 
   return true;
