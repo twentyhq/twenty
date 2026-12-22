@@ -439,7 +439,7 @@ msgstr "{0} rejeté(s) ou ayant fait l'objet d'une plainte"
 #. placeholder {0}: filter.label
 #: src/modules/page-layout/dashboard-filters/components/DashboardFilterChipDropdown.tsx
 msgid "{0} conditions"
-msgstr ""
+msgstr "{0} conditions"
 
 #. js-lingui-id: C+O9y6
 #. placeholder {0}: objectMetadataItem.labelSingular
@@ -469,7 +469,7 @@ msgstr "{0} Champs"
 #. placeholder {0}: recordFilter.label
 #: src/modules/views/editable-chip/components/EditableFilterDropdownButton.tsx
 msgid "{0} filter"
-msgstr ""
+msgstr "{0} filtre"
 
 #. js-lingui-id: l8kqMU
 #. placeholder {0}: loadBalanceObjectMetadataItem.labelPlural
@@ -842,7 +842,7 @@ msgstr "{countNonRelation, plural, one {# champ} other {# champs}}"
 #. js-lingui-id: 3+for0
 #: src/modules/object-record/object-filter-dropdown/utils/getCountryFilterDisplayValue.ts
 msgid "{countryCount, plural, one {# country} other {# countries}}"
-msgstr ""
+msgstr "{countryCount, plural, one {# pays} other {# pays}}"
 
 #. js-lingui-id: Ml3Iez
 #: src/modules/settings/billing/hooks/usePurchaseCreditOneTimeTopUp.tsx
@@ -983,7 +983,7 @@ msgstr "{fieldLabel} · Visibilité"
 #: src/modules/object-record/record-filter/components/RecordFilterChip.tsx
 #: src/modules/views/components/ViewPresetFilterChip.tsx
 msgid "{fieldLabel} filter"
-msgstr ""
+msgstr "Filtre {fieldLabel}"
 
 #. js-lingui-id: /9/Y5z
 #: src/modules/spreadsheet-import/steps/components/UploadStep/components/DropZone.tsx
@@ -1155,19 +1155,19 @@ msgstr "{label} (obsolète)"
 #. js-lingui-id: 6cIOfZ
 #: src/modules/views/components/SoftDeleteFilterChip.tsx
 msgid "{label} filter"
-msgstr ""
+msgstr "Filtre {label}"
 
 #. js-lingui-id: SJ7pLq
 #: src/modules/views/editable-chip/components/EditableSortChip.tsx
 #: src/modules/views/editable-chip/components/EditableSortChip.tsx
 msgid "{label} sort"
-msgstr ""
+msgstr "Tri {label}"
 
 #. js-lingui-id: PhDePs
 #: src/modules/object-record/record-filter/components/RecordFilterChipValueInput.tsx
 #: src/modules/page-layout/dashboard-filters/components/DashboardFilterDefaultValueInlineInput.tsx
 msgid "{label} value"
-msgstr ""
+msgstr "Valeur {label}"
 
 #. js-lingui-id: q8vaHD
 #: src/modules/object-core/workflows/versions/components/CoreWorkflowVersionsListItem.tsx
@@ -1328,7 +1328,7 @@ msgstr "{prefilledCount} champs sur {fieldCount} préremplis"
 #. js-lingui-id: NOJJ2Z
 #: src/modules/views/editable-chip/components/EditableSortChip.tsx
 msgid "{propertyLabel}, {directionLabel}"
-msgstr ""
+msgstr "{propertyLabel}, {directionLabel}"
 
 #. js-lingui-id: LA2w8d
 #: src/modules/settings/applications/components/SettingsApplicationConnectionProviderSection.tsx
@@ -1456,7 +1456,7 @@ msgstr "{runCount, plural, one {# tour} other {# tours}}"
 #. js-lingui-id: 1dBEjB
 #: src/modules/settings/billing/components/SettingsBillingSubscriptionInfo.tsx
 msgid "{scheduledPlanLabel} (new)"
-msgstr ""
+msgstr "{scheduledPlanLabel} (nouveau)"
 
 #. js-lingui-id: yHihjH
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceUsageLimitModal.tsx
@@ -1765,12 +1765,12 @@ msgstr "≈ 100 tâches d'IA/semaine"
 #. js-lingui-id: VIKLFF
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "≈ 20,000 workflow steps"
-msgstr ""
+msgstr "≈ 20 000 étapes de workflow"
 
 #. js-lingui-id: 7djVDS
 #: src/modules/settings/billing/constants/SettingsBillingPersonalAiUsageComparisonRow.ts
 msgid "≈ 200 AI tasks/week"
-msgstr ""
+msgstr "≈ 200 tâches d'IA/semaine"
 
 #. js-lingui-id: qjBGD6
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
@@ -1841,7 +1841,7 @@ msgstr "1 $ par crédit, à partir de 20 $/mois"
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "$7/account/month"
-msgstr ""
+msgstr "7 $/compte/mois"
 
 #. js-lingui-id: Cx0xl3
 #: src/modules/workflow/workflow-steps/workflow-actions/delay-actions/components/WorkflowEditActionDelay.tsx
@@ -1874,7 +1874,7 @@ msgstr "1 crédit/utilisateur/mois"
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "1 free account/user"
-msgstr ""
+msgstr "1 compte gratuit/utilisateur"
 
 #. js-lingui-id: 4pzLrc
 #: src/modules/settings/data-model/object-details/components/SettingsObjectRelationItemTableRow.tsx
@@ -1915,7 +1915,7 @@ msgstr "1. Email"
 #. js-lingui-id: gk85TS
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "10 free hours/user/month"
-msgstr ""
+msgstr "10 heures gratuites/utilisateur/mois"
 
 #. js-lingui-id: 6WQdu8
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
@@ -1943,7 +1943,7 @@ msgstr "2 colonnes"
 #. js-lingui-id: zuUNV3
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "2 credits/user/month"
-msgstr ""
+msgstr "2 crédits/utilisateur/mois"
 
 #. js-lingui-id: Ur5nZV
 #: src/modules/settings/billing/constants/SettingsBillingLogRetentionComparisonRow.ts
@@ -1961,7 +1961,7 @@ msgstr "2 ans"
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "20 free hours/user/month"
-msgstr ""
+msgstr "20 heures gratuites/utilisateur/mois"
 
 #. js-lingui-id: 8aH7ml
 #: src/modules/logic-functions/components/LogicFunctionExecutionResult.tsx
@@ -6139,7 +6139,7 @@ msgstr "Rafale"
 #: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
 msgctxt "call kind"
 msgid "Busy"
-msgstr ""
+msgstr "Occupé"
 
 #. js-lingui-id: yjeERL
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
@@ -6351,7 +6351,7 @@ msgstr "Widget de calendrier"
 #: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
 msgctxt "call kind"
 msgid "Call"
-msgstr ""
+msgstr "Appel"
 
 #. js-lingui-id: oQhLzs
 #: src/modules/side-panel/pages/ai-chat-tool-call/components/SidePanelAiChatToolCallPageContent.tsx
@@ -6362,7 +6362,7 @@ msgstr "ID de l'appel"
 #: src/modules/activities/timeline-activities/rows/call/components/EventCardCall.tsx
 #: src/modules/activities/timeline-activities/rows/call/components/EventCardCall.tsx
 msgid "Call not found"
-msgstr ""
+msgstr "Appel introuvable"
 
 #. js-lingui-id: cHma9m
 #: src/modules/activities/calendar/components/CalendarEventCallRecorderAvatar.tsx
@@ -6372,7 +6372,7 @@ msgstr "Enregistreur d'appels"
 #. js-lingui-id: ZChgvl
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "Call Recorder"
-msgstr ""
+msgstr "Enregistreur d'appels"
 
 #. js-lingui-id: wYLT8I
 #: src/modules/onboarding/components/free-credits/OnboardingFreeCreditsPopoverContent.tsx
@@ -8587,7 +8587,7 @@ msgstr "conteneur"
 #. js-lingui-id: V3hvHK
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
 msgid "contains"
-msgstr ""
+msgstr "contient"
 
 #. js-lingui-id: /5mghO
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
@@ -10207,7 +10207,7 @@ msgstr "Personnaliser les champs"
 #. js-lingui-id: faqkHL
 #: src/modules/object-record/record-filter/components/RecordFilterChip.tsx
 msgid "Customize filter"
-msgstr ""
+msgstr "Personnaliser le filtre"
 
 #. js-lingui-id: s60PUr
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectLayout.tsx
@@ -10718,7 +10718,7 @@ msgstr "Rôle par défaut"
 #: src/modules/side-panel/pages/page-layout/components/DashboardFilterCreateForm.tsx
 #: src/modules/side-panel/pages/page-layout/components/SidePanelDashboardFilterSettings.tsx
 msgid "Default value"
-msgstr ""
+msgstr "Valeur par défaut"
 
 #. js-lingui-id: aQ8swY
 #: src/modules/settings/data-model/fields/forms/boolean/constants/SettingsBooleanFieldFormDefinition.ts
@@ -11092,7 +11092,7 @@ msgstr "Supprimer ou transférer cet enregistrement d'application"
 #. js-lingui-id: SCB5ix
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 msgid "Delete price"
-msgstr ""
+msgstr "Supprimer le prix"
 
 #. js-lingui-id: LUsa0/
 #: src/modules/workflow/workflow-steps/workflow-actions/constants/actions/DeleteRecordAction.ts
@@ -11167,7 +11167,7 @@ msgstr "Supprimer cette limite ?"
 #. js-lingui-id: yfPdsb
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 msgid "Delete this price"
-msgstr ""
+msgstr "Supprimer ce prix"
 
 #. js-lingui-id: c0vHQI
 #: src/modules/settings/roles/role-settings/components/SettingsRoleSettings.tsx
@@ -11825,7 +11825,7 @@ msgstr "Ne se répète pas"
 #. js-lingui-id: 1JWTz1
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
 msgid "doesn't contain"
-msgstr ""
+msgstr "ne contient pas"
 
 #. js-lingui-id: U9q4zF
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
@@ -13393,7 +13393,7 @@ msgstr "Saisissez votre code d'authentification à deux facteurs pour confirmer.
 #. js-lingui-id: GpB8YV
 #: src/modules/settings/billing/constants/BillingPlanLabels.ts
 msgid "Enterprise"
-msgstr ""
+msgstr "Entreprise"
 
 #. js-lingui-id: YKwRCb
 #: src/modules/salesfarce/components/SalesfarceBadge.tsx
@@ -13494,7 +13494,7 @@ msgstr "Erreur lors de la suppression de l'invitation"
 #. js-lingui-id: FsJTZF
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 msgid "Error deleting price"
-msgstr ""
+msgstr "Erreur lors de la suppression du prix"
 
 #. js-lingui-id: cyvTSq
 #: src/modules/settings/security/components/sso/SettingsSecuritySsoRowDropdownMenu.tsx
@@ -13514,7 +13514,7 @@ msgstr "Erreur lors du chargement de l'événement de calendrier"
 #. js-lingui-id: 5zcL7M
 #: src/modules/activities/timeline-activities/rows/call/components/EventCardCall.tsx
 msgid "Error loading call"
-msgstr ""
+msgstr "Erreur de chargement de l'appel"
 
 #. js-lingui-id: 2GvilU
 #: src/modules/activities/timeline-activities/rows/message/components/EventCardMessage.tsx
@@ -13564,7 +13564,7 @@ msgstr ""
 #. js-lingui-id: wbaWJF
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 msgid "Error saving price"
-msgstr ""
+msgstr "Erreur lors de l'enregistrement du prix"
 
 #. js-lingui-id: 2AvJlR
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
@@ -14292,7 +14292,7 @@ msgstr "Échec · 14 j"
 #. js-lingui-id: FFlA6N
 #: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
 msgid "Failed call"
-msgstr ""
+msgstr "Appel échoué"
 
 #. js-lingui-id: hGfbkg
 #: src/modules/activities/files/utils/downloadFile.ts
@@ -17438,7 +17438,7 @@ msgstr "Inclut"
 #. js-lingui-id: RLj2uV
 #: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
 msgid "Incoming call"
-msgstr ""
+msgstr "Appel entrant"
 
 #. js-lingui-id: mtGDyy
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingContent.tsx
@@ -17496,7 +17496,7 @@ msgstr "Index supprimé"
 #. js-lingui-id: R8LmVW
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "Index management"
-msgstr ""
+msgstr "Gestion des index"
 
 #. js-lingui-id: pZ/USH
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
@@ -18080,7 +18080,7 @@ msgstr "Iris"
 #. js-lingui-id: e0sHua
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
 msgid "is"
-msgstr ""
+msgstr "est"
 
 #. js-lingui-id: W153SA
 #: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterOperatorLabel.ts
@@ -18091,7 +18091,7 @@ msgstr "Est"
 #. js-lingui-id: EKHLgg
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
 msgid "is after or equal"
-msgstr ""
+msgstr "est après ou égal à"
 
 #. js-lingui-id: jI6+Q3
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
@@ -18106,7 +18106,7 @@ msgstr "Est l'un des"
 #. js-lingui-id: c5G6RY
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
 msgid "is before"
-msgstr ""
+msgstr "est avant"
 
 #. js-lingui-id: NgIlDJ
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
@@ -18116,7 +18116,7 @@ msgstr "Est avant"
 #. js-lingui-id: w69moh
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
 msgid "is between"
-msgstr ""
+msgstr "est compris entre"
 
 #. js-lingui-id: mayM2x
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
@@ -18126,7 +18126,7 @@ msgstr "Est compris entre"
 #. js-lingui-id: 5YQ+ks
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
 msgid "is empty"
-msgstr ""
+msgstr "est vide"
 
 #. js-lingui-id: Hte7bc
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
@@ -18136,7 +18136,7 @@ msgstr "Est vide"
 #. js-lingui-id: 8+pwcF
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
 msgid "is in future"
-msgstr ""
+msgstr "est dans le futur"
 
 #. js-lingui-id: glSyvW
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
@@ -18146,7 +18146,7 @@ msgstr "Est dans le futur"
 #. js-lingui-id: ZP475r
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
 msgid "is in past"
-msgstr ""
+msgstr "est dans le passé"
 
 #. js-lingui-id: F9Vw4E
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
@@ -18161,7 +18161,7 @@ msgstr "N'est aucun des"
 #. js-lingui-id: kihN8/
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
 msgid "is not"
-msgstr ""
+msgstr "n'est pas"
 
 #. js-lingui-id: 5pz6vU
 #: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterOperatorLabel.ts
@@ -18222,7 +18222,7 @@ msgstr "n'est pas un UUID valide"
 #. js-lingui-id: Y6yeW3
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
 msgid "is not empty"
-msgstr ""
+msgstr "n'est pas vide"
 
 #. js-lingui-id: ldI7NO
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
@@ -18232,7 +18232,7 @@ msgstr "N'est pas vide"
 #. js-lingui-id: fcAA4A
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
 msgid "is not null"
-msgstr ""
+msgstr "n'est pas nul"
 
 #. js-lingui-id: HQFVAU
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
@@ -18247,7 +18247,7 @@ msgstr "Est relatif"
 #. js-lingui-id: 7YHIRC
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
 msgid "is today{timeZoneAbbreviationSuffix}"
-msgstr ""
+msgstr "est aujourd’hui{timeZoneAbbreviationSuffix}"
 
 #. js-lingui-id: 8vhfz7
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
@@ -19402,7 +19402,7 @@ msgstr "Enregistrements liés"
 #. js-lingui-id: ZAl4Is
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "LinkedIn messaging"
-msgstr ""
+msgstr "Messagerie LinkedIn"
 
 #. js-lingui-id: tVNrrY
 #: src/modules/settings/data-model/constants/SettingsCompositeFieldTypeConfigs.ts
@@ -19752,7 +19752,7 @@ msgstr "Rétention des journaux"
 #. js-lingui-id: +wPzzT
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
 msgid "Log retention drops to {targetLogRetention} and older logs are deleted."
-msgstr ""
+msgstr "La durée de conservation des journaux passe à {targetLogRetention} et les journaux plus anciens sont supprimés."
 
 #. js-lingui-id: ZQMmpY
 #: src/modules/log-console/components/LogConsole.tsx
@@ -20717,7 +20717,7 @@ msgstr "Minutes entre déclencheurs"
 #. js-lingui-id: CegUTw
 #: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
 msgid "Missed call"
-msgstr ""
+msgstr "Appel manqué"
 
 #. js-lingui-id: 0z4Od/
 #: src/pages/settings/applications/components/SettingsClaimApplicationSection.tsx
@@ -20911,7 +20911,7 @@ msgstr "Mensuel"
 #. js-lingui-id: tIs2Ao
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 msgid "Monthly amount for new installations"
-msgstr ""
+msgstr "Montant mensuel pour les nouvelles installations"
 
 #. js-lingui-id: WHc/gS
 #: src/modules/activities/calendar/components/CalendarEventComposerRecurrenceFields.tsx
@@ -21650,7 +21650,7 @@ msgstr "Nouvel index"
 #. js-lingui-id: TG/4lL
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 msgid "New installations will no longer pay this price. Existing installations keep the price they accepted."
-msgstr ""
+msgstr "Les nouvelles installations ne paieront plus ce prix. Les installations existantes conservent le prix qu'elles ont accepté."
 
 #. js-lingui-id: o8MyXb
 #: src/pages/settings/developers/api-keys/SettingsDevelopersApiKeysNew.tsx
@@ -21703,7 +21703,7 @@ msgstr "Nouveau mot de passe"
 #. js-lingui-id: E4mcPK
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 msgid "New price"
-msgstr ""
+msgstr "Nouveau prix"
 
 #. js-lingui-id: b7dIer
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideNewRuleButton.tsx
@@ -22025,7 +22025,7 @@ msgstr "Aucune donnée d'utilisation de l'IA enregistrée pour le moment."
 #. js-lingui-id: 5P+oLK
 #: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
 msgid "No answer"
-msgstr ""
+msgstr "Pas de réponse"
 
 #. js-lingui-id: 9mx36q
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentTable.tsx
@@ -22382,7 +22382,7 @@ msgstr "Aucun dossier trouvé pour ce compte"
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "No free hours"
-msgstr ""
+msgstr "Aucune heure gratuite"
 
 #. js-lingui-id: /2AEiG
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringFunctionsTable.tsx
@@ -23153,7 +23153,7 @@ msgstr "Non inclus"
 #. js-lingui-id: xIq8qT
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
 msgid "Not included in the new {planLabel} plan: {lostFeatures}."
-msgstr ""
+msgstr "Non inclus dans le nouveau forfait {planLabel} : {lostFeatures}."
 
 #. js-lingui-id: i/2ImT
 #: src/modules/settings/admin-panel/apps/components/SettingsAdminApps.tsx
@@ -23728,7 +23728,7 @@ msgstr "Conversations individuelles entre personnes"
 #. js-lingui-id: FseQqG
 #: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
 msgid "Ongoing call"
-msgstr ""
+msgstr "Appel en cours"
 
 #. js-lingui-id: oXOSPE
 #: src/modules/ai-chat/composer/utils/getAiChatDraftIntroStatus.ts
@@ -24464,7 +24464,7 @@ msgstr "Résultat inconnu"
 #. js-lingui-id: h32Vje
 #: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
 msgid "Outgoing call"
-msgstr ""
+msgstr "Appel sortant"
 
 #. js-lingui-id: gdC3cZ
 #: src/modules/settings/app-preferences/constants/BuiltInAccountApps.ts
@@ -25623,12 +25623,12 @@ msgstr "Prix"
 #. js-lingui-id: CueauF
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 msgid "Price deleted"
-msgstr ""
+msgstr "Prix supprimé"
 
 #. js-lingui-id: RKNnLI
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 msgid "Price saved"
-msgstr ""
+msgstr "Prix enregistré"
 
 #. js-lingui-id: aHCEmh
 #: src/pages/settings/admin-panel/SettingsAdminNewAiModel.tsx
@@ -26959,7 +26959,7 @@ msgstr "Supprimer {assistantName}"
 #. js-lingui-id: 5IZyR0
 #: src/modules/object-record/record-filter/components/RecordFilterChip.tsx
 msgid "Remove {fieldLabel} filter"
-msgstr ""
+msgstr "Supprimer le filtre {fieldLabel}"
 
 #. js-lingui-id: 9iDzU8
 #: src/modules/chat/components/ChatAttachmentTile.tsx
@@ -26975,12 +26975,12 @@ msgstr "Supprimer {label}"
 #. js-lingui-id: AIL7gQ
 #: src/modules/views/components/SoftDeleteFilterChip.tsx
 msgid "Remove {label} filter"
-msgstr ""
+msgstr "Supprimer le filtre {label}"
 
 #. js-lingui-id: b1C2gA
 #: src/modules/views/editable-chip/components/EditableSortChip.tsx
 msgid "Remove {label} sort"
-msgstr ""
+msgstr "Supprimer le tri {label}"
 
 #. js-lingui-id: elnmVe
 #: src/modules/object-core/agents/components/CoreAgentTriggersSection.tsx
@@ -27015,7 +27015,7 @@ msgstr "Supprimer l'accès à tous les enregistrements"
 #. js-lingui-id: +NKo8t
 #: src/modules/views/advanced-filter-chip/components/AdvancedFilterChip.tsx
 msgid "Remove advanced filter"
-msgstr ""
+msgstr "Supprimer le filtre avancé"
 
 #. js-lingui-id: VjbCv0
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectForm.tsx
@@ -27463,7 +27463,7 @@ msgstr "Réinitialiser"
 #. js-lingui-id: kNvyyg
 #: src/modules/object-record/record-filter/components/RecordFilterChip.tsx
 msgid "Reset {fieldLabel} filter"
-msgstr ""
+msgstr "Réinitialiser le filtre {fieldLabel}"
 
 #. js-lingui-id: 1BEcEg
 #: src/modules/settings/two-factor-authentication/components/DeleteTwoFactorAuthenticationMethod.tsx
@@ -27474,7 +27474,7 @@ msgstr "Réinitialiser 2FA"
 #. js-lingui-id: 5FOB1h
 #: src/modules/page-layout/dashboard-filters/components/DashboardFiltersResetButton.tsx
 msgid "Reset all"
-msgstr ""
+msgstr "Tout réinitialiser"
 
 #. js-lingui-id: kw0Yv1
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectLayout.tsx
@@ -30091,7 +30091,7 @@ msgstr "Partagée par clé, entre les exécutions"
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "Shared by the workspace"
-msgstr ""
+msgstr "Partagé par l’espace de travail"
 
 #. js-lingui-id: JTP6zD
 #: src/pages/settings/communications/SettingsWorkspaceCommunicationGroupChannelDetail.tsx
@@ -31507,7 +31507,7 @@ msgstr "L'abonnement passera à une facturation mensuelle le {0}."
 #. placeholder {0}: getBeautifiedRenewDate()
 #: src/modules/settings/billing/hooks/useApplyBillingSubscriptionChange.ts
 msgid "Subscription will be switched to the new {planLabel} plan on {0}."
-msgstr ""
+msgstr "L'abonnement passera au nouveau forfait {planLabel} le {0}."
 
 #. js-lingui-id: P6F38F
 #: src/modules/getting-started/components/step-preview/GettingStartedDataModelPreview.tsx
@@ -31712,7 +31712,7 @@ msgstr "Basculer vers une instance de production"
 #. js-lingui-id: M9WlQj
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
 msgid "Switch to the new {planLabel} plan?"
-msgstr ""
+msgstr "Passer au nouveau forfait {planLabel} ?"
 
 #. js-lingui-id: QfzgpH
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
@@ -32047,7 +32047,7 @@ msgstr "Échec temporaire"
 #. js-lingui-id: 4Y5H+g
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 msgid "Terms"
-msgstr ""
+msgstr "Conditions"
 
 #. js-lingui-id: h0xgxg
 #: src/modules/settings/applications/components/SettingsApplicationAboutSidebar.tsx
@@ -33019,7 +33019,7 @@ msgstr "Cela annule le passage prévu à {upcomingPlanLabel} le {0}."
 #. placeholder {0}: getBeautifiedRenewDate()
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
 msgid "This cancels the scheduled switch to the new {upcomingPlanLabel} plan on {0}."
-msgstr ""
+msgstr "Cela annule le changement prévu vers le nouveau forfait {upcomingPlanLabel} le {0}."
 
 #. js-lingui-id: kcwAVF
 #: src/modules/side-panel/pages/search-ai-chats/components/SidePanelAiChatPickerList.tsx
@@ -36231,7 +36231,7 @@ msgstr "Visualiser le modèle de données"
 #: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
 msgctxt "call kind"
 msgid "Voicemail"
-msgstr ""
+msgstr "Messagerie vocale"
 
 #. js-lingui-id: Ii6BOL
 #: src/modules/ai-chat/components/AiModelTierInformationButton.tsx
@@ -36662,7 +36662,7 @@ msgstr "Ce que {roleLabel} peut faire sur les {objectLabelPlural} correspondant 
 #. js-lingui-id: OWfn/t
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 msgid "What a workspace sees and pays for when it installs the application"
-msgstr ""
+msgstr "Ce qu'un espace de travail voit et paie lorsqu'il installe l'application"
 
 #. js-lingui-id: 1rpyKy
 #: src/modules/object-core/agents/components/CoreAgentModelSection.tsx
@@ -37659,7 +37659,7 @@ msgstr "Vous n'avez accès à rien dans cet onglet."
 #. js-lingui-id: IO4sZZ
 #: src/modules/activities/timeline-activities/rows/call/components/EventCardCall.tsx
 msgid "You don't have access to this call"
-msgstr ""
+msgstr "Vous n'avez pas accès à cet appel"
 
 #. js-lingui-id: SDVtJI
 #: src/modules/object-record/record-index/components/RecordIndexEmptyStateNotShared.tsx
@@ -37694,7 +37694,7 @@ msgstr "Vous conservez le forfait {currentPlanLabel}."
 #. js-lingui-id: u5XEeZ
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
 msgid "You stay on your current {currentPlanLabel} plan."
-msgstr ""
+msgstr "Vous restez sur votre forfait {currentPlanLabel} actuel."
 
 #. js-lingui-id: VW98bk
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
@@ -37931,7 +37931,7 @@ msgstr "Votre forfait passe à {planLabel} le {0}, à la fin de votre période d
 #. placeholder {0}: getBeautifiedRenewDate()
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
 msgid "Your plan switches to the new {planLabel} plan on {0}, at the end of your current billing period."
-msgstr ""
+msgstr "Votre forfait passera au nouveau forfait {planLabel} le {0}, à la fin de votre période de facturation actuelle."
 
 #. js-lingui-id: iizYt1
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
@@ -37974,7 +37974,7 @@ msgstr "Votre passage prévu à {upcomingPlanLabel} le {0} est conservé."
 #. placeholder {0}: getBeautifiedRenewDate()
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
 msgid "Your scheduled switch to the new {upcomingPlanLabel} plan on {0} is kept."
-msgstr ""
+msgstr "Votre changement prévu vers le nouveau forfait {upcomingPlanLabel} le {0} est maintenu."
 
 #. js-lingui-id: 319YPG
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx

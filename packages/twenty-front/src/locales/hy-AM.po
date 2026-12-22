@@ -439,7 +439,7 @@ msgstr "{0} վերադարձված կամ բողոք ներկայացրած է �
 #. placeholder {0}: filter.label
 #: src/modules/page-layout/dashboard-filters/components/DashboardFilterChipDropdown.tsx
 msgid "{0} conditions"
-msgstr ""
+msgstr "{0} պայմաններ"
 
 #. js-lingui-id: C+O9y6
 #. placeholder {0}: objectMetadataItem.labelSingular
@@ -469,7 +469,7 @@ msgstr "{0} Դաշտեր"
 #. placeholder {0}: recordFilter.label
 #: src/modules/views/editable-chip/components/EditableFilterDropdownButton.tsx
 msgid "{0} filter"
-msgstr ""
+msgstr "{0} ֆիլտր"
 
 #. js-lingui-id: l8kqMU
 #. placeholder {0}: loadBalanceObjectMetadataItem.labelPlural
@@ -842,7 +842,7 @@ msgstr "{countNonRelation, plural, one {# դաշտ} other {# դաշտ}}"
 #. js-lingui-id: 3+for0
 #: src/modules/object-record/object-filter-dropdown/utils/getCountryFilterDisplayValue.ts
 msgid "{countryCount, plural, one {# country} other {# countries}}"
-msgstr ""
+msgstr "{countryCount, plural, one {# երկիր} other {# երկրներ}}"
 
 #. js-lingui-id: Ml3Iez
 #: src/modules/settings/billing/hooks/usePurchaseCreditOneTimeTopUp.tsx
@@ -983,7 +983,7 @@ msgstr "{fieldLabel} · Տեսանելիություն"
 #: src/modules/object-record/record-filter/components/RecordFilterChip.tsx
 #: src/modules/views/components/ViewPresetFilterChip.tsx
 msgid "{fieldLabel} filter"
-msgstr ""
+msgstr "{fieldLabel} զտիչ"
 
 #. js-lingui-id: /9/Y5z
 #: src/modules/spreadsheet-import/steps/components/UploadStep/components/DropZone.tsx
@@ -1155,19 +1155,19 @@ msgstr "{label} (հնացած)"
 #. js-lingui-id: 6cIOfZ
 #: src/modules/views/components/SoftDeleteFilterChip.tsx
 msgid "{label} filter"
-msgstr ""
+msgstr "{label} զտիչ"
 
 #. js-lingui-id: SJ7pLq
 #: src/modules/views/editable-chip/components/EditableSortChip.tsx
 #: src/modules/views/editable-chip/components/EditableSortChip.tsx
 msgid "{label} sort"
-msgstr ""
+msgstr "{label}-ի տեսակավորում"
 
 #. js-lingui-id: PhDePs
 #: src/modules/object-record/record-filter/components/RecordFilterChipValueInput.tsx
 #: src/modules/page-layout/dashboard-filters/components/DashboardFilterDefaultValueInlineInput.tsx
 msgid "{label} value"
-msgstr ""
+msgstr "{label} արժեք"
 
 #. js-lingui-id: q8vaHD
 #: src/modules/object-core/workflows/versions/components/CoreWorkflowVersionsListItem.tsx
@@ -1328,7 +1328,7 @@ msgstr "{fieldCount} դաշտից {prefilledCount}-ը նախապես լրացվ�
 #. js-lingui-id: NOJJ2Z
 #: src/modules/views/editable-chip/components/EditableSortChip.tsx
 msgid "{propertyLabel}, {directionLabel}"
-msgstr ""
+msgstr "{propertyLabel}, {directionLabel}"
 
 #. js-lingui-id: LA2w8d
 #: src/modules/settings/applications/components/SettingsApplicationConnectionProviderSection.tsx
@@ -1456,7 +1456,7 @@ msgstr "{runCount, plural, one {# հերթ} other {# հերթեր}}"
 #. js-lingui-id: 1dBEjB
 #: src/modules/settings/billing/components/SettingsBillingSubscriptionInfo.tsx
 msgid "{scheduledPlanLabel} (new)"
-msgstr ""
+msgstr "{scheduledPlanLabel} (նոր)"
 
 #. js-lingui-id: yHihjH
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceUsageLimitModal.tsx
@@ -1765,12 +1765,12 @@ msgstr "≈ 100 ԱԲ առաջադրանք/շաբաթ"
 #. js-lingui-id: VIKLFF
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "≈ 20,000 workflow steps"
-msgstr ""
+msgstr "≈ 20,000 աշխատանքային հոսքի քայլ"
 
 #. js-lingui-id: 7djVDS
 #: src/modules/settings/billing/constants/SettingsBillingPersonalAiUsageComparisonRow.ts
 msgid "≈ 200 AI tasks/week"
-msgstr ""
+msgstr "≈ 200 AI առաջադրանք/շաբաթ"
 
 #. js-lingui-id: qjBGD6
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
@@ -1841,7 +1841,7 @@ msgstr "$1 մեկ կրեդիտի համար՝ սկսած $20/ամիս"
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "$7/account/month"
-msgstr ""
+msgstr "$7/հաշիվ/ամիս"
 
 #. js-lingui-id: Cx0xl3
 #: src/modules/workflow/workflow-steps/workflow-actions/delay-actions/components/WorkflowEditActionDelay.tsx
@@ -1874,7 +1874,7 @@ msgstr "1 կրեդիտ/օգտվող/ամիս"
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "1 free account/user"
-msgstr ""
+msgstr "1 անվճար հաշիվ/օգտատեր"
 
 #. js-lingui-id: 4pzLrc
 #: src/modules/settings/data-model/object-details/components/SettingsObjectRelationItemTableRow.tsx
@@ -1915,7 +1915,7 @@ msgstr "1. Էլփոստ"
 #. js-lingui-id: gk85TS
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "10 free hours/user/month"
-msgstr ""
+msgstr "10 անվճար ժամ/օգտատեր/ամիս"
 
 #. js-lingui-id: 6WQdu8
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
@@ -1943,7 +1943,7 @@ msgstr "2 սյունակ"
 #. js-lingui-id: zuUNV3
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "2 credits/user/month"
-msgstr ""
+msgstr "2 կրեդիտ/օգտատեր/ամիս"
 
 #. js-lingui-id: Ur5nZV
 #: src/modules/settings/billing/constants/SettingsBillingLogRetentionComparisonRow.ts
@@ -1961,7 +1961,7 @@ msgstr "2 տարի"
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "20 free hours/user/month"
-msgstr ""
+msgstr "20 անվճար ժամ/օգտատեր/ամիս"
 
 #. js-lingui-id: 8aH7ml
 #: src/modules/logic-functions/components/LogicFunctionExecutionResult.tsx
@@ -6139,7 +6139,7 @@ msgstr "Պոռթկում"
 #: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
 msgctxt "call kind"
 msgid "Busy"
-msgstr ""
+msgstr "Զբաղված"
 
 #. js-lingui-id: yjeERL
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
@@ -6351,7 +6351,7 @@ msgstr "Օրացույցի վիջեթ"
 #: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
 msgctxt "call kind"
 msgid "Call"
-msgstr ""
+msgstr "Զանգ"
 
 #. js-lingui-id: oQhLzs
 #: src/modules/side-panel/pages/ai-chat-tool-call/components/SidePanelAiChatToolCallPageContent.tsx
@@ -6362,7 +6362,7 @@ msgstr "Զանգի ID"
 #: src/modules/activities/timeline-activities/rows/call/components/EventCardCall.tsx
 #: src/modules/activities/timeline-activities/rows/call/components/EventCardCall.tsx
 msgid "Call not found"
-msgstr ""
+msgstr "Զանգը չի գտնվել"
 
 #. js-lingui-id: cHma9m
 #: src/modules/activities/calendar/components/CalendarEventCallRecorderAvatar.tsx
@@ -6372,7 +6372,7 @@ msgstr "Զանգի ձայնագրիչ"
 #. js-lingui-id: ZChgvl
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "Call Recorder"
-msgstr ""
+msgstr "Զանգի ձայնագրիչ"
 
 #. js-lingui-id: wYLT8I
 #: src/modules/onboarding/components/free-credits/OnboardingFreeCreditsPopoverContent.tsx
@@ -8587,7 +8587,7 @@ msgstr "կոնտեյներ"
 #. js-lingui-id: V3hvHK
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
 msgid "contains"
-msgstr ""
+msgstr "պարունակում է"
 
 #. js-lingui-id: /5mghO
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
@@ -10207,7 +10207,7 @@ msgstr "Կարգավորել դաշտերը"
 #. js-lingui-id: faqkHL
 #: src/modules/object-record/record-filter/components/RecordFilterChip.tsx
 msgid "Customize filter"
-msgstr ""
+msgstr "Կարգավորել ֆիլտրը"
 
 #. js-lingui-id: s60PUr
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectLayout.tsx
@@ -10718,7 +10718,7 @@ msgstr "Լռելյայն դեր"
 #: src/modules/side-panel/pages/page-layout/components/DashboardFilterCreateForm.tsx
 #: src/modules/side-panel/pages/page-layout/components/SidePanelDashboardFilterSettings.tsx
 msgid "Default value"
-msgstr ""
+msgstr "Լռելյայն արժեք"
 
 #. js-lingui-id: aQ8swY
 #: src/modules/settings/data-model/fields/forms/boolean/constants/SettingsBooleanFieldFormDefinition.ts
@@ -11092,7 +11092,7 @@ msgstr "Ջնջել կամ փոխանցել այս հավելվածի գրանց�
 #. js-lingui-id: SCB5ix
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 msgid "Delete price"
-msgstr ""
+msgstr "Ջնջել գինը"
 
 #. js-lingui-id: LUsa0/
 #: src/modules/workflow/workflow-steps/workflow-actions/constants/actions/DeleteRecordAction.ts
@@ -11167,7 +11167,7 @@ msgstr "Ջնջե՞լ այս սահմանաչափը"
 #. js-lingui-id: yfPdsb
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 msgid "Delete this price"
-msgstr ""
+msgstr "Ջնջել այս գինը"
 
 #. js-lingui-id: c0vHQI
 #: src/modules/settings/roles/role-settings/components/SettingsRoleSettings.tsx
@@ -11825,7 +11825,7 @@ msgstr "Չի կրկնվում"
 #. js-lingui-id: 1JWTz1
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
 msgid "doesn't contain"
-msgstr ""
+msgstr "չի պարունակում"
 
 #. js-lingui-id: U9q4zF
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
@@ -13393,7 +13393,7 @@ msgstr "Հաստատելու համար մուտքագրեք ձեր երկգոր
 #. js-lingui-id: GpB8YV
 #: src/modules/settings/billing/constants/BillingPlanLabels.ts
 msgid "Enterprise"
-msgstr ""
+msgstr "Enterprise"
 
 #. js-lingui-id: YKwRCb
 #: src/modules/salesfarce/components/SalesfarceBadge.tsx
@@ -13494,7 +13494,7 @@ msgstr "Հրավերի հեռացման սխալ"
 #. js-lingui-id: FsJTZF
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 msgid "Error deleting price"
-msgstr ""
+msgstr "Սխալ՝ գինը ջնջելիս"
 
 #. js-lingui-id: cyvTSq
 #: src/modules/settings/security/components/sso/SettingsSecuritySsoRowDropdownMenu.tsx
@@ -13514,7 +13514,7 @@ msgstr "Սխալ՝ օրացույցի իրադարձությունը բեռնե�
 #. js-lingui-id: 5zcL7M
 #: src/modules/activities/timeline-activities/rows/call/components/EventCardCall.tsx
 msgid "Error loading call"
-msgstr ""
+msgstr "Սխալ՝ զանգը բեռնելիս"
 
 #. js-lingui-id: 2GvilU
 #: src/modules/activities/timeline-activities/rows/message/components/EventCardMessage.tsx
@@ -13564,7 +13564,7 @@ msgstr "Սխալ՝ client secret-ը փոխարինելիս"
 #. js-lingui-id: wbaWJF
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 msgid "Error saving price"
-msgstr ""
+msgstr "Սխալ՝ գինը պահպանելիս"
 
 #. js-lingui-id: 2AvJlR
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
@@ -14292,7 +14292,7 @@ msgstr "Ձախողված · 14 օր"
 #. js-lingui-id: FFlA6N
 #: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
 msgid "Failed call"
-msgstr ""
+msgstr "Ձախողված զանգ"
 
 #. js-lingui-id: hGfbkg
 #: src/modules/activities/files/utils/downloadFile.ts
@@ -17438,7 +17438,7 @@ msgstr "Ներառում է"
 #. js-lingui-id: RLj2uV
 #: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
 msgid "Incoming call"
-msgstr ""
+msgstr "Մուտքային զանգ"
 
 #. js-lingui-id: mtGDyy
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingContent.tsx
@@ -17496,7 +17496,7 @@ msgstr "Ինդեքսը ջնջվեց"
 #. js-lingui-id: R8LmVW
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "Index management"
-msgstr ""
+msgstr "Ինդեքսների կառավարում"
 
 #. js-lingui-id: pZ/USH
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
@@ -18080,7 +18080,7 @@ msgstr "Իրիս"
 #. js-lingui-id: e0sHua
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
 msgid "is"
-msgstr ""
+msgstr "հավասար է"
 
 #. js-lingui-id: W153SA
 #: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterOperatorLabel.ts
@@ -18091,7 +18091,7 @@ msgstr "Հավասար է"
 #. js-lingui-id: EKHLgg
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
 msgid "is after or equal"
-msgstr ""
+msgstr "արդյոք ավելի ուշ է կամ հավասար"
 
 #. js-lingui-id: jI6+Q3
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
@@ -18106,7 +18106,7 @@ msgstr "Համապատասխանում է հետևյալներից որևէ մե
 #. js-lingui-id: c5G6RY
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
 msgid "is before"
-msgstr ""
+msgstr "ավելի վաղ է"
 
 #. js-lingui-id: NgIlDJ
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
@@ -18116,7 +18116,7 @@ msgstr "Ավելի վաղ է"
 #. js-lingui-id: w69moh
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
 msgid "is between"
-msgstr ""
+msgstr "գտնվում է միջև"
 
 #. js-lingui-id: mayM2x
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
@@ -18126,7 +18126,7 @@ msgstr "Միջև է"
 #. js-lingui-id: 5YQ+ks
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
 msgid "is empty"
-msgstr ""
+msgstr "դատարկ է"
 
 #. js-lingui-id: Hte7bc
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
@@ -18136,7 +18136,7 @@ msgstr "Դատարկ է"
 #. js-lingui-id: 8+pwcF
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
 msgid "is in future"
-msgstr ""
+msgstr "ապագայում է"
 
 #. js-lingui-id: glSyvW
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
@@ -18146,7 +18146,7 @@ msgstr "Ապագայում է"
 #. js-lingui-id: ZP475r
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
 msgid "is in past"
-msgstr ""
+msgstr "անցյալում է"
 
 #. js-lingui-id: F9Vw4E
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
@@ -18161,7 +18161,7 @@ msgstr "Չի համապատասխանում հետևյալներից որևէ մ
 #. js-lingui-id: kihN8/
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
 msgid "is not"
-msgstr ""
+msgstr "հավասար չէ"
 
 #. js-lingui-id: 5pz6vU
 #: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterOperatorLabel.ts
@@ -18222,7 +18222,7 @@ msgstr "վավեր UUID չէ"
 #. js-lingui-id: Y6yeW3
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
 msgid "is not empty"
-msgstr ""
+msgstr "դատարկ չէ"
 
 #. js-lingui-id: ldI7NO
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
@@ -18232,7 +18232,7 @@ msgstr "Դատարկ չէ"
 #. js-lingui-id: fcAA4A
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
 msgid "is not null"
-msgstr ""
+msgstr "null չէ"
 
 #. js-lingui-id: HQFVAU
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
@@ -18247,7 +18247,7 @@ msgstr "Հարաբերական է"
 #. js-lingui-id: 7YHIRC
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
 msgid "is today{timeZoneAbbreviationSuffix}"
-msgstr ""
+msgstr "արդյոք այսօր է{timeZoneAbbreviationSuffix}"
 
 #. js-lingui-id: 8vhfz7
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
@@ -19402,7 +19402,7 @@ msgstr "Կապակցված գրառումներ"
 #. js-lingui-id: ZAl4Is
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "LinkedIn messaging"
-msgstr ""
+msgstr "LinkedIn հաղորդագրություններ"
 
 #. js-lingui-id: tVNrrY
 #: src/modules/settings/data-model/constants/SettingsCompositeFieldTypeConfigs.ts
@@ -19752,7 +19752,7 @@ msgstr "Գրանցամատյանի պահպանման ժամկետ"
 #. js-lingui-id: +wPzzT
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
 msgid "Log retention drops to {targetLogRetention} and older logs are deleted."
-msgstr ""
+msgstr "Մատյանների պահպանման ժամկետը կրճատվում է մինչև {targetLogRetention}, իսկ ավելի հին մատյանները ջնջվում են։"
 
 #. js-lingui-id: ZQMmpY
 #: src/modules/log-console/components/LogConsole.tsx
@@ -20717,7 +20717,7 @@ msgstr "Րոպեները գործարկումների միջև"
 #. js-lingui-id: CegUTw
 #: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
 msgid "Missed call"
-msgstr ""
+msgstr "Բաց թողնված զանգ"
 
 #. js-lingui-id: 0z4Od/
 #: src/pages/settings/applications/components/SettingsClaimApplicationSection.tsx
@@ -20911,7 +20911,7 @@ msgstr "Ամսական"
 #. js-lingui-id: tIs2Ao
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 msgid "Monthly amount for new installations"
-msgstr ""
+msgstr "Նոր տեղադրումների ամսական գումարը"
 
 #. js-lingui-id: WHc/gS
 #: src/modules/activities/calendar/components/CalendarEventComposerRecurrenceFields.tsx
@@ -21650,7 +21650,7 @@ msgstr "Նոր ինդեքս"
 #. js-lingui-id: TG/4lL
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 msgid "New installations will no longer pay this price. Existing installations keep the price they accepted."
-msgstr ""
+msgstr "Նոր տեղադրումների համար այս գինն այլևս չի կիրառվի։ Գոյություն ունեցող տեղադրումները կպահպանեն իրենց ընդունած գինը։"
 
 #. js-lingui-id: o8MyXb
 #: src/pages/settings/developers/api-keys/SettingsDevelopersApiKeysNew.tsx
@@ -21703,7 +21703,7 @@ msgstr "Նոր գաղտնաբառ"
 #. js-lingui-id: E4mcPK
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 msgid "New price"
-msgstr ""
+msgstr "Նոր գին"
 
 #. js-lingui-id: b7dIer
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideNewRuleButton.tsx
@@ -22025,7 +22025,7 @@ msgstr "AI օգտագործման տվյալներ դեռ չեն գրանցվե�
 #. js-lingui-id: 5P+oLK
 #: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
 msgid "No answer"
-msgstr ""
+msgstr "Պատասխան չկա"
 
 #. js-lingui-id: 9mx36q
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentTable.tsx
@@ -22382,7 +22382,7 @@ msgstr "Այս հաշվով թղթապանակներ չեն գտնվել"
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "No free hours"
-msgstr ""
+msgstr "Անվճար ժամեր չկան"
 
 #. js-lingui-id: /2AEiG
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringFunctionsTable.tsx
@@ -23153,7 +23153,7 @@ msgstr "Ներառված չէ"
 #. js-lingui-id: xIq8qT
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
 msgid "Not included in the new {planLabel} plan: {lostFeatures}."
-msgstr ""
+msgstr "Ներառված չէ նոր {planLabel} փաթեթում՝ {lostFeatures}։"
 
 #. js-lingui-id: i/2ImT
 #: src/modules/settings/admin-panel/apps/components/SettingsAdminApps.tsx
@@ -23728,7 +23728,7 @@ msgstr "Մարդկանց միջև անհատական զրույցներ"
 #. js-lingui-id: FseQqG
 #: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
 msgid "Ongoing call"
-msgstr ""
+msgstr "Ընթացիկ զանգ"
 
 #. js-lingui-id: oXOSPE
 #: src/modules/ai-chat/composer/utils/getAiChatDraftIntroStatus.ts
@@ -24464,7 +24464,7 @@ msgstr "Արդյունքն անհայտ է"
 #. js-lingui-id: h32Vje
 #: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
 msgid "Outgoing call"
-msgstr ""
+msgstr "Ելքային զանգ"
 
 #. js-lingui-id: gdC3cZ
 #: src/modules/settings/app-preferences/constants/BuiltInAccountApps.ts
@@ -25623,12 +25623,12 @@ msgstr "Գին"
 #. js-lingui-id: CueauF
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 msgid "Price deleted"
-msgstr ""
+msgstr "Գինը ջնջվել է"
 
 #. js-lingui-id: RKNnLI
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 msgid "Price saved"
-msgstr ""
+msgstr "Գինը պահպանվել է"
 
 #. js-lingui-id: aHCEmh
 #: src/pages/settings/admin-panel/SettingsAdminNewAiModel.tsx
@@ -26959,7 +26959,7 @@ msgstr "Հեռացնել {assistantName}"
 #. js-lingui-id: 5IZyR0
 #: src/modules/object-record/record-filter/components/RecordFilterChip.tsx
 msgid "Remove {fieldLabel} filter"
-msgstr ""
+msgstr "Հեռացնել {fieldLabel}-ի ֆիլտրը"
 
 #. js-lingui-id: 9iDzU8
 #: src/modules/chat/components/ChatAttachmentTile.tsx
@@ -26975,12 +26975,12 @@ msgstr "Հեռացնել {label}"
 #. js-lingui-id: AIL7gQ
 #: src/modules/views/components/SoftDeleteFilterChip.tsx
 msgid "Remove {label} filter"
-msgstr ""
+msgstr "Հեռացնել {label}-ի ֆիլտրը"
 
 #. js-lingui-id: b1C2gA
 #: src/modules/views/editable-chip/components/EditableSortChip.tsx
 msgid "Remove {label} sort"
-msgstr ""
+msgstr "Հեռացնել {label}-ի տեսակավորումը"
 
 #. js-lingui-id: elnmVe
 #: src/modules/object-core/agents/components/CoreAgentTriggersSection.tsx
@@ -27015,7 +27015,7 @@ msgstr "Հեռացնել բոլոր գրառումների հասանելիու�
 #. js-lingui-id: +NKo8t
 #: src/modules/views/advanced-filter-chip/components/AdvancedFilterChip.tsx
 msgid "Remove advanced filter"
-msgstr ""
+msgstr "Հեռացնել ընդլայնված ֆիլտրը"
 
 #. js-lingui-id: VjbCv0
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectForm.tsx
@@ -27463,7 +27463,7 @@ msgstr "Վերականգնել"
 #. js-lingui-id: kNvyyg
 #: src/modules/object-record/record-filter/components/RecordFilterChip.tsx
 msgid "Reset {fieldLabel} filter"
-msgstr ""
+msgstr "Զրոյացնել {fieldLabel} ֆիլտրը"
 
 #. js-lingui-id: 1BEcEg
 #: src/modules/settings/two-factor-authentication/components/DeleteTwoFactorAuthenticationMethod.tsx
@@ -27474,7 +27474,7 @@ msgstr "Զրոյացնել 2FA-ն"
 #. js-lingui-id: 5FOB1h
 #: src/modules/page-layout/dashboard-filters/components/DashboardFiltersResetButton.tsx
 msgid "Reset all"
-msgstr ""
+msgstr "Զրոյացնել բոլորը"
 
 #. js-lingui-id: kw0Yv1
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectLayout.tsx
@@ -30091,7 +30091,7 @@ msgstr "Համօգտագործված ըստ բանալիի՝ գործարկու�
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "Shared by the workspace"
-msgstr ""
+msgstr "Համօգտագործվում է աշխատանքային տարածքի կողմից"
 
 #. js-lingui-id: JTP6zD
 #: src/pages/settings/communications/SettingsWorkspaceCommunicationGroupChannelDetail.tsx
@@ -31507,7 +31507,7 @@ msgstr "Բաժանորդագրությունը {0}-ին կփոխվի ամսակ�
 #. placeholder {0}: getBeautifiedRenewDate()
 #: src/modules/settings/billing/hooks/useApplyBillingSubscriptionChange.ts
 msgid "Subscription will be switched to the new {planLabel} plan on {0}."
-msgstr ""
+msgstr "Բաժանորդագրությունը {0}-ին կփոխվի նոր {planLabel} փաթեթի։"
 
 #. js-lingui-id: P6F38F
 #: src/modules/getting-started/components/step-preview/GettingStartedDataModelPreview.tsx
@@ -31712,7 +31712,7 @@ msgstr "Անցնել արտադրական instance-ի"
 #. js-lingui-id: M9WlQj
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
 msgid "Switch to the new {planLabel} plan?"
-msgstr ""
+msgstr "Անցնե՞լ նոր {planLabel} փաթեթին։"
 
 #. js-lingui-id: QfzgpH
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
@@ -32047,7 +32047,7 @@ msgstr "Ժամանակավոր ձախողում"
 #. js-lingui-id: 4Y5H+g
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 msgid "Terms"
-msgstr ""
+msgstr "Պայմաններ"
 
 #. js-lingui-id: h0xgxg
 #: src/modules/settings/applications/components/SettingsApplicationAboutSidebar.tsx
@@ -33017,7 +33017,7 @@ msgstr "Սա չեղարկում է {0}-ին {upcomingPlanLabel}-ին անցնե�
 #. placeholder {0}: getBeautifiedRenewDate()
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
 msgid "This cancels the scheduled switch to the new {upcomingPlanLabel} plan on {0}."
-msgstr ""
+msgstr "Սա չեղարկում է {0}-ին նոր {upcomingPlanLabel} փաթեթին նախատեսված անցումը։"
 
 #. js-lingui-id: kcwAVF
 #: src/modules/side-panel/pages/search-ai-chats/components/SidePanelAiChatPickerList.tsx
@@ -36229,7 +36229,7 @@ msgstr "Վիզուալիզացնել տվյալների մոդելը"
 #: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
 msgctxt "call kind"
 msgid "Voicemail"
-msgstr ""
+msgstr "Ձայնային փոստ"
 
 #. js-lingui-id: Ii6BOL
 #: src/modules/ai-chat/components/AiModelTierInformationButton.tsx
@@ -36660,7 +36660,7 @@ msgstr "Ինչ կարող է անել {roleLabel}-ը գրառման մակարդ
 #. js-lingui-id: OWfn/t
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 msgid "What a workspace sees and pays for when it installs the application"
-msgstr ""
+msgstr "Այն, ինչ աշխատանքային տարածքը տեսնում և վճարում է, երբ տեղադրում է հավելվածը"
 
 #. js-lingui-id: 1rpyKy
 #: src/modules/object-core/agents/components/CoreAgentModelSection.tsx
@@ -37657,7 +37657,7 @@ msgstr "Դուք մուտք չունեք այս ներդիրի որևէ բովա
 #. js-lingui-id: IO4sZZ
 #: src/modules/activities/timeline-activities/rows/call/components/EventCardCall.tsx
 msgid "You don't have access to this call"
-msgstr ""
+msgstr "Դուք մուտք չունեք այս զանգին"
 
 #. js-lingui-id: SDVtJI
 #: src/modules/object-record/record-index/components/RecordIndexEmptyStateNotShared.tsx
@@ -37692,7 +37692,7 @@ msgstr "Դուք մնում եք {currentPlanLabel} փաթեթում։"
 #. js-lingui-id: u5XEeZ
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
 msgid "You stay on your current {currentPlanLabel} plan."
-msgstr ""
+msgstr "Դուք մնում եք ձեր ընթացիկ {currentPlanLabel} փաթեթում։"
 
 #. js-lingui-id: VW98bk
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
@@ -37929,7 +37929,7 @@ msgstr "Ձեր փաթեթը կփոխվի {planLabel}-ի՝ {0}-ին, ձեր ըն�
 #. placeholder {0}: getBeautifiedRenewDate()
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
 msgid "Your plan switches to the new {planLabel} plan on {0}, at the end of your current billing period."
-msgstr ""
+msgstr "Ձեր փաթեթը {0}-ին՝ ձեր ընթացիկ հաշվարկային ժամանակահատվածի ավարտին, կփոխվի նոր {planLabel} փաթեթի։"
 
 #. js-lingui-id: iizYt1
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
@@ -37972,7 +37972,7 @@ msgstr "{0}-ին {upcomingPlanLabel}-ին ձեր նախատեսված անցու
 #. placeholder {0}: getBeautifiedRenewDate()
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
 msgid "Your scheduled switch to the new {upcomingPlanLabel} plan on {0} is kept."
-msgstr ""
+msgstr "Նոր {upcomingPlanLabel} փաթեթին {0}-ին նախատեսված ձեր անցումը պահպանվում է։"
 
 #. js-lingui-id: 319YPG
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx

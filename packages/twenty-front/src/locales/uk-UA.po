@@ -439,7 +439,7 @@ msgstr "{0} — недоставлено або надійшла скарга"
 #. placeholder {0}: filter.label
 #: src/modules/page-layout/dashboard-filters/components/DashboardFilterChipDropdown.tsx
 msgid "{0} conditions"
-msgstr ""
+msgstr "{0} умови"
 
 #. js-lingui-id: C+O9y6
 #. placeholder {0}: objectMetadataItem.labelSingular
@@ -469,7 +469,7 @@ msgstr "{0} Полів"
 #. placeholder {0}: recordFilter.label
 #: src/modules/views/editable-chip/components/EditableFilterDropdownButton.tsx
 msgid "{0} filter"
-msgstr ""
+msgstr "{0} фільтр"
 
 #. js-lingui-id: l8kqMU
 #. placeholder {0}: loadBalanceObjectMetadataItem.labelPlural
@@ -842,7 +842,7 @@ msgstr "{countNonRelation, plural, one {# поле} few {# поля} many {# п�
 #. js-lingui-id: 3+for0
 #: src/modules/object-record/object-filter-dropdown/utils/getCountryFilterDisplayValue.ts
 msgid "{countryCount, plural, one {# country} other {# countries}}"
-msgstr ""
+msgstr "{countryCount, plural, one {# країна} few {# країни} many {# країн} other {# країн}}"
 
 #. js-lingui-id: Ml3Iez
 #: src/modules/settings/billing/hooks/usePurchaseCreditOneTimeTopUp.tsx
@@ -983,7 +983,7 @@ msgstr "{fieldLabel} · Видимість"
 #: src/modules/object-record/record-filter/components/RecordFilterChip.tsx
 #: src/modules/views/components/ViewPresetFilterChip.tsx
 msgid "{fieldLabel} filter"
-msgstr ""
+msgstr "Фільтр {fieldLabel}"
 
 #. js-lingui-id: /9/Y5z
 #: src/modules/spreadsheet-import/steps/components/UploadStep/components/DropZone.tsx
@@ -1155,19 +1155,19 @@ msgstr "{label} (застаріле)"
 #. js-lingui-id: 6cIOfZ
 #: src/modules/views/components/SoftDeleteFilterChip.tsx
 msgid "{label} filter"
-msgstr ""
+msgstr "Фільтр {label}"
 
 #. js-lingui-id: SJ7pLq
 #: src/modules/views/editable-chip/components/EditableSortChip.tsx
 #: src/modules/views/editable-chip/components/EditableSortChip.tsx
 msgid "{label} sort"
-msgstr ""
+msgstr "{label} сортування"
 
 #. js-lingui-id: PhDePs
 #: src/modules/object-record/record-filter/components/RecordFilterChipValueInput.tsx
 #: src/modules/page-layout/dashboard-filters/components/DashboardFilterDefaultValueInlineInput.tsx
 msgid "{label} value"
-msgstr ""
+msgstr "Значення {label}"
 
 #. js-lingui-id: q8vaHD
 #: src/modules/object-core/workflows/versions/components/CoreWorkflowVersionsListItem.tsx
@@ -1328,7 +1328,7 @@ msgstr "Заповнено {prefilledCount} з {fieldCount} полів"
 #. js-lingui-id: NOJJ2Z
 #: src/modules/views/editable-chip/components/EditableSortChip.tsx
 msgid "{propertyLabel}, {directionLabel}"
-msgstr ""
+msgstr "{propertyLabel}, {directionLabel}"
 
 #. js-lingui-id: LA2w8d
 #: src/modules/settings/applications/components/SettingsApplicationConnectionProviderSection.tsx
@@ -1456,7 +1456,7 @@ msgstr "{runCount, plural, one {# хід} few {# ходи} many {# ходів} o
 #. js-lingui-id: 1dBEjB
 #: src/modules/settings/billing/components/SettingsBillingSubscriptionInfo.tsx
 msgid "{scheduledPlanLabel} (new)"
-msgstr ""
+msgstr "{scheduledPlanLabel} (новий)"
 
 #. js-lingui-id: yHihjH
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceUsageLimitModal.tsx
@@ -1765,12 +1765,12 @@ msgstr "≈ 100 завдань ШІ/тиждень"
 #. js-lingui-id: VIKLFF
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "≈ 20,000 workflow steps"
-msgstr ""
+msgstr "≈ 20 000 кроків робочого процесу"
 
 #. js-lingui-id: 7djVDS
 #: src/modules/settings/billing/constants/SettingsBillingPersonalAiUsageComparisonRow.ts
 msgid "≈ 200 AI tasks/week"
-msgstr ""
+msgstr "≈ 200 завдань ШІ/тиждень"
 
 #. js-lingui-id: qjBGD6
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
@@ -1841,7 +1841,7 @@ msgstr "$1 за кредит, від $20/місяць"
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "$7/account/month"
-msgstr ""
+msgstr "$7/обліковий запис/місяць"
 
 #. js-lingui-id: Cx0xl3
 #: src/modules/workflow/workflow-steps/workflow-actions/delay-actions/components/WorkflowEditActionDelay.tsx
@@ -1874,7 +1874,7 @@ msgstr "1 кредит/користувач/місяць"
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "1 free account/user"
-msgstr ""
+msgstr "1 безкоштовний обліковий запис/користувача"
 
 #. js-lingui-id: 4pzLrc
 #: src/modules/settings/data-model/object-details/components/SettingsObjectRelationItemTableRow.tsx
@@ -1915,7 +1915,7 @@ msgstr "1. Електронна пошта"
 #. js-lingui-id: gk85TS
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "10 free hours/user/month"
-msgstr ""
+msgstr "10 безкоштовних годин/користувача/місяць"
 
 #. js-lingui-id: 6WQdu8
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
@@ -1943,7 +1943,7 @@ msgstr "2 стовпці"
 #. js-lingui-id: zuUNV3
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "2 credits/user/month"
-msgstr ""
+msgstr "2 кредити/користувача/місяць"
 
 #. js-lingui-id: Ur5nZV
 #: src/modules/settings/billing/constants/SettingsBillingLogRetentionComparisonRow.ts
@@ -1961,7 +1961,7 @@ msgstr "2 років"
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "20 free hours/user/month"
-msgstr ""
+msgstr "20 безкоштовних годин/користувача/місяць"
 
 #. js-lingui-id: 8aH7ml
 #: src/modules/logic-functions/components/LogicFunctionExecutionResult.tsx
@@ -6139,7 +6139,7 @@ msgstr "Сплеск"
 #: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
 msgctxt "call kind"
 msgid "Busy"
-msgstr ""
+msgstr "Зайнято"
 
 #. js-lingui-id: yjeERL
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
@@ -6351,7 +6351,7 @@ msgstr "Віджет календаря"
 #: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
 msgctxt "call kind"
 msgid "Call"
-msgstr ""
+msgstr "Дзвінок"
 
 #. js-lingui-id: oQhLzs
 #: src/modules/side-panel/pages/ai-chat-tool-call/components/SidePanelAiChatToolCallPageContent.tsx
@@ -6362,7 +6362,7 @@ msgstr "ID виклику"
 #: src/modules/activities/timeline-activities/rows/call/components/EventCardCall.tsx
 #: src/modules/activities/timeline-activities/rows/call/components/EventCardCall.tsx
 msgid "Call not found"
-msgstr ""
+msgstr "Дзвінок не знайдено"
 
 #. js-lingui-id: cHma9m
 #: src/modules/activities/calendar/components/CalendarEventCallRecorderAvatar.tsx
@@ -6372,7 +6372,7 @@ msgstr "Рекордер дзвінків"
 #. js-lingui-id: ZChgvl
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "Call Recorder"
-msgstr ""
+msgstr "Рекордер дзвінків"
 
 #. js-lingui-id: wYLT8I
 #: src/modules/onboarding/components/free-credits/OnboardingFreeCreditsPopoverContent.tsx
@@ -8587,7 +8587,7 @@ msgstr "контейнер"
 #. js-lingui-id: V3hvHK
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
 msgid "contains"
-msgstr ""
+msgstr "містить"
 
 #. js-lingui-id: /5mghO
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
@@ -10207,7 +10207,7 @@ msgstr "Налаштувати поля"
 #. js-lingui-id: faqkHL
 #: src/modules/object-record/record-filter/components/RecordFilterChip.tsx
 msgid "Customize filter"
-msgstr ""
+msgstr "Налаштувати фільтр"
 
 #. js-lingui-id: s60PUr
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectLayout.tsx
@@ -10718,7 +10718,7 @@ msgstr "Роль за замовчуванням"
 #: src/modules/side-panel/pages/page-layout/components/DashboardFilterCreateForm.tsx
 #: src/modules/side-panel/pages/page-layout/components/SidePanelDashboardFilterSettings.tsx
 msgid "Default value"
-msgstr ""
+msgstr "Значення за замовчуванням"
 
 #. js-lingui-id: aQ8swY
 #: src/modules/settings/data-model/fields/forms/boolean/constants/SettingsBooleanFieldFormDefinition.ts
@@ -11092,7 +11092,7 @@ msgstr "Видалити або передати цю реєстрацію до�
 #. js-lingui-id: SCB5ix
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 msgid "Delete price"
-msgstr ""
+msgstr "Видалити ціну"
 
 #. js-lingui-id: LUsa0/
 #: src/modules/workflow/workflow-steps/workflow-actions/constants/actions/DeleteRecordAction.ts
@@ -11167,7 +11167,7 @@ msgstr "Видалити цей ліміт?"
 #. js-lingui-id: yfPdsb
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 msgid "Delete this price"
-msgstr ""
+msgstr "Видалити цю ціну"
 
 #. js-lingui-id: c0vHQI
 #: src/modules/settings/roles/role-settings/components/SettingsRoleSettings.tsx
@@ -11825,7 +11825,7 @@ msgstr "Не повторюється"
 #. js-lingui-id: 1JWTz1
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
 msgid "doesn't contain"
-msgstr ""
+msgstr "не містить"
 
 #. js-lingui-id: U9q4zF
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
@@ -13393,7 +13393,7 @@ msgstr "Введіть свій код двофакторної автентиф
 #. js-lingui-id: GpB8YV
 #: src/modules/settings/billing/constants/BillingPlanLabels.ts
 msgid "Enterprise"
-msgstr ""
+msgstr "Підприємство"
 
 #. js-lingui-id: YKwRCb
 #: src/modules/salesfarce/components/SalesfarceBadge.tsx
@@ -13494,7 +13494,7 @@ msgstr "Помилка видалення запрошення"
 #. js-lingui-id: FsJTZF
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 msgid "Error deleting price"
-msgstr ""
+msgstr "Помилка видалення ціни"
 
 #. js-lingui-id: cyvTSq
 #: src/modules/settings/security/components/sso/SettingsSecuritySsoRowDropdownMenu.tsx
@@ -13514,7 +13514,7 @@ msgstr "Помилка завантаження події календаря"
 #. js-lingui-id: 5zcL7M
 #: src/modules/activities/timeline-activities/rows/call/components/EventCardCall.tsx
 msgid "Error loading call"
-msgstr ""
+msgstr "Помилка завантаження дзвінка"
 
 #. js-lingui-id: 2GvilU
 #: src/modules/activities/timeline-activities/rows/message/components/EventCardMessage.tsx
@@ -13564,7 +13564,7 @@ msgstr "Помилка під час зміни секрету клієнта"
 #. js-lingui-id: wbaWJF
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 msgid "Error saving price"
-msgstr ""
+msgstr "Помилка збереження ціни"
 
 #. js-lingui-id: 2AvJlR
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
@@ -14292,7 +14292,7 @@ msgstr "Збій · 14 дн"
 #. js-lingui-id: FFlA6N
 #: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
 msgid "Failed call"
-msgstr ""
+msgstr "Невдалий дзвінок"
 
 #. js-lingui-id: hGfbkg
 #: src/modules/activities/files/utils/downloadFile.ts
@@ -17438,7 +17438,7 @@ msgstr "Включає"
 #. js-lingui-id: RLj2uV
 #: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
 msgid "Incoming call"
-msgstr ""
+msgstr "Вхідний дзвінок"
 
 #. js-lingui-id: mtGDyy
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingContent.tsx
@@ -17496,7 +17496,7 @@ msgstr "Індекс видалено"
 #. js-lingui-id: R8LmVW
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "Index management"
-msgstr ""
+msgstr "Керування індексами"
 
 #. js-lingui-id: pZ/USH
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
@@ -18080,7 +18080,7 @@ msgstr "Ірис"
 #. js-lingui-id: e0sHua
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
 msgid "is"
-msgstr ""
+msgstr "є"
 
 #. js-lingui-id: W153SA
 #: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterOperatorLabel.ts
@@ -18091,7 +18091,7 @@ msgstr "Є"
 #. js-lingui-id: EKHLgg
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
 msgid "is after or equal"
-msgstr ""
+msgstr "пізніше або дорівнює"
 
 #. js-lingui-id: jI6+Q3
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
@@ -18106,7 +18106,7 @@ msgstr "Є одним із"
 #. js-lingui-id: c5G6RY
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
 msgid "is before"
-msgstr ""
+msgstr "є до"
 
 #. js-lingui-id: NgIlDJ
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
@@ -18116,7 +18116,7 @@ msgstr "Є до"
 #. js-lingui-id: w69moh
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
 msgid "is between"
-msgstr ""
+msgstr "між"
 
 #. js-lingui-id: mayM2x
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
@@ -18126,7 +18126,7 @@ msgstr "Є між"
 #. js-lingui-id: 5YQ+ks
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
 msgid "is empty"
-msgstr ""
+msgstr "порожньо"
 
 #. js-lingui-id: Hte7bc
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
@@ -18136,7 +18136,7 @@ msgstr "Порожньо"
 #. js-lingui-id: 8+pwcF
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
 msgid "is in future"
-msgstr ""
+msgstr "є в майбутньому"
 
 #. js-lingui-id: glSyvW
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
@@ -18146,7 +18146,7 @@ msgstr "Є в майбутньому"
 #. js-lingui-id: ZP475r
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
 msgid "is in past"
-msgstr ""
+msgstr "є в минулому"
 
 #. js-lingui-id: F9Vw4E
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
@@ -18161,7 +18161,7 @@ msgstr "Не є жодним із"
 #. js-lingui-id: kihN8/
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
 msgid "is not"
-msgstr ""
+msgstr "не є"
 
 #. js-lingui-id: 5pz6vU
 #: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterOperatorLabel.ts
@@ -18222,7 +18222,7 @@ msgstr "не є дійсним UUID"
 #. js-lingui-id: Y6yeW3
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
 msgid "is not empty"
-msgstr ""
+msgstr "не є пустим"
 
 #. js-lingui-id: ldI7NO
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
@@ -18232,7 +18232,7 @@ msgstr "Не є пустим"
 #. js-lingui-id: fcAA4A
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
 msgid "is not null"
-msgstr ""
+msgstr "не є null"
 
 #. js-lingui-id: HQFVAU
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
@@ -18247,7 +18247,7 @@ msgstr "Є відносним"
 #. js-lingui-id: 7YHIRC
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
 msgid "is today{timeZoneAbbreviationSuffix}"
-msgstr ""
+msgstr "сьогодні{timeZoneAbbreviationSuffix}"
 
 #. js-lingui-id: 8vhfz7
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
@@ -19402,7 +19402,7 @@ msgstr "Пов’язані записи"
 #. js-lingui-id: ZAl4Is
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "LinkedIn messaging"
-msgstr ""
+msgstr "Обмін повідомленнями LinkedIn"
 
 #. js-lingui-id: tVNrrY
 #: src/modules/settings/data-model/constants/SettingsCompositeFieldTypeConfigs.ts
@@ -19752,7 +19752,7 @@ msgstr "Строк зберігання журналів"
 #. js-lingui-id: +wPzzT
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
 msgid "Log retention drops to {targetLogRetention} and older logs are deleted."
-msgstr ""
+msgstr "Термін зберігання журналів скорочується до {targetLogRetention}, а старі журнали видаляються."
 
 #. js-lingui-id: ZQMmpY
 #: src/modules/log-console/components/LogConsole.tsx
@@ -20717,7 +20717,7 @@ msgstr "Хвилини між запуском"
 #. js-lingui-id: CegUTw
 #: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
 msgid "Missed call"
-msgstr ""
+msgstr "Пропущений дзвінок"
 
 #. js-lingui-id: 0z4Od/
 #: src/pages/settings/applications/components/SettingsClaimApplicationSection.tsx
@@ -20911,7 +20911,7 @@ msgstr "Щомісяця"
 #. js-lingui-id: tIs2Ao
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 msgid "Monthly amount for new installations"
-msgstr ""
+msgstr "Щомісячна сума для нових встановлень"
 
 #. js-lingui-id: WHc/gS
 #: src/modules/activities/calendar/components/CalendarEventComposerRecurrenceFields.tsx
@@ -21650,7 +21650,7 @@ msgstr "Новий індекс"
 #. js-lingui-id: TG/4lL
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 msgid "New installations will no longer pay this price. Existing installations keep the price they accepted."
-msgstr ""
+msgstr "Нові встановлення більше не сплачуватимуть цю ціну. Існуючі встановлення зберігають ціну, на яку вони погодилися."
 
 #. js-lingui-id: o8MyXb
 #: src/pages/settings/developers/api-keys/SettingsDevelopersApiKeysNew.tsx
@@ -21703,7 +21703,7 @@ msgstr "Новий пароль"
 #. js-lingui-id: E4mcPK
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 msgid "New price"
-msgstr ""
+msgstr "Нова ціна"
 
 #. js-lingui-id: b7dIer
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideNewRuleButton.tsx
@@ -22025,7 +22025,7 @@ msgstr "Дані про використання ШІ ще не зафіксов
 #. js-lingui-id: 5P+oLK
 #: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
 msgid "No answer"
-msgstr ""
+msgstr "Без відповіді"
 
 #. js-lingui-id: 9mx36q
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentTable.tsx
@@ -22382,7 +22382,7 @@ msgstr "Не знайдено тек для цього облікового за
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "No free hours"
-msgstr ""
+msgstr "Без безкоштовних годин"
 
 #. js-lingui-id: /2AEiG
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringFunctionsTable.tsx
@@ -23153,7 +23153,7 @@ msgstr "Не входить до складу"
 #. js-lingui-id: xIq8qT
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
 msgid "Not included in the new {planLabel} plan: {lostFeatures}."
-msgstr ""
+msgstr "Не включено до нового плану {planLabel}: {lostFeatures}."
 
 #. js-lingui-id: i/2ImT
 #: src/modules/settings/admin-panel/apps/components/SettingsAdminApps.tsx
@@ -23728,7 +23728,7 @@ msgstr "Особисті розмови між людьми"
 #. js-lingui-id: FseQqG
 #: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
 msgid "Ongoing call"
-msgstr ""
+msgstr "Поточний дзвінок"
 
 #. js-lingui-id: oXOSPE
 #: src/modules/ai-chat/composer/utils/getAiChatDraftIntroStatus.ts
@@ -24464,7 +24464,7 @@ msgstr "Результат невідомий"
 #. js-lingui-id: h32Vje
 #: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
 msgid "Outgoing call"
-msgstr ""
+msgstr "Вихідний дзвінок"
 
 #. js-lingui-id: gdC3cZ
 #: src/modules/settings/app-preferences/constants/BuiltInAccountApps.ts
@@ -25623,12 +25623,12 @@ msgstr "Ціна"
 #. js-lingui-id: CueauF
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 msgid "Price deleted"
-msgstr ""
+msgstr "Ціну видалено"
 
 #. js-lingui-id: RKNnLI
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 msgid "Price saved"
-msgstr ""
+msgstr "Ціну збережено"
 
 #. js-lingui-id: aHCEmh
 #: src/pages/settings/admin-panel/SettingsAdminNewAiModel.tsx
@@ -26959,7 +26959,7 @@ msgstr "Вилучити {assistantName}"
 #. js-lingui-id: 5IZyR0
 #: src/modules/object-record/record-filter/components/RecordFilterChip.tsx
 msgid "Remove {fieldLabel} filter"
-msgstr ""
+msgstr "Видалити фільтр {fieldLabel}"
 
 #. js-lingui-id: 9iDzU8
 #: src/modules/chat/components/ChatAttachmentTile.tsx
@@ -26975,12 +26975,12 @@ msgstr "Вилучити {label}"
 #. js-lingui-id: AIL7gQ
 #: src/modules/views/components/SoftDeleteFilterChip.tsx
 msgid "Remove {label} filter"
-msgstr ""
+msgstr "Видалити фільтр {label}"
 
 #. js-lingui-id: b1C2gA
 #: src/modules/views/editable-chip/components/EditableSortChip.tsx
 msgid "Remove {label} sort"
-msgstr ""
+msgstr "Видалити сортування {label}"
 
 #. js-lingui-id: elnmVe
 #: src/modules/object-core/agents/components/CoreAgentTriggersSection.tsx
@@ -27015,7 +27015,7 @@ msgstr "Скасувати доступ до всіх записів"
 #. js-lingui-id: +NKo8t
 #: src/modules/views/advanced-filter-chip/components/AdvancedFilterChip.tsx
 msgid "Remove advanced filter"
-msgstr ""
+msgstr "Видалити розширений фільтр"
 
 #. js-lingui-id: VjbCv0
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectForm.tsx
@@ -27463,7 +27463,7 @@ msgstr "Скинути"
 #. js-lingui-id: kNvyyg
 #: src/modules/object-record/record-filter/components/RecordFilterChip.tsx
 msgid "Reset {fieldLabel} filter"
-msgstr ""
+msgstr "Скинути фільтр {fieldLabel}"
 
 #. js-lingui-id: 1BEcEg
 #: src/modules/settings/two-factor-authentication/components/DeleteTwoFactorAuthenticationMethod.tsx
@@ -27474,7 +27474,7 @@ msgstr "Скинути 2FA"
 #. js-lingui-id: 5FOB1h
 #: src/modules/page-layout/dashboard-filters/components/DashboardFiltersResetButton.tsx
 msgid "Reset all"
-msgstr ""
+msgstr "Скинути все"
 
 #. js-lingui-id: kw0Yv1
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectLayout.tsx
@@ -30091,7 +30091,7 @@ msgstr "Спільний за ключем між запусками"
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "Shared by the workspace"
-msgstr ""
+msgstr "Спільно для робочої області"
 
 #. js-lingui-id: JTP6zD
 #: src/pages/settings/communications/SettingsWorkspaceCommunicationGroupChannelDetail.tsx
@@ -31507,7 +31507,7 @@ msgstr "Передплату буде переключено на щомісяч
 #. placeholder {0}: getBeautifiedRenewDate()
 #: src/modules/settings/billing/hooks/useApplyBillingSubscriptionChange.ts
 msgid "Subscription will be switched to the new {planLabel} plan on {0}."
-msgstr ""
+msgstr "Підписку буде переключено на новий план {planLabel} {0}."
 
 #. js-lingui-id: P6F38F
 #: src/modules/getting-started/components/step-preview/GettingStartedDataModelPreview.tsx
@@ -31712,7 +31712,7 @@ msgstr "Переключити на виробничий інстанс"
 #. js-lingui-id: M9WlQj
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
 msgid "Switch to the new {planLabel} plan?"
-msgstr ""
+msgstr "Перейти на новий план {planLabel}?"
 
 #. js-lingui-id: QfzgpH
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
@@ -32047,7 +32047,7 @@ msgstr "Тимчасова помилка"
 #. js-lingui-id: 4Y5H+g
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 msgid "Terms"
-msgstr ""
+msgstr "Умови"
 
 #. js-lingui-id: h0xgxg
 #: src/modules/settings/applications/components/SettingsApplicationAboutSidebar.tsx
@@ -33019,7 +33019,7 @@ msgstr "Це скасує запланований перехід на {upcoming
 #. placeholder {0}: getBeautifiedRenewDate()
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
 msgid "This cancels the scheduled switch to the new {upcomingPlanLabel} plan on {0}."
-msgstr ""
+msgstr "Це скасовує запланований перехід на новий план {upcomingPlanLabel} {0}."
 
 #. js-lingui-id: kcwAVF
 #: src/modules/side-panel/pages/search-ai-chats/components/SidePanelAiChatPickerList.tsx
@@ -36231,7 +36231,7 @@ msgstr "Візуалізувати модель даних"
 #: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
 msgctxt "call kind"
 msgid "Voicemail"
-msgstr ""
+msgstr "Голосова пошта"
 
 #. js-lingui-id: Ii6BOL
 #: src/modules/ai-chat/components/AiModelTierInformationButton.tsx
@@ -36662,7 +36662,7 @@ msgstr "Що {roleLabel} може робити з {objectLabelPlural}, які в
 #. js-lingui-id: OWfn/t
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 msgid "What a workspace sees and pays for when it installs the application"
-msgstr ""
+msgstr "Що робочий простір бачить і за що сплачує, коли встановлює застосунок"
 
 #. js-lingui-id: 1rpyKy
 #: src/modules/object-core/agents/components/CoreAgentModelSection.tsx
@@ -37659,7 +37659,7 @@ msgstr "У вас немає доступу ні до чого на цій вк�
 #. js-lingui-id: IO4sZZ
 #: src/modules/activities/timeline-activities/rows/call/components/EventCardCall.tsx
 msgid "You don't have access to this call"
-msgstr ""
+msgstr "Ви не маєте доступу до цього дзвінка"
 
 #. js-lingui-id: SDVtJI
 #: src/modules/object-record/record-index/components/RecordIndexEmptyStateNotShared.tsx
@@ -37694,7 +37694,7 @@ msgstr "Ви залишаєтеся на плані {currentPlanLabel}."
 #. js-lingui-id: u5XEeZ
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
 msgid "You stay on your current {currentPlanLabel} plan."
-msgstr ""
+msgstr "Ви залишаєтеся на поточному плані {currentPlanLabel}."
 
 #. js-lingui-id: VW98bk
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
@@ -37931,7 +37931,7 @@ msgstr "Ваш план змінюється на {planLabel} {0}, наприк�
 #. placeholder {0}: getBeautifiedRenewDate()
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
 msgid "Your plan switches to the new {planLabel} plan on {0}, at the end of your current billing period."
-msgstr ""
+msgstr "Ваш план буде переключено на новий план {planLabel} {0}, наприкінці поточного розрахункового періоду."
 
 #. js-lingui-id: iizYt1
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
@@ -37974,7 +37974,7 @@ msgstr "Ваш запланований перехід на {upcomingPlanLabel} 
 #. placeholder {0}: getBeautifiedRenewDate()
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
 msgid "Your scheduled switch to the new {upcomingPlanLabel} plan on {0} is kept."
-msgstr ""
+msgstr "Ваш запланований перехід на новий план {upcomingPlanLabel} {0} буде збережено."
 
 #. js-lingui-id: 319YPG
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx

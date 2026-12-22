@@ -10564,7 +10564,7 @@ msgstr "Nenhuma conta conectada encontrada para o id \"{connectedAccountId}\""
 #. js-lingui-id: clzF4d
 #: src/modules/calendar/calendar-event-creation-manager/services/calendar-event-composer.service.ts
 msgid "No Google, Microsoft or CalDAV account with calendar sync is available to you in this workspace"
-msgstr ""
+msgstr "Nenhuma conta do Google, Microsoft ou CalDAV com sincronização de calendário está disponível para você neste espaço de trabalho"
 
 #. js-lingui-id: oRDTVp
 #: src/modules/calendar/calendar-event-creation-manager/services/calendar-event-composer.service.ts
@@ -15558,7 +15558,7 @@ msgstr "O domínio não corresponde ao seu domínio de e-mail."
 #. js-lingui-id: NpS448
 #: src/engine/core-modules/application/application-package/utils/assert-tarball-integrity-or-throw.util.ts
 msgid "The downloaded application package does not match its published checksum, so it was not installed."
-msgstr ""
+msgstr "O pacote de aplicação baixado não corresponde à sua soma de verificação publicada, portanto não foi instalado."
 
 #. js-lingui-id: usKG5/
 #: src/engine/core-modules/tool/tools/email-tool/exceptions/email-tool.exception.ts
@@ -16449,7 +16449,7 @@ msgstr "Este escopo de variável da aplicação não é compatível."
 #. js-lingui-id: HhxejA
 #: src/engine/core-modules/application/application-registration-version/utils/resolve-expected-tarball-integrity-or-throw.util.ts
 msgid "This application version was changed on its registry after it was first seen, so it was not installed."
-msgstr ""
+msgstr "Esta versão da aplicação foi alterada em seu registro após ter sido vista pela primeira vez, portanto não foi instalada."
 
 #. js-lingui-id: akCeIt
 #: src/engine/core-modules/billing/billing.exception.ts

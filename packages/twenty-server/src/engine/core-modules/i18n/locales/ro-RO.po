@@ -10564,7 +10564,7 @@ msgstr "Nu a fost găsit niciun cont conectat pentru id-ul \"{connectedAccountId
 #. js-lingui-id: clzF4d
 #: src/modules/calendar/calendar-event-creation-manager/services/calendar-event-composer.service.ts
 msgid "No Google, Microsoft or CalDAV account with calendar sync is available to you in this workspace"
-msgstr ""
+msgstr "Nu aveți niciun cont Google, Microsoft sau CalDAV cu sincronizare a calendarului disponibil în acest spațiu de lucru"
 
 #. js-lingui-id: oRDTVp
 #: src/modules/calendar/calendar-event-creation-manager/services/calendar-event-composer.service.ts
@@ -15558,7 +15558,7 @@ msgstr "Domeniul nu corespunde domeniului dumneavoastră de e-mail."
 #. js-lingui-id: NpS448
 #: src/engine/core-modules/application/application-package/utils/assert-tarball-integrity-or-throw.util.ts
 msgid "The downloaded application package does not match its published checksum, so it was not installed."
-msgstr ""
+msgstr "Pachetul de aplicație descărcat nu corespunde sumei sale de control publicate, așa că nu a fost instalat."
 
 #. js-lingui-id: usKG5/
 #: src/engine/core-modules/tool/tools/email-tool/exceptions/email-tool.exception.ts
@@ -16449,7 +16449,7 @@ msgstr "Acest domeniu al variabilei aplicației nu este acceptat."
 #. js-lingui-id: HhxejA
 #: src/engine/core-modules/application/application-registration-version/utils/resolve-expected-tarball-integrity-or-throw.util.ts
 msgid "This application version was changed on its registry after it was first seen, so it was not installed."
-msgstr ""
+msgstr "Această versiune a aplicației a fost modificată în registrul său după ce a fost detectată pentru prima dată, așa că nu a fost instalată."
 
 #. js-lingui-id: akCeIt
 #: src/engine/core-modules/billing/billing.exception.ts
