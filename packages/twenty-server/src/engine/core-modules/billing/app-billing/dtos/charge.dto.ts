@@ -20,7 +20,7 @@ export const MAX_CREDITS_USED_MICRO_PER_CHARGE = 1_000_000_000;
 const MAX_QUANTITY_PER_CHARGE = 10_000;
 
 export class ChargeDto {
-  // Required unless the application accepted an amount for `operation` at install
+  // Omitted, the amount the application accepted for `operation` at install is charged per unit
   @IsOptional()
   @IsInt()
   @Min(0)

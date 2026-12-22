@@ -3,6 +3,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { Controller, useFieldArray, useForm } from 'react-hook-form';
+import { isDefined } from 'twenty-shared/utils';
 import { useToast } from 'twenty-ui/components/feedback';
 import { Section } from 'twenty-ui/components/layout';
 import { Button } from 'twenty-ui/primitives/input';
@@ -72,40 +73,46 @@ export const SettingsApplicationRegistrationOperationAmountsSection = ({
   const { fields } = useFieldArray({ control, name: 'operations' });
 
   const submit = handleSubmit(async ({ operations }) => {
-    try {
-      const result = await updateBilling({
-        variables: {
-          input: {
-            id: applicationRegistrationId,
-            billingOperationAmounts:
-              buildApplicationBillingOperationAmountInputs(operations),
-          },
+    const updatedBillingOperationAmounts = await updateBilling({
+      variables: {
+        input: {
+          id: applicationRegistrationId,
+          billingOperationAmounts:
+            buildApplicationBillingOperationAmountInputs(operations),
         },
-      });
+      },
+    })
+      .then(
+        ({ data }) =>
+          data?.updateApplicationRegistrationBilling.billingOperationAmounts,
+      )
+      .catch(() => undefined);
 
-      reset({
-        operations: buildApplicationRegistrationOperationAmountFormValues(
-          result.data?.updateApplicationRegistrationBilling
-            .billingOperationAmounts ?? [],
-        ),
-      });
-      enqueueToast({
-        status: 'success',
-        children: t`Operation credits updated`,
-      });
-    } catch {
+    if (!isDefined(updatedBillingOperationAmounts)) {
       enqueueToast({
         status: 'error',
         children: t`Error updating operation credits`,
       });
+
+      return;
     }
+
+    reset({
+      operations: buildApplicationRegistrationOperationAmountFormValues(
+        updatedBillingOperationAmounts,
+      ),
+    });
+    enqueueToast({
+      status: 'success',
+      children: t`Operation credits updated`,
+    });
   });
 
   return (
     <Section.Root>
       <Section.Header
         title={t`Operation credits`}
-        description={t`Credits charged per unit of each operation for new installations. Existing installations keep the amount they accepted. Leave empty to let the application send its own amount.`}
+        description={t`Credits charged per unit of each operation when the application sends no amount, for new installations. Existing installations keep the amount they accepted.`}
       />
       <form onSubmit={submit}>
         <StyledOperations>
@@ -125,6 +132,7 @@ export const SettingsApplicationRegistrationOperationAmountsSection = ({
                   value={value}
                   onChange={onChange}
                   error={error?.message}
+                  disabled={loading}
                   fullWidth
                 />
               )}

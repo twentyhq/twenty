@@ -13,10 +13,8 @@ import { type Repository } from 'typeorm';
 
 import { findActiveFlatApplicationById } from 'src/engine/core-modules/application/utils/find-active-flat-application-by-id.util';
 import { findApplicationBillingOperationAmount } from 'src/engine/core-modules/application/utils/find-application-billing-operation-amount.util';
-import {
-  type ChargeDto,
-  MAX_CREDITS_USED_MICRO_PER_CHARGE,
-} from 'src/engine/core-modules/billing/app-billing/dtos/charge.dto';
+import { type ChargeDto } from 'src/engine/core-modules/billing/app-billing/dtos/charge.dto';
+import { resolveChargeCreditsUsedMicroOrThrow } from 'src/engine/core-modules/billing/app-billing/utils/resolve-charge-credits-used-micro-or-throw.util';
 import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
 import { UsageLimitQuotaService } from 'src/engine/core-modules/usage-limit/services/usage-limit-quota.service';
 import { UsageOperationType } from 'src/engine/core-modules/usage/enums/usage-operation-type.enum';
@@ -122,7 +120,10 @@ export class AppBillingService {
           UsageOperationType[
             charge.operationType ?? DEFAULT_APP_USAGE_OPERATION_TYPE
           ],
-        creditsUsedMicro: this.getSentCreditsUsedMicroOrThrow(charge),
+        creditsUsedMicro: resolveChargeCreditsUsedMicroOrThrow({
+          charge,
+          acceptedCreditsPerUnitMicro: undefined,
+        }),
       };
     }
 
@@ -162,52 +163,17 @@ export class AppBillingService {
       );
     }
 
-    const acceptedAmount = findApplicationBillingOperationAmount({
-      billingOperationAmounts: application?.acceptedBillingOperationAmounts,
-      operation: charge.operation,
-    });
-
     return {
       // Indexing by the manifest literal makes a drifted USAGE_OPERATION_TYPES value fail to compile
       operationType: UsageOperationType[declaredOperationType],
-      // The amount accepted at install wins over whatever the application sends
-      creditsUsedMicro: isDefined(acceptedAmount)
-        ? this.computeAcceptedCreditsUsedMicroOrThrow({
-            creditsPerUnitMicro: acceptedAmount.creditsPerUnitMicro,
-            charge,
-          })
-        : this.getSentCreditsUsedMicroOrThrow(charge),
+      creditsUsedMicro: resolveChargeCreditsUsedMicroOrThrow({
+        charge,
+        acceptedCreditsPerUnitMicro: findApplicationBillingOperationAmount({
+          billingOperationAmounts: application?.acceptedBillingOperationAmounts,
+          operation: charge.operation,
+        })?.creditsPerUnitMicro,
+      }),
     };
-  }
-
-  private getSentCreditsUsedMicroOrThrow(charge: ChargeDto): number {
-    if (!isDefined(charge.creditsUsedMicro)) {
-      throw new BadRequestException(
-        isDefined(charge.operation)
-          ? `Billable operation "${charge.operation}" has no amount set: send creditsUsedMicro.`
-          : 'creditsUsedMicro is required when no operation is given.',
-      );
-    }
-
-    return charge.creditsUsedMicro;
-  }
-
-  private computeAcceptedCreditsUsedMicroOrThrow({
-    creditsPerUnitMicro,
-    charge,
-  }: {
-    creditsPerUnitMicro: number;
-    charge: ChargeDto;
-  }): number {
-    const creditsUsedMicro = creditsPerUnitMicro * charge.quantity;
-
-    if (creditsUsedMicro > MAX_CREDITS_USED_MICRO_PER_CHARGE) {
-      throw new BadRequestException(
-        `Billable operation "${charge.operation}" exceeds the maximum credits of a single charge.`,
-      );
-    }
-
-    return creditsUsedMicro;
   }
 
   // Scoped to the token's workspace so an app cannot attribute spend outside it

@@ -33,11 +33,7 @@ export class ApplicationRegistrationBillingService {
   }: RegistrationBillingPriceSource): Promise<boolean> {
     return (
       isDefined(billingPrices) &&
-      isDefined(ownerWorkspaceId) &&
-      (await this.featureFlagService.isFeatureEnabled(
-        FeatureFlagKey.IS_APPLICATION_REGISTRATION_PRICING_ENABLED,
-        ownerWorkspaceId,
-      ))
+      (await this.isRegistrationPricingEnabled(ownerWorkspaceId))
     );
   }
 
@@ -53,7 +49,6 @@ export class ApplicationRegistrationBillingService {
       : manifestBillingPrices;
   }
 
-  // Null while the application still sends its own amount with each charge
   async resolveBillingOperationAmounts({
     billingOperationAmounts,
     ownerWorkspaceId,
@@ -61,18 +56,22 @@ export class ApplicationRegistrationBillingService {
     ApplicationRegistrationEntity,
     'billingOperationAmounts' | 'ownerWorkspaceId'
   >): Promise<BillingOperationAmounts | null> {
-    if (
-      !isDefined(billingOperationAmounts) ||
-      !isDefined(ownerWorkspaceId) ||
-      !(await this.featureFlagService.isFeatureEnabled(
+    return isDefined(billingOperationAmounts) &&
+      (await this.isRegistrationPricingEnabled(ownerWorkspaceId))
+      ? billingOperationAmounts
+      : null;
+  }
+
+  private async isRegistrationPricingEnabled(
+    ownerWorkspaceId: string | null,
+  ): Promise<boolean> {
+    return (
+      isDefined(ownerWorkspaceId) &&
+      (await this.featureFlagService.isFeatureEnabled(
         FeatureFlagKey.IS_APPLICATION_REGISTRATION_PRICING_ENABLED,
         ownerWorkspaceId,
       ))
-    ) {
-      return null;
-    }
-
-    return billingOperationAmounts;
+    );
   }
 
   // For callers that only hold the manifest billing: the full registration row can be large

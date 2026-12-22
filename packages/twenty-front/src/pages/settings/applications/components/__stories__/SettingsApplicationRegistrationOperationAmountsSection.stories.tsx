@@ -1,0 +1,181 @@
+import { type Meta, type StoryObj } from '@storybook/react-vite';
+import { delay, graphql, type GraphQLResponseBody, HttpResponse } from 'msw';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
+import { ComponentDecorator } from 'twenty-ui/testing';
+
+import {
+  ApplicationRegistrationSourceType,
+  type UpdateApplicationRegistrationBillingMutation,
+  type UpdateApplicationRegistrationBillingMutationVariables,
+} from '~/generated-metadata/graphql';
+import { SettingsApplicationRegistrationOperationAmountsSection } from '~/pages/settings/applications/components/SettingsApplicationRegistrationOperationAmountsSection';
+import { ToastDecorator } from '~/testing/decorators/ToastDecorator';
+
+const SAVE_DELAY_MS = 1000;
+const APPLICATION_REGISTRATION_ID = '20202020-6a7b-4c3d-8e4f-000000000010';
+
+const saveRequest = fn();
+
+const buildSaveHandler = ({ isSlow = false }: { isSlow?: boolean } = {}) =>
+  graphql.mutation<
+    UpdateApplicationRegistrationBillingMutation,
+    UpdateApplicationRegistrationBillingMutationVariables
+  >('UpdateApplicationRegistrationBilling', async ({ variables }) => {
+    saveRequest(variables.input.billingOperationAmounts);
+
+    if (isSlow) {
+      await delay(SAVE_DELAY_MS);
+    }
+
+    return HttpResponse.json<
+      GraphQLResponseBody<UpdateApplicationRegistrationBillingMutation>
+    >({
+      data: {
+        updateApplicationRegistrationBilling: {
+          __typename: 'ApplicationRegistration',
+          id: APPLICATION_REGISTRATION_ID,
+          universalIdentifier: '20202020-6a7b-4c3d-8e4f-000000000011',
+          name: 'Enrichment',
+          logoUrl: null,
+          galleryImagesUrls: [],
+          oAuthClientId: 'enrichment-client-id',
+          oAuthRedirectUris: [],
+          oAuthScopes: [],
+          sourceType: ApplicationRegistrationSourceType.NPM,
+          sourcePackage: 'twenty-enrichment',
+          latestAvailableVersion: '1.0.0',
+          isListed: true,
+          isPreInstalled: false,
+          isConfigured: true,
+          billingPrices: [],
+          ownerWorkspaceId: '20202020-6a7b-4c3d-8e4f-000000000012',
+          createdAt: '2026-01-01T00:00:00.000Z',
+          updatedAt: '2026-01-01T00:00:00.000Z',
+          billingOperationAmounts: [
+            {
+              __typename: 'ApplicationBillingOperationAmount',
+              operation: 'enrichPerson',
+              label: 'Person enrichment',
+              creditsPerUnitMicro:
+                variables.input.billingOperationAmounts?.find(
+                  ({ operation }) => operation === 'enrichPerson',
+                )?.creditsPerUnitMicro ?? null,
+            },
+            {
+              __typename: 'ApplicationBillingOperationAmount',
+              operation: 'recordMeeting',
+              label: 'Meeting recording',
+              creditsPerUnitMicro: null,
+            },
+          ],
+        },
+      },
+    });
+  });
+
+const meta: Meta<
+  typeof SettingsApplicationRegistrationOperationAmountsSection
+> = {
+  title:
+    'Pages/Settings/Applications/SettingsApplicationRegistrationOperationAmountsSection',
+  component: SettingsApplicationRegistrationOperationAmountsSection,
+  decorators: [ToastDecorator, ComponentDecorator],
+  args: {
+    applicationRegistrationId: APPLICATION_REGISTRATION_ID,
+    billingOperationAmounts: [
+      {
+        operation: 'enrichPerson',
+        label: 'Person enrichment',
+        creditsPerUnitMicro: 50_000,
+      },
+      {
+        operation: 'recordMeeting',
+        label: 'Meeting recording',
+        creditsPerUnitMicro: null,
+      },
+    ],
+  },
+  parameters: {
+    msw: { handlers: [buildSaveHandler()] },
+  },
+  beforeEach: () => {
+    saveRequest.mockClear();
+  },
+};
+
+export default meta;
+
+type Story = StoryObj<typeof meta>;
+
+export const Default: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    expect(await canvas.findByLabelText('Person enrichment')).toHaveValue(
+      '0.05',
+    );
+    expect(canvas.getByLabelText('Meeting recording')).toHaveValue('');
+    expect(canvas.getByRole('button', { name: 'Save' })).toBeDisabled();
+  },
+};
+
+export const SavesOnlyTheOperationsWithAnAmount: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const personEnrichmentInput =
+      await canvas.findByLabelText('Person enrichment');
+
+    await userEvent.clear(personEnrichmentInput);
+    await userEvent.type(personEnrichmentInput, '0.06');
+    await userEvent.click(canvas.getByRole('button', { name: 'Save' }));
+
+    await waitFor(() =>
+      expect(saveRequest).toHaveBeenCalledWith([
+        { operation: 'enrichPerson', creditsPerUnitMicro: 60_000 },
+      ]),
+    );
+    await waitFor(() =>
+      expect(canvas.getByRole('button', { name: 'Save' })).toBeDisabled(),
+    );
+    expect(canvas.getByLabelText('Person enrichment')).toHaveValue('0.06');
+  },
+};
+
+export const LocksTheAmountsWhileSaving: Story = {
+  parameters: {
+    msw: { handlers: [buildSaveHandler({ isSlow: true })] },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const personEnrichmentInput =
+      await canvas.findByLabelText('Person enrichment');
+
+    await userEvent.clear(personEnrichmentInput);
+    await userEvent.type(personEnrichmentInput, '0.06');
+    await userEvent.click(canvas.getByRole('button', { name: 'Save' }));
+
+    await waitFor(() => expect(personEnrichmentInput).toBeDisabled());
+    expect(canvas.getByLabelText('Meeting recording')).toBeDisabled();
+
+    await waitFor(
+      () => expect(canvas.getByLabelText('Person enrichment')).toBeEnabled(),
+      { timeout: SAVE_DELAY_MS * 3 },
+    );
+    expect(canvas.getByLabelText('Person enrichment')).toHaveValue('0.06');
+  },
+};
+
+export const RejectsAnInvalidAmount: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const personEnrichmentInput =
+      await canvas.findByLabelText('Person enrichment');
+
+    await userEvent.clear(personEnrichmentInput);
+    await userEvent.type(personEnrichmentInput, 'five');
+    await userEvent.click(canvas.getByRole('button', { name: 'Save' }));
+
+    expect(await canvas.findByText('Invalid amount')).toBeVisible();
+    expect(saveRequest).not.toHaveBeenCalled();
+  },
+};

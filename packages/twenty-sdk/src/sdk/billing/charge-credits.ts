@@ -13,7 +13,7 @@ export type ChargeCreditsParams = {
   | {
       // An operation declared in the manifest's `billing.operations`; the platform resolves its category and label
       operation: string;
-      // Ignored once an amount is set for the operation in the application's settings: the platform charges that amount per unit
+      // Omitted, the platform charges the amount set for the operation in the application's settings, per unit
       creditsUsedMicro?: number;
       operationType?: never;
       resourceContext?: never;

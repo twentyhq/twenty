@@ -22,7 +22,6 @@ export class UpdateApplicationRegistrationBillingInput {
   @IsUUID()
   id: string;
 
-  // Omitted, the stored prices are left untouched.
   @Field(() => [ApplicationBillingPriceInput], { nullable: true })
   @IsOptional()
   @IsArray()
@@ -31,7 +30,7 @@ export class UpdateApplicationRegistrationBillingInput {
   @Type(() => ApplicationBillingPriceInput)
   billingPrices?: ApplicationBillingPriceInput[];
 
-  // Omitted, the stored amounts are left untouched; an operation left out of the list has no amount.
+  // The list replaces the stored amounts: an operation left out of it has no amount.
   @Field(() => [ApplicationBillingOperationAmountInput], { nullable: true })
   @IsOptional()
   @IsArray()

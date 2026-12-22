@@ -5,7 +5,6 @@ import { type ApplicationBillingOperationAmountDTO } from 'src/engine/core-modul
 import { type ApplicationBillingOperationAmount } from 'src/engine/core-modules/application/types/application-billing-operation-amount.type';
 import { findApplicationBillingOperationAmount } from 'src/engine/core-modules/application/utils/find-application-billing-operation-amount.util';
 
-// One entry per operation the manifest declares, whether or not an amount is set for it.
 export const toApplicationBillingOperationAmountDtos = ({
   declaredOperations,
   billingOperationAmounts,
