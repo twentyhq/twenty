@@ -5,8 +5,7 @@ import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { Avatar } from 'twenty-ui/primitives/data-display';
 import { LightIconButton } from 'twenty-ui/components/input';
 import {
-  IconChevronDown,
-  IconChevronUp,
+  ExpansionChevron,
   IconCornerDownRight,
   IconTrash,
 } from 'twenty-ui/icon';
@@ -171,7 +170,7 @@ export const AiChatQueuedMessageList = ({
             size="md"
             variant="ghost"
             color="neutral"
-            startIcon={isExpanded ? <IconChevronUp /> : <IconChevronDown />}
+            startIcon={<ExpansionChevron isExpanded={isExpanded} />}
             aria-controls={itemsId}
             aria-expanded={isExpanded}
             onClick={() =>
