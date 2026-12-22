@@ -1,5 +1,5 @@
 import { useStore } from 'jotai';
-import { createPath, useLocation, useNavigate } from 'react-router-dom';
+import { resolvePath, useLocation, useNavigate } from 'react-router-dom';
 import { InboxThreadConversationType } from 'twenty-shared/ai';
 import { OpenRecordIn, StandardObjectNameSingular } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
@@ -11,10 +11,11 @@ import { useAiChatThreadClick } from '@/ai-chat/threads/hooks/useAiChatThreadCli
 import { type AiChatThreadRecord } from '@/ai-chat/threads/types/AiChatThreadRecord';
 import { getAiChatPageThreadId } from '@/ai-chat/utils/getAiChatPageThreadId';
 import { useWorkspaceRouteObjects } from '@/app/routing/components/WorkspaceRouteObjectsProvider';
-import { getDirectMessagePath } from '@/inbox/utils/getDirectMessagePath';
+import { buildSplitViewPathFromPaneLocations } from '@/app/routing/split-view/utils/buildSplitViewPathFromPaneLocations';
 import { isNewInboxThreadShownAtPathname } from '@/inbox/utils/isNewInboxThreadShownAtPathname';
 import { useResolveOpenRecordIn } from '@/object-record/record-index/hooks/useResolveOpenRecordIn';
 import { getRecordShowPagePath } from '@/object-record/record-index/utils/getRecordShowPagePath';
+import { getPaneLocation } from '@/pane-page/utils/getPaneLocation';
 import { useOpenRecordInSidePanel } from '@/side-panel/hooks/useOpenRecordInSidePanel';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
@@ -46,23 +47,23 @@ export const useInboxThreadClick = (
       return;
     }
 
+    const recordPath = getRecordShowPagePath({ objectNameSingular, recordId });
+    const splitViewPath =
+      openRecordIn === OpenRecordIn.SPLIT_VIEW
+        ? buildSplitViewPathFromPaneLocations({
+            routeObjects,
+            firstPaneLocation: getPaneLocation({
+              location,
+              panePosition: 'first',
+            }),
+            secondPaneLocation: resolvePath(recordPath),
+          })
+        : null;
+
     void closeSidePanelMenu();
-
-    const destination = getDirectMessagePath({
-      recordPath: getRecordShowPagePath({ objectNameSingular, recordId }),
-      openRecordIn,
-      location,
-      routeObjects,
-    });
-    const returnLocation = createPath(location);
-
-    if (destination === returnLocation) {
-      return;
-    }
-
-    navigate(destination, {
+    navigate(splitViewPath ?? recordPath, {
       surface: 'main',
-      state: { isAiChatHandoffSkipped: true, returnLocation },
+      state: { isAiChatHandoffSkipped: true },
     });
   };
 
@@ -75,14 +76,13 @@ export const useInboxThreadClick = (
         ? [workspaceMemberId]
         : [],
     });
-    const isNewChatShownInMainPage =
-      isNewInboxThreadShownAtPathname(location.pathname) ||
-      getAiChatPageThreadId({
-        pathname: location.pathname,
-        newAiChatThreadId,
-      }) === newAiChatThreadId;
+    const { pathname } = location;
 
-    if (openRecordIn === OpenRecordIn.SIDE_PANEL && isNewChatShownInMainPage) {
+    if (
+      isNewInboxThreadShownAtPathname(pathname) ||
+      getAiChatPageThreadId({ pathname, newAiChatThreadId }) ===
+        newAiChatThreadId
+    ) {
       return;
     }
 

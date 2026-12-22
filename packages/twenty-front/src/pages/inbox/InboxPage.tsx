@@ -39,7 +39,9 @@ import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomState
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { FeatureFlagKey } from '~/generated-metadata/graphql';
 import { useNavigateToInboxThread } from '@/inbox/hooks/useNavigateToInboxThread';
+import { AiChatNewThreadPageContent } from '@/ai-chat/instance/components/AiChatNewThreadPageContent';
 import { InboxThreadPageContent } from '@/inbox/components/InboxThreadPageContent';
+import { InboxNewThreadListToggle } from '@/inbox/components/InboxNewThreadListToggle';
 
 const StyledInbox = styled.div`
   --inbox-list-pane-width: ${INBOX_LIST_PANE_WIDTH}px;
@@ -61,10 +63,9 @@ const InboxPageContent = () => {
     sidePanelNavigationStackState,
   );
   const { threadId } = useParams();
+  const isNewThreadRoute = threadId === AI_CHAT_NEW_THREAD_PATH_SEGMENT;
   const selectedThreadId =
     isDefined(threadId) && isValidUuid(threadId) ? threadId : undefined;
-  const conversationId =
-    threadId === AI_CHAT_NEW_THREAD_PATH_SEGMENT ? threadId : selectedThreadId;
   const inboxSelectedChannelView = useAtomStateValue(
     inboxSelectedChannelViewSelector,
   );
@@ -96,11 +97,13 @@ const InboxPageContent = () => {
 
   const isSelectionShown = selectedRecordIds.length > 0;
 
-  const isListShown = isSplitLayout || !isDefined(conversationId);
+  const isListShown =
+    isSplitLayout || (!isDefined(selectedThreadId) && !isNewThreadRoute);
   const isSelectionPaneShown = isSplitLayout && isSelectionShown;
   const isThreadShown = isDefined(selectedThreadId) && !isSelectionPaneShown;
+  const isNewThreadShown = isNewThreadRoute && !isSelectionPaneShown;
   const isSecondaryPaneShown =
-    isSelectionPaneShown || isDefined(conversationId);
+    isSelectionPaneShown || isThreadShown || isNewThreadShown;
   const isListFullWidth = !isSplitView || !isSecondaryPaneShown;
   const isSidePanelShowingAiChat =
     isSidePanelOpened &&
@@ -139,7 +142,7 @@ const InboxPageContent = () => {
     </IconButton>
   );
 
-  const desktopThreadHeaderActions = isDefined(selectedThreadId) ? (
+  const desktopThreadHeaderActions = isDefined(selectedThreadId) && (
     <>
       <InboxThreadPagination
         threads={threads}
@@ -148,7 +151,7 @@ const InboxPageContent = () => {
       />
       {closeConversationButton}
     </>
-  ) : undefined;
+  );
 
   return (
     <StyledInbox>
@@ -184,19 +187,28 @@ const InboxPageContent = () => {
       </InboxCommandMenuScope>
       {shouldRenderConversationPane && (
         <AnimatePresence initial={false}>
-          {isDefined(conversationId) && (
+          {(isNewThreadShown || isThreadShown) && (
             <InboxConversationPane isSplitView={isSplitLayout}>
-              <InboxThreadPageContent
-                threadId={conversationId}
-                headerTitlePrefix={
-                  !isSplitView &&
-                  !isMobile &&
-                  !isShowingDirectMessage && <InboxBreadcrumb />
-                }
-                headerActions={
-                  isMobile ? backToInboxButton : desktopThreadHeaderActions
-                }
-              />
+              {isNewThreadShown && (
+                <AiChatNewThreadPageContent
+                  headerIcon={<InboxNewThreadListToggle />}
+                  showInformationBanner={!isSplitView}
+                  headerActions={isMobile ? backToInboxButton : undefined}
+                />
+              )}
+              {isThreadShown && (
+                <InboxThreadPageContent
+                  threadId={selectedThreadId}
+                  headerTitlePrefix={
+                    !isSplitView &&
+                    !isMobile &&
+                    !isShowingDirectMessage && <InboxBreadcrumb />
+                  }
+                  headerActions={
+                    isMobile ? backToInboxButton : desktopThreadHeaderActions
+                  }
+                />
+              )}
             </InboxConversationPane>
           )}
         </AnimatePresence>

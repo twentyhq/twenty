@@ -111,7 +111,7 @@ describe('createPaneContextValue', () => {
     expect(parentAppNavigator.push).toHaveBeenCalledWith('/objects/people');
   });
 
-  it('opens its own page in full page and remembers the first pane', () => {
+  it('opens its own page in full page', () => {
     const { pane, parentAppNavigator } = createSecondPaneContextValue({
       search: '?split.query.viewId=acme-view-id&split.urlFragment=notes',
     });
@@ -120,7 +120,6 @@ describe('createPaneContextValue', () => {
 
     expect(parentAppNavigator.push).toHaveBeenCalledWith(
       '/object/company/acme?viewId=acme-view-id#notes',
-      { returnLocation: '/objects/companies' },
     );
   });
 });
