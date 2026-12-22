@@ -57,8 +57,8 @@ export class CustomHostnameDriverFactory extends DriverFactoryBase<CustomHostnam
 
     if (!isDefined(driver)) {
       throw new CustomHostnameException(
-        'Cloudflare instance is not defined',
-        CustomHostnameExceptionCode.CLOUDFLARE_CLIENT_NOT_INITIALIZED,
+        'Custom hostname driver is not configured',
+        CustomHostnameExceptionCode.DRIVER_NOT_CONFIGURED,
         {
           userFriendlyMessage: msg`Environment variable CLOUDFLARE_API_KEY must be defined to use this feature.`,
         },

@@ -59,7 +59,7 @@ export class CustomHostnameService {
       );
     }
 
-    const customHostname = await this.findHostname({
+    const customHostname = await this.findHostnameOrThrow({
       hostname,
       isPublicDomain,
     });
@@ -149,7 +149,7 @@ export class CustomHostnameService {
   }
 
   async isHostnameWorking(input: CustomHostnameInput) {
-    const customHostname = await this.findHostname(input);
+    const customHostname = await this.findHostnameOrThrow(input);
 
     return (
       customHostname?.recordStatuses.redirection === 'success' &&
@@ -158,12 +158,12 @@ export class CustomHostnameService {
   }
 
   async getHostnameId(input: CustomHostnameInput) {
-    const customHostname = await this.findHostname(input);
+    const customHostname = await this.findHostnameOrThrow(input);
 
     return customHostname?.id;
   }
 
-  private async findHostname({
+  private async findHostnameOrThrow({
     hostname,
     isPublicDomain,
   }: CustomHostnameInput): Promise<CustomHostname | undefined> {
