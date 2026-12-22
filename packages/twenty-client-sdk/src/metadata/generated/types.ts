@@ -7936,6 +7936,18 @@ export default {
                     ]
                 }
             ],
+            "assignInboxThreadsByFilter": [
+                2,
+                {
+                    "assigneeWorkspaceMemberId": [
+                        616
+                    ],
+                    "filter": [
+                        376,
+                        "JSON!"
+                    ]
+                }
+            ],
             "assignRoleToAgent": [
                 1,
                 {
