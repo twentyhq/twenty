@@ -230,24 +230,15 @@ export class ApplicationPackageFetcherService implements OnModuleInit {
       });
       const packageReference = `${sourcePackage}@${version}`;
 
-      const requestedVersion = semver.valid(versionSpec);
-
-      if (
-        isDefined(requestedVersion) &&
-        requestedVersion !== semver.valid(version)
-      ) {
-        throw new ApplicationException(
-          `Registry resolved ${sourcePackage}@${versionSpec} to version ${version}`,
-          ApplicationExceptionCode.PACKAGE_RESOLUTION_FAILED,
-        );
-      }
-
       const recordedVersion =
         await this.applicationRegistrationVersionService.findOneByApplicationRegistrationIdAndVersion(
           { applicationRegistrationId, version },
         );
       const expectedIntegrity = resolveExpectedTarballIntegrityOrThrow({
-        recordedIntegrity: recordedVersion?.integrity,
+        recordedIntegrity:
+          recordedVersion?.sourcePackage === sourcePackage
+            ? recordedVersion.integrity
+            : undefined,
         registryIntegrity,
         packageReference,
       });
@@ -510,6 +501,18 @@ export class ApplicationPackageFetcherService implements OnModuleInit {
     if (metadata.name !== sourcePackage) {
       throw new ApplicationException(
         `Registry metadata for ${sourcePackage}@${versionSpec} describes ${metadata.name}`,
+        ApplicationExceptionCode.PACKAGE_RESOLUTION_FAILED,
+      );
+    }
+
+    const requestedVersion = semver.valid(versionSpec);
+
+    if (
+      isDefined(requestedVersion) &&
+      requestedVersion !== semver.valid(metadata.version)
+    ) {
+      throw new ApplicationException(
+        `Registry resolved ${sourcePackage}@${versionSpec} to version ${metadata.version}`,
         ApplicationExceptionCode.PACKAGE_RESOLUTION_FAILED,
       );
     }

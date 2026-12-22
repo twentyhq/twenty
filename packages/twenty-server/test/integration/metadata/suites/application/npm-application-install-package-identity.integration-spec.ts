@@ -48,9 +48,11 @@ const deleteRecordedVersions = async (): Promise<void> => {
 const insertRecordedVersion = async ({
   tarballUrl,
   integrity = null,
+  sourcePackage = PACKAGE_NAME,
 }: {
   tarballUrl: string;
   integrity?: string | null;
+  sourcePackage?: string;
 }): Promise<void> => {
   await globalThis.testDataSource.query(
     `INSERT INTO core."applicationRegistrationVersion"
@@ -60,7 +62,7 @@ const insertRecordedVersion = async ({
     [
       APP_UNIVERSAL_IDENTIFIER,
       VALID_VERSION,
-      PACKAGE_NAME,
+      sourcePackage,
       tarballUrl,
       integrity,
     ],
@@ -387,6 +389,48 @@ describe('npm application install package identity (integration)', () => {
       );
     } finally {
       createApplicationRegistrationVersionSpy.mockRestore();
+      await deleteRecordedVersions();
+    }
+  });
+
+  it('installs a version that was recorded for the package the registration was taken over from', async () => {
+    const registryPackage = await buildRegistryPackage();
+
+    activeStub = stubNpmRegistry(registryPackage);
+    await insertRecordedVersion({
+      sourcePackage: SUBSTITUTE_PACKAGE_NAME,
+      tarballUrl: 'https://registry.example.com/substitute-app-1.2.3.tgz',
+      integrity: computeNpmIntegrity('the previous package tarball'),
+    });
+
+    try {
+      const { errors } = await installApplication({
+        input: {
+          universalIdentifier: APP_UNIVERSAL_IDENTIFIER,
+          version: VALID_VERSION,
+        },
+      });
+
+      expect(errors).toBeUndefined();
+
+      const [recordedVersion] = await globalThis.testDataSource.query(
+        `SELECT version."sourcePackage", version."tarballUrl", version.integrity
+         FROM core."applicationRegistrationVersion" AS version
+         JOIN core."applicationRegistration" AS registration
+           ON registration.id = version."applicationRegistrationId"
+         WHERE registration."universalIdentifier" = $1 AND version.version = $2`,
+        [APP_UNIVERSAL_IDENTIFIER, VALID_VERSION],
+      );
+
+      expect(recordedVersion).toEqual({
+        sourcePackage: PACKAGE_NAME,
+        tarballUrl: registryPackage.tarballUrl,
+        integrity: computeNpmIntegrity(registryPackage.tarballBuffer),
+      });
+    } finally {
+      await uninstallApplication({
+        universalIdentifier: APP_UNIVERSAL_IDENTIFIER,
+      });
       await deleteRecordedVersions();
     }
   });

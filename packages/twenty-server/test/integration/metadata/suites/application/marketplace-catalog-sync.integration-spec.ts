@@ -979,6 +979,53 @@ describe('Marketplace Catalog Sync (integration)', () => {
       ).toEqual([]);
     });
 
+    it('leaves a version unrecorded when the registry metadata describes another version', async () => {
+      const universalIdentifier = crypto.randomUUID();
+      const registrationId = await insertCatalogRegistration({
+        universalIdentifier,
+        name: 'Versioned App',
+        sourcePackage: SOURCE_PACKAGE,
+        latestAvailableVersion: '1.0.0',
+      });
+      const registryBaseUrl = getAppProviderByClassName<TwentyConfigService>(
+        'TwentyConfigService',
+      )
+        .get('APP_REGISTRY_URL')
+        .replace(/\/$/, '');
+      const manifest = buildBaseManifest({
+        appId: universalIdentifier,
+        roleId: crypto.randomUUID(),
+      });
+      const registryStub = stubNpmRegistry(
+        await buildNpmRegistryPackage({
+          registryBaseUrl,
+          packageName: SOURCE_PACKAGE,
+          version: '2.0.0',
+          manifestJson: JSON.stringify(manifest),
+          metadataVersion: '9.9.9',
+        }),
+      );
+
+      try {
+        await syncMarketplaceCatalogFromRegistryPackage({
+          packageName: SOURCE_PACKAGE,
+          version: '2.0.0',
+          manifest,
+          shouldStubRegistryTarball: false,
+        });
+      } finally {
+        registryStub.restore();
+      }
+
+      expect(
+        await ds.query(
+          `SELECT id FROM core."applicationRegistrationVersion"
+           WHERE "applicationRegistrationId" = $1`,
+          [registrationId],
+        ),
+      ).toEqual([]);
+    });
+
     it('sets the version on a registration that has none', async () => {
       const universalIdentifier = crypto.randomUUID();
 

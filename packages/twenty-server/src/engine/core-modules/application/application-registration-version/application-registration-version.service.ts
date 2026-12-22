@@ -89,6 +89,16 @@ export class ApplicationRegistrationVersionService {
       integrity,
     });
 
+    // A registration can be taken over by another package, whose versions replace the previous one's
+    if (publishedVersion.sourcePackage !== sourcePackage) {
+      await this.applicationRegistrationVersionRepository.update(
+        { id: publishedVersion.id },
+        { sourcePackage, tarballUrl, integrity },
+      );
+
+      return;
+    }
+
     if (!isDefined(publishedVersion.tarballUrl)) {
       await this.applicationRegistrationVersionRepository.update(
         { id: publishedVersion.id, tarballUrl: IsNull() },

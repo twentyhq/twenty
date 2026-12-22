@@ -165,7 +165,8 @@ export class MarketplaceCatalogSyncService {
       );
 
     if (
-      isDefined(recordedVersion?.tarballUrl) &&
+      recordedVersion?.sourcePackage === registryPackage.name &&
+      isDefined(recordedVersion.tarballUrl) &&
       isDefined(recordedVersion.integrity)
     ) {
       return;
