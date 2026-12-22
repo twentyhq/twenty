@@ -1,5 +1,5 @@
 import { type useStore } from 'jotai';
-import { type RouterState } from 'react-router-dom';
+import { NavigationType, type RouterState } from 'react-router-dom';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import { type PaneRoute } from '@/app/routing/split-view/types/PaneRoute';
@@ -21,20 +21,35 @@ export const syncPanePageHistoryWithRouterState = ({
   store,
   routeObjects,
   canDisplaySplitView,
+  previousLocationKey,
   routerState: { location, historyAction },
 }: {
   store: ReturnType<typeof useStore>;
   routeObjects: WorkspaceRouteObject[];
   canDisplaySplitView: boolean;
+  previousLocationKey?: string;
   routerState: Pick<RouterState, 'location' | 'historyAction'>;
 }) => {
-  const panePageHistory = store.get(panePageHistoryState.atom);
-  const currentPanePageHistoryEntry =
-    getCurrentPanePageHistoryEntry(panePageHistory);
+  const displayedHistory = store.get(panePageHistoryState.atom);
+  const displayedEntry = getCurrentPanePageHistoryEntry(displayedHistory);
 
-  if (currentPanePageHistoryEntry?.locationKey === location.key) {
+  if (displayedEntry?.locationKey === location.key) {
     return;
   }
+
+  const isHistoryTransitionInterrupted =
+    historyAction !== NavigationType.Pop &&
+    isDefined(previousLocationKey) &&
+    previousLocationKey !== displayedEntry?.locationKey;
+  const previousEntryIndex = isHistoryTransitionInterrupted
+    ? displayedHistory.entries.findIndex(
+        (entry) => entry.locationKey === previousLocationKey,
+      )
+    : -1;
+  const panePageHistory =
+    previousEntryIndex === -1
+      ? displayedHistory
+      : { ...displayedHistory, currentEntryIndex: previousEntryIndex };
 
   const pendingPanePageNavigation = store.get(
     pendingPanePageNavigationState.atom,
@@ -44,7 +59,8 @@ export const syncPanePageHistoryWithRouterState = ({
 
   const panePageIds = getPanePageIdsForLocation({
     pendingPanePageNavigation,
-    currentPanePageHistoryEntry,
+    currentPanePageHistoryEntry:
+      getCurrentPanePageHistoryEntry(panePageHistory),
     pathname: location.pathname,
   });
 

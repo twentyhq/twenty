@@ -6,6 +6,8 @@ import { contextStoreEntryIdByInstanceIdFamilyState } from '@/context-store/stat
 import { setRouteContextStoreValues } from '@/context-store/utils/setRouteContextStoreValues';
 import { getRecordIndexIdFromObjectNamePluralAndViewId } from '@/object-record/utils/getRecordIndexIdFromObjectNamePluralAndViewId';
 import { focusedPanePositionState } from '@/pane-page/states/focusedPanePositionState';
+import { panePageHistoryState } from '@/pane-page/states/panePageHistoryState';
+import { getHistoryStepsToCloseSecondPane } from '@/pane-page/utils/getHistoryStepsToCloseSecondPane';
 import { getPanePageScopedId } from '@/pane-page/utils/getPanePageScopedId';
 import { setFocusedPanePosition } from '@/pane-page/utils/setFocusedPanePosition';
 import { syncPanePageHistoryWithRouterState } from '@/pane-page/utils/syncPanePageHistoryWithRouterState';
@@ -26,10 +28,12 @@ const SPLIT_VIEW_PATH =
 const syncWithPath = ({
   store,
   path,
+  previousLocationKey,
   canDisplaySplitView = true,
 }: {
   store: ReturnType<typeof createStore>;
   path: string;
+  previousLocationKey?: string;
   canDisplaySplitView?: boolean;
 }) => {
   const location: Location = {
@@ -45,6 +49,7 @@ const syncWithPath = ({
     store,
     routeObjects,
     canDisplaySplitView,
+    previousLocationKey,
     routerState: { location, historyAction: NavigationType.Push },
   });
 };
@@ -130,6 +135,23 @@ describe('syncPanePageHistoryWithRouterState', () => {
     expect(
       getContextStoreEntryId({ store, contextStoreInstanceId: 'main' }),
     ).toBe(getContextStoreEntryId({ store, contextStoreInstanceId: 'first' }));
+  });
+
+  it('closes in one step if opening a new record interrupts Back to the list', () => {
+    const store = createStore();
+    const listPath = '/objects/people?viewId=view-1';
+
+    syncWithPath({ store, path: listPath });
+    syncWithPath({ store, path: SPLIT_VIEW_PATH });
+    syncWithPath({
+      store,
+      path: '/objects/people/split/object/person/2?viewId=view-1',
+      previousLocationKey: listPath,
+    });
+
+    expect(
+      getHistoryStepsToCloseSecondPane(store.get(panePageHistoryState.atom)),
+    ).toBe(-1);
   });
 
   it('fills no page of a split URL that is redirected', () => {
