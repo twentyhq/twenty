@@ -796,6 +796,8 @@ export class AuthResolver {
   async signUpInNewWorkspace(
     @AuthUser() currentUser: AuthContextUser,
     @AuthProvider() authProvider: AuthProviderEnum,
+    @AuthWorkspace({ allowUndefined: true })
+    credentialWorkspace: WorkspaceEntity | undefined,
     @Args('input', { nullable: true }) input?: SignUpInNewWorkspaceInput,
   ): Promise<SignUpDTO> {
     assertIsDefinedOrThrow(
@@ -805,6 +807,19 @@ export class AuthResolver {
         AuthExceptionCode.UNAUTHENTICATED,
       ),
     );
+
+    if (
+      isDefined(credentialWorkspace) &&
+      isDefined(
+        this.workspaceDomainsService.getWorkspaceUrls(credentialWorkspace)
+          .customUrl,
+      )
+    ) {
+      throw new AuthException(
+        'Workspaces cannot be created from a session on a custom domain',
+        AuthExceptionCode.FORBIDDEN_EXCEPTION,
+      );
+    }
 
     const fullUser = await this.userService.findUserByIdOrThrow(currentUser.id);
 

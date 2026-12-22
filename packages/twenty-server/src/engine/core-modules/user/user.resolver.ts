@@ -28,6 +28,7 @@ import {
 import { AvailableWorkspaces } from 'src/engine/core-modules/auth/dto/available-workspaces.dto';
 import { type AuthContextUser } from 'src/engine/core-modules/auth/types/auth-context.type';
 import { type RawAuthContext } from 'src/engine/core-modules/auth/types/raw-auth-context.type';
+import { WorkspaceDomainsService } from 'src/engine/core-modules/domain/workspace-domains/services/workspace-domains.service';
 import { isServerAdminAccessAllowedFromWorkspace } from 'src/engine/core-modules/impersonation/utils/is-server-admin-access-allowed-from-workspace.util';
 import { userCanServerImpersonate } from 'src/engine/core-modules/impersonation/utils/user-can-server-impersonate.util';
 import { userIsFullAdmin } from 'src/engine/core-modules/impersonation/utils/user-is-full-admin.util';
@@ -141,6 +142,7 @@ export class UserResolver {
     private readonly userWorkspacePermissionsReadService: UserWorkspacePermissionsReadService,
     @Inject(forwardRef(() => TwoFactorAuthenticationService))
     private readonly twoFactorAuthenticationService: TwoFactorAuthenticationService,
+    private readonly workspaceDomainsService: WorkspaceDomainsService,
   ) {}
 
   @Query(() => UserEntity)
@@ -753,6 +755,11 @@ export class UserResolver {
       authProvider,
       canCredentialAutoLoginIntoWorkspaces({
         isWorkspaceScopedCredential: isDefined(workspace),
+        isCredentialWorkspaceOnCustomDomain:
+          isDefined(workspace) &&
+          isDefined(
+            this.workspaceDomainsService.getWorkspaceUrls(workspace).customUrl,
+          ),
         authenticatedAt,
         autoLoginWindow: this.twentyConfigService.get(
           'WORKSPACE_AUTO_LOGIN_WINDOW',
