@@ -62,6 +62,10 @@ vi.mock('twenty-client-sdk/metadata', () => ({
   },
 }));
 
+const decoratedText = (topLabel: string, text: string) => ({
+  decoratedText: { topLabel, text },
+});
+
 const MEMBER = { id: 'member-1', userEmail: 'Ada@acme.example' };
 
 describe('Google Chat event handler', () => {
@@ -355,20 +359,110 @@ describe('Google Chat event handler', () => {
       expect(runAgent).not.toHaveBeenCalled();
     });
 
-    it('does not answer a link pasted in a space as if it were a question', async () => {
+    it('skips an event with nothing to answer', async () => {
+      expect(await handle({ chat: {} })).toBe('SKIPPED');
+      expect(apiCalls).toHaveLength(0);
+    });
+  });
+
+  describe('with a record link pasted in a space', () => {
+    const OPPORTUNITY_ID = '6f1c2a34-5b6d-4e7f-8a9b-0c1d2e3f4a5b';
+    const OPPORTUNITY_URL = `https://acme.twenty.example/object/opportunity/${OPPORTUNITY_ID}`;
+
+    beforeEach(() => {
+      coreClientFake = createCoreClientFake({
+        members: [MEMBER],
+        records: {
+          opportunities: [
+            {
+              id: OPPORTUNITY_ID,
+              name: 'Acme <renewal>',
+              stage: 'PROPOSAL_SENT',
+              amount: { amountMicros: 12500000000, currencyCode: 'USD' },
+              closeDate: '2027-01-31T00:00:00.000Z',
+              company: { name: 'Acme' },
+            },
+          ],
+        },
+      });
+      holder.coreClient = coreClientFake.client;
+    });
+
+    it('posts a card of the record in the thread, without running the assistant', async () => {
+      expect(
+        await handle(
+          buildLinkPreviewEvent({ url: `${OPPORTUNITY_URL}?tab=x` }),
+        ),
+      ).toBe('LINK_PREVIEWED');
+      expect(runAgent).not.toHaveBeenCalled();
+      expect(apiCalls).toEqual([
+        {
+          httpMethod: 'POST',
+          path: 'spaces/AAQA7xHX9I8/messages',
+          query: {
+            requestId: 'spaces/AAQA7xHX9I8/messages/pQ3nWk8sT1c.pQ3nWk8sT1c',
+            messageReplyOption: 'REPLY_MESSAGE_FALLBACK_TO_NEW_THREAD',
+          },
+          body: {
+            thread: { name: 'spaces/AAQA7xHX9I8/threads/pQ3nWk8sT1c' },
+            cardsV2: [
+              {
+                cardId: 'twenty-record',
+                card: {
+                  header: { title: 'Acme <renewal>', subtitle: 'Opportunity' },
+                  sections: [
+                    {
+                      widgets: [
+                        decoratedText('Stage', 'Proposal sent'),
+                        decoratedText('Amount', '12500 USD'),
+                        decoratedText('Close date', '2027-01-31'),
+                        decoratedText('Company', 'Acme'),
+                        {
+                          buttonList: {
+                            buttons: [
+                              {
+                                text: 'Open in Twenty',
+                                onClick: { openLink: { url: OPPORTUNITY_URL } },
+                              },
+                            ],
+                          },
+                        },
+                      ],
+                    },
+                  ],
+                },
+              },
+            ],
+          },
+        },
+      ]);
+    });
+
+    it.each([
+      ['of another workspace', OPPORTUNITY_URL.replace('acme', 'globex')],
+      ['to a record it cannot find', OPPORTUNITY_URL.replace('6f1c', '0000')],
+      [
+        'to an object it does not preview',
+        OPPORTUNITY_URL.replace('opportunity', 'note'),
+      ],
+      [
+        'to a page that is not a record',
+        'https://acme.twenty.example/settings',
+      ],
+    ])('posts nothing for a link %s', async (_case, url) => {
+      expect(await handle(buildLinkPreviewEvent({ url }))).toBe('SKIPPED');
+      expect(apiCalls).toHaveLength(0);
+    });
+
+    it('posts nothing when the sender matches no member', async () => {
       expect(
         await handle(
           buildLinkPreviewEvent({
-            url: 'https://acme.twenty.example/object/person/1',
+            url: OPPORTUNITY_URL,
+            user: { email: 'stranger@acme.example' },
           }),
         ),
       ).toBe('SKIPPED');
-      expect(apiCalls).toHaveLength(0);
-      expect(runAgent).not.toHaveBeenCalled();
-    });
-
-    it('skips an event with nothing to answer', async () => {
-      expect(await handle({ chat: {} })).toBe('SKIPPED');
       expect(apiCalls).toHaveLength(0);
     });
   });
