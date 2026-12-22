@@ -18,6 +18,8 @@ import { AiChatUsageResolver } from 'src/engine/metadata-modules/ai/ai-chat/reso
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
+import { CoreCommonApiModule } from 'src/engine/api/common/core-common-api.module';
+import { RecordCrudModule } from 'src/engine/core-modules/record-crud/record-crud.module';
 import { BillingModule } from 'src/engine/core-modules/billing/billing.module';
 import { WorkspaceDomainsModule } from 'src/engine/core-modules/domain/workspace-domains/workspace-domains.module';
 import { FeatureFlagModule } from 'src/engine/core-modules/feature-flag/feature-flag.module';
@@ -41,6 +43,8 @@ import { InboxResolver } from 'src/engine/metadata-modules/ai/ai-chat/resolvers/
 import { InboxThreadResolver } from 'src/engine/metadata-modules/ai/ai-chat/resolvers/inbox-thread.resolver';
 import { InboxChannelResolver } from 'src/engine/metadata-modules/ai/ai-chat/resolvers/inbox-channel.resolver';
 import { InboxThreadParticipantResolver } from 'src/engine/metadata-modules/ai/ai-chat/resolvers/inbox-thread-participant.resolver';
+import { InboxThreadBulkActionResolver } from 'src/engine/metadata-modules/ai/ai-chat/resolvers/inbox-thread-bulk-action.resolver';
+import { InboxThreadFilterService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-filter.service';
 import { InboxMessageReactionResolver } from 'src/engine/metadata-modules/ai/ai-chat/resolvers/inbox-message-reaction.resolver';
 import { InboxMessageReactionService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-message-reaction.service';
 import { InboxHistoryResolver } from 'src/engine/metadata-modules/ai/ai-chat/resolvers/inbox-history.resolver';
@@ -71,6 +75,8 @@ import { InboxWebPushNotificationService } from 'src/engine/metadata-modules/ai/
 @Module({
   imports: [
     ApplicationGrantRoleLookupModule,
+    CoreCommonApiModule,
+    RecordCrudModule,
     CoreEntityCacheModule,
     InboxStreamStateModule,
     InboxThreadLifecycleModule,
@@ -107,6 +113,8 @@ import { InboxWebPushNotificationService } from 'src/engine/metadata-modules/ai/
     InboxHistoryResolver,
     InboxChannelResolver,
     InboxThreadParticipantResolver,
+    InboxThreadBulkActionResolver,
+    InboxThreadFilterService,
     InboxMessageReactionResolver,
     InboxMessageReactionService,
     InboxSubscriptionResolver,
