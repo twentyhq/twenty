@@ -8,12 +8,14 @@ import { findApplicationBillingOperationAmount } from 'src/engine/core-modules/a
 export const toApplicationBillingOperationAmountDtos = ({
   declaredOperations,
   billingOperationAmounts,
+  shouldIncludePendingOperations,
 }: {
   declaredOperations: BillableOperations;
   billingOperationAmounts: Record<
     string,
     ApplicationBillingOperationAmount
   > | null;
+  shouldIncludePendingOperations: boolean;
 }): ApplicationBillingOperationAmountDTO[] => [
   ...Object.entries(declaredOperations).map(
     ([operation, declaredOperation]) => ({
@@ -29,7 +31,9 @@ export const toApplicationBillingOperationAmountDtos = ({
       isPending: false,
     }),
   ),
-  ...Object.entries(billingOperationAmounts ?? {})
+  ...Object.entries(
+    shouldIncludePendingOperations ? (billingOperationAmounts ?? {}) : {},
+  )
     .filter(
       ([operation]) =>
         !Object.prototype.hasOwnProperty.call(declaredOperations, operation),

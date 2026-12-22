@@ -638,6 +638,8 @@ export class ApplicationRegistrationResolver {
   async billingOperationAmounts(
     @Parent() registration: ApplicationRegistrationEntity,
     @Context() context: { loaders: IDataloaders },
+    @AuthWorkspace({ allowUndefined: true })
+    workspace: WorkspaceEntity | undefined,
   ): Promise<ApplicationBillingOperationAmountDTO[]> {
     const billing =
       await context.loaders.applicationRegistrationBillingLoader.load({
@@ -647,6 +649,9 @@ export class ApplicationRegistrationResolver {
     return toApplicationBillingOperationAmountDtos({
       declaredOperations: billing?.operations ?? {},
       billingOperationAmounts: registration.billingOperationAmounts,
+      // Any workspace can read a registration: unreleased operations stay with its owner
+      shouldIncludePendingOperations:
+        isDefined(workspace) && registration.ownerWorkspaceId === workspace.id,
     });
   }
 

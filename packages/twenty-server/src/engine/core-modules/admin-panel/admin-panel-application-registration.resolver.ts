@@ -111,6 +111,7 @@ export class AdminPanelApplicationRegistrationResolver {
     return toApplicationBillingOperationAmountDtos({
       declaredOperations: billing?.operations ?? {},
       billingOperationAmounts: registration.billingOperationAmounts,
+      shouldIncludePendingOperations: true,
     });
   }
 

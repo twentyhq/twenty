@@ -13,6 +13,7 @@ describe('toApplicationBillingOperationAmountDtos', () => {
         billingOperationAmounts: {
           enrichPerson: { creditsPerUnitMicro: 50_000 },
         },
+        shouldIncludePendingOperations: true,
       }),
     ).toEqual([
       {
@@ -39,6 +40,7 @@ describe('toApplicationBillingOperationAmountDtos', () => {
           billingOperationAmounts: {
             [operation]: { creditsPerUnitMicro: 20_000 },
           },
+          shouldIncludePendingOperations: true,
         }),
       ).toEqual([
         {
@@ -57,11 +59,32 @@ describe('toApplicationBillingOperationAmountDtos', () => {
     },
   );
 
+  it('leaves the amounts set ahead out when pending operations are not included', () => {
+    expect(
+      toApplicationBillingOperationAmountDtos({
+        declaredOperations: { enrichPerson: { label: 'Person enrichment' } },
+        billingOperationAmounts: {
+          enrichPerson: { creditsPerUnitMicro: 50_000 },
+          enrichLead: { creditsPerUnitMicro: 20_000 },
+        },
+        shouldIncludePendingOperations: false,
+      }),
+    ).toEqual([
+      {
+        operation: 'enrichPerson',
+        label: 'Person enrichment',
+        creditsPerUnitMicro: 50_000,
+        isPending: false,
+      },
+    ]);
+  });
+
   it('lists nothing for an application that declares no operation and has no amount', () => {
     expect(
       toApplicationBillingOperationAmountDtos({
         declaredOperations: {},
         billingOperationAmounts: null,
+        shouldIncludePendingOperations: true,
       }),
     ).toEqual([]);
   });

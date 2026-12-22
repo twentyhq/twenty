@@ -4,6 +4,7 @@ import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/
 import { createAppTarball } from 'test/integration/metadata/suites/application/utils/create-app-tarball.util';
 import { installApplication } from 'test/integration/metadata/suites/application/utils/install-application.util';
 import { uploadAppTarball } from 'test/integration/metadata/suites/application/utils/upload-app-tarball.util';
+import { findApplicationRegistrationByUniversalIdentifier } from 'test/integration/metadata/suites/application-registration/utils/find-application-registration-by-universal-identifier.util';
 import { findManyApplicationRegistrations } from 'test/integration/metadata/suites/application-registration/utils/find-many-application-registrations.util';
 import { insertApplicationRegistrationWithVariable } from 'test/integration/metadata/suites/application-registration/utils/insert-application-registration-with-variable.util';
 import { updateApplicationRegistrationBilling } from 'test/integration/metadata/suites/application-registration/utils/update-application-registration-billing.util';
@@ -15,6 +16,8 @@ import {
 } from 'twenty-shared/application';
 import { FeatureFlagKey } from 'twenty-shared/types';
 import { isValidUuid } from 'twenty-shared/utils';
+
+import { SEED_YCOMBINATOR_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 
 const UPLOADED_APP_UNIVERSAL_IDENTIFIER =
   '20202020-6b0e-4b1e-9d3a-000000003071';
@@ -96,7 +99,7 @@ const findInstalledApplication = async (): Promise<{
   return application;
 };
 
-const uploadVersionAndEditRegistrationPrice = async (): Promise<void> => {
+const uploadVersionAndEditRegistrationPrice = async (): Promise<string> => {
   const applicationRegistrationId = await uploadVersionWithManifestPrice({
     version: '1.0.0',
   });
@@ -113,6 +116,8 @@ const uploadVersionAndEditRegistrationPrice = async (): Promise<void> => {
       ],
     },
   });
+
+  return applicationRegistrationId;
 };
 
 const setRegistrationPricingEnabled = (value: boolean) =>
@@ -327,8 +332,18 @@ describe('Application registration billing prices on a manifest upload', () => {
     ]);
   });
 
-  it('should accept the manifest price on install once the flag is turned off', async () => {
-    await uploadVersionAndEditRegistrationPrice();
+  it('should accept the manifest price and no operation amount on install once the flag is turned off', async () => {
+    const applicationRegistrationId =
+      await uploadVersionAndEditRegistrationPrice();
+
+    await updateApplicationRegistrationBilling({
+      input: {
+        id: applicationRegistrationId,
+        billingOperationAmounts: [
+          { operation: 'enrichPerson', creditsPerUnitMicro: 50000 },
+        ],
+      },
+    });
     await setRegistrationPricingEnabled(false);
 
     try {
@@ -339,9 +354,12 @@ describe('Application registration billing prices on a manifest upload', () => {
       await setRegistrationPricingEnabled(true);
     }
 
-    expect((await findInstalledApplication()).acceptedBillingPrices).toEqual([
+    const installedApplication = await findInstalledApplication();
+
+    expect(installedApplication.acceptedBillingPrices).toEqual([
       MANIFEST_PRICE,
     ]);
+    expect(installedApplication.acceptedBillingOperationAmounts).toBeNull();
   });
 
   it('should set an amount on a declared operation and leave the prices untouched', async () => {
@@ -441,6 +459,48 @@ describe('Application registration billing prices on a manifest upload', () => {
         label: 'enrichCompany',
         creditsPerUnitMicro: 50000,
         isPending: true,
+      },
+    ]);
+  });
+
+  it('should hide a pending operation from a workspace that does not own the registration', async () => {
+    const applicationRegistrationId = await uploadVersionWithManifestPrice({
+      version: '1.0.0',
+    });
+
+    await updateApplicationRegistrationBilling({
+      input: {
+        id: applicationRegistrationId,
+        billingOperationAmounts: [
+          { operation: 'enrichPerson', creditsPerUnitMicro: 30000 },
+          { operation: 'enrichCompany', creditsPerUnitMicro: 50000 },
+        ],
+      },
+    });
+    await globalThis.testDataSource.query(
+      'UPDATE core."applicationRegistration" SET "workspaceId" = $1 WHERE id = $2',
+      [SEED_YCOMBINATOR_WORKSPACE_ID, applicationRegistrationId],
+    );
+
+    const { data } = await findApplicationRegistrationByUniversalIdentifier({
+      input: { universalIdentifier: UPLOADED_APP_UNIVERSAL_IDENTIFIER },
+      gqlFields: `
+        billingOperationAmounts {
+          operation
+          creditsPerUnitMicro
+          isPending
+        }
+      `,
+    });
+
+    expect(
+      data.findApplicationRegistrationByUniversalIdentifier
+        ?.billingOperationAmounts,
+    ).toEqual([
+      {
+        operation: 'enrichPerson',
+        creditsPerUnitMicro: 30000,
+        isPending: false,
       },
     ]);
   });
