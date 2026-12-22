@@ -26,7 +26,6 @@ const SHARED_FILTER_NAME_BY_FIELD_TYPE: Partial<
   [FieldMetadataType.ARRAY]: 'ArrayFilter',
   [FieldMetadataType.CURRENCY]: 'CurrencyFilter',
   [FieldMetadataType.FULL_NAME]: 'FullNameFilter',
-  [FieldMetadataType.ICON]: 'IconFilter',
   [FieldMetadataType.AVATAR]: 'AvatarFilter',
   [FieldMetadataType.ADDRESS]: 'AddressFilter',
   [FieldMetadataType.EMAILS]: 'EmailsFilter',

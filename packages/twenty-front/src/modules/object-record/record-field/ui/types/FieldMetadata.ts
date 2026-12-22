@@ -9,7 +9,6 @@ import {
   type FieldMetadataCategoriesSettings,
   type FieldMetadataMultiItemSettings,
   type FileCategory,
-  type IconMetadata,
 } from 'twenty-shared/types';
 import { type ThemeColor } from 'twenty-ui/theme';
 import { z } from 'zod';
@@ -103,10 +102,6 @@ export type FieldCurrencyMetadata = BaseFieldMetadata & {
 
 export type FieldFullNameMetadata = BaseFieldMetadata & {
   placeHolder: string;
-  settings?: null;
-};
-
-export type FieldIconMetadata = BaseFieldMetadata & {
   settings?: null;
 };
 
@@ -233,7 +228,6 @@ export type FieldMetadata =
   | FieldEmailsMetadata
   | FieldFilesMetadata
   | FieldFullNameMetadata
-  | FieldIconMetadata
   | FieldLinkMetadata
   | FieldLinksMetadata
   | FieldNumberMetadata
@@ -290,7 +284,6 @@ export type FormFieldCurrencyValue = {
   amountMicros: number | string | null;
 };
 export type FieldFullNameValue = { firstName: string; lastName: string };
-export type FieldIconValue = IconMetadata;
 export type FieldAvatarValue = AvatarMetadata;
 export type FieldAddressValue = {
   addressStreet1: string | null;

@@ -38,8 +38,6 @@ export const getSubfieldsForAggregateOperation = (
       ];
     case FieldMetadataType.RICH_TEXT:
       return ['blocknote', 'markdown', 'tiptap'];
-    case FieldMetadataType.ICON:
-      return ['name'];
     case FieldMetadataType.AVATAR:
       return ['iconName', 'emoji', 'files'];
     default:

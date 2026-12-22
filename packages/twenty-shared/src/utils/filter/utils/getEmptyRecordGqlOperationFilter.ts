@@ -396,16 +396,6 @@ export const getEmptyRecordGqlOperationFilter = ({
         recordFilter,
       });
       break;
-    case 'ICON':
-      emptyRecordFilter = {
-        and: generateILikeFiltersForCompositeFields(
-          '',
-          correspondingField.name,
-          [isSubFieldFilter ? compositeFieldName : 'name'],
-          true,
-        ),
-      };
-      break;
     case 'AVATAR': {
       const emptyFilesFilter: RecordGqlOperationFilter = {
         or: [

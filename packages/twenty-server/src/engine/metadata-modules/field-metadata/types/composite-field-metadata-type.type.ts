@@ -9,7 +9,6 @@ const compositeFieldTypes = [
   FieldMetadataType.PHONES,
   FieldMetadataType.RICH_TEXT,
   FieldMetadataType.ACTOR,
-  FieldMetadataType.ICON,
   FieldMetadataType.AVATAR,
 ] as const;
 

@@ -63,7 +63,6 @@ export const getOperatorsForFieldType = (
     case FieldMetadataType.CURRENCY:
     case FieldMetadataType.EMAILS:
     case FieldMetadataType.FULL_NAME:
-    case FieldMetadataType.ICON:
     case FieldMetadataType.LINKS:
     case FieldMetadataType.PHONES:
       return ['eq', 'neq', 'is'];

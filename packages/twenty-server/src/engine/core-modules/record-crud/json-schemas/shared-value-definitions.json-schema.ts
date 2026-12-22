@@ -40,17 +40,6 @@ export const SHARED_VALUE_JSON_SCHEMAS = {
     type: 'object',
     properties: { firstName: STRING, lastName: STRING },
   },
-  IconValue: {
-    type: 'object',
-    properties: {
-      name: {
-        description: 'Tabler icon name in PascalCase, for example "IconBug"',
-        type: 'string',
-      },
-      color: TAG_COLOR,
-      backgroundColor: TAG_COLOR,
-    },
-  },
   AvatarValue: {
     type: 'object',
     description: 'Holds one of an icon or an emoji: set iconName or emoji',

@@ -31,12 +31,6 @@ export type FieldMetadataDefaultValueFullName = {
   lastName: string | null;
 };
 
-export type FieldMetadataDefaultValueIcon = {
-  name: string | null;
-  color: string | null;
-  backgroundColor: string | null;
-};
-
 export type FieldMetadataDefaultValueAvatar = {
   iconName: string | null;
   iconColor: string | null;
@@ -107,7 +101,6 @@ export type FieldMetadataDefaultValueMapping = {
   [FieldMetadataType.RICH_TEXT]: FieldMetadataDefaultValueRichText | null;
   [FieldMetadataType.ACTOR]: FieldMetadataDefaultActor | null;
   [FieldMetadataType.ARRAY]: string[] | null;
-  [FieldMetadataType.ICON]: FieldMetadataDefaultValueIcon | null;
   [FieldMetadataType.AVATAR]: FieldMetadataDefaultValueAvatar | null;
 };
 

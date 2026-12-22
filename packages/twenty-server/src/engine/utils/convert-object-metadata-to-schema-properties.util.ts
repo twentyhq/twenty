@@ -263,24 +263,6 @@ export const convertObjectMetadataToSchemaProperties = ({
           },
         };
         break;
-      case FieldMetadataType.ICON:
-        itemProperty = {
-          type: 'object',
-          properties: {
-            name: {
-              type: 'string',
-            },
-            color: {
-              type: 'string',
-              enum: [...TAG_COLORS],
-            },
-            backgroundColor: {
-              type: 'string',
-              enum: [...TAG_COLORS],
-            },
-          },
-        };
-        break;
       case FieldMetadataType.AVATAR:
         itemProperty = {
           type: 'object',

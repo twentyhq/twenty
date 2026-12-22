@@ -23,7 +23,6 @@ export const FILTERABLE_FIELD_TYPES = [
   'FILES',
   'BOOLEAN',
   'UUID',
-  'ICON',
   'AVATAR',
 ] as const;
 

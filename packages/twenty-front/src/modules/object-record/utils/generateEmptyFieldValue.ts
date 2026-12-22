@@ -111,13 +111,6 @@ export const generateEmptyFieldValue = ({
         additionalPhones: null,
       };
     }
-    case FieldMetadataType.ICON: {
-      return {
-        name: null,
-        color: null,
-        backgroundColor: null,
-      };
-    }
     case FieldMetadataType.AVATAR: {
       return {
         iconName: null,

@@ -65,13 +65,6 @@ export const mergeFieldValues = (
         (value) => hasRecordFieldValue(value.amountMicros),
       );
 
-    case FieldMetadataType.ICON:
-      return defaultMergeFieldValue(
-        recordsWithValues,
-        priorityRecordId,
-        (value) => isPlainObject(value) && hasRecordFieldValue(value.name),
-      );
-
     case FieldMetadataType.AVATAR:
       return defaultMergeFieldValue(
         recordsWithValues,

@@ -264,47 +264,6 @@ describe('getEmptyRecordGqlOperationFilter', () => {
       expect(result).toHaveProperty('or');
     });
 
-    it('should only check the name for ICON type', () => {
-      const result = getEmptyRecordGqlOperationFilter(
-        makeParams(FieldMetadataType.ICON),
-      );
-
-      expect(result).toEqual({
-        and: [
-          {
-            or: [
-              { testField: { name: { is: 'NULL' } } },
-              { testField: { name: { ilike: '' } } },
-            ],
-          },
-        ],
-      });
-    });
-
-    it.each(['color', 'backgroundColor'])(
-      'should check the %s subfield for ICON type',
-      (subFieldName) => {
-        const result = getEmptyRecordGqlOperationFilter(
-          makeParams(
-            FieldMetadataType.ICON,
-            ViewFilterOperand.IS_EMPTY,
-            subFieldName,
-          ),
-        );
-
-        expect(result).toEqual({
-          and: [
-            {
-              or: [
-                { testField: { [subFieldName]: { is: 'NULL' } } },
-                { testField: { [subFieldName]: { ilike: '' } } },
-              ],
-            },
-          ],
-        });
-      },
-    );
-
     it('should check the icon, the emoji and the image for AVATAR type', () => {
       const result = getEmptyRecordGqlOperationFilter(
         makeParams(FieldMetadataType.AVATAR),

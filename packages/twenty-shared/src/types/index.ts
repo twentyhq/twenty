@@ -62,8 +62,6 @@ export type { EmailsMetadata } from './composite-types/emails.composite-type';
 export { emailsCompositeType } from './composite-types/emails.composite-type';
 export type { FullNameMetadata } from './composite-types/full-name.composite-type';
 export { fullNameCompositeType } from './composite-types/full-name.composite-type';
-export type { IconMetadata } from './composite-types/icon.composite-type';
-export { iconCompositeType } from './composite-types/icon.composite-type';
 export type {
   LinkMetadata,
   LinksMetadata,
@@ -124,7 +122,6 @@ export type {
   FieldMetadataDefaultValueRichText,
   FieldMetadataDefaultValueCurrency,
   FieldMetadataDefaultValueFullName,
-  FieldMetadataDefaultValueIcon,
   FieldMetadataDefaultValueAvatar,
   FieldMetadataDefaultValueAddress,
   FieldMetadataDefaultValueLinks,
@@ -324,7 +321,6 @@ export type {
   CurrencyFilter,
   UrlFilter,
   FullNameFilter,
-  IconFilter,
   AvatarFilter,
   AddressFilter,
   LinksFilter,

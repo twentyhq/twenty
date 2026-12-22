@@ -423,7 +423,6 @@ export const buildRecordFromImportedStructuredRow = ({
       case FieldMetadataType.MORPH_RELATION:
       case FieldMetadataType.POSITION:
       case FieldMetadataType.TS_VECTOR:
-      case FieldMetadataType.ICON:
       case FieldMetadataType.AVATAR:
         break;
       default:

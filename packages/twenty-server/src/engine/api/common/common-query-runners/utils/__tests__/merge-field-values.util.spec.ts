@@ -224,31 +224,6 @@ describe('mergeFieldValues', () => {
     });
   });
 
-  describe('icon field type', () => {
-    it('should keep the other record icon when the priority icon has no name', () => {
-      const result = mergeFieldValues(
-        FieldMetadataType.ICON,
-        [
-          {
-            value: { name: null, color: 'blue', backgroundColor: null },
-            recordId: PRIORITY_RECORD_ID,
-          },
-          {
-            value: { name: 'IconBug', color: 'red', backgroundColor: null },
-            recordId: 'record1',
-          },
-        ],
-        PRIORITY_RECORD_ID,
-      );
-
-      expect(result).toEqual({
-        name: 'IconBug',
-        color: 'red',
-        backgroundColor: null,
-      });
-    });
-  });
-
   describe('avatar field type', () => {
     it('should keep the other record avatar when the priority avatar holds only colors', () => {
       const otherRecordAvatar = {

@@ -47,11 +47,6 @@ export const TEST_OBJECT_GQL_FIELDS = `
         firstName
         lastName
     }
-    iconField {
-        name
-        color
-        backgroundColor
-    }
     ratingField
     selectField
     multiSelectField
