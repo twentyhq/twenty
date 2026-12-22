@@ -6,7 +6,6 @@ import { getApplicationAccessToken } from '@/sdk/utils/get-application-access-to
 const BILLING_CHARGE_TIMEOUT_MS = 5_000;
 
 export type ChargeCreditsParams = {
-  creditsUsedMicro: number;
   quantity?: number;
   // Who the spend belongs to when no user triggered the run (webhook, cron); ignored otherwise
   userWorkspaceId?: string;
@@ -14,10 +13,13 @@ export type ChargeCreditsParams = {
   | {
       // An operation declared in the manifest's `billing.operations`; the platform resolves its category and label
       operation: string;
+      // Ignored once an amount is set for the operation in the application's settings: the platform charges that amount per unit
+      creditsUsedMicro?: number;
       operationType?: never;
       resourceContext?: never;
     }
   | {
+      creditsUsedMicro: number;
       // Platform billing category; omitted, the charge lands in the dedicated APP_OPERATION category
       operationType?: UsageOperationTypeValue;
       operation?: never;

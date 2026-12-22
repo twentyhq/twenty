@@ -9,7 +9,13 @@ import { UsageUnit } from 'src/engine/core-modules/usage/enums/usage-unit.enum';
 const WORKSPACE_ID = '20202020-0000-4000-8000-000000000001';
 const APPLICATION_ID = '20202020-0000-4000-8000-000000000002';
 
-const buildService = (billingOperations: Record<string, unknown> = {}) => {
+const buildService = (
+  billingOperations: Record<string, unknown> = {},
+  acceptedBillingOperationAmounts: Record<
+    string,
+    { creditsPerUnitMicro: number }
+  > | null = null,
+) => {
   const charge = jest.fn();
 
   const service = new AppBillingService(
@@ -22,6 +28,7 @@ const buildService = (billingOperations: Record<string, unknown> = {}) => {
               id: APPLICATION_ID,
               deletedAt: null,
               billing: { operations: billingOperations },
+              acceptedBillingOperationAmounts,
             },
           },
         },
@@ -100,6 +107,104 @@ describe('AppBillingService.emitChargeEvent', () => {
     ).rejects.toThrow('declares an unknown operationType');
     expect(charge).not.toHaveBeenCalled();
   });
+
+  it('should charge the amount accepted at install per unit, whatever the application sends', async () => {
+    const { service, charge } = buildService(
+      { enrichPerson: { label: 'Person enrichment' } },
+      { enrichPerson: { creditsPerUnitMicro: 50_000 } },
+    );
+
+    await emitCharge({
+      service,
+      charge: { operation: 'enrichPerson', quantity: 3, creditsUsedMicro: 1 },
+    });
+
+    expect(getRecordedEvent(charge)).toMatchObject({
+      creditsUsedMicro: 150_000,
+      quantity: 3,
+    });
+  });
+
+  it('should charge the accepted amount when the application sends none', async () => {
+    const { service, charge } = buildService(
+      { enrichPerson: { label: 'Person enrichment' } },
+      { enrichPerson: { creditsPerUnitMicro: 50_000 } },
+    );
+
+    await emitCharge({
+      service,
+      charge: { operation: 'enrichPerson', creditsUsedMicro: undefined },
+    });
+
+    expect(getRecordedEvent(charge)).toMatchObject({
+      creditsUsedMicro: 50_000,
+    });
+  });
+
+  it('should charge what the application sends for an operation with no accepted amount', async () => {
+    const { service, charge } = buildService(
+      {
+        enrichPerson: { label: 'Person enrichment' },
+        enrichCompany: { label: 'Company enrichment' },
+      },
+      { enrichPerson: { creditsPerUnitMicro: 50_000 } },
+    );
+
+    await emitCharge({ service, charge: { operation: 'enrichCompany' } });
+
+    expect(getRecordedEvent(charge)).toMatchObject({ creditsUsedMicro: 1_000 });
+  });
+
+  it.each<[string, Partial<ChargeDto>, string]>([
+    [
+      'an operation with no accepted amount',
+      { operation: 'enrichPerson', creditsUsedMicro: undefined },
+      'has no amount set',
+    ],
+    [
+      'no operation',
+      { creditsUsedMicro: undefined },
+      'creditsUsedMicro is required',
+    ],
+  ])(
+    'should reject a charge sending no amount for %s',
+    async (_, chargeBody, expectedMessage) => {
+      const { service, charge } = buildService({
+        enrichPerson: { label: 'Person enrichment' },
+      });
+
+      await expect(emitCharge({ service, charge: chargeBody })).rejects.toThrow(
+        expectedMessage,
+      );
+      expect(charge).not.toHaveBeenCalled();
+    },
+  );
+
+  it('should reject a quantity taking the accepted amount above the maximum of a charge', async () => {
+    const { service, charge } = buildService(
+      { enrichPerson: { label: 'Person enrichment' } },
+      { enrichPerson: { creditsPerUnitMicro: 600_000_000 } },
+    );
+
+    await expect(
+      emitCharge({
+        service,
+        charge: { operation: 'enrichPerson', quantity: 2 },
+      }),
+    ).rejects.toThrow('exceeds the maximum credits of a single charge');
+    expect(charge).not.toHaveBeenCalled();
+  });
+
+  it('should ignore an accepted amount keyed on an inherited property name', async () => {
+    const { service, charge } = buildService(
+      { constructor: { label: 'Constructor' } },
+      {},
+    );
+
+    await emitCharge({ service, charge: { operation: 'constructor' } });
+
+    expect(getRecordedEvent(charge)).toMatchObject({ creditsUsedMicro: 1_000 });
+  });
 });
 
 describe('ChargeDto', () => {
@@ -115,6 +220,15 @@ describe('ChargeDto', () => {
 
   it('should accept a charge naming no category', async () => {
     expect(await validateCharge({})).toHaveLength(0);
+  });
+
+  it('should accept a charge sending no amount', async () => {
+    expect(
+      await validateCharge({
+        operation: 'enrichPerson',
+        creditsUsedMicro: undefined,
+      }),
+    ).toHaveLength(0);
   });
 
   it.each(['SUBSCRIPTION', 'API_REQUEST', 'UNKNOWN'])(

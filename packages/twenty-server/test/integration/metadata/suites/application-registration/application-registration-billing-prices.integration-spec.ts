@@ -39,7 +39,10 @@ const uploadVersionWithManifestPrice = async (
         ...baseManifest,
         application: {
           ...baseManifest.application,
-          billing: { prices: [MANIFEST_PRICE] },
+          billing: {
+            prices: [MANIFEST_PRICE],
+            operations: { enrichPerson: { label: 'Person enrichment' } },
+          },
         },
       }),
       'package.json': JSON.stringify({
@@ -64,16 +67,21 @@ const findStoredBillingPrices = async (
   return registration.billingPrices;
 };
 
-const findAcceptedBillingPrices = async (): Promise<
-  ApplicationBillingPrice[] | null
-> => {
+const findInstalledApplication = async (): Promise<{
+  acceptedBillingPrices: ApplicationBillingPrice[] | null;
+  acceptedBillingOperationAmounts: Record<
+    string,
+    { creditsPerUnitMicro: number }
+  > | null;
+}> => {
   const [application] = await globalThis.testDataSource.query(
-    `SELECT "acceptedBillingPrices" FROM core."application"
+    `SELECT "acceptedBillingPrices", "acceptedBillingOperationAmounts"
+     FROM core."application"
      WHERE "universalIdentifier" = $1 AND "deletedAt" IS NULL`,
     [UPLOADED_APP_UNIVERSAL_IDENTIFIER],
   );
 
-  return application.acceptedBillingPrices;
+  return application;
 };
 
 const uploadVersionAndEditRegistrationPrice = async (): Promise<void> => {
@@ -300,7 +308,7 @@ describe('Application registration billing prices on a manifest upload', () => {
       input: { universalIdentifier: UPLOADED_APP_UNIVERSAL_IDENTIFIER },
     });
 
-    expect(await findAcceptedBillingPrices()).toEqual([
+    expect((await findInstalledApplication()).acceptedBillingPrices).toEqual([
       { ...MANIFEST_PRICE, amountCents: 2500 },
     ]);
   });
@@ -317,7 +325,84 @@ describe('Application registration billing prices on a manifest upload', () => {
       await setRegistrationPricingEnabled(true);
     }
 
-    expect(await findAcceptedBillingPrices()).toEqual([MANIFEST_PRICE]);
+    expect((await findInstalledApplication()).acceptedBillingPrices).toEqual([
+      MANIFEST_PRICE,
+    ]);
+  });
+
+  it('should set an amount on a declared operation and leave the prices untouched', async () => {
+    const applicationRegistrationId =
+      await uploadVersionWithManifestPrice('1.0.0');
+
+    const { data } = await updateApplicationRegistrationBilling({
+      input: {
+        id: applicationRegistrationId,
+        billingOperationAmounts: [
+          { operation: 'enrichPerson', creditsPerUnitMicro: 50000 },
+        ],
+      },
+    });
+
+    expect(data.updateApplicationRegistrationBilling).toMatchObject({
+      billingPrices: [expect.objectContaining({ amountCents: 1000 })],
+      billingOperationAmounts: [
+        {
+          operation: 'enrichPerson',
+          label: 'Person enrichment',
+          creditsPerUnitMicro: 50000,
+        },
+      ],
+    });
+  });
+
+  it('should reject an amount on an operation the application does not declare', async () => {
+    const applicationRegistrationId =
+      await uploadVersionWithManifestPrice('1.0.0');
+
+    const { errors } = await updateApplicationRegistrationBilling({
+      input: {
+        id: applicationRegistrationId,
+        billingOperationAmounts: [
+          { operation: 'enrichCompany', creditsPerUnitMicro: 50000 },
+        ],
+      },
+      expectToFail: true,
+    });
+
+    expect(errors[0].message).toContain('is not declared by this application');
+  });
+
+  it('should keep the operation amount accepted on install when the registration raises it', async () => {
+    const applicationRegistrationId =
+      await uploadVersionWithManifestPrice('1.0.0');
+
+    await updateApplicationRegistrationBilling({
+      input: {
+        id: applicationRegistrationId,
+        billingOperationAmounts: [
+          { operation: 'enrichPerson', creditsPerUnitMicro: 50000 },
+        ],
+      },
+    });
+    await installApplication({
+      input: { universalIdentifier: UPLOADED_APP_UNIVERSAL_IDENTIFIER },
+    });
+    await updateApplicationRegistrationBilling({
+      input: {
+        id: applicationRegistrationId,
+        billingOperationAmounts: [
+          { operation: 'enrichPerson', creditsPerUnitMicro: 90000 },
+        ],
+      },
+    });
+    await uploadVersionWithManifestPrice('1.1.0');
+    await installApplication({
+      input: { universalIdentifier: UPLOADED_APP_UNIVERSAL_IDENTIFIER },
+    });
+
+    expect(
+      (await findInstalledApplication()).acceptedBillingOperationAmounts,
+    ).toEqual({ enrichPerson: { creditsPerUnitMicro: 50000 } });
   });
 
   it('should copy the manifest prices on the first upload of a registration created without any', async () => {

@@ -96,6 +96,28 @@ describe('ApplicationRegistrationBillingService', () => {
     },
   );
 
+  it.each<[string, boolean, string | null, boolean]>([
+    ['the flag is on', true, OWNER_WORKSPACE_ID, true],
+    ['the flag is off', false, OWNER_WORKSPACE_ID, false],
+    ['the registration has no owner workspace', true, null, false],
+  ])(
+    'resolves the operation amounts only when %s',
+    async (_, isFlagEnabled, ownerWorkspaceId, isResolved) => {
+      const billingOperationAmounts = {
+        enrichPerson: { creditsPerUnitMicro: 50_000 },
+      };
+
+      isFeatureEnabled.mockResolvedValue(isFlagEnabled);
+
+      await expect(
+        service.resolveBillingOperationAmounts({
+          billingOperationAmounts,
+          ownerWorkspaceId,
+        }),
+      ).resolves.toEqual(isResolved ? billingOperationAmounts : null);
+    },
+  );
+
   it('resolves by registration id without loading the manifest', async () => {
     isFeatureEnabled.mockResolvedValue(true);
     findOne.mockResolvedValue({

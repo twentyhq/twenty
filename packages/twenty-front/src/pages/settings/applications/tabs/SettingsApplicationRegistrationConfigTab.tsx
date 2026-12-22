@@ -16,6 +16,7 @@ import { themeCssVariables } from 'twenty-ui/theme';
 import { useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
 import { type ApplicationVariableOption } from 'twenty-shared/application';
+import { isNonEmptyArray } from 'twenty-shared/utils';
 import { useDebouncedCallback } from 'use-debounce';
 import { SettingsApplicationVariableInput } from '@/settings/applications/components/SettingsApplicationVariableInput';
 import { SettingsApplicationVariableLabelRow } from '@/settings/applications/components/SettingsApplicationVariableLabelRow';
@@ -24,6 +25,7 @@ import { useApolloAdminClient } from '@/settings/admin-panel/apollo/hooks/useApo
 import { billingState } from '@/client-config/states/billingState';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
+import { SettingsApplicationRegistrationOperationAmountsSection } from '~/pages/settings/applications/components/SettingsApplicationRegistrationOperationAmountsSection';
 import { SettingsApplicationRegistrationPricingSection } from '~/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection';
 
 type ConfigVariable = {
@@ -159,6 +161,15 @@ export const SettingsApplicationRegistrationConfigTab = ({
           billingPrices={registration.billingPrices ?? []}
         />
       )}
+      {isRegistrationPricingEnabled &&
+        isBillingEnabled &&
+        !isAdminView &&
+        isNonEmptyArray(registration.billingOperationAmounts) && (
+          <SettingsApplicationRegistrationOperationAmountsSection
+            applicationRegistrationId={applicationRegistrationId}
+            billingOperationAmounts={registration.billingOperationAmounts}
+          />
+        )}
       {variables.length > 0 && (
         <Section.Root>
           <Section.Header

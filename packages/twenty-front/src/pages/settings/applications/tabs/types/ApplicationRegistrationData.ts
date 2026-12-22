@@ -1,4 +1,5 @@
 import type {
+  ApplicationBillingOperationAmount,
   ApplicationBillingPrice,
   ApplicationRegistrationSourceType,
 } from '~/generated-metadata/graphql';
@@ -17,5 +18,9 @@ export type ApplicationRegistrationData = {
   billingPrices?: Pick<
     ApplicationBillingPrice,
     'universalIdentifier' | 'label' | 'amountCents' | 'per'
+  >[];
+  billingOperationAmounts?: Pick<
+    ApplicationBillingOperationAmount,
+    'operation' | 'label' | 'creditsPerUnitMicro'
   >[];
 };
