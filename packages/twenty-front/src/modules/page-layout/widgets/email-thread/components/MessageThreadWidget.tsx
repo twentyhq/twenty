@@ -112,7 +112,7 @@ export const MessageThreadWidget = ({
       <EmailThreadWidgetContent
         messages={messages}
         lastMessage={lastMessage}
-        loading={threadLoading}
+        loading={isFetchingMoreMessages}
         onFetchMoreMessages={fetchMoreMessages}
         messageChannelId={lastMessageChannelId}
       />

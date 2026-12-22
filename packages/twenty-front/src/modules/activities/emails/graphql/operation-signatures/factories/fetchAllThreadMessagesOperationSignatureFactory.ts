@@ -16,9 +16,10 @@ export const fetchAllThreadMessagesOperationSignatureFactory: RecordGqlOperation
         eq: messageThreadId || '',
       },
     },
+    // The first page must hold the latest messages, older ones load on demand
     orderBy: [
       {
-        receivedAt: 'AscNullsLast',
+        receivedAt: 'DescNullsFirst',
       },
     ],
     limit: QUERY_MAX_RECORDS,

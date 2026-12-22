@@ -43,10 +43,12 @@ const buildMessage = (id: string) => ({ id, messageParticipants: [] });
 const stubQueries = ({
   messages,
   messagesLoading = false,
+  hasNextPage = false,
   associations,
 }: {
   messages: ReturnType<typeof buildMessage>[];
   messagesLoading?: boolean;
+  hasNextPage?: boolean;
   associations: { id: string; messageId: string; messageChannelId: string }[];
 }) => {
   mockUseFindManyRecords.mockImplementation(
@@ -55,7 +57,7 @@ const stubQueries = ({
         return {
           records: messages,
           loading: messagesLoading,
-          hasNextPage: false,
+          hasNextPage,
           fetchMoreRecords: jest.fn(),
           refetch: jest.fn(),
           queryIdentifier: 'messages-query',
@@ -80,6 +82,28 @@ describe('useEmailThread', () => {
     mockUseAtomFamilyStateValue.mockReturnValue(false);
   });
 
+  it('returns the newest page oldest first and replies on the channel of its latest message', () => {
+    stubQueries({
+      messages: [buildMessage('message-3'), buildMessage('message-2')],
+      hasNextPage: true,
+      associations: [
+        {
+          id: 'association-3',
+          messageId: 'message-3',
+          messageChannelId: 'channel-id',
+        },
+      ],
+    });
+
+    const { result } = renderHook(() => useEmailThread('thread-id'));
+
+    expect(result.current.messages.map(({ id }) => id)).toEqual([
+      'message-2',
+      'message-3',
+    ]);
+    expect(result.current.lastMessageChannelId).toBe('channel-id');
+  });
+
   it('keeps the reply channel while the association of a new last message loads', () => {
     stubQueries({
       messages: [buildMessage('message-1')],
@@ -97,7 +121,7 @@ describe('useEmailThread', () => {
     expect(result.current.lastMessageChannelId).toBe('channel-id');
 
     stubQueries({
-      messages: [buildMessage('message-1'), buildMessage('message-2')],
+      messages: [buildMessage('message-2'), buildMessage('message-1')],
       associations: [],
     });
 

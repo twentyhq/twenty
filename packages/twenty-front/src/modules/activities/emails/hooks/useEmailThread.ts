@@ -22,8 +22,6 @@ import { isDefined } from 'twenty-shared/utils';
 export const useEmailThread = (threadId: string | null) => {
   const { upsertRecordsInStore } = useUpsertRecordsInStore();
   const { channels: viewerMessageChannels } = useMyMessageChannels();
-  const [lastMessageId, setLastMessageId] = useState<string | null>(null);
-  const [isMessagesFetchComplete, setIsMessagesFetchComplete] = useState(false);
 
   const { record: thread, loading: threadRecordLoading } =
     useFindOneRecord<EmailThread>({
@@ -46,7 +44,7 @@ export const useEmailThread = (threadId: string | null) => {
     });
 
   const {
-    records: messages,
+    records: newestFirstMessages,
     loading: messagesLoading,
     fetchMoreRecords,
     hasNextPage,
@@ -67,29 +65,14 @@ export const useEmailThread = (threadId: string | null) => {
     messagesQueryIdentifier,
   );
 
+  const messages = newestFirstMessages.toReversed();
+  const lastMessageId = messages.at(-1)?.id ?? null;
+
   const fetchMoreMessages = useCallback(() => {
     if (!messagesLoading && hasNextPage) {
       fetchMoreRecords();
-    } else if (!hasNextPage) {
-      setIsMessagesFetchComplete(true);
     }
   }, [fetchMoreRecords, messagesLoading, hasNextPage]);
-
-  // When all messages fit in the first page, fetchMoreMessages is never called,
-  // so we need to mark fetch as complete here to unblock downstream queries
-  useEffect(() => {
-    if (!messagesLoading && !hasNextPage) {
-      setIsMessagesFetchComplete(true);
-    }
-  }, [messagesLoading, hasNextPage]);
-
-  useEffect(() => {
-    if (messages.length > 0 && isMessagesFetchComplete) {
-      const lastMessage = messages[messages.length - 1];
-
-      setLastMessageId(lastMessage.id);
-    }
-  }, [messages, isMessagesFetchComplete]);
 
   const { records: messageSenders } =
     useFindManyRecords<EmailThreadMessageParticipant>({
@@ -133,20 +116,16 @@ export const useEmailThread = (threadId: string | null) => {
       messageThreadExternalId: true,
       messageExternalId: true,
     },
-    skip: !lastMessageId || !isMessagesFetchComplete,
+    skip: !isDefined(lastMessageId),
   });
 
   const viewerMessageChannelIds = new Set(
     viewerMessageChannels.map(({ id }) => id),
   );
 
-  const isLastMessageInThread = messages.some(({ id }) => id === lastMessageId);
-
-  const lastMessageAssociations = isLastMessageInThread
-    ? messageChannelMessageAssociations.filter(
-        ({ messageId }) => messageId === lastMessageId,
-      )
-    : [];
+  const lastMessageAssociations = messageChannelMessageAssociations.filter(
+    ({ messageId }) => messageId === lastMessageId,
+  );
 
   const resolvedLastMessageAssociation =
     lastMessageAssociations.find(({ messageChannelId }) =>
