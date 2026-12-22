@@ -88,7 +88,6 @@ const getSchemaComponentsExample = (
       case FieldMetadataType.LINKS:
       case FieldMetadataType.CURRENCY:
       case FieldMetadataType.FULL_NAME:
-      case FieldMetadataType.ICON:
       case FieldMetadataType.SELECT:
       case FieldMetadataType.MULTI_SELECT:
       case FieldMetadataType.PHONES: {
