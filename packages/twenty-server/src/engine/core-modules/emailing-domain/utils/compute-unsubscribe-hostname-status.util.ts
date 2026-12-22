@@ -1,68 +1,33 @@
-import { type CustomHostnameListResponse } from 'cloudflare/resources/custom-hostnames/custom-hostnames';
 import { isDefined } from 'twenty-shared/utils';
 
-import { isDeletedCustomHostname } from 'src/engine/core-modules/dns-manager/utils/is-deleted-custom-hostname.util';
+import { type CustomHostname } from 'src/engine/core-modules/custom-hostname/types/custom-hostname.type';
 import { UnsubscribeHostnameStatus } from 'src/engine/core-modules/emailing-domain/drivers/types/unsubscribe-hostname-status.type';
-import { getCustomHostnameCertificateState } from 'src/engine/core-modules/emailing-domain/utils/get-custom-hostname-certificate-state.util';
-import { hasCustomHostnameValidationError } from 'src/engine/core-modules/emailing-domain/utils/has-custom-hostname-validation-error.util';
-
-const getHostnameState = (
-  status: CustomHostnameListResponse['status'],
-): 'SERVING' | 'BLOCKED' | 'NOT_SERVING' => {
-  switch (status) {
-    case 'active':
-    case 'active_redeploying':
-      return 'SERVING';
-    case 'blocked':
-    case 'pending_blocked':
-    case 'test_blocked':
-      return 'BLOCKED';
-    default:
-      return 'NOT_SERVING';
-  }
-};
 
 export const computeUnsubscribeHostnameStatus = ({
   customHostname,
   previousStatus,
 }: {
   customHostname:
-    | Pick<CustomHostnameListResponse, 'status' | 'ssl'>
+    | Pick<CustomHostname, 'recordStatuses' | 'isDeleted' | 'validationProblem'>
     | undefined;
   previousStatus: UnsubscribeHostnameStatus | null;
 }): UnsubscribeHostnameStatus => {
-  if (!isDefined(customHostname) || isDeletedCustomHostname(customHostname)) {
+  if (!isDefined(customHostname) || customHostname.isDeleted) {
     return UnsubscribeHostnameStatus.PENDING;
   }
 
-  const hostnameState = getHostnameState(customHostname.status);
-
-  if (hostnameState === 'BLOCKED') {
-    return UnsubscribeHostnameStatus.FAILED;
-  }
-
-  const certificateState = getCustomHostnameCertificateState(
-    customHostname.ssl.status,
-  );
-
-  if (hostnameState === 'SERVING' && certificateState === 'SERVING') {
-    return UnsubscribeHostnameStatus.ACTIVE;
-  }
+  const { redirection, ssl } = customHostname.recordStatuses;
 
   // The previous certificate keeps serving while its replacement is issued.
-  if (
-    hostnameState === 'SERVING' &&
-    certificateState === 'RENEWING' &&
-    previousStatus === UnsubscribeHostnameStatus.ACTIVE
-  ) {
+  const hasWorkingCertificate =
+    ssl === 'success' ||
+    (ssl === 'pending' && previousStatus === UnsubscribeHostnameStatus.ACTIVE);
+
+  if (redirection === 'success' && hasWorkingCertificate) {
     return UnsubscribeHostnameStatus.ACTIVE;
   }
 
-  if (
-    hasCustomHostnameValidationError({ ssl: customHostname.ssl, text: 'caa' })
-  ) {
-    return UnsubscribeHostnameStatus.FAILED;
-  }
-
-  return UnsubscribeHostnameStatus.PENDING;
+  return customHostname.validationProblem === 'refused'
+    ? UnsubscribeHostnameStatus.FAILED
+    : UnsubscribeHostnameStatus.PENDING;
 };

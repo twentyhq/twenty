@@ -7891,6 +7891,11 @@ msgstr "Неважеће лице аватара"
 msgid "Invalid avatar shape"
 msgstr "Неважећи облик аватара"
 
+#. js-lingui-id: vENBws
+#: src/engine/core-modules/billing/billing.exception.ts
+msgid "Invalid billing product metadata."
+msgstr "Неважећи метаподаци производа за наплату."
+
 #. js-lingui-id: mIrUSZ
 #: src/engine/core-modules/imap-smtp-caldav-connection/services/imap-smtp-caldav-connection.service.ts
 msgid "Invalid CALDAV credentials. Please check your username and password."
@@ -9471,6 +9476,12 @@ msgstr "Логичка функција са истим универзалним
 #: src/engine/core-modules/getting-started/utils/get-getting-started-data-model-prompt.util.ts
 msgid "Look at the data I imported and suggest the objects, fields and views I need to run my business. Ask me what I want to track before creating anything."
 msgstr "Погледај податке које сам увезао и предложи објекте, поља и приказе који су ми потребни за вођење пословања. Питај ме шта желим да пратим пре него што било шта направиш."
+
+#. js-lingui-id: zCtQ8s
+#: src/engine/metadata-modules/timeline-activity-type/constants/standard-timeline-activity-type-definitions.constant.ts
+msgctxt "timelineActivityType.label"
+msgid "made or received a call"
+msgstr "упутио или примио позив"
 
 #. js-lingui-id: AgKpIa
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts

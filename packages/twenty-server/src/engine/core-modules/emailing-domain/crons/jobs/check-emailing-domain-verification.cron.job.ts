@@ -3,11 +3,9 @@ import { Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
 import { isNonEmptyString } from '@sniptt/guards';
-import { type CustomHostnameListResponse } from 'cloudflare/resources/custom-hostnames/custom-hostnames';
 import { Not, Repository } from 'typeorm';
 
-import { DnsManagerService } from 'src/engine/core-modules/dns-manager/services/dns-manager.service';
-import { isCloudflareRateLimitError } from 'src/engine/core-modules/dns-manager/utils/is-cloudflare-rate-limit-error.util';
+import { CustomHostnameService } from 'src/engine/core-modules/custom-hostname/services/custom-hostname.service';
 import { UNSUBSCRIBE_HOSTNAME_MAX_REPAIRS_PER_SWEEP } from 'src/engine/core-modules/emailing-domain/constants/unsubscribe-hostname-max-repairs-per-sweep.constant';
 import { ExceptionHandlerService } from 'src/engine/core-modules/exception-handler/exception-handler.service';
 import { SentryCronMonitor } from 'src/engine/core-modules/cron/sentry-cron-monitor.decorator';
@@ -17,7 +15,6 @@ import { EmailingDomainEntity } from 'src/engine/core-modules/emailing-domain/em
 import { EmailingDomainService } from 'src/engine/core-modules/emailing-domain/services/emailing-domain.service';
 import { UnsubscribeHostnameService } from 'src/engine/core-modules/emailing-domain/services/unsubscribe-hostname.service';
 import { type UnsubscribeHostnameReconciliation } from 'src/engine/core-modules/emailing-domain/types/unsubscribe-hostname-reconciliation.type';
-import { pickUnsubscribeCustomHostname } from 'src/engine/core-modules/emailing-domain/utils/pick-unsubscribe-custom-hostname.util';
 import { selectUnsubscribeHostnamesToRepair } from 'src/engine/core-modules/emailing-domain/utils/select-unsubscribe-hostnames-to-repair.util';
 import { Process } from 'src/engine/core-modules/message-queue/decorators/process.decorator';
 import { Processor } from 'src/engine/core-modules/message-queue/decorators/processor.decorator';
@@ -38,7 +35,7 @@ export class CheckEmailingDomainVerificationCronJob {
     private readonly emailingDomainService: EmailingDomainService,
     private readonly unsubscribeHostnameService: UnsubscribeHostnameService,
     private readonly emailingDomainDriverFactory: EmailingDomainDriverFactory,
-    private readonly dnsManagerService: DnsManagerService,
+    private readonly customHostnameService: CustomHostnameService,
     private readonly exceptionHandlerService: ExceptionHandlerService,
   ) {}
 
@@ -100,21 +97,12 @@ export class CheckEmailingDomainVerificationCronJob {
   }
 
   private async reconcileUnsubscribeHostnames(): Promise<void> {
-    if (!this.dnsManagerService.isConfigured()) {
+    if (!this.customHostnameService.isConfigured()) {
       return;
     }
 
-    const customHostnamesByHostname = new Map<
-      string,
-      CustomHostnameListResponse[]
-    >();
-
-    for (const customHostname of await this.dnsManagerService.listHostnames()) {
-      customHostnamesByHostname.set(customHostname.hostname, [
-        ...(customHostnamesByHostname.get(customHostname.hostname) ?? []),
-        customHostname,
-      ]);
-    }
+    const customHostnamesByName =
+      await this.customHostnameService.getHostnamesByName();
 
     const sweepHour = Math.floor(Date.now() / (60 * 60 * 1000));
 
@@ -123,7 +111,7 @@ export class CheckEmailingDomainVerificationCronJob {
     const reconciliations: UnsubscribeHostnameReconciliation[] = [];
 
     for (const emailingDomain of emailingDomains) {
-      // A hostname without a Cloudflare id is the server's own host.
+      // A hostname without an id is the server's own host.
       if (
         isNonEmptyString(emailingDomain.unsubscribeHostname) &&
         !isNonEmptyString(emailingDomain.unsubscribeHostnameId)
@@ -131,10 +119,8 @@ export class CheckEmailingDomainVerificationCronJob {
         continue;
       }
 
-      const customHostname = pickUnsubscribeCustomHostname(
-        customHostnamesByHostname.get(
-          this.unsubscribeHostnameService.getHostname(emailingDomain),
-        ) ?? [],
+      const customHostname = customHostnamesByName.get(
+        this.unsubscribeHostnameService.getHostname(emailingDomain),
       );
 
       await this.unsubscribeHostnameService
@@ -153,31 +139,27 @@ export class CheckEmailingDomainVerificationCronJob {
         );
     }
 
-    const repairedIds = new Set(
+    const emailingDomainIdsToRepair = new Set(
       selectUnsubscribeHostnamesToRepair({
         items: reconciliations
-          .filter((reconciliation) => reconciliation.shouldRepair)
-          .map((reconciliation) => reconciliation.emailingDomain),
+          .filter(({ shouldRepair }) => shouldRepair)
+          .map(({ emailingDomain }) => emailingDomain),
         sweepHour,
         maxRepairs: UNSUBSCRIBE_HOSTNAME_MAX_REPAIRS_PER_SWEEP,
-      }).map((emailingDomain) => emailingDomain.id),
+      }).map(({ id }) => id),
     );
-
-    let isRateLimited = false;
 
     for (const reconciliation of reconciliations) {
       const { emailingDomain } = reconciliation;
 
-      try {
-        await this.unsubscribeHostnameService.applyReconciliation({
+      await this.unsubscribeHostnameService
+        .applyReconciliation({
           ...reconciliation,
-          shouldRepair: repairedIds.has(emailingDomain.id) && !isRateLimited,
-        });
-      } catch (error) {
-        isRateLimited = isRateLimited || isCloudflareRateLimitError(error);
-
-        this.captureWorkspaceException({ error, emailingDomain });
-      }
+          shouldRepair: emailingDomainIdsToRepair.has(emailingDomain.id),
+        })
+        .catch((error) =>
+          this.captureWorkspaceException({ error, emailingDomain }),
+        );
     }
   }
 

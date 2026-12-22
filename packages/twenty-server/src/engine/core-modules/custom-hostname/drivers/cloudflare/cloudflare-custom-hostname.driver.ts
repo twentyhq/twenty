@@ -1,0 +1,131 @@
+/* @license Enterprise */
+import { msg } from '@lingui/core/macro';
+import Cloudflare from 'cloudflare';
+
+import { CLOUDFLARE_MAX_HOSTNAMES_PER_PAGE } from 'src/engine/core-modules/custom-hostname/drivers/cloudflare/constants/cloudflare-max-hostnames-per-page.constant';
+import { CLOUDFLARE_SSL_PARAMS } from 'src/engine/core-modules/custom-hostname/drivers/cloudflare/constants/cloudflare-ssl-params.constant';
+import { type CloudflareCustomHostnameDriverOptions } from 'src/engine/core-modules/custom-hostname/drivers/cloudflare/types/cloudflare-custom-hostname-driver-options.type';
+import { getCustomHostnameFromCloudflareHostname } from 'src/engine/core-modules/custom-hostname/drivers/cloudflare/utils/get-custom-hostname-from-cloudflare-hostname.util';
+import { type CustomHostnameDriver } from 'src/engine/core-modules/custom-hostname/drivers/types/custom-hostname-driver.type';
+import {
+  CustomHostnameException,
+  CustomHostnameExceptionCode,
+} from 'src/engine/core-modules/custom-hostname/exceptions/custom-hostname.exception';
+import { type CustomHostnameIdInput } from 'src/engine/core-modules/custom-hostname/types/custom-hostname-id-input.type';
+import { type CustomHostnameInput } from 'src/engine/core-modules/custom-hostname/types/custom-hostname-input.type';
+import { type CustomHostname } from 'src/engine/core-modules/custom-hostname/types/custom-hostname.type';
+
+export class CloudflareCustomHostnameDriver implements CustomHostnameDriver {
+  private readonly cloudflareClient: Cloudflare;
+
+  constructor(private readonly options: CloudflareCustomHostnameDriverOptions) {
+    this.cloudflareClient = new Cloudflare({ apiToken: options.apiKey });
+  }
+
+  async listHostnames(): Promise<CustomHostname[]> {
+    const customHostnames: CustomHostname[] = [];
+
+    for await (const cloudflareHostname of this.cloudflareClient.customHostnames.list(
+      {
+        zone_id: this.options.zoneId,
+        per_page: CLOUDFLARE_MAX_HOSTNAMES_PER_PAGE,
+      },
+    )) {
+      customHostnames.push(
+        getCustomHostnameFromCloudflareHostname({
+          cloudflareHostname,
+          dcvDelegationId: this.options.dcvDelegationId,
+        }),
+      );
+    }
+
+    return customHostnames;
+  }
+
+  async findHostnames({
+    hostname,
+    isPublicDomain,
+  }: CustomHostnameInput): Promise<CustomHostname[]> {
+    const { result } = await this.cloudflareClient.customHostnames.list({
+      zone_id: this.getZoneId(isPublicDomain),
+      hostname,
+    });
+
+    return result.map((cloudflareHostname) =>
+      getCustomHostnameFromCloudflareHostname({
+        cloudflareHostname,
+        dcvDelegationId: this.options.dcvDelegationId,
+      }),
+    );
+  }
+
+  async createHostname({
+    hostname,
+    isPublicDomain,
+  }: CustomHostnameInput): Promise<Pick<CustomHostname, 'id'>> {
+    try {
+      const { id } = await this.cloudflareClient.customHostnames.create({
+        zone_id: this.getZoneId(isPublicDomain),
+        hostname,
+        ssl: CLOUDFLARE_SSL_PARAMS,
+      });
+
+      return { id };
+    } catch (error) {
+      if (error instanceof Cloudflare.ConflictError) {
+        throw new CustomHostnameException(
+          'Hostname already registered',
+          CustomHostnameExceptionCode.HOSTNAME_ALREADY_REGISTERED,
+          { userFriendlyMessage: msg`Domain is already registered` },
+        );
+      }
+
+      throw error;
+    }
+  }
+
+  async restartHostnameValidation({
+    hostnameId,
+    isPublicDomain,
+  }: CustomHostnameIdInput): Promise<void> {
+    try {
+      await this.cloudflareClient.customHostnames.edit(hostnameId, {
+        zone_id: this.getZoneId(isPublicDomain),
+        ssl: CLOUDFLARE_SSL_PARAMS,
+      });
+    } catch (error) {
+      if (error instanceof Cloudflare.NotFoundError) {
+        throw new CustomHostnameException(
+          'Hostname not registered',
+          CustomHostnameExceptionCode.HOSTNAME_NOT_REGISTERED,
+          { userFriendlyMessage: msg`Domain is not registered` },
+        );
+      }
+
+      throw error;
+    }
+  }
+
+  async deleteHostname({
+    hostnameId,
+    isPublicDomain,
+  }: CustomHostnameIdInput): Promise<void> {
+    try {
+      await this.cloudflareClient.customHostnames.delete(hostnameId, {
+        zone_id: this.getZoneId(isPublicDomain),
+      });
+    } catch (error) {
+      if (error instanceof Cloudflare.NotFoundError) {
+        return;
+      }
+
+      throw error;
+    }
+  }
+
+  private getZoneId(isPublicDomain?: boolean): string {
+    return isPublicDomain
+      ? this.options.publicDomainZoneId
+      : this.options.zoneId;
+  }
+}

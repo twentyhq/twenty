@@ -1,44 +1,17 @@
-import { type CustomHostnameListResponse } from 'cloudflare/resources/custom-hostnames/custom-hostnames';
 import { isDefined } from 'twenty-shared/utils';
 
+import { type CustomHostname } from 'src/engine/core-modules/custom-hostname/types/custom-hostname.type';
 import { UnsubscribeHostnameStatus } from 'src/engine/core-modules/emailing-domain/drivers/types/unsubscribe-hostname-status.type';
-import { getCustomHostnameCertificateState } from 'src/engine/core-modules/emailing-domain/utils/get-custom-hostname-certificate-state.util';
-import { hasCustomHostnameValidationError } from 'src/engine/core-modules/emailing-domain/utils/has-custom-hostname-validation-error.util';
 
-type CustomHostname = Pick<CustomHostnameListResponse, 'status' | 'ssl'>;
-
-const isStillValidatedByCloudflare = (status: CustomHostname['status']) => {
-  switch (status) {
-    case 'pending':
-    case 'active':
-    case 'active_redeploying':
-      return true;
-    default:
-      return false;
-  }
-};
-
-// Cloudflare keeps retrying on its own, and each restart extends the authority's rate limit.
-const isWaitingForCertificateAuthority = (customHostname: CustomHostname) =>
-  isStillValidatedByCloudflare(customHostname.status) &&
-  getCustomHostnameCertificateState(customHostname.ssl.status) === 'RENEWING' &&
-  hasCustomHostnameValidationError({
-    ssl: customHostname.ssl,
-    text: 'rate limited',
-  });
-
-// Without the DNS check abandoned setups loop; FAILED needs the customer, so it retries daily.
 export const shouldRepairUnsubscribeHostname = async ({
   status,
   customHostname,
-  isRegistered,
   isUserTriggered,
   isDailyRetryHour,
   areCnameRecordsPublished,
 }: {
   status: UnsubscribeHostnameStatus;
-  customHostname: CustomHostname | undefined;
-  isRegistered: boolean;
+  customHostname: Pick<CustomHostname, 'validationProblem'> | undefined;
   isUserTriggered: boolean;
   isDailyRetryHour: boolean;
   areCnameRecordsPublished: () => Promise<boolean>;
@@ -47,17 +20,16 @@ export const shouldRepairUnsubscribeHostname = async ({
     return false;
   }
 
-  if (
-    isDefined(customHostname) &&
-    isWaitingForCertificateAuthority(customHostname)
-  ) {
+  // Restarting would extend the certificate authority's rate limit.
+  if (customHostname?.validationProblem === 'rate_limited') {
     return false;
   }
 
-  if (isUserTriggered || (!isRegistered && !isDefined(customHostname))) {
+  if (isUserTriggered || !isDefined(customHostname)) {
     return true;
   }
 
+  // FAILED needs a change from the customer, so once a day is enough.
   if (status === UnsubscribeHostnameStatus.FAILED && !isDailyRetryHour) {
     return false;
   }

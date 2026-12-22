@@ -1,6 +1,6 @@
 import { expectOneNotInternalServerErrorSnapshot } from 'test/integration/graphql/utils/expect-one-not-internal-server-error-snapshot.util';
 import { deletePublicDomain } from 'test/integration/metadata/suites/public-domain/utils/delete-public-domain.util';
-import { mockDnsHostnameDeletion } from 'test/integration/metadata/suites/public-domain/utils/mock-dns-hostname-deletion.util';
+import { mockCustomHostnameDeletion } from 'test/integration/metadata/suites/public-domain/utils/mock-custom-hostname-deletion.util';
 import {
   deletePublicDomains,
   insertPublicDomain,
@@ -40,7 +40,7 @@ const countPublicDomains = async (domain: string) => {
 
 describe('Public domain deletion should fail', () => {
   let otherWorkspaceApplicationId: string;
-  let dnsHostnameDeletion: ReturnType<typeof mockDnsHostnameDeletion>;
+  let customHostnameDeletion: ReturnType<typeof mockCustomHostnameDeletion>;
 
   beforeAll(async () => {
     [{ id: otherWorkspaceApplicationId }] =
@@ -51,11 +51,11 @@ describe('Public domain deletion should fail', () => {
   });
 
   beforeEach(() => {
-    dnsHostnameDeletion = mockDnsHostnameDeletion();
+    customHostnameDeletion = mockCustomHostnameDeletion();
   });
 
   afterEach(async () => {
-    dnsHostnameDeletion.mockRestore();
+    customHostnameDeletion.mockRestore();
     await deletePublicDomains([PUBLIC_DOMAIN]);
   });
 
@@ -77,7 +77,7 @@ describe('Public domain deletion should fail', () => {
       });
 
       expectOneNotInternalServerErrorSnapshot({ errors });
-      expect(dnsHostnameDeletion).not.toHaveBeenCalled();
+      expect(customHostnameDeletion).not.toHaveBeenCalled();
       expect(await countPublicDomains(PUBLIC_DOMAIN)).toBe(
         isRegisteredByAnotherWorkspace ? 1 : 0,
       );
