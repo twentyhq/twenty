@@ -75,7 +75,9 @@ export const createPaneContextValue = ({
         routeObjects,
         panePosition,
         panePageId,
-        navigate: parentAppNavigator.push,
+        navigate: options?.replace
+          ? parentAppNavigator.replace
+          : parentAppNavigator.push,
         to,
         options,
         shouldStayInPane: true,

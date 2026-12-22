@@ -17,7 +17,6 @@ import { useSidePanelAiChatThreadId } from '@/side-panel/hooks/useSidePanelAiCha
 import { INBOX_RECENTS_NAVIGATION_SECTION_ID } from '@/inbox/constants/InboxRecentsNavigationSectionId';
 import { useInboxDirectMessages } from '@/inbox/hooks/useInboxDirectMessages';
 import { useRecentInboxThreads } from '@/inbox/hooks/useRecentInboxThreads';
-import { useSwitchToNewAiChat } from '@/ai-chat/composer/hooks/useSwitchToNewAiChat';
 import { useAiChatPageThreadId } from '@/ai-chat/hooks/useAiChatPageThreadId';
 
 const StyledContainer = styled.div`
@@ -47,7 +46,11 @@ export const NavigationDrawerInboxContent = () => {
 
   const aiChatPageThreadId = useAiChatPageThreadId();
   const sidePanelThreadId = useSidePanelAiChatThreadId();
-  const { handleThreadClick, handleDirectMessageClick } = useInboxThreadClick({
+  const {
+    handleThreadClick,
+    handleDirectMessageClick,
+    handleNewDirectMessageClick,
+  } = useInboxThreadClick({
     shouldOpenInFullPage: true,
   });
 
@@ -55,9 +58,6 @@ export const NavigationDrawerInboxContent = () => {
     InboxThreadConversationType.STANDARD,
   );
   const { directMessages, suggestedMembers } = useInboxDirectMessages();
-  const { switchToNewAiChat } = useSwitchToNewAiChat({
-    shouldOpenInFullPage: true,
-  });
 
   if (isLoading) {
     return (
@@ -82,13 +82,11 @@ export const NavigationDrawerInboxContent = () => {
               suggestedMembers={suggestedMembers}
               currentThreadId={sidePanelThreadId ?? aiChatPageThreadId}
               onSelect={handleDirectMessageClick}
-              onSelectSuggestedMember={(workspaceMemberId) =>
-                switchToNewAiChat({
-                  directMessageWorkspaceMemberIds: [workspaceMemberId],
-                })
-              }
+              onSelectSuggestedMember={handleNewDirectMessageClick}
               headerAction={
-                <InboxNewDirectMessageButton shouldOpenInFullPage />
+                <InboxNewDirectMessageButton
+                  onClick={() => handleNewDirectMessageClick()}
+                />
               }
             />
           )}

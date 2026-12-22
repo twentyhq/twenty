@@ -11,7 +11,6 @@ import { NavigationDrawerInboxSectionAttentionDot } from '@/inbox/components/Nav
 import { useInboxDirectMessages } from '@/inbox/hooks/useInboxDirectMessages';
 import { useInboxAttention } from '@/inbox/hooks/useInboxAttention';
 import { NavigationDrawerInboxSuggestedDirectMessageItem } from '@/inbox/components/NavigationDrawerInboxSuggestedDirectMessageItem';
-import { useSwitchToNewAiChat } from '@/ai-chat/composer/hooks/useSwitchToNewAiChat';
 import { INBOX_DIRECT_MESSAGES_NAVIGATION_SECTION_ID } from '@/inbox/constants/InboxDirectMessagesNavigationSectionId';
 import { type InboxDirectMessageSidebarItem } from '@/inbox/types/InboxDirectMessageSidebarItem';
 import { getVisibleInboxDirectMessageSuggestedMembers } from '@/inbox/utils/getVisibleInboxDirectMessageSuggestedMembers';
@@ -39,7 +38,8 @@ export const NavigationMenuAiChatDirectMessagesSection = ({
   const sidePanelThreadId = useSidePanelAiChatThreadId();
   const pageThreadId = useAiChatPageThreadId();
   const currentThreadId = sidePanelThreadId ?? pageThreadId;
-  const { handleDirectMessageClick } = useInboxThreadClick();
+  const { handleDirectMessageClick, handleNewDirectMessageClick } =
+    useInboxThreadClick();
   const {
     directMessages,
     suggestedMembers,
@@ -47,7 +47,6 @@ export const NavigationMenuAiChatDirectMessagesSection = ({
     endCursor,
     fetchMoreThreads,
   } = useInboxDirectMessages();
-  const { switchToNewAiChat } = useSwitchToNewAiChat();
   const {
     visibleItems: visibleDirectMessages,
     hiddenItems: hiddenDirectMessages,
@@ -105,7 +104,9 @@ export const NavigationMenuAiChatDirectMessagesSection = ({
       }
       rightIcon={
         headerAction ?? (
-          <InboxNewDirectMessageButton shouldOpenInFullPage={false} />
+          <InboxNewDirectMessageButton
+            onClick={() => handleNewDirectMessageClick()}
+          />
         )
       }
       alwaysShowRightIcon={isDefined(headerAction)}
@@ -115,11 +116,7 @@ export const NavigationMenuAiChatDirectMessagesSection = ({
         <NavigationDrawerInboxSuggestedDirectMessageItem
           key={member.workspaceMemberId}
           member={member}
-          onSelect={(workspaceMemberId) =>
-            switchToNewAiChat({
-              directMessageWorkspaceMemberIds: [workspaceMemberId],
-            })
-          }
+          onSelect={handleNewDirectMessageClick}
         />
       ))}
       {hasHiddenItems && (

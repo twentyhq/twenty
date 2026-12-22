@@ -52,10 +52,6 @@ jest.mock('@/inbox/components/InboxNewDirectMessageButton', () => ({
   InboxNewDirectMessageButton: () => null,
 }));
 
-jest.mock('@/ai-chat/composer/hooks/useSwitchToNewAiChat', () => ({
-  useSwitchToNewAiChat: () => ({ switchToNewAiChat: jest.fn() }),
-}));
-
 jest.mock(
   '@/ui/navigation/navigation-drawer/components/CollapsibleNavigationDrawerSection',
   () => ({
@@ -100,6 +96,7 @@ jest.mock('@/inbox/hooks/useInboxThreadClick', () => ({
   useInboxThreadClick: () => ({
     handleThreadClick: jest.fn(),
     handleDirectMessageClick: jest.fn(),
+    handleNewDirectMessageClick: jest.fn(),
   }),
 }));
 

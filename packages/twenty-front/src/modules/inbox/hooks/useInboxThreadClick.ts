@@ -1,7 +1,16 @@
-import { resolvePath, useLocation, useNavigate } from 'react-router-dom';
+import { useStore } from 'jotai';
+import {
+  createPath,
+  resolvePath,
+  useLocation,
+  useNavigate,
+} from 'react-router-dom';
 import { InboxThreadConversationType } from 'twenty-shared/ai';
 import { OpenRecordIn, StandardObjectNameSingular } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
 
+import { prepareNewAiChat } from '@/ai-chat/composer/utils/prepareNewAiChat';
+import { AI_CHAT_NEW_THREAD_PATH_SEGMENT } from '@/ai-chat/constants/AiChatNewThreadPathSegment';
 import { useAiChatThreadClick } from '@/ai-chat/threads/hooks/useAiChatThreadClick';
 import { type AiChatThreadRecord } from '@/ai-chat/threads/types/AiChatThreadRecord';
 import { useWorkspaceRouteObjects } from '@/app/routing/components/WorkspaceRouteObjectsProvider';
@@ -17,6 +26,7 @@ import { FeatureFlagKey } from '~/generated-metadata/graphql';
 export const useInboxThreadClick = (
   options: Parameters<typeof useAiChatThreadClick>[0] = {},
 ) => {
+  const store = useStore();
   const { handleThreadClick: openChat } = useAiChatThreadClick(options);
   const isInboxEnabled = useIsFeatureEnabled(
     FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,
@@ -40,23 +50,43 @@ export const useInboxThreadClick = (
     }
 
     const recordPath = getRecordShowPagePath({ objectNameSingular, recordId });
+    const firstPaneLocation = getPaneLocation({
+      location,
+      panePosition: 'first',
+    });
     const splitViewPath =
-      openRecordIn === OpenRecordIn.SPLIT_VIEW
+      openRecordIn === OpenRecordIn.SPLIT_VIEW &&
+      firstPaneLocation.pathname !== recordPath
         ? buildSplitViewPathFromPaneLocations({
             routeObjects,
-            firstPaneLocation: getPaneLocation({
-              location,
-              panePosition: 'first',
-            }),
+            firstPaneLocation,
             secondPaneLocation: resolvePath(recordPath),
           })
         : null;
 
     void closeSidePanelMenu();
-    navigate(splitViewPath ?? recordPath, {
+
+    const destination = splitViewPath ?? recordPath;
+    const returnLocation = createPath(location);
+
+    if (destination === returnLocation) {
+      return;
+    }
+
+    navigate(destination, {
       surface: 'main',
-      state: { isAiChatHandoffSkipped: true },
+      state: { isAiChatHandoffSkipped: true, returnLocation },
     });
+  };
+
+  const handleNewDirectMessageClick = (workspaceMemberId?: string) => {
+    prepareNewAiChat({
+      store,
+      directMessageWorkspaceMemberIds: isDefined(workspaceMemberId)
+        ? [workspaceMemberId]
+        : [],
+    });
+    handleDirectMessageClick(AI_CHAT_NEW_THREAD_PATH_SEGMENT);
   };
 
   const handleThreadClick = (
@@ -73,5 +103,9 @@ export const useInboxThreadClick = (
     openChat(thread);
   };
 
-  return { handleThreadClick, handleDirectMessageClick };
+  return {
+    handleThreadClick,
+    handleDirectMessageClick,
+    handleNewDirectMessageClick,
+  };
 };

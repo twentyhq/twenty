@@ -31,13 +31,7 @@ const setUpStore = () => {
   return store;
 };
 
-const switchWith = ({
-  store,
-  directMessageWorkspaceMemberIds,
-}: {
-  store: ReturnType<typeof createStore>;
-  directMessageWorkspaceMemberIds?: string[];
-}) => {
+const switchWith = (store: ReturnType<typeof createStore>) => {
   const { result } = renderHook(() => useSwitchToNewAiChat(), {
     wrapper: ({ children }: { children: ReactNode }) => (
       <Provider store={store}>{children}</Provider>
@@ -45,7 +39,7 @@ const switchWith = ({
   });
 
   act(() => {
-    result.current.switchToNewAiChat({ directMessageWorkspaceMemberIds });
+    result.current.switchToNewAiChat();
   });
 
   return {
@@ -70,46 +64,14 @@ describe('useSwitchToNewAiChat', () => {
     mockOpenAiChatThread.mockClear();
   });
 
-  it('opens an empty direct message draft with the To field focused', () => {
+  it('keeps the current recipients when no direct message is requested', () => {
     const { recipients, isRecipientFieldFocused, isComposerFocused } =
-      switchWith({
-        store: setUpStore(),
-        directMessageWorkspaceMemberIds: [],
-      });
+      switchWith(setUpStore());
 
-    expect(recipients).toEqual({
-      channelId: null,
-      isAssistantParticipant: false,
-      recipientWorkspaceMemberIds: [],
-    });
-    expect(isRecipientFieldFocused).toBe(true);
-    expect(isComposerFocused).toBe(false);
     expect(mockOpenAiChatThread).toHaveBeenCalledWith({
       threadId: NEW_THREAD_ID,
       shouldOpenInFullPage: false,
     });
-  });
-
-  it('opens a draft to one teammate without the assistant and focuses the composer', () => {
-    const { recipients, isRecipientFieldFocused, isComposerFocused } =
-      switchWith({
-        store: setUpStore(),
-        directMessageWorkspaceMemberIds: ['teammate-id'],
-      });
-
-    expect(recipients).toEqual({
-      channelId: null,
-      isAssistantParticipant: false,
-      recipientWorkspaceMemberIds: ['teammate-id'],
-    });
-    expect(isRecipientFieldFocused).toBe(false);
-    expect(isComposerFocused).toBe(true);
-  });
-
-  it('keeps the current recipients when no direct message is requested', () => {
-    const { recipients, isRecipientFieldFocused, isComposerFocused } =
-      switchWith({ store: setUpStore() });
-
     expect(recipients).toEqual({
       channelId: null,
       isAssistantParticipant: true,
@@ -132,7 +94,7 @@ describe('useSwitchToNewAiChat', () => {
     );
 
     const { recipients, isRecipientFieldFocused, isComposerFocused } =
-      switchWith({ store });
+      switchWith(store);
 
     expect(recipients).toEqual({
       channelId: null,

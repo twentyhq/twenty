@@ -6,6 +6,7 @@ import { AiChatSurfaceView } from '@/ai-chat/instance/components/AiChatSurfaceVi
 import { AI_CHAT_SURFACE } from '@/ai-chat/constants/AiChatSurface';
 import { useSelectAiChatThreadFromNewChat } from '@/ai-chat/hooks/useSelectAiChatThreadFromNewChat';
 import { newAiChatThreadIdState } from '@/ai-chat/states/newAiChatThreadIdState';
+import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 import { PageCardLayout } from '@/ui/layout/page/components/PageCardLayout';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 
@@ -22,15 +23,18 @@ const StyledChatContainer = styled.div`
 type AiChatNewThreadPageContentProps = {
   headerIcon?: ReactNode;
   headerActions?: ReactNode;
+  onThreadChange?: (threadId: string) => void;
   showInformationBanner?: boolean;
 };
 
 export const AiChatNewThreadPageContent = ({
   headerIcon,
   headerActions,
+  onThreadChange,
   showInformationBanner = true,
 }: AiChatNewThreadPageContentProps) => {
   const instanceId = useId();
+  const isInSidePanel = useWorkspaceSurface().type === 'side-panel';
   const newAiChatThreadId = useAtomStateValue(newAiChatThreadIdState);
   const { selectAiChatThreadFromNewChat } = useSelectAiChatThreadFromNewChat();
 
@@ -46,10 +50,12 @@ export const AiChatNewThreadPageContent = ({
     >
       <StyledChatContainer>
         <AiChatSurfaceView
-          surface={AI_CHAT_SURFACE.PAGE}
+          surface={
+            isInSidePanel ? AI_CHAT_SURFACE.SIDE_PANEL : AI_CHAT_SURFACE.PAGE
+          }
           instanceId={instanceId}
           threadId={newAiChatThreadId}
-          onThreadChange={selectAiChatThreadFromNewChat}
+          onThreadChange={onThreadChange ?? selectAiChatThreadFromNewChat}
         />
       </StyledChatContainer>
     </PageCardLayout>
