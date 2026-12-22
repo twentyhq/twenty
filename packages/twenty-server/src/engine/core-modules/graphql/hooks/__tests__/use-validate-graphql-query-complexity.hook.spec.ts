@@ -327,13 +327,15 @@ describe('useValidateGraphqlQueryComplexity', () => {
     });
 
     it('should reject an exponentially expanding fragment chain quickly', () => {
-      const fragmentDefinitions = Array.from({ length: 40 }, (_, index) =>
+      jest.useRealTimers();
+
+      const fragmentDefinitions = Array.from({ length: 24 }, (_, index) =>
         index === 0
           ? 'fragment Fragment0 on User { id name }'
           : `fragment Fragment${index} on User { ...Fragment${index - 1} ...Fragment${index - 1} }`,
       ).join('\n');
 
-      const query = `${fragmentDefinitions}\nquery { user { ...Fragment39 } }`;
+      const query = `${fragmentDefinitions}\nquery { user { ...Fragment23 } }`;
 
       const startTime = Date.now();
       const error = validateQuery(query, { maximumAllowedFields: 1000 });

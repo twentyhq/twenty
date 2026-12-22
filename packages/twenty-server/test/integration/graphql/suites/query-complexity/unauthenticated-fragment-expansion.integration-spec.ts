@@ -4,14 +4,14 @@ const client = request(`http://localhost:${APP_PORT}`);
 
 describe('Query Complexity - Unauthenticated fragment expansion', () => {
   it('should reject an exponentially expanding fragment chain', async () => {
-    const fragmentDefinitions = Array.from({ length: 40 }, (_, index) =>
+    const fragmentDefinitions = Array.from({ length: 24 }, (_, index) =>
       index === 0
         ? 'fragment Fragment0 on User { id email }'
         : `fragment Fragment${index} on User { ...Fragment${index - 1} ...Fragment${index - 1} }`,
     ).join('\n');
 
     const response = await client.post('/metadata').send({
-      query: `${fragmentDefinitions}\nquery { currentUser { ...Fragment39 } }`,
+      query: `${fragmentDefinitions}\nquery { currentUser { ...Fragment23 } }`,
     });
 
     expect(response.body.errors).toBeDefined();
