@@ -1,14 +1,11 @@
 import { type useStore } from 'jotai';
-import {
-  type Location,
-  NavigationType,
-  type RouterState,
-} from 'react-router-dom';
+import { NavigationType, type RouterState } from 'react-router-dom';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type WorkspaceRouteObject } from '@/app/routing/types/WorkspaceRouteObject';
 import { panePageHistoryState } from '@/pane-page/states/panePageHistoryState';
 import { pendingPanePageNavigationState } from '@/pane-page/states/pendingPanePageNavigationState';
+import { getCurrentPanePageHistoryEntry } from '@/pane-page/utils/getCurrentPanePageHistoryEntry';
 import { navigateWithPaneTransition } from '@/pane-page/utils/navigateWithPaneTransition';
 import { syncPanePageHistoryWithRouterState } from '@/pane-page/utils/syncPanePageHistoryWithRouterState';
 
@@ -17,13 +14,13 @@ export const syncPanePageHistoryWithPaneTransition = ({
   routeObjects,
   canDisplaySplitView,
   routerState,
-  previousLocation,
+  previousLocationKey,
 }: {
   store: ReturnType<typeof useStore>;
   routeObjects: WorkspaceRouteObject[];
   canDisplaySplitView: boolean;
   routerState: Pick<RouterState, 'location' | 'historyAction'>;
-  previousLocation: Location | undefined;
+  previousLocationKey: string | undefined;
 }) => {
   const { historyAction, location } = routerState;
 
@@ -33,26 +30,27 @@ export const syncPanePageHistoryWithPaneTransition = ({
       routeObjects,
       canDisplaySplitView,
       routerState,
-      previousLocationKey: previousLocation?.key,
+      previousLocationKey,
     });
 
-  const outgoingLocation =
-    store.get(pendingPanePageNavigationState.atom)?.outgoingLocation ??
-    previousLocation;
-
-  if (!isDefined(outgoingLocation) || historyAction !== NavigationType.Pop) {
+  if (!isDefined(previousLocationKey) || historyAction !== NavigationType.Pop) {
     syncHistory();
     return;
   }
 
-  if (outgoingLocation.key === location.key) {
+  const panePageHistory = store.get(panePageHistoryState.atom);
+  const isDestinationDisplayed =
+    getCurrentPanePageHistoryEntry(panePageHistory)?.locationKey ===
+    location.key;
+
+  if (isDestinationDisplayed) {
     store.set(pendingPanePageNavigationState.atom, null);
     return;
   }
 
-  const destination = store
-    .get(panePageHistoryState.atom)
-    .entries.find((entry) => entry.locationKey === location.key);
+  const destination = panePageHistory.entries.find(
+    (entry) => entry.locationKey === location.key,
+  );
 
   if (!isDefined(destination)) {
     syncHistory();
@@ -62,7 +60,7 @@ export const syncPanePageHistoryWithPaneTransition = ({
   store.set(pendingPanePageNavigationState.atom, {
     destinationPathname: destination.pathname,
     destinationPanePageIds: destination.panePageIds,
-    outgoingLocation,
+    isHistoryNavigation: true,
   });
 
   void navigateWithPaneTransition({ store, navigate: syncHistory });

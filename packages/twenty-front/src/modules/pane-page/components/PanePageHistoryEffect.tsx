@@ -1,10 +1,6 @@
 import { useStore } from 'jotai';
 import { useEffect } from 'react';
-import {
-  type DataRouter,
-  type Location,
-  type RouterState,
-} from 'react-router-dom';
+import { type DataRouter, type RouterState } from 'react-router-dom';
 
 import { type WorkspaceRouteObject } from '@/app/routing/types/WorkspaceRouteObject';
 import { useCanDisplaySplitView } from '@/pane-page/hooks/useCanDisplaySplitView';
@@ -23,24 +19,24 @@ export const PanePageHistoryEffect = ({
   const canDisplaySplitView = useCanDisplaySplitView();
 
   useEffect(() => {
-    let lastLocation: Location | undefined;
+    let lastLocationKey: string | undefined;
 
     const handleRouterState = (
       routerState: Pick<RouterState, 'historyAction' | 'location'>,
     ) => {
-      if (lastLocation?.key === routerState.location.key) {
+      if (lastLocationKey === routerState.location.key) {
         return;
       }
 
-      const previousLocation = lastLocation;
-      lastLocation = routerState.location;
+      const previousLocationKey = lastLocationKey;
+      lastLocationKey = routerState.location.key;
 
       syncPanePageHistoryWithPaneTransition({
         store,
         routeObjects,
         canDisplaySplitView,
         routerState,
-        previousLocation,
+        previousLocationKey,
       });
     };
 
