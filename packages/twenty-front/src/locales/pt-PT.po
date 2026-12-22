@@ -13398,7 +13398,7 @@ msgstr "Enterprise"
 #. js-lingui-id: rmZVdg
 #: src/modules/settings/components/SettingsEnterpriseFeatureGateCard.tsx
 msgid "Enterprise feature"
-msgstr ""
+msgstr "Recurso do plano Enterprise"
 
 #. js-lingui-id: YKwRCb
 #: src/modules/salesfarce/components/SalesfarceBadge.tsx
@@ -19294,7 +19294,7 @@ msgstr "Não foi possível carregar os limites."
 #. js-lingui-id: ZqqV9c
 #: src/modules/settings/billing/components/SettingsBillingLimitsTable.tsx
 msgid "Limits on members, API keys and apps require the {usageLimitPlanLabel} plan."
-msgstr ""
+msgstr "Limites de membros, chaves de API e aplicativos exigem o plano {usageLimitPlanLabel}."
 
 #. js-lingui-id: DXCDta
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
@@ -35205,12 +35205,12 @@ msgstr "Atualize para {0} créditos por ${1}/{2}."
 #: src/modules/log-console/components/LogConsole.tsx
 #: src/modules/settings/event-logs/components/SettingsLogs.tsx
 msgid "Upgrade to {auditLogsPlanLabel} to see these logs."
-msgstr ""
+msgstr "Faça upgrade para {auditLogsPlanLabel} para ver estes logs."
 
 #. js-lingui-id: U1YpEh
 #: src/modules/settings/roles/components/SettingsRolesList.tsx
 msgid "Upgrade to {customRolesPlanLabel} to create custom roles"
-msgstr ""
+msgstr "Faça upgrade para {customRolesPlanLabel} para criar funções personalizadas"
 
 #. js-lingui-id: ifDKU9
 #: src/modules/settings/billing/hooks/useBillingPlanActions.ts
@@ -35225,32 +35225,32 @@ msgstr "Atualizar para {planLabel}?"
 #. js-lingui-id: UcSPfo
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
 msgid "Upgrade to {relatedRecordsPlanLabel} to set related records."
-msgstr ""
+msgstr "Faça upgrade para {relatedRecordsPlanLabel} para definir registros relacionados."
 
 #. js-lingui-id: h9BPJk
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideNewRuleButton.tsx
 msgid "Upgrade to {rowLevelPermissionsPlanLabel} to add record-level permissions"
-msgstr ""
+msgstr "Faça upgrade para {rowLevelPermissionsPlanLabel} para adicionar permissões no nível de registro"
 
 #. js-lingui-id: i9jLfj
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
 msgid "Upgrade to {rowLevelPermissionsPlanLabel} to set record-level conditions."
-msgstr ""
+msgstr "Faça upgrade para {rowLevelPermissionsPlanLabel} para definir condições no nível de registro."
 
 #. js-lingui-id: +X4C45
 #: src/modules/settings/security/components/SettingsSecuritySettings.tsx
 msgid "Upgrade to {ssoPlanLabel} to configure SSO."
-msgstr ""
+msgstr "Faça upgrade para {ssoPlanLabel} para configurar o SSO."
 
 #. js-lingui-id: kYa8iP
 #: src/modules/settings/billing/components/SettingsBillingLimitSpenderSelect.tsx
 msgid "Upgrade to {usageLimitPlanLabel}"
-msgstr ""
+msgstr "Atualizar para {usageLimitPlanLabel}"
 
 #. js-lingui-id: P/r+sF
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
 msgid "Upgrade to {validationRulesPlanLabel} to set validation rules."
-msgstr ""
+msgstr "Faça upgrade para {validationRulesPlanLabel} para definir regras de validação."
 
 #. js-lingui-id: mjRbV9
 #: src/modules/settings/billing/hooks/useBillingPlanActions.ts

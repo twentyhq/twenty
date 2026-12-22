@@ -13398,7 +13398,7 @@ msgstr "Onderneming"
 #. js-lingui-id: rmZVdg
 #: src/modules/settings/components/SettingsEnterpriseFeatureGateCard.tsx
 msgid "Enterprise feature"
-msgstr ""
+msgstr "Enterprise-functie"
 
 #. js-lingui-id: YKwRCb
 #: src/modules/salesfarce/components/SalesfarceBadge.tsx
@@ -19294,7 +19294,7 @@ msgstr "Limieten konden niet worden geladen."
 #. js-lingui-id: ZqqV9c
 #: src/modules/settings/billing/components/SettingsBillingLimitsTable.tsx
 msgid "Limits on members, API keys and apps require the {usageLimitPlanLabel} plan."
-msgstr ""
+msgstr "Limieten voor leden, API-sleutels en apps vereisen het abonnement {usageLimitPlanLabel}."
 
 #. js-lingui-id: DXCDta
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
@@ -35207,12 +35207,12 @@ msgstr "Upgrade naar {0} credits voor ${1}/{2}."
 #: src/modules/log-console/components/LogConsole.tsx
 #: src/modules/settings/event-logs/components/SettingsLogs.tsx
 msgid "Upgrade to {auditLogsPlanLabel} to see these logs."
-msgstr ""
+msgstr "Upgrade naar {auditLogsPlanLabel} om deze logboeken te bekijken."
 
 #. js-lingui-id: U1YpEh
 #: src/modules/settings/roles/components/SettingsRolesList.tsx
 msgid "Upgrade to {customRolesPlanLabel} to create custom roles"
-msgstr ""
+msgstr "Upgrade naar {customRolesPlanLabel} om aangepaste rollen te maken"
 
 #. js-lingui-id: ifDKU9
 #: src/modules/settings/billing/hooks/useBillingPlanActions.ts
@@ -35227,32 +35227,32 @@ msgstr "Upgraden naar {planLabel}?"
 #. js-lingui-id: UcSPfo
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
 msgid "Upgrade to {relatedRecordsPlanLabel} to set related records."
-msgstr ""
+msgstr "Upgrade naar {relatedRecordsPlanLabel} om gerelateerde records in te stellen."
 
 #. js-lingui-id: h9BPJk
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideNewRuleButton.tsx
 msgid "Upgrade to {rowLevelPermissionsPlanLabel} to add record-level permissions"
-msgstr ""
+msgstr "Upgrade naar {rowLevelPermissionsPlanLabel} om machtigingen op recordniveau toe te voegen"
 
 #. js-lingui-id: i9jLfj
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
 msgid "Upgrade to {rowLevelPermissionsPlanLabel} to set record-level conditions."
-msgstr ""
+msgstr "Upgrade naar {rowLevelPermissionsPlanLabel} om voorwaarden op recordniveau in te stellen."
 
 #. js-lingui-id: +X4C45
 #: src/modules/settings/security/components/SettingsSecuritySettings.tsx
 msgid "Upgrade to {ssoPlanLabel} to configure SSO."
-msgstr ""
+msgstr "Upgrade naar {ssoPlanLabel} om SSO te configureren."
 
 #. js-lingui-id: kYa8iP
 #: src/modules/settings/billing/components/SettingsBillingLimitSpenderSelect.tsx
 msgid "Upgrade to {usageLimitPlanLabel}"
-msgstr ""
+msgstr "Upgraden naar {usageLimitPlanLabel}"
 
 #. js-lingui-id: P/r+sF
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
 msgid "Upgrade to {validationRulesPlanLabel} to set validation rules."
-msgstr ""
+msgstr "Upgrade naar {validationRulesPlanLabel} om validatieregels in te stellen."
 
 #. js-lingui-id: mjRbV9
 #: src/modules/settings/billing/hooks/useBillingPlanActions.ts
