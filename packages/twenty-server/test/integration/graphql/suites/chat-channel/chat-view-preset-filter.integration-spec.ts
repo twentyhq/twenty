@@ -14,6 +14,7 @@ import {
 import { assertGraphQLSuccessfulResponse } from 'test/integration/graphql/utils/graphql-test-assertions.util';
 import { findManyOperationFactory } from 'test/integration/graphql/utils/find-many-operation-factory.util';
 import { makeGraphqlApiRequest } from 'test/integration/graphql/utils/make-graphql-api-request.util';
+import { ASSIGN_INBOX_THREADS_BY_FILTER } from 'test/integration/graphql/suites/chat-thread-participant/utils/assign-inbox-threads-by-filter-mutation.constant';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { type InboxThreadService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread.service';
@@ -153,6 +154,43 @@ describe('Chat view preset filters through the record API', () => {
 
     return { channelId, threadIds };
   };
+
+  it('unassigns every thread matching the filter across batches, as matches leave the filter', async () => {
+    const batchSize = 30;
+    const { channelId, threadIds } = await createThreadsInStates(
+      Array.from({ length: batchSize + 2 }, () => []),
+    );
+    const [excludedId, ...selectedIds] = threadIds;
+
+    const response = await makeMetadataApiRequest({
+      query: ASSIGN_INBOX_THREADS_BY_FILTER,
+      variables: {
+        assigneeWorkspaceMemberId: null,
+        filter: {
+          and: [
+            { channelId: { eq: channelId } },
+            { assigneeId: { eq: JANE } },
+            { not: { id: { in: [excludedId] } } },
+          ],
+        },
+      },
+    });
+
+    assertGraphQLSuccessfulResponse(response);
+    expect(response.body.data.skippedCount).toBe(0);
+    expect(
+      await findThreadIds({
+        channelId: { eq: channelId },
+        assigneeId: { is: 'NULL' },
+      }),
+    ).toEqual(selectedIds.sort());
+    expect(
+      await findThreadIds({
+        channelId: { eq: channelId },
+        assigneeId: { eq: JANE },
+      }),
+    ).toEqual([excludedId]);
+  });
 
   it('lists the same chats as the inbox tabs for each personal preset', async () => {
     const { threadIds } = await createThreadsInStates(PERSONAL_THREAD_STATES);
