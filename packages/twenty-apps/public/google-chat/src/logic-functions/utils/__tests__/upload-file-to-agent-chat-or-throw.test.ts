@@ -1,10 +1,11 @@
+import { MetadataApiClient } from 'twenty-client-sdk/metadata';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { stubGoogleChatApi } from 'src/__tests__/utils/stub-google-chat-api';
 import { uploadFileToAgentChatOrThrow } from 'src/logic-functions/utils/upload-file-to-agent-chat-or-throw';
 
-const buildMetadataClient = () => {
-  const mutation = vi.fn(async (selection: object) =>
+const mutation = vi.hoisted(() =>
+  vi.fn(async (selection: object) =>
     'createFileUpload' in selection
       ? {
           createFileUpload: {
@@ -14,14 +15,18 @@ const buildMetadataClient = () => {
           },
         }
       : { completeFileUpload: { id: 'file-1' } },
-  );
+  ),
+);
 
-  return { mutation };
-};
+vi.mock('twenty-client-sdk/metadata', () => ({
+  MetadataApiClient: class {
+    mutation = mutation;
+  },
+}));
 
-const upload = (metadataClient: ReturnType<typeof buildMetadataClient>) =>
+const upload = () =>
   uploadFileToAgentChatOrThrow({
-    metadataClient,
+    metadataClient: new MetadataApiClient(),
     fileName: 'quote.pdf',
     bytes: new Uint8Array([1, 2, 3]),
     timeoutMs: 1000,
@@ -30,14 +35,14 @@ const upload = (metadataClient: ReturnType<typeof buildMetadataClient>) =>
 describe('uploading a file for the agent', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
+    mutation.mockClear();
   });
 
   it('declares the file, sends its bytes and returns the id of the stored file', async () => {
     const apiCalls = stubGoogleChatApi();
-    const metadataClient = buildMetadataClient();
 
-    expect(await upload(metadataClient)).toBe('file-1');
-    expect(metadataClient.mutation).toHaveBeenNthCalledWith(
+    expect(await upload()).toBe('file-1');
+    expect(mutation).toHaveBeenNthCalledWith(
       1,
       expect.objectContaining({
         createFileUpload: expect.objectContaining({
@@ -52,11 +57,8 @@ describe('uploading a file for the agent', () => {
 
   it('fails without completing the upload when the storage refuses the bytes', async () => {
     stubGoogleChatApi({ fileUploadStatus: 403 });
-    const metadataClient = buildMetadataClient();
 
-    await expect(upload(metadataClient)).rejects.toThrow(
-      'upload failed with status 403',
-    );
-    expect(metadataClient.mutation).toHaveBeenCalledTimes(1);
+    await expect(upload()).rejects.toThrow('upload failed with status 403');
+    expect(mutation).toHaveBeenCalledTimes(1);
   });
 });
