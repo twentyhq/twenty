@@ -9,6 +9,8 @@ import { usePerformViewApiPersist } from '@/views/hooks/internal/usePerformViewA
 import { useChangeView } from '@/views/hooks/useChangeView';
 import { useGetCurrentViewOnly } from '@/views/hooks/useGetCurrentViewOnly';
 import { viewsFromObjectMetadataItemFamilySelector } from '@/views/states/selectors/viewsFromObjectMetadataItemFamilySelector';
+import { useDeleteViewInDraft } from '@/views/view-draft/hooks/useDeleteViewInDraft';
+import { useIsViewEditedInLayoutCustomization } from '@/views/view-draft/hooks/useIsViewEditedInLayoutCustomization';
 import { useCloseAndResetViewPicker } from '@/views/view-picker/hooks/useCloseAndResetViewPicker';
 import { viewPickerIsDirtyComponentState } from '@/views/view-picker/states/viewPickerIsDirtyComponentState';
 import { viewPickerIsPersistingComponentState } from '@/views/view-picker/states/viewPickerIsPersistingComponentState';
@@ -49,6 +51,10 @@ export const useDestroyViewFromCurrentState = (viewBarInstanceId?: string) => {
   const { removeNavigationMenuItemsByViewIds } =
     useOptimisticRemoveNavigationMenuItemsByViewId();
 
+  const { isViewEditedInLayoutCustomization } =
+    useIsViewEditedInLayoutCustomization();
+  const { deleteViewInDraft } = useDeleteViewInDraft();
+
   const store = useStore();
 
   const destroyViewFromCurrentState = useCallback(async () => {
@@ -74,12 +80,20 @@ export const useDestroyViewFromCurrentState = (viewBarInstanceId?: string) => {
       changeView(remainingViews[0].id);
     }
 
+    if (isViewEditedInLayoutCustomization(viewPickerReferenceViewId)) {
+      deleteViewInDraft(viewPickerReferenceViewId);
+
+      return;
+    }
+
     await performViewApiDestroy({ id: viewPickerReferenceViewId });
     removeNavigationMenuItemsByViewIds([viewPickerReferenceViewId]);
   }, [
     currentView,
     closeAndResetViewPicker,
     changeView,
+    deleteViewInDraft,
+    isViewEditedInLayoutCustomization,
     performViewApiDestroy,
     removeNavigationMenuItemsByViewIds,
     store,

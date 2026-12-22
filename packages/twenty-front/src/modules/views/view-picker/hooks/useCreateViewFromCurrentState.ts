@@ -1,6 +1,9 @@
+import { useRecordIndexContextOrThrow } from '@/object-record/record-index/contexts/RecordIndexContext';
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
 import { useChangeView } from '@/views/hooks/useChangeView';
 import { useCreateViewFromCurrentView } from '@/views/hooks/useCreateViewFromCurrentView';
+import { useIsAllViewsEnabled } from '@/views/hooks/useIsAllViewsEnabled';
+import { viewsFromObjectMetadataItemFamilySelector } from '@/views/states/selectors/viewsFromObjectMetadataItemFamilySelector';
 import { ViewType } from '@/views/types/ViewType';
 import { useCloseAndResetViewPicker } from '@/views/view-picker/hooks/useCloseAndResetViewPicker';
 import { viewPickerCalendarFieldMetadataIdComponentState } from '@/views/view-picker/states/viewPickerCalendarFieldMetadataIdComponentState';
@@ -12,6 +15,7 @@ import { viewPickerModeComponentState } from '@/views/view-picker/states/viewPic
 import { viewPickerSelectedIconComponentState } from '@/views/view-picker/states/viewPickerSelectedIconComponentState';
 import { viewPickerTypeComponentState } from '@/views/view-picker/states/viewPickerTypeComponentState';
 import { viewPickerIsPrivateComponentState } from '@/views/view-picker/states/viewPickerIsPrivateComponentState';
+import { getNextViewPosition } from '@/views/view-settings/utils/getNextViewPosition';
 import { useStore } from 'jotai';
 import { useCallback } from 'react';
 import { isDefined } from 'twenty-shared/utils';
@@ -57,6 +61,10 @@ export const useCreateViewFromCurrentState = () => {
 
   const { createViewFromCurrentView } = useCreateViewFromCurrentView();
   const { changeView } = useChangeView();
+  const { objectMetadataItem } = useRecordIndexContextOrThrow();
+  const isAllViewsEnabled = useIsAllViewsEnabled(
+    objectMetadataItem.nameSingular,
+  );
 
   const store = useStore();
 
@@ -90,6 +98,15 @@ export const useCreateViewFromCurrentState = () => {
         calendarFieldMetadataId,
         calendarEndFieldMetadataId: null,
         isPrivate,
+        position: isAllViewsEnabled
+          ? getNextViewPosition(
+              store.get(
+                viewsFromObjectMetadataItemFamilySelector.selectorFamily({
+                  objectMetadataItemId: objectMetadataItem.id,
+                }),
+              ),
+            )
+          : undefined,
       },
       shouldCopyFiltersAndSortsAndAggregate,
     );
@@ -103,6 +120,8 @@ export const useCreateViewFromCurrentState = () => {
     closeAndResetViewPicker,
     createViewFromCurrentView,
     changeView,
+    isAllViewsEnabled,
+    objectMetadataItem.id,
     viewPickerInputNameCallbackState,
     viewPickerIsDirtyCallbackState,
     viewPickerIsPersistingCallbackState,
