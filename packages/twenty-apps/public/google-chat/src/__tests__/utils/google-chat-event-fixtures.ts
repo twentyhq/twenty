@@ -24,6 +24,11 @@ const ROOM_SPACE = {
   customer: 'customers/C010bst6t',
 };
 
+const APP_MENTION = {
+  type: 'USER_MENTION',
+  userMention: { user: { type: 'BOT' } },
+};
+
 // Shaped like the events Google sent to a test app on 2026-12-11
 export const buildDirectMessageEvent = ({
   text,
@@ -59,8 +64,35 @@ export const buildMentionEvent = (question: string): GoogleChatEvent => ({
         name: 'spaces/AAQA7xHX9I8/messages/lmOxKRGgo3c.lmOxKRGgo3c',
         text: `@Twenty ${question}`,
         argumentText: ` ${question}`,
+        annotations: [APP_MENTION],
         thread: { name: 'spaces/AAQA7xHX9I8/threads/lmOxKRGgo3c' },
         space: ROOM_SPACE,
+      },
+    },
+  },
+});
+
+export const buildLinkPreviewEvent = ({
+  url,
+  user,
+  mentionsApp = false,
+}: {
+  url: string;
+  user?: Partial<typeof SENDER>;
+  mentionsApp?: boolean;
+}): GoogleChatEvent => ({
+  chat: {
+    user: { ...SENDER, ...user },
+    messagePayload: {
+      space: ROOM_SPACE,
+      message: {
+        name: 'spaces/AAQA7xHX9I8/messages/pQ3nWk8sT1c.pQ3nWk8sT1c',
+        text: `Have a look at ${url}`,
+        argumentText: `Have a look at ${url}`,
+        thread: { name: 'spaces/AAQA7xHX9I8/threads/pQ3nWk8sT1c' },
+        space: ROOM_SPACE,
+        matchedUrl: { url },
+        annotations: mentionsApp ? [APP_MENTION] : undefined,
       },
     },
   },

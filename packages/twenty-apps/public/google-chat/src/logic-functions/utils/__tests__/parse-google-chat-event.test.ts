@@ -4,6 +4,7 @@ import {
   buildAddedToSpaceEvent,
   buildDirectMessageEvent,
   buildDriveAttachment,
+  buildLinkPreviewEvent,
   buildMentionEvent,
   buildRemovedFromSpaceEvent,
   buildUploadedAttachment,
@@ -42,6 +43,19 @@ describe('parsing a Google Chat event', () => {
         threadName: 'spaces/AAQA7xHX9I8/threads/lmOxKRGgo3c',
       },
     });
+  });
+
+  it('reads a link pasted in a space as a link to preview, unless the app is addressed', () => {
+    const url = 'https://acme.twenty.example/object/person/1';
+
+    expect(parseGoogleChatEvent(buildLinkPreviewEvent({ url }))).toMatchObject({
+      kind: 'MESSAGE',
+      linkPreviewUrl: url,
+      replyTarget: { threadName: 'spaces/AAQA7xHX9I8/threads/pQ3nWk8sT1c' },
+    });
+    expect(
+      parseGoogleChatEvent(buildLinkPreviewEvent({ url, mentionsApp: true })),
+    ).toMatchObject({ kind: 'MESSAGE', linkPreviewUrl: undefined });
   });
 
   it('reads an uploaded file with the name the media API serves it under', () => {
