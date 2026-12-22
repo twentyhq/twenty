@@ -1,14 +1,13 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { useContext } from 'react';
+import { isDefined } from 'twenty-shared/utils';
 import { IconButton } from 'twenty-ui/components/input';
 import { IconMaximize, IconX } from 'twenty-ui/icon';
 import { formatShortcut } from 'twenty-ui/primitives/typography';
 import { themeCssVariables } from 'twenty-ui/theme';
 
-import { OpenInFullPageShortcutEffect } from '@/pane-page/components/OpenInFullPageShortcutEffect';
 import { PaneContext } from '@/pane-page/contexts/PaneContext';
-import { useOpenPaneInFullPage } from '@/pane-page/hooks/useOpenPaneInFullPage';
 
 const StyledButtons = styled.div`
   align-items: center;
@@ -20,9 +19,8 @@ const StyledButtons = styled.div`
 export const SecondPaneHeaderButtons = () => {
   const { t } = useLingui();
   const pane = useContext(PaneContext);
-  const openInFullPage = useOpenPaneInFullPage();
 
-  if (pane?.panePosition !== 'second') {
+  if (!isDefined(pane)) {
     return null;
   }
 
@@ -33,7 +31,6 @@ export const SecondPaneHeaderButtons = () => {
 
   return (
     <StyledButtons>
-      <OpenInFullPageShortcutEffect />
       <IconButton
         size="sm"
         variant="ghost"
@@ -47,7 +44,7 @@ export const SecondPaneHeaderButtons = () => {
         size="sm"
         variant="ghost"
         tooltip={openInFullPageTooltip}
-        onClick={openInFullPage}
+        onClick={pane.openInFullPage}
         aria-label={openInFullPageLabel}
       >
         <IconMaximize />

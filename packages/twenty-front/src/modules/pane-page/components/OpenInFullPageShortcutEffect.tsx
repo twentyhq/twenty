@@ -1,29 +1,29 @@
 import { useStore } from 'jotai';
+import { useContext } from 'react';
+import { isDefined } from 'twenty-shared/utils';
 
-import { useOpenPaneInFullPage } from '@/pane-page/hooks/useOpenPaneInFullPage';
+import { PaneContext } from '@/pane-page/contexts/PaneContext';
 import { isSidePanelOpenedState } from '@/side-panel/states/isSidePanelOpenedState';
 import { useGlobalHotkeys } from '@/ui/utilities/hotkey/hooks/useGlobalHotkeys';
 
 export const OpenInFullPageShortcutEffect = () => {
   const store = useStore();
-  const openInFullPage = useOpenPaneInFullPage();
+  const pane = useContext(PaneContext);
 
   const openInFullPageUnlessSidePanelIsOpened = () => {
-    // An open side panel has its own cmd+enter
-    if (store.get(isSidePanelOpenedState.atom)) {
+    if (!isDefined(pane) || store.get(isSidePanelOpenedState.atom)) {
       return;
     }
 
-    openInFullPage();
+    pane.openInFullPage();
   };
 
   useGlobalHotkeys({
     keys: ['ctrl+Enter,meta+Enter'],
     callback: openInFullPageUnlessSidePanelIsOpened,
     containsModifier: true,
-    dependencies: [openInFullPage, store],
+    dependencies: [pane, store],
     options: {
-      // Fields and composers being edited keep cmd+enter for themselves
       enableOnFormTags: false,
       enableOnContentEditable: false,
     },

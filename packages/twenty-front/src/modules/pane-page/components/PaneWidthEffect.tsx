@@ -1,4 +1,4 @@
-import { type RefObject, useLayoutEffect } from 'react';
+import { useLayoutEffect } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 
 import { paneWidthFamilyState } from '@/pane-page/states/paneWidthFamilyState';
@@ -7,12 +7,12 @@ import { getUiZoom } from '@/ui/theme/utils/getUiZoom';
 import { useSetAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useSetAtomFamilyState';
 
 type PaneWidthEffectProps = {
-  paneRef: RefObject<HTMLDivElement | null>;
+  paneElement: HTMLDivElement | null;
   panePosition: PanePosition;
 };
 
 export const PaneWidthEffect = ({
-  paneRef,
+  paneElement,
   panePosition,
 }: PaneWidthEffectProps) => {
   const setPaneWidth = useSetAtomFamilyState(
@@ -22,8 +22,6 @@ export const PaneWidthEffect = ({
 
   // A layout effect measures before the first paint, so the page never renders for the wrong width
   useLayoutEffect(() => {
-    const paneElement = paneRef.current;
-
     if (!isDefined(paneElement)) {
       return;
     }
@@ -38,7 +36,7 @@ export const PaneWidthEffect = ({
     resizeObserver.observe(paneElement);
 
     return () => resizeObserver.disconnect();
-  }, [paneRef, setPaneWidth]);
+  }, [paneElement, setPaneWidth]);
 
   return null;
 };

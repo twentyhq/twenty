@@ -9,12 +9,10 @@ import { getTabsByDisplayMode } from '@/page-layout/utils/getTabsByDisplayMode';
 import { getTabsRenderableForTargetObject } from '@/page-layout/utils/getTabsRenderableForTargetObject';
 import { getTabsWithVisibleWidgets } from '@/page-layout/utils/getTabsWithVisibleWidgets';
 import { PaneContext } from '@/pane-page/contexts/PaneContext';
-import { isPaneNarrowFamilySelector } from '@/pane-page/states/selectors/isPaneNarrowFamilySelector';
-import { isSplitViewOpenSelector } from '@/pane-page/states/selectors/isSplitViewOpenSelector';
+import { isInNarrowSplitViewPaneFamilySelector } from '@/pane-page/states/selectors/isInNarrowSplitViewPaneFamilySelector';
 import { useLayoutRenderingContext } from '@/ui/layout/contexts/LayoutRenderingContext';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
-import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useContext } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { useIsMobile } from 'twenty-ui/utilities';
@@ -24,10 +22,9 @@ export const usePageLayoutRenderableTabs = () => {
   const { targetRecordIdentifier } = useLayoutRenderingContext();
   const isInSidePanel = useWorkspaceSurface().type === 'side-panel';
   const pane = useContext(PaneContext);
-  const isSplitViewOpen = useAtomStateValue(isSplitViewOpenSelector);
-  const isPaneNarrow = useAtomFamilySelectorValue(
-    isPaneNarrowFamilySelector,
-    pane?.panePosition ?? 'first',
+  const isInNarrowPane = useAtomFamilySelectorValue(
+    isInNarrowSplitViewPaneFamilySelector,
+    pane?.panePosition ?? null,
   );
   const { currentPageLayout } = useCurrentPageLayoutOrThrow();
   const isPageLayoutInEditMode = useIsPageLayoutInEditMode();
@@ -68,7 +65,7 @@ export const usePageLayoutRenderableTabs = () => {
     pageLayoutType: currentPageLayout.type,
     isMobile,
     isInSidePanel,
-    isInNarrowPane: isDefined(pane) && isSplitViewOpen && isPaneNarrow,
+    isInNarrowPane,
     isFirstTabPinned: getIsFirstTabPinned(currentPageLayout),
   });
 

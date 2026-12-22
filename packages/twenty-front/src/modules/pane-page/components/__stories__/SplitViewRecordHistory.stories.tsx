@@ -280,3 +280,26 @@ export const DirectSplitLink: StoryObj<typeof SplitViewRecordHistory> = {
     ).toBeInTheDocument();
   },
 };
+
+export const OpenSecondPaneInFullPage: StoryObj<typeof SplitViewRecordHistory> =
+  {
+    args: {
+      initialPath: `/object/company/${mockedCompanyRecords[0].id}/split/object/person/jane`,
+    },
+    play: async ({ canvasElement }) => {
+      const canvas = within(canvasElement);
+      await userEvent.click(
+        await canvas.findByRole('button', { name: 'Open in full page' }),
+      );
+      await waitFor(() =>
+        expect(
+          canvas.queryByRole('link', { name: 'Jane Doe' }),
+        ).not.toBeInTheDocument(),
+      );
+      await expect(
+        await canvas.findByRole('link', { name: 'Deal' }),
+      ).toBeInTheDocument();
+      await userEvent.click(canvas.getByRole('button', { name: 'Back' }));
+      await canvas.findByRole('button', { name: 'Close split view' });
+    },
+  };

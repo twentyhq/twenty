@@ -61,8 +61,7 @@ const StyledSidePanelWrapper = styled.div<{
     }
   }
 
-  &[data-slide='in'],
-  &[data-slide='out'] {
+  &[data-slide] {
     inset-inline-start: 0;
     position: relative;
   }

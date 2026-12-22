@@ -1,27 +1,32 @@
 import { type CSSProperties } from 'react';
+import { isDefined } from 'twenty-shared/utils';
 
 import { type PanePosition } from '@/pane-page/types/PanePosition';
+import { type SplitViewSlidingPane } from '@/pane-page/types/SplitViewSlidingPane';
 
 export const getSlidingPanesStyle = ({
-  slidingPanePosition,
-  slidingPaneWidth,
-  isSlidingPaneOut,
+  splitViewSlidingPane,
+  pushedOutPanePosition,
 }: {
-  slidingPanePosition: PanePosition;
-  slidingPaneWidth: number;
-  isSlidingPaneOut: boolean;
-}): CSSProperties => {
-  const offset = isSlidingPaneOut ? -slidingPaneWidth : 0;
+  splitViewSlidingPane: SplitViewSlidingPane | null;
+  pushedOutPanePosition: PanePosition | null;
+}): CSSProperties | undefined => {
+  if (!isDefined(splitViewSlidingPane)) {
+    return undefined;
+  }
 
-  if (slidingPanePosition === 'first') {
+  const { position, width } = splitViewSlidingPane;
+  const offset = pushedOutPanePosition === position ? -width : 0;
+
+  if (position === 'first') {
     return {
-      gridTemplateColumns: `${slidingPaneWidth}px minmax(0, 1fr)`,
+      gridTemplateColumns: `${width}px minmax(0, 1fr)`,
       marginInlineStart: offset,
     };
   }
 
   return {
-    gridTemplateColumns: `minmax(0, 1fr) ${slidingPaneWidth}px`,
+    gridTemplateColumns: `minmax(0, 1fr) ${width}px`,
     marginInlineEnd: offset,
   };
 };

@@ -21,6 +21,7 @@ const FIRST_PANE: PaneContextValue = {
   openInSecondPane: jest.fn(),
   openInSamePane: jest.fn(),
   openOutsideSplitView: jest.fn(),
+  openInFullPage: jest.fn(),
   closeSecondPane: jest.fn(),
 };
 

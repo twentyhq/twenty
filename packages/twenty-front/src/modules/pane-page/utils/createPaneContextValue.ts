@@ -1,5 +1,5 @@
 import { type useStore } from 'jotai';
-import { type Path, resolvePath } from 'react-router-dom';
+import { createPath, type Path, resolvePath } from 'react-router-dom';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type AppNavigator } from '@/app/contexts/AppNavigatorContext';
@@ -82,6 +82,13 @@ export const createPaneContextValue = ({
       }),
     openOutsideSplitView: (to) => {
       parentAppNavigator.push(to);
+    },
+    openInFullPage: () => {
+      const paneLocation = getLocationOfPane(panePosition);
+
+      if (isDefined(paneLocation)) {
+        parentAppNavigator.push(createPath(paneLocation));
+      }
     },
     closeSecondPane: () => {
       const firstPaneLocation = getLocationOfPane('first');

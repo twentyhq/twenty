@@ -7,11 +7,11 @@ import { themeCssVariables } from 'twenty-ui/theme';
 
 import { SPLIT_VIEW_PANE_WIDTH_CONSTRAINTS } from '@/pane-page/constants/SplitViewPaneWidthConstraints';
 import { SplitViewSlidingPaneEffect } from '@/pane-page/components/SplitViewSlidingPaneEffect';
+import { focusedPanePositionState } from '@/pane-page/states/focusedPanePositionState';
 import { splitViewFirstPaneWidthFamilyState } from '@/pane-page/states/splitViewFirstPaneWidthFamilyState';
 import { splitViewSlidingPaneState } from '@/pane-page/states/splitViewSlidingPaneState';
-import { type PanePosition } from '@/pane-page/types/PanePosition';
+import { getPushedOutPanePosition } from '@/pane-page/utils/getPushedOutPanePosition';
 import { getSlidingPanesStyle } from '@/pane-page/utils/getSlidingPanesStyle';
-import { isSidePanelClosingState } from '@/side-panel/states/isSidePanelClosingState';
 import { isSidePanelOpenedState } from '@/side-panel/states/isSidePanelOpenedState';
 import { isResizablePanelDraggingState } from '@/ui/layout/resizable-panel/states/isResizablePanelDraggingState';
 import { getUiZoom } from '@/ui/theme/utils/getUiZoom';
@@ -34,7 +34,7 @@ const StyledPanes = styled.div<{ firstPaneWidth: string; isSplit: boolean }>`
   min-height: 0;
   min-width: 0;
 
-  &[data-side-panel-moving='true'] {
+  &[data-sliding='true'] {
     transition: margin calc(${themeCssVariables.animation.duration.normal} * 1s);
   }
 
@@ -81,14 +81,12 @@ const StyledGrip = styled.div`
 
 type PanesLayoutProps = {
   splitViewOriginListObjectNamePlural?: string;
-  pushedOutPanePosition?: PanePosition | null;
   firstPane: ReactElement;
   secondPane: ReactElement | null;
 };
 
 export const PanesLayout = ({
   splitViewOriginListObjectNamePlural,
-  pushedOutPanePosition = null,
   firstPane,
   secondPane,
 }: PanesLayoutProps) => {
@@ -105,7 +103,7 @@ export const PanesLayout = ({
     isResizablePanelDraggingState,
   );
   const isSidePanelOpened = useAtomStateValue(isSidePanelOpenedState);
-  const isSidePanelClosing = useAtomStateValue(isSidePanelClosingState);
+  const focusedPanePosition = useAtomStateValue(focusedPanePositionState);
   const splitViewSlidingPane = useAtomStateValue(splitViewSlidingPaneState);
 
   const handlePanesDimensionChange = useCallback(
@@ -152,28 +150,22 @@ export const PanesLayout = ({
     : null;
   const width = liveWidth ?? savedWidth ?? defaultWidth;
 
-  const isSidePanelMoving = isSidePanelOpened || isSidePanelClosing;
-  const isSlidingPaneOut =
-    isDefined(splitViewSlidingPane) &&
-    pushedOutPanePosition === splitViewSlidingPane.position;
+  const pushedOutPanePosition = getPushedOutPanePosition({
+    isSplitViewDisplayed: isSplit,
+    isSidePanelOpened,
+    focusedPanePosition,
+  });
 
   return (
     <StyledPanes
       ref={panesRef}
       isSplit={isSplit}
       firstPaneWidth={isDefined(width) ? `${width}px` : '50%'}
-      data-side-panel-moving={
-        isSidePanelMoving && isDefined(splitViewSlidingPane)
-      }
-      style={
-        isDefined(splitViewSlidingPane)
-          ? getSlidingPanesStyle({
-              slidingPanePosition: splitViewSlidingPane.position,
-              slidingPaneWidth: splitViewSlidingPane.width,
-              isSlidingPaneOut,
-            })
-          : undefined
-      }
+      data-sliding={isDefined(splitViewSlidingPane)}
+      style={getSlidingPanesStyle({
+        splitViewSlidingPane,
+        pushedOutPanePosition,
+      })}
     >
       <SplitViewSlidingPaneEffect
         pushedOutPanePosition={pushedOutPanePosition}
