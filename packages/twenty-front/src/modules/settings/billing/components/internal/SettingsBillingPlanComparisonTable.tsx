@@ -32,7 +32,6 @@ type SettingsBillingPlanComparisonTableProps = {
 
 const STICKY_HEADER_TOP_OFFSET = themeCssVariables.spacing[6];
 
-// Four plan columns only fit the page width with tighter cells
 const COMPACT_LAYOUT_MIN_PLAN_COUNT = 4;
 
 const isCompactLayout = (planCount: number) =>
