@@ -1,6 +1,5 @@
 import { Field, ObjectType, registerEnumType } from '@nestjs/graphql';
 
-import { type Application } from 'cloudflare/resources/zero-trust/access/applications/applications';
 import GraphQLJSON from 'graphql-type-json';
 import {
   DEFAULT_AI_AGENT_MODEL_TIER,
@@ -493,5 +492,5 @@ export class WorkspaceEntity {
   @OneToMany(() => ApplicationEntity, (application) => application.workspace, {
     onDelete: 'CASCADE',
   })
-  applications: Relation<Application[]>;
+  applications: Relation<ApplicationEntity[]>;
 }
