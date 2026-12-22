@@ -9472,6 +9472,12 @@ msgstr "같은 범용 식별자를 가진 로직 함수가 이미 존재합니�
 msgid "Look at the data I imported and suggest the objects, fields and views I need to run my business. Ask me what I want to track before creating anything."
 msgstr "가져온 데이터를 검토하고 비즈니스를 운영하는 데 필요한 객체, 필드 및 보기를 제안해 주세요. 무엇이든 만들기 전에 추적하고 싶은 항목을 물어봐 주세요."
 
+#. js-lingui-id: zCtQ8s
+#: src/engine/metadata-modules/timeline-activity-type/constants/standard-timeline-activity-type-definitions.constant.ts
+msgctxt "timelineActivityType.label"
+msgid "made or received a call"
+msgstr ""
+
 #. js-lingui-id: AgKpIa
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Mailbox connected"

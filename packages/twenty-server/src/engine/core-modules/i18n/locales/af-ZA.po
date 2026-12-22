@@ -9472,6 +9472,12 @@ msgstr "Logika-funksie met dieselfde universele identifiseerder bestaan reeds"
 msgid "Look at the data I imported and suggest the objects, fields and views I need to run my business. Ask me what I want to track before creating anything."
 msgstr "Kyk na die data wat ek ingevoer het en stel die objekte, velde en aansigte voor wat ek nodig het om my besigheid te bestuur. Vra my wat ek wil naspoor voordat jy enigiets skep."
 
+#. js-lingui-id: zCtQ8s
+#: src/engine/metadata-modules/timeline-activity-type/constants/standard-timeline-activity-type-definitions.constant.ts
+msgctxt "timelineActivityType.label"
+msgid "made or received a call"
+msgstr ""
+
 #. js-lingui-id: AgKpIa
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Mailbox connected"
