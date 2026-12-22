@@ -292,13 +292,15 @@ export class WorkspaceSelectQueryBuilder implements WhereExpressionLike {
   getParameters(): Record<string, unknown> {
     const { currentWorkspaceMemberId } = this.context;
 
-    return isUndefined(currentWorkspaceMemberId)
-      ? { ...this.parameters }
-      : {
-          ...this.parameters,
-          [COMPUTED_COLUMN_CURRENT_WORKSPACE_MEMBER_ID_PARAMETER_NAME]:
-            currentWorkspaceMemberId,
-        };
+    if (isUndefined(currentWorkspaceMemberId)) {
+      return { ...this.parameters };
+    }
+
+    return {
+      ...this.parameters,
+      [COMPUTED_COLUMN_CURRENT_WORKSPACE_MEMBER_ID_PARAMETER_NAME]:
+        currentWorkspaceMemberId,
+    };
   }
 
   setFindOptions(findOptions: FindOptionsLike): this {
