@@ -2861,7 +2861,7 @@ msgstr "Dodaj telefon"
 #. js-lingui-id: LrQp6h
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 msgid "Add price"
-msgstr ""
+msgstr "Dodaj cenu"
 
 #. js-lingui-id: Cw27zP
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowEditActionClassify.tsx
@@ -4541,7 +4541,7 @@ msgstr "Dnevnici aplikacije"
 #. js-lingui-id: z7ZvZI
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Application pricing settings"
-msgstr ""
+msgstr "Podešavanja cena aplikacije"
 
 #. js-lingui-id: Ko+Gd2
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationDetail.tsx
@@ -5700,7 +5700,7 @@ msgstr "Naplaćuje se mesečno"
 #. js-lingui-id: LvsN4a
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 msgid "Billed per"
-msgstr ""
+msgstr "Naplaćuje se po"
 
 #. js-lingui-id: R+w/Va
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingContent.tsx
@@ -8371,7 +8371,7 @@ msgstr "Povezano"
 #. js-lingui-id: o+a0y2
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 msgid "Connected account"
-msgstr ""
+msgstr "Povezani nalog"
 
 #. js-lingui-id: YGP/lN
 #: src/modules/settings/profile/connected-apps/components/SettingsProfileConnectedAppsSection.tsx
@@ -13392,7 +13392,7 @@ msgstr "Greška pri deinstaliranju aplikacije."
 #. js-lingui-id: G+FtVP
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 msgid "Error updating prices"
-msgstr ""
+msgstr "Greška prilikom ažuriranja cena"
 
 #. js-lingui-id: fQYyhK
 #: src/pages/settings/applications/tabs/SettingsApplicationRegistrationOAuthTab.tsx
@@ -17617,7 +17617,7 @@ msgstr "Nepravilna 2FA informacija."
 #. js-lingui-id: 5zbbOn
 #: src/modules/settings/applications/validation-schemas/applicationRegistrationPricingFormSchema.ts
 msgid "Invalid amount"
-msgstr ""
+msgstr "Nevažeći iznos"
 
 #. js-lingui-id: 9TgH9p
 #: src/modules/settings/security/components/SettingsSecurityAuthBypassOptionsList.tsx
@@ -18846,7 +18846,7 @@ msgstr "Omogućite kontrolnim tablama filtere koje gledaoci mogu da menjaju. Sva
 #. js-lingui-id: o0fNx6
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let developers set the prices of their applications in the registration settings instead of the manifest."
-msgstr ""
+msgstr "Omogućite programerima da postavljaju cene svojih aplikacija u podešavanjima registracije umesto u manifestu."
 
 #. js-lingui-id: aTNzjg
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectOpenRecordInPicker.tsx
@@ -20639,7 +20639,7 @@ msgstr "Mesečno, dana {startDayOfMonth}"
 #. js-lingui-id: x1QJS3
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 msgid "Monthly prices for new installations. Existing installations keep the price they accepted."
-msgstr ""
+msgstr "Mesečne cene za nove instalacije. Postojeće instalacije zadržavaju cenu koju su prihvatile."
 
 #. js-lingui-id: 2B6Rrd
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringBillingSection.tsx
@@ -24611,7 +24611,7 @@ msgstr "po članu"
 #. js-lingui-id: Ko6I56
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 msgid "Per member"
-msgstr ""
+msgstr "Po članu"
 
 #. js-lingui-id: JxgXH1
 #: src/modules/settings/billing/components/SettingsBillingApplicationsSection.tsx
@@ -25301,7 +25301,7 @@ msgstr "Cena"
 #. js-lingui-id: BxXOEr
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 msgid "Prices updated"
-msgstr ""
+msgstr "Cene su ažurirane"
 
 #. js-lingui-id: aHCEmh
 #: src/pages/settings/admin-panel/SettingsAdminNewAiModel.tsx
@@ -26794,7 +26794,7 @@ msgstr "Ukloni dozvolu"
 #. js-lingui-id: OyIryn
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 msgid "Remove price"
-msgstr ""
+msgstr "Ukloni cenu"
 
 #. js-lingui-id: bKJVLZ
 #: src/pages/settings/admin-panel/SettingsAdminAiProviderDetail.tsx

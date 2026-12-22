@@ -7894,7 +7894,7 @@ msgstr "Geçersiz avatar şekli"
 #. js-lingui-id: vENBws
 #: src/engine/core-modules/billing/billing.exception.ts
 msgid "Invalid billing product metadata."
-msgstr ""
+msgstr "Geçersiz faturalandırma ürünü meta verisi."
 
 #. js-lingui-id: mIrUSZ
 #: src/engine/core-modules/imap-smtp-caldav-connection/services/imap-smtp-caldav-connection.service.ts
@@ -9481,7 +9481,7 @@ msgstr "İçe aktardığım verilere göz atın ve işimi yürütmek için ihtiy
 #: src/engine/metadata-modules/timeline-activity-type/constants/standard-timeline-activity-type-definitions.constant.ts
 msgctxt "timelineActivityType.label"
 msgid "made or received a call"
-msgstr ""
+msgstr "arama yaptı veya aldı"
 
 #. js-lingui-id: AgKpIa
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts

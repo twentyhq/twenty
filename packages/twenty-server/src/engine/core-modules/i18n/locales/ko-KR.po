@@ -7894,7 +7894,7 @@ msgstr "잘못된 아바타 모양"
 #. js-lingui-id: vENBws
 #: src/engine/core-modules/billing/billing.exception.ts
 msgid "Invalid billing product metadata."
-msgstr ""
+msgstr "잘못된 청구 제품 메타데이터입니다."
 
 #. js-lingui-id: mIrUSZ
 #: src/engine/core-modules/imap-smtp-caldav-connection/services/imap-smtp-caldav-connection.service.ts
@@ -9481,7 +9481,7 @@ msgstr "가져온 데이터를 검토하고 비즈니스를 운영하는 데 필
 #: src/engine/metadata-modules/timeline-activity-type/constants/standard-timeline-activity-type-definitions.constant.ts
 msgctxt "timelineActivityType.label"
 msgid "made or received a call"
-msgstr ""
+msgstr "전화를 걸거나 받음"
 
 #. js-lingui-id: AgKpIa
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
