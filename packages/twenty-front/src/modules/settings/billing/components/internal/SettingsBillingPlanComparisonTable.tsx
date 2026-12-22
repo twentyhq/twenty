@@ -35,9 +35,6 @@ const STICKY_HEADER_TOP_OFFSET = themeCssVariables.spacing[6];
 // Four plan columns only fit the page width with tighter cells
 const COMPACT_LAYOUT_MIN_PLAN_COUNT = 4;
 
-// Billing period toggle width plus the compact cell padding on both sides
-const COMPACT_LABEL_COLUMN_MIN_WIDTH = '152px';
-
 const isCompactLayout = (planCount: number) =>
   planCount >= COMPACT_LAYOUT_MIN_PLAN_COUNT;
 
@@ -46,7 +43,7 @@ const getComparisonGridColumns = (columnCount: number) =>
 
 const getComparisonGridColumnsWithLabel = (planCount: number) =>
   isCompactLayout(planCount)
-    ? `minmax(${COMPACT_LABEL_COLUMN_MIN_WIDTH}, 1fr) ${getComparisonGridColumns(planCount)}`
+    ? `minmax(min-content, 1fr) ${getComparisonGridColumns(planCount)}`
     : getComparisonGridColumns(planCount + 1);
 
 const StyledContentContainer = styled.div`
@@ -56,6 +53,9 @@ const StyledContentContainer = styled.div`
 
 const StyledStickyHeaderContainer = styled.div`
   background: ${themeCssVariables.background.primary};
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
   margin-top: calc(${STICKY_HEADER_TOP_OFFSET} * -1);
   padding-top: ${STICKY_HEADER_TOP_OFFSET};
   position: sticky;
@@ -91,20 +91,9 @@ const StyledComparisonTable = styled.div<{ planCount: number }>`
       ? themeCssVariables.spacing[2]
       : themeCssVariables.spacing[4]};
   display: grid;
-  row-gap: ${themeCssVariables.spacing[2]};
-  width: 100%;
-`;
-
-const StyledComparisonHeaderGrid = styled.div<{ planCount: number }>`
-  background: ${themeCssVariables.border.color.medium};
-  border: 1px solid ${themeCssVariables.border.color.medium};
-  border-radius: ${themeCssVariables.border.radius.md};
-  box-sizing: border-box;
-  display: grid;
   grid-template-columns: ${({ planCount }) =>
     getComparisonGridColumnsWithLabel(planCount)};
-  overflow: clip;
-  row-gap: 1px;
+  row-gap: ${themeCssVariables.spacing[2]};
   width: 100%;
 
   @media (max-width: ${MOBILE_VIEWPORT}px) {
@@ -112,16 +101,32 @@ const StyledComparisonHeaderGrid = styled.div<{ planCount: number }>`
   }
 `;
 
+const StyledComparisonHeaderGrid = styled.div`
+  background: ${themeCssVariables.border.color.medium};
+  border: 1px solid ${themeCssVariables.border.color.medium};
+  border-radius: ${themeCssVariables.border.radius.md};
+  box-sizing: border-box;
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  overflow: clip;
+  row-gap: 1px;
+  width: 100%;
+`;
+
 const StyledComparisonBodyGrid = styled.div<{ planCount: number }>`
   display: grid;
-  grid-template-columns: ${({ planCount }) =>
-    getComparisonGridColumnsWithLabel(planCount)};
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
   overflow: clip;
+  overflow-wrap: ${({ planCount }) =>
+    isCompactLayout(planCount) ? 'anywhere' : 'normal'};
   width: 100%;
 
   @media (max-width: ${MOBILE_VIEWPORT}px) {
     grid-template-columns: ${({ planCount }) =>
       getComparisonGridColumns(planCount)};
+    overflow-wrap: normal;
   }
 `;
 
@@ -157,21 +162,16 @@ const StyledPlanTitle = styled.div`
   align-items: center;
   color: ${themeCssVariables.font.color.primary};
   display: flex;
+  flex-wrap: wrap;
   font-size: ${themeCssVariables.font.size.md};
   font-weight: ${themeCssVariables.font.weight.medium};
-  gap: ${themeCssVariables.spacing[2]};
+  gap: ${themeCssVariables.spacing[1]} ${themeCssVariables.spacing[2]};
   line-height: 1.4;
   min-height: 20px;
   width: 100%;
 `;
 
-const StyledWrappingPlanTitle = styled(StyledPlanTitle)`
-  flex-wrap: wrap;
-  row-gap: ${themeCssVariables.spacing[1]};
-`;
-
 const StyledMobilePlanName = styled(StyledPlanTitle)`
-  flex-wrap: wrap;
   gap: ${themeCssVariables.spacing[1]};
   padding: ${themeCssVariables.spacing[2]};
 `;
@@ -217,7 +217,9 @@ const StyledPriceSuffix = styled.span`
   line-height: 1.4;
 `;
 
-const StyledActionSlot = styled.div`
+const StyledActionSlot = styled.div<{ isCompact: boolean }>`
+  max-width: ${({ isCompact }) =>
+    isCompact ? `calc(100% + ${themeCssVariables.spacing[1]})` : 'none'};
   min-width: 0;
 
   @media (max-width: ${MOBILE_VIEWPORT}px) {
@@ -241,9 +243,7 @@ export const SettingsBillingPlanComparisonTable = ({
   const formatAnimatedPrice = (value: number) =>
     formatNumber(Math.max(0, value));
 
-  const PlanTitle = isCompactLayout(comparedPlans.length)
-    ? StyledWrappingPlanTitle
-    : StyledPlanTitle;
+  const isCompact = isCompactLayout(comparedPlans.length);
 
   const getPlanTitle = ({
     isLegacy,
@@ -276,7 +276,7 @@ export const SettingsBillingPlanComparisonTable = ({
     <StyledContentContainer>
       <StyledComparisonTable planCount={comparedPlans.length}>
         <StyledStickyHeaderContainer>
-          <StyledComparisonHeaderGrid planCount={comparedPlans.length}>
+          <StyledComparisonHeaderGrid>
             <StyledHeaderCell>
               <StyledHeaderText>
                 <StyledComparisonTitle>{t`Compare plans`}</StyledComparisonTitle>
@@ -301,7 +301,9 @@ export const SettingsBillingPlanComparisonTable = ({
               return (
                 <StyledHeaderCell key={planKey}>
                   <StyledHeaderText>
-                    <PlanTitle>{getPlanTitle({ isLegacy, planKey })}</PlanTitle>
+                    <StyledPlanTitle>
+                      {getPlanTitle({ isLegacy, planKey })}
+                    </StyledPlanTitle>
                     <StyledPriceLine>
                       <StyledPrice>
                         $
@@ -313,10 +315,12 @@ export const SettingsBillingPlanComparisonTable = ({
                       <StyledPriceSuffix>{t`/user per month`}</StyledPriceSuffix>
                     </StyledPriceLine>
                   </StyledHeaderText>
-                  <StyledActionSlot>
+                  <StyledActionSlot isCompact={isCompact}>
                     <Button
                       startIcon={
-                        isDefined(action.Icon) ? <action.Icon /> : undefined
+                        isDefined(action.Icon) && !isCompact ? (
+                          <action.Icon />
+                        ) : undefined
                       }
                       size="sm"
                       disabled={action.disabled}

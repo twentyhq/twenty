@@ -7,7 +7,6 @@ import {
 } from '@/settings/billing/types/SettingsBillingPlanComparison';
 import { SettingsPageContainer } from '@/settings/components/SettingsPageContainer';
 import { useLingui } from '@lingui/react/macro';
-import { useState } from 'react';
 import { SettingsPath } from 'twenty-shared/types';
 import { getSettingsPath } from 'twenty-shared/utils';
 import { type BillingPlanKey } from '~/generated-metadata/graphql';
@@ -28,14 +27,12 @@ export const SettingsBillingPlansWithoutSubscription = ({
   planPrices,
 }: SettingsBillingPlansWithoutSubscriptionProps) => {
   const { t } = useLingui();
-  const [checkoutPlanKey, setCheckoutPlanKey] = useState<BillingPlanKey | null>(
-    null,
-  );
-  const { handleCheckoutSession, isSubmitting } = useHandleCheckoutSession({
-    recurringInterval: billingInterval,
-    requirePaymentMethod: true,
-    successUrlPath: getSettingsPath(SettingsPath.Billing),
-  });
+  const { handleCheckoutSession, isSubmitting, submittingPlanKey } =
+    useHandleCheckoutSession({
+      recurringInterval: billingInterval,
+      requirePaymentMethod: true,
+      successUrlPath: getSettingsPath(SettingsPath.Billing),
+    });
 
   const comparedPlans: SettingsBillingComparedPlan[] = comparedPlanKeys.map(
     (planKey) => ({
@@ -43,11 +40,8 @@ export const SettingsBillingPlansWithoutSubscription = ({
       action: {
         color: 'accent',
         disabled: isSubmitting,
-        isLoading: isSubmitting && checkoutPlanKey === planKey,
-        onClick: () => {
-          setCheckoutPlanKey(planKey);
-          void handleCheckoutSession(planKey);
-        },
+        isLoading: submittingPlanKey === planKey,
+        onClick: () => handleCheckoutSession(planKey),
         title: t`Choose plan`,
         variant: 'solid',
       },

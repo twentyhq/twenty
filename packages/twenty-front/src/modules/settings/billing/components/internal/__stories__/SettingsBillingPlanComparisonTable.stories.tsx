@@ -1,7 +1,7 @@
 import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { type ComponentProps, useState } from 'react';
 import { expect, fn, userEvent, within } from 'storybook/test';
-import { IconArrowDown, IconArrowUp, IconCheck } from 'twenty-ui/icon';
+import { IconArrowDown, IconArrowUp, IconCheck, IconX } from 'twenty-ui/icon';
 import { ComponentDecorator } from 'twenty-ui/testing';
 
 import { SettingsBillingPlanComparisonTable } from '@/settings/billing/components/internal/SettingsBillingPlanComparisonTable';
@@ -170,33 +170,53 @@ export const ThreePlansOnSale: Story = {
   },
 };
 
+const buildFourColumnPlans = (
+  switchTitle: string,
+): ComponentProps<
+  typeof SettingsBillingPlanComparisonTable
+>['comparedPlans'] => [
+  {
+    action: {
+      disabled: true,
+      Icon: IconCheck,
+      title: 'Current',
+      variant: 'outline',
+    },
+    isLegacy: true,
+    planKey: BillingPlanKey.ENTERPRISE,
+  },
+  {
+    action: { Icon: IconX, title: switchTitle, variant: 'outline' },
+    planKey: BillingPlanKey.PRO,
+  },
+  {
+    action: {
+      color: 'accent',
+      Icon: IconArrowUp,
+      title: 'Upgrade',
+      variant: 'solid',
+    },
+    planKey: BillingPlanKey.PRO_V2,
+  },
+  {
+    action: { title: 'Update payment', variant: 'outline' },
+    planKey: BillingPlanKey.ORGANIZATION_V2,
+  },
+];
+
+const expectToFitInside = async (
+  element: HTMLElement,
+  container: HTMLElement | null | undefined,
+) => {
+  await expect(element.getBoundingClientRect().right).toBeLessThanOrEqual(
+    container?.getBoundingClientRect().right ?? 0,
+  );
+};
+
 export const ThreePlansOnSaleWithLegacyPlan: Story = {
+  parameters: { container: { width: 800 } },
   args: {
-    comparedPlans: [
-      {
-        action: {
-          disabled: true,
-          Icon: IconCheck,
-          title: 'Current',
-          variant: 'outline',
-        },
-        isLegacy: true,
-        planKey: BillingPlanKey.ENTERPRISE,
-      },
-      ...[
-        BillingPlanKey.PRO,
-        BillingPlanKey.PRO_V2,
-        BillingPlanKey.ORGANIZATION_V2,
-      ].map((planKey) => ({
-        action: {
-          color: 'accent' as const,
-          Icon: IconArrowUp,
-          title: 'Upgrade',
-          variant: 'solid' as const,
-        },
-        planKey,
-      })),
-    ],
+    comparedPlans: buildFourColumnPlans('Cancel switch'),
     planPrices: THREE_PLANS_ON_SALE_PRICES,
   },
   play: async ({ canvasElement }) => {
@@ -208,10 +228,37 @@ export const ThreePlansOnSaleWithLegacyPlan: Story = {
       earlyPlanName.clientWidth,
     );
     await expect(canvas.getAllByText('Early')[0]).toBeVisible();
-    await expect(canvas.getByRole('button', { name: 'Current' })).toBeVisible();
-    await expect(
-      canvas.getAllByRole('button', { name: 'Upgrade' }),
-    ).toHaveLength(3);
+
+    for (const title of [
+      'Current',
+      'Cancel switch',
+      'Upgrade',
+      'Update payment',
+    ]) {
+      const button = canvas.getByRole('button', { name: title });
+      const label = within(button).getByText(title);
+
+      await expectToFitInside(button, button.parentElement?.parentElement);
+      await expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth);
+    }
+  },
+};
+
+export const ThreePlansOnSaleWithLongActionLabel: Story = {
+  parameters: { container: { width: 800 } },
+  args: {
+    comparedPlans: buildFourColumnPlans('Cancel the scheduled switch'),
+    planPrices: THREE_PLANS_ON_SALE_PRICES,
+  },
+  play: async ({ canvasElement }) => {
+    const longLabelButton = within(canvasElement).getByRole('button', {
+      name: 'Cancel the scheduled switch',
+    });
+
+    await expectToFitInside(
+      longLabelButton,
+      longLabelButton.parentElement?.parentElement,
+    );
   },
 };
 

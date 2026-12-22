@@ -28,10 +28,11 @@ export const useHandleCheckoutSession = ({
 
   const [checkoutSession] = useMutation(CheckoutSessionDocument);
 
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submittingPlanKey, setSubmittingPlanKey] =
+    useState<BillingPlanKey | null>(null);
 
   const handleCheckoutSession = async (plan: BillingPlanKey) => {
-    setIsSubmitting(true);
+    setSubmittingPlanKey(plan);
     try {
       const { data } = await checkoutSession({
         variables: {
@@ -63,8 +64,13 @@ export const useHandleCheckoutSession = ({
         },
       );
     } finally {
-      setIsSubmitting(false);
+      setSubmittingPlanKey(null);
     }
   };
-  return { isSubmitting, handleCheckoutSession };
+
+  return {
+    handleCheckoutSession,
+    isSubmitting: isDefined(submittingPlanKey),
+    submittingPlanKey,
+  };
 };
