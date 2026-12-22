@@ -76,6 +76,21 @@ export const getRecordImageIdentifier = async ({
 
       return signUrl(fileId, FileFolder.FilesField);
     }
+    case FieldMetadataType.AVATAR: {
+      const avatarFiles =
+        typeof imageValue === 'object' && 'files' in imageValue
+          ? imageValue.files
+          : undefined;
+      const fileId = Array.isArray(avatarFiles)
+        ? avatarFiles[0]?.fileId
+        : undefined;
+
+      if (!isNonEmptyString(fileId) || !isDefined(signUrl)) {
+        return null;
+      }
+
+      return signUrl(fileId, FileFolder.FilesField);
+    }
     case FieldMetadataType.LINKS: {
       if (!allowRequestsToTwentyIcons) {
         return null;

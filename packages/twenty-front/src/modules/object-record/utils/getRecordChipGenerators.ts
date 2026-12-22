@@ -3,6 +3,7 @@ import {
   type IdentifierChipGeneratorPerObject,
 } from '@/object-metadata/contexts/PreComputedChipGeneratorsContext';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
+import { getAvatarGlyph } from '@/object-metadata/utils/getAvatarGlyph';
 import { getAvatarShape } from '@/object-metadata/utils/getAvatarShape';
 import { getAvatarUrl } from '@/object-metadata/utils/getAvatarUrl';
 import { getImageIdentifierFieldMetadataItem } from '@/object-metadata/utils/getImageIdentifierFieldMetadataItem';
@@ -92,6 +93,11 @@ export const getRecordChipGenerators = (
                   imageIdentifierFieldMetadataToUse,
                   allowRequestsToTwentyIcons,
                 ),
+                avatarGlyph: getAvatarGlyph({
+                  record,
+                  imageIdentifierFieldMetadataItem:
+                    imageIdentifierFieldMetadataToUse,
+                }),
                 avatarShape,
                 isLabelIdentifier,
                 objectNameSingular: objectNameSingularToFind,

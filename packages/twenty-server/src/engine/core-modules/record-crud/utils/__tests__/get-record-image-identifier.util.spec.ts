@@ -132,6 +132,45 @@ describe('getRecordImageIdentifier', () => {
     expect(result).toBe(null);
   });
 
+  it('resolves an AVATAR image identifier to a signed url only when it holds an image', async () => {
+    const markField = getFlatFieldMetadataMock({
+      universalIdentifier: 'mark-ui',
+      objectMetadataId: 'project-id',
+      id: 'mark-id',
+      name: 'mark',
+      type: FieldMetadataType.AVATAR,
+    });
+    const project = getFlatObjectMetadataMock({
+      universalIdentifier: 'project-ui',
+      id: 'project-id',
+      nameSingular: 'project',
+      imageIdentifierFieldMetadataId: 'mark-id',
+    });
+    const resolveImageIdentifier = (mark: Record<string, unknown>) =>
+      getRecordImageIdentifier({
+        record: { mark },
+        flatObjectMetadata: project,
+        flatFieldMetadataMaps: buildFieldMaps([markField]),
+        allowRequestsToTwentyIcons: true,
+        signUrl,
+      });
+
+    expect(
+      await resolveImageIdentifier({
+        iconName: null,
+        emoji: null,
+        files: [{ fileId: 'file-1', label: 'logo.png' }],
+      }),
+    ).toBe(`signed:${FileFolder.FilesField}:file-1`);
+    expect(
+      await resolveImageIdentifier({
+        iconName: 'IconRocket',
+        emoji: null,
+        files: [],
+      }),
+    ).toBe(null);
+  });
+
   it('prefers the overrides column over the base image identifier', async () => {
     const baseTextField = getFlatFieldMetadataMock({
       universalIdentifier: 'text-ui',
