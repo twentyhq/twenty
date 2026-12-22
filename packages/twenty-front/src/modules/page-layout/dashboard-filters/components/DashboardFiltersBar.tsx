@@ -7,8 +7,8 @@ import { useCurrentPageLayoutOrThrow } from '@/page-layout/hooks/useCurrentPageL
 import { useIsPageLayoutInEditMode } from '@/page-layout/hooks/useIsPageLayoutInEditMode';
 import { usePageLayoutTabWithVisibleWidgetsOrThrow } from '@/page-layout/hooks/usePageLayoutTabWithVisibleWidgetsOrThrow';
 import { ScrollWrapper } from '@/ui/utilities/scroll/components/ScrollWrapper';
+import { HIDDEN_SCROLLBAR_CSS } from '@/ui/utilities/scroll/styles/HiddenScrollbarCSS';
 import { useLingui } from '@lingui/react/macro';
-import { css } from '@linaria/core';
 import { styled } from '@linaria/react';
 import { isNonEmptyArray } from 'twenty-shared/utils';
 import { themeCssVariables } from 'twenty-ui/theme';
@@ -30,12 +30,8 @@ const StyledChipsContainer = styled.div`
   overflow-x: hidden;
 `;
 
-const hiddenScrollbarStyles = css`
-  scrollbar-width: none;
-
-  &::-webkit-scrollbar {
-    display: none;
-  }
+const StyledChipsScrollWrapper = styled(ScrollWrapper)`
+  ${HIDDEN_SCROLLBAR_CSS}
 `;
 
 const StyledChips = styled.div`
@@ -72,9 +68,8 @@ export const DashboardFiltersBar = ({
       {isNonEmptyArray(boundFilters) && (
         <StyledBar aria-label={t`Dashboard filters`} role="group">
           <StyledChipsContainer>
-            <ScrollWrapper
+            <StyledChipsScrollWrapper
               componentInstanceId={`dashboard-filters-bar-${currentPageLayout.id}`}
-              className={hiddenScrollbarStyles}
               defaultEnableYScroll={false}
             >
               <StyledChips>
@@ -82,7 +77,7 @@ export const DashboardFiltersBar = ({
                   <DashboardFilterChip key={filter.id} filter={filter} />
                 ))}
               </StyledChips>
-            </ScrollWrapper>
+            </StyledChipsScrollWrapper>
           </StyledChipsContainer>
           <DashboardFiltersResetButton
             filterIds={boundFilters.map(({ id }) => id)}

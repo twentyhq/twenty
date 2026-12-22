@@ -1,4 +1,9 @@
-import { type ComponentProps, type ReactNode, type Ref } from 'react';
+import {
+  type ComponentProps,
+  type FocusEventHandler,
+  type ReactNode,
+  type Ref,
+} from 'react';
 import { useFieldMetadataItemByIdOrThrow } from '@/object-metadata/hooks/useFieldMetadataItemByIdOrThrow';
 import { getCompositeSubFieldLabel } from '@/object-record/object-filter-dropdown/utils/getCompositeSubFieldLabel';
 import { isCompositeFieldType } from '@/object-record/object-filter-dropdown/utils/isCompositeFieldType';
@@ -18,6 +23,7 @@ type EditableFilterChipProps = {
   onRemove: () => void;
   onSegmentClick?: ComponentProps<typeof RecordFilterChip>['onSegmentClick'];
   openedSegment?: ComponentProps<typeof RecordFilterChip>['openedSegment'];
+  onBlur?: FocusEventHandler<HTMLDivElement>;
   clickOutsideId?: string;
   ref?: Ref<HTMLDivElement>;
   valueInput?: ReactNode;
@@ -28,6 +34,7 @@ export const EditableFilterChip = ({
   onRemove,
   onSegmentClick,
   openedSegment,
+  onBlur,
   clickOutsideId,
   ref,
   valueInput,
@@ -84,6 +91,7 @@ export const EditableFilterChip = ({
       onRemove={onRemove}
       onSegmentClick={onSegmentClick}
       openedSegment={openedSegment}
+      onBlur={onBlur}
       clickOutsideId={clickOutsideId}
       ref={ref}
       valueInput={valueInput}

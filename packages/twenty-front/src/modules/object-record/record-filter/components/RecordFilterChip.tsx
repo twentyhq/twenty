@@ -1,6 +1,11 @@
 import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
-import { type MouseEvent, type ReactNode, type Ref } from 'react';
+import {
+  type FocusEventHandler,
+  type MouseEvent,
+  type ReactNode,
+  type Ref,
+} from 'react';
 import { RecordFilterOperand } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { FilterChip } from 'twenty-ui/components/input';
@@ -31,6 +36,7 @@ type RecordFilterChipProps = {
   onRemove?: () => void;
   onCustomize?: () => void;
   onReset?: () => void;
+  onBlur?: FocusEventHandler<HTMLDivElement>;
   clickOutsideId?: string;
   ref?: Ref<HTMLDivElement>;
 };
@@ -49,6 +55,7 @@ export const RecordFilterChip = ({
   onRemove,
   onCustomize,
   onReset,
+  onBlur,
   clickOutsideId,
   ref,
 }: RecordFilterChipProps) => {
@@ -80,6 +87,7 @@ export const RecordFilterChip = ({
       ref={ref}
       aria-label={t`${fieldLabel} filter`}
       data-click-outside-id={clickOutsideId}
+      onBlur={onBlur}
     >
       <FilterChip.Property
         aria-haspopup={isFieldEditable ? menuPopupType : undefined}

@@ -16,13 +16,11 @@ import { parseLocalizedNumberInput } from '@/views/editable-chip/utils/parseLoca
 type EditableFilterChipValueInputProps = {
   recordFilter: RecordFilter;
   onFocus?: () => void;
-  onBlur?: () => void;
 };
 
 export const EditableFilterChipValueInput = ({
   recordFilter,
   onFocus,
-  onBlur,
 }: EditableFilterChipValueInputProps) => {
   const { t } = useLingui();
   const { upsertRecordFilter } = useUpsertRecordFilter();
@@ -80,7 +78,6 @@ export const EditableFilterChipValueInput = ({
   const handleBlur = () => {
     setNumberDraft(null);
     releaseKeyboardFocus();
-    onBlur?.();
   };
 
   return (

@@ -1,5 +1,5 @@
 import { type RecordFilter } from '@/object-record/record-filter/types/RecordFilter';
-import { findNonAdvancedRecordFilterForColumn } from '@/object-record/record-table/record-table-header/utils/findNonAdvancedRecordFilterForColumn';
+import { findNonAdvancedRecordFilterForColumn } from '@/object-record/record-filter/utils/findNonAdvancedRecordFilterForColumn';
 import { ViewFilterOperand } from 'twenty-shared/types';
 
 const buildRecordFilter = (

@@ -666,6 +666,29 @@ export const ViewerTypesTextThenResets: Story = {
   },
 };
 
+export const ViewerClearsTextSavedWithoutADefault: Story = {
+  beforeEach: () => {
+    jotaiStore.set(
+      pageLayoutPersistedComponentState.atomFamily({
+        instanceId: PAGE_LAYOUT_ID,
+      }),
+      { ...pageLayout, filters: [{ ...nameFilter, defaultValue: null }] },
+    );
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const input = await canvas.findByRole('textbox', { name: 'Name value' });
+
+    await userEvent.type(input, 'acme');
+    await canvas.findByRole('button', { name: /^Reset .+ filter$/ });
+
+    await userEvent.clear(input);
+    await waitFor(() =>
+      expect(canvas.queryByRole('button', { name: /^Reset/ })).toBeNull(),
+    );
+  },
+};
+
 export const ViewerPicksFalseThenAnyThenResets: Story = {
   beforeEach: () => {
     jotaiStore.set(

@@ -2,6 +2,7 @@ import { DashboardFilterValueChangeContext } from '@/page-layout/dashboard-filte
 import { useDashboardFilterOverridesState } from '@/page-layout/dashboard-filters/hooks/useDashboardFilterOverridesState';
 import { useUpdateDraftDashboardFilter } from '@/page-layout/dashboard-filters/hooks/useUpdateDraftDashboardFilter';
 import { getDashboardFilterOverridesWithValue } from '@/page-layout/dashboard-filters/utils/getDashboardFilterOverridesWithValue';
+import { getDashboardFilterValue } from '@/page-layout/dashboard-filters/utils/getDashboardFilterValue';
 import { useIsPageLayoutInEditMode } from '@/page-layout/hooks/useIsPageLayoutInEditMode';
 import { pageLayoutPersistedComponentState } from '@/page-layout/states/pageLayoutPersistedComponentState';
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
@@ -41,16 +42,18 @@ export const useSetDashboardFilterValue = () => {
         return;
       }
 
-      const savedValue = store
+      const savedFilter = store
         .get(pageLayoutPersistedState)
-        ?.filters?.find(({ id }) => id === filterId)?.defaultValue;
+        ?.filters?.find(({ id }) => id === filterId);
 
       setDashboardFilterOverrides((overrides) =>
         getDashboardFilterOverridesWithValue({
           overrides,
           filterId,
           value,
-          savedValue,
+          savedValue: isDefined(savedFilter)
+            ? getDashboardFilterValue(savedFilter)
+            : undefined,
         }),
       );
     },

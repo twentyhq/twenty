@@ -7,6 +7,7 @@ import { useHandleToggleTrashColumnFilter } from '@/object-record/record-index/h
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { AdvancedFilterDropdownButton } from '@/views/advanced-filter-chip/components/AdvancedFilterDropdownButton';
 import { ViewBarDetailsAddFilterButton } from '@/views/components/ViewBarDetailsAddFilterButton';
+import { getViewBarAddFilterDropdownId } from '@/views/utils/getViewBarAddFilterDropdownId';
 import { EditableSortChip } from '@/views/editable-chip/components/EditableSortChip';
 
 import { currentRecordFiltersComponentState } from '@/object-record/record-filter/states/currentRecordFiltersComponentState';
@@ -24,6 +25,7 @@ import { useCheckIsSoftDeleteFilter } from '@/object-record/record-filter/hooks/
 import { anyFieldFilterValueComponentState } from '@/object-record/record-filter/states/anyFieldFilterValueComponentState';
 import { isDropdownOpenComponentState } from '@/ui/layout/dropdown/states/isDropdownOpenComponentState';
 import { ScrollWrapper } from '@/ui/utilities/scroll/components/ScrollWrapper';
+import { HIDDEN_SCROLLBAR_CSS } from '@/ui/utilities/scroll/styles/HiddenScrollbarCSS';
 import { AnyFieldSearchDropdownButton } from '@/views/components/AnyFieldSearchDropdownButton';
 import { useRecordIndexContextOrThrow } from '@/object-record/record-index/contexts/RecordIndexContext';
 import { getAnyFieldSearchDropdownId } from '@/views/utils/getAnyFieldSearchDropdownId';
@@ -84,11 +86,7 @@ const StyledFilterContainer = styled.div`
 `;
 
 const StyledChipScrollWrapper = styled(ScrollWrapper)`
-  scrollbar-width: none;
-
-  &::-webkit-scrollbar {
-    display: none;
-  }
+  ${HIDDEN_SCROLLBAR_CSS}
 `;
 
 const StyledSeparatorContainer = styled.div`
@@ -209,6 +207,12 @@ export const ViewBarDetails = ({
     getAnyFieldSearchDropdownId(recordIndexId),
   );
 
+  // oxlint-disable-next-line twenty/matching-state-variable
+  const isAddFilterMenuOpen = useAtomComponentStateValue(
+    isDropdownOpenComponentState,
+    getViewBarAddFilterDropdownId(recordIndexId),
+  );
+
   const canResetView =
     (viewFiltersAreDifferentFromRecordFilters ||
       viewSortsAreDifferentFromRecordSorts ||
@@ -226,6 +230,7 @@ export const ViewBarDetails = ({
   const shouldExpandViewBar =
     isDefined(currentViewPresetFilter) ||
     shouldShowAnyFieldSearchChip ||
+    isAddFilterMenuOpen ||
     viewFiltersAreDifferentFromRecordFilters ||
     viewSortsAreDifferentFromRecordSorts ||
     viewFilterGroupsAreDifferentFromRecordFilterGroups ||

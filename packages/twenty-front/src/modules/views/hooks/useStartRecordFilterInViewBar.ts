@@ -5,10 +5,12 @@ import {
 } from 'twenty-shared/utils';
 
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
+import { useCheckIsSoftDeleteFilter } from '@/object-record/record-filter/hooks/useCheckIsSoftDeleteFilter';
 import { useCreateEmptyRecordFilterFromFieldMetadataItem } from '@/object-record/record-filter/hooks/useCreateEmptyRecordFilterFromFieldMetadataItem';
+import { useRemoveRecordFilter } from '@/object-record/record-filter/hooks/useRemoveRecordFilter';
 import { useUpsertRecordFilter } from '@/object-record/record-filter/hooks/useUpsertRecordFilter';
 import { currentRecordFiltersComponentState } from '@/object-record/record-filter/states/currentRecordFiltersComponentState';
-import { findNonAdvancedRecordFilterForColumn } from '@/object-record/record-table/record-table-header/utils/findNonAdvancedRecordFilterForColumn';
+import { findNonAdvancedRecordFilterForColumn } from '@/object-record/record-filter/utils/findNonAdvancedRecordFilterForColumn';
 import { useOpenDropdown } from '@/ui/layout/dropdown/hooks/useOpenDropdown';
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
 import { editableFilterChipOpenedSegmentComponentState } from '@/views/editable-chip/states/editableFilterChipOpenedSegmentComponentState';
@@ -31,6 +33,8 @@ export const useStartRecordFilterInViewBar = () => {
 
   const { openDropdown } = useOpenDropdown();
   const { upsertRecordFilter } = useUpsertRecordFilter();
+  const { removeRecordFilter } = useRemoveRecordFilter();
+  const { isSeeDeletedRecordsFilter } = useCheckIsSoftDeleteFilter();
   const {
     createEmptyRecordFilterFromFieldMetadataItem,
     createEmptyRelationTargetRecordFilter,
@@ -56,22 +60,30 @@ export const useStartRecordFilterInViewBar = () => {
   const startRecordFilterInViewBar = ({
     fieldMetadataItem,
     relationTargetFieldMetadataItem,
-  }: FilteredFieldMetadataItems) => {
+    recordFilterIdToReplace,
+  }: FilteredFieldMetadataItems & { recordFilterIdToReplace?: string }) => {
     const existingRecordFilter = findNonAdvancedRecordFilterForColumn({
-      recordFilters: store.get(currentRecordFiltersCallbackState),
+      recordFilters: store
+        .get(currentRecordFiltersCallbackState)
+        .filter((recordFilter) => !isSeeDeletedRecordsFilter(recordFilter)),
       fieldMetadataItemId: fieldMetadataItem.id,
       relationTargetFieldMetadataId: relationTargetFieldMetadataItem?.id,
     });
 
-    const recordFilter =
-      existingRecordFilter ??
-      createEmptyRecordFilter({
-        fieldMetadataItem,
-        relationTargetFieldMetadataItem,
-      });
+    const newRecordFilter = createEmptyRecordFilter({
+      fieldMetadataItem,
+      relationTargetFieldMetadataItem,
+    });
+
+    const recordFilter = existingRecordFilter ?? {
+      ...newRecordFilter,
+      id: recordFilterIdToReplace ?? newRecordFilter.id,
+    };
 
     if (!isDefined(existingRecordFilter)) {
       upsertRecordFilter(recordFilter);
+    } else if (isDefined(recordFilterIdToReplace)) {
+      removeRecordFilter({ recordFilterId: recordFilterIdToReplace });
     }
 
     setEditableFilterChipDropdownStates(recordFilter);
@@ -85,11 +97,13 @@ export const useStartRecordFilterInViewBar = () => {
       ?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 
     if (isRecordFilterValueTypedInline(recordFilter)) {
-      document
-        .getElementById(
-          getEditableChipValueInputId({ recordFilterId: recordFilter.id }),
-        )
-        ?.focus();
+      if (isDefined(existingRecordFilter)) {
+        document
+          .getElementById(
+            getEditableChipValueInputId({ recordFilterId: recordFilter.id }),
+          )
+          ?.focus();
+      }
       return;
     }
 

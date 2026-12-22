@@ -1,6 +1,12 @@
 import { i18n } from '@lingui/core';
 import { I18nProvider } from '@lingui/react';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { ViewFilterOperand } from 'twenty-shared/types';
@@ -34,11 +40,12 @@ jest.mock(
 
 const opportunity = getMockObjectMetadataItemOrThrow('opportunity');
 
-const filterFields = ['stage', 'amount', 'name', 'closeDate'].map((fieldName) =>
-  getMockFieldMetadataItemOrThrow({
-    objectMetadataItem: opportunity,
-    fieldName,
-  }),
+const filterFields = ['stage', 'amount', 'name', 'closeDate', 'deletedAt'].map(
+  (fieldName) =>
+    getMockFieldMetadataItemOrThrow({
+      objectMetadataItem: opportunity,
+      fieldName,
+    }),
 );
 
 const buildSavedFilter = ({
@@ -76,6 +83,15 @@ const savedFilters = [
     subFieldName: 'currencyCode',
     value: '["EUR"]',
   }),
+  {
+    ...buildSavedFilter({
+      fieldName: 'deletedAt',
+      subFieldName: undefined,
+      value: '',
+    }),
+    id: 'see-deleted-records',
+    operand: ViewFilterOperand.IS_NOT_EMPTY,
+  },
   buildSavedFilter({
     fieldName: 'createdBy',
     subFieldName: 'workspaceMemberId',
@@ -108,7 +124,7 @@ const FilterBar = () => {
           key={savedFilter.id}
           onClick={() => upsertRecordFilter(savedFilter)}
         >
-          {`Load ${savedFilter.subFieldName}`}
+          {`Load ${savedFilter.subFieldName ?? savedFilter.id}`}
         </button>
       ))}
       {currentRecordFilters.map((recordFilter) => (
@@ -278,7 +294,9 @@ describe('EditableFilterDropdownButton', () => {
     await user.clear(screen.getByLabelText('Name value'));
     await user.click(screen.getByText('Table'));
 
-    expect(screen.queryByRole('group', { name: 'Name filter' })).toBeNull();
+    await waitFor(() =>
+      expect(screen.queryByRole('group', { name: 'Name filter' })).toBeNull(),
+    );
   });
 
   it('focuses the existing currency filter instead of adding another one', async () => {
@@ -367,5 +385,71 @@ describe('EditableFilterDropdownButton', () => {
     await user.click(await screen.findByRole('option', { name: 'Is before' }));
 
     expect(await screen.findByText('Calendar')).toBeVisible();
+  });
+
+  it('keeps an empty filter when Shift+Tab moves to its condition', async () => {
+    const user = renderFilterBar();
+
+    await user.click(await screen.findByRole('button', { name: 'Add Name' }));
+    await waitFor(() =>
+      expect(screen.getByLabelText('Name value')).toHaveFocus(),
+    );
+    await user.tab({ shift: true });
+
+    expect(screen.getByRole('button', { name: 'contains' })).toHaveFocus();
+
+    await user.click(screen.getByText('Table'));
+    await user.click(document.body);
+
+    await waitFor(() =>
+      expect(screen.queryByRole('group', { name: 'Name filter' })).toBeNull(),
+    );
+  });
+
+  it('keeps an empty filter when the browser tab loses focus', async () => {
+    const user = renderFilterBar();
+
+    await user.click(await screen.findByRole('button', { name: 'Add Name' }));
+
+    const input = await screen.findByLabelText('Name value');
+    await waitFor(() => expect(input).toHaveFocus());
+    fireEvent.blur(input);
+
+    expect(screen.getByRole('group', { name: 'Name filter' })).toBeVisible();
+  });
+
+  it('keeps an empty filter until the press on Add filter is released', async () => {
+    const user = renderFilterBar();
+
+    await user.click(await screen.findByRole('button', { name: 'Add Name' }));
+    await waitFor(() =>
+      expect(screen.getByLabelText('Name value')).toHaveFocus(),
+    );
+
+    const addFilterButton = screen.getByRole('button', { name: 'Add filter' });
+    await user.pointer({ keys: '[MouseLeft>]', target: addFilterButton });
+
+    expect(screen.getByRole('group', { name: 'Name filter' })).toBeVisible();
+
+    await user.pointer({ keys: '[/MouseLeft]', target: addFilterButton });
+
+    expect(await screen.findByRole('option', { name: 'Stage' })).toBeVisible();
+    await waitFor(() =>
+      expect(screen.queryByRole('group', { name: 'Name filter' })).toBeNull(),
+    );
+  });
+
+  it('adds its own filter on the deletion date while deleted records are shown', async () => {
+    const user = renderFilterBar();
+
+    await user.click(
+      await screen.findByRole('button', { name: 'Load see-deleted-records' }),
+    );
+    await user.click(
+      screen.getByRole('button', { name: /^Add (Deleted at|Deletion date)$/ }),
+    );
+
+    expect(await screen.findByText('Calendar')).toBeVisible();
+    expect(screen.getAllByRole('group', { name: /^Delet/ })).toHaveLength(2);
   });
 });

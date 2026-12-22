@@ -1,10 +1,9 @@
 import { useRecordFilterChipMenus } from '@/object-record/record-filter/hooks/useRecordFilterChipMenus';
 import { getEmptyRecordFilterChipInput } from '@/object-record/record-filter/utils/getEmptyRecordFilterChipInput';
 import { currentRecordFiltersComponentState } from '@/object-record/record-filter/states/currentRecordFiltersComponentState';
-import { findNonAdvancedRecordFilterForColumn } from '@/object-record/record-table/record-table-header/utils/findNonAdvancedRecordFilterForColumn';
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
 import { useStartRecordFilterInViewBar } from '@/views/hooks/useStartRecordFilterInViewBar';
-import { type MouseEvent, useCallback, useState } from 'react';
+import { type FocusEvent, type MouseEvent, useCallback, useState } from 'react';
 import { useLingui } from '@lingui/react/macro';
 import { useStore } from 'jotai';
 import { type RecordFilterOperand } from 'twenty-shared/types';
@@ -17,9 +16,7 @@ import { type DropdownDismissEvent } from 'twenty-ui/components/navigation';
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { objectFilterDropdownSearchInputComponentState } from '@/object-record/object-filter-dropdown/states/objectFilterDropdownSearchInputComponentState';
 import { isFilterOnActorWorkspaceMemberSubField } from '@/object-record/object-filter-dropdown/utils/isFilterOnActorWorkspaceMemberSubField';
-import { useCreateEmptyRecordFilterFromFieldMetadataItem } from '@/object-record/record-filter/hooks/useCreateEmptyRecordFilterFromFieldMetadataItem';
 import { useRemoveRecordFilter } from '@/object-record/record-filter/hooks/useRemoveRecordFilter';
-import { useUpsertRecordFilter } from '@/object-record/record-filter/hooks/useUpsertRecordFilter';
 import { type RecordFilter } from '@/object-record/record-filter/types/RecordFilter';
 import { type RecordFilterChipSegment } from '@/object-record/record-filter/types/RecordFilterChipSegment';
 import { isRecordFilterConsideredEmpty } from '@/object-record/record-filter/utils/isRecordFilterConsideredEmpty';
@@ -27,6 +24,8 @@ import { Dropdown } from '@/ui/layout/dropdown/components/Dropdown';
 import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent';
 import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
 import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/GenericDropdownContentWidth';
+import { useCloseDropdown } from '@/ui/layout/dropdown/hooks/useCloseDropdown';
+import { useRunAfterClick } from '@/ui/utilities/pointer-event/hooks/useRunAfterClick';
 import { useAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentState';
 import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
 import { EditableFilterChip } from '@/views/editable-chip/components/EditableFilterChip';
@@ -97,9 +96,8 @@ export const EditableFilterDropdownButton = ({
   );
 
   const { removeRecordFilter } = useRemoveRecordFilter();
-  const { upsertRecordFilter } = useUpsertRecordFilter();
-  const { createEmptyRecordFilterFromFieldMetadataItem } =
-    useCreateEmptyRecordFilterFromFieldMetadataItem();
+  const { closeDropdown } = useCloseDropdown();
+  const { runAfterClick } = useRunAfterClick();
   const { setEditableFilterChipDropdownStates } =
     useSetEditableFilterChipDropdownStates();
   const { startRecordFilterInViewBar } = useStartRecordFilterInViewBar();
@@ -159,15 +157,28 @@ export const EditableFilterDropdownButton = ({
       .get(currentRecordFiltersCallbackState)
       .find(({ id }) => id === recordFilter.id);
 
-  const removeRecordFilterIfLeftEmpty = () => {
-    const currentRecordFilter = getCurrentRecordFilter();
+  const removeRecordFilterIfLeftEmpty = () =>
+    runAfterClick(() => {
+      const currentRecordFilter = getCurrentRecordFilter();
 
-    if (
-      isDefined(currentRecordFilter) &&
-      !getIsAnyMenuOpen() &&
-      isRecordFilterConsideredEmpty(currentRecordFilter)
-    ) {
-      removeRecordFilter({ recordFilterId: currentRecordFilter.id });
+      if (
+        isDefined(currentRecordFilter) &&
+        !getIsAnyMenuOpen() &&
+        document.activeElement?.id !== valueInputId &&
+        isRecordFilterConsideredEmpty(currentRecordFilter)
+      ) {
+        removeRecordFilter({ recordFilterId: currentRecordFilter.id });
+      }
+    });
+
+  const handleChipBlur = (event: FocusEvent<HTMLDivElement>) => {
+    const isWindowBlur = event.target === document.activeElement;
+    const isFocusStillInChip = event.currentTarget.contains(
+      event.relatedTarget,
+    );
+
+    if (!isWindowBlur && !isFocusStillInChip) {
+      removeRecordFilterIfLeftEmpty();
     }
   };
 
@@ -229,31 +240,11 @@ export const EditableFilterDropdownButton = ({
       return;
     }
 
-    const existingRecordFilterOnField = findNonAdvancedRecordFilterForColumn({
-      recordFilters: store.get(currentRecordFiltersCallbackState),
-      fieldMetadataItemId: fieldMetadataItem.id,
-      relationTargetFieldMetadataId: undefined,
+    startRecordFilterInViewBar({
+      fieldMetadataItem,
+      recordFilterIdToReplace: recordFilter.id,
     });
-
-    if (isDefined(existingRecordFilterOnField)) {
-      closeMenus();
-      removeRecordFilter({ recordFilterId: recordFilter.id });
-      startRecordFilterInViewBar({ fieldMetadataItem });
-      return;
-    }
-
-    const { newRecordFilter } =
-      createEmptyRecordFilterFromFieldMetadataItem(fieldMetadataItem);
-    const recordFilterOnNewField = { ...newRecordFilter, id: recordFilter.id };
-
-    upsertRecordFilter(recordFilterOnNewField);
-    setEditableFilterChipDropdownStates(recordFilterOnNewField);
-
-    if (isRecordFilterValueTypedInline(recordFilterOnNewField)) {
-      closeMenus();
-    } else {
-      openMenu(valueDropdownId);
-    }
+    closeDropdown(pickerDropdownId);
   };
 
   const ChipComponent =
@@ -271,13 +262,13 @@ export const EditableFilterDropdownButton = ({
         onRemove={handleRemove}
         onSegmentClick={handleSegmentClick}
         openedSegment={getOpenedSegment()}
+        onBlur={isValueTypedInline ? handleChipBlur : undefined}
         valueInput={
           isValueTypedInline ? (
             <EditableFilterChipValueInput
               key={recordFilter.fieldMetadataId}
               recordFilter={recordFilter}
               onFocus={closeMenus}
-              onBlur={removeRecordFilterIfLeftEmpty}
             />
           ) : undefined
         }
