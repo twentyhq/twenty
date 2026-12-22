@@ -24,6 +24,7 @@ import { type WorkflowGraph } from '@/workflow/validation/utils/build-workflow-g
 import { extractVariablesFromInput } from '@/workflow/validation/utils/extract-variables-from-input.util';
 import { getVariablePathSuggestions } from '@/workflow/validation/utils/get-variable-path-suggestions.util';
 import { canRunReadVariable } from '@/workflow/workflow-schema/utils/can-run-read-variable';
+import { getSortedSchemaKeys } from '@/workflow/workflow-schema/utils/get-sorted-schema-keys';
 import {
   collectOutputSchemaVariablePaths,
   resolveVariablePathInOutputSchema,
@@ -332,7 +333,7 @@ const validateVariablePathAgainstOutputSchema = ({
     isDefined(outputSchema) &&
     isObject(outputSchema) &&
     !Array.isArray(outputSchema) &&
-    Object.keys(outputSchema).length === 0;
+    getSortedSchemaKeys(outputSchema).length === 0;
 
   if (!isDefined(outputSchema) || isEmptyOutputSchema) {
     return [];

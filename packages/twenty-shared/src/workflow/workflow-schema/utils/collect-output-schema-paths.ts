@@ -4,18 +4,22 @@ import { OUTPUT_SCHEMA_MAX_COLLECTED_PATHS } from '@/workflow/constants/OutputSc
 import { VARIABLE_PATH_MAX_LENGTH } from '@/workflow/constants/VariablePathMaxLength';
 import { type BaseOutputSchemaV2 } from '@/workflow/workflow-schema/types/BaseOutputSchema';
 
-export const collectOutputSchemaPaths = (
-  schema: BaseOutputSchemaV2,
-  prefix = '',
-  paths: string[] = [],
-): string[] => {
+const addOutputSchemaPaths = ({
+  schema,
+  prefix,
+  paths,
+}: {
+  schema: BaseOutputSchemaV2;
+  prefix: string;
+  paths: string[];
+}): void => {
   if (!isObject(schema)) {
-    return paths;
+    return;
   }
 
   for (const [key, field] of Object.entries(schema)) {
     if (paths.length >= OUTPUT_SCHEMA_MAX_COLLECTED_PATHS) {
-      break;
+      return;
     }
 
     const path = `${prefix}${key}`;
@@ -27,9 +31,17 @@ export const collectOutputSchemaPaths = (
     paths.push(path);
 
     if (!field.isLeaf && isObject(field.value)) {
-      collectOutputSchemaPaths(field.value, `${path}.`, paths);
+      addOutputSchemaPaths({ schema: field.value, prefix: `${path}.`, paths });
     }
   }
+};
+
+export const collectOutputSchemaPaths = (
+  schema: BaseOutputSchemaV2,
+): string[] => {
+  const paths: string[] = [];
+
+  addOutputSchemaPaths({ schema, prefix: '', paths });
 
   return paths;
 };

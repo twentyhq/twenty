@@ -1,4 +1,4 @@
-// Levenshtein edit distance, Infinity when the lengths alone put it above maxDistance
+// Levenshtein edit distance
 export const getEditDistance = (
   source: string,
   target: string,
@@ -32,5 +32,7 @@ export const getEditDistance = (
     previousRow = currentRow;
   }
 
-  return previousRow[target.length]!;
+  const distance = previousRow[target.length]!;
+
+  return distance > maxDistance ? Infinity : distance;
 };

@@ -28,10 +28,7 @@ export const findSimilarToolNames = (
       ),
       prefixLength: getCommonPrefixLength(toolName, candidate),
     }))
-    .filter(
-      ({ candidate, distance }) =>
-        distance > 0 && distance <= Math.ceil(candidate.length / 2),
-    )
+    .filter(({ distance }) => distance > 0 && Number.isFinite(distance))
     // Reward a shared operation prefix so the same-operation candidate (the
     // correct plural form) ranks ahead of a closer-but-different operation.
     .sort((left, right) => {

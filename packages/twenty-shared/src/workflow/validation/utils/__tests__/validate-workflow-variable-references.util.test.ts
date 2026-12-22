@@ -660,10 +660,13 @@ describe('validateWorkflowVariableReferences', () => {
   });
 
   describe('large workflows', () => {
-    const selfReferencingWorkflow = (
-      paths: string[],
-      outputSchema: unknown,
-    ): ValidatableWorkflow => ({
+    const selfReferencingWorkflow = ({
+      paths,
+      outputSchema,
+    }: {
+      paths: string[];
+      outputSchema: Record<string, unknown>;
+    }): ValidatableWorkflow => ({
       trigger: { type: 'MANUAL', nextStepIds: ['s1'] },
       steps: [
         {
@@ -679,10 +682,10 @@ describe('validateWorkflowVariableReferences', () => {
 
     it('should flag every broken path but only suggest paths for the first ones', () => {
       const issues = getIssues(
-        selfReferencingWorkflow(
-          Array.from({ length: 150 }, (_, index) => `naem${index % 10}`),
-          OUTPUT_SCHEMA,
-        ),
+        selfReferencingWorkflow({
+          paths: Array.from({ length: 150 }, (_, index) => `naem${index % 10}`),
+          outputSchema: OUTPUT_SCHEMA,
+        }),
       );
 
       expect(issues).toHaveLength(150);
@@ -699,12 +702,12 @@ describe('validateWorkflowVariableReferences', () => {
     it('should check long paths against a large schema quickly', () => {
       const startedAt = performance.now();
       const issues = getIssues(
-        selfReferencingWorkflow(
-          [
+        selfReferencingWorkflow({
+          paths: [
             Array.from({ length: 100_000 }, () => 'a').join('.'),
             'b'.repeat(100_000),
           ],
-          {
+          outputSchema: {
             fields: Object.fromEntries(
               Array.from({ length: 20 }, (_, index) => [
                 `${index}${'c'.repeat(100_000)}`,
@@ -713,13 +716,34 @@ describe('validateWorkflowVariableReferences', () => {
             ),
             _outputSchemaType: 'RECORD',
           },
-        ),
+        }),
       );
 
       expect(issues.map((issue) => issue.code)).toEqual([
         'VARIABLE_PATH_NOT_FOUND',
         'VARIABLE_PATH_NOT_FOUND',
       ]);
+      expect(performance.now() - startedAt).toBeLessThan(5_000);
+    });
+
+    it('should check many variables against a wide schema quickly', () => {
+      const startedAt = performance.now();
+      const issues = getIssues(
+        selfReferencingWorkflow({
+          paths: Array.from({ length: 20_000 }, (_, index) => `group${index}`),
+          outputSchema: {
+            fields: Object.fromEntries(
+              Array.from({ length: 20_000 }, (_, index) => [
+                `group${index}.name`,
+                { isLeaf: true, type: 'TEXT', label: 'Field', value: '' },
+              ]),
+            ),
+            _outputSchemaType: 'RECORD',
+          },
+        }),
+      );
+
+      expect(issues).toEqual([]);
       expect(performance.now() - startedAt).toBeLessThan(5_000);
     });
   });
