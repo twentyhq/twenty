@@ -1,4 +1,4 @@
-import { getOperandSegmentLabel } from '@/object-record/object-filter-dropdown/utils/getOperandSegmentLabel';
+import { getOperandSegmentLabel } from '@/object-record/object-filter-dropdown/utils/getOperandLabel';
 import { useGetRecordFilterDisplayValue } from '@/object-record/record-filter/hooks/useGetRecordFilterDisplayValue';
 import { useOperandTimeZoneAbbreviation } from '@/object-record/record-filter/hooks/useOperandTimeZoneAbbreviation';
 import { type RecordFilter } from '@/object-record/record-filter/types/RecordFilter';
@@ -14,10 +14,10 @@ export const useGetRecordFilterChipLabels = () => {
   }: {
     recordFilter: RecordFilter;
   }) => {
-    const operandLabel = getOperandSegmentLabel({
-      operand: recordFilter.operand,
+    const operandLabel = getOperandSegmentLabel(
+      recordFilter.operand,
       timeZoneAbbreviation,
-    });
+    );
 
     if (
       !isRecordFilterOperandExpectingValue(recordFilter.operand) ||

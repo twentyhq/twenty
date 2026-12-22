@@ -34,19 +34,19 @@ export const useComputeRecordRelationFilterDisplayValue = ({
     objectMetadataItems,
   });
 
-  const targetObjectMetadataItems = useMemo(
-    () =>
-      isFilterOnActorWorkspaceMemberSubField(recordFilter.subFieldName)
-        ? objectMetadataItems.filter(
-            ({ nameSingular }) =>
-              nameSingular === StandardObjectNameSingular.WorkspaceMember,
-          )
-        : getRelationFilterTargetObjectMetadataItems({
-            fieldMetadataItem,
-            objectMetadataItems,
-          }),
-    [fieldMetadataItem, objectMetadataItems, recordFilter.subFieldName],
-  );
+  const targetObjectMetadataItems = useMemo(() => {
+    if (isFilterOnActorWorkspaceMemberSubField(recordFilter.subFieldName)) {
+      return objectMetadataItems.filter(
+        ({ nameSingular }) =>
+          nameSingular === StandardObjectNameSingular.WorkspaceMember,
+      );
+    }
+
+    return getRelationFilterTargetObjectMetadataItems({
+      fieldMetadataItem,
+      objectMetadataItems,
+    });
+  }, [fieldMetadataItem, objectMetadataItems, recordFilter.subFieldName]);
 
   return useComputeRelationFilterDisplayValue({
     targetObjectMetadataItems,

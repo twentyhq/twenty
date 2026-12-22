@@ -1,4 +1,4 @@
-import { getOperandSegmentLabel } from '@/object-record/object-filter-dropdown/utils/getOperandSegmentLabel';
+import { getOperandSegmentLabel } from '@/object-record/object-filter-dropdown/utils/getOperandLabel';
 import { getViewPresetFilterLabel } from '@/views/utils/getViewPresetFilterLabel';
 import { useLingui } from '@lingui/react/macro';
 import { ViewFilterOperand, type ViewPresetFilter } from 'twenty-shared/types';
@@ -27,7 +27,7 @@ export const ViewPresetFilterChip = ({
       {isDefined(labelValue) && (
         <>
           <FilterChip.Operator disabled>
-            {getOperandSegmentLabel({ operand: ViewFilterOperand.IS })}
+            {getOperandSegmentLabel(ViewFilterOperand.IS)}
           </FilterChip.Operator>
           <FilterChip.Value disabled>{t(labelValue)}</FilterChip.Value>
         </>
