@@ -1,24 +1,27 @@
-import { type SettingsBillingComparedPlanKeys } from '@/settings/billing/types/SettingsBillingPlanComparison';
-import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
-import { type BillingPlan } from '~/generated-metadata/graphql';
+import {
+  type BillingPlan,
+  type BillingPlanKey,
+} from '~/generated-metadata/graphql';
+
+const MIN_COMPARED_PLAN_COUNT = 2;
+const MAX_COMPARED_PLAN_COUNT = 3;
 
 export const getComparedBillingPlanKeysOrThrow = (
   plans: Pick<BillingPlan, 'isSellable' | 'planKey'>[],
-): SettingsBillingComparedPlanKeys => {
-  const [firstPlanKey, secondPlanKey, ...otherPlanKeys] = plans
+): BillingPlanKey[] => {
+  const sellablePlanKeys = plans
     .filter((plan) => plan.isSellable)
     .map((plan) => plan.planKey);
 
   if (
-    !isDefined(firstPlanKey) ||
-    !isDefined(secondPlanKey) ||
-    isNonEmptyArray(otherPlanKeys)
+    sellablePlanKeys.length < MIN_COMPARED_PLAN_COUNT ||
+    sellablePlanKeys.length > MAX_COMPARED_PLAN_COUNT
   ) {
     throw new Error(
-      doNotTranslate('The plan comparison expects exactly two plans on sale'),
+      doNotTranslate('The plan comparison expects two or three plans on sale'),
     );
   }
 
-  return [firstPlanKey, secondPlanKey];
+  return sellablePlanKeys;
 };

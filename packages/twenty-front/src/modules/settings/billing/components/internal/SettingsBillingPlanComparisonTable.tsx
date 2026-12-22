@@ -32,8 +32,14 @@ type SettingsBillingPlanComparisonTableProps = {
 
 const STICKY_HEADER_TOP_OFFSET = themeCssVariables.spacing[6];
 
+// With four plans, keeps the label column as wide as with three so the billing period toggle fits
+const LABEL_COLUMN_MIN_WIDTH = '25%';
+
 const getComparisonGridColumns = (columnCount: number) =>
   `repeat(${columnCount}, minmax(0, 1fr))`;
+
+const getComparisonGridColumnsWithLabel = (planCount: number) =>
+  `minmax(${LABEL_COLUMN_MIN_WIDTH}, 1fr) ${getComparisonGridColumns(planCount)}`;
 
 const StyledContentContainer = styled.div`
   max-width: 694px;
@@ -84,7 +90,7 @@ const StyledComparisonHeaderGrid = styled.div<{ planCount: number }>`
   box-sizing: border-box;
   display: grid;
   grid-template-columns: ${({ planCount }) =>
-    getComparisonGridColumns(planCount + 1)};
+    getComparisonGridColumnsWithLabel(planCount)};
   overflow: clip;
   row-gap: 1px;
   width: 100%;
@@ -97,7 +103,7 @@ const StyledComparisonHeaderGrid = styled.div<{ planCount: number }>`
 const StyledComparisonBodyGrid = styled.div<{ planCount: number }>`
   display: grid;
   grid-template-columns: ${({ planCount }) =>
-    getComparisonGridColumns(planCount + 1)};
+    getComparisonGridColumnsWithLabel(planCount)};
   overflow: clip;
   width: 100%;
 

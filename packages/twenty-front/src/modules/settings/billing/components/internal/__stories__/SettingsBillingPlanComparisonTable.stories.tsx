@@ -1,7 +1,7 @@
 import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { type ComponentProps, useState } from 'react';
 import { expect, fn, userEvent, within } from 'storybook/test';
-import { IconArrowUp } from 'twenty-ui/icon';
+import { IconArrowDown, IconArrowUp, IconCheck } from 'twenty-ui/icon';
 import { ComponentDecorator } from 'twenty-ui/testing';
 
 import { SettingsBillingPlanComparisonTable } from '@/settings/billing/components/internal/SettingsBillingPlanComparisonTable';
@@ -121,6 +121,92 @@ export const WithLegacyPlan: Story = {
     await expect(canvas.getByText('Plan essentials')).toBeVisible();
     await expect(canvas.getByText('5 credits/month')).toBeVisible();
     await expect(canvas.getByText('≈ 100 AI tasks/week')).toBeVisible();
+  },
+};
+
+const THREE_PLANS_ON_SALE_PRICES = {
+  ...meta.args.planPrices,
+  [BillingPlanKey.ORGANIZATION_V2]: {
+    [SubscriptionInterval.Year]: 39,
+    [SubscriptionInterval.Month]: 52,
+  },
+};
+
+export const ThreePlansOnSale: Story = {
+  args: {
+    comparedPlans: [
+      {
+        action: { Icon: IconArrowDown, title: 'Switch', variant: 'outline' },
+        planKey: BillingPlanKey.PRO_V2,
+      },
+      {
+        action: {
+          disabled: true,
+          Icon: IconCheck,
+          title: 'Current',
+          variant: 'outline',
+        },
+        planKey: BillingPlanKey.ENTERPRISE,
+      },
+      {
+        action: {
+          color: 'accent',
+          Icon: IconArrowUp,
+          title: 'Upgrade',
+          variant: 'solid',
+        },
+        planKey: BillingPlanKey.ORGANIZATION_V2,
+      },
+    ],
+    planPrices: THREE_PLANS_ON_SALE_PRICES,
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await expect(canvas.getByRole('button', { name: 'Switch' })).toBeVisible();
+    await expect(canvas.getByRole('button', { name: 'Current' })).toBeVisible();
+    await expect(canvas.getByRole('button', { name: 'Upgrade' })).toBeVisible();
+    await expect(canvas.queryByText('Early')).not.toBeInTheDocument();
+  },
+};
+
+export const ThreePlansOnSaleWithLegacyPlan: Story = {
+  args: {
+    comparedPlans: [
+      {
+        action: {
+          disabled: true,
+          Icon: IconCheck,
+          title: 'Current',
+          variant: 'outline',
+        },
+        isLegacy: true,
+        planKey: BillingPlanKey.ENTERPRISE,
+      },
+      ...[
+        BillingPlanKey.PRO,
+        BillingPlanKey.PRO_V2,
+        BillingPlanKey.ORGANIZATION_V2,
+      ].map((planKey) => ({
+        action: {
+          color: 'accent' as const,
+          Icon: IconArrowUp,
+          title: 'Upgrade',
+          variant: 'solid' as const,
+        },
+        planKey,
+      })),
+    ],
+    planPrices: THREE_PLANS_ON_SALE_PRICES,
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await expect(canvas.getAllByText('Early')[0]).toBeVisible();
+    await expect(canvas.getByRole('button', { name: 'Current' })).toBeVisible();
+    await expect(
+      canvas.getAllByRole('button', { name: 'Upgrade' }),
+    ).toHaveLength(3);
   },
 };
 
