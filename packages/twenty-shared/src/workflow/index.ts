@@ -12,10 +12,8 @@ export { CODE_STEP_SOURCE_MAX_LENGTH } from './constants/CodeStepSourceMaxLength
 export { CONTENT_TYPE_VALUES_HTTP_REQUEST } from './constants/ContentTypeValuesHttpRequest';
 export { OBJECTS_BLOCKED_FROM_AUTOMATION } from './constants/ObjectsBlockedFromAutomation';
 export { OBJECTS_SYNCED_FROM_CONNECTED_ACCOUNTS } from './constants/ObjectsSyncedFromConnectedAccounts';
-export { OUTPUT_SCHEMA_MAX_COLLECTED_PATHS } from './constants/OutputSchemaMaxCollectedPaths';
 export { STEP_RETRY_DELAYS_MS } from './constants/StepRetryDelaysMs';
 export { TRIGGER_STEP_ID } from './constants/TriggerStepId';
-export { VARIABLE_PATH_MAX_LENGTH } from './constants/VariablePathMaxLength';
 export { WORKFLOW_ACTION_FEATURE_FLAGS } from './constants/WorkflowActionFeatureFlags';
 export { WORKFLOW_AI_AGENT_GENERATE_STEP_DEFAULT_NAME } from './constants/WorkflowAiAgentGenerateStepDefaultName';
 export type { WorkflowAiAgentStepConfigIssueCode } from './constants/WorkflowAiAgentStepConfigIssueMessages';
@@ -207,6 +205,7 @@ export type {
   ValidatableWorkflowTrigger,
   ValidatableWorkflow,
 } from './validation/types/WorkflowValidation';
+export type { WorkflowValidationBlockingLevelFilter } from './validation/types/WorkflowValidationBlockingLevelFilter';
 export type { WorkflowValidationIssueBlockingLevel } from './validation/types/WorkflowValidationIssueBlockingLevel';
 export type { WorkflowGraph } from './validation/utils/build-workflow-graph.util';
 export { buildWorkflowGraph } from './validation/utils/build-workflow-graph.util';
@@ -225,6 +224,8 @@ export { validateWorkflowGraph } from './validation/utils/validate-workflow-grap
 export { validateWorkflowStepParams } from './validation/utils/validate-workflow-step-params.util';
 export { validateWorkflowVariableReferences } from './validation/utils/validate-workflow-variable-references.util';
 export { validateWorkflowStructure } from './validation/validate-workflow-structure.util';
+export { OUTPUT_SCHEMA_MAX_COLLECTED_PATHS } from './workflow-schema/constants/OutputSchemaMaxCollectedPaths';
+export { VARIABLE_PATH_MAX_LENGTH } from './workflow-schema/constants/VariablePathMaxLength';
 export { isBaseOutputSchemaV2 } from './workflow-schema/guards/isBaseOutputSchemaV2';
 export type {
   LeafType,

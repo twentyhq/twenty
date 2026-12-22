@@ -5,17 +5,27 @@ import {
   type WorkflowValidationIssue,
   type WorkflowValidationResult,
 } from '@/workflow/validation/types/WorkflowValidation';
+import { type WorkflowValidationBlockingLevelFilter } from '@/workflow/validation/types/WorkflowValidationBlockingLevelFilter';
 import { buildWorkflowGraph } from '@/workflow/validation/utils/build-workflow-graph.util';
+import { isWorkflowValidationIssueBlockingSave } from '@/workflow/validation/utils/is-workflow-validation-issue-blocking-save.util';
 import { validateWorkflowExecutionPaths } from '@/workflow/validation/utils/validate-workflow-execution-paths.util';
 import { validateWorkflowGraph } from '@/workflow/validation/utils/validate-workflow-graph.util';
 import { validateWorkflowStepParams } from '@/workflow/validation/utils/validate-workflow-step-params.util';
 import { validateWorkflowVariableReferences } from '@/workflow/validation/utils/validate-workflow-variable-references.util';
 
-const buildResult = (
-  issues: WorkflowValidationIssue[],
-): WorkflowValidationResult => {
-  const errors = issues.filter((issue) => issue.severity === 'error');
-  const warnings = issues.filter((issue) => issue.severity === 'warning');
+const buildResult = ({
+  issues,
+  blockingLevel,
+}: {
+  issues: WorkflowValidationIssue[];
+  blockingLevel: WorkflowValidationBlockingLevelFilter;
+}): WorkflowValidationResult => {
+  const keptIssues =
+    blockingLevel === 'SAVE'
+      ? issues.filter(isWorkflowValidationIssueBlockingSave)
+      : issues;
+  const errors = keptIssues.filter((issue) => issue.severity === 'error');
+  const warnings = keptIssues.filter((issue) => issue.severity === 'warning');
 
   return {
     valid: errors.length === 0,
@@ -27,8 +37,8 @@ const buildResult = (
 export const validateWorkflowStructure = (
   workflow: ValidatableWorkflow,
   {
-    shouldValidateVariableReferences = true,
-  }: { shouldValidateVariableReferences?: boolean } = {},
+    blockingLevel = 'ALL',
+  }: { blockingLevel?: WorkflowValidationBlockingLevelFilter } = {},
 ): WorkflowValidationResult => {
   const issues: WorkflowValidationIssue[] = [];
 
@@ -55,7 +65,7 @@ export const validateWorkflowStructure = (
       message: 'The workflow has no steps.',
     });
 
-    return buildResult(issues);
+    return buildResult({ issues, blockingLevel });
   }
 
   const stepsById = new Map<string, ValidatableWorkflowStep>(
@@ -68,15 +78,11 @@ export const validateWorkflowStructure = (
   issues.push(...validateWorkflowExecutionPaths({ workflow, graph }));
   issues.push(...validateWorkflowStepParams(workflow));
 
-  if (shouldValidateVariableReferences) {
+  if (blockingLevel === 'ALL') {
     issues.push(
-      ...validateWorkflowVariableReferences({
-        workflow,
-        graph,
-        stepsById,
-      }),
+      ...validateWorkflowVariableReferences({ workflow, graph, stepsById }),
     );
   }
 
-  return buildResult(issues);
+  return buildResult({ issues, blockingLevel });
 };

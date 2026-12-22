@@ -1,7 +1,7 @@
 import { isObject } from '@sniptt/guards';
 
-import { OUTPUT_SCHEMA_MAX_COLLECTED_PATHS } from '@/workflow/constants/OutputSchemaMaxCollectedPaths';
-import { VARIABLE_PATH_MAX_LENGTH } from '@/workflow/constants/VariablePathMaxLength';
+import { OUTPUT_SCHEMA_MAX_COLLECTED_PATHS } from '@/workflow/workflow-schema/constants/OutputSchemaMaxCollectedPaths';
+import { VARIABLE_PATH_MAX_LENGTH } from '@/workflow/workflow-schema/constants/VariablePathMaxLength';
 import { type BaseOutputSchemaV2 } from '@/workflow/workflow-schema/types/BaseOutputSchema';
 
 const addOutputSchemaPaths = ({

@@ -269,7 +269,7 @@ describe('validateWorkflowStructure', () => {
     });
   });
 
-  it('should leave out only issues that never block a save when variable references are not validated', () => {
+  it('should report every issue that blocks a save, and nothing else, at the save level', () => {
     const workflow = buildManualWorkflow([
       {
         id: FILTER_ID,
@@ -302,32 +302,28 @@ describe('validateWorkflowStructure', () => {
           },
         },
       },
-      buildStep({ id: HTTP_ID, name: 'Next' }),
+      buildStep({ id: HTTP_ID, name: 'Next', nextStepIds: ['missing'] }),
     ]);
-    const { errors, warnings } = validateWorkflowStructure(workflow);
-    const resultWithoutVariables = validateWorkflowStructure(workflow, {
-      shouldValidateVariableReferences: false,
-    });
-    const leftOutIssues = errors.filter(
-      (issue) =>
-        !resultWithoutVariables.errors.some(({ code }) => code === issue.code),
-    );
+    const { errors } = validateWorkflowStructure(workflow);
 
-    expect(leftOutIssues.map((issue) => issue.code).sort()).toEqual([
-      'STEP_FILTER_NOT_A_VARIABLE',
-      'STEP_FILTER_OPERAND_NOT_SUPPORTED',
-      'STEP_FILTER_SUB_FIELD_NOT_IN_VARIABLE',
-      'VARIABLE_INVALID_PATH',
-      'VARIABLE_NOT_UPSTREAM',
-      'VARIABLE_PATH_NOT_FOUND',
-      'VARIABLE_UNKNOWN_STEP',
-    ]);
-    expect(leftOutIssues.filter(isWorkflowValidationIssueBlockingSave)).toEqual(
-      [],
+    expect(errors.map(({ code }) => code)).toEqual(
+      expect.arrayContaining([
+        'DANGLING_REFERENCE',
+        'STEP_FILTER_NOT_A_VARIABLE',
+        'STEP_FILTER_OPERAND_NOT_SUPPORTED',
+        'STEP_FILTER_SUB_FIELD_NOT_IN_VARIABLE',
+        'VARIABLE_INVALID_PATH',
+        'VARIABLE_NOT_UPSTREAM',
+        'VARIABLE_PATH_NOT_FOUND',
+        'VARIABLE_UNKNOWN_STEP',
+      ]),
     );
-    expect(errors).toHaveLength(
-      resultWithoutVariables.errors.length + leftOutIssues.length,
-    );
-    expect(resultWithoutVariables.warnings).toEqual(warnings);
+    expect(
+      validateWorkflowStructure(workflow, { blockingLevel: 'SAVE' }),
+    ).toEqual({
+      valid: false,
+      errors: errors.filter(isWorkflowValidationIssueBlockingSave),
+      warnings: [],
+    });
   });
 });
