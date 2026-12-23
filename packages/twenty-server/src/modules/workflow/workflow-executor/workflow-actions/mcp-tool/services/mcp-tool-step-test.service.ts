@@ -7,6 +7,7 @@ import { type FlatApplication } from 'src/engine/core-modules/application/types/
 import { canCallerReachApplication } from 'src/engine/core-modules/application/utils/can-caller-reach-application.util';
 import { type TestMcpToolStepDTO } from 'src/engine/core-modules/workflow/dtos/test-mcp-tool-step.dto';
 import { type WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
+import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
 import { isDestructiveMcpServerTool } from 'twenty-shared/ai';
 import {
   WorkflowVersionStepException,
@@ -38,7 +39,10 @@ const LOOKUP_FAILURES: Record<
 
 @Injectable()
 export class McpToolStepTestService {
-  constructor(private readonly mcpToolCallService: McpToolCallService) {}
+  constructor(
+    private readonly mcpToolCallService: McpToolCallService,
+    private readonly applicationAccessService: ApplicationAccessService,
+  ) {}
 
   async testTool({
     mcpServerId,
@@ -84,6 +88,21 @@ export class McpToolStepTestService {
         WorkflowVersionStepExceptionCode.INVALID_REQUEST,
         {
           userFriendlyMessage: msg`This MCP server belongs to another application, so this workflow cannot use it.`,
+        },
+      );
+    }
+
+    const unauthorizedApplicationIds =
+      await this.applicationAccessService.findUnauthorizedApplicationIdsForUserWorkspace(
+        { workspaceId, userWorkspaceId },
+      );
+
+    if (unauthorizedApplicationIds.includes(lookup.mcpServer.applicationId)) {
+      throw new WorkflowVersionStepException(
+        `Testing MCP server "${lookup.mcpServer.label}" requires access to its application, which the caller's role does not authorize`,
+        WorkflowVersionStepExceptionCode.APPLICATION_NOT_AUTHORIZED,
+        {
+          userFriendlyMessage: msg`Your role does not give access to the app this MCP server belongs to.`,
         },
       );
     }
