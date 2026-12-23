@@ -7,8 +7,6 @@
 - **Every finished call logged** on the person, their company and their
   opportunities
 - **Recording, transcript and Allo's AI summary** on each recorded call
-- **Your last 30 days of calls**, up to 2,000, imported when you connect,
-  without their audio
 - **New contacts created** when you call a number that isn't in Twenty yet
 - **Your people with a phone number saved in Allo**, with their job title,
   emails and company, so it shows who is calling
