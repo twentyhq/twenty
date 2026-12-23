@@ -22,6 +22,7 @@ describe('toRowLevelPermissionRuleTrees', () => {
       rules: [
         {
           id: RULE_ID,
+          universalIdentifier: RULE_ID,
           objectMetadataId: OBJECT_ID,
           canReadRecords: true,
           canCreateRecords: false,
@@ -33,6 +34,7 @@ describe('toRowLevelPermissionRuleTrees', () => {
       predicateGroups: [
         {
           id: 'root-group-id',
+          universalIdentifier: 'root-group-id',
           roleId: ROLE_ID,
           objectMetadataId: OBJECT_ID,
           rowLevelPermissionRuleId: RULE_ID,
@@ -48,6 +50,7 @@ describe('toRowLevelPermissionRuleTrees', () => {
       predicates: [
         {
           id: 'predicate-id',
+          universalIdentifier: 'predicate-id',
           roleId: ROLE_ID,
           objectMetadataId: OBJECT_ID,
           rowLevelPermissionRuleId: RULE_ID,

@@ -19,6 +19,7 @@ const COMPANY_ID_FIELD = getMockFieldMetadataItemOrThrow({
 const MEMBERSHIP_PREDICATE: RowLevelPermissionPredicate = {
   __typename: 'RowLevelPermissionPredicate',
   id: 'predicate-id',
+  universalIdentifier: 'predicate-id',
   fieldMetadataId: COMPANY_ID_FIELD.id,
   objectMetadataId: 'company-object',
   roleId: 'role-id',

@@ -50,6 +50,7 @@ const getRoleWithChannelRecordRule = ({
 }): RoleWithPartialMembers => {
   const rowLevelPermissionRuleId = v7();
   const rowLevelPermissionPredicateGroupId = v7();
+  const rowLevelPermissionPredicateId = v7();
 
   return {
     ...role,
@@ -57,6 +58,7 @@ const getRoleWithChannelRecordRule = ({
       ...(role.rowLevelPermissionRules ?? []),
       {
         id: rowLevelPermissionRuleId,
+        universalIdentifier: rowLevelPermissionRuleId,
         objectMetadataId,
         canReadRecords: true,
         canCreateRecords: role.canUpdateAllObjectRecords,
@@ -69,6 +71,7 @@ const getRoleWithChannelRecordRule = ({
       ...(role.rowLevelPermissionPredicateGroups ?? []),
       {
         id: rowLevelPermissionPredicateGroupId,
+        universalIdentifier: rowLevelPermissionPredicateGroupId,
         roleId: role.id,
         objectMetadataId,
         logicalOperator: RowLevelPermissionPredicateGroupLogicalOperator.AND,
@@ -84,7 +87,8 @@ const getRoleWithChannelRecordRule = ({
     rowLevelPermissionPredicates: [
       ...(role.rowLevelPermissionPredicates ?? []),
       {
-        id: v7(),
+        id: rowLevelPermissionPredicateId,
+        universalIdentifier: rowLevelPermissionPredicateId,
         roleId: role.id,
         objectMetadataId,
         fieldMetadataId: channelRecordFieldMetadataId,

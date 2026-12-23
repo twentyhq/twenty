@@ -331,6 +331,7 @@ export type {
   PermissionFlagReference,
 } from './roleAccessType';
 export type { RoleGrant } from './roleGrantType';
+export { roleManifestSchema } from './roleManifestSchema';
 export type {
   LegacyObjectPermissionManifest,
   LegacyFieldPermissionManifest,

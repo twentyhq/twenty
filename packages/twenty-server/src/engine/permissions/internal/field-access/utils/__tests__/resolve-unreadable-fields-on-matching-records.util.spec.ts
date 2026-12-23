@@ -64,6 +64,7 @@ const buildRule = ({
   predicates: [
     {
       id: `${ruleId}-predicate`,
+      universalIdentifier: `${ruleId}-predicate`,
       roleId,
       objectMetadataId: OBJECT_METADATA_ID,
       fieldMetadataId: 'name-field-id',

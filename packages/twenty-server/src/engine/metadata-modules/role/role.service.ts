@@ -2,7 +2,8 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
 import { msg } from '@lingui/core/macro';
-import { isDefined } from 'twenty-shared/utils';
+import { type RoleManifest } from 'twenty-shared/application';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { Repository } from 'typeorm';
 
 import { ApiKeyRoleService } from 'src/engine/core-modules/api-key/services/api-key-role.service';
@@ -28,16 +29,26 @@ import {
   PermissionsExceptionCode,
   PermissionsExceptionMessage,
 } from 'src/engine/permissions/permissions.exception';
+import { ROLE_DOCUMENT_DEPENDENCY_FLAT_ENTITY_MAPS_KEYS } from 'src/engine/metadata-modules/role/constants/role-document-dependency-flat-entity-maps-keys.constant';
 import { type CreateRoleInput } from 'src/engine/metadata-modules/role/dtos/create-role.input';
 import { RoleDTO } from 'src/engine/metadata-modules/role/dtos/role.dto';
 import { type UpdateRoleInput } from 'src/engine/metadata-modules/role/dtos/update-role.input';
+import { buildRoleDocumentFromToFlatEntityMaps } from 'src/engine/metadata-modules/role/utils/build-role-document-from-to-flat-entity-maps.util';
 import { fromFlatRoleToRoleDto } from 'src/engine/metadata-modules/role/utils/fromFlatRoleToRoleDto.util';
+import { validateRoleDocumentOrThrow } from 'src/engine/metadata-modules/role/utils/validate-role-document-or-throw.util';
 import {
   validateRoleDeletionDoesNotLockOutActorOrThrow,
+  validateRoleDocumentDoesNotLockOutActorOrThrow,
   validateRoleUpdateDoesNotLockOutActorOrThrow,
 } from 'src/engine/metadata-modules/role/utils/validate-role-mutation-does-not-lock-out-actor.util';
+import {
+  RowLevelPermissionPredicateException,
+  RowLevelPermissionPredicateExceptionCode,
+} from 'src/engine/metadata-modules/row-level-permission-predicate/exceptions/row-level-permission-predicate.exception';
+import { RowLevelPermissionPredicateService } from 'src/engine/metadata-modules/row-level-permission-predicate/services/row-level-permission-predicate.service';
 import { fromFlatRolePermissionFlagToRolePermissionFlagDto } from 'src/engine/metadata-modules/role-permission-flag/utils/from-flat-role-permission-flag-to-role-permission-flag-dto.util';
 import { fromCreateRoleTargetInputToFlatRoleTargetToCreate } from 'src/engine/metadata-modules/role-target/utils/from-create-role-target-input-to-flat-role-target-to-create.util';
+import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
 
@@ -50,6 +61,8 @@ export class RoleService {
     private readonly workspaceRepository: Repository<WorkspaceEntity>,
     private readonly applicationService: ApplicationService,
     private readonly apiKeyRoleService: ApiKeyRoleService,
+    private readonly workspaceCacheService: WorkspaceCacheService,
+    private readonly rowLevelPermissionPredicateService: RowLevelPermissionPredicateService,
   ) {}
 
   public async getWorkspaceRoles(workspaceId: string): Promise<RoleDTO[]> {
@@ -335,6 +348,144 @@ export class RoleService {
         flatEntityMaps: recomputedFlatRoleMaps,
       }),
     );
+  }
+
+  // Writes the whole role document, creating the role if needed, in one migration
+  public async saveRole({
+    roleManifest,
+    workspaceId,
+    actingRoleIds,
+  }: {
+    roleManifest: RoleManifest;
+    workspaceId: string;
+    actingRoleIds?: string[];
+  }): Promise<RoleDTO> {
+    const { workspaceCustomFlatApplication } =
+      await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
+        { workspaceId },
+      );
+
+    const {
+      featureFlagsMap,
+      billingEntitlements,
+      ...dependencyFlatEntityMaps
+    } = await this.workspaceCacheService.getOrRecompute(workspaceId, [
+      ...ROLE_DOCUMENT_DEPENDENCY_FLAT_ENTITY_MAPS_KEYS,
+      'flatObjectMetadataMaps',
+      'flatFieldMetadataMaps',
+      'featureFlagsMap',
+      'billingEntitlements',
+    ]);
+
+    const existingFlatRole = findFlatEntityByUniversalIdentifier({
+      flatEntityMaps: dependencyFlatEntityMaps.flatRoleMaps,
+      universalIdentifier: roleManifest.universalIdentifier,
+    });
+
+    if (isDefined(existingFlatRole)) {
+      validateRoleDocumentDoesNotLockOutActorOrThrow({
+        flatRole: existingFlatRole,
+        roleManifest,
+        actingRoleIds,
+      });
+    }
+
+    validateRoleDocumentOrThrow({
+      roleManifest,
+      flatFieldMetadataMaps: dependencyFlatEntityMaps.flatFieldMetadataMaps,
+    });
+
+    const canWriteRowLevelPermissions =
+      await this.rowLevelPermissionPredicateService.hasRowLevelPermissionFeature(
+        workspaceId,
+      );
+
+    const declaresRowLevelPermissions =
+      roleManifest.recordsPermissions.objects.some(
+        ({ rowLevelRecordsPermissions }) =>
+          isNonEmptyArray(rowLevelRecordsPermissions),
+      );
+
+    if (!canWriteRowLevelPermissions && declaresRowLevelPermissions) {
+      throw new RowLevelPermissionPredicateException(
+        'Row level permission predicate feature is disabled',
+        RowLevelPermissionPredicateExceptionCode.ROW_LEVEL_PERMISSION_FEATURE_DISABLED,
+      );
+    }
+
+    const result =
+      await this.workspaceMigrationValidateBuildAndRunService.validateBuildAndRunWorkspaceMigrationFromTo(
+        {
+          workspaceId,
+          buildOptions: {
+            isSystemBuild: false,
+            inferDeletionFromMissingEntities: true,
+            applicationUniversalIdentifier:
+              workspaceCustomFlatApplication.universalIdentifier,
+          },
+          fromToAllFlatEntityMaps: buildRoleDocumentFromToFlatEntityMaps({
+            roleManifest,
+            existingFlatRole,
+            flatEntityMaps: dependencyFlatEntityMaps,
+            workspaceCustomApplicationUniversalIdentifier:
+              workspaceCustomFlatApplication.universalIdentifier,
+            canWriteRowLevelPermissions,
+            now: new Date().toISOString(),
+          }),
+          // The builder mutates these maps, so it must not get the cache's own
+          dependencyAllFlatEntityMaps: structuredClone(
+            dependencyFlatEntityMaps,
+          ),
+          additionalCacheDataMaps: { featureFlagsMap, billingEntitlements },
+          // A new role is addressed by the id the client chose for it
+          idByUniversalIdentifierByMetadataName: isDefined(existingFlatRole)
+            ? undefined
+            : {
+                role: {
+                  [roleManifest.universalIdentifier]:
+                    roleManifest.universalIdentifier,
+                },
+              },
+        },
+      );
+
+    if (result.status === 'fail') {
+      throw new WorkspaceMigrationBuilderException(
+        result,
+        'Validation errors occurred while saving role',
+      );
+    }
+
+    await this.workspaceCacheService.invalidateAndRecompute(workspaceId, [
+      'rolesPermissions',
+    ]);
+
+    const { flatRoleMaps: savedFlatRoleMaps } =
+      await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
+        {
+          workspaceId,
+          flatMapsKeys: ['flatRoleMaps'],
+        },
+      );
+
+    const savedFlatRole = findFlatEntityByUniversalIdentifier({
+      flatEntityMaps: savedFlatRoleMaps,
+      universalIdentifier: roleManifest.universalIdentifier,
+    });
+
+    if (!isDefined(savedFlatRole)) {
+      throw new PermissionsException(
+        PermissionsExceptionMessage.ROLE_NOT_FOUND,
+        PermissionsExceptionCode.ROLE_NOT_FOUND,
+      );
+    }
+
+    const [savedRole] = await this.findManyWithRelationsFromCache(
+      [savedFlatRole],
+      workspaceId,
+    );
+
+    return savedRole;
   }
 
   public async deleteRole({

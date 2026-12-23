@@ -22,6 +22,7 @@ export const GET_ROLES = gql`
   query GetRoles {
     getPermissionFlags {
       id
+      universalIdentifier
       applicationId
       key
       label
@@ -60,6 +61,7 @@ export const GET_ROLES = gql`
       }
       rowLevelPermissionRules {
         id
+        universalIdentifier
         objectMetadataId
         canCreateRecords
         canReadRecords

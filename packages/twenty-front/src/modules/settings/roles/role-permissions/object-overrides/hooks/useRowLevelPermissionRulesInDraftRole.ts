@@ -21,6 +21,7 @@ export const useRowLevelPermissionRulesInDraftRole = (roleId: string) => {
         {
           __typename: 'RowLevelPermissionRule',
           id: rowLevelPermissionRuleId,
+          universalIdentifier: rowLevelPermissionRuleId,
           objectMetadataId,
           canReadRecords: true,
           canCreateRecords: false,

@@ -340,6 +340,7 @@ describe('computePermissionIntersection', () => {
       canDestroyRecords: grants.canDestroy,
       predicates: constrainedFieldMetadataIds.map((fieldMetadataId) => ({
         id: `${roleId}-${fieldMetadataId}`,
+        universalIdentifier: `${roleId}-${fieldMetadataId}`,
         roleId,
         objectMetadataId: objectMetadataId1,
         fieldMetadataId,
@@ -353,6 +354,7 @@ describe('computePermissionIntersection', () => {
       predicateGroups: [
         {
           id: `${roleId}-group`,
+          universalIdentifier: `${roleId}-group`,
           roleId,
           objectMetadataId: objectMetadataId1,
           logicalOperator: RowLevelPermissionPredicateGroupLogicalOperator.AND,

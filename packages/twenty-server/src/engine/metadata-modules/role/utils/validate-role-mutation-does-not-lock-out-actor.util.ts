@@ -1,3 +1,4 @@
+import { type RoleManifest } from 'twenty-shared/application';
 import {
   PermissionFlagType,
   SystemPermissionFlag,
@@ -57,6 +58,41 @@ export const validateRoleUpdateDoesNotLockOutActorOrThrow = ({
   });
 
   if (!hasExplicitRolesPermissionFlag) {
+    throw new PermissionsException(
+      PermissionsExceptionMessage.CANNOT_REVOKE_OWN_SETTINGS_ACCESS,
+      PermissionsExceptionCode.CANNOT_REVOKE_OWN_SETTINGS_ACCESS,
+    );
+  }
+};
+
+export const validateRoleDocumentDoesNotLockOutActorOrThrow = ({
+  flatRole,
+  roleManifest,
+  actingRoleIds,
+}: {
+  flatRole: FlatRole;
+  roleManifest: Pick<
+    RoleManifest,
+    'canUpdateAllSettings' | 'permissionFlagUniversalIdentifiers'
+  >;
+  actingRoleIds: string[] | undefined;
+}): void => {
+  if (!flatRole.isEditable || !actingRoleIds?.includes(flatRole.id)) {
+    return;
+  }
+
+  if (
+    roleManifest.canUpdateAllSettings === true ||
+    !flatRole.canUpdateAllSettings
+  ) {
+    return;
+  }
+
+  const keepsRolesPermissionFlag = (
+    roleManifest.permissionFlagUniversalIdentifiers ?? []
+  ).includes(SystemPermissionFlag[PermissionFlagType.ROLES]);
+
+  if (!keepsRolesPermissionFlag) {
     throw new PermissionsException(
       PermissionsExceptionMessage.CANNOT_REVOKE_OWN_SETTINGS_ACCESS,
       PermissionsExceptionCode.CANNOT_REVOKE_OWN_SETTINGS_ACCESS,

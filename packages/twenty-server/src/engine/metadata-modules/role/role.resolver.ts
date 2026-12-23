@@ -13,6 +13,9 @@ import {
   ResolveField,
 } from '@nestjs/graphql';
 
+import { msg } from '@lingui/core/macro';
+import GraphQLJSON from 'graphql-type-json';
+import { roleManifestSchema } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 
 import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorators/metadata-resolver.decorator';
@@ -41,7 +44,6 @@ import { ObjectPermissionService } from 'src/engine/metadata-modules/object-perm
 import { fromFlatFieldPermissionToFieldPermissionDto } from 'src/engine/metadata-modules/object-permission/utils/from-flat-field-permission-to-field-permission-dto.util';
 import { fromFlatObjectPermissionToObjectPermissionDto } from 'src/engine/metadata-modules/object-permission/utils/from-flat-object-permission-to-object-permission-dto.util';
 import { RoleApplicationDTO } from 'src/engine/metadata-modules/role-application/dtos/role-application.dto';
-import { UpsertRoleApplicationsInput } from 'src/engine/metadata-modules/role-application/dtos/upsert-role-applications.input';
 import { RoleApplicationService } from 'src/engine/metadata-modules/role-application/role-application.service';
 import { fromFlatRoleApplicationToRoleApplicationDto } from 'src/engine/metadata-modules/role-application/utils/from-flat-role-application-to-role-application-dto.util';
 import { RolePermissionFlagDTO } from 'src/engine/metadata-modules/role-permission-flag/dtos/role-permission-flag.dto';
@@ -216,6 +218,36 @@ export class RoleResolver {
     return role;
   }
 
+  @Mutation(() => RoleDTO)
+  @UseGuards(AccessPolicyGuard(ROLE_WRITE_ACCESS_POLICY))
+  async saveRole(
+    @AuthWorkspace() workspace: WorkspaceEntity,
+    @Args('role', { type: () => GraphQLJSON }) role: unknown,
+    @AuthUserWorkspaceId({ allowUndefined: true })
+    actingUserWorkspaceId?: string,
+  ): Promise<RoleDTO> {
+    const parsedRole = roleManifestSchema.safeParse(role);
+
+    if (!parsedRole.success) {
+      throw new PermissionsException(
+        `Invalid role: ${parsedRole.error.message}`,
+        PermissionsExceptionCode.INVALID_ARG,
+        {
+          userFriendlyMessage: msg`The role could not be saved because it is invalid.`,
+        },
+      );
+    }
+
+    return this.roleService.saveRole({
+      roleManifest: parsedRole.data,
+      workspaceId: workspace.id,
+      actingRoleIds: await this.getActingRoleIds({
+        workspaceId: workspace.id,
+        actingUserWorkspaceId,
+      }),
+    });
+  }
+
   @Mutation(() => String)
   @UseGuards(AccessPolicyGuard(ROLE_WRITE_ACCESS_POLICY))
   async deleteOneRole(
@@ -296,24 +328,6 @@ export class RoleResolver {
         flatRolePermissionFlag,
         flatPermissionFlagMaps,
       ),
-    );
-  }
-
-  @Mutation(() => [RoleApplicationDTO])
-  @UseGuards(AccessPolicyGuard(ROLE_WRITE_ACCESS_POLICY))
-  async upsertRoleApplications(
-    @AuthWorkspace() workspace: WorkspaceEntity,
-    @Args('upsertRoleApplicationsInput')
-    upsertRoleApplicationsInput: UpsertRoleApplicationsInput,
-  ): Promise<RoleApplicationDTO[]> {
-    const flatRoleApplications =
-      await this.roleApplicationService.upsertRoleApplications({
-        workspaceId: workspace.id,
-        input: upsertRoleApplicationsInput,
-      });
-
-    return flatRoleApplications.map(
-      fromFlatRoleApplicationToRoleApplicationDto,
     );
   }
 

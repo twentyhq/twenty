@@ -6,6 +6,7 @@ import {
 
 const ROW_LEVEL_PERMISSION_PREDICATE: RowLevelPermissionPredicate = {
   id: 'predicate-id',
+  universalIdentifier: 'predicate-id',
   fieldMetadataId: 'owner-field-metadata-id',
   objectMetadataId: 'person-object-metadata-id',
   operand: RowLevelPermissionPredicateOperand.IS,

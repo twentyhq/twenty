@@ -1402,6 +1402,7 @@ export class DataloaderService {
           }).map(
             ({
               id,
+              universalIdentifier,
               objectMetadataId,
               canCreateRecords,
               canReadRecords,
@@ -1410,6 +1411,7 @@ export class DataloaderService {
               canDestroyRecords,
             }) => ({
               id,
+              universalIdentifier,
               objectMetadataId,
               canCreateRecords,
               canReadRecords,

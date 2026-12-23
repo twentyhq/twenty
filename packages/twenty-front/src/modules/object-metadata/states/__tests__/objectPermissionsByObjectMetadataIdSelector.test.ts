@@ -27,6 +27,7 @@ const COMPANY_OBJECT_RECORDS_PERMISSIONS: CurrentUserWorkspace['objectRecordsPer
 
 const PERSON_ROW_LEVEL_PERMISSION_PREDICATE: RowLevelPermissionPredicate = {
   id: 'person-predicate-id',
+  universalIdentifier: 'person-predicate-id',
   fieldMetadataId: 'person-owner-field-metadata-id',
   objectMetadataId: 'person-object-metadata-id',
   operand: RowLevelPermissionPredicateOperand.IS,
@@ -41,6 +42,7 @@ const PERSON_ROW_LEVEL_PERMISSION_PREDICATE: RowLevelPermissionPredicate = {
 const PERSON_ROW_LEVEL_PERMISSION_PREDICATE_GROUP: RowLevelPermissionPredicateGroup =
   {
     id: 'person-predicate-group-id',
+    universalIdentifier: 'person-predicate-group-id',
     logicalOperator: RowLevelPermissionPredicateGroupLogicalOperator.AND,
     objectMetadataId: 'person-object-metadata-id',
     parentRowLevelPermissionPredicateGroupId: null,
