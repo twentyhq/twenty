@@ -398,7 +398,7 @@ describe('computePermissionIntersection', () => {
     const findRules = (permissions: RoleRecordsPermissions) =>
       permissions.objects[objectMetadataId1]?.rowLevelRecordsPermissions ?? [];
 
-    it('should keep the rules of every role without intersecting their predicates', () => {
+    it('should join the predicates of one rule per role', () => {
       const result = computePermissionIntersection([
         buildPermissions({
           roleId: 'user-role-id',
@@ -416,33 +416,91 @@ describe('computePermissionIntersection', () => {
           predicates.map(({ fieldMetadataId }) => fieldMetadataId),
         ]),
       ).toEqual([
-        ['user-role-id-rule', ['field-1', 'field-2']],
-        ['application-role-id-rule', ['field-1']],
+        [
+          'user-role-id-rule&application-role-id-rule',
+          ['field-1', 'field-2', 'field-1'],
+        ],
       ]);
     });
 
-    it('should not reach records through a rule when another role is restricted too', () => {
+    it('should pair every rule of a role with every rule of the other', () => {
+      const buildTwoRules = (roleId: string) =>
+        buildRoleRecordsPermissions({
+          [objectMetadataId1]: {
+            ...buildAllRecordsPermissions(NO_GRANT),
+            rowLevelRecordsPermissions: ['a', 'b'].map((suffix) => ({
+              ...buildRule({
+                roleId: `${roleId}-${suffix}`,
+                constrainedFieldMetadataIds: ['field-1'],
+                grants: ALL_GRANTED,
+              }),
+              unreadableFields: [`hidden-by-${roleId}-${suffix}`],
+            })),
+          },
+        });
+
+      expect(
+        findRules(
+          computePermissionIntersection([
+            buildTwoRules('user'),
+            buildTwoRules('agent'),
+          ]),
+        ).map(({ unreadableFields }) => unreadableFields),
+      ).toEqual([
+        ['hidden-by-user-a', 'hidden-by-agent-a'],
+        ['hidden-by-user-a', 'hidden-by-agent-b'],
+        ['hidden-by-user-b', 'hidden-by-agent-a'],
+        ['hidden-by-user-b', 'hidden-by-agent-b'],
+      ]);
+    });
+
+    it('should only allow through a joined rule what both rules allow', () => {
+      const [rule] = findRules(
+        computePermissionIntersection([
+          buildPermissions({
+            roleId: 'user-role-id',
+            constrainedFieldMetadataIds: ['field-1'],
+          }),
+          buildPermissions({
+            roleId: 'agent-role-id',
+            constrainedFieldMetadataIds: ['field-1'],
+            ruleGrants: { ...NO_GRANT, canRead: true },
+          }),
+        ]),
+      );
+
+      expect(rule).toMatchObject({
+        canCreateRecords: false,
+        canReadRecords: true,
+        canUpdateRecords: false,
+        canSoftDeleteRecords: false,
+        canDestroyRecords: false,
+      });
+    });
+
+    it('should grant nothing through a rule without predicates', () => {
       const result = computePermissionIntersection([
-        buildPermissions({
-          roleId: 'user-role-id',
-          constrainedFieldMetadataIds: ['field-1'],
+        buildRoleRecordsPermissions({
+          [objectMetadataId1]: {
+            ...buildAllRecordsPermissions(NO_GRANT),
+            rowLevelRecordsPermissions: [
+              buildRule({
+                roleId: 'user-role-id',
+                constrainedFieldMetadataIds: [],
+                grants: ALL_GRANTED,
+              }),
+            ],
+          },
         }),
         buildPermissions({
-          roleId: 'application-role-id',
+          roleId: 'agent-role-id',
           constrainedFieldMetadataIds: ['field-1'],
         }),
       ]);
 
-      expect(findRules(result)).toHaveLength(2);
-      findRules(result).forEach((rule) =>
-        expect(rule).toMatchObject({
-          canCreateRecords: false,
-          canReadRecords: false,
-          canUpdateRecords: false,
-          canSoftDeleteRecords: false,
-          canDestroyRecords: false,
-        }),
-      );
+      expect(
+        result.objects[objectMetadataId1]?.rowLevelRecordsPermissions,
+      ).toEqual([]);
     });
 
     it('should keep the all records grants that every role holds next to the rules', () => {
