@@ -115,6 +115,10 @@ You need the **Layouts** permission.
 5. To add conditions, click **Add filter rule**, then **Add rule** or **Add rule group**. Combine them with **And** or **Or**
 6. Save your layout changes
 
+<Note>
+When a tab has a single widget, selecting the widget can open the tab settings instead. **Visibility** then sets the rule for the whole tab. Check which settings are open before you change it.
+</Note>
+
 To remove a rule, set the visibility back to **Everyone**.
 
 ### What a condition can read
@@ -123,7 +127,7 @@ To remove a rule, set the visibility back to **Everyone**.
 |--------------|-----------|
 | **Role** of the current user | Is any of, Is none of |
 | **Workspace member** (the current user) | Is, Is not, Is any of, Is none of |
-| **Device** (Desktop or Mobile) | Is |
+| **Device** (Desktop or Mobile). Mobile also covers narrow windows and records opened in the side panel | Is |
 | Select field | Is, Is not, Is any of, Is none of |
 | Relation to a workspace member, such as an owner | Is, Is not, Is any of, Is none of. Choose **Me** to match the current user |
 | Text field | Is, Is not |
@@ -140,12 +144,12 @@ Record conditions use the fields of the record being viewed. Other field types, 
 | Keep a widget for managers | Widget | Role **Is any of** Sales Manager, Admin |
 | Ask for a loss reason only on lost deals | Field | Stage **Is** Lost |
 | Show coaching notes only to the record owner | Widget | Owner **Is** Me |
-| Hide a wide table on phones | Widget | Device **Is** Desktop |
+| Hide a wide table on phones and in the side panel | Widget | Device **Is** Desktop |
 
 ### Good to know
 
 - In customization mode, tabs and widgets stay visible whatever their rule, so you can edit them. Save and leave customization mode to see the result.
-- A tab whose widgets are all hidden is hidden too.
+- A tab whose widgets are all hidden is hidden too, unless no other tab has anything to show. In that case, the first tab allowed by its own rule stays visible, but empty. To hide a tab for sure, set the rule on the tab itself.
 - A condition without a value is ignored.
 - If the panel says **This rule cannot be edited here**, the rule uses logic the builder doesn't support, for example because it comes from an app. You can only remove it by choosing **Everyone**.
 

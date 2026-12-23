@@ -16,7 +16,7 @@ Formula fields are read-only: people, imports, workflows, and the API cannot wri
 You need permission to edit the data model.
 
 1. Go to **Settings → Data Model** and select an object.
-2. Click **+ New Field**, enter a name, and pick one of the supported types below under **Name and type**. You can also open an existing field of one of these types.
+2. Click **+ New Field**, enter a name, and pick one of the supported types below under **Name and type**. You can also open an existing custom field of one of these types. Built-in fields and fields you cannot edit have no **Formula** section.
 3. In the **Formula** section, write the expression. Start typing a field name or function and pick from the suggestions.
 4. Under **Computation**, choose when the value is computed. See [Choose When the Value Is Computed](#choose-when-the-value-is-computed).
 5. Save the field.
@@ -92,13 +92,16 @@ Adapt the field names and option values to your data model. `price`, `quantity`,
 | Overdue deal | True/False | `closeDate < now and stage != "CUSTOMER"` | On read |
 | Company of a person | Text | `company.name` | On read |
 | Number of people in a company | Number | `count(people)` | In background |
-| Revenue won from a company | Currency | `sum(opportunities.amount.amountMicros, opportunities.stage == "CUSTOMER")`, with `"USD"` as **Formula currency** | In background |
+| Revenue won from a company, in USD | Currency | `sum(opportunities.amount.amountMicros, opportunities.stage == "CUSTOMER" and opportunities.amount.currencyCode == "USD")`, with `"USD"` as **Formula currency** | In background |
 
-A currency total adds the amounts as they are, without converting between currencies.
+`sum` adds amounts as they are, without converting between currencies. Filter on the currency, as in the last example, so the total matches its **Formula currency**.
 
 ## Permissions
 
-An **On read** formula is empty for people who don't have access to a field or related record it reads.
+An **On read** formula follows the access of the person reading it:
+
+- If their role cannot read a field or an object the formula uses, the result is empty.
+- If only a specific related record is hidden from them, its fields count as empty and the rest of the formula still runs. For example, `coalesce(company.name, "No company")` shows `No company`, so a result doesn't mean they can see the related record.
 
 <Warning>
 **On save** and **In background** values are stored on the record, so everyone who can read the formula field sees them, even if they cannot read the fields used in the expression. If a formula reads sensitive data, restrict access to the formula field too. See [Permissions](/user-guide/permissions-access/capabilities/permissions).
