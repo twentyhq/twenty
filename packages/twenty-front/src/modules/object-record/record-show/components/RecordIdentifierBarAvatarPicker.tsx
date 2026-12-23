@@ -22,7 +22,6 @@ import { AvatarFieldInputMenu } from '@/object-record/record-field/ui/meta-types
 import { AVATAR_FIELD_INPUT_DROPDOWN_WIDTH } from '@/object-record/record-field/ui/meta-types/input/constants/AvatarFieldInputDropdownWidth';
 import { type ObjectRecordIdentifier } from '@/object-record/types/ObjectRecordIdentifier';
 import { getRecordAvatarDataFromObjectRecordIdentifier } from '@/object-record/utils/getRecordAvatarDataFromObjectRecordIdentifier';
-import { usePanePageScopedId } from '@/pane-page/hooks/usePanePageScopedId';
 import { ICON_PICKER_DEFAULT_VISIBLE_COUNT } from '@/ui/input/components/constants/IconPickerDefaultVisibleCount';
 import { iconPickerVisibleCountState } from '@/ui/input/states/iconPickerVisibleCountState';
 import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent';
@@ -51,6 +50,7 @@ const StyledTrigger = styled.button`
 `;
 
 type RecordIdentifierBarAvatarPickerProps = {
+  dropdownId: string;
   objectNameSingular: string;
   objectRecordId: string;
   avatarFieldMetadataItem: FieldMetadataItem;
@@ -59,6 +59,7 @@ type RecordIdentifierBarAvatarPickerProps = {
 };
 
 export const RecordIdentifierBarAvatarPicker = ({
+  dropdownId,
   objectNameSingular,
   objectRecordId,
   avatarFieldMetadataItem,
@@ -66,9 +67,6 @@ export const RecordIdentifierBarAvatarPicker = ({
   avatarSize,
 }: RecordIdentifierBarAvatarPickerProps) => {
   const { t } = useLingui();
-  const dropdownId = usePanePageScopedId(
-    `record-identifier-bar-avatar-picker-${objectRecordId}`,
-  );
   const { closeDropdown } = useCloseDropdown();
   const setIconPickerVisibleCount = useSetAtomFamilyState(
     iconPickerVisibleCountState,

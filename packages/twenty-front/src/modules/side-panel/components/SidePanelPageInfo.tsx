@@ -87,6 +87,7 @@ export const SidePanelPageInfo = ({ pageChip }: SidePanelPageInfoProps) => {
         SidePanelPages.ShareWorkflow,
         SidePanelPages.ShareAgent,
         SidePanelPages.ShareView,
+        SidePanelPages.ChangeRecordAvatar,
         SidePanelPages.MergeWithRecord,
         SidePanelPages.NavigationMenuItemVisibility,
       ].includes(pageChip.page.page)
