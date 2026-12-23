@@ -68,7 +68,6 @@ const buildRegistration = (
   isConfigured: true,
   billingOperationAmounts: [],
   billingPrices,
-  billingOperationAmounts: [],
   ownerWorkspaceId: '20202020-6a7b-4c3d-8e4f-000000000012',
   createdAt: '2026-01-01T00:00:00.000Z',
   updatedAt: '2026-01-01T00:00:00.000Z',
