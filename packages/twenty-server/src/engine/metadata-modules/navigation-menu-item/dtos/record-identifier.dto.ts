@@ -18,4 +18,24 @@ export class RecordIdentifierDTO {
   @IsString()
   @Field(() => String, { nullable: true })
   imageIdentifier?: string | null;
+
+  @IsOptional()
+  @IsString()
+  @Field(() => String, { nullable: true })
+  iconName?: string | null;
+
+  @IsOptional()
+  @IsString()
+  @Field(() => String, { nullable: true })
+  iconColor?: string | null;
+
+  @IsOptional()
+  @IsString()
+  @Field(() => String, { nullable: true })
+  emoji?: string | null;
+
+  @IsOptional()
+  @IsString()
+  @Field(() => String, { nullable: true })
+  backgroundColor?: string | null;
 }

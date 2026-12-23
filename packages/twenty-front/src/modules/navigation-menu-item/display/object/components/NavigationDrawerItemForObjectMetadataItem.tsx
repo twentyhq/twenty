@@ -14,6 +14,7 @@ import { objectMetadataItemsSelector } from '@/object-metadata/states/objectMeta
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { getObjectColorWithFallback } from '@/object-metadata/utils/getObjectColorWithFallback';
 import { getObjectPermissionsForObject } from '@/object-metadata/utils/getObjectPermissionsForObject';
+import { RecordAvatar } from '@/object-record/components/RecordAvatar';
 import { useObjectPermissions } from '@/object-record/hooks/useObjectPermissions';
 import { NavigationDrawerItem } from '@/ui/navigation/navigation-drawer/components/NavigationDrawerItem';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
@@ -28,12 +29,10 @@ import {
   canAccessThroughAllRecordsOrRlsPermission,
   isDefined,
 } from 'twenty-shared/utils';
-import { Avatar } from 'twenty-ui/primitives/data-display';
 import { IconLock } from 'twenty-ui/icon';
 import { useIcons } from 'twenty-ui/icon/provider';
 import { useTheme, themeCssVariables } from 'twenty-ui/theme';
 import { type NavigationMenuItem } from '~/generated-metadata/graphql';
-import { getAbsoluteImageUrl } from '~/utils/image/getAbsoluteImageUrl';
 import { useLingui } from '@lingui/react/macro';
 import { NavigationMenuTabFirstItemOpenEffect } from '@/navigation-menu-item/display/effect-components/NavigationMenuTabFirstItemOpenEffect';
 
@@ -146,16 +145,19 @@ export const NavigationDrawerItemForObjectMetadataItem = ({
 
   const Icon = isRecord
     ? () => (
-        <Avatar
-          shape={
-            objectMetadataItem.nameSingular ===
-            StandardObjectNameSingular.Company
-              ? 'square'
-              : 'circle'
-          }
-          src={getAbsoluteImageUrl(recordIdentifier?.avatarUrl)}
-          colorSeed={navigationMenuItem!.targetRecordId ?? undefined}
-          name={itemLabel}
+        <RecordAvatar
+          recordChipData={{
+            recordId: navigationMenuItem!.targetRecordId ?? '',
+            name: itemLabel,
+            avatarShape:
+              objectMetadataItem.nameSingular ===
+              StandardObjectNameSingular.Company
+                ? 'square'
+                : 'circle',
+            avatarUrl: recordIdentifier?.avatarUrl ?? '',
+            avatarGlyph: recordIdentifier?.avatarGlyph,
+          }}
+          size="md"
         />
       )
     : isViewWithResolvedView && isDefined(view?.icon)

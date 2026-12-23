@@ -1,10 +1,10 @@
 import { ListItemButton } from 'twenty-ui/components/navigation';
-import { Avatar } from 'twenty-ui/primitives/data-display';
 
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
 import { getAvatarShape } from '@/object-metadata/utils/getAvatarShape';
+import { RecordAvatar } from '@/object-record/components/RecordAvatar';
+import { type RecordAvatarGlyph } from '@/object-record/types/RecordAvatarGlyph';
 import { useSidePanelListItemFocus } from '@/side-panel/hooks/useSidePanelListItemFocus';
-import { getAbsoluteImageUrl } from '~/utils/image/getAbsoluteImageUrl';
 
 type SidePanelLinkAiChatToRecordsItemProps = {
   recordId: string;
@@ -12,6 +12,7 @@ type SidePanelLinkAiChatToRecordsItemProps = {
   objectLabelSingular: string;
   label: string;
   imageUrl?: string | null;
+  avatarGlyph?: RecordAvatarGlyph;
   isLinked: boolean;
   onToggle: () => void;
 };
@@ -22,6 +23,7 @@ export const SidePanelLinkAiChatToRecordsItem = ({
   objectLabelSingular,
   label,
   imageUrl,
+  avatarGlyph,
   isLinked,
   onToggle,
 }: SidePanelLinkAiChatToRecordsItemProps) => {
@@ -36,15 +38,19 @@ export const SidePanelLinkAiChatToRecordsItem = ({
       selected={isLinked}
       focused={isSelectedItemId}
       startIcon={
-        <Avatar
-          shape={getAvatarShape(
-            objectMetadataItems.find(
-              ({ nameSingular }) => nameSingular === objectNameSingular,
+        <RecordAvatar
+          recordChipData={{
+            recordId,
+            name: label,
+            avatarShape: getAvatarShape(
+              objectMetadataItems.find(
+                ({ nameSingular }) => nameSingular === objectNameSingular,
+              ),
             ),
-          )}
-          src={getAbsoluteImageUrl(imageUrl)}
-          colorSeed={recordId}
-          name={label}
+            avatarUrl: imageUrl ?? '',
+            avatarGlyph,
+          }}
+          size="md"
         />
       }
       description={objectLabelSingular}

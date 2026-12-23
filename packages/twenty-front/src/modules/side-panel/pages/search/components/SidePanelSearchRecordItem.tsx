@@ -1,5 +1,6 @@
 import { useCloseCommandMenu } from '@/command-menu-item/hooks/useCloseCommandMenu';
 import { CommandMenuItem } from '@/command-menu/components/CommandMenuItem';
+import { RecordAvatar } from '@/object-record/components/RecordAvatar';
 import { useOpenRecordInSidePanel } from '@/side-panel/hooks/useOpenRecordInSidePanel';
 import { type SearchResultItem } from '@/side-panel/pages/search/types/SearchResultItem';
 import { SelectableListItem } from '@/ui/layout/selectable-list/components/SelectableListItem';
@@ -8,8 +9,6 @@ import { type Ref } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { AppPath, StandardObjectNameSingular } from 'twenty-shared/types';
 import { getAppPath } from 'twenty-shared/utils';
-import { Avatar } from 'twenty-ui/primitives/data-display';
-import { getAbsoluteImageUrl } from '~/utils/image/getAbsoluteImageUrl';
 
 type SidePanelSearchRecordItemProps = {
   item: SearchResultItem;
@@ -59,11 +58,15 @@ export const SidePanelSearchRecordItem = ({
           onClick={handleClick}
           LeftComponent={
             <ListItemIconContainer>
-              <Avatar
-                shape={item.avatarShape}
-                src={getAbsoluteImageUrl(item.imageUrl)}
-                colorSeed={item.recordId}
-                name={item.label}
+              <RecordAvatar
+                recordChipData={{
+                  recordId: item.recordId,
+                  name: item.label,
+                  avatarShape: item.avatarShape,
+                  avatarUrl: item.imageUrl ?? '',
+                  avatarGlyph: item.avatarGlyph,
+                }}
+                size="md"
               />
             </ListItemIconContainer>
           }

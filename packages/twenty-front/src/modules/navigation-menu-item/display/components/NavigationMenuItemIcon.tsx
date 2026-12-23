@@ -31,6 +31,7 @@ import { getNavigationMenuItemLabel } from '@/navigation-menu-item/display/utils
 import { ObjectIconWithViewOverlay } from '@/navigation-menu-item/display/view/components/ObjectIconWithViewOverlay';
 import { ObjectMetadataIcon } from '@/object-metadata/components/ObjectMetadataIcon';
 import { useGetStandardObjectIcon } from '@/object-metadata/hooks/useGetStandardObjectIcon';
+import { RecordAvatar } from '@/object-record/components/RecordAvatar';
 import { objectMetadataItemsSelector } from '@/object-metadata/states/objectMetadataItemsSelector';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { viewsSelector } from '@/views/states/selectors/viewsSelector';
@@ -204,6 +205,21 @@ export const NavigationMenuItemIcon = ({
           objectMetadataItem,
         })
       : null;
+
+  if (isDefined(recordIdentifier?.avatarGlyph)) {
+    return (
+      <RecordAvatar
+        recordChipData={{
+          recordId: recordIdentifier.id,
+          name: labelIdentifier,
+          avatarShape: recordIdentifier.avatarShape ?? 'circle',
+          avatarUrl: '',
+          avatarGlyph: recordIdentifier.avatarGlyph,
+        }}
+        size="md"
+      />
+    );
+  }
 
   return (
     <Avatar

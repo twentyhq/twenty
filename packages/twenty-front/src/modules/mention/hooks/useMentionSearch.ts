@@ -3,6 +3,7 @@ import { useApolloCoreClient } from '@/object-metadata/hooks/useApolloCoreClient
 import { useFilteredObjectMetadataItems } from '@/object-metadata/hooks/useFilteredObjectMetadataItems';
 import { filterReadableActiveObjectMetadataItems } from '@/object-metadata/utils/filterReadableActiveObjectMetadataItems';
 import { useObjectPermissions } from '@/object-record/hooks/useObjectPermissions';
+import { getRecordSummaryAvatarGlyph } from '@/object-record/utils/getRecordSummaryAvatarGlyph';
 import { useCallback, useMemo } from 'react';
 import {
   type SearchQuery,
@@ -67,6 +68,7 @@ export const useMentionSearch = () => {
           searchRecord.objectLabelSingular,
         label: searchRecord.label,
         imageUrl: searchRecord.imageUrl ?? '',
+        avatarGlyph: getRecordSummaryAvatarGlyph(searchRecord),
       }));
     },
     [apolloCoreClient, objectsToSearch, objectLabelPluralByNameSingular],

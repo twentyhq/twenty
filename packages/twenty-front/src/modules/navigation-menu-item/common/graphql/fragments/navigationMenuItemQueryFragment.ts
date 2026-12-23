@@ -10,6 +10,10 @@ export const NAVIGATION_MENU_ITEM_QUERY_FRAGMENT = gql`
       id
       labelIdentifier
       imageIdentifier
+      iconName
+      iconColor
+      emoji
+      backgroundColor
     }
   }
 `;

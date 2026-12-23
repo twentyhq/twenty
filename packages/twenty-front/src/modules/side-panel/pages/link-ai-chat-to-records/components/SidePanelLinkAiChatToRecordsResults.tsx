@@ -8,6 +8,7 @@ import { CustomResolverFetchMoreLoader } from '@/activities/components/CustomRes
 import { ToastOnQueryErrorEffect } from '@/apollo/components/ToastOnQueryErrorEffect';
 import { DEFAULT_SEARCH_REQUEST_LIMIT } from '@/object-record/constants/DefaultSearchRequestLimit';
 import { useObjectRecordSearchRecords } from '@/object-record/hooks/useObjectRecordSearchRecords';
+import { getRecordSummaryAvatarGlyph } from '@/object-record/utils/getRecordSummaryAvatarGlyph';
 import { SidePanelGroup } from '@/side-panel/components/SidePanelGroup';
 import { SidePanelList } from '@/side-panel/components/SidePanelList';
 import { SidePanelLinkAiChatToRecordsItem } from '@/side-panel/pages/link-ai-chat-to-records/components/SidePanelLinkAiChatToRecordsItem';
@@ -88,6 +89,7 @@ export const SidePanelLinkAiChatToRecordsResults = ({
           objectLabelSingular={searchRecord.objectLabelSingular}
           label={searchRecord.label}
           imageUrl={searchRecord.imageUrl}
+          avatarGlyph={getRecordSummaryAvatarGlyph(searchRecord)}
           isLinked={isLinked}
           onToggle={handleToggle}
         />

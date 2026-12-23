@@ -7504,6 +7504,10 @@ export type RecordExport = {
 
 export type RecordIdentifier = {
   __typename?: 'RecordIdentifier';
+  backgroundColor?: Maybe<Scalars['String']['output']>;
+  emoji?: Maybe<Scalars['String']['output']>;
+  iconColor?: Maybe<Scalars['String']['output']>;
+  iconName?: Maybe<Scalars['String']['output']>;
   id: Scalars['UUID']['output'];
   imageIdentifier?: Maybe<Scalars['String']['output']>;
   labelIdentifier: Scalars['String']['output'];

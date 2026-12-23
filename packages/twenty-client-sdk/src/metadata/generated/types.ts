@@ -13724,6 +13724,18 @@ export default {
             ]
         },
         "RecordIdentifier": {
+            "backgroundColor": [
+                4
+            ],
+            "emoji": [
+                4
+            ],
+            "iconColor": [
+                4
+            ],
+            "iconName": [
+                4
+            ],
             "id": [
                 620
             ],

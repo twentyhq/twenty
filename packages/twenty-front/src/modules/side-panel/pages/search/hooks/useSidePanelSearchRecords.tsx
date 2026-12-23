@@ -1,5 +1,6 @@
 import { type SearchResultItem } from '@/side-panel/pages/search/types/SearchResultItem';
 import { useObjectRecordSearchRecords } from '@/object-record/hooks/useObjectRecordSearchRecords';
+import { getRecordSummaryAvatarGlyph } from '@/object-record/utils/getRecordSummaryAvatarGlyph';
 import { useReadableObjectMetadataItems } from '@/object-metadata/hooks/useReadableObjectMetadataItems';
 import { useSearchableObjectNameSingulars } from '@/side-panel/hooks/useSearchableObjectNameSingulars';
 import { sidePanelSearchObjectFilterState } from '@/side-panel/states/sidePanelSearchObjectFilterState';
@@ -105,6 +106,7 @@ export const useSidePanelSearchRecords = ({
       objectNameSingular: searchRecord.objectNameSingular,
       recordId: searchRecord.recordId,
       imageUrl: searchRecord.imageUrl,
+      avatarGlyph: getRecordSummaryAvatarGlyph(searchRecord),
       objectLabel:
         readableObjectMetadataItems.find(
           (item) => item.nameSingular === searchRecord.objectNameSingular,

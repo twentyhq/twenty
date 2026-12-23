@@ -5008,6 +5008,10 @@ type RecordExport {
 }
 
 type RecordIdentifier {
+  backgroundColor: String
+  emoji: String
+  iconColor: String
+  iconName: String
   id: UUID!
   imageIdentifier: String
   labelIdentifier: String!

@@ -29,6 +29,18 @@ export class SearchRecordDTO {
   @Field(() => String, { nullable: true })
   imageUrl: string;
 
+  @Field(() => String, { nullable: true })
+  iconName?: string | null;
+
+  @Field(() => String, { nullable: true })
+  iconColor?: string | null;
+
+  @Field(() => String, { nullable: true })
+  emoji?: string | null;
+
+  @Field(() => String, { nullable: true })
+  backgroundColor?: string | null;
+
   @Field(() => Number)
   @IsNumber()
   tsRankCD: number;
