@@ -66,7 +66,7 @@ export class BillingGrantEntitlementCommand extends WorkspaceCommandRunner<Billi
     description: 'Entitlement key to grant, e.g. CUSTOM_INDEXES',
     required: true,
   })
-  parseEntitlementKey(value: string): GrantableBillingEntitlementKey {
+  parseEntitlementKeyOrThrow(value: string): GrantableBillingEntitlementKey {
     if (!isGrantableBillingEntitlementKey(value)) {
       throw new Error(
         `Entitlement key must be one of ${Object.values(BillingEntitlementKey).filter(isGrantableBillingEntitlementKey).join(', ')}, got ${value}`,
@@ -82,7 +82,7 @@ export class BillingGrantEntitlementCommand extends WorkspaceCommandRunner<Billi
       'Plan key whose subscribers get the entitlement. Can be specified multiple times.',
     required: true,
   })
-  parsePlanKey(
+  parsePlanKeyOrThrow(
     value: string,
     previous?: Set<BillingPlanKey>,
   ): Set<BillingPlanKey> {
