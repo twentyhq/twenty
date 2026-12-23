@@ -122,10 +122,17 @@ export const DashboardFilterChipDropdown = ({
     }
   };
 
-  const getOperandMenuFinalFocus = () =>
-    getEmptyRecordFilterChipInput(
-      getDashboardFilterValueInputId(filter.id, placement),
-    ) ?? menuAnchorElement;
+  const getOperandMenuFinalFocus = () => {
+    if (getIsMenuOpen(valueDropdownId)) {
+      return false;
+    }
+
+    return (
+      getEmptyRecordFilterChipInput(
+        getDashboardFilterValueInputId(filter.id, placement),
+      ) ?? menuAnchorElement
+    );
+  };
 
   return (
     <>
