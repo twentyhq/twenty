@@ -58,6 +58,7 @@ const RecordShowPageMainHeader = ({
         <RecordBreadcrumb
           objectNameSingular={objectNameSingular}
           objectRecordId={objectRecordId}
+          title={title}
         />
       }
       actionButton={children}

@@ -1,4 +1,4 @@
-import { memo, useContext } from 'react';
+import { memo, type ReactNode, useContext } from 'react';
 
 import { ObjectRecordShowPageBreadcrumb } from '@/object-record/record-show/components/ObjectRecordShowPageBreadcrumb';
 import { SecondPaneRecordBreadcrumb } from '@/object-record/record-show/components/SecondPaneRecordBreadcrumb';
@@ -7,10 +7,11 @@ import { PaneContext } from '@/pane-page/contexts/PaneContext';
 type RecordBreadcrumbProps = {
   objectNameSingular: string;
   objectRecordId: string;
+  title?: ReactNode;
 };
 
 export const RecordBreadcrumb = memo(
-  ({ objectNameSingular, objectRecordId }: RecordBreadcrumbProps) => {
+  ({ objectNameSingular, objectRecordId, title }: RecordBreadcrumbProps) => {
     const pane = useContext(PaneContext);
 
     if (pane?.panePosition === 'second') {
@@ -18,6 +19,7 @@ export const RecordBreadcrumb = memo(
         <SecondPaneRecordBreadcrumb
           objectNameSingular={objectNameSingular}
           objectRecordId={objectRecordId}
+          title={title}
         />
       );
     }
@@ -26,6 +28,7 @@ export const RecordBreadcrumb = memo(
       <ObjectRecordShowPageBreadcrumb
         objectNameSingular={objectNameSingular}
         objectRecordId={objectRecordId}
+        title={title}
       />
     );
   },

@@ -13,7 +13,7 @@ import { RecordTitleCell } from '@/object-record/record-title-cell/components/Re
 import { RecordTitleCellContainerType } from '@/object-record/record-title-cell/types/RecordTitleCellContainerType';
 import { useIsMobile } from 'twenty-ui/utilities';
 import { styled } from '@linaria/react';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { Avatar } from 'twenty-ui/primitives/data-display';
 import { themeCssVariables } from 'twenty-ui/theme';
@@ -70,9 +70,11 @@ const StyledPaginationInformation = styled.span`
 export const ObjectRecordShowPageBreadcrumb = ({
   objectNameSingular,
   objectRecordId,
+  title,
 }: {
   objectNameSingular: string;
   objectRecordId: string;
+  title?: ReactNode;
 }) => {
   const [isInitialLoad, setIsInitialLoad] = useState(true);
 
@@ -129,6 +131,7 @@ export const ObjectRecordShowPageBreadcrumb = ({
   return (
     <StyledEditableTitleContainer data-testid="top-bar-title">
       {isMobile ? (
+        !isDefined(title) &&
         isDefined(recordIdentifier) && (
           <StyledAvatarContainer>
             <Avatar
@@ -150,12 +153,14 @@ export const ObjectRecordShowPageBreadcrumb = ({
         </StyledEditableTitlePrefix>
       )}
       <StyledTitle isEmphasized={isMobile}>
-        <FieldContext.Provider value={titleFieldContextValue}>
-          <RecordTitleCell
-            sizeVariant={isMobile ? 'sm' : 'xs'}
-            containerType={RecordTitleCellContainerType.PageHeader}
-          />
-        </FieldContext.Provider>
+        {title ?? (
+          <FieldContext.Provider value={titleFieldContextValue}>
+            <RecordTitleCell
+              sizeVariant={isMobile ? 'sm' : 'xs'}
+              containerType={RecordTitleCellContainerType.PageHeader}
+            />
+          </FieldContext.Provider>
+        )}
       </StyledTitle>
       {!isMobile && isDefined(position) && (
         <StyledPaginationInformation>

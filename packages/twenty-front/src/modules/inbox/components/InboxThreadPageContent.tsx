@@ -34,7 +34,7 @@ export const InboxThreadPageContent = ({
         ) : undefined
       }
       headerTitlePrefix={headerTitlePrefix}
-      headerTitleMode={isDirectMessage ? 'record-title' : headerTitleMode}
+      headerTitleMode={headerTitleMode}
     />
   );
 };
