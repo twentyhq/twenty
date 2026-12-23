@@ -182,16 +182,50 @@ const isRecordMatchingNestedRelationFilter = ({
       parentRecord,
     });
 
+  const nestedFilterFieldNames = getFilteredFieldNames(nestedFilter);
+
   // Matches when any loaded record does, like the backend EXISTS.
   return getLoadedRelationRecords({
     relationRecord,
     relationTargetObjectNameSingular:
       relationTargetObjectMetadataItem.nameSingular,
-  }).some(
-    (relatedRecord) =>
-      isObject(relatedRecord) && isRecordMatchingNestedFilter(relatedRecord),
-  );
+  }).some((relatedRecord) => {
+    if (!isObject(relatedRecord)) {
+      return false;
+    }
+
+    // An optimistic record carries its relations as references, so the nested filter cannot be read from them.
+    const isRelatedRecordPartiallyLoaded = nestedFilterFieldNames.some(
+      (fieldName) =>
+        (relatedRecord as Record<string, unknown>)[fieldName] === undefined,
+    );
+
+    if (shouldAllowUnloadedRelationsToMatch && isRelatedRecordPartiallyLoaded) {
+      return !isWithinNegatedFilter;
+    }
+
+    return isRecordMatchingNestedFilter(relatedRecord);
+  });
 };
+
+const getFilteredFieldNames = (filter: RecordGqlOperationFilter): string[] =>
+  Object.entries(filter).flatMap(([filterKey, filterValue]) => {
+    if (!isObject(filterValue)) {
+      return [];
+    }
+
+    if (filterKey === 'and' || filterKey === 'or') {
+      return (Array.isArray(filterValue) ? filterValue : [filterValue]).flatMap(
+        getFilteredFieldNames,
+      );
+    }
+
+    if (filterKey === 'not') {
+      return getFilteredFieldNames(filterValue);
+    }
+
+    return [filterKey];
+  });
 
 // To-many values are an array (store) or a connection (GraphQL response).
 const getLoadedRelationRecords = ({

@@ -772,6 +772,62 @@ describe('isRecordMatchingFilter', () => {
       ).toBe(true);
     });
 
+    it('keeps a relation loaded as references when asked to let unloaded relations match', () => {
+      const personMockObjectMetadataItem = objectMetadataItems.find(
+        (item) => item.nameSingular === 'person',
+      )!;
+
+      const filter = {
+        pointOfContactForOpportunities: {
+          name: { eq: 'Renewal' },
+          or: [{ closeDate: { is: 'NULL' } }],
+        },
+      } as RecordGqlOperationFilter;
+
+      const canMatch = ({
+        opportunity,
+        shouldAllowUnloadedRelationsToMatch,
+      }: {
+        opportunity: Record<string, unknown>;
+        shouldAllowUnloadedRelationsToMatch: boolean;
+      }) =>
+        isRecordMatchingFilter({
+          record: {
+            id: personId,
+            pointOfContactForOpportunities: [opportunity],
+          },
+          filter,
+          objectMetadataItem: personMockObjectMetadataItem,
+          objectMetadataItems,
+          shouldAllowUnloadedRelationsToMatch,
+        });
+
+      const opportunityReference = { id: opportunityWithPointOfContact.id };
+
+      expect(
+        canMatch({
+          opportunity: opportunityReference,
+          shouldAllowUnloadedRelationsToMatch: true,
+        }),
+      ).toBe(true);
+      expect(
+        canMatch({
+          opportunity: opportunityReference,
+          shouldAllowUnloadedRelationsToMatch: false,
+        }),
+      ).toBe(false);
+      expect(
+        canMatch({
+          opportunity: {
+            ...opportunityReference,
+            name: 'Upsell',
+            closeDate: null,
+          },
+          shouldAllowUnloadedRelationsToMatch: true,
+        }),
+      ).toBe(false);
+    });
+
     it('matches a to-many relation when any loaded related record satisfies the nested filter', () => {
       const personMockObjectMetadataItem = objectMetadataItems.find(
         (item) => item.nameSingular === 'person',
