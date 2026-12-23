@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { stubGoogleChatApi } from 'src/__tests__/utils/stub-google-chat-api';
 import { GOOGLE_CHAT_ASSISTANT_STATUS_POLL_INTERVAL_MS } from 'src/logic-functions/constants/google-chat-assistant-status-poll-interval-ms';
+import { type GoogleChatReply } from 'src/logic-functions/types/google-chat-reply.type';
 import { startGoogleChatAssistantStatusUpdates } from 'src/logic-functions/utils/start-google-chat-assistant-status-updates';
 
 const { conversationMock } = vi.hoisted(() => ({ conversationMock: vi.fn() }));
@@ -12,6 +13,7 @@ vi.mock('twenty-sdk/logic-function', async (importOriginal) => ({
 }));
 
 const PLACEHOLDER_MESSAGE_NAME = 'spaces/5-V3-aAAAAE/messages/placeholder';
+const STREAM_MESSAGE_NAME = 'spaces/5-V3-aAAAAE/streamMessages/stream';
 
 const streamingToolCalls = (...toolNames: string[]) => ({
   messages: [],
@@ -29,10 +31,21 @@ const streamingToolCalls = (...toolNames: string[]) => ({
 describe('showing what the agent is doing in Google Chat', () => {
   let apiCalls: ReturnType<typeof stubGoogleChatApi>;
 
+  const buildReply = ({
+    placeholderMessageName,
+    streamMessage,
+  }: Partial<
+    Pick<GoogleChatReply, 'placeholderMessageName' | 'streamMessage'>
+  >): GoogleChatReply => ({
+    accessToken: 'access-token',
+    replyTarget: { spaceName: 'spaces/5-V3-aAAAAE', threadName: undefined },
+    placeholderMessageName,
+    streamMessage,
+  });
+
   const start = (placeholderMessageName: string | undefined) =>
     startGoogleChatAssistantStatusUpdates({
-      accessToken: 'access-token',
-      placeholderMessageName,
+      reply: buildReply({ placeholderMessageName }),
       requestId: 'request-1',
     });
 
@@ -78,6 +91,40 @@ describe('showing what the agent is doing in Google Chat', () => {
       },
       expect.objectContaining({ body: { text: '_Updating one company…_' } }),
     ]);
+  });
+
+  it('writes the status of a stream with the token of the last write', async () => {
+    const reply = buildReply({
+      streamMessage: { name: STREAM_MESSAGE_NAME, chunkToken: 'token-0' },
+    });
+    const stop = startGoogleChatAssistantStatusUpdates({
+      reply,
+      requestId: 'request-1',
+    });
+
+    conversationMock.mockResolvedValue(
+      streamingToolCalls('find_many_companies'),
+    );
+    await waitForNextPoll();
+    conversationMock.mockResolvedValue(streamingToolCalls('search_records'));
+    await waitForNextPoll();
+    await stop();
+
+    expect(apiCalls).toEqual([
+      {
+        httpMethod: 'PATCH',
+        path: STREAM_MESSAGE_NAME,
+        query: { updateMask: 'progressText' },
+        body: {
+          nextChunkToken: 'token-0',
+          progressText: 'Looking up companies…',
+        },
+      },
+      expect.objectContaining({
+        body: { nextChunkToken: 'token-1', progressText: 'Searching records…' },
+      }),
+    ]);
+    expect(reply.streamMessage?.chunkToken).toBe('token-2');
   });
 
   it('keeps going when Google Chat refuses a status', async () => {
@@ -130,7 +177,7 @@ describe('showing what the agent is doing in Google Chat', () => {
     expect(apiCalls).toEqual([]);
   });
 
-  it('does not look at the agent without a placeholder to update', async () => {
+  it('does not look at the agent without a reply to update', async () => {
     const stop = start(undefined);
 
     await waitForNextPoll();
