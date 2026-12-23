@@ -18,7 +18,11 @@ type PermissionsApplication = Pick<
 
 type PermissionsUserAuthContext = Pick<
   UserWorkspaceAuthContext,
-  'type' | 'workspaceMemberId' | 'agentId' | 'runtimeLimitingRole'
+  | 'type'
+  | 'workspaceMemberId'
+  | 'agentId'
+  | 'runtimeLimitingRole'
+  | 'inheritedLimits'
 > & {
   workspace: PermissionsWorkspace;
   application?: PermissionsApplication;
@@ -26,7 +30,7 @@ type PermissionsUserAuthContext = Pick<
 
 type PermissionsApiKeyAuthContext = Pick<
   ApiKeyWorkspaceAuthContext,
-  'type' | 'agentId' | 'runtimeLimitingRole'
+  'type' | 'agentId' | 'runtimeLimitingRole' | 'inheritedLimits'
 > & {
   workspace: PermissionsWorkspace;
   apiKey: Pick<ApiKeyWorkspaceAuthContext['apiKey'], 'id'>;
@@ -35,7 +39,7 @@ type PermissionsApiKeyAuthContext = Pick<
 
 type PermissionsApplicationAuthContext = Pick<
   ApplicationWorkspaceAuthContext,
-  'type' | 'agentId' | 'runtimeLimitingRole'
+  'type' | 'agentId' | 'runtimeLimitingRole' | 'inheritedLimits'
 > & {
   workspace: PermissionsWorkspace;
   application: PermissionsApplication;

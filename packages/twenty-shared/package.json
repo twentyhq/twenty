@@ -30,6 +30,7 @@
     "@types/uuid": "^9.0.2",
     "@typescript/native-preview": "^7.0.0-dev.20260116.1",
     "babel-plugin-module-resolver": "^5.0.2",
+    "emojibase-data": "17.0.0",
     "glob": "^14.0.7",
     "jest": "29.7.0",
     "jest-environment-jsdom": "30.0.0-beta.3",
@@ -135,6 +136,14 @@
         "default": "./dist/front-component-build/index.mjs"
       },
       "require": "./dist/front-component-build/index.cjs"
+    },
+    "./glyph": {
+      "types": "./dist/glyph/index.d.ts",
+      "import": {
+        "development": "./dist/dev/glyph/index.mjs",
+        "default": "./dist/glyph/index.mjs"
+      },
+      "require": "./dist/glyph/index.cjs"
     },
     "./i18n": {
       "types": "./dist/i18n/index.d.ts",
@@ -251,6 +260,7 @@
     "database-events",
     "expression",
     "front-component-build",
+    "glyph",
     "i18n",
     "logic-function",
     "markdown",
@@ -290,6 +300,9 @@
       ],
       "front-component-build": [
         "dist/front-component-build/index.d.ts"
+      ],
+      "glyph": [
+        "dist/glyph/index.d.ts"
       ],
       "i18n": [
         "dist/i18n/index.d.ts"

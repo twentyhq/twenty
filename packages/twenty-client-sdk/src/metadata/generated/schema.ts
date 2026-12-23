@@ -472,6 +472,7 @@ export interface ApplicationBillingPrice {
     amountCents: Scalars['Int']
     billingPeriod: ApplicationBillingPricePeriod
     currency: ApplicationBillingPriceCurrency
+    freeQuantity?: Scalars['Int']
     label: Scalars['String']
     per?: ApplicationBillingPriceUnit
     type: ApplicationBillingPriceType
@@ -2730,6 +2731,7 @@ export interface Mutation {
     createAppMessageChannel: MessageChannel
     createApplicationFileUploads: CreateApplicationFileUploadsResult
     createApplicationRegistration: CreateApplicationRegistration
+    createApplicationRegistrationBillingPrice: ApplicationRegistration
     createApprovedAccessDomain: ApprovedAccessDomain
     createBillingPaymentMethodSetupIntent: BillingPaymentIntent
     createCalendarEvent: CreateCalendarEventOutput
@@ -2780,6 +2782,7 @@ export interface Mutation {
     deleteAppKeyValue: Scalars['Boolean']
     deleteAppMessageChannel: MessageChannel
     deleteApplicationRegistration: Scalars['Boolean']
+    deleteApplicationRegistrationBillingPrice: ApplicationRegistration
     deleteApprovedAccessDomain: Scalars['Boolean']
     deleteCommandMenuItem: CommandMenuItem
     deleteConnectedAccount: ConnectedAccountPublicDTO
@@ -2960,6 +2963,7 @@ export interface Mutation {
     updateApplication: Application
     updateApplicationRegistration: ApplicationRegistration
     updateApplicationRegistrationBilling: ApplicationRegistration
+    updateApplicationRegistrationBillingPrice: ApplicationRegistration
     updateApplicationRegistrationVariable: ApplicationRegistrationVariable
     updateCalendarChannel: CalendarChannel
     updateCommandMenuItem: CommandMenuItem
@@ -5498,6 +5502,7 @@ export interface ApplicationBillingPriceGenqlSelection{
     amountCents?: boolean | number
     billingPeriod?: boolean | number
     currency?: boolean | number
+    freeQuantity?: boolean | number
     label?: boolean | number
     per?: boolean | number
     type?: boolean | number
@@ -5505,8 +5510,6 @@ export interface ApplicationBillingPriceGenqlSelection{
     __typename?: boolean | number
     __scalar?: boolean | number
 }
-
-export interface ApplicationBillingPriceInput {amountCents: Scalars['Int'],label: Scalars['String'],per?: (ApplicationBillingPriceUnit | null),universalIdentifier?: (Scalars['String'] | null)}
 
 export interface ApplicationCapabilityGrantGenqlSelection{
     grantedCapabilities?: boolean | number
@@ -6668,6 +6671,8 @@ export interface CreateApplicationRegistrationGenqlSelection{
     __scalar?: boolean | number
 }
 
+export interface CreateApplicationRegistrationBillingPriceInput {amountCents: Scalars['Int'],applicationRegistrationId: Scalars['String'],freeQuantity?: (Scalars['Int'] | null),label: Scalars['String'],per?: (ApplicationBillingPriceUnit | null)}
+
 export interface CreateApplicationRegistrationInput {name: Scalars['String'],oAuthRedirectUris?: (Scalars['String'][] | null),oAuthScopes?: (Scalars['String'][] | null),universalIdentifier?: (Scalars['String'] | null)}
 
 export interface CreateApprovedAccessDomainInput {domain: Scalars['String'],email: Scalars['String']}
@@ -6786,6 +6791,8 @@ before?: (Scalars['ConnectionCursor'] | null),
 first?: (Scalars['Int'] | null),
 /** Paginate last */
 last?: (Scalars['Int'] | null)}
+
+export interface DeleteApplicationRegistrationBillingPriceInput {applicationRegistrationId: Scalars['String'],universalIdentifier: Scalars['String']}
 
 export interface DeleteApprovedAccessDomainInput {id: Scalars['UUID']}
 
@@ -8064,6 +8071,7 @@ export interface MutationGenqlSelection{
     createAppMessageChannel?: (MessageChannelGenqlSelection & { __args: {input: CreateAppMessageChannelInput} })
     createApplicationFileUploads?: (CreateApplicationFileUploadsResultGenqlSelection & { __args: {applicationUniversalIdentifier: Scalars['String'], files: ApplicationFileUploadRequestInput[]} })
     createApplicationRegistration?: (CreateApplicationRegistrationGenqlSelection & { __args: {input: CreateApplicationRegistrationInput} })
+    createApplicationRegistrationBillingPrice?: (ApplicationRegistrationGenqlSelection & { __args: {input: CreateApplicationRegistrationBillingPriceInput} })
     createApprovedAccessDomain?: (ApprovedAccessDomainGenqlSelection & { __args: {input: CreateApprovedAccessDomainInput} })
     createBillingPaymentMethodSetupIntent?: BillingPaymentIntentGenqlSelection
     createCalendarEvent?: (CreateCalendarEventOutputGenqlSelection & { __args: {input: CreateCalendarEventInput} })
@@ -8114,6 +8122,7 @@ export interface MutationGenqlSelection{
     deleteAppKeyValue?: { __args: {key: Scalars['String'], scope?: (AppKeyValueScope | null)} }
     deleteAppMessageChannel?: (MessageChannelGenqlSelection & { __args: {id: Scalars['UUID']} })
     deleteApplicationRegistration?: { __args: {id: Scalars['String']} }
+    deleteApplicationRegistrationBillingPrice?: (ApplicationRegistrationGenqlSelection & { __args: {input: DeleteApplicationRegistrationBillingPriceInput} })
     deleteApprovedAccessDomain?: { __args: {input: DeleteApprovedAccessDomainInput} }
     deleteCommandMenuItem?: (CommandMenuItemGenqlSelection & { __args: {id: Scalars['UUID']} })
     deleteConnectedAccount?: (ConnectedAccountPublicDTOGenqlSelection & { __args: {id: Scalars['UUID']} })
@@ -8294,6 +8303,7 @@ export interface MutationGenqlSelection{
     updateApplication?: (ApplicationGenqlSelection & { __args: {id: Scalars['UUID'], input: UpdateApplicationInput} })
     updateApplicationRegistration?: (ApplicationRegistrationGenqlSelection & { __args: {input: UpdateApplicationRegistrationInput} })
     updateApplicationRegistrationBilling?: (ApplicationRegistrationGenqlSelection & { __args: {input: UpdateApplicationRegistrationBillingInput} })
+    updateApplicationRegistrationBillingPrice?: (ApplicationRegistrationGenqlSelection & { __args: {input: UpdateApplicationRegistrationBillingPriceInput} })
     updateApplicationRegistrationVariable?: (ApplicationRegistrationVariableGenqlSelection & { __args: {input: UpdateApplicationRegistrationVariableInput} })
     updateCalendarChannel?: (CalendarChannelGenqlSelection & { __args: {input: UpdateCalendarChannelInput} })
     updateCommandMenuItem?: (CommandMenuItemGenqlSelection & { __args: {input: UpdateCommandMenuItemInput} })
@@ -9843,7 +9853,9 @@ export interface UpdateAppMessageChannelInput {displayName?: (Scalars['String'] 
 
 export interface UpdateApplicationInput {autoUpgrade?: (Scalars['Boolean'] | null)}
 
-export interface UpdateApplicationRegistrationBillingInput {billingOperationAmounts?: (ApplicationBillingOperationAmountInput[] | null),billingPrices?: (ApplicationBillingPriceInput[] | null),id: Scalars['String']}
+export interface UpdateApplicationRegistrationBillingInput {billingOperationAmounts?: (ApplicationBillingOperationAmountInput[] | null),id: Scalars['String']}
+
+export interface UpdateApplicationRegistrationBillingPriceInput {amountCents: Scalars['Int'],applicationRegistrationId: Scalars['String'],freeQuantity?: (Scalars['Int'] | null),label: Scalars['String'],per?: (ApplicationBillingPriceUnit | null),universalIdentifier: Scalars['String']}
 
 export interface UpdateApplicationRegistrationInput {id: Scalars['String'],update: UpdateApplicationRegistrationPayload}
 

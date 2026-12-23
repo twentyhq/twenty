@@ -13,6 +13,7 @@ import { WorkspaceDomainsModule } from 'src/engine/core-modules/domain/workspace
 import { LogicFunctionExecutionThrottleModule } from 'src/engine/core-modules/logic-function/logic-function-execution-throttle/logic-function-execution-throttle.module';
 import { LogicFunctionPermissionModule } from 'src/engine/core-modules/logic-function/logic-function-permission/logic-function-permission.module';
 import { LogicFunctionExecutorService } from 'src/engine/core-modules/logic-function/logic-function-executor/logic-function-executor.service';
+import { PermissionsModule } from 'src/engine/permissions/permissions.module';
 import { UsageLimitModule } from 'src/engine/core-modules/usage-limit/usage-limit.module';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
@@ -32,6 +33,7 @@ import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache
     UsageLimitModule,
     CoreEntityCacheModule,
     LogicFunctionPermissionModule,
+    PermissionsModule,
     TypeOrmModule.forFeature([WorkspaceEntity]),
   ],
   providers: [LogicFunctionExecutorService],

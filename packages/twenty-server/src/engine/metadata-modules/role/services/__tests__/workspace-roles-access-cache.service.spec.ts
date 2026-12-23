@@ -73,7 +73,6 @@ describe('WorkspaceRolesAccessCacheService', () => {
       }),
     ).toEqual({
       role: {
-        source: 'role',
         canUpdateAllSettings: true,
         canAccessAllTools: false,
         canAccessAllApplications: true,
@@ -89,7 +88,6 @@ describe('WorkspaceRolesAccessCacheService', () => {
         },
       },
       'empty-role': {
-        source: 'role',
         canUpdateAllSettings: false,
         canAccessAllTools: false,
         canAccessAllApplications: false,

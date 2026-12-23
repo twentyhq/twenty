@@ -4,7 +4,6 @@ import { msg } from '@lingui/core/macro';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { TRIGGER_STEP_ID } from 'twenty-shared/workflow';
 
-import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { type CoreWorkflowVersionDTO } from 'src/engine/core-modules/workflow/dtos/core-workflow-version.dto';
 import { type CreateCoreWorkflowVersionStepInput } from 'src/engine/core-modules/workflow/dtos/create-core-workflow-version-step.input';
 import { type WorkflowStepPositionUpdateInput } from 'src/engine/core-modules/workflow/dtos/update-workflow-step-position-update.input';
@@ -62,11 +61,9 @@ export class CoreWorkflowVersionMutationWorkspaceService {
 
   async createStep({
     workspaceId,
-    authContext,
     input,
   }: {
     workspaceId: string;
-    authContext: WorkspaceAuthContext;
     input: CreateCoreWorkflowVersionStepInput;
   }): Promise<WorkflowVersionStepChangesDTO> {
     const {
@@ -95,15 +92,6 @@ export class CoreWorkflowVersionMutationWorkspaceService {
           defaultSettings,
         },
       );
-
-    await this.workflowVersionStepOperationsWorkspaceService.assertCanAddApplicationStepsOrThrow(
-      {
-        workspaceId,
-        authContext,
-        steps: [builtStep, ...(additionalCreatedSteps ?? [])],
-        existingSteps: [],
-      },
-    );
 
     const { updatedSteps, updatedTrigger } = insertStep({
       existingSteps: steps ?? [],
@@ -134,12 +122,10 @@ export class CoreWorkflowVersionMutationWorkspaceService {
 
   async duplicateStep({
     workspaceId,
-    authContext,
     coreWorkflowVersionId,
     stepId,
   }: {
     workspaceId: string;
-    authContext: WorkspaceAuthContext;
     coreWorkflowVersionId: string;
     stepId: string;
   }): Promise<WorkflowVersionStepChangesDTO> {
@@ -168,15 +154,6 @@ export class CoreWorkflowVersionMutationWorkspaceService {
         step: clonedStep,
       });
 
-    await this.workflowVersionStepOperationsWorkspaceService.assertCanAddApplicationStepsOrThrow(
-      {
-        workspaceId,
-        authContext,
-        steps: [duplicatedStep],
-        existingSteps: [],
-      },
-    );
-
     const { updatedSteps, updatedTrigger } = insertStep({
       existingSteps: steps ?? [],
       existingTrigger: trigger,
@@ -202,12 +179,10 @@ export class CoreWorkflowVersionMutationWorkspaceService {
 
   async updateStep({
     workspaceId,
-    authContext,
     coreWorkflowVersionId,
     step,
   }: {
     workspaceId: string;
-    authContext: WorkspaceAuthContext;
     coreWorkflowVersionId: string;
     step: WorkflowAction;
   }): Promise<WorkflowStepDTO> {
@@ -245,15 +220,6 @@ export class CoreWorkflowVersionMutationWorkspaceService {
           workspaceId,
         })
       : { updatedStep: step, additionalCreatedSteps: undefined };
-
-    await this.workflowVersionStepOperationsWorkspaceService.assertCanAddApplicationStepsOrThrow(
-      {
-        workspaceId,
-        authContext,
-        steps: [updatedStep, ...(additionalCreatedSteps ?? [])],
-        existingSteps: steps,
-      },
-    );
 
     const updatedSteps = steps.map((candidateStep) =>
       candidateStep.id === step.id ? updatedStep : candidateStep,

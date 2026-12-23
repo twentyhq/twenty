@@ -7,7 +7,6 @@ export type ApplicationAccess = {
 
 // plain data, as it is cached per role and carried by a run's auth context
 export type RoleAccess = {
-  source: 'role' | 'runScope';
   canUpdateAllSettings: boolean;
   canAccessAllTools: boolean;
   canAccessAllApplications: boolean;
@@ -23,11 +22,6 @@ export type TwentyPermissionFlagAccess = Pick<
   | 'canAccessAllTools'
   | 'permissionFlagUniversalIdentifiers'
 >;
-
-export type ApplicationKind =
-  | 'twentyStandard'
-  | 'workspaceCustom'
-  | 'installed';
 
 export type PermissionFlagReference = {
   universalIdentifier: string;

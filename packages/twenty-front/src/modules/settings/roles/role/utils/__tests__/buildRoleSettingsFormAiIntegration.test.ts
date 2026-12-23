@@ -4,16 +4,20 @@ import { type RoleWithPartialMembers } from '@/settings/roles/types/RoleWithPart
 
 const ROLES_FLAG = { id: 'roles-id', flag: 'ROLES', roleId: 'role-id' };
 const HIDDEN_FLAG = { id: 'hidden-id', flag: 'HIDDEN', roleId: 'role-id' };
-const EXA = { id: 'exa-id', name: 'Exa', isWorkspaceCustomApplication: false };
+const EXA = {
+  id: 'exa-id',
+  universalIdentifier: 'exa',
+  name: 'Exa',
+};
 const LINKEDIN = {
   id: 'linkedin-id',
+  universalIdentifier: 'linkedin',
   name: 'LinkedIn',
-  isWorkspaceCustomApplication: false,
 };
 const CUSTOM = {
   id: 'custom-id',
+  universalIdentifier: 'workspace-custom',
   name: 'Custom',
-  isWorkspaceCustomApplication: true,
 };
 
 const buildIntegration = ({
@@ -105,7 +109,7 @@ describe('buildRoleSettingsFormAiIntegration', () => {
     });
   });
 
-  it('should keep the installed apps as they are when apps installed later change', () => {
+  it('should change only the default when all apps changes', () => {
     const onUpdate = jest.fn();
 
     buildIntegration({ onUpdate }).onUpdate({
@@ -114,13 +118,30 @@ describe('buildRoleSettingsFormAiIntegration', () => {
 
     expect(onUpdate).toHaveBeenCalledWith({
       canAccessAllApplications: true,
-      roleApplications: [EXA, LINKEDIN, CUSTOM].map(({ id }) =>
+      roleApplications: [],
+    });
+  });
+
+  it('should set its own access only on an app that differs from the default, the workspace app included', () => {
+    const onUpdate = jest.fn();
+
+    buildIntegration({ onUpdate }).onUpdate({
+      canAccessAllApplications: 'true',
+      usableApplicationIds: ['exa-id'],
+    });
+
+    expect(onUpdate).toHaveBeenCalledWith({
+      canAccessAllApplications: true,
+      roleApplications: [
         expect.objectContaining({
-          authorizedApplicationId: id,
-          canAccessApplication: id === CUSTOM.id,
-          canAccessAllPermissionFlags: false,
+          authorizedApplicationId: 'linkedin-id',
+          canAccessApplication: false,
         }),
-      ),
+        expect.objectContaining({
+          authorizedApplicationId: 'custom-id',
+          canAccessApplication: false,
+        }),
+      ],
     });
   });
 

@@ -11,6 +11,7 @@ import {
 import { type MessagingProviderThreadReadMarker } from 'src/engine/metadata-modules/messaging-provider/types/messaging-provider-thread-read-marker.type';
 import { findMessagingProviderLogicFunction } from 'src/engine/metadata-modules/messaging-provider/utils/find-messaging-provider-logic-function.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
+import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 
 @Injectable()
 export class MessagingProviderThreadReadMarkerService {
@@ -72,7 +73,7 @@ export class MessagingProviderThreadReadMarkerService {
       logicFunctionId: markThreadAsReadLogicFunctionId,
       workspaceId,
       payload: { messagingProviderName: messagingProvider.name, ...payload },
-      invocation: { type: 'trigger' },
+      authContext: buildSystemAuthContext(workspaceId),
       shouldEnforceUsageLimits: true,
       toException: (reason) =>
         new MessagingProviderException(

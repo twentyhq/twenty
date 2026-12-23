@@ -503,7 +503,7 @@ describe('application workflow execution permissions', () => {
       expect(executeSpy).toHaveBeenCalledWith(
         expect.objectContaining({
           workspaceId: SEED_APPLE_WORKSPACE_ID,
-          invocation: expect.objectContaining({
+          authContext: expect.objectContaining({
             userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JANE,
           }),
         }),

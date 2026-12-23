@@ -16,6 +16,7 @@ import {
 } from 'src/engine/core-modules/application/connection-provider/constants/connection-check-rate-limit.constant';
 import { type ConnectionCheckResultDTO } from 'src/engine/core-modules/application/connection-provider/dtos/connection-check-result.dto';
 import { restrictConnectionCheckActionToProvider } from 'src/engine/core-modules/application/connection-provider/utils/restrict-connection-check-action-to-provider.util';
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { ThrottlerService } from 'src/engine/core-modules/throttler/throttler.service';
 import { ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
 import { buildConnectedAccountUsableByCallerWhere } from 'src/engine/metadata-modules/connected-account/utils/build-connected-account-usable-by-caller-where.util';
@@ -34,13 +35,13 @@ export class ConnectionCheckService {
   async runForConnectionProvider({
     connectionProviderId,
     workspaceId,
-    userId,
     userWorkspaceId,
+    authContext,
   }: {
     connectionProviderId: string;
     workspaceId: string;
-    userId: string;
     userWorkspaceId: string;
+    authContext: WorkspaceAuthContext;
   }): Promise<ConnectionCheckResultDTO[]> {
     const provider = await this.connectionProviderService.findOneByIdOrThrow({
       id: connectionProviderId,
@@ -96,8 +97,7 @@ export class ConnectionCheckService {
                 provider,
                 workspaceId,
                 connectedAccountId: connectedAccount.id,
-                userId,
-                userWorkspaceId,
+                authContext,
               },
             );
 

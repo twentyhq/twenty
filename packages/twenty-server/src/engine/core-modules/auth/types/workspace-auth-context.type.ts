@@ -1,6 +1,7 @@
 import { type ActingAgent } from 'src/engine/core-modules/auth/types/acting-agent.type';
 import { type ActingWorkflow } from 'src/engine/core-modules/auth/types/acting-workflow.type';
 import { type RawAuthContext } from 'src/engine/core-modules/auth/types/raw-auth-context.type';
+import { type InheritedLimit } from 'src/engine/permissions/principal/types/inherited-limit.type';
 import { type RuntimeLimitingRole } from 'src/engine/permissions/principal/types/runtime-limiting-role.type';
 import { type UserSessionVariant } from 'src/engine/core-modules/auth/types/user-session-variant.type';
 
@@ -23,6 +24,8 @@ export interface ApiKeyWorkspaceAuthContext extends BaseWorkspaceAuthContext {
   application?: NonNullable<RawAuthContext['application']>;
   agentId?: string;
   runtimeLimitingRole?: RuntimeLimitingRole;
+  // What the caller itself was started through, on top of its own agent and scope
+  inheritedLimits?: InheritedLimit[];
 }
 
 export interface UserWorkspaceAuthContext extends BaseWorkspaceAuthContext {
@@ -37,6 +40,7 @@ export interface UserWorkspaceAuthContext extends BaseWorkspaceAuthContext {
   agentId?: string;
   // Set when an AI run narrows the caller to an inline scope
   runtimeLimitingRole?: RuntimeLimitingRole;
+  inheritedLimits?: InheritedLimit[];
 }
 
 export interface ApplicationWorkspaceAuthContext extends BaseWorkspaceAuthContext {
@@ -48,6 +52,7 @@ export interface ApplicationWorkspaceAuthContext extends BaseWorkspaceAuthContex
   // The agent named in the token only narrows its roles; unlike actingAgent, writes are not attributed to it
   agentId?: string;
   runtimeLimitingRole?: RuntimeLimitingRole;
+  inheritedLimits?: InheritedLimit[];
 }
 
 export interface SystemWorkspaceAuthContext extends BaseWorkspaceAuthContext {
