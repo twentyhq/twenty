@@ -94,7 +94,7 @@ To release an update:
 
 1. Bump the `version` field in your `package.json` (e.g. `1.2.3` → `1.2.4`, `1.3.0`, or `2.0.0`)
 2. Run `twenty app publish --private --remote production`
-3. Workspaces that have the app installed and enabled auto-upgrade for it (in the app's Overview tab) are upgraded automatically in the background; the others will see the upgrade available in their settings
+3. Workspaces that have the app installed and enabled auto-upgrade for it (in the app's Overview tab) are upgraded automatically in the background; the others will see the upgrade available in their settings. The owner workspace is always upgraded: auto-upgrade cannot be turned off there
 
 <Note>
   Pre-release tags work as expected: bumping `1.0.0-rc.1` → `1.0.0-rc.2` is

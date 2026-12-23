@@ -45,6 +45,7 @@ type SettingsApplicationDetailGeneralTabProps = {
     | 'id'
     | 'logoUrl'
     | 'autoUpgrade'
+    | 'isAutoUpgradeForced'
     | 'canBeUninstalled'
     | 'functionsBaseUrl'
     | 'primaryPublicDomainId'
@@ -278,6 +279,7 @@ export const SettingsApplicationDetailGeneralTab = ({
             <SettingsApplicationAutoUpdateSection
               applicationId={application.id}
               autoUpgrade={application.autoUpgrade}
+              isAutoUpgradeForced={application.isAutoUpgradeForced}
             />
           )}
           {hasHttpTriggeredFunctions && (

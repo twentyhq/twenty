@@ -420,6 +420,7 @@ export interface Application {
     grantedIframeMediaPermissions: IframeMediaPermission[]
     healthCheckLogicFunctionId?: Scalars['UUID']
     id: Scalars['UUID']
+    isAutoUpgradeForced: Scalars['Boolean']
     isUninstallBlockedByOtherWorkspaceInstallations: Scalars['Boolean']
     logicFunctions: LogicFunction[]
     logoFileId?: Scalars['UUID']
@@ -5411,6 +5412,7 @@ export interface ApplicationGenqlSelection{
     grantedIframeMediaPermissions?: IframeMediaPermissionGenqlSelection
     healthCheckLogicFunctionId?: boolean | number
     id?: boolean | number
+    isAutoUpgradeForced?: boolean | number
     isUninstallBlockedByOtherWorkspaceInstallations?: boolean | number
     logicFunctions?: LogicFunctionGenqlSelection
     logoFileId?: boolean | number

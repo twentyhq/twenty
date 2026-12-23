@@ -239,6 +239,19 @@ export class ApplicationResolver {
 
   @ResolveField(() => Boolean)
   @UseGuards(NoPermissionGuard)
+  isAutoUpgradeForced(
+    @Parent()
+    application: Pick<ApplicationDTO, 'applicationRegistrationId'>,
+    @AuthWorkspace() workspace: WorkspaceEntity,
+  ): Promise<boolean> {
+    return this.applicationService.isAutoUpgradeForced({
+      applicationRegistrationId: application.applicationRegistrationId,
+      workspaceId: workspace.id,
+    });
+  }
+
+  @ResolveField(() => Boolean)
+  @UseGuards(NoPermissionGuard)
   isUninstallBlockedByOtherWorkspaceInstallations(
     @Parent()
     application: Pick<ApplicationDTO, 'id' | 'applicationRegistrationId'>,

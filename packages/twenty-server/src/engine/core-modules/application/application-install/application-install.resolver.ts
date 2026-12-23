@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { Args, Int, Mutation, Query } from '@nestjs/graphql';
 
+import { msg } from '@lingui/core/macro';
 import { PermissionFlagType } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -26,6 +27,10 @@ import { ApplicationUninstallRunnerService } from 'src/engine/core-modules/appli
 import { UninstallApplicationInput } from 'src/engine/core-modules/application/application-manifest/dtos/uninstall-application.input';
 import { MarketplaceQueryService } from 'src/engine/core-modules/application/application-marketplace/marketplace-query.service';
 import { ApplicationRegistrationExceptionFilter } from 'src/engine/core-modules/application/application-registration/application-registration-exception-filter';
+import {
+  ApplicationException,
+  ApplicationExceptionCode,
+} from 'src/engine/core-modules/application/application.exception';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { ApplicationDTO } from 'src/engine/core-modules/application/dtos/application.dto';
 import { UpdateApplicationInput } from 'src/engine/core-modules/application/dtos/update-application.input';
@@ -394,10 +399,27 @@ export class ApplicationInstallResolver {
     @Args('input') input: UpdateApplicationInput,
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
   ) {
-    await this.applicationService.findOneApplicationWithRelationsOrThrow({
-      id,
-      workspaceId,
-    });
+    const application =
+      await this.applicationService.findOneApplicationWithRelationsOrThrow({
+        id,
+        workspaceId,
+      });
+
+    if (
+      input.autoUpgrade === false &&
+      (await this.applicationService.isAutoUpgradeForced({
+        applicationRegistrationId: application.applicationRegistrationId,
+        workspaceId,
+      }))
+    ) {
+      throw new ApplicationException(
+        `Auto-upgrade cannot be disabled for application ${application.universalIdentifier} in its owner workspace ${workspaceId}`,
+        ApplicationExceptionCode.FORBIDDEN,
+        {
+          userFriendlyMessage: msg`Auto-upgrade cannot be turned off in the workspace that owns this app.`,
+        },
+      );
+    }
 
     return this.applicationService.update(id, {
       ...(isDefined(input.autoUpgrade)

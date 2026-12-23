@@ -40,6 +40,7 @@ const REFRESHED_APPLICATION: FindOneApplicationQuery['findOneApplication'] = {
   canBeUninstalled: true,
   functionsBaseUrl: null,
   primaryPublicDomainId: null,
+  isAutoUpgradeForced: false,
   isUninstallBlockedByOtherWorkspaceInstallations: false,
   autoUpgrade: false,
   createdAt: '2026-11-02T00:00:00.000Z',

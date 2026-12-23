@@ -11,6 +11,7 @@ export const CUSTOM_WORKSPACE_APPLICATION_MOCK = {
   settingsMenuItems: [],
   availablePackages: {},
   canBeUninstalled: false,
+  isAutoUpgradeForced: false,
   isUninstallBlockedByOtherWorkspaceInstallations: false,
   autoUpgrade: false,
   runHealthCheckOnUserPreferences: false,

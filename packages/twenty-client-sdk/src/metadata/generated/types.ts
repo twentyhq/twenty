@@ -1185,6 +1185,9 @@ export default {
             "id": [
                 621
             ],
+            "isAutoUpgradeForced": [
+                1
+            ],
             "isUninstallBlockedByOtherWorkspaceInstallations": [
                 1
             ],

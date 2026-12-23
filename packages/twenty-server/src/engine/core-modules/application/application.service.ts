@@ -448,6 +448,23 @@ export class ApplicationService {
       .getCount();
   }
 
+  async isAutoUpgradeForced({
+    applicationRegistrationId,
+    workspaceId,
+  }: {
+    applicationRegistrationId?: string | null;
+    workspaceId: string;
+  }): Promise<boolean> {
+    if (!isDefined(applicationRegistrationId)) {
+      return false;
+    }
+
+    return this.applicationRegistrationRepository.existsBy({
+      id: applicationRegistrationId,
+      ownerWorkspaceId: workspaceId,
+    });
+  }
+
   async isUninstallBlockedByOtherWorkspaceInstallations({
     applicationId,
     applicationRegistrationId,

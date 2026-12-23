@@ -591,6 +591,7 @@ export type Application = {
   grantedIframeMediaPermissions: Array<IframeMediaPermission>;
   healthCheckLogicFunctionId?: Maybe<Scalars['UUID']['output']>;
   id: Scalars['UUID']['output'];
+  isAutoUpgradeForced: Scalars['Boolean']['output'];
   isUninstallBlockedByOtherWorkspaceInstallations: Scalars['Boolean']['output'];
   logicFunctions: Array<LogicFunction>;
   logoFileId?: Maybe<Scalars['UUID']['output']>;

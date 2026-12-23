@@ -57,6 +57,7 @@ const meta: Meta<PageDecoratorArgs> = {
                 applicationRegistrationId: null,
                 applicationRegistration: null,
                 canBeUninstalled: true,
+                isAutoUpgradeForced: false,
                 isUninstallBlockedByOtherWorkspaceInstallations: false,
                 autoUpgrade: false,
                 requestedRoleId: null,

@@ -194,6 +194,7 @@ const buildApplicationHandlers = ({
           applicationRegistrationId: null,
           applicationRegistration: null,
           canBeUninstalled: true,
+          isAutoUpgradeForced: false,
           isUninstallBlockedByOtherWorkspaceInstallations: false,
           autoUpgrade: false,
           requestedRoleId: null,

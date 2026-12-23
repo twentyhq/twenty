@@ -20,6 +20,7 @@ import {
   UPGRADE_WORKSPACE_APPLICATION_JOB_OPTIONS,
   type UpgradeWorkspaceApplicationJobData,
 } from 'src/engine/core-modules/application/jobs/upgrade-workspace-application.job-constants';
+import { isApplicationAutoUpgradeEnabled } from 'src/engine/core-modules/application/utils/is-application-auto-upgrade-enabled.util';
 import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decorators/message-queue.decorator';
 import { type MessageQueueJobProgressContext } from 'src/engine/core-modules/message-queue/interfaces/message-queue-job.interface';
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
@@ -87,7 +88,6 @@ export class ApplicationUpgradeService {
     const applications = await this.unscopedApplicationRepository.find({
       where: {
         applicationRegistrationId,
-        ...(onlyAutoUpgrade ? { autoUpgrade: true } : {}),
         ...(isNonEmptyArray(workspaceIds)
           ? { workspaceId: In(workspaceIds) }
           : {}),
@@ -95,7 +95,13 @@ export class ApplicationUpgradeService {
     });
 
     const outdatedApplications = applications.filter(
-      (application) => application.version !== targetVersion,
+      (application) =>
+        application.version !== targetVersion &&
+        (!onlyAutoUpgrade ||
+          isApplicationAutoUpgradeEnabled({
+            application,
+            applicationRegistration: appRegistration,
+          })),
     );
 
     const provisionedWorkspaceIds = new Set(
@@ -272,7 +278,13 @@ export class ApplicationUpgradeService {
       return;
     }
 
-    if (onlyAutoUpgrade && !application.autoUpgrade) {
+    if (
+      onlyAutoUpgrade &&
+      !isApplicationAutoUpgradeEnabled({
+        application,
+        applicationRegistration: appRegistration,
+      })
+    ) {
       this.logger.log(
         `Skipping upgrade of ${appRegistration.universalIdentifier} on workspace ${workspaceId}: auto upgrade is disabled`,
       );

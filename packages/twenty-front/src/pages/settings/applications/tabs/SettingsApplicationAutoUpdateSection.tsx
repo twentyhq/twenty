@@ -11,9 +11,11 @@ import { useLingui } from '@lingui/react/macro';
 export const SettingsApplicationAutoUpdateSection = ({
   applicationId,
   autoUpgrade,
+  isAutoUpgradeForced,
 }: {
   applicationId: string;
   autoUpgrade: boolean;
+  isAutoUpgradeForced: boolean;
 }) => {
   const { t } = useLingui();
   const { enqueueToast } = useToast();
@@ -43,8 +45,13 @@ export const SettingsApplicationAutoUpdateSection = ({
         <SettingsOptionCardContentSwitch
           Icon={IconRefresh}
           title={t`Auto-upgrade`}
-          description={t`Automatically upgrade this application when a new version is published`}
-          checked={autoUpgrade}
+          description={
+            isAutoUpgradeForced
+              ? t`Always on in the workspace that owns this application`
+              : t`Automatically upgrade this application when a new version is published`
+          }
+          checked={autoUpgrade || isAutoUpgradeForced}
+          disabled={isAutoUpgradeForced}
           onChange={handleAutoUpgradeChange}
         />
       </Card.Root>
