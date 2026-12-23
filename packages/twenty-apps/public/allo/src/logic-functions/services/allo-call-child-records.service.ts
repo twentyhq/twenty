@@ -130,7 +130,9 @@ export class AlloCallChildRecordsService {
       });
     }
 
-    const nodes = connection.edges.map((edge: { node: TNode }) => edge.node);
+    const nodes = (connection.edges as { node: TNode }[]).map(
+      ({ node }) => node,
+    );
     const { hasNextPage, endCursor } = connection.pageInfo;
 
     if (!hasNextPage) {

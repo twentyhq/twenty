@@ -11,7 +11,7 @@ const QUERY_MAX_RECORDS = 200;
 
 const ALLO_ID_FIELD_BY_TARGET: Record<
   AlloIdTarget,
-  { collection: string; fieldName: string }
+  { collection: 'people' | 'companies'; fieldName: string }
 > = {
   person: { collection: 'people', fieldName: 'alloContactId' },
   company: { collection: 'companies', fieldName: 'alloCompanyId' },
@@ -64,9 +64,7 @@ export const findAlloIdsSavedOnOtherRecordsOrThrow = async ({
 
   return new Set(
     records.edges
-      .map(
-        ({ node }: { node: Record<string, string | null> }) => node[fieldName],
-      )
+      .map(({ node }: { node: Record<string, unknown> }) => node[fieldName])
       .filter(isString),
   );
 };
