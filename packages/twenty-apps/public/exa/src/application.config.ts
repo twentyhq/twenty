@@ -18,6 +18,10 @@ export default defineApplication({
   emailSupport: 'contact@twenty.com',
   issueReportUrl: 'https://github.com/twentyhq/twenty/issues',
   galleryImages: ['public/gallery/exa-cover.png'],
+  billing: {
+    description:
+      '$0.007 per search for up to 10 results, plus $0.001 for each extra result returned. Billed to your Twenty credits.',
+  },
   defaultRoleUniversalIdentifier: DEFAULT_ROLE_UNIVERSAL_IDENTIFIER,
   serverVariables: {
     EXA_API_KEY: {
