@@ -13398,7 +13398,7 @@ msgstr "Enterprise"
 #. js-lingui-id: rmZVdg
 #: src/modules/settings/components/SettingsEnterpriseFeatureGateCard.tsx
 msgid "Enterprise feature"
-msgstr ""
+msgstr "Enterprise-funksjon"
 
 #. js-lingui-id: YKwRCb
 #: src/modules/salesfarce/components/SalesfarceBadge.tsx
@@ -19294,7 +19294,7 @@ msgstr "Kunne ikke laste inn grenser."
 #. js-lingui-id: ZqqV9c
 #: src/modules/settings/billing/components/SettingsBillingLimitsTable.tsx
 msgid "Limits on members, API keys and apps require the {usageLimitPlanLabel} plan."
-msgstr ""
+msgstr "Grenser for medlemmer, API-nøkler og apper krever abonnementet {usageLimitPlanLabel}."
 
 #. js-lingui-id: DXCDta
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
@@ -20518,6 +20518,11 @@ msgstr "Slår sammen {objectLabel}"
 #: src/modules/object-record/record-merge/components/MergeRecordsFooter.tsx
 msgid "Merging..."
 msgstr "Slår sammen..."
+
+#. js-lingui-id: 5EQdFP
+#: src/pages/settings/profile/appearance/components/SettingsAppearance.tsx
+msgid "Merry CRMas"
+msgstr ""
 
 #. js-lingui-id: xDAtGP
 #: src/modules/activities/emails/components/ChatThreadComposer.tsx
@@ -21910,6 +21915,11 @@ msgstr "Neste steg"
 #: src/modules/ai-chat/threads/utils/getAiChatThreadSnoozeOptions.ts
 msgid "Next week"
 msgstr "Neste uke"
+
+#. js-lingui-id: SSqhV1
+#: src/modules/christmas/components/ChristmasBadge.tsx
+msgid "Nice list only"
+msgstr ""
 
 #. js-lingui-id: ulck7h
 #: src/modules/object-record/record-merge/utils/getPositionWordLabel.ts
@@ -35205,12 +35215,12 @@ msgstr "Oppgrader til {0} kreditter for ${1}/{2}."
 #: src/modules/log-console/components/LogConsole.tsx
 #: src/modules/settings/event-logs/components/SettingsLogs.tsx
 msgid "Upgrade to {auditLogsPlanLabel} to see these logs."
-msgstr ""
+msgstr "Oppgrader til {auditLogsPlanLabel} for å se disse loggene."
 
 #. js-lingui-id: U1YpEh
 #: src/modules/settings/roles/components/SettingsRolesList.tsx
 msgid "Upgrade to {customRolesPlanLabel} to create custom roles"
-msgstr ""
+msgstr "Oppgrader til {customRolesPlanLabel} for å opprette egendefinerte roller"
 
 #. js-lingui-id: ifDKU9
 #: src/modules/settings/billing/hooks/useBillingPlanActions.ts
@@ -35225,32 +35235,32 @@ msgstr "Oppgrader til {planLabel}?"
 #. js-lingui-id: UcSPfo
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
 msgid "Upgrade to {relatedRecordsPlanLabel} to set related records."
-msgstr ""
+msgstr "Oppgrader til {relatedRecordsPlanLabel} for å angi relaterte poster."
 
 #. js-lingui-id: h9BPJk
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideNewRuleButton.tsx
 msgid "Upgrade to {rowLevelPermissionsPlanLabel} to add record-level permissions"
-msgstr ""
+msgstr "Oppgrader til {rowLevelPermissionsPlanLabel} for å legge til tillatelser på postnivå"
 
 #. js-lingui-id: i9jLfj
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
 msgid "Upgrade to {rowLevelPermissionsPlanLabel} to set record-level conditions."
-msgstr ""
+msgstr "Oppgrader til {rowLevelPermissionsPlanLabel} for å angi betingelser på postnivå."
 
 #. js-lingui-id: +X4C45
 #: src/modules/settings/security/components/SettingsSecuritySettings.tsx
 msgid "Upgrade to {ssoPlanLabel} to configure SSO."
-msgstr ""
+msgstr "Oppgrader til {ssoPlanLabel} for å konfigurere SSO."
 
 #. js-lingui-id: kYa8iP
 #: src/modules/settings/billing/components/SettingsBillingLimitSpenderSelect.tsx
 msgid "Upgrade to {usageLimitPlanLabel}"
-msgstr ""
+msgstr "Oppgrader til {usageLimitPlanLabel}"
 
 #. js-lingui-id: P/r+sF
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
 msgid "Upgrade to {validationRulesPlanLabel} to set validation rules."
-msgstr ""
+msgstr "Oppgrader til {validationRulesPlanLabel} for å angi valideringsregler."
 
 #. js-lingui-id: mjRbV9
 #: src/modules/settings/billing/hooks/useBillingPlanActions.ts
