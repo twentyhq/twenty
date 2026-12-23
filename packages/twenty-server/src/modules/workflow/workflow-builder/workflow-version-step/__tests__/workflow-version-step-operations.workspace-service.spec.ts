@@ -276,9 +276,7 @@ const flatEntityMapsCacheServiceWithLogicFunction = {
 };
 
 const APPLICATIONS_AUTHORIZED = {
-  assertApplicationsAreAuthorizedOrThrow: jest
-    .fn()
-    .mockResolvedValue(undefined),
+  assertApplicationsAreReachableOrThrow: jest.fn().mockResolvedValue(undefined),
 };
 
 const permissionsException = (code: PermissionsExceptionCode) =>
@@ -320,6 +318,7 @@ describe('WorkflowVersionStepOperationsWorkspaceService logic function step perm
     });
     expect(assertCanInvokeOrThrow).toHaveBeenCalledWith({
       authContext,
+      callingApplication: undefined,
       flatLogicFunction: expect.objectContaining({
         id: ENRICH_LOGIC_FUNCTION_ID,
       }),
@@ -397,7 +396,7 @@ describe('WorkflowVersionStepOperationsWorkspaceService MCP tool step permission
   });
 
   it('refuses a new MCP tool step whose app the caller is not allowed', async () => {
-    const assertApplicationsAreAuthorizedOrThrow = jest
+    const assertApplicationsAreReachableOrThrow = jest
       .fn()
       .mockRejectedValue(
         permissionsException(
@@ -406,7 +405,7 @@ describe('WorkflowVersionStepOperationsWorkspaceService MCP tool step permission
       );
     const service = await buildService({
       flatEntityMapsCacheService: flatEntityMapsCacheServiceWithMcpServer,
-      applicationAccessService: { assertApplicationsAreAuthorizedOrThrow },
+      applicationAccessService: { assertApplicationsAreReachableOrThrow },
     });
 
     await expect(
@@ -419,17 +418,19 @@ describe('WorkflowVersionStepOperationsWorkspaceService MCP tool step permission
     ).rejects.toMatchObject({
       code: PermissionsExceptionCode.APPLICATION_NOT_AUTHORIZED,
     });
-    expect(assertApplicationsAreAuthorizedOrThrow).toHaveBeenCalledWith({
+    expect(assertApplicationsAreReachableOrThrow).toHaveBeenCalledWith({
       authContext,
+      callingApplication: undefined,
+      operation: 'trigger',
       applicationIds: [buildFlatMcpServer().applicationId],
     });
   });
 
   it('lets an edit keep an MCP tool step another builder added', async () => {
-    const assertApplicationsAreAuthorizedOrThrow = jest.fn();
+    const assertApplicationsAreReachableOrThrow = jest.fn();
     const service = await buildService({
       flatEntityMapsCacheService: flatEntityMapsCacheServiceWithMcpServer,
-      applicationAccessService: { assertApplicationsAreAuthorizedOrThrow },
+      applicationAccessService: { assertApplicationsAreReachableOrThrow },
     });
 
     await service.assertCanAddApplicationStepsOrThrow({
@@ -439,7 +440,7 @@ describe('WorkflowVersionStepOperationsWorkspaceService MCP tool step permission
       existingSteps: [addedStep],
     });
 
-    expect(assertApplicationsAreAuthorizedOrThrow).not.toHaveBeenCalled();
+    expect(assertApplicationsAreReachableOrThrow).not.toHaveBeenCalled();
   });
 
   it('lets a caller allowed the app add the step', async () => {

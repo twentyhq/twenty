@@ -11,8 +11,10 @@ import { SKILL_CONTENT_DESCRIPTION } from 'src/engine/metadata-modules/skill/con
 import { SKILL_DESCRIPTION_DESCRIPTION } from 'src/engine/metadata-modules/skill/constants/skill-description-description.constant';
 import { SKILL_NAME_DESCRIPTION } from 'src/engine/metadata-modules/skill/constants/skill-name-description.constant';
 import { SkillService } from 'src/engine/metadata-modules/skill/skill.service';
-import { canCallerReachSkill } from 'src/engine/metadata-modules/skill/tools/utils/can-caller-reach-skill.util';
 import { toSkillToolResult } from 'src/engine/metadata-modules/skill/tools/utils/to-skill-tool-result.util';
+import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
+import { isApplicationReachable } from 'src/engine/permissions/application-access/utils/is-application-reachable.util';
+import { resolveToolCallerReachableApplications } from 'src/engine/core-modules/tool-provider/utils/resolve-tool-caller-reachable-applications.util';
 
 const updateSkillInputSchema = z.strictObject({
   id: z.uuid().describe('Skill ID, from list_skills or load_skills'),
@@ -51,7 +53,10 @@ const updateSkillInputSchema = z.strictObject({
 export class UpdateSkillTool extends BaseTool<typeof updateSkillInputSchema> {
   readonly inputSchema = updateSkillInputSchema;
 
-  constructor(private readonly skillService: SkillService) {
+  constructor(
+    private readonly skillService: SkillService,
+    private readonly applicationAccessService: ApplicationAccessService,
+  ) {
     super();
   }
 
@@ -67,10 +72,13 @@ export class UpdateSkillTool extends BaseTool<typeof updateSkillInputSchema> {
 
     if (
       !isDefined(existingSkill) ||
-      !canCallerReachSkill({
-        skill: existingSkill,
-        context,
-        operation: 'manage',
+      !isApplicationReachable({
+        reachableApplications: await resolveToolCallerReachableApplications({
+          applicationAccessService: this.applicationAccessService,
+          context,
+          operation: 'manage',
+        }),
+        applicationId: existingSkill.applicationId,
       })
     ) {
       return {

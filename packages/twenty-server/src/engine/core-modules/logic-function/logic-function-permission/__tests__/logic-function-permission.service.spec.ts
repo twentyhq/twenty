@@ -55,15 +55,17 @@ const buildService = async (
       {
         provide: ApplicationAccessService,
         useValue: {
-          assertApplicationsAreAuthorizedOrThrow: jest.fn(async () => {
+          assertApplicationsAreReachableOrThrow: jest.fn(async () => {
             if (!isApplicationAuthorized) {
               throw applicationDenial;
             }
           }),
-          findUnauthorizedApplicationIds: jest
+          resolveReachableApplications: jest
             .fn()
             .mockResolvedValue(
-              new Set(isApplicationAuthorized ? [] : [EXA_APPLICATION_ID]),
+              isApplicationAuthorized
+                ? { type: 'all' }
+                : { type: 'some', applicationIds: new Set() },
             ),
         },
       },
@@ -96,6 +98,7 @@ describe('LogicFunctionPermissionService', () => {
     await expect(
       service.assertCanInvokeOrThrow({
         authContext: userAuthContext,
+        callingApplication: undefined,
         flatLogicFunction: ENRICH_LOGIC_FUNCTION,
       }),
     ).rejects.toMatchObject({
@@ -110,6 +113,7 @@ describe('LogicFunctionPermissionService', () => {
     await expect(
       service.assertCanInvokeOrThrow({
         authContext: userAuthContext,
+        callingApplication: undefined,
         flatLogicFunction: ENRICH_LOGIC_FUNCTION,
       }),
     ).resolves.toBeUndefined();
@@ -125,6 +129,7 @@ describe('LogicFunctionPermissionService', () => {
 
     await service.assertCanInvokeOrThrow({
       authContext,
+      callingApplication: undefined,
       flatLogicFunction: ENRICH_LOGIC_FUNCTION,
     });
 
@@ -137,7 +142,7 @@ describe('LogicFunctionPermissionService', () => {
     });
   });
 
-  it('refuses a function whose application the caller is not authorized for, before any flag', async () => {
+  it('refuses a function whose application the caller does not reach, before any flag', async () => {
     const {
       service,
       findPermissionFlagUniversalIdentifiersNotGranted,
@@ -147,6 +152,7 @@ describe('LogicFunctionPermissionService', () => {
     await expect(
       service.assertCanInvokeOrThrow({
         authContext: userAuthContext,
+        callingApplication: undefined,
         flatLogicFunction: ENRICH_LOGIC_FUNCTION,
       }),
     ).rejects.toBe(applicationDenial);
@@ -165,21 +171,23 @@ describe('LogicFunctionPermissionService', () => {
     );
 
     await expect(
-      service.findGrantedLogicFunctions({
+      service.findInvokableLogicFunctions({
         authContext: userAuthContext,
+        callingApplication: undefined,
         flatLogicFunctions: [ENRICH_LOGIC_FUNCTION, OPEN_LOGIC_FUNCTION],
       }),
     ).resolves.toEqual([OPEN_LOGIC_FUNCTION]);
   });
 
-  it('keeps no function of an application the caller is not authorized for', async () => {
+  it('keeps no function of an application the caller does not reach', async () => {
     const { service } = await buildService([], {
       isApplicationAuthorized: false,
     });
 
     await expect(
-      service.findGrantedLogicFunctions({
+      service.findInvokableLogicFunctions({
         authContext: userAuthContext,
+        callingApplication: undefined,
         flatLogicFunctions: [ENRICH_LOGIC_FUNCTION],
       }),
     ).resolves.toEqual([]);

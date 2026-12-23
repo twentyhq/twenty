@@ -80,6 +80,7 @@ import { FlatLogicFunction } from 'src/engine/metadata-modules/logic-function/ty
 import { SubscriptionChannel } from 'src/engine/subscriptions/enums/subscription-channel.enum';
 import { SubscriptionService } from 'src/engine/subscriptions/subscription.service';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
+import { getCallingApplicationFromAuthContext } from 'src/engine/core-modules/application/utils/get-calling-application-from-auth-context.util';
 import { type LogicFunctionInvocation } from 'src/engine/core-modules/logic-function/logic-function-executor/types/logic-function-invocation.type';
 import { LogicFunctionPermissionService } from 'src/engine/core-modules/logic-function/logic-function-permission/logic-function-permission.service';
 import { getLogicFunctionInvocationUser } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/get-logic-function-invocation-user.util';
@@ -209,6 +210,9 @@ export class LogicFunctionExecutorService {
     if (invocation.type === 'caller') {
       await this.logicFunctionPermissionService.assertCanInvokeOrThrow({
         authContext: invocation.authContext,
+        callingApplication: getCallingApplicationFromAuthContext(
+          invocation.authContext,
+        ),
         flatLogicFunction,
       });
     }

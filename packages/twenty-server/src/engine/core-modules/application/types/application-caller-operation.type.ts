@@ -6,10 +6,6 @@ export type ApplicationCallerOperation = {
     | Pick<FlatApplication, 'id' | 'universalIdentifier' | 'sourceType'>
     | null
     | undefined;
-} & (
-  | { operation: 'manage'; workspaceCustomApplicationId?: never }
-  | {
-      operation: Exclude<ApplicationOperation, 'manage'>;
-      workspaceCustomApplicationId: string | undefined;
-    }
-);
+  operation: ApplicationOperation;
+  workspaceCustomApplicationId?: string;
+};

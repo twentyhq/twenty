@@ -4,7 +4,6 @@ import { type MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
 
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
-import { canCallerReachApplication } from 'src/engine/core-modules/application/utils/can-caller-reach-application.util';
 import { type TestMcpToolStepDTO } from 'src/engine/core-modules/workflow/dtos/test-mcp-tool-step.dto';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { type WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
@@ -50,7 +49,7 @@ export class McpToolStepTestService {
     toolName,
     toolArguments,
     isDestructiveToolConfirmed = false,
-    workspace: { id: workspaceId, workspaceCustomApplicationId },
+    workspace: { id: workspaceId },
     workflowApplication,
     userWorkspaceId,
     authContext,
@@ -59,7 +58,7 @@ export class McpToolStepTestService {
     toolName: string;
     toolArguments: Record<string, unknown> | undefined;
     isDestructiveToolConfirmed: boolean | undefined;
-    workspace: Pick<WorkspaceEntity, 'id' | 'workspaceCustomApplicationId'>;
+    workspace: Pick<WorkspaceEntity, 'id'>;
     workflowApplication: FlatApplication;
     userWorkspaceId: string;
     authContext: WorkspaceAuthContext;
@@ -78,25 +77,11 @@ export class McpToolStepTestService {
       });
     }
 
-    if (
-      !canCallerReachApplication({
-        callingApplication: workflowApplication,
-        applicationId: lookup.mcpServer.applicationId,
-        operation: 'trigger',
-        workspaceCustomApplicationId,
-      })
-    ) {
-      throw new WorkflowVersionStepException(
-        `MCP server "${lookup.mcpServer.label}" belongs to another application than "${workflowApplication.name}", so this workflow cannot use it`,
-        WorkflowVersionStepExceptionCode.INVALID_REQUEST,
-        {
-          userFriendlyMessage: msg`This MCP server belongs to another application, so this workflow cannot use it.`,
-        },
-      );
-    }
-
-    await this.applicationAccessService.assertApplicationsAreAuthorizedOrThrow({
+    // the step runs within the workflow's application, for a member whose role must allow the server's
+    await this.applicationAccessService.assertApplicationsAreReachableOrThrow({
       authContext,
+      callingApplication: workflowApplication,
+      operation: 'trigger',
       applicationIds: [lookup.mcpServer.applicationId],
     });
 

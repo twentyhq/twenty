@@ -12,8 +12,14 @@ import {
   ApplicationExceptionCode,
 } from 'src/engine/core-modules/application/application.exception';
 import { ApplicationGrantRoleLookupService } from 'src/engine/core-modules/application/application-grant-role-lookup/services/application-grant-role-lookup.service';
-import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
+import { type ApplicationCallerOperation } from 'src/engine/core-modules/application/types/application-caller-operation.type';
+import { findActiveApplicationIds } from 'src/engine/core-modules/application/utils/find-active-application-ids.util';
 import { findActiveFlatApplicationById } from 'src/engine/core-modules/application/utils/find-active-flat-application-by-id.util';
+import { getCallingApplicationScope } from 'src/engine/core-modules/application/utils/get-calling-application-scope.util';
+import { isApplicationInCallingApplicationScope } from 'src/engine/core-modules/application/utils/is-application-in-calling-application-scope.util';
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
+import { type ReachableApplications } from 'src/engine/permissions/application-access/types/reachable-applications.type';
+import { isApplicationReachable } from 'src/engine/permissions/application-access/utils/is-application-reachable.util';
 import {
   PermissionsException,
   PermissionsExceptionCode,
@@ -23,6 +29,14 @@ import { type CallerRoleAccesses } from 'src/engine/permissions/role/types/calle
 import { isGrantedToCaller } from 'src/engine/permissions/role/utils/is-granted-to-caller.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
+type ApplicationCaller = {
+  authContext: WorkspaceAuthContext;
+  // the application token the caller acts through, which may differ from the auth context's in an agent run
+  callingApplication: ApplicationCallerOperation['callingApplication'];
+  operation: ApplicationCallerOperation['operation'];
+};
+
+// The applications a caller can use: its application token's scope, narrowed to the applications its roles authorize
 @Injectable()
 export class ApplicationAccessService {
   constructor(
@@ -31,51 +45,94 @@ export class ApplicationAccessService {
     private readonly applicationGrantRoleLookupService: ApplicationGrantRoleLookupService,
   ) {}
 
-  async findUnauthorizedApplicationIds({
+  async resolveReachableApplications({
     authContext,
-    applicationIds,
-  }: {
-    authContext: WorkspaceAuthContext;
-    applicationIds: string[];
-  }): Promise<Set<string>> {
-    return this.findUnauthorizedApplicationIdsForCaller({
-      workspaceId: authContext.workspace.id,
+    callingApplication,
+    operation,
+  }: ApplicationCaller): Promise<ReachableApplications> {
+    const workspaceId = authContext.workspace.id;
+    const callingApplicationScope = getCallingApplicationScope({
+      callingApplication,
+      operation,
+      workspaceCustomApplicationId:
+        authContext.workspace.workspaceCustomApplicationId,
+    });
+    const { flatApplicationMaps } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatApplicationMaps',
+      ]);
+    const scopedApplicationIds =
+      callingApplicationScope.type === 'own'
+        ? [callingApplicationScope.applicationId]
+        : findActiveApplicationIds(flatApplicationMaps);
+    const authorizedApplicationIds = await this.findAuthorizedApplicationIds({
+      workspaceId,
       callerRoleAccesses:
         await this.principalPermissionsReadService.resolveCallerRoleAccesses({
           authContext,
         }),
-      applicationIds,
+      applicationIds: scopedApplicationIds,
     });
+
+    if (
+      callingApplicationScope.type === 'all' &&
+      authorizedApplicationIds.size === scopedApplicationIds.length
+    ) {
+      return { type: 'all' };
+    }
+
+    return { type: 'some', applicationIds: authorizedApplicationIds };
   }
 
-  async assertApplicationsAreAuthorizedOrThrow({
-    authContext,
+  async assertApplicationsAreReachableOrThrow({
     applicationIds,
-  }: {
-    authContext: WorkspaceAuthContext;
-    applicationIds: string[];
-  }): Promise<void> {
-    const [unauthorizedApplicationId] =
-      await this.findUnauthorizedApplicationIds({
-        authContext,
-        applicationIds,
-      });
+    ...caller
+  }: ApplicationCaller & { applicationIds: string[] }): Promise<void> {
+    const reachableApplications =
+      await this.resolveReachableApplications(caller);
+    const unreachableApplicationId = applicationIds.find(
+      (applicationId) =>
+        !isApplicationReachable({ reachableApplications, applicationId }),
+    );
 
-    if (!isDefined(unauthorizedApplicationId)) {
+    if (!isDefined(unreachableApplicationId)) {
       return;
     }
 
     const { flatApplicationMaps } =
       await this.workspaceCacheService.getOrRecompute(
-        authContext.workspace.id,
+        caller.authContext.workspace.id,
         ['flatApplicationMaps'],
       );
-    const application = flatApplicationMaps.byId[unauthorizedApplicationId];
+    const application = flatApplicationMaps.byId[unreachableApplicationId];
 
     if (!isDefined(application)) {
       throw new ApplicationException(
-        `Application ${unauthorizedApplicationId} not found`,
+        `Application ${unreachableApplicationId} not found`,
         ApplicationExceptionCode.APPLICATION_NOT_FOUND,
+      );
+    }
+
+    if (
+      isDefined(caller.callingApplication) &&
+      !isApplicationInCallingApplicationScope({
+        callingApplication: caller.callingApplication,
+        operation: caller.operation,
+        workspaceCustomApplicationId:
+          caller.authContext.workspace.workspaceCustomApplicationId,
+        applicationId: unreachableApplicationId,
+      })
+    ) {
+      const callingApplicationName =
+        flatApplicationMaps.byId[caller.callingApplication.id]?.name ??
+        caller.callingApplication.universalIdentifier;
+
+      throw new PermissionsException(
+        `${callingApplicationName} cannot use the application ${application.name}`,
+        PermissionsExceptionCode.APPLICATION_NOT_AUTHORIZED,
+        {
+          userFriendlyMessage: msg`${callingApplicationName} cannot use the ${application.name} app.`,
+        },
       );
     }
 
@@ -88,7 +145,7 @@ export class ApplicationAccessService {
     );
   }
 
-  // What the workspace's screens hide from a member
+  // Lists the server does not filter, such as command menu items, are hidden by the workspace's screens
   async findUnauthorizedApplicationIdsForUserWorkspace({
     workspaceId,
     userWorkspaceId,
@@ -100,23 +157,22 @@ export class ApplicationAccessService {
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
         'flatApplicationMaps',
       ]);
+    const activeApplicationIds = findActiveApplicationIds(flatApplicationMaps);
+    const authorizedApplicationIds = await this.findAuthorizedApplicationIds({
+      workspaceId,
+      callerRoleAccesses:
+        await this.principalPermissionsReadService.resolveUserWorkspaceCallerRoleAccesses(
+          { workspaceId, userWorkspaceId },
+        ),
+      applicationIds: activeApplicationIds,
+    });
 
-    return [
-      ...(await this.findUnauthorizedApplicationIdsForCaller({
-        workspaceId,
-        callerRoleAccesses:
-          await this.principalPermissionsReadService.resolveUserWorkspaceCallerRoleAccesses(
-            { workspaceId, userWorkspaceId },
-          ),
-        applicationIds: Object.values(flatApplicationMaps.byId)
-          .filter(isDefined)
-          .filter(({ deletedAt }) => !isDefined(deletedAt))
-          .map(({ id }) => id),
-      })),
-    ];
+    return activeApplicationIds.filter(
+      (applicationId) => !authorizedApplicationIds.has(applicationId),
+    );
   }
 
-  private async findUnauthorizedApplicationIdsForCaller({
+  private async findAuthorizedApplicationIds({
     workspaceId,
     callerRoleAccesses,
     applicationIds,
@@ -144,7 +200,7 @@ export class ApplicationAccessService {
         );
 
         if (!isDefined(application)) {
-          return true;
+          return false;
         }
 
         const applicationKind = getApplicationKind({
@@ -152,7 +208,7 @@ export class ApplicationAccessService {
           workspaceCustomApplicationUniversalIdentifier,
         });
 
-        return !isGrantedToCaller({
+        return isGrantedToCaller({
           callerRoleAccesses,
           isGrantedByRoleAccess: (roleAccess) =>
             isApplicationAuthorizedByRoleAccess({

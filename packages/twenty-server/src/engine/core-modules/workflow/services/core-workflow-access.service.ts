@@ -5,8 +5,8 @@ import { msg } from '@lingui/core/macro';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
-import { canCallerReachApplication } from 'src/engine/core-modules/application/utils/can-caller-reach-application.util';
-import { getReachableApplications } from 'src/engine/core-modules/application/utils/get-reachable-applications.util';
+import { isApplicationInCallingApplicationScope } from 'src/engine/core-modules/application/utils/is-application-in-calling-application-scope.util';
+import { getCallingApplicationScope } from 'src/engine/core-modules/application/utils/get-calling-application-scope.util';
 import { WorkflowVersionEntity } from 'src/engine/core-modules/workflow/entities/workflow-version.entity';
 import { WorkflowEntity } from 'src/engine/core-modules/workflow/entities/workflow.entity';
 import { type CoreWorkflowReadCaller } from 'src/engine/core-modules/workflow/types/core-workflow-read-caller.type';
@@ -56,7 +56,7 @@ export class CoreWorkflowAccessService {
       });
 
     return flatWorkflowsVisibleToCaller.filter(({ applicationId }) =>
-      canCallerReachApplication({
+      isApplicationInCallingApplicationScope({
         callingApplication: callerApplication,
         applicationId,
         operation: 'read',
@@ -242,7 +242,7 @@ export class CoreWorkflowAccessService {
     callerApplication: FlatApplication | undefined;
     coreWorkflowVersionIds: string[];
   }): Promise<void> {
-    const reachableApplications = getReachableApplications({
+    const reachableApplications = getCallingApplicationScope({
       callingApplication: callerApplication,
       operation: 'trigger',
       workspaceCustomApplicationId,

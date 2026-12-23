@@ -3,7 +3,7 @@ import { z } from 'zod';
 
 import { APPLICATION_TOOLS_READ_ACCESS_POLICY } from 'src/engine/core-modules/application/application-tools/constants/application-tools-access-policies.constant';
 import { ApplicationToolsService } from 'src/engine/core-modules/application/application-tools/services/application-tools.service';
-import { canCallerReachApplication } from 'src/engine/core-modules/application/utils/can-caller-reach-application.util';
+import { isApplicationInCallingApplicationScope } from 'src/engine/core-modules/application/utils/is-application-in-calling-application-scope.util';
 import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
 import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-tool.interface';
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
@@ -49,7 +49,7 @@ export class ListApplicationsTool extends BaseTool<
         universalIdentifier,
       })
     ).filter((application) =>
-      canCallerReachApplication({
+      isApplicationInCallingApplicationScope({
         callingApplication,
         applicationId: application.id,
         operation: 'read',

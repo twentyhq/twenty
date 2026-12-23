@@ -56,7 +56,7 @@ const buildProvider = async (
       {
         provide: LogicFunctionPermissionService,
         useValue: {
-          findGrantedLogicFunctions: jest.fn(
+          findInvokableLogicFunctions: jest.fn(
             async ({
               flatLogicFunctions,
             }: {

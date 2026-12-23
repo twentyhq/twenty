@@ -21,9 +21,10 @@ import { PermissionsGraphqlApiExceptionFilter } from 'src/engine/permissions/uti
 import { ApplicationTokenPairDTO } from 'src/engine/core-modules/application/application-oauth/dtos/application-token-pair.dto';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
-import { canCallerReachApplication } from 'src/engine/core-modules/application/utils/can-caller-reach-application.util';
+import { isApplicationInCallingApplicationScope } from 'src/engine/core-modules/application/utils/is-application-in-calling-application-scope.util';
 import { ApplicationTokenService } from 'src/engine/core-modules/auth/token/services/application-token.service';
 import { type AuthContextUser } from 'src/engine/core-modules/auth/types/auth-context.type';
+import { getCallingApplicationFromAuthContext } from 'src/engine/core-modules/application/utils/get-calling-application-from-auth-context.util';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { WorkspaceDomainsService } from 'src/engine/core-modules/domain/workspace-domains/services/workspace-domains.service';
 import { IframeMediaPermissionDTO } from 'src/engine/core-modules/workspace/dtos/iframe-media-permission.dto';
@@ -194,7 +195,7 @@ export class FrontComponentResolver {
     );
 
     return frontComponents.filter((frontComponent) =>
-      canCallerReachApplication({
+      isApplicationInCallingApplicationScope({
         callingApplication,
         applicationId: frontComponent.applicationId,
         operation: 'read',
@@ -225,9 +226,11 @@ export class FrontComponentResolver {
     );
 
     if (selectedFieldNames.includes('applicationTokenPair')) {
-      await this.applicationAccessService.assertApplicationsAreAuthorizedOrThrow(
+      await this.applicationAccessService.assertApplicationsAreReachableOrThrow(
         {
           authContext,
+          callingApplication: getCallingApplicationFromAuthContext(authContext),
+          operation: 'trigger',
           applicationIds: [dto.applicationId],
         },
       );
@@ -271,8 +274,10 @@ export class FrontComponentResolver {
     @AuthUserWorkspaceId() userWorkspaceId: string,
     @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<ApplicationTokenPairDTO> {
-    await this.applicationAccessService.assertApplicationsAreAuthorizedOrThrow({
+    await this.applicationAccessService.assertApplicationsAreReachableOrThrow({
       authContext,
+      callingApplication: getCallingApplicationFromAuthContext(authContext),
+      operation: 'trigger',
       applicationIds: [applicationId],
     });
 

@@ -30,6 +30,7 @@ import { v4 } from 'uuid';
 
 import { getFlatFieldsFromFlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/utils/get-flat-fields-for-flat-object-metadata.util';
 import { getLogicFunctionSeedSourceCodeOrThrow } from 'src/engine/core-modules/logic-function/logic-function-resource/utils/get-logic-function-seed-source-code-or-throw.util';
+import { getCallingApplicationFromAuthContext } from 'src/engine/core-modules/application/utils/get-calling-application-from-auth-context.util';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { LogicFunctionPermissionService } from 'src/engine/core-modules/logic-function/logic-function-permission/logic-function-permission.service';
 import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
@@ -789,8 +790,13 @@ export class WorkflowVersionStepOperationsWorkspaceService {
       )
       .filter(isDefined);
 
-    await this.applicationAccessService.assertApplicationsAreAuthorizedOrThrow({
+    const callingApplication =
+      getCallingApplicationFromAuthContext(authContext);
+
+    await this.applicationAccessService.assertApplicationsAreReachableOrThrow({
       authContext,
+      callingApplication,
+      operation: 'trigger',
       applicationIds: addedFlatMcpServers.map(
         ({ applicationId }) => applicationId,
       ),
@@ -799,6 +805,7 @@ export class WorkflowVersionStepOperationsWorkspaceService {
     for (const flatLogicFunction of addedFlatLogicFunctions) {
       await this.logicFunctionPermissionService.assertCanInvokeOrThrow({
         authContext,
+        callingApplication,
         flatLogicFunction,
       });
     }

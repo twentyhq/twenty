@@ -2,7 +2,9 @@ import { z } from 'zod';
 
 import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
 import { type SkillService } from 'src/engine/metadata-modules/skill/skill.service';
-import { canCallerReachSkill } from 'src/engine/metadata-modules/skill/tools/utils/can-caller-reach-skill.util';
+import { type ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
+import { isApplicationReachable } from 'src/engine/permissions/application-access/utils/is-application-reachable.util';
+import { resolveToolCallerReachableApplications } from 'src/engine/core-modules/tool-provider/utils/resolve-tool-caller-reachable-applications.util';
 
 export const LIST_SKILLS_TOOL_NAME = 'list_skills';
 
@@ -28,10 +30,12 @@ type ListSkillsResult = {
 
 export const createListSkillsTool = ({
   skillService,
+  applicationAccessService,
   context,
   canReadInactiveSkills,
 }: {
   skillService: SkillService;
+  applicationAccessService: ApplicationAccessService;
   context: Pick<ToolContext, 'workspaceId' | 'application' | 'authContext'>;
   canReadInactiveSkills: () => Promise<boolean>;
 }) => ({
@@ -46,8 +50,13 @@ export const createListSkillsTool = ({
         ? await skillService.findAll(context.workspaceId)
         : await skillService.findAllFlatSkills(context.workspaceId);
 
-    const skills = workspaceSkills.filter((skill) =>
-      canCallerReachSkill({ skill, context, operation: 'read' }),
+    const reachableApplications = await resolveToolCallerReachableApplications({
+      applicationAccessService,
+      context,
+      operation: 'read',
+    });
+    const skills = workspaceSkills.filter(({ applicationId }) =>
+      isApplicationReachable({ reachableApplications, applicationId }),
     );
 
     return {

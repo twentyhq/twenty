@@ -2,7 +2,6 @@ import { ToolCategory } from 'twenty-shared/ai';
 import { FeatureFlagKey } from 'twenty-shared/types';
 import { z } from 'zod';
 
-import { canCallerReachApplication } from 'src/engine/core-modules/application/utils/can-caller-reach-application.util';
 import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
 import { BaseTool } from 'src/engine/core-modules/tool-provider/interfaces/base-tool.interface';
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
@@ -10,6 +9,9 @@ import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.
 import { AgentService } from 'src/engine/metadata-modules/ai/ai-agent/agent.service';
 import { AGENT_READ_ACCESS_POLICY } from 'src/engine/metadata-modules/ai/ai-agent/constants/agent-read-access-policy.constant';
 import { toAgentSummary } from 'src/engine/metadata-modules/ai/ai-agent/tools/utils/to-agent-summary.util';
+import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
+import { isApplicationReachable } from 'src/engine/permissions/application-access/utils/is-application-reachable.util';
+import { resolveToolCallerReachableApplications } from 'src/engine/core-modules/tool-provider/utils/resolve-tool-caller-reachable-applications.util';
 
 const listAgentsInputSchema = z.strictObject({});
 
@@ -26,16 +28,25 @@ const listAgentsInputSchema = z.strictObject({});
 export class ListAgentsTool extends BaseTool<typeof listAgentsInputSchema> {
   readonly inputSchema = listAgentsInputSchema;
 
-  constructor(private readonly agentService: AgentService) {
+  constructor(
+    private readonly agentService: AgentService,
+    private readonly applicationAccessService: ApplicationAccessService,
+  ) {
     super();
   }
 
   async execute({
-    context: { workspaceId, application, authContext },
+    context,
   }: ToolExecuteArgs<typeof listAgentsInputSchema>): Promise<ToolOutput> {
-    const agents = await this.agentService.findManyAgents({
-      workspaceId,
-    });
+    const { workspaceId } = context;
+    const [agents, reachableApplications] = await Promise.all([
+      this.agentService.findManyAgents({ workspaceId }),
+      resolveToolCallerReachableApplications({
+        applicationAccessService: this.applicationAccessService,
+        context,
+        operation: 'read',
+      }),
+    ]);
 
     const listedAgents = (
       await this.agentService.toAgentDtos({
@@ -43,12 +54,9 @@ export class ListAgentsTool extends BaseTool<typeof listAgentsInputSchema> {
           (agent) =>
             agent.isActive &&
             !agent.isSystem &&
-            canCallerReachApplication({
-              callingApplication: application,
+            isApplicationReachable({
+              reachableApplications,
               applicationId: agent.applicationId,
-              operation: 'read',
-              workspaceCustomApplicationId:
-                authContext?.workspace.workspaceCustomApplicationId,
             }),
         ),
         workspaceId,
