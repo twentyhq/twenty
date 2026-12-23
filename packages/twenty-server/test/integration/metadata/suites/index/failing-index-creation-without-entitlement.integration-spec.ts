@@ -3,6 +3,7 @@ import { getSeededBillingWorkspaceId } from 'test/integration/billing/utils/bill
 import { createOneFieldMetadata } from 'test/integration/metadata/suites/field-metadata/utils/create-one-field-metadata.util';
 import { createOneObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/create-one-object-metadata.util';
 import { deleteOneObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/delete-one-object-metadata.util';
+import { findManyObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/find-many-object-metadata.util';
 import { updateOneObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/update-one-object-metadata.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
@@ -74,11 +75,20 @@ describeWithBilling('Index creation without the entitlement', () => {
     return response.body;
   };
 
-  const findIndexes = async (): Promise<{ id: string; isUnique: boolean }[]> =>
-    await global.testDataSource.query(
-      `SELECT id, "isUnique" FROM core."indexMetadata" WHERE "objectMetadataId" = $1 ORDER BY id`,
-      [objectMetadataId],
-    );
+  const findIndexes = async () => {
+    const { objects } = await findManyObjectMetadata<{
+      indexMetadataList: { id: string; isUnique: boolean }[];
+    }>({
+      expectToFail: false,
+      input: {
+        filter: { id: { eq: objectMetadataId } },
+        paging: { first: 1 },
+      },
+      gqlFields: 'indexMetadataList { id isUnique }',
+    });
+
+    return objects[0].indexMetadataList;
+  };
 
   const setCustomIndexesEntitlement = async (value: boolean) => {
     const workspaceId = await getSeededBillingWorkspaceId();
