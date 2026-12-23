@@ -26,6 +26,15 @@ type CallTargetReference = Partial<
   >
 >;
 
+type PersonNode = { id: string; companyId?: string | null };
+
+type OpportunityNode = { id: string; pointOfContactId?: string | null };
+
+type Connection<TNode> = {
+  edges: { node: TNode }[];
+  pageInfo: { hasNextPage: boolean; endCursor?: string | null };
+};
+
 const buildCallTarget = ({
   callId,
   target,
@@ -61,16 +70,42 @@ export class AlloCallChildRecordsService {
     }
 
     const [people, opportunities] = await Promise.all([
-      this.findAllNodesOrThrow<{ id: string; companyId: string | null }>({
+      this.findAllNodesOrThrow<PersonNode>({
         collection: 'people',
-        filter: { id: { in: personIds } },
-        fields: { id: true, companyId: true },
+        fetchPage: async (after) => {
+          const { people } = await this.coreApiClient.query({
+            people: {
+              __args: {
+                filter: { id: { in: personIds } },
+                first: RECORDS_PER_REQUEST,
+                ...(isDefined(after) ? { after } : {}),
+              },
+              edges: { node: { id: true, companyId: true } },
+              pageInfo: { hasNextPage: true, endCursor: true },
+            },
+          });
+
+          return people;
+        },
         after: undefined,
       }),
-      this.findAllNodesOrThrow<{ id: string; pointOfContactId: string }>({
+      this.findAllNodesOrThrow<OpportunityNode>({
         collection: 'opportunities',
-        filter: { pointOfContactId: { in: personIds } },
-        fields: { id: true, pointOfContactId: true },
+        fetchPage: async (after) => {
+          const { opportunities } = await this.coreApiClient.query({
+            opportunities: {
+              __args: {
+                filter: { pointOfContactId: { in: personIds } },
+                first: RECORDS_PER_REQUEST,
+                ...(isDefined(after) ? { after } : {}),
+              },
+              edges: { node: { id: true, pointOfContactId: true } },
+              pageInfo: { hasNextPage: true, endCursor: true },
+            },
+          });
+
+          return opportunities;
+        },
         after: undefined,
       }),
     ]);
@@ -78,6 +113,10 @@ export class AlloCallChildRecordsService {
     const opportunityIdsByPersonId = new Map<string, string[]>();
 
     for (const { id, pointOfContactId } of opportunities) {
+      if (!isNonEmptyString(pointOfContactId)) {
+        continue;
+      }
+
       opportunityIdsByPersonId.set(pointOfContactId, [
         ...(opportunityIdsByPersonId.get(pointOfContactId) ?? []),
         id,
@@ -103,26 +142,16 @@ export class AlloCallChildRecordsService {
 
   private async findAllNodesOrThrow<TNode>({
     collection,
-    filter,
-    fields,
+    fetchPage,
     after,
   }: {
     collection: 'people' | 'opportunities';
-    filter: { id: { in: string[] } } | { pointOfContactId: { in: string[] } };
-    fields: Record<keyof TNode, true>;
+    fetchPage: (
+      after: string | undefined,
+    ) => Promise<Connection<TNode> | null | undefined>;
     after: string | undefined;
   }): Promise<TNode[]> {
-    const { [collection]: connection } = await this.coreApiClient.query({
-      [collection]: {
-        __args: {
-          filter,
-          first: RECORDS_PER_REQUEST,
-          ...(isDefined(after) ? { after } : {}),
-        },
-        edges: { node: fields },
-        pageInfo: { hasNextPage: true, endCursor: true },
-      },
-    });
+    const connection = await fetchPage(after);
 
     if (!isDefined(connection)) {
       throw new AlloSyncError({
@@ -130,9 +159,7 @@ export class AlloCallChildRecordsService {
       });
     }
 
-    const nodes = (connection.edges as { node: TNode }[]).map(
-      ({ node }) => node,
-    );
+    const nodes = connection.edges.map(({ node }) => node);
     const { hasNextPage, endCursor } = connection.pageInfo;
 
     if (!hasNextPage) {
@@ -149,8 +176,7 @@ export class AlloCallChildRecordsService {
       ...nodes,
       ...(await this.findAllNodesOrThrow({
         collection,
-        filter,
-        fields,
+        fetchPage,
         after: endCursor,
       })),
     ];

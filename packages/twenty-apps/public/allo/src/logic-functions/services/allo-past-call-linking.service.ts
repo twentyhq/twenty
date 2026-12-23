@@ -30,10 +30,10 @@ export type AlloPastCallLinkingResult = {
   createdTargetCount: number;
 };
 
+const CALL_DIRECTIONS: CallDirection[] = ['INBOUND', 'OUTBOUND'];
+
 const CALLER_SIDE_FILTER = {
-  or: (
-    Object.keys(ALLO_EXTERNAL_PARTY_ROLE_BY_CALL_DIRECTION) as CallDirection[]
-  ).map((direction) => ({
+  or: CALL_DIRECTIONS.map((direction) => ({
     role: { eq: ALLO_EXTERNAL_PARTY_ROLE_BY_CALL_DIRECTION[direction] },
     call: { direction: { eq: direction } },
   })),
