@@ -1,5 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 
+import { isDefined } from 'twenty-shared/utils';
 import { canObjectBeManagedByAutomation } from 'twenty-shared/workflow';
 
 import { CommonCreateOneQueryRunnerService } from 'src/engine/api/common/common-query-runners/common-create-one-query-runner.service';
@@ -22,7 +23,7 @@ export class UpsertRecordService {
   ) {}
 
   async execute(params: UpsertRecordParams): Promise<ToolOutput> {
-    const { objectName, objectRecord, authContext } = params;
+    const { objectName, objectRecord, authContext, createdBy } = params;
 
     try {
       const { queryRunnerContext, selectedFields, flatObjectMetadata } =
@@ -42,7 +43,10 @@ export class UpsertRecordService {
         );
       }
 
-      const cleanedRecord = removeUndefinedFromRecord(objectRecord);
+      const cleanedRecord = {
+        ...removeUndefinedFromRecord(objectRecord),
+        ...(isDefined(createdBy) && { createdBy }),
+      };
 
       const { results: upsertedRecord } =
         await this.commonCreateOneRunner.execute(
