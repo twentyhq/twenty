@@ -3,10 +3,10 @@ import { styled } from '@linaria/react';
 import { useId } from 'react';
 import { useLingui } from '@lingui/react/macro';
 import { Key } from 'ts-key-enum';
-import { Avatar } from 'twenty-ui/primitives/data-display';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { InboxThreadActionsDropdown } from '@/inbox/components/InboxThreadActionsDropdown';
+import { InboxThreadAvatar } from '@/inbox/components/InboxThreadAvatar';
 import { AiChatThreadActivityTime } from '@/ai-chat/threads/components/AiChatThreadActivityTime';
 import { InboxThreadChannelIcon } from '@/inbox/components/InboxThreadChannelIcon';
 import { AiChatThreadRow } from '@/ai-chat/threads/components/AiChatThreadRow';
@@ -74,14 +74,7 @@ export const InboxThreadListItem = ({
       isActionMenuOpen={isDropdownOpen}
       isStreaming={aiChatThreadIsStreaming}
       onClick={() => onClick(thread)}
-      avatar={
-        <Avatar
-          name={displayLabel}
-          colorSeed={thread.id}
-          size="md"
-          shape="circle"
-        />
-      }
+      avatar={<InboxThreadAvatar thread={thread} name={displayLabel} />}
       title={
         isRenaming ? (
           <TextInput

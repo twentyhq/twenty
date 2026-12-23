@@ -1,5 +1,8 @@
 import { type createStore } from 'jotai';
-import { StandardObjectNameSingular } from 'twenty-shared/types';
+import {
+  FieldMetadataType,
+  StandardObjectNameSingular,
+} from 'twenty-shared/types';
 import { assertIsDefinedOrThrow } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
 
@@ -15,6 +18,7 @@ const CHAT_OBJECT_DEFINITIONS = [
     labelSingular: 'Chat',
     labelPlural: 'Chats',
     labelFieldName: 'title',
+    hasAvatarField: true,
     fieldNames: ['id', 'title', 'createdAt', 'updatedAt', 'deletedAt'],
   },
   {
@@ -24,6 +28,7 @@ const CHAT_OBJECT_DEFINITIONS = [
     labelSingular: 'Chat target',
     labelPlural: 'Chat targets',
     labelFieldName: 'id',
+    hasAvatarField: false,
     fieldNames: ['id'],
   },
 ];
@@ -44,37 +49,57 @@ export const addTestChatObjectMetadataItems = (
         (objectMetadataItem) =>
           objectMetadataItem.nameSingular === nameSingular,
       ),
-  ).map(({ labelFieldName, fieldNames, ...objectDefinition }) => {
-    const fields = objectMetadataTemplate.fields
-      .filter(({ name }) => fieldNames.includes(name))
-      .map((field) => {
-        const id = v4();
+  ).map(
+    ({ labelFieldName, hasAvatarField, fieldNames, ...objectDefinition }) => {
+      const templateFields = objectMetadataTemplate.fields
+        .filter(({ name }) => fieldNames.includes(name))
+        .map((field) => {
+          const id = v4();
 
-        return {
-          ...field,
-          id,
-          universalIdentifier: id,
-          objectMetadataId: objectDefinition.id,
-        };
-      });
-    const labelField = fields.find(({ name }) => name === labelFieldName);
+          return {
+            ...field,
+            id,
+            universalIdentifier: id,
+            objectMetadataId: objectDefinition.id,
+          };
+        });
+      const labelField = templateFields.find(
+        ({ name }) => name === labelFieldName,
+      );
 
-    assertIsDefinedOrThrow(labelField);
+      assertIsDefinedOrThrow(labelField);
 
-    return {
-      ...objectMetadataTemplate,
-      ...objectDefinition,
-      universalIdentifier: objectDefinition.id,
-      labelIdentifierFieldMetadataId: labelField.id,
-      isSystem: true,
-      isSearchable: false,
-      fields,
-      readableFields: fields,
-      updatableFields: fields,
-      indexMetadatas: [],
-      searchFieldMetadatas: [],
-    };
-  });
+      const avatarFieldId = v4();
+      const avatarFields = hasAvatarField
+        ? [
+            {
+              ...labelField,
+              id: avatarFieldId,
+              universalIdentifier: avatarFieldId,
+              name: 'avatar',
+              label: 'Avatar',
+              type: FieldMetadataType.AVATAR,
+            },
+          ]
+        : [];
+      const fields = [...templateFields, ...avatarFields];
+
+      return {
+        ...objectMetadataTemplate,
+        ...objectDefinition,
+        universalIdentifier: objectDefinition.id,
+        labelIdentifierFieldMetadataId: labelField.id,
+        imageIdentifierFieldMetadataId: hasAvatarField ? avatarFieldId : null,
+        isSystem: true,
+        isSearchable: false,
+        fields,
+        readableFields: fields,
+        updatableFields: fields,
+        indexMetadatas: [],
+        searchFieldMetadatas: [],
+      };
+    },
+  );
 
   setTestObjectMetadataItemsInMetadataStore(store, [
     ...objectMetadataItems,
