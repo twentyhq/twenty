@@ -437,6 +437,27 @@ describe('Google Chat event handler', () => {
       );
     });
 
+    it('still answers when the note about unreadable files could not be sent', async () => {
+      apiCalls = stubGoogleChatApi({
+        googleIdTokenKeys,
+        nextFailureStatuses: [500],
+      });
+
+      expect(
+        await handle(
+          buildDirectMessageEvent({
+            text: 'Summarize this',
+            attachment: [buildDriveAttachment()],
+          }),
+        ),
+      ).toBe('ANSWERED');
+      expect(sentTexts()).toEqual([
+        expect.stringContaining('I could not read a file you sent:'),
+        GOOGLE_CHAT_ASSISTANT_THINKING_TEXT,
+        'You have 3 open deals.',
+      ]);
+    });
+
     it('does not answer a link pasted in a space as if it were a question', async () => {
       expect(
         await handle(
