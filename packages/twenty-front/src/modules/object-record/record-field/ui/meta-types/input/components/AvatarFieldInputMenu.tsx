@@ -1,7 +1,7 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import { CORE_PICTURE_MIME_TYPES } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 import { EmojiPicker, SegmentedControl } from 'twenty-ui/components/input';
@@ -12,6 +12,8 @@ import { type ThemeColor, themeCssVariables } from 'twenty-ui/theme';
 
 import { EMOJIBASE_URL } from '@/ui/input/constants/EmojibaseUrl';
 import { useFileUpload } from '@/file-upload/hooks/useFileUpload';
+import { FieldContext } from '@/object-record/record-field/ui/contexts/FieldContext';
+import { FieldInputEventContext } from '@/object-record/record-field/ui/contexts/FieldInputEventContext';
 import { useUploadFilesFieldFile } from '@/object-record/record-field/ui/meta-types/hooks/useUploadFilesFieldFile';
 import { AvatarFieldInputColorPicker } from '@/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputColorPicker';
 import { AvatarFieldInputImagePanel } from '@/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputImagePanel';
@@ -19,6 +21,7 @@ import { AVATAR_FIELD_INPUT_DROPDOWN_WIDTH } from '@/object-record/record-field/
 import { type AvatarFieldInputKind } from '@/object-record/record-field/ui/meta-types/input/types/AvatarFieldInputKind';
 import { getAvatarFieldInputInitialKind } from '@/object-record/record-field/ui/meta-types/input/utils/getAvatarFieldInputInitialKind';
 import { type FieldAvatarValue } from '@/object-record/record-field/ui/types/FieldMetadata';
+import { useRecordFieldValue } from '@/object-record/record-store/hooks/useRecordFieldValue';
 import { ColoredIcon } from '@/ui/icon/components/ColoredIcon';
 import { IconPickerMenu } from '@/ui/input/components/IconPickerMenu';
 import { ICON_PICKER_DEFAULT_VISIBLE_COUNT } from '@/ui/input/components/constants/IconPickerDefaultVisibleCount';
@@ -41,26 +44,26 @@ const StyledKindSwitcher = styled.div`
 
 type AvatarFieldInputMenuProps = {
   dropdownId: string;
-  fieldMetadataId: string;
-  avatarValue: FieldAvatarValue | null | undefined;
-  onAvatarPick: (avatarValue: FieldAvatarValue) => void;
-  onColorChange: (avatarValue: FieldAvatarValue) => void;
 };
 
 export const AvatarFieldInputMenu = ({
   dropdownId,
-  fieldMetadataId,
-  avatarValue,
-  onAvatarPick,
-  onColorChange,
 }: AvatarFieldInputMenuProps) => {
   const { t } = useLingui();
+  const { recordId, fieldDefinition } = useContext(FieldContext);
+  const { onSubmit } = useContext(FieldInputEventContext);
   const { openFileUpload } = useFileUpload();
   const { uploadFile } = useUploadFilesFieldFile();
 
   const setIconPickerVisibleCount = useSetAtomFamilyState(
     iconPickerVisibleCountState,
     dropdownId,
+  );
+
+  const avatarValue = useRecordFieldValue<FieldAvatarValue | null>(
+    recordId,
+    fieldDefinition.metadata.fieldName,
+    fieldDefinition,
   );
 
   const currentAvatarValue: FieldAvatarValue = {
@@ -80,9 +83,15 @@ export const AvatarFieldInputMenu = ({
     isNonEmptyString(currentAvatarValue.iconName) ||
     isNonEmptyString(currentAvatarValue.emoji);
 
+  const submitAndClose = (newValue: FieldAvatarValue) =>
+    onSubmit?.({ newValue });
+
+  const submitAndStayOpen = (newValue: FieldAvatarValue) =>
+    onSubmit?.({ newValue, skipClose: true });
+
   const handleIconChange = ({ iconKey }: { iconKey: string }) => {
     setIconPickerVisibleCount(ICON_PICKER_DEFAULT_VISIBLE_COUNT);
-    onAvatarPick({
+    submitAndClose({
       ...currentAvatarValue,
       ...CLEARED_AVATAR_KINDS,
       iconName: iconKey,
@@ -90,19 +99,19 @@ export const AvatarFieldInputMenu = ({
   };
 
   const handleEmojiSelect = (emoji: string) => {
-    onAvatarPick({ ...currentAvatarValue, ...CLEARED_AVATAR_KINDS, emoji });
+    submitAndClose({ ...currentAvatarValue, ...CLEARED_AVATAR_KINDS, emoji });
   };
 
   const handleRemove = () => {
-    onAvatarPick({ ...currentAvatarValue, ...CLEARED_AVATAR_KINDS });
+    submitAndClose({ ...currentAvatarValue, ...CLEARED_AVATAR_KINDS });
   };
 
   const handleIconColorChange = (iconColor: ThemeColor | null) => {
-    onColorChange({ ...currentAvatarValue, iconColor });
+    submitAndStayOpen({ ...currentAvatarValue, iconColor });
   };
 
   const handleBackgroundColorChange = (backgroundColor: ThemeColor | null) => {
-    onColorChange({ ...currentAvatarValue, backgroundColor });
+    submitAndStayOpen({ ...currentAvatarValue, backgroundColor });
   };
 
   const uploadImage = async (selectedFiles: File[]) => {
@@ -115,9 +124,12 @@ export const AvatarFieldInputMenu = ({
     setIsUploading(true);
 
     try {
-      const uploadedFile = await uploadFile(selectedFile, fieldMetadataId);
+      const uploadedFile = await uploadFile(
+        selectedFile,
+        fieldDefinition.fieldMetadataId,
+      );
 
-      onAvatarPick({
+      submitAndClose({
         ...currentAvatarValue,
         ...CLEARED_AVATAR_KINDS,
         files: [{ fileId: uploadedFile.fileId, label: uploadedFile.label }],

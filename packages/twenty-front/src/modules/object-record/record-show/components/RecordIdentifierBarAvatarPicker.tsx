@@ -9,19 +9,23 @@ import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataIte
 import { formatFieldMetadataItemAsFieldDefinition } from '@/object-metadata/utils/formatFieldMetadataItemAsFieldDefinition';
 import { RecordAvatar } from '@/object-record/components/RecordAvatar';
 import { useIsRecordFieldReadOnly } from '@/object-record/read-only/hooks/useIsRecordFieldReadOnly';
+import {
+  FieldContext,
+  type GenericFieldContextType,
+} from '@/object-record/record-field/ui/contexts/FieldContext';
+import {
+  FieldInputEventContext,
+  type FieldInputEvent,
+} from '@/object-record/record-field/ui/contexts/FieldInputEventContext';
 import { usePersistField } from '@/object-record/record-field/ui/hooks/usePersistField';
 import { AvatarFieldInputMenu } from '@/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu';
 import { AVATAR_FIELD_INPUT_DROPDOWN_WIDTH } from '@/object-record/record-field/ui/meta-types/input/constants/AvatarFieldInputDropdownWidth';
-import { type FieldAvatarValue } from '@/object-record/record-field/ui/types/FieldMetadata';
-import { isFieldAvatarValue } from '@/object-record/record-field/ui/types/guards/isFieldAvatarValue';
-import { recordStoreFamilySelector } from '@/object-record/record-store/states/selectors/recordStoreFamilySelector';
 import { type ObjectRecordIdentifier } from '@/object-record/types/ObjectRecordIdentifier';
 import { ICON_PICKER_DEFAULT_VISIBLE_COUNT } from '@/ui/input/components/constants/IconPickerDefaultVisibleCount';
 import { iconPickerVisibleCountState } from '@/ui/input/states/iconPickerVisibleCountState';
 import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent';
 import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
 import { useCloseDropdown } from '@/ui/layout/dropdown/hooks/useCloseDropdown';
-import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { useSetAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useSetAtomFamilyState';
 
 const StyledTrigger = styled.button`
@@ -77,20 +81,27 @@ export const RecordIdentifierBarAvatarPicker = ({
     fieldMetadataId: avatarFieldMetadataItem.id,
   });
 
-  const fieldValue = useAtomFamilySelectorValue(recordStoreFamilySelector, {
+  const avatarFieldContextValue: GenericFieldContextType = {
     recordId: objectRecordId,
-    fieldName: avatarFieldMetadataItem.name,
-  });
+    isLabelIdentifier: false,
+    isRecordFieldReadOnly: isAvatarFieldReadOnly,
+    fieldDefinition: formatFieldMetadataItemAsFieldDefinition({
+      field: avatarFieldMetadataItem,
+      objectMetadataItem,
+    }),
+  };
 
-  const persistAvatarValue = (avatarValue: FieldAvatarValue) =>
+  const handleSubmit: FieldInputEvent = ({ newValue, skipClose }) => {
     persistField({
       recordId: objectRecordId,
-      fieldDefinition: formatFieldMetadataItemAsFieldDefinition({
-        field: avatarFieldMetadataItem,
-        objectMetadataItem,
-      }),
-      valueToPersist: avatarValue,
+      fieldDefinition: avatarFieldContextValue.fieldDefinition,
+      valueToPersist: newValue,
     });
+
+    if (!skipClose) {
+      closeDropdown(dropdownId);
+    }
+  };
 
   const recordAvatar = (
     <RecordAvatar
@@ -130,16 +141,11 @@ export const RecordIdentifierBarAvatarPicker = ({
         align="start"
         width={AVATAR_FIELD_INPUT_DROPDOWN_WIDTH}
       >
-        <AvatarFieldInputMenu
-          dropdownId={dropdownId}
-          fieldMetadataId={avatarFieldMetadataItem.id}
-          avatarValue={isFieldAvatarValue(fieldValue) ? fieldValue : null}
-          onAvatarPick={(avatarValue) => {
-            persistAvatarValue(avatarValue);
-            closeDropdown(dropdownId);
-          }}
-          onColorChange={persistAvatarValue}
-        />
+        <FieldContext.Provider value={avatarFieldContextValue}>
+          <FieldInputEventContext.Provider value={{ onSubmit: handleSubmit }}>
+            <AvatarFieldInputMenu dropdownId={dropdownId} />
+          </FieldInputEventContext.Provider>
+        </FieldContext.Provider>
       </DropdownContent>
     </DropdownRoot>
   );
