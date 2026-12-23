@@ -120,6 +120,9 @@ export const ServerRouteOnConfiguredServerUrl: Story = {
             },
           }),
         ),
+        graphql.query('GetLogicFunctionSourceCode', () =>
+          HttpResponse.json({ data: { getLogicFunctionSourceCode: '' } }),
+        ),
         graphql.query('FindOneApplication', () =>
           HttpResponse.json({
             data: {
