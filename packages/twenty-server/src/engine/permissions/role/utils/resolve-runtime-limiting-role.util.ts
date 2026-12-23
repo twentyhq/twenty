@@ -3,6 +3,7 @@ import {
   type AiRunScopeObjectPermission,
   hasAiRunScopeRepeatedEntries,
 } from 'twenty-shared/ai';
+import { resolveApplicationPermissionGrant } from 'twenty-shared/application';
 import { FieldMetadataType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -121,14 +122,7 @@ export const resolveRuntimeLimitingRole = ({
   const applicationGrants = {
     canAccessAllApplications: scope.canAccessAllApplications ?? false,
     applicationPermissions: (scope.applicationPermissions ?? []).map(
-      (applicationPermission) => ({
-        applicationUniversalIdentifier:
-          applicationPermission.applicationUniversalIdentifier,
-        canAccessApplication:
-          applicationPermission.canAccessApplication ?? false,
-        canAccessAllPermissionFlags:
-          applicationPermission.canAccessAllPermissionFlags ?? false,
-      }),
+      resolveApplicationPermissionGrant,
     ),
   };
 

@@ -154,6 +154,40 @@ describe('defineRole', () => {
     );
   });
 
+  it('should accept applicationPermissions', () => {
+    const applicationPermissions = [
+      {
+        applicationUniversalIdentifier: '0b5c4a52-1d8a-4b8b-9d0f-6c1f1f6a2b3c',
+        canAccessApplication: true,
+      },
+    ];
+
+    const result = defineRole({ ...validConfig, applicationPermissions });
+
+    expect(result.success).toBe(true);
+    expect(result.config?.applicationPermissions).toEqual(
+      applicationPermissions,
+    );
+  });
+
+  it('should return error when two application permissions name the same application', () => {
+    const applicationUniversalIdentifier =
+      '0b5c4a52-1d8a-4b8b-9d0f-6c1f1f6a2b3c';
+
+    const result = defineRole({
+      ...validConfig,
+      applicationPermissions: [
+        { applicationUniversalIdentifier, canAccessApplication: true },
+        { applicationUniversalIdentifier, canAccessApplication: false },
+      ],
+    });
+
+    expect(result.success).toBe(false);
+    expect(result.errors).toContain(
+      `Duplicate application permission for "${applicationUniversalIdentifier}"`,
+    );
+  });
+
   it('should return error when fieldPermission has no objectUniversalIdentifier', () => {
     const config = {
       ...validConfig,

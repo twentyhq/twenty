@@ -68,6 +68,7 @@ import { fromPageLayoutManifestToUniversalFlatPageLayout } from 'src/engine/core
 import { fromPageLayoutTabManifestToUniversalFlatPageLayoutTab } from 'src/engine/core-modules/application/application-manifest/converters/from-page-layout-tab-manifest-to-universal-flat-page-layout-tab.util';
 import { fromPageLayoutWidgetManifestToUniversalFlatPageLayoutWidget } from 'src/engine/core-modules/application/application-manifest/converters/from-page-layout-widget-manifest-to-universal-flat-page-layout-widget.util';
 import { fromFlatPermissionFlagToPermissionFlagManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-permission-flag-to-permission-flag-manifest.util';
+import { fromFlatRoleApplicationToApplicationPermissionGrant } from 'src/engine/metadata-modules/flat-role-application/utils/from-flat-role-application-to-application-permission-grant.util';
 import { fromFlatRoleToLegacyCompliantRoleManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-role-to-legacy-compliant-role-manifest.util';
 import { fromFlatRowLevelPermissionPredicateGroupToLegacyRowLevelPermissionPredicateGroupManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-row-level-permission-predicate-group-to-legacy-row-level-permission-predicate-group-manifest.util';
 import { fromFlatRowLevelPermissionPredicateToLegacyRowLevelPermissionPredicateManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-row-level-permission-predicate-to-legacy-row-level-permission-predicate-manifest.util';
@@ -91,6 +92,7 @@ import { fromViewManifestToUniversalFlatView } from 'src/engine/core-modules/app
 import { fromFlatWorkflowToWorkflowManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-workflow-to-workflow-manifest.util';
 import { fromWorkflowManifestToUniversalFlatWorkflowOrThrow } from 'src/engine/core-modules/application/application-manifest/converters/from-workflow-manifest-to-universal-flat-workflow-or-throw.util';
 import { fromViewSortManifestToUniversalFlatViewSort } from 'src/engine/core-modules/application/application-manifest/converters/from-view-sort-manifest-to-universal-flat-view-sort.util';
+import { fromApplicationPermissionGrantToUniversalFlatRoleApplication } from 'src/engine/metadata-modules/flat-role-application/utils/from-application-permission-grant-to-universal-flat-role-application.util';
 import { ALL_UNIVERSAL_FLAT_ENTITY_PROPERTIES_TO_COMPARE_AND_STRINGIFY } from 'src/engine/metadata-modules/flat-entity/constant/all-universal-flat-entity-properties-to-compare-and-stringify.constant';
 import { getFlatFieldMetadataMock } from 'src/engine/metadata-modules/flat-field-metadata/__mocks__/get-flat-field-metadata.mock';
 import { getFlatIndexMetadataMock } from 'src/engine/metadata-modules/flat-index-metadata/__mocks__/get-flat-index-metadata.mock';
@@ -281,6 +283,7 @@ const NESTED_VIEW_CHILD_GAPS = {
 const ROLE_UID = 'abababab-abab-4bab-8bab-abababababab';
 const OBJECT_PERMISSION_UID = 'acacacac-acac-4cac-8cac-acacacacacac';
 const PERMISSION_FLAG_UID = 'aeaeaeae-aeae-4eae-8eae-aeaeaeaeaeae';
+const AUTHORIZED_APPLICATION_UID = 'adadadad-adad-4dad-8dad-adadadadadad';
 
 const OBJECT_RECORDS_PERMISSIONS_MANIFEST: ObjectRecordsPermissionsManifest = {
   universalIdentifier: OBJECT_PERMISSION_UID,
@@ -841,6 +844,37 @@ const EXPORTED_KINDS: ExportedKind[] = [
     renamedProperties: {
       permissionFlagUniversalIdentifier: 'permissionFlagUniversalIdentifiers',
     },
+    workspaceLocalProperties: [],
+    knownGaps: NESTED_ROLE_CHILD_GAPS,
+  },
+  {
+    metadataName: 'roleApplication',
+    emittedProperties: Object.keys(
+      fromFlatRoleToLegacyCompliantRoleManifest({
+        flatRole: fromRoleManifestToUniversalFlatRole({
+          roleManifest: normalizeLegacyCompliantRoleManifest({
+            role: ROLE_MANIFEST,
+            applicationUniversalIdentifier: APP_UID,
+          }),
+          applicationUniversalIdentifier: APP_UID,
+          now: NOW,
+        }),
+        children: {
+          applicationPermissions: [
+            fromFlatRoleApplicationToApplicationPermissionGrant({
+              flatRoleApplication:
+                fromApplicationPermissionGrantToUniversalFlatRoleApplication({
+                  applicationPermissionGrant: {
+                    applicationUniversalIdentifier: AUTHORIZED_APPLICATION_UID,
+                  },
+                  ...ROLE_CHILD_CONVERSION_CONTEXT,
+                }),
+            }),
+          ],
+        },
+      }).applicationPermissions?.[0] ?? {},
+    ),
+    renamedProperties: {},
     workspaceLocalProperties: [],
     knownGaps: NESTED_ROLE_CHILD_GAPS,
   },

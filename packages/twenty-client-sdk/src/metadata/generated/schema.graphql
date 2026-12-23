@@ -906,6 +906,12 @@ type ApplicationMonitoringVersion {
   version: String!
 }
 
+type ApplicationPendingApplicationPermission {
+  applicationUniversalIdentifier: String!
+  canAccessAllPermissionFlags: Boolean!
+  canAccessApplication: Boolean!
+}
+
 type ApplicationPendingObjectRecordsPermissions {
   canCreateAllRecords: Boolean!
   canDestroyAllRecords: Boolean!
@@ -917,6 +923,7 @@ type ApplicationPendingObjectRecordsPermissions {
 }
 
 type ApplicationPendingPermissions {
+  applicationPermissions: [ApplicationPendingApplicationPermission!]!
   canAccessAllAgentChatChannels: Boolean! @deprecated(reason: "Use canAccessAllInboxChannels instead.")
   canAccessAllApplications: Boolean!
   canAccessAllInboxChannels: Boolean!
@@ -3552,6 +3559,8 @@ type MarketplaceAppObject {
 }
 
 type MarketplaceAppRole {
+  applicationPermissions: [MarketplaceAppRoleApplicationPermission!]
+  canAccessAllApplications: Boolean
   canAccessAllInboxChannels: Boolean
   canAccessAllTools: Boolean
   canDestroyAllObjectRecords: Boolean
@@ -3566,6 +3575,12 @@ type MarketplaceAppRole {
   objectPermissions: [MarketplaceAppRoleObjectPermission!]
   permissionFlagUniversalIdentifiers: [String!]
   universalIdentifier: String!
+}
+
+type MarketplaceAppRoleApplicationPermission {
+  applicationUniversalIdentifier: String!
+  canAccessAllPermissionFlags: Boolean
+  canAccessApplication: Boolean
 }
 
 type MarketplaceAppRoleFieldPermission {

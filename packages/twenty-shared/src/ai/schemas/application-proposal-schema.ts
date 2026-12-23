@@ -14,6 +14,8 @@ type ApplicationProposalRole = Partial<
     | 'canAccessAllTools'
     | 'canAccessAllInboxChannels'
     | 'canAccessAllAgentChatChannels'
+    | 'canAccessAllApplications'
+    | 'applicationPermissions'
     | 'permissionFlagUniversalIdentifiers'
   >
 > & {

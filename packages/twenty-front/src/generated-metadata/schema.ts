@@ -975,6 +975,13 @@ export type ApplicationMonitoringVersion = {
   version: Scalars['String']['output'];
 };
 
+export type ApplicationPendingApplicationPermission = {
+  __typename?: 'ApplicationPendingApplicationPermission';
+  applicationUniversalIdentifier: Scalars['String']['output'];
+  canAccessAllPermissionFlags: Scalars['Boolean']['output'];
+  canAccessApplication: Scalars['Boolean']['output'];
+};
+
 export type ApplicationPendingObjectRecordsPermissions = {
   __typename?: 'ApplicationPendingObjectRecordsPermissions';
   canCreateAllRecords: Scalars['Boolean']['output'];
@@ -988,6 +995,7 @@ export type ApplicationPendingObjectRecordsPermissions = {
 
 export type ApplicationPendingPermissions = {
   __typename?: 'ApplicationPendingPermissions';
+  applicationPermissions: Array<ApplicationPendingApplicationPermission>;
   /** @deprecated Use canAccessAllInboxChannels instead. */
   canAccessAllAgentChatChannels: Scalars['Boolean']['output'];
   canAccessAllApplications: Scalars['Boolean']['output'];
@@ -3741,6 +3749,8 @@ export type MarketplaceAppObject = {
 
 export type MarketplaceAppRole = {
   __typename?: 'MarketplaceAppRole';
+  applicationPermissions?: Maybe<Array<MarketplaceAppRoleApplicationPermission>>;
+  canAccessAllApplications?: Maybe<Scalars['Boolean']['output']>;
   canAccessAllInboxChannels?: Maybe<Scalars['Boolean']['output']>;
   canAccessAllTools?: Maybe<Scalars['Boolean']['output']>;
   canDestroyAllObjectRecords?: Maybe<Scalars['Boolean']['output']>;
@@ -3755,6 +3765,13 @@ export type MarketplaceAppRole = {
   objectPermissions?: Maybe<Array<MarketplaceAppRoleObjectPermission>>;
   permissionFlagUniversalIdentifiers?: Maybe<Array<Scalars['String']['output']>>;
   universalIdentifier: Scalars['String']['output'];
+};
+
+export type MarketplaceAppRoleApplicationPermission = {
+  __typename?: 'MarketplaceAppRoleApplicationPermission';
+  applicationUniversalIdentifier: Scalars['String']['output'];
+  canAccessAllPermissionFlags?: Maybe<Scalars['Boolean']['output']>;
+  canAccessApplication?: Maybe<Scalars['Boolean']['output']>;
 };
 
 export type MarketplaceAppRoleFieldPermission = {

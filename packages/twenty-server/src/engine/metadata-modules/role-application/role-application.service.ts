@@ -9,7 +9,7 @@ import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadat
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { findManyFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-many-flat-entity-by-id-in-flat-entity-maps.util';
 import { type FlatRoleApplication } from 'src/engine/metadata-modules/flat-role-application/types/flat-role-application.type';
-import { buildUniversalFlatRoleApplicationToCreate } from 'src/engine/metadata-modules/flat-role-application/utils/build-universal-flat-role-application-to-create.util';
+import { fromApplicationPermissionGrantToUniversalFlatRoleApplication } from 'src/engine/metadata-modules/flat-role-application/utils/from-application-permission-grant-to-universal-flat-role-application.util';
 import { type UpsertRoleApplicationsInput } from 'src/engine/metadata-modules/role-application/dtos/upsert-role-applications.input';
 import {
   PermissionsException,
@@ -164,6 +164,8 @@ export class RoleApplicationService {
       ),
     );
 
+    const now = new Date().toISOString();
+
     const flatEntityToCreate = [
       ...desiredRoleApplicationByAuthorizedApplicationUniversalIdentifier,
     ]
@@ -178,17 +180,19 @@ export class RoleApplicationService {
           authorizedApplicationUniversalIdentifier,
           { canAccessApplication, canAccessAllPermissionFlags },
         ]) =>
-          buildUniversalFlatRoleApplicationToCreate({
+          fromApplicationPermissionGrantToUniversalFlatRoleApplication({
+            applicationPermissionGrant: {
+              applicationUniversalIdentifier:
+                authorizedApplicationUniversalIdentifier,
+              canAccessApplication,
+              canAccessAllPermissionFlags,
+            },
             roleUniversalIdentifier: flatRole.universalIdentifier,
-            roleOwnerApplicationUniversalIdentifier:
+            applicationUniversalIdentifier:
               flatRole.applicationUniversalIdentifier,
-            authorizedApplicationUniversalIdentifier,
-            canAccessApplication,
-            canAccessAllPermissionFlags,
+            now,
           }),
       );
-
-    const now = new Date().toISOString();
 
     const flatEntityToUpdate = currentFlatRoleApplications.flatMap(
       (currentFlatRoleApplication) => {

@@ -52,8 +52,11 @@ Every limiting role must also allow the channel.
 Each role also says which installed apps its holders may use. Apps a role does not allow have their
 functions, MCP servers, front components and menu items refused or hidden. Set
 `canAccessAllApplications` to `true` when your role must call other apps' functions: it gives every
-app with all of its permissions. Your app's own token always reaches its own functions, and workspace
-admins choose each app's access in role settings. Requires `"engines": { "twenty": ">=2.75.0" }`.
+app with all of its permissions. To allow specific apps instead, list them in `applicationPermissions`,
+each with its `applicationUniversalIdentifier`, `canAccessApplication` and `canAccessAllPermissionFlags`
+(unset means `false`); an entry wins over `canAccessAllApplications` for its app. Your app's own token
+always reaches its own functions, and workspace admins choose each app's access in role settings.
+Requires `"engines": { "twenty": ">=2.75.0" }`.
 
 `canUpdateAllSettings` and `canAccessAllTools` cover Twenty's own permission flags only. A permission
 flag an app declares comes with access to that app, or with its universal identifier in
@@ -389,6 +392,7 @@ An app reads what is still waiting with its own token, through `findOneApplicati
 - `recordsPermissions.objects`: grants on one object, keyed by `objectUniversalIdentifier`, with the same `can…AllRecords` fields.
 - `canUpdateAllSettings`, `canAccessAllTools`, `canAccessAllApplications` and `canAccessAllInboxChannels`. For approval
   events queued by earlier servers, read `canAccessAllInboxChannels ?? canAccessAllAgentChatChannels` from `approvedPermissions`.
+- `applicationPermissions`: access to one app, keyed by `applicationUniversalIdentifier`, with `canAccessApplication` and `canAccessAllPermissionFlags`.
 - `permissionFlagUniversalIdentifiers`: permission flags.
 
 Check it before a feature uses what a new version asks for, and keep the feature off until it is approved:

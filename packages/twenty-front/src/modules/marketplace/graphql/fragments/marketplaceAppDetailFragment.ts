@@ -49,6 +49,13 @@ export const MARKETPLACE_APP_DETAIL_FRAGMENT = gql`
       icon
       canUpdateAllSettings
       canAccessAllTools
+      canAccessAllInboxChannels
+      canAccessAllApplications
+      applicationPermissions {
+        applicationUniversalIdentifier
+        canAccessApplication
+        canAccessAllPermissionFlags
+      }
       canReadAllObjectRecords
       canUpdateAllObjectRecords
       canSoftDeleteAllObjectRecords

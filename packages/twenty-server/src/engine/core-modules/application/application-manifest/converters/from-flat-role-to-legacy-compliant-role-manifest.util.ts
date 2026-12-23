@@ -11,6 +11,7 @@ export type RoleChildrenManifests = Pick<
   | 'rowLevelPermissionPredicateGroups'
   | 'rowLevelPermissionPredicates'
   | 'permissionFlagUniversalIdentifiers'
+  | 'applicationPermissions'
 > & { objectsRecordsPermissions?: ObjectRecordsPermissionsManifest[] };
 
 export const fromFlatRoleToLegacyCompliantRoleManifest = ({
@@ -20,6 +21,7 @@ export const fromFlatRoleToLegacyCompliantRoleManifest = ({
     rowLevelPermissionPredicateGroups,
     rowLevelPermissionPredicates,
     permissionFlagUniversalIdentifiers,
+    applicationPermissions,
   } = {},
 }: {
   flatRole: UniversalFlatRole;
@@ -35,6 +37,9 @@ export const fromFlatRoleToLegacyCompliantRoleManifest = ({
   canAccessAllTools: flatRole.canAccessAllTools,
   canAccessAllAgentChatChannels: flatRole.canAccessAllAgentChatChannels,
   canAccessAllApplications: flatRole.canAccessAllApplications,
+  ...(isNonEmptyArray(applicationPermissions)
+    ? { applicationPermissions }
+    : {}),
   canBeAssignedToUsers: flatRole.canBeAssignedToUsers,
   canBeAssignedToAgents: flatRole.canBeAssignedToAgents,
   canBeAssignedToApiKeys: flatRole.canBeAssignedToApiKeys,

@@ -13,5 +13,6 @@ export const EMPTY_GRANT_ROLE_PERMISSIONS: GrantRolePermissions = {
     canAccessAllApplications: false,
   },
   objectPermissions: [],
+  applicationPermissions: [],
   permissionFlagUniversalIdentifiers: [],
 };

@@ -759,6 +759,13 @@ export interface ApplicationMonitoringVersion {
     __typename: 'ApplicationMonitoringVersion'
 }
 
+export interface ApplicationPendingApplicationPermission {
+    applicationUniversalIdentifier: Scalars['String']
+    canAccessAllPermissionFlags: Scalars['Boolean']
+    canAccessApplication: Scalars['Boolean']
+    __typename: 'ApplicationPendingApplicationPermission'
+}
+
 export interface ApplicationPendingObjectRecordsPermissions {
     canCreateAllRecords: Scalars['Boolean']
     canDestroyAllRecords: Scalars['Boolean']
@@ -771,6 +778,7 @@ export interface ApplicationPendingObjectRecordsPermissions {
 }
 
 export interface ApplicationPendingPermissions {
+    applicationPermissions: ApplicationPendingApplicationPermission[]
     /** @deprecated Use canAccessAllInboxChannels instead. */
     canAccessAllAgentChatChannels: Scalars['Boolean']
     canAccessAllApplications: Scalars['Boolean']
@@ -2440,6 +2448,8 @@ export interface MarketplaceAppObject {
 }
 
 export interface MarketplaceAppRole {
+    applicationPermissions?: MarketplaceAppRoleApplicationPermission[]
+    canAccessAllApplications?: Scalars['Boolean']
     canAccessAllInboxChannels?: Scalars['Boolean']
     canAccessAllTools?: Scalars['Boolean']
     canDestroyAllObjectRecords?: Scalars['Boolean']
@@ -2455,6 +2465,13 @@ export interface MarketplaceAppRole {
     permissionFlagUniversalIdentifiers?: Scalars['String'][]
     universalIdentifier: Scalars['String']
     __typename: 'MarketplaceAppRole'
+}
+
+export interface MarketplaceAppRoleApplicationPermission {
+    applicationUniversalIdentifier: Scalars['String']
+    canAccessAllPermissionFlags?: Scalars['Boolean']
+    canAccessApplication?: Scalars['Boolean']
+    __typename: 'MarketplaceAppRoleApplicationPermission'
 }
 
 export interface MarketplaceAppRoleFieldPermission {
@@ -5780,6 +5797,14 @@ export interface ApplicationMonitoringVersionGenqlSelection{
     __scalar?: boolean | number
 }
 
+export interface ApplicationPendingApplicationPermissionGenqlSelection{
+    applicationUniversalIdentifier?: boolean | number
+    canAccessAllPermissionFlags?: boolean | number
+    canAccessApplication?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
 export interface ApplicationPendingObjectRecordsPermissionsGenqlSelection{
     canCreateAllRecords?: boolean | number
     canDestroyAllRecords?: boolean | number
@@ -5793,6 +5818,7 @@ export interface ApplicationPendingObjectRecordsPermissionsGenqlSelection{
 }
 
 export interface ApplicationPendingPermissionsGenqlSelection{
+    applicationPermissions?: ApplicationPendingApplicationPermissionGenqlSelection
     /** @deprecated Use canAccessAllInboxChannels instead. */
     canAccessAllAgentChatChannels?: boolean | number
     canAccessAllApplications?: boolean | number
@@ -7757,6 +7783,8 @@ export interface MarketplaceAppObjectGenqlSelection{
 }
 
 export interface MarketplaceAppRoleGenqlSelection{
+    applicationPermissions?: MarketplaceAppRoleApplicationPermissionGenqlSelection
+    canAccessAllApplications?: boolean | number
     canAccessAllInboxChannels?: boolean | number
     canAccessAllTools?: boolean | number
     canDestroyAllObjectRecords?: boolean | number
@@ -7771,6 +7799,14 @@ export interface MarketplaceAppRoleGenqlSelection{
     objectPermissions?: MarketplaceAppRoleObjectPermissionGenqlSelection
     permissionFlagUniversalIdentifiers?: boolean | number
     universalIdentifier?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+export interface MarketplaceAppRoleApplicationPermissionGenqlSelection{
+    applicationUniversalIdentifier?: boolean | number
+    canAccessAllPermissionFlags?: boolean | number
+    canAccessApplication?: boolean | number
     __typename?: boolean | number
     __scalar?: boolean | number
 }
@@ -11246,6 +11282,14 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     
 
 
+    const ApplicationPendingApplicationPermission_possibleTypes: string[] = ['ApplicationPendingApplicationPermission']
+    export const isApplicationPendingApplicationPermission = (obj?: { __typename?: any } | null): obj is ApplicationPendingApplicationPermission => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isApplicationPendingApplicationPermission"')
+      return ApplicationPendingApplicationPermission_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
     const ApplicationPendingObjectRecordsPermissions_possibleTypes: string[] = ['ApplicationPendingObjectRecordsPermissions']
     export const isApplicationPendingObjectRecordsPermissions = (obj?: { __typename?: any } | null): obj is ApplicationPendingObjectRecordsPermissions => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isApplicationPendingObjectRecordsPermissions"')
@@ -12554,6 +12598,14 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     export const isMarketplaceAppRole = (obj?: { __typename?: any } | null): obj is MarketplaceAppRole => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isMarketplaceAppRole"')
       return MarketplaceAppRole_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const MarketplaceAppRoleApplicationPermission_possibleTypes: string[] = ['MarketplaceAppRoleApplicationPermission']
+    export const isMarketplaceAppRoleApplicationPermission = (obj?: { __typename?: any } | null): obj is MarketplaceAppRoleApplicationPermission => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isMarketplaceAppRoleApplicationPermission"')
+      return MarketplaceAppRoleApplicationPermission_possibleTypes.includes(obj.__typename)
     }
     
 

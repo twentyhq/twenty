@@ -33,6 +33,9 @@ export const rolePermissionGrantsSchema = inboxChannelPermissionFieldsSchema
     canAccessAllTools: z.boolean().optional(),
     canAccessAllApplications: z.boolean().optional(),
     objectPermissions: z.array(objectPermissionGrantSchema).optional(),
+    applicationPermissions: z
+      .array(applicationPermissionGrantSchema)
+      .optional(),
     fieldPermissions: z.array(fieldPermissionGrantSchema).optional(),
     permissionFlagUniversalIdentifiers: z.array(z.string()).optional(),
   })

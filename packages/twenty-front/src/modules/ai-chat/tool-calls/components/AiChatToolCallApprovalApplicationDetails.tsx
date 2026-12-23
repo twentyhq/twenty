@@ -15,6 +15,7 @@ import {
 import { Avatar, Tag } from 'twenty-ui/primitives/data-display';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
+import { useApplicationNamesByUniversalIdentifier } from '@/applications/hooks/useApplicationNamesByUniversalIdentifier';
 import { AiChatApprovalInlinePreviousValue } from '@/ai-chat/tool-calls/components/AiChatApprovalInlinePreviousValue';
 import { useFormatApplicationBillingPriceAmount } from '@/marketplace/hooks/useFormatApplicationBillingPriceAmount';
 import { buildApplicationBillingSummary } from '@/marketplace/utils/buildApplicationBillingSummary';
@@ -143,6 +144,9 @@ export const AiChatToolCallApprovalApplicationDetails = ({
     variable,
   } = application;
 
+  const applicationNamesByUniversalIdentifier =
+    useApplicationNamesByUniversalIdentifier();
+
   const permissionItems = useMemo(() => {
     if (action !== 'install') {
       return [];
@@ -169,6 +173,7 @@ export const AiChatToolCallApprovalApplicationDetails = ({
         ? buildPermissionSummaryFromRoleManifest({
             defaultRole: role,
             objectLabelsByUniversalIdentifier,
+            applicationNamesByUniversalIdentifier,
             appObjectUniversalIdentifiers: new Set(
               objects.map(({ universalIdentifier }) => universalIdentifier),
             ),
@@ -184,6 +189,7 @@ export const AiChatToolCallApprovalApplicationDetails = ({
     role,
     objects,
     objectMetadataItems,
+    applicationNamesByUniversalIdentifier,
     requestedCapabilities,
     requestedIframeMediaPermissions,
     billsCredits,
