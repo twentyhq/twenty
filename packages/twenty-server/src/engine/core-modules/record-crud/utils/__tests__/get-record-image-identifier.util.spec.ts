@@ -1,4 +1,8 @@
-import { FieldMetadataType, FileFolder } from 'twenty-shared/types';
+import {
+  type AvatarMetadata,
+  FieldMetadataType,
+  FileFolder,
+} from 'twenty-shared/types';
 
 import { getRecordImageIdentifier } from 'src/engine/core-modules/record-crud/utils/get-record-image-identifier.util';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
@@ -146,7 +150,7 @@ describe('getRecordImageIdentifier', () => {
       nameSingular: 'project',
       imageIdentifierFieldMetadataId: 'mark-id',
     });
-    const resolveImageIdentifier = (mark: Record<string, unknown>) =>
+    const resolveImageIdentifier = (mark: Partial<AvatarMetadata>) =>
       getRecordImageIdentifier({
         record: { mark },
         flatObjectMetadata: project,
