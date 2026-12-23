@@ -22,8 +22,6 @@ import { WorkflowVersionCoreModule } from 'src/engine/core-modules/workflow/work
 import { CommandMenuItemModule } from 'src/engine/metadata-modules/command-menu-item/command-menu-item.module';
 import { WorkspaceManyOrAllFlatEntityMapsCacheModule } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.module';
 import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace-migration/workspace-migration.module';
-import { RoleTargetModule } from 'src/engine/metadata-modules/role-target/role-target.module';
-import { PermissionsModule } from 'src/engine/permissions/permissions.module';
 import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/provide-workspace-scoped-repository';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
 import { WorkflowCommonModule } from 'src/modules/workflow/common/workflow-common.module';
@@ -42,8 +40,6 @@ import { AutomatedTriggerModule } from 'src/modules/workflow/workflow-trigger/au
     AutomatedTriggerModule,
     CacheLockModule,
     CommandMenuItemModule,
-    PermissionsModule,
-    RoleTargetModule,
     RecordPositionModule,
     WorkflowBuilderModule,
     WorkflowCommonModule,

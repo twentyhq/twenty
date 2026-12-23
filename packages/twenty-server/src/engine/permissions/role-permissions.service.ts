@@ -16,8 +16,6 @@ import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scope
 import { PrincipalPermissionsReadService } from 'src/engine/permissions/principal-permissions-read.service';
 import { type PermissionsAuthContext } from 'src/engine/permissions/principal/types/permissions-auth-context.type';
 import { getPermissionsPrincipalsRoleIds } from 'src/engine/permissions/internal/principal/utils/get-permissions-principals-role-ids.util';
-import { isPrincipalBaseAccessRole } from 'src/engine/permissions/principal-base-access-role/utils/is-principal-base-access-role.util';
-import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 @Injectable()
@@ -47,34 +45,6 @@ export class RolePermissionsService {
     return isDefined(principals)
       ? getPermissionsPrincipalsRoleIds(principals)
       : [];
-  }
-
-  async findAssignedRoleId({
-    authContext,
-  }: {
-    authContext: PermissionsAuthContext | undefined;
-  }): Promise<string | undefined> {
-    if (!isDefined(authContext)) {
-      return undefined;
-    }
-
-    const principals =
-      await this.principalPermissionsReadService.resolvePermissionsPrincipals({
-        authContext,
-      });
-    const { flatRoleMaps } = await this.workspaceCacheService.getOrRecompute(
-      authContext.workspace.id,
-      ['flatRoleMaps'],
-    );
-
-    return principals?.mainPrincipal.roleIds.find((roleId) => {
-      const flatRole = findFlatEntityByIdInFlatEntityMaps({
-        flatEntityId: roleId,
-        flatEntityMaps: flatRoleMaps,
-      });
-
-      return isDefined(flatRole) && !isPrincipalBaseAccessRole(flatRole);
-    });
   }
 
   async findUserWorkspaceRoleIdsOrThrow({

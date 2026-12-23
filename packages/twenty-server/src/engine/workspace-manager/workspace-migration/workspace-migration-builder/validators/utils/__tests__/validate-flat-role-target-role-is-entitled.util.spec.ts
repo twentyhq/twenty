@@ -10,10 +10,7 @@ const CUSTOM_ROLE = {
   label: 'Sales',
 };
 
-const USER_ROLE_TARGET = {
-  agentUniversalIdentifier: null,
-  workflowUniversalIdentifier: null,
-};
+const USER_ROLE_TARGET = { agentUniversalIdentifier: null };
 
 const USER_BUILD_OPTIONS = {
   isSystemBuild: false,
@@ -60,19 +57,16 @@ describe('validateFlatRoleTargetRoleIsEntitled', () => {
     ).toBeUndefined();
   });
 
-  it.each(['agentUniversalIdentifier', 'workflowUniversalIdentifier'])(
-    'should allow a custom role on a target with %s without the entitlement',
-    (property) => {
-      expect(
-        validateFlatRoleTargetRoleIsEntitled({
-          flatRole: CUSTOM_ROLE,
-          flatRoleTarget: { ...USER_ROLE_TARGET, [property]: 'universal-id' },
-          billingEntitlements: {},
-          buildOptions: USER_BUILD_OPTIONS,
-        }),
-      ).toBeUndefined();
-    },
-  );
+  it('should allow a custom role on an agent without the entitlement', () => {
+    expect(
+      validateFlatRoleTargetRoleIsEntitled({
+        flatRole: CUSTOM_ROLE,
+        flatRoleTarget: { agentUniversalIdentifier: 'agent-universal-id' },
+        billingEntitlements: {},
+        buildOptions: USER_BUILD_OPTIONS,
+      }),
+    ).toBeUndefined();
+  });
 
   it.each([
     ['revoked', { [BillingEntitlementKey.CUSTOM_ROLES]: false }],

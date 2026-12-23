@@ -1826,6 +1826,7 @@ msgstr "$1 za kredyt, od $20/miesiąc"
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "$7/account/month"
 msgstr "7 USD/konto/miesiąc"
 
@@ -1856,7 +1857,6 @@ msgid "1 credit/user/month"
 msgstr "1 kredyt/użytkownik/miesiąc"
 
 #. js-lingui-id: 1u3nEe
-#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "1 free account/user"
@@ -5540,12 +5540,12 @@ msgstr "Awatar"
 #: src/modules/settings/data-model/constants/SettingsCompositeFieldTypeConfigs.ts
 msgctxt "Field type"
 msgid "Avatar"
-msgstr ""
+msgstr "Awatar"
 
 #. js-lingui-id: JC0nnT
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
 msgid "Avatar type"
-msgstr ""
+msgstr "Typ awatara"
 
 #. js-lingui-id: 3uQmjD
 #: src/modules/object-record/record-board/record-board-column/utils/getAggregateOperationLabel.ts
@@ -5635,7 +5635,7 @@ msgstr "Tło"
 #. js-lingui-id: MLZyiY
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
 msgid "Background color"
-msgstr ""
+msgstr "Kolor tła"
 
 #. js-lingui-id: k1bLf+
 #: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
@@ -5780,7 +5780,7 @@ msgstr "Obciąż swój obszar roboczy kwotą {price} za konto"
 #. js-lingui-id: Fhs3lW
 #: src/modules/marketplace/utils/buildApplicationBillingSummary.ts
 msgid "Bill your workspace {price} per account, first {freeQuantity} free"
-msgstr ""
+msgstr "Rozliczaj swój obszar roboczy po {price} za konto, pierwsze {freeQuantity} bezpłatnie"
 
 #. js-lingui-id: oy0GSN
 #: src/modules/marketplace/utils/buildApplicationBillingSummary.ts
@@ -5790,7 +5790,7 @@ msgstr "Rozlicz swoją przestrzeń roboczą {price} za użytkownika"
 #. js-lingui-id: 0CJ367
 #: src/modules/marketplace/utils/buildApplicationBillingSummary.ts
 msgid "Bill your workspace {price} per member, first {freeQuantity} free"
-msgstr ""
+msgstr "Rozliczaj swój obszar roboczy po {price} za członka, pierwsze {freeQuantity} bezpłatnie"
 
 #. js-lingui-id: aIkeAd
 #: src/modules/settings/billing/components/internal/SettingsBillingPlanComparisonTable.tsx
@@ -9913,7 +9913,7 @@ msgstr "Bieżąca data"
 #. js-lingui-id: aQm4W7
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputImagePanel.tsx
 msgid "Current image"
-msgstr ""
+msgstr "Bieżący obraz"
 
 #. js-lingui-id: e+awVn
 #: src/modules/workflow/workflow-variables/constants/WorkflowPersistedOutputSchemaLabels.ts
@@ -13137,7 +13137,7 @@ msgstr "Wprowadź wartość do przechowywania w bazie danych"
 #. js-lingui-id: wdpIHN
 #: src/modules/settings/applications/validation-schemas/applicationRegistrationPriceFormSchema.ts
 msgid "Enter a whole number"
-msgstr ""
+msgstr "Wprowadź liczbę całkowitą"
 
 #. js-lingui-id: lU5cVU
 #: src/modules/object-record/record-field/ui/form-types/components/FormCurrencyFieldInput.tsx
@@ -15725,7 +15725,7 @@ msgstr "Francja"
 #. js-lingui-id: UzfHZ+
 #: src/modules/settings/applications/utils/getApplicationBillingPriceFreeQuantityLabel.ts
 msgid "Free connected accounts"
-msgstr ""
+msgstr "Bezpłatne połączone konta"
 
 #. js-lingui-id: fQrBme
 #: src/modules/onboarding/components/free-credits/OnboardingFreeCreditsPill.tsx
@@ -15746,7 +15746,7 @@ msgstr "Bezpłatnie podczas okresu próbnego, potem {pricePerUser}. Wyślemy Ci 
 #. js-lingui-id: 5DzVuv
 #: src/modules/settings/applications/utils/getApplicationBillingPriceFreeQuantityLabel.ts
 msgid "Free members"
-msgstr ""
+msgstr "Bezpłatni członkowie"
 
 #. js-lingui-id: x2qGE3
 #: src/modules/settings/admin-panel/constants/BillingArrangementTypeLabels.ts
@@ -15756,7 +15756,7 @@ msgstr "Bezpłatne stanowiska"
 #. js-lingui-id: 8MkKcD
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 msgid "Free units"
-msgstr ""
+msgstr "Bezpłatne jednostki"
 
 #. js-lingui-id: qnGXGD
 #: src/pages/onboarding/UpgradeFreeTrial.tsx
@@ -17036,7 +17036,7 @@ msgstr "Ikona i nazwa"
 #. js-lingui-id: ELJlha
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
 msgid "Icon color"
-msgstr ""
+msgstr "Kolor ikony"
 
 #. js-lingui-id: omcRJl
 #: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
@@ -20955,7 +20955,7 @@ msgstr "Miesięcznie"
 #. js-lingui-id: q501+i
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 msgid "Monthly amount for new installations, and the units a workspace is not billed for"
-msgstr ""
+msgstr "Miesięczna kwota dla nowych instalacji oraz jednostki, za które obszar roboczy nie jest obciążany"
 
 #. js-lingui-id: WHc/gS
 #: src/modules/activities/calendar/components/CalendarEventComposerRecurrenceFields.tsx
@@ -21230,6 +21230,11 @@ msgstr "musi być tablicą prawidłowych adresów e-mail"
 #: src/modules/validation-rules/components/SettingsValidationRuleForm.tsx
 msgid "Must be true to save. A write that makes it false is rejected."
 msgstr "Musi być prawdziwe, aby zapisać. Zapis, który powoduje, że warunek jest fałszywy, zostanie odrzucony."
+
+#. js-lingui-id: nuzrxD
+#: src/modules/object-record/spreadsheet-import/utils/getSpreadSheetFieldValidationDefinitions.ts
+msgid "must only use categories set up on this field"
+msgstr "może używać wyłącznie kategorii skonfigurowanych w tym polu"
 
 #. js-lingui-id: dyTFhW
 #: src/modules/settings/roles/role-permissions/object-overrides/utils/getRowLevelPermissionRuleLabel.ts
@@ -22129,7 +22134,7 @@ msgstr "Brak dostępnych godzin. Wybierz inną datę."
 #. js-lingui-id: JovN0g
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
 msgid "No background"
-msgstr ""
+msgstr "Bez tła"
 
 #. js-lingui-id: 8whThc
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingContent.tsx
@@ -27132,7 +27137,7 @@ msgstr "Usuń z paska bocznego"
 #. js-lingui-id: 5ywtDz
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputImagePanel.tsx
 msgid "Remove image"
-msgstr ""
+msgstr "Usuń obraz"
 
 #. js-lingui-id: np3jVO
 #: src/pages/settings/members/tabs/SettingsWorkspaceMembersInviteTab.tsx
@@ -27388,7 +27393,7 @@ msgstr "Powtarzaj w dni"
 #. js-lingui-id: YOzD/a
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputImagePanel.tsx
 msgid "Replace image"
-msgstr ""
+msgstr "Zastąp obraz"
 
 #. js-lingui-id: q8Id6J
 #: src/modules/side-panel/pages/page-layout/components/WidgetSettingsManageSection.tsx
@@ -35411,7 +35416,7 @@ msgstr "Prześlij pliki"
 #. js-lingui-id: 6MxxvO
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputImagePanel.tsx
 msgid "Upload image"
-msgstr ""
+msgstr "Prześlij obraz"
 
 #. js-lingui-id: QfiWpJ
 #: src/modules/auth/sign-in-up/components/internal/SignInUpWorkspaceCreationForm.tsx

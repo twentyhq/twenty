@@ -3,10 +3,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { getUserWorkspaceIdFromAuthContext } from 'src/engine/core-modules/auth/utils/get-user-workspace-id-from-auth-context.util';
 import { canCallerChangePrivatableEntityPrivacy } from 'src/engine/permissions/metadata-permissions/utils/can-caller-change-privatable-entity-privacy.util';
-import { buildRunLimits } from 'src/engine/core-modules/run-identity/utils/build-run-limits.util';
-import { type RunIdentity } from 'src/engine/core-modules/run-identity/types/run-identity.schema';
-import { RoleTargetService } from 'src/engine/metadata-modules/role-target/services/role-target.service';
-import { RolePermissionsService } from 'src/engine/permissions/role-permissions.service';
+import { buildWorkflowAuthorIdentity } from 'src/engine/core-modules/workflow/utils/build-workflow-author-identity.util';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { WorkflowStatus } from 'src/engine/core-modules/workflow/enums/workflow-status.enum';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
@@ -83,8 +80,6 @@ export class CoreWorkflowMutationWorkspaceService {
     private readonly workspaceMigrationValidateBuildAndRunService: WorkspaceMigrationValidateBuildAndRunService,
     private readonly flatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
     private readonly applicationService: ApplicationService,
-    private readonly roleTargetService: RoleTargetService,
-    private readonly rolePermissionsService: RolePermissionsService,
   ) {}
 
   private async runCoreWorkflowMigration({
@@ -543,21 +538,10 @@ export class CoreWorkflowMutationWorkspaceService {
         { workspaceId },
       );
 
-    const authorRoleId = await this.rolePermissionsService.findAssignedRoleId({
-      authContext,
-    });
-
     const createdAt = new Date().toISOString();
-    const coreWorkflowId = v7();
-    const runAs: RunIdentity = {
-      authority: isDefined(authorRoleId)
-        ? { type: 'workflow', workflowId: coreWorkflowId }
-        : { type: 'application' },
-      limits: buildRunLimits(authContext ?? {}),
-    };
 
     const coreWorkflow = {
-      id: coreWorkflowId,
+      id: v7(),
       name: name ?? null,
       universalIdentifier: v4(),
       workspaceWorkflowId: null,
@@ -565,7 +549,7 @@ export class CoreWorkflowMutationWorkspaceService {
       isPrivate: isPrivate ?? false,
       createdByUserWorkspaceId:
         getUserWorkspaceIdFromAuthContext(authContext) ?? null,
-      runAs,
+      runAs: buildWorkflowAuthorIdentity(authContext),
       lastPublishedCoreWorkflowVersionId: null,
       versionDefinitionHash: null,
       createdAt,
@@ -596,17 +580,6 @@ export class CoreWorkflowMutationWorkspaceService {
     });
 
     try {
-      if (isDefined(authorRoleId)) {
-        await this.roleTargetService.create({
-          workspaceId,
-          createRoleTargetInput: {
-            roleId: authorRoleId,
-            targetId: coreWorkflow.id,
-            targetMetadataForeignKey: 'workflowId',
-          },
-        });
-      }
-
       await this.coreWorkflowVersionWriteService.createDraftCoreWorkflowVersion(
         {
           workspaceId,

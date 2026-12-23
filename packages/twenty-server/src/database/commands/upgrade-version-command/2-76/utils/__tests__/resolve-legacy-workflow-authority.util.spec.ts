@@ -1,4 +1,4 @@
-import { resolveLegacyWorkflowAuthority } from 'src/database/commands/upgrade-version-command/2-75/utils/resolve-legacy-workflow-authority.util';
+import { resolveLegacyWorkflowAuthority } from 'src/database/commands/upgrade-version-command/2-76/utils/resolve-legacy-workflow-authority.util';
 
 const resolve = (
   flatWorkflow: Partial<

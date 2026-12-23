@@ -22,7 +22,7 @@ import { ADD_WORKFLOW_VISIBILITY_UPGRADE_COMMAND_NAME } from 'src/database/comma
 import { ADD_WORKFLOW_IS_PRIVATE_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-62/add-workflow-is-private-upgrade-command-name.constant';
 import { DROP_LEGACY_WORKFLOW_VERSION_ID_COLUMNS_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-64/drop-legacy-workflow-version-id-columns-upgrade-command-name.constant';
 import { DROP_WORKFLOW_VISIBILITY_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-64/drop-workflow-visibility-upgrade-command-name.constant';
-import { ADD_RUN_AS_TO_WORKFLOW_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-75/add-run-as-to-workflow-upgrade-command-name.constant';
+import { ADD_RUN_AS_TO_WORKFLOW_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-76/add-run-as-to-workflow-upgrade-command-name.constant';
 import { type RunIdentity } from 'src/engine/core-modules/run-identity/types/run-identity.schema';
 import { type MessageQueueJobConfig } from 'src/engine/core-modules/message-queue/types/message-queue-job-config.type';
 import { UserWorkspaceEntity } from 'src/engine/core-modules/user-workspace/user-workspace.entity';
@@ -138,7 +138,7 @@ export class WorkflowEntity extends SyncableEntity implements PrivatableEntity {
   })
   createdBy: Relation<UserWorkspaceEntity> | null;
 
-  // Who its automatic runs act as; written since 2.75, not read yet as older servers still leave it empty
+  // Who its automatic runs act as; written since 2.76, not read yet as older servers still leave it empty
   @WasIntroducedInUpgrade({
     upgradeCommandName: ADD_RUN_AS_TO_WORKFLOW_UPGRADE_COMMAND_NAME,
   })

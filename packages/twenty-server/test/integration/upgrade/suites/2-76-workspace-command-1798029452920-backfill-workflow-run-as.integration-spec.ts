@@ -6,12 +6,12 @@ import { findOneRoleByLabel } from 'test/integration/metadata/suites/role/utils/
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { type DataSource } from 'typeorm';
 
-import { type BackfillWorkflowRunAsCommand } from 'src/database/commands/upgrade-version-command/2-75/2-75-workspace-command-1798029452920-backfill-workflow-run-as.command';
+import { type BackfillWorkflowRunAsCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-workspace-command-1798029452920-backfill-workflow-run-as.command';
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
 
-describe('2-75 backfill workflow run as (integration)', () => {
+describe('2-76 backfill workflow run as (integration)', () => {
   const coreWorkflowIds: string[] = [];
 
   const createLegacyWorkflow = async ({
@@ -22,10 +22,6 @@ describe('2-75 backfill workflow run as (integration)', () => {
     const { coreWorkflowId } = await createCoreWorkflow({ name: 'Legacy' });
 
     coreWorkflowIds.push(coreWorkflowId);
-    await global.testDataSource.query(
-      `DELETE FROM core."roleTarget" WHERE "workflowId" = $1`,
-      [coreWorkflowId],
-    );
     await global.testDataSource.query(
       `UPDATE core."workflow"
        SET "runAs" = NULL,
@@ -40,10 +36,7 @@ describe('2-75 backfill workflow run as (integration)', () => {
   const runCommand = async () => {
     await getAppProviderByClassName<WorkspaceCacheService>(
       'WorkspaceCacheService',
-    ).invalidateAndRecompute(SEED_APPLE_WORKSPACE_ID, [
-      'flatWorkflowMaps',
-      'flatRoleTargetMaps',
-    ]);
+    ).invalidateAndRecompute(SEED_APPLE_WORKSPACE_ID, ['flatWorkflowMaps']);
     await getAppProviderByClassName<BackfillWorkflowRunAsCommand>(
       'BackfillWorkflowRunAsCommand',
     ).runOnWorkspace({

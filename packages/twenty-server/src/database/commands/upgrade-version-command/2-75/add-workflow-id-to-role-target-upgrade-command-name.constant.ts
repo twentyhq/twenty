@@ -1,2 +1,0 @@
-export const ADD_WORKFLOW_ID_TO_ROLE_TARGET_UPGRADE_COMMAND_NAME =
-  '2.75.0_AddWorkflowIdToRoleTargetFastInstanceCommand_1798028646680';

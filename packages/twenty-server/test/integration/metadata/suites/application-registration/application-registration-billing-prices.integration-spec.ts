@@ -1,9 +1,12 @@
 import gql from 'graphql-tag';
+import { TEST_APPLICATION_PACKAGE_JSON } from 'test/integration/metadata/suites/application/constants/test-application-package-json.constant';
 import { buildBaseManifest } from 'test/integration/metadata/suites/application/utils/build-base-manifest.util';
 import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
 import { createAppTarball } from 'test/integration/metadata/suites/application/utils/create-app-tarball.util';
 import { installApplication } from 'test/integration/metadata/suites/application/utils/install-application.util';
+import { syncApplication } from 'test/integration/metadata/suites/application/utils/sync-application.util';
 import { uploadAppTarball } from 'test/integration/metadata/suites/application/utils/upload-app-tarball.util';
+import { uploadApplicationFile } from 'test/integration/metadata/suites/application/utils/upload-application-file.util';
 import { findApplicationRegistrationByUniversalIdentifier } from 'test/integration/metadata/suites/application-registration/utils/find-application-registration-by-universal-identifier.util';
 import { findManyApplicationRegistrations } from 'test/integration/metadata/suites/application-registration/utils/find-many-application-registrations.util';
 import { updateApplicationRegistrationBilling } from 'test/integration/metadata/suites/application-registration/utils/update-application-registration-billing.util';
@@ -502,6 +505,66 @@ describe('Application registration billing prices on a manifest upload', () => {
     await uploadVersionWithManifestPrice({ version: '1.1.0' });
     await installApplication({
       input: { universalIdentifier: UPLOADED_APP_UNIVERSAL_IDENTIFIER },
+    });
+
+    expect(
+      (await findInstalledApplication()).acceptedBillingOperationAmounts,
+    ).toEqual({ enrichPerson: { creditsPerUnitMicro: 50000 } });
+  });
+
+  it('should keep the operation amounts accepted on install when the application is synced from a local source', async () => {
+    const applicationRegistrationId = await uploadVersionWithManifestPrice({
+      version: '1.0.0',
+    });
+
+    await updateApplicationRegistrationBilling({
+      input: {
+        id: applicationRegistrationId,
+        billingOperationAmounts: [
+          { operation: 'enrichPerson', creditsPerUnitMicro: 50000 },
+        ],
+      },
+    });
+    await installApplication({
+      input: { universalIdentifier: UPLOADED_APP_UNIVERSAL_IDENTIFIER },
+    });
+    await updateApplicationRegistrationBilling({
+      input: {
+        id: applicationRegistrationId,
+        billingOperationAmounts: [
+          { operation: 'enrichPerson', creditsPerUnitMicro: 90000 },
+          { operation: 'enrichCompany', creditsPerUnitMicro: 120000 },
+        ],
+      },
+    });
+
+    const baseManifest = buildBaseManifest({
+      appId: UPLOADED_APP_UNIVERSAL_IDENTIFIER,
+      roleId: UPLOADED_APP_ROLE_UNIVERSAL_IDENTIFIER,
+    });
+
+    await uploadApplicationFile({
+      applicationUniversalIdentifier: UPLOADED_APP_UNIVERSAL_IDENTIFIER,
+      fileFolder: 'Dependencies',
+      filePath: 'package.json',
+      fileBuffer: Buffer.from(TEST_APPLICATION_PACKAGE_JSON),
+      filename: 'package.json',
+      expectToFail: false,
+    });
+    await syncApplication({
+      manifest: {
+        ...baseManifest,
+        application: {
+          ...baseManifest.application,
+          billing: {
+            operations: {
+              ...PERSON_ENRICHMENT_OPERATIONS,
+              enrichCompany: { label: 'Company enrichment' },
+            },
+          },
+        },
+      },
+      expectToFail: false,
     });
 
     expect(

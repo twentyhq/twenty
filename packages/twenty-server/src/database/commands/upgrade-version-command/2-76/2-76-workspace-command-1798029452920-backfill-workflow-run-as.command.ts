@@ -4,7 +4,7 @@ import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { ProvisionedWorkspaceCommandRunner } from 'src/database/commands/command-runners/provisioned-workspace.command-runner';
 import { WorkspaceIteratorService } from 'src/database/commands/command-runners/workspace-iterator.service';
 import { type RunOnWorkspaceArgs } from 'src/database/commands/command-runners/workspace.command-runner';
-import { resolveLegacyWorkflowAuthority } from 'src/database/commands/upgrade-version-command/2-75/utils/resolve-legacy-workflow-authority.util';
+import { resolveLegacyWorkflowAuthority } from 'src/database/commands/upgrade-version-command/2-76/utils/resolve-legacy-workflow-authority.util';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { RegisteredWorkspaceCommand } from 'src/engine/core-modules/upgrade/decorators/registered-workspace-command.decorator';
 import { type RunIdentity } from 'src/engine/core-modules/run-identity/types/run-identity.schema';
@@ -14,9 +14,9 @@ import { RoleTargetService } from 'src/engine/metadata-modules/role-target/servi
 import { ADMIN_ROLE_UNIVERSAL_IDENTIFIER } from 'src/engine/metadata-modules/role/constants/admin-role-universal-identifier.constant';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
-@RegisteredWorkspaceCommand('2.75.0', 1798029452920)
+@RegisteredWorkspaceCommand('2.76.0', 1798029452920)
 @Command({
-  name: 'upgrade:2-75:backfill-workflow-run-as',
+  name: 'upgrade:2-76:backfill-workflow-run-as',
   description: 'Store who each existing workflow already runs as',
 })
 export class BackfillWorkflowRunAsCommand extends ProvisionedWorkspaceCommandRunner {
