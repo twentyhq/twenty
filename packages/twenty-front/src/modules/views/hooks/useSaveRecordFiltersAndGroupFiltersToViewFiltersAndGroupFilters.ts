@@ -105,12 +105,14 @@ export const useSaveRecordFiltersAndGroupFiltersToViewFiltersAndGroupFilters =
           currentRecordFiltersCallbackState,
         );
 
+        const emptyRecordFilters = currentRecordFilters.filter(
+          (recordFilter) =>
+            !isDefined(recordFilter.recordFilterGroupId) &&
+            isRecordFilterConsideredEmpty(recordFilter),
+        );
+
         const newViewFilters = currentRecordFilters
-          .filter(
-            (recordFilter) =>
-              isDefined(recordFilter.recordFilterGroupId) ||
-              !isRecordFilterConsideredEmpty(recordFilter),
-          )
+          .filter((recordFilter) => !emptyRecordFilters.includes(recordFilter))
           .map(mapRecordFilterToViewFilter);
 
         const viewFiltersToCreate = getViewFiltersToCreate(
@@ -195,6 +197,12 @@ export const useSaveRecordFiltersAndGroupFiltersToViewFiltersAndGroupFilters =
         if (deleteResult.status === 'failed') {
           return;
         }
+
+        store.set(currentRecordFiltersCallbackState, (recordFilters) =>
+          recordFilters.filter(
+            (recordFilter) => !emptyRecordFilters.includes(recordFilter),
+          ),
+        );
 
         const destroyFilterGroupResult = await performViewFilterGroupApiDestroy(
           viewFilterGroupIdsToDestroy,
