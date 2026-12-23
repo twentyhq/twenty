@@ -89,22 +89,20 @@ export class AlloCallSyncService {
     });
 
     const createdParticipantCount =
-      await this.callChildRecordsService.createMissingRecordsOrThrow({
-        collection: 'callParticipants',
-        records: buildAlloCallParticipants({
+      await this.callChildRecordsService.createMissingCallParticipantsOrThrow(
+        buildAlloCallParticipants({
           call,
           callId,
           personId,
           workspaceMemberId,
         }),
-      });
+      );
     const createdTargetCount = isDefined(personId)
-      ? await this.callChildRecordsService.createMissingRecordsOrThrow({
-          collection: 'callTargets',
-          records: await this.callChildRecordsService.buildCallTargetsOrThrow({
+      ? await this.callChildRecordsService.createMissingCallTargetsOrThrow(
+          await this.callChildRecordsService.buildCallTargetsOrThrow({
             callIdsByPersonId: new Map([[personId, [callId]]]),
           }),
-        })
+        )
       : 0;
 
     return {

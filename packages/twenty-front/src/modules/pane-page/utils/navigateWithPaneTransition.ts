@@ -9,6 +9,7 @@ import { getCurrentPanePageHistoryEntry } from '@/pane-page/utils/getCurrentPane
 import { getPaneTransitionType } from '@/pane-page/utils/getPaneTransitionType';
 import { slidePromotedPane } from '@/pane-page/utils/slidePromotedPane';
 
+const SPLIT_VIEW = 'split-view';
 const PROMOTE_SECOND_PANE = 'promote-second-pane';
 
 export const navigateWithPaneTransition = async ({
@@ -32,8 +33,11 @@ export const navigateWithPaneTransition = async ({
     return navigate();
   }
 
+  const isRestoringSplitView = paneTransitionType === 'restore';
   const transition = document.startViewTransition({
-    types: ['split-view'],
+    types: isRestoringSplitView
+      ? [SPLIT_VIEW, PROMOTE_SECOND_PANE]
+      : [SPLIT_VIEW],
     update: () => {
       const isNavigationSuperseded =
         store.get(pendingPanePageNavigationState.atom) !== pendingNavigation;
@@ -44,6 +48,10 @@ export const navigateWithPaneTransition = async ({
 
       if (paneTransitionType === 'promote') {
         transition.types.add(PROMOTE_SECOND_PANE);
+      }
+
+      if (isRestoringSplitView) {
+        transition.types.delete(PROMOTE_SECOND_PANE);
       }
 
       return flushSync(navigate);
@@ -57,7 +65,10 @@ export const navigateWithPaneTransition = async ({
     return;
   }
 
-  if (transition.types.has(PROMOTE_SECOND_PANE)) {
+  if (
+    paneTransitionType === 'promote' &&
+    transition.types.has(PROMOTE_SECOND_PANE)
+  ) {
     slidePromotedPane();
   }
 };

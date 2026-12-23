@@ -16,8 +16,7 @@ import { Avatar, Tag } from 'twenty-ui/primitives/data-display';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
 import { AiChatApprovalInlinePreviousValue } from '@/ai-chat/tool-calls/components/AiChatApprovalInlinePreviousValue';
-import { useNumberFormat } from '@/localization/hooks/useNumberFormat';
-import { getCurrencyPrefix } from '@/localization/utils/getCurrencyPrefix';
+import { useFormatApplicationBillingPriceAmount } from '@/marketplace/hooks/useFormatApplicationBillingPriceAmount';
 import { buildApplicationBillingSummary } from '@/marketplace/utils/buildApplicationBillingSummary';
 import { buildApplicationCapabilitySummary } from '@/marketplace/utils/buildApplicationCapabilitySummary';
 import { buildApplicationIframeMediaPermissionSummary } from '@/marketplace/utils/buildApplicationIframeMediaPermissionSummary';
@@ -120,7 +119,8 @@ export const AiChatToolCallApprovalApplicationDetails = ({
 }: AiChatToolCallApprovalApplicationDetailsProps) => {
   const { t } = useLingui();
   const theme = useTheme();
-  const { formatNumber } = useNumberFormat();
+  const { formatApplicationBillingPriceAmount } =
+    useFormatApplicationBillingPriceAmount();
   const { objectMetadataItems } = useObjectMetadataItems();
 
   const {
@@ -163,11 +163,7 @@ export const AiChatToolCallApprovalApplicationDetails = ({
       ...buildApplicationBillingSummary({
         billsCredits,
         billingPrices,
-        formatAmount: ({ amountCents, currency }) =>
-          `${getCurrencyPrefix(currency)}${formatNumber(amountCents / 100, {
-            decimals: 2,
-            minimumDecimals: 2,
-          })}`,
+        formatAmount: formatApplicationBillingPriceAmount,
       }),
       ...(isDefined(role)
         ? buildPermissionSummaryFromRoleManifest({
@@ -192,7 +188,7 @@ export const AiChatToolCallApprovalApplicationDetails = ({
     requestedIframeMediaPermissions,
     billsCredits,
     billingPrices,
-    formatNumber,
+    formatApplicationBillingPriceAmount,
   ]);
 
   const getVariableHint = ({

@@ -11,17 +11,20 @@ const LAST_ACTIVITY_AT = '2026-10-01T10:00:00.000Z';
 const buildStore = () => {
   const store = createStore();
 
-  setInboxThreadList(store, [
-    {
-      __typename: 'InboxThread',
-      id: THREAD_ID,
-      title: 'Unread',
-      deletedAt: null,
-      createdAt: LAST_ACTIVITY_AT,
-      updatedAt: LAST_ACTIVITY_AT,
-      lastActivityAt: LAST_ACTIVITY_AT,
-    },
-  ]);
+  setInboxThreadList({
+    store,
+    threads: [
+      {
+        __typename: 'InboxThread',
+        id: THREAD_ID,
+        title: 'Unread',
+        deletedAt: null,
+        createdAt: LAST_ACTIVITY_AT,
+        updatedAt: LAST_ACTIVITY_AT,
+        lastActivityAt: LAST_ACTIVITY_AT,
+      },
+    ],
+  });
 
   return store;
 };

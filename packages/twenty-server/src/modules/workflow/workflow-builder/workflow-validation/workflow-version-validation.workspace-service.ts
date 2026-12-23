@@ -3,7 +3,6 @@ import { Injectable } from '@nestjs/common';
 import { isDefined } from 'twenty-shared/utils';
 import {
   isWorkflowValidationIssueBlockingActivation,
-  isWorkflowValidationIssueBlockingSave,
   type WorkflowValidationIssue,
 } from 'twenty-shared/workflow';
 
@@ -66,7 +65,7 @@ export class WorkflowVersionValidationWorkspaceService {
     trigger,
     steps,
   }: WorkflowVersionContentArgs): Promise<void> {
-    const issues = await validateWorkflowContent({
+    const blockingIssues = await validateWorkflowContent({
       trigger,
       steps: steps ?? [],
       context: {
@@ -75,9 +74,8 @@ export class WorkflowVersionValidationWorkspaceService {
         )),
         application: null,
       },
+      blockingLevel: 'SAVE',
     });
-
-    const blockingIssues = issues.filter(isWorkflowValidationIssueBlockingSave);
 
     if (blockingIssues.length === 0) {
       return;

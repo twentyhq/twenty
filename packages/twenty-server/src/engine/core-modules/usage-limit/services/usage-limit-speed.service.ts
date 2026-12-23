@@ -10,12 +10,15 @@ import {
   UsageLimitException,
   UsageLimitExceptionCode,
 } from 'src/engine/core-modules/usage-limit/exceptions/usage-limit.exception';
+import { UsageLimitDefaultValueService } from 'src/engine/core-modules/usage-limit/services/usage-limit-default-value.service';
 import { UsageLimitEntitlementService } from 'src/engine/core-modules/usage-limit/services/usage-limit-entitlement.service';
-import { type FlatUsageLimit } from 'src/engine/core-modules/usage-limit/types/flat-usage-limit.type';
 import { type SpeedBucketOutcome } from 'src/engine/core-modules/usage-limit/types/speed-bucket-outcome.type';
 import { type SpeedBucketRequest } from 'src/engine/core-modules/usage-limit/types/speed-bucket-request.type';
-import { type UsageLimits } from 'src/engine/core-modules/usage-limit/types/usage-limits.type';
+import { type SpeedLimitDefaultDefinition } from 'src/engine/core-modules/usage-limit/types/speed-limit-default-definition.type';
+import { type SpeedLimitDefault } from 'src/engine/core-modules/usage-limit/types/speed-limit-default.type';
 import { buildSpeedBuckets } from 'src/engine/core-modules/usage-limit/utils/build-speed-buckets.util';
+import { buildSpendersFromAuthContext } from 'src/engine/core-modules/usage-limit/utils/build-spenders-from-auth-context.util';
+import { findSpeedLimitDefaultDefinitionsForSpenders } from 'src/engine/core-modules/usage-limit/utils/find-speed-limit-default-definitions-for-spenders.util';
 import { findUsageLimitDefinition } from 'src/engine/core-modules/usage-limit/utils/find-usage-limit-definition.util';
 import { type UsageOperationType } from 'src/engine/core-modules/usage/enums/usage-operation-type.enum';
 import { type UsageResourceType } from 'src/engine/core-modules/usage/enums/usage-resource-type.enum';
@@ -31,6 +34,7 @@ export class UsageLimitSpeedService {
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly twentyConfigService: TwentyConfigService,
     private readonly usageLimitEntitlementService: UsageLimitEntitlementService,
+    private readonly usageLimitDefaultValueService: UsageLimitDefaultValueService,
   ) {}
 
   async consumeOrThrow({
@@ -210,59 +214,32 @@ export class UsageLimitSpeedService {
       return [];
     }
 
-    const limits = await this.findLimitsAdmittingOnFailure({
-      workspaceId: authContext.workspace.id,
-      resourceType,
-    });
-
-    if (!isDefined(limits)) {
-      return [];
-    }
-
-    const enforceableLimits =
-      await this.usageLimitEntitlementService.findEnforceableLimits({
-        workspaceId: authContext.workspace.id,
-        limits,
-      });
-
-    return buildSpeedBuckets({
-      speedLimitDefaults: definition.defaults
-        .filter(
-          (speedLimitDefaultDefinition) =>
-            speedLimitDefaultDefinition.operationType === operationType,
-        )
-        .map((speedLimitDefaultDefinition) => ({
-          spenderType: speedLimitDefaultDefinition.spenderType,
-          counterScope: speedLimitDefaultDefinition.counterScope,
-          isOverridable: speedLimitDefaultDefinition.isOverridable,
-          maxTokens: this.twentyConfigService.get(
-            speedLimitDefaultDefinition.limitValueConfigVariable,
-          ),
-          windowMs: this.twentyConfigService.get(
-            speedLimitDefaultDefinition.windowMsConfigVariable,
-          ),
-        })),
-      limits: enforceableLimits,
-      authContext,
-      resourceType,
-      operationType,
-    });
-  }
-
-  private async findLimitsAdmittingOnFailure({
-    workspaceId,
-    resourceType,
-  }: {
-    workspaceId: string;
-    resourceType: UsageResourceType;
-  }): Promise<FlatUsageLimit[] | null> {
-    let usageLimits: UsageLimits;
+    const workspaceId = authContext.workspace.id;
 
     try {
-      ({ usageLimits } = await this.workspaceCacheService.getOrRecompute(
-        workspaceId,
-        ['usageLimits'],
-      ));
+      const [{ usageLimits }, speedLimitDefaults] = await Promise.all([
+        this.workspaceCacheService.getOrRecompute(workspaceId, ['usageLimits']),
+        this.buildSpeedLimitDefaults({
+          workspaceId,
+          speedLimitDefaultDefinitions:
+            findSpeedLimitDefaultDefinitionsForSpenders({
+              speedLimitDefaultDefinitions: definition.defaults,
+              spenders: buildSpendersFromAuthContext(authContext),
+              operationType,
+            }),
+        }),
+      ]);
+
+      return buildSpeedBuckets({
+        speedLimitDefaults,
+        limits: await this.usageLimitEntitlementService.findEnforceableLimits({
+          workspaceId,
+          limits: usageLimits.byResourceType[resourceType] ?? [],
+        }),
+        authContext,
+        resourceType,
+        operationType,
+      });
     } catch (error) {
       if (error instanceof WorkspaceCacheException) {
         throw error;
@@ -273,9 +250,41 @@ export class UsageLimitSpeedService {
         error,
       );
 
-      return null;
+      return [];
     }
+  }
 
-    return usageLimits.byResourceType[resourceType] ?? [];
+  private async buildSpeedLimitDefaults({
+    workspaceId,
+    speedLimitDefaultDefinitions,
+  }: {
+    workspaceId: string;
+    speedLimitDefaultDefinitions: SpeedLimitDefaultDefinition[];
+  }): Promise<SpeedLimitDefault[]> {
+    const speedLimitDefaults = await Promise.all(
+      speedLimitDefaultDefinitions.map(async (speedLimitDefaultDefinition) => {
+        const maxTokens =
+          await this.usageLimitDefaultValueService.findDefaultLimitValue({
+            workspaceId,
+            usageLimitDefault: speedLimitDefaultDefinition,
+          });
+
+        return isDefined(maxTokens)
+          ? [
+              {
+                spenderType: speedLimitDefaultDefinition.spenderType,
+                counterScope: speedLimitDefaultDefinition.counterScope,
+                isOverridable: speedLimitDefaultDefinition.isOverridable,
+                maxTokens,
+                windowMs: this.twentyConfigService.get(
+                  speedLimitDefaultDefinition.windowMsConfigVariable,
+                ),
+              },
+            ]
+          : [];
+      }),
+    );
+
+    return speedLimitDefaults.flat();
   }
 }
