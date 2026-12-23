@@ -85,8 +85,7 @@ const getFreeUnitsText = ({
   })} + ${freePerWorkspace}/workspace`;
 };
 
-// Mirrors the server billing: a price per member or for the whole workspace has no unit left to bill
-// once the plan includes one per member.
+// Display only: must match computeBillableApplicationProducts on the server
 export const getBillingPlanApplicationCell = ({
   amount,
   inclusion,
