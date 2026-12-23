@@ -361,6 +361,8 @@ export const DOCUMENTATION_PATHS = {
   USER_GUIDE_DATA_MIGRATION_OVERVIEW: '/user-guide/data-migration/overview',
   USER_GUIDE_DATA_MODEL_CAPABILITIES_FIELDS:
     '/user-guide/data-model/capabilities/fields',
+  USER_GUIDE_DATA_MODEL_CAPABILITIES_FORMULA_FIELDS:
+    '/user-guide/data-model/capabilities/formula-fields',
   USER_GUIDE_DATA_MODEL_CAPABILITIES_OBJECTS:
     '/user-guide/data-model/capabilities/objects',
   USER_GUIDE_DATA_MODEL_CAPABILITIES_RELATION_FIELDS:

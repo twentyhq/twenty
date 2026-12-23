@@ -36,6 +36,45 @@ describe('validateAvatarFlatFieldMetadata', () => {
     ).toHaveLength(1);
   });
 
+  it('should return an error for an unknown default icon', () => {
+    const errors = callValidator({
+      defaultValue: {
+        iconName: "'IconDoesNotExist'",
+        iconColor: null,
+        emoji: null,
+        backgroundColor: null,
+      },
+    });
+
+    expect(errors.map(({ value }) => value)).toEqual(["'IconDoesNotExist'"]);
+  });
+
+  it('should return an error for an unknown default emoji', () => {
+    const errors = callValidator({
+      defaultValue: {
+        iconName: null,
+        iconColor: null,
+        emoji: "'rocket'",
+        backgroundColor: null,
+      },
+    });
+
+    expect(errors.map(({ value }) => value)).toEqual(["'rocket'"]);
+  });
+
+  it('should return no errors for a known default emoji', () => {
+    expect(
+      callValidator({
+        defaultValue: {
+          iconName: null,
+          iconColor: null,
+          emoji: "'🚀'",
+          backgroundColor: null,
+        },
+      }),
+    ).toEqual([]);
+  });
+
   it('should return an error for each default color outside the palette', () => {
     const errors = callValidator({
       defaultValue: {

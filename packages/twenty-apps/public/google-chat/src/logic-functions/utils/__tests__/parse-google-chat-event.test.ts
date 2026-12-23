@@ -7,6 +7,7 @@ import {
   buildLinkPreviewEvent,
   buildMentionEvent,
   buildRemovedFromSpaceEvent,
+  buildStreamStoppedEvent,
   buildUploadedAttachment,
 } from 'src/__tests__/utils/google-chat-event-fixtures';
 import { parseGoogleChatEvent } from 'src/logic-functions/utils/parse-google-chat-event';
@@ -111,6 +112,17 @@ describe('parsing a Google Chat event', () => {
     expect(parseGoogleChatEvent(buildRemovedFromSpaceEvent())).toMatchObject({
       kind: 'REMOVED_FROM_SPACE',
       spaceName: 'spaces/AAQA7xHX9I8',
+    });
+  });
+
+  it('reads the sender pressing Stop on a streamed reply', () => {
+    expect(
+      parseGoogleChatEvent(
+        buildStreamStoppedEvent('spaces/5-V3-aAAAAE/streamMessages/stream'),
+      ),
+    ).toMatchObject({
+      kind: 'STREAM_STOPPED',
+      streamMessageName: 'spaces/5-V3-aAAAAE/streamMessages/stream',
     });
   });
 

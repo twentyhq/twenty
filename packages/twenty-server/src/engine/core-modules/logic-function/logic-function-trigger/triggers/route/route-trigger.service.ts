@@ -38,10 +38,10 @@ import {
   LogicFunctionExecutionException,
   LogicFunctionExecutionExceptionCode,
 } from 'src/engine/core-modules/logic-function/logic-function-executor/logic-function-executor.service';
-import { type LogicFunctionInvocation } from 'src/engine/core-modules/logic-function/logic-function-executor/types/logic-function-invocation.type';
 import { PermissionsException } from 'src/engine/permissions/permissions.exception';
 import { removeLogicFunctionErrorCauses } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/remove-logic-function-error-causes.util';
 import { CustomException } from 'src/utils/custom-exception';
+import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/inject-workspace-scoped-repository.decorator';
 import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
 
@@ -339,17 +339,13 @@ export class RouteTriggerService {
 
     const httpRouteSettings = logicFunction.httpRouteTriggerSettings;
 
-    const invocation: LogicFunctionInvocation =
-      httpRouteSettings?.isAuthRequired
-        ? {
-            type: 'caller',
-            authContext: await this.authenticateRouteCallerOrThrow({
-              request,
-              authenticationContext,
-              workspaceId: workspace.id,
-            }),
-          }
-        : { type: 'trigger' };
+    const authContext = httpRouteSettings?.isAuthRequired
+      ? await this.authenticateRouteCallerOrThrow({
+          request,
+          authenticationContext,
+          workspaceId: workspace.id,
+        })
+      : buildSystemAuthContext(workspace.id);
 
     let outcome;
 
@@ -361,7 +357,7 @@ export class RouteTriggerService {
         forwardedRequestHeaders:
           httpRouteSettings?.forwardedRequestHeaders ?? [],
         forwardAllHeaders: isPublicDomain,
-        invocation,
+        authContext,
       });
     } catch (error) {
       if (

@@ -30,9 +30,6 @@ import { v4 } from 'uuid';
 
 import { getFlatFieldsFromFlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/utils/get-flat-fields-for-flat-object-metadata.util';
 import { getLogicFunctionSeedSourceCodeOrThrow } from 'src/engine/core-modules/logic-function/logic-function-resource/utils/get-logic-function-seed-source-code-or-throw.util';
-import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
-import { LogicFunctionPermissionService } from 'src/engine/core-modules/logic-function/logic-function-permission/logic-function-permission.service';
-import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
 import { FindRecordsService } from 'src/engine/core-modules/record-crud/services/find-records.service';
 import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
 import { type WorkflowStepPositionInput } from 'src/engine/core-modules/workflow/dtos/update-workflow-step-position.input';
@@ -52,10 +49,6 @@ import {
 } from 'src/modules/workflow/common/exceptions/workflow-version-step.exception';
 import { WorkflowMetadataReadService } from 'src/modules/workflow/common/workspace-services/workflow-metadata-read.workspace-service';
 import { type OutputSchema } from 'src/modules/workflow/workflow-builder/workflow-schema/types/output-schema.type';
-import {
-  type ApplicationStepTarget,
-  getApplicationStepTarget,
-} from 'src/modules/workflow/workflow-builder/workflow-version-step/utils/get-application-step-target.util';
 import { WorkflowAiAgentStepAgentService } from 'src/modules/workflow/workflow-builder/workflow-version-step/services/workflow-ai-agent-step-agent.service';
 import { type WorkflowExecutionContext } from 'src/modules/workflow/workflow-executor/types/workflow-execution-context.type';
 import { type BaseWorkflowActionSettings } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action-settings.type';
@@ -92,8 +85,6 @@ export class WorkflowVersionStepOperationsWorkspaceService {
     private readonly findRecordsService: FindRecordsService,
     private readonly featureFlagService: FeatureFlagService,
     private readonly workflowAiAgentStepAgentService: WorkflowAiAgentStepAgentService,
-    private readonly logicFunctionPermissionService: LogicFunctionPermissionService,
-    private readonly applicationAccessService: ApplicationAccessService,
   ) {}
 
   private async findFirstActiveObjectMetadata(workspaceId: string) {
@@ -726,81 +717,6 @@ export class WorkflowVersionStepOperationsWorkspaceService {
           `WorkflowActionType '${type}' unknown`,
           WorkflowVersionStepExceptionCode.INVALID_REQUEST,
         );
-    }
-  }
-
-  // app steps later run as a trigger, so whoever adds one must be allowed its app (and a function's flags)
-  async assertCanAddApplicationStepsOrThrow({
-    workspaceId,
-    authContext,
-    steps,
-    existingSteps,
-  }: {
-    workspaceId: string;
-    authContext: WorkspaceAuthContext;
-    steps: WorkflowAction[];
-    existingSteps: WorkflowAction[];
-  }): Promise<void> {
-    const existingTargetIdByStepId = new Map(
-      existingSteps.map((step) => [
-        step.id,
-        getApplicationStepTarget(step)?.id,
-      ]),
-    );
-    const addedTargets = steps.flatMap((step) => {
-      const target = getApplicationStepTarget(step);
-
-      return isDefined(target) &&
-        existingTargetIdByStepId.get(step.id) !== target.id
-        ? [target]
-        : [];
-    });
-
-    if (addedTargets.length === 0) {
-      return;
-    }
-
-    const findAddedTargetIds = (type: ApplicationStepTarget['type']) =>
-      addedTargets.filter((target) => target.type === type).map(({ id }) => id);
-
-    const { flatLogicFunctionMaps, flatMcpServerMaps } =
-      await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
-        {
-          workspaceId,
-          flatMapsKeys: ['flatLogicFunctionMaps', 'flatMcpServerMaps'],
-        },
-      );
-
-    // a step not yet pointing at an existing target has nothing to check
-    const addedFlatMcpServers = findAddedTargetIds('mcpServer')
-      .map((mcpServerId) =>
-        findFlatEntityByIdInFlatEntityMaps({
-          flatEntityId: mcpServerId,
-          flatEntityMaps: flatMcpServerMaps,
-        }),
-      )
-      .filter(isDefined);
-    const addedFlatLogicFunctions = findAddedTargetIds('logicFunction')
-      .map((logicFunctionId) =>
-        findFlatEntityByIdInFlatEntityMaps({
-          flatEntityId: logicFunctionId,
-          flatEntityMaps: flatLogicFunctionMaps,
-        }),
-      )
-      .filter(isDefined);
-
-    await this.applicationAccessService.assertApplicationsAreAuthorizedOrThrow({
-      authContext,
-      applicationIds: addedFlatMcpServers.map(
-        ({ applicationId }) => applicationId,
-      ),
-    });
-
-    for (const flatLogicFunction of addedFlatLogicFunctions) {
-      await this.logicFunctionPermissionService.assertCanInvokeOrThrow({
-        authContext,
-        flatLogicFunction,
-      });
     }
   }
 

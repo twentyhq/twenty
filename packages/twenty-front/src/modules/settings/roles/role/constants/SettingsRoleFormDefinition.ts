@@ -104,11 +104,11 @@ export const SETTINGS_ROLE_FORM_DEFINITION = {
     ),
   },
   canAccessAllApplications: {
-    label: msg`Apps installed later`,
+    label: msg`All apps`,
     ai: {
       ...SETTINGS_FORM_AI_BOOLEAN_FIELD,
       description: doNotTranslate(
-        'Gives apps installed from now on, with all their permissions. Apps already installed keep their access.',
+        'Default access, with all permissions, for every app without its own setting, including apps installed later.',
       ),
     },
   },
@@ -120,16 +120,9 @@ export const SETTINGS_ROLE_FORM_DEFINITION = {
       description: doNotTranslate(
         'Installed apps the role can use. An app turned on gets all its permissions.',
       ),
-      isAvailable: ({ applications }) =>
-        applications.some(
-          ({ isWorkspaceCustomApplication }) => !isWorkspaceCustomApplication,
-        ),
+      isAvailable: ({ applications }) => applications.length > 0,
       getOptions: ({ applications }) =>
-        applications
-          .filter(
-            ({ isWorkspaceCustomApplication }) => !isWorkspaceCustomApplication,
-          )
-          .map(({ id, name }) => ({ value: id, label: name })),
+        applications.map(({ id, name }) => ({ value: id, label: name })),
       toAiValue: (applicationIds) => applicationIds,
       fromAiValue: (applicationIds) =>
         Array.isArray(applicationIds)

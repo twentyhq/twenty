@@ -3,7 +3,7 @@ import { unauthorizedApplicationIdsSelector } from '@/auth/states/unauthorizedAp
 import { useConditionalAvailabilityCurrentUserContext } from '@/conditional-availability/conditional-availability-user-context/hooks/useConditionalAvailabilityCurrentUserContext';
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { navigationMenuItemsDraftState } from '@/navigation-menu-item/common/states/navigationMenuItemsDraftState';
-import { doesNavigationMenuItemBelongToAuthorizedApplication } from '@/navigation-menu-item/common/utils/doesNavigationMenuItemBelongToAuthorizedApplication';
+import { doesItemBelongToAuthorizedApplication } from '@/applications/utils/doesItemBelongToAuthorizedApplication';
 import { filterWorkspaceNavigationMenuItems } from '@/navigation-menu-item/common/utils/filterWorkspaceNavigationMenuItems';
 import { navigationMenuItemsSelector } from '@/navigation-menu-item/common/states/navigationMenuItemsSelector';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
@@ -28,11 +28,7 @@ export const useNavigationMenuItemsData = (): NavigationMenuItemsData => {
   );
   const navigationMenuItems = useAtomStateValue(
     navigationMenuItemsSelector,
-  ).filter(
-    doesNavigationMenuItemBelongToAuthorizedApplication(
-      unauthorizedApplicationIds,
-    ),
-  );
+  ).filter(doesItemBelongToAuthorizedApplication(unauthorizedApplicationIds));
   const isLayoutCustomizationModeEnabled = useAtomStateValue(
     isLayoutCustomizationModeEnabledState,
   );

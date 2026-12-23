@@ -8,16 +8,15 @@ import { Card } from 'twenty-ui/primitives/surfaces';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { AppChip } from '@/applications/components/AppChip';
+import { getPermissionApplications } from '@/applications/utils/getPermissionApplications';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { SettingsOptionCardContentSwitch } from '@/settings/components/SettingsOptions/SettingsOptionCardContentSwitch';
 import { getRoleApplicationAccess } from '@/settings/roles/role-permissions/applications/utils/getRoleApplicationAccess';
-import { getRoleApplicationAccessSummary } from '@/settings/roles/role-permissions/applications/utils/getRoleApplicationAccessSummary';
-import { getRoleApplications } from '@/settings/roles/role-permissions/applications/utils/getRoleApplications';
-import { getRoleWithCanAccessAllApplications } from '@/settings/roles/role-permissions/applications/utils/getRoleWithCanAccessAllApplications';
 import { SettingsRolePermissionsNavigationTableRow } from '@/settings/roles/role-permissions/components/SettingsRolePermissionsNavigationTableRow';
 import { OBJECT_OVERRIDE_TABLE_GRID_TEMPLATE_COLUMNS } from '@/settings/roles/role-permissions/object-overrides/constants/ObjectOverrideTableGridTemplateColumns';
 import { useApplicationPermissionFlagConfig } from '@/settings/roles/role-permissions/permission-flags/hooks/useApplicationPermissionFlagConfig';
 import { getGrantedPermissionFlagCount } from '@/settings/roles/role-permissions/permission-flags/utils/getGrantedPermissionFlagCount';
+import { getRolePermissionFlagsAccessSummary } from '@/settings/roles/role-permissions/permission-flags/utils/getRolePermissionFlagsAccessSummary';
 import { SETTINGS_ROLE_FORM_DEFINITION } from '@/settings/roles/role/constants/SettingsRoleFormDefinition';
 import { settingsDraftRoleFamilyState } from '@/settings/roles/states/settingsDraftRoleFamilyState';
 import { Table } from '@/ui/layout/table/components/Table';
@@ -51,7 +50,7 @@ export const SettingsRolePermissionsApplicationsSection = ({
     roleId,
   );
   const currentWorkspace = useAtomStateValue(currentWorkspaceState);
-  const applications = getRoleApplications(currentWorkspace);
+  const applications = getPermissionApplications(currentWorkspace);
   const applicationPermissions = useApplicationPermissionFlagConfig();
 
   return (
@@ -67,18 +66,15 @@ export const SettingsRolePermissionsApplicationsSection = ({
             title={t(
               SETTINGS_ROLE_FORM_DEFINITION.canAccessAllApplications.label,
             )}
-            description={t`Give this role every new app with all its permissions`}
+            description={t`Default for every app without its own setting, with all its permissions`}
             checked={settingsDraftRole.canAccessAllApplications}
             disabled={!isEditable}
             onChange={() =>
-              setSettingsDraftRole((currentSettingsDraftRole) =>
-                getRoleWithCanAccessAllApplications({
-                  role: currentSettingsDraftRole,
-                  applications,
-                  canAccessAllApplications:
-                    !currentSettingsDraftRole.canAccessAllApplications,
-                }),
-              )
+              setSettingsDraftRole((currentSettingsDraftRole) => ({
+                ...currentSettingsDraftRole,
+                canAccessAllApplications:
+                  !currentSettingsDraftRole.canAccessAllApplications,
+              }))
             }
           />
         </Card.Root>
@@ -107,7 +103,7 @@ export const SettingsRolePermissionsApplicationsSection = ({
                   })}
                   icon={<AppChip applicationId={application.id} chipOnly />}
                   name={application.name}
-                  access={getRoleApplicationAccessSummary({
+                  access={getRolePermissionFlagsAccessSummary({
                     access: getRoleApplicationAccess({
                       role: settingsDraftRole,
                       application,

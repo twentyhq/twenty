@@ -2,7 +2,6 @@ import { TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER } from '@/application/
 import { type RoleAccess } from '@/application/roleAccessType';
 import { buildRoleAccessFromGrants } from '@/application/utils/buildRoleAccessFromGrants';
 import {
-  getApplicationKind,
   isApplicationAuthorizedByRoleAccess,
   isPermissionFlagGrantedByRoleAccess,
   isTwentyPermissionFlagGrantedByRoleAccess,
@@ -11,10 +10,8 @@ import { PermissionFlagType } from '@/constants/PermissionFlagType';
 import { SystemPermissionFlag } from '@/constants/SystemPermissionFlag';
 
 const EXA = 'exa-application';
-const CUSTOM = 'custom-application';
 
 const buildRoleAccess = (overrides: Partial<RoleAccess> = {}): RoleAccess => ({
-  source: 'role',
   canUpdateAllSettings: false,
   canAccessAllTools: false,
   canAccessAllApplications: false,
@@ -36,37 +33,12 @@ const TWENTY_SETTINGS_FLAG = {
     TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER,
 };
 
-describe('getApplicationKind', () => {
-  it('tells the standard, workspace custom and installed applications apart', () => {
-    expect(
-      getApplicationKind({
-        applicationUniversalIdentifier:
-          TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER,
-        workspaceCustomApplicationUniversalIdentifier: CUSTOM,
-      }),
-    ).toBe('twentyStandard');
-    expect(
-      getApplicationKind({
-        applicationUniversalIdentifier: CUSTOM,
-        workspaceCustomApplicationUniversalIdentifier: CUSTOM,
-      }),
-    ).toBe('workspaceCustom');
-    expect(
-      getApplicationKind({
-        applicationUniversalIdentifier: EXA,
-        workspaceCustomApplicationUniversalIdentifier: CUSTOM,
-      }),
-    ).toBe('installed');
-  });
-});
-
 describe('isApplicationAuthorizedByRoleAccess', () => {
   it('follows the entry, or canAccessAllApplications without one', () => {
     const isExaAuthorized = (roleAccess: RoleAccess) =>
       isApplicationAuthorizedByRoleAccess({
         roleAccess,
         applicationUniversalIdentifier: EXA,
-        applicationKind: 'installed',
       });
 
     expect(isExaAuthorized(buildRoleAccess())).toBe(false);
@@ -91,38 +63,10 @@ describe('isApplicationAuthorizedByRoleAccess', () => {
   it('always authorizes the standard application', () => {
     expect(
       isApplicationAuthorizedByRoleAccess({
-        roleAccess: buildRoleAccess({ source: 'runScope' }),
+        roleAccess: buildRoleAccess(),
         applicationUniversalIdentifier:
           TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER,
-        applicationKind: 'twentyStandard',
       }),
-    ).toBe(true);
-  });
-
-  it('opens the workspace custom application to every role, but not to a run scope that leaves it out', () => {
-    const isCustomAuthorized = (roleAccess: RoleAccess) =>
-      isApplicationAuthorizedByRoleAccess({
-        roleAccess,
-        applicationUniversalIdentifier: CUSTOM,
-        applicationKind: 'workspaceCustom',
-      });
-
-    expect(isCustomAuthorized(buildRoleAccess())).toBe(true);
-    expect(isCustomAuthorized(buildRoleAccess({ source: 'runScope' }))).toBe(
-      false,
-    );
-    expect(
-      isCustomAuthorized(
-        buildRoleAccess({
-          source: 'runScope',
-          applicationAccessByUniversalIdentifier: {
-            [CUSTOM]: {
-              canAccessApplication: true,
-              canAccessAllPermissionFlags: false,
-            },
-          },
-        }),
-      ),
     ).toBe(true);
   });
 });
@@ -268,10 +212,8 @@ describe('buildRoleAccessFromGrants', () => {
             },
           ],
         },
-        source: 'runScope',
       }),
     ).toEqual({
-      source: 'runScope',
       canUpdateAllSettings: false,
       canAccessAllTools: true,
       canAccessAllApplications: false,

@@ -2,11 +2,11 @@ import { t } from '@lingui/core/macro';
 import { z } from 'zod';
 
 import { isValidApplicationBillingPriceAmount } from '@/settings/applications/utils/isValidApplicationBillingPriceAmount';
+import { isValidApplicationBillingPriceFreeQuantity } from '@/settings/applications/utils/isValidApplicationBillingPriceFreeQuantity';
 import { ApplicationBillingPriceUnit } from '~/generated-metadata/graphql';
 
 export const getApplicationRegistrationPriceFormSchema = () =>
   z.object({
-    universalIdentifier: z.string().nullable(),
     label: z
       .string()
       .trim()
@@ -15,4 +15,9 @@ export const getApplicationRegistrationPriceFormSchema = () =>
       error: () => t`Invalid amount`,
     }),
     per: z.enum(ApplicationBillingPriceUnit).nullable(),
+    freeQuantity: z
+      .string()
+      .refine(isValidApplicationBillingPriceFreeQuantity, {
+        error: () => t`Enter a whole number`,
+      }),
   });

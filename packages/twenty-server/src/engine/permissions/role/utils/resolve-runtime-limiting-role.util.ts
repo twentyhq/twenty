@@ -97,7 +97,6 @@ export const resolveRuntimeLimitingRole = ({
 
   const { roleAccess, recordsPermissions } = resolveEffectiveGrants({
     grants: scope,
-    source: 'runScope',
   });
 
   // an action the scope leaves out keeps the runtime default, such as readable system objects
@@ -227,6 +226,7 @@ export const resolveRuntimeLimitingRole = ({
   });
 
   return {
+    scope,
     recordsPermissions: narrowRecordsPermissionsToExplicitDenies({
       recordsPermissions: flagGrantedRecordsPermissions,
       declaredObjectRecordsPermissions,
