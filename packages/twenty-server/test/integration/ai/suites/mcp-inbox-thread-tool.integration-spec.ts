@@ -2,12 +2,21 @@ import { executeToolThroughMcp } from 'test/integration/ai/utils/execute-tool-th
 import { createOneOperationFactory } from 'test/integration/graphql/utils/create-one-operation-factory.util';
 import { findOneOperationFactory } from 'test/integration/graphql/utils/find-one-operation-factory.util';
 import { makeGraphqlApiRequest } from 'test/integration/graphql/utils/make-graphql-api-request.util';
+import { listMcpTools } from 'test/integration/graphql/suites/user-session/utils/list-mcp-tools.util';
 import { destroyInboxThread } from 'test/integration/utils/destroy-inbox-thread.util';
+import { type AvatarMetadata } from 'twenty-shared/types';
+
+import { SHARED_VALUE_JSON_SCHEMAS } from 'src/engine/core-modules/record-crud/json-schemas/shared-value-definitions.json-schema';
 
 type InboxThreadToolResult = {
   id: string;
   title: string | null;
-  avatar: Record<string, unknown> | null;
+  avatar: AvatarMetadata | null;
+};
+
+type ListedMcpTool = {
+  name: string;
+  inputSchema: { properties: Record<string, object> };
 };
 
 const readThread = async (threadId: string) => {
@@ -39,6 +48,18 @@ describe('MCP inbox thread tool (integration)', () => {
 
   afterAll(async () => {
     await destroyInboxThread({ threadId });
+  });
+
+  it('should describe the avatar as any Avatar field is described', async () => {
+    const { body } = await listMcpTools({
+      token: APPLE_JANE_ADMIN_ACCESS_TOKEN,
+    });
+    const listedTools: ListedMcpTool[] = body.result.tools;
+
+    expect(
+      listedTools.find(({ name }) => name === 'update_inbox_thread')
+        ?.inputSchema.properties.avatar,
+    ).toMatchObject(SHARED_VALUE_JSON_SCHEMAS.AvatarValue);
   });
 
   it('should rename a thread and switch its avatar from an icon to an emoji', async () => {
@@ -80,6 +101,19 @@ describe('MCP inbox thread tool (integration)', () => {
         emoji: '🚀',
         backgroundColor: 'green',
       },
+    });
+  });
+
+  it('should refuse a call that changes neither the title nor the avatar', async () => {
+    const refused = await executeToolThroughMcp({
+      toolName: 'update_inbox_thread',
+      toolArguments: { id: threadId, avatar: {} },
+      token: APPLE_JANE_ADMIN_ACCESS_TOKEN,
+    });
+
+    expect(refused).toMatchObject({
+      success: false,
+      error: 'Pass a title, an avatar or both.',
     });
   });
 
