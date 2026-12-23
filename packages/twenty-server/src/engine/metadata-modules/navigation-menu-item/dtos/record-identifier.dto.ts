@@ -3,6 +3,7 @@ import { Field, ObjectType } from '@nestjs/graphql';
 import { IsOptional, IsString, IsUUID } from 'class-validator';
 
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
+import { RecordAvatarGlyphDTO } from 'src/engine/core-modules/record-crud/dtos/record-avatar-glyph.dto';
 
 @ObjectType('RecordIdentifier')
 export class RecordIdentifierDTO {
@@ -20,22 +21,6 @@ export class RecordIdentifierDTO {
   imageIdentifier?: string | null;
 
   @IsOptional()
-  @IsString()
-  @Field(() => String, { nullable: true })
-  iconName?: string | null;
-
-  @IsOptional()
-  @IsString()
-  @Field(() => String, { nullable: true })
-  iconColor?: string | null;
-
-  @IsOptional()
-  @IsString()
-  @Field(() => String, { nullable: true })
-  emoji?: string | null;
-
-  @IsOptional()
-  @IsString()
-  @Field(() => String, { nullable: true })
-  backgroundColor?: string | null;
+  @Field(() => RecordAvatarGlyphDTO, { nullable: true })
+  avatarGlyph?: RecordAvatarGlyphDTO | null;
 }

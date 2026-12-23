@@ -163,7 +163,7 @@ export class NavigationMenuItemRecordIdentifierService {
       id: record.id,
       labelIdentifier,
       imageIdentifier,
-      ...getRecordAvatarGlyph({
+      avatarGlyph: getRecordAvatarGlyph({
         record,
         flatObjectMetadata: objectMetadata,
         flatFieldMetadataMaps,
