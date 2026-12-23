@@ -73,6 +73,7 @@ import {
   WARM_UP_LOGIC_FUNCTION_JOB_OPTIONS,
   type WarmUpLogicFunctionJobData,
 } from 'src/engine/core-modules/logic-function/logic-function-warm-up/jobs/warm-up-logic-function.job-constants';
+import { findLogicFunctionUniversalIdentifiersOnStaleSdkClient } from 'src/engine/core-modules/logic-function/logic-function-warm-up/utils/find-logic-function-universal-identifiers-on-stale-sdk-client.util';
 import { findLogicFunctionUniversalIdentifiersToWarmUp } from 'src/engine/core-modules/logic-function/logic-function-warm-up/utils/find-logic-function-universal-identifiers-to-warm-up.util';
 import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decorators/message-queue.decorator';
 import { type MessageQueueJobProgressContext } from 'src/engine/core-modules/message-queue/interfaces/message-queue-job.interface';
@@ -81,6 +82,7 @@ import { MessageQueueService } from 'src/engine/core-modules/message-queue/servi
 import { MetricsService } from 'src/engine/core-modules/metrics/metrics.service';
 import { MetricsKeys } from 'src/engine/core-modules/metrics/types/metrics-keys.type';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
+import { type WorkspaceMigration } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/workspace-migration.type';
 
 @Injectable()
 export class ApplicationInstallService {
@@ -457,6 +459,7 @@ export class ApplicationInstallService {
 
     await progressReporter.reportStepCompleted('CREATE_APPLICATION');
 
+    const previousSdkClientCoreChecksum = application.sdkClientCoreChecksum;
     const incomingVersion = resolvedPackage.packageJson.version;
 
     // Rollback is scoped to the work after the application row exists: reaching
@@ -630,8 +633,8 @@ export class ApplicationInstallService {
         workspaceId: params.workspaceId,
         applicationId: application.id,
         applicationUniversalIdentifier: application.universalIdentifier,
-        logicFunctionUniversalIdentifiers:
-          findLogicFunctionUniversalIdentifiersToWarmUp(workspaceMigration),
+        workspaceMigration,
+        previousSdkClientCoreChecksum,
       });
 
       await progressReporter.reportStepCompleted('FINALIZE');
@@ -754,21 +757,47 @@ export class ApplicationInstallService {
     workspaceId,
     applicationId,
     applicationUniversalIdentifier,
-    logicFunctionUniversalIdentifiers,
+    workspaceMigration,
+    previousSdkClientCoreChecksum,
   }: {
     workspaceId: string;
     applicationId: string;
     applicationUniversalIdentifier: string;
-    logicFunctionUniversalIdentifiers: string[];
+    workspaceMigration: WorkspaceMigration;
+    previousSdkClientCoreChecksum: string | null;
   }): Promise<void> {
-    if (logicFunctionUniversalIdentifiers.length === 0) {
-      return;
-    }
-
     try {
+      const { flatApplicationMaps, flatLogicFunctionMaps } =
+        await this.workspaceCacheService.getOrRecompute(workspaceId, [
+          'flatApplicationMaps',
+          'flatLogicFunctionMaps',
+        ]);
+
+      const logicFunctionUniversalIdentifiers = new Set([
+        ...findLogicFunctionUniversalIdentifiersToWarmUp(workspaceMigration),
+        ...findLogicFunctionUniversalIdentifiersOnStaleSdkClient({
+          flatLogicFunctions: Object.values(
+            flatLogicFunctionMaps.byUniversalIdentifier,
+          )
+            .filter(isDefined)
+            .filter(
+              (flatLogicFunction) =>
+                flatLogicFunction.applicationId === applicationId,
+            ),
+          previousSdkClientCoreChecksum,
+          sdkClientCoreChecksum:
+            flatApplicationMaps.byId[applicationId]?.sdkClientCoreChecksum ??
+            null,
+        }),
+      ]);
+
+      if (logicFunctionUniversalIdentifiers.size === 0) {
+        return;
+      }
+
       await this.lambdaManagementQueueService.bulkAdd<WarmUpLogicFunctionJobData>(
         WARM_UP_LOGIC_FUNCTION_JOB_NAME,
-        logicFunctionUniversalIdentifiers.map(
+        [...logicFunctionUniversalIdentifiers].map(
           (logicFunctionUniversalIdentifier) => ({
             data: {
               workspaceId,
