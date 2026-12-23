@@ -6,6 +6,7 @@ import { RecordTitleCellContainerType } from '@/object-record/record-title-cell/
 import { HeaderIdentifier } from '@/ui/layout/page/components/HeaderIdentifier';
 import { UndecoratedLink } from '@/ui/navigation/link/components/UndecoratedLink/UndecoratedLink';
 import { styled } from '@linaria/react';
+import { isNonEmptyString } from '@sniptt/guards';
 import { useRef, type ChangeEvent, type MouseEvent } from 'react';
 import { AppPath } from 'twenty-shared/types';
 import { getAppPath, isDefined } from 'twenty-shared/utils';
@@ -50,6 +51,9 @@ export const RecordIdentifierBarTitle = ({
 
   const isAvatarEditable = isDefined(onUploadPicture);
   const isInSidePanel = variant === 'side-panel';
+  const isAvatarBareGlyph =
+    isDefined(recordIdentifier?.avatarGlyph) &&
+    !isNonEmptyString(recordIdentifier.avatarGlyph.backgroundColor);
 
   const handleRecordLinkClick = (event: MouseEvent<HTMLAnchorElement>) => {
     if (
@@ -115,6 +119,7 @@ export const RecordIdentifierBarTitle = ({
             />
           ) : undefined
         }
+        hasIconTile={isInSidePanel || isAvatarBareGlyph}
         title={
           // A writable title stays click-to-edit, so only a read-only one links to the record page.
           isInSidePanel && titleFieldContextValue.isRecordFieldReadOnly ? (
