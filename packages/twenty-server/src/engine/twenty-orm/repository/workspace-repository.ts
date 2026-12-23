@@ -2666,20 +2666,11 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
           alias: COMPUTED_COLUMN_RECORD_ALIAS,
           objectMetadataId: tableShape.objectMetadataId,
         },
-        ...(tableShape.computedLookupShapes ?? []).flatMap(
-          ({ alias, relationFieldName }) => {
-            const relationShape =
-              tableShape.relationShapeByFieldName[relationFieldName];
-
-            return isDefined(relationShape)
-              ? [
-                  {
-                    alias,
-                    objectMetadataId: relationShape.targetObjectMetadataId,
-                  },
-                ]
-              : [];
-          },
+        ...(tableShape.computedLookupShapes ?? []).map(
+          ({ alias, targetObjectMetadataId }) => ({
+            alias,
+            objectMetadataId: targetObjectMetadataId,
+          }),
         ),
       ];
 

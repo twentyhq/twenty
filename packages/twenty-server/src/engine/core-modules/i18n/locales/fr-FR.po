@@ -15597,6 +15597,7 @@ msgstr "Le domaine ne correspond pas au domaine de votre e-mail."
 
 #. js-lingui-id: NpS448
 #: src/engine/core-modules/application/application-package/utils/assert-tarball-integrity-or-throw.util.ts
+#: src/engine/core-modules/application/application-package/utils/assert-tarball-shasum-or-throw.util.ts
 msgid "The downloaded application package does not match its published checksum, so it was not installed."
 msgstr "Le package d'application téléchargé ne correspond pas à sa somme de contrôle publiée, il n'a donc pas été installé."
 

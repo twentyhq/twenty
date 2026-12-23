@@ -2,7 +2,7 @@
 
 import { Injectable } from '@nestjs/common';
 
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import {
   PermissionsException,
@@ -21,6 +21,9 @@ import { findUserWorkspaceRoleIdsOrThrow } from 'src/engine/permissions/internal
 import { resolvePermissionsPrincipalsWithRoles } from 'src/engine/permissions/internal/principal/utils/resolve-permissions-principals-with-roles.util';
 import { type CallerRoleAccesses } from 'src/engine/permissions/role/types/caller-role-accesses.type';
 import { getPrincipalsRoleAccesses } from 'src/engine/permissions/role/utils/get-principals-role-accesses.util';
+import { getAuthContextLimits } from 'src/engine/core-modules/auth/utils/get-auth-context-limits.util';
+import { type RuntimeLimitingRole } from 'src/engine/permissions/principal/types/runtime-limiting-role.type';
+import { resolveRuntimeLimitingRole } from 'src/engine/permissions/role/utils/resolve-runtime-limiting-role.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { ApplicationGrantRoleLookupService } from 'src/engine/core-modules/application/application-grant-role-lookup/services/application-grant-role-lookup.service';
 
@@ -140,6 +143,7 @@ export class PrincipalPermissionsReadService {
 
     return resolvePermissionsPrincipalsWithRoles({
       authContext,
+      runtimeLimitingRoles: await this.resolveRuntimeLimitingRoles(authContext),
       roleMaps: {
         userWorkspaceRoleMap,
         apiKeyRoleMap,
@@ -163,6 +167,32 @@ export class PrincipalPermissionsReadService {
         ),
       },
     });
+  }
+
+  private async resolveRuntimeLimitingRoles(
+    authContext: PermissionsAuthContext,
+  ): Promise<RuntimeLimitingRole[]> {
+    const scopeLimits = getAuthContextLimits(authContext).filter(
+      (limit) => limit.type === 'scope',
+    );
+
+    if (!isNonEmptyArray(scopeLimits)) {
+      return [];
+    }
+
+    const { flatObjectMetadataMaps, flatFieldMetadataMaps } =
+      await this.workspaceCacheService.getOrRecompute(
+        authContext.workspace.id,
+        ['flatObjectMetadataMaps', 'flatFieldMetadataMaps'],
+      );
+
+    return scopeLimits.map(({ scope }) =>
+      resolveRuntimeLimitingRole({
+        scope,
+        flatObjectMetadataMaps,
+        flatFieldMetadataMaps,
+      }),
+    );
   }
 
   private async findFlatWorkspaceMemberMaps(

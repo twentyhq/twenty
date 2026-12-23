@@ -27,6 +27,7 @@ type AuthenticatedRequest = Pick<
   | 'userWorkspaceId'
   | 'impersonationContext'
   | 'tokenType'
+  | 'limits'
 >;
 
 const getUserSessionVariant = (
@@ -66,6 +67,7 @@ export const buildWorkspaceAuthContextFromRequest = (
       userSessionVariant: getUserSessionVariant(req),
       application: req.application,
       agentId: req.agentId,
+      limits: req.limits,
     });
   }
 
@@ -74,6 +76,7 @@ export const buildWorkspaceAuthContextFromRequest = (
       workspace: req.workspace!,
       application: req.application,
       agentId: req.agentId,
+      limits: req.limits,
     });
   }
 

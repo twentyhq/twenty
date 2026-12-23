@@ -72,7 +72,7 @@ const buildSavedFilter = ({
   };
 };
 
-const savedFilters = [
+const savedFilters: RecordFilter[] = [
   buildSavedFilter({
     fieldName: 'createdBy',
     subFieldName: 'source',
@@ -97,6 +97,17 @@ const savedFilters = [
     subFieldName: 'workspaceMemberId',
     value: '{"isCurrentWorkspaceMemberSelected":true,"selectedRecordIds":[]}',
   }),
+  {
+    ...buildSavedFilter({
+      fieldName: 'company',
+      subFieldName: undefined,
+      value: '10',
+    }),
+    id: 'company-employees',
+    label: 'Company → Employees',
+    type: 'NUMBER',
+    relationTargetFieldMetadataId: 'employees-field-id',
+  },
 ];
 
 const FilterBar = () => {
@@ -200,6 +211,21 @@ describe('EditableFilterDropdownButton', () => {
 
     expect(await screen.findByLabelText('Name value')).toBeVisible();
     expect(screen.queryByRole('group', { name: 'Stage filter' })).toBeNull();
+  });
+
+  it('does not tick the relation of a filter on one of its fields', async () => {
+    const user = renderFilterBar();
+
+    await user.click(
+      await screen.findByRole('button', { name: 'Load company-employees' }),
+    );
+    await user.click(
+      await screen.findByRole('button', { name: 'Company → Employees' }),
+    );
+
+    expect(
+      await screen.findByRole('option', { name: 'Company' }),
+    ).toHaveAttribute('aria-selected', 'false');
   });
 
   it('opens the calendar under the chip when a member field changes to a date', async () => {

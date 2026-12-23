@@ -6,6 +6,7 @@ import {
 } from 'twenty-shared/logic-function';
 import { isDefined } from 'twenty-shared/utils';
 
+import { type AccessLimit } from 'src/engine/core-modules/auth/types/access-limit.schema';
 import { isUsageRefusedError } from 'src/engine/core-modules/billing/utils/is-usage-refused-error.util';
 import {
   LogicFunctionExecutionException,
@@ -33,6 +34,7 @@ export type LogicFunctionJobPayload = {
   payload?: object;
   userId?: string;
   userWorkspaceId?: string;
+  limits?: AccessLimit[];
   applicationRetryCount?: number;
   // Set on the run of a function's onJobFailure handler: the export to call instead of the main handler.
   jobFailureHandlerName?: string;
@@ -85,6 +87,7 @@ export class LogicFunctionJobRunnerService {
           payload: logicFunctionPayload.payload ?? {},
           userId: logicFunctionPayload.userId,
           userWorkspaceId: logicFunctionPayload.userWorkspaceId,
+          limits: logicFunctionPayload.limits,
           retry,
           handlerName: logicFunctionPayload.jobFailureHandlerName,
         });

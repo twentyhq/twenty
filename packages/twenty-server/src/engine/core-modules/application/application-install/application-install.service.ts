@@ -583,8 +583,11 @@ export class ApplicationInstallService {
         }),
         acceptedBillingOperationAmounts:
           resolveAcceptedBillingOperationAmountsOnInstallCompleted({
+            // A development application only mirrors its registration: no workspace accepted its amounts
             acceptedBillingOperationAmounts:
-              application.acceptedBillingOperationAmounts,
+              application.sourceType === ApplicationRegistrationSourceType.LOCAL
+                ? null
+                : application.acceptedBillingOperationAmounts,
             registrationBillingOperationAmounts:
               await this.applicationRegistrationBillingService.resolveBillingOperationAmounts(
                 appRegistration,
