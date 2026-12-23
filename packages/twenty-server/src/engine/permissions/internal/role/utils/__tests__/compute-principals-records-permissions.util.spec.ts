@@ -152,6 +152,7 @@ const computeForAuthContext = ({
 
 const PREDICATE: RowLevelPermissionPredicate = {
   id: 'predicate-id',
+  universalIdentifier: 'predicate-id',
   roleId: 'role-id',
   objectMetadataId: OBJECT_ID,
   fieldMetadataId: 'field-id',
