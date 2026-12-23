@@ -33,7 +33,7 @@ export const NewAiChatCommand = () => {
       return;
     }
 
-    if (isInboxEnabled && !isAiChatPath(pathname)) {
+    if (isInboxEnabled) {
       switchToNewInboxThreadInSplitView();
       return;
     }
