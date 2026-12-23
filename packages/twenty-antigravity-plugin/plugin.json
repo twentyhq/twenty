@@ -1,0 +1,21 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "twenty",
+  "displayName": "Twenty",
+  "version": "1.0.0",
+  "description": "Search, create and update your Twenty CRM from Antigravity: companies, people, opportunities, tasks, notes and custom objects, with your own permissions.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Show my open opportunities closing this month, grouped by stage",
+    "Add a note to the Acme company summarizing this conversation",
+    "Create a follow-up task for every deal with no activity in two weeks"
+  ],
+  "author": {
+    "name": "Twenty",
+    "url": "https://twenty.com"
+  },
+  "homepage": "https://docs.twenty.com/user-guide/ai/capabilities/mcp",
+  "repository": "https://github.com/twentyhq/twenty",
+  "license": "AGPL-3.0",
+  "keywords": ["crm", "sales", "contacts", "companies", "opportunities", "twenty"]
+}

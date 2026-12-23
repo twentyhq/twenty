@@ -496,6 +496,9 @@ export class ApplicationRegistrationService {
       oAuthScopes: input.oAuthScopes ?? [],
       createdByUserId,
       ownerWorkspaceId,
+      ...(input.isOAuthOnly === true
+        ? { sourceType: ApplicationRegistrationSourceType.OAUTH_ONLY }
+        : {}),
     });
 
     return { applicationRegistration, clientSecret };

@@ -3928,6 +3928,9 @@ export default {
             ]
         },
         "CreateApplicationRegistrationInput": {
+            "isOAuthOnly": [
+                1
+            ],
             "name": [
                 4
             ],
