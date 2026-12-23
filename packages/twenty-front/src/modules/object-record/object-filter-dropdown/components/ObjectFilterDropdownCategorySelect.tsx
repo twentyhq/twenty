@@ -52,10 +52,13 @@ export const ObjectFilterDropdownCategorySelect = () => {
     category.label.toLowerCase().includes(searchText.toLowerCase()),
   );
 
-  const handleCategoryToggle = (
-    category: FieldMetadataCategoryOption,
-    isSelected: boolean,
-  ) => {
+  const handleCategoryToggle = ({
+    category,
+    isSelected,
+  }: {
+    category: FieldMetadataCategoryOption;
+    isSelected: boolean;
+  }) => {
     const newSelectedCategoryValues = categories
       .map(({ value }) => value)
       .filter((value) =>
@@ -101,7 +104,9 @@ export const ObjectFilterDropdownCategorySelect = () => {
               aria-selected={isSelected}
               selected={isSelected}
               indicator="checkbox"
-              onClick={() => handleCategoryToggle(category, !isSelected)}
+              onClick={() =>
+                handleCategoryToggle({ category, isSelected: !isSelected })
+              }
               startIcon={<CategoryIcon />}
             >
               {category.label}

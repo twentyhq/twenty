@@ -4,7 +4,7 @@ import {
 } from 'twenty-shared/types';
 import { useFieldMetadataItemById } from '@/object-metadata/hooks/useFieldMetadataItemById';
 import { getFieldMetadataItemCategories } from '@/object-metadata/utils/getFieldMetadataItemCategories';
-import { isFilterOnCategorySubField } from '@/object-record/object-filter-dropdown/utils/isFilterOnCategorySubField';
+import { isCategoryCompositeSubField } from '@/object-metadata/utils/isCategoryCompositeSubField';
 import { AdvancedFilterContext } from '@/object-record/advanced-filter/states/context/AdvancedFilterContext';
 import { subFieldNameUsedInDropdownComponentState } from '@/object-record/object-filter-dropdown/states/subFieldNameUsedInDropdownComponentState';
 import { FormCountryMultiSelectInput } from '@/object-record/record-field/ui/form-types/components/FormCountryMultiSelectInput';
@@ -65,8 +65,10 @@ export const AdvancedFilterSidePanelValueFormCompositeFieldInput = ({
     : [];
 
   if (
-    (filterType === 'PHONES' || filterType === 'EMAILS') &&
-    isFilterOnCategorySubField(recordFilter.subFieldName)
+    isCategoryCompositeSubField({
+      fieldType: filterType,
+      subFieldName: recordFilter.subFieldName,
+    })
   ) {
     return (
       <FormMultiSelectFieldInput

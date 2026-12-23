@@ -1,6 +1,6 @@
 import { getFieldMetadataItemCategories } from '@/object-metadata/utils/getFieldMetadataItemCategories';
 import { getCategoryFilterDisplayValue } from '@/object-record/object-filter-dropdown/utils/getCategoryFilterDisplayValue';
-import { isFilterOnCategorySubField } from '@/object-record/object-filter-dropdown/utils/isFilterOnCategorySubField';
+import { isCategoryCompositeSubField } from '@/object-metadata/utils/isCategoryCompositeSubField';
 import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { Temporal } from 'temporal-polyfill';
@@ -248,23 +248,25 @@ export const useGetRecordFilterDisplayValue = () => {
       }
     }
 
+    const selectedCategoryValues = isCategoryCompositeSubField({
+      fieldType: filterType,
+      subFieldName: recordFilter.subFieldName,
+    })
+      ? parseJson<string[]>(recordFilter.value)
+      : null;
+
     if (
       !operandIsEmptiness &&
       !recordFilterIsEmpty &&
-      (filterType === 'PHONES' || filterType === 'EMAILS') &&
-      isFilterOnCategorySubField(recordFilter.subFieldName)
+      Array.isArray(selectedCategoryValues)
     ) {
-      const selectedCategoryValues = parseJson<string[]>(recordFilter.value);
-
-      if (Array.isArray(selectedCategoryValues)) {
-        return getCategoryFilterDisplayValue({
-          categories: getFieldMetadataItemCategories(
-            getFieldMetadataItemByIdOrThrow(recordFilter.fieldMetadataId)
-              .fieldMetadataItem,
-          ),
-          selectedCategoryValues,
-        });
-      }
+      return getCategoryFilterDisplayValue({
+        categories: getFieldMetadataItemCategories(
+          getFieldMetadataItemByIdOrThrow(recordFilter.fieldMetadataId)
+            .fieldMetadataItem,
+        ),
+        selectedCategoryValues,
+      });
     }
 
     const countryNames = isExpectedSubFieldName(

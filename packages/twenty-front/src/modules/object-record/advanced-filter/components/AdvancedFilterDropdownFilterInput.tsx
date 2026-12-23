@@ -8,7 +8,7 @@ import { DropdownMenuSeparator } from '@/ui/layout/dropdown/components/DropdownM
 
 import { AdvancedFilterDropdownTextInput } from '@/object-record/advanced-filter/components/AdvancedFilterDropdownTextInput';
 import { ObjectFilterDropdownCategorySelect } from '@/object-record/object-filter-dropdown/components/ObjectFilterDropdownCategorySelect';
-import { isFilterOnCategorySubField } from '@/object-record/object-filter-dropdown/utils/isFilterOnCategorySubField';
+import { isCategoryCompositeSubField } from '@/object-metadata/utils/isCategoryCompositeSubField';
 import { ObjectFilterDropdownBooleanSelect } from '@/object-record/object-filter-dropdown/components/ObjectFilterDropdownBooleanSelect';
 import { ObjectFilterDropdownCountrySelect } from '@/object-record/object-filter-dropdown/components/ObjectFilterDropdownCountrySelect';
 import { ObjectFilterDropdownCurrencySelect } from '@/object-record/object-filter-dropdown/components/ObjectFilterDropdownCurrencySelect';
@@ -60,10 +60,10 @@ export const AdvancedFilterDropdownFilterInput = ({
         ) : (
           <AdvancedFilterDropdownTextInput recordFilter={recordFilter} />
         ))}
-      {(filterType === 'PHONES' || filterType === 'EMAILS') &&
-        isFilterOnCategorySubField(subFieldNameUsedInDropdown) && (
-          <ObjectFilterDropdownCategorySelect />
-        )}
+      {isCategoryCompositeSubField({
+        fieldType: filterType,
+        subFieldName: subFieldNameUsedInDropdown,
+      }) && <ObjectFilterDropdownCategorySelect />}
       {filterType === 'RATING' && <ObjectFilterDropdownRatingInput />}
       {isDateRangeFilter && <ObjectFilterDropdownDateRangeInput />}
       {filterType === 'DATE_TIME' && !isDateRangeFilter && (

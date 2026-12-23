@@ -1737,7 +1737,7 @@ const buildDirectFieldGqlOperationFilter = ({
               return {
                 [fieldMetadataItem.name]: {
                   primaryPhoneCategory: { in: categories },
-                } as PhonesFilter,
+                } satisfies PhonesFilter,
               };
             case RecordFilterOperand.DOES_NOT_CONTAIN:
               return {
@@ -1746,13 +1746,13 @@ const buildDirectFieldGqlOperationFilter = ({
                     not: {
                       [fieldMetadataItem.name]: {
                         primaryPhoneCategory: { in: categories },
-                      } as PhonesFilter,
+                      } satisfies PhonesFilter,
                     },
                   },
                   {
                     [fieldMetadataItem.name]: {
                       primaryPhoneCategory: { is: 'NULL' },
-                    } as PhonesFilter,
+                    } satisfies PhonesFilter,
                   },
                 ],
               };
