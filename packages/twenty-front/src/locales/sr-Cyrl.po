@@ -61,11 +61,6 @@ msgstr ": Празно"
 msgid ": Future"
 msgstr ": Будућност"
 
-#. js-lingui-id: uhan84
-#: src/modules/views/hooks/useComputeRecordRelationFilterLabelValue.tsx
-msgid ": Loading..."
-msgstr ": Учитавање..."
-
 #. js-lingui-id: Nk/d+Z
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
 msgid ": Not"
@@ -440,6 +435,12 @@ msgstr "{0} · {1}"
 msgid "{0} bounced or complained"
 msgstr "{0} са враћеном поруком или жалбом"
 
+#. js-lingui-id: 6aUEfe
+#. placeholder {0}: filter.label
+#: src/modules/page-layout/dashboard-filters/components/DashboardFilterChipDropdown.tsx
+msgid "{0} conditions"
+msgstr "{0} услова"
+
 #. js-lingui-id: C+O9y6
 #. placeholder {0}: objectMetadataItem.labelSingular
 #: src/modules/side-panel/pages/record-creation-form/components/SidePanelRecordCreationFormPage.tsx
@@ -463,6 +464,12 @@ msgstr "{0} дана"
 #: src/modules/page-layout/hooks/useCreatePendingFieldsWidgetViews.ts
 msgid "{0} Fields"
 msgstr "{0} Поља"
+
+#. js-lingui-id: 9+xfjf
+#. placeholder {0}: recordFilter.label
+#: src/modules/views/editable-chip/components/EditableFilterDropdownButton.tsx
+msgid "{0} filter"
+msgstr "{0} филтер"
 
 #. js-lingui-id: l8kqMU
 #. placeholder {0}: loadBalanceObjectMetadataItem.labelPlural
@@ -832,6 +839,11 @@ msgstr "{count} прималаца"
 msgid "{countNonRelation, plural, one {# field} other {# fields}}"
 msgstr "{countNonRelation, plural, one {# поље} few {# поља} other {# поља}}"
 
+#. js-lingui-id: 3+for0
+#: src/modules/object-record/object-filter-dropdown/utils/getCountryFilterDisplayValue.ts
+msgid "{countryCount, plural, one {# country} other {# countries}}"
+msgstr "{countryCount, plural, one {# земља} few {# земље} other {# земаља}}"
+
 #. js-lingui-id: Ml3Iez
 #: src/modules/settings/billing/hooks/usePurchaseCreditOneTimeTopUp.tsx
 msgid "{creditAmount, plural, one {{creditAmountDisplay} credit added.} other {{creditAmountDisplay} credits added.}}"
@@ -966,6 +978,12 @@ msgstr "{fieldCount} поља на {recordLabel}"
 #: src/modules/page-layout/widgets/fields/components/FieldsConfigurationEditor.tsx
 msgid "{fieldLabel} · Visibility"
 msgstr "{fieldLabel} · Видљивост"
+
+#. js-lingui-id: Q6lSje
+#: src/modules/object-record/record-filter/components/RecordFilterChip.tsx
+#: src/modules/views/components/ViewPresetFilterChip.tsx
+msgid "{fieldLabel} filter"
+msgstr "Филтер {fieldLabel}"
 
 #. js-lingui-id: /9/Y5z
 #: src/modules/spreadsheet-import/steps/components/UploadStep/components/DropZone.tsx
@@ -1134,6 +1152,23 @@ msgstr "{label} (Аутоматски)"
 msgid "{label} (deprecated)"
 msgstr "{label} (застарело)"
 
+#. js-lingui-id: 6cIOfZ
+#: src/modules/views/components/SoftDeleteFilterChip.tsx
+msgid "{label} filter"
+msgstr "Филтер {label}"
+
+#. js-lingui-id: SJ7pLq
+#: src/modules/views/editable-chip/components/EditableSortChip.tsx
+#: src/modules/views/editable-chip/components/EditableSortChip.tsx
+msgid "{label} sort"
+msgstr "Сортирање: {label}"
+
+#. js-lingui-id: PhDePs
+#: src/modules/object-record/record-filter/components/RecordFilterChipValueInput.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardFilterDefaultValueInlineInput.tsx
+msgid "{label} value"
+msgstr "Вредност за {label}"
+
 #. js-lingui-id: q8vaHD
 #: src/modules/object-core/workflows/versions/components/CoreWorkflowVersionsListItem.tsx
 msgid "{label}, {statusLabel}"
@@ -1290,6 +1325,11 @@ msgstr "Запис {positionLabel} има приоритет"
 msgid "{prefilledCount} of {fieldCount} fields prefilled"
 msgstr "{prefilledCount} од {fieldCount} поља је унапред попуњено"
 
+#. js-lingui-id: NOJJ2Z
+#: src/modules/views/editable-chip/components/EditableSortChip.tsx
+msgid "{propertyLabel}, {directionLabel}"
+msgstr "{propertyLabel}, {directionLabel}"
+
 #. js-lingui-id: LA2w8d
 #: src/modules/settings/applications/components/SettingsApplicationConnectionProviderSection.tsx
 msgid "{providerDisplayName} OAuth is not yet set up by your server administrator. They need to fill in the OAuth client ID and secret on the application registration before you can add a connection."
@@ -1412,6 +1452,11 @@ msgstr "{ruleOperationsLabel} када је {ruleLabel}"
 #: src/modules/object-core/agents/components/CoreAgentRunConversation.tsx
 msgid "{runCount, plural, one {# turn} other {# turns}}"
 msgstr "{runCount, plural, one {# потез} few {# потеза} other {# потеза}}"
+
+#. js-lingui-id: 1dBEjB
+#: src/modules/settings/billing/components/SettingsBillingSubscriptionInfo.tsx
+msgid "{scheduledPlanLabel} (new)"
+msgstr "{scheduledPlanLabel} (ново)"
 
 #. js-lingui-id: yHihjH
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceUsageLimitModal.tsx
@@ -1717,7 +1762,18 @@ msgstr "≈ 10.000 корака тока рада"
 msgid "≈ 100 AI tasks/week"
 msgstr "≈ 100 AI задатака недељно"
 
+#. js-lingui-id: VIKLFF
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+msgid "≈ 20,000 workflow steps"
+msgstr "≈ 20.000 корака радног тока"
+
+#. js-lingui-id: 7djVDS
+#: src/modules/settings/billing/constants/SettingsBillingPersonalAiUsageComparisonRow.ts
+msgid "≈ 200 AI tasks/week"
+msgstr "≈ 200 AI задатака недељно"
+
 #. js-lingui-id: qjBGD6
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "≈ 40,000 workflow steps"
 msgstr "≈ 40.000 корака тока рада"
@@ -1729,6 +1785,7 @@ msgid "≈ 50,000 workflow steps"
 msgstr "≈ 50.000 корака тока рада"
 
 #. js-lingui-id: bLGKEo
+#: src/modules/settings/billing/constants/SettingsBillingPersonalAiUsageComparisonRow.ts
 #: src/modules/settings/billing/constants/SettingsBillingPersonalAiUsageComparisonRow.ts
 msgid "≈ 500 AI tasks/week"
 msgstr "≈ 500 AI задатака недељно"
@@ -1774,8 +1831,17 @@ msgstr "${priceDisplay} по кориснику годишње"
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "$1 per credit, from $20/month"
 msgstr "1 $ по кредиту, од 20 $ месечно"
+
+#. js-lingui-id: xI1JuW
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+msgid "$7/account/month"
+msgstr "7 $/налог/месечно"
 
 #. js-lingui-id: Cx0xl3
 #: src/modules/workflow/workflow-steps/workflow-actions/delay-actions/components/WorkflowEditActionDelay.tsx
@@ -1802,6 +1868,13 @@ msgstr "1 кредит је у просеку довољан за једну о�
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "1 credit/user/month"
 msgstr "1 кредит по кориснику месечно"
+
+#. js-lingui-id: 1u3nEe
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+msgid "1 free account/user"
+msgstr "1 бесплатан налог по кориснику"
 
 #. js-lingui-id: 4pzLrc
 #: src/modules/settings/data-model/object-details/components/SettingsObjectRelationItemTableRow.tsx
@@ -1839,7 +1912,14 @@ msgstr "1 година"
 msgid "1. Email"
 msgstr "1. Емаил"
 
+#. js-lingui-id: gk85TS
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+msgid "10 free hours/user/month"
+msgstr "10 бесплатних сати по кориснику месечно"
+
 #. js-lingui-id: 6WQdu8
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "100 per minute"
@@ -1860,9 +1940,15 @@ msgstr "15 дана"
 msgid "2 Columns"
 msgstr "2 колоне"
 
+#. js-lingui-id: zuUNV3
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+msgid "2 credits/user/month"
+msgstr "2 кредита по кориснику месечно"
+
 #. js-lingui-id: Ur5nZV
-#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
-#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingLogRetentionComparisonRow.ts
+#: src/modules/settings/billing/constants/SettingsBillingLogRetentionComparisonRow.ts
+#: src/modules/settings/billing/constants/SettingsBillingLogRetentionComparisonRow.ts
 msgid "2 hours"
 msgstr "2 сата"
 
@@ -1870,6 +1956,12 @@ msgstr "2 сата"
 #: src/modules/settings/developers/constants/ExpirationDates.ts
 msgid "2 years"
 msgstr "2 година"
+
+#. js-lingui-id: 59E88f
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+msgid "20 free hours/user/month"
+msgstr "20 бесплатних сати по кориснику месечно"
 
 #. js-lingui-id: 8aH7ml
 #: src/modules/logic-functions/components/LogicFunctionExecutionResult.tsx
@@ -1911,10 +2003,13 @@ msgstr "30 дана"
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "30+"
 msgstr "30+"
 
 #. js-lingui-id: OEhEma
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "4 credits/user/month"
 msgstr "4 кредита по кориснику месечно"
@@ -2692,6 +2787,7 @@ msgstr "Додајте датотеке, записе или вештине"
 #: src/modules/object-record/advanced-filter/side-panel/components/AdvancedFilterSidePanelCreateRootFilterButton.tsx
 #: src/modules/object-record/advanced-filter/side-panel/components/AdvancedFilterSidePanelCreateRootFilterButton.tsx
 #: src/modules/views/components/ViewBarDetailsAddFilterButton.tsx
+#: src/modules/views/components/ViewBarDetailsAddFilterButton.tsx
 msgid "Add filter"
 msgstr "Додајте филтер"
 
@@ -2857,6 +2953,11 @@ msgstr ""
 #: src/modules/object-record/record-field/ui/meta-types/input/components/PhonesFieldInput.tsx
 msgid "Add Phone"
 msgstr "Додај телефон"
+
+#. js-lingui-id: LrQp6h
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
+msgid "Add price"
+msgstr "Додај цену"
 
 #. js-lingui-id: Cw27zP
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowEditActionClassify.tsx
@@ -3515,11 +3616,6 @@ msgstr "ВИ је паузирана"
 msgid "AI matches your columns to fields, even renamed ones."
 msgstr "AI упарује ваше колоне са пољима, чак и преименованим."
 
-#. js-lingui-id: OCOAU3
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "AI on settings forms"
-msgstr "Вештачка интелигенција у обрасцима подешавања"
-
 #. js-lingui-id: Bkwb5U
 #: src/pages/settings/ai/SettingsAI.tsx
 msgid "AI settings"
@@ -3888,6 +3984,12 @@ msgstr "Укупно коришћење"
 msgid "All users"
 msgstr "Сви корисници"
 
+#. js-lingui-id: OkVTu6
+#: src/modules/views/view-picker/components/InboxViewPicker.tsx
+#: src/modules/views/view-picker/components/InboxViewPicker.tsx
+msgid "All views"
+msgstr "Сви прикази"
+
 #. js-lingui-id: qf6r3X
 #: src/modules/settings/billing/constants/UsageLimitSpenderTypePoolLabels.ts
 msgid "All workflows"
@@ -4096,8 +4198,10 @@ msgstr "Ћилибар"
 #: src/modules/object-record/record-field/ui/form-types/components/FormCurrencyFieldInput.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceCreditGrantModal.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceCreditGrantsTable.tsx
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 #: src/modules/settings/billing/utils/getUsageLimitAmountInput.ts
 #: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 msgid "Amount"
 msgstr "Износ"
 
@@ -4254,6 +4358,7 @@ msgstr "Одговори"
 
 #. js-lingui-id: lu2qW5
 #: src/modules/page-layout/dashboard-filters/components/DashboardBooleanFilterDropdownContent.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardFilterChipDropdown.tsx
 msgid "Any"
 msgstr "Било који"
 
@@ -4530,6 +4635,11 @@ msgstr "Апликација је успешно инсталирана."
 #: src/modules/settings/event-logs/components/EventLogTableSelector.tsx
 msgid "Application Logs"
 msgstr "Дневници апликације"
+
+#. js-lingui-id: z7ZvZI
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Application pricing settings"
+msgstr "Подешавања цена апликације"
 
 #. js-lingui-id: Ko+Gd2
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationDetail.tsx
@@ -4883,6 +4993,7 @@ msgstr "растуће"
 #: src/modules/object-record/object-sort-dropdown/components/ObjectSortDropdownButton.tsx
 #: src/modules/object-record/object-sort-dropdown/components/ObjectSortDropdownButton.tsx
 #: src/modules/side-panel/pages/page-layout/components/record-table-settings/RecordTableSettingsSortsContent.tsx
+#: src/modules/views/editable-chip/components/EditableSortChip.tsx
 #: src/modules/views/editable-chip/components/EditableSortChip.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/find-records-action/components/WorkflowFindRecordsSorts.tsx
 msgid "Ascending"
@@ -5685,6 +5796,12 @@ msgstr "Наплатите свој радни простор {price} по чл�
 msgid "Billed monthly"
 msgstr "Наплаћује се месечно"
 
+#. js-lingui-id: LvsN4a
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
+msgid "Billed per"
+msgstr "Наплаћује се по"
+
 #. js-lingui-id: R+w/Va
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingContent.tsx
 #: src/modules/settings/billing/components/SettingsBillingTabBar.tsx
@@ -5876,6 +5993,7 @@ msgid "Breaches"
 msgstr "Повреде безбедности"
 
 #. js-lingui-id: iu7tUI
+#: src/modules/object-record/record-show/components/SecondPaneRecordBreadcrumb.tsx
 #: src/modules/ui/navigation/bread-crumb/components/Breadcrumb.tsx
 #: src/modules/ui/navigation/bread-crumb/components/MobileBreadcrumb.tsx
 #: src/modules/ui/navigation/bread-crumb/components/MobileBreadcrumb.tsx
@@ -5925,7 +6043,7 @@ msgid "Browse the marketplace"
 msgstr "Прегледајте маркетплејс"
 
 #. js-lingui-id: GsXRxc
-#: src/modules/settings/data-model/indexes/forms/components/SettingsObjectIndexOptionsForm.tsx
+#: src/modules/settings/data-model/indexes/forms/constants/SettingsObjectIndexTypeLabels.ts
 msgid "BTREE (default, good for sorting and equality)"
 msgstr "BTREE (подразумевано, добро за сортирање и једнакост)"
 
@@ -6016,6 +6134,12 @@ msgstr "Испоручено уз {applicationName}"
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceUsageLimitModal.tsx
 msgid "Burst"
 msgstr "Нагли скок"
+
+#. js-lingui-id: 9L4esT
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgctxt "call kind"
+msgid "Busy"
+msgstr "Заузето"
 
 #. js-lingui-id: yjeERL
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
@@ -6223,14 +6347,31 @@ msgstr "Преглед календара"
 msgid "Calendar widget"
 msgstr "Календарски виџет"
 
+#. js-lingui-id: 6nJheT
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgctxt "call kind"
+msgid "Call"
+msgstr "Позив"
+
 #. js-lingui-id: oQhLzs
 #: src/modules/side-panel/pages/ai-chat-tool-call/components/SidePanelAiChatToolCallPageContent.tsx
 msgid "Call ID"
 msgstr "Идентификациони број позива"
 
+#. js-lingui-id: 1JMm/F
+#: src/modules/activities/timeline-activities/rows/call/components/EventCardCall.tsx
+#: src/modules/activities/timeline-activities/rows/call/components/EventCardCall.tsx
+msgid "Call not found"
+msgstr "Позив није пронађен"
+
 #. js-lingui-id: cHma9m
 #: src/modules/activities/calendar/components/CalendarEventCallRecorderAvatar.tsx
 msgid "Call recorder"
+msgstr "Снимач позива"
+
+#. js-lingui-id: ZChgvl
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+msgid "Call Recorder"
 msgstr "Снимач позива"
 
 #. js-lingui-id: wYLT8I
@@ -7037,6 +7178,11 @@ msgstr "Изаберите ниво приступа доступан свим �
 msgid "Choose an available calendar that can send invitations."
 msgstr "Изаберите доступан календар који може да шаље позивнице."
 
+#. js-lingui-id: aZEi1O
+#: src/modules/side-panel/pages/page-layout/components/DashboardFilterCreateForm.tsx
+msgid "Choose an icon"
+msgstr "Изаберите икону"
+
 #. js-lingui-id: 4yF6C2
 #: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
 msgid "Choose an organizer calendar"
@@ -7416,12 +7562,6 @@ msgstr "Клипборд захтева безбедну везу (HTTPS). Пр�
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
 #: src/modules/object-record/object-sort-dropdown/components/ObjectSortDropdownButton.tsx
 #: src/modules/onboarding/components/OnboardingSkipDialog.tsx
-#: src/modules/page-layout/dashboard-filters/components/DashboardBooleanFilterDropdownContent.tsx
-#: src/modules/page-layout/dashboard-filters/components/DashboardDateFilterDropdownContent.tsx
-#: src/modules/page-layout/dashboard-filters/components/DashboardNumberFilterDropdownContent.tsx
-#: src/modules/page-layout/dashboard-filters/components/DashboardRelationFilterDropdownContent.tsx
-#: src/modules/page-layout/dashboard-filters/components/DashboardSelectFilterDropdownContent.tsx
-#: src/modules/page-layout/dashboard-filters/components/DashboardTextFilterDropdownContent.tsx
 #: src/modules/related-record-paths/components/SettingsObjectRelatedRecordPathPicker.tsx
 #: src/modules/settings/applications/components/SettingsApplicationScreenshotLightbox.tsx
 #: src/modules/settings/experience/components/BrowserNotificationSetupDialog.tsx
@@ -7486,7 +7626,7 @@ msgid "Close side panel"
 msgstr "Затвори бочни панел"
 
 #. js-lingui-id: DywiB6
-#: src/modules/pane-page/components/SecondPaneCloseButton.tsx
+#: src/modules/pane-page/components/SecondPaneHeaderButtons.tsx
 msgid "Close split view"
 msgstr "Затвори подељени приказ"
 
@@ -7949,6 +8089,7 @@ msgid "Computed on read, so it has no stored value to index"
 msgstr "Израчунава се при читању, па нема сачувану вредност за индексирање"
 
 #. js-lingui-id: wpT1VN
+#: src/modules/page-layout/dashboard-filters/components/DashboardFilterDefaultValueField.tsx
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
 #: src/modules/validation-rules/components/ValidationRuleExpressionEditor.tsx
@@ -7968,6 +8109,7 @@ msgstr "Условна доступност"
 
 #. js-lingui-id: 0CuAor
 #: src/modules/object-core/filters/components/CoreObjectFiltersBuilder.tsx
+#: src/modules/object-record/record-filter/components/RecordFilterChipOperandMenu.tsx
 #: src/modules/side-panel/pages/page-layout/components/ChartFiltersSettings.tsx
 #: src/modules/side-panel/pages/page-layout/components/record-table-settings/RecordTableSettingsFilters.tsx
 #: src/modules/workflow/workflow-steps/filters/components/WorkflowStepFilterBuilder.tsx
@@ -8350,6 +8492,11 @@ msgstr "Повежите сопствени {0} налог за овај сер�
 msgid "Connected"
 msgstr "Повезано"
 
+#. js-lingui-id: o+a0y2
+#: src/modules/settings/applications/utils/getApplicationBillingPriceUnitOptions.ts
+msgid "Connected account"
+msgstr "Повезани налог"
+
 #. js-lingui-id: YGP/lN
 #: src/modules/settings/profile/connected-apps/components/SettingsProfileConnectedAppsSection.tsx
 msgid "Connected apps"
@@ -8437,9 +8584,13 @@ msgstr "Контактирајте администратора да бисте 
 msgid "container"
 msgstr "контејнер"
 
+#. js-lingui-id: V3hvHK
+#: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
+msgid "contains"
+msgstr "садржи"
+
 #. js-lingui-id: /5mghO
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
-#: src/modules/page-layout/dashboard-filters/components/DashboardTextFilterDropdownContent.tsx
 msgid "Contains"
 msgstr "Садржи"
 
@@ -9445,11 +9596,6 @@ msgstr "Креирајте, измените и избришите приказ�
 msgid "Created"
 msgstr "Креирано"
 
-#. js-lingui-id: 4fBuqE
-#: src/modules/object-record/record-show/components/RecordIdentifierBarCreatedAt.tsx
-msgid "Created {beautifiedCreatedAt}"
-msgstr ""
-
 #. js-lingui-id: 6vWyWm
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
@@ -9565,6 +9711,8 @@ msgid "Credit package"
 msgstr "Пакет кредита"
 
 #. js-lingui-id: 5HG2bB
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
@@ -9968,6 +10116,8 @@ msgstr "Прилагођени добављачи су бесплатни до {
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "Custom roles"
 msgstr "Прилагођене улоге"
 
@@ -9994,8 +10144,9 @@ msgid "Custom views"
 msgstr "Прилагођени прикази"
 
 #. js-lingui-id: T8n/Qf
-#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
-#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingLogRetentionComparisonRow.ts
+#: src/modules/settings/billing/constants/SettingsBillingLogRetentionComparisonRow.ts
+#: src/modules/settings/billing/constants/SettingsBillingLogRetentionComparisonRow.ts
 msgid "Custom, up to 3 years"
 msgstr "Прилагођено, до 3 године"
 
@@ -10052,6 +10203,11 @@ msgstr "Прилагоди подешавања поља"
 #: src/modules/object-record/record-table/record-table-header/components/RecordTableHeaderPlusButtonContent.tsx
 msgid "Customize fields"
 msgstr "Прилагодите поља"
+
+#. js-lingui-id: faqkHL
+#: src/modules/object-record/record-filter/components/RecordFilterChip.tsx
+msgid "Customize filter"
+msgstr "Прилагодите филтер"
 
 #. js-lingui-id: s60PUr
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectLayout.tsx
@@ -10146,6 +10302,7 @@ msgid "Daily, kept 30 days"
 msgstr "Свакодневно, чува се 30 дана"
 
 #. js-lingui-id: Zz6Cxn
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 #: src/modules/settings/billing/components/SettingsBillingLimitEditForm.tsx
 #: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
 #: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
@@ -10556,6 +10713,13 @@ msgstr "Подразумевана улога"
 msgid "Default Role"
 msgstr "Подразумевана улога"
 
+#. js-lingui-id: TlEEts
+#: src/modules/page-layout/dashboard-filters/components/DashboardFilterDefaultValueField.tsx
+#: src/modules/side-panel/pages/page-layout/components/DashboardFilterCreateForm.tsx
+#: src/modules/side-panel/pages/page-layout/components/SidePanelDashboardFilterSettings.tsx
+msgid "Default value"
+msgstr "Подразумевана вредност"
+
 #. js-lingui-id: aQ8swY
 #: src/modules/settings/data-model/fields/forms/boolean/constants/SettingsBooleanFieldFormDefinition.ts
 #: src/modules/settings/data-model/fields/forms/currency/constants/SettingsCurrencyFieldFormDefinition.ts
@@ -10644,6 +10808,8 @@ msgstr "обриши"
 #: src/modules/page-layout/widgets/fields/components/FieldsConfigurationGroupDropdown.tsx
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminDeleteJobsConfirmationModal.tsx
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminQueueJobRowDropdownMenu.tsx
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 #: src/modules/settings/billing/components/SettingsBillingLimitEditForm.tsx
 #: src/modules/settings/data-model/object-details/components/SettingsObjectFieldDisabledActionDropdown.tsx
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
@@ -10923,6 +11089,11 @@ msgstr "Обриши опцију"
 msgid "Delete or transfer this app registration"
 msgstr "Обришите или пренесите ову регистрацију апликације"
 
+#. js-lingui-id: SCB5ix
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "Delete price"
+msgstr "Обриши цену"
+
 #. js-lingui-id: LUsa0/
 #: src/modules/workflow/workflow-steps/workflow-actions/constants/actions/DeleteRecordAction.ts
 msgid "Delete Record"
@@ -10992,6 +11163,11 @@ msgstr "Обриши ову интеграцију"
 #: src/modules/settings/billing/components/SettingsBillingLimitEditForm.tsx
 msgid "Delete this limit?"
 msgstr "Обришите ово ограничење?"
+
+#. js-lingui-id: yfPdsb
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "Delete this price"
+msgstr "Обриши ову цену"
 
 #. js-lingui-id: c0vHQI
 #: src/modules/settings/roles/role-settings/components/SettingsRoleSettings.tsx
@@ -11162,6 +11338,7 @@ msgstr "опадајуће"
 #: src/modules/object-record/object-sort-dropdown/components/ObjectSortDropdownButton.tsx
 #: src/modules/object-record/object-sort-dropdown/components/ObjectSortDropdownButton.tsx
 #: src/modules/side-panel/pages/page-layout/components/record-table-settings/RecordTableSettingsSortsContent.tsx
+#: src/modules/views/editable-chip/components/EditableSortChip.tsx
 #: src/modules/views/editable-chip/components/EditableSortChip.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/find-records-action/components/WorkflowFindRecordsSorts.tsx
 msgid "Descending"
@@ -11645,6 +11822,11 @@ msgstr "Дoкумeнтација"
 msgid "Does not repeat"
 msgstr "Не понавља се"
 
+#. js-lingui-id: 1JWTz1
+#: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
+msgid "doesn't contain"
+msgstr "не садржи"
+
 #. js-lingui-id: U9q4zF
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
 msgid "Doesn't contain"
@@ -11741,6 +11923,8 @@ msgid "down to fields"
 msgstr "до поља"
 
 #. js-lingui-id: 6ujaBZ
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "down to fields and rows"
@@ -12389,6 +12573,7 @@ msgstr "Адресе е-поште које су одустале од е-пор
 #. js-lingui-id: yX/pF3
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "Email and chat"
 msgstr "Имејл и чет"
 
@@ -13001,7 +13186,7 @@ msgid "Enter CC emails, comma-separated"
 msgstr ""
 
 #. js-lingui-id: FSFabs
-#: src/modules/object-record/advanced-filter/utils/getAdvancedFilterInputPlacedholderText.ts
+#: src/modules/object-record/advanced-filter/utils/getAdvancedFilterInputPlaceholderText.ts
 msgid "Enter date"
 msgstr "Унесите датум"
 
@@ -13068,7 +13253,7 @@ msgid "Enter Message-ID to reply to"
 msgstr "Унесите Message-ID на који желите да одговорите"
 
 #. js-lingui-id: 5L6L8T
-#: src/modules/object-record/advanced-filter/utils/getAdvancedFilterInputPlacedholderText.ts
+#: src/modules/object-record/advanced-filter/utils/getAdvancedFilterInputPlaceholderText.ts
 msgid "Enter number"
 msgstr "Унесите број"
 
@@ -13174,7 +13359,7 @@ msgstr "Унесите важећи JSON."
 #. js-lingui-id: pubQie
 #: src/modules/object-core/filters/components/CoreObjectFilterValueInput.tsx
 #: src/modules/object-record/advanced-filter/components/AdvancedFilterDropdownTextInput.tsx
-#: src/modules/object-record/advanced-filter/utils/getAdvancedFilterInputPlacedholderText.ts
+#: src/modules/object-record/advanced-filter/utils/getAdvancedFilterInputPlaceholderText.ts
 #: src/modules/object-record/record-field/ui/meta-types/input/components/ArrayFieldInput.tsx
 #: src/modules/object-record/record-form/components/RecordFormArrayFieldInput.tsx
 #: src/modules/settings/admin-panel/config-variables/components/ConfigVariableDatabaseInput.tsx
@@ -13185,7 +13370,7 @@ msgid "Enter value"
 msgstr "Унесите вредност"
 
 #. js-lingui-id: hY7Lb3
-#: src/modules/object-record/advanced-filter/utils/getAdvancedFilterInputPlacedholderText.ts
+#: src/modules/object-record/advanced-filter/utils/getAdvancedFilterInputPlaceholderText.ts
 msgid "Enter value for {fieldLabel}"
 msgstr "Унесите вредност за {fieldLabel}"
 
@@ -13204,6 +13389,16 @@ msgstr "Унесите текст"
 #: src/modules/settings/two-factor-authentication/components/TwoFactorAuthenticationOtpConfirmationDialog.tsx
 msgid "Enter your two-factor authentication code to confirm."
 msgstr "Унесите свој код за двофакторску аутентификацију да потврдите."
+
+#. js-lingui-id: GpB8YV
+#: src/modules/settings/billing/constants/BillingPlanLabels.ts
+msgid "Enterprise"
+msgstr "Предузеће"
+
+#. js-lingui-id: rmZVdg
+#: src/modules/settings/components/SettingsEnterpriseFeatureGateCard.tsx
+msgid "Enterprise feature"
+msgstr ""
 
 #. js-lingui-id: YKwRCb
 #: src/modules/salesfarce/components/SalesfarceBadge.tsx
@@ -13301,6 +13496,11 @@ msgstr "Грешка приликом брисања апликације"
 msgid "Error deleting invitation"
 msgstr "Грешка приликом брисања позивнице"
 
+#. js-lingui-id: FsJTZF
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "Error deleting price"
+msgstr "Грешка при брисању цене"
+
 #. js-lingui-id: cyvTSq
 #: src/modules/settings/security/components/sso/SettingsSecuritySsoRowDropdownMenu.tsx
 msgid "Error deleting SSO Identity Provider"
@@ -13315,6 +13515,11 @@ msgstr "Грешка приликом измене провајдера за SSO
 #: src/modules/activities/timeline-activities/rows/calendar/components/EventCardCalendarEvent.tsx
 msgid "Error loading calendar event"
 msgstr "Грешка при учитавању догађаја календара"
+
+#. js-lingui-id: 5zcL7M
+#: src/modules/activities/timeline-activities/rows/call/components/EventCardCall.tsx
+msgid "Error loading call"
+msgstr "Грешка при учитавању позива"
 
 #. js-lingui-id: 2GvilU
 #: src/modules/activities/timeline-activities/rows/message/components/EventCardMessage.tsx
@@ -13360,6 +13565,11 @@ msgstr "Грешка приликом ресетовања променљиве"
 #: src/pages/settings/applications/tabs/SettingsApplicationRegistrationOAuthTab.tsx
 msgid "Error rotating client secret"
 msgstr "Грешка приликом ротирања тајне клијента"
+
+#. js-lingui-id: wbaWJF
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "Error saving price"
+msgstr "Грешка при чувању цене"
 
 #. js-lingui-id: 2AvJlR
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
@@ -14084,6 +14294,11 @@ msgstr "Неуспело"
 msgid "Failed · 14d"
 msgstr "Неуспешно · 14 д"
 
+#. js-lingui-id: FFlA6N
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgid "Failed call"
+msgstr "Неуспели позив"
+
 #. js-lingui-id: hGfbkg
 #: src/modules/activities/files/utils/downloadFile.ts
 msgid "Failed downloading file"
@@ -14699,8 +14914,12 @@ msgstr "Враћа се на подразумевано"
 
 #. js-lingui-id: ocUvR+
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownBooleanSelect.tsx
+#: src/modules/object-record/object-filter-dropdown/hooks/useGetInitialFilterValue.ts
 #: src/modules/object-record/record-board/record-board-column/utils/getAggregateOperationShortLabel.ts
+#: src/modules/object-record/record-filter/hooks/useGetRecordFilterDisplayValue.ts
 #: src/modules/object-record/record-form/components/RecordFormBooleanFieldInput.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardBooleanFilterChip.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardBooleanFilterDropdownContent.tsx
 #: src/modules/settings-form-ai/constants/SettingsFormAiBooleanField.ts
 #: src/modules/settings/data-model/fields/forms/boolean/constants/BooleanDataModelSelectOptions.ts
 #: src/modules/side-panel/pages/page-layout/components/dropdown-content/ChartRatioOptionValueSelectionDropdownContent.tsx
@@ -14714,14 +14933,7 @@ msgstr "Неправда"
 msgid "Fast"
 msgstr "Брзо"
 
-#. js-lingui-id: x77Ptp
-#: src/modules/navigation-menu-item/common/constants/NavigationMenuBuiltInSections.ts
-#: src/modules/navigation-menu-item/display/built-in-sections/components/NavigationMenuAiChatFavoritesSection.tsx
-msgid "Favorite chats"
-msgstr "Омиљена ћаскања"
-
 #. js-lingui-id: X9kySA
-#: src/modules/inbox/components/NavigationDrawerInboxFavoritesSection.tsx
 #: src/modules/navigation-menu-item/common/constants/NavigationMenuBuiltInSections.ts
 #: src/modules/navigation-menu-item/display/sections/favorites/components/FavoritesSection.tsx
 msgid "Favorites"
@@ -15680,6 +15892,8 @@ msgstr "Виџет пуне висине"
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "Fully customizable"
 msgstr "Потпуно прилагодљиво"
 
@@ -15916,7 +16130,7 @@ msgid "Getting started steps"
 msgstr "Кораци за почетак"
 
 #. js-lingui-id: XXtAx5
-#: src/modules/settings/data-model/indexes/forms/components/SettingsObjectIndexOptionsForm.tsx
+#: src/modules/settings/data-model/indexes/forms/constants/SettingsObjectIndexTypeLabels.ts
 msgid "GIN (full-text search and JSONB)"
 msgstr "GIN (претрага целог текста и JSONB)"
 
@@ -16441,6 +16655,7 @@ msgstr "Сакривено"
 #: src/modules/object-record/advanced-filter/components/AdvancedFilterFieldSelectMenu.tsx
 #: src/modules/object-record/object-sort-dropdown/components/ObjectSortDropdownButton.tsx
 #: src/modules/views/components/ViewBarFilterDropdownFieldSelectMenu.tsx
+#: src/modules/views/editable-chip/components/EditableFilterChipFieldMenu.tsx
 msgid "Hidden fields"
 msgstr "Сакривена поља"
 
@@ -17197,6 +17412,8 @@ msgid "Inactive Skill Options"
 msgstr "Опције неактивне вештине"
 
 #. js-lingui-id: Gp4Yi6
+#: src/modules/command-menu-item/display/components/SidePanelCommandMenuItemDisplayPage.tsx
+#: src/modules/inbox/components/NavigationDrawerPersonalInboxLink.tsx
 #: src/modules/navigation-menu-item/common/constants/NavigationMenuBuiltInSections.ts
 #: src/modules/settings/experience/components/SettingsExperienceNotificationsTab.tsx
 msgid "Inbox"
@@ -17222,6 +17439,11 @@ msgstr "Укључено по месту"
 #: src/modules/settings/applications/components/SettingsApplicationContentSummarySection.tsx
 msgid "Includes"
 msgstr "Укључује"
+
+#. js-lingui-id: RLj2uV
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgid "Incoming call"
+msgstr "Долазни позив"
 
 #. js-lingui-id: mtGDyy
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingContent.tsx
@@ -17275,6 +17497,11 @@ msgstr "Индекс је креиран"
 #: src/modules/settings/data-model/object-details/components/tabs/SettingsObjectIndexesSection.tsx
 msgid "Index deleted"
 msgstr "Индекс је обрисан"
+
+#. js-lingui-id: R8LmVW
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+msgid "Index management"
+msgstr "Управљање индексом"
 
 #. js-lingui-id: pZ/USH
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
@@ -17595,6 +17822,11 @@ msgstr "Промена интервала је отказана."
 msgid "Invalid 2FA information."
 msgstr "Неправилна 2FA информација."
 
+#. js-lingui-id: 5zbbOn
+#: src/modules/settings/applications/validation-schemas/applicationRegistrationPriceFormSchema.ts
+msgid "Invalid amount"
+msgstr "Неважећи износ"
+
 #. js-lingui-id: 9TgH9p
 #: src/modules/settings/security/components/SettingsSecurityAuthBypassOptionsList.tsx
 msgid "Invalid auth bypass provider"
@@ -17850,11 +18082,21 @@ msgstr "Фактуре"
 msgid "Iris"
 msgstr "Ирис"
 
+#. js-lingui-id: e0sHua
+#: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
+msgid "is"
+msgstr "је"
+
 #. js-lingui-id: W153SA
 #: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterOperatorLabel.ts
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
 msgid "Is"
 msgstr "Је"
+
+#. js-lingui-id: EKHLgg
+#: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
+msgid "is after or equal"
+msgstr "је после или једнако"
 
 #. js-lingui-id: jI6+Q3
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
@@ -17866,25 +18108,50 @@ msgstr "Је после или једнако"
 msgid "Is any of"
 msgstr "Је било који од"
 
+#. js-lingui-id: c5G6RY
+#: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
+msgid "is before"
+msgstr "је пре"
+
 #. js-lingui-id: NgIlDJ
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
 msgid "Is before"
 msgstr "Је пре"
+
+#. js-lingui-id: w69moh
+#: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
+msgid "is between"
+msgstr "је између"
 
 #. js-lingui-id: mayM2x
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
 msgid "Is between"
 msgstr "Је између"
 
+#. js-lingui-id: 5YQ+ks
+#: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
+msgid "is empty"
+msgstr "је празно"
+
 #. js-lingui-id: Hte7bc
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
 msgid "Is empty"
 msgstr "Је празно"
 
+#. js-lingui-id: 8+pwcF
+#: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
+msgid "is in future"
+msgstr "је у будућности"
+
 #. js-lingui-id: glSyvW
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
 msgid "Is in future"
 msgstr "Је у будућности"
+
+#. js-lingui-id: ZP475r
+#: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
+msgid "is in past"
+msgstr "је у прошлости"
 
 #. js-lingui-id: F9Vw4E
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
@@ -17895,6 +18162,11 @@ msgstr "Је у прошлости"
 #: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterOperatorLabel.ts
 msgid "Is none of"
 msgstr "Није ниједан од"
+
+#. js-lingui-id: kihN8/
+#: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
+msgid "is not"
+msgstr "није"
 
 #. js-lingui-id: 5pz6vU
 #: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterOperatorLabel.ts
@@ -17952,10 +18224,20 @@ msgstr "није важећи URL"
 msgid "is not a valid UUID"
 msgstr "није важећ UUID"
 
+#. js-lingui-id: Y6yeW3
+#: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
+msgid "is not empty"
+msgstr "није празно"
+
 #. js-lingui-id: ldI7NO
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
 msgid "Is not empty"
 msgstr "Није празно"
+
+#. js-lingui-id: fcAA4A
+#: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
+msgid "is not null"
+msgstr "није празан"
 
 #. js-lingui-id: HQFVAU
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
@@ -17966,6 +18248,11 @@ msgstr "Није празан"
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
 msgid "Is relative"
 msgstr "Је релативно"
+
+#. js-lingui-id: 7YHIRC
+#: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
+msgid "is today{timeZoneAbbreviationSuffix}"
+msgstr "је данас{timeZoneAbbreviationSuffix}"
 
 #. js-lingui-id: 8vhfz7
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
@@ -18269,6 +18556,7 @@ msgstr "Лабораторија"
 
 #. js-lingui-id: 87a/t/
 #: src/modules/object-record/record-field/ui/meta-types/input/components/LinksFieldEditInputs.tsx
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerLabelField.tsx
 #: src/modules/settings/mcp-servers/components/SettingsMcpServersTable.tsx
 #: src/modules/settings/translations/components/SettingsMetadataTranslationsSection.tsx
@@ -18279,6 +18567,7 @@ msgstr "Лабораторија"
 #: src/modules/workflow/workflow-steps/workflow-actions/form-action/components/WorkflowFormFieldSettingsText.tsx
 #: src/pages/settings/admin-panel/SettingsAdminNewAiModel.tsx
 #: src/pages/settings/admin-panel/SettingsAdminNewAiProvider.tsx
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationCommandMenuItemSettingsTab.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationTimelineActivityTypeSettingsTab.tsx
 msgid "Label"
@@ -18290,6 +18579,7 @@ msgid "Label is not transliterable"
 msgstr "Ознака се не може транслитерисати"
 
 #. js-lingui-id: w8Rv8T
+#: src/modules/settings/applications/validation-schemas/applicationRegistrationPriceFormSchema.ts
 #: src/modules/settings/mcp-servers/validation-schemas/mcpServerFormSchema.ts
 #: src/pages/settings/admin-panel/SettingsAdminNewAiModel.tsx
 #: src/pages/settings/admin-panel/SettingsAdminNewAiProvider.tsx
@@ -18817,6 +19107,11 @@ msgstr "Омогућите креаторима да деле своје при�
 msgid "Let dashboards have filters that viewers can change. Each filter applies to the widgets that use it."
 msgstr "Омогућите контролним таблама филтере које приказиваоци могу да мењају. Сваки филтер се примењује на виџете који га користе."
 
+#. js-lingui-id: o0fNx6
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Let developers set the prices of their applications in the registration settings instead of the manifest."
+msgstr "Омогућите програмерима да подесе цене својих апликација у подешавањима регистрације уместо у манифесту."
+
 #. js-lingui-id: aTNzjg
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectOpenRecordInPicker.tsx
 msgid "Let each member decide for themselves"
@@ -18996,10 +19291,10 @@ msgstr "Ограничења"
 msgid "Limits could not be loaded."
 msgstr "Ограничења нису могла бити учитана."
 
-#. js-lingui-id: iGG0MA
+#. js-lingui-id: ZqqV9c
 #: src/modules/settings/billing/components/SettingsBillingLimitsTable.tsx
-msgid "Limits on members, API keys and apps require the Organization plan."
-msgstr "Ограничења за чланове, API кључеве и апликације захтевају Organization план."
+msgid "Limits on members, API keys and apps require the {usageLimitPlanLabel} plan."
+msgstr ""
 
 #. js-lingui-id: DXCDta
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
@@ -19108,6 +19403,11 @@ msgstr "повезао је {objectLabel}"
 #: src/modules/ai-chat/usage/components/AiChatContextChatDetailsFields.tsx
 msgid "Linked records"
 msgstr "Повезани записи"
+
+#. js-lingui-id: ZAl4Is
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+msgid "LinkedIn messaging"
+msgstr "Размена порука преко LinkedIn-а"
 
 #. js-lingui-id: tVNrrY
 #: src/modules/settings/data-model/constants/SettingsCompositeFieldTypeConfigs.ts
@@ -19368,15 +19668,16 @@ msgstr "Учитавање вашег напретка"
 
 #. js-lingui-id: Z3FXyt
 #: src/modules/activities/timeline-activities/rows/calendar/components/EventCardCalendarEvent.tsx
+#: src/modules/activities/timeline-activities/rows/call/components/EventCardCall.tsx
 #: src/modules/activities/timeline-activities/rows/message/components/EventCardMessage.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
 #: src/modules/object-record/record-field/ui/form-types/components/FormRelationFilterValueInputDropdownContent.tsx
+#: src/modules/object-record/record-filter/hooks/useComputeRelationFilterDisplayValue.ts
 #: src/modules/page-layout/dashboard-filters/components/DashboardRelationFilterRecordPicker.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminVersionDisplay.tsx
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentEntityPickerDropdown.tsx
-#: src/modules/views/hooks/useComputeRelationFilterDisplayValue.ts
 #: src/pages/settings/ai/components/SettingsAiBehaviorModeSelect.tsx
 msgid "Loading..."
 msgstr "Учитавање..."
@@ -19396,6 +19697,8 @@ msgid "Local"
 msgstr "Локално"
 
 #. js-lingui-id: 7VBQ2j
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
@@ -19445,11 +19748,16 @@ msgid "Log out all other devices"
 msgstr "Одјави се са свих других уређаја"
 
 #. js-lingui-id: qakNlV
-#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingLogRetentionComparisonRow.ts
 #: src/modules/settings/security/components/SettingsSecuritySettings.tsx
 #: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 msgid "Log retention"
 msgstr "Период чувања дневника"
+
+#. js-lingui-id: +wPzzT
+#: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
+msgid "Log retention drops to {targetLogRetention} and older logs are deleted."
+msgstr "Задржавање логова се смањује на {targetLogRetention}, а старији логови се бришу."
 
 #. js-lingui-id: ZQMmpY
 #: src/modules/log-console/components/LogConsole.tsx
@@ -20020,10 +20328,10 @@ msgstr "ја"
 #: src/modules/object-record/record-field/ui/form-types/components/FormRelationFilterValueInput.tsx
 #: src/modules/object-record/record-field/ui/form-types/components/FormRelationFilterValueInputDropdownContent.tsx
 #: src/modules/object-record/record-field/ui/form-types/components/FormRelationFilterValueInputDropdownContent.tsx
+#: src/modules/object-record/record-filter/utils/computeRelationFilterDisplayValue.ts
 #: src/modules/page-layout/dashboard-filters/components/DashboardRelationFilterRecordPicker.tsx
 #: src/modules/page-layout/dashboard-filters/components/DashboardRelationFilterRecordPicker.tsx
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionValueInput.tsx
-#: src/modules/views/utils/computeRelationFilterDisplayValue.ts
 msgid "Me"
 msgstr "Ја"
 
@@ -20073,10 +20381,10 @@ msgid "Medium section heading"
 msgstr ""
 
 #. js-lingui-id: OvoEq7
-#: src/modules/ai-chat/threads/components/AiChatThreadAvatar.tsx
 #: src/modules/log-console/constants/LogConsolePageViewColumns.tsx
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 #: src/modules/log-console/constants/LogConsoleSources.tsx
+#: src/modules/settings/applications/utils/getApplicationBillingPriceUnitOptions.ts
 msgid "Member"
 msgstr "Члан"
 
@@ -20411,6 +20719,11 @@ msgstr "Минуте"
 msgid "Minutes between triggers"
 msgstr "Минути између окидача"
 
+#. js-lingui-id: CegUTw
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgid "Missed call"
+msgstr "Пропуштени позив"
+
 #. js-lingui-id: 0z4Od/
 #: src/pages/settings/applications/components/SettingsClaimApplicationSection.tsx
 msgid "Missing authorization URL"
@@ -20600,10 +20913,20 @@ msgstr "месечно"
 msgid "Monthly"
 msgstr "Месечно"
 
+#. js-lingui-id: tIs2Ao
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "Monthly amount for new installations"
+msgstr "Месечни износ за нове инсталације"
+
 #. js-lingui-id: WHc/gS
 #: src/modules/activities/calendar/components/CalendarEventComposerRecurrenceFields.tsx
 msgid "Monthly on day {startDayOfMonth}"
 msgstr "Месечно, {startDayOfMonth}. дана"
+
+#. js-lingui-id: x1QJS3
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
+msgid "Monthly prices for new installations. Existing installations keep the price they accepted."
+msgstr "Месечне цене за нове инсталације. Постојеће инсталације задржавају цену коју су прихватиле."
 
 #. js-lingui-id: 2B6Rrd
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringBillingSection.tsx
@@ -21074,6 +21397,7 @@ msgid "Navigation"
 msgstr "Навигација"
 
 #. js-lingui-id: kBNHN1
+#: src/modules/object-record/record-show/components/SecondPaneRecordHistoryDropdown.tsx
 #: src/modules/side-panel/components/SidePanelBackButton.tsx
 msgid "Navigation history"
 msgstr "Историја навигације"
@@ -21328,6 +21652,11 @@ msgstr "Нове поруке у пријемном сандучету ће се
 msgid "New Index"
 msgstr "Нови индекс"
 
+#. js-lingui-id: TG/4lL
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "New installations will no longer pay this price. Existing installations keep the price they accepted."
+msgstr "Нове инсталације више неће плаћати ову цену. Постојеће инсталације задржавају цену коју су прихватиле."
+
 #. js-lingui-id: o8MyXb
 #: src/pages/settings/developers/api-keys/SettingsDevelopersApiKeysNew.tsx
 msgid "New key"
@@ -21375,6 +21704,11 @@ msgstr "Нови објекат"
 #: src/pages/auth/PasswordReset.tsx
 msgid "New Password"
 msgstr "Нова лозинка"
+
+#. js-lingui-id: E4mcPK
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "New price"
+msgstr "Нова цена"
 
 #. js-lingui-id: b7dIer
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideNewRuleButton.tsx
@@ -21583,8 +21917,6 @@ msgid "Ninth"
 msgstr "Девети"
 
 #. js-lingui-id: 1UzENP
-#: src/modules/page-layout/dashboard-filters/components/DashboardBooleanFilterChip.tsx
-#: src/modules/page-layout/dashboard-filters/components/DashboardBooleanFilterDropdownContent.tsx
 #: src/modules/settings/admin-panel/apps/components/SettingsAdminApps.tsx
 #: src/modules/settings/admin-panel/apps/components/SettingsAdminApps.tsx
 #: src/modules/settings/experience/components/BrowserNotificationSetupDialog.tsx
@@ -21694,6 +22026,11 @@ msgstr "Ниједан AI добављач није конфигурисан н�
 #: src/modules/settings/admin-panel/ai/components/SettingsAdminAI.tsx
 msgid "No AI usage data recorded yet."
 msgstr "Још увек нема забележених података о коришћењу AI."
+
+#. js-lingui-id: 5P+oLK
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgid "No answer"
+msgstr "Нема одговора"
 
 #. js-lingui-id: 9mx36q
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentTable.tsx
@@ -22026,6 +22363,7 @@ msgstr ""
 #: src/modules/side-panel/pages/page-layout/components/dropdown-content/ChartFieldSelectionForAggregateOperationDropdownContent.tsx
 #: src/modules/spreadsheet-import/components/MatchColumnSelectFieldSelectDropdownContent.tsx
 #: src/modules/spreadsheet-import/components/MatchColumnSelectSubFieldSelectDropdownContent.tsx
+#: src/modules/views/editable-chip/components/EditableFilterChipFieldMenu.tsx
 msgid "No fields found"
 msgstr "Нису пронађена поља"
 
@@ -22043,6 +22381,13 @@ msgstr "Нема фајлова"
 #: src/modules/settings/accounts/components/message-folders/SettingsMessageFoldersEmptyStateCard.tsx
 msgid "No folders found for this account"
 msgstr "Није пронађен ниједан фолдер за овај налог."
+
+#. js-lingui-id: 4PyD3b
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+msgid "No free hours"
+msgstr "Нема бесплатних сати"
 
 #. js-lingui-id: /2AEiG
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringFunctionsTable.tsx
@@ -22580,6 +22925,7 @@ msgstr "Нису пронађени корисници који одговара
 #: src/modules/object-record/record-field/ui/form-types/components/FormSelectFieldInput.tsx
 #: src/modules/object-record/record-filter/hooks/useGetRecordFilterDisplayValue.ts
 #: src/modules/page-layout/dashboard-filters/components/DashboardSelectFilterDropdownContent.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardSelectFilterDropdownContent.tsx
 msgid "No value"
 msgstr "Нема вредности"
 
@@ -22808,6 +23154,11 @@ msgstr "Није пронађено"
 #: src/modules/settings/billing/components/internal/SettingsBillingPlanComparisonTableRow.tsx
 msgid "Not included"
 msgstr "Није укључено"
+
+#. js-lingui-id: xIq8qT
+#: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
+msgid "Not included in the new {planLabel} plan: {lostFeatures}."
+msgstr "Није укључено у нови план {planLabel}: {lostFeatures}."
 
 #. js-lingui-id: i/2ImT
 #: src/modules/settings/admin-panel/apps/components/SettingsAdminApps.tsx
@@ -23379,6 +23730,11 @@ msgstr "Једнократно"
 msgid "One-to-one conversations between people"
 msgstr "Разговори један на један између људи"
 
+#. js-lingui-id: FseQqG
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgid "Ongoing call"
+msgstr "Позив у току"
+
 #. js-lingui-id: oXOSPE
 #: src/modules/ai-chat/composer/utils/getAiChatDraftIntroStatus.ts
 #: src/modules/ai-chat/threads/components/AiChatMemberPresence.tsx
@@ -23630,6 +23986,7 @@ msgid "Open in app"
 msgstr "Отвори у апликацији"
 
 #. js-lingui-id: D/Ckos
+#: src/modules/pane-page/components/SecondPaneHeaderButtons.tsx
 #: src/modules/side-panel/routing/hooks/useExpandRoutedSidePanelPage.ts
 msgid "Open in full page"
 msgstr "Отвори на целој страници"
@@ -23759,11 +24116,6 @@ msgstr "Само отварања и кликови"
 
 #. js-lingui-id: Fzfj4N
 #: src/modules/log-console/components/LogConsoleToolbar.tsx
-#: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownInnerSelectOperandDropdown.tsx
-#: src/modules/page-layout/dashboard-filters/components/DashboardDateFilterOperandSelect.tsx
-#: src/modules/page-layout/dashboard-filters/components/DashboardNumberFilterDropdownContent.tsx
-#: src/modules/page-layout/dashboard-filters/components/DashboardRelationFilterDropdownContent.tsx
-#: src/modules/page-layout/dashboard-filters/components/DashboardSelectFilterDropdownContent.tsx
 #: src/pages/settings/layout/SettingsLayoutViewDetail.tsx
 msgid "Operand"
 msgstr "Операнд"
@@ -23895,15 +24247,15 @@ msgstr "Опциони код за израчунавање HMAC потписа 
 msgid "Options"
 msgstr "Опције"
 
+#. js-lingui-id: Ooq5nQ
+#: src/modules/object-metadata/validation-schemas/selectOptionsSchema.ts
+msgid "Options must have unique API values"
+msgstr "Опције морају имати јединствене API вредности"
+
 #. js-lingui-id: GkTbC9
 #: src/modules/object-metadata/validation-schemas/selectOptionsSchema.ts
 msgid "Options must have unique ids"
 msgstr "Опције морају имати јединствене идентификаторе"
-
-#. js-lingui-id: XJ1PR/
-#: src/modules/object-metadata/validation-schemas/selectOptionsSchema.ts
-msgid "Options must have unique values"
-msgstr "Опције морају имати јединствене вредности"
 
 #. js-lingui-id: rzGegJ
 #: src/modules/object-metadata/validation-schemas/selectOptionsSchema.ts
@@ -23956,7 +24308,7 @@ msgstr ""
 #: src/modules/settings/admin-panel/hooks/useSettingsAdminTabs.ts
 #: src/modules/settings/billing/constants/BillingPlanLabels.ts
 #: src/modules/settings/billing/constants/BillingPlanLabels.ts
-#: src/modules/settings/enterprise/components/OrganizationAdornment.tsx
+#: src/modules/settings/billing/constants/BillingPlanLabels.ts
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
 msgid "Organization"
@@ -24112,6 +24464,11 @@ msgstr "Исход"
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalOutcome.tsx
 msgid "Outcome unknown"
 msgstr "Исход је непознат"
+
+#. js-lingui-id: h32Vje
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgid "Outgoing call"
+msgstr "Одлазни позив"
 
 #. js-lingui-id: gdC3cZ
 #: src/modules/settings/app-preferences/constants/BuiltInAccountApps.ts
@@ -24571,8 +24928,15 @@ msgstr "По"
 #. js-lingui-id: nU1kSZ
 #: src/modules/settings/billing/constants/SettingsBillingPersonalAiUsageComparisonRow.ts
 #: src/modules/settings/billing/constants/SettingsBillingPersonalAiUsageComparisonRow.ts
+#: src/modules/settings/billing/constants/SettingsBillingPersonalAiUsageComparisonRow.ts
+#: src/modules/settings/billing/constants/SettingsBillingPersonalAiUsageComparisonRow.ts
 msgid "per member"
 msgstr "по члану"
+
+#. js-lingui-id: Ko6I56
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "Per member"
+msgstr "По члану"
 
 #. js-lingui-id: JxgXH1
 #: src/modules/settings/billing/components/SettingsBillingApplicationsSection.tsx
@@ -25256,11 +25620,23 @@ msgstr "Претходна вредност:"
 
 #. js-lingui-id: a7u1N9
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringSubscriptionPricesTable.tsx
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 msgid "Price"
 msgstr "Цена"
 
+#. js-lingui-id: CueauF
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "Price deleted"
+msgstr "Цена је обрисана"
+
+#. js-lingui-id: RKNnLI
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "Price saved"
+msgstr "Цена је сачувана"
+
 #. js-lingui-id: aHCEmh
 #: src/pages/settings/admin-panel/SettingsAdminNewAiModel.tsx
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 msgid "Pricing"
 msgstr "Цене"
 
@@ -25319,6 +25695,7 @@ msgid "Prioritized"
 msgstr "Приоритет"
 
 #. js-lingui-id: 1hKEom
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/components/SettingsDnsRecordsTable.tsx
@@ -26263,8 +26640,8 @@ msgid "Recording Scheduled"
 msgstr "Снимање је заказано"
 
 #. js-lingui-id: ECgtG5
+#: src/modules/object-record/record-filter/utils/computeRelationFilterDisplayValue.ts
 #: src/modules/settings/billing/constants/UsageLimitUnitLabels.ts
-#: src/modules/views/utils/computeRelationFilterDisplayValue.ts
 msgid "records"
 msgstr "записи"
 
@@ -26583,6 +26960,11 @@ msgstr "Уклонити {0} ставке навигационог менија?
 msgid "Remove {assistantName}"
 msgstr "Уклони {assistantName}"
 
+#. js-lingui-id: 5IZyR0
+#: src/modules/object-record/record-filter/components/RecordFilterChip.tsx
+msgid "Remove {fieldLabel} filter"
+msgstr "Уклони филтер {fieldLabel}"
+
 #. js-lingui-id: 9iDzU8
 #: src/modules/chat/components/ChatAttachmentTile.tsx
 msgid "Remove {fileName}"
@@ -26593,6 +26975,16 @@ msgstr "Уклони {fileName}"
 #: src/modules/chat/components/ChatRecipientChip.tsx
 msgid "Remove {label}"
 msgstr "Уклони {label}"
+
+#. js-lingui-id: AIL7gQ
+#: src/modules/views/components/SoftDeleteFilterChip.tsx
+msgid "Remove {label} filter"
+msgstr "Уклони филтер {label}"
+
+#. js-lingui-id: b1C2gA
+#: src/modules/views/editable-chip/components/EditableSortChip.tsx
+msgid "Remove {label} sort"
+msgstr "Уклони сортирање {label}"
 
 #. js-lingui-id: elnmVe
 #: src/modules/object-core/agents/components/CoreAgentTriggersSection.tsx
@@ -26623,6 +27015,11 @@ msgstr "Уклони приступ за {objectLabel}"
 #: src/modules/object-core/agents/components/CoreAgentDataAccessSection.tsx
 msgid "Remove access to all records"
 msgstr "Уклони приступ свим записима"
+
+#. js-lingui-id: +NKo8t
+#: src/modules/views/advanced-filter-chip/components/AdvancedFilterChip.tsx
+msgid "Remove advanced filter"
+msgstr "Уклони напредни филтер"
 
 #. js-lingui-id: VjbCv0
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectForm.tsx
@@ -26656,6 +27053,7 @@ msgid "Remove field"
 msgstr "Уклони поље"
 
 #. js-lingui-id: rn2/2V
+#: src/modules/object-record/record-filter/components/RecordFilterChip.tsx
 #: src/modules/settings/components/SettingsDatabaseEventsForm.tsx
 msgid "Remove filter"
 msgstr "Уклони филтер"
@@ -27054,7 +27452,6 @@ msgstr "Поново пошаљи позивницу"
 #. js-lingui-id: OfhWJH
 #: src/modules/layout-customization/components/LayoutCustomizationBarResetConfirmationModal.tsx
 #: src/modules/navigation-menu-item/edit/reset-home/components/NavigationMenuResetHomeConfirmationDialog.tsx
-#: src/modules/page-layout/dashboard-filters/components/DashboardFiltersResetButton.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceUsageLimitModal.tsx
 #: src/modules/settings/config-variables/components/ConfigVariableEdit.tsx
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectLayout.tsx
@@ -27067,11 +27464,21 @@ msgstr "Поново пошаљи позивницу"
 msgid "Reset"
 msgstr "Ресетуј"
 
+#. js-lingui-id: kNvyyg
+#: src/modules/object-record/record-filter/components/RecordFilterChip.tsx
+msgid "Reset {fieldLabel} filter"
+msgstr "Ресетујте филтер за {fieldLabel}"
+
 #. js-lingui-id: 1BEcEg
 #: src/modules/settings/two-factor-authentication/components/DeleteTwoFactorAuthenticationMethod.tsx
 #: src/modules/settings/two-factor-authentication/components/DeleteTwoFactorAuthenticationMethod.tsx
 msgid "Reset 2FA"
 msgstr "Ресетујте 2FA"
+
+#. js-lingui-id: 5FOB1h
+#: src/modules/page-layout/dashboard-filters/components/DashboardFiltersResetButton.tsx
+msgid "Reset all"
+msgstr "Ресетујте све"
 
 #. js-lingui-id: kw0Yv1
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectLayout.tsx
@@ -27138,11 +27545,6 @@ msgstr "Промени величину колоне {label}"
 msgid "Resize input"
 msgstr "Промени величину уноса"
 
-#. js-lingui-id: 16Ic6d
-#: src/modules/pane-page/components/SplitViewListPaneResizeHandle.tsx
-msgid "Resize list"
-msgstr "Промени величину листе"
-
 #. js-lingui-id: vGU/RI
 #: src/modules/log-console/components/LogConsole.tsx
 msgid "Resize log console"
@@ -27172,6 +27574,11 @@ msgstr "Промени величину излаза"
 #: src/modules/side-panel/components/SidePanelForDesktop.tsx
 msgid "Resize side panel"
 msgstr "Промени величину бочног панела"
+
+#. js-lingui-id: zFMPO0
+#: src/modules/pane-page/components/PanesLayout.tsx
+msgid "Resize split view"
+msgstr "Промени величину подељеног приказа"
 
 #. js-lingui-id: N0vrR6
 #: src/modules/settings/billing/components/internal/ResourceCreditPriceSelector.tsx
@@ -27774,6 +28181,7 @@ msgstr "Иста вредност на свакој страни"
 #. js-lingui-id: pPyTOz
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "SAML/OIDC"
 msgstr "SAML/OIDC"
 
@@ -28000,6 +28408,7 @@ msgstr "SDK"
 #: src/modules/object-record/record-table-widget/components/RecordTableWidgetRelationPickerDropdownContent.tsx
 #: src/modules/object-record/record-table-widget/components/RecordTableWidgetRelationPickerDropdownContent.tsx
 #: src/modules/page-layout/dashboard-filters/components/DashboardRelationFilterRecordPicker.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardSelectFilterDropdownContent.tsx
 #: src/modules/page-layout/widgets/timeline/components/WidgetActionTimelineFilter.tsx
 #: src/modules/settings/components/SettingsMorphRelationMultiSelect.tsx
 #: src/modules/settings/components/SettingsMorphRelationMultiSelect.tsx
@@ -28032,6 +28441,12 @@ msgstr "SDK"
 #: src/pages/settings/data-model/SettingsObjectSearch.tsx
 msgid "Search"
 msgstr "Претрага"
+
+#. js-lingui-id: +0u6pd
+#. placeholder {0}: selectFilter.label
+#: src/modules/page-layout/dashboard-filters/components/DashboardSelectFilterDropdownContent.tsx
+msgid "Search {0} options"
+msgstr "Претражите опције {0}"
 
 #. js-lingui-id: xjlwdx
 #: src/modules/settings/applications/components/SettingsApplicationContentItemsTable.tsx
@@ -28272,6 +28687,8 @@ msgstr "метаподаци поља за претрагу"
 #: src/modules/spreadsheet-import/components/MatchColumnSelectSubFieldSelectDropdownContent.tsx
 #: src/modules/spreadsheet-import/components/MatchColumnSelectSubFieldSelectDropdownContent.tsx
 #: src/modules/views/components/ViewBarFilterDropdownFieldSelectMenu.tsx
+#: src/modules/views/editable-chip/components/EditableFilterChipFieldMenu.tsx
+#: src/modules/views/editable-chip/components/EditableFilterChipFieldMenu.tsx
 #: src/modules/workflow/workflow-steps/components/WorkflowDropdownStepOutputItems.tsx
 #: src/modules/workflow/workflow-variables/components/WorkflowVariablesDropdownStepItems.tsx
 msgid "Search fields"
@@ -28744,7 +29161,7 @@ msgid "Select {0}"
 msgstr "Изабери {0}"
 
 #. js-lingui-id: qR6X1R
-#: src/modules/object-record/advanced-filter/utils/getAdvancedFilterInputPlacedholderText.ts
+#: src/modules/object-record/advanced-filter/utils/getAdvancedFilterInputPlaceholderText.ts
 msgid "Select {fieldLabel}"
 msgstr "Изабери {fieldLabel}"
 
@@ -28754,7 +29171,7 @@ msgid "Select {targetObjectLabelPlural}"
 msgstr "Изабери {targetObjectLabelPlural}"
 
 #. js-lingui-id: XjisK1
-#: src/modules/object-record/advanced-filter/utils/getAdvancedFilterInputPlacedholderText.ts
+#: src/modules/object-record/advanced-filter/utils/getAdvancedFilterInputPlaceholderText.ts
 msgid "Select {targetObjectNameSingular}"
 msgstr "Изабери {targetObjectNameSingular}"
 
@@ -28880,6 +29297,7 @@ msgstr "Изаберите важећи циљ"
 #. js-lingui-id: jL3gox
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterValueInput.tsx
 #: src/modules/object-record/record-field/ui/form-types/components/FormBooleanFieldInput.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardFilterDefaultValueField.tsx
 msgid "Select a value"
 msgstr "Изаберите вредност"
 
@@ -28896,7 +29314,7 @@ msgid "Select Action"
 msgstr "Изаберите акцију"
 
 #. js-lingui-id: MJLc18
-#: src/modules/object-record/advanced-filter/utils/getAdvancedFilterInputPlacedholderText.ts
+#: src/modules/object-record/advanced-filter/utils/getAdvancedFilterInputPlaceholderText.ts
 msgid "Select actor"
 msgstr "Изаберите актера"
 
@@ -28994,6 +29412,7 @@ msgstr "Изаберите ентитет"
 
 #. js-lingui-id: vljOfc
 #: src/modules/object-record/advanced-filter/components/AdvancedFilterFieldSelectDropdownButton.tsx
+#: src/modules/views/components/ViewBarDetailsAddFilterButton.tsx
 msgid "Select field"
 msgstr "Изаберите поље"
 
@@ -29671,6 +30090,13 @@ msgstr "Дељени налози између апликација"
 msgid "Shared by key, across runs"
 msgstr "Дељено по кључу, између покретања"
 
+#. js-lingui-id: a63m8/
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+msgid "Shared by the workspace"
+msgstr "Дели се са радним простором"
+
 #. js-lingui-id: JTP6zD
 #: src/pages/settings/communications/SettingsWorkspaceCommunicationGroupChannelDetail.tsx
 msgid "Shared email"
@@ -29762,11 +30188,6 @@ msgstr "Прикажи {0}"
 #: src/modules/workflow/workflow-steps/workflow-actions/send-chat-message-action/components/WorkflowSendChatMessageToolArguments.tsx
 msgid "Show {hiddenOptionalCount} optional arguments"
 msgstr "Прикажи {hiddenOptionalCount} опционих аргумената"
-
-#. js-lingui-id: 0gwNwd
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Show a floating AI input on settings forms that fills the fields for you to review and save."
-msgstr "Прикажите плутајући унос вештачке интелигенције у обрасцима подешавања који попуњава поља да бисте их прегледали и сачували."
 
 #. js-lingui-id: ydZ6yi
 #: src/modules/settings/advanced-sections/components/SettingsAdvancedSections.tsx
@@ -31086,6 +31507,12 @@ msgstr "Претплата ће бити пребачена на план {planL
 msgid "Subscription will be switched to monthly billing the {0}."
 msgstr "Претплата ће бити пребачена на месечну наплату дана {0}."
 
+#. js-lingui-id: kG7S1O
+#. placeholder {0}: getBeautifiedRenewDate()
+#: src/modules/settings/billing/hooks/useApplyBillingSubscriptionChange.ts
+msgid "Subscription will be switched to the new {planLabel} plan on {0}."
+msgstr "Претплата ће бити пребачена на нови план {planLabel} дана {0}."
+
 #. js-lingui-id: P6F38F
 #: src/modules/getting-started/components/step-preview/GettingStartedDataModelPreview.tsx
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringBillingSection.tsx
@@ -31285,6 +31712,11 @@ msgstr "Пребаци на месечну наплату?"
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
 msgid "Switch to production instance"
 msgstr "Пребаци на продукциону инстанцу"
+
+#. js-lingui-id: M9WlQj
+#: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
+msgid "Switch to the new {planLabel} plan?"
+msgstr "Прећи на нови план {planLabel}?"
 
 #. js-lingui-id: QfzgpH
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
@@ -31517,6 +31949,8 @@ msgstr "Табеларни виџет"
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "Table, Kanban, Calendar"
 msgstr "Табела, Канбан, Календар"
 
@@ -31613,6 +32047,11 @@ msgstr "Чланови тима виде с ким разговарате, а н
 #: src/modules/settings/emailing-domains/utils/getEmailingDomainStatusDisplay.ts
 msgid "Temporary Failure"
 msgstr "Привремена грешка"
+
+#. js-lingui-id: 4Y5H+g
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "Terms"
+msgstr "Услови"
 
 #. js-lingui-id: h0xgxg
 #: src/modules/settings/applications/components/SettingsApplicationAboutSidebar.tsx
@@ -31783,7 +32222,6 @@ msgid "The app keeps running with its current access until an admin approves."
 msgstr "Апликација наставља да ради са тренутним приступом док администратор не одобри."
 
 #. js-lingui-id: /Xs5/W
-#: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
 #: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
 #: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
 msgid "The assistant could not answer."
@@ -32579,6 +33017,12 @@ msgstr "Ово отказује заказано пребацивање на {up
 msgid "This cancels the scheduled switch to {upcomingPlanLabel} on {0}."
 msgstr "Ово отказује заказано пребацивање на {upcomingPlanLabel} дана {0}."
 
+#. js-lingui-id: bzDcEC
+#. placeholder {0}: getBeautifiedRenewDate()
+#: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
+msgid "This cancels the scheduled switch to the new {upcomingPlanLabel} plan on {0}."
+msgstr "Овим се отказује заказани прелазак на нови план {upcomingPlanLabel} дана {0}."
+
 #. js-lingui-id: kcwAVF
 #: src/modules/side-panel/pages/search-ai-chats/components/SidePanelAiChatPickerList.tsx
 msgid "This chat could not be opened. Try selecting it again."
@@ -32588,6 +33032,11 @@ msgstr "Ово ћаскање није могло да се отвори. Пок
 #: src/modules/side-panel/pages/search-ai-chats/components/SidePanelAiChatPickerList.tsx
 msgid "This chat is no longer available."
 msgstr "Ово ћаскање више није доступно."
+
+#. js-lingui-id: BG+jMe
+#: src/pages/settings/applications/utils/getClaimErrorContent.ts
+msgid "This claim must finish in a browser signed in as the user who started it. Please start it again."
+msgstr "Овај захтев мора да се заврши у прегледачу у којем је пријављен корисник који га је покренуо. Покрените га поново."
 
 #. js-lingui-id: GsXQeq
 #: src/modules/side-panel/pages/edit-column/components/SidePanelEditColumnForm.tsx
@@ -32762,6 +33211,7 @@ msgid "This page has no content"
 msgstr "Ова страница нема садржаја"
 
 #. js-lingui-id: 45fXTY
+#: src/modules/inbox/hooks/useNavigateToDefaultInboxView.ts
 #: src/modules/ui/layout/page/components/WorkspaceRouteUnavailable.tsx
 msgid "This page isn't available."
 msgstr "Ова страница није доступна."
@@ -32817,8 +33267,8 @@ msgid "This provider is built in. Set its API key from its page."
 msgstr "Овај добављач је уграђен. Подесите његов API кључ на његовој страници."
 
 #. js-lingui-id: qfpz3J
+#: src/modules/object-record/record-filter/utils/computeRelationFilterDisplayValue.ts
 #: src/modules/side-panel/pages/page-layout/components/SidePanelPageLayoutRecordPageWidgetTypeSelect.tsx
-#: src/modules/views/utils/computeRelationFilterDisplayValue.ts
 msgid "This record"
 msgstr "Овај запис"
 
@@ -33495,11 +33945,6 @@ msgstr "Преводи"
 msgid "Trash"
 msgstr "Отпад"
 
-#. js-lingui-id: R3UKip
-#: src/modules/inbox/components/NavigationDrawerInboxTriageSection.tsx
-msgid "Triage"
-msgstr "Тријажа"
-
 #. js-lingui-id: lhkaAC
 #: src/modules/settings/billing/components/internal/PlansTags.tsx
 #: src/modules/settings/billing/components/SettingsBillingSubscriptionInfo.tsx
@@ -33625,7 +34070,10 @@ msgstr "Активира функцију HTTP захтевом на серве�
 #. js-lingui-id: c+xCSz
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownBooleanSelect.tsx
 #: src/modules/object-record/record-board/record-board-column/utils/getAggregateOperationShortLabel.ts
+#: src/modules/object-record/record-filter/hooks/useGetRecordFilterDisplayValue.ts
 #: src/modules/object-record/record-form/components/RecordFormBooleanFieldInput.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardBooleanFilterChip.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardBooleanFilterDropdownContent.tsx
 #: src/modules/settings-form-ai/constants/SettingsFormAiBooleanField.ts
 #: src/modules/settings/data-model/fields/forms/boolean/constants/BooleanDataModelSelectOptions.ts
 #: src/modules/side-panel/pages/page-layout/components/dropdown-content/ChartRatioOptionValueSelectionDropdownContent.tsx
@@ -34292,6 +34740,32 @@ msgstr "Непознат радни простор"
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "Unlimited"
 msgstr "Неограничено"
 
@@ -34422,8 +34896,7 @@ msgid "Until {snoozedUntilDay}"
 msgstr "До {snoozedUntilDay}"
 
 #. js-lingui-id: wja8aL
-#: src/modules/ai-chat/threads/components/AiChatThreadTitle.tsx
-#: src/modules/inbox/components/InboxThreadListItem.tsx
+#: src/modules/ai-chat/threads/hooks/useAiChatThreadDisplayLabel.ts
 #: src/modules/log-console/components/LogConsoleDetailPanel.tsx
 #: src/modules/log-console/components/LogConsoleRecordCell.tsx
 #: src/modules/navigation-menu-item/display/automation/hooks/useAutomationNavigationMenuItemTarget.ts
@@ -34728,6 +35201,17 @@ msgstr "Надоградите на {0}"
 msgid "Upgrade to {0} credits for ${1}/{2}."
 msgstr "Надоградите на {0} кредита за ${1}/{2}."
 
+#. js-lingui-id: KV+N7u
+#: src/modules/log-console/components/LogConsole.tsx
+#: src/modules/settings/event-logs/components/SettingsLogs.tsx
+msgid "Upgrade to {auditLogsPlanLabel} to see these logs."
+msgstr ""
+
+#. js-lingui-id: U1YpEh
+#: src/modules/settings/roles/components/SettingsRolesList.tsx
+msgid "Upgrade to {customRolesPlanLabel} to create custom roles"
+msgstr ""
+
 #. js-lingui-id: ifDKU9
 #: src/modules/settings/billing/hooks/useBillingPlanActions.ts
 msgid "Upgrade to {planLabel}"
@@ -34738,6 +35222,36 @@ msgstr "Надоградите на {planLabel}"
 msgid "Upgrade to {planLabel}?"
 msgstr "Надоградите на {planLabel}?"
 
+#. js-lingui-id: UcSPfo
+#: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
+msgid "Upgrade to {relatedRecordsPlanLabel} to set related records."
+msgstr ""
+
+#. js-lingui-id: h9BPJk
+#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideNewRuleButton.tsx
+msgid "Upgrade to {rowLevelPermissionsPlanLabel} to add record-level permissions"
+msgstr ""
+
+#. js-lingui-id: i9jLfj
+#: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
+msgid "Upgrade to {rowLevelPermissionsPlanLabel} to set record-level conditions."
+msgstr ""
+
+#. js-lingui-id: +X4C45
+#: src/modules/settings/security/components/SettingsSecuritySettings.tsx
+msgid "Upgrade to {ssoPlanLabel} to configure SSO."
+msgstr ""
+
+#. js-lingui-id: kYa8iP
+#: src/modules/settings/billing/components/SettingsBillingLimitSpenderSelect.tsx
+msgid "Upgrade to {usageLimitPlanLabel}"
+msgstr ""
+
+#. js-lingui-id: P/r+sF
+#: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
+msgid "Upgrade to {validationRulesPlanLabel} to set validation rules."
+msgstr ""
+
 #. js-lingui-id: mjRbV9
 #: src/modules/settings/billing/hooks/useBillingPlanActions.ts
 msgid "Upgrade to annual"
@@ -34747,47 +35261,6 @@ msgstr "Надогради на годишњу наплату"
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
 msgid "Upgrade to annual billing?"
 msgstr "Надоградити на годишњу наплату?"
-
-#. js-lingui-id: LiRjC+
-#: src/modules/settings/billing/components/SettingsBillingLimitSpenderSelect.tsx
-msgid "Upgrade to Organization"
-msgstr "Надогради на Организацију"
-
-#. js-lingui-id: fmKKr1
-#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideNewRuleButton.tsx
-msgid "Upgrade to Organization to add record-level permissions"
-msgstr "Надоградите на Organization да бисте додали дозволе на нивоу записа"
-
-#. js-lingui-id: SN4fM+
-#: src/modules/settings/security/components/SettingsSecuritySettings.tsx
-msgid "Upgrade to Organization to configure SSO."
-msgstr "Надоградите на Organization да бисте конфигурисали SSO."
-
-#. js-lingui-id: LNDff6
-#: src/modules/settings/roles/components/SettingsRolesList.tsx
-msgid "Upgrade to Organization to create custom roles"
-msgstr "Надоградите на Организацију да бисте креирали прилагођене улоге"
-
-#. js-lingui-id: 1BvxoG
-#: src/modules/log-console/components/LogConsole.tsx
-#: src/modules/settings/event-logs/components/SettingsLogs.tsx
-msgid "Upgrade to Organization to see these logs."
-msgstr "Надоградите на Organization да бисте видели ове евиденције."
-
-#. js-lingui-id: +C+fSY
-#: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
-msgid "Upgrade to Organization to set record-level conditions."
-msgstr "Надоградите на Organization да бисте поставили услове на нивоу записа."
-
-#. js-lingui-id: fbsbMC
-#: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
-msgid "Upgrade to Organization to set related records."
-msgstr "Надоградите на Organization да бисте поставили повезане записе."
-
-#. js-lingui-id: Pe/uhP
-#: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
-msgid "Upgrade to Organization to set validation rules."
-msgstr "Надоградите на Organization да бисте поставили правила за валидацију."
 
 #. js-lingui-id: KzLXgo
 #: src/modules/settings/admin-panel/ai/components/SettingsAdminAI.tsx
@@ -35183,6 +35656,11 @@ msgstr "Користи се широм интерфејса за вас"
 msgid "Used by"
 msgstr "Користе"
 
+#. js-lingui-id: ulWX6i
+#: src/modules/side-panel/pages/page-layout/components/DashboardFilterPicker.tsx
+msgid "Used on this widget"
+msgstr "Користи се у овом виџету"
+
 #. js-lingui-id: AQVj2A
 #: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectAboutForm.tsx
 msgid "Useful for pivot/junction tables"
@@ -35341,6 +35819,9 @@ msgid "Validity token refreshed successfully"
 msgstr "Токен ваљаности је успешно освежен"
 
 #. js-lingui-id: wMHvYH
+#: src/modules/object-record/record-filter/components/RecordFilterChipValueInput.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardFilterDefaultValueInlineInput.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardFilterDefaultValueInlineInput.tsx
 #: src/modules/settings/admin-panel/config-variables/components/ConfigVariableValueInput.tsx
 #: src/modules/settings/admin-panel/config-variables/components/ConfigVariableValueInput.tsx
 #: src/modules/settings/applications/components/SettingsApplicationDetailVariablesTab.tsx
@@ -35703,6 +36184,7 @@ msgstr "Љубичаста"
 #: src/modules/side-panel/hooks/useNavigationMenuItemVisibilitySidePanel.ts
 #: src/modules/side-panel/pages/page-layout/components/WidgetVisibilitySettingItem.tsx
 #: src/modules/side-panel/utils/getSidePanelSubPageTitle.ts
+#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerManual.tsx
 #: src/pages/settings/communications/SettingsWorkspaceNewUnsubscribeTopic.tsx
 #: src/pages/settings/communications/SettingsWorkspaceUnsubscribeTopicDetail.tsx
 msgid "Visibility"
@@ -35723,6 +36205,7 @@ msgstr "Видљив"
 #: src/modules/object-record/advanced-filter/components/AdvancedFilterFieldSelectMenu.tsx
 #: src/modules/object-record/object-sort-dropdown/components/ObjectSortDropdownButton.tsx
 #: src/modules/views/components/ViewBarFilterDropdownFieldSelectMenu.tsx
+#: src/modules/views/editable-chip/components/EditableFilterChipFieldMenu.tsx
 msgid "Visible fields"
 msgstr "Видљива поља"
 
@@ -35745,6 +36228,12 @@ msgstr "Визуализуј"
 #: src/pages/settings/data-model/SettingsObjects.tsx
 msgid "Visualize data model"
 msgstr "Визуализујте модел података"
+
+#. js-lingui-id: E2V6Vk
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgctxt "call kind"
+msgid "Voicemail"
+msgstr "Говорна пошта"
 
 #. js-lingui-id: Ii6BOL
 #: src/modules/ai-chat/components/AiModelTierInformationButton.tsx
@@ -36172,6 +36661,11 @@ msgstr "Шта {applicationName} додаје вашем радном прост
 msgid "What {roleLabel} can do on {objectLabelPlural} matching this record-level permission."
 msgstr "Шта {roleLabel} може да ради са {objectLabelPlural} који одговарају овој дозволи на нивоу записа."
 
+#. js-lingui-id: OWfn/t
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "What a workspace sees and pays for when it installs the application"
+msgstr "Шта радни простор види и плаћа када инсталира апликацију"
+
 #. js-lingui-id: 1rpyKy
 #: src/modules/object-core/agents/components/CoreAgentModelSection.tsx
 msgid "What AI model should your agent run on"
@@ -36220,7 +36714,7 @@ msgstr "Шта би требало променити у овој улози?"
 #. js-lingui-id: sFV192
 #: src/modules/validation-rules/utils/buildValidationRuleSettingsFormAiIntegration.ts
 msgid "What should change on this rule?"
-msgstr ""
+msgstr "Шта треба променити у овом правилу?"
 
 #. js-lingui-id: kel/zl
 #: src/modules/settings/developers/components/SettingsDevelopersWebhookFormAi.tsx
@@ -36650,6 +37144,8 @@ msgstr "Почетак радног времена"
 #: src/modules/settings/admin-panel/components/SettingsAdminGeneral.tsx
 #: src/modules/settings/ai/utils/getSettingsAiBreadcrumbLinks.ts
 #: src/modules/settings/applications/components/SettingsApplicationContentPageLayout.tsx
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+#: src/modules/settings/applications/utils/getApplicationBillingPriceUnitOptions.ts
 #: src/modules/settings/billing/components/SettingsBillingLimitEditForm.tsx
 #: src/modules/settings/billing/components/SettingsBillingLimitSpenderSelect.tsx
 #: src/modules/settings/billing/components/SettingsBillingLimitSpenderSelect.tsx
@@ -37046,8 +37542,6 @@ msgstr "да"
 
 #. js-lingui-id: l75CjT
 #: src/modules/getting-started/components/step-preview/GettingStartedDataModelPreview.tsx
-#: src/modules/page-layout/dashboard-filters/components/DashboardBooleanFilterChip.tsx
-#: src/modules/page-layout/dashboard-filters/components/DashboardBooleanFilterDropdownContent.tsx
 #: src/modules/settings/admin-panel/apps/components/SettingsAdminApps.tsx
 #: src/modules/settings/admin-panel/apps/components/SettingsAdminApps.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminServerAdmins.tsx
@@ -37164,6 +37658,11 @@ msgstr "Немате дозволу за преглед овог виџета"
 msgid "You don't have access to anything in this tab."
 msgstr "Немате приступ ничему на овој картици."
 
+#. js-lingui-id: IO4sZZ
+#: src/modules/activities/timeline-activities/rows/call/components/EventCardCall.tsx
+msgid "You don't have access to this call"
+msgstr "Немате приступ овом позиву"
+
 #. js-lingui-id: SDVtJI
 #: src/modules/object-record/record-index/components/RecordIndexEmptyStateNotShared.tsx
 msgid "You don't have access to this object."
@@ -37193,6 +37692,11 @@ msgstr "Задржавате {currentIntervalAdjective} наплату у окв
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
 msgid "You stay on the {currentPlanLabel} plan."
 msgstr "Остајете на плану {currentPlanLabel}."
+
+#. js-lingui-id: u5XEeZ
+#: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
+msgid "You stay on your current {currentPlanLabel} plan."
+msgstr "Остајете на тренутном плану {currentPlanLabel}."
 
 #. js-lingui-id: VW98bk
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
@@ -37425,6 +37929,12 @@ msgstr "Ваш план одмах прелази на {planLabel}, уз про�
 msgid "Your plan switches to {planLabel} on {0}, at the end of your current billing period."
 msgstr "Ваш план прелази на {planLabel} {0}, на крају тренутног обрачунског периода."
 
+#. js-lingui-id: Q+ZrpK
+#. placeholder {0}: getBeautifiedRenewDate()
+#: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
+msgid "Your plan switches to the new {planLabel} plan on {0}, at the end of your current billing period."
+msgstr "Ваш план прелази на нови план {planLabel} дана {0}, на крају тренутног обрачунског периода."
+
 #. js-lingui-id: iizYt1
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
 msgid "Your premium features are active"
@@ -37461,6 +37971,12 @@ msgstr "Ваше заказано пребацивање на {upcomingIntervalA
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
 msgid "Your scheduled switch to {upcomingPlanLabel} on {0} is kept."
 msgstr "Ваше заказано пребацивање на {upcomingPlanLabel} дана {0} остаје на снази."
+
+#. js-lingui-id: pPHON6
+#. placeholder {0}: getBeautifiedRenewDate()
+#: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
+msgid "Your scheduled switch to the new {upcomingPlanLabel} plan on {0} is kept."
+msgstr "Ваш заказани прелазак на нови план {upcomingPlanLabel} дана {0} остаје на снази."
 
 #. js-lingui-id: 319YPG
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx

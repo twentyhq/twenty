@@ -2,12 +2,13 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { type PageLayoutWidgetManifest } from '@/sdk/define/common/types/loose-shared-types.type';
 import { isValidPostgresUuid } from '@/sdk/define/common/utils/is-valid-postgres-uuid';
-import { validatePageLayoutConditionalAvailability } from '@/sdk/define/page-layouts/validate-page-layout-conditional-availability';
+import { type WithTextConditionalAvailability } from '@/sdk/define/conditional-availability/with-text-conditional-availability.type';
+import { validateConditionalAvailability } from '@/sdk/define/conditional-availability/validate-conditional-availability';
 
 export const validatePageLayoutWidget = (
-  widget: PageLayoutWidgetManifest,
+  widget: WithTextConditionalAvailability<PageLayoutWidgetManifest>,
 ): string[] => {
-  const errors = validatePageLayoutConditionalAvailability({
+  const errors = validateConditionalAvailability({
     metadataName: 'pageLayoutWidget',
     title: widget.title,
     conditionalAvailability: widget.conditionalAvailability,

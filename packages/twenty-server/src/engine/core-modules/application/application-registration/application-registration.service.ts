@@ -52,6 +52,7 @@ import {
   ApplicationRegistrationException,
   ApplicationRegistrationExceptionCode,
 } from 'src/engine/core-modules/application/application-registration/application-registration.exception';
+import { type UpdateApplicationRegistrationBillingInput } from 'src/engine/core-modules/application/application-registration/dtos/update-application-registration-billing.input';
 import {
   type AdminUpdateApplicationRegistrationInput,
   type AdminUpdateApplicationRegistrationPayload,
@@ -68,7 +69,9 @@ import {
 import { ApplicationRegistrationSourceType } from 'src/engine/core-modules/application/application-registration/enums/application-registration-source-type.enum';
 import { type ApplicationInstallation } from 'src/engine/core-modules/application/application-registration/types/application-installation.type';
 import { buildRegistrationManifestUpdateFields } from 'src/engine/core-modules/application/application-registration/utils/build-registration-manifest-update-fields.util';
-import { fromManifestApplicationToDisplayFields } from 'src/engine/core-modules/application/application-registration/utils/from-manifest-application-to-display-fields.util';
+import { buildApplicationRegistrationBillingOperationAmountsOrThrow } from 'src/engine/core-modules/application/application-registration/utils/build-application-registration-billing-operation-amounts-or-throw.util';
+import { buildApplicationRegistrationBillingPricesOrThrow } from 'src/engine/core-modules/application/application-registration/utils/build-application-registration-billing-prices-or-throw.util';
+import { fromManifestApplicationToRegistrationFields } from 'src/engine/core-modules/application/application-registration/utils/from-manifest-application-to-registration-fields.util';
 import { getApplicationAuthorDisplayName } from 'src/engine/core-modules/application/application-registration/utils/get-application-author-display-name.util';
 import { serializeApplicationRegistrationForBroadcast } from 'src/engine/core-modules/application/application-registration/utils/serialize-application-registration-for-broadcast.util';
 import { sortApplicationRegistrationsForAdmin } from 'src/engine/core-modules/application/application-registration/utils/sort-application-registrations-for-admin.util';
@@ -82,6 +85,7 @@ import {
   type UpgradeApplicationsJobData,
 } from 'src/engine/core-modules/application/jobs/upgrade-applications.job-constants';
 import { CacheLockService } from 'src/engine/core-modules/cache-lock/cache-lock.service';
+import { ApplicationRegistrationBillingService } from 'src/engine/core-modules/application/application-registration-billing/application-registration-billing.service';
 import { FileStorageService } from 'src/engine/core-modules/file-storage/services/file-storage.service';
 import { ServerFileStorageService } from 'src/engine/core-modules/file-storage/services/server-file-storage.service';
 import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decorators/message-queue.decorator';
@@ -153,6 +157,7 @@ export class ApplicationRegistrationService {
     private readonly applicationUpgradeQueueService: MessageQueueService,
     private readonly workspaceEventBroadcaster: WorkspaceEventBroadcaster,
     private readonly applicationRegistrationLookupService: ApplicationRegistrationLookupService,
+    private readonly applicationRegistrationBillingService: ApplicationRegistrationBillingService,
   ) {}
 
   async broadcastApplicationRegistrationUpdatedById(
@@ -557,6 +562,52 @@ export class ApplicationRegistrationService {
     });
   }
 
+  async updateBilling({
+    input: {
+      id,
+      billingPrices: billingPriceInputs,
+      billingOperationAmounts: billingOperationAmountInputs,
+    },
+    ownerWorkspaceId,
+  }: {
+    input: UpdateApplicationRegistrationBillingInput;
+    ownerWorkspaceId: string;
+  }): Promise<ApplicationRegistrationEntity> {
+    const existingRegistration =
+      await this.applicationRegistrationLookupService.findOneByIdOrThrow({
+        applicationRegistrationId: id,
+        ownerWorkspaceId,
+      });
+
+    const billingUpdate: Pick<
+      QueryDeepPartialEntity<ApplicationRegistrationEntity>,
+      'billingPrices' | 'billingOperationAmounts'
+    > = {};
+
+    if (isDefined(billingPriceInputs)) {
+      billingUpdate.billingPrices =
+        buildApplicationRegistrationBillingPricesOrThrow({
+          existingBillingPrices: existingRegistration.billingPrices ?? [],
+          billingPriceInputs,
+        });
+    }
+
+    if (isDefined(billingOperationAmountInputs)) {
+      billingUpdate.billingOperationAmounts =
+        buildApplicationRegistrationBillingOperationAmountsOrThrow(
+          billingOperationAmountInputs,
+        );
+    }
+
+    await this.applicationRegistrationRepository.update(id, billingUpdate);
+    await this.invalidateMarketplaceAppsCache();
+
+    return this.applicationRegistrationLookupService.findOneByIdOrThrow({
+      applicationRegistrationId: id,
+      ownerWorkspaceId,
+    });
+  }
+
   async updateGlobal(
     input: AdminUpdateApplicationRegistrationInput,
   ): Promise<ApplicationRegistrationEntity> {
@@ -690,6 +741,10 @@ export class ApplicationRegistrationService {
         const manifestUpdateFields = buildRegistrationManifestUpdateFields({
           manifestApplication: manifest.application,
           existingGalleryImages: existing.galleryImages,
+          shouldKeepRegistrationBillingPrices:
+            await this.applicationRegistrationBillingService.areBillingPricesManagedOnRegistration(
+              existing,
+            ),
         });
 
         // The stored logo file belongs to the previous logo path.
@@ -1064,7 +1119,9 @@ export class ApplicationRegistrationService {
       latestAvailableVersion: params.latestAvailableVersion,
       isListed,
       manifest: params.manifest,
-      ...fromManifestApplicationToDisplayFields(params.manifest.application),
+      ...fromManifestApplicationToRegistrationFields(
+        params.manifest.application,
+      ),
       oAuthClientId: v4(),
       oAuthRedirectUris: [],
       oAuthScopes: [],
@@ -1402,6 +1459,70 @@ export class ApplicationRegistrationService {
       .getRawOne<{ billing: ApplicationBilling | null }>();
 
     return row?.billing ?? null;
+  }
+
+  async findBillingByApplicationRegistrationIds(
+    applicationRegistrationIds: string[],
+  ): Promise<Map<string, ApplicationBilling | null>> {
+    if (!isNonEmptyArray(applicationRegistrationIds)) {
+      return new Map();
+    }
+
+    const rows = await this.applicationRegistrationRepository
+      .createQueryBuilder('registration')
+      .select('registration.id', 'id')
+      .addSelect(
+        "registration.manifest -> 'application' -> 'billing'",
+        'billing',
+      )
+      .where('registration.id IN (:...applicationRegistrationIds)', {
+        applicationRegistrationIds,
+      })
+      .getRawMany<{ id: string; billing: ApplicationBilling | null }>();
+
+    return new Map(rows.map((row) => [row.id, row.billing]));
+  }
+
+  async findInstalledBillingOperationNamesByApplicationRegistrationIds(
+    applicationRegistrationIds: string[],
+  ): Promise<Map<string, string[]>> {
+    if (!isNonEmptyArray(applicationRegistrationIds)) {
+      return new Map();
+    }
+
+    const rows = await this.applicationRepository
+      .createQueryBuilder('application')
+      .select(
+        'application."applicationRegistrationId"',
+        'applicationRegistrationId',
+      )
+      .addSelect(
+        "jsonb_object_keys(application.billing -> 'operations')",
+        'operation',
+      )
+      .distinct(true)
+      .innerJoin('application.workspace', 'workspace')
+      .where(
+        'application."applicationRegistrationId" IN (:...applicationRegistrationIds)',
+        { applicationRegistrationIds },
+      )
+      .andWhere('application."deletedAt" IS NULL')
+      .andWhere('workspace."deletedAt" IS NULL')
+      // jsonb_object_keys throws on anything but an object
+      .andWhere("jsonb_typeof(application.billing -> 'operations') = 'object'")
+      .getRawMany<{ applicationRegistrationId: string; operation: string }>();
+
+    const operationNamesByRegistrationId = new Map<string, string[]>();
+
+    for (const { applicationRegistrationId, operation } of rows) {
+      operationNamesByRegistrationId.set(applicationRegistrationId, [
+        ...(operationNamesByRegistrationId.get(applicationRegistrationId) ??
+          []),
+        operation,
+      ]);
+    }
+
+    return operationNamesByRegistrationId;
   }
 
   async findUniversalIdentifierAndBilling(

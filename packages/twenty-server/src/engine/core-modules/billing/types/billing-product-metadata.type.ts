@@ -19,5 +19,6 @@ export class BillingProductMetadata {
 
   workspaceCreditsPerSeat?: string;
 
+  // Application keys are app:<applicationUniversalIdentifier>; see parsePlanApplicationBillingOrThrow.
   [key: string]: string | undefined;
 }

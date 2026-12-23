@@ -1,4 +1,5 @@
 import { NavigationDrawerInboxContent } from '@/inbox/components/NavigationDrawerInboxContent';
+import { useInboxThreadSyncStatus } from '@/inbox/hooks/useInboxThreadSyncStatus';
 import { LegacyAiChatNavigationDrawerContent } from '@/legacy-ai-chat/components/LegacyAiChatNavigationDrawerContent';
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { FeatureFlagKey } from '~/generated-metadata/graphql';
@@ -20,6 +21,7 @@ export const NavigationDrawerTabbedContent = ({
   shouldMountAiChatContent,
   navigationContent,
 }: NavigationDrawerTabbedContentProps) => {
+  const { canLoadChatThreads } = useInboxThreadSyncStatus();
   const isAiChatInboxEnabled = useIsFeatureEnabled(
     FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,
   );
@@ -29,7 +31,7 @@ export const NavigationDrawerTabbedContent = ({
       <StyledTabContent isHidden={showAiChatContent}>
         {navigationContent}
       </StyledTabContent>
-      {shouldMountAiChatContent && (
+      {shouldMountAiChatContent && canLoadChatThreads && (
         <StyledTabContent isHidden={!showAiChatContent}>
           {isAiChatInboxEnabled ? (
             <NavigationDrawerInboxContent />

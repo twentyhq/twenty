@@ -12,14 +12,21 @@ import { getAllRecordFilterDescendantsOfRecordFilterGroup } from '@/object-recor
 import { useCloseDropdown } from '@/ui/layout/dropdown/hooks/useCloseDropdown';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useAtomComponentSelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorValue';
-import { SortOrFilterChip } from '@/views/components/SortOrFilterChip';
-import { ViewBarFilterDropdownIds } from '@/views/constants/ViewBarFilterDropdownIds';
 import { plural } from '@lingui/core/macro';
-import { useMemo } from 'react';
+import { useLingui } from '@lingui/react/macro';
+import { type MouseEvent, useMemo } from 'react';
 import { isDefined } from 'twenty-shared/utils';
-import { IconFilter } from 'twenty-ui/icon';
+import { FilterChip } from 'twenty-ui/components/input';
+import { IconFilter, IconX } from 'twenty-ui/icon';
 
-export const AdvancedFilterChip = () => {
+type AdvancedFilterChipProps = {
+  isEditorOpen: boolean;
+};
+
+export const AdvancedFilterChip = ({
+  isEditorOpen,
+}: AdvancedFilterChipProps) => {
+  const { t } = useLingui();
   const { closeDropdown } = useCloseDropdown();
 
   const currentRecordFilterGroups = useAtomComponentStateValue(
@@ -49,7 +56,8 @@ export const AdvancedFilterChip = () => {
       recordFilterGroupId: rootRecordFilterGroup?.id,
     });
 
-  const handleRemoveClick = () => {
+  const handleRemoveClick = (event: MouseEvent) => {
+    event.stopPropagation();
     closeDropdown();
 
     const viewFilterGroupIds = currentRecordFilterGroups.map(
@@ -109,14 +117,23 @@ export const AdvancedFilterChip = () => {
   ]);
 
   return (
-    <SortOrFilterChip
-      testId={ViewBarFilterDropdownIds.ADVANCED}
-      labelKey={chipLabel}
-      labelValue=""
-      Icon={IconFilter}
-      onRemove={handleRemoveClick}
-      variant={hasAnyDeletedAtFilterInAdvancedFilters ? 'danger' : 'default'}
-      type="filter"
-    />
+    <FilterChip.Root
+      aria-label={chipLabel}
+      color={hasAnyDeletedAtFilterInAdvancedFilters ? 'danger' : 'neutral'}
+    >
+      <FilterChip.Property
+        aria-haspopup="dialog"
+        aria-expanded={isEditorOpen}
+        startIcon={<IconFilter />}
+      >
+        {chipLabel}
+      </FilterChip.Property>
+      <FilterChip.Action
+        aria-label={t`Remove advanced filter`}
+        onClick={handleRemoveClick}
+      >
+        <IconX />
+      </FilterChip.Action>
+    </FilterChip.Root>
   );
 };

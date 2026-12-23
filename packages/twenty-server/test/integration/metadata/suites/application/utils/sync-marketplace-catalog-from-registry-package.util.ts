@@ -1,5 +1,6 @@
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { type Manifest } from 'twenty-shared/application';
+import { isDefined } from 'twenty-shared/utils';
 
 import { type MarketplaceCatalogSyncService } from 'src/engine/core-modules/application/application-marketplace/marketplace-catalog-sync.service';
 import { type MarketplaceService } from 'src/engine/core-modules/application/application-marketplace/marketplace.service';
@@ -13,6 +14,7 @@ export const syncMarketplaceCatalogFromRegistryPackage = async ({
   manifest,
   asset = null,
   tarballUrl = null,
+  integrity = null,
   shouldStubRegistryTarball = true,
 }: {
   packageName: string;
@@ -20,6 +22,7 @@ export const syncMarketplaceCatalogFromRegistryPackage = async ({
   manifest: Manifest;
   asset?: Buffer | null;
   tarballUrl?: string | null;
+  integrity?: string | null;
   shouldStubRegistryTarball?: boolean;
 }): Promise<void> => {
   const marketplaceService =
@@ -36,15 +39,17 @@ export const syncMarketplaceCatalogFromRegistryPackage = async ({
   const fetchAssetFromRegistryCdnSpy = jest
     .spyOn(marketplaceService, 'fetchAssetFromRegistryCdn')
     .mockResolvedValue(asset);
-  const findRegistryTarballUrlSpy = shouldStubRegistryTarball
+  const findRegistryArtifactSpy = shouldStubRegistryTarball
     ? jest
         .spyOn(
           getAppProviderByClassName<ApplicationPackageFetcherService>(
             'ApplicationPackageFetcherService',
           ),
-          'findRegistryTarballUrl',
+          'findRegistryArtifact',
         )
-        .mockResolvedValue(tarballUrl)
+        .mockResolvedValue(
+          isDefined(tarballUrl) ? { tarballUrl, integrity } : null,
+        )
     : undefined;
 
   try {
@@ -55,6 +60,6 @@ export const syncMarketplaceCatalogFromRegistryPackage = async ({
     fetchAppsFromRegistrySpy.mockRestore();
     fetchManifestFromRegistryCdnSpy.mockRestore();
     fetchAssetFromRegistryCdnSpy.mockRestore();
-    findRegistryTarballUrlSpy?.mockRestore();
+    findRegistryArtifactSpy?.mockRestore();
   }
 };

@@ -1,4 +1,4 @@
-import { isNonEmptyString } from '@sniptt/guards';
+import { isNonEmptyArray, isNonEmptyString } from '@sniptt/guards';
 import { CoreApiClient } from 'twenty-client-sdk/core';
 import { defineLogicFunction } from 'twenty-sdk/define';
 import { isDefined } from 'twenty-sdk/utils';
@@ -17,6 +17,7 @@ import { type GoogleChatEventHandlerResult } from 'src/logic-functions/types/goo
 import { type GoogleChatEventsDispatchPayload } from 'src/logic-functions/types/google-chat-events-dispatch-payload.type';
 import { answerGoogleChatAssistantRequest } from 'src/logic-functions/utils/answer-google-chat-assistant-request';
 import { connectGoogleChatDomain } from 'src/logic-functions/utils/connect-google-chat-domain';
+import { forgetGoogleChatSpace } from 'src/logic-functions/utils/forget-google-chat-space';
 import { getGoogleChatAccessTokenOrThrow } from 'src/logic-functions/utils/get-google-chat-access-token-or-throw';
 import { getGoogleChatCredentialsOrThrow } from 'src/logic-functions/utils/get-google-chat-credentials-or-throw';
 import { isGoogleChatHelpRequest } from 'src/logic-functions/utils/is-google-chat-help-request';
@@ -50,6 +51,12 @@ export const googleChatEventHandler = async (
     return { outcome: 'SKIPPED' };
   }
 
+  if (event.kind === 'REMOVED_FROM_SPACE') {
+    await forgetGoogleChatSpace(event.spaceName);
+
+    return { outcome: 'SPACE_FORGOTTEN' };
+  }
+
   const { sender, replyTarget } = event;
 
   if (!event.isDirectMessage && isNonEmptyString(sender.domainId)) {
@@ -60,6 +67,10 @@ export const googleChatEventHandler = async (
     }).catch((error: unknown) =>
       console.warn('[google-chat] could not remember the space', error),
     );
+  }
+
+  if (event.kind === 'MESSAGE' && isDefined(event.linkPreviewUrl)) {
+    return { outcome: 'SKIPPED' };
   }
 
   const accessToken = await getGoogleChatAccessTokenOrThrow(
@@ -93,7 +104,7 @@ export const googleChatEventHandler = async (
     return { outcome: 'WELCOMED' };
   }
 
-  if (!isNonEmptyString(event.text) && event.hasAttachment) {
+  if (!isNonEmptyString(event.text) && isNonEmptyArray(event.attachments)) {
     await reply(GOOGLE_CHAT_ASSISTANT_UNSUPPORTED_MESSAGE_TEXT);
 
     return { outcome: 'UNSUPPORTED_MESSAGE' };
@@ -138,7 +149,7 @@ export default defineLogicFunction({
   universalIdentifier: GOOGLE_CHAT_EVENT_HANDLER_UNIVERSAL_IDENTIFIER,
   name: 'google-chat-event-handler',
   description:
-    'Receives a verified Google Chat event from the events route, in the workspace that connected the organization of its sender. Connects the organization when the message holds a valid connect code, welcomes a member who opens a direct message, and otherwise matches the sender to a workspace member by email, records the message as a Google Chat Assistant Request, once per message, runs the Google Chat Assistant agent as that member and posts the answer back to the conversation. Messages from senders no member matches are not stored.',
+    'Receives a verified Google Chat event from the events route, in the workspace that connected the organization of its sender. Connects the organization when the message holds a valid connect code, welcomes a member who opens a direct message, forgets a space the app was removed from, and otherwise matches the sender to a workspace member by email, records the message as a Google Chat Assistant Request, once per message, runs the Google Chat Assistant agent as that member and posts the answer back to the conversation. Messages from senders no member matches are not stored.',
   timeoutSeconds: GOOGLE_CHAT_ASSISTANT_REQUEST_TIMEOUT_SECONDS,
   handler: googleChatEventHandler,
 });

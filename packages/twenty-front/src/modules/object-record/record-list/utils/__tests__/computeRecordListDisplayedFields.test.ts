@@ -1,4 +1,5 @@
 import { RECORD_LIST_ROW_FIELD_MAX_WIDTH } from '@/object-record/record-list/constants/RecordListRowFieldMaxWidth';
+import { RECORD_LIST_ROW_FIELD_MIN_WIDTH } from '@/object-record/record-list/constants/RecordListRowFieldMinWidth';
 import { RECORD_LIST_ROW_OVERFLOW_CHIP_SLOT_WIDTH } from '@/object-record/record-list/constants/RecordListRowOverflowChipSlotWidth';
 import { computeRecordListDisplayedFields } from '@/object-record/record-list/utils/computeRecordListDisplayedFields';
 
@@ -83,21 +84,33 @@ describe('computeRecordListDisplayedFields', () => {
     ).toBe(90);
   });
 
-  it('gives the fields line the whole row when the title has its own line', () => {
+  it('reserves the avatar column and lets fields share the second line', () => {
     expect(
       computeRecordListDisplayedFields({
-        rowWidth: 524,
+        rowWidth: 335,
         populatedFieldCount: 3,
         isCompact: false,
       }),
     ).toEqual({
-      displayedFieldCount: 3,
-      displayedFieldMaxWidth: 156,
+      displayedFieldCount: 2,
     });
   });
 
-  const ROW_HORIZONTAL_PADDING_WIDTH = 12;
-  const COMPACT_ROW_WIDTH_RESERVED_FOR_LABEL_IDENTIFIER = 188;
+  it('keeps the message preview beside the sender when a short date leaves enough room', () => {
+    expect(
+      computeRecordListDisplayedFields({
+        rowWidth: 400,
+        populatedFieldCount: 2,
+        hasPinnedField: true,
+        secondLineWidth: 248,
+        isCompact: false,
+      }).displayedFieldCount,
+    ).toBe(2);
+  });
+
+  const COMPACT_ROW_PADDING_AND_TITLE_WIDTH = 200;
+  const TWO_LINE_ROW_PADDING_AND_AVATAR_WIDTH = 72;
+  const TWO_LINE_COLUMN_GAP_WIDTH = 16;
   const FIELD_GAP_WIDTH = 12;
 
   const computeRowContentWidth = ({
@@ -122,22 +135,25 @@ describe('computeRecordListDisplayedFields', () => {
     const hiddenFieldCount = populatedFieldCount - displayedFieldCount;
     const displayedFieldsGapWidth =
       Math.max(displayedFieldCount - 1, 0) * FIELD_GAP_WIDTH;
+    const overflowChipGap = displayedFieldCount > 0 ? FIELD_GAP_WIDTH : 0;
     const overflowChipWidth =
       hiddenFieldCount > 0
-        ? RECORD_LIST_ROW_OVERFLOW_CHIP_SLOT_WIDTH +
-          (displayedFieldCount > 0 ? FIELD_GAP_WIDTH : 0)
+        ? RECORD_LIST_ROW_OVERFLOW_CHIP_SLOT_WIDTH + overflowChipGap
         : 0;
+    const pinnedFieldGap = isCompact
+      ? FIELD_GAP_WIDTH
+      : TWO_LINE_COLUMN_GAP_WIDTH;
     const pinnedFieldWidth = hasPinnedField
-      ? RECORD_LIST_ROW_FIELD_MAX_WIDTH + FIELD_GAP_WIDTH
+      ? RECORD_LIST_ROW_FIELD_MAX_WIDTH + pinnedFieldGap
       : 0;
-    const labelIdentifierWidth = isCompact
-      ? COMPACT_ROW_WIDTH_RESERVED_FOR_LABEL_IDENTIFIER
-      : 0;
+    const leadingWidth = isCompact
+      ? COMPACT_ROW_PADDING_AND_TITLE_WIDTH
+      : TWO_LINE_ROW_PADDING_AND_AVATAR_WIDTH;
 
     return (
-      ROW_HORIZONTAL_PADDING_WIDTH +
-      labelIdentifierWidth +
-      displayedFieldCount * displayedFieldMaxWidth +
+      leadingWidth +
+      displayedFieldCount *
+        (displayedFieldMaxWidth ?? RECORD_LIST_ROW_FIELD_MIN_WIDTH) +
       displayedFieldsGapWidth +
       overflowChipWidth +
       pinnedFieldWidth

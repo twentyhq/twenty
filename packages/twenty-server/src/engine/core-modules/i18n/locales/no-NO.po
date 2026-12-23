@@ -674,6 +674,11 @@ msgstr "En relatert oppførings relasjon kan ikke brukes til å filtrere eller s
 msgid "A relation filter requires an active target object"
 msgstr "Et relasjonsfilter krever et aktivt målobjekt"
 
+#. js-lingui-id: c3kEFp
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-cross-application-relation-on-delete.util.ts
+msgid "A relation on an object owned by another application cannot cascade on delete"
+msgstr "En relasjon på et objekt eid av en annen applikasjon kan ikke kaskadere ved sletting"
+
 #. js-lingui-id: OrK1uF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope.util.ts
 msgid "A relation scope can only be set on a one-to-many relation field"
@@ -3207,7 +3212,7 @@ msgid "Canceled"
 msgstr "Avbrutt"
 
 #. js-lingui-id: vxbVwc
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
+#: src/modules/workflow/workflow-trigger/utils/assert-version-status-is-activable-or-throw.util.ts
 msgid "Cannot activate non-draft or non-last-published version"
 msgstr "Kan ikke aktivere ikke-kladd eller ikke-sist-publisert versjon"
 
@@ -3715,14 +3720,10 @@ msgid "Choose records or Me"
 msgstr "Velg poster eller Meg"
 
 #. js-lingui-id: 5S0frv
-#: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-app-event-trigger-account-issues.util.ts
+#: src/modules/workflow/workflow-tools/utils/__tests__/build-workflow-validation-report.util.spec.ts
 msgid "Choose the account whose events start the workflow"
 msgstr "Velg kontoen hvis hendelser starter arbeidsflyten"
-
-#. js-lingui-id: Jofmpw
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Choose the app event that starts the workflow"
-msgstr "Velg apphendelsen som starter arbeidsflyten"
 
 #. js-lingui-id: 8+4T+u
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -7060,23 +7061,35 @@ msgstr "Instruksjoner for oppfølging"
 msgid "Forbidden updated properties for relation field metadata"
 msgstr "Forbudte oppdaterte egenskaper for relasjonsfeltmetadata"
 
-#. js-lingui-id: kuN9I4
-#: src/modules/workflow/workflow-trigger/utils/assert-form-step-is-valid.util.ts
-msgid "Form action fields must have a defined label and type"
-msgstr "Skjema handling felt må ha en definert etikett og type"
+#. js-lingui-id: oCIRvu
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
+msgid "Form step \"{stepLabel}\" fields must have a defined label, but \"{name}\" has none"
+msgstr "Feltene i skjematrinnet \"{stepLabel}\" må ha en definert etikett, men \"{name}\" har ingen"
 
-#. js-lingui-id: QK3OvQ
-#: src/modules/workflow/workflow-trigger/utils/assert-form-step-is-valid.util.ts
-msgid "Form action fields must have unique names"
-msgstr "Skjema handling felt må ha unike navn"
+#. js-lingui-id: gAEJmc
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
+msgid "Form step \"{stepLabel}\" fields must have unique names, but several are named \"{name}\""
+msgstr "Feltene i skjematrinnet \"{stepLabel}\" må ha unike navn, men flere heter \"{name}\""
 
-#. js-lingui-id: KYP1t5
-#: src/modules/workflow/workflow-trigger/utils/assert-form-step-is-valid.util.ts
-msgid "Form action must have at least one field"
-msgstr "Skjema handling må ha minst ett felt"
+#. js-lingui-id: zjibvB
+#: src/modules/workflow/workflow-builder/workflow-validation/exceptions/__tests__/workflow-version-validation.exception.spec.ts
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
+msgid "Form step \"{stepLabel}\" must have at least one field"
+msgstr "Skjematrinnet \"{stepLabel}\" må ha minst ett felt"
+
+#. js-lingui-id: h7AbYc
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
+msgid "Form step \"{stepLabel}\" record fields must have an object, but \"{name}\" has none"
+msgstr "Posttrinnet \"{stepLabel}\"s postfelt må ha et objekt, men \"{name}\" har ingen"
+
+#. js-lingui-id: 5DQlJv
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
+msgid "Form step \"{stepLabel}\" record fields must use an existing object, but \"{name}\" uses \"{objectName}\""
+msgstr "Posttrinnet \"{stepLabel}\"s postfelt må bruke et eksisterende objekt, men \"{name}\" bruker \"{objectName}\""
 
 #. js-lingui-id: CjVkbV
 #: src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-web-push-notification.util.ts
+#: src/engine/metadata-modules/ai/ai-history/services/inbox-thread-record-identifier.service.ts
 msgid "Former member"
 msgstr "Tidligere medlem"
 
@@ -7878,6 +7891,11 @@ msgstr "Ugyldig avataransikt"
 msgid "Invalid avatar shape"
 msgstr "Ugyldig avatarform"
 
+#. js-lingui-id: vENBws
+#: src/engine/core-modules/billing/billing.exception.ts
+msgid "Invalid billing product metadata."
+msgstr "Ugyldige metadata for faktureringsprodukt."
+
 #. js-lingui-id: mIrUSZ
 #: src/engine/core-modules/imap-smtp-caldav-connection/services/imap-smtp-caldav-connection.service.ts
 msgid "Invalid CALDAV credentials. Please check your username and password."
@@ -8014,11 +8032,6 @@ msgstr "Ugyldig kredittbeløp."
 #: src/engine/metadata-modules/object-metadata/object-metadata.exception.ts
 msgid "Invalid data format."
 msgstr "Ugyldig dataformat."
-
-#. js-lingui-id: 4EtFrA
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid day value. Should be integer greater than 1"
-msgstr "Ugyldig dagsverdi. Bør være et heltall større enn 1"
 
 #. js-lingui-id: i++4Wk
 #: src/engine/api/rest/input-request-parsers/rest-input-request-parser.exception.ts
@@ -8225,17 +8238,6 @@ msgstr "Ugyldig kilde for frontkomponent."
 msgid "Invalid group by parameter."
 msgstr "Ugyldig group-by-parameter."
 
-#. js-lingui-id: MBpeQ6
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid hour value. Should be integer between 0 and 23"
-msgstr "Ugyldig timeverdi. Bør være et heltall mellom 0 og 23"
-
-#. js-lingui-id: 9xsjn9
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid hour value. Should be integer greater than 1"
-msgstr "Ugyldig timeverdi. Bør være et heltall større enn 1"
-
 #. js-lingui-id: 6WLJFQ
 #: src/engine/core-modules/sso/sso.exception.ts
 msgid "Invalid identity provider type."
@@ -8318,20 +8320,9 @@ msgstr "Ugyldig inndata for meldingsmappe."
 msgid "Invalid messaging provider input."
 msgstr "Ugyldig inndata for meldingsleverandør."
 
-#. js-lingui-id: iBBCnf
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid minute value. Should be integer between 0 and 59"
-msgstr "Ugyldig minuttverdi. Bør være et heltall mellom 0 og 59"
-
-#. js-lingui-id: hYcFSd
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid minute value. Should be integer greater than 1"
-msgstr "Ugyldig minuttverdi. Bør være et heltall større enn 1"
-
 #. js-lingui-id: dxo2BJ
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-relation-flat-field-metadata.util.ts
+#: src/engine/metadata-modules/metadata-side-effect/handlers/field-metadata/services/field-morph-relation-head-on-create-side-effect-handler.service.ts
 msgid "Invalid morph relation field"
 msgstr "Ugyldig morf-relasjonsfelt"
 
@@ -8359,6 +8350,11 @@ msgstr "Ugyldig newFieldDefaultVisibility for felt-widget \"{widgetTitle}\". For
 #: src/engine/metadata-modules/object-metadata/object-metadata.exception.ts
 msgid "Invalid object input."
 msgstr "Ugyldig objektinndata."
+
+#. js-lingui-id: /uGJp3
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-on-delete.util.ts
+msgid "Invalid on delete action"
+msgstr "Ugyldig handling ved sletting"
 
 #. js-lingui-id: iZZwJc
 #: src/engine/core-modules/record-export/services/record-export.workspace-service.ts
@@ -8523,11 +8519,6 @@ msgstr "Ugyldige data for tillatelsesregel på radnivå."
 msgid "Invalid seed project configuration."
 msgstr "Ugyldig seed-prosjektkonfigurasjon."
 
-#. js-lingui-id: ApP70c
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid setting type provided in cron trigger"
-msgstr "Ugyldig innstillingstype oppgitt i cron-utløser"
-
 #. js-lingui-id: TwpiII
 #: src/engine/metadata-modules/settings-menu-item/settings-menu-item.exception.ts
 msgid "Invalid settings menu item input."
@@ -8573,11 +8564,6 @@ msgstr "Ugyldig mål-URL. Vennligst oppgi en gyldig HTTP- eller HTTPS-URL."
 #: src/engine/metadata-modules/timeline-activity-type/timeline-activity-type.exception.ts
 msgid "Invalid timeline activity type input."
 msgstr "Ugyldig inndata for tidslinjeaktivitetstype."
-
-#. js-lingui-id: sHcAMD
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid trigger type for enabling workflow trigger"
-msgstr "Ugyldig utløsningstype for aktivering av arbeidsflytutløser"
 
 #. js-lingui-id: spfaiG
 #: src/engine/core-modules/two-factor-authentication/two-factor-authentication.exception.ts
@@ -9491,6 +9477,12 @@ msgstr "Logikkfunksjon med samme universelle identifikator eksisterer allerede"
 msgid "Look at the data I imported and suggest the objects, fields and views I need to run my business. Ask me what I want to track before creating anything."
 msgstr "Se på dataene jeg importerte, og foreslå objektene, feltene og visningene jeg trenger for å drive virksomheten min. Spør meg hva jeg vil spore før du oppretter noe."
 
+#. js-lingui-id: zCtQ8s
+#: src/engine/metadata-modules/timeline-activity-type/constants/standard-timeline-activity-type-definitions.constant.ts
+msgctxt "timelineActivityType.label"
+msgid "made or received a call"
+msgstr "foretok eller mottok en samtale"
+
 #. js-lingui-id: AgKpIa
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Mailbox connected"
@@ -10256,11 +10248,6 @@ msgstr "Kjøring av migrering mislyktes."
 msgid "Min"
 msgstr "Min"
 
-#. js-lingui-id: G6wJK8
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Minute value cannot exceed 60. For intervals greater than 60 minutes, use the \"Hours\" trigger type or a custom cron expression"
-msgstr "Minuttverdien kan ikke overstige 60. For intervaller over 60 minutter, bruk utløsertypen \"Timer\" eller et egendefinert cron-uttrykk."
-
 #. js-lingui-id: lCnasH
 #: src/engine/workspace-cache/exceptions/workspace-cache.exception.ts
 msgid "Missing decorator configuration."
@@ -10516,6 +10503,7 @@ msgstr "Nye sikkerhetskopikoder ble generert for kontoen din"
 
 #. js-lingui-id: hIQkLb
 #: src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-web-push-notification.util.ts
+#: src/engine/metadata-modules/ai/ai-history/services/inbox-thread-record-identifier.service.ts
 msgid "New chat"
 msgstr "Ny chat"
 
@@ -10573,10 +10561,10 @@ msgstr "Ingen klassifiseringsmodell er konfigurert."
 msgid "No connected account found for id \"{connectedAccountId}\""
 msgstr "Ingen tilkoblet konto funnet for id \"{connectedAccountId}\""
 
-#. js-lingui-id: hQQZse
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "No event name provided in database event trigger"
-msgstr "Ingen hendelsesnavn oppgitt i databasehendelsesutløsning"
+#. js-lingui-id: clzF4d
+#: src/modules/calendar/calendar-event-creation-manager/services/calendar-event-composer.service.ts
+msgid "No Google, Microsoft or CalDAV account with calendar sync is available to you in this workspace"
+msgstr "Ingen Google-, Microsoft- eller CalDAV-konto med kalendersynkronisering er tilgjengelig for deg i dette arbeidsområdet"
 
 #. js-lingui-id: oRDTVp
 #: src/modules/calendar/calendar-event-creation-manager/services/calendar-event-composer.service.ts
@@ -10587,11 +10575,6 @@ msgstr "Ingen Google-, Microsoft- eller CalDAV-konto med kalendersynkronisering 
 #: src/engine/core-modules/search/exceptions/search.exception.ts
 msgid "No identifier to search by was found."
 msgstr "Ingen identifikator å søke etter ble funnet."
-
-#. js-lingui-id: 9bu19u
-#: src/modules/workflow/workflow-trigger/utils/assert-form-step-is-valid.util.ts
-msgid "No input provided in form step"
-msgstr "Ingen inndata oppgitt i skjematrinnet"
 
 #. js-lingui-id: jNd9S2
 #: src/engine/core-modules/tool/tools/email-tool/exceptions/email-tool.exception.ts
@@ -10616,9 +10599,9 @@ msgid "No outbound domain configured for {handleDomain}. Verify it under Outboun
 msgstr "Ingen utgående domene er konfigurert for {handleDomain}. Bekreft det under Utgående domener for å sende fra {0}."
 
 #. js-lingui-id: MWAUHo
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-cron-trigger-schedule-issues.util.ts
 msgid "No pattern provided in CUSTOM cron trigger"
-msgstr "Ingen mønster oppgitt i CUSTOM cron-utløsing"
+msgstr "Ingen mønster angitt i CUSTOM-cron-utløser"
 
 #. js-lingui-id: 2iURlq
 #: src/engine/metadata-modules/object-permission/field-permission/field-permission.service.ts
@@ -10659,26 +10642,6 @@ msgstr "Ingen rolle funnet for denne brukeren i arbeidsområdet."
 #: src/engine/twenty-orm/exceptions/twenty-orm.exception.ts
 msgid "No role found for user."
 msgstr "Fant ingen rolle for brukeren."
-
-#. js-lingui-id: pOu4u/
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "No schedule provided in cron trigger"
-msgstr "Ingen tidsplan oppgitt i cron-utløsing"
-
-#. js-lingui-id: cLUBlS
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "No setting type provided in cron trigger"
-msgstr "Ingen innstillingstype oppgitt i cron-utløsing"
-
-#. js-lingui-id: QwbSxD
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "No steps provided in workflow version"
-msgstr "Ingen steg oppgitt i arbeidsflytversjon"
-
-#. js-lingui-id: 6dP8sB
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "No trigger type provided"
-msgstr "Ingen utløsningstype oppgitt"
 
 #. js-lingui-id: /BipSk
 #: src/engine/permissions/utils/permission-graphql-api-exception-handler.util.ts
@@ -13148,6 +13111,11 @@ msgstr "Grensen for relasjonsomfanget må være et heltall mellom 1 og {QUERY_MA
 msgid "Relation scope sort has an invalid direction"
 msgstr "Sorteringen i relasjonsomfanget har en ugyldig retning"
 
+#. js-lingui-id: PwYm9H
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-settings-update.util.ts
+msgid "Relation settings must include the relation type"
+msgstr "Relasjonsinnstillinger må inkludere relasjonstypen"
+
 #. js-lingui-id: naAbIC
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-relation-flat-field-metadata.util.ts
 msgid "Relation type cannot be changed"
@@ -15587,6 +15555,11 @@ msgstr "Plassen for utviklingsinstansen for denne organisasjonsnøkkelen er alle
 msgid "The domain does not match your email domain."
 msgstr "Domenet samsvarer ikke med e-postdomenet ditt."
 
+#. js-lingui-id: NpS448
+#: src/engine/core-modules/application/application-package/utils/assert-tarball-integrity-or-throw.util.ts
+msgid "The downloaded application package does not match its published checksum, so it was not installed."
+msgstr "Den nedlastede applikasjonspakken samsvarer ikke med den publiserte kontrollsummen, så den ble ikke installert."
+
 #. js-lingui-id: usKG5/
 #: src/engine/core-modules/tool/tools/email-tool/exceptions/email-tool.exception.ts
 msgid "The email content is invalid."
@@ -16473,6 +16446,11 @@ msgstr "Denne applikasjonen er ikke installert i dette arbeidsområdet. Be en ad
 msgid "This application variable scope is not supported."
 msgstr "Dette omfanget for applikasjonsvariabel støttes ikke."
 
+#. js-lingui-id: HhxejA
+#: src/engine/core-modules/application/application-registration-version/utils/resolve-expected-tarball-integrity-or-throw.util.ts
+msgid "This application version was changed on its registry after it was first seen, so it was not installed."
+msgstr "Denne applikasjonsversjonen ble endret i registeret etter at den først ble oppdaget, så den ble ikke installert."
+
 #. js-lingui-id: akCeIt
 #: src/engine/core-modules/billing/billing.exception.ts
 msgid "This billing arrangement has invalid settings."
@@ -16539,11 +16517,6 @@ msgstr "Listen for denne kampanjen ligger i papirkurven. Gjenopprett den eller v
 msgid "This change would bill more members than the hard seat cap allows."
 msgstr "Denne endringen ville fakturere flere medlemmer enn den harde grensen for antall plasser tillater."
 
-#. js-lingui-id: ++V0t/
-#: src/engine/core-modules/workflow/services/core-workflow-version-write.service.ts
-msgid "This change would corrupt the workflow, it was not saved"
-msgstr "Denne endringen ville ødelagt arbeidsflyten, og den ble ikke lagret"
-
 #. js-lingui-id: ThXjDv
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
@@ -16569,6 +16542,11 @@ msgstr "Denne chatten har ingen eier, så den må forbli i en kanal."
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "This chat is not in a channel."
 msgstr "Denne chatten er ikke i en kanal."
+
+#. js-lingui-id: BG+jMe
+#: src/engine/core-modules/application/application-registration/application-registration.exception.ts
+msgid "This claim must finish in a browser signed in as the user who started it. Please start it again."
+msgstr "Dette kravet må fullføres i en nettleser der brukeren som startet det, er logget på. Start det på nytt."
 
 #. js-lingui-id: TjTe43
 #: src/engine/metadata-modules/logic-function/services/logic-function-from-source.service.ts
@@ -17933,11 +17911,6 @@ msgctxt "fieldMetadata.label"
 msgid "Type"
 msgstr "Type"
 
-#. js-lingui-id: Qx95XY
-#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-metadata.util.ts
-msgid "Udpated field is not a morph relation or a relation"
-msgstr "Det oppdaterte feltet er verken en morph-relasjon eller en relasjon"
-
 #. js-lingui-id: y1AZAF
 #: src/database/commands/agent-history/agent-history-migration-state.exception.ts
 #: src/engine/metadata-modules/ai/ai-history/exceptions/agent-history-storage.exception.ts
@@ -18254,6 +18227,11 @@ msgstr "Oppdatert"
 msgctxt "fieldMetadata.label"
 msgid "Updated by"
 msgstr "Oppdatert av"
+
+#. js-lingui-id: P2pWsr
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-metadata.util.ts
+msgid "Updated field is not a morph relation or a relation"
+msgstr "Det oppdaterte feltet er verken en morph-relasjon eller en relasjon"
 
 #. js-lingui-id: r5C2wB
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-metadata-validator.service.ts
@@ -19041,10 +19019,15 @@ msgctxt "fieldMetadata.label"
 msgid "Voicemail"
 msgstr "Telefonsvarer"
 
-#. js-lingui-id: 4KUXUa
-#: src/modules/workflow/workflow-trigger/utils/assert-wait-for-event-step-is-valid.util.ts
-msgid "Wait for event step must have a valid event"
-msgstr "Trinnet Vent på hendelse må ha en gyldig hendelse"
+#. js-lingui-id: ic7qg5
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-wait-for-event-name-issues.util.ts
+msgid "Wait for event step \"{stepLabel}\" must have a valid event"
+msgstr "Trinnet \"{stepLabel}\" for venting på hendelse må ha en gyldig hendelse"
+
+#. js-lingui-id: elCFpG
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-wait-for-event-name-issues.util.ts
+msgid "Wait for event step \"{stepLabel}\" must use an existing object, but \"{objectName}\" does not exist"
+msgstr "Vent på hendelse-trinnet \"{stepLabel}\" må bruke et eksisterende objekt, men \"{objectName}\" finnes ikke"
 
 #. js-lingui-id: vuzFx0
 #: src/engine/metadata-modules/timeline-activity-type/constants/standard-timeline-activity-type-definitions.constant.ts
@@ -19637,11 +19620,6 @@ msgstr "Arbeidsflytversjonen finnes allerede"
 #: src/engine/core-modules/workflow/services/core-workflow-version-write.service.ts
 msgid "Workflow version changed, please reload and retry"
 msgstr "Arbeidsflytversjonen er endret. Last inn på nytt og prøv igjen."
-
-#. js-lingui-id: k4DPlQ
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Workflow version does not contain trigger"
-msgstr "Arbeidsflytversjonen inneholder ikke utløsing"
 
 #. js-lingui-id: my+JB0
 #: src/engine/core-modules/workflow/services/core-workflow-version-write.service.ts

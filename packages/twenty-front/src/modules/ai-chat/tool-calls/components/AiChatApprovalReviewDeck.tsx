@@ -11,6 +11,7 @@ import { AiChatApprovalOutcome } from '@/ai-chat/tool-calls/components/AiChatApp
 import { AiChatApprovalPagerChip } from '@/ai-chat/tool-calls/components/AiChatApprovalPagerChip';
 import { AiChatApprovalStack } from '@/ai-chat/tool-calls/components/AiChatApprovalStack';
 import { type AiChatApprovalReviewCard } from '@/ai-chat/tool-calls/types/AiChatApprovalReviewCard';
+import { getAiChatApprovalBackCardCount } from '@/ai-chat/tool-calls/utils/getAiChatApprovalBackCardCount';
 import { TooltipDelay } from '@/ui/layout/tooltip/constants/TooltipDelay';
 
 const StyledDeck = styled.div`
@@ -115,7 +116,7 @@ export const AiChatApprovalReviewDeck = ({
   return (
     <StyledDeck aria-label={t`Approval review`} role="region">
       <AiChatApprovalStack
-        cardCount={cards.length}
+        backCardCount={getAiChatApprovalBackCardCount({ activeIndex, cards })}
         isHeightLimited={isHeightLimited}
       >
         <ApprovalCard

@@ -64,7 +64,7 @@ const StyledDefaultContainer = styled.div`
   white-space: nowrap;
 `;
 
-const StyledSelectReadonlyValueContianer = styled.div`
+const StyledSelectReadonlyValueContainer = styled.div`
   padding-left: ${themeCssVariables.spacing[2]};
 `;
 
@@ -143,9 +143,9 @@ export const generateColumns = (
         switch (column.fieldType.type) {
           case 'select': {
             component = (
-              <StyledSelectReadonlyValueContianer>
+              <StyledSelectReadonlyValueContainer>
                 {row[columnKey]}
-              </StyledSelectReadonlyValueContianer>
+              </StyledSelectReadonlyValueContainer>
             );
             break;
           }

@@ -1,0 +1,160 @@
+---
+title: Filtro a chip
+description: Mostra un filtro come una riga di segmenti modificabili per la relativa proprietà, condizione e valore.
+---
+
+import { PageBanner } from "/snippets/page-banner.mdx"
+
+import { StoryEmbed } from '/snippets/ui/StoryEmbed.mdx';
+import FilterChipReference from '/snippets/ui/generated/components/input/filter-chip.mdx';
+
+## Panoramica {#overview}
+
+`FilterChip` visualizza un filtro come segmenti uniti: cosa viene filtrato, come e con quale valore. Ogni segmento è un controllo a sé stante, quindi una persona può modificare una parte senza ricreare il filtro.
+
+<StoryEmbed storyId="ui-components-input-filterchip--display" title="Chip filtro" height={100} />
+
+Il chip riguarda solo la presentazione. L'applicazione gestisce lo stato del filtro, applica il filtro ai dati e decide cosa apre ogni segmento.
+
+## Anatomia {#anatomy}
+
+| Parte       | Ruolo                                                                              |
+| ----------- | ---------------------------------------------------------------------------------- |
+| `Root`      | Raggruppa i segmenti e imposta il colore. Assegnagli un nome con `aria-label`.     |
+| `Proprietà` | La proprietà filtrata, con un `startIcon` facoltativo.                             |
+| `Operatore` | La condizione, ad esempio "è" o "contiene".                                        |
+| `Valore`    | Un valore scelto da un menu o un selettore. Accetta testo o contenuti come un Tag. |
+| `Input`     | Un valore digitato sul posto. Usalo al posto di `Value`.                           |
+| `Azione`    | Un pulsante icona finale, solitamente per rimuovere o reimpostare il filtro.       |
+
+Ogni parte tranne `Root` è facoltativa. Posiziona le parti direttamente all'interno di `Root`, nell'ordine di lettura.
+
+## Utilizzo {#usage}
+
+```tsx
+import { FilterChip } from 'twenty-ui/components/input';
+import { IconCurrencyDollar, IconX } from 'twenty-ui/icon';
+
+export const RevenueFilter = ({ onRemove }: { onRemove: () => void }) => (
+  <FilterChip.Root aria-label="Revenue filter">
+    <FilterChip.Property startIcon={<IconCurrencyDollar />}>
+      Revenue
+    </FilterChip.Property>
+    <FilterChip.Operator>≥</FilterChip.Operator>
+    <FilterChip.Value>$1,000,000</FilterChip.Value>
+    <FilterChip.Action aria-label="Remove filter" onClick={onRemove}>
+      <IconX />
+    </FilterChip.Action>
+  </FilterChip.Root>
+);
+```
+
+## Valori digitati {#typed-values}
+
+Usa `FilterChip.Input` per testo e numeri. È un input di testo controllato che si adatta al proprio contenuto. Facendo clic su di esso viene selezionato l'intero valore e Invio o Esc escono dal campo. Esc non ripristina il valore precedente.
+
+```tsx
+import { useState } from 'react';
+import { FilterChip } from 'twenty-ui/components/input';
+import { IconUser } from 'twenty-ui/icon';
+
+export const NameFilter = () => {
+  const [value, setValue] = useState('');
+
+  return (
+    <FilterChip.Root aria-label="Name filter">
+      <FilterChip.Property startIcon={<IconUser />}>Name</FilterChip.Property>
+      <FilterChip.Operator>contains</FilterChip.Operator>
+      <FilterChip.Input
+        aria-label="Name value"
+        placeholder="Value"
+        value={value}
+        onValueChange={setValue}
+      />
+    </FilterChip.Root>
+  );
+};
+```
+
+<StoryEmbed storyId="ui-components-input-filterchip--inline-value" title="Chip filtro con valore digitato" height={100} />
+
+Imposta `aria-invalid` per contrassegnare un valore che non può essere applicato.
+
+## Menu {#menus}
+
+Passa un segmento a `Dropdown.Trigger` per aprire un menu da esso. [Dropdown](/it/ui/components/navigation/dropdown) gestisce quindi l'apertura, lo stato attivo e la navigazione tramite tastiera.
+
+```tsx
+import { useState } from 'react';
+import { FilterChip } from 'twenty-ui/components/input';
+import { Dropdown } from 'twenty-ui/components/navigation';
+
+const CONDITIONS = [
+  { value: 'contains', label: 'contains' },
+  { value: 'isEmpty', label: 'is empty' },
+];
+
+export const DomainFilter = () => {
+  const [condition, setCondition] = useState('contains');
+
+  return (
+    <FilterChip.Root aria-label="Domain filter">
+      <FilterChip.Property>Domain</FilterChip.Property>
+      <Dropdown.Root type="picker">
+        <Dropdown.Trigger
+          render={
+            <FilterChip.Operator>
+              {CONDITIONS.find(({ value }) => value === condition)?.label}
+            </FilterChip.Operator>
+          }
+        />
+        <Dropdown.Content aria-label="Domain conditions" width={200}>
+          <Dropdown.Section>
+            <Dropdown.SelectionGroup
+              aria-label="Conditions"
+              value={condition}
+              onValueChange={(value) => setCondition(value ?? condition)}
+            >
+              {CONDITIONS.map(({ value, label }) => (
+                <Dropdown.OptionItem key={value} value={value}>
+                  {label}
+                </Dropdown.OptionItem>
+              ))}
+            </Dropdown.SelectionGroup>
+          </Dropdown.Section>
+        </Dropdown.Content>
+      </Dropdown.Root>
+    </FilterChip.Root>
+  );
+};
+```
+
+<StoryEmbed storyId="ui-components-input-filterchip--operator-menu" title="Chip filtro con menu delle condizioni" height={240} />
+
+Ometti il valore quando la condizione non ne richiede uno, ad esempio "è vuoto".
+
+## Segmenti fissi {#fixed-segments}
+
+Imposta `disabled` su un segmento che non può essere modificato. Mantiene il contrasto completo affinché il filtro resti leggibile e non reagisce più al passaggio del mouse o alla pressione.
+
+<StoryEmbed storyId="ui-components-input-filterchip--fixed-segments" title="Chip filtro con segmenti fissi" height={100} />
+
+## Colore {#color}
+
+Usa `color="danger"` per un filtro che richiede attenzione, ad esempio uno che mostra record eliminati. Gli altri filtri mantengono l'impostazione predefinita neutra.
+
+<StoryEmbed storyId="ui-components-input-filterchip--danger" title="Chip filtro di pericolo" height={100} />
+
+## Layout
+
+Il chip è alto 24 px. Le etichette più lunghe di 200 px vengono troncate. I chip non si restringono, quindi consenti a una loro riga di andare a capo o di scorrere.
+
+## Accessibilità {#accessibility}
+
+`Root` esegue il rendering di un gruppo. Assegnagli un nome che identifichi il filtro, ad esempio "Filtro delle entrate", perché spesso più chip sono affiancati. I segmenti e le azioni sono pulsanti nativi nell'ordine di tabulazione. Assegna a `FilterChip.Input` e a ogni `FilterChip.Action` il proprio nome accessibile.
+
+## Props
+
+<FilterChipReference />
+
+<PageBanner illustration="page-cover-filter-chip" />

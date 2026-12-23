@@ -1,37 +1,35 @@
 import { Injectable } from '@nestjs/common';
 
+import { isDefined } from 'twenty-shared/utils';
 import {
-  MALFORMED_WORKFLOW_VALIDATION_ISSUE_CODES,
-  NON_ACTIVABLE_WORKFLOW_VALIDATION_ISSUE_CODES,
-  validateWorkflowStructure,
-  WorkflowActionType,
+  isWorkflowValidationIssueBlockingActivation,
+  isWorkflowValidationIssueBlockingSave,
   type WorkflowValidationIssue,
 } from 'twenty-shared/workflow';
-import { isDefined } from 'twenty-shared/utils';
 
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { WorkflowMetadataReadService } from 'src/modules/workflow/common/workspace-services/workflow-metadata-read.workspace-service';
-import { OBJECT_TARGETING_ACTION_TYPES } from 'src/modules/workflow/workflow-builder/workflow-validation/constants/object-targeting-action-types.constant';
 import {
   WorkflowVersionValidationException,
   WorkflowVersionValidationExceptionCode,
 } from 'src/modules/workflow/workflow-builder/workflow-validation/exceptions/workflow-version-validation.exception';
-import { getCodeStepCompilationIssues } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/get-code-step-compilation-issues.util';
-import { getWorkflowRecordStepMetadataIssues } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/get-workflow-record-step-metadata-issues.util';
-import { validateWorkflowAiAgentStep } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/validate-workflow-ai-agent-step.util';
-import { validateWorkflowClassifyStep } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/validate-workflow-classify-step.util';
-import { validateWorkflowConversationStep } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/validate-workflow-conversation-step.util';
+import { isVariableReturnedByRun } from 'src/modules/workflow/workflow-builder/workflow-schema/utils/variable-returned-by-run/is-variable-returned-by-run.util';
+import { WorkflowSchemaWorkspaceService } from 'src/modules/workflow/workflow-builder/workflow-schema/workflow-schema.workspace-service';
+import { type WorkflowValidationApplicationContext } from 'src/modules/workflow/workflow-builder/workflow-validation/types/workflow-validation-context.type';
+import { validateWorkflowContent } from 'src/modules/workflow/workflow-builder/workflow-validation/utils/validate-workflow-content.util';
 import { CodeStepRunnerService } from 'src/modules/workflow/workflow-executor/workflow-actions/code/services/code-step-runner.service';
-import { isWorkflowCodeAction } from 'src/modules/workflow/workflow-executor/workflow-actions/code/guards/is-workflow-code-action.guard';
-import {
-  type WorkflowAction,
-  type WorkflowCodeAction,
-} from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
+import { type WorkflowAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
 import { type WorkflowTrigger } from 'src/modules/workflow/workflow-trigger/types/workflow-trigger.type';
 
-const isBlockingActivation = (issue: WorkflowValidationIssue): boolean =>
-  MALFORMED_WORKFLOW_VALIDATION_ISSUE_CODES.has(issue.code) ||
-  NON_ACTIVABLE_WORKFLOW_VALIDATION_ISSUE_CODES.has(issue.code);
+type WorkflowVersionContentArgs = {
+  workspaceId: string;
+  trigger: WorkflowTrigger | null | undefined;
+  steps: WorkflowAction[] | null | undefined;
+};
+
+type WorkflowVersionValidationArgs = WorkflowVersionContentArgs & {
+  applicationId: string;
+};
 
 @Injectable()
 export class WorkflowVersionValidationWorkspaceService {
@@ -39,29 +37,19 @@ export class WorkflowVersionValidationWorkspaceService {
     private readonly workflowMetadataReadService: WorkflowMetadataReadService,
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly codeStepRunnerService: CodeStepRunnerService,
+    private readonly workflowSchemaService: WorkflowSchemaWorkspaceService,
   ) {}
 
   // Legacy versions written before the write-time gate can still hold malformed content, so both malformed and
   // non-activable issues are refused
-  async assertWorkflowVersionIsActivableOrThrow({
-    workspaceId,
-    applicationId,
-    trigger,
-    steps,
-  }: {
-    workspaceId: string;
-    applicationId: string;
-    trigger: WorkflowTrigger | null | undefined;
-    steps: WorkflowAction[] | null | undefined;
-  }): Promise<void> {
-    const issues = await this.collectIssues({
-      workspaceId,
-      applicationId,
-      trigger: trigger ?? null,
-      steps: steps ?? [],
-    });
+  async assertWorkflowVersionIsActivableOrThrow(
+    args: WorkflowVersionValidationArgs,
+  ): Promise<void> {
+    const issues = await this.getContentIssues(args);
 
-    const blockingIssues = issues.filter(isBlockingActivation);
+    const blockingIssues = issues.filter(
+      isWorkflowValidationIssueBlockingActivation,
+    );
 
     if (blockingIssues.length === 0) {
       return;
@@ -73,123 +61,110 @@ export class WorkflowVersionValidationWorkspaceService {
     );
   }
 
-  private async collectIssues({
+  async assertWorkflowVersionIsNotMalformedOrThrow({
+    workspaceId,
+    trigger,
+    steps,
+  }: WorkflowVersionContentArgs): Promise<void> {
+    const issues = await validateWorkflowContent({
+      trigger,
+      steps: steps ?? [],
+      context: {
+        ...(await this.workflowMetadataReadService.getFlatEntityMaps(
+          workspaceId,
+        )),
+        application: null,
+      },
+    });
+
+    const blockingIssues = issues.filter(isWorkflowValidationIssueBlockingSave);
+
+    if (blockingIssues.length === 0) {
+      return;
+    }
+
+    throw new WorkflowVersionValidationException(
+      WorkflowVersionValidationExceptionCode.MALFORMED_WORKFLOW_VERSION,
+      blockingIssues,
+    );
+  }
+
+  async validate({
     workspaceId,
     applicationId,
     trigger,
     steps,
-  }: {
-    workspaceId: string;
-    applicationId: string;
-    trigger: WorkflowTrigger | null;
-    steps: WorkflowAction[];
-  }): Promise<WorkflowValidationIssue[]> {
-    const structureResult = validateWorkflowStructure({ trigger, steps });
+  }: WorkflowVersionValidationArgs): Promise<WorkflowValidationIssue[]> {
+    const [metadata, contentWithOutputSchemas] = await Promise.all([
+      this.workflowMetadataReadService.getFlatEntityMaps(workspaceId),
+      this.workflowSchemaService.fillNonPersistedOutputSchemas({
+        trigger,
+        steps: steps ?? [],
+        workspaceId,
+      }),
+    ]);
 
-    const stepTypeIssues = steps.flatMap((step) => {
-      if (step.type === WorkflowActionType.AI_AGENT) {
-        return [
-          ...validateWorkflowAiAgentStep({ step }),
-          ...validateWorkflowConversationStep(step),
-        ];
-      }
-
-      if (step.type === WorkflowActionType.SEND_CHAT_MESSAGE) {
-        return validateWorkflowConversationStep(step);
-      }
-
-      if (step.type === WorkflowActionType.CLASSIFY) {
-        return validateWorkflowClassifyStep(step);
-      }
-
-      return [];
-    });
-
-    const codeStepIssues = await this.getCodeStepIssues({
+    const issues = await this.getContentIssues({
       workspaceId,
       applicationId,
-      codeSteps: steps.filter(isWorkflowCodeAction),
+      ...contentWithOutputSchemas,
     });
 
-    const metadataIssues = await this.validateWorkspaceMetadata({
-      workspaceId,
-      steps,
-    });
-
-    return [
-      ...structureResult.errors,
-      ...structureResult.warnings,
-      ...stepTypeIssues,
-      ...codeStepIssues,
-      ...metadataIssues,
-    ];
+    return issues.filter(
+      ({ code, path }) =>
+        code !== 'VARIABLE_PATH_NOT_FOUND' ||
+        !isDefined(path) ||
+        !isVariableReturnedByRun({
+          variable: path,
+          ...contentWithOutputSchemas,
+          ...metadata,
+        }),
+    );
   }
 
-  // Builds through the run's cache, so a version that passes is already built for its first run
-  private async getCodeStepIssues({
+  private async getContentIssues({
     workspaceId,
     applicationId,
-    codeSteps,
+    trigger,
+    steps,
+  }: WorkflowVersionValidationArgs): Promise<WorkflowValidationIssue[]> {
+    const [metadata, application] = await Promise.all([
+      this.workflowMetadataReadService.getFlatEntityMaps(workspaceId),
+      this.getApplicationContext({ workspaceId, applicationId }),
+    ]);
+
+    return validateWorkflowContent({
+      trigger,
+      steps: steps ?? [],
+      context: { ...metadata, application },
+    });
+  }
+
+  private async getApplicationContext({
+    workspaceId,
+    applicationId,
   }: {
     workspaceId: string;
     applicationId: string;
-    codeSteps: WorkflowCodeAction[];
-  }): Promise<WorkflowValidationIssue[]> {
-    if (codeSteps.length === 0) {
-      return [];
-    }
-
-    const { flatApplicationMaps } =
+  }): Promise<WorkflowValidationApplicationContext> {
+    const { flatApplicationMaps, flatEventMetadataMaps } =
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
         'flatApplicationMaps',
+        'flatEventMetadataMaps',
       ]);
 
     const flatApplication = flatApplicationMaps.byId[applicationId];
 
-    // builds are stored per application, so there is nothing to build against without one
-    if (!isDefined(flatApplication)) {
-      return [];
-    }
-
-    const issues = await Promise.all(
-      codeSteps.map((step) =>
-        getCodeStepCompilationIssues({
-          step,
-          build: (code) =>
-            this.codeStepRunnerService.getOrBuild({ flatApplication, code }),
-        }),
-      ),
-    );
-
-    return issues.flat();
-  }
-
-  private async validateWorkspaceMetadata({
-    workspaceId,
-    steps,
-  }: {
-    workspaceId: string;
-    steps: WorkflowAction[];
-  }): Promise<WorkflowValidationIssue[]> {
-    const hasRecordStep = steps.some((step) =>
-      OBJECT_TARGETING_ACTION_TYPES.has(step.type),
-    );
-
-    if (!hasRecordStep) {
-      return [];
-    }
-
-    const {
-      objectIdByNameSingular,
-      flatObjectMetadataMaps,
-      flatFieldMetadataMaps,
-    } = await this.workflowMetadataReadService.getFlatEntityMaps(workspaceId);
-
-    return getWorkflowRecordStepMetadataIssues({
-      steps,
-      flatObjectMetadataMaps,
-      flatFieldMetadataMaps,
-      objectIdByNameSingular,
-    });
+    return {
+      applicationId,
+      flatEventMetadataMaps,
+      // Builds through the run's cache, so a version that passes is already built for its first run
+      ...(isDefined(flatApplication)
+        ? {
+            buildCode: (code: string) =>
+              this.codeStepRunnerService.getOrBuild({ flatApplication, code }),
+          }
+        : {}),
+    };
   }
 }

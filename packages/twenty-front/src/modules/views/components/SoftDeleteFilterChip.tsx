@@ -2,8 +2,9 @@ import { useRemoveRecordFilter } from '@/object-record/record-filter/hooks/useRe
 import { type RecordFilter } from '@/object-record/record-filter/types/RecordFilter';
 import { isSoftDeleteFilterActiveComponentState } from '@/object-record/record-table/states/isSoftDeleteFilterActiveComponentState';
 import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
-import { SortOrFilterChip } from '@/views/components/SortOrFilterChip';
-import { useIcons } from 'twenty-ui/icon/provider';
+import { useLingui } from '@lingui/react/macro';
+import { FilterChip } from 'twenty-ui/components/input';
+import { IconTrash, IconX } from 'twenty-ui/icon';
 
 type SoftDeleteFilterChipProps = {
   recordFilter: RecordFilter;
@@ -14,6 +15,7 @@ export const SoftDeleteFilterChip = ({
   recordFilter,
   viewBarId,
 }: SoftDeleteFilterChipProps) => {
+  const { t } = useLingui();
   const setIsSoftDeleteFilterActive = useSetAtomComponentState(
     isSoftDeleteFilterActiveComponentState,
     viewBarId,
@@ -21,24 +23,25 @@ export const SoftDeleteFilterChip = ({
 
   const { removeRecordFilter } = useRemoveRecordFilter();
 
-  const { getIcon } = useIcons();
-
   const handleRemoveClick = () => {
     removeRecordFilter({ recordFilterId: recordFilter.id });
 
     setIsSoftDeleteFilterActive(false);
   };
 
-  const ChipIcon = getIcon('IconTrash');
+  const { label } = recordFilter;
 
   return (
-    <SortOrFilterChip
-      testId={recordFilter.fieldMetadataId}
-      variant="danger"
-      labelValue={recordFilter.label ?? ''}
-      Icon={ChipIcon}
-      onRemove={handleRemoveClick}
-      type="filter"
-    />
+    <FilterChip.Root aria-label={t`${label} filter`} color="danger">
+      <FilterChip.Property startIcon={<IconTrash />} disabled>
+        {label}
+      </FilterChip.Property>
+      <FilterChip.Action
+        aria-label={t`Remove ${label} filter`}
+        onClick={handleRemoveClick}
+      >
+        <IconX />
+      </FilterChip.Action>
+    </FilterChip.Root>
   );
 };

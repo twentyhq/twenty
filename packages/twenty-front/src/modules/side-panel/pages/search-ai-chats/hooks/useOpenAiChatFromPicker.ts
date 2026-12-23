@@ -3,7 +3,7 @@ import { useStore } from 'jotai';
 import { useLocation } from 'react-router-dom';
 import { isDefined } from 'twenty-shared/utils';
 
-import { useAiChatThreadClick } from '@/ai-chat/threads/hooks/useAiChatThreadClick';
+import { useInboxThreadClick } from '@/inbox/hooks/useInboxThreadClick';
 import { useLoadAiChatThread } from '@/ai-chat/threads/hooks/useLoadAiChatThread';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
@@ -21,7 +21,7 @@ export const useOpenAiChatFromPicker = () => {
   const store = useStore();
   const { pathname } = useLocation();
   const { loadAiChatThread } = useLoadAiChatThread();
-  const { handleThreadClick } = useAiChatThreadClick();
+  const { handleThreadClick } = useInboxThreadClick();
   const { closeSidePanelMenu } = useSidePanelMenu();
   const setAiChatPickerOpeningThreadId = useSetAtomComponentState(
     aiChatPickerOpeningThreadIdComponentState,
@@ -71,7 +71,7 @@ export const useOpenAiChatFromPicker = () => {
 
       handleThreadClick(thread);
 
-      if (isAiModePath(pathname)) {
+      if (isAiModePath(pathname) && isPickerStillOpen()) {
         void closeSidePanelMenu();
       }
     } catch (error) {

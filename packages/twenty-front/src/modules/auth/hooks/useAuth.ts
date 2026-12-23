@@ -28,6 +28,7 @@ import { currentUserState } from '@/auth/states/currentUserState';
 import { isCookieAuthActiveState } from '@/auth/states/isCookieAuthActiveState';
 import { isPendingServerSignOutState } from '@/auth/states/isPendingServerSignOutState';
 import { affiliatePartnerNameState } from '@/auth/states/affiliatePartnerNameState';
+import { billingCheckoutSessionState } from '@/auth/states/billingCheckoutSessionState';
 import { currentUserWorkspaceState } from '@/auth/states/currentUserWorkspaceState';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
@@ -36,6 +37,7 @@ import { clearAllSessionLocalStorageKeys } from '@/auth/utils/clearAllSessionLoc
 import { broadcastSignOutToOtherTabs } from '@/auth/utils/crossTabSignOut';
 import { clearSessionGeneration } from '@/auth/utils/clearSessionGeneration';
 import { isValidReturnToPath } from '@/auth/utils/isValidReturnToPath';
+import { serializeNonDefaultBillingCheckoutSession } from '@/auth/utils/serializeNonDefaultBillingCheckoutSession';
 import { isNonEmptyString } from '@sniptt/guards';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomState';
@@ -47,7 +49,6 @@ import {
   signInUpStepState,
 } from '@/auth/states/signInUpStepState';
 import { workspacePublicDataState } from '@/auth/states/workspacePublicDataState';
-import { type BillingCheckoutSession } from '@/auth/types/BillingCheckoutSession';
 import {
   countAvailableWorkspaces,
   getFirstAvailableWorkspaces,
@@ -57,6 +58,7 @@ import { isMultiWorkspaceEnabledState } from '@/client-config/states/isMultiWork
 import { useLastAuthenticatedWorkspaceDomain } from '@/domain-manager/hooks/useLastAuthenticatedWorkspaceDomain';
 import { useOrigin } from '@/domain-manager/hooks/useOrigin';
 import { useRedirect } from '@/domain-manager/hooks/useRedirect';
+import { useBuildSearchParamsFromUrlSyncedStates } from '@/domain-manager/hooks/useBuildSearchParamsFromUrlSyncedStates';
 import { useRedirectToWorkspaceDomain } from '@/domain-manager/hooks/useRedirectToWorkspaceDomain';
 import { isChooseWorkspaceActionRequested } from '@/auth/utils/isChooseWorkspaceActionRequested';
 import { isCreateNewWorkspaceActionRequested } from '@/auth/utils/isCreateNewWorkspaceActionRequested';
@@ -66,7 +68,7 @@ import { updateAppBadge } from '@/web-push/utils/updateAppBadge';
 import { i18n } from '@lingui/core';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { SOURCE_LOCALE } from 'twenty-shared/translations';
-import { isDefined } from 'twenty-shared/utils';
+import { getAppPath, isDefined } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import { getWorkspaceUrl } from '~/utils/getWorkspaceUrl';
 import { isGraphqlErrorOfType } from '~/utils/is-graphql-error-of-type.util';
@@ -94,6 +96,8 @@ export const useAuth = () => {
   const setSignInUpStep = useSetAtomState(signInUpStepState);
   const { redirect } = useRedirect();
   const { redirectToWorkspaceDomain } = useRedirectToWorkspaceDomain();
+  const { buildSearchParamsFromUrlSyncedStates } =
+    useBuildSearchParamsFromUrlSyncedStates();
 
   const [getLoginTokenFromCredentials] = useMutation(
     GetLoginTokenFromCredentialsDocument,
@@ -408,6 +412,11 @@ export const useAuth = () => {
           locale: i18n.locale ?? SOURCE_LOCALE,
           affiliatePartnerName: store.get(affiliatePartnerNameState.atom)
             ?.partner,
+          verifyEmailRedirectPath: getAppPath(
+            AppPath.SignInUp,
+            undefined,
+            await buildSearchParamsFromUrlSyncedStates(),
+          ),
         },
       });
 
@@ -443,6 +452,7 @@ export const useAuth = () => {
       loadCurrentUser,
       setSignInUpStep,
       navigateAfterMultiWorkspaceSignInUp,
+      buildSearchParamsFromUrlSyncedStates,
     ],
   );
 
@@ -550,7 +560,6 @@ export const useAuth = () => {
       params: {
         workspacePersonalInviteToken?: string;
         workspaceInviteHash?: string;
-        billingCheckoutSession?: BillingCheckoutSession;
         action?: string;
       },
     ) => {
@@ -564,10 +573,15 @@ export const useAuth = () => {
           params.workspacePersonalInviteToken,
         );
       }
-      if (isDefined(params.billingCheckoutSession)) {
+
+      const billingCheckoutSession = serializeNonDefaultBillingCheckoutSession(
+        store.get(billingCheckoutSessionState.atom),
+      );
+
+      if (isDefined(billingCheckoutSession)) {
         url.searchParams.set(
           'billingCheckoutSessionState',
-          JSON.stringify(params.billingCheckoutSession),
+          billingCheckoutSession,
         );
       }
 
@@ -594,7 +608,6 @@ export const useAuth = () => {
     (params: {
       workspacePersonalInviteToken?: string;
       workspaceInviteHash?: string;
-      billingCheckoutSession?: BillingCheckoutSession;
       action: string;
     }) => {
       redirect(buildRedirectUrl('/auth/google', params));
@@ -606,7 +619,6 @@ export const useAuth = () => {
     (params: {
       workspacePersonalInviteToken?: string;
       workspaceInviteHash?: string;
-      billingCheckoutSession?: BillingCheckoutSession;
       action: string;
     }) => {
       redirect(buildRedirectUrl('/auth/microsoft', params));

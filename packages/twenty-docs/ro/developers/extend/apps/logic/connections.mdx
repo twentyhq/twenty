@@ -576,7 +576,7 @@ await reportConnectionAuthFailure({
 
 Aceasta setează `authFailedAt` și motivul opțional pentru conexiune. Rândul din setări devine **Este necesară reconectarea** cu un buton Reconectare, pagina cu detaliile conexiunii afișează motivul, iar `getConnection` începe să lanseze `AppConnectionAuthFailedError` pentru acel rând. Indicatorul și motivul se șterg automat când utilizatorul se reconectează. Un `reason` mai lung de 1000 de caractere este respins, așa că trunchiați datele utile ale furnizorului înainte de a le transmite.
 
-Raportați numai eșecurile pe care o reconectare le-ar remedia efectiv (o respingere de tip `invalid_auth` de la furnizor), niciodată erorile de rețea tranzitorii. O aplicație își poate raporta numai propriile conexiuni, iar un utilizator al cererii își poate raporta numai propriile acreditări personale.
+Raportați numai eșecurile pe care o reconectare le-ar remedia efectiv (o respingere de tip `invalid_auth` de la furnizor), niciodată erorile de rețea tranzitorii. O aplicație poate raporta doar propriile sale conexiuni. Asistentul trimite propriul token al aplicației, fără un utilizator: un token asociat unui utilizator este refuzat, chiar și pentru conexiunea personală a acelui utilizator.
 
 Mutația din spatele acestei funcții auxiliare este livrată odată cu Twenty 2.40.0, astfel că apelarea ei către un server mai vechi eșuează. Dacă aplicația dvs. o utilizează, declarați dependența în `package.json`: `"engines": { "twenty": ">=2.40.0" }`.
 
