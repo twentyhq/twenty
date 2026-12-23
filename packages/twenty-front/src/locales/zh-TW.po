@@ -246,18 +246,6 @@ msgstr "{0, plural, other {{days} 天}}"
 msgid "{0, plural, one {{years} year} other {{years} years}}"
 msgstr "{0, plural, other {{years} 年}}"
 
-#. js-lingui-id: rsUtpS
-#. placeholder {0}: selectedThreads.length
-#: src/modules/inbox/components/InboxSelectionPane.tsx
-msgid "{0, plural, one {# chat selected} other {# chats selected}}"
-msgstr "{0, plural, other {已選取 # 個聊天}}"
-
-#. js-lingui-id: iwKytO
-#. placeholder {0}: selectedThreads.length
-#: src/modules/inbox/components/InboxSelectionPane.tsx
-msgid "{0, plural, one {# chat} other {# chats}}"
-msgstr "{0, plural, other {# 個聊天}}"
-
 #. js-lingui-id: jitezQ
 #. placeholder {0}: emails.length
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalEmailConfirmation.tsx
@@ -535,9 +523,7 @@ msgstr "{0} 次重試"
 
 #. js-lingui-id: fvImQM
 #. placeholder {0}: formatNumber(numberOfSelectedRecords)
-#. placeholder {0}: formatNumber(selectedThreadCount)
 #. placeholder {0}: formatNumber(totalCount ?? 0)
-#: src/modules/inbox/components/InboxViewHeading.tsx
 #: src/modules/object-record/record-index/components/RecordIndexPageHeaderTitle.tsx
 #: src/modules/side-panel/components/SidePanelMultipleRecordsInfo.tsx
 msgid "{0} selected"
@@ -3775,11 +3761,6 @@ msgstr "全部"
 msgid "All {objectLabelPlural}"
 msgstr "全部 {objectLabelPlural}"
 
-#. js-lingui-id: cF7bEt
-#: src/modules/inbox/components/InboxSelectionPane.tsx
-msgid "All actions"
-msgstr "所有動作"
-
 #. js-lingui-id: iKzPQM
 #: src/modules/settings/billing/constants/UsageLimitSpenderTypePoolLabels.ts
 msgid "All agents"
@@ -5128,11 +5109,6 @@ msgstr "可指派給 API 密鑰"
 msgid "Assignable to Workspace Members"
 msgstr ""
 
-#. js-lingui-id: lXGdbb
-#: src/modules/inbox/constants/InboxThreadPresetFilterLabels.ts
-msgid "Assigned"
-msgstr "已指派"
-
 #. js-lingui-id: 7qh2Hx
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentTable.tsx
 msgid "Assigned {roleTargetDisplayName}"
@@ -5142,11 +5118,6 @@ msgstr "指派 {roleTargetDisplayName}"
 #: src/modules/settings/roles/components/SettingsRolesTableHeader.tsx
 msgid "Assigned to"
 msgstr "分配給"
-
-#. js-lingui-id: iU3XRS
-#: src/modules/inbox/constants/InboxThreadPresetFilterLabels.ts
-msgid "Assigned to me"
-msgstr "指派給我"
 
 #. js-lingui-id: 7RNUhk
 #: src/modules/ai-chat/threads/constants/AiChatThreadReasons.ts
@@ -5625,11 +5596,6 @@ msgstr "返回自訂"
 #: src/modules/side-panel/pages/page-layout/components/DashboardFilterPicker.tsx
 msgid "Back to dashboard filters"
 msgstr "返回儀表板篩選器"
-
-#. js-lingui-id: dGEega
-#: src/pages/inbox/InboxPage.tsx
-msgid "Back to inbox"
-msgstr "返回收件匣"
 
 #. js-lingui-id: 5CWqLx
 #: src/modules/side-panel/pages/page-layout/components/dropdown-content/ChartRatioOptionValueSelectionDropdownContent.tsx
@@ -6788,11 +6754,6 @@ msgstr "副本/密件副本"
 msgid "Cell controls"
 msgstr "儲存格控制項"
 
-#. js-lingui-id: o+XJ9D
-#: src/modules/inbox/components/InboxThreadTriageButtons.tsx
-msgid "Change"
-msgstr "更改"
-
 #. js-lingui-id: IkcqlE
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationCard.tsx
 msgid "Change {name} setting"
@@ -7443,7 +7404,6 @@ msgid "Clear search, go back, or close"
 msgstr "清除搜尋、返回或關閉"
 
 #. js-lingui-id: FBIuPX
-#: src/modules/inbox/components/InboxSelectionPane.tsx
 #: src/modules/keyboard-shortcut-menu/constants/KeyboardShortcutsTable.ts
 msgid "Clear selection"
 msgstr "清除選取項目"
@@ -7583,7 +7543,6 @@ msgstr "剪貼簿需要安全連線 (HTTPS)。請透過 HTTPS 存取此應用程
 #: src/modules/workflow/workflow-steps/workflow-actions/form-action/components/WorkflowEditActionFormFieldSettings.tsx
 #: src/modules/workflow/workflow-variables/components/WorkflowVariablesDropdownStepItems.tsx
 #: src/modules/workflow/workflow-variables/components/WorkflowVariablesDropdownSteps.tsx
-#: src/pages/inbox/InboxPage.tsx
 #: src/pages/settings/applications/components/SettingsClaimApplicationSection.tsx
 msgid "Close"
 msgstr "關閉"
@@ -8729,7 +8688,6 @@ msgstr "控制此角色可指派於哪些實體類型"
 #. js-lingui-id: YyNOE7
 #: src/modules/activities/emails/utils/getTimelineThreadLabel.ts
 #: src/modules/ai-chat/usage/components/AiChatContextUsageDetails.tsx
-#: src/modules/inbox/components/InboxConversationPane.tsx
 #: src/modules/object-core/agents/components/CoreAgentRunDetails.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowConversationFields.tsx
 msgid "Conversation"
@@ -8745,30 +8703,15 @@ msgstr "對話 ID"
 msgid "Conversation key"
 msgstr "對話金鑰"
 
-#. js-lingui-id: 9xGqrK
-#: src/modules/inbox/components/InboxPageListPane.tsx
-msgid "Conversation list"
-msgstr "對話清單"
-
 #. js-lingui-id: 5RinAt
 #: src/modules/workflow/workflow-steps/workflow-actions/send-chat-message-action/components/WorkflowEditActionSendChatMessage.tsx
 msgid "Conversation title"
 msgstr "對話標題"
 
-#. js-lingui-id: gM204O
-#: src/modules/inbox/components/InboxPageListPane.tsx
-msgid "Conversations in this channel will appear here."
-msgstr "此頻道中的對話將顯示於此處。"
-
 #. js-lingui-id: 5dVEtZ
 #: src/modules/page-layout/widgets/chat-threads/components/ChatThreadsCardContent.tsx
 msgid "Conversations linked to this record will appear here."
 msgstr "與此記錄連結的對話將顯示於此處。"
-
-#. js-lingui-id: LMvWS1
-#: src/modules/inbox/components/InboxPageListPane.tsx
-msgid "Conversations you can open will appear here."
-msgstr "您可以開啟的對話將顯示於此處。"
 
 #. js-lingui-id: HRGl1X
 #: src/modules/settings/members/components/MemberNameFields.tsx
@@ -11901,9 +11844,6 @@ msgstr "不要匯入標示為私人 的事件"
 
 #. js-lingui-id: DPfwMq
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalRecordChangeFormEditor.tsx
-#: src/modules/inbox/components/InboxThreadTriageButtons.tsx
-#: src/modules/inbox/constants/InboxChannelNavigationItems.ts
-#: src/modules/inbox/constants/InboxThreadPresetFilterLabels.ts
 #: src/modules/object-core/agents/utils/getCoreAgentRunStatusLabelAndColor.ts
 #: src/modules/page-layout/widgets/fields/components/FieldsConfigurationGroupRenameInput.tsx
 #: src/modules/settings/experience/components/BrowserNotificationSetupDialog.tsx
@@ -15336,12 +15276,6 @@ msgstr "依物件類型篩選"
 msgid "Filter by record ID"
 msgstr "依記錄 ID 篩選"
 
-#. js-lingui-id: /+U0Y/
-#: src/modules/inbox/components/InboxFilterDropdown.tsx
-#: src/modules/inbox/components/InboxFilterDropdown.tsx
-msgid "Filter chats"
-msgstr "篩選聊天"
-
 #. js-lingui-id: KGtrou
 #: src/modules/page-layout/widgets/messages/components/WidgetActionMessagesFilter.tsx
 msgid "Filter conversations"
@@ -16763,11 +16697,6 @@ msgstr "隱藏群組 {0}"
 #: src/modules/settings/admin-panel/config-variables/components/ConfigVariableOptionsDropdownContent.tsx
 msgid "Hide hidden groups"
 msgstr "隱藏隱藏的群組"
-
-#. js-lingui-id: L/mb70
-#: src/modules/inbox/components/InboxNewThreadListToggle.tsx
-msgid "Hide inbox"
-msgstr "隱藏收件匣"
 
 #. js-lingui-id: 2ouyMV
 #: src/modules/command-menu-item/edit/components/CommandMenuItemOptionsDropdown.tsx
@@ -20491,7 +20420,6 @@ msgid "Mentioned you"
 msgstr "提及您"
 
 #. js-lingui-id: /bZzdR
-#: src/modules/inbox/constants/InboxThreadPresetFilterLabels.ts
 #: src/modules/settings/experience/constants/InboxPreferenceKeyLabels.ts
 #: src/modules/views/utils/getViewPresetFilterLabel.ts
 msgid "Mentions"
@@ -21482,7 +21410,6 @@ msgstr "需要一個選擇字段"
 
 #. js-lingui-id: k3/EHQ
 #: src/modules/ai-chat/threads/constants/AiChatThreadReasons.ts
-#: src/modules/inbox/constants/InboxThreadPresetFilterLabels.ts
 msgid "Needs input"
 msgstr "需要輸入"
 
@@ -21605,7 +21532,6 @@ msgstr "新頻道"
 
 #. js-lingui-id: hIQkLb
 #: src/modules/ai-chat/instance/components/AiChatNewThreadPageHeader.tsx
-#: src/modules/inbox/components/InboxListHeader.tsx
 #: src/modules/inbox/components/NavigationDrawerInboxThreadItem.tsx
 #: src/modules/side-panel/pages/search-ai-chats/components/SidePanelAiChatPickerItem.tsx
 msgid "New chat"
@@ -21886,11 +21812,6 @@ msgstr "下一個可用時段"
 #: src/modules/settings/billing/components/SettingsBillingSubscriptionInfo.tsx
 msgid "Next charge {totalRenewDate}. Invoice amount may vary if you add members or credits between periods"
 msgstr "下一次收費日期：{totalRenewDate}。若在期間內新增成員或點數，發票金額可能會有所變動"
-
-#. js-lingui-id: vBiulE
-#: src/modules/inbox/components/InboxThreadPagination.tsx
-msgid "Next chat"
-msgstr "下一個聊天"
 
 #. js-lingui-id: SKW82h
 #: src/modules/ui/field/display/components/FilePreviewDialog.tsx
@@ -22241,7 +22162,6 @@ msgid "No conversation uses this channel."
 msgstr "沒有對話使用此頻道。"
 
 #. js-lingui-id: ICXANZ
-#: src/modules/inbox/components/InboxPageListPane.tsx
 #: src/modules/page-layout/widgets/chat-threads/components/ChatThreadsCardContent.tsx
 msgid "No conversations"
 msgstr "沒有對話"
@@ -23946,8 +23866,6 @@ msgid "Open"
 msgstr "開啟"
 
 #. js-lingui-id: zzFeSa
-#: src/modules/inbox/constants/InboxChannelNavigationItems.ts
-#: src/modules/inbox/constants/InboxThreadPresetFilterLabels.ts
 #: src/modules/views/utils/getViewPresetFilterLabel.ts
 msgctxt "Inbox thread status"
 msgid "Open"
@@ -23994,13 +23912,6 @@ msgstr "作為連結開啟"
 #: src/modules/command-menu-item/engine-command/constants/EngineComponentKeyHeadlessComponentMap.tsx
 msgid "Open chat"
 msgstr "開啟聊天"
-
-#. js-lingui-id: 4/tvYU
-#: src/modules/inbox/components/InboxLayoutDropdown.tsx
-#: src/modules/inbox/components/InboxLayoutDropdown.tsx
-#: src/modules/inbox/components/InboxLayoutDropdown.tsx
-msgid "Open chats in"
-msgstr "開啟聊天的方式"
 
 #. js-lingui-id: n0vVgf
 #: src/modules/settings/mcp/utils/buildMcpSetupCategories.tsx
@@ -25619,21 +25530,11 @@ msgstr "預覽於"
 msgid "Previous"
 msgstr "上一頁"
 
-#. js-lingui-id: x97ifc
-#: src/modules/inbox/utils/groupInboxThreadsByDate.ts
-msgid "Previous 7 days"
-msgstr "過去 7 天"
-
 #. js-lingui-id: ap92qV
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalReviewDeck.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatPendingRequestsPager.tsx
 msgid "Previous approval"
 msgstr "上一個核准項目"
-
-#. js-lingui-id: RCsICd
-#: src/modules/inbox/components/InboxThreadPagination.tsx
-msgid "Previous chat"
-msgstr "上一個聊天"
 
 #. js-lingui-id: 2Qa6Fd
 #: src/modules/log-console/constants/LogConsoleSources.tsx
@@ -26632,7 +26533,6 @@ msgid "Record label"
 msgstr "記錄標籤"
 
 #. js-lingui-id: XueM/X
-#: src/modules/inbox/constants/InboxLayoutOptions.ts
 #: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
 msgid "Record page"
 msgstr "記錄頁面"
@@ -27372,12 +27272,6 @@ msgstr "續訂日期"
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
 msgid "Renews on"
 msgstr "續約日期"
-
-#. js-lingui-id: M7SqjM
-#: src/modules/inbox/components/InboxThreadTriageButtons.tsx
-#: src/modules/inbox/components/InboxThreadTriageButtons.tsx
-msgid "Reopen"
-msgstr "重新開啟"
 
 #. js-lingui-id: co4jwi
 #. placeholder {0}: tab.title
@@ -29473,10 +29367,10 @@ msgstr "至少選取一個可用行事曆以檢查衝突。"
 msgid "Select at least one working day."
 msgstr "至少選取一個工作日。"
 
-#. js-lingui-id: 0yxhOL
-#: src/modules/ai-chat/threads/components/AiChatThreadRow.tsx
-msgid "Select chat"
-msgstr "選取聊天"
+#. js-lingui-id: KplOCi
+#: src/modules/object-record/record-board/record-board-card/components/RecordBoardCardHeader.tsx
+msgid "Select card"
+msgstr ""
 
 #. js-lingui-id: 21YIUv
 #: src/modules/spreadsheet-import/steps/components/MatchColumnsStep/components/TemplateColumn.tsx
@@ -30358,11 +30252,6 @@ msgstr "顯示隱藏的群組"
 msgid "Show hidden objects"
 msgstr "顯示隱藏的物件"
 
-#. js-lingui-id: 5S6Ndm
-#: src/modules/inbox/components/InboxNewThreadListToggle.tsx
-msgid "Show inbox"
-msgstr "顯示收件匣"
-
 #. js-lingui-id: 6lGV3K
 #: src/modules/ai-chat/composer/components/AiChatQueuedMessageList.tsx
 #: src/modules/ai-chat/messages/components/AiChatUserMessageCollapsibleContent.tsx
@@ -30752,7 +30641,6 @@ msgstr "程式碼片段"
 
 #. js-lingui-id: 7+i6oV
 #: src/modules/getting-started/components/GettingStartedSnoozeAndHideButtons.tsx
-#: src/modules/inbox/components/InboxThreadTriageButtons.tsx
 #: src/modules/side-panel/hooks/useOpenSnoozeAiChatInSidePanel.ts
 msgid "Snooze"
 msgstr "暫停"
@@ -30773,8 +30661,6 @@ msgid "Snooze until {snoozedUntilLabel}"
 msgstr "暫停至 {snoozedUntilLabel}"
 
 #. js-lingui-id: rz6s8e
-#: src/modules/inbox/constants/InboxChannelNavigationItems.ts
-#: src/modules/inbox/constants/InboxThreadPresetFilterLabels.ts
 #: src/modules/views/utils/getViewPresetFilterLabel.ts
 msgid "Snoozed"
 msgstr "已暫停"
@@ -31025,7 +30911,6 @@ msgid "Split multiple values"
 msgstr "分割多個值"
 
 #. js-lingui-id: /xCSTz
-#: src/modules/inbox/constants/InboxLayoutOptions.ts
 #: src/modules/navigation/constants/OpenRecordInOptions.ts
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectOpenRecordInPicker.tsx
 #: src/modules/settings/experience/components/OpenRecordInPreferencePicker.tsx
@@ -34507,11 +34392,6 @@ msgstr "無法連接後端"
 msgid "Unanswered"
 msgstr "未回答"
 
-#. js-lingui-id: EbMPZJ
-#: src/modules/inbox/constants/InboxThreadPresetFilterLabels.ts
-msgid "Unassigned"
-msgstr "未指派"
-
 #. js-lingui-id: jqzUyM
 #: src/modules/activities/emails/components/CampaignSentEnvelope.tsx
 #: src/modules/activities/emails/components/CampaignSentEnvelope.tsx
@@ -36382,11 +36262,6 @@ msgstr "正在等待您的回答"
 msgid "Waiting for your approval"
 msgstr "正在等待您的核准"
 
-#. js-lingui-id: rZmwg4
-#: src/modules/inbox/components/InboxThreadTriageButtons.tsx
-msgid "Wake now"
-msgstr "立即喚醒"
-
 #. js-lingui-id: THYlSm
 #: src/pages/settings/ai/SettingsAI.tsx
 #: src/pages/settings/applications/SettingsApplications.tsx
@@ -37654,7 +37529,6 @@ msgstr "是，我看到了"
 
 #. js-lingui-id: y/0uwd
 #: src/modules/chat/utils/getChatMessageDayLabel.ts
-#: src/modules/inbox/utils/groupInboxThreadsByDate.ts
 #: src/modules/localization/utils/formatDateISOStringToRelativeDate.ts
 #: src/modules/log-console/components/LogConsoleTimeRangeDropdown.tsx
 msgid "Yesterday"
