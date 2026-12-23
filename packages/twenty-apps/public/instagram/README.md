@@ -22,10 +22,6 @@ Welcome a creator the moment they write, follow up when your offer is read, or m
 
 New messages follow as they arrive. People are matched on the **Instagram** field the app adds to People: fill it with a profile link such as `instagram.com/twentycrm`. A Person without one is matched on their first and last name when exactly one Person has the name shown on Instagram, and the app then saves the profile on them.
 
-## Pricing
-
-**$7 per month per connected Instagram account.** On Twenty Cloud the Unipile connection is included, and disconnecting an account stops its charge.
-
 ## Privacy
 
 Accounts are linked through [Unipile](https://www.unipile.com), which holds the Instagram session and relays messages and files between Instagram and Twenty. Nothing is imported until you choose it. Disconnecting an account or uninstalling the app deletes that account from Unipile.

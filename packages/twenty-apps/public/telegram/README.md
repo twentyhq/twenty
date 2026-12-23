@@ -35,10 +35,6 @@ Welcome a new lead the moment they write, nudge a deal when your quote is read, 
 
 New messages follow as they arrive.
 
-## Pricing
-
-**$7 per month per connected Telegram account.** On Twenty Cloud the Unipile connection is included, and disconnecting an account stops its charge. Bot answers use AI credits.
-
 ## Privacy
 
 Accounts are linked through [Unipile](https://www.unipile.com), which holds the Telegram session and relays messages and files between Telegram and Twenty. Nothing is imported until you choose it. Disconnecting an account or uninstalling the app deletes that account from Unipile. The bot only works for connected members: anyone else gets a fixed reply, and their message is not saved.

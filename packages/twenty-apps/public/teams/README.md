@@ -8,10 +8,6 @@
 - **Microsoft transcripts synced in your workspace**
 - **AI summaries**
 
-## Billing
-
-**Free.** Optional AI summaries use AI credits.
-
 ## Getting started
 
 1. Install **Teams** from **Settings → Applications**.

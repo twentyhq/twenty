@@ -11,11 +11,6 @@
 - **Your last 31 days imported the moment you connect**
 - **Built for AI & automation**
 
-## Billing
-
-**Free to run**: no per-seat, per-recording or per-import charge. AI actions use
-AI credits based on the model's token usage.
-
 ## Heads up
 
 - **Everything you import is shared with your workspace.** Transcripts,

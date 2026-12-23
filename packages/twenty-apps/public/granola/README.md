@@ -11,11 +11,6 @@
 - **Personal imports from the folders each member chooses**
 - **Built for AI & automation**
 
-## Billing
-
-**Free to run**: no per-seat, per-note or per-import charge. AI actions use AI
-credits on the model's token usage.
-
 ## Heads up
 
 - **Needs Granola Business or Enterprise.** Create an API key in Granola under

@@ -12,24 +12,6 @@
 - **Call participants and recordings on record pages**
 - **Built for AI & automation**
 
-## Billing
-
-Metered in Twenty credits based on the bot's actual recording time, prorated by
-duration — **$1.00 per recording-hour** (1 credit). No recording — opted out,
-canceled, or no-show — means no charge.
-
-When the workspace cannot spend credits, each meeting is skipped shortly before
-its bot would join: the bot is canceled, or never created, and the recording is
-marked `NOT_RECORDED` with the reason. Later meetings are recorded again once
-credits are available; the skipped meeting itself is not retried. A call that
-is already being recorded is never cut short for credits.
-
-AI summaries use workspace AI credits, billed on the model's token usage — the
-cost scales with how much was said in the meeting, typically **$0.02–$0.06 per
-meeting** on default models. Set the `CALL_RECORDER_SUMMARY_ENABLED` app
-variable to `false` to turn summaries off. Planning the follow-ups of inbox
-recaps, when turned on, also uses AI credits, once per recording.
-
 ## The Recording Bot field
 
 Each calendar event has a **Recording Bot** field. It starts blank and the app

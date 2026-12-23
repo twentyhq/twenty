@@ -29,10 +29,6 @@
 2. In Twenty, open **Settings → Apps → Allo**, click **Add connection** in the
    **Overview** tab and paste the key.
 
-## Billing
-
-**Free to run**: no per-seat or per-call charge.
-
 ## Heads up
 
 - **The last 30 days only, up to 2,000 calls,** imported once when a

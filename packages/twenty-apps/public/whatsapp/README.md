@@ -22,10 +22,6 @@ Welcome a new lead the moment they write, nudge a deal when your quote is read, 
 
 New messages follow as they arrive.
 
-## Pricing
-
-**$7 per month per connected WhatsApp account.** On Twenty Cloud the Unipile connection is included, and disconnecting an account stops its charge.
-
 ## Privacy
 
 Accounts are linked through [Unipile](https://www.unipile.com), which holds the WhatsApp linked-device session and relays messages and files between WhatsApp and Twenty. Nothing is imported until you choose it. Disconnecting an account or uninstalling the app deletes that account from Unipile.

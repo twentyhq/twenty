@@ -27,10 +27,6 @@ Three triggers start a workflow when a message is received, a message is read or
 
 New messages follow as they arrive.
 
-## Pricing
-
-**$7 per month per connected LinkedIn account.** On Twenty Cloud the Unipile connection is included, and disconnecting an account stops its charge.
-
 ## Privacy
 
 Accounts are linked through [Unipile](https://www.unipile.com), which holds the LinkedIn session and relays messages and files between LinkedIn and Twenty. Nothing is imported until you choose it. Disconnecting an account or uninstalling the app deletes that account from Unipile.

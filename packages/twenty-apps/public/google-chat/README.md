@@ -86,8 +86,3 @@ the match. A workspace admin can remove a match in the app settings.
 Your server admin creates the Google Chat app and sets its credentials first:
 see the
 [setup guide](https://github.com/twentyhq/twenty/blob/main/packages/twenty-apps/public/google-chat/SETUP.md).
-
-## Billing
-
-**Free to run**: no per-seat or per-message charge. Answers use AI credits on
-the model's token usage.

@@ -18,10 +18,6 @@ On **People** you get:
 
 On **Companies** and **Opportunities** you also get **Last contact** and **Last contact item** columns.
 
-## Billing
-
-**Free** — no credits, no metering.
-
 ## Heads up
 
 Needs a synced inbox or calendar (Google, Outlook, or CalDAV), or a messaging app such as LinkedIn or WhatsApp. Direction is inferred from the message's sender and the meeting's organizer; a meeting counts as both.

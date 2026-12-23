@@ -22,10 +22,6 @@ Welcome a customer the moment they write, follow up when your offer is read, or 
 
 New messages follow as they arrive. People are matched on the **Messenger** field the app adds to People: fill it with a Facebook profile link such as `facebook.com/twentycrm`. A Person without one is matched on their first and last name when exactly one Person has the name shown on Messenger, and the app then saves the profile on them.
 
-## Pricing
-
-**$7 per month per connected Messenger account.** On Twenty Cloud the Unipile connection is included, and disconnecting an account stops its charge.
-
 ## Privacy
 
 Accounts are linked through [Unipile](https://www.unipile.com), which holds the Facebook session and relays messages and files between Messenger and Twenty. Nothing is imported until you choose it. Disconnecting an account or uninstalling the app deletes that account from Unipile.

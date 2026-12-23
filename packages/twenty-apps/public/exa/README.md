@@ -18,10 +18,6 @@ Research a company the moment it's created, pull the latest news on an account b
 1. Install **Exa** from **Settings → Apps**.
 2. Ask your AI agent to look something up on the web, or add the **Exa Web Search** step to a workflow.
 
-## Pricing
-
-**$0.007 per search** for up to 10 results, plus **$0.001 for each extra result**, deducted from your credits. You pay for the results actually returned, not the ones requested.
-
 ## Good to know
 
 - Self-hosting? Your server admin sets an Exa API key (`EXA_API_KEY`) on the app once after installing it. Until then, searches return an error.

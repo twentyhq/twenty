@@ -34,7 +34,3 @@ It only answers people whose Slack account is linked to a Twenty user, and it ac
 4. **Start asking**: type `/invite @Twenty` in a channel and mention it with your question, or send it a DM.
 
 **Self-hosting?** Your admin creates the Slack app and sets its credentials first: see the [self-hosting setup guide](https://github.com/twentyhq/twenty/blob/main/packages/twenty-apps/public/slack/SETUP.md).
-
-## Billing
-
-**Free to run**: no per-seat, per-message or per-event charge. Assistant answers use AI credits on the model's token usage.

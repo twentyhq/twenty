@@ -20,11 +20,6 @@ person who **organizes** the call:
 - **Each call linked to its calendar event**
 - **AI summaries for calls without Gemini notes**
 
-## Billing
-
-**Free.** AI summaries use AI credits. Each member can turn them off for their
-own calls in **Settings**, under **Apps preferences**.
-
 ## Privacy
 
 How this app handles your Google data:
