@@ -76,6 +76,7 @@ export const SettingsApplicationRegistrationPriceForm = ({
   const {
     control,
     handleSubmit,
+    setValue,
     formState: { isDirty, isValid, isSubmitting },
   } = useForm<ApplicationRegistrationPriceFormValues>({
     mode: 'onTouched',
@@ -217,7 +218,14 @@ export const SettingsApplicationRegistrationPriceForm = ({
                     label={t`Billed per`}
                     options={getApplicationBillingPriceUnitOptions()}
                     value={value}
-                    onChange={onChange}
+                    onChange={(unit) => {
+                      onChange(unit);
+
+                      // The hidden field would otherwise keep blocking the save with an error nobody sees
+                      if (!isDefined(unit)) {
+                        setValue('freeQuantity', '', { shouldValidate: true });
+                      }
+                    }}
                     fullWidth
                   />
                 )}

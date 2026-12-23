@@ -129,7 +129,7 @@ const handlers = [
             label,
             amountCents,
             per: per ?? null,
-            freeQuantity: freeQuantity || null,
+            freeQuantity: freeQuantity ?? null,
           }),
         ]),
       },
@@ -157,7 +157,7 @@ const handlers = [
                   label,
                   amountCents,
                   per: per ?? null,
-                  freeQuantity: freeQuantity || null,
+                  freeQuantity: freeQuantity ?? null,
                 })
               : billingPrice,
           ),
@@ -307,7 +307,6 @@ export const CreatesPrice: Story = {
     await expect(
       canvas.queryByRole('button', { name: 'Delete' }),
     ).not.toBeInTheDocument();
-    // A new price is billed once per workspace until a unit is picked
     await expect(canvas.queryByLabelText(/^Free /)).not.toBeInTheDocument();
 
     await userEvent.type(labelInput, 'Per connected account');
@@ -319,6 +318,40 @@ export const CreatesPrice: Story = {
         applicationRegistrationId: APPLICATION_REGISTRATION_ID,
         label: 'Per connected account',
         amountCents: 1200,
+      }),
+    );
+  },
+};
+
+export const ClearsFreeUnitsOnWorkspacePrice: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+
+    const freeMembersInput = await canvas.findByLabelText('Free members');
+
+    await userEvent.clear(freeMembersInput);
+    await userEvent.type(freeMembersInput, '1.5');
+    await userEvent.tab();
+    await userEvent.click(canvas.getByText('Member'));
+
+    const workspaceOptions = await body.findAllByText('Workspace');
+
+    await userEvent.click(workspaceOptions[workspaceOptions.length - 1]);
+
+    await expect(canvas.queryByLabelText(/^Free /)).not.toBeInTheDocument();
+
+    const saveButton = canvas.getByRole('button', { name: 'Save' });
+
+    await waitFor(() => expect(saveButton).toBeEnabled());
+    await userEvent.click(saveButton);
+
+    await waitFor(() =>
+      expect(saveRequest).toHaveBeenCalledWith('update', {
+        applicationRegistrationId: APPLICATION_REGISTRATION_ID,
+        universalIdentifier: MEMBER_PRICE_ID,
+        label: 'Per member',
+        amountCents: 700,
       }),
     );
   },

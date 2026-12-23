@@ -9,7 +9,7 @@ import { ApplicationBillingPriceUnit } from '~/generated-metadata/graphql';
 type ProposedBillingPrice = ApplicationProposal['billingPrices'][number];
 
 type BillingPrice = Omit<ProposedBillingPrice, 'per'> &
-  Partial<Pick<ProposedBillingPrice, 'per'>> & { freeQuantity?: number | null };
+  Partial<Pick<ProposedBillingPrice, 'per'>>;
 
 const getPriceLabel = ({
   price,

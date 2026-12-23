@@ -89,7 +89,7 @@ export class ApplicationRegistrationBillingService {
     });
 
     if (!isDefined(registration)) {
-      return manifestBillingPrices;
+      return omitApplicationBillingPriceTerms(manifestBillingPrices);
     }
 
     return this.resolveBillingPrices({ registration, manifestBillingPrices });
