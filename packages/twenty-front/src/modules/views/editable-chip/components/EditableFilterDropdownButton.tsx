@@ -211,7 +211,7 @@ export const EditableFilterDropdownButton = ({
   };
 
   const getFinalFocusElement = () =>
-    getEmptyRecordFilterChipInput(valueInputId) ?? true;
+    getEmptyRecordFilterChipInput(valueInputId) ?? menuAnchorElement;
 
   const handleOperandSelect = (operand: RecordFilterOperand) => {
     const recordFilterWithOperand = { ...recordFilter, operand };

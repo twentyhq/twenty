@@ -125,7 +125,7 @@ export const DashboardFilterChipDropdown = ({
   const getOperandMenuFinalFocus = () =>
     getEmptyRecordFilterChipInput(
       getDashboardFilterValueInputId(filter.id, placement),
-    ) ?? true;
+    ) ?? menuAnchorElement;
 
   return (
     <>
@@ -177,6 +177,7 @@ export const DashboardFilterChipDropdown = ({
           dropdownId={valueDropdownId}
           type={dropdownType}
           anchor={menuAnchorElement}
+          finalFocus={() => menuAnchorElement}
           width={contentWidth}
           aria-label={filter.label}
           placement={placement}
