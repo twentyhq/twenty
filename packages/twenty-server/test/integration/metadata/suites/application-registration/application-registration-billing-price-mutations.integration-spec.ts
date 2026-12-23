@@ -117,6 +117,42 @@ describe('Application registration billing price mutations', () => {
     ]);
   });
 
+  it('should store the free units of a price billed per unit and return them', async () => {
+    const { data } = await createApplicationRegistrationBillingPrice({
+      input: {
+        applicationRegistrationId,
+        label: 'Per member',
+        amountCents: 500,
+        per: 'WORKSPACE_MEMBER',
+        freeQuantity: 2,
+      },
+    });
+
+    expect(
+      data.createApplicationRegistrationBillingPrice.billingPrices,
+    ).toMatchObject([{ per: 'WORKSPACE_MEMBER', freeQuantity: 2 }]);
+    expect(
+      await findStoredBillingPrices(applicationRegistrationId),
+    ).toMatchObject([{ per: 'WORKSPACE_MEMBER', freeQuantity: 2 }]);
+  });
+
+  it('should reject free units on a price billed once per workspace', async () => {
+    const { errors } = await createApplicationRegistrationBillingPrice({
+      input: {
+        applicationRegistrationId,
+        label: 'Platform fee',
+        amountCents: 1000,
+        freeQuantity: 2,
+      },
+      expectToFail: true,
+    });
+
+    expect(errors).toBeDefined();
+    expect(
+      (await findStoredBillingPrices(applicationRegistrationId)) ?? [],
+    ).toEqual([]);
+  });
+
   it('should keep every price added at the same time', async () => {
     const labels = ['First', 'Second', 'Third', 'Fourth', 'Fifth'];
 

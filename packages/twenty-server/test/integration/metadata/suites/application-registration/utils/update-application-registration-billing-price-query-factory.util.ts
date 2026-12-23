@@ -21,6 +21,7 @@ export const updateApplicationRegistrationBillingPriceQueryFactory = ({
           amountCents
           currency
           per
+          freeQuantity
         }
       }
     }

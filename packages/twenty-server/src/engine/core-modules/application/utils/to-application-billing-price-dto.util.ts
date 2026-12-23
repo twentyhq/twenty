@@ -13,4 +13,5 @@ export const toApplicationBillingPriceDto = (
   amountCents: price.amountCents,
   currency: price.currency ?? DEFAULT_APPLICATION_PRICE_CURRENCY,
   per: price.per ?? null,
+  freeQuantity: price.freeQuantity ?? null,
 });

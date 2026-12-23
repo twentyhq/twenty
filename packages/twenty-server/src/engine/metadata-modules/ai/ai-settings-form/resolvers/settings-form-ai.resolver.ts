@@ -14,6 +14,8 @@ import { BillingGraphqlApiExceptionFilter } from 'src/engine/core-modules/billin
 import { ResolverValidationPipe } from 'src/engine/core-modules/graphql/pipes/resolver-validation.pipe';
 import { UsageLimitGraphqlApiExceptionFilter } from 'src/engine/core-modules/usage-limit/filters/usage-limit-graphql-api-exception.filter';
 import { type FlatWorkspace } from 'src/engine/core-modules/workspace/types/flat-workspace.type';
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
+import { AuthContext } from 'src/engine/decorators/auth/auth-context.decorator';
 import { AuthUserWorkspaceId } from 'src/engine/decorators/auth/auth-user-workspace-id.decorator';
 import { AuthWorkspaceMemberId } from 'src/engine/decorators/auth/auth-workspace-member-id.decorator';
 import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorator';
@@ -53,11 +55,13 @@ export class SettingsFormAiResolver {
   @Mutation(() => SettingsFormAiResultDTO)
   async runSettingsFormAi(
     @Args('input') input: RunSettingsFormAiInputDTO,
+    @AuthContext() authContext: WorkspaceAuthContext,
     @AuthWorkspace() workspace: FlatWorkspace,
     @AuthUserWorkspaceId() userWorkspaceId: string,
     @AuthWorkspaceMemberId() workspaceMemberId: string,
   ): Promise<SettingsFormAiResultDTO> {
     return this.settingsFormAiService.run({
+      authContext,
       workspace,
       userWorkspaceId,
       workspaceMemberId,

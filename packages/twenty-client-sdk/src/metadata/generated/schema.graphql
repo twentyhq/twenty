@@ -610,6 +610,7 @@ type ApplicationBillingPrice {
   amountCents: Int!
   billingPeriod: ApplicationBillingPricePeriod!
   currency: ApplicationBillingPriceCurrency!
+  freeQuantity: Int
   label: String!
   per: ApplicationBillingPriceUnit
   type: ApplicationBillingPriceType!
@@ -1835,6 +1836,7 @@ type CreateApplicationRegistration {
 input CreateApplicationRegistrationBillingPriceInput {
   amountCents: Int!
   applicationRegistrationId: String!
+  freeQuantity: Int
   label: String!
   per: ApplicationBillingPriceUnit
 }
@@ -5962,6 +5964,7 @@ input UpdateApplicationRegistrationBillingInput {
 input UpdateApplicationRegistrationBillingPriceInput {
   amountCents: Int!
   applicationRegistrationId: String!
+  freeQuantity: Int
   label: String!
   per: ApplicationBillingPriceUnit
   universalIdentifier: String!

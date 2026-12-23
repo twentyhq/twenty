@@ -25962,7 +25962,7 @@ msgstr "Upiti koji su se oslanjali na njega vratiće se na sekvencijalno skenira
 #. js-lingui-id: q5AVyj
 #: src/modules/settings/data-model/object-details/components/tabs/SettingsObjectIndexesSection.tsx
 msgid "Queries that relied on it will fall back to a sequential scan. You can't recreate it on your current plan."
-msgstr ""
+msgstr "Upiti koji su se oslanjali na njega vratiće se na sekvencijalno skeniranje. Ne možete ga ponovo kreirati u okviru trenutnog plana."
 
 #. js-lingui-id: bfgr/e
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowEditActionClassify.tsx
@@ -29375,7 +29375,7 @@ msgstr "Izaberite bar jedan radni dan."
 #. js-lingui-id: KplOCi
 #: src/modules/object-record/record-board/record-board-card/components/RecordBoardCardHeader.tsx
 msgid "Select card"
-msgstr ""
+msgstr "Izaberite karticu"
 
 #. js-lingui-id: 21YIUv
 #: src/modules/spreadsheet-import/steps/components/MatchColumnsStep/components/TemplateColumn.tsx
@@ -35184,7 +35184,7 @@ msgstr "Nadogradite na {auditLogsPlanLabel} da biste videli ove evidencije."
 #. js-lingui-id: +UaMOS
 #: src/modules/settings/data-model/object-details/components/tabs/SettingsObjectIndexesSection.tsx
 msgid "Upgrade to {customIndexesPlanLabel} to create indexes"
-msgstr ""
+msgstr "Nadogradite na {customIndexesPlanLabel} da biste kreirali indekse"
 
 #. js-lingui-id: U1YpEh
 #: src/modules/settings/roles/components/SettingsRolesList.tsx

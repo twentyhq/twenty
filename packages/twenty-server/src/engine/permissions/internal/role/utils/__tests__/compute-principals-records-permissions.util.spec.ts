@@ -940,6 +940,7 @@ describe('computePrincipalsRecordsPermissions with a scope', () => {
         apiKeyId,
         runtimeLimitingRole: hasScope
           ? {
+              scope: {},
               recordsPermissions: buildRoleRecordsPermissions(
                 isDefined(scopeObjectPermissions)
                   ? { [INVOICE_ID]: scopeObjectPermissions }
