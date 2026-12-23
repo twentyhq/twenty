@@ -8,7 +8,9 @@ import { type AlloSettings } from 'src/types/allo-settings.type';
 export const updateAlloSettingsOrThrow = async ({
   contactCreationPolicy,
   isNameMatchingEnabled,
-}: Partial<AlloSettings>): Promise<AlloSettings> => {
+}: Partial<
+  Pick<AlloSettings, 'contactCreationPolicy' | 'isNameMatchingEnabled'>
+>): Promise<AlloSettings> => {
   const metadataApiClient = new MetadataApiClient();
 
   if (isDefined(contactCreationPolicy)) {

@@ -1,8 +1,8 @@
 import { MetadataApiClient } from 'twenty-client-sdk/metadata';
 
 import { APPLICATION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
-import { parseAlloSettings } from 'src/front-components/utils/parse-allo-settings.util';
 import { type AlloSettings } from 'src/types/allo-settings.type';
+import { resolveAlloSettings } from 'src/utils/resolve-allo-settings.util';
 
 export const fetchAlloSettingsOrThrow = async (): Promise<AlloSettings> => {
   const { findOneApplication } = await new MetadataApiClient().query({
@@ -12,5 +12,12 @@ export const fetchAlloSettingsOrThrow = async (): Promise<AlloSettings> => {
     },
   });
 
-  return parseAlloSettings(findOneApplication.applicationVariables);
+  return resolveAlloSettings(
+    Object.fromEntries(
+      findOneApplication.applicationVariables.map(({ key, value }) => [
+        key,
+        value,
+      ]),
+    ),
+  );
 };
