@@ -1,5 +1,7 @@
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { getToastOptionsFromError } from '@/error-handler/utils/getToastOptionsFromError';
+// Christmas: remove with the theme
+import { christmasIsActiveState } from '@/christmas/states/christmasIsActiveState';
 // Salesfarce: remove with the theme
 import { salesfarceIsActiveState } from '@/salesfarce/states/salesfarceIsActiveState';
 import { useUpdateWorkspaceMemberSettings } from '@/workspace-member/hooks/useUpdateWorkspaceMemberSettings';
@@ -60,6 +62,11 @@ export const useColorScheme = () => {
 
         // Salesfarce: remove with the theme
         if (store.get(salesfarceIsActiveState.atom)) {
+          reloadWindow();
+        }
+
+        // Christmas: remove with the theme
+        if (store.get(christmasIsActiveState.atom)) {
           reloadWindow();
         }
       } catch (error) {
