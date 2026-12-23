@@ -4,15 +4,26 @@ const now = new Date('2026-01-01T12:00:00.000Z');
 const autoLoginWindow = '10m';
 
 describe('canCredentialAutoLoginIntoWorkspaces', () => {
-  it('should allow a workspace-scoped credential whatever its age', () => {
+  it('should refuse a workspace-scoped credential inside the window', () => {
     expect(
       canCredentialAutoLoginIntoWorkspaces({
         isWorkspaceScopedCredential: true,
-        authenticatedAt: new Date('2025-01-01T12:00:00.000Z'),
+        authenticatedAt: new Date('2026-01-01T11:59:00.000Z'),
         autoLoginWindow,
         now,
       }),
-    ).toBe(true);
+    ).toBe(false);
+  });
+
+  it('should refuse a workspace-scoped credential with no authentication time', () => {
+    expect(
+      canCredentialAutoLoginIntoWorkspaces({
+        isWorkspaceScopedCredential: true,
+        authenticatedAt: undefined,
+        autoLoginWindow,
+        now,
+      }),
+    ).toBe(false);
   });
 
   it('should allow a user-level credential inside the window', () => {

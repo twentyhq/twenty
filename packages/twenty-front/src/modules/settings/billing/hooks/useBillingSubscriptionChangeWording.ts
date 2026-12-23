@@ -1,5 +1,6 @@
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { useNumberFormat } from '@/localization/hooks/useNumberFormat';
+import { SETTINGS_BILLING_LOG_RETENTION_COMPARISON_ROW } from '@/settings/billing/constants/SettingsBillingLogRetentionComparisonRow';
 import { useBillingWording } from '@/settings/billing/hooks/useBillingWording';
 import { useCurrentPlan } from '@/settings/billing/hooks/useCurrentPlan';
 import { useFormatPrices } from '@/settings/billing/hooks/useFormatPrices';
@@ -8,6 +9,7 @@ import { useNextPlan } from '@/settings/billing/hooks/useNextPlan';
 import { type BillingSubscriptionChange } from '@/settings/billing/types/BillingSubscriptionChange';
 import { type BillingSubscriptionChangeWording } from '@/settings/billing/types/BillingSubscriptionChangeWording';
 import { type SettingsBillingPlanInterval } from '@/settings/billing/types/SettingsBillingPlanComparison';
+import { getFeatureLabelsLostOnPlanSwitch } from '@/settings/billing/utils/getFeatureLabelsLostOnPlanSwitch';
 import { isBillingSubscriptionChangeImmediate } from '@/settings/billing/utils/isBillingSubscriptionChangeImmediate';
 import { isBillingSubscriptionChangeUpgrade } from '@/settings/billing/utils/isBillingSubscriptionChangeUpgrade';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
@@ -17,6 +19,7 @@ import {
   assertIsDefinedOrThrow,
   assertUnreachable,
   isDefined,
+  isNonEmptyArray,
 } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import {
@@ -49,8 +52,12 @@ export const useBillingSubscriptionChangeWording = () => {
   const subscriptionStatus = useSubscriptionStatus();
   const isTrialing = subscriptionStatus === SubscriptionStatus.Trialing;
   const { formatPrices } = useFormatPrices();
-  const { getBeautifiedRenewDate, getBillingPlanLabel, getIntervalLabel } =
-    useBillingWording();
+  const {
+    getBeautifiedRenewDate,
+    getBillingPlanLabel,
+    getIntervalLabel,
+    hasSameLabelAsCurrentPlan,
+  } = useBillingWording();
 
   const getIntervalAdjective = (interval: SubscriptionInterval) =>
     getIntervalLabel(interval === SubscriptionInterval.Month, true);
@@ -108,17 +115,26 @@ export const useBillingSubscriptionChangeWording = () => {
       : 'SCHEDULED';
   };
 
+  const isDowngradeToSameLabel = (planKey: BillingPlanKey) =>
+    hasSameLabelAsCurrentPlan(planKey) &&
+    currentPlan.downgradePlanKeys.includes(planKey);
+
   const getSwitchPlanLeadSentence = (
     change: Extract<BillingSubscriptionChange, { type: 'SWITCH_PLAN' }>,
   ) => {
     const planLabel = getBillingPlanLabel(change.targetPlanKey);
-    const isNewVersionOfCurrentPlan =
-      planLabel === getBillingPlanLabel(currentPlanKey);
+    const isNewVersionOfCurrentPlan = hasSameLabelAsCurrentPlan(
+      change.targetPlanKey,
+    );
 
     if (isTrialing) {
       return isNewVersionOfCurrentPlan
         ? t`Your plan moves to the new ${planLabel} plan immediately and your trial continues.`
         : t`Your plan switches to ${planLabel} immediately and your trial continues.`;
+    }
+
+    if (isDowngradeToSameLabel(change.targetPlanKey)) {
+      return t`Your plan switches to the new ${planLabel} plan on ${getBeautifiedRenewDate()}, at the end of your current billing period.`;
     }
 
     if (currentPlan.downgradePlanKeys.includes(change.targetPlanKey)) {
@@ -137,7 +153,11 @@ export const useBillingSubscriptionChangeWording = () => {
   ) => {
     const planLabel = getBillingPlanLabel(change.targetPlanKey);
 
-    if (planLabel === getBillingPlanLabel(currentPlanKey)) {
+    if (isDowngradeToSameLabel(change.targetPlanKey)) {
+      return t`Switch to the new ${planLabel} plan?`;
+    }
+
+    if (hasSameLabelAsCurrentPlan(change.targetPlanKey)) {
       return t`Move to the new ${planLabel} plan?`;
     }
 
@@ -149,6 +169,42 @@ export const useBillingSubscriptionChangeWording = () => {
     });
 
     return isUpgrade ? t`Upgrade to ${planLabel}?` : t`Switch to ${planLabel}?`;
+  };
+
+  const getSameLabelDowngradeNote = (targetPlanKey: BillingPlanKey) => {
+    const lostFeatureLabels = getFeatureLabelsLostOnPlanSwitch({
+      currentPlanKey,
+      targetPlanKey,
+    });
+
+    if (
+      !isDowngradeToSameLabel(targetPlanKey) ||
+      !isNonEmptyArray(lostFeatureLabels)
+    ) {
+      return undefined;
+    }
+
+    const planLabel = getBillingPlanLabel(targetPlanKey);
+    const lostFeatures = lostFeatureLabels
+      .map((featureLabel) => t(featureLabel))
+      .join(', ');
+
+    return t`Not included in the new ${planLabel} plan: ${lostFeatures}.`;
+  };
+
+  const getLogRetentionNote = (targetPlanKey: BillingPlanKey) => {
+    const { plans } = SETTINGS_BILLING_LOG_RETENTION_COMPARISON_ROW;
+    const currentLogRetention = t(plans[currentPlanKey].text);
+    const targetLogRetention = t(plans[targetPlanKey].text);
+
+    if (
+      !isDowngradeToSameLabel(targetPlanKey) ||
+      currentLogRetention === targetLogRetention
+    ) {
+      return undefined;
+    }
+
+    return t`Log retention drops to ${targetLogRetention} and older logs are deleted.`;
   };
 
   const getSwitchIntervalLeadSentence = (
@@ -189,6 +245,8 @@ export const useBillingSubscriptionChangeWording = () => {
         planKey: change.targetPlanKey,
         timing: getChargeTiming(change),
       }),
+      getSameLabelDowngradeNote(change.targetPlanKey),
+      getLogRetentionNote(change.targetPlanKey),
       isDefined(selectedInterval) && selectedInterval !== upcomingInterval
         ? getStepNote(selectedInterval)
         : undefined,
@@ -222,8 +280,15 @@ export const useBillingSubscriptionChangeWording = () => {
     return {
       title: t`Cancel plan switching?`,
       subtitle: [
-        t`This cancels the scheduled switch to ${upcomingPlanLabel} on ${getBeautifiedRenewDate()}.`,
-        t`You stay on the ${currentPlanLabel} plan.`,
+        ...(hasSameLabelAsCurrentPlan(upcomingPlanKey)
+          ? [
+              t`This cancels the scheduled switch to the new ${upcomingPlanLabel} plan on ${getBeautifiedRenewDate()}.`,
+              t`You stay on your current ${currentPlanLabel} plan.`,
+            ]
+          : [
+              t`This cancels the scheduled switch to ${upcomingPlanLabel} on ${getBeautifiedRenewDate()}.`,
+              t`You stay on the ${currentPlanLabel} plan.`,
+            ]),
         ...(isIntervalSwitchScheduled
           ? [
               t`Your scheduled switch to ${upcomingIntervalAdjective} billing on ${getBeautifiedRenewDate()} is kept.`,
@@ -258,7 +323,9 @@ export const useBillingSubscriptionChangeWording = () => {
           t`You keep ${currentIntervalAdjective} billing on the ${currentPlanLabel} plan.`,
           ...(isPlanSwitchScheduled
             ? [
-                t`Your scheduled switch to ${upcomingPlanLabel} on ${getBeautifiedRenewDate()} is kept.`,
+                hasSameLabelAsCurrentPlan(upcomingPlanKey)
+                  ? t`Your scheduled switch to the new ${upcomingPlanLabel} plan on ${getBeautifiedRenewDate()} is kept.`
+                  : t`Your scheduled switch to ${upcomingPlanLabel} on ${getBeautifiedRenewDate()} is kept.`,
                 getChargeSentence({
                   interval: currentInterval,
                   planKey: upcomingPlanKey,

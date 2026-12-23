@@ -7510,11 +7510,6 @@ msgctxt "fieldMetadata.label"
 msgid "iCal UID"
 msgstr "iCal UID"
 
-#. js-lingui-id: QDaHbi
-#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-icon-flat-field-metadata.util.ts
-msgid "Icon default value has an unsupported color"
-msgstr ""
-
 #. js-lingui-id: OtYhMx
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/build-standard-target-flat-field-metadatas.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-access-group-standard-flat-field-metadata.util.ts
@@ -7935,11 +7930,6 @@ msgstr "Ongeldige kategorieë in veldinstellings"
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "Invalid classification request."
 msgstr "Ongeldige klassifikasieversoek."
-
-#. js-lingui-id: EGQ4Ob
-#: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-icon-color-sub-field-or-throw.util.ts
-msgid "Invalid color for icon."
-msgstr ""
 
 #. js-lingui-id: lyfeGa
 #: src/engine/metadata-modules/command-menu-item/command-menu-item.exception.ts
@@ -8669,11 +8659,6 @@ msgstr "Ongeldige waarde vir FILES-veld \"{fieldName}\" - {errorMessage}"
 #: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-full-name-field-or-throw.util.ts
 msgid "Invalid value for full name."
 msgstr "Ongeldige waarde vir volledige naam."
-
-#. js-lingui-id: gYiz7D
-#: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-icon-field-or-throw.util.ts
-msgid "Invalid value for icon."
-msgstr ""
 
 #. js-lingui-id: UiMJoF
 #: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-raw-json-field-or-throw.util.ts
@@ -10575,6 +10560,11 @@ msgstr "Geen klassifikasiemodel is gekonfigureer nie."
 #: src/modules/calendar/calendar-event-creation-manager/services/calendar-event-composer.service.ts
 msgid "No connected account found for id \"{connectedAccountId}\""
 msgstr "Geen gekoppelde rekening vir ID \"{connectedAccountId}\" gevind nie"
+
+#. js-lingui-id: clzF4d
+#: src/modules/calendar/calendar-event-creation-manager/services/calendar-event-composer.service.ts
+msgid "No Google, Microsoft or CalDAV account with calendar sync is available to you in this workspace"
+msgstr ""
 
 #. js-lingui-id: oRDTVp
 #: src/modules/calendar/calendar-event-creation-manager/services/calendar-event-composer.service.ts
