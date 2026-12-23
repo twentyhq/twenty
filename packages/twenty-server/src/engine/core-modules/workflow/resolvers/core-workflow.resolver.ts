@@ -94,6 +94,14 @@ const CORE_WORKFLOW_READ_ACCESS_POLICY: AccessPolicy = {
   requiredPermissionFlags: [PermissionFlagType.WORKFLOWS],
 };
 
+const CORE_WORKFLOWS_RUNNING_AS_ACCESS_POLICY: AccessPolicy = {
+  authPrincipals: CORE_WORKFLOW_READ_ACCESS_POLICY.authPrincipals,
+  requiredPermissionFlags: [
+    PermissionFlagType.WORKFLOWS,
+    PermissionFlagType.WORKSPACE_MEMBERS,
+  ],
+};
+
 @CoreResolver()
 @UsePipes(ResolverValidationPipe)
 @UseFilters(
@@ -307,15 +315,7 @@ export class CoreWorkflowResolver {
   @Query(() => CoreWorkflowsByRunIdentityDTO, {
     description: 'Active automatic workflows whose runs act as this member',
   })
-  @UseGuards(
-    AccessPolicyGuard({
-      ...CORE_WORKFLOW_READ_ACCESS_POLICY,
-      requiredPermissionFlags: [
-        PermissionFlagType.WORKFLOWS,
-        PermissionFlagType.WORKSPACE_MEMBERS,
-      ],
-    }),
-  )
+  @UseGuards(AccessPolicyGuard(CORE_WORKFLOWS_RUNNING_AS_ACCESS_POLICY))
   async coreWorkflowsRunningAs(
     @AuthWorkspace()
     { id: workspaceId, workspaceCustomApplicationId }: WorkspaceEntity,
