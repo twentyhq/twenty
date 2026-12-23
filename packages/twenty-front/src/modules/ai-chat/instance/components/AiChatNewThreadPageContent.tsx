@@ -1,5 +1,6 @@
 import { styled } from '@linaria/react';
 import { useId } from 'react';
+import { MOBILE_VIEWPORT, themeCssVariables } from 'twenty-ui/theme';
 
 import { AiChatNewThreadPageHeader } from '@/ai-chat/instance/components/AiChatNewThreadPageHeader';
 import { AiChatSurfaceView } from '@/ai-chat/instance/components/AiChatSurfaceView';
@@ -9,6 +10,8 @@ import { newAiChatThreadIdState } from '@/ai-chat/states/newAiChatThreadIdState'
 import { PageCardLayout } from '@/ui/layout/page/components/PageCardLayout';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 
+const MOBILE_NAVIGATION_BAR_RESERVED_SPACE = themeCssVariables.spacing[20];
+
 const StyledChatContainer = styled.div`
   --ai-chat-content-max-width: 768px;
 
@@ -17,6 +20,10 @@ const StyledChatContainer = styled.div`
   flex-direction: column;
   min-height: 0;
   width: 100%;
+
+  @media (max-width: ${MOBILE_VIEWPORT}px) {
+    padding-bottom: ${MOBILE_NAVIGATION_BAR_RESERVED_SPACE};
+  }
 `;
 
 type AiChatNewThreadPageContentProps = {
