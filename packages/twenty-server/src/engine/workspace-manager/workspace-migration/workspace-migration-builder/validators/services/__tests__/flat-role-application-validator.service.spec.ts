@@ -24,7 +24,7 @@ const FLAT_ROLE: UniversalFlatRole = {
   icon: null,
   canUpdateAllSettings: false,
   canAccessAllTools: false,
-  canAccessAllAgentChatChannels: false,
+  canAccessAllInboxChannels: false,
   canAccessAllApplications: false,
   canReadAllObjectRecords: false,
   canCreateAllObjectRecords: false,

@@ -30,7 +30,7 @@ const buildFlatRole = (
 ): FlatRole => ({
   ...FLAT_ENTITY_DEFAULTS,
   label: 'Role',
-  canAccessAllAgentChatChannels: false,
+  canAccessAllInboxChannels: false,
   canAccessAllApplications: false,
   canReadAllObjectRecords: false,
   canCreateAllObjectRecords: false,
