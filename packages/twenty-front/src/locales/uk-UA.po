@@ -5540,12 +5540,12 @@ msgstr "Аватар"
 #: src/modules/settings/data-model/constants/SettingsCompositeFieldTypeConfigs.ts
 msgctxt "Field type"
 msgid "Avatar"
-msgstr ""
+msgstr "Аватар"
 
 #. js-lingui-id: JC0nnT
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
 msgid "Avatar type"
-msgstr ""
+msgstr "Тип аватара"
 
 #. js-lingui-id: 3uQmjD
 #: src/modules/object-record/record-board/record-board-column/utils/getAggregateOperationLabel.ts
@@ -5635,7 +5635,7 @@ msgstr "Фон"
 #. js-lingui-id: MLZyiY
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
 msgid "Background color"
-msgstr ""
+msgstr "Колір фону"
 
 #. js-lingui-id: k1bLf+
 #: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
@@ -5780,7 +5780,7 @@ msgstr "Виставити рахунок вашому робочому прос
 #. js-lingui-id: Fhs3lW
 #: src/modules/marketplace/utils/buildApplicationBillingSummary.ts
 msgid "Bill your workspace {price} per account, first {freeQuantity} free"
-msgstr ""
+msgstr "Виставляйте рахунки за робочий простір: {price} за обліковий запис, перші {freeQuantity} безкоштовно"
 
 #. js-lingui-id: oy0GSN
 #: src/modules/marketplace/utils/buildApplicationBillingSummary.ts
@@ -5790,7 +5790,7 @@ msgstr "Виставляйте рахунок за робочий простір
 #. js-lingui-id: 0CJ367
 #: src/modules/marketplace/utils/buildApplicationBillingSummary.ts
 msgid "Bill your workspace {price} per member, first {freeQuantity} free"
-msgstr ""
+msgstr "Виставляйте рахунки за робочий простір: {price} за учасника, перші {freeQuantity} безкоштовно"
 
 #. js-lingui-id: aIkeAd
 #: src/modules/settings/billing/components/internal/SettingsBillingPlanComparisonTable.tsx
@@ -9913,7 +9913,7 @@ msgstr "Поточна дата"
 #. js-lingui-id: aQm4W7
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputImagePanel.tsx
 msgid "Current image"
-msgstr ""
+msgstr "Поточне зображення"
 
 #. js-lingui-id: e+awVn
 #: src/modules/workflow/workflow-variables/constants/WorkflowPersistedOutputSchemaLabels.ts
@@ -13137,7 +13137,7 @@ msgstr "Введіть значення, яке потрібно зберегт�
 #. js-lingui-id: wdpIHN
 #: src/modules/settings/applications/validation-schemas/applicationRegistrationPriceFormSchema.ts
 msgid "Enter a whole number"
-msgstr ""
+msgstr "Введіть ціле число"
 
 #. js-lingui-id: lU5cVU
 #: src/modules/object-record/record-field/ui/form-types/components/FormCurrencyFieldInput.tsx
@@ -15725,7 +15725,7 @@ msgstr "Франція"
 #. js-lingui-id: UzfHZ+
 #: src/modules/settings/applications/utils/getApplicationBillingPriceFreeQuantityLabel.ts
 msgid "Free connected accounts"
-msgstr ""
+msgstr "Безкоштовні підключені облікові записи"
 
 #. js-lingui-id: fQrBme
 #: src/modules/onboarding/components/free-credits/OnboardingFreeCreditsPill.tsx
@@ -15746,7 +15746,7 @@ msgstr "Безкоштовно протягом пробного періоду,
 #. js-lingui-id: 5DzVuv
 #: src/modules/settings/applications/utils/getApplicationBillingPriceFreeQuantityLabel.ts
 msgid "Free members"
-msgstr ""
+msgstr "Безкоштовні учасники"
 
 #. js-lingui-id: x2qGE3
 #: src/modules/settings/admin-panel/constants/BillingArrangementTypeLabels.ts
@@ -15756,7 +15756,7 @@ msgstr "Безкоштовні місця"
 #. js-lingui-id: 8MkKcD
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 msgid "Free units"
-msgstr ""
+msgstr "Безкоштовні одиниці"
 
 #. js-lingui-id: qnGXGD
 #: src/pages/onboarding/UpgradeFreeTrial.tsx
@@ -17036,7 +17036,7 @@ msgstr "Іконка та назва"
 #. js-lingui-id: ELJlha
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
 msgid "Icon color"
-msgstr ""
+msgstr "Колір значка"
 
 #. js-lingui-id: omcRJl
 #: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
@@ -20955,7 +20955,7 @@ msgstr "Щомісяця"
 #. js-lingui-id: q501+i
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 msgid "Monthly amount for new installations, and the units a workspace is not billed for"
-msgstr ""
+msgstr "Щомісячна кількість для нових установлень і одиниці, за які робочий простір не виставляється рахунок"
 
 #. js-lingui-id: WHc/gS
 #: src/modules/activities/calendar/components/CalendarEventComposerRecurrenceFields.tsx
@@ -21234,7 +21234,7 @@ msgstr "Для збереження має бути істинним. Запис
 #. js-lingui-id: nuzrxD
 #: src/modules/object-record/spreadsheet-import/utils/getSpreadSheetFieldValidationDefinitions.ts
 msgid "must only use categories set up on this field"
-msgstr ""
+msgstr "можна використовувати лише категорії, налаштовані в цьому полі"
 
 #. js-lingui-id: dyTFhW
 #: src/modules/settings/roles/role-permissions/object-overrides/utils/getRowLevelPermissionRuleLabel.ts
@@ -22134,7 +22134,7 @@ msgstr "Немає доступного часу. Виберіть іншу да
 #. js-lingui-id: JovN0g
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
 msgid "No background"
-msgstr ""
+msgstr "Без фону"
 
 #. js-lingui-id: 8whThc
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingContent.tsx
@@ -27137,7 +27137,7 @@ msgstr "Видалити з бічної панелі"
 #. js-lingui-id: 5ywtDz
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputImagePanel.tsx
 msgid "Remove image"
-msgstr ""
+msgstr "Видалити зображення"
 
 #. js-lingui-id: np3jVO
 #: src/pages/settings/members/tabs/SettingsWorkspaceMembersInviteTab.tsx
@@ -27393,7 +27393,7 @@ msgstr "Повторювати в"
 #. js-lingui-id: YOzD/a
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputImagePanel.tsx
 msgid "Replace image"
-msgstr ""
+msgstr "Замінити зображення"
 
 #. js-lingui-id: q8Id6J
 #: src/modules/side-panel/pages/page-layout/components/WidgetSettingsManageSection.tsx
@@ -35418,7 +35418,7 @@ msgstr "Завантажити файли"
 #. js-lingui-id: 6MxxvO
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputImagePanel.tsx
 msgid "Upload image"
-msgstr ""
+msgstr "Завантажити зображення"
 
 #. js-lingui-id: QfiWpJ
 #: src/modules/auth/sign-in-up/components/internal/SignInUpWorkspaceCreationForm.tsx
