@@ -326,7 +326,6 @@ export const resolvePermissionsPrincipalsWithRoles = ({
 }: {
   authContext: PermissionsAuthContext;
   roleMaps: PermissionsPrincipalsRoleMaps;
-  // The scope limits of the context, resolved
   runtimeLimitingRoles: RuntimeLimitingRole[];
 }): PermissionsPrincipalsWithRolesContext | undefined => {
   const identities = getPermissionsIdentitiesFromAuthContext(authContext);
