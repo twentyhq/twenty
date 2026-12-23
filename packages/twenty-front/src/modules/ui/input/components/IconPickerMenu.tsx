@@ -7,17 +7,13 @@ import { LightIconButton } from 'twenty-ui/components/input';
 import { Dropdown } from 'twenty-ui/components/navigation';
 import { type IconComponent } from 'twenty-ui/icon';
 import { useIcons } from 'twenty-ui/icon/provider';
-import { ColorSample } from 'twenty-ui/primitives/data-display';
 import { type ThemeColor, themeCssVariables } from 'twenty-ui/theme';
 
-import { ThemeColorPickerMenu } from '@/ui/input/components/ThemeColorPickerMenu';
 import { ICON_PICKER_DROPDOWN_CONTENT_WIDTH } from '@/ui/input/components/constants/IconPickerDropdownContentWidth';
 import { IconPickerScrollEffect } from '@/ui/input/effect-components/IconPickerScrollEffect';
 import { iconPickerVisibleCountState } from '@/ui/input/states/iconPickerVisibleCountState';
 import { getIconPickerLabel } from '@/ui/input/utils/getIconPickerLabel';
 import { getIconPickerSearchScore } from '@/ui/input/utils/getIconPickerSearchScore';
-import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent';
-import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 
 type IconPickerMenuProps = {
@@ -26,10 +22,6 @@ type IconPickerMenuProps = {
   selectedIconKey?: string;
   dropdownWidth?: number;
   iconColor?: ThemeColor;
-  iconColorPicker?: {
-    selectedColor: ThemeColor;
-    onColorChange: (color: ThemeColor) => void;
-  };
   searchRowActions?: ReactNode;
 };
 
@@ -61,7 +53,6 @@ export const IconPickerMenu = ({
   selectedIconKey,
   dropdownWidth = ICON_PICKER_DROPDOWN_CONTENT_WIDTH,
   iconColor,
-  iconColorPicker,
   searchRowActions,
 }: IconPickerMenuProps) => {
   const { t } = useLingui();
@@ -109,11 +100,9 @@ export const IconPickerMenu = ({
         (ICON_CELL_WIDTH + ICON_GRID_GAP),
     ),
   );
-  const selectedColor = iconColorPicker?.selectedColor ?? iconColor;
-  const displayColor = isDefined(selectedColor)
-    ? getIconTileColorShades(selectedColor).iconColor
+  const displayColor = isDefined(iconColor)
+    ? getIconTileColorShades(iconColor).iconColor
     : undefined;
-  const colorDropdownId = `${dropdownId}-icon-color-picker`;
 
   return (
     <StyledPopupContent data-click-outside-id={dropdownId}>
@@ -126,34 +115,6 @@ export const IconPickerMenu = ({
             onValueChange={setSearchString}
           />
         </StyledSearchContainer>
-        {isDefined(iconColorPicker) && (
-          <DropdownRoot dropdownId={colorDropdownId} type="picker">
-            <Dropdown.Trigger
-              render={
-                <LightIconButton aria-label={t`Choose icon color`}>
-                  <ColorSample
-                    colorName={iconColorPicker.selectedColor}
-                    size="md"
-                  />
-                </LightIconButton>
-              }
-            />
-            <DropdownContent
-              side="right"
-              align="start"
-              sideOffset={-24}
-              alignOffset={24}
-              width={dropdownWidth}
-            >
-              <StyledPopupContent data-click-outside-id={colorDropdownId}>
-                <ThemeColorPickerMenu
-                  selectedColor={iconColorPicker.selectedColor}
-                  onSelectColor={iconColorPicker.onColorChange}
-                />
-              </StyledPopupContent>
-            </DropdownContent>
-          </DropdownRoot>
-        )}
         {searchRowActions}
       </StyledSearchRow>
       <Dropdown.Separator />
