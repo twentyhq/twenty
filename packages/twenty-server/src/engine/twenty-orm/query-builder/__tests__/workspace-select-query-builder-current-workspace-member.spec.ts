@@ -39,19 +39,24 @@ const tableShapeReadingCurrentWorkspaceMemberField: WorkspaceTableShape = {
   ],
 };
 
+const buildContextParameters = (currentWorkspaceMemberId: string | null) => ({
+  [COMPUTED_COLUMN_CURRENT_WORKSPACE_MEMBER_ID_PARAMETER_NAME]:
+    currentWorkspaceMemberId,
+});
+
 const buildQueryBuilderReadingCurrentWorkspaceMember = (
-  currentWorkspaceMemberId?: string | null,
+  contextParameters?: Record<string, unknown>,
 ) =>
   buildQueryBuilder({
     tableShape: tableShapeReadingCurrentWorkspaceMember,
-    currentWorkspaceMemberId,
+    contextParameters,
   });
 
 const getExecutedStatement = async (
-  currentWorkspaceMemberId?: string | null,
+  contextParameters?: Record<string, unknown>,
 ) => {
   const { queryBuilder, executedStatements } =
-    buildQueryBuilderReadingCurrentWorkspaceMember(currentWorkspaceMemberId);
+    buildQueryBuilderReadingCurrentWorkspaceMember(contextParameters);
 
   await queryBuilder.setFindOptions({ select: { id: true } }).getMany();
 
@@ -60,7 +65,9 @@ const getExecutedStatement = async (
 
 describe('WorkspaceSelectQueryBuilder current workspace member', () => {
   it('should bind the reader to a computed column that reads it', async () => {
-    const statement = await getExecutedStatement('member-id');
+    const statement = await getExecutedStatement(
+      buildContextParameters('member-id'),
+    );
 
     expect(statement.text).toContain(
       '"record"."companyId" IS NOT DISTINCT FROM $1::uuid',
@@ -69,7 +76,9 @@ describe('WorkspaceSelectQueryBuilder current workspace member', () => {
   });
 
   it('should bind null when the reader is not a member', async () => {
-    expect((await getExecutedStatement(null)).values).toEqual([null]);
+    const statement = await getExecutedStatement(buildContextParameters(null));
+
+    expect(statement.values).toEqual([null]);
   });
 
   it('should refuse the statement when no reader was given', async () => {
@@ -80,7 +89,9 @@ describe('WorkspaceSelectQueryBuilder current workspace member', () => {
 
   it('should keep the reader of the query context when a parameter takes its name', async () => {
     const { queryBuilder, executedStatements } =
-      buildQueryBuilderReadingCurrentWorkspaceMember('member-id');
+      buildQueryBuilderReadingCurrentWorkspaceMember(
+        buildContextParameters('member-id'),
+      );
 
     await queryBuilder
       .setParameter(
@@ -94,7 +105,9 @@ describe('WorkspaceSelectQueryBuilder current workspace member', () => {
 
   it('should bind the reader to a count and to a cloned builder', async () => {
     const { queryBuilder, executedStatements } =
-      buildQueryBuilderReadingCurrentWorkspaceMember('member-id');
+      buildQueryBuilderReadingCurrentWorkspaceMember(
+        buildContextParameters('member-id'),
+      );
 
     await queryBuilder.where('person.isOwnedByReader = TRUE').getCount();
     await queryBuilder.clone().getMany();
@@ -108,7 +121,7 @@ describe('WorkspaceSelectQueryBuilder current workspace member', () => {
   it('should read a field of the reader as NULL, without joining, when the reader cannot read it', async () => {
     const { queryBuilder, executedStatements } = buildQueryBuilder({
       tableShape: tableShapeReadingCurrentWorkspaceMemberField,
-      currentWorkspaceMemberId: 'member-id',
+      contextParameters: buildContextParameters('member-id'),
       recordReadRestrictions: {
         unreadableFieldMetadataIds: new Set(['workspace-member-name']),
         unreadableObjectMetadataIds: new Set(),

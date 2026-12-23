@@ -101,6 +101,7 @@ import { compileTwentyOrmStatement } from 'src/engine/twenty-orm/utils/compile-t
 import { escapeIdentifier } from 'src/engine/workspace-manager/workspace-migration/utils/remove-sql-injection.util';
 import { renderReadableCondition } from 'src/engine/twenty-orm/sql/utils/render-readable-condition.util';
 import { serializeJsonbWriteValue } from 'src/engine/twenty-orm/sql/utils/serialize-jsonb-write-value.util';
+import { COMPUTED_COLUMN_CURRENT_WORKSPACE_MEMBER_ID_PARAMETER_NAME } from 'src/engine/twenty-orm/table-shape/constants/computed-column-current-workspace-member-id-parameter-name.constant';
 import { COMPUTED_COLUMN_RECORD_ALIAS } from 'src/engine/twenty-orm/table-shape/constants/computed-column-record-alias.constant';
 import {
   type WorkspaceRelationShape,
@@ -215,9 +216,12 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
         executor: this.options.executor,
         recordReadRestrictions: this.recordReadRestrictions,
         featureFlagsMap: this.options.internalContext.featureFlagsMap,
-        currentWorkspaceMemberId: isUserAuthContext(this.options.authContext)
-          ? this.options.authContext.workspaceMemberId
-          : null,
+        contextParameters: {
+          [COMPUTED_COLUMN_CURRENT_WORKSPACE_MEMBER_ID_PARAMETER_NAME]:
+            isUserAuthContext(this.options.authContext)
+              ? this.options.authContext.workspaceMemberId
+              : null,
+        },
         tableShapeByObjectMetadataId: this.options.tableShapeByObjectMetadataId,
         onBeforeExecute: (queryBuilder) => this.onBeforeExecute(queryBuilder),
         formatResult: (records) => this.formatResult(records),
