@@ -15597,6 +15597,7 @@ msgstr "Դոմեյնը չի համապատասխանում ձեր էլ. հասց
 
 #. js-lingui-id: NpS448
 #: src/engine/core-modules/application/application-package/utils/assert-tarball-integrity-or-throw.util.ts
+#: src/engine/core-modules/application/application-package/utils/assert-tarball-shasum-or-throw.util.ts
 msgid "The downloaded application package does not match its published checksum, so it was not installed."
 msgstr "Ներբեռնված հավելվածի փաթեթը չի համապատասխանում իր հրապարակված ստուգիչ գումարին, ուստի այն չի տեղադրվել:"
 

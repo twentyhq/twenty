@@ -117,7 +117,7 @@ export const buildMcpServerInstructions = ({
     `  A default OBJECT navigation item is auto-created with create_objects — do not add another.`,
     ...(actionToolNames.includes('create_file_upload')
       ? [
-          `  To attach a file: create_file_upload ({ filename, size }), PUT the bytes to uploadUrl with Content-Type contentType (max ${settings.storage.maxDirectUploadFileSize}), then complete_file_upload ({ fileId }). Use that fileId in a FILES value (create_one_attachment file: [{ fileId, label }] and the target*Id, or a FILES field on create_one_* / update_one_*). update_many does not copy FILES values; update_one replaces the whole FILES list.`,
+          `  To attach a file: create_file_upload ({ filename, size }), PUT the bytes to uploadUrl with Content-Type contentType (max ${settings.storage.maxDirectUploadFileSize}), then complete_file_upload ({ fileId }). Use that fileId in a FILES value (create_one_attachment file: [{ fileId, label }] and the target*Id, or a FILES field on create_one_* / update_one_*). An AVATAR image takes the fileId the same way: { files: [{ fileId, label }] }. update_many does not copy FILES values and cannot set an AVATAR icon, emoji or image on several records (use upsert_many); update_one replaces the whole FILES list.`,
         ]
       : []),
     ``,

@@ -13,6 +13,9 @@ import {
   resetJotaiStore,
 } from '@/ui/utilities/state/jotai/jotaiStore';
 import { messages } from '~/locales/generated/en';
+import { addTestChatObjectMetadataItems } from '~/testing/utils/addTestChatObjectMetadataItems';
+import { getTestEnrichedObjectMetadataItemsMock } from '~/testing/utils/getTestEnrichedObjectMetadataItemsMock';
+import { setTestObjectMetadataItemsInMetadataStore } from '~/testing/utils/setTestObjectMetadataItemsInMetadataStore';
 
 i18n.load({ [SOURCE_LOCALE]: messages });
 i18n.activate(SOURCE_LOCALE);
@@ -74,6 +77,11 @@ const renderListItem = (thread: AiChatThreadRecord) =>
 describe('InboxThreadListItem', () => {
   beforeEach(() => {
     resetJotaiStore();
+    setTestObjectMetadataItemsInMetadataStore(
+      jotaiStore,
+      getTestEnrichedObjectMetadataItemsMock(),
+    );
+    addTestChatObjectMetadataItems(jotaiStore);
   });
 
   it('shows the channel a chat belongs to next to its time', () => {

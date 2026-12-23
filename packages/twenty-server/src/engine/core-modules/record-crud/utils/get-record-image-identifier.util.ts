@@ -2,6 +2,7 @@ import { isNonEmptyString } from '@sniptt/guards';
 import { getLinkFaviconUrl, isDefined } from 'twenty-shared/utils';
 
 import { extractFileIdFromUrl } from 'src/engine/core-modules/file/files-field/utils/extract-file-id-from-url.util';
+import { readFilesValue } from 'src/engine/core-modules/file/files-field/utils/read-files-value.util';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
@@ -65,10 +66,10 @@ export const getRecordImageIdentifier = async ({
   }
 
   switch (imageIdentifierField.type) {
-    case FieldMetadataType.FILES: {
-      const fileId = Array.isArray(imageValue)
-        ? imageValue[0]?.fileId
-        : undefined;
+    case FieldMetadataType.FILES:
+    case FieldMetadataType.AVATAR: {
+      const files = readFilesValue({ record, field: imageIdentifierField });
+      const fileId = Array.isArray(files) ? files[0]?.fileId : undefined;
 
       if (!isNonEmptyString(fileId) || !isDefined(signUrl)) {
         return null;
