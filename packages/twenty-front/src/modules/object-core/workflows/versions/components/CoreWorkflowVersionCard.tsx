@@ -3,6 +3,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { CoreWorkflowVersionDiagramEffect } from '@/object-core/workflows/versions/components/CoreWorkflowVersionDiagramEffect';
 import { useCoreWorkflowVersion } from '@/object-core/workflows/versions/hooks/useCoreWorkflowVersion';
+import { WorkflowRunIdentity } from '@/workflow/run-identity/components/WorkflowRunIdentity';
 import { getWorkflowVisualizerComponentInstanceId } from '@/workflow/utils/getWorkflowVisualizerComponentInstanceId';
 import { WorkflowDiagramCanvasReadonly } from '@/workflow/workflow-diagram/components/WorkflowDiagramCanvasReadonly';
 import { WorkflowVisualizerComponentInstanceContext } from '@/workflow/workflow-diagram/states/contexts/WorkflowVisualizerComponentInstanceContext';
@@ -47,6 +48,12 @@ export const CoreWorkflowVersionCard = ({
       <StyledContainer>
         <WorkflowDiagramCanvasReadonly
           versionStatus={coreWorkflowVersion.status}
+          tagDescription={
+            <WorkflowRunIdentity
+              coreWorkflowId={coreWorkflowVersion.coreWorkflowId}
+              trigger={coreWorkflowVersion.trigger ?? null}
+            />
+          }
         />
       </StyledContainer>
     </WorkflowVisualizerComponentInstanceContext.Provider>

@@ -5,6 +5,7 @@ import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { type RoleIdsByTarget } from 'src/engine/metadata-modules/role-target/types/role-ids-by-target.type';
 import { type FlatApplicationCacheMaps } from 'src/engine/core-modules/application/types/flat-application-cache-maps.type';
 import { canCallerReachApplication } from 'src/engine/core-modules/application/utils/can-caller-reach-application.util';
+import { RunIdentityDescriptionService } from 'src/engine/core-modules/run-identity/services/run-identity-description.service';
 import { RunIdentityService } from 'src/engine/core-modules/run-identity/services/run-identity.service';
 import { type FlatWorkspace } from 'src/engine/core-modules/workspace/types/flat-workspace.type';
 import { CoreEntityCacheService } from 'src/engine/core-entity-cache/services/core-entity-cache.service';
@@ -32,6 +33,7 @@ export class WorkflowExecutionContextService {
     private readonly coreEntityCacheService: CoreEntityCacheService,
     private readonly rolePermissionsService: RolePermissionsService,
     private readonly runIdentityService: RunIdentityService,
+    private readonly runIdentityDescriptionService: RunIdentityDescriptionService,
   ) {}
 
   async getExecutionContext(
@@ -151,8 +153,14 @@ export class WorkflowExecutionContextService {
     });
 
     if (!isDefined(authContext)) {
+      const { name } = await this.runIdentityDescriptionService.describe({
+        workspaceId: workspace.id,
+        authority: identity.authority,
+        applicationId: workflow.applicationId,
+      });
+
       throw new WorkflowStepExecutorException(
-        'The member this run acts as is no longer available',
+        `This run acts as ${name ?? 'someone'}, who is no longer available`,
         WorkflowStepExecutorExceptionCode.FORBIDDEN,
       );
     }

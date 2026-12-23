@@ -5,12 +5,14 @@ import { TypeORMModule } from 'src/database/typeorm/typeorm.module';
 import { ApplicationModule } from 'src/engine/core-modules/application/application.module';
 import { CacheLockModule } from 'src/engine/core-modules/cache-lock/cache-lock.module';
 import { RecordPositionModule } from 'src/engine/core-modules/record-position/record-position.module';
+import { RunIdentityModule } from 'src/engine/core-modules/run-identity/run-identity.module';
 import { WorkflowVersionEntity } from 'src/engine/core-modules/workflow/entities/workflow-version.entity';
 import { WorkflowEntity } from 'src/engine/core-modules/workflow/entities/workflow.entity';
 import { CoreWorkflowAccessModule } from 'src/engine/core-modules/workflow/core-workflow-access.module';
 import { CoreWorkflowLifecycleWorkspaceService } from 'src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service';
 import { CoreWorkflowListService } from 'src/engine/core-modules/workflow/services/core-workflow-list.service';
 import { CoreWorkflowMutationWorkspaceService } from 'src/engine/core-modules/workflow/services/core-workflow-mutation.workspace-service';
+import { CoreWorkflowRunIdentityService } from 'src/engine/core-modules/workflow/services/core-workflow-run-identity.service';
 import { CoreWorkflowRunInsightsService } from 'src/engine/core-modules/workflow/services/core-workflow-run-insights.service';
 import { CoreWorkflowRunSummaryService } from 'src/engine/core-modules/workflow/services/core-workflow-run-summary.service';
 import { CoreWorkflowVersionListService } from 'src/engine/core-modules/workflow/services/core-workflow-version-list.service';
@@ -41,6 +43,7 @@ import { AutomatedTriggerModule } from 'src/modules/workflow/workflow-trigger/au
     CacheLockModule,
     CommandMenuItemModule,
     RecordPositionModule,
+    RunIdentityModule,
     WorkflowBuilderModule,
     WorkflowCommonModule,
     WorkflowCoreModule,
@@ -57,6 +60,7 @@ import { AutomatedTriggerModule } from 'src/modules/workflow/workflow-trigger/au
     CoreWorkflowListService,
     CoreWorkflowMutationWorkspaceService,
     CoreWorkflowRunSummaryService,
+    CoreWorkflowRunIdentityService,
     CoreWorkflowRunInsightsService,
     CoreWorkflowVersionListService,
     CoreWorkflowVersionMutationWorkspaceService,
@@ -66,6 +70,7 @@ import { AutomatedTriggerModule } from 'src/modules/workflow/workflow-trigger/au
     provideWorkspaceScopedRepository(WorkflowEntity),
   ],
   exports: [
+    CoreWorkflowRunIdentityService,
     CoreWorkflowLifecycleWorkspaceService,
     CoreWorkflowListService,
     CoreWorkflowMutationWorkspaceService,
