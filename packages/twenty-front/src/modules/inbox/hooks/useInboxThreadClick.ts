@@ -24,11 +24,8 @@ export const useInboxThreadClick = (
   const handleThreadClick = (
     thread: Pick<AiChatThreadRecord, 'id' | 'conversationType'>,
   ) => {
-    if (
-      isInboxEnabled &&
-      thread.conversationType === InboxThreadConversationType.DIRECT_MESSAGE
-    ) {
-      handleDirectMessageClick(thread.id);
+    if (isInboxEnabled) {
+      openInboxThread(thread);
       return;
     }
 
