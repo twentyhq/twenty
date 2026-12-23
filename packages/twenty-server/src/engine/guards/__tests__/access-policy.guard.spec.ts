@@ -1086,7 +1086,6 @@ describe('AccessPolicyGuard', () => {
       RoleAccess,
       'canUpdateAllSettings' | 'permissionFlagUniversalIdentifiers'
     >): RoleAccess => ({
-      source: 'role',
       canUpdateAllSettings,
       canAccessAllTools: false,
       canAccessAllApplications: false,

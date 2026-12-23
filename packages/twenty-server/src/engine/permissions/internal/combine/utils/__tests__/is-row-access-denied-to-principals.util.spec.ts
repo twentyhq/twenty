@@ -174,7 +174,7 @@ describe('isRowAccessDeniedToPrincipals', () => {
               },
             },
           },
-          roleAccess: { ...MISSING_ROLE_ACCESS, source: 'runScope' },
+          roleAccess: MISSING_ROLE_ACCESS,
         },
       ],
     });
@@ -207,7 +207,7 @@ describe('isRowAccessDeniedToPrincipals', () => {
                 },
               },
             },
-            roleAccess: { ...MISSING_ROLE_ACCESS, source: 'runScope' },
+            roleAccess: MISSING_ROLE_ACCESS,
           },
         ],
       };

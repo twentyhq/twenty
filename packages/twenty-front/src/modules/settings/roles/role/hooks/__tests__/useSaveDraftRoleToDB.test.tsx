@@ -120,7 +120,6 @@ describe('useSaveDraftRoleToDB', () => {
         application: {
           id: 'exa-id',
           universalIdentifier: 'exa',
-          kind: 'installed',
         },
         access: { canAccessAllPermissionFlags: false },
       }),

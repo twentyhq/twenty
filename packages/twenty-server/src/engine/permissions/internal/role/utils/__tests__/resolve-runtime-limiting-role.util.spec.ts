@@ -430,7 +430,6 @@ describe('resolveRuntimeLimitingRole', () => {
       isApplicationAuthorizedByRoleAccess({
         roleAccess: resolveGrants(scope).roleAccess,
         applicationUniversalIdentifier: APP_UNIVERSAL_IDENTIFIER,
-        applicationKind: 'installed',
       });
 
     it('reads a missing boolean of an entry as false', () => {

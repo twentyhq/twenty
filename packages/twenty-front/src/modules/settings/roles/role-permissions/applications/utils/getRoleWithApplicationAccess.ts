@@ -11,10 +11,7 @@ export const getRoleWithApplicationAccess = ({
   access,
 }: {
   role: RoleWithPartialMembers;
-  application: Pick<
-    PermissionApplication,
-    'id' | 'universalIdentifier' | 'kind'
-  >;
+  application: Pick<PermissionApplication, 'id' | 'universalIdentifier'>;
   access: Partial<ApplicationAccess>;
 }): RoleWithPartialMembers => {
   const existingRoleApplication = role.roleApplications.find(

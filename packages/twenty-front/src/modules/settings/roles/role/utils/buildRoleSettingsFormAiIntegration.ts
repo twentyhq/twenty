@@ -89,11 +89,6 @@ export const buildRoleSettingsFormAiIntegration = ({
     ];
   };
 
-  // the workspace's own app is always on for a role, so only installed apps are chosen
-  const roleSetApplications = applications.filter(
-    ({ kind }) => kind === 'installed',
-  );
-
   const getApplicationsUpdate = ({
     canAccessAllApplications,
     usableApplicationIds,
@@ -120,7 +115,7 @@ export const buildRoleSettingsFormAiIntegration = ({
     };
 
     const updatedRole = isDefined(usableApplicationIds)
-      ? roleSetApplications.reduce((currentRole, application) => {
+      ? applications.reduce((currentRole, application) => {
           const canAccessApplication = usableApplicationIds.includes(
             application.id,
           );
@@ -167,7 +162,7 @@ export const buildRoleSettingsFormAiIntegration = ({
         ),
         hasAllActions: role.canAccessAllTools,
         actions: getGrantedPermissionFlagKeys(actionPermissionFlags),
-        usableApplicationIds: roleSetApplications
+        usableApplicationIds: applications
           .filter(
             (application) =>
               getRoleApplicationAccess({ role, application })
@@ -177,7 +172,7 @@ export const buildRoleSettingsFormAiIntegration = ({
       },
       settingsPagePermissionFlags,
       actionPermissionFlags,
-      applications: roleSetApplications,
+      applications,
       canSwitchAllSettingsPagesAccess: shouldShowAllAccessSwitch({
         role,
         hasAllAccess: role.canUpdateAllSettings,

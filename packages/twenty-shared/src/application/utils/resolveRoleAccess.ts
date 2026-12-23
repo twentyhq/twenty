@@ -2,7 +2,6 @@ import { TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER } from '@/application/
 import { type PermissionFlagPermissionType } from '@/application/permissionFlagManifestType';
 import {
   type ApplicationAccess,
-  type ApplicationKind,
   type PermissionFlagReference,
   type RoleAccess,
   type TwentyPermissionFlagAccess,
@@ -11,9 +10,9 @@ import { type PermissionFlagType } from '@/constants/PermissionFlagType';
 import { SystemPermissionFlag } from '@/constants/SystemPermissionFlag';
 import { TOOL_PERMISSION_FLAGS } from '@/constants/ToolPermissionFlags';
 
-// The only place that knows application kinds: everyone reaches Twenty's
-// application, whose flags follow the role-wide switches, and every role
-// reaches the workspace custom application, which only a run scope narrows
+// Everyone reaches Twenty's application, whose flags follow the role-wide
+// switches; every other application, the workspace's own included, follows
+// the role's default and per-application entries
 
 const isGrantedByRoleWideSwitch = ({
   roleAccess,
@@ -44,42 +43,18 @@ export const resolveApplicationAccess = ({
     canAccessAllPermissionFlags: roleAccess.canAccessAllApplications,
   };
 
-export const getApplicationKind = ({
-  applicationUniversalIdentifier,
-  workspaceCustomApplicationUniversalIdentifier,
-}: {
-  applicationUniversalIdentifier: string;
-  workspaceCustomApplicationUniversalIdentifier: string | undefined;
-}): ApplicationKind => {
-  if (
-    applicationUniversalIdentifier ===
-    TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER
-  ) {
-    return 'twentyStandard';
-  }
-
-  return applicationUniversalIdentifier ===
-    workspaceCustomApplicationUniversalIdentifier
-    ? 'workspaceCustom'
-    : 'installed';
-};
-
 export const isApplicationAuthorizedByRoleAccess = ({
   roleAccess,
   applicationUniversalIdentifier,
-  applicationKind,
 }: {
   roleAccess: Pick<
     RoleAccess,
-    | 'source'
-    | 'canAccessAllApplications'
-    | 'applicationAccessByUniversalIdentifier'
+    'canAccessAllApplications' | 'applicationAccessByUniversalIdentifier'
   >;
   applicationUniversalIdentifier: string;
-  applicationKind: ApplicationKind;
 }): boolean =>
-  applicationKind === 'twentyStandard' ||
-  (applicationKind === 'workspaceCustom' && roleAccess.source === 'role') ||
+  applicationUniversalIdentifier ===
+    TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER ||
   resolveApplicationAccess({ roleAccess, applicationUniversalIdentifier })
     .canAccessApplication;
 

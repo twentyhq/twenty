@@ -4,12 +4,10 @@ import { getRoleWithApplicationAccess } from '@/settings/roles/role-permissions/
 const EXA = {
   id: 'exa-id',
   universalIdentifier: 'exa',
-  kind: 'installed' as const,
 };
 const LINKEDIN = {
   id: 'linkedin-id',
   universalIdentifier: 'linkedin',
-  kind: 'installed' as const,
 };
 
 const ROLE = {

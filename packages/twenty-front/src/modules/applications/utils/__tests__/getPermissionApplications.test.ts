@@ -53,19 +53,16 @@ describe('getPermissionApplications', () => {
         id: 'custom-id',
         universalIdentifier: 'workspace-custom',
         name: 'Custom',
-        kind: 'workspaceCustom',
       },
       {
         id: 'exa-id',
         universalIdentifier: 'exa',
         name: 'Exa',
-        kind: 'installed',
       },
       {
         id: 'linkedin-id',
         universalIdentifier: 'linkedin',
         name: 'LinkedIn',
-        kind: 'installed',
       },
     ]);
   });
