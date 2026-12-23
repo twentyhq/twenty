@@ -23,8 +23,10 @@ import { type ApplicationCallerOperation } from 'src/engine/core-modules/applica
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { canCallerReachApplication } from 'src/engine/core-modules/application/utils/can-caller-reach-application.util';
 import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-auth-context.guard';
-import { type UserWorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
-import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
+import {
+  type UserWorkspaceAuthContext,
+  type WorkspaceAuthContext,
+} from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { runIdentitySchema } from 'src/engine/core-modules/run-identity/types/run-identity.schema';
 import { resolveAgentRunIdentityOrThrow } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/resolve-agent-run-identity-or-throw.util';
 import { upgradeLegacyAgentApiRunCallerRef } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/upgrade-legacy-agent-api-run-caller-ref.util';
