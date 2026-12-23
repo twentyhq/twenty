@@ -382,8 +382,10 @@ export class LogicFunctionExecutorService {
     };
 
     // Inline code requires no permission flag, only its application
-    await this.applicationAccessService.assertApplicationsAreAuthorizedOrThrow({
+    await this.applicationAccessService.assertApplicationsAreReachableOrThrow({
       authContext,
+      callingApplication: getCallingApplicationFromAuthContext(authContext),
+      operation: 'trigger',
       applicationIds: [flatApplication.id],
     });
 
