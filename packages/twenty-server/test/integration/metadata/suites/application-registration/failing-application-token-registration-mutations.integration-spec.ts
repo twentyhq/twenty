@@ -1,10 +1,8 @@
 import { updateApplicationRegistrationVariable } from 'test/integration/metadata/suites/application-registration-variable/utils/application-registration-variable-api.util';
 import { insertApplicationRegistrationVariable } from 'test/integration/metadata/suites/application-registration-variable/utils/insert-application-registration-variable.util';
-import {
-  createApplicationRegistrationBillingPrice,
-  deleteApplicationRegistrationBillingPrice,
-  updateApplicationRegistrationBillingPrice,
-} from 'test/integration/metadata/suites/application-registration/utils/change-application-registration-billing-price.util';
+import { createApplicationRegistrationBillingPrice } from 'test/integration/metadata/suites/application-registration/utils/create-application-registration-billing-price.util';
+import { deleteApplicationRegistrationBillingPrice } from 'test/integration/metadata/suites/application-registration/utils/delete-application-registration-billing-price.util';
+import { updateApplicationRegistrationBillingPrice } from 'test/integration/metadata/suites/application-registration/utils/update-application-registration-billing-price.util';
 import { deleteApplicationRegistration } from 'test/integration/metadata/suites/application-registration/utils/delete-application-registration.util';
 import {
   insertApplicationRegistrationWithVariable,

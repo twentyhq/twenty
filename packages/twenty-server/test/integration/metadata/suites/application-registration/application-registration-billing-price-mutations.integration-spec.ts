@@ -1,8 +1,6 @@
-import {
-  createApplicationRegistrationBillingPrice,
-  deleteApplicationRegistrationBillingPrice,
-  updateApplicationRegistrationBillingPrice,
-} from 'test/integration/metadata/suites/application-registration/utils/change-application-registration-billing-price.util';
+import { createApplicationRegistrationBillingPrice } from 'test/integration/metadata/suites/application-registration/utils/create-application-registration-billing-price.util';
+import { deleteApplicationRegistrationBillingPrice } from 'test/integration/metadata/suites/application-registration/utils/delete-application-registration-billing-price.util';
+import { updateApplicationRegistrationBillingPrice } from 'test/integration/metadata/suites/application-registration/utils/update-application-registration-billing-price.util';
 import { insertApplicationRegistrationWithVariable } from 'test/integration/metadata/suites/application-registration/utils/insert-application-registration-with-variable.util';
 import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
 import { type ApplicationBillingPrice } from 'twenty-shared/application';
@@ -32,10 +30,13 @@ const PER_MEMBER: ApplicationBillingPrice = {
   per: 'WORKSPACE_MEMBER',
 };
 
-const storeBillingPrices = (
-  applicationRegistrationId: string,
-  billingPrices: ApplicationBillingPrice[],
-) =>
+const storeBillingPrices = ({
+  applicationRegistrationId,
+  billingPrices,
+}: {
+  applicationRegistrationId: string;
+  billingPrices: ApplicationBillingPrice[];
+}) =>
   globalThis.testDataSource.query(
     `UPDATE core."applicationRegistration" SET "billingPrices" = $2::jsonb WHERE id = $1`,
     [applicationRegistrationId, JSON.stringify(billingPrices)],
@@ -85,7 +86,10 @@ describe('Application registration billing price mutations', () => {
   });
 
   it('should add a price under an identifier the server assigns and keep the stored ones', async () => {
-    await storeBillingPrices(applicationRegistrationId, [PLATFORM_FEE]);
+    await storeBillingPrices({
+      applicationRegistrationId,
+      billingPrices: [PLATFORM_FEE],
+    });
 
     const { data } = await createApplicationRegistrationBillingPrice({
       input: {
@@ -134,10 +138,10 @@ describe('Application registration billing price mutations', () => {
   });
 
   it('should change one price, keep its identifier and leave the other prices untouched', async () => {
-    await storeBillingPrices(applicationRegistrationId, [
-      PLATFORM_FEE,
-      PER_MEMBER,
-    ]);
+    await storeBillingPrices({
+      applicationRegistrationId,
+      billingPrices: [PLATFORM_FEE, PER_MEMBER],
+    });
 
     await updateApplicationRegistrationBillingPrice({
       input: {
@@ -161,10 +165,10 @@ describe('Application registration billing price mutations', () => {
   });
 
   it('should delete one price and leave the other prices untouched', async () => {
-    await storeBillingPrices(applicationRegistrationId, [
-      PLATFORM_FEE,
-      PER_MEMBER,
-    ]);
+    await storeBillingPrices({
+      applicationRegistrationId,
+      billingPrices: [PLATFORM_FEE, PER_MEMBER],
+    });
 
     const { data } = await deleteApplicationRegistrationBillingPrice({
       input: {
@@ -182,7 +186,10 @@ describe('Application registration billing price mutations', () => {
   });
 
   it('should reject an update or a delete of a price the registration does not have', async () => {
-    await storeBillingPrices(applicationRegistrationId, [PLATFORM_FEE]);
+    await storeBillingPrices({
+      applicationRegistrationId,
+      billingPrices: [PLATFORM_FEE],
+    });
 
     const { errors: updateErrors } =
       await updateApplicationRegistrationBillingPrice({
@@ -219,7 +226,7 @@ describe('Application registration billing price mutations', () => {
       }),
     );
 
-    await storeBillingPrices(applicationRegistrationId, billingPrices);
+    await storeBillingPrices({ applicationRegistrationId, billingPrices });
 
     const { errors } = await createApplicationRegistrationBillingPrice({
       input: {

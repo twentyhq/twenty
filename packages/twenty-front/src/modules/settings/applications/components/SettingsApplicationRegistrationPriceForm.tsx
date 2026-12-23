@@ -101,16 +101,18 @@ export const SettingsApplicationRegistrationPriceForm = ({
     };
 
     try {
-      await (isDefined(billingPrice)
-        ? updateBillingPrice({
-            variables: {
-              input: {
-                ...billingPriceInput,
-                universalIdentifier: billingPrice.universalIdentifier,
-              },
+      if (isDefined(billingPrice)) {
+        await updateBillingPrice({
+          variables: {
+            input: {
+              ...billingPriceInput,
+              universalIdentifier: billingPrice.universalIdentifier,
             },
-          })
-        : createBillingPrice({ variables: { input: billingPriceInput } }));
+          },
+        });
+      } else {
+        await createBillingPrice({ variables: { input: billingPriceInput } });
+      }
       enqueueToast({ status: 'success', children: t`Price saved` });
       navigateToConfigTab();
     } catch {
