@@ -406,6 +406,7 @@ import { BackfillApplicationRegistrationBillingPricesSlowInstanceCommand } from 
 import { AddIntegrityToApplicationRegistrationVersionFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-75/2-75-instance-command-fast-1797932970008-add-integrity-to-application-registration-version';
 import { AddOverridesToViewChildrenFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-75/2-75-instance-command-fast-1798013416335-add-overrides-to-view-children';
 import { AddWorkflowIdToRoleTargetFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-75/2-75-instance-command-fast-1798028646680-add-workflow-id-to-role-target';
+import { AddRunAsToWorkflowFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-75/2-75-instance-command-fast-1798029452919-add-run-as-to-workflow';
 
 export const INSTANCE_COMMANDS = [
   AddViewFieldGroupIdIndexOnViewFieldFastInstanceCommand,
@@ -814,4 +815,5 @@ export const INSTANCE_COMMANDS = [
   AddIntegrityToApplicationRegistrationVersionFastInstanceCommand,
   AddOverridesToViewChildrenFastInstanceCommand,
   AddWorkflowIdToRoleTargetFastInstanceCommand,
+  AddRunAsToWorkflowFastInstanceCommand,
 ];

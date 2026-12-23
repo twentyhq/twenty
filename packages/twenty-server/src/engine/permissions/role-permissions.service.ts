@@ -16,6 +16,8 @@ import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scope
 import { PrincipalPermissionsReadService } from 'src/engine/permissions/principal-permissions-read.service';
 import { type PermissionsAuthContext } from 'src/engine/permissions/principal/types/permissions-auth-context.type';
 import { getPermissionsPrincipalsRoleIds } from 'src/engine/permissions/internal/principal/utils/get-permissions-principals-role-ids.util';
+import { resolveAssignedRoleId } from 'src/engine/permissions/internal/principal/utils/resolve-assigned-role-id.util';
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 @Injectable()
@@ -45,6 +47,25 @@ export class RolePermissionsService {
     return isDefined(principals)
       ? getPermissionsPrincipalsRoleIds(principals)
       : [];
+  }
+
+  // The one role the caller was given, without the roles and limits the system adds around it
+  async findAssignedRoleId({
+    authContext,
+  }: {
+    authContext: WorkspaceAuthContext;
+  }): Promise<string | undefined> {
+    const { flatRoleTargetMaps, flatRoleTargetByApplicationIdMaps } =
+      await this.workspaceCacheService.getOrRecompute(
+        authContext.workspace.id,
+        ['flatRoleTargetMaps', 'flatRoleTargetByApplicationIdMaps'],
+      );
+
+    return resolveAssignedRoleId({
+      authContext,
+      flatRoleTargetMaps,
+      flatRoleTargetByApplicationIdMaps,
+    });
   }
 
   async findUserWorkspaceRoleIdsOrThrow({

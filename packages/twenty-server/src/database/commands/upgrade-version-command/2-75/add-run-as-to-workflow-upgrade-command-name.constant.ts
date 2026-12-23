@@ -1,0 +1,2 @@
+export const ADD_RUN_AS_TO_WORKFLOW_UPGRADE_COMMAND_NAME =
+  '2.75.0_AddRunAsToWorkflowFastInstanceCommand_1798029452919';

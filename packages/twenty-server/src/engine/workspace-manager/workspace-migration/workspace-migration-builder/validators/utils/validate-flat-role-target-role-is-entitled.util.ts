@@ -12,7 +12,10 @@ import { type WorkspaceMigrationBuilderOptions } from 'src/engine/workspace-mana
 
 type ValidateFlatRoleTargetRoleIsEntitledArgs = {
   flatRole: Pick<UniversalFlatRole, 'universalIdentifier' | 'label'>;
-  flatRoleTarget: Pick<UniversalFlatRoleTarget, 'agentUniversalIdentifier'>;
+  flatRoleTarget: Pick<
+    UniversalFlatRoleTarget,
+    'agentUniversalIdentifier' | 'workflowUniversalIdentifier'
+  >;
   billingEntitlements: BillingEntitlements;
   buildOptions: Pick<WorkspaceMigrationBuilderOptions, 'isSystemBuild'>;
 };
@@ -28,6 +31,7 @@ export const validateFlatRoleTargetRoleIsEntitled = ({
   if (
     buildOptions.isSystemBuild ||
     isDefined(flatRoleTarget.agentUniversalIdentifier) ||
+    isDefined(flatRoleTarget.workflowUniversalIdentifier) ||
     NON_CUSTOM_ROLE_UNIVERSAL_IDENTIFIERS.includes(
       flatRole.universalIdentifier,
     ) ||

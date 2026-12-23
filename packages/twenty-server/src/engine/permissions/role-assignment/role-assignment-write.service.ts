@@ -173,7 +173,10 @@ export class RoleAssignmentWriteService {
 
     const entitlementError = validateFlatRoleTargetRoleIsEntitled({
       flatRole: role,
-      flatRoleTarget: { agentUniversalIdentifier: null },
+      flatRoleTarget: {
+        agentUniversalIdentifier: null,
+        workflowUniversalIdentifier: null,
+      },
       billingEntitlements,
       buildOptions: { isSystemBuild: false },
     });
