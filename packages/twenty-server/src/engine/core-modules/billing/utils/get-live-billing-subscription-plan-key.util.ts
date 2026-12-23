@@ -2,16 +2,10 @@
 
 import { isDefined } from 'twenty-shared/utils';
 
+import { LIVE_SUBSCRIPTION_STATUSES } from 'src/engine/core-modules/billing/constants/live-subscription-statuses.constant';
 import { type BillingSubscriptionEntity } from 'src/engine/core-modules/billing/entities/billing-subscription.entity';
 import { type BillingPlanKey } from 'src/engine/core-modules/billing/enums/billing-plan-key.enum';
-import { SubscriptionStatus } from 'src/engine/core-modules/billing/enums/billing-subscription-status.enum';
 import { getBillingSubscriptionPlanKey } from 'src/engine/core-modules/billing/utils/get-billing-subscription-plan-key.util';
-
-const LIVE_SUBSCRIPTION_STATUSES: SubscriptionStatus[] = [
-  SubscriptionStatus.Active,
-  SubscriptionStatus.Trialing,
-  SubscriptionStatus.PastDue,
-];
 
 export const getLiveBillingSubscriptionPlanKey = (
   billingSubscription:
