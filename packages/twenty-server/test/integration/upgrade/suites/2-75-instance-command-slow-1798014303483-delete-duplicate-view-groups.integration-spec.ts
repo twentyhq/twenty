@@ -12,6 +12,14 @@ type ViewRow = {
   workspaceId: string;
   applicationId: string;
   otherApplicationId: string;
+  workspaceApplicationId: string;
+  workspaceApplicationUniversalIdentifier: string;
+};
+
+type WorkspaceOverride = {
+  isActive?: boolean;
+  isVisible?: boolean;
+  position?: number;
 };
 
 describe('2-75 slow instance command 1798014303483 - delete duplicate view groups (integration)', () => {
@@ -32,11 +40,18 @@ describe('2-75 slow instance command 1798014303483 - delete duplicate view group
 
     [view] = await queryRunner.query(
       `SELECT "view"."id", "view"."workspaceId", "view"."applicationId",
-          "otherApplication"."id" AS "otherApplicationId"
+          "otherApplication"."id" AS "otherApplicationId",
+          "workspaceApplication"."id" AS "workspaceApplicationId",
+          "workspaceApplication"."universalIdentifier" AS "workspaceApplicationUniversalIdentifier"
         FROM "core"."view" AS "view"
+        JOIN "core"."workspace" AS "workspace"
+          ON "workspace"."id" = "view"."workspaceId"
+        JOIN "core"."application" AS "workspaceApplication"
+          ON "workspaceApplication"."id" = "workspace"."workspaceCustomApplicationId"
         JOIN "core"."application" AS "otherApplication"
           ON "otherApplication"."workspaceId" = "view"."workspaceId"
           AND "otherApplication"."id" <> "view"."applicationId"
+        WHERE "view"."applicationId" <> "workspace"."workspaceCustomApplicationId"
         LIMIT 1`,
     );
   });
@@ -51,20 +66,24 @@ describe('2-75 slow instance command 1798014303483 - delete duplicate view group
     createdAt,
     applicationId = view.applicationId,
     isActive = true,
+    isVisible = true,
+    position = 0,
     overrides = null,
   }: {
     fieldValue: string;
     createdAt: string;
     applicationId?: string;
     isActive?: boolean;
-    overrides?: Record<string, { isActive: boolean }> | null;
+    isVisible?: boolean;
+    position?: number;
+    overrides?: Record<string, WorkspaceOverride> | null;
   }): Promise<string> => {
     const id = v4();
 
     await queryRunner.query(
       `INSERT INTO "core"."viewGroup"
-        ("id", "universalIdentifier", "workspaceId", "viewId", "applicationId", "fieldValue", "createdAt", "isActive", "overrides")
-        VALUES ($1, $1, $2, $3, $4, $5, $6, $7, $8)`,
+        ("id", "universalIdentifier", "workspaceId", "viewId", "applicationId", "fieldValue", "createdAt", "isActive", "overrides", "isVisible", "position")
+        VALUES ($1, $1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
       [
         id,
         view.workspaceId,
@@ -74,6 +93,8 @@ describe('2-75 slow instance command 1798014303483 - delete duplicate view group
         createdAt,
         isActive,
         overrides,
+        isVisible,
+        position,
       ],
     );
 
@@ -123,6 +144,80 @@ describe('2-75 slow instance command 1798014303483 - delete duplicate view group
         uniqueId,
       ]),
     ).toEqual([declaredId, ownedByViewApplicationId, uniqueId].sort());
+  });
+
+  const findOverrides = async (
+    id: string,
+  ): Promise<Record<string, WorkspaceOverride> | null> => {
+    const [{ overrides }]: {
+      overrides: Record<string, WorkspaceOverride> | null;
+    }[] = await queryRunner.query(
+      'SELECT "overrides" FROM "core"."viewGroup" WHERE "id" = $1',
+      [id],
+    );
+
+    return overrides;
+  };
+
+  it("carries the workspace's position and visibility to the kept group", async () => {
+    const hiddenKeptId = await insertViewGroup({
+      fieldValue: 'HIDDEN',
+      createdAt: '2026-01-01T00:00:00Z',
+      position: 2,
+    });
+
+    await insertViewGroup({
+      fieldValue: 'HIDDEN',
+      createdAt: '2026-01-02T00:00:00Z',
+      applicationId: view.workspaceApplicationId,
+      isVisible: false,
+      position: 7,
+    });
+
+    const unchangedKeptId = await insertViewGroup({
+      fieldValue: 'UNCHANGED',
+      createdAt: '2026-01-01T00:00:00Z',
+      position: 3,
+    });
+
+    await insertViewGroup({
+      fieldValue: 'UNCHANGED',
+      createdAt: '2026-01-02T00:00:00Z',
+      applicationId: view.workspaceApplicationId,
+      position: 3,
+    });
+
+    const alreadyCustomizedKeptId = await insertViewGroup({
+      fieldValue: 'CUSTOMIZED',
+      createdAt: '2026-01-01T00:00:00Z',
+      overrides: {
+        [view.workspaceApplicationUniversalIdentifier]: { position: 1 },
+      },
+    });
+
+    await insertViewGroup({
+      fieldValue: 'CUSTOMIZED',
+      createdAt: '2026-01-02T00:00:00Z',
+      applicationId: view.workspaceApplicationId,
+      isVisible: false,
+      position: 9,
+    });
+
+    await command.runDataMigration(queryRunner);
+
+    expect(await findOverrides(hiddenKeptId)).toEqual({
+      [view.workspaceApplicationUniversalIdentifier]: {
+        isVisible: false,
+        position: 7,
+      },
+    });
+    expect(await findOverrides(unchangedKeptId)).toBeNull();
+    expect(await findOverrides(alreadyCustomizedKeptId)).toEqual({
+      [view.workspaceApplicationUniversalIdentifier]: {
+        isVisible: false,
+        position: 1,
+      },
+    });
   });
 
   it('leaves inactive groups and the active group sharing their value', async () => {

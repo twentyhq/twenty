@@ -151,9 +151,7 @@ describe('Manifest sync - view groups declared after the workspace grouped the v
   it('takes over the groups the workspace has for the declared values, keeping their position and visibility', async () => {
     const viewId = await groupViewBy('stage');
 
-    expect(await findGroupValues(viewId)).toEqual(
-      ['', ...STAGE_VALUES].sort(),
-    );
+    expect(await findGroupValues(viewId)).toEqual(['', ...STAGE_VALUES].sort());
 
     const toContactGroup = (await findGroups(viewId)).find(
       ({ fieldValue }) => fieldValue === 'TO_CONTACT',
@@ -235,9 +233,7 @@ describe('Manifest sync - view groups declared after the workspace grouped the v
 
     await groupViewBy('stage');
 
-    expect(await findGroupValues(viewId)).toEqual(
-      ['', ...STAGE_VALUES].sort(),
-    );
+    expect(await findGroupValues(viewId)).toEqual(['', ...STAGE_VALUES].sort());
   }, 60000);
 
   it('succeeds once the workspace removed the grouping', async () => {

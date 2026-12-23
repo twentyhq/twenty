@@ -6,12 +6,21 @@ const VIEW_UNIVERSAL_IDENTIFIER = v4();
 
 const APPLICATION_UNIVERSAL_IDENTIFIER = v4();
 
-const buildViewGroup = (fieldValue: string) => ({
+type ViewGroup = {
+  universalIdentifier: string;
+  viewUniversalIdentifier: string;
+  fieldValue: string;
+  isActive: boolean;
+  overrides: Record<string, { isActive?: boolean }> | null;
+  applicationUniversalIdentifier: string;
+};
+
+const buildViewGroup = (fieldValue: string): ViewGroup => ({
   universalIdentifier: v4(),
   viewUniversalIdentifier: VIEW_UNIVERSAL_IDENTIFIER,
   fieldValue,
   isActive: true,
-  overrides: null as Record<string, { isActive?: boolean }> | null,
+  overrides: null,
   applicationUniversalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,
 });
 
@@ -19,8 +28,6 @@ const deactivate = (viewGroup: ViewGroup): ViewGroup => ({
   ...viewGroup,
   overrides: { [v4()]: { isActive: false } },
 });
-
-type ViewGroup = ReturnType<typeof buildViewGroup>;
 
 const toResearch = buildViewGroup('TO_RESEARCH');
 const toContact = buildViewGroup('TO_CONTACT');
