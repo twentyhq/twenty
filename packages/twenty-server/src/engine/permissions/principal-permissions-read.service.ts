@@ -188,7 +188,11 @@ export class PrincipalPermissionsReadService {
     authContext: PermissionsAuthContext;
     workspaceCustomApplicationId: string;
   }): Promise<string | undefined> {
-    if (authContext.type !== 'application' || isDefined(authContext.agentId)) {
+    if (
+      authContext.type !== 'application' ||
+      isDefined(authContext.agentId) ||
+      isDefined(authContext.workflowId)
+    ) {
       return undefined;
     }
 
@@ -224,7 +228,11 @@ export class PrincipalPermissionsReadService {
   }
 
   private async findFlatRoleTargetMaps(authContext: PermissionsAuthContext) {
-    if (authContext.type !== 'webhook') {
+    const holdsRoleThroughTarget =
+      authContext.type === 'webhook' ||
+      (authContext.type === 'application' && isDefined(authContext.workflowId));
+
+    if (!holdsRoleThroughTarget) {
       return undefined;
     }
 

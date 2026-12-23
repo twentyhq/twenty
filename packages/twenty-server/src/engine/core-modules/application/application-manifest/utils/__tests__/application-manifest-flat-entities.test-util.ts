@@ -42,7 +42,9 @@ export const ROLE_TARGET: FlatRoleTarget = {
   agentUniversalIdentifier: null,
   apiKeyId: null,
   webhookId: null,
+  workflowId: null,
   webhookUniversalIdentifier: null,
+  workflowUniversalIdentifier: null,
   targetApplicationId: null,
   targetApplicationUniversalIdentifier: null,
 };

@@ -17,6 +17,7 @@ export const fromCreateRoleTargetInputToFlatRoleTargetToCreate = ({
   flatRoleMaps,
   flatAgentMaps,
   flatWebhookMaps,
+  flatWorkflowMaps,
   flatApplication,
 }: {
   createRoleTargetInput: CreateRoleTargetInput;
@@ -24,7 +25,11 @@ export const fromCreateRoleTargetInputToFlatRoleTargetToCreate = ({
   flatApplication: FlatApplication;
 } & Pick<
   AllFlatEntityMaps,
-  'flatRoleTargetMaps' | 'flatRoleMaps' | 'flatAgentMaps' | 'flatWebhookMaps'
+  | 'flatRoleTargetMaps'
+  | 'flatRoleMaps'
+  | 'flatAgentMaps'
+  | 'flatWebhookMaps'
+  | 'flatWorkflowMaps'
 >): {
   flatRoleTargetToCreate: FlatRoleTarget;
   flatRoleTargetsToDelete: FlatRoleTarget[];
@@ -40,41 +45,33 @@ export const fromCreateRoleTargetInputToFlatRoleTargetToCreate = ({
       flatEntityId: roleId,
     }).isSystemSideEffect === true;
 
-  const { roleUniversalIdentifier } = resolveEntityRelationUniversalIdentifiers(
-    {
+  const foreignKeyValues = {
+    roleId,
+    agentId: null,
+    webhookId: null,
+    workflowId: null,
+    [targetMetadataForeignKey]: targetId,
+  };
+
+  const relationUniversalIdentifiers =
+    resolveEntityRelationUniversalIdentifiers({
       metadataName: 'roleTarget',
-      foreignKeyValues: { roleId },
-      flatEntityMaps: { flatRoleMaps },
-    },
-  );
-
-  const agentUniversalIdentifier =
-    targetMetadataForeignKey === 'agentId'
-      ? findFlatEntityByIdInFlatEntityMapsOrThrow({
-          flatEntityMaps: flatAgentMaps,
-          flatEntityId: targetId,
-        }).universalIdentifier
-      : null;
-
-  const webhookUniversalIdentifier =
-    targetMetadataForeignKey === 'webhookId'
-      ? findFlatEntityByIdInFlatEntityMapsOrThrow({
-          flatEntityMaps: flatWebhookMaps,
-          flatEntityId: targetId,
-        }).universalIdentifier
-      : null;
+      foreignKeyValues,
+      flatEntityMaps: {
+        flatRoleMaps,
+        flatAgentMaps,
+        flatWebhookMaps,
+        flatWorkflowMaps,
+      },
+    });
 
   const flatRoleTargetToCreate: FlatRoleTarget = {
     id: v7(),
-    roleId,
-    roleUniversalIdentifier,
     userWorkspaceId: null,
-    isSystemSideEffect,
-    agentId: null,
-    agentUniversalIdentifier,
     apiKeyId: null,
-    webhookId: null,
-    webhookUniversalIdentifier,
+    ...foreignKeyValues,
+    ...relationUniversalIdentifiers,
+    isSystemSideEffect,
     targetApplicationId: null,
     targetApplicationUniversalIdentifier: null,
     createdAt: now.toISOString(),
@@ -84,14 +81,14 @@ export const fromCreateRoleTargetInputToFlatRoleTargetToCreate = ({
       (isSystemSideEffect
         ? getSystemSideEffectRoleTargetUniversalIdentifier({
             applicationUniversalIdentifier: flatApplication.universalIdentifier,
-            roleUniversalIdentifier,
+            roleUniversalIdentifier:
+              relationUniversalIdentifiers.roleUniversalIdentifier,
             targetId,
           })
         : v4()),
     workspaceId,
     applicationId: flatApplication.id,
     applicationUniversalIdentifier: flatApplication.universalIdentifier,
-    [targetMetadataForeignKey]: targetId,
   };
 
   const flatRoleTargetToDelete = isSystemSideEffect

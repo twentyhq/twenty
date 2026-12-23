@@ -26,6 +26,7 @@ import { isOAuthOnlyApplication } from 'src/engine/core-modules/application/util
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { type FlatWorkspaceMember } from 'src/engine/core-modules/user/types/flat-workspace-member.type';
 import { type FlatWorkspaceMemberMaps } from 'src/engine/core-modules/user/types/flat-workspace-member-maps.type';
+import { type RoleTargetForeignKeyProperties } from 'src/engine/metadata-modules/flat-role-target/types/role-target-foreign-key-properties.type';
 import { type FlatRoleTarget } from 'src/engine/metadata-modules/flat-role-target/types/flat-role-target.type';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { type UserWorkspaceRoleMap } from 'src/engine/metadata-modules/role-target/types/user-workspace-role-map.type';
@@ -119,6 +120,25 @@ const findWorkspaceMemberRoleIds = ({
     : [];
 };
 
+const findRoleTargetRoleIds = ({
+  targetMetadataForeignKey,
+  targetId,
+  roleMaps: { flatRoleTargetMaps },
+}: {
+  targetMetadataForeignKey: RoleTargetForeignKeyProperties;
+  targetId: string;
+  roleMaps: Pick<PermissionsPrincipalsRoleMaps, 'flatRoleTargetMaps'>;
+}): string[] =>
+  [
+    isDefined(flatRoleTargetMaps)
+      ? findFlatRoleTargetFromForeignKey({
+          flatRoleTargetMaps,
+          targetMetadataForeignKey,
+          targetId,
+        })?.roleId
+      : undefined,
+  ].filter(isDefined);
+
 const findMainPrincipalRoleIds = ({
   mainPrincipal,
   roleMaps,
@@ -160,15 +180,17 @@ const findMainPrincipalRoleIds = ({
         : [];
     }
     case 'webhook':
-      return [
-        isDefined(roleMaps.flatRoleTargetMaps)
-          ? findFlatRoleTargetFromForeignKey({
-              flatRoleTargetMaps: roleMaps.flatRoleTargetMaps,
-              targetMetadataForeignKey: 'webhookId',
-              targetId: mainPrincipal.webhookId,
-            })?.roleId
-          : undefined,
-      ].filter(isDefined);
+      return findRoleTargetRoleIds({
+        targetMetadataForeignKey: 'webhookId',
+        targetId: mainPrincipal.webhookId,
+        roleMaps,
+      });
+    case 'workflow':
+      return findRoleTargetRoleIds({
+        targetMetadataForeignKey: 'workflowId',
+        targetId: mainPrincipal.workflowId,
+        roleMaps,
+      });
   }
 };
 
@@ -272,6 +294,23 @@ const toLimitingPrincipal = (
 ): PermissionsLimitingPrincipal | undefined =>
   isDefined(agentId) ? { type: 'agent', agentId } : undefined;
 
+const toApplicationContextMainPrincipal = ({
+  workflowId,
+  agentId,
+  application,
+}: Pick<
+  Extract<PermissionsAuthContext, { type: 'application' }>,
+  'workflowId' | 'agentId' | 'application'
+>): PermissionsMainPrincipal => {
+  if (isDefined(workflowId)) {
+    return { type: 'workflow', workflowId };
+  }
+
+  return isDefined(agentId)
+    ? { type: 'agent', agentId }
+    : { type: 'application', applicationId: application.id };
+};
+
 const getPermissionsIdentitiesFromAuthContext = (
   authContext: PermissionsAuthContext,
 ): PermissionsIdentities | undefined => {
@@ -301,9 +340,11 @@ const getPermissionsIdentitiesFromAuthContext = (
       };
     case 'application':
       return {
-        mainPrincipal: isDefined(authContext.agentId)
-          ? { type: 'agent', agentId: authContext.agentId }
-          : { type: 'application', applicationId: authContext.application.id },
+        mainPrincipal: toApplicationContextMainPrincipal(authContext),
+        // Without a workflow in between, the agent is already the main principal
+        limitingPrincipal: isDefined(authContext.workflowId)
+          ? toLimitingPrincipal(authContext.agentId)
+          : undefined,
         applicationPrincipal: toApplicationPrincipal(
           authContext.application.id,
         ),

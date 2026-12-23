@@ -20,6 +20,7 @@ export const computeWebhookRoleTargetOperationsOrThrow = ({
   flatRoleTargetMaps,
   flatRoleMaps,
   flatAgentMaps,
+  flatWorkflowMaps,
   flatWebhookMaps,
 }: {
   webhookId: string;
@@ -28,7 +29,11 @@ export const computeWebhookRoleTargetOperationsOrThrow = ({
   flatApplication: FlatApplication;
 } & Pick<
   AllFlatEntityMaps,
-  'flatRoleTargetMaps' | 'flatRoleMaps' | 'flatAgentMaps' | 'flatWebhookMaps'
+  | 'flatRoleTargetMaps'
+  | 'flatRoleMaps'
+  | 'flatAgentMaps'
+  | 'flatWebhookMaps'
+  | 'flatWorkflowMaps'
 >): {
   flatRoleTargetsToCreate: FlatRoleTarget[];
   flatRoleTargetsToDelete: FlatRoleTarget[];
@@ -73,6 +78,7 @@ export const computeWebhookRoleTargetOperationsOrThrow = ({
       flatRoleTargetMaps,
       flatRoleMaps,
       flatAgentMaps,
+      flatWorkflowMaps,
       flatWebhookMaps,
       flatApplication,
     });

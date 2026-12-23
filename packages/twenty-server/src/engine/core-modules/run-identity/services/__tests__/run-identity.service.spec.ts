@@ -50,6 +50,22 @@ describe('RunIdentityService', () => {
     });
   });
 
+  it('acts as the workflow when the run has its own role', async () => {
+    await expect(
+      findAuthContext({
+        identity: {
+          authority: { type: 'workflow', workflowId: 'workflow-id' },
+          limits: MEMBER_IDENTITY.limits,
+        },
+      }),
+    ).resolves.toMatchObject({
+      type: 'application',
+      application: { id: 'application-id' },
+      workflowId: 'workflow-id',
+      inheritedLimits: MEMBER_IDENTITY.limits,
+    });
+  });
+
   it('finds nothing once the member is gone', async () => {
     await expect(
       findAuthContext({

@@ -114,7 +114,13 @@ export class WebhookService {
         { workspaceId },
       );
 
-    const { flatRoleTargetMaps, flatRoleMaps, flatAgentMaps, flatWebhookMaps } =
+    const {
+      flatRoleTargetMaps,
+      flatRoleMaps,
+      flatAgentMaps,
+      flatWebhookMaps,
+      flatWorkflowMaps,
+    } =
       await this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
         {
           workspaceId,
@@ -122,6 +128,7 @@ export class WebhookService {
             'flatRoleTargetMaps',
             'flatRoleMaps',
             'flatAgentMaps',
+            'flatWorkflowMaps',
             'flatWebhookMaps',
           ],
         },
@@ -138,6 +145,7 @@ export class WebhookService {
         flatRoleTargetMaps,
         flatRoleMaps,
         flatAgentMaps,
+        flatWorkflowMaps,
         flatWebhookMaps,
       });
 
@@ -207,7 +215,13 @@ export class WebhookService {
       },
     };
 
-    const { flatWebhookMaps, flatRoleTargetMaps, flatRoleMaps, flatAgentMaps } =
+    const {
+      flatWebhookMaps,
+      flatRoleTargetMaps,
+      flatRoleMaps,
+      flatAgentMaps,
+      flatWorkflowMaps,
+    } =
       await this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
         {
           workspaceId,
@@ -216,6 +230,7 @@ export class WebhookService {
             'flatRoleTargetMaps',
             'flatRoleMaps',
             'flatAgentMaps',
+            'flatWorkflowMaps',
           ],
         },
       );
@@ -231,6 +246,7 @@ export class WebhookService {
       flatRoleTargetMaps,
       flatRoleMaps,
       flatAgentMaps,
+      flatWorkflowMaps,
       flatWebhookMaps,
     });
 
