@@ -1,19 +1,16 @@
 import { t } from '@lingui/core/macro';
 import { isDefined } from 'twenty-shared/utils';
 
-import { SETTINGS_COMPOSITE_FIELD_TYPE_CONFIGS } from '@/settings/data-model/constants/SettingsCompositeFieldTypeConfigs';
+import { COMPOSITE_FIELD_SUB_FIELD_LABEL_MESSAGES } from '@/settings/data-model/constants/CompositeFieldSubFieldLabelMessages';
+import { type CompositeFieldSubFieldName } from '@/settings/data-model/types/CompositeFieldSubFieldName';
 import { type CompositeFieldType } from '@/settings/data-model/types/CompositeFieldType';
 
 export const getCompositeSubFieldLabel = (
   compositeFieldType: CompositeFieldType,
-  subFieldName: (typeof SETTINGS_COMPOSITE_FIELD_TYPE_CONFIGS)[CompositeFieldType]['subFields'][number]['subFieldName'],
+  subFieldName: CompositeFieldSubFieldName,
 ): string => {
-  const compositeFieldTypeConfig =
-    SETTINGS_COMPOSITE_FIELD_TYPE_CONFIGS[compositeFieldType];
-
-  const subFieldLabel = compositeFieldTypeConfig.subFields.find(
-    (subField) => subField.subFieldName === subFieldName,
-  )?.subFieldLabel;
+  const subFieldLabel =
+    COMPOSITE_FIELD_SUB_FIELD_LABEL_MESSAGES[compositeFieldType][subFieldName];
 
   return isDefined(subFieldLabel) ? t(subFieldLabel) : '';
 };
