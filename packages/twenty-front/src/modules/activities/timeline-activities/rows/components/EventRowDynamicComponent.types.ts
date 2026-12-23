@@ -1,6 +1,10 @@
 import { type TimelineActivity } from '@/activities/timeline-activities/types/TimelineActivity';
-import { type TimelineActivityRenderer } from '@/activities/timeline-activities/rows/components/TimelineActivityRenderer';
+import {
+  type TimelineActivityRenderer,
+  type TimelineActivityRowActionProps,
+} from '@/activities/timeline-activities/rows/components/TimelineActivityRenderer';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
+import { type ComponentType } from 'react';
 import { type TimelineActivityAction } from 'twenty-shared/timeline';
 
 export type EventRowNativeComponentProps = {
@@ -9,6 +13,7 @@ export type EventRowNativeComponentProps = {
   eventAction: TimelineActivityAction | null;
   eventTypeLabel?: string;
   hasRenderer?: boolean;
+  RowAction?: ComponentType<TimelineActivityRowActionProps>;
   mainObjectMetadataItem: EnrichedObjectMetadataItem;
   linkedObjectMetadataItem: EnrichedObjectMetadataItem | null;
   authorFullName: string;
@@ -17,7 +22,7 @@ export type EventRowNativeComponentProps = {
 
 export type EventRowDynamicComponentProps = Omit<
   EventRowNativeComponentProps,
-  'hasRenderer'
+  'hasRenderer' | 'RowAction'
 > & {
   renderer: TimelineActivityRenderer | null;
 };

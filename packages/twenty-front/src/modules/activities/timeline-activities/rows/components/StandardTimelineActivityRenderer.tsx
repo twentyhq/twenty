@@ -1,4 +1,4 @@
-import { lazy, type ComponentType } from 'react';
+import { lazy } from 'react';
 import {
   isStandardTimelineActivityRendererUniversalIdentifier,
   STANDARD_TIMELINE_ACTIVITY_RENDERER_UNIVERSAL_IDENTIFIERS,
@@ -6,7 +6,11 @@ import {
 } from 'twenty-shared/timeline';
 import { isDefined } from 'twenty-shared/utils';
 
-import { type StandardTimelineActivityRendererProps } from '@/activities/timeline-activities/rows/components/TimelineActivityRenderer';
+import { EventRowCallAction } from '@/activities/timeline-activities/rows/call/components/EventRowCallAction';
+import {
+  type StandardTimelineActivityRendererDefinition,
+  type StandardTimelineActivityRendererProps,
+} from '@/activities/timeline-activities/rows/components/TimelineActivityRenderer';
 import { isTimelineActivityWithLinkedRecord } from '@/activities/timeline-activities/types/TimelineActivity';
 
 const EventCardCalendarEvent = lazy(() =>
@@ -62,19 +66,24 @@ const CallTimelineActivityRenderer = ({
 
 const STANDARD_TIMELINE_ACTIVITY_RENDERERS: Record<
   StandardTimelineActivityRendererUniversalIdentifier,
-  ComponentType<StandardTimelineActivityRendererProps>
+  StandardTimelineActivityRendererDefinition
 > = {
-  [STANDARD_TIMELINE_ACTIVITY_RENDERER_UNIVERSAL_IDENTIFIERS.message]:
-    MessageTimelineActivityRenderer,
-  [STANDARD_TIMELINE_ACTIVITY_RENDERER_UNIVERSAL_IDENTIFIERS.calendarEvent]:
-    CalendarEventTimelineActivityRenderer,
-  [STANDARD_TIMELINE_ACTIVITY_RENDERER_UNIVERSAL_IDENTIFIERS.call]:
-    CallTimelineActivityRenderer,
+  [STANDARD_TIMELINE_ACTIVITY_RENDERER_UNIVERSAL_IDENTIFIERS.message]: {
+    Component: MessageTimelineActivityRenderer,
+  },
+  [STANDARD_TIMELINE_ACTIVITY_RENDERER_UNIVERSAL_IDENTIFIERS.calendarEvent]: {
+    Component: CalendarEventTimelineActivityRenderer,
+  },
+  [STANDARD_TIMELINE_ACTIVITY_RENDERER_UNIVERSAL_IDENTIFIERS.call]: {
+    Component: CallTimelineActivityRenderer,
+    RowAction: EventRowCallAction,
+    linkedRecordFields: { direction: true, status: true },
+  },
 };
 
 export const getStandardTimelineActivityRenderer = (
   universalIdentifier: string | null | undefined,
-): ComponentType<StandardTimelineActivityRendererProps> | null => {
+): StandardTimelineActivityRendererDefinition | null => {
   if (
     !isDefined(universalIdentifier) ||
     !isStandardTimelineActivityRendererUniversalIdentifier(universalIdentifier)

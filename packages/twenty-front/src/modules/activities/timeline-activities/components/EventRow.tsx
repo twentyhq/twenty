@@ -88,7 +88,11 @@ const getTimelineActivityRenderer = ({
   frontComponentId: string | null;
 }): TimelineActivityRenderer | null => {
   if (isDefined(standardRenderer)) {
-    return { type: 'standard', Component: standardRenderer };
+    return {
+      type: 'standard',
+      Component: standardRenderer.Component,
+      RowAction: standardRenderer.RowAction,
+    };
   }
 
   if (isDefined(frontComponentId)) {

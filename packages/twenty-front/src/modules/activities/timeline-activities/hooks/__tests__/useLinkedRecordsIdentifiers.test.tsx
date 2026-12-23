@@ -37,6 +37,10 @@ describe('useLinkedRecordsIdentifiers', () => {
             fields: [{ id: 'title-field-id', name: 'title' }],
           } as EnrichedObjectMetadataItem,
         ],
+        timelineActivityTypeMaps: {
+          byId: new Map(),
+          byUniversalIdentifier: new Map(),
+        },
       }),
     );
 

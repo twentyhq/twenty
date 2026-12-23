@@ -31,6 +31,7 @@ export const EventRowGenericLinked = ({
   linkedObjectMetadataItem,
   happensAt,
   hasRenderer,
+  RowAction,
 }: EventRowGenericLinkedProps) => {
   const { t } = useLingui();
   const { openRecordInSidePanel } = useOpenRecordInSidePanel();
@@ -89,9 +90,16 @@ export const EventRowGenericLinked = ({
       <StyledEventRowContainer>
         <StyledEventRowContent>
           <EventRowItem>{authorFullName}</EventRowItem>
-          <EventRowItem variant="action">
-            {eventTypeLabel ?? t`linked a ${objectLabel}`}
-          </EventRowItem>
+          {isDefined(RowAction) && isDefined(event.linkedRecordId) ? (
+            <RowAction
+              linkedRecordId={event.linkedRecordId}
+              linkedRecordName={linkedRecordName}
+            />
+          ) : (
+            <EventRowItem variant="action">
+              {eventTypeLabel ?? t`linked a ${objectLabel}`}
+            </EventRowItem>
+          )}
           {canOpen && (
             <StyledEventRowLinkedRecord
               role="button"

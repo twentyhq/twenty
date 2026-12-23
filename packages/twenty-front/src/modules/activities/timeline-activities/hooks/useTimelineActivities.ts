@@ -1,6 +1,7 @@
 import { useCallback, useMemo } from 'react';
 
 import { useLinkedRecordsIdentifiers } from '@/activities/timeline-activities/hooks/useLinkedRecordsIdentifiers';
+import { useTimelineActivityTypes } from '@/activities/timeline-activities/hooks/useTimelineActivityTypes';
 import { type TimelineActivity } from '@/activities/timeline-activities/types/TimelineActivity';
 import { getTimelineActivityRecordGqlFields } from '@/activities/timeline-activities/utils/getTimelineActivityRecordGqlFields';
 import { type ActivityTargetableObject } from '@/activities/types/ActivityTargetableEntity';
@@ -36,6 +37,7 @@ export const useTimelineActivities = (
     });
 
   const { objectMetadataItems } = useFilteredObjectMetadataItems();
+  const { timelineActivityTypeMaps } = useTimelineActivityTypes();
   const { objectMetadataItems: allObjectMetadataItems } =
     useObjectMetadataItems();
 
@@ -107,7 +109,11 @@ export const useTimelineActivities = (
   });
 
   const { result: linkedRecordsByObjectNamePlural } =
-    useLinkedRecordsIdentifiers({ timelineActivities, objectMetadataItems });
+    useLinkedRecordsIdentifiers({
+      timelineActivities,
+      objectMetadataItems,
+      timelineActivityTypeMaps,
+    });
 
   const firstQueryLoading =
     loadingTimelineActivities && timelineActivities.length === 0;

@@ -51,6 +51,7 @@ export const EventRowDynamicComponent = ({
       eventAction={eventAction}
       eventTypeLabel={eventTypeLabel}
       hasRenderer={isDefined(renderer)}
+      RowAction={renderer?.type === 'standard' ? renderer.RowAction : undefined}
       mainObjectMetadataItem={mainObjectMetadataItem}
       linkedObjectMetadataItem={linkedObjectMetadataItem}
       authorFullName={authorFullName}
