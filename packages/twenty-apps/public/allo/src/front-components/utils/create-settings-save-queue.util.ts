@@ -4,7 +4,6 @@ type SettingsSave<TView> = {
   onFailed: (hasPendingSave: boolean) => Promise<void>;
 };
 
-// A save's answer is shown only once no newer save waits: it would undo newer edits
 export const createSettingsSaveQueue = <TView>() => {
   let queue: Promise<void> = Promise.resolve();
   let pendingSaveCount = 0;
