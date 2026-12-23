@@ -74,6 +74,7 @@ const getCompositeSubFieldGqlTypesByPropertyName = (
     case FieldMetadataType.CURRENCY:
     case FieldMetadataType.FULL_NAME:
     case FieldMetadataType.RICH_TEXT:
+    case FieldMetadataType.AVATAR:
       return NO_SUB_FIELD_GQL_TYPES;
     default:
       return assertUnreachable(compositeFieldMetadataType);

@@ -6,6 +6,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { type AppNavigator } from '@/app/contexts/AppNavigatorContext';
 import { panePageHistoryState } from '@/pane-page/states/panePageHistoryState';
 import { getHistoryStepsToCloseSecondPane } from '@/pane-page/utils/getHistoryStepsToCloseSecondPane';
+import { navigateHistoryWithPaneTransition } from '@/pane-page/utils/navigateHistoryWithPaneTransition';
 
 export const useReturnToSplitViewOrigin = (
   parentAppNavigator: AppNavigator,
@@ -20,7 +21,11 @@ export const useReturnToSplitViewOrigin = (
       );
 
       if (isDefined(historyStepsToCloseSecondPane)) {
-        void navigate(historyStepsToCloseSecondPane);
+        void navigateHistoryWithPaneTransition({
+          store,
+          navigate,
+          historySteps: historyStepsToCloseSecondPane,
+        });
         return;
       }
 

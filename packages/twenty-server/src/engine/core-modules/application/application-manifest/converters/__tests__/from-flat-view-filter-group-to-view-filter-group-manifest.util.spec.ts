@@ -60,6 +60,8 @@ describe('fromFlatViewFilterGroupToViewFilterGroupManifest', () => {
       createdAt: NOW,
       updatedAt: NOW,
       deletedAt: null,
+      isActive: true,
+      universalOverrides: null,
     };
 
     expect(roundTripFlatViewFilterGroup(flatViewFilterGroup)).toBeUndefined();

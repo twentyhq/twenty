@@ -1,9 +1,16 @@
+import { type AllMetadataName } from 'twenty-shared/metadata';
 import { isDefined } from 'twenty-shared/utils';
 
-export const findViewChildren = <TFlatEntity extends { viewId: string }>({
+import { isFlatEntityActive } from 'src/engine/metadata-modules/overrides/utils/is-flat-entity-active.util';
+
+export const findViewChildren = <
+  TFlatEntity extends { viewId: string; isActive: boolean },
+>({
+  metadataName,
   flatEntityMaps,
   viewId,
 }: {
+  metadataName: AllMetadataName;
   flatEntityMaps: {
     byUniversalIdentifier: Partial<Record<string, TFlatEntity>>;
   };
@@ -11,4 +18,8 @@ export const findViewChildren = <TFlatEntity extends { viewId: string }>({
 }): TFlatEntity[] =>
   Object.values(flatEntityMaps.byUniversalIdentifier)
     .filter(isDefined)
-    .filter((flatEntity) => flatEntity.viewId === viewId);
+    .filter(
+      (flatEntity) =>
+        flatEntity.viewId === viewId &&
+        isFlatEntityActive({ metadataName, flatEntity }),
+    );

@@ -1,14 +1,14 @@
-import { useLocation } from 'react-router-dom';
+import { isDefined } from 'twenty-shared/utils';
 
+import { useAiChatPageThreadId } from '@/ai-chat/hooks/useAiChatPageThreadId';
 import { isWorkspaceSetupChatActiveState } from '@/ai-chat/states/isWorkspaceSetupChatActiveState';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
-import { isAiModePath } from '~/utils/isAiModePath';
 
 export const useIsAiChatArtifactSurface = () => {
-  const { pathname } = useLocation();
+  const aiChatPageThreadId = useAiChatPageThreadId();
   const isWorkspaceSetupChatActive = useAtomStateValue(
     isWorkspaceSetupChatActiveState,
   );
 
-  return isAiModePath(pathname) && !isWorkspaceSetupChatActive;
+  return isDefined(aiChatPageThreadId) && !isWorkspaceSetupChatActive;
 };

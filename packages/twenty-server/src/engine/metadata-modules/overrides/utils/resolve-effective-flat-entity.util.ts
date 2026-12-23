@@ -1,4 +1,5 @@
 import { type AllMetadataName } from 'twenty-shared/metadata';
+import { isDefined } from 'twenty-shared/utils';
 
 import { ALL_OVERRIDABLE_PROPERTIES_BY_METADATA_NAME } from 'src/engine/metadata-modules/overrides/constants/all-overridable-properties-by-metadata-name.constant';
 import { type OverrideAuthorReadContext } from 'src/engine/metadata-modules/overrides/types/override-author-context.type';
@@ -21,19 +22,25 @@ export const resolveEffectiveFlatEntity = <
     'workspaceCustomApplicationUniversalIdentifier'
   >;
 }): TFlatEntity => {
+  if (!isDefined(flatEntity.overrides)) {
+    return flatEntity;
+  }
+
   const overridableProperties: readonly string[] =
     ALL_OVERRIDABLE_PROPERTIES_BY_METADATA_NAME[metadataName];
 
-  return overridableProperties.reduce<TFlatEntity>(
-    (effectiveFlatEntity, property) => ({
-      ...effectiveFlatEntity,
-      [property]: resolveEffectiveFlatEntityProperty({
-        metadataName,
-        flatEntity,
-        property: property as never,
-        authorContext,
-      }),
-    }),
-    flatEntity,
-  );
+  return {
+    ...flatEntity,
+    ...Object.fromEntries(
+      overridableProperties.map((property) => [
+        property,
+        resolveEffectiveFlatEntityProperty({
+          metadataName,
+          flatEntity,
+          property: property as never,
+          authorContext,
+        }),
+      ]),
+    ),
+  };
 };

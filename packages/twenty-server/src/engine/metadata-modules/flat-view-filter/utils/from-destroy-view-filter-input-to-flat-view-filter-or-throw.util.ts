@@ -5,13 +5,13 @@ import {
 } from 'twenty-shared/utils';
 
 import { type FlatViewFilterMaps } from 'src/engine/metadata-modules/flat-view-filter/types/flat-view-filter-maps.type';
-import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
+import { findActiveFlatEntityById } from 'src/engine/metadata-modules/overrides/utils/find-active-flat-entity-by-id.util';
 import { type DestroyViewFilterInput } from 'src/engine/metadata-modules/view-filter/dtos/inputs/destroy-view-filter.input';
 import {
   ViewFilterException,
   ViewFilterExceptionCode,
 } from 'src/engine/metadata-modules/view-filter/exceptions/view-filter.exception';
-import { type UniversalFlatViewFilter } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-view-filter.type';
+import { type FlatViewFilter } from 'src/engine/metadata-modules/flat-view-filter/types/flat-view-filter.type';
 
 export const fromDestroyViewFilterInputToFlatViewFilterOrThrow = ({
   destroyViewFilterInput,
@@ -19,13 +19,14 @@ export const fromDestroyViewFilterInputToFlatViewFilterOrThrow = ({
 }: {
   destroyViewFilterInput: DestroyViewFilterInput;
   flatViewFilterMaps: FlatViewFilterMaps;
-}): UniversalFlatViewFilter => {
+}): FlatViewFilter => {
   const { id: viewFilterId } = extractAndSanitizeObjectStringFields(
     destroyViewFilterInput,
     ['id'],
   );
 
-  const existingFlatViewFilterToDestroy = findFlatEntityByIdInFlatEntityMaps({
+  const existingFlatViewFilterToDestroy = findActiveFlatEntityById({
+    metadataName: 'viewFilter',
     flatEntityId: viewFilterId,
     flatEntityMaps: flatViewFilterMaps,
   });

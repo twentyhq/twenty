@@ -77,6 +77,35 @@ describe('stripEmptyValues', () => {
     });
   });
 
+  it('should keep null and empty string items so array positions stay aligned', () => {
+    const input = {
+      dimensionLabels: ['originCity', 'destinationCity'],
+      groups: [
+        { dimensions: [null, 'Shanghai'], value: 2 },
+        { dimensions: ['Shanghai', null], value: 2 },
+        { dimensions: ['', 'Shanghai'], value: 1 },
+        { dimensions: [null, null], value: 1 },
+      ],
+    };
+
+    expect(stripEmptyValues(input)).toStrictEqual(input);
+  });
+
+  it('should keep array items that are empty objects', () => {
+    const input = { items: [{ a: null }, {}, { a: 1 }] };
+
+    expect(stripEmptyValues(input)).toStrictEqual(input);
+  });
+
+  it('should keep array items that are empty arrays', () => {
+    const input = {
+      rows: [['h1', 'h2'], [], ['a', 'b']],
+      groups: [{ dimensions: [[], 'OPEN'], value: 2 }],
+    };
+
+    expect(stripEmptyValues(input)).toStrictEqual(input);
+  });
+
   it('should return undefined for entirely empty input', () => {
     expect(stripEmptyValues({ a: null, b: '', c: {} })).toBeUndefined();
   });

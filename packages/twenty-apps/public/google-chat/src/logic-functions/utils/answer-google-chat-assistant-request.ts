@@ -4,10 +4,12 @@ import { GOOGLE_CHAT_ASSISTANT_THINKING_TEXT } from 'src/logic-functions/constan
 import { claimGoogleChatAssistantRequest } from 'src/logic-functions/data/claim-google-chat-assistant-request';
 import { findGoogleChatAssistantHistory } from 'src/logic-functions/data/find-google-chat-assistant-history';
 import { GoogleChatAssistantDeadlineError } from 'src/logic-functions/types/google-chat-assistant-deadline-error';
+import { type GoogleChatInboundAttachment } from 'src/logic-functions/types/google-chat-inbound-attachment.type';
 import { type GoogleChatReplyTarget } from 'src/logic-functions/types/google-chat-reply-target.type';
 import { deliverGoogleChatAssistantAnswer } from 'src/logic-functions/utils/deliver-google-chat-assistant-answer';
 import { failGoogleChatAssistantRequest } from 'src/logic-functions/utils/fail-google-chat-assistant-request';
 import { fetchWorkspaceBaseUrl } from 'src/logic-functions/utils/fetch-workspace-base-url';
+import { importGoogleChatAttachmentsAndReport } from 'src/logic-functions/utils/import-google-chat-attachments-and-report';
 import { keepWaitingForGoogleChatAssistantAnswer } from 'src/logic-functions/utils/keep-waiting-for-google-chat-assistant-answer';
 import { recordGoogleChatAssistantRequestOrThrow } from 'src/logic-functions/utils/record-google-chat-assistant-request-or-throw';
 import { runGoogleChatAssistantAgentOrThrow } from 'src/logic-functions/utils/run-google-chat-assistant-agent-or-throw';
@@ -22,6 +24,7 @@ export const answerGoogleChatAssistantRequest = async ({
   googleChatUserId,
   workspaceMemberId,
   requestText,
+  attachments,
   agentDeadlineAtMs,
   deliveryDeadlineAtMs,
 }: {
@@ -32,6 +35,7 @@ export const answerGoogleChatAssistantRequest = async ({
   googleChatUserId: string;
   workspaceMemberId: string;
   requestText: string;
+  attachments: GoogleChatInboundAttachment[];
   agentDeadlineAtMs: number;
   deliveryDeadlineAtMs: number;
 }): Promise<'ANSWERED' | 'FAILED' | 'STILL_RUNNING' | 'SKIPPED'> => {
@@ -54,6 +58,12 @@ export const answerGoogleChatAssistantRequest = async ({
     return 'SKIPPED';
   }
 
+  const importedAttachments = await importGoogleChatAttachmentsAndReport({
+    accessToken,
+    replyTarget,
+    attachments,
+    deadlineAtMs: agentDeadlineAtMs,
+  });
   const placeholderMessageName = await sendGoogleChatMessage({
     accessToken,
     replyTarget,
@@ -66,7 +76,12 @@ export const answerGoogleChatAssistantRequest = async ({
   const request = {
     client,
     requestId,
-    reply: { accessToken, replyTarget, placeholderMessageName },
+    reply: {
+      accessToken,
+      replyTarget,
+      placeholderMessageName,
+      streamMessage: undefined,
+    },
   };
 
   try {
@@ -91,7 +106,7 @@ export const answerGoogleChatAssistantRequest = async ({
     const responseText = await runGoogleChatAssistantAgentOrThrow({
       requestId,
       requestText,
-      importedAttachments: { attachments: [], refusedFiles: [] },
+      importedAttachments,
       history,
       workspaceMemberId,
       workspaceBaseUrl,

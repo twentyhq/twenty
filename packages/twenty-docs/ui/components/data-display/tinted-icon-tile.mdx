@@ -39,7 +39,7 @@ export const CompanyLabel = () => (
 
 ## Geometry and native composition
 
-`size` picks the tile size: `md` (16px, default) or `lg` (24px). Both use the small border-radius token. Set icon dimensions and stroke on the node itself; the tile never resizes it. Root `style` or `className` controls any other tile width or height, plus border, shape, and colors; explicit styles override palette defaults. Custom artwork should inherit `currentColor` when it uses the palette foreground.
+`size` picks the tile size: `md` (16px, default) or `lg` (24px). `shape` picks `rounded-square` (default, the small border-radius token) or `circle`. Set icon dimensions and stroke on the node itself; the tile never resizes it. Root `style` or `className` controls any other tile width or height, plus border, shape, and colors; explicit styles override palette defaults. Custom artwork should inherit `currentColor` when it uses the palette foreground.
 
 ```tsx
 import { TintedIconTile } from 'twenty-ui/components/data-display';
