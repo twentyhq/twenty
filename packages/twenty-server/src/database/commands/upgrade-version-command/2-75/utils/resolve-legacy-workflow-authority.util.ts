@@ -4,7 +4,7 @@ import { type RunAuthority } from 'src/engine/core-modules/run-identity/types/ru
 import { type FlatWorkspaceMemberMaps } from 'src/engine/core-modules/user/types/flat-workspace-member-maps.type';
 import { type FlatWorkflow } from 'src/engine/metadata-modules/flat-workflow/types/flat-workflow.type';
 
-export const resolveLegacyWorkflowRunAs = ({
+export const resolveLegacyWorkflowAuthority = ({
   flatWorkflow,
   workspaceCustomApplicationId,
   flatWorkspaceMemberMaps,
@@ -26,6 +26,7 @@ export const resolveLegacyWorkflowRunAs = ({
       ]
     : undefined;
 
+  // Without a creator these run with the custom application's full access, which the Admin role stands in for
   return isDefined(workspaceMemberId)
     ? { type: 'workspaceMember', workspaceMemberId }
     : { type: 'workflow', workflowId: flatWorkflow.id };

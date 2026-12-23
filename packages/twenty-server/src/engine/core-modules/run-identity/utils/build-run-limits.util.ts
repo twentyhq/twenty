@@ -3,7 +3,10 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { isRoleLimitedOAuthClient } from 'src/engine/core-modules/application/utils/is-role-limited-oauth-client.util';
-import { type UserWorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
+import {
+  type UserWorkspaceAuthContext,
+  type WorkspaceAuthContextType,
+} from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { type InheritedLimit } from 'src/engine/permissions/principal/types/inherited-limit.type';
 import { type RunLimit } from 'src/engine/core-modules/run-identity/types/run-identity.schema';
 
@@ -21,6 +24,8 @@ export const buildRunLimits = ({
   UserWorkspaceAuthContext,
   'agentId' | 'runtimeLimitingRole' | 'inheritedLimits'
 > & {
+  // Lets contexts that never carry a limit, such as the system, be passed as they are
+  type?: WorkspaceAuthContextType;
   application?: Pick<FlatApplication, 'id' | 'sourceType' | 'requestedRoleId'>;
 }): RunLimit[] => {
   const limits: RunLimit[] = [

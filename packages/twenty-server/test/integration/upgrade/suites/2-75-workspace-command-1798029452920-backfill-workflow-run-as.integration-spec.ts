@@ -79,13 +79,19 @@ describe('2-75 backfill workflow run as (integration)', () => {
 
     expect(await readWorkflow(createdWorkflowId)).toEqual({
       runAs: {
-        type: 'workspaceMember',
-        workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
+        authority: {
+          type: 'workspaceMember',
+          workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
+        },
+        limits: [],
       },
       roleId: null,
     });
     expect(await readWorkflow(orphanWorkflowId)).toEqual({
-      runAs: { type: 'workflow', workflowId: orphanWorkflowId },
+      runAs: {
+        authority: { type: 'workflow', workflowId: orphanWorkflowId },
+        limits: [],
+      },
       roleId: adminRoleId,
     });
   });

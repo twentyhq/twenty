@@ -1,11 +1,11 @@
-import { resolveLegacyWorkflowRunAs } from 'src/database/commands/upgrade-version-command/2-75/utils/resolve-legacy-workflow-run-as.util';
+import { resolveLegacyWorkflowAuthority } from 'src/database/commands/upgrade-version-command/2-75/utils/resolve-legacy-workflow-authority.util';
 
 const resolve = (
   flatWorkflow: Partial<
-    Parameters<typeof resolveLegacyWorkflowRunAs>[0]['flatWorkflow']
+    Parameters<typeof resolveLegacyWorkflowAuthority>[0]['flatWorkflow']
   >,
 ) =>
-  resolveLegacyWorkflowRunAs({
+  resolveLegacyWorkflowAuthority({
     flatWorkflow: {
       id: 'workflow-id',
       applicationId: 'custom-application-id',
@@ -18,7 +18,7 @@ const resolve = (
     },
   });
 
-describe('resolveLegacyWorkflowRunAs', () => {
+describe('resolveLegacyWorkflowAuthority', () => {
   it('keeps running as its creator', () => {
     expect(resolve({ createdByUserWorkspaceId: 'user-workspace-id' })).toEqual({
       type: 'workspaceMember',

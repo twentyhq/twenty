@@ -3,7 +3,8 @@ import { Injectable, Logger } from '@nestjs/common';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { getUserWorkspaceIdFromAuthContext } from 'src/engine/core-modules/auth/utils/get-user-workspace-id-from-auth-context.util';
 import { canCallerChangePrivatableEntityPrivacy } from 'src/engine/permissions/metadata-permissions/utils/can-caller-change-privatable-entity-privacy.util';
-import { type RunAuthority } from 'src/engine/core-modules/run-identity/types/run-identity.schema';
+import { buildRunLimits } from 'src/engine/core-modules/run-identity/utils/build-run-limits.util';
+import { type RunIdentity } from 'src/engine/core-modules/run-identity/types/run-identity.schema';
 import { RoleTargetService } from 'src/engine/metadata-modules/role-target/services/role-target.service';
 import { RolePermissionsService } from 'src/engine/permissions/role-permissions.service';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
@@ -542,15 +543,18 @@ export class CoreWorkflowMutationWorkspaceService {
         { workspaceId },
       );
 
-    const authorRoleId = isDefined(authContext)
-      ? await this.rolePermissionsService.findAssignedRoleId({ authContext })
-      : undefined;
+    const authorRoleId = await this.rolePermissionsService.findAssignedRoleId({
+      authContext,
+    });
 
     const createdAt = new Date().toISOString();
     const coreWorkflowId = v7();
-    const runAs: RunAuthority = isDefined(authorRoleId)
-      ? { type: 'workflow', workflowId: coreWorkflowId }
-      : { type: 'application' };
+    const runAs: RunIdentity = {
+      authority: isDefined(authorRoleId)
+        ? { type: 'workflow', workflowId: coreWorkflowId }
+        : { type: 'application' },
+      limits: buildRunLimits(authContext ?? {}),
+    };
 
     const coreWorkflow = {
       id: coreWorkflowId,

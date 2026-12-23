@@ -4,16 +4,14 @@ import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { ProvisionedWorkspaceCommandRunner } from 'src/database/commands/command-runners/provisioned-workspace.command-runner';
 import { WorkspaceIteratorService } from 'src/database/commands/command-runners/workspace-iterator.service';
 import { type RunOnWorkspaceArgs } from 'src/database/commands/command-runners/workspace.command-runner';
-import { resolveLegacyWorkflowRunAs } from 'src/database/commands/upgrade-version-command/2-75/utils/resolve-legacy-workflow-run-as.util';
+import { resolveLegacyWorkflowAuthority } from 'src/database/commands/upgrade-version-command/2-75/utils/resolve-legacy-workflow-authority.util';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { RegisteredWorkspaceCommand } from 'src/engine/core-modules/upgrade/decorators/registered-workspace-command.decorator';
-import { WorkflowEntity } from 'src/engine/core-modules/workflow/entities/workflow.entity';
+import { type RunIdentity } from 'src/engine/core-modules/run-identity/types/run-identity.schema';
 import { findFlatEntityByUniversalIdentifier } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier.util';
 import { findFlatRoleTargetFromForeignKey } from 'src/engine/metadata-modules/flat-role-target/utils/find-flat-role-target-from-foreign-key.util';
 import { RoleTargetService } from 'src/engine/metadata-modules/role-target/services/role-target.service';
 import { ADMIN_ROLE_UNIVERSAL_IDENTIFIER } from 'src/engine/metadata-modules/role/constants/admin-role-universal-identifier.constant';
-import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/inject-workspace-scoped-repository.decorator';
-import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 @RegisteredWorkspaceCommand('2.75.0', 1798029452920)
@@ -27,8 +25,6 @@ export class BackfillWorkflowRunAsCommand extends ProvisionedWorkspaceCommandRun
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly applicationService: ApplicationService,
     private readonly roleTargetService: RoleTargetService,
-    @InjectWorkspaceScopedRepository(WorkflowEntity)
-    private readonly workflowRepository: WorkspaceScopedRepository<WorkflowEntity>,
   ) {
     super(workspaceIteratorService);
   }
@@ -36,7 +32,12 @@ export class BackfillWorkflowRunAsCommand extends ProvisionedWorkspaceCommandRun
   override async runOnWorkspace({
     workspaceId,
     options,
+    dataSource,
   }: RunOnWorkspaceArgs): Promise<void> {
+    if (!isDefined(dataSource)) {
+      throw new Error('A data source is required to store who workflows run as');
+    }
+
     const {
       flatWorkflowMaps,
       flatWorkspaceMemberMaps,
@@ -64,7 +65,7 @@ export class BackfillWorkflowRunAsCommand extends ProvisionedWorkspaceCommandRun
 
     const resolvedWorkflows = flatWorkflows.map((flatWorkflow) => ({
       id: flatWorkflow.id,
-      runAs: resolveLegacyWorkflowRunAs({
+      authority: resolveLegacyWorkflowAuthority({
         flatWorkflow,
         workspaceCustomApplicationId: workspaceCustomFlatApplication.id,
         flatWorkspaceMemberMaps,
@@ -73,8 +74,8 @@ export class BackfillWorkflowRunAsCommand extends ProvisionedWorkspaceCommandRun
 
     const workflowIdsWithoutRole = resolvedWorkflows
       .filter(
-        ({ id, runAs }) =>
-          runAs.type === 'workflow' &&
+        ({ id, authority }) =>
+          authority.type === 'workflow' &&
           !isDefined(
             findFlatRoleTargetFromForeignKey({
               flatRoleTargetMaps,
@@ -115,9 +116,21 @@ export class BackfillWorkflowRunAsCommand extends ProvisionedWorkspaceCommandRun
       });
     }
 
-    for (const { id, runAs } of resolvedWorkflows) {
-      await this.workflowRepository.update(workspaceId, { id }, { runAs });
-    }
+    await dataSource.query(
+      `UPDATE core."workflow" AS "workflow"
+       SET "runAs" = resolved."runAs"::jsonb
+       FROM unnest($2::uuid[], $3::text[]) AS resolved(id, "runAs")
+       WHERE "workflow"."workspaceId" = $1
+         AND "workflow".id = resolved.id
+         AND "workflow"."runAs" IS NULL`,
+      [
+        workspaceId,
+        resolvedWorkflows.map(({ id }) => id),
+        resolvedWorkflows.map(({ authority }) =>
+          JSON.stringify({ authority, limits: [] } satisfies RunIdentity),
+        ),
+      ],
+    );
 
     await this.workspaceCacheService.invalidateAndRecompute(workspaceId, [
       'flatWorkflowMaps',
