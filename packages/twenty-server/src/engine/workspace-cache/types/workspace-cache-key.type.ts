@@ -54,7 +54,7 @@ export type WorkspaceDerivedCacheDataMap = {
   fieldIdByObjectIdAndName: Map<string, string>;
   roleIdsWithAllRecordsAccess: string[];
   roleIdsByTarget: RoleIdsByTarget;
-  // TODO: remove once the 2.61 upgrade command that reads this key is removed
+  // TODO(@FelixMalfait): remove once the 2.61 upgrade command that reads this key is removed
   flatRoleTargetByAgentIdMaps: FlatRoleTargetByAgentIdMaps;
   flatRoleTargetByApplicationIdMaps: FlatRoleTargetByApplicationIdMaps;
   graphQLResolverNameMap: Record<string, ResolverNameMapEntry>;

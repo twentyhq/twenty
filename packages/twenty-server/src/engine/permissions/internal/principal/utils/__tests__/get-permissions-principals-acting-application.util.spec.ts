@@ -114,6 +114,7 @@ describe('getPermissionsPrincipalsActingApplication', () => {
       targetApplicationId: RoleIdsByTarget['targetApplicationId'],
     ) =>
       resolvePermissionsPrincipalsWithRoles({
+        runtimeLimitingRoles: [],
         authContext: {
           type: 'user',
           workspace: { id: 'workspace-id' },

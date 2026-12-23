@@ -13,7 +13,7 @@ import {
   type PermissionsLimitingPrincipal,
   type PermissionsMainPrincipal,
 } from 'src/engine/permissions/internal/principal/types/permissions-principal.type';
-import { type InheritedLimit } from 'src/engine/permissions/principal/types/inherited-limit.type';
+import { type AccessLimit } from 'src/engine/core-modules/auth/types/access-limit.schema';
 import { type RuntimeLimitingRole } from 'src/engine/permissions/principal/types/runtime-limiting-role.type';
 import {
   type PermissionsApplicationPrincipalWithRole,
@@ -209,19 +209,19 @@ const resolveApplicationPrincipal = ({
   };
 };
 
-const findInheritedLimitRoleId = ({
-  inheritedLimit,
+const findLimitRoleId = ({
+  limit,
   roleMaps,
 }: {
-  inheritedLimit: Exclude<InheritedLimit, { type: 'scope' }>;
+  limit: Exclude<AccessLimit, { type: 'scope' }>;
   roleMaps: PermissionsPrincipalsRoleMaps;
 }): string | undefined => {
-  if (inheritedLimit.type === 'agent') {
-    return roleMaps.roleIdsByTarget.agentId[inheritedLimit.agentId]?.[0];
+  if (limit.type === 'agent') {
+    return roleMaps.roleIdsByTarget.agentId[limit.agentId]?.[0];
   }
 
   const flatApplication = findActiveFlatApplication({
-    applicationId: inheritedLimit.applicationId,
+    applicationId: limit.applicationId,
     roleMaps,
   });
 
@@ -234,8 +234,7 @@ type PermissionsIdentities = {
   mainPrincipal: PermissionsMainPrincipal;
   limitingPrincipal?: PermissionsLimitingPrincipal;
   applicationPrincipal: PermissionsApplicationPrincipal;
-  runtimeLimitingRole?: RuntimeLimitingRole;
-  inheritedLimits?: InheritedLimit[];
+  limits?: AccessLimit[];
 };
 
 const toApplicationPrincipal = (
@@ -264,8 +263,7 @@ const getPermissionsIdentitiesFromAuthContext = (
         applicationPrincipal: toApplicationPrincipal(
           authContext.application?.id,
         ),
-        runtimeLimitingRole: authContext.runtimeLimitingRole,
-        inheritedLimits: authContext.inheritedLimits,
+        limits: authContext.limits,
       };
     case 'apiKey':
       return {
@@ -274,8 +272,7 @@ const getPermissionsIdentitiesFromAuthContext = (
         applicationPrincipal: toApplicationPrincipal(
           authContext.application?.id,
         ),
-        runtimeLimitingRole: authContext.runtimeLimitingRole,
-        inheritedLimits: authContext.inheritedLimits,
+        limits: authContext.limits,
       };
     case 'application':
       return {
@@ -285,8 +282,7 @@ const getPermissionsIdentitiesFromAuthContext = (
         applicationPrincipal: toApplicationPrincipal(
           authContext.application.id,
         ),
-        runtimeLimitingRole: authContext.runtimeLimitingRole,
-        inheritedLimits: authContext.inheritedLimits,
+        limits: authContext.limits,
       };
     case 'webhook':
       return {
@@ -304,9 +300,11 @@ const getPermissionsIdentitiesFromAuthContext = (
 export const resolvePermissionsPrincipalsWithRoles = ({
   authContext,
   roleMaps,
+  runtimeLimitingRoles,
 }: {
   authContext: PermissionsAuthContext;
   roleMaps: PermissionsPrincipalsRoleMaps;
+  runtimeLimitingRoles: RuntimeLimitingRole[];
 }): PermissionsPrincipalsWithRolesContext | undefined => {
   const identities = getPermissionsIdentitiesFromAuthContext(authContext);
 
@@ -364,23 +362,13 @@ export const resolvePermissionsPrincipalsWithRoles = ({
     return undefined;
   }
 
-  const inheritedLimits = identities.inheritedLimits ?? [];
-  const inheritedLimitingRoleIds = inheritedLimits
-    .filter((inheritedLimit) => inheritedLimit.type !== 'scope')
-    .map((inheritedLimit) =>
-      findInheritedLimitRoleId({ inheritedLimit, roleMaps }),
-    );
+  const inheritedLimitingRoleIds = (identities.limits ?? [])
+    .filter((limit) => limit.type !== 'scope')
+    .map((limit) => findLimitRoleId({ limit, roleMaps }));
 
   if (!inheritedLimitingRoleIds.every(isDefined)) {
     return undefined;
   }
-
-  const runtimeLimitingRoles = [
-    identities.runtimeLimitingRole,
-    ...inheritedLimits
-      .filter((inheritedLimit) => inheritedLimit.type === 'scope')
-      .map(({ runtimeLimitingRole }) => runtimeLimitingRole),
-  ].filter(isDefined);
 
   return {
     workspaceId,
