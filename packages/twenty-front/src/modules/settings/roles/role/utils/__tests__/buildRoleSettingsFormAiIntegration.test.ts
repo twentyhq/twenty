@@ -16,19 +16,16 @@ const EXA = {
   id: 'exa-id',
   universalIdentifier: 'exa',
   name: 'Exa',
-  kind: 'installed' as const,
 };
 const LINKEDIN = {
   id: 'linkedin-id',
   universalIdentifier: 'linkedin',
   name: 'LinkedIn',
-  kind: 'installed' as const,
 };
 const CUSTOM = {
   id: 'custom-id',
   universalIdentifier: 'workspace-custom',
   name: 'Custom',
-  kind: 'workspaceCustom' as const,
 };
 
 const buildIntegration = ({
@@ -141,7 +138,7 @@ describe('buildRoleSettingsFormAiIntegration', () => {
     });
   });
 
-  it('should set its own access only on an app that differs from the default', () => {
+  it('should set its own access only on an app that differs from the default, the workspace app included', () => {
     const onUpdate = jest.fn();
 
     buildIntegration({ onUpdate }).onUpdate({
@@ -154,6 +151,10 @@ describe('buildRoleSettingsFormAiIntegration', () => {
       roleApplications: [
         expect.objectContaining({
           authorizedApplicationId: 'linkedin-id',
+          canAccessApplication: false,
+        }),
+        expect.objectContaining({
+          authorizedApplicationId: 'custom-id',
           canAccessApplication: false,
         }),
       ],

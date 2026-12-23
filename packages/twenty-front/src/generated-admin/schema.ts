@@ -330,6 +330,7 @@ export type ApplicationBillingPrice = {
   amountCents: Scalars['Int']['output'];
   billingPeriod: ApplicationBillingPricePeriod;
   currency: ApplicationBillingPriceCurrency;
+  freeQuantity?: Maybe<Scalars['Int']['output']>;
   label: Scalars['String']['output'];
   per?: Maybe<ApplicationBillingPriceUnit>;
   type: ApplicationBillingPriceType;

@@ -3,12 +3,6 @@ import { getRoleApplicationAccess } from '@/settings/roles/role-permissions/appl
 const EXA = {
   id: 'exa-id',
   universalIdentifier: 'exa',
-  kind: 'installed' as const,
-};
-const CUSTOM = {
-  id: 'custom-id',
-  universalIdentifier: 'workspace-custom',
-  kind: 'workspaceCustom' as const,
 };
 
 const EXA_ENTRY = {
@@ -52,18 +46,6 @@ describe('getRoleApplicationAccess', () => {
       }),
     ).toEqual({
       canAccessApplication: false,
-      canAccessAllPermissionFlags: false,
-    });
-  });
-
-  it("always lets the role use the workspace's own app", () => {
-    expect(
-      getRoleApplicationAccess({
-        role: { canAccessAllApplications: false, roleApplications: [] },
-        application: CUSTOM,
-      }),
-    ).toEqual({
-      canAccessApplication: true,
       canAccessAllPermissionFlags: false,
     });
   });

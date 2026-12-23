@@ -74,7 +74,7 @@ describe('createPaneContextValue', () => {
     );
   });
 
-  it('gives its own location, without the other pane', () => {
+  it('returns its own location by default and the first pane location on request', () => {
     const { pane } = createSecondPaneContextValue({
       search:
         '?viewId=companies-view-id&split.query.viewId=acme-view-id&split.urlFragment=notes',
@@ -84,6 +84,11 @@ describe('createPaneContextValue', () => {
       pathname: '/object/company/acme',
       search: '?viewId=acme-view-id',
       hash: '#notes',
+    });
+    expect(pane.getLocation('first')).toEqual({
+      pathname: '/objects/companies',
+      search: '?viewId=companies-view-id',
+      hash: '',
     });
   });
 

@@ -118,10 +118,7 @@ export const resolveRuntimeLimitingRole = ({
     return objectMetadataId;
   };
 
-  const roleAccess = buildRoleAccessFromGrants({
-    grants: scope,
-    source: 'runScope',
-  });
+  const roleAccess = buildRoleAccessFromGrants({ grants: scope });
 
   const objectPermissions = (scope.objectPermissions ?? []).map(
     (objectPermission) => ({
@@ -210,6 +207,7 @@ export const resolveRuntimeLimitingRole = ({
   });
 
   return {
+    scope,
     recordsPermissions: narrowRecordsPermissionsToExplicitDenies({
       recordsPermissions: flagGrantedRecordsPermissions,
       objectPermissions,

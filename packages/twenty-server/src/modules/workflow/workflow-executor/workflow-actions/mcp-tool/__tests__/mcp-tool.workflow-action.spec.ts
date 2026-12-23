@@ -5,6 +5,11 @@ import { WorkflowActionType } from 'twenty-shared/workflow';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { McpServerToolCallService } from 'src/engine/metadata-modules/mcp-server/services/mcp-server-tool-call.service';
 import { type McpServerToolInputSchema } from 'src/engine/metadata-modules/mcp-server/types/mcp-server-tool.type';
+import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
+import {
+  PermissionsException,
+  PermissionsExceptionCode,
+} from 'src/engine/permissions/permissions.exception';
 import {
   WorkflowStepExecutorException,
   WorkflowStepExecutorExceptionCode,
@@ -82,6 +87,9 @@ const setup = async (mcpServer: typeof MCP_SERVER = MCP_SERVER) => {
     isToolUnknownToServer: false,
   });
   const assertRunApplicationCanTriggerStepTargetOrThrow = jest.fn();
+  const assertApplicationsAreAuthorizedOrThrow = jest
+    .fn()
+    .mockResolvedValue(undefined);
 
   const module = await Test.createTestingModule({
     providers: [
@@ -102,6 +110,10 @@ const setup = async (mcpServer: typeof MCP_SERVER = MCP_SERVER) => {
           }),
           assertRunApplicationCanTriggerStepTargetOrThrow,
         },
+      },
+      {
+        provide: ApplicationAccessService,
+        useValue: { assertApplicationsAreAuthorizedOrThrow },
       },
       {
         provide: WorkspaceManyOrAllFlatEntityMapsCacheService,
@@ -125,6 +137,7 @@ const setup = async (mcpServer: typeof MCP_SERVER = MCP_SERVER) => {
     action: module.get(McpToolWorkflowAction),
     callTool,
     assertRunApplicationCanTriggerStepTargetOrThrow,
+    assertApplicationsAreAuthorizedOrThrow,
   };
 };
 
@@ -249,6 +262,26 @@ describe('McpToolWorkflowAction', () => {
     ).toHaveBeenCalledWith(
       expect.objectContaining({ targetApplicationId: 'application-id' }),
     );
+    expect(callTool).not.toHaveBeenCalled();
+  });
+
+  it('does not call a server whose app the run role is not allowed', async () => {
+    const { action, callTool, assertApplicationsAreAuthorizedOrThrow } =
+      await setup();
+    const notAuthorized = new PermissionsException(
+      "The caller's role does not authorize the application Docs app",
+      PermissionsExceptionCode.APPLICATION_NOT_AUTHORIZED,
+    );
+
+    assertApplicationsAreAuthorizedOrThrow.mockRejectedValue(notAuthorized);
+
+    await expect(action.execute(buildInput())).rejects.toBe(notAuthorized);
+    expect(assertApplicationsAreAuthorizedOrThrow).toHaveBeenCalledWith({
+      authContext: expect.objectContaining({
+        userWorkspaceId: 'user-workspace-id',
+      }),
+      applicationIds: ['application-id'],
+    });
     expect(callTool).not.toHaveBeenCalled();
   });
 });

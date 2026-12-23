@@ -284,8 +284,7 @@ export class WorkflowVersionStepResolver {
   @UseGuards(AccessPolicyGuard(WORKFLOW_CODE_STEP_ACCESS_POLICY))
   async testWorkflowCodeStep(
     @AuthWorkspace() workspace: WorkspaceEntity,
-    @AuthUser() { id: userId }: AuthContextUser,
-    @AuthUserWorkspaceId() userWorkspaceId: string,
+    @AuthContext() authContext: WorkspaceAuthContext,
     @Args('input')
     { workflowVersionId, code, payload }: TestWorkflowCodeStepInput,
   ): Promise<LogicFunctionExecutionResultDTO> {
@@ -299,8 +298,7 @@ export class WorkflowVersionStepResolver {
       flatApplication,
       code,
       payload,
-      userId,
-      userWorkspaceId,
+      authContext,
       workflowId,
     });
 

@@ -38,6 +38,7 @@ export const MARKETPLACE_APP_DETAIL_FRAGMENT = gql`
       amountCents
       currency
       per
+      freeQuantity
     }
     objects {
       universalIdentifier

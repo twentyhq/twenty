@@ -79,15 +79,12 @@ export class LogicFunctionJobRunnerService {
         ),
       };
       const logicFunctionExecutionResult =
-        await this.logicFunctionExecutorService.execute({
+        await this.logicFunctionExecutorService.executeQueuedJob({
           logicFunctionId: logicFunctionPayload.logicFunctionId,
           workspaceId: logicFunctionPayload.workspaceId,
           payload: logicFunctionPayload.payload ?? {},
-          invocation: {
-            type: 'trigger',
-            userId: logicFunctionPayload.userId,
-            userWorkspaceId: logicFunctionPayload.userWorkspaceId,
-          },
+          userId: logicFunctionPayload.userId,
+          userWorkspaceId: logicFunctionPayload.userWorkspaceId,
           retry,
           handlerName: logicFunctionPayload.jobFailureHandlerName,
         });

@@ -3,6 +3,7 @@ import { isNonEmptyString } from '@sniptt/guards';
 import { type ApplicationBillingPrice } from '@/application/applicationBillingPriceType';
 import { isApplicationBillingPriceAmount } from '@/application/isApplicationBillingPriceAmount';
 import { isApplicationBillingPriceCurrency } from '@/application/isApplicationBillingPriceCurrency';
+import { isApplicationBillingPriceFreeQuantity } from '@/application/isApplicationBillingPriceFreeQuantity';
 import { isApplicationBillingPricePeriod } from '@/application/isApplicationBillingPricePeriod';
 import { isApplicationBillingPriceType } from '@/application/isApplicationBillingPriceType';
 import { isApplicationBillingPriceUnit } from '@/application/isApplicationBillingPriceUnit';
@@ -26,6 +27,7 @@ export const isApplicationBillingPrice = (
     amountCents,
     currency,
     per,
+    freeQuantity,
   } = value;
 
   return (
@@ -37,6 +39,8 @@ export const isApplicationBillingPrice = (
     isApplicationBillingPricePeriod(billingPeriod) &&
     isApplicationBillingPriceAmount(amountCents) &&
     (!isDefined(currency) || isApplicationBillingPriceCurrency(currency)) &&
-    (!isDefined(per) || isApplicationBillingPriceUnit(per))
+    (!isDefined(per) || isApplicationBillingPriceUnit(per)) &&
+    (!isDefined(freeQuantity) ||
+      (isDefined(per) && isApplicationBillingPriceFreeQuantity(freeQuantity)))
   );
 };

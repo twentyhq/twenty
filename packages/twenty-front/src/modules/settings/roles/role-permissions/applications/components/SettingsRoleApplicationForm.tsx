@@ -51,7 +51,6 @@ export const SettingsRoleApplicationForm = ({
 
   const applicationName = application.name;
   const isEditable = settingsDraftRole.isEditable;
-  const isAccessSetByRole = application.kind === 'installed';
   const access = getRoleApplicationAccess({
     role: settingsDraftRole,
     application,
@@ -77,13 +76,9 @@ export const SettingsRoleApplicationForm = ({
           <SettingsOptionCardContentSwitch
             Icon={IconApps}
             title={t`Can use ${applicationName}`}
-            description={
-              isAccessSetByRole
-                ? t`Off hides the app from people with this role`
-                : t`Always available`
-            }
+            description={t`Off hides the app from people with this role`}
             checked={access.canAccessApplication}
-            disabled={!isEditable || !isAccessSetByRole}
+            disabled={!isEditable}
             onChange={() =>
               updateAccess({
                 canAccessApplication: !access.canAccessApplication,
