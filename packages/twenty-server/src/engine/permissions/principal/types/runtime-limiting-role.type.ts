@@ -1,10 +1,10 @@
 import { type AiRunScope } from 'twenty-shared/ai';
 import { type PermissionFlagType } from 'twenty-shared/constants';
 
-import { type LimitingRoleRecordsPermissions } from 'src/engine/permissions/internal/types/limiting-role-records-permissions.type';
+import { type RoleRecordsPermissions } from 'src/engine/permissions/types/role-records-permissions.type';
 
 export type RuntimeLimitingRole = {
   scope: AiRunScope;
-  recordsPermissions: LimitingRoleRecordsPermissions;
+  recordsPermissions: RoleRecordsPermissions;
   permissionFlags: Partial<Record<PermissionFlagType, boolean>>;
 };
