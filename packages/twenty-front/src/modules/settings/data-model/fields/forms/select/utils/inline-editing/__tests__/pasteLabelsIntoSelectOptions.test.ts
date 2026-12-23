@@ -45,6 +45,46 @@ describe('pasteLabelsIntoSelectOptions', () => {
     expect(result.options[0].id).toBe('new');
   });
 
+  it.each([
+    ['its label', { ...options[1] }, 'won'],
+    [
+      'its custom API value',
+      { ...options[1], value: 'CLOSED_WON' },
+      'Closed won',
+    ],
+  ])(
+    'keeps the option when the pasted list contains %s',
+    (_, pastedIntoOption, ownLabel) => {
+      const result = pasteLabelsIntoSelectOptions({
+        options: [options[0], pastedIntoOption],
+        optionId: 'won',
+        labels: ['Lead', 'New', ownLabel, 'Lost'],
+        shouldReplaceLabel: true,
+        isApiValueReadOnly: false,
+      });
+
+      expect(toLabelsAndValues(result.options)).toEqual([
+        ['New', 'NEW'],
+        ['Won', pastedIntoOption.value],
+        ['Lead', 'LEAD'],
+        ['Lost', 'LOST'],
+      ]);
+      expect(result.options[1]).toEqual(pastedIntoOption);
+    },
+  );
+
+  it('fills an empty option when a pasted line has no valid API value', () => {
+    const result = pasteLabelsIntoSelectOptions({
+      options: [{ ...options[0], label: '', value: '' }],
+      optionId: 'new',
+      labels: ['---', 'Lead'],
+      shouldReplaceLabel: true,
+      isApiValueReadOnly: false,
+    });
+
+    expect(toLabelsAndValues(result.options)).toEqual([['Lead', 'LEAD']]);
+  });
+
   it('never renames the option to a label another option already uses', () => {
     const result = pasteLabelsIntoSelectOptions({
       options,
@@ -96,7 +136,7 @@ describe('pasteLabelsIntoSelectOptions', () => {
     const result = pasteLabelsIntoSelectOptions({
       options: [{ ...options[0], value: 'START' }],
       optionId: 'new',
-      labels: ['✅', 'Start!', 'New'],
+      labels: ['✅', 'Open'],
       shouldReplaceLabel: true,
       isApiValueReadOnly: false,
     });
@@ -104,7 +144,7 @@ describe('pasteLabelsIntoSelectOptions', () => {
     expect(result.invalidLabels).toEqual([]);
     expect(toLabelsAndValues(result.options)).toEqual([
       ['✅', 'START'],
-      ['New', 'NEW'],
+      ['Open', 'OPEN'],
     ]);
   });
 
@@ -118,6 +158,7 @@ describe('pasteLabelsIntoSelectOptions', () => {
     });
 
     expect(toLabelsAndValues(result.options)).toEqual([
+      ['New', 'NEW'],
       ['Open', 'OPEN'],
       ['Won', 'NEW'],
     ]);
