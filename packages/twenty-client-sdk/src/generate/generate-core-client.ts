@@ -165,9 +165,12 @@ const confineToDirectory = (directoryRealPath: string): Plugin => ({
 });
 
 const compileGeneratedClient = async (generatedDir: string): Promise<void> => {
+  const generatedDirRealPath = await realpath(generatedDir);
   const entryPoint = join(generatedDir, 'index.ts');
   const outfile = join(generatedDir, 'index.mjs');
-  const plugins = [confineToDirectory(await realpath(generatedDir))];
+  const plugins = [confineToDirectory(generatedDirRealPath)];
+  // esbuild writes source paths relative to it into the bundle, whose hash is compared across builds.
+  const absWorkingDir = generatedDirRealPath;
 
   await build({
     entryPoints: [entryPoint],
@@ -179,6 +182,7 @@ const compileGeneratedClient = async (generatedDir: string): Promise<void> => {
     sourcemap: false,
     minify: false,
     plugins,
+    absWorkingDir,
   });
 
   await build({
@@ -191,6 +195,7 @@ const compileGeneratedClient = async (generatedDir: string): Promise<void> => {
     sourcemap: false,
     minify: false,
     plugins,
+    absWorkingDir,
   });
 
   await writeFile(

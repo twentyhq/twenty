@@ -160,6 +160,28 @@ export const run = async () => {
     expect(await readCoreBundles()).toEqual(fullBundles);
   }, 60000);
 
+  it('writes the same bundles whatever directory they are built in', async () => {
+    await replaceCoreClient({
+      packageRoot,
+      schema: SCHEMA,
+      content: 'runtime',
+    });
+
+    const bundles = await readCoreBundles();
+
+    await rm(packageRoot, { recursive: true, force: true });
+    packageRoot = await mkdtemp(join(tmpdir(), 'twenty-core-client-content-'));
+    await mkdir(join(packageRoot, 'dist'), { recursive: true });
+
+    await replaceCoreClient({
+      packageRoot,
+      schema: SCHEMA,
+      content: 'runtime',
+    });
+
+    expect(await readCoreBundles()).toEqual(bundles);
+  }, 60000);
+
   it('leaves sources without bundles for a types client', async () => {
     await replaceCoreClient({ packageRoot, schema: SCHEMA, content: 'types' });
 
