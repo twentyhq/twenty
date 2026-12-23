@@ -6,6 +6,7 @@ import { CacheLockService } from 'src/engine/core-modules/cache-lock/cache-lock.
 import { BillingEntitlementEntity } from 'src/engine/core-modules/billing/entities/billing-entitlement.entity';
 import { BillingEntitlementKey } from 'src/engine/core-modules/billing/enums/billing-entitlement-key.enum';
 import { BILLING_ENTITLEMENT_STATE_LOCK_OPTIONS } from 'src/engine/core-modules/billing/constants/billing-entitlement-state-lock-options.constant';
+import { type GrantableBillingEntitlementKey } from 'src/engine/core-modules/billing/types/grantable-billing-entitlement-key.type';
 import { buildBillingEntitlementStateLockKey } from 'src/engine/core-modules/billing/utils/build-billing-entitlement-state-lock-key.util';
 import { buildBillingEntitlementsFromLookupKeys } from 'src/engine/core-modules/billing/utils/build-billing-entitlements-from-lookup-keys.util';
 import { UsageLimitQuotaService } from 'src/engine/core-modules/usage-limit/services/usage-limit-quota.service';
@@ -51,6 +52,35 @@ export class BillingEntitlementSyncService {
           stripeCustomerId,
           activeLookupKeys,
         }),
+      buildBillingEntitlementStateLockKey(workspaceId),
+      BILLING_ENTITLEMENT_STATE_LOCK_OPTIONS,
+    );
+  }
+
+  async grantEntitlement({
+    workspaceId,
+    stripeCustomerId,
+    key,
+  }: {
+    workspaceId: string;
+    stripeCustomerId: string;
+    key: GrantableBillingEntitlementKey;
+  }): Promise<void> {
+    await this.cacheLockService.withLock(
+      async () => {
+        await this.billingEntitlementRepository.upsert(
+          workspaceId,
+          { workspaceId, stripeCustomerId, key, value: true },
+          {
+            conflictPaths: ['workspaceId', 'key'],
+            skipUpdateIfNoValuesChanged: true,
+          },
+        );
+
+        await this.workspaceCacheService.invalidateAndRecompute(workspaceId, [
+          'billingEntitlements',
+        ]);
+      },
       buildBillingEntitlementStateLockKey(workspaceId),
       BILLING_ENTITLEMENT_STATE_LOCK_OPTIONS,
     );
