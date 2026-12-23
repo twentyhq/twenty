@@ -3,6 +3,7 @@ import { Injectable } from '@nestjs/common';
 import { PermissionFlagType } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 
+import { findFlatRoleTargetFromForeignKey } from 'src/engine/metadata-modules/flat-role-target/utils/find-flat-role-target-from-foreign-key.util';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { getUserWorkspaceIdFromAuthContext } from 'src/engine/core-modules/auth/utils/get-user-workspace-id-from-auth-context.util';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
@@ -81,10 +82,10 @@ export class AgentService {
   }: {
     workspaceId: string;
   }): Promise<FlatAgentWithRoleId[]> {
-    const { flatAgentMaps, flatRoleTargetByAgentIdMaps } =
+    const { flatAgentMaps, roleIdsByTarget } =
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
         'flatAgentMaps',
-        'flatRoleTargetByAgentIdMaps',
+        'roleIdsByTarget',
       ]);
 
     return Object.values(flatAgentMaps.byUniversalIdentifier)
@@ -93,7 +94,7 @@ export class AgentService {
         isPrivatableEntityVisibleToCaller({ privatableEntity: flatAgent }),
       )
       .map((flatAgent) => {
-        const roleId = flatRoleTargetByAgentIdMaps[flatAgent.id]?.roleId;
+        const roleId = roleIdsByTarget.agentId[flatAgent.id]?.[0];
 
         return {
           ...resolveEffectiveAgent(flatAgent),
@@ -109,10 +110,10 @@ export class AgentService {
     workspaceId: string;
     id: string;
   }): Promise<FlatAgentWithRoleId> {
-    const { flatAgentMaps, flatRoleTargetByAgentIdMaps } =
+    const { flatAgentMaps, roleIdsByTarget } =
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
         'flatAgentMaps',
-        'flatRoleTargetByAgentIdMaps',
+        'roleIdsByTarget',
       ]);
 
     const flatAgent = findFlatEntityByIdInFlatEntityMaps({
@@ -127,7 +128,7 @@ export class AgentService {
       throw new AiException(`Agent not found`, AiExceptionCode.AGENT_NOT_FOUND);
     }
 
-    const roleId = flatRoleTargetByAgentIdMaps[flatAgent.id]?.roleId;
+    const roleId = roleIdsByTarget.agentId[flatAgent.id]?.[0];
 
     return { ...resolveEffectiveAgent(flatAgent), roleId: roleId ?? null };
   }
@@ -260,13 +261,13 @@ export class AgentService {
       );
 
     const {
-      flatRoleTargetByAgentIdMaps,
+      flatRoleTargetMaps,
       flatAgentMaps,
       flatRoleMaps,
       flatObjectMetadataMaps,
       flatFieldMetadataMaps,
     } = await this.workspaceCacheService.getOrRecompute(workspaceId, [
-      'flatRoleTargetByAgentIdMaps',
+      'flatRoleTargetMaps',
       'flatAgentMaps',
       'flatRoleMaps',
       'flatObjectMetadataMaps',
@@ -291,7 +292,7 @@ export class AgentService {
     } = fromUpdateAgentInputToFlatAgentToUpdate({
       updateAgentInput: { ...input, ...(isDefined(triggers) && { triggers }) },
       flatAgentMaps,
-      flatRoleTargetByAgentIdMaps,
+      flatRoleTargetMaps,
       flatRoleMaps,
       callerApplicationUniversalIdentifier:
         workspaceCustomFlatApplication.universalIdentifier,
@@ -335,25 +336,20 @@ export class AgentService {
       );
     }
 
-    const {
-      flatAgentMaps: recomputedFlatAgentMaps,
-      flatRoleTargetByAgentIdMaps: recomputedFlatRoleTargetByAgentIdMaps,
-    } = await this.workspaceCacheService.getOrRecompute(workspaceId, [
-      'flatAgentMaps',
-      'flatRoleTargetByAgentIdMaps',
-    ]);
+    const { flatAgentMaps: recomputedFlatAgentMaps, roleIdsByTarget } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatAgentMaps',
+        'roleIdsByTarget',
+      ]);
 
     const updatedAgent = findFlatEntityByIdInFlatEntityMapsOrThrow({
       flatEntityId: input.id,
       flatEntityMaps: recomputedFlatAgentMaps,
     });
 
-    const existingRoleTarget =
-      recomputedFlatRoleTargetByAgentIdMaps[flatAgentToUpdate.id];
-
     return {
       ...resolveEffectiveAgent(updatedAgent),
-      roleId: existingRoleTarget?.roleId ?? null,
+      roleId: roleIdsByTarget.agentId[flatAgentToUpdate.id]?.[0] ?? null,
     };
   }
 
@@ -405,11 +401,13 @@ export class AgentService {
 
     const {
       flatAgentMaps,
-      flatRoleTargetByAgentIdMaps,
+      flatRoleTargetMaps,
+      roleIdsByTarget,
       flatNavigationMenuItemMaps,
     } = await this.workspaceCacheService.getOrRecompute(workspaceId, [
       'flatAgentMaps',
-      'flatRoleTargetByAgentIdMaps',
+      'flatRoleTargetMaps',
+      'roleIdsByTarget',
       'flatNavigationMenuItemMaps',
     ]);
 
@@ -427,7 +425,13 @@ export class AgentService {
     }
 
     const roleTargetsToDelete = agentsToDelete
-      .map((agent) => flatRoleTargetByAgentIdMaps[agent.id])
+      .map((agent) =>
+        findFlatRoleTargetFromForeignKey({
+          flatRoleTargetMaps,
+          targetMetadataForeignKey: 'agentId',
+          targetId: agent.id,
+        }),
+      )
       .filter(isDefined);
 
     const navigationMenuItemsToDelete = agentsToDelete.flatMap((agent) =>
@@ -474,7 +478,7 @@ export class AgentService {
 
     return agentsToDelete.map((agent) => ({
       ...resolveEffectiveAgent(agent),
-      roleId: flatRoleTargetByAgentIdMaps[agent.id]?.roleId ?? null,
+      roleId: roleIdsByTarget.agentId[agent.id]?.[0] ?? null,
     }));
   }
 

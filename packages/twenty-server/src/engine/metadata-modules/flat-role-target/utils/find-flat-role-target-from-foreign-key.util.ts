@@ -1,11 +1,11 @@
 import { isDefined } from 'twenty-shared/utils';
 
+import { type RoleIdsByTarget } from 'src/engine/metadata-modules/role-target/types/role-ids-by-target.type';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { type FlatRoleTarget } from 'src/engine/metadata-modules/flat-role-target/types/flat-role-target.type';
-import { type RoleTargetForeignKeyProperties } from 'src/engine/metadata-modules/flat-role-target/types/role-target-foreign-key-properties.type';
 
 type FindAllFlatRoleTargetOfArgs = {
-  targetMetadataForeignKey: RoleTargetForeignKeyProperties;
+  targetMetadataForeignKey: keyof RoleIdsByTarget;
   targetId: string;
 } & Pick<AllFlatEntityMaps, 'flatRoleTargetMaps'>;
 export const findFlatRoleTargetFromForeignKey = ({

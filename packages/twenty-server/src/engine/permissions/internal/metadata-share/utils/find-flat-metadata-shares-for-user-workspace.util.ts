@@ -4,21 +4,21 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { type FlatMetadataShare } from 'src/engine/core-modules/metadata-share/types/flat-metadata-share.type';
 import { type FlatMetadataShareMaps } from 'src/engine/core-modules/metadata-share/types/flat-metadata-share-maps.type';
-import { type UserWorkspaceRoleMap } from 'src/engine/metadata-modules/role-target/types/user-workspace-role-map.type';
+import { type RoleIdsByTarget } from 'src/engine/metadata-modules/role-target/types/role-ids-by-target.type';
 
 export const findFlatMetadataSharesForUserWorkspace = ({
   userWorkspaceId,
   flatMetadataShareMaps,
-  userWorkspaceRoleMap,
+  roleIdsByTarget,
 }: {
   userWorkspaceId: string;
   flatMetadataShareMaps: FlatMetadataShareMaps;
-  userWorkspaceRoleMap: UserWorkspaceRoleMap;
+  roleIdsByTarget: Pick<RoleIdsByTarget, 'userWorkspaceId'>;
 }): FlatMetadataShare[] =>
   [
     ...(flatMetadataShareMaps.idsBySharedWithUserWorkspaceId[userWorkspaceId] ??
       []),
-    ...(userWorkspaceRoleMap[userWorkspaceId] ?? []).flatMap(
+    ...(roleIdsByTarget.userWorkspaceId[userWorkspaceId] ?? []).flatMap(
       (roleId) => flatMetadataShareMaps.idsBySharedWithRoleId[roleId] ?? [],
     ),
   ]

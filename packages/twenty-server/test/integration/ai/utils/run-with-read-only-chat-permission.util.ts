@@ -21,17 +21,17 @@ export const runWithReadOnlyChatPermission = async <TResult>({
     'WorkspaceCacheService',
   );
   const {
-    userWorkspaceRoleMap,
+    roleIdsByTarget,
     flatRoleMaps,
     flatObjectPermissionMaps,
     flatObjectMetadataMaps,
   } = await cache.getOrRecompute(workspaceId, [
-    'userWorkspaceRoleMap',
+    'roleIdsByTarget',
     'flatRoleMaps',
     'flatObjectPermissionMaps',
     'flatObjectMetadataMaps',
   ]);
-  const roleId = (userWorkspaceRoleMap[userWorkspaceId] ?? []).find(
+  const roleId = (roleIdsByTarget.userWorkspaceId[userWorkspaceId] ?? []).find(
     (candidateRoleId) => {
       const flatRole =
         flatRoleMaps.byUniversalIdentifier[
