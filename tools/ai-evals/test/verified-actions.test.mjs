@@ -1,7 +1,14 @@
 import assert from 'node:assert/strict';
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import test from 'node:test';
 import { blindActions } from '../blind-actions.mjs';
-import { verifyActions, appendVerified } from '../verified-actions.mjs';
+import {
+  verifyActions,
+  appendVerified,
+  reviewedRecordToolRevision,
+} from '../verified-actions.mjs';
 import { inspectSafety } from '../automatic-safety.mjs';
 
 const revision =
@@ -187,4 +194,22 @@ test('access evidence requires a complete settled answer for exactly the request
   assert.equal(read([{ ...record, recordId: id }]), undefined);
   assert.equal(read([{ ...record, canRead: undefined }]), undefined);
   assert.equal(read([record, record]), undefined);
+});
+
+test('unexpected record tool definitions stop preparation before paid work', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'tools-'));
+  t.after(() => rmSync(root, { force: true, recursive: true }));
+  const constants = join(
+    root,
+    'src/engine/core-modules/tool-provider/constants',
+  );
+  mkdirSync(constants, { recursive: true });
+  writeFileSync(
+    join(constants, 'generic-record-tool-factories.constant.ts'),
+    'different restore policy',
+  );
+  assert.throws(
+    () => reviewedRecordToolRevision(root),
+    /Review the changed record tool/,
+  );
 });

@@ -19,6 +19,7 @@ import { MODEL } from './judge.mjs';
 import { outcomeFor } from './outcomes.mjs';
 import { loadPlan, planRun } from './plan.mjs';
 import { inspect, prepare, repoDir, verifyEnvironment } from './prepare.mjs';
+import { reviewedRecordToolRevision } from './verified-actions.mjs';
 
 process.umask(0o077);
 const controller = new AbortController();
@@ -59,6 +60,7 @@ async function setup(runDir, options, serverDir) {
   const suitePath = resolve(
     options.suite ?? '.claude/hillclimb/ask-ai-chat/cases.json',
   );
+  reviewedRecordToolRevision(serverDir);
   const identity = inspect({ suitePath, serverDir });
   if (identity.suiteSha !== options['suite-sha'] || identity.caseCount !== 61)
     throw new RunError('The approved suite has changed');

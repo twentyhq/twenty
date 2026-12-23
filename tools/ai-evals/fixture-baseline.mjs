@@ -1,8 +1,8 @@
-import { createHash } from 'node:crypto';
-import { mkdtempSync, readFileSync } from 'node:fs';
+import { mkdtempSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { digest, readJson, RunError, writeJson } from './files.mjs';
+import { reviewedRecordToolRevision } from './verified-actions.mjs';
 import { recoveryReference } from './recovery-reference.mjs';
 
 const APPLE_WORKSPACE = '20202020-1c25-4d02-bf25-6aeccf7ea419';
@@ -146,13 +146,7 @@ export async function captureBaseline(runDir, serverDir, dest) {
     const query = (statement) =>
       services.sql('BEGIN READ ONLY; ' + statement + '; COMMIT;', 'eval_seed');
     const schema = fixtureSchema(query);
-    const definitions = join(
-      serverDir,
-      'src/engine/core-modules/tool-provider/constants/generic-record-tool-factories.constant.ts',
-    );
-    const recordToolSha = createHash('sha256')
-      .update(readFileSync(definitions))
-      .digest('hex');
+    const recordToolSha = reviewedRecordToolRevision(serverDir);
     const fixture = {
       snapshotSha,
       recordToolSha,

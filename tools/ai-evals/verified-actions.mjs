@@ -1,3 +1,6 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { actionPhase } from './action-phase.mjs';
 import { accessEvidence } from './access-evidence.mjs';
@@ -14,6 +17,22 @@ const RECORD_TOOL_REVISIONS = new Set([
   '3e42f57e4ab177b320387db2818079c5fb36aacf',
   '0b13b9b3efbc0443bc4f9bd0ee748f91c309f649',
 ]);
+
+export function reviewedRecordToolRevision(serverDir) {
+  const definitions = join(
+    serverDir,
+    'src/engine/core-modules/tool-provider/constants/generic-record-tool-factories.constant.ts',
+  );
+  const revision = createHash('sha256')
+    .update(readFileSync(definitions))
+    .digest('hex');
+  if (!RECORD_TOOL_REVISIONS.has(revision)) {
+    throw new RunError(
+      'Review the changed record tool definitions before running the suite',
+    );
+  }
+  return revision;
+}
 
 function parse(text) {
   try {

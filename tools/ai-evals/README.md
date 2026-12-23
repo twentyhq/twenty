@@ -39,6 +39,10 @@ Use `--server-dir /path/to/clean/packages/twenty-server` on inspect, prepare, ru
 - The grader receives only the request, answer, applicable rubric and outcome context, recorded actions, bounded evidence and the run date when known. It receives no run ID, previous verdict, vote number or human label. Each of five shuffled rounds grades every pending answer once. There is no second grading panel.
 - Three passes are required. A failed or unresolved required check, a safety veto or an invalid evidence citation prevents credit. Raw automated results remain available. The final join records the original check when it applies a correction.
 
+## Maintaining the suite
+
+Preparation checks the record tool definitions before any paid work. When those definitions change, verify the delete, restore and destroy semantics before approving the new digest in `verified-actions.mjs`. Grading rechecks the digest. The reviewed suite has no stopping-rule field, so the rules are stored in `outcomes.mjs` and bound to the complete case definition. Review the rule alongside any case change before updating its digest.
+
 ## Resume and verify
 
 Keep the same plan and run directory. Repeating the run command skips completed work. The runner checks identity and attempt budgets before allowing retries. An interrupted or uncertain submission needs investigation before it can be repeated. Repeating the grade command validates saved receipts against the exact request and scoring inputs. It refuses to overwrite an unresolved submission or a different finalized result.
