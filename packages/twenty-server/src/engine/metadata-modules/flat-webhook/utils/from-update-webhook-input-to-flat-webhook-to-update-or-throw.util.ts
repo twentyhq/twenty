@@ -21,7 +21,6 @@ export const fromUpdateWebhookInputToFlatWebhookToUpdateOrThrow = ({
   flatRoleTargetMaps,
   flatRoleMaps,
   flatAgentMaps,
-  flatWorkflowMaps,
   flatWebhookMaps,
 }: {
   updateWebhookInput: UpdateWebhookInput;
@@ -29,11 +28,7 @@ export const fromUpdateWebhookInputToFlatWebhookToUpdateOrThrow = ({
   flatApplication: FlatApplication;
 } & Pick<
   AllFlatEntityMaps,
-  | 'flatRoleTargetMaps'
-  | 'flatRoleMaps'
-  | 'flatAgentMaps'
-  | 'flatWebhookMaps'
-  | 'flatWorkflowMaps'
+  'flatRoleTargetMaps' | 'flatRoleMaps' | 'flatAgentMaps' | 'flatWebhookMaps'
 >): {
   flatWebhookToUpdate: FlatWebhook;
   flatRoleTargetsToCreate: FlatRoleTarget[];
@@ -60,7 +55,6 @@ export const fromUpdateWebhookInputToFlatWebhookToUpdateOrThrow = ({
       flatRoleTargetMaps,
       flatRoleMaps,
       flatAgentMaps,
-      flatWorkflowMaps,
       flatWebhookMaps,
     });
 

@@ -2,6 +2,7 @@ import { getSystemSideEffectRoleTargetUniversalIdentifier } from 'twenty-shared/
 import { isDefined } from 'twenty-shared/utils';
 import { v4, v7 } from 'uuid';
 
+import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { findFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
@@ -15,22 +16,22 @@ export const fromCreateRoleTargetInputToFlatRoleTargetToCreate = ({
   workspaceId,
   flatRoleTargetMaps,
   flatRoleMaps,
-  flatAgentMaps,
-  flatWebhookMaps,
-  flatWorkflowMaps,
+  flatAgentMaps = createEmptyFlatEntityMaps(),
+  flatWebhookMaps = createEmptyFlatEntityMaps(),
+  flatWorkflowMaps = createEmptyFlatEntityMaps(),
   flatApplication,
 }: {
   createRoleTargetInput: CreateRoleTargetInput;
   workspaceId: string;
   flatApplication: FlatApplication;
-} & Pick<
-  AllFlatEntityMaps,
-  | 'flatRoleTargetMaps'
-  | 'flatRoleMaps'
-  | 'flatAgentMaps'
-  | 'flatWebhookMaps'
-  | 'flatWorkflowMaps'
->): {
+  // Only the maps of the target's own kind are read; a target missing from them is refused
+} & Pick<AllFlatEntityMaps, 'flatRoleTargetMaps' | 'flatRoleMaps'> &
+  Partial<
+    Pick<
+      AllFlatEntityMaps,
+      'flatAgentMaps' | 'flatWebhookMaps' | 'flatWorkflowMaps'
+    >
+  >): {
   flatRoleTargetToCreate: FlatRoleTarget;
   flatRoleTargetsToDelete: FlatRoleTarget[];
 } => {

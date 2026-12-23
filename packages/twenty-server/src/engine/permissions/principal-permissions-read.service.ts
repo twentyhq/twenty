@@ -228,11 +228,11 @@ export class PrincipalPermissionsReadService {
   }
 
   private async findFlatRoleTargetMaps(authContext: PermissionsAuthContext) {
-    const holdsRoleThroughTarget =
+    const hasRoleThroughTarget =
       authContext.type === 'webhook' ||
       (authContext.type === 'application' && isDefined(authContext.workflowId));
 
-    if (!holdsRoleThroughTarget) {
+    if (!hasRoleThroughTarget) {
       return undefined;
     }
 
