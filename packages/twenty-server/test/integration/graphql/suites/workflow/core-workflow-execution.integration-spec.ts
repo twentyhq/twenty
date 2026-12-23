@@ -129,8 +129,8 @@ describe('core workflow execution and queue compatibility (e2e)', () => {
       );
 
       await global.testDataSource.query(
-        `INSERT INTO core.workflow (id, "workspaceId", "applicationId", "universalIdentifier", name)
-         VALUES ($1, $2, $3, $4, 'B-Async mirrorless')`,
+        `INSERT INTO core.workflow (id, "workspaceId", "applicationId", "universalIdentifier", name, "runAs")
+         VALUES ($1, $2, $3, $4, 'B-Async mirrorless', '{"authority":{"type":"application"},"limits":[]}')`,
         [
           coreWorkflowId,
           workspaceId,
