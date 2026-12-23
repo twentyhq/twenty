@@ -19,6 +19,7 @@ import { Button } from 'twenty-ui/primitives/input';
 import { Tag } from 'twenty-ui/primitives/data-display';
 import { Tooltip } from 'twenty-ui/primitives/surfaces';
 import { MOBILE_VIEWPORT, themeCssVariables } from 'twenty-ui/theme';
+import { useIsMobile } from 'twenty-ui/utilities';
 import { SubscriptionInterval } from '~/generated-metadata/graphql';
 
 type SettingsBillingPlanComparisonTableProps = {
@@ -30,10 +31,22 @@ type SettingsBillingPlanComparisonTableProps = {
   planPrices: SettingsBillingPlanPrices;
 };
 
+type ComparisonGridLayout = { isCompact: boolean; planCount: number };
+
 const STICKY_HEADER_TOP_OFFSET = themeCssVariables.spacing[6];
+
+const COMPACT_LAYOUT_MIN_PLAN_COUNT = 3;
 
 const getComparisonGridColumns = (columnCount: number) =>
   `repeat(${columnCount}, minmax(0, 1fr))`;
+
+const getComparisonGridColumnsWithLabel = ({
+  isCompact,
+  planCount,
+}: ComparisonGridLayout) =>
+  isCompact
+    ? `minmax(min-content, 1fr) ${getComparisonGridColumns(planCount)}`
+    : getComparisonGridColumns(planCount + 1);
 
 const StyledContentContainer = styled.div`
   max-width: 694px;
@@ -42,6 +55,9 @@ const StyledContentContainer = styled.div`
 
 const StyledStickyHeaderContainer = styled.div`
   background: ${themeCssVariables.background.primary};
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
   margin-top: calc(${STICKY_HEADER_TOP_OFFSET} * -1);
   padding-top: ${STICKY_HEADER_TOP_OFFSET};
   position: sticky;
@@ -71,22 +87,11 @@ const StyledMobilePlanNamesGrid = styled.div<{ planCount: number }>`
   }
 `;
 
-const StyledComparisonTable = styled.div`
+const StyledComparisonTable = styled.div<ComparisonGridLayout>`
   display: grid;
+  grid-template-columns: ${({ isCompact, planCount }) =>
+    getComparisonGridColumnsWithLabel({ isCompact, planCount })};
   row-gap: ${themeCssVariables.spacing[2]};
-  width: 100%;
-`;
-
-const StyledComparisonHeaderGrid = styled.div<{ planCount: number }>`
-  background: ${themeCssVariables.border.color.medium};
-  border: 1px solid ${themeCssVariables.border.color.medium};
-  border-radius: ${themeCssVariables.border.radius.md};
-  box-sizing: border-box;
-  display: grid;
-  grid-template-columns: ${({ planCount }) =>
-    getComparisonGridColumns(planCount + 1)};
-  overflow: clip;
-  row-gap: 1px;
   width: 100%;
 
   @media (max-width: ${MOBILE_VIEWPORT}px) {
@@ -94,20 +99,35 @@ const StyledComparisonHeaderGrid = styled.div<{ planCount: number }>`
   }
 `;
 
-const StyledComparisonBodyGrid = styled.div<{ planCount: number }>`
+const StyledComparisonHeaderGrid = styled.div`
+  background: ${themeCssVariables.border.color.medium};
+  border: 1px solid ${themeCssVariables.border.color.medium};
+  border-radius: ${themeCssVariables.border.radius.md};
+  box-sizing: border-box;
   display: grid;
-  grid-template-columns: ${({ planCount }) =>
-    getComparisonGridColumns(planCount + 1)};
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
   overflow: clip;
+  row-gap: 1px;
+  width: 100%;
+`;
+
+const StyledComparisonBodyGrid = styled.div<ComparisonGridLayout>`
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  overflow: clip;
+  overflow-wrap: ${({ isCompact }) => (isCompact ? 'anywhere' : 'normal')};
   width: 100%;
 
   @media (max-width: ${MOBILE_VIEWPORT}px) {
     grid-template-columns: ${({ planCount }) =>
       getComparisonGridColumns(planCount)};
+    overflow-wrap: normal;
   }
 `;
 
-const StyledHeaderCell = styled.div`
+const StyledHeaderCell = styled.div<{ isCompact: boolean }>`
   align-items: flex-start;
   background: ${themeCssVariables.background.secondary};
   display: flex;
@@ -117,11 +137,14 @@ const StyledHeaderCell = styled.div`
   min-height: 104px;
   min-width: 0;
   overflow: clip;
-  padding: ${themeCssVariables.spacing[4]};
+  padding: ${themeCssVariables.spacing[4]}
+    ${({ isCompact }) =>
+      isCompact ? themeCssVariables.spacing[2] : themeCssVariables.spacing[4]};
 
   @media (max-width: ${MOBILE_VIEWPORT}px) {
     gap: ${themeCssVariables.spacing[4]};
     min-height: auto;
+    padding: ${themeCssVariables.spacing[4]};
   }
 `;
 
@@ -137,16 +160,16 @@ const StyledPlanTitle = styled.div`
   align-items: center;
   color: ${themeCssVariables.font.color.primary};
   display: flex;
+  flex-wrap: wrap;
   font-size: ${themeCssVariables.font.size.md};
   font-weight: ${themeCssVariables.font.weight.medium};
-  gap: ${themeCssVariables.spacing[2]};
+  gap: ${themeCssVariables.spacing[1]} ${themeCssVariables.spacing[2]};
   line-height: 1.4;
   min-height: 20px;
   width: 100%;
 `;
 
 const StyledMobilePlanName = styled(StyledPlanTitle)`
-  flex-wrap: wrap;
   gap: ${themeCssVariables.spacing[1]};
   padding: ${themeCssVariables.spacing[2]};
 `;
@@ -192,7 +215,8 @@ const StyledPriceSuffix = styled.span`
   line-height: 1.4;
 `;
 
-const StyledActionSlot = styled.div`
+const StyledActionSlot = styled.div<{ isCompact: boolean }>`
+  max-width: ${({ isCompact }) => (isCompact ? '100%' : 'none')};
   min-width: 0;
 
   @media (max-width: ${MOBILE_VIEWPORT}px) {
@@ -215,6 +239,10 @@ export const SettingsBillingPlanComparisonTable = ({
 
   const formatAnimatedPrice = (value: number) =>
     formatNumber(Math.max(0, value));
+
+  const isMobile = useIsMobile();
+  const isCompact = comparedPlans.length >= COMPACT_LAYOUT_MIN_PLAN_COUNT;
+  const hasActionIcons = !isCompact || isMobile;
 
   const getPlanTitle = ({
     isLegacy,
@@ -245,10 +273,13 @@ export const SettingsBillingPlanComparisonTable = ({
 
   return (
     <StyledContentContainer>
-      <StyledComparisonTable>
+      <StyledComparisonTable
+        isCompact={isCompact}
+        planCount={comparedPlans.length}
+      >
         <StyledStickyHeaderContainer>
-          <StyledComparisonHeaderGrid planCount={comparedPlans.length}>
-            <StyledHeaderCell>
+          <StyledComparisonHeaderGrid>
+            <StyledHeaderCell isCompact={isCompact}>
               <StyledHeaderText>
                 <StyledComparisonTitle>{t`Compare plans`}</StyledComparisonTitle>
                 <StyledPlanSubtitle>
@@ -270,7 +301,7 @@ export const SettingsBillingPlanComparisonTable = ({
               const price = planPrices[planKey][billingInterval];
 
               return (
-                <StyledHeaderCell key={planKey}>
+                <StyledHeaderCell isCompact={isCompact} key={planKey}>
                   <StyledHeaderText>
                     <StyledPlanTitle>
                       {getPlanTitle({ isLegacy, planKey })}
@@ -286,10 +317,12 @@ export const SettingsBillingPlanComparisonTable = ({
                       <StyledPriceSuffix>{t`/user per month`}</StyledPriceSuffix>
                     </StyledPriceLine>
                   </StyledHeaderText>
-                  <StyledActionSlot>
+                  <StyledActionSlot isCompact={isCompact}>
                     <Button
                       startIcon={
-                        isDefined(action.Icon) ? <action.Icon /> : undefined
+                        isDefined(action.Icon) && hasActionIcons ? (
+                          <action.Icon />
+                        ) : undefined
                       }
                       size="sm"
                       disabled={action.disabled}
@@ -315,11 +348,15 @@ export const SettingsBillingPlanComparisonTable = ({
           ))}
         </StyledMobilePlanNamesGrid>
 
-        <StyledComparisonBodyGrid planCount={comparedPlans.length}>
+        <StyledComparisonBodyGrid
+          isCompact={isCompact}
+          planCount={comparedPlans.length}
+        >
           {SETTINGS_BILLING_PLAN_COMPARISON_ROWS.map((row, rowIndex) => (
             <SettingsBillingPlanComparisonTableRow
               key={`row-${rowIndex}`}
               hasTopBorder={rowIndex > 0}
+              isCompact={isCompact}
               planKeys={comparedPlans.map(({ planKey }) => planKey)}
               row={row}
             />

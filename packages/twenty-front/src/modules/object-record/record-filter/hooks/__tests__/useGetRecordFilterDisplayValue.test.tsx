@@ -73,4 +73,44 @@ describe('useGetRecordFilterDisplayValue', () => {
       ).toBe('Email, Application');
     });
   });
+
+  it.each([
+    { value: 'true', expected: 'True' },
+    { value: 'false', expected: 'False' },
+  ])('displays $expected for a saved yes/no filter', ({ value, expected }) => {
+    expect(
+      renderGetRecordFilterDisplayValue()({
+        id: 'boolean-filter',
+        fieldMetadataId: 'boolean-field',
+        value,
+        displayValue: value,
+        type: 'BOOLEAN',
+        operand: ViewFilterOperand.IS,
+        label: 'Good with kids',
+      }),
+    ).toBe(expected);
+  });
+
+  it.each([
+    { countries: ['France', 'Spain'], expected: 'France, Spain' },
+    {
+      countries: ['France', 'Spain', 'Italy', 'Peru', 'Chile', 'Japan'],
+      expected: '6 countries',
+    },
+  ])('displays $expected for a country filter', ({ countries, expected }) => {
+    const value = JSON.stringify(countries);
+
+    expect(
+      renderGetRecordFilterDisplayValue()({
+        id: 'country-filter',
+        fieldMetadataId: 'address-field',
+        value,
+        displayValue: value,
+        type: 'ADDRESS',
+        operand: ViewFilterOperand.CONTAINS,
+        label: 'Address',
+        subFieldName: 'addressCountry',
+      }),
+    ).toBe(expected);
+  });
 });
