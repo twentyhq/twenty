@@ -6,7 +6,10 @@ import { FileService } from 'src/engine/core-modules/file/services/file.service'
 import { DEFAULT_SEARCH_OUTPUT_CONTEXT_CHARS } from 'src/engine/core-modules/tool/tools/output-navigation-tool/constants/default-search-output-context-chars.constant';
 import { DEFAULT_SEARCH_OUTPUT_MAX_MATCHES } from 'src/engine/core-modules/tool/tools/output-navigation-tool/constants/default-search-output-max-matches.constant';
 import { SearchOutputInputZodSchema } from 'src/engine/core-modules/tool/tools/output-navigation-tool/search-output-tool.schema';
-import { searchOutput } from 'src/engine/core-modules/tool/tools/output-navigation-tool/utils/search-output.util';
+import {
+  searchOutput,
+  SearchOutputTimeoutError,
+} from 'src/engine/core-modules/tool/tools/output-navigation-tool/utils/search-output.util';
 import { type ToolExecutionContext } from 'src/engine/core-modules/tool/types/tool-execution-context.type';
 import { type ToolInput } from 'src/engine/core-modules/tool/types/tool-input.type';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
@@ -75,13 +78,27 @@ export class SearchOutputTool implements Tool {
 
     const content = fileContent.buffer.toString('utf-8');
 
-    const result = searchOutput({
-      content,
-      pattern,
-      maxMatches: maxMatches ?? DEFAULT_SEARCH_OUTPUT_MAX_MATCHES,
-      offset: offset ?? 0,
-      contextChars: contextChars ?? DEFAULT_SEARCH_OUTPUT_CONTEXT_CHARS,
-    });
+    let result: ReturnType<typeof searchOutput>;
+
+    try {
+      result = searchOutput({
+        content,
+        pattern,
+        maxMatches: maxMatches ?? DEFAULT_SEARCH_OUTPUT_MAX_MATCHES,
+        offset: offset ?? 0,
+        contextChars: contextChars ?? DEFAULT_SEARCH_OUTPUT_CONTEXT_CHARS,
+      });
+    } catch (error) {
+      if (error instanceof SearchOutputTimeoutError) {
+        return {
+          success: false,
+          message: 'Search took too long',
+          error: error.message,
+        };
+      }
+
+      throw error;
+    }
 
     return {
       success: true,

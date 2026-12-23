@@ -1,11 +1,12 @@
+import { SaveSettingsPageScrollPositionEffect } from '@/settings/components/SaveSettingsPageScrollPositionEffect';
 import { SETTINGS_CONTENT_MAX_WIDTH } from '@/settings/constants/SettingsContentMaxWidth';
 import { useIsMobile } from 'twenty-ui/utilities';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
 import { useWorkspaceSurfaceScopedComponentInstanceId } from '@/ui/layout/hooks/useWorkspaceSurfaceScopedComponentInstanceId';
+import { ScrollRestorationEffect } from '@/ui/utilities/scroll/components/ScrollRestorationEffect';
 import { ScrollWrapper } from '@/ui/utilities/scroll/components/ScrollWrapper';
-import { useScrollRestoration } from '@/ui/utilities/scroll/hooks/useScrollRestoration';
 import { styled } from '@linaria/react';
-import { type ReactNode } from 'react';
+import { type ReactNode, useMemo } from 'react';
 import { matchPath, useLocation } from 'react-router-dom';
 import { SettingsPath } from 'twenty-shared/types';
 import { getSettingsPath, isDefined } from 'twenty-shared/utils';
@@ -74,7 +75,18 @@ export const SettingsPageContainer = ({
     `scroll-wrapper-settings-page-container-${settingsPath}`,
   );
 
-  useScrollRestoration(componentInstanceId);
+  const scrollStorageKey = `scroll-${location.pathname}-${componentInstanceId}`;
+  const savedScrollTop = useMemo(() => {
+    const storedScrollTop = sessionStorage.getItem(scrollStorageKey);
+
+    if (!isDefined(storedScrollTop)) {
+      return;
+    }
+
+    const scrollTop = Number(storedScrollTop);
+
+    return Number.isFinite(scrollTop) && scrollTop > 0 ? scrollTop : undefined;
+  }, [scrollStorageKey]);
 
   return (
     <ScrollWrapper componentInstanceId={componentInstanceId}>
@@ -85,6 +97,14 @@ export const SettingsPageContainer = ({
       >
         {children}
       </StyledSettingsPageContainer>
+      {isDefined(savedScrollTop) && (
+        <ScrollRestorationEffect
+          key={scrollStorageKey}
+          scrollTop={savedScrollTop}
+          shouldWaitForVerticalOverflow
+        />
+      )}
+      <SaveSettingsPageScrollPositionEffect storageKey={scrollStorageKey} />
     </ScrollWrapper>
   );
 };

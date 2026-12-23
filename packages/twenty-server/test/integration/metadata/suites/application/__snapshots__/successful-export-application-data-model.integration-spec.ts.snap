@@ -855,6 +855,7 @@ exports[`Application export - data model exports the whole application as a stab
       "universalIdentifier": "<TICKETS_NAVIGATION_FOLDER>",
     },
     {
+      "conditionalAvailability": "permissionFlags.WORKSPACE_MEMBERS",
       "icon": "IconTicket",
       "parentUniversalIdentifier": "<TICKETS_NAVIGATION_FOLDER>",
       "position": 41,
@@ -1018,6 +1019,7 @@ exports[`Application export - data model exports the whole application as a stab
       "objectUniversalIdentifier": "<TICKET_OBJECT>",
       "tabs": [
         {
+          "conditionalAvailability": "isNonEmptyString(currentRecord.title)",
           "icon": "IconHome",
           "layoutMode": "VERTICAL_LIST",
           "position": 0,
@@ -1025,6 +1027,7 @@ exports[`Application export - data model exports the whole application as a stab
           "universalIdentifier": "<TICKET_PAGE_OVERVIEW_TAB>",
           "widgets": [
             {
+              "conditionalAvailability": "isDefined(currentRecord.project.id) and device == "DESKTOP"",
               "configuration": {
                 "configurationType": "FIELDS",
                 "newFieldDefaultVisibility": true,

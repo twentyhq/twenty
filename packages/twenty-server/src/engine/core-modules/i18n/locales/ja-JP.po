@@ -674,6 +674,11 @@ msgstr "関連レコードのリレーションは、フィルタリングまた
 msgid "A relation filter requires an active target object"
 msgstr "リレーションフィルターにはアクティブなターゲットオブジェクトが必要です"
 
+#. js-lingui-id: c3kEFp
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-cross-application-relation-on-delete.util.ts
+msgid "A relation on an object owned by another application cannot cascade on delete"
+msgstr "別のアプリケーションが所有するオブジェクト上のリレーションでは、削除時にカスケードできません"
+
 #. js-lingui-id: OrK1uF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope.util.ts
 msgid "A relation scope can only be set on a one-to-many relation field"
@@ -3207,7 +3212,7 @@ msgid "Canceled"
 msgstr "キャンセル済み"
 
 #. js-lingui-id: vxbVwc
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
+#: src/modules/workflow/workflow-trigger/utils/assert-version-status-is-activable-or-throw.util.ts
 msgid "Cannot activate non-draft or non-last-published version"
 msgstr "草稿または最後に公開されたバージョン以外は有効化できません"
 
@@ -3715,14 +3720,10 @@ msgid "Choose records or Me"
 msgstr "レコードまたは自分を選択"
 
 #. js-lingui-id: 5S0frv
-#: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-app-event-trigger-account-issues.util.ts
+#: src/modules/workflow/workflow-tools/utils/__tests__/build-workflow-validation-report.util.spec.ts
 msgid "Choose the account whose events start the workflow"
-msgstr "イベントによってワークフローを開始するアカウントを選択"
-
-#. js-lingui-id: Jofmpw
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Choose the app event that starts the workflow"
-msgstr "ワークフローを開始するアプリイベントを選択"
+msgstr "イベントによってワークフローが開始されるアカウントを選択"
 
 #. js-lingui-id: 8+4T+u
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -7060,20 +7061,31 @@ msgstr "フォローアップの手順"
 msgid "Forbidden updated properties for relation field metadata"
 msgstr "関係フィールドメタデータに禁じられた更新プロパティがあります"
 
-#. js-lingui-id: kuN9I4
-#: src/modules/workflow/workflow-trigger/utils/assert-form-step-is-valid.util.ts
-msgid "Form action fields must have a defined label and type"
-msgstr "フォームアクションフィールドは、定義されたラベルとタイプを持たなければなりません"
+#. js-lingui-id: oCIRvu
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
+msgid "Form step \"{stepLabel}\" fields must have a defined label, but \"{name}\" has none"
+msgstr "フォームステップ「{stepLabel}」のフィールドにはラベルを定義する必要がありますが、「{name}」にはありません"
 
-#. js-lingui-id: QK3OvQ
-#: src/modules/workflow/workflow-trigger/utils/assert-form-step-is-valid.util.ts
-msgid "Form action fields must have unique names"
-msgstr "フォームアクションフィールドはユニークな名前を持たなければなりません"
+#. js-lingui-id: gAEJmc
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
+msgid "Form step \"{stepLabel}\" fields must have unique names, but several are named \"{name}\""
+msgstr "フォームステップ「{stepLabel}」のフィールド名は一意である必要がありますが、複数のフィールドが「{name}」という名前になっています"
 
-#. js-lingui-id: KYP1t5
-#: src/modules/workflow/workflow-trigger/utils/assert-form-step-is-valid.util.ts
-msgid "Form action must have at least one field"
-msgstr "フォームアクションには少なくとも1つのフィールドが必要です"
+#. js-lingui-id: zjibvB
+#: src/modules/workflow/workflow-builder/workflow-validation/exceptions/__tests__/workflow-version-validation.exception.spec.ts
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
+msgid "Form step \"{stepLabel}\" must have at least one field"
+msgstr "フォームステップ「{stepLabel}」には少なくとも一つのフィールドが必要です"
+
+#. js-lingui-id: h7AbYc
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
+msgid "Form step \"{stepLabel}\" record fields must have an object, but \"{name}\" has none"
+msgstr "フォームステップ \"{stepLabel}\" のレコードフィールドにはオブジェクトが必要ですが、\"{name}\" にはありません"
+
+#. js-lingui-id: 5DQlJv
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
+msgid "Form step \"{stepLabel}\" record fields must use an existing object, but \"{name}\" uses \"{objectName}\""
+msgstr "フォームステップ \"{stepLabel}\" のレコードフィールドは既存のオブジェクトを使用する必要がありますが、\"{name}\" は \"{objectName}\" を使用しています"
 
 #. js-lingui-id: CjVkbV
 #: src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-web-push-notification.util.ts
@@ -7879,6 +7891,11 @@ msgstr "無効なアバターの顔"
 msgid "Invalid avatar shape"
 msgstr "無効なアバターの形状"
 
+#. js-lingui-id: vENBws
+#: src/engine/core-modules/billing/billing.exception.ts
+msgid "Invalid billing product metadata."
+msgstr "請求プロダクトのメタデータが無効です。"
+
 #. js-lingui-id: mIrUSZ
 #: src/engine/core-modules/imap-smtp-caldav-connection/services/imap-smtp-caldav-connection.service.ts
 msgid "Invalid CALDAV credentials. Please check your username and password."
@@ -8015,11 +8032,6 @@ msgstr "クレジット額が無効です。"
 #: src/engine/metadata-modules/object-metadata/object-metadata.exception.ts
 msgid "Invalid data format."
 msgstr "無効なデータ形式です。"
-
-#. js-lingui-id: 4EtFrA
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid day value. Should be integer greater than 1"
-msgstr "無効な日付の値。1 を超える整数であるべきです"
 
 #. js-lingui-id: i++4Wk
 #: src/engine/api/rest/input-request-parsers/rest-input-request-parser.exception.ts
@@ -8226,17 +8238,6 @@ msgstr "フロントコンポーネントのソースが無効です。"
 msgid "Invalid group by parameter."
 msgstr "無効なグループ化パラメータです。"
 
-#. js-lingui-id: MBpeQ6
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid hour value. Should be integer between 0 and 23"
-msgstr "無効な時間の値。0 から 23 までの整数でなければなりません"
-
-#. js-lingui-id: 9xsjn9
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid hour value. Should be integer greater than 1"
-msgstr "無効な時間の値。1 を超える整数であるべきです"
-
 #. js-lingui-id: 6WLJFQ
 #: src/engine/core-modules/sso/sso.exception.ts
 msgid "Invalid identity provider type."
@@ -8319,20 +8320,9 @@ msgstr "無効なメッセージフォルダー入力です。"
 msgid "Invalid messaging provider input."
 msgstr "無効なメッセージングプロバイダー入力です。"
 
-#. js-lingui-id: iBBCnf
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid minute value. Should be integer between 0 and 59"
-msgstr "無効な分の値。0 から 59 までの整数でなければなりません"
-
-#. js-lingui-id: hYcFSd
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid minute value. Should be integer greater than 1"
-msgstr "無効な分の値。1 を超える整数であるべきです"
-
 #. js-lingui-id: dxo2BJ
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-relation-flat-field-metadata.util.ts
+#: src/engine/metadata-modules/metadata-side-effect/handlers/field-metadata/services/field-morph-relation-head-on-create-side-effect-handler.service.ts
 msgid "Invalid morph relation field"
 msgstr "無効なモーフリレーションフィールド"
 
@@ -8360,6 +8350,11 @@ msgstr "フィールドウィジェット \"{widgetTitle}\" の newFieldDefaultV
 #: src/engine/metadata-modules/object-metadata/object-metadata.exception.ts
 msgid "Invalid object input."
 msgstr "無効なオブジェクト入力です。"
+
+#. js-lingui-id: /uGJp3
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-on-delete.util.ts
+msgid "Invalid on delete action"
+msgstr "削除時のアクションが無効です"
 
 #. js-lingui-id: iZZwJc
 #: src/engine/core-modules/record-export/services/record-export.workspace-service.ts
@@ -8524,11 +8519,6 @@ msgstr "無効な行レベル権限ルールデータです。"
 msgid "Invalid seed project configuration."
 msgstr "無効なシードプロジェクト構成です。"
 
-#. js-lingui-id: ApP70c
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid setting type provided in cron trigger"
-msgstr "無効な設定タイプが cron トリガーに提供されています"
-
 #. js-lingui-id: TwpiII
 #: src/engine/metadata-modules/settings-menu-item/settings-menu-item.exception.ts
 msgid "Invalid settings menu item input."
@@ -8574,11 +8564,6 @@ msgstr "無効なターゲットURLです。有効なHTTPまたはHTTPS URLを�
 #: src/engine/metadata-modules/timeline-activity-type/timeline-activity-type.exception.ts
 msgid "Invalid timeline activity type input."
 msgstr "タイムラインアクティビティタイプの入力が無効です。"
-
-#. js-lingui-id: sHcAMD
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid trigger type for enabling workflow trigger"
-msgstr "ワークフロートリガーを有効にするためのトリガータイプが無効です"
 
 #. js-lingui-id: spfaiG
 #: src/engine/core-modules/two-factor-authentication/two-factor-authentication.exception.ts
@@ -9492,6 +9477,12 @@ msgstr "同じユニバーサル識別子のロジック関数はすでに存在
 msgid "Look at the data I imported and suggest the objects, fields and views I need to run my business. Ask me what I want to track before creating anything."
 msgstr "インポートしたデータを確認し、ビジネスの運営に必要なオブジェクト、フィールド、ビューを提案してください。何かを作成する前に、追跡したい内容を確認してください。"
 
+#. js-lingui-id: zCtQ8s
+#: src/engine/metadata-modules/timeline-activity-type/constants/standard-timeline-activity-type-definitions.constant.ts
+msgctxt "timelineActivityType.label"
+msgid "made or received a call"
+msgstr "電話をかけた、または受けた"
+
 #. js-lingui-id: AgKpIa
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Mailbox connected"
@@ -10257,11 +10248,6 @@ msgstr "移行の実行に失敗しました。"
 msgid "Min"
 msgstr "最小"
 
-#. js-lingui-id: G6wJK8
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Minute value cannot exceed 60. For intervals greater than 60 minutes, use the \"Hours\" trigger type or a custom cron expression"
-msgstr "分の値は60を超えることはできません。60分を超える間隔の場合は、\"Hours\"トリガータイプまたはカスタムのcron式を使用してください。"
-
 #. js-lingui-id: lCnasH
 #: src/engine/workspace-cache/exceptions/workspace-cache.exception.ts
 msgid "Missing decorator configuration."
@@ -10575,10 +10561,10 @@ msgstr "分類モデルが設定されていません。"
 msgid "No connected account found for id \"{connectedAccountId}\""
 msgstr "接続済みアカウントのid \"{connectedAccountId}\"が見つかりません"
 
-#. js-lingui-id: hQQZse
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "No event name provided in database event trigger"
-msgstr "データベースイベントトリガーにイベント名が提供されていません"
+#. js-lingui-id: clzF4d
+#: src/modules/calendar/calendar-event-creation-manager/services/calendar-event-composer.service.ts
+msgid "No Google, Microsoft or CalDAV account with calendar sync is available to you in this workspace"
+msgstr "このワークスペースでは、カレンダー同期が可能な Google、Microsoft、または CalDAV アカウントを利用できません"
 
 #. js-lingui-id: oRDTVp
 #: src/modules/calendar/calendar-event-creation-manager/services/calendar-event-composer.service.ts
@@ -10589,11 +10575,6 @@ msgstr "このワークスペースには、カレンダー同期が有効なGoo
 #: src/engine/core-modules/search/exceptions/search.exception.ts
 msgid "No identifier to search by was found."
 msgstr "検索に使用できる識別子が見つかりませんでした。"
-
-#. js-lingui-id: 9bu19u
-#: src/modules/workflow/workflow-trigger/utils/assert-form-step-is-valid.util.ts
-msgid "No input provided in form step"
-msgstr "フォームステップに入力が提供されていません"
 
 #. js-lingui-id: jNd9S2
 #: src/engine/core-modules/tool/tools/email-tool/exceptions/email-tool.exception.ts
@@ -10618,7 +10599,7 @@ msgid "No outbound domain configured for {handleDomain}. Verify it under Outboun
 msgstr "{handleDomain}に送信元ドメインが設定されていません。{0}から送信するには、送信元ドメインで検証してください。"
 
 #. js-lingui-id: MWAUHo
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-cron-trigger-schedule-issues.util.ts
 msgid "No pattern provided in CUSTOM cron trigger"
 msgstr "CUSTOM cron トリガーにパターンが提供されていません"
 
@@ -10661,26 +10642,6 @@ msgstr "このユーザーにはワークスペース内のロールが見つか
 #: src/engine/twenty-orm/exceptions/twenty-orm.exception.ts
 msgid "No role found for user."
 msgstr "ユーザーのロールが見つかりません。"
-
-#. js-lingui-id: pOu4u/
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "No schedule provided in cron trigger"
-msgstr "cron トリガーにスケジュールが提供されていません"
-
-#. js-lingui-id: cLUBlS
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "No setting type provided in cron trigger"
-msgstr "cron トリガーに設定タイプが提供されていません"
-
-#. js-lingui-id: QwbSxD
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "No steps provided in workflow version"
-msgstr "ワークフローバージョンにはステップが提供されていません"
-
-#. js-lingui-id: 6dP8sB
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "No trigger type provided"
-msgstr "トリガータイプが提供されていません"
 
 #. js-lingui-id: /BipSk
 #: src/engine/permissions/utils/permission-graphql-api-exception-handler.util.ts
@@ -13150,6 +13111,11 @@ msgstr "リレーションスコープの上限は、1から {QUERY_MAX_RECORDS_
 msgid "Relation scope sort has an invalid direction"
 msgstr "リレーションスコープの並べ替えに無効な方向があります"
 
+#. js-lingui-id: PwYm9H
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-settings-update.util.ts
+msgid "Relation settings must include the relation type"
+msgstr "リレーション設定にはリレーションタイプを含める必要があります"
+
 #. js-lingui-id: naAbIC
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-relation-flat-field-metadata.util.ts
 msgid "Relation type cannot be changed"
@@ -15589,6 +15555,11 @@ msgstr "この組織キーの開発インスタンス枠は、すでに別のサ
 msgid "The domain does not match your email domain."
 msgstr "そのドメインはあなたのメールドメインと一致しません。"
 
+#. js-lingui-id: NpS448
+#: src/engine/core-modules/application/application-package/utils/assert-tarball-integrity-or-throw.util.ts
+msgid "The downloaded application package does not match its published checksum, so it was not installed."
+msgstr "ダウンロードしたアプリケーションパッケージが公開されているチェックサムと一致しないため、インストールされませんでした。"
+
 #. js-lingui-id: usKG5/
 #: src/engine/core-modules/tool/tools/email-tool/exceptions/email-tool.exception.ts
 msgid "The email content is invalid."
@@ -16475,6 +16446,11 @@ msgstr "このワークスペースにはこのアプリケーションがイン
 msgid "This application variable scope is not supported."
 msgstr "このアプリケーション変数のスコープはサポートされていません。"
 
+#. js-lingui-id: HhxejA
+#: src/engine/core-modules/application/application-registration-version/utils/resolve-expected-tarball-integrity-or-throw.util.ts
+msgid "This application version was changed on its registry after it was first seen, so it was not installed."
+msgstr "このアプリケーションバージョンは初めて確認された後にレジストリ上で変更されたため、インストールされませんでした。"
+
 #. js-lingui-id: akCeIt
 #: src/engine/core-modules/billing/billing.exception.ts
 msgid "This billing arrangement has invalid settings."
@@ -16566,6 +16542,11 @@ msgstr "このチャットには所有者がいないため、チャネルに残
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "This chat is not in a channel."
 msgstr "このチャットはチャネルにありません。"
+
+#. js-lingui-id: BG+jMe
+#: src/engine/core-modules/application/application-registration/application-registration.exception.ts
+msgid "This claim must finish in a browser signed in as the user who started it. Please start it again."
+msgstr "この請求は、開始したユーザーとしてサインインしているブラウザで完了する必要があります。もう一度開始してください。"
 
 #. js-lingui-id: TjTe43
 #: src/engine/metadata-modules/logic-function/services/logic-function-from-source.service.ts
@@ -19038,10 +19019,15 @@ msgctxt "fieldMetadata.label"
 msgid "Voicemail"
 msgstr "ボイスメール"
 
-#. js-lingui-id: 4KUXUa
-#: src/modules/workflow/workflow-trigger/utils/assert-wait-for-event-step-is-valid.util.ts
-msgid "Wait for event step must have a valid event"
-msgstr "イベント待機ステップには有効なイベントが必要です"
+#. js-lingui-id: ic7qg5
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-wait-for-event-name-issues.util.ts
+msgid "Wait for event step \"{stepLabel}\" must have a valid event"
+msgstr "イベントを待機するステップ「{stepLabel}」には有効なイベントが必要です"
+
+#. js-lingui-id: elCFpG
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-wait-for-event-name-issues.util.ts
+msgid "Wait for event step \"{stepLabel}\" must use an existing object, but \"{objectName}\" does not exist"
+msgstr "イベント待機ステップ \"{stepLabel}\" は既存のオブジェクトを使用する必要がありますが、\"{objectName}\" は存在しません"
 
 #. js-lingui-id: vuzFx0
 #: src/engine/metadata-modules/timeline-activity-type/constants/standard-timeline-activity-type-definitions.constant.ts
@@ -19634,11 +19620,6 @@ msgstr "ワークフローバージョンはすでに存在します"
 #: src/engine/core-modules/workflow/services/core-workflow-version-write.service.ts
 msgid "Workflow version changed, please reload and retry"
 msgstr "ワークフローバージョンが変更されました。再読み込みしてもう一度お試しください"
-
-#. js-lingui-id: k4DPlQ
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Workflow version does not contain trigger"
-msgstr "ワークフローバージョンにはトリガーが含まれていません"
 
 #. js-lingui-id: my+JB0
 #: src/engine/core-modules/workflow/services/core-workflow-version-write.service.ts

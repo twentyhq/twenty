@@ -1,0 +1,1 @@
+export const INBOX_MESSAGE_MAX_MEETING_AGE_HOURS = 24;

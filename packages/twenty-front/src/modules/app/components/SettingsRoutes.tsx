@@ -440,6 +440,14 @@ const SettingsApplicationRegistrationMonitoring = lazy(() =>
   ),
 );
 
+const SettingsApplicationRegistrationPrice = lazy(() =>
+  import('~/pages/settings/applications/SettingsApplicationRegistrationPrice').then(
+    (module) => ({
+      default: module.SettingsApplicationRegistrationPrice,
+    }),
+  ),
+);
+
 const SettingsSkillForm = lazy(() =>
   import('~/pages/settings/ai/SettingsSkillForm').then((module) => ({
     default: module.SettingsSkillForm,
@@ -1207,6 +1215,25 @@ const createSettingsRouteElements = ({
         path={SettingsPath.ApplicationRegistrationMonitoring}
         element={<SettingsApplicationRegistrationMonitoring />}
       />
+      <Route
+        element={
+          <SettingsProtectedRouteWrapper
+            settingsPermission={PermissionFlagType.API_KEYS_AND_WEBHOOKS}
+            requiredFeatureFlag={
+              FeatureFlagKey.IS_APPLICATION_REGISTRATION_PRICING_ENABLED
+            }
+          />
+        }
+      >
+        <Route
+          path={SettingsPath.ApplicationRegistrationNewPrice}
+          element={<SettingsApplicationRegistrationPrice />}
+        />
+        <Route
+          path={SettingsPath.ApplicationRegistrationPriceDetail}
+          element={<SettingsApplicationRegistrationPrice />}
+        />
+      </Route>
       <Route
         path={LEGACY_APPLICATION_REGISTRATION_DETAIL_PATH}
         element={

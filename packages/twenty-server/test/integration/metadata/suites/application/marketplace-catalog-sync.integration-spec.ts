@@ -5,6 +5,7 @@ import request from 'supertest';
 import { buildBaseManifest } from 'test/integration/metadata/suites/application/utils/build-base-manifest.util';
 import { buildNpmRegistryPackage } from 'test/integration/metadata/suites/application/utils/build-npm-registry-package.util';
 import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
+import { computeNpmIntegrity } from 'test/integration/metadata/suites/application/utils/compute-npm-integrity.util';
 import { createAppTarball } from 'test/integration/metadata/suites/application/utils/create-app-tarball.util';
 import { findApplicationRegistrationByUniversalIdentifier } from 'test/integration/metadata/suites/application/utils/find-application-registration-by-universal-identifier.util';
 import { insertCatalogApplicationRegistration } from 'test/integration/metadata/suites/application/utils/insert-catalog-application-registration.util';
@@ -738,7 +739,7 @@ describe('Marketplace Catalog Sync (integration)', () => {
       });
     });
 
-    it('records each catalog version once with the registry tarball URL', async () => {
+    it('records each catalog version once with the registry tarball URL and integrity', async () => {
       const universalIdentifier = crypto.randomUUID();
       const registrationId = await insertCatalogRegistration({
         universalIdentifier,
@@ -747,6 +748,7 @@ describe('Marketplace Catalog Sync (integration)', () => {
         latestAvailableVersion: '1.0.0',
       });
       const tarballUrl = `https://registry.example.com/${SOURCE_PACKAGE}/-/versioned-app-2.0.0.tgz`;
+      const integrity = computeNpmIntegrity('versioned-app-2.0.0');
       const syncVersionTwo = () =>
         syncMarketplaceCatalogFromRegistryPackage({
           packageName: SOURCE_PACKAGE,
@@ -756,10 +758,11 @@ describe('Marketplace Catalog Sync (integration)', () => {
             roleId: crypto.randomUUID(),
           }),
           tarballUrl,
+          integrity,
         });
       const findVersionRows = () =>
         ds.query(
-          `SELECT version, "sourceType", "sourcePackage", "tarballUrl"
+          `SELECT version, "sourceType", "sourcePackage", "tarballUrl", integrity
            FROM core."applicationRegistrationVersion"
            WHERE "applicationRegistrationId" = $1`,
           [registrationId],
@@ -771,7 +774,7 @@ describe('Marketplace Catalog Sync (integration)', () => {
         getAppProviderByClassName<ApplicationPackageFetcherService>(
           'ApplicationPackageFetcherService',
         ),
-        'findRegistryTarballUrl',
+        'findRegistryArtifact',
       );
 
       try {
@@ -795,6 +798,7 @@ describe('Marketplace Catalog Sync (integration)', () => {
           sourceType: 'npm',
           sourcePackage: SOURCE_PACKAGE,
           tarballUrl,
+          integrity,
         },
       ]);
     });
@@ -840,6 +844,45 @@ describe('Marketplace Catalog Sync (integration)', () => {
           tarballUrl,
         },
       ]);
+    });
+
+    it('fills the integrity of a version recorded before integrity was kept', async () => {
+      const universalIdentifier = crypto.randomUUID();
+      const registrationId = await insertCatalogRegistration({
+        universalIdentifier,
+        name: 'Versioned App',
+        sourcePackage: SOURCE_PACKAGE,
+        latestAvailableVersion: '1.0.0',
+      });
+      const tarballUrl = `https://registry.example.com/${SOURCE_PACKAGE}/-/versioned-app-1.0.0.tgz`;
+      const integrity = computeNpmIntegrity('versioned-app-1.0.0');
+
+      await ds.query(
+        `INSERT INTO core."applicationRegistrationVersion"
+          ("applicationRegistrationId", version, "sourceType", "sourcePackage", "tarballUrl")
+         VALUES ($1, '1.0.0', 'npm', $2, $3)`,
+        [registrationId, SOURCE_PACKAGE, tarballUrl],
+      );
+
+      await syncMarketplaceCatalogFromRegistryPackage({
+        packageName: SOURCE_PACKAGE,
+        version: '1.0.0',
+        manifest: buildBaseManifest({
+          appId: universalIdentifier,
+          roleId: crypto.randomUUID(),
+        }),
+        tarballUrl,
+        integrity,
+      });
+
+      expect(
+        await ds.query(
+          `SELECT version, integrity
+           FROM core."applicationRegistrationVersion"
+           WHERE "applicationRegistrationId" = $1`,
+          [registrationId],
+        ),
+      ).toEqual([{ version: '1.0.0', integrity }]);
     });
 
     it('leaves a version unrecorded until the registry provides its artifact', async () => {
@@ -927,6 +970,53 @@ describe('Marketplace Catalog Sync (integration)', () => {
       expect(registryStub.requestedUrls).toEqual([
         `${registryBaseUrl}/${encodeURIComponent(SOURCE_PACKAGE)}/2.0.0`,
       ]);
+      expect(
+        await ds.query(
+          `SELECT id FROM core."applicationRegistrationVersion"
+           WHERE "applicationRegistrationId" = $1`,
+          [registrationId],
+        ),
+      ).toEqual([]);
+    });
+
+    it('leaves a version unrecorded when the registry metadata describes another version', async () => {
+      const universalIdentifier = crypto.randomUUID();
+      const registrationId = await insertCatalogRegistration({
+        universalIdentifier,
+        name: 'Versioned App',
+        sourcePackage: SOURCE_PACKAGE,
+        latestAvailableVersion: '1.0.0',
+      });
+      const registryBaseUrl = getAppProviderByClassName<TwentyConfigService>(
+        'TwentyConfigService',
+      )
+        .get('APP_REGISTRY_URL')
+        .replace(/\/$/, '');
+      const manifest = buildBaseManifest({
+        appId: universalIdentifier,
+        roleId: crypto.randomUUID(),
+      });
+      const registryStub = stubNpmRegistry(
+        await buildNpmRegistryPackage({
+          registryBaseUrl,
+          packageName: SOURCE_PACKAGE,
+          version: '2.0.0',
+          manifestJson: JSON.stringify(manifest),
+          metadataVersion: '9.9.9',
+        }),
+      );
+
+      try {
+        await syncMarketplaceCatalogFromRegistryPackage({
+          packageName: SOURCE_PACKAGE,
+          version: '2.0.0',
+          manifest,
+          shouldStubRegistryTarball: false,
+        });
+      } finally {
+        registryStub.restore();
+      }
+
       expect(
         await ds.query(
           `SELECT id FROM core."applicationRegistrationVersion"

@@ -674,6 +674,11 @@ msgstr "No es pot utilitzar la relació d'un registre relacionat per filtrar o o
 msgid "A relation filter requires an active target object"
 msgstr "Un filtre de relació requereix un objecte de destinació actiu"
 
+#. js-lingui-id: c3kEFp
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-cross-application-relation-on-delete.util.ts
+msgid "A relation on an object owned by another application cannot cascade on delete"
+msgstr "Una relació en un objecte propietat d'una altra aplicació no pot fer cascada en suprimir-lo"
+
 #. js-lingui-id: OrK1uF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope.util.ts
 msgid "A relation scope can only be set on a one-to-many relation field"
@@ -3207,7 +3212,7 @@ msgid "Canceled"
 msgstr "Cancel·lat"
 
 #. js-lingui-id: vxbVwc
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
+#: src/modules/workflow/workflow-trigger/utils/assert-version-status-is-activable-or-throw.util.ts
 msgid "Cannot activate non-draft or non-last-published version"
 msgstr "No es pot activar una versió que no sigui esborrany o l'última publicada"
 
@@ -3715,14 +3720,10 @@ msgid "Choose records or Me"
 msgstr "Trieu registres o Jo"
 
 #. js-lingui-id: 5S0frv
-#: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-app-event-trigger-account-issues.util.ts
+#: src/modules/workflow/workflow-tools/utils/__tests__/build-workflow-validation-report.util.spec.ts
 msgid "Choose the account whose events start the workflow"
 msgstr "Trieu el compte els esdeveniments del qual inicien el flux de treball"
-
-#. js-lingui-id: Jofmpw
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Choose the app event that starts the workflow"
-msgstr "Trieu l'esdeveniment de l'aplicació que inicia el flux de treball"
 
 #. js-lingui-id: 8+4T+u
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -7060,20 +7061,31 @@ msgstr "Instruccions de seguiment"
 msgid "Forbidden updated properties for relation field metadata"
 msgstr "Propietats actualitzades prohibides per a metadades de camp relacional."
 
-#. js-lingui-id: kuN9I4
-#: src/modules/workflow/workflow-trigger/utils/assert-form-step-is-valid.util.ts
-msgid "Form action fields must have a defined label and type"
-msgstr "Els camps d'acció de formulari han de tenir una etiqueta i un tipus definits"
+#. js-lingui-id: oCIRvu
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
+msgid "Form step \"{stepLabel}\" fields must have a defined label, but \"{name}\" has none"
+msgstr "Els camps del pas del formulari \"{stepLabel}\" han de tenir una etiqueta definida, però \"{name}\" no en té cap"
 
-#. js-lingui-id: QK3OvQ
-#: src/modules/workflow/workflow-trigger/utils/assert-form-step-is-valid.util.ts
-msgid "Form action fields must have unique names"
-msgstr "Els camps d'acció de formulari han de tenir noms únics"
+#. js-lingui-id: gAEJmc
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
+msgid "Form step \"{stepLabel}\" fields must have unique names, but several are named \"{name}\""
+msgstr "Els camps del pas de formulari \"{stepLabel}\" han de tenir noms únics, però diversos s'anomenen \"{name}\""
 
-#. js-lingui-id: KYP1t5
-#: src/modules/workflow/workflow-trigger/utils/assert-form-step-is-valid.util.ts
-msgid "Form action must have at least one field"
-msgstr "L'acció de formulari ha de tenir almenys un camp"
+#. js-lingui-id: zjibvB
+#: src/modules/workflow/workflow-builder/workflow-validation/exceptions/__tests__/workflow-version-validation.exception.spec.ts
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
+msgid "Form step \"{stepLabel}\" must have at least one field"
+msgstr "El pas de formulari \"{stepLabel}\" ha de tenir almenys un camp"
+
+#. js-lingui-id: h7AbYc
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
+msgid "Form step \"{stepLabel}\" record fields must have an object, but \"{name}\" has none"
+msgstr "Els camps de registre del pas de formulari \"{stepLabel}\" han de tenir un objecte, però \"{name}\" no en té cap"
+
+#. js-lingui-id: 5DQlJv
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
+msgid "Form step \"{stepLabel}\" record fields must use an existing object, but \"{name}\" uses \"{objectName}\""
+msgstr "Els camps de registre del pas de formulari \"{stepLabel}\" han d'utilitzar un objecte existent, però \"{name}\" utilitza \"{objectName}\""
 
 #. js-lingui-id: CjVkbV
 #: src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-web-push-notification.util.ts
@@ -7879,6 +7891,11 @@ msgstr "Cara d'avatar no vàlida"
 msgid "Invalid avatar shape"
 msgstr "Forma de l'avatar no vàlida"
 
+#. js-lingui-id: vENBws
+#: src/engine/core-modules/billing/billing.exception.ts
+msgid "Invalid billing product metadata."
+msgstr "Metadades del producte de facturació no vàlides."
+
 #. js-lingui-id: mIrUSZ
 #: src/engine/core-modules/imap-smtp-caldav-connection/services/imap-smtp-caldav-connection.service.ts
 msgid "Invalid CALDAV credentials. Please check your username and password."
@@ -8015,11 +8032,6 @@ msgstr "Quantitat de crèdit no vàlida."
 #: src/engine/metadata-modules/object-metadata/object-metadata.exception.ts
 msgid "Invalid data format."
 msgstr "Format de dades no vàlid."
-
-#. js-lingui-id: 4EtFrA
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid day value. Should be integer greater than 1"
-msgstr "Valor de dia no vàlid. Hauria de ser un enter més gran que 1"
 
 #. js-lingui-id: i++4Wk
 #: src/engine/api/rest/input-request-parsers/rest-input-request-parser.exception.ts
@@ -8226,17 +8238,6 @@ msgstr "Font del component frontal no vàlida."
 msgid "Invalid group by parameter."
 msgstr "Paràmetre group by no vàlid."
 
-#. js-lingui-id: MBpeQ6
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid hour value. Should be integer between 0 and 23"
-msgstr "Valor d'hora no vàlid. Hauria de ser un enter entre 0 i 23"
-
-#. js-lingui-id: 9xsjn9
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid hour value. Should be integer greater than 1"
-msgstr "Valor d'hora no vàlid. Hauria de ser un enter més gran que 1"
-
 #. js-lingui-id: 6WLJFQ
 #: src/engine/core-modules/sso/sso.exception.ts
 msgid "Invalid identity provider type."
@@ -8319,20 +8320,9 @@ msgstr "Entrada de carpeta de missatges no vàlida."
 msgid "Invalid messaging provider input."
 msgstr "Entrada de proveïdor de missatgeria no vàlida."
 
-#. js-lingui-id: iBBCnf
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid minute value. Should be integer between 0 and 59"
-msgstr "Valor de minut no vàlid. Hauria de ser un enter entre 0 i 59"
-
-#. js-lingui-id: hYcFSd
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid minute value. Should be integer greater than 1"
-msgstr "Valor de minut no vàlid. Hauria de ser un enter més gran que 1"
-
 #. js-lingui-id: dxo2BJ
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-relation-flat-field-metadata.util.ts
+#: src/engine/metadata-modules/metadata-side-effect/handlers/field-metadata/services/field-morph-relation-head-on-create-side-effect-handler.service.ts
 msgid "Invalid morph relation field"
 msgstr "Camp de relació morph no vàlid"
 
@@ -8360,6 +8350,11 @@ msgstr "newFieldDefaultVisibility no vàlid per al giny de camps \"{widgetTitle}
 #: src/engine/metadata-modules/object-metadata/object-metadata.exception.ts
 msgid "Invalid object input."
 msgstr "Entrada d'objecte no vàlida."
+
+#. js-lingui-id: /uGJp3
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-on-delete.util.ts
+msgid "Invalid on delete action"
+msgstr "Acció en suprimir no vàlida"
 
 #. js-lingui-id: iZZwJc
 #: src/engine/core-modules/record-export/services/record-export.workspace-service.ts
@@ -8524,11 +8519,6 @@ msgstr "Dades no vàlides de la regla de permisos a nivell de fila."
 msgid "Invalid seed project configuration."
 msgstr "Configuració del projecte base no vàlida."
 
-#. js-lingui-id: ApP70c
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid setting type provided in cron trigger"
-msgstr "Tipus de configuració no vàlid proporcionat en el trigger cron"
-
 #. js-lingui-id: TwpiII
 #: src/engine/metadata-modules/settings-menu-item/settings-menu-item.exception.ts
 msgid "Invalid settings menu item input."
@@ -8574,11 +8564,6 @@ msgstr "URL de destinació no vàlid. Proporcioneu un URL HTTP o HTTPS vàlid, s
 #: src/engine/metadata-modules/timeline-activity-type/timeline-activity-type.exception.ts
 msgid "Invalid timeline activity type input."
 msgstr "L'entrada del tipus d'activitat de la línia de temps no és vàlida."
-
-#. js-lingui-id: sHcAMD
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid trigger type for enabling workflow trigger"
-msgstr "Tipus de trigger no vàlid per habilitar el workflow trigger"
 
 #. js-lingui-id: spfaiG
 #: src/engine/core-modules/two-factor-authentication/two-factor-authentication.exception.ts
@@ -9492,6 +9477,12 @@ msgstr "La funció lògica amb el mateix identificador universal ja existeix"
 msgid "Look at the data I imported and suggest the objects, fields and views I need to run my business. Ask me what I want to track before creating anything."
 msgstr "Mira les dades que he importat i suggereix els objectes, camps i vistes que necessito per gestionar el meu negoci. Pregunta'm què vull fer el seguiment abans de crear res."
 
+#. js-lingui-id: zCtQ8s
+#: src/engine/metadata-modules/timeline-activity-type/constants/standard-timeline-activity-type-definitions.constant.ts
+msgctxt "timelineActivityType.label"
+msgid "made or received a call"
+msgstr "ha fet o ha rebut una trucada"
+
 #. js-lingui-id: AgKpIa
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Mailbox connected"
@@ -10257,11 +10248,6 @@ msgstr "Ha fallat l'execució de la migració."
 msgid "Min"
 msgstr "Mínim"
 
-#. js-lingui-id: G6wJK8
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Minute value cannot exceed 60. For intervals greater than 60 minutes, use the \"Hours\" trigger type or a custom cron expression"
-msgstr "El valor del minut no pot superar 60. Per a intervals superiors a 60 minuts, utilitza el tipus de disparador \"Hores\" o una expressió cron personalitzada."
-
 #. js-lingui-id: lCnasH
 #: src/engine/workspace-cache/exceptions/workspace-cache.exception.ts
 msgid "Missing decorator configuration."
@@ -10575,10 +10561,10 @@ msgstr "No s'ha configurat cap model de classificació."
 msgid "No connected account found for id \"{connectedAccountId}\""
 msgstr "No s'ha trobat cap compte connectat per a l'identificador \"{connectedAccountId}\""
 
-#. js-lingui-id: hQQZse
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "No event name provided in database event trigger"
-msgstr "No s'ha proporcionat cap nom d'esdeveniment en el trigger d'esdeveniments de la base de dades"
+#. js-lingui-id: clzF4d
+#: src/modules/calendar/calendar-event-creation-manager/services/calendar-event-composer.service.ts
+msgid "No Google, Microsoft or CalDAV account with calendar sync is available to you in this workspace"
+msgstr "No teniu cap compte de Google, Microsoft o CalDAV amb sincronització de calendari disponible en aquest espai de treball"
 
 #. js-lingui-id: oRDTVp
 #: src/modules/calendar/calendar-event-creation-manager/services/calendar-event-composer.service.ts
@@ -10589,11 +10575,6 @@ msgstr "No hi ha cap compte de Google, Microsoft o CalDAV amb sincronització de
 #: src/engine/core-modules/search/exceptions/search.exception.ts
 msgid "No identifier to search by was found."
 msgstr "No s'ha trobat cap identificador pel qual cercar."
-
-#. js-lingui-id: 9bu19u
-#: src/modules/workflow/workflow-trigger/utils/assert-form-step-is-valid.util.ts
-msgid "No input provided in form step"
-msgstr "No s'ha proporcionat cap entrada en el pas del formulari"
 
 #. js-lingui-id: jNd9S2
 #: src/engine/core-modules/tool/tools/email-tool/exceptions/email-tool.exception.ts
@@ -10618,7 +10599,7 @@ msgid "No outbound domain configured for {handleDomain}. Verify it under Outboun
 msgstr "No hi ha cap domini sortint configurat per a {handleDomain}. Verifica'l a Dominis sortints per enviar des de {0}."
 
 #. js-lingui-id: MWAUHo
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-cron-trigger-schedule-issues.util.ts
 msgid "No pattern provided in CUSTOM cron trigger"
 msgstr "No s'ha proporcionat cap patró en el trigger CUSTOM cron"
 
@@ -10661,26 +10642,6 @@ msgstr "No s'ha trobat cap rol per a aquest usuari a l'espai de treball."
 #: src/engine/twenty-orm/exceptions/twenty-orm.exception.ts
 msgid "No role found for user."
 msgstr "No s'ha trobat cap rol per a l'usuari."
-
-#. js-lingui-id: pOu4u/
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "No schedule provided in cron trigger"
-msgstr "No s'ha proporcionat cap horari en el trigger cron"
-
-#. js-lingui-id: cLUBlS
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "No setting type provided in cron trigger"
-msgstr "No s'ha proporcionat cap tipus de configuració en el trigger cron"
-
-#. js-lingui-id: QwbSxD
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "No steps provided in workflow version"
-msgstr "No s'han proporcionat passos en la versió del flux de treball"
-
-#. js-lingui-id: 6dP8sB
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "No trigger type provided"
-msgstr "No s'ha proporcionat cap tipus de trigger"
 
 #. js-lingui-id: /BipSk
 #: src/engine/permissions/utils/permission-graphql-api-exception-handler.util.ts
@@ -13150,6 +13111,11 @@ msgstr "El límit de l'abast de relació ha de ser un nombre enter entre 1 i {QU
 msgid "Relation scope sort has an invalid direction"
 msgstr "L'ordenació de l'abast de relació té una direcció no vàlida"
 
+#. js-lingui-id: PwYm9H
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-settings-update.util.ts
+msgid "Relation settings must include the relation type"
+msgstr "La configuració de la relació ha d'incloure el tipus de relació"
+
 #. js-lingui-id: naAbIC
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-relation-flat-field-metadata.util.ts
 msgid "Relation type cannot be changed"
@@ -15589,6 +15555,11 @@ msgstr "La ranura d'instància de desenvolupament per a aquesta clau d'Organitza
 msgid "The domain does not match your email domain."
 msgstr "El domini no coincideix amb el teu domini de correu electrònic."
 
+#. js-lingui-id: NpS448
+#: src/engine/core-modules/application/application-package/utils/assert-tarball-integrity-or-throw.util.ts
+msgid "The downloaded application package does not match its published checksum, so it was not installed."
+msgstr "El paquet de l'aplicació baixat no coincideix amb la seva suma de comprovació publicada, per tant no s'ha instal·lat."
+
 #. js-lingui-id: usKG5/
 #: src/engine/core-modules/tool/tools/email-tool/exceptions/email-tool.exception.ts
 msgid "The email content is invalid."
@@ -16475,6 +16446,11 @@ msgstr "Aquesta aplicació no està instal·lada en aquest espai de treball. Dem
 msgid "This application variable scope is not supported."
 msgstr "Aquest àmbit de variable d'aplicació no és compatible."
 
+#. js-lingui-id: HhxejA
+#: src/engine/core-modules/application/application-registration-version/utils/resolve-expected-tarball-integrity-or-throw.util.ts
+msgid "This application version was changed on its registry after it was first seen, so it was not installed."
+msgstr "Aquesta versió de l'aplicació s'ha modificat al seu registre després que es detectés per primera vegada, per tant no s'ha instal·lat."
+
 #. js-lingui-id: akCeIt
 #: src/engine/core-modules/billing/billing.exception.ts
 msgid "This billing arrangement has invalid settings."
@@ -16566,6 +16542,11 @@ msgstr "Aquest xat no té propietari, per tant ha de romandre en un canal."
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "This chat is not in a channel."
 msgstr "Aquest xat no és en un canal."
+
+#. js-lingui-id: BG+jMe
+#: src/engine/core-modules/application/application-registration/application-registration.exception.ts
+msgid "This claim must finish in a browser signed in as the user who started it. Please start it again."
+msgstr "Aquesta sol·licitud s'ha de finalitzar en un navegador en què hagi iniciat la sessió l'usuari que l'ha iniciada. Torneu-la a iniciar."
 
 #. js-lingui-id: TjTe43
 #: src/engine/metadata-modules/logic-function/services/logic-function-from-source.service.ts
@@ -19038,10 +19019,15 @@ msgctxt "fieldMetadata.label"
 msgid "Voicemail"
 msgstr "Bústia de veu"
 
-#. js-lingui-id: 4KUXUa
-#: src/modules/workflow/workflow-trigger/utils/assert-wait-for-event-step-is-valid.util.ts
-msgid "Wait for event step must have a valid event"
-msgstr "El pas d'espera d'esdeveniment ha de tenir un esdeveniment vàlid"
+#. js-lingui-id: ic7qg5
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-wait-for-event-name-issues.util.ts
+msgid "Wait for event step \"{stepLabel}\" must have a valid event"
+msgstr "El pas d'espera d'esdeveniment \"{stepLabel}\" ha de tenir un esdeveniment vàlid"
+
+#. js-lingui-id: elCFpG
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-wait-for-event-name-issues.util.ts
+msgid "Wait for event step \"{stepLabel}\" must use an existing object, but \"{objectName}\" does not exist"
+msgstr "El pas d'espera d'un esdeveniment \"{stepLabel}\" ha d'utilitzar un objecte existent, però \"{objectName}\" no existeix"
 
 #. js-lingui-id: vuzFx0
 #: src/engine/metadata-modules/timeline-activity-type/constants/standard-timeline-activity-type-definitions.constant.ts
@@ -19634,11 +19620,6 @@ msgstr "La versió del flux de treball ja existeix"
 #: src/engine/core-modules/workflow/services/core-workflow-version-write.service.ts
 msgid "Workflow version changed, please reload and retry"
 msgstr "La versió del flux de treball ha canviat; torneu a carregar-la i proveu-ho de nou"
-
-#. js-lingui-id: k4DPlQ
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Workflow version does not contain trigger"
-msgstr "La versió del flux de treball no conté cap trigger"
 
 #. js-lingui-id: my+JB0
 #: src/engine/core-modules/workflow/services/core-workflow-version-write.service.ts

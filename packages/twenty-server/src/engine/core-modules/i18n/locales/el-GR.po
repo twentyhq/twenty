@@ -674,6 +674,11 @@ msgstr "Η σχέση μιας σχετικής εγγραφής δεν μπορ
 msgid "A relation filter requires an active target object"
 msgstr "Ένα φίλτρο σχέσης απαιτεί ένα ενεργό αντικείμενο προορισμού"
 
+#. js-lingui-id: c3kEFp
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-cross-application-relation-on-delete.util.ts
+msgid "A relation on an object owned by another application cannot cascade on delete"
+msgstr "Μια σχέση σε ένα αντικείμενο που ανήκει σε άλλη εφαρμογή δεν μπορεί να διαδοθεί κατά τη διαγραφή"
+
 #. js-lingui-id: OrK1uF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope.util.ts
 msgid "A relation scope can only be set on a one-to-many relation field"
@@ -3207,7 +3212,7 @@ msgid "Canceled"
 msgstr "Ακυρωμένο"
 
 #. js-lingui-id: vxbVwc
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
+#: src/modules/workflow/workflow-trigger/utils/assert-version-status-is-activable-or-throw.util.ts
 msgid "Cannot activate non-draft or non-last-published version"
 msgstr "Δεν είναι δυνατή η ενεργοποίηση μη πρόχειρης ή μη τελευταίας δημοσιευμένης έκδοσης"
 
@@ -3715,14 +3720,10 @@ msgid "Choose records or Me"
 msgstr "Επιλέξτε εγγραφές ή Εγώ"
 
 #. js-lingui-id: 5S0frv
-#: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-app-event-trigger-account-issues.util.ts
+#: src/modules/workflow/workflow-tools/utils/__tests__/build-workflow-validation-report.util.spec.ts
 msgid "Choose the account whose events start the workflow"
-msgstr "Επιλέξτε τον λογαριασμό του οποίου τα συμβάντα εκκινούν τη ροή εργασίας"
-
-#. js-lingui-id: Jofmpw
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Choose the app event that starts the workflow"
-msgstr "Επιλέξτε το συμβάν εφαρμογής που εκκινεί τη ροή εργασίας"
+msgstr "Επιλέξτε τον λογαριασμό του οποίου τα συμβάντα ξεκινούν τη ροή εργασίας"
 
 #. js-lingui-id: 8+4T+u
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -7060,20 +7061,31 @@ msgstr "Οδηγίες παρακολούθησης"
 msgid "Forbidden updated properties for relation field metadata"
 msgstr "Απαγορευμένες ενημερωμένες ιδιότητες για μεταδεδομένα πεδίου σχέσης"
 
-#. js-lingui-id: kuN9I4
-#: src/modules/workflow/workflow-trigger/utils/assert-form-step-is-valid.util.ts
-msgid "Form action fields must have a defined label and type"
-msgstr "Τα πεδία ενέργειας της φόρμας πρέπει να έχουν ορισμένη ετικέτα και τύπο"
+#. js-lingui-id: oCIRvu
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
+msgid "Form step \"{stepLabel}\" fields must have a defined label, but \"{name}\" has none"
+msgstr "Τα πεδία του βήματος φόρμας \"{stepLabel}\" πρέπει να έχουν καθορισμένη ετικέτα, αλλά το \"{name}\" δεν έχει"
 
-#. js-lingui-id: QK3OvQ
-#: src/modules/workflow/workflow-trigger/utils/assert-form-step-is-valid.util.ts
-msgid "Form action fields must have unique names"
-msgstr "Τα πεδία ενέργειας της φόρμας πρέπει να έχουν μοναδικά ονόματα"
+#. js-lingui-id: gAEJmc
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
+msgid "Form step \"{stepLabel}\" fields must have unique names, but several are named \"{name}\""
+msgstr "Τα πεδία του βήματος φόρμας \"{stepLabel}\" πρέπει να έχουν μοναδικά ονόματα, αλλά αρκετά ονομάζονται \"{name}\""
 
-#. js-lingui-id: KYP1t5
-#: src/modules/workflow/workflow-trigger/utils/assert-form-step-is-valid.util.ts
-msgid "Form action must have at least one field"
-msgstr "Η ενέργεια της φόρμας πρέπει να έχει τουλάχιστον ένα πεδίο"
+#. js-lingui-id: zjibvB
+#: src/modules/workflow/workflow-builder/workflow-validation/exceptions/__tests__/workflow-version-validation.exception.spec.ts
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
+msgid "Form step \"{stepLabel}\" must have at least one field"
+msgstr "Το βήμα φόρμας \"{stepLabel}\" πρέπει να έχει τουλάχιστον ένα πεδίο"
+
+#. js-lingui-id: h7AbYc
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
+msgid "Form step \"{stepLabel}\" record fields must have an object, but \"{name}\" has none"
+msgstr "Τα πεδία εγγραφής του βήματος φόρμας \"{stepLabel}\" πρέπει να έχουν ένα αντικείμενο, αλλά το \"{name}\" δεν έχει κανένα"
+
+#. js-lingui-id: 5DQlJv
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
+msgid "Form step \"{stepLabel}\" record fields must use an existing object, but \"{name}\" uses \"{objectName}\""
+msgstr "Τα πεδία εγγραφής του βήματος φόρμας \"{stepLabel}\" πρέπει να χρησιμοποιούν ένα υπάρχον αντικείμενο, αλλά το \"{name}\" χρησιμοποιεί το \"{objectName}\""
 
 #. js-lingui-id: CjVkbV
 #: src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-web-push-notification.util.ts
@@ -7879,6 +7891,11 @@ msgstr "Μη έγκυρο πρόσωπο avatar"
 msgid "Invalid avatar shape"
 msgstr "Μη έγκυρο σχήμα avatar"
 
+#. js-lingui-id: vENBws
+#: src/engine/core-modules/billing/billing.exception.ts
+msgid "Invalid billing product metadata."
+msgstr "Μη έγκυρα μεταδεδομένα προϊόντος χρέωσης."
+
 #. js-lingui-id: mIrUSZ
 #: src/engine/core-modules/imap-smtp-caldav-connection/services/imap-smtp-caldav-connection.service.ts
 msgid "Invalid CALDAV credentials. Please check your username and password."
@@ -8015,11 +8032,6 @@ msgstr "Μη έγκυρο ποσό πίστωσης."
 #: src/engine/metadata-modules/object-metadata/object-metadata.exception.ts
 msgid "Invalid data format."
 msgstr "Μη έγκυρη μορφή δεδομένων."
-
-#. js-lingui-id: 4EtFrA
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid day value. Should be integer greater than 1"
-msgstr "Η τιμή ημέρας δεν είναι έγκυρη. Πρέπει να είναι ακέραιος αριθμός μεγαλύτερος από 1"
 
 #. js-lingui-id: i++4Wk
 #: src/engine/api/rest/input-request-parsers/rest-input-request-parser.exception.ts
@@ -8226,17 +8238,6 @@ msgstr "Μη έγκυρη πηγή front component."
 msgid "Invalid group by parameter."
 msgstr "Μη έγκυρη παράμετρος group by."
 
-#. js-lingui-id: MBpeQ6
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid hour value. Should be integer between 0 and 23"
-msgstr "Η τιμή ώρας δεν είναι έγκυρη. Πρέπει να είναι ακέραιος αριθμός μεταξύ 0 και 23"
-
-#. js-lingui-id: 9xsjn9
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid hour value. Should be integer greater than 1"
-msgstr "Η τιμή ώρας δεν είναι έγκυρη. Πρέπει να είναι ακέραιος αριθμός μεγαλύτερος από 1"
-
 #. js-lingui-id: 6WLJFQ
 #: src/engine/core-modules/sso/sso.exception.ts
 msgid "Invalid identity provider type."
@@ -8319,20 +8320,9 @@ msgstr "Μη έγκυρα δεδομένα εισόδου φακέλου μην�
 msgid "Invalid messaging provider input."
 msgstr "Μη έγκυρα δεδομένα εισόδου παρόχου μηνυμάτων."
 
-#. js-lingui-id: iBBCnf
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid minute value. Should be integer between 0 and 59"
-msgstr "Η τιμή λεπτού δεν είναι έγκυρη. Πρέπει να είναι ακέραιος αριθμός μεταξύ 0 και 59"
-
-#. js-lingui-id: hYcFSd
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid minute value. Should be integer greater than 1"
-msgstr "Η τιμή λεπτού δεν είναι έγκυρη. Πρέπει να είναι ακέραιος αριθμός μεγαλύτερος από 1"
-
 #. js-lingui-id: dxo2BJ
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-relation-flat-field-metadata.util.ts
+#: src/engine/metadata-modules/metadata-side-effect/handlers/field-metadata/services/field-morph-relation-head-on-create-side-effect-handler.service.ts
 msgid "Invalid morph relation field"
 msgstr "Μη έγκυρο πεδίο σχέσης μορφής"
 
@@ -8360,6 +8350,11 @@ msgstr "Μη έγκυρο newFieldDefaultVisibility για το widget πεδί�
 #: src/engine/metadata-modules/object-metadata/object-metadata.exception.ts
 msgid "Invalid object input."
 msgstr "Μη έγκυρα δεδομένα εισόδου αντικειμένου."
+
+#. js-lingui-id: /uGJp3
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-on-delete.util.ts
+msgid "Invalid on delete action"
+msgstr "Μη έγκυρη ενέργεια κατά τη διαγραφή"
 
 #. js-lingui-id: iZZwJc
 #: src/engine/core-modules/record-export/services/record-export.workspace-service.ts
@@ -8524,11 +8519,6 @@ msgstr "Μη έγκυρα δεδομένα κανόνα δικαιωμάτων �
 msgid "Invalid seed project configuration."
 msgstr "Μη έγκυρη διαμόρφωση προτύπου έργου."
 
-#. js-lingui-id: ApP70c
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid setting type provided in cron trigger"
-msgstr "Παρέχεται μη έγκυρος τύπος ρύθμισης στο χρονικό ερέθισμα"
-
 #. js-lingui-id: TwpiII
 #: src/engine/metadata-modules/settings-menu-item/settings-menu-item.exception.ts
 msgid "Invalid settings menu item input."
@@ -8574,11 +8564,6 @@ msgstr "Μη έγκυρη διεύθυνση URL προορισμού. Παρα�
 #: src/engine/metadata-modules/timeline-activity-type/timeline-activity-type.exception.ts
 msgid "Invalid timeline activity type input."
 msgstr "Μη έγκυρη είσοδος τύπου δραστηριότητας χρονολογίου."
-
-#. js-lingui-id: sHcAMD
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid trigger type for enabling workflow trigger"
-msgstr "Το είδος του ερεθίσματος δεν είναι έγκυρο για την ενεργοποίηση της ροής εργασίας"
 
 #. js-lingui-id: spfaiG
 #: src/engine/core-modules/two-factor-authentication/two-factor-authentication.exception.ts
@@ -9492,6 +9477,12 @@ msgstr "Η λογική συνάρτηση με το ίδιο καθολικό �
 msgid "Look at the data I imported and suggest the objects, fields and views I need to run my business. Ask me what I want to track before creating anything."
 msgstr "Εξετάστε τα δεδομένα που εισήγαγα και προτείνετε τα αντικείμενα, τα πεδία και τις προβολές που χρειάζομαι για να διευθύνω την επιχείρησή μου. Ρωτήστε με τι θέλω να παρακολουθώ πριν δημιουργήσετε οτιδήποτε."
 
+#. js-lingui-id: zCtQ8s
+#: src/engine/metadata-modules/timeline-activity-type/constants/standard-timeline-activity-type-definitions.constant.ts
+msgctxt "timelineActivityType.label"
+msgid "made or received a call"
+msgstr "πραγματοποίησε ή έλαβε μια κλήση"
+
 #. js-lingui-id: AgKpIa
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Mailbox connected"
@@ -10257,11 +10248,6 @@ msgstr "Η εκτέλεση της μετεγκατάστασης απέτυχε
 msgid "Min"
 msgstr "Ελάχιστο"
 
-#. js-lingui-id: G6wJK8
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Minute value cannot exceed 60. For intervals greater than 60 minutes, use the \"Hours\" trigger type or a custom cron expression"
-msgstr "Η τιμή για τα λεπτά δεν μπορεί να υπερβαίνει τα 60. Για διαστήματα μεγαλύτερα από 60 λεπτά, χρησιμοποιήστε τον τύπο ενεργοποίησης \"Hours\" ή μια προσαρμοσμένη έκφραση cron."
-
 #. js-lingui-id: lCnasH
 #: src/engine/workspace-cache/exceptions/workspace-cache.exception.ts
 msgid "Missing decorator configuration."
@@ -10575,10 +10561,10 @@ msgstr "Δεν έχει διαμορφωθεί μοντέλο ταξινόμησ
 msgid "No connected account found for id \"{connectedAccountId}\""
 msgstr "Δεν βρέθηκε συνδεδεμένος λογαριασμός για το αναγνωριστικό \"{connectedAccountId}\""
 
-#. js-lingui-id: hQQZse
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "No event name provided in database event trigger"
-msgstr "Δεν παρέχεται όνομα συμβάντος στο ερέθισμα συμβάντος βάσης δεδομένων"
+#. js-lingui-id: clzF4d
+#: src/modules/calendar/calendar-event-creation-manager/services/calendar-event-composer.service.ts
+msgid "No Google, Microsoft or CalDAV account with calendar sync is available to you in this workspace"
+msgstr "Δεν υπάρχει διαθέσιμος σε εσάς λογαριασμός Google, Microsoft ή CalDAV με συγχρονισμό ημερολογίου σε αυτόν τον χώρο εργασίας"
 
 #. js-lingui-id: oRDTVp
 #: src/modules/calendar/calendar-event-creation-manager/services/calendar-event-composer.service.ts
@@ -10589,11 +10575,6 @@ msgstr "Δεν είναι συνδεδεμένος σε αυτόν τον χώρ
 #: src/engine/core-modules/search/exceptions/search.exception.ts
 msgid "No identifier to search by was found."
 msgstr "Δεν βρέθηκε αναγνωριστικό για αναζήτηση."
-
-#. js-lingui-id: 9bu19u
-#: src/modules/workflow/workflow-trigger/utils/assert-form-step-is-valid.util.ts
-msgid "No input provided in form step"
-msgstr "Δεν παρέχεται εισαγωγή στο βήμα φόρμας"
 
 #. js-lingui-id: jNd9S2
 #: src/engine/core-modules/tool/tools/email-tool/exceptions/email-tool.exception.ts
@@ -10618,7 +10599,7 @@ msgid "No outbound domain configured for {handleDomain}. Verify it under Outboun
 msgstr "Δεν έχει διαμορφωθεί εξερχόμενος τομέας για το {handleDomain}. Επαληθεύστε τον στην ενότητα Εξερχόμενοι τομείς για αποστολή από το {0}."
 
 #. js-lingui-id: MWAUHo
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-cron-trigger-schedule-issues.util.ts
 msgid "No pattern provided in CUSTOM cron trigger"
 msgstr "Δεν παρέχεται μοτίβο στο προσαρμοσμένο χρονικό ερέθισμα"
 
@@ -10661,26 +10642,6 @@ msgstr "Δεν βρέθηκε ρόλος για αυτόν τον χρήστη �
 #: src/engine/twenty-orm/exceptions/twenty-orm.exception.ts
 msgid "No role found for user."
 msgstr "Δεν βρέθηκε ρόλος για τον χρήστη."
-
-#. js-lingui-id: pOu4u/
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "No schedule provided in cron trigger"
-msgstr "Δεν παρέχεται πρόγραμμα στο χρονικό ερέθισμα"
-
-#. js-lingui-id: cLUBlS
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "No setting type provided in cron trigger"
-msgstr "Δεν παρέχεται τύπος ρύθμισης στο χρονικό ερέθισμα"
-
-#. js-lingui-id: QwbSxD
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "No steps provided in workflow version"
-msgstr "Δεν παρέχονται βήματα στην έκδοση ροής εργασίας"
-
-#. js-lingui-id: 6dP8sB
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "No trigger type provided"
-msgstr "Δεν παρέχεται τύπος ερεθίσματος"
 
 #. js-lingui-id: /BipSk
 #: src/engine/permissions/utils/permission-graphql-api-exception-handler.util.ts
@@ -13150,6 +13111,11 @@ msgstr "Το όριο του πεδίου εφαρμογής σχέσης πρέ
 msgid "Relation scope sort has an invalid direction"
 msgstr "Η ταξινόμηση του πεδίου εφαρμογής σχέσης έχει μη έγκυρη κατεύθυνση"
 
+#. js-lingui-id: PwYm9H
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-settings-update.util.ts
+msgid "Relation settings must include the relation type"
+msgstr "Οι ρυθμίσεις σχέσης πρέπει να περιλαμβάνουν τον τύπο σχέσης"
+
 #. js-lingui-id: naAbIC
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-relation-flat-field-metadata.util.ts
 msgid "Relation type cannot be changed"
@@ -15589,6 +15555,11 @@ msgstr "Η θέση αναπτυξιακού στιγμιότυπου για α�
 msgid "The domain does not match your email domain."
 msgstr "Ο τομέας δεν ταιριάζει με τον τομέα του email σας."
 
+#. js-lingui-id: NpS448
+#: src/engine/core-modules/application/application-package/utils/assert-tarball-integrity-or-throw.util.ts
+msgid "The downloaded application package does not match its published checksum, so it was not installed."
+msgstr "Το ληφθέν πακέτο εφαρμογής δεν αντιστοιχεί στο δημοσιευμένο άθροισμα ελέγχου του, επομένως δεν εγκαταστάθηκε."
+
 #. js-lingui-id: usKG5/
 #: src/engine/core-modules/tool/tools/email-tool/exceptions/email-tool.exception.ts
 msgid "The email content is invalid."
@@ -16475,6 +16446,11 @@ msgstr "Αυτή η εφαρμογή δεν είναι εγκατεστημέν�
 msgid "This application variable scope is not supported."
 msgstr "Αυτό το εύρος μεταβλητής εφαρμογής δεν υποστηρίζεται."
 
+#. js-lingui-id: HhxejA
+#: src/engine/core-modules/application/application-registration-version/utils/resolve-expected-tarball-integrity-or-throw.util.ts
+msgid "This application version was changed on its registry after it was first seen, so it was not installed."
+msgstr "Αυτή η έκδοση της εφαρμογής άλλαξε στο μητρώο της αφού εντοπίστηκε για πρώτη φορά, επομένως δεν εγκαταστάθηκε."
+
 #. js-lingui-id: akCeIt
 #: src/engine/core-modules/billing/billing.exception.ts
 msgid "This billing arrangement has invalid settings."
@@ -16566,6 +16542,11 @@ msgstr "Αυτή η συνομιλία δεν έχει κάτοχο, επομέ�
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "This chat is not in a channel."
 msgstr "Αυτή η συνομιλία δεν βρίσκεται σε κανάλι."
+
+#. js-lingui-id: BG+jMe
+#: src/engine/core-modules/application/application-registration/application-registration.exception.ts
+msgid "This claim must finish in a browser signed in as the user who started it. Please start it again."
+msgstr "Αυτή η αξίωση πρέπει να ολοκληρωθεί σε πρόγραμμα περιήγησης στο οποίο έχει συνδεθεί ο χρήστης που την ξεκίνησε. Ξεκινήστε την ξανά."
 
 #. js-lingui-id: TjTe43
 #: src/engine/metadata-modules/logic-function/services/logic-function-from-source.service.ts
@@ -19038,10 +19019,15 @@ msgctxt "fieldMetadata.label"
 msgid "Voicemail"
 msgstr "Τηλεφωνητής"
 
-#. js-lingui-id: 4KUXUa
-#: src/modules/workflow/workflow-trigger/utils/assert-wait-for-event-step-is-valid.util.ts
-msgid "Wait for event step must have a valid event"
-msgstr "Το βήμα αναμονής για συμβάν πρέπει να έχει έγκυρο συμβάν"
+#. js-lingui-id: ic7qg5
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-wait-for-event-name-issues.util.ts
+msgid "Wait for event step \"{stepLabel}\" must have a valid event"
+msgstr "Το βήμα αναμονής για συμβάν \"{stepLabel}\" πρέπει να έχει έγκυρο συμβάν"
+
+#. js-lingui-id: elCFpG
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-wait-for-event-name-issues.util.ts
+msgid "Wait for event step \"{stepLabel}\" must use an existing object, but \"{objectName}\" does not exist"
+msgstr "Το βήμα αναμονής για συμβάν \"{stepLabel}\" πρέπει να χρησιμοποιεί ένα υπάρχον αντικείμενο, αλλά το \"{objectName}\" δεν υπάρχει"
 
 #. js-lingui-id: vuzFx0
 #: src/engine/metadata-modules/timeline-activity-type/constants/standard-timeline-activity-type-definitions.constant.ts
@@ -19634,11 +19620,6 @@ msgstr "Η έκδοση ροής εργασίας υπάρχει ήδη"
 #: src/engine/core-modules/workflow/services/core-workflow-version-write.service.ts
 msgid "Workflow version changed, please reload and retry"
 msgstr "Η έκδοση ροής εργασίας άλλαξε, επαναφορτώστε και δοκιμάστε ξανά"
-
-#. js-lingui-id: k4DPlQ
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Workflow version does not contain trigger"
-msgstr "Η έκδοση της ροής εργασίας δεν περιέχει ερέθισμα"
 
 #. js-lingui-id: my+JB0
 #: src/engine/core-modules/workflow/services/core-workflow-version-write.service.ts

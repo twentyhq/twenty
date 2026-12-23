@@ -176,6 +176,81 @@ describe('validateWorkflowVariableReferences', () => {
     expect(getCodes(workflow)).toContain('VARIABLE_PATH_NOT_FOUND');
   });
 
+  it('should suggest the full path when only its beginning is missing', () => {
+    const [issue] = getIssues({
+      trigger: {
+        type: 'DATABASE_EVENT',
+        nextStepIds: ['s1'],
+        settings: {
+          outputSchema: {
+            object: { label: 'Person', fieldIdName: 'properties.after.id' },
+            fields: { 'properties.after.name': OUTPUT_SCHEMA.name },
+            _outputSchemaType: 'RECORD',
+          },
+        },
+      },
+      steps: [
+        {
+          id: 's1',
+          type: 'HTTP_REQUEST',
+          settings: { input: { value: '{{trigger.name}}' } },
+        },
+      ],
+    });
+
+    expect(issue).toMatchObject({
+      code: 'VARIABLE_PATH_NOT_FOUND',
+      suggestions: ['trigger.properties.after.name'],
+    });
+  });
+
+  it.each([
+    ['s1.items.0.name', []],
+    ['s1.items.length', []],
+    ['s1.items.[0]', []],
+    ['s1.items[0].name', ['s1.items.0.name']],
+    ['s1.items.0', ['s1.items.[0]']],
+    ['s1.result.0.name', []],
+    ['s1.result[0].name', ['s1.result.0.name']],
+    ['s1.[First name]', []],
+    ['s1.First name', ['s1.[First name]']],
+  ])('should only accept %s if a run can read it', (variable, suggestions) => {
+    const issues = getIssues({
+      trigger: { type: 'MANUAL', nextStepIds: ['s1'] },
+      steps: [
+        {
+          id: 's1',
+          type: 'CODE',
+          nextStepIds: ['s2'],
+          settings: {
+            outputSchema: {
+              items: { isLeaf: true, type: 'array', label: 'items', value: [] },
+              result: {
+                isLeaf: true,
+                type: 'unknown',
+                label: 'result',
+                value: null,
+              },
+              'First name': {
+                isLeaf: true,
+                type: 'string',
+                label: 'First name',
+                value: '',
+              },
+            },
+          },
+        },
+        {
+          id: 's2',
+          type: 'HTTP_REQUEST',
+          settings: { input: { value: `{{${variable}}}` } },
+        },
+      ],
+    });
+
+    expect(issues.flatMap((issue) => issue.suggestions)).toEqual(suggestions);
+  });
+
   it('should not flag a self-reference as not-upstream', () => {
     const workflow: ValidatableWorkflow = {
       trigger: { type: 'MANUAL', nextStepIds: ['s1'] },

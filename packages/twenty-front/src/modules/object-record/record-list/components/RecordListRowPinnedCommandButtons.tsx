@@ -1,4 +1,5 @@
 import { CommandMenuContext } from '@/command-menu-item/contexts/CommandMenuContext';
+import { recordIndexIsCompactComponentState } from '@/object-record/record-index/states/recordIndexIsCompactComponentState';
 import { RecordListRowPinnedCommandButton } from '@/object-record/record-list/components/RecordListRowPinnedCommandButton';
 import { recordListRowWidthComponentState } from '@/object-record/record-list/states/recordListRowWidthComponentState';
 import { getRecordListRowPinnedCommandMenuItems } from '@/object-record/record-list/utils/getRecordListRowPinnedCommandMenuItems';
@@ -29,6 +30,9 @@ export const RecordListRowPinnedCommandButtons = ({
   const recordListRowWidth = useAtomComponentStateValue(
     recordListRowWidthComponentState,
   );
+  const recordIndexIsCompact = useAtomComponentStateValue(
+    recordIndexIsCompactComponentState,
+  );
 
   const isRowTheOnlyTargetedRecord =
     commandMenuContextApi.selectedRecords.length === 1 &&
@@ -47,6 +51,7 @@ export const RecordListRowPinnedCommandButtons = ({
 
   const isLabelDisplayed = shouldDisplayRecordListRowPinnedCommandLabels({
     rowWidth: recordListRowWidth,
+    isCompact: recordIndexIsCompact,
     pinnedCommandLabels: pinnedCommandMenuItems.map(
       (pinnedCommandMenuItem) =>
         pinnedCommandMenuItem.shortLabel ?? pinnedCommandMenuItem.label,

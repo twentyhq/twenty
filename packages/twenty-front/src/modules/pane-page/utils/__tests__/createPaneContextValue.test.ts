@@ -15,6 +15,7 @@ const createSecondPaneContextValue = ({
 }: { panePageId?: string; search?: string } = {}) => {
   const store = createStore();
   const parentAppNavigator = { push: jest.fn(), replace: jest.fn() };
+  const returnToSplitViewOrigin = jest.fn();
 
   store.set(panePageHistoryState.atom, {
     entries: [
@@ -35,9 +36,10 @@ const createSecondPaneContextValue = ({
     panePosition: 'second',
     panePageId,
     parentAppNavigator,
+    returnToSplitViewOrigin,
   });
 
-  return { pane, parentAppNavigator };
+  return { pane, parentAppNavigator, returnToSplitViewOrigin };
 };
 
 describe('createPaneContextValue', () => {
@@ -54,13 +56,14 @@ describe('createPaneContextValue', () => {
   });
 
   it('skips its pane navigation once another page took its pane', () => {
-    const { pane, parentAppNavigator } = createSecondPaneContextValue({
-      panePageId: 'replaced-record-page-id',
-    });
+    const { pane, parentAppNavigator, returnToSplitViewOrigin } =
+      createSecondPaneContextValue({
+        panePageId: 'replaced-record-page-id',
+      });
 
     pane.closeSecondPane();
 
-    expect(parentAppNavigator.push).not.toHaveBeenCalled();
+    expect(returnToSplitViewOrigin).not.toHaveBeenCalled();
 
     pane.openInSamePane({ to: '/object/company/globex' });
 
@@ -90,5 +93,17 @@ describe('createPaneContextValue', () => {
     pane.openOutsideSplitView('/objects/people');
 
     expect(parentAppNavigator.push).toHaveBeenCalledWith('/objects/people');
+  });
+
+  it('opens its own page in full page', () => {
+    const { pane, parentAppNavigator } = createSecondPaneContextValue({
+      search: '?split.query.viewId=acme-view-id&split.urlFragment=notes',
+    });
+
+    pane.openInFullPage();
+
+    expect(parentAppNavigator.push).toHaveBeenCalledWith(
+      '/object/company/acme?viewId=acme-view-id#notes',
+    );
   });
 });

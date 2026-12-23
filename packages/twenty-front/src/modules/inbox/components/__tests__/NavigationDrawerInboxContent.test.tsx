@@ -96,8 +96,11 @@ jest.mock('@/ai-chat/hooks/useAiChatPageThreadId', () => ({
   useAiChatPageThreadId: () => null,
 }));
 
-jest.mock('@/ai-chat/threads/hooks/useAiChatThreadClick', () => ({
-  useAiChatThreadClick: () => ({ handleThreadClick: jest.fn() }),
+jest.mock('@/inbox/hooks/useInboxThreadClick', () => ({
+  useInboxThreadClick: () => ({
+    handleThreadClick: jest.fn(),
+    handleDirectMessageClick: jest.fn(),
+  }),
 }));
 
 jest.mock(
@@ -107,8 +110,8 @@ jest.mock(
   }),
 );
 
-jest.mock('@/inbox/components/NavigationDrawerInboxTriageSection', () => ({
-  NavigationDrawerInboxTriageSection: () => <nav aria-label="Triage" />,
+jest.mock('@/inbox/components/NavigationDrawerPersonalInboxLink', () => ({
+  NavigationDrawerPersonalInboxLink: () => <button>Inbox</button>,
 }));
 
 jest.mock('@/inbox/components/NavigationDrawerInboxChannelsSection', () => ({
@@ -147,10 +150,10 @@ describe('NavigationDrawerInboxContent', () => {
     mockThreads = [];
   });
 
-  it('shows the triage section', () => {
+  it('shows the personal Inbox link', () => {
     const { getByRole } = renderContent();
 
-    expect(getByRole('navigation', { name: 'Triage' })).toBeInTheDocument();
+    expect(getByRole('button', { name: 'Inbox' })).toBeInTheDocument();
   });
 
   it('shows the first five recent chats', () => {

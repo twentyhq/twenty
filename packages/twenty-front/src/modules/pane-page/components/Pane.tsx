@@ -1,96 +1,55 @@
-import { styled } from '@linaria/react';
-import { useStore } from 'jotai';
+import { type ReactNode } from 'react';
 import { type Path } from 'react-router-dom';
 
 import { WorkspaceRoutes } from '@/app/routing/components/WorkspaceRoutes';
 import { ContextStoreComponentInstanceContext } from '@/context-store/states/contexts/ContextStoreComponentInstanceContext';
+import { OpenInFullPageShortcutEffect } from '@/pane-page/components/OpenInFullPageShortcutEffect';
+import { PaneContainer } from '@/pane-page/components/PaneContainer';
 import { PaneNavigatorProvider } from '@/pane-page/components/PaneNavigatorProvider';
 import { PanePageUnavailable } from '@/pane-page/components/PanePageUnavailable';
-import { SPLIT_VIEW_LIST_PANE_WIDTH_CONSTRAINTS } from '@/pane-page/constants/SplitViewListPaneWidthConstraints';
-import { SPLIT_VIEW_LIST_PANE_WIDTH_CSS_VARIABLE } from '@/pane-page/constants/SplitViewListPaneWidthCssVariable';
+import { SecondPaneHeaderButtons } from '@/pane-page/components/SecondPaneHeaderButtons';
 import { type PanePosition } from '@/pane-page/types/PanePosition';
-import { setFocusedPanePosition } from '@/pane-page/utils/setFocusedPanePosition';
-
-import '@/pane-page/components/pane-transitions.css';
-
-const StyledPane = styled.div`
-  display: flex;
-  flex: 1 1 0;
-  min-height: 0;
-  min-width: 0;
-
-  &[data-has-list-pane-width='true'] {
-    flex: 0 0
-      var(
-        ${SPLIT_VIEW_LIST_PANE_WIDTH_CSS_VARIABLE},
-        ${SPLIT_VIEW_LIST_PANE_WIDTH_CONSTRAINTS.default}px
-      );
-  }
-
-  :root:active-view-transition-type(split-view) &[data-pane-position='first'] {
-    view-transition-class: split-pane first-pane;
-    view-transition-name: first-pane;
-  }
-
-  :root:active-view-transition-type(split-view) &[data-pane-position='second'] {
-    view-transition-class: split-pane second-pane;
-    view-transition-name: second-pane;
-  }
-
-  :root:active-view-transition-type(promote-second-pane)
-    &[data-pane-position='first'] {
-    view-transition-name: second-pane;
-  }
-
-  :root:active-view-transition-type(promote-second-pane)
-    &[data-pane-position='second'] {
-    view-transition-name: incoming-pane;
-  }
-
-  @media print {
-    display: block;
-    min-height: auto;
-    min-width: auto;
-  }
-`;
+import { PageHeaderLeadingActionsContext } from '@/ui/layout/contexts/PageHeaderLeadingActionsContext';
 
 const CONTEXT_STORE_INSTANCE_BY_PANE_POSITION = {
   first: { instanceId: 'first' },
   second: { instanceId: 'second' },
 } satisfies Record<PanePosition, { instanceId: PanePosition }>;
 
+const HEADER_LEADING_ACTIONS_BY_PANE_POSITION = {
+  first: null,
+  second: <SecondPaneHeaderButtons />,
+} satisfies Record<PanePosition, ReactNode>;
+
 type PaneProps = {
   panePosition: PanePosition;
   location: Path;
-  hasListPaneWidth?: boolean;
+  isSplitViewDisplayed: boolean;
 };
 
 export const Pane = ({
   panePosition,
   location,
-  hasListPaneWidth = false,
-}: PaneProps) => {
-  const store = useStore();
-
-  const focusPane = () => setFocusedPanePosition({ store, panePosition });
-
-  return (
-    <ContextStoreComponentInstanceContext.Provider
-      value={CONTEXT_STORE_INSTANCE_BY_PANE_POSITION[panePosition]}
-    >
-      <PaneNavigatorProvider panePosition={panePosition}>
-        <StyledPane
-          data-pane-position={panePosition}
-          data-has-list-pane-width={hasListPaneWidth}
-          onPointerDownCapture={focusPane}
-          onFocusCapture={focusPane}
+  isSplitViewDisplayed,
+}: PaneProps) => (
+  <ContextStoreComponentInstanceContext.Provider
+    value={CONTEXT_STORE_INSTANCE_BY_PANE_POSITION[panePosition]}
+  >
+    <PaneNavigatorProvider panePosition={panePosition}>
+      <PaneContainer
+        panePosition={panePosition}
+        isSplitViewDisplayed={isSplitViewDisplayed}
+      >
+        {panePosition === 'second' && <OpenInFullPageShortcutEffect />}
+        <PageHeaderLeadingActionsContext.Provider
+          value={HEADER_LEADING_ACTIONS_BY_PANE_POSITION[panePosition]}
         >
           <WorkspaceRoutes
             location={location}
             fallback={<PanePageUnavailable />}
           />
-        </StyledPane>
-      </PaneNavigatorProvider>
-    </ContextStoreComponentInstanceContext.Provider>
-  );
-};
+        </PageHeaderLeadingActionsContext.Provider>
+      </PaneContainer>
+    </PaneNavigatorProvider>
+  </ContextStoreComponentInstanceContext.Provider>
+);

@@ -67,6 +67,7 @@
     "Dropdown",
     "EmojiPicker",
     "ErrorState",
+    "FilterChip",
     "FormFieldRow",
     "IconButton",
     "ImageInput",

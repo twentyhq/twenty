@@ -1,10 +1,10 @@
 import { objectMetadataItemsByIdMapSelector } from '@/object-metadata/states/objectMetadataItemsByIdMapSelector';
-import { getOperandLabelShort } from '@/object-record/object-filter-dropdown/utils/getOperandLabel';
 import { DashboardFilterChipDropdown } from '@/page-layout/dashboard-filters/components/DashboardFilterChipDropdown';
-import { DashboardRelationFilterDropdownContent } from '@/page-layout/dashboard-filters/components/DashboardRelationFilterDropdownContent';
-import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/GenericDropdownContentWidth';
+import { DashboardRelationFilterRecordPicker } from '@/page-layout/dashboard-filters/components/DashboardRelationFilterRecordPicker';
+import { type DashboardFilterChipPlacement } from '@/page-layout/dashboard-filters/types/DashboardFilterChipPlacement';
+import { getDashboardFilterValue } from '@/page-layout/dashboard-filters/utils/getDashboardFilterValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
-import { useComputeRelationFilterDisplayValue } from '@/views/hooks/useComputeRelationFilterDisplayValue';
+import { useComputeRelationFilterDisplayValue } from '@/object-record/record-filter/hooks/useComputeRelationFilterDisplayValue';
 import { isNonEmptyString } from '@sniptt/guards';
 import { useLingui } from '@lingui/react/macro';
 import { useMemo } from 'react';
@@ -16,6 +16,7 @@ import {
 import { type PageLayoutFilter } from '~/generated-metadata/graphql';
 
 type DashboardRelationFilterChipProps = {
+  placement: DashboardFilterChipPlacement;
   relationFilter: Pick<
     PageLayoutFilter,
     'id' | 'type' | 'label' | 'icon' | 'targetObjectMetadataId' | 'defaultValue'
@@ -23,6 +24,7 @@ type DashboardRelationFilterChipProps = {
 };
 
 export const DashboardRelationFilterChip = ({
+  placement,
   relationFilter,
 }: DashboardRelationFilterChipProps) => {
   const { t } = useLingui();
@@ -50,31 +52,30 @@ export const DashboardRelationFilterChip = ({
     value: hasValue ? defaultValue.value : '',
   });
 
-  const getLabelValue = () => {
-    if (!hasValue) {
+  const filterValue = getDashboardFilterValue(relationFilter);
+
+  const getValueLabel = () => {
+    if (!hasValue || isEmptinessOperand(defaultValue.operand)) {
       return '';
     }
 
-    const operandLabel = getOperandLabelShort(defaultValue.operand);
-
-    if (isEmptinessOperand(defaultValue.operand)) {
-      return operandLabel;
-    }
-
-    return `${operandLabel} ${isNonEmptyString(displayValue) ? displayValue : t`Unknown record`}`;
+    return isNonEmptyString(displayValue) ? displayValue : t`Unknown record`;
   };
 
   return (
     <DashboardFilterChipDropdown
+      placement={placement}
       filter={relationFilter}
-      labelValue={getLabelValue()}
-      dropdownType="picker"
-      contentWidth={GenericDropdownContentWidth.Large}
+      filterValue={filterValue}
+      valueLabel={getValueLabel()}
     >
-      <DashboardRelationFilterDropdownContent
-        relationFilter={relationFilter}
-        targetObjectMetadataItem={targetObjectMetadataItem}
-      />
+      {isDefined(targetObjectMetadataItem) ? (
+        <DashboardRelationFilterRecordPicker
+          relationFilter={relationFilter}
+          filterValue={filterValue}
+          targetObjectMetadataItem={targetObjectMetadataItem}
+        />
+      ) : undefined}
     </DashboardFilterChipDropdown>
   );
 };

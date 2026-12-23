@@ -26,16 +26,7 @@ const WIDGET_MANIFEST: Required<
   type: WidgetType.FIELDS,
   objectUniversalIdentifier: OBJECT_UID,
   conditionalDisplay: { '===': [{ var: 'device' }, 'DESKTOP'] },
-  conditionalAvailability: {
-    type: 'COMPARISON',
-    operator: 'EQUAL',
-    left: {
-      type: 'FIELD',
-      record: 'currentRecord',
-      fieldUniversalIdentifier: '66666666-6666-4666-8666-666666666666',
-    },
-    right: { type: 'LITERAL', value: 'WON' },
-  },
+  conditionalAvailability: 'device == "MOBILE"',
   position: { layoutMode: PageLayoutTabLayoutMode.VERTICAL_LIST, index: 2 },
   configuration: {
     configurationType: 'FIELDS',

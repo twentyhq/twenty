@@ -674,6 +674,11 @@ msgstr "'n Verwante rekord se verhouding kan nie gebruik word om te filtreer of 
 msgid "A relation filter requires an active target object"
 msgstr "'n Verwantskapfilter vereis 'n aktiewe teikenvoorwerp"
 
+#. js-lingui-id: c3kEFp
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-cross-application-relation-on-delete.util.ts
+msgid "A relation on an object owned by another application cannot cascade on delete"
+msgstr "’n Verwantskap op ’n voorwerp wat deur ’n ander toepassing besit word, kan nie by skrapping kaskadeer nie"
+
 #. js-lingui-id: OrK1uF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope.util.ts
 msgid "A relation scope can only be set on a one-to-many relation field"
@@ -3207,7 +3212,7 @@ msgid "Canceled"
 msgstr "Gekanselleer"
 
 #. js-lingui-id: vxbVwc
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
+#: src/modules/workflow/workflow-trigger/utils/assert-version-status-is-activable-or-throw.util.ts
 msgid "Cannot activate non-draft or non-last-published version"
 msgstr "Kan nie nie-dragstukkie of nie-laaste-gepubliseerde weergawe aktiveer nie"
 
@@ -3715,14 +3720,10 @@ msgid "Choose records or Me"
 msgstr "Kies rekords of Ek"
 
 #. js-lingui-id: 5S0frv
-#: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-app-event-trigger-account-issues.util.ts
+#: src/modules/workflow/workflow-tools/utils/__tests__/build-workflow-validation-report.util.spec.ts
 msgid "Choose the account whose events start the workflow"
 msgstr "Kies die rekening waarvan die gebeurtenisse die werkvloei begin"
-
-#. js-lingui-id: Jofmpw
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Choose the app event that starts the workflow"
-msgstr "Kies die toepassinggebeurtenis wat die werkvloei begin"
 
 #. js-lingui-id: 8+4T+u
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -7060,20 +7061,31 @@ msgstr "Opvolginstruksies"
 msgid "Forbidden updated properties for relation field metadata"
 msgstr "Verbode bygewerkte eienskappe vir relasieveldmetadata"
 
-#. js-lingui-id: kuN9I4
-#: src/modules/workflow/workflow-trigger/utils/assert-form-step-is-valid.util.ts
-msgid "Form action fields must have a defined label and type"
-msgstr "Vormaksie velde moet 'n omskrewe etiket en tipe hê"
+#. js-lingui-id: oCIRvu
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
+msgid "Form step \"{stepLabel}\" fields must have a defined label, but \"{name}\" has none"
+msgstr "Vormstap-velde \"{stepLabel}\" moet 'n gedefinieerde etiket hê, maar \"{name}\" het nie een nie"
 
-#. js-lingui-id: QK3OvQ
-#: src/modules/workflow/workflow-trigger/utils/assert-form-step-is-valid.util.ts
-msgid "Form action fields must have unique names"
-msgstr "Vormaksie velde moet unieke name hê"
+#. js-lingui-id: gAEJmc
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
+msgid "Form step \"{stepLabel}\" fields must have unique names, but several are named \"{name}\""
+msgstr "Vel­de in vormstap \"{stepLabel}\" moet unieke name hê, maar verskeie heet \"{name}\""
 
-#. js-lingui-id: KYP1t5
-#: src/modules/workflow/workflow-trigger/utils/assert-form-step-is-valid.util.ts
-msgid "Form action must have at least one field"
-msgstr "Vormaksie moet ten minste een veld hê"
+#. js-lingui-id: zjibvB
+#: src/modules/workflow/workflow-builder/workflow-validation/exceptions/__tests__/workflow-version-validation.exception.spec.ts
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
+msgid "Form step \"{stepLabel}\" must have at least one field"
+msgstr "Vormstap \"{stepLabel}\" moet ten minste een veld hê"
+
+#. js-lingui-id: h7AbYc
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
+msgid "Form step \"{stepLabel}\" record fields must have an object, but \"{name}\" has none"
+msgstr "Vormstap \"{stepLabel}\" se rekordvelde moet 'n objek hê, maar \"{name}\" het geen objek nie"
+
+#. js-lingui-id: 5DQlJv
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
+msgid "Form step \"{stepLabel}\" record fields must use an existing object, but \"{name}\" uses \"{objectName}\""
+msgstr "Vormstap \"{stepLabel}\" se rekordvelde moet 'n bestaande objek gebruik, maar \"{name}\" gebruik \"{objectName}\""
 
 #. js-lingui-id: CjVkbV
 #: src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-web-push-notification.util.ts
@@ -7879,6 +7891,11 @@ msgstr "Ongeldige avatargesig"
 msgid "Invalid avatar shape"
 msgstr "Ongeldige avatarvorm"
 
+#. js-lingui-id: vENBws
+#: src/engine/core-modules/billing/billing.exception.ts
+msgid "Invalid billing product metadata."
+msgstr "Ongeldige metagegewens vir faktureringsproduk."
+
 #. js-lingui-id: mIrUSZ
 #: src/engine/core-modules/imap-smtp-caldav-connection/services/imap-smtp-caldav-connection.service.ts
 msgid "Invalid CALDAV credentials. Please check your username and password."
@@ -8015,11 +8032,6 @@ msgstr "Ongeldige kredietbedrag."
 #: src/engine/metadata-modules/object-metadata/object-metadata.exception.ts
 msgid "Invalid data format."
 msgstr "Ongeldige dataformaat."
-
-#. js-lingui-id: 4EtFrA
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid day value. Should be integer greater than 1"
-msgstr "Ongeldige dag waarde. Moet 'n heelgetal wees groter as 1"
 
 #. js-lingui-id: i++4Wk
 #: src/engine/api/rest/input-request-parsers/rest-input-request-parser.exception.ts
@@ -8226,17 +8238,6 @@ msgstr "Ongeldige frontkomponentbron."
 msgid "Invalid group by parameter."
 msgstr "Ongeldige 'group by'-parameter."
 
-#. js-lingui-id: MBpeQ6
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid hour value. Should be integer between 0 and 23"
-msgstr "Ongeldige uur waarde. Moet 'n heelgetal wees tussen 0 en 23"
-
-#. js-lingui-id: 9xsjn9
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid hour value. Should be integer greater than 1"
-msgstr "Ongeldige uur waarde. Moet 'n heelgetal wees groter as 1"
-
 #. js-lingui-id: 6WLJFQ
 #: src/engine/core-modules/sso/sso.exception.ts
 msgid "Invalid identity provider type."
@@ -8319,20 +8320,9 @@ msgstr "Ongeldige boodskapvouer-invoer."
 msgid "Invalid messaging provider input."
 msgstr "Ongeldige boodskapverskaffer-invoer."
 
-#. js-lingui-id: iBBCnf
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid minute value. Should be integer between 0 and 59"
-msgstr "Ongeldige minuut waarde. Moet 'n heelgetal wees tussen 0 en 59"
-
-#. js-lingui-id: hYcFSd
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid minute value. Should be integer greater than 1"
-msgstr "Ongeldige minuut waarde. Moet 'n heelgetal wees groter as 1"
-
 #. js-lingui-id: dxo2BJ
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-relation-flat-field-metadata.util.ts
+#: src/engine/metadata-modules/metadata-side-effect/handlers/field-metadata/services/field-morph-relation-head-on-create-side-effect-handler.service.ts
 msgid "Invalid morph relation field"
 msgstr "Ongeldige morfverhoudingsveld"
 
@@ -8360,6 +8350,11 @@ msgstr "Ongeldige newFieldDefaultVisibility vir velde-widget \"{widgetTitle}\". 
 #: src/engine/metadata-modules/object-metadata/object-metadata.exception.ts
 msgid "Invalid object input."
 msgstr "Ongeldige objekinvoer."
+
+#. js-lingui-id: /uGJp3
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-on-delete.util.ts
+msgid "Invalid on delete action"
+msgstr "Ongeldige aksie by skrapping"
 
 #. js-lingui-id: iZZwJc
 #: src/engine/core-modules/record-export/services/record-export.workspace-service.ts
@@ -8524,11 +8519,6 @@ msgstr "Ongeldige ryvlak-toestemmingsreël-gegewens."
 msgid "Invalid seed project configuration."
 msgstr "Ongeldige beginprojek-konfigurasie."
 
-#. js-lingui-id: ApP70c
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid setting type provided in cron trigger"
-msgstr "Ongeldige instelling tipe verskaf in cron sneller"
-
 #. js-lingui-id: TwpiII
 #: src/engine/metadata-modules/settings-menu-item/settings-menu-item.exception.ts
 msgid "Invalid settings menu item input."
@@ -8574,11 +8564,6 @@ msgstr "Ongeldige teiken-URL. Verskaf asseblief 'n geldige HTTP- of HTTPS-URL."
 #: src/engine/metadata-modules/timeline-activity-type/timeline-activity-type.exception.ts
 msgid "Invalid timeline activity type input."
 msgstr "Ongeldige invoer vir tydlynaktiwiteitstipe."
-
-#. js-lingui-id: sHcAMD
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid trigger type for enabling workflow trigger"
-msgstr "Ongeldige sneller tipe vir die moontlikheid om kragvloei in te skakel"
 
 #. js-lingui-id: spfaiG
 #: src/engine/core-modules/two-factor-authentication/two-factor-authentication.exception.ts
@@ -9492,6 +9477,12 @@ msgstr "Logika-funksie met dieselfde universele identifiseerder bestaan reeds"
 msgid "Look at the data I imported and suggest the objects, fields and views I need to run my business. Ask me what I want to track before creating anything."
 msgstr "Kyk na die data wat ek ingevoer het en stel die objekte, velde en aansigte voor wat ek nodig het om my besigheid te bestuur. Vra my wat ek wil naspoor voordat jy enigiets skep."
 
+#. js-lingui-id: zCtQ8s
+#: src/engine/metadata-modules/timeline-activity-type/constants/standard-timeline-activity-type-definitions.constant.ts
+msgctxt "timelineActivityType.label"
+msgid "made or received a call"
+msgstr "het 'n oproep gemaak of ontvang"
+
 #. js-lingui-id: AgKpIa
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Mailbox connected"
@@ -10257,11 +10248,6 @@ msgstr ""
 msgid "Min"
 msgstr "Min"
 
-#. js-lingui-id: G6wJK8
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Minute value cannot exceed 60. For intervals greater than 60 minutes, use the \"Hours\" trigger type or a custom cron expression"
-msgstr "Minuutwaarde mag nie 60 oorskry nie. Vir intervalle groter as 60 minute, gebruik die \"Ure\" snellertipe of 'n pasgemaakte CRON-uitdrukking."
-
 #. js-lingui-id: lCnasH
 #: src/engine/workspace-cache/exceptions/workspace-cache.exception.ts
 msgid "Missing decorator configuration."
@@ -10575,10 +10561,10 @@ msgstr "Geen klassifikasiemodel is gekonfigureer nie."
 msgid "No connected account found for id \"{connectedAccountId}\""
 msgstr "Geen gekoppelde rekening vir ID \"{connectedAccountId}\" gevind nie"
 
-#. js-lingui-id: hQQZse
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "No event name provided in database event trigger"
-msgstr "Geen gebeurtenis naam verskaf in databasis gebeurtenis sneller nie"
+#. js-lingui-id: clzF4d
+#: src/modules/calendar/calendar-event-creation-manager/services/calendar-event-composer.service.ts
+msgid "No Google, Microsoft or CalDAV account with calendar sync is available to you in this workspace"
+msgstr "Geen Google-, Microsoft- of CalDAV-rekening met kalendersinchronisasie is vir jou in hierdie werkruimte beskikbaar"
 
 #. js-lingui-id: oRDTVp
 #: src/modules/calendar/calendar-event-creation-manager/services/calendar-event-composer.service.ts
@@ -10589,11 +10575,6 @@ msgstr "Geen Google-, Microsoft- of CalDAV-rekening met kalendersinkronisering i
 #: src/engine/core-modules/search/exceptions/search.exception.ts
 msgid "No identifier to search by was found."
 msgstr "Geen identifiseerder om mee te soek is gevind nie."
-
-#. js-lingui-id: 9bu19u
-#: src/modules/workflow/workflow-trigger/utils/assert-form-step-is-valid.util.ts
-msgid "No input provided in form step"
-msgstr "Geen inset verskaf in vormstap nie"
 
 #. js-lingui-id: jNd9S2
 #: src/engine/core-modules/tool/tools/email-tool/exceptions/email-tool.exception.ts
@@ -10618,7 +10599,7 @@ msgid "No outbound domain configured for {handleDomain}. Verify it under Outboun
 msgstr "Geen uitgaande domein vir {handleDomain} gekonfigureer nie. Verifieer dit onder Uitgaande Domeine om vanaf {0} te stuur."
 
 #. js-lingui-id: MWAUHo
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-cron-trigger-schedule-issues.util.ts
 msgid "No pattern provided in CUSTOM cron trigger"
 msgstr "Geen patroon verskaf in VERVOLGING cron sneller nie"
 
@@ -10661,26 +10642,6 @@ msgstr "Geen rol vir hierdie gebruiker in die werksruimte gevind nie."
 #: src/engine/twenty-orm/exceptions/twenty-orm.exception.ts
 msgid "No role found for user."
 msgstr "Geen rol vir gebruiker gevind nie."
-
-#. js-lingui-id: pOu4u/
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "No schedule provided in cron trigger"
-msgstr "Geen skedule verskaf in cron sneller nie"
-
-#. js-lingui-id: cLUBlS
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "No setting type provided in cron trigger"
-msgstr "Geen instelling tipe verskaf in cron sneller nie"
-
-#. js-lingui-id: QwbSxD
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "No steps provided in workflow version"
-msgstr "Geen stappe verskaf in werkvloeiontwikke se weergawe nie"
-
-#. js-lingui-id: 6dP8sB
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "No trigger type provided"
-msgstr "Geen sneller tipe verskaf nie"
 
 #. js-lingui-id: /BipSk
 #: src/engine/permissions/utils/permission-graphql-api-exception-handler.util.ts
@@ -13150,6 +13111,11 @@ msgstr "Verhoudingsbesteklimiet moet 'n heelgetal tussen 1 en {QUERY_MAX_RECORDS
 msgid "Relation scope sort has an invalid direction"
 msgstr "Verhoudingsbesteksortering het 'n ongeldige rigting"
 
+#. js-lingui-id: PwYm9H
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-settings-update.util.ts
+msgid "Relation settings must include the relation type"
+msgstr "Verwantskapinstellings moet die verwantskaptipe insluit"
+
 #. js-lingui-id: naAbIC
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-relation-flat-field-metadata.util.ts
 msgid "Relation type cannot be changed"
@@ -15589,6 +15555,11 @@ msgstr "Die ontwikkelings-instansieslot vir hierdie organisasiesleutel is reeds 
 msgid "The domain does not match your email domain."
 msgstr "Die domein stem nie ooreen met jou e-posdomein nie."
 
+#. js-lingui-id: NpS448
+#: src/engine/core-modules/application/application-package/utils/assert-tarball-integrity-or-throw.util.ts
+msgid "The downloaded application package does not match its published checksum, so it was not installed."
+msgstr "Die afgelaaide toepassingspakket stem nie ooreen met sy gepubliseerde kontrolesom nie en is dus nie geïnstalleer nie."
+
 #. js-lingui-id: usKG5/
 #: src/engine/core-modules/tool/tools/email-tool/exceptions/email-tool.exception.ts
 msgid "The email content is invalid."
@@ -16475,6 +16446,11 @@ msgstr "Hierdie toepassing is nie in hierdie werkruimte geïnstalleer nie. Vra �
 msgid "This application variable scope is not supported."
 msgstr "Hierdie toepassingsveranderlike-omvang word nie ondersteun nie."
 
+#. js-lingui-id: HhxejA
+#: src/engine/core-modules/application/application-registration-version/utils/resolve-expected-tarball-integrity-or-throw.util.ts
+msgid "This application version was changed on its registry after it was first seen, so it was not installed."
+msgstr "Hierdie toepassingsweergawe is in sy register verander nadat dit die eerste keer waargeneem is en is dus nie geïnstalleer nie."
+
 #. js-lingui-id: akCeIt
 #: src/engine/core-modules/billing/billing.exception.ts
 msgid "This billing arrangement has invalid settings."
@@ -16566,6 +16542,11 @@ msgstr "Hierdie geselsie het geen eienaar nie en moet dus in ’n kanaal bly."
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "This chat is not in a channel."
 msgstr "Hierdie geselsie is nie in ’n kanaal nie."
+
+#. js-lingui-id: BG+jMe
+#: src/engine/core-modules/application/application-registration/application-registration.exception.ts
+msgid "This claim must finish in a browser signed in as the user who started it. Please start it again."
+msgstr "Hierdie eis moet voltooi word in ’n blaaier waarin aangemeld is as die gebruiker wat dit begin het. Begin dit asseblief weer."
 
 #. js-lingui-id: TjTe43
 #: src/engine/metadata-modules/logic-function/services/logic-function-from-source.service.ts
@@ -19038,10 +19019,15 @@ msgctxt "fieldMetadata.label"
 msgid "Voicemail"
 msgstr "Stempos"
 
-#. js-lingui-id: 4KUXUa
-#: src/modules/workflow/workflow-trigger/utils/assert-wait-for-event-step-is-valid.util.ts
-msgid "Wait for event step must have a valid event"
-msgstr "Wag-vir-gebeurtenis-stap moet ’n geldige gebeurtenis hê"
+#. js-lingui-id: ic7qg5
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-wait-for-event-name-issues.util.ts
+msgid "Wait for event step \"{stepLabel}\" must have a valid event"
+msgstr "Wag vir gebeurtenisstap \"{stepLabel}\" moet 'n geldige gebeurtenis hê"
+
+#. js-lingui-id: elCFpG
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-wait-for-event-name-issues.util.ts
+msgid "Wait for event step \"{stepLabel}\" must use an existing object, but \"{objectName}\" does not exist"
+msgstr "Wag vir gebeurtenis-stap \"{stepLabel}\" moet 'n bestaande objek gebruik, maar \"{objectName}\" bestaan nie"
 
 #. js-lingui-id: vuzFx0
 #: src/engine/metadata-modules/timeline-activity-type/constants/standard-timeline-activity-type-definitions.constant.ts
@@ -19634,11 +19620,6 @@ msgstr "Werkvloeiweergawe bestaan reeds"
 #: src/engine/core-modules/workflow/services/core-workflow-version-write.service.ts
 msgid "Workflow version changed, please reload and retry"
 msgstr "Werkvloeiweergawe het verander, herlaai asseblief en probeer weer"
-
-#. js-lingui-id: k4DPlQ
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Workflow version does not contain trigger"
-msgstr "Werkvloeiontwikke se weergawe bevat nie 'n sneller nie"
 
 #. js-lingui-id: my+JB0
 #: src/engine/core-modules/workflow/services/core-workflow-version-write.service.ts
