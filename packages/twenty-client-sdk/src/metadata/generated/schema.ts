@@ -458,6 +458,16 @@ export interface ApplicationAuthorization {
     __typename: 'ApplicationAuthorization'
 }
 
+export interface ApplicationBillingOperationAmount {
+    creditsPerUnitMicro?: Scalars['Int']
+    label: Scalars['String']
+    operation: Scalars['String']
+    status: ApplicationBillingOperationAmountStatus
+    __typename: 'ApplicationBillingOperationAmount'
+}
+
+export type ApplicationBillingOperationAmountStatus = 'DECLARED' | 'PENDING' | 'RETIRED'
+
 export interface ApplicationBillingPrice {
     amountCents: Scalars['Int']
     billingPeriod: ApplicationBillingPricePeriod
@@ -790,6 +800,7 @@ export interface ApplicationPreferences {
 }
 
 export interface ApplicationRegistration {
+    billingOperationAmounts: ApplicationBillingOperationAmount[]
     billingPrices: ApplicationBillingPrice[]
     createdAt: Scalars['DateTime']
     galleryImagesUrls: Scalars['String'][]
@@ -1019,6 +1030,7 @@ export interface BarChartSeries {
 export interface Billing {
     billingUrl?: Scalars['String']
     isBillingEnabled: Scalars['Boolean']
+    sellablePlanKeys: BillingPlanKey[]
     stripePublishableKey?: Scalars['String']
     trialPeriods: BillingTrialPeriod[]
     __typename: 'Billing'
@@ -1106,7 +1118,7 @@ export interface BillingPlan {
 
 
 /** The different billing plans available */
-export type BillingPlanKey = 'ENTERPRISE' | 'ORGANIZATION_V2' | 'PRO' | 'PRO_V2'
+export type BillingPlanKey = 'ENTERPRISE' | 'ENTERPRISE_V2' | 'ORGANIZATION_V2' | 'ORGANIZATION_V3' | 'PRO' | 'PRO_V2'
 
 export interface BillingPriceLicensed {
     creditAmount?: Scalars['Float']
@@ -1866,7 +1878,7 @@ export interface FieldEdge {
 
 
 /** Type of the field */
-export type FieldMetadataType = 'ACTOR' | 'ADDRESS' | 'ARRAY' | 'BOOLEAN' | 'CURRENCY' | 'DATE' | 'DATE_TIME' | 'EMAILS' | 'FILES' | 'FULL_NAME' | 'ICON' | 'LINKS' | 'MORPH_RELATION' | 'MULTI_SELECT' | 'NUMBER' | 'NUMERIC' | 'PHONES' | 'POSITION' | 'RATING' | 'RAW_JSON' | 'RELATION' | 'RICH_TEXT' | 'SELECT' | 'TEXT' | 'TS_VECTOR' | 'UUID'
+export type FieldMetadataType = 'ACTOR' | 'ADDRESS' | 'ARRAY' | 'BOOLEAN' | 'CURRENCY' | 'DATE' | 'DATE_TIME' | 'EMAILS' | 'FILES' | 'FULL_NAME' | 'LINKS' | 'MORPH_RELATION' | 'MULTI_SELECT' | 'NUMBER' | 'NUMERIC' | 'PHONES' | 'POSITION' | 'RATING' | 'RAW_JSON' | 'RELATION' | 'RICH_TEXT' | 'SELECT' | 'TEXT' | 'TS_VECTOR' | 'UUID'
 
 export interface FieldPermission {
     canReadFieldValue?: Scalars['Boolean']
@@ -5432,6 +5444,17 @@ export interface ApplicationAuthorizationGenqlSelection{
     __scalar?: boolean | number
 }
 
+export interface ApplicationBillingOperationAmountGenqlSelection{
+    creditsPerUnitMicro?: boolean | number
+    label?: boolean | number
+    operation?: boolean | number
+    status?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+export interface ApplicationBillingOperationAmountInput {creditsPerUnitMicro: Scalars['Int'],operation: Scalars['String']}
+
 export interface ApplicationBillingPriceGenqlSelection{
     amountCents?: boolean | number
     billingPeriod?: boolean | number
@@ -5787,6 +5810,7 @@ export interface ApplicationPreferencesGenqlSelection{
 }
 
 export interface ApplicationRegistrationGenqlSelection{
+    billingOperationAmounts?: ApplicationBillingOperationAmountGenqlSelection
     billingPrices?: ApplicationBillingPriceGenqlSelection
     createdAt?: boolean | number
     galleryImagesUrls?: boolean | number
@@ -6024,6 +6048,7 @@ export interface BarChartSeriesGenqlSelection{
 export interface BillingGenqlSelection{
     billingUrl?: boolean | number
     isBillingEnabled?: boolean | number
+    sellablePlanKeys?: boolean | number
     stripePublishableKey?: boolean | number
     trialPeriods?: BillingTrialPeriodGenqlSelection
     __typename?: boolean | number
@@ -9740,7 +9765,7 @@ export interface UpdateAppMessageChannelInput {displayName?: (Scalars['String'] 
 
 export interface UpdateApplicationInput {autoUpgrade?: (Scalars['Boolean'] | null)}
 
-export interface UpdateApplicationRegistrationBillingInput {billingPrices: ApplicationBillingPriceInput[],id: Scalars['String']}
+export interface UpdateApplicationRegistrationBillingInput {billingOperationAmounts?: (ApplicationBillingOperationAmountInput[] | null),billingPrices?: (ApplicationBillingPriceInput[] | null),id: Scalars['String']}
 
 export interface UpdateApplicationRegistrationInput {id: Scalars['String'],update: UpdateApplicationRegistrationPayload}
 
@@ -10954,6 +10979,14 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     export const isApplicationAuthorization = (obj?: { __typename?: any } | null): obj is ApplicationAuthorization => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isApplicationAuthorization"')
       return ApplicationAuthorization_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const ApplicationBillingOperationAmount_possibleTypes: string[] = ['ApplicationBillingOperationAmount']
+    export const isApplicationBillingOperationAmount = (obj?: { __typename?: any } | null): obj is ApplicationBillingOperationAmount => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isApplicationBillingOperationAmount"')
+      return ApplicationBillingOperationAmount_possibleTypes.includes(obj.__typename)
     }
     
 
@@ -14058,6 +14091,12 @@ export const enumAppKeyValueScope = {
    WORKSPACE: 'WORKSPACE' as const
 }
 
+export const enumApplicationBillingOperationAmountStatus = {
+   DECLARED: 'DECLARED' as const,
+   PENDING: 'PENDING' as const,
+   RETIRED: 'RETIRED' as const
+}
+
 export const enumApplicationBillingPriceCurrency = {
    USD: 'USD' as const
 }
@@ -14142,7 +14181,9 @@ export const enumBillingEntitlementKey = {
 
 export const enumBillingPlanKey = {
    ENTERPRISE: 'ENTERPRISE' as const,
+   ENTERPRISE_V2: 'ENTERPRISE_V2' as const,
    ORGANIZATION_V2: 'ORGANIZATION_V2' as const,
+   ORGANIZATION_V3: 'ORGANIZATION_V3' as const,
    PRO: 'PRO' as const,
    PRO_V2: 'PRO_V2' as const
 }
@@ -14404,7 +14445,6 @@ export const enumFieldMetadataType = {
    EMAILS: 'EMAILS' as const,
    FILES: 'FILES' as const,
    FULL_NAME: 'FULL_NAME' as const,
-   ICON: 'ICON' as const,
    LINKS: 'LINKS' as const,
    MORPH_RELATION: 'MORPH_RELATION' as const,
    MULTI_SELECT: 'MULTI_SELECT' as const,

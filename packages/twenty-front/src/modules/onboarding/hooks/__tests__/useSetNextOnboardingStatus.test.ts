@@ -104,6 +104,7 @@ const renderHooks = (
       __typename: 'Billing',
       isBillingEnabled,
       trialPeriods: [],
+      sellablePlanKeys: [],
     });
   });
   act(() => {

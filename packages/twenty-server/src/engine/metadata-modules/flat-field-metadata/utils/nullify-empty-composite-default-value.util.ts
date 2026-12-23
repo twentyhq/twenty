@@ -11,7 +11,6 @@ import { nullifyEmptyAddressDefaultValue } from './nullify-empty-address-default
 import { nullifyEmptyCurrencyDefaultValue } from './nullify-empty-currency-default-value.util';
 import { nullifyEmptyEmailsDefaultValue } from './nullify-empty-emails-default-value.util';
 import { nullifyEmptyFullNameDefaultValue } from './nullify-empty-full-name-default-value.util';
-import { nullifyEmptyIconDefaultValue } from './nullify-empty-icon-default-value.util';
 import { nullifyEmptyLinksDefaultValue } from './nullify-empty-links-default-value.util';
 import { nullifyEmptyPhonesDefaultValue } from './nullify-empty-phones-default-value.util';
 import { nullifyEmptyRichTextDefaultValue } from './nullify-empty-rich-text-default-value.util';
@@ -40,8 +39,6 @@ export const nullifyEmptyCompositeDefaultValue = ({
       return nullifyEmptyCurrencyDefaultValue(defaultValue);
     case FieldMetadataType.RICH_TEXT:
       return nullifyEmptyRichTextDefaultValue(defaultValue);
-    case FieldMetadataType.ICON:
-      return nullifyEmptyIconDefaultValue(defaultValue);
     default:
       assertUnreachable(fieldType);
   }

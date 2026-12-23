@@ -1,17 +1,14 @@
 import { t } from '@lingui/core/macro';
-import { isNonEmptyString } from '@sniptt/guards';
 import { ViewFilterOperand } from 'twenty-shared/types';
+
+import { getTimeZoneAbbreviationSuffix } from '@/object-record/object-filter-dropdown/utils/getTimeZoneAbbreviationSuffix';
 
 export const getOperandLabel = (
   operand: ViewFilterOperand | null | undefined,
   timeZoneAbbreviation?: string | null | undefined,
 ) => {
-  const shouldDisplayTimeZoneAbbreviation =
-    isNonEmptyString(timeZoneAbbreviation);
-
-  const timeZoneAbbreviationSuffix = shouldDisplayTimeZoneAbbreviation
-    ? ` (${timeZoneAbbreviation})`
-    : '';
+  const timeZoneAbbreviationSuffix =
+    getTimeZoneAbbreviationSuffix(timeZoneAbbreviation);
 
   switch (operand) {
     case ViewFilterOperand.CONTAINS:
@@ -55,12 +52,8 @@ export const getOperandLabelShort = (
   operand: ViewFilterOperand | null | undefined,
   timeZoneAbbreviation?: string | null | undefined,
 ) => {
-  const shouldDisplayTimeZoneAbbreviation =
-    isNonEmptyString(timeZoneAbbreviation);
-
-  const timeZoneAbbreviationSuffix = shouldDisplayTimeZoneAbbreviation
-    ? ` (${timeZoneAbbreviation})`
-    : '';
+  const timeZoneAbbreviationSuffix =
+    getTimeZoneAbbreviationSuffix(timeZoneAbbreviation);
 
   switch (operand) {
     case ViewFilterOperand.IS:

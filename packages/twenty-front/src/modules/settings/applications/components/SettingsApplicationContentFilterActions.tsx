@@ -35,7 +35,6 @@ export const SettingsApplicationContentFilterActions = ({
       {activeFilters.map(({ key, selectedOption }) => (
         <SortOrFilterChip
           key={key}
-          type="filter"
           labelKey={t(APPLICATION_CONTENT_FILTER_LABELS[key])}
           labelValue={`: ${selectedOption.label}`}
           Icon={getIcon(selectedOption.icon)}

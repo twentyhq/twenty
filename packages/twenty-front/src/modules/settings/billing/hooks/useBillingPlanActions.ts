@@ -7,10 +7,7 @@ import { usePlanByPlanKey } from '@/settings/billing/hooks/usePlanByPlanKey';
 import { type BillingSubscriptionChange } from '@/settings/billing/types/BillingSubscriptionChange';
 import { type SettingsBillingComparedPlan } from '@/settings/billing/types/SettingsBillingComparedPlan';
 import { type SettingsBillingPlanAction } from '@/settings/billing/types/SettingsBillingPlanAction';
-import {
-  type SettingsBillingComparedPlanKeys,
-  type SettingsBillingPlanInterval,
-} from '@/settings/billing/types/SettingsBillingPlanComparison';
+import { type SettingsBillingPlanInterval } from '@/settings/billing/types/SettingsBillingPlanComparison';
 import { getBillingPlanCell } from '@/settings/billing/utils/getBillingPlanCell';
 import { isBillingSubscriptionChangeUpgrade } from '@/settings/billing/utils/isBillingSubscriptionChangeUpgrade';
 import { isSubscriptionPaymentOverdue } from '@/settings/billing/utils/isSubscriptionPaymentOverdue';
@@ -40,7 +37,7 @@ import {
 
 type UseBillingPlanActionsParams = {
   billingInterval: SettingsBillingPlanInterval;
-  comparedPlanKeys: SettingsBillingComparedPlanKeys;
+  comparedPlanKeys: BillingPlanKey[];
   currentPlanKey: BillingPlanKey;
   isApplyingBillingSubscriptionChange: boolean;
   onBillingSubscriptionChangeRequested: (

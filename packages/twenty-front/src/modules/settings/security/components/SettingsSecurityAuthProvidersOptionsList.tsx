@@ -131,7 +131,7 @@ export const SettingsSecurityAuthProvidersOptionsList = () => {
         ...currentWorkspace,
         isPublicInviteLinkEnabled: value,
       });
-    } catch (err: any) {
+    } catch (err) {
       enqueueToast(getToastOptionsFromError({ error: err }));
     }
   };

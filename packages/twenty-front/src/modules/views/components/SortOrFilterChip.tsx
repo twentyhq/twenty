@@ -1,5 +1,4 @@
 import { styled } from '@linaria/react';
-import { type ReactNode } from 'react';
 import { type IconComponent, IconX } from 'twenty-ui/icon';
 import { useTheme, themeCssVariables } from 'twenty-ui/theme';
 import { isDefined } from 'twenty-shared/utils';
@@ -15,7 +14,7 @@ const StyledChip = styled.div<{
         return themeCssVariables.background.danger;
       case 'default':
       default:
-        return themeCssVariables.accent.quaternary;
+        return themeCssVariables.background.transparent.lighter;
     }
   }};
   border: 1px solid
@@ -25,7 +24,7 @@ const StyledChip = styled.div<{
           return themeCssVariables.border.color.danger;
         case 'default':
         default:
-          return themeCssVariables.accent.tertiary;
+          return themeCssVariables.border.color.medium;
       }
     }};
   border-radius: ${themeCssVariables.border.radius.smRound};
@@ -36,12 +35,11 @@ const StyledChip = styled.div<{
         return themeCssVariables.color.red;
       case 'default':
       default:
-        return themeCssVariables.accent.accent9;
+        return themeCssVariables.font.color.primary;
     }
   }};
   column-gap: ${themeCssVariables.spacing[1]};
   corner-shape: round;
-  cursor: ${({ onClick }) => (isDefined(onClick) ? 'pointer' : 'inherit')};
   display: flex;
   flex-direction: row;
   flex-shrink: 0;
@@ -63,12 +61,13 @@ const StyledIcon = styled.div`
   display: flex;
 `;
 
-const StyledDelete = styled.button`
+const StyledDelete = styled.button<{ variant: SortOrFilterChipVariant }>`
   align-items: center;
   background: none;
   border: none;
   box-sizing: border-box;
-  color: inherit;
+  color: ${({ variant }) =>
+    variant === 'danger' ? 'inherit' : themeCssVariables.font.color.tertiary};
   corner-shape: round;
   cursor: pointer;
   display: flex;
@@ -89,50 +88,28 @@ const StyledFilterValue = styled.span`
   font-weight: ${themeCssVariables.font.weight.regular};
 `;
 
-const StyledSortValue = styled.span`
-  font-weight: ${themeCssVariables.font.weight.medium};
-`;
-
-const StyledSubFieldSeparator = styled.span`
-  font-weight: ${themeCssVariables.font.weight.regular};
-  opacity: 0.6;
-  padding: 0 ${themeCssVariables.spacing[1]};
-`;
-
-const StyledSubFieldValue = styled.span`
-  font-weight: ${themeCssVariables.font.weight.regular};
-`;
-
 const StyledKeyLabelContainer = styled.div`
   display: flex;
 `;
 
 export type SortOrFilterChipVariant = 'default' | 'danger';
 
-export type SortOrFilterChipType = 'sort' | 'filter';
-
 type SortOrFilterChipProps = {
   labelKey?: string;
   labelValue: string;
-  labelSubField?: ReactNode;
   variant?: SortOrFilterChipVariant;
   Icon?: IconComponent;
   onRemove?: () => void;
-  onClick?: () => void;
   testId?: string;
-  type: SortOrFilterChipType;
 };
 
 export const SortOrFilterChip = ({
   labelKey,
   labelValue,
-  labelSubField,
   variant = 'default',
   Icon,
   onRemove,
   testId,
-  onClick,
-  type,
 }: SortOrFilterChipProps) => {
   const theme = useTheme();
 
@@ -142,11 +119,7 @@ export const SortOrFilterChip = ({
   };
 
   return (
-    <StyledChip
-      onClick={onClick}
-      variant={variant}
-      hasRemoveButton={isDefined(onRemove)}
-    >
+    <StyledChip variant={variant} hasRemoveButton={isDefined(onRemove)}>
       {Icon && (
         <StyledIcon>
           <Icon size={theme.icon.size.sm} />
@@ -154,20 +127,11 @@ export const SortOrFilterChip = ({
       )}
       <StyledKeyLabelContainer>
         {labelKey && <StyledLabelKey>{labelKey}</StyledLabelKey>}
-        {type === 'sort' ? (
-          <StyledSortValue>{labelValue}</StyledSortValue>
-        ) : (
-          <StyledFilterValue>{labelValue}</StyledFilterValue>
-        )}
-        {isDefined(labelSubField) && (
-          <>
-            <StyledSubFieldSeparator>·</StyledSubFieldSeparator>
-            <StyledSubFieldValue>{labelSubField}</StyledSubFieldValue>
-          </>
-        )}
+        <StyledFilterValue>{labelValue}</StyledFilterValue>
       </StyledKeyLabelContainer>
       {isDefined(onRemove) && (
         <StyledDelete
+          variant={variant}
           onClick={handleDeleteClick}
           data-testid={'remove-icon-' + testId}
         >

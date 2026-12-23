@@ -150,7 +150,7 @@ const WORKSPACE_CREATION_ACCESS_POLICY: AccessPolicy = {
 const NEW_WORKSPACE_SIGN_UP_ACCESS_POLICY: AccessPolicy = {
   authPrincipals: {
     userSession: {
-      standard: true,
+      standard: false,
       impersonated: false,
       playground: false,
       workspaceAgnostic: true,

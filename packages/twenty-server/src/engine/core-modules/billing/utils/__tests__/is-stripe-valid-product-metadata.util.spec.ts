@@ -31,6 +31,18 @@ describe('isStripeValidProductMetadata', () => {
     expect(isStripeValidProductMetadata(metadata)).toBe(true);
   });
 
+  it.each(['ORGANIZATION_V3', 'ENTERPRISE_V2'])(
+    'should return true for a base product of the %s plan',
+    (planKey) => {
+      const metadata: Stripe.Metadata = {
+        planKey,
+        productKey: BillingProductKey.BASE_PRODUCT,
+      };
+
+      expect(isStripeValidProductMetadata(metadata)).toBe(true);
+    },
+  );
+
   it('should return true for an application product without a plan key', () => {
     const metadata: Stripe.Metadata = {
       productKey: BillingProductKey.APPLICATION,

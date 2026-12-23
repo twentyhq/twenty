@@ -1,11 +1,12 @@
 import { ListItemButton } from 'twenty-ui/components/navigation';
 import { SelectOptionIcon } from '@/ui/input/components/SelectOptionIcon';
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
+import { useCloseDropdown } from '@/ui/layout/dropdown/hooks/useCloseDropdown';
 import { SelectableListItem } from '@/ui/layout/selectable-list/components/SelectableListItem';
 import { useSelectableList } from '@/ui/layout/selectable-list/hooks/useSelectableList';
 import { isSelectedItemIdComponentFamilyState } from '@/ui/layout/selectable-list/states/isSelectedItemIdComponentFamilyState';
 import { useAtomComponentFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentFamilyStateValue';
-import { useInitializeFilterOnFieldMetadataItemFromViewBarFilterDropdown } from '@/views/hooks/useInitializeFilterOnFieldMetadataItemFromViewBarFilterDropdown';
+import { useStartRecordFilterInViewBar } from '@/views/hooks/useStartRecordFilterInViewBar';
 import { useIcons } from 'twenty-ui/icon/provider';
 
 export type ViewBarFilterDropdownFieldSelectMenuItemProps = {
@@ -22,8 +23,8 @@ export const ViewBarFilterDropdownFieldSelectMenuItem = ({
     fieldMetadataItemToSelect.id,
   );
 
-  const { initializeFilterOnFieldMetadataItemFromViewBarFilterDropdown } =
-    useInitializeFilterOnFieldMetadataItemFromViewBarFilterDropdown();
+  const { closeDropdown } = useCloseDropdown();
+  const { startRecordFilterInViewBar } = useStartRecordFilterInViewBar();
 
   const { getIcon } = useIcons();
 
@@ -31,10 +32,10 @@ export const ViewBarFilterDropdownFieldSelectMenuItem = ({
 
   const handleClick = () => {
     resetSelectedItem();
-
-    initializeFilterOnFieldMetadataItemFromViewBarFilterDropdown(
-      fieldMetadataItemToSelect,
-    );
+    closeDropdown();
+    startRecordFilterInViewBar({
+      fieldMetadataItem: fieldMetadataItemToSelect,
+    });
   };
 
   return (

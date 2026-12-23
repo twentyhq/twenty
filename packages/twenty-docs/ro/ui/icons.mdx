@@ -9,6 +9,7 @@ import IconReference from '/snippets/ui/generated/icon/icon.mdx';
 import IconsProviderReference from '/snippets/ui/generated/icon/icons-provider.mdx';
 import IllustrationIconWrapperReference from '/snippets/ui/generated/icon/illustration-icon-wrapper.mdx';
 import ThinkingOrbitLoaderIconReference from '/snippets/ui/generated/icon/thinking-orbit-loader-icon.mdx';
+import ExpansionChevronReference from '/snippets/ui/generated/icon/expansion-chevron.mdx';
 import IconCatalog from '/snippets/ui/generated/icon/catalog.mdx';
 
 ## Prezentare generală {#overview}
@@ -80,6 +81,32 @@ export const CalendarIllustration = () => (
 `ThinkingOrbitLoaderIcon` se animează continuu cât timp este montată. Este decorativă și întotdeauna ascunsă de tehnologia de asistență. Afișează separat textul de încărcare și montează sau elimină pictograma în funcție de starea aplicației.
 
 <ThinkingOrbitLoaderIconReference />
+
+## Extinde chevronul {#expand-chevron}
+
+`ExpansionChevron` este chevronul pentru orice element care se deschide și se închide, cum ar fi un antet de secțiune, un dosar sau un buton de extindere. Transmite starea deschisă ca `isExpanded`, iar acesta se rotește cu o temporizare partajată, care se dezactivează pentru mișcare redusă. Folosește `variant="disclosure"` pentru arbori și secțiuni care indică spre capătul inline când sunt închise și valoarea implicită `toggle` pentru panouri care indică în jos când sunt închise. Este decorativ, așa că păstrează `aria-expanded` și numele accesibil pe controlul adiacent.
+
+```tsx
+import { useState } from 'react';
+import { LightIconButton } from 'twenty-ui/components/input';
+import { ExpansionChevron } from 'twenty-ui/icon';
+
+export const FolderToggle = () => {
+  const [isOpen, setIsOpen] = useState(false);
+
+  return (
+    <LightIconButton
+      aria-label="Expand folder"
+      aria-expanded={isOpen}
+      onClick={() => setIsOpen(!isOpen)}
+    >
+      <ExpansionChevron isExpanded={isOpen} variant="disclosure" />
+    </LightIconButton>
+  );
+};
+```
+
+<ExpansionChevronReference />
 
 ## Catalog de pictograme denumite {#named-icon-catalog}
 

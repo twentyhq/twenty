@@ -587,6 +587,24 @@ type ApplicationAuthorization {
   workspaceId: UUID!
 }
 
+type ApplicationBillingOperationAmount {
+  creditsPerUnitMicro: Int
+  label: String!
+  operation: String!
+  status: ApplicationBillingOperationAmountStatus!
+}
+
+input ApplicationBillingOperationAmountInput {
+  creditsPerUnitMicro: Int!
+  operation: String!
+}
+
+enum ApplicationBillingOperationAmountStatus {
+  DECLARED
+  PENDING
+  RETIRED
+}
+
 type ApplicationBillingPrice {
   amountCents: Int!
   billingPeriod: ApplicationBillingPricePeriod!
@@ -923,6 +941,7 @@ type ApplicationPreferences {
 }
 
 type ApplicationRegistration {
+  billingOperationAmounts: [ApplicationBillingOperationAmount!]!
   billingPrices: [ApplicationBillingPrice!]!
   createdAt: DateTime!
   galleryImagesUrls: [String!]!
@@ -1164,6 +1183,7 @@ scalar BigInt
 type Billing {
   billingUrl: String
   isBillingEnabled: Boolean!
+  sellablePlanKeys: [BillingPlanKey!]!
   stripePublishableKey: String
   trialPeriods: [BillingTrialPeriod!]!
 }
@@ -1262,7 +1282,9 @@ type BillingPlan {
 """The different billing plans available"""
 enum BillingPlanKey {
   ENTERPRISE
+  ENTERPRISE_V2
   ORGANIZATION_V2
+  ORGANIZATION_V3
   PRO
   PRO_V2
 }
@@ -2811,7 +2833,6 @@ enum FieldMetadataType {
   EMAILS
   FILES
   FULL_NAME
-  ICON
   LINKS
   MORPH_RELATION
   MULTI_SELECT
@@ -5881,7 +5902,8 @@ input UpdateApplicationInput {
 }
 
 input UpdateApplicationRegistrationBillingInput {
-  billingPrices: [ApplicationBillingPriceInput!]!
+  billingOperationAmounts: [ApplicationBillingOperationAmountInput!]
+  billingPrices: [ApplicationBillingPriceInput!]
   id: String!
 }
 
