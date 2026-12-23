@@ -136,6 +136,14 @@
       },
       "require": "./dist/front-component-build/index.cjs"
     },
+    "./glyph": {
+      "types": "./dist/glyph/index.d.ts",
+      "import": {
+        "development": "./dist/dev/glyph/index.mjs",
+        "default": "./dist/glyph/index.mjs"
+      },
+      "require": "./dist/glyph/index.cjs"
+    },
     "./i18n": {
       "types": "./dist/i18n/index.d.ts",
       "import": {
@@ -251,6 +259,7 @@
     "database-events",
     "expression",
     "front-component-build",
+    "glyph",
     "i18n",
     "logic-function",
     "markdown",
@@ -290,6 +299,9 @@
       ],
       "front-component-build": [
         "dist/front-component-build/index.d.ts"
+      ],
+      "glyph": [
+        "dist/glyph/index.d.ts"
       ],
       "i18n": [
         "dist/i18n/index.d.ts"
