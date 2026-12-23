@@ -99,7 +99,10 @@ To hide a field in a Fields widget, select the widget in customization mode, ope
 
 ## Conditional display
 
-A visibility rule shows a tab, a widget, or a field only when its conditions match. For example, show a **Proposal** tab only while an opportunity is in the Proposal stage, or a **Discount** field only to the Sales Manager role.
+A visibility rule shows a tab, a widget, or a field only when its conditions match. Conditions can use:
+
+- **The values of the record's fields**, so the page changes with the record. For example, show a **Proposal** tab only while an opportunity is in the Proposal stage.
+- **Who is viewing it**, such as a **Discount** field shown only to the Sales Manager role, or the device they use.
 
 ### Set a visibility rule
 
@@ -145,6 +148,20 @@ Record conditions use the fields of the record being viewed. Other field types, 
 | Ask for a loss reason only on lost deals | Field | Stage **Is** Lost |
 | Show coaching notes only to the record owner | Widget | Owner **Is** Me |
 | Hide a wide table on phones and in the side panel | Widget | Device **Is** Desktop |
+
+### Example: adapt the page to the opportunity stage
+
+Show the information your team needs at each stage, and hide the rest:
+
+| Element | Condition | When it shows |
+|---------|-----------|---------------|
+| **Qualification** Fields widget, with the fields to fill in early on | Stage **Is any of** New, Screening | At the start of the deal |
+| **Proposal** tab, with the quote and its files | Stage **Is any of** Proposal, Customer | From the proposal onwards |
+| **Contract start date** field | Stage **Is** Customer | Once the deal is won |
+
+When someone moves the opportunity from Screening to Proposal, the Qualification fields disappear and the Proposal tab appears.
+
+To swap a whole set of fields, set the rule on a Fields widget rather than on each field. Add one Fields widget per set, each with its own rule.
 
 ### Good to know
 
