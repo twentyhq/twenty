@@ -1,4 +1,5 @@
 import gql from 'graphql-tag';
+import { callMcpTool } from 'test/integration/graphql/suites/application-role-intersection/utils/call-mcp-tool.util';
 import { createOneOperationFactory } from 'test/integration/graphql/utils/create-one-operation-factory.util';
 import { findManyOperationFactory } from 'test/integration/graphql/utils/find-many-operation-factory.util';
 import { makeGraphqlApiRequest } from 'test/integration/graphql/utils/make-graphql-api-request.util';
@@ -214,6 +215,57 @@ describe('Avatar field', () => {
       backgroundColor: 'turquoise',
       files: null,
     });
+  });
+
+  it('should take an image uploaded for an AI tool', async () => {
+    const created = await createRecord({ backgroundColor: 'blue' });
+    const recordId: string = created.body.data.createAvatarTestObject.id;
+    const uploadedFile = await uploadFileWithDirectUpload({
+      filename: 'picture.png',
+      content: ONE_BY_ONE_TRANSPARENT_PNG,
+      fileFolder: 'AgentChat',
+    });
+
+    const toolResult = await callMcpTool({
+      toolName: 'update_record',
+      toolArguments: {
+        objectName: OBJECT_NAME_SINGULAR,
+        id: recordId,
+        data: {
+          picture: {
+            files: [{ fileId: uploadedFile.id, label: 'picture.png' }],
+          },
+        },
+      },
+      token: APPLE_JANE_ADMIN_ACCESS_TOKEN,
+    });
+
+    expect(toolResult.isError).toBe(false);
+
+    const response = await makeGraphqlApiRequest(
+      findManyOperationFactory({
+        objectMetadataSingularName: OBJECT_NAME_SINGULAR,
+        objectMetadataPluralName: OBJECT_NAME_PLURAL,
+        gqlFields: RECORD_GQL_FIELDS,
+        filter: { id: { eq: recordId } },
+      }),
+    );
+
+    expect(response.body.errors).toBeUndefined();
+
+    const { picture } = response.body.data.avatarTestObjects.edges[0].node;
+
+    expect(picture).toMatchObject({
+      backgroundColor: 'blue',
+      files: [
+        {
+          label: 'picture.png',
+          extension: '.png',
+          url: expect.stringContaining('/file/files-field/'),
+        },
+      ],
+    });
+    expect(picture.files[0].fileId).not.toBe(uploadedFile.id);
   });
 
   it('should match the empty filter once it holds no icon, emoji or image', async () => {
