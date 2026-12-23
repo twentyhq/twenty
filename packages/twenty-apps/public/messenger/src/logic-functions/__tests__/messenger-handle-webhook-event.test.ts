@@ -282,6 +282,23 @@ describe('messengerHandleWebhookEventHandler', () => {
     });
   });
 
+  it.each([
+    buildMessageEvent({ sender_id: 'me', is_sender: true, text: '' }),
+    buildMessageEvent({
+      sender_id: 'me',
+      is_sender: true,
+      text: undefined,
+      attachments: [],
+    }),
+  ])('skips a message with no text and no attachment', async (event) => {
+    await expect(messengerHandleWebhookEventHandler(event)).resolves.toEqual({
+      handled: false,
+      reason: 'Message carries no content',
+    });
+
+    expect(mocks.ingestMessages).not.toHaveBeenCalled();
+  });
+
   it('soft-deletes a deleted message', async () => {
     mocks.query.mockResolvedValue({
       messageChannelMessageAssociations: {

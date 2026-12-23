@@ -3,6 +3,7 @@ import { isDefined } from 'twenty-sdk/utils';
 
 import { type MessengerIngestResult } from 'src/logic-functions/types/messenger-ingest-result.type';
 import { type MessengerIngestedMessage } from 'src/logic-functions/types/messenger-ingested-message.type';
+import { hasMessengerMessageContent } from 'src/logic-functions/utils/has-messenger-message-content.util';
 import { ingestMessengerChatMessages } from 'src/logic-functions/utils/ingest-messenger-chat-messages.util';
 import { isMessengerChatSelected } from 'src/logic-functions/utils/is-messenger-chat-selected.util';
 import { isMessengerGroupChat } from 'src/logic-functions/utils/is-messenger-group-chat.util';
@@ -61,9 +62,7 @@ export const ingestMessengerMessages = async ({
   });
 
   if (mappedMessages.length === 0) {
-    const hasContent = messages.some(
-      (message) => !message.is_event && !message.is_deleted,
-    );
+    const hasContent = messages.some(hasMessengerMessageContent);
 
     return {
       ...emptyResult,

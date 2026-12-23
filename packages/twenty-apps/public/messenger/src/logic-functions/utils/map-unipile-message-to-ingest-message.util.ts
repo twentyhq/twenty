@@ -6,6 +6,7 @@ import {
 
 import { type MessengerCounterpart } from 'src/logic-functions/types/messenger-counterpart.type';
 import { buildMessengerParticipant } from 'src/logic-functions/utils/build-messenger-participant.util';
+import { hasMessengerMessageContent } from 'src/logic-functions/utils/has-messenger-message-content.util';
 import { toMessengerCounterparts } from 'src/logic-functions/utils/to-messenger-counterparts.util';
 import { type UnipileMessage } from 'src/unipile/types/unipile-message.type';
 
@@ -57,7 +58,7 @@ export const mapUnipileMessageToIngestMessage = ({
   channelHandle: string;
   counterparts: MessengerCounterpart[];
 }): IngestMessage | null => {
-  if (message.is_event || message.is_deleted) {
+  if (!hasMessengerMessageContent(message)) {
     return null;
   }
 

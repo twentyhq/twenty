@@ -124,7 +124,12 @@ describe('mapUnipileMessageToIngestMessage', () => {
   it('keeps attachment-only messages with an empty text', () => {
     expect(
       mapUnipileMessageToIngestMessage({
-        message: buildMessage({ text: undefined }),
+        message: buildMessage({
+          text: undefined,
+          attachments: [
+            { id: 'attachment-1', type: 'img', mimetype: 'image/png' },
+          ],
+        }),
         channelHandle: CHANNEL_HANDLE,
         counterparts: [],
       })?.text,
