@@ -370,6 +370,13 @@ export class DevSeederWorkflowPendingInputWorkspaceService {
         ...INITIATORS[initiator],
         context: {},
       },
+      identity: {
+        authority: {
+          type: 'workspaceMember',
+          workspaceMemberId: INITIATORS[initiator].workspaceMemberId,
+        },
+        limits: [],
+      },
       status: WorkflowRunStatus.ENQUEUED,
       triggerPayload: {},
       workspaceId,

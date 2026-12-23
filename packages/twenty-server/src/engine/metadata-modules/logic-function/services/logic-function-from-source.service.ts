@@ -6,6 +6,7 @@ import { isDefined, isPlainObject } from 'twenty-shared/utils';
 import { type InputSchema } from 'twenty-shared/workflow';
 import { v7 } from 'uuid';
 
+import { type AccessLimit } from 'src/engine/core-modules/auth/types/access-limit.schema';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { LogicFunctionFilesInputService } from 'src/engine/core-modules/logic-function/logic-function-files-input/services/logic-function-files-input.service';
@@ -403,12 +404,14 @@ export class LogicFunctionFromSourceService {
     workspaceId,
     userId,
     userWorkspaceId,
+    limits,
   }: {
     id: string;
     payload: object;
     workspaceId: string;
     userId?: string;
     userWorkspaceId?: string;
+    limits: AccessLimit[];
   }): Promise<LogicFunctionExecutionResultDTO> {
     const { flatLogicFunction } =
       await this.helperService.findLogicFunctionRunnableOnDemandOrThrow({
@@ -432,6 +435,7 @@ export class LogicFunctionFromSourceService {
       payload: resolvedPayload,
       userId,
       userWorkspaceId,
+      limits,
     });
 
     return fromLogicFunctionExecuteResultToDTO(result);

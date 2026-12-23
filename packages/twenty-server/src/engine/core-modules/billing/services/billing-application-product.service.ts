@@ -116,7 +116,7 @@ export class BillingApplicationProductService {
         }
 
         const quantity = computeApplicationPriceQuantity({
-          per: declaredPrice.price.per,
+          price: declaredPrice.price,
           workspaceMemberCount,
           connectedAccountCount:
             (connectedAccountCountByApplicationId.get(

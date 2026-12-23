@@ -26,5 +26,7 @@ export const fromViewSortManifestToUniversalFlatViewSort = ({
     createdAt: now,
     updatedAt: now,
     deletedAt: null,
+    isActive: true,
+    universalOverrides: null,
   };
 };

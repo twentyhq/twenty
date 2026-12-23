@@ -22,7 +22,7 @@ export class UpsertRecordService {
   ) {}
 
   async execute(params: UpsertRecordParams): Promise<ToolOutput> {
-    const { objectName, objectRecord, authContext } = params;
+    const { objectName, objectRecord, authContext, createdBy } = params;
 
     try {
       const { queryRunnerContext, selectedFields, flatObjectMetadata } =
@@ -42,12 +42,15 @@ export class UpsertRecordService {
         );
       }
 
-      const cleanedRecord = removeUndefinedFromRecord(objectRecord);
+      const dataWithActor = {
+        ...removeUndefinedFromRecord(objectRecord),
+        createdBy,
+      };
 
       const { results: upsertedRecord } =
         await this.commonCreateOneRunner.execute(
           {
-            data: cleanedRecord,
+            data: dataWithActor,
             selectedFields,
             upsert: true,
           },

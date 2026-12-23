@@ -2,6 +2,7 @@ import { type ApplicationService } from 'src/engine/core-modules/application/app
 import { loginAsTwentyCli } from 'test/integration/metadata/suites/application/utils/login-as-twenty-cli.util';
 import { findOneApplication } from 'test/integration/metadata/suites/application/utils/find-one-application.util';
 import { uninstallApplication } from 'test/integration/metadata/suites/application/utils/uninstall-application.util';
+import { generateApplicationAccessToken } from 'test/integration/utils/generate-application-access-token.util';
 import { generateApplicationTokenPair } from 'test/integration/utils/generate-application-token-pair.util';
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { TWENTY_CLI_APPLICATION_REGISTRATION } from 'src/engine/workspace-manager/twenty-standard-application/constants/twenty-cli-application-registration.constant';
@@ -11,7 +12,11 @@ import { type ApiKeyRoleService } from 'src/engine/core-modules/api-key/services
 import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-auth-context.guard';
 import { type ApiKeyService } from 'src/engine/core-modules/api-key/services/api-key.service';
 import { TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER } from 'twenty-shared/application';
-import { SESSION_COOKIE_OPT_IN_HEADER_NAME } from 'twenty-shared/constants';
+import {
+  PermissionFlagType,
+  SESSION_COOKIE_OPT_IN_HEADER_NAME,
+  SystemPermissionFlag,
+} from 'twenty-shared/constants';
 import { type RecordExportDownloadTokenJwtPayload } from 'src/engine/core-modules/record-export/types/record-export-download-token-jwt-payload.type';
 import { type PendingFileCleanupCronJob } from 'src/engine/core-modules/file/file-upload/crons/jobs/pending-file-cleanup.cron.job';
 import { CacheStorageNamespace } from 'src/engine/core-modules/cache-storage/types/cache-storage-namespace.enum';
@@ -503,7 +508,7 @@ describe('record export lifecycle (integration)', () => {
     );
   });
 
-  it('rejects an OAuth export when its application only reads the object through a row level rule', async () => {
+  it('exports only the records the row level rule of the OAuth application matches', async () => {
     await setApplicationRole(roleId);
     await upsertContainsRlsPredicate({
       roleId,
@@ -512,8 +517,11 @@ describe('record export lifecycle (integration)', () => {
       value: companies[0].name,
       ruleGrants: { canReadRecords: true },
     });
-    await expect(exportToCompletion(input, cliToken)).rejects.toThrow(
-      'does not have permission',
+    const response = await download(
+      await exportToCompletion(input, cliToken),
+    ).expect(200);
+    expect(response.text.replace(/^\uFEFF/, '')).toBe(
+      `Id,Name\n${companies[0].id},${companies[0].name}\n`,
     );
   });
 
@@ -546,6 +554,28 @@ describe('record export lifecycle (integration)', () => {
       await expect(nextExport(events)).rejects.toThrow(/permission/i);
     },
   );
+
+  it('rejects an application token that carries limits', async () => {
+    const limitedToken = await generateApplicationAccessToken({
+      workspaceId: SEED_APPLE_WORKSPACE_ID,
+      applicationId: cliApplicationId,
+      userId: USER_DATA_SEED_IDS.JANE,
+      userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JANE,
+      limits: [
+        {
+          type: 'scope',
+          scope: {
+            canReadAllObjectRecords: true,
+            permissionFlagUniversalIdentifiers: [
+              SystemPermissionFlag[PermissionFlagType.EXPORT_CSV],
+            ],
+          },
+        },
+      ],
+    });
+    const { events } = subscribe(input, limitedToken);
+    await expect(nextExport(events)).rejects.toThrow('Sign in to export');
+  });
 
   it('still rejects an application token without a user', async () => {
     const { applicationAccessToken } = await generateApplicationTokenPair({

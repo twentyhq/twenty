@@ -11,18 +11,21 @@ import {
   ViewSortException,
   ViewSortExceptionCode,
 } from 'src/engine/metadata-modules/view-sort/exceptions/view-sort.exception';
-import { mergeUpdateInExistingRecord } from 'src/utils/merge-update-in-existing-record.util';
 import { type UniversalFlatViewSort } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-view-sort.type';
 import { type FlatViewSortMaps } from 'src/engine/metadata-modules/flat-view-sort/types/flat-view-sort-maps.type';
-import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
+import { applyUpdateToOverridableFlatEntity } from 'src/engine/metadata-modules/overrides/utils/apply-update-to-overridable-flat-entity.util';
+import { findActiveFlatEntityById } from 'src/engine/metadata-modules/overrides/utils/find-active-flat-entity-by-id.util';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
-import { resolveEntityRelationUniversalIdentifiers } from 'src/engine/metadata-modules/flat-entity/utils/resolve-entity-relation-universal-identifiers.util';
 
 export const fromUpdateViewSortInputToFlatViewSortToUpdateOrThrow = ({
   updateViewSortInput: rawUpdateViewSortInput,
   flatViewSortMaps,
   flatFieldMetadataMaps,
+  callerApplicationUniversalIdentifier,
+  workspaceCustomApplicationUniversalIdentifier,
 }: {
+  callerApplicationUniversalIdentifier: string;
+  workspaceCustomApplicationUniversalIdentifier: string;
   updateViewSortInput: UpdateViewSortInput;
   flatViewSortMaps: FlatViewSortMaps;
 } & Pick<
@@ -35,7 +38,8 @@ export const fromUpdateViewSortInputToFlatViewSortToUpdateOrThrow = ({
       ['id'],
     );
 
-  const existingFlatViewSortToUpdate = findFlatEntityByIdInFlatEntityMaps({
+  const existingFlatViewSortToUpdate = findActiveFlatEntityById({
+    metadataName: 'viewSort',
     flatEntityId: viewSortToUpdateId,
     flatEntityMaps: flatViewSortMaps,
   });
@@ -52,28 +56,12 @@ export const fromUpdateViewSortInputToFlatViewSortToUpdateOrThrow = ({
     FLAT_VIEW_SORT_EDITABLE_PROPERTIES,
   );
 
-  const flatViewSortToUpdate = mergeUpdateInExistingRecord({
-    existing: existingFlatViewSortToUpdate,
-    properties: FLAT_VIEW_SORT_EDITABLE_PROPERTIES,
+  return applyUpdateToOverridableFlatEntity({
+    metadataName: 'viewSort',
+    flatEntity: existingFlatViewSortToUpdate,
     update: updatedEditableSortProperties,
+    callerApplicationUniversalIdentifier,
+    workspaceCustomApplicationUniversalIdentifier,
+    relatedFlatEntityMaps: { flatFieldMetadataMaps },
   });
-
-  if (
-    updatedEditableSortProperties.relationTargetFieldMetadataId !== undefined
-  ) {
-    const { relationTargetFieldMetadataUniversalIdentifier } =
-      resolveEntityRelationUniversalIdentifiers({
-        metadataName: 'viewSort',
-        foreignKeyValues: {
-          relationTargetFieldMetadataId:
-            flatViewSortToUpdate.relationTargetFieldMetadataId,
-        },
-        flatEntityMaps: { flatFieldMetadataMaps },
-      });
-
-    flatViewSortToUpdate.relationTargetFieldMetadataUniversalIdentifier =
-      relationTargetFieldMetadataUniversalIdentifier;
-  }
-
-  return flatViewSortToUpdate;
 };

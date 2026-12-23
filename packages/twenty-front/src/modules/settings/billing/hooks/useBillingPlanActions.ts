@@ -9,6 +9,7 @@ import { type SettingsBillingComparedPlan } from '@/settings/billing/types/Setti
 import { type SettingsBillingPlanAction } from '@/settings/billing/types/SettingsBillingPlanAction';
 import { type SettingsBillingPlanInterval } from '@/settings/billing/types/SettingsBillingPlanComparison';
 import { getBillingPlanCell } from '@/settings/billing/utils/getBillingPlanCell';
+import { getDisplayedBillingPlanKeys } from '@/settings/billing/utils/getDisplayedBillingPlanKeys';
 import { isBillingSubscriptionChangeUpgrade } from '@/settings/billing/utils/isBillingSubscriptionChangeUpgrade';
 import { isSubscriptionPaymentOverdue } from '@/settings/billing/utils/isSubscriptionPaymentOverdue';
 import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
@@ -59,9 +60,10 @@ export const useBillingPlanActions = ({
   const canCurrentPlanSwitch =
     isNonEmptyArray(currentPlan.upgradePlanKeys) ||
     isNonEmptyArray(currentPlan.downgradePlanKeys);
-  const displayedPlanKeys = comparedPlanKeys.includes(currentPlanKey)
-    ? comparedPlanKeys
-    : [currentPlanKey, ...comparedPlanKeys];
+  const displayedPlanKeys = getDisplayedBillingPlanKeys({
+    comparedPlanKeys,
+    currentPlanKey,
+  });
   const hasShortChangeTitles = displayedPlanKeys.length > 2;
   const currentWorkspace = useAtomStateValue(currentWorkspaceState);
   const subscriptionStatus = useSubscriptionStatus();

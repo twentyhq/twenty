@@ -8,9 +8,13 @@ import {
   ApplicationBillingPriceType,
   ApplicationBillingPriceUnit,
   ApplicationRegistrationSourceType,
+  type CreateApplicationRegistrationBillingPriceMutation,
+  type CreateApplicationRegistrationBillingPriceMutationVariables,
+  type DeleteApplicationRegistrationBillingPriceMutation,
+  type DeleteApplicationRegistrationBillingPriceMutationVariables,
   type FindOneApplicationRegistrationQuery,
-  type UpdateApplicationRegistrationBillingMutation,
-  type UpdateApplicationRegistrationBillingMutationVariables,
+  type UpdateApplicationRegistrationBillingPriceMutation,
+  type UpdateApplicationRegistrationBillingPriceMutationVariables,
 } from '~/generated-metadata/graphql';
 import { SettingsApplicationRegistrationPrice } from '~/pages/settings/applications/SettingsApplicationRegistrationPrice';
 import {
@@ -34,9 +38,10 @@ const buildBillingPrice = ({
   label,
   amountCents,
   per,
+  freeQuantity,
 }: Pick<
   Registration['billingPrices'][number],
-  'universalIdentifier' | 'label' | 'amountCents' | 'per'
+  'universalIdentifier' | 'label' | 'amountCents' | 'per' | 'freeQuantity'
 >): Registration['billingPrices'][number] => ({
   __typename: 'ApplicationBillingPrice',
   universalIdentifier,
@@ -46,6 +51,7 @@ const buildBillingPrice = ({
   amountCents,
   currency: ApplicationBillingPriceCurrency.USD,
   per,
+  freeQuantity,
 });
 
 const buildRegistration = (
@@ -66,8 +72,8 @@ const buildRegistration = (
   isListed: true,
   isPreInstalled: false,
   isConfigured: true,
-  billingPrices,
   billingOperationAmounts: [],
+  billingPrices,
   ownerWorkspaceId: '20202020-6a7b-4c3d-8e4f-000000000012',
   createdAt: '2026-01-01T00:00:00.000Z',
   updatedAt: '2026-01-01T00:00:00.000Z',
@@ -79,12 +85,14 @@ const BILLING_PRICES = [
     label: 'Platform',
     amountCents: 4900,
     per: null,
+    freeQuantity: null,
   }),
   buildBillingPrice({
     universalIdentifier: MEMBER_PRICE_ID,
     label: 'Per member',
     amountCents: 700,
     per: ApplicationBillingPriceUnit.WORKSPACE_MEMBER,
+    freeQuantity: 2,
   }),
 ];
 
@@ -102,25 +110,76 @@ const handlers = [
     ),
   ),
   graphql.mutation<
-    UpdateApplicationRegistrationBillingMutation,
-    UpdateApplicationRegistrationBillingMutationVariables
-  >('UpdateApplicationRegistrationBilling', async ({ variables }) => {
-    saveRequest(variables.input.billingPrices);
+    CreateApplicationRegistrationBillingPriceMutation,
+    CreateApplicationRegistrationBillingPriceMutationVariables
+  >('CreateApplicationRegistrationBillingPrice', async ({ variables }) => {
+    const { label, amountCents, per, freeQuantity } = variables.input;
+
+    saveRequest('create', variables.input);
     await delay(saveResponseDelay);
 
     return HttpResponse.json<
-      GraphQLResponseBody<UpdateApplicationRegistrationBillingMutation>
+      GraphQLResponseBody<CreateApplicationRegistrationBillingPriceMutation>
     >({
       data: {
-        updateApplicationRegistrationBilling: buildRegistration(
-          (variables.input.billingPrices ?? []).map(
-            ({ universalIdentifier, label, amountCents, per }) =>
-              buildBillingPrice({
-                universalIdentifier: universalIdentifier ?? NEW_PRICE_ID,
-                label,
-                amountCents,
-                per: per ?? null,
-              }),
+        createApplicationRegistrationBillingPrice: buildRegistration([
+          ...BILLING_PRICES,
+          buildBillingPrice({
+            universalIdentifier: NEW_PRICE_ID,
+            label,
+            amountCents,
+            per: per ?? null,
+            freeQuantity: freeQuantity ?? null,
+          }),
+        ]),
+      },
+    });
+  }),
+  graphql.mutation<
+    UpdateApplicationRegistrationBillingPriceMutation,
+    UpdateApplicationRegistrationBillingPriceMutationVariables
+  >('UpdateApplicationRegistrationBillingPrice', async ({ variables }) => {
+    const { universalIdentifier, label, amountCents, per, freeQuantity } =
+      variables.input;
+
+    saveRequest('update', variables.input);
+    await delay(saveResponseDelay);
+
+    return HttpResponse.json<
+      GraphQLResponseBody<UpdateApplicationRegistrationBillingPriceMutation>
+    >({
+      data: {
+        updateApplicationRegistrationBillingPrice: buildRegistration(
+          BILLING_PRICES.map((billingPrice) =>
+            billingPrice.universalIdentifier === universalIdentifier
+              ? buildBillingPrice({
+                  universalIdentifier,
+                  label,
+                  amountCents,
+                  per: per ?? null,
+                  freeQuantity: freeQuantity ?? null,
+                })
+              : billingPrice,
+          ),
+        ),
+      },
+    });
+  }),
+  graphql.mutation<
+    DeleteApplicationRegistrationBillingPriceMutation,
+    DeleteApplicationRegistrationBillingPriceMutationVariables
+  >('DeleteApplicationRegistrationBillingPrice', async ({ variables }) => {
+    saveRequest('delete', variables.input);
+    await delay(saveResponseDelay);
+
+    return HttpResponse.json<
+      GraphQLResponseBody<DeleteApplicationRegistrationBillingPriceMutation>
+    >({
+      data: {
+        deleteApplicationRegistrationBillingPrice: buildRegistration(
+          BILLING_PRICES.filter(
+            ({ universalIdentifier }) =>
+              universalIdentifier !== variables.input.universalIdentifier,
           ),
         ),
       },
@@ -165,6 +224,7 @@ export const EditsPrice: Story = {
 
     await expect(canvas.getByLabelText('Label')).toHaveValue('Per member');
     await expect(amountInput).toHaveValue('7');
+    await expect(canvas.getByLabelText('Free members')).toHaveValue('2');
     await expect(saveButton).toBeDisabled();
 
     await userEvent.clear(amountInput);
@@ -172,19 +232,44 @@ export const EditsPrice: Story = {
     await userEvent.click(saveButton);
 
     await waitFor(() =>
-      expect(saveRequest).toHaveBeenCalledWith([
-        {
-          universalIdentifier: PLATFORM_PRICE_ID,
-          label: 'Platform',
-          amountCents: 4900,
-        },
-        {
-          universalIdentifier: MEMBER_PRICE_ID,
-          label: 'Per member',
-          amountCents: 950,
-          per: ApplicationBillingPriceUnit.WORKSPACE_MEMBER,
-        },
-      ]),
+      expect(saveRequest).toHaveBeenCalledWith('update', {
+        applicationRegistrationId: APPLICATION_REGISTRATION_ID,
+        universalIdentifier: MEMBER_PRICE_ID,
+        label: 'Per member',
+        amountCents: 950,
+        per: ApplicationBillingPriceUnit.WORKSPACE_MEMBER,
+        freeQuantity: 2,
+      }),
+    );
+  },
+};
+
+export const EditsFreeUnits: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    const freeMembersInput = await canvas.findByLabelText('Free members');
+
+    await userEvent.clear(freeMembersInput);
+    await userEvent.type(freeMembersInput, '1.5');
+    await userEvent.tab();
+
+    await expect(await canvas.findByText('Enter a whole number')).toBeVisible();
+    await expect(canvas.getByRole('button', { name: 'Save' })).toBeDisabled();
+
+    await userEvent.clear(freeMembersInput);
+    await userEvent.type(freeMembersInput, '5');
+    await userEvent.click(canvas.getByRole('button', { name: 'Save' }));
+
+    await waitFor(() =>
+      expect(saveRequest).toHaveBeenCalledWith('update', {
+        applicationRegistrationId: APPLICATION_REGISTRATION_ID,
+        universalIdentifier: MEMBER_PRICE_ID,
+        label: 'Per member',
+        amountCents: 700,
+        per: ApplicationBillingPriceUnit.WORKSPACE_MEMBER,
+        freeQuantity: 5,
+      }),
     );
   },
 };
@@ -222,26 +307,52 @@ export const CreatesPrice: Story = {
     await expect(
       canvas.queryByRole('button', { name: 'Delete' }),
     ).not.toBeInTheDocument();
+    await expect(canvas.queryByLabelText(/^Free /)).not.toBeInTheDocument();
 
     await userEvent.type(labelInput, 'Per connected account');
     await userEvent.type(canvas.getByLabelText('Amount'), '12');
     await userEvent.click(saveButton);
 
     await waitFor(() =>
-      expect(saveRequest).toHaveBeenCalledWith([
-        {
-          universalIdentifier: PLATFORM_PRICE_ID,
-          label: 'Platform',
-          amountCents: 4900,
-        },
-        {
-          universalIdentifier: MEMBER_PRICE_ID,
-          label: 'Per member',
-          amountCents: 700,
-          per: ApplicationBillingPriceUnit.WORKSPACE_MEMBER,
-        },
-        { label: 'Per connected account', amountCents: 1200 },
-      ]),
+      expect(saveRequest).toHaveBeenCalledWith('create', {
+        applicationRegistrationId: APPLICATION_REGISTRATION_ID,
+        label: 'Per connected account',
+        amountCents: 1200,
+      }),
+    );
+  },
+};
+
+export const ClearsFreeUnitsOnWorkspacePrice: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+
+    const freeMembersInput = await canvas.findByLabelText('Free members');
+
+    await userEvent.clear(freeMembersInput);
+    await userEvent.type(freeMembersInput, '1.5');
+    await userEvent.tab();
+    await userEvent.click(canvas.getByText('Member'));
+
+    const workspaceOptions = await body.findAllByText('Workspace');
+
+    await userEvent.click(workspaceOptions[workspaceOptions.length - 1]);
+
+    await expect(canvas.queryByLabelText(/^Free /)).not.toBeInTheDocument();
+
+    const saveButton = canvas.getByRole('button', { name: 'Save' });
+
+    await waitFor(() => expect(saveButton).toBeEnabled());
+    await userEvent.click(saveButton);
+
+    await waitFor(() =>
+      expect(saveRequest).toHaveBeenCalledWith('update', {
+        applicationRegistrationId: APPLICATION_REGISTRATION_ID,
+        universalIdentifier: MEMBER_PRICE_ID,
+        label: 'Per member',
+        amountCents: 700,
+      }),
     );
   },
 };
@@ -261,13 +372,10 @@ export const DeletesPrice: Story = {
     await userEvent.click(dialog.getByRole('button', { name: 'Delete' }));
 
     await waitFor(() =>
-      expect(saveRequest).toHaveBeenCalledWith([
-        {
-          universalIdentifier: PLATFORM_PRICE_ID,
-          label: 'Platform',
-          amountCents: 4900,
-        },
-      ]),
+      expect(saveRequest).toHaveBeenCalledWith('delete', {
+        applicationRegistrationId: APPLICATION_REGISTRATION_ID,
+        universalIdentifier: MEMBER_PRICE_ID,
+      }),
     );
   },
 };

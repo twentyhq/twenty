@@ -2,6 +2,7 @@ import {
   type SettingsBillingPlanComparisonCell,
   type SettingsBillingPlanComparisonRow,
 } from '@/settings/billing/types/SettingsBillingPlanComparison';
+import { isBillingPlanComparisonRowDisplayed } from '@/settings/billing/utils/isBillingPlanComparisonRowDisplayed';
 import { useLingui } from '@lingui/react/macro';
 import { styled } from '@linaria/react';
 import { Fragment } from 'react';
@@ -177,11 +178,9 @@ export const SettingsBillingPlanComparisonTableRow = ({
     );
   }
 
-  const isDisplayed =
-    !isDefined(row.displayedWithPlanKeys) ||
-    row.displayedWithPlanKeys.some((planKey) => planKeys.includes(planKey));
-
-  if (!isDisplayed) {
+  if (
+    !isBillingPlanComparisonRowDisplayed({ displayedPlanKeys: planKeys, row })
+  ) {
     return null;
   }
 

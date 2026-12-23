@@ -110,5 +110,5 @@ export const buildGoogleChatAssistantStatusText = (
     .filter(isDefined)
     .pop();
 
-  return isDefined(label) ? `_${label}…_` : undefined;
+  return isDefined(label) ? `${label}…` : undefined;
 };
