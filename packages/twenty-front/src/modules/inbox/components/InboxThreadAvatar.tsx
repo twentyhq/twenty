@@ -2,11 +2,11 @@ import { StandardObjectNameSingular } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type AiChatThreadRecord } from '@/ai-chat/threads/types/AiChatThreadRecord';
+import { allowRequestsToTwentyIconsState } from '@/client-config/states/allowRequestsToTwentyIcons';
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
-import { getAvatarGlyph } from '@/object-metadata/utils/getAvatarGlyph';
-import { getImageIdentifierFieldMetadataItem } from '@/object-metadata/utils/getImageIdentifierFieldMetadataItem';
-import { getImageIdentifierFieldValue } from '@/object-metadata/utils/getImageIdentifierFieldValue';
+import { getObjectRecordIdentifier } from '@/object-metadata/utils/getObjectRecordIdentifier';
 import { RecordAvatar } from '@/object-record/components/RecordAvatar';
+import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 
 type InboxThreadAvatarProps = {
   thread: AiChatThreadRecord;
@@ -15,14 +15,19 @@ type InboxThreadAvatarProps = {
 
 export const InboxThreadAvatar = ({ thread, name }: InboxThreadAvatarProps) => {
   const { objectMetadataItems } = useObjectMetadataItems();
+  const allowRequestsToTwentyIcons = useAtomStateValue(
+    allowRequestsToTwentyIconsState,
+  );
   const inboxThreadObjectMetadataItem = objectMetadataItems.find(
     ({ nameSingular }) =>
       nameSingular === StandardObjectNameSingular.InboxThread,
   );
-  const imageIdentifierFieldMetadataItem = isDefined(
-    inboxThreadObjectMetadataItem,
-  )
-    ? getImageIdentifierFieldMetadataItem(inboxThreadObjectMetadataItem)
+  const inboxThreadRecordIdentifier = isDefined(inboxThreadObjectMetadataItem)
+    ? getObjectRecordIdentifier({
+        objectMetadataItem: inboxThreadObjectMetadataItem,
+        record: thread,
+        allowRequestsToTwentyIcons,
+      })
     : undefined;
 
   return (
@@ -31,15 +36,8 @@ export const InboxThreadAvatar = ({ thread, name }: InboxThreadAvatarProps) => {
         recordId: thread.id,
         name,
         avatarShape: 'circle',
-        avatarUrl:
-          getImageIdentifierFieldValue(
-            thread,
-            imageIdentifierFieldMetadataItem,
-          ) ?? '',
-        avatarGlyph: getAvatarGlyph({
-          record: thread,
-          imageIdentifierFieldMetadataItem,
-        }),
+        avatarUrl: inboxThreadRecordIdentifier?.avatarUrl ?? '',
+        avatarGlyph: inboxThreadRecordIdentifier?.avatarGlyph,
       }}
       size="md"
     />
