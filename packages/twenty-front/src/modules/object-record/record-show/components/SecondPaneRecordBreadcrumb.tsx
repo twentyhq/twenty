@@ -1,6 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
 import { styled } from '@linaria/react';
-import { type ReactNode } from 'react';
 import { isNonEmptyArray } from 'twenty-shared/utils';
 import { Breadcrumb } from 'twenty-ui/primitives/navigation';
 import { themeCssVariables } from 'twenty-ui/theme';
@@ -16,18 +15,16 @@ const StyledCurrentRecord = styled.div`
 type SecondPaneRecordBreadcrumbProps = {
   objectNameSingular: string;
   objectRecordId: string;
-  title?: ReactNode;
 };
 
 export const SecondPaneRecordBreadcrumb = ({
   objectNameSingular,
   objectRecordId,
-  title,
 }: SecondPaneRecordBreadcrumbProps) => {
   const { t } = useLingui();
   const links = useSecondPaneRecordBreadcrumbLinks({
     render: <StyledCurrentRecord />,
-    children: title ?? (
+    children: (
       <RecordShowPageHeaderRecordTitle
         objectNameSingular={objectNameSingular}
         objectRecordId={objectRecordId}
@@ -40,7 +37,6 @@ export const SecondPaneRecordBreadcrumb = ({
       <ObjectRecordShowPageBreadcrumb
         objectNameSingular={objectNameSingular}
         objectRecordId={objectRecordId}
-        title={title}
       />
     );
   }
