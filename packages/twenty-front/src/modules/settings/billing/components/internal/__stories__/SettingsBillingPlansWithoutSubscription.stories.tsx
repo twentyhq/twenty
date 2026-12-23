@@ -38,6 +38,7 @@ const meta: Meta<typeof SettingsBillingPlansWithoutSubscription> = {
       BillingPlanKey.ENTERPRISE_V2,
     ],
     onBillingIntervalChange: fn(),
+    planApplicationPrices: [],
     planPrices: SETTINGS_BILLING_PLAN_PRICE_FALLBACKS,
   },
   beforeEach: () => {

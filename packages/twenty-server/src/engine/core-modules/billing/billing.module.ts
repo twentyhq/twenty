@@ -23,6 +23,8 @@ import { BillingProductEntity } from 'src/engine/core-modules/billing/entities/b
 import { BillingSubscriptionItemEntity } from 'src/engine/core-modules/billing/entities/billing-subscription-item.entity';
 import { BillingSubscriptionEntity } from 'src/engine/core-modules/billing/entities/billing-subscription.entity';
 import { BillingRestApiExceptionFilter } from 'src/engine/core-modules/billing/filters/billing-api-exception.filter';
+import { ApplicationRegistrationBillingModule } from 'src/engine/core-modules/application/application-registration-billing/application-registration-billing.module';
+import { ApplicationRegistrationEntity } from 'src/engine/core-modules/application/application-registration/application-registration.entity';
 import { ApplicationEntity } from 'src/engine/core-modules/application/application.entity';
 import { BillingApplicationSyncService } from 'src/engine/core-modules/billing/services/billing-application-sync.service';
 import { BillingApplicationListener } from 'src/engine/core-modules/billing/listeners/billing-application.listener';
@@ -37,6 +39,7 @@ import { BillingTrialExtensionService } from 'src/engine/core-modules/billing/se
 import { BillingWorkspaceCreditAllowanceService } from 'src/engine/core-modules/billing/services/billing-workspace-credit-allowance.service';
 import { BillingCreditOneTimeTopUpService } from 'src/engine/core-modules/billing/services/billing-credit-one-time-top-up.service';
 import { BillingSeatService } from 'src/engine/core-modules/billing/services/billing-seat.service';
+import { BillingPlanApplicationPriceService } from 'src/engine/core-modules/billing/services/billing-plan-application-price.service';
 import { BillingPlanService } from 'src/engine/core-modules/billing/services/billing-plan.service';
 import { BillingPortalWorkspaceService } from 'src/engine/core-modules/billing/services/billing-portal.workspace-service';
 import { BillingPriceService } from 'src/engine/core-modules/billing/services/billing-price.service';
@@ -64,6 +67,7 @@ import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache
 
 @Module({
   imports: [
+    ApplicationRegistrationBillingModule,
     BillingArrangementModule,
     CacheLockModule,
     ClickHouseModule,
@@ -85,6 +89,7 @@ import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache
       UserWorkspaceEntity,
       ConnectedAccountEntity,
       ApplicationEntity,
+      ApplicationRegistrationEntity,
     ]),
     MetricsModule,
     EnterpriseModule,
@@ -101,6 +106,7 @@ import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache
     BillingCustomerResolver,
     BillingSubscriptionItemResolver,
     BillingPlanService,
+    BillingPlanApplicationPriceService,
     BillingWorkspaceMemberListener,
     BillingService,
     BillingPartnerCodeService,

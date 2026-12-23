@@ -3,7 +3,11 @@ import { msg } from '@lingui/core/macro';
 import { SETTINGS_BILLING_LOG_RETENTION_COMPARISON_ROW } from '@/settings/billing/constants/SettingsBillingLogRetentionComparisonRow';
 import { SETTINGS_BILLING_PERSONAL_AI_USAGE_COMPARISON_ROW } from '@/settings/billing/constants/SettingsBillingPersonalAiUsageComparisonRow';
 import { SETTINGS_BILLING_THREE_PLAN_PACKAGING_PLAN_KEYS } from '@/settings/billing/constants/SettingsBillingThreePlanPackagingPlanKeys';
-import { type SettingsBillingPlanComparisonRow } from '@/settings/billing/types/SettingsBillingPlanComparison';
+import {
+  type SettingsBillingPlanComparisonApplicationsPlaceholder,
+  type SettingsBillingPlanComparisonCategoryRow,
+  type SettingsBillingPlanComparisonFeatureRow,
+} from '@/settings/billing/types/SettingsBillingPlanComparison';
 import { BillingPlanKey } from '~/generated-metadata/graphql';
 
 export const SETTINGS_BILLING_PLAN_COMPARISON_ROWS = [
@@ -42,56 +46,6 @@ export const SETTINGS_BILLING_PLAN_COMPARISON_ROWS = [
         kind: 'text',
         text: msg`1 credit/user/month`,
       },
-    },
-    type: 'feature',
-  },
-  {
-    displayedWithPlanKeys: SETTINGS_BILLING_THREE_PLAN_PACKAGING_PLAN_KEYS,
-    featureLabel: msg`Call Recorder`,
-    plans: {
-      [BillingPlanKey.ENTERPRISE]: { kind: 'text', text: msg`No free hours` },
-      [BillingPlanKey.ENTERPRISE_V2]: {
-        detail: msg`Shared by the workspace`,
-        kind: 'text',
-        text: msg`20 free hours/user/month`,
-      },
-      [BillingPlanKey.ORGANIZATION_V2]: {
-        detail: msg`Shared by the workspace`,
-        kind: 'text',
-        text: msg`20 free hours/user/month`,
-      },
-      [BillingPlanKey.ORGANIZATION_V3]: {
-        detail: msg`Shared by the workspace`,
-        kind: 'text',
-        text: msg`10 free hours/user/month`,
-      },
-      [BillingPlanKey.PRO]: { kind: 'text', text: msg`No free hours` },
-      [BillingPlanKey.PRO_V2]: { kind: 'text', text: msg`No free hours` },
-    },
-    type: 'feature',
-  },
-  {
-    displayedWithPlanKeys: SETTINGS_BILLING_THREE_PLAN_PACKAGING_PLAN_KEYS,
-    featureLabel: msg`LinkedIn messaging`,
-    plans: {
-      [BillingPlanKey.ENTERPRISE]: {
-        kind: 'text',
-        text: msg`$7/account/month`,
-      },
-      [BillingPlanKey.ENTERPRISE_V2]: {
-        kind: 'text',
-        text: msg`1 free account/user`,
-      },
-      [BillingPlanKey.ORGANIZATION_V2]: {
-        kind: 'text',
-        text: msg`1 free account/user`,
-      },
-      [BillingPlanKey.ORGANIZATION_V3]: {
-        kind: 'text',
-        text: msg`1 free account/user`,
-      },
-      [BillingPlanKey.PRO]: { kind: 'text', text: msg`$7/account/month` },
-      [BillingPlanKey.PRO_V2]: { kind: 'text', text: msg`$7/account/month` },
     },
     type: 'feature',
   },
@@ -167,6 +121,7 @@ export const SETTINGS_BILLING_PLAN_COMPARISON_ROWS = [
     },
     type: 'feature',
   },
+  { type: 'applications' },
   { title: msg`Workspace`, type: 'category' },
   {
     featureLabel: msg`Seats limit`,
@@ -743,4 +698,8 @@ export const SETTINGS_BILLING_PLAN_COMPARISON_ROWS = [
     },
     type: 'feature',
   },
-] satisfies SettingsBillingPlanComparisonRow[];
+] satisfies (
+  | SettingsBillingPlanComparisonApplicationsPlaceholder
+  | SettingsBillingPlanComparisonCategoryRow
+  | SettingsBillingPlanComparisonFeatureRow
+)[];

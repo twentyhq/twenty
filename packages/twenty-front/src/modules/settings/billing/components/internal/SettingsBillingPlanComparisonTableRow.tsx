@@ -118,10 +118,14 @@ const renderWithLineBreaksAfterSlashes = (text: string) =>
 const SettingsBillingPlanComparisonCellContent = ({
   cell,
 }: {
-  cell: SettingsBillingPlanComparisonCell;
+  cell: SettingsBillingPlanComparisonCell | undefined;
 }) => {
   const { i18n, t } = useLingui();
   const theme = useTheme();
+
+  if (!isDefined(cell)) {
+    return null;
+  }
 
   if (cell.kind === 'included') {
     return (
@@ -179,6 +183,7 @@ export const SettingsBillingPlanComparisonTableRow = ({
   }
 
   if (
+    row.type === 'feature' &&
     !isBillingPlanComparisonRowDisplayed({ displayedPlanKeys: planKeys, row })
   ) {
     return null;
@@ -191,7 +196,11 @@ export const SettingsBillingPlanComparisonTableRow = ({
         isCompact={isCompact}
         isLabel
       >
-        <StyledCellText>{i18n._(row.featureLabel)}</StyledCellText>
+        <StyledCellText>
+          {row.type === 'application'
+            ? row.applicationLabel
+            : i18n._(row.featureLabel)}
+        </StyledCellText>
       </StyledFeatureLabelCell>
       {planKeys.map((planKey) => (
         <StyledFeatureCell

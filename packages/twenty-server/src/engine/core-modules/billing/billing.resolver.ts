@@ -16,6 +16,7 @@ import { BillingApplicationConnectedAccountOwnerDTO } from 'src/engine/core-modu
 import { BillingCreditOneTimeTopUpDTO } from 'src/engine/core-modules/billing/dtos/billing-credit-one-time-top-up.dto';
 import { BillingEndTrialPeriodDTO } from 'src/engine/core-modules/billing/dtos/billing-end-trial-period.dto';
 import { BillingResourceCreditUsageDTO } from 'src/engine/core-modules/billing/dtos/billing-resource-credit-usage.dto';
+import { BillingPlanApplicationPriceDTO } from 'src/engine/core-modules/billing/dtos/billing-plan-application-price.dto';
 import { BillingPlanDTO } from 'src/engine/core-modules/billing/dtos/billing-plan.dto';
 import { BillingPartnerCodeDTO } from 'src/engine/core-modules/billing/dtos/billing-partner-code.dto';
 import { BillingPaymentIntentDTO } from 'src/engine/core-modules/billing/dtos/billing-payment-intent.dto';
@@ -31,6 +32,7 @@ import { BillingUpdateSubscriptionItemPriceInput } from 'src/engine/core-modules
 import { BillingCustomerEntity } from 'src/engine/core-modules/billing/entities/billing-customer.entity';
 import { BillingCreditOneTimeTopUpService } from 'src/engine/core-modules/billing/services/billing-credit-one-time-top-up.service';
 import { BillingPartnerCodeService } from 'src/engine/core-modules/billing/services/billing-partner-code.service';
+import { BillingPlanApplicationPriceService } from 'src/engine/core-modules/billing/services/billing-plan-application-price.service';
 import { BillingPlanService } from 'src/engine/core-modules/billing/services/billing-plan.service';
 import { BillingPortalWorkspaceService } from 'src/engine/core-modules/billing/services/billing-portal.workspace-service';
 import { BillingSubscriptionUpdateService } from 'src/engine/core-modules/billing/services/billing-subscription-update.service';
@@ -130,6 +132,7 @@ export class BillingResolver {
     private readonly billingSubscriptionUpdateService: BillingSubscriptionUpdateService,
     private readonly billingPortalWorkspaceService: BillingPortalWorkspaceService,
     private readonly billingPlanService: BillingPlanService,
+    private readonly billingPlanApplicationPriceService: BillingPlanApplicationPriceService,
     private readonly billingService: BillingService,
     private readonly billingPartnerCodeService: BillingPartnerCodeService,
     private readonly billingUsageService: BillingUsageService,
@@ -417,6 +420,14 @@ export class BillingResolver {
     const plans = await this.billingPlanService.listPlans();
 
     return plans.map(formatBillingDatabaseProductToGraphqlDTO);
+  }
+
+  @Query(() => [BillingPlanApplicationPriceDTO])
+  @UseGuards(AccessPolicyGuard(BILLING_PLAN_READ_ACCESS_POLICY))
+  async billingPlanApplicationPrices(): Promise<
+    BillingPlanApplicationPriceDTO[]
+  > {
+    return this.billingPlanApplicationPriceService.findPlanApplicationPrices();
   }
 
   @Query(() => [BillingPlanDTO], {

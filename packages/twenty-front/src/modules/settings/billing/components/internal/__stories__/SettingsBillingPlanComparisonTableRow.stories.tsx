@@ -4,12 +4,12 @@ import { expect, within } from 'storybook/test';
 import { ComponentDecorator } from 'twenty-ui/testing';
 
 import { SettingsBillingPlanComparisonTableRow } from '@/settings/billing/components/internal/SettingsBillingPlanComparisonTableRow';
-import { SETTINGS_BILLING_PLAN_COMPARISON_ROWS } from '@/settings/billing/constants/SettingsBillingPlanComparisonRows';
+import { buildBillingPlanComparisonRows } from '@/settings/billing/utils/buildBillingPlanComparisonRows';
 import { BillingPlanKey } from '~/generated-metadata/graphql';
 
 const THREE_PLAN_PACKAGING_FEATURE_LABELS = [
+  'Apps',
   'Call Recorder',
-  'LinkedIn messaging',
   'Index management',
 ];
 
@@ -21,7 +21,10 @@ const StyledGrid = styled.div<{ columnCount: number }>`
 
 const ComparisonRows = ({ planKeys }: { planKeys: BillingPlanKey[] }) => (
   <StyledGrid columnCount={planKeys.length + 1}>
-    {SETTINGS_BILLING_PLAN_COMPARISON_ROWS.map((row, rowIndex) => (
+    {buildBillingPlanComparisonRows({
+      applicationRows: [],
+      displayedPlanKeys: planKeys,
+    }).map((row, rowIndex) => (
       <SettingsBillingPlanComparisonTableRow
         hasTopBorder={rowIndex > 0}
         key={rowIndex}

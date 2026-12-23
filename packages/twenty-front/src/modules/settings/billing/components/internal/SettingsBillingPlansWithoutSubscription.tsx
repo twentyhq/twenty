@@ -9,7 +9,10 @@ import { SettingsPageContainer } from '@/settings/components/SettingsPageContain
 import { useLingui } from '@lingui/react/macro';
 import { SettingsPath } from 'twenty-shared/types';
 import { getSettingsPath } from 'twenty-shared/utils';
-import { type BillingPlanKey } from '~/generated-metadata/graphql';
+import {
+  type BillingPlanApplicationPricesQuery,
+  type BillingPlanKey,
+} from '~/generated-metadata/graphql';
 
 type SettingsBillingPlansWithoutSubscriptionProps = {
   billingInterval: SettingsBillingPlanInterval;
@@ -17,6 +20,7 @@ type SettingsBillingPlansWithoutSubscriptionProps = {
   onBillingIntervalChange: (
     billingInterval: SettingsBillingPlanInterval,
   ) => void;
+  planApplicationPrices: BillingPlanApplicationPricesQuery['billingPlanApplicationPrices'];
   planPrices: SettingsBillingPlanPrices;
 };
 
@@ -24,6 +28,7 @@ export const SettingsBillingPlansWithoutSubscription = ({
   billingInterval,
   comparedPlanKeys,
   onBillingIntervalChange,
+  planApplicationPrices,
   planPrices,
 }: SettingsBillingPlansWithoutSubscriptionProps) => {
   const { t } = useLingui();
@@ -54,6 +59,7 @@ export const SettingsBillingPlansWithoutSubscription = ({
         billingInterval={billingInterval}
         comparedPlans={comparedPlans}
         onBillingIntervalChange={onBillingIntervalChange}
+        planApplicationPrices={planApplicationPrices}
         planPrices={planPrices}
       />
     </SettingsPageContainer>

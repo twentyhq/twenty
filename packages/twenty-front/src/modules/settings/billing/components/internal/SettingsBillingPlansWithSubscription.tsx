@@ -14,7 +14,10 @@ import { useDialog } from '@/ui/layout/dialog/hooks/useDialog';
 import { useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
-import { type BillingPlanKey } from '~/generated-metadata/graphql';
+import {
+  type BillingPlanApplicationPricesQuery,
+  type BillingPlanKey,
+} from '~/generated-metadata/graphql';
 
 type SettingsBillingPlansWithSubscriptionProps = {
   billingInterval: SettingsBillingPlanInterval;
@@ -23,6 +26,7 @@ type SettingsBillingPlansWithSubscriptionProps = {
   onBillingIntervalChange: (
     billingInterval: SettingsBillingPlanInterval,
   ) => void;
+  planApplicationPrices: BillingPlanApplicationPricesQuery['billingPlanApplicationPrices'];
   planPrices: SettingsBillingPlanPrices;
 };
 
@@ -31,6 +35,7 @@ export const SettingsBillingPlansWithSubscription = ({
   comparedPlanKeys,
   currentPlanKey,
   onBillingIntervalChange,
+  planApplicationPrices,
   planPrices,
 }: SettingsBillingPlansWithSubscriptionProps) => {
   const { t } = useLingui();
@@ -67,6 +72,7 @@ export const SettingsBillingPlansWithSubscription = ({
         billingInterval={billingInterval}
         comparedPlans={comparedPlans}
         onBillingIntervalChange={onBillingIntervalChange}
+        planApplicationPrices={planApplicationPrices}
         planPrices={planPrices}
       />
       {isDefined(pendingChange) && isDefined(pendingChangeWording) && (

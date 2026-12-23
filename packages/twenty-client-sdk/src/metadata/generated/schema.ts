@@ -1117,6 +1117,22 @@ export interface BillingPlan {
     __typename: 'BillingPlan'
 }
 
+export interface BillingPlanApplicationInclusion {
+    includedPerWorkspace: Scalars['Int']
+    includedPerWorkspaceMember: Scalars['Int']
+    isFullyIncluded: Scalars['Boolean']
+    planKey: BillingPlanKey
+    __typename: 'BillingPlanApplicationInclusion'
+}
+
+export interface BillingPlanApplicationPrice {
+    applicationName: Scalars['String']
+    applicationUniversalIdentifier: Scalars['String']
+    planInclusions: BillingPlanApplicationInclusion[]
+    price: ApplicationBillingPrice
+    __typename: 'BillingPlanApplicationPrice'
+}
+
 
 /** The different billing plans available */
 export type BillingPlanKey = 'ENTERPRISE' | 'ENTERPRISE_V2' | 'ORGANIZATION_V2' | 'ORGANIZATION_V3' | 'PRO' | 'PRO_V2'
@@ -3554,6 +3570,7 @@ export interface Query {
     barChartData: BarChartData
     billingApplicationConnectedAccountOwners: BillingApplicationConnectedAccountOwner[]
     billingPartnerCode: BillingPartnerCode
+    billingPlanApplicationPrices: BillingPlanApplicationPrice[]
     billingPlans: BillingPlan[]
     billingPortalSession: BillingSession
     calendarChannels: PublicCalendarChannel[]
@@ -6141,6 +6158,24 @@ export interface BillingPlanGenqlSelection{
     planKey?: boolean | number
     resourceCreditProducts?: BillingLicensedProductGenqlSelection
     upgradePlanKeys?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+export interface BillingPlanApplicationInclusionGenqlSelection{
+    includedPerWorkspace?: boolean | number
+    includedPerWorkspaceMember?: boolean | number
+    isFullyIncluded?: boolean | number
+    planKey?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+export interface BillingPlanApplicationPriceGenqlSelection{
+    applicationName?: boolean | number
+    applicationUniversalIdentifier?: boolean | number
+    planInclusions?: BillingPlanApplicationInclusionGenqlSelection
+    price?: ApplicationBillingPriceGenqlSelection
     __typename?: boolean | number
     __scalar?: boolean | number
 }
@@ -8902,6 +8937,7 @@ export interface QueryGenqlSelection{
     barChartData?: (BarChartDataGenqlSelection & { __args: {input: BarChartDataInput} })
     billingApplicationConnectedAccountOwners?: BillingApplicationConnectedAccountOwnerGenqlSelection
     billingPartnerCode?: BillingPartnerCodeGenqlSelection
+    billingPlanApplicationPrices?: BillingPlanApplicationPriceGenqlSelection
     billingPlans?: BillingPlanGenqlSelection
     billingPortalSession?: (BillingSessionGenqlSelection & { __args?: {forPaymentMethodUpdate?: (Scalars['Boolean'] | null), returnUrlPath?: (Scalars['String'] | null)} })
     calendarChannels?: PublicCalendarChannelGenqlSelection
@@ -11495,6 +11531,22 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     export const isBillingPlan = (obj?: { __typename?: any } | null): obj is BillingPlan => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isBillingPlan"')
       return BillingPlan_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const BillingPlanApplicationInclusion_possibleTypes: string[] = ['BillingPlanApplicationInclusion']
+    export const isBillingPlanApplicationInclusion = (obj?: { __typename?: any } | null): obj is BillingPlanApplicationInclusion => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isBillingPlanApplicationInclusion"')
+      return BillingPlanApplicationInclusion_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const BillingPlanApplicationPrice_possibleTypes: string[] = ['BillingPlanApplicationPrice']
+    export const isBillingPlanApplicationPrice = (obj?: { __typename?: any } | null): obj is BillingPlanApplicationPrice => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isBillingPlanApplicationPrice"')
+      return BillingPlanApplicationPrice_possibleTypes.includes(obj.__typename)
     }
     
 

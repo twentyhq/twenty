@@ -1274,6 +1274,20 @@ type BillingPlan {
   upgradePlanKeys: [BillingPlanKey!]!
 }
 
+type BillingPlanApplicationInclusion {
+  includedPerWorkspace: Int!
+  includedPerWorkspaceMember: Int!
+  isFullyIncluded: Boolean!
+  planKey: BillingPlanKey!
+}
+
+type BillingPlanApplicationPrice {
+  applicationName: String!
+  applicationUniversalIdentifier: String!
+  planInclusions: [BillingPlanApplicationInclusion!]!
+  price: ApplicationBillingPrice!
+}
+
 """The different billing plans available"""
 enum BillingPlanKey {
   ENTERPRISE
@@ -4826,6 +4840,7 @@ type Query {
   barChartData(input: BarChartDataInput!): BarChartData!
   billingApplicationConnectedAccountOwners: [BillingApplicationConnectedAccountOwner!]!
   billingPartnerCode: BillingPartnerCode!
+  billingPlanApplicationPrices: [BillingPlanApplicationPrice!]!
   billingPlans: [BillingPlan!]!
   billingPortalSession(forPaymentMethodUpdate: Boolean, returnUrlPath: String): BillingSession!
   calendarChannels: [PublicCalendarChannel!]!

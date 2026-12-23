@@ -30,6 +30,19 @@ export type SettingsBillingPlanComparisonFeatureRow = {
   type: 'feature';
 };
 
+export type SettingsBillingPlanComparisonApplicationRow = {
+  applicationLabel: string;
+  key: string;
+  plans: Partial<Record<BillingPlanKey, SettingsBillingPlanComparisonCell>>;
+  type: 'application';
+};
+
+// Marks where the rows built from the plans' application inclusions go
+export type SettingsBillingPlanComparisonApplicationsPlaceholder = {
+  type: 'applications';
+};
+
 export type SettingsBillingPlanComparisonRow =
+  | SettingsBillingPlanComparisonApplicationRow
   | SettingsBillingPlanComparisonCategoryRow
   | SettingsBillingPlanComparisonFeatureRow;

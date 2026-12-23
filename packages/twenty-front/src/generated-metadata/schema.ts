@@ -1367,6 +1367,22 @@ export type BillingPlan = {
   upgradePlanKeys: Array<BillingPlanKey>;
 };
 
+export type BillingPlanApplicationInclusion = {
+  __typename?: 'BillingPlanApplicationInclusion';
+  includedPerWorkspace: Scalars['Int']['output'];
+  includedPerWorkspaceMember: Scalars['Int']['output'];
+  isFullyIncluded: Scalars['Boolean']['output'];
+  planKey: BillingPlanKey;
+};
+
+export type BillingPlanApplicationPrice = {
+  __typename?: 'BillingPlanApplicationPrice';
+  applicationName: Scalars['String']['output'];
+  applicationUniversalIdentifier: Scalars['String']['output'];
+  planInclusions: Array<BillingPlanApplicationInclusion>;
+  price: ApplicationBillingPrice;
+};
+
 /** The different billing plans available */
 export enum BillingPlanKey {
   ENTERPRISE = 'ENTERPRISE',
@@ -6744,6 +6760,7 @@ export type Query = {
   barChartData: BarChartData;
   billingApplicationConnectedAccountOwners: Array<BillingApplicationConnectedAccountOwner>;
   billingPartnerCode: BillingPartnerCode;
+  billingPlanApplicationPrices: Array<BillingPlanApplicationPrice>;
   billingPlans: Array<BillingPlan>;
   billingPortalSession: BillingSession;
   calendarChannels: Array<PublicCalendarChannel>;

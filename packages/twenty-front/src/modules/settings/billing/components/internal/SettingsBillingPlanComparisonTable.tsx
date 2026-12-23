@@ -2,12 +2,14 @@ import { isDefined } from 'twenty-shared/utils';
 import { AnimatedFormattedNumber } from '@/settings/billing/components/internal/AnimatedFormattedNumber';
 import { SettingsBillingPlanComparisonTableRow } from '@/settings/billing/components/internal/SettingsBillingPlanComparisonTableRow';
 import { BILLING_PLAN_LABELS } from '@/settings/billing/constants/BillingPlanLabels';
-import { SETTINGS_BILLING_PLAN_COMPARISON_ROWS } from '@/settings/billing/constants/SettingsBillingPlanComparisonRows';
 import { type SettingsBillingComparedPlan } from '@/settings/billing/types/SettingsBillingComparedPlan';
 import {
   type SettingsBillingPlanInterval,
   type SettingsBillingPlanPrices,
 } from '@/settings/billing/types/SettingsBillingPlanComparison';
+import { buildBillingPlanApplicationRows } from '@/settings/billing/utils/buildBillingPlanApplicationRows';
+import { buildBillingPlanComparisonRows } from '@/settings/billing/utils/buildBillingPlanComparisonRows';
+import { getCurrencyPrefix } from '@/localization/utils/getCurrencyPrefix';
 import { useNumberFormat } from '@/localization/hooks/useNumberFormat';
 import { useLingui } from '@lingui/react/macro';
 import { styled } from '@linaria/react';
@@ -20,7 +22,10 @@ import { Tag } from 'twenty-ui/primitives/data-display';
 import { Tooltip } from 'twenty-ui/primitives/surfaces';
 import { MOBILE_VIEWPORT, themeCssVariables } from 'twenty-ui/theme';
 import { useIsMobile } from 'twenty-ui/utilities';
-import { SubscriptionInterval } from '~/generated-metadata/graphql';
+import {
+  type BillingPlanApplicationPricesQuery,
+  SubscriptionInterval,
+} from '~/generated-metadata/graphql';
 
 type SettingsBillingPlanComparisonTableProps = {
   billingInterval: SettingsBillingPlanInterval;
@@ -28,6 +33,7 @@ type SettingsBillingPlanComparisonTableProps = {
   onBillingIntervalChange: (
     billingInterval: SettingsBillingPlanInterval,
   ) => void;
+  planApplicationPrices: BillingPlanApplicationPricesQuery['billingPlanApplicationPrices'];
   planPrices: SettingsBillingPlanPrices;
 };
 
@@ -232,6 +238,7 @@ export const SettingsBillingPlanComparisonTable = ({
   billingInterval,
   comparedPlans,
   onBillingIntervalChange,
+  planApplicationPrices,
   planPrices,
 }: SettingsBillingPlanComparisonTableProps) => {
   const { t } = useLingui();
@@ -239,6 +246,21 @@ export const SettingsBillingPlanComparisonTable = ({
 
   const formatAnimatedPrice = (value: number) =>
     formatNumber(Math.max(0, value));
+
+  const displayedPlanKeys = comparedPlans.map(({ planKey }) => planKey);
+
+  const comparisonRows = buildBillingPlanComparisonRows({
+    applicationRows: buildBillingPlanApplicationRows({
+      displayedPlanKeys,
+      formatAmount: ({ amountCents, currency }) =>
+        `${getCurrencyPrefix(currency)}${formatNumber(amountCents / 100, {
+          decimals: 2,
+          minimumDecimals: amountCents % 100 === 0 ? 0 : 2,
+        })}`,
+      planApplicationPrices,
+    }),
+    displayedPlanKeys,
+  });
 
   const isMobile = useIsMobile();
   const isCompact = comparedPlans.length >= COMPACT_LAYOUT_MIN_PLAN_COUNT;
@@ -352,12 +374,12 @@ export const SettingsBillingPlanComparisonTable = ({
           isCompact={isCompact}
           planCount={comparedPlans.length}
         >
-          {SETTINGS_BILLING_PLAN_COMPARISON_ROWS.map((row, rowIndex) => (
+          {comparisonRows.map((row, rowIndex) => (
             <SettingsBillingPlanComparisonTableRow
-              key={`row-${rowIndex}`}
+              key={row.type === 'application' ? row.key : `row-${rowIndex}`}
               hasTopBorder={rowIndex > 0}
               isCompact={isCompact}
-              planKeys={comparedPlans.map(({ planKey }) => planKey)}
+              planKeys={displayedPlanKeys}
               row={row}
             />
           ))}

@@ -7,6 +7,8 @@ import { ComponentDecorator } from 'twenty-ui/testing';
 import { SettingsBillingPlanComparisonTable } from '@/settings/billing/components/internal/SettingsBillingPlanComparisonTable';
 import { SETTINGS_BILLING_PLAN_PRICE_FALLBACKS } from '@/settings/billing/constants/SettingsBillingPlanPriceFallbacks';
 import {
+  ApplicationBillingPriceCurrency,
+  ApplicationBillingPriceUnit,
   BillingPlanKey,
   SubscriptionInterval,
 } from '~/generated-metadata/graphql';
@@ -46,6 +48,7 @@ const meta = {
         planKey: BillingPlanKey.ENTERPRISE,
       },
     ],
+    planApplicationPrices: [],
     planPrices: SETTINGS_BILLING_PLAN_PRICE_FALLBACKS,
   },
   render: (args) => <BillingComparison {...args} />,
@@ -173,6 +176,54 @@ export const ThreePlansOnSale: Story = {
       );
     }
     await expect(canvas.queryByText('Early')).not.toBeInTheDocument();
+  },
+};
+
+export const ThreePlansOnSaleWithIncludedApplication: Story = {
+  parameters: { container: { width: 800 } },
+  args: {
+    ...ThreePlansOnSale.args,
+    planApplicationPrices: [
+      {
+        __typename: 'BillingPlanApplicationPrice' as const,
+        applicationName: 'LinkedIn',
+        applicationUniversalIdentifier: 'linkedin',
+        planInclusions: [
+          {
+            __typename: 'BillingPlanApplicationInclusion' as const,
+            includedPerWorkspace: 0,
+            includedPerWorkspaceMember: 1,
+            isFullyIncluded: false,
+            planKey: BillingPlanKey.ORGANIZATION_V3,
+          },
+          {
+            __typename: 'BillingPlanApplicationInclusion' as const,
+            includedPerWorkspace: 0,
+            includedPerWorkspaceMember: 0,
+            isFullyIncluded: true,
+            planKey: BillingPlanKey.ENTERPRISE_V2,
+          },
+        ],
+        price: {
+          __typename: 'ApplicationBillingPrice' as const,
+          amountCents: 700,
+          currency: ApplicationBillingPriceCurrency.USD,
+          freeQuantity: null,
+          label: 'Connected account',
+          per: ApplicationBillingPriceUnit.CONNECTED_ACCOUNT,
+          universalIdentifier: 'connected-account',
+        },
+      },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await expect(canvas.getByText('Apps')).toBeVisible();
+    await expect(canvas.getByText('LinkedIn')).toBeVisible();
+    await expect(canvas.getByText('$7/account/month')).toBeVisible();
+    await expect(canvas.getByText('1 free account/user')).toBeVisible();
+    await expect(canvas.getByText('then $7/account/month')).toBeVisible();
   },
 };
 
