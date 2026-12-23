@@ -1,6 +1,7 @@
 import { createRequire } from 'module';
 import path from 'path';
 
+import { isDefined } from '../src/utils/validation/isDefined';
 import { writeStringArrayConstantFile } from './utils/writeStringArrayConstantFile';
 
 type EmojibaseEmoji = {
@@ -25,7 +26,7 @@ const emojibaseEmojis: EmojibaseEmoji[] = requireFromTwentyFront(
 
 // emojibase lists the 26 regional indicator letters without a group: they are flag halves, not emojis.
 const emojis = emojibaseEmojis
-  .filter(({ group }) => group !== undefined)
+  .filter(({ group }) => isDefined(group))
   .flatMap(({ emoji, skins = [] }) => [
     emoji,
     ...skins.map((skin) => skin.emoji),

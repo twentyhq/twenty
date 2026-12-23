@@ -2,6 +2,7 @@ import * as fs from 'fs';
 import path from 'path';
 import ts from 'typescript';
 
+import { isDefined } from '../src/utils/validation/isDefined';
 import { writeStringArrayConstantFile } from './utils/writeStringArrayConstantFile';
 
 const ALL_ICONS_VARIABLE_NAME = 'ALL_ICONS';
@@ -28,7 +29,7 @@ const allIconsInitializer = allIconsSourceFile.statements
   )?.initializer;
 
 if (
-  allIconsInitializer === undefined ||
+  !isDefined(allIconsInitializer) ||
   !ts.isObjectLiteralExpression(allIconsInitializer)
 ) {
   throw new Error(
@@ -37,7 +38,7 @@ if (
 }
 
 const iconNames = allIconsInitializer.properties.map((property) => {
-  if (property.name === undefined || !ts.isIdentifier(property.name)) {
+  if (!isDefined(property.name) || !ts.isIdentifier(property.name)) {
     throw new Error(
       `Unsupported ${ALL_ICONS_VARIABLE_NAME} entry: ${property.getText(allIconsSourceFile)}`,
     );
