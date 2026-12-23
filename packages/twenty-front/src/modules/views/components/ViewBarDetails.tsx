@@ -13,11 +13,13 @@ import { EditableSortChip } from '@/views/editable-chip/components/EditableSortC
 import { currentRecordFiltersComponentState } from '@/object-record/record-filter/states/currentRecordFiltersComponentState';
 import { currentRecordSortsComponentState } from '@/object-record/record-sort/states/currentRecordSortsComponentState';
 import { SoftDeleteFilterChip } from '@/views/components/SoftDeleteFilterChip';
+import { ViewBarChangeMark } from '@/views/components/ViewBarChangeMark';
 import { ViewPresetFilterChip } from '@/views/components/ViewPresetFilterChip';
 import { useApplyCurrentViewFiltersToCurrentRecordFilters } from '@/views/hooks/useApplyCurrentViewFiltersToCurrentRecordFilters';
 import { useApplyCurrentViewSortsToCurrentRecordSorts } from '@/views/hooks/useApplyCurrentViewSortsToCurrentRecordSorts';
 import { useAreViewFiltersDifferentFromRecordFilters } from '@/views/hooks/useAreViewFiltersDifferentFromRecordFilters';
 import { useAreViewSortsDifferentFromRecordSorts } from '@/views/hooks/useAreViewSortsDifferentFromRecordSorts';
+import { useIsAllViewsEnabled } from '@/views/hooks/useIsAllViewsEnabled';
 import { useGetCurrentViewOnly } from '@/views/hooks/useGetCurrentViewOnly';
 
 import { currentRecordFilterGroupsComponentState } from '@/object-record/record-filter-group/states/currentRecordFilterGroupsComponentState';
@@ -37,6 +39,9 @@ import { useApplyCurrentViewFilterGroupsToCurrentRecordFilterGroups } from '@/vi
 import { useAreViewFilterGroupsDifferentFromRecordFilterGroups } from '@/views/hooks/useAreViewFilterGroupsDifferentFromRecordFilterGroups';
 import { useIsViewAnyFieldFilterDifferentFromCurrentAnyFieldFilter } from '@/views/hooks/useIsViewAnyFieldFilterDifferentFromCurrentAnyFieldFilter';
 import { isViewBarExpandedComponentState } from '@/views/states/isViewBarExpandedComponentState';
+import { areViewFiltersDifferentFromRecordFilters } from '@/views/utils/areViewFiltersDifferentFromRecordFilters';
+import { isRecordFilterChangedFromView } from '@/views/utils/isRecordFilterChangedFromView';
+import { isRecordSortChangedFromView } from '@/views/utils/isRecordSortChangedFromView';
 import { isNonEmptyArray, isNonEmptyString } from '@sniptt/guards';
 import { isDefined } from 'twenty-shared/utils';
 import { LightButton } from 'twenty-ui/components/input';
@@ -68,6 +73,7 @@ const StyledChipContainer = styled.div`
   display: flex;
   flex-direction: row;
   gap: ${themeCssVariables.spacing[2]};
+  padding-block: ${themeCssVariables.spacing[1]};
   z-index: 1;
 `;
 
@@ -81,6 +87,7 @@ const StyledFilterContainer = styled.div`
   align-items: center;
   display: flex;
   gap: ${themeCssVariables.spacing[1]};
+  margin-block: calc(-1 * ${themeCssVariables.spacing[1]});
 
   overflow-x: hidden;
 `;
@@ -227,6 +234,23 @@ export const ViewBarDetails = ({
 
   const currentViewPresetFilter = currentView?.presetFilter;
 
+  const isAllViewsEnabled = useIsAllViewsEnabled(objectNameSingular);
+  const canMarkChanges = isAllViewsEnabled && canResetView;
+
+  const viewFilters = currentView?.viewFilters ?? [];
+  const viewSorts = currentView?.viewSorts ?? [];
+
+  const isAdvancedFilterChanged =
+    viewFilterGroupsAreDifferentFromRecordFilterGroups ||
+    areViewFiltersDifferentFromRecordFilters({
+      viewFilters: viewFilters.filter(({ viewFilterGroupId }) =>
+        isDefined(viewFilterGroupId),
+      ),
+      recordFilters: currentRecordFilters.filter(({ recordFilterGroupId }) =>
+        isDefined(recordFilterGroupId),
+      ),
+    });
+
   const shouldExpandViewBar =
     isDefined(currentViewPresetFilter) ||
     shouldShowAnyFieldSearchChip ||
@@ -253,11 +277,21 @@ export const ViewBarDetails = ({
         >
           <StyledChipContainer>
             {isDefined(allSoftDeletedRecordsFilter) && (
-              <SoftDeleteFilterChip
+              <ViewBarChangeMark
                 key={allSoftDeletedRecordsFilter.fieldMetadataId}
-                recordFilter={allSoftDeletedRecordsFilter}
-                viewBarId={viewBarId}
-              />
+                isChanged={
+                  canMarkChanges &&
+                  isRecordFilterChangedFromView({
+                    recordFilter: allSoftDeletedRecordsFilter,
+                    viewFilters,
+                  })
+                }
+              >
+                <SoftDeleteFilterChip
+                  recordFilter={allSoftDeletedRecordsFilter}
+                  viewBarId={viewBarId}
+                />
+              </ViewBarChangeMark>
             )}
             {isDefined(allSoftDeletedRecordsFilter) && (
               <StyledSeparatorContainer>
@@ -265,10 +299,15 @@ export const ViewBarDetails = ({
               </StyledSeparatorContainer>
             )}
             {currentRecordSorts.map((recordSort) => (
-              <EditableSortChip
+              <ViewBarChangeMark
                 key={recordSort.fieldMetadataId}
-                recordSort={recordSort}
-              />
+                isChanged={
+                  canMarkChanges &&
+                  isRecordSortChangedFromView({ recordSort, viewSorts })
+                }
+              >
+                <EditableSortChip recordSort={recordSort} />
+              </ViewBarChangeMark>
             ))}
             {(isDefined(currentViewPresetFilter) ||
               isNonEmptyArray(recordFilters)) &&
@@ -280,9 +319,22 @@ export const ViewBarDetails = ({
             {isDefined(currentViewPresetFilter) && (
               <ViewPresetFilterChip presetFilter={currentViewPresetFilter} />
             )}
-            {shouldShowAnyFieldSearchChip && <AnyFieldSearchDropdownButton />}
+            {shouldShowAnyFieldSearchChip && (
+              <ViewBarChangeMark
+                isChanged={
+                  canMarkChanges &&
+                  viewAnyFieldFilterDifferentFromCurrentAnyFieldFilter
+                }
+              >
+                <AnyFieldSearchDropdownButton />
+              </ViewBarChangeMark>
+            )}
             {shouldShowAdvancedFilterDropdownButton && (
-              <AdvancedFilterDropdownButton />
+              <ViewBarChangeMark
+                isChanged={canMarkChanges && isAdvancedFilterChanged}
+              >
+                <AdvancedFilterDropdownButton />
+              </ViewBarChangeMark>
             )}
             {recordFilters.map((recordFilter) => (
               <ObjectFilterDropdownComponentInstanceContext.Provider
@@ -294,7 +346,14 @@ export const ViewBarDetails = ({
                     }),
                 }}
               >
-                <EditableFilterDropdownButton recordFilter={recordFilter} />
+                <ViewBarChangeMark
+                  isChanged={
+                    canMarkChanges &&
+                    isRecordFilterChangedFromView({ recordFilter, viewFilters })
+                  }
+                >
+                  <EditableFilterDropdownButton recordFilter={recordFilter} />
+                </ViewBarChangeMark>
               </ObjectFilterDropdownComponentInstanceContext.Provider>
             ))}
             {hasFilterButton && (
