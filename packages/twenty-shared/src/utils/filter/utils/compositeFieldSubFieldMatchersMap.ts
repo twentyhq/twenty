@@ -89,11 +89,13 @@ export const COMPOSITE_FIELD_SUB_FIELD_MATCHERS_MAP: Partial<
   [FieldMetadataType.EMAILS]: {
     primaryEmail: matchString,
     additionalEmails: matchRawJson,
+    categories: matchRawJson,
   },
   [FieldMetadataType.PHONES]: {
     primaryPhoneNumber: matchString,
     primaryPhoneCountryCode: matchString,
     primaryPhoneCallingCode: matchString,
+    primaryPhoneCategory: matchString,
     additionalPhones: matchRawJson,
   },
 };

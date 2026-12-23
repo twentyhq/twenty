@@ -133,11 +133,13 @@ export type ActorFilter = {
 export type EmailsFilter = {
   primaryEmail?: StringFilter;
   additionalEmails?: RawJsonFilter;
+  categories?: RawJsonFilter;
 };
 
 export type PhonesFilter = {
   primaryPhoneNumber?: StringFilter;
   primaryPhoneCallingCode?: StringFilter;
+  primaryPhoneCategory?: StringFilter;
   additionalPhones?: RawJsonFilter;
 };
 

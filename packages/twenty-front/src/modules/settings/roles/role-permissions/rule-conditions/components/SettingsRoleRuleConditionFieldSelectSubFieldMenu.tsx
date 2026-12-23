@@ -1,3 +1,4 @@
+import { isFilterOnCategorySubField } from '@/object-record/object-filter-dropdown/utils/isFilterOnCategorySubField';
 /* @license Enterprise */
 import {
   FieldMetadataType,
@@ -47,6 +48,7 @@ export const SettingsRoleRuleConditionFieldSelectSubFieldMenu = ({
 
     return (
       subField.isFilterable &&
+      !isFilterOnCategorySubField(subField.subFieldName) &&
       subFieldProperty?.type !== FieldMetadataType.RAW_JSON
     );
   });

@@ -1,3 +1,4 @@
+import { isFilterOnCategorySubField } from '@/object-record/object-filter-dropdown/utils/isFilterOnCategorySubField';
 /* @license Enterprise */
 
 import { SelectOptionIcon } from '@/ui/input/components/SelectOptionIcon';
@@ -170,6 +171,7 @@ export const SettingsRoleRuleConditionMeValueSelect = ({
       .filter(
         (subField) =>
           subField.isFilterable &&
+          !isFilterOnCategorySubField(subField.subFieldName) &&
           compositeType?.properties.find(
             (property) => property.name === subField.subFieldName,
           )?.type !== FieldMetadataType.RAW_JSON,

@@ -130,7 +130,7 @@ export const SETTINGS_COMPOSITE_FIELD_TYPE_CONFIGS = {
           COMPOSITE_FIELD_SUB_FIELD_LABEL_MESSAGES[FieldMetadataType.EMAILS]
             .categories,
         isImportable: true,
-        isFilterable: false,
+        isFilterable: true,
         isIncludedInUniqueConstraint: false,
         isCategorySubField: true,
       },
@@ -268,7 +268,7 @@ export const SETTINGS_COMPOSITE_FIELD_TYPE_CONFIGS = {
           COMPOSITE_FIELD_SUB_FIELD_LABEL_MESSAGES[FieldMetadataType.PHONES]
             .primaryPhoneCategory,
         isImportable: true,
-        isFilterable: false,
+        isFilterable: true,
         isIncludedInUniqueConstraint: false,
         isCategorySubField: true,
       },

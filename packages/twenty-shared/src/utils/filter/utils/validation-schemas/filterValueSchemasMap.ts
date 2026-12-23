@@ -151,6 +151,18 @@ export const COMPOSITE_SUB_FIELD_VALUE_SCHEMAS = {
       [ViewFilterOperand.IS_NOT]: arrayOfStringsOrVariablesSchema,
     },
   },
+  PHONES: {
+    primaryPhoneCategory: {
+      [ViewFilterOperand.CONTAINS]: arrayOfStringsOrVariablesSchema,
+      [ViewFilterOperand.DOES_NOT_CONTAIN]: arrayOfStringsOrVariablesSchema,
+    },
+  },
+  EMAILS: {
+    categories: {
+      [ViewFilterOperand.CONTAINS]: arrayOfStringsOrVariablesSchema,
+      [ViewFilterOperand.DOES_NOT_CONTAIN]: arrayOfStringsOrVariablesSchema,
+    },
+  },
   ADDRESS: {
     addressCountry: {
       [ViewFilterOperand.CONTAINS]: arrayOfStringsOrVariablesSchema,

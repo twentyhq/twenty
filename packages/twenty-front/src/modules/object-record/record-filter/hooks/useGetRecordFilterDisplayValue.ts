@@ -1,3 +1,6 @@
+import { getFieldMetadataItemCategories } from '@/object-metadata/utils/getFieldMetadataItemCategories';
+import { getCategoryFilterDisplayValue } from '@/object-record/object-filter-dropdown/utils/getCategoryFilterDisplayValue';
+import { isFilterOnCategorySubField } from '@/object-record/object-filter-dropdown/utils/isFilterOnCategorySubField';
 import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { Temporal } from 'temporal-polyfill';
@@ -242,6 +245,25 @@ export const useGetRecordFilterDisplayValue = () => {
             .filter((currency) => currencyCodes.includes(currency.value))
             .map((currency) => currency.label),
         );
+      }
+    }
+
+    if (
+      !operandIsEmptiness &&
+      !recordFilterIsEmpty &&
+      (filterType === 'PHONES' || filterType === 'EMAILS') &&
+      isFilterOnCategorySubField(recordFilter.subFieldName)
+    ) {
+      const selectedCategoryValues = parseJson<string[]>(recordFilter.value);
+
+      if (Array.isArray(selectedCategoryValues)) {
+        return getCategoryFilterDisplayValue({
+          categories: getFieldMetadataItemCategories(
+            getFieldMetadataItemByIdOrThrow(recordFilter.fieldMetadataId)
+              .fieldMetadataItem,
+          ),
+          selectedCategoryValues,
+        });
       }
     }
 
