@@ -2905,7 +2905,7 @@ msgstr "Lägg till objekt, vyer eller länkar på den här fliken."
 #. js-lingui-id: 2zjlN9
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationOperationAmountsSection.tsx
 msgid "Add operation"
-msgstr ""
+msgstr "Lägg till åtgärd"
 
 #. js-lingui-id: Dl5lVI
 #: src/modules/settings/data-model/fields/forms/categories/components/SettingsDataModelFieldCategoriesForm.tsx
@@ -5657,7 +5657,7 @@ msgstr "Bakgrund"
 #. js-lingui-id: k1bLf+
 #: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
 msgid "Background Color"
-msgstr ""
+msgstr "Bakgrundsfärg"
 
 #. js-lingui-id: Hv/jpu
 #: src/modules/advanced-text-editor/components/RichTextColorDropdown.tsx
@@ -9801,7 +9801,7 @@ msgstr "tillgängliga krediter under provperioden"
 #. js-lingui-id: angJdQ
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationOperationAmountsSection.tsx
 msgid "Credits charged per unit of each operation when the application sends no amount, for new installations. Existing installations keep the amount they accepted. A pending operation applies once a published version declares it; a retired one is no longer declared by the latest version."
-msgstr ""
+msgstr "Krediter debiteras per enhet för varje operation när applikationen inte skickar något belopp, för nya installationer. Befintliga installationer behåller det belopp de accepterade. En väntande operation tillämpas när en publicerad version deklarerar den; en avvecklad operation deklareras inte längre av den senaste versionen."
 
 #. js-lingui-id: nbyiz/
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceCreditGrantsTable.tsx
@@ -12829,7 +12829,7 @@ msgstr "Bädda in den här arbetsytan"
 #. js-lingui-id: tKlWWY
 #: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
 msgid "Emoji"
-msgstr ""
+msgstr "Emoji"
 
 #. js-lingui-id: eXoH4Q
 #: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldApiNameForm.tsx
@@ -13604,7 +13604,7 @@ msgstr ""
 #. js-lingui-id: 6NQac3
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationOperationAmountsSection.tsx
 msgid "Error updating operation credits"
-msgstr ""
+msgstr "Fel vid uppdatering av operationskrediter"
 
 #. js-lingui-id: fQYyhK
 #: src/pages/settings/applications/tabs/SettingsApplicationRegistrationOAuthTab.tsx
@@ -17051,12 +17051,12 @@ msgstr "Ikon och namn"
 #. js-lingui-id: omcRJl
 #: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
 msgid "Icon Color"
-msgstr ""
+msgstr "Ikonfärg"
 
 #. js-lingui-id: 2RilNB
 #: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
 msgid "Icon Name"
-msgstr ""
+msgstr "Ikonnamn"
 
 #. js-lingui-id: PHl3wn
 #: src/modules/settings/data-model/fields/forms/constants/SettingsFieldFormDefinition.ts
@@ -18008,7 +18008,7 @@ msgstr "Ogiltigt nummer"
 #. js-lingui-id: qIcLQt
 #: src/modules/settings/applications/validation-schemas/applicationRegistrationOperationAmountsFormSchema.ts
 msgid "Invalid operation name"
-msgstr ""
+msgstr "Ogiltigt operationsnamn"
 
 #. js-lingui-id: IPFW7P
 #: src/modules/auth/sign-in-up/components/internal/SignInUpTwoFactorAuthenticationRecovery.tsx
@@ -20565,7 +20565,7 @@ msgstr "Slår samman..."
 #. js-lingui-id: 5EQdFP
 #: src/pages/settings/profile/appearance/components/SettingsAppearance.tsx
 msgid "Merry CRMas"
-msgstr ""
+msgstr "God CRMas"
 
 #. js-lingui-id: xDAtGP
 #: src/modules/activities/emails/components/ChatThreadComposer.tsx
@@ -21964,7 +21964,7 @@ msgstr "Nästa vecka"
 #. js-lingui-id: SSqhV1
 #: src/modules/christmas/components/ChristmasBadge.tsx
 msgid "Nice list only"
-msgstr ""
+msgstr "Endast snällistan"
 
 #. js-lingui-id: ulck7h
 #: src/modules/object-record/record-merge/utils/getPositionWordLabel.ts
@@ -23213,7 +23213,7 @@ msgstr "Inte inkluderad"
 #. js-lingui-id: dMQ281
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
 msgid "Not included in {planLabel}: {lostFeatures}."
-msgstr ""
+msgstr "Ingår inte i {planLabel}: {lostFeatures}."
 
 #. js-lingui-id: xIq8qT
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
@@ -24188,17 +24188,17 @@ msgstr "Operation"
 #. js-lingui-id: D+erQt
 #: src/modules/settings/applications/validation-schemas/applicationRegistrationOperationAmountsFormSchema.ts
 msgid "Operation already listed"
-msgstr ""
+msgstr "Operationen finns redan i listan"
 
 #. js-lingui-id: Mvcz8r
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationOperationAmountsSection.tsx
 msgid "Operation credits"
-msgstr ""
+msgstr "Operationskrediter"
 
 #. js-lingui-id: Lg4fNn
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationOperationAmountsSection.tsx
 msgid "Operation credits updated"
-msgstr ""
+msgstr "Operationskrediter har uppdaterats"
 
 #. js-lingui-id: 8m1COB
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminHealthStatusRightContainer.tsx
@@ -24971,7 +24971,7 @@ msgstr "Väntar"
 #. js-lingui-id: lok/pL
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationOperationAmountsSection.tsx
 msgid "Pending operation"
-msgstr ""
+msgstr "Väntande operation"
 
 #. js-lingui-id: 1wdjme
 #: src/modules/getting-started/components/step-preview/GettingStartedImportPreview.tsx
@@ -27205,7 +27205,7 @@ msgstr "Ta bort modellen \"{0}\""
 #. js-lingui-id: udj3CW
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationOperationAmountsSection.tsx
 msgid "Remove operation"
-msgstr ""
+msgstr "Ta bort operation"
 
 #. js-lingui-id: 00Lxnh
 #: src/modules/settings/data-model/fields/forms/categories/components/SettingsDataModelFieldCategoryFormOptionRow.tsx
@@ -27778,7 +27778,7 @@ msgstr "Bevarandetid"
 #. js-lingui-id: /dZHiz
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationOperationAmountsSection.tsx
 msgid "Retired operation"
-msgstr ""
+msgstr "Avvecklad operation"
 
 #. js-lingui-id: 6gRgw8
 #: src/modules/activities/emails/components/ChatThreadPendingMessage.tsx

@@ -1549,7 +1549,7 @@ msgstr "Une pièce jointe"
 #. js-lingui-id: 5uFdX1
 #: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-avatar-field-or-throw.util.ts
 msgid "An avatar holds only one of an icon, an emoji or an image."
-msgstr ""
+msgstr "Un avatar ne contient qu’une seule icône, un seul emoji ou une seule image."
 
 #. js-lingui-id: eW83iC
 #: src/modules/messaging/message-import-manager/drivers/microsoft/exceptions/microsoft-import-driver.exception.ts
@@ -2335,12 +2335,12 @@ msgstr "La couleur de l'avatar doit être l'une des suivantes : {allowedColors}"
 #. js-lingui-id: u/us2L
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-avatar-flat-field-metadata.util.ts
 msgid "Avatar default value has an unsupported color"
-msgstr ""
+msgstr "La valeur par défaut de l’avatar a une couleur non prise en charge"
 
 #. js-lingui-id: JWET1e
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-avatar-flat-field-metadata.util.ts
 msgid "Avatar default value holds only one of an icon or an emoji"
-msgstr ""
+msgstr "La valeur par défaut de l’avatar ne contient qu’une seule icône ou un seul emoji"
 
 #. js-lingui-id: 76APLT
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-avatar.util.ts
@@ -7949,7 +7949,7 @@ msgstr "Requête de classification invalide."
 #. js-lingui-id: yxYj8A
 #: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-avatar-color-sub-field-or-throw.util.ts
 msgid "Invalid color for avatar."
-msgstr ""
+msgstr "Couleur non valide pour l’avatar."
 
 #. js-lingui-id: lyfeGa
 #: src/engine/metadata-modules/command-menu-item/command-menu-item.exception.ts
@@ -8645,7 +8645,7 @@ msgstr "Valeur invalide pour l'adresse."
 #. js-lingui-id: rYRFrP
 #: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-avatar-field-or-throw.util.ts
 msgid "Invalid value for avatar."
-msgstr ""
+msgstr "Valeur non valide pour l’avatar."
 
 #. js-lingui-id: D9hzmE
 #: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-currency-field-or-throw.util.ts
@@ -15691,7 +15691,7 @@ msgstr "Le champ utilisé comme libellé d'enregistrement ne peut pas être une 
 #. js-lingui-id: aqUD29
 #: src/engine/metadata-modules/flat-view-group/utils/from-update-view-group-input-to-flat-view-group-to-update-or-throw.util.ts
 msgid "The field value of a view group owned by an application cannot be changed"
-msgstr ""
+msgstr "La valeur du champ d'un groupe de vues appartenant à une application ne peut pas être modifiée"
 
 #. js-lingui-id: LdhPiK
 #: src/engine/metadata-modules/object-permission/field-permission/field-permission.service.ts
@@ -16200,7 +16200,7 @@ msgstr "Le fichier téléversé est plus volumineux que déclaré."
 #. js-lingui-id: 5F19Ra
 #: src/engine/metadata-modules/flat-view-group/utils/from-update-view-group-input-to-flat-view-group-to-update-or-throw.util.ts
 msgid "The value of a group that comes from an application cannot be changed"
-msgstr ""
+msgstr "La valeur d'un groupe provenant d'une application ne peut pas être modifiée"
 
 #. js-lingui-id: 9bYo5E
 #: src/modules/connected-account-sync-webhooks/connected-account-sync-webhook.exception.ts
@@ -16741,7 +16741,7 @@ msgstr "Ce champ ne peut pas être modifié."
 #. js-lingui-id: +tqWzT
 #: src/engine/twenty-orm/field-operations/files-field-sync/utils/validate-file-mime-type-or-throw.util.ts
 msgid "This field does not accept this type of file."
-msgstr ""
+msgstr "Ce champ n’accepte pas ce type de fichier."
 
 #. js-lingui-id: Bp6UAi
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -18793,7 +18793,7 @@ msgstr "La hiérarchie des groupes de filtres de la vue dépasse la profondeur m
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
 msgid "View filter group logical operator is required"
-msgstr ""
+msgstr "L'opérateur logique du groupe de filtres de vue est requis"
 
 #. js-lingui-id: LDRmbx
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-creation.util.ts
@@ -18842,7 +18842,7 @@ msgstr "Filtre de vue à mettre à jour introuvable"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-update.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-update.util.ts
 msgid "View filter value is required"
-msgstr ""
+msgstr "La valeur du filtre de vue est requise"
 
 #. js-lingui-id: bM1MKh
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-creation.util.ts
@@ -18892,7 +18892,7 @@ msgstr "Vue parente à mettre à jour introuvable"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-group-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-group-validator.service.ts
 msgid "View group visibility and position are required"
-msgstr ""
+msgstr "La visibilité et la position du groupe de vues sont requises"
 
 #. js-lingui-id: M7KWZV
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-creation.util.ts

@@ -2905,7 +2905,7 @@ msgstr "Προσθέστε αντικείμενα, προβολές ή συνδ�
 #. js-lingui-id: 2zjlN9
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationOperationAmountsSection.tsx
 msgid "Add operation"
-msgstr ""
+msgstr "Προσθήκη λειτουργίας"
 
 #. js-lingui-id: Dl5lVI
 #: src/modules/settings/data-model/fields/forms/categories/components/SettingsDataModelFieldCategoriesForm.tsx
@@ -5657,7 +5657,7 @@ msgstr "Υπόβαθρο"
 #. js-lingui-id: k1bLf+
 #: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
 msgid "Background Color"
-msgstr ""
+msgstr "Χρώμα φόντου"
 
 #. js-lingui-id: Hv/jpu
 #: src/modules/advanced-text-editor/components/RichTextColorDropdown.tsx
@@ -9801,7 +9801,7 @@ msgstr "διαθέσιμες πιστώσεις κατά την περίοδο �
 #. js-lingui-id: angJdQ
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationOperationAmountsSection.tsx
 msgid "Credits charged per unit of each operation when the application sends no amount, for new installations. Existing installations keep the amount they accepted. A pending operation applies once a published version declares it; a retired one is no longer declared by the latest version."
-msgstr ""
+msgstr "Πιστώσεις που χρεώνονται ανά μονάδα κάθε ενέργειας όταν η εφαρμογή δεν στέλνει ποσό, για νέες εγκαταστάσεις. Οι υπάρχουσες εγκαταστάσεις διατηρούν το ποσό που αποδέχτηκαν. Μια ενέργεια σε εκκρεμότητα εφαρμόζεται μόλις μια δημοσιευμένη έκδοση τη δηλώσει· μια αποσυρμένη δεν δηλώνεται πλέον από την πιο πρόσφατη έκδοση."
 
 #. js-lingui-id: nbyiz/
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceCreditGrantsTable.tsx
@@ -12829,7 +12829,7 @@ msgstr "Ενσωμάτωση αυτού του χώρου εργασίας"
 #. js-lingui-id: tKlWWY
 #: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
 msgid "Emoji"
-msgstr ""
+msgstr "Emoji"
 
 #. js-lingui-id: eXoH4Q
 #: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldApiNameForm.tsx
@@ -13604,7 +13604,7 @@ msgstr ""
 #. js-lingui-id: 6NQac3
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationOperationAmountsSection.tsx
 msgid "Error updating operation credits"
-msgstr ""
+msgstr "Σφάλμα κατά την ενημέρωση των πιστώσεων ενέργειας"
 
 #. js-lingui-id: fQYyhK
 #: src/pages/settings/applications/tabs/SettingsApplicationRegistrationOAuthTab.tsx
@@ -17051,12 +17051,12 @@ msgstr "Εικονίδιο και Όνομα"
 #. js-lingui-id: omcRJl
 #: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
 msgid "Icon Color"
-msgstr ""
+msgstr "Χρώμα εικονιδίου"
 
 #. js-lingui-id: 2RilNB
 #: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
 msgid "Icon Name"
-msgstr ""
+msgstr "Όνομα εικονιδίου"
 
 #. js-lingui-id: PHl3wn
 #: src/modules/settings/data-model/fields/forms/constants/SettingsFieldFormDefinition.ts
@@ -18008,7 +18008,7 @@ msgstr "Μη έγκυρος αριθμός"
 #. js-lingui-id: qIcLQt
 #: src/modules/settings/applications/validation-schemas/applicationRegistrationOperationAmountsFormSchema.ts
 msgid "Invalid operation name"
-msgstr ""
+msgstr "Μη έγκυρο όνομα ενέργειας"
 
 #. js-lingui-id: IPFW7P
 #: src/modules/auth/sign-in-up/components/internal/SignInUpTwoFactorAuthenticationRecovery.tsx
@@ -20565,7 +20565,7 @@ msgstr "Συγχώνευση..."
 #. js-lingui-id: 5EQdFP
 #: src/pages/settings/profile/appearance/components/SettingsAppearance.tsx
 msgid "Merry CRMas"
-msgstr ""
+msgstr "Καλά Χριστούγεννα"
 
 #. js-lingui-id: xDAtGP
 #: src/modules/activities/emails/components/ChatThreadComposer.tsx
@@ -21962,7 +21962,7 @@ msgstr "Επόμενη εβδομάδα"
 #. js-lingui-id: SSqhV1
 #: src/modules/christmas/components/ChristmasBadge.tsx
 msgid "Nice list only"
-msgstr ""
+msgstr "Μόνο για τη λίστα των καλών"
 
 #. js-lingui-id: ulck7h
 #: src/modules/object-record/record-merge/utils/getPositionWordLabel.ts
@@ -23211,7 +23211,7 @@ msgstr "Δεν περιλαμβάνεται"
 #. js-lingui-id: dMQ281
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
 msgid "Not included in {planLabel}: {lostFeatures}."
-msgstr ""
+msgstr "Δεν περιλαμβάνονται στο {planLabel}: {lostFeatures}."
 
 #. js-lingui-id: xIq8qT
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
@@ -24186,17 +24186,17 @@ msgstr "Λειτουργία"
 #. js-lingui-id: D+erQt
 #: src/modules/settings/applications/validation-schemas/applicationRegistrationOperationAmountsFormSchema.ts
 msgid "Operation already listed"
-msgstr ""
+msgstr "Η ενέργεια αναφέρεται ήδη"
 
 #. js-lingui-id: Mvcz8r
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationOperationAmountsSection.tsx
 msgid "Operation credits"
-msgstr ""
+msgstr "Πιστώσεις ενέργειας"
 
 #. js-lingui-id: Lg4fNn
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationOperationAmountsSection.tsx
 msgid "Operation credits updated"
-msgstr ""
+msgstr "Οι πιστώσεις ενέργειας ενημερώθηκαν"
 
 #. js-lingui-id: 8m1COB
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminHealthStatusRightContainer.tsx
@@ -24969,7 +24969,7 @@ msgstr "Εκκρεμεί"
 #. js-lingui-id: lok/pL
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationOperationAmountsSection.tsx
 msgid "Pending operation"
-msgstr ""
+msgstr "Ενέργεια σε εκκρεμότητα"
 
 #. js-lingui-id: 1wdjme
 #: src/modules/getting-started/components/step-preview/GettingStartedImportPreview.tsx
@@ -27203,7 +27203,7 @@ msgstr "Αφαίρεση μοντέλου \"{0}\""
 #. js-lingui-id: udj3CW
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationOperationAmountsSection.tsx
 msgid "Remove operation"
-msgstr ""
+msgstr "Αφαίρεση ενέργειας"
 
 #. js-lingui-id: 00Lxnh
 #: src/modules/settings/data-model/fields/forms/categories/components/SettingsDataModelFieldCategoryFormOptionRow.tsx
@@ -27776,7 +27776,7 @@ msgstr "Διατήρηση"
 #. js-lingui-id: /dZHiz
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationOperationAmountsSection.tsx
 msgid "Retired operation"
-msgstr ""
+msgstr "Αποσυρμένη ενέργεια"
 
 #. js-lingui-id: 6gRgw8
 #: src/modules/activities/emails/components/ChatThreadPendingMessage.tsx

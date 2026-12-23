@@ -2905,7 +2905,7 @@ msgstr "将对象、视图或链接添加到此选项卡。"
 #. js-lingui-id: 2zjlN9
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationOperationAmountsSection.tsx
 msgid "Add operation"
-msgstr ""
+msgstr "添加操作"
 
 #. js-lingui-id: Dl5lVI
 #: src/modules/settings/data-model/fields/forms/categories/components/SettingsDataModelFieldCategoriesForm.tsx
@@ -5657,7 +5657,7 @@ msgstr "背景"
 #. js-lingui-id: k1bLf+
 #: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
 msgid "Background Color"
-msgstr ""
+msgstr "背景颜色"
 
 #. js-lingui-id: Hv/jpu
 #: src/modules/advanced-text-editor/components/RichTextColorDropdown.tsx
@@ -9801,7 +9801,7 @@ msgstr "试用期内可用的积分"
 #. js-lingui-id: angJdQ
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationOperationAmountsSection.tsx
 msgid "Credits charged per unit of each operation when the application sends no amount, for new installations. Existing installations keep the amount they accepted. A pending operation applies once a published version declares it; a retired one is no longer declared by the latest version."
-msgstr ""
+msgstr "对于新安装项，当应用未发送数量时，每项操作按单位收取的积分。现有安装项保留其接受的数量。待定操作会在已发布版本声明该操作后生效；已弃用操作不再由最新版本声明。"
 
 #. js-lingui-id: nbyiz/
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceCreditGrantsTable.tsx
@@ -12829,7 +12829,7 @@ msgstr "嵌入此工作区"
 #. js-lingui-id: tKlWWY
 #: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
 msgid "Emoji"
-msgstr ""
+msgstr "表情符号"
 
 #. js-lingui-id: eXoH4Q
 #: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldApiNameForm.tsx
@@ -13604,7 +13604,7 @@ msgstr ""
 #. js-lingui-id: 6NQac3
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationOperationAmountsSection.tsx
 msgid "Error updating operation credits"
-msgstr ""
+msgstr "更新操作积分时出错"
 
 #. js-lingui-id: fQYyhK
 #: src/pages/settings/applications/tabs/SettingsApplicationRegistrationOAuthTab.tsx
@@ -17051,12 +17051,12 @@ msgstr "图标和名称"
 #. js-lingui-id: omcRJl
 #: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
 msgid "Icon Color"
-msgstr ""
+msgstr "图标颜色"
 
 #. js-lingui-id: 2RilNB
 #: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
 msgid "Icon Name"
-msgstr ""
+msgstr "图标名称"
 
 #. js-lingui-id: PHl3wn
 #: src/modules/settings/data-model/fields/forms/constants/SettingsFieldFormDefinition.ts
@@ -18008,7 +18008,7 @@ msgstr "无效的数字"
 #. js-lingui-id: qIcLQt
 #: src/modules/settings/applications/validation-schemas/applicationRegistrationOperationAmountsFormSchema.ts
 msgid "Invalid operation name"
-msgstr ""
+msgstr "操作名称无效"
 
 #. js-lingui-id: IPFW7P
 #: src/modules/auth/sign-in-up/components/internal/SignInUpTwoFactorAuthenticationRecovery.tsx
@@ -20565,7 +20565,7 @@ msgstr "正在合并…"
 #. js-lingui-id: 5EQdFP
 #: src/pages/settings/profile/appearance/components/SettingsAppearance.tsx
 msgid "Merry CRMas"
-msgstr ""
+msgstr "圣诞快乐"
 
 #. js-lingui-id: xDAtGP
 #: src/modules/activities/emails/components/ChatThreadComposer.tsx
@@ -21962,7 +21962,7 @@ msgstr "下周"
 #. js-lingui-id: SSqhV1
 #: src/modules/christmas/components/ChristmasBadge.tsx
 msgid "Nice list only"
-msgstr ""
+msgstr "仅限乖孩子名单"
 
 #. js-lingui-id: ulck7h
 #: src/modules/object-record/record-merge/utils/getPositionWordLabel.ts
@@ -23211,7 +23211,7 @@ msgstr "不包含"
 #. js-lingui-id: dMQ281
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
 msgid "Not included in {planLabel}: {lostFeatures}."
-msgstr ""
+msgstr "{planLabel} 不包含：{lostFeatures}。"
 
 #. js-lingui-id: xIq8qT
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
@@ -24186,17 +24186,17 @@ msgstr "操作"
 #. js-lingui-id: D+erQt
 #: src/modules/settings/applications/validation-schemas/applicationRegistrationOperationAmountsFormSchema.ts
 msgid "Operation already listed"
-msgstr ""
+msgstr "操作已列出"
 
 #. js-lingui-id: Mvcz8r
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationOperationAmountsSection.tsx
 msgid "Operation credits"
-msgstr ""
+msgstr "操作积分"
 
 #. js-lingui-id: Lg4fNn
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationOperationAmountsSection.tsx
 msgid "Operation credits updated"
-msgstr ""
+msgstr "操作积分已更新"
 
 #. js-lingui-id: 8m1COB
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminHealthStatusRightContainer.tsx
@@ -24969,7 +24969,7 @@ msgstr "待处理"
 #. js-lingui-id: lok/pL
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationOperationAmountsSection.tsx
 msgid "Pending operation"
-msgstr ""
+msgstr "待定操作"
 
 #. js-lingui-id: 1wdjme
 #: src/modules/getting-started/components/step-preview/GettingStartedImportPreview.tsx
@@ -27203,7 +27203,7 @@ msgstr "移除模型 \"{0}\""
 #. js-lingui-id: udj3CW
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationOperationAmountsSection.tsx
 msgid "Remove operation"
-msgstr ""
+msgstr "移除操作"
 
 #. js-lingui-id: 00Lxnh
 #: src/modules/settings/data-model/fields/forms/categories/components/SettingsDataModelFieldCategoryFormOptionRow.tsx
@@ -27776,7 +27776,7 @@ msgstr "保留期"
 #. js-lingui-id: /dZHiz
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationOperationAmountsSection.tsx
 msgid "Retired operation"
-msgstr ""
+msgstr "已弃用操作"
 
 #. js-lingui-id: 6gRgw8
 #: src/modules/activities/emails/components/ChatThreadPendingMessage.tsx

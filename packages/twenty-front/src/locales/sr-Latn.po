@@ -2905,7 +2905,7 @@ msgstr "Dodajte objekte, prikaze ili veze na ovu karticu."
 #. js-lingui-id: 2zjlN9
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationOperationAmountsSection.tsx
 msgid "Add operation"
-msgstr ""
+msgstr "Dodajte operaciju"
 
 #. js-lingui-id: Dl5lVI
 #: src/modules/settings/data-model/fields/forms/categories/components/SettingsDataModelFieldCategoriesForm.tsx
@@ -5657,7 +5657,7 @@ msgstr "Pozadina"
 #. js-lingui-id: k1bLf+
 #: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
 msgid "Background Color"
-msgstr ""
+msgstr "Boja pozadine"
 
 #. js-lingui-id: Hv/jpu
 #: src/modules/advanced-text-editor/components/RichTextColorDropdown.tsx
@@ -9801,7 +9801,7 @@ msgstr "krediti dostupni tokom probnog perioda"
 #. js-lingui-id: angJdQ
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationOperationAmountsSection.tsx
 msgid "Credits charged per unit of each operation when the application sends no amount, for new installations. Existing installations keep the amount they accepted. A pending operation applies once a published version declares it; a retired one is no longer declared by the latest version."
-msgstr ""
+msgstr "Krediti koji se naplaćuju po jedinici svake operacije kada aplikacija ne šalje iznos, za nove instalacije. Postojeće instalacije zadržavaju iznos koji su prihvatile. Operacija na čekanju primenjuje se kada je objavljena verzija navede; povučenu više ne navodi najnovija verzija."
 
 #. js-lingui-id: nbyiz/
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceCreditGrantsTable.tsx
@@ -12829,7 +12829,7 @@ msgstr "Umetanje ovog radnog prostora"
 #. js-lingui-id: tKlWWY
 #: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
 msgid "Emoji"
-msgstr ""
+msgstr "Emodži"
 
 #. js-lingui-id: eXoH4Q
 #: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldApiNameForm.tsx
@@ -13604,7 +13604,7 @@ msgstr "Greška pri deinstaliranju aplikacije."
 #. js-lingui-id: 6NQac3
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationOperationAmountsSection.tsx
 msgid "Error updating operation credits"
-msgstr ""
+msgstr "Greška pri ažuriranju kredita za operaciju"
 
 #. js-lingui-id: fQYyhK
 #: src/pages/settings/applications/tabs/SettingsApplicationRegistrationOAuthTab.tsx
@@ -17051,12 +17051,12 @@ msgstr "Ikona i ime"
 #. js-lingui-id: omcRJl
 #: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
 msgid "Icon Color"
-msgstr ""
+msgstr "Boja ikone"
 
 #. js-lingui-id: 2RilNB
 #: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
 msgid "Icon Name"
-msgstr ""
+msgstr "Naziv ikone"
 
 #. js-lingui-id: PHl3wn
 #: src/modules/settings/data-model/fields/forms/constants/SettingsFieldFormDefinition.ts
@@ -18008,7 +18008,7 @@ msgstr "Nevažeći broj"
 #. js-lingui-id: qIcLQt
 #: src/modules/settings/applications/validation-schemas/applicationRegistrationOperationAmountsFormSchema.ts
 msgid "Invalid operation name"
-msgstr ""
+msgstr "Nevažeći naziv operacije"
 
 #. js-lingui-id: IPFW7P
 #: src/modules/auth/sign-in-up/components/internal/SignInUpTwoFactorAuthenticationRecovery.tsx
@@ -20565,7 +20565,7 @@ msgstr "Spajanje..."
 #. js-lingui-id: 5EQdFP
 #: src/pages/settings/profile/appearance/components/SettingsAppearance.tsx
 msgid "Merry CRMas"
-msgstr ""
+msgstr "Srećan CRMas"
 
 #. js-lingui-id: xDAtGP
 #: src/modules/activities/emails/components/ChatThreadComposer.tsx
@@ -21962,7 +21962,7 @@ msgstr "Sledeće nedelje"
 #. js-lingui-id: SSqhV1
 #: src/modules/christmas/components/ChristmasBadge.tsx
 msgid "Nice list only"
-msgstr ""
+msgstr "Samo lista dobrih"
 
 #. js-lingui-id: ulck7h
 #: src/modules/object-record/record-merge/utils/getPositionWordLabel.ts
@@ -23211,7 +23211,7 @@ msgstr "Nije uključeno"
 #. js-lingui-id: dMQ281
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
 msgid "Not included in {planLabel}: {lostFeatures}."
-msgstr ""
+msgstr "Nije uključeno u {planLabel}: {lostFeatures}."
 
 #. js-lingui-id: xIq8qT
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
@@ -24186,17 +24186,17 @@ msgstr "Operacija"
 #. js-lingui-id: D+erQt
 #: src/modules/settings/applications/validation-schemas/applicationRegistrationOperationAmountsFormSchema.ts
 msgid "Operation already listed"
-msgstr ""
+msgstr "Operacija je već navedena"
 
 #. js-lingui-id: Mvcz8r
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationOperationAmountsSection.tsx
 msgid "Operation credits"
-msgstr ""
+msgstr "Krediti za operaciju"
 
 #. js-lingui-id: Lg4fNn
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationOperationAmountsSection.tsx
 msgid "Operation credits updated"
-msgstr ""
+msgstr "Krediti za operaciju su ažurirani"
 
 #. js-lingui-id: 8m1COB
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminHealthStatusRightContainer.tsx
@@ -24969,7 +24969,7 @@ msgstr "Na čekanju"
 #. js-lingui-id: lok/pL
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationOperationAmountsSection.tsx
 msgid "Pending operation"
-msgstr ""
+msgstr "Operacija na čekanju"
 
 #. js-lingui-id: 1wdjme
 #: src/modules/getting-started/components/step-preview/GettingStartedImportPreview.tsx
@@ -27203,7 +27203,7 @@ msgstr "Ukloni model \"{0}\""
 #. js-lingui-id: udj3CW
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationOperationAmountsSection.tsx
 msgid "Remove operation"
-msgstr ""
+msgstr "Ukloni operaciju"
 
 #. js-lingui-id: 00Lxnh
 #: src/modules/settings/data-model/fields/forms/categories/components/SettingsDataModelFieldCategoryFormOptionRow.tsx
@@ -27776,7 +27776,7 @@ msgstr "Period čuvanja"
 #. js-lingui-id: /dZHiz
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationOperationAmountsSection.tsx
 msgid "Retired operation"
-msgstr ""
+msgstr "Povučena operacija"
 
 #. js-lingui-id: 6gRgw8
 #: src/modules/activities/emails/components/ChatThreadPendingMessage.tsx

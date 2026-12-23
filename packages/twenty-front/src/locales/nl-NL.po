@@ -2905,7 +2905,7 @@ msgstr "Voeg objecten, weergaven of links toe aan dit tabblad."
 #. js-lingui-id: 2zjlN9
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationOperationAmountsSection.tsx
 msgid "Add operation"
-msgstr ""
+msgstr "Bewerking toevoegen"
 
 #. js-lingui-id: Dl5lVI
 #: src/modules/settings/data-model/fields/forms/categories/components/SettingsDataModelFieldCategoriesForm.tsx
@@ -5657,7 +5657,7 @@ msgstr "Achtergrond"
 #. js-lingui-id: k1bLf+
 #: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
 msgid "Background Color"
-msgstr ""
+msgstr "Achtergrondkleur"
 
 #. js-lingui-id: Hv/jpu
 #: src/modules/advanced-text-editor/components/RichTextColorDropdown.tsx
@@ -9801,7 +9801,7 @@ msgstr "credits beschikbaar tijdens de proefperiode"
 #. js-lingui-id: angJdQ
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationOperationAmountsSection.tsx
 msgid "Credits charged per unit of each operation when the application sends no amount, for new installations. Existing installations keep the amount they accepted. A pending operation applies once a published version declares it; a retired one is no longer declared by the latest version."
-msgstr ""
+msgstr "Voor nieuwe installaties worden credits per eenheid van elke bewerking in rekening gebracht wanneer de applicatie geen bedrag verzendt. Bestaande installaties behouden het bedrag dat ze hebben geaccepteerd. Een in afwachting zijnde bewerking wordt toegepast zodra een gepubliceerde versie deze declareert; een buiten gebruik gestelde bewerking wordt niet langer gedeclareerd door de nieuwste versie."
 
 #. js-lingui-id: nbyiz/
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceCreditGrantsTable.tsx
@@ -12829,7 +12829,7 @@ msgstr "Deze werkruimte insluiten"
 #. js-lingui-id: tKlWWY
 #: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
 msgid "Emoji"
-msgstr ""
+msgstr "Emoji"
 
 #. js-lingui-id: eXoH4Q
 #: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldApiNameForm.tsx
@@ -13604,7 +13604,7 @@ msgstr ""
 #. js-lingui-id: 6NQac3
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationOperationAmountsSection.tsx
 msgid "Error updating operation credits"
-msgstr ""
+msgstr "Fout bij het bijwerken van bewerkingscredits"
 
 #. js-lingui-id: fQYyhK
 #: src/pages/settings/applications/tabs/SettingsApplicationRegistrationOAuthTab.tsx
@@ -17051,12 +17051,12 @@ msgstr "Icoon en naam"
 #. js-lingui-id: omcRJl
 #: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
 msgid "Icon Color"
-msgstr ""
+msgstr "Icoonkleur"
 
 #. js-lingui-id: 2RilNB
 #: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
 msgid "Icon Name"
-msgstr ""
+msgstr "Icoonnaam"
 
 #. js-lingui-id: PHl3wn
 #: src/modules/settings/data-model/fields/forms/constants/SettingsFieldFormDefinition.ts
@@ -18008,7 +18008,7 @@ msgstr "Ongeldig getal"
 #. js-lingui-id: qIcLQt
 #: src/modules/settings/applications/validation-schemas/applicationRegistrationOperationAmountsFormSchema.ts
 msgid "Invalid operation name"
-msgstr ""
+msgstr "Ongeldige bewerkingsnaam"
 
 #. js-lingui-id: IPFW7P
 #: src/modules/auth/sign-in-up/components/internal/SignInUpTwoFactorAuthenticationRecovery.tsx
@@ -20565,7 +20565,7 @@ msgstr "Samenvoegen..."
 #. js-lingui-id: 5EQdFP
 #: src/pages/settings/profile/appearance/components/SettingsAppearance.tsx
 msgid "Merry CRMas"
-msgstr ""
+msgstr "Vrolijk CRMas"
 
 #. js-lingui-id: xDAtGP
 #: src/modules/activities/emails/components/ChatThreadComposer.tsx
@@ -21962,7 +21962,7 @@ msgstr "Volgende week"
 #. js-lingui-id: SSqhV1
 #: src/modules/christmas/components/ChristmasBadge.tsx
 msgid "Nice list only"
-msgstr ""
+msgstr "Alleen de lijst met brave kinderen"
 
 #. js-lingui-id: ulck7h
 #: src/modules/object-record/record-merge/utils/getPositionWordLabel.ts
@@ -23211,7 +23211,7 @@ msgstr "Niet inbegrepen"
 #. js-lingui-id: dMQ281
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
 msgid "Not included in {planLabel}: {lostFeatures}."
-msgstr ""
+msgstr "Niet inbegrepen in {planLabel}: {lostFeatures}."
 
 #. js-lingui-id: xIq8qT
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
@@ -24186,17 +24186,17 @@ msgstr "Operatie"
 #. js-lingui-id: D+erQt
 #: src/modules/settings/applications/validation-schemas/applicationRegistrationOperationAmountsFormSchema.ts
 msgid "Operation already listed"
-msgstr ""
+msgstr "Bewerking is al vermeld"
 
 #. js-lingui-id: Mvcz8r
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationOperationAmountsSection.tsx
 msgid "Operation credits"
-msgstr ""
+msgstr "Bewerkingscredits"
 
 #. js-lingui-id: Lg4fNn
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationOperationAmountsSection.tsx
 msgid "Operation credits updated"
-msgstr ""
+msgstr "Bewerkingscredits bijgewerkt"
 
 #. js-lingui-id: 8m1COB
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminHealthStatusRightContainer.tsx
@@ -24969,7 +24969,7 @@ msgstr "In afwachting"
 #. js-lingui-id: lok/pL
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationOperationAmountsSection.tsx
 msgid "Pending operation"
-msgstr ""
+msgstr "In afwachting zijnde bewerking"
 
 #. js-lingui-id: 1wdjme
 #: src/modules/getting-started/components/step-preview/GettingStartedImportPreview.tsx
@@ -27203,7 +27203,7 @@ msgstr "Model \"{0}\" verwijderen"
 #. js-lingui-id: udj3CW
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationOperationAmountsSection.tsx
 msgid "Remove operation"
-msgstr ""
+msgstr "Bewerking verwijderen"
 
 #. js-lingui-id: 00Lxnh
 #: src/modules/settings/data-model/fields/forms/categories/components/SettingsDataModelFieldCategoryFormOptionRow.tsx
@@ -27776,7 +27776,7 @@ msgstr "Bewaartermijn"
 #. js-lingui-id: /dZHiz
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationOperationAmountsSection.tsx
 msgid "Retired operation"
-msgstr ""
+msgstr "Buiten gebruik gestelde bewerking"
 
 #. js-lingui-id: 6gRgw8
 #: src/modules/activities/emails/components/ChatThreadPendingMessage.tsx
