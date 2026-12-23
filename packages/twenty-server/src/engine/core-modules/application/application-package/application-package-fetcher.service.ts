@@ -19,7 +19,9 @@ import { z } from 'zod';
 import { buildBundledApplicationPackageJson } from 'src/engine/core-modules/application/application-bundled/utils/build-bundled-application-package-json.util';
 import { findBundledApplication } from 'src/engine/core-modules/application/application-bundled/utils/find-bundled-application.util';
 import { assertTarballIntegrityOrThrow } from 'src/engine/core-modules/application/application-package/utils/assert-tarball-integrity-or-throw.util';
+import { assertTarballShasumOrThrow } from 'src/engine/core-modules/application/application-package/utils/assert-tarball-shasum-or-throw.util';
 import { assertValidNpmPackageName } from 'src/engine/core-modules/application/application-package/utils/assert-valid-npm-package-name.util';
+import { computeTarballIntegrity } from 'src/engine/core-modules/application/application-package/utils/compute-tarball-integrity.util';
 import { extractTarballSecurely } from 'src/engine/core-modules/application/application-package/utils/extract-tarball-securely.util';
 import { assertValidNpmVersionSpec } from 'src/engine/core-modules/application/application-package/utils/is-valid-npm-version-spec.util';
 import { pickSha512Integrity } from 'src/engine/core-modules/application/application-package/utils/pick-sha512-integrity.util';
@@ -60,6 +62,7 @@ type RegistryArtifact = {
   version: string;
   tarballUrl: string;
   integrity: string | null;
+  shasum: string | null;
 };
 
 const registryVersionMetadataSchema = z.object({
@@ -69,6 +72,7 @@ const registryVersionMetadataSchema = z.object({
     .object({
       tarball: z.string().optional(),
       integrity: z.string().optional(),
+      shasum: z.string().optional(),
     })
     .optional(),
 });
@@ -222,6 +226,7 @@ export class ApplicationPackageFetcherService implements OnModuleInit {
         version,
         tarballUrl,
         integrity: registryIntegrity,
+        shasum: registryShasum,
       } = await this.fetchRegistryArtifactOrThrow({
         registryUrl,
         sourcePackage,
@@ -249,11 +254,26 @@ export class ApplicationPackageFetcherService implements OnModuleInit {
         authToken,
       );
 
-      assertTarballIntegrityOrThrow({
-        tarball: tarballBuffer,
-        expectedIntegrity,
-        packageReference,
-      });
+      if (isDefined(expectedIntegrity)) {
+        assertTarballIntegrityOrThrow({
+          tarball: tarballBuffer,
+          expectedIntegrity,
+          packageReference,
+        });
+      } else {
+        // Some private registries announce no sha512: the first install pins what it downloaded
+        this.logger.warn(
+          `Registry gave no sha512 integrity for ${packageReference}, recording the one of the downloaded tarball`,
+        );
+
+        if (isDefined(registryShasum)) {
+          assertTarballShasumOrThrow({
+            tarball: tarballBuffer,
+            expectedShasum: registryShasum,
+            packageReference,
+          });
+        }
+      }
 
       const tarballPath = join(workDir, 'package.tgz');
 
@@ -292,7 +312,8 @@ export class ApplicationPackageFetcherService implements OnModuleInit {
         manifest,
         packageJson,
         registryTarballUrl: tarballUrl,
-        tarballIntegrity: expectedIntegrity,
+        tarballIntegrity:
+          expectedIntegrity ?? computeTarballIntegrity(tarballBuffer),
       };
     } catch (error) {
       await this.cleanupExtractedDir(workDir);
@@ -530,6 +551,7 @@ export class ApplicationPackageFetcherService implements OnModuleInit {
       version: metadata.version,
       tarballUrl,
       integrity: pickSha512Integrity(metadata.dist?.integrity),
+      shasum: metadata.dist?.shasum ?? null,
     };
   }
 

@@ -297,13 +297,13 @@ export const ViewBarDetails = ({
                 <EditableFilterDropdownButton recordFilter={recordFilter} />
               </ObjectFilterDropdownComponentInstanceContext.Provider>
             ))}
-            {hasFilterButton && (
-              <StyledAddFilterContainer>
-                <ViewBarDetailsAddFilterButton />
-              </StyledAddFilterContainer>
-            )}
           </StyledChipContainer>
         </StyledChipScrollWrapper>
+        {hasFilterButton && (
+          <StyledAddFilterContainer>
+            <ViewBarDetailsAddFilterButton />
+          </StyledAddFilterContainer>
+        )}
       </StyledFilterContainer>
       <StyledActionButtonContainer>
         {canResetView && (

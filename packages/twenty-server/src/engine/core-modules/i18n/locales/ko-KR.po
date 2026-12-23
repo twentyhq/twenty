@@ -15597,6 +15597,7 @@ msgstr "도메인이 이메일 도메인과 일치하지 않습니다."
 
 #. js-lingui-id: NpS448
 #: src/engine/core-modules/application/application-package/utils/assert-tarball-integrity-or-throw.util.ts
+#: src/engine/core-modules/application/application-package/utils/assert-tarball-shasum-or-throw.util.ts
 msgid "The downloaded application package does not match its published checksum, so it was not installed."
 msgstr "다운로드한 애플리케이션 패키지가 게시된 체크섬과 일치하지 않아 설치되지 않았습니다."
 

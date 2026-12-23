@@ -19,7 +19,7 @@ export const validateAvatarIconNameSubFieldOrThrow = ({
 
   if (isNonEmptyString(iconName) && !isIconName(iconName)) {
     throw new CommonQueryRunnerException(
-      `Unknown icon "${iconName}" for avatar field "${fieldName}"`,
+      `Unknown icon "${iconName}" for avatar field "${fieldName}". Expected a Tabler icon name in PascalCase with the "Icon" prefix, for example "IconRocket".`,
       CommonQueryRunnerExceptionCode.INVALID_ARGS_DATA,
       { userFriendlyMessage: msg`Unknown icon for avatar.` },
     );

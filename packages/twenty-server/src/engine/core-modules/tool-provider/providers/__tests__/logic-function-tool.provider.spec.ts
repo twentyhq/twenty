@@ -2,6 +2,9 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { Test } from '@nestjs/testing';
 
+import { ToolCategory } from 'twenty-shared/ai';
+
+import { type AccessLimit } from 'src/engine/core-modules/auth/types/access-limit.schema';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { LogicFunctionExecutorService } from 'src/engine/core-modules/logic-function/logic-function-executor/logic-function-executor.service';
 import { LogicFunctionPermissionService } from 'src/engine/core-modules/logic-function/logic-function-permission/logic-function-permission.service';
@@ -144,5 +147,42 @@ describe('LogicFunctionToolProvider', () => {
     }));
 
     await expect(getToolLabels(provider, buildContext())).resolves.toEqual([]);
+  });
+
+  it('runs the function as the caller, whose auth context carries its limits', async () => {
+    const limits: AccessLimit[] = [
+      { type: 'agent', agentId: 'inherited-agent-id' },
+    ];
+    const authContext = { type: 'user', limits } as WorkspaceAuthContext;
+    const execute = jest.fn().mockResolvedValue({ data: { done: true } });
+
+    const testingModule = await Test.createTestingModule({
+      providers: [
+        LogicFunctionToolProvider,
+        { provide: LogicFunctionExecutorService, useValue: { execute } },
+        { provide: LogicFunctionPermissionService, useValue: {} },
+        { provide: WorkspaceManyOrAllFlatEntityMapsCacheService, useValue: {} },
+      ],
+    }).compile();
+
+    const output = await testingModule.get(LogicFunctionToolProvider).execute({
+      descriptor: {
+        name: 'enrich',
+        label: 'enrich',
+        description: 'Enrich a company',
+        category: ToolCategory.LOGIC_FUNCTION,
+        executionRef: {
+          kind: 'logic_function',
+          logicFunctionId: 'logic-function-id',
+        },
+      },
+      args: {},
+      context: { workspaceId: WORKSPACE_ID, authContext },
+    });
+
+    expect(output.success).toBe(true);
+    expect(execute).toHaveBeenCalledWith(
+      expect.objectContaining({ authContext }),
+    );
   });
 });
