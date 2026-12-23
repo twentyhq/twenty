@@ -619,13 +619,6 @@ enum ApplicationBillingPriceCurrency {
   USD
 }
 
-input ApplicationBillingPriceInput {
-  amountCents: Int!
-  label: String!
-  per: ApplicationBillingPriceUnit
-  universalIdentifier: String
-}
-
 enum ApplicationBillingPricePeriod {
   MONTHLY
 }
@@ -5920,7 +5913,6 @@ input UpdateApplicationInput {
 
 input UpdateApplicationRegistrationBillingInput {
   billingOperationAmounts: [ApplicationBillingOperationAmountInput!]
-  billingPrices: [ApplicationBillingPriceInput!] @deprecated(reason: "Use createApplicationRegistrationBillingPrice, updateApplicationRegistrationBillingPrice and deleteApplicationRegistrationBillingPrice instead.")
   id: String!
 }
 

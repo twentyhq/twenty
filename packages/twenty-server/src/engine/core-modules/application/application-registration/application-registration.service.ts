@@ -75,7 +75,6 @@ import { ApplicationRegistrationSourceType } from 'src/engine/core-modules/appli
 import { type ApplicationInstallation } from 'src/engine/core-modules/application/application-registration/types/application-installation.type';
 import { buildRegistrationManifestUpdateFields } from 'src/engine/core-modules/application/application-registration/utils/build-registration-manifest-update-fields.util';
 import { buildApplicationRegistrationBillingOperationAmountsOrThrow } from 'src/engine/core-modules/application/application-registration/utils/build-application-registration-billing-operation-amounts-or-throw.util';
-import { buildApplicationRegistrationBillingPricesOrThrow } from 'src/engine/core-modules/application/application-registration/utils/build-application-registration-billing-prices-or-throw.util';
 import { fromManifestApplicationToRegistrationFields } from 'src/engine/core-modules/application/application-registration/utils/from-manifest-application-to-registration-fields.util';
 import { getApplicationAuthorDisplayName } from 'src/engine/core-modules/application/application-registration/utils/get-application-author-display-name.util';
 import { serializeApplicationRegistrationForBroadcast } from 'src/engine/core-modules/application/application-registration/utils/serialize-application-registration-for-broadcast.util';
@@ -568,44 +567,26 @@ export class ApplicationRegistrationService {
   }
 
   async updateBilling({
-    input: {
-      id,
-      billingPrices: billingPriceInputs,
-      billingOperationAmounts: billingOperationAmountInputs,
-    },
+    input: { id, billingOperationAmounts: billingOperationAmountInputs },
     ownerWorkspaceId,
   }: {
     input: UpdateApplicationRegistrationBillingInput;
     ownerWorkspaceId: string;
   }): Promise<ApplicationRegistrationEntity> {
-    const existingRegistration =
-      await this.applicationRegistrationLookupService.findOneByIdOrThrow({
-        applicationRegistrationId: id,
-        ownerWorkspaceId,
-      });
-
-    const billingUpdate: Pick<
-      QueryDeepPartialEntity<ApplicationRegistrationEntity>,
-      'billingPrices' | 'billingOperationAmounts'
-    > = {};
-
-    if (isDefined(billingPriceInputs)) {
-      billingUpdate.billingPrices =
-        buildApplicationRegistrationBillingPricesOrThrow({
-          existingBillingPrices: existingRegistration.billingPrices ?? [],
-          billingPriceInputs,
-        });
-    }
+    await this.applicationRegistrationLookupService.findOneByIdOrThrow({
+      applicationRegistrationId: id,
+      ownerWorkspaceId,
+    });
 
     if (isDefined(billingOperationAmountInputs)) {
-      billingUpdate.billingOperationAmounts =
-        buildApplicationRegistrationBillingOperationAmountsOrThrow(
-          billingOperationAmountInputs,
-        );
+      await this.applicationRegistrationRepository.update(id, {
+        billingOperationAmounts:
+          buildApplicationRegistrationBillingOperationAmountsOrThrow(
+            billingOperationAmountInputs,
+          ),
+      });
+      await this.invalidateMarketplaceAppsCache();
     }
-
-    await this.applicationRegistrationRepository.update(id, billingUpdate);
-    await this.invalidateMarketplaceAppsCache();
 
     return this.applicationRegistrationLookupService.findOneByIdOrThrow({
       applicationRegistrationId: id,

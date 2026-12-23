@@ -662,13 +662,6 @@ export enum ApplicationBillingPriceCurrency {
   USD = 'USD'
 }
 
-export type ApplicationBillingPriceInput = {
-  amountCents: Scalars['Int']['input'];
-  label: Scalars['String']['input'];
-  per?: InputMaybe<ApplicationBillingPriceUnit>;
-  universalIdentifier?: InputMaybe<Scalars['String']['input']>;
-};
-
 export enum ApplicationBillingPricePeriod {
   MONTHLY = 'MONTHLY'
 }

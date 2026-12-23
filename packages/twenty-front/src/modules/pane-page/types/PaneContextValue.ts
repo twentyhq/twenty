@@ -11,7 +11,7 @@ type PaneDestination = {
 export type PaneContextValue = {
   panePosition: PanePosition;
   isFocused: () => boolean;
-  getLocation: () => Path | null;
+  getLocation: (position?: PanePosition) => Path | null;
   openInSecondPane: (destination: PaneDestination) => void;
   openInSamePane: (destination: PaneDestination) => void;
   openOutsideSplitView: (to: To) => void;
