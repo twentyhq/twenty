@@ -8,25 +8,24 @@ import { useDateTimeFormat } from '@/localization/hooks/useDateTimeFormat';
 
 type InboxThreadListProps = {
   threads: AiChatThreadRecord[];
-  selectedThreadIds?: string[];
+  activeThreadId?: string;
   onThreadClick: (thread: AiChatThreadRecord) => void;
   onDetachThread?: (threadId: string) => void;
 };
 
 export const InboxThreadList = ({
   threads,
-  selectedThreadIds = [],
+  activeThreadId,
   onThreadClick,
   onDetachThread,
 }: InboxThreadListProps) => {
   const { calendarStartDay } = useDateTimeFormat();
-  const selectedThreadIdSet = new Set(selectedThreadIds);
 
   const renderThread = (thread: AiChatThreadRecord) => (
     <InboxThreadListItem
       key={thread.id}
       thread={thread}
-      isSelected={selectedThreadIdSet.has(thread.id)}
+      isSelected={thread.id === activeThreadId}
       onClick={onThreadClick}
       onDetach={
         isDefined(onDetachThread) ? () => onDetachThread(thread.id) : undefined
@@ -36,19 +35,13 @@ export const InboxThreadList = ({
 
   return (
     <>
-      {groupInboxThreadsByDate({
-        threads,
-        variant: 'compact',
-        calendarStartDay,
-      }).map((dateGroup) => (
-        <InboxThreadListGroup
-          key={dateGroup.id}
-          title={dateGroup.title}
-          variant="compact"
-        >
-          {dateGroup.threads.map(renderThread)}
-        </InboxThreadListGroup>
-      ))}
+      {groupInboxThreadsByDate({ threads, calendarStartDay }).map(
+        (dateGroup) => (
+          <InboxThreadListGroup key={dateGroup.id} title={dateGroup.title}>
+            {dateGroup.threads.map(renderThread)}
+          </InboxThreadListGroup>
+        ),
+      )}
     </>
   );
 };

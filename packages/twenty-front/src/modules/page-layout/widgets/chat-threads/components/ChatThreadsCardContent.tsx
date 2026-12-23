@@ -94,9 +94,7 @@ export const ChatThreadsCardContent = ({
     <StyledThreadsContainer>
       <InboxThreadList
         threads={threads}
-        selectedThreadIds={
-          isDefined(sidePanelThreadId) ? [sidePanelThreadId] : []
-        }
+        activeThreadId={sidePanelThreadId}
         onThreadClick={handleThreadClick}
         onDetachThread={onDetachThread}
       />

@@ -9,9 +9,8 @@ import { getCurrentAiChatPageThreadId } from '@/ai-chat/utils/getCurrentAiChatPa
 import { sortAiChatThreadsByLastActivityDesc } from '@/ai-chat/threads/utils/sortAiChatThreadsByLastActivityDesc';
 import { isWorkspaceSetupChatActiveState } from '@/ai-chat/states/isWorkspaceSetupChatActiveState';
 import { parseSplitViewPanePathnames } from '@/app/routing/split-view/utils/parseSplitViewPanePathnames';
-import { INBOX_RECENT_THREAD_LIST_SOURCE } from '@/inbox/constants/InboxRecentThreadListSource';
 import { inboxRecentThreadsSelector } from '@/inbox/states/selectors/inboxRecentThreadsSelector';
-import { inboxThreadListThreadsFamilySelector } from '@/inbox/states/selectors/inboxThreadListThreadsFamilySelector';
+import { inboxVisibleRecentThreadsSelector } from '@/inbox/states/selectors/inboxVisibleRecentThreadsSelector';
 import { getCurrentHistoryEntryState } from '~/utils/getCurrentHistoryEntryState';
 import { isAiChatPath } from '~/utils/isAiChatPath';
 
@@ -45,11 +44,7 @@ export const useLeaveRemovedInboxThread = () => {
 
     const nextThreadId =
       sortAiChatThreadsByLastActivityDesc(
-        store.get(
-          inboxThreadListThreadsFamilySelector.selectorFamily(
-            INBOX_RECENT_THREAD_LIST_SOURCE,
-          ),
-        ),
+        store.get(inboxVisibleRecentThreadsSelector.atom),
       )[0]?.id ?? null;
 
     navigateToAiChatRoute({

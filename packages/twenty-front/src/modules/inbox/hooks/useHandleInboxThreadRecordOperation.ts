@@ -5,11 +5,9 @@ import { useApplyAiChatThreadUpdate } from '@/ai-chat/threads/hooks/useApplyAiCh
 import { type AiChatThreadRecord } from '@/ai-chat/threads/types/AiChatThreadRecord';
 import { type AiChatThreadUpdate } from '@/ai-chat/threads/types/AiChatThreadUpdate';
 import { type ObjectRecordOperationBrowserEventDetail } from '@/browser-event/types/ObjectRecordOperationBrowserEventDetail';
-import { INBOX_RECENT_THREAD_LIST_SOURCE } from '@/inbox/constants/InboxRecentThreadListSource';
 import { useAddInboxThread } from '@/inbox/hooks/useAddInboxThread';
 import { useReloadInboxThreads } from '@/inbox/hooks/useReloadInboxThreads';
-import { inboxThreadListFamilyState } from '@/inbox/states/inboxThreadListFamilyState';
-import { getInboxThreadListSourceKey } from '@/inbox/utils/getInboxThreadListSourceKey';
+import { inboxRecentThreadIdsState } from '@/inbox/states/inboxRecentThreadIdsState';
 import { getInboxThreadUpdateFromRecordUpdate } from '@/inbox/utils/getInboxThreadUpdateFromRecordUpdate';
 
 export const useHandleInboxThreadRecordOperation = () => {
@@ -41,11 +39,7 @@ export const useHandleInboxThreadRecordOperation = () => {
           applyUpdates(updateInputs.map(getInboxThreadUpdateFromRecordUpdate));
 
           const listedThreadIds =
-            store.get(
-              inboxThreadListFamilyState.atomFamily(
-                getInboxThreadListSourceKey(INBOX_RECENT_THREAD_LIST_SOURCE),
-              ),
-            )?.threadIds ?? [];
+            store.get(inboxRecentThreadIdsState.atom) ?? [];
 
           if (
             updateInputs.some(

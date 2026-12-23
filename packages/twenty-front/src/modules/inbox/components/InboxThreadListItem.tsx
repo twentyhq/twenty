@@ -68,8 +68,6 @@ export const InboxThreadListItem = ({
 
   return (
     <AiChatThreadRow
-      variant="compact"
-      id={thread.id}
       label={displayLabel}
       isSelected={isSelected}
       isEditing={isRenaming}
@@ -119,13 +117,13 @@ export const InboxThreadListItem = ({
         !isRenaming && (
           <StyledActivityTime>
             <InboxThreadChannelIcon thread={thread} />
-            <AiChatThreadActivityTime thread={thread} variant="compact" />
+            <AiChatThreadActivityTime thread={thread} />
           </StyledActivityTime>
         )
       }
       subtitle={
         hasSubtitleContent ? (
-          <AiChatThreadSubtitle thread={thread} size="md" />
+          <AiChatThreadSubtitle thread={thread} />
         ) : undefined
       }
       actions={
