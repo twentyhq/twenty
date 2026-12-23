@@ -13,12 +13,13 @@ import {
   WorkspaceCommandRunner,
 } from 'src/database/commands/command-runners/workspace.command-runner';
 import { BillingEntitlementSyncService } from 'src/engine/core-modules/billing-webhook/services/billing-entitlement-sync.service';
+import { LIVE_SUBSCRIPTION_STATUSES } from 'src/engine/core-modules/billing/constants/live-subscription-statuses.constant';
+import { NO_BILLING_SUBSCRIPTION } from 'src/engine/core-modules/billing/constants/no-billing-subscription.constant';
 import { BillingEntitlementEntity } from 'src/engine/core-modules/billing/entities/billing-entitlement.entity';
 import { BillingEntitlementKey } from 'src/engine/core-modules/billing/enums/billing-entitlement-key.enum';
 import { BillingPlanKey } from 'src/engine/core-modules/billing/enums/billing-plan-key.enum';
-import { BillingSubscriptionService } from 'src/engine/core-modules/billing/services/billing-subscription.service';
+import { BillingUsageService } from 'src/engine/core-modules/billing/services/billing-usage.service';
 import { type GrantableBillingEntitlementKey } from 'src/engine/core-modules/billing/types/grantable-billing-entitlement-key.type';
-import { getLiveBillingSubscriptionPlanKey } from 'src/engine/core-modules/billing/utils/get-live-billing-subscription-plan-key.util';
 import { isGrantableBillingEntitlementKey } from 'src/engine/core-modules/billing/utils/is-grantable-billing-entitlement-key.util';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/inject-workspace-scoped-repository.decorator';
@@ -50,7 +51,7 @@ export class BillingGrantEntitlementCommand extends WorkspaceCommandRunner<Billi
   constructor(
     protected readonly workspaceIteratorService: WorkspaceIteratorService,
     private readonly twentyConfigService: TwentyConfigService,
-    private readonly billingSubscriptionService: BillingSubscriptionService,
+    private readonly billingUsageService: BillingUsageService,
     private readonly billingEntitlementSyncService: BillingEntitlementSyncService,
     @InjectWorkspaceScopedRepository(BillingEntitlementEntity)
     private readonly billingEntitlementRepository: WorkspaceScopedRepository<BillingEntitlementEntity>,
@@ -130,28 +131,23 @@ export class BillingGrantEntitlementCommand extends WorkspaceCommandRunner<Billi
     workspaceId,
     options,
   }: RunOnWorkspaceArgs<BillingGrantEntitlementCommandOptions>): Promise<void> {
-    const planKey = getLiveBillingSubscriptionPlanKey(
-      await this.billingSubscriptionService.getCurrentBillingSubscription({
+    const currentBillingSubscription =
+      await this.billingUsageService.getCachedCurrentBillingSubscription(
         workspaceId,
-      }),
-    );
+      );
 
-    const grantCount = isDefined(planKey)
-      ? this.grantCountByPlanKey.get(planKey)
-      : undefined;
-
-    if (!isDefined(grantCount)) {
+    if (currentBillingSubscription === NO_BILLING_SUBSCRIPTION) {
       return;
     }
 
-    const billingCustomer =
-      await this.billingSubscriptionService.getBillingCustomer(workspaceId);
+    const { status, planKey, stripeCustomerId } = currentBillingSubscription;
 
-    if (!isDefined(billingCustomer)) {
-      this.logger.warn(
-        `Workspace ${workspaceId} on ${planKey} has no billing customer, skipping`,
-      );
+    const grantCount =
+      LIVE_SUBSCRIPTION_STATUSES.includes(status) && isDefined(planKey)
+        ? this.grantCountByPlanKey.get(planKey)
+        : undefined;
 
+    if (!isDefined(grantCount)) {
       return;
     }
 
@@ -176,7 +172,7 @@ export class BillingGrantEntitlementCommand extends WorkspaceCommandRunner<Billi
     // Also runs when the row is already true: it writes nothing then, and repairs a cache left stale by a failed run
     await this.billingEntitlementSyncService.grantEntitlement({
       workspaceId,
-      stripeCustomerId: billingCustomer.stripeCustomerId,
+      stripeCustomerId,
       key: options.entitlementKey,
     });
 
