@@ -2,6 +2,8 @@ import { msg } from '@lingui/core/macro';
 
 import { SETTINGS_BILLING_LOG_RETENTION_COMPARISON_ROW } from '@/settings/billing/constants/SettingsBillingLogRetentionComparisonRow';
 import { SETTINGS_BILLING_PERSONAL_AI_USAGE_COMPARISON_ROW } from '@/settings/billing/constants/SettingsBillingPersonalAiUsageComparisonRow';
+import { SETTINGS_BILLING_CALL_RECORDER_COMPARISON_ROW } from '@/settings/billing/constants/SettingsBillingCallRecorderComparisonRow';
+import { SETTINGS_BILLING_LINKED_IN_MESSAGING_COMPARISON_ROW } from '@/settings/billing/constants/SettingsBillingLinkedInMessagingComparisonRow';
 import { SETTINGS_BILLING_THREE_PLAN_PACKAGING_PLAN_KEYS } from '@/settings/billing/constants/SettingsBillingThreePlanPackagingPlanKeys';
 import {
   type SettingsBillingPlanComparisonApplicationsPlaceholder,
@@ -49,6 +51,8 @@ export const SETTINGS_BILLING_PLAN_COMPARISON_ROWS = [
     },
     type: 'feature',
   },
+  SETTINGS_BILLING_CALL_RECORDER_COMPARISON_ROW,
+  SETTINGS_BILLING_LINKED_IN_MESSAGING_COMPARISON_ROW,
   {
     featureLabel: msg`Permissions`,
     plans: {

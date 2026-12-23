@@ -33,7 +33,7 @@ type SettingsBillingPlanComparisonTableProps = {
   onBillingIntervalChange: (
     billingInterval: SettingsBillingPlanInterval,
   ) => void;
-  planApplicationPrices: BillingPlanApplicationPricesQuery['billingPlanApplicationPrices'];
+  planApplicationPrices?: BillingPlanApplicationPricesQuery['billingPlanApplicationPrices'];
   planPrices: SettingsBillingPlanPrices;
 };
 
@@ -250,15 +250,17 @@ export const SettingsBillingPlanComparisonTable = ({
   const displayedPlanKeys = comparedPlans.map(({ planKey }) => planKey);
 
   const comparisonRows = buildBillingPlanComparisonRows({
-    applicationRows: buildBillingPlanApplicationRows({
-      displayedPlanKeys,
-      formatAmount: ({ amountCents, currency }) =>
-        `${getCurrencyPrefix(currency)}${formatNumber(amountCents / 100, {
-          decimals: 2,
-          minimumDecimals: amountCents % 100 === 0 ? 0 : 2,
-        })}`,
-      planApplicationPrices,
-    }),
+    applicationRows: isDefined(planApplicationPrices)
+      ? buildBillingPlanApplicationRows({
+          displayedPlanKeys,
+          formatAmount: ({ amountCents, currency }) =>
+            `${getCurrencyPrefix(currency)}${formatNumber(amountCents / 100, {
+              decimals: 2,
+              minimumDecimals: amountCents % 100 === 0 ? 0 : 2,
+            })}`,
+          planApplicationPrices,
+        })
+      : undefined,
     displayedPlanKeys,
   });
 

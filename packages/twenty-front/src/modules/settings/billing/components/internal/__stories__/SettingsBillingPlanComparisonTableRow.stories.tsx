@@ -8,8 +8,8 @@ import { buildBillingPlanComparisonRows } from '@/settings/billing/utils/buildBi
 import { BillingPlanKey } from '~/generated-metadata/graphql';
 
 const THREE_PLAN_PACKAGING_FEATURE_LABELS = [
-  'Apps',
   'Call Recorder',
+  'LinkedIn messaging',
   'Index management',
 ];
 
@@ -22,7 +22,7 @@ const StyledGrid = styled.div<{ columnCount: number }>`
 const ComparisonRows = ({ planKeys }: { planKeys: BillingPlanKey[] }) => (
   <StyledGrid columnCount={planKeys.length + 1}>
     {buildBillingPlanComparisonRows({
-      applicationRows: [],
+      applicationRows: undefined,
       displayedPlanKeys: planKeys,
     }).map((row, rowIndex) => (
       <SettingsBillingPlanComparisonTableRow

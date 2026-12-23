@@ -48,7 +48,6 @@ const meta = {
         planKey: BillingPlanKey.ENTERPRISE,
       },
     ],
-    planApplicationPrices: [],
     planPrices: SETTINGS_BILLING_PLAN_PRICE_FALLBACKS,
   },
   render: (args) => <BillingComparison {...args} />,
@@ -221,6 +220,9 @@ export const ThreePlansOnSaleWithIncludedApplication: Story = {
 
     await expect(canvas.getByText('Apps')).toBeVisible();
     await expect(canvas.getByText('LinkedIn')).toBeVisible();
+    await expect(
+      canvas.queryByText('LinkedIn messaging'),
+    ).not.toBeInTheDocument();
     await expect(canvas.getByText('$7/account/month')).toBeVisible();
     await expect(canvas.getByText('1 free account/user')).toBeVisible();
     await expect(canvas.getByText('then $7/account/month')).toBeVisible();

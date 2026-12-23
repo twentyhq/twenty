@@ -20,7 +20,7 @@ type SettingsBillingPlansWithoutSubscriptionProps = {
   onBillingIntervalChange: (
     billingInterval: SettingsBillingPlanInterval,
   ) => void;
-  planApplicationPrices: BillingPlanApplicationPricesQuery['billingPlanApplicationPrices'];
+  planApplicationPrices?: BillingPlanApplicationPricesQuery['billingPlanApplicationPrices'];
   planPrices: SettingsBillingPlanPrices;
 };
 
