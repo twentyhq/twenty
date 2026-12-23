@@ -66,11 +66,11 @@
   --t-font-color-extra-light: #a3a3a3;
   --t-font-color-inverted: #ffffff;
   --t-font-color-danger: #cc0000;
-  --t-font-size-xs: 0.77rem;
-  --t-font-size-sm: 0.846rem;
-  --t-font-size-md: 0.923rem;
-  --t-font-size-lg: 1.2rem;
-  --t-font-size-xl: 1.662rem;
+  --t-font-size-xs: 10px;
+  --t-font-size-sm: 11px;
+  --t-font-size-md: 12px;
+  --t-font-size-lg: 16px;
+  --t-font-size-xl: 22px;
   --t-font-weight-medium: 700;
   --t-font-weight-semi-bold: 700;
   --t-text-display-size: var(--t-font-size-xxl);
