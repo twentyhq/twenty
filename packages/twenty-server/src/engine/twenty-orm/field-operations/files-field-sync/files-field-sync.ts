@@ -153,7 +153,7 @@ export class FilesFieldSync {
 
     if (existingRecords.length !== 1) {
       throw new TwentyOrmException(
-        `Cannot update multiple records with files field at once. Setting the icon, emoji or image of an avatar also updates its files: update each record on its own.`,
+        `Cannot update multiple records with files field at once`,
         TwentyOrmExceptionCode.INVALID_INPUT,
         {
           userFriendlyMessage: msg`You can only update one record with files field at once.`,

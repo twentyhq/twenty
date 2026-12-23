@@ -121,7 +121,7 @@ const updateRecordsInputSchema = z.strictObject({
     `Selects the records to update. A broad filter updates many records at once: verify its scope with find_records first. ${RECORD_FILTER_DESCRIPTION}`,
   ),
   data: record.describe(
-    `Field values applied identically to every matching record. ${FIELD_VALUES_HINT}`,
+    `Field values applied identically to every matching record. ${FIELD_VALUES_HINT} An AVATAR icon, emoji or image cannot be set on several records at once: use upsert_records.`,
   ),
 });
 
