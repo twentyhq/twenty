@@ -38,7 +38,10 @@ const getWorkspaceCustomization = ({
   flatViewGroup,
   workspaceCustomApplicationUniversalIdentifier,
 }: {
-  flatViewGroup: FlatViewGroup;
+  flatViewGroup: Pick<
+    FlatViewGroup,
+    'overrides' | 'applicationUniversalIdentifier' | 'isVisible' | 'position'
+  >;
   workspaceCustomApplicationUniversalIdentifier: string;
 }): ViewGroupCustomization => {
   const workspaceOverride = pickViewGroupCustomization(
