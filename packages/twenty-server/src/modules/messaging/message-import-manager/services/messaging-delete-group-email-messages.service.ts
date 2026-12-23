@@ -3,14 +3,19 @@ import { Injectable, Logger } from '@nestjs/common';
 import { isNonEmptyString } from '@sniptt/guards';
 import chunk from 'lodash.chunk';
 import { In, MoreThan } from 'typeorm';
-import { MessageParticipantRole } from 'twenty-shared/types';
+import {
+  MessageFolderImportPolicy,
+  MessageParticipantRole,
+} from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
+import { type ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 import { MessageChannelMessageAssociationWorkspaceEntity } from 'src/modules/messaging/common/standard-objects/message-channel-message-association.workspace-entity';
 import { MessageParticipantWorkspaceEntity } from 'src/modules/messaging/common/standard-objects/message-participant.workspace-entity';
 import { MessagingMessageCleanerService } from 'src/modules/messaging/message-cleaner/services/messaging-message-cleaner.service';
+import { MessagingGetMessageListService } from 'src/modules/messaging/message-import-manager/services/messaging-get-message-list.service';
 import { isGroupEmail } from 'src/modules/messaging/message-import-manager/utils/is-group-email';
 
 const MESSAGE_CHANNEL_MESSAGE_ASSOCIATION_BATCH_SIZE = 500;
@@ -25,14 +30,29 @@ export class MessagingDeleteGroupEmailMessagesService {
   constructor(
     private readonly workspaceOrmManager: WorkspaceOrmManager,
     private readonly messagingMessageCleanerService: MessagingMessageCleanerService,
+    private readonly messagingGetMessageListService: MessagingGetMessageListService,
   ) {}
 
-  async deleteGroupEmailMessages(
-    workspaceId: string,
-    messageChannelId: string,
-  ): Promise<number> {
+  async deleteGroupEmailMessages({
+    workspaceId,
+    messageChannelId,
+    messageFolderImportPolicy,
+    connectedAccount,
+  }: {
+    workspaceId: string;
+    messageChannelId: string;
+    messageFolderImportPolicy: MessageFolderImportPolicy;
+    connectedAccount: Pick<ConnectedAccountEntity, 'id' | 'provider'>;
+  }): Promise<number> {
     this.logger.log(
       `WorkspaceId: ${workspaceId}, MessageChannelId: ${messageChannelId} - Deleting messages from group email addresses`,
+    );
+
+    const providerGroupEmailMessageExternalIds = new Set(
+      await this.getProviderGroupEmailMessageExternalIds({
+        messageFolderImportPolicy,
+        connectedAccount,
+      }),
     );
 
     const authContext = buildSystemAuthContext(workspaceId);
@@ -93,8 +113,11 @@ export class MessagingDeleteGroupEmailMessagesService {
           );
 
           const messageExternalIdsToDelete = associations
-            .filter((association) =>
-              groupEmailMessageIds.has(association.messageId),
+            .filter(
+              ({ messageId, messageExternalId }) =>
+                groupEmailMessageIds.has(messageId) ||
+                (isNonEmptyString(messageExternalId) &&
+                  providerGroupEmailMessageExternalIds.has(messageExternalId)),
             )
             .map((association) => association.messageExternalId)
             .filter(isNonEmptyString);
@@ -132,5 +155,22 @@ export class MessagingDeleteGroupEmailMessagesService {
       authContext,
       { lite: true },
     );
+  }
+
+  private async getProviderGroupEmailMessageExternalIds({
+    messageFolderImportPolicy,
+    connectedAccount,
+  }: {
+    messageFolderImportPolicy: MessageFolderImportPolicy;
+    connectedAccount: Pick<ConnectedAccountEntity, 'id' | 'provider'>;
+  }): Promise<string[]> {
+    switch (messageFolderImportPolicy) {
+      case MessageFolderImportPolicy.ALL_FOLDERS:
+        return [];
+      case MessageFolderImportPolicy.SELECTED_FOLDERS:
+        return this.messagingGetMessageListService.getGroupEmailMessageExternalIds(
+          connectedAccount,
+        );
+    }
   }
 }

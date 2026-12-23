@@ -15597,6 +15597,7 @@ msgstr "Die Domäne stimmt nicht mit Ihrer E-Mail-Domäne überein."
 
 #. js-lingui-id: NpS448
 #: src/engine/core-modules/application/application-package/utils/assert-tarball-integrity-or-throw.util.ts
+#: src/engine/core-modules/application/application-package/utils/assert-tarball-shasum-or-throw.util.ts
 msgid "The downloaded application package does not match its published checksum, so it was not installed."
 msgstr "Das heruntergeladene Anwendungspaket stimmt nicht mit seiner veröffentlichten Prüfsumme überein und wurde daher nicht installiert."
 

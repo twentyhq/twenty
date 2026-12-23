@@ -8,6 +8,7 @@ describe('isEmoji', () => {
     ['a joined sequence with two skin tones', '🧑🏻‍🤝‍🧑🏿'],
     ['a flag', '🇫🇷'],
     ['a keycap', '1️⃣'],
+    ['an emoji without its variation selector', '\u{1F44D}'],
   ])('accepts %s', (_description, value) => {
     expect(isEmoji(value)).toBe(true);
   });
