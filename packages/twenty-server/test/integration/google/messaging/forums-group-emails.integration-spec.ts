@@ -113,4 +113,20 @@ describe('Gmail Forums mail and group emails (integration)', () => {
       reportSubject,
     ]);
   }, 60000);
+
+  it('deletes the imported Forums mail once group emails are excluded again', async () => {
+    const mailboxSubjects = inbox.map(getGmailMessageSubject);
+
+    gmail.serveMessageList([...inbox]);
+
+    await updateMessageChannel(channel.channelId, {
+      excludeGroupEmails: true,
+    });
+
+    await runMessageChannelSync(channel.channelId);
+
+    expect(await findImportedMessageSubjects(mailboxSubjects)).toEqual([
+      getGmailMessageSubject(plainMessage),
+    ]);
+  }, 60000);
 });
