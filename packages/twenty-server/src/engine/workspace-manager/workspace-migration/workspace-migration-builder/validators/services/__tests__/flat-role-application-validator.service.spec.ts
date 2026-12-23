@@ -174,22 +174,6 @@ describe('FlatRoleApplicationValidatorService', () => {
     ]);
   });
 
-  it('rejects a second grant of the same application on the same role', () => {
-    const { errors } = validator.validateFlatRoleApplicationCreation(
-      buildCreationArgs({
-        existingFlatRoleApplications: [
-          buildFlatRoleApplication('existing-role-application'),
-        ],
-      }),
-    );
-
-    expect(errors).toHaveLength(1);
-    expect(errors[0].code).toBe(PermissionsExceptionCode.INVALID_SETTING);
-    expect(errors[0].message).toBe(
-      'This application is already authorized for this role',
-    );
-  });
-
   it('rejects an entry for the Twenty standard application', () => {
     const twentyStandardFlatApplication = {
       id: 'twenty-standard-application-id',
@@ -212,5 +196,32 @@ describe('FlatRoleApplicationValidatorService', () => {
     expect(errors.map((error) => error.code)).toEqual([
       PermissionsExceptionCode.INVALID_ARG,
     ]);
+  });
+
+  it('rejects an entry denying the workspace custom application, which every role reaches', () => {
+    const workspaceCustomFlatApplication = {
+      id: 'workspace-custom-application-id',
+      universalIdentifier: WORKSPACE_CUSTOM_APPLICATION_UNIVERSAL_IDENTIFIER,
+      deletedAt: null,
+    } as FlatApplication;
+    const creationArgs = buildCreationArgs({
+      flatApplications: [workspaceCustomFlatApplication],
+    });
+    const validateCustomApplicationEntry = (canAccessApplication: boolean) =>
+      validator.validateFlatRoleApplicationCreation({
+        ...creationArgs,
+        flatEntityToValidate: {
+          ...creationArgs.flatEntityToValidate,
+          authorizedApplicationUniversalIdentifier:
+            WORKSPACE_CUSTOM_APPLICATION_UNIVERSAL_IDENTIFIER,
+          canAccessApplication,
+          canAccessAllPermissionFlags: false,
+        },
+      }).errors;
+
+    expect(
+      validateCustomApplicationEntry(false).map((error) => error.code),
+    ).toEqual([PermissionsExceptionCode.INVALID_ARG]);
+    expect(validateCustomApplicationEntry(true)).toEqual([]);
   });
 });

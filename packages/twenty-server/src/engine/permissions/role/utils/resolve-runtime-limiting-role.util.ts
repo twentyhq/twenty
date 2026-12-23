@@ -3,15 +3,16 @@ import {
   type AiRunScopeObjectPermission,
   hasAiRunScopeRepeatedEntries,
 } from 'twenty-shared/ai';
-import { resolveApplicationPermissionGrant } from 'twenty-shared/application';
+import {
+  buildRoleAccessFromGrants,
+  isTwentyPermissionFlagGrantedByRoleAccess,
+} from 'twenty-shared/application';
 import { FieldMetadataType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
-import { buildGrantsRoleAccess } from 'src/engine/permissions/role/utils/build-grants-role-access.util';
-import { buildIsPermissionFlagGranted } from 'src/engine/permissions/role/utils/build-is-permission-flag-granted.util';
 import { buildResolveMorphRelationPermissionFieldIds } from 'src/engine/metadata-modules/role/utils/build-resolve-morph-relation-permission-field-ids.util';
 import { computeRoleRecordsPermissions } from 'src/engine/permissions/role/utils/compute-role-records-permissions.util';
 import {
@@ -112,23 +113,10 @@ export const resolveRuntimeLimitingRole = ({
     return objectMetadataId;
   };
 
-  const permissionFlagGrants = {
-    canUpdateAllSettings: scope.canUpdateAllSettings ?? false,
-    canAccessAllTools: scope.canAccessAllTools ?? false,
-    permissionFlagUniversalIdentifiers:
-      scope.permissionFlagUniversalIdentifiers ?? [],
-  };
-
-  const applicationGrants = {
-    canAccessAllApplications: scope.canAccessAllApplications ?? false,
-    applicationPermissions: (scope.applicationPermissions ?? []).map(
-      resolveApplicationPermissionGrant,
-    ),
-  };
-
-  const isPermissionFlagGranted = buildIsPermissionFlagGranted(
-    buildGrantsRoleAccess({ permissionFlagGrants, applicationGrants }),
-  );
+  const roleAccess = buildRoleAccessFromGrants({
+    grants: scope,
+    source: 'runScope',
+  });
 
   const objectPermissions = (scope.objectPermissions ?? []).map(
     (objectPermission) => ({
@@ -155,7 +143,11 @@ export const resolveRuntimeLimitingRole = ({
       canSoftDeleteAllObjectRecords:
         scope.canSoftDeleteAllObjectRecords ?? false,
       canDestroyAllObjectRecords: scope.canDestroyAllObjectRecords ?? false,
-      isPermissionFlagGranted,
+      isPermissionFlagGranted: (permissionFlag) =>
+        isTwentyPermissionFlagGrantedByRoleAccess({
+          roleAccess,
+          permissionFlag,
+        }),
       isPrincipalBaseAccessRole: false,
       areSystemObjectsReadableByDefault: true,
       objectPermissions,
@@ -217,7 +209,6 @@ export const resolveRuntimeLimitingRole = ({
       recordsPermissions: flagGrantedRecordsPermissions,
       objectPermissions,
     }),
-    permissionFlagGrants,
-    applicationGrants,
+    roleAccess,
   };
 };

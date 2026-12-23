@@ -2,6 +2,7 @@ import { Test } from '@nestjs/testing';
 
 import { WorkflowActionType } from 'twenty-shared/workflow';
 
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { CacheLockService } from 'src/engine/core-modules/cache-lock/cache-lock.service';
 import { WorkflowVersionEntity } from 'src/engine/core-modules/workflow/entities/workflow-version.entity';
 import { CoreWorkflowAccessService } from 'src/engine/core-modules/workflow/services/core-workflow-access.service';
@@ -14,6 +15,10 @@ import { type WorkflowAiAgentAction } from 'src/modules/workflow/workflow-execut
 
 const WORKSPACE_ID = 'workspace-id';
 const CORE_WORKFLOW_VERSION_ID = 'core-workflow-version-id';
+const AUTH_CONTEXT = {
+  type: 'user',
+  workspace: { id: WORKSPACE_ID },
+} as unknown as WorkspaceAuthContext;
 
 const buildAiAgentStep = ({
   input,
@@ -111,7 +116,7 @@ describe('CoreWorkflowVersionMutationWorkspaceService.updateStep', () => {
 
     const { step: updatedStep } = await service.updateStep({
       workspaceId: WORKSPACE_ID,
-      authContext: undefined,
+      authContext: AUTH_CONTEXT,
       coreWorkflowVersionId: CORE_WORKFLOW_VERSION_ID,
       step,
     });
@@ -149,7 +154,7 @@ describe('CoreWorkflowVersionMutationWorkspaceService.updateStep', () => {
 
     const { step: updatedStep } = await service.updateStep({
       workspaceId: WORKSPACE_ID,
-      authContext: undefined,
+      authContext: AUTH_CONTEXT,
       coreWorkflowVersionId: CORE_WORKFLOW_VERSION_ID,
       step,
     });

@@ -7,7 +7,7 @@ import { type FastInstanceCommand } from 'src/engine/core-modules/upgrade/interf
 export class AddLogicFunctionRequiredPermissionFlagsFastInstanceCommand implements FastInstanceCommand {
   public async up(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(
-      'ALTER TABLE "core"."logicFunction" ADD "requiredPermissionFlagUniversalIdentifiers" jsonb',
+      'ALTER TABLE "core"."logicFunction" ADD "requiredPermissionFlagUniversalIdentifiers" jsonb NOT NULL DEFAULT \'[]\'',
     );
   }
 

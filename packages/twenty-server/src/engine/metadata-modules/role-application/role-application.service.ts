@@ -4,6 +4,8 @@ import { msg } from '@lingui/core/macro';
 import { isDefined } from 'twenty-shared/utils';
 
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
+import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
+import { type FlatApplicationCacheMaps } from 'src/engine/core-modules/application/types/flat-application-cache-maps.type';
 import { findActiveFlatApplicationById } from 'src/engine/core-modules/application/utils/find-active-flat-application-by-id.util';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
@@ -110,46 +112,15 @@ export class RoleApplicationService {
         'flatApplicationMaps',
       ]);
 
-    const desiredRoleApplications = input.roleApplications.map(
-      (roleApplication) => ({
-        ...roleApplication,
-        authorizedFlatApplication: findActiveFlatApplicationById(
-          flatApplicationMaps,
-          roleApplication.authorizedApplicationId,
-        ),
-      }),
-    );
-
-    const unknownApplicationIds = desiredRoleApplications
-      .filter(
-        ({ authorizedFlatApplication }) =>
-          !isDefined(authorizedFlatApplication),
-      )
-      .map(({ authorizedApplicationId }) => authorizedApplicationId);
-
-    if (unknownApplicationIds.length > 0) {
-      throw new PermissionsException(
-        `Applications not installed in the workspace: ${unknownApplicationIds.join(', ')}`,
-        PermissionsExceptionCode.INVALID_ARG,
-        {
-          userFriendlyMessage: msg`Some of the applications you selected are not installed in this workspace.`,
-        },
-      );
-    }
-
     const desiredRoleApplicationByAuthorizedApplicationUniversalIdentifier =
       new Map(
-        desiredRoleApplications.flatMap(
-          ({ authorizedFlatApplication, ...roleApplication }) =>
-            isDefined(authorizedFlatApplication)
-              ? [
-                  [
-                    authorizedFlatApplication.universalIdentifier,
-                    roleApplication,
-                  ] as const,
-                ]
-              : [],
-        ),
+        input.roleApplications.map((roleApplication) => [
+          this.findInstalledApplicationOrThrow({
+            flatApplicationMaps,
+            applicationId: roleApplication.authorizedApplicationId,
+          }).universalIdentifier,
+          roleApplication,
+        ]),
       );
 
     const currentFlatRoleApplications = findManyFlatEntityByIdInFlatEntityMaps({
@@ -271,5 +242,30 @@ export class RoleApplicationService {
       workspaceId,
       roleId: input.roleId,
     });
+  }
+
+  private findInstalledApplicationOrThrow({
+    flatApplicationMaps,
+    applicationId,
+  }: {
+    flatApplicationMaps: FlatApplicationCacheMaps;
+    applicationId: string;
+  }): FlatApplication {
+    const flatApplication = findActiveFlatApplicationById(
+      flatApplicationMaps,
+      applicationId,
+    );
+
+    if (!isDefined(flatApplication)) {
+      throw new PermissionsException(
+        `Application ${applicationId} is not installed in the workspace`,
+        PermissionsExceptionCode.INVALID_ARG,
+        {
+          userFriendlyMessage: msg`Some of the applications you selected are not installed in this workspace.`,
+        },
+      );
+    }
+
+    return flatApplication;
   }
 }

@@ -57,8 +57,7 @@ export class InboxThreadRuleSyncService {
       flatObjectMetadataMaps,
       flatRoleMaps,
       flatRoleTargetMaps,
-      flatRolePermissionFlagMaps,
-      flatRoleApplicationMaps,
+      rolesAccess,
       flatAgentChatChannelMaps,
       flatAgentChatChannelRoleMaps,
     } = await this.workspaceCacheService.getOrRecompute(workspaceId, [
@@ -68,8 +67,7 @@ export class InboxThreadRuleSyncService {
       'flatObjectMetadataMaps',
       'flatRoleMaps',
       'flatRoleTargetMaps',
-      'flatRolePermissionFlagMaps',
-      'flatRoleApplicationMaps',
+      'rolesAccess',
       'flatAgentChatChannelMaps',
       'flatAgentChatChannelRoleMaps',
     ]);
@@ -81,8 +79,7 @@ export class InboxThreadRuleSyncService {
         ),
         flatRoleMaps,
         flatRoleTargetMaps,
-        flatRolePermissionFlagMaps,
-        flatRoleApplicationMaps,
+        rolesAccess,
         flatAgentChatChannelMaps,
         flatAgentChatChannelRoleMaps,
       });
@@ -103,8 +100,7 @@ export class InboxThreadRuleSyncService {
         ),
         flatRoleTargetByApplicationIdMaps,
         flatRoleMaps,
-        flatRolePermissionFlagMaps,
-        flatRoleApplicationMaps,
+        rolesAccess,
         flatAgentChatChannelMaps,
         flatAgentChatChannelRoleMaps,
       });

@@ -38,6 +38,8 @@ import {
   LogicFunctionExecutionException,
   LogicFunctionExecutionExceptionCode,
 } from 'src/engine/core-modules/logic-function/logic-function-executor/logic-function-executor.service';
+import { type LogicFunctionInvocation } from 'src/engine/core-modules/logic-function/logic-function-executor/types/logic-function-invocation.type';
+import { PermissionsException } from 'src/engine/permissions/permissions.exception';
 import { removeLogicFunctionErrorCauses } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/remove-logic-function-error-causes.util';
 import { CustomException } from 'src/utils/custom-exception';
 import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/inject-workspace-scoped-repository.decorator';
@@ -230,6 +232,44 @@ export class RouteTriggerService {
     }
   }
 
+  private async authenticateRouteCallerOrThrow({
+    request,
+    authenticationContext,
+    workspaceId,
+  }: {
+    request: Request;
+    authenticationContext: RawAuthContext | undefined;
+    workspaceId: string;
+  }): Promise<WorkspaceAuthContext> {
+    const routeAuthenticationContext =
+      authenticationContext ??
+      (await this.accessTokenService.validateTokenByRequest(request));
+
+    if (!isDefined(routeAuthenticationContext.workspace)) {
+      throw new RouteTriggerException(
+        'Workspace not found',
+        RouteTriggerExceptionCode.WORKSPACE_NOT_FOUND,
+      );
+    }
+
+    if (routeAuthenticationContext.workspace.id !== workspaceId) {
+      throw new RouteTriggerException(
+        'You are not authorized',
+        RouteTriggerExceptionCode.FORBIDDEN_EXCEPTION,
+      );
+    }
+
+    // Routes authenticate the caller themselves, behind no AccessPolicyGuard
+    if (isDefined(routeAuthenticationContext.agentId)) {
+      throw new RouteTriggerException(
+        'This token is only accepted by MCP',
+        RouteTriggerExceptionCode.FORBIDDEN_EXCEPTION,
+      );
+    }
+
+    return buildWorkspaceAuthContextFromRequest(routeAuthenticationContext);
+  }
+
   private mapErrorToRouteTriggerCode(
     error: unknown,
   ): RouteTriggerExceptionCode {
@@ -240,6 +280,10 @@ export class RouteTriggerService {
         case LogicFunctionExecutionExceptionCode.RATE_LIMIT_EXCEEDED:
           return RouteTriggerExceptionCode.RATE_LIMIT_EXCEEDED;
       }
+    }
+
+    if (error instanceof PermissionsException) {
+      return RouteTriggerExceptionCode.FORBIDDEN_EXCEPTION;
     }
 
     if (error instanceof LogicFunctionException) {
@@ -295,39 +339,17 @@ export class RouteTriggerService {
 
     const httpRouteSettings = logicFunction.httpRouteTriggerSettings;
 
-    let callerAuthContext: WorkspaceAuthContext | undefined;
-
-    if (httpRouteSettings?.isAuthRequired) {
-      const routeAuthenticationContext =
-        authenticationContext ??
-        (await this.accessTokenService.validateTokenByRequest(request));
-
-      if (!isDefined(routeAuthenticationContext.workspace)) {
-        throw new RouteTriggerException(
-          'Workspace not found',
-          RouteTriggerExceptionCode.WORKSPACE_NOT_FOUND,
-        );
-      }
-
-      if (routeAuthenticationContext.workspace.id !== workspace.id) {
-        throw new RouteTriggerException(
-          'You are not authorized',
-          RouteTriggerExceptionCode.FORBIDDEN_EXCEPTION,
-        );
-      }
-
-      // Routes authenticate the caller themselves, behind no AccessPolicyGuard
-      if (isDefined(routeAuthenticationContext.agentId)) {
-        throw new RouteTriggerException(
-          'This token is only accepted by MCP',
-          RouteTriggerExceptionCode.FORBIDDEN_EXCEPTION,
-        );
-      }
-
-      callerAuthContext = buildWorkspaceAuthContextFromRequest(
-        routeAuthenticationContext,
-      );
-    }
+    const invocation: LogicFunctionInvocation =
+      httpRouteSettings?.isAuthRequired
+        ? {
+            type: 'caller',
+            authContext: await this.authenticateRouteCallerOrThrow({
+              request,
+              authenticationContext,
+              workspaceId: workspace.id,
+            }),
+          }
+        : { type: 'trigger' };
 
     let outcome;
 
@@ -339,9 +361,7 @@ export class RouteTriggerService {
         forwardedRequestHeaders:
           httpRouteSettings?.forwardedRequestHeaders ?? [],
         forwardAllHeaders: isPublicDomain,
-        invocation: isDefined(callerAuthContext)
-          ? { type: 'caller', authContext: callerAuthContext }
-          : { type: 'trigger' },
+        invocation,
       });
     } catch (error) {
       if (

@@ -17,10 +17,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorators/metadata-resolver.decorator';
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
 import { ApplicationExceptionFilter } from 'src/engine/core-modules/application/application-exception-filter';
-import {
-  ApplicationException,
-  ApplicationExceptionCode,
-} from 'src/engine/core-modules/application/application.exception';
+import { PermissionsGraphqlApiExceptionFilter } from 'src/engine/permissions/utils/permissions-graphql-api-exception.filter';
 import { ApplicationTokenPairDTO } from 'src/engine/core-modules/application/application-oauth/dtos/application-token-pair.dto';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
@@ -88,42 +85,6 @@ export class FrontComponentResolver {
     private readonly workspaceDomainsService: WorkspaceDomainsService,
     private readonly applicationAccessService: ApplicationAccessService,
   ) {}
-
-  private async assertCanUseApplicationOrThrow({
-    workspaceId,
-    authContext,
-    applicationId,
-  }: {
-    workspaceId: string;
-    authContext: WorkspaceAuthContext;
-    applicationId: string;
-  }): Promise<void> {
-    const { flatApplicationMaps } =
-      await this.workspaceCacheService.getOrRecompute(workspaceId, [
-        'flatApplicationMaps',
-      ]);
-
-    if (!isDefined(flatApplicationMaps.byId[applicationId])) {
-      throw new ApplicationException(
-        'Application not found',
-        ApplicationExceptionCode.APPLICATION_NOT_FOUND,
-      );
-    }
-
-    const isAuthorized =
-      await this.applicationAccessService.isApplicationAuthorized({
-        workspaceId,
-        authContext,
-        applicationId,
-      });
-
-    if (!isAuthorized) {
-      throw new ApplicationException(
-        'Role does not authorize this application',
-        ApplicationExceptionCode.FORBIDDEN,
-      );
-    }
-  }
 
   @ResolveField(() => String, { nullable: true })
   @UseGuards(NoPermissionGuard)
@@ -244,7 +205,7 @@ export class FrontComponentResolver {
 
   @Query(() => FrontComponentDTO, { nullable: true })
   @UseGuards(AccessPolicyGuard(FRONT_COMPONENT_USER_SESSION_ACCESS_POLICY))
-  @UseFilters(ApplicationExceptionFilter)
+  @UseFilters(ApplicationExceptionFilter, PermissionsGraphqlApiExceptionFilter)
   async frontComponent(
     @Args('id', { type: () => UUIDScalarType }) id: string,
     @AuthWorkspace() workspace: WorkspaceEntity,
@@ -264,11 +225,12 @@ export class FrontComponentResolver {
     );
 
     if (selectedFieldNames.includes('applicationTokenPair')) {
-      await this.assertCanUseApplicationOrThrow({
-        workspaceId: workspace.id,
-        authContext,
-        applicationId: dto.applicationId,
-      });
+      await this.applicationAccessService.assertApplicationsAreAuthorizedOrThrow(
+        {
+          authContext,
+          applicationIds: [dto.applicationId],
+        },
+      );
     }
 
     const [applicationTokenPair, applicationVariables] = await Promise.all([
@@ -300,7 +262,7 @@ export class FrontComponentResolver {
 
   @Mutation(() => ApplicationTokenPairDTO)
   @UseGuards(AccessPolicyGuard(FRONT_COMPONENT_USER_SESSION_ACCESS_POLICY))
-  @UseFilters(ApplicationExceptionFilter)
+  @UseFilters(ApplicationExceptionFilter, PermissionsGraphqlApiExceptionFilter)
   async generateFrontComponentApplicationTokenPair(
     @Args('applicationId', { type: () => UUIDScalarType })
     applicationId: string,
@@ -309,10 +271,9 @@ export class FrontComponentResolver {
     @AuthUserWorkspaceId() userWorkspaceId: string,
     @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<ApplicationTokenPairDTO> {
-    await this.assertCanUseApplicationOrThrow({
-      workspaceId: workspace.id,
+    await this.applicationAccessService.assertApplicationsAreAuthorizedOrThrow({
       authContext,
-      applicationId,
+      applicationIds: [applicationId],
     });
 
     return this.applicationTokenService.generateApplicationTokenPair({

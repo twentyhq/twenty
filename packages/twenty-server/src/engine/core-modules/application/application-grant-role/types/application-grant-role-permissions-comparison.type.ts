@@ -4,4 +4,5 @@ export type ApplicationGrantRolePermissionsComparison = {
   requestedPermissions: GrantRolePermissions;
   grantPermissions: GrantRolePermissions;
   ownObjectUniversalIdentifiers: ReadonlySet<string>;
+  ownApplicationUniversalIdentifier: string;
 };

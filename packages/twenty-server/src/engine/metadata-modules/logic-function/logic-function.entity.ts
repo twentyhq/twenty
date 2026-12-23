@@ -95,8 +95,8 @@ export class LogicFunctionEntity
     upgradeCommandName:
       ADD_LOGIC_FUNCTION_REQUIRED_PERMISSION_FLAGS_UPGRADE_COMMAND_NAME,
   })
-  @Column({ nullable: true, type: 'jsonb' })
-  requiredPermissionFlagUniversalIdentifiers: JsonbProperty<string[]> | null;
+  @Column({ nullable: false, type: 'jsonb', default: [] })
+  requiredPermissionFlagUniversalIdentifiers: JsonbProperty<string[]>;
 
   @Column({ nullable: true, type: 'text' })
   checksum: string | null;

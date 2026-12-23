@@ -1,77 +1,59 @@
 import { Test } from '@nestjs/testing';
 
-import { TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER } from 'twenty-shared/application';
+import {
+  type RoleAccess,
+  TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER,
+} from 'twenty-shared/application';
 
+import { ApplicationGrantRoleLookupService } from 'src/engine/core-modules/application/application-grant-role-lookup/services/application-grant-role-lookup.service';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
-import { CoreEntityCacheService } from 'src/engine/core-entity-cache/services/core-entity-cache.service';
 import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
+import { PermissionsExceptionCode } from 'src/engine/permissions/permissions.exception';
 import { PrincipalPermissionsReadService } from 'src/engine/permissions/principal-permissions-read.service';
-import { type RuntimeLimitingRole } from 'src/engine/permissions/principal/types/runtime-limiting-role.type';
+import { MISSING_ROLE_ACCESS } from 'src/engine/permissions/role/constants/missing-role-access.constant';
+import { type CallerRoleAccesses } from 'src/engine/permissions/role/types/caller-role-accesses.type';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 const WORKSPACE_ID = 'workspace-id';
 const EXA_APPLICATION_ID = 'exa-application-id';
 const CUSTOM_APPLICATION_ID = 'custom-application-id';
 const STANDARD_APPLICATION_ID = 'standard-application-id';
+const ALL_APPLICATION_IDS = [
+  EXA_APPLICATION_ID,
+  CUSTOM_APPLICATION_ID,
+  STANDARD_APPLICATION_ID,
+];
 
 const userAuthContext = {
   type: 'user',
   workspace: { id: WORKSPACE_ID },
 } as unknown as WorkspaceAuthContext;
 
-const buildRole = (
-  id: string,
-  {
-    canAccessAllApplications = false,
-    roleApplicationIds = [],
-  }: { canAccessAllApplications?: boolean; roleApplicationIds?: string[] },
-) => ({ id, canAccessAllApplications, roleApplicationIds });
+const buildRoleAccess = (overrides: Partial<RoleAccess> = {}): RoleAccess => ({
+  ...MISSING_ROLE_ACCESS,
+  ...overrides,
+});
 
-const ROLES = [
-  buildRole('all-apps-role', { canAccessAllApplications: true }),
-  buildRole('exa-role', { roleApplicationIds: ['exa-grant'] }),
-  buildRole('all-apps-but-exa-role', {
-    canAccessAllApplications: true,
-    roleApplicationIds: ['exa-off'],
-  }),
-  buildRole('no-app-role', {}),
-];
+const ALL_APPLICATIONS = buildRoleAccess({ canAccessAllApplications: true });
+const NO_APPLICATION = buildRoleAccess();
+const EXA_ONLY = buildRoleAccess({
+  applicationAccessByUniversalIdentifier: {
+    exa: { canAccessApplication: true, canAccessAllPermissionFlags: false },
+  },
+});
 
-const buildRuntimeLimitingRole = (
-  applicationUniversalIdentifiers: string[],
-): RuntimeLimitingRole =>
-  ({
-    applicationGrants: {
-      canAccessAllApplications: false,
-      applicationPermissions: applicationUniversalIdentifiers.map(
-        (applicationUniversalIdentifier) => ({
-          applicationUniversalIdentifier,
-          canAccessApplication: true,
-          canAccessAllPermissionFlags: false,
-        }),
-      ),
-    },
-  }) as unknown as RuntimeLimitingRole;
+const callerWith = (
+  roleAccesses: Omit<
+    Extract<CallerRoleAccesses, { type: 'roles' }>,
+    'type' | 'limitingRoleAccesses'
+  > & { limitingRoleAccesses?: RoleAccess[] },
+): CallerRoleAccesses => ({
+  type: 'roles',
+  limitingRoleAccesses: [],
+  ...roleAccesses,
+});
 
-const buildService = async ({
-  mainRoleIds,
-  limitingRoleId,
-  runtimeLimitingRole,
-}: {
-  mainRoleIds: string[];
-  limitingRoleId?: string;
-  runtimeLimitingRole?: RuntimeLimitingRole;
-}) => {
-  const resolvePermissionsPrincipals = jest.fn().mockResolvedValue({
-    workspaceId: WORKSPACE_ID,
-    mainPrincipal: { type: 'workspaceMember', roleIds: mainRoleIds },
-    limitingPrincipal: limitingRoleId
-      ? { type: 'agent', roleId: limitingRoleId }
-      : undefined,
-    applicationPrincipal: { type: 'customApplication' },
-    runtimeLimitingRole,
-  });
-
+const buildService = async (callerRoleAccesses: CallerRoleAccesses) => {
   const testingModule = await Test.createTestingModule({
     providers: [
       ApplicationAccessService,
@@ -83,6 +65,7 @@ const buildService = async ({
               byId: {
                 [EXA_APPLICATION_ID]: {
                   id: EXA_APPLICATION_ID,
+                  name: 'Exa',
                   universalIdentifier: 'exa',
                   deletedAt: null,
                 },
@@ -98,56 +81,24 @@ const buildService = async ({
                   deletedAt: null,
                 },
               },
-              idByUniversalIdentifier: {},
-            },
-            flatRoleMaps: {
-              byUniversalIdentifier: Object.fromEntries(
-                ROLES.map((role) => [role.id, role]),
-              ),
-              universalIdentifierById: Object.fromEntries(
-                ROLES.map((role) => [role.id, role.id]),
-              ),
-            },
-            userWorkspaceRoleMap: {
-              'member-user-workspace': ['exa-role'],
-              'no-app-user-workspace': ['no-app-role'],
-            },
-            flatRoleApplicationMaps: {
-              byUniversalIdentifier: {
-                'exa-grant': {
-                  id: 'exa-grant',
-                  authorizedApplicationId: EXA_APPLICATION_ID,
-                  authorizedApplicationUniversalIdentifier: 'exa',
-                  canAccessApplication: true,
-                  canAccessAllPermissionFlags: false,
-                },
-                'exa-off': {
-                  id: 'exa-off',
-                  authorizedApplicationId: EXA_APPLICATION_ID,
-                  authorizedApplicationUniversalIdentifier: 'exa',
-                  canAccessApplication: false,
-                  canAccessAllPermissionFlags: false,
-                },
-              },
-              universalIdentifierById: {
-                'exa-grant': 'exa-grant',
-                'exa-off': 'exa-off',
-              },
             },
           }),
         },
       },
       {
-        provide: CoreEntityCacheService,
+        provide: ApplicationGrantRoleLookupService,
         useValue: {
-          get: async () => ({
-            workspaceCustomApplicationId: CUSTOM_APPLICATION_ID,
-          }),
+          findWorkspaceCustomApplicationIdOrThrow: async () =>
+            CUSTOM_APPLICATION_ID,
         },
       },
       {
         provide: PrincipalPermissionsReadService,
-        useValue: { resolvePermissionsPrincipals },
+        useValue: {
+          resolveCallerRoleAccesses: async () => callerRoleAccesses,
+          resolveUserWorkspaceCallerRoleAccesses: async () =>
+            callerRoleAccesses,
+        },
       },
     ],
   }).compile();
@@ -155,113 +106,130 @@ const buildService = async ({
   return testingModule.get(ApplicationAccessService);
 };
 
-const findUnauthorized = (
-  service: ApplicationAccessService,
-  authContext: WorkspaceAuthContext | undefined = userAuthContext,
-) =>
-  service
-    .findUnauthorizedApplicationIds({
-      workspaceId: WORKSPACE_ID,
+const findUnauthorized = async (
+  callerRoleAccesses: CallerRoleAccesses,
+  authContext: WorkspaceAuthContext = userAuthContext,
+) => {
+  const service = await buildService(callerRoleAccesses);
+
+  return [
+    ...(await service.findUnauthorizedApplicationIds({
       authContext,
-      applicationIds: [
-        EXA_APPLICATION_ID,
-        CUSTOM_APPLICATION_ID,
-        STANDARD_APPLICATION_ID,
-      ],
-    })
-    .then((applicationIds) => [...applicationIds]);
+      applicationIds: ALL_APPLICATION_IDS,
+    })),
+  ];
+};
 
 describe('ApplicationAccessService', () => {
   it('authorizes every application to a role with all applications', async () => {
-    const service = await buildService({ mainRoleIds: ['all-apps-role'] });
-
-    await expect(findUnauthorized(service)).resolves.toEqual([]);
+    await expect(
+      findUnauthorized(callerWith({ mainRoleAccesses: [ALL_APPLICATIONS] })),
+    ).resolves.toEqual([]);
   });
 
   it('authorizes the applications a role lists, and the workspace and standard ones', async () => {
-    const service = await buildService({ mainRoleIds: ['exa-role'] });
-
-    await expect(findUnauthorized(service)).resolves.toEqual([]);
+    await expect(
+      findUnauthorized(callerWith({ mainRoleAccesses: [EXA_ONLY] })),
+    ).resolves.toEqual([]);
   });
 
   it('withholds an application no role of the caller authorizes', async () => {
-    const service = await buildService({ mainRoleIds: ['no-app-role'] });
-
-    await expect(findUnauthorized(service)).resolves.toEqual([
-      EXA_APPLICATION_ID,
-    ]);
-  });
-
-  it('withholds an application whose entry turns it off, despite all applications', async () => {
-    const service = await buildService({
-      mainRoleIds: ['all-apps-but-exa-role'],
-    });
-
-    await expect(findUnauthorized(service)).resolves.toEqual([
-      EXA_APPLICATION_ID,
-    ]);
+    await expect(
+      findUnauthorized(callerWith({ mainRoleAccesses: [NO_APPLICATION] })),
+    ).resolves.toEqual([EXA_APPLICATION_ID]);
   });
 
   it('withholds an application the limiting role of an agent does not authorize', async () => {
-    const service = await buildService({
-      mainRoleIds: ['all-apps-role'],
-      limitingRoleId: 'no-app-role',
-    });
-
-    await expect(findUnauthorized(service)).resolves.toEqual([
-      EXA_APPLICATION_ID,
-    ]);
+    await expect(
+      findUnauthorized(
+        callerWith({
+          mainRoleAccesses: [ALL_APPLICATIONS],
+          limitingRoleAccesses: [NO_APPLICATION],
+        }),
+      ),
+    ).resolves.toEqual([EXA_APPLICATION_ID]);
   });
 
   it('narrows even the workspace application to what an AI run scope lists', async () => {
-    const service = await buildService({
-      mainRoleIds: ['all-apps-role'],
-      runtimeLimitingRole: buildRuntimeLimitingRole(['exa']),
-    });
+    await expect(
+      findUnauthorized(
+        callerWith({
+          mainRoleAccesses: [ALL_APPLICATIONS],
+          limitingRoleAccesses: [{ ...EXA_ONLY, source: 'runScope' }],
+        }),
+      ),
+    ).resolves.toEqual([CUSTOM_APPLICATION_ID]);
+  });
 
-    await expect(findUnauthorized(service)).resolves.toEqual([
-      CUSTOM_APPLICATION_ID,
-    ]);
+  it('limits a caller acting through an application by its role, except on that application', async () => {
+    await expect(
+      findUnauthorized(
+        callerWith({
+          mainRoleAccesses: [ALL_APPLICATIONS],
+          actingApplication: {
+            applicationId: EXA_APPLICATION_ID,
+            roleAccess: NO_APPLICATION,
+          },
+        }),
+      ),
+    ).resolves.toEqual([]);
+
+    await expect(
+      findUnauthorized(
+        callerWith({
+          mainRoleAccesses: [ALL_APPLICATIONS],
+          actingApplication: {
+            applicationId: CUSTOM_APPLICATION_ID,
+            roleAccess: NO_APPLICATION,
+          },
+        }),
+      ),
+    ).resolves.toEqual([EXA_APPLICATION_ID]);
   });
 
   it("does not check an application's own token against that application", async () => {
-    const service = await buildService({ mainRoleIds: ['no-app-role'] });
+    await expect(
+      findUnauthorized(
+        callerWith({
+          mainRoleAccesses: [NO_APPLICATION],
+          ownApplicationId: EXA_APPLICATION_ID,
+        }),
+      ),
+    ).resolves.toEqual([]);
+  });
+
+  it('withholds every application from a caller holding no role', async () => {
+    await expect(
+      findUnauthorized(callerWith({ mainRoleAccesses: [] })),
+    ).resolves.toEqual(ALL_APPLICATION_IDS);
+  });
+
+  it('names the application it refuses', async () => {
+    const service = await buildService(
+      callerWith({ mainRoleAccesses: [NO_APPLICATION] }),
+    );
 
     await expect(
-      service.isApplicationAuthorized({
-        workspaceId: WORKSPACE_ID,
-        authContext: {
-          type: 'application',
-          workspace: { id: WORKSPACE_ID },
-          application: { id: EXA_APPLICATION_ID },
-        } as unknown as WorkspaceAuthContext,
-        applicationId: EXA_APPLICATION_ID,
+      service.assertApplicationsAreAuthorizedOrThrow({
+        authContext: userAuthContext,
+        applicationIds: ALL_APPLICATION_IDS,
       }),
-    ).resolves.toBe(true);
+    ).rejects.toMatchObject({
+      code: PermissionsExceptionCode.APPLICATION_NOT_AUTHORIZED,
+      message: expect.stringContaining('Exa'),
+    });
   });
 
-  it('gives a caller without an auth context only the workspace and standard applications', async () => {
-    const service = await buildService({ mainRoleIds: [] });
-
-    await expect(findUnauthorized(service, undefined)).resolves.toEqual([
-      EXA_APPLICATION_ID,
-    ]);
-  });
-
-  it('lists the installed applications no role of a member authorizes, leaving out the workspace and standard ones', async () => {
-    const service = await buildService({ mainRoleIds: [] });
+  it('lists the active applications a member may not use', async () => {
+    const service = await buildService(
+      callerWith({ mainRoleAccesses: [NO_APPLICATION] }),
+    );
 
     await expect(
       service.findUnauthorizedApplicationIdsForUserWorkspace({
         workspaceId: WORKSPACE_ID,
-        userWorkspaceId: 'no-app-user-workspace',
+        userWorkspaceId: 'user-workspace-id',
       }),
     ).resolves.toEqual([EXA_APPLICATION_ID]);
-    await expect(
-      service.findUnauthorizedApplicationIdsForUserWorkspace({
-        workspaceId: WORKSPACE_ID,
-        userWorkspaceId: 'member-user-workspace',
-      }),
-    ).resolves.toEqual([]);
   });
 });

@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
-import { isDefined } from 'twenty-shared/utils';
+import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
 import {
   buildToolInputJsonSchema,
   DEFAULT_TOOL_INPUT_SCHEMA,
@@ -35,9 +35,13 @@ export class LogicFunctionToolProvider implements ToolProvider {
     private readonly logicFunctionPermissionService: LogicFunctionPermissionService,
   ) {}
 
-  // A logic function runs with its application's role and the user's access, which a client's own narrower role does not bound
+  // A logic function runs with its application's role and the user's access, which a client's own narrower role does not bound;
+  // it checks its caller, so a context without one is offered none
   async isAvailable(context: ToolContext): Promise<boolean> {
-    return !isRoleLimitedOAuthClient(context.application);
+    return (
+      isDefined(context.authContext) &&
+      !isRoleLimitedOAuthClient(context.application)
+    );
   }
 
   async execute({
@@ -48,6 +52,8 @@ export class LogicFunctionToolProvider implements ToolProvider {
     if (executionRef.kind !== 'logic_function') {
       throw new Error(`Expected a logic function ref (tool: ${name})`);
     }
+
+    assertIsDefinedOrThrow(context.authContext);
 
     const result = await this.logicFunctionExecutorService.execute({
       logicFunctionId: executionRef.logicFunctionId,
@@ -76,6 +82,11 @@ export class LogicFunctionToolProvider implements ToolProvider {
     options?: GenerateDescriptorOptions,
   ): Promise<(ToolIndexEntry | ToolDescriptor)[]> {
     const includeSchemas = options?.includeSchemas ?? true;
+    const { authContext } = context;
+
+    if (!isDefined(authContext)) {
+      return [];
+    }
 
     const {
       flatLogicFunctionMaps,
@@ -118,14 +129,13 @@ export class LogicFunctionToolProvider implements ToolProvider {
           applicationId: fn.applicationId,
           operation: 'trigger',
           workspaceCustomApplicationId:
-            context.authContext?.workspace.workspaceCustomApplicationId,
+            authContext.workspace.workspaceCustomApplicationId,
         }),
     );
 
     const logicFunctionsWithSchema =
       await this.logicFunctionPermissionService.findGrantedLogicFunctions({
-        workspaceId: context.workspaceId,
-        authContext: context.authContext,
+        authContext,
         flatLogicFunctions: reachableLogicFunctionsWithSchema,
       });
 

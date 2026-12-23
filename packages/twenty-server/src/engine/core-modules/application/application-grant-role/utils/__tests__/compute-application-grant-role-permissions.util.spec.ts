@@ -16,6 +16,7 @@ const AI_FLAG = 'ai-flag-universal-identifier';
 const LINEAR_APP = 'linear-application-universal-identifier';
 
 const OWN_OBJECTS = new Set([OWN_INVOICE]);
+const OWN_APP = 'own-application-universal-identifier';
 
 type ObjectPermissionValues = Partial<
   Record<ObjectPermissionColumn, boolean | null>
@@ -478,6 +479,29 @@ const testCases: EachTestingContext<GrantTestContext>[] = [
     },
   },
   {
+    title: 'access to its own application is never pending',
+    context: {
+      requestedPermissions: buildPermissions({
+        applicationPermissions: [
+          applicationPermission(OWN_APP, {
+            canAccessApplication: true,
+            canAccessAllPermissionFlags: true,
+          }),
+        ],
+      }),
+      grantPermissions: buildPermissions({}),
+      expectedPendingPermissions: null,
+      expectedRequestedPermissionsWithoutPending: buildPermissions({
+        applicationPermissions: [
+          applicationPermission(OWN_APP, {
+            canAccessApplication: true,
+            canAccessAllPermissionFlags: true,
+          }),
+        ],
+      }),
+    },
+  },
+  {
     title: 'access to all applications already covers an application',
     context: {
       requestedPermissions: buildPermissions({
@@ -536,6 +560,7 @@ describe('computeApplicationGrantRolePermissions', () => {
           requestedPermissions,
           grantPermissions,
           ownObjectUniversalIdentifiers: OWN_OBJECTS,
+          ownApplicationUniversalIdentifier: OWN_APP,
         }),
       ).toEqual({
         pendingPermissions: expectedPendingPermissions,
@@ -553,6 +578,7 @@ describe('computeApplicationGrantRolePermissions', () => {
           requestedPermissions,
           grantPermissions,
           ownObjectUniversalIdentifiers: OWN_OBJECTS,
+          ownApplicationUniversalIdentifier: OWN_APP,
         });
 
       expect(
@@ -560,6 +586,7 @@ describe('computeApplicationGrantRolePermissions', () => {
           requestedPermissions,
           grantPermissions: requestedPermissionsWithoutPending,
           ownObjectUniversalIdentifiers: OWN_OBJECTS,
+          ownApplicationUniversalIdentifier: OWN_APP,
         }).pendingPermissions,
       ).toEqual(pendingPermissions);
     },
@@ -582,6 +609,7 @@ describe('computeApplicationGrantRolePermissions', () => {
         requestedPermissions,
         grantPermissions: requestedPermissions,
         ownObjectUniversalIdentifiers: OWN_OBJECTS,
+        ownApplicationUniversalIdentifier: OWN_APP,
       }),
     ).toEqual({
       pendingPermissions: null,

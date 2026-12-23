@@ -19,6 +19,8 @@ import { buildRolePermissionsPrincipals } from 'src/engine/permissions/internal/
 import { canAuthContextHoldRoles } from 'src/engine/permissions/internal/principal/utils/can-auth-context-hold-roles.util';
 import { findUserWorkspaceRoleIdsOrThrow } from 'src/engine/permissions/internal/principal/utils/find-user-workspace-role-ids-or-throw.util';
 import { resolvePermissionsPrincipalsWithRoles } from 'src/engine/permissions/internal/principal/utils/resolve-permissions-principals-with-roles.util';
+import { type CallerRoleAccesses } from 'src/engine/permissions/role/types/caller-role-accesses.type';
+import { getPrincipalsRoleAccesses } from 'src/engine/permissions/role/utils/get-principals-role-accesses.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { ApplicationGrantRoleLookupService } from 'src/engine/core-modules/application/application-grant-role-lookup/services/application-grant-role-lookup.service';
 
@@ -64,6 +66,47 @@ export class PrincipalPermissionsReadService {
         userWorkspaceId,
         userWorkspaceRoleMap,
       }),
+    });
+  }
+
+  async resolveCallerRoleAccesses({
+    authContext,
+  }: {
+    authContext: PermissionsAuthContext;
+  }): Promise<CallerRoleAccesses> {
+    if (authContext.type === 'system') {
+      return { type: 'system' };
+    }
+
+    const { rolesAccess } = await this.workspaceCacheService.getOrRecompute(
+      authContext.workspace.id,
+      ['rolesAccess'],
+    );
+
+    return getPrincipalsRoleAccesses({
+      principals: await this.resolvePermissionsPrincipals({ authContext }),
+      rolesAccess,
+    });
+  }
+
+  async resolveUserWorkspaceCallerRoleAccesses({
+    workspaceId,
+    userWorkspaceId,
+  }: {
+    workspaceId: string;
+    userWorkspaceId: string;
+  }): Promise<CallerRoleAccesses> {
+    const { rolesAccess } = await this.workspaceCacheService.getOrRecompute(
+      workspaceId,
+      ['rolesAccess'],
+    );
+
+    return getPrincipalsRoleAccesses({
+      principals: await this.resolveUserWorkspacePermissionsPrincipalsOrThrow({
+        workspaceId,
+        userWorkspaceId,
+      }),
+      rolesAccess,
     });
   }
 

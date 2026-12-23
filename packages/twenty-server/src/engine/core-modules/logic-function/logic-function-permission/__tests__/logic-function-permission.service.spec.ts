@@ -3,6 +3,10 @@ import { Test } from '@nestjs/testing';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { LogicFunctionPermissionService } from 'src/engine/core-modules/logic-function/logic-function-permission/logic-function-permission.service';
 import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
+import {
+  PermissionsException,
+  PermissionsExceptionCode,
+} from 'src/engine/permissions/permissions.exception';
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
@@ -11,8 +15,15 @@ const EXA_APPLICATION_ID = 'exa-application-id';
 const EXA_FLAG_UNIVERSAL_IDENTIFIER = 'exa-flag';
 
 const ENRICH_LOGIC_FUNCTION = {
+  name: 'enrich',
   applicationId: EXA_APPLICATION_ID,
   requiredPermissionFlagUniversalIdentifiers: [EXA_FLAG_UNIVERSAL_IDENTIFIER],
+};
+
+const OPEN_LOGIC_FUNCTION = {
+  name: 'open',
+  applicationId: EXA_APPLICATION_ID,
+  requiredPermissionFlagUniversalIdentifiers: [],
 };
 
 const userAuthContext = {
@@ -29,6 +40,10 @@ const buildService = async (
   const findPermissionFlagUniversalIdentifiersNotGranted = jest
     .fn()
     .mockResolvedValue(notGranted);
+  const applicationDenial = new PermissionsException(
+    'denied',
+    PermissionsExceptionCode.APPLICATION_NOT_AUTHORIZED,
+  );
 
   const testingModule = await Test.createTestingModule({
     providers: [
@@ -40,9 +55,11 @@ const buildService = async (
       {
         provide: ApplicationAccessService,
         useValue: {
-          isApplicationAuthorized: jest
-            .fn()
-            .mockResolvedValue(isApplicationAuthorized),
+          assertApplicationsAreAuthorizedOrThrow: jest.fn(async () => {
+            if (!isApplicationAuthorized) {
+              throw applicationDenial;
+            }
+          }),
           findUnauthorizedApplicationIds: jest
             .fn()
             .mockResolvedValue(
@@ -54,9 +71,6 @@ const buildService = async (
         provide: WorkspaceCacheService,
         useValue: {
           getOrRecompute: async () => ({
-            flatApplicationMaps: {
-              byId: { [EXA_APPLICATION_ID]: { name: 'Exa' } },
-            },
             flatPermissionFlagMaps: {
               byUniversalIdentifier: {
                 [EXA_FLAG_UNIVERSAL_IDENTIFIER]: { label: 'Use Exa' },
@@ -71,6 +85,7 @@ const buildService = async (
   return {
     service: testingModule.get(LogicFunctionPermissionService),
     findPermissionFlagUniversalIdentifiersNotGranted,
+    applicationDenial,
   };
 };
 
@@ -79,134 +94,82 @@ describe('LogicFunctionPermissionService', () => {
     const { service } = await buildService([EXA_FLAG_UNIVERSAL_IDENTIFIER]);
 
     await expect(
-      service.findAccessDenial({
-        workspaceId: WORKSPACE_ID,
+      service.assertCanInvokeOrThrow({
         authContext: userAuthContext,
         flatLogicFunction: ENRICH_LOGIC_FUNCTION,
       }),
-    ).resolves.toEqual({
-      type: 'permissionFlagsNotGranted',
-      permissionFlagLabels: ['Use Exa'],
+    ).rejects.toMatchObject({
+      code: PermissionsExceptionCode.PERMISSION_FLAG_NOT_GRANTED,
+      message: expect.stringContaining('Use Exa'),
     });
   });
 
-  it('asks nothing of a function that requires no flag', async () => {
-    const { service, findPermissionFlagUniversalIdentifiersNotGranted } =
-      await buildService([EXA_FLAG_UNIVERSAL_IDENTIFIER]);
+  it('lets a caller holding every required flag invoke the function', async () => {
+    const { service } = await buildService([]);
 
     await expect(
-      service.findAccessDenial({
-        workspaceId: WORKSPACE_ID,
+      service.assertCanInvokeOrThrow({
         authContext: userAuthContext,
-        flatLogicFunction: {
-          applicationId: EXA_APPLICATION_ID,
-          requiredPermissionFlagUniversalIdentifiers: null,
-        },
-      }),
-    ).resolves.toBeUndefined();
-    expect(
-      findPermissionFlagUniversalIdentifiersNotGranted,
-    ).not.toHaveBeenCalled();
-  });
-
-  it("exempts the function's own application token", async () => {
-    const { service } = await buildService([EXA_FLAG_UNIVERSAL_IDENTIFIER]);
-
-    await expect(
-      service.findAccessDenial({
-        workspaceId: WORKSPACE_ID,
-        authContext: {
-          type: 'application',
-          workspace: { id: WORKSPACE_ID },
-          application: { id: EXA_APPLICATION_ID },
-        } as unknown as WorkspaceAuthContext,
         flatLogicFunction: ENRICH_LOGIC_FUNCTION,
       }),
     ).resolves.toBeUndefined();
   });
 
-  it("checks an agent acting through the function's own application token", async () => {
-    const { service, findPermissionFlagUniversalIdentifiersNotGranted } =
-      await buildService([EXA_FLAG_UNIVERSAL_IDENTIFIER]);
-    const agentAuthContext = {
-      type: 'application',
-      workspace: { id: WORKSPACE_ID },
-      application: { id: EXA_APPLICATION_ID },
-      agentId: 'agent-id',
-    } as unknown as WorkspaceAuthContext;
-
-    await expect(
-      service.findAccessDenial({
-        workspaceId: WORKSPACE_ID,
-        authContext: agentAuthContext,
-        flatLogicFunction: ENRICH_LOGIC_FUNCTION,
-      }),
-    ).resolves.toEqual({
-      type: 'permissionFlagsNotGranted',
-      permissionFlagLabels: ['Use Exa'],
-    });
-    expect(
-      findPermissionFlagUniversalIdentifiersNotGranted,
-    ).toHaveBeenCalledWith(
-      expect.objectContaining({ authContext: agentAuthContext }),
-    );
-  });
-
-  it("checks a user calling through the function's own application without that application's role", async () => {
+  it("checks the caller's whole context against the function's application", async () => {
     const { service, findPermissionFlagUniversalIdentifiersNotGranted } =
       await buildService([]);
+    const authContext = {
+      ...userAuthContext,
+      application: { id: EXA_APPLICATION_ID },
+    } as unknown as WorkspaceAuthContext;
 
-    await service.findAccessDenial({
-      workspaceId: WORKSPACE_ID,
-      authContext: {
-        ...userAuthContext,
-        application: { id: EXA_APPLICATION_ID },
-      } as unknown as WorkspaceAuthContext,
+    await service.assertCanInvokeOrThrow({
+      authContext,
       flatLogicFunction: ENRICH_LOGIC_FUNCTION,
     });
 
     expect(
       findPermissionFlagUniversalIdentifiersNotGranted,
-    ).toHaveBeenCalledWith(
-      expect.objectContaining({
-        authContext: expect.objectContaining({ application: undefined }),
-      }),
-    );
+    ).toHaveBeenCalledWith({
+      authContext,
+      applicationId: EXA_APPLICATION_ID,
+      permissionFlagUniversalIdentifiers: [EXA_FLAG_UNIVERSAL_IDENTIFIER],
+    });
   });
 
   it('refuses a function whose application the caller is not authorized for, before any flag', async () => {
-    const { service, findPermissionFlagUniversalIdentifiersNotGranted } =
-      await buildService([], { isApplicationAuthorized: false });
+    const {
+      service,
+      findPermissionFlagUniversalIdentifiersNotGranted,
+      applicationDenial,
+    } = await buildService([], { isApplicationAuthorized: false });
 
     await expect(
-      service.findAccessDenial({
-        workspaceId: WORKSPACE_ID,
+      service.assertCanInvokeOrThrow({
         authContext: userAuthContext,
         flatLogicFunction: ENRICH_LOGIC_FUNCTION,
       }),
-    ).resolves.toEqual({
-      type: 'applicationNotAuthorized',
-      applicationName: 'Exa',
-    });
+    ).rejects.toBe(applicationDenial);
     expect(
       findPermissionFlagUniversalIdentifiersNotGranted,
     ).not.toHaveBeenCalled();
   });
 
   it('keeps only the functions the caller can call', async () => {
-    const { service } = await buildService([EXA_FLAG_UNIVERSAL_IDENTIFIER]);
-    const openLogicFunction = {
-      applicationId: EXA_APPLICATION_ID,
-      requiredPermissionFlagUniversalIdentifiers: null,
-    };
+    const { service, findPermissionFlagUniversalIdentifiersNotGranted } =
+      await buildService([EXA_FLAG_UNIVERSAL_IDENTIFIER]);
+
+    findPermissionFlagUniversalIdentifiersNotGranted.mockImplementation(
+      async ({ permissionFlagUniversalIdentifiers }) =>
+        permissionFlagUniversalIdentifiers,
+    );
 
     await expect(
       service.findGrantedLogicFunctions({
-        workspaceId: WORKSPACE_ID,
         authContext: userAuthContext,
-        flatLogicFunctions: [ENRICH_LOGIC_FUNCTION, openLogicFunction],
+        flatLogicFunctions: [ENRICH_LOGIC_FUNCTION, OPEN_LOGIC_FUNCTION],
       }),
-    ).resolves.toEqual([openLogicFunction]);
+    ).resolves.toEqual([OPEN_LOGIC_FUNCTION]);
   });
 
   it('keeps no function of an application the caller is not authorized for', async () => {
@@ -216,7 +179,6 @@ describe('LogicFunctionPermissionService', () => {
 
     await expect(
       service.findGrantedLogicFunctions({
-        workspaceId: WORKSPACE_ID,
         authContext: userAuthContext,
         flatLogicFunctions: [ENRICH_LOGIC_FUNCTION],
       }),

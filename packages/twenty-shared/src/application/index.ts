@@ -313,6 +313,13 @@ export type { RecordEventTriggerManifestAction } from './recordEventTriggerManif
 export type { RecordEventTriggerManifestSettings } from './recordEventTriggerManifestSettingsType';
 export type { RelatedRecordPathManifest } from './relatedRecordPathManifestType';
 export { rewriteModuleImportSpecifiers } from './rewriteModuleImportSpecifiers';
+export type {
+  ApplicationAccess,
+  RoleAccess,
+  TwentyPermissionFlagAccess,
+  ApplicationKind,
+  PermissionFlagReference,
+} from './roleAccessType';
 export type { RoleManifestGrant } from './roleManifestGrantType';
 export type {
   LegacyObjectPermissionManifest,
@@ -406,6 +413,7 @@ export {
   deserializeApplicationVariableValue,
 } from './utils/applicationVariableValueSerialization';
 export { buildEventPropertyTestValues } from './utils/buildEventPropertyTestValues';
+export { buildRoleAccessFromGrants } from './utils/buildRoleAccessFromGrants';
 export type {
   ApplicationManifestRoleKind,
   ClassifiedApplicationManifestRoles,
@@ -470,6 +478,13 @@ export { normalizeMessagingProviderManifest } from './utils/normalizeMessagingPr
 export { normalizeNavigationMenuItemManifest } from './utils/normalizeNavigationMenuItemManifest';
 export { resolveApplicationPermissionGrant } from './utils/resolveApplicationPermissionGrant';
 export { resolveManifestReferenceUniversalIdentifier } from './utils/resolveManifestReferenceUniversalIdentifier';
+export {
+  resolveApplicationAccess,
+  getApplicationKind,
+  isApplicationAuthorizedByRoleAccess,
+  isPermissionFlagGrantedByRoleAccess,
+  isTwentyPermissionFlagGrantedByRoleAccess,
+} from './utils/resolveRoleAccess';
 export { toLegacyInboxChannelPermission } from './utils/toLegacyInboxChannelPermission';
 export { withDeprecatedConnectionProviderReferences } from './utils/withDeprecatedConnectionProviderReferences';
 export { withDeprecatedMcpServerReferences } from './utils/withDeprecatedMcpServerReferences';

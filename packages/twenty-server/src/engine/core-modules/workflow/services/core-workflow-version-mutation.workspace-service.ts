@@ -66,7 +66,7 @@ export class CoreWorkflowVersionMutationWorkspaceService {
     input,
   }: {
     workspaceId: string;
-    authContext: WorkspaceAuthContext | undefined;
+    authContext: WorkspaceAuthContext;
     input: CreateCoreWorkflowVersionStepInput;
   }): Promise<WorkflowVersionStepChangesDTO> {
     const {
@@ -139,7 +139,7 @@ export class CoreWorkflowVersionMutationWorkspaceService {
     stepId,
   }: {
     workspaceId: string;
-    authContext: WorkspaceAuthContext | undefined;
+    authContext: WorkspaceAuthContext;
     coreWorkflowVersionId: string;
     stepId: string;
   }): Promise<WorkflowVersionStepChangesDTO> {
@@ -207,7 +207,7 @@ export class CoreWorkflowVersionMutationWorkspaceService {
     step,
   }: {
     workspaceId: string;
-    authContext: WorkspaceAuthContext | undefined;
+    authContext: WorkspaceAuthContext;
     coreWorkflowVersionId: string;
     step: WorkflowAction;
   }): Promise<WorkflowStepDTO> {

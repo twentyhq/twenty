@@ -25,7 +25,11 @@ const findApplicationPermission = ({
 
 // A stored entry sets both columns, so a column left to the role-wide value takes it explicitly
 export const compareApplicationGrantRoleApplicationPermission = ({
-  comparison: { requestedPermissions, grantPermissions },
+  comparison: {
+    requestedPermissions,
+    grantPermissions,
+    ownApplicationUniversalIdentifier,
+  },
   pendingRole,
   roleWithoutPending,
   applicationUniversalIdentifier,
@@ -56,7 +60,8 @@ export const compareApplicationGrantRoleApplicationPermission = ({
       grantEffectiveValue:
         grantApplicationPermission?.[column] ??
         grantPermissions.role.canAccessAllApplications,
-      isOwnedByApplication: false,
+      isOwnedByApplication:
+        applicationUniversalIdentifier === ownApplicationUniversalIdentifier,
       isRoleValuePending: pendingRole.canAccessAllApplications,
       roleValueWithoutPending: roleWithoutPending.canAccessAllApplications,
     });

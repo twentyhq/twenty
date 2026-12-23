@@ -52,6 +52,10 @@ import {
 } from 'src/modules/workflow/common/exceptions/workflow-version-step.exception';
 import { WorkflowMetadataReadService } from 'src/modules/workflow/common/workspace-services/workflow-metadata-read.workspace-service';
 import { type OutputSchema } from 'src/modules/workflow/workflow-builder/workflow-schema/types/output-schema.type';
+import {
+  type ApplicationStepTarget,
+  getApplicationStepTarget,
+} from 'src/modules/workflow/workflow-builder/workflow-version-step/utils/get-application-step-target.util';
 import { WorkflowAiAgentStepAgentService } from 'src/modules/workflow/workflow-builder/workflow-version-step/services/workflow-ai-agent-step-agent.service';
 import { type WorkflowExecutionContext } from 'src/modules/workflow/workflow-executor/types/workflow-execution-context.type';
 import { type BaseWorkflowActionSettings } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action-settings.type';
@@ -726,192 +730,77 @@ export class WorkflowVersionStepOperationsWorkspaceService {
   }
 
   // app steps later run as a trigger, so whoever adds one must be allowed its app (and a function's flags)
-  async assertCanAddApplicationStepsOrThrow(args: {
-    workspaceId: string;
-    authContext: WorkspaceAuthContext | undefined;
-    steps: WorkflowAction[];
-    existingSteps: WorkflowAction[];
-  }): Promise<void> {
-    await this.assertCanAddLogicFunctionStepsOrThrow(args);
-    await this.assertCanAddMcpToolStepsOrThrow(args);
-  }
-
-  private async assertCanAddMcpToolStepsOrThrow({
+  async assertCanAddApplicationStepsOrThrow({
     workspaceId,
     authContext,
     steps,
     existingSteps,
   }: {
     workspaceId: string;
-    authContext: WorkspaceAuthContext | undefined;
+    authContext: WorkspaceAuthContext;
     steps: WorkflowAction[];
     existingSteps: WorkflowAction[];
   }): Promise<void> {
-    if (!isDefined(authContext)) {
-      return;
-    }
-
-    const existingMcpServerIdByStepId = new Map(
-      existingSteps.flatMap((step) =>
-        step.type === WorkflowActionType.MCP_TOOL
-          ? [[step.id, step.settings.input.mcpServerId]]
-          : [],
-      ),
+    const existingTargetIdByStepId = new Map(
+      existingSteps.map((step) => [
+        step.id,
+        getApplicationStepTarget(step)?.id,
+      ]),
     );
+    const addedTargets = steps.flatMap((step) => {
+      const target = getApplicationStepTarget(step);
 
-    const addedMcpServerIds = new Set(
-      steps.flatMap((step) =>
-        step.type === WorkflowActionType.MCP_TOOL &&
-        existingMcpServerIdByStepId.get(step.id) !==
-          step.settings.input.mcpServerId
-          ? [step.settings.input.mcpServerId]
-          : [],
-      ),
-    );
-
-    if (addedMcpServerIds.size === 0) {
-      return;
-    }
-
-    const { flatMcpServerMaps } =
-      await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
-        { workspaceId, flatMapsKeys: ['flatMcpServerMaps'] },
-      );
-
-    const addedMcpServers = [...addedMcpServerIds].flatMap((mcpServerId) => {
-      const flatMcpServer = findFlatEntityByIdInFlatEntityMaps({
-        flatEntityId: mcpServerId,
-        flatEntityMaps: flatMcpServerMaps,
-      });
-
-      return isDefined(flatMcpServer) ? [flatMcpServer] : [];
+      return isDefined(target) &&
+        existingTargetIdByStepId.get(step.id) !== target.id
+        ? [target]
+        : [];
     });
 
-    const unauthorizedApplicationIds =
-      await this.applicationAccessService.findUnauthorizedApplicationIds({
-        workspaceId,
-        authContext,
-        applicationIds: addedMcpServers.map(
-          (flatMcpServer) => flatMcpServer.applicationId,
-        ),
-      });
-
-    const unauthorizedMcpServer = addedMcpServers.find((flatMcpServer) =>
-      unauthorizedApplicationIds.has(flatMcpServer.applicationId),
-    );
-
-    if (!isDefined(unauthorizedMcpServer)) {
+    if (addedTargets.length === 0) {
       return;
     }
 
-    const { flatApplicationMaps } =
-      await this.workspaceCacheService.getOrRecompute(workspaceId, [
-        'flatApplicationMaps',
-      ]);
+    const findAddedTargetIds = (type: ApplicationStepTarget['type']) =>
+      addedTargets.filter((target) => target.type === type).map(({ id }) => id);
 
-    const applicationName =
-      flatApplicationMaps.byId[unauthorizedMcpServer.applicationId]?.name ??
-      unauthorizedMcpServer.applicationId;
-    const mcpServerLabel = unauthorizedMcpServer.label;
-
-    throw new WorkflowVersionStepException(
-      `Adding the MCP server ${mcpServerLabel} to a workflow requires access to the application ${applicationName}, which the caller's role does not authorize`,
-      WorkflowVersionStepExceptionCode.APPLICATION_NOT_AUTHORIZED,
-      {
-        userFriendlyMessage: msg`Your role does not give access to the ${applicationName} app.`,
-      },
-    );
-  }
-
-  private async assertCanAddLogicFunctionStepsOrThrow({
-    workspaceId,
-    authContext,
-    steps,
-    existingSteps,
-  }: {
-    workspaceId: string;
-    authContext: WorkspaceAuthContext | undefined;
-    steps: WorkflowAction[];
-    existingSteps: WorkflowAction[];
-  }): Promise<void> {
-    if (!isDefined(authContext)) {
-      return;
-    }
-
-    const existingLogicFunctionIdByStepId = new Map(
-      existingSteps.flatMap((step) =>
-        step.type === WorkflowActionType.LOGIC_FUNCTION
-          ? [[step.id, step.settings.input.logicFunctionId]]
-          : [],
-      ),
-    );
-
-    const addedLogicFunctionIds = new Set(
-      steps.flatMap((step) =>
-        step.type === WorkflowActionType.LOGIC_FUNCTION &&
-        existingLogicFunctionIdByStepId.get(step.id) !==
-          step.settings.input.logicFunctionId
-          ? [step.settings.input.logicFunctionId]
-          : [],
-      ),
-    );
-
-    if (addedLogicFunctionIds.size === 0) {
-      return;
-    }
-
-    const { flatLogicFunctionMaps } =
+    const { flatLogicFunctionMaps, flatMcpServerMaps } =
       await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
         {
           workspaceId,
-          flatMapsKeys: ['flatLogicFunctionMaps'],
+          flatMapsKeys: ['flatLogicFunctionMaps', 'flatMcpServerMaps'],
         },
       );
 
-    for (const logicFunctionId of addedLogicFunctionIds) {
-      const flatLogicFunction = findFlatEntityByIdInFlatEntityMaps({
-        flatEntityId: logicFunctionId,
-        flatEntityMaps: flatLogicFunctionMaps,
+    // a step not yet pointing at an existing target has nothing to check
+    const addedFlatMcpServers = findAddedTargetIds('mcpServer')
+      .map((mcpServerId) =>
+        findFlatEntityByIdInFlatEntityMaps({
+          flatEntityId: mcpServerId,
+          flatEntityMaps: flatMcpServerMaps,
+        }),
+      )
+      .filter(isDefined);
+    const addedFlatLogicFunctions = findAddedTargetIds('logicFunction')
+      .map((logicFunctionId) =>
+        findFlatEntityByIdInFlatEntityMaps({
+          flatEntityId: logicFunctionId,
+          flatEntityMaps: flatLogicFunctionMaps,
+        }),
+      )
+      .filter(isDefined);
+
+    await this.applicationAccessService.assertApplicationsAreAuthorizedOrThrow({
+      authContext,
+      applicationIds: addedFlatMcpServers.map(
+        ({ applicationId }) => applicationId,
+      ),
+    });
+
+    for (const flatLogicFunction of addedFlatLogicFunctions) {
+      await this.logicFunctionPermissionService.assertCanInvokeOrThrow({
+        authContext,
+        flatLogicFunction,
       });
-
-      if (!isDefined(flatLogicFunction)) {
-        continue;
-      }
-
-      const accessDenial =
-        await this.logicFunctionPermissionService.findAccessDenial({
-          workspaceId,
-          authContext,
-          flatLogicFunction,
-        });
-
-      if (!isDefined(accessDenial)) {
-        continue;
-      }
-
-      const logicFunctionName = flatLogicFunction.name;
-
-      if (accessDenial.type === 'applicationNotAuthorized') {
-        const { applicationName } = accessDenial;
-
-        throw new WorkflowVersionStepException(
-          `Adding ${logicFunctionName} to a workflow requires access to the application ${applicationName}, which the caller's role does not authorize`,
-          WorkflowVersionStepExceptionCode.APPLICATION_NOT_AUTHORIZED,
-          {
-            userFriendlyMessage: msg`Your role does not give access to the ${applicationName} app.`,
-          },
-        );
-      }
-
-      const permissionFlagLabels = accessDenial.permissionFlagLabels.join(', ');
-
-      throw new WorkflowVersionStepException(
-        `Adding ${logicFunctionName} to a workflow requires the permissions ${permissionFlagLabels}, which the caller's role does not grant`,
-        WorkflowVersionStepExceptionCode.PERMISSION_FLAG_NOT_GRANTED,
-        {
-          userFriendlyMessage: msg`Your role does not grant the permissions ${logicFunctionName} requires: ${permissionFlagLabels}`,
-        },
-      );
     }
   }
 

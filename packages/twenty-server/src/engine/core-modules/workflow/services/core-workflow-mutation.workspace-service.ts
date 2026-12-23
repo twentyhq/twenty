@@ -128,7 +128,7 @@ export class CoreWorkflowMutationWorkspaceService {
     coreWorkflowVersionIdToCopy,
   }: {
     workspaceId: string;
-    authContext: WorkspaceAuthContext | undefined;
+    authContext: WorkspaceAuthContext;
     coreWorkflowIdToDuplicate: string;
     coreWorkflowVersionIdToCopy: string;
   }): Promise<CoreWorkflowDTO> {
@@ -266,7 +266,7 @@ export class CoreWorkflowMutationWorkspaceService {
     edges,
   }: {
     workspaceId: string;
-    authContext: WorkspaceAuthContext | undefined;
+    authContext: WorkspaceAuthContext;
     name: string;
     trigger: WorkflowTrigger;
     steps: WorkflowAction[];

@@ -123,8 +123,9 @@ export class FlatLogicFunctionValidatorService {
       ...validateLogicFunctionRequiredPermissionFlags({
         applicationUniversalIdentifier:
           existingFlatLogicFunction.applicationUniversalIdentifier,
+        // an update leaving the flags out has none to check
         requiredPermissionFlagUniversalIdentifiers:
-          flatEntityUpdate.requiredPermissionFlagUniversalIdentifiers,
+          flatEntityUpdate.requiredPermissionFlagUniversalIdentifiers ?? [],
         flatPermissionFlagMaps,
       }),
     );

@@ -1,26 +1,22 @@
 import { Injectable } from '@nestjs/common';
+import {
+  isPermissionFlagGrantedByRoleAccess,
+  isTwentyPermissionFlagGrantedByRoleAccess,
+} from 'twenty-shared/application';
 import { PermissionFlagType } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 import { NO_ROLE_RECORDS_PERMISSIONS } from 'src/engine/permissions/internal/constants/no-role-records-permissions.constant';
 import { computePrincipalsRecordsPermissions } from 'src/engine/permissions/internal/role/utils/compute-principals-records-permissions.util';
 import { buildTemporaryChannelWriteAccess } from 'src/engine/permissions/internal/channel-visibility/utils/build-temporary-channel-write-access.util';
-import { type FlatApplicationCacheMaps } from 'src/engine/core-modules/application/types/flat-application-cache-maps.type';
-import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
-import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
-import { type FlatRoleApplicationMaps } from 'src/engine/metadata-modules/flat-role-application/types/flat-role-application-maps.type';
-import { type FlatRolePermissionFlagMaps } from 'src/engine/metadata-modules/flat-role-permission-flag/types/flat-role-permission-flag-maps.type';
-import { type FlatRoleMaps } from 'src/engine/metadata-modules/flat-role/types/flat-role-maps.type';
-import { isPermissionFlagGrantedToFlatRole } from 'src/engine/metadata-modules/flat-role/utils/is-permission-flag-granted-to-flat-role.util';
+import { findActiveFlatApplicationById } from 'src/engine/core-modules/application/utils/find-active-flat-application-by-id.util';
+import { findFlatEntityByUniversalIdentifier } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier.util';
 import { type UserWorkspacePermissions } from 'src/engine/permissions/internal/types/user-workspace-permissions.type';
-import { isSystemAuthContext } from 'src/engine/core-modules/auth/guards/is-system-auth-context.guard';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
-import { getPermissionsPrincipalsLimitingRoleIds } from 'src/engine/permissions/principal/utils/get-permissions-principals-limiting-role-ids.util';
 import { PrincipalPermissionsReadService } from 'src/engine/permissions/principal-permissions-read.service';
 import { findUserWorkspaceRoleIdsOrThrow } from 'src/engine/permissions/internal/principal/utils/find-user-workspace-role-ids-or-throw.util';
 import { buildRolePermissionsPrincipals } from 'src/engine/permissions/internal/principal/utils/build-role-permissions-principals.util';
-import { type PermissionFlagReference } from 'src/engine/permissions/role/types/permission-flag-reference.type';
-import { isPermissionFlagGrantedByGrants } from 'src/engine/permissions/role/utils/is-permission-flag-granted-by-grants.util';
-import { toSystemPermissionFlagReference } from 'src/engine/permissions/role/utils/to-system-permission-flag-reference.util';
+import { MISSING_ROLE_ACCESS } from 'src/engine/permissions/role/constants/missing-role-access.constant';
+import { isGrantedToCaller } from 'src/engine/permissions/role/utils/is-granted-to-caller.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { ApplicationGrantRoleLookupService } from 'src/engine/core-modules/application/application-grant-role-lookup/services/application-grant-role-lookup.service';
 
@@ -42,8 +38,7 @@ export class SettingPermissionsService {
     const {
       userWorkspaceRoleMap,
       flatRoleMaps,
-      flatRolePermissionFlagMaps,
-      flatRoleApplicationMaps,
+      rolesAccess,
       rolesPermissions,
       flatObjectMetadataMaps,
       flatFieldMetadataMaps,
@@ -51,8 +46,7 @@ export class SettingPermissionsService {
     } = await this.workspaceCacheService.getOrRecompute(workspaceId, [
       'userWorkspaceRoleMap',
       'flatRoleMaps',
-      'flatRolePermissionFlagMaps',
-      'flatRoleApplicationMaps',
+      'rolesAccess',
       'rolesPermissions',
       'flatObjectMetadataMaps',
       'flatFieldMetadataMaps',
@@ -68,12 +62,9 @@ export class SettingPermissionsService {
       Object.values(PermissionFlagType).map((permissionFlag) => [
         permissionFlag,
         roleIds.some((roleId) =>
-          this.isPermissionFlagGrantedToRole({
-            roleId,
-            permissionFlag: toSystemPermissionFlagReference(permissionFlag),
-            flatRoleMaps,
-            flatRolePermissionFlagMaps,
-            flatRoleApplicationMaps,
+          isTwentyPermissionFlagGrantedByRoleAccess({
+            roleAccess: rolesAccess[roleId] ?? MISSING_ROLE_ACCESS,
+            permissionFlag,
           }),
         ),
       ]),
@@ -116,31 +107,35 @@ export class SettingPermissionsService {
     authContext: WorkspaceAuthContext | undefined;
     permissionFlag: PermissionFlagType;
   }): Promise<boolean> {
-    if (!isDefined(authContext)) {
-      return false;
-    }
-
-    const notGrantedPermissionFlags = await this.findPermissionFlagsNotGranted({
-      authContext,
-      permissionFlags: [toSystemPermissionFlagReference(permissionFlag)],
-    });
-
-    return notGrantedPermissionFlags.length === 0;
+    return (
+      isDefined(authContext) &&
+      isGrantedToCaller({
+        callerRoleAccesses:
+          await this.principalPermissionsReadService.resolveCallerRoleAccesses({
+            authContext,
+          }),
+        isGrantedByRoleAccess: (roleAccess) =>
+          isTwentyPermissionFlagGrantedByRoleAccess({
+            roleAccess,
+            permissionFlag,
+          }),
+      })
+    );
   }
 
-  // flags declared by applications as well as system ones; a flag the workspace lacks is never granted
+  // flags declared by applications as well as Twenty's; a flag the workspace lacks is never granted
   public async findPermissionFlagUniversalIdentifiersNotGranted({
     authContext,
+    applicationId,
     permissionFlagUniversalIdentifiers,
   }: {
-    authContext: WorkspaceAuthContext | undefined;
+    authContext: WorkspaceAuthContext;
+    // the application whose resource requires the flags
+    applicationId: string;
     permissionFlagUniversalIdentifiers: string[];
   }): Promise<string[]> {
-    if (
-      !isDefined(authContext) ||
-      permissionFlagUniversalIdentifiers.length === 0
-    ) {
-      return permissionFlagUniversalIdentifiers;
+    if (permissionFlagUniversalIdentifiers.length === 0) {
+      return [];
     }
 
     const { flatPermissionFlagMaps } =
@@ -148,98 +143,26 @@ export class SettingPermissionsService {
         authContext.workspace.id,
         ['flatPermissionFlagMaps'],
       );
-
-    const permissionFlags = permissionFlagUniversalIdentifiers
-      .map(
-        (universalIdentifier) =>
-          flatPermissionFlagMaps.byUniversalIdentifier[universalIdentifier],
-      )
-      .filter(isDefined)
-      .map(
-        ({
-          universalIdentifier,
-          permissionType,
-          applicationUniversalIdentifier,
-        }) => ({
-          universalIdentifier,
-          permissionType,
-          applicationUniversalIdentifier,
-        }),
-      );
-
-    const grantablePermissionFlagUniversalIdentifiers = new Set(
-      permissionFlags.map(({ universalIdentifier }) => universalIdentifier),
-    );
-
-    const notGrantedPermissionFlags = await this.findPermissionFlagsNotGranted({
-      authContext,
-      permissionFlags,
-    });
-
-    return [
-      ...permissionFlagUniversalIdentifiers.filter(
-        (universalIdentifier) =>
-          !grantablePermissionFlagUniversalIdentifiers.has(universalIdentifier),
-      ),
-      ...notGrantedPermissionFlags.map(
-        ({ universalIdentifier }) => universalIdentifier,
-      ),
-    ];
-  }
-
-  private async findPermissionFlagsNotGranted({
-    authContext,
-    permissionFlags,
-  }: {
-    authContext: WorkspaceAuthContext;
-    permissionFlags: PermissionFlagReference[];
-  }): Promise<PermissionFlagReference[]> {
-    if (isSystemAuthContext(authContext)) {
-      return [];
-    }
-
-    const principals =
-      await this.principalPermissionsReadService.resolvePermissionsPrincipals({
+    const callerRoleAccesses =
+      await this.principalPermissionsReadService.resolveCallerRoleAccesses({
         authContext,
       });
 
-    if (!isDefined(principals)) {
-      return permissionFlags;
-    }
+    return permissionFlagUniversalIdentifiers.filter((universalIdentifier) => {
+      const permissionFlag = findFlatEntityByUniversalIdentifier({
+        flatEntityMaps: flatPermissionFlagMaps,
+        universalIdentifier,
+      });
 
-    const {
-      flatRoleMaps,
-      flatRolePermissionFlagMaps,
-      flatRoleApplicationMaps,
-    } = await this.workspaceCacheService.getOrRecompute(
-      principals.workspaceId,
-      ['flatRoleMaps', 'flatRolePermissionFlagMaps', 'flatRoleApplicationMaps'],
-    );
-
-    const { runtimeLimitingRole } = principals;
-    const limitingRoleIds = getPermissionsPrincipalsLimitingRoleIds(principals);
-
-    return permissionFlags.filter((permissionFlag) => {
-      const isPermissionFlagGrantedToRole = (roleId: string) =>
-        this.isPermissionFlagGrantedToRole({
-          roleId,
-          permissionFlag,
-          flatRoleMaps,
-          flatRolePermissionFlagMaps,
-          flatRoleApplicationMaps,
-        });
-
-      const isGranted =
-        (!isDefined(runtimeLimitingRole) ||
-          isPermissionFlagGrantedByGrants({
-            permissionFlagGrants: runtimeLimitingRole.permissionFlagGrants,
-            applicationGrants: runtimeLimitingRole.applicationGrants,
-            permissionFlag,
-          })) &&
-        principals.mainPrincipal.roleIds.some(isPermissionFlagGrantedToRole) &&
-        limitingRoleIds.every(isPermissionFlagGrantedToRole);
-
-      return !isGranted;
+      return (
+        !isDefined(permissionFlag) ||
+        !isGrantedToCaller({
+          callerRoleAccesses,
+          isGrantedByRoleAccess: (roleAccess) =>
+            isPermissionFlagGrantedByRoleAccess({ roleAccess, permissionFlag }),
+          applicationId,
+        })
+      );
     });
   }
 
@@ -252,25 +175,16 @@ export class SettingPermissionsService {
     userWorkspaceId: string;
     permissionFlag: PermissionFlagType;
   }): Promise<boolean> {
-    const {
-      userWorkspaceRoleMap,
-      flatRoleMaps,
-      flatRolePermissionFlagMaps,
-      flatRoleApplicationMaps,
-    } = await this.workspaceCacheService.getOrRecompute(workspaceId, [
-      'userWorkspaceRoleMap',
-      'flatRoleMaps',
-      'flatRolePermissionFlagMaps',
-      'flatRoleApplicationMaps',
-    ]);
+    const { userWorkspaceRoleMap, rolesAccess } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'userWorkspaceRoleMap',
+        'rolesAccess',
+      ]);
 
     return (userWorkspaceRoleMap[userWorkspaceId] ?? []).some((roleId) =>
-      this.isPermissionFlagGrantedToRole({
-        roleId,
-        permissionFlag: toSystemPermissionFlagReference(permissionFlag),
-        flatRoleMaps,
-        flatRolePermissionFlagMaps,
-        flatRoleApplicationMaps,
+      isTwentyPermissionFlagGrantedByRoleAccess({
+        roleAccess: rolesAccess[roleId] ?? MISSING_ROLE_ACCESS,
+        permissionFlag,
       }),
     );
   }
@@ -284,81 +198,32 @@ export class SettingPermissionsService {
     applicationId: string;
     permissionFlag: PermissionFlagType;
   }): Promise<boolean> {
-    const {
+    const { flatApplicationMaps, rolesAccess } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatApplicationMaps',
+        'rolesAccess',
+      ]);
+    const application = findActiveFlatApplicationById(
       flatApplicationMaps,
-      flatRoleMaps,
-      flatRolePermissionFlagMaps,
-      flatRoleApplicationMaps,
-    } = await this.workspaceCacheService.getOrRecompute(workspaceId, [
-      'flatApplicationMaps',
-      'flatRoleMaps',
-      'flatRolePermissionFlagMaps',
-      'flatRoleApplicationMaps',
-    ]);
-    const application = this.findActiveApplication({
       applicationId,
-      flatApplicationMaps,
-    });
-    const grantRoleId = isDefined(application)
-      ? await this.applicationGrantRoleLookupService.findGrantRoleId({
-          workspaceId,
-          flatApplication: application,
-        })
-      : undefined;
+    );
 
-    return this.isPermissionFlagGrantedToRole({
-      roleId: grantRoleId,
-      permissionFlag: toSystemPermissionFlagReference(permissionFlag),
-      flatRoleMaps,
-      flatRolePermissionFlagMaps,
-      flatRoleApplicationMaps,
-    });
-  }
+    if (!isDefined(application)) {
+      return false;
+    }
 
-  // Like the ORM, a role missing from the cache grants nothing
-  private isPermissionFlagGrantedToRole({
-    roleId,
-    permissionFlag,
-    flatRoleMaps,
-    flatRolePermissionFlagMaps,
-    flatRoleApplicationMaps,
-  }: {
-    roleId: string | undefined;
-    permissionFlag: PermissionFlagReference;
-    flatRoleMaps: FlatRoleMaps;
-    flatRolePermissionFlagMaps: FlatRolePermissionFlagMaps;
-    flatRoleApplicationMaps: FlatRoleApplicationMaps;
-  }): boolean {
-    const flatRole = isDefined(roleId)
-      ? findFlatEntityByIdInFlatEntityMaps({
-          flatEntityId: roleId,
-          flatEntityMaps: flatRoleMaps,
-        })
-      : undefined;
+    const grantRoleId =
+      await this.applicationGrantRoleLookupService.findGrantRoleId({
+        workspaceId,
+        flatApplication: application,
+      });
 
     return (
-      isDefined(flatRole) &&
-      isPermissionFlagGrantedToFlatRole({
-        flatRole,
+      isDefined(grantRoleId) &&
+      isTwentyPermissionFlagGrantedByRoleAccess({
+        roleAccess: rolesAccess[grantRoleId] ?? MISSING_ROLE_ACCESS,
         permissionFlag,
-        flatRolePermissionFlagMaps,
-        flatRoleApplicationMaps,
       })
     );
-  }
-
-  // The application cache also holds soft-deleted applications
-  private findActiveApplication({
-    applicationId,
-    flatApplicationMaps,
-  }: {
-    applicationId: string;
-    flatApplicationMaps: FlatApplicationCacheMaps;
-  }): FlatApplication | undefined {
-    const application = flatApplicationMaps.byId[applicationId];
-
-    return isDefined(application) && !isDefined(application.deletedAt)
-      ? application
-      : undefined;
   }
 }

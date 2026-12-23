@@ -1,11 +1,10 @@
+import { type RoleAccess } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type FlatInboxChannelRole } from 'src/engine/metadata-modules/flat-inbox-channel-role/types/flat-inbox-channel-role.type';
 import { type FlatInboxChannel } from 'src/engine/metadata-modules/flat-inbox-channel/types/flat-inbox-channel.type';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
-import { type FlatRoleApplicationMaps } from 'src/engine/metadata-modules/flat-role-application/types/flat-role-application-maps.type';
-import { type FlatRolePermissionFlagMaps } from 'src/engine/metadata-modules/flat-role-permission-flag/types/flat-role-permission-flag-maps.type';
 import { type FlatRoleTarget } from 'src/engine/metadata-modules/flat-role-target/types/flat-role-target.type';
 import { type FlatRoleMaps } from 'src/engine/metadata-modules/flat-role/types/flat-role-maps.type';
 import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-role.type';
@@ -15,8 +14,7 @@ export const findInboxThreadAccessibleChannelIdsByApplicationId = ({
   applicationIds,
   flatRoleTargetByApplicationIdMaps,
   flatRoleMaps,
-  flatRolePermissionFlagMaps,
-  flatRoleApplicationMaps,
+  rolesAccess,
   flatAgentChatChannelMaps,
   flatAgentChatChannelRoleMaps,
 }: {
@@ -25,8 +23,7 @@ export const findInboxThreadAccessibleChannelIdsByApplicationId = ({
     Record<string, Pick<FlatRoleTarget, 'roleId'>>
   >;
   flatRoleMaps: FlatRoleMaps;
-  flatRolePermissionFlagMaps: FlatRolePermissionFlagMaps;
-  flatRoleApplicationMaps: FlatRoleApplicationMaps;
+  rolesAccess: Record<string, RoleAccess>;
   flatAgentChatChannelMaps: FlatEntityMaps<FlatInboxChannel>;
   flatAgentChatChannelRoleMaps: FlatEntityMaps<FlatInboxChannelRole>;
 }): Map<string, string[]> => {
@@ -48,8 +45,7 @@ export const findInboxThreadAccessibleChannelIdsByApplicationId = ({
 
   return findInboxThreadAccessibleChannelIdsByRoles({
     rolesByKey: rolesByApplicationId,
-    flatRolePermissionFlagMaps,
-    flatRoleApplicationMaps,
+    rolesAccess,
     flatAgentChatChannelMaps,
     flatAgentChatChannelRoleMaps,
   });

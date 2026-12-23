@@ -1,4 +1,9 @@
 import {
+  isApplicationAuthorizedByRoleAccess,
+  isPermissionFlagGrantedByRoleAccess,
+  isTwentyPermissionFlagGrantedByRoleAccess,
+} from 'twenty-shared/application';
+import {
   PermissionFlagType,
   SystemPermissionFlag,
 } from 'twenty-shared/constants';
@@ -7,10 +12,7 @@ import { FieldMetadataType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { NO_ROLE_RECORDS_PERMISSIONS } from 'src/engine/permissions/internal/constants/no-role-records-permissions.constant';
-import { isApplicationAuthorizedByGrants } from 'src/engine/permissions/role/utils/is-application-authorized-by-grants.util';
-import { isPermissionFlagGrantedByGrants } from 'src/engine/permissions/role/utils/is-permission-flag-granted-by-grants.util';
 import { resolveRuntimeLimitingRole } from 'src/engine/permissions/role/utils/resolve-runtime-limiting-role.util';
-import { toSystemPermissionFlagReference } from 'src/engine/permissions/role/utils/to-system-permission-flag-reference.util';
 import { isObjectOperationDeniedToPrincipals } from 'src/engine/permissions/internal/combine/utils/is-object-operation-denied-to-principals.util';
 import { type PermissionsPrincipalsWithRolesContext } from 'src/engine/permissions/principal/types/permissions-principals-with-roles-context.type';
 import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
@@ -69,21 +71,19 @@ flatFieldMetadataMaps.universalIdentifierById[EMAIL_FIELD_ID] = 'email';
 const resolve = (
   scope: Parameters<typeof resolveRuntimeLimitingRole>[0]['scope'],
 ) => {
-  const { recordsPermissions, permissionFlagGrants, applicationGrants } =
-    resolveRuntimeLimitingRole({
-      scope,
-      flatObjectMetadataMaps,
-      flatFieldMetadataMaps,
-    });
+  const { recordsPermissions, roleAccess } = resolveRuntimeLimitingRole({
+    scope,
+    flatObjectMetadataMaps,
+    flatFieldMetadataMaps,
+  });
 
   return {
     recordsPermissions,
     grantedPermissionFlags: Object.values(PermissionFlagType).filter(
       (permissionFlag) =>
-        isPermissionFlagGrantedByGrants({
-          permissionFlagGrants,
-          applicationGrants,
-          permissionFlag: toSystemPermissionFlagReference(permissionFlag),
+        isTwentyPermissionFlagGrantedByRoleAccess({
+          roleAccess,
+          permissionFlag,
         }),
     ),
   };
@@ -420,11 +420,8 @@ describe('resolveRuntimeLimitingRole', () => {
     const isAppToolFlagGranted = (
       scope: Parameters<typeof resolveRuntimeLimitingRole>[0]['scope'],
     ) => {
-      const { permissionFlagGrants, applicationGrants } = resolveGrants(scope);
-
-      return isPermissionFlagGrantedByGrants({
-        permissionFlagGrants,
-        applicationGrants,
+      return isPermissionFlagGrantedByRoleAccess({
+        roleAccess: resolveGrants(scope).roleAccess,
         permissionFlag: APP_TOOL_FLAG,
       });
     };
@@ -432,9 +429,10 @@ describe('resolveRuntimeLimitingRole', () => {
     const isAppAuthorized = (
       scope: Parameters<typeof resolveRuntimeLimitingRole>[0]['scope'],
     ) =>
-      isApplicationAuthorizedByGrants({
-        applicationGrants: resolveGrants(scope).applicationGrants,
+      isApplicationAuthorizedByRoleAccess({
+        roleAccess: resolveGrants(scope).roleAccess,
         applicationUniversalIdentifier: APP_UNIVERSAL_IDENTIFIER,
+        applicationKind: 'installed',
       });
 
     it('reads a missing boolean of an entry as false', () => {
@@ -443,14 +441,13 @@ describe('resolveRuntimeLimitingRole', () => {
           applicationPermissions: [
             { applicationUniversalIdentifier: APP_UNIVERSAL_IDENTIFIER },
           ],
-        }).applicationGrants.applicationPermissions,
-      ).toEqual([
-        {
-          applicationUniversalIdentifier: APP_UNIVERSAL_IDENTIFIER,
+        }).roleAccess.applicationAccessByUniversalIdentifier,
+      ).toEqual({
+        [APP_UNIVERSAL_IDENTIFIER]: {
           canAccessApplication: false,
           canAccessAllPermissionFlags: false,
         },
-      ]);
+      });
     });
 
     it('lets an entry override canAccessAllApplications', () => {

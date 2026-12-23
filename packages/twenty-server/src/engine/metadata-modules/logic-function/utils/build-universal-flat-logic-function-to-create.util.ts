@@ -40,7 +40,7 @@ export const buildUniversalFlatLogicFunctionToCreate = (
     jobFailureHandlerName: input.jobFailureHandlerName ?? null,
     retryLimit: input.retryLimit ?? null,
     requiredPermissionFlagUniversalIdentifiers:
-      input.requiredPermissionFlagUniversalIdentifiers ?? null,
+      input.requiredPermissionFlagUniversalIdentifiers ?? [],
     checksum: input.checksum ?? null,
     isBuildUpToDate: input.isBuildUpToDate,
     executionMode: input.executionMode ?? LogicFunctionExecutionMode.LIVE,

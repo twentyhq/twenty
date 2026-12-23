@@ -526,6 +526,7 @@ export class ApplicationGrantRoleService {
           flatApplication.id
         ] ?? [],
       ),
+      ownApplicationUniversalIdentifier: flatApplication.universalIdentifier,
     };
   }
 

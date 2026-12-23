@@ -7,6 +7,8 @@ import { CustomException } from 'src/utils/custom-exception';
 
 export enum PermissionsExceptionCode {
   PERMISSION_DENIED = 'PERMISSION_DENIED',
+  APPLICATION_NOT_AUTHORIZED = 'APPLICATION_NOT_AUTHORIZED',
+  PERMISSION_FLAG_NOT_GRANTED = 'PERMISSION_FLAG_NOT_GRANTED',
   ADMIN_ROLE_NOT_FOUND = 'ADMIN_ROLE_NOT_FOUND',
   USER_WORKSPACE_NOT_FOUND = 'USER_WORKSPACE_NOT_FOUND',
   WORKSPACE_ID_ROLE_USER_WORKSPACE_MISMATCH = 'WORKSPACE_ID_ROLE_USER_WORKSPACE_MISMATCH',
@@ -71,6 +73,10 @@ const getPermissionsExceptionUserFriendlyMessage = (
   switch (code) {
     case PermissionsExceptionCode.PERMISSION_DENIED:
       return msg`You do not have permission to perform this action.`;
+    case PermissionsExceptionCode.APPLICATION_NOT_AUTHORIZED:
+      return msg`Your role does not give access to this app.`;
+    case PermissionsExceptionCode.PERMISSION_FLAG_NOT_GRANTED:
+      return msg`Your role does not grant the permissions this action requires.`;
     case PermissionsExceptionCode.ADMIN_ROLE_NOT_FOUND:
       return msg`Admin role not found.`;
     case PermissionsExceptionCode.USER_WORKSPACE_NOT_FOUND:

@@ -9,6 +9,7 @@ import {
   isDefined,
 } from 'twenty-shared/utils';
 
+import { MISSING_ROLE_ACCESS } from 'src/engine/permissions/role/constants/missing-role-access.constant';
 import { ApplicationRegistrationSourceType } from 'src/engine/core-modules/application/application-registration/enums/application-registration-source-type.enum';
 import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
@@ -944,15 +945,7 @@ describe('computePrincipalsRecordsPermissions with a scope', () => {
                   ? { [INVOICE_ID]: scopeObjectPermissions }
                   : {},
               ),
-              permissionFlagGrants: {
-                canUpdateAllSettings: false,
-                canAccessAllTools: false,
-                permissionFlagUniversalIdentifiers: [],
-              },
-              applicationGrants: {
-                canAccessAllApplications: false,
-                applicationPermissions: [],
-              },
+              roleAccess: { ...MISSING_ROLE_ACCESS, source: 'runScope' },
             }
           : undefined,
       }),

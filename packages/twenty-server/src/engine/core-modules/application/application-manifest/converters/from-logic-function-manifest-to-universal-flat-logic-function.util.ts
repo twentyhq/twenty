@@ -6,7 +6,7 @@ import {
   type LogicFunctionManifest,
 } from 'twenty-shared/application';
 import { LOGIC_FUNCTION_MAX_RETRY_LIMIT } from 'twenty-shared/logic-function';
-import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
+import { isDefined } from 'twenty-shared/utils';
 import { addInputSchemaPropertyPositions } from 'twenty-shared/workflow';
 
 import { ApplicationRegistrationSourceType } from 'src/engine/core-modules/application/application-registration/enums/application-registration-source-type.enum';
@@ -129,15 +129,11 @@ export const fromLogicFunctionManifestToUniversalFlatLogicFunction = ({
       ? Math.min(timeoutSeconds, CONNECTION_FLOW_LOGIC_FUNCTION_TIMEOUT_SECONDS)
       : timeoutSeconds,
     jobFailureHandlerName: logicFunctionManifest.jobFailureHandlerName ?? null,
-    requiredPermissionFlagUniversalIdentifiers: isNonEmptyArray(
-      logicFunctionManifest.requiredPermissionFlagUniversalIdentifiers,
-    )
-      ? [
-          ...new Set(
-            logicFunctionManifest.requiredPermissionFlagUniversalIdentifiers,
-          ),
-        ]
-      : null,
+    requiredPermissionFlagUniversalIdentifiers: [
+      ...new Set(
+        logicFunctionManifest.requiredPermissionFlagUniversalIdentifiers ?? [],
+      ),
+    ],
     retryLimit: isDefined(logicFunctionManifest.retryLimit)
       ? Math.min(
           Math.max(Math.trunc(logicFunctionManifest.retryLimit), 0),
