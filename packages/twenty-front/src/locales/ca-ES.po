@@ -25962,7 +25962,7 @@ msgstr "Les consultes que hi depenien passaran a una lectura seqüencial. Podrà
 #. js-lingui-id: q5AVyj
 #: src/modules/settings/data-model/object-details/components/tabs/SettingsObjectIndexesSection.tsx
 msgid "Queries that relied on it will fall back to a sequential scan. You can't recreate it on your current plan."
-msgstr ""
+msgstr "Les consultes que hi depenien passaran a una lectura seqüencial. No pots recrear-lo amb el teu pla actual."
 
 #. js-lingui-id: bfgr/e
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowEditActionClassify.tsx
@@ -29375,7 +29375,7 @@ msgstr "Seleccioneu almenys un dia laborable."
 #. js-lingui-id: KplOCi
 #: src/modules/object-record/record-board/record-board-card/components/RecordBoardCardHeader.tsx
 msgid "Select card"
-msgstr ""
+msgstr "Selecciona una targeta"
 
 #. js-lingui-id: 21YIUv
 #: src/modules/spreadsheet-import/steps/components/MatchColumnsStep/components/TemplateColumn.tsx
@@ -35184,7 +35184,7 @@ msgstr "Actualitzeu a {auditLogsPlanLabel} per veure aquests registres."
 #. js-lingui-id: +UaMOS
 #: src/modules/settings/data-model/object-details/components/tabs/SettingsObjectIndexesSection.tsx
 msgid "Upgrade to {customIndexesPlanLabel} to create indexes"
-msgstr ""
+msgstr "Actualitza a {customIndexesPlanLabel} per crear índexs"
 
 #. js-lingui-id: U1YpEh
 #: src/modules/settings/roles/components/SettingsRolesList.tsx

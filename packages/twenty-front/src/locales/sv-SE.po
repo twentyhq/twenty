@@ -25964,7 +25964,7 @@ msgstr "Frågor som förlitade sig på det kommer att falla tillbaka till en sek
 #. js-lingui-id: q5AVyj
 #: src/modules/settings/data-model/object-details/components/tabs/SettingsObjectIndexesSection.tsx
 msgid "Queries that relied on it will fall back to a sequential scan. You can't recreate it on your current plan."
-msgstr ""
+msgstr "Frågor som förlitade sig på det kommer att falla tillbaka till en sekventiell skanning. Du kan inte återskapa det med din nuvarande plan."
 
 #. js-lingui-id: bfgr/e
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowEditActionClassify.tsx
@@ -29379,7 +29379,7 @@ msgstr "Välj minst en arbetsdag."
 #. js-lingui-id: KplOCi
 #: src/modules/object-record/record-board/record-board-card/components/RecordBoardCardHeader.tsx
 msgid "Select card"
-msgstr ""
+msgstr "Välj kort"
 
 #. js-lingui-id: 21YIUv
 #: src/modules/spreadsheet-import/steps/components/MatchColumnsStep/components/TemplateColumn.tsx
@@ -35192,7 +35192,7 @@ msgstr "Uppgradera till {auditLogsPlanLabel} för att se dessa loggar."
 #. js-lingui-id: +UaMOS
 #: src/modules/settings/data-model/object-details/components/tabs/SettingsObjectIndexesSection.tsx
 msgid "Upgrade to {customIndexesPlanLabel} to create indexes"
-msgstr ""
+msgstr "Uppgradera till {customIndexesPlanLabel} för att skapa index"
 
 #. js-lingui-id: U1YpEh
 #: src/modules/settings/roles/components/SettingsRolesList.tsx

@@ -2335,12 +2335,12 @@ msgstr "Culoarea avatarului trebuie să fie una dintre: {allowedColors}"
 #. js-lingui-id: N3rkJS
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-avatar-flat-field-metadata.util.ts
 msgid "Avatar default value has an unknown emoji"
-msgstr ""
+msgstr "Valoarea implicită a avatarului are un emoji necunoscut"
 
 #. js-lingui-id: jcruap
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-avatar-flat-field-metadata.util.ts
 msgid "Avatar default value has an unknown icon"
-msgstr ""
+msgstr "Valoarea implicită a avatarului are o pictogramă necunoscută"
 
 #. js-lingui-id: u/us2L
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-avatar-flat-field-metadata.util.ts
@@ -7707,7 +7707,7 @@ msgstr "Intrare"
 #. js-lingui-id: XNhinV
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-index-is-entitled.util.ts
 msgid "Index \"{indexName}\" cannot be created: custom indexes are not included in the workspace plan"
-msgstr ""
+msgstr "Indexul \"{indexName}\" nu poate fi creat: indexurile personalizate nu sunt incluse în planul spațiului de lucru"
 
 #. js-lingui-id: Kfy/ML
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-index-metadata-validator.service.ts
@@ -18035,7 +18035,7 @@ msgstr "Acțiune necunoscută de permisiune pentru obiect dezactivată"
 #. js-lingui-id: ewr513
 #: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-avatar-emoji-sub-field-or-throw.util.ts
 msgid "Unknown emoji for avatar."
-msgstr ""
+msgstr "Emoji necunoscut pentru avatar."
 
 #. js-lingui-id: RREDdT
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
@@ -18045,7 +18045,7 @@ msgstr "Evaluare necunoscută a formulei: utilizați QUERY_TIME, WRITE_TIME sau 
 #. js-lingui-id: BWoq5p
 #: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-avatar-icon-name-sub-field-or-throw.util.ts
 msgid "Unknown icon for avatar."
-msgstr ""
+msgstr "Pictogramă necunoscută pentru avatar."
 
 #. js-lingui-id: PvE7Ak
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
@@ -20486,7 +20486,7 @@ msgstr "Metoda dvs. de plată a fost refuzată. Vă rugăm să o actualizați ș
 #. js-lingui-id: Cd7c9g
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-index-is-entitled.util.ts
 msgid "Your plan does not include creating indexes."
-msgstr ""
+msgstr "Planul dvs. nu include crearea de indexuri."
 
 #. js-lingui-id: ycrsQ2
 #: src/engine/core-modules/billing/billing.exception.ts
