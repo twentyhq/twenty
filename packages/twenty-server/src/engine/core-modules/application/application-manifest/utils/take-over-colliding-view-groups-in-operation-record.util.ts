@@ -50,14 +50,18 @@ const getWorkspaceCustomization = ({
     }) ?? {},
   );
 
-  return flatViewGroup.applicationUniversalIdentifier ===
+  if (
+    flatViewGroup.applicationUniversalIdentifier !==
     workspaceCustomApplicationUniversalIdentifier
-    ? {
-        isVisible: flatViewGroup.isVisible,
-        position: flatViewGroup.position,
-        ...workspaceOverride,
-      }
-    : workspaceOverride;
+  ) {
+    return workspaceOverride;
+  }
+
+  return {
+    isVisible: flatViewGroup.isVisible,
+    position: flatViewGroup.position,
+    ...workspaceOverride,
+  };
 };
 
 // Groups follow the view's grouped field, so the application declaring the view takes over the other groups for its values

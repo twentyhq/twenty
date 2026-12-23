@@ -30,8 +30,7 @@ type ViewGroupActions = {
   delete: { universalIdentifier: string }[];
 };
 
-// Final state, so one migration can swap values; workspace-wide, as an app build does not hold the groups the workspace added to its views.
-// Inactive groups are skipped: a regrouped view keeps the application's groups for its former field.
+// Workspace-wide final state, so one migration can swap values; inactive groups are the ones a regrouped view keeps.
 export const validateViewGroupFieldValueAvailabilityCrossEntity = ({
   workspaceFlatViewGroupMaps,
   optimisticUniversalFlatMaps: { flatViewGroupMaps },

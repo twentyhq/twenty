@@ -231,7 +231,7 @@ describe('2-75 slow instance command 1798014303483 - delete duplicate view group
       createdAt: '2026-01-03T00:00:00Z',
       isActive: false,
     });
-    const workspaceId = await insertViewGroup({
+    const activeViewGroupId = await insertViewGroup({
       fieldValue: 'REGROUPED',
       createdAt: '2026-01-01T00:00:00Z',
       applicationId: view.otherApplicationId,
@@ -243,8 +243,10 @@ describe('2-75 slow instance command 1798014303483 - delete duplicate view group
       await findRemainingIds([
         deactivatedByOverrideId,
         deactivatedId,
-        workspaceId,
+        activeViewGroupId,
       ]),
-    ).toEqual([deactivatedByOverrideId, deactivatedId, workspaceId].sort());
+    ).toEqual(
+      [deactivatedByOverrideId, deactivatedId, activeViewGroupId].sort(),
+    );
   });
 });
