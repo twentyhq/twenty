@@ -3,6 +3,7 @@ import { type CoreApiClient } from 'twenty-client-sdk/core';
 import { claimGoogleChatAssistantRequest } from 'src/logic-functions/data/claim-google-chat-assistant-request';
 import { findGoogleChatAssistantHistory } from 'src/logic-functions/data/find-google-chat-assistant-history';
 import { GoogleChatAssistantDeadlineError } from 'src/logic-functions/types/google-chat-assistant-deadline-error';
+import { GoogleChatAssistantStoppedError } from 'src/logic-functions/types/google-chat-assistant-stopped-error';
 import { type GoogleChatInboundAttachment } from 'src/logic-functions/types/google-chat-inbound-attachment.type';
 import { type GoogleChatReplyTarget } from 'src/logic-functions/types/google-chat-reply-target.type';
 import { deliverGoogleChatAssistantAnswer } from 'src/logic-functions/utils/deliver-google-chat-assistant-answer';
@@ -84,11 +85,19 @@ export const answerGoogleChatAssistantRequest = async ({
       fetchWorkspaceBaseUrl(),
     ]);
 
+    let rejectWhenStopped: (error: Error) => void = () => undefined;
+    const stoppedByMember = new Promise<never>((_, reject) => {
+      rejectWhenStopped = reject;
+    });
     const stopStatusUpdates = startGoogleChatAssistantStatusUpdates({
       reply,
       requestId,
+      onStopRequested: () =>
+        rejectWhenStopped(
+          new GoogleChatAssistantStoppedError('Stopped in Google Chat'),
+        ),
     });
-    const responseText = await runGoogleChatAssistantAgentOrThrow({
+    const agentRun = runGoogleChatAssistantAgentOrThrow({
       requestId,
       requestText,
       importedAttachments,
@@ -96,7 +105,12 @@ export const answerGoogleChatAssistantRequest = async ({
       workspaceMemberId,
       workspaceBaseUrl,
       deadlineAtMs: agentDeadlineAtMs,
-    }).finally(stopStatusUpdates);
+    });
+    // The app has no way to stop the run itself, so a stopped run is left to end unheard
+    const responseText = await Promise.race([
+      agentRun,
+      stoppedByMember,
+    ]).finally(stopStatusUpdates);
 
     await deliverGoogleChatAssistantAnswer({
       ...request,

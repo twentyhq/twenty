@@ -366,8 +366,6 @@ export const resolvePermissionsPrincipalsWithRoles = ({
       ? applicationPrincipal.roleId
       : undefined;
 
-  // A limiting role drops its row-level rules, so an application acting with
-  // one of the main roles narrows them to that role rather than limiting them
   const actingMainPrincipal: PermissionsMainPrincipalWithRole =
     isDefined(applicationRoleId) && roleIds.includes(applicationRoleId)
       ? {

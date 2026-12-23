@@ -26,4 +26,10 @@ export type GoogleChatInboundEvent =
       kind: 'REMOVED_FROM_SPACE';
       sender: GoogleChatSender;
       spaceName: string;
+    }
+  | {
+      // The sender pressed Stop on a reply the app is still streaming
+      kind: 'STREAM_STOPPED';
+      sender: GoogleChatSender;
+      streamMessageName: string;
     };
