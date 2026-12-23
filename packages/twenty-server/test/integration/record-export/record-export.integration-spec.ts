@@ -12,7 +12,11 @@ import { type ApiKeyRoleService } from 'src/engine/core-modules/api-key/services
 import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-auth-context.guard';
 import { type ApiKeyService } from 'src/engine/core-modules/api-key/services/api-key.service';
 import { TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER } from 'twenty-shared/application';
-import { SESSION_COOKIE_OPT_IN_HEADER_NAME } from 'twenty-shared/constants';
+import {
+  PermissionFlagType,
+  SESSION_COOKIE_OPT_IN_HEADER_NAME,
+  SystemPermissionFlag,
+} from 'twenty-shared/constants';
 import { type RecordExportDownloadTokenJwtPayload } from 'src/engine/core-modules/record-export/types/record-export-download-token-jwt-payload.type';
 import { type PendingFileCleanupCronJob } from 'src/engine/core-modules/file/file-upload/crons/jobs/pending-file-cleanup.cron.job';
 import { CacheStorageNamespace } from 'src/engine/core-modules/cache-storage/types/cache-storage-namespace.enum';
@@ -557,7 +561,17 @@ describe('record export lifecycle (integration)', () => {
       applicationId: cliApplicationId,
       userId: USER_DATA_SEED_IDS.JANE,
       userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JANE,
-      limits: [{ type: 'application', applicationId: cliApplicationId }],
+      limits: [
+        {
+          type: 'scope',
+          scope: {
+            canReadAllObjectRecords: true,
+            permissionFlagUniversalIdentifiers: [
+              SystemPermissionFlag[PermissionFlagType.EXPORT_CSV],
+            ],
+          },
+        },
+      ],
     });
     const { events } = subscribe(input, limitedToken);
     await expect(nextExport(events)).rejects.toThrow('Sign in to export');
