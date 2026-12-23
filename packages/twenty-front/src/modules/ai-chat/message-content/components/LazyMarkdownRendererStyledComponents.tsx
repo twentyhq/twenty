@@ -9,6 +9,7 @@ export const StyledMarkdownContainer = styled.div<{
   displayMode: MarkdownDisplayMode;
 }>`
   border-radius: ${themeCssVariables.border.radius.sm};
+  font-size: ${themeCssVariables.text.body.size};
   line-height: ${({ displayMode }) =>
     displayMode === 'default'
       ? themeCssVariables.text.body.lineHeightParagraph
@@ -58,7 +59,10 @@ export const StyledMarkdownContainer = styled.div<{
 
   h1,
   h2,
-  h3 {
+  h3,
+  h4,
+  h5,
+  h6 {
     font-weight: ${themeCssVariables.font.weight.semiBold};
   }
 
@@ -76,32 +80,14 @@ export const StyledMarkdownContainer = styled.div<{
     margin-top: 20px;
   }
 
-  h3 {
+  h3,
+  h4,
+  h5,
+  h6 {
     font-size: ${themeCssVariables.text.section.size};
     line-height: ${themeCssVariables.text.section.lineHeight};
     margin-bottom: 8px;
     margin-top: 18px;
-  }
-
-  h4 {
-    font-size: 1.05em;
-    line-height: 1.25;
-    margin-bottom: 8px;
-    margin-top: 16px;
-  }
-
-  h5 {
-    font-size: 0.95em;
-    line-height: 1.25;
-    margin-bottom: 6px;
-    margin-top: 14px;
-  }
-
-  h6 {
-    font-size: 0.85em;
-    line-height: 1.25;
-    margin-bottom: 6px;
-    margin-top: 12px;
   }
 
   hr {
@@ -139,7 +125,7 @@ export const StyledMarkdownContainer = styled.div<{
     background-color: ${themeCssVariables.background.transparent.light};
     border-radius: ${themeCssVariables.border.radius.sm};
     font-family: ${themeCssVariables.code.font.family}, monospace;
-    font-size: ${themeCssVariables.text.description.size};
+    font-size: inherit;
     padding: ${themeCssVariables.spacing[0]} ${themeCssVariables.spacing[1]};
   }
 

@@ -73,6 +73,18 @@
   --t-font-size-xl: 1.662rem;
   --t-font-weight-medium: 700;
   --t-font-weight-semi-bold: 700;
+  --t-text-display-size: var(--t-font-size-xxl);
+  --t-text-display-weight: var(--t-font-weight-semi-bold);
+  --t-text-title-size: var(--t-font-size-xl);
+  --t-text-title-weight: var(--t-font-weight-semi-bold);
+  --t-text-page-size: var(--t-font-size-lg);
+  --t-text-page-weight: var(--t-font-weight-semi-bold);
+  --t-text-section-size: var(--t-font-size-md);
+  --t-text-section-weight: var(--t-font-weight-semi-bold);
+  --t-text-body-size: var(--t-font-size-md);
+  --t-text-description-size: var(--t-font-size-sm);
+  --t-text-caption-size: var(--t-font-size-xs);
+  --t-text-micro-size: var(--t-font-size-xxs);
   --t-font-family: Arial, Helvetica, sans-serif;
   --t-snack-bar-error-color: #cc0000;
   --t-snack-bar-info-color: #3399ff;

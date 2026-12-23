@@ -1,9 +1,6 @@
 import { FONT_TOKENS } from './font';
 import { token } from './token';
 
-// Named after where the text sits. Each name carries its line height, in
-// pixels, so a component reads both from one place. Titles also carry their
-// weight; reading text leaves it to the component.
 export const TEXT_TOKENS = {
   display: {
     size: FONT_TOKENS.size.xxl,
@@ -25,7 +22,6 @@ export const TEXT_TOKENS = {
     weight: FONT_TOKENS.weight.semiBold,
     lineHeight: token('16px'),
   },
-  // One line, text that wraps, long reading such as chat messages.
   body: {
     size: FONT_TOKENS.size.md,
     lineHeight: token('16px'),

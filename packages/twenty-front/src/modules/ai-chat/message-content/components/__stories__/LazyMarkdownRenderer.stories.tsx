@@ -31,7 +31,7 @@ export const WithMarkdownImage: Story = {
 export const WithHeadings: Story = {
   args: {
     displayMode: 'chat',
-    text: '# Pipeline review\n\nThree deals moved forward this week.\n\n## What changed\n\n- Northwind moved to Proposal\n\n### Next steps\n\n1. Send the contract with `terms-v2`',
+    text: '# Pipeline review\n\nThree deals moved forward this week.\n\n## What changed\n\n- Northwind moved to Proposal\n\n### Next steps\n\n1. Send the contract with `terms-v2`\n\n#### Owner\n\n##### Notes\n\n###### Footnote',
   },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
@@ -50,8 +50,40 @@ export const WithHeadings: Story = {
       fontSize: style.getPropertyValue('--t-text-section-size'),
       lineHeight: style.getPropertyValue('--t-text-section-line-height'),
     });
+    const item = canvas.getByText(/Send the contract with/);
+
     expect(canvas.getByText('terms-v2')).toHaveStyle({
-      fontSize: style.getPropertyValue('--t-text-description-size'),
+      fontSize: getComputedStyle(item).fontSize,
+    });
+
+    for (const level of [4, 5, 6] as const) {
+      expect(canvas.getByRole('heading', { level })).toHaveStyle({
+        fontSize: style.getPropertyValue('--t-text-section-size'),
+        fontWeight: style.getPropertyValue('--t-text-section-weight'),
+        lineHeight: style.getPropertyValue('--t-text-section-line-height'),
+      });
+    }
+  },
+};
+
+export const WithCodeInHeadings: Story = {
+  args: {
+    displayMode: 'chat',
+    text: '# Run `sync-all`\n\n## Check `quota`\n\n### Read `logs`',
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const titleCode = await canvas.findByText('sync-all');
+    const style = getComputedStyle(titleCode);
+
+    expect(titleCode).toHaveStyle({
+      fontSize: style.getPropertyValue('--t-text-title-size'),
+    });
+    expect(canvas.getByText('quota')).toHaveStyle({
+      fontSize: style.getPropertyValue('--t-text-page-size'),
+    });
+    expect(canvas.getByText('logs')).toHaveStyle({
+      fontSize: style.getPropertyValue('--t-text-section-size'),
     });
   },
 };
