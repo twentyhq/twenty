@@ -118,6 +118,39 @@ describe('applyApplicationRegistrationBillingPriceChangeOrThrow', () => {
     expect(withoutFreeUnits).toEqual(PER_ACCOUNT);
   });
 
+  it('should set a free trial and remove it again', () => {
+    const [withTrial] = applyApplicationRegistrationBillingPriceChangeOrThrow({
+      existingBillingPrices: [PLATFORM_FEE],
+      change: {
+        type: 'update',
+        universalIdentifier: PLATFORM_FEE.universalIdentifier,
+        billingPrice: {
+          label: PLATFORM_FEE.label,
+          amountCents: PLATFORM_FEE.amountCents,
+          trialPeriodDays: 14,
+        },
+      },
+    });
+
+    expect(withTrial).toEqual({ ...PLATFORM_FEE, trialPeriodDays: 14 });
+
+    const [withoutTrial] =
+      applyApplicationRegistrationBillingPriceChangeOrThrow({
+        existingBillingPrices: [withTrial],
+        change: {
+          type: 'update',
+          universalIdentifier: PLATFORM_FEE.universalIdentifier,
+          billingPrice: {
+            label: PLATFORM_FEE.label,
+            amountCents: PLATFORM_FEE.amountCents,
+            trialPeriodDays: 0,
+          },
+        },
+      });
+
+    expect(withoutTrial).toEqual(PLATFORM_FEE);
+  });
+
   it('should reject free units on a price billed once per workspace', () => {
     expect(() =>
       applyApplicationRegistrationBillingPriceChangeOrThrow({

@@ -1,0 +1,2 @@
+export const CREATE_BILLING_APPLICATION_TRIAL_TABLE_UPGRADE_COMMAND_NAME =
+  '2.75.0_CreateBillingApplicationTrialTableFastInstanceCommand_1798032859952';

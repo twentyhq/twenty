@@ -2,7 +2,7 @@ import { type ApplicationBillingPriceInput } from 'src/engine/core-modules/appli
 
 type BillingPriceFields = Pick<
   ApplicationBillingPriceInput,
-  'label' | 'amountCents' | 'per' | 'freeQuantity'
+  'label' | 'amountCents' | 'per' | 'freeQuantity' | 'trialPeriodDays'
 >;
 
 export type ApplicationRegistrationBillingPriceChange =

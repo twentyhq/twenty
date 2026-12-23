@@ -7,17 +7,18 @@ import { type ApplicationBillingPriceInput } from 'src/engine/core-modules/appli
 // A price keeps its identifier across edits: plan inclusion and the Stripe catalog are keyed on it.
 export const buildApplicationBillingPrice = ({
   existingBillingPrice,
-  billingPriceInput: { label, amountCents, per, freeQuantity },
+  billingPriceInput: { label, amountCents, per, freeQuantity, trialPeriodDays },
 }: {
   existingBillingPrice?: ApplicationBillingPrice;
   billingPriceInput: Pick<
     ApplicationBillingPriceInput,
-    'label' | 'amountCents' | 'per' | 'freeQuantity'
+    'label' | 'amountCents' | 'per' | 'freeQuantity' | 'trialPeriodDays'
   >;
 }): ApplicationBillingPrice => {
   const {
     per: _existingPer,
     freeQuantity: _existingFreeQuantity,
+    trialPeriodDays: _existingTrialPeriodDays,
     ...existingFields
   } = existingBillingPrice ?? {
     universalIdentifier: v4(),
@@ -31,5 +32,8 @@ export const buildApplicationBillingPrice = ({
     amountCents,
     ...(isDefined(per) ? { per } : {}),
     ...(isDefined(freeQuantity) && freeQuantity > 0 ? { freeQuantity } : {}),
+    ...(isDefined(trialPeriodDays) && trialPeriodDays > 0
+      ? { trialPeriodDays }
+      : {}),
   };
 };

@@ -8,6 +8,9 @@ import { AuthModule } from 'src/engine/core-modules/auth/auth.module';
 import { BillingModule } from 'src/engine/core-modules/billing/billing.module';
 import { SyncSubscriptionApplicationsJob } from 'src/engine/core-modules/billing/jobs/sync-subscription-applications.job';
 import { UpdateSubscriptionQuantityJob } from 'src/engine/core-modules/billing/jobs/update-subscription-quantity.job';
+import { BillingApplicationTrialModule } from 'src/engine/core-modules/billing/application-trials/billing-application-trial.module';
+import { BillingApplicationTrialConversionCronJob } from 'src/engine/core-modules/billing/application-trials/crons/billing-application-trial-conversion.cron.job';
+import { ConvertApplicationTrialsJob } from 'src/engine/core-modules/billing/application-trials/jobs/convert-application-trials.job';
 import { BillingReminderModule } from 'src/engine/core-modules/billing/reminders/billing-reminder.module';
 import { BillingReminderCronJob } from 'src/engine/core-modules/billing/reminders/crons/billing-reminder.cron.job';
 import { StripeModule } from 'src/engine/core-modules/billing/stripe/stripe.module';
@@ -115,11 +118,13 @@ import { WorkflowModule } from 'src/modules/workflow/workflow.module';
     PreInstalledAppsModule,
     PendingWakeUpModule,
     BillingReminderModule,
+    BillingApplicationTrialModule,
     UsageLimitInstanceOverrideModule,
     WorkspaceMigrationRunnerModule,
   ],
   providers: [
     BillingReminderCronJob,
+    BillingApplicationTrialConversionCronJob,
     CleanSuspendedWorkspacesJob,
     CleanOnboardingWorkspacesJob,
     EmailSenderJob,
@@ -133,6 +138,7 @@ import { WorkflowModule } from 'src/modules/workflow/workflow.module';
     ReconcileWorkspaceCampaignStatsJob,
     UpdateSubscriptionQuantityJob,
     SyncSubscriptionApplicationsJob,
+    ConvertApplicationTrialsJob,
     WorkspaceDeletionApplicationUninstallJob,
     RefillPreCreatedWorkspacesJob,
     CleanWorkspaceDeletionWarningUserVarsJob,

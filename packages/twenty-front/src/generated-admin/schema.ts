@@ -333,6 +333,7 @@ export type ApplicationBillingPrice = {
   freeQuantity?: Maybe<Scalars['Int']['output']>;
   label: Scalars['String']['output'];
   per?: Maybe<ApplicationBillingPriceUnit>;
+  trialPeriodDays?: Maybe<Scalars['Int']['output']>;
   type: ApplicationBillingPriceType;
   universalIdentifier: Scalars['String']['output'];
 };

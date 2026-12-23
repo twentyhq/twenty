@@ -126,6 +126,7 @@ export { MARKETPLACE_APP_MCP_SERVER_URL_PLACEHOLDER } from './constants/Marketpl
 export { MAX_APPLICATION_BILLING_OPERATION_CREDITS_PER_UNIT_MICRO } from './constants/MaxApplicationBillingOperationCreditsPerUnitMicro';
 export { MAX_APPLICATION_BILLING_OPERATION_NAME_LENGTH } from './constants/MaxApplicationBillingOperationNameLength';
 export { MAX_APPLICATION_BILLING_PRICE_AMOUNT_CENTS } from './constants/MaxApplicationBillingPriceAmountCents';
+export { MAX_APPLICATION_BILLING_PRICE_TRIAL_PERIOD_DAYS } from './constants/MaxApplicationBillingPriceTrialPeriodDays';
 export { MAX_APP_MESSAGE_ATTACHMENTS_PER_MESSAGE } from './constants/MaxAppMessageAttachmentsPerMessage';
 export { MCP_APP_VIEW_ONLY_RESULT_META_KEY } from './constants/McpAppViewOnlyResultMetaKey';
 export { MINIMUM_UNIVERSAL_IDENTIFIER_UUID_VERSION } from './constants/MinimumUniversalIdentifierUuidVersion';
@@ -257,6 +258,7 @@ export { isApplicationBillingPriceAmount } from './isApplicationBillingPriceAmou
 export { isApplicationBillingPriceCurrency } from './isApplicationBillingPriceCurrency';
 export { isApplicationBillingPriceFreeQuantity } from './isApplicationBillingPriceFreeQuantity';
 export { isApplicationBillingPricePeriod } from './isApplicationBillingPricePeriod';
+export { isApplicationBillingPriceTrialPeriodDays } from './isApplicationBillingPriceTrialPeriodDays';
 export { isApplicationBillingPriceType } from './isApplicationBillingPriceType';
 export { isApplicationBillingPriceUnit } from './isApplicationBillingPriceUnit';
 export { isRecordEventTriggerManifestSettings } from './isRecordEventTriggerManifestSettings';

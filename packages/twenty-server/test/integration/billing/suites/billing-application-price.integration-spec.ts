@@ -14,6 +14,7 @@ import { type ApplicationBillingPrice } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type ApplicationService } from 'src/engine/core-modules/application/application.service';
+import { type BillingApplicationTrialService } from 'src/engine/core-modules/billing/application-trials/services/billing-application-trial.service';
 import { BillingPriceEntity } from 'src/engine/core-modules/billing/entities/billing-price.entity';
 import { BillingPlanKey } from 'src/engine/core-modules/billing/enums/billing-plan-key.enum';
 import { type BillingPortalWorkspaceService } from 'src/engine/core-modules/billing/services/billing-portal.workspace-service';
@@ -125,6 +126,28 @@ describe('Application price billing (integration)', () => {
         workspaceId,
         JSON.stringify(acceptedBillingPrices),
       ],
+    );
+
+  const convertEndedTrials = async () => {
+    await getAppProviderByClassName<BillingApplicationTrialService>(
+      'BillingApplicationTrialService',
+    ).enqueueEndedTrialConversions();
+
+    await waitForAllJobsToFinish();
+  };
+
+  const findTrials = async () =>
+    query<{ endsAt: Date; convertedAt: Date | null }>(
+      `SELECT "endsAt", "convertedAt" FROM core."billingApplicationTrial"
+       WHERE "workspaceId" = $1 AND "applicationUniversalIdentifier" = $2`,
+      [workspaceId, applicationUniversalIdentifier],
+    );
+
+  const updateTrial = async (assignment: string) =>
+    query(
+      `UPDATE core."billingApplicationTrial" SET ${assignment}
+       WHERE "workspaceId" = $1 AND "applicationUniversalIdentifier" = $2`,
+      [workspaceId, applicationUniversalIdentifier],
     );
 
   const includePriceInPlan = async (
@@ -427,6 +450,10 @@ describe('Application price billing (integration)', () => {
       [applicationUniversalIdentifier, workspaceId],
     );
     await query(
+      `DELETE FROM core."billingApplicationTrial" WHERE "workspaceId" = $1 AND "applicationUniversalIdentifier" = $2`,
+      [workspaceId, applicationUniversalIdentifier],
+    );
+    await query(
       `DELETE FROM core."billingSubscriptionItem" WHERE "stripeSubscriptionItemId" = $1`,
       [BASE_SUBSCRIPTION_ITEM_ID],
     );
@@ -537,6 +564,78 @@ describe('Application price billing (integration)', () => {
 
     expect(result).toEqual({ isPaymentDeclined: true });
     expect(findStripeItem(applicationMonthPriceId)).toBeUndefined();
+  }, 120000);
+
+  it('does not bill a price while its free trial runs', async () => {
+    await setAcceptedBillingPrices([
+      { ...PER_MEMBER_PRICE, trialPeriodDays: 14 },
+    ]);
+    await notifyInstallationChanged();
+    await convertEndedTrials();
+
+    const [trial] = await findTrials();
+    const trialDays =
+      (trial.endsAt.getTime() - Date.now()) / (24 * 60 * 60 * 1000);
+
+    expect(updateSubscriptionSpy).not.toHaveBeenCalled();
+    expect(trialDays).toBeGreaterThan(13.9);
+    expect(trialDays).toBeLessThanOrEqual(14);
+    expect(trial.convertedAt).toBeNull();
+  }, 120000);
+
+  it('bills the price once its free trial ended', async () => {
+    await setAcceptedBillingPrices([
+      { ...PER_MEMBER_PRICE, trialPeriodDays: 14 },
+    ]);
+    await notifyInstallationChanged();
+    await updateTrial(`"endsAt" = now() - interval '1 minute'`);
+    await convertEndedTrials();
+
+    expect(findStripeItem(applicationMonthPriceId)?.quantity).toBe(
+      workspaceMemberCount,
+    );
+    expect((await findTrials())[0].convertedAt).not.toBeNull();
+  }, 120000);
+
+  it('does not start another trial when the application is installed again', async () => {
+    await setAcceptedBillingPrices([
+      { ...PER_MEMBER_PRICE, trialPeriodDays: 14 },
+    ]);
+    await notifyInstallationChanged();
+    await updateTrial(`"endsAt" = now() - interval '1 minute'`);
+    await notifyInstallationChanged();
+
+    expect(await findTrials()).toHaveLength(1);
+    expect(findStripeItem(applicationMonthPriceId)?.quantity).toBe(
+      workspaceMemberCount,
+    );
+  }, 120000);
+
+  it('waits a day before charging again a trial whose charge was declined', async () => {
+    await setAcceptedBillingPrices([
+      { ...PER_MEMBER_PRICE, trialPeriodDays: 14 },
+    ]);
+    await notifyInstallationChanged();
+    await updateTrial(`"endsAt" = now() - interval '1 minute'`);
+    updateSubscriptionSpy.mockRejectedValueOnce(
+      new Stripe.errors.StripeCardError({
+        type: 'card_error',
+        message: 'Your card was declined.',
+      }),
+    );
+
+    await convertEndedTrials();
+    await convertEndedTrials();
+
+    expect(updateSubscriptionSpy).toHaveBeenCalledTimes(1);
+    expect(findStripeItem(applicationMonthPriceId)).toBeUndefined();
+
+    await updateTrial(`"lastChargeDeclinedAt" = now() - interval '25 hours'`);
+    await convertEndedTrials();
+
+    expect(findStripeItem(applicationMonthPriceId)?.quantity).toBe(
+      workspaceMemberCount,
+    );
   }, 120000);
 
   it('does not bill a price the plan includes for every member', async () => {

@@ -75,6 +75,6 @@ export type ApplicationBilling = {
   description?: string;
   /** @deprecated Use `prices` */
   recurring?: RecurringCharges;
-  prices?: Omit<ApplicationBillingPrice, 'freeQuantity'>[];
+  prices?: Omit<ApplicationBillingPrice, 'freeQuantity' | 'trialPeriodDays'>[];
   operations?: BillableOperations;
 };

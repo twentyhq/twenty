@@ -21,6 +21,7 @@ describe('isApplicationBillingPrice', () => {
         currency: 'USD',
         per: 'WORKSPACE_MEMBER',
         freeQuantity: 2,
+        trialPeriodDays: 14,
       }),
     ).toBe(true);
   });
@@ -42,6 +43,9 @@ describe('isApplicationBillingPrice', () => {
       { ...price, per: 'WORKSPACE_MEMBER', freeQuantity: 1.5 },
     ],
     ['zero free units', { ...price, per: 'WORKSPACE_MEMBER', freeQuantity: 0 }],
+    ['a trial of zero days', { ...price, trialPeriodDays: 0 }],
+    ['a fractional number of trial days', { ...price, trialPeriodDays: 1.5 }],
+    ['a trial above the maximum', { ...price, trialPeriodDays: 91 }],
   ])('should reject %s', (_, value) => {
     expect(isApplicationBillingPrice(value)).toBe(false);
   });

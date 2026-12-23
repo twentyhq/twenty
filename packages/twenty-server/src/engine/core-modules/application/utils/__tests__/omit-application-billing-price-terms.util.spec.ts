@@ -12,9 +12,11 @@ const MEMBER_PRICE: ApplicationBillingPrice = {
 };
 
 describe('omitApplicationBillingPriceTerms', () => {
-  it('should drop the free units a manifest declares', () => {
+  it('should drop the free units and the trial a manifest declares', () => {
     expect(
-      omitApplicationBillingPriceTerms([{ ...MEMBER_PRICE, freeQuantity: 2 }]),
+      omitApplicationBillingPriceTerms([
+        { ...MEMBER_PRICE, freeQuantity: 2, trialPeriodDays: 14 },
+      ]),
     ).toEqual([MEMBER_PRICE]);
   });
 

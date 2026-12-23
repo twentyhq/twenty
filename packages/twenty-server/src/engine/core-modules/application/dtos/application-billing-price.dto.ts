@@ -32,4 +32,7 @@ export class ApplicationBillingPriceDTO {
 
   @Field(() => Int, { nullable: true })
   freeQuantity: number | null;
+
+  @Field(() => Int, { nullable: true })
+  trialPeriodDays: number | null;
 }

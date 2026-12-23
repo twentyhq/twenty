@@ -5,6 +5,7 @@ import { isApplicationBillingPriceAmount } from '@/application/isApplicationBill
 import { isApplicationBillingPriceCurrency } from '@/application/isApplicationBillingPriceCurrency';
 import { isApplicationBillingPriceFreeQuantity } from '@/application/isApplicationBillingPriceFreeQuantity';
 import { isApplicationBillingPricePeriod } from '@/application/isApplicationBillingPricePeriod';
+import { isApplicationBillingPriceTrialPeriodDays } from '@/application/isApplicationBillingPriceTrialPeriodDays';
 import { isApplicationBillingPriceType } from '@/application/isApplicationBillingPriceType';
 import { isApplicationBillingPriceUnit } from '@/application/isApplicationBillingPriceUnit';
 import { isPlainObject } from '@/utils/typeguard/isPlainObject';
@@ -28,6 +29,7 @@ export const isApplicationBillingPrice = (
     currency,
     per,
     freeQuantity,
+    trialPeriodDays,
   } = value;
 
   return (
@@ -41,6 +43,9 @@ export const isApplicationBillingPrice = (
     (!isDefined(currency) || isApplicationBillingPriceCurrency(currency)) &&
     (!isDefined(per) || isApplicationBillingPriceUnit(per)) &&
     (!isDefined(freeQuantity) ||
-      (isDefined(per) && isApplicationBillingPriceFreeQuantity(freeQuantity)))
+      (isDefined(per) &&
+        isApplicationBillingPriceFreeQuantity(freeQuantity))) &&
+    (!isDefined(trialPeriodDays) ||
+      isApplicationBillingPriceTrialPeriodDays(trialPeriodDays))
   );
 };

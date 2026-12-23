@@ -655,6 +655,7 @@ export type ApplicationBillingPrice = {
   freeQuantity?: Maybe<Scalars['Int']['output']>;
   label: Scalars['String']['output'];
   per?: Maybe<ApplicationBillingPriceUnit>;
+  trialPeriodDays?: Maybe<Scalars['Int']['output']>;
   type: ApplicationBillingPriceType;
   universalIdentifier: Scalars['String']['output'];
 };
@@ -1963,6 +1964,7 @@ export type CreateApplicationRegistrationBillingPriceInput = {
   freeQuantity?: InputMaybe<Scalars['Int']['input']>;
   label: Scalars['String']['input'];
   per?: InputMaybe<ApplicationBillingPriceUnit>;
+  trialPeriodDays?: InputMaybe<Scalars['Int']['input']>;
 };
 
 export type CreateApplicationRegistrationInput = {
@@ -8517,6 +8519,7 @@ export type UpdateApplicationRegistrationBillingPriceInput = {
   freeQuantity?: InputMaybe<Scalars['Int']['input']>;
   label: Scalars['String']['input'];
   per?: InputMaybe<ApplicationBillingPriceUnit>;
+  trialPeriodDays?: InputMaybe<Scalars['Int']['input']>;
   universalIdentifier: Scalars['String']['input'];
 };
 

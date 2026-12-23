@@ -136,6 +136,36 @@ describe('Application registration billing price mutations', () => {
     ).toMatchObject([{ per: 'WORKSPACE_MEMBER', freeQuantity: 2 }]);
   });
 
+  it('should store the free trial of a price and reject one above the maximum', async () => {
+    const { data } = await createApplicationRegistrationBillingPrice({
+      input: {
+        applicationRegistrationId,
+        label: 'Platform fee',
+        amountCents: 1000,
+        trialPeriodDays: 14,
+      },
+    });
+
+    expect(
+      data.createApplicationRegistrationBillingPrice.billingPrices,
+    ).toMatchObject([{ trialPeriodDays: 14 }]);
+
+    const { errors } = await createApplicationRegistrationBillingPrice({
+      input: {
+        applicationRegistrationId,
+        label: 'Long trial',
+        amountCents: 1000,
+        trialPeriodDays: 91,
+      },
+      expectToFail: true,
+    });
+
+    expect(errors).toBeDefined();
+    expect(
+      await findStoredBillingPrices(applicationRegistrationId),
+    ).toMatchObject([{ label: 'Platform fee', trialPeriodDays: 14 }]);
+  });
+
   it('should reject free units on a price billed once per workspace', async () => {
     const { errors } = await createApplicationRegistrationBillingPrice({
       input: {
@@ -148,9 +178,7 @@ describe('Application registration billing price mutations', () => {
     });
 
     expect(errors).toBeDefined();
-    expect(
-      (await findStoredBillingPrices(applicationRegistrationId)) ?? [],
-    ).toEqual([]);
+    expect(await findStoredBillingPrices(applicationRegistrationId)).toBeNull();
   });
 
   it('should keep every price added at the same time', async () => {

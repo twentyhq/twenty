@@ -1335,6 +1335,9 @@ export default {
             "per": [
                 67
             ],
+            "trialPeriodDays": [
+                2
+            ],
             "type": [
                 66
             ],
@@ -3928,6 +3931,9 @@ export default {
             ],
             "per": [
                 67
+            ],
+            "trialPeriodDays": [
+                2
             ],
             "__typename": [
                 4
@@ -15740,6 +15746,9 @@ export default {
             ],
             "per": [
                 67
+            ],
+            "trialPeriodDays": [
+                2
             ],
             "universalIdentifier": [
                 4

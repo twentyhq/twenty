@@ -612,6 +612,7 @@ type ApplicationBillingPrice {
   freeQuantity: Int
   label: String!
   per: ApplicationBillingPriceUnit
+  trialPeriodDays: Int
   type: ApplicationBillingPriceType!
   universalIdentifier: String!
 }
@@ -1830,6 +1831,7 @@ input CreateApplicationRegistrationBillingPriceInput {
   freeQuantity: Int
   label: String!
   per: ApplicationBillingPriceUnit
+  trialPeriodDays: Int
 }
 
 input CreateApplicationRegistrationInput {
@@ -5924,6 +5926,7 @@ input UpdateApplicationRegistrationBillingPriceInput {
   freeQuantity: Int
   label: String!
   per: ApplicationBillingPriceUnit
+  trialPeriodDays: Int
   universalIdentifier: String!
 }
 

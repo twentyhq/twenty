@@ -7,6 +7,7 @@ import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { type FindOptionsWhere, In, IsNull, Not, Repository } from 'typeorm';
 
 import { ApplicationEntity } from 'src/engine/core-modules/application/application.entity';
+import { BillingApplicationTrialService } from 'src/engine/core-modules/billing/application-trials/services/billing-application-trial.service';
 import { APPLICATION_PRICE_INTERVALS } from 'src/engine/core-modules/billing/constants/application-price-intervals.constant';
 import { BILLING_SUBSCRIPTION_STATE_LOCK_OPTIONS } from 'src/engine/core-modules/billing/constants/billing-subscription-state-lock-options.constant';
 import { BillingPriceEntity } from 'src/engine/core-modules/billing/entities/billing-price.entity';
@@ -44,6 +45,7 @@ export class BillingApplicationProductService {
     private readonly stripePriceService: StripePriceService,
     private readonly cacheLockService: CacheLockService,
     private readonly billingSeatService: BillingSeatService,
+    private readonly billingApplicationTrialService: BillingApplicationTrialService,
     @InjectRepository(BillingProductEntity)
     private readonly billingProductRepository: Repository<BillingProductEntity>,
     @InjectRepository(BillingPriceEntity)
@@ -63,7 +65,11 @@ export class BillingApplicationProductService {
     subscribedStripeProductIds?: string[];
     additionalConnectedAccountApplicationId?: string;
   }): Promise<TargetApplicationProduct[]> {
-    const declaredPrices = await this.findDeclaredPrices(workspaceId);
+    const declaredPrices =
+      await this.billingApplicationTrialService.omitPricesInTrial({
+        workspaceId,
+        declaredPrices: await this.findDeclaredPrices(workspaceId),
+      });
 
     if (!isNonEmptyArray(declaredPrices)) {
       return [];
@@ -213,12 +219,19 @@ export class BillingApplicationProductService {
     );
   }
 
-  async createMissingProducts(workspaceId: string): Promise<void> {
+  async createMissingProductsAndStartMissingTrials(
+    workspaceId: string,
+  ): Promise<void> {
     const declaredPrices = await this.findDeclaredPrices(workspaceId);
 
     if (!isNonEmptyArray(declaredPrices)) {
       return;
     }
+
+    await this.billingApplicationTrialService.startMissingTrials({
+      workspaceId,
+      declaredPrices,
+    });
 
     const catalogEntries = await this.findCatalogEntries(declaredPrices);
 

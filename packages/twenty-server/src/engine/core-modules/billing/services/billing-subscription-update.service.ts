@@ -307,7 +307,7 @@ export class BillingSubscriptionUpdateService {
       };
     }
 
-    await this.billingApplicationProductService.createMissingProducts(
+    await this.billingApplicationProductService.createMissingProductsAndStartMissingTrials(
       workspaceId,
     );
 
