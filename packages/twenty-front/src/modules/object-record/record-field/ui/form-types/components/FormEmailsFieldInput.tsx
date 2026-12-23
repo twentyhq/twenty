@@ -1,3 +1,4 @@
+import { createFieldValueFromEmails } from '@/object-record/record-field/ui/meta-types/input/utils/createFieldValueFromEmails';
 import { FormFieldInputContainer } from '@/ui/input/components/FormFieldInputContainer';
 import { FormNestedFieldInputContainer } from '@/object-record/record-field/ui/form-types/components/FormNestedFieldInputContainer';
 import { FormSelectFieldInput } from '@/object-record/record-field/ui/form-types/components/FormSelectFieldInput';
@@ -39,24 +40,25 @@ export const FormEmailsFieldInput = ({
   const primaryEmail = defaultValue?.primaryEmail ?? '';
   const primaryEmailCategory = getPrimaryEmailCategory(defaultValue);
 
-  const getEmailsValue = (
-    email: string,
-    category: string | null | undefined,
-  ): FieldEmailsValue => ({
-    primaryEmail: email,
-    additionalEmails: [],
-    categories:
-      isNonEmptyString(email) && isNonEmptyString(category)
-        ? { [email]: category }
-        : null,
-  });
+  const getEmailsValue = ({
+    email,
+    category,
+  }: {
+    email: string;
+    category: string | null | undefined;
+  }): FieldEmailsValue =>
+    createFieldValueFromEmails(
+      isNonEmptyString(email)
+        ? [{ email, ...(isNonEmptyString(category) && { category }) }]
+        : [],
+    );
 
   const handleChange = (email: string) => {
-    onChange(getEmailsValue(email, primaryEmailCategory));
+    onChange(getEmailsValue({ email, category: primaryEmailCategory }));
   };
 
   const handleCategoryChange = (category: string | null) => {
-    onChange(getEmailsValue(primaryEmail, category));
+    onChange(getEmailsValue({ email: primaryEmail, category }));
   };
 
   if (isPrimaryEmailOnly) {

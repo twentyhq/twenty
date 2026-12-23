@@ -9,6 +9,7 @@ import { MultiItemFieldTextInput } from '@/object-record/record-field/ui/meta-ty
 import { useMultiItemInput } from '@/object-record/record-field/ui/meta-types/input/hooks/useMultiItemInput';
 import { type MultiItemFieldInputSpacing } from '@/object-record/record-field/ui/meta-types/input/types/MultiItemFieldInputSpacing';
 import { type EmailRecord } from '@/object-record/record-field/ui/meta-types/input/types/EmailRecord';
+import { createFieldValueFromEmails } from '@/object-record/record-field/ui/meta-types/input/utils/createFieldValueFromEmails';
 import { createEmailsFromFieldValue } from '@/object-record/record-field/ui/meta-types/input/utils/createEmailsFromFieldValue';
 import { computeUpdatedMultiItemFieldItems } from '@/object-record/record-field/ui/meta-types/input/utils/computeUpdatedMultiItemFieldItems';
 import { getRecordFormItemIndexAfterSave } from '@/object-record/record-form/utils/getRecordFormItemIndexAfterSave';
@@ -33,22 +34,6 @@ const validateEmail = (input: string) => ({
   isValid: emailSchema.safeParse(input).success,
   errorMessage: '',
 });
-
-const getEmailsValue = (emails: EmailRecord[]): FieldEmailsValue => {
-  const [primaryEmail, ...additionalEmails] = emails;
-  const categoryByEmail = Object.fromEntries(
-    emails.flatMap(({ email, category }) =>
-      isDefined(category) ? [[email, category]] : [],
-    ),
-  );
-
-  return {
-    primaryEmail: primaryEmail?.email ?? '',
-    additionalEmails: additionalEmails.map(({ email }) => email),
-    categories:
-      Object.keys(categoryByEmail).length > 0 ? categoryByEmail : null,
-  };
-};
 
 type RecordFormEmailsFieldInputProps = {
   label?: string;
@@ -144,21 +129,23 @@ export const RecordFormEmailsFieldInput = ({
 
   const isEditingItemInPlace = isDefined(editedItemIndex) && !isSingleItemMode;
 
-  const getEmailsWithInput = (
-    sanitizedInput: string,
-    category: string | null = categoryDraft,
-  ) =>
+  const getEmailsWithInput = ({
+    sanitizedInput,
+    category = categoryDraft,
+  }: {
+    sanitizedInput: string;
+    category?: string | null;
+  }) =>
     computeUpdatedMultiItemFieldItems({
       sanitizedInput,
       items: savedEmails,
       editingIndex: isSingleItemMode ? 0 : editedItemIndex,
       singleItemMode: isSingleItemMode,
       formatInput: ({ input, itemIndex }): EmailRecord => {
-        const savedCategory = hasCategories
-          ? category
-          : isDefined(itemIndex)
-            ? savedEmails[itemIndex]?.category
-            : null;
+        const existingCategory = isDefined(itemIndex)
+          ? savedEmails[itemIndex]?.category
+          : null;
+        const savedCategory = hasCategories ? category : existingCategory;
 
         return {
           email: input,
@@ -173,7 +160,11 @@ export const RecordFormEmailsFieldInput = ({
     const sanitizedInput = inputValue.trim();
 
     if (isNonEmptyString(sanitizedInput) && isInputValueValid(sanitizedInput)) {
-      onChange(getEmailsValue(getEmailsWithInput(sanitizedInput, category)));
+      onChange(
+        createFieldValueFromEmails(
+          getEmailsWithInput({ sanitizedInput, category }),
+        ),
+      );
     }
   };
 
@@ -181,7 +172,7 @@ export const RecordFormEmailsFieldInput = ({
     setSavedEmails(emails);
     setIsInvalidInputLeft(false);
     setRecordFieldInputIsFieldInError(false);
-    onChange(getEmailsValue(emails));
+    onChange(createFieldValueFromEmails(emails));
   };
 
   const isInputValueValid = (value: string) => {
@@ -201,8 +192,8 @@ export const RecordFormEmailsFieldInput = ({
 
     setRecordFieldInputIsFieldInError(!isValid);
     onChange(
-      getEmailsValue(
-        isValid ? getEmailsWithInput(sanitizedInput) : savedEmails,
+      createFieldValueFromEmails(
+        isValid ? getEmailsWithInput({ sanitizedInput }) : savedEmails,
       ),
     );
   };
@@ -214,7 +205,7 @@ export const RecordFormEmailsFieldInput = ({
       return null;
     }
 
-    const updatedEmails = getEmailsWithInput(sanitizedInput);
+    const updatedEmails = getEmailsWithInput({ sanitizedInput });
 
     saveEmails(updatedEmails);
 

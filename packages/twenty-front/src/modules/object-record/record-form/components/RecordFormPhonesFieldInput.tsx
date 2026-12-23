@@ -138,21 +138,23 @@ export const RecordFormPhonesFieldInput = ({
 
   const isEditingItemInPlace = isDefined(editedItemIndex) && !isSingleItemMode;
 
-  const getPhonesWithInput = (
-    sanitizedInput: string,
-    category: string | null = categoryDraft,
-  ) =>
+  const getPhonesWithInput = ({
+    sanitizedInput,
+    category = categoryDraft,
+  }: {
+    sanitizedInput: string;
+    category?: string | null;
+  }) =>
     computeUpdatedMultiItemFieldItems({
       sanitizedInput,
       items: savedPhones,
       editingIndex: isSingleItemMode ? 0 : editedItemIndex,
       singleItemMode: isSingleItemMode,
       formatInput: ({ input, itemIndex }): PhoneRecord => {
-        const savedCategory = hasCategories
-          ? category
-          : isDefined(itemIndex)
-            ? savedPhones[itemIndex]?.category
-            : null;
+        const existingCategory = isDefined(itemIndex)
+          ? savedPhones[itemIndex]?.category
+          : null;
+        const savedCategory = hasCategories ? category : existingCategory;
 
         return {
           ...formatPhoneInput({ input }),
@@ -167,7 +169,9 @@ export const RecordFormPhonesFieldInput = ({
     const sanitizedInput = inputValue.trim();
 
     if (isNonEmptyString(sanitizedInput) && isInputValueValid(sanitizedInput)) {
-      onChange(getPhonesValue(getPhonesWithInput(sanitizedInput, category)));
+      onChange(
+        getPhonesValue(getPhonesWithInput({ sanitizedInput, category })),
+      );
     }
   };
 
@@ -195,7 +199,11 @@ export const RecordFormPhonesFieldInput = ({
 
     setRecordFieldInputIsFieldInError(!isValid);
     onChange(
-      getPhonesValue(isValid ? getPhonesWithInput(value.trim()) : savedPhones),
+      getPhonesValue(
+        isValid
+          ? getPhonesWithInput({ sanitizedInput: value.trim() })
+          : savedPhones,
+      ),
     );
   };
 
@@ -206,7 +214,7 @@ export const RecordFormPhonesFieldInput = ({
       return null;
     }
 
-    const updatedPhones = getPhonesWithInput(sanitizedInput);
+    const updatedPhones = getPhonesWithInput({ sanitizedInput });
 
     savePhones(updatedPhones);
 
