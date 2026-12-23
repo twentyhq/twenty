@@ -1,7 +1,7 @@
 import { TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER } from 'twenty-shared/application';
 import { SOURCE_LOCALE } from 'twenty-shared/translations';
 
-import { getRoleApplications } from '@/settings/roles/role-permissions/applications/utils/getRoleApplications';
+import { getPermissionApplications } from '@/applications/utils/getPermissionApplications';
 import { dynamicActivate } from '~/utils/i18n/dynamicActivate';
 
 const INSTALLED_APPLICATION = {
@@ -11,14 +11,14 @@ const INSTALLED_APPLICATION = {
   runHealthCheckOnUserPreferences: false,
 };
 
-describe('getRoleApplications', () => {
+describe('getPermissionApplications', () => {
   beforeAll(() => {
     dynamicActivate(SOURCE_LOCALE);
   });
 
   it('lists installed apps by name, without Twenty itself', () => {
     expect(
-      getRoleApplications({
+      getPermissionApplications({
         workspaceCustomApplication: { id: 'custom-id' },
         installedApplications: [
           {
@@ -49,17 +49,28 @@ describe('getRoleApplications', () => {
         ],
       }),
     ).toEqual([
-      { id: 'custom-id', name: 'Custom', isWorkspaceCustomApplication: true },
-      { id: 'exa-id', name: 'Exa', isWorkspaceCustomApplication: false },
+      {
+        id: 'custom-id',
+        universalIdentifier: 'workspace-custom',
+        name: 'Custom',
+        kind: 'workspaceCustom',
+      },
+      {
+        id: 'exa-id',
+        universalIdentifier: 'exa',
+        name: 'Exa',
+        kind: 'installed',
+      },
       {
         id: 'linkedin-id',
+        universalIdentifier: 'linkedin',
         name: 'LinkedIn',
-        isWorkspaceCustomApplication: false,
+        kind: 'installed',
       },
     ]);
   });
 
   it('lists nothing before the workspace is loaded', () => {
-    expect(getRoleApplications(null)).toEqual([]);
+    expect(getPermissionApplications(null)).toEqual([]);
   });
 });

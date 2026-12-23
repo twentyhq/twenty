@@ -1,7 +1,7 @@
-import { type RoleApplicationAccess } from '@/settings/roles/role-permissions/applications/types/RoleApplicationAccess';
-import { type SettingsRoleApplication } from '@/settings/roles/role-permissions/applications/types/SettingsRoleApplication';
+import { type PermissionApplication } from '@/applications/types/PermissionApplication';
 import { getRoleApplicationAccess } from '@/settings/roles/role-permissions/applications/utils/getRoleApplicationAccess';
 import { type RoleWithPartialMembers } from '@/settings/roles/types/RoleWithPartialMembers';
+import { type ApplicationAccess } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
 
@@ -12,10 +12,10 @@ export const getRoleWithApplicationAccess = ({
 }: {
   role: RoleWithPartialMembers;
   application: Pick<
-    SettingsRoleApplication,
-    'id' | 'isWorkspaceCustomApplication'
+    PermissionApplication,
+    'id' | 'universalIdentifier' | 'kind'
   >;
-  access: Partial<RoleApplicationAccess>;
+  access: Partial<ApplicationAccess>;
 }): RoleWithPartialMembers => {
   const existingRoleApplication = role.roleApplications.find(
     ({ authorizedApplicationId }) => authorizedApplicationId === application.id,

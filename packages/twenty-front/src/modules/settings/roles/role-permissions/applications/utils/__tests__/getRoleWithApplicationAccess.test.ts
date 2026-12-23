@@ -1,13 +1,15 @@
 import { DEFAULT_SETTINGS_DRAFT_ROLE } from '@/settings/roles/constants/DefaultSettingsDraftRole';
-import { getRoleApplicationAccess } from '@/settings/roles/role-permissions/applications/utils/getRoleApplicationAccess';
 import { getRoleWithApplicationAccess } from '@/settings/roles/role-permissions/applications/utils/getRoleWithApplicationAccess';
-import { getRoleWithCanAccessAllApplications } from '@/settings/roles/role-permissions/applications/utils/getRoleWithCanAccessAllApplications';
 
-const EXA = { id: 'exa-id', name: 'Exa', isWorkspaceCustomApplication: false };
+const EXA = {
+  id: 'exa-id',
+  universalIdentifier: 'exa',
+  kind: 'installed' as const,
+};
 const LINKEDIN = {
   id: 'linkedin-id',
-  name: 'LinkedIn',
-  isWorkspaceCustomApplication: false,
+  universalIdentifier: 'linkedin',
+  kind: 'installed' as const,
 };
 
 const ROLE = {
@@ -24,31 +26,6 @@ const ROLE = {
     },
   ],
 };
-
-describe('getRoleWithCanAccessAllApplications', () => {
-  it('keeps every installed app as it was, so only apps installed later change', () => {
-    const role = getRoleWithCanAccessAllApplications({
-      role: ROLE,
-      applications: [EXA, LINKEDIN],
-      canAccessAllApplications: false,
-    });
-
-    expect(role.canAccessAllApplications).toBe(false);
-    expect(getRoleApplicationAccess({ role, application: EXA })).toEqual({
-      canAccessApplication: true,
-      canAccessAllPermissionFlags: true,
-    });
-    expect(role.roleApplications).toEqual([
-      ROLE.roleApplications[0],
-      expect.objectContaining({
-        roleId: 'role-id',
-        authorizedApplicationId: 'exa-id',
-        canAccessApplication: true,
-        canAccessAllPermissionFlags: true,
-      }),
-    ]);
-  });
-});
 
 describe('getRoleWithApplicationAccess', () => {
   it('updates the entry of an app in place', () => {

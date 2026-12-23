@@ -2,12 +2,10 @@ import {
   PermissionFlagType,
   SystemPermissionFlag,
 } from 'twenty-shared/constants';
-import { TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER } from 'twenty-shared/application';
 
 import { applyWorkflowAiAgentScopeApplicationChange } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/utils/applyWorkflowAiAgentScopeApplicationChange';
 import { applyWorkflowAiAgentScopeObjectPermissionChange } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/utils/applyWorkflowAiAgentScopeObjectPermissionChange';
 import { applyWorkflowAiAgentScopePermissionFlagChangeOrThrow } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/utils/applyWorkflowAiAgentScopePermissionFlagChangeOrThrow';
-import { getWorkflowAiAgentScopeApplications } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/utils/getWorkflowAiAgentScopeApplications';
 import { getWorkflowAiAgentScopePermissions } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/utils/getWorkflowAiAgentScopePermissions';
 
 const objectMetadataItems = [
@@ -298,48 +296,5 @@ describe('workflow AI agent scope', () => {
         isGranted: true,
       }),
     ).toThrow();
-  });
-
-  it("lists the workspace's own application but not the standard one", () => {
-    const installedApplication = {
-      description: null,
-      logoUrl: null,
-      createdAt: '2026-01-01T00:00:00.000Z',
-      runHealthCheckOnUserPreferences: false,
-    };
-
-    expect(
-      getWorkflowAiAgentScopeApplications({
-        workspaceCustomApplication: { id: 'custom-id' },
-        installedApplications: [
-          {
-            ...installedApplication,
-            id: 'standard-id',
-            name: 'Standard',
-            universalIdentifier:
-              TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER,
-          },
-          {
-            ...installedApplication,
-            id: 'exa-id',
-            name: 'Exa',
-            universalIdentifier: 'exa',
-          },
-          {
-            ...installedApplication,
-            id: 'custom-id',
-            name: 'Custom',
-            universalIdentifier: 'workspace-custom',
-          },
-        ],
-      }),
-    ).toEqual([
-      {
-        id: 'custom-id',
-        universalIdentifier: 'workspace-custom',
-        name: 'Custom',
-      },
-      { id: 'exa-id', universalIdentifier: 'exa', name: 'Exa' },
-    ]);
   });
 });

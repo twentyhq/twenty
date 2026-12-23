@@ -1,17 +1,17 @@
 import { act, renderHook } from '@testing-library/react';
 import { createStore, Provider as JotaiProvider } from 'jotai';
 import { type ReactNode } from 'react';
-import { TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER } from 'twenty-shared/application';
 import { SOURCE_LOCALE } from 'twenty-shared/translations';
 
-import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { DEFAULT_SETTINGS_DRAFT_ROLE } from '@/settings/roles/constants/DefaultSettingsDraftRole';
-import { getRoleWithCanAccessAllApplications } from '@/settings/roles/role-permissions/applications/utils/getRoleWithCanAccessAllApplications';
+import { getRoleWithApplicationAccess } from '@/settings/roles/role-permissions/applications/utils/getRoleWithApplicationAccess';
 import { useSaveDraftRoleToDB } from '@/settings/roles/role/hooks/useSaveDraftRoleToDB';
 import { settingsPersistedRoleFamilyState } from '@/settings/roles/states/settingsPersistedRoleFamilyState';
 import { type RoleWithPartialMembers } from '@/settings/roles/types/RoleWithPartialMembers';
-import { UpsertRoleApplicationsDocument } from '~/generated-metadata/graphql';
-import { mockCurrentWorkspace } from '~/testing/mock-data/users';
+import {
+  UpdateOneRoleDocument,
+  UpsertRoleApplicationsDocument,
+} from '~/generated-metadata/graphql';
 import { dynamicActivate } from '~/utils/i18n/dynamicActivate';
 
 const mockMutationsByDocument = new Map<unknown, jest.Mock>();
@@ -31,13 +31,6 @@ jest.mock('@apollo/client/react', () => ({
       .mockResolvedValue({ data: { getRoles: [mockPersistedRole] } }),
   }),
 }));
-
-const INSTALLED_APPLICATION = {
-  description: null,
-  logoUrl: null,
-  createdAt: '2026-01-01T00:00:00.000Z',
-  runHealthCheckOnUserPreferences: false,
-};
 
 const mockPersistedRole: RoleWithPartialMembers = {
   ...DEFAULT_SETTINGS_DRAFT_ROLE,
@@ -63,29 +56,6 @@ const saveDraftRole = async (draftRole: RoleWithPartialMembers) => {
     settingsPersistedRoleFamilyState.atomFamily('role-id'),
     mockPersistedRole,
   );
-  store.set(currentWorkspaceState.atom, {
-    ...mockCurrentWorkspace,
-    installedApplications: [
-      {
-        ...INSTALLED_APPLICATION,
-        id: 'standard-id',
-        name: 'Standard',
-        universalIdentifier: TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER,
-      },
-      {
-        ...INSTALLED_APPLICATION,
-        id: 'exa-id',
-        name: 'Exa',
-        universalIdentifier: 'exa',
-      },
-      {
-        ...INSTALLED_APPLICATION,
-        id: 'linkedin-id',
-        name: 'LinkedIn',
-        universalIdentifier: 'linkedin',
-      },
-    ],
-  });
 
   const { result } = renderHook(
     () =>
@@ -105,7 +75,12 @@ const saveDraftRole = async (draftRole: RoleWithPartialMembers) => {
     await result.current.saveDraftRoleToDB();
   });
 
-  return mockMutationsByDocument.get(UpsertRoleApplicationsDocument);
+  return {
+    updateRole: mockMutationsByDocument.get(UpdateOneRoleDocument),
+    upsertRoleApplications: mockMutationsByDocument.get(
+      UpsertRoleApplicationsDocument,
+    ),
+  };
 };
 
 describe('useSaveDraftRoleToDB', () => {
@@ -117,14 +92,37 @@ describe('useSaveDraftRoleToDB', () => {
     mockMutationsByDocument.clear();
   });
 
-  it('keeps installed apps as they are when apps installed later are turned off', async () => {
-    const upsertRoleApplications = await saveDraftRole(
-      getRoleWithCanAccessAllApplications({
+  it('saves only the default when all apps is turned off', async () => {
+    const { updateRole, upsertRoleApplications } = await saveDraftRole({
+      ...mockPersistedRole,
+      canAccessAllApplications: false,
+    });
+
+    expect(updateRole).toHaveBeenCalledWith(
+      expect.objectContaining({
+        variables: {
+          updateRoleInput: {
+            id: 'role-id',
+            update: expect.objectContaining({
+              canAccessAllApplications: false,
+            }),
+          },
+        },
+      }),
+    );
+    expect(upsertRoleApplications).not.toHaveBeenCalled();
+  });
+
+  it('saves the apps the role sets on its own', async () => {
+    const { upsertRoleApplications } = await saveDraftRole(
+      getRoleWithApplicationAccess({
         role: mockPersistedRole,
-        applications: [
-          { id: 'exa-id', name: 'Exa', isWorkspaceCustomApplication: false },
-        ],
-        canAccessAllApplications: false,
+        application: {
+          id: 'exa-id',
+          universalIdentifier: 'exa',
+          kind: 'installed',
+        },
+        access: { canAccessAllPermissionFlags: false },
       }),
     );
 
@@ -135,13 +133,13 @@ describe('useSaveDraftRoleToDB', () => {
             roleId: 'role-id',
             roleApplications: [
               {
-                authorizedApplicationId: 'exa-id',
-                canAccessApplication: true,
-                canAccessAllPermissionFlags: true,
-              },
-              {
                 authorizedApplicationId: 'linkedin-id',
                 canAccessApplication: false,
+                canAccessAllPermissionFlags: false,
+              },
+              {
+                authorizedApplicationId: 'exa-id',
+                canAccessApplication: true,
                 canAccessAllPermissionFlags: false,
               },
             ],
@@ -152,7 +150,7 @@ describe('useSaveDraftRoleToDB', () => {
   });
 
   it('leaves the apps alone when nothing about them changed', async () => {
-    const upsertRoleApplications = await saveDraftRole({
+    const { upsertRoleApplications } = await saveDraftRole({
       ...mockPersistedRole,
       label: 'Sales team',
     });

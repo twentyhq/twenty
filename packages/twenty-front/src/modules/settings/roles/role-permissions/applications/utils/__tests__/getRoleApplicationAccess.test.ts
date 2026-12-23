@@ -1,7 +1,15 @@
 import { getRoleApplicationAccess } from '@/settings/roles/role-permissions/applications/utils/getRoleApplicationAccess';
 
-const EXA = { id: 'exa-id', isWorkspaceCustomApplication: false };
-const CUSTOM = { id: 'custom-id', isWorkspaceCustomApplication: true };
+const EXA = {
+  id: 'exa-id',
+  universalIdentifier: 'exa',
+  kind: 'installed' as const,
+};
+const CUSTOM = {
+  id: 'custom-id',
+  universalIdentifier: 'workspace-custom',
+  kind: 'workspaceCustom' as const,
+};
 
 const EXA_ENTRY = {
   id: 'exa-entry-id',
@@ -27,7 +35,7 @@ describe('getRoleApplicationAccess', () => {
     });
   });
 
-  it('follows apps installed later for an app without an entry', () => {
+  it('follows the all apps default for an app without an entry', () => {
     expect(
       getRoleApplicationAccess({
         role: { canAccessAllApplications: true, roleApplications: [] },

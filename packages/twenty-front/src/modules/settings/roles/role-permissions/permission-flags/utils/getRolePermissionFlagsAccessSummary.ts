@@ -1,16 +1,25 @@
 import { t } from '@lingui/core/macro';
+import { type ApplicationAccess } from 'twenty-shared/application';
 
 export const getRolePermissionFlagsAccessSummary = ({
-  hasAllAccess,
+  access,
   grantedPermissionFlagCount,
   permissionFlagCount,
 }: {
-  hasAllAccess: boolean;
+  access: ApplicationAccess;
   grantedPermissionFlagCount: number;
   permissionFlagCount: number;
 }) => {
-  if (hasAllAccess) {
+  if (!access.canAccessApplication) {
+    return t`Off`;
+  }
+
+  if (access.canAccessAllPermissionFlags) {
     return t`All, including later ones`;
+  }
+
+  if (permissionFlagCount === 0) {
+    return t`On`;
   }
 
   if (grantedPermissionFlagCount === 0) {

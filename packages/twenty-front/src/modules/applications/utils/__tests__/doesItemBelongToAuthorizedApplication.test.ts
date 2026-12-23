@@ -1,7 +1,7 @@
-import { doesNavigationMenuItemBelongToAuthorizedApplication } from '@/navigation-menu-item/common/utils/doesNavigationMenuItemBelongToAuthorizedApplication';
+import { doesItemBelongToAuthorizedApplication } from '@/applications/utils/doesItemBelongToAuthorizedApplication';
 
-describe('doesNavigationMenuItemBelongToAuthorizedApplication', () => {
-  const isShown = doesNavigationMenuItemBelongToAuthorizedApplication(
+describe('doesItemBelongToAuthorizedApplication', () => {
+  const isShown = doesItemBelongToAuthorizedApplication(
     new Set(['exa-application-id']),
   );
 
