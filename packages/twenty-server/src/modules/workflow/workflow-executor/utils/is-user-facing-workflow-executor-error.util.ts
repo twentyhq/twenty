@@ -8,6 +8,10 @@ import {
   LogicFunctionExceptionCode,
 } from 'src/engine/metadata-modules/logic-function/logic-function.exception';
 import {
+  PermissionsException,
+  PermissionsExceptionCode,
+} from 'src/engine/permissions/permissions.exception';
+import {
   WorkflowStepExecutorException,
   WorkflowStepExecutorExceptionCode,
 } from 'src/modules/workflow/workflow-executor/exceptions/workflow-step-executor.exception';
@@ -17,6 +21,12 @@ const USER_FACING_STEP_EXECUTOR_EXCEPTION_CODES = [
   WorkflowStepExecutorExceptionCode.INVALID_STEP_INPUT,
   WorkflowStepExecutorExceptionCode.STEP_NOT_FOUND,
   WorkflowStepExecutorExceptionCode.FORBIDDEN,
+];
+
+// A role refusing an app step's application or flags is for an admin to fix, not a platform error
+const USER_FACING_PERMISSIONS_EXCEPTION_CODES = [
+  PermissionsExceptionCode.APPLICATION_NOT_AUTHORIZED,
+  PermissionsExceptionCode.PERMISSION_FLAG_NOT_GRANTED,
 ];
 
 // Author misconfigurations: no retry produces a model, and reporting them as system errors buries real ones.
@@ -42,6 +52,10 @@ export const isUserFacingWorkflowExecutorError = (error: unknown): boolean => {
 
   if (error instanceof AiException) {
     return USER_FACING_AI_EXCEPTION_CODES.includes(error.code);
+  }
+
+  if (error instanceof PermissionsException) {
+    return USER_FACING_PERMISSIONS_EXCEPTION_CODES.includes(error.code);
   }
 
   if (error instanceof LogicFunctionException) {
