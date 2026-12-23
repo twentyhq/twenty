@@ -1,6 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
 
-import { isDefined } from 'twenty-shared/utils';
 import { canObjectBeManagedByAutomation } from 'twenty-shared/workflow';
 
 import { CommonCreateOneQueryRunnerService } from 'src/engine/api/common/common-query-runners/common-create-one-query-runner.service';
@@ -43,15 +42,15 @@ export class UpsertRecordService {
         );
       }
 
-      const cleanedRecord = {
+      const dataWithActor = {
         ...removeUndefinedFromRecord(objectRecord),
-        ...(isDefined(createdBy) && { createdBy }),
+        createdBy,
       };
 
       const { results: upsertedRecord } =
         await this.commonCreateOneRunner.execute(
           {
-            data: cleanedRecord,
+            data: dataWithActor,
             selectedFields,
             upsert: true,
           },

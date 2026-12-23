@@ -1,5 +1,9 @@
-import { type CreateRecordExecutionContext } from './create-record-execution-context.type';
+import { type ActorMetadata } from 'twenty-shared/types';
+
+import { type RecordCrudExecutionContext } from './record-crud-execution-context.type';
 import { type UpsertRecordInput } from './record-crud-input.type';
 
 export type UpsertRecordParams = UpsertRecordInput &
-  CreateRecordExecutionContext;
+  RecordCrudExecutionContext & {
+    createdBy: ActorMetadata;
+  };
