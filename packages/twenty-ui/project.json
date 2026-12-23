@@ -151,11 +151,7 @@
       "dependsOn": ["check:ownership", "test:exports"],
       "executor": "nx:run-commands",
       "cache": true,
-      "inputs": [
-        "default",
-        "^default",
-        "{workspaceRoot}/packages/twenty-shared/src/glyph/constants/IconNames.ts"
-      ],
+      "inputs": ["default", "^default"],
       "options": {
         "cwd": "{projectRoot}",
         "command": "npx vitest run --project unit"

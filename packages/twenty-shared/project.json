@@ -77,11 +77,6 @@
       ],
       "options": { "command": "tsx {projectRoot}/scripts/generateBarrels.ts" }
     },
-    "generateIconNames": {
-      "executor": "nx:run-commands",
-      "cache": false,
-      "options": { "command": "tsx {projectRoot}/scripts/generateIconNames.ts" }
-    },
     "generateEmojis": {
       "executor": "nx:run-commands",
       "cache": false,

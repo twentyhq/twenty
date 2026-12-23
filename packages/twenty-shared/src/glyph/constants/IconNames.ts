@@ -1,5 +1,4 @@
-// Generated from the ALL_ICONS map of twenty-ui by `npx nx generateIconNames twenty-shared`. Do not edit by hand.
-export const ICON_NAMES: readonly string[] = [
+export const ICON_NAMES = [
   'Icon123',
   'IconAB',
   'IconAB2',
@@ -4187,4 +4186,4 @@ export const ICON_NAMES: readonly string[] = [
   'IconZzzOff',
   'IconCancel',
   'IconBadge2k',
-];
+] as const;
