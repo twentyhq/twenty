@@ -98,6 +98,7 @@
       "StackIconProps": "components/data-display/StackIcon/types/StackIconProps",
       "TextLinkProps": "components/data-display/TextLink/types/TextLinkProps",
       "TintedIconTileProps": "components/data-display/TintedIconTile/types/TintedIconTileProps",
+      "TintedIconTileShape": "components/data-display/TintedIconTile/types/TintedIconTileShape",
       "TintedIconTileSize": "components/data-display/TintedIconTile/types/TintedIconTileSize"
     }
   },

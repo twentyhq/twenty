@@ -25959,6 +25959,11 @@ msgstr ""
 msgid "Queries that relied on it will fall back to a sequential scan. You can recreate it later."
 msgstr "Dotazy, které na něm závisely, přejdou zpět na sekvenční skenování. Později jej můžete znovu vytvořit."
 
+#. js-lingui-id: q5AVyj
+#: src/modules/settings/data-model/object-details/components/tabs/SettingsObjectIndexesSection.tsx
+msgid "Queries that relied on it will fall back to a sequential scan. You can't recreate it on your current plan."
+msgstr ""
+
 #. js-lingui-id: bfgr/e
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowEditActionClassify.tsx
 msgid "Question"
@@ -35176,6 +35181,11 @@ msgstr "Upgradovat na {0} kreditů za ${1}/{2}."
 msgid "Upgrade to {auditLogsPlanLabel} to see these logs."
 msgstr "Přejděte na {auditLogsPlanLabel}, abyste mohli zobrazit tyto protokoly."
 
+#. js-lingui-id: +UaMOS
+#: src/modules/settings/data-model/object-details/components/tabs/SettingsObjectIndexesSection.tsx
+msgid "Upgrade to {customIndexesPlanLabel} to create indexes"
+msgstr ""
+
 #. js-lingui-id: U1YpEh
 #: src/modules/settings/roles/components/SettingsRolesList.tsx
 msgid "Upgrade to {customRolesPlanLabel} to create custom roles"
@@ -35789,7 +35799,6 @@ msgstr "Token platnosti byl úspěšně obnoven"
 
 #. js-lingui-id: wMHvYH
 #: src/modules/object-record/record-filter/components/RecordFilterChipValueInput.tsx
-#: src/modules/page-layout/dashboard-filters/components/DashboardFilterDefaultValueInlineInput.tsx
 #: src/modules/page-layout/dashboard-filters/components/DashboardFilterDefaultValueInlineInput.tsx
 #: src/modules/settings/admin-panel/config-variables/components/ConfigVariableValueInput.tsx
 #: src/modules/settings/admin-panel/config-variables/components/ConfigVariableValueInput.tsx

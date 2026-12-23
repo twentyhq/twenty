@@ -1973,6 +1973,13 @@ export type CreateApplicationRegistration = {
   clientSecret: Scalars['String']['output'];
 };
 
+export type CreateApplicationRegistrationBillingPriceInput = {
+  amountCents: Scalars['Int']['input'];
+  applicationRegistrationId: Scalars['String']['input'];
+  label: Scalars['String']['input'];
+  per?: InputMaybe<ApplicationBillingPriceUnit>;
+};
+
 export type CreateApplicationRegistrationInput = {
   name: Scalars['String']['input'];
   oAuthRedirectUris?: InputMaybe<Array<Scalars['String']['input']>>;
@@ -2401,6 +2408,11 @@ export enum DatabaseEventAction {
   UPDATED = 'UPDATED',
   UPSERTED = 'UPSERTED'
 }
+
+export type DeleteApplicationRegistrationBillingPriceInput = {
+  applicationRegistrationId: Scalars['String']['input'];
+  universalIdentifier: Scalars['String']['input'];
+};
 
 export type DeleteApprovedAccessDomainInput = {
   id: Scalars['UUID']['input'];
@@ -4110,6 +4122,7 @@ export type Mutation = {
   createAppMessageChannel: MessageChannel;
   createApplicationFileUploads: CreateApplicationFileUploadsResult;
   createApplicationRegistration: CreateApplicationRegistration;
+  createApplicationRegistrationBillingPrice: ApplicationRegistration;
   createApprovedAccessDomain: ApprovedAccessDomain;
   createBillingPaymentMethodSetupIntent: BillingPaymentIntent;
   createCalendarEvent: CreateCalendarEventOutput;
@@ -4160,6 +4173,7 @@ export type Mutation = {
   deleteAppKeyValue: Scalars['Boolean']['output'];
   deleteAppMessageChannel: MessageChannel;
   deleteApplicationRegistration: Scalars['Boolean']['output'];
+  deleteApplicationRegistrationBillingPrice: ApplicationRegistration;
   deleteApprovedAccessDomain: Scalars['Boolean']['output'];
   deleteCommandMenuItem: CommandMenuItem;
   deleteConnectedAccount: ConnectedAccountPublicDto;
@@ -4339,6 +4353,7 @@ export type Mutation = {
   updateApplication: Application;
   updateApplicationRegistration: ApplicationRegistration;
   updateApplicationRegistrationBilling: ApplicationRegistration;
+  updateApplicationRegistrationBillingPrice: ApplicationRegistration;
   updateApplicationRegistrationVariable: ApplicationRegistrationVariable;
   updateCalendarChannel: CalendarChannel;
   updateCommandMenuItem: CommandMenuItem;
@@ -4577,6 +4592,11 @@ export type MutationCreateApplicationFileUploadsArgs = {
 
 export type MutationCreateApplicationRegistrationArgs = {
   input: CreateApplicationRegistrationInput;
+};
+
+
+export type MutationCreateApplicationRegistrationBillingPriceArgs = {
+  input: CreateApplicationRegistrationBillingPriceInput;
 };
 
 
@@ -4839,6 +4859,11 @@ export type MutationDeleteAppMessageChannelArgs = {
 
 export type MutationDeleteApplicationRegistrationArgs = {
   id: Scalars['String']['input'];
+};
+
+
+export type MutationDeleteApplicationRegistrationBillingPriceArgs = {
+  input: DeleteApplicationRegistrationBillingPriceInput;
 };
 
 
@@ -5689,6 +5714,11 @@ export type MutationUpdateApplicationRegistrationArgs = {
 
 export type MutationUpdateApplicationRegistrationBillingArgs = {
   input: UpdateApplicationRegistrationBillingInput;
+};
+
+
+export type MutationUpdateApplicationRegistrationBillingPriceArgs = {
+  input: UpdateApplicationRegistrationBillingPriceInput;
 };
 
 
@@ -8528,8 +8558,15 @@ export type UpdateApplicationInput = {
 
 export type UpdateApplicationRegistrationBillingInput = {
   billingOperationAmounts?: InputMaybe<Array<ApplicationBillingOperationAmountInput>>;
-  billingPrices?: InputMaybe<Array<ApplicationBillingPriceInput>>;
   id: Scalars['String']['input'];
+};
+
+export type UpdateApplicationRegistrationBillingPriceInput = {
+  amountCents: Scalars['Int']['input'];
+  applicationRegistrationId: Scalars['String']['input'];
+  label: Scalars['String']['input'];
+  per?: InputMaybe<ApplicationBillingPriceUnit>;
+  universalIdentifier: Scalars['String']['input'];
 };
 
 export type UpdateApplicationRegistrationInput = {

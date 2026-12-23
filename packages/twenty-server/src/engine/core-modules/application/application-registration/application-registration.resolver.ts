@@ -37,9 +37,12 @@ import { ClaimApplicationRegistrationOwnershipInput } from 'src/engine/core-modu
 import { ClaimableApplicationRegistrationDTO } from 'src/engine/core-modules/application/application-registration/dtos/claimable-application-registration.dto';
 import { FindClaimableApplicationRegistrationInput } from 'src/engine/core-modules/application/application-registration/dtos/find-claimable-application-registration.input';
 import { CreateApplicationRegistrationDTO } from 'src/engine/core-modules/application/application-registration/dtos/create-application-registration.dto';
+import { CreateApplicationRegistrationBillingPriceInput } from 'src/engine/core-modules/application/application-registration/dtos/create-application-registration-billing-price.input';
 import { CreateApplicationRegistrationInput } from 'src/engine/core-modules/application/application-registration/dtos/create-application-registration.input';
+import { DeleteApplicationRegistrationBillingPriceInput } from 'src/engine/core-modules/application/application-registration/dtos/delete-application-registration-billing-price.input';
 import { RotateClientSecretDTO } from 'src/engine/core-modules/application/application-registration/dtos/rotate-client-secret.dto';
 import { TransferApplicationRegistrationOwnershipInput } from 'src/engine/core-modules/application/application-registration/dtos/transfer-application-registration-ownership.input';
+import { UpdateApplicationRegistrationBillingPriceInput } from 'src/engine/core-modules/application/application-registration/dtos/update-application-registration-billing-price.input';
 import { UpdateApplicationRegistrationBillingInput } from 'src/engine/core-modules/application/application-registration/dtos/update-application-registration-billing.input';
 import { UpdateApplicationRegistrationInput } from 'src/engine/core-modules/application/application-registration/dtos/update-application-registration.input';
 import { ApplicationBillingOperationAmountDTO } from 'src/engine/core-modules/application/dtos/application-billing-operation-amount.dto';
@@ -339,6 +342,75 @@ export class ApplicationRegistrationResolver {
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
   ): Promise<ApplicationRegistrationEntity> {
     return this.applicationRegistrationService.updateBilling({
+      input,
+      ownerWorkspaceId: workspaceId,
+    });
+  }
+
+  @UseGuards(
+    AccessPolicyGuard(APPLICATION_REGISTRATION_BILLING_WRITE_ACCESS_POLICY),
+    ApplicationTargetGuard,
+  )
+  @Mutation(() => ApplicationRegistrationEntity)
+  async createApplicationRegistrationBillingPrice(
+    @ApplicationTargetArg<CreateApplicationRegistrationBillingPriceInput>(
+      'input',
+      {
+        kind: 'applicationRegistrationId',
+        idKey: 'applicationRegistrationId',
+        requireApplicationRegistrationOwnership: true,
+      },
+    )
+    input: CreateApplicationRegistrationBillingPriceInput,
+    @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
+  ): Promise<ApplicationRegistrationEntity> {
+    return this.applicationRegistrationService.createBillingPrice({
+      input,
+      ownerWorkspaceId: workspaceId,
+    });
+  }
+
+  @UseGuards(
+    AccessPolicyGuard(APPLICATION_REGISTRATION_BILLING_WRITE_ACCESS_POLICY),
+    ApplicationTargetGuard,
+  )
+  @Mutation(() => ApplicationRegistrationEntity)
+  async updateApplicationRegistrationBillingPrice(
+    @ApplicationTargetArg<UpdateApplicationRegistrationBillingPriceInput>(
+      'input',
+      {
+        kind: 'applicationRegistrationId',
+        idKey: 'applicationRegistrationId',
+        requireApplicationRegistrationOwnership: true,
+      },
+    )
+    input: UpdateApplicationRegistrationBillingPriceInput,
+    @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
+  ): Promise<ApplicationRegistrationEntity> {
+    return this.applicationRegistrationService.updateBillingPrice({
+      input,
+      ownerWorkspaceId: workspaceId,
+    });
+  }
+
+  @UseGuards(
+    AccessPolicyGuard(APPLICATION_REGISTRATION_BILLING_WRITE_ACCESS_POLICY),
+    ApplicationTargetGuard,
+  )
+  @Mutation(() => ApplicationRegistrationEntity)
+  async deleteApplicationRegistrationBillingPrice(
+    @ApplicationTargetArg<DeleteApplicationRegistrationBillingPriceInput>(
+      'input',
+      {
+        kind: 'applicationRegistrationId',
+        idKey: 'applicationRegistrationId',
+        requireApplicationRegistrationOwnership: true,
+      },
+    )
+    input: DeleteApplicationRegistrationBillingPriceInput,
+    @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
+  ): Promise<ApplicationRegistrationEntity> {
+    return this.applicationRegistrationService.deleteBillingPrice({
       input,
       ownerWorkspaceId: workspaceId,
     });

@@ -18,6 +18,7 @@ const THREE_PLAN_SELLABLE_PLAN_KEYS = [
 const ENTERPRISE_ENTITLEMENT_KEYS = [
   BillingEntitlementKey.SSO,
   BillingEntitlementKey.AUDIT_LOGS,
+  BillingEntitlementKey.CUSTOM_INDEXES,
 ];
 
 const ORGANIZATION_ENTITLEMENT_KEYS = [

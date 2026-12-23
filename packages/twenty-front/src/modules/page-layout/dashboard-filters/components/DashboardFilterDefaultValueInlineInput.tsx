@@ -1,7 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
-import { isDefined } from 'twenty-shared/utils';
 
-import { FormNumberFieldInput } from '@/object-record/record-field/ui/form-types/components/FormNumberFieldInput';
+import { useRecordFilterValueInput } from '@/object-record/record-filter/hooks/useRecordFilterValueInput';
 import { SettingsTextInput } from '@/ui/input/components/SettingsTextInput';
 
 type DashboardFilterDefaultValueInlineInputProps = {
@@ -21,26 +20,21 @@ export const DashboardFilterDefaultValueInlineInput = ({
 }: DashboardFilterDefaultValueInlineInputProps) => {
   const { t } = useLingui();
 
-  if (type === 'number') {
-    return (
-      <FormNumberFieldInput
-        defaultValue={value}
-        placeholder={t`Value`}
-        onChange={(newValue) =>
-          onValueChange(isDefined(newValue) ? String(newValue) : '')
-        }
-      />
-    );
-  }
+  const isNumber = type === 'number';
+  const { displayedValue, handleValueChange, startEditing, stopEditing } =
+    useRecordFilterValueInput({ isNumber, value, onValueChange });
 
   return (
     <SettingsTextInput
       instanceId={id}
       id={id}
-      value={value}
+      inputMode={isNumber ? 'decimal' : undefined}
+      value={displayedValue}
       placeholder={t`Value`}
       aria-label={t`${label} value`}
-      onChange={onValueChange}
+      onChange={handleValueChange}
+      onFocus={startEditing}
+      onBlur={stopEditing}
     />
   );
 };
