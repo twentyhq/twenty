@@ -1,7 +1,5 @@
-import {
-  type ChipGeneratorPerObjectNameSingularPerFieldName,
-  type IdentifierChipGeneratorPerObject,
-} from '@/object-metadata/contexts/PreComputedChipGeneratorsContext';
+import { type ChipGeneratorPerObjectNameSingularPerFieldName } from '@/object-metadata/types/ChipGeneratorPerObjectNameSingularPerFieldName';
+import { type IdentifierChipGeneratorPerObject } from '@/object-metadata/types/IdentifierChipGeneratorPerObject';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { getAvatarGlyph } from '@/object-metadata/utils/getAvatarGlyph';
 import { getAvatarShape } from '@/object-metadata/utils/getAvatarShape';
