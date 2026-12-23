@@ -14,7 +14,7 @@ import { RoleTargetService } from 'src/engine/metadata-modules/role-target/servi
 import { ADMIN_ROLE_UNIVERSAL_IDENTIFIER } from 'src/engine/metadata-modules/role/constants/admin-role-universal-identifier.constant';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
-@RegisteredWorkspaceCommand('2.76.0', 1798029452920)
+@RegisteredWorkspaceCommand('2.76.0', 1798051963137)
 @Command({
   name: 'upgrade:2-76:backfill-workflow-run-as',
   description: 'Store who each existing workflow already runs as',
