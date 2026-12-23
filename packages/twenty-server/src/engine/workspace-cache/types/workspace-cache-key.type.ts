@@ -13,8 +13,6 @@ import { type FlatMetadataShareMaps } from 'src/engine/core-modules/metadata-sha
 import { type FlatWorkspaceMemberMaps } from 'src/engine/core-modules/user/types/flat-workspace-member-maps.type';
 import { type WorkflowAutomatedTriggerMaps } from 'src/engine/core-modules/workflow/types/workflow-automated-trigger-maps.type';
 import { type CoreWorkflowVersionsByCoreWorkflowId } from 'src/engine/metadata-modules/flat-workflow-version/types/core-workflow-versions-by-core-workflow-id.type';
-import { type FlatRoleTargetByAgentIdMaps } from 'src/engine/metadata-modules/flat-agent/types/flat-role-target-by-agent-id-maps.type';
-import { type FlatRoleTargetByApplicationIdMaps } from 'src/engine/metadata-modules/role-target/types/flat-role-target-by-application-id-maps.type';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { type RoleIdsByTarget } from 'src/engine/metadata-modules/role-target/types/role-ids-by-target.type';
 import { type FlatRowLevelPermissionPredicateGroupMaps } from 'src/engine/metadata-modules/row-level-permission-predicate/types/flat-row-level-permission-predicate-group-maps.type';
@@ -54,9 +52,6 @@ export type WorkspaceDerivedCacheDataMap = {
   fieldIdByObjectIdAndName: Map<string, string>;
   roleIdsWithAllRecordsAccess: string[];
   roleIdsByTarget: RoleIdsByTarget;
-  // TODO(@FelixMalfait): remove once the 2.61 upgrade command that reads this key is removed
-  flatRoleTargetByAgentIdMaps: FlatRoleTargetByAgentIdMaps;
-  flatRoleTargetByApplicationIdMaps: FlatRoleTargetByApplicationIdMaps;
   graphQLResolverNameMap: Record<string, ResolverNameMapEntry>;
   coreWorkflowVersionsByCoreWorkflowId: CoreWorkflowVersionsByCoreWorkflowId;
 };

@@ -3,8 +3,6 @@ import { type WorkspaceDerivedCacheKeyName } from 'src/engine/workspace-cache/ty
 export const WORKSPACE_DERIVED_CACHE_KEY_NAMES = {
   roleIdsWithAllRecordsAccess: true,
   roleIdsByTarget: true,
-  flatRoleTargetByAgentIdMaps: true,
-  flatRoleTargetByApplicationIdMaps: true,
   graphQLResolverNameMap: true,
   objectIdByName: true,
   fieldIdByObjectIdAndName: true,
