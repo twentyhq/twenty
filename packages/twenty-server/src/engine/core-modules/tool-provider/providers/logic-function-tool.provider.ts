@@ -6,6 +6,7 @@ import {
   DEFAULT_TOOL_INPUT_SCHEMA,
 } from 'twenty-shared/logic-function';
 
+import { getAuthContextLimits } from 'src/engine/core-modules/auth/utils/get-auth-context-limits.util';
 import { LogicFunctionExecutorService } from 'src/engine/core-modules/logic-function/logic-function-executor/logic-function-executor.service';
 import { canCallerReachApplication } from 'src/engine/core-modules/application/utils/can-caller-reach-application.util';
 import { isRoleLimitedOAuthClient } from 'src/engine/core-modules/application/utils/is-role-limited-oauth-client.util';
@@ -53,6 +54,9 @@ export class LogicFunctionToolProvider implements ToolProvider {
       payload: args,
       userId: context.userId,
       userWorkspaceId: context.userWorkspaceId,
+      limits: isDefined(context.authContext)
+        ? getAuthContextLimits(context.authContext)
+        : undefined,
     });
 
     if (result.error) {

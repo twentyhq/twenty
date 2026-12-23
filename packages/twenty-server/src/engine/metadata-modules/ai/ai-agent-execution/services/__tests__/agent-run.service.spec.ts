@@ -70,7 +70,7 @@ const buildService = (overrides: Record<string, unknown>) => {
     {} as never,
     {} as never,
     new AgentRunCallerContextService(
-      new RunIdentityService({} as never, {} as never, {} as never),
+      new RunIdentityService({} as never, {} as never),
       {} as never,
     ),
     applicationLookupService as never,

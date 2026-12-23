@@ -21,6 +21,10 @@ import { findOneRoleByLabel } from 'test/integration/metadata/suites/role/utils/
 import { updateWorkspaceMemberRole } from 'test/integration/metadata/suites/role/utils/update-workspace-member-role.util';
 import { upsertPermissionFlags } from 'test/integration/metadata/suites/role-permission-flag/utils/upsert-permission-flags.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
+import {
+  DEFAULT_APP_ACCESS_TOKEN_NAME,
+  DEFAULT_APP_APPLICATION_ACCESS_TOKEN_NAME,
+} from 'twenty-shared/application-runtime';
 import { PermissionFlagType } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -111,6 +115,63 @@ describe('identity of a workflow run (integration)', () => {
     await activateCoreWorkflowVersion({ coreWorkflowVersionId });
 
     return { coreWorkflowId, coreWorkflowVersionId, companyName };
+  };
+
+  const createCodeWorkflow = async ({ tokenName }: { tokenName: string }) => {
+    const companyName = `Run identity ${randomUUID()}`;
+    const { coreWorkflowId, coreWorkflowVersionId } = await createCoreWorkflow({
+      name: companyName,
+    });
+
+    coreWorkflowIds.push(coreWorkflowId);
+    companyNames.push(companyName);
+
+    await updateCoreWorkflowVersionTrigger({
+      coreWorkflowVersionId,
+      trigger: {
+        name: 'Trigger',
+        type: 'MANUAL',
+        settings: { outputSchema: {} },
+        nextStepIds: [],
+        position: { x: 0, y: 0 },
+      },
+    });
+
+    const codeStep = await createCoreWorkflowVersionStep({
+      coreWorkflowVersionId,
+      stepType: 'CODE',
+      parentStepId: 'trigger',
+    });
+
+    await updateCoreWorkflowVersionStep({
+      coreWorkflowVersionId,
+      step: {
+        ...codeStep,
+        settings: {
+          ...codeStep.settings,
+          input: {
+            code: `export const main = async () => {
+              const response = await fetch('http://localhost:${APP_PORT}/graphql', {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                  Authorization: 'Bearer ' + process.env.${tokenName},
+                },
+                body: JSON.stringify({
+                  query: 'mutation { createCompany(data: { name: "${companyName}" }) { id } }',
+                }),
+              });
+
+              return response.json();
+            };`,
+            logicFunctionInput: {},
+          },
+        },
+      },
+    });
+    await activateCoreWorkflowVersion({ coreWorkflowVersionId });
+
+    return { coreWorkflowVersionId, companyName };
   };
 
   const countCompanies = async (companyName: string): Promise<number> => {
@@ -241,6 +302,42 @@ describe('identity of a workflow run (integration)', () => {
 
       expect(workflowRun?.status).toBe(expectedStatus);
       expect(await countCompanies(companyName)).toBe(expectedCompanyCount);
+    },
+  );
+
+  it.each([
+    { tokenName: DEFAULT_APP_ACCESS_TOKEN_NAME, isStartedThroughAgent: false },
+    { tokenName: DEFAULT_APP_ACCESS_TOKEN_NAME, isStartedThroughAgent: true },
+    {
+      tokenName: DEFAULT_APP_APPLICATION_ACCESS_TOKEN_NAME,
+      isStartedThroughAgent: false,
+    },
+    {
+      tokenName: DEFAULT_APP_APPLICATION_ACCESS_TOKEN_NAME,
+      isStartedThroughAgent: true,
+    },
+  ])(
+    'holds the API calls of a code step to the limits of the run ($tokenName, through an agent: $isStartedThroughAgent)',
+    async ({ tokenName, isStartedThroughAgent }) => {
+      const { coreWorkflowVersionId, companyName } = await createCodeWorkflow({
+        tokenName,
+      });
+      const output = await runWorkflowThroughMcp({
+        coreWorkflowVersionId,
+        token: await generateMemberAccessToken({
+          userId: USER_DATA_SEED_IDS.JANE,
+          userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JANE,
+          ...(isStartedThroughAgent ? { agentId } : {}),
+        }),
+      });
+      const workflowRun = await waitForWorkflowCompletion(
+        output.result!.workflowRunId,
+      );
+
+      expect(workflowRun?.status).toBe('COMPLETED');
+      expect(await countCompanies(companyName)).toBe(
+        isStartedThroughAgent ? 0 : 1,
+      );
     },
   );
 

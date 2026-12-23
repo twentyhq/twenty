@@ -35,7 +35,7 @@ import { OPEN_ENDED_AGENT_REGISTRY_TOOL_CATEGORIES } from 'src/engine/metadata-m
 import { PRELOADED_AGENT_REGISTRY_TOOL_CATEGORIES } from 'src/engine/metadata-modules/ai/ai-agent-execution/constants/preloaded-agent-registry-tool-categories.constant';
 import { SCOPED_AGENT_RUN_ACTION_TOOL_NAMES } from 'src/engine/metadata-modules/ai/ai-agent-execution/constants/scoped-agent-run-action-tool-names.constant';
 import { endsOnPausingToolCall } from 'src/engine/metadata-modules/ai/ai-agent-execution/pausing-tools/utils/ends-on-pausing-tool-call.util';
-import { AgentRunPersonaService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-persona.service';
+import { resolveAgentRunAuthContext } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/resolve-agent-run-auth-context.util';
 import { type AgentRegistryAccess } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-toolset.service';
 import {
   type AgentTurn,
@@ -131,7 +131,6 @@ export class AgentRunTurnService {
   constructor(
     private readonly agentTurnService: AgentTurnService,
     private readonly aiBillingService: AiBillingService,
-    private readonly agentRunPersonaService: AgentRunPersonaService,
     private readonly runAgentAttachmentService: RunAgentAttachmentService,
     @InjectRepository(WorkspaceEntity)
     private readonly workspaceRepository: Repository<WorkspaceEntity>,
@@ -519,21 +518,6 @@ export class AgentRunTurnService {
     return output;
   }
 
-  private async resolveRegistryAuthContext({
-    toolsetOverride,
-    ...personaAuthContextInput
-  }: Parameters<AgentRunPersonaService['resolveRunAuthContext']>[0] & {
-    toolsetOverride?: AgentRunToolsetOverride;
-  }) {
-    if (toolsetOverride?.authorization === 'caller') {
-      return personaAuthContextInput.authContext;
-    }
-
-    return this.agentRunPersonaService.resolveRunAuthContext(
-      personaAuthContextInput,
-    );
-  }
-
   private async buildAgentRegistryAccess({
     persona,
     workspaceId,
@@ -549,12 +533,10 @@ export class AgentRunTurnService {
       AgentRunTurnInput,
       'threadId' | 'toolsetOverride'
     >): Promise<AgentRegistryAccess> {
-    const runAuthContext = await this.resolveRegistryAuthContext({
-      workspaceId,
-      persona,
-      authContext,
-      toolsetOverride,
-    });
+    const runAuthContext =
+      toolsetOverride?.authorization === 'caller'
+        ? authContext
+        : resolveAgentRunAuthContext({ persona, authContext });
 
     if (!isDefined(runAuthContext)) {
       return { type: 'none' };

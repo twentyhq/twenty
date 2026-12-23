@@ -3,6 +3,7 @@ import { Injectable } from '@nestjs/common';
 import { Request } from 'express';
 import { isDefined } from 'twenty-shared/utils';
 
+import { type AccessLimit } from 'src/engine/core-modules/auth/types/access-limit.schema';
 import { LogicFunctionExecutorService } from 'src/engine/core-modules/logic-function/logic-function-executor/logic-function-executor.service';
 import { buildLogicFunctionEvent } from 'src/engine/core-modules/logic-function/logic-function-trigger/triggers/route/utils/build-logic-function-event.util';
 import {
@@ -31,6 +32,7 @@ export class LogicFunctionTriggerService {
     forwardAllHeaders = false,
     userId,
     userWorkspaceId,
+    limits,
   }: {
     logicFunction: LogicFunctionEntity;
     request: Request;
@@ -39,6 +41,7 @@ export class LogicFunctionTriggerService {
     forwardAllHeaders?: boolean;
     userId?: string | null;
     userWorkspaceId?: string | null;
+    limits?: AccessLimit[];
   }): Promise<LogicFunctionTriggerOutcome> {
     const event = buildLogicFunctionEvent({
       request,
@@ -57,6 +60,7 @@ export class LogicFunctionTriggerService {
       payload: event,
       ...(isDefined(userId) ? { userId } : {}),
       ...(isDefined(userWorkspaceId) ? { userWorkspaceId } : {}),
+      limits,
     });
 
     if (!isDefined(result)) {

@@ -17,6 +17,7 @@ import {
   McpException,
   McpExceptionCode,
 } from 'src/engine/api/mcp/exceptions/mcp.exception';
+import { getAuthContextLimits } from 'src/engine/core-modules/auth/utils/get-auth-context-limits.util';
 import { createGetFrontComponentSessionTool } from 'src/engine/api/mcp/tools/get-front-component-session.tool';
 import { type McpAppToolMeta } from 'src/engine/api/mcp/types/mcp-app-tool-meta.type';
 import { type McpCoreQueryContext } from 'src/engine/api/mcp/types/mcp-core-query-context.type';
@@ -194,6 +195,7 @@ export class McpAppService {
             frontComponent,
             userId: authContext.user.id,
             userWorkspaceId: authContext.userWorkspaceId,
+            limits: getAuthContextLimits(authContext),
           });
         }),
         annotations: getMcpToolAnnotations({ isReadOnly: true }),
