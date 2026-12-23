@@ -12,6 +12,8 @@ import {
   WorkspaceMigrationActionRunnerArgs,
   WorkspaceMigrationActionRunnerContext,
 } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/types/workspace-migration-action-runner-args.type';
+import { fromUniversalOverridesToOverrides } from 'src/engine/metadata-modules/overrides/utils/from-universal-overrides-to-overrides.util';
+import { type ViewSortOverrides } from 'src/engine/metadata-modules/view-sort/entities/view-sort.entity';
 import { resolveUniversalRelationIdentifiersToIds } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/utils/resolve-universal-relation-identifiers-to-ids.util';
 
 @Injectable()
@@ -42,6 +44,11 @@ export class CreateViewSortActionHandlerService extends WorkspaceMigrationRunner
             fieldMetadataId,
             viewId,
             relationTargetFieldMetadataId,
+            overrides: fromUniversalOverridesToOverrides<ViewSortOverrides>({
+              metadataName: 'viewSort',
+              universalOverrides: universalFlatEntity.universalOverrides,
+              allFlatEntityMaps,
+            }),
             id:
               action.createdEntityIdByUniversalIdentifier?.[
                 universalFlatEntity.universalIdentifier

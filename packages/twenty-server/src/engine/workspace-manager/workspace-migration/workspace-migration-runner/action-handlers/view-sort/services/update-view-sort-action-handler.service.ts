@@ -1,8 +1,14 @@
 import { Injectable } from '@nestjs/common';
 
+import { type QueryDeepPartialEntity } from 'typeorm/query-builder/QueryPartialEntity';
+
 import { WorkspaceMigrationRunnerActionHandler } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/interfaces/workspace-migration-runner-action-handler-service.interface';
 
-import { ViewSortEntity } from 'src/engine/metadata-modules/view-sort/entities/view-sort.entity';
+import { fromUniversalOverridesUpdateToOverridesUpdate } from 'src/engine/metadata-modules/overrides/utils/from-universal-overrides-update-to-overrides-update.util';
+import {
+  ViewSortEntity,
+  type ViewSortOverrides,
+} from 'src/engine/metadata-modules/view-sort/entities/view-sort.entity';
 import {
   FlatUpdateViewSortAction,
   UniversalUpdateViewSortAction,
@@ -33,11 +39,21 @@ export class UpdateViewSortActionHandlerService extends WorkspaceMigrationRunner
       universalIdentifier: action.universalIdentifier,
     });
 
-    const update = resolveUniversalUpdateRelationIdentifiersToIds({
-      metadataName: 'viewSort',
-      universalUpdate: action.update,
-      allFlatEntityMaps,
-    });
+    const { universalOverrides, ...updateWithResolvedForeignKeys } =
+      resolveUniversalUpdateRelationIdentifiersToIds({
+        metadataName: 'viewSort',
+        universalUpdate: action.update,
+        allFlatEntityMaps,
+      });
+
+    const update = {
+      ...updateWithResolvedForeignKeys,
+      ...fromUniversalOverridesUpdateToOverridesUpdate<ViewSortOverrides>({
+        metadataName: 'viewSort',
+        universalOverrides,
+        allFlatEntityMaps,
+      }),
+    };
 
     return {
       type: 'update',
@@ -56,7 +72,10 @@ export class UpdateViewSortActionHandlerService extends WorkspaceMigrationRunner
     const viewSortRepository =
       queryRunner.manager.getRepository<ViewSortEntity>(ViewSortEntity);
 
-    await viewSortRepository.update({ id: entityId, workspaceId }, update);
+    await viewSortRepository.update(
+      { id: entityId, workspaceId },
+      update as QueryDeepPartialEntity<ViewSortEntity>,
+    );
   }
 
   async executeForWorkspaceSchema(
