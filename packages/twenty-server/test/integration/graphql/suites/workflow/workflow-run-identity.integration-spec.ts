@@ -24,6 +24,7 @@ import { getAppProviderByClassName } from 'test/integration/utils/get-app-provid
 import { PermissionFlagType } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 
+import { findFlatRoleTargetFromForeignKey } from 'src/engine/metadata-modules/flat-role-target/utils/find-flat-role-target-from-foreign-key.util';
 import { type RoleTargetService } from 'src/engine/metadata-modules/role-target/services/role-target.service';
 import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
@@ -358,5 +359,20 @@ describe('identity of a workflow run (integration)', () => {
 
     expect((await runAsWorkflow())?.status).toBe('COMPLETED');
     expect(await countCompanies(companyName)).toBe(1);
+
+    await deleteCoreWorkflows({ coreWorkflowIds: [coreWorkflowId] });
+
+    const { flatRoleTargetMaps } =
+      await getAppProviderByClassName<WorkspaceCacheService>(
+        'WorkspaceCacheService',
+      ).getOrRecompute(SEED_APPLE_WORKSPACE_ID, ['flatRoleTargetMaps']);
+
+    expect(
+      findFlatRoleTargetFromForeignKey({
+        flatRoleTargetMaps,
+        targetMetadataForeignKey: 'workflowId',
+        targetId: coreWorkflowId,
+      }),
+    ).toBeUndefined();
   });
 });

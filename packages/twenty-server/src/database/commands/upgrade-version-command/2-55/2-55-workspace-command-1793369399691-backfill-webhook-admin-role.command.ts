@@ -32,13 +32,12 @@ export class BackfillWebhookAdminRoleCommand extends ProvisionedWorkspaceCommand
     workspaceId,
     options,
   }: RunOnWorkspaceArgs): Promise<void> {
-    const { flatWebhookMaps, flatRoleMaps, flatRoleTargetMaps, flatAgentMaps, flatWorkflowMaps } =
+    const { flatWebhookMaps, flatRoleMaps, flatRoleTargetMaps, flatAgentMaps } =
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
         'flatWebhookMaps',
         'flatRoleMaps',
         'flatRoleTargetMaps',
         'flatAgentMaps',
-        'flatWorkflowMaps',
       ]);
 
     const webhookIdsWithRole = new Set(
@@ -96,7 +95,6 @@ export class BackfillWebhookAdminRoleCommand extends ProvisionedWorkspaceCommand
           flatRoleTargetMaps,
           flatRoleMaps,
           flatAgentMaps,
-          flatWorkflowMaps,
           flatWebhookMaps,
           flatApplication: workspaceCustomFlatApplication,
         }).flatRoleTargetToCreate,
