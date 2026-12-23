@@ -33,11 +33,12 @@ import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 import { type AccessPolicy } from 'src/engine/guards/types/access-policy.type';
 import { NoPermissionGuard } from 'src/engine/guards/no-permission.guard';
 import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
-import { isApplicationReachable } from 'src/engine/permissions/application-access/utils/is-application-reachable.util';
 import { AuthContext } from 'src/engine/decorators/auth/auth-context.decorator';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { AuthApplication } from 'src/engine/decorators/auth/auth-application.decorator';
+import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
+import { findCommandMenuItemRequiredApplicationIds } from 'src/engine/metadata-modules/command-menu-item/utils/find-command-menu-item-required-application-ids.util';
 
 const COMMAND_MENU_ITEM_READ_ACCESS_POLICY: AccessPolicy = {
   authPrincipals: {
@@ -81,6 +82,7 @@ export class CommandMenuItemResolver {
     private readonly frontComponentService: FrontComponentService,
     private readonly coreWorkflowAccessService: CoreWorkflowAccessService,
     private readonly applicationAccessService: ApplicationAccessService,
+    private readonly flatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
   ) {}
 
   @ResolveField(() => String)
@@ -161,19 +163,29 @@ export class CommandMenuItemResolver {
     @AuthApplication({ allowUndefined: true })
     callingApplication: FlatApplication | undefined,
   ): Promise<CommandMenuItemDTO[]> {
-    const [commandMenuItems, reachableApplications] = await Promise.all([
+    const [commandMenuItems, { flatFrontComponentMaps }] = await Promise.all([
       this.commandMenuItemService.findAll(workspace.id),
-      this.applicationAccessService.resolveReachableApplications({
-        authContext,
-        callingApplication,
-        operation: 'read',
+      this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps({
+        workspaceId: workspace.id,
+        flatMapsKeys: ['flatFrontComponentMaps'],
       }),
     ]);
 
     return await this.withoutInaccessibleWorkflowItems({
-      commandMenuItems: commandMenuItems.filter(({ applicationId }) =>
-        isApplicationReachable({ reachableApplications, applicationId }),
-      ),
+      commandMenuItems:
+        await this.applicationAccessService.filterItemsRunningReachableApplications(
+          {
+            authContext,
+            callingApplication,
+            operation: 'read',
+            items: commandMenuItems,
+            findRequiredApplicationIds: (commandMenuItem) =>
+              findCommandMenuItemRequiredApplicationIds({
+                commandMenuItem,
+                flatFrontComponentMaps,
+              }),
+          },
+        ),
       workspaceId: workspace.id,
     });
   }

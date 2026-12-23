@@ -90,6 +90,35 @@ export class ApplicationAccessService {
     return { type: 'some', applicationIds: authorizedApplicationIds };
   }
 
+  // what a token may see goes by owner; what a role may use goes by the code the item runs
+  async filterItemsRunningReachableApplications<
+    TItem extends { applicationId?: string | null },
+  >({
+    items,
+    findRequiredApplicationIds,
+    ...caller
+  }: ApplicationCaller & {
+    items: TItem[];
+    findRequiredApplicationIds: (item: TItem) => string[];
+  }): Promise<TItem[]> {
+    const reachableApplications =
+      await this.resolveReachableApplications(caller);
+
+    return items.filter(
+      (item) =>
+        isApplicationInCallingApplicationScope({
+          callingApplication: caller.callingApplication,
+          operation: caller.operation,
+          workspaceCustomApplicationId:
+            caller.authContext.workspace.workspaceCustomApplicationId,
+          applicationId: item.applicationId,
+        }) &&
+        findRequiredApplicationIds(item).every((applicationId) =>
+          isApplicationReachable({ reachableApplications, applicationId }),
+        ),
+    );
+  }
+
   async assertApplicationsAreReachableOrThrow({
     applicationIds,
     ...caller

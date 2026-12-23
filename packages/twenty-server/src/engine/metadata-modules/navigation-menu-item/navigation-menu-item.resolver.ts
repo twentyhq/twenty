@@ -38,9 +38,10 @@ import { WorkspaceMigrationGraphqlApiExceptionInterceptor } from 'src/engine/wor
 import { ApplicationTranslationCatalogService } from 'src/engine/metadata-modules/application-translation-catalog/services/application-translation-catalog.service';
 import { NoPermissionGuard } from 'src/engine/guards/no-permission.guard';
 import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
-import { isApplicationReachable } from 'src/engine/permissions/application-access/utils/is-application-reachable.util';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { AuthApplication } from 'src/engine/decorators/auth/auth-application.decorator';
+import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
+import { findNavigationMenuItemRequiredApplicationIds } from 'src/engine/metadata-modules/navigation-menu-item/utils/find-navigation-menu-item-required-application-ids.util';
 
 @UseInterceptors(
   WorkspaceMigrationGraphqlApiExceptionInterceptor,
@@ -53,6 +54,7 @@ export class NavigationMenuItemResolver {
     private readonly navigationMenuItemService: NavigationMenuItemService,
     private readonly applicationTranslationCatalogService: ApplicationTranslationCatalogService,
     private readonly applicationAccessService: ApplicationAccessService,
+    private readonly flatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
   ) {}
 
   @ResolveField(() => String, { nullable: true })
@@ -95,20 +97,29 @@ export class NavigationMenuItemResolver {
     @AuthApplication({ allowUndefined: true })
     callingApplication: FlatApplication | undefined,
   ): Promise<NavigationMenuItemDTO[]> {
-    const [navigationMenuItems, reachableApplications] = await Promise.all([
+    const [navigationMenuItems, { flatAgentMaps }] = await Promise.all([
       this.navigationMenuItemService.findAll({
         workspaceId: workspace.id,
         userWorkspaceId,
       }),
-      this.applicationAccessService.resolveReachableApplications({
-        authContext,
-        callingApplication,
-        operation: 'read',
+      this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps({
+        workspaceId: workspace.id,
+        flatMapsKeys: ['flatAgentMaps'],
       }),
     ]);
 
-    return navigationMenuItems.filter(({ applicationId }) =>
-      isApplicationReachable({ reachableApplications, applicationId }),
+    return this.applicationAccessService.filterItemsRunningReachableApplications(
+      {
+        authContext,
+        callingApplication,
+        operation: 'read',
+        items: navigationMenuItems,
+        findRequiredApplicationIds: (navigationMenuItem) =>
+          findNavigationMenuItemRequiredApplicationIds({
+            navigationMenuItem,
+            flatAgentMaps,
+          }),
+      },
     );
   }
 
