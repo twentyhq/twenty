@@ -1,5 +1,6 @@
 import { FieldMetadataType, OrderByDirection } from 'twenty-shared/types';
 
+import { DEFAULT_ID_ORDER_BY_TIEBREAKER } from 'src/engine/api/common/constants/default-id-order-by-tiebreaker.constant';
 import { CommonQueryParser } from 'src/engine/api/common/common-query-parsers/common-query.parser';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { getFlatFieldMetadataMock } from 'src/engine/metadata-modules/flat-field-metadata/__mocks__/get-flat-field-metadata.mock';
@@ -9,6 +10,14 @@ import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object
 
 describe('CommonQueryParser.getOrderByRawSQL', () => {
   const OBJECT_ID = 'opportunity-object-id';
+
+  const idField = getFlatFieldMetadataMock({
+    id: 'id-field-id',
+    universalIdentifier: 'id-field-id',
+    objectMetadataId: OBJECT_ID,
+    type: FieldMetadataType.UUID,
+    name: 'id',
+  });
 
   const priorityField = getFlatFieldMetadataMock({
     id: 'priority-field-id',
@@ -26,7 +35,7 @@ describe('CommonQueryParser.getOrderByRawSQL', () => {
     name: 'stage',
   });
 
-  const fields = [priorityField, stageField];
+  const fields = [idField, priorityField, stageField];
 
   const flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata> = {
     byUniversalIdentifier: Object.fromEntries(
@@ -70,5 +79,37 @@ describe('CommonQueryParser.getOrderByRawSQL', () => {
     expect(orderByRawSQL).toBe(
       'ORDER BY "opportunity"."priority" ASC NULLS FIRST, LOWER("opportunity"."stage") ASC NULLS FIRST',
     );
+  });
+
+  it.each([
+    {
+      title: 'orders equal records by id with the tie-breaker',
+      orderBy: [{ priority: OrderByDirection.AscNullsFirst }],
+      expected:
+        'ORDER BY "opportunity"."priority" ASC NULLS FIRST, "opportunity"."id" ASC NULLS LAST',
+    },
+    {
+      title: 'orders by id when only the tie-breaker is given',
+      orderBy: [],
+      expected: 'ORDER BY "opportunity"."id" ASC NULLS LAST',
+    },
+    {
+      title: 'keeps the id direction of the caller over the tie-breaker',
+      orderBy: [{ id: OrderByDirection.DescNullsLast }],
+      expected: 'ORDER BY "opportunity"."id" DESC NULLS LAST',
+    },
+  ])('$title', ({ orderBy, expected }) => {
+    const commonQueryParser = new CommonQueryParser({
+      flatObjectMetadata,
+      flatObjectMetadataMaps,
+      flatFieldMetadataMaps,
+    });
+
+    const { orderByRawSQL } = commonQueryParser.getOrderByRawSQL({
+      orderBy: [...orderBy, DEFAULT_ID_ORDER_BY_TIEBREAKER],
+      objectNameSingular: 'opportunity',
+    });
+
+    expect(orderByRawSQL).toBe(expected);
   });
 });
