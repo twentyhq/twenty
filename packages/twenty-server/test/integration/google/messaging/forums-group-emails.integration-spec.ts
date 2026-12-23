@@ -12,6 +12,7 @@ import { updateMessageChannel } from 'test/integration/utils/query-messaging.uti
 import { runMessageChannelSync } from 'test/integration/utils/run-message-channel-sync.util';
 
 const HANDLE = 'gmail-forums-group-emails@apple.dev';
+const ALL_FOLDERS_HANDLE = 'gmail-forums-group-emails-all-folders@apple.dev';
 
 const googleGroupMessage = () =>
   gmailMessage({
@@ -126,6 +127,50 @@ describe('Gmail Forums mail and group emails (integration)', () => {
     await runMessageChannelSync(channel.channelId);
 
     expect(await findImportedMessageSubjects(mailboxSubjects)).toEqual([
+      getGmailMessageSubject(plainMessage),
+    ]);
+  }, 60000);
+});
+
+describe('Gmail Forums mail and group emails on all folders (integration)', () => {
+  const groupMessage = googleGroupMessage();
+  const plainMessage = gmailMessage();
+  const inbox = [groupMessage, plainMessage];
+  const subjects = inbox.map(getGmailMessageSubject);
+
+  setupGoogleMock({ handle: ALL_FOLDERS_HANDLE, inbox });
+
+  let channel: Awaited<ReturnType<typeof connectMessagingAccount>>;
+
+  beforeAll(async () => {
+    channel = await connectMessagingAccount({
+      provider: ConnectedAccountProvider.GOOGLE,
+      handle: ALL_FOLDERS_HANDLE,
+    });
+
+    await updateMessageChannel(channel.channelId, {
+      excludeGroupEmails: false,
+    });
+
+    await runMessageChannelSync(channel.channelId);
+  }, 60000);
+
+  afterAll(async () => {
+    await channel?.cleanup().catch(() => undefined);
+  });
+
+  it('deletes the imported Forums mail once group emails are excluded again', async () => {
+    expect(await findImportedMessageSubjects(subjects)).toEqual(
+      [...subjects].sort(),
+    );
+
+    await updateMessageChannel(channel.channelId, {
+      excludeGroupEmails: true,
+    });
+
+    await runMessageChannelSync(channel.channelId);
+
+    expect(await findImportedMessageSubjects(subjects)).toEqual([
       getGmailMessageSubject(plainMessage),
     ]);
   }, 60000);

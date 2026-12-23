@@ -4,7 +4,10 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { isDefined } from 'twenty-shared/utils';
 import { Repository } from 'typeorm';
 
-import { MessageChannelPendingGroupEmailsAction } from 'twenty-shared/types';
+import {
+  MessageChannelPendingGroupEmailsAction,
+  type MessageFolderImportPolicy,
+} from 'twenty-shared/types';
 import { type ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
 import { MessageFolderEntity } from 'src/engine/metadata-modules/message-folder/entities/message-folder.entity';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
@@ -71,6 +74,8 @@ export class MessagingProcessGroupEmailActionsService {
               await this.handleGroupEmailsDeletion({
                 workspaceId,
                 messageChannelId: messageChannel.id,
+                messageFolderImportPolicy:
+                  messageChannel.messageFolderImportPolicy,
                 connectedAccount: messageChannel.connectedAccount,
               });
               break;
@@ -108,14 +113,21 @@ export class MessagingProcessGroupEmailActionsService {
   private async handleGroupEmailsDeletion({
     workspaceId,
     messageChannelId,
+    messageFolderImportPolicy,
     connectedAccount,
   }: {
     workspaceId: string;
     messageChannelId: string;
+    messageFolderImportPolicy: MessageFolderImportPolicy;
     connectedAccount: Pick<ConnectedAccountEntity, 'id' | 'provider'>;
   }): Promise<void> {
     await this.messagingDeleteGroupEmailMessagesService.deleteGroupEmailMessages(
-      { workspaceId, messageChannelId, connectedAccount },
+      {
+        workspaceId,
+        messageChannelId,
+        messageFolderImportPolicy,
+        connectedAccount,
+      },
     );
 
     await this.resetCursors(workspaceId, messageChannelId);

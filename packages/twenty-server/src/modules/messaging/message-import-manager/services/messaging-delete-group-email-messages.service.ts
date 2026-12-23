@@ -3,7 +3,10 @@ import { Injectable, Logger } from '@nestjs/common';
 import { isNonEmptyString } from '@sniptt/guards';
 import chunk from 'lodash.chunk';
 import { In, MoreThan } from 'typeorm';
-import { MessageParticipantRole } from 'twenty-shared/types';
+import {
+  MessageFolderImportPolicy,
+  MessageParticipantRole,
+} from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
@@ -33,10 +36,12 @@ export class MessagingDeleteGroupEmailMessagesService {
   async deleteGroupEmailMessages({
     workspaceId,
     messageChannelId,
+    messageFolderImportPolicy,
     connectedAccount,
   }: {
     workspaceId: string;
     messageChannelId: string;
+    messageFolderImportPolicy: MessageFolderImportPolicy;
     connectedAccount: Pick<ConnectedAccountEntity, 'id' | 'provider'>;
   }): Promise<number> {
     this.logger.log(
@@ -44,9 +49,10 @@ export class MessagingDeleteGroupEmailMessagesService {
     );
 
     const providerGroupEmailMessageExternalIds = new Set(
-      await this.messagingGetMessageListService.getGroupEmailMessageExternalIds(
+      await this.getProviderGroupEmailMessageExternalIds({
+        messageFolderImportPolicy,
         connectedAccount,
-      ),
+      }),
     );
 
     const authContext = buildSystemAuthContext(workspaceId);
@@ -149,5 +155,22 @@ export class MessagingDeleteGroupEmailMessagesService {
       authContext,
       { lite: true },
     );
+  }
+
+  private async getProviderGroupEmailMessageExternalIds({
+    messageFolderImportPolicy,
+    connectedAccount,
+  }: {
+    messageFolderImportPolicy: MessageFolderImportPolicy;
+    connectedAccount: Pick<ConnectedAccountEntity, 'id' | 'provider'>;
+  }): Promise<string[]> {
+    switch (messageFolderImportPolicy) {
+      case MessageFolderImportPolicy.ALL_FOLDERS:
+        return [];
+      case MessageFolderImportPolicy.SELECTED_FOLDERS:
+        return this.messagingGetMessageListService.getGroupEmailMessageExternalIds(
+          connectedAccount,
+        );
+    }
   }
 }
