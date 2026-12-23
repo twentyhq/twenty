@@ -1549,7 +1549,7 @@ msgstr "Załącznik"
 #. js-lingui-id: 5uFdX1
 #: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-avatar-field-or-throw.util.ts
 msgid "An avatar holds only one of an icon, an emoji or an image."
-msgstr ""
+msgstr "Awatar zawiera tylko jedno z następujących: ikonę, emoji lub obraz."
 
 #. js-lingui-id: eW83iC
 #: src/modules/messaging/message-import-manager/drivers/microsoft/exceptions/microsoft-import-driver.exception.ts
@@ -2335,12 +2335,12 @@ msgstr "Kolor awatara musi być jednym z: {allowedColors}"
 #. js-lingui-id: u/us2L
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-avatar-flat-field-metadata.util.ts
 msgid "Avatar default value has an unsupported color"
-msgstr ""
+msgstr "Domyślna wartość awatara ma nieobsługiwany kolor"
 
 #. js-lingui-id: JWET1e
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-avatar-flat-field-metadata.util.ts
 msgid "Avatar default value holds only one of an icon or an emoji"
-msgstr ""
+msgstr "Domyślna wartość awatara zawiera tylko ikonę lub emoji"
 
 #. js-lingui-id: 76APLT
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-avatar.util.ts
@@ -7949,7 +7949,7 @@ msgstr "Nieprawidłowe żądanie klasyfikacji."
 #. js-lingui-id: yxYj8A
 #: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-avatar-color-sub-field-or-throw.util.ts
 msgid "Invalid color for avatar."
-msgstr ""
+msgstr "Nieprawidłowy kolor awatara."
 
 #. js-lingui-id: lyfeGa
 #: src/engine/metadata-modules/command-menu-item/command-menu-item.exception.ts
@@ -8645,7 +8645,7 @@ msgstr "Nieprawidłowa wartość adresu."
 #. js-lingui-id: rYRFrP
 #: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-avatar-field-or-throw.util.ts
 msgid "Invalid value for avatar."
-msgstr ""
+msgstr "Nieprawidłowa wartość awatara."
 
 #. js-lingui-id: D9hzmE
 #: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-currency-field-or-throw.util.ts
@@ -15691,7 +15691,7 @@ msgstr "Pole używane jako etykieta rekordu nie może być formułą"
 #. js-lingui-id: aqUD29
 #: src/engine/metadata-modules/flat-view-group/utils/from-update-view-group-input-to-flat-view-group-to-update-or-throw.util.ts
 msgid "The field value of a view group owned by an application cannot be changed"
-msgstr ""
+msgstr "Nie można zmienić wartości pola grupy widoku należącej do aplikacji"
 
 #. js-lingui-id: LdhPiK
 #: src/engine/metadata-modules/object-permission/field-permission/field-permission.service.ts
@@ -16200,7 +16200,7 @@ msgstr "Przesłany plik jest większy niż zadeklarowano."
 #. js-lingui-id: 5F19Ra
 #: src/engine/metadata-modules/flat-view-group/utils/from-update-view-group-input-to-flat-view-group-to-update-or-throw.util.ts
 msgid "The value of a group that comes from an application cannot be changed"
-msgstr ""
+msgstr "Nie można zmienić wartości grupy pochodzącej z aplikacji"
 
 #. js-lingui-id: 9bYo5E
 #: src/modules/connected-account-sync-webhooks/connected-account-sync-webhook.exception.ts
@@ -16741,7 +16741,7 @@ msgstr "Tego pola nie można modyfikować."
 #. js-lingui-id: +tqWzT
 #: src/engine/twenty-orm/field-operations/files-field-sync/utils/validate-file-mime-type-or-throw.util.ts
 msgid "This field does not accept this type of file."
-msgstr ""
+msgstr "To pole nie akceptuje tego typu pliku."
 
 #. js-lingui-id: Bp6UAi
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -18793,7 +18793,7 @@ msgstr "Hierarchia grup filtrów widoku przekracza maksymalną głębokość {VI
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
 msgid "View filter group logical operator is required"
-msgstr ""
+msgstr "Wymagany jest operator logiczny grupy filtrów widoku"
 
 #. js-lingui-id: LDRmbx
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-creation.util.ts
@@ -18842,7 +18842,7 @@ msgstr "Filtr widoku do zaktualizowania nie znaleziony"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-update.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-update.util.ts
 msgid "View filter value is required"
-msgstr ""
+msgstr "Wartość filtra widoku jest wymagana"
 
 #. js-lingui-id: bM1MKh
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-creation.util.ts
@@ -18892,7 +18892,7 @@ msgstr "Nie znaleziono nadrzędnego widoku grupy do zaktualizowania"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-group-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-group-validator.service.ts
 msgid "View group visibility and position are required"
-msgstr ""
+msgstr "Widoczność i pozycja grupy widoków są wymagane"
 
 #. js-lingui-id: M7KWZV
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-creation.util.ts

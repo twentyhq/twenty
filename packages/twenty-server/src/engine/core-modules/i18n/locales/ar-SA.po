@@ -1549,7 +1549,7 @@ msgstr "مرفق"
 #. js-lingui-id: 5uFdX1
 #: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-avatar-field-or-throw.util.ts
 msgid "An avatar holds only one of an icon, an emoji or an image."
-msgstr ""
+msgstr "يحتوي الأفاتار على واحد فقط من أيقونة أو رمز تعبيري أو صورة."
 
 #. js-lingui-id: eW83iC
 #: src/modules/messaging/message-import-manager/drivers/microsoft/exceptions/microsoft-import-driver.exception.ts
@@ -2335,12 +2335,12 @@ msgstr "يجب أن يكون لون الصورة الرمزية أحد القي�
 #. js-lingui-id: u/us2L
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-avatar-flat-field-metadata.util.ts
 msgid "Avatar default value has an unsupported color"
-msgstr ""
+msgstr "تحتوي القيمة الافتراضية للأفاتار على لون غير مدعوم"
 
 #. js-lingui-id: JWET1e
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-avatar-flat-field-metadata.util.ts
 msgid "Avatar default value holds only one of an icon or an emoji"
-msgstr ""
+msgstr "تحتوي القيمة الافتراضية للأفاتار على واحد فقط من أيقونة أو رمز تعبيري"
 
 #. js-lingui-id: 76APLT
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-avatar.util.ts
@@ -7949,7 +7949,7 @@ msgstr "طلب التصنيف غير صالح."
 #. js-lingui-id: yxYj8A
 #: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-avatar-color-sub-field-or-throw.util.ts
 msgid "Invalid color for avatar."
-msgstr ""
+msgstr "لون غير صالح للأفاتار."
 
 #. js-lingui-id: lyfeGa
 #: src/engine/metadata-modules/command-menu-item/command-menu-item.exception.ts
@@ -8645,7 +8645,7 @@ msgstr "قيمة غير صالحة للعنوان."
 #. js-lingui-id: rYRFrP
 #: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-avatar-field-or-throw.util.ts
 msgid "Invalid value for avatar."
-msgstr ""
+msgstr "قيمة غير صالحة للأفاتار."
 
 #. js-lingui-id: D9hzmE
 #: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-currency-field-or-throw.util.ts
@@ -15691,7 +15691,7 @@ msgstr "لا يمكن أن يكون الحقل المستخدم كتسمية ل�
 #. js-lingui-id: aqUD29
 #: src/engine/metadata-modules/flat-view-group/utils/from-update-view-group-input-to-flat-view-group-to-update-or-throw.util.ts
 msgid "The field value of a view group owned by an application cannot be changed"
-msgstr ""
+msgstr "لا يمكن تغيير قيمة حقل مجموعة عرض مملوكة لتطبيق"
 
 #. js-lingui-id: LdhPiK
 #: src/engine/metadata-modules/object-permission/field-permission/field-permission.service.ts
@@ -16200,7 +16200,7 @@ msgstr "الملف الذي تم تحميله أكبر من الحجم المع�
 #. js-lingui-id: 5F19Ra
 #: src/engine/metadata-modules/flat-view-group/utils/from-update-view-group-input-to-flat-view-group-to-update-or-throw.util.ts
 msgid "The value of a group that comes from an application cannot be changed"
-msgstr ""
+msgstr "لا يمكن تغيير قيمة مجموعة تأتي من تطبيق"
 
 #. js-lingui-id: 9bYo5E
 #: src/modules/connected-account-sync-webhooks/connected-account-sync-webhook.exception.ts
@@ -16741,7 +16741,7 @@ msgstr "لا يمكن تعديل هذا الحقل."
 #. js-lingui-id: +tqWzT
 #: src/engine/twenty-orm/field-operations/files-field-sync/utils/validate-file-mime-type-or-throw.util.ts
 msgid "This field does not accept this type of file."
-msgstr ""
+msgstr "لا يقبل هذا الحقل هذا النوع من الملفات."
 
 #. js-lingui-id: Bp6UAi
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -18793,7 +18793,7 @@ msgstr "يتجاوز التسلسل الهرمي لمجموعة فلتر الع�
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
 msgid "View filter group logical operator is required"
-msgstr ""
+msgstr "عامل التشغيل المنطقي لمجموعة عوامل تصفية العرض مطلوب"
 
 #. js-lingui-id: LDRmbx
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-creation.util.ts
@@ -18842,7 +18842,7 @@ msgstr "لم يتم العثور على مرشح العرض المراد تحد�
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-update.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-update.util.ts
 msgid "View filter value is required"
-msgstr ""
+msgstr "قيمة عامل تصفية العرض مطلوبة"
 
 #. js-lingui-id: bM1MKh
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-creation.util.ts
@@ -18892,7 +18892,7 @@ msgstr "لم يتم العثور على العرض الأب لمجموعة ال�
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-group-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-group-validator.service.ts
 msgid "View group visibility and position are required"
-msgstr ""
+msgstr "مطلوب إظهار مجموعة العرض وموضعها"
 
 #. js-lingui-id: M7KWZV
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-creation.util.ts

@@ -1549,7 +1549,7 @@ msgstr "Prilog"
 #. js-lingui-id: 5uFdX1
 #: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-avatar-field-or-throw.util.ts
 msgid "An avatar holds only one of an icon, an emoji or an image."
-msgstr ""
+msgstr "Avatar sadrži samo jednu od sledećih stavki: ikonu, emodži ili sliku."
 
 #. js-lingui-id: eW83iC
 #: src/modules/messaging/message-import-manager/drivers/microsoft/exceptions/microsoft-import-driver.exception.ts
@@ -2335,12 +2335,12 @@ msgstr "Boja avatara mora biti jedna od sledećih: {allowedColors}"
 #. js-lingui-id: u/us2L
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-avatar-flat-field-metadata.util.ts
 msgid "Avatar default value has an unsupported color"
-msgstr ""
+msgstr "Podrazumevana vrednost avatara ima nepodržanu boju"
 
 #. js-lingui-id: JWET1e
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-avatar-flat-field-metadata.util.ts
 msgid "Avatar default value holds only one of an icon or an emoji"
-msgstr ""
+msgstr "Podrazumevana vrednost avatara sadrži samo jednu od sledećih stavki: ikonu ili emodži"
 
 #. js-lingui-id: 76APLT
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-avatar.util.ts
@@ -7949,7 +7949,7 @@ msgstr "Nevažeći zahtev za klasifikaciju."
 #. js-lingui-id: yxYj8A
 #: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-avatar-color-sub-field-or-throw.util.ts
 msgid "Invalid color for avatar."
-msgstr ""
+msgstr "Nevažeća boja za avatar."
 
 #. js-lingui-id: lyfeGa
 #: src/engine/metadata-modules/command-menu-item/command-menu-item.exception.ts
@@ -8645,7 +8645,7 @@ msgstr "Nevažeća vrednost za adresu."
 #. js-lingui-id: rYRFrP
 #: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-avatar-field-or-throw.util.ts
 msgid "Invalid value for avatar."
-msgstr ""
+msgstr "Nevažeća vrednost za avatar."
 
 #. js-lingui-id: D9hzmE
 #: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-currency-field-or-throw.util.ts
@@ -15691,7 +15691,7 @@ msgstr "Polje koje se koristi kao oznaka zapisa ne može biti formula"
 #. js-lingui-id: aqUD29
 #: src/engine/metadata-modules/flat-view-group/utils/from-update-view-group-input-to-flat-view-group-to-update-or-throw.util.ts
 msgid "The field value of a view group owned by an application cannot be changed"
-msgstr ""
+msgstr "Vrednost polja grupe prikaza u vlasništvu aplikacije ne može se promeniti"
 
 #. js-lingui-id: LdhPiK
 #: src/engine/metadata-modules/object-permission/field-permission/field-permission.service.ts
@@ -16200,7 +16200,7 @@ msgstr "Otpremljena datoteka je veća od prijavljene."
 #. js-lingui-id: 5F19Ra
 #: src/engine/metadata-modules/flat-view-group/utils/from-update-view-group-input-to-flat-view-group-to-update-or-throw.util.ts
 msgid "The value of a group that comes from an application cannot be changed"
-msgstr ""
+msgstr "Vrednost grupe koja potiče iz aplikacije ne može se promeniti"
 
 #. js-lingui-id: 9bYo5E
 #: src/modules/connected-account-sync-webhooks/connected-account-sync-webhook.exception.ts
@@ -16741,7 +16741,7 @@ msgstr "Ovo polje nije moguće izmeniti."
 #. js-lingui-id: +tqWzT
 #: src/engine/twenty-orm/field-operations/files-field-sync/utils/validate-file-mime-type-or-throw.util.ts
 msgid "This field does not accept this type of file."
-msgstr ""
+msgstr "Ovo polje ne prihvata ovaj tip datoteke."
 
 #. js-lingui-id: Bp6UAi
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -18793,7 +18793,7 @@ msgstr "Hijerarhija grupa filtera prikaza premašuje maksimalnu dubinu od {VIEW_
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
 msgid "View filter group logical operator is required"
-msgstr ""
+msgstr "Logički operator grupe filtera prikaza je obavezan"
 
 #. js-lingui-id: LDRmbx
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-creation.util.ts
@@ -18842,7 +18842,7 @@ msgstr "Filter prikaza za ažuriranje nije pronađen"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-update.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-update.util.ts
 msgid "View filter value is required"
-msgstr ""
+msgstr "Vrednost filtera prikaza je obavezna"
 
 #. js-lingui-id: bM1MKh
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-creation.util.ts
@@ -18892,7 +18892,7 @@ msgstr "Grupa prikaza za ažuriranje roditeljskog prikaza nije pronađena"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-group-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-group-validator.service.ts
 msgid "View group visibility and position are required"
-msgstr ""
+msgstr "Vidljivost i pozicija grupe prikaza su obavezne"
 
 #. js-lingui-id: M7KWZV
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-creation.util.ts

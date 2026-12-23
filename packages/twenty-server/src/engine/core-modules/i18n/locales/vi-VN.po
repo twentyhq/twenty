@@ -1549,7 +1549,7 @@ msgstr "Một tập tin đính kèm"
 #. js-lingui-id: 5uFdX1
 #: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-avatar-field-or-throw.util.ts
 msgid "An avatar holds only one of an icon, an emoji or an image."
-msgstr ""
+msgstr "Hình đại diện chỉ chứa một trong các thành phần: biểu tượng, emoji hoặc hình ảnh."
 
 #. js-lingui-id: eW83iC
 #: src/modules/messaging/message-import-manager/drivers/microsoft/exceptions/microsoft-import-driver.exception.ts
@@ -2335,12 +2335,12 @@ msgstr "Màu hình đại diện phải là một trong các màu sau: {allowedC
 #. js-lingui-id: u/us2L
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-avatar-flat-field-metadata.util.ts
 msgid "Avatar default value has an unsupported color"
-msgstr ""
+msgstr "Giá trị mặc định của hình đại diện có màu không được hỗ trợ"
 
 #. js-lingui-id: JWET1e
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-avatar-flat-field-metadata.util.ts
 msgid "Avatar default value holds only one of an icon or an emoji"
-msgstr ""
+msgstr "Giá trị mặc định của hình đại diện chỉ chứa một trong hai thành phần: biểu tượng hoặc emoji"
 
 #. js-lingui-id: 76APLT
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-avatar.util.ts
@@ -7949,7 +7949,7 @@ msgstr "Yêu cầu phân loại không hợp lệ."
 #. js-lingui-id: yxYj8A
 #: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-avatar-color-sub-field-or-throw.util.ts
 msgid "Invalid color for avatar."
-msgstr ""
+msgstr "Màu không hợp lệ cho hình đại diện."
 
 #. js-lingui-id: lyfeGa
 #: src/engine/metadata-modules/command-menu-item/command-menu-item.exception.ts
@@ -8645,7 +8645,7 @@ msgstr "Giá trị không hợp lệ cho địa chỉ."
 #. js-lingui-id: rYRFrP
 #: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-avatar-field-or-throw.util.ts
 msgid "Invalid value for avatar."
-msgstr ""
+msgstr "Giá trị không hợp lệ cho hình đại diện."
 
 #. js-lingui-id: D9hzmE
 #: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-currency-field-or-throw.util.ts
@@ -15691,7 +15691,7 @@ msgstr "Trường được dùng làm nhãn bản ghi không thể là công th�
 #. js-lingui-id: aqUD29
 #: src/engine/metadata-modules/flat-view-group/utils/from-update-view-group-input-to-flat-view-group-to-update-or-throw.util.ts
 msgid "The field value of a view group owned by an application cannot be changed"
-msgstr ""
+msgstr "Không thể thay đổi giá trị trường của một nhóm chế độ xem thuộc sở hữu của ứng dụng"
 
 #. js-lingui-id: LdhPiK
 #: src/engine/metadata-modules/object-permission/field-permission/field-permission.service.ts
@@ -16200,7 +16200,7 @@ msgstr "Tệp đã tải lên lớn hơn kích thước đã khai báo."
 #. js-lingui-id: 5F19Ra
 #: src/engine/metadata-modules/flat-view-group/utils/from-update-view-group-input-to-flat-view-group-to-update-or-throw.util.ts
 msgid "The value of a group that comes from an application cannot be changed"
-msgstr ""
+msgstr "Không thể thay đổi giá trị của một nhóm đến từ ứng dụng"
 
 #. js-lingui-id: 9bYo5E
 #: src/modules/connected-account-sync-webhooks/connected-account-sync-webhook.exception.ts
@@ -16741,7 +16741,7 @@ msgstr "Không thể sửa đổi trường này."
 #. js-lingui-id: +tqWzT
 #: src/engine/twenty-orm/field-operations/files-field-sync/utils/validate-file-mime-type-or-throw.util.ts
 msgid "This field does not accept this type of file."
-msgstr ""
+msgstr "Trường này không chấp nhận loại tệp này."
 
 #. js-lingui-id: Bp6UAi
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -18793,7 +18793,7 @@ msgstr "Hệ phân cấp Nhóm Bộ Lọc Chế Độ Xem vượt quá độ sâ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
 msgid "View filter group logical operator is required"
-msgstr ""
+msgstr "Toán tử logic của nhóm bộ lọc chế độ xem là bắt buộc"
 
 #. js-lingui-id: LDRmbx
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-creation.util.ts
@@ -18842,7 +18842,7 @@ msgstr "Không tìm thấy bộ lọc để cập nhật"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-update.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-update.util.ts
 msgid "View filter value is required"
-msgstr ""
+msgstr "Giá trị bộ lọc chế độ xem là bắt buộc"
 
 #. js-lingui-id: bM1MKh
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-creation.util.ts
@@ -18892,7 +18892,7 @@ msgstr "Không tìm thấy nhóm chế độ xem cha để cập nhật"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-group-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-group-validator.service.ts
 msgid "View group visibility and position are required"
-msgstr ""
+msgstr "Chế độ hiển thị và vị trí của nhóm xem là bắt buộc"
 
 #. js-lingui-id: M7KWZV
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-creation.util.ts
