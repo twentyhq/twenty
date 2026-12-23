@@ -65,6 +65,15 @@ const LINKEDIN_MARKETPLACE_APP_DETAIL: FindMarketplaceAppDetailQuery['findMarket
         freeQuantity: null,
       },
     ],
+    planPriceInclusions: [
+      {
+        __typename: 'ApplicationPlanPriceInclusion',
+        priceUniversalIdentifier: '20202020-7c1d-4e2f-8a3b-000000000002',
+        isFullyIncluded: false,
+        includedPerWorkspaceMember: 1,
+        includedPerWorkspace: null,
+      },
+    ],
     objects: [],
     roles: [],
   };
@@ -127,9 +136,23 @@ export const SubscriptionAppShowsAsPaid: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    expect(
-      await canvas.findByText('Paid app', undefined, { timeout: 3000 }),
-    ).toBeVisible();
+    const paidAppLabel = await canvas.findByText('Paid app', undefined, {
+      timeout: 3000,
+    });
+
+    expect(paidAppLabel).toBeVisible();
+
+    await userEvent.hover(paidAppLabel);
+
+    const tooltip = await within(canvasElement.ownerDocument.body).findByText(
+      /\$7\.00 \/ month per account/,
+      undefined,
+      { timeout: 3000 },
+    );
+
+    expect(tooltip).toHaveTextContent(
+      'Your plan includes 1 account per member',
+    );
   },
 };
 

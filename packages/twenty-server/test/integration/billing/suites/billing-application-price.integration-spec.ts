@@ -27,6 +27,8 @@ import { type StripeSubscriptionScheduleService } from 'src/engine/core-modules/
 import { type StripeSubscriptionService } from 'src/engine/core-modules/billing/stripe/services/stripe-subscription.service';
 import { type SubscriptionWithSchedule } from 'src/engine/core-modules/billing/types/billing-subscription-with-schedule.type';
 import { SubscriptionUpdateType } from 'src/engine/core-modules/billing/types/billing-subscription-update.type';
+import { type ApplicationBillingPriceService } from 'src/engine/core-modules/application/application-billing-price/application-billing-price.service';
+import { toApplicationBillingPriceDto } from 'src/engine/core-modules/application/utils/to-application-billing-price-dto.util';
 import { type PlanApplicationPrice } from 'src/engine/core-modules/billing/types/plan-application-billing.type';
 import { buildApplicationStripeProductId } from 'src/engine/core-modules/billing/utils/build-application-stripe-product-id.util';
 import { UserEntity } from 'src/engine/core-modules/user/user.entity';
@@ -576,6 +578,30 @@ describe('Application price billing (integration)', () => {
 
     expect(updateSubscriptionSpy).not.toHaveBeenCalled();
     expect(findStripeItem(applicationMonthPriceId)).toBeUndefined();
+  }, 120000);
+
+  it('tells what the current plan includes for an application', async () => {
+    const findPlanPriceInclusions = () =>
+      getAppProviderByClassName<ApplicationBillingPriceService>(
+        'ApplicationBillingPriceService',
+      ).findPlanPriceInclusions({
+        workspaceId,
+        applicationUniversalIdentifier,
+        billingPrices: [toApplicationBillingPriceDto(PER_MEMBER_PRICE)],
+      });
+
+    expect(await findPlanPriceInclusions()).toEqual([]);
+
+    await includePriceInPlan({ includedPerWorkspace: 2 });
+
+    expect(await findPlanPriceInclusions()).toEqual([
+      {
+        priceUniversalIdentifier: PER_MEMBER_PRICE.universalIdentifier,
+        isFullyIncluded: false,
+        includedPerWorkspaceMember: null,
+        includedPerWorkspace: 2,
+      },
+    ]);
   }, 120000);
 
   it('stops billing a price once the plan includes it', async () => {

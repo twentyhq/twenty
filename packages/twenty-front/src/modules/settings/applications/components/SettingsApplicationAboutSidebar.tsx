@@ -306,6 +306,7 @@ export const SettingsApplicationAboutSidebar = ({
               <OverflowingTextWithTooltip
                 text={label}
                 tooltipContent={tooltip}
+                isTooltipMultiline
                 alwaysShowTooltip={isDefined(tooltip)}
               />
             </StyledRow>
