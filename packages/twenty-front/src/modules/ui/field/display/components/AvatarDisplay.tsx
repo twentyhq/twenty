@@ -8,13 +8,19 @@ import { useIcons } from 'twenty-ui/icon/provider';
 import { Avatar } from 'twenty-ui/primitives/data-display';
 import { useTheme } from 'twenty-ui/theme';
 
-import { AVATAR_DISPLAY_TILE_EMOJI_SIZES } from '@/ui/field/display/constants/AvatarDisplayTileEmojiSizes';
+import { AVATAR_DISPLAY_EMOJI_TO_ICON_SIZE_RATIO } from '@/ui/field/display/constants/AvatarDisplayEmojiToIconSizeRatio';
 import { ColoredIcon } from '@/ui/icon/components/ColoredIcon';
 import { getAbsoluteImageUrl } from '~/utils/image/getAbsoluteImageUrl';
 
-const StyledEmoji = styled.span<{ glyphSize: number }>`
-  font-size: ${({ glyphSize }) => glyphSize}px;
+const StyledEmoji = styled.span<{ boxSize: number; emojiSize: number }>`
+  align-items: center;
+  display: inline-flex;
+  flex-shrink: 0;
+  font-size: ${({ emojiSize }) => emojiSize}px;
+  height: ${({ boxSize }) => boxSize}px;
+  justify-content: center;
   line-height: 1;
+  width: ${({ boxSize }) => boxSize}px;
 `;
 
 type AvatarDisplayProps = {
@@ -78,8 +84,17 @@ export const AvatarDisplay = ({
     return null;
   }
 
+  const sizedEmoji = (
+    <StyledEmoji
+      boxSize={glyphSize}
+      emojiSize={glyphSize * AVATAR_DISPLAY_EMOJI_TO_ICON_SIZE_RATIO}
+    >
+      {emoji}
+    </StyledEmoji>
+  );
+
   if (!hasBackground) {
-    return <StyledEmoji glyphSize={glyphSize}>{emoji}</StyledEmoji>;
+    return sizedEmoji;
   }
 
   return (
@@ -87,11 +102,7 @@ export const AvatarDisplay = ({
       size={size}
       shape="circle"
       backgroundColor={backgroundColor}
-      icon={
-        <StyledEmoji glyphSize={AVATAR_DISPLAY_TILE_EMOJI_SIZES[size]}>
-          {emoji}
-        </StyledEmoji>
-      }
+      icon={sizedEmoji}
     />
   );
 };
