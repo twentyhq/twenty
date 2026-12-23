@@ -1,8 +1,8 @@
-import { normalizeEmoji } from 'twenty-shared/glyph';
+import { isIconName, normalizeEmoji } from 'twenty-shared/glyph';
 import { type AvatarMetadata } from 'twenty-shared/types';
 import { isDefined, isTagColor } from 'twenty-shared/utils';
 
-import { findIconNameByLooseName } from 'src/engine/metadata-modules/ai/ai-chat/utils/find-icon-name-by-loose-name.util';
+import { normalizeIconName } from 'src/engine/core-modules/tool-provider/utils/normalize-icon-name.util';
 
 export const buildGeneratedInboxThreadAvatar = ({
   glyph,
@@ -11,27 +11,30 @@ export const buildGeneratedInboxThreadAvatar = ({
   glyph: string;
   color: string;
 }): AvatarMetadata | null => {
-  const trimmedColor = color.trim().toLowerCase();
+  const tagColor = color.trim().toLowerCase();
 
-  if (!isTagColor(trimmedColor)) {
+  if (!isTagColor(tagColor)) {
     return null;
   }
 
-  const trimmedGlyph = glyph.trim();
-  const emoji = normalizeEmoji(trimmedGlyph);
-  const iconName = isDefined(emoji)
-    ? undefined
-    : findIconNameByLooseName(trimmedGlyph);
-
-  if (!isDefined(emoji) && !isDefined(iconName)) {
-    return null;
-  }
-
-  return {
-    iconName: iconName ?? null,
-    emoji: emoji ?? null,
+  const avatarWithoutGlyph = {
+    iconName: null,
+    emoji: null,
     files: null,
-    iconColor: trimmedColor,
-    backgroundColor: trimmedColor,
+    iconColor: tagColor,
+    backgroundColor: tagColor,
   };
+  const emoji = normalizeEmoji(glyph.trim());
+
+  if (isDefined(emoji)) {
+    return { ...avatarWithoutGlyph, emoji };
+  }
+
+  const iconName = normalizeIconName(glyph);
+
+  if (!isDefined(iconName) || !isIconName(iconName)) {
+    return null;
+  }
+
+  return { ...avatarWithoutGlyph, iconName };
 };
