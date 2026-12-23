@@ -11,10 +11,7 @@ import { type PrivatableEntity } from 'src/engine/permissions/metadata-permissio
 import { type PrivatableMetadataName } from 'src/engine/permissions/metadata-permissions/types/privatable-metadata-name.type';
 import { isPrivatableEntityVisibleToCaller } from 'src/engine/permissions/metadata-permissions/utils/is-privatable-entity-visible-to-caller.util';
 import { isPrivatableMetadataName } from 'src/engine/permissions/metadata-permissions/utils/is-privatable-metadata-name.util';
-import {
-  isMetadataUniversalIdentifierSharedWithCaller,
-  type MetadataShareCacheDataMaps,
-} from 'src/engine/permissions/metadata-share/utils/is-metadata-universal-identifier-shared-with-caller.util';
+import { type MetadataShareCacheDataMaps } from 'src/engine/permissions/metadata-share/utils/is-metadata-universal-identifier-shared-with-caller.util';
 
 type UniversalFlatEntity = {
   universalIdentifier: string;
@@ -111,20 +108,14 @@ export const isUniversalFlatEntityVisibleToCaller = ({
         getMetadataFlatEntityMapsKey(reference.metadataName)
       ]?.byUniversalIdentifier[reference.universalIdentifier];
 
-    if (
+    return (
       !isDefined(privatableEntity) ||
-      isPrivatableEntityVisibleToCaller({ privatableEntity, authContext })
-    ) {
-      return true;
-    }
-
-    const isSharedWithCaller = isMetadataUniversalIdentifierSharedWithCaller({
-      metadataName: reference.metadataName,
-      metadataUniversalIdentifier: reference.universalIdentifier,
-      authContext,
-      metadataShareCacheDataMaps,
-    });
-
-    return isSharedWithCaller;
+      isPrivatableEntityVisibleToCaller({
+        metadataName: reference.metadataName,
+        privatableEntity,
+        authContext,
+        metadataShareCacheDataMaps,
+      })
+    );
   });
 };
