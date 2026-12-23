@@ -3,6 +3,8 @@
 import { styled } from '@linaria/react';
 import type { ChangeEventHandler } from 'react';
 
+import { color, SHADOW } from '@/tokens';
+
 const Toggle = styled.label`
   display: block;
   flex-shrink: 0;
@@ -15,18 +17,17 @@ const ToggleInput = styled.input`
   cursor: pointer;
   height: 100%;
   inset: 0;
-  margin: 0;
   opacity: 0;
   position: absolute;
   width: 100%;
 
   &:focus-visible + span {
-    outline: 2px solid #4a38f5;
+    outline: 2px solid ${color('blue')};
     outline-offset: 2px;
   }
 
   &:checked + span {
-    background: #4a38f5;
+    background: ${color('blue')};
   }
 
   &:checked + span::after {
@@ -35,7 +36,7 @@ const ToggleInput = styled.input`
 `;
 
 const ToggleTrack = styled.span`
-  background: var(--switch-track, rgba(255, 255, 255, 0.14));
+  background: var(--switch-track);
   border-radius: 999px;
   pointer-events: none;
   inset: 0;
@@ -43,9 +44,9 @@ const ToggleTrack = styled.span`
   transition: background 0.2s ease;
 
   &::after {
-    background: #fff;
+    background: ${color('white')};
     border-radius: 50%;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+    box-shadow: ${SHADOW.switchThumb};
     content: '';
     height: 12px;
     left: 2px;
