@@ -70,26 +70,24 @@ export const addTestChatObjectMetadataItems = (
       assertIsDefinedOrThrow(labelField);
 
       const avatarFieldId = v4();
-      const avatarFields = hasAvatarField
-        ? [
-            {
-              ...labelField,
-              id: avatarFieldId,
-              universalIdentifier: avatarFieldId,
-              name: 'avatar',
-              label: 'Avatar',
-              type: FieldMetadataType.AVATAR,
-            },
-          ]
-        : [];
-      const fields = [...templateFields, ...avatarFields];
+      const avatarField = {
+        ...labelField,
+        id: avatarFieldId,
+        universalIdentifier: avatarFieldId,
+        name: 'avatar',
+        label: 'Avatar',
+        type: FieldMetadataType.AVATAR,
+      };
+      const fields = hasAvatarField
+        ? [...templateFields, avatarField]
+        : templateFields;
 
       return {
         ...objectMetadataTemplate,
         ...objectDefinition,
         universalIdentifier: objectDefinition.id,
         labelIdentifierFieldMetadataId: labelField.id,
-        imageIdentifierFieldMetadataId: hasAvatarField ? avatarFieldId : null,
+        imageIdentifierFieldMetadataId: hasAvatarField ? avatarField.id : null,
         isSystem: true,
         isSearchable: false,
         fields,
