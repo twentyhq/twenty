@@ -1546,6 +1546,11 @@ msgctxt "objectMetadata.description"
 msgid "An attachment"
 msgstr "یک پیوست"
 
+#. js-lingui-id: 5uFdX1
+#: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-avatar-field-or-throw.util.ts
+msgid "An avatar holds only one of an icon, an emoji or an image."
+msgstr "یک آواتار فقط شامل یکی از یک نماد، یک شکلک یا یک تصویر است."
+
 #. js-lingui-id: eW83iC
 #: src/modules/messaging/message-import-manager/drivers/microsoft/exceptions/microsoft-import-driver.exception.ts
 msgid "An error occurred during messages import"
@@ -2326,6 +2331,16 @@ msgstr "آواتار"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-avatar.util.ts
 msgid "Avatar color must be one of: {allowedColors}"
 msgstr "رنگ آواتار باید یکی از این موارد باشد: {allowedColors}"
+
+#. js-lingui-id: u/us2L
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-avatar-flat-field-metadata.util.ts
+msgid "Avatar default value has an unsupported color"
+msgstr "مقدار پیش‌فرض آواتار دارای رنگ پشتیبانی‌نشده است"
+
+#. js-lingui-id: JWET1e
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-avatar-flat-field-metadata.util.ts
+msgid "Avatar default value holds only one of an icon or an emoji"
+msgstr "مقدار پیش‌فرض آواتار فقط شامل یکی از یک نماد یا یک شکلک است"
 
 #. js-lingui-id: 76APLT
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-avatar.util.ts
@@ -7931,6 +7946,11 @@ msgstr "دسته‌بندی‌های نامعتبر در تنظیمات فیلد
 msgid "Invalid classification request."
 msgstr "درخواست طبقه‌بندی نامعتبر است."
 
+#. js-lingui-id: yxYj8A
+#: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-avatar-color-sub-field-or-throw.util.ts
+msgid "Invalid color for avatar."
+msgstr "رنگ نامعتبر برای آواتار."
+
 #. js-lingui-id: lyfeGa
 #: src/engine/metadata-modules/command-menu-item/command-menu-item.exception.ts
 msgid "Invalid command menu item input."
@@ -8621,6 +8641,11 @@ msgstr "مقدار actor نامعتبر است."
 #: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-address-field-or-throw.util.ts
 msgid "Invalid value for address."
 msgstr "مقدار address نامعتبر است."
+
+#. js-lingui-id: rYRFrP
+#: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-avatar-field-or-throw.util.ts
+msgid "Invalid value for avatar."
+msgstr "مقدار نامعتبر برای آواتار."
 
 #. js-lingui-id: D9hzmE
 #: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-currency-field-or-throw.util.ts
@@ -15663,6 +15688,11 @@ msgstr "فیلد باید متعلق به شیء مرتبط باشد"
 msgid "The field used as record label cannot be a formula"
 msgstr "فیلدی که به‌عنوان برچسب رکورد استفاده می‌شود نمی‌تواند یک فرمول باشد"
 
+#. js-lingui-id: aqUD29
+#: src/engine/metadata-modules/flat-view-group/utils/from-update-view-group-input-to-flat-view-group-to-update-or-throw.util.ts
+msgid "The field value of a view group owned by an application cannot be changed"
+msgstr "مقدار فیلد یک گروه نما که متعلق به یک برنامه است قابل تغییر نیست"
+
 #. js-lingui-id: LdhPiK
 #: src/engine/metadata-modules/object-permission/field-permission/field-permission.service.ts
 msgid "The field you are trying to set permissions for could not be found. It may have been deleted."
@@ -16166,6 +16196,11 @@ msgstr "اندازه فایل بارگذاری‌شده با اندازه اعل
 #: src/engine/core-modules/file/file-upload/services/file-upload.service.ts
 msgid "The uploaded file is larger than declared."
 msgstr "فایل بارگذاری‌شده از اندازه اعلام‌شده بزرگ‌تر است."
+
+#. js-lingui-id: 5F19Ra
+#: src/engine/metadata-modules/flat-view-group/utils/from-update-view-group-input-to-flat-view-group-to-update-or-throw.util.ts
+msgid "The value of a group that comes from an application cannot be changed"
+msgstr "مقدار گروهی که از یک برنامه می‌آید قابل تغییر نیست"
 
 #. js-lingui-id: 9bYo5E
 #: src/modules/connected-account-sync-webhooks/connected-account-sync-webhook.exception.ts
@@ -16702,6 +16737,11 @@ msgstr "این فیلد با این فیلد عضو فضای کاری قابل �
 #: src/engine/metadata-modules/field-metadata/field-metadata.exception.ts
 msgid "This field cannot be modified."
 msgstr "این فیلد قابل تغییر نیست."
+
+#. js-lingui-id: +tqWzT
+#: src/engine/twenty-orm/field-operations/files-field-sync/utils/validate-file-mime-type-or-throw.util.ts
+msgid "This field does not accept this type of file."
+msgstr "این فیلد این نوع فایل را نمی‌پذیرد."
 
 #. js-lingui-id: Bp6UAi
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -18749,6 +18789,12 @@ msgstr "گروه فیلتر نما نمی‌تواند در حالی که در �
 msgid "View filter group hierarchy exceeds maximum depth of {VIEW_FILTER_GROUP_MAX_DEPTH}"
 msgstr "عمق سلسله‌مراتب گروه فیلتر نما از حداکثر عمق {VIEW_FILTER_GROUP_MAX_DEPTH} فراتر می‌رود"
 
+#. js-lingui-id: h6fyaS
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
+msgid "View filter group logical operator is required"
+msgstr "عملگر منطقی گروه فیلتر نما الزامی است"
+
 #. js-lingui-id: LDRmbx
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-creation.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-creation.util.ts
@@ -18791,6 +18837,12 @@ msgstr "فیلتر نمایی که باید حذف شود یافت نشد"
 #: src/engine/metadata-modules/flat-view-filter/utils/from-update-view-filter-input-to-flat-view-filter-to-update-or-throw.util.ts
 msgid "View filter to update not found"
 msgstr "فیلتر نمایی که باید به‌روزرسانی شود یافت نشد"
+
+#. js-lingui-id: vcqddI
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-update.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-update.util.ts
+msgid "View filter value is required"
+msgstr "مقدار فیلتر نما الزامی است"
 
 #. js-lingui-id: bM1MKh
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-creation.util.ts
@@ -18835,6 +18887,12 @@ msgstr "گروه نمایی که باید به‌روزرسانی شود یاف�
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-group-validator.service.ts
 msgid "View group to update parent view not found"
 msgstr "نمای والد گروه نمایی که باید به‌روزرسانی شود یافت نشد"
+
+#. js-lingui-id: BsnrYT
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-group-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-group-validator.service.ts
+msgid "View group visibility and position are required"
+msgstr "نمای گروه و موقعیت الزامی هستند"
 
 #. js-lingui-id: M7KWZV
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-creation.util.ts

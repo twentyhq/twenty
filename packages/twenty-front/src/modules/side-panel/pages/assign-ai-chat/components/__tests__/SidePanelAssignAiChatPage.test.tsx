@@ -54,9 +54,9 @@ const Wrapper = ({ children }: { children: ReactNode }) => (
 );
 
 const setThreads = (threads: { id: string; assigneeId: string | null }[]) => {
-  setInboxThreadList(
-    jotaiStore,
-    threads.map(
+  setInboxThreadList({
+    store: jotaiStore,
+    threads: threads.map(
       ({ id, assigneeId }) =>
         ({
           __typename: 'InboxThread',
@@ -65,7 +65,7 @@ const setThreads = (threads: { id: string; assigneeId: string | null }[]) => {
           assigneeId,
         }) as never,
     ),
-  );
+  });
   jotaiStore.set(
     assignAiChatThreadIdsComponentState.atomFamily({ instanceId: PAGE_ID }),
     threads.map(({ id }) => id),

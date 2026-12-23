@@ -1,5 +1,5 @@
 import { styled } from '@linaria/react';
-import { type ReactNode, useId } from 'react';
+import { useId } from 'react';
 
 import { AiChatNewThreadPageHeader } from '@/ai-chat/instance/components/AiChatNewThreadPageHeader';
 import { AiChatSurfaceView } from '@/ai-chat/instance/components/AiChatSurfaceView';
@@ -20,14 +20,10 @@ const StyledChatContainer = styled.div`
 `;
 
 type AiChatNewThreadPageContentProps = {
-  headerIcon?: ReactNode;
-  headerActions?: ReactNode;
   showInformationBanner?: boolean;
 };
 
 export const AiChatNewThreadPageContent = ({
-  headerIcon,
-  headerActions,
   showInformationBanner = true,
 }: AiChatNewThreadPageContentProps) => {
   const instanceId = useId();
@@ -36,12 +32,7 @@ export const AiChatNewThreadPageContent = ({
 
   return (
     <PageCardLayout
-      header={
-        <AiChatNewThreadPageHeader
-          icon={headerIcon}
-          actionButton={headerActions}
-        />
-      }
+      header={<AiChatNewThreadPageHeader />}
       showInformationBanner={showInformationBanner}
     >
       <StyledChatContainer>

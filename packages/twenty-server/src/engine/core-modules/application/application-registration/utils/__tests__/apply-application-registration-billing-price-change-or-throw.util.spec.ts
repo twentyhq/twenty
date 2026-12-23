@@ -1,0 +1,158 @@
+import { type ApplicationBillingPrice } from 'twenty-shared/application';
+import { isValidUuid } from 'twenty-shared/utils';
+
+import { ApplicationRegistrationExceptionCode } from 'src/engine/core-modules/application/application-registration/application-registration.exception';
+import { MAX_APPLICATION_REGISTRATION_BILLING_PRICES } from 'src/engine/core-modules/application/application-registration/constants/max-application-registration-billing-prices.constant';
+import { applyApplicationRegistrationBillingPriceChangeOrThrow } from 'src/engine/core-modules/application/application-registration/utils/apply-application-registration-billing-price-change-or-throw.util';
+
+const PLATFORM_FEE: ApplicationBillingPrice = {
+  universalIdentifier: '20202020-6b0e-4b1e-9d3a-000000003081',
+  label: 'Platform fee',
+  description: 'Billed once per workspace',
+  type: 'RECURRING',
+  billingPeriod: 'MONTHLY',
+  amountCents: 1000,
+  currency: 'USD',
+};
+
+const PER_ACCOUNT: ApplicationBillingPrice = {
+  universalIdentifier: '20202020-6b0e-4b1e-9d3a-000000003082',
+  label: 'Per connected account',
+  type: 'RECURRING',
+  billingPeriod: 'MONTHLY',
+  amountCents: 700,
+  per: 'CONNECTED_ACCOUNT',
+};
+
+describe('applyApplicationRegistrationBillingPriceChangeOrThrow', () => {
+  it('should append a created price with an assigned identifier and the recurring monthly terms', () => {
+    const billingPrices = applyApplicationRegistrationBillingPriceChangeOrThrow(
+      {
+        existingBillingPrices: [PLATFORM_FEE],
+        change: {
+          type: 'create',
+          billingPrice: {
+            label: '  Per member ',
+            amountCents: 500,
+            per: 'WORKSPACE_MEMBER',
+          },
+        },
+      },
+    );
+
+    expect(billingPrices[0]).toEqual(PLATFORM_FEE);
+    expect(isValidUuid(billingPrices[1].universalIdentifier)).toBe(true);
+    expect(billingPrices[1]).toEqual({
+      universalIdentifier: billingPrices[1].universalIdentifier,
+      label: 'Per member',
+      type: 'RECURRING',
+      billingPeriod: 'MONTHLY',
+      amountCents: 500,
+      per: 'WORKSPACE_MEMBER',
+    });
+  });
+
+  it('should update one price in place, keeping its identifier and untouched fields', () => {
+    expect(
+      applyApplicationRegistrationBillingPriceChangeOrThrow({
+        existingBillingPrices: [PLATFORM_FEE, PER_ACCOUNT],
+        change: {
+          type: 'update',
+          universalIdentifier: PLATFORM_FEE.universalIdentifier,
+          billingPrice: { label: 'Workspace fee', amountCents: 1500 },
+        },
+      }),
+    ).toEqual([
+      { ...PLATFORM_FEE, label: 'Workspace fee', amountCents: 1500 },
+      PER_ACCOUNT,
+    ]);
+  });
+
+  it('should turn an updated price into a flat price when its unit is left out', () => {
+    const [billingPrice] =
+      applyApplicationRegistrationBillingPriceChangeOrThrow({
+        existingBillingPrices: [PER_ACCOUNT],
+        change: {
+          type: 'update',
+          universalIdentifier: PER_ACCOUNT.universalIdentifier,
+          billingPrice: { label: PER_ACCOUNT.label, amountCents: 700 },
+        },
+      });
+
+    expect(billingPrice).not.toHaveProperty('per');
+  });
+
+  it('should delete only the targeted price', () => {
+    expect(
+      applyApplicationRegistrationBillingPriceChangeOrThrow({
+        existingBillingPrices: [PLATFORM_FEE, PER_ACCOUNT],
+        change: {
+          type: 'delete',
+          universalIdentifier: PLATFORM_FEE.universalIdentifier,
+        },
+      }),
+    ).toEqual([PER_ACCOUNT]);
+  });
+
+  it.each(['update', 'delete'] as const)(
+    'should reject a %s of a price the registration does not have',
+    (type) => {
+      expect(() =>
+        applyApplicationRegistrationBillingPriceChangeOrThrow({
+          existingBillingPrices: [PLATFORM_FEE],
+          change: {
+            type,
+            universalIdentifier: PER_ACCOUNT.universalIdentifier,
+            billingPrice: { label: 'Forged', amountCents: 100 },
+          },
+        }),
+      ).toThrow(
+        expect.objectContaining({
+          code: ApplicationRegistrationExceptionCode.INVALID_INPUT,
+        }),
+      );
+    },
+  );
+
+  it('should reject a created price beyond the maximum number of prices', () => {
+    expect(() =>
+      applyApplicationRegistrationBillingPriceChangeOrThrow({
+        existingBillingPrices: Array.from(
+          { length: MAX_APPLICATION_REGISTRATION_BILLING_PRICES },
+          (_, index) => ({
+            ...PLATFORM_FEE,
+            universalIdentifier: `20202020-6b0e-4b1e-9d3a-0000000032${String(index).padStart(2, '0')}`,
+          }),
+        ),
+        change: {
+          type: 'create',
+          billingPrice: { label: 'One too many', amountCents: 100 },
+        },
+      }),
+    ).toThrow(
+      expect.objectContaining({
+        code: ApplicationRegistrationExceptionCode.INVALID_INPUT,
+      }),
+    );
+  });
+
+  it('should let a registration holding more than the maximum delete a price', () => {
+    const existingBillingPrices = Array.from(
+      { length: MAX_APPLICATION_REGISTRATION_BILLING_PRICES + 2 },
+      (_, index) => ({
+        ...PLATFORM_FEE,
+        universalIdentifier: `20202020-6b0e-4b1e-9d3a-0000000033${String(index).padStart(2, '0')}`,
+      }),
+    );
+
+    expect(
+      applyApplicationRegistrationBillingPriceChangeOrThrow({
+        existingBillingPrices,
+        change: {
+          type: 'delete',
+          universalIdentifier: existingBillingPrices[0].universalIdentifier,
+        },
+      }),
+    ).toEqual(existingBillingPrices.slice(1));
+  });
+});

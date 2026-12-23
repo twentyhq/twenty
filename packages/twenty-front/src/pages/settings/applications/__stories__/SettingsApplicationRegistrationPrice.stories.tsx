@@ -8,9 +8,13 @@ import {
   ApplicationBillingPriceType,
   ApplicationBillingPriceUnit,
   ApplicationRegistrationSourceType,
+  type CreateApplicationRegistrationBillingPriceMutation,
+  type CreateApplicationRegistrationBillingPriceMutationVariables,
+  type DeleteApplicationRegistrationBillingPriceMutation,
+  type DeleteApplicationRegistrationBillingPriceMutationVariables,
   type FindOneApplicationRegistrationQuery,
-  type UpdateApplicationRegistrationBillingMutation,
-  type UpdateApplicationRegistrationBillingMutationVariables,
+  type UpdateApplicationRegistrationBillingPriceMutation,
+  type UpdateApplicationRegistrationBillingPriceMutationVariables,
 } from '~/generated-metadata/graphql';
 import { SettingsApplicationRegistrationPrice } from '~/pages/settings/applications/SettingsApplicationRegistrationPrice';
 import {
@@ -102,25 +106,73 @@ const handlers = [
     ),
   ),
   graphql.mutation<
-    UpdateApplicationRegistrationBillingMutation,
-    UpdateApplicationRegistrationBillingMutationVariables
-  >('UpdateApplicationRegistrationBilling', async ({ variables }) => {
-    saveRequest(variables.input.billingPrices);
+    CreateApplicationRegistrationBillingPriceMutation,
+    CreateApplicationRegistrationBillingPriceMutationVariables
+  >('CreateApplicationRegistrationBillingPrice', async ({ variables }) => {
+    const { label, amountCents, per } = variables.input;
+
+    saveRequest('create', variables.input);
     await delay(saveResponseDelay);
 
     return HttpResponse.json<
-      GraphQLResponseBody<UpdateApplicationRegistrationBillingMutation>
+      GraphQLResponseBody<CreateApplicationRegistrationBillingPriceMutation>
     >({
       data: {
-        updateApplicationRegistrationBilling: buildRegistration(
-          (variables.input.billingPrices ?? []).map(
-            ({ universalIdentifier, label, amountCents, per }) =>
-              buildBillingPrice({
-                universalIdentifier: universalIdentifier ?? NEW_PRICE_ID,
-                label,
-                amountCents,
-                per: per ?? null,
-              }),
+        createApplicationRegistrationBillingPrice: buildRegistration([
+          ...BILLING_PRICES,
+          buildBillingPrice({
+            universalIdentifier: NEW_PRICE_ID,
+            label,
+            amountCents,
+            per: per ?? null,
+          }),
+        ]),
+      },
+    });
+  }),
+  graphql.mutation<
+    UpdateApplicationRegistrationBillingPriceMutation,
+    UpdateApplicationRegistrationBillingPriceMutationVariables
+  >('UpdateApplicationRegistrationBillingPrice', async ({ variables }) => {
+    const { universalIdentifier, label, amountCents, per } = variables.input;
+
+    saveRequest('update', variables.input);
+    await delay(saveResponseDelay);
+
+    return HttpResponse.json<
+      GraphQLResponseBody<UpdateApplicationRegistrationBillingPriceMutation>
+    >({
+      data: {
+        updateApplicationRegistrationBillingPrice: buildRegistration(
+          BILLING_PRICES.map((billingPrice) =>
+            billingPrice.universalIdentifier === universalIdentifier
+              ? buildBillingPrice({
+                  universalIdentifier,
+                  label,
+                  amountCents,
+                  per: per ?? null,
+                })
+              : billingPrice,
+          ),
+        ),
+      },
+    });
+  }),
+  graphql.mutation<
+    DeleteApplicationRegistrationBillingPriceMutation,
+    DeleteApplicationRegistrationBillingPriceMutationVariables
+  >('DeleteApplicationRegistrationBillingPrice', async ({ variables }) => {
+    saveRequest('delete', variables.input);
+    await delay(saveResponseDelay);
+
+    return HttpResponse.json<
+      GraphQLResponseBody<DeleteApplicationRegistrationBillingPriceMutation>
+    >({
+      data: {
+        deleteApplicationRegistrationBillingPrice: buildRegistration(
+          BILLING_PRICES.filter(
+            ({ universalIdentifier }) =>
+              universalIdentifier !== variables.input.universalIdentifier,
           ),
         ),
       },
@@ -172,19 +224,13 @@ export const EditsPrice: Story = {
     await userEvent.click(saveButton);
 
     await waitFor(() =>
-      expect(saveRequest).toHaveBeenCalledWith([
-        {
-          universalIdentifier: PLATFORM_PRICE_ID,
-          label: 'Platform',
-          amountCents: 4900,
-        },
-        {
-          universalIdentifier: MEMBER_PRICE_ID,
-          label: 'Per member',
-          amountCents: 950,
-          per: ApplicationBillingPriceUnit.WORKSPACE_MEMBER,
-        },
-      ]),
+      expect(saveRequest).toHaveBeenCalledWith('update', {
+        applicationRegistrationId: APPLICATION_REGISTRATION_ID,
+        universalIdentifier: MEMBER_PRICE_ID,
+        label: 'Per member',
+        amountCents: 950,
+        per: ApplicationBillingPriceUnit.WORKSPACE_MEMBER,
+      }),
     );
   },
 };
@@ -228,20 +274,11 @@ export const CreatesPrice: Story = {
     await userEvent.click(saveButton);
 
     await waitFor(() =>
-      expect(saveRequest).toHaveBeenCalledWith([
-        {
-          universalIdentifier: PLATFORM_PRICE_ID,
-          label: 'Platform',
-          amountCents: 4900,
-        },
-        {
-          universalIdentifier: MEMBER_PRICE_ID,
-          label: 'Per member',
-          amountCents: 700,
-          per: ApplicationBillingPriceUnit.WORKSPACE_MEMBER,
-        },
-        { label: 'Per connected account', amountCents: 1200 },
-      ]),
+      expect(saveRequest).toHaveBeenCalledWith('create', {
+        applicationRegistrationId: APPLICATION_REGISTRATION_ID,
+        label: 'Per connected account',
+        amountCents: 1200,
+      }),
     );
   },
 };
@@ -261,13 +298,10 @@ export const DeletesPrice: Story = {
     await userEvent.click(dialog.getByRole('button', { name: 'Delete' }));
 
     await waitFor(() =>
-      expect(saveRequest).toHaveBeenCalledWith([
-        {
-          universalIdentifier: PLATFORM_PRICE_ID,
-          label: 'Platform',
-          amountCents: 4900,
-        },
-      ]),
+      expect(saveRequest).toHaveBeenCalledWith('delete', {
+        applicationRegistrationId: APPLICATION_REGISTRATION_ID,
+        universalIdentifier: MEMBER_PRICE_ID,
+      }),
     );
   },
 };
