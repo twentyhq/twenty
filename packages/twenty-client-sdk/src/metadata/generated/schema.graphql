@@ -2841,6 +2841,7 @@ enum FieldMetadataType {
   ACTOR
   ADDRESS
   ARRAY
+  AVATAR
   BOOLEAN
   CURRENCY
   DATE
@@ -7130,6 +7131,7 @@ type ViewFilter {
   createdAt: DateTime!
   fieldMetadataId: UUID!
   id: UUID!
+  isActive: Boolean!
   operand: ViewFilterOperand!
   positionInViewFilterGroup: Float
   relationTargetFieldMetadataId: UUID
@@ -7144,6 +7146,7 @@ type ViewFilter {
 type ViewFilterGroup {
   createdAt: DateTime!
   id: UUID!
+  isActive: Boolean!
   logicalOperator: ViewFilterGroupLogicalOperator!
   parentViewFilterGroupId: UUID
   positionInViewFilterGroup: Float
@@ -7182,6 +7185,7 @@ type ViewGroup {
   createdAt: DateTime!
   fieldValue: String!
   id: UUID!
+  isActive: Boolean!
   isVisible: Boolean!
   position: Float!
   updatedAt: DateTime!
@@ -7213,6 +7217,7 @@ type ViewSort {
   direction: ViewSortDirection!
   fieldMetadataId: UUID!
   id: UUID!
+  isActive: Boolean!
   relationTargetFieldMetadataId: UUID
   subFieldName: String
   updatedAt: DateTime!

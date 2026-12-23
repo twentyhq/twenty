@@ -11,7 +11,9 @@ export const stripEmptyValues = (value: unknown): unknown => {
 
   if (Array.isArray(value)) {
     const cleaned = value
-      .map(stripEmptyValues)
+      .map((item) =>
+        item === null || item === '' ? item : stripEmptyValues(item),
+      )
       .filter((item) => item !== undefined);
 
     return cleaned.length > 0 ? cleaned : undefined;

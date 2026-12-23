@@ -1887,7 +1887,7 @@ export interface FieldEdge {
 
 
 /** Type of the field */
-export type FieldMetadataType = 'ACTOR' | 'ADDRESS' | 'ARRAY' | 'BOOLEAN' | 'CURRENCY' | 'DATE' | 'DATE_TIME' | 'EMAILS' | 'FILES' | 'FULL_NAME' | 'LINKS' | 'MORPH_RELATION' | 'MULTI_SELECT' | 'NUMBER' | 'NUMERIC' | 'PHONES' | 'POSITION' | 'RATING' | 'RAW_JSON' | 'RELATION' | 'RICH_TEXT' | 'SELECT' | 'TEXT' | 'TS_VECTOR' | 'UUID'
+export type FieldMetadataType = 'ACTOR' | 'ADDRESS' | 'ARRAY' | 'AVATAR' | 'BOOLEAN' | 'CURRENCY' | 'DATE' | 'DATE_TIME' | 'EMAILS' | 'FILES' | 'FULL_NAME' | 'LINKS' | 'MORPH_RELATION' | 'MULTI_SELECT' | 'NUMBER' | 'NUMERIC' | 'PHONES' | 'POSITION' | 'RATING' | 'RAW_JSON' | 'RELATION' | 'RICH_TEXT' | 'SELECT' | 'TEXT' | 'TS_VECTOR' | 'UUID'
 
 export interface FieldPermission {
     canReadFieldValue?: Scalars['Boolean']
@@ -4712,6 +4712,7 @@ export interface ViewFilter {
     createdAt: Scalars['DateTime']
     fieldMetadataId: Scalars['UUID']
     id: Scalars['UUID']
+    isActive: Scalars['Boolean']
     operand: ViewFilterOperand
     positionInViewFilterGroup?: Scalars['Float']
     relationTargetFieldMetadataId?: Scalars['UUID']
@@ -4727,6 +4728,7 @@ export interface ViewFilter {
 export interface ViewFilterGroup {
     createdAt: Scalars['DateTime']
     id: Scalars['UUID']
+    isActive: Scalars['Boolean']
     logicalOperator: ViewFilterGroupLogicalOperator
     parentViewFilterGroupId?: Scalars['UUID']
     positionInViewFilterGroup?: Scalars['Float']
@@ -4744,6 +4746,7 @@ export interface ViewGroup {
     createdAt: Scalars['DateTime']
     fieldValue: Scalars['String']
     id: Scalars['UUID']
+    isActive: Scalars['Boolean']
     isVisible: Scalars['Boolean']
     position: Scalars['Float']
     updatedAt: Scalars['DateTime']
@@ -4763,6 +4766,7 @@ export interface ViewSort {
     direction: ViewSortDirection
     fieldMetadataId: Scalars['UUID']
     id: Scalars['UUID']
+    isActive: Scalars['Boolean']
     relationTargetFieldMetadataId?: Scalars['UUID']
     subFieldName?: Scalars['String']
     updatedAt: Scalars['DateTime']
@@ -10489,6 +10493,7 @@ export interface ViewFilterGenqlSelection{
     createdAt?: boolean | number
     fieldMetadataId?: boolean | number
     id?: boolean | number
+    isActive?: boolean | number
     operand?: boolean | number
     positionInViewFilterGroup?: boolean | number
     relationTargetFieldMetadataId?: boolean | number
@@ -10505,6 +10510,7 @@ export interface ViewFilterGenqlSelection{
 export interface ViewFilterGroupGenqlSelection{
     createdAt?: boolean | number
     id?: boolean | number
+    isActive?: boolean | number
     logicalOperator?: boolean | number
     parentViewFilterGroupId?: boolean | number
     positionInViewFilterGroup?: boolean | number
@@ -10519,6 +10525,7 @@ export interface ViewGroupGenqlSelection{
     createdAt?: boolean | number
     fieldValue?: boolean | number
     id?: boolean | number
+    isActive?: boolean | number
     isVisible?: boolean | number
     position?: boolean | number
     updatedAt?: boolean | number
@@ -10533,6 +10540,7 @@ export interface ViewSortGenqlSelection{
     direction?: boolean | number
     fieldMetadataId?: boolean | number
     id?: boolean | number
+    isActive?: boolean | number
     relationTargetFieldMetadataId?: boolean | number
     subFieldName?: boolean | number
     updatedAt?: boolean | number
@@ -14539,6 +14547,7 @@ export const enumFieldMetadataType = {
    ACTOR: 'ACTOR' as const,
    ADDRESS: 'ADDRESS' as const,
    ARRAY: 'ARRAY' as const,
+   AVATAR: 'AVATAR' as const,
    BOOLEAN: 'BOOLEAN' as const,
    CURRENCY: 'CURRENCY' as const,
    DATE: 'DATE' as const,

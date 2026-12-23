@@ -27,5 +27,7 @@ export const fromViewFilterGroupManifestToUniversalFlatViewFilterGroup = ({
     createdAt: now,
     updatedAt: now,
     deletedAt: null,
+    isActive: true,
+    universalOverrides: null,
   };
 };

@@ -1,7 +1,6 @@
 import { useContinueAiChatPageInSidePanel } from '@/ai-chat/hooks/useContinueAiChatPageInSidePanel';
 import { useExecuteTasksOnAnyLocationChange } from '@/app/hooks/useExecuteTasksOnAnyLocationChange';
 import { useOpenWorkspaceSetupChatInSidePanel } from '@/onboarding/hooks/useOpenWorkspaceSetupChatInSidePanel';
-import { useRefreshShownInboxThreadList } from '@/inbox/hooks/useRefreshShownInboxThreadList';
 import { useWorkspaceRouteObjects } from '@/app/routing/components/WorkspaceRouteObjectsProvider';
 import { isAppEffectRedirectEnabledState } from '@/auth/states/isAppEffectRedirectEnabledState';
 import { useReturnToPath } from '@/auth/hooks/useReturnToPath';
@@ -25,7 +24,7 @@ import { focusedPanePageIdSelector } from '@/pane-page/states/selectors/focusedP
 import { getPaneLocation } from '@/pane-page/utils/getPaneLocation';
 import { useStore } from 'jotai';
 import { useEffect, useState } from 'react';
-import { matchPath, useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { AppBasePath, AppPath, SidePanelPages } from 'twenty-shared/types';
 import { isDefined, isSafeInternalPath } from 'twenty-shared/utils';
 import { usePageChangeEffectNavigateLocation } from '@/app/hooks/usePageChangeEffectNavigateLocation';
@@ -91,8 +90,6 @@ export const PageChangeEffect = () => {
   const { resetFocusStackToFocusItem } = useResetFocusStackToFocusItem();
 
   const { resetFocusStackToRecordIndex } = useResetFocusStackToRecordIndex();
-
-  const { refreshShownInboxThreadList } = useRefreshShownInboxThreadList();
 
   useEffect(() => {
     if (!previousLocation || previousLocation !== location.pathname) {
@@ -241,17 +238,6 @@ export const PageChangeEffect = () => {
         break;
       }
       case isMatchingPathname(focusedPanePathname, AppPath.AiChatInbox): {
-        const isEnteringInbox = !matchPath(
-          AppPath.AiChatInbox,
-          previousFocusedPanePathname,
-        );
-
-        if (!isEnteringInbox) {
-          break;
-        }
-
-        refreshShownInboxThreadList();
-
         resetFocusStackToFocusItem({
           focusStackItem: {
             focusId: PageFocusId.AiChatInbox,
@@ -425,7 +411,6 @@ export const PageChangeEffect = () => {
     previousFocusedPanePageId,
     resetFocusStackToRecordIndex,
     resetFocusStackToFocusItem,
-    refreshShownInboxThreadList,
     store,
   ]);
 

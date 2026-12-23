@@ -157,6 +157,24 @@ describe('validateWorkflowContent', () => {
     );
   });
 
+  it('reports only the issues that block a save at the save level', async () => {
+    const issues = await validateWorkflowContent({
+      trigger: manualTrigger,
+      steps: [
+        buildStep(WorkflowActionType.UPDATE_RECORD, {
+          objectName: 'note',
+          objectRecordId: '{{trigger.id}}',
+          objectRecord: { body: 'plain text' },
+          fieldsToUpdate: [],
+        }),
+      ],
+      context,
+      blockingLevel: 'SAVE',
+    });
+
+    expect(issues.map(({ code }) => code)).toEqual(['INVALID_RICH_TEXT_FIELD']);
+  });
+
   it('reports only the schema problem of a step whose configuration does not parse', async () => {
     const codes = await getCodes({
       steps: [

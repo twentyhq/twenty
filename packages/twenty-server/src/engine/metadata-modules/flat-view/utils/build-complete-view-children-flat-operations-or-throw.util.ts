@@ -53,6 +53,7 @@ export const buildCompleteViewChildrenFlatOperationsOrThrow = ({
   const viewGroup = isDefined(viewGroups)
     ? buildViewGroupFlatOperationsOrThrow({
         viewId,
+        flatApplication,
         viewGroups,
         viewGroupOperations: viewGroupOperations ?? {
           flatEntityToCreate: [],

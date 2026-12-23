@@ -8,6 +8,7 @@ import {
   MetadataSideEffectHandler,
 } from 'src/engine/metadata-modules/metadata-side-effect/interfaces/base-metadata-side-effect-handler.service';
 import { type MetadataSideEffectResult } from 'src/engine/metadata-modules/metadata-side-effect/types/metadata-side-effect-result.type';
+import { resolveEffectiveUniversalFlatEntityProperty } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-universal-flat-entity-property.util';
 
 @Injectable()
 export class FieldRelationTargetViewSortsOnDeleteSideEffectHandlerService extends MetadataSideEffectHandler(
@@ -45,7 +46,12 @@ export class FieldRelationTargetViewSortsOnDeleteSideEffectHandlerService extend
 
       if (
         viewSortAfterMigration.relationTargetFieldMetadataUniversalIdentifier ===
-        flatFieldMetadata.universalIdentifier
+          flatFieldMetadata.universalIdentifier &&
+        resolveEffectiveUniversalFlatEntityProperty({
+          metadataName: 'viewSort',
+          universalFlatEntity: viewSortAfterMigration,
+          property: 'relationTargetFieldMetadataUniversalIdentifier',
+        }) === flatFieldMetadata.universalIdentifier
       ) {
         viewSortsToDelete[flatViewSort.universalIdentifier] = flatViewSort;
       }
