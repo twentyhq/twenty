@@ -5,7 +5,8 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { AiChatSkeletonLoader } from '@/ai-chat/components/AiChatSkeletonLoader';
 import { useAiChatPageThreadId } from '@/ai-chat/hooks/useAiChatPageThreadId';
-import { useInboxThreadClick } from '@/inbox/hooks/useInboxThreadClick';
+import { useAiChatThreadClick } from '@/ai-chat/threads/hooks/useAiChatThreadClick';
+import { useOpenInboxThread } from '@/inbox/hooks/useOpenInboxThread';
 import { NavigationDrawerInboxThreadItem } from '@/inbox/components/NavigationDrawerInboxThreadItem';
 import { NavigationDrawerInboxThreadSection } from '@/inbox/components/NavigationDrawerInboxThreadSection';
 import { INBOX_RECENTS_NAVIGATION_SECTION_ID } from '@/inbox/constants/InboxRecentsNavigationSectionId';
@@ -16,6 +17,8 @@ import { StyledNavigationMenuSectionHiddenItems } from '@/navigation-menu-item/d
 import { getNavigationSectionVisibleItems } from '@/navigation-menu-item/display/utils/getNavigationSectionVisibleItems';
 import { useIsNavigationDrawerContentExpanded } from '@/ui/navigation/navigation-drawer/hooks/useIsNavigationDrawerContentExpanded';
 import { FetchMoreTrigger } from '@/ui/utilities/scroll/components/FetchMoreTrigger';
+import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
+import { FeatureFlagKey } from '~/generated-metadata/graphql';
 
 type NavigationMenuAiChatRecentsSectionProps = {
   visibleItemLimit?: number | null;
@@ -28,9 +31,16 @@ export const NavigationMenuAiChatRecentsSection = ({
 }: NavigationMenuAiChatRecentsSectionProps) => {
   const { t } = useLingui();
   const currentThreadId = useAiChatPageThreadId();
-  const { handleThreadClick } = useInboxThreadClick({
+  const isInboxEnabled = useIsFeatureEnabled(
+    FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,
+  );
+  const { openInboxThread } = useOpenInboxThread();
+  const { handleThreadClick: openLegacyAiChatThread } = useAiChatThreadClick({
     shouldOpenInFullPage: true,
   });
+  const handleThreadClick = isInboxEnabled
+    ? openInboxThread
+    : openLegacyAiChatThread;
   const isExpanded = useIsNavigationDrawerContentExpanded();
   const hasDirectMessagesSection = useHasNavigationMenuDirectMessagesSection();
   const {
