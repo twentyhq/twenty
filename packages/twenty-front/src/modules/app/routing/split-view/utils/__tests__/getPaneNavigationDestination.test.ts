@@ -14,6 +14,51 @@ const SPLIT_VIEW_LOCATION = {
 };
 
 describe('getPaneNavigationDestination', () => {
+  it.each([
+    {
+      to: '/objects/companies',
+      expectedPath: '/objects/companies?viewId=customers',
+    },
+    { to: '/objects/companies?viewId=prospects' },
+    { to: '/objects/people?viewId=contacts' },
+    {
+      to: '/objects/people',
+      currentLocation: {
+        pathname: '/object/company/acme/split/object/person/jane',
+        search: '',
+        hash: '',
+      },
+    },
+  ])(
+    'closes the second pane when following an index link to $to',
+    ({ to, expectedPath = to, currentLocation = SPLIT_VIEW_LOCATION }) => {
+      expect(
+        getPaneNavigationDestination({
+          routeObjects,
+          currentLocation,
+          to,
+          sourcePanePosition: 'second',
+        }),
+      ).toEqual({ to: expectedPath, destinationPanePosition: 'first' });
+    },
+  );
+
+  it('keeps a view change within an index already in the second pane', () => {
+    const pathname = '/object/company/acme/split/objects/people';
+
+    expect(
+      getPaneNavigationDestination({
+        routeObjects,
+        currentLocation: { pathname, search: '', hash: '' },
+        to: { search: '?viewId=contacts' },
+        sourcePanePosition: 'second',
+      }),
+    ).toEqual({
+      to: `${pathname}?split.query.viewId=contacts`,
+      destinationPanePosition: 'second',
+    });
+  });
+
   it('applies the pane rules to a navigation started in a pane', () => {
     expect(
       getPaneNavigationDestination({

@@ -25959,6 +25959,11 @@ msgstr "أرباع"
 msgid "Queries that relied on it will fall back to a sequential scan. You can recreate it later."
 msgstr "الاستعلامات التي كانت تعتمد عليه ستعود لاستخدام الفحص التسلسلي. يمكنك إعادة إنشائه لاحقًا."
 
+#. js-lingui-id: q5AVyj
+#: src/modules/settings/data-model/object-details/components/tabs/SettingsObjectIndexesSection.tsx
+msgid "Queries that relied on it will fall back to a sequential scan. You can't recreate it on your current plan."
+msgstr ""
+
 #. js-lingui-id: bfgr/e
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowEditActionClassify.tsx
 msgid "Question"
@@ -35175,6 +35180,11 @@ msgstr "قم بالترقية إلى {0} من الأرصدة مقابل ${1}/{2}
 #: src/modules/settings/event-logs/components/SettingsLogs.tsx
 msgid "Upgrade to {auditLogsPlanLabel} to see these logs."
 msgstr "قم بالترقية إلى {auditLogsPlanLabel} لعرض هذه السجلات."
+
+#. js-lingui-id: +UaMOS
+#: src/modules/settings/data-model/object-details/components/tabs/SettingsObjectIndexesSection.tsx
+msgid "Upgrade to {customIndexesPlanLabel} to create indexes"
+msgstr ""
 
 #. js-lingui-id: U1YpEh
 #: src/modules/settings/roles/components/SettingsRolesList.tsx
