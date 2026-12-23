@@ -67,10 +67,10 @@ export class MessagingProcessGroupEmailActionsService {
         async () => {
           switch (pendingGroupEmailsAction) {
             case MessageChannelPendingGroupEmailsAction.GROUP_EMAILS_DELETION:
-              await this.handleGroupEmailsDeletion(
+              await this.handleGroupEmailsDeletion({
                 workspaceId,
-                messageChannel.id,
-              );
+                messageChannel,
+              });
               break;
             case MessageChannelPendingGroupEmailsAction.GROUP_EMAILS_IMPORT:
               await this.handleGroupEmailsImport(
@@ -103,19 +103,21 @@ export class MessagingProcessGroupEmailActionsService {
     }
   }
 
-  private async handleGroupEmailsDeletion(
-    workspaceId: string,
-    messageChannelId: string,
-  ): Promise<void> {
+  private async handleGroupEmailsDeletion({
+    workspaceId,
+    messageChannel,
+  }: {
+    workspaceId: string;
+    messageChannel: MessageChannelEntity;
+  }): Promise<void> {
     await this.messagingDeleteGroupEmailMessagesService.deleteGroupEmailMessages(
-      workspaceId,
-      messageChannelId,
+      { workspaceId, messageChannel },
     );
 
-    await this.resetCursors(workspaceId, messageChannelId);
+    await this.resetCursors(workspaceId, messageChannel.id);
 
     this.logger.debug(
-      `WorkspaceId: ${workspaceId}, MessageChannelId: ${messageChannelId} - Completed GROUP_EMAILS_DELETION action`,
+      `WorkspaceId: ${workspaceId}, MessageChannelId: ${messageChannel.id} - Completed GROUP_EMAILS_DELETION action`,
     );
   }
 

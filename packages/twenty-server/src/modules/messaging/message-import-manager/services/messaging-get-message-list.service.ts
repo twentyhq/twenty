@@ -53,4 +53,16 @@ export class MessagingGetMessageListService {
         );
     }
   }
+
+  public async getGroupEmailMessageExternalIds(
+    messageChannel: Pick<MessageChannelEntity, 'connectedAccount'>,
+  ): Promise<string[]> {
+    const { connectedAccount } = messageChannel;
+
+    return connectedAccount.provider === ConnectedAccountProvider.GOOGLE
+      ? this.gmailGetMessageListService.getGroupEmailMessageExternalIds(
+          connectedAccount,
+        )
+      : [];
+  }
 }
