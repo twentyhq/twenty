@@ -1,7 +1,7 @@
 import { ApplicationRegistrationSourceType } from 'src/engine/core-modules/application/application-registration/enums/application-registration-source-type.enum';
 import { NO_ROLE_RECORDS_PERMISSIONS } from 'src/engine/permissions/internal/constants/no-role-records-permissions.constant';
 import { type RuntimeLimitingRole } from 'src/engine/permissions/principal/types/runtime-limiting-role.type';
-import { buildWorkflowRunLimits } from 'src/modules/workflow/workflow-executor/utils/build-workflow-run-limits.util';
+import { buildRunLimits } from 'src/engine/core-modules/run-identity/utils/build-run-limits.util';
 
 const buildRuntimeLimitingRole = (
   scope: RuntimeLimitingRole['scope'],
@@ -11,14 +11,14 @@ const buildRuntimeLimitingRole = (
   permissionFlags: {},
 });
 
-describe('buildWorkflowRunLimits', () => {
+describe('buildRunLimits', () => {
   it('leaves a run started directly by a member unlimited', () => {
-    expect(buildWorkflowRunLimits({})).toEqual([]);
+    expect(buildRunLimits({})).toEqual([]);
   });
 
   it('keeps the agent and the scope the run is started through', () => {
     expect(
-      buildWorkflowRunLimits({
+      buildRunLimits({
         agentId: 'agent-id',
         runtimeLimitingRole: buildRuntimeLimitingRole({
           canReadAllObjectRecords: true,
@@ -32,7 +32,7 @@ describe('buildWorkflowRunLimits', () => {
 
   it('adds to the limits the starter already inherited, once each', () => {
     expect(
-      buildWorkflowRunLimits({
+      buildRunLimits({
         agentId: 'inner-agent-id',
         inheritedLimits: [
           { type: 'agent', agentId: 'outer-agent-id' },
@@ -67,6 +67,6 @@ describe('buildWorkflowRunLimits', () => {
       expected: [],
     },
   ])('$name', ({ application, expected }) => {
-    expect(buildWorkflowRunLimits({ application })).toEqual(expected);
+    expect(buildRunLimits({ application })).toEqual(expected);
   });
 });

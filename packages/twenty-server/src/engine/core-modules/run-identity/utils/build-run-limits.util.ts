@@ -5,16 +5,14 @@ import { type FlatApplication } from 'src/engine/core-modules/application/types/
 import { isRoleLimitedOAuthClient } from 'src/engine/core-modules/application/utils/is-role-limited-oauth-client.util';
 import { type UserWorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { type InheritedLimit } from 'src/engine/permissions/principal/types/inherited-limit.type';
-import { type WorkflowRunLimit } from 'src/modules/workflow/common/types/workflow-run-identity.type';
+import { type RunLimit } from 'src/engine/core-modules/run-identity/types/run-identity.schema';
 
-const toWorkflowRunLimit = (
-  inheritedLimit: InheritedLimit,
-): WorkflowRunLimit =>
+const toRunLimit = (inheritedLimit: InheritedLimit): RunLimit =>
   inheritedLimit.type === 'scope'
     ? { type: 'scope', scope: inheritedLimit.runtimeLimitingRole.scope }
     : inheritedLimit;
 
-export const buildWorkflowRunLimits = ({
+export const buildRunLimits = ({
   agentId,
   application,
   runtimeLimitingRole,
@@ -24,9 +22,9 @@ export const buildWorkflowRunLimits = ({
   'agentId' | 'runtimeLimitingRole' | 'inheritedLimits'
 > & {
   application?: Pick<FlatApplication, 'id' | 'sourceType' | 'requestedRoleId'>;
-}): WorkflowRunLimit[] => {
-  const limits: WorkflowRunLimit[] = [
-    ...inheritedLimits.map(toWorkflowRunLimit),
+}): RunLimit[] => {
+  const limits: RunLimit[] = [
+    ...inheritedLimits.map(toRunLimit),
     ...(isDefined(agentId) ? [{ type: 'agent' as const, agentId }] : []),
     ...(isDefined(application) && isRoleLimitedOAuthClient(application)
       ? [{ type: 'application' as const, applicationId: application.id }]

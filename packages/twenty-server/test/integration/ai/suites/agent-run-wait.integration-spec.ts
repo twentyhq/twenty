@@ -18,6 +18,7 @@ import {
   buildWaitingAgentExecutionResult,
   mockAgentRunTurns,
 } from 'test/utils/mock-agent-run-turns.util';
+import { buildApplicationAuthContext } from 'src/engine/core-modules/auth/utils/build-application-auth-context.util';
 import { type AgentTrigger } from 'twenty-shared/application';
 import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
 
@@ -280,12 +281,18 @@ describe('agent runs that wait (integration)', () => {
         'ApplicationLookupService',
       ).findById({ id: agentApplicationId, workspaceId });
 
+    assertIsDefinedOrThrow(callerApplication);
+
     return (content: string) =>
       agentRunService.run({
+        authContext: buildApplicationAuthContext({
+          workspace,
+          application: callerApplication,
+        }),
         workspace,
         requestUserWorkspaceId: null,
         requestWorkspaceMemberId: null,
-        callerApplication: callerApplication ?? undefined,
+        callerApplication,
         input: {
           agentUniversalIdentifier,
           input: [{ role: 'user', content }],

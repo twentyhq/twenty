@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 
 import { type UserWorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { CoreWorkflowAccessService } from 'src/engine/core-modules/workflow/services/core-workflow-access.service';
-import { buildWorkflowRunLimits } from 'src/modules/workflow/workflow-executor/utils/build-workflow-run-limits.util';
+import { buildRunLimits } from 'src/engine/core-modules/run-identity/utils/build-run-limits.util';
 import { CoreWorkflowRunnerService } from 'src/modules/workflow/workflow-runner/services/core-workflow-runner.service';
 import { buildWorkflowRunTriggerContext } from 'src/modules/workflow/workflow-trigger/utils/build-workflow-run-trigger-context.util';
 
@@ -54,7 +54,7 @@ export class CoreWorkflowVersionRunService {
       workflowRunId,
       payload: triggerPayload,
       source: createdBy,
-      limits: buildWorkflowRunLimits(authContext),
+      limits: buildRunLimits(authContext),
     });
   }
 }

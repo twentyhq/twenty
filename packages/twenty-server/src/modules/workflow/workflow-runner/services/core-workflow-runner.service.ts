@@ -10,7 +10,7 @@ import { MessageQueueException } from 'src/engine/core-modules/message-queue/mes
 import { MessageQueueService } from 'src/engine/core-modules/message-queue/services/message-queue.service';
 import { CoreWorkflowTriggerService } from 'src/engine/core-modules/workflow/services/core-workflow-trigger.service';
 import { WorkflowRunStatus } from 'src/modules/workflow/common/standard-objects/workflow-run.workspace-entity';
-import { type WorkflowRunLimit } from 'src/modules/workflow/common/types/workflow-run-identity.type';
+import { type RunLimit } from 'src/engine/core-modules/run-identity/types/run-identity.schema';
 import { WorkflowRunIdentityService } from 'src/modules/workflow/workflow-executor/services/workflow-run-identity.service';
 import { buildWorkflowRunCreatedBy } from 'src/modules/workflow/workflow-executor/utils/build-workflow-run-created-by.util';
 import {
@@ -49,7 +49,7 @@ export class CoreWorkflowRunnerService {
     coreWorkflowVersionId: string;
     payload: object;
     source: ActorMetadata;
-    limits?: WorkflowRunLimit[];
+    limits?: RunLimit[];
     workflowRunId?: string;
   }) {
     const { workflow, workflowVersion, trigger, steps } =

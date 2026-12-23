@@ -22,7 +22,7 @@ import {
 import { setAllIteratorsStepInfosAsStopped } from 'src/modules/workflow/common/utils/set-all-iterators-step-infos-as-stopped.util';
 import { type WorkflowVersionEntity } from 'src/engine/core-modules/workflow/entities/workflow-version.entity';
 import { getStepRetryAttempt } from 'src/modules/workflow/workflow-executor/utils/get-step-retry-attempt.util';
-import { type WorkflowRunIdentity } from 'src/modules/workflow/common/types/workflow-run-identity.type';
+import { type RunIdentity } from 'src/engine/core-modules/run-identity/types/run-identity.schema';
 import { type WorkflowAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
 import { type WorkflowTrigger } from 'src/modules/workflow/workflow-trigger/types/workflow-trigger.type';
 import { WorkflowStepWaitWorkspaceService } from 'src/modules/workflow/workflow-wait/services/workflow-step-wait.workspace-service';
@@ -64,7 +64,7 @@ export class WorkflowRunWorkspaceService {
     trigger: WorkflowTrigger;
     steps: WorkflowAction[];
     createdBy: ActorMetadata;
-    identity: WorkflowRunIdentity;
+    identity: RunIdentity;
     status: WorkflowRunStatus.ENQUEUED | WorkflowRunStatus.FAILED;
     triggerPayload: object;
     workflowRunId?: string;
@@ -630,7 +630,7 @@ export class WorkflowRunWorkspaceService {
       trigger: WorkflowTrigger | null;
     };
     triggerPayload: object;
-    identity: WorkflowRunIdentity;
+    identity: RunIdentity;
     error?: string;
   }): WorkflowRunState | undefined {
     if (
