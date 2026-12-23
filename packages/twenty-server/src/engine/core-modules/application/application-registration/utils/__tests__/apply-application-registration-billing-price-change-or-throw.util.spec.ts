@@ -82,6 +82,58 @@ describe('applyApplicationRegistrationBillingPriceChangeOrThrow', () => {
     expect(billingPrice).not.toHaveProperty('per');
   });
 
+  it('should store the free units of a price per unit and drop them when they are set back to zero', () => {
+    const [withFreeUnits] =
+      applyApplicationRegistrationBillingPriceChangeOrThrow({
+        existingBillingPrices: [PER_ACCOUNT],
+        change: {
+          type: 'update',
+          universalIdentifier: PER_ACCOUNT.universalIdentifier,
+          billingPrice: {
+            label: PER_ACCOUNT.label,
+            amountCents: 700,
+            per: 'CONNECTED_ACCOUNT',
+            freeQuantity: 2,
+          },
+        },
+      });
+
+    expect(withFreeUnits).toEqual({ ...PER_ACCOUNT, freeQuantity: 2 });
+
+    const [withoutFreeUnits] =
+      applyApplicationRegistrationBillingPriceChangeOrThrow({
+        existingBillingPrices: [withFreeUnits],
+        change: {
+          type: 'update',
+          universalIdentifier: PER_ACCOUNT.universalIdentifier,
+          billingPrice: {
+            label: PER_ACCOUNT.label,
+            amountCents: 700,
+            per: 'CONNECTED_ACCOUNT',
+            freeQuantity: 0,
+          },
+        },
+      });
+
+    expect(withoutFreeUnits).toEqual(PER_ACCOUNT);
+  });
+
+  it('should reject free units on a price billed once per workspace', () => {
+    expect(() =>
+      applyApplicationRegistrationBillingPriceChangeOrThrow({
+        existingBillingPrices: [],
+        change: {
+          type: 'create',
+          billingPrice: { label: 'Flat', amountCents: 100, freeQuantity: 2 },
+        },
+      }),
+    ).toThrow(
+      expect.objectContaining({
+        code: ApplicationRegistrationExceptionCode.INVALID_INPUT,
+      }),
+    );
+  });
+
   it('should delete only the targeted price', () => {
     expect(
       applyApplicationRegistrationBillingPriceChangeOrThrow({

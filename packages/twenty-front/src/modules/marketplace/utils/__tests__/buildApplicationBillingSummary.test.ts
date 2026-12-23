@@ -59,6 +59,23 @@ describe('buildApplicationBillingSummary', () => {
     ).toEqual('$7.00 / month');
   });
 
+  it('tells how many units are free', () => {
+    expect(
+      buildLabels({
+        billsCredits: false,
+        billingPrices: [
+          {
+            amountCents: 700,
+            currency: ApplicationBillingPriceCurrency.USD,
+            per: ApplicationBillingPriceUnit.WORKSPACE_MEMBER,
+            freeQuantity: 2,
+          },
+        ],
+        formatAmount,
+      }),
+    ).toEqual(['Bill your workspace $7.00 / month per member, first 2 free']);
+  });
+
   it('asks consent to bill credits', () => {
     expect(
       buildLabels({ billsCredits: true, billingPrices: [], formatAmount }),

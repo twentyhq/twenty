@@ -12,4 +12,6 @@ export type ApplicationBillingPrice = {
   amountCents: number;
   currency?: (typeof APPLICATION_BILLING_PRICE_CURRENCIES)[number];
   per?: (typeof APPLICATION_BILLING_PRICE_UNITS)[number];
+  // Units a workspace is not billed for. Set on the registration only, never read from a manifest.
+  freeQuantity?: number;
 };
