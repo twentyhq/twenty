@@ -17,11 +17,7 @@ export const isSubscribedApplicationProduct = ({
   applicationProduct,
 }: {
   applicationItem: SubscribedApplicationItem;
-  applicationProduct: {
-    applicationUniversalIdentifier: string;
-    applicationPriceUniversalIdentifier: string;
-    stripeProductId: string;
-  };
+  applicationProduct: SubscribedApplicationItem;
 }): boolean =>
   applicationItem.stripeProductId === applicationProduct.stripeProductId ||
   (isDefined(applicationItem.applicationPriceUniversalIdentifier) &&

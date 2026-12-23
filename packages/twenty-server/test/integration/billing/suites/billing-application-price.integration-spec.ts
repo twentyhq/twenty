@@ -842,6 +842,108 @@ describe('Application price billing (integration)', () => {
       );
     }, 120000);
 
+    it('creates the catalog product of a plan amount billed for the first time', async () => {
+      await query(
+        `DELETE FROM core."billingPrice" WHERE "stripeProductId" = $1`,
+        [proAmountStripeProductId],
+      );
+      await query(
+        `DELETE FROM core."billingProduct" WHERE "stripeProductId" = $1`,
+        [proAmountStripeProductId],
+      );
+
+      const createPriceSpy = jest
+        .spyOn(
+          getAppProviderByClassName<StripePriceService>('StripePriceService'),
+          'createPrice',
+        )
+        .mockImplementation(
+          async ({ product, unit_amount, recurring }) =>
+            ({
+              id: `price_${product}_${recurring?.interval}`,
+              active: true,
+              product,
+              currency: 'usd',
+              nickname: null,
+              tax_behavior: 'unspecified',
+              type: 'recurring',
+              billing_scheme: 'per_unit',
+              unit_amount_decimal: null,
+              unit_amount,
+              transform_quantity: null,
+              recurring: {
+                interval: recurring?.interval,
+                usage_type: 'licensed',
+              },
+              metadata: {},
+            }) as unknown as Stripe.Price,
+        );
+
+      spies.push(
+        createPriceSpy,
+        jest
+          .spyOn(
+            getAppProviderByClassName<StripeProductService>(
+              'StripeProductService',
+            ),
+            'getOrCreateProduct',
+          )
+          .mockImplementation(
+            async ({ id, name, metadata }) =>
+              ({
+                id,
+                name,
+                active: true,
+                description: '',
+                images: [],
+                marketing_features: [],
+                default_price: null,
+                unit_label: null,
+                url: null,
+                tax_code: null,
+                metadata,
+              }) as unknown as Stripe.Product,
+          ),
+        jest
+          .spyOn(
+            getAppProviderByClassName<StripePriceService>('StripePriceService'),
+            'getPricesByProductId',
+          )
+          .mockImplementation(async () => []),
+      );
+
+      await setPlanOverrides({ PRO: { amountCents: PRO_AMOUNT_CENTS } });
+      await notifyInstallationChanged();
+
+      expect(
+        createPriceSpy.mock.calls.map(
+          ([{ product, unit_amount, recurring }]) => ({
+            product,
+            unit_amount,
+            interval: recurring?.interval,
+          }),
+        ),
+      ).toEqual(
+        expect.arrayContaining([
+          {
+            product: proAmountStripeProductId,
+            unit_amount: PRO_AMOUNT_CENTS,
+            interval: 'month',
+          },
+          {
+            product: proAmountStripeProductId,
+            unit_amount: PRO_AMOUNT_CENTS * 12,
+            interval: 'year',
+          },
+        ]),
+      );
+      expect(createPriceSpy).toHaveBeenCalledTimes(2);
+      expect(
+        findStripeItem(`price_${proAmountStripeProductId}_month`)?.quantity,
+      ).toBe(workspaceMemberCount);
+      expect(findStripeItem(applicationMonthPriceId)).toBeUndefined();
+    }, 120000);
+
     it('bills the amount set for the plan at checkout', async () => {
       await setPlanOverrides({ PRO: { amountCents: PRO_AMOUNT_CENTS } });
 

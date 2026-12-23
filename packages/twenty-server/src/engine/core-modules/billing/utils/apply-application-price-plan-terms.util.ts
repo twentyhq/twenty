@@ -20,7 +20,6 @@ export const applyApplicationPricePlanTerms = ({
 
       const quantity = unitCount - freeQuantity;
 
-      // An amount of 0 includes the price in the plan
       if (amountCents === 0 || quantity <= 0) {
         return [];
       }

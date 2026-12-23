@@ -30,7 +30,6 @@ export class ApplicationRegistrationBillingService {
     private readonly twentyConfigService: TwentyConfigService,
   ) {}
 
-  // The plans a price set per plan has to cover; none on a server that does not bill
   findSellablePlanKeys(): string[] {
     return this.twentyConfigService.isBillingEnabled()
       ? getSellablePlanKeys(this.twentyConfigService.get('BILLING_PLANS'))

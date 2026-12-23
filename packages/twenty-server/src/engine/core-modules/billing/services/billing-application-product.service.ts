@@ -192,20 +192,25 @@ export class BillingApplicationProductService {
     });
 
     // A plan amount is its own catalog product: the product identifier is derived from the amount
+    const planAmountTargetApplicationProducts =
+      planTargetApplicationProducts.filter(
+        (planTargetApplicationProduct) =>
+          buildApplicationStripeProductId(planTargetApplicationProduct) !==
+          planTargetApplicationProduct.billingProduct.stripeProductId,
+      );
+
+    if (!isNonEmptyArray(planAmountTargetApplicationProducts)) {
+      return planTargetApplicationProducts;
+    }
+
     const planAmountCatalogEntries = await Promise.all(
-      (
-        await this.findCatalogEntries(
-          planTargetApplicationProducts.filter(
-            (planTargetApplicationProduct) =>
-              buildApplicationStripeProductId(planTargetApplicationProduct) !==
-              planTargetApplicationProduct.billingProduct.stripeProductId,
-          ),
-        )
-      ).map(async ({ declaredPrice, stripeProductId, billingProduct }) => ({
-        stripeProductId,
-        billingProduct:
-          billingProduct ?? (await this.createProduct(declaredPrice)),
-      })),
+      (await this.findCatalogEntries(planAmountTargetApplicationProducts)).map(
+        async ({ declaredPrice, stripeProductId, billingProduct }) => ({
+          stripeProductId,
+          billingProduct:
+            billingProduct ?? (await this.createProduct(declaredPrice)),
+        }),
+      ),
     );
 
     return planTargetApplicationProducts.map((planTargetApplicationProduct) => {
