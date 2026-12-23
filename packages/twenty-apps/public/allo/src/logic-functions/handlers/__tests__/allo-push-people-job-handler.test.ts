@@ -1,3 +1,4 @@
+import { type CoreApiClient } from 'twenty-client-sdk/core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ALLO_APPLICATION_VARIABLE_KEYS } from 'src/constants/allo-application-variables.constant';
@@ -23,8 +24,8 @@ vi.mock('twenty-sdk/logic-function', async (importOriginal) => {
 });
 
 vi.mock('twenty-client-sdk/core', () => ({
-  CoreApiClient: class CoreApiClient {
-    constructor(options: unknown) {
+  CoreApiClient: class {
+    constructor(options: ConstructorParameters<typeof CoreApiClient>[0]) {
       mocks.coreApiClient(options);
     }
     query = mocks.query;
