@@ -149,6 +149,7 @@ Go to **Settings > Developers > Apps**, open your app, and set the credits charg
 
 - The amount is set outside your code, so you can change it without publishing a version.
 - A workspace keeps the amount it installed your app with, including after it upgrades. A change only applies to new installations.
+- A workspace that installed your app before an operation had an amount gets that amount when it upgrades. Set it before you publish the version that stops sending `creditsUsedMicro`, or the charges of that version are refused.
 - An app synced with `twenty app dev` follows the amount you set, from its next sync.
 - You can set the amount of an operation before a version declares it. It applies once a published version does.
 

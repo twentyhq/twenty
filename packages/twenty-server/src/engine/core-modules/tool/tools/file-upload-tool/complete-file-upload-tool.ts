@@ -13,7 +13,7 @@ export class CompleteFileUploadTool implements Tool {
   private readonly logger = new Logger(CompleteFileUploadTool.name);
 
   description =
-    'Confirm a direct upload after the client has PUT bytes to the uploadUrl from create_file_upload. Returns a fileId for FILES fields or code_interpreter.files. Requires UPLOAD_FILE permission.';
+    'Confirm a direct upload after the client has PUT bytes to the uploadUrl from create_file_upload. Returns a fileId for FILES fields, the files of an AVATAR field or code_interpreter.files. Requires UPLOAD_FILE permission.';
   inputSchema = CompleteFileUploadToolInputZodSchema;
 
   constructor(private readonly fileUploadService: FileUploadService) {}

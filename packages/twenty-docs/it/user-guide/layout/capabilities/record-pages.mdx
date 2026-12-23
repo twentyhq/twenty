@@ -20,14 +20,22 @@ Puoi:
 * Riordina le schede trascinandole
 * Imposta quale scheda viene mostrata per impostazione predefinita
 
+### Rimozione di una scheda integrata {#removing-a-built-in-tab}
+
+Le schede integrate come **Timeline**, **Attività** o **File** possono essere rimosse come qualsiasi altra scheda: apri le impostazioni della scheda in modalità di personalizzazione e scegli **Elimina**. Una pagina di record mantiene sempre almeno una scheda. Per ripristinare una scheda integrata, scegli **Reimposta layout pagina record** dal menu della barra di personalizzazione. Questa operazione annulla anche le altre modifiche apportate alla pagina.
+
+### Scheda bloccata {#pinned-tab}
+
+Per impostazione predefinita, la prima scheda di una pagina di record è bloccata: viene visualizzata come una colonna stretta a sinistra, accanto alle altre schede. Apri le impostazioni della scheda e scegli **Sblocca scheda** per trasformarla in una scheda normale nell'area principale, oppure scegli **Blocca scheda** in un'altra scheda per bloccare quest'ultima.
+
 ## Widget {#widgets}
 
 I widget sono gli elementi costitutivi all'interno di ogni scheda. Tipi di widget disponibili:
 
 | Widget                 | Cosa mostra                                                                 |
 | ---------------------- | --------------------------------------------------------------------------- |
-| **Gruppo di campi**    | Diversi campi del record                                                    |
-| **Campo**              | Un singolo campo, con formati di visualizzazione adatti al suo tipo         |
+| **Gruppo di campi**    | Un elenco di campi del record, facoltativamente organizzati in gruppi       |
+| **Campo**              | Un singolo campo del record, con una propria modalità di visualizzazione    |
 | **Record correlati**   | Record collegati tramite una relazione, come tabella, kanban o altro layout |
 | **Email**              | Cronologia delle email dagli account collegati                              |
 | **Calendario**         | Eventi di calendario associati al record                                    |
@@ -38,6 +46,23 @@ I widget sono gli elementi costitutivi all'interno di ogni scheda. Tipi di widge
 | **Nota**               | Testo statico condiviso in tutte le pagine dei record                       |
 
 Il selettore di widget offre **Gruppo di campi**, **Campo**, **Nota**, **Record correlati** e componenti front-end delle app installate. Gli altri widget sono inclusi nei layout predefiniti delle pagine dei record.
+
+Qualsiasi widget può essere inserito in qualsiasi scheda, quindi puoi creare una scheda attorno ai campi che il tuo team legge più spesso, ad esempio un gruppo Campi con i campi chiave seguito da alcuni singoli widget Campo.
+
+### Modalità di visualizzazione del widget Campo {#field-widget-display-modes}
+
+Un widget **Campo** mostra un campo. In **Dati e visualizzazione**, seleziona il campo, quindi scegli come viene visualizzato in **Layout**:
+
+| Tipo di campo         | Modalità di visualizzazione                                                                                          |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Testo                 | **Campo** (una riga, si espande al clic) oppure **Editor** (contenuto completo visualizzato e modificabile in linea) |
+| Testo formattato      | **Campo** o **Editor** (predefinito)                                                                                 |
+| Relazione             | **Campo**, **Scheda** (predefinito) o **Tabella** (solo uno-a-molti)                                                 |
+| Relazione morfologica | **Campo** o **Scheda** (predefinito)                                                                                 |
+| File                  | **Campo** (predefinito) o **Scheda**                                                                                 |
+| Altri tipi            | **Campo**                                                                                                            |
+
+Usa **Editor** per il testo lungo che vuoi leggere senza fare clic, ad esempio istruzioni o note memorizzate in un campo. Il valore rimane un campo normale, quindi i workflow e l'API continuano a leggerlo come prima.
 
 ### Modifica dei record correlati {#editing-related-records}
 
@@ -72,5 +97,86 @@ o
 ## Visibilità dei campi {#field-visibility}
 
 All'interno di un widget Campi, puoi controllare quali campi sono visibili e in quale ordine. Questo ti consente di creare layout mirati — ad esempio, mostrando solo i campi più importanti nella scheda Panoramica e inserendo i campi dettagliati in una scheda separata.
+
+Per nascondere un campo in un widget Campi, seleziona il widget in modalità di personalizzazione, apri **Layout**, fai clic sull'icona a forma di occhio accanto al campo e scegli **Nascosto**. Se **Visualizza pulsante "Altri campi"** è attivato per il widget, le persone possono comunque visualizzare i campi nascosti dalla pagina del record.
+
+## Visualizzazione condizionale {#conditional-display}
+
+Una regola di visibilità mostra una scheda, un widget o un campo solo quando le relative condizioni corrispondono. Le condizioni possono usare:
+
+* **I valori dei campi del record**, quindi la pagina cambia in base al record. Ad esempio, mostra una scheda **Proposta** solo quando un'opportunità è nella fase Proposta.
+* **Chi lo sta visualizzando**, ad esempio un campo **Sconto** mostrato solo al ruolo Sales Manager, o il dispositivo che utilizza.
+
+### Impostare una regola di visibilità {#set-a-visibility-rule}
+
+Ti serve l'autorizzazione **Layout**.
+
+1. Apri un record e premi `Cmd+K` (o `Ctrl+K`), quindi scegli **Modifica layout**
+2. Apri le impostazioni di visibilità dell'elemento:
+   * **Scheda**: apri le impostazioni della scheda, quindi fai clic su **Visibilità** in **Gestisci**
+   * **Widget**: seleziona il widget, quindi fai clic su **Visibilità** in **Gestisci**
+   * **Campo in un widget Campi**: seleziona il widget, apri **Layout**, quindi fai clic sull'icona a forma di occhio accanto al campo
+3. Cambia **Tutti** in **Regola personalizzata**
+4. Scegli cosa legge la condizione, un operatore e un valore
+5. Per aggiungere condizioni, fai clic su **Aggiungi regola di filtro**, quindi su **Aggiungi regola** o **Aggiungi gruppo di regole**. Combinale con **E** o **O**
+6. Salva le modifiche al layout
+
+<Note>
+Quando una scheda ha un solo widget, la selezione del widget può invece aprire le impostazioni della scheda. **Visibilità** imposta quindi la regola per l'intera scheda. Verifica quali impostazioni sono aperte prima di modificarle.
+</Note>
+
+Per rimuovere una regola, reimposta la visibilità su **Tutti**.
+
+### Cosa può leggere una condizione {#what-a-condition-can-read}
+
+| Condizione su                                                                                                   | Operatori                                                                                 |
+| --------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| **Ruolo** dell'utente corrente                                                                                  | È uno di, Non è nessuno di                                                                |
+| **Membro dello spazio di lavoro** (l'utente corrente)                                                           | È, Non è, È uno di, Non è nessuno di                                                      |
+| **Dispositivo** (Desktop o Mobile). Mobile include anche finestre strette e record aperti nel pannello laterale | È                                                                                         |
+| Seleziona campo                                                                                                 | È, Non è, È uno di, Non è nessuno di                                                      |
+| Relazione con un membro dello spazio di lavoro, ad esempio un proprietario                                      | È, Non è, È uno di, Non è nessuno di. Scegli **Io** per corrispondere all'utente corrente |
+| Campo di testo                                                                                                  | È, Non è                                                                                  |
+| Campo Numero o Valuta                                                                                           | È, Non è, Maggiore o uguale a, Minore o uguale a                                          |
+| Campo Vero/Falso o Data                                                                                         | È                                                                                         |
+
+Le condizioni del record usano i campi del record visualizzato. Altri tipi di campo e i campi dei record correlati non sono disponibili nel generatore di regole.
+
+### Esempi {#examples}
+
+| Obiettivo                                                         | Imposta la regola su | Condizione                              |
+| ----------------------------------------------------------------- | -------------------- | --------------------------------------- |
+| Mostrare i dettagli della proposta al momento giusto              | Scheda               | Fase **È** Proposta                     |
+| Mantenere un widget per i manager                                 | Widget               | Ruolo **È uno di** Sales Manager, Admin |
+| Richiedere un motivo di perdita solo per le trattative perse      | Campo                | Fase **È** Persa                        |
+| Mostrare le note di coaching solo al proprietario del record      | Widget               | Proprietario **È** Io                   |
+| Nascondere una tabella ampia sui telefoni e nel pannello laterale | Widget               | Dispositivo **È** Desktop               |
+
+### Esempio: adattare la pagina alla fase dell'opportunità {#example-adapt-the-page-to-the-opportunity-stage}
+
+Mostra le informazioni necessarie al tuo team in ogni fase e nascondi il resto:
+
+| Elemento                                                             | Condizione                          | Quando viene visualizzato     |
+| -------------------------------------------------------------------- | ----------------------------------- | ----------------------------- |
+| Widget Campi **Qualificazione**, con i campi da compilare all'inizio | Fase **È uno di** Nuova, Screening  | All'inizio della trattativa   |
+| Scheda **Proposta**, con il preventivo e i relativi file             | Fase **È uno di** Proposta, Cliente | Dalla proposta in poi         |
+| Campo **Data di inizio del contratto**                               | Fase **È** Cliente                  | Una volta vinta la trattativa |
+
+Quando qualcuno sposta l'opportunità da Screening a Proposta, i campi Qualificazione scompaiono e viene visualizzata la scheda Proposta.
+
+Per sostituire un intero gruppo di campi, imposta la regola su un widget Campi anziché su ogni campo. Aggiungi un widget Campi per ogni gruppo, ciascuno con la propria regola.
+
+### Buono a sapersi {#good-to-know}
+
+* In modalità di personalizzazione, le schede e i widget restano visibili indipendentemente dalla loro regola, così puoi modificarli. Salva ed esci dalla modalità di personalizzazione per vedere il risultato.
+* Una scheda i cui widget sono tutti nascosti viene nascosta a sua volta, a meno che nessun'altra scheda non abbia nulla da mostrare. In quel caso, la prima scheda consentita dalla propria regola rimane visibile, ma vuota. Per nascondere sicuramente una scheda, imposta la regola sulla scheda stessa.
+* Una condizione senza valore viene ignorata.
+* Se il pannello indica **Questa regola non può essere modificata qui**, la regola usa una logica non supportata dal generatore, ad esempio perché proviene da un'app. Puoi rimuoverla solo scegliendo **Tutti**.
+
+<Warning>
+Le regole di visibilità modificano solo ciò che viene mostrato nella pagina. Non proteggono i dati: un campo nascosto può ancora essere letto nelle viste tabella, nelle esportazioni e nell'API. Per limitare l'accesso, usa le [autorizzazioni](/it/user-guide/permissions-access/capabilities/permissions).
+</Warning>
+
+Per definire regole di visibilità in un'app, consulta la [guida per sviluppatori](/it/developers/extend/apps/layout/page-layouts#tab-and-widget-visibility).
 
 <PageBanner illustration="card-page-record-pages" />
