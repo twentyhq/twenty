@@ -100,7 +100,21 @@ describe('View Group Resolver', () => {
       });
     });
 
-    it('should create a view group with null fieldValue', async () => {
+    it('should create a view group with an empty fieldValue', async () => {
+      const { data: generatedData } = await findViewGroups({
+        viewId: testViewId,
+        gqlFields: 'id fieldValue',
+        expectToFail: false,
+      });
+      const generatedEmptyViewGroup = generatedData.getViewGroups.find(
+        ({ fieldValue }) => fieldValue === '',
+      );
+
+      await deleteOneViewGroup({
+        expectToFail: false,
+        input: { id: generatedEmptyViewGroup?.id ?? '' },
+      });
+
       const { data } = await createOneViewGroup({
         expectToFail: false,
         input: {
@@ -116,6 +130,38 @@ describe('View Group Resolver', () => {
         fieldValue: '',
         position: 2,
       });
+    });
+
+    it('should refuse a second view group for the same field value', async () => {
+      const input = {
+        viewId: testViewId,
+        isVisible: true,
+        fieldValue: 'duplicated',
+        position: 3,
+      };
+
+      await createOneViewGroup({ expectToFail: false, input });
+
+      const { errors } = await createOneViewGroup({
+        expectToFail: true,
+        input,
+      });
+
+      expect(JSON.stringify(errors)).toContain(
+        'This view already has a group for this value',
+      );
+
+      const { data } = await findViewGroups({
+        viewId: testViewId,
+        gqlFields: 'id fieldValue',
+        expectToFail: false,
+      });
+
+      expect(
+        data.getViewGroups.filter(
+          ({ fieldValue }) => fieldValue === 'duplicated',
+        ),
+      ).toHaveLength(1);
     });
   });
 

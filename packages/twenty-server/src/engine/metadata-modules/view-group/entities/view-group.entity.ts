@@ -7,6 +7,7 @@ import {
   ManyToOne,
   PrimaryGeneratedColumn,
   type Relation,
+  Unique,
   UpdateDateColumn,
 } from 'typeorm';
 
@@ -27,6 +28,10 @@ export type ViewGroupOverrides = {
 @Index('IDX_VIEW_GROUP_APPLICATION_ID', ['applicationId'])
 @Index('IDX_VIEW_GROUP_WORKSPACE_ID_VIEW_ID', ['workspaceId', 'viewId'])
 @Index('IDX_VIEW_GROUP_VIEW_ID', ['viewId'])
+// Deferred so one migration can swap option values across a view's groups.
+@Unique('IDX_VIEW_GROUP_VIEW_ID_FIELD_VALUE_UNIQUE', ['viewId', 'fieldValue'], {
+  deferrable: 'INITIALLY DEFERRED',
+})
 export class ViewGroupEntity
   extends OverridableEntity<ViewGroupOverrides>
   implements Required<ViewGroupEntity>
