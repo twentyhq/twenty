@@ -11,12 +11,12 @@ import { type FormulaSqlValue } from 'src/engine/metadata-modules/formula-field/
 import { buildFormulaSqlColumnValue } from 'src/engine/metadata-modules/formula-field/utils/build-formula-sql-column-value.util';
 import { buildFormulaSqlColumnsByPath } from 'src/engine/metadata-modules/formula-field/utils/build-formula-sql-columns-by-path.util';
 import { getFormulaSqlAggregateAlias } from 'src/engine/metadata-modules/formula-field/utils/get-formula-sql-aggregate-alias.util';
+import { FORMULA_CURRENT_WORKSPACE_MEMBER_ID_PARAMETER_NAME } from 'src/engine/metadata-modules/formula-field/constants/formula-current-workspace-member-id-parameter-name.constant';
 import { type FormulaSqlReferenceResolver } from 'src/engine/metadata-modules/formula-field/utils/compile-formula-expression-to-sql.util';
-import { COMPUTED_COLUMN_CURRENT_WORKSPACE_MEMBER_ID_PARAMETER_NAME } from 'src/engine/twenty-orm/table-shape/constants/computed-column-current-workspace-member-id-parameter-name.constant';
 import { COMPUTED_COLUMN_RECORD_ALIAS } from 'src/engine/twenty-orm/table-shape/constants/computed-column-record-alias.constant';
 
 const LOOKUP_ALIAS = 'lookup';
-const CURRENT_WORKSPACE_MEMBER_ID_SQL = `:${COMPUTED_COLUMN_CURRENT_WORKSPACE_MEMBER_ID_PARAMETER_NAME}::uuid`;
+const CURRENT_WORKSPACE_MEMBER_ID_SQL = `:${FORMULA_CURRENT_WORKSPACE_MEMBER_ID_PARAMETER_NAME}::uuid`;
 
 type FormulaSqlFieldRead = {
   alias: string;

@@ -21,7 +21,6 @@ import {
 } from 'typeorm';
 
 import { DatabaseEventAction } from 'src/engine/workspace-event-emitter/enums/database-event-action';
-import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-auth-context.guard';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { isRecordStockTrackedObject } from 'src/engine/core-modules/usage-limit/utils/is-record-stock-tracked-object.util';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
@@ -39,6 +38,7 @@ import { type RecordPermissionTransactionScope } from 'src/engine/permissions/ty
 import { NO_RECORD_READ_RESTRICTIONS } from 'src/engine/permissions/constants/no-record-read-restrictions.constant';
 import { type RecordReadRestrictions } from 'src/engine/permissions/types/record-read-restrictions.type';
 import { getColumnNameToFieldMetadataIdMap } from 'src/engine/metadata-modules/flat-field-metadata/utils/get-column-name-to-field-metadata-id.util';
+import { buildFormulaComputedColumnParameters } from 'src/engine/metadata-modules/formula-field/utils/build-formula-computed-column-parameters.util';
 import { formatData } from 'src/engine/twenty-orm/utils/format-data.util';
 import { formatResult } from 'src/engine/twenty-orm/utils/format-result.util';
 import { formatTwentyOrmEventToDatabaseBatchEvent } from 'src/engine/twenty-orm/utils/format-twenty-orm-event-to-database-batch-event.util';
@@ -101,7 +101,6 @@ import { compileTwentyOrmStatement } from 'src/engine/twenty-orm/utils/compile-t
 import { escapeIdentifier } from 'src/engine/workspace-manager/workspace-migration/utils/remove-sql-injection.util';
 import { renderReadableCondition } from 'src/engine/twenty-orm/sql/utils/render-readable-condition.util';
 import { serializeJsonbWriteValue } from 'src/engine/twenty-orm/sql/utils/serialize-jsonb-write-value.util';
-import { COMPUTED_COLUMN_CURRENT_WORKSPACE_MEMBER_ID_PARAMETER_NAME } from 'src/engine/twenty-orm/table-shape/constants/computed-column-current-workspace-member-id-parameter-name.constant';
 import { COMPUTED_COLUMN_RECORD_ALIAS } from 'src/engine/twenty-orm/table-shape/constants/computed-column-record-alias.constant';
 import {
   type WorkspaceRelationShape,
@@ -216,16 +215,12 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
         executor: this.options.executor,
         recordReadRestrictions: this.recordReadRestrictions,
         featureFlagsMap: this.options.internalContext.featureFlagsMap,
-        contextParameters: {
-          [COMPUTED_COLUMN_CURRENT_WORKSPACE_MEMBER_ID_PARAMETER_NAME]:
-            isUserAuthContext(this.options.authContext)
-              ? this.options.authContext.workspaceMemberId
-              : null,
-        },
         tableShapeByObjectMetadataId: this.options.tableShapeByObjectMetadataId,
         onBeforeExecute: (queryBuilder) => this.onBeforeExecute(queryBuilder),
         formatResult: (records) => this.formatResult(records),
       },
+    ).setParameters(
+      buildFormulaComputedColumnParameters(this.options.authContext),
     );
   }
 

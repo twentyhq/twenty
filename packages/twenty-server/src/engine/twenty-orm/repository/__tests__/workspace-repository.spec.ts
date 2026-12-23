@@ -7,6 +7,7 @@ import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/typ
 import { getFlatFieldMetadataMock } from 'src/engine/metadata-modules/flat-field-metadata/__mocks__/get-flat-field-metadata.mock';
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
 import { getFlatObjectMetadataMock } from 'src/engine/metadata-modules/flat-object-metadata/__mocks__/get-flat-object-metadata.mock';
+import { FORMULA_CURRENT_WORKSPACE_MEMBER_ID_PARAMETER_NAME } from 'src/engine/metadata-modules/formula-field/constants/formula-current-workspace-member-id-parameter-name.constant';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 import { type CompiledStatement } from 'src/engine/workspace-query-executor/utils/compile-named-parameters.util';
 import { NO_RECORD_READ_RESTRICTIONS } from 'src/engine/permissions/constants/no-record-read-restrictions.constant';
@@ -87,6 +88,25 @@ const DISABLED_FEATURE_FLAGS_MAP = Object.values(FeatureFlagKey).reduce<
 }, {});
 const API_KEY_ID = 'api-key-id';
 const ROLE_ID = 'role-id';
+const API_KEY_AUTH_CONTEXT = {
+  type: 'apiKey',
+  apiKey: { id: API_KEY_ID },
+  workspace: { id: 'workspace-id' },
+} as WorkspaceAuthContext;
+const USER_AUTH_CONTEXT = {
+  type: 'user',
+  workspaceMemberId: 'member-id',
+  workspace: { id: 'workspace-id' },
+} as WorkspaceAuthContext;
+const COMPUTED_COLUMN_SHAPES_READING_CURRENT_WORKSPACE_MEMBER: WorkspaceTableShape['computedColumnShapes'] =
+  [
+    {
+      columnName: 'isOwnedByReader',
+      sqlType: 'boolean',
+      expression: `("record"."id" IS NOT DISTINCT FROM :${FORMULA_CURRENT_WORKSPACE_MEMBER_ID_PARAMETER_NAME}::uuid)`,
+      dependencies: [],
+    },
+  ];
 
 const getStatementKind = (statement: CompiledStatement) =>
   statement.text.split(' ')[0];
@@ -96,11 +116,13 @@ const buildRepository = ({
   shouldSkipEventEmission,
   statementResultsByKind = {},
   computedColumnShapes,
+  authContext = API_KEY_AUTH_CONTEXT,
 }: {
   shouldBypassPermissionChecks?: boolean;
   shouldSkipEventEmission: boolean;
   statementResultsByKind?: Record<string, Record<string, unknown>[][]>;
   computedColumnShapes?: WorkspaceTableShape['computedColumnShapes'];
+  authContext?: WorkspaceAuthContext;
 }) => {
   const executedStatements: CompiledStatement[] = [];
   const emitDatabaseBatchEvent = jest.fn();
@@ -146,11 +168,7 @@ const buildRepository = ({
       coreDataSource: new DataSource({ type: 'postgres' }),
       recordReadRestrictions: NO_RECORD_READ_RESTRICTIONS,
     },
-    authContext: {
-      type: 'apiKey',
-      apiKey: { id: API_KEY_ID },
-      workspace: { id: 'workspace-id' },
-    } as WorkspaceAuthContext,
+    authContext,
     executor: {
       execute: async (statement: CompiledStatement) => {
         executedStatements.push(statement);
@@ -547,5 +565,36 @@ describe('WorkspaceRepository mutations', () => {
 
       expect(getExecutedStatementKinds()).toEqual(['SELECT', 'DELETE']);
     });
+  });
+});
+
+describe('WorkspaceRepository formula reading the current workspace member', () => {
+  it('should bind the workspace member of a user on a read and on a count', async () => {
+    const { repository, executedStatements } = buildRepository({
+      shouldSkipEventEmission: true,
+      computedColumnShapes:
+        COMPUTED_COLUMN_SHAPES_READING_CURRENT_WORKSPACE_MEMBER,
+      authContext: USER_AUTH_CONTEXT,
+    });
+
+    await repository.find();
+    await repository.count();
+
+    expect(executedStatements.map(({ values }) => values)).toEqual([
+      ['member-id'],
+      ['member-id'],
+    ]);
+  });
+
+  it('should bind NULL for a caller that is not a user', async () => {
+    const { repository, executedStatements } = buildRepository({
+      shouldSkipEventEmission: true,
+      computedColumnShapes:
+        COMPUTED_COLUMN_SHAPES_READING_CURRENT_WORKSPACE_MEMBER,
+    });
+
+    await repository.find();
+
+    expect(executedStatements[0].values).toEqual([null]);
   });
 });

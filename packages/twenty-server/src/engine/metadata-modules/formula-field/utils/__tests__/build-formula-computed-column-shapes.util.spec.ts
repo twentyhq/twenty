@@ -63,7 +63,7 @@ const READER_EMAIL_SHAPES = {
     {
       alias: 'lookup0',
       targetObjectMetadataId: WORKSPACE_MEMBER_FLAT_OBJECT_METADATA.id,
-      recordIdExpression: ':computedColumnCurrentWorkspaceMemberId::uuid',
+      recordIdExpression: ':formulaCurrentWorkspaceMemberId::uuid',
     },
   ],
   computedColumnShapes: [
@@ -239,7 +239,7 @@ describe('buildFormulaComputedColumnShapes', () => {
         {
           alias: 'lookup1',
           targetObjectMetadataId: WORKSPACE_MEMBER_FLAT_OBJECT_METADATA.id,
-          recordIdExpression: ':computedColumnCurrentWorkspaceMemberId::uuid',
+          recordIdExpression: ':formulaCurrentWorkspaceMemberId::uuid',
         },
       ],
       computedColumnShapes: [

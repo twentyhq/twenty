@@ -105,13 +105,11 @@ export const buildQueryBuilder = ({
   tableShape = personTableShape,
   onBeforeExecute = () => undefined,
   recordReadRestrictions = NO_RECORD_READ_RESTRICTIONS,
-  contextParameters,
 }: {
   rows?: Record<string, unknown>[];
   tableShape?: WorkspaceTableShape;
   onBeforeExecute?: (queryBuilder: WorkspaceSelectQueryBuilder) => void;
   recordReadRestrictions?: RecordReadRestrictions;
-  contextParameters?: Record<string, unknown>;
 } = {}) => {
   const executedStatements: CompiledStatement[] = [];
 
@@ -125,7 +123,6 @@ export const buildQueryBuilder = ({
       },
     },
     recordReadRestrictions,
-    contextParameters,
     tableShapeByObjectMetadataId: () => companyTableShape,
     onBeforeExecute,
     formatResult: (records) => records as never,

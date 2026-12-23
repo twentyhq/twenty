@@ -98,7 +98,7 @@ describe('compileFormulaFieldToSql', () => {
       type: FieldMetadataType.BOOLEAN,
       expression:
         'isDefined($currentWorkspaceMember) and supplier == $currentWorkspaceMember',
-      sql: '((:computedColumnCurrentWorkspaceMemberId::uuid IS NOT NULL) AND ("record"."supplierId" IS NOT DISTINCT FROM :computedColumnCurrentWorkspaceMemberId::uuid))',
+      sql: '((:formulaCurrentWorkspaceMemberId::uuid IS NOT NULL) AND ("record"."supplierId" IS NOT DISTINCT FROM :formulaCurrentWorkspaceMemberId::uuid))',
     },
     {
       type: FieldMetadataType.BOOLEAN,

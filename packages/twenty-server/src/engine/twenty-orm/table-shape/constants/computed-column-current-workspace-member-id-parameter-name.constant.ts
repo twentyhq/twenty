@@ -1,2 +1,0 @@
-export const COMPUTED_COLUMN_CURRENT_WORKSPACE_MEMBER_ID_PARAMETER_NAME =
-  'computedColumnCurrentWorkspaceMemberId';

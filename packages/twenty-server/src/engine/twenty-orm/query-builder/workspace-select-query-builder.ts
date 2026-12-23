@@ -78,7 +78,6 @@ export type QueryBuilderContext = {
   executor: QueryExecutor;
   recordReadRestrictions: RecordReadRestrictions;
   featureFlagsMap?: Partial<Record<FeatureFlagKey, boolean>>;
-  contextParameters?: Record<string, unknown>;
   tableShapeByObjectMetadataId: (
     objectMetadataId: string,
   ) => WorkspaceTableShape;
@@ -288,7 +287,7 @@ export class WorkspaceSelectQueryBuilder implements WhereExpressionLike {
   }
 
   getParameters(): Record<string, unknown> {
-    return { ...this.parameters, ...this.context.contextParameters };
+    return { ...this.parameters };
   }
 
   setFindOptions(findOptions: FindOptionsLike): this {
@@ -815,7 +814,7 @@ export class WorkspaceSelectQueryBuilder implements WhereExpressionLike {
     );
     const compiled = compileTwentyOrmStatement({
       sql,
-      parameters: this.getParameters(),
+      parameters: this.parameters,
     });
     const rows = await this.context.executor.execute(compiled);
 
@@ -994,7 +993,7 @@ export class WorkspaceSelectQueryBuilder implements WhereExpressionLike {
       whereClauses: selectQueryBuilder.whereClauses,
       rowAccessConditions: selectQueryBuilder.rowAccessConditions,
       includeDeleted: selectQueryBuilder.includeDeleted,
-      parameters: selectQueryBuilder.getParameters(),
+      parameters: selectQueryBuilder.parameters,
     });
   }
 
@@ -1418,10 +1417,7 @@ export class WorkspaceSelectQueryBuilder implements WhereExpressionLike {
 
     return {
       sql: buildSelectStatement(state),
-      parameters: {
-        ...this.getParameters(),
-        ...buildPaginationParameters(state),
-      },
+      parameters: { ...this.parameters, ...buildPaginationParameters(state) },
     };
   }
 
