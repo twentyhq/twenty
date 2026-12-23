@@ -8,6 +8,7 @@ import { FieldContext } from '@/object-record/record-field/ui/contexts/FieldCont
 import { FieldDisplay } from '@/object-record/record-field/ui/components/FieldDisplay';
 import { RecordFieldComponentInstanceContext } from '@/object-record/record-field/ui/states/contexts/RecordFieldComponentInstanceContext';
 import { recordStoreIdentifierFamilySelector } from '@/object-record/record-store/states/selectors/recordStoreIdentifierFamilySelector';
+import { getRecordAvatarDataFromObjectRecordIdentifier } from '@/object-record/utils/getRecordAvatarDataFromObjectRecordIdentifier';
 import { getRecordFieldInputInstanceId } from '@/object-record/utils/getRecordFieldInputId';
 import { FieldWidgetShowMoreButton } from '@/page-layout/widgets/field/components/FieldWidgetShowMoreButton';
 import { HeaderIdentifier } from '@/ui/layout/page/components/HeaderIdentifier';
@@ -211,13 +212,9 @@ export const SidePanelSearchRecordPreviewCard = ({
         <HeaderIdentifier
           icon={
             <RecordAvatar
-              recordChipData={{
-                recordId,
-                name: recordIdentifier?.name ?? label,
-                avatarShape: recordIdentifier?.avatarShape ?? 'circle',
-                avatarUrl: recordIdentifier?.avatarUrl ?? '',
-                avatarGlyph: recordIdentifier?.avatarGlyph,
-              }}
+              recordChipData={getRecordAvatarDataFromObjectRecordIdentifier(
+                recordIdentifier ?? { id: recordId, name: label },
+              )}
               size="md"
             />
           }

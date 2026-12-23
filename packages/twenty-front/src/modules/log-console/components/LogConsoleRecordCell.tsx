@@ -9,6 +9,7 @@ import { ObjectMetadataIcon } from '@/object-metadata/components/ObjectMetadataI
 import { objectMetadataItemsByIdMapSelector } from '@/object-metadata/states/objectMetadataItemsByIdMapSelector';
 import { getObjectRecordIdentifier } from '@/object-metadata/utils/getObjectRecordIdentifier';
 import { RecordAvatar } from '@/object-record/components/RecordAvatar';
+import { getRecordAvatarDataFromObjectRecordIdentifier } from '@/object-record/utils/getRecordAvatarDataFromObjectRecordIdentifier';
 import { SettingsTableTextCell } from '@/settings/components/SettingsTableTextCell';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { type EventLogRecord } from '~/generated-metadata/graphql';
@@ -43,13 +44,9 @@ export const LogConsoleRecordCell = ({ entry }: LogConsoleRecordCellProps) => {
       <SettingsTableTextCell
         startElement={
           <RecordAvatar
-            recordChipData={{
-              recordId: recordIdentifier.id,
-              name: recordIdentifier.name,
-              avatarShape: recordIdentifier.avatarShape ?? 'circle',
-              avatarUrl: recordIdentifier.avatarUrl ?? '',
-              avatarGlyph: recordIdentifier.avatarGlyph,
-            }}
+            recordChipData={getRecordAvatarDataFromObjectRecordIdentifier(
+              recordIdentifier,
+            )}
             size="sm"
           />
         }

@@ -10,6 +10,7 @@ import { useRecordIdentifierTitle } from '@/object-record/record-show/hooks/useR
 import { useRecordShowPageGroupByBreadcrumbInfo } from '@/object-record/record-show/hooks/useRecordShowPageGroupByBreadcrumbInfo';
 import { useRecordPositionInView } from '@/object-record/record-show/hooks/useRecordPositionInView';
 import { getRecordShowPageBreadcrumbPaginationLabel } from '@/object-record/record-show/utils/getRecordShowPageBreadcrumbPaginationLabel';
+import { getRecordAvatarDataFromObjectRecordIdentifier } from '@/object-record/utils/getRecordAvatarDataFromObjectRecordIdentifier';
 import { RecordTitleCell } from '@/object-record/record-title-cell/components/RecordTitleCell';
 import { RecordTitleCellContainerType } from '@/object-record/record-title-cell/types/RecordTitleCellContainerType';
 import { useIsMobile } from 'twenty-ui/utilities';
@@ -131,13 +132,9 @@ export const ObjectRecordShowPageBreadcrumb = ({
         isDefined(recordIdentifier) && (
           <StyledAvatarContainer>
             <RecordAvatar
-              recordChipData={{
-                recordId: objectRecordId,
-                name: recordIdentifier.name,
-                avatarShape: recordIdentifier.avatarShape ?? 'circle',
-                avatarUrl: recordIdentifier.avatarUrl ?? '',
-                avatarGlyph: recordIdentifier.avatarGlyph,
-              }}
+              recordChipData={getRecordAvatarDataFromObjectRecordIdentifier(
+                recordIdentifier,
+              )}
               size="md"
             />
           </StyledAvatarContainer>
