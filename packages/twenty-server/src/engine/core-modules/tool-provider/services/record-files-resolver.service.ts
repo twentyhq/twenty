@@ -1,12 +1,14 @@
 import { Injectable } from '@nestjs/common';
 
-import { FieldMetadataType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { In } from 'typeorm';
 
 import { getFlatFieldsFromFlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/utils/get-flat-fields-for-flat-object-metadata.util';
 import { FileEntity } from 'src/engine/core-modules/file/entities/file.entity';
 import { FilesFieldService } from 'src/engine/core-modules/file/files-field/services/files-field.service';
+import { readFilesValue } from 'src/engine/core-modules/file/files-field/utils/read-files-value.util';
+import { writeFilesValue } from 'src/engine/core-modules/file/files-field/utils/write-files-value.util';
+import { UPLOADED_FILE_COPY_TARGET_FIELD_TYPES } from 'src/engine/core-modules/tool-provider/constants/uploaded-file-copy-target-field-types.constant';
 import {
   collectFileIdsFromFilesFieldValue,
   substituteFileIdsInFilesFieldValue,
@@ -69,7 +71,9 @@ export class RecordFilesResolverService {
     const filesFields = getFlatFieldsFromFlatObjectMetadata(
       flatObjectMetadata,
       flatFieldMetadataMaps,
-    ).filter((field) => field.type === FieldMetadataType.FILES);
+    ).filter((field) =>
+      UPLOADED_FILE_COPY_TARGET_FIELD_TYPES.includes(field.type),
+    );
 
     if (filesFields.length === 0) {
       return { records, notes: [] };
@@ -82,9 +86,11 @@ export class RecordFilesResolverService {
       let resolvedRecord = record;
 
       for (const filesField of filesFields) {
-        const fileIds = collectFileIdsFromFilesFieldValue(
-          resolvedRecord[filesField.name],
-        );
+        const filesValue = readFilesValue({
+          record: resolvedRecord,
+          field: filesField,
+        });
+        const fileIds = collectFileIdsFromFilesFieldValue(filesValue);
 
         const copyableFileIds = await this.findCopyableFileIds(
           fileIds,
@@ -113,10 +119,14 @@ export class RecordFilesResolverService {
 
         resolvedRecord = {
           ...resolvedRecord,
-          [filesField.name]: substituteFileIdsInFilesFieldValue(
-            resolvedRecord[filesField.name],
-            fileIdSubstitutions,
-          ),
+          [filesField.name]: writeFilesValue({
+            fieldValue: resolvedRecord[filesField.name],
+            field: filesField,
+            filesValue: substituteFileIdsInFilesFieldValue(
+              filesValue,
+              fileIdSubstitutions,
+            ),
+          }),
         };
       }
 
