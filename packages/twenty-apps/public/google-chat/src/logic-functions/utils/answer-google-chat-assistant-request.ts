@@ -76,7 +76,12 @@ export const answerGoogleChatAssistantRequest = async ({
   const request = {
     client,
     requestId,
-    reply: { accessToken, replyTarget, placeholderMessageName },
+    reply: {
+      accessToken,
+      replyTarget,
+      placeholderMessageName,
+      streamMessage: undefined,
+    },
   };
 
   try {
