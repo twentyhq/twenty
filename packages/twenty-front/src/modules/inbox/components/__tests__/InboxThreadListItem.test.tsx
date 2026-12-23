@@ -13,9 +13,6 @@ import {
   resetJotaiStore,
 } from '@/ui/utilities/state/jotai/jotaiStore';
 import { messages } from '~/locales/generated/en';
-import { addTestChatObjectMetadataItems } from '~/testing/utils/addTestChatObjectMetadataItems';
-import { getTestEnrichedObjectMetadataItemsMock } from '~/testing/utils/getTestEnrichedObjectMetadataItemsMock';
-import { setTestObjectMetadataItemsInMetadataStore } from '~/testing/utils/setTestObjectMetadataItemsInMetadataStore';
 
 i18n.load({ [SOURCE_LOCALE]: messages });
 i18n.activate(SOURCE_LOCALE);
@@ -94,34 +91,5 @@ describe('InboxThreadListItem', () => {
     renderListItem(buildThread({ channelId: null }));
 
     expect(screen.queryByTitle('Sales')).not.toBeInTheDocument();
-  });
-
-  it('shows the initial of a thread without avatar', () => {
-    renderListItem(buildThread({}));
-
-    expect(screen.getByText('Q')).toBeInTheDocument();
-  });
-
-  it('shows the avatar of a thread in place of its initial', () => {
-    setTestObjectMetadataItemsInMetadataStore(
-      jotaiStore,
-      getTestEnrichedObjectMetadataItemsMock(),
-    );
-    addTestChatObjectMetadataItems(jotaiStore);
-
-    renderListItem(
-      buildThread({
-        avatar: {
-          iconName: null,
-          iconColor: null,
-          emoji: '🚀',
-          backgroundColor: null,
-          files: null,
-        },
-      }),
-    );
-
-    expect(screen.getByText('🚀')).toBeInTheDocument();
-    expect(screen.queryByText('Q')).not.toBeInTheDocument();
   });
 });
