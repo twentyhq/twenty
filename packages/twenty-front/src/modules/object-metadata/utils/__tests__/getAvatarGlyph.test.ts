@@ -1,4 +1,5 @@
 import { getAvatarGlyph } from '@/object-metadata/utils/getAvatarGlyph';
+import { type FieldAvatarValue } from '@/object-record/record-field/ui/types/FieldMetadata';
 import { FieldMetadataType } from 'twenty-shared/types';
 
 const avatarFieldMetadataItem = {
@@ -6,7 +7,7 @@ const avatarFieldMetadataItem = {
   type: FieldMetadataType.AVATAR,
 };
 
-const buildRecord = (mark: Record<string, unknown>) => ({
+const buildRecord = (mark: Partial<FieldAvatarValue>) => ({
   __typename: 'Pet',
   id: 'record-id',
   mark: {
