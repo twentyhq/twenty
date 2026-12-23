@@ -2,7 +2,7 @@ import { msg, t } from '@lingui/core/macro';
 
 import { BillingEntitlementKey } from 'src/engine/core-modules/billing/enums/billing-entitlement-key.enum';
 import { type BillingEntitlements } from 'src/engine/core-modules/billing/types/billing-entitlements.type';
-import { IndexMetadataExceptionCode } from 'src/engine/metadata-modules/index-metadata/index-field-metadata.exception';
+import { IndexExceptionCode } from 'src/engine/metadata-modules/flat-index-metadata/exceptions/index-exception-code';
 import { type UniversalFlatIndexMetadata } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-index-metadata.type';
 import { type FlatEntityValidationError } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/types/failed-flat-entity-validation.type';
 import { type WorkspaceMigrationBuilderOptions } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/workspace-migration-builder-options.type';
@@ -34,7 +34,7 @@ export const validateFlatIndexIsEntitled = ({
   const indexName = flatIndex.name;
 
   return {
-    code: IndexMetadataExceptionCode.CUSTOM_INDEXES_NOT_ENTITLED,
+    code: IndexExceptionCode.CUSTOM_INDEXES_NOT_ENTITLED,
     message: t`Index "${indexName}" cannot be created: custom indexes are not included in the workspace plan`,
     userFriendlyMessage: msg`Your plan does not include creating indexes.`,
   };

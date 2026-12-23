@@ -20,12 +20,22 @@ import { isDefined } from 'twenty-shared/utils';
 import { v4 as uuidv4 } from 'uuid';
 
 import { BillingEntitlementKey } from 'src/engine/core-modules/billing/enums/billing-entitlement-key.enum';
-import { IndexMetadataExceptionCode } from 'src/engine/metadata-modules/index-metadata/index-field-metadata.exception';
+import { IndexExceptionCode } from 'src/engine/metadata-modules/flat-index-metadata/exceptions/index-exception-code';
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 // Without billing the entitlement is always granted, so there is nothing to refuse
 const describeWithBilling =
   process.env.IS_BILLING_ENABLED === 'true' ? describe : describe.skip;
+
+const NOT_ENTITLED_ERROR_EXTENSIONS = {
+  code: 'METADATA_VALIDATION_FAILED',
+  userFriendlyMessage: 'Your plan does not include creating indexes.',
+  errors: {
+    index: [
+      { errors: [{ code: IndexExceptionCode.CUSTOM_INDEXES_NOT_ENTITLED }] },
+    ],
+  },
+};
 
 describeWithBilling('Index creation without the entitlement', () => {
   let objectMetadataId: string;
@@ -171,10 +181,9 @@ describeWithBilling('Index creation without the entitlement', () => {
 
     const refused = await createIndex(unindexedFieldMetadataId);
 
-    expect(refused.errors?.[0]?.extensions).toMatchObject({
-      code: 'FORBIDDEN',
-      subCode: IndexMetadataExceptionCode.CUSTOM_INDEXES_NOT_ENTITLED,
-    });
+    expect(refused.errors?.[0]?.extensions).toMatchObject(
+      NOT_ENTITLED_ERROR_EXTENSIONS,
+    );
     expect(await findIndexes()).toEqual(indexesBeforeRefusal);
   });
 
@@ -299,20 +308,9 @@ describeWithBilling('Index creation without the entitlement', () => {
         expectToFail: true,
       });
 
-      expect(errors?.[0]?.extensions).toMatchObject({
-        code: 'METADATA_VALIDATION_FAILED',
-        errors: {
-          index: [
-            {
-              errors: [
-                {
-                  code: IndexMetadataExceptionCode.CUSTOM_INDEXES_NOT_ENTITLED,
-                },
-              ],
-            },
-          ],
-        },
-      });
+      expect(errors?.[0]?.extensions).toMatchObject(
+        NOT_ENTITLED_ERROR_EXTENSIONS,
+      );
     });
 
     it('should still accept a unique index', async () => {

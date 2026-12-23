@@ -1,5 +1,5 @@
 import { BillingEntitlementKey } from 'src/engine/core-modules/billing/enums/billing-entitlement-key.enum';
-import { IndexMetadataExceptionCode } from 'src/engine/metadata-modules/index-metadata/index-field-metadata.exception';
+import { IndexExceptionCode } from 'src/engine/metadata-modules/flat-index-metadata/exceptions/index-exception-code';
 import { validateFlatIndexIsEntitled } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-index-is-entitled.util';
 
 const CUSTOM_INDEX = {
@@ -23,7 +23,7 @@ describe('validateFlatIndexIsEntitled', () => {
           billingEntitlements,
           buildOptions: USER_BUILD_OPTIONS,
         })?.code,
-      ).toBe(IndexMetadataExceptionCode.CUSTOM_INDEXES_NOT_ENTITLED);
+      ).toBe(IndexExceptionCode.CUSTOM_INDEXES_NOT_ENTITLED);
     },
   );
 
