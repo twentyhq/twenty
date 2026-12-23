@@ -4193,6 +4193,7 @@ msgstr "Amber"
 #: src/modules/object-record/record-field/ui/form-types/components/FormCurrencyFieldInput.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceCreditGrantModal.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceCreditGrantsTable.tsx
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 #: src/modules/settings/billing/utils/getUsageLimitAmountInput.ts
 #: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
@@ -5791,6 +5792,7 @@ msgid "Billed monthly"
 msgstr "Billed monthly"
 
 #. js-lingui-id: LvsN4a
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 msgid "Billed per"
 msgstr "Billed per"
@@ -8486,7 +8488,7 @@ msgid "Connected"
 msgstr "Connected"
 
 #. js-lingui-id: o+a0y2
-#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
+#: src/modules/settings/applications/utils/getApplicationBillingPriceUnitOptions.ts
 msgid "Connected account"
 msgstr "Connected account"
 
@@ -10295,6 +10297,7 @@ msgid "Daily, kept 30 days"
 msgstr "Daily, kept 30 days"
 
 #. js-lingui-id: Zz6Cxn
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 #: src/modules/settings/billing/components/SettingsBillingLimitEditForm.tsx
 #: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
 #: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
@@ -10800,6 +10803,8 @@ msgstr "delete"
 #: src/modules/page-layout/widgets/fields/components/FieldsConfigurationGroupDropdown.tsx
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminDeleteJobsConfirmationModal.tsx
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminQueueJobRowDropdownMenu.tsx
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 #: src/modules/settings/billing/components/SettingsBillingLimitEditForm.tsx
 #: src/modules/settings/data-model/object-details/components/SettingsObjectFieldDisabledActionDropdown.tsx
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
@@ -11079,6 +11084,11 @@ msgstr "Delete option"
 msgid "Delete or transfer this app registration"
 msgstr "Delete or transfer this app registration"
 
+#. js-lingui-id: SCB5ix
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "Delete price"
+msgstr "Delete price"
+
 #. js-lingui-id: LUsa0/
 #: src/modules/workflow/workflow-steps/workflow-actions/constants/actions/DeleteRecordAction.ts
 msgid "Delete Record"
@@ -11148,6 +11158,11 @@ msgstr "Delete this integration"
 #: src/modules/settings/billing/components/SettingsBillingLimitEditForm.tsx
 msgid "Delete this limit?"
 msgstr "Delete this limit?"
+
+#. js-lingui-id: yfPdsb
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "Delete this price"
+msgstr "Delete this price"
 
 #. js-lingui-id: c0vHQI
 #: src/modules/settings/roles/role-settings/components/SettingsRoleSettings.tsx
@@ -13375,6 +13390,11 @@ msgstr "Enter your two-factor authentication code to confirm."
 msgid "Enterprise"
 msgstr "Enterprise"
 
+#. js-lingui-id: rmZVdg
+#: src/modules/settings/components/SettingsEnterpriseFeatureGateCard.tsx
+msgid "Enterprise feature"
+msgstr "Enterprise feature"
+
 #. js-lingui-id: YKwRCb
 #: src/modules/salesfarce/components/SalesfarceBadge.tsx
 msgid "Enterprise only"
@@ -13471,6 +13491,11 @@ msgstr "Error deleting app"
 msgid "Error deleting invitation"
 msgstr "Error deleting invitation"
 
+#. js-lingui-id: FsJTZF
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "Error deleting price"
+msgstr "Error deleting price"
+
 #. js-lingui-id: cyvTSq
 #: src/modules/settings/security/components/sso/SettingsSecuritySsoRowDropdownMenu.tsx
 msgid "Error deleting SSO Identity Provider"
@@ -13536,6 +13561,11 @@ msgstr "Error resetting variable"
 msgid "Error rotating client secret"
 msgstr "Error rotating client secret"
 
+#. js-lingui-id: wbaWJF
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "Error saving price"
+msgstr "Error saving price"
+
 #. js-lingui-id: 2AvJlR
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
 msgid "Error transferring the Organization key"
@@ -13546,11 +13576,6 @@ msgstr "Error transferring the Organization key"
 #: src/modules/settings/applications/hooks/useUninstallApplication.ts
 msgid "Error uninstalling application."
 msgstr "Error uninstalling application."
-
-#. js-lingui-id: G+FtVP
-#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
-msgid "Error updating prices"
-msgstr "Error updating prices"
 
 #. js-lingui-id: fQYyhK
 #: src/pages/settings/applications/tabs/SettingsApplicationRegistrationOAuthTab.tsx
@@ -17793,7 +17818,7 @@ msgid "Invalid 2FA information."
 msgstr "Invalid 2FA information."
 
 #. js-lingui-id: 5zbbOn
-#: src/modules/settings/applications/validation-schemas/applicationRegistrationPricingFormSchema.ts
+#: src/modules/settings/applications/validation-schemas/applicationRegistrationPriceFormSchema.ts
 msgid "Invalid amount"
 msgstr "Invalid amount"
 
@@ -18526,6 +18551,7 @@ msgstr "Lab"
 
 #. js-lingui-id: 87a/t/
 #: src/modules/object-record/record-field/ui/meta-types/input/components/LinksFieldEditInputs.tsx
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerLabelField.tsx
 #: src/modules/settings/mcp-servers/components/SettingsMcpServersTable.tsx
 #: src/modules/settings/translations/components/SettingsMetadataTranslationsSection.tsx
@@ -18548,7 +18574,7 @@ msgid "Label is not transliterable"
 msgstr "Label is not transliterable"
 
 #. js-lingui-id: w8Rv8T
-#: src/modules/settings/applications/validation-schemas/applicationRegistrationPricingFormSchema.ts
+#: src/modules/settings/applications/validation-schemas/applicationRegistrationPriceFormSchema.ts
 #: src/modules/settings/mcp-servers/validation-schemas/mcpServerFormSchema.ts
 #: src/pages/settings/admin-panel/SettingsAdminNewAiModel.tsx
 #: src/pages/settings/admin-panel/SettingsAdminNewAiProvider.tsx
@@ -19260,10 +19286,10 @@ msgstr "Limits"
 msgid "Limits could not be loaded."
 msgstr "Limits could not be loaded."
 
-#. js-lingui-id: iGG0MA
+#. js-lingui-id: ZqqV9c
 #: src/modules/settings/billing/components/SettingsBillingLimitsTable.tsx
-msgid "Limits on members, API keys and apps require the Organization plan."
-msgstr "Limits on members, API keys and apps require the Organization plan."
+msgid "Limits on members, API keys and apps require the {usageLimitPlanLabel} plan."
+msgstr "Limits on members, API keys and apps require the {usageLimitPlanLabel} plan."
 
 #. js-lingui-id: DXCDta
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
@@ -20353,7 +20379,7 @@ msgstr "Medium section heading"
 #: src/modules/log-console/constants/LogConsolePageViewColumns.tsx
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 #: src/modules/log-console/constants/LogConsoleSources.tsx
-#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
+#: src/modules/settings/applications/utils/getApplicationBillingPriceUnitOptions.ts
 msgid "Member"
 msgstr "Member"
 
@@ -20881,6 +20907,11 @@ msgstr "monthly"
 #: src/modules/settings/enterprise/components/EnterprisePlanModal.tsx
 msgid "Monthly"
 msgstr "Monthly"
+
+#. js-lingui-id: tIs2Ao
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "Monthly amount for new installations"
+msgstr "Monthly amount for new installations"
 
 #. js-lingui-id: WHc/gS
 #: src/modules/activities/calendar/components/CalendarEventComposerRecurrenceFields.tsx
@@ -21616,6 +21647,11 @@ msgstr "New inbox messages will show up like this"
 msgid "New Index"
 msgstr "New Index"
 
+#. js-lingui-id: TG/4lL
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "New installations will no longer pay this price. Existing installations keep the price they accepted."
+msgstr "New installations will no longer pay this price. Existing installations keep the price they accepted."
+
 #. js-lingui-id: o8MyXb
 #: src/pages/settings/developers/api-keys/SettingsDevelopersApiKeysNew.tsx
 msgid "New key"
@@ -21663,6 +21699,11 @@ msgstr "New Object"
 #: src/pages/auth/PasswordReset.tsx
 msgid "New Password"
 msgstr "New Password"
+
+#. js-lingui-id: E4mcPK
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "New price"
+msgstr "New price"
 
 #. js-lingui-id: b7dIer
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideNewRuleButton.tsx
@@ -24263,7 +24304,6 @@ msgstr "Ordered List"
 #: src/modules/settings/billing/constants/BillingPlanLabels.ts
 #: src/modules/settings/billing/constants/BillingPlanLabels.ts
 #: src/modules/settings/billing/constants/BillingPlanLabels.ts
-#: src/modules/settings/enterprise/components/OrganizationAdornment.tsx
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
 msgid "Organization"
@@ -24889,7 +24929,7 @@ msgid "per member"
 msgstr "per member"
 
 #. js-lingui-id: Ko6I56
-#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 msgid "Per member"
 msgstr "Per member"
 
@@ -25575,13 +25615,19 @@ msgstr "Previous value:"
 
 #. js-lingui-id: a7u1N9
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringSubscriptionPricesTable.tsx
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 msgid "Price"
 msgstr "Price"
 
-#. js-lingui-id: BxXOEr
-#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
-msgid "Prices updated"
-msgstr "Prices updated"
+#. js-lingui-id: CueauF
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "Price deleted"
+msgstr "Price deleted"
+
+#. js-lingui-id: RKNnLI
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "Price saved"
+msgstr "Price saved"
 
 #. js-lingui-id: aHCEmh
 #: src/pages/settings/admin-panel/SettingsAdminNewAiModel.tsx
@@ -27093,11 +27139,6 @@ msgstr "Remove override"
 msgid "Remove permission"
 msgstr "Remove permission"
 
-#. js-lingui-id: OyIryn
-#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
-msgid "Remove price"
-msgstr "Remove price"
-
 #. js-lingui-id: bKJVLZ
 #: src/pages/settings/admin-panel/SettingsAdminAiProviderDetail.tsx
 msgid "Remove provider"
@@ -28174,7 +28215,6 @@ msgstr "Saturday"
 #: src/modules/side-panel/pages/record-update-form/components/SidePanelRecordUpdateFormPage.tsx
 #: src/modules/validation-rules/components/SettingsValidationRuleCreateForm.tsx
 #: src/modules/validation-rules/components/SettingsValidationRuleEditForm.tsx
-#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 #: src/pages/settings/data-model/new-field/SettingsObjectNewFieldConfigure.tsx
 msgid "Save"
 msgstr "Save"
@@ -32003,6 +32043,11 @@ msgstr "Teammates see who you talk to, not what you write."
 msgid "Temporary Failure"
 msgstr "Temporary Failure"
 
+#. js-lingui-id: 4Y5H+g
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "Terms"
+msgstr "Terms"
+
 #. js-lingui-id: h0xgxg
 #: src/modules/settings/applications/components/SettingsApplicationAboutSidebar.tsx
 msgid "Terms / Privacy"
@@ -35153,6 +35198,17 @@ msgstr "Upgrade to {0}"
 msgid "Upgrade to {0} credits for ${1}/{2}."
 msgstr "Upgrade to {0} credits for ${1}/{2}."
 
+#. js-lingui-id: KV+N7u
+#: src/modules/log-console/components/LogConsole.tsx
+#: src/modules/settings/event-logs/components/SettingsLogs.tsx
+msgid "Upgrade to {auditLogsPlanLabel} to see these logs."
+msgstr "Upgrade to {auditLogsPlanLabel} to see these logs."
+
+#. js-lingui-id: U1YpEh
+#: src/modules/settings/roles/components/SettingsRolesList.tsx
+msgid "Upgrade to {customRolesPlanLabel} to create custom roles"
+msgstr "Upgrade to {customRolesPlanLabel} to create custom roles"
+
 #. js-lingui-id: ifDKU9
 #: src/modules/settings/billing/hooks/useBillingPlanActions.ts
 msgid "Upgrade to {planLabel}"
@@ -35163,6 +35219,36 @@ msgstr "Upgrade to {planLabel}"
 msgid "Upgrade to {planLabel}?"
 msgstr "Upgrade to {planLabel}?"
 
+#. js-lingui-id: UcSPfo
+#: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
+msgid "Upgrade to {relatedRecordsPlanLabel} to set related records."
+msgstr "Upgrade to {relatedRecordsPlanLabel} to set related records."
+
+#. js-lingui-id: h9BPJk
+#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideNewRuleButton.tsx
+msgid "Upgrade to {rowLevelPermissionsPlanLabel} to add record-level permissions"
+msgstr "Upgrade to {rowLevelPermissionsPlanLabel} to add record-level permissions"
+
+#. js-lingui-id: i9jLfj
+#: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
+msgid "Upgrade to {rowLevelPermissionsPlanLabel} to set record-level conditions."
+msgstr "Upgrade to {rowLevelPermissionsPlanLabel} to set record-level conditions."
+
+#. js-lingui-id: +X4C45
+#: src/modules/settings/security/components/SettingsSecuritySettings.tsx
+msgid "Upgrade to {ssoPlanLabel} to configure SSO."
+msgstr "Upgrade to {ssoPlanLabel} to configure SSO."
+
+#. js-lingui-id: kYa8iP
+#: src/modules/settings/billing/components/SettingsBillingLimitSpenderSelect.tsx
+msgid "Upgrade to {usageLimitPlanLabel}"
+msgstr "Upgrade to {usageLimitPlanLabel}"
+
+#. js-lingui-id: P/r+sF
+#: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
+msgid "Upgrade to {validationRulesPlanLabel} to set validation rules."
+msgstr "Upgrade to {validationRulesPlanLabel} to set validation rules."
+
 #. js-lingui-id: mjRbV9
 #: src/modules/settings/billing/hooks/useBillingPlanActions.ts
 msgid "Upgrade to annual"
@@ -35172,47 +35258,6 @@ msgstr "Upgrade to annual"
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
 msgid "Upgrade to annual billing?"
 msgstr "Upgrade to annual billing?"
-
-#. js-lingui-id: LiRjC+
-#: src/modules/settings/billing/components/SettingsBillingLimitSpenderSelect.tsx
-msgid "Upgrade to Organization"
-msgstr "Upgrade to Organization"
-
-#. js-lingui-id: fmKKr1
-#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideNewRuleButton.tsx
-msgid "Upgrade to Organization to add record-level permissions"
-msgstr "Upgrade to Organization to add record-level permissions"
-
-#. js-lingui-id: SN4fM+
-#: src/modules/settings/security/components/SettingsSecuritySettings.tsx
-msgid "Upgrade to Organization to configure SSO."
-msgstr "Upgrade to Organization to configure SSO."
-
-#. js-lingui-id: LNDff6
-#: src/modules/settings/roles/components/SettingsRolesList.tsx
-msgid "Upgrade to Organization to create custom roles"
-msgstr "Upgrade to Organization to create custom roles"
-
-#. js-lingui-id: 1BvxoG
-#: src/modules/log-console/components/LogConsole.tsx
-#: src/modules/settings/event-logs/components/SettingsLogs.tsx
-msgid "Upgrade to Organization to see these logs."
-msgstr "Upgrade to Organization to see these logs."
-
-#. js-lingui-id: +C+fSY
-#: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
-msgid "Upgrade to Organization to set record-level conditions."
-msgstr "Upgrade to Organization to set record-level conditions."
-
-#. js-lingui-id: fbsbMC
-#: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
-msgid "Upgrade to Organization to set related records."
-msgstr "Upgrade to Organization to set related records."
-
-#. js-lingui-id: Pe/uhP
-#: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
-msgid "Upgrade to Organization to set validation rules."
-msgstr "Upgrade to Organization to set validation rules."
 
 #. js-lingui-id: KzLXgo
 #: src/modules/settings/admin-panel/ai/components/SettingsAdminAI.tsx
@@ -36613,6 +36658,11 @@ msgstr "What {applicationName} adds to your workspace"
 msgid "What {roleLabel} can do on {objectLabelPlural} matching this record-level permission."
 msgstr "What {roleLabel} can do on {objectLabelPlural} matching this record-level permission."
 
+#. js-lingui-id: OWfn/t
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "What a workspace sees and pays for when it installs the application"
+msgstr "What a workspace sees and pays for when it installs the application"
+
 #. js-lingui-id: 1rpyKy
 #: src/modules/object-core/agents/components/CoreAgentModelSection.tsx
 msgid "What AI model should your agent run on"
@@ -37091,6 +37141,8 @@ msgstr "Working hours start"
 #: src/modules/settings/admin-panel/components/SettingsAdminGeneral.tsx
 #: src/modules/settings/ai/utils/getSettingsAiBreadcrumbLinks.ts
 #: src/modules/settings/applications/components/SettingsApplicationContentPageLayout.tsx
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+#: src/modules/settings/applications/utils/getApplicationBillingPriceUnitOptions.ts
 #: src/modules/settings/billing/components/SettingsBillingLimitEditForm.tsx
 #: src/modules/settings/billing/components/SettingsBillingLimitSpenderSelect.tsx
 #: src/modules/settings/billing/components/SettingsBillingLimitSpenderSelect.tsx
@@ -37116,7 +37168,6 @@ msgstr "Working hours start"
 #: src/pages/settings/ai/SettingsAiUsageUserDetail.tsx
 #: src/pages/settings/ai/SettingsToolDetail.tsx
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationInstalledWorkspaces.tsx
-#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 #: src/pages/settings/applications/SettingsApplicationCommandMenuItemDetail.tsx
 #: src/pages/settings/applications/SettingsApplicationConnectionDetail.tsx
 #: src/pages/settings/applications/SettingsApplicationConnectWithApiKey.tsx

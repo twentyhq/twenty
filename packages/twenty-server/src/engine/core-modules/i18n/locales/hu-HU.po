@@ -10564,7 +10564,7 @@ msgstr "Nem található csatlakoztatott fiók a következő azonosítóhoz: \"{c
 #. js-lingui-id: clzF4d
 #: src/modules/calendar/calendar-event-creation-manager/services/calendar-event-composer.service.ts
 msgid "No Google, Microsoft or CalDAV account with calendar sync is available to you in this workspace"
-msgstr ""
+msgstr "Ebben a munkaterületen nem áll rendelkezésére naptárszinkronizálással rendelkező Google-, Microsoft- vagy CalDAV-fiók"
 
 #. js-lingui-id: oRDTVp
 #: src/modules/calendar/calendar-event-creation-manager/services/calendar-event-composer.service.ts
@@ -15558,7 +15558,7 @@ msgstr "A tartomány nem egyezik az e-mail tartományával."
 #. js-lingui-id: NpS448
 #: src/engine/core-modules/application/application-package/utils/assert-tarball-integrity-or-throw.util.ts
 msgid "The downloaded application package does not match its published checksum, so it was not installed."
-msgstr ""
+msgstr "A letöltött alkalmazáscsomag nem egyezik a közzétett ellenőrzőösszegével, ezért nem lett telepítve."
 
 #. js-lingui-id: usKG5/
 #: src/engine/core-modules/tool/tools/email-tool/exceptions/email-tool.exception.ts
@@ -16449,7 +16449,7 @@ msgstr "Ez az alkalmazásváltozó-hatókör nem támogatott."
 #. js-lingui-id: HhxejA
 #: src/engine/core-modules/application/application-registration-version/utils/resolve-expected-tarball-integrity-or-throw.util.ts
 msgid "This application version was changed on its registry after it was first seen, so it was not installed."
-msgstr ""
+msgstr "Az alkalmazás ezen verzióját a beállításjegyzékében az első észlelése után módosították, ezért nem lett telepítve."
 
 #. js-lingui-id: akCeIt
 #: src/engine/core-modules/billing/billing.exception.ts

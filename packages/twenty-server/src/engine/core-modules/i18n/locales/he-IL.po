@@ -10564,7 +10564,7 @@ msgstr "לא נמצא חשבון מחובר עבור המזהה \"{connectedAcco
 #. js-lingui-id: clzF4d
 #: src/modules/calendar/calendar-event-creation-manager/services/calendar-event-composer.service.ts
 msgid "No Google, Microsoft or CalDAV account with calendar sync is available to you in this workspace"
-msgstr ""
+msgstr "אין חשבון Google, Microsoft או CalDAV עם סנכרון יומן שזמין לך במרחב העבודה הזה"
 
 #. js-lingui-id: oRDTVp
 #: src/modules/calendar/calendar-event-creation-manager/services/calendar-event-composer.service.ts
@@ -15558,7 +15558,7 @@ msgstr "הדומיין אינו תואם לדומיין הדוא\"ל שלך."
 #. js-lingui-id: NpS448
 #: src/engine/core-modules/application/application-package/utils/assert-tarball-integrity-or-throw.util.ts
 msgid "The downloaded application package does not match its published checksum, so it was not installed."
-msgstr ""
+msgstr "חבילת היישום שהורדה אינה תואמת לסכום הביקורת שפורסם עבורה, ולכן לא הותקנה."
 
 #. js-lingui-id: usKG5/
 #: src/engine/core-modules/tool/tools/email-tool/exceptions/email-tool.exception.ts
@@ -16449,7 +16449,7 @@ msgstr "היקף משתנה יישום זה אינו נתמך."
 #. js-lingui-id: HhxejA
 #: src/engine/core-modules/application/application-registration-version/utils/resolve-expected-tarball-integrity-or-throw.util.ts
 msgid "This application version was changed on its registry after it was first seen, so it was not installed."
-msgstr ""
+msgstr "גרסת יישום זו שונתה ברישום שלה לאחר שנצפתה לראשונה, ולכן לא הותקנה."
 
 #. js-lingui-id: akCeIt
 #: src/engine/core-modules/billing/billing.exception.ts

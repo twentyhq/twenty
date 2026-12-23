@@ -10564,7 +10564,7 @@ msgstr "Није пронађен повезани налог за ID \"{connect
 #. js-lingui-id: clzF4d
 #: src/modules/calendar/calendar-event-creation-manager/services/calendar-event-composer.service.ts
 msgid "No Google, Microsoft or CalDAV account with calendar sync is available to you in this workspace"
-msgstr ""
+msgstr "Ниједан Google, Microsoft или CalDAV налог са синхронизацијом календара вам није доступан у овом радном простору"
 
 #. js-lingui-id: oRDTVp
 #: src/modules/calendar/calendar-event-creation-manager/services/calendar-event-composer.service.ts
@@ -15558,7 +15558,7 @@ msgstr "Домен се не поклапа са доменом ваше е-по
 #. js-lingui-id: NpS448
 #: src/engine/core-modules/application/application-package/utils/assert-tarball-integrity-or-throw.util.ts
 msgid "The downloaded application package does not match its published checksum, so it was not installed."
-msgstr ""
+msgstr "Преузети пакет апликације се не подудара са објављеном контролном сумом, па није инсталиран."
 
 #. js-lingui-id: usKG5/
 #: src/engine/core-modules/tool/tools/email-tool/exceptions/email-tool.exception.ts
@@ -16449,7 +16449,7 @@ msgstr "Овај опсег променљиве апликације није �
 #. js-lingui-id: HhxejA
 #: src/engine/core-modules/application/application-registration-version/utils/resolve-expected-tarball-integrity-or-throw.util.ts
 msgid "This application version was changed on its registry after it was first seen, so it was not installed."
-msgstr ""
+msgstr "Ова верзија апликације је измењена у свом регистру након што је први пут виђена, па није инсталирана."
 
 #. js-lingui-id: akCeIt
 #: src/engine/core-modules/billing/billing.exception.ts

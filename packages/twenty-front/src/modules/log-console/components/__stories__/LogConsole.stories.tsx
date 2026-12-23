@@ -34,6 +34,7 @@ import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 import { REACT_APP_SERVER_BASE_URL } from '~/config';
 import {
   BillingEntitlementKey,
+  BillingPlanKey,
   EventLogFilterOperand,
   type EventLogsLiveSubscription,
   type EventLogsQuery,
@@ -789,6 +790,38 @@ export const LockedTab: Story = {
 
     await userEvent.click(await canvas.findByRole('tab', { name: 'Security' }));
     await canvas.findByText('Upgrade to Organization to see these logs.');
+  },
+};
+
+export const LockedTabWithEnterpriseOnSale: Story = {
+  beforeEach: LockedTab.beforeEach,
+  parameters: {
+    msw: {
+      handlers: [
+        http.get(`${REACT_APP_SERVER_BASE_URL}/client-config`, () =>
+          HttpResponse.json({
+            ...mockedClientConfig,
+            isClickHouseConfigured: true,
+            billing: {
+              ...mockedClientConfig.billing,
+              sellablePlanKeys: [
+                BillingPlanKey.PRO_V2,
+                BillingPlanKey.ORGANIZATION_V3,
+                BillingPlanKey.ENTERPRISE_V2,
+              ],
+            },
+          }),
+        ),
+        ...(meta.parameters?.msw.handlers ?? []),
+      ],
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await userEvent.click(await canvas.findByRole('tab', { name: 'Security' }));
+    await canvas.findByText('Enterprise feature');
+    await canvas.findByText('Upgrade to Enterprise to see these logs.');
   },
 };
 
