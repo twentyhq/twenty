@@ -10,7 +10,12 @@ export const updateAlloSettingsOrThrow = async ({
   contactCreationPolicy,
   isNameMatchingEnabled,
   isContactSyncEnabled,
-}: Partial<AlloSettings>): Promise<AlloSettings> => {
+}: Partial<
+  Pick<
+    AlloSettings,
+    'contactCreationPolicy' | 'isNameMatchingEnabled' | 'isContactSyncEnabled'
+  >
+>): Promise<AlloSettings> => {
   if (isDefined(contactCreationPolicy)) {
     await saveApplicationVariableOrThrow({
       key: ALLO_APPLICATION_VARIABLE_KEYS.contactCreationPolicy,
