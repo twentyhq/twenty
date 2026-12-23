@@ -28,16 +28,11 @@
 
 ## Heads up
 
-- **Twenty decides the contact.** When you connect, and each time you edit a
-  person, Twenty replaces the name, job title, phones and emails of the Allo
-  contact with their number, even one first saved in Allo.
-- **Connecting updates your people and companies.** Twenty saves an Allo id on
-  each one it sends, so workflows that run on any person or company update will
-  run.
-- **Turn off Allo's own Twenty integration.** With both on, every call is logged
-  twice.
-- **One Allo team per workspace.** Every connection must use a key of the same
-  team.
+- **Twenty overwrites Allo contacts** with the same phone number, when you
+  connect and each time you edit a person.
+- **Connecting updates your people and companies**, which runs any workflow that
+  starts on those updates.
+- **Turn off Allo's own Twenty integration**, or every call is logged twice.
 
 Sync rules, limits and self-hosting are covered in the
 [setup guide](https://github.com/twentyhq/twenty/blob/main/packages/twenty-apps/public/allo/SETUP.md).
