@@ -140,11 +140,13 @@ export const WorkspaceCustomApplication: Story = {
       { timeout: 5000 },
     );
 
+    await waitFor(() =>
+      expect(canUse).not.toHaveAttribute('aria-disabled', 'true'),
+    );
+    await expect(canUse).not.toBeChecked();
+
+    await userEvent.click(canUse);
+
     await expect(canUse).toBeChecked();
-    await expect(canUse).toHaveAttribute('aria-disabled', 'true');
-    await expect(canvas.getByText('Always available')).toBeVisible();
-    await expect(
-      canvas.queryByRole('checkbox', { name: 'Send notification' }),
-    ).not.toBeInTheDocument();
   },
 };
