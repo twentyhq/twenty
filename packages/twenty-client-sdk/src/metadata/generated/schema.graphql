@@ -1353,6 +1353,7 @@ enum BillingSubscriptionCollectionMethod {
 type BillingSubscriptionItem {
   applicationLogoUrl: String
   applicationName: String
+  applicationPriceFreeQuantity: Int
   applicationPricePer: ApplicationBillingPriceUnit
   billingProduct: BillingProduct!
   creditAmount: Float

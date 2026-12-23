@@ -27,6 +27,7 @@ export const CURRENT_BILLING_SUBSCRIPTION_FRAGMENT = gql`
       applicationName
       applicationLogoUrl
       applicationPricePer
+      applicationPriceFreeQuantity
       billingProduct {
         name
         description

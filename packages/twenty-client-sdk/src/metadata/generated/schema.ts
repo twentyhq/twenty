@@ -1190,6 +1190,7 @@ export type BillingSubscriptionCollectionMethod = 'CHARGE_AUTOMATICALLY' | 'SEND
 export interface BillingSubscriptionItem {
     applicationLogoUrl?: Scalars['String']
     applicationName?: Scalars['String']
+    applicationPriceFreeQuantity?: Scalars['Int']
     applicationPricePer?: ApplicationBillingPriceUnit
     billingProduct: BillingProduct
     creditAmount?: Scalars['Float']
@@ -6214,6 +6215,7 @@ export interface BillingSubscriptionGenqlSelection{
 export interface BillingSubscriptionItemGenqlSelection{
     applicationLogoUrl?: boolean | number
     applicationName?: boolean | number
+    applicationPriceFreeQuantity?: boolean | number
     applicationPricePer?: boolean | number
     billingProduct?: BillingProductGenqlSelection
     creditAmount?: boolean | number

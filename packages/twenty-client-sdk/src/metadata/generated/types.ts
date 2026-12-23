@@ -2902,6 +2902,9 @@ export default {
             "applicationName": [
                 4
             ],
+            "applicationPriceFreeQuantity": [
+                2
+            ],
             "applicationPricePer": [
                 67
             ],

@@ -1,9 +1,10 @@
 /* @license Enterprise */
 
 import { UseFilters, UsePipes, UseGuards } from '@nestjs/common';
-import { Parent, ResolveField } from '@nestjs/graphql';
+import { Int, Parent, ResolveField } from '@nestjs/graphql';
 import { InjectRepository } from '@nestjs/typeorm';
 
+import { type ApplicationBillingPrice } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 import { Repository } from 'typeorm';
 
@@ -114,18 +115,48 @@ export class BillingSubscriptionItemResolver {
     @Parent() billingSubscriptionItem: BillingSubscriptionItemEntity,
     @AuthWorkspace() workspace: WorkspaceEntity,
   ): Promise<string | null> {
-    const application = await this.findInstalledApplication({
+    const acceptedPrice = await this.findAcceptedApplicationPrice({
       billingSubscriptionItem,
       workspaceId: workspace.id,
     });
 
-    return (
-      application?.acceptedBillingPrices?.find(
-        (price) =>
-          price.universalIdentifier ===
-          billingSubscriptionItem.billingProduct?.metadata
-            .applicationPriceUniversalIdentifier,
-      )?.per ?? null
+    return acceptedPrice?.per ?? null;
+  }
+
+  @ResolveField(() => Int, { nullable: true })
+  @UseGuards(NoPermissionGuard)
+  async applicationPriceFreeQuantity(
+    @Parent() billingSubscriptionItem: BillingSubscriptionItemEntity,
+    @AuthWorkspace() workspace: WorkspaceEntity,
+  ): Promise<number | null> {
+    const acceptedPrice = await this.findAcceptedApplicationPrice({
+      billingSubscriptionItem,
+      workspaceId: workspace.id,
+    });
+
+    return acceptedPrice?.freeQuantity ?? null;
+  }
+
+  private async findAcceptedApplicationPrice({
+    billingSubscriptionItem,
+    workspaceId,
+  }: {
+    billingSubscriptionItem: Pick<
+      BillingSubscriptionItemEntity,
+      'billingProduct'
+    >;
+    workspaceId: string;
+  }): Promise<ApplicationBillingPrice | undefined> {
+    const application = await this.findInstalledApplication({
+      billingSubscriptionItem,
+      workspaceId,
+    });
+
+    return application?.acceptedBillingPrices?.find(
+      (price) =>
+        price.universalIdentifier ===
+        billingSubscriptionItem.billingProduct?.metadata
+          .applicationPriceUniversalIdentifier,
     );
   }
 

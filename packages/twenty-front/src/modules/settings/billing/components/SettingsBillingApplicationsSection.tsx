@@ -73,6 +73,7 @@ type SettingsBillingApplicationsSectionProps = {
     quantity?: number | null;
     unitAmount?: number | null;
     applicationPricePer?: ApplicationBillingPriceUnit | null;
+    applicationPriceFreeQuantity?: number | null;
     applicationName?: string | null;
     applicationLogoUrl?: string | null;
     connectedAccountOwners?: BillingApplicationConnectedAccountOwnerWithName[];
@@ -97,7 +98,7 @@ export const SettingsBillingApplicationsSection = ({
   const formatMonthlyAmount = (cents: number) =>
     `$${formatNumber(
       getMonthlyAmountFromBillingPeriodCents({ cents, isYearlyPlan }),
-      { decimals: 2 },
+      { decimals: 2, minimumDecimals: 2 },
     )}`;
 
   const formatQuantity = ({
@@ -132,7 +133,7 @@ export const SettingsBillingApplicationsSection = ({
     <Section.Root>
       <Section.Header
         title={t`Apps`}
-        description={t`Paid apps installed in this workspace. Prices are added to your invoice`}
+        description={t`Added to your invoice at the price accepted when each app was installed`}
       />
       <StyledSettingsBillingCard>
         <StyledSettingsBillingCardHeader>
@@ -151,6 +152,8 @@ export const SettingsBillingApplicationsSection = ({
           {applicationSubscriptionItems.map((applicationSubscriptionItem) => {
             const quantity = applicationSubscriptionItem.quantity ?? 0;
             const unitAmountCents = applicationSubscriptionItem.unitAmount ?? 0;
+            const freeQuantity =
+              applicationSubscriptionItem.applicationPriceFreeQuantity;
 
             return (
               <StyledApplicationRow key={applicationSubscriptionItem.id}>
@@ -161,6 +164,12 @@ export const SettingsBillingApplicationsSection = ({
                   }}
                 />
                 <StyledApplicationAmount>
+                  {isDefined(freeQuantity) && (
+                    <Text render={<span />} size="md" color="tertiary">
+                      {t`First ${freeQuantity} free`}
+                      {' · '}
+                    </Text>
+                  )}
                   <Tooltip
                     side="top"
                     delay={TooltipDelay.shortDelay}

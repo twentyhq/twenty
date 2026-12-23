@@ -68,8 +68,8 @@ export const Monthly: Story = {
 
     expect(await canvas.findByText('2 paid apps')).toBeVisible();
     expect(await canvas.findByText('LinkedIn')).toBeVisible();
-    expect(await canvas.findByText('4 accounts × $7 ·')).toBeVisible();
-    expect(await canvas.findByText('$28')).toBeVisible();
+    expect(await canvas.findByText('4 accounts × $7.00 ·')).toBeVisible();
+    expect(await canvas.findByText('$28.00')).toBeVisible();
   },
 };
 
@@ -77,7 +77,7 @@ export const ConnectedAccountOwnersTooltip: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    await userEvent.hover(await canvas.findByText('4 accounts × $7 ·'));
+    await userEvent.hover(await canvas.findByText('4 accounts × $7.00 ·'));
 
     const body = within(canvasElement.ownerDocument.body);
 
@@ -101,6 +101,22 @@ export const ConnectedAccountOwnersTooltip: Story = {
   },
 };
 
+export const FreeUnits: Story = {
+  args: {
+    applicationSubscriptionItems: [
+      { ...APPLICATION_SUBSCRIPTION_ITEMS[0], applicationPriceFreeQuantity: 3 },
+      APPLICATION_SUBSCRIPTION_ITEMS[1],
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    expect(await canvas.findByText('First 3 free ·')).toBeVisible();
+    expect(canvas.getAllByText(/free/)).toHaveLength(1);
+    expect(await canvas.findByText('4 accounts × $7.00 ·')).toBeVisible();
+  },
+};
+
 export const Yearly: Story = {
   args: {
     applicationSubscriptionItems: YEARLY_APPLICATION_SUBSCRIPTION_ITEMS,
@@ -109,8 +125,8 @@ export const Yearly: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    expect(await canvas.findByText('4 members × $2 ·')).toBeVisible();
-    expect(await canvas.findByText('$8')).toBeVisible();
+    expect(await canvas.findByText('4 members × $2.00 ·')).toBeVisible();
+    expect(await canvas.findByText('$8.00')).toBeVisible();
   },
 };
 
