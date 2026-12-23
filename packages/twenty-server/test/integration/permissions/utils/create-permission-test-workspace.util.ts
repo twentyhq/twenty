@@ -145,8 +145,9 @@ export const createPermissionTestWorkspace =
 
     const createRecordSharedWithMember = async (
       workspaceMemberId: string,
+      values: object = {},
     ): Promise<string> => {
-      const recordId = await createRecord({});
+      const recordId = await createRecord(values);
 
       await updateFeatureFlag({
         featureFlag: FeatureFlagKey.IS_RECORD_LEVEL_SHARING_ENABLED,
@@ -229,6 +230,10 @@ export const createPermissionTestWorkspace =
         outsideRegionFilter: await createRecord({ region: 'americas' }),
         sharedWithMemberWithoutAccess: await createRecordSharedWithMember(
           workspaceMemberIds.none,
+        ),
+        sharedOutsideCategoryFilter: await createRecordSharedWithMember(
+          workspaceMemberIds.none,
+          { category: 'other' },
         ),
         lowVisibilityTier: await createRecord({ visibilityTier: 'LOW' }),
         mediumVisibilityTier: await createRecord({ visibilityTier: 'MEDIUM' }),

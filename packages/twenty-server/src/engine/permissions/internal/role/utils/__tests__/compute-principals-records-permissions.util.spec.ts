@@ -149,6 +149,19 @@ const computeForAuthContext = ({
     : NO_ROLE_RECORDS_PERMISSIONS;
 };
 
+const PREDICATE: RowLevelPermissionPredicate = {
+  id: 'predicate-id',
+  roleId: 'role-id',
+  objectMetadataId: OBJECT_ID,
+  fieldMetadataId: 'field-id',
+  operand: RowLevelPermissionPredicateOperand.IS,
+  value: 'EMEA',
+  subFieldName: null,
+  rowLevelPermissionPredicateGroupId: null,
+  workspaceMemberFieldMetadataId: null,
+  workspaceMemberSubFieldName: null,
+};
+
 describe('computePrincipalsRecordsPermissions', () => {
   it('should resolve a single role unchanged', () => {
     expect(
@@ -204,7 +217,7 @@ describe('computePrincipalsRecordsPermissions', () => {
     ).toEqual(defaultRolePermissions);
   });
 
-  it('should deny an object a limiting role only reaches through an RLS rule', () => {
+  it('should keep an object a limiting role reaches through an RLS rule to the records of that rule', () => {
     const readAllRecords: ObjectRecordsPermissions = {
       canCreateAllRecords: false,
       canReadAllRecords: true,
@@ -241,7 +254,7 @@ describe('computePrincipalsRecordsPermissions', () => {
                 canUpdateRecords: false,
                 canSoftDeleteRecords: false,
                 canDestroyRecords: false,
-                predicates: [],
+                predicates: [PREDICATE],
                 predicateGroups: [],
                 unreadableFields: ['rule-hidden-field-id'],
                 uneditableFields: [],
@@ -257,10 +270,18 @@ describe('computePrincipalsRecordsPermissions', () => {
     expect(recordsPermissions.objects[OBJECT_ID]).toEqual({
       ...readAllRecords,
       canReadAllRecords: false,
+      rowLevelRecordsPermissions: [
+        expect.objectContaining({
+          ruleId: 'rule-id',
+          canReadRecords: true,
+          predicates: [PREDICATE],
+          unreadableFields: ['rule-hidden-field-id'],
+        }),
+      ],
     });
   });
 
-  it('should deny an object a limiting agent only reaches through the RLS rule of the role it shares with the main principal', () => {
+  it('should keep the RLS rule of a role the limiting agent shares with the main principal', () => {
     const rowLevelOnly: ObjectRecordsPermissions = {
       canCreateAllRecords: false,
       canReadAllRecords: false,
@@ -277,7 +298,7 @@ describe('computePrincipalsRecordsPermissions', () => {
           canUpdateRecords: false,
           canSoftDeleteRecords: false,
           canDestroyRecords: false,
-          predicates: [],
+          predicates: [PREDICATE],
           predicateGroups: [],
           unreadableFields: [],
           uneditableFields: [],
@@ -307,7 +328,10 @@ describe('computePrincipalsRecordsPermissions', () => {
     expect(
       recordsPermissions.objects[OBJECT_ID]?.rowLevelRecordsPermissions,
     ).toEqual([
-      expect.objectContaining({ ruleId: 'rule-id', canReadRecords: false }),
+      expect.objectContaining({
+        canReadRecords: true,
+        predicates: [PREDICATE, PREDICATE],
+      }),
     ]);
   });
 
