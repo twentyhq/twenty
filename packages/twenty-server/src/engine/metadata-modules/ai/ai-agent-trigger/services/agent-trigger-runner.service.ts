@@ -242,6 +242,10 @@ export class AgentTriggerRunnerService
     });
 
     if (!isDefined(callerAuthContext)) {
+      this.logger.warn(
+        `Skipping trigger ${triggerId} of agent ${agentId}: the identity it runs as can no longer be used`,
+      );
+
       return null;
     }
 
