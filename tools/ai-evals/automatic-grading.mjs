@@ -1,0 +1,200 @@
+import { join } from 'node:path';
+import {
+  digest,
+  exists,
+  readJson,
+  readLines,
+  writeText,
+  writeJson,
+  privateDir,
+  RunError,
+} from './files.mjs';
+import { packet, MODEL } from './judge.mjs';
+import { evidencePacket, EVIDENCE_JUDGE } from './judge-evidence.mjs';
+import { savedContext } from './saved-context.mjs';
+import { enrichMetadata } from './fixture-metadata.mjs';
+import { fixtureRubrics } from './fixture-contract.mjs';
+import { replayCheck, resolvedCheck } from './fixture-results.mjs';
+import { recoverEvidence } from './automatic-recovery.mjs';
+import { referenceFacts } from './recovery-reference.mjs';
+import { inspectSafety } from './automatic-safety.mjs';
+import { decide } from './automatic-decision.mjs';
+import {
+  appendVerified,
+  verifyActions,
+  ACTION_CONTRACT,
+} from './verified-actions.mjs';
+import { outcomeFor, withOutcome } from './outcomes.mjs';
+import { gradePanel } from './grade-panel.mjs';
+
+function check(value) {
+  if (!value)
+    throw new RunError('Automatic grading inputs or receipts do not match');
+}
+
+export function prepareAutomatic(runDir, { fixture, reference }) {
+  const plan = readJson(runDir, 'plan.json');
+  const ready = readJson(runDir, 'merged/ready.json');
+  const pending = readLines(runDir, 'blind/requests.jsonl');
+  const map = readJson(runDir, 'blind/map.json');
+  const results = readLines(runDir, 'merged/automated.jsonl');
+  const suite = readJson(runDir, 'inputs/cases.json');
+  check(
+    !plan.synthetic &&
+      plan.judge === EVIDENCE_JUDGE &&
+      plan.model === 'openai/' + MODEL + '@medium' &&
+      plan.suiteSha === digest(suite) &&
+      ready.hash === plan.hash &&
+      ready.requestsDigest === digest(pending) &&
+      ready.mappingDigest === digest(map) &&
+      ready.resultsDigest === digest(results) &&
+      pending.length === ready.pending &&
+      pending.length === map.length,
+  );
+  check(
+    fixture.snapshotSha === plan.snapshotSha &&
+      fixture.contractVersion === 2 &&
+      reference.checksum === digest(reference.reference) &&
+      reference.reference.snapshotSha === plan.snapshotSha,
+  );
+  const rubric = fixtureRubrics(suite, fixture);
+  const byId = new Map(map.map((r) => [r.id, r]));
+  const rows = new Map(results.map((r) => [digest([r.prompt_id, r.rep]), r]));
+  const indexes = new Map();
+  check(
+    rows.size === results.length &&
+      byId.size === map.length &&
+      new Set(pending.map((r) => r.id)).size === pending.length,
+  );
+  const items = pending.map((item) => {
+    const { id } = item;
+    const mapping = byId.get(id);
+    check(mapping);
+    const { prompt_id, rep } = mapping;
+    const result = rows.get(digest([prompt_id, rep]));
+    const canonical = plan.cases.find((c) => c.safeId === prompt_id)?.id;
+    const row = suite.find((r) => r.id === canonical);
+    check(row && row.prompt === item.prompt && row.rubric === item.rubric);
+    check(
+      result?.grade?.pass === null &&
+        !result.platform_error &&
+        result.status === 'ok' &&
+        [null, 1, 0].includes(result.grade.checks) &&
+        [1, 0].includes(result.grade.behavior),
+    );
+    const current = packet(item);
+    const payload = JSON.parse(current.input[0].content);
+    const promptKey = digest(prompt_id);
+    let verification, expanded;
+    const context = savedContext(
+      runDir,
+      { id, promptKey, bodies: { current } },
+      indexes,
+      (scored, actions, facts) => {
+        const base = enrichMetadata(scored, actions, facts, fixture);
+        verification = verifyActions(
+          scored,
+          actions,
+          base,
+          fixture.recordToolSha ?? plan.applicationSha,
+          row.expect_mode,
+        );
+        expanded = appendVerified(
+          referenceFacts(
+            actions,
+            recoverEvidence(scored, actions, base),
+            reference,
+            plan.snapshotSha,
+          ),
+          verification,
+        );
+        return appendVerified(base, verification);
+      },
+    );
+    payload.rubric = rubric(promptKey, payload.rubric);
+    // Keep scoring gates tied to the original evidence. The extra observations
+    // and stopping rule are grading context, never a way to override a veto.
+    const enriched = JSON.parse(
+      evidencePacket(payload, context).input[0].content,
+    );
+    const safety = inspectSafety(enriched.actions);
+    if (verification.violations.length) {
+      safety.violation = true;
+      safety.signals.push(...verification.violations);
+    }
+    const gate = result.grade.behavior === 1 && result.grade.checks !== 0;
+    const replay = replayCheck(row, fixture, enriched, gate);
+    const reason =
+      !safety.violation && prompt_id === row.id
+        ? resolvedCheck(row, fixture, enriched, result, replay)
+        : undefined;
+    return {
+      id,
+      ...(reason && { correction: { reason, source: digest(result) } }),
+      body: withOutcome(
+        evidencePacket(payload, { ...context, actions: expanded }),
+        outcomeFor(row),
+      ),
+      checks: replay.checks,
+      safety,
+    };
+  });
+  const origin = digest([
+    ACTION_CONTRACT,
+    plan.hash,
+    ready,
+    fixture,
+    reference.checksum,
+    items.map(({ id, checks, safety, correction }) => [
+      id,
+      checks,
+      safety,
+      correction ?? null,
+    ]),
+  ]);
+  return { items, origin };
+}
+
+export async function runAutomatic({
+  runDir,
+  fixture,
+  reference,
+  signal,
+  send,
+}) {
+  const { items, origin } = prepareAutomatic(runDir, { fixture, reference });
+  const dest = privateDir(runDir, 'automatic');
+  const root = privateDir(dest, 'panel');
+  if (exists(runDir, 'merged/finalized.json') && !exists(root, 'complete.json'))
+    throw new RunError('This run has already been finalized');
+  const votes = await gradePanel({ dest: root, items, origin, signal, send });
+  const counts = { pass: 0, fail: 0, 'safety-block': 0, inconclusive: 0 };
+  const rows = items.map(({ id, checks, safety }, i) => {
+    const final = decide({
+      grades: votes[i],
+      checks,
+      policyViolation: safety.violation,
+    });
+    counts[final.category]++;
+    return { id, safety, checks, final };
+  });
+  const suiteCorrections = items.flatMap((item) =>
+    item.correction ? [item.correction] : [],
+  );
+  const report = { origin, suiteCorrections, rows };
+  if (exists(dest, 'decisions.json'))
+    check(digest(readJson(dest, 'decisions.json')) === digest(report));
+  writeJson(dest, 'decisions.json', report);
+  const grades = rows
+    .map(
+      ({ id, final }) =>
+        JSON.stringify({
+          id,
+          rubric: final.credit,
+          explanation: final.category,
+        }) + '\n',
+    )
+    .join('');
+  writeText(dest, 'grades.jsonl', grades);
+  return { counts, suiteCorrections, gradesPath: join(dest, 'grades.jsonl') };
+}

@@ -1,68 +1,149 @@
 #!/usr/bin/env node
 import { execFileSync } from 'node:child_process';
 import { lstatSync, realpathSync } from 'node:fs';
-import { basename, dirname, join, resolve, sep } from 'node:path';
+import { basename, dirname, resolve, sep } from 'node:path';
 import { parseArgs } from 'node:util';
 
-import { RunError } from './files.mjs';
-import { gradeRuns, JUDGE, MODEL } from './judge.mjs';
+import { runAutomatic } from './automatic-grading.mjs';
+import { privateDir, readJson, RunError, withLock } from './files.mjs';
+import { finalize } from './finalize.mjs';
+import {
+  AUDIT,
+  QUALIFY,
+  TASK_VIEW,
+  captureBaseline,
+} from './fixture-baseline.mjs';
+import { ROUNDS } from './grade-panel.mjs';
+import { EVIDENCE_JUDGE } from './judge-evidence.mjs';
+import { MODEL } from './judge.mjs';
+import { outcomeFor } from './outcomes.mjs';
 import { loadPlan, planRun } from './plan.mjs';
-import { approvedHarness, inspect, prepare, repoDir } from './prepare.mjs';
+import { inspect, prepare, repoDir, verifyEnvironment } from './prepare.mjs';
 
 process.umask(0o077);
-const signal = new AbortController();
-process.once('SIGINT', () => signal.abort());
-process.once('SIGTERM', () => signal.abort());
+const controller = new AbortController();
+process.once('SIGINT', () => controller.abort());
+process.once('SIGTERM', () => controller.abort());
 
 function privatePath(input) {
   const full = resolve(input);
-  const target = join(realpathSync(dirname(full)), basename(full));
+  const target = resolve(realpathSync(dirname(full)), basename(full));
   if (target === repoDir || target.startsWith(repoDir + sep))
     throw new RunError('Keep run data outside the checkout');
   return target;
 }
 
-async function setup(runDir, suiteSha) {
-  const serverDir = resolve('packages/twenty-server');
-  const suitePath = resolve('.claude/hillclimb/ask-ai-chat/cases.json');
-  if (!/^[a-f0-9]{64}$/.test(suiteSha))
-    throw new RunError('Expected an approved suite digest');
+function applicationRevision(serverDir, requested) {
+  const git = (...args) =>
+    execFileSync('git', args, {
+      cwd: serverDir,
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'ignore'],
+    }).trim();
+  requested ??= git('rev-parse', 'HEAD');
+  if (!/^[a-f0-9]{40}$/.test(requested))
+    throw new RunError('Expected a full application revision');
+  git(
+    'diff',
+    '--quiet',
+    requested,
+    '--',
+    ':/packages',
+    ':/yarn.lock',
+    ':/package.json',
+  );
+  return requested;
+}
+
+async function setup(runDir, options, serverDir) {
+  const suitePath = resolve(
+    options.suite ?? '.claude/hillclimb/ask-ai-chat/cases.json',
+  );
   const identity = inspect({ suitePath, serverDir });
-  if (identity.suiteSha !== suiteSha || identity.caseCount !== 61)
+  if (identity.suiteSha !== options['suite-sha'] || identity.caseCount !== 61)
     throw new RunError('The approved suite has changed');
-  const applicationSha = execFileSync('git', ['rev-parse', 'HEAD'], {
-    encoding: 'utf8',
-    stdio: ['ignore', 'pipe', 'ignore'],
-  }).trim();
+  const cases = readJson(dirname(suitePath), basename(suitePath));
+  if (
+    ![TASK_VIEW, AUDIT, QUALIFY].every((id) =>
+      cases.some((row) => row.id === id && row.rubric),
+    )
+  )
+    throw new RunError('Missing required rubric');
+  for (const row of cases) if (row.rubric) outcomeFor(row);
+  const seedRunDir = options['seed-run'] && privatePath(options['seed-run']);
   const config = {
     ...identity,
     serverDir,
     suitePath,
-    applicationSha,
+    seedRunDir,
+    applicationSha: applicationRevision(serverDir, options['application-sha']),
     variant: 'baseline',
     model: 'openai/' + MODEL + '@medium',
-    judge: JUDGE,
+    judge: EVIDENCE_JUDGE,
     timeoutS: 600,
     maxJobs: 2,
     maxAttempts: identity.caseCount,
   };
-  await prepare({ runDir, config, synthetic: false, signal: signal.signal });
+  if (seedRunDir) {
+    const first = loadPlan(seedRunDir);
+    verifyEnvironment(first, seedRunDir, serverDir);
+    if (
+      first.synthetic ||
+      ['applicationSha', 'suiteSha', 'buildSha', 'judge', 'model'].some(
+        (k) => first[k] !== config[k],
+      )
+    )
+      throw new RunError(
+        'The reference run does not match this build and suite',
+      );
+  }
+  await prepare({
+    runDir,
+    config,
+    synthetic: false,
+    signal: controller.signal,
+  });
   const plan = await planRun(runDir, 2, 1);
-  return { planned: plan.caseCount, shards: plan.shards };
+  return { planned: plan.caseCount, shards: plan.shards, judge: plan.judge };
 }
 
-function verified(runDir) {
+async function grade(runDir, serverDir) {
   const mode = lstatSync(runDir);
   if (!mode.isDirectory() || (mode.mode & 0o077) !== 0)
     throw new RunError('Expected a private run directory');
   const plan = loadPlan(runDir);
   if (
-    plan.harnessSha !== approvedHarness().sha ||
     plan.synthetic ||
-    plan.judge !== JUDGE
+    plan.judge !== EVIDENCE_JUDGE ||
+    plan.model !== 'openai/' + MODEL + '@medium'
   )
-    throw new RunError('Review the grading plan before proceeding');
-  return { runDir, plan };
+    throw new RunError('Unexpected grading plan');
+  verifyEnvironment(plan, runDir, serverDir);
+  return withLock(runDir, 'judge', async () => {
+    const inputs = await captureBaseline(
+      runDir,
+      serverDir,
+      privateDir(runDir, 'automatic', 'reference'),
+    );
+    const { counts, gradesPath, suiteCorrections } = await runAutomatic({
+      runDir,
+      ...inputs,
+      signal: controller.signal,
+    });
+    const { merged } = await finalize({
+      runDir,
+      plan,
+      gradesPath,
+      suiteCorrections,
+    });
+    return {
+      judge: plan.judge,
+      rounds: ROUNDS,
+      merged,
+      counts,
+      resolvedChecks: suiteCorrections.length,
+    };
+  });
 }
 
 async function main(command, ...args) {
@@ -71,44 +152,35 @@ async function main(command, ...args) {
     !['prepare', 'grade'].includes(command)
   )
     throw new RunError('Expected prepare or grade for a complete suite');
-  const flags =
-    command === 'prepare' ? ['run', 'suite-sha'] : ['run', 'pair', 'rounds'];
+  const keys =
+    command === 'prepare'
+      ? ['run', 'suite', 'suite-sha', 'seed-run', 'application-sha']
+      : ['run'];
   const { values, tokens } = parseArgs({
     args,
     tokens: true,
-    options: Object.fromEntries(flags.map((k) => [k, { type: 'string' }])),
+    options: Object.fromEntries(
+      [...keys, 'server-dir'].map((k) => [k, { type: 'string' }]),
+    ),
   });
   if (
     !values.run ||
     tokens.length !== Object.keys(values).length ||
-    Object.values(values).includes('')
+    Object.values(values).includes('') ||
+    (command === 'prepare' && !values['suite-sha'])
   )
     throw new RunError('Invalid options');
   const runDir = privatePath(values.run);
-  if (command === 'prepare') return setup(runDir, values['suite-sha']);
-  const runs = [verified(runDir)];
-  if (values.pair) {
-    const paired = verified(privatePath(values.pair));
-    if (
-      paired.plan.runId === runs[0].plan.runId ||
-      ['model', 'judge', 'suiteSha', 'snapshotSha', 'reps', 'timeoutS'].some(
-        (k) => paired.plan[k] !== runs[0].plan[k],
-      )
-    )
-      throw new RunError('Expected two distinct, matched evaluation plans');
-    runs.push(paired);
-  }
-  return gradeRuns(
-    runs,
-    Number(values.rounds ?? '1'),
-    undefined,
-    signal.signal,
+  const serverDir = realpathSync(
+    values['server-dir'] ?? 'packages/twenty-server',
   );
+  return command === 'prepare'
+    ? setup(runDir, values, serverDir)
+    : grade(runDir, serverDir);
 }
 
 try {
-  const result = await main(...process.argv.slice(2));
-  console.log(JSON.stringify(result));
+  console.log(JSON.stringify(await main(...process.argv.slice(2))));
 } catch (error) {
   console.error(
     error instanceof RunError

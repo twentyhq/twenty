@@ -12,6 +12,7 @@ import {
   writeText,
 } from './files.mjs';
 import { jsonLines } from './merge.mjs';
+import { applyResolvedChecks } from './fixture-results.mjs';
 
 function importVerdicts(mapping, gradesPath) {
   const submitted = gradesPath
@@ -43,7 +44,12 @@ function importVerdicts(mapping, gradesPath) {
   }));
 }
 
-export async function finalize({ runDir, plan, gradesPath }) {
+export async function finalize({
+  runDir,
+  plan,
+  gradesPath,
+  suiteCorrections = [],
+}) {
   return withLock(runDir, 'publish', async () => {
     const ready = readJson(runDir, 'merged/ready.json');
     const automated = readLines(runDir, 'merged/automated.jsonl');
@@ -59,6 +65,7 @@ export async function finalize({ runDir, plan, gradesPath }) {
 
     const verdicts = importVerdicts(mapping, gradesPath);
     const gradesDigest = digest(verdicts);
+    const resolvedDigest = digest(suiteCorrections);
     const marker = 'merged/finalized.json';
     const destination = 'merged/' + plan.variant;
     if (exists(runDir, marker)) {
@@ -66,6 +73,7 @@ export async function finalize({ runDir, plan, gradesPath }) {
       if (
         current.hash !== plan.hash ||
         current.gradesDigest !== gradesDigest ||
+        (current.resolvedDigest ?? digest([])) !== resolvedDigest ||
         current.resultsDigest !==
           digest(readLines(runDir, destination, 'results.jsonl'))
       ) {
@@ -74,7 +82,7 @@ export async function finalize({ runDir, plan, gradesPath }) {
       return current;
     }
     const { rows, merged, missing } = mergeRubricGrades(
-      automated,
+      applyResolvedChecks(automated, suiteCorrections),
       readJson(runDir, 'inputs/cases.json'),
       verdicts,
     );
@@ -93,6 +101,7 @@ export async function finalize({ runDir, plan, gradesPath }) {
     }
     const finalized = {
       hash: plan.hash,
+      ...(suiteCorrections.length && { resolvedDigest }),
       resultsDigest: digest(rows),
       gradesDigest,
       merged,

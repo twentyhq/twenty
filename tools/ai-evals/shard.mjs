@@ -81,6 +81,10 @@ export async function runShard({
       : await openSandbox({ runDir, config: { serverDir }, workDir, signal });
     let code;
     try {
+      const clock = exists(root, 'clock.json')
+        ? readJson(root, 'clock.json')
+        : { startMs: Date.now() };
+      writeJson(root, 'clock.json', { startMs: clock.startMs });
       code = await childProcess({
         runDir,
         plan,
@@ -88,6 +92,10 @@ export async function runShard({
         signal,
         workDir,
         env: sandbox?.env ?? { PATH: process.env.PATH, TZ: 'UTC' },
+      });
+      writeJson(root, 'clock.json', {
+        startMs: clock.startMs,
+        endMs: Date.now(),
       });
     } finally {
       await sandbox?.close();

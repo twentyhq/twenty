@@ -7,6 +7,7 @@ import { approvedHarness, inspect, prepare, repoDir } from './prepare.mjs';
 import { loadPlan, planRun, positiveInteger } from './plan.mjs';
 import { run } from './pool.mjs';
 import { merge } from './merge.mjs';
+import { EVIDENCE_JUDGE } from './judge-evidence.mjs';
 import { finalize, report } from './finalize.mjs';
 
 const commands = {
@@ -146,6 +147,8 @@ Keep run directories private and outside the checkout. See tools/ai-evals/README
     return { completed, pending, synthetic: plan.synthetic };
   }
   if (command === 'finalize') {
+    if (!plan.synthetic && plan.judge === EVIDENCE_JUDGE)
+      throw new RunError('Use ci.mjs grade for a managed evaluation');
     const { merged } = await finalize({
       runDir,
       plan,
