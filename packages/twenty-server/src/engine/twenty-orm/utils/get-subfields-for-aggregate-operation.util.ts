@@ -38,6 +38,8 @@ export const getSubfieldsForAggregateOperation = (
       ];
     case FieldMetadataType.RICH_TEXT:
       return ['blocknote', 'markdown', 'tiptap'];
+    case FieldMetadataType.AVATAR:
+      return ['iconName', 'emoji', 'files'];
     default:
       throw new Error(`Unsupported composite field type: ${fieldType}`);
   }

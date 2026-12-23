@@ -116,6 +116,38 @@ describe('isFieldValueEmpty', () => {
     ).toBe(false);
   });
 
+  it('should return correct value for avatar field', () => {
+    const emptyAvatar = {
+      iconName: null,
+      iconColor: 'blue',
+      emoji: null,
+      backgroundColor: 'turquoise',
+      files: [],
+    };
+
+    expect(
+      isFieldValueEmpty({
+        fieldDefinition: { type: FieldMetadataType.AVATAR },
+        fieldValue: emptyAvatar,
+      }),
+    ).toBe(true);
+    expect(
+      isFieldValueEmpty({
+        fieldDefinition: { type: FieldMetadataType.AVATAR },
+        fieldValue: { ...emptyAvatar, emoji: '🚀' },
+      }),
+    ).toBe(false);
+    expect(
+      isFieldValueEmpty({
+        fieldDefinition: { type: FieldMetadataType.AVATAR },
+        fieldValue: {
+          ...emptyAvatar,
+          files: [{ fileId: 'file-id', label: 'picture.png' }],
+        },
+      }),
+    ).toBe(false);
+  });
+
   it('should return correct value for links field', () => {
     expect(
       isFieldValueEmpty({

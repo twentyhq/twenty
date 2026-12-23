@@ -149,6 +149,7 @@ export const fromUpdateFieldInputToFlatFieldMetadata = ({
     }
   >((accumulator, { fromFlatFieldMetadata, toFlatFieldMetadata }) => {
     const sideEffectResult = handleFlatFieldMetadataUpdateSideEffect({
+      workspaceCustomApplicationUniversalIdentifier,
       flatViewFilterMaps,
       flatViewGroupMaps,
       flatObjectMetadataMaps: existingFlatObjectMetadataMaps,
@@ -182,6 +183,7 @@ export const fromUpdateFieldInputToFlatFieldMetadata = ({
       flatViewFieldsToDelete,
       flatViewFieldsToUpdate,
       flatViewSortsToDelete,
+      flatViewSortsToUpdate,
       flatViewsToUpdate,
     } = sideEffectResult.result;
 
@@ -238,6 +240,10 @@ export const fromUpdateFieldInputToFlatFieldMetadata = ({
       flatViewSortsToDelete: [
         ...accumulator.flatViewSortsToDelete,
         ...flatViewSortsToDelete,
+      ],
+      flatViewSortsToUpdate: [
+        ...accumulator.flatViewSortsToUpdate,
+        ...flatViewSortsToUpdate,
       ],
       flatViewsToUpdate: [
         ...accumulator.flatViewsToUpdate,

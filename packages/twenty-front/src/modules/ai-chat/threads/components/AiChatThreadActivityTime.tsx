@@ -6,7 +6,6 @@ import { useIsAiChatThreadShownAsUnread } from '@/ai-chat/threads/hooks/useIsAiC
 import { useFormatAiChatThreadDate } from '@/ai-chat/threads/hooks/useFormatAiChatThreadDate';
 import { aiChatThreadInboxStatusFamilySelector } from '@/ai-chat/threads/states/selectors/aiChatThreadInboxStatusFamilySelector';
 import { type AiChatThreadRecord } from '@/ai-chat/threads/types/AiChatThreadRecord';
-import { type AiChatThreadRowVariant } from '@/ai-chat/threads/types/AiChatThreadRowVariant';
 import { getAiChatThreadLastActivityAt } from '@/ai-chat/threads/utils/getAiChatThreadLastActivityAt';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { beautifyPastDateRelativeToNowShort } from '~/utils/date-utils';
@@ -17,12 +16,10 @@ const StyledActivityTime = styled.div`
 
 type AiChatThreadActivityTimeProps = {
   thread: AiChatThreadRecord;
-  variant?: AiChatThreadRowVariant;
 };
 
 export const AiChatThreadActivityTime = ({
   thread,
-  variant = 'default',
 }: AiChatThreadActivityTimeProps) => {
   const { t } = useLingui();
   const isUnread = useIsAiChatThreadShownAsUnread(thread);
@@ -58,14 +55,11 @@ export const AiChatThreadActivityTime = ({
     }
   };
 
-  const readActivityTimeColor =
-    variant === 'compact' ? 'secondary' : 'tertiary';
-
   return (
     <Text
       render={<StyledActivityTime />}
-      size={variant === 'compact' ? 'md' : 'sm'}
-      color={isUnread ? 'primary' : readActivityTimeColor}
+      size="md"
+      color={isUnread ? 'primary' : 'secondary'}
     >
       {getActivityTimeLabel()}
     </Text>

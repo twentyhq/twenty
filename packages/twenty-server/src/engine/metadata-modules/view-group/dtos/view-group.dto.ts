@@ -27,4 +27,7 @@ export class ViewGroupDTO {
 
   @Field()
   updatedAt: Date;
+
+  @Field(() => Boolean, { nullable: false })
+  isActive: boolean;
 }

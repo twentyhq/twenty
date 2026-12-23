@@ -121,4 +121,5 @@ export const FILTER_OPERANDS_MAP = {
   BOOLEAN: [ViewFilterOperand.IS],
   TS_VECTOR: [ViewFilterOperand.VECTOR_SEARCH],
   UUID: [ViewFilterOperand.IS, ViewFilterOperand.IS_NOT, ...emptyOperands],
+  AVATAR: emptyOperands,
 } as const satisfies FilterOperandMap;

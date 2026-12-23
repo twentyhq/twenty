@@ -81,7 +81,6 @@ describe('ChatThreadsCardContent', () => {
     });
     expect(handleThreadClick).toHaveBeenCalledWith(
       expect.objectContaining({ id: THREAD.id }),
-      expect.anything(),
     );
   });
 

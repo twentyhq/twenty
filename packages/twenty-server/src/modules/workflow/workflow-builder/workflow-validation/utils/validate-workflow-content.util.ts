@@ -1,8 +1,10 @@
 import { isDefined } from 'twenty-shared/utils';
 import {
+  isWorkflowValidationIssueBlockingSave,
   validateWorkflowStructure,
   workflowActionSchema,
   workflowTriggerSchema,
+  type WorkflowValidationBlockingLevelFilter,
   type WorkflowValidationIssue,
 } from 'twenty-shared/workflow';
 
@@ -46,12 +48,17 @@ export const validateWorkflowContent = async ({
   trigger,
   steps,
   context,
+  blockingLevel = 'ALL',
 }: {
   trigger: WorkflowTrigger | null | undefined;
   steps: WorkflowAction[];
   context: WorkflowValidationContext;
+  blockingLevel?: WorkflowValidationBlockingLevelFilter;
 }): Promise<WorkflowValidationIssue[]> => {
-  const { errors, warnings } = validateWorkflowStructure({ trigger, steps });
+  const { errors, warnings } = validateWorkflowStructure(
+    { trigger, steps },
+    { blockingLevel },
+  );
 
   const triggerIssues = isDefined(trigger)
     ? getTriggerRules(trigger).flatMap((rule) => rule({ trigger, ...context }))
@@ -61,5 +68,14 @@ export const validateWorkflowContent = async ({
     steps.map((step) => getStepIssues(step, context)),
   );
 
-  return [...errors, ...warnings, ...triggerIssues, ...stepIssues.flat()];
+  const issues = [
+    ...errors,
+    ...warnings,
+    ...triggerIssues,
+    ...stepIssues.flat(),
+  ];
+
+  return blockingLevel === 'SAVE'
+    ? issues.filter(isWorkflowValidationIssueBlockingSave)
+    : issues;
 };

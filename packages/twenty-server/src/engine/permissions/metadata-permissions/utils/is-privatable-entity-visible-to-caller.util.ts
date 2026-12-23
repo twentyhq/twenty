@@ -14,7 +14,7 @@ export const isPrivatableEntityVisibleToCaller = ({
     Partial<Pick<PrivatableEntity, 'createdByUserWorkspaceId'>>;
   authContext?: WorkspaceAuthContext;
 }): boolean => {
-  if (privatableEntity.isPrivate === false) {
+  if (!privatableEntity.isPrivate) {
     return true;
   }
 
