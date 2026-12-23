@@ -1,4 +1,4 @@
-import { isNonEmptyString, isString } from '@sniptt/guards';
+import { isNonEmptyArray, isNonEmptyString, isString } from '@sniptt/guards';
 import { FieldMetadataType } from 'twenty-shared/types';
 import { isDefined, isPlainObject } from 'twenty-shared/utils';
 
@@ -43,10 +43,7 @@ export const getRecordAvatarGlyph = ({
     return null;
   }
 
-  const hasImage =
-    Array.isArray(avatarValue.files) && avatarValue.files.length > 0;
-
-  if (hasImage) {
+  if (isNonEmptyArray(avatarValue.files)) {
     return null;
   }
 
