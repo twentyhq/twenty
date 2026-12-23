@@ -1,16 +1,15 @@
 import { styled } from '@linaria/react';
 import { useId } from 'react';
-import { MOBILE_VIEWPORT, themeCssVariables } from 'twenty-ui/theme';
+import { MOBILE_VIEWPORT } from 'twenty-ui/theme';
 
 import { AiChatNewThreadPageHeader } from '@/ai-chat/instance/components/AiChatNewThreadPageHeader';
 import { AiChatSurfaceView } from '@/ai-chat/instance/components/AiChatSurfaceView';
 import { AI_CHAT_SURFACE } from '@/ai-chat/constants/AiChatSurface';
 import { useSelectAiChatThreadFromNewChat } from '@/ai-chat/hooks/useSelectAiChatThreadFromNewChat';
 import { newAiChatThreadIdState } from '@/ai-chat/states/newAiChatThreadIdState';
+import { MOBILE_NAVIGATION_BAR_CLEARANCE } from '@/navigation/constants/MobileNavigationBarClearance';
 import { PageCardLayout } from '@/ui/layout/page/components/PageCardLayout';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
-
-const MOBILE_NAVIGATION_BAR_RESERVED_SPACE = themeCssVariables.spacing[20];
 
 const StyledChatContainer = styled.div`
   --ai-chat-content-max-width: 768px;
@@ -22,7 +21,7 @@ const StyledChatContainer = styled.div`
   width: 100%;
 
   @media (max-width: ${MOBILE_VIEWPORT}px) {
-    padding-bottom: ${MOBILE_NAVIGATION_BAR_RESERVED_SPACE};
+    padding-bottom: ${MOBILE_NAVIGATION_BAR_CLEARANCE};
   }
 `;
 
