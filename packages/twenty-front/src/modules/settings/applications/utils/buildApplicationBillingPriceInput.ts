@@ -8,11 +8,13 @@ export const buildApplicationBillingPriceInput = ({
   label,
   amount,
   per,
+  freeQuantity,
 }: ApplicationRegistrationPriceFormValues): Pick<
   CreateApplicationRegistrationBillingPriceInput,
-  'label' | 'amountCents' | 'per'
+  'label' | 'amountCents' | 'per' | 'freeQuantity'
 > => ({
   label: label.trim(),
   amountCents: convertApplicationBillingPriceAmountToCents(amount),
-  ...(isDefined(per) ? { per } : {}),
+  // A price billed once per workspace has no unit to offer
+  ...(isDefined(per) ? { per, freeQuantity: Number(freeQuantity) } : {}),
 });

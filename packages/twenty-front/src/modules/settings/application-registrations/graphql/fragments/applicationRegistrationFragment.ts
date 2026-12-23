@@ -24,6 +24,7 @@ export const APPLICATION_REGISTRATION_FRAGMENT = gql`
       amountCents
       currency
       per
+      freeQuantity
     }
     ownerWorkspaceId
     createdAt

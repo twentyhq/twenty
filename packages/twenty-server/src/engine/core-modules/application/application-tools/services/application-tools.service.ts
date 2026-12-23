@@ -156,7 +156,12 @@ export class ApplicationToolsService {
       requestedIframeMediaPermissions: detail.requestedIframeMediaPermissions,
       billsCredits: detail.billsCredits,
       billingPrices: detail.billingPrices.map(
-        ({ amountCents, currency, per }) => ({ amountCents, currency, per }),
+        ({ amountCents, currency, per, freeQuantity }) => ({
+          amountCents,
+          currency,
+          per,
+          freeQuantity,
+        }),
       ),
       billingOperationAmounts: detail.billingOperationAmounts.map(
         ({ label, creditsPerUnitMicro }) => ({ label, creditsPerUnitMicro }),
@@ -326,10 +331,11 @@ export class ApplicationToolsService {
       ),
       billingPrices: (application.acceptedBillingPrices ?? [])
         .map(toApplicationBillingPriceDto)
-        .map(({ amountCents, currency, per }) => ({
+        .map(({ amountCents, currency, per, freeQuantity }) => ({
           amountCents,
           currency,
           per,
+          freeQuantity,
         })),
       billingOperationAmounts: toApplicationBillingOperationAmountDtos({
         declaredOperations: application.billing?.operations ?? {},

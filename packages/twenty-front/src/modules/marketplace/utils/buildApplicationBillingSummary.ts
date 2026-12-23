@@ -22,15 +22,19 @@ type BillingOperationAmount = Pick<
 const getPriceLabel = ({
   price,
   per,
+  freeQuantity,
 }: {
   price: string;
-  per: BillingPrice['per'];
-}): string => {
+} & Pick<BillingPrice, 'per' | 'freeQuantity'>): string => {
   switch (per) {
     case ApplicationBillingPriceUnit.CONNECTED_ACCOUNT:
-      return t`Bill your workspace ${price} per account`;
+      return isDefined(freeQuantity)
+        ? t`Bill your workspace ${price} per account, first ${freeQuantity} free`
+        : t`Bill your workspace ${price} per account`;
     case ApplicationBillingPriceUnit.WORKSPACE_MEMBER:
-      return t`Bill your workspace ${price} per member`;
+      return isDefined(freeQuantity)
+        ? t`Bill your workspace ${price} per member, first ${freeQuantity} free`
+        : t`Bill your workspace ${price} per member`;
     default:
       return t`Bill your workspace ${price}`;
   }
@@ -57,7 +61,11 @@ export const buildApplicationBillingSummary = ({
 
     return {
       Icon: IconCreditCard,
-      label: getPriceLabel({ price, per: billingPrice.per }),
+      label: getPriceLabel({
+        price,
+        per: billingPrice.per,
+        freeQuantity: billingPrice.freeQuantity,
+      }),
       emphasis: price,
     };
   }),

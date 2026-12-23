@@ -21,7 +21,12 @@ const StyledLabel = styled.div`
 
 type PricingSectionPrice = Pick<
   ApplicationBillingPrice,
-  'universalIdentifier' | 'label' | 'amountCents' | 'currency' | 'per'
+  | 'universalIdentifier'
+  | 'label'
+  | 'amountCents'
+  | 'currency'
+  | 'per'
+  | 'freeQuantity'
 >;
 
 type PricingSectionRow = PricingSectionPrice & { id: string };
@@ -49,6 +54,9 @@ const AmountCell = ({ item }: { item: PricingSectionRow }) => {
   return formatApplicationBillingPriceAmount(item);
 };
 
+const FreeUnitsCell = ({ item }: { item: PricingSectionRow }) =>
+  item.freeQuantity;
+
 export const SettingsApplicationRegistrationPricingSection = ({
   applicationRegistrationId,
   billingPrices,
@@ -60,6 +68,7 @@ export const SettingsApplicationRegistrationPricingSection = ({
     { label: t`Label`, overflow: 'hidden', Cell: LabelCell },
     { label: t`Billed per`, Cell: UnitCell },
     { label: t`Amount`, Cell: AmountCell },
+    { label: t`Free units`, Cell: FreeUnitsCell },
   ];
 
   return (
@@ -71,7 +80,7 @@ export const SettingsApplicationRegistrationPricingSection = ({
         id: billingPrice.universalIdentifier,
       }))}
       columns={columns}
-      gridAutoColumns="3fr 2fr 2fr"
+      gridAutoColumns="3fr 2fr 2fr 2fr"
       showRowChevron
       getRowLink={({ universalIdentifier }) =>
         getSettingsPath(SettingsPath.ApplicationRegistrationPriceDetail, {

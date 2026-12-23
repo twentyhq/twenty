@@ -1326,6 +1326,9 @@ export default {
             "currency": [
                 64
             ],
+            "freeQuantity": [
+                2
+            ],
             "label": [
                 4
             ],
@@ -3916,6 +3919,9 @@ export default {
             ],
             "applicationRegistrationId": [
                 4
+            ],
+            "freeQuantity": [
+                2
             ],
             "label": [
                 4
@@ -15728,6 +15734,9 @@ export default {
             ],
             "applicationRegistrationId": [
                 4
+            ],
+            "freeQuantity": [
+                2
             ],
             "label": [
                 4

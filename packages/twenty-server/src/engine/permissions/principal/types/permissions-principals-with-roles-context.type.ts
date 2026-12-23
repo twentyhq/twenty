@@ -36,7 +36,8 @@ export type PermissionsPrincipalsWithRolesContext = {
   workspaceId: string;
   mainPrincipal: PermissionsMainPrincipalWithRole;
   limitingPrincipal?: PermissionsLimitingPrincipalWithRole;
+  inheritedLimitingRoleIds?: string[];
   applicationPrincipal: PermissionsApplicationPrincipalWithRole;
-  // narrows what the roles allow, and leaves no reach beyond them
-  runtimeLimitingRole?: RuntimeLimitingRole;
+  // narrow what the roles allow, and leave no reach beyond them
+  runtimeLimitingRoles?: RuntimeLimitingRole[];
 };

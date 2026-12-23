@@ -2,7 +2,7 @@ import { useMutation } from '@apollo/client/react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { SettingsPath } from 'twenty-shared/types';
 import { getSettingsPath, isDefined } from 'twenty-shared/utils';
 import { useToast } from 'twenty-ui/components/feedback';
@@ -15,6 +15,7 @@ import { APPLICATION_REGISTRATION_CONFIG_TAB_ID } from '@/settings/application-r
 import { type ApplicationRegistrationPriceFormValues } from '@/settings/applications/types/ApplicationRegistrationPriceFormValues';
 import { buildApplicationBillingPriceInput } from '@/settings/applications/utils/buildApplicationBillingPriceInput';
 import { buildApplicationRegistrationPriceFormValues } from '@/settings/applications/utils/buildApplicationRegistrationPriceFormValues';
+import { getApplicationBillingPriceFreeQuantityLabel } from '@/settings/applications/utils/getApplicationBillingPriceFreeQuantityLabel';
 import { getApplicationBillingPriceUnitOptions } from '@/settings/applications/utils/getApplicationBillingPriceUnitOptions';
 import { getApplicationRegistrationPriceFormSchema } from '@/settings/applications/validation-schemas/applicationRegistrationPriceFormSchema';
 import { SaveAndCancelButtons } from '@/settings/components/SaveAndCancelButtons/SaveAndCancelButtons';
@@ -47,7 +48,7 @@ type SettingsApplicationRegistrationPriceFormProps = {
   applicationRegistrationName: string;
   billingPrice?: Pick<
     ApplicationBillingPrice,
-    'universalIdentifier' | 'label' | 'amountCents' | 'per'
+    'universalIdentifier' | 'label' | 'amountCents' | 'per' | 'freeQuantity'
   >;
 };
 
@@ -75,14 +76,16 @@ export const SettingsApplicationRegistrationPriceForm = ({
   const {
     control,
     handleSubmit,
+    setValue,
     formState: { isDirty, isValid, isSubmitting },
   } = useForm<ApplicationRegistrationPriceFormValues>({
     mode: 'onTouched',
     resolver: zodResolver(getApplicationRegistrationPriceFormSchema()),
     defaultValues: isDefined(billingPrice)
       ? buildApplicationRegistrationPriceFormValues(billingPrice)
-      : { label: '', amount: '', per: null },
+      : { label: '', amount: '', per: null, freeQuantity: '' },
   });
+  const billedPer = useWatch({ control, name: 'per' });
 
   const navigateToConfigTab = () =>
     navigateSettings(
@@ -215,7 +218,14 @@ export const SettingsApplicationRegistrationPriceForm = ({
                     label={t`Billed per`}
                     options={getApplicationBillingPriceUnitOptions()}
                     value={value}
-                    onChange={onChange}
+                    onChange={(unit) => {
+                      onChange(unit);
+
+                      // The hidden field would otherwise keep blocking the save with an error nobody sees
+                      if (!isDefined(unit)) {
+                        setValue('freeQuantity', '', { shouldValidate: true });
+                      }
+                    }}
                     fullWidth
                   />
                 )}
@@ -225,28 +235,53 @@ export const SettingsApplicationRegistrationPriceForm = ({
           <Section.Root>
             <Section.Header
               title={t`Terms`}
-              description={t`Monthly amount for new installations`}
+              description={t`Monthly amount for new installations, and the units a workspace is not billed for`}
             />
-            <Controller
-              name="amount"
-              control={control}
-              render={({
-                field: { value, onChange, onBlur },
-                fieldState: { error },
-              }) => (
-                <SettingsTextInput
-                  instanceId="application-registration-price-amount"
-                  label={t`Amount`}
-                  leftAdornment="$"
-                  placeholder="10"
-                  value={value}
-                  onChange={onChange}
-                  onBlur={onBlur}
-                  error={error?.message}
-                  fullWidth
+            <StyledPriceFields>
+              <Controller
+                name="amount"
+                control={control}
+                render={({
+                  field: { value, onChange, onBlur },
+                  fieldState: { error },
+                }) => (
+                  <SettingsTextInput
+                    instanceId="application-registration-price-amount"
+                    label={t`Amount`}
+                    leftAdornment="$"
+                    placeholder="10"
+                    value={value}
+                    onChange={onChange}
+                    onBlur={onBlur}
+                    error={error?.message}
+                    fullWidth
+                  />
+                )}
+              />
+              {isDefined(billedPer) && (
+                <Controller
+                  name="freeQuantity"
+                  control={control}
+                  render={({
+                    field: { value, onChange, onBlur },
+                    fieldState: { error },
+                  }) => (
+                    <SettingsTextInput
+                      instanceId="application-registration-price-free-quantity"
+                      label={getApplicationBillingPriceFreeQuantityLabel(
+                        billedPer,
+                      )}
+                      placeholder="0"
+                      value={value}
+                      onChange={onChange}
+                      onBlur={onBlur}
+                      error={error?.message}
+                      fullWidth
+                    />
+                  )}
                 />
               )}
-            />
+            </StyledPriceFields>
           </Section.Root>
           {isDefined(billingPrice) && (
             <Section.Root>

@@ -1,6 +1,7 @@
 import { isNonEmptyArray, isNonEmptyString } from '@sniptt/guards';
 import { CoreApiClient } from 'twenty-client-sdk/core';
 import { defineLogicFunction } from 'twenty-sdk/define';
+import { kv } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
 import { GOOGLE_CHAT_EVENT_HANDLER_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
@@ -16,6 +17,7 @@ import { GOOGLE_CHAT_NO_MATCHING_MEMBER_TEXT } from 'src/logic-functions/constan
 import { type GoogleChatEventHandlerResult } from 'src/logic-functions/types/google-chat-event-handler-result.type';
 import { type GoogleChatEventsDispatchPayload } from 'src/logic-functions/types/google-chat-events-dispatch-payload.type';
 import { answerGoogleChatAssistantRequest } from 'src/logic-functions/utils/answer-google-chat-assistant-request';
+import { buildGoogleChatStoppedStreamKvKey } from 'src/logic-functions/utils/build-google-chat-stopped-stream-kv-key';
 import { connectGoogleChatDomain } from 'src/logic-functions/utils/connect-google-chat-domain';
 import { forgetGoogleChatSpace } from 'src/logic-functions/utils/forget-google-chat-space';
 import { getGoogleChatAccessTokenOrThrow } from 'src/logic-functions/utils/get-google-chat-access-token-or-throw';
@@ -55,6 +57,16 @@ export const googleChatEventHandler = async (
     await forgetGoogleChatSpace(event.spaceName);
 
     return { outcome: 'SPACE_FORGOTTEN' };
+  }
+
+  if (event.kind === 'STREAM_STOPPED') {
+    // The run that streams the reply holds the token to end it, so it is told rather than overruled
+    await kv.set(
+      buildGoogleChatStoppedStreamKvKey(event.streamMessageName),
+      true,
+    );
+
+    return { outcome: 'STOP_REQUESTED' };
   }
 
   const { sender, replyTarget } = event;
