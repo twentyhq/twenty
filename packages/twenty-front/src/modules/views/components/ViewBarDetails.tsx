@@ -25,6 +25,7 @@ import { useCheckIsSoftDeleteFilter } from '@/object-record/record-filter/hooks/
 import { anyFieldFilterValueComponentState } from '@/object-record/record-filter/states/anyFieldFilterValueComponentState';
 import { isDropdownOpenComponentState } from '@/ui/layout/dropdown/states/isDropdownOpenComponentState';
 import { ScrollWrapper } from '@/ui/utilities/scroll/components/ScrollWrapper';
+import { HIDDEN_SCROLLBAR_CSS } from '@/ui/utilities/scroll/styles/HiddenScrollbarCSS';
 import { AnyFieldSearchDropdownButton } from '@/views/components/AnyFieldSearchDropdownButton';
 import { useRecordIndexContextOrThrow } from '@/object-record/record-index/contexts/RecordIndexContext';
 import { getAnyFieldSearchDropdownId } from '@/views/utils/getAnyFieldSearchDropdownId';
@@ -82,6 +83,10 @@ const StyledFilterContainer = styled.div`
   gap: ${themeCssVariables.spacing[1]};
 
   overflow-x: hidden;
+`;
+
+const StyledChipScrollWrapper = styled(ScrollWrapper)`
+  ${HIDDEN_SCROLLBAR_CSS}
 `;
 
 const StyledSeparatorContainer = styled.div`
@@ -242,7 +247,7 @@ export const ViewBarDetails = ({
   return (
     <StyledBar>
       <StyledFilterContainer>
-        <ScrollWrapper
+        <StyledChipScrollWrapper
           componentInstanceId={viewBarId}
           defaultEnableYScroll={false}
         >
@@ -292,13 +297,13 @@ export const ViewBarDetails = ({
                 <EditableFilterDropdownButton recordFilter={recordFilter} />
               </ObjectFilterDropdownComponentInstanceContext.Provider>
             ))}
-            {hasFilterButton && (
-              <StyledAddFilterContainer>
-                <ViewBarDetailsAddFilterButton />
-              </StyledAddFilterContainer>
-            )}
           </StyledChipContainer>
-        </ScrollWrapper>
+        </StyledChipScrollWrapper>
+        {hasFilterButton && (
+          <StyledAddFilterContainer>
+            <ViewBarDetailsAddFilterButton />
+          </StyledAddFilterContainer>
+        )}
       </StyledFilterContainer>
       <StyledActionButtonContainer>
         {canResetView && (
