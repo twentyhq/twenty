@@ -131,8 +131,8 @@ const mutationTestCases: EachTestingContext<MutationTestContext>[] = [
         updateApplicationRegistrationBilling({
           input: {
             id: targetRegistration.applicationRegistrationId,
-            billingPrices: [
-              { label: 'Set by an application', amountCents: 100 },
+            billingOperationAmounts: [
+              { operation: 'enrichPerson', creditsPerUnitMicro: 100 },
             ],
           },
           token,

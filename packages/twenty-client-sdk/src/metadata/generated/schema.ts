@@ -5506,8 +5506,6 @@ export interface ApplicationBillingPriceGenqlSelection{
     __scalar?: boolean | number
 }
 
-export interface ApplicationBillingPriceInput {amountCents: Scalars['Int'],label: Scalars['String'],per?: (ApplicationBillingPriceUnit | null),universalIdentifier?: (Scalars['String'] | null)}
-
 export interface ApplicationCapabilityGrantGenqlSelection{
     grantedCapabilities?: boolean | number
     id?: boolean | number
@@ -9849,7 +9847,7 @@ export interface UpdateAppMessageChannelInput {displayName?: (Scalars['String'] 
 
 export interface UpdateApplicationInput {autoUpgrade?: (Scalars['Boolean'] | null)}
 
-export interface UpdateApplicationRegistrationBillingInput {billingOperationAmounts?: (ApplicationBillingOperationAmountInput[] | null),billingPrices?: (ApplicationBillingPriceInput[] | null),id: Scalars['String']}
+export interface UpdateApplicationRegistrationBillingInput {billingOperationAmounts?: (ApplicationBillingOperationAmountInput[] | null),id: Scalars['String']}
 
 export interface UpdateApplicationRegistrationBillingPriceInput {amountCents: Scalars['Int'],applicationRegistrationId: Scalars['String'],label: Scalars['String'],per?: (ApplicationBillingPriceUnit | null),universalIdentifier: Scalars['String']}
 
