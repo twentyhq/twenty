@@ -5760,10 +5760,20 @@ msgstr "Naplati svom radnom prostoru {price}"
 msgid "Bill your workspace {price} per account"
 msgstr "Naplati svom radnom prostoru {price} po nalogu"
 
+#. js-lingui-id: Fhs3lW
+#: src/modules/marketplace/utils/buildApplicationBillingSummary.ts
+msgid "Bill your workspace {price} per account, first {freeQuantity} free"
+msgstr ""
+
 #. js-lingui-id: oy0GSN
 #: src/modules/marketplace/utils/buildApplicationBillingSummary.ts
 msgid "Bill your workspace {price} per member"
 msgstr "Naplati svom radnom prostoru {price} po članu"
+
+#. js-lingui-id: 0CJ367
+#: src/modules/marketplace/utils/buildApplicationBillingSummary.ts
+msgid "Bill your workspace {price} per member, first {freeQuantity} free"
+msgstr ""
 
 #. js-lingui-id: aIkeAd
 #: src/modules/settings/billing/components/internal/SettingsBillingPlanComparisonTable.tsx
@@ -13099,6 +13109,11 @@ msgstr "Unesite važeći URL"
 msgid "Enter a value to store in database"
 msgstr "Unesite vrednost za čuvanje u bazu podataka"
 
+#. js-lingui-id: wdpIHN
+#: src/modules/settings/applications/validation-schemas/applicationRegistrationPriceFormSchema.ts
+msgid "Enter a whole number"
+msgstr ""
+
 #. js-lingui-id: lU5cVU
 #: src/modules/object-record/record-field/ui/form-types/components/FormCurrencyFieldInput.tsx
 msgid "Enter amount x 1 000 000 (e.g. $3.21 → 3210000)"
@@ -15682,6 +15697,11 @@ msgstr "Četvrti"
 msgid "France"
 msgstr "Francuska"
 
+#. js-lingui-id: UzfHZ+
+#: src/modules/settings/applications/utils/getApplicationBillingPriceFreeQuantityLabel.ts
+msgid "Free connected accounts"
+msgstr ""
+
 #. js-lingui-id: fQrBme
 #: src/modules/onboarding/components/free-credits/OnboardingFreeCreditsPill.tsx
 #: src/modules/onboarding/components/free-credits/OnboardingFreeCreditsPopoverContent.tsx
@@ -15698,10 +15718,20 @@ msgstr "Osvojeni besplatni krediti"
 msgid "Free during your trial, then {pricePerUser}. We'll email you 7 days before it ends, and you can cancel anytime in Settings."
 msgstr "Besplatno tokom probnog perioda, zatim {pricePerUser}. Poslaćemo vam e-poruku 7 dana pre njegovog završetka, a možete otkazati u bilo kom trenutku u podešavanjima."
 
+#. js-lingui-id: 5DzVuv
+#: src/modules/settings/applications/utils/getApplicationBillingPriceFreeQuantityLabel.ts
+msgid "Free members"
+msgstr ""
+
 #. js-lingui-id: x2qGE3
 #: src/modules/settings/admin-panel/constants/BillingArrangementTypeLabels.ts
 msgid "Free seats"
 msgstr "Besplatna mesta"
+
+#. js-lingui-id: 8MkKcD
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
+msgid "Free units"
+msgstr ""
 
 #. js-lingui-id: qnGXGD
 #: src/pages/onboarding/UpgradeFreeTrial.tsx
@@ -20889,10 +20919,10 @@ msgstr "mesečno"
 msgid "Monthly"
 msgstr "Mesečno"
 
-#. js-lingui-id: tIs2Ao
+#. js-lingui-id: q501+i
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
-msgid "Monthly amount for new installations"
-msgstr "Mesečni iznos za nove instalacije"
+msgid "Monthly amount for new installations, and the units a workspace is not billed for"
+msgstr ""
 
 #. js-lingui-id: WHc/gS
 #: src/modules/activities/calendar/components/CalendarEventComposerRecurrenceFields.tsx

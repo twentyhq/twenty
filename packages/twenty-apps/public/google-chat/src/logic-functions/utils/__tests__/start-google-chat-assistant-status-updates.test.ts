@@ -5,11 +5,15 @@ import { GOOGLE_CHAT_ASSISTANT_STATUS_POLL_INTERVAL_MS } from 'src/logic-functio
 import { type GoogleChatReply } from 'src/logic-functions/types/google-chat-reply.type';
 import { startGoogleChatAssistantStatusUpdates } from 'src/logic-functions/utils/start-google-chat-assistant-status-updates';
 
-const { conversationMock } = vi.hoisted(() => ({ conversationMock: vi.fn() }));
+const { conversationMock, kvGetMock } = vi.hoisted(() => ({
+  conversationMock: vi.fn(),
+  kvGetMock: vi.fn(),
+}));
 
 vi.mock('twenty-sdk/logic-function', async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   listConversationMessages: conversationMock,
+  kv: { get: kvGetMock, delete: async () => true },
 }));
 
 const PLACEHOLDER_MESSAGE_NAME = 'spaces/5-V3-aAAAAE/messages/placeholder';
@@ -30,6 +34,7 @@ const streamingToolCalls = (...toolNames: string[]) => ({
 
 describe('showing what the agent is doing in Google Chat', () => {
   let apiCalls: ReturnType<typeof stubGoogleChatApi>;
+  const onStopRequested = vi.fn();
 
   const buildReply = ({
     placeholderMessageName,
@@ -47,6 +52,7 @@ describe('showing what the agent is doing in Google Chat', () => {
     startGoogleChatAssistantStatusUpdates({
       reply: buildReply({ placeholderMessageName }),
       requestId: 'request-1',
+      onStopRequested,
     });
 
   const waitForNextPoll = () =>
@@ -59,6 +65,8 @@ describe('showing what the agent is doing in Google Chat', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     apiCalls = stubGoogleChatApi();
     conversationMock.mockReset();
+    kvGetMock.mockReset();
+    onStopRequested.mockReset();
   });
 
   afterEach(() => {
@@ -100,6 +108,7 @@ describe('showing what the agent is doing in Google Chat', () => {
     const stop = startGoogleChatAssistantStatusUpdates({
       reply,
       requestId: 'request-1',
+      onStopRequested,
     });
 
     conversationMock.mockResolvedValue(
@@ -125,6 +134,30 @@ describe('showing what the agent is doing in Google Chat', () => {
       }),
     ]);
     expect(reply.streamMessage?.chunkToken).toBe('token-2');
+  });
+
+  it('says so once when the member stops the stream, and writes no more status', async () => {
+    const stop = startGoogleChatAssistantStatusUpdates({
+      reply: buildReply({
+        streamMessage: { name: STREAM_MESSAGE_NAME, chunkToken: 'token-0' },
+      }),
+      requestId: 'request-1',
+      onStopRequested,
+    });
+
+    kvGetMock.mockResolvedValue(true);
+    conversationMock.mockResolvedValue(
+      streamingToolCalls('find_many_companies'),
+    );
+    await waitForNextPoll();
+    await waitForNextPoll();
+    await stop();
+
+    expect(kvGetMock).toHaveBeenCalledWith(
+      `stopped-stream:${STREAM_MESSAGE_NAME}`,
+    );
+    expect(onStopRequested).toHaveBeenCalledTimes(1);
+    expect(apiCalls).toEqual([]);
   });
 
   it('keeps going when Google Chat refuses a status', async () => {
