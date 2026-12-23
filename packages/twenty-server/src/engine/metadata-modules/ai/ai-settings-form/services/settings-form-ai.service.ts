@@ -7,6 +7,7 @@ import {
 } from 'twenty-shared/ai';
 
 import { UsageOperationType } from 'src/engine/core-modules/usage/enums/usage-operation-type.enum';
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { type FlatWorkspace } from 'src/engine/core-modules/workspace/types/flat-workspace.type';
 import { AiGenerateService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/ai-generate.service';
 import { parseAgentInputOrThrow } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/parse-agent-input-or-throw.util';
@@ -34,11 +35,13 @@ export class SettingsFormAiService {
   constructor(private readonly aiGenerateService: AiGenerateService) {}
 
   async run({
+    authContext,
     workspace,
     userWorkspaceId,
     workspaceMemberId,
     input: { runId, formType, messages, form: rawForm, modelId },
   }: {
+    authContext: WorkspaceAuthContext;
     workspace: FlatWorkspace;
     userWorkspaceId: string;
     workspaceMemberId: string;
@@ -54,6 +57,7 @@ export class SettingsFormAiService {
     const formUpdate: SettingsFormAiForm['values'] = {};
 
     const result = await this.aiGenerateService.generate({
+      authContext,
       workspace,
       requestUserWorkspaceId: userWorkspaceId,
       requestWorkspaceMemberId: workspaceMemberId,

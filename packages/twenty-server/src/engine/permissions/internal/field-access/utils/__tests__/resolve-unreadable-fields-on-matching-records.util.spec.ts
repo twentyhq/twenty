@@ -136,7 +136,7 @@ const resolve = ({
             objects: {
               [OBJECT_METADATA_ID]: {
                 ...buildObjectRecordsPermissions(agentRules),
-                canReadAllRecords: true,
+                canReadAllRecords: agentRules.length === 0,
               },
             },
           },
@@ -149,7 +149,7 @@ const resolve = ({
   });
 
 describe('resolveUnreadableFieldsOnMatchingRecords', () => {
-  it('should take the hidden fields and filter of the main role only', async () => {
+  it('should join the hidden fields and filters of the main and limiting roles', async () => {
     expect(
       await resolve({
         memberRules: [
@@ -171,8 +171,13 @@ describe('resolveUnreadableFieldsOnMatchingRecords', () => {
       }),
     ).toEqual([
       {
-        fieldMetadataIds: ['secret-field-id'],
-        recordFilter: { name: { eq: 'member-invoice' } },
+        fieldMetadataIds: ['secret-field-id', 'amount-field-id'],
+        recordFilter: {
+          and: [
+            { name: { eq: 'member-invoice' } },
+            { name: { eq: 'agent-invoice' } },
+          ],
+        },
       },
     ]);
   });

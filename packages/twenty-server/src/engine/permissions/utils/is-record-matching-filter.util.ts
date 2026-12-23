@@ -108,7 +108,7 @@ const combineEvaluationsWithOr = (
 
 export const isRecordMatchingFilter = (
   args: RecordFilterEvaluationArgs,
-): boolean => evaluateRecordFilter(args) === true;
+): boolean => evaluateRecordFilter(args) ?? false;
 
 // null is SQL's unknown: a comparison with a null value, which stays unknown under "not"
 const evaluateRecordFilter = ({
@@ -220,8 +220,7 @@ const evaluateRecordFilter = ({
     return negatedEvaluation === null ? null : !negatedEvaluation;
   }
 
-  const shouldTakeDeletedAtIntoAccount =
-    shouldIgnoreSoftDeleteDefaultFilter !== true;
+  const shouldTakeDeletedAtIntoAccount = !shouldIgnoreSoftDeleteDefaultFilter;
 
   const shouldRejectMatchingBecauseRecordIsSoftDeleted =
     isLeafFilter(filter) &&

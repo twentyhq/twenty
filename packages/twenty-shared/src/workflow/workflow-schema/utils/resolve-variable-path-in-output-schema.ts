@@ -1,4 +1,7 @@
 import { isDefined, isPlainObject } from '@/utils';
+import { OUTPUT_SCHEMA_MAX_COLLECTED_PATHS } from '@/workflow/workflow-schema/constants/OutputSchemaMaxCollectedPaths';
+import { VARIABLE_PATH_MAX_LENGTH } from '@/workflow/workflow-schema/constants/VariablePathMaxLength';
+import { getCachedSortedSchemaKeys } from '@/workflow/workflow-schema/utils/get-cached-sorted-schema-keys';
 import { isBoolean, isString } from 'class-validator';
 
 export type ResolvedVariable = {
@@ -83,6 +86,23 @@ const descendIntoField = (
   return resolveInSchema(field.value, segments);
 };
 
+const hasKeyStartingWith = (sortedKeys: string[], prefix: string): boolean => {
+  let low = 0;
+  let high = sortedKeys.length;
+
+  while (low < high) {
+    const middle = Math.floor((low + high) / 2);
+
+    if (sortedKeys[middle]! < prefix) {
+      low = middle + 1;
+    } else {
+      high = middle;
+    }
+  }
+
+  return sortedKeys[low]?.startsWith(prefix) ?? false;
+};
+
 const resolveInFieldsMap = (
   fields: Record<string, unknown>,
   segments: string[],
@@ -98,7 +118,7 @@ const resolveInFieldsMap = (
 
   const pathPrefix = `${segments.join('.')}.`;
 
-  return Object.keys(fields).some((key) => key.startsWith(pathPrefix))
+  return hasKeyStartingWith(getCachedSortedSchemaKeys(fields), pathPrefix)
     ? { found: true }
     : NOT_FOUND;
 };
@@ -182,14 +202,33 @@ export const resolveVariablePathInOutputSchema = ({
 }: {
   schema: unknown;
   propertyPath: string[];
-}): ResolvedVariable => resolveInSchema(schema, propertyPath);
+}): ResolvedVariable =>
+  propertyPath.join('.').length > VARIABLE_PATH_MAX_LENGTH
+    ? NOT_FOUND
+    : resolveInSchema(schema, propertyPath);
 
-const collectFromFieldsMap = (fields: Record<string, unknown>): string[] => {
-  const paths: string[] = [];
-
+const addFieldsMapPaths = ({
+  fields,
+  prefix,
+  paths,
+}: {
+  fields: Record<string, unknown>;
+  prefix: string;
+  paths: string[];
+}): void => {
   for (const [key, field] of Object.entries(fields)) {
+    if (paths.length >= OUTPUT_SCHEMA_MAX_COLLECTED_PATHS) {
+      return;
+    }
+
+    const path = `${prefix}${key}`;
+
+    if (path.length > VARIABLE_PATH_MAX_LENGTH) {
+      continue;
+    }
+
     if (isSchemaField(field)) {
-      paths.push(key);
+      paths.push(path);
 
       if (field.isLeaf) {
         continue;
@@ -198,24 +237,28 @@ const collectFromFieldsMap = (fields: Record<string, unknown>): string[] => {
       const value = field.value;
 
       if (isRecordOutputSchema(value)) {
-        for (const sub of collectFromFieldsMap(value.fields)) {
-          paths.push(`${key}.${sub}`);
-        }
+        addFieldsMapPaths({
+          fields: value.fields,
+          prefix: `${path}.`,
+          paths,
+        });
       } else if (isPlainObject(value)) {
-        for (const sub of collectFromFieldsMap(value)) {
-          paths.push(`${key}.${sub}`);
-        }
+        addFieldsMapPaths({ fields: value, prefix: `${path}.`, paths });
       }
     } else if (isDefined(field)) {
-      paths.push(key);
+      paths.push(path);
 
       if (isPlainObject(field)) {
-        for (const sub of collectFromFieldsMap(field)) {
-          paths.push(`${key}.${sub}`);
-        }
+        addFieldsMapPaths({ fields: field, prefix: `${path}.`, paths });
       }
     }
   }
+};
+
+const collectFromFieldsMap = (fields: Record<string, unknown>): string[] => {
+  const paths: string[] = [];
+
+  addFieldsMapPaths({ fields, prefix: '', paths });
 
   return paths;
 };

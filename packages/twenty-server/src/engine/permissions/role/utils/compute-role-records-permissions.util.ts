@@ -161,7 +161,8 @@ const buildUnreadableAndUneditableFields = ({
 
   for (const fieldPermission of fieldPermissions) {
     const isUnreadable =
-      fieldPermission.canReadFieldValue === false &&
+      isDefined(fieldPermission.canReadFieldValue) &&
+      !fieldPermission.canReadFieldValue &&
       !(
         isLabelIdentifierAlwaysReadable &&
         fieldPermission.fieldMetadataId ===
@@ -175,7 +176,11 @@ const buildUnreadableAndUneditableFields = ({
         unreadableFields.add(restrictedFieldId);
       }
 
-      if (isUnreadable || fieldPermission.canUpdateFieldValue === false) {
+      if (
+        isUnreadable ||
+        (isDefined(fieldPermission.canUpdateFieldValue) &&
+          !fieldPermission.canUpdateFieldValue)
+      ) {
         uneditableFields.add(restrictedFieldId);
       }
     }

@@ -62,6 +62,7 @@ const LINKEDIN_MARKETPLACE_APP_DETAIL: FindMarketplaceAppDetailQuery['findMarket
         amountCents: 700,
         currency: ApplicationBillingPriceCurrency.USD,
         per: ApplicationBillingPriceUnit.CONNECTED_ACCOUNT,
+        freeQuantity: null,
       },
     ],
     objects: [],

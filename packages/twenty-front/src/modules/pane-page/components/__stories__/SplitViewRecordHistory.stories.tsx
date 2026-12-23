@@ -10,6 +10,7 @@ import {
   expect,
   fireEvent,
   fn,
+  spyOn,
   userEvent,
   waitFor,
   within,
@@ -33,6 +34,7 @@ import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
 import { getSplitViewRecordHistoryMocks } from '@/pane-page/components/__stories__/getSplitViewRecordHistoryMocks';
 import { PanePageHistoryEffect } from '@/pane-page/components/PanePageHistoryEffect';
 import { Panes } from '@/pane-page/components/Panes';
+import { canAnimateSplitView } from '@/pane-page/utils/canAnimateSplitView';
 import { PageCardLayout } from '@/ui/layout/page/components/PageCardLayout';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 import { RecordIndexPage } from '~/pages/object-record/RecordIndexPage';
@@ -78,7 +80,6 @@ const RecordPageWithRelatedRecordLink = () => {
       <PageCardLayout
         header={
           <RecordShowPageHeader
-            titleMode="record-title"
             objectNameSingular={objectNameSingular}
             objectRecordId={objectRecordId}
           />
@@ -185,6 +186,26 @@ export default meta;
 export const RelatedRecords: StoryObj<typeof SplitViewRecordHistory> = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
+    const closeSplitView = async () => {
+      const closeButton = canvas.getByRole('button', {
+        name: 'Close split view',
+      });
+
+      if (!canAnimateSplitView(jotaiStore)) {
+        await userEvent.click(closeButton);
+        return;
+      }
+
+      const startViewTransition = spyOn(document, 'startViewTransition');
+
+      try {
+        await userEvent.click(closeButton);
+        await expect(startViewTransition).toHaveBeenCalledOnce();
+      } finally {
+        startViewTransition.mockRestore();
+      }
+    };
+
     const companyRowLink = await canvas.findByText(
       mockedCompanyRecords[0].name,
       {},
@@ -224,9 +245,7 @@ export const RelatedRecords: StoryObj<typeof SplitViewRecordHistory> = {
     await userEvent.click(canvas.getByRole('button', { name: 'Forward' }));
     await canvas.findByRole('link', { name: 'Follow up' });
     onFindManyCompanies.mockClear();
-    await userEvent.click(
-      canvas.getByRole('button', { name: 'Close split view' }),
-    );
+    await closeSplitView();
     await canvas.findByText('All Companies');
     await canvas.findByRole('separator', { name: 'Resize split view' });
     await waitFor(() =>
@@ -243,15 +262,18 @@ export const RelatedRecords: StoryObj<typeof SplitViewRecordHistory> = {
       expect(restoredTable?.scrollTop).toBe(COMPANY_TABLE_SCROLL_TOP);
       expect(restoredTable?.scrollLeft).toBe(COMPANY_TABLE_SCROLL_LEFT);
     });
-    await userEvent.click(
-      canvas.getByRole('button', { name: 'Close split view' }),
+    const breadcrumb = within(await canvas.findByTestId('top-bar-title'));
+    await userEvent.click(breadcrumb.getByText('Companies'));
+    await waitFor(() =>
+      expect(
+        canvas.queryByRole('separator', { name: 'Resize split view' }),
+      ).not.toBeInTheDocument(),
     );
+    await expect(canvas.getByText('All Companies')).toBeVisible();
+    await expect(canvas.getByDisplayValue('House')).toBeVisible();
     await expect(getCompanyTableScrollWrapper()?.scrollTop).toBe(
       COMPANY_TABLE_SCROLL_TOP,
     );
-    await expect(
-      canvas.queryByRole('link', { name: 'Jane Doe' }),
-    ).not.toBeInTheDocument();
     await userEvent.click(canvas.getByRole('button', { name: 'Forward' }));
     await canvas.findByRole('link', { name: 'Jane Doe' });
     await canvas.findByRole('separator', { name: 'Resize split view' });

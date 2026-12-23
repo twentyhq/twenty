@@ -36,7 +36,7 @@ export const isMetadataUniversalIdentifierSharedWithCaller = ({
 }): boolean => {
   if (
     !isUserAuthContext(authContext) ||
-    featureFlagsMap[FeatureFlagKey.IS_METADATA_SHARING_ENABLED] !== true ||
+    !featureFlagsMap[FeatureFlagKey.IS_METADATA_SHARING_ENABLED] ||
     !isDefined(flatMetadataShareMaps)
   ) {
     return false;

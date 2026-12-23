@@ -35,8 +35,7 @@ export const SettingsApplicationRegistrationPrice = () => {
     return null;
   }
 
-  const billingPrices = registration.billingPrices ?? [];
-  const billingPrice = billingPrices.find(
+  const billingPrice = registration.billingPrices?.find(
     ({ universalIdentifier }) =>
       universalIdentifier === priceUniversalIdentifier,
   );
@@ -63,7 +62,6 @@ export const SettingsApplicationRegistrationPrice = () => {
     <SettingsApplicationRegistrationPriceForm
       applicationRegistrationId={applicationRegistrationId}
       applicationRegistrationName={registration.name}
-      billingPrices={billingPrices}
       billingPrice={billingPrice}
     />
   );

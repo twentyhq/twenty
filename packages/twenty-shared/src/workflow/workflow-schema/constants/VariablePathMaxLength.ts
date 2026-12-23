@@ -1,0 +1,1 @@
+export const VARIABLE_PATH_MAX_LENGTH = 1_000;

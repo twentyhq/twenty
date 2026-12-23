@@ -2,19 +2,17 @@ import { isDefined, isValidUuid } from 'twenty-shared/utils';
 import { useStore } from 'jotai';
 
 import { newAiChatThreadIdState } from '@/ai-chat/states/newAiChatThreadIdState';
-import { getAiChatPageRoute } from '@/ai-chat/utils/getAiChatPageRoute';
-
+import { useNavigateToAiChatRoute } from '@/ai-chat/hooks/useNavigateToAiChatRoute';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
 import { checkIfFeatureFlagIsEnabledOnWorkspace } from '@/workspace/utils/checkIfFeatureFlagIsEnabledOnWorkspace';
 import { FeatureFlagKey } from '~/generated-metadata/graphql';
-import { useNavigateApp } from '~/hooks/useNavigateApp';
 import { isCurrentPathAiChatPage } from '~/utils/isCurrentPathAiChatPage';
 
 export const useNavigateToAiChatPage = () => {
   const store = useStore();
-  const navigate = useNavigateApp();
+  const navigateToAiChatRoute = useNavigateToAiChatRoute();
   const { closeSidePanelMenu } = useSidePanelMenu();
 
   const navigateToAiChatPage = ({
@@ -33,7 +31,7 @@ export const useNavigateToAiChatPage = () => {
 
     const isNewChat = threadId === store.get(newAiChatThreadIdState.atom);
 
-    const aiChatPageRoute = getAiChatPageRoute({
+    navigateToAiChatRoute({
       isInbox: checkIfFeatureFlagIsEnabledOnWorkspace(
         FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,
         store.get(currentWorkspaceState.atom),
@@ -42,18 +40,12 @@ export const useNavigateToAiChatPage = () => {
         isDefined(threadId) && isValidUuid(threadId) && !isNewChat
           ? threadId
           : null,
-    });
-
-    navigate(
-      aiChatPageRoute.appPath,
-      { threadId: aiChatPageRoute.threadId },
-      undefined,
-      {
+      options: {
         state: {
           returnLocation: `${window.location.pathname}${window.location.search}${window.location.hash}`,
         },
       },
-    );
+    });
   };
 
   return { navigateToAiChatPage };

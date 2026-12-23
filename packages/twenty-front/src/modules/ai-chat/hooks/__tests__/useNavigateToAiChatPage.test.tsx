@@ -4,6 +4,7 @@ import { type ReactNode } from 'react';
 import { i18n } from '@lingui/core';
 import { I18nProvider } from '@lingui/react';
 
+import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { useNavigateToAiChatPage } from '@/ai-chat/hooks/useNavigateToAiChatPage';
 import {
   type AppNavigator,
@@ -11,7 +12,12 @@ import {
 } from '@/app/contexts/AppNavigatorContext';
 import { SidePanelPageComponentInstanceContext } from '@/side-panel/states/contexts/SidePanelPageComponentInstanceContext';
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
-import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
+import {
+  jotaiStore,
+  resetJotaiStore,
+} from '@/ui/utilities/state/jotai/jotaiStore';
+import { FeatureFlagKey } from '~/generated-metadata/graphql';
+import { mockCurrentWorkspace } from '~/testing/mock-data/users';
 
 const navigateMock = jest.fn();
 const closeSidePanelMenuMock = jest.fn();
@@ -42,6 +48,7 @@ const Wrapper = ({ children }: { children: ReactNode }) => (
 describe('useNavigateToAiChatPage', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    resetJotaiStore();
     jotaiStore.set(isLayoutCustomizationModeEnabledState.atom, false);
     window.history.pushState({}, '', '/objects/people');
   });
@@ -94,6 +101,29 @@ describe('useNavigateToAiChatPage', () => {
 
     expect(navigateMock).toHaveBeenCalledWith(
       '/chat/20202020-0000-4000-8000-000000000001',
+      expect.anything(),
+      expect.anything(),
+    );
+  });
+
+  it('opens a full-page Inbox chat on its thread record', () => {
+    jotaiStore.set(currentWorkspaceState.atom, {
+      ...mockCurrentWorkspace,
+      featureFlags: [
+        { key: FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED, value: true },
+      ],
+    });
+    const threadId = '20202020-0000-4000-8000-000000000001';
+    const { result } = renderHook(() => useNavigateToAiChatPage(), {
+      wrapper: Wrapper,
+    });
+
+    act(() => {
+      result.current.navigateToAiChatPage({ threadId });
+    });
+
+    expect(navigateMock).toHaveBeenCalledWith(
+      `/object/inboxThread/${threadId}`,
       expect.anything(),
       expect.anything(),
     );
