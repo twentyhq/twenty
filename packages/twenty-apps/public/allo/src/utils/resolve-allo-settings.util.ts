@@ -1,3 +1,5 @@
+import { isNonEmptyString } from '@sniptt/guards';
+
 import {
   ALLO_APPLICATION_VARIABLE_KEYS,
   ALLO_CONTACT_CREATION_POLICY,
@@ -10,9 +12,16 @@ const resolveContactCreationPolicy = (
 ): AlloContactCreationPolicy => {
   switch (storedPolicy) {
     case ALLO_CONTACT_CREATION_POLICY.none:
+    case ALLO_CONTACT_CREATION_POLICY.outbound:
     case ALLO_CONTACT_CREATION_POLICY.outboundAndInbound:
       return storedPolicy;
     default:
+      if (isNonEmptyString(storedPolicy)) {
+        console.warn(
+          `[allo] Unknown contact creation policy "${storedPolicy}", using "${ALLO_CONTACT_CREATION_POLICY.outbound}"`,
+        );
+      }
+
       return ALLO_CONTACT_CREATION_POLICY.outbound;
   }
 };

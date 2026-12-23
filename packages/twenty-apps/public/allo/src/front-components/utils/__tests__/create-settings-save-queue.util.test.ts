@@ -3,14 +3,19 @@ import { describe, expect, it, vi } from 'vitest';
 import { createSettingsSaveQueue } from 'src/front-components/utils/create-settings-save-queue.util';
 
 const createDeferredSave = (view: string[]) => {
-  let resolve: () => void = () => undefined;
-  let reject: () => void = () => undefined;
-  const response = new Promise<string[]>((resolvePromise, rejectPromise) => {
-    resolve = () => resolvePromise(view);
-    reject = () => rejectPromise(new Error('save failed'));
+  const settlement = new EventTarget();
+  const response = new Promise<string[]>((resolve, reject) => {
+    settlement.addEventListener('resolve', () => resolve(view));
+    settlement.addEventListener('reject', () =>
+      reject(new Error('save failed')),
+    );
   });
 
-  return { save: () => response, resolve, reject };
+  return {
+    save: () => response,
+    resolve: () => settlement.dispatchEvent(new Event('resolve')),
+    reject: () => settlement.dispatchEvent(new Event('reject')),
+  };
 };
 
 const waitForPendingCallbacks = () =>

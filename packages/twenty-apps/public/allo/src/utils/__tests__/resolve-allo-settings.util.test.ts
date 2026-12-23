@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { resolveAlloSettings } from 'src/utils/resolve-allo-settings.util';
 
@@ -32,4 +32,15 @@ describe('resolveAlloSettings', () => {
       });
     },
   );
+
+  it('warns about a stored policy it does not know', () => {
+    const warn = vi.spyOn(console, 'warn').mockReturnValue(undefined);
+
+    resolveAlloSettings({ ALLO_CONTACT_CREATION_POLICY: 'UNKNOWN' });
+
+    expect(warn).toHaveBeenCalledExactlyOnceWith(
+      expect.stringContaining('UNKNOWN'),
+    );
+    warn.mockRestore();
+  });
 });
