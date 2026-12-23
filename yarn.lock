@@ -40044,9 +40044,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"sanitize-html@npm:2.18.1":
-  version: 2.18.1
-  resolution: "sanitize-html@npm:2.18.1"
+"sanitize-html@npm:2.18.2":
+  version: 2.18.2
+  resolution: "sanitize-html@npm:2.18.2"
   dependencies:
     escape-string-regexp: "npm:^4.0.0"
     htmlparser2: "npm:^12.0.0"
@@ -40054,7 +40054,7 @@ __metadata:
     launder: "npm:^1.7.2"
     parse-srcset: "npm:^1.0.2"
     postcss: "npm:^8.5.27"
-  checksum: 10c0/a79474fbd6f4db7a3c54b2c7ac9de8b3046f77fcb951e3f229f456c0b9ef8903bc606e2c73bf35757f5a3bb1470bd75af051fbe6a906005b2251fd6bfbe5d952
+  checksum: 10c0/3ee90656d12f3e9c51caaf02e50b9a441477646e19ff74c9dc85c220b62f2c4322a6ca98e52cf6f2dc36f68bb922e2c28f273c193a9c48c89a6668724e2db83f
   languageName: node
   linkType: hard
 
@@ -43531,7 +43531,7 @@ __metadata:
     reflect-metadata: "npm:0.2.2"
     rimraf: "npm:^6.1.4"
     rxjs: "npm:7.8.1"
-    sanitize-html: "npm:2.18.1"
+    sanitize-html: "npm:2.18.2"
     semver: "npm:7.8.6"
     sns-payload-validator: "npm:^2.1.0"
     stream-json: "npm:3.8.0"
