@@ -5,34 +5,33 @@ import {
 import { isDefined } from 'twenty-shared/utils';
 
 import { getStandardTimelineActivityRenderer } from '@/activities/timeline-activities/rows/components/StandardTimelineActivityRenderer';
+import { type FilterableTimelineActivity } from '@/activities/timeline-activities/types/FilterableTimelineActivity';
 import { type TimelineActivity } from '@/activities/timeline-activities/types/TimelineActivity';
 import { type TimelineActivityTypeMaps } from '@/activities/timeline-activities/types/TimelineActivityTypeMaps';
+import { getTimelineActivityLinkedObjectMetadataItem } from '@/activities/timeline-activities/utils/getTimelineActivityLinkedObjectMetadataItem';
 import { getTimelineActivityType } from '@/activities/timeline-activities/utils/getTimelineActivityType';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
+
+type LinkedRecordTimelineActivity = FilterableTimelineActivity &
+  Pick<TimelineActivity, 'linkedRecordId'>;
 
 export const getLinkedRecordsOperationSignatures = ({
   timelineActivities,
   objectMetadataItems,
   timelineActivityTypeMaps,
 }: {
-  timelineActivities: TimelineActivity[];
+  timelineActivities: LinkedRecordTimelineActivity[];
   objectMetadataItems: EnrichedObjectMetadataItem[];
   timelineActivityTypeMaps: TimelineActivityTypeMaps;
 }): RecordGqlOperationSignature[] => {
-  const objectMetadataItemById = new Map(
-    objectMetadataItems.map((objectMetadataItem) => [
-      objectMetadataItem.id,
-      objectMetadataItem,
-    ]),
-  );
-  const objectMetadataItemByUniversalIdentifier = new Map(
-    objectMetadataItems.map((objectMetadataItem) => [
-      objectMetadataItem.universalIdentifier,
-      objectMetadataItem,
-    ]),
-  );
-  const recordIdsByObjectMetadataId = new Map<string, Set<string>>();
-  const rendererFieldsByObjectMetadataId = new Map<string, RecordGqlFields>();
+  const recordIdsByObjectMetadataItem = new Map<
+    EnrichedObjectMetadataItem,
+    Set<string>
+  >();
+  const rendererFieldsByObjectMetadataItem = new Map<
+    EnrichedObjectMetadataItem,
+    RecordGqlFields
+  >();
 
   for (const timelineActivity of timelineActivities) {
     if (
@@ -43,27 +42,22 @@ export const getLinkedRecordsOperationSignatures = ({
     }
 
     const linkedObjectMetadataItem =
-      objectMetadataItemById.get(timelineActivity.linkedObjectMetadataId) ??
-      (isDefined(
-        timelineActivity.timelineActivityTypeSnapshot
-          ?.objectUniversalIdentifier,
-      )
-        ? objectMetadataItemByUniversalIdentifier.get(
-            timelineActivity.timelineActivityTypeSnapshot
-              .objectUniversalIdentifier,
-          )
-        : undefined);
+      getTimelineActivityLinkedObjectMetadataItem({
+        timelineActivity,
+        timelineActivityTypeMaps,
+        objectMetadataItems,
+      });
 
     if (!isDefined(linkedObjectMetadataItem)) {
       continue;
     }
 
     const recordIds =
-      recordIdsByObjectMetadataId.get(linkedObjectMetadataItem.id) ??
+      recordIdsByObjectMetadataItem.get(linkedObjectMetadataItem) ??
       new Set<string>();
 
     recordIds.add(timelineActivity.linkedRecordId);
-    recordIdsByObjectMetadataId.set(linkedObjectMetadataItem.id, recordIds);
+    recordIdsByObjectMetadataItem.set(linkedObjectMetadataItem, recordIds);
 
     const rendererFields = getStandardTimelineActivityRenderer(
       getTimelineActivityType(timelineActivity, timelineActivityTypeMaps)
@@ -71,22 +65,21 @@ export const getLinkedRecordsOperationSignatures = ({
     )?.linkedRecordFields;
 
     if (isDefined(rendererFields)) {
-      rendererFieldsByObjectMetadataId.set(linkedObjectMetadataItem.id, {
-        ...rendererFieldsByObjectMetadataId.get(linkedObjectMetadataItem.id),
+      rendererFieldsByObjectMetadataItem.set(linkedObjectMetadataItem, {
+        ...rendererFieldsByObjectMetadataItem.get(linkedObjectMetadataItem),
         ...rendererFields,
       });
     }
   }
 
-  return [...recordIdsByObjectMetadataId.entries()]
-    .map(([objectMetadataId, recordIds]) => {
-      const objectMetadataItem = objectMetadataItemById.get(objectMetadataId);
-      const labelIdentifierField = objectMetadataItem?.fields.find(
+  return [...recordIdsByObjectMetadataItem.entries()]
+    .map(([objectMetadataItem, recordIds]) => {
+      const labelIdentifierField = objectMetadataItem.fields.find(
         (field) =>
           field.id === objectMetadataItem.labelIdentifierFieldMetadataId,
       );
 
-      if (!isDefined(objectMetadataItem) || !isDefined(labelIdentifierField)) {
+      if (!isDefined(labelIdentifierField)) {
         return undefined;
       }
 
@@ -94,7 +87,7 @@ export const getLinkedRecordsOperationSignatures = ({
         objectNameSingular: objectMetadataItem.nameSingular,
         variables: { filter: { id: { in: [...recordIds] } } },
         fields: {
-          ...rendererFieldsByObjectMetadataId.get(objectMetadataId),
+          ...rendererFieldsByObjectMetadataItem.get(objectMetadataItem),
           id: true,
           [labelIdentifierField.name]: true,
         },

@@ -1,74 +1,75 @@
 import { STANDARD_TIMELINE_ACTIVITY_RENDERER_UNIVERSAL_IDENTIFIERS } from 'twenty-shared/timeline';
 
-import { type TimelineActivity } from '@/activities/timeline-activities/types/TimelineActivity';
 import { type TimelineActivityType } from '@/activities/timeline-activities/types/TimelineActivityType';
 import { getLinkedRecordsOperationSignatures } from '@/activities/timeline-activities/utils/getLinkedRecordsOperationSignatures';
-import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
+import { getMockObjectMetadataItemOrThrow } from '~/testing/utils/getMockObjectMetadataItemOrThrow';
 
-const buildObjectMetadataItem = (nameSingular: string) =>
-  ({
-    id: `${nameSingular}-object-id`,
-    nameSingular,
-    universalIdentifier: `${nameSingular}-object-universal-identifier`,
-    labelIdentifierFieldMetadataId: 'title-field-id',
-    fields: [{ id: 'title-field-id', name: 'title' }],
-  }) as EnrichedObjectMetadataItem;
+const companyMetadataItem = getMockObjectMetadataItemOrThrow('company');
+const noteMetadataItem = getMockObjectMetadataItemOrThrow('note');
 
-const buildTimelineActivity = ({
-  nameSingular,
-  timelineActivityTypeId,
-}: {
-  nameSingular: string;
-  timelineActivityTypeId: string | null;
-}) =>
-  ({
-    linkedObjectMetadataId: `${nameSingular}-object-id`,
-    linkedRecordId: `${nameSingular}-id`,
-    timelineActivityTypeId,
-    timelineActivityTypeSnapshot: null,
-  }) as TimelineActivity;
-
-const callLinkedType = {
-  id: 'call-linked-type-id',
+const rowRendererType: TimelineActivityType = {
+  id: '00000000-0000-4000-8000-000000000001',
+  universalIdentifier: '00000000-0000-4000-8000-000000000002',
+  name: 'callLinked',
+  label: 'made or received a call',
+  action: null,
+  icon: 'IconPhone',
+  objectUniversalIdentifier: null,
   frontComponentUniversalIdentifier:
     STANDARD_TIMELINE_ACTIVITY_RENDERER_UNIVERSAL_IDENTIFIERS.call,
-} as TimelineActivityType;
-
-const timelineActivityTypeMaps = {
-  byId: new Map([[callLinkedType.id, callLinkedType]]),
-  byUniversalIdentifier: new Map<string, TimelineActivityType>(),
 };
+
+const getLabelIdentifierFieldName = (
+  objectMetadataItem: typeof companyMetadataItem,
+) =>
+  objectMetadataItem.fields.find(
+    (field) => field.id === objectMetadataItem.labelIdentifierFieldMetadataId,
+  )?.name ?? '';
 
 describe('getLinkedRecordsOperationSignatures', () => {
   it('adds the fields the row renderer reads to its object only', () => {
     const operationSignatures = getLinkedRecordsOperationSignatures({
       timelineActivities: [
-        buildTimelineActivity({
-          nameSingular: 'call',
-          timelineActivityTypeId: callLinkedType.id,
-        }),
-        buildTimelineActivity({
-          nameSingular: 'note',
+        {
+          properties: {},
+          linkedObjectMetadataId: companyMetadataItem.id,
+          linkedRecordId: 'company-id',
+          timelineActivityTypeId: rowRendererType.id,
+          timelineActivityTypeSnapshot: null,
+        },
+        {
+          properties: {},
+          linkedObjectMetadataId: noteMetadataItem.id,
+          linkedRecordId: 'note-id',
           timelineActivityTypeId: null,
-        }),
+          timelineActivityTypeSnapshot: null,
+        },
       ],
-      objectMetadataItems: [
-        buildObjectMetadataItem('call'),
-        buildObjectMetadataItem('note'),
-      ],
-      timelineActivityTypeMaps,
+      objectMetadataItems: [companyMetadataItem, noteMetadataItem],
+      timelineActivityTypeMaps: {
+        byId: new Map([[rowRendererType.id, rowRendererType]]),
+        byUniversalIdentifier: new Map(),
+      },
     });
 
     expect(operationSignatures).toEqual([
       {
-        objectNameSingular: 'call',
-        variables: { filter: { id: { in: ['call-id'] } } },
-        fields: { id: true, title: true, direction: true, status: true },
+        objectNameSingular: 'company',
+        variables: { filter: { id: { in: ['company-id'] } } },
+        fields: {
+          id: true,
+          [getLabelIdentifierFieldName(companyMetadataItem)]: true,
+          direction: true,
+          status: true,
+        },
       },
       {
         objectNameSingular: 'note',
         variables: { filter: { id: { in: ['note-id'] } } },
-        fields: { id: true, title: true },
+        fields: {
+          id: true,
+          [getLabelIdentifierFieldName(noteMetadataItem)]: true,
+        },
       },
     ]);
   });
