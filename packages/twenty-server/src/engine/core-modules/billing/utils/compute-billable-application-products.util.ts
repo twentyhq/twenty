@@ -1,11 +1,11 @@
 /* @license Enterprise */
 
 import { type PlanApplicationBilling } from 'src/engine/core-modules/billing/types/plan-application-billing.type';
-import { type TargetApplicationProduct } from 'src/engine/core-modules/billing/types/target-application-product.type';
+import { type PlanTargetApplicationProduct } from 'src/engine/core-modules/billing/types/plan-target-application-product.type';
 
 export const computeBillableApplicationProducts = <
   TTargetApplicationProduct extends Pick<
-    TargetApplicationProduct,
+    PlanTargetApplicationProduct,
     | 'applicationUniversalIdentifier'
     | 'applicationPriceUniversalIdentifier'
     | 'quantity'

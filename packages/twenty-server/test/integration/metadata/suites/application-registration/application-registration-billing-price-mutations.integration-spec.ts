@@ -3,11 +3,14 @@ import { deleteApplicationRegistrationBillingPrice } from 'test/integration/meta
 import { updateApplicationRegistrationBillingPrice } from 'test/integration/metadata/suites/application-registration/utils/update-application-registration-billing-price.util';
 import { insertApplicationRegistrationWithVariable } from 'test/integration/metadata/suites/application-registration/utils/insert-application-registration-with-variable.util';
 import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
+import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { type ApplicationBillingPrice } from 'twenty-shared/application';
 import { FeatureFlagKey } from 'twenty-shared/types';
 import { isValidUuid } from 'twenty-shared/utils';
 
+import { type ApplicationRegistrationBillingService } from 'src/engine/core-modules/application/application-registration-billing/application-registration-billing.service';
 import { MAX_APPLICATION_REGISTRATION_BILLING_PRICES } from 'src/engine/core-modules/application/application-registration/constants/max-application-registration-billing-prices.constant';
+import { BillingPlanKey } from 'src/engine/core-modules/billing/enums/billing-plan-key.enum';
 
 const UNKNOWN_PRICE_UNIVERSAL_IDENTIFIER =
   '20202020-6b0e-4b1e-9d3a-000000003091';
@@ -148,9 +151,104 @@ describe('Application registration billing price mutations', () => {
     });
 
     expect(errors).toBeDefined();
-    expect(
-      (await findStoredBillingPrices(applicationRegistrationId)) ?? [],
-    ).toEqual([]);
+    expect(await findStoredBillingPrices(applicationRegistrationId)).toBeNull();
+  });
+
+  describe('with terms set per plan', () => {
+    let findSellablePlanKeysSpy: jest.SpyInstance;
+
+    beforeEach(() => {
+      findSellablePlanKeysSpy = jest
+        .spyOn(
+          getAppProviderByClassName<ApplicationRegistrationBillingService>(
+            'ApplicationRegistrationBillingService',
+          ),
+          'findSellablePlanKeys',
+        )
+        .mockReturnValue([BillingPlanKey.PRO, BillingPlanKey.ENTERPRISE]);
+    });
+
+    afterEach(() => {
+      findSellablePlanKeysSpy.mockRestore();
+    });
+
+    it('should store the terms of every plan the server sells and return them', async () => {
+      const { data } = await createApplicationRegistrationBillingPrice({
+        input: {
+          applicationRegistrationId,
+          label: 'Per member',
+          amountCents: 700,
+          per: 'WORKSPACE_MEMBER',
+          freeQuantity: 2,
+          planOverrides: [
+            { planKey: BillingPlanKey.PRO, amountCents: 700, freeQuantity: 2 },
+            { planKey: BillingPlanKey.ENTERPRISE, amountCents: 0 },
+          ],
+        },
+        expectToFail: false,
+      });
+
+      expect(
+        data.createApplicationRegistrationBillingPrice.billingPrices,
+      ).toMatchObject([
+        {
+          amountCents: 700,
+          freeQuantity: 2,
+          planOverrides: [
+            { planKey: 'PRO', amountCents: 700, freeQuantity: 2 },
+            { planKey: 'ENTERPRISE', amountCents: 0, freeQuantity: null },
+          ],
+        },
+      ]);
+      expect(
+        await findStoredBillingPrices(applicationRegistrationId),
+      ).toMatchObject([
+        {
+          planOverrides: {
+            PRO: { amountCents: 700, freeQuantity: 2 },
+            ENTERPRISE: { amountCents: 0 },
+          },
+        },
+      ]);
+    });
+
+    it('should reject terms per plan that leave out a plan the server sells', async () => {
+      const { errors } = await createApplicationRegistrationBillingPrice({
+        input: {
+          applicationRegistrationId,
+          label: 'Per member',
+          amountCents: 700,
+          per: 'WORKSPACE_MEMBER',
+          planOverrides: [{ planKey: BillingPlanKey.PRO, amountCents: 700 }],
+        },
+        expectToFail: true,
+      });
+
+      expect(errors).toBeDefined();
+      expect(
+        await findStoredBillingPrices(applicationRegistrationId),
+      ).toBeNull();
+    });
+
+    it('should reject terms for a plan the server does not sell', async () => {
+      findSellablePlanKeysSpy.mockReturnValue([]);
+
+      const { errors } = await createApplicationRegistrationBillingPrice({
+        input: {
+          applicationRegistrationId,
+          label: 'Per member',
+          amountCents: 700,
+          per: 'WORKSPACE_MEMBER',
+          planOverrides: [{ planKey: BillingPlanKey.PRO, amountCents: 700 }],
+        },
+        expectToFail: true,
+      });
+
+      expect(errors).toBeDefined();
+      expect(
+        await findStoredBillingPrices(applicationRegistrationId),
+      ).toBeNull();
+    });
   });
 
   it('should keep every price added at the same time', async () => {

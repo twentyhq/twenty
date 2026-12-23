@@ -10,6 +10,10 @@ export const omitApplicationBillingPriceTerms = (
   isDefined(manifestBillingPrices) &&
   areApplicationBillingPricesValid(manifestBillingPrices)
     ? manifestBillingPrices.map(
-        ({ freeQuantity: _freeQuantity, ...billingPrice }) => billingPrice,
+        ({
+          freeQuantity: _freeQuantity,
+          planOverrides: _planOverrides,
+          ...billingPrice
+        }) => billingPrice,
       )
     : manifestBillingPrices;

@@ -39,6 +39,7 @@ import {
   type SubscriptionUpdate,
   SubscriptionUpdateType,
 } from 'src/engine/core-modules/billing/types/billing-subscription-update.type';
+import { isSubscribedApplicationProduct } from 'src/engine/core-modules/billing/utils/is-subscribed-application-product.util';
 import { buildBillableApplicationItems } from 'src/engine/core-modules/billing/utils/build-billable-application-items.util';
 import { computeImmediateSubscriptionUpdate } from 'src/engine/core-modules/billing/utils/compute-immediate-subscription-update.util';
 import { computeSubscriptionUpdateOptions } from 'src/engine/core-modules/billing/utils/compute-subscription-update-options.util';
@@ -468,9 +469,7 @@ export class BillingSubscriptionUpdateService {
       await this.billingApplicationProductService.findTargetApplicationProducts(
         {
           workspaceId,
-          subscribedStripeProductIds: currentPrices.applicationItems.map(
-            ({ stripeProductId }) => stripeProductId,
-          ),
+          subscribedApplicationItems: currentPrices.applicationItems,
           additionalConnectedAccountApplicationId:
             subscriptionUpdate.type === SubscriptionUpdateType.APPLICATIONS
               ? subscriptionUpdate.additionalConnectedAccountApplicationId
@@ -481,10 +480,16 @@ export class BillingSubscriptionUpdateService {
     const updateApplicationProducts =
       subscriptionUpdate.type === SubscriptionUpdateType.APPLICATIONS
         ? targetApplicationProducts
-        : targetApplicationProducts.filter(({ billingProduct }) =>
-            currentPrices.applicationItems.some(
-              ({ stripeProductId }) =>
-                stripeProductId === billingProduct.stripeProductId,
+        : targetApplicationProducts.filter((targetApplicationProduct) =>
+            currentPrices.applicationItems.some((applicationItem) =>
+              isSubscribedApplicationProduct({
+                applicationItem,
+                applicationProduct: {
+                  ...targetApplicationProduct,
+                  stripeProductId:
+                    targetApplicationProduct.billingProduct.stripeProductId,
+                },
+              }),
             ),
           );
 
@@ -754,6 +759,11 @@ export class BillingSubscriptionUpdateService {
           assertIsDefinedOrThrow(quantity);
 
           return {
+            applicationUniversalIdentifier:
+              price.billingProduct?.metadata.applicationUniversalIdentifier,
+            applicationPriceUniversalIdentifier:
+              price.billingProduct?.metadata
+                .applicationPriceUniversalIdentifier,
             stripeProductId: price.stripeProductId,
             stripePriceId: price.stripePriceId,
             quantity,
@@ -994,7 +1004,13 @@ export class BillingSubscriptionUpdateService {
     return {
       ...toUpdatePrices,
       applicationItems: buildBillableApplicationItems({
-        targetApplicationProducts,
+        targetApplicationProducts:
+          await this.billingApplicationProductService.resolvePlanTargetApplicationProducts(
+            {
+              targetApplicationProducts,
+              planKey: billingProduct.metadata.planKey,
+            },
+          ),
         workspaceMemberCount,
         baseBillingProduct: billingProduct,
         interval,

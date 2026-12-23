@@ -1,5 +1,5 @@
 import { type ApplicationBillingPrice } from 'twenty-shared/application';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import {
   ApplicationRegistrationException,
@@ -7,6 +7,7 @@ import {
 } from 'src/engine/core-modules/application/application-registration/application-registration.exception';
 import { MAX_APPLICATION_REGISTRATION_BILLING_PRICES } from 'src/engine/core-modules/application/application-registration/constants/max-application-registration-billing-prices.constant';
 import { type ApplicationRegistrationBillingPriceChange } from 'src/engine/core-modules/application/application-registration/types/application-registration-billing-price-change.type';
+import { assertApplicationBillingPricePlanOverridesOrThrow } from 'src/engine/core-modules/application/application-registration/utils/assert-application-billing-price-plan-overrides-or-throw.util';
 import { buildApplicationBillingPrice } from 'src/engine/core-modules/application/application-registration/utils/build-application-billing-price.util';
 import { areApplicationBillingPricesValid } from 'src/engine/core-modules/application/utils/are-application-billing-prices-valid.util';
 
@@ -55,10 +56,22 @@ const applyChangeOrThrow = ({
 export const applyApplicationRegistrationBillingPriceChangeOrThrow = ({
   existingBillingPrices,
   change,
+  sellablePlanKeys,
 }: {
   existingBillingPrices: ApplicationBillingPrice[];
   change: ApplicationRegistrationBillingPriceChange;
+  sellablePlanKeys: string[];
 }): ApplicationBillingPrice[] => {
+  if (
+    change.type !== 'delete' &&
+    isNonEmptyArray(change.billingPrice.planOverrides)
+  ) {
+    assertApplicationBillingPricePlanOverridesOrThrow({
+      planOverrides: change.billingPrice.planOverrides,
+      sellablePlanKeys,
+    });
+  }
+
   const billingPrices = applyChangeOrThrow({ existingBillingPrices, change });
 
   // Only a creation is capped: a registration seeded above the maximum must still be able to delete

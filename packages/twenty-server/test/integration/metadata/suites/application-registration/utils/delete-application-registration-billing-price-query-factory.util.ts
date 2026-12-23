@@ -22,6 +22,11 @@ export const deleteApplicationRegistrationBillingPriceQueryFactory = ({
           currency
           per
           freeQuantity
+          planOverrides {
+            planKey
+            amountCents
+            freeQuantity
+          }
         }
       }
     }

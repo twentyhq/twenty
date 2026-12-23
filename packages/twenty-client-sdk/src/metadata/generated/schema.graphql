@@ -612,6 +612,7 @@ type ApplicationBillingPrice {
   freeQuantity: Int
   label: String!
   per: ApplicationBillingPriceUnit
+  planOverrides: [ApplicationBillingPricePlanTerms!]
   type: ApplicationBillingPriceType!
   universalIdentifier: String!
 }
@@ -622,6 +623,18 @@ enum ApplicationBillingPriceCurrency {
 
 enum ApplicationBillingPricePeriod {
   MONTHLY
+}
+
+type ApplicationBillingPricePlanTerms {
+  amountCents: Int!
+  freeQuantity: Int
+  planKey: String!
+}
+
+input ApplicationBillingPricePlanTermsInput {
+  amountCents: Int!
+  freeQuantity: Int
+  planKey: BillingPlanKey!
 }
 
 enum ApplicationBillingPriceType {
@@ -1830,6 +1843,7 @@ input CreateApplicationRegistrationBillingPriceInput {
   freeQuantity: Int
   label: String!
   per: ApplicationBillingPriceUnit
+  planOverrides: [ApplicationBillingPricePlanTermsInput!]
 }
 
 input CreateApplicationRegistrationInput {
@@ -5924,6 +5938,7 @@ input UpdateApplicationRegistrationBillingPriceInput {
   freeQuantity: Int
   label: String!
   per: ApplicationBillingPriceUnit
+  planOverrides: [ApplicationBillingPricePlanTermsInput!]
   universalIdentifier: String!
 }
 

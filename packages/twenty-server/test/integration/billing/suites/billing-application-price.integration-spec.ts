@@ -155,7 +155,7 @@ describe('Application price billing (integration)', () => {
     );
   };
 
-  const findCheckoutApplicationLineItem = async () => {
+  const findCheckoutLineItems = async () => {
     const createCheckoutSessionSpy = jest
       .spyOn(
         getAppProviderByClassName<StripeCheckoutService>(
@@ -202,9 +202,45 @@ describe('Application price billing (integration)', () => {
       isTrialLimitReached: true,
     });
 
-    return createCheckoutSessionSpy.mock.calls[0][0].stripeSubscriptionLineItems.find(
+    return createCheckoutSessionSpy.mock.calls[0][0]
+      .stripeSubscriptionLineItems;
+  };
+
+  const findCheckoutApplicationLineItem = async () =>
+    (await findCheckoutLineItems()).find(
       ({ price }) => price === applicationMonthPriceId,
     );
+
+  const insertProPlanProducts = async () => {
+    await query(
+      `INSERT INTO core."billingProduct" ("stripeProductId", active, name, description, metadata)
+       VALUES ($1, true, 'Pro', '', $2),
+              ($3, true, 'Pro credits', '', $4)`,
+      [
+        PRO_BASE_PRODUCT_ID,
+        JSON.stringify({
+          productKey: 'BASE_PRODUCT',
+          planKey: 'PRO',
+          priceUsageBased: 'LICENSED',
+        }),
+        PRO_CREDIT_PRODUCT_ID,
+        JSON.stringify({
+          productKey: 'RESOURCE_CREDIT',
+          planKey: 'PRO',
+          priceUsageBased: 'LICENSED',
+        }),
+      ],
+    );
+    await insertMonthAndYearPrices({
+      stripeProductId: PRO_BASE_PRODUCT_ID,
+      monthPriceId: PRO_BASE_MONTH_PRICE_ID,
+      monthAmountCents: 900,
+    });
+    await insertMonthAndYearPrices({
+      stripeProductId: PRO_CREDIT_PRODUCT_ID,
+      monthPriceId: PRO_CREDIT_MONTH_PRICE_ID,
+      monthAmountCents: 1000,
+    });
   };
 
   beforeEach(async () => {
@@ -619,35 +655,7 @@ describe('Application price billing (integration)', () => {
        WHERE "stripeProductId" = $1`,
       [BASE_PRODUCT_ID],
     );
-    await query(
-      `INSERT INTO core."billingProduct" ("stripeProductId", active, name, description, metadata)
-       VALUES ($1, true, 'Pro', '', $2),
-              ($3, true, 'Pro credits', '', $4)`,
-      [
-        PRO_BASE_PRODUCT_ID,
-        JSON.stringify({
-          productKey: 'BASE_PRODUCT',
-          planKey: 'PRO',
-          priceUsageBased: 'LICENSED',
-        }),
-        PRO_CREDIT_PRODUCT_ID,
-        JSON.stringify({
-          productKey: 'RESOURCE_CREDIT',
-          planKey: 'PRO',
-          priceUsageBased: 'LICENSED',
-        }),
-      ],
-    );
-    await insertMonthAndYearPrices({
-      stripeProductId: PRO_BASE_PRODUCT_ID,
-      monthPriceId: PRO_BASE_MONTH_PRICE_ID,
-      monthAmountCents: 900,
-    });
-    await insertMonthAndYearPrices({
-      stripeProductId: PRO_CREDIT_PRODUCT_ID,
-      monthPriceId: PRO_CREDIT_MONTH_PRICE_ID,
-      monthAmountCents: 1000,
-    });
+    await insertProPlanProducts();
     await includePriceInPlan();
     setStripeSeats(workspaceMemberCount);
     await notifyInstallationChanged();
@@ -688,6 +696,161 @@ describe('Application price billing (integration)', () => {
 
     expect(await findCheckoutApplicationLineItem()).toBeUndefined();
   }, 120000);
+
+  describe('with terms set per plan', () => {
+    const PRO_AMOUNT_CENTS = 500;
+    let proAmountStripeProductId: string;
+    let proAmountMonthPriceId: string;
+
+    const setPlanOverrides = (
+      planOverrides: ApplicationBillingPrice['planOverrides'],
+    ) => setAcceptedBillingPrices([{ ...PER_MEMBER_PRICE, planOverrides }]);
+
+    beforeEach(async () => {
+      proAmountStripeProductId = buildApplicationStripeProductId({
+        applicationUniversalIdentifier,
+        price: { ...PER_MEMBER_PRICE, amountCents: PRO_AMOUNT_CENTS },
+      });
+      proAmountMonthPriceId = `price_${proAmountStripeProductId}`;
+
+      await query(
+        `INSERT INTO core."billingProduct" ("stripeProductId", active, name, description, metadata)
+         VALUES ($1, true, 'Test Application - Per member', '', $2)`,
+        [
+          proAmountStripeProductId,
+          JSON.stringify({
+            productKey: 'APPLICATION',
+            priceUsageBased: 'LICENSED',
+            applicationUniversalIdentifier,
+            applicationPriceUniversalIdentifier:
+              PER_MEMBER_PRICE.universalIdentifier,
+          }),
+        ],
+      );
+      await insertMonthAndYearPrices({
+        stripeProductId: proAmountStripeProductId,
+        monthPriceId: proAmountMonthPriceId,
+        monthAmountCents: PRO_AMOUNT_CENTS,
+      });
+    });
+
+    afterEach(async () => {
+      await query(
+        `DELETE FROM core."billingPrice" WHERE "stripeProductId" = $1`,
+        [proAmountStripeProductId],
+      );
+      await query(
+        `DELETE FROM core."billingProduct" WHERE "stripeProductId" = $1`,
+        [proAmountStripeProductId],
+      );
+    });
+
+    it('bills the amount set for the plan of the workspace instead of the accepted one', async () => {
+      await setPlanOverrides({ PRO: { amountCents: PRO_AMOUNT_CENTS } });
+      await notifyInstallationChanged();
+
+      expect(findStripeItem(proAmountMonthPriceId)?.quantity).toBe(
+        workspaceMemberCount,
+      );
+      expect(findStripeItem(applicationMonthPriceId)).toBeUndefined();
+    }, 120000);
+
+    it('bills only the units above the free units of the plan', async () => {
+      await setPlanOverrides({
+        PRO: { amountCents: PRO_AMOUNT_CENTS, freeQuantity: 1 },
+      });
+      await notifyInstallationChanged();
+
+      expect(findStripeItem(proAmountMonthPriceId)?.quantity).toBe(
+        workspaceMemberCount - 1,
+      );
+    }, 120000);
+
+    it('does not bill a price on a plan whose amount is 0', async () => {
+      await setPlanOverrides({ PRO: { amountCents: 0 } });
+      await notifyInstallationChanged();
+
+      expect(updateSubscriptionSpy).not.toHaveBeenCalled();
+      expect(findStripeItem(applicationMonthPriceId)).toBeUndefined();
+    }, 120000);
+
+    it('bills the accepted amount on a plan the price has no terms for', async () => {
+      await setPlanOverrides({ ENTERPRISE: { amountCents: PRO_AMOUNT_CENTS } });
+      await notifyInstallationChanged();
+
+      expect(findStripeItem(applicationMonthPriceId)?.quantity).toBe(
+        workspaceMemberCount,
+      );
+      expect(findStripeItem(proAmountMonthPriceId)).toBeUndefined();
+    }, 120000);
+
+    it('keeps the item billed at the plan amount through a seat update', async () => {
+      await setPlanOverrides({ PRO: { amountCents: PRO_AMOUNT_CENTS } });
+      await notifyInstallationChanged();
+
+      await getAppProviderByClassName<BillingSubscriptionUpdateService>(
+        'BillingSubscriptionUpdateService',
+      ).updateSubscription(workspaceId, billingSubscriptionId, {
+        type: SubscriptionUpdateType.QUANTITIES,
+        newSeats: billedSeats,
+      });
+      await waitForAllJobsToFinish();
+
+      expect(findStripeItem(BASE_MONTH_PRICE_ID)?.quantity).toBe(billedSeats);
+      expect(findStripeItem(proAmountMonthPriceId)?.quantity).toBe(
+        workspaceMemberCount,
+      );
+      expect(
+        updateSubscriptionSpy.mock.calls.flatMap(([, { items = [] }]) => items),
+      ).not.toContainEqual(expect.objectContaining({ deleted: true }));
+    }, 120000);
+
+    it('switches to the amount of the new plan from the next phase of a downgrade', async () => {
+      await query(
+        `UPDATE core."billingProduct" SET metadata = metadata || '{"planKey": "ENTERPRISE"}'::jsonb
+         WHERE "stripeProductId" = $1`,
+        [BASE_PRODUCT_ID],
+      );
+      await insertProPlanProducts();
+      await setPlanOverrides({ PRO: { amountCents: PRO_AMOUNT_CENTS } });
+      await notifyInstallationChanged();
+
+      await getAppProviderByClassName<BillingSubscriptionUpdateService>(
+        'BillingSubscriptionUpdateService',
+      ).updateSubscription(workspaceId, billingSubscriptionId, {
+        type: SubscriptionUpdateType.PLAN,
+        newPlan: BillingPlanKey.PRO,
+      });
+      await waitForAllJobsToFinish();
+
+      const [currentPhase, nextPhase] = schedulePhases ?? [];
+
+      expect(currentPhase?.items).toEqual(
+        expect.arrayContaining([
+          { price: applicationMonthPriceId, quantity: workspaceMemberCount },
+        ]),
+      );
+      expect(nextPhase?.items).toEqual(
+        expect.arrayContaining([
+          { price: proAmountMonthPriceId, quantity: workspaceMemberCount },
+        ]),
+      );
+      expect(nextPhase?.items).toEqual(
+        expect.not.arrayContaining([
+          expect.objectContaining({ price: applicationMonthPriceId }),
+        ]),
+      );
+    }, 120000);
+
+    it('bills the amount set for the plan at checkout', async () => {
+      await setPlanOverrides({ PRO: { amountCents: PRO_AMOUNT_CENTS } });
+
+      expect(await findCheckoutLineItems()).toContainEqual({
+        price: proAmountMonthPriceId,
+        quantity: workspaceMemberCount,
+      });
+    }, 120000);
+  });
 
   it('repairs the catalog entry of a subscribed application item instead of removing it', async () => {
     await notifyInstallationChanged();

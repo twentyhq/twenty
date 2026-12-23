@@ -668,6 +668,8 @@ export class ApplicationRegistrationService {
           billingPrices: applyApplicationRegistrationBillingPriceChangeOrThrow({
             existingBillingPrices: registration.billingPrices ?? [],
             change,
+            sellablePlanKeys:
+              this.applicationRegistrationBillingService.findSellablePlanKeys(),
           }),
         });
       },

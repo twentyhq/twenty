@@ -18,6 +18,14 @@ describe('omitApplicationBillingPriceTerms', () => {
     ).toEqual([MEMBER_PRICE]);
   });
 
+  it('should drop the terms per plan a manifest declares', () => {
+    expect(
+      omitApplicationBillingPriceTerms([
+        { ...MEMBER_PRICE, planOverrides: { PRO: { amountCents: 500 } } },
+      ]),
+    ).toEqual([MEMBER_PRICE]);
+  });
+
   it('should leave a manifest without prices as is', () => {
     expect(omitApplicationBillingPriceTerms(undefined)).toBeUndefined();
   });

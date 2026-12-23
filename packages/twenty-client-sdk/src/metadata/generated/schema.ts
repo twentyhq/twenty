@@ -475,6 +475,7 @@ export interface ApplicationBillingPrice {
     freeQuantity?: Scalars['Int']
     label: Scalars['String']
     per?: ApplicationBillingPriceUnit
+    planOverrides?: ApplicationBillingPricePlanTerms[]
     type: ApplicationBillingPriceType
     universalIdentifier: Scalars['String']
     __typename: 'ApplicationBillingPrice'
@@ -483,6 +484,13 @@ export interface ApplicationBillingPrice {
 export type ApplicationBillingPriceCurrency = 'USD'
 
 export type ApplicationBillingPricePeriod = 'MONTHLY'
+
+export interface ApplicationBillingPricePlanTerms {
+    amountCents: Scalars['Int']
+    freeQuantity?: Scalars['Int']
+    planKey: Scalars['String']
+    __typename: 'ApplicationBillingPricePlanTerms'
+}
 
 export type ApplicationBillingPriceType = 'RECURRING'
 
@@ -5470,11 +5478,22 @@ export interface ApplicationBillingPriceGenqlSelection{
     freeQuantity?: boolean | number
     label?: boolean | number
     per?: boolean | number
+    planOverrides?: ApplicationBillingPricePlanTermsGenqlSelection
     type?: boolean | number
     universalIdentifier?: boolean | number
     __typename?: boolean | number
     __scalar?: boolean | number
 }
+
+export interface ApplicationBillingPricePlanTermsGenqlSelection{
+    amountCents?: boolean | number
+    freeQuantity?: boolean | number
+    planKey?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+export interface ApplicationBillingPricePlanTermsInput {amountCents: Scalars['Int'],freeQuantity?: (Scalars['Int'] | null),planKey: BillingPlanKey}
 
 export interface ApplicationCapabilityGrantGenqlSelection{
     grantedCapabilities?: boolean | number
@@ -6626,7 +6645,7 @@ export interface CreateApplicationRegistrationGenqlSelection{
     __scalar?: boolean | number
 }
 
-export interface CreateApplicationRegistrationBillingPriceInput {amountCents: Scalars['Int'],applicationRegistrationId: Scalars['String'],freeQuantity?: (Scalars['Int'] | null),label: Scalars['String'],per?: (ApplicationBillingPriceUnit | null)}
+export interface CreateApplicationRegistrationBillingPriceInput {amountCents: Scalars['Int'],applicationRegistrationId: Scalars['String'],freeQuantity?: (Scalars['Int'] | null),label: Scalars['String'],per?: (ApplicationBillingPriceUnit | null),planOverrides?: (ApplicationBillingPricePlanTermsInput[] | null)}
 
 export interface CreateApplicationRegistrationInput {name: Scalars['String'],oAuthRedirectUris?: (Scalars['String'][] | null),oAuthScopes?: (Scalars['String'][] | null),universalIdentifier?: (Scalars['String'] | null)}
 
@@ -9781,7 +9800,7 @@ export interface UpdateApplicationInput {autoUpgrade?: (Scalars['Boolean'] | nul
 
 export interface UpdateApplicationRegistrationBillingInput {billingOperationAmounts?: (ApplicationBillingOperationAmountInput[] | null),id: Scalars['String']}
 
-export interface UpdateApplicationRegistrationBillingPriceInput {amountCents: Scalars['Int'],applicationRegistrationId: Scalars['String'],freeQuantity?: (Scalars['Int'] | null),label: Scalars['String'],per?: (ApplicationBillingPriceUnit | null),universalIdentifier: Scalars['String']}
+export interface UpdateApplicationRegistrationBillingPriceInput {amountCents: Scalars['Int'],applicationRegistrationId: Scalars['String'],freeQuantity?: (Scalars['Int'] | null),label: Scalars['String'],per?: (ApplicationBillingPriceUnit | null),planOverrides?: (ApplicationBillingPricePlanTermsInput[] | null),universalIdentifier: Scalars['String']}
 
 export interface UpdateApplicationRegistrationInput {id: Scalars['String'],update: UpdateApplicationRegistrationPayload}
 
@@ -11015,6 +11034,14 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     export const isApplicationBillingPrice = (obj?: { __typename?: any } | null): obj is ApplicationBillingPrice => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isApplicationBillingPrice"')
       return ApplicationBillingPrice_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const ApplicationBillingPricePlanTerms_possibleTypes: string[] = ['ApplicationBillingPricePlanTerms']
+    export const isApplicationBillingPricePlanTerms = (obj?: { __typename?: any } | null): obj is ApplicationBillingPricePlanTerms => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isApplicationBillingPricePlanTerms"')
+      return ApplicationBillingPricePlanTerms_possibleTypes.includes(obj.__typename)
     }
     
 

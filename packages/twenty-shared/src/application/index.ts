@@ -22,6 +22,7 @@ export type { AppEventTriggerManifestSettings } from './appEventTriggerManifestS
 export type { AppEventTriggerSettings } from './appEventTriggerSettingsType';
 export type { AppKeyValueScope } from './appKeyValueScopeType';
 export type { AppKeyValue } from './appKeyValueType';
+export type { ApplicationBillingPricePlanTerms } from './applicationBillingPricePlanTermsType';
 export type { ApplicationBillingPrice } from './applicationBillingPriceType';
 export type {
   RecurringChargePeriod,
@@ -257,6 +258,7 @@ export { isApplicationBillingPriceAmount } from './isApplicationBillingPriceAmou
 export { isApplicationBillingPriceCurrency } from './isApplicationBillingPriceCurrency';
 export { isApplicationBillingPriceFreeQuantity } from './isApplicationBillingPriceFreeQuantity';
 export { isApplicationBillingPricePeriod } from './isApplicationBillingPricePeriod';
+export { isApplicationBillingPricePlanTerms } from './isApplicationBillingPricePlanTerms';
 export { isApplicationBillingPriceType } from './isApplicationBillingPriceType';
 export { isApplicationBillingPriceUnit } from './isApplicationBillingPriceUnit';
 export { isRecordEventTriggerManifestSettings } from './isRecordEventTriggerManifestSettings';

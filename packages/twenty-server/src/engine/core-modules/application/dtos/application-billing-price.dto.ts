@@ -2,6 +2,7 @@ import { Field, Int, ObjectType } from '@nestjs/graphql';
 
 import { type ApplicationBillingPrice } from 'twenty-shared/application';
 
+import { ApplicationBillingPricePlanTermsDTO } from 'src/engine/core-modules/application/dtos/application-billing-price-plan-terms.dto';
 import { ApplicationBillingPriceCurrencyEnum } from 'src/engine/core-modules/application/dtos/application-billing-price-currency.enum';
 import { ApplicationBillingPricePeriodEnum } from 'src/engine/core-modules/application/dtos/application-billing-price-period.enum';
 import { ApplicationBillingPriceTypeEnum } from 'src/engine/core-modules/application/dtos/application-billing-price-type.enum';
@@ -32,4 +33,7 @@ export class ApplicationBillingPriceDTO {
 
   @Field(() => Int, { nullable: true })
   freeQuantity: number | null;
+
+  @Field(() => [ApplicationBillingPricePlanTermsDTO], { nullable: true })
+  planOverrides: ApplicationBillingPricePlanTermsDTO[] | null;
 }

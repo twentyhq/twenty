@@ -4,6 +4,7 @@ import { type ApplicationBillingPrice } from '@/application/applicationBillingPr
 import { isApplicationBillingPriceAmount } from '@/application/isApplicationBillingPriceAmount';
 import { isApplicationBillingPriceCurrency } from '@/application/isApplicationBillingPriceCurrency';
 import { isApplicationBillingPriceFreeQuantity } from '@/application/isApplicationBillingPriceFreeQuantity';
+import { isApplicationBillingPricePlanTerms } from '@/application/isApplicationBillingPricePlanTerms';
 import { isApplicationBillingPricePeriod } from '@/application/isApplicationBillingPricePeriod';
 import { isApplicationBillingPriceType } from '@/application/isApplicationBillingPriceType';
 import { isApplicationBillingPriceUnit } from '@/application/isApplicationBillingPriceUnit';
@@ -28,6 +29,7 @@ export const isApplicationBillingPrice = (
     currency,
     per,
     freeQuantity,
+    planOverrides,
   } = value;
 
   return (
@@ -41,6 +43,15 @@ export const isApplicationBillingPrice = (
     (!isDefined(currency) || isApplicationBillingPriceCurrency(currency)) &&
     (!isDefined(per) || isApplicationBillingPriceUnit(per)) &&
     (!isDefined(freeQuantity) ||
-      (isDefined(per) && isApplicationBillingPriceFreeQuantity(freeQuantity)))
+      (isDefined(per) &&
+        isApplicationBillingPriceFreeQuantity(freeQuantity))) &&
+    (!isDefined(planOverrides) ||
+      (isPlainObject(planOverrides) &&
+        Object.values(planOverrides).every((planTerms) =>
+          isApplicationBillingPricePlanTerms({
+            planTerms,
+            isBilledPerUnit: isDefined(per),
+          }),
+        )))
   );
 };

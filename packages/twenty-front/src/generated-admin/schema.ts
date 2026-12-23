@@ -333,6 +333,7 @@ export type ApplicationBillingPrice = {
   freeQuantity?: Maybe<Scalars['Int']['output']>;
   label: Scalars['String']['output'];
   per?: Maybe<ApplicationBillingPriceUnit>;
+  planOverrides?: Maybe<Array<ApplicationBillingPricePlanTerms>>;
   type: ApplicationBillingPriceType;
   universalIdentifier: Scalars['String']['output'];
 };
@@ -344,6 +345,13 @@ export enum ApplicationBillingPriceCurrency {
 export enum ApplicationBillingPricePeriod {
   MONTHLY = 'MONTHLY'
 }
+
+export type ApplicationBillingPricePlanTerms = {
+  __typename?: 'ApplicationBillingPricePlanTerms';
+  amountCents: Scalars['Int']['output'];
+  freeQuantity?: Maybe<Scalars['Int']['output']>;
+  planKey: Scalars['String']['output'];
+};
 
 export enum ApplicationBillingPriceType {
   RECURRING = 'RECURRING'

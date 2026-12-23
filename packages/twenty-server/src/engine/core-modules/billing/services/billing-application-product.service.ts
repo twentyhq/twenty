@@ -18,7 +18,9 @@ import { BillingUsageType } from 'src/engine/core-modules/billing/enums/billing-
 import { BillingSeatService } from 'src/engine/core-modules/billing/services/billing-seat.service';
 import { StripePriceService } from 'src/engine/core-modules/billing/stripe/services/stripe-price.service';
 import { StripeProductService } from 'src/engine/core-modules/billing/stripe/services/stripe-product.service';
+import { type PlanTargetApplicationProduct } from 'src/engine/core-modules/billing/types/plan-target-application-product.type';
 import { type TargetApplicationProduct } from 'src/engine/core-modules/billing/types/target-application-product.type';
+import { applyApplicationPricePlanTerms } from 'src/engine/core-modules/billing/utils/apply-application-price-plan-terms.util';
 import { hasEveryIntervalPrice } from 'src/engine/core-modules/billing/utils/has-every-interval-price.util';
 import { buildApplicationStripePriceParams } from 'src/engine/core-modules/billing/utils/build-application-stripe-price-params.util';
 import { buildApplicationStripeProductId } from 'src/engine/core-modules/billing/utils/build-application-stripe-product-id.util';
@@ -27,13 +29,22 @@ import {
   collectDeclaredApplicationPrices,
   type DeclaredApplicationPrice,
 } from 'src/engine/core-modules/billing/utils/collect-declared-application-prices.util';
-import { computeApplicationPriceQuantity } from 'src/engine/core-modules/billing/utils/compute-application-price-quantity.util';
+import { countApplicationPriceUnits } from 'src/engine/core-modules/billing/utils/count-application-price-units.util';
+import {
+  isSubscribedApplicationProduct,
+  type SubscribedApplicationItem,
+} from 'src/engine/core-modules/billing/utils/is-subscribed-application-product.util';
 import { transformStripePriceToDatabasePrice } from 'src/engine/core-modules/billing/utils/transform-stripe-price-to-database-price.util';
 import { transformStripeProductToDatabaseProduct } from 'src/engine/core-modules/billing/utils/transform-stripe-product-to-database-product.util';
 import { CacheLockService } from 'src/engine/core-modules/cache-lock/cache-lock.service';
 import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/inject-workspace-scoped-repository.decorator';
 import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
 import { ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
+
+type ApplicationCatalogPrice = Pick<
+  DeclaredApplicationPrice,
+  'applicationUniversalIdentifier' | 'applicationName' | 'price'
+>;
 
 @Injectable()
 export class BillingApplicationProductService {
@@ -56,11 +67,11 @@ export class BillingApplicationProductService {
 
   async findTargetApplicationProducts({
     workspaceId,
-    subscribedStripeProductIds = [],
+    subscribedApplicationItems = [],
     additionalConnectedAccountApplicationId,
   }: {
     workspaceId: string;
-    subscribedStripeProductIds?: string[];
+    subscribedApplicationItems?: SubscribedApplicationItem[];
     additionalConnectedAccountApplicationId?: string;
   }): Promise<TargetApplicationProduct[]> {
     const declaredPrices = await this.findDeclaredPrices(workspaceId);
@@ -93,7 +104,18 @@ export class BillingApplicationProductService {
       catalogEntries.map(async (catalogEntry) => {
         if (
           isDefined(catalogEntry.billingProduct) ||
-          !subscribedStripeProductIds.includes(catalogEntry.stripeProductId)
+          !subscribedApplicationItems.some((applicationItem) =>
+            isSubscribedApplicationProduct({
+              applicationItem,
+              applicationProduct: {
+                applicationUniversalIdentifier:
+                  catalogEntry.declaredPrice.applicationUniversalIdentifier,
+                applicationPriceUniversalIdentifier:
+                  catalogEntry.declaredPrice.price.universalIdentifier,
+                stripeProductId: catalogEntry.stripeProductId,
+              },
+            }),
+          )
         ) {
           return catalogEntry;
         }
@@ -115,7 +137,7 @@ export class BillingApplicationProductService {
           return [];
         }
 
-        const quantity = computeApplicationPriceQuantity({
+        const unitCount = countApplicationPriceUnits({
           price: declaredPrice.price,
           workspaceMemberCount,
           connectedAccountCount:
@@ -128,7 +150,16 @@ export class BillingApplicationProductService {
               : 0),
         });
 
-        if (quantity <= 0) {
+        // A price no plan bills is left out, so it never asks for a follow-up sync
+        if (
+          unitCount <=
+          Math.min(
+            declaredPrice.price.freeQuantity ?? 0,
+            ...Object.values(declaredPrice.price.planOverrides ?? {}).map(
+              ({ freeQuantity = 0 }) => freeQuantity,
+            ),
+          )
+        ) {
           return [];
         }
 
@@ -138,12 +169,58 @@ export class BillingApplicationProductService {
               declaredPrice.applicationUniversalIdentifier,
             applicationPriceUniversalIdentifier:
               declaredPrice.price.universalIdentifier,
+            applicationName: declaredPrice.applicationName,
+            price: declaredPrice.price,
+            unitCount,
             billingProduct,
-            quantity,
           },
         ];
       },
     );
+  }
+
+  async resolvePlanTargetApplicationProducts({
+    targetApplicationProducts,
+    planKey,
+  }: {
+    targetApplicationProducts: TargetApplicationProduct[];
+    planKey: string | undefined;
+  }): Promise<PlanTargetApplicationProduct[]> {
+    const planTargetApplicationProducts = applyApplicationPricePlanTerms({
+      targetApplicationProducts,
+      planKey,
+    });
+
+    // A plan amount is its own catalog product: the product identifier is derived from the amount
+    const planAmountCatalogEntries = await Promise.all(
+      (
+        await this.findCatalogEntries(
+          planTargetApplicationProducts.filter(
+            (planTargetApplicationProduct) =>
+              buildApplicationStripeProductId(planTargetApplicationProduct) !==
+              planTargetApplicationProduct.billingProduct.stripeProductId,
+          ),
+        )
+      ).map(async ({ declaredPrice, stripeProductId, billingProduct }) => ({
+        stripeProductId,
+        billingProduct:
+          billingProduct ?? (await this.createProduct(declaredPrice)),
+      })),
+    );
+
+    return planTargetApplicationProducts.map((planTargetApplicationProduct) => {
+      const stripeProductId = buildApplicationStripeProductId(
+        planTargetApplicationProduct,
+      );
+
+      return {
+        ...planTargetApplicationProduct,
+        billingProduct:
+          planAmountCatalogEntries.find(
+            (catalogEntry) => catalogEntry.stripeProductId === stripeProductId,
+          )?.billingProduct ?? planTargetApplicationProduct.billingProduct,
+      };
+    });
   }
 
   async findConnectedAccountOwners({
@@ -279,11 +356,13 @@ export class BillingApplicationProductService {
     );
   }
 
-  private async findCatalogEntries(
-    declaredPrices: DeclaredApplicationPrice[],
+  private async findCatalogEntries<
+    TApplicationCatalogPrice extends ApplicationCatalogPrice,
+  >(
+    declaredPrices: TApplicationCatalogPrice[],
   ): Promise<
     {
-      declaredPrice: DeclaredApplicationPrice;
+      declaredPrice: TApplicationCatalogPrice;
       stripeProductId: string;
       billingProduct: BillingProductEntity | undefined;
     }[]
@@ -317,7 +396,7 @@ export class BillingApplicationProductService {
     applicationUniversalIdentifier,
     applicationName,
     price,
-  }: DeclaredApplicationPrice): Promise<BillingProductEntity> {
+  }: ApplicationCatalogPrice): Promise<BillingProductEntity> {
     const stripeProductId = buildApplicationStripeProductId({
       applicationUniversalIdentifier,
       price,

@@ -21,6 +21,10 @@ describe('isApplicationBillingPrice', () => {
         currency: 'USD',
         per: 'WORKSPACE_MEMBER',
         freeQuantity: 2,
+        planOverrides: {
+          PRO: { amountCents: 700, freeQuantity: 2 },
+          ORGANIZATION: { amountCents: 0 },
+        },
       }),
     ).toBe(true);
   });
@@ -42,6 +46,22 @@ describe('isApplicationBillingPrice', () => {
       { ...price, per: 'WORKSPACE_MEMBER', freeQuantity: 1.5 },
     ],
     ['zero free units', { ...price, per: 'WORKSPACE_MEMBER', freeQuantity: 0 }],
+    ['plan terms that are not keyed by plan', { ...price, planOverrides: [] }],
+    [
+      'a plan without an amount',
+      { ...price, planOverrides: { PRO: { freeQuantity: 2 } } },
+    ],
+    [
+      'a negative plan amount',
+      { ...price, planOverrides: { PRO: { amountCents: -1 } } },
+    ],
+    [
+      'plan free units on a flat price',
+      {
+        ...price,
+        planOverrides: { PRO: { amountCents: 700, freeQuantity: 2 } },
+      },
+    ],
   ])('should reject %s', (_, value) => {
     expect(isApplicationBillingPrice(value)).toBe(false);
   });
