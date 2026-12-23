@@ -7,6 +7,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { Repository } from 'typeorm';
 
 import { ApplicationRegistrationEntity } from 'src/engine/core-modules/application/application-registration/application-registration.entity';
+import { omitApplicationBillingPriceTerms } from 'src/engine/core-modules/application/utils/omit-application-billing-price-terms.util';
 import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
 
 type BillingOperationAmounts = NonNullable<
@@ -46,7 +47,7 @@ export class ApplicationRegistrationBillingService {
   }): Promise<ApplicationBillingPrice[] | undefined> {
     return (await this.areBillingPricesManagedOnRegistration(registration))
       ? (registration.billingPrices ?? undefined)
-      : manifestBillingPrices;
+      : omitApplicationBillingPriceTerms(manifestBillingPrices);
   }
 
   async resolveBillingOperationAmounts({
@@ -88,7 +89,7 @@ export class ApplicationRegistrationBillingService {
     });
 
     if (!isDefined(registration)) {
-      return manifestBillingPrices;
+      return omitApplicationBillingPriceTerms(manifestBillingPrices);
     }
 
     return this.resolveBillingPrices({ registration, manifestBillingPrices });
