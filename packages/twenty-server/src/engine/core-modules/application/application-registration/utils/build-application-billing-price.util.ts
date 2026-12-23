@@ -9,6 +9,26 @@ const toFreeQuantityField = (
 ): Pick<ApplicationBillingPrice, 'freeQuantity'> =>
   isDefined(freeQuantity) && freeQuantity > 0 ? { freeQuantity } : {};
 
+const toPlanOverridesField = (
+  planOverrides: ApplicationBillingPriceInput['planOverrides'],
+): Pick<ApplicationBillingPrice, 'planOverrides'> => {
+  if (!isNonEmptyArray(planOverrides)) {
+    return {};
+  }
+
+  return {
+    planOverrides: Object.fromEntries(
+      planOverrides.map((planTerms) => [
+        planTerms.planKey,
+        {
+          amountCents: planTerms.amountCents,
+          ...toFreeQuantityField(planTerms.freeQuantity),
+        },
+      ]),
+    ),
+  };
+};
+
 // A price keeps its identifier across edits: plan inclusion and the Stripe catalog are keyed on it.
 export const buildApplicationBillingPrice = ({
   existingBillingPrice,
@@ -37,18 +57,6 @@ export const buildApplicationBillingPrice = ({
     amountCents,
     ...(isDefined(per) ? { per } : {}),
     ...toFreeQuantityField(freeQuantity),
-    ...(isNonEmptyArray(planOverrides)
-      ? {
-          planOverrides: Object.fromEntries(
-            planOverrides.map((planTerms) => [
-              planTerms.planKey,
-              {
-                amountCents: planTerms.amountCents,
-                ...toFreeQuantityField(planTerms.freeQuantity),
-              },
-            ]),
-          ),
-        }
-      : {}),
+    ...toPlanOverridesField(planOverrides),
   };
 };

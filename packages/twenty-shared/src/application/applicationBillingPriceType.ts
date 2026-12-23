@@ -15,6 +15,6 @@ export type ApplicationBillingPrice = {
   per?: (typeof APPLICATION_BILLING_PRICE_UNITS)[number];
   // Terms are set on the registration only: the server drops them from a manifest
   freeQuantity?: number;
-  // Keyed by the plan key of the server that bills the price; a plan without an entry bills the fields above
+  // A plan without an entry bills the fields above
   planOverrides?: Record<string, ApplicationBillingPricePlanTerms>;
 };
