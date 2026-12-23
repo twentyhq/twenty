@@ -1243,6 +1243,7 @@ type BillingEntitlement {
 enum BillingEntitlementKey {
   AUDIT_LOGS
   CUSTOM_DOMAIN
+  CUSTOM_INDEXES
   CUSTOM_ROLES
   RECORD_SHARING
   RLS
