@@ -8,6 +8,9 @@ import {
 } from 'twenty-ui/theme';
 import { type ColorScheme } from '@/ui/theme/types/ColorScheme';
 import { doNotTranslate } from 'twenty-shared/i18n';
+// Christmas: remove with the theme
+import { CHRISTMAS_APPEARANCE_VALUE } from '@/christmas/constants/ChristmasAppearanceValue';
+import { CHRISTMAS_PREVIEW_STYLE } from '@/christmas/constants/ChristmasPreviewStyle';
 // Salesfarce: remove with the theme
 import { SALESFARCE_APPEARANCE_VALUE } from '@/salesfarce/constants/SalesfarceAppearanceValue';
 import { SALESFARCE_PREVIEW_STYLE } from '@/salesfarce/constants/SalesfarcePreviewStyle';
@@ -73,7 +76,11 @@ const StyledContent = styled.div`
 
 type SettingsAppearancePreviewProps = {
   // Salesfarce: on removal, drop the Salesfarce union
-  colorScheme: ColorScheme | typeof SALESFARCE_APPEARANCE_VALUE;
+  // Christmas: on removal, drop the Christmas union
+  colorScheme:
+    | ColorScheme
+    | typeof SALESFARCE_APPEARANCE_VALUE
+    | typeof CHRISTMAS_APPEARANCE_VALUE;
 };
 
 export const SettingsAppearancePreview = ({
@@ -101,6 +108,9 @@ export const SettingsAppearancePreview = ({
                 // Salesfarce: remove with the theme
                 ...(segment === SALESFARCE_APPEARANCE_VALUE &&
                   SALESFARCE_PREVIEW_STYLE),
+                // Christmas: remove with the theme
+                ...(segment === CHRISTMAS_APPEARANCE_VALUE &&
+                  CHRISTMAS_PREVIEW_STYLE),
               } as CSSProperties
             }
           >

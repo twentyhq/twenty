@@ -18312,6 +18312,9 @@ export default {
             "id": [
                 619
             ],
+            "isActive": [
+                1
+            ],
             "operand": [
                 754
             ],
@@ -18350,6 +18353,9 @@ export default {
             "id": [
                 619
             ],
+            "isActive": [
+                1
+            ],
             "logicalOperator": [
                 753
             ],
@@ -18383,6 +18389,9 @@ export default {
             ],
             "id": [
                 619
+            ],
+            "isActive": [
+                1
             ],
             "isVisible": [
                 1
@@ -18418,6 +18427,9 @@ export default {
             ],
             "id": [
                 619
+            ],
+            "isActive": [
+                1
             ],
             "relationTargetFieldMetadataId": [
                 619
