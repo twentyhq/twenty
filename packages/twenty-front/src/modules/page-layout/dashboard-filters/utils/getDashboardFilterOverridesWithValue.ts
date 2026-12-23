@@ -10,7 +10,7 @@ export const getDashboardFilterOverridesWithValue = ({
   overrides: DashboardFilterOverrides;
   filterId: string;
   value: PageLayoutFilterDefaultValue;
-  savedValue: PageLayoutFilterDefaultValue | null | undefined;
+  savedValue: PageLayoutFilterDefaultValue | undefined;
 }): DashboardFilterOverrides => {
   const isSavedValue =
     value.operand === savedValue?.operand && value.value === savedValue.value;

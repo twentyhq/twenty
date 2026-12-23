@@ -14,6 +14,7 @@ import { FlatEntityUpdateValidationArgs } from 'src/engine/workspace-manager/wor
 import { UniversalFlatEntityValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-validation-args.type';
 import { UniversalFlatEntityValidationReturnType } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-validation-result.type';
 import { FlatIndexValidatorService } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-index-metadata-validator.service';
+import { validateFlatIndexIsEntitled } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-index-is-entitled.util';
 
 @Injectable()
 export class WorkspaceMigrationIndexActionsBuilderService extends WorkspaceEntityMigrationBuilderService<
@@ -33,6 +34,17 @@ export class WorkspaceMigrationIndexActionsBuilderService extends WorkspaceEntit
   > {
     const validationResult =
       this.flatIndexValidatorService.validateFlatIndexCreation(args);
+
+    // Not in validateFlatIndexCreation: renames go through it too and must keep existing indexes
+    const entitlementError = validateFlatIndexIsEntitled({
+      flatIndex: args.flatEntityToValidate,
+      billingEntitlements: args.additionalCacheDataMaps.billingEntitlements,
+      buildOptions: args.buildOptions,
+    });
+
+    if (isDefined(entitlementError)) {
+      validationResult.errors.push(entitlementError);
+    }
 
     if (validationResult.errors.length > 0) {
       return {

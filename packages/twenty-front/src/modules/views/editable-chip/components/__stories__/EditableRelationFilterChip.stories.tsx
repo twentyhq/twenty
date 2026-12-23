@@ -45,8 +45,7 @@ const meta: Meta<typeof EditableRelationFilterChip> = {
   ],
   args: {
     recordFilter: currentRecordFilter,
-    isEditorOpen: false,
-    onClick: fn(),
+    onSegmentClick: fn(),
     onRemove: fn(),
   },
 };

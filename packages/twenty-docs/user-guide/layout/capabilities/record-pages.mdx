@@ -19,14 +19,22 @@ You can:
 - Reorder tabs by dragging
 - Set which tab shows by default
 
+### Removing a built-in tab
+
+Built-in tabs such as **Timeline**, **Tasks**, or **Files** can be removed like any other tab: open the tab settings in customization mode and choose **Delete**. A record page always keeps at least one tab. To bring a built-in tab back, choose **Reset record page layout** from the customization bar menu. This also discards your other changes to the page.
+
+### Pinned tab
+
+By default, the first tab of a record page is pinned: it shows as a narrow column on the left, next to the other tabs. Open the tab settings and choose **Unpin tab** to turn it into a regular tab in the main area, or **Pin tab** on another tab to pin that one instead.
+
 ## Widgets
 
 Widgets are the building blocks inside each tab. Available widget types include:
 
 | Widget | What it shows |
 |--------|--------------|
-| **Fields group** | Several fields from the record |
-| **Field** | A single field, with display formats suited to its type |
+| **Fields group** | A list of record fields, optionally organized in groups |
+| **Field** | A single field of the record, with its own display mode |
 | **Related records** | Records linked via a relation, as a table, kanban, or other layout |
 | **Emails** | Email history from connected accounts |
 | **Calendar** | Calendar events associated with the record |
@@ -37,6 +45,23 @@ Widgets are the building blocks inside each tab. Available widget types include:
 | **Note** | Static text shared across all record pages |
 
 The widget picker offers **Fields group**, **Field**, **Note**, **Related records**, and front components from installed apps. The other widgets come with the default record page layouts.
+
+Any widget can go in any tab, so you can build a tab around the fields your team reads most, for example a Fields group with the key fields followed by a few single Field widgets.
+
+### Field widget display modes
+
+A **Field** widget shows one field. Under **Data and display**, pick the field, then pick how it renders under **Layout**:
+
+| Field type | Display modes |
+|------------|---------------|
+| Text | **Field** (one line, expands on click) or **Editor** (full content shown and editable inline) |
+| Rich text | **Field** or **Editor** (default) |
+| Relation | **Field**, **Card** (default), or **Table** (one-to-many only) |
+| Morph relation | **Field** or **Card** (default) |
+| Files | **Field** (default) or **Card** |
+| Other types | **Field** |
+
+Use **Editor** for long text you want to read without clicking, such as instructions or notes stored in a field. The value stays a regular field, so workflows and the API keep reading it as before.
 
 ### Editing related records
 
@@ -69,5 +94,86 @@ or
 ## Field visibility
 
 Within a Fields widget, you can control which fields are visible and in what order. This lets you create focused layouts — for example, showing only the most important fields on the Overview tab and putting detailed fields in a separate tab.
+
+To hide a field in a Fields widget, select the widget in customization mode, open **Layout**, click the eye icon next to the field, and choose **Hidden**. If **Display "More fields" button** is on for the widget, people can still reveal hidden fields from the record page.
+
+## Conditional display
+
+A visibility rule shows a tab, a widget, or a field only when its conditions match. Conditions can use:
+
+- **The values of the record's fields**, so the page changes with the record. For example, show a **Proposal** tab only while an opportunity is in the Proposal stage.
+- **Who is viewing it**, such as a **Discount** field shown only to the Sales Manager role, or the device they use.
+
+### Set a visibility rule
+
+You need the **Layouts** permission.
+
+1. Open a record and press `Cmd+K` (or `Ctrl+K`), then choose **Edit Layout**
+2. Open the visibility settings of the element:
+   - **Tab**: open the tab settings, then click **Visibility** under **Manage**
+   - **Widget**: select the widget, then click **Visibility** under **Manage**
+   - **Field in a Fields widget**: select the widget, open **Layout**, then click the eye icon next to the field
+3. Change **Everyone** to **Custom rule**
+4. Choose what the condition reads, an operator, and a value
+5. To add conditions, click **Add filter rule**, then **Add rule** or **Add rule group**. Combine them with **And** or **Or**
+6. Save your layout changes
+
+<Note>
+When a tab has a single widget, selecting the widget can open the tab settings instead. **Visibility** then sets the rule for the whole tab. Check which settings are open before you change it.
+</Note>
+
+To remove a rule, set the visibility back to **Everyone**.
+
+### What a condition can read
+
+| Condition on | Operators |
+|--------------|-----------|
+| **Role** of the current user | Is any of, Is none of |
+| **Workspace member** (the current user) | Is, Is not, Is any of, Is none of |
+| **Device** (Desktop or Mobile). Mobile also covers narrow windows and records opened in the side panel | Is |
+| Select field | Is, Is not, Is any of, Is none of |
+| Relation to a workspace member, such as an owner | Is, Is not, Is any of, Is none of. Choose **Me** to match the current user |
+| Text field | Is, Is not |
+| Number or Currency field | Is, Is not, Greater than or equal, Less than or equal |
+| True/False or Date field | Is |
+
+Record conditions use the fields of the record being viewed. Other field types, and fields of related records, are not available in the rule builder.
+
+### Examples
+
+| Goal | Set the rule on | Condition |
+|------|-----------------|-----------|
+| Show proposal details at the right time | Tab | Stage **Is** Proposal |
+| Keep a widget for managers | Widget | Role **Is any of** Sales Manager, Admin |
+| Ask for a loss reason only on lost deals | Field | Stage **Is** Lost |
+| Show coaching notes only to the record owner | Widget | Owner **Is** Me |
+| Hide a wide table on phones and in the side panel | Widget | Device **Is** Desktop |
+
+### Example: adapt the page to the opportunity stage
+
+Show the information your team needs at each stage, and hide the rest:
+
+| Element | Condition | When it shows |
+|---------|-----------|---------------|
+| **Qualification** Fields widget, with the fields to fill in early on | Stage **Is any of** New, Screening | At the start of the deal |
+| **Proposal** tab, with the quote and its files | Stage **Is any of** Proposal, Customer | From the proposal onwards |
+| **Contract start date** field | Stage **Is** Customer | Once the deal is won |
+
+When someone moves the opportunity from Screening to Proposal, the Qualification fields disappear and the Proposal tab appears.
+
+To swap a whole set of fields, set the rule on a Fields widget rather than on each field. Add one Fields widget per set, each with its own rule.
+
+### Good to know
+
+- In customization mode, tabs and widgets stay visible whatever their rule, so you can edit them. Save and leave customization mode to see the result.
+- A tab whose widgets are all hidden is hidden too, unless no other tab has anything to show. In that case, the first tab allowed by its own rule stays visible, but empty. To hide a tab for sure, set the rule on the tab itself.
+- A condition without a value is ignored.
+- If the panel says **This rule cannot be edited here**, the rule uses logic the builder doesn't support, for example because it comes from an app. You can only remove it by choosing **Everyone**.
+
+<Warning>
+Visibility rules only change what the page shows. They don't protect data: a hidden field can still be read in table views, exports, and the API. To restrict access, use [permissions](/user-guide/permissions-access/capabilities/permissions).
+</Warning>
+
+To define visibility rules in an app, see the [developer guide](/developers/extend/apps/layout/page-layouts#tab-and-widget-visibility).
 
 <PageBanner illustration="card-page-record-pages" />

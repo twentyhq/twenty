@@ -31,7 +31,6 @@ type RecordShowPageShellProps = {
   error?: ErrorLike;
   headerActions?: ReactNode;
   headerTitle?: ReactNode;
-  headerTitlePrefix?: ReactNode;
   headerTitleAccessory?: ReactNode;
   headerTitleMode?: RecordShowPageHeaderTitleMode;
   isRecordIdentifierBarHidden?: boolean;
@@ -45,7 +44,6 @@ export const RecordShowPageShell = ({
   error,
   headerActions,
   headerTitle,
-  headerTitlePrefix,
   headerTitleAccessory,
   headerTitleMode,
   isRecordIdentifierBarHidden = false,
@@ -100,7 +98,6 @@ export const RecordShowPageShell = ({
               objectRecordId={objectRecordId}
               title={headerTitle}
               titleMode={headerTitleMode}
-              titlePrefix={headerTitlePrefix}
               titleAccessory={headerTitleAccessory}
             >
               {!isInSidePanel && (

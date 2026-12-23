@@ -1,5 +1,6 @@
 import { type AgentResponseFormat } from 'twenty-shared/ai';
 
+import { RunIdentityService } from 'src/engine/core-modules/run-identity/services/run-identity.service';
 import { AgentRunCallerContextService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-caller-context.service';
 import { AgentRunService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run.service';
 import {
@@ -51,7 +52,11 @@ const buildService = (overrides: Record<string, unknown>) => {
   const agentActorContextService = {
     buildApplicationAgentContext: jest.fn().mockResolvedValue({
       application: APPLICATION,
-      authContext: { type: 'application', application: APPLICATION },
+      authContext: {
+        type: 'application',
+        workspace: { id: WORKSPACE_ID },
+        application: APPLICATION,
+      },
       agentRoleId: undefined,
     }),
   };
@@ -65,10 +70,9 @@ const buildService = (overrides: Record<string, unknown>) => {
     {} as never,
     {} as never,
     new AgentRunCallerContextService(
-      agentActorContextService as never,
+      new RunIdentityService({} as never, {} as never),
       {} as never,
     ),
-    {} as never,
     applicationLookupService as never,
     agentRepository as never,
   );
@@ -81,6 +85,7 @@ const runAgent = (service: AgentRunService) =>
     workspace: { id: WORKSPACE_ID } as never,
     requestUserWorkspaceId: null,
     requestWorkspaceMemberId: null,
+    authContext: { type: 'application', application: APPLICATION } as never,
     callerApplication: APPLICATION as never,
     input: {
       agentUniversalIdentifier: AGENT_UNIVERSAL_IDENTIFIER,
@@ -100,7 +105,7 @@ describe('AgentRunService', () => {
           type: 'AGENT_API_RUN',
           ref: {
             agentId: AGENT_ID,
-            runAsWorkspaceMemberId: null,
+            identity: { authority: { type: 'application' }, limits: [] },
             requestUserWorkspaceId: null,
             createdBy: {
               source: 'APPLICATION',

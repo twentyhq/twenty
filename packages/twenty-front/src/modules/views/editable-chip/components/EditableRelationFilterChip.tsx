@@ -1,22 +1,29 @@
+import { type ComponentProps, type Ref } from 'react';
 import { useFieldMetadataItemByIdOrThrow } from '@/object-metadata/hooks/useFieldMetadataItemByIdOrThrow';
 import { type RecordFilter } from '@/object-record/record-filter/types/RecordFilter';
 import { RecordFilterChip } from '@/object-record/record-filter/components/RecordFilterChip';
 import { useComputeRecordRelationFilterDisplayValue } from '@/views/hooks/useComputeRecordRelationFilterDisplayValue';
-import { useGetRecordFilterValueLabel } from '@/views/hooks/useGetRecordFilterValueLabel';
+import { useGetRecordFilterValueLabel } from '@/object-record/record-filter/hooks/useGetRecordFilterValueLabel';
 import { useIcons } from 'twenty-ui/icon/provider';
 
 type EditableRelationFilterChipProps = {
   recordFilter: RecordFilter;
-  isEditorOpen: boolean;
-  onClick: () => void;
   onRemove: () => void;
+  onSegmentClick?: ComponentProps<typeof RecordFilterChip>['onSegmentClick'];
+  openedSegment?: ComponentProps<typeof RecordFilterChip>['openedSegment'];
+  clickOutsideId?: string;
+  valueSegmentRef?: Ref<HTMLElement>;
+  ref?: Ref<HTMLDivElement>;
 };
 
 export const EditableRelationFilterChip = ({
   recordFilter,
-  isEditorOpen,
-  onClick,
   onRemove,
+  onSegmentClick,
+  openedSegment,
+  clickOutsideId,
+  valueSegmentRef,
+  ref,
 }: EditableRelationFilterChipProps) => {
   const { getIcon } = useIcons();
 
@@ -41,9 +48,12 @@ export const EditableRelationFilterChip = ({
         displayValue,
       })}
       Icon={FieldMetadataItemIcon}
-      isEditorOpen={isEditorOpen}
-      onClick={onClick}
       onRemove={onRemove}
+      onSegmentClick={onSegmentClick}
+      openedSegment={openedSegment}
+      clickOutsideId={clickOutsideId}
+      valueSegmentRef={valueSegmentRef}
+      ref={ref}
     />
   );
 };

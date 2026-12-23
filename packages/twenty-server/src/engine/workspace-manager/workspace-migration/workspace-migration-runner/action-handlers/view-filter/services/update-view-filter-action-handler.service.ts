@@ -1,9 +1,15 @@
 import { Injectable } from '@nestjs/common';
 
+import { type QueryDeepPartialEntity } from 'typeorm/query-builder/QueryPartialEntity';
+
 import { WorkspaceMigrationRunnerActionHandler } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/interfaces/workspace-migration-runner-action-handler-service.interface';
 
 import { findFlatEntityByUniversalIdentifierOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier-or-throw.util';
-import { ViewFilterEntity } from 'src/engine/metadata-modules/view-filter/entities/view-filter.entity';
+import { fromUniversalOverridesUpdateToOverridesUpdate } from 'src/engine/metadata-modules/overrides/utils/from-universal-overrides-update-to-overrides-update.util';
+import {
+  ViewFilterEntity,
+  type ViewFilterOverrides,
+} from 'src/engine/metadata-modules/view-filter/entities/view-filter.entity';
 import { resolveUniversalUpdateRelationIdentifiersToIds } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/utils/resolve-universal-update-relation-identifiers-to-ids.util';
 import {
   FlatUpdateViewFilterAction,
@@ -33,11 +39,21 @@ export class UpdateViewFilterActionHandlerService extends WorkspaceMigrationRunn
       universalIdentifier: action.universalIdentifier,
     });
 
-    const update = resolveUniversalUpdateRelationIdentifiersToIds({
-      metadataName: 'viewFilter',
-      universalUpdate: action.update,
-      allFlatEntityMaps,
-    });
+    const { universalOverrides, ...updateWithResolvedForeignKeys } =
+      resolveUniversalUpdateRelationIdentifiersToIds({
+        metadataName: 'viewFilter',
+        universalUpdate: action.update,
+        allFlatEntityMaps,
+      });
+
+    const update = {
+      ...updateWithResolvedForeignKeys,
+      ...fromUniversalOverridesUpdateToOverridesUpdate<ViewFilterOverrides>({
+        metadataName: 'viewFilter',
+        universalOverrides,
+        allFlatEntityMaps,
+      }),
+    };
 
     return {
       type: 'update',
@@ -56,7 +72,10 @@ export class UpdateViewFilterActionHandlerService extends WorkspaceMigrationRunn
     const viewFilterRepository =
       queryRunner.manager.getRepository<ViewFilterEntity>(ViewFilterEntity);
 
-    await viewFilterRepository.update({ id: entityId, workspaceId }, update);
+    await viewFilterRepository.update(
+      { id: entityId, workspaceId },
+      update as QueryDeepPartialEntity<ViewFilterEntity>,
+    );
   }
 
   async executeForWorkspaceSchema(

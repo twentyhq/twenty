@@ -19,7 +19,6 @@ import { type OrmFlatFieldMetadata } from 'src/engine/metadata-modules/flat-fiel
 import { getFlatObjectMetadataMock } from 'src/engine/metadata-modules/flat-object-metadata/__mocks__/get-flat-object-metadata.mock';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 import { type PermissionsAuthContext } from 'src/engine/permissions/principal/types/permissions-auth-context.type';
-import { type RuntimeLimitingRole } from 'src/engine/permissions/principal/types/runtime-limiting-role.type';
 import { type PermissionsPrincipalsWithRolesContext } from 'src/engine/permissions/principal/types/permissions-principals-with-roles-context.type';
 import {
   type PermissionsPrincipalsRoleMaps,
@@ -114,17 +113,14 @@ const buildMemberAuthContext = ({
 const buildApiKeyAuthContext = ({
   apiKeyId,
   agentId,
-  runtimeLimitingRole,
 }: {
   apiKeyId: string;
   agentId?: string;
-  runtimeLimitingRole?: RuntimeLimitingRole;
 }): PermissionsAuthContext => ({
   type: 'apiKey',
   workspace: { id: 'workspace-id' },
   apiKey: { id: apiKeyId },
   ...(isDefined(agentId) ? { agentId } : {}),
-  ...(isDefined(runtimeLimitingRole) ? { runtimeLimitingRole } : {}),
 });
 
 const computeForAuthContext = ({
@@ -137,6 +133,7 @@ const computeForAuthContext = ({
   const principals = resolvePermissionsPrincipalsWithRoles({
     authContext,
     roleMaps,
+    runtimeLimitingRoles: [],
   });
 
   return isDefined(principals)
@@ -147,6 +144,19 @@ const computeForAuthContext = ({
         flatFieldMetadataMaps: EMPTY_FLAT_FIELD_METADATA_MAPS,
       })
     : NO_ROLE_RECORDS_PERMISSIONS;
+};
+
+const PREDICATE: RowLevelPermissionPredicate = {
+  id: 'predicate-id',
+  roleId: 'role-id',
+  objectMetadataId: OBJECT_ID,
+  fieldMetadataId: 'field-id',
+  operand: RowLevelPermissionPredicateOperand.IS,
+  value: 'EMEA',
+  subFieldName: null,
+  rowLevelPermissionPredicateGroupId: null,
+  workspaceMemberFieldMetadataId: null,
+  workspaceMemberSubFieldName: null,
 };
 
 describe('computePrincipalsRecordsPermissions', () => {
@@ -204,7 +214,7 @@ describe('computePrincipalsRecordsPermissions', () => {
     ).toEqual(defaultRolePermissions);
   });
 
-  it('should deny an object a limiting role only reaches through an RLS rule', () => {
+  it('should keep an object a limiting role reaches through an RLS rule to the records of that rule', () => {
     const readAllRecords: ObjectRecordsPermissions = {
       canCreateAllRecords: false,
       canReadAllRecords: true,
@@ -241,7 +251,7 @@ describe('computePrincipalsRecordsPermissions', () => {
                 canUpdateRecords: false,
                 canSoftDeleteRecords: false,
                 canDestroyRecords: false,
-                predicates: [],
+                predicates: [PREDICATE],
                 predicateGroups: [],
                 unreadableFields: ['rule-hidden-field-id'],
                 uneditableFields: [],
@@ -257,10 +267,18 @@ describe('computePrincipalsRecordsPermissions', () => {
     expect(recordsPermissions.objects[OBJECT_ID]).toEqual({
       ...readAllRecords,
       canReadAllRecords: false,
+      rowLevelRecordsPermissions: [
+        expect.objectContaining({
+          ruleId: 'rule-id',
+          canReadRecords: true,
+          predicates: [PREDICATE],
+          unreadableFields: ['rule-hidden-field-id'],
+        }),
+      ],
     });
   });
 
-  it('should deny an object a limiting agent only reaches through the RLS rule of the role it shares with the main principal', () => {
+  it('should keep the RLS rule of a role the limiting agent shares with the main principal', () => {
     const rowLevelOnly: ObjectRecordsPermissions = {
       canCreateAllRecords: false,
       canReadAllRecords: false,
@@ -277,7 +295,7 @@ describe('computePrincipalsRecordsPermissions', () => {
           canUpdateRecords: false,
           canSoftDeleteRecords: false,
           canDestroyRecords: false,
-          predicates: [],
+          predicates: [PREDICATE],
           predicateGroups: [],
           unreadableFields: [],
           uneditableFields: [],
@@ -307,7 +325,10 @@ describe('computePrincipalsRecordsPermissions', () => {
     expect(
       recordsPermissions.objects[OBJECT_ID]?.rowLevelRecordsPermissions,
     ).toEqual([
-      expect.objectContaining({ ruleId: 'rule-id', canReadRecords: false }),
+      expect.objectContaining({
+        canReadRecords: true,
+        predicates: [PREDICATE, PREDICATE],
+      }),
     ]);
   });
 
@@ -744,6 +765,7 @@ describe('computePrincipalsRecordsPermissions disabled actions', () => {
     const computeInvoicePermissions = (authContext: PermissionsAuthContext) => {
       const principals = resolvePermissionsPrincipalsWithRoles({
         authContext,
+        runtimeLimitingRoles: [],
         roleMaps: {
           ...buildRoleMaps(flatApplicationMaps),
           flatRoleTargetByApplicationIdMaps: {
@@ -935,19 +957,19 @@ describe('computePrincipalsRecordsPermissions with a scope', () => {
     hasScope?: boolean;
   }) => {
     const principals = resolvePermissionsPrincipalsWithRoles({
-      authContext: buildApiKeyAuthContext({
-        apiKeyId,
-        runtimeLimitingRole: hasScope
-          ? {
+      authContext: buildApiKeyAuthContext({ apiKeyId }),
+      runtimeLimitingRoles: hasScope
+        ? [
+            {
               recordsPermissions: buildRoleRecordsPermissions(
                 isDefined(scopeObjectPermissions)
                   ? { [INVOICE_ID]: scopeObjectPermissions }
                   : {},
               ),
               permissionFlags: {},
-            }
-          : undefined,
-      }),
+            },
+          ]
+        : [],
       roleMaps: {
         ...buildRoleMaps(flatApplicationMaps),
         apiKeyRoleMap: { 'api-key-id': 'user-role-id' },

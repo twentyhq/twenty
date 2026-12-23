@@ -311,11 +311,26 @@ export enum AiModelTier {
   smart = 'smart'
 }
 
+export type ApplicationBillingOperationAmount = {
+  __typename?: 'ApplicationBillingOperationAmount';
+  creditsPerUnitMicro?: Maybe<Scalars['Int']['output']>;
+  label: Scalars['String']['output'];
+  operation: Scalars['String']['output'];
+  status: ApplicationBillingOperationAmountStatus;
+};
+
+export enum ApplicationBillingOperationAmountStatus {
+  DECLARED = 'DECLARED',
+  PENDING = 'PENDING',
+  RETIRED = 'RETIRED'
+}
+
 export type ApplicationBillingPrice = {
   __typename?: 'ApplicationBillingPrice';
   amountCents: Scalars['Int']['output'];
   billingPeriod: ApplicationBillingPricePeriod;
   currency: ApplicationBillingPriceCurrency;
+  freeQuantity?: Maybe<Scalars['Int']['output']>;
   label: Scalars['String']['output'];
   per?: Maybe<ApplicationBillingPriceUnit>;
   type: ApplicationBillingPriceType;
@@ -427,6 +442,7 @@ export type ApplicationMonitoringWorkspace = {
 export type ApplicationRegistration = {
   __typename?: 'ApplicationRegistration';
   author?: Maybe<Scalars['String']['output']>;
+  billingOperationAmounts: Array<ApplicationBillingOperationAmount>;
   billingPrices: Array<ApplicationBillingPrice>;
   configurationIssues: Array<ApplicationRegistrationConfigurationIssue>;
   createdAt: Scalars['DateTime']['output'];

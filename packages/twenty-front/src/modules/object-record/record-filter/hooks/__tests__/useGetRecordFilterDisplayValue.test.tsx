@@ -91,8 +91,14 @@ describe('useGetRecordFilterDisplayValue', () => {
     ).toBe(expected);
   });
 
-  it('displays country names for a saved country filter', () => {
-    const value = JSON.stringify(['France', 'Spain']);
+  it.each([
+    { countries: ['France', 'Spain'], expected: 'France, Spain' },
+    {
+      countries: ['France', 'Spain', 'Italy', 'Peru', 'Chile', 'Japan'],
+      expected: '6 countries',
+    },
+  ])('displays $expected for a country filter', ({ countries, expected }) => {
+    const value = JSON.stringify(countries);
 
     expect(
       renderGetRecordFilterDisplayValue()({
@@ -105,6 +111,6 @@ describe('useGetRecordFilterDisplayValue', () => {
         label: 'Address',
         subFieldName: 'addressCountry',
       }),
-    ).toBe('France, Spain');
+    ).toBe(expected);
   });
 });

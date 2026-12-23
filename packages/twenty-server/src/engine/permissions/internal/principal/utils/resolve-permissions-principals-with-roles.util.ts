@@ -13,6 +13,7 @@ import {
   type PermissionsLimitingPrincipal,
   type PermissionsMainPrincipal,
 } from 'src/engine/permissions/internal/principal/types/permissions-principal.type';
+import { type AccessLimit } from 'src/engine/core-modules/auth/types/access-limit.schema';
 import { type RuntimeLimitingRole } from 'src/engine/permissions/principal/types/runtime-limiting-role.type';
 import {
   type PermissionsApplicationPrincipalWithRole,
@@ -230,11 +231,32 @@ const resolveApplicationPrincipal = ({
   };
 };
 
+const findLimitRoleId = ({
+  limit,
+  roleMaps,
+}: {
+  limit: Exclude<AccessLimit, { type: 'scope' }>;
+  roleMaps: PermissionsPrincipalsRoleMaps;
+}): string | undefined => {
+  if (limit.type === 'agent') {
+    return roleMaps.flatRoleTargetByAgentIdMaps[limit.agentId]?.roleId;
+  }
+
+  const flatApplication = findActiveFlatApplication({
+    applicationId: limit.applicationId,
+    roleMaps,
+  });
+
+  return isDefined(flatApplication)
+    ? findApplicationRoleId({ flatApplication, roleMaps })
+    : undefined;
+};
+
 type PermissionsIdentities = {
   mainPrincipal: PermissionsMainPrincipal;
   limitingPrincipal?: PermissionsLimitingPrincipal;
   applicationPrincipal: PermissionsApplicationPrincipal;
-  runtimeLimitingRole?: RuntimeLimitingRole;
+  limits?: AccessLimit[];
 };
 
 const toApplicationPrincipal = (
@@ -263,7 +285,7 @@ const getPermissionsIdentitiesFromAuthContext = (
         applicationPrincipal: toApplicationPrincipal(
           authContext.application?.id,
         ),
-        runtimeLimitingRole: authContext.runtimeLimitingRole,
+        limits: authContext.limits,
       };
     case 'apiKey':
       return {
@@ -272,7 +294,7 @@ const getPermissionsIdentitiesFromAuthContext = (
         applicationPrincipal: toApplicationPrincipal(
           authContext.application?.id,
         ),
-        runtimeLimitingRole: authContext.runtimeLimitingRole,
+        limits: authContext.limits,
       };
     case 'application':
       return {
@@ -282,7 +304,7 @@ const getPermissionsIdentitiesFromAuthContext = (
         applicationPrincipal: toApplicationPrincipal(
           authContext.application.id,
         ),
-        runtimeLimitingRole: authContext.runtimeLimitingRole,
+        limits: authContext.limits,
       };
     case 'webhook':
       return {
@@ -300,9 +322,11 @@ const getPermissionsIdentitiesFromAuthContext = (
 export const resolvePermissionsPrincipalsWithRoles = ({
   authContext,
   roleMaps,
+  runtimeLimitingRoles,
 }: {
   authContext: PermissionsAuthContext;
   roleMaps: PermissionsPrincipalsRoleMaps;
+  runtimeLimitingRoles: RuntimeLimitingRole[];
 }): PermissionsPrincipalsWithRolesContext | undefined => {
   const identities = getPermissionsIdentitiesFromAuthContext(authContext);
 
@@ -340,8 +364,6 @@ export const resolvePermissionsPrincipalsWithRoles = ({
       ? applicationPrincipal.roleId
       : undefined;
 
-  // A limiting role drops its row-level rules, so an application acting with
-  // one of the main roles narrows them to that role rather than limiting them
   const actingMainPrincipal: PermissionsMainPrincipalWithRole =
     isDefined(applicationRoleId) && roleIds.includes(applicationRoleId)
       ? {
@@ -362,13 +384,22 @@ export const resolvePermissionsPrincipalsWithRoles = ({
     return undefined;
   }
 
+  const inheritedLimitingRoleIds = (identities.limits ?? [])
+    .filter((limit) => limit.type !== 'scope')
+    .map((limit) => findLimitRoleId({ limit, roleMaps }));
+
+  if (!inheritedLimitingRoleIds.every(isDefined)) {
+    return undefined;
+  }
+
   return {
     workspaceId,
     mainPrincipal: actingMainPrincipal,
     limitingPrincipal: limitingPrincipalWithRole,
     applicationPrincipal,
-    ...(isDefined(identities.runtimeLimitingRole)
-      ? { runtimeLimitingRole: identities.runtimeLimitingRole }
+    ...(isNonEmptyArray(inheritedLimitingRoleIds)
+      ? { inheritedLimitingRoleIds }
       : {}),
+    ...(isNonEmptyArray(runtimeLimitingRoles) ? { runtimeLimitingRoles } : {}),
   };
 };

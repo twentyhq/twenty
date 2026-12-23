@@ -53,6 +53,7 @@ describe('useApplyCurrentViewFilterGroupsToCurrentRecordFilterGroups', () => {
     __typename: 'ViewFilterGroup',
     id: 'filter-group-1',
     viewId: allCompaniesViewData.id,
+    isActive: true,
     logicalOperator: ViewFilterGroupLogicalOperator.AND,
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),

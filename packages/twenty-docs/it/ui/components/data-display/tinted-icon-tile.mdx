@@ -35,7 +35,7 @@ export const CompanyLabel = () => (
 
 ## Geometria e composizione native {#geometry-and-native-composition}
 
-Il riquadro è impostato per impostazione predefinita a 16px tramite il token di spaziatura e utilizza il token piccolo per border-radius. Imposta le dimensioni e il tratto dell'icona sul nodo stesso. `style` o `className` dell'elemento radice controllano larghezza, altezza, bordo, forma e colori del riquadro; gli stili espliciti sovrascrivono i valori predefiniti della tavolozza. La grafica personalizzata deve ereditare `currentColor` quando utilizza il colore di primo piano della tavolozza.
+`size` seleziona la dimensione del riquadro: `md` (16px, predefinita) o `lg` (24px). `shape` seleziona `rounded-square` (predefinito, il token di border-radius piccolo) oppure `circle`. Imposta le dimensioni dell'icona e il tratto sul nodo stesso; il riquadro non le ridimensiona mai. Lo `style` o `className` radice controlla qualsiasi altra larghezza o altezza del riquadro, oltre a bordo, forma e colori; gli stili espliciti sovrascrivono le impostazioni predefinite della tavolozza. La grafica personalizzata deve ereditare `currentColor` quando utilizza il colore di primo piano della tavolozza.
 
 ```tsx
 import { TintedIconTile } from 'twenty-ui/components/data-display';

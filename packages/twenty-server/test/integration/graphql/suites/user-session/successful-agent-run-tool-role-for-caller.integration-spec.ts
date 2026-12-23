@@ -4,14 +4,19 @@ import {
   type ApplicationWithResources,
   setupApplicationWithResources,
 } from 'test/integration/metadata/suites/application/utils/setup-application-with-resources.util';
+import { setupApplicationWithVariable } from 'test/integration/metadata/suites/application/utils/setup-application-with-variable.util';
 import { generateAppleAdminApplicationTokenPair } from 'test/integration/utils/generate-apple-admin-application-token-pair.util';
 import { generateApplicationTokenPair } from 'test/integration/utils/generate-application-token-pair.util';
+import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
+import { SystemPermissionFlag } from 'twenty-shared/constants';
 import {
   type EachTestingContext,
   eachTestingContextFilter,
 } from 'twenty-shared/testing';
 import { isDefined } from 'twenty-shared/utils';
 
+import { ApplicationRegistrationSourceType } from 'src/engine/core-modules/application/application-registration/enums/application-registration-source-type.enum';
+import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { API_KEY_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/api-key-data-seeds.constant';
 import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
@@ -147,5 +152,46 @@ describe('Agent run tools should be limited to the caller role', () => {
       agentId: application.agentId,
       application: expect.objectContaining({ id: application.id }),
     });
+  });
+
+  it('should keep a member limited to the role of the OAuth client they run another application agent through', async () => {
+    const oAuthClient = await setupApplicationWithVariable({
+      name: 'Agent Run OAuth Client Probe',
+      variableKey: 'OAUTH_CLIENT',
+      permissionFlagUniversalIdentifiers: [SystemPermissionFlag.AI],
+    });
+
+    try {
+      await globalThis.testDataSource.query(
+        `UPDATE core."application" SET "sourceType" = $1 WHERE id = $2`,
+        [ApplicationRegistrationSourceType.OAUTH_ONLY, oAuthClient.id],
+      );
+      await getAppProviderByClassName<WorkspaceCacheService>(
+        'WorkspaceCacheService',
+      ).invalidateAndRecompute(SEED_APPLE_WORKSPACE_ID, [
+        'flatApplicationMaps',
+      ]);
+
+      const tokenPair = await generateAppleAdminApplicationTokenPair({
+        applicationId: oAuthClient.id,
+      });
+
+      const { executionContext } = await captureAgentRunExecution({
+        agentUniversalIdentifier: globalTestContext.agentUniversalIdentifier,
+        token: tokenPair.applicationAccessToken.token,
+      });
+
+      expect(executionContext.authContext).toMatchObject({
+        type: 'user',
+        workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
+        agentId: application.agentId,
+        application: expect.objectContaining({ id: application.id }),
+        limits: [{ type: 'application', applicationId: oAuthClient.id }],
+      });
+    } finally {
+      await cleanupApplicationAndAppRegistration({
+        applicationUniversalIdentifier: oAuthClient.universalIdentifier,
+      });
+    }
   });
 });

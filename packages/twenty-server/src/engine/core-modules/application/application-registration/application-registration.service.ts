@@ -53,6 +53,11 @@ import {
   ApplicationRegistrationExceptionCode,
 } from 'src/engine/core-modules/application/application-registration/application-registration.exception';
 import { type UpdateApplicationRegistrationBillingInput } from 'src/engine/core-modules/application/application-registration/dtos/update-application-registration-billing.input';
+import { type UpdateApplicationRegistrationBillingPriceInput } from 'src/engine/core-modules/application/application-registration/dtos/update-application-registration-billing-price.input';
+import { type CreateApplicationRegistrationBillingPriceInput } from 'src/engine/core-modules/application/application-registration/dtos/create-application-registration-billing-price.input';
+import { type DeleteApplicationRegistrationBillingPriceInput } from 'src/engine/core-modules/application/application-registration/dtos/delete-application-registration-billing-price.input';
+import { type ApplicationRegistrationBillingPriceChange } from 'src/engine/core-modules/application/application-registration/types/application-registration-billing-price-change.type';
+import { applyApplicationRegistrationBillingPriceChangeOrThrow } from 'src/engine/core-modules/application/application-registration/utils/apply-application-registration-billing-price-change-or-throw.util';
 import {
   type AdminUpdateApplicationRegistrationInput,
   type AdminUpdateApplicationRegistrationPayload,
@@ -69,7 +74,7 @@ import {
 import { ApplicationRegistrationSourceType } from 'src/engine/core-modules/application/application-registration/enums/application-registration-source-type.enum';
 import { type ApplicationInstallation } from 'src/engine/core-modules/application/application-registration/types/application-installation.type';
 import { buildRegistrationManifestUpdateFields } from 'src/engine/core-modules/application/application-registration/utils/build-registration-manifest-update-fields.util';
-import { buildApplicationRegistrationBillingPricesOrThrow } from 'src/engine/core-modules/application/application-registration/utils/build-application-registration-billing-prices-or-throw.util';
+import { buildApplicationRegistrationBillingOperationAmountsOrThrow } from 'src/engine/core-modules/application/application-registration/utils/build-application-registration-billing-operation-amounts-or-throw.util';
 import { fromManifestApplicationToRegistrationFields } from 'src/engine/core-modules/application/application-registration/utils/from-manifest-application-to-registration-fields.util';
 import { getApplicationAuthorDisplayName } from 'src/engine/core-modules/application/application-registration/utils/get-application-author-display-name.util';
 import { serializeApplicationRegistrationForBroadcast } from 'src/engine/core-modules/application/application-registration/utils/serialize-application-registration-for-broadcast.util';
@@ -562,28 +567,115 @@ export class ApplicationRegistrationService {
   }
 
   async updateBilling({
-    input: { id, billingPrices: billingPriceInputs },
+    input: { id, billingOperationAmounts: billingOperationAmountInputs },
     ownerWorkspaceId,
   }: {
     input: UpdateApplicationRegistrationBillingInput;
     ownerWorkspaceId: string;
   }): Promise<ApplicationRegistrationEntity> {
-    const existingRegistration =
-      await this.applicationRegistrationLookupService.findOneByIdOrThrow({
-        applicationRegistrationId: id,
-        ownerWorkspaceId,
-      });
-
-    await this.applicationRegistrationRepository.update(id, {
-      billingPrices: buildApplicationRegistrationBillingPricesOrThrow({
-        existingBillingPrices: existingRegistration.billingPrices ?? [],
-        billingPriceInputs,
-      }),
+    await this.applicationRegistrationLookupService.findOneByIdOrThrow({
+      applicationRegistrationId: id,
+      ownerWorkspaceId,
     });
-    await this.invalidateMarketplaceAppsCache();
+
+    if (isDefined(billingOperationAmountInputs)) {
+      await this.applicationRegistrationRepository.update(id, {
+        billingOperationAmounts:
+          buildApplicationRegistrationBillingOperationAmountsOrThrow(
+            billingOperationAmountInputs,
+          ),
+      });
+      await this.invalidateMarketplaceAppsCache();
+    }
 
     return this.applicationRegistrationLookupService.findOneByIdOrThrow({
       applicationRegistrationId: id,
+      ownerWorkspaceId,
+    });
+  }
+
+  async createBillingPrice({
+    input: { applicationRegistrationId, ...billingPrice },
+    ownerWorkspaceId,
+  }: {
+    input: CreateApplicationRegistrationBillingPriceInput;
+    ownerWorkspaceId: string;
+  }): Promise<ApplicationRegistrationEntity> {
+    return this.changeBillingPrice({
+      applicationRegistrationId,
+      ownerWorkspaceId,
+      change: { type: 'create', billingPrice },
+    });
+  }
+
+  async updateBillingPrice({
+    input: { applicationRegistrationId, universalIdentifier, ...billingPrice },
+    ownerWorkspaceId,
+  }: {
+    input: UpdateApplicationRegistrationBillingPriceInput;
+    ownerWorkspaceId: string;
+  }): Promise<ApplicationRegistrationEntity> {
+    return this.changeBillingPrice({
+      applicationRegistrationId,
+      ownerWorkspaceId,
+      change: { type: 'update', universalIdentifier, billingPrice },
+    });
+  }
+
+  async deleteBillingPrice({
+    input: { applicationRegistrationId, universalIdentifier },
+    ownerWorkspaceId,
+  }: {
+    input: DeleteApplicationRegistrationBillingPriceInput;
+    ownerWorkspaceId: string;
+  }): Promise<ApplicationRegistrationEntity> {
+    return this.changeBillingPrice({
+      applicationRegistrationId,
+      ownerWorkspaceId,
+      change: { type: 'delete', universalIdentifier },
+    });
+  }
+
+  private async changeBillingPrice({
+    applicationRegistrationId,
+    ownerWorkspaceId,
+    change,
+  }: {
+    applicationRegistrationId: string;
+    ownerWorkspaceId: string;
+    change: ApplicationRegistrationBillingPriceChange;
+  }): Promise<ApplicationRegistrationEntity> {
+    // The row lock makes concurrent changes apply one after the other: without it the last write drops the first
+    await this.applicationRegistrationRepository.manager.transaction(
+      async (entityManager) => {
+        const transactionalRepository = entityManager.getRepository(
+          ApplicationRegistrationEntity,
+        );
+        const registration = await transactionalRepository.findOne({
+          where: { id: applicationRegistrationId, ownerWorkspaceId },
+          select: { id: true, billingPrices: true },
+          lock: { mode: 'pessimistic_write' },
+        });
+
+        if (!isDefined(registration)) {
+          throw new ApplicationRegistrationException(
+            `Application registration with id ${applicationRegistrationId} not found`,
+            ApplicationRegistrationExceptionCode.APPLICATION_REGISTRATION_NOT_FOUND,
+          );
+        }
+
+        await transactionalRepository.update(applicationRegistrationId, {
+          billingPrices: applyApplicationRegistrationBillingPriceChangeOrThrow({
+            existingBillingPrices: registration.billingPrices ?? [],
+            change,
+          }),
+        });
+      },
+    );
+    await this.invalidateMarketplaceAppsCache();
+
+    return this.applicationRegistrationLookupService.findOneByIdOrThrow({
+      applicationRegistrationId,
       ownerWorkspaceId,
     });
   }
@@ -1439,6 +1531,70 @@ export class ApplicationRegistrationService {
       .getRawOne<{ billing: ApplicationBilling | null }>();
 
     return row?.billing ?? null;
+  }
+
+  async findBillingByApplicationRegistrationIds(
+    applicationRegistrationIds: string[],
+  ): Promise<Map<string, ApplicationBilling | null>> {
+    if (!isNonEmptyArray(applicationRegistrationIds)) {
+      return new Map();
+    }
+
+    const rows = await this.applicationRegistrationRepository
+      .createQueryBuilder('registration')
+      .select('registration.id', 'id')
+      .addSelect(
+        "registration.manifest -> 'application' -> 'billing'",
+        'billing',
+      )
+      .where('registration.id IN (:...applicationRegistrationIds)', {
+        applicationRegistrationIds,
+      })
+      .getRawMany<{ id: string; billing: ApplicationBilling | null }>();
+
+    return new Map(rows.map((row) => [row.id, row.billing]));
+  }
+
+  async findInstalledBillingOperationNamesByApplicationRegistrationIds(
+    applicationRegistrationIds: string[],
+  ): Promise<Map<string, string[]>> {
+    if (!isNonEmptyArray(applicationRegistrationIds)) {
+      return new Map();
+    }
+
+    const rows = await this.applicationRepository
+      .createQueryBuilder('application')
+      .select(
+        'application."applicationRegistrationId"',
+        'applicationRegistrationId',
+      )
+      .addSelect(
+        "jsonb_object_keys(application.billing -> 'operations')",
+        'operation',
+      )
+      .distinct(true)
+      .innerJoin('application.workspace', 'workspace')
+      .where(
+        'application."applicationRegistrationId" IN (:...applicationRegistrationIds)',
+        { applicationRegistrationIds },
+      )
+      .andWhere('application."deletedAt" IS NULL')
+      .andWhere('workspace."deletedAt" IS NULL')
+      // jsonb_object_keys throws on anything but an object
+      .andWhere("jsonb_typeof(application.billing -> 'operations') = 'object'")
+      .getRawMany<{ applicationRegistrationId: string; operation: string }>();
+
+    const operationNamesByRegistrationId = new Map<string, string[]>();
+
+    for (const { applicationRegistrationId, operation } of rows) {
+      operationNamesByRegistrationId.set(applicationRegistrationId, [
+        ...(operationNamesByRegistrationId.get(applicationRegistrationId) ??
+          []),
+        operation,
+      ]);
+    }
+
+    return operationNamesByRegistrationId;
   }
 
   async findUniversalIdentifierAndBilling(

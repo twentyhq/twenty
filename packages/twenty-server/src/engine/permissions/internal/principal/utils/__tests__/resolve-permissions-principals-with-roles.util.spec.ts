@@ -1,0 +1,78 @@
+import { ApplicationRegistrationSourceType } from 'src/engine/core-modules/application/application-registration/enums/application-registration-source-type.enum';
+import { getPermissionsPrincipalsShareKeys } from 'src/engine/permissions/internal/principal/utils/get-permissions-principals-share-keys.util';
+import {
+  type PermissionsPrincipalsRoleMaps,
+  resolvePermissionsPrincipalsWithRoles,
+} from 'src/engine/permissions/internal/principal/utils/resolve-permissions-principals-with-roles.util';
+import { type AccessLimit } from 'src/engine/core-modules/auth/types/access-limit.schema';
+import { getPermissionsPrincipalsLimitingRoleIds } from 'src/engine/permissions/principal/utils/get-permissions-principals-limiting-role-ids.util';
+
+const roleMaps: PermissionsPrincipalsRoleMaps = {
+  userWorkspaceRoleMap: {},
+  apiKeyRoleMap: { 'api-key-id': 'main-role' },
+  flatRoleTargetByAgentIdMaps: {
+    'step-agent': { roleId: 'step-agent-role' },
+    'outer-agent': { roleId: 'outer-agent-role' },
+  },
+  flatApplicationMaps: {
+    byId: {
+      'oauth-client': {
+        id: 'oauth-client',
+        requestedRoleId: 'oauth-client-role',
+        sourceType: ApplicationRegistrationSourceType.OAUTH_ONLY,
+        deletedAt: null,
+      },
+      'uninstalled-oauth-client': {
+        id: 'uninstalled-oauth-client',
+        requestedRoleId: 'oauth-client-role',
+        sourceType: ApplicationRegistrationSourceType.OAUTH_ONLY,
+        deletedAt: new Date('2026-01-01T00:00:00.000Z'),
+      },
+    },
+  },
+  flatRoleTargetByApplicationIdMaps: {},
+  workspaceCustomApplicationId: 'custom-application-id',
+};
+
+const resolve = (limits: AccessLimit[]) =>
+  resolvePermissionsPrincipalsWithRoles({
+    authContext: {
+      type: 'apiKey',
+      workspace: { id: 'workspace-id' },
+      apiKey: { id: 'api-key-id' },
+      agentId: 'step-agent',
+      limits,
+    },
+    roleMaps,
+    runtimeLimitingRoles: [],
+  });
+
+describe('resolvePermissionsPrincipalsWithRoles with limits', () => {
+  it('limits by the inherited agent and application on top of the acting agent', () => {
+    const principals = resolve([
+      { type: 'agent', agentId: 'outer-agent' },
+      { type: 'application', applicationId: 'oauth-client' },
+    ]);
+
+    expect(getPermissionsPrincipalsLimitingRoleIds(principals!)).toEqual([
+      'step-agent-role',
+      'outer-agent-role',
+      'oauth-client-role',
+    ]);
+  });
+
+  it('does not open records shared with the role of an inherited limit', () => {
+    const principals = resolve([{ type: 'agent', agentId: 'outer-agent' }]);
+
+    expect(getPermissionsPrincipalsShareKeys(principals!)).not.toContain(
+      'outer-agent-role',
+    );
+  });
+
+  it.each<AccessLimit>([
+    { type: 'agent', agentId: 'agent-without-role' },
+    { type: 'application', applicationId: 'uninstalled-oauth-client' },
+  ])('denies everything once an inherited $type has no role', (limit) => {
+    expect(resolve([limit])).toBeUndefined();
+  });
+});

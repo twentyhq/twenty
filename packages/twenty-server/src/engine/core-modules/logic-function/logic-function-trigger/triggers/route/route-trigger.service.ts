@@ -9,6 +9,7 @@ import { IsNull, Not } from 'typeorm';
 import { HTTPMethod } from 'twenty-shared/types';
 import { WorkspaceActivationStatus } from 'twenty-shared/workspace';
 
+import { type AccessLimit } from 'src/engine/core-modules/auth/types/access-limit.schema';
 import { AuthException } from 'src/engine/core-modules/auth/auth.exception';
 import { isUsageRefusedError } from 'src/engine/core-modules/billing/utils/is-usage-refused-error.util';
 import { AccessTokenService } from 'src/engine/core-modules/auth/token/services/access-token.service';
@@ -295,6 +296,7 @@ export class RouteTriggerService {
 
     let userWorkspaceId: string | null = null;
     let userId: string | null = null;
+    let limits: AccessLimit[] = [];
 
     if (httpRouteSettings?.isAuthRequired) {
       const routeAuthenticationContext =
@@ -325,6 +327,7 @@ export class RouteTriggerService {
 
       userWorkspaceId = routeAuthenticationContext.userWorkspaceId ?? null;
       userId = routeAuthenticationContext.user?.id ?? null;
+      limits = routeAuthenticationContext.limits ?? [];
     }
 
     let outcome;
@@ -339,6 +342,7 @@ export class RouteTriggerService {
         forwardAllHeaders: isPublicDomain,
         userId,
         userWorkspaceId,
+        limits,
       });
     } catch (error) {
       if (

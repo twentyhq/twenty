@@ -46,19 +46,24 @@ const narrowRecordsPermissionsToExplicitDenies = ({
     objects[objectPermission.objectMetadataId] = {
       canCreateAllRecords:
         grantedObjectRecordsPermissions.canCreateAllRecords &&
-        objectPermission.canUpdateObjectRecords !== false,
+        (!isDefined(objectPermission.canUpdateObjectRecords) ||
+          objectPermission.canUpdateObjectRecords),
       canReadAllRecords:
         grantedObjectRecordsPermissions.canReadAllRecords &&
-        objectPermission.canReadObjectRecords !== false,
+        (!isDefined(objectPermission.canReadObjectRecords) ||
+          objectPermission.canReadObjectRecords),
       canUpdateAllRecords:
         grantedObjectRecordsPermissions.canUpdateAllRecords &&
-        objectPermission.canUpdateObjectRecords !== false,
+        (!isDefined(objectPermission.canUpdateObjectRecords) ||
+          objectPermission.canUpdateObjectRecords),
       canSoftDeleteAllRecords:
         grantedObjectRecordsPermissions.canSoftDeleteAllRecords &&
-        objectPermission.canSoftDeleteObjectRecords !== false,
+        (!isDefined(objectPermission.canSoftDeleteObjectRecords) ||
+          objectPermission.canSoftDeleteObjectRecords),
       canDestroyAllRecords:
         grantedObjectRecordsPermissions.canDestroyAllRecords &&
-        objectPermission.canDestroyObjectRecords !== false,
+        (!isDefined(objectPermission.canDestroyObjectRecords) ||
+          objectPermission.canDestroyObjectRecords),
       unreadableFields: grantedObjectRecordsPermissions.unreadableFields,
       uneditableFields: grantedObjectRecordsPermissions.uneditableFields,
     };

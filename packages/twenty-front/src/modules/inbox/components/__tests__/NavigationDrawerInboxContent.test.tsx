@@ -52,8 +52,10 @@ jest.mock('@/inbox/components/InboxNewDirectMessageButton', () => ({
   InboxNewDirectMessageButton: () => null,
 }));
 
-jest.mock('@/ai-chat/composer/hooks/useSwitchToNewAiChat', () => ({
-  useSwitchToNewAiChat: () => ({ switchToNewAiChat: jest.fn() }),
+jest.mock('@/inbox/hooks/useOpenDirectMessageWithWorkspaceMember', () => ({
+  useOpenDirectMessageWithWorkspaceMember: () => ({
+    openDirectMessageWithWorkspaceMember: jest.fn(),
+  }),
 }));
 
 jest.mock(
