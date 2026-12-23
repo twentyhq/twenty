@@ -15,6 +15,7 @@
 
   &[data-shape='circle'] {
     border-radius: var(--t-border-radius-rounded);
+    corner-shape: round;
   }
 
   & > span {
