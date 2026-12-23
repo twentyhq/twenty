@@ -28,7 +28,7 @@ describe('alloStartPeopleSyncHandler', () => {
       id: CONNECTION_ID,
       accessToken: 'ak_live_test_key',
     });
-    vi.stubEnv(ALLO_APPLICATION_VARIABLE_KEYS.contactSyncEnabled, 'true');
+    vi.stubEnv(ALLO_APPLICATION_VARIABLE_KEYS.isContactSyncEnabled, 'true');
   });
 
   afterEach(() => {
@@ -68,7 +68,7 @@ describe('alloStartPeopleSyncHandler', () => {
   });
 
   it('should send nobody when the contact sync was turned off meanwhile', async () => {
-    vi.stubEnv(ALLO_APPLICATION_VARIABLE_KEYS.contactSyncEnabled, 'false');
+    vi.stubEnv(ALLO_APPLICATION_VARIABLE_KEYS.isContactSyncEnabled, 'false');
 
     await expect(alloStartPeopleSyncHandler()).resolves.toEqual({
       startedConnectionCount: 0,

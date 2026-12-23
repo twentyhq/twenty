@@ -67,7 +67,7 @@ const pushedPersonIds = () =>
 describe('alloSyncPeopleHandler', () => {
   beforeEach(() => {
     fakeLogicFunctionSdk.reset();
-    vi.stubEnv(ALLO_APPLICATION_VARIABLE_KEYS.contactSyncEnabled, 'true');
+    vi.stubEnv(ALLO_APPLICATION_VARIABLE_KEYS.isContactSyncEnabled, 'true');
     fakeLogicFunctionSdk.values.set(RUN_KEY, RUN_ID);
     twenty.fake = createFakeTwenty();
     mocks.coreApiClient.mockReset();
@@ -238,7 +238,7 @@ describe('alloSyncPeopleHandler', () => {
     },
     { name: 'a newer run started', isEnabled: 'true', latestRunId: 'run-2' },
   ])('should queue nobody once $name', async ({ isEnabled, latestRunId }) => {
-    vi.stubEnv(ALLO_APPLICATION_VARIABLE_KEYS.contactSyncEnabled, isEnabled);
+    vi.stubEnv(ALLO_APPLICATION_VARIABLE_KEYS.isContactSyncEnabled, isEnabled);
     fakeLogicFunctionSdk.values.set(RUN_KEY, latestRunId);
     twenty.fake.seed({
       collection: 'people',

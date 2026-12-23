@@ -6,6 +6,7 @@ import { AlloSettings } from 'src/front-components/components/AlloSettings';
 export default defineFrontComponent({
   universalIdentifier: ALLO_SETTINGS_FRONT_COMPONENT_UNIVERSAL_IDENTIFIER,
   name: 'allo-settings',
-  description: 'Contact auto-creation and people matching of the Allo calls.',
+  description:
+    'Contact auto-creation, people matching and contact sync to Allo.',
   component: AlloSettings,
 });

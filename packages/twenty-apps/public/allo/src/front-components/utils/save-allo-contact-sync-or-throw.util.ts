@@ -28,7 +28,7 @@ const startPeopleSyncOrThrow = async (): Promise<void> => {
 export const saveAlloContactSyncOrThrow = async (
   isContactSyncEnabled: boolean,
 ): Promise<void> => {
-  const key = ALLO_APPLICATION_VARIABLE_KEYS.contactSyncEnabled;
+  const key = ALLO_APPLICATION_VARIABLE_KEYS.isContactSyncEnabled;
 
   await saveApplicationVariableOrThrow({
     key,

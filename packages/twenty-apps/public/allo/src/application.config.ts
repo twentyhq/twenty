@@ -30,7 +30,7 @@ export default defineApplication({
     'xnqvjxlmomfcdnkluulj.supabase.co',
   ],
   applicationVariables: {
-    [ALLO_APPLICATION_VARIABLE_KEYS.nameMatchingEnabled]: {
+    [ALLO_APPLICATION_VARIABLE_KEYS.isNameMatchingEnabled]: {
       universalIdentifier: NAME_MATCHING_ENABLED_VARIABLE_UNIVERSAL_IDENTIFIER,
       label: 'Match callers by name',
       description:
@@ -59,7 +59,7 @@ export default defineApplication({
       isSecret: false,
       value: ALLO_CONTACT_CREATION_POLICY.outbound,
     },
-    [ALLO_APPLICATION_VARIABLE_KEYS.contactSyncEnabled]: {
+    [ALLO_APPLICATION_VARIABLE_KEYS.isContactSyncEnabled]: {
       universalIdentifier: CONTACT_SYNC_ENABLED_VARIABLE_UNIVERSAL_IDENTIFIER,
       label: 'Contact sync to Allo',
       description:

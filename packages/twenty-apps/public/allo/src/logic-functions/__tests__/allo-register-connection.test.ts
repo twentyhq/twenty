@@ -200,7 +200,7 @@ describe('alloRegisterConnectionHandler', () => {
   });
 
   it('should queue the first page of people on each connect while the contact sync is on', async () => {
-    vi.stubEnv(ALLO_APPLICATION_VARIABLE_KEYS.contactSyncEnabled, 'true');
+    vi.stubEnv(ALLO_APPLICATION_VARIABLE_KEYS.isContactSyncEnabled, 'true');
 
     await runRegisterHandlerOrThrow();
     await runRegisterHandlerOrThrow();
@@ -224,7 +224,7 @@ describe('alloRegisterConnectionHandler', () => {
   });
 
   it('should ask Twenty to retry when the push of people cannot start', async () => {
-    vi.stubEnv(ALLO_APPLICATION_VARIABLE_KEYS.contactSyncEnabled, 'true');
+    vi.stubEnv(ALLO_APPLICATION_VARIABLE_KEYS.isContactSyncEnabled, 'true');
     fakeLogicFunctionSdk.breakKv({
       operation: 'set',
       key: PEOPLE_SYNC_KEY,

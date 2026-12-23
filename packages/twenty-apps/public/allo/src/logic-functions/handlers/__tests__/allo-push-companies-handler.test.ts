@@ -26,7 +26,7 @@ const enqueuedPayloads = () =>
 describe('alloPushCompaniesHandler', () => {
   beforeEach(() => {
     fakeLogicFunctionSdk.reset();
-    vi.stubEnv(ALLO_APPLICATION_VARIABLE_KEYS.contactSyncEnabled, 'true');
+    vi.stubEnv(ALLO_APPLICATION_VARIABLE_KEYS.isContactSyncEnabled, 'true');
   });
 
   afterEach(() => {
@@ -105,7 +105,7 @@ describe('alloPushCompaniesHandler', () => {
   });
 
   it('should queue nothing while the contact sync is off', async () => {
-    vi.stubEnv(ALLO_APPLICATION_VARIABLE_KEYS.contactSyncEnabled, 'false');
+    vi.stubEnv(ALLO_APPLICATION_VARIABLE_KEYS.isContactSyncEnabled, 'false');
     fakeLogicFunctionSdk.setConnection({
       id: 'connection-1',
       accessToken: API_KEY,

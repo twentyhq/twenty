@@ -68,7 +68,7 @@ const enqueuedPayloads = () =>
 describe('alloPushPeopleJobHandler', () => {
   beforeEach(() => {
     fakeLogicFunctionSdk.reset();
-    vi.stubEnv(ALLO_APPLICATION_VARIABLE_KEYS.contactSyncEnabled, 'true');
+    vi.stubEnv(ALLO_APPLICATION_VARIABLE_KEYS.isContactSyncEnabled, 'true');
     fakeLogicFunctionSdk.setConnection({
       id: CONNECTION_ID,
       accessToken: API_KEY,
@@ -607,7 +607,7 @@ describe('alloPushPeopleJobHandler', () => {
   });
 
   it('should send nobody queued before the contact sync was turned off', async () => {
-    vi.stubEnv(ALLO_APPLICATION_VARIABLE_KEYS.contactSyncEnabled, 'false');
+    vi.stubEnv(ALLO_APPLICATION_VARIABLE_KEYS.isContactSyncEnabled, 'false');
 
     await expect(runJob()).resolves.toEqual({
       success: true,

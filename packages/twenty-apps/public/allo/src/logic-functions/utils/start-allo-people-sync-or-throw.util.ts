@@ -6,7 +6,7 @@ import { enqueueAlloSyncPeoplePageOrThrow } from 'src/logic-functions/utils/enqu
 import { getAlloPeopleSyncRunKey } from 'src/logic-functions/utils/get-allo-people-sync-run-key.util';
 import { toErrorMessage } from 'src/logic-functions/utils/to-error-message.util';
 
-// The stored run id stops the pages of an earlier run, so turning the sync on twice sends everyone once
+// A new run id stops the pages that an earlier run still has queued
 export const startAlloPeopleSyncOrThrow = async (
   connectedAccountId: string,
 ): Promise<void> => {

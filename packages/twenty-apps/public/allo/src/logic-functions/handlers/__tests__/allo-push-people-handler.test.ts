@@ -53,7 +53,7 @@ describe('allo-push-people-on-person-updated', () => {
 describe('alloPushPeopleHandler', () => {
   beforeEach(() => {
     fakeLogicFunctionSdk.reset();
-    vi.stubEnv(ALLO_APPLICATION_VARIABLE_KEYS.contactSyncEnabled, 'true');
+    vi.stubEnv(ALLO_APPLICATION_VARIABLE_KEYS.isContactSyncEnabled, 'true');
     fakeLogicFunctionSdk.setConnection({
       id: CONNECTION_ID,
       accessToken: API_KEY,
@@ -144,7 +144,7 @@ describe('alloPushPeopleHandler', () => {
   });
 
   it('should queue nobody while the contact sync is off', async () => {
-    vi.stubEnv(ALLO_APPLICATION_VARIABLE_KEYS.contactSyncEnabled, 'false');
+    vi.stubEnv(ALLO_APPLICATION_VARIABLE_KEYS.isContactSyncEnabled, 'false');
 
     await expect(
       alloPushPeopleHandler({

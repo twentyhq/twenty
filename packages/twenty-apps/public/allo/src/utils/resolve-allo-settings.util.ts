@@ -33,7 +33,8 @@ export const resolveAlloSettings = (
     valueByKey[ALLO_APPLICATION_VARIABLE_KEYS.contactCreationPolicy],
   ),
   isNameMatchingEnabled:
-    valueByKey[ALLO_APPLICATION_VARIABLE_KEYS.nameMatchingEnabled] !== 'false',
+    valueByKey[ALLO_APPLICATION_VARIABLE_KEYS.isNameMatchingEnabled] !==
+    'false',
   isContactSyncEnabled:
-    valueByKey[ALLO_APPLICATION_VARIABLE_KEYS.contactSyncEnabled] === 'true',
+    valueByKey[ALLO_APPLICATION_VARIABLE_KEYS.isContactSyncEnabled] === 'true',
 });

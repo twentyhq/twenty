@@ -25,7 +25,7 @@ export const updateAlloSettingsOrThrow = async ({
 
   if (isDefined(isNameMatchingEnabled)) {
     await saveApplicationVariableOrThrow({
-      key: ALLO_APPLICATION_VARIABLE_KEYS.nameMatchingEnabled,
+      key: ALLO_APPLICATION_VARIABLE_KEYS.isNameMatchingEnabled,
       value: String(isNameMatchingEnabled),
     });
   }
