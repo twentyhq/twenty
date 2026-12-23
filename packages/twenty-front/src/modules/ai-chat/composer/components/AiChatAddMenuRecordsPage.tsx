@@ -3,15 +3,15 @@ import { type Editor } from '@tiptap/react';
 import { useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { Dropdown } from 'twenty-ui/components/navigation';
-import { Avatar } from 'twenty-ui/primitives/data-display';
 import { useDebounce } from 'use-debounce';
 
 import { useMentionSearch } from '@/mention/hooks/useMentionSearch';
 import { getMentionTagContent } from '@/mention/utils/getMentionTagContent';
 import { getAvatarShape } from '@/object-metadata/utils/getAvatarShape';
+import { RecordAvatar } from '@/object-record/components/RecordAvatar';
+import { getRecordSummaryAvatarGlyph } from '@/object-record/utils/getRecordSummaryAvatarGlyph';
 import { useObjectRecordSearchRecords } from '@/object-record/hooks/useObjectRecordSearchRecords';
 import { type SearchRecord } from '~/generated/graphql';
-import { getAbsoluteImageUrl } from '~/utils/image/getAbsoluteImageUrl';
 
 type AiChatAddMenuRecordsPageProps = {
   editor: Editor | null;
@@ -68,15 +68,18 @@ export const AiChatAddMenuRecordsPage = ({
             indicator="none"
             disabled={areSearchRecordsStale}
             startIcon={
-              <Avatar
-                name={record.label}
-                colorSeed={record.recordId}
-                src={getAbsoluteImageUrl(record.imageUrl)}
-                shape={getAvatarShape(
-                  searchableObjectMetadataItemByNameSingular.get(
-                    record.objectNameSingular,
+              <RecordAvatar
+                recordChipData={{
+                  recordId: record.recordId,
+                  name: record.label,
+                  avatarShape: getAvatarShape(
+                    searchableObjectMetadataItemByNameSingular.get(
+                      record.objectNameSingular,
+                    ),
                   ),
-                )}
+                  avatarUrl: record.imageUrl ?? '',
+                  avatarGlyph: getRecordSummaryAvatarGlyph(record),
+                }}
                 size="sm"
               />
             }

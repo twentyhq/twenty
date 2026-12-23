@@ -14,8 +14,8 @@ import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/use
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 import { useMemo } from 'react';
 import { capitalize, isDefined } from 'twenty-shared/utils';
-import { Avatar } from 'twenty-ui/primitives/data-display';
-import { getAbsoluteImageUrl } from '~/utils/image/getAbsoluteImageUrl';
+import { RecordAvatar } from '@/object-record/components/RecordAvatar';
+import { getRecordSummaryAvatarGlyph } from '@/object-record/utils/getRecordSummaryAvatarGlyph';
 
 type SingleRecordPickerMenuItemProps = {
   morphItem: RecordPickerPickableMorphItem;
@@ -94,12 +94,15 @@ export const SingleRecordPickerMenuItem = ({
             : undefined
         }
         startIcon={
-          <Avatar
-            src={getAbsoluteImageUrl(searchRecordStore.imageUrl)}
-            colorSeed={morphItem.recordId}
-            name={searchRecordStore.label}
+          <RecordAvatar
+            recordChipData={{
+              recordId: morphItem.recordId,
+              name: searchRecordStore.label,
+              avatarShape: getAvatarShape(objectMetadataItem),
+              avatarUrl: searchRecordStore.imageUrl ?? '',
+              avatarGlyph: getRecordSummaryAvatarGlyph(searchRecordStore),
+            }}
             size="md"
-            shape={getAvatarShape(objectMetadataItem)}
           />
         }
       >

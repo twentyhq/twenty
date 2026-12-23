@@ -25,6 +25,8 @@ import { encodeCursorData } from 'src/engine/api/common/utils/cursors.util';
 import { isQueryCanceledError } from 'src/engine/api/graphql/workspace-query-runner/utils/is-query-canceled-error.util';
 import { FileUrlService } from 'src/engine/core-modules/file/file-url/file-url.service';
 import { extractFileIdFromUrl } from 'src/engine/core-modules/file/files-field/utils/extract-file-id-from-url.util';
+import { readFilesValue } from 'src/engine/core-modules/file/files-field/utils/read-files-value.util';
+import { getRecordAvatarGlyph } from 'src/engine/core-modules/record-crud/utils/get-record-avatar-glyph.util';
 import { OTHER_STANDARD_OBJECT_SEARCH_RANK } from 'src/engine/core-modules/search/constants/standard-objects-search-rank.constant';
 import { type ObjectRecordFilterInput } from 'src/engine/core-modules/search/dtos/object-record-filter-input';
 import { type SearchArgs } from 'src/engine/core-modules/search/dtos/search-args';
@@ -761,7 +763,9 @@ export class SearchService {
     if (isDefined(imageIdentifierCompositeType)) {
       return imageIdentifierCompositeType.properties
         .filter(
-          (compositeProperty) => compositeProperty.name === 'primaryLinkUrl',
+          (compositeProperty) =>
+            imageIdentifierField.type === FieldMetadataType.AVATAR ||
+            compositeProperty.name === 'primaryLinkUrl',
         )
         .map((compositeProperty) =>
           computeCompositeColumnName(
@@ -772,6 +776,39 @@ export class SearchService {
     }
 
     return [imageIdentifierField.name];
+  }
+
+  private nestAvatarImageIdentifierColumns(
+    record: ObjectRecord,
+    flatObjectMetadata: FlatObjectMetadata,
+    flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>,
+  ): ObjectRecord {
+    const imageIdentifierField = this.getEffectiveImageIdentifierFieldMetadata(
+      flatObjectMetadata,
+      flatFieldMetadataMaps,
+    );
+
+    if (imageIdentifierField?.type !== FieldMetadataType.AVATAR) {
+      return record;
+    }
+
+    const avatarProperties =
+      compositeTypeDefinitions.get(FieldMetadataType.AVATAR)?.properties ?? [];
+
+    return {
+      ...record,
+      [imageIdentifierField.name]: Object.fromEntries(
+        avatarProperties.map((avatarProperty) => [
+          avatarProperty.name,
+          record[
+            computeCompositeColumnName(
+              imageIdentifierField.name,
+              avatarProperty,
+            )
+          ],
+        ]),
+      ),
+    };
   }
 
   private async getImageUrlWithToken(
@@ -819,8 +856,12 @@ export class SearchService {
     }
 
     switch (imageIdentifierField.type) {
-      case FieldMetadataType.FILES: {
-        const avatarFileId = record[imageIdentifierField.name]?.[0]?.fileId;
+      case FieldMetadataType.FILES:
+      case FieldMetadataType.AVATAR: {
+        const files = readFilesValue({ record, field: imageIdentifierField });
+        const avatarFileId = Array.isArray(files)
+          ? files[0]?.fileId
+          : undefined;
 
         if (!isNonEmptyString(avatarFileId)) {
           return '';
@@ -921,7 +962,13 @@ export class SearchService {
 
     const recordPromises = recordsWithObjectMetadataItems.flatMap(
       ({ objectMetadataItem, records }) => {
-        return records.map(async (record) => {
+        return records.map(async (rawRecord) => {
+          const record = this.nestAvatarImageIdentifierColumns(
+            rawRecord,
+            objectMetadataItem,
+            flatFieldMetadataMaps,
+          );
+
           return {
             recordId: record.id,
             objectNameSingular: objectMetadataItem.nameSingular,
@@ -940,6 +987,11 @@ export class SearchService {
               flatFieldMetadataMaps,
               workspaceId,
             ),
+            ...getRecordAvatarGlyph({
+              record,
+              flatObjectMetadata: objectMetadataItem,
+              flatFieldMetadataMaps,
+            }),
             tsRankCD: record.tsRankCD,
             tsRank: record.tsRank,
           };

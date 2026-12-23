@@ -841,6 +841,10 @@ export type RunWorkflowVersion = {
 
 export type SearchRecord = {
   __typename?: 'SearchRecord';
+  backgroundColor?: Maybe<Scalars['String']['output']>;
+  emoji?: Maybe<Scalars['String']['output']>;
+  iconColor?: Maybe<Scalars['String']['output']>;
+  iconName?: Maybe<Scalars['String']['output']>;
   imageUrl?: Maybe<Scalars['String']['output']>;
   label: Scalars['String']['output'];
   objectLabelSingular: Scalars['String']['output'];

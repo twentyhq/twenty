@@ -2,6 +2,7 @@ import { useDebounce } from 'use-debounce';
 
 import { type NavigationMenuItem } from '~/generated-metadata/graphql';
 import { useObjectRecordSearchRecords } from '@/object-record/hooks/useObjectRecordSearchRecords';
+import { type RecordSummaryAvatarGlyphFields } from '@/object-record/types/RecordSummaryAvatarGlyphFields';
 import { useSearchableObjectNameSingulars } from '@/side-panel/hooks/useSearchableObjectNameSingulars';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -14,7 +15,7 @@ export type NavigationMenuItemSearchRecord = {
   objectNameSingular: string;
   label: string;
   imageUrl?: string | null;
-};
+} & RecordSummaryAvatarGlyphFields;
 
 type UseNavigationMenuItemSearchRecordsParams = {
   searchInput: string;
@@ -69,6 +70,10 @@ export const useNavigationMenuItemSearchRecords = ({
       objectNameSingular: record.objectNameSingular,
       label: record.label,
       imageUrl: record.imageUrl,
+      iconName: record.iconName,
+      iconColor: record.iconColor,
+      emoji: record.emoji,
+      backgroundColor: record.backgroundColor,
     }),
   );
 

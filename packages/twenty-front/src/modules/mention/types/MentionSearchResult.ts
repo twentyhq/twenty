@@ -1,3 +1,5 @@
+import { type RecordAvatarGlyph } from '@/object-record/types/RecordAvatarGlyph';
+
 export type MentionSearchResult = {
   recordId: string;
   objectNameSingular: string;
@@ -5,4 +7,5 @@ export type MentionSearchResult = {
   objectLabelPlural: string;
   label: string;
   imageUrl: string;
+  avatarGlyph?: RecordAvatarGlyph;
 };

@@ -7,10 +7,9 @@ import type { MentionSearchResult } from '@/mention/types/MentionSearchResult';
 import type { MentionSuggestionMenuProps } from '@/mention/types/MentionSuggestionMenuProps';
 import { groupMentionSearchResultsBySection } from '@/mention/utils/groupMentionSearchResultsBySection';
 import { isTeammateMentionSearchResult } from '@/mention/utils/isTeammateMentionSearchResult';
-import { AvatarOrIcon } from '@/ui/field/display/components/internal/AvatarOrIcon/AvatarOrIcon';
 import { SuggestionMenu } from '@/ui/suggestion/components/SuggestionMenu';
-import { getAbsoluteImageUrl } from '~/utils/image/getAbsoluteImageUrl';
 import { AiChatAssistantAvatar } from '@/ai-chat/components/AiChatAssistantAvatar';
+import { RecordAvatar } from '@/object-record/components/RecordAvatar';
 
 const getItemKey = (item: MentionSearchResult) =>
   `${item.objectNameSingular}-${item.recordId}`;
@@ -48,11 +47,15 @@ const renderItem = ({
             activity={isSelected ? 'idle' : 'static'}
           />
         ) : (
-          <AvatarOrIcon
-            name={item.label}
-            colorSeed={item.recordId}
-            shape="circle"
-            src={getAbsoluteImageUrl(item.imageUrl)}
+          <RecordAvatar
+            recordChipData={{
+              recordId: item.recordId,
+              name: item.label,
+              avatarShape: 'circle',
+              avatarUrl: item.imageUrl,
+              avatarGlyph: item.avatarGlyph,
+            }}
+            size="sm"
           />
         )
       }

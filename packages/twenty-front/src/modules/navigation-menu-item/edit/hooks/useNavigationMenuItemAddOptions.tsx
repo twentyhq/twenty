@@ -40,12 +40,13 @@ import { ObjectMetadataIcon } from '@/object-metadata/components/ObjectMetadataI
 import { useFilteredObjectMetadataItems } from '@/object-metadata/hooks/useFilteredObjectMetadataItems';
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
 import { getAvatarShape } from '@/object-metadata/utils/getAvatarShape';
+import { RecordAvatar } from '@/object-record/components/RecordAvatar';
+import { getRecordSummaryAvatarGlyph } from '@/object-record/utils/getRecordSummaryAvatarGlyph';
 import { getObjectColorWithFallback } from '@/object-metadata/utils/getObjectColorWithFallback';
 import { ColoredIcon } from '@/ui/icon/components/ColoredIcon';
 import { permissionFlagMapSelector } from '@/settings/roles/states/permissionFlagMapSelector';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { ViewKey } from '@/views/types/ViewKey';
-import { getAbsoluteImageUrl } from '~/utils/image/getAbsoluteImageUrl';
 
 type UseNavigationMenuItemAddOptionsParams = {
   section: NavigationMenuItemSection;
@@ -413,12 +414,15 @@ export const useNavigationMenuItemAddOptions = ({
             id: record.recordId,
             label: record.label,
             icon: (
-              <Avatar
-                name={record.label}
-                shape={getAvatarShape(object)}
+              <RecordAvatar
+                recordChipData={{
+                  recordId: record.recordId,
+                  name: record.label,
+                  avatarShape: getAvatarShape(object),
+                  avatarUrl: record.imageUrl ?? '',
+                  avatarGlyph: getRecordSummaryAvatarGlyph(record),
+                }}
                 size="md"
-                src={getAbsoluteImageUrl(record.imageUrl)}
-                colorSeed={record.recordId}
               />
             ),
             onClick: () =>
@@ -430,6 +434,10 @@ export const useNavigationMenuItemAddOptions = ({
                   id: record.recordId,
                   labelIdentifier: record.label,
                   imageIdentifier: record.imageUrl ?? null,
+                  iconName: record.iconName ?? null,
+                  iconColor: record.iconColor ?? null,
+                  emoji: record.emoji ?? null,
+                  backgroundColor: record.backgroundColor ?? null,
                 },
               }),
           },

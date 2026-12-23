@@ -3778,6 +3778,10 @@ export interface RecordExport {
 }
 
 export interface RecordIdentifier {
+    backgroundColor?: Scalars['String']
+    emoji?: Scalars['String']
+    iconColor?: Scalars['String']
+    iconName?: Scalars['String']
     id: Scalars['UUID']
     imageIdentifier?: Scalars['String']
     labelIdentifier: Scalars['String']
@@ -9219,6 +9223,10 @@ export interface RecordExportGenqlSelection{
 }
 
 export interface RecordIdentifierGenqlSelection{
+    backgroundColor?: boolean | number
+    emoji?: boolean | number
+    iconColor?: boolean | number
+    iconName?: boolean | number
     id?: boolean | number
     imageIdentifier?: boolean | number
     labelIdentifier?: boolean | number

@@ -9,9 +9,9 @@ import { useAvailableComponentInstanceIdOrThrow } from '@/ui/utilities/state/com
 import { useAtomComponentFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentFamilySelectorValue';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { capitalize } from 'twenty-shared/utils';
-import { Avatar } from 'twenty-ui/primitives/data-display';
+import { RecordAvatar } from '@/object-record/components/RecordAvatar';
+import { getRecordSummaryAvatarGlyph } from '@/object-record/utils/getRecordSummaryAvatarGlyph';
 import { type SearchRecord } from '~/generated/graphql';
-import { getAbsoluteImageUrl } from '~/utils/image/getAbsoluteImageUrl';
 import { useLingui } from '@lingui/react/macro';
 
 type MultipleRecordPickerMenuItemContentProps = {
@@ -68,12 +68,15 @@ export const MultipleRecordPickerMenuItemContent = ({
       }
       onSelect={() => handleSelectChange(!isRecordSelectedWithObjectItem)}
       startIcon={
-        <Avatar
-          src={getAbsoluteImageUrl(searchRecord.imageUrl)}
-          colorSeed={searchRecord.recordId}
-          name={displayText}
+        <RecordAvatar
+          recordChipData={{
+            recordId: searchRecord.recordId,
+            name: displayText,
+            avatarShape: getAvatarShape(objectMetadataItem),
+            avatarUrl: searchRecord.imageUrl ?? '',
+            avatarGlyph: getRecordSummaryAvatarGlyph(searchRecord),
+          }}
           size="md"
-          shape={getAvatarShape(objectMetadataItem)}
         />
       }
     >

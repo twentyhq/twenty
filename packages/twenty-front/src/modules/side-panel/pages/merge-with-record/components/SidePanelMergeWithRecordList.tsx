@@ -1,6 +1,5 @@
 import { styled } from '@linaria/react';
 import { useState } from 'react';
-import { Avatar } from 'twenty-ui/primitives/data-display';
 import { themeCssVariables } from 'twenty-ui/theme';
 import { useDebounce } from 'use-debounce';
 
@@ -8,6 +7,8 @@ import { ToastOnQueryErrorEffect } from '@/apollo/components/ToastOnQueryErrorEf
 import { CommandMenuItem } from '@/command-menu/components/CommandMenuItem';
 import { useObjectMetadataItem } from '@/object-metadata/hooks/useObjectMetadataItem';
 import { getAvatarShape } from '@/object-metadata/utils/getAvatarShape';
+import { RecordAvatar } from '@/object-record/components/RecordAvatar';
+import { getRecordSummaryAvatarGlyph } from '@/object-record/utils/getRecordSummaryAvatarGlyph';
 import { DEFAULT_SEARCH_REQUEST_LIMIT } from '@/object-record/constants/DefaultSearchRequestLimit';
 import { useObjectRecordSearchRecords } from '@/object-record/hooks/useObjectRecordSearchRecords';
 import { SidePanelList } from '@/side-panel/components/SidePanelList';
@@ -15,7 +16,6 @@ import { useOpenMergeRecordsPageInSidePanel } from '@/side-panel/hooks/useOpenMe
 import { type MergeWithRecordSource } from '@/side-panel/pages/merge-with-record/types/MergeWithRecordSource';
 import { DropdownMenuSearchInput } from '@/ui/layout/dropdown/components/DropdownMenuSearchInput';
 import { SelectableListItem } from '@/ui/layout/selectable-list/components/SelectableListItem';
-import { getAbsoluteImageUrl } from '~/utils/image/getAbsoluteImageUrl';
 
 const StyledSearchContainer = styled.div`
   border-bottom: 1px solid ${themeCssVariables.border.color.light};
@@ -88,11 +88,15 @@ export const SidePanelMergeWithRecordList = ({
               label={searchRecord.label}
               onClick={() => handleSelect(searchRecord.recordId)}
               LeftComponent={
-                <Avatar
-                  shape={getAvatarShape(objectMetadataItem)}
-                  src={getAbsoluteImageUrl(searchRecord.imageUrl)}
-                  colorSeed={searchRecord.recordId}
-                  name={searchRecord.label}
+                <RecordAvatar
+                  recordChipData={{
+                    recordId: searchRecord.recordId,
+                    name: searchRecord.label,
+                    avatarShape: getAvatarShape(objectMetadataItem),
+                    avatarUrl: searchRecord.imageUrl ?? '',
+                    avatarGlyph: getRecordSummaryAvatarGlyph(searchRecord),
+                  }}
+                  size="md"
                 />
               }
             />

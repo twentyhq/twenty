@@ -24,6 +24,10 @@ export const SEARCH_QUERY = gql`
           objectLabelSingular
           label
           imageUrl
+          iconName
+          iconColor
+          emoji
+          backgroundColor
           tsRankCD
           tsRank
         }
