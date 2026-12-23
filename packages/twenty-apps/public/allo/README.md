@@ -7,7 +7,7 @@
 - **Every finished call logged** on the person, their company and their
   opportunities
 - **Recording, transcript and Allo's AI summary** on each recorded call
-- **New contacts created** when you call a number that isn't in Twenty yet
+- **New contacts created from your calls**, for the calls you choose in settings
 - **Your people with a phone number saved in Allo**, with their job title,
   emails and company, so it shows who is calling
 
