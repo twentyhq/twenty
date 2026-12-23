@@ -6,7 +6,6 @@ import {
   IsNotEmpty,
   IsOptional,
   IsString,
-  IsUUID,
   Max,
   MaxLength,
   Min,
@@ -21,12 +20,6 @@ import { ApplicationBillingPriceUnitEnum } from 'src/engine/core-modules/applica
 
 @InputType()
 export class ApplicationBillingPriceInput {
-  // Omitted for a new price: the server assigns it.
-  @Field({ nullable: true })
-  @IsUUID()
-  @IsOptional()
-  universalIdentifier?: string;
-
   @Field()
   @IsString()
   @IsNotEmpty()

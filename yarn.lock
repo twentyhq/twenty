@@ -25839,7 +25839,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"emojibase-data@npm:^17.0.0":
+"emojibase-data@npm:17.0.0":
   version: 17.0.0
   resolution: "emojibase-data@npm:17.0.0"
   peerDependencies:
@@ -43189,7 +43189,6 @@ __metadata:
     deep-equal: "npm:^2.2.2"
     dompurify: "npm:^3.5.0"
     dotenv-cli: "npm:^7.4.4"
-    emojibase-data: "npm:^17.0.0"
     esbuild: "npm:^0.28.1"
     file-saver: "npm:^2.0.5"
     framer-motion: "npm:^11.18.0"
@@ -43596,6 +43595,7 @@ __metadata:
     cjs-module-lexer: "npm:^2.2.0"
     class-validator: "npm:^0.14.0"
     date-fns: "npm:^4.4.0"
+    emojibase-data: "npm:17.0.0"
     esbuild: "npm:^0.28.1"
     expr-eval-fork: "npm:3.0.3"
     glob: "npm:^14.0.7"
@@ -43678,6 +43678,7 @@ __metadata:
     storybook: "npm:^11.0.5"
     storybook-addon-pseudo-states: "npm:^11.0.5"
     tsx: "npm:^4.19.3"
+    twenty-shared: "workspace:*"
     type-fest: "npm:^4.10.1"
     typescript: "npm:^5.9.3"
     vite: "npm:^8.1.7"

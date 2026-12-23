@@ -6,9 +6,10 @@ import { type AvatarFieldInput } from 'src/engine/api/common/common-args-process
 import { getWrittenAvatarKindSubFieldNames } from 'src/engine/api/common/common-args-processors/data-arg-processor/utils/get-written-avatar-kind-sub-field-names.util';
 import { buildExpectedCompositeShapeMessageOrThrow } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/build-expected-composite-shape-message-or-throw.util';
 import { validateAvatarColorSubFieldOrThrow } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-avatar-color-sub-field-or-throw.util';
+import { validateAvatarEmojiSubFieldOrThrow } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-avatar-emoji-sub-field-or-throw.util';
+import { validateAvatarIconNameSubFieldOrThrow } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-avatar-icon-name-sub-field-or-throw.util';
 import { validateFilesFieldOrThrow } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-files-field-or-throw.util';
 import { validateRawJsonFieldOrThrow } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-raw-json-field-or-throw.util';
-import { validateTextFieldOrThrow } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-text-field-or-throw.util';
 import {
   CommonQueryRunnerException,
   CommonQueryRunnerExceptionCode,
@@ -40,11 +41,16 @@ export const validateAvatarFieldOrThrow = ({
   for (const [subField, subFieldValue] of Object.entries(preValidatedValue)) {
     switch (subField) {
       case 'iconName':
+        validatedValue.iconName = validateAvatarIconNameSubFieldOrThrow({
+          value: subFieldValue,
+          fieldName: `${fieldName}.${subField}`,
+        });
+        break;
       case 'emoji':
-        validatedValue[subField] = validateTextFieldOrThrow(
-          subFieldValue,
-          `${fieldName}.${subField}`,
-        );
+        validatedValue.emoji = validateAvatarEmojiSubFieldOrThrow({
+          value: subFieldValue,
+          fieldName: `${fieldName}.${subField}`,
+        });
         break;
       case 'iconColor':
       case 'backgroundColor':
