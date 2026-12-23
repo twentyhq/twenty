@@ -17,12 +17,9 @@ export const NewAiChatCommand = () => {
   const isInboxEnabled = useIsFeatureEnabled(
     FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,
   );
-  const isOnLegacyAiChatPage = isAiChatPath(pathname);
   const { closeSidePanelMenu } = useSidePanelMenu();
   const { switchToNewInboxThread } = useSwitchToNewInboxThread();
-  const { switchToNewAiChat } = useSwitchToNewAiChatInInboxChannel({
-    shouldOpenInFullPage: isOnLegacyAiChatPage,
-  });
+  const { switchToNewAiChat } = useSwitchToNewAiChatInInboxChannel();
 
   const onExecute = () => {
     if (isInboxEnabled && isFocusedPageInInbox(store)) {
@@ -35,7 +32,7 @@ export const NewAiChatCommand = () => {
 
     switchToNewAiChat();
 
-    if (isOnLegacyAiChatPage) {
+    if (isAiChatPath(pathname)) {
       void closeSidePanelMenu();
     }
   };
