@@ -316,6 +316,7 @@ export const SettingsAvailableApplicationDetails = () => {
         }
         billsCredits={detail?.billsCredits}
         billingPrices={detail?.billingPrices}
+        planPriceInclusions={detail?.planPriceInclusions}
         isListed={detail?.isListed}
         onAuthorize={install}
         isInstalling={isInstalling}

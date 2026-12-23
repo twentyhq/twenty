@@ -1,18 +1,17 @@
-import { plural, t } from '@lingui/core/macro';
+import { t } from '@lingui/core/macro';
 import { isDefined } from 'twenty-shared/utils';
 
+import { type PlanPriceInclusion } from '@/marketplace/types/PlanPriceInclusion';
+import { getPlanQuantityLines } from '@/marketplace/utils/getPlanQuantityLines';
 import {
   type ApplicationBillingPrice,
   ApplicationBillingPriceUnit,
-  type ApplicationPlanPriceInclusion,
 } from '~/generated-metadata/graphql';
 
 type BillingPrice = Pick<
   ApplicationBillingPrice,
   'universalIdentifier' | 'amountCents' | 'currency' | 'per' | 'freeQuantity'
 >;
-
-type PlanPriceInclusion = Omit<ApplicationPlanPriceInclusion, '__typename'>;
 
 const getPriceLabel = ({
   amount,
@@ -29,44 +28,6 @@ const getPriceLabel = ({
     default:
       return t`${amount} / month`;
   }
-};
-
-const getPlanQuantityLines = ({
-  per,
-  inclusion: { includedPerWorkspaceMember, includedPerWorkspace },
-}: {
-  per: BillingPrice['per'];
-  inclusion: PlanPriceInclusion;
-}): string[] => {
-  if (per === ApplicationBillingPriceUnit.WORKSPACE_MEMBER) {
-    return isDefined(includedPerWorkspace)
-      ? [
-          plural(includedPerWorkspace, {
-            one: 'Your plan includes # member',
-            other: 'Your plan includes # members',
-          }),
-        ]
-      : [];
-  }
-
-  return [
-    ...(isDefined(includedPerWorkspaceMember)
-      ? [
-          plural(includedPerWorkspaceMember, {
-            one: 'Your plan includes # account per member',
-            other: 'Your plan includes # accounts per member',
-          }),
-        ]
-      : []),
-    ...(isDefined(includedPerWorkspace)
-      ? [
-          plural(includedPerWorkspace, {
-            one: 'Your plan includes # account for the workspace',
-            other: 'Your plan includes # accounts for the workspace',
-          }),
-        ]
-      : []),
-  ];
 };
 
 export const buildApplicationPricingLines = ({
