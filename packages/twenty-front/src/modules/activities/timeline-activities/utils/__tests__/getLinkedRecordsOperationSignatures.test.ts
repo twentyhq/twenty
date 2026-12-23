@@ -73,4 +73,43 @@ describe('getLinkedRecordsOperationSignatures', () => {
       },
     ]);
   });
+
+  it('lists each record once and skips activities it cannot resolve', () => {
+    const operationSignatures = getLinkedRecordsOperationSignatures({
+      timelineActivities: [
+        {
+          properties: {},
+          linkedObjectMetadataId: noteMetadataItem.id,
+          linkedRecordId: 'note-id',
+        },
+        {
+          properties: {},
+          linkedObjectMetadataId: noteMetadataItem.id,
+          linkedRecordId: 'note-id',
+        },
+        {
+          properties: {},
+          linkedObjectMetadataId: noteMetadataItem.id,
+          linkedRecordId: null,
+        },
+        {
+          properties: {},
+          linkedObjectMetadataId: 'unknown-object-id',
+          linkedRecordId: 'unknown-id',
+        },
+      ],
+      objectMetadataItems: [noteMetadataItem],
+      timelineActivityTypeMaps: {
+        byId: new Map(),
+        byUniversalIdentifier: new Map(),
+      },
+    });
+
+    expect(operationSignatures).toEqual([
+      expect.objectContaining({
+        objectNameSingular: 'note',
+        variables: { filter: { id: { in: ['note-id'] } } },
+      }),
+    ]);
+  });
 });
