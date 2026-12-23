@@ -28,6 +28,7 @@ import {
 import { PermissionFlagType } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 
+import { type RunIdentity } from 'src/engine/core-modules/run-identity/types/run-identity.schema';
 import { findFlatRoleTargetFromForeignKey } from 'src/engine/metadata-modules/flat-role-target/utils/find-flat-role-target-from-foreign-key.util';
 import { type RoleTargetService } from 'src/engine/metadata-modules/role-target/services/role-target.service';
 import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
@@ -36,6 +37,13 @@ import { USER_WORKSPACE_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-s
 import { USER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-users.util';
 import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
+
+const WEBHOOK_TRIGGER = {
+  type: 'WEBHOOK',
+  settings: { outputSchema: {}, httpMethod: 'GET', authentication: null },
+};
+
+const MANUAL_TRIGGER = { type: 'MANUAL', settings: { outputSchema: {} } };
 
 const SCHEMA = getWorkspaceSchemaName(SEED_APPLE_WORKSPACE_ID);
 
@@ -119,7 +127,13 @@ describe('identity of a workflow run (integration)', () => {
     return { coreWorkflowId, coreWorkflowVersionId, companyName };
   };
 
-  const createCodeWorkflow = async ({ tokenName }: { tokenName: string }) => {
+  const createCodeWorkflow = async ({
+    tokenName,
+    trigger,
+  }: {
+    tokenName: string;
+    trigger: { type: string; settings: object };
+  }) => {
     const companyName = `Run identity ${randomUUID()}`;
     const { coreWorkflowId, coreWorkflowVersionId } = await createCoreWorkflow({
       name: companyName,
@@ -132,10 +146,9 @@ describe('identity of a workflow run (integration)', () => {
       coreWorkflowVersionId,
       trigger: {
         name: 'Trigger',
-        type: 'MANUAL',
-        settings: { outputSchema: {} },
         nextStepIds: [],
         position: { x: 0, y: 0 },
+        ...trigger,
       },
     });
 
@@ -173,7 +186,7 @@ describe('identity of a workflow run (integration)', () => {
     });
     await activateCoreWorkflowVersion({ coreWorkflowVersionId });
 
-    return { coreWorkflowVersionId, companyName };
+    return { coreWorkflowId, coreWorkflowVersionId, companyName };
   };
 
   const countCompanies = async (companyName: string): Promise<number> => {
@@ -185,20 +198,30 @@ describe('identity of a workflow run (integration)', () => {
     return count;
   };
 
-  const setWorkflowCreator = async ({
+  const setWorkflowRunAs = async ({
     coreWorkflowId,
-    userWorkspaceId,
+    runAs,
   }: {
     coreWorkflowId: string;
-    userWorkspaceId: string | null;
+    runAs: RunIdentity | null;
   }) => {
     await global.testDataSource.query(
-      `UPDATE core."workflow" SET "createdByUserWorkspaceId" = $2 WHERE id = $1`,
-      [coreWorkflowId, userWorkspaceId],
+      `UPDATE core."workflow" SET "runAs" = $2::jsonb WHERE id = $1`,
+      [coreWorkflowId, isDefined(runAs) ? JSON.stringify(runAs) : null],
     );
     await getAppProviderByClassName<WorkspaceCacheService>(
       'WorkspaceCacheService',
     ).invalidateAndRecompute(SEED_APPLE_WORKSPACE_ID, ['flatWorkflowMaps']);
+  };
+
+  const runThroughWebhook = async (coreWorkflowId: string) => {
+    const { body } = await request(`http://localhost:${APP_PORT}`).get(
+      `/webhooks/workflows/${SEED_APPLE_WORKSPACE_ID}/${coreWorkflowId}`,
+    );
+
+    expect(body.success).toBe(true);
+
+    return waitForWorkflowCompletion(body.workflowRunId);
   };
 
   beforeAll(async () => {
@@ -285,7 +308,7 @@ describe('identity of a workflow run (integration)', () => {
     async ({ isStartedThroughAgent, expectedStatus, expectedCompanyCount }) => {
       const { coreWorkflowVersionId, companyName } =
         await createCompanyWorkflow({
-          trigger: { type: 'MANUAL', settings: { outputSchema: {} } },
+          trigger: MANUAL_TRIGGER,
         });
       const output = await runWorkflowThroughMcp({
         coreWorkflowVersionId,
@@ -323,6 +346,7 @@ describe('identity of a workflow run (integration)', () => {
     async ({ tokenName, isStartedThroughAgent }) => {
       const { coreWorkflowVersionId, companyName } = await createCodeWorkflow({
         tokenName,
+        trigger: MANUAL_TRIGGER,
       });
       const output = await runWorkflowThroughMcp({
         coreWorkflowVersionId,
@@ -343,7 +367,7 @@ describe('identity of a workflow run (integration)', () => {
     },
   );
 
-  it('keeps acting as the creator it started with when the workflow loses its creator', async () => {
+  it('acts as the member its workflow runs as when it starts, whatever the workflow says next', async () => {
     await updateWorkspaceMemberRole({
       expectToFail: false,
       input: {
@@ -353,35 +377,47 @@ describe('identity of a workflow run (integration)', () => {
     });
 
     const { coreWorkflowId, companyName } = await createCompanyWorkflow({
-      trigger: {
-        type: 'WEBHOOK',
-        settings: {
-          outputSchema: {},
-          httpMethod: 'GET',
-          authentication: null,
-        },
-      },
+      trigger: WEBHOOK_TRIGGER,
       delayInSeconds: 5,
     });
 
-    await setWorkflowCreator({
+    await setWorkflowRunAs({
       coreWorkflowId,
-      userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JONY,
+      runAs: {
+        authority: {
+          type: 'workspaceMember',
+          workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
+        },
+        limits: [],
+      },
     });
 
-    const webhookResponse = await request(`http://localhost:${APP_PORT}`).get(
-      `/webhooks/workflows/${SEED_APPLE_WORKSPACE_ID}/${coreWorkflowId}`,
-    );
+    const run = runThroughWebhook(coreWorkflowId);
 
-    expect(webhookResponse.body.success).toBe(true);
+    await new Promise((resolve) => setTimeout(resolve, 2000));
+    await setWorkflowRunAs({
+      coreWorkflowId,
+      runAs: {
+        authority: {
+          type: 'workspaceMember',
+          workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
+        },
+        limits: [],
+      },
+    });
 
-    await setWorkflowCreator({ coreWorkflowId, userWorkspaceId: null });
+    expect((await run)?.status).toBe('FAILED');
+    expect(await countCompanies(companyName)).toBe(0);
+  });
 
-    const workflowRun = await waitForWorkflowCompletion(
-      webhookResponse.body.workflowRunId,
-    );
+  it('refuses an automatic run when the workflow does not say who it runs as', async () => {
+    const { coreWorkflowId, companyName } = await createCompanyWorkflow({
+      trigger: WEBHOOK_TRIGGER,
+    });
 
-    expect(workflowRun?.status).toBe('FAILED');
+    await setWorkflowRunAs({ coreWorkflowId, runAs: null });
+
+    expect((await runThroughWebhook(coreWorkflowId))?.status).toBe('FAILED');
     expect(await countCompanies(companyName)).toBe(0);
   });
 
@@ -403,59 +439,48 @@ describe('identity of a workflow run (integration)', () => {
     });
     const workflowRoleId = roleData.createOneRole.id;
     const { coreWorkflowId, companyName } = await createCompanyWorkflow({
-      trigger: {
-        type: 'WEBHOOK',
-        settings: {
-          outputSchema: {},
-          httpMethod: 'GET',
-          authentication: null,
+      trigger: WEBHOOK_TRIGGER,
+    });
+    const codeWorkflow = await createCodeWorkflow({
+      tokenName: DEFAULT_APP_ACCESS_TOKEN_NAME,
+      trigger: WEBHOOK_TRIGGER,
+    });
+
+    for (const workflowId of [coreWorkflowId, codeWorkflow.coreWorkflowId]) {
+      await getAppProviderByClassName<RoleTargetService>(
+        'RoleTargetService',
+      ).create({
+        workspaceId: SEED_APPLE_WORKSPACE_ID,
+        createRoleTargetInput: {
+          roleId: workflowRoleId,
+          targetId: workflowId,
+          targetMetadataForeignKey: 'workflowId',
         },
-      },
-      delayInSeconds: 5,
-    });
+      });
+      await setWorkflowRunAs({
+        coreWorkflowId: workflowId,
+        runAs: { authority: { type: 'workflow', workflowId }, limits: [] },
+      });
+    }
 
-    await getAppProviderByClassName<RoleTargetService>(
-      'RoleTargetService',
-    ).create({
-      workspaceId: SEED_APPLE_WORKSPACE_ID,
-      createRoleTargetInput: {
-        roleId: workflowRoleId,
-        targetId: coreWorkflowId,
-        targetMetadataForeignKey: 'workflowId',
-      },
-    });
-
-    const runAsWorkflow = async () => {
-      const { body } = await request(`http://localhost:${APP_PORT}`).get(
-        `/webhooks/workflows/${SEED_APPLE_WORKSPACE_ID}/${coreWorkflowId}`,
-      );
-
-      await global.testDataSource.query(
-        `UPDATE "${SCHEMA}"."workflowRun"
-         SET state = jsonb_set(state, '{identity}', $2::jsonb)
-         WHERE id = $1`,
-        [
-          body.workflowRunId,
-          JSON.stringify({
-            authority: { type: 'workflow', workflowId: coreWorkflowId },
-            limits: [],
-          }),
-        ],
-      );
-
-      return waitForWorkflowCompletion(body.workflowRunId);
-    };
-
-    expect((await runAsWorkflow())?.status).toBe('FAILED');
+    expect((await runThroughWebhook(coreWorkflowId))?.status).toBe('FAILED');
     expect(await countCompanies(companyName)).toBe(0);
+
+    // The step itself succeeds, but the API refuses its token
+    expect((await runThroughWebhook(codeWorkflow.coreWorkflowId))?.status).toBe(
+      'COMPLETED',
+    );
+    expect(await countCompanies(codeWorkflow.companyName)).toBe(0);
 
     await deleteOneRole({
       expectToFail: false,
       input: { idToDelete: workflowRoleId },
     });
 
-    expect((await runAsWorkflow())?.status).toBe('COMPLETED');
+    expect((await runThroughWebhook(coreWorkflowId))?.status).toBe('COMPLETED');
     expect(await countCompanies(companyName)).toBe(1);
+    await runThroughWebhook(codeWorkflow.coreWorkflowId);
+    expect(await countCompanies(codeWorkflow.companyName)).toBe(1);
 
     await deleteCoreWorkflows({ coreWorkflowIds: [coreWorkflowId] });
 

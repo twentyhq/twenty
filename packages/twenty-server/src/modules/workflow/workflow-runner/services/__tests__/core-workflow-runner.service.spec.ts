@@ -12,6 +12,8 @@ import { WorkflowTriggerType } from 'src/modules/workflow/workflow-trigger/types
 
 const WORKSPACE_ID = 'workspace-id';
 
+const RUN_AS = { authority: { type: 'application' }, limits: [] };
+
 const WORKFLOWS = {
   'workflow-a': {
     id: 'workflow-a',
@@ -23,7 +25,10 @@ const WORKFLOWS = {
   },
 };
 
-const buildService = (triggerType: WorkflowTriggerType) => {
+const buildService = (
+  triggerType: WorkflowTriggerType,
+  { runAs }: { runAs: typeof RUN_AS | null } = { runAs: RUN_AS },
+) => {
   const messageQueueService = { add: jest.fn() };
   const workflowRunWorkspaceService = {
     endWorkflowRun: jest.fn(),
@@ -71,6 +76,7 @@ const buildService = (triggerType: WorkflowTriggerType) => {
           }) => ({
             ...WORKFLOWS[coreWorkflowId],
             workspaceWorkflowId: null,
+            runAs,
             name: coreWorkflowId,
           }),
         ),
@@ -92,11 +98,6 @@ const buildService = (triggerType: WorkflowTriggerType) => {
       workspaceCacheService as never,
       {} as never,
     ),
-    {
-      resolveIdentityOrThrow: jest
-        .fn()
-        .mockResolvedValue({ authority: { type: 'application' }, limits: [] }),
-    } as never,
     messageQueueService as never,
   );
 
@@ -190,5 +191,27 @@ describe('CoreWorkflowRunnerService', () => {
         },
       ],
     ]);
+  });
+
+  it('refuses to run a workflow that does not say who it runs as', async () => {
+    const {
+      runBothWorkflows,
+      messageQueueService,
+      workflowRunWorkspaceService,
+    } = buildService(WorkflowTriggerType.DATABASE_EVENT, { runAs: null });
+
+    await runBothWorkflows();
+
+    expect(messageQueueService.add).not.toHaveBeenCalled();
+    expect(
+      workflowRunWorkspaceService.createCoreWorkflowRun.mock.calls.map(
+        ([{ status, error }]) => ({ status, error }),
+      ),
+    ).toEqual(
+      Array(2).fill({
+        status: WorkflowRunStatus.FAILED,
+        error: 'This workflow does not say who it runs as',
+      }),
+    );
   });
 });
