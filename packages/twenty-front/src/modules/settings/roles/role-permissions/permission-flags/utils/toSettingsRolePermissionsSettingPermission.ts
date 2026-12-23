@@ -6,7 +6,18 @@ export const toSettingsRolePermissionsSettingPermission = ({
   permissionFlag,
   getIcon,
 }: {
-  permissionFlag: GetPermissionFlagsQuery['getPermissionFlags'][number];
+  permissionFlag: Pick<
+    GetPermissionFlagsQuery['getPermissionFlags'][number],
+    | 'universalIdentifier'
+    | 'applicationId'
+    | 'permissionType'
+    | 'label'
+    | 'description'
+    | 'icon'
+    | 'isRelevantForUsers'
+    | 'isRelevantForAgents'
+    | 'isRelevantForApiKeys'
+  >;
   getIcon: ReturnType<typeof useIcons>['getIcon'];
 }): SettingsRolePermissionsSettingPermission => ({
   universalIdentifier: permissionFlag.universalIdentifier,
