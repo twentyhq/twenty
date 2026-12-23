@@ -6,7 +6,7 @@ import { In, MoreThan } from 'typeorm';
 import { MessageParticipantRole } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
-import { type MessageChannelEntity } from 'src/engine/metadata-modules/message-channel/entities/message-channel.entity';
+import { type ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 import { MessageChannelMessageAssociationWorkspaceEntity } from 'src/modules/messaging/common/standard-objects/message-channel-message-association.workspace-entity';
@@ -32,21 +32,20 @@ export class MessagingDeleteGroupEmailMessagesService {
 
   async deleteGroupEmailMessages({
     workspaceId,
-    messageChannel,
+    messageChannelId,
+    connectedAccount,
   }: {
     workspaceId: string;
-    messageChannel: Pick<MessageChannelEntity, 'id' | 'connectedAccount'>;
+    messageChannelId: string;
+    connectedAccount: Pick<ConnectedAccountEntity, 'id' | 'provider'>;
   }): Promise<number> {
-    const messageChannelId = messageChannel.id;
-
     this.logger.log(
       `WorkspaceId: ${workspaceId}, MessageChannelId: ${messageChannelId} - Deleting messages from group email addresses`,
     );
 
-    // The sender alone does not identify this mail, and its labels are not stored
     const providerGroupEmailMessageExternalIds = new Set(
       await this.messagingGetMessageListService.getGroupEmailMessageExternalIds(
-        messageChannel,
+        connectedAccount,
       ),
     );
 

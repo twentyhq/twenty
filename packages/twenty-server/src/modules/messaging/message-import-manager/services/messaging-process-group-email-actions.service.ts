@@ -5,6 +5,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { Repository } from 'typeorm';
 
 import { MessageChannelPendingGroupEmailsAction } from 'twenty-shared/types';
+import { type ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
 import { MessageFolderEntity } from 'src/engine/metadata-modules/message-folder/entities/message-folder.entity';
 import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager';
 import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
@@ -69,7 +70,8 @@ export class MessagingProcessGroupEmailActionsService {
             case MessageChannelPendingGroupEmailsAction.GROUP_EMAILS_DELETION:
               await this.handleGroupEmailsDeletion({
                 workspaceId,
-                messageChannel,
+                messageChannelId: messageChannel.id,
+                connectedAccount: messageChannel.connectedAccount,
               });
               break;
             case MessageChannelPendingGroupEmailsAction.GROUP_EMAILS_IMPORT:
@@ -105,19 +107,21 @@ export class MessagingProcessGroupEmailActionsService {
 
   private async handleGroupEmailsDeletion({
     workspaceId,
-    messageChannel,
+    messageChannelId,
+    connectedAccount,
   }: {
     workspaceId: string;
-    messageChannel: MessageChannelEntity;
+    messageChannelId: string;
+    connectedAccount: Pick<ConnectedAccountEntity, 'id' | 'provider'>;
   }): Promise<void> {
     await this.messagingDeleteGroupEmailMessagesService.deleteGroupEmailMessages(
-      { workspaceId, messageChannel },
+      { workspaceId, messageChannelId, connectedAccount },
     );
 
-    await this.resetCursors(workspaceId, messageChannel.id);
+    await this.resetCursors(workspaceId, messageChannelId);
 
     this.logger.debug(
-      `WorkspaceId: ${workspaceId}, MessageChannelId: ${messageChannel.id} - Completed GROUP_EMAILS_DELETION action`,
+      `WorkspaceId: ${workspaceId}, MessageChannelId: ${messageChannelId} - Completed GROUP_EMAILS_DELETION action`,
     );
   }
 
