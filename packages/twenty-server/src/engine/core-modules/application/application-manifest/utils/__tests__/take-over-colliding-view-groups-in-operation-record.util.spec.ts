@@ -1,6 +1,7 @@
 import { takeOverCollidingViewGroupsInOperationRecord } from 'src/engine/core-modules/application/application-manifest/utils/take-over-colliding-view-groups-in-operation-record.util';
 import { type FlatViewGroup } from 'src/engine/metadata-modules/flat-view-group/types/flat-view-group.type';
 import { type UniversalFlatViewGroup } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-view-group.type';
+import { isDefined } from 'twenty-shared/utils';
 
 const APPLICATION_UNIVERSAL_IDENTIFIER = '20202020-aaaa-4aaa-8aaa-000000000001';
 const WORKSPACE_CUSTOM_APPLICATION_UNIVERSAL_IDENTIFIER =
@@ -101,7 +102,7 @@ const takeOver = ({
         [VIEW_UNIVERSAL_IDENTIFIER]: {
           mainGroupByFieldMetadataId: STAGE_FIELD_ID,
           applicationUniversalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,
-          overrides: workspaceGroupByFieldId
+          overrides: isDefined(workspaceGroupByFieldId)
             ? {
                 [WORKSPACE_CUSTOM_APPLICATION_UNIVERSAL_IDENTIFIER]: {
                   mainGroupByFieldMetadataId: workspaceGroupByFieldId,
