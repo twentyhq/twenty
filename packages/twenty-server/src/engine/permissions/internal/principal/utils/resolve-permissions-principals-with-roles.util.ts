@@ -366,7 +366,6 @@ export const resolvePermissionsPrincipalsWithRoles = ({
       ? applicationPrincipal.roleId
       : undefined;
 
-  // An application acting with one of the main roles stands for that role alone
   const actingMainPrincipal: PermissionsMainPrincipalWithRole =
     isDefined(applicationRoleId) && roleIds.includes(applicationRoleId)
       ? {
