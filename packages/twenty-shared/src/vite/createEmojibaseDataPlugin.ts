@@ -5,8 +5,7 @@ import { type Plugin } from 'vite';
 
 const EMOJIBASE_DATA_FILE_NAMES = ['data.json', 'messages.json'];
 
-// The emoji picker fetches Emojibase data at runtime; serving it ourselves
-// keeps it working where its default CDN is unreachable
+// Self-hosted so the emoji picker works where the Emojibase CDN is unreachable
 export const createEmojibaseDataPlugin = (): Plugin => {
   // The CJS build has no import.meta.url
   const requireFromThisModule = createRequire(
