@@ -33,13 +33,28 @@ export const RecordFilterChipValueInput = ({
   const { formatNumber, numberFormat } = useNumberFormat();
   const { takeKeyboardFocus, releaseKeyboardFocus, handleKeyDown } =
     useRecordFilterChipInputFocus(id);
-  const [numberDraft, setNumberDraft] = useState<string | null>(null);
+  const [numberDraft, setNumberDraft] = useState<{
+    text: string;
+    value: string;
+  } | null>(null);
+  const [previousValue, setPreviousValue] = useState(value);
 
   const separators = getSeparatorsForNumberFormat(numberFormat);
   const isNumber = type === 'number';
   const formattedNumber = isNumber
     ? getFormattedRecordFilterNumberValue({ value, formatNumber })
     : undefined;
+
+  const startNumberDraft = () =>
+    setNumberDraft({ text: value.replace('.', separators.radix), value });
+
+  if (value !== previousValue) {
+    setPreviousValue(value);
+
+    if (isDefined(numberDraft) && numberDraft.value !== value) {
+      startNumberDraft();
+    }
+  }
 
   const handleValueChange = (text: string) => {
     if (!isNumber) {
@@ -53,18 +68,17 @@ export const RecordFilterChipValueInput = ({
       return;
     }
 
-    setNumberDraft(text);
-    onValueChange(/\d/.test(parsedText) ? parsedText.replace(/\.$/, '') : '');
+    const newValue = /\d/.test(parsedText) ? parsedText.replace(/\.$/, '') : '';
+
+    setNumberDraft({ text, value: newValue });
+    onValueChange(newValue);
   };
 
   const handleFocus = () => {
-    const startEditing = () =>
-      setNumberDraft(value.replace('.', separators.radix));
-
     if (isDefined(formattedNumber)) {
-      flushSync(startEditing);
+      flushSync(startNumberDraft);
     } else if (isNumber) {
-      startEditing();
+      startNumberDraft();
     }
 
     takeKeyboardFocus();
@@ -83,7 +97,7 @@ export const RecordFilterChipValueInput = ({
       placeholder={t`Value`}
       type={isNumber ? 'text' : type}
       inputMode={isNumber ? 'decimal' : undefined}
-      value={numberDraft ?? formattedNumber ?? value}
+      value={numberDraft?.text ?? formattedNumber ?? value}
       autoFocus={autoFocus}
       onValueChange={handleValueChange}
       onKeyDown={handleKeyDown}
