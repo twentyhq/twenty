@@ -18,10 +18,10 @@ const resolve = ({
   resolveApplicationGrantRoleId({
     flatApplication: { id: applicationId, requestedRoleId, sourceType },
     workspaceCustomApplicationId: WORKSPACE_CUSTOM_APPLICATION_ID,
-    flatRoleTargetByApplicationIdMaps:
-      grantRoleId === undefined
-        ? {}
-        : { [applicationId]: { roleId: grantRoleId } },
+    roleIdsByTarget: {
+      targetApplicationId:
+        grantRoleId === undefined ? {} : { [applicationId]: [grantRoleId] },
+    },
   });
 
 describe('resolveApplicationGrantRoleId', () => {

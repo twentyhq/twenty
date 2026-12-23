@@ -64,7 +64,7 @@ export class AccessGroupSyncService {
         'rolesPermissions',
         'flatObjectMetadataMaps',
         'flatFieldMetadataMaps',
-        'userWorkspaceRoleMap',
+        'roleIdsByTarget',
         'flatWorkspaceMemberMaps',
         'rlsWorkspaceMemberRelationValueMaps',
       ],

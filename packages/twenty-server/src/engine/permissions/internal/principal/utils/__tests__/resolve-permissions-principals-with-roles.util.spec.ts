@@ -1,3 +1,4 @@
+import { createEmptyRoleIdsByTarget } from 'src/engine/metadata-modules/role-target/utils/create-empty-role-ids-by-target.util';
 import { ApplicationRegistrationSourceType } from 'src/engine/core-modules/application/application-registration/enums/application-registration-source-type.enum';
 import { NO_ROLE_RECORDS_PERMISSIONS } from 'src/engine/permissions/internal/constants/no-role-records-permissions.constant';
 import { getPermissionsPrincipalsShareKeys } from 'src/engine/permissions/internal/principal/utils/get-permissions-principals-share-keys.util';
@@ -10,11 +11,13 @@ import { type RuntimeLimitingRole } from 'src/engine/permissions/principal/types
 import { getPermissionsPrincipalsLimitingRoleIds } from 'src/engine/permissions/principal/utils/get-permissions-principals-limiting-role-ids.util';
 
 const roleMaps: PermissionsPrincipalsRoleMaps = {
-  userWorkspaceRoleMap: {},
-  apiKeyRoleMap: { 'api-key-id': 'main-role' },
-  flatRoleTargetByAgentIdMaps: {
-    'step-agent': { roleId: 'step-agent-role' },
-    'outer-agent': { roleId: 'outer-agent-role' },
+  roleIdsByTarget: {
+    ...createEmptyRoleIdsByTarget(),
+    apiKeyId: { 'api-key-id': ['main-role'] },
+    agentId: {
+      'step-agent': ['step-agent-role'],
+      'outer-agent': ['outer-agent-role'],
+    },
   },
   flatApplicationMaps: {
     byId: {
@@ -32,7 +35,6 @@ const roleMaps: PermissionsPrincipalsRoleMaps = {
       },
     },
   },
-  flatRoleTargetByApplicationIdMaps: {},
   workspaceCustomApplicationId: 'custom-application-id',
 };
 

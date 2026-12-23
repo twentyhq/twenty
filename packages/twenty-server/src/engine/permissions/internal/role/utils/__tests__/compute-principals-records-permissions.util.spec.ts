@@ -9,6 +9,7 @@ import {
   isDefined,
 } from 'twenty-shared/utils';
 
+import { createEmptyRoleIdsByTarget } from 'src/engine/metadata-modules/role-target/utils/create-empty-role-ids-by-target.util';
 import { ApplicationRegistrationSourceType } from 'src/engine/core-modules/application/application-registration/enums/application-registration-source-type.enum';
 import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
@@ -46,10 +47,7 @@ const buildRoleMaps = (
     byId: {},
   },
 ): PermissionsPrincipalsRoleMaps => ({
-  userWorkspaceRoleMap: {},
-  apiKeyRoleMap: {},
-  flatRoleTargetByAgentIdMaps: {},
-  flatRoleTargetByApplicationIdMaps: {},
+  roleIdsByTarget: createEmptyRoleIdsByTarget(),
   workspaceCustomApplicationId: 'workspace-custom-application-id',
   flatApplicationMaps,
 });
@@ -391,8 +389,9 @@ describe('computePrincipalsRecordsPermissions', () => {
         }),
         roleMaps: {
           ...buildRoleMaps(),
-          flatRoleTargetByAgentIdMaps: {
-            'agent-id': { roleId: 'agent-role-id' },
+          roleIdsByTarget: {
+            ...createEmptyRoleIdsByTarget(),
+            agentId: { 'agent-id': ['agent-role-id'] },
           },
         },
       }),
@@ -402,7 +401,10 @@ describe('computePrincipalsRecordsPermissions', () => {
   it('should deny when the limiting agent has lost its role', () => {
     const roleMaps = {
       ...buildRoleMaps(),
-      apiKeyRoleMap: { 'api-key-id': 'default-role-id' },
+      roleIdsByTarget: {
+        ...createEmptyRoleIdsByTarget(),
+        apiKeyId: { 'api-key-id': ['default-role-id'] },
+      },
     };
     expect(
       computeForAuthContext({
@@ -433,9 +435,10 @@ describe('computePrincipalsRecordsPermissions', () => {
           },
         },
       }),
-      flatRoleTargetByAgentIdMaps: { 'agent-id': { roleId: 'agent-role-id' } },
-      flatRoleTargetByApplicationIdMaps: {
-        'application-id': { roleId: 'default-role-id' },
+      roleIdsByTarget: {
+        ...createEmptyRoleIdsByTarget(),
+        agentId: { 'agent-id': ['agent-role-id'] },
+        targetApplicationId: { 'application-id': ['default-role-id'] },
       },
     };
 
@@ -493,17 +496,20 @@ describe('computePrincipalsRecordsPermissions', () => {
               },
             },
           }),
-          flatRoleTargetByApplicationIdMaps:
-            hasGrantRole && isDefined(applicationRoleId)
-              ? { 'application-id': { roleId: applicationRoleId } }
-              : {},
           flatWorkspaceMemberMaps: {
             byId: { 'workspace-member-id': { userId: 'user-id' } },
             userWorkspaceIdByUserId: { 'user-id': 'user-workspace-id' },
           },
-          userWorkspaceRoleMap: isDefined(memberRoleId)
-            ? { 'user-workspace-id': [memberRoleId] }
-            : {},
+          roleIdsByTarget: {
+            ...createEmptyRoleIdsByTarget(),
+            userWorkspaceId: isDefined(memberRoleId)
+              ? { 'user-workspace-id': [memberRoleId] }
+              : {},
+            targetApplicationId:
+              hasGrantRole && isDefined(applicationRoleId)
+                ? { 'application-id': [applicationRoleId] }
+                : {},
+          },
         },
       });
 
@@ -770,17 +776,18 @@ describe('computePrincipalsRecordsPermissions disabled actions', () => {
         authContext,
         roleMaps: {
           ...buildRoleMaps(flatApplicationMaps),
-          flatRoleTargetByApplicationIdMaps: {
-            'owning-application-id': {
-              roleId: 'owning-application-grant-role-id',
-            },
-          },
           flatWorkspaceMemberMaps: {
             byId: { 'member-id': { userId: 'user-id' } },
             userWorkspaceIdByUserId: { 'user-id': 'user-workspace-id' },
           },
-          userWorkspaceRoleMap: {
-            'user-workspace-id': ['owning-application-role-id'],
+          roleIdsByTarget: {
+            ...createEmptyRoleIdsByTarget(),
+            userWorkspaceId: {
+              'user-workspace-id': ['owning-application-role-id'],
+            },
+            targetApplicationId: {
+              'owning-application-id': ['owning-application-grant-role-id'],
+            },
           },
         },
       });
@@ -975,7 +982,10 @@ describe('computePrincipalsRecordsPermissions with a scope', () => {
       }),
       roleMaps: {
         ...buildRoleMaps(flatApplicationMaps),
-        apiKeyRoleMap: { 'api-key-id': 'user-role-id' },
+        roleIdsByTarget: {
+          ...createEmptyRoleIdsByTarget(),
+          apiKeyId: { 'api-key-id': ['user-role-id'] },
+        },
       },
     });
 

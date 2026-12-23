@@ -70,8 +70,7 @@ import { type WorkspaceCacheOrDerivedCacheKeyName } from 'src/engine/workspace-c
 const RECORD_EXPORT_PERMISSION_CACHE_KEYS: WorkspaceCacheOrDerivedCacheKeyName[] =
   [
     'rolesPermissions',
-    'userWorkspaceRoleMap',
-    'apiKeyRoleMap',
+    'roleIdsByTarget',
     'flatRoleMaps',
     'flatRowLevelPermissionPredicateMaps',
     'flatRowLevelPermissionPredicateGroupMaps',
