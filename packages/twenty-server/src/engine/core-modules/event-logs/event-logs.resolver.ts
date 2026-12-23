@@ -60,7 +60,7 @@ export class EventLogsResolver {
     callingApplication: FlatApplication | undefined,
   ): Promise<EventLogQueryResult> {
     return this.eventLogsService.queryEventLogs(workspace, input, {
-      reachableApplications: getCallingApplicationScope({
+      callingApplicationScope: getCallingApplicationScope({
         callingApplication,
         operation: 'read',
         workspaceCustomApplicationId: workspace.workspaceCustomApplicationId,

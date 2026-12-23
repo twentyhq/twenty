@@ -119,7 +119,7 @@ describe('LogicFunctionPermissionService', () => {
     ).resolves.toBeUndefined();
   });
 
-  it("checks the caller's whole context against the function's application", async () => {
+  it("checks the required flags against the caller's whole context", async () => {
     const { service, findPermissionFlagUniversalIdentifiersNotGranted } =
       await buildService([]);
     const authContext = {
@@ -137,7 +137,6 @@ describe('LogicFunctionPermissionService', () => {
       findPermissionFlagUniversalIdentifiersNotGranted,
     ).toHaveBeenCalledWith({
       authContext,
-      applicationId: EXA_APPLICATION_ID,
       permissionFlagUniversalIdentifiers: [EXA_FLAG_UNIVERSAL_IDENTIFIER],
     });
   });

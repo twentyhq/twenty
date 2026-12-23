@@ -32,6 +32,12 @@ import { AuthGraphqlApiExceptionFilter } from 'src/engine/core-modules/auth/filt
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 import { type AccessPolicy } from 'src/engine/guards/types/access-policy.type';
 import { NoPermissionGuard } from 'src/engine/guards/no-permission.guard';
+import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
+import { isApplicationReachable } from 'src/engine/permissions/application-access/utils/is-application-reachable.util';
+import { AuthContext } from 'src/engine/decorators/auth/auth-context.decorator';
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
+import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
+import { AuthApplication } from 'src/engine/decorators/auth/auth-application.decorator';
 
 const COMMAND_MENU_ITEM_READ_ACCESS_POLICY: AccessPolicy = {
   authPrincipals: {
@@ -74,6 +80,7 @@ export class CommandMenuItemResolver {
     private readonly commandMenuItemService: CommandMenuItemService,
     private readonly frontComponentService: FrontComponentService,
     private readonly coreWorkflowAccessService: CoreWorkflowAccessService,
+    private readonly applicationAccessService: ApplicationAccessService,
   ) {}
 
   @ResolveField(() => String)
@@ -150,9 +157,23 @@ export class CommandMenuItemResolver {
   @AllowSuspendedWorkspace()
   async commandMenuItems(
     @AuthWorkspace() workspace: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
+    @AuthApplication({ allowUndefined: true })
+    callingApplication: FlatApplication | undefined,
   ): Promise<CommandMenuItemDTO[]> {
+    const [commandMenuItems, reachableApplications] = await Promise.all([
+      this.commandMenuItemService.findAll(workspace.id),
+      this.applicationAccessService.resolveReachableApplications({
+        authContext,
+        callingApplication,
+        operation: 'read',
+      }),
+    ]);
+
     return await this.withoutInaccessibleWorkflowItems({
-      commandMenuItems: await this.commandMenuItemService.findAll(workspace.id),
+      commandMenuItems: commandMenuItems.filter(({ applicationId }) =>
+        isApplicationReachable({ reachableApplications, applicationId }),
+      ),
       workspaceId: workspace.id,
     });
   }

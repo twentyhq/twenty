@@ -49,8 +49,8 @@ export class EventLogsService {
     workspace: Pick<WorkspaceEntity, 'id' | 'eventLogRetentionDays'>,
     input: EventLogQueryInput,
     {
-      reachableApplications,
-    }: { reachableApplications: CallingApplicationScope },
+      callingApplicationScope,
+    }: { callingApplicationScope: CallingApplicationScope },
   ): Promise<EventLogQueryResult> {
     const workspaceId = workspace.id;
 
@@ -77,10 +77,10 @@ export class EventLogsService {
 
     if (
       input.table === EventLogTable.APPLICATION_LOG &&
-      reachableApplications.type === 'own'
+      callingApplicationScope.type === 'own'
     ) {
       whereClauses.push('"applicationId" = {reachableApplicationId:String}');
-      params.reachableApplicationId = reachableApplications.applicationId;
+      params.reachableApplicationId = callingApplicationScope.applicationId;
     }
 
     await this.applyFilters(

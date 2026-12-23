@@ -32,7 +32,6 @@ import { findMcpServerSignInFlatConnectionProvider } from 'src/engine/metadata-m
 import { validateMcpServerSignInInputOrThrow } from 'src/engine/metadata-modules/mcp-server/utils/validate-mcp-server-sign-in-input-or-throw.util';
 import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
 import { isApplicationReachable } from 'src/engine/permissions/application-access/utils/is-application-reachable.util';
-import { resolveToolCallerReachableApplications } from 'src/engine/core-modules/tool-provider/utils/resolve-tool-caller-reachable-applications.util';
 import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
 
 @Injectable()
@@ -321,11 +320,12 @@ export class McpServerService {
     if (
       !isDefined(flatMcpServer) ||
       !isApplicationReachable({
-        reachableApplications: await resolveToolCallerReachableApplications({
-          applicationAccessService: this.applicationAccessService,
-          context: caller,
-          operation: 'manage',
-        }),
+        reachableApplications:
+          await this.applicationAccessService.resolveReachableApplications({
+            authContext: caller.authContext,
+            callingApplication: caller.application,
+            operation: 'manage',
+          }),
         applicationId: flatMcpServer.applicationId,
       })
     ) {

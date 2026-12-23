@@ -241,7 +241,7 @@ export class ApplicationService {
   private async getApplicationsVisibleToCaller(
     authContext: WorkspaceAuthContext,
   ): Promise<CallingApplicationScope> {
-    const reachableApplications = getCallingApplicationScope({
+    const callingApplicationScope = getCallingApplicationScope({
       callingApplication: getCallingApplicationFromAuthContext(authContext),
       operation: 'read',
       workspaceCustomApplicationId:
@@ -249,7 +249,7 @@ export class ApplicationService {
     });
 
     if (
-      reachableApplications.type === 'all' ||
+      callingApplicationScope.type === 'all' ||
       (await this.settingPermissionsService.hasPermissionFlag({
         authContext,
         permissionFlag: PermissionFlagType.APPLICATIONS,
@@ -258,7 +258,7 @@ export class ApplicationService {
       return { type: 'all' };
     }
 
-    return reachableApplications;
+    return callingApplicationScope;
   }
 
   async findReadableInstalledFlatApplication({

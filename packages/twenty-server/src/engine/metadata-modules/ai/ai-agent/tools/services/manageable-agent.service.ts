@@ -10,7 +10,6 @@ import {
 import { type FlatAgentWithRoleId } from 'src/engine/metadata-modules/flat-agent/types/flat-agent.type';
 import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
 import { isApplicationReachable } from 'src/engine/permissions/application-access/utils/is-application-reachable.util';
-import { resolveToolCallerReachableApplications } from 'src/engine/core-modules/tool-provider/utils/resolve-tool-caller-reachable-applications.util';
 
 @Injectable()
 export class ManageableAgentService {
@@ -34,11 +33,12 @@ export class ManageableAgentService {
 
     if (
       !isApplicationReachable({
-        reachableApplications: await resolveToolCallerReachableApplications({
-          applicationAccessService: this.applicationAccessService,
-          context,
-          operation: 'manage',
-        }),
+        reachableApplications:
+          await this.applicationAccessService.resolveReachableApplications({
+            authContext: context.authContext,
+            callingApplication: context.application,
+            operation: 'manage',
+          }),
         applicationId: agent.applicationId,
       })
     ) {

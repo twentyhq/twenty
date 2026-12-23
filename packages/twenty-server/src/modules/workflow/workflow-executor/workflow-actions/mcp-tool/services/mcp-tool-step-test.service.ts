@@ -77,7 +77,6 @@ export class McpToolStepTestService {
       });
     }
 
-    // the step runs within the workflow's application, for a member whose role must allow the server's
     await this.applicationAccessService.assertApplicationsAreReachableOrThrow({
       authContext,
       callingApplication: workflowApplication,

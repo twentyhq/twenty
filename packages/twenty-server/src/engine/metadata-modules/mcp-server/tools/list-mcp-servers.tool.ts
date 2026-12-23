@@ -10,7 +10,6 @@ import { McpServerService } from 'src/engine/metadata-modules/mcp-server/mcp-ser
 import { toMcpServerToolResult } from 'src/engine/metadata-modules/mcp-server/tools/utils/to-mcp-server-tool-result.util';
 import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
 import { isApplicationReachable } from 'src/engine/permissions/application-access/utils/is-application-reachable.util';
-import { resolveToolCallerReachableApplications } from 'src/engine/core-modules/tool-provider/utils/resolve-tool-caller-reachable-applications.util';
 
 const listMcpServersInputSchema = z.strictObject({});
 
@@ -40,9 +39,9 @@ export class ListMcpServersTool extends BaseTool<
   }: ToolExecuteArgs<typeof listMcpServersInputSchema>): Promise<ToolOutput> {
     const [workspaceMcpServers, reachableApplications] = await Promise.all([
       this.mcpServerService.findAll(context.workspaceId),
-      resolveToolCallerReachableApplications({
-        applicationAccessService: this.applicationAccessService,
-        context,
+      this.applicationAccessService.resolveReachableApplications({
+        authContext: context.authContext,
+        callingApplication: context.application,
         operation: 'read',
       }),
     ]);

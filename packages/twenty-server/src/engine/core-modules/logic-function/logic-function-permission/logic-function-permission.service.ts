@@ -26,7 +26,6 @@ type LogicFunctionCaller = {
   callingApplication: ApplicationCallerOperation['callingApplication'];
 };
 
-// A caller needs to reach the function's application and hold the flags it requires
 @Injectable()
 export class LogicFunctionPermissionService {
   constructor(
@@ -130,7 +129,6 @@ export class LogicFunctionPermissionService {
     return this.settingPermissionsService.findPermissionFlagUniversalIdentifiersNotGranted(
       {
         authContext,
-        applicationId: flatLogicFunction.applicationId,
         permissionFlagUniversalIdentifiers:
           flatLogicFunction.requiredPermissionFlagUniversalIdentifiers,
       },

@@ -37,6 +37,10 @@ import { resolveEffectiveEntityProperty } from 'src/engine/metadata-modules/over
 import { WorkspaceMigrationGraphqlApiExceptionInterceptor } from 'src/engine/workspace-manager/workspace-migration/interceptors/workspace-migration-graphql-api-exception.interceptor';
 import { ApplicationTranslationCatalogService } from 'src/engine/metadata-modules/application-translation-catalog/services/application-translation-catalog.service';
 import { NoPermissionGuard } from 'src/engine/guards/no-permission.guard';
+import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
+import { isApplicationReachable } from 'src/engine/permissions/application-access/utils/is-application-reachable.util';
+import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
+import { AuthApplication } from 'src/engine/decorators/auth/auth-application.decorator';
 
 @UseInterceptors(
   WorkspaceMigrationGraphqlApiExceptionInterceptor,
@@ -48,6 +52,7 @@ export class NavigationMenuItemResolver {
   constructor(
     private readonly navigationMenuItemService: NavigationMenuItemService,
     private readonly applicationTranslationCatalogService: ApplicationTranslationCatalogService,
+    private readonly applicationAccessService: ApplicationAccessService,
   ) {}
 
   @ResolveField(() => String, { nullable: true })
@@ -86,11 +91,25 @@ export class NavigationMenuItemResolver {
     @AuthWorkspace() workspace: WorkspaceEntity,
     @AuthUserWorkspaceId({ allowUndefined: true })
     userWorkspaceId: string | undefined,
+    @AuthContext() authContext: WorkspaceAuthContext,
+    @AuthApplication({ allowUndefined: true })
+    callingApplication: FlatApplication | undefined,
   ): Promise<NavigationMenuItemDTO[]> {
-    return await this.navigationMenuItemService.findAll({
-      workspaceId: workspace.id,
-      userWorkspaceId,
-    });
+    const [navigationMenuItems, reachableApplications] = await Promise.all([
+      this.navigationMenuItemService.findAll({
+        workspaceId: workspace.id,
+        userWorkspaceId,
+      }),
+      this.applicationAccessService.resolveReachableApplications({
+        authContext,
+        callingApplication,
+        operation: 'read',
+      }),
+    ]);
+
+    return navigationMenuItems.filter(({ applicationId }) =>
+      isApplicationReachable({ reachableApplications, applicationId }),
+    );
   }
 
   @Query(() => NavigationMenuItemDTO, { nullable: true })

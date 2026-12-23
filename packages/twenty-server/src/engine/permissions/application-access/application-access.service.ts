@@ -36,7 +36,6 @@ type ApplicationCaller = {
   operation: ApplicationCallerOperation['operation'];
 };
 
-// The applications a caller can use: its application token's scope, narrowed to the applications its roles authorize
 @Injectable()
 export class ApplicationAccessService {
   constructor(
@@ -49,7 +48,14 @@ export class ApplicationAccessService {
     authContext,
     callingApplication,
     operation,
-  }: ApplicationCaller): Promise<ReachableApplications> {
+  }: Omit<ApplicationCaller, 'authContext'> & {
+    authContext: WorkspaceAuthContext | undefined;
+  }): Promise<ReachableApplications> {
+    // without a caller there is no role to authorize an application
+    if (!isDefined(authContext)) {
+      return { type: 'some', applicationIds: new Set() };
+    }
+
     const workspaceId = authContext.workspace.id;
     const callingApplicationScope = getCallingApplicationScope({
       callingApplication,
@@ -90,21 +96,26 @@ export class ApplicationAccessService {
   }: ApplicationCaller & { applicationIds: string[] }): Promise<void> {
     const reachableApplications =
       await this.resolveReachableApplications(caller);
+    const { flatApplicationMaps } =
+      await this.workspaceCacheService.getOrRecompute(
+        caller.authContext.workspace.id,
+        ['flatApplicationMaps'],
+      );
     const unreachableApplicationId = applicationIds.find(
       (applicationId) =>
-        !isApplicationReachable({ reachableApplications, applicationId }),
+        !isDefined(
+          findActiveFlatApplicationById(flatApplicationMaps, applicationId),
+        ) || !isApplicationReachable({ reachableApplications, applicationId }),
     );
 
     if (!isDefined(unreachableApplicationId)) {
       return;
     }
 
-    const { flatApplicationMaps } =
-      await this.workspaceCacheService.getOrRecompute(
-        caller.authContext.workspace.id,
-        ['flatApplicationMaps'],
-      );
-    const application = flatApplicationMaps.byId[unreachableApplicationId];
+    const application = findActiveFlatApplicationById(
+      flatApplicationMaps,
+      unreachableApplicationId,
+    );
 
     if (!isDefined(application)) {
       throw new ApplicationException(
@@ -142,33 +153,6 @@ export class ApplicationAccessService {
       {
         userFriendlyMessage: msg`Your role does not give access to the ${application.name} app.`,
       },
-    );
-  }
-
-  // Lists the server does not filter, such as command menu items, are hidden by the workspace's screens
-  async findUnauthorizedApplicationIdsForUserWorkspace({
-    workspaceId,
-    userWorkspaceId,
-  }: {
-    workspaceId: string;
-    userWorkspaceId: string;
-  }): Promise<string[]> {
-    const { flatApplicationMaps } =
-      await this.workspaceCacheService.getOrRecompute(workspaceId, [
-        'flatApplicationMaps',
-      ]);
-    const activeApplicationIds = findActiveApplicationIds(flatApplicationMaps);
-    const authorizedApplicationIds = await this.findAuthorizedApplicationIds({
-      workspaceId,
-      callerRoleAccesses:
-        await this.principalPermissionsReadService.resolveUserWorkspaceCallerRoleAccesses(
-          { workspaceId, userWorkspaceId },
-        ),
-      applicationIds: activeApplicationIds,
-    });
-
-    return activeApplicationIds.filter(
-      (applicationId) => !authorizedApplicationIds.has(applicationId),
     );
   }
 
@@ -216,7 +200,6 @@ export class ApplicationAccessService {
               applicationUniversalIdentifier: application.universalIdentifier,
               applicationKind,
             }),
-          applicationId,
         });
       }),
     );

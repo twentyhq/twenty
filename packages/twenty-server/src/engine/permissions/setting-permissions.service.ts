@@ -126,12 +126,9 @@ export class SettingPermissionsService {
   // flags declared by applications as well as Twenty's; a flag the workspace lacks is never granted
   public async findPermissionFlagUniversalIdentifiersNotGranted({
     authContext,
-    applicationId,
     permissionFlagUniversalIdentifiers,
   }: {
     authContext: WorkspaceAuthContext;
-    // the application whose resource requires the flags
-    applicationId: string;
     permissionFlagUniversalIdentifiers: string[];
   }): Promise<string[]> {
     if (permissionFlagUniversalIdentifiers.length === 0) {
@@ -160,7 +157,6 @@ export class SettingPermissionsService {
           callerRoleAccesses,
           isGrantedByRoleAccess: (roleAccess) =>
             isPermissionFlagGrantedByRoleAccess({ roleAccess, permissionFlag }),
-          applicationId,
         })
       );
     });

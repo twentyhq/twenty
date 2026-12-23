@@ -221,11 +221,7 @@ export class McpAppService {
       caller.workspaceId,
     );
 
-    if (
-      !isDefined(frontComponent) ||
-      frontComponent.isHeadless ||
-      !isDefined(caller.authContext)
-    ) {
+    if (!isDefined(frontComponent) || frontComponent.isHeadless) {
       return null;
     }
 

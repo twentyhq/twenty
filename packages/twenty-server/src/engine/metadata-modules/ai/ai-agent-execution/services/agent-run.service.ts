@@ -59,6 +59,8 @@ import {
 } from 'src/engine/metadata-modules/ai/ai.exception';
 import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/inject-workspace-scoped-repository.decorator';
 import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
+import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
+import { isApplicationReachable } from 'src/engine/permissions/application-access/utils/is-application-reachable.util';
 
 type CallingApplication = NonNullable<
   ApplicationCallerOperation['callingApplication']
@@ -109,6 +111,7 @@ export class AgentRunService implements AgentRunCallerHandler, OnModuleInit {
     private readonly callerHandlerRegistry: AgentRunCallerHandlerRegistryService,
     private readonly agentRunCallerContextService: AgentRunCallerContextService,
     private readonly applicationLookupService: ApplicationLookupService,
+    private readonly applicationAccessService: ApplicationAccessService,
     @InjectWorkspaceScopedRepository(AgentEntity)
     private readonly agentRepository: WorkspaceScopedRepository<AgentEntity>,
   ) {}
@@ -163,11 +166,17 @@ export class AgentRunService implements AgentRunCallerHandler, OnModuleInit {
       label: 'response format',
     });
 
+    const reachableApplications =
+      await this.applicationAccessService.resolveReachableApplications({
+        authContext,
+        callingApplication: callerApplication,
+        operation: 'trigger',
+      });
     const agent = await this.findCallerAgentOrThrow({
-      workspace,
-      callerApplication,
+      workspaceId: workspace.id,
       agentUniversalIdentifier: input.agentUniversalIdentifier,
-      operation: 'trigger',
+      canUseApplication: (applicationId) =>
+        isApplicationReachable({ reachableApplications, applicationId }),
     });
 
     if (!agent.isActive) {
@@ -311,11 +320,17 @@ export class AgentRunService implements AgentRunCallerHandler, OnModuleInit {
     agentUniversalIdentifier: string;
     threadKey: string;
   }): Promise<string> {
+    // only an application token reaches this, and its own agents are what it reads
     const agent = await this.findCallerAgentOrThrow({
-      workspace,
-      callerApplication,
+      workspaceId: workspace.id,
       agentUniversalIdentifier,
-      operation: 'read',
+      canUseApplication: (applicationId) =>
+        isApplicationInCallingApplicationScope({
+          callingApplication: callerApplication,
+          applicationId,
+          operation: 'read',
+          workspaceCustomApplicationId: workspace.workspaceCustomApplicationId,
+        }),
     });
 
     return this.buildCallerThreadIdOrThrow({
@@ -326,17 +341,15 @@ export class AgentRunService implements AgentRunCallerHandler, OnModuleInit {
   }
 
   private async findCallerAgentOrThrow({
-    workspace,
-    callerApplication,
+    workspaceId,
     agentUniversalIdentifier,
-    operation,
+    canUseApplication,
   }: {
-    workspace: Pick<FlatWorkspace, 'id' | 'workspaceCustomApplicationId'>;
-    callerApplication: CallingApplication | undefined;
+    workspaceId: string;
     agentUniversalIdentifier: string;
-    operation: 'read' | 'trigger';
+    canUseApplication: (applicationId: string) => boolean;
   }) {
-    const agentRow = await this.agentRepository.findOne(workspace.id, {
+    const agentRow = await this.agentRepository.findOne(workspaceId, {
       where: { universalIdentifier: agentUniversalIdentifier },
     });
 
@@ -349,16 +362,9 @@ export class AgentRunService implements AgentRunCallerHandler, OnModuleInit {
 
     const agent = resolveEffectiveAgent(agentRow);
 
-    if (
-      !isApplicationInCallingApplicationScope({
-        callingApplication: callerApplication,
-        applicationId: agent.applicationId,
-        operation,
-        workspaceCustomApplicationId: workspace.workspaceCustomApplicationId,
-      })
-    ) {
+    if (!canUseApplication(agent.applicationId)) {
       throw new AiException(
-        `Agent ${agentUniversalIdentifier} belongs to another application`,
+        `Agent ${agentUniversalIdentifier} belongs to an application the caller cannot use`,
         AiExceptionCode.RUN_AGENT_NOT_ALLOWED,
       );
     }

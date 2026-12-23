@@ -4,7 +4,6 @@ import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/to
 import { type SkillService } from 'src/engine/metadata-modules/skill/skill.service';
 import { type ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
 import { isApplicationReachable } from 'src/engine/permissions/application-access/utils/is-application-reachable.util';
-import { resolveToolCallerReachableApplications } from 'src/engine/core-modules/tool-provider/utils/resolve-tool-caller-reachable-applications.util';
 
 export const LIST_SKILLS_TOOL_NAME = 'list_skills';
 
@@ -50,11 +49,12 @@ export const createListSkillsTool = ({
         ? await skillService.findAll(context.workspaceId)
         : await skillService.findAllFlatSkills(context.workspaceId);
 
-    const reachableApplications = await resolveToolCallerReachableApplications({
-      applicationAccessService,
-      context,
-      operation: 'read',
-    });
+    const reachableApplications =
+      await applicationAccessService.resolveReachableApplications({
+        authContext: context.authContext,
+        callingApplication: context.application,
+        operation: 'read',
+      });
     const skills = workspaceSkills.filter(({ applicationId }) =>
       isApplicationReachable({ reachableApplications, applicationId }),
     );

@@ -15,6 +15,7 @@ import { PermissionsExceptionCode } from 'src/engine/permissions/permissions.exc
 import { PrincipalPermissionsReadService } from 'src/engine/permissions/principal-permissions-read.service';
 import { MISSING_ROLE_ACCESS } from 'src/engine/permissions/role/constants/missing-role-access.constant';
 import { type CallerRoleAccesses } from 'src/engine/permissions/role/types/caller-role-accesses.type';
+import { withOwnApplicationFullAccess } from 'src/engine/permissions/role/utils/with-own-application-full-access.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 const WORKSPACE_ID = 'workspace-id';
@@ -115,8 +116,6 @@ const buildService = async (callerRoleAccesses: CallerRoleAccesses) => {
         provide: PrincipalPermissionsReadService,
         useValue: {
           resolveCallerRoleAccesses: async () => callerRoleAccesses,
-          resolveUserWorkspaceCallerRoleAccesses: async () =>
-            callerRoleAccesses,
         },
       },
     ],
@@ -194,10 +193,12 @@ describe('ApplicationAccessService', () => {
       findUnreachable(
         callerWith({
           mainRoleAccesses: [ALL_APPLICATIONS],
-          actingApplication: {
-            applicationId: EXA_APPLICATION_ID,
-            roleAccess: NO_APPLICATION,
-          },
+          limitingRoleAccesses: [
+            withOwnApplicationFullAccess({
+              roleAccess: NO_APPLICATION,
+              applicationUniversalIdentifier: 'exa',
+            }),
+          ],
         }),
       ),
     ).resolves.toEqual([]);
@@ -206,21 +207,27 @@ describe('ApplicationAccessService', () => {
       findUnreachable(
         callerWith({
           mainRoleAccesses: [ALL_APPLICATIONS],
-          actingApplication: {
-            applicationId: CUSTOM_APPLICATION_ID,
-            roleAccess: NO_APPLICATION,
-          },
+          limitingRoleAccesses: [
+            withOwnApplicationFullAccess({
+              roleAccess: NO_APPLICATION,
+              applicationUniversalIdentifier: 'custom',
+            }),
+          ],
         }),
       ),
     ).resolves.toEqual([EXA_APPLICATION_ID]);
   });
 
-  it("does not check an application's own token against that application", async () => {
+  it("authorizes an application's own token for that application", async () => {
     await expect(
       findUnreachable(
         callerWith({
-          mainRoleAccesses: [NO_APPLICATION],
-          ownApplicationId: EXA_APPLICATION_ID,
+          mainRoleAccesses: [
+            withOwnApplicationFullAccess({
+              roleAccess: NO_APPLICATION,
+              applicationUniversalIdentifier: 'exa',
+            }),
+          ],
         }),
       ),
     ).resolves.toEqual([]);
@@ -308,18 +315,5 @@ describe('ApplicationAccessService', () => {
       code: PermissionsExceptionCode.APPLICATION_NOT_AUTHORIZED,
       message: 'Exa cannot use the application Twenty',
     });
-  });
-
-  it('lists the active applications a member may not use', async () => {
-    const service = await buildService(
-      callerWith({ mainRoleAccesses: [NO_APPLICATION] }),
-    );
-
-    await expect(
-      service.findUnauthorizedApplicationIdsForUserWorkspace({
-        workspaceId: WORKSPACE_ID,
-        userWorkspaceId: 'user-workspace-id',
-      }),
-    ).resolves.toEqual([EXA_APPLICATION_ID]);
   });
 });

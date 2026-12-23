@@ -242,14 +242,14 @@ export class CoreWorkflowAccessService {
     callerApplication: FlatApplication | undefined;
     coreWorkflowVersionIds: string[];
   }): Promise<void> {
-    const reachableApplications = getCallingApplicationScope({
+    const callingApplicationScope = getCallingApplicationScope({
       callingApplication: callerApplication,
       operation: 'trigger',
       workspaceCustomApplicationId,
     });
 
     if (
-      reachableApplications.type === 'all' ||
+      callingApplicationScope.type === 'all' ||
       coreWorkflowVersionIds.length === 0
     ) {
       return;
@@ -265,12 +265,12 @@ export class CoreWorkflowAccessService {
 
     const hasWorkflowOfAnotherApplication = coreWorkflows.some(
       ({ applicationId }) =>
-        applicationId !== reachableApplications.applicationId,
+        applicationId !== callingApplicationScope.applicationId,
     );
 
     if (hasWorkflowOfAnotherApplication) {
       throw new WorkflowQueryValidationException(
-        `Application '${reachableApplications.applicationId}' cannot start a workflow owned by another application`,
+        `Application '${callingApplicationScope.applicationId}' cannot start a workflow owned by another application`,
         WorkflowQueryValidationExceptionCode.FORBIDDEN,
         {
           userFriendlyMessage: msg`An application can only start its own workflows.`,

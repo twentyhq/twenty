@@ -5,10 +5,7 @@ import { type CallingApplicationScope } from 'src/engine/core-modules/applicatio
 import { getScopedCallingApplication } from 'src/engine/core-modules/application/utils/get-scoped-calling-application.util';
 import { isWorkspaceCustomApplication } from 'src/engine/core-modules/application/utils/is-workspace-custom-application.util';
 
-// Sessions and API keys are not scoped by an application token, and neither is
-// the workspace custom application when it reads or triggers. Any other caller
-// is scoped to its own application. Role authorization comes on top, see
-// ApplicationAccessService.resolveReachableApplications.
+// token scope only: ApplicationAccessService.resolveReachableApplications narrows it by role
 export const getCallingApplicationScope = ({
   callingApplication,
   operation,

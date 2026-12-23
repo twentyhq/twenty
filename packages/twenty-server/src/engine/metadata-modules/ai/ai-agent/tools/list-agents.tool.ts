@@ -11,7 +11,6 @@ import { AGENT_READ_ACCESS_POLICY } from 'src/engine/metadata-modules/ai/ai-agen
 import { toAgentSummary } from 'src/engine/metadata-modules/ai/ai-agent/tools/utils/to-agent-summary.util';
 import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
 import { isApplicationReachable } from 'src/engine/permissions/application-access/utils/is-application-reachable.util';
-import { resolveToolCallerReachableApplications } from 'src/engine/core-modules/tool-provider/utils/resolve-tool-caller-reachable-applications.util';
 
 const listAgentsInputSchema = z.strictObject({});
 
@@ -41,9 +40,9 @@ export class ListAgentsTool extends BaseTool<typeof listAgentsInputSchema> {
     const { workspaceId } = context;
     const [agents, reachableApplications] = await Promise.all([
       this.agentService.findManyAgents({ workspaceId }),
-      resolveToolCallerReachableApplications({
-        applicationAccessService: this.applicationAccessService,
-        context,
+      this.applicationAccessService.resolveReachableApplications({
+        authContext: context.authContext,
+        callingApplication: context.application,
         operation: 'read',
       }),
     ]);

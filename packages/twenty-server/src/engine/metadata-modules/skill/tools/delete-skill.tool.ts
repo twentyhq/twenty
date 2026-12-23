@@ -11,7 +11,6 @@ import { SkillService } from 'src/engine/metadata-modules/skill/skill.service';
 import { toSkillToolResult } from 'src/engine/metadata-modules/skill/tools/utils/to-skill-tool-result.util';
 import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
 import { isApplicationReachable } from 'src/engine/permissions/application-access/utils/is-application-reachable.util';
-import { resolveToolCallerReachableApplications } from 'src/engine/core-modules/tool-provider/utils/resolve-tool-caller-reachable-applications.util';
 
 const deleteSkillInputSchema = z.strictObject({
   id: z.uuid().describe('Skill ID, from list_skills or load_skills'),
@@ -48,11 +47,12 @@ export class DeleteSkillTool extends BaseTool<typeof deleteSkillInputSchema> {
     if (
       !isDefined(existingSkill) ||
       !isApplicationReachable({
-        reachableApplications: await resolveToolCallerReachableApplications({
-          applicationAccessService: this.applicationAccessService,
-          context,
-          operation: 'manage',
-        }),
+        reachableApplications:
+          await this.applicationAccessService.resolveReachableApplications({
+            authContext: context.authContext,
+            callingApplication: context.application,
+            operation: 'manage',
+          }),
         applicationId: existingSkill.applicationId,
       })
     ) {
