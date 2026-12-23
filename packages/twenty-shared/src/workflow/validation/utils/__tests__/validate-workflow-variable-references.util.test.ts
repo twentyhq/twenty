@@ -683,20 +683,20 @@ describe('validateWorkflowVariableReferences', () => {
     it('should flag every broken path but only suggest paths for the first ones', () => {
       const issues = getIssues(
         selfReferencingWorkflow({
-          paths: Array.from({ length: 150 }, (_, index) => `naem${index % 10}`),
+          paths: Array.from({ length: 15 }, (_, index) => `naem${index}`),
           outputSchema: OUTPUT_SCHEMA,
         }),
       );
 
-      expect(issues).toHaveLength(150);
+      expect(issues).toHaveLength(15);
       expect(
         issues.every((issue) => issue.code === 'VARIABLE_PATH_NOT_FOUND'),
       ).toBe(true);
       expect(
         issues.filter((issue) => isDefined(issue.availablePaths)),
-      ).toHaveLength(100);
+      ).toHaveLength(10);
       expect(issues[0]?.suggestions).toEqual(['s1.name']);
-      expect(issues[149]?.hint).toBeUndefined();
+      expect(issues[14]?.hint).toBeUndefined();
     });
 
     it('should check long paths against a large schema quickly', () => {

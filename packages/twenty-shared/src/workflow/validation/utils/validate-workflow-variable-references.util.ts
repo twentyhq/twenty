@@ -199,7 +199,7 @@ const getStepFilterIssues = ({
   ];
 };
 
-const MAX_ISSUES_WITH_SUGGESTED_PATHS = 100;
+const MAX_ISSUES_WITH_SUGGESTED_PATHS = 10;
 
 export const validateWorkflowVariableReferences = ({
   workflow,
