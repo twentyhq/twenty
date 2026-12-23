@@ -3,7 +3,7 @@ import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/Enriche
 import { getAvatarShape } from '@/object-metadata/utils/getAvatarShape';
 import { getBasePathToShowPage } from '@/object-metadata/utils/getBasePathToShowPage';
 import { type ObjectRecordIdentifier } from '@/object-record/types/ObjectRecordIdentifier';
-import { type RecordSummaryAvatarGlyphFields } from '@/object-record/types/RecordSummaryAvatarGlyphFields';
+import { type RecordSummaryAvatarGlyph } from '@/object-record/types/RecordSummaryAvatarGlyph';
 import { getRecordSummaryAvatarGlyph } from '@/object-record/utils/getRecordSummaryAvatarGlyph';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -11,7 +11,8 @@ type RecordIdentifierDTO = {
   id: string;
   labelIdentifier: string;
   imageIdentifier?: string | null;
-} & RecordSummaryAvatarGlyphFields;
+  avatarGlyph?: RecordSummaryAvatarGlyph | null;
+};
 
 export const recordIdentifierToObjectRecordIdentifier = ({
   recordIdentifier,
@@ -49,7 +50,7 @@ export const recordIdentifierToObjectRecordIdentifier = ({
     name: recordIdentifier.labelIdentifier,
     avatarUrl: recordIdentifier.imageIdentifier ?? undefined,
     avatarShape,
-    avatarGlyph: getRecordSummaryAvatarGlyph(recordIdentifier),
+    avatarGlyph: getRecordSummaryAvatarGlyph(recordIdentifier.avatarGlyph),
     linkToShowPage,
   };
 };

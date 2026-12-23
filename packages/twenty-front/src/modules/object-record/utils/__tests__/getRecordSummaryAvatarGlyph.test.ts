@@ -33,6 +33,7 @@ describe('getRecordSummaryAvatarGlyph', () => {
   });
 
   it('returns undefined without an icon or an emoji', () => {
+    expect(getRecordSummaryAvatarGlyph(null)).toBeUndefined();
     expect(
       getRecordSummaryAvatarGlyph({ iconName: null, backgroundColor: 'sky' }),
     ).toBeUndefined();

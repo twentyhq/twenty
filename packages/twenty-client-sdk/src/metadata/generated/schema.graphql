@@ -4999,6 +4999,13 @@ type RatioAggregateConfig {
   optionValue: String!
 }
 
+type RecordAvatarGlyph {
+  backgroundColor: String
+  emoji: String
+  iconColor: String
+  iconName: String
+}
+
 type RecordExport {
   downloadPath: String
   errorMessage: String
@@ -5008,10 +5015,7 @@ type RecordExport {
 }
 
 type RecordIdentifier {
-  backgroundColor: String
-  emoji: String
-  iconColor: String
-  iconName: String
+  avatarGlyph: RecordAvatarGlyph
   id: UUID!
   imageIdentifier: String
   labelIdentifier: String!

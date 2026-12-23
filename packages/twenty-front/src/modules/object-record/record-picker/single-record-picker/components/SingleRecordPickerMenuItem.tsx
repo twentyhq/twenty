@@ -100,7 +100,9 @@ export const SingleRecordPickerMenuItem = ({
               name: searchRecordStore.label,
               avatarShape: getAvatarShape(objectMetadataItem),
               avatarUrl: searchRecordStore.imageUrl ?? '',
-              avatarGlyph: getRecordSummaryAvatarGlyph(searchRecordStore),
+              avatarGlyph: getRecordSummaryAvatarGlyph(
+                searchRecordStore.avatarGlyph,
+              ),
             }}
             size="md"
           />

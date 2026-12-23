@@ -987,7 +987,7 @@ export class SearchService {
               flatFieldMetadataMaps,
               workspaceId,
             ),
-            ...getRecordAvatarGlyph({
+            avatarGlyph: getRecordAvatarGlyph({
               record,
               flatObjectMetadata: objectMetadataItem,
               flatFieldMetadataMaps,
