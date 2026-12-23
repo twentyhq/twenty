@@ -664,26 +664,28 @@ export class ApplicationRegistrationService {
     ownerWorkspaceId: string;
     change: ApplicationRegistrationBillingPriceChange;
   }): Promise<ApplicationRegistrationEntity> {
-    await this.applicationRegistrationLookupService.findOneByIdOrThrow({
-      applicationRegistrationId,
-      ownerWorkspaceId,
-    });
-
     // The row lock makes concurrent changes apply one after the other: without it the last write drops the first
     await this.applicationRegistrationRepository.manager.transaction(
       async (entityManager) => {
         const transactionalRepository = entityManager.getRepository(
           ApplicationRegistrationEntity,
         );
-        const { billingPrices } = await transactionalRepository.findOneOrFail({
-          where: { id: applicationRegistrationId },
+        const registration = await transactionalRepository.findOne({
+          where: { id: applicationRegistrationId, ownerWorkspaceId },
           select: { id: true, billingPrices: true },
           lock: { mode: 'pessimistic_write' },
         });
 
+        if (!isDefined(registration)) {
+          throw new ApplicationRegistrationException(
+            `Application registration with id ${applicationRegistrationId} not found`,
+            ApplicationRegistrationExceptionCode.APPLICATION_REGISTRATION_NOT_FOUND,
+          );
+        }
+
         await transactionalRepository.update(applicationRegistrationId, {
           billingPrices: applyApplicationRegistrationBillingPriceChangeOrThrow({
-            existingBillingPrices: billingPrices ?? [],
+            existingBillingPrices: registration.billingPrices ?? [],
             change,
           }),
         });

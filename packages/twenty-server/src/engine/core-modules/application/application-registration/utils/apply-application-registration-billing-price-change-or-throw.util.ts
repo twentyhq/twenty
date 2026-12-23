@@ -61,7 +61,11 @@ export const applyApplicationRegistrationBillingPriceChangeOrThrow = ({
 }): ApplicationBillingPrice[] => {
   const billingPrices = applyChangeOrThrow({ existingBillingPrices, change });
 
-  if (billingPrices.length > MAX_APPLICATION_REGISTRATION_BILLING_PRICES) {
+  // Only a creation is capped: a registration seeded above the maximum must still be able to delete
+  if (
+    change.type === 'create' &&
+    billingPrices.length > MAX_APPLICATION_REGISTRATION_BILLING_PRICES
+  ) {
     throw new ApplicationRegistrationException(
       `A registration holds at most ${MAX_APPLICATION_REGISTRATION_BILLING_PRICES} billing prices`,
       ApplicationRegistrationExceptionCode.INVALID_INPUT,

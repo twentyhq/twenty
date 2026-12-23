@@ -135,4 +135,24 @@ describe('applyApplicationRegistrationBillingPriceChangeOrThrow', () => {
       }),
     );
   });
+
+  it('should let a registration holding more than the maximum delete a price', () => {
+    const existingBillingPrices = Array.from(
+      { length: MAX_APPLICATION_REGISTRATION_BILLING_PRICES + 2 },
+      (_, index) => ({
+        ...PLATFORM_FEE,
+        universalIdentifier: `20202020-6b0e-4b1e-9d3a-0000000033${String(index).padStart(2, '0')}`,
+      }),
+    );
+
+    expect(
+      applyApplicationRegistrationBillingPriceChangeOrThrow({
+        existingBillingPrices,
+        change: {
+          type: 'delete',
+          universalIdentifier: existingBillingPrices[0].universalIdentifier,
+        },
+      }),
+    ).toEqual(existingBillingPrices.slice(1));
+  });
 });

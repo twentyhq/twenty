@@ -61,7 +61,6 @@ export const SettingsApplicationRegistrationPriceForm = ({
   const { openDialog } = useDialog();
   const navigateSettings = useNavigateSettings();
 
-  // One mutation per price: a list write would drop a price added elsewhere since this page loaded
   const [createBillingPrice, { loading: isCreating }] = useMutation(
     CreateApplicationRegistrationBillingPriceDocument,
   );
