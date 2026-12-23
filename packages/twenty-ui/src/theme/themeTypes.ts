@@ -38,7 +38,7 @@ export type ThemeType = {
       };
     };
   };
-  text: {
+  heading: {
     display: {
       size: string;
       weight: number;
@@ -59,6 +59,8 @@ export type ThemeType = {
       weight: number;
       lineHeight: string;
     };
+  };
+  text: {
     body: {
       size: string;
       lineHeight: string;

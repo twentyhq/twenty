@@ -40,7 +40,7 @@ export const THEME_COMMON = {
       },
     },
   },
-  text: {
+  heading: {
     display: {
       size: '24px',
       weight: 600,
@@ -61,6 +61,8 @@ export const THEME_COMMON = {
       weight: 600,
       lineHeight: '16px',
     },
+  },
+  text: {
     body: {
       size: '13px',
       lineHeight: '16px',

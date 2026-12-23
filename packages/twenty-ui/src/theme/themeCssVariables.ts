@@ -38,27 +38,29 @@ export const themeCssVariables = {
       },
     },
   },
-  text: {
+  heading: {
     display: {
-      size: 'var(--t-text-display-size)',
-      weight: 'var(--t-text-display-weight)',
-      lineHeight: 'var(--t-text-display-line-height)',
+      size: 'var(--t-heading-display-size)',
+      weight: 'var(--t-heading-display-weight)',
+      lineHeight: 'var(--t-heading-display-line-height)',
     },
     title: {
-      size: 'var(--t-text-title-size)',
-      weight: 'var(--t-text-title-weight)',
-      lineHeight: 'var(--t-text-title-line-height)',
+      size: 'var(--t-heading-title-size)',
+      weight: 'var(--t-heading-title-weight)',
+      lineHeight: 'var(--t-heading-title-line-height)',
     },
     page: {
-      size: 'var(--t-text-page-size)',
-      weight: 'var(--t-text-page-weight)',
-      lineHeight: 'var(--t-text-page-line-height)',
+      size: 'var(--t-heading-page-size)',
+      weight: 'var(--t-heading-page-weight)',
+      lineHeight: 'var(--t-heading-page-line-height)',
     },
     section: {
-      size: 'var(--t-text-section-size)',
-      weight: 'var(--t-text-section-weight)',
-      lineHeight: 'var(--t-text-section-line-height)',
+      size: 'var(--t-heading-section-size)',
+      weight: 'var(--t-heading-section-weight)',
+      lineHeight: 'var(--t-heading-section-line-height)',
     },
+  },
+  text: {
     body: {
       size: 'var(--t-text-body-size)',
       lineHeight: 'var(--t-text-body-line-height)',

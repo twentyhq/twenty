@@ -69,17 +69,17 @@ Inter everywhere in the product, at 13px: `font.size.md`. Sizes are written in p
 
 | Use | Token | Primitive | Size / line height | Weight |
 |---|---|---|---|---|
-| Key numbers, prices | `text.display` | `Heading size="xxl"` | 24px / 26px | semibold |
-| Sign-in, onboarding and error titles | `text.title` | `Heading size="xl"` | 20px / 24px | semibold |
-| Record and dialog titles | `text.page` | `Heading size="lg"` | 16px / 20px | semibold |
-| Section and side panel titles | `text.section` | `Heading size="md"`, `Text weight="semibold"` | 13px / 16px | semibold |
+| Key numbers, prices | `heading.display` | `Heading size="xxl"` | 24px / 26px | semibold |
+| Sign-in, onboarding and error titles | `heading.title` | `Heading size="xl"` | 20px / 24px | semibold |
+| Record and dialog titles | `heading.page` | `Heading size="lg"` | 16px / 20px | semibold |
+| Section and side panel titles | `heading.section` | `Heading size="md"`, `Text weight="semibold"` | 13px / 16px | semibold |
 | Body, values, menu items | `text.body` | `Text` | 13px / 16px, 20px when it wraps | regular or medium |
 | Secondary lines | `text.description` | `Text size="sm"` | 12px / 16px | regular |
 | Group labels, field labels, hints | `text.caption` | `Text size="xs"` | 11px / 14px | semibold for group labels |
 | Smallest badges, calendar dates | `text.micro` | `Text size="xxs"` | 8px / 10px | semibold |
 | Chat messages | `text.body` | chat components | 13px / 24px | regular |
 
-The `text` tokens say where the text sits. Every name carries `size` and `lineHeight`, in pixels; titles also carry `weight`. `text.body` has three line heights: `lineHeight` on one line, `lineHeightParagraph` when the text wraps, `lineHeightReading` for long reading such as chat. Write `var(--t-text-section-size)`, `var(--t-text-section-line-height)` and `var(--t-text-section-weight)` rather than `font.size.md` when a component styles its own title. `Heading` and `Text` do not read these line heights yet.
+The `heading` and `text` tokens say where the text sits. Every name carries `size` and `lineHeight`, in pixels; `heading` names also carry `weight`. `text.body` has three line heights: `lineHeight` on one line, `lineHeightParagraph` when the text wraps, `lineHeightReading` for long reading such as chat. Write `var(--t-heading-section-size)`, `var(--t-heading-section-line-height)` and `var(--t-heading-section-weight)` rather than `font.size.md` when a component styles its own title. `Heading` and `Text` do not read these line heights yet.
 
 When two texts of different sizes share a row, align them on the baseline, not on the center: a 12px text centered in a 16px line sits half a pixel higher than its 13px neighbour.
 

@@ -9,6 +9,7 @@ import { CODE_TOKENS } from './code';
 import { COLOR_TOKENS } from './color';
 import { FONT_TOKENS } from './font';
 import { GRAY_SCALE_TOKENS } from './grayScale';
+import { HEADING_TOKENS } from './heading';
 import { ICON_TOKENS } from './icon';
 import { ILLUSTRATION_ICON_TOKENS } from './illustrationIcon';
 import { MODAL_TOKENS } from './modal';
@@ -24,6 +25,7 @@ import { type DesignTokenNode } from './types/DesignTokenNode';
 export const DESIGN_TOKENS: DesignTokenNode = {
   icon: ICON_TOKENS,
   modal: MODAL_TOKENS,
+  heading: HEADING_TOKENS,
   text: TEXT_TOKENS,
   tooltip: TOOLTIP_TOKENS,
   animation: ANIMATION_TOKENS,

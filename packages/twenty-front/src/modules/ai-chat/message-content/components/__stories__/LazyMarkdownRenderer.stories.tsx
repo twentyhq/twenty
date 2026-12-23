@@ -39,16 +39,16 @@ export const WithHeadings: Story = {
     const style = getComputedStyle(title);
 
     expect(title).toHaveStyle({
-      fontSize: style.getPropertyValue('--t-text-title-size'),
-      lineHeight: style.getPropertyValue('--t-text-title-line-height'),
+      fontSize: style.getPropertyValue('--t-heading-title-size'),
+      lineHeight: style.getPropertyValue('--t-heading-title-line-height'),
     });
     expect(canvas.getByRole('heading', { level: 2 })).toHaveStyle({
-      fontSize: style.getPropertyValue('--t-text-page-size'),
-      lineHeight: style.getPropertyValue('--t-text-page-line-height'),
+      fontSize: style.getPropertyValue('--t-heading-page-size'),
+      lineHeight: style.getPropertyValue('--t-heading-page-line-height'),
     });
     expect(canvas.getByRole('heading', { level: 3 })).toHaveStyle({
-      fontSize: style.getPropertyValue('--t-text-section-size'),
-      lineHeight: style.getPropertyValue('--t-text-section-line-height'),
+      fontSize: style.getPropertyValue('--t-heading-section-size'),
+      lineHeight: style.getPropertyValue('--t-heading-section-line-height'),
     });
     const item = canvas.getByText(/Send the contract with/);
 
@@ -58,9 +58,9 @@ export const WithHeadings: Story = {
 
     for (const level of [4, 5, 6] as const) {
       expect(canvas.getByRole('heading', { level })).toHaveStyle({
-        fontSize: style.getPropertyValue('--t-text-section-size'),
-        fontWeight: style.getPropertyValue('--t-text-section-weight'),
-        lineHeight: style.getPropertyValue('--t-text-section-line-height'),
+        fontSize: style.getPropertyValue('--t-heading-section-size'),
+        fontWeight: style.getPropertyValue('--t-heading-section-weight'),
+        lineHeight: style.getPropertyValue('--t-heading-section-line-height'),
       });
     }
   },
@@ -77,13 +77,13 @@ export const WithCodeInHeadings: Story = {
     const style = getComputedStyle(titleCode);
 
     expect(titleCode).toHaveStyle({
-      fontSize: style.getPropertyValue('--t-text-title-size'),
+      fontSize: style.getPropertyValue('--t-heading-title-size'),
     });
     expect(canvas.getByText('quota')).toHaveStyle({
-      fontSize: style.getPropertyValue('--t-text-page-size'),
+      fontSize: style.getPropertyValue('--t-heading-page-size'),
     });
     expect(canvas.getByText('logs')).toHaveStyle({
-      fontSize: style.getPropertyValue('--t-text-section-size'),
+      fontSize: style.getPropertyValue('--t-heading-section-size'),
     });
   },
 };

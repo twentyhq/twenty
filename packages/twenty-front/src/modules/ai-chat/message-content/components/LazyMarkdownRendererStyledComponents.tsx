@@ -67,15 +67,15 @@ export const StyledMarkdownContainer = styled.div<{
   }
 
   h1 {
-    font-size: ${themeCssVariables.text.title.size};
-    line-height: ${themeCssVariables.text.title.lineHeight};
+    font-size: ${themeCssVariables.heading.title.size};
+    line-height: ${themeCssVariables.heading.title.lineHeight};
     margin-bottom: 12px;
     margin-top: 24px;
   }
 
   h2 {
-    font-size: ${themeCssVariables.text.page.size};
-    line-height: ${themeCssVariables.text.page.lineHeight};
+    font-size: ${themeCssVariables.heading.page.size};
+    line-height: ${themeCssVariables.heading.page.lineHeight};
     margin-bottom: 10px;
     margin-top: 20px;
   }
@@ -84,8 +84,8 @@ export const StyledMarkdownContainer = styled.div<{
   h4,
   h5,
   h6 {
-    font-size: ${themeCssVariables.text.section.size};
-    line-height: ${themeCssVariables.text.section.lineHeight};
+    font-size: ${themeCssVariables.heading.section.size};
+    line-height: ${themeCssVariables.heading.section.lineHeight};
     margin-bottom: 8px;
     margin-top: 18px;
   }

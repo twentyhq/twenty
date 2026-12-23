@@ -41,7 +41,7 @@ export const THEME_DARK: typeof THEME_LIGHT = {
       },
     },
   },
-  text: {
+  heading: {
     display: {
       size: '24px',
       weight: 600,
@@ -62,6 +62,8 @@ export const THEME_DARK: typeof THEME_LIGHT = {
       weight: 600,
       lineHeight: '16px',
     },
+  },
+  text: {
     body: {
       size: '13px',
       lineHeight: '16px',
