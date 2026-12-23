@@ -1,48 +1,35 @@
 import { type View } from '@/views/types/View';
-import { type ViewKind } from '@/views/types/ViewKind';
 import { ViewKey } from '@/views/types/ViewKey';
 
 export type ViewCapabilities = {
   canEdit: boolean;
   canDelete: boolean;
-  canReorder: boolean;
-  canChangeVisibility: boolean;
   editSurface: 'sidePanel' | 'layoutCustomization';
 };
 
 export const getViewCapabilities = ({
   view,
-  kind,
-  userWorkspaceId,
   hasViewsPermission,
   hasLayoutsPermission,
   isLayoutCustomizationModeEnabled,
 }: {
-  view: Pick<View, 'key' | 'createdByUserWorkspaceId'>;
-  kind: ViewKind;
-  userWorkspaceId: string | undefined;
+  view: Pick<View, 'key' | 'isPrivate'>;
   hasViewsPermission: boolean;
   hasLayoutsPermission: boolean;
   isLayoutCustomizationModeEnabled: boolean;
 }): ViewCapabilities => {
-  const isPrivate = kind === 'private';
-  const isIndexView = view.key === ViewKey.INDEX;
-  const canEdit = isPrivate || hasViewsPermission;
+  const canEdit = view.isPrivate || hasViewsPermission;
   const editSurface =
-    isPrivate || !hasLayoutsPermission ? 'sidePanel' : 'layoutCustomization';
+    view.isPrivate || !hasLayoutsPermission
+      ? 'sidePanel'
+      : 'layoutCustomization';
 
   return {
     canEdit,
     canDelete:
       canEdit &&
-      !isIndexView &&
+      view.key !== ViewKey.INDEX &&
       (editSurface === 'sidePanel' || isLayoutCustomizationModeEnabled),
-    canReorder: hasViewsPermission && hasLayoutsPermission,
-    canChangeVisibility:
-      canEdit &&
-      !isIndexView &&
-      kind === 'workspace' &&
-      view.createdByUserWorkspaceId === userWorkspaceId,
     editSurface,
   };
 };
