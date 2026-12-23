@@ -171,12 +171,11 @@ export class AlloPastCallLinkingService {
     const pageResult = {
       linkedParticipantCount,
       createdTargetCount:
-        await this.callChildRecordsService.createMissingRecordsOrThrow({
-          collection: 'callTargets',
-          records: await this.callChildRecordsService.buildCallTargetsOrThrow({
+        await this.callChildRecordsService.createMissingCallTargetsOrThrow(
+          await this.callChildRecordsService.buildCallTargetsOrThrow({
             callIdsByPersonId,
           }),
-        }),
+        ),
     };
 
     if (!isNonEmptyString(endCursor)) {

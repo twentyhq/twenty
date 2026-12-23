@@ -11,13 +11,18 @@ import { computeAlloRecordId } from 'src/logic-functions/utils/compute-allo-reco
 
 const RECORDS_PER_REQUEST = 200;
 
-const CREATE_MUTATION_BY_CALL_CHILD_COLLECTION = {
-  callParticipants: 'createCallParticipants',
-  callTargets: 'createCallTargets',
-} as const;
+type ExistingRecordFilter = {
+  id: { in: string[] };
+  deletedAt?: { is: 'NOT_NULL' };
+};
 
-type CallChildCollection =
-  keyof typeof CREATE_MUTATION_BY_CALL_CHILD_COLLECTION;
+type CallChildCollection<TRecord> = {
+  name: 'callParticipants' | 'callTargets';
+  fetchExisting: (
+    filter: ExistingRecordFilter,
+  ) => Promise<{ edges: { node: { id: string } }[] } | null | undefined>;
+  create: (records: TRecord[]) => Promise<void>;
+};
 
 type CallTargetReference = Partial<
   Pick<
@@ -182,12 +187,67 @@ export class AlloCallChildRecordsService {
     ];
   }
 
-  async createMissingRecordsOrThrow({
+  async createMissingCallParticipantsOrThrow(
+    records: CallParticipantRecord[],
+  ): Promise<number> {
+    return this.createMissingRecordsOrThrow({
+      records,
+      collection: {
+        name: 'callParticipants',
+        fetchExisting: async (filter) => {
+          const { callParticipants } = await this.coreApiClient.query({
+            callParticipants: {
+              __args: { filter, first: filter.id.in.length },
+              edges: { node: { id: true } },
+            },
+          });
+
+          return callParticipants;
+        },
+        create: async (missingRecords) => {
+          await this.coreApiClient.mutation({
+            createCallParticipants: {
+              __args: { data: missingRecords },
+              id: true,
+            },
+          });
+        },
+      },
+    });
+  }
+
+  async createMissingCallTargetsOrThrow(
+    records: CallTargetRecord[],
+  ): Promise<number> {
+    return this.createMissingRecordsOrThrow({
+      records,
+      collection: {
+        name: 'callTargets',
+        fetchExisting: async (filter) => {
+          const { callTargets } = await this.coreApiClient.query({
+            callTargets: {
+              __args: { filter, first: filter.id.in.length },
+              edges: { node: { id: true } },
+            },
+          });
+
+          return callTargets;
+        },
+        create: async (missingRecords) => {
+          await this.coreApiClient.mutation({
+            createCallTargets: { __args: { data: missingRecords }, id: true },
+          });
+        },
+      },
+    });
+  }
+
+  private async createMissingRecordsOrThrow<TRecord extends { id: string }>({
     collection,
     records,
   }: {
-    collection: CallChildCollection;
-    records: CallParticipantRecord[] | CallTargetRecord[];
+    collection: CallChildCollection<TRecord>;
+    records: TRecord[];
   }): Promise<number> {
     let createdCount = 0;
 
@@ -201,12 +261,14 @@ export class AlloCallChildRecordsService {
     return createdCount;
   }
 
-  private async createMissingRecordBatchOrThrow({
+  private async createMissingRecordBatchOrThrow<
+    TRecord extends { id: string },
+  >({
     collection,
     records,
   }: {
-    collection: CallChildCollection;
-    records: CallParticipantRecord[] | CallTargetRecord[];
+    collection: CallChildCollection<TRecord>;
+    records: TRecord[];
   }): Promise<number> {
     const recordIds = records.map((record) => record.id);
     const existingIds = await this.findExistingOrTrashedRecordIdsOrThrow({
@@ -222,12 +284,7 @@ export class AlloCallChildRecordsService {
     }
 
     try {
-      await this.coreApiClient.mutation({
-        [CREATE_MUTATION_BY_CALL_CHILD_COLLECTION[collection]]: {
-          __args: { data: missingRecords },
-          id: true,
-        },
-      });
+      await collection.create(missingRecords);
     } catch (error) {
       const idsAfterFailure = await this.findExistingOrTrashedRecordIdsOrThrow({
         collection,
@@ -245,33 +302,25 @@ export class AlloCallChildRecordsService {
   }
 
   // Trashed records count as existing, so a late delivery never brings them back
-  private async findExistingOrTrashedRecordIdsOrThrow({
+  private async findExistingOrTrashedRecordIdsOrThrow<TRecord>({
     collection,
     recordIds,
   }: {
-    collection: CallChildCollection;
+    collection: CallChildCollection<TRecord>;
     recordIds: string[];
   }): Promise<Set<string>> {
-    const findIdsOrThrow = async (filter: {
-      id: { in: string[] };
-      deletedAt?: { is: 'NOT_NULL' };
-    }): Promise<string[]> => {
-      const { [collection]: connection } = await this.coreApiClient.query({
-        [collection]: {
-          __args: { filter, first: recordIds.length },
-          edges: { node: { id: true } },
-        },
-      });
+    const findIdsOrThrow = async (
+      filter: ExistingRecordFilter,
+    ): Promise<string[]> => {
+      const connection = await collection.fetchExisting(filter);
 
       if (!isDefined(connection)) {
         throw new AlloSyncError({
-          message: `${collection} query returned no connection`,
+          message: `${collection.name} query returned no connection`,
         });
       }
 
-      return connection.edges.map(
-        (edge: { node: { id: string } }) => edge.node.id,
-      );
+      return connection.edges.map(({ node }) => node.id);
     };
     const [activeIds, trashedIds] = await Promise.all([
       findIdsOrThrow({ id: { in: recordIds } }),
