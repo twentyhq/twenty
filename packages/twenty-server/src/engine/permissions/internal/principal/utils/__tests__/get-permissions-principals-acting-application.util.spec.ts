@@ -112,6 +112,7 @@ describe('getPermissionsPrincipalsActingApplication', () => {
       flatRoleTargetByApplicationIdMaps: Record<string, { roleId: string }>,
     ) =>
       resolvePermissionsPrincipalsWithRoles({
+        runtimeLimitingRoles: [],
         authContext: {
           type: 'user',
           workspace: { id: 'workspace-id' },

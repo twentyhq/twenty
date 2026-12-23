@@ -186,9 +186,7 @@ describe('Agent run tools should be limited to the caller role', () => {
         workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
         agentId: application.agentId,
         application: expect.objectContaining({ id: application.id }),
-        inheritedLimits: [
-          { type: 'application', applicationId: oAuthClient.id },
-        ],
+        limits: [{ type: 'application', applicationId: oAuthClient.id }],
       });
     } finally {
       await cleanupApplicationAndAppRegistration({

@@ -163,7 +163,6 @@ describe('isRowAccessDeniedToPrincipals', () => {
       ...readOnlyPrincipals,
       runtimeLimitingRoles: [
         {
-          scope: {},
           recordsPermissions: {
             ...NO_ROLE_RECORDS_PERMISSIONS,
             objects: {
@@ -196,7 +195,6 @@ describe('isRowAccessDeniedToPrincipals', () => {
         ...readOnlyPrincipals,
         runtimeLimitingRoles: [
           {
-            scope: {},
             recordsPermissions: {
               ...NO_ROLE_RECORDS_PERMISSIONS,
               objects: {

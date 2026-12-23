@@ -57,6 +57,7 @@ import { isLogicFunctionRetryScheduled } from 'src/engine/core-modules/logic-fun
 import { redactLogicFunctionExecuteResult } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/redact-logic-function-execute-result.util';
 import { redactError } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/redact-error.util';
 import { removeOAuthClientSecretVariables } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/remove-oauth-client-secret-variables.util';
+import { type AccessLimit } from 'src/engine/core-modules/auth/types/access-limit.schema';
 import { SERVER_ROUTE_PATH } from 'src/engine/core-modules/server-route-trigger/constants/server-route-path.constant';
 import {
   ThrottlerExceptionCode,
@@ -118,6 +119,7 @@ type ExecutionArgs = {
   payload: object;
   userId?: string;
   userWorkspaceId?: string;
+  limits?: AccessLimit[];
   workspaceDeletionRequestTimestamp?: string;
   retry?: LogicFunctionRetryContext;
   withheldServerVariableNames?: string[];
@@ -191,6 +193,7 @@ export class LogicFunctionExecutorService {
     payload: object;
     userId?: string;
     userWorkspaceId?: string;
+    limits?: AccessLimit[];
     workspaceDeletionRequestTimestamp?: string;
     retry?: LogicFunctionRetryContext;
     handlerName?: string;
@@ -320,6 +323,7 @@ export class LogicFunctionExecutorService {
     payload,
     userId,
     userWorkspaceId,
+    limits,
     workflowId,
   }: {
     workspaceId: string;
@@ -328,6 +332,7 @@ export class LogicFunctionExecutorService {
     payload: object;
     userId?: string;
     userWorkspaceId?: string;
+    limits?: AccessLimit[];
     workflowId?: string;
   }): Promise<LogicFunctionExecuteResult> {
     const spenders: UsageSpenders = {
@@ -350,6 +355,7 @@ export class LogicFunctionExecutorService {
       payload,
       userId,
       userWorkspaceId,
+      limits,
       flatApplication,
       flatLogicFunction: buildWorkflowCodeStepFlatLogicFunction({
         flatApplication,
@@ -412,6 +418,7 @@ export class LogicFunctionExecutorService {
     payload,
     userId,
     userWorkspaceId,
+    limits,
     workspaceDeletionRequestTimestamp,
     retry = { retryCount: 0, maxRetries: 0 },
     withheldServerVariableNames,
@@ -423,6 +430,7 @@ export class LogicFunctionExecutorService {
         flatApplicationVariableMaps,
         userId,
         userWorkspaceId,
+        limits,
         workspaceDeletionRequestTimestamp,
         withheldServerVariableNames,
       });
@@ -680,6 +688,7 @@ export class LogicFunctionExecutorService {
     flatApplicationVariableMaps,
     userId,
     userWorkspaceId,
+    limits,
     workspaceDeletionRequestTimestamp,
     withheldServerVariableNames,
   }: {
@@ -688,6 +697,7 @@ export class LogicFunctionExecutorService {
     flatApplicationVariableMaps: FlatApplicationVariableMaps;
     userId?: string;
     userWorkspaceId?: string;
+    limits?: AccessLimit[];
     workspaceDeletionRequestTimestamp?: string;
     withheldServerVariableNames?: string[];
   }) {
@@ -706,6 +716,7 @@ export class LogicFunctionExecutorService {
         : this.applicationTokenService.generateApplicationAccessToken({
             workspaceId,
             applicationId: flatApplication.id,
+            limits,
           }),
       hasTriggeringPerson && !isDefined(workspaceDeletionRequestTimestamp)
         ? this.applicationTokenService.generateApplicationAccessToken({
@@ -713,6 +724,7 @@ export class LogicFunctionExecutorService {
             applicationId: flatApplication.id,
             userId,
             userWorkspaceId,
+            limits,
           })
         : null,
     ]);

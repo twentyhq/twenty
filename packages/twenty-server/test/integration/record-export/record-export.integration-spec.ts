@@ -2,6 +2,7 @@ import { type ApplicationService } from 'src/engine/core-modules/application/app
 import { loginAsTwentyCli } from 'test/integration/metadata/suites/application/utils/login-as-twenty-cli.util';
 import { findOneApplication } from 'test/integration/metadata/suites/application/utils/find-one-application.util';
 import { uninstallApplication } from 'test/integration/metadata/suites/application/utils/uninstall-application.util';
+import { generateApplicationAccessToken } from 'test/integration/utils/generate-application-access-token.util';
 import { generateApplicationTokenPair } from 'test/integration/utils/generate-application-token-pair.util';
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { TWENTY_CLI_APPLICATION_REGISTRATION } from 'src/engine/workspace-manager/twenty-standard-application/constants/twenty-cli-application-registration.constant';
@@ -546,6 +547,18 @@ describe('record export lifecycle (integration)', () => {
       await expect(nextExport(events)).rejects.toThrow(/permission/i);
     },
   );
+
+  it('rejects an application token that carries limits', async () => {
+    const limitedToken = await generateApplicationAccessToken({
+      workspaceId: SEED_APPLE_WORKSPACE_ID,
+      applicationId: cliApplicationId,
+      userId: USER_DATA_SEED_IDS.JANE,
+      userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JANE,
+      limits: [{ type: 'application', applicationId: cliApplicationId }],
+    });
+    const { events } = subscribe(input, limitedToken);
+    await expect(nextExport(events)).rejects.toThrow('Sign in to export');
+  });
 
   it('still rejects an application token without a user', async () => {
     const { applicationAccessToken } = await generateApplicationTokenPair({
