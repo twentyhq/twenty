@@ -1,10 +1,6 @@
 import path from 'path';
 
 import { msg } from '@lingui/core/macro';
-import {
-  type FieldMetadataType,
-  type FieldMetadataSettingsMapping,
-} from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import {
   In,
@@ -280,14 +276,13 @@ export class FilesFieldSync {
     filesField: OrmFlatFieldMetadata,
     newFilesValue: FileItem[],
   ): void {
+    const filesFieldSettings = filesField.settings;
     const filesFieldMaxNumberOfValues =
       FILES_MAX_NUMBER_OF_VALUES_BY_FIELD_TYPE[filesField.type] ??
-      (
-        filesField.settings as
-          | Partial<FieldMetadataSettingsMapping[FieldMetadataType.FILES]>
-          | null
-          | undefined
-      )?.maxNumberOfValues;
+      (isDefined(filesFieldSettings) &&
+      'maxNumberOfValues' in filesFieldSettings
+        ? filesFieldSettings.maxNumberOfValues
+        : undefined);
 
     if (
       isDefined(filesFieldMaxNumberOfValues) &&
