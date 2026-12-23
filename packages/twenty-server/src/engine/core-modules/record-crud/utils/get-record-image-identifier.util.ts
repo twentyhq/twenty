@@ -65,25 +65,13 @@ export const getRecordImageIdentifier = async ({
   }
 
   switch (imageIdentifierField.type) {
-    case FieldMetadataType.FILES: {
-      const fileId = Array.isArray(imageValue)
-        ? imageValue[0]?.fileId
-        : undefined;
-
-      if (!isNonEmptyString(fileId) || !isDefined(signUrl)) {
-        return null;
-      }
-
-      return signUrl(fileId, FileFolder.FilesField);
-    }
+    case FieldMetadataType.FILES:
     case FieldMetadataType.AVATAR: {
-      const avatarFiles =
+      const files =
         typeof imageValue === 'object' && 'files' in imageValue
           ? imageValue.files
-          : undefined;
-      const fileId = Array.isArray(avatarFiles)
-        ? avatarFiles[0]?.fileId
-        : undefined;
+          : imageValue;
+      const fileId = Array.isArray(files) ? files[0]?.fileId : undefined;
 
       if (!isNonEmptyString(fileId) || !isDefined(signUrl)) {
         return null;
