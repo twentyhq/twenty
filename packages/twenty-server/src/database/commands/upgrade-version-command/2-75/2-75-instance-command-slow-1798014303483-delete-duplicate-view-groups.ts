@@ -7,7 +7,7 @@ import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/works
 type WorkspaceIdRow = { workspaceId: string };
 
 @RegisteredInstanceCommand('2.75.0', 1798014303483, { type: 'slow' })
-export class AddViewGroupFieldValueUniqueConstraintSlowInstanceCommand
+export class DeleteDuplicateViewGroupsSlowInstanceCommand
   implements SlowInstanceCommand
 {
   constructor(private readonly workspaceCacheService: WorkspaceCacheService) {}
@@ -15,7 +15,7 @@ export class AddViewGroupFieldValueUniqueConstraintSlowInstanceCommand
   async runDataMigration(
     dataSource: Pick<DataSource | QueryRunner, 'query'>,
   ): Promise<void> {
-    // Keeps the group the view's application declared, which a sync creates after the generated one.
+    // Inactive groups are left alone: a regrouped view keeps the application's groups for its former field
     const workspaceWithDuplicatesRows: WorkspaceIdRow[] =
       await dataSource.query(
         `WITH "rankedViewGroup" AS (
@@ -29,6 +29,17 @@ export class AddViewGroupFieldValueUniqueConstraintSlowInstanceCommand
             ) AS "rank"
           FROM "core"."viewGroup" AS "viewGroup"
           JOIN "core"."view" AS "view" ON "view"."id" = "viewGroup"."viewId"
+          WHERE "viewGroup"."isActive"
+            AND NOT EXISTS (
+              SELECT 1
+              FROM jsonb_each(
+                CASE WHEN jsonb_typeof("viewGroup"."overrides") = 'object'
+                  THEN "viewGroup"."overrides"
+                  ELSE '{}'::jsonb
+                END
+              ) AS "authoredOverride"
+              WHERE "authoredOverride"."value"->>'isActive' = 'false'
+            )
         ), "deletedViewGroup" AS (
           DELETE FROM "core"."viewGroup" AS "viewGroup"
           USING "rankedViewGroup"
@@ -47,15 +58,7 @@ export class AddViewGroupFieldValueUniqueConstraintSlowInstanceCommand
     }
   }
 
-  public async up(queryRunner: QueryRunner): Promise<void> {
-    await queryRunner.query(
-      'ALTER TABLE "core"."viewGroup" ADD CONSTRAINT "IDX_VIEW_GROUP_VIEW_ID_FIELD_VALUE_UNIQUE" UNIQUE ("viewId", "fieldValue") DEFERRABLE INITIALLY DEFERRED',
-    );
-  }
+  public async up(_queryRunner: QueryRunner): Promise<void> {}
 
-  public async down(queryRunner: QueryRunner): Promise<void> {
-    await queryRunner.query(
-      'ALTER TABLE "core"."viewGroup" DROP CONSTRAINT "IDX_VIEW_GROUP_VIEW_ID_FIELD_VALUE_UNIQUE"',
-    );
-  }
+  public async down(_queryRunner: QueryRunner): Promise<void> {}
 }

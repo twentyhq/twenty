@@ -6,6 +6,7 @@ import { syncApplication } from 'test/integration/metadata/suites/application/ut
 import { findManyObjectMetadataWithIndexes } from 'test/integration/metadata/suites/object-metadata/utils/find-many-object-metadata-with-indexes.util';
 import { findViewGroups } from 'test/integration/metadata/suites/view-group/utils/find-view-groups.util';
 import { findViews } from 'test/integration/metadata/suites/view/utils/find-views.util';
+import { updateOneViewGroup } from 'test/integration/metadata/suites/view-group/utils/update-one-view-group.util';
 import { updateOneView } from 'test/integration/metadata/suites/view/utils/update-one-view.util';
 import { type ViewManifest } from 'twenty-shared/application';
 import { FieldMetadataType } from 'twenty-shared/types';
@@ -15,7 +16,18 @@ const TEST_APP_ID = uuidv4();
 const TEST_ROLE_ID = uuidv4();
 const STAGE_FIELD_ID = uuidv4();
 const VIEW_ID = uuidv4();
+const PRIORITY_FIELD_ID = uuidv4();
 const STAGE_VALUES = ['TO_RESEARCH', 'TO_CONTACT'];
+const PRIORITY_VALUES = ['TO_RESEARCH', 'URGENT'];
+
+const buildSelectOptions = (values: string[]) =>
+  values.map((value, position) => ({
+    id: uuidv4(),
+    value,
+    label: value,
+    color: 'gray' as const,
+    position,
+  }));
 
 const prospectObject = buildDefaultObjectManifest({
   applicationUniversalIdentifier: TEST_APP_ID,
@@ -30,13 +42,14 @@ const prospectObject = buildDefaultObjectManifest({
       type: FieldMetadataType.SELECT,
       name: 'stage',
       label: 'Stage',
-      options: STAGE_VALUES.map((value, position) => ({
-        id: uuidv4(),
-        value,
-        label: value,
-        color: 'gray',
-        position,
-      })),
+      options: buildSelectOptions(STAGE_VALUES),
+    },
+    {
+      universalIdentifier: PRIORITY_FIELD_ID,
+      type: FieldMetadataType.SELECT,
+      name: 'priority',
+      label: 'Priority',
+      options: buildSelectOptions(PRIORITY_VALUES),
     },
   ],
 });
@@ -65,15 +78,18 @@ const buildManifest = (viewOverrides?: Partial<ViewManifest>) =>
     },
   });
 
-const findGroupValues = async (viewId: string) => {
+const findGroups = async (viewId: string) => {
   const { data } = await findViewGroups({
     viewId,
-    gqlFields: 'id fieldValue',
+    gqlFields: 'id fieldValue isVisible position',
     expectToFail: false,
   });
 
-  return data.getViewGroups.map(({ fieldValue }) => fieldValue).sort();
+  return data.getViewGroups;
 };
+
+const findGroupValues = async (viewId: string) =>
+  (await findGroups(viewId)).map(({ fieldValue }) => fieldValue).sort();
 
 describe('Manifest sync - view groups declared after the workspace grouped the view', () => {
   beforeEach(async () => {
@@ -93,7 +109,9 @@ describe('Manifest sync - view groups declared after the workspace grouped the v
     });
   });
 
-  const groupViewByStage = async (): Promise<string> => {
+  const groupViewBy = async (
+    fieldName: 'stage' | 'priority',
+  ): Promise<string> => {
     const objects = await findManyObjectMetadataWithIndexes({
       expectToFail: false,
     });
@@ -101,7 +119,9 @@ describe('Manifest sync - view groups declared after the workspace grouped the v
       ({ universalIdentifier }) =>
         universalIdentifier === prospectObject.universalIdentifier,
     );
-    const stageField = object?.fieldsList.find(({ name }) => name === 'stage');
+    const groupByField = object?.fieldsList.find(
+      ({ name }) => name === fieldName,
+    );
 
     const { data: viewsData } = await findViews({
       objectMetadataId: object?.id,
@@ -113,7 +133,10 @@ describe('Manifest sync - view groups declared after the workspace grouped the v
 
     await updateOneView({
       viewId,
-      input: { id: viewId, mainGroupByFieldMetadataId: stageField?.id },
+      input: {
+        id: viewId,
+        mainGroupByFieldMetadataId: groupByField?.id ?? null,
+      },
       expectToFail: false,
     });
 
@@ -125,26 +148,100 @@ describe('Manifest sync - view groups declared after the workspace grouped the v
     groups: declaredGroups,
   });
 
-  it('fails and leaves the view untouched when a declared value already has a group', async () => {
-    const viewId = await groupViewByStage();
-    const generatedGroupValues = ['', ...STAGE_VALUES].sort();
+  it('takes over the groups the workspace has for the declared values, keeping their position and visibility', async () => {
+    const viewId = await groupViewBy('stage');
 
-    expect(await findGroupValues(viewId)).toEqual(generatedGroupValues);
+    expect(await findGroupValues(viewId)).toEqual(
+      ['', ...STAGE_VALUES].sort(),
+    );
+
+    const toContactGroup = (await findGroups(viewId)).find(
+      ({ fieldValue }) => fieldValue === 'TO_CONTACT',
+    );
+
+    await updateOneViewGroup({
+      input: {
+        id: toContactGroup?.id ?? '',
+        update: { isVisible: false, position: 7 },
+      },
+      expectToFail: false,
+    });
 
     const { errors } = await syncApplication({
       manifest: manifestDeclaringGroups,
       inferDeletionFromMissingEntities: false,
-      expectToFail: true,
+      expectToFail: false,
     });
 
-    expect(JSON.stringify(errors)).toContain(
-      'is not available as it is already used by view group',
+    expect(errors).toBeUndefined();
+
+    const groups = await findGroups(viewId);
+
+    expect(groups.map(({ fieldValue }) => fieldValue).sort()).toEqual(
+      ['', ...STAGE_VALUES].sort(),
     );
-    expect(await findGroupValues(viewId)).toEqual(generatedGroupValues);
+    expect(
+      groups.find(({ fieldValue }) => fieldValue === 'TO_CONTACT'),
+    ).toMatchObject({ isVisible: false, position: 7 });
+    expect(
+      groups.find(({ fieldValue }) => fieldValue === 'TO_RESEARCH'),
+    ).toMatchObject({ isVisible: true, position: 0 });
+    expect(
+      groups.find(({ fieldValue }) => fieldValue === 'TO_CONTACT')?.id,
+    ).not.toBe(toContactGroup?.id);
+  }, 60000);
+
+  it('keeps the taken over customization on the next sync', async () => {
+    const viewId = await groupViewBy('stage');
+    const toContactGroup = (await findGroups(viewId)).find(
+      ({ fieldValue }) => fieldValue === 'TO_CONTACT',
+    );
+
+    await updateOneViewGroup({
+      input: { id: toContactGroup?.id ?? '', update: { isVisible: false } },
+      expectToFail: false,
+    });
+
+    await syncApplication({
+      manifest: manifestDeclaringGroups,
+      inferDeletionFromMissingEntities: false,
+      expectToFail: false,
+    });
+    await syncApplication({
+      manifest: manifestDeclaringGroups,
+      inferDeletionFromMissingEntities: false,
+      expectToFail: false,
+    });
+
+    expect(
+      (await findGroups(viewId)).find(
+        ({ fieldValue }) => fieldValue === 'TO_CONTACT',
+      ),
+    ).toMatchObject({ isVisible: false });
+  }, 60000);
+
+  it('lets the workspace regroup by a field sharing a value, and back', async () => {
+    await syncApplication({
+      manifest: manifestDeclaringGroups,
+      inferDeletionFromMissingEntities: false,
+      expectToFail: false,
+    });
+
+    const viewId = await groupViewBy('priority');
+
+    expect(await findGroupValues(viewId)).toEqual(
+      ['', ...PRIORITY_VALUES].sort(),
+    );
+
+    await groupViewBy('stage');
+
+    expect(await findGroupValues(viewId)).toEqual(
+      ['', ...STAGE_VALUES].sort(),
+    );
   }, 60000);
 
   it('succeeds once the workspace removed the grouping', async () => {
-    const viewId = await groupViewByStage();
+    const viewId = await groupViewBy('stage');
 
     await updateOneView({
       viewId,

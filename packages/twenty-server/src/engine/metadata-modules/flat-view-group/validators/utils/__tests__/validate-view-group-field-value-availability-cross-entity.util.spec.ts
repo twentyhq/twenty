@@ -4,10 +4,20 @@ import { validateViewGroupFieldValueAvailabilityCrossEntity } from 'src/engine/m
 
 const VIEW_UNIVERSAL_IDENTIFIER = v4();
 
+const APPLICATION_UNIVERSAL_IDENTIFIER = v4();
+
 const buildViewGroup = (fieldValue: string) => ({
   universalIdentifier: v4(),
   viewUniversalIdentifier: VIEW_UNIVERSAL_IDENTIFIER,
   fieldValue,
+  isActive: true,
+  overrides: null as Record<string, { isActive?: boolean }> | null,
+  applicationUniversalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,
+});
+
+const deactivate = (viewGroup: ViewGroup): ViewGroup => ({
+  ...viewGroup,
+  overrides: { [v4()]: { isActive: false } },
 });
 
 type ViewGroup = ReturnType<typeof buildViewGroup>;
@@ -118,6 +128,34 @@ describe('validateViewGroupFieldValueAvailabilityCrossEntity', () => {
         })),
       }),
     ).toEqual([]);
+  });
+
+  it('accepts a value held by an inactive group, as after regrouping by another field', () => {
+    const inactiveToResearch = deactivate(toResearch);
+    const created = buildViewGroup('TO_RESEARCH');
+
+    expect(
+      validate({
+        workspace: [inactiveToResearch],
+        final: [inactiveToResearch, created],
+        created: [created],
+      }),
+    ).toEqual([]);
+  });
+
+  it('refuses reactivating a group whose value is taken', () => {
+    const inactiveToResearch = deactivate(toResearch);
+    const reactivated = { ...toResearch, overrides: null };
+    const duplicate = buildViewGroup('TO_RESEARCH');
+
+    const failures = validate({
+      workspace: [inactiveToResearch, duplicate],
+      final: [reactivated, duplicate],
+      updated: [{ viewGroup: reactivated, update: { overrides: null } }],
+    });
+
+    expect(failures).toHaveLength(1);
+    expect(failures[0].type).toBe('update');
   });
 
   it('keeps accepting a reorder on a view that already has duplicates', () => {

@@ -2,7 +2,7 @@ import { getAppProviderByClassName } from 'test/integration/utils/get-app-provid
 import { type QueryRunner } from 'typeorm';
 import { v4 } from 'uuid';
 
-import { AddViewGroupFieldValueUniqueConstraintSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-75/2-75-instance-command-slow-1798014303483-add-view-group-field-value-unique-constraint';
+import { DeleteDuplicateViewGroupsSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-75/2-75-instance-command-slow-1798014303483-delete-duplicate-view-groups';
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 jest.useRealTimers();
@@ -14,13 +14,13 @@ type ViewRow = {
   otherApplicationId: string;
 };
 
-describe('2-75 slow instance command 1798014303483 - view group field value unique constraint (integration)', () => {
-  let command: AddViewGroupFieldValueUniqueConstraintSlowInstanceCommand;
+describe('2-75 slow instance command 1798014303483 - delete duplicate view groups (integration)', () => {
+  let command: DeleteDuplicateViewGroupsSlowInstanceCommand;
   let queryRunner: QueryRunner;
   let view: ViewRow;
 
   beforeAll(() => {
-    command = new AddViewGroupFieldValueUniqueConstraintSlowInstanceCommand(
+    command = new DeleteDuplicateViewGroupsSlowInstanceCommand(
       getAppProviderByClassName<WorkspaceCacheService>('WorkspaceCacheService'),
     );
   });
@@ -29,7 +29,6 @@ describe('2-75 slow instance command 1798014303483 - view group field value uniq
     queryRunner = globalThis.testDataSource.createQueryRunner();
     await queryRunner.connect();
     await queryRunner.startTransaction();
-    await command.down(queryRunner);
 
     [view] = await queryRunner.query(
       `SELECT "view"."id", "view"."workspaceId", "view"."applicationId",
@@ -51,18 +50,31 @@ describe('2-75 slow instance command 1798014303483 - view group field value uniq
     fieldValue,
     createdAt,
     applicationId = view.applicationId,
+    isActive = true,
+    overrides = null,
   }: {
     fieldValue: string;
     createdAt: string;
     applicationId?: string;
+    isActive?: boolean;
+    overrides?: Record<string, { isActive: boolean }> | null;
   }): Promise<string> => {
     const id = v4();
 
     await queryRunner.query(
       `INSERT INTO "core"."viewGroup"
-        ("id", "universalIdentifier", "workspaceId", "viewId", "applicationId", "fieldValue", "createdAt")
-        VALUES ($1, $1, $2, $3, $4, $5, $6)`,
-      [id, view.workspaceId, view.id, applicationId, fieldValue, createdAt],
+        ("id", "universalIdentifier", "workspaceId", "viewId", "applicationId", "fieldValue", "createdAt", "isActive", "overrides")
+        VALUES ($1, $1, $2, $3, $4, $5, $6, $7, $8)`,
+      [
+        id,
+        view.workspaceId,
+        view.id,
+        applicationId,
+        fieldValue,
+        createdAt,
+        isActive,
+        overrides,
+      ],
     );
 
     return id;
@@ -77,7 +89,7 @@ describe('2-75 slow instance command 1798014303483 - view group field value uniq
     return rows.map(({ id }) => id).sort();
   };
 
-  it('keeps one group per value, the declared one first, then enforces uniqueness', async () => {
+  it('keeps one group per value, the declared one first', async () => {
     const generatedId = await insertViewGroup({
       fieldValue: 'SAME_OWNER',
       createdAt: '2026-01-01T00:00:00Z',
@@ -111,15 +123,33 @@ describe('2-75 slow instance command 1798014303483 - view group field value uniq
         uniqueId,
       ]),
     ).toEqual([declaredId, ownedByViewApplicationId, uniqueId].sort());
+  });
 
-    await command.up(queryRunner);
-    await insertViewGroup({
-      fieldValue: 'UNIQUE',
+  it('leaves inactive groups and the active group sharing their value', async () => {
+    const deactivatedByOverrideId = await insertViewGroup({
+      fieldValue: 'REGROUPED',
+      createdAt: '2026-01-02T00:00:00Z',
+      overrides: { [v4()]: { isActive: false } },
+    });
+    const deactivatedId = await insertViewGroup({
+      fieldValue: 'REGROUPED',
       createdAt: '2026-01-03T00:00:00Z',
+      isActive: false,
+    });
+    const workspaceId = await insertViewGroup({
+      fieldValue: 'REGROUPED',
+      createdAt: '2026-01-01T00:00:00Z',
+      applicationId: view.otherApplicationId,
     });
 
-    await expect(
-      queryRunner.query('SET CONSTRAINTS ALL IMMEDIATE'),
-    ).rejects.toThrow('IDX_VIEW_GROUP_VIEW_ID_FIELD_VALUE_UNIQUE');
+    await command.runDataMigration(queryRunner);
+
+    expect(
+      await findRemainingIds([
+        deactivatedByOverrideId,
+        deactivatedId,
+        workspaceId,
+      ]),
+    ).toEqual([deactivatedByOverrideId, deactivatedId, workspaceId].sort());
   });
 });

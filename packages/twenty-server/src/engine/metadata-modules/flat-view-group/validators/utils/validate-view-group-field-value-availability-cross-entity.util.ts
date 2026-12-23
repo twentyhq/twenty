@@ -1,6 +1,7 @@
 import { msg, t } from '@lingui/core/macro';
 import { isDefined } from 'twenty-shared/utils';
 
+import { isFlatEntityActive } from 'src/engine/metadata-modules/overrides/utils/is-flat-entity-active.util';
 import { ViewExceptionCode } from 'src/engine/metadata-modules/view/exceptions/view.exception';
 import { type OrchestratorFailureReport } from 'src/engine/workspace-manager/workspace-migration/types/workspace-migration-orchestrator.type';
 import { type UniversalFlatViewGroup } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-view-group.type';
@@ -12,7 +13,12 @@ type ViewGroupMaps = {
       string,
       Pick<
         UniversalFlatViewGroup,
-        'universalIdentifier' | 'viewUniversalIdentifier' | 'fieldValue'
+        | 'universalIdentifier'
+        | 'viewUniversalIdentifier'
+        | 'fieldValue'
+        | 'isActive'
+        | 'overrides'
+        | 'applicationUniversalIdentifier'
       >
     >
   >;
@@ -24,7 +30,8 @@ type ViewGroupActions = {
   delete: { universalIdentifier: string }[];
 };
 
-// Final state, so one migration can swap values; workspace-wide, as an app build does not hold the groups the workspace added to its views
+// Final state, so one migration can swap values; workspace-wide, as an app build does not hold the groups the workspace added to its views.
+// Inactive groups are skipped: a regrouped view keeps the application's groups for its former field.
 export const validateViewGroupFieldValueAvailabilityCrossEntity = ({
   workspaceFlatViewGroupMaps,
   optimisticUniversalFlatMaps: { flatViewGroupMaps },
@@ -37,6 +44,18 @@ export const validateViewGroupFieldValueAvailabilityCrossEntity = ({
   const validationErrors: Pick<OrchestratorFailureReport, 'viewGroup'> = {
     viewGroup: [],
   };
+  const isInactiveInWorkspace = (universalIdentifier: string) => {
+    const workspaceFlatViewGroup =
+      workspaceFlatViewGroupMaps?.byUniversalIdentifier[universalIdentifier];
+
+    return (
+      isDefined(workspaceFlatViewGroup) &&
+      !isFlatEntityActive({
+        metadataName: 'viewGroup',
+        flatEntity: workspaceFlatViewGroup,
+      })
+    );
+  };
 
   const viewGroupsToValidate = [
     ...orchestratorActionsReport.viewGroup.create.flatMap(({ flatEntities }) =>
@@ -47,8 +66,10 @@ export const validateViewGroupFieldValueAvailabilityCrossEntity = ({
     ),
     ...orchestratorActionsReport.viewGroup.update
       .filter(
-        ({ update }) =>
-          'fieldValue' in update || 'viewUniversalIdentifier' in update,
+        ({ universalIdentifier, update }) =>
+          'fieldValue' in update ||
+          'viewUniversalIdentifier' in update ||
+          isInactiveInWorkspace(universalIdentifier),
       )
       .map(({ universalIdentifier }) => ({
         universalIdentifier,
@@ -71,15 +92,25 @@ export const validateViewGroupFieldValueAvailabilityCrossEntity = ({
   })
     .filter(isDefined)
     .filter(
-      ({ universalIdentifier }) =>
-        !deletedUniversalIdentifiers.has(universalIdentifier),
+      (flatViewGroup) =>
+        !deletedUniversalIdentifiers.has(flatViewGroup.universalIdentifier) &&
+        isFlatEntityActive({
+          metadataName: 'viewGroup',
+          flatEntity: flatViewGroup,
+        }),
     );
 
   for (const { universalIdentifier, type } of viewGroupsToValidate) {
     const flatViewGroup =
       flatViewGroupMaps.byUniversalIdentifier[universalIdentifier];
 
-    if (!isDefined(flatViewGroup)) {
+    if (
+      !isDefined(flatViewGroup) ||
+      !isFlatEntityActive({
+        metadataName: 'viewGroup',
+        flatEntity: flatViewGroup,
+      })
+    ) {
       continue;
     }
 

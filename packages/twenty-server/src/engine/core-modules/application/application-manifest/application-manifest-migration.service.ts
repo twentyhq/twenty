@@ -30,6 +30,7 @@ import { ConnectedAccountMetadataService } from 'src/engine/metadata-modules/con
 import { findFlatEntityByUniversalIdentifierOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier-or-throw.util';
 import { getMetadataFlatEntityMapsKey } from 'src/engine/metadata-modules/flat-entity/utils/get-metadata-flat-entity-maps-key.util';
 import { addFieldMetadataOptionDeletionsToOperationRecord } from 'src/engine/core-modules/application/application-manifest/utils/add-field-metadata-option-deletions-to-operation-record.util';
+import { takeOverCollidingViewGroupsInOperationRecord } from 'src/engine/core-modules/application/application-manifest/utils/take-over-colliding-view-groups-in-operation-record.util';
 import { findForeignFieldMetadataOptionsCollidingWithApplicationOptionsOrThrow } from 'src/engine/core-modules/application/application-manifest/utils/find-foreign-field-metadata-options-colliding-with-application-options-or-throw.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { TWENTY_STANDARD_APPLICATION } from 'src/engine/workspace-manager/twenty-standard-application/constants/twenty-standard-applications';
@@ -313,7 +314,19 @@ export class ApplicationManifestMigrationService {
     const allFlatEntityOperationRecordByMetadataName =
       addFieldMetadataOptionDeletionsToOperationRecord({
         allFlatEntityOperationRecordByMetadataName:
-          fromToFlatEntityOperationRecordByMetadataName,
+          takeOverCollidingViewGroupsInOperationRecord({
+            allFlatEntityOperationRecordByMetadataName:
+              fromToFlatEntityOperationRecordByMetadataName,
+            existingFlatViewGroupMaps:
+              existingAllFlatEntityMaps.flatViewGroupMaps,
+            existingFlatViewMaps: existingAllFlatEntityMaps.flatViewMaps,
+            existingFlatFieldMetadataMaps:
+              existingAllFlatEntityMaps.flatFieldMetadataMaps,
+            toFlatViewGroupMaps: toAllUniversalFlatEntityMaps.flatViewGroupMaps,
+            toFlatViewMaps: toAllUniversalFlatEntityMaps.flatViewMaps,
+            workspaceCustomApplicationUniversalIdentifier:
+              workspaceCustomFlatApplication.universalIdentifier,
+          }),
         flatFieldMetadataOptionsToDelete:
           findForeignFieldMetadataOptionsCollidingWithApplicationOptionsOrThrow(
             {
