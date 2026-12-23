@@ -10,6 +10,7 @@ import {
   buildDriveAttachment,
   buildLinkPreviewEvent,
   buildMentionEvent,
+  buildStreamStoppedEvent,
   buildUploadedAttachment,
 } from 'src/__tests__/utils/google-chat-event-fixtures';
 import { stubGoogleChatApi } from 'src/__tests__/utils/stub-google-chat-api';
@@ -18,6 +19,7 @@ import {
   GOOGLE_CHAT_ASSISTANT_PROGRESS_TEXT,
   GOOGLE_CHAT_ASSISTANT_THINKING_TEXT,
 } from 'src/logic-functions/constants/google-chat-assistant-thinking-text';
+import { GOOGLE_CHAT_ASSISTANT_STOPPED_TEXT } from 'src/logic-functions/constants/google-chat-assistant-stopped-text';
 import { GOOGLE_CHAT_ASSISTANT_UNSUPPORTED_MESSAGE_TEXT } from 'src/logic-functions/constants/google-chat-assistant-unsupported-message-text';
 import { GOOGLE_CHAT_CONNECT_CODE_INVALID_TEXT } from 'src/logic-functions/constants/google-chat-connect-code-invalid-text';
 import { GOOGLE_CHAT_DOMAIN_CONFLICT_TEXT } from 'src/logic-functions/constants/google-chat-domain-conflict-text';
@@ -285,6 +287,49 @@ describe('Google Chat event handler', () => {
         'You have 3 open deals.',
       ]);
       expect(apiCalls[2].body.chunkToken).toBe('token-2');
+    });
+
+    it('ends a streamed reply with a note when the member presses Stop', async () => {
+      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+      runAgent.mockImplementation(async () => {
+        await handle(
+          buildStreamStoppedEvent('spaces/5-V3-aAAAAE/streamMessages/reply-1'),
+        );
+        await vi.advanceTimersByTimeAsync(10_000);
+
+        return {
+          success: true,
+          result: { response: 'You have 3 open deals.' },
+        };
+      });
+
+      try {
+        expect(
+          await handle(
+            buildDirectMessageEvent({ text: 'How many open deals?' }),
+          ),
+        ).toBe('FAILED');
+      } finally {
+        vi.useRealTimers();
+      }
+
+      expect(sentTexts()).toEqual([
+        GOOGLE_CHAT_ASSISTANT_PROGRESS_TEXT,
+        GOOGLE_CHAT_ASSISTANT_STOPPED_TEXT,
+      ]);
+      expect(coreClientFake.state.requests).toMatchObject([
+        { status: 'FAILED' },
+      ]);
+    });
+
+    it('notes a Stop for a reply that is no longer streaming and answers nothing', async () => {
+      expect(
+        await handle(
+          buildStreamStoppedEvent('spaces/5-V3-aAAAAE/streamMessages/gone'),
+        ),
+      ).toBe('STOP_REQUESTED');
+      expect(apiCalls).toEqual([]);
+      expect(runAgent).not.toHaveBeenCalled();
     });
 
     it('falls back to a placeholder in the thread of the message where Google Chat does not stream', async () => {

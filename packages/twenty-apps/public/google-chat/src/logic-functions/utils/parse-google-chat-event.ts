@@ -110,5 +110,17 @@ export const parseGoogleChatEvent = (
     };
   }
 
+  const stoppedStreamMessageName =
+    event?.chat?.systemCommandPayload?.systemCommandMetadata?.cancelStream
+      ?.streamMessage;
+
+  if (isNonEmptyString(stoppedStreamMessageName)) {
+    return {
+      kind: 'STREAM_STOPPED',
+      sender,
+      streamMessageName: stoppedStreamMessageName,
+    };
+  }
+
   return undefined;
 };
