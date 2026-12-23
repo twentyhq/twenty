@@ -47,10 +47,13 @@ export default defineApplication({
       type: FieldType.SELECT,
       options: [
         {
-          label: 'Calls made and received',
+          label: 'Outgoing and incoming calls',
           value: ALLO_CONTACT_CREATION_POLICY.outboundAndInbound,
         },
-        { label: 'Calls made', value: ALLO_CONTACT_CREATION_POLICY.outbound },
+        {
+          label: 'Outgoing calls',
+          value: ALLO_CONTACT_CREATION_POLICY.outbound,
+        },
         { label: 'Never', value: ALLO_CONTACT_CREATION_POLICY.none },
       ],
       isSecret: false,

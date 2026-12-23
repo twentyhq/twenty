@@ -32,22 +32,22 @@ const StyledDirectionSkeleton = styled.div<{ $isActive: boolean }>`
 `;
 
 type AlloContactAutoCreationIconProps = {
-  isMadeActive: boolean;
-  isReceivedActive: boolean;
+  isOutgoingActive: boolean;
+  isIncomingActive: boolean;
 };
 
 export const AlloContactAutoCreationIcon = ({
-  isMadeActive,
-  isReceivedActive,
+  isOutgoingActive,
+  isIncomingActive,
 }: AlloContactAutoCreationIconProps) => (
   <StyledIconContainer>
-    <StyledDirectionSkeleton $isActive={isMadeActive}>
+    <StyledDirectionSkeleton $isActive={isOutgoingActive}>
       <IconArrowUp
         size={THEME_COMMON.icon.size.sm}
         stroke={THEME_COMMON.icon.stroke.md}
       />
     </StyledDirectionSkeleton>
-    <StyledDirectionSkeleton $isActive={isReceivedActive}>
+    <StyledDirectionSkeleton $isActive={isIncomingActive}>
       <IconArrowDown
         size={THEME_COMMON.icon.size.sm}
         stroke={THEME_COMMON.icon.stroke.md}

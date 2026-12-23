@@ -29,28 +29,28 @@ export const AlloContactAutoCreationSection = ({
         {
           value: ALLO_CONTACT_CREATION_POLICY.outboundAndInbound,
           cardMedia: (
-            <AlloContactAutoCreationIcon isMadeActive isReceivedActive />
+            <AlloContactAutoCreationIcon isOutgoingActive isIncomingActive />
           ),
-          title: t('Made and Received'),
+          title: t('Outgoing and incoming'),
           description: t('People your team called and received calls from.'),
         },
         {
           value: ALLO_CONTACT_CREATION_POLICY.outbound,
           cardMedia: (
             <AlloContactAutoCreationIcon
-              isMadeActive
-              isReceivedActive={false}
+              isOutgoingActive
+              isIncomingActive={false}
             />
           ),
-          title: t('Made'),
+          title: t('Outgoing'),
           description: t('People your team called.'),
         },
         {
           value: ALLO_CONTACT_CREATION_POLICY.none,
           cardMedia: (
             <AlloContactAutoCreationIcon
-              isMadeActive={false}
-              isReceivedActive={false}
+              isOutgoingActive={false}
+              isIncomingActive={false}
             />
           ),
           title: t('None'),
