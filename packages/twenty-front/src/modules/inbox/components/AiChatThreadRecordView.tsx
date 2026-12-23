@@ -20,7 +20,12 @@ export const AiChatThreadRecordView = ({
   );
 
   if (isAiChatInboxEnabled) {
-    return <InboxThreadPageContent threadId={objectRecordId} />;
+    return (
+      <InboxThreadPageContent
+        threadId={objectRecordId}
+        headerTitleMode="breadcrumb"
+      />
+    );
   }
 
   if (isInSidePanel) {
