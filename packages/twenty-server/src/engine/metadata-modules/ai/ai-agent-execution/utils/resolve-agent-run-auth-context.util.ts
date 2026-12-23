@@ -4,7 +4,6 @@ import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/wo
 import { type ResolvedAgentRunPersona } from 'src/engine/metadata-modules/ai/ai-agent-execution/types/resolved-agent-run-persona.type';
 import { buildAgentRunAuthContext } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/build-agent-run-auth-context.util';
 
-// What the run reads and acts with, for its tools as for the records that wake it up. Undefined when it may read nothing
 export const resolveAgentRunAuthContext = ({
   persona,
   authContext,

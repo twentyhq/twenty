@@ -6,7 +6,6 @@ import { isRoleLimitedOAuthClient } from 'src/engine/core-modules/application/ut
 import { type AccessLimit } from 'src/engine/core-modules/auth/types/access-limit.schema';
 import { type UserWorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 
-// The run acts under its own agent and application, so those of its starter become limits
 export const buildRunLimits = ({
   agentId,
   application,
