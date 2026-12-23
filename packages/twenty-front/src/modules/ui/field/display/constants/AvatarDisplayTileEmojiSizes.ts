@@ -4,6 +4,6 @@ export const AVATAR_DISPLAY_TILE_EMOJI_SIZES: Record<
   TintedIconTileSize,
   number
 > = {
-  md: 10,
-  lg: 14,
+  md: 8,
+  lg: 10,
 };
