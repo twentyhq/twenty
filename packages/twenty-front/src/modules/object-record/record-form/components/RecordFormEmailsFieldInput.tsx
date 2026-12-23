@@ -1,4 +1,6 @@
 import { EmailsFieldMenuItem } from '@/object-record/record-field/ui/meta-types/input/components/EmailsFieldMenuItem';
+import { MultiItemFieldCategorySelect } from '@/object-record/record-field/ui/meta-types/input/components/MultiItemFieldCategorySelect';
+import { MultiItemFieldCategorySlot } from '@/object-record/record-field/ui/meta-types/input/components/MultiItemFieldCategorySlot';
 import { MultiItemFieldEditedItem } from '@/object-record/record-field/ui/meta-types/input/components/MultiItemFieldEditedItem';
 import { RecordFormMultiItemList } from '@/object-record/record-form/components/RecordFormMultiItemList';
 import { MultiItemFieldInputRow } from '@/object-record/record-field/ui/meta-types/input/components/MultiItemFieldInputRow';
@@ -6,6 +8,8 @@ import { MultiItemFieldSaveButton } from '@/object-record/record-field/ui/meta-t
 import { MultiItemFieldTextInput } from '@/object-record/record-field/ui/meta-types/input/components/MultiItemFieldTextInput';
 import { useMultiItemInput } from '@/object-record/record-field/ui/meta-types/input/hooks/useMultiItemInput';
 import { type MultiItemFieldInputSpacing } from '@/object-record/record-field/ui/meta-types/input/types/MultiItemFieldInputSpacing';
+import { type EmailRecord } from '@/object-record/record-field/ui/meta-types/input/types/EmailRecord';
+import { createEmailsFromFieldValue } from '@/object-record/record-field/ui/meta-types/input/utils/createEmailsFromFieldValue';
 import { computeUpdatedMultiItemFieldItems } from '@/object-record/record-field/ui/meta-types/input/utils/computeUpdatedMultiItemFieldItems';
 import { getRecordFormItemIndexAfterSave } from '@/object-record/record-form/utils/getRecordFormItemIndexAfterSave';
 import { recordFieldInputIsFieldInErrorComponentState } from '@/object-record/record-field/ui/states/recordFieldInputIsFieldInErrorComponentState';
@@ -16,29 +20,34 @@ import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { useId, useRef, useState } from 'react';
 import { MULTI_ITEM_FIELD_DEFAULT_MAX_VALUES } from 'twenty-shared/constants';
+import { type FieldMetadataCategoryOption } from 'twenty-shared/types';
 import { emailSchema, isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { Field } from 'twenty-ui/primitives/input';
 import { useCopyToClipboard } from '~/hooks/useCopyToClipboard';
 import { moveArrayItem } from '~/utils/array/moveArrayItem';
 import { toSpliced } from '~/utils/array/toSpliced';
 
-const getEmailText = (email: string) => email;
+const getEmailText = ({ email }: EmailRecord) => email;
 
 const validateEmail = (input: string) => ({
   isValid: emailSchema.safeParse(input).success,
   errorMessage: '',
 });
 
-const getEmailsFromValue = (value: FieldEmailsValue | undefined) =>
-  [
-    isNonEmptyString(value?.primaryEmail) ? value.primaryEmail : null,
-    ...(value?.additionalEmails ?? []),
-  ].filter(isDefined);
-
-const getEmailsValue = (emails: string[]): FieldEmailsValue => {
+const getEmailsValue = (emails: EmailRecord[]): FieldEmailsValue => {
   const [primaryEmail, ...additionalEmails] = emails;
+  const categoryByEmail = Object.fromEntries(
+    emails.flatMap(({ email, category }) =>
+      isDefined(category) ? [[email, category]] : [],
+    ),
+  );
 
-  return { primaryEmail: primaryEmail ?? '', additionalEmails };
+  return {
+    primaryEmail: primaryEmail?.email ?? '',
+    additionalEmails: additionalEmails.map(({ email }) => email),
+    categories:
+      Object.keys(categoryByEmail).length > 0 ? categoryByEmail : null,
+  };
 };
 
 type RecordFormEmailsFieldInputProps = {
@@ -46,6 +55,7 @@ type RecordFormEmailsFieldInputProps = {
   defaultValue?: FieldEmailsValue;
   maxNumberOfValues?: number | null;
   placeholder?: string;
+  categories?: FieldMetadataCategoryOption[];
   onChange: (value: FieldEmailsValue) => void;
 };
 
@@ -54,6 +64,7 @@ export const RecordFormEmailsFieldInput = ({
   defaultValue,
   maxNumberOfValues,
   placeholder,
+  categories = [],
   onChange,
 }: RecordFormEmailsFieldInputProps) => {
   const { t } = useLingui();
@@ -68,19 +79,27 @@ export const RecordFormEmailsFieldInput = ({
   const isSingleItemMode = maxItemCount === 1;
 
   const [savedEmails, setSavedEmails] = useState(() =>
-    getEmailsFromValue(defaultValue),
+    createEmailsFromFieldValue(defaultValue),
   );
   const [shouldFocusInput, setShouldFocusInput] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const [isInvalidInputLeft, setIsInvalidInputLeft] = useState(false);
+
+  const hasCategories = isNonEmptyArray(categories);
+  const [categoryDraft, setCategoryDraft] = useState<string | null>(() =>
+    isSingleItemMode ? (savedEmails[0]?.category ?? null) : null,
+  );
+
+  const findCategory = (categoryValue?: string | null) =>
+    categories.find((category) => category.value === categoryValue);
 
   const {
     isInputOpen,
     editedItemIndex,
     inputValue,
     hasError,
-    startAddingItem,
-    startEditingItem,
+    startAddingItem: startAddingItemInput,
+    startEditingItem: startEditingItemInput,
     closeInput,
     handleInputChange,
     validateInputValue,
@@ -93,7 +112,23 @@ export const RecordFormEmailsFieldInput = ({
     validateInput: validateEmail,
   });
 
-  const openNextInput = (emails: string[]) => {
+  const startAddingItem = () => {
+    setCategoryDraft(null);
+    startAddingItemInput();
+  };
+
+  const startEditingItem = ({
+    itemIndex,
+    currentItems,
+  }: {
+    itemIndex: number;
+    currentItems: EmailRecord[];
+  }) => {
+    setCategoryDraft(currentItems[itemIndex]?.category ?? null);
+    startEditingItemInput({ itemIndex, currentItems });
+  };
+
+  const openNextInput = (emails: EmailRecord[]) => {
     if (isSingleItemMode && isNonEmptyArray(emails)) {
       startEditingItem({ itemIndex: 0, currentItems: emails });
       return;
@@ -109,15 +144,40 @@ export const RecordFormEmailsFieldInput = ({
 
   const isEditingItemInPlace = isDefined(editedItemIndex) && !isSingleItemMode;
 
-  const getEmailsWithInput = (sanitizedInput: string) =>
+  const getEmailsWithInput = (
+    sanitizedInput: string,
+    category: string | null = categoryDraft,
+  ) =>
     computeUpdatedMultiItemFieldItems({
       sanitizedInput,
       items: savedEmails,
       editingIndex: isSingleItemMode ? 0 : editedItemIndex,
       singleItemMode: isSingleItemMode,
+      formatInput: ({ input, itemIndex }): EmailRecord => {
+        const savedCategory = hasCategories
+          ? category
+          : isDefined(itemIndex)
+            ? savedEmails[itemIndex]?.category
+            : null;
+
+        return {
+          email: input,
+          ...(isDefined(savedCategory) && { category: savedCategory }),
+        };
+      },
     });
 
-  const saveEmails = (emails: string[]) => {
+  const handleCategoryChange = (category: string | null) => {
+    setCategoryDraft(category);
+
+    const sanitizedInput = inputValue.trim();
+
+    if (isNonEmptyString(sanitizedInput) && isInputValueValid(sanitizedInput)) {
+      onChange(getEmailsValue(getEmailsWithInput(sanitizedInput, category)));
+    }
+  };
+
+  const saveEmails = (emails: EmailRecord[]) => {
     setSavedEmails(emails);
     setIsInvalidInputLeft(false);
     setRecordFieldInputIsFieldInError(false);
@@ -221,9 +281,9 @@ export const RecordFormEmailsFieldInput = ({
   }: {
     itemIndex: number;
     getUpdatedEmails: (params: {
-      emails: string[];
+      emails: EmailRecord[];
       itemIndex: number;
-    }) => string[];
+    }) => EmailRecord[];
   }) => {
     const saveResult = saveInputValueBeforeRowAction(itemIndex);
 
@@ -263,6 +323,15 @@ export const RecordFormEmailsFieldInput = ({
         )
       }
     >
+      {hasCategories && (
+        <MultiItemFieldCategorySelect
+          dropdownId={`${instanceId}-email-category`}
+          categories={categories}
+          value={categoryDraft}
+          onChange={handleCategoryChange}
+          inputRef={inputRef}
+        />
+      )}
       <MultiItemFieldTextInput
         ref={inputRef}
         autoFocus={shouldFocusInput}
@@ -284,7 +353,7 @@ export const RecordFormEmailsFieldInput = ({
         hasError={isInputValueInvalid}
         footer={shouldShowInputInFooter ? itemInput : undefined}
       >
-        {visibleEmails?.map((email, index) =>
+        {visibleEmails?.map(({ email, category }, index) =>
           index === editedItemIndex && isEditingItemInPlace ? (
             <MultiItemFieldEditedItem
               key={index}
@@ -301,6 +370,13 @@ export const RecordFormEmailsFieldInput = ({
               showSetAsPrimaryButton={index > 0}
               showCopyButton={true}
               email={email}
+              LeftComponent={
+                hasCategories ? (
+                  <MultiItemFieldCategorySlot
+                    category={findCategory(category)}
+                  />
+                ) : undefined
+              }
               onEdit={() => handleEdit(index)}
               onSetAsPrimary={() =>
                 updateEmails({
