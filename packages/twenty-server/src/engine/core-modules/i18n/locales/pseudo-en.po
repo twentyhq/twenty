@@ -2317,6 +2317,7 @@ msgid "availabilityNativePageKey and availabilityCoreObjectName must match. avai
 msgstr ""
 
 #. js-lingui-id: bhFnpx
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-person-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Avatar"
@@ -7528,6 +7529,12 @@ msgstr ""
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "iCal UID"
+msgstr ""
+
+#. js-lingui-id: 59damQ
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.description"
+msgid "Icon, emoji or image of the chat"
 msgstr ""
 
 #. js-lingui-id: OtYhMx
