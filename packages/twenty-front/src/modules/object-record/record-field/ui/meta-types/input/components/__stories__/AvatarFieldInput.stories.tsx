@@ -3,6 +3,7 @@ import { useStore } from 'jotai';
 import { graphql, http, HttpResponse } from 'msw';
 import { useContext, useState } from 'react';
 import { expect, fn, spyOn, userEvent, waitFor, within } from 'storybook/test';
+import { isDefined } from 'twenty-shared/utils';
 import { Button } from 'twenty-ui/primitives/input';
 
 import { FieldContext } from '@/object-record/record-field/ui/contexts/FieldContext';
@@ -44,7 +45,7 @@ const AvatarFieldInputExample = ({
             args.newValue,
           );
 
-          if (args.skipClose !== true) {
+          if (!args.skipClose) {
             setIsOpen(false);
           }
         },
@@ -199,8 +200,7 @@ export const UploadImage: Story = {
     ...SHARED_DECORATORS,
   ],
   beforeEach: () => {
-    // A headless browser cancels the native file chooser at once, which
-    // drops the pending upload before the story can provide its file.
+    // A headless browser cancels the native file chooser, losing the upload
     const openNativeFileChooser = spyOn(
       HTMLInputElement.prototype,
       'click',
@@ -263,13 +263,17 @@ export const UploadImage: Story = {
         'input[type="file"]',
       );
 
+    if (!isDefined(fileInput)) {
+      throw new Error('The file input is missing');
+    }
+
     expect(fileInput).toHaveAttribute(
       'accept',
       expect.stringContaining('image/png'),
     );
 
     await userEvent.upload(
-      fileInput as HTMLInputElement,
+      fileInput,
       new File(['logo'], 'logo.png', { type: 'image/png' }),
     );
 
