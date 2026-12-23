@@ -32,6 +32,7 @@ import { getFlatFieldsFromFlatObjectMetadata } from 'src/engine/metadata-modules
 import { getLogicFunctionSeedSourceCodeOrThrow } from 'src/engine/core-modules/logic-function/logic-function-resource/utils/get-logic-function-seed-source-code-or-throw.util';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { LogicFunctionPermissionService } from 'src/engine/core-modules/logic-function/logic-function-permission/logic-function-permission.service';
+import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
 import { FindRecordsService } from 'src/engine/core-modules/record-crud/services/find-records.service';
 import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
 import { type WorkflowStepPositionInput } from 'src/engine/core-modules/workflow/dtos/update-workflow-step-position.input';
@@ -88,6 +89,7 @@ export class WorkflowVersionStepOperationsWorkspaceService {
     private readonly featureFlagService: FeatureFlagService,
     private readonly workflowAiAgentStepAgentService: WorkflowAiAgentStepAgentService,
     private readonly logicFunctionPermissionService: LogicFunctionPermissionService,
+    private readonly applicationAccessService: ApplicationAccessService,
   ) {}
 
   private async findFirstActiveObjectMetadata(workspaceId: string) {
@@ -723,8 +725,105 @@ export class WorkflowVersionStepOperationsWorkspaceService {
     }
   }
 
-  // a logic function step later runs as a trigger, so whoever adds it must hold the function's flags
-  async assertCanAddLogicFunctionStepsOrThrow({
+  // app steps later run as a trigger, so whoever adds one must be allowed its app (and a function's flags)
+  async assertCanAddApplicationStepsOrThrow(args: {
+    workspaceId: string;
+    authContext: WorkspaceAuthContext | undefined;
+    steps: WorkflowAction[];
+    existingSteps: WorkflowAction[];
+  }): Promise<void> {
+    await this.assertCanAddLogicFunctionStepsOrThrow(args);
+    await this.assertCanAddMcpToolStepsOrThrow(args);
+  }
+
+  private async assertCanAddMcpToolStepsOrThrow({
+    workspaceId,
+    authContext,
+    steps,
+    existingSteps,
+  }: {
+    workspaceId: string;
+    authContext: WorkspaceAuthContext | undefined;
+    steps: WorkflowAction[];
+    existingSteps: WorkflowAction[];
+  }): Promise<void> {
+    if (!isDefined(authContext)) {
+      return;
+    }
+
+    const existingMcpServerIdByStepId = new Map(
+      existingSteps.flatMap((step) =>
+        step.type === WorkflowActionType.MCP_TOOL
+          ? [[step.id, step.settings.input.mcpServerId]]
+          : [],
+      ),
+    );
+
+    const addedMcpServerIds = new Set(
+      steps.flatMap((step) =>
+        step.type === WorkflowActionType.MCP_TOOL &&
+        existingMcpServerIdByStepId.get(step.id) !==
+          step.settings.input.mcpServerId
+          ? [step.settings.input.mcpServerId]
+          : [],
+      ),
+    );
+
+    if (addedMcpServerIds.size === 0) {
+      return;
+    }
+
+    const { flatMcpServerMaps } =
+      await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
+        { workspaceId, flatMapsKeys: ['flatMcpServerMaps'] },
+      );
+
+    const addedMcpServers = [...addedMcpServerIds].flatMap((mcpServerId) => {
+      const flatMcpServer = findFlatEntityByIdInFlatEntityMaps({
+        flatEntityId: mcpServerId,
+        flatEntityMaps: flatMcpServerMaps,
+      });
+
+      return isDefined(flatMcpServer) ? [flatMcpServer] : [];
+    });
+
+    const unauthorizedApplicationIds =
+      await this.applicationAccessService.findUnauthorizedApplicationIds({
+        workspaceId,
+        authContext,
+        applicationIds: addedMcpServers.map(
+          (flatMcpServer) => flatMcpServer.applicationId,
+        ),
+      });
+
+    const unauthorizedMcpServer = addedMcpServers.find((flatMcpServer) =>
+      unauthorizedApplicationIds.has(flatMcpServer.applicationId),
+    );
+
+    if (!isDefined(unauthorizedMcpServer)) {
+      return;
+    }
+
+    const { flatApplicationMaps } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatApplicationMaps',
+      ]);
+
+    const applicationName =
+      flatApplicationMaps.byId[unauthorizedMcpServer.applicationId]?.name ??
+      unauthorizedMcpServer.applicationId;
+    const mcpServerLabel = unauthorizedMcpServer.label;
+
+    throw new WorkflowVersionStepException(
+      `Adding the MCP server ${mcpServerLabel} to a workflow requires access to the application ${applicationName}, which the caller's role does not authorize`,
+      WorkflowVersionStepExceptionCode.APPLICATION_NOT_AUTHORIZED,
+      {
+        userFriendlyMessage: msg`Your role does not give access to the ${applicationName} app.`,
+      },
+    );
+  }
+
+  private async assertCanAddLogicFunctionStepsOrThrow({
     workspaceId,
     authContext,
     steps,

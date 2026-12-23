@@ -96,7 +96,7 @@ export class CoreWorkflowVersionMutationWorkspaceService {
         },
       );
 
-    await this.workflowVersionStepOperationsWorkspaceService.assertCanAddLogicFunctionStepsOrThrow(
+    await this.workflowVersionStepOperationsWorkspaceService.assertCanAddApplicationStepsOrThrow(
       {
         workspaceId,
         authContext,
@@ -168,7 +168,7 @@ export class CoreWorkflowVersionMutationWorkspaceService {
         step: clonedStep,
       });
 
-    await this.workflowVersionStepOperationsWorkspaceService.assertCanAddLogicFunctionStepsOrThrow(
+    await this.workflowVersionStepOperationsWorkspaceService.assertCanAddApplicationStepsOrThrow(
       {
         workspaceId,
         authContext,
@@ -246,7 +246,7 @@ export class CoreWorkflowVersionMutationWorkspaceService {
         })
       : { updatedStep: step, additionalCreatedSteps: undefined };
 
-    await this.workflowVersionStepOperationsWorkspaceService.assertCanAddLogicFunctionStepsOrThrow(
+    await this.workflowVersionStepOperationsWorkspaceService.assertCanAddApplicationStepsOrThrow(
       {
         workspaceId,
         authContext,

@@ -181,7 +181,7 @@ export class CoreWorkflowMutationWorkspaceService {
         steps: sourceVersion.steps ?? [],
       });
 
-    await this.workflowVersionStepOperationsWorkspaceService.assertCanAddLogicFunctionStepsOrThrow(
+    await this.workflowVersionStepOperationsWorkspaceService.assertCanAddApplicationStepsOrThrow(
       {
         workspaceId,
         authContext,
@@ -275,7 +275,7 @@ export class CoreWorkflowMutationWorkspaceService {
     // assembled before anything is created so an invalid edge leaves no workflow behind
     const content = assembleWorkflowVersionContent({ trigger, steps, edges });
 
-    await this.workflowVersionStepOperationsWorkspaceService.assertCanAddLogicFunctionStepsOrThrow(
+    await this.workflowVersionStepOperationsWorkspaceService.assertCanAddApplicationStepsOrThrow(
       {
         workspaceId,
         authContext,

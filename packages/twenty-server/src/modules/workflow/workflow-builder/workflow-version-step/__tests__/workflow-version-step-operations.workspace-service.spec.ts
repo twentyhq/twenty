@@ -13,12 +13,14 @@ import { getWorkspaceScopedRepositoryToken } from 'src/engine/twenty-orm/workspa
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { WorkflowMetadataReadService } from 'src/modules/workflow/common/workspace-services/workflow-metadata-read.workspace-service';
 import { LogicFunctionPermissionService } from 'src/engine/core-modules/logic-function/logic-function-permission/logic-function-permission.service';
+import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
 import { WorkflowAiAgentStepAgentService } from 'src/modules/workflow/workflow-builder/workflow-version-step/services/workflow-ai-agent-step-agent.service';
 import { WorkflowVersionStepOperationsWorkspaceService } from 'src/modules/workflow/workflow-builder/workflow-version-step/workflow-version-step-operations.workspace-service';
 import { type WorkflowCodeActionInput } from 'src/modules/workflow/workflow-executor/workflow-actions/code/types/workflow-code-action-input.type';
 import {
   type WorkflowCodeAction,
   type WorkflowLogicFunctionAction,
+  type WorkflowMcpToolAction,
 } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 
@@ -90,10 +92,14 @@ const buildService = async ({
   flatEntityMapsCacheService = {},
   featureFlagService = {},
   logicFunctionPermissionService = {},
+  applicationAccessService = {},
+  workspaceCacheService = {},
 }: {
   flatEntityMapsCacheService?: object;
   featureFlagService?: object;
   logicFunctionPermissionService?: object;
+  applicationAccessService?: object;
+  workspaceCacheService?: object;
 } = {}) => {
   const testingModule = await Test.createTestingModule({
     providers: [
@@ -104,7 +110,7 @@ const buildService = async ({
         useValue: {},
       },
       { provide: WorkflowMetadataReadService, useValue: {} },
-      { provide: WorkspaceCacheService, useValue: {} },
+      { provide: WorkspaceCacheService, useValue: workspaceCacheService },
       {
         provide: WorkspaceManyOrAllFlatEntityMapsCacheService,
         useValue: flatEntityMapsCacheService,
@@ -117,6 +123,7 @@ const buildService = async ({
         provide: LogicFunctionPermissionService,
         useValue: logicFunctionPermissionService,
       },
+      { provide: ApplicationAccessService, useValue: applicationAccessService },
     ],
   }).compile();
 
@@ -282,7 +289,7 @@ describe('WorkflowVersionStepOperationsWorkspaceService logic function step perm
     });
 
     await expect(
-      service.assertCanAddLogicFunctionStepsOrThrow({
+      service.assertCanAddApplicationStepsOrThrow({
         workspaceId: WORKSPACE_ID,
         authContext,
         steps: [
@@ -312,7 +319,7 @@ describe('WorkflowVersionStepOperationsWorkspaceService logic function step perm
       logicFunctionId: ENRICH_LOGIC_FUNCTION_ID,
     });
 
-    await service.assertCanAddLogicFunctionStepsOrThrow({
+    await service.assertCanAddApplicationStepsOrThrow({
       workspaceId: WORKSPACE_ID,
       authContext,
       steps: [step],
@@ -331,7 +338,7 @@ describe('WorkflowVersionStepOperationsWorkspaceService logic function step perm
     });
 
     await expect(
-      service.assertCanAddLogicFunctionStepsOrThrow({
+      service.assertCanAddApplicationStepsOrThrow({
         workspaceId: WORKSPACE_ID,
         authContext,
         steps: [
@@ -339,6 +346,111 @@ describe('WorkflowVersionStepOperationsWorkspaceService logic function step perm
             id: 'step-id',
             logicFunctionId: ENRICH_LOGIC_FUNCTION_ID,
           }),
+        ],
+        existingSteps: [],
+      }),
+    ).resolves.toBeUndefined();
+  });
+});
+
+const buildMcpToolStep = ({
+  id,
+  mcpServerId,
+}: {
+  id: string;
+  mcpServerId: string;
+}): WorkflowMcpToolAction => ({
+  id,
+  name: 'Search docs',
+  type: WorkflowActionType.MCP_TOOL,
+  valid: true,
+  nextStepIds: [],
+  settings: {
+    input: { mcpServerId, toolName: 'search_docs', toolInput: {} },
+    outputSchema: {},
+    errorHandlingOptions: {
+      continueOnFailure: { value: false },
+      retryOnFailure: { value: 0 },
+    },
+  },
+});
+
+describe('WorkflowVersionStepOperationsWorkspaceService MCP tool step permissions', () => {
+  const authContext = {
+    type: 'user',
+    workspace: { id: WORKSPACE_ID },
+  } as unknown as WorkspaceAuthContext;
+
+  const workspaceCacheService = {
+    getOrRecompute: async () => ({
+      flatApplicationMaps: {
+        byId: { 'application-id': { name: 'Docs app' } },
+      },
+    }),
+  };
+
+  it('refuses a new MCP tool step whose app the caller is not allowed', async () => {
+    const service = await buildService({
+      flatEntityMapsCacheService: flatEntityMapsCacheServiceWithMcpServer,
+      applicationAccessService: {
+        findUnauthorizedApplicationIds: jest
+          .fn()
+          .mockResolvedValue(new Set(['application-id'])),
+      },
+      workspaceCacheService,
+    });
+
+    await expect(
+      service.assertCanAddApplicationStepsOrThrow({
+        workspaceId: WORKSPACE_ID,
+        authContext,
+        steps: [
+          buildMcpToolStep({ id: 'step-id', mcpServerId: MCP_SERVER_ID }),
+        ],
+        existingSteps: [],
+      }),
+    ).rejects.toThrow('requires access to the application Docs app');
+  });
+
+  it('lets an edit keep an MCP tool step another builder added', async () => {
+    const findUnauthorizedApplicationIds = jest
+      .fn()
+      .mockResolvedValue(new Set(['application-id']));
+    const service = await buildService({
+      flatEntityMapsCacheService: flatEntityMapsCacheServiceWithMcpServer,
+      applicationAccessService: { findUnauthorizedApplicationIds },
+      workspaceCacheService,
+    });
+    const step = buildMcpToolStep({
+      id: 'step-id',
+      mcpServerId: MCP_SERVER_ID,
+    });
+
+    await service.assertCanAddApplicationStepsOrThrow({
+      workspaceId: WORKSPACE_ID,
+      authContext,
+      steps: [step],
+      existingSteps: [step],
+    });
+
+    expect(findUnauthorizedApplicationIds).not.toHaveBeenCalled();
+  });
+
+  it('lets a caller allowed the app add the step', async () => {
+    const service = await buildService({
+      flatEntityMapsCacheService: flatEntityMapsCacheServiceWithMcpServer,
+      applicationAccessService: {
+        findUnauthorizedApplicationIds: jest.fn().mockResolvedValue(new Set()),
+      },
+      workspaceCacheService,
+    });
+
+    await expect(
+      service.assertCanAddApplicationStepsOrThrow({
+        workspaceId: WORKSPACE_ID,
+        authContext,
+        steps: [
+          buildMcpToolStep({ id: 'step-id', mcpServerId: MCP_SERVER_ID }),
         ],
         existingSteps: [],
       }),

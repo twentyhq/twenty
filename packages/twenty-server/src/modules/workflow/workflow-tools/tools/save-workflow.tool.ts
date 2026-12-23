@@ -203,7 +203,7 @@ export class SaveWorkflowTool extends WorkflowBaseTool<
         baseVersion,
       });
 
-      await this.workflowVersionStepOperationsService.assertCanAddLogicFunctionStepsOrThrow(
+      await this.workflowVersionStepOperationsService.assertCanAddApplicationStepsOrThrow(
         {
           workspaceId: context.workspaceId,
           authContext: context.authContext,

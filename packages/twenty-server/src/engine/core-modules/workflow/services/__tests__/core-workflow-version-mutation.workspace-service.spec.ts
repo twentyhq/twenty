@@ -53,7 +53,7 @@ const buildService = async ({
   };
   const workflowVersionStepOperationsWorkspaceService = {
     runStepCreationSideEffectsAndBuildStep: jest.fn(),
-    assertCanAddLogicFunctionStepsOrThrow: jest.fn(),
+    assertCanAddApplicationStepsOrThrow: jest.fn(),
   };
 
   const testingModule = await Test.createTestingModule({
