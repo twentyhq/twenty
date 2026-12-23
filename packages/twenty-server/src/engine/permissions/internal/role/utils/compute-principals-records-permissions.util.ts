@@ -12,7 +12,6 @@ import { NO_ROLE_RECORDS_PERMISSIONS } from 'src/engine/permissions/internal/con
 import { computePermissionIntersection } from 'src/engine/permissions/internal/role/utils/compute-permission-intersection.util';
 import { computePermissionUnion } from 'src/engine/permissions/internal/role/utils/compute-permission-union.util';
 import { restrictRecordsPermissionsToDisabledActions } from 'src/engine/permissions/internal/role/utils/restrict-records-permissions-to-disabled-actions.util';
-import { toLimitingRoleRecordsPermissions } from 'src/engine/permissions/internal/role/utils/to-limiting-role-records-permissions.util';
 import { restrictRecordsPermissionsToRuntimeLimitingRole } from 'src/engine/permissions/internal/role/utils/restrict-records-permissions-to-runtime-limiting-role.util';
 import { type RoleRecordsPermissions } from 'src/engine/permissions/types/role-records-permissions.type';
 import { type TemporaryChannelWriteAccess } from 'src/engine/permissions/internal/channel-visibility/types/temporary-channel-write-access.type';
@@ -89,9 +88,7 @@ export const computePrincipalsRecordsPermissions = ({
     }
 
     return restrictRecordsPermissionsToDisabledActions({
-      recordsPermissions: isLimitingRole
-        ? toLimitingRoleRecordsPermissions(roleRecordsPermissions)
-        : roleRecordsPermissions,
+      recordsPermissions: roleRecordsPermissions,
       flatObjectMetadataMaps,
       flatFieldMetadataMaps,
       actingApplicationId: actingApplication?.roleIds.includes(roleId)

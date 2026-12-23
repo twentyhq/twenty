@@ -5523,12 +5523,24 @@ msgstr "Available times"
 
 #. js-lingui-id: kfcRb0
 #: src/modules/object-core/agents/components/CoreAgentAvatarPicker.tsx
+#: src/modules/object-record/record-show/components/RecordIdentifierBarAvatarPicker.tsx
 #: src/modules/settings/profile/constants/SettingsProfilePage.ts
 #: src/modules/ui/field/display/components/internal/AvatarOrIcon/AvatarOrIcon.tsx
 #: src/modules/ui/field/display/utils/getAvatarButtonRender.tsx
 #: src/pages/settings/ai/components/SettingsAiAssistantSection.tsx
 msgid "Avatar"
 msgstr "Avatar"
+
+#. js-lingui-id: bfblF5
+#: src/modules/settings/data-model/constants/SettingsCompositeFieldTypeConfigs.ts
+msgctxt "Field type"
+msgid "Avatar"
+msgstr "Avatar"
+
+#. js-lingui-id: JC0nnT
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
+msgid "Avatar type"
+msgstr "Avatar type"
 
 #. js-lingui-id: 3uQmjD
 #: src/modules/object-record/record-board/record-board-column/utils/getAggregateOperationLabel.ts
@@ -5614,6 +5626,11 @@ msgstr "background"
 #: src/modules/side-panel/pages/email-block-settings/constants/EmailPageThemeFields.ts
 msgid "Background"
 msgstr "Background"
+
+#. js-lingui-id: MLZyiY
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
+msgid "Background color"
+msgstr "Background color"
 
 #. js-lingui-id: k1bLf+
 #: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
@@ -5755,10 +5772,20 @@ msgstr "Bill your workspace {price}"
 msgid "Bill your workspace {price} per account"
 msgstr "Bill your workspace {price} per account"
 
+#. js-lingui-id: Fhs3lW
+#: src/modules/marketplace/utils/buildApplicationBillingSummary.ts
+msgid "Bill your workspace {price} per account, first {freeQuantity} free"
+msgstr "Bill your workspace {price} per account, first {freeQuantity} free"
+
 #. js-lingui-id: oy0GSN
 #: src/modules/marketplace/utils/buildApplicationBillingSummary.ts
 msgid "Bill your workspace {price} per member"
 msgstr "Bill your workspace {price} per member"
+
+#. js-lingui-id: 0CJ367
+#: src/modules/marketplace/utils/buildApplicationBillingSummary.ts
+msgid "Bill your workspace {price} per member, first {freeQuantity} free"
+msgstr "Bill your workspace {price} per member, first {freeQuantity} free"
 
 #. js-lingui-id: aIkeAd
 #: src/modules/settings/billing/components/internal/SettingsBillingPlanComparisonTable.tsx
@@ -6756,6 +6783,7 @@ msgstr "Change {name} setting"
 
 #. js-lingui-id: VyTYmS
 #: src/modules/object-core/agents/components/CoreAgentAvatarPicker.tsx
+#: src/modules/object-record/record-show/components/RecordIdentifierBarAvatarPicker.tsx
 msgid "Change avatar"
 msgstr "Change avatar"
 
@@ -9877,6 +9905,11 @@ msgstr "Current"
 msgid "Current date"
 msgstr "Current date"
 
+#. js-lingui-id: aQm4W7
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputImagePanel.tsx
+msgid "Current image"
+msgstr "Current image"
+
 #. js-lingui-id: e+awVn
 #: src/modules/workflow/workflow-variables/constants/WorkflowPersistedOutputSchemaLabels.ts
 msgid "Current Item"
@@ -10625,6 +10658,7 @@ msgstr "Decrease value"
 #: src/modules/ai-chat/components/AiModelTierInformationButton.tsx
 #: src/modules/ai-chat/constants/AiChatAssistantAvatarFaceLabels.ts
 #: src/modules/ai/components/AiModelPinSelect.tsx
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceUsageLimitsSection.tsx
 #: src/modules/settings/admin-panel/config-variables/constants/ConfigVariableSourceOptions.ts
 #: src/modules/settings/data-model/fields/forms/address/components/MultiSelectAddressFields.tsx
@@ -12762,6 +12796,7 @@ msgid "Embedding this workspace"
 msgstr "Embedding this workspace"
 
 #. js-lingui-id: tKlWWY
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
 #: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
 msgid "Emoji"
 msgstr "Emoji"
@@ -13093,6 +13128,11 @@ msgstr "Enter a valid URL"
 #: src/modules/settings/admin-panel/config-variables/components/ConfigVariableValueInput.tsx
 msgid "Enter a value to store in database"
 msgstr "Enter a value to store in database"
+
+#. js-lingui-id: wdpIHN
+#: src/modules/settings/applications/validation-schemas/applicationRegistrationPriceFormSchema.ts
+msgid "Enter a whole number"
+msgstr "Enter a whole number"
 
 #. js-lingui-id: lU5cVU
 #: src/modules/object-record/record-field/ui/form-types/components/FormCurrencyFieldInput.tsx
@@ -15677,6 +15717,11 @@ msgstr "Fourth"
 msgid "France"
 msgstr "France"
 
+#. js-lingui-id: UzfHZ+
+#: src/modules/settings/applications/utils/getApplicationBillingPriceFreeQuantityLabel.ts
+msgid "Free connected accounts"
+msgstr "Free connected accounts"
+
 #. js-lingui-id: fQrBme
 #: src/modules/onboarding/components/free-credits/OnboardingFreeCreditsPill.tsx
 #: src/modules/onboarding/components/free-credits/OnboardingFreeCreditsPopoverContent.tsx
@@ -15693,10 +15738,20 @@ msgstr "Free credits earned"
 msgid "Free during your trial, then {pricePerUser}. We'll email you 7 days before it ends, and you can cancel anytime in Settings."
 msgstr "Free during your trial, then {pricePerUser}. We'll email you 7 days before it ends, and you can cancel anytime in Settings."
 
+#. js-lingui-id: 5DzVuv
+#: src/modules/settings/applications/utils/getApplicationBillingPriceFreeQuantityLabel.ts
+msgid "Free members"
+msgstr "Free members"
+
 #. js-lingui-id: x2qGE3
 #: src/modules/settings/admin-panel/constants/BillingArrangementTypeLabels.ts
 msgid "Free seats"
 msgstr "Free seats"
+
+#. js-lingui-id: 8MkKcD
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
+msgid "Free units"
+msgstr "Free units"
 
 #. js-lingui-id: qnGXGD
 #: src/pages/onboarding/UpgradeFreeTrial.tsx
@@ -16952,6 +17007,7 @@ msgid "iCal UID"
 msgstr "iCal UID"
 
 #. js-lingui-id: wwu18a
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
 #: src/modules/settings/data-model/fields/forms/constants/SettingsFieldFormDefinition.ts
 #: src/modules/settings/data-model/objects/forms/constants/SettingsObjectFormDefinition.ts
 #: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
@@ -16972,6 +17028,11 @@ msgstr "Icon and color"
 msgid "Icon and Name"
 msgstr "Icon and Name"
 
+#. js-lingui-id: ELJlha
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
+msgid "Icon color"
+msgstr "Icon color"
+
 #. js-lingui-id: omcRJl
 #: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
 msgid "Icon Color"
@@ -16988,8 +17049,8 @@ msgid "Icon on destination"
 msgstr "Icon on destination"
 
 #. js-lingui-id: mcmuCe
-#: src/modules/ui/input/components/IconPicker.tsx
-#: src/modules/ui/input/components/IconPicker.tsx
+#: src/modules/ui/input/components/IconPickerMenu.tsx
+#: src/modules/ui/input/components/IconPickerMenu.tsx
 msgid "Icons"
 msgstr "Icons"
 
@@ -17084,6 +17145,7 @@ msgstr "image"
 
 #. js-lingui-id: hG89Ed
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
 #: src/modules/side-panel/pages/email-block-settings/components/EmailImageInsertItem.tsx
@@ -19556,6 +19618,7 @@ msgstr "Loading emails"
 
 #. js-lingui-id: lwb3JB
 #: src/modules/ai-chat/messages/components/AiChatMessageReactionPickerContent.tsx
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
 msgid "Loading emojis"
 msgstr "Loading emojis"
 
@@ -19583,7 +19646,7 @@ msgstr "Loading more chats..."
 #: src/modules/activities/components/CustomResolverFetchMoreLoader.tsx
 #: src/modules/object-record/record-picker/multiple-record-picker/components/MultipleRecordPickerFetchMoreLoader.tsx
 #: src/modules/settings/event-logs/components/EventLogResultsTable.tsx
-#: src/modules/ui/input/components/IconPicker.tsx
+#: src/modules/ui/input/components/IconPickerMenu.tsx
 msgid "Loading more..."
 msgstr "Loading more..."
 
@@ -20884,10 +20947,10 @@ msgstr "monthly"
 msgid "Monthly"
 msgstr "Monthly"
 
-#. js-lingui-id: tIs2Ao
+#. js-lingui-id: q501+i
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
-msgid "Monthly amount for new installations"
-msgstr "Monthly amount for new installations"
+msgid "Monthly amount for new installations, and the units a workspace is not billed for"
+msgstr "Monthly amount for new installations, and the units a workspace is not billed for"
 
 #. js-lingui-id: WHc/gS
 #: src/modules/activities/calendar/components/CalendarEventComposerRecurrenceFields.tsx
@@ -22058,6 +22121,11 @@ msgstr "No available tabs"
 msgid "No available times. Choose another date."
 msgstr "No available times. Choose another date."
 
+#. js-lingui-id: JovN0g
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
+msgid "No background"
+msgstr "No background"
+
 #. js-lingui-id: 8whThc
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingContent.tsx
 msgid "No billing data is available for this workspace."
@@ -22268,6 +22336,7 @@ msgstr "No email threads found"
 
 #. js-lingui-id: quWMra
 #: src/modules/ai-chat/messages/components/AiChatMessageReactionPickerContent.tsx
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
 msgid "No emoji found"
 msgstr "No emoji found"
 
@@ -26898,6 +26967,7 @@ msgstr "Remote"
 
 #. js-lingui-id: t/YqKh
 #: src/modules/activities/emails/recipients/components/EmailRecipientChipMenuContent.tsx
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
 #: src/modules/object-record/record-group/components/RecordGroupReorderConfirmationModal.tsx
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesConnectionRowDropdownMenu.tsx
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesRemoveConnectionDialog.tsx
@@ -27053,6 +27123,11 @@ msgstr "Remove from favorites"
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemActions.tsx
 msgid "Remove from sidebar"
 msgstr "Remove from sidebar"
+
+#. js-lingui-id: 5ywtDz
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputImagePanel.tsx
+msgid "Remove image"
+msgstr "Remove image"
 
 #. js-lingui-id: np3jVO
 #: src/pages/settings/members/tabs/SettingsWorkspaceMembersInviteTab.tsx
@@ -27304,6 +27379,11 @@ msgstr "Repeat interval"
 #: src/modules/activities/calendar/components/CalendarEventRecurrenceDaysOfWeekInput.tsx
 msgid "Repeat on"
 msgstr "Repeat on"
+
+#. js-lingui-id: YOzD/a
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputImagePanel.tsx
+msgid "Replace image"
+msgstr "Replace image"
 
 #. js-lingui-id: q8Id6J
 #: src/modules/side-panel/pages/page-layout/components/WidgetSettingsManageSection.tsx
@@ -28622,6 +28702,7 @@ msgstr "Search email threads"
 
 #. js-lingui-id: Sb71rQ
 #: src/modules/ai-chat/messages/components/AiChatMessageReactionPickerContent.tsx
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
 msgid "Search emojis"
 msgstr "Search emojis"
 
@@ -28704,8 +28785,8 @@ msgid "Search for an object..."
 msgstr "Search for an object..."
 
 #. js-lingui-id: lnwW17
-#: src/modules/ui/input/components/IconPicker.tsx
-#: src/modules/ui/input/components/IconPicker.tsx
+#: src/modules/ui/input/components/IconPickerMenu.tsx
+#: src/modules/ui/input/components/IconPickerMenu.tsx
 msgid "Search icon"
 msgstr "Search icon"
 
@@ -35324,6 +35405,11 @@ msgstr "Upload files"
 msgid "Upload Files"
 msgstr "Upload Files"
 
+#. js-lingui-id: 6MxxvO
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputImagePanel.tsx
+msgid "Upload image"
+msgstr "Upload image"
+
 #. js-lingui-id: QfiWpJ
 #: src/modules/auth/sign-in-up/components/internal/SignInUpWorkspaceCreationForm.tsx
 #: src/modules/auth/sign-in-up/components/internal/SignInUpWorkspaceCreationForm.tsx
@@ -35357,6 +35443,7 @@ msgid "Uploading {fileName}"
 msgstr "Uploading {fileName}"
 
 #. js-lingui-id: GxkJXS
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputImagePanel.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/FilesFieldInput.tsx
 #: src/modules/object-record/record-form/components/RecordFormFilesFieldInput.tsx
 msgid "Uploading..."

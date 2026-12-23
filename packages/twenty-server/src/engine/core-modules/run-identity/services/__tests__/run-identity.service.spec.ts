@@ -26,7 +26,6 @@ const findAuthContext = ({
   new RunIdentityService(
     { resolveWorkspaceMember } as never,
     { validateApiKey } as never,
-    {} as never,
   ).findAuthContext({
     workspace: { id: 'workspace-id' } as never,
     identity,
@@ -46,7 +45,7 @@ describe('RunIdentityService', () => {
       type: 'user',
       workspaceMemberId: 'member-id',
       application: { id: 'application-id' },
-      inheritedLimits: MEMBER_IDENTITY.limits,
+      limits: MEMBER_IDENTITY.limits,
     });
   });
 
@@ -62,7 +61,7 @@ describe('RunIdentityService', () => {
       type: 'application',
       application: { id: 'application-id' },
       workflowId: 'workflow-id',
-      inheritedLimits: MEMBER_IDENTITY.limits,
+      limits: MEMBER_IDENTITY.limits,
     });
   });
 

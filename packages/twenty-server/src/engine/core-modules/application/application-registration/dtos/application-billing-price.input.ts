@@ -36,4 +36,10 @@ export class ApplicationBillingPriceInput {
   @IsIn(APPLICATION_BILLING_PRICE_UNITS)
   @IsOptional()
   per?: NonNullable<ApplicationBillingPrice['per']>;
+
+  @Field(() => Int, { nullable: true })
+  @IsInt()
+  @Min(0)
+  @IsOptional()
+  freeQuantity?: number;
 }

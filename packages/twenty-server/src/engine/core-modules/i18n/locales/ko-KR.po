@@ -2335,12 +2335,12 @@ msgstr "아바타 색상은 다음 중 하나여야 합니다: {allowedColors}"
 #. js-lingui-id: N3rkJS
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-avatar-flat-field-metadata.util.ts
 msgid "Avatar default value has an unknown emoji"
-msgstr ""
+msgstr "아바타 기본값에 알 수 없는 이모지가 있습니다"
 
 #. js-lingui-id: jcruap
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-avatar-flat-field-metadata.util.ts
 msgid "Avatar default value has an unknown icon"
-msgstr ""
+msgstr "아바타 기본값에 알 수 없는 아이콘이 있습니다"
 
 #. js-lingui-id: u/us2L
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-avatar-flat-field-metadata.util.ts
@@ -7707,7 +7707,7 @@ msgstr "수신"
 #. js-lingui-id: XNhinV
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-index-is-entitled.util.ts
 msgid "Index \"{indexName}\" cannot be created: custom indexes are not included in the workspace plan"
-msgstr ""
+msgstr "인덱스 \"{indexName}\"을 생성할 수 없습니다. 사용자 지정 인덱스는 워크스페이스 플랜에 포함되어 있지 않습니다"
 
 #. js-lingui-id: Kfy/ML
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-index-metadata-validator.service.ts
@@ -18035,7 +18035,7 @@ msgstr "알 수 없는 비활성화된 객체 권한 작업"
 #. js-lingui-id: ewr513
 #: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-avatar-emoji-sub-field-or-throw.util.ts
 msgid "Unknown emoji for avatar."
-msgstr ""
+msgstr "아바타에 알 수 없는 이모지입니다."
 
 #. js-lingui-id: RREDdT
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
@@ -18045,7 +18045,7 @@ msgstr "알 수 없는 수식 평가: QUERY_TIME, WRITE_TIME 또는 STORED를 �
 #. js-lingui-id: BWoq5p
 #: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-avatar-icon-name-sub-field-or-throw.util.ts
 msgid "Unknown icon for avatar."
-msgstr ""
+msgstr "아바타의 아이콘을 알 수 없습니다."
 
 #. js-lingui-id: PvE7Ak
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
@@ -20486,7 +20486,7 @@ msgstr "결제 수단이 거절되었습니다. 결제 수단을 업데이트한
 #. js-lingui-id: Cd7c9g
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-index-is-entitled.util.ts
 msgid "Your plan does not include creating indexes."
-msgstr ""
+msgstr "현재 플랜에는 인덱스 생성이 포함되어 있지 않습니다."
 
 #. js-lingui-id: ycrsQ2
 #: src/engine/core-modules/billing/billing.exception.ts

@@ -38,7 +38,9 @@ export const postGoogleChatReply = async ({
         accessToken,
         streamMessageName: streamMessage.name,
         deadlineAtMs,
-      }).catch(() => undefined);
+      }).catch((deleteError: unknown) =>
+        console.warn('[google-chat] could not discard the stream', deleteError),
+      );
     }
   }
 
