@@ -70,6 +70,33 @@ describe('computeViewFiltersAndSortsChanges', () => {
     expect(changes.viewFiltersToDelete.map(({ id }) => id)).toEqual(['name']);
   });
 
+  it('should list created and updated groups', () => {
+    const changes = computeViewFiltersAndSortsChanges({
+      savedFiltersAndSorts,
+      filtersAndSorts: {
+        ...savedFiltersAndSorts,
+        viewFilterGroups: [
+          {
+            ...viewFilterGroup,
+            logicalOperator: ViewFilterGroupLogicalOperator.AND,
+          },
+          { ...viewFilterGroup, id: 'added' },
+        ],
+      },
+    });
+
+    expect(changes.viewFilterGroupsToCreate.map(({ id }) => id)).toEqual([
+      'added',
+    ]);
+    expect(changes.viewFilterGroupsToUpdate).toEqual([
+      {
+        ...viewFilterGroup,
+        logicalOperator: ViewFilterGroupLogicalOperator.AND,
+      },
+    ]);
+    expect(changes.viewFilterGroupIdsToDelete).toEqual([]);
+  });
+
   it('should leave the filters of a deleted group to the server', () => {
     const changes = computeViewFiltersAndSortsChanges({
       savedFiltersAndSorts,

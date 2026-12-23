@@ -1,5 +1,6 @@
 import { isDefined } from 'twenty-shared/utils';
 
+import { type View } from '@/views/types/View';
 import { type ViewFiltersAndSorts } from '@/views/types/ViewFiltersAndSorts';
 import { getViewFilterGroupsToCreate } from '@/views/utils/getViewFilterGroupsToCreate';
 import { getViewFilterGroupsToDelete } from '@/views/utils/getViewFilterGroupsToDelete';
@@ -16,7 +17,7 @@ export const computeViewFiltersAndSortsChanges = ({
   savedFiltersAndSorts,
   filtersAndSorts,
 }: {
-  savedFiltersAndSorts: ViewFiltersAndSorts;
+  savedFiltersAndSorts: Pick<View, keyof ViewFiltersAndSorts>;
   filtersAndSorts: ViewFiltersAndSorts;
 }) => {
   const {
@@ -25,12 +26,8 @@ export const computeViewFiltersAndSortsChanges = ({
     viewSorts: savedViewSorts,
     anyFieldFilterValue: savedAnyFieldFilterValue,
   } = savedFiltersAndSorts;
-  const {
-    viewFilters,
-    viewFilterGroups = [],
-    viewSorts,
-    anyFieldFilterValue,
-  } = filtersAndSorts;
+  const { viewFilters, viewFilterGroups, viewSorts, anyFieldFilterValue } =
+    filtersAndSorts;
 
   const viewFilterGroupIdsToDelete = getViewFilterGroupsToDelete(
     savedViewFilterGroups,
