@@ -2,7 +2,7 @@ import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { useStore } from 'jotai';
 import { graphql, http, HttpResponse } from 'msw';
 import { useContext, useState } from 'react';
-import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
+import { expect, fn, spyOn, userEvent, waitFor, within } from 'storybook/test';
 import { Button } from 'twenty-ui/primitives/input';
 
 import { FieldContext } from '@/object-record/record-field/ui/contexts/FieldContext';
@@ -198,6 +198,16 @@ export const UploadImage: Story = {
     getAvatarFieldDecorator({ emoji: '👍', backgroundColor: 'green' }),
     ...SHARED_DECORATORS,
   ],
+  beforeEach: () => {
+    // A headless browser cancels the native file chooser at once, which
+    // drops the pending upload before the story can provide its file.
+    const openNativeFileChooser = spyOn(
+      HTMLInputElement.prototype,
+      'click',
+    ).mockImplementation(() => undefined);
+
+    return () => openNativeFileChooser.mockRestore();
+  },
   parameters: {
     msw: {
       handlers: [
