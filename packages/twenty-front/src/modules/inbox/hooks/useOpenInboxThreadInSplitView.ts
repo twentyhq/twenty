@@ -2,6 +2,7 @@ import { useStore } from 'jotai';
 import { parsePath, useNavigate } from 'react-router-dom';
 import { isDefined } from 'twenty-shared/utils';
 
+import { getAiChatPagePath } from '@/ai-chat/utils/getAiChatPagePath';
 import { useWorkspaceRouteObjects } from '@/app/routing/components/WorkspaceRouteObjectsProvider';
 import { getInboxThreadSplitViewPath } from '@/inbox/utils/getInboxThreadSplitViewPath';
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
@@ -42,5 +43,10 @@ export const useOpenInboxThreadInSplitView = () => {
     return true;
   };
 
-  return { openInboxThreadInSplitView };
+  const openNewInboxThreadInSplitView = () =>
+    openInboxThreadInSplitView(
+      getAiChatPagePath({ isInbox: true, threadId: null }),
+    );
+
+  return { openInboxThreadInSplitView, openNewInboxThreadInSplitView };
 };
