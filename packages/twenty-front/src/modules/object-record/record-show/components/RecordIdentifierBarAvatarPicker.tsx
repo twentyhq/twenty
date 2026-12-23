@@ -38,7 +38,7 @@ const StyledTrigger = styled.button`
   width: ${AVATAR_PROPERTIES_BY_SIZE.lg.width};
 
   &:focus-visible {
-    outline: 2px solid ${themeCssVariables.color.blue};
+    outline: 2px solid ${themeCssVariables.accent.accent9};
     outline-offset: 1px;
   }
 `;
