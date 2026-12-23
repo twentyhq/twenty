@@ -64,7 +64,7 @@ describe('getClientConfig', () => {
     const result = await getClientConfig();
 
     expect(fetch).toHaveBeenCalledWith(
-      `${REACT_APP_SERVER_BASE_URL}/client-config?v=v1`,
+      `${REACT_APP_SERVER_BASE_URL}/client-config?v=v2`,
     );
     expect(result).toEqual(mockClientConfig);
   });

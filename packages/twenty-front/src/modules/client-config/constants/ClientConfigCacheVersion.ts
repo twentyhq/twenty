@@ -1,1 +1,1 @@
-export const CLIENT_CONFIG_CACHE_VERSION = 'v1';
+export const CLIENT_CONFIG_CACHE_VERSION = 'v2';
