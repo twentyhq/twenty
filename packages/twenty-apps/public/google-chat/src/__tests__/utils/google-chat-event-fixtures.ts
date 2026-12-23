@@ -55,6 +55,19 @@ export const buildDirectMessageEvent = ({
   },
 });
 
+export const buildStreamStoppedEvent = (
+  streamMessageName: string,
+): GoogleChatEvent => ({
+  chat: {
+    user: SENDER,
+    systemCommandPayload: {
+      systemCommandMetadata: {
+        cancelStream: { streamMessage: streamMessageName },
+      },
+    },
+  },
+});
+
 export const buildMentionEvent = (question: string): GoogleChatEvent => ({
   chat: {
     user: SENDER,

@@ -6,15 +6,18 @@ import { GOOGLE_CHAT_ASSISTANT_STATUS_POLL_INTERVAL_MS } from 'src/logic-functio
 import { GOOGLE_CHAT_ASSISTANT_STATUS_WRITE_TIMEOUT_MS } from 'src/logic-functions/constants/google-chat-assistant-status-write-timeout-ms';
 import { type GoogleChatReply } from 'src/logic-functions/types/google-chat-reply.type';
 import { buildGoogleChatAssistantStatusText } from 'src/logic-functions/utils/build-google-chat-assistant-status-text';
+import { takeGoogleChatStreamStopRequest } from 'src/logic-functions/utils/take-google-chat-stream-stop-request';
 import { updateGoogleChatMessage } from 'src/logic-functions/utils/update-google-chat-message';
 import { updateGoogleChatStreamProgress } from 'src/logic-functions/utils/update-google-chat-stream-progress';
 
 export const startGoogleChatAssistantStatusUpdates = ({
   reply: { accessToken, placeholderMessageName, streamMessage },
   requestId,
+  onStopRequested,
 }: {
   reply: GoogleChatReply;
   requestId: string;
+  onStopRequested: () => void;
 }): (() => Promise<void>) => {
   if (!isDefined(streamMessage) && !isDefined(placeholderMessageName)) {
     return async () => undefined;
@@ -62,7 +65,19 @@ export const startGoogleChatAssistantStatusUpdates = ({
     return buildGoogleChatAssistantStatusText(streamCatchup.chunks);
   };
 
+  const isStopRequested = async () =>
+    isDefined(streamMessage) &&
+    (await takeGoogleChatStreamStopRequest(streamMessage.name).catch(
+      () => false,
+    ));
+
   const refresh = async () => {
+    if (await isStopRequested()) {
+      onStopRequested();
+
+      return;
+    }
+
     let statusText: string | undefined;
 
     try {
