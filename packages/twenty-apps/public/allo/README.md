@@ -8,8 +8,8 @@
   opportunities
 - **Recording, transcript and Allo's AI summary** on each recorded call
 - **New contacts created from your calls**, for the calls you choose in settings
-- **Your people with a phone number saved in Allo**, with their job title,
-  emails and company, so it shows who is calling
+- **Your people and companies in Allo**, once you turn on **Contact sync to
+  Allo** in settings, so it shows who is calling
 
 ## Connect Allo
 
@@ -26,10 +26,10 @@
 
 ## Heads up
 
-- **Twenty overwrites Allo contacts** with the same phone number, when you
-  connect and each time you edit a person.
-- **Connecting updates your people and companies**, which runs any workflow that
-  starts on those updates.
+- **Contact sync to Allo overwrites Allo contacts** with the same phone number.
+  It is off by default.
+- **Turning it on updates your people and companies**, which runs any workflow
+  that starts on those updates.
 - **Turn off Allo's own Twenty integration**, or every call is logged twice.
 
 Sync rules, limits and self-hosting are covered in the

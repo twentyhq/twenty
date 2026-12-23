@@ -28,9 +28,14 @@ and are filed only on people already in Twenty: nobody is added for them.
 
 ## Contacts and companies
 
-- People with a name and a phone number are sent to Allo with their job title,
-  phones, emails and company, when you connect and each time you add or edit
-  them. A number saved without its country code isn't sent.
+Nothing is sent to Allo until you turn on **Contact sync to Allo** in the app's
+settings. It is off by default.
+
+- Turning it on sends every person with a name and a phone number, with their
+  job title, phones, emails and company. After that, people are sent each time
+  you add or edit them. A number saved without its country code isn't sent.
+- Turning it off stops sending. Contacts already in Allo stay there. Turning it
+  on again sends everyone again.
 - An Allo contact that already has the number is overwritten, even one first
   saved in Allo. If several people in Twenty share a number, each gets their own
   Allo contact.
