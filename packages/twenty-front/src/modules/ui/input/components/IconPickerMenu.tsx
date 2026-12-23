@@ -1,6 +1,6 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import { useMemo, useRef, useState } from 'react';
+import { type ReactNode, useMemo, useRef, useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { getIconTileColorShades } from 'twenty-ui/components/data-display';
 import { LightIconButton } from 'twenty-ui/components/input';
@@ -30,6 +30,7 @@ type IconPickerMenuProps = {
     selectedColor: ThemeColor;
     onColorChange: (color: ThemeColor) => void;
   };
+  searchRowActions?: ReactNode;
 };
 
 const ICON_CELL_WIDTH = 32;
@@ -61,6 +62,7 @@ export const IconPickerMenu = ({
   dropdownWidth = ICON_PICKER_DROPDOWN_CONTENT_WIDTH,
   iconColor,
   iconColorPicker,
+  searchRowActions,
 }: IconPickerMenuProps) => {
   const { t } = useLingui();
   const [searchString, setSearchString] = useState('');
@@ -152,6 +154,7 @@ export const IconPickerMenu = ({
             </DropdownContent>
           </DropdownRoot>
         )}
+        {searchRowActions}
       </StyledSearchRow>
       <Dropdown.Separator />
       <Dropdown.SelectionGroup

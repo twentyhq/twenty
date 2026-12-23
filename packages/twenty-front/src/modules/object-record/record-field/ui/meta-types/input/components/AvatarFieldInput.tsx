@@ -3,7 +3,7 @@ import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { useContext, useState } from 'react';
 import { CORE_PICTURE_MIME_TYPES } from 'twenty-shared/constants';
-import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
+import { isDefined } from 'twenty-shared/utils';
 import { EmojiPicker, SegmentedControl } from 'twenty-ui/components/input';
 import { Dropdown } from 'twenty-ui/components/navigation';
 import { IconCircle, IconColorSwatch, IconTrash } from 'twenty-ui/icon';
@@ -33,7 +33,7 @@ import { useSetAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useSetAt
 
 const CLEARED_AVATAR_KINDS = { iconName: null, emoji: null, files: null };
 
-const StyledHeader = styled.div`
+const StyledKindSwitcherRow = styled.div`
   align-items: center;
   display: flex;
   gap: ${themeCssVariables.spacing[1]};
@@ -81,10 +81,9 @@ export const AvatarFieldInput = () => {
   );
   const [isUploading, setIsUploading] = useState(false);
 
-  const hasAvatar =
+  const hasIconOrEmoji =
     isNonEmptyString(currentAvatarValue.iconName) ||
-    isNonEmptyString(currentAvatarValue.emoji) ||
-    isNonEmptyArray(currentAvatarValue.files);
+    isNonEmptyString(currentAvatarValue.emoji);
 
   const handleDismiss = () => {
     setIconPickerVisibleCount(ICON_PICKER_DEFAULT_VISIBLE_COUNT);
@@ -163,13 +162,51 @@ export const AvatarFieldInput = () => {
     });
   };
 
+  const iconColorPicker = (
+    <AvatarFieldInputColorPicker
+      dropdownId={`${dropdownId}-icon-color`}
+      label={t`Icon color`}
+      emptyColorLabel={t`Default`}
+      emptyColorIcon={<IconColorSwatch />}
+      triggerIcon={
+        <ColoredIcon
+          Icon={IconColorSwatch}
+          color={currentAvatarValue.iconColor}
+        />
+      }
+      selectedColor={currentAvatarValue.iconColor}
+      onColorChange={handleIconColorChange}
+    />
+  );
+
+  const backgroundColorPicker = (
+    <AvatarFieldInputColorPicker
+      dropdownId={`${dropdownId}-background-color`}
+      label={t`Background color`}
+      emptyColorLabel={t`No background`}
+      emptyColorIcon={<IconCircle />}
+      triggerIcon={
+        isDefined(currentAvatarValue.backgroundColor) ? (
+          <ColorSample
+            colorName={currentAvatarValue.backgroundColor}
+            size="md"
+          />
+        ) : (
+          <IconCircle />
+        )
+      }
+      selectedColor={currentAvatarValue.backgroundColor}
+      onColorChange={handleBackgroundColorChange}
+    />
+  );
+
   return (
     <FieldInputDropdown
       onDismiss={handleDismiss}
       width={AVATAR_FIELD_INPUT_DROPDOWN_WIDTH}
       shouldSkipPersist
     >
-      <StyledHeader>
+      <StyledKindSwitcherRow>
         <StyledKindSwitcher>
           <SegmentedControl
             size="sm"
@@ -184,43 +221,8 @@ export const AvatarFieldInput = () => {
             ]}
           />
         </StyledKindSwitcher>
-        {activeKind === 'icon' && (
-          <AvatarFieldInputColorPicker
-            dropdownId={`${dropdownId}-icon-color`}
-            label={t`Icon color`}
-            emptyColorLabel={t`Default`}
-            emptyColorIcon={<IconColorSwatch />}
-            triggerIcon={
-              <ColoredIcon
-                Icon={IconColorSwatch}
-                color={currentAvatarValue.iconColor}
-              />
-            }
-            selectedColor={currentAvatarValue.iconColor}
-            onColorChange={handleIconColorChange}
-          />
-        )}
-        {activeKind !== 'image' && (
-          <AvatarFieldInputColorPicker
-            dropdownId={`${dropdownId}-background-color`}
-            label={t`Background color`}
-            emptyColorLabel={t`No background`}
-            emptyColorIcon={<IconCircle />}
-            triggerIcon={
-              isDefined(currentAvatarValue.backgroundColor) ? (
-                <ColorSample
-                  colorName={currentAvatarValue.backgroundColor}
-                  size="md"
-                />
-              ) : (
-                <IconCircle />
-              )
-            }
-            selectedColor={currentAvatarValue.backgroundColor}
-            onColorChange={handleBackgroundColorChange}
-          />
-        )}
-      </StyledHeader>
+        {activeKind === 'emoji' && backgroundColorPicker}
+      </StyledKindSwitcherRow>
       <Dropdown.Separator />
       {activeKind === 'icon' && (
         <IconPickerMenu
@@ -228,6 +230,12 @@ export const AvatarFieldInput = () => {
           dropdownWidth={AVATAR_FIELD_INPUT_DROPDOWN_WIDTH}
           selectedIconKey={currentAvatarValue.iconName ?? undefined}
           iconColor={currentAvatarValue.iconColor ?? undefined}
+          searchRowActions={
+            <>
+              {iconColorPicker}
+              {backgroundColorPicker}
+            </>
+          }
           onChange={handleIconChange}
         />
       )}
@@ -246,9 +254,10 @@ export const AvatarFieldInput = () => {
           imageUrl={currentAvatarValue.files?.[0]?.url}
           isUploading={isUploading}
           onUploadClick={handleUploadClick}
+          onRemoveClick={handleRemove}
         />
       )}
-      {hasAvatar && (
+      {activeKind !== 'image' && hasIconOrEmoji && (
         <>
           <Dropdown.Separator />
           <Dropdown.Section>

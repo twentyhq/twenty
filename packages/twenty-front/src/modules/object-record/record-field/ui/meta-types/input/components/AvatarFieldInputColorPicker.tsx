@@ -40,7 +40,13 @@ export const AvatarFieldInputColorPicker = ({
         </LightIconButton>
       }
     />
-    <DropdownContent side="bottom" align="end" aria-label={label}>
+    <DropdownContent
+      side="right"
+      align="start"
+      sideOffset={-24}
+      alignOffset={24}
+      aria-label={label}
+    >
       <StyledPopupScope data-click-outside-id={dropdownId}>
         <ThemeColorPickerMenu
           selectedColor={selectedColor ?? undefined}
