@@ -30,8 +30,9 @@ export const computePrincipalsRecordsPermissions = ({
     PermissionsPrincipalsWithRolesContext,
     | 'mainPrincipal'
     | 'limitingPrincipal'
+    | 'inheritedLimitingRoleIds'
     | 'applicationPrincipal'
-    | 'runtimeLimitingRole'
+    | 'runtimeLimitingRoles'
   >;
   rolesPermissions: Record<string, RoleRecordsPermissions>;
   flatObjectMetadataMaps: FlatEntityMaps<FlatObjectMetadata>;
@@ -123,10 +124,12 @@ export const computePrincipalsRecordsPermissions = ({
     recordsPermissionsPerRole,
   );
 
-  return isDefined(principals.runtimeLimitingRole)
-    ? restrictRecordsPermissionsToRuntimeLimitingRole({
-        recordsPermissions,
-        runtimeLimitingRole: principals.runtimeLimitingRole,
-      })
-    : recordsPermissions;
+  return (principals.runtimeLimitingRoles ?? []).reduce(
+    (restrictedRecordsPermissions, runtimeLimitingRole) =>
+      restrictRecordsPermissionsToRuntimeLimitingRole({
+        recordsPermissions: restrictedRecordsPermissions,
+        runtimeLimitingRole,
+      }),
+    recordsPermissions,
+  );
 };
