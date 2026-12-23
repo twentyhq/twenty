@@ -256,6 +256,7 @@ export { isAppEventTriggerManifestSettings } from './isAppEventTriggerManifestSe
 export { isApplicationBillingPrice } from './isApplicationBillingPrice';
 export { isApplicationBillingPriceAmount } from './isApplicationBillingPriceAmount';
 export { isApplicationBillingPriceCurrency } from './isApplicationBillingPriceCurrency';
+export { isApplicationBillingPriceFreeQuantity } from './isApplicationBillingPriceFreeQuantity';
 export { isApplicationBillingPricePeriod } from './isApplicationBillingPricePeriod';
 export { isApplicationBillingPriceType } from './isApplicationBillingPriceType';
 export { isApplicationBillingPriceUnit } from './isApplicationBillingPriceUnit';

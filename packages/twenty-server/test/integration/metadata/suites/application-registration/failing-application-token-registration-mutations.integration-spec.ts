@@ -1,5 +1,8 @@
 import { updateApplicationRegistrationVariable } from 'test/integration/metadata/suites/application-registration-variable/utils/application-registration-variable-api.util';
 import { insertApplicationRegistrationVariable } from 'test/integration/metadata/suites/application-registration-variable/utils/insert-application-registration-variable.util';
+import { createApplicationRegistrationBillingPrice } from 'test/integration/metadata/suites/application-registration/utils/create-application-registration-billing-price.util';
+import { deleteApplicationRegistrationBillingPrice } from 'test/integration/metadata/suites/application-registration/utils/delete-application-registration-billing-price.util';
+import { updateApplicationRegistrationBillingPrice } from 'test/integration/metadata/suites/application-registration/utils/update-application-registration-billing-price.util';
 import { deleteApplicationRegistration } from 'test/integration/metadata/suites/application-registration/utils/delete-application-registration.util';
 import {
   insertApplicationRegistrationWithVariable,
@@ -128,9 +131,57 @@ const mutationTestCases: EachTestingContext<MutationTestContext>[] = [
         updateApplicationRegistrationBilling({
           input: {
             id: targetRegistration.applicationRegistrationId,
-            billingPrices: [
-              { label: 'Set by an application', amountCents: 100 },
+            billingOperationAmounts: [
+              { operation: 'enrichPerson', creditsPerUnitMicro: 100 },
             ],
+          },
+          token,
+          expectToFail: true,
+        }),
+    },
+  },
+  {
+    title: 'createApplicationRegistrationBillingPrice',
+    context: {
+      requestTargetRegistration: ({ targetRegistration, token }) =>
+        createApplicationRegistrationBillingPrice({
+          input: {
+            applicationRegistrationId:
+              targetRegistration.applicationRegistrationId,
+            label: 'Set by an application',
+            amountCents: 100,
+          },
+          token,
+          expectToFail: true,
+        }),
+    },
+  },
+  {
+    title: 'updateApplicationRegistrationBillingPrice',
+    context: {
+      requestTargetRegistration: ({ targetRegistration, token }) =>
+        updateApplicationRegistrationBillingPrice({
+          input: {
+            applicationRegistrationId:
+              targetRegistration.applicationRegistrationId,
+            universalIdentifier: '20202020-6b0e-4b1e-9d3a-000000003094',
+            label: 'Set by an application',
+            amountCents: 100,
+          },
+          token,
+          expectToFail: true,
+        }),
+    },
+  },
+  {
+    title: 'deleteApplicationRegistrationBillingPrice',
+    context: {
+      requestTargetRegistration: ({ targetRegistration, token }) =>
+        deleteApplicationRegistrationBillingPrice({
+          input: {
+            applicationRegistrationId:
+              targetRegistration.applicationRegistrationId,
+            universalIdentifier: '20202020-6b0e-4b1e-9d3a-000000003094',
           },
           token,
           expectToFail: true,

@@ -2332,6 +2332,16 @@ msgstr "Awatar"
 msgid "Avatar color must be one of: {allowedColors}"
 msgstr "Kolor awatara musi być jednym z: {allowedColors}"
 
+#. js-lingui-id: N3rkJS
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-avatar-flat-field-metadata.util.ts
+msgid "Avatar default value has an unknown emoji"
+msgstr "Domyślna wartość awatara zawiera nieznane emoji"
+
+#. js-lingui-id: jcruap
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-avatar-flat-field-metadata.util.ts
+msgid "Avatar default value has an unknown icon"
+msgstr "Domyślna wartość awatara zawiera nieznaną ikonę"
+
 #. js-lingui-id: u/us2L
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-avatar-flat-field-metadata.util.ts
 msgid "Avatar default value has an unsupported color"
@@ -7693,6 +7703,11 @@ msgstr "inboxChannelId i agentChatChannelId muszą być zgodne."
 msgctxt "fieldMetadata.label"
 msgid "Incoming"
 msgstr "Przychodzące"
+
+#. js-lingui-id: XNhinV
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-index-is-entitled.util.ts
+msgid "Index \"{indexName}\" cannot be created: custom indexes are not included in the workspace plan"
+msgstr "Nie można utworzyć indeksu \"{indexName}\": indeksy niestandardowe nie są uwzględnione w planie obszaru roboczego"
 
 #. js-lingui-id: Kfy/ML
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-index-metadata-validator.service.ts
@@ -18017,10 +18032,20 @@ msgstr "Nieznane działanie uprawnień wyłączonego pola"
 msgid "Unknown disabled object permission action"
 msgstr "Nieznane wyłączone działanie uprawnienia obiektu"
 
+#. js-lingui-id: ewr513
+#: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-avatar-emoji-sub-field-or-throw.util.ts
+msgid "Unknown emoji for avatar."
+msgstr "Nieznane emoji dla awatara."
+
 #. js-lingui-id: RREDdT
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
 msgid "Unknown formula evaluation: use QUERY_TIME, WRITE_TIME or STORED"
 msgstr "Nieznany tryb obliczania formuły: użyj QUERY_TIME, WRITE_TIME lub STORED"
+
+#. js-lingui-id: BWoq5p
+#: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-avatar-icon-name-sub-field-or-throw.util.ts
+msgid "Unknown icon for avatar."
+msgstr "Nieznana ikona awatara."
 
 #. js-lingui-id: PvE7Ak
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
@@ -20457,6 +20482,11 @@ msgstr "Twoje hasło zostało pomyślnie zmienione"
 #: src/engine/core-modules/billing/billing.exception.ts
 msgid "Your payment method was declined. Please update it and try again."
 msgstr "Twoja metoda płatności została odrzucona. Zaktualizuj ją i spróbuj ponownie."
+
+#. js-lingui-id: Cd7c9g
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-index-is-entitled.util.ts
+msgid "Your plan does not include creating indexes."
+msgstr "Twój plan nie obejmuje tworzenia indeksów."
 
 #. js-lingui-id: ycrsQ2
 #: src/engine/core-modules/billing/billing.exception.ts

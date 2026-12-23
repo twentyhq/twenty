@@ -1,6 +1,5 @@
 import { type CoreApiClient } from 'twenty-client-sdk/core';
 
-import { GOOGLE_CHAT_ASSISTANT_THINKING_TEXT } from 'src/logic-functions/constants/google-chat-assistant-thinking-text';
 import { claimGoogleChatAssistantRequest } from 'src/logic-functions/data/claim-google-chat-assistant-request';
 import { findGoogleChatAssistantHistory } from 'src/logic-functions/data/find-google-chat-assistant-history';
 import { GoogleChatAssistantDeadlineError } from 'src/logic-functions/types/google-chat-assistant-deadline-error';
@@ -11,9 +10,9 @@ import { failGoogleChatAssistantRequest } from 'src/logic-functions/utils/fail-g
 import { fetchWorkspaceBaseUrl } from 'src/logic-functions/utils/fetch-workspace-base-url';
 import { importGoogleChatAttachmentsAndReport } from 'src/logic-functions/utils/import-google-chat-attachments-and-report';
 import { keepWaitingForGoogleChatAssistantAnswer } from 'src/logic-functions/utils/keep-waiting-for-google-chat-assistant-answer';
+import { openGoogleChatAssistantReply } from 'src/logic-functions/utils/open-google-chat-assistant-reply';
 import { recordGoogleChatAssistantRequestOrThrow } from 'src/logic-functions/utils/record-google-chat-assistant-request-or-throw';
 import { runGoogleChatAssistantAgentOrThrow } from 'src/logic-functions/utils/run-google-chat-assistant-agent-or-throw';
-import { sendGoogleChatMessage } from 'src/logic-functions/utils/send-google-chat-message';
 import { startGoogleChatAssistantStatusUpdates } from 'src/logic-functions/utils/start-google-chat-assistant-status-updates';
 
 export const answerGoogleChatAssistantRequest = async ({
@@ -64,20 +63,12 @@ export const answerGoogleChatAssistantRequest = async ({
     attachments,
     deadlineAtMs: agentDeadlineAtMs,
   });
-  const placeholderMessageName = await sendGoogleChatMessage({
+  const reply = await openGoogleChatAssistantReply({
     accessToken,
     replyTarget,
-    text: GOOGLE_CHAT_ASSISTANT_THINKING_TEXT,
-  }).catch((error: unknown) => {
-    console.warn('[google-chat] could not send the placeholder', error);
-
-    return undefined;
+    messageName,
   });
-  const request = {
-    client,
-    requestId,
-    reply: { accessToken, replyTarget, placeholderMessageName },
-  };
+  const request = { client, requestId, reply };
 
   try {
     const [history, workspaceBaseUrl] = await Promise.all([
@@ -94,8 +85,7 @@ export const answerGoogleChatAssistantRequest = async ({
     ]);
 
     const stopStatusUpdates = startGoogleChatAssistantStatusUpdates({
-      accessToken,
-      placeholderMessageName,
+      reply,
       requestId,
     });
     const responseText = await runGoogleChatAssistantAgentOrThrow({

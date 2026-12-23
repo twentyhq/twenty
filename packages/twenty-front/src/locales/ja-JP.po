@@ -25959,6 +25959,11 @@ msgstr "四半期"
 msgid "Queries that relied on it will fall back to a sequential scan. You can recreate it later."
 msgstr "それに依存していたクエリはシーケンシャルスキャンにフォールバックします。必要であれば後で再作成できます。"
 
+#. js-lingui-id: q5AVyj
+#: src/modules/settings/data-model/object-details/components/tabs/SettingsObjectIndexesSection.tsx
+msgid "Queries that relied on it will fall back to a sequential scan. You can't recreate it on your current plan."
+msgstr "これに依存していたクエリはシーケンシャルスキャンにフォールバックします。現在のプランでは再作成できません。"
+
 #. js-lingui-id: bfgr/e
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowEditActionClassify.tsx
 msgid "Question"
@@ -29370,7 +29375,7 @@ msgstr "稼働日を選択してください。"
 #. js-lingui-id: KplOCi
 #: src/modules/object-record/record-board/record-board-card/components/RecordBoardCardHeader.tsx
 msgid "Select card"
-msgstr ""
+msgstr "カードを選択"
 
 #. js-lingui-id: 21YIUv
 #: src/modules/spreadsheet-import/steps/components/MatchColumnsStep/components/TemplateColumn.tsx
@@ -35176,6 +35181,11 @@ msgstr "{0} クレジットに ${1}/{2} でアップグレードします。"
 msgid "Upgrade to {auditLogsPlanLabel} to see these logs."
 msgstr "これらのログを表示するには、{auditLogsPlanLabel}にアップグレードしてください。"
 
+#. js-lingui-id: +UaMOS
+#: src/modules/settings/data-model/object-details/components/tabs/SettingsObjectIndexesSection.tsx
+msgid "Upgrade to {customIndexesPlanLabel} to create indexes"
+msgstr "インデックスを作成するには{customIndexesPlanLabel}にアップグレードしてください"
+
 #. js-lingui-id: U1YpEh
 #: src/modules/settings/roles/components/SettingsRolesList.tsx
 msgid "Upgrade to {customRolesPlanLabel} to create custom roles"
@@ -35789,7 +35799,6 @@ msgstr "有効性トークンを正常に更新しました"
 
 #. js-lingui-id: wMHvYH
 #: src/modules/object-record/record-filter/components/RecordFilterChipValueInput.tsx
-#: src/modules/page-layout/dashboard-filters/components/DashboardFilterDefaultValueInlineInput.tsx
 #: src/modules/page-layout/dashboard-filters/components/DashboardFilterDefaultValueInlineInput.tsx
 #: src/modules/settings/admin-panel/config-variables/components/ConfigVariableValueInput.tsx
 #: src/modules/settings/admin-panel/config-variables/components/ConfigVariableValueInput.tsx

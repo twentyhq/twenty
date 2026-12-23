@@ -3,19 +3,15 @@
 import { type ApplicationBillingPrice } from 'twenty-shared/application';
 import { assertUnreachable, isDefined } from 'twenty-shared/utils';
 
-export const computeApplicationPriceQuantity = ({
+const countUnits = ({
   per,
   workspaceMemberCount,
   connectedAccountCount,
 }: {
-  per: ApplicationBillingPrice['per'] | null;
+  per: NonNullable<ApplicationBillingPrice['per']>;
   workspaceMemberCount: number;
   connectedAccountCount: number;
 }): number => {
-  if (!isDefined(per)) {
-    return 1;
-  }
-
   switch (per) {
     case 'WORKSPACE_MEMBER':
       return workspaceMemberCount;
@@ -25,3 +21,20 @@ export const computeApplicationPriceQuantity = ({
       return assertUnreachable(per);
   }
 };
+
+export const computeApplicationPriceQuantity = ({
+  price: { per, freeQuantity },
+  workspaceMemberCount,
+  connectedAccountCount,
+}: {
+  price: Pick<ApplicationBillingPrice, 'per' | 'freeQuantity'>;
+  workspaceMemberCount: number;
+  connectedAccountCount: number;
+}): number =>
+  isDefined(per)
+    ? Math.max(
+        0,
+        countUnits({ per, workspaceMemberCount, connectedAccountCount }) -
+          (freeQuantity ?? 0),
+      )
+    : 1;

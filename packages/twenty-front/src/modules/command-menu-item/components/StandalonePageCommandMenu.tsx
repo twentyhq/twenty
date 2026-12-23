@@ -6,7 +6,7 @@ import { CommandMenuItemEditButton } from '@/command-menu-item/edit/components/C
 import { EMPTY_COMMAND_MENU_CONTEXT_API } from '@/command-menu-item/constants/EmptyCommandMenuContextApi';
 import { commandMenuItemsSelector } from '@/command-menu-item/states/commandMenuItemsSelector';
 import { unauthorizedApplicationIdsSelector } from '@/auth/states/unauthorizedApplicationIdsSelector';
-import { doesCommandMenuItemBelongToAuthorizedApplication } from '@/command-menu-item/utils/doesCommandMenuItemBelongToAuthorizedApplication';
+import { doesItemBelongToAuthorizedApplication } from '@/applications/utils/doesItemBelongToAuthorizedApplication';
 import { commandMenuTargetObjectPermissionsSelector } from '@/command-menu-item/states/commandMenuTargetObjectPermissionsSelector';
 import { doesCommandMenuItemMatchNativePageKey } from '@/command-menu-item/utils/doesCommandMenuItemMatchNativePageKey';
 import { doesCommandMenuItemMatchObjectMetadataId } from '@/command-menu-item/utils/doesCommandMenuItemMatchObjectMetadataId';
@@ -83,11 +83,7 @@ export const StandalonePageCommandMenu = () => {
 
   const filteredCommandMenuItems = useMemo(() => {
     return commandMenuItems
-      .filter(
-        doesCommandMenuItemBelongToAuthorizedApplication(
-          unauthorizedApplicationIds,
-        ),
-      )
+      .filter(doesItemBelongToAuthorizedApplication(unauthorizedApplicationIds))
       .filter(
         (item) =>
           item.engineComponentKey !==

@@ -210,6 +210,7 @@ export const resolveRuntimeLimitingRole = ({
   });
 
   return {
+    scope,
     recordsPermissions: narrowRecordsPermissionsToExplicitDenies({
       recordsPermissions: flagGrantedRecordsPermissions,
       objectPermissions,

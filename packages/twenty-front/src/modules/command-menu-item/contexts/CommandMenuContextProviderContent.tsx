@@ -7,7 +7,7 @@ import {
 import { commandMenuItemsDraftState } from '@/command-menu-item/edit/states/commandMenuItemsDraftState';
 import { commandMenuItemsSelector } from '@/command-menu-item/states/commandMenuItemsSelector';
 import { unauthorizedApplicationIdsSelector } from '@/auth/states/unauthorizedApplicationIdsSelector';
-import { doesCommandMenuItemBelongToAuthorizedApplication } from '@/command-menu-item/utils/doesCommandMenuItemBelongToAuthorizedApplication';
+import { doesItemBelongToAuthorizedApplication } from '@/applications/utils/doesItemBelongToAuthorizedApplication';
 import { doesCommandMenuItemMatchNativePageKey } from '@/command-menu-item/utils/doesCommandMenuItemMatchNativePageKey';
 import { doesCommandMenuItemMatchObjectMetadataId } from '@/command-menu-item/utils/doesCommandMenuItemMatchObjectMetadataId';
 import { doesCommandMenuItemMatchPageLayoutId } from '@/command-menu-item/utils/doesCommandMenuItemMatchPageLayoutId';
@@ -137,11 +137,7 @@ export const CommandMenuContextProviderContent = ({
       (commandMenuContextApi.featureFlags.IS_AI_CHAT_INBOX_ENABLED ?? false);
 
     const contextCommandMenuItems = commandMenuItemsToDisplay
-      .filter(
-        doesCommandMenuItemBelongToAuthorizedApplication(
-          unauthorizedApplicationIds,
-        ),
-      )
+      .filter(doesItemBelongToAuthorizedApplication(unauthorizedApplicationIds))
       .filter(
         (item) =>
           !isCoreWorkflowIndex ||

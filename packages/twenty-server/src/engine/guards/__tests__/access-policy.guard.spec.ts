@@ -9,6 +9,7 @@ import {
   PermissionFlagType,
   SystemPermissionFlag,
 } from 'twenty-shared/constants';
+import { type RoleAccess } from 'twenty-shared/application';
 import { FeatureFlagKey } from 'twenty-shared/types';
 import { WorkspaceActivationStatus } from 'twenty-shared/workspace';
 
@@ -1078,6 +1079,21 @@ describe('AccessPolicyGuard', () => {
     let mockWorkspaceCacheService: { getOrRecompute: jest.Mock };
     let accessPolicyService: AccessPolicyService;
 
+    const buildRoleAccess = ({
+      canUpdateAllSettings,
+      permissionFlagUniversalIdentifiers,
+    }: Pick<
+      RoleAccess,
+      'canUpdateAllSettings' | 'permissionFlagUniversalIdentifiers'
+    >): RoleAccess => ({
+      source: 'role',
+      canUpdateAllSettings,
+      canAccessAllTools: false,
+      canAccessAllApplications: false,
+      permissionFlagUniversalIdentifiers,
+      applicationAccessByUniversalIdentifier: {},
+    });
+
     const mockCache = ({
       requestedRoleId,
       canUpdateAllSettings = false,
@@ -1141,6 +1157,18 @@ describe('AccessPolicyGuard', () => {
             'role-permission-flag-id':
               'role-permission-flag-universal-identifier',
           },
+        },
+        rolesAccess: {
+          'role-id': buildRoleAccess({
+            canUpdateAllSettings,
+            permissionFlagUniversalIdentifiers: isLayoutsFlagAssigned
+              ? [SystemPermissionFlag[PermissionFlagType.LAYOUTS]]
+              : [],
+          }),
+          'agent-role-id': buildRoleAccess({
+            canUpdateAllSettings: canAgentRoleUpdateAllSettings,
+            permissionFlagUniversalIdentifiers: [],
+          }),
         },
       });
 

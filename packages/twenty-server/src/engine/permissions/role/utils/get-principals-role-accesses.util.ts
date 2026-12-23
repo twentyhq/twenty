@@ -20,8 +20,9 @@ export const getPrincipalsRoleAccesses = ({
   const {
     mainPrincipal,
     limitingPrincipal,
+    inheritedLimitingRoleIds = [],
     applicationPrincipal,
-    runtimeLimitingRole,
+    runtimeLimitingRoles = [],
   } = principals;
   const findRoleAccess = (roleId: string) =>
     rolesAccess[roleId] ?? MISSING_ROLE_ACCESS;
@@ -42,9 +43,8 @@ export const getPrincipalsRoleAccesses = ({
       ...(isDefined(limitingPrincipal)
         ? [findRoleAccess(limitingPrincipal.roleId)]
         : []),
-      ...(isDefined(runtimeLimitingRole)
-        ? [runtimeLimitingRole.roleAccess]
-        : []),
+      ...inheritedLimitingRoleIds.map(findRoleAccess),
+      ...runtimeLimitingRoles.map(({ roleAccess }) => roleAccess),
     ],
     actingApplication,
     ownApplicationId:

@@ -31,7 +31,10 @@ export const resolveApplicationAccess = ({
   roleAccess,
   applicationUniversalIdentifier,
 }: {
-  roleAccess: RoleAccess;
+  roleAccess: Pick<
+    RoleAccess,
+    'canAccessAllApplications' | 'applicationAccessByUniversalIdentifier'
+  >;
   applicationUniversalIdentifier: string;
 }): ApplicationAccess =>
   roleAccess.applicationAccessByUniversalIdentifier[
@@ -66,7 +69,12 @@ export const isApplicationAuthorizedByRoleAccess = ({
   applicationUniversalIdentifier,
   applicationKind,
 }: {
-  roleAccess: RoleAccess;
+  roleAccess: Pick<
+    RoleAccess,
+    | 'source'
+    | 'canAccessAllApplications'
+    | 'applicationAccessByUniversalIdentifier'
+  >;
   applicationUniversalIdentifier: string;
   applicationKind: ApplicationKind;
 }): boolean =>
