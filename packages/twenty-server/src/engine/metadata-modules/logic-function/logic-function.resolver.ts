@@ -17,6 +17,9 @@ import graphqlTypeJson from 'graphql-type-json';
 import { PermissionFlagType } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 
+import { getAuthContextLimits } from 'src/engine/core-modules/auth/utils/get-auth-context-limits.util';
+import { AuthContext } from 'src/engine/decorators/auth/auth-context.decorator';
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorators/metadata-resolver.decorator';
 import { ApplicationExceptionFilter } from 'src/engine/core-modules/application/application-exception-filter';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
@@ -325,6 +328,7 @@ export class LogicFunctionResolver {
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
     @AuthUser() { id: userId }: AuthContextUser,
     @AuthUserWorkspaceId() userWorkspaceId: string,
+    @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<LogicFunctionExecutionResultDTO> {
     try {
       return await this.logicFunctionFromSourceService.executeOneFromSource({
@@ -333,6 +337,7 @@ export class LogicFunctionResolver {
         workspaceId,
         userId,
         userWorkspaceId,
+        limits: getAuthContextLimits(authContext),
       });
     } catch (error) {
       return logicFunctionGraphQLApiExceptionHandler(error);

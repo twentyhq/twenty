@@ -2335,12 +2335,12 @@ msgstr "Avatarfarven skal være en af følgende: {allowedColors}"
 #. js-lingui-id: N3rkJS
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-avatar-flat-field-metadata.util.ts
 msgid "Avatar default value has an unknown emoji"
-msgstr ""
+msgstr "Avatarens standardværdi har en ukendt emoji"
 
 #. js-lingui-id: jcruap
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-avatar-flat-field-metadata.util.ts
 msgid "Avatar default value has an unknown icon"
-msgstr ""
+msgstr "Avatarens standardværdi har et ukendt ikon"
 
 #. js-lingui-id: u/us2L
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-avatar-flat-field-metadata.util.ts
@@ -7707,7 +7707,7 @@ msgstr "Indgående"
 #. js-lingui-id: XNhinV
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-index-is-entitled.util.ts
 msgid "Index \"{indexName}\" cannot be created: custom indexes are not included in the workspace plan"
-msgstr ""
+msgstr "Indekset \"{indexName}\" kan ikke oprettes: brugerdefinerede indekser er ikke inkluderet i arbejdsområdeplanen"
 
 #. js-lingui-id: Kfy/ML
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-index-metadata-validator.service.ts
@@ -18035,7 +18035,7 @@ msgstr "Ukendt deaktiveret handling for objektets tilladelse"
 #. js-lingui-id: ewr513
 #: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-avatar-emoji-sub-field-or-throw.util.ts
 msgid "Unknown emoji for avatar."
-msgstr ""
+msgstr "Ukendt emoji for avatar."
 
 #. js-lingui-id: RREDdT
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
@@ -18045,7 +18045,7 @@ msgstr "Ukendt evaluering af formel: brug QUERY_TIME, WRITE_TIME eller STORED"
 #. js-lingui-id: BWoq5p
 #: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-avatar-icon-name-sub-field-or-throw.util.ts
 msgid "Unknown icon for avatar."
-msgstr ""
+msgstr "Ukendt ikon for avatar."
 
 #. js-lingui-id: PvE7Ak
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
@@ -20486,7 +20486,7 @@ msgstr "Din betalingsmetode blev afvist. Opdater den, og prøv igen."
 #. js-lingui-id: Cd7c9g
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-index-is-entitled.util.ts
 msgid "Your plan does not include creating indexes."
-msgstr ""
+msgstr "Din plan omfatter ikke oprettelse af indekser."
 
 #. js-lingui-id: ycrsQ2
 #: src/engine/core-modules/billing/billing.exception.ts

@@ -1,8 +1,7 @@
+import { type AccessLimit } from 'src/engine/core-modules/auth/types/access-limit.schema';
 import { type ActingAgent } from 'src/engine/core-modules/auth/types/acting-agent.type';
 import { type ActingWorkflow } from 'src/engine/core-modules/auth/types/acting-workflow.type';
 import { type RawAuthContext } from 'src/engine/core-modules/auth/types/raw-auth-context.type';
-import { type InheritedLimit } from 'src/engine/permissions/principal/types/inherited-limit.type';
-import { type RuntimeLimitingRole } from 'src/engine/permissions/principal/types/runtime-limiting-role.type';
 import { type UserSessionVariant } from 'src/engine/core-modules/auth/types/user-session-variant.type';
 
 export type WorkspaceAuthContextType =
@@ -23,9 +22,7 @@ export interface ApiKeyWorkspaceAuthContext extends BaseWorkspaceAuthContext {
   // Set when the key runs an agent: the agent and its application narrow the key's roles
   application?: NonNullable<RawAuthContext['application']>;
   agentId?: string;
-  runtimeLimitingRole?: RuntimeLimitingRole;
-  // What the caller itself was started through, on top of its own agent and scope
-  inheritedLimits?: InheritedLimit[];
+  limits?: AccessLimit[];
 }
 
 export interface UserWorkspaceAuthContext extends BaseWorkspaceAuthContext {
@@ -38,9 +35,7 @@ export interface UserWorkspaceAuthContext extends BaseWorkspaceAuthContext {
   userSessionVariant: UserSessionVariant;
   application?: NonNullable<RawAuthContext['application']>;
   agentId?: string;
-  // Set when an AI run narrows the caller to an inline scope
-  runtimeLimitingRole?: RuntimeLimitingRole;
-  inheritedLimits?: InheritedLimit[];
+  limits?: AccessLimit[];
 }
 
 export interface ApplicationWorkspaceAuthContext extends BaseWorkspaceAuthContext {
@@ -53,8 +48,7 @@ export interface ApplicationWorkspaceAuthContext extends BaseWorkspaceAuthContex
   agentId?: string;
   // Set when one of the application's workflows runs with its own role, which stands in for the application's
   workflowId?: string;
-  runtimeLimitingRole?: RuntimeLimitingRole;
-  inheritedLimits?: InheritedLimit[];
+  limits?: AccessLimit[];
 }
 
 export interface SystemWorkspaceAuthContext extends BaseWorkspaceAuthContext {

@@ -21,6 +21,7 @@ export const deleteApplicationRegistrationBillingPriceQueryFactory = ({
           amountCents
           currency
           per
+          freeQuantity
         }
       }
     }

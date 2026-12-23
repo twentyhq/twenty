@@ -216,6 +216,27 @@ describe('Avatar field', () => {
     });
   });
 
+  it('should be accepted as the image identifier of its object', async () => {
+    const { data, errors } = await updateOneObjectMetadata({
+      expectToFail: false,
+      input: {
+        idToUpdate: objectMetadataId,
+        updatePayload: {
+          imageIdentifierFieldMetadataId: pictureFieldMetadataId,
+        },
+      },
+      gqlFields: `
+        id
+        imageIdentifierFieldMetadataId
+      `,
+    });
+
+    expect(errors).toBeUndefined();
+    expect(data.updateOneObject.imageIdentifierFieldMetadataId).toBe(
+      pictureFieldMetadataId,
+    );
+  });
+
   it('should match the empty filter once it holds no icon, emoji or image', async () => {
     const withEmoji = await createRecord({ emoji: '🚀' });
     const withRemovedIcon = await createRecord({ iconName: 'IconStar' });

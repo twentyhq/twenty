@@ -241,6 +241,7 @@ export const EditableFilterDropdownButton = ({
       return;
     }
 
+    setSegmentElement(null);
     startRecordFilterInViewBar({
       fieldMetadataItem,
       recordFilterIdToReplace: recordFilter.id,
@@ -290,7 +291,11 @@ export const EditableFilterDropdownButton = ({
         >
           {editableFilterChipOpenedSegment === 'field' && (
             <EditableFilterChipFieldMenu
-              selectedFieldMetadataItemId={recordFilter.fieldMetadataId}
+              selectedFieldMetadataItemId={
+                isDefined(recordFilter.relationTargetFieldMetadataId)
+                  ? undefined
+                  : recordFilter.fieldMetadataId
+              }
               onFieldSelect={handleFieldSelect}
             />
           )}
