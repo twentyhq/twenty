@@ -10,25 +10,29 @@ describe('resolveAlloSettings', () => {
         resolveAlloSettings({
           ALLO_CONTACT_CREATION_POLICY: storedPolicy,
           ALLO_NAME_MATCHING_ENABLED: 'false',
+          ALLO_CONTACT_SYNC_ENABLED: 'true',
         }),
       ).toEqual({
         contactCreationPolicy: storedPolicy,
         isNameMatchingEnabled: false,
+        isContactSyncEnabled: true,
       });
     },
   );
 
   it.each([undefined, '', 'UNKNOWN'])(
-    'falls back to outbound calls and name matching when %j is stored',
+    'falls back to outbound calls, name matching and no contact sync when %j is stored',
     (storedValue) => {
       expect(
         resolveAlloSettings({
           ALLO_CONTACT_CREATION_POLICY: storedValue,
           ALLO_NAME_MATCHING_ENABLED: storedValue,
+          ALLO_CONTACT_SYNC_ENABLED: storedValue,
         }),
       ).toEqual({
         contactCreationPolicy: 'OUTBOUND',
         isNameMatchingEnabled: true,
+        isContactSyncEnabled: false,
       });
     },
   );

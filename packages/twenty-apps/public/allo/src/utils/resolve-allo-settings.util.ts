@@ -34,4 +34,6 @@ export const resolveAlloSettings = (
   ),
   isNameMatchingEnabled:
     valueByKey[ALLO_APPLICATION_VARIABLE_KEYS.nameMatchingEnabled] !== 'false',
+  isContactSyncEnabled:
+    valueByKey[ALLO_APPLICATION_VARIABLE_KEYS.contactSyncEnabled] === 'true',
 });

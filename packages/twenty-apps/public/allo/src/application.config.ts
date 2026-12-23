@@ -7,6 +7,7 @@ import {
 import {
   APPLICATION_UNIVERSAL_IDENTIFIER,
   CONTACT_CREATION_POLICY_VARIABLE_UNIVERSAL_IDENTIFIER,
+  CONTACT_SYNC_ENABLED_VARIABLE_UNIVERSAL_IDENTIFIER,
   NAME_MATCHING_ENABLED_VARIABLE_UNIVERSAL_IDENTIFIER,
 } from 'src/constants/universal-identifiers';
 
@@ -54,6 +55,15 @@ export default defineApplication({
       ],
       isSecret: false,
       value: ALLO_CONTACT_CREATION_POLICY.outbound,
+    },
+    [ALLO_APPLICATION_VARIABLE_KEYS.contactSyncEnabled]: {
+      universalIdentifier: CONTACT_SYNC_ENABLED_VARIABLE_UNIVERSAL_IDENTIFIER,
+      label: 'Contact sync to Allo',
+      description:
+        "Send your people and companies to Allo, so it shows who's calling.",
+      type: FieldType.BOOLEAN,
+      isSecret: false,
+      value: false,
     },
   },
 });

@@ -14,6 +14,7 @@ import {
 } from 'twenty-ui/theme';
 
 import { AlloContactAutoCreationSection } from 'src/front-components/components/AlloContactAutoCreationSection';
+import { AlloContactSyncSection } from 'src/front-components/components/AlloContactSyncSection';
 import { AlloPeopleMatchingSection } from 'src/front-components/components/AlloPeopleMatchingSection';
 import { AlloSettingsSkeleton } from 'src/front-components/components/AlloSettingsSkeleton';
 import { OnMountEffect } from 'src/front-components/components/OnMountEffect';
@@ -114,6 +115,12 @@ export const AlloSettings = () => {
               isNameMatchingEnabled={state.settings.isNameMatchingEnabled}
               onChange={(isNameMatchingEnabled) =>
                 handleSettingsChange({ isNameMatchingEnabled })
+              }
+            />
+            <AlloContactSyncSection
+              isContactSyncEnabled={state.settings.isContactSyncEnabled}
+              onChange={(isContactSyncEnabled) =>
+                handleSettingsChange({ isContactSyncEnabled })
               }
             />
           </>

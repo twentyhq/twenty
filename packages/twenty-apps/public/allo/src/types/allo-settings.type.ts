@@ -3,4 +3,5 @@ import { type AlloContactCreationPolicy } from 'src/types/allo-contact-creation-
 export type AlloSettings = {
   contactCreationPolicy: AlloContactCreationPolicy;
   isNameMatchingEnabled: boolean;
+  isContactSyncEnabled: boolean;
 };
