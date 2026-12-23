@@ -38,9 +38,10 @@ const buildBillingPrice = ({
   label,
   amountCents,
   per,
+  freeQuantity,
 }: Pick<
   Registration['billingPrices'][number],
-  'universalIdentifier' | 'label' | 'amountCents' | 'per'
+  'universalIdentifier' | 'label' | 'amountCents' | 'per' | 'freeQuantity'
 >): Registration['billingPrices'][number] => ({
   __typename: 'ApplicationBillingPrice',
   universalIdentifier,
@@ -50,6 +51,7 @@ const buildBillingPrice = ({
   amountCents,
   currency: ApplicationBillingPriceCurrency.USD,
   per,
+  freeQuantity,
 });
 
 const buildRegistration = (
@@ -83,12 +85,14 @@ const BILLING_PRICES = [
     label: 'Platform',
     amountCents: 4900,
     per: null,
+    freeQuantity: null,
   }),
   buildBillingPrice({
     universalIdentifier: MEMBER_PRICE_ID,
     label: 'Per member',
     amountCents: 700,
     per: ApplicationBillingPriceUnit.WORKSPACE_MEMBER,
+    freeQuantity: 2,
   }),
 ];
 
@@ -109,7 +113,7 @@ const handlers = [
     CreateApplicationRegistrationBillingPriceMutation,
     CreateApplicationRegistrationBillingPriceMutationVariables
   >('CreateApplicationRegistrationBillingPrice', async ({ variables }) => {
-    const { label, amountCents, per } = variables.input;
+    const { label, amountCents, per, freeQuantity } = variables.input;
 
     saveRequest('create', variables.input);
     await delay(saveResponseDelay);
@@ -125,6 +129,7 @@ const handlers = [
             label,
             amountCents,
             per: per ?? null,
+            freeQuantity: freeQuantity ?? null,
           }),
         ]),
       },
@@ -134,7 +139,8 @@ const handlers = [
     UpdateApplicationRegistrationBillingPriceMutation,
     UpdateApplicationRegistrationBillingPriceMutationVariables
   >('UpdateApplicationRegistrationBillingPrice', async ({ variables }) => {
-    const { universalIdentifier, label, amountCents, per } = variables.input;
+    const { universalIdentifier, label, amountCents, per, freeQuantity } =
+      variables.input;
 
     saveRequest('update', variables.input);
     await delay(saveResponseDelay);
@@ -151,6 +157,7 @@ const handlers = [
                   label,
                   amountCents,
                   per: per ?? null,
+                  freeQuantity: freeQuantity ?? null,
                 })
               : billingPrice,
           ),
@@ -217,6 +224,7 @@ export const EditsPrice: Story = {
 
     await expect(canvas.getByLabelText('Label')).toHaveValue('Per member');
     await expect(amountInput).toHaveValue('7');
+    await expect(canvas.getByLabelText('Free members')).toHaveValue('2');
     await expect(saveButton).toBeDisabled();
 
     await userEvent.clear(amountInput);
@@ -230,6 +238,37 @@ export const EditsPrice: Story = {
         label: 'Per member',
         amountCents: 950,
         per: ApplicationBillingPriceUnit.WORKSPACE_MEMBER,
+        freeQuantity: 2,
+      }),
+    );
+  },
+};
+
+export const EditsFreeUnits: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    const freeMembersInput = await canvas.findByLabelText('Free members');
+
+    await userEvent.clear(freeMembersInput);
+    await userEvent.type(freeMembersInput, '1.5');
+    await userEvent.tab();
+
+    await expect(await canvas.findByText('Enter a whole number')).toBeVisible();
+    await expect(canvas.getByRole('button', { name: 'Save' })).toBeDisabled();
+
+    await userEvent.clear(freeMembersInput);
+    await userEvent.type(freeMembersInput, '5');
+    await userEvent.click(canvas.getByRole('button', { name: 'Save' }));
+
+    await waitFor(() =>
+      expect(saveRequest).toHaveBeenCalledWith('update', {
+        applicationRegistrationId: APPLICATION_REGISTRATION_ID,
+        universalIdentifier: MEMBER_PRICE_ID,
+        label: 'Per member',
+        amountCents: 700,
+        per: ApplicationBillingPriceUnit.WORKSPACE_MEMBER,
+        freeQuantity: 5,
       }),
     );
   },
@@ -268,6 +307,7 @@ export const CreatesPrice: Story = {
     await expect(
       canvas.queryByRole('button', { name: 'Delete' }),
     ).not.toBeInTheDocument();
+    await expect(canvas.queryByLabelText(/^Free /)).not.toBeInTheDocument();
 
     await userEvent.type(labelInput, 'Per connected account');
     await userEvent.type(canvas.getByLabelText('Amount'), '12');
@@ -278,6 +318,40 @@ export const CreatesPrice: Story = {
         applicationRegistrationId: APPLICATION_REGISTRATION_ID,
         label: 'Per connected account',
         amountCents: 1200,
+      }),
+    );
+  },
+};
+
+export const ClearsFreeUnitsOnWorkspacePrice: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+
+    const freeMembersInput = await canvas.findByLabelText('Free members');
+
+    await userEvent.clear(freeMembersInput);
+    await userEvent.type(freeMembersInput, '1.5');
+    await userEvent.tab();
+    await userEvent.click(canvas.getByText('Member'));
+
+    const workspaceOptions = await body.findAllByText('Workspace');
+
+    await userEvent.click(workspaceOptions[workspaceOptions.length - 1]);
+
+    await expect(canvas.queryByLabelText(/^Free /)).not.toBeInTheDocument();
+
+    const saveButton = canvas.getByRole('button', { name: 'Save' });
+
+    await waitFor(() => expect(saveButton).toBeEnabled());
+    await userEvent.click(saveButton);
+
+    await waitFor(() =>
+      expect(saveRequest).toHaveBeenCalledWith('update', {
+        applicationRegistrationId: APPLICATION_REGISTRATION_ID,
+        universalIdentifier: MEMBER_PRICE_ID,
+        label: 'Per member',
+        amountCents: 700,
       }),
     );
   },

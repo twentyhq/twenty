@@ -2335,12 +2335,12 @@ msgstr "アバターの色は次のいずれかである必要があります: {
 #. js-lingui-id: N3rkJS
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-avatar-flat-field-metadata.util.ts
 msgid "Avatar default value has an unknown emoji"
-msgstr ""
+msgstr "アバターのデフォルト値に不明な絵文字が含まれています"
 
 #. js-lingui-id: jcruap
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-avatar-flat-field-metadata.util.ts
 msgid "Avatar default value has an unknown icon"
-msgstr ""
+msgstr "アバターのデフォルト値に不明なアイコンが含まれています"
 
 #. js-lingui-id: u/us2L
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-avatar-flat-field-metadata.util.ts
@@ -7703,6 +7703,11 @@ msgstr "inboxChannelId と agentChatChannelId は一致する必要がありま�
 msgctxt "fieldMetadata.label"
 msgid "Incoming"
 msgstr "受信"
+
+#. js-lingui-id: XNhinV
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-index-is-entitled.util.ts
+msgid "Index \"{indexName}\" cannot be created: custom indexes are not included in the workspace plan"
+msgstr "インデックス「{indexName}」を作成できません: カスタムインデックスはワークスペースプランに含まれていません"
 
 #. js-lingui-id: Kfy/ML
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-index-metadata-validator.service.ts
@@ -18030,7 +18035,7 @@ msgstr "不明な無効化されたオブジェクト権限アクション"
 #. js-lingui-id: ewr513
 #: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-avatar-emoji-sub-field-or-throw.util.ts
 msgid "Unknown emoji for avatar."
-msgstr ""
+msgstr "アバターの絵文字が不明です。"
 
 #. js-lingui-id: RREDdT
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
@@ -18040,7 +18045,7 @@ msgstr "不明な数式評価: QUERY_TIME、WRITE_TIME、または STORED を使
 #. js-lingui-id: BWoq5p
 #: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-avatar-icon-name-sub-field-or-throw.util.ts
 msgid "Unknown icon for avatar."
-msgstr ""
+msgstr "アバターのアイコンが不明です。"
 
 #. js-lingui-id: PvE7Ak
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
@@ -20477,6 +20482,11 @@ msgstr "パスワードが正常に変更されました"
 #: src/engine/core-modules/billing/billing.exception.ts
 msgid "Your payment method was declined. Please update it and try again."
 msgstr "お支払い方法が拒否されました。お支払い方法を更新して、もう一度お試しください。"
+
+#. js-lingui-id: Cd7c9g
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-index-is-entitled.util.ts
+msgid "Your plan does not include creating indexes."
+msgstr "ご利用のプランにはインデックスの作成が含まれていません。"
 
 #. js-lingui-id: ycrsQ2
 #: src/engine/core-modules/billing/billing.exception.ts

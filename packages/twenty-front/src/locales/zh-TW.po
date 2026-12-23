@@ -25959,6 +25959,11 @@ msgstr ""
 msgid "Queries that relied on it will fall back to a sequential scan. You can recreate it later."
 msgstr "依賴該索引的查詢將會退回改用序列掃描。您之後可以重新建立索引。"
 
+#. js-lingui-id: q5AVyj
+#: src/modules/settings/data-model/object-details/components/tabs/SettingsObjectIndexesSection.tsx
+msgid "Queries that relied on it will fall back to a sequential scan. You can't recreate it on your current plan."
+msgstr "依賴該索引的查詢將會退回改用序列掃描。您無法在目前的方案中重新建立索引。"
+
 #. js-lingui-id: bfgr/e
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowEditActionClassify.tsx
 msgid "Question"
@@ -29370,7 +29375,7 @@ msgstr "至少選取一個工作日。"
 #. js-lingui-id: KplOCi
 #: src/modules/object-record/record-board/record-board-card/components/RecordBoardCardHeader.tsx
 msgid "Select card"
-msgstr ""
+msgstr "選擇卡片"
 
 #. js-lingui-id: 21YIUv
 #: src/modules/spreadsheet-import/steps/components/MatchColumnsStep/components/TemplateColumn.tsx
@@ -35175,6 +35180,11 @@ msgstr "升級至 {0} 點數，價格為 ${1}/{2}。"
 #: src/modules/settings/event-logs/components/SettingsLogs.tsx
 msgid "Upgrade to {auditLogsPlanLabel} to see these logs."
 msgstr "升級至 {auditLogsPlanLabel} 以查看這些日誌。"
+
+#. js-lingui-id: +UaMOS
+#: src/modules/settings/data-model/object-details/components/tabs/SettingsObjectIndexesSection.tsx
+msgid "Upgrade to {customIndexesPlanLabel} to create indexes"
+msgstr "升級至 {customIndexesPlanLabel} 以建立索引"
 
 #. js-lingui-id: U1YpEh
 #: src/modules/settings/roles/components/SettingsRolesList.tsx

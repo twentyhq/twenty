@@ -25959,6 +25959,11 @@ msgstr "negyedévek"
 msgid "Queries that relied on it will fall back to a sequential scan. You can recreate it later."
 msgstr "Azok a lekérdezések, amelyek erre támaszkodtak, szekvenciális bejárásra térnek vissza. Később újra létrehozhatja."
 
+#. js-lingui-id: q5AVyj
+#: src/modules/settings/data-model/object-details/components/tabs/SettingsObjectIndexesSection.tsx
+msgid "Queries that relied on it will fall back to a sequential scan. You can't recreate it on your current plan."
+msgstr "Az erre támaszkodó lekérdezések szekvenciális bejárásra térnek vissza. A jelenlegi csomagjában nem hozhatja létre újra."
+
 #. js-lingui-id: bfgr/e
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowEditActionClassify.tsx
 msgid "Question"
@@ -29370,7 +29375,7 @@ msgstr "Válasszon ki legalább egy munkanapot."
 #. js-lingui-id: KplOCi
 #: src/modules/object-record/record-board/record-board-card/components/RecordBoardCardHeader.tsx
 msgid "Select card"
-msgstr ""
+msgstr "Kártya kiválasztása"
 
 #. js-lingui-id: 21YIUv
 #: src/modules/spreadsheet-import/steps/components/MatchColumnsStep/components/TemplateColumn.tsx
@@ -35175,6 +35180,11 @@ msgstr "Frissítsen {0} kreditre ${1}/{2} áron."
 #: src/modules/settings/event-logs/components/SettingsLogs.tsx
 msgid "Upgrade to {auditLogsPlanLabel} to see these logs."
 msgstr "Frissítsen erre: {auditLogsPlanLabel}, hogy megtekinthesse ezeket a naplókat."
+
+#. js-lingui-id: +UaMOS
+#: src/modules/settings/data-model/object-details/components/tabs/SettingsObjectIndexesSection.tsx
+msgid "Upgrade to {customIndexesPlanLabel} to create indexes"
+msgstr "Váltson a(z) {customIndexesPlanLabel} csomagra indexek létrehozásához"
 
 #. js-lingui-id: U1YpEh
 #: src/modules/settings/roles/components/SettingsRolesList.tsx

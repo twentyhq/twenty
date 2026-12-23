@@ -25959,6 +25959,11 @@ msgstr "квартал"
 msgid "Queries that relied on it will fall back to a sequential scan. You can recreate it later."
 msgstr "Запросы, которые на него опирались, вернутся к последовательному сканированию. Позже вы сможете воссоздать его."
 
+#. js-lingui-id: q5AVyj
+#: src/modules/settings/data-model/object-details/components/tabs/SettingsObjectIndexesSection.tsx
+msgid "Queries that relied on it will fall back to a sequential scan. You can't recreate it on your current plan."
+msgstr "Запросы, которые на него опирались, вернутся к последовательному сканированию. Вы не можете воссоздать его на текущем тарифном плане."
+
 #. js-lingui-id: bfgr/e
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowEditActionClassify.tsx
 msgid "Question"
@@ -29370,7 +29375,7 @@ msgstr "Выберите хотя бы один рабочий день."
 #. js-lingui-id: KplOCi
 #: src/modules/object-record/record-board/record-board-card/components/RecordBoardCardHeader.tsx
 msgid "Select card"
-msgstr ""
+msgstr "Выберите карточку"
 
 #. js-lingui-id: 21YIUv
 #: src/modules/spreadsheet-import/steps/components/MatchColumnsStep/components/TemplateColumn.tsx
@@ -35175,6 +35180,11 @@ msgstr "Обновитесь до {0} кредитов за ${1}/{2}."
 #: src/modules/settings/event-logs/components/SettingsLogs.tsx
 msgid "Upgrade to {auditLogsPlanLabel} to see these logs."
 msgstr "Перейдите на тариф {auditLogsPlanLabel}, чтобы просматривать эти журналы."
+
+#. js-lingui-id: +UaMOS
+#: src/modules/settings/data-model/object-details/components/tabs/SettingsObjectIndexesSection.tsx
+msgid "Upgrade to {customIndexesPlanLabel} to create indexes"
+msgstr "Перейдите на {customIndexesPlanLabel}, чтобы создавать индексы"
 
 #. js-lingui-id: U1YpEh
 #: src/modules/settings/roles/components/SettingsRolesList.tsx

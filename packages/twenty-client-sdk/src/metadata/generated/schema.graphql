@@ -609,6 +609,7 @@ type ApplicationBillingPrice {
   amountCents: Int!
   billingPeriod: ApplicationBillingPricePeriod!
   currency: ApplicationBillingPriceCurrency!
+  freeQuantity: Int
   label: String!
   per: ApplicationBillingPriceUnit
   type: ApplicationBillingPriceType!
@@ -617,13 +618,6 @@ type ApplicationBillingPrice {
 
 enum ApplicationBillingPriceCurrency {
   USD
-}
-
-input ApplicationBillingPriceInput {
-  amountCents: Int!
-  label: String!
-  per: ApplicationBillingPriceUnit
-  universalIdentifier: String
 }
 
 enum ApplicationBillingPricePeriod {
@@ -1833,6 +1827,7 @@ type CreateApplicationRegistration {
 input CreateApplicationRegistrationBillingPriceInput {
   amountCents: Int!
   applicationRegistrationId: String!
+  freeQuantity: Int
   label: String!
   per: ApplicationBillingPriceUnit
 }
@@ -5920,13 +5915,13 @@ input UpdateApplicationInput {
 
 input UpdateApplicationRegistrationBillingInput {
   billingOperationAmounts: [ApplicationBillingOperationAmountInput!]
-  billingPrices: [ApplicationBillingPriceInput!] @deprecated(reason: "Use createApplicationRegistrationBillingPrice, updateApplicationRegistrationBillingPrice and deleteApplicationRegistrationBillingPrice instead.")
   id: String!
 }
 
 input UpdateApplicationRegistrationBillingPriceInput {
   amountCents: Int!
   applicationRegistrationId: String!
+  freeQuantity: Int
   label: String!
   per: ApplicationBillingPriceUnit
   universalIdentifier: String!

@@ -132,7 +132,7 @@ export class SettingPermissionsService {
         'flatRolePermissionFlagMaps',
       ]);
 
-    const { runtimeLimitingRole } = principals;
+    const { runtimeLimitingRoles = [] } = principals;
     const isPermissionFlagGrantedToRole = (roleId: string) =>
       this.isPermissionFlagGrantedToRole({
         roleId,
@@ -142,8 +142,9 @@ export class SettingPermissionsService {
       });
 
     return (
-      (!isDefined(runtimeLimitingRole) ||
-        (runtimeLimitingRole.permissionFlags[permissionFlag] ?? false)) &&
+      runtimeLimitingRoles.every(
+        ({ permissionFlags }) => permissionFlags[permissionFlag] ?? false,
+      ) &&
       principals.mainPrincipal.roleIds.some(isPermissionFlagGrantedToRole) &&
       getPermissionsPrincipalsLimitingRoleIds(principals).every(
         isPermissionFlagGrantedToRole,
