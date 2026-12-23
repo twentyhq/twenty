@@ -14,6 +14,7 @@ export const COMMAND_MENU_ITEM_SECTION_BY_ENGINE_COMPONENT_KEY = {
   [EngineComponentKey.MERGE_WITH_RECORD]: 'SELECTION',
   [EngineComponentKey.REPLY_TO_EMAIL_THREAD]: 'SELECTION',
   [EngineComponentKey.SHARE_RECORD]: 'SELECTION',
+  [EngineComponentKey.CHANGE_RECORD_AVATAR]: 'SELECTION',
   [EngineComponentKey.MARK_AI_CHAT_AS_READ]: 'SELECTION',
   [EngineComponentKey.MARK_AI_CHAT_AS_UNREAD]: 'SELECTION',
   [EngineComponentKey.MARK_AI_CHAT_AS_DONE]: 'SELECTION',

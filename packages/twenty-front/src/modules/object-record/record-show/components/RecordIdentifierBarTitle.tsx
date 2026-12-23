@@ -1,6 +1,7 @@
 import { FieldContext } from '@/object-record/record-field/ui/contexts/FieldContext';
 import { RecordIdentifierBarAvatarPicker } from '@/object-record/record-show/components/RecordIdentifierBarAvatarPicker';
 import { useRecordIdentifierTitle } from '@/object-record/record-show/hooks/useRecordIdentifierTitle';
+import { usePanePageScopedId } from '@/pane-page/hooks/usePanePageScopedId';
 import { RecordTitleCell } from '@/object-record/record-title-cell/components/RecordTitleCell';
 import { RecordTitleCellContainerType } from '@/object-record/record-title-cell/types/RecordTitleCellContainerType';
 import { HeaderIdentifier } from '@/ui/layout/page/components/HeaderIdentifier';
@@ -39,6 +40,10 @@ export const RecordIdentifierBarTitle = ({
     objectNameSingular,
     objectRecordId,
   });
+
+  const avatarPickerDropdownId = usePanePageScopedId(
+    `record-identifier-bar-avatar-picker-${objectRecordId}`,
+  );
 
   const inputFileRef = useRef<HTMLInputElement>(null);
   const navigateApp = useNavigateApp();
@@ -111,6 +116,7 @@ export const RecordIdentifierBarTitle = ({
         icon={
           isDefined(avatarImageIdentifierFieldMetadataItem) ? (
             <RecordIdentifierBarAvatarPicker
+              dropdownId={avatarPickerDropdownId}
               objectNameSingular={objectNameSingular}
               objectRecordId={objectRecordId}
               avatarFieldMetadataItem={avatarImageIdentifierFieldMetadataItem}

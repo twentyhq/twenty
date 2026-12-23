@@ -57,6 +57,7 @@ export enum SidePanelPages {
   AgentCoreTools = 'agent-core-tools',
   AgentCoreTest = 'agent-core-test',
   ShareRecord = 'share-record',
+  ChangeRecordAvatar = 'change-record-avatar',
   SnoozeAiChat = 'snooze-ai-chat',
   AssignAiChat = 'assign-ai-chat',
   AiChatParticipants = 'ai-chat-participants',

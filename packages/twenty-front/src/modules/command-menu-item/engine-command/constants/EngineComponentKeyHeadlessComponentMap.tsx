@@ -28,6 +28,7 @@ import { HideDeletedRecordsNoSelectionRecordCommand } from '@/command-menu-item/
 import { ImportRecordsNoSelectionRecordCommand } from '@/command-menu-item/engine-command/record/no-selection/components/ImportRecordsNoSelectionRecordCommand';
 import { SeeDeletedRecordsNoSelectionRecordCommand } from '@/command-menu-item/engine-command/record/no-selection/components/SeeDeletedRecordsNoSelectionRecordCommand';
 import { AddToFavoritesCommand } from '@/command-menu-item/engine-command/record/components/AddToFavoritesCommand';
+import { ChangeRecordAvatarSingleRecordCommand } from '@/command-menu-item/engine-command/record/single-record/components/ChangeRecordAvatarSingleRecordCommand';
 import { MergeWithRecordSingleRecordCommand } from '@/command-menu-item/engine-command/record/single-record/components/MergeWithRecordSingleRecordCommand';
 import { NavigateToNextRecordSingleRecordCommand } from '@/command-menu-item/engine-command/record/single-record/components/NavigateToNextRecordSingleRecordCommand';
 import { NavigateToPreviousRecordSingleRecordCommand } from '@/command-menu-item/engine-command/record/single-record/components/NavigateToPreviousRecordSingleRecordCommand';
@@ -267,6 +268,9 @@ export const ENGINE_COMPONENT_KEY_COMPONENT_MAP: Record<
   [EngineComponentKey.REPLY_TO_EMAIL_THREAD]: <ReplyToEmailThreadCommand />,
   [EngineComponentKey.NEW_AI_CHAT]: <NewAiChatCommand />,
   [EngineComponentKey.SHARE_RECORD]: <ShareRecordCommand />,
+  [EngineComponentKey.CHANGE_RECORD_AVATAR]: (
+    <ChangeRecordAvatarSingleRecordCommand />
+  ),
   [EngineComponentKey.MARK_AI_CHAT_AS_READ]: (
     <InboxThreadInboxCommand action={AgentChatInboxAction.READ} />
   ),

@@ -1,0 +1,277 @@
+import { CommandMenuContext } from '@/command-menu-item/contexts/CommandMenuContext';
+import { CommandMenuContextProvider } from '@/command-menu-item/contexts/CommandMenuContextProvider';
+import { CommandMenuItemRenderer } from '@/command-menu-item/display/components/CommandMenuItemRenderer';
+import { CommandRunner } from '@/command-menu-item/engine-command/components/CommandRunner';
+import { CommandMenuItemContainerType } from '@/command-menu-item/types/CommandMenuItemContainerType';
+import { CommandMenuComponentInstanceContext } from '@/command-menu/states/contexts/CommandMenuComponentInstanceContext';
+import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
+import { ContextStoreComponentInstanceContext } from '@/context-store/states/contexts/ContextStoreComponentInstanceContext';
+import { targetRecordInContextStore } from '@/context-store/utils/targetRecordInContextStore';
+import { useUpdateMetadataStoreDraft } from '@/metadata-store/hooks/useUpdateMetadataStoreDraft';
+import { getRecordFromRecordNode } from '@/object-record/cache/utils/getRecordFromRecordNode';
+import { recordStoreFamilyState } from '@/object-record/record-store/states/recordStoreFamilyState';
+import { SidePanelChangeRecordAvatarPage } from '@/side-panel/pages/change-record-avatar/components/SidePanelChangeRecordAvatarPage';
+import { SidePanelPageComponentInstanceContext } from '@/side-panel/states/contexts/SidePanelPageComponentInstanceContext';
+import { isSidePanelOpenedState } from '@/side-panel/states/isSidePanelOpenedState';
+import { sidePanelNavigationStackState } from '@/side-panel/states/sidePanelNavigationStackState';
+import { SelectableList } from '@/ui/layout/selectable-list/components/SelectableList';
+import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+import { type Meta, type StoryObj } from '@storybook/react-vite';
+import { useStore } from 'jotai';
+import { graphql, HttpResponse } from 'msw';
+import { useContext, useEffect, useState } from 'react';
+import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
+import { SidePanelPages } from 'twenty-shared/types';
+import { ComponentDecorator } from 'twenty-ui/testing';
+import {
+  CommandMenuItemAvailabilityType,
+  EngineComponentKey,
+  FieldMetadataType,
+} from '~/generated-metadata/graphql';
+import { IconsProviderDecorator } from '~/testing/decorators/IconsProviderDecorator';
+import { MemoryRouterDecorator } from '~/testing/decorators/MemoryRouterDecorator';
+import { ObjectMetadataItemsDecorator } from '~/testing/decorators/ObjectMetadataItemsDecorator';
+import { ToastDecorator } from '~/testing/decorators/ToastDecorator';
+import { graphqlMocks } from '~/testing/graphqlMocks';
+import { mockedPersonRecords } from '~/testing/mock-data/generated/data/people/mock-people-data';
+import { mockedCommandMenuItems } from '~/testing/mock-data/generated/metadata/command-menu-items/mock-command-menu-items-data';
+import { getMockFieldMetadataItemOrThrow } from '~/testing/utils/getMockFieldMetadataItemOrThrow';
+import { getMockObjectMetadataItemOrThrow } from '~/testing/utils/getMockObjectMetadataItemOrThrow';
+
+const COMMAND_MENU_INSTANCE_ID = 'change-record-avatar-story-menu';
+const PERSON_AVATAR_FIELD_METADATA_ID = '20202020-6e1b-4c0d-9a51-3f7d2c8b9e10';
+
+const personObjectMetadataItem = getMockObjectMetadataItemOrThrow('person');
+
+const personRecord = getRecordFromRecordNode({
+  recordNode: mockedPersonRecords[0],
+});
+
+const personAvatarFieldMetadataItem = {
+  ...getMockFieldMetadataItemOrThrow({
+    objectMetadataItem: personObjectMetadataItem,
+    fieldName: 'jobTitle',
+  }),
+  id: PERSON_AVATAR_FIELD_METADATA_ID,
+  universalIdentifier: PERSON_AVATAR_FIELD_METADATA_ID,
+  objectMetadataId: personObjectMetadataItem.id,
+  type: FieldMetadataType.AVATAR,
+  name: 'mark',
+  label: 'Mark',
+  icon: 'IconUserCircle',
+};
+
+const {
+  fields: _fields,
+  readableFields: _readableFields,
+  updatableFields: _updatableFields,
+  indexMetadatas: _indexMetadatas,
+  ...personFlatObjectMetadataItem
+} = personObjectMetadataItem;
+
+const EMPTY_PERSON_AVATAR = {
+  __typename: 'Avatar' as const,
+  iconName: null,
+  iconColor: null,
+  emoji: null,
+  backgroundColor: null,
+  files: [],
+};
+
+const changeRecordAvatarCommandMenuItem = {
+  ...mockedCommandMenuItems[0],
+  id: '20202020-3c1f-4b7e-8d2a-5e9f1a6c4b70',
+  engineComponentKey: EngineComponentKey.CHANGE_RECORD_AVATAR,
+  availabilityType: CommandMenuItemAvailabilityType.RECORD_SELECTION,
+  conditionalAvailabilityExpression:
+    'numberOfSelectedRecords == 1 and not isSelectAll and noneDefined(selectedRecords, "deletedAt") and noneEquals(selectedRecords, "recordPermissions.canUpdate", false)',
+  isPinned: false,
+  label: 'Change avatar',
+  icon: 'IconUserCircle',
+  position: 1,
+};
+
+const updatePersonAvatar = fn();
+
+const ChangeRecordAvatarCommandMenu = () => {
+  const { commandMenuItems } = useContext(CommandMenuContext);
+
+  return (
+    <SelectableList
+      selectableListInstanceId={COMMAND_MENU_INSTANCE_ID}
+      focusId={COMMAND_MENU_INSTANCE_ID}
+      selectableItemIdArray={commandMenuItems.map((item) => item.id)}
+    >
+      {commandMenuItems.map((item) => (
+        <CommandMenuItemRenderer key={item.id} item={item} />
+      ))}
+    </SelectableList>
+  );
+};
+
+const ChangeRecordAvatarSidePanel = () => {
+  const currentPage = useAtomStateValue(sidePanelNavigationStackState).at(-1);
+  const isSidePanelOpened = useAtomStateValue(isSidePanelOpenedState);
+
+  return (
+    isSidePanelOpened &&
+    currentPage?.page === SidePanelPages.ChangeRecordAvatar && (
+      <SidePanelPageComponentInstanceContext.Provider
+        key={currentPage.pageId}
+        value={{ instanceId: currentPage.pageId }}
+      >
+        <SidePanelChangeRecordAvatarPage />
+      </SidePanelPageComponentInstanceContext.Provider>
+    )
+  );
+};
+
+type ChangeRecordAvatarFlowProps = {
+  isRecordImageAnAvatarField: boolean;
+};
+
+const ChangeRecordAvatarFlow = ({
+  isRecordImageAnAvatarField,
+}: ChangeRecordAvatarFlowProps) => {
+  const store = useStore();
+  const { addToDraft, replaceDraft, applyChanges } =
+    useUpdateMetadataStoreDraft();
+  const [isReady, setIsReady] = useState(false);
+
+  useEffect(() => {
+    if (isRecordImageAnAvatarField) {
+      addToDraft({
+        key: 'fieldMetadataItems',
+        items: [personAvatarFieldMetadataItem],
+      });
+      addToDraft({
+        key: 'objectMetadataItems',
+        items: [
+          {
+            ...personFlatObjectMetadataItem,
+            imageIdentifierFieldMetadataId: PERSON_AVATAR_FIELD_METADATA_ID,
+          },
+        ],
+      });
+    }
+    replaceDraft('commandMenuItems', [changeRecordAvatarCommandMenuItem]);
+    applyChanges();
+    store.set(recordStoreFamilyState.atomFamily(personRecord.id), {
+      ...personRecord,
+      mark: EMPTY_PERSON_AVATAR,
+    });
+    targetRecordInContextStore({
+      store,
+      contextStoreInstanceId: MAIN_CONTEXT_STORE_INSTANCE_ID,
+      objectMetadataItemId: personObjectMetadataItem.id,
+      recordId: personRecord.id,
+    });
+    setIsReady(true);
+  }, [
+    addToDraft,
+    applyChanges,
+    isRecordImageAnAvatarField,
+    replaceDraft,
+    store,
+  ]);
+
+  return isReady ? (
+    <ContextStoreComponentInstanceContext.Provider
+      value={{ instanceId: MAIN_CONTEXT_STORE_INSTANCE_ID }}
+    >
+      <CommandMenuContextProvider
+        displayType="listItem"
+        containerType={CommandMenuItemContainerType.CommandMenuList}
+      >
+        <CommandMenuComponentInstanceContext.Provider
+          value={{ instanceId: COMMAND_MENU_INSTANCE_ID }}
+        >
+          <ChangeRecordAvatarCommandMenu />
+        </CommandMenuComponentInstanceContext.Provider>
+      </CommandMenuContextProvider>
+      <p role="status">Commands loaded</p>
+      <ChangeRecordAvatarSidePanel />
+      <CommandRunner />
+    </ContextStoreComponentInstanceContext.Provider>
+  ) : null;
+};
+
+const meta = {
+  title: 'Modules/SidePanel/ChangeRecordAvatarFlow',
+  component: ChangeRecordAvatarFlow,
+  decorators: [
+    ObjectMetadataItemsDecorator,
+    IconsProviderDecorator,
+    ToastDecorator,
+    MemoryRouterDecorator,
+    ComponentDecorator,
+  ],
+  args: { isRecordImageAnAvatarField: true },
+  parameters: {
+    container: { width: 420, height: 600 },
+    msw: {
+      handlers: [
+        graphql.mutation('UpdateOnePerson', ({ variables }) => {
+          updatePersonAvatar(variables.input.mark);
+
+          return HttpResponse.json({
+            data: {
+              updatePerson: {
+                ...mockedPersonRecords[0],
+                mark: {
+                  ...EMPTY_PERSON_AVATAR,
+                  iconName: variables.input.mark.iconName,
+                },
+              },
+            },
+          });
+        }),
+        ...graphqlMocks.handlers,
+      ],
+    },
+  },
+  beforeEach: () => {
+    updatePersonAvatar.mockClear();
+  },
+} satisfies Meta<typeof ChangeRecordAvatarFlow>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const PicksAnIconFromTheCommand: Story = {
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+
+    await userEvent.click(await body.findByText('Change avatar'));
+
+    const popup = await body.findByRole('dialog', { name: 'Avatar' });
+
+    await userEvent.type(
+      within(popup).getByRole('searchbox', { name: 'Search icon' }),
+      'Rocket',
+    );
+    await userEvent.click(
+      await within(popup).findByRole('option', { name: 'Icon Rocket' }),
+    );
+
+    await waitFor(() =>
+      expect(updatePersonAvatar).toHaveBeenCalledWith(
+        expect.objectContaining({ iconName: 'IconRocket', emoji: null }),
+      ),
+    );
+    await waitFor(() =>
+      expect(body.queryByRole('dialog')).not.toBeInTheDocument(),
+    );
+  },
+};
+
+export const HiddenWithoutAnAvatarRecordImage: Story = {
+  args: { isRecordImageAnAvatarField: false },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await canvas.findByRole('status');
+
+    expect(canvas.queryByText('Change avatar')).not.toBeInTheDocument();
+  },
+};
