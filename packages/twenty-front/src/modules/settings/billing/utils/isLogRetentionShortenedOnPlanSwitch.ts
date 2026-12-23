@@ -10,9 +10,10 @@ export const isLogRetentionShortenedOnPlanSwitch = ({
   targetPlanKey: BillingPlanKey;
 }) => {
   const { plans } = SETTINGS_BILLING_LOG_RETENTION_COMPARISON_ROW;
+  const shortRetentionTextId = SETTINGS_BILLING_SHORT_LOG_RETENTION_TEXT.id;
 
   return (
-    plans[currentPlanKey].text !== SETTINGS_BILLING_SHORT_LOG_RETENTION_TEXT &&
-    plans[targetPlanKey].text === SETTINGS_BILLING_SHORT_LOG_RETENTION_TEXT
+    plans[currentPlanKey].text.id !== shortRetentionTextId &&
+    plans[targetPlanKey].text.id === shortRetentionTextId
   );
 };

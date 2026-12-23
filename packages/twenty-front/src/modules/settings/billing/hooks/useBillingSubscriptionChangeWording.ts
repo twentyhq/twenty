@@ -10,6 +10,7 @@ import { usePlans } from '@/settings/billing/hooks/usePlans';
 import { type BillingSubscriptionChange } from '@/settings/billing/types/BillingSubscriptionChange';
 import { type BillingSubscriptionChangeWording } from '@/settings/billing/types/BillingSubscriptionChangeWording';
 import { type SettingsBillingPlanInterval } from '@/settings/billing/types/SettingsBillingPlanComparison';
+import { getDisplayedBillingPlanKeys } from '@/settings/billing/utils/getDisplayedBillingPlanKeys';
 import { getFeatureLabelsLostOnPlanSwitch } from '@/settings/billing/utils/getFeatureLabelsLostOnPlanSwitch';
 import { getSellableBillingPlanKeys } from '@/settings/billing/utils/getSellableBillingPlanKeys';
 import { isBillingSubscriptionChangeImmediate } from '@/settings/billing/utils/isBillingSubscriptionChangeImmediate';
@@ -30,6 +31,7 @@ import {
   SubscriptionInterval,
   SubscriptionStatus,
 } from '~/generated-metadata/graphql';
+import { formatDisplayList } from '~/utils/format/formatDisplayList';
 
 type ChargeTiming = 'CURRENT' | 'NOW' | 'AFTER_TRIAL' | 'SCHEDULED';
 
@@ -47,10 +49,10 @@ export const useBillingSubscriptionChangeWording = () => {
   const { currentPlan } = useCurrentPlan();
   const currentPlanKey = currentPlan.planKey;
   const { listPlans } = usePlans();
-  const displayedPlanKeys = [
+  const displayedPlanKeys = getDisplayedBillingPlanKeys({
+    comparedPlanKeys: getSellableBillingPlanKeys(listPlans()),
     currentPlanKey,
-    ...getSellableBillingPlanKeys(listPlans()),
-  ];
+  });
   const { nextPlan } = useNextPlan();
   const { nextInterval } = useNextInterval();
   const upcomingPlanKey = nextPlan?.planKey ?? currentPlanKey;
@@ -191,9 +193,9 @@ export const useBillingSubscriptionChangeWording = () => {
     }
 
     const planLabel = getBillingPlanLabel(targetPlanKey);
-    const lostFeatures = lostFeatureLabels
-      .map((featureLabel) => t(featureLabel))
-      .join(', ');
+    const lostFeatures = formatDisplayList(
+      lostFeatureLabels.map((featureLabel) => t(featureLabel)),
+    );
 
     return hasSameLabelAsCurrentPlan(targetPlanKey)
       ? t`Not included in the new ${planLabel} plan: ${lostFeatures}.`

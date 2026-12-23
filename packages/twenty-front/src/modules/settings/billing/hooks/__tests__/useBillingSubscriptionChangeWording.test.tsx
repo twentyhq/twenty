@@ -172,7 +172,7 @@ describe('useBillingSubscriptionChangeWording', () => {
     ).toEqual({
       title: 'Switch to the new Organization plan?',
       subtitle:
-        'Your plan switches to the new Organization plan on Feb 3, 2027, at the end of your current billing period. From Feb 3, 2027, you will be charged $19 per user per month, billed annually. Not included in the new Organization plan: SSO, Index management, Audit logs, Priority support. Log retention drops to 2 hours and older logs are deleted.',
+        'Your plan switches to the new Organization plan on Feb 3, 2027, at the end of your current billing period. From Feb 3, 2027, you will be charged $19 per user per month, billed annually. Not included in the new Organization plan: SSO, Index management, Audit logs, and Priority support. Log retention drops to 2 hours and older logs are deleted.',
     });
   });
 
@@ -189,7 +189,7 @@ describe('useBillingSubscriptionChangeWording', () => {
     ).toEqual({
       title: 'Switch to the new Organization plan?',
       subtitle:
-        'Your plan moves to the new Organization plan immediately and your trial continues. When your trial ends, you will be charged $19 per user per month, billed annually. Not included in the new Organization plan: SSO, Index management, Audit logs, Priority support. Log retention drops to 2 hours and older logs are deleted.',
+        'Your plan moves to the new Organization plan immediately and your trial continues. When your trial ends, you will be charged $19 per user per month, billed annually. Not included in the new Organization plan: SSO, Index management, Audit logs, and Priority support. Log retention drops to 2 hours and older logs are deleted.',
     });
   });
 
@@ -234,7 +234,7 @@ describe('useBillingSubscriptionChangeWording', () => {
     ).toEqual({
       title: 'Move to the new Pro plan?',
       subtitle:
-        'Your plan moves to the new Pro plan immediately, with a prorated charge for the rest of your current billing period. You will be charged $9 per user per month, billed annually. Not included in the new Pro plan: Read/Edit/Delete permissions, Field-level permissions.',
+        'Your plan moves to the new Pro plan immediately, with a prorated charge for the rest of your current billing period. You will be charged $9 per user per month, billed annually. Not included in the new Pro plan: Read/Edit/Delete permissions and Field-level permissions.',
     });
   });
 
@@ -249,7 +249,7 @@ describe('useBillingSubscriptionChangeWording', () => {
     ).toEqual({
       title: 'Switch to Pro?',
       subtitle:
-        'Your plan switches to Pro on Feb 3, 2027, at the end of your current billing period. From Feb 3, 2027, you will be charged $9 per user per month, billed annually. Not included in Pro: SSO, Read/Edit/Delete permissions, Field-level permissions, Record-level permissions, Encryption key rotation, Audit logs, Priority support, Implementation partners, Custom domain (crm.yourco.com), Install shared tarball app. Log retention drops to 2 hours and older logs are deleted.',
+        'Your plan switches to Pro on Feb 3, 2027, at the end of your current billing period. From Feb 3, 2027, you will be charged $9 per user per month, billed annually. Not included in Pro: SSO, Read/Edit/Delete permissions, Field-level permissions, Record-level permissions, Encryption key rotation, Audit logs, Priority support, Implementation partners, Custom domain (crm.yourco.com), and Install shared tarball app. Log retention drops to 2 hours and older logs are deleted.',
     });
   });
 
