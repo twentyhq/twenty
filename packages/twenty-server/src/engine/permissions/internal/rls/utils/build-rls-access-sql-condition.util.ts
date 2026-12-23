@@ -21,7 +21,6 @@ export const buildRlsAccessSQLCondition = (
     return buildRlsRulesSQLCondition(request) ?? false;
   }
 
-  // Access groups answer for the main roles only
   return combineSQLConditionOutcomesWithAnd([
     buildPrincipalsAccessGroupsSQLCondition({
       tableAlias: request.tableAlias,

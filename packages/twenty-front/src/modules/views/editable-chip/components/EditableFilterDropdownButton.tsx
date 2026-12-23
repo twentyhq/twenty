@@ -241,6 +241,7 @@ export const EditableFilterDropdownButton = ({
       return;
     }
 
+    setSegmentElement(null);
     startRecordFilterInViewBar({
       fieldMetadataItem,
       recordFilterIdToReplace: recordFilter.id,

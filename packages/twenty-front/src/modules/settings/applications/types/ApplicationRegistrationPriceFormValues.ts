@@ -4,4 +4,5 @@ export type ApplicationRegistrationPriceFormValues = {
   label: string;
   amount: string;
   per: ApplicationBillingPriceUnit | null;
+  freeQuantity: string;
 };
