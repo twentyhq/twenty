@@ -1,1 +1,1 @@
-export const AI_CHAT_EMOJIBASE_URL = '/emojibase';
+export const EMOJIBASE_URL = '/emojibase';

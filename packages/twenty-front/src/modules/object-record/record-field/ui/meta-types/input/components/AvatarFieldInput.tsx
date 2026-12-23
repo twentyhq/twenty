@@ -10,7 +10,7 @@ import { IconCircle, IconColorSwatch, IconTrash } from 'twenty-ui/icon';
 import { ColorSample } from 'twenty-ui/primitives/data-display';
 import { type ThemeColor, themeCssVariables } from 'twenty-ui/theme';
 
-import { AI_CHAT_EMOJIBASE_URL } from '@/ai-chat/messages/constants/AiChatEmojibaseUrl';
+import { EMOJIBASE_URL } from '@/ui/input/constants/EmojibaseUrl';
 import { useFileUpload } from '@/file-upload/hooks/useFileUpload';
 import { FieldContext } from '@/object-record/record-field/ui/contexts/FieldContext';
 import { FieldInputEventContext } from '@/object-record/record-field/ui/contexts/FieldInputEventContext';
@@ -233,7 +233,7 @@ export const AvatarFieldInput = () => {
       )}
       {activeKind === 'emoji' && (
         <EmojiPicker
-          emojibaseUrl={AI_CHAT_EMOJIBASE_URL}
+          emojibaseUrl={EMOJIBASE_URL}
           searchLabel={t`Search emojis`}
           loadingLabel={t`Loading emojis`}
           emptyLabel={t`No emoji found`}
