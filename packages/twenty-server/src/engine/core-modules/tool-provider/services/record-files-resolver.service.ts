@@ -1,14 +1,15 @@
 import { Injectable } from '@nestjs/common';
 
+import { FieldMetadataType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { In } from 'typeorm';
 
 import { getFlatFieldsFromFlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/utils/get-flat-fields-for-flat-object-metadata.util';
 import { FileEntity } from 'src/engine/core-modules/file/entities/file.entity';
 import { FilesFieldService } from 'src/engine/core-modules/file/files-field/services/files-field.service';
+import { isFieldHoldingFiles } from 'src/engine/core-modules/file/files-field/utils/is-field-holding-files.util';
 import { readFilesValue } from 'src/engine/core-modules/file/files-field/utils/read-files-value.util';
 import { writeFilesValue } from 'src/engine/core-modules/file/files-field/utils/write-files-value.util';
-import { UPLOADED_FILE_COPY_TARGET_FIELD_TYPES } from 'src/engine/core-modules/tool-provider/constants/uploaded-file-copy-target-field-types.constant';
 import {
   collectFileIdsFromFilesFieldValue,
   substituteFileIdsInFilesFieldValue,
@@ -71,8 +72,11 @@ export class RecordFilesResolverService {
     const filesFields = getFlatFieldsFromFlatObjectMetadata(
       flatObjectMetadata,
       flatFieldMetadataMaps,
-    ).filter((field) =>
-      UPLOADED_FILE_COPY_TARGET_FIELD_TYPES.includes(field.type),
+    ).filter(
+      (field) =>
+        isFieldHoldingFiles(field) &&
+        // A rich text body references its files, and this copy does not rewrite the body
+        field.type !== FieldMetadataType.RICH_TEXT,
     );
 
     if (filesFields.length === 0) {
