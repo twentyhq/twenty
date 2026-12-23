@@ -49,15 +49,17 @@ export class AgentRunCallerContextService {
     });
 
     if (!isDefined(callerAuthContext)) {
-      throw identity.authority.type === 'workspaceMember'
-        ? new AiException(
-            `Workspace member ${identity.authority.workspaceMemberId} not found or without a role`,
-            AiExceptionCode.RUN_AS_WORKSPACE_MEMBER_NOT_FOUND,
-          )
-        : new AiException(
-            'The API key this run acts as can no longer be used',
-            AiExceptionCode.AGENT_EXECUTION_FAILED,
-          );
+      if (identity.authority.type === 'workspaceMember') {
+        throw new AiException(
+          `Workspace member ${identity.authority.workspaceMemberId} not found or without a role`,
+          AiExceptionCode.RUN_AS_WORKSPACE_MEMBER_NOT_FOUND,
+        );
+      }
+
+      throw new AiException(
+        'The API key this run acts as can no longer be used',
+        AiExceptionCode.AGENT_EXECUTION_FAILED,
+      );
     }
 
     const actorMetadata = isUserAuthContext(callerAuthContext)
@@ -93,7 +95,6 @@ export class AgentRunCallerContextService {
     };
   }
 
-  // Null once the caller is gone, or is a member left without a role
   async findCallerAuthContext({
     workspace,
     identity,

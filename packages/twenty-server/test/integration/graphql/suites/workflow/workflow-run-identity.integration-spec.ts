@@ -22,6 +22,7 @@ import { updateWorkspaceMemberRole } from 'test/integration/metadata/suites/role
 import { upsertPermissionFlags } from 'test/integration/metadata/suites/role-permission-flag/utils/upsert-permission-flags.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { PermissionFlagType } from 'twenty-shared/constants';
+import { isDefined } from 'twenty-shared/utils';
 
 import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
@@ -66,7 +67,7 @@ describe('identity of a workflow run (integration)', () => {
 
     let parentStepId = 'trigger';
 
-    if (delayInSeconds !== undefined) {
+    if (isDefined(delayInSeconds)) {
       const delayStep = await createCoreWorkflowVersionStep({
         coreWorkflowVersionId,
         stepType: 'DELAY',
