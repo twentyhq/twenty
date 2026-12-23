@@ -8,6 +8,7 @@ import {
 import { isNonEmptyString } from '@sniptt/guards';
 
 import {
+  LAMBDA_EXECUTOR_MINIMUM_VERSION,
   LAMBDA_EXECUTOR_VERSION,
   LAMBDA_EXECUTOR_VERSION_TAG,
   LAMBDA_PREBUILT_BUNDLE_CHECKSUM_TAG,
@@ -136,7 +137,7 @@ export class LambdaExecutorCodeService {
 
     return (
       !Number.isInteger(deployedVersion) ||
-      deployedVersion < LAMBDA_EXECUTOR_VERSION
+      deployedVersion < LAMBDA_EXECUTOR_MINIMUM_VERSION
     );
   }
 

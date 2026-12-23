@@ -32,8 +32,11 @@ export const SDK_LAYER_PREFIX_IN_ZIP = 'nodejs/node_modules/twenty-client-sdk';
 
 export const LAMBDA_PREBUILT_BUNDLE_CHECKSUM_TAG = 'twenty:bundle-checksum';
 export const LAMBDA_EXECUTOR_VERSION_TAG = 'twenty:executor-version';
-export const LAMBDA_EXECUTOR_VERSION = 5;
+export const LAMBDA_EXECUTOR_VERSION = 6;
+// Executors from this version on still run every function, so a bump above it redeploys nothing.
+export const LAMBDA_EXECUTOR_MINIMUM_VERSION = 5;
 export const LAMBDA_SDK_CLIENT_CHECKSUM_TAG = 'twenty:sdk-client-checksum';
+export const BUNDLES_DIRECTORY_NAME = 'functions';
 export const PREBUILT_BUNDLE_FILE_NAME = 'prebuilt-logic-function.mjs';
 
 export const LAMBDA_FUNCTION_CACHE_TTL_MS = 24 * 60 * 60 * 1000;

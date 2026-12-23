@@ -30,6 +30,7 @@ import { ApplicationEntity } from 'src/engine/core-modules/application/applicati
 import { NON_PERSISTED_EXECUTOR_NAME_PREFIXES } from 'src/engine/core-modules/logic-function/logic-function-drivers/constants/non-persisted-executor-name-prefixes';
 import {
   BUILDER_FUNCTION_NAME_PREFIX,
+  LAMBDA_EXECUTOR_MINIMUM_VERSION,
   LAMBDA_EXECUTOR_VERSION,
   LAMBDA_EXECUTOR_VERSION_TAG,
   LAMBDA_PREBUILT_BUNDLE_CHECKSUM_TAG,
@@ -681,7 +682,7 @@ describe('Logic functions on the Lambda driver (integration)', () => {
     };
 
     it(
-      'redeploys the executor of a LIVE function on an older version',
+      'redeploys the executor of a LIVE function below the minimum version',
       async () => {
         const logicFunctionId = await createLogicFunction({
           sourceHandlerCode: buildVersionedSource(1),
@@ -689,7 +690,10 @@ describe('Logic functions on the Lambda driver (integration)', () => {
 
         await runLogicFunction(logicFunctionId);
         await replaceExecutorWithStub(logicFunctionId);
-        await tagExecutorVersion(logicFunctionId, LAMBDA_EXECUTOR_VERSION - 1);
+        await tagExecutorVersion(
+          logicFunctionId,
+          LAMBDA_EXECUTOR_MINIMUM_VERSION - 1,
+        );
 
         expect((await runLogicFunction(logicFunctionId)).data).toEqual({
           version: 1,
@@ -732,6 +736,27 @@ describe('Logic functions on the Lambda driver (integration)', () => {
     );
 
     it(
+      'leaves an executor on the minimum version alone',
+      async () => {
+        const logicFunctionId = await createLogicFunction({
+          sourceHandlerCode: buildVersionedSource(1),
+        });
+
+        await runLogicFunction(logicFunctionId);
+        await replaceExecutorWithStub(logicFunctionId);
+        await tagExecutorVersion(
+          logicFunctionId,
+          LAMBDA_EXECUTOR_MINIMUM_VERSION,
+        );
+
+        expect((await runLogicFunction(logicFunctionId)).data).toEqual(
+          STUB_EXECUTOR_RESULT,
+        );
+      },
+      LAMBDA_TEST_TIMEOUT_MS,
+    );
+
+    it(
       'leaves an executor on a newer version alone',
       async () => {
         const logicFunctionId = await createLogicFunction({
@@ -755,7 +780,7 @@ describe('Logic functions on the Lambda driver (integration)', () => {
     );
 
     it(
-      'reinstalls the bundle of a PREBUILT function on an older version',
+      'reinstalls the bundle of a PREBUILT function below the minimum version',
       async () => {
         const logicFunctionId = await createLogicFunction({
           sourceHandlerCode: buildVersionedSource(1),
@@ -764,7 +789,10 @@ describe('Logic functions on the Lambda driver (integration)', () => {
         await setPrebuiltExecutionMode(logicFunctionId);
         await runLogicFunction(logicFunctionId);
         await replaceExecutorWithStub(logicFunctionId);
-        await tagExecutorVersion(logicFunctionId, LAMBDA_EXECUTOR_VERSION - 1);
+        await tagExecutorVersion(
+          logicFunctionId,
+          LAMBDA_EXECUTOR_MINIMUM_VERSION - 1,
+        );
 
         expect((await runLogicFunction(logicFunctionId)).data).toEqual({
           version: 1,

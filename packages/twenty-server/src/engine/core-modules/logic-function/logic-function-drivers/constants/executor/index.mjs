@@ -20,6 +20,24 @@ const outboundHostGuard = claimOutboundHostGuardOrThrow();
 
 const EGRESS_RELAY_HOST = '127.0.0.1';
 
+const BUNDLE_PATH_PATTERN = /^functions\/(?:[a-f0-9]{32}|[a-f0-9]{64})\.mjs$/;
+
+// Captured before any bundle loads: a timer left by a previous run can still write to process.env.
+// oxlint-disable-next-line no-undef
+const initialProcessEnv = { ...process.env };
+
+const buildProcessEnv = (appEnv) => {
+  // oxlint-disable-next-line no-undef
+  const { _X_AMZN_TRACE_ID: traceId } = process.env;
+
+  return {
+    ...initialProcessEnv,
+    // The Lambda runtime sets this one before each run.
+    ...(traceId === undefined ? {} : { _X_AMZN_TRACE_ID: traceId }),
+    ...appEnv,
+  };
+};
+
 let egressRelay = null;
 
 const defaultAgentsToProxy = (proxyEnv) => {
@@ -73,10 +91,8 @@ const routeEgress = async (env) => {
 };
 
 export const handler = async (event) => {
-  const { code, params, context, env, handlerName, isWarmUp } = event;
-
-  // oxlint-disable-next-line no-undef
-  const oldProcessEnv = { ...process.env };
+  const { code, bundlePath, params, context, env, handlerName, isWarmUp } =
+    event;
 
   try {
     const appEnv = { ...env };
@@ -84,7 +100,7 @@ export const handler = async (event) => {
     delete appEnv.TWENTY_EGRESS_PROXY_URL;
 
     // oxlint-disable-next-line no-undef
-    process.env = { ...process.env, ...appEnv };
+    process.env = buildProcessEnv(appEnv);
 
     const egressProxyHosts = await routeEgress(env);
 
@@ -100,9 +116,7 @@ export const handler = async (event) => {
       outboundHostGuard.lift();
     }
 
-    const mainFile = code
-      ? await loadFromPayload(code)
-      : await import('./prebuilt-logic-function.mjs');
+    const mainFile = await loadBundle({ code, bundlePath });
 
     if (isWarmUp) {
       return null;
@@ -119,8 +133,41 @@ export const handler = async (event) => {
     await egressRelay?.closeConnections();
 
     // oxlint-disable-next-line no-undef
-    process.env = oldProcessEnv;
+    process.env = buildProcessEnv({});
   }
+};
+
+const loadBundle = ({ code, bundlePath }) => {
+  if (code) {
+    return loadFromPayload(code);
+  }
+
+  return bundlePath === undefined
+    ? import('./prebuilt-logic-function.mjs')
+    : loadInstalledBundle(bundlePath);
+};
+
+const loadInstalledBundle = async (bundlePath) => {
+  if (!BUNDLE_PATH_PATTERN.test(bundlePath)) {
+    throw new Error(`Invalid logic function bundle path: ${bundlePath}`);
+  }
+
+  const bundleUrl = new URL(bundlePath, import.meta.url);
+
+  // Checked apart from the import, whose error also covers a module the bundle itself fails to import.
+  try {
+    await fs.access(bundleUrl);
+  } catch {
+    const error = new Error(
+      `Logic function bundle is not installed: ${bundlePath}`,
+    );
+
+    error.name = 'LogicFunctionBundleNotInstalledError';
+
+    throw error;
+  }
+
+  return import(bundleUrl);
 };
 
 const loadFromPayload = async (code) => {
