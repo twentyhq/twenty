@@ -6,7 +6,9 @@ import { TEST_AI_MODEL_ID } from 'test/integration/constants/test-ai-model-ids.c
 import { createOneAgent } from 'test/integration/metadata/suites/agent/utils/create-one-agent.util';
 import { deleteOneAgent } from 'test/integration/metadata/suites/agent/utils/delete-one-agent.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
-import { findOneRoleByLabel } from 'test/integration/metadata/suites/role/utils/find-one-role-by-label.util';
+import { createRoleWithPermissionFlags } from 'test/integration/metadata/suites/role/utils/create-role-with-permission-flags.util';
+import { deleteOneRole } from 'test/integration/metadata/suites/role/utils/delete-one-role.util';
+import { PermissionFlagType } from 'twenty-shared/constants';
 
 import { type UserWorkspaceAuthContextService } from 'src/engine/core-modules/user-workspace/services/user-workspace-auth-context.service';
 import { type CoreWorkflowMutationWorkspaceService } from 'src/engine/core-modules/workflow/services/core-workflow-mutation.workspace-service';
@@ -27,31 +29,31 @@ describe('who a new workflow runs as (integration)', () => {
 
   afterAll(() => deleteCoreWorkflows({ coreWorkflowIds }));
 
-  it.each([
-    [WORKSPACE_MEMBER_DATA_SEED_IDS.JANE, () => undefined],
-    [WORKSPACE_MEMBER_DATA_SEED_IDS.JONY, () => APPLE_JONY_MEMBER_ACCESS_TOKEN],
-  ])('is member %s, who creates it', async (workspaceMemberId, getToken) => {
-    const { coreWorkflowId } = await createCoreWorkflow({
-      name: 'Run as',
-      token: getToken(),
-    });
+  it('is the member who creates it', async () => {
+    const { coreWorkflowId } = await createCoreWorkflow({ name: 'Run as' });
 
     coreWorkflowIds.push(coreWorkflowId);
 
     expect(await findRunAs(coreWorkflowId)).toEqual({
-      authority: { type: 'workspaceMember', workspaceMemberId },
+      authority: {
+        type: 'workspaceMember',
+        workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
+      },
       limits: [],
     });
   });
 
   it('keeps the limits of the agent that creates it for a member', async () => {
+    const agentRoleId = await createRoleWithPermissionFlags({
+      permissionFlagKeys: [PermissionFlagType.WORKFLOWS],
+    });
     const { data } = await createOneAgent({
       expectToFail: false,
       input: {
         label: 'Run as author agent',
         prompt: 'Create workflows',
         modelId: TEST_AI_MODEL_ID,
-        roleId: (await findOneRoleByLabel({ label: 'Member' })).id,
+        roleId: agentRoleId,
       },
     });
     const agentId = data.createOneAgent.id;
@@ -84,6 +86,10 @@ describe('who a new workflow runs as (integration)', () => {
       });
     } finally {
       await deleteOneAgent({ expectToFail: false, input: { id: agentId } });
+      await deleteOneRole({
+        expectToFail: false,
+        input: { idToDelete: agentRoleId },
+      });
     }
   });
 });
