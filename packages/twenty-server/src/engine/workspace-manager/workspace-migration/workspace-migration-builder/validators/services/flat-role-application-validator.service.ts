@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
 import { msg, t } from '@lingui/core/macro';
-import { getApplicationKind } from 'twenty-shared/application';
+import { TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER } from 'twenty-shared/application';
 import { ALL_METADATA_NAME } from 'twenty-shared/metadata';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -199,31 +199,15 @@ export class FlatRoleApplicationValidatorService {
       );
     }
 
-    const applicationKind = getApplicationKind({
-      applicationUniversalIdentifier:
-        flatRoleApplication.authorizedApplicationUniversalIdentifier,
-      workspaceCustomApplicationUniversalIdentifier:
-        buildOptions.workspaceCustomApplicationUniversalIdentifier,
-    });
-
     // Twenty's own flags follow the role-wide switches, never a per-application entry
-    if (applicationKind === 'twentyStandard') {
+    if (
+      flatRoleApplication.authorizedApplicationUniversalIdentifier ===
+      TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER
+    ) {
       errors.push({
         code: PermissionsExceptionCode.INVALID_ARG,
         message: t`The Twenty standard application cannot have a role application entry`,
         userFriendlyMessage: msg`Twenty's own permissions are set on the role itself`,
-      });
-    }
-
-    // every role reaches the workspace custom application, so an entry only sets its flags
-    if (
-      applicationKind === 'workspaceCustom' &&
-      !flatRoleApplication.canAccessApplication
-    ) {
-      errors.push({
-        code: PermissionsExceptionCode.INVALID_ARG,
-        message: t`A role application entry cannot deny access to the workspace custom application`,
-        userFriendlyMessage: msg`Every role can access the workspace's own application`,
       });
     }
 

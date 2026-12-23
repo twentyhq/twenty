@@ -4,7 +4,6 @@ import { type RolePermissionGrants } from '@/application/rolePermissionGrantsSch
 // Grants name what they allow, so an unset switch is denied
 export const buildRoleAccessFromGrants = ({
   grants,
-  source,
 }: {
   grants: Pick<
     RolePermissionGrants,
@@ -14,9 +13,7 @@ export const buildRoleAccessFromGrants = ({
     | 'applicationPermissions'
     | 'permissionFlagUniversalIdentifiers'
   >;
-  source: RoleAccess['source'];
 }): RoleAccess => ({
-  source,
   canUpdateAllSettings: grants.canUpdateAllSettings ?? false,
   canAccessAllTools: grants.canAccessAllTools ?? false,
   canAccessAllApplications: grants.canAccessAllApplications ?? false,

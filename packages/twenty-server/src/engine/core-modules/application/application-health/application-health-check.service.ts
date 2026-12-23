@@ -15,7 +15,9 @@ import { getHealthCheckLogicFunctionIdForUser } from 'src/engine/core-modules/ap
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { type ApplicationHealthCheckResultDTO } from 'src/engine/core-modules/application/dtos/application-health-check-result.dto';
 import { LogicFunctionExecutorService } from 'src/engine/core-modules/logic-function/logic-function-executor/logic-function-executor.service';
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { ThrottlerService } from 'src/engine/core-modules/throttler/throttler.service';
+import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 
 @Injectable()
 export class ApplicationHealthCheckService {
@@ -52,19 +54,21 @@ export class ApplicationHealthCheckService {
     return await this.executeHealthCheck({
       healthCheckLogicFunctionId,
       workspaceId,
+      payload: {},
+      authContext: buildSystemAuthContext(workspaceId),
     });
   }
 
   async runForUser({
     applicationId,
     workspaceId,
-    userId,
     userWorkspaceId,
+    authContext,
   }: {
     applicationId: string;
     workspaceId: string;
-    userId: string;
     userWorkspaceId: string;
+    authContext: WorkspaceAuthContext;
   }): Promise<ApplicationHealthCheckResultDTO | null> {
     const application = await this.applicationService.findOneApplicationOrThrow(
       {
@@ -93,28 +97,28 @@ export class ApplicationHealthCheckService {
     return await this.executeHealthCheck({
       healthCheckLogicFunctionId,
       workspaceId,
-      userId,
-      userWorkspaceId,
+      payload: { userWorkspaceId },
+      authContext,
     });
   }
 
   private async executeHealthCheck({
     healthCheckLogicFunctionId,
     workspaceId,
-    userId,
-    userWorkspaceId,
+    payload,
+    authContext,
   }: {
     healthCheckLogicFunctionId: string;
     workspaceId: string;
-    userId?: string;
-    userWorkspaceId?: string;
+    payload: object;
+    authContext: WorkspaceAuthContext;
   }): Promise<ApplicationHealthCheckResultDTO> {
     const executionResult = await this.logicFunctionExecutorService
       .execute({
         logicFunctionId: healthCheckLogicFunctionId,
         workspaceId,
-        payload: isDefined(userWorkspaceId) ? { userWorkspaceId } : {},
-        invocation: { type: 'trigger', userId, userWorkspaceId },
+        payload,
+        authContext,
       })
       .catch(() => null);
 

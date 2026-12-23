@@ -203,15 +203,6 @@ export class SaveWorkflowTool extends WorkflowBaseTool<
         baseVersion,
       });
 
-      await this.workflowVersionStepOperationsService.assertCanAddApplicationStepsOrThrow(
-        {
-          workspaceId: context.workspaceId,
-          authContext: context.authContext,
-          steps: content.steps,
-          existingSteps: baseVersion?.steps ?? [],
-        },
-      );
-
       if (parameters.dryRun) {
         return await this.checkWithoutSaving({
           context,

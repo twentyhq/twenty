@@ -35,7 +35,7 @@ export const CompanyLabel = () => (
 
 ## Geometrie și compoziție nativă {#geometry-and-native-composition}
 
-`size` selectează dimensiunea dalei: `md` (16px, implicit) sau `lg` (24px). Ambele folosesc tokenul pentru rază mică a marginii. Setați dimensiunile pictogramei și conturul pe nodul însuși; dala nu îi redimensionează niciodată. `style` sau `className` al rădăcinii controlează orice altă lățime sau înălțime a dalei, precum și marginea, forma și culorile; stilurile explicite înlocuiesc valorile implicite ale paletei. Grafica personalizată trebuie să moștenească `currentColor` atunci când utilizează culoarea de prim-plan a paletei.
+`size` selectează dimensiunea dalei: `md` (16px, implicit) sau `lg` (24px). `shape` selectează `rounded-square` (implicit, tokenul mic pentru raza de bordură) sau `circle`. Setați dimensiunile pictogramei și conturul pe nodul însuși; dala nu îi redimensionează niciodată. `style` sau `className` al rădăcinii controlează orice altă lățime sau înălțime a dalei, precum și marginea, forma și culorile; stilurile explicite înlocuiesc valorile implicite ale paletei. Grafica personalizată trebuie să moștenească `currentColor` atunci când utilizează culoarea de prim-plan a paletei.
 
 ```tsx
 import { TintedIconTile } from 'twenty-ui/components/data-display';

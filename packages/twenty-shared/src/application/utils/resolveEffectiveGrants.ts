@@ -4,7 +4,6 @@ import {
   type EffectiveObjectGrants,
 } from '@/application/effectiveGrantsType';
 import { type RecordsPermissions } from '@/application/recordsPermissionActionType';
-import { type RoleAccess } from '@/application/roleAccessType';
 import { type RowLevelRecordsPermissionsManifest } from '@/application/roleManifestType';
 import { buildRecordsPermissions } from '@/application/utils/buildRecordsPermissions';
 import { buildRoleAccessFromGrants } from '@/application/utils/buildRoleAccessFromGrants';
@@ -39,10 +38,8 @@ const addRowLevelRuleGrants = ({
 
 export const resolveEffectiveGrants = ({
   grants,
-  source = 'role',
 }: {
   grants: DeclaredRoleGrants;
-  source?: RoleAccess['source'];
 }): EffectiveGrants => {
   const { objects = [], ...declaredRecordsPermissions } =
     grants.recordsPermissions ?? {};
@@ -90,7 +87,7 @@ export const resolveEffectiveGrants = ({
         },
       ),
     ),
-    roleAccess: buildRoleAccessFromGrants({ grants, source }),
+    roleAccess: buildRoleAccessFromGrants({ grants }),
     canAccessAllInboxChannels: getInboxChannelPermission(grants) ?? false,
   };
 };

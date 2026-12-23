@@ -1,11 +1,11 @@
 import { AppMenuItemIcon } from '@/applications/components/AppMenuItemIcon';
 import { SidePanelGroup } from '@/side-panel/components/SidePanelGroup';
-import { type WorkflowAiAgentScopeApplication } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/types/WorkflowAiAgentScopeApplication';
+import { type PermissionApplication } from '@/applications/types/PermissionApplication';
 import { useLingui } from '@lingui/react/macro';
 import { WorkflowAiAgentPermissionsGrantRow } from './WorkflowAiAgentPermissionsGrantRow';
 
 type WorkflowAiAgentPermissionsApplicationListProps = {
-  applications: WorkflowAiAgentScopeApplication[];
+  applications: PermissionApplication[];
   enabledApplicationUniversalIdentifiers: string[];
   readonly: boolean;
   shouldShowDeleteButton?: boolean;

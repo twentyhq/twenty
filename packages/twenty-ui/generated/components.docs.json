@@ -16243,6 +16243,13 @@
         "description": "Replaces the div root while preserving icon content and native props."
       },
       {
+        "name": "shape",
+        "type": "\"circle\" | \"rounded-square\"",
+        "required": false,
+        "defaultValue": "rounded-square",
+        "description": "Tile shape: rounded-square (default) or circle."
+      },
+      {
         "name": "size",
         "type": "\"lg\" | \"md\"",
         "required": false,

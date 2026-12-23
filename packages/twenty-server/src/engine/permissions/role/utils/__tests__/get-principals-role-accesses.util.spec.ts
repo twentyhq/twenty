@@ -1,6 +1,7 @@
 import { type RoleAccess } from 'twenty-shared/application';
 
 import { type PermissionsPrincipalsWithRolesContext } from 'src/engine/permissions/principal/types/permissions-principals-with-roles-context.type';
+import { type RuntimeLimitingRole } from 'src/engine/permissions/principal/types/runtime-limiting-role.type';
 import { MISSING_ROLE_ACCESS } from 'src/engine/permissions/role/constants/missing-role-access.constant';
 import { getPrincipalsRoleAccesses } from 'src/engine/permissions/role/utils/get-principals-role-accesses.util';
 import { isGrantedToCaller } from 'src/engine/permissions/role/utils/is-granted-to-caller.util';
@@ -10,7 +11,6 @@ const GRANTING: RoleAccess = {
   canAccessAllTools: true,
 };
 const DENYING: RoleAccess = MISSING_ROLE_ACCESS;
-const RUN_SCOPE: RoleAccess = { ...MISSING_ROLE_ACCESS, source: 'runScope' };
 
 const rolesAccess = {
   'member-role': GRANTING,
@@ -82,11 +82,30 @@ describe('getPrincipalsRoleAccesses with isGrantedToCaller', () => {
     expect(
       isGranted(
         buildPrincipals({
-          runtimeLimitingRole: {
-            roleAccess: RUN_SCOPE,
-          } as PermissionsPrincipalsWithRolesContext['runtimeLimitingRole'],
+          runtimeLimitingRoles: [
+            { roleAccess: DENYING } as RuntimeLimitingRole,
+          ],
         }),
       ),
+    ).toBe(false);
+  });
+
+  it('lets every run scope limit its caller', () => {
+    expect(
+      isGranted(
+        buildPrincipals({
+          runtimeLimitingRoles: [
+            { roleAccess: { ...DENYING, canAccessAllTools: true } },
+            { roleAccess: DENYING },
+          ] as RuntimeLimitingRole[],
+        }),
+      ),
+    ).toBe(false);
+  });
+
+  it('lets the role of an agent or application the run inherits limit its caller', () => {
+    expect(
+      isGranted(buildPrincipals({ inheritedLimitingRoleIds: ['agent-role'] })),
     ).toBe(false);
   });
 

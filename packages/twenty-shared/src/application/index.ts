@@ -261,6 +261,7 @@ export { isAppEventTriggerManifestSettings } from './isAppEventTriggerManifestSe
 export { isApplicationBillingPrice } from './isApplicationBillingPrice';
 export { isApplicationBillingPriceAmount } from './isApplicationBillingPriceAmount';
 export { isApplicationBillingPriceCurrency } from './isApplicationBillingPriceCurrency';
+export { isApplicationBillingPriceFreeQuantity } from './isApplicationBillingPriceFreeQuantity';
 export { isApplicationBillingPricePeriod } from './isApplicationBillingPricePeriod';
 export { isApplicationBillingPriceType } from './isApplicationBillingPriceType';
 export { isApplicationBillingPriceUnit } from './isApplicationBillingPriceUnit';
@@ -327,7 +328,6 @@ export type {
   ApplicationAccess,
   RoleAccess,
   TwentyPermissionFlagAccess,
-  ApplicationKind,
   PermissionFlagReference,
 } from './roleAccessType';
 export type { RoleGrant } from './roleGrantType';
@@ -490,7 +490,6 @@ export { resolveManifestReferenceUniversalIdentifier } from './utils/resolveMani
 export { resolveRecordsPermissions } from './utils/resolveRecordsPermissions';
 export {
   resolveApplicationAccess,
-  getApplicationKind,
   isApplicationAuthorizedByRoleAccess,
   isPermissionFlagGrantedByRoleAccess,
   isTwentyPermissionFlagGrantedByRoleAccess,

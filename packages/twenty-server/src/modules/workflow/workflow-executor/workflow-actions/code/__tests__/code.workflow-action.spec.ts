@@ -138,6 +138,7 @@ describe('CodeWorkflowAction', () => {
       code,
       payload: { a: 1, b: 2 },
       workflowId: 'workflow-id',
+      authContext: { type: 'application' },
     });
     expect(logicFunctionExecutorService.execute).not.toHaveBeenCalled();
     expect(result).toEqual({ result: { sum: 3 } });
@@ -166,7 +167,7 @@ describe('CodeWorkflowAction', () => {
       logicFunctionId: 'logic-function-id',
       workspaceId: 'workspace-id',
       payload: { a: 1 },
-      invocation: { type: 'trigger' },
+      authContext: { type: 'application' },
     });
     expect(codeStepRunnerService.run).not.toHaveBeenCalled();
   });

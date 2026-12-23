@@ -3,6 +3,7 @@ import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
 
+import { type PermissionApplication } from '@/applications/types/PermissionApplication';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { type SettingsFormAiIntegration } from '@/settings-form-ai/types/SettingsFormAiIntegration';
 import { buildSettingsFormAiIntegration } from '@/settings-form-ai/utils/buildSettingsFormAiIntegration';
@@ -11,13 +12,11 @@ import { getAllObjectsPermissions } from '@/settings/roles/role-permissions/obje
 import { getObjectOperations } from '@/settings/roles/role-permissions/object-overrides/utils/getObjectOperations';
 import { getRoleApplicationAccess } from '@/settings/roles/role-permissions/applications/utils/getRoleApplicationAccess';
 import { getRoleWithApplicationAccess } from '@/settings/roles/role-permissions/applications/utils/getRoleWithApplicationAccess';
-import { getRoleWithCanAccessAllApplications } from '@/settings/roles/role-permissions/applications/utils/getRoleWithCanAccessAllApplications';
 import { getRecordsGrantOperations } from '@/settings/roles/role-permissions/object-overrides/utils/getRecordsGrantOperations';
 import { hasObjectPermissionOverride } from '@/settings/roles/role-permissions/object-overrides/utils/hasObjectPermissionOverride';
 import { shouldShowAllAccessSwitch } from '@/settings/roles/role-permissions/permission-flags/utils/shouldShowAllAccessSwitch';
 import { SETTINGS_ROLE_APPLICABILITY_OPTIONS } from '@/settings/roles/role-settings/constants/SettingsRoleApplicabilityOptions';
 import { SETTINGS_ROLE_FORM_DEFINITION } from '@/settings/roles/role/constants/SettingsRoleFormDefinition';
-import { type SettingsRoleApplication } from '@/settings/roles/role-permissions/applications/types/SettingsRoleApplication';
 import {
   type SettingsRoleForm,
   type SettingsRoleFormPermissionFlag,
@@ -39,7 +38,7 @@ export const buildRoleSettingsFormAiIntegration = ({
   isNewRole: boolean;
   settingsPagePermissionFlags: SettingsRoleFormPermissionFlag[];
   actionPermissionFlags: SettingsRoleFormPermissionFlag[];
-  applications: SettingsRoleApplication[];
+  applications: PermissionApplication[];
   objectMetadataItems: Pick<EnrichedObjectMetadataItem, 'id' | 'labelPlural'>[];
   isAiChatInboxEnabled: boolean;
   onUpdate: (update: Partial<RoleWithPartialMembers>) => void;
@@ -109,44 +108,38 @@ export const buildRoleSettingsFormAiIntegration = ({
       return {};
     }
 
-    const roleWithAllApplicationsSwitch = isDefined(canAccessAllApplications)
-      ? getRoleWithCanAccessAllApplications({
-          role,
-          applications,
-          canAccessAllApplications,
-        })
-      : role;
+    const roleWithDefault = {
+      ...role,
+      canAccessAllApplications:
+        canAccessAllApplications ?? role.canAccessAllApplications,
+    };
 
     const updatedRole = isDefined(usableApplicationIds)
-      ? applications
-          .filter(
-            ({ isWorkspaceCustomApplication }) => !isWorkspaceCustomApplication,
-          )
-          .reduce((currentRole, application) => {
-            const canAccessApplication = usableApplicationIds.includes(
-              application.id,
-            );
+      ? applications.reduce((currentRole, application) => {
+          const canAccessApplication = usableApplicationIds.includes(
+            application.id,
+          );
 
-            if (
-              canAccessApplication ===
-              getRoleApplicationAccess({ role: currentRole, application })
-                .canAccessApplication
-            ) {
-              return currentRole;
-            }
+          if (
+            canAccessApplication ===
+            getRoleApplicationAccess({ role: currentRole, application })
+              .canAccessApplication
+          ) {
+            return currentRole;
+          }
 
-            return getRoleWithApplicationAccess({
-              role: currentRole,
-              application,
-              access: {
-                canAccessApplication,
-                ...(canAccessApplication && {
-                  canAccessAllPermissionFlags: true,
-                }),
-              },
-            });
-          }, roleWithAllApplicationsSwitch)
-      : roleWithAllApplicationsSwitch;
+          return getRoleWithApplicationAccess({
+            role: currentRole,
+            application,
+            access: {
+              canAccessApplication,
+              ...(canAccessApplication && {
+                canAccessAllPermissionFlags: true,
+              }),
+            },
+          });
+        }, roleWithDefault)
+      : roleWithDefault;
 
     return {
       canAccessAllApplications: updatedRole.canAccessAllApplications,
@@ -172,7 +165,6 @@ export const buildRoleSettingsFormAiIntegration = ({
         usableApplicationIds: applications
           .filter(
             (application) =>
-              !application.isWorkspaceCustomApplication &&
               getRoleApplicationAccess({ role, application })
                 .canAccessApplication,
           )

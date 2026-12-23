@@ -110,9 +110,15 @@ describePermissionTestWorkspace({
           expected: REACHES_NOTHING,
         },
         {
-          it: 'with row level only blocks the main role',
+          it: 'with row level keeps a record matching its filter',
           limitingPrincipal: { type: 'agent', role: 'rowLevel' },
           record: 'insideEveryFilter',
+          expected: REACHES_EVERY_OPERATION,
+        },
+        {
+          it: 'with row level drops a record outside its filter',
+          limitingPrincipal: { type: 'agent', role: 'rowLevel' },
+          record: 'outsideCategoryFilter',
           expected: REACHES_NOTHING,
         },
         {
@@ -131,8 +137,13 @@ describePermissionTestWorkspace({
       applicationPrincipal: CUSTOM_APPLICATION,
       cases: [
         {
-          it: 'blocks a record matching both filters',
+          it: 'keeps a record matching both filters',
           record: 'insideEveryFilter',
+          expected: REACHES_EVERY_OPERATION,
+        },
+        {
+          it: 'blocks a record outside the main filter',
+          record: 'outsideStatusFilter',
           expected: REACHES_NOTHING,
         },
         {
@@ -167,9 +178,15 @@ describePermissionTestWorkspace({
           expected: REACHES_NOTHING,
         },
         {
-          it: 'is blocked by a limiting principal with row level only',
+          it: 'is reached through a limiting principal whose filter it matches',
           limitingPrincipal: { type: 'agent', role: 'rowLevel' },
           record: 'sharedWithMemberWithoutAccess',
+          expected: REACHES_READ_AND_UPDATE,
+        },
+        {
+          it: 'is blocked by a limiting principal whose filter it does not match',
+          limitingPrincipal: { type: 'agent', role: 'rowLevel' },
+          record: 'sharedOutsideCategoryFilter',
           expected: REACHES_NOTHING,
         },
         {
@@ -197,6 +214,12 @@ describePermissionTestWorkspace({
           applicationPrincipal: { type: 'application', role: 'none' },
           record: 'insideEveryFilter',
           expected: REACHES_NOTHING,
+        },
+        {
+          it: 'with a row level rule keeps a record matching its filter',
+          applicationPrincipal: { type: 'application', role: 'rowLevel' },
+          record: 'insideEveryFilter',
+          expected: REACHES_EVERY_OPERATION,
         },
         {
           it: 'with a row level rule drops a record outside its filter',
@@ -255,6 +278,14 @@ describePermissionTestWorkspace({
           applicationPrincipal: { type: 'application', role: 'none' },
           record: 'insideEveryFilter',
           expected: REACHES_NOTHING,
+        },
+        {
+          it: 'keep a record matching the filter of each',
+          mainPrincipal: { type: 'workspaceMember', role: 'rowLevel' },
+          limitingPrincipal: { type: 'agent', role: 'rowLevel' },
+          applicationPrincipal: { type: 'application', role: 'rowLevel' },
+          record: 'insideEveryFilter',
+          expected: REACHES_EVERY_OPERATION,
         },
         {
           it: 'are held to the filter of the application principal',

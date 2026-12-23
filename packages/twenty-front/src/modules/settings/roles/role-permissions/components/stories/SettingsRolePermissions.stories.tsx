@@ -58,7 +58,7 @@ export const Default: Story = {
     ).toBeVisible();
     await expect(canvas.getByRole('link', { name: /Actions/ })).toBeVisible();
     await expect(
-      canvas.getByRole('switch', { name: 'Apps installed later' }),
+      canvas.getByRole('switch', { name: 'All apps' }),
     ).toBeChecked();
   },
 };
