@@ -1,5 +1,5 @@
 import { type useStore } from 'jotai';
-import { NavigationType, type RouterState } from 'react-router-dom';
+import { type RouterState } from 'react-router-dom';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import { type PaneRoute } from '@/app/routing/split-view/types/PaneRoute';
@@ -11,7 +11,6 @@ import { panePageHistoryState } from '@/pane-page/states/panePageHistoryState';
 import { pendingPanePageNavigationState } from '@/pane-page/states/pendingPanePageNavigationState';
 import { getCurrentPanePageHistoryEntry } from '@/pane-page/utils/getCurrentPanePageHistoryEntry';
 import { getPanePageHistoryAfterLocationChange } from '@/pane-page/utils/getPanePageHistoryAfterLocationChange';
-import { getPanePageHistoryAtLocationKey } from '@/pane-page/utils/getPanePageHistoryAtLocationKey';
 import { getPanePageIdsForLocation } from '@/pane-page/utils/getPanePageIdsForLocation';
 import { getReleasedPanePageIds } from '@/pane-page/utils/getReleasedPanePageIds';
 import { isPanePageScopedId } from '@/pane-page/utils/isPanePageScopedId';
@@ -22,29 +21,20 @@ export const syncPanePageHistoryWithRouterState = ({
   store,
   routeObjects,
   canDisplaySplitView,
-  previousLocationKey,
   routerState: { location, historyAction },
 }: {
   store: ReturnType<typeof useStore>;
   routeObjects: WorkspaceRouteObject[];
   canDisplaySplitView: boolean;
-  previousLocationKey?: string;
   routerState: Pick<RouterState, 'location' | 'historyAction'>;
 }) => {
-  const displayedHistory = store.get(panePageHistoryState.atom);
-  const displayedEntry = getCurrentPanePageHistoryEntry(displayedHistory);
+  const panePageHistory = store.get(panePageHistoryState.atom);
+  const currentPanePageHistoryEntry =
+    getCurrentPanePageHistoryEntry(panePageHistory);
 
-  if (displayedEntry?.locationKey === location.key) {
+  if (currentPanePageHistoryEntry?.locationKey === location.key) {
     return;
   }
-
-  const panePageHistory =
-    historyAction === NavigationType.Pop
-      ? displayedHistory
-      : getPanePageHistoryAtLocationKey({
-          panePageHistory: displayedHistory,
-          locationKey: previousLocationKey,
-        });
 
   const pendingPanePageNavigation = store.get(
     pendingPanePageNavigationState.atom,
@@ -54,8 +44,7 @@ export const syncPanePageHistoryWithRouterState = ({
 
   const panePageIds = getPanePageIdsForLocation({
     pendingPanePageNavigation,
-    currentPanePageHistoryEntry:
-      getCurrentPanePageHistoryEntry(panePageHistory),
+    currentPanePageHistoryEntry,
     pathname: location.pathname,
   });
 

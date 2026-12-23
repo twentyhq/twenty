@@ -5,13 +5,11 @@ import { resolvePaneRoutes } from '@/app/routing/split-view/utils/resolvePaneRou
 import { Pane } from '@/pane-page/components/Pane';
 import { PanesLayout } from '@/pane-page/components/PanesLayout';
 import { useCanDisplaySplitView } from '@/pane-page/hooks/useCanDisplaySplitView';
-import { outgoingPaneLocationSelector } from '@/pane-page/states/selectors/outgoingPaneLocationSelector';
 import { splitViewOriginListObjectNamePluralSelector } from '@/pane-page/states/selectors/splitViewOriginListObjectNamePluralSelector';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 
 export const Panes = () => {
   const location = useLocation();
-  const outgoingPaneLocation = useAtomStateValue(outgoingPaneLocationSelector);
   const routeObjects = useWorkspaceRouteObjects();
   const canDisplaySplitView = useCanDisplaySplitView();
   const splitViewOriginListObjectNamePlural = useAtomStateValue(
@@ -20,7 +18,7 @@ export const Panes = () => {
 
   const paneRoutes = resolvePaneRoutes({
     routeObjects,
-    location: outgoingPaneLocation ?? location,
+    location,
     canDisplaySplitView,
   });
 

@@ -187,27 +187,21 @@ export default meta;
 export const RelatedRecords: StoryObj<typeof SplitViewRecordHistory> = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
-    const navigateHistory = async ({
-      name,
-      shouldAnimate,
-    }: {
-      name: string;
-      shouldAnimate: boolean;
-    }) => {
-      const button = canvas.getByRole('button', { name });
+    const closeSplitView = async () => {
+      const closeButton = canvas.getByRole('button', {
+        name: 'Close split view',
+      });
 
       if (!canAnimateSplitView(jotaiStore)) {
-        await userEvent.click(button);
+        await userEvent.click(closeButton);
         return;
       }
 
       const startViewTransition = spyOn(document, 'startViewTransition');
 
       try {
-        await userEvent.click(button);
-        await expect(startViewTransition).toHaveBeenCalledTimes(
-          shouldAnimate ? 1 : 0,
-        );
+        await userEvent.click(closeButton);
+        await expect(startViewTransition).toHaveBeenCalledOnce();
       } finally {
         startViewTransition.mockRestore();
       }
@@ -247,12 +241,12 @@ export const RelatedRecords: StoryObj<typeof SplitViewRecordHistory> = {
     await expect(
       canvas.getByText(mockedCompanyRecords[0].name),
     ).toBeInTheDocument();
-    await navigateHistory({ name: 'Back', shouldAnimate: false });
+    await userEvent.click(canvas.getByRole('button', { name: 'Back' }));
     await canvas.findByRole('link', { name: 'Deal' });
-    await navigateHistory({ name: 'Forward', shouldAnimate: false });
+    await userEvent.click(canvas.getByRole('button', { name: 'Forward' }));
     await canvas.findByRole('link', { name: 'Follow up' });
     onFindManyCompanies.mockClear();
-    await navigateHistory({ name: 'Close split view', shouldAnimate: true });
+    await closeSplitView();
     await canvas.findByText('All Companies');
     await canvas.findByRole('separator', { name: 'Resize split view' });
     await waitFor(() =>
@@ -269,7 +263,7 @@ export const RelatedRecords: StoryObj<typeof SplitViewRecordHistory> = {
       expect(restoredTable?.scrollTop).toBe(COMPANY_TABLE_SCROLL_TOP);
       expect(restoredTable?.scrollLeft).toBe(COMPANY_TABLE_SCROLL_LEFT);
     });
-    await navigateHistory({ name: 'Close split view', shouldAnimate: true });
+    await closeSplitView();
     await waitFor(() =>
       expect(
         canvas.queryByRole('link', { name: 'Jane Doe' }),
@@ -278,17 +272,11 @@ export const RelatedRecords: StoryObj<typeof SplitViewRecordHistory> = {
     await expect(getCompanyTableScrollWrapper()?.scrollTop).toBe(
       COMPANY_TABLE_SCROLL_TOP,
     );
-    await navigateHistory({ name: 'Forward', shouldAnimate: true });
+    await userEvent.click(canvas.getByRole('button', { name: 'Forward' }));
     await canvas.findByRole('link', { name: 'Jane Doe' });
     await canvas.findByRole('separator', { name: 'Resize split view' });
     await expect(getCompanyTableScrollWrapper()?.scrollTop).toBe(
       COMPANY_TABLE_SCROLL_TOP,
-    );
-    await navigateHistory({ name: 'Back', shouldAnimate: true });
-    await waitFor(() =>
-      expect(
-        canvas.queryByRole('separator', { name: 'Resize split view' }),
-      ).not.toBeInTheDocument(),
     );
   },
 };

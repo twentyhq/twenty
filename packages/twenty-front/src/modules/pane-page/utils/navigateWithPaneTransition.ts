@@ -17,7 +17,7 @@ export const navigateWithPaneTransition = async ({
   navigate,
 }: {
   store: ReturnType<typeof useStore>;
-  navigate: () => void | Promise<void>;
+  navigate: () => Promise<void>;
 }) => {
   const pendingNavigation = store.get(pendingPanePageNavigationState.atom);
   const currentPanePageIds = getCurrentPanePageHistoryEntry(
