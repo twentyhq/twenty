@@ -1941,9 +1941,7 @@ msgid "2 credits/user/month"
 msgstr "2 credits/user/month"
 
 #. js-lingui-id: Ur5nZV
-#: src/modules/settings/billing/constants/SettingsBillingLogRetentionComparisonRow.ts
-#: src/modules/settings/billing/constants/SettingsBillingLogRetentionComparisonRow.ts
-#: src/modules/settings/billing/constants/SettingsBillingLogRetentionComparisonRow.ts
+#: src/modules/settings/billing/constants/SettingsBillingShortLogRetentionText.ts
 msgid "2 hours"
 msgstr "2 hours"
 
@@ -17495,6 +17493,7 @@ msgstr "Index deleted"
 
 #. js-lingui-id: R8LmVW
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/utils/__tests__/isBillingPlanComparisonRowDisplayed.test.ts
 msgid "Index management"
 msgstr "Index management"
 
@@ -23159,6 +23158,11 @@ msgstr "Not Found"
 #: src/modules/settings/billing/components/internal/SettingsBillingPlanComparisonTableRow.tsx
 msgid "Not included"
 msgstr "Not included"
+
+#. js-lingui-id: dMQ281
+#: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
+msgid "Not included in {planLabel}: {lostFeatures}."
+msgstr "Not included in {planLabel}: {lostFeatures}."
 
 #. js-lingui-id: xIq8qT
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
