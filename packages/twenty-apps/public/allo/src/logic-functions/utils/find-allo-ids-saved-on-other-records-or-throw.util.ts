@@ -98,15 +98,17 @@ export const findAlloIdsSavedOnOtherRecordsOrThrow = async ({
     return new Set();
   }
 
-  return target === 'person'
-    ? collectAlloIdsOrThrow<PersonNode>({
-        collection: 'people',
-        connection: await findOtherPeople({ recordIds, alloIds }),
-        getAlloId: ({ alloContactId }) => alloContactId,
-      })
-    : collectAlloIdsOrThrow<CompanyNode>({
-        collection: 'companies',
-        connection: await findOtherCompanies({ recordIds, alloIds }),
-        getAlloId: ({ alloCompanyId }) => alloCompanyId,
-      });
+  if (target === 'person') {
+    return collectAlloIdsOrThrow<PersonNode>({
+      collection: 'people',
+      connection: await findOtherPeople({ recordIds, alloIds }),
+      getAlloId: ({ alloContactId }) => alloContactId,
+    });
+  }
+
+  return collectAlloIdsOrThrow<CompanyNode>({
+    collection: 'companies',
+    connection: await findOtherCompanies({ recordIds, alloIds }),
+    getAlloId: ({ alloCompanyId }) => alloCompanyId,
+  });
 };

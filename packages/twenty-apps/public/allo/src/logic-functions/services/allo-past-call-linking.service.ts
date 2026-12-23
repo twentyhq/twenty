@@ -4,9 +4,9 @@ import { isDefined } from 'twenty-sdk/utils';
 
 import { ALLO_EXTERNAL_PARTY_ROLE_BY_CALL_DIRECTION } from 'src/constants/allo-external-party-role-by-call-direction.constant';
 import { ALLO_INTERRUPTED_CLAIM_RESUME_WINDOW_MILLISECONDS } from 'src/constants/allo-link-past-calls.constant';
+import { CALL_DIRECTIONS } from 'src/constants/call-directions.constant';
 import { AlloCallChildRecordsService } from 'src/logic-functions/services/allo-call-child-records.service';
 import { AlloSyncError } from 'src/logic-functions/types/allo-sync-error';
-import { type CallDirection } from 'src/logic-functions/types/call-sync-fields.type';
 import { getApplicationIdOrThrow } from 'src/logic-functions/utils/get-application-id-or-throw.util';
 import { getPersonPhoneDigits } from 'src/logic-functions/utils/get-person-phone-digits.util';
 import { type PersonPhones } from 'src/logic-functions/utils/get-person-phones.util';
@@ -29,8 +29,6 @@ export type AlloPastCallLinkingResult = {
   linkedParticipantCount: number;
   createdTargetCount: number;
 };
-
-const CALL_DIRECTIONS: CallDirection[] = ['INBOUND', 'OUTBOUND'];
 
 const CALLER_SIDE_FILTER = {
   or: CALL_DIRECTIONS.map((direction) => ({
@@ -141,7 +139,10 @@ export class AlloPastCallLinkingService {
 
     for (const participant of participants) {
       const personId =
-        participant.personId ?? personIdByHandle.get(participant.handle ?? '');
+        participant.personId ??
+        (isNonEmptyString(participant.handle)
+          ? personIdByHandle.get(participant.handle)
+          : undefined);
 
       if (isDefined(personId)) {
         participantsByPersonId.set(personId, [
