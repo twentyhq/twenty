@@ -24,8 +24,7 @@ export const validateFlatIndexIsEntitled = ({
   if (
     buildOptions.isSystemBuild ||
     flatIndex.isSystemSideEffect ||
-    // TODO: isUnique should be gated too, to be decided. Public apps such as Slack
-    // declare unique indexes, so gating them would block their install.
+    // TODO(@etiennejouan): decide on gating isUnique too, it would block installing public apps like Slack
     flatIndex.isUnique ||
     billingEntitlements[BillingEntitlementKey.CUSTOM_INDEXES]
   ) {
