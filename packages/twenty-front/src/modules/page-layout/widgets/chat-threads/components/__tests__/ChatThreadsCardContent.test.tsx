@@ -5,7 +5,6 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
 
 import { type AiChatThreadRecord } from '@/ai-chat/threads/types/AiChatThreadRecord';
-import { PreComputedChipGeneratorsProvider } from '@/object-metadata/components/PreComputedChipGeneratorsProvider';
 import { ChatThreadsCardContent } from '@/page-layout/widgets/chat-threads/components/ChatThreadsCardContent';
 import { getJestMetadataAndApolloMocksWrapper } from '~/testing/jest/getJestMetadataAndApolloMocksWrapper';
 import { getTestEnrichedObjectMetadataItemsMock } from '~/testing/utils/getTestEnrichedObjectMetadataItemsMock';
@@ -55,15 +54,13 @@ const renderContent = ({
   render(
     <I18nProvider i18n={i18n}>
       <MemoryRouter>
-        <PreComputedChipGeneratorsProvider>
-          <ChatThreadsCardContent
-            loading={loading}
-            error={error}
-            onRetry={onRetry}
-            onDetachThread={jest.fn()}
-            threads={threads}
-          />
-        </PreComputedChipGeneratorsProvider>
+        <ChatThreadsCardContent
+          loading={loading}
+          error={error}
+          onRetry={onRetry}
+          onDetachThread={jest.fn()}
+          threads={threads}
+        />
       </MemoryRouter>
     </I18nProvider>,
     {

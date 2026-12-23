@@ -8,7 +8,6 @@ import { SOURCE_LOCALE } from 'twenty-shared/translations';
 import { InboxThreadListItem } from '@/inbox/components/InboxThreadListItem';
 import { aiChatChannelsState } from '@/ai-chat/threads/states/aiChatChannelsState';
 import { type AiChatThreadRecord } from '@/ai-chat/threads/types/AiChatThreadRecord';
-import { PreComputedChipGeneratorsProvider } from '@/object-metadata/components/PreComputedChipGeneratorsProvider';
 import {
   jotaiStore,
   resetJotaiStore,
@@ -65,13 +64,11 @@ const renderListItem = (thread: AiChatThreadRecord) =>
     <JotaiProvider store={jotaiStore}>
       <MemoryRouter>
         <I18nProvider i18n={i18n}>
-          <PreComputedChipGeneratorsProvider>
-            <InboxThreadListItem
-              thread={thread}
-              isSelected={false}
-              onClick={jest.fn()}
-            />
-          </PreComputedChipGeneratorsProvider>
+          <InboxThreadListItem
+            thread={thread}
+            isSelected={false}
+            onClick={jest.fn()}
+          />
         </I18nProvider>
       </MemoryRouter>
     </JotaiProvider>,
