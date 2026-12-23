@@ -9,6 +9,7 @@ export const TINTED_ICON_TILE_PROP_DESCRIPTIONS = {
   iconColor:
     'Theme palette name used to derive the icon shade. Defaults to backgroundColor.',
   size: 'Tile size: md (16px) or lg (24px). The icon keeps its own size.',
+  shape: 'Tile shape: rounded-square (default) or circle.',
   className: 'CSS class applied to the tile root.',
   style: 'Inline styles override tile geometry and palette defaults.',
   render:
