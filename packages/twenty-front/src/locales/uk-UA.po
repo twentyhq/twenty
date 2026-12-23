@@ -5760,10 +5760,20 @@ msgstr "Виставити рахунок вашому робочому прос
 msgid "Bill your workspace {price} per account"
 msgstr "Виставити рахунок вашому робочому простору на {price} за обліковий запис"
 
+#. js-lingui-id: Fhs3lW
+#: src/modules/marketplace/utils/buildApplicationBillingSummary.ts
+msgid "Bill your workspace {price} per account, first {freeQuantity} free"
+msgstr ""
+
 #. js-lingui-id: oy0GSN
 #: src/modules/marketplace/utils/buildApplicationBillingSummary.ts
 msgid "Bill your workspace {price} per member"
 msgstr "Виставляйте рахунок за робочий простір {price} за учасника"
+
+#. js-lingui-id: 0CJ367
+#: src/modules/marketplace/utils/buildApplicationBillingSummary.ts
+msgid "Bill your workspace {price} per member, first {freeQuantity} free"
+msgstr ""
 
 #. js-lingui-id: aIkeAd
 #: src/modules/settings/billing/components/internal/SettingsBillingPlanComparisonTable.tsx
@@ -13099,6 +13109,11 @@ msgstr "Введіть дійсну URL-адресу"
 msgid "Enter a value to store in database"
 msgstr "Введіть значення, яке потрібно зберегти в базі даних"
 
+#. js-lingui-id: wdpIHN
+#: src/modules/settings/applications/validation-schemas/applicationRegistrationPriceFormSchema.ts
+msgid "Enter a whole number"
+msgstr ""
+
 #. js-lingui-id: lU5cVU
 #: src/modules/object-record/record-field/ui/form-types/components/FormCurrencyFieldInput.tsx
 msgid "Enter amount x 1 000 000 (e.g. $3.21 → 3210000)"
@@ -15682,6 +15697,11 @@ msgstr "Четвертий"
 msgid "France"
 msgstr "Франція"
 
+#. js-lingui-id: UzfHZ+
+#: src/modules/settings/applications/utils/getApplicationBillingPriceFreeQuantityLabel.ts
+msgid "Free connected accounts"
+msgstr ""
+
 #. js-lingui-id: fQrBme
 #: src/modules/onboarding/components/free-credits/OnboardingFreeCreditsPill.tsx
 #: src/modules/onboarding/components/free-credits/OnboardingFreeCreditsPopoverContent.tsx
@@ -15698,10 +15718,20 @@ msgstr "Отримано безкоштовних кредитів"
 msgid "Free during your trial, then {pricePerUser}. We'll email you 7 days before it ends, and you can cancel anytime in Settings."
 msgstr "Безкоштовно протягом пробного періоду, потім {pricePerUser}. Ми надішлемо вам електронного листа за 7 днів до його завершення, і ви зможете скасувати підписку будь-коли в Налаштуваннях."
 
+#. js-lingui-id: 5DzVuv
+#: src/modules/settings/applications/utils/getApplicationBillingPriceFreeQuantityLabel.ts
+msgid "Free members"
+msgstr ""
+
 #. js-lingui-id: x2qGE3
 #: src/modules/settings/admin-panel/constants/BillingArrangementTypeLabels.ts
 msgid "Free seats"
 msgstr "Безкоштовні місця"
+
+#. js-lingui-id: 8MkKcD
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
+msgid "Free units"
+msgstr ""
 
 #. js-lingui-id: qnGXGD
 #: src/pages/onboarding/UpgradeFreeTrial.tsx
@@ -20889,10 +20919,10 @@ msgstr "щомісяця"
 msgid "Monthly"
 msgstr "Щомісяця"
 
-#. js-lingui-id: tIs2Ao
+#. js-lingui-id: q501+i
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
-msgid "Monthly amount for new installations"
-msgstr "Щомісячна сума для нових встановлень"
+msgid "Monthly amount for new installations, and the units a workspace is not billed for"
+msgstr ""
 
 #. js-lingui-id: WHc/gS
 #: src/modules/activities/calendar/components/CalendarEventComposerRecurrenceFields.tsx
