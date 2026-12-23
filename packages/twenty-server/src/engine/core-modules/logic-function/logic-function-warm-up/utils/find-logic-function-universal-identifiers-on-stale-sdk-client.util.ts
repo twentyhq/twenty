@@ -1,13 +1,19 @@
 import { type FlatLogicFunction } from 'src/engine/metadata-modules/logic-function/types/flat-logic-function.type';
 import { canLogicFunctionUseSdkClientCore } from 'src/engine/metadata-modules/logic-function/utils/can-logic-function-use-sdk-client-core.util';
-import { isLogicFunctionReadyForPrebuiltInstall } from 'src/engine/metadata-modules/logic-function/utils/is-logic-function-ready-for-prebuilt-install.util';
+import {
+  isLogicFunctionReadyForPrebuiltInstall,
+  type LogicFunctionPrebuiltStateFields,
+} from 'src/engine/metadata-modules/logic-function/utils/is-logic-function-ready-for-prebuilt-install.util';
+
+type LogicFunctionSdkClientFields = LogicFunctionPrebuiltStateFields &
+  Pick<FlatLogicFunction, 'universalIdentifier' | 'usesSdkClientCore'>;
 
 export const findLogicFunctionUniversalIdentifiersOnStaleSdkClient = ({
   flatLogicFunctions,
   previousSdkClientCoreChecksum,
   sdkClientCoreChecksum,
 }: {
-  flatLogicFunctions: FlatLogicFunction[];
+  flatLogicFunctions: LogicFunctionSdkClientFields[];
   previousSdkClientCoreChecksum: string | null;
   sdkClientCoreChecksum: string | null;
 }): string[] => {

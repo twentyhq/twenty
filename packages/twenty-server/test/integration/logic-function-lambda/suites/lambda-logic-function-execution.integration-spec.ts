@@ -152,6 +152,56 @@ describe('Logic functions on the Lambda driver (integration)', () => {
     });
   };
 
+  const withSdkClientOfChangedSchema = async (
+    assertion: () => Promise<void>,
+  ) => {
+    const { data } = await createOneObjectMetadata({
+      input: {
+        nameSingular: 'lambdaSdkRegenerationProbe',
+        namePlural: 'lambdaSdkRegenerationProbes',
+        labelSingular: 'Lambda SDK regeneration probe',
+        labelPlural: 'Lambda SDK regeneration probes',
+        icon: 'IconCode',
+      },
+      expectToFail: false,
+    });
+    const objectMetadataId: string = data.createOneObject.id;
+
+    try {
+      await regenerateSdkClient();
+      await assertion();
+    } finally {
+      await updateOneObjectMetadata({
+        input: {
+          idToUpdate: objectMetadataId,
+          updatePayload: { isActive: false },
+        },
+        expectToFail: false,
+      });
+      await deleteOneObjectMetadata({
+        input: { idToDelete: objectMetadataId },
+      });
+      await regenerateSdkClient();
+    }
+  };
+
+  const updateStoredLogicFunction = async (
+    logicFunctionId: string,
+    update: Partial<
+      Pick<LogicFunctionEntity, 'executionMode' | 'usesSdkClientCore'>
+    >,
+  ) => {
+    await getCoreRepository<LogicFunctionEntity>(LogicFunctionEntity).update(
+      { id: logicFunctionId },
+      update,
+    );
+    await getAppProviderByClassName<WorkspaceCacheService>(
+      'WorkspaceCacheService',
+    ).invalidateAndRecompute(SEED_APPLE_WORKSPACE_ID, [
+      'flatLogicFunctionMaps',
+    ]);
+  };
+
   const runCodeStep = async ({
     code,
     payload = {},
@@ -514,21 +564,7 @@ describe('Logic functions on the Lambda driver (integration)', () => {
         sdkClientCoreChecksum: previousSdkClientCoreChecksum,
       });
 
-      const { data } = await createOneObjectMetadata({
-        input: {
-          nameSingular: 'lambdaSdkRegenerationProbe',
-          namePlural: 'lambdaSdkRegenerationProbes',
-          labelSingular: 'Lambda SDK regeneration probe',
-          labelPlural: 'Lambda SDK regeneration probes',
-          icon: 'IconCode',
-        },
-        expectToFail: false,
-      });
-      const objectMetadataId: string = data.createOneObject.id;
-
-      try {
-        await regenerateSdkClient();
-
+      await withSdkClientOfChangedSchema(async () => {
         const regeneratedSdkClientCoreChecksum =
           await getCurrentSdkClientCoreChecksum();
 
@@ -541,18 +577,88 @@ describe('Logic functions on the Lambda driver (integration)', () => {
         expect(await runLayerProbe(siblingLogicFunctionId)).toMatchObject({
           sdkClientCoreChecksum: regeneratedSdkClientCoreChecksum,
         });
-      } finally {
-        await updateOneObjectMetadata({
-          input: {
-            idToUpdate: objectMetadataId,
-            updatePayload: { isActive: false },
-          },
-          expectToFail: false,
+      });
+    },
+    LAMBDA_TEST_TIMEOUT_MS,
+  );
+
+  it(
+    'keeps only the prebuilt functions that do not use the core client on the previous SDK client',
+    async () => {
+      const { lambdaClient } = flociLambdaDriver;
+      const createInstalledLayerProbe = async (
+        update: Pick<
+          LogicFunctionEntity,
+          'executionMode' | 'usesSdkClientCore'
+        >,
+      ) => {
+        const logicFunctionId = await createLogicFunction({
+          sourceHandlerCode: LAYER_PROBE_SOURCE,
         });
-        await deleteOneObjectMetadata({
-          input: { idToDelete: objectMetadataId },
+
+        await updateStoredLogicFunction(logicFunctionId, update);
+        await runLayerProbe(logicFunctionId);
+
+        return logicFunctionId;
+      };
+      const getLambda = (logicFunctionId: string) =>
+        lambdaClient.getFunction({ FunctionName: logicFunctionId });
+
+      const metadataOnlyId = await createInstalledLayerProbe({
+        executionMode: LogicFunctionExecutionMode.PREBUILT,
+        usesSdkClientCore: false,
+      });
+      const coreUsingId = await createInstalledLayerProbe({
+        executionMode: LogicFunctionExecutionMode.PREBUILT,
+        usesSdkClientCore: true,
+      });
+      const builtBeforeTheFlagId = await createInstalledLayerProbe({
+        executionMode: LogicFunctionExecutionMode.PREBUILT,
+        usesSdkClientCore: null,
+      });
+      const liveId = await createInstalledLayerProbe({
+        executionMode: LogicFunctionExecutionMode.LIVE,
+        usesSdkClientCore: false,
+      });
+      const previousChecksum = await getCurrentSdkClientCoreChecksum();
+      const metadataOnlyLambda = await getLambda(metadataOnlyId);
+
+      await withSdkClientOfChangedSchema(async () => {
+        const regeneratedChecksum = await getCurrentSdkClientCoreChecksum();
+
+        expect(regeneratedChecksum).not.toBe(previousChecksum);
+        expect(await runLayerProbe(metadataOnlyId)).toMatchObject({
+          sdkClientCoreChecksum: previousChecksum,
         });
-      }
+
+        for (const logicFunctionId of [
+          coreUsingId,
+          builtBeforeTheFlagId,
+          liveId,
+        ]) {
+          expect(await runLayerProbe(logicFunctionId)).toMatchObject({
+            sdkClientCoreChecksum: regeneratedChecksum,
+          });
+        }
+
+        // The runs above rebuilt the shared layer.
+        expect(await runLayerProbe(metadataOnlyId)).toMatchObject({
+          sdkClientCoreChecksum: previousChecksum,
+        });
+        expect(
+          (await getLambda(metadataOnlyId)).Configuration?.LastModified,
+        ).toBe(metadataOnlyLambda.Configuration?.LastModified);
+
+        await lambdaClient.tagResource({
+          Resource: metadataOnlyLambda.Configuration?.FunctionArn,
+          Tags: { [LAMBDA_PREBUILT_BUNDLE_CHECKSUM_TAG]: 'previous-bundle' },
+        });
+        await clearCachedLambdaFunctions();
+
+        expect(await runLayerProbe(metadataOnlyId)).toMatchObject({
+          sdkClientCoreChecksum: regeneratedChecksum,
+        });
+      });
     },
     LAMBDA_TEST_TIMEOUT_MS,
   );
@@ -668,18 +774,6 @@ describe('Logic functions on the Lambda driver (integration)', () => {
       await clearCachedLambdaFunctions();
     };
 
-    const setPrebuiltExecutionMode = async (logicFunctionId: string) => {
-      await getCoreRepository<LogicFunctionEntity>(LogicFunctionEntity).update(
-        { id: logicFunctionId },
-        { executionMode: LogicFunctionExecutionMode.PREBUILT },
-      );
-      await getAppProviderByClassName<WorkspaceCacheService>(
-        'WorkspaceCacheService',
-      ).invalidateAndRecompute(SEED_APPLE_WORKSPACE_ID, [
-        'flatLogicFunctionMaps',
-      ]);
-    };
-
     it(
       'redeploys the executor of a LIVE function on an older version',
       async () => {
@@ -761,7 +855,9 @@ describe('Logic functions on the Lambda driver (integration)', () => {
           sourceHandlerCode: buildVersionedSource(1),
         });
 
-        await setPrebuiltExecutionMode(logicFunctionId);
+        await updateStoredLogicFunction(logicFunctionId, {
+          executionMode: LogicFunctionExecutionMode.PREBUILT,
+        });
         await runLogicFunction(logicFunctionId);
         await replaceExecutorWithStub(logicFunctionId);
         await tagExecutorVersion(logicFunctionId, LAMBDA_EXECUTOR_VERSION - 1);
