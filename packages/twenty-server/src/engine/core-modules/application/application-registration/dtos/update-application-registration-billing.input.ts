@@ -22,7 +22,11 @@ export class UpdateApplicationRegistrationBillingInput {
   @IsUUID()
   id: string;
 
-  @Field(() => [ApplicationBillingPriceInput], { nullable: true })
+  @Field(() => [ApplicationBillingPriceInput], {
+    nullable: true,
+    deprecationReason:
+      'Use createApplicationRegistrationBillingPrice, updateApplicationRegistrationBillingPrice and deleteApplicationRegistrationBillingPrice instead.',
+  })
   @IsOptional()
   @IsArray()
   @ArrayMaxSize(MAX_APPLICATION_REGISTRATION_BILLING_PRICES)

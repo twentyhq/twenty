@@ -1,6 +1,26 @@
 // Jest Snapshot v1, https://goo.gl/fbAQLP
 
+exports[`Application token mutations on a registration should fail on another registration of the same workspace with a user-bound application token should refuse createApplicationRegistrationBillingPrice and leave the registration unchanged 1`] = `
+{
+  "extensions": {
+    "code": "FORBIDDEN",
+    "userFriendlyMessage": "You do not have permission to perform this action.",
+  },
+  "message": "This endpoint is not available to this caller",
+}
+`;
+
 exports[`Application token mutations on a registration should fail on another registration of the same workspace with a user-bound application token should refuse deleteApplicationRegistration and leave the registration unchanged 1`] = `
+{
+  "extensions": {
+    "code": "FORBIDDEN",
+    "userFriendlyMessage": "You do not have permission to perform this action.",
+  },
+  "message": "This endpoint is not available to this caller",
+}
+`;
+
+exports[`Application token mutations on a registration should fail on another registration of the same workspace with a user-bound application token should refuse deleteApplicationRegistrationBillingPrice and leave the registration unchanged 1`] = `
 {
   "extensions": {
     "code": "FORBIDDEN",
@@ -40,6 +60,16 @@ exports[`Application token mutations on a registration should fail on another re
 }
 `;
 
+exports[`Application token mutations on a registration should fail on another registration of the same workspace with a user-bound application token should refuse updateApplicationRegistrationBillingPrice and leave the registration unchanged 1`] = `
+{
+  "extensions": {
+    "code": "FORBIDDEN",
+    "userFriendlyMessage": "You do not have permission to perform this action.",
+  },
+  "message": "This endpoint is not available to this caller",
+}
+`;
+
 exports[`Application token mutations on a registration should fail on another registration of the same workspace with a user-bound application token should refuse updateApplicationRegistrationVariable and leave the registration unchanged 1`] = `
 {
   "extensions": {
@@ -50,7 +80,27 @@ exports[`Application token mutations on a registration should fail on another re
 }
 `;
 
+exports[`Application token mutations on a registration should fail on another registration of the same workspace with an application token without user binding should refuse createApplicationRegistrationBillingPrice and leave the registration unchanged 1`] = `
+{
+  "extensions": {
+    "code": "FORBIDDEN",
+    "userFriendlyMessage": "You do not have permission to perform this action.",
+  },
+  "message": "This endpoint is not available to this caller",
+}
+`;
+
 exports[`Application token mutations on a registration should fail on another registration of the same workspace with an application token without user binding should refuse deleteApplicationRegistration and leave the registration unchanged 1`] = `
+{
+  "extensions": {
+    "code": "FORBIDDEN",
+    "userFriendlyMessage": "You do not have permission to perform this action.",
+  },
+  "message": "This endpoint is not available to this caller",
+}
+`;
+
+exports[`Application token mutations on a registration should fail on another registration of the same workspace with an application token without user binding should refuse deleteApplicationRegistrationBillingPrice and leave the registration unchanged 1`] = `
 {
   "extensions": {
     "code": "FORBIDDEN",
@@ -90,6 +140,16 @@ exports[`Application token mutations on a registration should fail on another re
 }
 `;
 
+exports[`Application token mutations on a registration should fail on another registration of the same workspace with an application token without user binding should refuse updateApplicationRegistrationBillingPrice and leave the registration unchanged 1`] = `
+{
+  "extensions": {
+    "code": "FORBIDDEN",
+    "userFriendlyMessage": "You do not have permission to perform this action.",
+  },
+  "message": "This endpoint is not available to this caller",
+}
+`;
+
 exports[`Application token mutations on a registration should fail on another registration of the same workspace with an application token without user binding should refuse updateApplicationRegistrationVariable and leave the registration unchanged 1`] = `
 {
   "extensions": {
@@ -100,7 +160,27 @@ exports[`Application token mutations on a registration should fail on another re
 }
 `;
 
+exports[`Application token mutations on a registration should fail on its own registration with a user-bound application token should refuse createApplicationRegistrationBillingPrice and leave the registration unchanged 1`] = `
+{
+  "extensions": {
+    "code": "FORBIDDEN",
+    "userFriendlyMessage": "You do not have permission to perform this action.",
+  },
+  "message": "This endpoint is not available to this caller",
+}
+`;
+
 exports[`Application token mutations on a registration should fail on its own registration with a user-bound application token should refuse deleteApplicationRegistration and leave the registration unchanged 1`] = `
+{
+  "extensions": {
+    "code": "FORBIDDEN",
+    "userFriendlyMessage": "You do not have permission to perform this action.",
+  },
+  "message": "This endpoint is not available to this caller",
+}
+`;
+
+exports[`Application token mutations on a registration should fail on its own registration with a user-bound application token should refuse deleteApplicationRegistrationBillingPrice and leave the registration unchanged 1`] = `
 {
   "extensions": {
     "code": "FORBIDDEN",
@@ -140,6 +220,16 @@ exports[`Application token mutations on a registration should fail on its own re
 }
 `;
 
+exports[`Application token mutations on a registration should fail on its own registration with a user-bound application token should refuse updateApplicationRegistrationBillingPrice and leave the registration unchanged 1`] = `
+{
+  "extensions": {
+    "code": "FORBIDDEN",
+    "userFriendlyMessage": "You do not have permission to perform this action.",
+  },
+  "message": "This endpoint is not available to this caller",
+}
+`;
+
 exports[`Application token mutations on a registration should fail on its own registration with a user-bound application token should refuse updateApplicationRegistrationVariable and leave the registration unchanged 1`] = `
 {
   "extensions": {
@@ -150,7 +240,27 @@ exports[`Application token mutations on a registration should fail on its own re
 }
 `;
 
+exports[`Application token mutations on a registration should fail on its own registration with an application token without user binding should refuse createApplicationRegistrationBillingPrice and leave the registration unchanged 1`] = `
+{
+  "extensions": {
+    "code": "FORBIDDEN",
+    "userFriendlyMessage": "You do not have permission to perform this action.",
+  },
+  "message": "This endpoint is not available to this caller",
+}
+`;
+
 exports[`Application token mutations on a registration should fail on its own registration with an application token without user binding should refuse deleteApplicationRegistration and leave the registration unchanged 1`] = `
+{
+  "extensions": {
+    "code": "FORBIDDEN",
+    "userFriendlyMessage": "You do not have permission to perform this action.",
+  },
+  "message": "This endpoint is not available to this caller",
+}
+`;
+
+exports[`Application token mutations on a registration should fail on its own registration with an application token without user binding should refuse deleteApplicationRegistrationBillingPrice and leave the registration unchanged 1`] = `
 {
   "extensions": {
     "code": "FORBIDDEN",
@@ -181,6 +291,16 @@ exports[`Application token mutations on a registration should fail on its own re
 `;
 
 exports[`Application token mutations on a registration should fail on its own registration with an application token without user binding should refuse updateApplicationRegistrationBilling and leave the registration unchanged 1`] = `
+{
+  "extensions": {
+    "code": "FORBIDDEN",
+    "userFriendlyMessage": "You do not have permission to perform this action.",
+  },
+  "message": "This endpoint is not available to this caller",
+}
+`;
+
+exports[`Application token mutations on a registration should fail on its own registration with an application token without user binding should refuse updateApplicationRegistrationBillingPrice and leave the registration unchanged 1`] = `
 {
   "extensions": {
     "code": "FORBIDDEN",

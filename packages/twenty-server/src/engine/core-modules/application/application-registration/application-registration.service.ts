@@ -53,6 +53,11 @@ import {
   ApplicationRegistrationExceptionCode,
 } from 'src/engine/core-modules/application/application-registration/application-registration.exception';
 import { type UpdateApplicationRegistrationBillingInput } from 'src/engine/core-modules/application/application-registration/dtos/update-application-registration-billing.input';
+import { type UpdateApplicationRegistrationBillingPriceInput } from 'src/engine/core-modules/application/application-registration/dtos/update-application-registration-billing-price.input';
+import { type CreateApplicationRegistrationBillingPriceInput } from 'src/engine/core-modules/application/application-registration/dtos/create-application-registration-billing-price.input';
+import { type DeleteApplicationRegistrationBillingPriceInput } from 'src/engine/core-modules/application/application-registration/dtos/delete-application-registration-billing-price.input';
+import { type ApplicationRegistrationBillingPriceChange } from 'src/engine/core-modules/application/application-registration/types/application-registration-billing-price-change.type';
+import { applyApplicationRegistrationBillingPriceChangeOrThrow } from 'src/engine/core-modules/application/application-registration/utils/apply-application-registration-billing-price-change-or-throw.util';
 import {
   type AdminUpdateApplicationRegistrationInput,
   type AdminUpdateApplicationRegistrationPayload,
@@ -604,6 +609,90 @@ export class ApplicationRegistrationService {
 
     return this.applicationRegistrationLookupService.findOneByIdOrThrow({
       applicationRegistrationId: id,
+      ownerWorkspaceId,
+    });
+  }
+
+  async createBillingPrice({
+    input: { applicationRegistrationId, ...billingPrice },
+    ownerWorkspaceId,
+  }: {
+    input: CreateApplicationRegistrationBillingPriceInput;
+    ownerWorkspaceId: string;
+  }): Promise<ApplicationRegistrationEntity> {
+    return this.changeBillingPrice({
+      applicationRegistrationId,
+      ownerWorkspaceId,
+      change: { type: 'create', billingPrice },
+    });
+  }
+
+  async updateBillingPrice({
+    input: { applicationRegistrationId, universalIdentifier, ...billingPrice },
+    ownerWorkspaceId,
+  }: {
+    input: UpdateApplicationRegistrationBillingPriceInput;
+    ownerWorkspaceId: string;
+  }): Promise<ApplicationRegistrationEntity> {
+    return this.changeBillingPrice({
+      applicationRegistrationId,
+      ownerWorkspaceId,
+      change: { type: 'update', universalIdentifier, billingPrice },
+    });
+  }
+
+  async deleteBillingPrice({
+    input: { applicationRegistrationId, universalIdentifier },
+    ownerWorkspaceId,
+  }: {
+    input: DeleteApplicationRegistrationBillingPriceInput;
+    ownerWorkspaceId: string;
+  }): Promise<ApplicationRegistrationEntity> {
+    return this.changeBillingPrice({
+      applicationRegistrationId,
+      ownerWorkspaceId,
+      change: { type: 'delete', universalIdentifier },
+    });
+  }
+
+  private async changeBillingPrice({
+    applicationRegistrationId,
+    ownerWorkspaceId,
+    change,
+  }: {
+    applicationRegistrationId: string;
+    ownerWorkspaceId: string;
+    change: ApplicationRegistrationBillingPriceChange;
+  }): Promise<ApplicationRegistrationEntity> {
+    await this.applicationRegistrationLookupService.findOneByIdOrThrow({
+      applicationRegistrationId,
+      ownerWorkspaceId,
+    });
+
+    // The row lock makes concurrent changes apply one after the other: without it the last write drops the first
+    await this.applicationRegistrationRepository.manager.transaction(
+      async (entityManager) => {
+        const transactionalRepository = entityManager.getRepository(
+          ApplicationRegistrationEntity,
+        );
+        const { billingPrices } = await transactionalRepository.findOneOrFail({
+          where: { id: applicationRegistrationId },
+          select: { id: true, billingPrices: true },
+          lock: { mode: 'pessimistic_write' },
+        });
+
+        await transactionalRepository.update(applicationRegistrationId, {
+          billingPrices: applyApplicationRegistrationBillingPriceChangeOrThrow({
+            existingBillingPrices: billingPrices ?? [],
+            change,
+          }),
+        });
+      },
+    );
+    await this.invalidateMarketplaceAppsCache();
+
+    return this.applicationRegistrationLookupService.findOneByIdOrThrow({
+      applicationRegistrationId,
       ownerWorkspaceId,
     });
   }

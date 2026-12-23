@@ -13,7 +13,7 @@ import { themeCssVariables } from 'twenty-ui/theme';
 
 import { APPLICATION_REGISTRATION_CONFIG_TAB_ID } from '@/settings/application-registrations/constants/ApplicationRegistrationConfigTabId';
 import { type ApplicationRegistrationPriceFormValues } from '@/settings/applications/types/ApplicationRegistrationPriceFormValues';
-import { buildApplicationBillingPriceInputs } from '@/settings/applications/utils/buildApplicationBillingPriceInputs';
+import { buildApplicationBillingPriceInput } from '@/settings/applications/utils/buildApplicationBillingPriceInput';
 import { buildApplicationRegistrationPriceFormValues } from '@/settings/applications/utils/buildApplicationRegistrationPriceFormValues';
 import { getApplicationBillingPriceUnitOptions } from '@/settings/applications/utils/getApplicationBillingPriceUnitOptions';
 import { getApplicationRegistrationPriceFormSchema } from '@/settings/applications/validation-schemas/applicationRegistrationPriceFormSchema';
@@ -28,7 +28,9 @@ import { ConfirmationDialog } from '@/ui/layout/dialog/components/ConfirmationDi
 import { useDialog } from '@/ui/layout/dialog/hooks/useDialog';
 import {
   type ApplicationBillingPrice,
-  UpdateApplicationRegistrationBillingDocument,
+  CreateApplicationRegistrationBillingPriceDocument,
+  DeleteApplicationRegistrationBillingPriceDocument,
+  UpdateApplicationRegistrationBillingPriceDocument,
 } from '~/generated-metadata/graphql';
 import { useNavigateSettings } from '~/hooks/useNavigateSettings';
 
@@ -43,17 +45,15 @@ const DELETE_PRICE_DIALOG_ID = 'delete-application-registration-price-dialog';
 type SettingsApplicationRegistrationPriceFormProps = {
   applicationRegistrationId: string;
   applicationRegistrationName: string;
-  billingPrices: Pick<
+  billingPrice?: Pick<
     ApplicationBillingPrice,
     'universalIdentifier' | 'label' | 'amountCents' | 'per'
-  >[];
-  billingPrice?: Pick<ApplicationBillingPrice, 'universalIdentifier' | 'label'>;
+  >;
 };
 
 export const SettingsApplicationRegistrationPriceForm = ({
   applicationRegistrationId,
   applicationRegistrationName,
-  billingPrices,
   billingPrice,
 }: SettingsApplicationRegistrationPriceFormProps) => {
   const { t } = useLingui();
@@ -61,16 +61,17 @@ export const SettingsApplicationRegistrationPriceForm = ({
   const { openDialog } = useDialog();
   const navigateSettings = useNavigateSettings();
 
-  const [updateBilling, { loading: isSaving }] = useMutation(
-    UpdateApplicationRegistrationBillingDocument,
+  // One mutation per price: a list write would drop a price added elsewhere since this page loaded
+  const [createBillingPrice, { loading: isCreating }] = useMutation(
+    CreateApplicationRegistrationBillingPriceDocument,
   );
-
-  const pricesFormValues =
-    buildApplicationRegistrationPriceFormValues(billingPrices);
-  const editedPriceIndex = pricesFormValues.findIndex(
-    ({ universalIdentifier }) =>
-      universalIdentifier === billingPrice?.universalIdentifier,
+  const [updateBillingPrice, { loading: isUpdating }] = useMutation(
+    UpdateApplicationRegistrationBillingPriceDocument,
   );
+  const [deleteBillingPrice, { loading: isDeleting }] = useMutation(
+    DeleteApplicationRegistrationBillingPriceDocument,
+  );
+  const isSaving = isCreating || isUpdating || isDeleting;
 
   const {
     control,
@@ -79,12 +80,9 @@ export const SettingsApplicationRegistrationPriceForm = ({
   } = useForm<ApplicationRegistrationPriceFormValues>({
     mode: 'onTouched',
     resolver: zodResolver(getApplicationRegistrationPriceFormSchema()),
-    defaultValues: pricesFormValues[editedPriceIndex] ?? {
-      universalIdentifier: null,
-      label: '',
-      amount: '',
-      per: null,
-    },
+    defaultValues: isDefined(billingPrice)
+      ? buildApplicationRegistrationPriceFormValues(billingPrice)
+      : { label: '', amount: '', per: null },
   });
 
   const navigateToConfigTab = () =>
@@ -96,27 +94,23 @@ export const SettingsApplicationRegistrationPriceForm = ({
       APPLICATION_REGISTRATION_CONFIG_TAB_ID,
     );
 
-  const updateBillingPrices = (
-    updatedPricesFormValues: ApplicationRegistrationPriceFormValues[],
-  ) =>
-    updateBilling({
-      variables: {
-        input: {
-          id: applicationRegistrationId,
-          billingPrices: buildApplicationBillingPriceInputs(
-            updatedPricesFormValues,
-          ),
-        },
-      },
-    });
-
   const savePrice = handleSubmit(async (priceFormValues) => {
+    const billingPriceInput = {
+      applicationRegistrationId,
+      ...buildApplicationBillingPriceInput(priceFormValues),
+    };
+
     try {
-      await updateBillingPrices(
-        editedPriceIndex === -1
-          ? [...pricesFormValues, priceFormValues]
-          : pricesFormValues.with(editedPriceIndex, priceFormValues),
-      );
+      await (isDefined(billingPrice)
+        ? updateBillingPrice({
+            variables: {
+              input: {
+                ...billingPriceInput,
+                universalIdentifier: billingPrice.universalIdentifier,
+              },
+            },
+          })
+        : createBillingPrice({ variables: { input: billingPriceInput } }));
       enqueueToast({ status: 'success', children: t`Price saved` });
       navigateToConfigTab();
     } catch {
@@ -125,13 +119,19 @@ export const SettingsApplicationRegistrationPriceForm = ({
   });
 
   const deletePrice = async () => {
+    if (!isDefined(billingPrice)) {
+      return;
+    }
+
     try {
-      await updateBillingPrices(
-        pricesFormValues.filter(
-          ({ universalIdentifier }) =>
-            universalIdentifier !== billingPrice?.universalIdentifier,
-        ),
-      );
+      await deleteBillingPrice({
+        variables: {
+          input: {
+            applicationRegistrationId,
+            universalIdentifier: billingPrice.universalIdentifier,
+          },
+        },
+      });
       enqueueToast({ status: 'success', children: t`Price deleted` });
     } catch {
       enqueueToast({ status: 'error', children: t`Error deleting price` });
