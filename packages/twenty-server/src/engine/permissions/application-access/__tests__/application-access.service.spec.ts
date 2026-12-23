@@ -6,7 +6,6 @@ import {
 } from 'twenty-shared/application';
 
 import { ApplicationRegistrationSourceType } from 'src/engine/core-modules/application/application-registration/enums/application-registration-source-type.enum';
-import { ApplicationGrantRoleLookupService } from 'src/engine/core-modules/application/application-grant-role-lookup/services/application-grant-role-lookup.service';
 import { type ApplicationOperation } from 'src/engine/core-modules/application/types/application-operation.type';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
@@ -106,13 +105,6 @@ const buildService = async (callerRoleAccesses: CallerRoleAccesses) => {
         },
       },
       {
-        provide: ApplicationGrantRoleLookupService,
-        useValue: {
-          findWorkspaceCustomApplicationIdOrThrow: async () =>
-            CUSTOM_APPLICATION_ID,
-        },
-      },
-      {
         provide: PrincipalPermissionsReadService,
         useValue: {
           resolveCallerRoleAccesses: async () => callerRoleAccesses,
@@ -154,16 +146,16 @@ describe('ApplicationAccessService', () => {
     ).resolves.toEqual([]);
   });
 
-  it('authorizes the applications a role lists, and the workspace and standard ones', async () => {
+  it('authorizes the applications a role lists, and the standard one', async () => {
     await expect(
       findUnreachable(callerWith({ mainRoleAccesses: [EXA_ONLY] })),
-    ).resolves.toEqual([]);
+    ).resolves.toEqual([CUSTOM_APPLICATION_ID]);
   });
 
-  it('withholds an application no role of the caller authorizes', async () => {
+  it('withholds an application no role of the caller authorizes, the workspace one included', async () => {
     await expect(
       findUnreachable(callerWith({ mainRoleAccesses: [NO_APPLICATION] })),
-    ).resolves.toEqual([EXA_APPLICATION_ID]);
+    ).resolves.toEqual([EXA_APPLICATION_ID, CUSTOM_APPLICATION_ID]);
   });
 
   it('withholds an application the limiting role of an agent does not authorize', async () => {
@@ -174,15 +166,15 @@ describe('ApplicationAccessService', () => {
           limitingRoleAccesses: [NO_APPLICATION],
         }),
       ),
-    ).resolves.toEqual([EXA_APPLICATION_ID]);
+    ).resolves.toEqual([EXA_APPLICATION_ID, CUSTOM_APPLICATION_ID]);
   });
 
-  it('narrows even the workspace application to what an AI run scope lists', async () => {
+  it('narrows the applications to what an AI run scope lists', async () => {
     await expect(
       findUnreachable(
         callerWith({
           mainRoleAccesses: [ALL_APPLICATIONS],
-          limitingRoleAccesses: [{ ...EXA_ONLY, source: 'runScope' }],
+          limitingRoleAccesses: [EXA_ONLY],
         }),
       ),
     ).resolves.toEqual([CUSTOM_APPLICATION_ID]);
@@ -201,7 +193,7 @@ describe('ApplicationAccessService', () => {
           ],
         }),
       ),
-    ).resolves.toEqual([]);
+    ).resolves.toEqual([CUSTOM_APPLICATION_ID]);
 
     await expect(
       findUnreachable(
@@ -230,7 +222,7 @@ describe('ApplicationAccessService', () => {
           ],
         }),
       ),
-    ).resolves.toEqual([]);
+    ).resolves.toEqual([CUSTOM_APPLICATION_ID]);
   });
 
   it('withholds every application from a caller holding no role', async () => {
@@ -281,7 +273,12 @@ describe('ApplicationAccessService', () => {
 
   it('lets the workspace application read and trigger what the role authorizes, and manage its own only', async () => {
     const callerRoleAccesses = callerWith({
-      mainRoleAccesses: [NO_APPLICATION],
+      mainRoleAccesses: [
+        withOwnApplicationFullAccess({
+          roleAccess: NO_APPLICATION,
+          applicationUniversalIdentifier: 'custom',
+        }),
+      ],
     });
 
     await expect(

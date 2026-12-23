@@ -77,13 +77,14 @@ import {
   LogicFunctionExceptionCode,
 } from 'src/engine/metadata-modules/logic-function/logic-function.exception';
 import { FlatLogicFunction } from 'src/engine/metadata-modules/logic-function/types/flat-logic-function.type';
+import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
 import { SubscriptionChannel } from 'src/engine/subscriptions/enums/subscription-channel.enum';
 import { SubscriptionService } from 'src/engine/subscriptions/subscription.service';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { getCallingApplicationFromAuthContext } from 'src/engine/core-modules/application/utils/get-calling-application-from-auth-context.util';
-import { type LogicFunctionInvocation } from 'src/engine/core-modules/logic-function/logic-function-executor/types/logic-function-invocation.type';
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
+import { getUserFromAuthContext } from 'src/engine/core-modules/auth/utils/get-user-from-auth-context.util';
 import { LogicFunctionPermissionService } from 'src/engine/core-modules/logic-function/logic-function-permission/logic-function-permission.service';
-import { getLogicFunctionInvocationUser } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/get-logic-function-invocation-user.util';
 import { cleanServerUrl } from 'src/utils/clean-server-url';
 import { CustomException } from 'src/utils/custom-exception';
 
@@ -133,6 +134,16 @@ type ExecutionAdmissionOptions = {
   shouldRefuseSuspendedWorkspace?: boolean;
 };
 
+type LogicFunctionExecutionRequest = {
+  logicFunctionId: string;
+  workspaceId: string;
+  payload: object;
+  workspaceDeletionRequestTimestamp?: string;
+  retry?: LogicFunctionRetryContext;
+  handlerName?: string;
+  withheldServerVariableNames?: string[];
+} & ExecutionAdmissionOptions;
+
 @Injectable()
 export class LogicFunctionExecutorService {
   private readonly logger = new Logger(LogicFunctionExecutorService.name);
@@ -156,6 +167,7 @@ export class LogicFunctionExecutorService {
     private readonly coreEntityCacheService: CoreEntityCacheService,
     private readonly fileStorageDriverFactory: FileStorageDriverFactory,
     private readonly logicFunctionPermissionService: LogicFunctionPermissionService,
+    private readonly applicationAccessService: ApplicationAccessService,
     @InjectRepository(WorkspaceEntity)
     private readonly workspaceRepository: Repository<WorkspaceEntity>,
   ) {}
@@ -188,44 +200,63 @@ export class LogicFunctionExecutorService {
   async execute({
     logicFunctionId,
     workspaceId,
-    handlerName,
-    invocation,
+    authContext,
     ...executionArgs
-  }: {
-    logicFunctionId: string;
-    workspaceId: string;
-    payload: object;
-    invocation: LogicFunctionInvocation;
-    workspaceDeletionRequestTimestamp?: string;
-    retry?: LogicFunctionRetryContext;
-    handlerName?: string;
-    withheldServerVariableNames?: string[];
-  } & ExecutionAdmissionOptions): Promise<LogicFunctionExecuteResult> {
-    const { flatApplication, flatLogicFunction, flatApplicationVariableMaps } =
-      await this.getFlatEntitiesOrThrow({
-        workspaceId,
-        logicFunctionId,
-      });
+  }: LogicFunctionExecutionRequest & {
+    authContext: WorkspaceAuthContext;
+  }): Promise<LogicFunctionExecuteResult> {
+    const flatEntities = await this.getFlatEntitiesOrThrow({
+      workspaceId,
+      logicFunctionId,
+    });
 
-    if (invocation.type === 'caller') {
-      await this.logicFunctionPermissionService.assertCanInvokeOrThrow({
-        authContext: invocation.authContext,
-        callingApplication: getCallingApplicationFromAuthContext(
-          invocation.authContext,
-        ),
-        flatLogicFunction,
-      });
-    }
+    await this.logicFunctionPermissionService.assertCanInvokeOrThrow({
+      authContext,
+      callingApplication: getCallingApplicationFromAuthContext(authContext),
+      flatLogicFunction: flatEntities.flatLogicFunction,
+    });
 
+    return this.executeFlatLogicFunction({
+      ...executionArgs,
+      ...flatEntities,
+      ...getUserFromAuthContext(authContext),
+      workspaceId,
+    });
+  }
+
+  // Unchecked: an admin set up the automation, and the user whose action queued it only bounds its data access
+  async executeQueuedJob({
+    logicFunctionId,
+    workspaceId,
+    userId,
+    userWorkspaceId,
+    ...executionArgs
+  }: LogicFunctionExecutionRequest & {
+    userId?: string;
+    userWorkspaceId?: string;
+  }): Promise<LogicFunctionExecuteResult> {
+    return this.executeFlatLogicFunction({
+      ...executionArgs,
+      ...(await this.getFlatEntitiesOrThrow({ workspaceId, logicFunctionId })),
+      userId,
+      userWorkspaceId,
+      workspaceId,
+    });
+  }
+
+  private async executeFlatLogicFunction({
+    flatLogicFunction,
+    flatApplication,
+    handlerName,
+    ...executionArgs
+  }: Omit<LogicFunctionExecutionRequest, 'logicFunctionId'> &
+    Omit<ExecutionArgs, 'spenders'>): Promise<LogicFunctionExecuteResult> {
     return this.executeResolved({
       ...executionArgs,
-      ...getLogicFunctionInvocationUser(invocation),
-      workspaceId,
       flatApplication,
       flatLogicFunction: isDefined(handlerName)
         ? { ...flatLogicFunction, handlerName }
         : flatLogicFunction,
-      flatApplicationVariableMaps,
       spenders: {
         logicFunctionId: flatLogicFunction.id,
         applicationId: flatApplication.id,
@@ -334,16 +365,14 @@ export class LogicFunctionExecutorService {
     flatApplication,
     getBuiltHandlerPath,
     payload,
-    userId,
-    userWorkspaceId,
+    authContext,
     workflowId,
   }: {
     workspaceId: string;
     flatApplication: FlatApplication;
     getBuiltHandlerPath: () => Promise<string>;
     payload: object;
-    userId?: string;
-    userWorkspaceId?: string;
+    authContext: WorkspaceAuthContext;
     workflowId?: string;
   }): Promise<LogicFunctionExecuteResult> {
     const spenders: UsageSpenders = {
@@ -351,6 +380,12 @@ export class LogicFunctionExecutorService {
       applicationId: flatApplication.id,
       workflowId,
     };
+
+    // Inline code requires no permission flag, only its application
+    await this.applicationAccessService.assertApplicationsAreAuthorizedOrThrow({
+      authContext,
+      applicationIds: [flatApplication.id],
+    });
 
     await this.admitExecution({ workspaceId, flatApplication, spenders });
 
@@ -364,8 +399,7 @@ export class LogicFunctionExecutorService {
     return this.executeAdmitted({
       workspaceId,
       payload,
-      userId,
-      userWorkspaceId,
+      ...getUserFromAuthContext(authContext),
       flatApplication,
       flatLogicFunction: buildWorkflowCodeStepFlatLogicFunction({
         flatApplication,

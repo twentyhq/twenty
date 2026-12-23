@@ -3,8 +3,8 @@ import { Injectable } from '@nestjs/common';
 import { Request } from 'express';
 import { isDefined } from 'twenty-shared/utils';
 
-import { type LogicFunctionInvocation } from 'src/engine/core-modules/logic-function/logic-function-executor/types/logic-function-invocation.type';
-import { getLogicFunctionInvocationUser } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/get-logic-function-invocation-user.util';
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
+import { getUserFromAuthContext } from 'src/engine/core-modules/auth/utils/get-user-from-auth-context.util';
 import { LogicFunctionExecutorService } from 'src/engine/core-modules/logic-function/logic-function-executor/logic-function-executor.service';
 import { buildLogicFunctionEvent } from 'src/engine/core-modules/logic-function/logic-function-trigger/triggers/route/utils/build-logic-function-event.util';
 import {
@@ -31,16 +31,16 @@ export class LogicFunctionTriggerService {
     pathParameters,
     forwardedRequestHeaders,
     forwardAllHeaders = false,
-    invocation,
+    authContext,
   }: {
     logicFunction: LogicFunctionEntity;
     request: Request;
     pathParameters: Record<string, string | string[] | undefined>;
     forwardedRequestHeaders: string[];
     forwardAllHeaders?: boolean;
-    invocation: LogicFunctionInvocation;
+    authContext: WorkspaceAuthContext;
   }): Promise<LogicFunctionTriggerOutcome> {
-    const { userWorkspaceId } = getLogicFunctionInvocationUser(invocation);
+    const { userWorkspaceId } = getUserFromAuthContext(authContext);
 
     const event = buildLogicFunctionEvent({
       request,
@@ -57,7 +57,7 @@ export class LogicFunctionTriggerService {
       logicFunctionId: logicFunction.id,
       workspaceId: logicFunction.workspaceId,
       payload: event,
-      invocation,
+      authContext,
     });
 
     if (!isDefined(result)) {

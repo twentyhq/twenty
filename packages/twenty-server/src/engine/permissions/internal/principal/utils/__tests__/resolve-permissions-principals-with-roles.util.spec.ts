@@ -40,7 +40,7 @@ const roleMaps: PermissionsPrincipalsRoleMaps = {
 const buildScope = (canAccessAllTools: boolean): RuntimeLimitingRole => ({
   scope: { canAccessAllTools },
   recordsPermissions: NO_ROLE_RECORDS_PERMISSIONS,
-  roleAccess: { ...MISSING_ROLE_ACCESS, source: 'runScope' },
+  roleAccess: MISSING_ROLE_ACCESS,
 });
 
 const resolve = ({

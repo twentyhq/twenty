@@ -12,7 +12,6 @@ const GRANTING: RoleAccess = {
   canAccessAllTools: true,
 };
 const DENYING: RoleAccess = MISSING_ROLE_ACCESS;
-const RUN_SCOPE: RoleAccess = { ...MISSING_ROLE_ACCESS, source: 'runScope' };
 
 const rolesAccess = {
   'member-role': GRANTING,
@@ -129,7 +128,7 @@ describe('getPrincipalsRoleAccesses with isGrantedToCaller', () => {
       isGranted(
         buildPrincipals({
           runtimeLimitingRoles: [
-            { roleAccess: RUN_SCOPE } as RuntimeLimitingRole,
+            { roleAccess: DENYING } as RuntimeLimitingRole,
           ],
         }),
       ),
@@ -141,8 +140,8 @@ describe('getPrincipalsRoleAccesses with isGrantedToCaller', () => {
       isGranted(
         buildPrincipals({
           runtimeLimitingRoles: [
-            { roleAccess: { ...RUN_SCOPE, canAccessAllTools: true } },
-            { roleAccess: RUN_SCOPE },
+            { roleAccess: { ...DENYING, canAccessAllTools: true } },
+            { roleAccess: DENYING },
           ] as RuntimeLimitingRole[],
         }),
       ),

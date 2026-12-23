@@ -46,7 +46,6 @@ export class WorkspaceRolesAccessCacheService extends WorkspaceCacheProvider<
       roles.map((role) => [
         role.id,
         {
-          source: 'role',
           canUpdateAllSettings: role.canUpdateAllSettings,
           canAccessAllTools: role.canAccessAllTools,
           canAccessAllApplications: role.canAccessAllApplications,

@@ -12,21 +12,10 @@ import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager
 import { getWorkspaceScopedRepositoryToken } from 'src/engine/twenty-orm/workspace-scoped-repository/get-workspace-scoped-repository-token.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { WorkflowMetadataReadService } from 'src/modules/workflow/common/workspace-services/workflow-metadata-read.workspace-service';
-import { LogicFunctionPermissionService } from 'src/engine/core-modules/logic-function/logic-function-permission/logic-function-permission.service';
-import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
-import {
-  PermissionsException,
-  PermissionsExceptionCode,
-} from 'src/engine/permissions/permissions.exception';
 import { WorkflowAiAgentStepAgentService } from 'src/modules/workflow/workflow-builder/workflow-version-step/services/workflow-ai-agent-step-agent.service';
 import { WorkflowVersionStepOperationsWorkspaceService } from 'src/modules/workflow/workflow-builder/workflow-version-step/workflow-version-step-operations.workspace-service';
 import { type WorkflowCodeActionInput } from 'src/modules/workflow/workflow-executor/workflow-actions/code/types/workflow-code-action-input.type';
-import {
-  type WorkflowCodeAction,
-  type WorkflowLogicFunctionAction,
-  type WorkflowMcpToolAction,
-} from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
-import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
+import { type WorkflowCodeAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
 
 const WORKSPACE_ID = 'workspace-id';
 
@@ -95,15 +84,9 @@ const flatEntityMapsCacheServiceWithMcpServer = {
 const buildService = async ({
   flatEntityMapsCacheService = {},
   featureFlagService = {},
-  logicFunctionPermissionService = {},
-  applicationAccessService = {},
-  workspaceCacheService = {},
 }: {
   flatEntityMapsCacheService?: object;
   featureFlagService?: object;
-  logicFunctionPermissionService?: object;
-  applicationAccessService?: object;
-  workspaceCacheService?: object;
 } = {}) => {
   const testingModule = await Test.createTestingModule({
     providers: [
@@ -114,7 +97,7 @@ const buildService = async ({
         useValue: {},
       },
       { provide: WorkflowMetadataReadService, useValue: {} },
-      { provide: WorkspaceCacheService, useValue: workspaceCacheService },
+      { provide: WorkspaceCacheService, useValue: {} },
       {
         provide: WorkspaceManyOrAllFlatEntityMapsCacheService,
         useValue: flatEntityMapsCacheService,
@@ -123,11 +106,6 @@ const buildService = async ({
       { provide: FindRecordsService, useValue: {} },
       { provide: FeatureFlagService, useValue: featureFlagService },
       { provide: WorkflowAiAgentStepAgentService, useValue: {} },
-      {
-        provide: LogicFunctionPermissionService,
-        useValue: logicFunctionPermissionService,
-      },
-      { provide: ApplicationAccessService, useValue: applicationAccessService },
     ],
   }).compile();
 
@@ -229,233 +207,5 @@ describe('WorkflowVersionStepOperationsWorkspaceService MCP tool steps', () => {
       toolName: 'search_docs',
       toolInput: { sort: null },
     });
-  });
-});
-
-const ENRICH_LOGIC_FUNCTION_ID = 'enrich-logic-function-id';
-
-const buildLogicFunctionStep = ({
-  id,
-  logicFunctionId,
-}: {
-  id: string;
-  logicFunctionId: string;
-}): WorkflowLogicFunctionAction => ({
-  id,
-  name: 'Enrich',
-  type: WorkflowActionType.LOGIC_FUNCTION,
-  valid: true,
-  nextStepIds: [],
-  settings: {
-    input: { logicFunctionId, logicFunctionInput: {} },
-    outputSchema: {},
-    errorHandlingOptions: {
-      continueOnFailure: { value: false },
-      retryOnFailure: { value: 0 },
-    },
-  },
-});
-
-const flatEntityMapsCacheServiceWithLogicFunction = {
-  getOrRecomputeManyOrAllFlatEntityMaps: async () => ({
-    flatLogicFunctionMaps: {
-      byUniversalIdentifier: {
-        'enrich-universal-identifier': {
-          id: ENRICH_LOGIC_FUNCTION_ID,
-          name: 'enrich',
-          applicationId: 'exa-application-id',
-          requiredPermissionFlagUniversalIdentifiers: ['exa-flag'],
-        },
-      },
-      universalIdentifierById: {
-        [ENRICH_LOGIC_FUNCTION_ID]: 'enrich-universal-identifier',
-      },
-      universalIdentifiersByApplicationId: {},
-    },
-  }),
-};
-
-const APPLICATIONS_AUTHORIZED = {
-  assertApplicationsAreReachableOrThrow: jest.fn().mockResolvedValue(undefined),
-};
-
-const permissionsException = (code: PermissionsExceptionCode) =>
-  new PermissionsException('Refused', code);
-
-describe('WorkflowVersionStepOperationsWorkspaceService logic function step permissions', () => {
-  const authContext = {
-    type: 'user',
-    workspace: { id: WORKSPACE_ID },
-  } as unknown as WorkspaceAuthContext;
-  const addedStep = buildLogicFunctionStep({
-    id: 'step-id',
-    logicFunctionId: ENRICH_LOGIC_FUNCTION_ID,
-  });
-
-  it('refuses a new logic function step the caller may not invoke', async () => {
-    const assertCanInvokeOrThrow = jest
-      .fn()
-      .mockRejectedValue(
-        permissionsException(
-          PermissionsExceptionCode.PERMISSION_FLAG_NOT_GRANTED,
-        ),
-      );
-    const service = await buildService({
-      flatEntityMapsCacheService: flatEntityMapsCacheServiceWithLogicFunction,
-      logicFunctionPermissionService: { assertCanInvokeOrThrow },
-      applicationAccessService: APPLICATIONS_AUTHORIZED,
-    });
-
-    await expect(
-      service.assertCanAddApplicationStepsOrThrow({
-        workspaceId: WORKSPACE_ID,
-        authContext,
-        steps: [addedStep],
-        existingSteps: [],
-      }),
-    ).rejects.toMatchObject({
-      code: PermissionsExceptionCode.PERMISSION_FLAG_NOT_GRANTED,
-    });
-    expect(assertCanInvokeOrThrow).toHaveBeenCalledWith({
-      authContext,
-      callingApplication: undefined,
-      flatLogicFunction: expect.objectContaining({
-        id: ENRICH_LOGIC_FUNCTION_ID,
-      }),
-    });
-  });
-
-  it('lets an edit keep a logic function step another builder added', async () => {
-    const assertCanInvokeOrThrow = jest.fn();
-    const service = await buildService({
-      flatEntityMapsCacheService: flatEntityMapsCacheServiceWithLogicFunction,
-      logicFunctionPermissionService: { assertCanInvokeOrThrow },
-      applicationAccessService: APPLICATIONS_AUTHORIZED,
-    });
-
-    await service.assertCanAddApplicationStepsOrThrow({
-      workspaceId: WORKSPACE_ID,
-      authContext,
-      steps: [addedStep],
-      existingSteps: [addedStep],
-    });
-
-    expect(assertCanInvokeOrThrow).not.toHaveBeenCalled();
-  });
-
-  it('lets a caller who may invoke the function add the step', async () => {
-    const service = await buildService({
-      flatEntityMapsCacheService: flatEntityMapsCacheServiceWithLogicFunction,
-      logicFunctionPermissionService: {
-        assertCanInvokeOrThrow: jest.fn().mockResolvedValue(undefined),
-      },
-      applicationAccessService: APPLICATIONS_AUTHORIZED,
-    });
-
-    await expect(
-      service.assertCanAddApplicationStepsOrThrow({
-        workspaceId: WORKSPACE_ID,
-        authContext,
-        steps: [addedStep],
-        existingSteps: [],
-      }),
-    ).resolves.toBeUndefined();
-  });
-});
-
-const buildMcpToolStep = ({
-  id,
-  mcpServerId,
-}: {
-  id: string;
-  mcpServerId: string;
-}): WorkflowMcpToolAction => ({
-  id,
-  name: 'Search docs',
-  type: WorkflowActionType.MCP_TOOL,
-  valid: true,
-  nextStepIds: [],
-  settings: {
-    input: { mcpServerId, toolName: 'search_docs', toolInput: {} },
-    outputSchema: {},
-    errorHandlingOptions: {
-      continueOnFailure: { value: false },
-      retryOnFailure: { value: 0 },
-    },
-  },
-});
-
-describe('WorkflowVersionStepOperationsWorkspaceService MCP tool step permissions', () => {
-  const authContext = {
-    type: 'user',
-    workspace: { id: WORKSPACE_ID },
-  } as unknown as WorkspaceAuthContext;
-  const addedStep = buildMcpToolStep({
-    id: 'step-id',
-    mcpServerId: MCP_SERVER_ID,
-  });
-
-  it('refuses a new MCP tool step whose app the caller is not allowed', async () => {
-    const assertApplicationsAreReachableOrThrow = jest
-      .fn()
-      .mockRejectedValue(
-        permissionsException(
-          PermissionsExceptionCode.APPLICATION_NOT_AUTHORIZED,
-        ),
-      );
-    const service = await buildService({
-      flatEntityMapsCacheService: flatEntityMapsCacheServiceWithMcpServer,
-      applicationAccessService: { assertApplicationsAreReachableOrThrow },
-    });
-
-    await expect(
-      service.assertCanAddApplicationStepsOrThrow({
-        workspaceId: WORKSPACE_ID,
-        authContext,
-        steps: [addedStep],
-        existingSteps: [],
-      }),
-    ).rejects.toMatchObject({
-      code: PermissionsExceptionCode.APPLICATION_NOT_AUTHORIZED,
-    });
-    expect(assertApplicationsAreReachableOrThrow).toHaveBeenCalledWith({
-      authContext,
-      callingApplication: undefined,
-      operation: 'trigger',
-      applicationIds: [buildFlatMcpServer().applicationId],
-    });
-  });
-
-  it('lets an edit keep an MCP tool step another builder added', async () => {
-    const assertApplicationsAreReachableOrThrow = jest.fn();
-    const service = await buildService({
-      flatEntityMapsCacheService: flatEntityMapsCacheServiceWithMcpServer,
-      applicationAccessService: { assertApplicationsAreReachableOrThrow },
-    });
-
-    await service.assertCanAddApplicationStepsOrThrow({
-      workspaceId: WORKSPACE_ID,
-      authContext,
-      steps: [addedStep],
-      existingSteps: [addedStep],
-    });
-
-    expect(assertApplicationsAreReachableOrThrow).not.toHaveBeenCalled();
-  });
-
-  it('lets a caller allowed the app add the step', async () => {
-    const service = await buildService({
-      flatEntityMapsCacheService: flatEntityMapsCacheServiceWithMcpServer,
-      applicationAccessService: APPLICATIONS_AUTHORIZED,
-    });
-
-    await expect(
-      service.assertCanAddApplicationStepsOrThrow({
-        workspaceId: WORKSPACE_ID,
-        authContext,
-        steps: [addedStep],
-        existingSteps: [],
-      }),
-    ).resolves.toBeUndefined();
   });
 });

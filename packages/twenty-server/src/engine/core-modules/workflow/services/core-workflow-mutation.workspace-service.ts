@@ -128,7 +128,7 @@ export class CoreWorkflowMutationWorkspaceService {
     coreWorkflowVersionIdToCopy,
   }: {
     workspaceId: string;
-    authContext: WorkspaceAuthContext;
+    authContext: WorkspaceAuthContext | undefined;
     coreWorkflowIdToDuplicate: string;
     coreWorkflowVersionIdToCopy: string;
   }): Promise<CoreWorkflowDTO> {
@@ -180,15 +180,6 @@ export class CoreWorkflowMutationWorkspaceService {
         trigger: sourceTrigger,
         steps: sourceVersion.steps ?? [],
       });
-
-    await this.workflowVersionStepOperationsWorkspaceService.assertCanAddApplicationStepsOrThrow(
-      {
-        workspaceId,
-        authContext,
-        steps: remappedSteps,
-        existingSteps: [],
-      },
-    );
 
     const duplicatedWorkflow = await this.createWorkflow({
       workspaceId,
@@ -266,7 +257,7 @@ export class CoreWorkflowMutationWorkspaceService {
     edges,
   }: {
     workspaceId: string;
-    authContext: WorkspaceAuthContext;
+    authContext: WorkspaceAuthContext | undefined;
     name: string;
     trigger: WorkflowTrigger;
     steps: WorkflowAction[];
@@ -274,15 +265,6 @@ export class CoreWorkflowMutationWorkspaceService {
   }): Promise<CreatedCoreWorkflow> {
     // assembled before anything is created so an invalid edge leaves no workflow behind
     const content = assembleWorkflowVersionContent({ trigger, steps, edges });
-
-    await this.workflowVersionStepOperationsWorkspaceService.assertCanAddApplicationStepsOrThrow(
-      {
-        workspaceId,
-        authContext,
-        steps: content.steps ?? [],
-        existingSteps: [],
-      },
-    );
 
     const coreWorkflow = await this.createWorkflow({
       workspaceId,

@@ -9,7 +9,7 @@ const buildRuntimeLimitingRole = (
 ): RuntimeLimitingRole => ({
   scope,
   recordsPermissions: NO_ROLE_RECORDS_PERMISSIONS,
-  roleAccess: { ...MISSING_ROLE_ACCESS, source: 'runScope' },
+  roleAccess: MISSING_ROLE_ACCESS,
 });
 
 describe('buildRunLimits', () => {

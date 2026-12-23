@@ -16,16 +16,12 @@ export const getRoleApplicationAccess = ({
     RoleWithPartialMembers,
     'roleApplications' | 'canAccessAllApplications'
   >;
-  application: Pick<
-    PermissionApplication,
-    'id' | 'universalIdentifier' | 'kind'
-  >;
+  application: Pick<PermissionApplication, 'id' | 'universalIdentifier'>;
 }): ApplicationAccess => {
   const roleApplication = role.roleApplications.find(
     ({ authorizedApplicationId }) => authorizedApplicationId === application.id,
   );
   const roleAccess = {
-    source: 'role' as const,
     canAccessAllApplications: role.canAccessAllApplications,
     applicationAccessByUniversalIdentifier: isDefined(roleApplication)
       ? { [application.universalIdentifier]: roleApplication }
@@ -36,7 +32,6 @@ export const getRoleApplicationAccess = ({
     canAccessApplication: isApplicationAuthorizedByRoleAccess({
       roleAccess,
       applicationUniversalIdentifier: application.universalIdentifier,
-      applicationKind: application.kind,
     }),
     canAccessAllPermissionFlags: resolveApplicationAccess({
       roleAccess,

@@ -318,7 +318,6 @@ export type {
   ApplicationAccess,
   RoleAccess,
   TwentyPermissionFlagAccess,
-  ApplicationKind,
   PermissionFlagReference,
 } from './roleAccessType';
 export type { RoleManifestGrant } from './roleManifestGrantType';
@@ -481,7 +480,6 @@ export { resolveApplicationPermissionGrant } from './utils/resolveApplicationPer
 export { resolveManifestReferenceUniversalIdentifier } from './utils/resolveManifestReferenceUniversalIdentifier';
 export {
   resolveApplicationAccess,
-  getApplicationKind,
   isApplicationAuthorizedByRoleAccess,
   isPermissionFlagGrantedByRoleAccess,
   isTwentyPermissionFlagGrantedByRoleAccess,

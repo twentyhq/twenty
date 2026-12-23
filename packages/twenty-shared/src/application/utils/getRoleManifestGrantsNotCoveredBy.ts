@@ -69,7 +69,7 @@ type ApplicationPermissionFlagDescriptor = Pick<
 >;
 
 const toRoleAccess = (role: LegacyCompliantRoleManifest) =>
-  buildRoleAccessFromGrants({ grants: role, source: 'role' });
+  buildRoleAccessFromGrants({ grants: role });
 
 const APPLICATION_ACCESS_ACTIONS = [
   'canAccessApplication',

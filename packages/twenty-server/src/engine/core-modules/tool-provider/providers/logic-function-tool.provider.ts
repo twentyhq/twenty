@@ -58,7 +58,7 @@ export class LogicFunctionToolProvider implements ToolProvider {
       logicFunctionId: executionRef.logicFunctionId,
       workspaceId: context.workspaceId,
       payload: args,
-      invocation: { type: 'caller', authContext: context.authContext },
+      authContext: context.authContext,
     });
 
     if (result.error) {

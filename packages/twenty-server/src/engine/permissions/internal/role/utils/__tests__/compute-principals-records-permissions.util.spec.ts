@@ -970,7 +970,7 @@ describe('computePrincipalsRecordsPermissions with a scope', () => {
                   ? { [INVOICE_ID]: scopeObjectPermissions }
                   : {},
               ),
-              roleAccess: { ...MISSING_ROLE_ACCESS, source: 'runScope' },
+              roleAccess: MISSING_ROLE_ACCESS,
             }
           : undefined,
       }),
