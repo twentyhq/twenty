@@ -35,7 +35,7 @@ settings. It is off by default.
   job title, phones, emails and company. After that, people are sent each time
   you add or edit them. A number saved without its country code isn't sent.
 - Turning it off stops sending. Contacts already in Allo stay there. Turning it
-  on again sends everyone again.
+  on again, or connecting Allo while it is on, sends everyone again.
 - An Allo contact that already has the number is overwritten, even one first
   saved in Allo. If several people in Twenty share a number, each gets their own
   Allo contact.
@@ -43,8 +43,8 @@ settings. It is off by default.
   when its first person is sent. Later edits to its name or website are sent
   too, but clearing the website in Twenty leaves the one in Allo.
 - A person deleted in Twenty keeps their Allo contact.
-- The first sync, and an edit of more than 50 people or companies at once, reach
-  Allo at about 50 records every 20 seconds.
+- Sending everyone, and an edit of more than 50 people or companies at once,
+  reach Allo at about 50 records every 20 seconds.
 - Each contact gets a **Twenty** field with the link to the person in Twenty. If
   you delete it in Allo, it is added back the next time that person is sent.
   Allo accounts still on Allo's older contact model don't get the field.
