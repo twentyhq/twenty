@@ -504,7 +504,7 @@ describe('record export lifecycle (integration)', () => {
     );
   });
 
-  it('rejects an OAuth export when its application only reads the object through a row level rule', async () => {
+  it('exports only the records the row level rule of the OAuth application matches', async () => {
     await setApplicationRole(roleId);
     await upsertContainsRlsPredicate({
       roleId,
@@ -513,8 +513,11 @@ describe('record export lifecycle (integration)', () => {
       value: companies[0].name,
       ruleGrants: { canReadRecords: true },
     });
-    await expect(exportToCompletion(input, cliToken)).rejects.toThrow(
-      'does not have permission',
+    const response = await download(
+      await exportToCompletion(input, cliToken),
+    ).expect(200);
+    expect(response.text.replace(/^\uFEFF/, '')).toBe(
+      `Id,Name\n${companies[0].id},${companies[0].name}\n`,
     );
   });
 

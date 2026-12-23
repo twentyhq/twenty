@@ -9,23 +9,25 @@ const legacyCallerSchema = z.object({
   callerApiKeyId: z.string().optional(),
 });
 
-// TODO(@FelixMalfait): remove once no run suspended before identities were recorded is left
-export const upgradeLegacyAgentApiRunCallerRef = (ref: unknown): unknown => {
-  if (!isPlainObject(ref) || 'identity' in ref) {
-    return ref;
-  }
-
+const buildLegacyAuthority = (legacyCaller: unknown): RunAuthority => {
   const { runAsWorkspaceMemberId, callerWorkspaceMemberId, callerApiKeyId } =
-    legacyCallerSchema.parse(ref);
+    legacyCallerSchema.parse(legacyCaller);
   const workspaceMemberId = runAsWorkspaceMemberId ?? callerWorkspaceMemberId;
 
-  let authority: RunAuthority = { type: 'application' };
-
   if (isDefined(workspaceMemberId)) {
-    authority = { type: 'workspaceMember', workspaceMemberId };
-  } else if (isDefined(callerApiKeyId)) {
-    authority = { type: 'apiKey', apiKeyId: callerApiKeyId };
+    return { type: 'workspaceMember', workspaceMemberId };
   }
 
-  return { ...ref, identity: { authority, limits: [] } };
+  return isDefined(callerApiKeyId)
+    ? { type: 'apiKey', apiKeyId: callerApiKeyId }
+    : { type: 'application' };
 };
+
+// TODO(@FelixMalfait): remove once no run suspended before identities were recorded is left
+export const upgradeLegacyAgentApiRunCallerRef = (ref: unknown): unknown =>
+  !isPlainObject(ref) || 'identity' in ref
+    ? ref
+    : {
+        ...ref,
+        identity: { authority: buildLegacyAuthority(ref), limits: [] },
+      };
