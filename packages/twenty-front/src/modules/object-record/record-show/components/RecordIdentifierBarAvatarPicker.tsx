@@ -32,8 +32,9 @@ const StyledTrigger = styled.button`
   align-items: center;
   background: none;
   border: 0;
-  border-radius: ${themeCssVariables.border.radius.sm};
+  border-radius: ${themeCssVariables.border.radius.rounded};
   color: inherit;
+  corner-shape: round;
   cursor: pointer;
   display: flex;
   height: ${AVATAR_PROPERTIES_BY_SIZE.lg.width};
@@ -108,7 +109,7 @@ export const RecordIdentifierBarAvatarPicker = ({
       recordChipData={{
         recordId: objectRecordId,
         name: recordIdentifier?.name ?? '',
-        avatarShape: recordIdentifier?.avatarShape ?? 'rounded-square',
+        avatarShape: recordIdentifier?.avatarShape ?? 'circle',
         avatarUrl: recordIdentifier?.avatarUrl ?? '',
         avatarGlyph: recordIdentifier?.avatarGlyph,
       }}
