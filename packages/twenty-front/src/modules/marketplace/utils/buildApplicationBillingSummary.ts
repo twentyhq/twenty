@@ -1,6 +1,6 @@
 import { t } from '@lingui/core/macro';
 import { type ApplicationProposal } from 'twenty-shared/ai';
-import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
+import { isDefined } from 'twenty-shared/utils';
 import { IconCreditCard, IconPlug } from 'twenty-ui/icon';
 
 import { type PermissionSummaryItem } from '@/marketplace/types/PermissionSummaryItem';
@@ -74,6 +74,10 @@ export const buildApplicationBillingSummary = ({
   )
     ? [{ Icon: IconPlug, label: t`Let members connect their own accounts` }]
     : []),
+  ...(billsCredits
+    ? [{ Icon: IconCreditCard, label: t`Bill credits to your workspace` }]
+    : []),
+  // A default, not a cap: an amount the application sends with a charge is billed instead
   ...billingOperationAmounts.flatMap(({ label, creditsPerUnitMicro }) => {
     if (!isDefined(creditsPerUnitMicro)) {
       return [];
@@ -84,17 +88,9 @@ export const buildApplicationBillingSummary = ({
     return [
       {
         Icon: IconCreditCard,
-        label: t`Bill your workspace ${credits} per unit of ${label}`,
+        label: t`${label}: ${credits} per unit by default`,
         emphasis: credits,
       },
     ];
   }),
-  // An operation without an amount is charged what the application sends
-  ...(billsCredits &&
-  (!isNonEmptyArray(billingOperationAmounts) ||
-    billingOperationAmounts.some(
-      ({ creditsPerUnitMicro }) => !isDefined(creditsPerUnitMicro),
-    ))
-    ? [{ Icon: IconCreditCard, label: t`Bill credits to your workspace` }]
-    : []),
 ];

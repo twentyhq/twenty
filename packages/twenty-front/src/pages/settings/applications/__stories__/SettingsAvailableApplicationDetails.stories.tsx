@@ -213,7 +213,7 @@ export const CreditAppShowsOperationAmountsOnInstall: Story = {
     });
 
     expect(credits.parentElement).toHaveTextContent(
-      'Bill your workspace 0.05 credits per unit of Person enrichment',
+      'Person enrichment: 0.05 credits per unit by default',
     );
     expect(body.getByText('Bill credits to your workspace')).toBeVisible();
   },

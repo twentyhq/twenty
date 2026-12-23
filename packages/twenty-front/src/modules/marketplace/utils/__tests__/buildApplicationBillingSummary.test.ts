@@ -90,7 +90,7 @@ describe('buildApplicationBillingSummary', () => {
     ]);
   });
 
-  it('lists the credits charged per unit of each operation that has an amount', () => {
+  it('keeps the credit consent and lists the default amount of each operation that has one', () => {
     expect(
       buildLabels({
         billsCredits: true,
@@ -98,27 +98,13 @@ describe('buildApplicationBillingSummary', () => {
         billingOperationAmounts: [
           { label: 'Person enrichment', creditsPerUnitMicro: 50_000 },
           { label: 'Company enrichment', creditsPerUnitMicro: 250_000 },
-        ],
-      }),
-    ).toEqual([
-      'Bill your workspace 0.05 credits per unit of Person enrichment',
-      'Bill your workspace 0.25 credits per unit of Company enrichment',
-    ]);
-  });
-
-  it('keeps the credit consent for an operation that has no amount', () => {
-    expect(
-      buildLabels({
-        billsCredits: true,
-        billingPrices: [],
-        billingOperationAmounts: [
-          { label: 'Person enrichment', creditsPerUnitMicro: 50_000 },
           { label: 'Meeting recording', creditsPerUnitMicro: null },
         ],
       }),
     ).toEqual([
-      'Bill your workspace 0.05 credits per unit of Person enrichment',
       'Bill credits to your workspace',
+      'Person enrichment: 0.05 credits per unit by default',
+      'Company enrichment: 0.25 credits per unit by default',
     ]);
   });
 
@@ -132,7 +118,7 @@ describe('buildApplicationBillingSummary', () => {
         ],
         formatAmount,
         formatCredits,
-      })[0].emphasis,
+      })[1].emphasis,
     ).toEqual('0.05 credits');
   });
 

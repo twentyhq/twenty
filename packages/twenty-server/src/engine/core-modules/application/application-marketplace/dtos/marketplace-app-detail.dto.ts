@@ -148,7 +148,6 @@ export class MarketplaceAppDetailDTO {
   @Field(() => [ApplicationBillingPriceDTO])
   billingPrices: ApplicationBillingPriceDTO[];
 
-  // Declared operations only; an amount is null while the application sends its own
   @Field(() => [ApplicationBillingOperationAmountDTO])
   billingOperationAmounts: ApplicationBillingOperationAmountDTO[];
 

@@ -27,6 +27,7 @@ import {
 import { ApplicationVariableEntityService } from 'src/engine/core-modules/application/application-variable/application-variable.service';
 import { buildApplicationLogoUrl } from 'src/engine/core-modules/application/utils/build-application-logo-url.util';
 import { doesApplicationBillCredits } from 'src/engine/core-modules/application/utils/does-application-bill-credits.util';
+import { toApplicationBillingOperationAmountsSummary } from 'src/engine/core-modules/application/application-tools/utils/to-application-billing-operation-amounts-summary.util';
 import { toApplicationBillingOperationAmountDtos } from 'src/engine/core-modules/application/utils/to-application-billing-operation-amount-dtos.util';
 import { toApplicationBillingPriceDto } from 'src/engine/core-modules/application/utils/to-application-billing-price-dto.util';
 import { getApplicationAuthorDisplayName } from 'src/engine/core-modules/application/application-registration/utils/get-application-author-display-name.util';
@@ -163,8 +164,8 @@ export class ApplicationToolsService {
           freeQuantity,
         }),
       ),
-      billingOperationAmounts: detail.billingOperationAmounts.map(
-        ({ label, creditsPerUnitMicro }) => ({ label, creditsPerUnitMicro }),
+      ...toApplicationBillingOperationAmountsSummary(
+        detail.billingOperationAmounts,
       ),
       pricingDescription: detail.pricingDescription,
       variablesToConfigure: Object.entries(
@@ -337,15 +338,14 @@ export class ApplicationToolsService {
           per,
           freeQuantity,
         })),
-      billingOperationAmounts: toApplicationBillingOperationAmountDtos({
-        declaredOperations: application.billing?.operations ?? {},
-        billingOperationAmounts: application.acceptedBillingOperationAmounts,
-        shouldIncludeUndeclaredOperations: false,
-        installedOperationNames: [],
-      }).map(({ label, creditsPerUnitMicro }) => ({
-        label,
-        creditsPerUnitMicro,
-      })),
+      ...toApplicationBillingOperationAmountsSummary(
+        toApplicationBillingOperationAmountDtos({
+          declaredOperations: application.billing?.operations ?? {},
+          billingOperationAmounts: application.acceptedBillingOperationAmounts,
+          shouldIncludeUndeclaredOperations: false,
+          installedOperationNames: [],
+        }),
+      ),
       variablesToConfigure,
       canBeUninstalled: application.canBeUninstalled,
       isConfigured: variablesToConfigure.every(
