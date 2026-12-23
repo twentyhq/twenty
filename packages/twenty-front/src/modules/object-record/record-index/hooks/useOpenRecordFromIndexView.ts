@@ -7,10 +7,12 @@ import { useRecordIndexContextOrThrow } from '@/object-record/record-index/conte
 import { useOpenRecordShowPage } from '@/object-record/record-index/hooks/useOpenRecordShowPage';
 import { useResolveOpenRecordIn } from '@/object-record/record-index/hooks/useResolveOpenRecordIn';
 import { buildRecordShowParentView } from '@/object-record/record-index/utils/buildRecordShowParentView';
+import { PaneContext } from '@/pane-page/contexts/PaneContext';
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
+import { VIEW_ONLY_SEARCH_PARAMETER } from '@/views/constants/ViewOnlySearchParameter';
 import { useStore } from 'jotai';
-import { useCallback } from 'react';
+import { useCallback, useContext } from 'react';
 import { OpenRecordIn, SidePanelPages } from 'twenty-shared/types';
 
 export const useOpenRecordFromIndexView = () => {
@@ -23,6 +25,7 @@ export const useOpenRecordFromIndexView = () => {
   const { openRecordShowPage } = useOpenRecordShowPage();
   const { openRecordInSidePanel } = useOpenRecordInSidePanel();
   const workspaceSurface = useWorkspaceSurface();
+  const pane = useContext(PaneContext);
 
   const openRecordIn = useResolveOpenRecordIn(objectNameSingular);
 
@@ -32,12 +35,19 @@ export const useOpenRecordFromIndexView = () => {
 
   const openRecordFromIndexView = useCallback(
     ({ recordId }: { recordId: string }) => {
-      const parentView = buildRecordShowParentView({
-        store,
-        recordIndexId,
-        objectMetadataItem,
-        currentViewId: store.get(currentViewIdState),
-      });
+      const searchParams = new URLSearchParams(
+        (pane?.getLocation() ?? window.location).search,
+      );
+      const parentView = {
+        ...buildRecordShowParentView({
+          store,
+          recordIndexId,
+          objectMetadataItem,
+          currentViewId: store.get(currentViewIdState),
+        }),
+        isParentViewOpenedAlone:
+          searchParams.get(VIEW_ONLY_SEARCH_PARAMETER) === 'true',
+      };
 
       // Related lists read this from their own page's store, so set it on the destination.
       const setParentViewOn = buildRecordShowParentViewInitialization({
@@ -90,6 +100,7 @@ export const useOpenRecordFromIndexView = () => {
       openRecordInSidePanel,
       openRecordIn,
       closeSidePanelMenu,
+      pane,
       store,
       workspaceSurface.type,
     ],

@@ -16,6 +16,7 @@ import { useActiveNavigationMenuTab } from '@/navigation-menu-item/display/hooks
 import { navigationMenuItemsDraftState } from '@/navigation-menu-item/common/states/navigationMenuItemsDraftState';
 import { navigationMenuItemsSelector } from '@/navigation-menu-item/common/states/navigationMenuItemsSelector';
 import { filterWorkspaceNavigationMenuItems } from '@/navigation-menu-item/common/utils/filterWorkspaceNavigationMenuItems';
+import { recordIndexIdFromContextStoreComponentSelector } from '@/object-record/record-index/states/selectors/recordIndexIdFromContextStoreComponentSelector';
 import { currentPageLayoutIdState } from '@/page-layout/states/currentPageLayoutIdState';
 import { isDashboardInEditModeComponentState } from '@/page-layout/states/isDashboardInEditModeComponentState';
 import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
@@ -23,6 +24,8 @@ import { useNavigateSidePanel } from '@/side-panel/hooks/useNavigateSidePanel';
 import { isSidePanelOpenedState } from '@/side-panel/states/isSidePanelOpenedState';
 import { sidePanelPageInfoSelector } from '@/side-panel/states/sidePanelPageInfoSelector';
 import { isNavigationDrawerExpandedState } from '@/ui/navigation/states/isNavigationDrawerExpanded';
+import { getOpenRecordIndexViewId } from '@/views/utils/getOpenRecordIndexViewId';
+import { getViewFiltersAndSortsFromRecordIndex } from '@/views/utils/getViewFiltersAndSortsFromRecordIndex';
 import { EMPTY_VIEW_LIST_DRAFT } from '@/views/view-draft/constants/EmptyViewListDraft';
 import { viewListDraftState } from '@/views/view-draft/states/viewListDraftState';
 import { useToast } from 'twenty-ui/components/feedback';
@@ -85,6 +88,8 @@ export const useEnterLayoutCustomizationMode = () => {
 
     store.set(activeCustomizationPageLayoutIdsState.atom, []);
 
+    const openViewId = getOpenRecordIndexViewId(store);
+
     store.set(viewListDraftState.atom, {
       ...EMPTY_VIEW_LIST_DRAFT,
       initialViewId: store.get(
@@ -92,6 +97,17 @@ export const useEnterLayoutCustomizationMode = () => {
           instanceId: MAIN_CONTEXT_STORE_INSTANCE_ID,
         }),
       ),
+      initialFiltersAndSorts: isDefined(openViewId)
+        ? getViewFiltersAndSortsFromRecordIndex({
+            store,
+            recordIndexId: store.get(
+              recordIndexIdFromContextStoreComponentSelector.selectorFamily({
+                instanceId: MAIN_CONTEXT_STORE_INSTANCE_ID,
+              }),
+            ),
+            viewId: openViewId,
+          })
+        : undefined,
     });
 
     if (isDefined(activeNavigationMenuTabId)) {

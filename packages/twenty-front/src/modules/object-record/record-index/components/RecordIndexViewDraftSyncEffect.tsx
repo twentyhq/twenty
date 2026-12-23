@@ -4,9 +4,10 @@ import { isDefined } from 'twenty-shared/utils';
 import { useContextStoreObjectMetadataItemOrThrow } from '@/context-store/hooks/useContextStoreObjectMetadataItemOrThrow';
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { useLoadRecordIndexStates } from '@/object-record/record-index/hooks/useLoadRecordIndexStates';
+import { useAtomState } from '@/ui/utilities/state/jotai/hooks/useAtomState';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useGetCurrentViewOnly } from '@/views/hooks/useGetCurrentViewOnly';
-import { areViewFiltersAndSortsDifferent } from '@/views/utils/areViewFiltersAndSortsDifferent';
+import { viewFiltersAndSortsToRestoreState } from '@/views/view-draft/states/viewFiltersAndSortsToRestoreState';
 import { viewDraftsState } from '@/views/view-draft/states/viewDraftsState';
 
 export const RecordIndexViewDraftSyncEffect = () => {
@@ -19,6 +20,9 @@ export const RecordIndexViewDraftSyncEffect = () => {
   const isLayoutCustomizationModeEnabled = useAtomStateValue(
     isLayoutCustomizationModeEnabledState,
   );
+
+  const [viewFiltersAndSortsToRestore, setViewFiltersAndSortsToRestore] =
+    useAtomState(viewFiltersAndSortsToRestoreState);
 
   const isEdited =
     isDefined(currentView) &&
@@ -44,24 +48,39 @@ export const RecordIndexViewDraftSyncEffect = () => {
       return;
     }
 
-    const loadStates = areViewFiltersAndSortsDifferent(
-      previousView,
-      currentView,
-    )
-      ? loadRecordIndexStates
-      : loadRecordIndexDisplayStates;
-
-    loadStates(currentView, objectMetadataItem, {
+    loadRecordIndexDisplayStates(currentView, objectMetadataItem, {
       shouldClearMissingAggregate: true,
     });
   }, [
     currentView,
     isEdited,
     loadRecordIndexDisplayStates,
-    loadRecordIndexStates,
     objectMetadataItem,
     previousView,
     wasEdited,
+  ]);
+
+  // Runs after RecordIndexSavedViewSyncEffect, which resets the bar once the draft is gone
+  useEffect(() => {
+    if (
+      !isDefined(currentView) ||
+      viewFiltersAndSortsToRestore?.viewId !== currentView.id
+    ) {
+      return;
+    }
+
+    setViewFiltersAndSortsToRestore(null);
+    loadRecordIndexStates(
+      { ...currentView, ...viewFiltersAndSortsToRestore.filtersAndSorts },
+      objectMetadataItem,
+      { shouldClearMissingAggregate: true },
+    );
+  }, [
+    currentView,
+    loadRecordIndexStates,
+    objectMetadataItem,
+    setViewFiltersAndSortsToRestore,
+    viewFiltersAndSortsToRestore,
   ]);
 
   return null;

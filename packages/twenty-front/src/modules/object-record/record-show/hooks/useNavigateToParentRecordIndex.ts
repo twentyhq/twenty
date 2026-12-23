@@ -51,13 +51,17 @@ export const useNavigateToParentRecordIndex = ({
     navigateApp(
       AppPath.RecordIndexPage,
       { objectNamePlural },
-      {
-        viewId: isNonEmptyString(urlViewId)
-          ? urlViewId
-          : parentView?.parentViewId,
-        [VIEW_ONLY_SEARCH_PARAMETER]:
-          searchParams.get(VIEW_ONLY_SEARCH_PARAMETER) ?? undefined,
-      },
+      isNonEmptyString(urlViewId)
+        ? {
+            viewId: urlViewId,
+            [VIEW_ONLY_SEARCH_PARAMETER]:
+              searchParams.get(VIEW_ONLY_SEARCH_PARAMETER) ?? undefined,
+          }
+        : {
+            viewId: parentView?.parentViewId,
+            [VIEW_ONLY_SEARCH_PARAMETER]:
+              parentView?.isParentViewOpenedAlone === true ? 'true' : undefined,
+          },
     );
     setLastShowPageRecordId(objectRecordId);
   };
