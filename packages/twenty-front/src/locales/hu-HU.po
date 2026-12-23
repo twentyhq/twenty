@@ -21231,6 +21231,11 @@ msgstr "érvényes e-maileket tartalmazó tömbnek kell lennie"
 msgid "Must be true to save. A write that makes it false is rejected."
 msgstr "A mentéshez igaznak kell lennie. Az ezt hamissá tévő írás elutasításra kerül."
 
+#. js-lingui-id: nuzrxD
+#: src/modules/object-record/spreadsheet-import/utils/getSpreadSheetFieldValidationDefinitions.ts
+msgid "must only use categories set up on this field"
+msgstr ""
+
 #. js-lingui-id: dyTFhW
 #: src/modules/settings/roles/role-permissions/object-overrides/utils/getRowLevelPermissionRuleLabel.ts
 msgid "my {dynamicValueLabel}"

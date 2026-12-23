@@ -21231,6 +21231,11 @@ msgstr "必须是有效电子邮件的数组"
 msgid "Must be true to save. A write that makes it false is rejected."
 msgstr "必须为 true 才能保存。使其为 false 的写入将被拒绝。"
 
+#. js-lingui-id: nuzrxD
+#: src/modules/object-record/spreadsheet-import/utils/getSpreadSheetFieldValidationDefinitions.ts
+msgid "must only use categories set up on this field"
+msgstr ""
+
 #. js-lingui-id: dyTFhW
 #: src/modules/settings/roles/role-permissions/object-overrides/utils/getRowLevelPermissionRuleLabel.ts
 msgid "my {dynamicValueLabel}"
