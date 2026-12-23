@@ -495,6 +495,7 @@ export {
   isPermissionFlagGrantedByRoleAccess,
   isTwentyPermissionFlagGrantedByRoleAccess,
 } from './utils/resolveRoleAccess';
+export { restrictGrants } from './utils/restrictGrants';
 export { toLegacyInboxChannelPermission } from './utils/toLegacyInboxChannelPermission';
 export { withDeprecatedConnectionProviderReferences } from './utils/withDeprecatedConnectionProviderReferences';
 export { withDeprecatedMcpServerReferences } from './utils/withDeprecatedMcpServerReferences';

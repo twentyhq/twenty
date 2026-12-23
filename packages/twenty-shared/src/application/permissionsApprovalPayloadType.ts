@@ -1,9 +1,9 @@
+import { type RecordsPermissions } from './recordsPermissionActionType';
 import { type ApplicationPermissionGrant } from './rolePermissionGrantsSchema';
-import { type AllRecordsPermissionsManifest } from './roleManifestType';
 
-export type ApprovedRecordsPermissions =
-  Required<AllRecordsPermissionsManifest>;
+export type ApprovedRecordsPermissions = RecordsPermissions;
 
+// the grants shape with every switch resolved: true marks what the approval grants
 export type ApprovedPermissions = {
   recordsPermissions: ApprovedRecordsPermissions & {
     objects: (ApprovedRecordsPermissions & {
@@ -15,7 +15,7 @@ export type ApprovedPermissions = {
   canAccessAllInboxChannels?: boolean;
   canAccessAllAgentChatChannels: boolean;
   canAccessAllApplications: boolean;
-  applicationPermissions: Required<ApplicationPermissionGrant>[];
+  applicationPermissions: ApplicationPermissionGrant[];
   permissionFlagUniversalIdentifiers: string[];
 };
 
