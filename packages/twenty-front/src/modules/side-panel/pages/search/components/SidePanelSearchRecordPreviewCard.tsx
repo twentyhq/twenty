@@ -3,6 +3,7 @@ import { allowRequestsToTwentyIconsState } from '@/client-config/states/allowReq
 import { useObjectMetadataItem } from '@/object-metadata/hooks/useObjectMetadataItem';
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { formatFieldMetadataItemAsColumnDefinition } from '@/object-metadata/utils/formatFieldMetadataItemAsColumnDefinition';
+import { RecordAvatar } from '@/object-record/components/RecordAvatar';
 import { FieldContext } from '@/object-record/record-field/ui/contexts/FieldContext';
 import { FieldDisplay } from '@/object-record/record-field/ui/components/FieldDisplay';
 import { RecordFieldComponentInstanceContext } from '@/object-record/record-field/ui/states/contexts/RecordFieldComponentInstanceContext';
@@ -21,7 +22,6 @@ import { useState } from 'react';
 import { SKELETON_HEIGHT_SIZES } from 'twenty-ui/primitives/feedback';
 import { useIcons } from 'twenty-ui/icon/provider';
 import { themeCssVariables } from 'twenty-ui/theme';
-import { getAbsoluteImageUrl } from '~/utils/image/getAbsoluteImageUrl';
 import { ObjectViewsLoadEffect } from '@/views/components/ObjectViewsLoadEffect';
 
 const SKELETON_HEIGHT = SKELETON_HEIGHT_SIZES.s;
@@ -209,12 +209,18 @@ export const SidePanelSearchRecordPreviewCard = ({
       <ObjectViewsLoadEffect objectMetadataId={objectMetadataItem.id} />
       <StyledHeader>
         <HeaderIdentifier
-          avatar={{
-            src: getAbsoluteImageUrl(recordIdentifier?.avatarUrl),
-            name: recordIdentifier?.name ?? label,
-            colorSeed: recordId,
-            shape: recordIdentifier?.avatarShape ?? 'circle',
-          }}
+          icon={
+            <RecordAvatar
+              recordChipData={{
+                recordId,
+                name: recordIdentifier?.name ?? label,
+                avatarShape: recordIdentifier?.avatarShape ?? 'circle',
+                avatarUrl: recordIdentifier?.avatarUrl ?? '',
+                avatarGlyph: recordIdentifier?.avatarGlyph,
+              }}
+              size="md"
+            />
+          }
           title={
             <StyledTitleText>{recordIdentifier?.name ?? label}</StyledTitleText>
           }
