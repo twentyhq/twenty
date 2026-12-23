@@ -8,11 +8,15 @@ import {
   normalizePageLayoutTabManifest,
   getDeclaredLegacyRoleRecordsPermissionsKeys,
   isAppEventTriggerManifestSettings,
+  inboxChannelPermissionSchema,
   normalizeLegacyCompliantRoleManifest,
   serializeApplicationVariableValue,
 } from 'twenty-shared/application';
 import { MAX_CUSTOM_INDEXES_PER_OBJECT } from 'twenty-shared/constants';
-import { FieldMetadataType } from 'twenty-shared/types';
+import {
+  type ExpressionFieldDescriptor,
+  FieldMetadataType,
+} from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { fromAgentManifestToUniversalFlatRoleTarget } from 'src/engine/core-modules/application/application-manifest/converters/from-agent-manifest-to-universal-flat-role-target.util';
@@ -23,6 +27,8 @@ import { getConnectionProviderManifestLogicFunctionReferences } from 'src/engine
 import { fromConnectionProviderManifestToUniversalFlatConnectionProvider } from 'src/engine/core-modules/application/application-manifest/converters/from-connection-provider-manifest-to-universal-flat-connection-provider.util';
 import { fromMcpServerManifestToUniversalFlatMcpServer } from 'src/engine/core-modules/application/application-manifest/converters/from-mcp-server-manifest-to-universal-flat-mcp-server.util';
 import { fromMessagingProviderManifestToUniversalFlatMessagingProviderOrThrow } from 'src/engine/core-modules/application/application-manifest/converters/from-messaging-provider-manifest-to-universal-flat-messaging-provider-or-throw.util';
+import { findConditionalAvailabilityObjectUniversalIdentifier } from 'src/engine/core-modules/application/application-manifest/utils/find-conditional-availability-object-universal-identifier.util';
+import { listConditionalAvailabilityFields } from 'src/engine/core-modules/application/application-manifest/utils/list-conditional-availability-fields.util';
 import { setFormulaFieldTreesThroughMutation } from 'src/engine/core-modules/application/application-manifest/utils/set-formula-field-trees-through-mutation.util';
 import { fromEventManifestToUniversalFlatEventMetadata } from 'src/engine/core-modules/application/application-manifest/converters/from-event-manifest-to-universal-flat-event-metadata.util';
 import { fromFieldManifestToUniversalFlatFieldMetadata } from 'src/engine/core-modules/application/application-manifest/converters/from-field-manifest-to-universal-flat-field-metadata.util';
@@ -149,6 +155,10 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
           allUniversalFlatEntityMaps.flatObjectMetadataMaps
             .byUniversalIdentifier[fieldManifest.objectUniversalIdentifier]
             ?.isSearchable,
+        existingObjectApplicationUniversalIdentifier:
+          existingAllFlatEntityMaps.flatObjectMetadataMaps
+            .byUniversalIdentifier[fieldManifest.objectUniversalIdentifier]
+            ?.applicationUniversalIdentifier,
       });
 
       this.addFieldMetadataAndOptions({
@@ -244,6 +254,11 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
         manifestFlatEntityMaps: allUniversalFlatEntityMaps,
         existingFlatEntityMaps: existingAllFlatEntityMaps,
       });
+
+    const allFlatEntityMapsList = [
+      allUniversalFlatEntityMaps,
+      existingAllFlatEntityMaps,
+    ];
 
     const applicationEventUniversalIdentifiers = new Set(
       (manifest.events ?? []).map(
@@ -410,6 +425,15 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
     };
 
     for (const role of manifest.roles) {
+      const channelAccess = inboxChannelPermissionSchema.safeParse(role);
+
+      if (!channelAccess.success) {
+        throw new ApplicationException(
+          `Role "${role.universalIdentifier}" has invalid inbox channel permissions. ${channelAccess.error.message}`,
+          ApplicationExceptionCode.INVALID_INPUT,
+        );
+      }
+
       // A predicate that has no rule yet is still exported in the legacy properties
       const conflictingLegacyKeys = getDeclaredLegacyRoleRecordsPermissionsKeys(
         { role },
@@ -653,11 +677,18 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
         });
       }
 
+      const viewConditionalAvailabilityFields =
+        listConditionalAvailabilityFields({
+          lookup: databaseEventTriggerManifestLookup,
+          objectUniversalIdentifier: viewManifest.objectUniversalIdentifier,
+        });
+
       for (const viewFieldManifest of viewManifest.fields ?? []) {
         addUniversalFlatEntityToUniversalFlatEntityMapsThroughMutationOrThrow({
           universalFlatEntity: fromViewFieldManifestToUniversalFlatViewField({
             viewFieldManifest,
             viewUniversalIdentifier: viewManifest.universalIdentifier,
+            conditionalAvailabilityFields: viewConditionalAvailabilityFields,
             applicationUniversalIdentifier,
             now,
           }),
@@ -740,6 +771,18 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
           viewFieldManifest: standaloneViewFieldManifest,
           viewUniversalIdentifier:
             standaloneViewFieldManifest.viewUniversalIdentifier,
+          conditionalAvailabilityFields: listConditionalAvailabilityFields({
+            lookup: databaseEventTriggerManifestLookup,
+            objectUniversalIdentifier:
+              findConditionalAvailabilityObjectUniversalIdentifier({
+                parent: {
+                  type: 'view',
+                  universalIdentifier:
+                    standaloneViewFieldManifest.viewUniversalIdentifier,
+                },
+                allFlatEntityMapsList,
+              }),
+          }),
           applicationUniversalIdentifier,
           now,
         }),
@@ -778,6 +821,11 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
           pageLayoutTabManifest,
           pageLayoutUniversalIdentifier: pageLayoutManifest.universalIdentifier,
           pageLayoutType: pageLayoutManifest.type,
+          conditionalAvailabilityFields: listConditionalAvailabilityFields({
+            lookup: databaseEventTriggerManifestLookup,
+            objectUniversalIdentifier:
+              pageLayoutManifest.objectUniversalIdentifier,
+          }),
           applicationUniversalIdentifier,
           now,
           allUniversalFlatEntityMaps,
@@ -803,6 +851,18 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
         pageLayoutUniversalIdentifier:
           pageLayoutTabManifest.pageLayoutUniversalIdentifier,
         pageLayoutType: referencedPageLayoutManifest?.type,
+        conditionalAvailabilityFields: listConditionalAvailabilityFields({
+          lookup: databaseEventTriggerManifestLookup,
+          objectUniversalIdentifier:
+            findConditionalAvailabilityObjectUniversalIdentifier({
+              parent: {
+                type: 'pageLayout',
+                universalIdentifier:
+                  pageLayoutTabManifest.pageLayoutUniversalIdentifier,
+              },
+              allFlatEntityMapsList,
+            }),
+        }),
         applicationUniversalIdentifier,
         now,
         allUniversalFlatEntityMaps,
@@ -824,6 +884,18 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
             pageLayoutWidgetManifest,
             pageLayoutTabUniversalIdentifier:
               pageLayoutWidgetManifest.pageLayoutTabUniversalIdentifier,
+            conditionalAvailabilityFields: listConditionalAvailabilityFields({
+              lookup: databaseEventTriggerManifestLookup,
+              objectUniversalIdentifier:
+                findConditionalAvailabilityObjectUniversalIdentifier({
+                  parent: {
+                    type: 'pageLayoutTab',
+                    universalIdentifier:
+                      pageLayoutWidgetManifest.pageLayoutTabUniversalIdentifier,
+                  },
+                  allFlatEntityMapsList,
+                }),
+            }),
             applicationUniversalIdentifier,
             now,
           }),
@@ -984,6 +1056,7 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
     pageLayoutTabManifest,
     pageLayoutUniversalIdentifier,
     pageLayoutType,
+    conditionalAvailabilityFields,
     applicationUniversalIdentifier,
     now,
     allUniversalFlatEntityMaps,
@@ -991,6 +1064,7 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
     pageLayoutTabManifest: PageLayoutTabManifest;
     pageLayoutUniversalIdentifier: string;
     pageLayoutType: PageLayoutManifest['type'] | undefined;
+    conditionalAvailabilityFields: ExpressionFieldDescriptor[] | undefined;
     applicationUniversalIdentifier: string;
     now: string;
     allUniversalFlatEntityMaps: AllFlatEntityMaps;
@@ -1014,6 +1088,7 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
         fromPageLayoutTabManifestToUniversalFlatPageLayoutTab({
           pageLayoutTabManifest: pageLayoutTab,
           pageLayoutUniversalIdentifier,
+          conditionalAvailabilityFields,
           applicationUniversalIdentifier,
           now,
         }),
@@ -1027,6 +1102,7 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
           fromPageLayoutWidgetManifestToUniversalFlatPageLayoutWidget({
             pageLayoutWidgetManifest,
             pageLayoutTabUniversalIdentifier: pageLayoutTab.universalIdentifier,
+            conditionalAvailabilityFields,
             applicationUniversalIdentifier,
             now,
           }),

@@ -46,6 +46,7 @@ import { UserEntity } from 'src/engine/core-modules/user/user.entity';
 import { UserExceptionCode } from 'src/engine/core-modules/user/user.exception';
 import { userValidator } from 'src/engine/core-modules/user/user.validate';
 import { WorkspaceService } from 'src/engine/core-modules/workspace/services/workspace.service';
+import { AuthProviderEnum } from 'src/engine/core-modules/workspace/types/workspace.type';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import {
   PermissionsException,
@@ -267,7 +268,38 @@ export class UserService {
     }, authContext);
   }
 
-  async deleteUser(userId: string) {
+  // A workspace identity provider vouches for that workspace only, not for the user's other workspaces
+  async canDeleteUserWithAuthProvider({
+    userId,
+    authProvider,
+  }: {
+    userId: string;
+    authProvider: AuthProviderEnum | undefined;
+  }): Promise<boolean> {
+    if (authProvider !== AuthProviderEnum.SSO) {
+      return true;
+    }
+
+    return (await this.userWorkspaceService.countUserWorkspaces(userId)) <= 1;
+  }
+
+  async deleteUser({
+    userId,
+    authProvider,
+  }: {
+    userId: string;
+    authProvider: AuthProviderEnum | undefined;
+  }) {
+    if (!(await this.canDeleteUserWithAuthProvider({ userId, authProvider }))) {
+      throw new AuthException(
+        'User deletion through SSO is available only for users with a single workspace',
+        AuthExceptionCode.FORBIDDEN_EXCEPTION,
+        {
+          userFriendlyMessage: msg`Your account belongs to other workspaces. Leave this workspace instead, or sign in with another method to delete your account.`,
+        },
+      );
+    }
+
     const user = await this.userRepository.findOne({
       where: {
         id: userId,
@@ -562,6 +594,15 @@ export class UserService {
     assertIsDefinedOrThrow(user, error);
 
     return user;
+  }
+
+  async clearPasswordAndMarkEmailAsVerified(userId: string): Promise<void> {
+    await this.userRepository.update(userId, {
+      passwordHash: () => 'NULL',
+      isEmailVerified: true,
+    });
+
+    await this.coreEntityCacheService.invalidate('user', userId);
   }
 
   async markEmailAsVerified(userId: string, queryRunner?: QueryRunner) {

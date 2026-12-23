@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { type ExaWebSearchInput } from '../types/exa-web-search-input.type';
+import { type ExaWebSearchHandlerInput } from '../types/exa-web-search-input.type';
 
 const { exaConstructorMock, searchAndContentsMock, chargeCreditsMock } =
   vi.hoisted(() => ({
@@ -31,7 +31,7 @@ type ExaWebSearchResult = {
 };
 
 const handler = exaWebSearch.config.handler as (
-  parameters: ExaWebSearchInput,
+  parameters: ExaWebSearchHandlerInput,
 ) => Promise<ExaWebSearchResult>;
 
 const API_KEY = 'exa-test-key';
@@ -110,6 +110,49 @@ describe('exa_web_search handler', () => {
       expect.objectContaining({ numResults: 3 }),
     );
   });
+
+  it('should search all categories with the workflow step default category and coerce a string numResults', async () => {
+    searchAndContentsMock.mockResolvedValue({ results: [] });
+    const [workflowInputSchema] =
+      exaWebSearch.config.workflowActionTriggerSettings?.inputSchema ?? [];
+    const defaultCategory =
+      workflowInputSchema?.properties?.category?.enum?.[0];
+
+    expect(defaultCategory).toBe('all');
+
+    await handler({
+      query: 'acme corp',
+      category: 'all',
+      numResults: '3',
+    });
+
+    expect(searchAndContentsMock).toHaveBeenCalledWith(
+      'acme corp',
+      expect.objectContaining({ numResults: 3, category: undefined }),
+    );
+  });
+
+  it('should treat an empty workflow category as unset', async () => {
+    searchAndContentsMock.mockResolvedValue({ results: [] });
+
+    await handler({ query: 'acme corp', category: '' });
+
+    expect(searchAndContentsMock).toHaveBeenCalledWith(
+      'acme corp',
+      expect.objectContaining({ category: undefined }),
+    );
+  });
+
+  it.each(['0', '31', '2.5', 'abc'])(
+    'should reject numResults %s without searching',
+    async (numResults) => {
+      const result = await handler({ query: 'acme corp', numResults });
+
+      expect(result.success).toBe(false);
+      expect(result.error).toBe('numResults must be an integer between 1 and 30.');
+      expect(searchAndContentsMock).not.toHaveBeenCalled();
+    },
+  );
 
   it('should include the category in the success message when one is provided', async () => {
     searchAndContentsMock.mockResolvedValue({

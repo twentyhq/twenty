@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.15.2
+
+- Read the "Hide suggestion" state from a logic function. The settings tab read the dismissal from the app's key-value store directly, and Twenty is restricting reads to logic functions too (twentyhq/twenty#33862). The tab now calls a `get-view-fields-suggestion-dismissal` route that returns the same entry.
+- Update to this version before upgrading Twenty to the release that includes twentyhq/twenty#33862. On that release, earlier versions can no longer read the dismissal, so the settings tab stops suggesting the last contact columns. This version also works on earlier Twenty releases.
+
+## 1.15.1
+
+- Save "Hide suggestion" from a logic function. The settings tab wrote the dismissal to the app's key-value store directly, and Twenty is restricting those writes to logic functions (twentyhq/twenty#33812). The button now enqueues a `dismiss-view-fields-suggestion` job that stores the same entry, so the health check reads it as before.
+
+## 1.15.0
+
+- Suggest Last contact item on the All People view. The "Add columns" prompt now asks for Last contact, Last contact item, Last outbound, Last inbound and Last contact by. It no longer suggests Last email and Last meeting, since Last contact item points to the most recent email, message or meeting. Both fields stay on People, and columns already shown are left as they are.
+- Let Ask AI start the backfill. A new `trigger-last-contact-backfill` logic function is exposed as an AI tool and enqueues the same job as the "Trigger backfill" button, so a request from the chat and a click on the button run a single backfill.
+
 ## 1.14.0
 
 All installs of the app share one API rate limit, 500 calls per minute across every workspace. This version stops two bursts that could use it up.

@@ -332,6 +332,11 @@ msgstr "En affär vinns"
 msgid "A DNS manager error occurred."
 msgstr "Ett fel i DNS-hanteraren inträffade."
 
+#. js-lingui-id: A6pqe9
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
+msgid "A field linking to many records can only be filtered by a field of those records"
+msgstr "Ett fält som länkar till många poster kan endast filtreras efter ett fält i dessa poster"
+
 #. js-lingui-id: othZF2
 #: src/engine/metadata-modules/field-metadata/field-metadata.exception.ts
 msgid "A field with this name already exists."
@@ -342,10 +347,20 @@ msgstr "Ett fält med detta namn finns redan."
 msgid "A filter binding cannot be moved to another filter or widget"
 msgstr "En filterbindning kan inte flyttas till ett annat filter eller en annan widget"
 
+#. js-lingui-id: /nWgg7
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
+msgid "A filter can only use a related record field on a many-to-one or one-to-many relation field"
+msgstr "Ett filter kan endast använda ett fält i en relaterad post i ett relationsfält av typen många-till-en eller en-till-många"
+
 #. js-lingui-id: FEJqdp
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 msgid "A filter cannot be moved to another page layout"
 msgstr "Ett filter kan inte flyttas till en annan sidlayout"
+
+#. js-lingui-id: aR+Nq1
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
+msgid "A filter cannot compare a one-to-many relation: filter on a field of the related records instead"
+msgstr "Ett filter kan inte jämföra en en-till-många-relation: filtrera i stället efter ett fält i de relaterade posterna"
 
 #. js-lingui-id: +xlrfF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
@@ -659,6 +674,11 @@ msgstr "En relaterad posts relation kan inte användas för att filtrera eller s
 msgid "A relation filter requires an active target object"
 msgstr "Ett relationsfilter kräver ett aktivt målobjekt"
 
+#. js-lingui-id: c3kEFp
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-cross-application-relation-on-delete.util.ts
+msgid "A relation on an object owned by another application cannot cascade on delete"
+msgstr "En relation på ett objekt som ägs av en annan applikation kan inte kaskadraderas"
+
 #. js-lingui-id: OrK1uF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope.util.ts
 msgid "A relation scope can only be set on a one-to-many relation field"
@@ -680,7 +700,7 @@ msgid "A required field is missing."
 msgstr "Ett obligatoriskt fält saknas."
 
 #. js-lingui-id: /ffPWJ
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "A required field is missing. Please provide all required values and try again."
 msgstr "Ett obligatoriskt fält saknas. Ange alla obligatoriska värden och försök igen."
 
@@ -788,12 +808,6 @@ msgstr "En återställningskod för tvåfaktorsautentisering har genererats åt 
 msgid "A user with this email already exists."
 msgstr "En användare med denna e-postadress finns redan."
 
-#. js-lingui-id: wSP1qx
-#: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
-#: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
-msgid "A valid agentChatChannelUniversalIdentifier is required for AGENT_CHAT_CHANNEL type"
-msgstr "Ett giltigt agentChatChannelUniversalIdentifier krävs för typen AGENT_CHAT_CHANNEL"
-
 #. js-lingui-id: rIulqG
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
@@ -805,6 +819,12 @@ msgstr "Ett giltigt agentUniversalIdentifier krävs för typen AGENT"
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
 msgid "A valid builtInSectionKey is required for a built-in SECTION"
 msgstr "En giltig builtInSectionKey krävs för en inbyggd SECTION"
+
+#. js-lingui-id: VIrttE
+#: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
+#: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
+msgid "A valid inbox channel is required for a channel navigation item"
+msgstr "En giltig inkorgskanal krävs för ett navigeringsobjekt för kanaler"
 
 #. js-lingui-id: Dwa/Bm
 #: src/engine/metadata-modules/flat-navigation-menu-item/validators/utils/validate-navigation-menu-item-type-required-properties.util.ts
@@ -968,6 +988,11 @@ msgstr "En relation för en arbetsytemedlem behöver fältet som ska läsas i de
 msgid "A workspace-wide blocklist entry cannot target a workspace member."
 msgstr "En post i blocklistan för hela arbetsytan kan inte avse en medlem i arbetsytan."
 
+#. js-lingui-id: 6ZrjuE
+#: src/engine/core-modules/auth/services/auth.service.ts
+msgid "Accept the invitation from the email link to join this workspace."
+msgstr "Godkänn inbjudan via länken i e-postmeddelandet för att gå med i den här arbetsytan."
+
 #. js-lingui-id: spjW+Z
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-participant-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -1037,6 +1062,11 @@ msgstr "Kontoinnehavare för företag"
 #: src/engine/core-modules/auth/controllers/sso-auth.controller.ts
 msgid "Accounts with admin panel or impersonation access cannot join a workspace through SSO. Accept the invitation with another sign-in method."
 msgstr "Konton med åtkomst till administratörspanelen eller möjlighet att utge sig för att vara någon annan kan inte gå med i en arbetsyta via SSO. Acceptera inbjudan med en annan inloggningsmetod."
+
+#. js-lingui-id: B4EqXY
+#: src/engine/core-modules/user-workspace/user-workspace.service.ts
+msgid "Accounts with admin panel or impersonation access cannot join another workspace on this server."
+msgstr "Konton med åtkomst till administratörspanelen eller möjlighet att personifiera sig som andra kan inte gå med i en annan arbetsyta på den här servern."
 
 #. js-lingui-id: j0DfGR
 #: src/engine/core-modules/auth/services/reset-password.service.ts
@@ -1108,18 +1138,6 @@ msgstr "Lägg till minst ett fält att uppdatera."
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-response-format.util.ts
 msgid "Add at least one output field to the JSON response format"
 msgstr "Lägg till minst ett utdatafält i JSON-svarsformatet"
-
-#. js-lingui-id: 4tXFgx
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.label"
-msgid "Add Block"
-msgstr "Lägg till block"
-
-#. js-lingui-id: eCsjN4
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.shortLabel"
-msgid "Add Block"
-msgstr "Lägg till block"
 
 #. js-lingui-id: h82HzE
 #: src/engine/metadata-modules/page-layout/tools/schemas/widget.schema.ts
@@ -2058,7 +2076,7 @@ msgid "Assigned tasks"
 msgstr "Tilldelade uppgifter"
 
 #. js-lingui-id: n0weTx
-#: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-inbox-thread-views.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/constants/inbox-thread-filtered-view-definitions.constant.ts
 msgctxt "view.name"
 msgid "Assigned to me"
 msgstr "Tilldelad till mig"
@@ -3194,7 +3212,7 @@ msgid "Canceled"
 msgstr "Avbruten"
 
 #. js-lingui-id: vxbVwc
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
+#: src/modules/workflow/workflow-trigger/utils/assert-version-status-is-activable-or-throw.util.ts
 msgid "Cannot activate non-draft or non-last-published version"
 msgstr "Kan inte aktivera icke-utkast eller icke-senaste publicerade versionen"
 
@@ -3621,6 +3639,11 @@ msgstr "Välj ett fält för nummer, valuta eller betyg."
 msgid "Choose a relation field pointing to the filter's object."
 msgstr "Välj ett relationsfält som pekar på filtrets objekt."
 
+#. js-lingui-id: Mr+OAA
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-relation-target-message.util.ts
+msgid "Choose a relation field to filter on a related record."
+msgstr "Välj ett relationsfält att filtrera på i en relaterad post."
+
 #. js-lingui-id: nVYJ32
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-source-field.util.ts
 msgid "Choose a select or multi-select field"
@@ -3655,7 +3678,7 @@ msgid "Choose an active field from the widget's object."
 msgstr "Välj ett aktivt fält från widgetens objekt."
 
 #. js-lingui-id: it28xQ
-#: src/engine/metadata-modules/flat-page-layout-filter-binding/validators/utils/validate-page-layout-filter-binding-target.util.ts
+#: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-relation-target-message.util.ts
 msgid "Choose an active field on the related record."
 msgstr "Välj ett aktivt fält på den relaterade posten."
 
@@ -3697,14 +3720,10 @@ msgid "Choose records or Me"
 msgstr "Välj poster eller Mig"
 
 #. js-lingui-id: 5S0frv
-#: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-app-event-trigger-account-issues.util.ts
+#: src/modules/workflow/workflow-tools/utils/__tests__/build-workflow-validation-report.util.spec.ts
 msgid "Choose the account whose events start the workflow"
 msgstr "Välj kontot vars händelser startar arbetsflödet"
-
-#. js-lingui-id: Jofmpw
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Choose the app event that starts the workflow"
-msgstr "Välj apphändelsen som startar arbetsflödet"
 
 #. js-lingui-id: 8+4T+u
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -3750,6 +3769,11 @@ msgstr "Välj det enkelvalsfält som filtrets alternativ kommer från"
 #: src/engine/metadata-modules/flat-page-layout-filter-binding/utils/get-page-layout-filter-binding-validation-message.util.ts
 msgid "Choose the whole field, not one of its parts."
 msgstr "Välj hela fältet, inte någon av dess delar."
+
+#. js-lingui-id: OA93vc
+#: src/engine/metadata-modules/ai/ai.exception.ts
+msgid "Choose who to assign this chat to."
+msgstr "Välj vem du vill tilldela den här chatten till."
 
 #. js-lingui-id: SSZBFZ
 #: src/engine/core-modules/workspace-invitation/services/workspace-invitation.service.ts
@@ -5519,6 +5543,7 @@ msgid "Done"
 msgstr "Klar"
 
 #. js-lingui-id: yXCB4Q
+#: src/engine/metadata-modules/inbox-channel/constants/inbox-channel-view-definitions.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-inbox-thread-views.util.ts
 msgctxt "view.name"
 msgid "Done"
@@ -5781,12 +5806,6 @@ msgstr "E-postadressen är oförändrad."
 #. js-lingui-id: E8dv/h
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
 msgctxt "commandMenuItem.label"
-msgid "Email Style"
-msgstr "E-poststil"
-
-#. js-lingui-id: Bug5E7
-#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
-msgctxt "commandMenuItem.shortLabel"
 msgid "Email Style"
 msgstr "E-poststil"
 
@@ -6917,6 +6936,21 @@ msgstr "Files-fältet stöds inte för unika fält"
 msgid "Filter binding not found"
 msgstr "Filterbindning hittades inte"
 
+#. js-lingui-id: t6luI0
+#: src/engine/metadata-modules/flat-view/utils/sort-complete-view-filter-groups-parent-first-or-throw.util.ts
+msgid "Filter group \"{missingParentFilterGroupId}\" is not in filterGroups"
+msgstr "Filtergruppen \"{missingParentFilterGroupId}\" finns inte i filterGroups"
+
+#. js-lingui-id: 5ALFbX
+#: src/engine/metadata-modules/flat-view/utils/build-view-filter-and-filter-group-flat-operations-or-throw.util.ts
+msgid "Filter group \"{reference}\" is not in filterGroups"
+msgstr "Filtergruppen \"{reference}\" finns inte i filterGroups"
+
+#. js-lingui-id: IQzagE
+#: src/engine/metadata-modules/flat-view/utils/sort-complete-view-filter-groups-parent-first-or-throw.util.ts
+msgid "Filter groups cannot contain each other"
+msgstr "Filtergrupper kan inte innehålla varandra"
+
 #. js-lingui-id: rhr0z0
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-page-layout-filter-validator.service.ts
@@ -6947,9 +6981,19 @@ msgstr "Filtret använder ett markeringsalternativ som inte finns"
 
 #. js-lingui-id: NCkLG1
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-value.util.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-invalid-view-filter-value-error.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-invalid-view-filter-value-error-from-issue.util.ts
 msgid "Filter value is not valid for this operand"
 msgstr "Filtervärdet är inte giltigt för denna operand"
+
+#. js-lingui-id: YFjJGZ
+#: src/engine/metadata-modules/flat-view/utils/sort-complete-view-filter-groups-parent-first-or-throw.util.ts
+msgid "filterGroups can have only one group without parentFilterGroupId; nest the others under it"
+msgstr "filterGroups kan endast ha en grupp utan parentFilterGroupId; nästla de andra under den"
+
+#. js-lingui-id: lbRvDA
+#: src/engine/metadata-modules/flat-view/utils/build-complete-view-children-flat-operations-or-throw.util.ts
+msgid "filterGroups must be sent with the filters they contain"
+msgstr "filterGroups måste skickas med filtren de innehåller"
 
 #. js-lingui-id: 8oFGnQ
 #: src/engine/api/common/utils/assert-no-to-many-joins-or-throw.util.ts
@@ -7017,23 +7061,35 @@ msgstr "Instruktioner för uppföljning"
 msgid "Forbidden updated properties for relation field metadata"
 msgstr "Förbjudna uppdaterade egenskaper för relationsfältmetadata"
 
-#. js-lingui-id: kuN9I4
-#: src/modules/workflow/workflow-trigger/utils/assert-form-step-is-valid.util.ts
-msgid "Form action fields must have a defined label and type"
-msgstr "Formulärfält måste ha definierad etikett och typ"
+#. js-lingui-id: oCIRvu
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
+msgid "Form step \"{stepLabel}\" fields must have a defined label, but \"{name}\" has none"
+msgstr "Fälten i formulärsteget \"{stepLabel}\" måste ha en definierad etikett, men \"{name}\" saknar en"
 
-#. js-lingui-id: QK3OvQ
-#: src/modules/workflow/workflow-trigger/utils/assert-form-step-is-valid.util.ts
-msgid "Form action fields must have unique names"
-msgstr "Formulärfält måste ha unika namn"
+#. js-lingui-id: gAEJmc
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
+msgid "Form step \"{stepLabel}\" fields must have unique names, but several are named \"{name}\""
+msgstr "Fälten i formulärsteget \"{stepLabel}\" måste ha unika namn, men flera heter \"{name}\""
 
-#. js-lingui-id: KYP1t5
-#: src/modules/workflow/workflow-trigger/utils/assert-form-step-is-valid.util.ts
-msgid "Form action must have at least one field"
-msgstr "Formuläråtgärd måste ha minst ett fält"
+#. js-lingui-id: zjibvB
+#: src/modules/workflow/workflow-builder/workflow-validation/exceptions/__tests__/workflow-version-validation.exception.spec.ts
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
+msgid "Form step \"{stepLabel}\" must have at least one field"
+msgstr "Formulärsteget \"{stepLabel}\" måste ha minst ett fält"
+
+#. js-lingui-id: h7AbYc
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
+msgid "Form step \"{stepLabel}\" record fields must have an object, but \"{name}\" has none"
+msgstr "Poststeg \"{stepLabel}\"s postfält måste ha ett objekt, men \"{name}\" har inget"
+
+#. js-lingui-id: 5DQlJv
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
+msgid "Form step \"{stepLabel}\" record fields must use an existing object, but \"{name}\" uses \"{objectName}\""
+msgstr "Poststeg \"{stepLabel}\"s postfält måste använda ett befintligt objekt, men \"{name}\" använder \"{objectName}\""
 
 #. js-lingui-id: CjVkbV
 #: src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-web-push-notification.util.ts
+#: src/engine/metadata-modules/ai/ai-history/services/inbox-thread-record-identifier.service.ts
 msgid "Former member"
 msgstr "Tidigare medlem"
 
@@ -7331,6 +7387,11 @@ msgctxt "fieldMetadata.label"
 msgid "Group hash"
 msgstr "Grupphash"
 
+#. js-lingui-id: Fy9zo0
+#: src/engine/metadata-modules/flat-view/utils/build-view-group-flat-operations-or-throw.util.ts
+msgid "groups needs a view grouped by a field (mainGroupByFieldName)"
+msgstr "groups kräver en vy grupperad efter ett fält (mainGroupByFieldName)"
+
 #. js-lingui-id: cGqZJs
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Hand over won deals"
@@ -7607,6 +7668,11 @@ msgstr "Inkommande"
 msgid "Inbox is not enabled for this workspace."
 msgstr "Inkorgen är inte aktiverad för den här arbetsytan."
 
+#. js-lingui-id: WBGrrQ
+#: src/engine/metadata-modules/navigation-menu-item/utils/resolve-navigation-menu-item-inbox-channel-id-or-throw.util.ts
+msgid "inboxChannelId and agentChatChannelId must match."
+msgstr "inboxChannelId och agentChatChannelId måste matcha."
+
 #. js-lingui-id: iffSt5
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-channel-message-association-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
@@ -7700,6 +7766,18 @@ msgstr "Tokens för indata"
 msgctxt "fieldMetadata.label"
 msgid "Input Tokens"
 msgstr "Tokens för indata"
+
+#. js-lingui-id: Vn8I/6
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.label"
+msgid "Insert"
+msgstr "Infoga"
+
+#. js-lingui-id: R0ahHa
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.shortLabel"
+msgid "Insert"
+msgstr "Infoga"
 
 #. js-lingui-id: 5u6qKW
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
@@ -7813,6 +7891,11 @@ msgstr "Ogiltigt avataransikte"
 msgid "Invalid avatar shape"
 msgstr "Ogiltig avatarform"
 
+#. js-lingui-id: vENBws
+#: src/engine/core-modules/billing/billing.exception.ts
+msgid "Invalid billing product metadata."
+msgstr "Ogiltiga metadata för faktureringsprodukt."
+
 #. js-lingui-id: mIrUSZ
 #: src/engine/core-modules/imap-smtp-caldav-connection/services/imap-smtp-caldav-connection.service.ts
 msgid "Invalid CALDAV credentials. Please check your username and password."
@@ -7837,6 +7920,11 @@ msgstr "Ogiltig captcha, försök med en annan enhet"
 #: src/engine/core-modules/captcha/captcha.exception.ts
 msgid "Invalid captcha. Please try again."
 msgstr "Ogiltig captcha. Försök igen."
+
+#. js-lingui-id: 3w8D0Z
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-categories-flat-field-metadata.util.ts
+msgid "Invalid categories in field settings"
+msgstr "Ogiltiga kategorier i fältinställningar"
 
 #. js-lingui-id: 5CSWB5
 #: src/engine/metadata-modules/ai/ai.exception.ts
@@ -7944,11 +8032,6 @@ msgstr "Ogiltigt kreditbelopp."
 #: src/engine/metadata-modules/object-metadata/object-metadata.exception.ts
 msgid "Invalid data format."
 msgstr "Ogiltigt dataformat."
-
-#. js-lingui-id: 4EtFrA
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid day value. Should be integer greater than 1"
-msgstr "Ogiltigt dagvärde. Borde vara heltal större än 1"
 
 #. js-lingui-id: i++4Wk
 #: src/engine/api/rest/input-request-parsers/rest-input-request-parser.exception.ts
@@ -8155,17 +8238,6 @@ msgstr "Ogiltig källkod för frontkomponent."
 msgid "Invalid group by parameter."
 msgstr "Ogiltig parameter för gruppering."
 
-#. js-lingui-id: MBpeQ6
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid hour value. Should be integer between 0 and 23"
-msgstr "Ogiltigt timvärde. Borde vara heltal mellan 0 och 23"
-
-#. js-lingui-id: 9xsjn9
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid hour value. Should be integer greater than 1"
-msgstr "Ogiltigt timvärde. Borde vara heltal större än 1"
-
 #. js-lingui-id: 6WLJFQ
 #: src/engine/core-modules/sso/sso.exception.ts
 msgid "Invalid identity provider type."
@@ -8179,7 +8251,7 @@ msgstr "Ogiltig indata för registrering av applikation."
 #. js-lingui-id: t7SpQO
 #: src/engine/core-modules/application/application.exception.ts
 #: src/engine/core-modules/auth/auth.exception.ts
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "Invalid input provided."
 msgstr "Ogiltig inmatning angavs."
 
@@ -8248,20 +8320,9 @@ msgstr "Ogiltig inmatning för meddelandemapp."
 msgid "Invalid messaging provider input."
 msgstr "Ogiltig inmatning för meddelandeleverantör."
 
-#. js-lingui-id: iBBCnf
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid minute value. Should be integer between 0 and 59"
-msgstr "Ogiltigt minutvärde. Borde vara heltal mellan 0 och 59"
-
-#. js-lingui-id: hYcFSd
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid minute value. Should be integer greater than 1"
-msgstr "Ogiltigt minutvärde. Borde vara heltal större än 1"
-
 #. js-lingui-id: dxo2BJ
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-relation-flat-field-metadata.util.ts
+#: src/engine/metadata-modules/metadata-side-effect/handlers/field-metadata/services/field-morph-relation-head-on-create-side-effect-handler.service.ts
 msgid "Invalid morph relation field"
 msgstr "Ogiltigt morfrelationfält"
 
@@ -8289,6 +8350,11 @@ msgstr "Ogiltigt newFieldDefaultVisibility för fältwidgeten \"{widgetTitle}\".
 #: src/engine/metadata-modules/object-metadata/object-metadata.exception.ts
 msgid "Invalid object input."
 msgstr "Ogiltig objektinmatning."
+
+#. js-lingui-id: /uGJp3
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-on-delete.util.ts
+msgid "Invalid on delete action"
+msgstr "Ogiltig åtgärd vid borttagning"
 
 #. js-lingui-id: iZZwJc
 #: src/engine/core-modules/record-export/services/record-export.workspace-service.ts
@@ -8453,11 +8519,6 @@ msgstr "Ogiltiga data för regel för behörighet på radnivå."
 msgid "Invalid seed project configuration."
 msgstr ""
 
-#. js-lingui-id: ApP70c
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid setting type provided in cron trigger"
-msgstr "Ogiltig inställningstyp angiven i cron-utlösare"
-
 #. js-lingui-id: TwpiII
 #: src/engine/metadata-modules/settings-menu-item/settings-menu-item.exception.ts
 msgid "Invalid settings menu item input."
@@ -8503,11 +8564,6 @@ msgstr "Ogiltig mål-URL. Vänligen ange en giltig HTTP- eller HTTPS-URL."
 #: src/engine/metadata-modules/timeline-activity-type/timeline-activity-type.exception.ts
 msgid "Invalid timeline activity type input."
 msgstr "Ogiltiga indata för tidslinjeaktivitetstyp."
-
-#. js-lingui-id: sHcAMD
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid trigger type for enabling workflow trigger"
-msgstr "Ogiltig utlösartyp för att aktivera arbetsflödesutlösare"
 
 #. js-lingui-id: spfaiG
 #: src/engine/core-modules/two-factor-authentication/two-factor-authentication.exception.ts
@@ -8801,6 +8857,12 @@ msgctxt "fieldMetadata.label"
 msgid "Is draft"
 msgstr "Är utkast"
 
+#. js-lingui-id: WfrNrG
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.label"
+msgid "Is edited"
+msgstr "Har redigerats"
+
 #. js-lingui-id: 9mlimr
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -8831,7 +8893,7 @@ msgid "IS_CONFIG_VARIABLES_IN_DB_ENABLED is false on your server. Please add ENT
 msgstr "IS_CONFIG_VARIABLES_IN_DB_ENABLED är false på din server. Lägg till ENTERPRISE_KEY i din .env-fil manuellt."
 
 #. js-lingui-id: DE2In0
-#: src/engine/permissions/metadata-share/metadata-share.exception.ts
+#: src/engine/permissions/internal/metadata-share/metadata-share.exception.ts
 msgid "It can only be shared with another member or a role of this workspace."
 msgstr "Det kan endast delas med en annan medlem eller en roll i denna arbetsyta."
 
@@ -9415,6 +9477,12 @@ msgstr "Logikfunktion med samma universella identifierare finns redan"
 msgid "Look at the data I imported and suggest the objects, fields and views I need to run my business. Ask me what I want to track before creating anything."
 msgstr "Granska data jag importerade och föreslå de objekt, fält och vyer jag behöver för att driva min verksamhet. Fråga mig vad jag vill spåra innan du skapar något."
 
+#. js-lingui-id: zCtQ8s
+#: src/engine/metadata-modules/timeline-activity-type/constants/standard-timeline-activity-type-definitions.constant.ts
+msgctxt "timelineActivityType.label"
+msgid "made or received a call"
+msgstr "ringde eller tog emot ett samtal"
+
 #. js-lingui-id: AgKpIa
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Mailbox connected"
@@ -9642,6 +9710,7 @@ msgid "Members of a role who receive the same evaluated grant"
 msgstr "Medlemmar i en roll som får samma utvärderade tilldelning"
 
 #. js-lingui-id: 3dY3eR
+#: src/engine/metadata-modules/inbox-channel/constants/inbox-channel-view-definitions.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-inbox-thread-views.util.ts
 msgctxt "view.name"
 msgid "Mentions"
@@ -10179,11 +10248,6 @@ msgstr "Migreringskörning misslyckades."
 msgid "Min"
 msgstr "Min"
 
-#. js-lingui-id: G6wJK8
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Minute value cannot exceed 60. For intervals greater than 60 minutes, use the \"Hours\" trigger type or a custom cron expression"
-msgstr "Minutvärdet får inte överstiga 60. För intervall som är längre än 60 minuter, använd triggertypen \"Timmar\" eller ett anpassat cron-uttryck"
-
 #. js-lingui-id: lCnasH
 #: src/engine/workspace-cache/exceptions/workspace-cache.exception.ts
 msgid "Missing decorator configuration."
@@ -10418,7 +10482,7 @@ msgid "Needs Action"
 msgstr "Åtgärd krävs"
 
 #. js-lingui-id: xYrVeE
-#: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-inbox-thread-views.util.ts
+#: src/engine/workspace-manager/twenty-standard-application/constants/inbox-thread-filtered-view-definitions.constant.ts
 msgctxt "view.name"
 msgid "Needs input"
 msgstr "Behöver inmatning"
@@ -10441,6 +10505,7 @@ msgstr "Nya reservkoder skapades för ditt konto"
 
 #. js-lingui-id: hIQkLb
 #: src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-web-push-notification.util.ts
+#: src/engine/metadata-modules/ai/ai-history/services/inbox-thread-record-identifier.service.ts
 msgid "New chat"
 msgstr "Ny chatt"
 
@@ -10498,10 +10563,10 @@ msgstr "Ingen klassificeringsmodell är konfigurerad."
 msgid "No connected account found for id \"{connectedAccountId}\""
 msgstr "Inget anslutet konto hittades för id \"{connectedAccountId}\""
 
-#. js-lingui-id: hQQZse
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "No event name provided in database event trigger"
-msgstr "Inget händelsenamn angivet i databasens händelseutlösare"
+#. js-lingui-id: clzF4d
+#: src/modules/calendar/calendar-event-creation-manager/services/calendar-event-composer.service.ts
+msgid "No Google, Microsoft or CalDAV account with calendar sync is available to you in this workspace"
+msgstr "Inget Google-, Microsoft- eller CalDAV-konto med kalendersynkronisering är tillgängligt för dig i denna arbetsyta"
 
 #. js-lingui-id: oRDTVp
 #: src/modules/calendar/calendar-event-creation-manager/services/calendar-event-composer.service.ts
@@ -10512,11 +10577,6 @@ msgstr "Inget Google-, Microsoft- eller CalDAV-konto med kalendersynkronisering 
 #: src/engine/core-modules/search/exceptions/search.exception.ts
 msgid "No identifier to search by was found."
 msgstr "Ingen identifierare att söka på hittades."
-
-#. js-lingui-id: 9bu19u
-#: src/modules/workflow/workflow-trigger/utils/assert-form-step-is-valid.util.ts
-msgid "No input provided in form step"
-msgstr "Ingen inmatning tillhandahålls i formulärsteget"
 
 #. js-lingui-id: jNd9S2
 #: src/engine/core-modules/tool/tools/email-tool/exceptions/email-tool.exception.ts
@@ -10541,7 +10601,7 @@ msgid "No outbound domain configured for {handleDomain}. Verify it under Outboun
 msgstr "Ingen utgående domän har konfigurerats för {handleDomain}. Verifiera den under Utgående domäner för att skicka från {0}."
 
 #. js-lingui-id: MWAUHo
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-cron-trigger-schedule-issues.util.ts
 msgid "No pattern provided in CUSTOM cron trigger"
 msgstr "Inget mönster angivet i ANPASSAD cron-utlösare"
 
@@ -10584,26 +10644,6 @@ msgstr "Ingen roll hittades för denna användare i arbetsytan."
 #: src/engine/twenty-orm/exceptions/twenty-orm.exception.ts
 msgid "No role found for user."
 msgstr "Ingen roll hittades för användaren."
-
-#. js-lingui-id: pOu4u/
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "No schedule provided in cron trigger"
-msgstr "Ingen schema angiven i cron-utlösare"
-
-#. js-lingui-id: cLUBlS
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "No setting type provided in cron trigger"
-msgstr "Ingen inställningstyp angiven i cron-utlösare"
-
-#. js-lingui-id: QwbSxD
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "No steps provided in workflow version"
-msgstr "Inga steg angivna i arbetsflödesversionen"
-
-#. js-lingui-id: 6dP8sB
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "No trigger type provided"
-msgstr "Ingen utlösartyp angiven"
 
 #. js-lingui-id: /BipSk
 #: src/engine/permissions/utils/permission-graphql-api-exception-handler.util.ts
@@ -10648,7 +10688,7 @@ msgid "Not found"
 msgstr "Hittades inte"
 
 #. js-lingui-id: 5x1WfW
-#: src/engine/permissions/metadata-share/metadata-share.exception.ts
+#: src/engine/permissions/internal/metadata-share/metadata-share.exception.ts
 msgid "Not found."
 msgstr "Hittades inte."
 
@@ -11056,11 +11096,6 @@ msgstr "Objekt med samma universella identifierare finns redan"
 msgid "ObjectMetadataId is required to create a view."
 msgstr "ObjectMetadataId krävs för att skapa en vy."
 
-#. js-lingui-id: UOTni0
-#: src/engine/metadata-modules/view/tools/services/complete-view-upsert.service.ts
-msgid "ObjectMetadataId is required when creating a view"
-msgstr "ObjectMetadataId krävs när en vy skapas"
-
 #. js-lingui-id: rmu9zf
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Objects, fields and views adapt to the way your team works."
@@ -11126,6 +11161,11 @@ msgstr "Endast ett fält som länkar till en post kan sorteras efter ett fält i
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/resolve-flat-view-field-relation-scope-field-reference.util.ts
 msgid "Only a field linking to one record can use a field of that record"
 msgstr "Endast ett fält som länkar till en post kan använda ett fält från den posten"
+
+#. js-lingui-id: S/A6ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
+msgid "Only a relation field can be filtered by a field of the related records"
+msgstr "Endast ett relationsfält kan filtreras efter ett fält i de relaterade posterna"
 
 #. js-lingui-id: vyABRy
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-target-object.util.ts
@@ -11233,7 +11273,7 @@ msgid "Only one full-height widget is allowed per tab"
 msgstr "Endast en widget med full höjd tillåts per flik"
 
 #. js-lingui-id: 6Uqlvg
-#: src/engine/permissions/metadata-share/metadata-share.exception.ts
+#: src/engine/permissions/internal/metadata-share/metadata-share.exception.ts
 msgid "Only private items can be shared."
 msgstr "Endast privata objekt kan delas."
 
@@ -11279,6 +11319,7 @@ msgid "Only the workspace member who created this workflow can delete it"
 msgstr "Endast arbetsytemedlemmen som skapade detta arbetsflöde kan ta bort det"
 
 #. js-lingui-id: /Ybnwz
+#: src/engine/metadata-modules/inbox-channel/constants/inbox-channel-view-definitions.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-inbox-thread-views.util.ts
 msgctxt "view.name"
 msgid "Open"
@@ -12768,6 +12809,11 @@ msgctxt "fieldMetadata.description"
 msgid "Recording summary"
 msgstr "Sammanfattning av inspelning"
 
+#. js-lingui-id: u6R571
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
+msgid "Records cannot be filtered by a deactivated field"
+msgstr "Poster kan inte filtreras efter ett inaktiverat fält"
+
 #. js-lingui-id: vyBbUK
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-sort-relation-target.util.ts
 msgid "Records cannot be sorted by a deactivated field"
@@ -13066,6 +13112,11 @@ msgstr "Gränsen för relationsomfånget måste vara ett heltal mellan 1 och {QU
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope-sort.util.ts
 msgid "Relation scope sort has an invalid direction"
 msgstr "Sorteringen för relationsomfånget har en ogiltig riktning"
+
+#. js-lingui-id: PwYm9H
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-settings-update.util.ts
+msgid "Relation settings must include the relation type"
+msgstr "Relationsinställningarna måste innehålla relationstypen"
 
 #. js-lingui-id: naAbIC
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-relation-flat-field-metadata.util.ts
@@ -14366,6 +14417,7 @@ msgid "Snooze time must be in the future."
 msgstr "Snoozetiden måste ligga i framtiden."
 
 #. js-lingui-id: dVYfIF
+#: src/engine/metadata-modules/inbox-channel/constants/inbox-channel-view-definitions.constant.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/view/compute-standard-inbox-thread-views.util.ts
 msgctxt "view.name"
 msgid "Snoozed"
@@ -14761,6 +14813,12 @@ msgstr "Stoppad"
 msgctxt "fieldMetadata.label"
 msgid "Stopping"
 msgstr "Stoppas"
+
+#. js-lingui-id: inUB1y
+#: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
+msgctxt "commandMenuItem.shortLabel"
+msgid "Style"
+msgstr "Stil"
 
 #. js-lingui-id: An2IAh
 #: src/engine/core-modules/workspace/workspace.exception.ts
@@ -15503,6 +15561,11 @@ msgstr "Utvecklingsinstansplatsen för denna Organization-nyckel används redan 
 msgid "The domain does not match your email domain."
 msgstr "Domänen matchar inte din e-postdomän."
 
+#. js-lingui-id: NpS448
+#: src/engine/core-modules/application/application-package/utils/assert-tarball-integrity-or-throw.util.ts
+msgid "The downloaded application package does not match its published checksum, so it was not installed."
+msgstr "Det nedladdade programpaketet stämmer inte överens med sin publicerade kontrollsumma och installerades därför inte."
+
 #. js-lingui-id: usKG5/
 #: src/engine/core-modules/tool/tools/email-tool/exceptions/email-tool.exception.ts
 msgid "The email content is invalid."
@@ -15587,9 +15650,15 @@ msgstr "Fältet \"{field}\" kan inte uppdateras. Vänligen kontakta din arbetsyt
 msgid "The field configured for this widget could not be found."
 msgstr "Fältet som är konfigurerat för denna widget kunde inte hittas."
 
+#. js-lingui-id: YUJSyF
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
+msgid "The field must belong to the object of the view"
+msgstr "Fältet måste tillhöra vyns objekt"
+
 #. js-lingui-id: 0J6BFZ
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/resolve-flat-view-field-relation-scope-field-reference.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-sort-relation-target.util.ts
 msgid "The field must belong to the related object"
 msgstr "Fältet måste tillhöra det relaterade objektet"
@@ -15629,6 +15698,11 @@ msgstr "Filen är tom eller överskrider den maximalt tillåtna storleken."
 #: src/engine/core-modules/file/files-field/services/files-field.service.ts
 msgid "The file upload has not been completed. Please retry the upload."
 msgstr "Filuppladdningen har inte slutförts. Försök att ladda upp igen."
+
+#. js-lingui-id: s+0yXb
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
+msgid "The filtered field must belong to the view object"
+msgstr "Det filtrerade fältet måste tillhöra vyobjektet"
 
 #. js-lingui-id: 2T6q1O
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
@@ -15917,12 +15991,14 @@ msgstr "Fältet för relaterade poster stöder inte denna aggregeringsåtgärd"
 
 #. js-lingui-id: X5MbyB
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-sort-relation-target.util.ts
 msgid "The related record field must be active"
 msgstr "Fältet för den relaterade posten måste vara aktivt"
 
 #. js-lingui-id: pm7NPy
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-target.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-field-path.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-sort-relation-target.util.ts
 msgid "The related record field must belong to the relation target object"
 msgstr "Fältet för den relaterade posten måste tillhöra relationens målobjekt"
@@ -16074,6 +16150,11 @@ msgstr "Åsidosättningen av tidslinjeaktivitetstypen är inte kompatibel med de
 msgid "The trigger fields used by this timeline activity type are not available"
 msgstr "Utlösarfälten som används av denna tidslinjeaktivitetstyp är inte tillgängliga."
 
+#. js-lingui-id: kgwfBL
+#: src/engine/metadata-modules/flat-role/utils/get-inbox-channel-access-from-role-input-or-throw.util.ts
+msgid "The two settings for access to all inbox channels must agree."
+msgstr "De två inställningarna för åtkomst till alla inkorgskanaler måste överensstämma."
+
 #. js-lingui-id: J1prza
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.description"
@@ -16185,12 +16266,12 @@ msgid "The workspace member who last updated the record"
 msgstr "Medlemmen i arbetsytan som senast uppdaterade posten"
 
 #. js-lingui-id: lRojhv
-#: src/engine/permissions/record-share/services/record-share-principal.service.ts
+#: src/engine/permissions/internal/record-share/services/record-share-principal.service.ts
 msgid "Their role cannot access these records, and this object is only shared with roles that can."
 msgstr "Deras roll kan inte komma åt dessa poster, och detta objekt delas endast med roller som kan det."
 
 #. js-lingui-id: qX/4Ez
-#: src/engine/permissions/record-share/services/record-share-principal.service.ts
+#: src/engine/permissions/internal/record-share/services/record-share-principal.service.ts
 msgid "Their role cannot see this record, and this object is only shared with people who can."
 msgstr "Deras roll kan inte se denna post, och detta objekt delas endast med personer som kan det."
 
@@ -16361,10 +16442,20 @@ msgstr "Den här applikationen uppgraderas. Vänta tills det är klart innan du 
 msgid "This application is being upgraded. Please wait for it to finish before uninstalling it."
 msgstr "Den här applikationen uppgraderas. Vänta tills det är klart innan du avinstallerar den."
 
+#. js-lingui-id: +4NsfJ
+#: src/engine/core-modules/auth/services/auth.service.ts
+msgid "This application is not installed in this workspace. Ask an admin to install it first."
+msgstr "Den här applikationen är inte installerad i den här arbetsytan. Be en administratör att installera den först."
+
 #. js-lingui-id: J6svMA
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-application-variable-scope.util.ts
 msgid "This application variable scope is not supported."
 msgstr "Denna omfattning för applikationsvariabel stöds inte."
+
+#. js-lingui-id: HhxejA
+#: src/engine/core-modules/application/application-registration-version/utils/resolve-expected-tarball-integrity-or-throw.util.ts
+msgid "This application version was changed on its registry after it was first seen, so it was not installed."
+msgstr "Den här programversionen ändrades i sitt register efter att den först upptäcktes och installerades därför inte."
 
 #. js-lingui-id: akCeIt
 #: src/engine/core-modules/billing/billing.exception.ts
@@ -16432,11 +16523,6 @@ msgstr "Den här kampanjens lista ligger i papperskorgen. Återställ den eller 
 msgid "This change would bill more members than the hard seat cap allows."
 msgstr "Den här ändringen skulle fakturera fler medlemmar än den hårda platsgränsen tillåter."
 
-#. js-lingui-id: ++V0t/
-#: src/engine/core-modules/workflow/services/core-workflow-version-write.service.ts
-msgid "This change would corrupt the workflow, it was not saved"
-msgstr "Den här ändringen skulle skada arbetsflödet och sparades inte"
-
 #. js-lingui-id: ThXjDv
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
@@ -16462,6 +16548,11 @@ msgstr "Denna chatt har ingen ägare och måste därför stanna i en kanal."
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "This chat is not in a channel."
 msgstr "Denna chatt finns inte i en kanal."
+
+#. js-lingui-id: BG+jMe
+#: src/engine/core-modules/application/application-registration/application-registration.exception.ts
+msgid "This claim must finish in a browser signed in as the user who started it. Please start it again."
+msgstr "Det här anspråket måste slutföras i en webbläsare där användaren som startade det är inloggad. Starta det igen."
 
 #. js-lingui-id: TjTe43
 #: src/engine/metadata-modules/logic-function/services/logic-function-from-source.service.ts
@@ -16567,6 +16658,11 @@ msgstr "Det här utkastet uppdateras. Försök igen."
 #: src/engine/metadata-modules/ai/ai-front-component/utils/get-accessible-front-component-draft-or-throw.util.ts
 msgid "This draft was superseded, saved or belongs to another chat. Start a new draft."
 msgstr "Det här utkastet ersattes, sparades eller tillhör en annan chatt. Starta ett nytt utkast."
+
+#. js-lingui-id: saW355
+#: src/engine/core-modules/email/resolvers/email-document.resolver.ts
+msgid "This email can't be previewed."
+msgstr "Det går inte att förhandsgranska det här e-postmeddelandet."
 
 #. js-lingui-id: NcQ6eO
 #: src/engine/core-modules/user/user.exception.ts
@@ -16780,6 +16876,11 @@ msgstr "Den här MCP-servern är inte tillgänglig för det här arbetsflödet."
 msgid "This member can't reply in this chat, so it can't be assigned to them."
 msgstr "Denna medlem kan inte svara i denna chatt, så den kan inte tilldelas till medlemmen."
 
+#. js-lingui-id: rC5w+o
+#: src/engine/core-modules/user-workspace/services/user-workspace-successor.service.ts
+msgid "This member cannot be removed: no admin is left to take over their connected accounts, private views and workflows."
+msgstr "Den här medlemmen kan inte tas bort: ingen administratör finns kvar för att ta över deras anslutna konton, privata vyer och arbetsflöden."
+
 #. js-lingui-id: fbSots
 #: src/engine/core-modules/two-factor-authentication/services/two-factor-authentication-recovery.service.ts
 msgid "This member hasn't set up two-factor authentication, so there is nothing to recover."
@@ -16881,7 +16982,7 @@ msgid "This operation is not supported."
 msgstr "Denna åtgärd stöds inte."
 
 #. js-lingui-id: fxy039
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "This operation references a record that does not exist or cannot be modified due to existing relationships."
 msgstr "Denna åtgärd refererar till en post som inte finns eller inte kan ändras på grund av befintliga relationer."
 
@@ -16937,12 +17038,12 @@ msgid "This public domain is already registered."
 msgstr "Denna offentliga domän är redan registrerad."
 
 #. js-lingui-id: TjUnO1
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "This record already exists. Please check your data and try again."
 msgstr "Den här posten finns redan. Vänligen kontrollera dina uppgifter och försök igen."
 
 #. js-lingui-id: BQ4MUY
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "This record cannot be deleted because it is still referenced by other records."
 msgstr "Denna post kan inte tas bort eftersom den fortfarande refereras av andra poster."
 
@@ -17816,11 +17917,6 @@ msgctxt "fieldMetadata.label"
 msgid "Type"
 msgstr "Typ"
 
-#. js-lingui-id: Qx95XY
-#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-metadata.util.ts
-msgid "Udpated field is not a morph relation or a relation"
-msgstr "Det uppdaterade fältet är inte en morph-relation eller en relation"
-
 #. js-lingui-id: y1AZAF
 #: src/database/commands/agent-history/agent-history-migration-state.exception.ts
 #: src/engine/metadata-modules/ai/ai-history/exceptions/agent-history-storage.exception.ts
@@ -17831,6 +17927,12 @@ msgstr "Det gick inte att komma åt AI-historiken. Försök igen."
 #: src/engine/core-modules/application/application.exception.ts
 msgid "Unable to retrieve the application package."
 msgstr "Det gick inte att hämta applikationspaketet."
+
+#. js-lingui-id: vHiFP/
+#: src/engine/workspace-manager/twenty-standard-application/constants/inbox-thread-filtered-view-definitions.constant.ts
+msgctxt "view.name"
+msgid "Unassigned"
+msgstr "Otilldelad"
 
 #. js-lingui-id: ysWwLd
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
@@ -18131,6 +18233,11 @@ msgstr "Uppdaterad den"
 msgctxt "fieldMetadata.label"
 msgid "Updated by"
 msgstr "Uppdaterad av"
+
+#. js-lingui-id: P2pWsr
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-metadata.util.ts
+msgid "Updated field is not a morph relation or a relation"
+msgstr "Det uppdaterade fältet är inte en morph-relation eller en relation"
 
 #. js-lingui-id: r5C2wB
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-metadata-validator.service.ts
@@ -18441,13 +18548,13 @@ msgstr "Valideringsregler kräver Organization-planen."
 
 #. js-lingui-id: sFN4Dx
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-invalid-view-filter-value-error.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-invalid-view-filter-value-error-from-issue.util.ts
 msgid "Value \"{stringifiedValue}\" is not valid for operand \"{operand}\" on field type \"{filterType}\"."
 msgstr "Värdet \"{stringifiedValue}\" är inte giltigt för operand \"{operand}\" för fälttypen \"{filterType}\"."
 
 #. js-lingui-id: ccqQWi
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
-#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-invalid-view-filter-value-error.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/get-invalid-view-filter-value-error-from-issue.util.ts
 msgid "Value \"{stringifiedValue}\" is not valid for operand \"{operand}\" on field type \"{filterType}\". {hint}"
 msgstr "Värdet \"{stringifiedValue}\" är inte giltigt för operand \"{operand}\" för fälttypen \"{filterType}\". {hint}"
 
@@ -18696,6 +18803,11 @@ msgstr "Vyfilter att uppdatera hittades inte"
 msgid "View filter with this universal identifier already exists"
 msgstr "Vyfilter med denna universella identifierare finns redan"
 
+#. js-lingui-id: 9/YdJt
+#: src/engine/metadata-modules/flat-view/utils/build-view-group-flat-operations-or-throw.util.ts
+msgid "View group \"{unknownFieldValue}\" does not exist. Available values: {availableFieldValueList}"
+msgstr "Vygruppen \"{unknownFieldValue}\" finns inte. Tillgängliga värden: {availableFieldValueList}"
+
 #. js-lingui-id: MGbEFN
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-group-validator.service.ts
 msgid "View group metadata already exists"
@@ -18913,10 +19025,15 @@ msgctxt "fieldMetadata.label"
 msgid "Voicemail"
 msgstr "Röstbrevlåda"
 
-#. js-lingui-id: 4KUXUa
-#: src/modules/workflow/workflow-trigger/utils/assert-wait-for-event-step-is-valid.util.ts
-msgid "Wait for event step must have a valid event"
-msgstr "Steget Vänta på händelse måste ha en giltig händelse"
+#. js-lingui-id: ic7qg5
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-wait-for-event-name-issues.util.ts
+msgid "Wait for event step \"{stepLabel}\" must have a valid event"
+msgstr "Steget \"Vänta på händelse\" \"{stepLabel}\" måste ha en giltig händelse"
+
+#. js-lingui-id: elCFpG
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-wait-for-event-name-issues.util.ts
+msgid "Wait for event step \"{stepLabel}\" must use an existing object, but \"{objectName}\" does not exist"
+msgstr "Steget Vänta på händelse \"{stepLabel}\" måste använda ett befintligt objekt, men \"{objectName}\" finns inte"
 
 #. js-lingui-id: vuzFx0
 #: src/engine/metadata-modules/timeline-activity-type/constants/standard-timeline-activity-type-definitions.constant.ts
@@ -18959,8 +19076,8 @@ msgid "Watched fields only apply to \"updated\" and \"upserted\" database event 
 msgstr "Övervakade fält gäller endast för databashändelseutlösare av typen \"updated\" och \"upserted\""
 
 #. js-lingui-id: xvV2NJ
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
-#: src/engine/workspace-query-executor/constants/postgres-error-messages.constants.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
+#: src/engine/workspace-query-executor/constants/postgres-error-messages.constant.ts
 msgid "We are experiencing a temporary issue with our database. Please try again later."
 msgstr "Vi har för närvarande ett tillfälligt problem med vår databas. Vänligen försök igen senare."
 
@@ -19218,6 +19335,12 @@ msgstr "Om samtalet togs emot eller ringdes upp"
 msgctxt "fieldMetadata.description"
 msgid "Whether the handle is blocked for a single workspace member or for the whole workspace"
 msgstr "Om handtaget är blockerat för en enskild arbetsytemedlem eller för hela arbetsytan"
+
+#. js-lingui-id: PlqYdh
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.description"
+msgid "Whether the sender edited this message after sending it"
+msgstr "Huruvida avsändaren redigerade detta meddelande efter att ha skickat det"
 
 #. js-lingui-id: zsdmbN
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
@@ -19504,11 +19627,6 @@ msgstr "Arbetsflödesversionen finns redan"
 msgid "Workflow version changed, please reload and retry"
 msgstr "Arbetsflödesversionen har ändrats, läs in på nytt och försök igen"
 
-#. js-lingui-id: k4DPlQ
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Workflow version does not contain trigger"
-msgstr "Arbetsflödesversionen innehåller inte utlösare"
-
 #. js-lingui-id: my+JB0
 #: src/engine/core-modules/workflow/services/core-workflow-version-write.service.ts
 msgid "Workflow version is not a draft"
@@ -19520,6 +19638,7 @@ msgid "Workflow version is not correctly linked to its workflow"
 msgstr "Arbetsflödesversionen är inte korrekt kopplad till sitt arbetsflöde"
 
 #. js-lingui-id: S+fmLx
+#: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
 #: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
 msgid "Workflow version is not correctly linked, please retry later"
 msgstr "Arbetsflödesversionen är inte korrekt kopplad, försök igen senare"
@@ -20231,6 +20350,11 @@ msgstr "Du måste vara autentiserad för att hantera blocklistan."
 #: src/engine/guards/utils/get-request-or-throw-when-unauthenticated.util.ts
 msgid "You must be authenticated to perform this action."
 msgstr "Du måste vara autentiserad för att utföra denna åtgärd."
+
+#. js-lingui-id: LhO0Lj
+#: src/engine/core-modules/user/services/user.service.ts
+msgid "Your account belongs to other workspaces. Leave this workspace instead, or sign in with another method to delete your account."
+msgstr "Ditt konto tillhör andra arbetsytor. Lämna den här arbetsytan i stället, eller logga in med en annan metod för att radera ditt konto."
 
 #. js-lingui-id: nIaLfQ
 #: src/engine/core-modules/usage-limit/utils/build-quota-exhausted-exception.util.ts

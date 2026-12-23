@@ -121,11 +121,9 @@ export class TimelineCalendarEventResolver {
       page,
       pageSize,
     }: GetTimelineCalendarEventsFromObjectRecordArgs,
-    @AuthUserWorkspaceId() userWorkspaceId: string,
     @AuthWorkspace() workspace: WorkspaceEntity,
   ) {
     return this.timelineCalendarEventService.getCalendarEventsFromObjectRecord({
-      userWorkspaceId,
       objectNameSingular,
       recordId,
       workspaceId: workspace.id,
@@ -162,11 +160,9 @@ export class TimelineCalendarEventResolver {
   async getTimelineCalendarEventsFromPersonId(
     @Args()
     { personId, page, pageSize }: GetTimelineCalendarEventsFromPersonIdArgs,
-    @AuthUserWorkspaceId() userWorkspaceId: string,
     @AuthWorkspace() workspace: WorkspaceEntity,
   ) {
     return this.timelineCalendarEventService.getCalendarEventsFromObjectRecord({
-      userWorkspaceId,
       objectNameSingular: StandardObjectNameSingular.Person,
       recordId: personId,
       workspaceId: workspace.id,
@@ -181,11 +177,9 @@ export class TimelineCalendarEventResolver {
   async getTimelineCalendarEventsFromCompanyId(
     @Args()
     { companyId, page, pageSize }: GetTimelineCalendarEventsFromCompanyIdArgs,
-    @AuthUserWorkspaceId() userWorkspaceId: string,
     @AuthWorkspace() workspace: WorkspaceEntity,
   ) {
     return this.timelineCalendarEventService.getCalendarEventsFromObjectRecord({
-      userWorkspaceId,
       objectNameSingular: StandardObjectNameSingular.Company,
       recordId: companyId,
       workspaceId: workspace.id,
@@ -204,11 +198,9 @@ export class TimelineCalendarEventResolver {
       page,
       pageSize,
     }: GetTimelineCalendarEventsFromOpportunityIdArgs,
-    @AuthUserWorkspaceId() userWorkspaceId: string,
     @AuthWorkspace() workspace: WorkspaceEntity,
   ) {
     return this.timelineCalendarEventService.getCalendarEventsFromObjectRecord({
-      userWorkspaceId,
       objectNameSingular: StandardObjectNameSingular.Opportunity,
       recordId: opportunityId,
       workspaceId: workspace.id,

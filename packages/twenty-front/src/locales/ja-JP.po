@@ -61,11 +61,6 @@ msgstr ": 空"
 msgid ": Future"
 msgstr "未来"
 
-#. js-lingui-id: uhan84
-#: src/modules/views/hooks/useComputeRecordRelationFilterLabelValue.tsx
-msgid ": Loading..."
-msgstr ": 読み込み中…"
-
 #. js-lingui-id: Nk/d+Z
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
 msgid ": Not"
@@ -391,6 +386,12 @@ msgstr "{0, plural, other {シート}}"
 msgid "{0, plural, one {Send invite} other {Send # invites}}"
 msgstr "{0, plural, other {# 件の招待を送信}}"
 
+#. js-lingui-id: RwRb1w
+#. placeholder {0}: invalidLabels.length
+#: src/modules/settings/data-model/fields/forms/select/hooks/useSelectOptionLabelsPaste.ts
+msgid "{0, plural, one {Skipped one option with an invalid API value} other {Skipped # options with invalid API values}}"
+msgstr "{0, plural, other {無効なAPI値を持つ#件のオプションをスキップしました}}"
+
 #. js-lingui-id: ZibzHZ
 #. placeholder {0}: records.length
 #: src/modules/ai-chat/messages/components/AiChatApplicationPromptRecordSentence.tsx
@@ -434,6 +435,12 @@ msgstr "{0} · {1}"
 msgid "{0} bounced or complained"
 msgstr "{0} 件がバウンスまたは苦情を申し立てました"
 
+#. js-lingui-id: 6aUEfe
+#. placeholder {0}: filter.label
+#: src/modules/page-layout/dashboard-filters/components/DashboardFilterChipDropdown.tsx
+msgid "{0} conditions"
+msgstr "{0} 条件"
+
 #. js-lingui-id: C+O9y6
 #. placeholder {0}: objectMetadataItem.labelSingular
 #: src/modules/side-panel/pages/record-creation-form/components/SidePanelRecordCreationFormPage.tsx
@@ -457,6 +464,12 @@ msgstr "{0} 日"
 #: src/modules/page-layout/hooks/useCreatePendingFieldsWidgetViews.ts
 msgid "{0} Fields"
 msgstr "{0}フィールド"
+
+#. js-lingui-id: 9+xfjf
+#. placeholder {0}: recordFilter.label
+#: src/modules/views/editable-chip/components/EditableFilterDropdownButton.tsx
+msgid "{0} filter"
+msgstr "{0} フィルター"
 
 #. js-lingui-id: l8kqMU
 #. placeholder {0}: loadBalanceObjectMetadataItem.labelPlural
@@ -826,6 +839,23 @@ msgstr "{count} 人の受信者"
 msgid "{countNonRelation, plural, one {# field} other {# fields}}"
 msgstr "{countNonRelation, plural, other {# フィールド}}"
 
+#. js-lingui-id: 3+for0
+#: src/modules/object-record/object-filter-dropdown/utils/getCountryFilterDisplayValue.ts
+msgid "{countryCount, plural, one {# country} other {# countries}}"
+msgstr "{countryCount, plural, other {# か国}}"
+
+#. js-lingui-id: Ml3Iez
+#: src/modules/settings/billing/hooks/usePurchaseCreditOneTimeTopUp.tsx
+msgid "{creditAmount, plural, one {{creditAmountDisplay} credit added.} other {{creditAmountDisplay} credits added.}}"
+msgstr "{creditAmount, plural, other {{creditAmountDisplay} クレジットが追加されました。}}"
+
+#. js-lingui-id: XZs77J
+#. placeholder {0}: formatNumber(creditAmount)
+#. placeholder {1}: formatNumber(creditAmount)
+#: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
+msgid "{creditAmount, plural, one {Buy {0} credit} other {Buy {1} credits}}"
+msgstr "{creditAmount, plural, other {{1} クレジットを購入}}"
+
 #. js-lingui-id: 0Iz7tg
 #: src/modules/settings/admin-panel/utils/formatAdminBillingArrangementDetails.ts
 msgid "{credits} credits/month"
@@ -948,6 +978,12 @@ msgstr "{recordLabel} のフィールド数 {fieldCount}"
 #: src/modules/page-layout/widgets/fields/components/FieldsConfigurationEditor.tsx
 msgid "{fieldLabel} · Visibility"
 msgstr "{fieldLabel} · 表示設定"
+
+#. js-lingui-id: Q6lSje
+#: src/modules/object-record/record-filter/components/RecordFilterChip.tsx
+#: src/modules/views/components/ViewPresetFilterChip.tsx
+msgid "{fieldLabel} filter"
+msgstr "{fieldLabel} フィルター"
 
 #. js-lingui-id: /9/Y5z
 #: src/modules/spreadsheet-import/steps/components/UploadStep/components/DropZone.tsx
@@ -1116,6 +1152,23 @@ msgstr "{label}（自動）"
 msgid "{label} (deprecated)"
 msgstr "{label}（非推奨）"
 
+#. js-lingui-id: 6cIOfZ
+#: src/modules/views/components/SoftDeleteFilterChip.tsx
+msgid "{label} filter"
+msgstr "{label} フィルター"
+
+#. js-lingui-id: SJ7pLq
+#: src/modules/views/editable-chip/components/EditableSortChip.tsx
+#: src/modules/views/editable-chip/components/EditableSortChip.tsx
+msgid "{label} sort"
+msgstr "{label} で並べ替え"
+
+#. js-lingui-id: PhDePs
+#: src/modules/object-record/record-filter/components/RecordFilterChipValueInput.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardFilterDefaultValueInlineInput.tsx
+msgid "{label} value"
+msgstr "{label} の値"
+
 #. js-lingui-id: q8vaHD
 #: src/modules/object-core/workflows/versions/components/CoreWorkflowVersionsListItem.tsx
 msgid "{label}, {statusLabel}"
@@ -1272,6 +1325,11 @@ msgstr "{positionLabel} のレコードが優先されます"
 msgid "{prefilledCount} of {fieldCount} fields prefilled"
 msgstr "{fieldCount} フィールド中 {prefilledCount} フィールドが事前入力済み"
 
+#. js-lingui-id: NOJJ2Z
+#: src/modules/views/editable-chip/components/EditableSortChip.tsx
+msgid "{propertyLabel}, {directionLabel}"
+msgstr "{propertyLabel}、{directionLabel}"
+
 #. js-lingui-id: LA2w8d
 #: src/modules/settings/applications/components/SettingsApplicationConnectionProviderSection.tsx
 msgid "{providerDisplayName} OAuth is not yet set up by your server administrator. They need to fill in the OAuth client ID and secret on the application registration before you can add a connection."
@@ -1394,6 +1452,11 @@ msgstr "{ruleLabel}の場合の{ruleOperationsLabel}"
 #: src/modules/object-core/agents/components/CoreAgentRunConversation.tsx
 msgid "{runCount, plural, one {# turn} other {# turns}}"
 msgstr "{runCount, plural, other {# ターン}}"
+
+#. js-lingui-id: 1dBEjB
+#: src/modules/settings/billing/components/SettingsBillingSubscriptionInfo.tsx
+msgid "{scheduledPlanLabel} (new)"
+msgstr "{scheduledPlanLabel}（新規）"
 
 #. js-lingui-id: yHihjH
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceUsageLimitModal.tsx
@@ -1605,6 +1668,11 @@ msgstr "{unreadableFieldCount, plural, other {# 個のフィールドを表示�
 msgid "{unresolvedCount, plural, one {# other object} other {# other objects}}"
 msgstr "{unresolvedCount, plural, other {その他のオブジェクト # 件}}"
 
+#. js-lingui-id: eq7NWs
+#: src/modules/activities/emails/editor/utils/registerTemplateVariableMarkers.ts
+msgid "{variableName} is not an available variable."
+msgstr "{variableName} は使用可能な変数ではありません。"
+
 #. js-lingui-id: YdwR4T
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownCustomView.tsx
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownDefaultView.tsx
@@ -1694,7 +1762,18 @@ msgstr "約 10,000 ワークフローステップ"
 msgid "≈ 100 AI tasks/week"
 msgstr "約 100 AI タスク/週"
 
+#. js-lingui-id: VIKLFF
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+msgid "≈ 20,000 workflow steps"
+msgstr "≈ 20,000 ワークフローステップ"
+
+#. js-lingui-id: 7djVDS
+#: src/modules/settings/billing/constants/SettingsBillingPersonalAiUsageComparisonRow.ts
+msgid "≈ 200 AI tasks/week"
+msgstr "≈ 200 AIタスク/週"
+
 #. js-lingui-id: qjBGD6
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "≈ 40,000 workflow steps"
 msgstr "約 40,000 ワークフローステップ"
@@ -1706,6 +1785,7 @@ msgid "≈ 50,000 workflow steps"
 msgstr "約 50,000 ワークフローステップ"
 
 #. js-lingui-id: bLGKEo
+#: src/modules/settings/billing/constants/SettingsBillingPersonalAiUsageComparisonRow.ts
 #: src/modules/settings/billing/constants/SettingsBillingPersonalAiUsageComparisonRow.ts
 msgid "≈ 500 AI tasks/week"
 msgstr "約 500 AI タスク/週"
@@ -1751,8 +1831,17 @@ msgstr "ユーザーあたり年額${priceDisplay}"
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "$1 per credit, from $20/month"
 msgstr "クレジットあたり$1、月額$20から"
+
+#. js-lingui-id: xI1JuW
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+msgid "$7/account/month"
+msgstr "$7/アカウント/月"
 
 #. js-lingui-id: Cx0xl3
 #: src/modules/workflow/workflow-steps/workflow-actions/delay-actions/components/WorkflowEditActionDelay.tsx
@@ -1779,6 +1868,13 @@ msgstr "これらのいずれかには、平均して1クレジットで十分�
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "1 credit/user/month"
 msgstr "ユーザーあたり月 1 クレジット"
+
+#. js-lingui-id: 1u3nEe
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+msgid "1 free account/user"
+msgstr "ユーザーあたり無料アカウント1件"
 
 #. js-lingui-id: 4pzLrc
 #: src/modules/settings/data-model/object-details/components/SettingsObjectRelationItemTableRow.tsx
@@ -1816,7 +1912,14 @@ msgstr "1年"
 msgid "1. Email"
 msgstr "1. メール"
 
+#. js-lingui-id: gk85TS
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+msgid "10 free hours/user/month"
+msgstr "ユーザーあたり月10時間無料"
+
 #. js-lingui-id: 6WQdu8
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "100 per minute"
@@ -1837,9 +1940,15 @@ msgstr "15 日間"
 msgid "2 Columns"
 msgstr "2列"
 
+#. js-lingui-id: zuUNV3
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+msgid "2 credits/user/month"
+msgstr "ユーザーあたり月2クレジット"
+
 #. js-lingui-id: Ur5nZV
-#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
-#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingLogRetentionComparisonRow.ts
+#: src/modules/settings/billing/constants/SettingsBillingLogRetentionComparisonRow.ts
+#: src/modules/settings/billing/constants/SettingsBillingLogRetentionComparisonRow.ts
 msgid "2 hours"
 msgstr "2 時間"
 
@@ -1847,6 +1956,12 @@ msgstr "2 時間"
 #: src/modules/settings/developers/constants/ExpirationDates.ts
 msgid "2 years"
 msgstr "2年"
+
+#. js-lingui-id: 59E88f
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+msgid "20 free hours/user/month"
+msgstr "ユーザーあたり月20時間無料"
 
 #. js-lingui-id: 8aH7ml
 #: src/modules/logic-functions/components/LogicFunctionExecutionResult.tsx
@@ -1888,10 +2003,13 @@ msgstr "30 日間"
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "30+"
 msgstr "30+"
 
 #. js-lingui-id: OEhEma
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "4 credits/user/month"
 msgstr "ユーザーあたり月 4 クレジット"
@@ -2381,7 +2499,7 @@ msgid "Add a card below to update your billing details and retry your payment."
 msgstr "以下からカードを追加して請求情報を更新し、支払いを再試行してください。"
 
 #. js-lingui-id: vzJ7AQ
-#: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectFormOptionDescriptionInput.tsx
+#: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectFormOptionRow.tsx
 msgid "Add a description"
 msgstr "説明を追加"
 
@@ -2543,11 +2661,6 @@ msgstr "人物として追加"
 msgid "Add BCC"
 msgstr "BCC を追加"
 
-#. js-lingui-id: 4gCq8e
-#: src/modules/side-panel/hooks/useOpenEmailBlockSettingsInSidePanel.ts
-msgid "Add block"
-msgstr "ブロックを追加"
-
 #. js-lingui-id: 46YgRZ
 #: src/modules/advanced-text-editor/components/AdvancedTextEditorBlockHandleMenu.tsx
 msgid "Add block below"
@@ -2626,11 +2739,6 @@ msgstr "カスタムエンドポイント、プライベートゲートウェイ
 msgid "Add Custom Provider"
 msgstr "カスタムプロバイダーを追加"
 
-#. js-lingui-id: PGPGsL
-#: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectFormOptionRow.tsx
-msgid "Add description"
-msgstr "説明を追加"
-
 #. js-lingui-id: 094J9M
 #: src/modules/activities/calendar/components/CalendarEventComposerFields.tsx
 msgid "Add details for guests"
@@ -2678,6 +2786,7 @@ msgstr "ファイル、レコード、またはスキルを追加します"
 #. js-lingui-id: vCSBPD
 #: src/modules/object-record/advanced-filter/side-panel/components/AdvancedFilterSidePanelCreateRootFilterButton.tsx
 #: src/modules/object-record/advanced-filter/side-panel/components/AdvancedFilterSidePanelCreateRootFilterButton.tsx
+#: src/modules/views/components/ViewBarDetailsAddFilterButton.tsx
 #: src/modules/views/components/ViewBarDetailsAddFilterButton.tsx
 msgid "Add filter"
 msgstr "フィルターを追加"
@@ -2796,6 +2905,7 @@ msgid "Add objects, views or links to this tab."
 msgstr "このタブにオブジェクト、ビュー、またはリンクを追加します。"
 
 #. js-lingui-id: Dl5lVI
+#: src/modules/settings/data-model/fields/forms/categories/components/SettingsDataModelFieldCategoriesForm.tsx
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectForm.tsx
 msgid "Add option"
 msgstr "オプションを追加"
@@ -2843,6 +2953,11 @@ msgstr "権限を追加"
 #: src/modules/object-record/record-field/ui/meta-types/input/components/PhonesFieldInput.tsx
 msgid "Add Phone"
 msgstr "電話番号を追加"
+
+#. js-lingui-id: LrQp6h
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
+msgid "Add price"
+msgstr "価格を追加"
 
 #. js-lingui-id: Cw27zP
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowEditActionClassify.tsx
@@ -3395,7 +3510,7 @@ msgstr "エージェントのウェブ検索"
 #: src/pages/object-core/AgentCoreIndexPage.tsx
 #: src/pages/settings/ai/components/SettingsAiModelsTab.tsx
 msgid "Agents"
-msgstr "エージェントたち"
+msgstr "エージェント"
 
 #. js-lingui-id: 3y9hVY
 #: src/modules/object-record/record-group/components/RecordGroupAggregateDropdown.tsx
@@ -3500,11 +3615,6 @@ msgstr "AIは一時停止中です"
 #: src/modules/getting-started/components/step-preview/GettingStartedImportPreview.tsx
 msgid "AI matches your columns to fields, even renamed ones."
 msgstr "AI が列をフィールドに対応付けます。名前を変更した列も含まれます。"
-
-#. js-lingui-id: OCOAU3
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "AI on settings forms"
-msgstr "設定フォーム上のAI"
 
 #. js-lingui-id: Bkwb5U
 #: src/pages/settings/ai/SettingsAI.tsx
@@ -3694,7 +3804,7 @@ msgstr "すべてのアプリケーション"
 
 #. js-lingui-id: QWgUv2
 #: src/modules/inbox/components/NavigationDrawerInboxChannelRolesSubmenu.tsx
-#: src/modules/settings/roles/role-permissions/inbox-channels/components/SettingsRolePermissionsInboxChannelsSection.tsx
+#: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
 msgid "All channels"
 msgstr "すべてのチャネル"
 
@@ -3780,7 +3890,7 @@ msgid "All messages"
 msgstr "すべてのメッセージ"
 
 #. js-lingui-id: ypSiuQ
-#: src/modules/settings/developers/components/WebhookEntitySelect.tsx
+#: src/modules/settings/developers/constants/WebhookMetadataOptions.ts
 msgid "All Metadata"
 msgstr "すべてのメタデータ"
 
@@ -3790,7 +3900,7 @@ msgid "all objects"
 msgstr "すべてのオブジェクト"
 
 #. js-lingui-id: zIk4M6
-#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsAllObjectsCard.tsx
+#: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
 #: src/modules/side-panel/components/SidePanelObjectFilterDropdownContent.tsx
 msgid "All objects"
 msgstr "すべてのオブジェクト"
@@ -3873,6 +3983,12 @@ msgstr "すべての使用状況"
 #: src/modules/settings/billing/constants/UsageLimitSpenderTypePoolLabels.ts
 msgid "All users"
 msgstr "すべてのユーザー"
+
+#. js-lingui-id: OkVTu6
+#: src/modules/views/view-picker/components/InboxViewPicker.tsx
+#: src/modules/views/view-picker/components/InboxViewPicker.tsx
+msgid "All views"
+msgstr "すべてのビュー"
 
 #. js-lingui-id: qf6r3X
 #: src/modules/settings/billing/constants/UsageLimitSpenderTypePoolLabels.ts
@@ -4082,8 +4198,10 @@ msgstr "アンバー"
 #: src/modules/object-record/record-field/ui/form-types/components/FormCurrencyFieldInput.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceCreditGrantModal.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceCreditGrantsTable.tsx
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 #: src/modules/settings/billing/utils/getUsageLimitAmountInput.ts
 #: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 msgid "Amount"
 msgstr "金額"
 
@@ -4153,6 +4271,7 @@ msgstr "画像のアップロード中にエラーが発生しました。"
 #: src/modules/page-layout/hooks/useUpdatePageLayoutWithTabsAndWidgets.ts
 #: src/modules/related-record-paths/hooks/useRelatedRecordPathMutations.ts
 #: src/modules/settings/applications/hooks/useConnectApplicationWithApiKey.ts
+#: src/modules/settings/billing/hooks/usePurchaseCreditOneTimeTopUp.tsx
 #: src/modules/ui/feedback/toast/components/__tests__/AppToaster.test.tsx
 #: src/modules/views/hooks/internal/usePerformViewApiUpdate.ts
 #: src/modules/views/hooks/internal/usePerformViewEntityApiPersistOperation.ts
@@ -4207,7 +4326,7 @@ msgstr "および"
 #: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityLogicalOperatorLabel.ts
 #: src/modules/object-record/advanced-filter/constants/AdvancedFilterLogicalOperatorOptions.ts
 #: src/modules/object-record/advanced-filter/side-panel/components/AdvancedFilterSidePanelLogicalOperatorCell.tsx
-#: src/modules/side-panel/pages/page-layout/components/ChartDashboardFilterRule.tsx
+#: src/modules/side-panel/pages/page-layout/components/DashboardFilterRule.tsx
 #: src/modules/workflow/workflow-steps/filters/components/WorkflowStepFilterLogicalOperatorCell.tsx
 msgid "And"
 msgstr "および"
@@ -4239,6 +4358,7 @@ msgstr "回答"
 
 #. js-lingui-id: lu2qW5
 #: src/modules/page-layout/dashboard-filters/components/DashboardBooleanFilterDropdownContent.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardFilterChipDropdown.tsx
 msgid "Any"
 msgstr "すべて"
 
@@ -4335,18 +4455,18 @@ msgid "API name"
 msgstr "API名"
 
 #. js-lingui-id: kAtj+q
-#: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldApiNameForm.tsx
-#: src/pages/settings/ai/components/SettingsSkillFormContent.tsx
+#: src/modules/settings/data-model/fields/forms/constants/SettingsFieldFormDefinition.ts
+#: src/pages/settings/ai/constants/SettingsSkillFormDefinition.ts
 msgid "API Name"
 msgstr "API名"
 
 #. js-lingui-id: lwCAhN
-#: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectApiNamesForm.tsx
+#: src/modules/settings/data-model/objects/forms/constants/SettingsObjectFormDefinition.ts
 msgid "API Name (Plural)"
 msgstr "API名（複数形）"
 
 #. js-lingui-id: KclpRp
-#: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectApiNamesForm.tsx
+#: src/modules/settings/data-model/objects/forms/constants/SettingsObjectFormDefinition.ts
 msgid "API Name (Singular)"
 msgstr "API名（単数形）"
 
@@ -4382,9 +4502,9 @@ msgstr "API リクエストが拒否され、トリガージョブがスキッ�
 msgid "API requests rejected and trigger jobs skipped because the app hit a rate limit"
 msgstr "アプリがレートリミットに達したため、API リクエストが拒否され、トリガージョブがスキップされました"
 
-#. js-lingui-id: Z3Brb2
+#. js-lingui-id: FdZ2SL
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectForm.tsx
-msgid "API values"
+msgid "API value"
 msgstr "APIの値"
 
 #. js-lingui-id: 0UMxlw
@@ -4484,7 +4604,7 @@ msgid "Apple"
 msgstr "アップル"
 
 #. js-lingui-id: d7+zQ6
-#: src/modules/settings/roles/role-settings/components/SettingsRoleApplicability.tsx
+#: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
 msgid "Applicability"
 msgstr "適用範囲"
 
@@ -4515,6 +4635,11 @@ msgstr "アプリケーションが正常にインストールされました。
 #: src/modules/settings/event-logs/components/EventLogTableSelector.tsx
 msgid "Application Logs"
 msgstr "アプリケーションログ"
+
+#. js-lingui-id: z7ZvZI
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Application pricing settings"
+msgstr "アプリケーションの価格設定"
 
 #. js-lingui-id: Ko+Gd2
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationDetail.tsx
@@ -4578,10 +4703,10 @@ msgstr "オーバーライド前にすべてのオブジェクトに適用され
 msgid "Apply"
 msgstr "適用"
 
-#. js-lingui-id: 2+R4Vf
+#. js-lingui-id: urztyI
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Apply private records on objects that aren't private by default. Always on for workspaces that have set record sharing. Turning this off makes records set as private on those objects visible again."
-msgstr "デフォルトで非公開ではないオブジェクトに非公開レコードを適用します。レコード共有を設定しているワークスペースでは常に有効です。これをオフにすると、それらのオブジェクトで非公開に設定されたレコードが再び表示されるようになります。"
+msgid "Apply private records. Turning this off makes records set as private visible again."
+msgstr "プライベートレコードを適用します。これをオフにすると、プライベートに設定されたレコードが再び表示されるようになります。"
 
 #. js-lingui-id: 9re43z
 #: src/modules/object-record/record-update-multiple/components/UpdateMultipleRecordsFooter.tsx
@@ -4640,7 +4765,7 @@ msgid "Approved Domains"
 msgstr "承認されたドメイン"
 
 #. js-lingui-id: or2K1Z
-#: src/modules/ai-chat/tool-calls/components/AiChatPendingToolCallRequests.tsx
+#: src/modules/ai-chat/tool-calls/components/AiChatPendingRequestsPager.tsx
 msgid "Approved requests run once this one is answered"
 msgstr "承認済みのリクエストは、このリクエストに回答すると実行されます"
 
@@ -4869,6 +4994,7 @@ msgstr "昇順"
 #: src/modules/object-record/object-sort-dropdown/components/ObjectSortDropdownButton.tsx
 #: src/modules/side-panel/pages/page-layout/components/record-table-settings/RecordTableSettingsSortsContent.tsx
 #: src/modules/views/editable-chip/components/EditableSortChip.tsx
+#: src/modules/views/editable-chip/components/EditableSortChip.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/find-records-action/components/WorkflowFindRecordsSorts.tsx
 msgid "Ascending"
 msgstr "昇順"
@@ -4934,6 +5060,11 @@ msgstr "アプリとロールを管理できる管理者に承認を依頼して
 msgid "Ask an admin with security access to change this"
 msgstr "セキュリティアクセス権を持つ管理者に、これを変更するよう依頼してください"
 
+#. js-lingui-id: v5scV8
+#: src/modules/ai-chat/composer/utils/getAiChatComposerPlaceholder.ts
+msgid "Ask for changes..."
+msgstr "変更を依頼…"
+
 #. js-lingui-id: g8Yo6T
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentConversationFields.tsx
 msgid "Ask for human input"
@@ -4980,17 +5111,17 @@ msgid "Assign to member"
 msgstr "メンバーへの割り当て"
 
 #. js-lingui-id: sqEW29
-#: src/modules/settings/roles/role-settings/components/SettingsRoleApplicability.tsx
+#: src/modules/settings/roles/role-settings/constants/SettingsRoleApplicabilityOptions.ts
 msgid "Assignable to Agents"
 msgstr "エージェントに割り当て可能"
 
 #. js-lingui-id: kOksfH
-#: src/modules/settings/roles/role-settings/components/SettingsRoleApplicability.tsx
+#: src/modules/settings/roles/role-settings/constants/SettingsRoleApplicabilityOptions.ts
 msgid "Assignable to API Keys"
 msgstr "APIキーに割り当て可能"
 
 #. js-lingui-id: OUbMUU
-#: src/modules/settings/roles/role-settings/components/SettingsRoleApplicability.tsx
+#: src/modules/settings/roles/role-settings/constants/SettingsRoleApplicabilityOptions.ts
 msgid "Assignable to Workspace Members"
 msgstr "ワークスペースメンバーに割り当て可能"
 
@@ -5022,6 +5153,7 @@ msgstr "自分に割り当て済み"
 #. js-lingui-id: ojKCLU
 #: src/modules/ai-chat/usage/components/AiChatContextChatDetailsFields.tsx
 #: src/modules/side-panel/pages/ai-chat-participants/components/SidePanelAiChatParticipantsPage.tsx
+#: src/modules/workflow/workflow-steps/workflow-actions/send-chat-message-action/components/WorkflowEditActionSendChatMessage.tsx
 msgid "Assignee"
 msgstr "担当者"
 
@@ -5487,7 +5619,7 @@ msgid "Back to customization"
 msgstr "カスタマイズに戻る"
 
 #. js-lingui-id: hIZQjn
-#: src/modules/side-panel/pages/page-layout/components/ChartDashboardFilterPicker.tsx
+#: src/modules/side-panel/pages/page-layout/components/DashboardFilterPicker.tsx
 msgid "Back to dashboard filters"
 msgstr "ダッシュボードフィルターに戻る"
 
@@ -5588,6 +5720,11 @@ msgstr "Bcc"
 msgid "BCC"
 msgstr "BCC"
 
+#. js-lingui-id: 0RN/5C
+#: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
+msgid "before tax"
+msgstr "税抜き"
+
 #. js-lingui-id: tK9OCv
 #: src/pages/settings/ai/components/SettingsAiBehaviorSection.tsx
 msgid "Behavior"
@@ -5658,6 +5795,12 @@ msgstr "ワークスペースのメンバーごとに {price} を請求"
 #: src/modules/settings/billing/components/internal/SettingsBillingPlanComparisonTable.tsx
 msgid "Billed monthly"
 msgstr "月額請求"
+
+#. js-lingui-id: LvsN4a
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
+msgid "Billed per"
+msgstr "請求単位"
 
 #. js-lingui-id: R+w/Va
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingContent.tsx
@@ -5850,6 +5993,7 @@ msgid "Breaches"
 msgstr "侵害"
 
 #. js-lingui-id: iu7tUI
+#: src/modules/object-record/record-show/components/SecondPaneRecordBreadcrumb.tsx
 #: src/modules/ui/navigation/bread-crumb/components/Breadcrumb.tsx
 #: src/modules/ui/navigation/bread-crumb/components/MobileBreadcrumb.tsx
 #: src/modules/ui/navigation/bread-crumb/components/MobileBreadcrumb.tsx
@@ -5899,7 +6043,7 @@ msgid "Browse the marketplace"
 msgstr "マーケットプレイスを閲覧"
 
 #. js-lingui-id: GsXRxc
-#: src/modules/settings/data-model/indexes/forms/components/SettingsObjectIndexOptionsForm.tsx
+#: src/modules/settings/data-model/indexes/forms/constants/SettingsObjectIndexTypeLabels.ts
 msgid "BTREE (default, good for sorting and equality)"
 msgstr "BTREE（デフォルト。ソートや等価比較に適している）"
 
@@ -5991,6 +6135,12 @@ msgstr "{applicationName} に同梱"
 msgid "Burst"
 msgstr "バースト制限"
 
+#. js-lingui-id: 9L4esT
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgctxt "call kind"
+msgid "Busy"
+msgstr "話し中"
+
 #. js-lingui-id: yjeERL
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
 msgid "button"
@@ -6001,6 +6151,17 @@ msgstr "ボタン"
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
 msgid "Button"
 msgstr "ボタン"
+
+#. js-lingui-id: 34+TCH
+#: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
+msgid "Buy credits"
+msgstr "クレジットを購入"
+
+#. js-lingui-id: QUjEEO
+#: src/modules/settings/billing/components/internal/CreditOneTimeTopUpButton.tsx
+#: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
+msgid "Buy one-time credits"
+msgstr "単発クレジットを購入"
 
 #. js-lingui-id: 8ds4Hj
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
@@ -6186,14 +6347,31 @@ msgstr "カレンダー表示"
 msgid "Calendar widget"
 msgstr "カレンダー ウィジェット"
 
+#. js-lingui-id: 6nJheT
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgctxt "call kind"
+msgid "Call"
+msgstr "通話"
+
 #. js-lingui-id: oQhLzs
 #: src/modules/side-panel/pages/ai-chat-tool-call/components/SidePanelAiChatToolCallPageContent.tsx
 msgid "Call ID"
 msgstr "呼び出しID"
 
+#. js-lingui-id: 1JMm/F
+#: src/modules/activities/timeline-activities/rows/call/components/EventCardCall.tsx
+#: src/modules/activities/timeline-activities/rows/call/components/EventCardCall.tsx
+msgid "Call not found"
+msgstr "通話が見つかりません"
+
 #. js-lingui-id: cHma9m
 #: src/modules/activities/calendar/components/CalendarEventCallRecorderAvatar.tsx
 msgid "Call recorder"
+msgstr "通話レコーダー"
+
+#. js-lingui-id: ZChgvl
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+msgid "Call Recorder"
 msgstr "通話レコーダー"
 
 #. js-lingui-id: wYLT8I
@@ -6322,6 +6500,8 @@ msgstr "カナダ"
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceCreditGrantModal.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceUsageLimitModal.tsx
 #: src/modules/settings/billing/components/AddCreditCardModal.tsx
+#: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
+#: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
 #: src/modules/settings/billing/components/internal/ResourceCreditPackagePickerModal.tsx
 #: src/modules/settings/billing/components/UpdatePaymentMethodModal.tsx
 #: src/modules/settings/components/SaveAndCancelButtons/CancelButton.tsx
@@ -6555,6 +6735,28 @@ msgstr "カタルーニャ語"
 msgid "Catalog sync started. Try your lookup again in a moment."
 msgstr "カタログの同期を開始しました。しばらくしてからもう一度検索をお試しください。"
 
+#. js-lingui-id: NUrY9o
+#: src/modules/settings/data-model/fields/forms/categories/components/SettingsDataModelFieldCategoriesForm.tsx
+msgid "Categories"
+msgstr "カテゴリ"
+
+#. js-lingui-id: K7tIrx
+#: src/modules/object-record/record-field/ui/meta-types/input/components/MultiItemFieldCategoryOptions.tsx
+#: src/modules/object-record/record-field/ui/meta-types/input/components/MultiItemFieldCategorySelect.tsx
+msgid "Category"
+msgstr "カテゴリ"
+
+#. js-lingui-id: HaT0w4
+#: src/modules/object-record/record-field/ui/meta-types/input/components/PhonesFieldCategoryAndCountryPicker.tsx
+msgid "Category and country: {categoryLabel}, {countryLabel}"
+msgstr "カテゴリと国: {categoryLabel}, {countryLabel}"
+
+#. js-lingui-id: 4WV9YV
+#. placeholder {0}: selectedCategory.label
+#: src/modules/object-record/record-field/ui/meta-types/input/components/MultiItemFieldCategorySelect.tsx
+msgid "Category: {0}"
+msgstr "カテゴリ: {0}"
+
 #. js-lingui-id: RpYfjZ
 #: src/modules/activities/emails/recipients/components/EmailRecipientsFieldRows.tsx
 #: src/modules/activities/emails/recipients/components/EmailRecipientsFieldRows.tsx
@@ -6720,6 +6922,11 @@ msgstr "APIキーでのチャンネルの表示範囲"
 #: src/modules/side-panel/pages/move-ai-chat-to-channel/components/SidePanelMoveAiChatToChannelPage.tsx
 msgid "Channels"
 msgstr "チャネル"
+
+#. js-lingui-id: dNtGzS
+#: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
+msgid "Charged once, now, to your saved payment method. They don't renew and don't expire, unlike your monthly credits."
+msgstr "保存済みの支払い方法に今すぐ一度だけ請求されます。月次クレジットとは異なり、更新も有効期限切れもありません。"
 
 #. js-lingui-id: nuBbBr
 #: src/modules/side-panel/components/hooks/usePageLayoutHeaderInfo.ts
@@ -6970,6 +7177,11 @@ msgstr "選択したすべての受信者が利用できるアクセスレベル
 #: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
 msgid "Choose an available calendar that can send invitations."
 msgstr "招待を送信できる利用可能なカレンダーを選択してください。"
+
+#. js-lingui-id: aZEi1O
+#: src/modules/side-panel/pages/page-layout/components/DashboardFilterCreateForm.tsx
+msgid "Choose an icon"
+msgstr "アイコンを選択"
 
 #. js-lingui-id: 4yF6C2
 #: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
@@ -7350,18 +7562,12 @@ msgstr "クリップボードの使用にはセキュアな接続 (HTTPS) が必
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
 #: src/modules/object-record/object-sort-dropdown/components/ObjectSortDropdownButton.tsx
 #: src/modules/onboarding/components/OnboardingSkipDialog.tsx
-#: src/modules/page-layout/dashboard-filters/components/DashboardBooleanFilterDropdownContent.tsx
-#: src/modules/page-layout/dashboard-filters/components/DashboardDateFilterDropdownContent.tsx
-#: src/modules/page-layout/dashboard-filters/components/DashboardNumberFilterDropdownContent.tsx
-#: src/modules/page-layout/dashboard-filters/components/DashboardRelationFilterDropdownContent.tsx
-#: src/modules/page-layout/dashboard-filters/components/DashboardSelectFilterDropdownContent.tsx
-#: src/modules/page-layout/dashboard-filters/components/DashboardTextFilterDropdownContent.tsx
 #: src/modules/related-record-paths/components/SettingsObjectRelatedRecordPathPicker.tsx
 #: src/modules/settings/applications/components/SettingsApplicationScreenshotLightbox.tsx
 #: src/modules/settings/experience/components/BrowserNotificationSetupDialog.tsx
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionMeValueSelect.tsx
-#: src/modules/side-panel/pages/page-layout/components/ChartDashboardFilterPicker.tsx
-#: src/modules/side-panel/pages/page-layout/components/ChartDashboardFilterPicker.tsx
+#: src/modules/side-panel/pages/page-layout/components/DashboardFilterPicker.tsx
+#: src/modules/side-panel/pages/page-layout/components/DashboardFilterPicker.tsx
 #: src/modules/ui/feedback/toast/components/__tests__/AppToaster.test.tsx
 #: src/modules/ui/feedback/toast/utils/getLocalizedToastProps.ts
 #: src/modules/workflow/workflow-steps/components/WorkflowDropdownStepOutputItems.tsx
@@ -7420,7 +7626,7 @@ msgid "Close side panel"
 msgstr "サイドパネルを閉じる"
 
 #. js-lingui-id: DywiB6
-#: src/modules/pane-page/components/SecondPaneCloseButton.tsx
+#: src/modules/pane-page/components/SecondPaneHeaderButtons.tsx
 msgid "Close split view"
 msgstr "分割ビューを閉じる"
 
@@ -7456,6 +7662,7 @@ msgid "code"
 msgstr "コード"
 
 #. js-lingui-id: EWPtMO
+#: src/modules/activities/emails/editor/components/EmailBodyViewMenuSection.tsx
 #: src/modules/advanced-text-editor/components/TextBubbleMenu.tsx
 #: src/modules/ai-chat/message-content/components/CodeExecutionDisplay.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/code-action/components/WorkflowEditActionCode.tsx
@@ -7585,7 +7792,7 @@ msgstr "折りたたみ可能"
 #: src/modules/ai-chat/components/AgentAvatarPickerMenu.tsx
 #: src/modules/ai-chat/components/AgentAvatarPickerMenu.tsx
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectFormOptionRow.tsx
-#: src/modules/settings/data-model/objects/forms/utils/buildObjectSettingsFormAiIntegration.ts
+#: src/modules/settings/data-model/objects/forms/constants/SettingsObjectFormDefinition.ts
 msgid "Color"
 msgstr "カラー"
 
@@ -7826,6 +8033,11 @@ msgstr "コンポーネントのレンダリングに失敗しました。"
 msgid "Component name"
 msgstr "コンポーネント名"
 
+#. js-lingui-id: NXgQTE
+#: src/pages/front-components/FrontComponentPreviewPage.tsx
+msgid "Component preview"
+msgstr "コンポーネントのプレビュー"
+
 #. js-lingui-id: WcUICq
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
 msgid "Component preview with sample data"
@@ -7847,7 +8059,7 @@ msgid "Compute the amount from other fields, in micros: 1 unit is 1,000,000. Lea
 msgstr "他のフィールドから金額をマイクロ単位で計算します: 1単位は1,000,000です。手動で値を入力するには空欄のままにしてください。"
 
 #. js-lingui-id: jBCG+s
-#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaEvaluationField.tsx
+#: src/modules/settings/data-model/fields/forms/constants/SettingsFieldFormDefinition.ts
 msgid "Compute the value"
 msgstr "値を計算"
 
@@ -7877,11 +8089,11 @@ msgid "Computed on read, so it has no stored value to index"
 msgstr "読み取り時に計算されるため、インデックス作成用に保存される値はありません"
 
 #. js-lingui-id: wpT1VN
+#: src/modules/page-layout/dashboard-filters/components/DashboardFilterDefaultValueField.tsx
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
-#: src/modules/validation-rules/components/SettingsValidationRuleForm.tsx
 #: src/modules/validation-rules/components/ValidationRuleExpressionEditor.tsx
-#: src/modules/validation-rules/utils/buildValidationRuleSettingsFormAiIntegration.ts
+#: src/modules/validation-rules/constants/ValidationRuleFormDefinition.ts
 msgid "Condition"
 msgstr "条件"
 
@@ -7897,6 +8109,7 @@ msgstr "条件付き可用性"
 
 #. js-lingui-id: 0CuAor
 #: src/modules/object-core/filters/components/CoreObjectFiltersBuilder.tsx
+#: src/modules/object-record/record-filter/components/RecordFilterChipOperandMenu.tsx
 #: src/modules/side-panel/pages/page-layout/components/ChartFiltersSettings.tsx
 #: src/modules/side-panel/pages/page-layout/components/record-table-settings/RecordTableSettingsFilters.tsx
 #: src/modules/workflow/workflow-steps/filters/components/WorkflowStepFilterBuilder.tsx
@@ -8114,15 +8327,30 @@ msgstr "ダウングレードを確認"
 msgid "Confirm it is you before changing your email address."
 msgstr "メールアドレスを変更する前に、本人確認をしてください。"
 
+#. js-lingui-id: oBe5E+
+#: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
+msgid "Confirm payment"
+msgstr "支払いを確認"
+
 #. js-lingui-id: 28b8wO
 #: src/modules/settings/members/components/MemberPermissionsTab.tsx
 msgid "Confirm role update"
 msgstr "ロールの更新を確認"
 
+#. js-lingui-id: VfSFPx
+#: src/modules/settings/billing/hooks/usePurchaseCreditOneTimeTopUp.tsx
+msgid "Confirm the payment on the page that just opened. Credits are added as soon as it goes through."
+msgstr "開いたばかりのページで支払いを確認してください。決済が完了するとすぐにクレジットが追加されます。"
+
 #. js-lingui-id: DDbn3x
 #: src/modules/settings/billing/components/internal/ResourceCreditPriceSelector.tsx
 msgid "Confirm upgrade"
 msgstr "アップグレードを確認"
+
+#. js-lingui-id: lYgvzc
+#: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
+msgid "Confirm your payment"
+msgstr "お支払いを確認"
 
 #. js-lingui-id: YyxQbw
 #: src/pages/onboarding/PaymentSuccess.tsx
@@ -8180,8 +8408,8 @@ msgid "Connect an email account"
 msgstr "メールアカウントを接続"
 
 #. js-lingui-id: jm9kp5
-#: src/modules/side-panel/pages/page-layout/components/ChartDashboardFilterPickerTrigger.tsx
-#: src/modules/side-panel/pages/page-layout/components/ChartDashboardFilterPickerTrigger.tsx
+#: src/modules/side-panel/pages/page-layout/components/DashboardFilterPickerTrigger.tsx
+#: src/modules/side-panel/pages/page-layout/components/DashboardFilterPickerTrigger.tsx
 msgid "Connect dashboard filter"
 msgstr "ダッシュボードフィルターを接続"
 
@@ -8263,6 +8491,11 @@ msgstr "このサーバー用のご自身の{0}アカウントを接続して、
 #: src/pages/settings/applications/SettingsApplicationConnectionDetail.tsx
 msgid "Connected"
 msgstr "接続済み"
+
+#. js-lingui-id: o+a0y2
+#: src/modules/settings/applications/utils/getApplicationBillingPriceUnitOptions.ts
+msgid "Connected account"
+msgstr "接続アカウント"
 
 #. js-lingui-id: YGP/lN
 #: src/modules/settings/profile/connected-apps/components/SettingsProfileConnectedAppsSection.tsx
@@ -8351,9 +8584,13 @@ msgstr "ワークフローや AI 機能の利用を継続するには、管理�
 msgid "container"
 msgstr "コンテナ"
 
+#. js-lingui-id: V3hvHK
+#: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
+msgid "contains"
+msgstr "含む"
+
 #. js-lingui-id: /5mghO
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
-#: src/modules/page-layout/dashboard-filters/components/DashboardTextFilterDropdownContent.tsx
 msgid "Contains"
 msgstr "含む"
 
@@ -8363,6 +8600,7 @@ msgstr "含む"
 #: src/modules/settings/applications/components/SettingsApplicationContentPageLayout.tsx
 #: src/modules/settings/applications/components/SettingsApplicationContentSummarySection.tsx
 #: src/modules/side-panel/pages/email-block-settings/components/EmailBlockInsertList.tsx
+#: src/modules/side-panel/pages/email-block-settings/components/EmailHtmlInsertList.tsx
 msgid "Content"
 msgstr "コンテンツ"
 
@@ -8973,6 +9211,11 @@ msgstr "お気に入りを更新できませんでした"
 msgid "Couldn't upload the attachment."
 msgstr "添付ファイルをアップロードできませんでした。"
 
+#. js-lingui-id: 020jSh
+#: src/modules/settings-form-ai/components/SettingsFormAiKeptFieldEdit.tsx
+msgid "Couldn't use that value for {label}, kept the current one"
+msgstr "{label} にその値を使用できなかったため、現在の値を保持しました"
+
 #. js-lingui-id: wBMjJ2
 #: src/modules/object-record/record-group/components/RecordGroupAggregateDropdownContent.tsx
 #: src/modules/object-record/record-table/record-table-footer/components/RecordTableColumnAggregateFooterDropdownContent.tsx
@@ -9043,6 +9286,7 @@ msgid "Counting recipients..."
 msgstr "受信者数を計算中…"
 
 #. js-lingui-id: NW9vMU
+#: src/modules/object-record/record-field/ui/meta-types/input/components/PhonesFieldCategoryAndCountryPicker.tsx
 #: src/modules/ui/input/components/internal/phone/components/PhoneCountryPickerDropdownButton.tsx
 msgid "Countries"
 msgstr "国"
@@ -9050,6 +9294,8 @@ msgstr "国"
 #. js-lingui-id: JNCzPW
 #: src/modules/object-metadata/hooks/useSortSubFieldChoicesForField.ts
 #: src/modules/object-record/record-field/ui/form-types/components/FormAddressFieldInput.tsx
+#: src/modules/object-record/record-field/ui/meta-types/input/components/PhonesFieldCategoryAndCountryPicker.tsx
+#: src/modules/object-record/record-field/ui/meta-types/input/components/PhonesFieldCategoryAndCountryPicker.tsx
 #: src/modules/object-record/record-form/components/RecordFormAddressFieldInput.tsx
 #: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
 #: src/modules/settings/data-model/fields/forms/address/constants/DefaultSelectionAddressWithMessages.ts
@@ -9065,7 +9311,7 @@ msgstr "作成"
 
 #. js-lingui-id: hYgDIe
 #: src/modules/settings/workspace/components/WorkspaceAccentColorPreview.tsx
-#: src/modules/side-panel/pages/page-layout/components/ChartDashboardFilterCreateForm.tsx
+#: src/modules/side-panel/pages/page-layout/components/DashboardFilterCreateForm.tsx
 #: src/modules/side-panel/pages/record-creation-form/components/SidePanelRecordCreationFormPage.tsx
 #: src/modules/views/view-picker/components/ViewPickerCreateButton.tsx
 #: src/modules/views/view-picker/components/ViewPickerEditButton.tsx
@@ -9350,11 +9596,6 @@ msgstr "ワークスペースビューの作成、編集、削除"
 msgid "Created"
 msgstr "作成済み"
 
-#. js-lingui-id: 4fBuqE
-#: src/modules/object-record/record-show/components/RecordIdentifierBarCreatedAt.tsx
-msgid "Created {beautifiedCreatedAt}"
-msgstr "作成日時 {beautifiedCreatedAt}"
-
 #. js-lingui-id: 6vWyWm
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
 #: src/modules/ai/constants/CrudToolStatusLabels.ts
@@ -9474,6 +9715,8 @@ msgstr "クレジットパッケージ"
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "Credit packs"
 msgstr "クレジットパッケージ"
 
@@ -9502,6 +9745,7 @@ msgstr "クレジット"
 #: src/modules/ai-chat/usage/components/AiChatContextUsageDetails.tsx
 #: src/modules/object-core/agents/components/CoreAgentCreditsPerDayChart.tsx
 #: src/modules/object-core/agents/components/CoreAgentRunsContent.tsx
+#: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
 #: src/modules/settings/billing/components/SettingsBillingCreditsSection.tsx
 #: src/modules/settings/billing/components/SettingsBillingSubscriptionInfo.tsx
 #: src/modules/settings/billing/constants/UsageLimitUnitLabels.ts
@@ -9872,6 +10116,8 @@ msgstr "カスタムプロバイダーは{0}席まで無料で利用できます
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "Custom roles"
 msgstr "カスタムロール"
 
@@ -9898,8 +10144,9 @@ msgid "Custom views"
 msgstr "カスタムビュー"
 
 #. js-lingui-id: T8n/Qf
-#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
-#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingLogRetentionComparisonRow.ts
+#: src/modules/settings/billing/constants/SettingsBillingLogRetentionComparisonRow.ts
+#: src/modules/settings/billing/constants/SettingsBillingLogRetentionComparisonRow.ts
 msgid "Custom, up to 3 years"
 msgstr "カスタム、最長3年"
 
@@ -9956,6 +10203,11 @@ msgstr "フィールド設定をカスタマイズ"
 #: src/modules/object-record/record-table/record-table-header/components/RecordTableHeaderPlusButtonContent.tsx
 msgid "Customize fields"
 msgstr "フィールドをカスタマイズ"
+
+#. js-lingui-id: faqkHL
+#: src/modules/object-record/record-filter/components/RecordFilterChip.tsx
+msgid "Customize filter"
+msgstr "フィルターをカスタマイズ"
 
 #. js-lingui-id: s60PUr
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectLayout.tsx
@@ -10050,6 +10302,7 @@ msgid "Daily, kept 30 days"
 msgstr "毎日、30 日間保持"
 
 #. js-lingui-id: Zz6Cxn
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 #: src/modules/settings/billing/components/SettingsBillingLimitEditForm.tsx
 #: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
 #: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
@@ -10103,7 +10356,7 @@ msgstr "ダッシュボードフィルター"
 #. js-lingui-id: OFfvOb
 #: src/modules/page-layout/dashboard-filters/components/DashboardFiltersBar.tsx
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-#: src/modules/side-panel/pages/page-layout/components/ChartDashboardFilterPicker.tsx
+#: src/modules/side-panel/pages/page-layout/components/DashboardFilterPicker.tsx
 msgid "Dashboard filters"
 msgstr "ダッシュボードのフィルター"
 
@@ -10270,7 +10523,7 @@ msgid "Date field"
 msgstr "日付フィールド"
 
 #. js-lingui-id: Lhd0oQ
-#: src/modules/settings/data-model/fields/forms/utils/getNewFieldTypeSettingsFormAi.ts
+#: src/modules/settings/data-model/fields/forms/date/constants/SettingsDateFieldFormDefinition.ts
 #: src/modules/settings/experience/components/DateTimeSettingsDateFormatSelect.tsx
 #: src/modules/settings/experience/constants/SettingsExperiencePage.ts
 msgid "Date format"
@@ -10429,14 +10682,12 @@ msgid "Default"
 msgstr "デフォルト"
 
 #. js-lingui-id: mC21D6
-#: src/modules/settings/data-model/fields/forms/address/components/SettingsDataModelFieldAddressForm.tsx
-#: src/modules/settings/data-model/fields/forms/utils/getNewFieldTypeSettingsFormAi.ts
+#: src/modules/settings/data-model/fields/forms/address/constants/SettingsAddressFieldFormDefinition.ts
 msgid "Default Country"
 msgstr "デフォルトの国"
 
 #. js-lingui-id: 4zuPQL
-#: src/modules/settings/data-model/fields/forms/phones/components/SettingsDataModelFieldPhonesForm.tsx
-#: src/modules/settings/data-model/fields/forms/utils/getNewFieldTypeSettingsFormAi.ts
+#: src/modules/settings/data-model/fields/forms/phones/constants/SettingsPhonesFieldFormDefinition.ts
 msgid "Default Country Code"
 msgstr "デフォルトの国コード"
 
@@ -10462,11 +10713,16 @@ msgstr "デフォルト役割"
 msgid "Default Role"
 msgstr "デフォルト役割"
 
+#. js-lingui-id: TlEEts
+#: src/modules/page-layout/dashboard-filters/components/DashboardFilterDefaultValueField.tsx
+#: src/modules/side-panel/pages/page-layout/components/DashboardFilterCreateForm.tsx
+#: src/modules/side-panel/pages/page-layout/components/SidePanelDashboardFilterSettings.tsx
+msgid "Default value"
+msgstr "デフォルト値"
+
 #. js-lingui-id: aQ8swY
-#: src/modules/settings/data-model/fields/forms/boolean/components/SettingsDataModelFieldBooleanForm.tsx
-#: src/modules/settings/data-model/fields/forms/currency/components/SettingsDataModelFieldCurrencyForm.tsx
-#: src/modules/settings/data-model/fields/forms/utils/getNewFieldTypeSettingsFormAi.ts
-#: src/modules/settings/data-model/fields/forms/utils/getNewFieldTypeSettingsFormAi.ts
+#: src/modules/settings/data-model/fields/forms/boolean/constants/SettingsBooleanFieldFormDefinition.ts
+#: src/modules/settings/data-model/fields/forms/currency/constants/SettingsCurrencyFieldFormDefinition.ts
 msgid "Default Value"
 msgstr "デフォルト値"
 
@@ -10552,6 +10808,8 @@ msgstr "削除"
 #: src/modules/page-layout/widgets/fields/components/FieldsConfigurationGroupDropdown.tsx
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminDeleteJobsConfirmationModal.tsx
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminQueueJobRowDropdownMenu.tsx
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 #: src/modules/settings/billing/components/SettingsBillingLimitEditForm.tsx
 #: src/modules/settings/data-model/object-details/components/SettingsObjectFieldDisabledActionDropdown.tsx
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
@@ -10831,6 +11089,11 @@ msgstr "オプションを削除"
 msgid "Delete or transfer this app registration"
 msgstr "このアプリ登録を削除または譲渡する"
 
+#. js-lingui-id: SCB5ix
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "Delete price"
+msgstr "価格を削除"
+
 #. js-lingui-id: LUsa0/
 #: src/modules/workflow/workflow-steps/workflow-actions/constants/actions/DeleteRecordAction.ts
 msgid "Delete Record"
@@ -10900,6 +11163,11 @@ msgstr "この統合を削除"
 #: src/modules/settings/billing/components/SettingsBillingLimitEditForm.tsx
 msgid "Delete this limit?"
 msgstr "この上限を削除しますか？"
+
+#. js-lingui-id: yfPdsb
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "Delete this price"
+msgstr "この価格を削除する"
 
 #. js-lingui-id: c0vHQI
 #: src/modules/settings/roles/role-settings/components/SettingsRoleSettings.tsx
@@ -11071,6 +11339,7 @@ msgstr "降順"
 #: src/modules/object-record/object-sort-dropdown/components/ObjectSortDropdownButton.tsx
 #: src/modules/side-panel/pages/page-layout/components/record-table-settings/RecordTableSettingsSortsContent.tsx
 #: src/modules/views/editable-chip/components/EditableSortChip.tsx
+#: src/modules/views/editable-chip/components/EditableSortChip.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/find-records-action/components/WorkflowFindRecordsSorts.tsx
 msgid "Descending"
 msgstr "降順"
@@ -11106,25 +11375,27 @@ msgstr "AIにさせたいことを説明してください..."
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/config-variables/components/ConfigVariableTable.tsx
+#: src/modules/settings/data-model/fields/forms/constants/SettingsFieldFormDefinition.ts
+#: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectForm.tsx
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectFormOptionRow.tsx
-#: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectFormOptionRow.tsx
-#: src/modules/settings/data-model/objects/forms/utils/buildObjectSettingsFormAiIntegration.ts
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
+#: src/modules/settings/data-model/objects/forms/constants/SettingsObjectFormDefinition.ts
+#: src/modules/settings/developers/constants/SettingsWebhookFormDefinition.ts
 #: src/modules/settings/logic-functions/components/SettingsLogicFunctionNewForm.tsx
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerToolsTable.tsx
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentTable.tsx
 #: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsSettingsTableHeader.tsx
+#: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
 #: src/modules/settings/translations/components/SettingsMetadataTranslationsSection.tsx
-#: src/modules/validation-rules/utils/buildValidationRuleSettingsFormAiIntegration.ts
+#: src/modules/validation-rules/constants/ValidationRuleFormDefinition.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowClassifyQuestionCriteria.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionCreateCalendarEvent.tsx
 #: src/pages/settings/admin-panel/SettingsAdminWorkspaceDetail.tsx
+#: src/pages/settings/ai/constants/SettingsSkillFormDefinition.ts
 #: src/pages/settings/ai/SettingsToolDetail.tsx
 #: src/pages/settings/communications/SettingsWorkspaceNewUnsubscribeTopic.tsx
 #: src/pages/settings/communications/SettingsWorkspaceNewUnsubscribeTopic.tsx
 #: src/pages/settings/communications/SettingsWorkspaceUnsubscribeTopicDetail.tsx
 #: src/pages/settings/communications/SettingsWorkspaceUnsubscribeTopicDetail.tsx
-#: src/pages/settings/data-model/SettingsObjectFieldEdit.tsx
 msgid "Description"
 msgstr "説明"
 
@@ -11140,12 +11411,14 @@ msgid "Description provided by the application"
 msgstr "アプリケーションが提供する説明"
 
 #. js-lingui-id: BBqGS9
+#: src/modules/activities/emails/editor/components/EmailBodyDeviceMenuSection.tsx
 #: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterFields.ts
+#: src/modules/side-panel/pages/email-block-settings/components/EmailViewSection.tsx
 msgid "Desktop"
 msgstr "デスクトップ"
 
 #. js-lingui-id: rZHq1P
-#: src/modules/settings/data-model/fields/forms/utils/buildNewFieldSettingsFormAiIntegration.ts
+#: src/modules/settings/data-model/fields/forms/constants/SettingsFieldFormDefinition.ts
 msgid "Destination object"
 msgstr "宛先オブジェクト"
 
@@ -11351,8 +11624,24 @@ msgstr "無効"
 msgid "Discard"
 msgstr "破棄"
 
+#. js-lingui-id: VMZx2w
+#: src/modules/activities/emails/editor/components/EmailBodyEditor.tsx
+msgid "Discard HTML"
+msgstr "HTML を破棄"
+
+#. js-lingui-id: 1AAQfm
+#: src/modules/activities/emails/editor/components/EmailBodyModeMenuSection.tsx
+#: src/modules/side-panel/pages/email-block-settings/components/EmailHtmlModeSection.tsx
+msgid "Discard HTML and start over"
+msgstr "HTML を破棄して最初からやり直す"
+
+#. js-lingui-id: nDBkVj
+#: src/modules/activities/emails/editor/components/EmailBodyEditor.tsx
+msgid "Discard HTML?"
+msgstr "HTML を破棄しますか？"
+
 #. js-lingui-id: DXsVbj
-#: src/modules/side-panel/pages/page-layout/components/ChartDashboardFilterRule.tsx
+#: src/modules/side-panel/pages/page-layout/components/DashboardFilterRule.tsx
 msgid "Disconnect {filterLabel}"
 msgstr "{filterLabel}を切断"
 
@@ -11428,8 +11717,7 @@ msgid "Display as a plain number or a percentage"
 msgstr "平坦な数値またはパーセンテージとして表示"
 
 #. js-lingui-id: e/xgrw
-#: src/modules/settings/data-model/fields/forms/date/components/SettingsDataModelFieldDateForm.tsx
-#: src/modules/settings/data-model/fields/forms/utils/getNewFieldTypeSettingsFormAi.ts
+#: src/modules/settings/data-model/fields/forms/date/constants/SettingsDateFieldFormDefinition.ts
 msgid "Display Format"
 msgstr "表示形式"
 
@@ -11534,6 +11822,11 @@ msgstr "ドキュメント"
 msgid "Does not repeat"
 msgstr "繰り返さない"
 
+#. js-lingui-id: 1JWTz1
+#: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
+msgid "doesn't contain"
+msgstr "含まない"
+
 #. js-lingui-id: U9q4zF
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
 msgid "Doesn't contain"
@@ -11630,6 +11923,8 @@ msgid "down to fields"
 msgstr "フィールド単位まで"
 
 #. js-lingui-id: 6ujaBZ
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "down to fields and rows"
@@ -11954,6 +12249,7 @@ msgid "eddy@gmail.com, @apple.com"
 msgstr "eddy@gmail.com, @apple.com"
 
 #. js-lingui-id: ePK91l
+#: src/modules/activities/emails/editor/components/EmailBodyViewMenuSection.tsx
 #: src/modules/activities/emails/recipients/components/EmailRecipientChipMenuContent.tsx
 #: src/modules/navigation-menu-item/display/folder/components/NavigationMenuItemFolderNavigationDrawerItemDropdown.tsx
 #: src/modules/object-core/agents/constants/CoreAgentRecordAccessLevels.ts
@@ -11965,6 +12261,7 @@ msgstr "eddy@gmail.com, @apple.com"
 #: src/modules/settings/data-model/objects/components/SettingsObjectInactiveMenuDropDown.tsx
 #: src/modules/settings/profile/components/EmailField.tsx
 #: src/modules/settings/roles/role-permissions/object-overrides/constants/SettingsRoleObjectPermissionIconConfig.ts
+#: src/modules/side-panel/pages/email-block-settings/components/EmailViewSection.tsx
 #: src/modules/views/view-picker/components/ViewPickerOptionDropdown.tsx
 msgid "Edit"
 msgstr "編集"
@@ -12017,11 +12314,6 @@ msgstr "列を編集"
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
 msgid "Edit data structure and fields"
 msgstr "データ構造とフィールドを編集する"
-
-#. js-lingui-id: O32mmL
-#: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectFormOptionRow.tsx
-msgid "Edit description"
-msgstr "説明を編集"
 
 #. js-lingui-id: ZwR0Vd
 #: src/modules/side-panel/pages/email-block-settings/components/EmailBoxSidesInput.tsx
@@ -12204,6 +12496,11 @@ msgstr "サブドメイン名を編集するか、カスタムドメインを設
 msgid "Editable Profile Fields"
 msgstr "編集できるプロフィールのフィールド"
 
+#. js-lingui-id: MRZxAn
+#: src/modules/activities/emails/components/ChatThreadMessage.tsx
+msgid "Edited"
+msgstr "編集済み"
+
 #. js-lingui-id: uBAxNB
 #: src/modules/object-record/record-sharing/constants/RecordShareAccessLevelOptions.ts
 #: src/modules/side-panel/pages/page-layout/components/dropdown-content/FieldWidgetLayoutDropdownContent.tsx
@@ -12276,6 +12573,7 @@ msgstr "キャンペーンメール、トピック、または開封・クリッ
 #. js-lingui-id: yX/pF3
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "Email and chat"
 msgstr "メールとチャット"
 
@@ -12289,10 +12587,20 @@ msgstr "メールとチャット"
 msgid "Email and password are required"
 msgstr "メールアドレスとパスワードは必須です"
 
+#. js-lingui-id: HZ02A6
+#: src/modules/activities/emails/editor/components/EmailBodyOptionsMenu.tsx
+msgid "Email body options"
+msgstr "メール本文のオプション"
+
 #. js-lingui-id: unEEog
 #: src/pages/settings/security/SettingsSecurityApprovedAccessDomain.tsx
 msgid "Email cannot be empty"
 msgstr "メールアドレスは空にできません"
+
+#. js-lingui-id: 0yFyUn
+#: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
+msgid "Email Categories"
+msgstr "メールカテゴリ"
 
 #. js-lingui-id: ioPfqt
 #: src/modules/settings/unsubscribe-topics/components/SettingsWorkspaceUnsubscribeTopicSection.tsx
@@ -12343,6 +12651,11 @@ msgstr "メールまたはドメインはすでにブロックリストに登録
 #: src/modules/settings/unsubscribers/utils/getUnsubscribePageHeaderDescription.ts
 msgid "Email preferences for {recipientEmailAddress}"
 msgstr "{recipientEmailAddress} のメール設定"
+
+#. js-lingui-id: ccVY/K
+#: src/modules/activities/emails/editor/components/EmailDocumentPreview.tsx
+msgid "Email preview"
+msgstr "メールのプレビュー"
 
 #. js-lingui-id: xUDbZ0
 #: src/modules/settings/usage/constants/UsageOperationTypeLabels.ts
@@ -12684,7 +12997,7 @@ msgstr "エンドポイント"
 
 #. js-lingui-id: T3juzf
 #: src/modules/log-console/constants/LogConsoleSources.tsx
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
+#: src/modules/settings/developers/constants/SettingsWebhookFormDefinition.ts
 msgid "Endpoint URL"
 msgstr "エンドポイントURL"
 
@@ -12873,7 +13186,7 @@ msgid "Enter CC emails, comma-separated"
 msgstr "CC のメールアドレスをカンマ区切りで入力"
 
 #. js-lingui-id: FSFabs
-#: src/modules/object-record/advanced-filter/utils/getAdvancedFilterInputPlacedholderText.ts
+#: src/modules/object-record/advanced-filter/utils/getAdvancedFilterInputPlaceholderText.ts
 msgid "Enter date"
 msgstr "日付を入力してください"
 
@@ -12940,7 +13253,7 @@ msgid "Enter Message-ID to reply to"
 msgstr "返信先の Message-ID を入力"
 
 #. js-lingui-id: 5L6L8T
-#: src/modules/object-record/advanced-filter/utils/getAdvancedFilterInputPlacedholderText.ts
+#: src/modules/object-record/advanced-filter/utils/getAdvancedFilterInputPlaceholderText.ts
 msgid "Enter number"
 msgstr "数値を入力"
 
@@ -13046,7 +13359,7 @@ msgstr "有効な JSON を入力してください。"
 #. js-lingui-id: pubQie
 #: src/modules/object-core/filters/components/CoreObjectFilterValueInput.tsx
 #: src/modules/object-record/advanced-filter/components/AdvancedFilterDropdownTextInput.tsx
-#: src/modules/object-record/advanced-filter/utils/getAdvancedFilterInputPlacedholderText.ts
+#: src/modules/object-record/advanced-filter/utils/getAdvancedFilterInputPlaceholderText.ts
 #: src/modules/object-record/record-field/ui/meta-types/input/components/ArrayFieldInput.tsx
 #: src/modules/object-record/record-form/components/RecordFormArrayFieldInput.tsx
 #: src/modules/settings/admin-panel/config-variables/components/ConfigVariableDatabaseInput.tsx
@@ -13057,7 +13370,7 @@ msgid "Enter value"
 msgstr "値を入力してください"
 
 #. js-lingui-id: hY7Lb3
-#: src/modules/object-record/advanced-filter/utils/getAdvancedFilterInputPlacedholderText.ts
+#: src/modules/object-record/advanced-filter/utils/getAdvancedFilterInputPlaceholderText.ts
 msgid "Enter value for {fieldLabel}"
 msgstr "{fieldLabel}の値を入力してください"
 
@@ -13076,6 +13389,16 @@ msgstr "テキストを入力"
 #: src/modules/settings/two-factor-authentication/components/TwoFactorAuthenticationOtpConfirmationDialog.tsx
 msgid "Enter your two-factor authentication code to confirm."
 msgstr "確認のため、二要素認証コードを入力してください。"
+
+#. js-lingui-id: GpB8YV
+#: src/modules/settings/billing/constants/BillingPlanLabels.ts
+msgid "Enterprise"
+msgstr "エンタープライズ"
+
+#. js-lingui-id: rmZVdg
+#: src/modules/settings/components/SettingsEnterpriseFeatureGateCard.tsx
+msgid "Enterprise feature"
+msgstr ""
 
 #. js-lingui-id: YKwRCb
 #: src/modules/salesfarce/components/SalesfarceBadge.tsx
@@ -13173,6 +13496,11 @@ msgstr "アプリの削除中にエラーが発生しました"
 msgid "Error deleting invitation"
 msgstr "招待の削除エラー"
 
+#. js-lingui-id: FsJTZF
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "Error deleting price"
+msgstr "価格の削除中にエラーが発生しました"
+
 #. js-lingui-id: cyvTSq
 #: src/modules/settings/security/components/sso/SettingsSecuritySsoRowDropdownMenu.tsx
 msgid "Error deleting SSO Identity Provider"
@@ -13187,6 +13515,11 @@ msgstr "SSOアイデンティティプロバイダーの編集エラー"
 #: src/modules/activities/timeline-activities/rows/calendar/components/EventCardCalendarEvent.tsx
 msgid "Error loading calendar event"
 msgstr "カレンダーイベントの読み込みエラー"
+
+#. js-lingui-id: 5zcL7M
+#: src/modules/activities/timeline-activities/rows/call/components/EventCardCall.tsx
+msgid "Error loading call"
+msgstr "通話の読み込みエラー"
 
 #. js-lingui-id: 2GvilU
 #: src/modules/activities/timeline-activities/rows/message/components/EventCardMessage.tsx
@@ -13232,6 +13565,11 @@ msgstr "変数のリセット中にエラーが発生しました"
 #: src/pages/settings/applications/tabs/SettingsApplicationRegistrationOAuthTab.tsx
 msgid "Error rotating client secret"
 msgstr "クライアントシークレットのローテーション中にエラーが発生しました"
+
+#. js-lingui-id: wbaWJF
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "Error saving price"
+msgstr "価格の保存中にエラーが発生しました"
 
 #. js-lingui-id: 2AvJlR
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
@@ -13741,6 +14079,7 @@ msgid "Expand sidebar"
 msgstr "サイドバーを展開する"
 
 #. js-lingui-id: 4bQAS8
+#: src/modules/activities/emails/editor/components/EmailBodyEditor.tsx
 #: src/modules/advanced-text-editor/components/FormAdvancedTextFieldInput.tsx
 msgid "Expand to full screen"
 msgstr "フルスクリーンに拡大"
@@ -13954,6 +14293,11 @@ msgstr "失敗"
 #: src/modules/object-core/workflows/components/CoreWorkflowOverviewTab.tsx
 msgid "Failed · 14d"
 msgstr "失敗 · 14日"
+
+#. js-lingui-id: FFlA6N
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgid "Failed call"
+msgstr "失敗した通話"
 
 #. js-lingui-id: hGfbkg
 #: src/modules/activities/files/utils/downloadFile.ts
@@ -14570,10 +14914,14 @@ msgstr "フォールバックします"
 
 #. js-lingui-id: ocUvR+
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownBooleanSelect.tsx
+#: src/modules/object-record/object-filter-dropdown/hooks/useGetInitialFilterValue.ts
 #: src/modules/object-record/record-board/record-board-column/utils/getAggregateOperationShortLabel.ts
+#: src/modules/object-record/record-filter/hooks/useGetRecordFilterDisplayValue.ts
 #: src/modules/object-record/record-form/components/RecordFormBooleanFieldInput.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardBooleanFilterChip.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardBooleanFilterDropdownContent.tsx
+#: src/modules/settings-form-ai/constants/SettingsFormAiBooleanField.ts
 #: src/modules/settings/data-model/fields/forms/boolean/constants/BooleanDataModelSelectOptions.ts
-#: src/modules/settings/data-model/objects/forms/utils/buildObjectSettingsFormAiIntegration.ts
 #: src/modules/side-panel/pages/page-layout/components/dropdown-content/ChartRatioOptionValueSelectionDropdownContent.tsx
 #: src/modules/side-panel/pages/page-layout/hooks/useChartSettingsValues.ts
 #: src/modules/ui/field/display/components/BooleanDisplay.tsx
@@ -14585,14 +14933,7 @@ msgstr "偽"
 msgid "Fast"
 msgstr "高速"
 
-#. js-lingui-id: x77Ptp
-#: src/modules/navigation-menu-item/common/constants/NavigationMenuBuiltInSections.ts
-#: src/modules/navigation-menu-item/display/built-in-sections/components/NavigationMenuAiChatFavoritesSection.tsx
-msgid "Favorite chats"
-msgstr "お気に入りのチャット"
-
 #. js-lingui-id: X9kySA
-#: src/modules/inbox/components/NavigationDrawerInboxFavoritesSection.tsx
 #: src/modules/navigation-menu-item/common/constants/NavigationMenuBuiltInSections.ts
 #: src/modules/navigation-menu-item/display/sections/favorites/components/FavoritesSection.tsx
 msgid "Favorites"
@@ -14619,6 +14960,11 @@ msgstr "機能の有効期限"
 msgid "Feedback: {feedback}"
 msgstr "フィードバック: {feedback}"
 
+#. js-lingui-id: w9PLs0
+#: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
+msgid "Fewer credits"
+msgstr "少ないクレジット"
+
 #. js-lingui-id: 2lOBKV
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
 msgid "field"
@@ -14627,7 +14973,7 @@ msgstr "フィールド"
 #. js-lingui-id: AXjA78
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterFieldSelect.tsx
 #: src/modules/settings/applications/constants/ApplicationContentFilterLabels.ts
-#: src/modules/settings/developers/components/WebhookEntitySelect.tsx
+#: src/modules/settings/developers/constants/WebhookMetadataOptions.ts
 #: src/modules/side-panel/pages/page-layout/components/dropdown-content/FieldWidgetLayoutDropdownContent.tsx
 #: src/modules/side-panel/pages/page-layout/components/record-page/SidePanelRecordPageFieldSettings.tsx
 #: src/modules/side-panel/pages/page-layout/components/record-page/SidePanelRecordPageFieldSettings.tsx
@@ -14736,7 +15082,7 @@ msgid "Field-level permissions"
 msgstr "フィールドレベルの権限"
 
 #. js-lingui-id: 566M+6
-#: src/modules/side-panel/pages/page-layout/components/ChartDashboardFilterRule.tsx
+#: src/modules/side-panel/pages/page-layout/components/DashboardFilterRule.tsx
 msgid "Field: {fieldLabel}"
 msgstr "フィールド: {fieldLabel}"
 
@@ -14751,6 +15097,7 @@ msgstr "フィールド: {fieldLabel}"
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
+#: src/modules/settings/data-model/indexes/forms/constants/SettingsObjectIndexFormDefinition.ts
 #: src/modules/settings/data-model/object-details/components/SettingsObjectIndexTable.tsx
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectFields.tsx
 #: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
@@ -14762,7 +15109,6 @@ msgstr "フィールド: {fieldLabel}"
 #: src/modules/side-panel/pages/record-creation-form-settings/components/SidePanelRecordCreationFormSettingsPage.tsx
 #: src/modules/side-panel/utils/getSidePanelSubPageTitle.ts
 #: src/pages/settings/data-model/constants/SettingsObjectTableMetadata.ts
-#: src/pages/settings/data-model/new-index/SettingsObjectNewIndex.tsx
 #: src/pages/settings/layout/SettingsLayoutViewDetail.tsx
 msgid "Fields"
 msgstr "フィールド"
@@ -14988,7 +15334,7 @@ msgid "Filter limits"
 msgstr "上限をフィルター"
 
 #. js-lingui-id: j4aLwW
-#: src/modules/side-panel/pages/page-layout/components/ChartDashboardFilterCreateForm.tsx
+#: src/modules/side-panel/pages/page-layout/components/DashboardFilterCreateForm.tsx
 msgid "Filter name"
 msgstr "フィルター名"
 
@@ -15023,7 +15369,7 @@ msgid "filtering"
 msgstr "絞り込み"
 
 #. js-lingui-id: cSev+j
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
+#: src/modules/settings/developers/constants/SettingsWebhookFormDefinition.ts
 #: src/modules/side-panel/utils/getSidePanelSubPageTitle.ts
 #: src/modules/side-panel/utils/getSidePanelSubPageTitle.ts
 #: src/pages/settings/layout/SettingsLayoutViewDetail.tsx
@@ -15121,7 +15467,7 @@ msgid "First event"
 msgstr "最初のイベント"
 
 #. js-lingui-id: V1EGGU
-#: src/modules/activities/emails/hooks/useCampaignEmailEditorVariables.ts
+#: src/modules/activities/emails/hooks/useCampaignVariables.ts
 #: src/modules/object-metadata/hooks/useSortSubFieldChoicesForField.ts
 #: src/modules/object-record/record-field/ui/form-types/components/FormFullNameFieldInput.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/FullNameFieldInput.tsx
@@ -15281,8 +15627,7 @@ msgid "Form updated"
 msgstr "フォームを更新しました"
 
 #. js-lingui-id: kI1qVD
-#: src/modules/settings/data-model/fields/forms/currency/components/SettingsDataModelFieldCurrencyForm.tsx
-#: src/modules/settings/data-model/fields/forms/utils/getNewFieldTypeSettingsFormAi.ts
+#: src/modules/settings/data-model/fields/forms/currency/constants/SettingsCurrencyFieldFormDefinition.ts
 #: src/modules/side-panel/pages/page-layout/components/__stories__/ChartSettings.stories.tsx
 #: src/modules/side-panel/pages/page-layout/constants/settings/ChartConfigurationSettingLabels.ts
 msgid "Format"
@@ -15318,17 +15663,13 @@ msgid "Forms are meant for manual triggers"
 msgstr "フォームは手動トリガー用です"
 
 #. js-lingui-id: lpxWKi
-#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSectionContent.tsx
-#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSectionContent.tsx
-#: src/modules/settings/data-model/fields/forms/utils/buildNewFieldSettingsFormAiIntegration.ts
+#: src/modules/settings/data-model/fields/forms/constants/SettingsFieldFormDefinition.ts
 #: src/modules/settings/data-model/object-details/components/SettingsObjectFieldItemTableRow.tsx
 msgid "Formula"
 msgstr "数式"
 
 #. js-lingui-id: 2eN5Wv
-#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSectionContent.tsx
-#: src/modules/settings/data-model/fields/forms/formula/components/SettingsDataModelFieldFormulaSectionContent.tsx
-#: src/modules/settings/data-model/fields/forms/utils/buildNewFieldSettingsFormAiIntegration.ts
+#: src/modules/settings/data-model/fields/forms/constants/SettingsFieldFormDefinition.ts
 msgid "Formula currency"
 msgstr "数式の通貨"
 
@@ -15434,6 +15775,11 @@ msgstr "差出人"
 msgid "From {0}, you will be charged {priceLabel}."
 msgstr "{0} 以降、{priceLabel} が請求されます。"
 
+#. js-lingui-id: aCXNJO
+#: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
+msgid "From {minimumDisplay} to {maximumDisplay} credits, ${unitPriceDisplay} per credit."
+msgstr "{minimumDisplay}～{maximumDisplay}クレジット、1クレジットあたり${unitPriceDisplay}。"
+
 #. js-lingui-id: qR8gT9
 #: src/utils/cron-to-human/descriptors/getDayOfWeekDescription.ts
 msgid "from {startDay} to {endDay}"
@@ -15480,8 +15826,7 @@ msgid "Front components in iframes"
 msgstr "iframe 内のフロントコンポーネント"
 
 #. js-lingui-id: g2Tj8R
-#: src/modules/settings/data-model/fields/forms/currency/components/SettingsDataModelFieldCurrencyForm.tsx
-#: src/modules/settings/data-model/fields/forms/utils/getNewFieldTypeSettingsFormAi.ts
+#: src/modules/settings/data-model/fields/forms/currency/constants/CurrencyFormatSelectOptions.ts
 #: src/modules/side-panel/pages/page-layout/utils/getChartNumberFormatLabel.ts
 msgid "Full"
 msgstr "フル"
@@ -15507,7 +15852,7 @@ msgid "full admin panel access"
 msgstr "管理パネルへのフルアクセス"
 
 #. js-lingui-id: 0W0FHK
-#: src/modules/activities/emails/hooks/useCampaignEmailEditorVariables.ts
+#: src/modules/activities/emails/hooks/useCampaignVariables.ts
 #: src/modules/object-record/record-field/ui/meta-types/input/components/FullNameFieldInput.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/FullNameFieldInput.tsx
 msgid "Full name"
@@ -15543,6 +15888,8 @@ msgid "Full-height Widget"
 msgstr "全高ウィジェット"
 
 #. js-lingui-id: hdxwWi
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
@@ -15783,7 +16130,7 @@ msgid "Getting started steps"
 msgstr "はじめにの手順"
 
 #. js-lingui-id: XXtAx5
-#: src/modules/settings/data-model/indexes/forms/components/SettingsObjectIndexOptionsForm.tsx
+#: src/modules/settings/data-model/indexes/forms/constants/SettingsObjectIndexTypeLabels.ts
 msgid "GIN (full-text search and JSONB)"
 msgstr "GIN（全文検索およびJSONB向け）"
 
@@ -15837,6 +16184,7 @@ msgid "Go to"
 msgstr "移動先"
 
 #. js-lingui-id: y0SPQU
+#: src/modules/settings/billing/hooks/usePurchaseCreditOneTimeTopUp.tsx
 #: src/modules/settings/billing/hooks/useWaitForPaymentRecovery.tsx
 msgid "Go to billing"
 msgstr "請求情報へ移動します。‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎‎】【。】【”】【pluralForm"
@@ -16307,6 +16655,7 @@ msgstr "非表示"
 #: src/modules/object-record/advanced-filter/components/AdvancedFilterFieldSelectMenu.tsx
 #: src/modules/object-record/object-sort-dropdown/components/ObjectSortDropdownButton.tsx
 #: src/modules/views/components/ViewBarFilterDropdownFieldSelectMenu.tsx
+#: src/modules/views/editable-chip/components/EditableFilterChipFieldMenu.tsx
 msgid "Hidden fields"
 msgstr "非表示フィールド"
 
@@ -16429,6 +16778,7 @@ msgstr "パートナーに依頼して、Twenty の導入とカスタマイズ�
 #. js-lingui-id: i0qMbr
 #: src/modules/ai-chat/instance/components/AiChatNewThreadPageActions.tsx
 #: src/modules/navigation-menu-item/display/hooks/useHomeNavigationMenuTab.ts
+#: src/modules/settings/data-model/fields/forms/categories/components/SettingsDataModelFieldCategoriesForm.tsx
 msgid "Home"
 msgstr "ホーム"
 
@@ -16540,8 +16890,14 @@ msgstr "html"
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
+#: src/modules/side-panel/pages/email-block-settings/components/EmailHtmlModeSection.tsx
 msgid "HTML"
 msgstr "HTML"
+
+#. js-lingui-id: zsK9mH
+#: src/modules/activities/emails/editor/components/EmailBodyEditor.tsx
+msgid "HTML email"
+msgstr "HTMLメール"
 
 #. js-lingui-id: LUTGt0
 #: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTestTab.tsx
@@ -16648,10 +17004,11 @@ msgid "iCal UID"
 msgstr "iCal UID"
 
 #. js-lingui-id: wwu18a
-#: src/modules/settings/data-model/fields/forms/utils/buildNewFieldSettingsFormAiIntegration.ts
-#: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectAboutForm.tsx
-#: src/modules/settings/data-model/objects/forms/utils/buildObjectSettingsFormAiIntegration.ts
-#: src/modules/validation-rules/utils/buildValidationRuleSettingsFormAiIntegration.ts
+#: src/modules/settings/data-model/fields/forms/constants/SettingsFieldFormDefinition.ts
+#: src/modules/settings/data-model/objects/forms/constants/SettingsObjectFormDefinition.ts
+#: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
+#: src/modules/validation-rules/constants/ValidationRuleFormDefinition.ts
+#: src/pages/settings/ai/constants/SettingsSkillFormDefinition.ts
 #: src/pages/settings/applications/tabs/SettingsApplicationCommandMenuItemSettingsTab.tsx
 #: src/pages/settings/layout/SettingsLayoutViewDetail.tsx
 msgid "Icon"
@@ -16668,7 +17025,7 @@ msgid "Icon and Name"
 msgstr "アイコンと名前"
 
 #. js-lingui-id: PHl3wn
-#: src/modules/settings/data-model/fields/forms/utils/buildNewFieldSettingsFormAiIntegration.ts
+#: src/modules/settings/data-model/fields/forms/constants/SettingsFieldFormDefinition.ts
 msgid "Icon on destination"
 msgstr "宛先のアイコン"
 
@@ -16770,7 +17127,7 @@ msgstr "画像"
 #. js-lingui-id: hG89Ed
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
-#: src/modules/side-panel/pages/email-block-settings/components/EmailBlockInsertList.tsx
+#: src/modules/side-panel/pages/email-block-settings/components/EmailImageInsertItem.tsx
 #: src/pages/settings/admin-panel/SettingsAdminNewAiModel.tsx
 msgid "Image"
 msgstr "画像"
@@ -17055,6 +17412,8 @@ msgid "Inactive Skill Options"
 msgstr "非アクティブなスキルのオプション"
 
 #. js-lingui-id: Gp4Yi6
+#: src/modules/command-menu-item/display/components/SidePanelCommandMenuItemDisplayPage.tsx
+#: src/modules/inbox/components/NavigationDrawerPersonalInboxLink.tsx
 #: src/modules/navigation-menu-item/common/constants/NavigationMenuBuiltInSections.ts
 #: src/modules/settings/experience/components/SettingsExperienceNotificationsTab.tsx
 msgid "Inbox"
@@ -17080,6 +17439,11 @@ msgstr "座席ごとに含まれるクレジット"
 #: src/modules/settings/applications/components/SettingsApplicationContentSummarySection.tsx
 msgid "Includes"
 msgstr "含まれる"
+
+#. js-lingui-id: RLj2uV
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgid "Incoming call"
+msgstr "着信通話"
 
 #. js-lingui-id: mtGDyy
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingContent.tsx
@@ -17120,7 +17484,7 @@ msgstr "インデックス"
 
 #. js-lingui-id: EIrE3l
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
-#: src/modules/settings/developers/components/WebhookEntitySelect.tsx
+#: src/modules/settings/developers/constants/WebhookMetadataOptions.ts
 msgid "Index"
 msgstr "インデックス"
 
@@ -17133,6 +17497,11 @@ msgstr "インデックスが作成されました"
 #: src/modules/settings/data-model/object-details/components/tabs/SettingsObjectIndexesSection.tsx
 msgid "Index deleted"
 msgstr "インデックスが削除されました"
+
+#. js-lingui-id: R8LmVW
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+msgid "Index management"
+msgstr "インデックス管理"
 
 #. js-lingui-id: pZ/USH
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
@@ -17215,6 +17584,11 @@ msgstr "入力設定"
 #: src/modules/ai-chat/usage/components/AiChatContextUsageDetails.tsx
 msgid "Input tokens"
 msgstr "入力トークン"
+
+#. js-lingui-id: S8Yqbl
+#: src/modules/side-panel/hooks/useOpenEmailBlockSettingsInSidePanel.ts
+msgid "Insert"
+msgstr "挿入"
 
 #. js-lingui-id: Dlxuac
 #: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTestTab.tsx
@@ -17381,7 +17755,7 @@ msgstr "AIのための指示"
 #: src/modules/side-panel/pages/ai-chat-prompt-details/components/SidePanelAiChatPromptDetailsPageContent.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentGenerateStepPromptTab.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/form-action/components/WorkflowEditActionFormBuilder.tsx
-#: src/pages/settings/ai/components/SettingsSkillFormContent.tsx
+#: src/pages/settings/ai/constants/SettingsSkillFormDefinition.ts
 msgid "Instructions"
 msgstr "指示"
 
@@ -17447,6 +17821,11 @@ msgstr "間隔切替がキャンセルされました。"
 #: src/modules/settings/two-factor-authentication/components/DeleteTwoFactorAuthenticationMethod.tsx
 msgid "Invalid 2FA information."
 msgstr "無効な2FA情報。"
+
+#. js-lingui-id: 5zbbOn
+#: src/modules/settings/applications/validation-schemas/applicationRegistrationPriceFormSchema.ts
+msgid "Invalid amount"
+msgstr "無効な金額"
 
 #. js-lingui-id: 9TgH9p
 #: src/modules/settings/security/components/SettingsSecurityAuthBypassOptionsList.tsx
@@ -17593,6 +17972,11 @@ msgstr "無効な数値"
 msgid "Invalid or expired code."
 msgstr "コードが無効か、有効期限が切れています。"
 
+#. js-lingui-id: jhMTGZ
+#: src/pages/front-components/FrontComponentPreviewPage.tsx
+msgid "Invalid preview link."
+msgstr "無効なプレビューリンクです。"
+
 #. js-lingui-id: sBZMWb
 #: src/modules/page-layout/widgets/components/PageLayoutWidgetNoDataDisplay.tsx
 msgid "Invalid URL"
@@ -17698,11 +18082,21 @@ msgstr "請求書"
 msgid "Iris"
 msgstr "アイリス"
 
+#. js-lingui-id: e0sHua
+#: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
+msgid "is"
+msgstr "である"
+
 #. js-lingui-id: W153SA
 #: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterOperatorLabel.ts
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
 msgid "Is"
 msgstr "である"
+
+#. js-lingui-id: EKHLgg
+#: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
+msgid "is after or equal"
+msgstr "が以降（同日を含む）"
 
 #. js-lingui-id: jI6+Q3
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
@@ -17714,25 +18108,50 @@ msgstr "が以降（同日を含む）"
 msgid "Is any of"
 msgstr "次のいずれかである"
 
+#. js-lingui-id: c5G6RY
+#: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
+msgid "is before"
+msgstr "前である"
+
 #. js-lingui-id: NgIlDJ
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
 msgid "Is before"
 msgstr "前である"
+
+#. js-lingui-id: w69moh
+#: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
+msgid "is between"
+msgstr "次の範囲内"
 
 #. js-lingui-id: mayM2x
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
 msgid "Is between"
 msgstr "〜の間である"
 
+#. js-lingui-id: 5YQ+ks
+#: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
+msgid "is empty"
+msgstr "空である"
+
 #. js-lingui-id: Hte7bc
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
 msgid "Is empty"
 msgstr "空である"
 
+#. js-lingui-id: 8+pwcF
+#: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
+msgid "is in future"
+msgstr "未来にある"
+
 #. js-lingui-id: glSyvW
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
 msgid "Is in future"
 msgstr "未来にある"
+
+#. js-lingui-id: ZP475r
+#: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
+msgid "is in past"
+msgstr "過去にある"
 
 #. js-lingui-id: F9Vw4E
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
@@ -17743,6 +18162,11 @@ msgstr "過去にある"
 #: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterOperatorLabel.ts
 msgid "Is none of"
 msgstr "次のいずれでもない"
+
+#. js-lingui-id: kihN8/
+#: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
+msgid "is not"
+msgstr "でない"
 
 #. js-lingui-id: 5pz6vU
 #: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterOperatorLabel.ts
@@ -17800,10 +18224,20 @@ msgstr "有効なURLではありません"
 msgid "is not a valid UUID"
 msgstr "有効なUUIDではありません"
 
+#. js-lingui-id: Y6yeW3
+#: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
+msgid "is not empty"
+msgstr "空ではない"
+
 #. js-lingui-id: ldI7NO
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
 msgid "Is not empty"
 msgstr "空でない"
+
+#. js-lingui-id: fcAA4A
+#: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
+msgid "is not null"
+msgstr "nullでない"
 
 #. js-lingui-id: HQFVAU
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
@@ -17814,6 +18248,11 @@ msgstr "Nullでない"
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
 msgid "Is relative"
 msgstr "相対である"
+
+#. js-lingui-id: 7YHIRC
+#: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
+msgid "is today{timeZoneAbbreviationSuffix}"
+msgstr "が今日{timeZoneAbbreviationSuffix}"
 
 #. js-lingui-id: 8vhfz7
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
@@ -17834,6 +18273,11 @@ msgstr "発行者URI"
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalArgumentsCard.tsx
 msgid "It moves to Deleted, where you can restore it"
 msgstr "削除済みに移動します。 այնտեղから復元できます"
+
+#. js-lingui-id: 5Z7p63
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalEmailCard.tsx
+msgid "It was written in HTML, which emails from the assistant no longer use. Discard it and ask the assistant to write it again."
+msgstr "これはHTMLで作成されていますが、アシスタントからのメールではHTMLは使用されなくなりました。破棄して、アシスタントにもう一度作成するよう依頼してください。"
 
 #. js-lingui-id: Lj7sBL
 #: src/modules/localization/hooks/useLocaleOptions.ts
@@ -18112,6 +18556,7 @@ msgstr "ラボ"
 
 #. js-lingui-id: 87a/t/
 #: src/modules/object-record/record-field/ui/meta-types/input/components/LinksFieldEditInputs.tsx
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerLabelField.tsx
 #: src/modules/settings/mcp-servers/components/SettingsMcpServersTable.tsx
 #: src/modules/settings/translations/components/SettingsMetadataTranslationsSection.tsx
@@ -18122,6 +18567,7 @@ msgstr "ラボ"
 #: src/modules/workflow/workflow-steps/workflow-actions/form-action/components/WorkflowFormFieldSettingsText.tsx
 #: src/pages/settings/admin-panel/SettingsAdminNewAiModel.tsx
 #: src/pages/settings/admin-panel/SettingsAdminNewAiProvider.tsx
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationCommandMenuItemSettingsTab.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationTimelineActivityTypeSettingsTab.tsx
 msgid "Label"
@@ -18133,6 +18579,7 @@ msgid "Label is not transliterable"
 msgstr "ラベルは翻字できません"
 
 #. js-lingui-id: w8Rv8T
+#: src/modules/settings/applications/validation-schemas/applicationRegistrationPriceFormSchema.ts
 #: src/modules/settings/mcp-servers/validation-schemas/mcpServerFormSchema.ts
 #: src/pages/settings/admin-panel/SettingsAdminNewAiModel.tsx
 #: src/pages/settings/admin-panel/SettingsAdminNewAiProvider.tsx
@@ -18348,7 +18795,7 @@ msgid "Last message"
 msgstr "最後のメッセージ"
 
 #. js-lingui-id: 1ZaQUH
-#: src/modules/activities/emails/hooks/useCampaignEmailEditorVariables.ts
+#: src/modules/activities/emails/hooks/useCampaignVariables.ts
 #: src/modules/object-metadata/hooks/useSortSubFieldChoicesForField.ts
 #: src/modules/object-record/record-field/ui/form-types/components/FormFullNameFieldInput.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/FullNameFieldInput.tsx
@@ -18505,7 +18952,7 @@ msgid "Layout"
 msgstr "レイアウト"
 
 #. js-lingui-id: MZiD3f
-#: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsSettingsSection.tsx
+#: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
 msgid "Layout All Access"
 msgstr "レイアウトへの全アクセス"
 
@@ -18526,7 +18973,7 @@ msgid "Layout mode: {0}"
 msgstr "レイアウトモード: {0}"
 
 #. js-lingui-id: Yu6DEI
-#: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsSettingsSection.tsx
+#: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
 msgid "Layout permissions"
 msgstr "レイアウト権限"
 
@@ -18660,6 +19107,11 @@ msgstr "作成者がプライベートなワークフローを他のメンバー
 msgid "Let dashboards have filters that viewers can change. Each filter applies to the widgets that use it."
 msgstr "閲覧者が変更できるフィルターをダッシュボードに追加できます。各フィルターは、それを使用するウィジェットに適用されます。"
 
+#. js-lingui-id: o0fNx6
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Let developers set the prices of their applications in the registration settings instead of the manifest."
+msgstr "開発者がマニフェストではなく登録設定でアプリケーションの価格を設定できるようにします。"
+
 #. js-lingui-id: aTNzjg
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectOpenRecordInPicker.tsx
 msgid "Let each member decide for themselves"
@@ -18684,6 +19136,16 @@ msgstr "個々のレコードを制限および共有できるようにします
 #: src/modules/settings/members/components/MemberTwoFactorAuthenticationRecoverySection.tsx
 msgid "Let this member sign in again if they lost their authenticator app"
 msgstr "認証アプリを紛失した場合に、このメンバーが再度サインインできるようにします"
+
+#. js-lingui-id: lVGTDt
+#: src/modules/settings/data-model/fields/forms/categories/components/SettingsDataModelFieldCategoriesForm.tsx
+msgid "Let users pick a category for each email address, e.g. Work or Personal"
+msgstr "ユーザーが各メールアドレスのカテゴリを選択できるようにする（例: 仕事または個人）"
+
+#. js-lingui-id: WQwPmc
+#: src/modules/settings/data-model/fields/forms/categories/components/SettingsDataModelFieldCategoriesForm.tsx
+msgid "Let users pick a category for each phone number, e.g. Mobile or Work"
+msgstr "ユーザーが各電話番号のカテゴリを選択できるようにする（例: 携帯電話または仕事）"
 
 #. js-lingui-id: RIWS8s
 #: src/modules/ai-chat/workspace-setup/components/WorkspaceSetupChatPreamble.tsx
@@ -18829,10 +19291,10 @@ msgstr "制限"
 msgid "Limits could not be loaded."
 msgstr "上限を読み込めませんでした。"
 
-#. js-lingui-id: iGG0MA
+#. js-lingui-id: ZqqV9c
 #: src/modules/settings/billing/components/SettingsBillingLimitsTable.tsx
-msgid "Limits on members, API keys and apps require the Organization plan."
-msgstr "メンバー、API キー、アプリに対する上限には Organization プランが必要です。"
+msgid "Limits on members, API keys and apps require the {usageLimitPlanLabel} plan."
+msgstr ""
 
 #. js-lingui-id: DXCDta
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
@@ -18941,6 +19403,11 @@ msgstr "{objectLabel} をリンクしました"
 #: src/modules/ai-chat/usage/components/AiChatContextChatDetailsFields.tsx
 msgid "Linked records"
 msgstr "リンクされたレコード"
+
+#. js-lingui-id: ZAl4Is
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+msgid "LinkedIn messaging"
+msgstr "LinkedInメッセージ"
 
 #. js-lingui-id: tVNrrY
 #: src/modules/settings/data-model/constants/SettingsCompositeFieldTypeConfigs.ts
@@ -19201,15 +19668,16 @@ msgstr "進捗を読み込んでいます"
 
 #. js-lingui-id: Z3FXyt
 #: src/modules/activities/timeline-activities/rows/calendar/components/EventCardCalendarEvent.tsx
+#: src/modules/activities/timeline-activities/rows/call/components/EventCardCall.tsx
 #: src/modules/activities/timeline-activities/rows/message/components/EventCardMessage.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
 #: src/modules/object-record/record-field/ui/form-types/components/FormRelationFilterValueInputDropdownContent.tsx
+#: src/modules/object-record/record-filter/hooks/useComputeRelationFilterDisplayValue.ts
 #: src/modules/page-layout/dashboard-filters/components/DashboardRelationFilterRecordPicker.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminVersionDisplay.tsx
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentEntityPickerDropdown.tsx
-#: src/modules/views/hooks/useComputeRelationFilterDisplayValue.ts
 #: src/pages/settings/ai/components/SettingsAiBehaviorModeSelect.tsx
 msgid "Loading..."
 msgstr "ロード中…"
@@ -19229,6 +19697,8 @@ msgid "Local"
 msgstr "ローカル"
 
 #. js-lingui-id: 7VBQ2j
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
@@ -19278,11 +19748,16 @@ msgid "Log out all other devices"
 msgstr "他のすべてのデバイスからログアウト"
 
 #. js-lingui-id: qakNlV
-#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingLogRetentionComparisonRow.ts
 #: src/modules/settings/security/components/SettingsSecuritySettings.tsx
 #: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 msgid "Log retention"
 msgstr "ログ保持"
+
+#. js-lingui-id: +wPzzT
+#: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
+msgid "Log retention drops to {targetLogRetention} and older logs are deleted."
+msgstr "ログの保持期間が{targetLogRetention}に短縮され、古いログは削除されます。"
 
 #. js-lingui-id: ZQMmpY
 #: src/modules/log-console/components/LogConsole.tsx
@@ -19310,7 +19785,7 @@ msgid "Logic"
 msgstr "ロジック"
 
 #. js-lingui-id: j6smJJ
-#: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsToolSection.tsx
+#: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
 msgid "Logic All Access"
 msgstr "ロジックへの全アクセス"
 
@@ -19326,11 +19801,6 @@ msgstr "ロジック関数"
 msgid "Logic function"
 msgstr "ロジック関数"
 
-#. js-lingui-id: dsUzXX
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Logic function egress proxy"
-msgstr "ロジック関数の送信プロキシ"
-
 #. js-lingui-id: 9XdpdA
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringKpis.tsx
 msgid "Logic function runs across every install in this period"
@@ -19345,7 +19815,7 @@ msgid "Logic functions"
 msgstr "ロジック関数"
 
 #. js-lingui-id: k2kPUY
-#: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsToolSection.tsx
+#: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
 msgid "Logic permissions"
 msgstr "ロジック権限"
 
@@ -19858,10 +20328,10 @@ msgstr "自分"
 #: src/modules/object-record/record-field/ui/form-types/components/FormRelationFilterValueInput.tsx
 #: src/modules/object-record/record-field/ui/form-types/components/FormRelationFilterValueInputDropdownContent.tsx
 #: src/modules/object-record/record-field/ui/form-types/components/FormRelationFilterValueInputDropdownContent.tsx
+#: src/modules/object-record/record-filter/utils/computeRelationFilterDisplayValue.ts
 #: src/modules/page-layout/dashboard-filters/components/DashboardRelationFilterRecordPicker.tsx
 #: src/modules/page-layout/dashboard-filters/components/DashboardRelationFilterRecordPicker.tsx
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionValueInput.tsx
-#: src/modules/views/utils/computeRelationFilterDisplayValue.ts
 msgid "Me"
 msgstr "自分"
 
@@ -19911,10 +20381,10 @@ msgid "Medium section heading"
 msgstr "中見出し"
 
 #. js-lingui-id: OvoEq7
-#: src/modules/ai-chat/threads/components/AiChatThreadAvatar.tsx
 #: src/modules/log-console/constants/LogConsolePageViewColumns.tsx
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 #: src/modules/log-console/constants/LogConsoleSources.tsx
+#: src/modules/settings/applications/utils/getApplicationBillingPriceUnitOptions.ts
 msgid "Member"
 msgstr "メンバー"
 
@@ -20056,8 +20526,7 @@ msgstr "マージ中..."
 #: src/modules/object-core/agents/components/CoreAgentTestForm.tsx
 #: src/modules/settings/event-logs/utils/getColumnsForEventLogTable.tsx
 #: src/modules/side-panel/pages/start-app-conversation/components/SidePanelStartAppConversationPage.tsx
-#: src/modules/validation-rules/components/SettingsValidationRuleForm.tsx
-#: src/modules/validation-rules/utils/buildValidationRuleSettingsFormAiIntegration.ts
+#: src/modules/validation-rules/constants/ValidationRuleFormDefinition.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/send-chat-message-action/components/WorkflowEditActionSendChatMessage.tsx
 msgid "Message"
 msgstr "メッセージ"
@@ -20250,6 +20719,11 @@ msgstr "分"
 msgid "Minutes between triggers"
 msgstr "トリガー間の分"
 
+#. js-lingui-id: CegUTw
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgid "Missed call"
+msgstr "不在着信"
+
 #. js-lingui-id: 0z4Od/
 #: src/pages/settings/applications/components/SettingsClaimApplicationSection.tsx
 msgid "Missing authorization URL"
@@ -20276,7 +20750,10 @@ msgid "Mission accomplished!"
 msgstr "任務完了！"
 
 #. js-lingui-id: dMsM20
+#: src/modules/activities/emails/editor/components/EmailBodyDeviceMenuSection.tsx
 #: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterFields.ts
+#: src/modules/settings/data-model/fields/forms/categories/components/SettingsDataModelFieldCategoriesForm.tsx
+#: src/modules/side-panel/pages/email-block-settings/components/EmailViewSection.tsx
 msgid "Mobile"
 msgstr "モバイル"
 
@@ -20436,10 +20913,20 @@ msgstr "月払い"
 msgid "Monthly"
 msgstr "月払い"
 
+#. js-lingui-id: tIs2Ao
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "Monthly amount for new installations"
+msgstr "新規インストールの月額料金"
+
 #. js-lingui-id: WHc/gS
 #: src/modules/activities/calendar/components/CalendarEventComposerRecurrenceFields.tsx
 msgid "Monthly on day {startDayOfMonth}"
 msgstr "毎月{startDayOfMonth}日"
+
+#. js-lingui-id: x1QJS3
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
+msgid "Monthly prices for new installations. Existing installations keep the price they accepted."
+msgstr "新規インストールの月額料金です。既存のインストールでは、同意した料金が維持されます。"
 
 #. js-lingui-id: 2B6Rrd
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringBillingSection.tsx
@@ -20476,6 +20963,11 @@ msgstr "もっと見る ({remainingCount})"
 msgid "More actions"
 msgstr "その他のアクション"
 
+#. js-lingui-id: plW9To
+#: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
+msgid "More credits"
+msgstr "多い"
+
 #. js-lingui-id: 3Siwmw
 #: src/modules/activities/emails/components/EmailThreadMessageAttachments.tsx
 #: src/modules/activities/files/components/AttachmentDropdown.tsx
@@ -20496,6 +20988,7 @@ msgstr "その他のアクション"
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesConnectionRowDropdownMenu.tsx
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesRowDropdownMenu.tsx
 #: src/modules/settings/components/SettingsRevokeAccessDropdownMenu.tsx
+#: src/modules/settings/data-model/fields/forms/categories/components/SettingsDataModelFieldCategoryFormOptionRow.tsx
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectForm.tsx
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectFormOptionRow.tsx
 #: src/modules/settings/domains/components/SettingPublicDomainRowDropdownMenu.tsx
@@ -20751,8 +21244,7 @@ msgstr "該当なし"
 #: src/modules/settings/components/SettingsDnsRecordsTable.tsx
 #: src/modules/settings/config-variables/components/ConfigVariableTable.tsx
 #: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
-#: src/modules/settings/data-model/fields/forms/components/SettingsDataModelNewFieldNameAndTypeForm.tsx
-#: src/modules/settings/data-model/fields/forms/utils/buildNewFieldSettingsFormAiIntegration.ts
+#: src/modules/settings/data-model/fields/forms/constants/SettingsFieldFormDefinition.ts
 #: src/modules/settings/data-model/object-details/components/SettingsObjectFieldTable.tsx
 #: src/modules/settings/data-model/object-details/components/SettingsObjectRelationsTable.tsx
 #: src/modules/settings/data-model/object-details/components/tabs/SettingsObjectSearchSection.tsx
@@ -20776,13 +21268,14 @@ msgstr "該当なし"
 #: src/modules/settings/workspace/components/WorkspaceAccentColorPreview.tsx
 #: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 #: src/modules/sign-in-background-mock/constants/BackgroundMockColumns.ts
-#: src/modules/validation-rules/utils/buildValidationRuleSettingsFormAiIntegration.ts
+#: src/modules/validation-rules/constants/ValidationRuleFormDefinition.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowEditActionClassify.tsx
 #: src/pages/settings/admin-panel/SettingsAdminAiProviderDetail.tsx
 #: src/pages/settings/admin-panel/SettingsAdminUserDetail.tsx
 #: src/pages/settings/admin-panel/SettingsAdminWorkspaceDetail.tsx
 #: src/pages/settings/admin-panel/SettingsAdminWorkspaceDetail.tsx
 #: src/pages/settings/ai/components/SettingsAgentToolsTable.tsx
+#: src/pages/settings/ai/constants/SettingsSkillFormDefinition.ts
 #: src/pages/settings/ai/constants/SettingsSkillTableMetadata.ts
 #: src/pages/settings/applications/tabs/SettingsApplicationTimelineActivityTypeSettingsTab.tsx
 #: src/pages/settings/communications/SettingsWorkspaceNewUnsubscribeTopic.tsx
@@ -20862,7 +21355,7 @@ msgid "Name on {sourceObjectLabelPlural}"
 msgstr "{sourceObjectLabelPlural} 上の名前"
 
 #. js-lingui-id: 1Ec5/z
-#: src/modules/settings/data-model/fields/forms/utils/buildNewFieldSettingsFormAiIntegration.ts
+#: src/modules/settings/data-model/fields/forms/constants/SettingsFieldFormDefinition.ts
 msgid "Name on destination"
 msgstr "宛先の名前"
 
@@ -20904,6 +21397,7 @@ msgid "Navigation"
 msgstr "ナビゲーション"
 
 #. js-lingui-id: kBNHN1
+#: src/modules/object-record/record-show/components/SecondPaneRecordHistoryDropdown.tsx
 #: src/modules/side-panel/components/SidePanelBackButton.tsx
 msgid "Navigation history"
 msgstr "ナビゲーション履歴"
@@ -21087,8 +21581,8 @@ msgid "New credit pack"
 msgstr "新しいクレジットパック"
 
 #. js-lingui-id: RHiIv2
-#: src/modules/side-panel/pages/page-layout/components/ChartDashboardFilterPicker.tsx
-#: src/modules/side-panel/pages/page-layout/components/ChartDashboardFilterPicker.tsx
+#: src/modules/side-panel/pages/page-layout/components/DashboardFilterPicker.tsx
+#: src/modules/side-panel/pages/page-layout/components/DashboardFilterPicker.tsx
 msgid "New dashboard filter"
 msgstr "新しいダッシュボードフィルター"
 
@@ -21158,6 +21652,11 @@ msgstr "新しい受信トレイメッセージはこのように表示されま
 msgid "New Index"
 msgstr "新しいインデックス"
 
+#. js-lingui-id: TG/4lL
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "New installations will no longer pay this price. Existing installations keep the price they accepted."
+msgstr "新規インストールにはこの価格が適用されなくなります。既存のインストールには、同意した価格が引き続き適用されます。"
+
 #. js-lingui-id: o8MyXb
 #: src/pages/settings/developers/api-keys/SettingsDevelopersApiKeysNew.tsx
 msgid "New key"
@@ -21205,6 +21704,11 @@ msgstr "新しいオブジェクト"
 #: src/pages/auth/PasswordReset.tsx
 msgid "New Password"
 msgstr "新しいパスワード"
+
+#. js-lingui-id: E4mcPK
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "New price"
+msgstr "新しい価格"
 
 #. js-lingui-id: b7dIer
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideNewRuleButton.tsx
@@ -21321,6 +21825,7 @@ msgstr "次へ"
 
 #. js-lingui-id: IbfvuD
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalReviewDeck.tsx
+#: src/modules/ai-chat/tool-calls/components/AiChatPendingRequestsPager.tsx
 msgid "Next approval"
 msgstr "次の承認"
 
@@ -21370,13 +21875,18 @@ msgstr "次のペア"
 msgid "Next period"
 msgstr "次の期間"
 
+#. js-lingui-id: jdU2p1
+#: src/modules/ai-chat/tool-calls/components/AiChatQuestionGroup.tsx
+msgid "Next question"
+msgstr "次の質問"
+
 #. js-lingui-id: vpyN3x
 #: src/modules/validation-rules/components/SettingsValidationRulePreview.tsx
 msgid "Next record"
 msgstr "次のレコード"
 
 #. js-lingui-id: +VXdSO
-#: src/modules/ai-chat/tool-calls/components/AiChatPendingToolCallRequests.tsx
+#: src/modules/ai-chat/tool-calls/components/AiChatPendingRequestsPager.tsx
 msgid "Next request"
 msgstr "次のリクエスト"
 
@@ -21407,8 +21917,6 @@ msgid "Ninth"
 msgstr "第九"
 
 #. js-lingui-id: 1UzENP
-#: src/modules/page-layout/dashboard-filters/components/DashboardBooleanFilterChip.tsx
-#: src/modules/page-layout/dashboard-filters/components/DashboardBooleanFilterDropdownContent.tsx
 #: src/modules/settings/admin-panel/apps/components/SettingsAdminApps.tsx
 #: src/modules/settings/admin-panel/apps/components/SettingsAdminApps.tsx
 #: src/modules/settings/experience/components/BrowserNotificationSetupDialog.tsx
@@ -21519,6 +22027,11 @@ msgstr "このインスタンスには AI プロバイダーが設定されて�
 msgid "No AI usage data recorded yet."
 msgstr "AI の使用状況データはまだ記録されていません。"
 
+#. js-lingui-id: 5P+oLK
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgid "No answer"
+msgstr "応答なし"
+
 #. js-lingui-id: 9mx36q
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentTable.tsx
 msgid "No API keys assigned"
@@ -21612,6 +22125,12 @@ msgstr "通話録音はまだありません。"
 msgid "No calling code"
 msgstr "国番号なし"
 
+#. js-lingui-id: uDbBFI
+#: src/modules/object-record/record-field/ui/meta-types/input/components/MultiItemFieldCategoryOptions.tsx
+#: src/modules/object-record/record-field/ui/meta-types/input/components/PhonesFieldCategoryAndCountryPicker.tsx
+msgid "No category"
+msgstr "カテゴリなし"
+
 #. js-lingui-id: ydE3k+
 #: src/modules/side-panel/pages/move-ai-chat-to-channel/components/SidePanelMoveAiChatToChannelPage.tsx
 msgid "No channel"
@@ -21681,6 +22200,7 @@ msgstr "まだコピーは生成されていません。これはデプロイに
 
 #. js-lingui-id: 4BSfjK
 #: src/modules/object-record/record-field/ui/form-types/components/FormCountrySelectInput.tsx
+#: src/modules/object-record/record-field/ui/meta-types/input/components/PhonesFieldCategoryAndCountryPicker.tsx
 #: src/modules/settings/data-model/fields/forms/address/components/SettingsDataModelFieldAddressForm.tsx
 #: src/modules/settings/data-model/fields/forms/phones/components/SettingsDataModelFieldPhonesForm.tsx
 #: src/modules/ui/input/components/internal/country/components/CountrySelect.tsx
@@ -21843,6 +22363,7 @@ msgstr "利用できるフィールドがありません"
 #: src/modules/side-panel/pages/page-layout/components/dropdown-content/ChartFieldSelectionForAggregateOperationDropdownContent.tsx
 #: src/modules/spreadsheet-import/components/MatchColumnSelectFieldSelectDropdownContent.tsx
 #: src/modules/spreadsheet-import/components/MatchColumnSelectSubFieldSelectDropdownContent.tsx
+#: src/modules/views/editable-chip/components/EditableFilterChipFieldMenu.tsx
 msgid "No fields found"
 msgstr "フィールドが見つかりません"
 
@@ -21860,6 +22381,13 @@ msgstr "ファイルなし"
 #: src/modules/settings/accounts/components/message-folders/SettingsMessageFoldersEmptyStateCard.tsx
 msgid "No folders found for this account"
 msgstr "このアカウントにはフォルダーが見つかりませんでした"
+
+#. js-lingui-id: 4PyD3b
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+msgid "No free hours"
+msgstr "無料時間なし"
 
 #. js-lingui-id: /2AEiG
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringFunctionsTable.tsx
@@ -22191,6 +22719,7 @@ msgstr "サーバーからの応答がありません"
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownOptionSelect.tsx
 #: src/modules/object-record/record-column-lookup/components/RecordTableLookupTargetFieldSelectMenu.tsx
 #: src/modules/object-record/record-field/ui/form-types/components/FormRelationFilterValueInputDropdownContent.tsx
+#: src/modules/object-record/record-field/ui/meta-types/input/components/PhonesFieldCategoryAndCountryPicker.tsx
 #: src/modules/object-record/record-table/record-table-header/components/RecordTableHeaderPlusButtonContent.tsx
 #: src/modules/object-record/select/components/MultipleSelectDropdown.tsx
 #: src/modules/page-layout/dashboard-filters/components/DashboardRelationFilterRecordPicker.tsx
@@ -22395,6 +22924,7 @@ msgstr "検索条件に一致するユーザーが見つかりません。"
 #. js-lingui-id: wJwIUq
 #: src/modules/object-record/record-field/ui/form-types/components/FormSelectFieldInput.tsx
 #: src/modules/object-record/record-filter/hooks/useGetRecordFilterDisplayValue.ts
+#: src/modules/page-layout/dashboard-filters/components/DashboardSelectFilterDropdownContent.tsx
 #: src/modules/page-layout/dashboard-filters/components/DashboardSelectFilterDropdownContent.tsx
 msgid "No value"
 msgstr "値なし"
@@ -22625,6 +23155,11 @@ msgstr "見つかりません"
 msgid "Not included"
 msgstr "含まれません"
 
+#. js-lingui-id: xIq8qT
+#: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
+msgid "Not included in the new {planLabel} plan: {lostFeatures}."
+msgstr "新しい{planLabel}プランには含まれません: {lostFeatures}。"
+
 #. js-lingui-id: i/2ImT
 #: src/modules/settings/admin-panel/apps/components/SettingsAdminApps.tsx
 msgid "Not listed"
@@ -22733,7 +23268,7 @@ msgid "Nothing has gone out yet. The campaign returns to your drafts and you can
 msgstr "まだ何も送信されていません。キャンペーンは下書きに戻り、編集または再度スケジュールできます。"
 
 #. js-lingui-id: aU2N2e
-#: src/modules/ai-chat/tool-calls/components/AiChatPendingToolCallRequests.tsx
+#: src/modules/ai-chat/tool-calls/components/AiChatPendingRequestsPager.tsx
 msgid "Nothing runs until every request is answered"
 msgstr "すべてのリクエストに回答されるまで、何も実行されません"
 
@@ -22846,9 +23381,8 @@ msgid "Number of days to retain logs ({minEventLogRetentionInDays}-{maxEventLogR
 msgstr "ログの保持日数（{minEventLogRetentionInDays}～{maxEventLogRetentionInDays}日）"
 
 #. js-lingui-id: 0fRFSb
-#: src/modules/settings/data-model/fields/forms/currency/components/SettingsDataModelFieldCurrencyForm.tsx
-#: src/modules/settings/data-model/fields/forms/number/components/SettingsDataModelFieldNumberForm.tsx
-#: src/modules/settings/data-model/fields/forms/utils/getNewFieldTypeSettingsFormAi.ts
+#: src/modules/settings/data-model/fields/forms/currency/constants/SettingsCurrencyFieldFormDefinition.ts
+#: src/modules/settings/data-model/fields/forms/number/constants/SettingsNumberFieldFormDefinition.ts
 msgid "Number of decimals"
 msgstr "小数点の数"
 
@@ -22868,8 +23402,7 @@ msgid "Number of records to skip. Combine with Limit to page through results."
 msgstr "スキップするレコード数です。結果をページングするには、上限数と組み合わせて使用します。"
 
 #. js-lingui-id: qg5nhQ
-#: src/modules/settings/data-model/fields/forms/number/components/SettingsDataModelFieldNumberForm.tsx
-#: src/modules/settings/data-model/fields/forms/utils/getNewFieldTypeSettingsFormAi.ts
+#: src/modules/settings/data-model/fields/forms/number/constants/SettingsNumberFieldFormDefinition.ts
 msgid "Number type"
 msgstr "数値型"
 
@@ -22922,7 +23455,7 @@ msgstr "オブジェクト"
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
-#: src/modules/settings/developers/components/WebhookEntitySelect.tsx
+#: src/modules/settings/developers/constants/WebhookMetadataOptions.ts
 #: src/modules/side-panel/components/SidePanelObjectFilterDropdownContent.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionCreateRecord.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowEditActionDeleteRecord.tsx
@@ -23197,6 +23730,11 @@ msgstr "一回限り"
 msgid "One-to-one conversations between people"
 msgstr "コンタクトとの個別の会話"
 
+#. js-lingui-id: FseQqG
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgid "Ongoing call"
+msgstr "進行中の通話"
+
 #. js-lingui-id: oXOSPE
 #: src/modules/ai-chat/composer/utils/getAiChatDraftIntroStatus.ts
 #: src/modules/ai-chat/threads/components/AiChatMemberPresence.tsx
@@ -23448,6 +23986,7 @@ msgid "Open in app"
 msgstr "アプリで開く"
 
 #. js-lingui-id: D/Ckos
+#: src/modules/pane-page/components/SecondPaneHeaderButtons.tsx
 #: src/modules/side-panel/routing/hooks/useExpandRoutedSidePanelPage.ts
 msgid "Open in full page"
 msgstr "フルページで開く"
@@ -23577,11 +24116,6 @@ msgstr "開封とクリックのみ"
 
 #. js-lingui-id: Fzfj4N
 #: src/modules/log-console/components/LogConsoleToolbar.tsx
-#: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownInnerSelectOperandDropdown.tsx
-#: src/modules/page-layout/dashboard-filters/components/DashboardDateFilterOperandSelect.tsx
-#: src/modules/page-layout/dashboard-filters/components/DashboardNumberFilterDropdownContent.tsx
-#: src/modules/page-layout/dashboard-filters/components/DashboardRelationFilterDropdownContent.tsx
-#: src/modules/page-layout/dashboard-filters/components/DashboardSelectFilterDropdownContent.tsx
 #: src/pages/settings/layout/SettingsLayoutViewDetail.tsx
 msgid "Operand"
 msgstr "オペランド"
@@ -23638,6 +24172,7 @@ msgid "Opted out of this topic"
 msgstr "件がこのトピックの受信をオプトアウト済み"
 
 #. js-lingui-id: ZRNHzg
+#: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectForm.tsx
 #: src/modules/ui/navigation/hooks/useShortcutAccessibleKeyLabels.ts
 msgid "Option"
 msgstr "オプション"
@@ -23702,8 +24237,8 @@ msgstr "Webhookペイロード用HMAC署名の計算に使用するオプショ�
 #: src/modules/settings/accounts/components/SettingsAccountsMessageChannelDetails.tsx
 #: src/modules/settings/admin-panel/config-variables/components/ConfigVariableFilterDropdown.tsx
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesMessageChannelDetails.tsx
-#: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectForm.tsx
-#: src/modules/settings/data-model/fields/forms/utils/buildNewFieldSettingsFormAiIntegration.ts
+#: src/modules/settings/data-model/fields/forms/categories/components/SettingsDataModelFieldCategoriesForm.tsx
+#: src/modules/settings/data-model/fields/forms/constants/SettingsFieldFormDefinition.ts
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
 #: src/modules/side-panel/components/SidePanelOptionsDropdown.tsx
 #: src/modules/sign-in-background-mock/components/BackgroundMockViewBar.tsx
@@ -23712,15 +24247,15 @@ msgstr "Webhookペイロード用HMAC署名の計算に使用するオプショ�
 msgid "Options"
 msgstr "オプション"
 
+#. js-lingui-id: Ooq5nQ
+#: src/modules/object-metadata/validation-schemas/selectOptionsSchema.ts
+msgid "Options must have unique API values"
+msgstr "オプションには一意の API 値が必要です"
+
 #. js-lingui-id: GkTbC9
 #: src/modules/object-metadata/validation-schemas/selectOptionsSchema.ts
 msgid "Options must have unique ids"
 msgstr "オプションには一意の id が必要です"
-
-#. js-lingui-id: XJ1PR/
-#: src/modules/object-metadata/validation-schemas/selectOptionsSchema.ts
-msgid "Options must have unique values"
-msgstr "オプションには一意の値が必要です"
 
 #. js-lingui-id: rzGegJ
 #: src/modules/object-metadata/validation-schemas/selectOptionsSchema.ts
@@ -23773,7 +24308,7 @@ msgstr "番号付きリスト"
 #: src/modules/settings/admin-panel/hooks/useSettingsAdminTabs.ts
 #: src/modules/settings/billing/constants/BillingPlanLabels.ts
 #: src/modules/settings/billing/constants/BillingPlanLabels.ts
-#: src/modules/settings/enterprise/components/OrganizationAdornment.tsx
+#: src/modules/settings/billing/constants/BillingPlanLabels.ts
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
 msgid "Organization"
@@ -23929,6 +24464,11 @@ msgstr "結果"
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalOutcome.tsx
 msgid "Outcome unknown"
 msgstr "結果不明"
+
+#. js-lingui-id: h32Vje
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgid "Outgoing call"
+msgstr "発信通話"
 
 #. js-lingui-id: gdC3cZ
 #: src/modules/settings/app-preferences/constants/BuiltInAccountApps.ts
@@ -24135,6 +24675,11 @@ msgstr "ページ名"
 #: src/pages/not-found/NotFound.tsx
 msgid "Page Not Found | Twenty"
 msgstr "ページが見つかりません | Twenty"
+
+#. js-lingui-id: 2OTzV/
+#: src/modules/side-panel/pages/email-block-settings/components/SidePanelEmailPageStylePage.tsx
+msgid "Page styles don't apply to an HTML email: its HTML sets its own styles."
+msgstr "ページスタイルはHTMLメールには適用されません。HTMLメールのHTMLには独自のスタイルが設定されています。"
 
 #. js-lingui-id: QbrUIo
 #: src/modules/log-console/constants/LogConsoleSources.tsx
@@ -24383,8 +24928,15 @@ msgstr "あたり"
 #. js-lingui-id: nU1kSZ
 #: src/modules/settings/billing/constants/SettingsBillingPersonalAiUsageComparisonRow.ts
 #: src/modules/settings/billing/constants/SettingsBillingPersonalAiUsageComparisonRow.ts
+#: src/modules/settings/billing/constants/SettingsBillingPersonalAiUsageComparisonRow.ts
+#: src/modules/settings/billing/constants/SettingsBillingPersonalAiUsageComparisonRow.ts
 msgid "per member"
 msgstr "メンバーあたり"
+
+#. js-lingui-id: Ko6I56
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "Per member"
+msgstr "メンバーごと"
 
 #. js-lingui-id: JxgXH1
 #: src/modules/settings/billing/components/SettingsBillingApplicationsSection.tsx
@@ -24506,9 +25058,14 @@ msgid "Person created"
 msgstr "人物を作成しました"
 
 #. js-lingui-id: 9Ch1Ry
-#: src/modules/activities/emails/hooks/useCampaignEmailEditorVariables.ts
+#: src/modules/activities/emails/hooks/useCampaignVariables.ts
 msgid "Person ID"
 msgstr "個人 ID"
+
+#. js-lingui-id: 7MuXko
+#: src/modules/settings/data-model/fields/forms/categories/components/SettingsDataModelFieldCategoriesForm.tsx
+msgid "Personal"
+msgstr "個人"
 
 #. js-lingui-id: Lz7jRL
 #: src/modules/settings/billing/components/SettingsBillingSubscriptionInfo.tsx
@@ -24823,8 +25380,7 @@ msgid "Plum"
 msgstr "プラム"
 
 #. js-lingui-id: BPig2P
-#: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectAboutForm.tsx
-#: src/modules/settings/data-model/objects/forms/utils/buildObjectSettingsFormAiIntegration.ts
+#: src/modules/settings/data-model/objects/forms/constants/SettingsObjectFormDefinition.ts
 #: src/modules/settings/translations/components/SettingsMetadataTranslationsSection.tsx
 msgid "Plural"
 msgstr "複数形"
@@ -24949,6 +25505,7 @@ msgstr "異なるレコードに同じ値を割り当てるのを防ぐ"
 
 #. js-lingui-id: rdUucN
 #: src/modules/activities/emails/components/EmailThreadMessageAttachments.tsx
+#: src/modules/activities/emails/editor/components/EmailBodyViewMenuSection.tsx
 #: src/modules/settings/components/SettingsPreviewCard.tsx
 #: src/pages/settings/ai/components/SettingsAiModelTiersPreview.tsx
 #: src/pages/settings/applications/SettingsApplicationFrontComponentDetail.tsx
@@ -24965,6 +25522,11 @@ msgstr "プレビューは利用できません"
 #: src/modules/settings/unsubscribers/components/SettingsUnsubscribePreview.tsx
 msgid "Preview of the page recipients see when they unsubscribe"
 msgstr "受信者が配信を停止する際に表示されるページのプレビュー"
+
+#. js-lingui-id: ln3cDc
+#: src/modules/activities/emails/editor/components/EmailBodyDeviceMenuSection.tsx
+msgid "Preview on"
+msgstr "プレビューするデバイス"
 
 #. js-lingui-id: DHhJ7s
 #: src/modules/page-layout/widgets/graph/hooks/useGraphWidgetChartLabels.ts
@@ -24986,6 +25548,7 @@ msgstr "過去7日間"
 
 #. js-lingui-id: ap92qV
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalReviewDeck.tsx
+#: src/modules/ai-chat/tool-calls/components/AiChatPendingRequestsPager.tsx
 msgid "Previous approval"
 msgstr "前の承認"
 
@@ -25025,13 +25588,18 @@ msgstr "前のペア"
 msgid "Previous period"
 msgstr "前の期間"
 
+#. js-lingui-id: iyJQ/j
+#: src/modules/ai-chat/tool-calls/components/AiChatQuestionGroup.tsx
+msgid "Previous question"
+msgstr "前の質問"
+
 #. js-lingui-id: gS9MCC
 #: src/modules/validation-rules/components/SettingsValidationRulePreview.tsx
 msgid "Previous record"
 msgstr "前のレコード"
 
 #. js-lingui-id: ToM1t/
-#: src/modules/ai-chat/tool-calls/components/AiChatPendingToolCallRequests.tsx
+#: src/modules/ai-chat/tool-calls/components/AiChatPendingRequestsPager.tsx
 msgid "Previous request"
 msgstr "前のリクエスト"
 
@@ -25052,11 +25620,23 @@ msgstr "以前の値:"
 
 #. js-lingui-id: a7u1N9
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringSubscriptionPricesTable.tsx
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 msgid "Price"
 msgstr "価格"
 
+#. js-lingui-id: CueauF
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "Price deleted"
+msgstr "価格が削除されました"
+
+#. js-lingui-id: RKNnLI
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "Price saved"
+msgstr "価格が保存されました"
+
 #. js-lingui-id: aHCEmh
 #: src/pages/settings/admin-panel/SettingsAdminNewAiModel.tsx
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 msgid "Pricing"
 msgstr "料金"
 
@@ -25094,6 +25674,11 @@ msgstr "プライマリリンクの URL"
 msgid "Primary Phone Calling Code"
 msgstr "メイン電話の国際電話番号コード"
 
+#. js-lingui-id: fSkHa4
+#: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
+msgid "Primary Phone Category"
+msgstr "主要電話番号カテゴリ"
+
 #. js-lingui-id: IKC0Ab
 #: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
 msgid "Primary Phone Country Code"
@@ -25110,6 +25695,7 @@ msgid "Prioritized"
 msgstr "優先"
 
 #. js-lingui-id: 1hKEom
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/components/SettingsDnsRecordsTable.tsx
@@ -25418,6 +26004,11 @@ msgstr "{teammateDeciderName}が回答した質問:"
 #: src/modules/ai-chat/tool-calls/utils/getAnsweredQuestionsRowLabel.ts
 msgid "Question answered:"
 msgstr "回答済みの質問:"
+
+#. js-lingui-id: VAp2U8
+#: src/modules/ai-chat/tool-calls/components/AiChatQuestionGroup.tsx
+msgid "Question navigation"
+msgstr "質問ナビゲーション"
 
 #. js-lingui-id: pA8K5M
 #: src/modules/ai-chat/tool-calls/components/AiChatQuestionStatusRenderer.tsx
@@ -26049,8 +26640,8 @@ msgid "Recording Scheduled"
 msgstr "録音が予定されています"
 
 #. js-lingui-id: ECgtG5
+#: src/modules/object-record/record-filter/utils/computeRelationFilterDisplayValue.ts
 #: src/modules/settings/billing/constants/UsageLimitUnitLabels.ts
-#: src/modules/views/utils/computeRelationFilterDisplayValue.ts
 msgid "records"
 msgstr "レコード"
 
@@ -26257,7 +26848,7 @@ msgid "Relation between this object and other objects"
 msgstr "このオブジェクトと他のオブジェクトとのリレーション"
 
 #. js-lingui-id: UiAJoB
-#: src/modules/settings/data-model/fields/forms/utils/buildNewFieldSettingsFormAiIntegration.ts
+#: src/modules/settings/data-model/fields/forms/constants/SettingsFieldFormDefinition.ts
 msgid "Relation type"
 msgstr "リレーションタイプ"
 
@@ -26369,6 +26960,11 @@ msgstr "{0} 件のナビゲーションメニュー項目を削除しますか�
 msgid "Remove {assistantName}"
 msgstr "{assistantName} を削除"
 
+#. js-lingui-id: 5IZyR0
+#: src/modules/object-record/record-filter/components/RecordFilterChip.tsx
+msgid "Remove {fieldLabel} filter"
+msgstr "{fieldLabel} フィルターを削除"
+
 #. js-lingui-id: 9iDzU8
 #: src/modules/chat/components/ChatAttachmentTile.tsx
 msgid "Remove {fileName}"
@@ -26379,6 +26975,16 @@ msgstr "{fileName} を削除"
 #: src/modules/chat/components/ChatRecipientChip.tsx
 msgid "Remove {label}"
 msgstr "{label} を削除"
+
+#. js-lingui-id: AIL7gQ
+#: src/modules/views/components/SoftDeleteFilterChip.tsx
+msgid "Remove {label} filter"
+msgstr "{label} フィルターを削除"
+
+#. js-lingui-id: b1C2gA
+#: src/modules/views/editable-chip/components/EditableSortChip.tsx
+msgid "Remove {label} sort"
+msgstr "{label} の並べ替えを削除"
 
 #. js-lingui-id: elnmVe
 #: src/modules/object-core/agents/components/CoreAgentTriggersSection.tsx
@@ -26409,6 +27015,11 @@ msgstr "{objectLabel}へのアクセスを削除"
 #: src/modules/object-core/agents/components/CoreAgentDataAccessSection.tsx
 msgid "Remove access to all records"
 msgstr "すべてのレコードへのアクセスを削除"
+
+#. js-lingui-id: +NKo8t
+#: src/modules/views/advanced-filter-chip/components/AdvancedFilterChip.tsx
+msgid "Remove advanced filter"
+msgstr "詳細フィルターを削除"
 
 #. js-lingui-id: VjbCv0
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectForm.tsx
@@ -26442,6 +27053,7 @@ msgid "Remove field"
 msgstr "フィールドを削除"
 
 #. js-lingui-id: rn2/2V
+#: src/modules/object-record/record-filter/components/RecordFilterChip.tsx
 #: src/modules/settings/components/SettingsDatabaseEventsForm.tsx
 msgid "Remove filter"
 msgstr "フィルターを削除"
@@ -26511,6 +27123,7 @@ msgid "Remove model \"{0}\""
 msgstr "モデル \"{0}\" を削除"
 
 #. js-lingui-id: 00Lxnh
+#: src/modules/settings/data-model/fields/forms/categories/components/SettingsDataModelFieldCategoryFormOptionRow.tsx
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectFormOptionRow.tsx
 msgid "Remove option"
 msgstr "オプションを削除"
@@ -26784,7 +27397,7 @@ msgid "requests"
 msgstr "リクエスト"
 
 #. js-lingui-id: PWfg7v
-#: src/modules/ai-chat/tool-calls/components/AiChatPendingToolCallRequests.tsx
+#: src/modules/ai-chat/tool-calls/components/AiChatPendingRequestsPager.tsx
 #: src/modules/settings/billing/constants/UsageLimitUnitLabels.ts
 msgid "Requests"
 msgstr "リクエスト"
@@ -26839,7 +27452,6 @@ msgstr "招待を再送する"
 #. js-lingui-id: OfhWJH
 #: src/modules/layout-customization/components/LayoutCustomizationBarResetConfirmationModal.tsx
 #: src/modules/navigation-menu-item/edit/reset-home/components/NavigationMenuResetHomeConfirmationDialog.tsx
-#: src/modules/page-layout/dashboard-filters/components/DashboardFiltersResetButton.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceUsageLimitModal.tsx
 #: src/modules/settings/config-variables/components/ConfigVariableEdit.tsx
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectLayout.tsx
@@ -26852,11 +27464,21 @@ msgstr "招待を再送する"
 msgid "Reset"
 msgstr "リセット"
 
+#. js-lingui-id: kNvyyg
+#: src/modules/object-record/record-filter/components/RecordFilterChip.tsx
+msgid "Reset {fieldLabel} filter"
+msgstr "{fieldLabel} フィルターをリセット"
+
 #. js-lingui-id: 1BEcEg
 #: src/modules/settings/two-factor-authentication/components/DeleteTwoFactorAuthenticationMethod.tsx
 #: src/modules/settings/two-factor-authentication/components/DeleteTwoFactorAuthenticationMethod.tsx
 msgid "Reset 2FA"
 msgstr "2FAをリセット"
+
+#. js-lingui-id: 5FOB1h
+#: src/modules/page-layout/dashboard-filters/components/DashboardFiltersResetButton.tsx
+msgid "Reset all"
+msgstr "すべてリセット"
 
 #. js-lingui-id: kw0Yv1
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectLayout.tsx
@@ -26923,11 +27545,6 @@ msgstr "{label}列のサイズを変更"
 msgid "Resize input"
 msgstr "入力のサイズを変更"
 
-#. js-lingui-id: 16Ic6d
-#: src/modules/pane-page/components/SplitViewListPaneResizeHandle.tsx
-msgid "Resize list"
-msgstr "リストのサイズを変更"
-
 #. js-lingui-id: vGU/RI
 #: src/modules/log-console/components/LogConsole.tsx
 msgid "Resize log console"
@@ -26957,6 +27574,11 @@ msgstr "出力のサイズを変更"
 #: src/modules/side-panel/components/SidePanelForDesktop.tsx
 msgid "Resize side panel"
 msgstr "サイドパネルのサイズを変更"
+
+#. js-lingui-id: zFMPO0
+#: src/modules/pane-page/components/PanesLayout.tsx
+msgid "Resize split view"
+msgstr "分割ビューのサイズを変更"
 
 #. js-lingui-id: N0vrR6
 #: src/modules/settings/billing/components/internal/ResourceCreditPriceSelector.tsx
@@ -27220,7 +27842,7 @@ msgstr "役割"
 #. js-lingui-id: GDvlUT
 #: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterFields.ts
 #: src/modules/settings/developers/components/SettingsApiKeysTable.tsx
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
+#: src/modules/settings/developers/constants/SettingsWebhookFormDefinition.ts
 #: src/modules/settings/members/components/MemberPermissionsTab.tsx
 #: src/modules/side-panel/pages/share-record/hooks/useSidePanelShareRecordInvitation.ts
 #: src/pages/settings/developers/api-keys/SettingsDevelopersApiKeyDetail.tsx
@@ -27236,13 +27858,13 @@ msgid "Role for {agentLabel} agent"
 msgstr "{agentLabel} エージェントのロール"
 
 #. js-lingui-id: iSfzXo
-#: src/modules/settings/roles/role-settings/components/SettingsRoleSettings.tsx
-#: src/modules/settings/roles/role/components/SettingsRoleLabelContainer.tsx
+#: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
 msgid "Role name"
 msgstr "役割名"
 
 #. js-lingui-id: gF4nBH
 #: src/modules/settings/roles/role/components/SettingsRole.tsx
+#: src/modules/settings/roles/role/utils/buildRoleSettingsFormAiIntegration.ts
 msgid "Role name cannot be empty"
 msgstr "役割名を空にすることはできません"
 
@@ -27559,6 +28181,7 @@ msgstr "すべての辺で同じ値を使用"
 #. js-lingui-id: pPyTOz
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "SAML/OIDC"
 msgstr "SAML/OIDC 認証"
 
@@ -27779,11 +28402,13 @@ msgstr "SDK"
 #: src/modules/navigation/components/MultiWorkspaceDropdown/internal/MultiWorkspaceDropdownWorkspacesListComponents.tsx
 #: src/modules/navigation/hooks/useMobileNavigationBarItems.ts
 #: src/modules/object-record/record-field/ui/form-types/components/FormRelationFilterValueInputDropdownContent.tsx
+#: src/modules/object-record/record-field/ui/meta-types/input/components/PhonesFieldCategoryAndCountryPicker.tsx
 #: src/modules/object-record/record-filter/utils/getRecordFilterTypeAndLabelFromFieldMetadata.ts
 #: src/modules/object-record/record-picker/multiple-record-picker/components/MultipleRecordPickerSearchInput.tsx
 #: src/modules/object-record/record-table-widget/components/RecordTableWidgetRelationPickerDropdownContent.tsx
 #: src/modules/object-record/record-table-widget/components/RecordTableWidgetRelationPickerDropdownContent.tsx
 #: src/modules/page-layout/dashboard-filters/components/DashboardRelationFilterRecordPicker.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardSelectFilterDropdownContent.tsx
 #: src/modules/page-layout/widgets/timeline/components/WidgetActionTimelineFilter.tsx
 #: src/modules/settings/components/SettingsMorphRelationMultiSelect.tsx
 #: src/modules/settings/components/SettingsMorphRelationMultiSelect.tsx
@@ -27816,6 +28441,12 @@ msgstr "SDK"
 #: src/pages/settings/data-model/SettingsObjectSearch.tsx
 msgid "Search"
 msgstr "検索"
+
+#. js-lingui-id: +0u6pd
+#. placeholder {0}: selectFilter.label
+#: src/modules/page-layout/dashboard-filters/components/DashboardSelectFilterDropdownContent.tsx
+msgid "Search {0} options"
+msgstr "{0}のオプションを検索"
 
 #. js-lingui-id: xjlwdx
 #: src/modules/settings/applications/components/SettingsApplicationContentItemsTable.tsx
@@ -28056,6 +28687,8 @@ msgstr "検索フィールドのメタデータ"
 #: src/modules/spreadsheet-import/components/MatchColumnSelectSubFieldSelectDropdownContent.tsx
 #: src/modules/spreadsheet-import/components/MatchColumnSelectSubFieldSelectDropdownContent.tsx
 #: src/modules/views/components/ViewBarFilterDropdownFieldSelectMenu.tsx
+#: src/modules/views/editable-chip/components/EditableFilterChipFieldMenu.tsx
+#: src/modules/views/editable-chip/components/EditableFilterChipFieldMenu.tsx
 #: src/modules/workflow/workflow-steps/components/WorkflowDropdownStepOutputItems.tsx
 #: src/modules/workflow/workflow-variables/components/WorkflowVariablesDropdownStepItems.tsx
 msgid "Search fields"
@@ -28067,8 +28700,8 @@ msgid "Search fields..."
 msgstr "フィールドを検索…"
 
 #. js-lingui-id: 3Z98AW
-#: src/modules/side-panel/pages/page-layout/components/ChartDashboardFilterPicker.tsx
-#: src/modules/side-panel/pages/page-layout/components/ChartDashboardFilterPicker.tsx
+#: src/modules/side-panel/pages/page-layout/components/DashboardFilterPicker.tsx
+#: src/modules/side-panel/pages/page-layout/components/DashboardFilterPicker.tsx
 msgid "Search filters"
 msgstr "フィルターを検索"
 
@@ -28328,7 +28961,7 @@ msgid "Seconds"
 msgstr "秒"
 
 #. js-lingui-id: 8VEDbV
-#: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
+#: src/modules/settings/developers/constants/SettingsWebhookFormDefinition.ts
 msgid "Secret"
 msgstr "シークレット"
 
@@ -28528,7 +29161,7 @@ msgid "Select {0}"
 msgstr "{0} を選択"
 
 #. js-lingui-id: qR6X1R
-#: src/modules/object-record/advanced-filter/utils/getAdvancedFilterInputPlacedholderText.ts
+#: src/modules/object-record/advanced-filter/utils/getAdvancedFilterInputPlaceholderText.ts
 msgid "Select {fieldLabel}"
 msgstr "{fieldLabel} を選択"
 
@@ -28538,7 +29171,7 @@ msgid "Select {targetObjectLabelPlural}"
 msgstr "{targetObjectLabelPlural} を選択"
 
 #. js-lingui-id: XjisK1
-#: src/modules/object-record/advanced-filter/utils/getAdvancedFilterInputPlacedholderText.ts
+#: src/modules/object-record/advanced-filter/utils/getAdvancedFilterInputPlaceholderText.ts
 msgid "Select {targetObjectNameSingular}"
 msgstr "{targetObjectNameSingular} を選択"
 
@@ -28664,6 +29297,7 @@ msgstr "有効な対象を選択"
 #. js-lingui-id: jL3gox
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterValueInput.tsx
 #: src/modules/object-record/record-field/ui/form-types/components/FormBooleanFieldInput.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardFilterDefaultValueField.tsx
 msgid "Select a value"
 msgstr "値を選択"
 
@@ -28680,7 +29314,7 @@ msgid "Select Action"
 msgstr "アクションを選択"
 
 #. js-lingui-id: MJLc18
-#: src/modules/object-record/advanced-filter/utils/getAdvancedFilterInputPlacedholderText.ts
+#: src/modules/object-record/advanced-filter/utils/getAdvancedFilterInputPlaceholderText.ts
 msgid "Select actor"
 msgstr "アクターを選択"
 
@@ -28778,6 +29412,7 @@ msgstr "エンティティを選択"
 
 #. js-lingui-id: vljOfc
 #: src/modules/object-record/advanced-filter/components/AdvancedFilterFieldSelectDropdownButton.tsx
+#: src/modules/views/components/ViewBarDetailsAddFilterButton.tsx
 msgid "Select field"
 msgstr "フィールドを選択"
 
@@ -29061,11 +29696,6 @@ msgstr "テストメールを送信"
 msgid "Send Test Email"
 msgstr "テストメールを送信"
 
-#. js-lingui-id: rzmUYS
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Send the logic functions of apps that declare outbound hosts through the egress proxy, which only connects each run to those hosts."
-msgstr "アウトバウンドホストを宣言するアプリのロジック関数を送信プロキシ経由で送信します。このプロキシは各実行をそれらのホストにのみ接続します。"
-
 #. js-lingui-id: /oZ3Nx
 #: src/modules/workflow/workflow-steps/workflow-actions/constants/actions/SendChatMessageAction.ts
 msgid "Send to Inbox"
@@ -29175,6 +29805,7 @@ msgstr "サーバー管理者アクセスを更新しました。"
 #. js-lingui-id: WJSW19
 #: src/modules/settings/application-monitoring/constants/ApplicationLogSourceLabels.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
+#: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTriggersTab.tsx
 msgid "Server route"
 msgstr "サーバールート"
 
@@ -29459,6 +30090,13 @@ msgstr "アプリ間で共有されるアカウント"
 msgid "Shared by key, across runs"
 msgstr "キーで共有、実行をまたいで共有"
 
+#. js-lingui-id: a63m8/
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+msgid "Shared by the workspace"
+msgstr "ワークスペースで共有"
+
 #. js-lingui-id: JTP6zD
 #: src/pages/settings/communications/SettingsWorkspaceCommunicationGroupChannelDetail.tsx
 msgid "Shared email"
@@ -29501,9 +30139,8 @@ msgid "Shift"
 msgstr "シフト"
 
 #. js-lingui-id: RRXpo1
-#: src/modules/settings/data-model/fields/forms/currency/components/SettingsDataModelFieldCurrencyForm.tsx
+#: src/modules/settings/data-model/fields/forms/currency/constants/CurrencyFormatSelectOptions.ts
 #: src/modules/settings/data-model/fields/forms/number/constants/NumberDataModelSelectOptions.ts
-#: src/modules/settings/data-model/fields/forms/utils/getNewFieldTypeSettingsFormAi.ts
 #: src/modules/side-panel/pages/page-layout/utils/getChartNumberFormatLabel.ts
 msgid "Short"
 msgstr "短い"
@@ -29551,11 +30188,6 @@ msgstr "{0}を表示"
 #: src/modules/workflow/workflow-steps/workflow-actions/send-chat-message-action/components/WorkflowSendChatMessageToolArguments.tsx
 msgid "Show {hiddenOptionalCount} optional arguments"
 msgstr "任意の引数を{hiddenOptionalCount}件表示"
-
-#. js-lingui-id: 0gwNwd
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Show a floating AI input on settings forms that fills the fields for you to review and save."
-msgstr "設定フォームにフローティングAI入力を表示し、確認して保存するためのフィールドを入力します。"
 
 #. js-lingui-id: ydZ6yi
 #: src/modules/settings/advanced-sections/components/SettingsAdvancedSections.tsx
@@ -29668,8 +30300,7 @@ msgid "Show more"
 msgstr "さらに表示"
 
 #. js-lingui-id: wdogIE
-#: src/modules/validation-rules/components/SettingsValidationRuleForm.tsx
-#: src/modules/validation-rules/utils/buildValidationRuleSettingsFormAiIntegration.ts
+#: src/modules/validation-rules/constants/ValidationRuleFormDefinition.ts
 msgid "Show on"
 msgstr "表示する場所"
 
@@ -29714,6 +30345,11 @@ msgstr "中央に値を表示"
 #: src/modules/workflow/workflow-steps/workflow-actions/form-action/components/WorkflowEditActionFormBuilder.tsx
 msgid "Shown above the fields, for example what to fill in and why"
 msgstr "フィールドの上に表示されます。たとえば、入力する内容とその理由など"
+
+#. js-lingui-id: Uy4iQO
+#: src/modules/activities/emails/editor/components/EmailBodyViewMenuSection.tsx
+msgid "Side by side"
+msgstr "並べて表示"
 
 #. js-lingui-id: P7rcbf
 #: src/modules/navigation/constants/OpenRecordInOptions.ts
@@ -29835,8 +30471,7 @@ msgid "SingleSignOnService Location is not a valid URL"
 msgstr "SingleSignOnService Locationは有効なURLではありません"
 
 #. js-lingui-id: maCaRp
-#: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectAboutForm.tsx
-#: src/modules/settings/data-model/objects/forms/utils/buildObjectSettingsFormAiIntegration.ts
+#: src/modules/settings/data-model/objects/forms/constants/SettingsObjectFormDefinition.ts
 #: src/modules/settings/translations/components/SettingsMetadataTranslationsSection.tsx
 msgid "Singular"
 msgstr "単数形"
@@ -29935,14 +30570,9 @@ msgid "Skip anyway"
 msgstr "スキップする"
 
 #. js-lingui-id: 8TUMYo
-#: src/modules/settings/data-model/objects/forms/utils/buildObjectSettingsFormAiIntegration.ts
+#: src/modules/settings/data-model/objects/forms/constants/SettingsObjectFormDefinition.ts
 msgid "Skip creating a Name field"
 msgstr "Name フィールドの作成をスキップ"
-
-#. js-lingui-id: TyudBs
-#: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectAboutForm.tsx
-msgid "Skip creating a Name field "
-msgstr "Name フィールドの作成をスキップ "
 
 #. js-lingui-id: PlF+NA
 #: src/modules/settings/data-model/fields/forms/morph-relation/components/SettingsDataModelFieldRelationJunctionForm.tsx
@@ -30717,7 +31347,7 @@ msgid "Styled container for document content"
 msgstr "ドキュメントコンテンツ用のスタイル付きコンテナ"
 
 #. js-lingui-id: WIUeUf
-#: src/modules/settings/data-model/fields/forms/address/components/SettingsDataModelFieldAddressForm.tsx
+#: src/modules/settings/data-model/fields/forms/address/constants/SettingsAddressFieldFormDefinition.ts
 msgid "Sub-Fields"
 msgstr "サブフィールド"
 
@@ -30876,6 +31506,12 @@ msgstr "サブスクリプションは {0} に {planLabel} プランへ切り替
 #: src/modules/settings/billing/hooks/useApplyBillingSubscriptionChange.ts
 msgid "Subscription will be switched to monthly billing the {0}."
 msgstr "サブスクリプションは {0} に月額請求へ切り替わります。"
+
+#. js-lingui-id: kG7S1O
+#. placeholder {0}: getBeautifiedRenewDate()
+#: src/modules/settings/billing/hooks/useApplyBillingSubscriptionChange.ts
+msgid "Subscription will be switched to the new {planLabel} plan on {0}."
+msgstr "サブスクリプションは{0}に新しい{planLabel}プランへ切り替わります。"
 
 #. js-lingui-id: P6F38F
 #: src/modules/getting-started/components/step-preview/GettingStartedDataModelPreview.tsx
@@ -31050,6 +31686,18 @@ msgstr "{planLabel}に切り替えますか？"
 msgid "Switch to annual"
 msgstr "年額に切り替える"
 
+#. js-lingui-id: Do1ETM
+#: src/modules/activities/emails/editor/components/EmailBodyEditor.tsx
+#: src/modules/activities/emails/editor/components/EmailBodyModeMenuSection.tsx
+#: src/modules/side-panel/pages/email-block-settings/components/EmailHtmlModeSection.tsx
+msgid "Switch to HTML"
+msgstr "HTMLに切り替える"
+
+#. js-lingui-id: PTP2QJ
+#: src/modules/activities/emails/editor/components/EmailBodyEditor.tsx
+msgid "Switch to HTML?"
+msgstr "HTMLに切り替えますか？"
+
 #. js-lingui-id: rdZlzY
 #: src/modules/settings/billing/hooks/useBillingPlanActions.ts
 msgid "Switch to monthly"
@@ -31064,6 +31712,11 @@ msgstr "月額請求に切り替えますか？"
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
 msgid "Switch to production instance"
 msgstr "本番インスタンスに切り替える"
+
+#. js-lingui-id: M9WlQj
+#: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
+msgid "Switch to the new {planLabel} plan?"
+msgstr "新しい{planLabel}プランに切り替えますか？"
 
 #. js-lingui-id: QfzgpH
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
@@ -31149,17 +31802,17 @@ msgid "Synchronize catalog"
 msgstr "カタログを同期"
 
 #. js-lingui-id: AtzMpB
-#: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldApiNameForm.tsx
+#: src/modules/settings/data-model/fields/forms/constants/SettingsFieldFormDefinition.ts
 msgid "Synchronize Field Label and API Name"
 msgstr "フィールドラベルとAPI名を同期する"
 
 #. js-lingui-id: PJAeaq
-#: src/pages/settings/ai/components/SettingsSkillFormContent.tsx
+#: src/pages/settings/ai/constants/SettingsSkillFormDefinition.ts
 msgid "Synchronize Label and API Name"
 msgstr "ラベルとAPI名を同期"
 
 #. js-lingui-id: WZ6bN9
-#: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectApiNamesForm.tsx
+#: src/modules/settings/data-model/objects/forms/constants/SettingsObjectFormDefinition.ts
 msgid "Synchronize Objects Labels and API Names"
 msgstr "オブジェクトのラベルとAPI名を同時に同期させる"
 
@@ -31296,6 +31949,8 @@ msgstr "テーブル ウィジェット"
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "Table, Kanban, Calendar"
 msgstr "テーブル、カンバン、カレンダー"
 
@@ -31392,6 +32047,11 @@ msgstr "チームメイトには、誰と話しているかは表示されます
 #: src/modules/settings/emailing-domains/utils/getEmailingDomainStatusDisplay.ts
 msgid "Temporary Failure"
 msgstr "一時的な失敗"
+
+#. js-lingui-id: 4Y5H+g
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "Terms"
+msgstr "利用規約"
 
 #. js-lingui-id: h0xgxg
 #: src/modules/settings/applications/components/SettingsApplicationAboutSidebar.tsx
@@ -31564,7 +32224,6 @@ msgstr "管理者が承認するまで、アプリは現在のアクセス権限
 #. js-lingui-id: /Xs5/W
 #: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
 #: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
-#: src/modules/settings-form-ai/hooks/useSettingsFormAi.ts
 msgid "The assistant could not answer."
 msgstr "アシスタントは回答できませんでした。"
 
@@ -31678,6 +32337,11 @@ msgstr "このアカウントに紐づくメールアドレス"
 msgid "The email associated to your account"
 msgstr "アカウントに関連付けられたメール"
 
+#. js-lingui-id: FWwYdf
+#: src/modules/activities/emails/editor/components/EmailBodyEditor.tsx
+msgid "The email becomes one HTML document that you edit as code, starting from what it looks like now. You can't switch back to the visual editor; you can only discard the HTML and start over."
+msgstr "メールは、現在の見た目をもとに、コードとして編集する1つのHTMLドキュメントになります。ビジュアルエディターに戻すことはできません。HTMLを破棄して最初からやり直すことのみ可能です。"
+
 #. js-lingui-id: pJahAY
 #: src/modules/activities/calendar/components/CalendarEventComposerFields.tsx
 msgid "The end date can't be before the first event."
@@ -31717,6 +32381,11 @@ msgstr "設定されている最初の値。設定されている値がない場
 #: src/pages/settings/legal/SettingsLegalDpaNew.tsx
 msgid "The full agreement with fields resolved for your deployment."
 msgstr "お客様のデプロイメント向けに項目が反映された完全な契約書です。"
+
+#. js-lingui-id: bkDiMp
+#: src/modules/activities/emails/editor/components/EmailBodyEditor.tsx
+msgid "The HTML is deleted and the email starts again empty in the visual editor."
+msgstr "HTMLが削除され、メールはビジュアルエディターで空の状態から再開されます。"
 
 #. js-lingui-id: diO3fm
 #: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerManual.tsx
@@ -32348,6 +33017,12 @@ msgstr "{0} に予定されている{upcomingIntervalAdjective}請求への切�
 msgid "This cancels the scheduled switch to {upcomingPlanLabel} on {0}."
 msgstr "{0} に予定されている{upcomingPlanLabel}への切り替えをキャンセルします。"
 
+#. js-lingui-id: bzDcEC
+#. placeholder {0}: getBeautifiedRenewDate()
+#: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
+msgid "This cancels the scheduled switch to the new {upcomingPlanLabel} plan on {0}."
+msgstr "{0}に予定されている新しい{upcomingPlanLabel}プランへの切り替えをキャンセルします。"
+
 #. js-lingui-id: kcwAVF
 #: src/modules/side-panel/pages/search-ai-chats/components/SidePanelAiChatPickerList.tsx
 msgid "This chat could not be opened. Try selecting it again."
@@ -32357,6 +33032,11 @@ msgstr "このチャットを開けませんでした。もう一度選択して
 #: src/modules/side-panel/pages/search-ai-chats/components/SidePanelAiChatPickerList.tsx
 msgid "This chat is no longer available."
 msgstr "このチャットは利用できなくなりました。"
+
+#. js-lingui-id: BG+jMe
+#: src/pages/settings/applications/utils/getClaimErrorContent.ts
+msgid "This claim must finish in a browser signed in as the user who started it. Please start it again."
+msgstr "このクレームは、開始したユーザーとしてサインインしているブラウザーで完了する必要があります。もう一度開始してください。"
 
 #. js-lingui-id: GsXQeq
 #: src/modules/side-panel/pages/edit-column/components/SidePanelEditColumnForm.tsx
@@ -32393,6 +33073,16 @@ msgstr "このデータベース値は環境設定を上書きします。"
 #: src/modules/settings/profile/devices/components/SettingsDeviceSessionRowRightComponent.tsx
 msgid "This device"
 msgstr "このデバイス"
+
+#. js-lingui-id: saW355
+#: src/modules/activities/emails/editor/components/EmailDocumentPreview.tsx
+msgid "This email can't be previewed."
+msgstr "このメールはプレビューできません。"
+
+#. js-lingui-id: XOfYdV
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalEmailCard.tsx
+msgid "This email can't be sent"
+msgstr "このメールは送信できません"
 
 #. js-lingui-id: GyVWfy
 #: src/modules/ai-chat/threads/utils/getAiChatThreadSnoozeOptions.ts
@@ -32521,6 +33211,7 @@ msgid "This page has no content"
 msgstr "このページにはコンテンツがありません"
 
 #. js-lingui-id: 45fXTY
+#: src/modules/inbox/hooks/useNavigateToDefaultInboxView.ts
 #: src/modules/ui/layout/page/components/WorkspaceRouteUnavailable.tsx
 msgid "This page isn't available."
 msgstr "このページは利用できません。"
@@ -32576,8 +33267,8 @@ msgid "This provider is built in. Set its API key from its page."
 msgstr "このプロバイダーは組み込みです。API キーはそのページから設定してください。"
 
 #. js-lingui-id: qfpz3J
+#: src/modules/object-record/record-filter/utils/computeRelationFilterDisplayValue.ts
 #: src/modules/side-panel/pages/page-layout/components/SidePanelPageLayoutRecordPageWidgetTypeSelect.tsx
-#: src/modules/views/utils/computeRelationFilterDisplayValue.ts
 msgid "This record"
 msgstr "このレコード"
 
@@ -33140,6 +33831,7 @@ msgstr "トピック"
 
 #. js-lingui-id: 72c5Qo
 #: src/modules/page-layout/widgets/graph/graph-widget-pie-chart/hooks/usePieChartCenterMetricData.ts
+#: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
 #: src/modules/settings/billing/components/internal/SettingsBillingSubscriptionInfoCard.tsx
 msgid "Total"
 msgstr "合計"
@@ -33252,11 +33944,6 @@ msgstr "翻訳"
 #: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 msgid "Trash"
 msgstr "ゴミ箱"
-
-#. js-lingui-id: R3UKip
-#: src/modules/inbox/components/NavigationDrawerInboxTriageSection.tsx
-msgid "Triage"
-msgstr "トリアージ"
 
 #. js-lingui-id: lhkaAC
 #: src/modules/settings/billing/components/internal/PlansTags.tsx
@@ -33375,12 +34062,20 @@ msgstr "レコードが変更されたときに関数をトリガーします"
 msgid "Triggers the function with an HTTP request"
 msgstr "HTTP リクエストで関数をトリガーします"
 
+#. js-lingui-id: jejLb4
+#: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTriggersTab.tsx
+msgid "Triggers the function with an HTTP request on the server"
+msgstr "サーバー上で HTTP リクエストを使用して関数をトリガーします"
+
 #. js-lingui-id: c+xCSz
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownBooleanSelect.tsx
 #: src/modules/object-record/record-board/record-board-column/utils/getAggregateOperationShortLabel.ts
+#: src/modules/object-record/record-filter/hooks/useGetRecordFilterDisplayValue.ts
 #: src/modules/object-record/record-form/components/RecordFormBooleanFieldInput.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardBooleanFilterChip.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardBooleanFilterDropdownContent.tsx
+#: src/modules/settings-form-ai/constants/SettingsFormAiBooleanField.ts
 #: src/modules/settings/data-model/fields/forms/boolean/constants/BooleanDataModelSelectOptions.ts
-#: src/modules/settings/data-model/objects/forms/utils/buildObjectSettingsFormAiIntegration.ts
 #: src/modules/side-panel/pages/page-layout/components/dropdown-content/ChartRatioOptionValueSelectionDropdownContent.tsx
 #: src/modules/side-panel/pages/page-layout/hooks/useChartSettingsValues.ts
 #: src/modules/ui/field/display/components/BooleanDisplay.tsx
@@ -33630,7 +34325,7 @@ msgstr "このワークスペースの二要素認証がリセットされまし
 #: src/modules/settings/components/SettingsDnsRecordsTable.tsx
 #: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldTypeSelect.tsx
 #: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldTypeSelect.tsx
-#: src/modules/settings/data-model/indexes/forms/components/SettingsObjectIndexOptionsForm.tsx
+#: src/modules/settings/data-model/indexes/forms/constants/SettingsObjectIndexFormDefinition.ts
 #: src/modules/settings/data-model/object-details/components/SettingsObjectIndexTable.tsx
 #: src/modules/settings/data-model/object-details/components/SettingsObjectRelationsTable.tsx
 #: src/modules/settings/security/components/sso/SettingsSsoIdentitiesProvidersForm.tsx
@@ -33833,8 +34528,7 @@ msgstr "アンインストール中 {displayedUninstallProgress}"
 
 #. js-lingui-id: wSXm5S
 #: src/modules/object-record/record-board/record-board-column/utils/getAggregateOperationShortLabel.ts
-#: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldIsUniqueForm.tsx
-#: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldIsUniqueForm.tsx
+#: src/modules/settings/data-model/fields/forms/constants/SettingsFieldFormDefinition.ts
 #: src/modules/settings/data-model/object-details/components/SettingsObjectIndexTable.tsx
 msgid "Unique"
 msgstr "一意"
@@ -34046,6 +34740,32 @@ msgstr "不明なワークスペース"
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "Unlimited"
 msgstr "無制限"
 
@@ -34176,8 +34896,7 @@ msgid "Until {snoozedUntilDay}"
 msgstr "{snoozedUntilDay} まで"
 
 #. js-lingui-id: wja8aL
-#: src/modules/ai-chat/threads/components/AiChatThreadTitle.tsx
-#: src/modules/inbox/components/InboxThreadListItem.tsx
+#: src/modules/ai-chat/threads/hooks/useAiChatThreadDisplayLabel.ts
 #: src/modules/log-console/components/LogConsoleDetailPanel.tsx
 #: src/modules/log-console/components/LogConsoleRecordCell.tsx
 #: src/modules/navigation-menu-item/display/automation/hooks/useAutomationNavigationMenuItemTarget.ts
@@ -34482,6 +35201,17 @@ msgstr "{0} にアップグレード"
 msgid "Upgrade to {0} credits for ${1}/{2}."
 msgstr "{0} クレジットに ${1}/{2} でアップグレードします。"
 
+#. js-lingui-id: KV+N7u
+#: src/modules/log-console/components/LogConsole.tsx
+#: src/modules/settings/event-logs/components/SettingsLogs.tsx
+msgid "Upgrade to {auditLogsPlanLabel} to see these logs."
+msgstr ""
+
+#. js-lingui-id: U1YpEh
+#: src/modules/settings/roles/components/SettingsRolesList.tsx
+msgid "Upgrade to {customRolesPlanLabel} to create custom roles"
+msgstr ""
+
 #. js-lingui-id: ifDKU9
 #: src/modules/settings/billing/hooks/useBillingPlanActions.ts
 msgid "Upgrade to {planLabel}"
@@ -34492,6 +35222,36 @@ msgstr "{planLabel} にアップグレード"
 msgid "Upgrade to {planLabel}?"
 msgstr "{planLabel} にアップグレードしますか？"
 
+#. js-lingui-id: UcSPfo
+#: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
+msgid "Upgrade to {relatedRecordsPlanLabel} to set related records."
+msgstr ""
+
+#. js-lingui-id: h9BPJk
+#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideNewRuleButton.tsx
+msgid "Upgrade to {rowLevelPermissionsPlanLabel} to add record-level permissions"
+msgstr ""
+
+#. js-lingui-id: i9jLfj
+#: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
+msgid "Upgrade to {rowLevelPermissionsPlanLabel} to set record-level conditions."
+msgstr ""
+
+#. js-lingui-id: +X4C45
+#: src/modules/settings/security/components/SettingsSecuritySettings.tsx
+msgid "Upgrade to {ssoPlanLabel} to configure SSO."
+msgstr ""
+
+#. js-lingui-id: kYa8iP
+#: src/modules/settings/billing/components/SettingsBillingLimitSpenderSelect.tsx
+msgid "Upgrade to {usageLimitPlanLabel}"
+msgstr ""
+
+#. js-lingui-id: P/r+sF
+#: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
+msgid "Upgrade to {validationRulesPlanLabel} to set validation rules."
+msgstr ""
+
 #. js-lingui-id: mjRbV9
 #: src/modules/settings/billing/hooks/useBillingPlanActions.ts
 msgid "Upgrade to annual"
@@ -34501,47 +35261,6 @@ msgstr "年間プランにアップグレード"
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
 msgid "Upgrade to annual billing?"
 msgstr "年間請求にアップグレードしますか？"
-
-#. js-lingui-id: LiRjC+
-#: src/modules/settings/billing/components/SettingsBillingLimitSpenderSelect.tsx
-msgid "Upgrade to Organization"
-msgstr "Organizationにアップグレード"
-
-#. js-lingui-id: fmKKr1
-#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideNewRuleButton.tsx
-msgid "Upgrade to Organization to add record-level permissions"
-msgstr "レコードレベルの権限を追加するには、Organization にアップグレードしてください"
-
-#. js-lingui-id: SN4fM+
-#: src/modules/settings/security/components/SettingsSecuritySettings.tsx
-msgid "Upgrade to Organization to configure SSO."
-msgstr "SSO を設定するには Organization にアップグレードしてください。"
-
-#. js-lingui-id: LNDff6
-#: src/modules/settings/roles/components/SettingsRolesList.tsx
-msgid "Upgrade to Organization to create custom roles"
-msgstr "カスタムロールを作成するにはOrganizationにアップグレードしてください"
-
-#. js-lingui-id: 1BvxoG
-#: src/modules/log-console/components/LogConsole.tsx
-#: src/modules/settings/event-logs/components/SettingsLogs.tsx
-msgid "Upgrade to Organization to see these logs."
-msgstr "これらのログを表示するには、Organization にアップグレードしてください。"
-
-#. js-lingui-id: +C+fSY
-#: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
-msgid "Upgrade to Organization to set record-level conditions."
-msgstr "レコードレベルの条件を設定するには、Organization にアップグレードしてください。"
-
-#. js-lingui-id: fbsbMC
-#: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
-msgid "Upgrade to Organization to set related records."
-msgstr "関連レコードを設定するには、Organization にアップグレードしてください。"
-
-#. js-lingui-id: Pe/uhP
-#: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
-msgid "Upgrade to Organization to set validation rules."
-msgstr "検証ルールを設定するにはOrganizationにアップグレードしてください。"
 
 #. js-lingui-id: KzLXgo
 #: src/modules/settings/admin-panel/ai/components/SettingsAdminAI.tsx
@@ -34707,6 +35426,7 @@ msgstr "URIは必須です"
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldLinksVariantForm.tsx
 #: src/modules/settings/developers/components/SettingsWebhooksTable.tsx
+#: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTriggersTab.tsx
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerFormFields.tsx
 #: src/modules/settings/mcp-servers/components/SettingsMcpServersTable.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/http-request-action/components/WorkflowEditActionHttpRequest.tsx
@@ -34714,6 +35434,7 @@ msgid "URL"
 msgstr "URL"
 
 #. js-lingui-id: UtDm3q
+#: src/modules/settings/logic-functions/components/tabs/SettingsLogicFunctionTriggersTab.tsx
 #: src/modules/settings/logic-functions/components/triggers/SettingsLogicFunctionHttpTriggerSection.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationFunctionDomainSection.tsx
 msgid "URL copied to clipboard"
@@ -34935,6 +35656,11 @@ msgstr "インターフェース全体で使用されます"
 msgid "Used by"
 msgstr "使用元"
 
+#. js-lingui-id: ulWX6i
+#: src/modules/side-panel/pages/page-layout/components/DashboardFilterPicker.tsx
+msgid "Used on this widget"
+msgstr "このウィジェットで使用"
+
 #. js-lingui-id: AQVj2A
 #: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectAboutForm.tsx
 msgid "Useful for pivot/junction tables"
@@ -35093,6 +35819,9 @@ msgid "Validity token refreshed successfully"
 msgstr "有効性トークンを正常に更新しました"
 
 #. js-lingui-id: wMHvYH
+#: src/modules/object-record/record-filter/components/RecordFilterChipValueInput.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardFilterDefaultValueInlineInput.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardFilterDefaultValueInlineInput.tsx
 #: src/modules/settings/admin-panel/config-variables/components/ConfigVariableValueInput.tsx
 #: src/modules/settings/admin-panel/config-variables/components/ConfigVariableValueInput.tsx
 #: src/modules/settings/applications/components/SettingsApplicationDetailVariablesTab.tsx
@@ -35162,6 +35891,7 @@ msgstr "変数が見つかりません"
 #. js-lingui-id: gpmbqk
 #: src/modules/settings/applications/components/SettingsApplicationDetailVariablesTab.tsx
 #: src/modules/side-panel/pages/email-block-settings/components/EmailBlockInsertList.tsx
+#: src/modules/side-panel/pages/email-block-settings/components/EmailHtmlInsertList.tsx
 #: src/pages/settings/accounts/SettingsApplicationPreferencesDetail.tsx
 #: src/pages/settings/applications/SettingsApplicationDetails.tsx
 msgid "Variables"
@@ -35271,6 +36001,7 @@ msgid "view"
 msgstr "ビュー"
 
 #. js-lingui-id: jpctdh
+#: src/modules/activities/emails/editor/components/EmailBodyViewMenuSection.tsx
 #: src/modules/command-menu-item/display/components/SidePanelCommandMenuItemDisplayPage.tsx
 #: src/modules/navigation-menu-item/display/object/utils/getObjectNavigationMenuItemSecondaryLabel.ts
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
@@ -35280,8 +36011,10 @@ msgstr "ビュー"
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/data-model/object-details/components/SettingsObjectFieldDisabledActionDropdown.tsx
 #: src/modules/settings/data-model/objects/components/SettingsObjectInactiveMenuDropDown.tsx
-#: src/modules/settings/developers/components/WebhookEntitySelect.tsx
+#: src/modules/settings/developers/constants/WebhookMetadataOptions.ts
 #: src/modules/side-panel/components/hooks/usePageLayoutHeaderInfo.ts
+#: src/modules/side-panel/pages/email-block-settings/components/EmailViewSection.tsx
+#: src/modules/side-panel/pages/email-block-settings/components/EmailViewSection.tsx
 #: src/pages/settings/layout/SettingsLayoutViewDetail.tsx
 msgid "View"
 msgstr "ビュー"
@@ -35314,7 +36047,7 @@ msgid "view field"
 msgstr "ビューフィールド"
 
 #. js-lingui-id: cZPDyy
-#: src/modules/settings/developers/components/WebhookEntitySelect.tsx
+#: src/modules/settings/developers/constants/WebhookMetadataOptions.ts
 msgid "View Field"
 msgstr "ビューフィールド"
 
@@ -35451,6 +36184,7 @@ msgstr "バイオレット"
 #: src/modules/side-panel/hooks/useNavigationMenuItemVisibilitySidePanel.ts
 #: src/modules/side-panel/pages/page-layout/components/WidgetVisibilitySettingItem.tsx
 #: src/modules/side-panel/utils/getSidePanelSubPageTitle.ts
+#: src/modules/workflow/workflow-trigger/components/WorkflowEditTriggerManual.tsx
 #: src/pages/settings/communications/SettingsWorkspaceNewUnsubscribeTopic.tsx
 #: src/pages/settings/communications/SettingsWorkspaceUnsubscribeTopicDetail.tsx
 msgid "Visibility"
@@ -35471,6 +36205,7 @@ msgstr "表示可能"
 #: src/modules/object-record/advanced-filter/components/AdvancedFilterFieldSelectMenu.tsx
 #: src/modules/object-record/object-sort-dropdown/components/ObjectSortDropdownButton.tsx
 #: src/modules/views/components/ViewBarFilterDropdownFieldSelectMenu.tsx
+#: src/modules/views/editable-chip/components/EditableFilterChipFieldMenu.tsx
 msgid "Visible fields"
 msgstr "表示フィールド"
 
@@ -35493,6 +36228,12 @@ msgstr "可視化"
 #: src/pages/settings/data-model/SettingsObjects.tsx
 msgid "Visualize data model"
 msgstr "データモデルを可視化"
+
+#. js-lingui-id: E2V6Vk
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgctxt "call kind"
+msgid "Voicemail"
+msgstr "ボイスメール"
 
 #. js-lingui-id: Ii6BOL
 #: src/modules/ai-chat/components/AiModelTierInformationButton.tsx
@@ -35779,7 +36520,7 @@ msgstr "ウェブフック"
 
 #. js-lingui-id: TRDppN
 #: src/modules/object-record/object-filter-dropdown/constants/ActorSourceFilterOptions.ts
-#: src/modules/settings/developers/components/WebhookEntitySelect.tsx
+#: src/modules/settings/developers/constants/WebhookMetadataOptions.ts
 #: src/modules/workflow/constants/WorkflowStepDefaultNames.ts
 msgid "Webhook"
 msgstr "ウェブフック"
@@ -35920,6 +36661,11 @@ msgstr "{applicationName} がワークスペースに追加するもの"
 msgid "What {roleLabel} can do on {objectLabelPlural} matching this record-level permission."
 msgstr "このレコードレベルの権限に一致する {objectLabelPlural} に対して {roleLabel} が実行できる操作。"
 
+#. js-lingui-id: OWfn/t
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "What a workspace sees and pays for when it installs the application"
+msgstr "ワークスペースがアプリケーションのインストール時に確認し、支払う内容"
+
 #. js-lingui-id: 1rpyKy
 #: src/modules/object-core/agents/components/CoreAgentModelSection.tsx
 msgid "What AI model should your agent run on"
@@ -35955,6 +36701,26 @@ msgstr "条件が false のときにコンタクトに表示される内容と�
 msgid "What should be classified?"
 msgstr "何を分類しますか？"
 
+#. js-lingui-id: 0pCmeE
+#: src/modules/settings/data-model/fields/forms/utils/buildFieldSettingsFormAiIntegration.ts
+msgid "What should change on this field?"
+msgstr "このフィールドで何を変更しますか？"
+
+#. js-lingui-id: SJ5I01
+#: src/modules/settings/roles/role/utils/buildRoleSettingsFormAiIntegration.ts
+msgid "What should change on this role?"
+msgstr "このロールで何を変更しますか？"
+
+#. js-lingui-id: sFV192
+#: src/modules/validation-rules/utils/buildValidationRuleSettingsFormAiIntegration.ts
+msgid "What should change on this rule?"
+msgstr "このルールで何を変更すべきですか？"
+
+#. js-lingui-id: kel/zl
+#: src/modules/settings/developers/components/SettingsDevelopersWebhookFormAi.tsx
+msgid "What should change on this webhook?"
+msgstr "このWebhookで何を変更しますか？"
+
 #. js-lingui-id: Z1117Y
 #: src/modules/object-core/agents/components/CoreAgentSettingsContent.tsx
 msgid "What should the agent do every time it runs?"
@@ -35966,14 +36732,29 @@ msgid "What should the model decide?"
 msgstr "モデルは何を判断すべきですか？"
 
 #. js-lingui-id: /AYAHr
-#: src/modules/settings/data-model/fields/forms/utils/buildNewFieldSettingsFormAiIntegration.ts
+#: src/modules/settings/data-model/fields/forms/utils/buildFieldSettingsFormAiIntegration.ts
 msgid "What should this field hold?"
 msgstr "このフィールドには何を入れますか？"
 
 #. js-lingui-id: pMq6de
-#: src/modules/settings/data-model/objects/forms/utils/buildObjectSettingsFormAiIntegration.ts
+#: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectFormAi.tsx
 msgid "What should this object track?"
 msgstr "このオブジェクトで何を追跡しますか？"
+
+#. js-lingui-id: r6dEtT
+#: src/modules/settings/roles/role/utils/buildRoleSettingsFormAiIntegration.ts
+msgid "What should this role be able to do?"
+msgstr "このロールで何ができるようにしますか？"
+
+#. js-lingui-id: 1C70Ft
+#: src/pages/settings/ai/components/SettingsSkillFormContent.tsx
+msgid "What should this skill teach agents?"
+msgstr "このスキルでエージェントに何を学習させますか？"
+
+#. js-lingui-id: EvWXkF
+#: src/modules/settings/developers/components/SettingsDevelopersWebhookFormAi.tsx
+msgid "What should this webhook send, and where?"
+msgstr "このWebhookは何をどこに送信しますか？"
 
 #. js-lingui-id: cE4SvC
 #: src/pages/settings/developers/api-keys/SettingsDevelopersApiKeyDetail.tsx
@@ -36075,7 +36856,7 @@ msgstr "トライアル終了後、{priceLabel} が請求されます。"
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterLogicalOperatorCell.tsx
 #: src/modules/object-record/advanced-filter/components/AdvancedFilterLogicalOperatorCell.tsx
 #: src/modules/object-record/advanced-filter/side-panel/components/AdvancedFilterSidePanelLogicalOperatorCell.tsx
-#: src/modules/side-panel/pages/page-layout/components/ChartDashboardFilterRule.tsx
+#: src/modules/side-panel/pages/page-layout/components/DashboardFilterRule.tsx
 #: src/modules/workflow/workflow-steps/filters/components/WorkflowStepFilterLogicalOperatorCell.tsx
 msgid "Where"
 msgstr "条件"
@@ -36115,6 +36896,11 @@ msgstr "このレコードレベルの権限が適用される {objectLabelPlura
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowConversationFields.tsx
 msgid "Which conversation with the recipient this step writes to"
 msgstr "このステップが受信者とのどの会話に書き込むか"
+
+#. js-lingui-id: lYKLiI
+#: src/modules/settings/data-model/indexes/forms/components/SettingsObjectNewIndexFormAi.tsx
+msgid "Which query should be faster?"
+msgstr "どちらのクエリがより高速であるべきですか？"
 
 #. js-lingui-id: ruTIpV
 #: src/modules/settings/applications/constants/ApplicationContentSections.ts
@@ -36216,6 +37002,12 @@ msgstr "コーリングコードなしで"
 #: src/pages/onboarding/UpgradeFreeTrial.tsx
 msgid "without credit card"
 msgstr "クレジットカードなしで"
+
+#. js-lingui-id: qRILxq
+#: src/modules/settings/data-model/fields/forms/categories/components/SettingsDataModelFieldCategoriesForm.tsx
+#: src/modules/settings/data-model/fields/forms/categories/components/SettingsDataModelFieldCategoriesForm.tsx
+msgid "Work"
+msgstr "仕事"
 
 #. js-lingui-id: bbhVev
 #: src/modules/ai-chat/thinking-steps/components/ThinkingStepsDisplay.tsx
@@ -36352,6 +37144,8 @@ msgstr "勤務開始時刻"
 #: src/modules/settings/admin-panel/components/SettingsAdminGeneral.tsx
 #: src/modules/settings/ai/utils/getSettingsAiBreadcrumbLinks.ts
 #: src/modules/settings/applications/components/SettingsApplicationContentPageLayout.tsx
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+#: src/modules/settings/applications/utils/getApplicationBillingPriceUnitOptions.ts
 #: src/modules/settings/billing/components/SettingsBillingLimitEditForm.tsx
 #: src/modules/settings/billing/components/SettingsBillingLimitSpenderSelect.tsx
 #: src/modules/settings/billing/components/SettingsBillingLimitSpenderSelect.tsx
@@ -36640,6 +37434,11 @@ msgstr "メッセージを書く"
 msgid "Write a message..."
 msgstr "メッセージを入力…"
 
+#. js-lingui-id: lJzKwX
+#: src/modules/activities/emails/editor/utils/registerTemplateVariableMarkers.ts
+msgid "Write a variable as {TEMPLATE_VARIABLE_SYNTAX_EXAMPLE}."
+msgstr "変数を {TEMPLATE_VARIABLE_SYNTAX_EXAMPLE} として記述します。"
+
 #. js-lingui-id: RLDVWD
 #: src/modules/marketplace/utils/getRecordAccessLabel.ts
 msgid "Write and delete {target}"
@@ -36743,8 +37542,6 @@ msgstr "はい"
 
 #. js-lingui-id: l75CjT
 #: src/modules/getting-started/components/step-preview/GettingStartedDataModelPreview.tsx
-#: src/modules/page-layout/dashboard-filters/components/DashboardBooleanFilterChip.tsx
-#: src/modules/page-layout/dashboard-filters/components/DashboardBooleanFilterDropdownContent.tsx
 #: src/modules/settings/admin-panel/apps/components/SettingsAdminApps.tsx
 #: src/modules/settings/admin-panel/apps/components/SettingsAdminApps.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminServerAdmins.tsx
@@ -36861,6 +37658,11 @@ msgstr "このウィジェットを表示する権限がありません。"
 msgid "You don't have access to anything in this tab."
 msgstr "このタブ内のどの項目にもアクセスする権限がありません。"
 
+#. js-lingui-id: IO4sZZ
+#: src/modules/activities/timeline-activities/rows/call/components/EventCardCall.tsx
+msgid "You don't have access to this call"
+msgstr "この通話にアクセスする権限がありません"
+
 #. js-lingui-id: SDVtJI
 #: src/modules/object-record/record-index/components/RecordIndexEmptyStateNotShared.tsx
 msgid "You don't have access to this object."
@@ -36890,6 +37692,11 @@ msgstr "{currentPlanLabel}プランの{currentIntervalAdjective}請求を継続�
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
 msgid "You stay on the {currentPlanLabel} plan."
 msgstr "{currentPlanLabel}プランを継続します。"
+
+#. js-lingui-id: u5XEeZ
+#: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
+msgid "You stay on your current {currentPlanLabel} plan."
+msgstr "現在の{currentPlanLabel}プランを継続します。"
 
 #. js-lingui-id: VW98bk
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
@@ -36936,6 +37743,11 @@ msgstr "ワークスペースのサブドメインを変更しようとしてい
 msgid "You’ve reached your AI usage limit."
 msgstr "AIの利用上限に達しました。"
 
+#. js-lingui-id: tJWnYF
+#: src/modules/settings/profile/components/DeleteAccount.tsx
+msgid "Your account belongs to other workspaces. Leave this workspace, or sign in with another method to delete your account."
+msgstr "あなたのアカウントは他のワークスペースに属しています。このワークスペースを退出するか、別の方法でサインインしてアカウントを削除してください。"
+
 #. js-lingui-id: typL0S
 #: src/modules/ai-chat/composer/utils/getAiChatDraftIntroStatus.ts
 msgid "Your AI assistant"
@@ -36945,6 +37757,11 @@ msgstr "あなたの AI アシスタント"
 #: src/modules/apollo/services/ApolloFactory.ts
 msgid "Your app version is out of date. Please refresh the page."
 msgstr "アプリのバージョンが古いです。ページを更新してください。"
+
+#. js-lingui-id: VH/FPp
+#: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
+msgid "Your bank asks you to confirm this payment on a secure page. Credits are added once it goes through."
+msgstr "銀行から、安全なページでこの支払いを確認するよう求められています。決済が完了するとクレジットが追加されます。"
 
 #. js-lingui-id: V2wkfv
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
@@ -37071,6 +37888,16 @@ msgstr "自分の回答"
 msgid "Your payment details are incomplete. Please review and retry."
 msgstr "お支払い情報が不完全です。内容を確認して再試行してください。"
 
+#. js-lingui-id: c8dSu6
+#: src/modules/settings/billing/hooks/usePurchaseCreditOneTimeTopUp.tsx
+msgid "Your payment is not confirmed yet. Credits are added as soon as it goes through."
+msgstr "お支払いはまだ確認されていません。決済が完了するとすぐにクレジットが追加されます。"
+
+#. js-lingui-id: t8lswh
+#: src/modules/settings/billing/hooks/usePurchaseCreditOneTimeTopUp.tsx
+msgid "Your payment is processing. Credits are added as soon as it goes through."
+msgstr "お支払いを処理中です。決済が完了するとすぐにクレジットが追加されます。"
+
 #. js-lingui-id: jJdoqw
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
 msgid "Your plan moves to the new {planLabel} plan immediately and your trial continues."
@@ -37101,6 +37928,12 @@ msgstr "プランは直ちに{planLabel}に切り替わり、現在の請求期�
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
 msgid "Your plan switches to {planLabel} on {0}, at the end of your current billing period."
 msgstr "プランは現在の請求期間の終了時である{0}に{planLabel}へ切り替わります。"
+
+#. js-lingui-id: Q+ZrpK
+#. placeholder {0}: getBeautifiedRenewDate()
+#: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
+msgid "Your plan switches to the new {planLabel} plan on {0}, at the end of your current billing period."
+msgstr "現在の請求期間の終了時である{0}に、プランが新しい{planLabel}プランへ切り替わります。"
 
 #. js-lingui-id: iizYt1
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
@@ -37138,6 +37971,12 @@ msgstr "{0} に予定されている{upcomingIntervalAdjective}請求への切�
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
 msgid "Your scheduled switch to {upcomingPlanLabel} on {0} is kept."
 msgstr "{0} に予定されている{upcomingPlanLabel}への切り替えは維持されます。"
+
+#. js-lingui-id: pPHON6
+#. placeholder {0}: getBeautifiedRenewDate()
+#: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
+msgid "Your scheduled switch to the new {upcomingPlanLabel} plan on {0} is kept."
+msgstr "{0}に予定されている新しい{upcomingPlanLabel}プランへの切り替えは維持されます。"
 
 #. js-lingui-id: 319YPG
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx

@@ -62,6 +62,27 @@ describe('notifyInstagramHistoryImportEnd', () => {
     });
   });
 
+  it('warns when some conversations of a finished run could not be imported', () => {
+    notifyInstagramHistoryImportEnd({
+      previous: buildHistoryImport({}),
+      next: buildHistoryImport({
+        status: 'PARTIALLY_FAILED',
+        importedConversationCount: 40,
+        failedConversationCount: 2,
+        error: {
+          code: 'STALLED',
+          message: 'The import stopped making progress.',
+        },
+      }),
+    });
+
+    expect(mocks.enqueueSnackbar).toHaveBeenCalledExactlyOnceWith({
+      message:
+        '40 past conversations imported, 2 could not be. It stopped responding. Retry to start it again.',
+      variant: 'warning',
+    });
+  });
+
   it('stays quiet for a run it never saw going', () => {
     notifyInstagramHistoryImportEnd({
       previous: null,

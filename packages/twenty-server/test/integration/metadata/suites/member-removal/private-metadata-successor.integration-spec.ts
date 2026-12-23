@@ -8,6 +8,7 @@ import {
 import { createCoreWorkflowOwnedBy } from 'test/integration/graphql/suites/workflow/utils/create-core-workflow-owned-by.util';
 import { currentUser } from 'test/integration/graphql/suites/user-session/utils/current-user.util';
 import { deleteUserFromWorkspace } from 'test/integration/graphql/suites/user-session/utils/delete-user-from-workspace.util';
+import { arrangeMemberWithPermissionFlags } from 'test/integration/graphql/utils/arrange-member-with-permission-flags.util';
 import { signUpInWorkspaceAndGetAccessToken } from 'test/integration/graphql/utils/sign-up-in-workspace-and-get-access-token.util';
 import { createOneAgent } from 'test/integration/metadata/suites/agent/utils/create-one-agent.util';
 import { deleteOneAgent } from 'test/integration/metadata/suites/agent/utils/delete-one-agent.util';
@@ -17,7 +18,9 @@ import { destroyOneView } from 'test/integration/metadata/suites/view/utils/dest
 import { findViewOwnership } from 'test/integration/metadata/suites/view/utils/find-view-ownership.util';
 import { updateOneView } from 'test/integration/metadata/suites/view/utils/update-one-view.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
+import { PermissionFlagType } from 'twenty-shared/constants';
 
+import { ADMIN_ROLE_UNIVERSAL_IDENTIFIER } from 'src/engine/metadata-modules/role/constants/admin-role-universal-identifier.constant';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { USER_WORKSPACE_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-user-workspaces.util';
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
@@ -79,6 +82,19 @@ const createSharedAgentOwnedBy = async (
   ).invalidateAndRecompute(SEED_APPLE_WORKSPACE_ID, ['flatAgentMaps']);
 
   return data.createOneAgent.id;
+};
+
+const isAdminUserWorkspace = async (
+  userWorkspaceId: string | null,
+): Promise<boolean> => {
+  const adminRoleTargets = await global.testDataSource.query(
+    `SELECT "roleTarget".id FROM core."roleTarget" "roleTarget"
+      JOIN core."role" "role" ON "role".id = "roleTarget"."roleId"
+      WHERE "roleTarget"."userWorkspaceId" = $1 AND "role"."universalIdentifier" = $2`,
+    [userWorkspaceId, ADMIN_ROLE_UNIVERSAL_IDENTIFIER],
+  );
+
+  return adminRoleTargets.length > 0;
 };
 
 describe('removing a member from the workspace', () => {
@@ -208,5 +224,47 @@ describe('removing a member from the workspace', () => {
       isPrivate: false,
       createdByUserWorkspaceId: null,
     });
+  });
+});
+
+describe('removing a member as a non-admin with the Workspace Members permission', () => {
+  it('hands their private views to an admin, not to the member removing them', async () => {
+    const email = `non-admin-successor-${randomUUID()}@example.com`;
+    const leavingMemberAccessToken =
+      await signUpInWorkspaceAndGetAccessToken(email);
+    const { data } = await currentUser({
+      token: leavingMemberAccessToken,
+      gqlFields: 'workspaceMember { id }',
+      expectToFail: false,
+    });
+    const privateViewId = await createOneViewOnObject({
+      objectNameSingular: 'company',
+      input: { name: 'Removed by a non-admin', isPrivate: true },
+      token: leavingMemberAccessToken,
+    });
+    const { token, cleanup } = await arrangeMemberWithPermissionFlags({
+      permissionFlagKeys: [PermissionFlagType.WORKSPACE_MEMBERS],
+    });
+
+    try {
+      await deleteUserFromWorkspace({
+        input: {
+          workspaceMemberIdToDelete: data.currentUser.workspaceMember.id,
+        },
+        expectToFail: false,
+        token,
+      });
+    } finally {
+      await cleanup();
+    }
+
+    const { createdByUserWorkspaceId } = await findViewOwnership(privateViewId);
+
+    await destroyOneView({ viewId: privateViewId });
+
+    expect(createdByUserWorkspaceId).not.toBe(
+      USER_WORKSPACE_DATA_SEED_IDS.JONY,
+    );
+    expect(await isAdminUserWorkspace(createdByUserWorkspaceId)).toBe(true);
   });
 });

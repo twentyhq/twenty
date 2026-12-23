@@ -14,10 +14,18 @@ type GoogleChatApiCall = {
 export const stubGoogleChatApi = ({
   googleIdTokenKeys,
   nextFailureStatuses = [],
+  tokenFailure,
+  mediaResponses = {},
+  fileUploadStatus = 200,
 }: {
-  googleIdTokenKeys: JSONWebKeySet;
+  fileUploadStatus?: number;
+  mediaResponses?: Record<string, () => Response>;
+  googleIdTokenKeys?: JSONWebKeySet;
   nextFailureStatuses?: number[];
-}): GoogleChatApiCall[] => {
+  tokenFailure?:
+    | { status: number; error: string; errorDescription?: string }
+    | 'UNREACHABLE';
+} = {}): GoogleChatApiCall[] => {
   const calls: GoogleChatApiCall[] = [];
   const pendingFailures = [...nextFailureStatuses];
 
@@ -32,11 +40,37 @@ export const stubGoogleChatApi = ({
         }
 
         if (url.hostname === 'oauth2.googleapis.com') {
+          if (tokenFailure === 'UNREACHABLE') {
+            throw new TypeError('fetch failed');
+          }
+
+          if (isDefined(tokenFailure)) {
+            return {
+              ok: false,
+              status: tokenFailure.status,
+              json: async () => ({
+                error: tokenFailure.error,
+                error_description: tokenFailure.errorDescription,
+              }),
+            };
+          }
+
           return {
             ok: true,
             status: 200,
             json: async () => ({ access_token: 'access-token' }),
           };
+        }
+
+        if (url.hostname === 'files.twenty.example') {
+          calls.push({
+            httpMethod: init.method,
+            path: url.pathname,
+            query: {},
+            body: {},
+          });
+
+          return new Response(null, { status: fileUploadStatus });
         }
 
         const path = url.pathname.replace('/v1/', '');
@@ -45,8 +79,16 @@ export const stubGoogleChatApi = ({
           httpMethod: init.method,
           path,
           query: Object.fromEntries(url.searchParams),
-          body: JSON.parse(String(init.body)),
+          body: isDefined(init.body) ? JSON.parse(String(init.body)) : {},
         });
+
+        const mediaResponse = Object.entries(mediaResponses).find(
+          ([mediaResourceName]) => path === `media/${mediaResourceName}`,
+        );
+
+        if (isDefined(mediaResponse)) {
+          return mediaResponse[1]();
+        }
 
         const failureStatus = pendingFailures.shift();
 

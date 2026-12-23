@@ -56,6 +56,7 @@ export const RecordListRecords = ({
         droppableId={droppableId}
         dndType={RECORD_LIST_ROW_DND_TYPE}
         index={records.length}
+        contentInset="var(--record-list-control-inset, 0px)"
       >
         {(!loading || records.length > 0) && <RecordListAddNew />}
       </RecordDragEndDropZone>

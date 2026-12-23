@@ -1,4 +1,3 @@
-import { useContext } from 'react';
 import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString, isObject } from '@sniptt/guards';
 import { type RequestFormField } from 'twenty-shared/ai';
@@ -9,7 +8,6 @@ import { Button } from 'twenty-ui/primitives/input';
 import { OverflowingTextWithTooltip } from 'twenty-ui/primitives/typography';
 import { useTheme } from 'twenty-ui/theme';
 
-import { AiChatToolCallRequestStackContext } from '@/ai-chat/tool-calls/contexts/AiChatToolCallRequestStackContext';
 import { AiChatFormFields } from '@/ai-chat/tool-calls/components/AiChatFormFields';
 import { isFieldValueEmpty } from '@/object-record/record-field/ui/utils/isFieldValueEmpty';
 import { TooltipDelay } from '@/ui/layout/tooltip/constants/TooltipDelay';
@@ -41,7 +39,6 @@ export const AiChatFormCardContent = ({
 }: AiChatFormCardContentProps) => {
   const { t } = useLingui();
   const theme = useTheme();
-  const { pager } = useContext(AiChatToolCallRequestStackContext);
   const prefilledCount = fields.filter(({ name, type }) => {
     const value = defaultValues?.[name];
 
@@ -71,7 +68,6 @@ export const AiChatFormCardContent = ({
       }
       actions={
         <>
-          {pager}
           {isDefined(onSkip) && (
             <Button size="sm" disabled={isSubmitting} onClick={onSkip}>
               {t`Skip`}

@@ -48,6 +48,7 @@ export const getBillingExceptionStatusCode = (
     case BillingExceptionCode.BILLING_SUBSCRIPTION_ITEM_INVALID:
     case BillingExceptionCode.BILLING_PRICE_INVALID_TIERS:
     case BillingExceptionCode.BILLING_PRICE_INVALID:
+    case BillingExceptionCode.BILLING_PRODUCT_METADATA_INVALID:
     case BillingExceptionCode.BILLING_SUBSCRIPTION_PHASE_NOT_FOUND:
     case BillingExceptionCode.BILLING_TOO_MUCH_SUBSCRIPTIONS_FOUND:
     case BillingExceptionCode.BILLING_SUBSCRIPTION_NOT_CANCELED:

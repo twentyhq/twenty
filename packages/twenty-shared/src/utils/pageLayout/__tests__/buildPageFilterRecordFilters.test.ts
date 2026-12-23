@@ -1,4 +1,5 @@
 import { FieldMetadataType } from '@/types/FieldMetadataType';
+import { FirstDayOfTheWeek } from '@/types/FirstDayOfTheWeek';
 import { ViewFilterOperand } from '@/types/ViewFilterOperand';
 import { buildPageFilterRecordFilters } from '@/utils/pageLayout/buildPageFilterRecordFilters';
 
@@ -30,6 +31,7 @@ const buildFilters = ({
     bindings: [binding],
     values: [{ pageLayoutFilterId: 'period', operand, value }],
     timeZone: 'Asia/Kolkata',
+    firstDayOfTheWeek: FirstDayOfTheWeek.MONDAY,
   });
 
 describe('buildPageFilterRecordFilters', () => {
@@ -57,6 +59,7 @@ describe('buildPageFilterRecordFilters', () => {
           },
         ],
         timeZone: 'Asia/Kolkata',
+        firstDayOfTheWeek: FirstDayOfTheWeek.MONDAY,
       }),
     ).toEqual([]);
   });
@@ -67,6 +70,36 @@ describe('buildPageFilterRecordFilters', () => {
     ViewFilterOperand.IS_BEFORE,
   ])('applies nothing when %s has an empty value', (operand) => {
     expect(buildFilters({ operand, value: '' })).toEqual([]);
+  });
+
+  it.each(['PAST_30_DAY;;Pacific/Kiritimati;;SUNDAY;;', 'PAST_30_DAY'])(
+    'resolves the relative date %s in the time zone and week start of the viewer',
+    (value) => {
+      expect(
+        buildFilters({ operand: ViewFilterOperand.IS_RELATIVE, value }),
+      ).toEqual([
+        {
+          fieldMetadataId: 'close-date',
+          operand: ViewFilterOperand.IS_RELATIVE,
+          value: 'PAST_30_DAY;;Asia/Kolkata;;MONDAY;;',
+        },
+      ]);
+    },
+  );
+
+  it('keeps the current period of a relative date', () => {
+    expect(
+      buildFilters({
+        operand: ViewFilterOperand.IS_RELATIVE,
+        value: 'THIS_1_WEEK;;Pacific/Kiritimati;;SUNDAY;;',
+      }),
+    ).toEqual([
+      {
+        fieldMetadataId: 'close-date',
+        operand: ViewFilterOperand.IS_RELATIVE,
+        value: 'THIS_1_WEEK;;Asia/Kolkata;;MONDAY;;',
+      },
+    ]);
   });
 
   it('starts a day boundary at midnight in the time zone for a date and time field', () => {
@@ -147,6 +180,34 @@ describe('buildPageFilterRecordFilters', () => {
         relationTargetFieldMetadataId: 'company-created-at',
         operand: ViewFilterOperand.IS_BEFORE,
         value: '2026-12-30T18:30:00Z',
+      },
+    ]);
+  });
+
+  it('filters the workspace member of an actor field such as Created by', () => {
+    const value = JSON.stringify({
+      isCurrentWorkspaceMemberSelected: true,
+      selectedRecordIds: [],
+    });
+
+    expect(
+      buildFilters({
+        binding: {
+          pageLayoutFilterId: 'period',
+          fieldMetadataId: 'created-by',
+          subFieldName: 'workspaceMemberId',
+          fieldType: FieldMetadataType.ACTOR,
+          optionValues: null,
+        },
+        operand: ViewFilterOperand.IS,
+        value,
+      }),
+    ).toEqual([
+      {
+        fieldMetadataId: 'created-by',
+        subFieldName: 'workspaceMemberId',
+        operand: ViewFilterOperand.IS,
+        value,
       },
     ]);
   });
@@ -392,6 +453,15 @@ describe('buildPageFilterRecordFilters', () => {
           value: '',
         },
       ]);
+    });
+    it('keeps every record when excluding a value without a digit', () => {
+      expect(
+        buildFilters({
+          binding: phonesBinding,
+          operand: ViewFilterOperand.DOES_NOT_CONTAIN,
+          value: 'acme',
+        }),
+      ).toEqual([]);
     });
   });
 });

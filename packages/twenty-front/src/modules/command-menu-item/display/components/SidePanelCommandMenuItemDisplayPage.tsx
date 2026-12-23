@@ -54,6 +54,7 @@ import {
   IconBox,
   IconCheckbox,
   IconCommand,
+  IconInbox,
   IconPlus,
   IconSearch,
   IconSearchOff,
@@ -80,6 +81,7 @@ const SECTION_ICONS: Record<DisplayedCommandMenuItemSection, IconComponent> = {
   SETTINGS: IconSettings,
   CREATE_RECORD: IconPlus,
   DEVELOPER: IconCommand,
+  INBOX: IconInbox,
   ASK_AI: IconSparkles,
   SEARCH: IconSearch,
 };
@@ -191,8 +193,11 @@ export const SidePanelCommandMenuItemDisplayPage = () => {
     nonFallbackCommandMenuItems,
   );
 
-  const commandMenuItemsBySection =
-    groupCommandMenuItemsBySection(matchingItems);
+  const commandMenuItemsBySection = groupCommandMenuItemsBySection({
+    commandMenuItems: matchingItems,
+    isInboxEnabled:
+      commandMenuContextApi.featureFlags.IS_AI_CHAT_INBOX_ENABLED ?? false,
+  });
 
   const settingsSearchEntries = useSettingsSearchCommandMenuEntries({
     search: sidePanelSearch,
@@ -266,6 +271,8 @@ export const SidePanelCommandMenuItemDisplayPage = () => {
         return t`Create record`;
       case 'DEVELOPER':
         return t`Developer`;
+      case 'INBOX':
+        return t`Inbox`;
       case 'ASK_AI':
         return t`Ask AI`;
       case 'SEARCH':

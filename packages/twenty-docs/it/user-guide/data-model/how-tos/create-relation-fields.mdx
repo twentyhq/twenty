@@ -29,20 +29,19 @@ Consulta [Campi di Relazione](/it/user-guide/data-model/capabilities/relation-fi
 1. Vai a **Impostazioni → Modello dati**
 2. Seleziona l'oggetto in cui vuoi la relazione (in genere il lato "molti")
 3. Fai clic su **+ Nuovo campo**
-4. Seleziona **Relazione** come tipo di campo
-5. Scegli l'oggetto di destinazione in **Destinazione oggetto**
-6. In **Tipo di relazione**, seleziona **Ha molti** (uno-a-molti) o **Appartiene a uno** (molti-a-uno)
-7. Inserisci i nomi dei campi per **entrambi i lati** della relazione
-8. Clicca su **Salva**
+4. In **Nome e tipo**, imposta **Tipo** su **Relazione**
+5. Nella sezione **Relazione**, completa la frase: in **Ogni [oggetto]**, seleziona **Ha molti** (uno-a-molti) o **Appartiene a uno** (molti-a-uno), quindi scegli l'oggetto di destinazione in **Di**
+6. Inserisci i nomi dei campi per **entrambi i lati** della relazione, in **Nome su [il tuo oggetto]** e **Nome su [oggetto di destinazione]**
+7. Clicca su **Salva**
 
 ## Esempio: Persone → Aziende {#example-people-→-companies}
 
 * Vai a **Impostazioni → Modello dati → Persone**
 * Aggiungi un campo di relazione
-* Destinazione: **Aziende**
-* Tipo di relazione: **Appartiene a uno** (molti-a-uno)
-* Campo su Persone: **Azienda**
-* Campo su Aziende: **Dipendenti**
+* Ogni Persona: **Appartiene a uno** (molti-a-uno)
+* Di: **Aziende**
+* Nome su Persone: **Azienda**
+* Nome su Aziende: **Dipendenti**
 
 Ora ogni Persona può essere collegata a un'Azienda e ogni Azienda mostra le proprie Persone.
 

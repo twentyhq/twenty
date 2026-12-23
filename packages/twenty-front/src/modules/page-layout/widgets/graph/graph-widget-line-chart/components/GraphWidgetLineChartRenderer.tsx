@@ -1,4 +1,5 @@
-import { useDashboardChartRecordFilters } from '@/page-layout/dashboard-filters/hooks/useDashboardChartRecordFilters';
+import { fieldMetadataItemByIdMapSelector } from '@/object-metadata/states/fieldMetadataItemByIdMapSelector';
+import { useDashboardWidgetRecordFilters } from '@/page-layout/dashboard-filters/hooks/useDashboardWidgetRecordFilters';
 import { useIsPageLayoutInEditMode } from '@/page-layout/hooks/useIsPageLayoutInEditMode';
 import { PageLayoutWidgetErrorDisplay } from '@/page-layout/widgets/components/PageLayoutWidgetErrorDisplay';
 import { WidgetSkeletonLoader } from '@/page-layout/widgets/components/WidgetSkeletonLoader';
@@ -13,6 +14,7 @@ import { isFilteredViewRedirectionSupported } from '@/page-layout/widgets/graph/
 import { useCurrentWidget } from '@/page-layout/widgets/hooks/useCurrentWidget';
 import { useUserFirstDayOfTheWeek } from '@/ui/input/components/internal/date/hooks/useUserFirstDayOfTheWeek';
 import { useUserTimezone } from '@/ui/input/components/internal/date/hooks/useUserTimezone';
+import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { indexViewIdFromObjectMetadataItemFamilySelector } from '@/views/states/selectors/indexViewIdFromObjectMetadataItemFamilySelector';
 import { lazy, Suspense } from 'react';
@@ -35,6 +37,9 @@ export const GraphWidgetLineChartRenderer = () => {
   assertLineChartWidgetOrThrow(widget);
 
   const { userTimezone } = useUserTimezone();
+  const fieldMetadataItemByIdMap = useAtomStateValue(
+    fieldMetadataItemByIdMapSelector,
+  );
 
   const {
     series,
@@ -54,9 +59,9 @@ export const GraphWidgetLineChartRenderer = () => {
     configuration: widget.configuration,
   });
 
-  const dashboardRecordFilters = useDashboardChartRecordFilters({
+  const dashboardRecordFilters = useDashboardWidgetRecordFilters({
     widgetId: widget.id,
-    fieldMetadataItems: objectMetadataItem.fields,
+    objectMetadataId: objectMetadataItem.id,
   });
 
   const navigate = useNavigate();
@@ -117,6 +122,7 @@ export const GraphWidgetLineChartRenderer = () => {
 
     const queryParams = buildChartDrilldownQueryParams({
       objectMetadataItem,
+      fieldMetadataItemByIdMap,
       configuration,
       dashboardRecordFilters,
       clickedData: {

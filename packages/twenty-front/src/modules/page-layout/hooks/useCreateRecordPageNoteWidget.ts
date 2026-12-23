@@ -7,7 +7,7 @@ import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/h
 import { useStore } from 'jotai';
 import { SidePanelPages } from 'twenty-shared/types';
 import { PageLayoutTabLayoutMode } from '~/generated-metadata/graphql';
-import { v4 as uuidv4 } from 'uuid';
+import { v7 } from 'uuid';
 import { useLingui } from '@lingui/react/macro';
 
 export const useCreateRecordPageNoteWidget = (pageLayoutId?: string) => {
@@ -35,7 +35,7 @@ export const useCreateRecordPageNoteWidget = (pageLayoutId?: string) => {
   }) => {
     const pageLayoutDraft = store.get(pageLayoutDraftState);
     const activeTab = pageLayoutDraft.tabs.find((tab) => tab.id === tabId);
-    const widgetId = uuidv4();
+    const widgetId = v7();
 
     const newWidget = createDefaultStandaloneRichTextWidget({
       id: widgetId,

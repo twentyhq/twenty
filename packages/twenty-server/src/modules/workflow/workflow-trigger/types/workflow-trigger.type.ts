@@ -1,3 +1,4 @@
+import { type ConditionalEvaluationNode } from 'twenty-shared/conditional-evaluation';
 import {
   type BulkRecordsAvailability,
   type GlobalAvailability,
@@ -20,6 +21,7 @@ type BaseWorkflowTriggerSettings = {
 };
 
 type BaseTrigger = {
+  universalIdentifier?: string;
   name: string;
   type: WorkflowTriggerType;
   settings: BaseWorkflowTriggerSettings;
@@ -47,6 +49,7 @@ export type WorkflowManualTrigger = BaseTrigger & {
       | GlobalAvailability
       | SingleRecordAvailability
       | BulkRecordsAvailability;
+    conditionalAvailability?: ConditionalEvaluationNode | null;
   };
 };
 

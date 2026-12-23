@@ -27,6 +27,7 @@ export enum BillingExceptionCode {
   BILLING_SUBSCRIPTION_ITEM_INVALID = 'BILLING_SUBSCRIPTION_ITEM_INVALID',
   BILLING_PRICE_INVALID_TIERS = 'BILLING_PRICE_INVALID_TIERS',
   BILLING_PRICE_INVALID = 'BILLING_PRICE_INVALID',
+  BILLING_PRODUCT_METADATA_INVALID = 'BILLING_PRODUCT_METADATA_INVALID',
   BILLING_SUBSCRIPTION_PHASE_NOT_FOUND = 'BILLING_SUBSCRIPTION_PHASE_NOT_FOUND',
   BILLING_TOO_MUCH_SUBSCRIPTIONS_FOUND = 'BILLING_TOO_MUCH_SUBSCRIPTIONS_FOUND',
   BILLING_SUBSCRIPTION_INACTIVE = 'BILLING_SUBSCRIPTION_INACTIVE',
@@ -89,6 +90,8 @@ const getBillingExceptionUserFriendlyMessage = (code: BillingExceptionCode) => {
       return msg`Invalid pricing tiers.`;
     case BillingExceptionCode.BILLING_PRICE_INVALID:
       return msg`Invalid price.`;
+    case BillingExceptionCode.BILLING_PRODUCT_METADATA_INVALID:
+      return msg`Invalid billing product metadata.`;
     case BillingExceptionCode.BILLING_SUBSCRIPTION_PHASE_NOT_FOUND:
       return msg`Subscription phase not found.`;
     case BillingExceptionCode.BILLING_TOO_MUCH_SUBSCRIPTIONS_FOUND:

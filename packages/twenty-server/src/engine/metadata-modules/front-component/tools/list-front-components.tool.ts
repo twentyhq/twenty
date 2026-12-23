@@ -9,7 +9,7 @@ import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.
 import { FRONT_COMPONENT_READ_ACCESS_POLICY } from 'src/engine/metadata-modules/front-component/constants/front-component-read-access-policy.constant';
 import { FrontComponentService } from 'src/engine/metadata-modules/front-component/front-component.service';
 
-const listFrontComponentsInputSchema = z.object({});
+const listFrontComponentsInputSchema = z.strictObject({});
 
 @DefineTool({
   name: 'list_front_components',

@@ -19,7 +19,10 @@ import { Repository } from 'typeorm';
 
 import { assertToolFrontComponentsUseApprovalCardOrThrow } from 'src/engine/core-modules/application/application-install/utils/assert-tool-front-components-use-approval-card.util';
 import { buildApplicationFileList } from 'src/engine/core-modules/application/application-install/utils/build-application-file-list.util';
+import { ApplicationRegistrationBillingService } from 'src/engine/core-modules/application/application-registration-billing/application-registration-billing.service';
 import { BillingSubscriptionUpdateService } from 'src/engine/core-modules/billing/services/billing-subscription-update.service';
+import { type ApplicationBillingOperationAmount } from 'src/engine/core-modules/application/types/application-billing-operation-amount.type';
+import { resolveAcceptedBillingOperationAmountsOnInstallCompleted } from 'src/engine/core-modules/application/utils/resolve-accepted-billing-operation-amounts-on-install-completed.util';
 import { resolveAcceptedBillingPricesOnInstallCompleted } from 'src/engine/core-modules/application/utils/resolve-accepted-billing-prices-on-install-completed.util';
 import { toApplicationCapabilities } from 'src/engine/core-modules/application/utils/to-application-capabilities.util';
 import { toRequestedIframeMediaPermissionsOrThrow } from 'src/engine/core-modules/application/utils/to-requested-iframe-media-permissions-or-throw.util';
@@ -104,6 +107,7 @@ export class ApplicationInstallService {
     private readonly metricsService: MetricsService,
     private readonly eventLogEmitterService: EventLogEmitterService,
     private readonly billingSubscriptionUpdateService: BillingSubscriptionUpdateService,
+    private readonly applicationRegistrationBillingService: ApplicationRegistrationBillingService,
   ) {}
 
   async installApplication(params: {
@@ -491,6 +495,7 @@ export class ApplicationInstallService {
           version: newVersion,
           sourcePackage: appRegistration.sourcePackage,
           tarballUrl: resolvedPackage.registryTarballUrl,
+          integrity: resolvedPackage.tarballIntegrity ?? null,
         });
       }
 
@@ -566,8 +571,26 @@ export class ApplicationInstallService {
         version: newVersion,
         acceptedBillingPrices: resolveAcceptedBillingPricesOnInstallCompleted({
           previousVersion,
-          manifestBilling: resolvedPackage.manifest.application.billing,
+          billingPrices:
+            await this.applicationRegistrationBillingService.resolveBillingPrices(
+              {
+                registration: appRegistration,
+                manifestBillingPrices:
+                  resolvedPackage.manifest.application.billing?.prices,
+              },
+            ),
         }),
+        acceptedBillingOperationAmounts:
+          resolveAcceptedBillingOperationAmountsOnInstallCompleted({
+            acceptedBillingOperationAmounts:
+              application.acceptedBillingOperationAmounts,
+            registrationBillingOperationAmounts:
+              await this.applicationRegistrationBillingService.resolveBillingOperationAmounts(
+                appRegistration,
+              ),
+            declaredOperations:
+              resolvedPackage.manifest.application.billing?.operations ?? {},
+          }),
         workspaceId: params.workspaceId,
       };
 
@@ -769,17 +792,24 @@ export class ApplicationInstallService {
     universalIdentifier,
     version,
     acceptedBillingPrices,
+    acceptedBillingOperationAmounts,
     workspaceId,
   }: {
     applicationId: string;
     universalIdentifier: string;
     version: string;
     acceptedBillingPrices: ApplicationBillingPrice[] | undefined;
+    acceptedBillingOperationAmounts:
+      | Record<string, ApplicationBillingOperationAmount>
+      | undefined;
     workspaceId: string;
   }): Promise<void> {
     await this.applicationService.update(applicationId, {
       version,
       ...(isDefined(acceptedBillingPrices) ? { acceptedBillingPrices } : {}),
+      ...(isDefined(acceptedBillingOperationAmounts)
+        ? { acceptedBillingOperationAmounts }
+        : {}),
       workspaceId,
     });
 

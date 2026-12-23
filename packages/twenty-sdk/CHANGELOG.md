@@ -8,6 +8,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- **Visibility rules written as text or with `ruleExpression` for tabs, widgets, navigation menu items and view fields.** Write `conditionalAvailability: 'currentRecord.stage == "PROPOSAL"'` or `eq(field('currentRecord.stage'), 'PROPOSAL')`. `ruleExpression` now also has the array functions visibility rules use, such as `everyEquals` and `someDefined`. View fields now accept `conditionalAvailability`, and `twenty app pull` writes these rules as text. Requires Twenty 2.75.
+
+- **`getBillingSubscription()` in `twenty-sdk/billing`.** Returns the workspace's `planKey`, `isTrialing`, `seats` and `currentPeriodEnd`, or `null` when billing is off or the workspace has no subscription, so an app can shape its own pricing around the plan. It works from a logic function and from a front component, and throws when the server cannot be reached or does not answer within 5 seconds.
+
+- **`assignInboxThread({ threadId, assigneeWorkspaceMemberId })` in `twenty-sdk/logic-function` and `twenty-sdk/front-component`.** Assigns a conversation to a member, reassigns it, or unassigns it with `null`, as a teammate would from the inbox. It runs like `attachRecordToInboxThread`: a member must be able to edit the conversation, and your application can act on one it wrote in or one its default role was granted. The assignee must be able to reply, or the call fails with `CHAT_THREAD_ASSIGNEE_CANNOT_REPLY` and changes nothing. Requires Twenty 2.73.
+
 - **`uploadOrThrow` in `twenty-sdk/logic-function`.** Streams a `ReadableStream` to an upload URL, such as the one `createFileUpload` returns, over `node:http` without buffering the whole file in memory. It takes `body`, `sizeBytes`, `uploadUrl`, `contentType`, an optional `signal` and an optional `onProgress(uploadedBytes)` callback, and throws `UploadFailedError` (with `statusCode`) on a non-2xx answer. Apps that copied this helper (meet, call-recorder, companion, fathom, allo) can switch to it once they depend on this SDK version.
 
 - **`response` on the dispatch a server route resolver returns.** Set it to a `Response` and Twenty sends it to the caller in place of `{ queued: true }` once the target is queued, for providers that reject an acknowledgement body they do not recognize. Give it a `2xx` status. Requires Twenty 2.73.
@@ -45,6 +51,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **`INBOX_ASSISTANT_MENTION` now writes a canonical assistant reference instead of plain `@Ada` text.** The inbox keeps the saved label and assistant identity when rendering the message. Existing plain text is unchanged. This does not change assistant participation or reply selection for application messages.
 
 ### Breaking Changes
+
+- **Visibility rules on tabs, widgets, navigation menu items and view fields no longer take a `ConditionalEvaluationNode` tree.** Write the same rule as text or with `ruleExpression`, for example `conditionalAvailability: 'device == "DESKTOP"'`. Twenty 2.75 ignores a tree sent in a manifest.
 
 - **`setToolCallArguments` and `SetToolCallArgumentsFunction` are removed, and Twenty no longer draws Approve and Reject around a tool's front component.** Render the buttons in the component and pass the final arguments to `approve({ ...toolCall.input, ...changes })` from `useToolCallApproval()`.
 

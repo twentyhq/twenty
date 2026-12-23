@@ -3,9 +3,11 @@ import { randomUUID } from 'node:crypto';
 import { type calendar_v3 } from 'googleapis';
 import {
   CalendarChannelSyncStage,
+  CalendarChannelSyncStatus,
   ConnectedAccountProvider,
 } from 'twenty-shared/types';
 import { assertIsDefinedOrThrow } from 'twenty-shared/utils';
+import { WorkspaceActivationStatus } from 'twenty-shared/workspace';
 
 import { googleCalendarEvent } from 'test/integration/google/mocks/google-calendar-event.util';
 import { setupGoogleMock } from 'test/integration/google/mocks/setup-google-mock.util';
@@ -26,7 +28,9 @@ import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queu
 import { type MessageQueueService } from 'src/engine/core-modules/message-queue/services/message-queue.service';
 import { getQueueToken } from 'src/engine/core-modules/message-queue/utils/get-queue-token.util';
 import { RESUME_PENDING_WAKE_UP_JOB_NAME } from 'src/engine/core-modules/pending-wake-up/constants/resume-pending-wake-up-job-name.constant';
+import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { CalendarChannelEntity } from 'src/engine/metadata-modules/calendar-channel/entities/calendar-channel.entity';
+import { ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
 import { CALENDAR_RECURRING_EVENT_HORIZON_MS } from 'src/modules/calendar/calendar-event-import-manager/constants/calendar-recurring-event-horizon-ms.constant';
 import { CALENDAR_RECURRING_EVENT_WAKE_UP_OWNER_TYPE } from 'src/modules/calendar/calendar-event-import-manager/constants/calendar-recurring-event-wake-up-owner-type.constant';
 import { PAUSED_OR_FAILED_CALENDAR_CHANNEL_RECHECK_DELAY_MS } from 'src/modules/calendar/calendar-event-import-manager/constants/paused-or-failed-calendar-channel-recheck-delay-ms.constant';
@@ -176,10 +180,56 @@ describe('Google calendar recurring event horizon (integration)', () => {
     await waitForAllJobsToFinish();
   };
 
+  const syncRecurringEventWithWakeUp = async () => {
+    const recurringEventId = `series-${randomUUID()}`;
+    const instances = [10, 100].map((daysFromNow) =>
+      buildRecurringEventInstance({ recurringEventId, daysFromNow }),
+    );
+
+    google.serveRecurringEventInstances({ recurringEventId, instances });
+
+    await runFullCalendarSync(instances);
+
+    const [recurringEventWakeUp] = await findRecurringEventWakeUps();
+
+    return { recurringEventId, recurringEventWakeUp };
+  };
+
+  const runRecurringEventWakeUpAndExpectRecheckADayLater = async ({
+    recurringEventId,
+    wakeUpId,
+  }: {
+    recurringEventId: string;
+    wakeUpId: string;
+  }) => {
+    const wakeUpRunStartedAt = Date.now();
+
+    await runRecurringEventWakeUp(wakeUpId);
+
+    const wakeUpRunEndedAt = Date.now();
+    const [postponedWakeUp] = await findRecurringEventWakeUps();
+
+    expect(postponedWakeUp.ownerKey).toBe(recurringEventId);
+    expect(postponedWakeUp.resumeAt.getTime()).toBeGreaterThanOrEqual(
+      wakeUpRunStartedAt + PAUSED_OR_FAILED_CALENDAR_CHANNEL_RECHECK_DELAY_MS,
+    );
+    expect(postponedWakeUp.resumeAt.getTime()).toBeLessThanOrEqual(
+      wakeUpRunEndedAt + PAUSED_OR_FAILED_CALENDAR_CHANNEL_RECHECK_DELAY_MS,
+    );
+  };
+
   const setCalendarChannelSyncEnabled = (isSyncEnabled: boolean) =>
     getCoreRepository<CalendarChannelEntity>(CalendarChannelEntity).update(
       { id: channel.calendarChannelId },
       { isSyncEnabled },
+    );
+
+  const setWorkspaceActivationStatus = (
+    activationStatus: WorkspaceActivationStatus,
+  ) =>
+    getCoreRepository<WorkspaceEntity>(WorkspaceEntity).update(
+      { id: workspaceId },
+      { activationStatus },
     );
 
   beforeAll(async () => {
@@ -195,6 +245,13 @@ describe('Google calendar recurring event horizon (integration)', () => {
 
   afterEach(async () => {
     await setCalendarChannelSyncEnabled(true);
+    await getCoreRepository<WorkspaceEntity>(WorkspaceEntity).restore({
+      id: workspaceId,
+    });
+    await setWorkspaceActivationStatus(WorkspaceActivationStatus.ACTIVE);
+    await getCoreRepository<ConnectedAccountEntity>(
+      ConnectedAccountEntity,
+    ).update({ id: channel.connectedAccountId }, { authFailedAt: null });
     await removeRecurringEventWakeUpJobs();
     await global.testDataSource.query(
       `DELETE FROM core."pendingWakeUp" WHERE "ownerType" = $1 AND "ownerId" = $2`,
@@ -396,38 +453,73 @@ describe('Google calendar recurring event horizon (integration)', () => {
     120000,
   );
 
-  it('keeps the wake-up and checks again a day later while calendar sync is paused', async () => {
-    const recurringEventId = `series-${randomUUID()}`;
-    const instanceWithinHorizon = buildRecurringEventInstance({
-      recurringEventId,
-      daysFromNow: 10,
-    });
-    const instanceBeyondHorizon = buildRecurringEventInstance({
-      recurringEventId,
-      daysFromNow: 100,
-    });
+  it.each<{
+    title: string;
+    pauseRecurringEventImport: () => Promise<unknown>;
+  }>([
+    {
+      title: 'calendar sync is paused',
+      pauseRecurringEventImport: () => setCalendarChannelSyncEnabled(false),
+    },
+    {
+      title: 'the workspace is suspended',
+      pauseRecurringEventImport: () =>
+        setWorkspaceActivationStatus(WorkspaceActivationStatus.SUSPENDED),
+    },
+    {
+      title: 'the workspace is soft-deleted',
+      pauseRecurringEventImport: () =>
+        getCoreRepository<WorkspaceEntity>(WorkspaceEntity).softDelete({
+          id: workspaceId,
+        }),
+    },
+  ])(
+    'keeps the wake-up and checks again a day later while $title',
+    async ({ pauseRecurringEventImport }) => {
+      const { recurringEventId, recurringEventWakeUp } =
+        await syncRecurringEventWithWakeUp();
 
-    google.serveRecurringEventInstances({
-      recurringEventId,
-      instances: [instanceWithinHorizon, instanceBeyondHorizon],
-    });
+      await pauseRecurringEventImport();
 
-    await runFullCalendarSync([instanceWithinHorizon, instanceBeyondHorizon]);
+      await runRecurringEventWakeUpAndExpectRecheckADayLater({
+        recurringEventId,
+        wakeUpId: recurringEventWakeUp.id,
+      });
+    },
+    120000,
+  );
 
-    const [recurringEventWakeUp] = await findRecurringEventWakeUps();
+  it('fails the calendar channel and checks again a day later once Google revokes the refresh token', async () => {
+    const { recurringEventId, recurringEventWakeUp } =
+      await syncRecurringEventWithWakeUp();
 
-    await setCalendarChannelSyncEnabled(false);
-
-    const pausedWakeUpRunStartedAt = Date.now();
-
-    await runRecurringEventWakeUp(recurringEventWakeUp.id);
-
-    const [postponedWakeUp] = await findRecurringEventWakeUps();
-
-    expect(postponedWakeUp.ownerKey).toBe(recurringEventId);
-    expect(postponedWakeUp.resumeAt.getTime()).toBeGreaterThanOrEqual(
-      pausedWakeUpRunStartedAt +
-        PAUSED_OR_FAILED_CALENDAR_CHANNEL_RECHECK_DELAY_MS,
+    await getCoreRepository<ConnectedAccountEntity>(
+      ConnectedAccountEntity,
+    ).update(
+      { id: channel.connectedAccountId },
+      { lastCredentialsRefreshedAt: null },
     );
+    google.declineTokenRefresh();
+
+    await runRecurringEventWakeUpAndExpectRecheckADayLater({
+      recurringEventId,
+      wakeUpId: recurringEventWakeUp.id,
+    });
+
+    const { syncStatus, syncStage } =
+      await getCoreRepository<CalendarChannelEntity>(
+        CalendarChannelEntity,
+      ).findOneByOrFail({ id: channel.calendarChannelId });
+
+    expect(syncStatus).toBe(
+      CalendarChannelSyncStatus.FAILED_INSUFFICIENT_PERMISSIONS,
+    );
+    expect(syncStage).toBe(CalendarChannelSyncStage.FAILED);
+
+    const { authFailedAt } = await getCoreRepository<ConnectedAccountEntity>(
+      ConnectedAccountEntity,
+    ).findOneByOrFail({ id: channel.connectedAccountId });
+
+    expect(authFailedAt).not.toBeNull();
   }, 120000);
 });

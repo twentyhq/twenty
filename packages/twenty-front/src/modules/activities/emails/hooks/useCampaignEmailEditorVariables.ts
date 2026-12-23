@@ -1,24 +1,15 @@
+import { useCampaignVariables } from '@/activities/emails/hooks/useCampaignVariables';
 import { activeEmailCampaignIdState } from '@/activities/emails/states/activeEmailCampaignIdState';
 import { activeEmailEditorState } from '@/activities/emails/states/activeEmailEditorState';
-import { findTemplateVariableFallbacksByName } from '@/advanced-text-editor/utils/findTemplateVariableFallbacksByName';
-import { useObjectMetadataItem } from '@/object-metadata/hooks/useObjectMetadataItem';
+import { findCampaignTemplateVariableFallbacksByName } from '@/activities/emails/utils/findCampaignTemplateVariableFallbacksByName';
 import { recordStoreFamilySelector } from '@/object-record/record-store/states/selectors/recordStoreFamilySelector';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
-import { useLingui } from '@lingui/react/macro';
 import { isString } from '@sniptt/guards';
-import { StandardObjectNameSingular } from 'twenty-shared/types';
-import {
-  formatTemplateVariableWithFallback,
-  listCampaignVariablesForFields,
-} from 'twenty-shared/utils';
+import { formatTemplateVariableWithFallback } from 'twenty-shared/utils';
 
 export const useCampaignEmailEditorVariables = () => {
-  const { t } = useLingui();
-  const { objectMetadataItem: personObjectMetadataItem } =
-    useObjectMetadataItem({
-      objectNameSingular: StandardObjectNameSingular.Person,
-    });
+  const variables = useCampaignVariables();
   const activeEmailCampaignId = useAtomStateValue(activeEmailCampaignIdState);
   const activeEmailEditor = useAtomStateValue(activeEmailEditorState);
   const subject = useAtomFamilySelectorValue(recordStoreFamilySelector, {
@@ -26,19 +17,10 @@ export const useCampaignEmailEditorVariables = () => {
     fieldName: 'subject',
   });
 
-  const variables = [
-    ...listCampaignVariablesForFields(personObjectMetadataItem.fields, {
-      firstName: t`First name`,
-      lastName: t`Last name`,
-    }).map(({ label, name }) => ({ label, name })),
-    { label: t`Full name`, name: 'fullName' },
-    { label: t`Person ID`, name: 'personId' },
-  ];
-
   const findExistingFallbacksByName = () =>
-    findTemplateVariableFallbacksByName({
-      rawContent: isString(subject) ? subject : '',
-      editorContent: activeEmailEditor?.getJSON(),
+    findCampaignTemplateVariableFallbacksByName({
+      subject: isString(subject) ? subject : null,
+      activeEmailEditor,
     });
 
   const formatTemplateVariableWithExistingFallback = (name: string) =>

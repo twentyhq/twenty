@@ -5,7 +5,8 @@
 - Connect Allo with an API key; the signed webhook is registered automatically.
 - Log every finished Allo call as a Call, with its direction, status, start,
   end and answer time.
-- Title each call after the matched person, or the name or number Allo sent.
+- Title each call, and name the caller in its transcript, after the matched
+  person, or the name or number Allo sent.
 - File each call on the person matched by phone number, or by name when no one
   has the number, and on your teammate matched by email. Callers with no match
   can be added as new people.
@@ -17,3 +18,22 @@
   the key, or cannot send answer times and summary edits.
 - Update the same Call when Allo sends a call twice, and keep deleted calls and
   recordings deleted.
+- File earlier calls on a person once their number is saved in Twenty, on a
+  new person or added to an existing one, and show them on the person, their
+  company and their opportunities. Call titles stay as they were.
+- Import the last 30 days of Allo calls, up to 2,000, when a connection is
+  added, with their transcripts and summaries but no audio. They are filed on
+  people already in Twenty, and nobody is added for them. Calls Twenty already
+  logged are left as they are.
+- Save each person with a phone number as an Allo contact when they are added
+  or edited in Twenty, taking over the Allo contact that already has their
+  number. A number shared by several people gets one contact per person. The
+  people already in Twenty are saved when a connection is added. Each contact
+  is filed on its company in Allo, saved or matched by name the first time,
+  and later edits to the company's name or website are sent to Allo
+  (a website cleared in Twenty stays in Allo). Each contact gets a Twenty
+  field with the link to the person in Twenty, except on Allo accounts still
+  on Allo's older contact model. People and companies keep the id of their
+  Allo contact or company in a read-only Allo field, so a workspace connects
+  to one Allo team.
+  The Allo key needs the CRM_READ and CRM_WRITE scopes for this.

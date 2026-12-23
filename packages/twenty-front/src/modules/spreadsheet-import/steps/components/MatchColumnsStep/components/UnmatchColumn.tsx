@@ -9,6 +9,7 @@ import { styled } from '@linaria/react';
 import { themeCssVariables } from 'twenty-ui/theme';
 import { t } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
+import { useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { Collapsible } from 'twenty-ui/primitives/layout';
 
@@ -59,16 +60,22 @@ export const UnmatchColumn = ({
   const { t } = useLingui();
 
   const allMatched = column.type === SpreadsheetColumnType.matchedSelectOptions;
+  const [isExpanded, setIsExpanded] = useState(false);
 
   if (!isSelect) {
     return null;
   }
 
   return (
-    <Collapsible.Root render={<StyledContainer />}>
+    <Collapsible.Root
+      open={isExpanded}
+      onOpenChange={setIsExpanded}
+      render={<StyledContainer />}
+    >
       <UnmatchColumnBanner
         message={getExpandableContainerTitle(fields, column)}
         allMatched={allMatched}
+        isExpanded={isExpanded}
       />
       <Collapsible.Panel dimension="height" containAnimation>
         <StyledContentWrapper>

@@ -41,10 +41,15 @@ In the Google Cloud console, open the Google Chat API, then **Configuration**:
 2. Under **Interactive features**, enable them and turn on **Join spaces and
    group conversations** if members should be able to mention the app in
    spaces.
-3. Under **Connection settings**, choose **HTTP endpoint URL** and paste the
-   endpoint URL. Leave the authentication audience on **HTTP endpoint URL**.
+3. Under **Connection settings**, choose **HTTP endpoint URL**. Under
+   **Triggers**, keep **Use a common HTTP endpoint URL for all triggers** and
+   paste the endpoint URL.
 4. Under **Visibility**, choose who can find the app.
-5. Save.
+5. Set **Markup syntax** to **Markdown**. A Chat app created before Google
+   added this setting is on **Chat**. The app writes its answers in standard
+   Markdown, and its bold text, links and tables do not render with the Chat
+   syntax.
+6. Save.
 
 Twenty accepts an event only when it carries a token Google signed for this
 exact endpoint URL and for the service agent of this project number. If the
@@ -70,10 +75,15 @@ configuration.
 ## Troubleshooting
 
 - **"Not responding" in Google Chat.** The endpoint URL is wrong or not
-  reachable, the Twenty server is older than this app needs, or the project
-  number does not match the project of the Chat app. The health check of the
-  app in Twenty reports missing variables.
-- **The app is silent.** The service account key is invalid, or the Chat API
-  is not enabled for the project of the service account.
+  reachable, the Twenty server is older than this app needs, the project
+  number does not match the project of the Chat app, or a server variable is
+  missing or `GOOGLE_CHAT_SERVICE_ACCOUNT_KEY` is not the whole JSON key file.
+  The app settings in Twenty say when the variables are missing or unreadable.
+- **The app is silent.** Google refuses the service account key, for example
+  a deleted key, or the Chat API is not enabled for the project of the service
+  account. The health check of the app in Twenty reports a key Google
+  refuses.
+- **Answers show `**` and `[text](url)` as plain text.** **Markup syntax** in
+  the Chat API configuration is on **Chat**. Set it to **Markdown**.
 - **"No Twenty member has the email of your Google account."** The email of the Google account
   has to be the email of a member of the connected workspace.

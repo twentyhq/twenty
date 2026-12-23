@@ -10,6 +10,11 @@ Entries reference the canonical skills (`create-app`, `develop-app`, `manage-app
 
 ### Changed
 
+- `develop-app`: documented `conditionalAvailability` on manual workflow triggers created through the core API, for showing the button only on some records.
+- `develop-app`: the Unipile example for reconnecting a custom connection now uses Hosted Auth v2 (`account_id` on `POST /v2/auth/link`) instead of the v1 `reconnect_account`.
+- `develop-app` now explains how to request access to all inbox channels with `canAccessAllInboxChannels` and read grants from older approval events.
+- `develop-app`: documented `assigneeWorkspaceMemberId` on `SEND_CHAT_MESSAGE` workflow steps, for assigning the conversation the step posts to.
+- `develop-app`: documented `assignInboxThread`, for assigning, reassigning or unassigning an open conversation.
 - `develop-app`: documented `assigneeWorkspaceMemberId` on `sendInboxMessage`, for assigning a conversation that has no assignee yet.
 - `develop-app`: documented that a tool's front component must call `useToolCallApproval()` and render an `ApprovalCard`, which build, publish and install check.
 - `develop-app`: documented the optional `filter` of `APP_EVENT` workflow triggers, which skips non-matching occurrences before a run is created.
@@ -28,6 +33,7 @@ Entries reference the canonical skills (`create-app`, `develop-app`, `manage-app
 - `develop-app`: documented `isWorkEmail` from the new `twenty-sdk/email` entry for telling a company address from a personal one.
 - `develop-app`: replaced `daysSince` with the date functions `dateDiff`, `dateAdd`, `dateTrunc` and `datePart` in validation rule expressions.
 - `manage-app`: covered CLI connections through authenticating proxies (`--proxy-header`, `--proxy-header-command`, `TWENTY_PROXY_HEADERS`, `TWENTY_PROXY_HEADER_COMMAND`, `PROXY_AUTH_REQUIRED`).
+- `create-app` and `manage-app` now explain how to run browser OAuth in an interactive terminal and continue when the agent cannot allocate a TTY.
 - `develop-app`: documented `api-key` connection providers for services that authenticate with a key the user pastes.
 - `develop-app`: documented `oauth-discovery` connection providers for services that publish their OAuth settings, such as remote MCP servers.
 - `use-twenty-mcp`: the Twenty MCP server now lists record tools that take the object as an argument by default (`find_records`, `create_records`); `/mcp?mode=direct` lists one tool per object and `learn_tools -> execute_tool` applies to `/mcp?mode=meta`.

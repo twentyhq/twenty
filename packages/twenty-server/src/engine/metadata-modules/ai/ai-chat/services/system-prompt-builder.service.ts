@@ -45,7 +45,7 @@ export class SystemPromptBuilderService {
     workspaceInstructions?: string;
     assistantProfile: Pick<AiChatAssistantProfile, 'displayName'>;
   }): Promise<SystemPromptPreview> {
-    const { userId, userContext } =
+    const { userId, workspaceMemberId, userContext } =
       await this.agentActorContextService.buildUserAndAgentActorContext(
         userWorkspaceId,
         workspaceId,
@@ -91,7 +91,7 @@ export class SystemPromptBuilderService {
       workspaceInstructions,
       workspaceSchema,
       userContext,
-      userWorkspaceId,
+      workspaceMemberId,
     });
 
     const sections = [...sharedSections, ...conversationSections].map(

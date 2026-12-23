@@ -42,7 +42,8 @@ export default defineNavigationMenuItem({
 
 - `position` controls ordering in the sidebar.
 - A `NATIVE_PAGE` item is hidden from members who lack the page's permission (Workflows for `'workflows'`, AI for `'agents'`).
-- The enum also contains `NavigationMenuItemType.RECORD`, used internally for user-created record favorites, `NavigationMenuItemType.AGENT_CHAT_CHANNEL`, used for chat channels pinned to favorites, and `NavigationMenuItemType.WORKFLOW` and `NavigationMenuItemType.AGENT`, used for workflows and agents pinned to the sidebar. None of them is usable from an app manifest (there is no field to reference a record, a channel, a workflow or an agent).
+- App manifests cannot pin records, inbox channels, workflows or agents. Twenty uses `RECORD`, `AGENT_CHAT_CHANNEL`, `WORKFLOW` and `AGENT` for these sidebar items.
+- To pin an inbox channel through the metadata API, use `type: INBOX_CHANNEL` with `inboxChannelId`. The API also accepts `AGENT_CHAT_CHANNEL` with `agentChatChannelId`. For compatibility with existing clients, both inputs return `type: AGENT_CHAT_CHANNEL`.
 - `icon` and `color` are optional and customize how the entry looks.
 - `parentUniversalIdentifier` is also available on any item to nest it inside a `FOLDER`-type parent. The previous name, `folderUniversalIdentifier`, is deprecated but still accepted.
 - `conditionalAvailability` is optional and hides the item, folder, section or tab unless the rule matches. See below.
@@ -54,17 +55,9 @@ Set `conditionalAvailability` to show an entry only when a rule matches. This it
 
 ```ts
 import {
-  type ConditionalEvaluationNode,
   defineNavigationMenuItem,
   NavigationMenuItemType,
 } from 'twenty-sdk/define';
-
-const desktopOnly: ConditionalEvaluationNode = {
-  type: 'COMPARISON',
-  operator: 'EQUAL',
-  left: { type: 'VARIABLE', path: 'device' },
-  right: { type: 'LITERAL', value: 'DESKTOP' },
-};
 
 export default defineNavigationMenuItem({
   universalIdentifier: 'b6f0c5d2-2f43-4a8e-9a57-1c2d0e7f4b31',
@@ -73,7 +66,7 @@ export default defineNavigationMenuItem({
   position: 1,
   type: NavigationMenuItemType.LINK,
   link: 'https://example.com/reports',
-  conditionalAvailability: desktopOnly,
+  conditionalAvailability: 'device == "DESKTOP"',
 });
 ```
 

@@ -5,20 +5,22 @@ import { type UrlFilterDeserializationResult } from '@/views/types/UrlFilterDese
 import { type UrlRecursiveFilterGroup } from '@/views/types/UrlRecursiveFilterGroup';
 import { convertUrlSingleFilterToRecordFilter } from '@/views/utils/convertUrlSingleFilterToRecordFilter';
 import { isDefined } from 'twenty-shared/utils';
-import { v4 as uuidv4 } from 'uuid';
+import { v7 } from 'uuid';
 
 export const deserializeUrlRecursiveFilterGroup = ({
   urlRecursiveFilterGroup,
   objectMetadataItem,
+  objectMetadataItems,
   parentGroupId,
   positionInParent,
 }: {
   urlRecursiveFilterGroup: UrlRecursiveFilterGroup;
   objectMetadataItem: EnrichedObjectMetadataItem;
+  objectMetadataItems: EnrichedObjectMetadataItem[];
   parentGroupId?: string;
   positionInParent: number;
 }): UrlFilterDeserializationResult => {
-  const groupId = uuidv4();
+  const groupId = v7();
   const recordFilters: RecordFilter[] = [];
   const recordFilterGroups: RecordFilterGroup[] = [];
   const groupFilters: RecordFilter[] = [];
@@ -30,6 +32,7 @@ export const deserializeUrlRecursiveFilterGroup = ({
       const recordFilter = convertUrlSingleFilterToRecordFilter({
         urlSingleFilter,
         objectMetadataItem,
+        objectMetadataItems,
         recordFilterGroupId: groupId,
         positionInGroup: positionCounter++,
       });
@@ -47,6 +50,7 @@ export const deserializeUrlRecursiveFilterGroup = ({
       const childResult = deserializeUrlRecursiveFilterGroup({
         urlRecursiveFilterGroup: childUrlGroup,
         objectMetadataItem,
+        objectMetadataItems,
         parentGroupId: groupId,
         positionInParent: positionCounter++,
       });

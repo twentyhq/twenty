@@ -3,6 +3,7 @@ import { CHECKBOX_PROP_DESCRIPTIONS } from './checkboxPropDescriptions';
 import { SWITCH_PROP_DESCRIPTIONS } from './switchPropDescriptions';
 import { TEXTAREA_PROP_DESCRIPTIONS } from './textareaPropDescriptions';
 import { INPUT_GROUP_PROP_DESCRIPTIONS } from './inputGroupPropDescriptions';
+import { FILTER_CHIP_PART_PROP_DESCRIPTIONS } from './filterChipPartPropDescriptions';
 import { FORM_FIELD_ROW_PROP_DESCRIPTIONS } from './formFieldRowPropDescriptions';
 import { INPUT_PROP_DESCRIPTIONS } from './inputPropDescriptions';
 import { CHIPS_COMBOBOX_PART_PROP_DESCRIPTIONS } from './chipsComboboxPartPropDescriptions';
@@ -26,7 +27,10 @@ import { COMMAND_BLOCK_PROP_DESCRIPTIONS } from './commandBlockPropDescriptions'
 import { JSON_TREE_PROP_DESCRIPTIONS } from './jsonTreePropDescriptions';
 import { STACK_ICON_PROP_DESCRIPTIONS } from './stackIconPropDescriptions';
 import { TINTED_ICON_TILE_PROP_DESCRIPTIONS } from './tintedIconTilePropDescriptions';
-import { APPROVAL_CARD_PROP_DESCRIPTIONS } from './approvalCardPropDescriptions';
+import {
+  APPROVAL_CARD_PART_PROP_DESCRIPTIONS,
+  APPROVAL_CARD_PROP_DESCRIPTIONS,
+} from './approvalCardPropDescriptions';
 import { CALLOUT_PROP_DESCRIPTIONS } from './calloutPropDescriptions';
 import { INLINE_BANNER_PROP_DESCRIPTIONS } from './inlineBannerPropDescriptions';
 import { TOAST_PROP_DESCRIPTIONS } from './toastPropDescriptions';
@@ -50,6 +54,7 @@ import { ICON_PROP_DESCRIPTIONS } from './iconPropDescriptions';
 import { ICONS_PROVIDER_PROP_DESCRIPTIONS } from './iconsProviderPropDescriptions';
 import { ILLUSTRATION_ICON_WRAPPER_PROP_DESCRIPTIONS } from './illustrationIconWrapperPropDescriptions';
 import { THINKING_ORBIT_LOADER_ICON_PROP_DESCRIPTIONS } from './thinkingOrbitLoaderIconPropDescriptions';
+import { EXPANSION_CHEVRON_PROP_DESCRIPTIONS } from './expansionChevronPropDescriptions';
 import { COMPONENT_STORYBOOK_LAYOUT_PROP_DESCRIPTIONS } from './componentStorybookLayoutPropDescriptions';
 import { GROUPED_CATALOG_PROP_DESCRIPTIONS } from './groupedCatalogPropDescriptions';
 import { COLLAPSIBLE_PART_PROP_DESCRIPTIONS } from './collapsiblePropDescriptions';
@@ -361,6 +366,14 @@ export const DOCUMENTED_COMPONENTS = [
     propDescriptions: OVERFLOWING_TEXT_TOOLTIP_MODE_PROVIDER_PROP_DESCRIPTIONS,
   },
   {
+    name: 'FilterChip',
+    source: 'components/input/FilterChip/FilterChip.tsx',
+    entryPoint: 'twenty-ui/components/input',
+    slug: 'components/input/filter-chip',
+    parts: ['Root', 'Property', 'Operator', 'Value', 'Input', 'Action'],
+    partPropDescriptions: FILTER_CHIP_PART_PROP_DESCRIPTIONS,
+  },
+  {
     name: 'LightIconButton',
     source: 'components/input/LightIconButton/LightIconButton.tsx',
     entryPoint: 'twenty-ui/components/input',
@@ -627,7 +640,10 @@ export const DOCUMENTED_COMPONENTS = [
     entryPoint: 'twenty-ui/primitives/input',
     slug: 'input/select',
     partPropDescriptions: SELECT_PART_PROP_DESCRIPTIONS,
-    partPropDefaults: { Trigger: { size: 'md' } },
+    partPropDefaults: {
+      Trigger: { size: 'md' },
+      Icon: { children: '<IconChevronDown />' },
+    },
   },
   {
     name: 'Slider',
@@ -1049,6 +1065,7 @@ export const DOCUMENTED_COMPONENTS = [
     propDescriptions: COUNT_PAGER_PROP_DESCRIPTIONS,
     propDefaults: {
       disabled: 'false',
+      isCompact: 'false',
       positionPlacement: 'between',
       role: 'group',
     },
@@ -1126,6 +1143,8 @@ export const DOCUMENTED_COMPONENTS = [
     entryPoint: 'twenty-ui/components/feedback',
     slug: 'components/feedback/approval-card',
     propDescriptions: APPROVAL_CARD_PROP_DESCRIPTIONS,
+    parts: ['HeightLimit'],
+    partPropDescriptions: APPROVAL_CARD_PART_PROP_DESCRIPTIONS,
     propDefaults: {
       contentVariant: 'boxed',
     },
@@ -1146,6 +1165,23 @@ export const DOCUMENTED_COMPONENTS = [
       icon: 'decorative help icon',
       status: 'info',
       variant: 'soft',
+    },
+  },
+  {
+    name: 'ErrorState',
+    source: 'components/feedback/ErrorState/ErrorState.tsx',
+    entryPoint: 'twenty-ui/components/feedback',
+    slug: 'components/feedback/error-state',
+    partPropDescriptions: {
+      Root: { children: 'Illustration, message, and recovery actions.' },
+      Content: { children: 'Title and optional description.' },
+      Title: {
+        children: 'Short heading that identifies what failed.',
+        level: HEADING_PROP_DESCRIPTIONS.level,
+      },
+      Description: {
+        children: 'Explanation that wraps to fit the available width.',
+      },
     },
   },
   {
@@ -1295,6 +1331,13 @@ export const DOCUMENTED_COMPONENTS = [
     entryPoint: 'twenty-ui/icon',
     slug: 'icon/thinking-orbit-loader-icon',
     propDescriptions: THINKING_ORBIT_LOADER_ICON_PROP_DESCRIPTIONS,
+  },
+  {
+    name: 'ExpansionChevron',
+    source: 'icon/components/ExpansionChevron.tsx',
+    entryPoint: 'twenty-ui/icon',
+    slug: 'icon/expansion-chevron',
+    propDescriptions: EXPANSION_CHEVRON_PROP_DESCRIPTIONS,
   },
   {
     name: 'ComponentStorybookLayout',

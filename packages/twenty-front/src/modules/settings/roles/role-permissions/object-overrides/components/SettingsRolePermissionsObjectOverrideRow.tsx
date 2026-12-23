@@ -18,7 +18,7 @@ import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAto
 import { styled } from '@linaria/react';
 import { plural } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react/macro';
-import { IconChevronDown, IconChevronUp } from 'twenty-ui/icon';
+import { ExpansionChevron } from 'twenty-ui/icon';
 import { Collapsible } from 'twenty-ui/primitives/layout';
 import { OverflowingTextWithTooltip } from 'twenty-ui/primitives/typography';
 import { isDefined } from 'twenty-shared/utils';
@@ -130,8 +130,6 @@ export const SettingsRolePermissionsObjectOverrideRow = ({
 
   const rulesHint = getRulesHint();
 
-  const ChevronIcon = isExpanded ? IconChevronUp : IconChevronDown;
-
   const handleToggleExpanded = () =>
     toggleObjectOverrideExpanded(objectMetadataItem.id);
 
@@ -177,7 +175,7 @@ export const SettingsRolePermissionsObjectOverrideRow = ({
           {accessLabel}
         </TableCell>
         <TableCell align="right" color={themeCssVariables.font.color.tertiary}>
-          <ChevronIcon size={theme.icon.size.md} />
+          <ExpansionChevron isExpanded={isExpanded} size={theme.icon.size.md} />
         </TableCell>
       </TableRow>
       <Collapsible.Panel dimension="height">

@@ -9,6 +9,7 @@
 
 export { ApprovalCard } from './ApprovalCard/ApprovalCard';
 export type { ApprovalCardContentVariant } from './ApprovalCard/types/ApprovalCardContentVariant';
+export type { ApprovalCardHeightLimitProps } from './ApprovalCard/types/ApprovalCardHeightLimitProps';
 export type { ApprovalCardProps } from './ApprovalCard/types/ApprovalCardProps';
 export { Callout } from './Callout/Callout';
 export type { CalloutActionProps } from './Callout/types/CalloutActionProps';
@@ -17,6 +18,7 @@ export type { CalloutProps } from './Callout/types/CalloutProps';
 export type { CalloutState } from './Callout/types/CalloutState';
 export type { CalloutStatus } from './Callout/types/CalloutStatus';
 export type { CalloutVariant } from './Callout/types/CalloutVariant';
+export { ErrorState } from './ErrorState/ErrorState';
 export { InlineBanner } from './InlineBanner/InlineBanner';
 export type { InlineBannerLayout } from './InlineBanner/types/InlineBannerLayout';
 export type { InlineBannerProps } from './InlineBanner/types/InlineBannerProps';

@@ -1,0 +1,13 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`User deletion from an SSO session should fail when the user also belongs to a workspace outside the identity provider 1`] = `
+{
+  "extensions": {
+    "code": "FORBIDDEN",
+    "subCode": "FORBIDDEN_EXCEPTION",
+    "userFriendlyMessage": "Your account belongs to other workspaces. Leave this workspace instead, or sign in with another method to delete your account.",
+  },
+  "message": "User deletion through SSO is available only for users with a single workspace",
+  "name": "ForbiddenError",
+}
+`;

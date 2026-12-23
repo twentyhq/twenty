@@ -1,5 +1,4 @@
 import { type SyncableEntityOptions } from '@/application/syncableEntityOptionsType';
-import { type ConditionalEvaluationNode } from '@/conditional-evaluation/common/types/ConditionalEvaluationNode';
 import {
   type PageLayoutTabLayoutMode,
   type PageLayoutType,
@@ -15,7 +14,7 @@ export type PageLayoutWidgetManifest = SyncableEntityOptions & {
   title: string;
   type: WidgetType;
   objectUniversalIdentifier?: string;
-  conditionalAvailability?: ConditionalEvaluationNode;
+  conditionalAvailability?: string;
   conditionalDisplay?: PageLayoutWidgetConditionalDisplay;
   position?: PageLayoutWidgetPosition;
   heightBehavior?: PageLayoutWidgetVerticalListHeightBehavior;
@@ -32,7 +31,7 @@ export type PageLayoutTabManifest = SyncableEntityOptions & {
   position: number;
   icon?: string;
   layoutMode?: PageLayoutTabLayoutMode;
-  conditionalAvailability?: ConditionalEvaluationNode;
+  conditionalAvailability?: string;
   widgets?: PageLayoutWidgetManifest[];
   pageLayoutUniversalIdentifier?: string;
 };

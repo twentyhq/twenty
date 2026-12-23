@@ -3,6 +3,8 @@ import { CoreApiClient } from 'twenty-client-sdk/core';
 import { isDefined } from 'twenty-sdk/utils';
 
 import { computeAlloRecordId } from 'src/logic-functions/utils/compute-allo-record-id.util';
+import { getPersonPhoneDigits } from 'src/logic-functions/utils/get-person-phone-digits.util';
+import { type PersonPhones } from 'src/logic-functions/utils/get-person-phones.util';
 import { getPhoneDigits } from 'src/logic-functions/utils/get-phone-digits.util';
 import { toErrorMessage } from 'src/logic-functions/utils/to-error-message.util';
 
@@ -32,36 +34,18 @@ type PersonName = { firstName: string; lastName: string };
 
 type MatchedPerson = { id: string; name: string | null };
 
-type PersonNode = {
+type PersonNode = PersonPhones & {
   id: string;
   name?: { firstName?: string | null; lastName?: string | null } | null;
-  phones?: {
-    primaryPhoneNumber?: string | null;
-    primaryPhoneCallingCode?: string | null;
-    additionalPhones?: Array<{
-      number?: string | null;
-      callingCode?: string | null;
-    }> | null;
-  } | null;
 };
 
 const hasPhone = ({
   person,
   digits,
 }: {
-  person: Pick<PersonNode, 'phones'>;
+  person: PersonPhones;
   digits: string;
-}): boolean =>
-  [
-    {
-      callingCode: person.phones?.primaryPhoneCallingCode,
-      number: person.phones?.primaryPhoneNumber,
-    },
-    ...(person.phones?.additionalPhones ?? []),
-  ].some(
-    ({ callingCode, number }) =>
-      getPhoneDigits(callingCode) + getPhoneDigits(number) === digits,
-  );
+}): boolean => getPersonPhoneDigits(person).includes(digits);
 
 const PERSON_NODE_SELECTION = {
   id: true,

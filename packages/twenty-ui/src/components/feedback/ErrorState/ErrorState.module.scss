@@ -1,0 +1,27 @@
+.root,
+.content {
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  text-align: center;
+  width: 100%;
+}
+
+.root {
+  gap: var(--t-spacing-8);
+  height: 100%;
+}
+
+.content {
+  gap: var(--t-spacing-4);
+}
+
+.title {
+  line-height: var(--t-text-line-height-lg);
+}
+
+.description {
+  line-height: var(--t-text-line-height-md);
+  overflow-wrap: anywhere;
+}

@@ -1,8 +1,14 @@
 import { Injectable } from '@nestjs/common';
 
-import { FeatureFlagKey, WidgetType } from 'twenty-shared/types';
+import { type CalendarStartDay } from 'twenty-shared/constants';
+import {
+  FeatureFlagKey,
+  FirstDayOfTheWeek,
+  WidgetType,
+} from 'twenty-shared/types';
 import {
   buildPageFilterRecordFilters,
+  convertCalendarStartDayNonIsoNumberToFirstDayOfTheWeek,
   isDefined,
   isNonEmptyArray,
 } from 'twenty-shared/utils';
@@ -38,12 +44,14 @@ export class ChartPageFilterService {
     widgetId,
     pageFilterValues,
     userTimezone,
+    firstDayOfTheWeek,
     flatFieldMetadataMaps,
   }: Pick<ChartDataInput, 'widgetId' | 'pageFilterValues'> & {
     workspaceId: string;
     objectMetadataId: string;
     configurationType: WidgetConfigurationType;
     userTimezone: string;
+    firstDayOfTheWeek: CalendarStartDay;
     flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>;
   }) {
     if (
@@ -179,6 +187,7 @@ export class ChartPageFilterService {
           pageLayoutFilterId,
           fieldMetadataId,
           relationTargetFieldMetadataId,
+          subFieldName,
         }) => {
           const filteredField = findFlatEntityByIdInFlatEntityMaps({
             flatEntityId: relationTargetFieldMetadataId ?? fieldMetadataId,
@@ -194,6 +203,7 @@ export class ChartPageFilterService {
               pageLayoutFilterId,
               fieldMetadataId,
               relationTargetFieldMetadataId,
+              subFieldName,
               fieldType: filteredField.type,
               optionValues: getPageFilterBindingOptionValues({
                 filteredFlatFieldMetadata: filteredField,
@@ -208,6 +218,10 @@ export class ChartPageFilterService {
         ...value,
       })),
       timeZone: userTimezone,
+      firstDayOfTheWeek: convertCalendarStartDayNonIsoNumberToFirstDayOfTheWeek(
+        firstDayOfTheWeek,
+        FirstDayOfTheWeek.MONDAY,
+      ),
     });
   }
 }

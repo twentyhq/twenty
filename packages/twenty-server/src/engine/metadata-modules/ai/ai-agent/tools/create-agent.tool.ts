@@ -17,7 +17,7 @@ import { toAgentTriggers } from 'src/engine/metadata-modules/ai/ai-agent/tools/u
 import { AiModelRegistryService } from 'src/engine/metadata-modules/ai/ai-models/services/ai-model-registry.service';
 import { WorkspaceAiDataPolicyService } from 'src/engine/metadata-modules/ai/ai-models/services/workspace-ai-data-policy.service';
 
-const createAgentInputSchema = z.object({
+const createAgentInputSchema = z.strictObject({
   label: z.string().min(1).describe('Display name of the agent'),
   prompt: z
     .string()

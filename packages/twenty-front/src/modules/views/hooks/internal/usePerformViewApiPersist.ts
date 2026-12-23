@@ -12,7 +12,7 @@ import { useStore } from 'jotai';
 import { CrudOperationType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
-import { v4 } from 'uuid';
+import { v7 } from 'uuid';
 import {
   CreateViewDocument,
   type CreateViewMutationVariables,
@@ -41,7 +41,7 @@ export const usePerformViewApiPersist = () => {
     > => {
       const result = await performViewEntityApiPersistOperation({
         persist: () => {
-          const newViewId = variables.input.id ?? v4();
+          const newViewId = variables.input.id ?? v7();
           if (variables.input.type === ViewType.KANBAN) {
             triggerViewGroupOptimisticEffectAtViewCreation({
               objectMetadataItemId: objectMetadataItemId,

@@ -1,8 +1,10 @@
 import { type CoreApiClient } from 'twenty-client-sdk/core';
 
-import { TELEGRAM_ASSISTANT_REQUEST_STATUS } from 'src/logic-functions/constants/telegram-assistant-request-status';
-import { TELEGRAM_ASSISTANT_STILL_RUNNING_TEXT } from 'src/logic-functions/constants/telegram-assistant-still-running-text';
-import { TELEGRAM_LATE_ANSWER_GIVE_UP_AFTER_MS } from 'src/logic-functions/constants/telegram-late-answer-give-up-after-ms';
+import {
+  TELEGRAM_ASSISTANT_REQUEST_STATUS,
+  TELEGRAM_LATE_ANSWER_GIVE_UP_AFTER_MS,
+} from 'src/constants/telegram-bot';
+import { TELEGRAM_ASSISTANT_STILL_RUNNING_TEXT } from 'src/constants/telegram-bot-texts';
 import { updateTelegramAssistantRequest } from 'src/logic-functions/data/update-telegram-assistant-request';
 import { enqueueTelegramLateAnswer } from 'src/logic-functions/utils/enqueue-telegram-late-answer';
 import { sendTelegramMessage } from 'src/logic-functions/utils/send-telegram-message';

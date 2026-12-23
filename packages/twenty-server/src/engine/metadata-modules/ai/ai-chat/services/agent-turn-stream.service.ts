@@ -3,6 +3,8 @@ import { Injectable, Logger } from '@nestjs/common';
 import {
   createUIMessageStream,
   type FinishReason,
+  getToolName,
+  isToolUIPart,
   readUIMessageStream,
   type TextStreamPart,
   type ToolSet,
@@ -226,7 +228,7 @@ export class AgentTurnStreamService {
     jobAbortSignal?: AbortSignal;
     work: (abortSignal: AbortSignal) => Promise<TResult>;
   }): Promise<TResult> {
-    const { threadId, streamId } = claim;
+    const { threadId, workspaceId, streamId } = claim;
     const abortController = new AbortController();
     const cancelChannel = getCancelChannel(threadId, streamId);
     let stopHeartbeat: (() => void) | undefined;
@@ -237,6 +239,7 @@ export class AgentTurnStreamService {
     try {
       await this.eventPublisherService.startStreamState({
         threadId,
+        workspaceId,
         streamId,
       });
       stopHeartbeat = this.streamHeartbeatService.startRunning(streamId);
@@ -815,6 +818,10 @@ export class AgentTurnStreamService {
       ? formatErrorWithCause(streamError)
       : 'none';
 
+    const partLabels = replyParts.map((part) =>
+      isToolUIPart(part) ? `tool:${getToolName(part)}` : part.type,
+    );
+
     this.logger.warn(
       `[AI_CHAT_NO_TEXT] Assistant turn ended without a text reply — ` +
         `reason=${reason}, model=${modelId}, ` +
@@ -822,7 +829,7 @@ export class AgentTurnStreamService {
         `isAborted=${isAborted}, stopReason=${stopReason}, hasText=${hasText}, ` +
         `streamError=${errorDetail}, ` +
         `inputTokens=${usage.inputTokens},` +
-        `responseMessage.parts=${JSON.stringify(replyParts)}`,
+        `responseMessage.parts=${partLabels.length} [${partLabels.join(', ')}]`,
     );
 
     if (streamError instanceof Error && isDefined(streamError.stack)) {

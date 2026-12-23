@@ -1795,9 +1795,6 @@ export const UnavailableRelationTableView: Story = {
 
 export const OnMobile: Story = {
   parameters: {
-    viewport: {
-      defaultViewport: 'mobile1',
-    },
     docs: {
       description: {
         story: 'Widget on mobile viewport should use the flush variant.',
@@ -1895,6 +1892,7 @@ export const OnMobile: Story = {
       </div>
     );
   },
+  globals: { viewport: { value: 'mobile1' } },
 };
 
 export const InSidePanel: Story = {

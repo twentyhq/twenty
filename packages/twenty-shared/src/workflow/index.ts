@@ -176,6 +176,7 @@ export { canObjectBeManagedByAutomation } from './utils/canObjectBeManagedByAuto
 export { extractRawVariableNamePart } from './utils/extractRawVariableNameParts';
 export { getDefaultMcpToolInputFromJsonSchema } from './utils/getDefaultMcpToolInputFromJsonSchema';
 export { getFunctionInputFromInputSchema } from './utils/getFunctionInputFromInputSchema';
+export { getStepFilterOperands } from './utils/getStepFilterOperands';
 export { getWorkflowAiAgentStepConfigIssues } from './utils/getWorkflowAiAgentStepConfigIssues';
 export { getWorkflowRunContext } from './utils/getWorkflowRunContext';
 export { hasWorkflowAiAgentConfig } from './utils/hasWorkflowAiAgentConfig';
@@ -190,8 +191,7 @@ export {
   joinVariablePath,
   parseVariablePath,
 } from './utils/variable-path.util';
-export { MALFORMED_WORKFLOW_VALIDATION_ISSUE_CODES } from './validation/constants/malformed-workflow-validation-issue-codes.constant';
-export { NON_ACTIVABLE_WORKFLOW_VALIDATION_ISSUE_CODES } from './validation/constants/non-activable-workflow-validation-issue-codes.constant';
+export { WORKFLOW_VALIDATION_ISSUE_BLOCKING_LEVEL_BY_CODE } from './validation/constants/workflow-validation-issue-blocking-level-by-code.constant';
 export { isIfElseStepInput } from './validation/guards/isIfElseStepInput';
 export { isIteratorStepInput } from './validation/guards/isIteratorStepInput';
 export type {
@@ -205,15 +205,19 @@ export type {
   ValidatableWorkflowTrigger,
   ValidatableWorkflow,
 } from './validation/types/WorkflowValidation';
+export type { WorkflowValidationIssueBlockingLevel } from './validation/types/WorkflowValidationIssueBlockingLevel';
 export type { WorkflowGraph } from './validation/utils/build-workflow-graph.util';
 export { buildWorkflowGraph } from './validation/utils/build-workflow-graph.util';
 export { extractVariablesFromInput } from './validation/utils/extract-variables-from-input.util';
+export { getClosestCandidates } from './validation/utils/get-closest-candidates.util';
 export { getEditDistance } from './validation/utils/get-edit-distance.util';
 export {
   getStepInput,
   getStepOutgoingStepIds,
 } from './validation/utils/get-step-outgoing-step-ids.util';
 export { getVariablePathSuggestions } from './validation/utils/get-variable-path-suggestions.util';
+export { isWorkflowValidationIssueBlockingActivation } from './validation/utils/is-workflow-validation-issue-blocking-activation.util';
+export { isWorkflowValidationIssueBlockingSave } from './validation/utils/is-workflow-validation-issue-blocking-save.util';
 export { validateWorkflowExecutionPaths } from './validation/utils/validate-workflow-execution-paths.util';
 export { validateWorkflowGraph } from './validation/utils/validate-workflow-graph.util';
 export { validateWorkflowStepParams } from './validation/utils/validate-workflow-step-params.util';
@@ -247,6 +251,7 @@ export type {
 } from './workflow-schema/types/OutputSchema';
 export { buildAppEventTriggerOutputSchema } from './workflow-schema/utils/build-app-event-trigger-output-schema';
 export { buildManualTriggerMetadataNode } from './workflow-schema/utils/build-manual-trigger-metadata-node';
+export { canRunReadVariable } from './workflow-schema/utils/can-run-read-variable';
 export { collectOutputSchemaPaths } from './workflow-schema/utils/collect-output-schema-paths';
 export type { OutputSchemaPathFailure } from './workflow-schema/utils/find-output-schema-path-failure';
 export { findOutputSchemaPathFailure } from './workflow-schema/utils/find-output-schema-path-failure';
@@ -254,6 +259,7 @@ export {
   isFlattenedArrayOutputSchema,
   getCurrentItemSchemaFromFlattenedArrayOutputSchema,
 } from './workflow-schema/utils/flattened-array-output-schema';
+export { isOutputSchemaPersisted } from './workflow-schema/utils/is-output-schema-persisted';
 export { navigateOutputSchemaProperty } from './workflow-schema/utils/navigate-output-schema-property';
 export type { ResolvedVariable } from './workflow-schema/utils/resolve-variable-path-in-output-schema';
 export {

@@ -44,6 +44,7 @@ export const ViewBarFilterDropdown = () => {
 
   return (
     <Dropdown
+      key={dropdownId}
       dropdownId={dropdownId}
       onClose={handleDropdownClose}
       onOpen={handleDropdownOpen}

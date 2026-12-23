@@ -26,6 +26,19 @@ const buildStockDefaultScopes = (
     .filter((scope) => scope.limitKind === 'stock')
     .map(({ resourceType, limitValue }) => ({ resourceType, limitValue }));
 
+const buildApiSpeedDefaultScopes = (
+  defaultLimitValues: Partial<
+    Record<OptionalNumericConfigVariableKey, number | null>
+  >,
+) =>
+  buildDefaultScopes(defaultLimitValues)
+    .filter(
+      (scope) =>
+        scope.resourceType === UsageResourceType.API &&
+        scope.limitKind === 'speed',
+    )
+    .map(({ spenderType, limitValue }) => ({ spenderType, limitValue }));
+
 describe('buildUsageLimitDefaultScopes', () => {
   it('leaves out stock defaults that have no value', () => {
     expect(
@@ -50,14 +63,23 @@ describe('buildUsageLimitDefaultScopes', () => {
     );
   });
 
-  it('reads speed defaults from their config variable, which no plan sets', () => {
-    const speedLimitValues = buildDefaultScopes({
-      API_RATE_LIMITING_SHORT_LIMIT: 5,
-    })
-      .filter((scope) => scope.limitKind === 'speed')
-      .map(({ limitValue }) => limitValue);
+  it('gives a speed default its default limit value', () => {
+    expect(
+      buildApiSpeedDefaultScopes({ API_RATE_LIMITING_LONG_LIMIT: 50 }),
+    ).toEqual([
+      { spenderType: 'apiKey', limitValue: 1000 },
+      { spenderType: 'apiKey', limitValue: 50 },
+      { spenderType: 'application', limitValue: 1000 },
+    ]);
+  });
 
-    expect([...new Set(speedLimitValues)]).toEqual([1000]);
+  it('leaves out a speed default that has no value', () => {
+    expect(
+      buildApiSpeedDefaultScopes({ API_RATE_LIMITING_LONG_LIMIT: null }),
+    ).toEqual([
+      { spenderType: 'apiKey', limitValue: 1000 },
+      { spenderType: 'application', limitValue: 1000 },
+    ]);
   });
 
   it('keeps the per-member AI credit default without a value, so an operator can still override it', () => {

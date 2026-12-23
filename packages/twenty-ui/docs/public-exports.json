@@ -97,7 +97,8 @@
       "ShouldExpandNodeInitiallyProps": "components/data-display/JsonTree/types/ShouldExpandNodeInitiallyProps",
       "StackIconProps": "components/data-display/StackIcon/types/StackIconProps",
       "TextLinkProps": "components/data-display/TextLink/types/TextLinkProps",
-      "TintedIconTileProps": "components/data-display/TintedIconTile/types/TintedIconTileProps"
+      "TintedIconTileProps": "components/data-display/TintedIconTile/types/TintedIconTileProps",
+      "TintedIconTileSize": "components/data-display/TintedIconTile/types/TintedIconTileSize"
     }
   },
   "components/feedback": {
@@ -105,6 +106,7 @@
     "values": {
       "ApprovalCard": "components/feedback/ApprovalCard/ApprovalCard",
       "Callout": "components/feedback/Callout/Callout",
+      "ErrorState": "components/feedback/ErrorState/ErrorState",
       "InlineBanner": "components/feedback/InlineBanner/InlineBanner",
       "SkeletonLine": "components/feedback/SkeletonLine/SkeletonLine",
       "Toast": "components/feedback/Toast/Toast",
@@ -114,6 +116,7 @@
     },
     "types": {
       "ApprovalCardContentVariant": "components/feedback/ApprovalCard/types/ApprovalCardContentVariant",
+      "ApprovalCardHeightLimitProps": "components/feedback/ApprovalCard/types/ApprovalCardHeightLimitProps",
       "ApprovalCardProps": "components/feedback/ApprovalCard/types/ApprovalCardProps",
       "CalloutActionProps": "components/feedback/Callout/types/CalloutActionProps",
       "CalloutColor": "components/feedback/Callout/types/CalloutColor",
@@ -140,6 +143,7 @@
       "CurrencyPicker": "components/input/CurrencyPicker/CurrencyPicker",
       "DatePicker": "components/input/DatePicker/DatePicker",
       "EmojiPicker": "components/input/EmojiPicker/EmojiPicker",
+      "FilterChip": "components/input/FilterChip/FilterChip",
       "FormFieldRow": "components/input/FormFieldRow/FormFieldRow",
       "IconButton": "components/input/IconButton/IconButton",
       "ImageInput": "components/input/ImageInput/ImageInput",
@@ -172,6 +176,10 @@
       "DatePickerHeaderProps": "components/input/DatePicker/types/DatePickerHeaderProps",
       "DatePickerProps": "components/input/DatePicker/types/DatePickerProps",
       "EmojiPickerProps": "components/input/EmojiPicker/types/EmojiPickerProps",
+      "FilterChipActionProps": "components/input/FilterChip/types/FilterChipActionProps",
+      "FilterChipInputProps": "components/input/FilterChip/types/FilterChipInputProps",
+      "FilterChipRootProps": "components/input/FilterChip/types/FilterChipRootProps",
+      "FilterChipSegmentProps": "components/input/FilterChip/types/FilterChipSegmentProps",
       "FormFieldRowProps": "components/input/FormFieldRow/types/FormFieldRowProps",
       "IconButtonProps": "components/input/IconButton/types/IconButtonProps",
       "IconButtonSize": "components/input/IconButton/types/IconButtonSize",
@@ -362,6 +370,7 @@
       "IconCheckbox": "icon/components/TablerIcons",
       "IconChecks": "icon/components/TablerIcons",
       "IconChevronDown": "icon/components/TablerIcons",
+      "ExpansionChevron": "icon/components/ExpansionChevron",
       "IconChevronLeft": "icon/components/TablerIcons",
       "IconChevronRight": "icon/components/TablerIcons",
       "IconChevronRightPipe": "icon/components/TablerIcons",
@@ -462,6 +471,7 @@
       "IconDecimal": "icon/components/TablerIcons",
       "IconDeviceDesktop": "icon/components/TablerIcons",
       "IconDeviceFloppy": "icon/components/TablerIcons",
+      "IconDeviceMobile": "icon/components/TablerIcons",
       "IconDoorEnter": "icon/components/TablerIcons",
       "IconDotsVertical": "icon/components/TablerIcons",
       "IconDownload": "icon/components/TablerIcons",

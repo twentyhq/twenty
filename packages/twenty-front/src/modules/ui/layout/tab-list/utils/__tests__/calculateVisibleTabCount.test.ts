@@ -97,6 +97,16 @@ describe('calculateVisibleTabCount', () => {
     },
   );
 
+  it('shows all tabs when they fit exactly and More is wider than the last tab', () => {
+    expect(
+      calculateVisibleTabCount({
+        ...MEASUREMENTS,
+        moreButtonWidth: 120,
+        containerWidth: 212,
+      }),
+    ).toBe(2);
+  });
+
   it('fits both tabs when the row has no horizontal padding', () => {
     expect(
       calculateVisibleTabCount({

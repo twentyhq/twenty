@@ -1,13 +1,19 @@
 import { ManagedIframeEnableButton } from '@/media-access/components/ManagedIframeEnableButton';
 import { ManagedIframeMediaAccessSessionEffect } from '@/media-access/components/ManagedIframeMediaAccessSessionEffect';
+import { iframeMediaApprovalsState } from '@/media-access/states/iframeMediaApprovalsState';
 import { type ManagedIframeElementProps } from '@/media-access/types/ManagedIframeElementProps';
 import { getDelegatedIframeMediaPermission } from '@/media-access/utils/getDelegatedIframeMediaPermission';
 import { isIframeMediaPermissionCovered } from '@/media-access/utils/isIframeMediaPermissionCovered';
+import { useAtomState } from '@/ui/utilities/state/jotai/hooks/useAtomState';
 import { t } from '@lingui/core/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { Fragment, useCallback, useId, useState } from 'react';
 import { type IframeMediaPermission } from 'twenty-shared/types';
-import { getIframeMediaAllow, isDefined } from 'twenty-shared/utils';
+import {
+  getIframeMediaAllow,
+  getUrlSafely,
+  isDefined,
+} from 'twenty-shared/utils';
 
 type ManagedIframeSessionProps = ManagedIframeElementProps & {
   ownerId: string;
@@ -51,8 +57,11 @@ export const ManagedIframeSession = ({
   const mediaAccessSessionId = useId();
   const [nativeIframeElement, setNativeIframeElement] =
     useState<HTMLIFrameElement | null>(null);
-  const [activatedPermission, setActivatedPermission] =
-    useState<IframeMediaPermission | null>(null);
+  const [iframeMediaApprovals, setIframeMediaApprovals] = useAtomState(
+    iframeMediaApprovalsState,
+  );
+  const approvalKey = `${ownerId}:${getUrlSafely(src ?? '')?.origin}`;
+  const activatedPermission = iframeMediaApprovals[approvalKey] ?? null;
   const delegatedPermission = getDelegatedIframeMediaPermission({
     activatedPermission,
     permission,
@@ -65,14 +74,14 @@ export const ManagedIframeSession = ({
       coveringPermission: delegatedPermission,
     });
 
-  if (isDefined(activatedPermission) && !isActivated) {
-    setActivatedPermission(null);
-  }
-
   const anchorElement = iframeElement ?? nativeIframeElement;
   const handleDeactivate = useCallback(() => {
-    setActivatedPermission(null);
-  }, []);
+    setIframeMediaApprovals(
+      ({ [approvalKey]: _removedApproval, ...otherApprovals }) =>
+        otherApprovals,
+    );
+  }, [approvalKey, setIframeMediaApprovals]);
+
   const handleEnable = () => {
     if (!isDefined(permission)) {
       return;
@@ -90,7 +99,10 @@ export const ManagedIframeSession = ({
       return;
     }
 
-    setActivatedPermission(permission);
+    setIframeMediaApprovals((approvals) => ({
+      ...approvals,
+      [approvalKey]: permission,
+    }));
   };
   const iframeAllow = getIframeMediaAllow({
     allow,

@@ -47,6 +47,7 @@ Workflows created at runtime go through the core workflow API (`createCoreWorkfl
 
 - `SEND_CHAT_MESSAGE` posts `title` and `text` to the inbox of `workspaceMemberId`, optionally with a `toolCall` the member approves before the run goes on, and an optional `conversation`.
 - Member ids only exist in one workspace: in app code, pass a variable such as `{{trigger.properties.after.assigneeId}}`.
+- `assigneeWorkspaceMemberId` (optional, a member id or variable) assigns the conversation while it has no assignee, as on `sendInboxMessage` (see `logic.md`). An assignee who cannot reply (no AI permission) fails the step without writing anything.
 - Member mentions in `text`, such as those in a note body passed as `{{trigger.properties.after.bodyV2.markdown}}`, notify those members, as in `sendInboxMessage` (see `logic.md`).
 
 ## Manual Record Trigger
@@ -54,6 +55,7 @@ Workflows created at runtime go through the core workflow API (`createCoreWorkfl
 - Trigger type: manual record selection.
 - The selected record is the trigger payload — no wrapping `record` field.
 - Reference fields with `{{trigger.<field>}}`. Do not use `{{trigger.record.<field>}}`.
+- For workflows created through the core API only (`defineWorkflow` rejects it): to show the button only for some records, set `settings.conditionalAvailability` to a command menu rule. It needs `SINGLE_RECORD` availability, or saving the trigger fails. It may only read active fields of that object, by `fieldUniversalIdentifier` on `currentRecord`, or `activateCoreWorkflowVersion` fails.
 
 ## Lifecycle Through the Core Workflow API
 

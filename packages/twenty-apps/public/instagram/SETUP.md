@@ -14,7 +14,7 @@ Instagram accounts are connected through [Unipile](https://www.unipile.com) (API
 1. In your Unipile application, create an **Account key** (API keys → Account key). A service key also works but grants more than the app needs.
 2. Add a webhook endpoint:
    - **URL**: `https://<twenty-server>/webhooks/server/<application-registration-id>/8165761b-166e-4844-aa4b-f3fa9d780ebd`, where `<application-registration-id>` is the last segment of the app's page URL under **Settings → Developers → Apps → My apps** (`/settings/developers/apps/<application-registration-id>`). URLs without the registration id are deprecated and will stop resolving.
-   - **Events**: `message.new`, `message.receipt.read`, `account.status.disconnected`, `account.status.errored`, `account.initial_sync.completed`
+   - **Events**: `message.new`, `message.update`, `message.delete`, `message.receipt.read`, `account.status.disconnected`, `account.status.errored`, `account.initial_sync.completed`
    - **Accounts**: leave empty so every connected account is covered, including future ones.
 
 The LinkedIn and WhatsApp apps can share the same Unipile application: give each app its own webhook endpoint, each one ignores the events of the other provider.
@@ -25,6 +25,7 @@ The LinkedIn and WhatsApp apps can share the same Unipile application: give each
 2. Open Instagram under **Settings → Developers → Apps → My apps** and, in the **Config** tab, set these **Server Variables**:
    - `UNIPILE_API_KEY`: the Unipile account key
    - `UNIPILE_WEBHOOK_SECRET`: the webhook endpoint's signing secret
+   - `UNIPILE_HOSTED_AUTH_DOMAIN` (optional): a hostname verified under Unipile's Custom domains, such as `auth.example.com`, to serve the connection page instead of `auth.unipile.com`
 3. Members connect from **Settings → Apps preferences → Instagram**.
 
 ## How it works
@@ -37,8 +38,9 @@ The LinkedIn and WhatsApp apps can share the same Unipile application: give each
 | New message, read receipt | `instagram-handle-webhook-event` | Ingests the message into the member's channel and emits the **On message received** and **On message read** triggers; flags the connection when Instagram signs it out (a transient Unipile error only shows the interrupted banner); imports the history again once Instagram has handed it over |
 | Connection check | `instagram-check-connection` | Reads the Unipile account's status when a member opens their connections, and shows a banner when it is signed out or interrupted |
 | Reply | `instagram-send-message` | Sends a reply written in Twenty to the conversation's Unipile chat; the `message.new` webhook that follows is de-duplicated on the returned message id |
-| Disconnect, uninstall | `instagram-on-disconnect`, `instagram-uninstall` | Deletes the channel and the Unipile account, which Unipile bills per connected account |
-| Failed removal | `instagram-remove-unipile-account` | Deletes the Unipile account of a disconnected connection when the disconnect could not, retrying for a day |
+| Disconnect, uninstall | `instagram-on-disconnect`, `instagram-uninstall` | Deletes the Unipile account, which Unipile bills per connected account. A disconnect keeps the channel and its messages; deleting the synced data or uninstalling deletes them |
+| Failed removal | `instagram-remove-unipile-account` | Deletes the Unipile account of a disconnected connection when the disconnect could not, retrying for a day unless the account is connected again |
+| Person Instagram link | `instagram-normalize-profile-on-person-created`, `instagram-normalize-profile-on-person-updated` | Rewrites an `@username`, a bare username or an `m.instagram.com` or shared link as `https://www.instagram.com/<username>`, the form participants are stored under, so the person is matched to their messages |
 | History import | `instagram-refresh-history-import` | Checks a running import every 10 minutes while nobody has the settings open: queues lost conversations again and records the run as finished |
 
 Participants are identified by their Instagram profile, `https://www.instagram.com/<username>`, built from the `public_identifier` Unipile exposes. Participants Unipile only gives a numeric id have no known username and are left out.
@@ -48,7 +50,7 @@ Everything that talks to Unipile lives in `src/unipile` and depends on nothing e
 ## Import rules and limits
 
 - **Shared files are attached up to 25 MB.** Images, videos, voice notes and documents come with their message.
-- **People are matched on their Instagram profile.** The app adds an **Instagram** field to People. A message links to the Person whose **Instagram** field holds the sender's profile, as its main or one of its other links, typed as a link (`instagram.com/twentycrm`) in any case. Add the profile to a Person and their messages link to it. Otherwise the app looks for the only Person with the same first and last name (case and accents ignored) and no Instagram profile yet, and saves the profile on them; homonyms are left unmatched.
+- **People are matched on their Instagram profile.** The app adds an **Instagram** field to People. A message links to the Person whose **Instagram** field holds the sender's profile, as its main or one of its other links, typed as a link (`instagram.com/twentycrm`, `m.instagram.com/twentycrm`) or a username (`@twentycrm`, `twentycrm`) in any case. Add the profile to a Person and their messages link to it. Otherwise the app looks for the only Person with the same first and last name (case and accents ignored) and no Instagram profile yet, and saves the profile on them; homonyms are left unmatched.
 - **Hidden usernames are left out.** When Unipile does not share a participant's username, that participant is skipped, and a chat where nobody's username is known is not imported.
 - **Replies go to existing conversations.** You can reply from Twenty to any imported conversation, with files totaling up to 25 MB per reply once message attachments are enabled on your workspace. A workflow can start a new conversation with **Send Message**.
 - **Nothing is imported until you choose.** Instagram mixes personal and work conversations, so a connection starts on **Selected chats** with no conversation selected. Pick conversations in **Import**, or choose **Contacts only** or **All chats**.
@@ -111,6 +113,7 @@ As with **On message received**, a workflow cannot be activated without an accou
 **Send Message** sends a direct message, and optionally files from its **Attachments** input (25 MB in total, like replies sent from Twenty), to an Instagram username (`@twentycrm`, `twentycrm` or the profile link), in the existing conversation with it or in a new one. It has a **Send from** account picker listing the Instagram accounts of the member configuring the step, with an **Add account** row that opens the app's preferences, and returns `chatId` and `messageId`.
 
 - **It only runs as the account's owner.** A workflow launched manually runs as the member who launched it; one started by a record, schedule, webhook or app trigger runs as the member who created it. The action fails in a workflow created by someone else, in one whose creator was removed, and in a workflow shipped by an app.
+- **Several accounts need a choice.** When **Send from** is empty and several Instagram accounts are available to the run, the action fails and lists them instead of picking one. As an AI tool, it takes the handle of the account to use in `senderAccount`.
 - **Instagram watches outreach.** A recent account can be restricted after a few new conversations, and so can one sending many messages nobody answers. Messages to people who do not follow the account land in their message requests. Space out sends and favour people who already talk with the account.
 
 ## Development
@@ -130,5 +133,5 @@ twenty app dev --create
 - **New messages do not arrive**: Unipile must have a webhook endpoint of its own for this app, pointing at `instagram-webhook-resolver`; the LinkedIn app's endpoint answers `Not a LinkedIn event` to Instagram deliveries. Check the endpoint's deliveries in the Unipile dashboard, then watch `twenty app logs --name instagram-handle-webhook-event`: an event that is not imported logs why.
 - **The webhook answers `No workspace claims this account`**: the account's connection hook did not finish. Disconnect and reconnect Instagram.
 - **Messages land on no Person**: the Person's **Instagram** field must hold the participant's profile link (`instagram.com/<username>`).
-- **The connection fails with `exposes no Instagram username`**: Unipile returned no username for the account; check the account in the Unipile dashboard.
+- **The connection fails with `shows no profile username`**: Unipile returned no username for the account; check the account in the Unipile dashboard.
 - **Every reconnection adds an account in Unipile**: remove the stale ones from the Unipile dashboard; each is billed.

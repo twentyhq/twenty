@@ -32,8 +32,10 @@ export const findCallRecordingsByFilter = async (
   filter: Record<string, unknown>,
   shouldStartPageRequest: () => boolean = () => true,
 ): Promise<CallRecordingRecord[]> => {
-  const callRecordingNodes = await fetchAllNodes<CallRecordingNode>(
-    async (afterCursor) => {
+  const callRecordingNodes = await fetchAllNodes(
+    async (
+      afterCursor,
+    ): Promise<ConnectionPage<CallRecordingNode> | undefined> => {
       const queryResult = await client.query({
         callRecordings: {
           __args: {
@@ -66,9 +68,7 @@ export const findCallRecordingsByFilter = async (
         },
       });
 
-      return queryResult.callRecordings as
-        | ConnectionPage<CallRecordingNode>
-        | undefined;
+      return queryResult.callRecordings;
     },
     shouldStartPageRequest,
   );

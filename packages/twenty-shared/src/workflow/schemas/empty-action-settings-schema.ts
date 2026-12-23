@@ -3,5 +3,5 @@ import { baseWorkflowActionSettingsSchema } from './base-workflow-action-setting
 
 export const workflowEmptyActionSettingsSchema =
   baseWorkflowActionSettingsSchema.extend({
-    input: z.object({}),
+    input: z.strictObject({}),
   });

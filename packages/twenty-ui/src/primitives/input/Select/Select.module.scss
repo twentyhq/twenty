@@ -23,6 +23,10 @@
     color: var(--t-font-color-tertiary);
     cursor: not-allowed;
   }
+
+  &[data-disabled] .chevron {
+    color: var(--t-font-color-extra-light);
+  }
 }
 
 .value {
@@ -43,6 +47,10 @@
     inline-size: calc(var(--t-icon-size-md) * 1px);
     stroke-width: var(--t-icon-stroke-sm);
   }
+}
+
+.chevron {
+  color: var(--t-font-color-tertiary);
 }
 
 .positioner {

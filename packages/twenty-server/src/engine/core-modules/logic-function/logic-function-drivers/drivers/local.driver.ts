@@ -6,6 +6,7 @@ import { NODE_ESM_CJS_BANNER } from 'twenty-shared/application';
 import { isNonEmptyArray } from 'twenty-shared/utils';
 
 import { YARN_ENGINE_DIRNAME } from 'src/engine/core-modules/application/application-package/constants/yarn-engine-dirname';
+import { getYarnInstallEnvironment } from 'src/engine/core-modules/application/application-package/constants/yarn-engine/install-yarn-dependencies.cjs';
 import {
   BUILDER_LAMBDA_TIMEOUT_SECONDS,
   YARN_INSTALL_LAMBDA_TIMEOUT_SECONDS,
@@ -180,16 +181,13 @@ export class LocalDriver implements LogicFunctionDriver {
         builtFileAbsPath: join(directory, 'index.mjs'),
         handlerName: 'handler',
       });
-      const { NODE_OPTIONS: _nodeOptions, ...environment } = process.env;
       const result = await this.childProcessRunner.runChild({
         runnerPath,
         executionDirectory: directory,
-        env: {
-          ...environment,
-          TMPDIR: directory,
-          TMP: directory,
-          TEMP: directory,
-        },
+        env: getYarnInstallEnvironment({
+          directory,
+          env: { TMPDIR: directory, TMP: directory, TEMP: directory },
+        }),
         payload: input,
         timeoutMs:
           (input.action === 'buildDependencies'

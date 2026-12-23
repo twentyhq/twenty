@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
 
 import { fetchAllThreadMessagesOperationSignatureFactory } from '@/activities/emails/graphql/operation-signatures/factories/fetchAllThreadMessagesOperationSignatureFactory';
+import { useMessageThreadChannel } from '@/activities/emails/hooks/useMessageThreadChannel';
 import { useReplyConnectedAccount } from '@/activities/emails/hooks/useReplyConnectedAccount';
 import { type EmailThread } from '@/activities/emails/types/EmailThread';
 import { type EmailThreadMessage } from '@/activities/emails/types/EmailThreadMessage';
 import { type EmailThreadMessageParticipant } from '@/activities/emails/types/EmailThreadMessageParticipant';
 import { type EmailThreadMessageWithSender } from '@/activities/emails/types/EmailThreadMessageWithSender';
 import { type MessageChannelMessageAssociation } from '@/activities/emails/types/MessageChannelMessageAssociation';
+import { isChatTimelineThreadChannel } from '@/activities/emails/utils/isChatTimelineThreadChannel';
 import { useFindManyRecords } from '@/object-record/hooks/useFindManyRecords';
 import { useFindOneRecord } from '@/object-record/hooks/useFindOneRecord';
 import { useMyMessageChannels } from '@/settings/accounts/hooks/useMyMessageChannels';
@@ -22,8 +24,6 @@ import { isDefined } from 'twenty-shared/utils';
 export const useEmailThread = (threadId: string | null) => {
   const { upsertRecordsInStore } = useUpsertRecordsInStore();
   const { channels: viewerMessageChannels } = useMyMessageChannels();
-  const [lastMessageId, setLastMessageId] = useState<string | null>(null);
-  const [isMessagesFetchComplete, setIsMessagesFetchComplete] = useState(false);
 
   const { record: thread, loading: threadRecordLoading } =
     useFindOneRecord<EmailThread>({
@@ -40,13 +40,19 @@ export const useEmailThread = (threadId: string | null) => {
     }
   }, [thread, upsertRecordsInStore]);
 
+  const { messageThreadChannel, messageThreadChannelLoading } =
+    useMessageThreadChannel(threadId ?? '', { skip: !threadId });
+
+  const isNewestFirst = isChatTimelineThreadChannel(messageThreadChannel);
+
   const FETCH_ALL_MESSAGES_OPERATION_SIGNATURE =
     fetchAllThreadMessagesOperationSignatureFactory({
       messageThreadId: threadId,
+      isNewestFirst,
     });
 
   const {
-    records: messages,
+    records: fetchedMessages,
     loading: messagesLoading,
     fetchMoreRecords,
     hasNextPage,
@@ -59,7 +65,7 @@ export const useEmailThread = (threadId: string | null) => {
       FETCH_ALL_MESSAGES_OPERATION_SIGNATURE.objectNameSingular,
     orderBy: FETCH_ALL_MESSAGES_OPERATION_SIGNATURE.variables.orderBy,
     recordGqlFields: FETCH_ALL_MESSAGES_OPERATION_SIGNATURE.fields,
-    skip: !threadId,
+    skip: !threadId || messageThreadChannelLoading,
   });
 
   const isFetchingMoreRecords = useAtomFamilyStateValue(
@@ -67,29 +73,21 @@ export const useEmailThread = (threadId: string | null) => {
     messagesQueryIdentifier,
   );
 
+  const messages = isNewestFirst
+    ? fetchedMessages.toReversed()
+    : fetchedMessages;
+
+  const isLatestMessageLoaded =
+    isNewestFirst || (!messagesLoading && !hasNextPage);
+  const lastMessageId = isLatestMessageLoaded
+    ? (messages.at(-1)?.id ?? null)
+    : null;
+
   const fetchMoreMessages = useCallback(() => {
     if (!messagesLoading && hasNextPage) {
       fetchMoreRecords();
-    } else if (!hasNextPage) {
-      setIsMessagesFetchComplete(true);
     }
   }, [fetchMoreRecords, messagesLoading, hasNextPage]);
-
-  // When all messages fit in the first page, fetchMoreMessages is never called,
-  // so we need to mark fetch as complete here to unblock downstream queries
-  useEffect(() => {
-    if (!messagesLoading && !hasNextPage) {
-      setIsMessagesFetchComplete(true);
-    }
-  }, [messagesLoading, hasNextPage]);
-
-  useEffect(() => {
-    if (messages.length > 0 && isMessagesFetchComplete) {
-      const lastMessage = messages[messages.length - 1];
-
-      setLastMessageId(lastMessage.id);
-    }
-  }, [messages, isMessagesFetchComplete]);
 
   const { records: messageSenders } =
     useFindManyRecords<EmailThreadMessageParticipant>({
@@ -133,20 +131,16 @@ export const useEmailThread = (threadId: string | null) => {
       messageThreadExternalId: true,
       messageExternalId: true,
     },
-    skip: !lastMessageId || !isMessagesFetchComplete,
+    skip: !isDefined(lastMessageId),
   });
 
   const viewerMessageChannelIds = new Set(
     viewerMessageChannels.map(({ id }) => id),
   );
 
-  const isLastMessageInThread = messages.some(({ id }) => id === lastMessageId);
-
-  const lastMessageAssociations = isLastMessageInThread
-    ? messageChannelMessageAssociations.filter(
-        ({ messageId }) => messageId === lastMessageId,
-      )
-    : [];
+  const lastMessageAssociations = messageChannelMessageAssociations.filter(
+    ({ messageId }) => messageId === lastMessageId,
+  );
 
   const resolvedLastMessageAssociation =
     lastMessageAssociations.find(({ messageChannelId }) =>
@@ -215,7 +209,8 @@ export const useEmailThread = (threadId: string | null) => {
     connectedAccountHandle,
     connectedAccountProvider,
     messageChannelHandle,
-    threadLoading: threadRecordLoading || messagesLoading,
+    threadLoading:
+      threadRecordLoading || messageThreadChannelLoading || messagesLoading,
     isFetchingMoreMessages: isFetchingMoreRecords,
     messageChannelLoading,
     lastMessageExternalId,

@@ -13,6 +13,7 @@ import {
   token,
 } from '@/auth/hooks/__mocks__/useAuth';
 import { affiliatePartnerNameState } from '@/auth/states/affiliatePartnerNameState';
+import { billingCheckoutSessionState } from '@/auth/states/billingCheckoutSessionState';
 import { isEmailVerificationRequiredState } from '@/client-config/states/isEmailVerificationRequiredState';
 import {
   type CurrentUser,
@@ -27,12 +28,37 @@ import {
   SignInUpStep,
   signInUpStepState,
 } from '@/auth/states/signInUpStepState';
-import { renderHook } from '@testing-library/react';
+import { BILLING_CHECKOUT_SESSION_DEFAULT_VALUE } from '@/settings/billing/constants/BillingCheckoutSessionDefaultValue';
+import { renderHook, waitFor } from '@testing-library/react';
+import { clear } from 'idb-keyval';
 import { getDefaultStore } from 'jotai';
+import { AppPath } from 'twenty-shared/types';
 import { WorkspaceActivationStatus } from 'twenty-shared/workspace';
 import { ToastProvider } from 'twenty-ui/components/feedback';
+import {
+  BillingPlanKey,
+  SubscriptionInterval,
+} from '~/generated-metadata/graphql';
 
 const redirectSpy = jest.fn();
+
+const ORGANIZATION_CHECKOUT_SESSION = {
+  plan: BillingPlanKey.ORGANIZATION_V2,
+  interval: SubscriptionInterval.Month,
+  requirePaymentMethod: true,
+};
+
+jest.mock('idb-keyval', () => ({
+  createStore: jest.fn(() => ({ store: 'mock' })),
+  set: jest.fn(() => Promise.resolve()),
+  del: jest.fn(() => Promise.resolve()),
+  clear: jest.fn(() => Promise.resolve()),
+  entries: jest.fn(() => Promise.resolve([])),
+}));
+
+jest.mock('@/ui/utilities/state/jotai/utils/isIndexedDbAvailable', () => ({
+  isIndexedDbAvailable: () => true,
+}));
 
 jest.mock('@/domain-manager/hooks/useRedirect', () => ({
   useRedirect: jest.fn().mockImplementation(() => ({
@@ -90,11 +116,29 @@ const renderHooks = () => {
   return { result };
 };
 
+// jsdom locks window.location.assign, so spy on the implementation behind it.
+const spyOnPageNavigation = () => {
+  const [implementationSymbol] = Object.getOwnPropertySymbols(window.location);
+
+  const locationImplementation: Pick<Location, 'assign'> = Reflect.get(
+    window.location,
+    implementationSymbol,
+  );
+
+  return jest
+    .spyOn(locationImplementation, 'assign')
+    .mockImplementation(() => {});
+};
+
 describe('useAuth', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     getDefaultStore().set(returnToPathState.atom, '');
     getDefaultStore().set(affiliatePartnerNameState.atom, null);
+    getDefaultStore().set(
+      billingCheckoutSessionState.atom,
+      BILLING_CHECKOUT_SESSION_DEFAULT_VALUE,
+    );
     getDefaultStore().set(isEmailVerificationRequiredState.atom, false);
     getDefaultStore().set(signInUpStepState.atom, SignInUpStep.Init);
   });
@@ -191,8 +235,30 @@ describe('useAuth', () => {
     expect(parsed.searchParams.has('returnToPath')).toBe(false);
   });
 
+  it('should forward the plan picked before signing in to /auth/google', async () => {
+    getDefaultStore().set(
+      billingCheckoutSessionState.atom,
+      ORGANIZATION_CHECKOUT_SESSION,
+    );
+
+    const { result } = renderHooks();
+
+    await act(async () => {
+      await result.current.signInWithGoogle({
+        action: 'create-new-workspace',
+      });
+    });
+
+    const [redirectUrl] = redirectSpy.mock.calls[0];
+
+    expect(
+      new URL(redirectUrl).searchParams.get('billingCheckoutSessionState'),
+    ).toBe(JSON.stringify(ORGANIZATION_CHECKOUT_SESSION));
+  });
+
   it('should handle sign-out', async () => {
     sessionStorage.setItem('lingering-key', 'should-be-cleared');
+    localStorage.setItem('metadataStoreState__views', 'should-be-cleared');
     getDefaultStore().set(currentWorkspaceState.atom, {
       id: 'workspace-id',
       activationStatus: WorkspaceActivationStatus.SUSPENDED,
@@ -208,8 +274,49 @@ describe('useAuth', () => {
     });
 
     expect(sessionStorage.length).toBe(0);
+    expect(localStorage.getItem('metadataStoreState__views')).toBeNull();
     expect(getDefaultStore().get(currentWorkspaceState.atom)).toBeNull();
     expect(getDefaultStore().get(currentUserState.atom)).toBeNull();
+  });
+
+  it('should leave the page on sign-out only once the cached metadata is cleared', async () => {
+    const pageNavigationSpy = spyOnPageNavigation();
+    let finishClearing = () => {};
+    jest.mocked(clear).mockImplementationOnce(
+      () =>
+        new Promise<void>((resolve) => {
+          finishClearing = resolve;
+        }),
+    );
+
+    const { result } = renderHooks();
+
+    act(() => {
+      void result.current.signOut();
+    });
+
+    await waitFor(() => expect(clear).toHaveBeenCalled());
+    expect(pageNavigationSpy).not.toHaveBeenCalled();
+
+    finishClearing();
+
+    await waitFor(() =>
+      expect(pageNavigationSpy).toHaveBeenCalledWith(AppPath.SignInUp),
+    );
+  });
+
+  it('should still leave the page on sign-out when clearing the cached metadata fails', async () => {
+    const pageNavigationSpy = spyOnPageNavigation();
+    jest.mocked(clear).mockRejectedValueOnce(new Error('IndexedDB failure'));
+
+    const { result } = renderHooks();
+
+    await act(async () => {
+      await result.current.signOut();
+    });
+
+    expect(clear).toHaveBeenCalled();
+    expect(pageNavigationSpy).toHaveBeenCalledWith(AppPath.SignInUp);
   });
 
   it('should handle credential sign-up', async () => {
@@ -285,10 +392,9 @@ describe('useAuth', () => {
     expect(mocks.getAuthTokensFromLoginToken.result).toHaveBeenCalled();
   });
 
-  it('should send the stored partner with a credential sign-up', async () => {
-    getDefaultStore().set(affiliatePartnerNameState.atom, {
-      partner: 'northwind',
-    });
+  const expectCredentialSignUpToSend = async (
+    expectedVariables: Record<string, unknown>,
+  ) => {
     getDefaultStore().set(isEmailVerificationRequiredState.atom, true);
 
     const signUpResult = jest.fn(() => ({
@@ -327,7 +433,32 @@ describe('useAuth', () => {
 
     expect(signUpResult).toHaveBeenCalledTimes(1);
     expect(signUpResult).toHaveBeenCalledWith(
-      expect.objectContaining({ email, affiliatePartnerName: 'northwind' }),
+      expect.objectContaining(expectedVariables),
     );
+  };
+
+  it('should send the stored partner with a credential sign-up', async () => {
+    getDefaultStore().set(affiliatePartnerNameState.atom, {
+      partner: 'northwind',
+    });
+
+    await expectCredentialSignUpToSend({
+      email,
+      affiliatePartnerName: 'northwind',
+    });
+  });
+
+  it('should send the plan picked before a credential sign-up', async () => {
+    getDefaultStore().set(
+      billingCheckoutSessionState.atom,
+      ORGANIZATION_CHECKOUT_SESSION,
+    );
+
+    await expectCredentialSignUpToSend({
+      email,
+      verifyEmailRedirectPath: expect.stringContaining(
+        `billingCheckoutSession=${encodeURIComponent(JSON.stringify(ORGANIZATION_CHECKOUT_SESSION))}`,
+      ),
+    });
   });
 });

@@ -43,13 +43,24 @@ type RequestClaimFilter = {
   ];
 };
 
+type RequestLateClaimFilter = {
+  id: { eq: string };
+  status: { eq: string };
+};
+
 const LINK_FILTER_FIELDS: (keyof LinkRecord)[] = [
   'id',
   'googleChatUserId',
   'workspaceMemberId',
 ];
 
-type FakeQuery = {
+const RECORD_QUERY_FIELDS = ['people', 'companies', 'opportunities'] as const;
+
+type RecordQuery = { __args: { filter: { id: { eq: string } } } };
+
+type FakeQuery = Partial<
+  Record<(typeof RECORD_QUERY_FIELDS)[number], RecordQuery>
+> & {
   googleChatAssistantRequests?: {
     __args: { filter: RequestFilter; first: number };
   };
@@ -59,13 +70,14 @@ type FakeQuery = {
 
 type FakeMutation = {
   createGoogleChatUserLink?: { __args: { data: Omit<LinkRecord, 'id'> } };
+  destroyGoogleChatUserLink?: { __args: { id: string } };
   createGoogleChatAssistantRequest?: {
     __args: { data: Omit<RequestRecord, 'id' | 'status' | 'updatedAt'> };
   };
   updateGoogleChatAssistantRequests?: {
     __args: {
       data: Partial<RequestRecord>;
-      filter: RequestClaimFilter;
+      filter: RequestClaimFilter | RequestLateClaimFilter;
     };
   };
   updateGoogleChatAssistantRequest?: {
@@ -73,19 +85,29 @@ type FakeMutation = {
   };
 };
 
+type FakeRecords = Partial<
+  Record<
+    (typeof RECORD_QUERY_FIELDS)[number],
+    ({ id: string } & Record<string, unknown>)[]
+  >
+>;
+
 const toConnection = <TNode>(nodes: TNode[]) => ({
   edges: nodes.map((node) => ({ node })),
   pageInfo: { hasNextPage: false, endCursor: null },
 });
 
 export const createCoreClientFake = ({
-  members,
+  members = [],
+  links = [],
+  records = {},
 }: {
-  members: { id: string; userEmail: string }[];
-}) => {
-  const links: LinkRecord[] = [];
+  members?: { id: string; userEmail: string }[];
+  links?: LinkRecord[];
+  records?: FakeRecords;
+} = {}) => {
   const requests: RequestRecord[] = [];
-  const state = { links, requests };
+  const state = { links: [...links], requests };
 
   return {
     state,
@@ -115,6 +137,20 @@ export const createCoreClientFake = ({
                 .slice(0, first),
             ),
           };
+        }
+
+        for (const queryField of RECORD_QUERY_FIELDS) {
+          const recordId = query[queryField]?.__args.filter.id.eq;
+
+          if (isDefined(recordId)) {
+            return {
+              [queryField]: toConnection(
+                (records[queryField] ?? []).filter(
+                  (record) => record.id === recordId,
+                ),
+              ),
+            };
+          }
         }
 
         if (isDefined(query.workspaceMembers)) {
@@ -160,6 +196,12 @@ export const createCoreClientFake = ({
           state.links.push({ id: `link-${state.links.length + 1}`, ...data });
         }
 
+        if (isDefined(mutation.destroyGoogleChatUserLink)) {
+          const { id } = mutation.destroyGoogleChatUserLink.__args;
+
+          state.links = state.links.filter((link) => link.id !== id);
+        }
+
         if (isDefined(mutation.createGoogleChatAssistantRequest)) {
           const { data } = mutation.createGoogleChatAssistantRequest.__args;
 
@@ -188,14 +230,23 @@ export const createCoreClientFake = ({
         if (isDefined(mutation.updateGoogleChatAssistantRequests)) {
           const { data, filter } =
             mutation.updateGoogleChatAssistantRequests.__args;
-          const [{ id }, { or }] = filter.and;
-          const claimed = state.requests.filter(
-            (request) =>
+          const claimed = state.requests.filter((request) => {
+            if (!('and' in filter)) {
+              return (
+                request.id === filter.id.eq &&
+                request.status === filter.status.eq
+              );
+            }
+
+            const [{ id }, { or }] = filter.and;
+
+            return (
               request.id === id.eq &&
               (request.status === 'PENDING' ||
                 (request.status === 'PROCESSING' &&
-                  request.updatedAt < or[1].updatedAt.lt)),
-          );
+                  request.updatedAt < or[1].updatedAt.lt))
+            );
+          });
 
           for (const request of claimed) {
             Object.assign(request, data, {

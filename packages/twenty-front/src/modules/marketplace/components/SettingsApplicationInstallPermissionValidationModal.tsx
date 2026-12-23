@@ -2,16 +2,13 @@ import { Dialog, Tooltip } from 'twenty-ui/primitives/surfaces';
 import { DialogInstance } from '@/ui/layout/dialog/components/DialogInstance';
 import { AppConnectionHeader } from '@/applications/components/AppConnectionHeader';
 import { AuthorizeActionButtons } from '@/applications/components/AuthorizeActionButtons';
-import { useNumberFormat } from '@/localization/hooks/useNumberFormat';
-import { getCurrencyPrefix } from '@/localization/utils/getCurrencyPrefix';
 import { type ApplicationBillingPrice } from '~/generated-metadata/graphql';
+import { useFormatApplicationBillingPriceAmount } from '@/marketplace/hooks/useFormatApplicationBillingPriceAmount';
 import { buildApplicationBillingSummary } from '@/marketplace/utils/buildApplicationBillingSummary';
 import { buildApplicationCapabilitySummary } from '@/marketplace/utils/buildApplicationCapabilitySummary';
 import { buildApplicationIframeMediaPermissionSummary } from '@/marketplace/utils/buildApplicationIframeMediaPermissionSummary';
-import {
-  buildPermissionSummaryFromRoleManifest,
-  type PermissionSummaryItem,
-} from '@/marketplace/utils/buildPermissionSummaryFromRoleManifest';
+import { type PermissionSummaryItem } from '@/marketplace/types/PermissionSummaryItem';
+import { buildPermissionSummaryFromRoleManifest } from '@/marketplace/utils/buildPermissionSummaryFromRoleManifest';
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
 import { useDialog } from '@/ui/layout/dialog/hooks/useDialog';
 import { TooltipDelay } from '@/ui/layout/tooltip/constants/TooltipDelay';
@@ -174,7 +171,8 @@ export const SettingsApplicationInstallPermissionValidationModal = ({
   isInstalling,
 }: SettingsApplicationInstallPermissionValidationModalProps) => {
   const { t } = useLingui();
-  const { formatNumber } = useNumberFormat();
+  const { formatApplicationBillingPriceAmount } =
+    useFormatApplicationBillingPriceAmount();
   const { closeDialog } = useDialog();
 
   const { objectMetadataItems } = useObjectMetadataItems();
@@ -202,7 +200,8 @@ export const SettingsApplicationInstallPermissionValidationModal = ({
 
   const permissionItems: PermissionSummaryItem[] = useMemo(() => {
     const rolePermissionItems = defaultRole
-      ? buildPermissionSummaryFromRoleManifest(defaultRole, {
+      ? buildPermissionSummaryFromRoleManifest({
+          defaultRole,
           objectLabelsByUniversalIdentifier,
           appObjectUniversalIdentifiers,
         })
@@ -212,11 +211,7 @@ export const SettingsApplicationInstallPermissionValidationModal = ({
       ...buildApplicationBillingSummary({
         billsCredits,
         billingPrices: billingPrices ?? [],
-        formatAmount: ({ amountCents, currency }) =>
-          `${getCurrencyPrefix(currency)}${formatNumber(amountCents / 100, {
-            decimals: 2,
-            minimumDecimals: 2,
-          })}`,
+        formatAmount: formatApplicationBillingPriceAmount,
       }),
       ...rolePermissionItems,
       ...buildApplicationCapabilitySummary(requestedCapabilities),
@@ -234,7 +229,7 @@ export const SettingsApplicationInstallPermissionValidationModal = ({
     appObjectUniversalIdentifiers,
     billsCredits,
     billingPrices,
-    formatNumber,
+    formatApplicationBillingPriceAmount,
   ]);
 
   const handleAuthorize = () => {

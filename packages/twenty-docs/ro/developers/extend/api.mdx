@@ -152,6 +152,25 @@ Deschideți schema **Metadata** în platforma de testare pentru a vedea fiecare 
 
 Crearea în lot și upsert-ul acceptă până la **200 de înregistrări per solicitare**. Actualizarea și ștergerea mai multor înregistrări se aplică tuturor înregistrărilor care corespund filtrului.
 
+## Corelează înregistrările asociate atunci când scrii {#link-related-records-when-you-write}
+
+La creare, upsert și actualizare, o relație mulți-la-unu (o `company` a unei persoane, o `task` a țintei unei sarcini) acceptă una dintre aceste valori:
+
+| Valoare                                                                                     | Efect                                                                                                                         |
+| ------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `"companyId": "\<id>"`                                                     | Leagă o înregistrare existentă prin id-ul său.                                                                                |
+| `"company": { "connect": { "where": { "domainName": { "primaryLinkUrl": "acme.com" } } } }` | Leagă înregistrarea existentă care corespunde unuia dintre câmpurile sale unice. Scrierea eșuează dacă niciuna nu corespunde. |
+| `"company": { "create": { "name": "Acme" } }`                                               | Creează înregistrarea asociată și o leagă. Numai creare și upsert.                                                            |
+| `"company": { "disconnect": true }`                                                         | Elimină legătura.                                                                                                             |
+
+Transmite câte unul dintre ele pentru fiecare relație. Un `create` imbricat poate conține la rândul său relații, până la 5 niveluri de adâncime, și rulează în aceeași tranzacție ca elementul părinte: dacă orice parte eșuează, nu se scrie nimic. Aceleași forme funcționează în corpurile REST și în `data` GraphQL.
+
+Relațiile unu-la-mai-mulți (`people` ale unei companii, `taskTargets` ale unei sarcini) nu pot fi scrise din părinte. Scrie înregistrarea copil și indică în schimb către părinte. De exemplu, pentru a crea dintr-un singur apel o sarcină deja legată de o persoană, creează un `taskTarget`:
+
+```json
+{ "targetPersonId": "<person id>", "task": { "create": { "title": "Send the proposal" } } }
+```
+
 ## Selectarea câmpurilor (REST) {#selecting-fields-rest}
 
 Endpointurile de înregistrări REST acceptă un parametru de interogare `fields` pentru a returna numai câmpurile de care aveți nevoie:
