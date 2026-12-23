@@ -6,7 +6,6 @@ import { ApplicationBillingPriceUnit } from '~/generated-metadata/graphql';
 
 export const getApplicationRegistrationPriceFormSchema = () =>
   z.object({
-    universalIdentifier: z.string().nullable(),
     label: z
       .string()
       .trim()

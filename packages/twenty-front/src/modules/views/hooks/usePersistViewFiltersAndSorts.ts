@@ -109,6 +109,7 @@ export const usePersistViewFiltersAndSorts = () => {
               input: {
                 id: viewFilter.id,
                 update: {
+                  fieldMetadataId: viewFilter.fieldMetadataId,
                   value: viewFilter.value,
                   operand: viewFilter.operand,
                   positionInViewFilterGroup:

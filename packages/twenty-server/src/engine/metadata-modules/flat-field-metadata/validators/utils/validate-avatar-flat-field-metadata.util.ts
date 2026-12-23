@@ -1,6 +1,7 @@
 import { msg } from '@lingui/core/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { QUOTED_STRING_REGEX, TAG_COLORS } from 'twenty-shared/constants';
+import { isEmoji, isIconName } from 'twenty-shared/glyph';
 import { type FieldMetadataType } from 'twenty-shared/types';
 import { isDefined, isTagColor } from 'twenty-shared/utils';
 
@@ -37,6 +38,30 @@ export const validateAvatarFlatFieldMetadata = ({
       code: FieldMetadataExceptionCode.INVALID_FIELD_INPUT,
       message: 'Avatar default value cannot set both an icon and an emoji',
       userFriendlyMessage: msg`Avatar default value holds only one of an icon or an emoji`,
+    });
+  }
+
+  if (
+    isDefaultSubFieldSet(defaultValue.iconName) &&
+    !isIconName(defaultValue.iconName.replace(QUOTED_STRING_REGEX, '$1'))
+  ) {
+    errors.push({
+      code: FieldMetadataExceptionCode.INVALID_FIELD_INPUT,
+      message: `Avatar default icon ${defaultValue.iconName} is unknown`,
+      userFriendlyMessage: msg`Avatar default value has an unknown icon`,
+      value: defaultValue.iconName,
+    });
+  }
+
+  if (
+    isDefaultSubFieldSet(defaultValue.emoji) &&
+    !isEmoji(defaultValue.emoji.replace(QUOTED_STRING_REGEX, '$1'))
+  ) {
+    errors.push({
+      code: FieldMetadataExceptionCode.INVALID_FIELD_INPUT,
+      message: `Avatar default emoji ${defaultValue.emoji} is unknown`,
+      userFriendlyMessage: msg`Avatar default value has an unknown emoji`,
+      value: defaultValue.emoji,
     });
   }
 

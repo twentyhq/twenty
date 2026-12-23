@@ -46,6 +46,19 @@ describe('validateAvatarFieldOrThrow', () => {
     },
   );
 
+  it.each([
+    { iconName: 'IconDoesNotExist' },
+    { emoji: 'rocket' },
+    { emoji: '🚀🚀' },
+  ])('should throw on an unknown icon or emoji: %j', (avatarValue) => {
+    expect(() => validate(avatarValue)).toThrow(/Unknown (icon|emoji)/);
+  });
+
+  it('should accept a skin tone variant and a joined sequence', () => {
+    expect(validate({ emoji: '👍🏽' })).toEqual({ emoji: '👍🏽' });
+    expect(validate({ emoji: '👨‍👩‍👧‍👦' })).toEqual({ emoji: '👨‍👩‍👧‍👦' });
+  });
+
   it('should throw when more than one image is set', () => {
     expect(() => validate({ files: [FILE, OTHER_FILE] })).toThrow(
       'Max number of files is 1',

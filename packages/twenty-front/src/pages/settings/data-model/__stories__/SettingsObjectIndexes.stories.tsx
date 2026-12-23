@@ -1,12 +1,19 @@
 import { type Meta, type StoryObj } from '@storybook/react-vite';
+import { http, HttpResponse } from 'msw';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
+import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
+import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
+import { REACT_APP_SERVER_BASE_URL } from '~/config';
+import { BillingEntitlementKey } from '~/generated-metadata/graphql';
 import { SettingsObjectIndexes } from '~/pages/settings/data-model/SettingsObjectIndexes';
 import {
   PageDecorator,
   type PageDecoratorArgs,
 } from '~/testing/decorators/PageDecorator';
 import { graphqlMocks } from '~/testing/graphqlMocks';
+import { mockedClientConfigWithThreePlansOnSale } from '~/testing/mock-data/config';
+import { mockCurrentWorkspace } from '~/testing/mock-data/users';
 
 const meta: Meta<PageDecoratorArgs> = {
   title: 'Pages/Settings/DataModel/SettingsObjectIndexes',
@@ -49,5 +56,56 @@ export const HideSystemIndexes: Story = {
     await userEvent.keyboard('{Escape}');
     await waitFor(() => expect(filterPanel).not.toBeInTheDocument());
     await waitFor(() => expect(filterButton).toHaveFocus());
+  },
+};
+
+export const AddIndexWithCustomIndexesEntitlement: Story = {
+  beforeEach: () => {
+    jotaiStore.set(currentWorkspaceState.atom, {
+      ...mockCurrentWorkspace,
+      billingEntitlements: [
+        { key: BillingEntitlementKey.CUSTOM_INDEXES, value: true },
+      ],
+    });
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    expect(
+      await canvas.findByRole('link', { name: 'Add Index' }),
+    ).toBeVisible();
+    expect(
+      canvas.queryByRole('link', { name: 'Organization' }),
+    ).not.toBeInTheDocument();
+  },
+};
+
+export const AddIndexLockedWithEnterpriseOnSale: Story = {
+  beforeEach: () => {
+    jotaiStore.set(currentWorkspaceState.atom, {
+      ...mockCurrentWorkspace,
+      billingEntitlements: [],
+    });
+  },
+  parameters: {
+    msw: {
+      handlers: [
+        http.get(`${REACT_APP_SERVER_BASE_URL}/client-config`, () =>
+          HttpResponse.json(mockedClientConfigWithThreePlansOnSale),
+        ),
+        ...graphqlMocks.handlers,
+      ],
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    expect(
+      await canvas.findByRole('button', { name: 'Add Index' }),
+    ).toBeDisabled();
+    expect(
+      await canvas.findByRole('link', { name: 'Enterprise' }),
+    ).toBeVisible();
+    expect(await canvas.findByText('Account Owner')).toBeVisible();
   },
 };

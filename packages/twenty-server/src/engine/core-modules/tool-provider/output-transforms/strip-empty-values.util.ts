@@ -10,11 +10,9 @@ export const stripEmptyValues = (value: unknown): unknown => {
   }
 
   if (Array.isArray(value)) {
-    const cleaned = value
-      .map(stripEmptyValues)
-      .filter((item) => item !== undefined);
-
-    return cleaned.length > 0 ? cleaned : undefined;
+    return value.length > 0
+      ? value.map((item) => stripEmptyValues(item) ?? item)
+      : undefined;
   }
 
   if (typeof value === 'object') {

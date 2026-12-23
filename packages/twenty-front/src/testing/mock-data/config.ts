@@ -77,3 +77,15 @@ export const mockedClientConfig: ClientConfig = {
   isOnboardingAiChatEnabled: false,
   isCompanyEnrichmentEnabled: false,
 };
+
+export const mockedClientConfigWithThreePlansOnSale: ClientConfig = {
+  ...mockedClientConfig,
+  billing: {
+    ...mockedClientConfig.billing,
+    sellablePlanKeys: [
+      BillingPlanKey.PRO_V2,
+      BillingPlanKey.ORGANIZATION_V3,
+      BillingPlanKey.ENTERPRISE_V2,
+    ],
+  },
+};

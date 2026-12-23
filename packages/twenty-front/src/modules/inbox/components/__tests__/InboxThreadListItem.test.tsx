@@ -1,25 +1,17 @@
 import { i18n } from '@lingui/core';
 import { I18nProvider } from '@lingui/react';
 import { render, screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
-import { type ComponentProps } from 'react';
 import { Provider as JotaiProvider } from 'jotai';
 import { MemoryRouter } from 'react-router-dom';
 import { SOURCE_LOCALE } from 'twenty-shared/translations';
 
 import { InboxThreadListItem } from '@/inbox/components/InboxThreadListItem';
-import { setInboxSelectedChannelView } from '@/inbox/testing/setInboxSelectedChannelView';
 import { aiChatChannelsState } from '@/ai-chat/threads/states/aiChatChannelsState';
 import { type AiChatThreadRecord } from '@/ai-chat/threads/types/AiChatThreadRecord';
 import {
   jotaiStore,
   resetJotaiStore,
 } from '@/ui/utilities/state/jotai/jotaiStore';
-import {
-  AgentChatChannelAssignmentFilter,
-  AgentChatChannelThreadFilter,
-  AgentChatChannelThreadStatus,
-} from '~/generated-metadata/graphql';
 import { messages } from '~/locales/generated/en';
 
 i18n.load({ [SOURCE_LOCALE]: messages });
@@ -64,26 +56,15 @@ const SALES_CHANNEL = {
   roleIds: [],
 };
 
-const renderListItem = ({
-  thread,
-  isChecked = false,
-  onClick = jest.fn(),
-  onCheckboxClick,
-}: Pick<
-  ComponentProps<typeof InboxThreadListItem>,
-  'thread' | 'isChecked' | 'onCheckboxClick'
-> &
-  Partial<Pick<ComponentProps<typeof InboxThreadListItem>, 'onClick'>>) =>
+const renderListItem = (thread: AiChatThreadRecord) =>
   render(
     <JotaiProvider store={jotaiStore}>
-      <MemoryRouter initialEntries={['/inbox']}>
+      <MemoryRouter>
         <I18nProvider i18n={i18n}>
           <InboxThreadListItem
             thread={thread}
             isSelected={false}
-            isChecked={isChecked}
-            onClick={onClick}
-            onCheckboxClick={onCheckboxClick}
+            onClick={jest.fn()}
           />
         </I18nProvider>
       </MemoryRouter>
@@ -91,52 +72,14 @@ const renderListItem = ({
   );
 
 describe('InboxThreadListItem', () => {
-  beforeAll(() => {
-    window.PointerEvent ??= MouseEvent as typeof PointerEvent;
-  });
-
   beforeEach(() => {
     resetJotaiStore();
-  });
-
-  it('has no checkbox where chats cannot be selected', () => {
-    renderListItem({ thread: buildThread({}) });
-
-    expect(
-      screen.queryByRole('checkbox', { name: 'Select chat' }),
-    ).not.toBeInTheDocument();
-  });
-
-  it('checks the chat from its checkbox without opening it', async () => {
-    const onClick = jest.fn();
-    const onCheckboxClick = jest.fn();
-    const thread = buildThread({});
-
-    renderListItem({ thread, onClick, onCheckboxClick });
-
-    await userEvent.click(
-      screen.getByRole('checkbox', { name: 'Select chat' }),
-    );
-
-    expect(onCheckboxClick).toHaveBeenCalledTimes(1);
-    expect(onCheckboxClick).toHaveBeenCalledWith(thread, expect.anything());
-    expect(onClick).not.toHaveBeenCalled();
-  });
-
-  it('shows a checked chat as checked', () => {
-    renderListItem({
-      thread: buildThread({}),
-      isChecked: true,
-      onCheckboxClick: jest.fn(),
-    });
-
-    expect(screen.getByRole('checkbox', { name: 'Select chat' })).toBeChecked();
   });
 
   it('shows the channel a chat belongs to next to its time', () => {
     jotaiStore.set(aiChatChannelsState.atom, [SALES_CHANNEL]);
 
-    renderListItem({ thread: buildThread({ channelId: SALES_CHANNEL.id }) });
+    renderListItem(buildThread({ channelId: SALES_CHANNEL.id }));
 
     expect(screen.getByTitle('Sales')).toBeInTheDocument();
     expect(screen.getByText('In Sales')).toBeInTheDocument();
@@ -145,21 +88,7 @@ describe('InboxThreadListItem', () => {
   it('shows no channel for a chat outside channels', () => {
     jotaiStore.set(aiChatChannelsState.atom, [SALES_CHANNEL]);
 
-    renderListItem({ thread: buildThread({ channelId: null }) });
-
-    expect(screen.queryByTitle('Sales')).not.toBeInTheDocument();
-  });
-
-  it('shows no channel while viewing that channel', () => {
-    jotaiStore.set(aiChatChannelsState.atom, [SALES_CHANNEL]);
-    setInboxSelectedChannelView(jotaiStore, {
-      channelId: SALES_CHANNEL.id,
-      channelStatus: AgentChatChannelThreadStatus.OPEN,
-      assignment: AgentChatChannelAssignmentFilter.ANY,
-      filter: AgentChatChannelThreadFilter.ANY,
-    });
-
-    renderListItem({ thread: buildThread({ channelId: SALES_CHANNEL.id }) });
+    renderListItem(buildThread({ channelId: null }));
 
     expect(screen.queryByTitle('Sales')).not.toBeInTheDocument();
   });
