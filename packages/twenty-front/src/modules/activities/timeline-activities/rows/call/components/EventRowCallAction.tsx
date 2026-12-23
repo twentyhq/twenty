@@ -14,15 +14,20 @@ const StyledCallTitle = styled.div`
   min-width: 0;
 `;
 
+type EventRowCallActionProps = TimelineActivityRowActionProps;
+
 export const EventRowCallAction = ({
   linkedRecordId,
   linkedRecordName,
-}: TimelineActivityRowActionProps) => {
-  const call = useAtomFamilyStateValue(recordStoreFamilyState, linkedRecordId);
+}: EventRowCallActionProps) => {
+  const recordStore = useAtomFamilyStateValue(
+    recordStoreFamilyState,
+    linkedRecordId,
+  );
 
   const { rowAction } = getCallKind({
-    direction: call?.direction ?? null,
-    status: call?.status ?? null,
+    direction: recordStore?.direction ?? null,
+    status: recordStore?.status ?? null,
   });
 
   return (
