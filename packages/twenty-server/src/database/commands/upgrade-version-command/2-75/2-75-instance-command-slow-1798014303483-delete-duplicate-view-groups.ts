@@ -15,8 +15,7 @@ export class DeleteDuplicateViewGroupsSlowInstanceCommand
   async runDataMigration(
     dataSource: Pick<DataSource | QueryRunner, 'query'>,
   ): Promise<void> {
-    // Inactive groups are left alone: a regrouped view keeps the application's groups for its former field.
-    // The kept group inherits the workspace's position and visibility, as the application sync does.
+    // Skips inactive groups, which a regrouped view keeps; the kept group inherits the workspace's position and visibility
     const workspaceWithDuplicatesRows: WorkspaceIdRow[] =
       await dataSource.query(
         `WITH "rankedViewGroup" AS (
