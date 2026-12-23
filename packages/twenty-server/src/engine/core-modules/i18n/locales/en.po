@@ -1541,6 +1541,11 @@ msgctxt "objectMetadata.description"
 msgid "An attachment"
 msgstr "An attachment"
 
+#. js-lingui-id: 5uFdX1
+#: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-avatar-field-or-throw.util.ts
+msgid "An avatar holds only one of an icon, an emoji or an image."
+msgstr "An avatar holds only one of an icon, an emoji or an image."
+
 #. js-lingui-id: eW83iC
 #: src/modules/messaging/message-import-manager/drivers/microsoft/exceptions/microsoft-import-driver.exception.ts
 msgid "An error occurred during messages import"
@@ -2321,6 +2326,16 @@ msgstr "Avatar"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-avatar.util.ts
 msgid "Avatar color must be one of: {allowedColors}"
 msgstr "Avatar color must be one of: {allowedColors}"
+
+#. js-lingui-id: u/us2L
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-avatar-flat-field-metadata.util.ts
+msgid "Avatar default value has an unsupported color"
+msgstr "Avatar default value has an unsupported color"
+
+#. js-lingui-id: JWET1e
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-avatar-flat-field-metadata.util.ts
+msgid "Avatar default value holds only one of an icon or an emoji"
+msgstr "Avatar default value holds only one of an icon or an emoji"
 
 #. js-lingui-id: 76APLT
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-avatar.util.ts
@@ -7926,6 +7941,11 @@ msgstr "Invalid categories in field settings"
 msgid "Invalid classification request."
 msgstr "Invalid classification request."
 
+#. js-lingui-id: yxYj8A
+#: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-avatar-color-sub-field-or-throw.util.ts
+msgid "Invalid color for avatar."
+msgstr "Invalid color for avatar."
+
 #. js-lingui-id: lyfeGa
 #: src/engine/metadata-modules/command-menu-item/command-menu-item.exception.ts
 msgid "Invalid command menu item input."
@@ -8616,6 +8636,11 @@ msgstr "Invalid value for actor."
 #: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-address-field-or-throw.util.ts
 msgid "Invalid value for address."
 msgstr "Invalid value for address."
+
+#. js-lingui-id: rYRFrP
+#: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-avatar-field-or-throw.util.ts
+msgid "Invalid value for avatar."
+msgstr "Invalid value for avatar."
 
 #. js-lingui-id: D9hzmE
 #: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-currency-field-or-throw.util.ts
@@ -16707,6 +16732,11 @@ msgstr "This field cannot be compared to this workspace member field"
 #: src/engine/metadata-modules/field-metadata/field-metadata.exception.ts
 msgid "This field cannot be modified."
 msgstr "This field cannot be modified."
+
+#. js-lingui-id: +tqWzT
+#: src/engine/twenty-orm/field-operations/files-field-sync/utils/validate-file-mime-type-or-throw.util.ts
+msgid "This field does not accept this type of file."
+msgstr "This field does not accept this type of file."
 
 #. js-lingui-id: Bp6UAi
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts

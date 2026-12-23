@@ -2897,6 +2897,11 @@ msgstr "Add object"
 msgid "Add objects, views or links to this tab."
 msgstr "Add objects, views or links to this tab."
 
+#. js-lingui-id: 2zjlN9
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationOperationAmountsSection.tsx
+msgid "Add operation"
+msgstr "Add operation"
+
 #. js-lingui-id: Dl5lVI
 #: src/modules/settings/data-model/fields/forms/categories/components/SettingsDataModelFieldCategoriesForm.tsx
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectForm.tsx
@@ -5643,6 +5648,11 @@ msgstr "background"
 #: src/modules/side-panel/pages/email-block-settings/constants/EmailPageThemeFields.ts
 msgid "Background"
 msgstr "Background"
+
+#. js-lingui-id: k1bLf+
+#: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
+msgid "Background Color"
+msgstr "Background Color"
 
 #. js-lingui-id: Hv/jpu
 #: src/modules/advanced-text-editor/components/RichTextColorDropdown.tsx
@@ -9738,6 +9748,7 @@ msgstr "credits"
 #: src/modules/ai-chat/usage/components/AiChatContextUsageDetails.tsx
 #: src/modules/object-core/agents/components/CoreAgentCreditsPerDayChart.tsx
 #: src/modules/object-core/agents/components/CoreAgentRunsContent.tsx
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationOperationAmountsSection.tsx
 #: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
 #: src/modules/settings/billing/components/SettingsBillingCreditsSection.tsx
 #: src/modules/settings/billing/components/SettingsBillingSubscriptionInfo.tsx
@@ -9781,6 +9792,11 @@ msgstr "credits available (including {extraCreditsDisplay} on top of your plan)"
 #: src/modules/settings/billing/components/SettingsBillingCreditsSection.tsx
 msgid "credits available during the trial period"
 msgstr "credits available during the trial period"
+
+#. js-lingui-id: angJdQ
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationOperationAmountsSection.tsx
+msgid "Credits charged per unit of each operation when the application sends no amount, for new installations. Existing installations keep the amount they accepted. A pending operation applies once a published version declares it; a retired one is no longer declared by the latest version."
+msgstr "Credits charged per unit of each operation when the application sends no amount, for new installations. Existing installations keep the amount they accepted. A pending operation applies once a published version declares it; a retired one is no longer declared by the latest version."
 
 #. js-lingui-id: nbyiz/
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceCreditGrantsTable.tsx
@@ -12805,6 +12821,11 @@ msgstr "Embedded website media access"
 msgid "Embedding this workspace"
 msgstr "Embedding this workspace"
 
+#. js-lingui-id: tKlWWY
+#: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
+msgid "Emoji"
+msgstr "Emoji"
+
 #. js-lingui-id: eXoH4Q
 #: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldApiNameForm.tsx
 msgid "employees"
@@ -13574,6 +13595,11 @@ msgstr "Error transferring the Organization key"
 #: src/modules/settings/applications/hooks/useUninstallApplication.ts
 msgid "Error uninstalling application."
 msgstr "Error uninstalling application."
+
+#. js-lingui-id: 6NQac3
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationOperationAmountsSection.tsx
+msgid "Error updating operation credits"
+msgstr "Error updating operation credits"
 
 #. js-lingui-id: fQYyhK
 #: src/pages/settings/applications/tabs/SettingsApplicationRegistrationOAuthTab.tsx
@@ -17017,6 +17043,16 @@ msgstr "Icon and color"
 msgid "Icon and Name"
 msgstr "Icon and Name"
 
+#. js-lingui-id: omcRJl
+#: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
+msgid "Icon Color"
+msgstr "Icon Color"
+
+#. js-lingui-id: 2RilNB
+#: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
+msgid "Icon Name"
+msgstr "Icon Name"
+
 #. js-lingui-id: PHl3wn
 #: src/modules/settings/data-model/fields/forms/constants/SettingsFieldFormDefinition.ts
 msgid "Icon on destination"
@@ -17120,6 +17156,7 @@ msgstr "image"
 #. js-lingui-id: hG89Ed
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
+#: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
 #: src/modules/side-panel/pages/email-block-settings/components/EmailImageInsertItem.tsx
 #: src/pages/settings/admin-panel/SettingsAdminNewAiModel.tsx
 msgid "Image"
@@ -17817,6 +17854,8 @@ msgid "Invalid 2FA information."
 msgstr "Invalid 2FA information."
 
 #. js-lingui-id: 5zbbOn
+#: src/modules/settings/applications/validation-schemas/applicationRegistrationOperationAmountsFormSchema.ts
+#: src/modules/settings/applications/validation-schemas/applicationRegistrationOperationAmountsFormSchema.ts
 #: src/modules/settings/applications/validation-schemas/applicationRegistrationPriceFormSchema.ts
 msgid "Invalid amount"
 msgstr "Invalid amount"
@@ -17960,6 +17999,11 @@ msgstr "Invalid minute value \"{newMinute}\". Should be integer greater than 1"
 #: src/modules/object-record/record-form/components/RecordFormPercentageFieldInput.tsx
 msgid "Invalid number"
 msgstr "Invalid number"
+
+#. js-lingui-id: qIcLQt
+#: src/modules/settings/applications/validation-schemas/applicationRegistrationOperationAmountsFormSchema.ts
+msgid "Invalid operation name"
+msgstr "Invalid operation name"
 
 #. js-lingui-id: IPFW7P
 #: src/modules/auth/sign-in-up/components/internal/SignInUpTwoFactorAuthenticationRecovery.tsx
@@ -24134,6 +24178,21 @@ msgstr "Operand"
 msgid "Operation"
 msgstr "Operation"
 
+#. js-lingui-id: D+erQt
+#: src/modules/settings/applications/validation-schemas/applicationRegistrationOperationAmountsFormSchema.ts
+msgid "Operation already listed"
+msgstr "Operation already listed"
+
+#. js-lingui-id: Mvcz8r
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationOperationAmountsSection.tsx
+msgid "Operation credits"
+msgstr "Operation credits"
+
+#. js-lingui-id: Lg4fNn
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationOperationAmountsSection.tsx
+msgid "Operation credits updated"
+msgstr "Operation credits updated"
+
 #. js-lingui-id: 8m1COB
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminHealthStatusRightContainer.tsx
 msgid "Operational"
@@ -24901,6 +24960,11 @@ msgstr "PDF"
 #: src/modules/settings/security/components/approvedAccessDomains/SettingsApprovedAccessDomainsListCard.tsx
 msgid "Pending"
 msgstr "Pending"
+
+#. js-lingui-id: lok/pL
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationOperationAmountsSection.tsx
+msgid "Pending operation"
+msgstr "Pending operation"
 
 #. js-lingui-id: 1wdjme
 #: src/modules/getting-started/components/step-preview/GettingStartedImportPreview.tsx
@@ -27131,6 +27195,11 @@ msgstr "Remove model"
 msgid "Remove model \"{0}\""
 msgstr "Remove model \"{0}\""
 
+#. js-lingui-id: udj3CW
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationOperationAmountsSection.tsx
+msgid "Remove operation"
+msgstr "Remove operation"
+
 #. js-lingui-id: 00Lxnh
 #: src/modules/settings/data-model/fields/forms/categories/components/SettingsDataModelFieldCategoryFormOptionRow.tsx
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectFormOptionRow.tsx
@@ -27699,6 +27768,11 @@ msgstr "Resume"
 msgid "Retention"
 msgstr "Retention"
 
+#. js-lingui-id: /dZHiz
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationOperationAmountsSection.tsx
+msgid "Retired operation"
+msgstr "Retired operation"
+
 #. js-lingui-id: 6gRgw8
 #: src/modules/activities/emails/components/ChatThreadPendingMessage.tsx
 #: src/modules/ai-chat/components/AiChatErrorMessage.tsx
@@ -28221,6 +28295,7 @@ msgstr "Saturday"
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationCard.tsx
 #: src/modules/object-core/agents/components/CoreAgentFormContent.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceUsageLimitModal.tsx
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationOperationAmountsSection.tsx
 #: src/modules/settings/components/SaveAndCancelButtons/SaveButton.tsx
 #: src/modules/settings/config-variables/components/ConfigVariableEdit.tsx
 #: src/modules/settings/profile/components/EmailField.tsx
