@@ -8,6 +8,7 @@ import { ApplicationService } from 'src/engine/core-modules/application/applicat
 import { WorkflowStatus } from 'src/engine/core-modules/workflow/enums/workflow-status.enum';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
 import { type AllFlatEntityOperationByMetadataName } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-to-create-delete-update.type';
+import { findManyFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-many-flat-entity-by-id-in-flat-entity-maps.util';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { type FlatWorkflow } from 'src/engine/metadata-modules/flat-workflow/types/flat-workflow.type';
 import { findFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
@@ -451,6 +452,46 @@ export class CoreWorkflowMutationWorkspaceService {
         name,
       });
     }
+  }
+
+  async runWorkflowsAsCaller({
+    workspaceId,
+    authContext,
+    coreWorkflowIds,
+  }: {
+    workspaceId: string;
+    authContext: WorkspaceAuthContext;
+    coreWorkflowIds: string[];
+  }): Promise<void> {
+    await this.coreWorkflowAccessService.assertCoreWorkflowsAreEditableOrThrow({
+      workspaceId,
+      coreWorkflowIds,
+    });
+
+    const { flatWorkflowMaps } =
+      await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
+        { workspaceId, flatMapsKeys: ['flatWorkflowMaps'] },
+      );
+
+    await this.runCoreWorkflowMigration({
+      workspaceId,
+      authContext,
+      failureMessage:
+        'Multiple validation errors occurred while changing who workflows run as',
+      operations: {
+        workflow: {
+          flatEntityToCreate: [],
+          flatEntityToDelete: [],
+          flatEntityToUpdate: findManyFlatEntityByIdInFlatEntityMaps({
+            flatEntityIds: coreWorkflowIds,
+            flatEntityMaps: flatWorkflowMaps,
+          }).map((flatWorkflow) => ({
+            ...flatWorkflow,
+            runAs: buildWorkflowAuthorIdentity(authContext),
+          })),
+        },
+      },
+    });
   }
 
   private findWorkflowOwnershipConditionNotMetException(

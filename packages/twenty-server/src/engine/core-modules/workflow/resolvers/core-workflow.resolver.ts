@@ -20,6 +20,9 @@ import { CoreWorkflowRunInsightsDTO } from 'src/engine/core-modules/workflow/dto
 import { CoreWorkflowRunInsightsArgs } from 'src/engine/core-modules/workflow/dtos/core-workflow-run-insights.input';
 import { CoreWorkflowWithCurrentVersionDTO } from 'src/engine/core-modules/workflow/dtos/core-workflow-with-current-version.dto';
 import { CoreWorkflowsWithCurrentVersionsInput } from 'src/engine/core-modules/workflow/dtos/core-workflows-with-current-versions.input';
+import { CoreWorkflowsByRunIdentityDTO } from 'src/engine/core-modules/workflow/dtos/core-workflows-by-run-identity.dto';
+import { CoreWorkflowsRunningAsArgs } from 'src/engine/core-modules/workflow/dtos/core-workflows-running-as.input';
+import { RunCoreWorkflowsAsMeInput } from 'src/engine/core-modules/workflow/dtos/run-core-workflows-as-me.input';
 import { CreateCoreWorkflowInput } from 'src/engine/core-modules/workflow/dtos/create-core-workflow.input';
 import { DeletedCoreWorkflowDTO } from 'src/engine/core-modules/workflow/dtos/deleted-core-workflow.dto';
 import { DeleteCoreWorkflowsInput } from 'src/engine/core-modules/workflow/dtos/delete-core-workflows.input';
@@ -196,6 +199,25 @@ export class CoreWorkflowResolver {
     });
   }
 
+  @Mutation(() => Boolean, {
+    description:
+      'Makes the automatic runs of these workflows act as the caller',
+  })
+  @UseGuards(AccessPolicyGuard(CORE_WORKFLOW_WRITE_ACCESS_POLICY))
+  async runCoreWorkflowsAsMe(
+    @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
+    @Args('input') { coreWorkflowIds }: RunCoreWorkflowsAsMeInput,
+  ): Promise<boolean> {
+    await this.coreWorkflowMutationWorkspaceService.runWorkflowsAsCaller({
+      workspaceId,
+      authContext,
+      coreWorkflowIds,
+    });
+
+    return true;
+  }
+
   @Mutation(() => [DeletedCoreWorkflowDTO])
   @UseGuards(AccessPolicyGuard(CORE_WORKFLOW_WRITE_ACCESS_POLICY))
   async deleteCoreWorkflows(
@@ -280,6 +302,51 @@ export class CoreWorkflowResolver {
       workspaceCustomApplicationId,
       workflowRunId,
     });
+  }
+
+  @Query(() => CoreWorkflowsByRunIdentityDTO, {
+    description: 'Active automatic workflows whose runs act as this member',
+  })
+  @UseGuards(
+    AccessPolicyGuard({
+      ...CORE_WORKFLOW_READ_ACCESS_POLICY,
+      requiredPermissionFlags: [
+        PermissionFlagType.WORKFLOWS,
+        PermissionFlagType.WORKSPACE_MEMBERS,
+      ],
+    }),
+  )
+  async coreWorkflowsRunningAs(
+    @AuthWorkspace()
+    { id: workspaceId, workspaceCustomApplicationId }: WorkspaceEntity,
+    @AuthApplication({ allowUndefined: true })
+    callerApplication: FlatApplication | undefined,
+    @Args() { workspaceMemberId }: CoreWorkflowsRunningAsArgs,
+  ): Promise<CoreWorkflowsByRunIdentityDTO> {
+    return this.coreWorkflowRunIdentityService.findManyRunningAsWorkspaceMember(
+      {
+        workspaceId,
+        callerApplication,
+        workspaceCustomApplicationId,
+        workspaceMemberId,
+      },
+    );
+  }
+
+  @Query(() => CoreWorkflowsByRunIdentityDTO, {
+    description:
+      'Active automatic workflows that cannot run, because nobody they could act as is left',
+  })
+  @UseGuards(AccessPolicyGuard(CORE_WORKFLOW_READ_ACCESS_POLICY))
+  async coreWorkflowsWithoutRunIdentity(
+    @AuthWorkspace()
+    { id: workspaceId, workspaceCustomApplicationId }: WorkspaceEntity,
+    @AuthApplication({ allowUndefined: true })
+    callerApplication: FlatApplication | undefined,
+  ): Promise<CoreWorkflowsByRunIdentityDTO> {
+    return this.coreWorkflowRunIdentityService.findManyWithoutAvailableIdentity(
+      { workspaceId, callerApplication, workspaceCustomApplicationId },
+    );
   }
 
   @Query(() => CoreWorkflowRunInsightsDTO, { nullable: true })

@@ -30,6 +30,7 @@ import {
 import { type CoreWorkflowTableRow } from '@/object-core/workflows/types/CoreWorkflowTableRow';
 import { buildCoreWorkflowTableRows } from '@/object-core/workflows/utils/buildCoreWorkflowTableRows';
 import { CoreWorkflowsPermissionGate } from '@/object-core/workflows/components/CoreWorkflowsPermissionGate';
+import { WorkflowsWithoutRunIdentityBanner } from '@/workflow/run-identity/components/WorkflowsWithoutRunIdentityBanner';
 import { SidePanelToggleButton } from '@/side-panel/components/SidePanelToggleButton';
 import { ColoredIcon } from '@/ui/icon/components/ColoredIcon';
 import { useWorkspaceSurfaceScopedComponentInstanceId } from '@/ui/layout/hooks/useWorkspaceSurfaceScopedComponentInstanceId';
@@ -120,6 +121,7 @@ const WorkflowCoreIndexContent = () => {
           <SidePanelToggleButton />
         </>
       }
+      banner={<WorkflowsWithoutRunIdentityBanner />}
       isInitialLoading={isInitialLoading}
       hasError={hasError}
       isEmpty={isEmpty}

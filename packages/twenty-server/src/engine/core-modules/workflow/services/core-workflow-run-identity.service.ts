@@ -4,6 +4,11 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { type RunIdentityDescriptionDTO } from 'src/engine/core-modules/run-identity/dtos/run-identity-description.dto';
 import { RunIdentityDescriptionService } from 'src/engine/core-modules/run-identity/services/run-identity-description.service';
+import { type CoreWorkflowsByRunIdentityDTO } from 'src/engine/core-modules/workflow/dtos/core-workflows-by-run-identity.dto';
+import { WorkflowVersionStatus } from 'src/engine/core-modules/workflow/entities/workflow-version.entity';
+import { WorkflowStatus } from 'src/engine/core-modules/workflow/enums/workflow-status.enum';
+import { fromFlatWorkflowToCoreWorkflowDto } from 'src/engine/core-modules/workflow/utils/from-flat-workflow-to-core-workflow-dto.util';
+import { WorkflowTriggerType } from 'src/modules/workflow/workflow-trigger/types/workflow-trigger.type';
 import { type RunIdentity } from 'src/engine/core-modules/run-identity/types/run-identity.schema';
 import { CoreWorkflowAccessService } from 'src/engine/core-modules/workflow/services/core-workflow-access.service';
 import { type CoreWorkflowReadCaller } from 'src/engine/core-modules/workflow/types/core-workflow-read-caller.type';
@@ -77,6 +82,95 @@ export class CoreWorkflowRunIdentityService {
           identity: workflowRun.state?.identity,
         })
       : null;
+  }
+
+  async findManyRunningAsWorkspaceMember({
+    workspaceMemberId,
+    ...caller
+  }: CoreWorkflowReadCaller & {
+    workspaceId: string;
+    workspaceMemberId: string;
+  }): Promise<CoreWorkflowsByRunIdentityDTO> {
+    const automaticWorkflows = await this.findAutomaticWorkflows(
+      caller.workspaceId,
+    );
+
+    return this.toDtoVisibleToCaller({
+      ...caller,
+      workflows: automaticWorkflows.filter(
+        ({ runAs }) =>
+          runAs?.authority.type === 'workspaceMember' &&
+          runAs.authority.workspaceMemberId === workspaceMemberId,
+      ),
+    });
+  }
+
+  async findManyWithoutAvailableIdentity(
+    caller: CoreWorkflowReadCaller & { workspaceId: string },
+  ): Promise<CoreWorkflowsByRunIdentityDTO> {
+    const { workspaceId } = caller;
+    const automaticWorkflows = await this.findAutomaticWorkflows(workspaceId);
+    const identities = await Promise.all(
+      automaticWorkflows.map((workflow) =>
+        this.describe({ workspaceId, workflow, identity: workflow.runAs }),
+      ),
+    );
+
+    return this.toDtoVisibleToCaller({
+      ...caller,
+      workflows: automaticWorkflows.filter(
+        (_, index) => identities[index]?.isAvailable !== true,
+      ),
+    });
+  }
+
+  private async findAutomaticWorkflows(
+    workspaceId: string,
+  ): Promise<FlatWorkflow[]> {
+    const { flatWorkflowMaps, coreWorkflowVersionsByCoreWorkflowId } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatWorkflowMaps',
+        'coreWorkflowVersionsByCoreWorkflowId',
+      ]);
+
+    return Object.values(flatWorkflowMaps.byUniversalIdentifier)
+      .filter(isDefined)
+      .filter(({ id }) =>
+        coreWorkflowVersionsByCoreWorkflowId[
+          id
+        ]?.flatWorkflowVersionsInCreationOrder.some(
+          ({ status, triggers }) =>
+            status === WorkflowVersionStatus.ACTIVE &&
+            isDefined(triggers?.[0]) &&
+            triggers[0].type !== WorkflowTriggerType.MANUAL,
+        ),
+      );
+  }
+
+  private async toDtoVisibleToCaller({
+    workspaceId,
+    workflows,
+    ...caller
+  }: CoreWorkflowReadCaller & {
+    workspaceId: string;
+    workflows: FlatWorkflow[];
+  }): Promise<CoreWorkflowsByRunIdentityDTO> {
+    const visibleWorkflows =
+      await this.coreWorkflowAccessService.filterFlatWorkflowsVisibleToCaller({
+        workspaceId,
+        flatWorkflows: workflows,
+        ...caller,
+      });
+
+    return {
+      workflows: visibleWorkflows.map((flatWorkflow) =>
+        fromFlatWorkflowToCoreWorkflowDto({
+          flatWorkflow,
+          statuses: [WorkflowStatus.ACTIVE],
+        }),
+      ),
+      hiddenCount: workflows.length - visibleWorkflows.length,
+    };
   }
 
   private async findWorkflow({
