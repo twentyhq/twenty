@@ -4,7 +4,7 @@ import { EmojiPicker, LightIconButton } from 'twenty-ui/components/input';
 import { IconMoodPlus } from 'twenty-ui/icon';
 import { themeCssVariables } from 'twenty-ui/theme';
 
-import { AI_CHAT_EMOJIBASE_URL } from '@/ai-chat/messages/constants/AiChatEmojibaseUrl';
+import { EMOJIBASE_URL } from '@/ui/input/constants/EmojibaseUrl';
 import { AI_CHAT_QUICK_REACTION_EMOJIS } from '@/ai-chat/messages/constants/AiChatQuickReactionEmojis';
 
 const StyledQuickReactions = styled.div`
@@ -41,7 +41,7 @@ export const AiChatMessageReactionPickerContent = ({
   if (isEmojiPickerOpen) {
     return (
       <EmojiPicker
-        emojibaseUrl={AI_CHAT_EMOJIBASE_URL}
+        emojibaseUrl={EMOJIBASE_URL}
         searchLabel={t`Search emojis`}
         loadingLabel={t`Loading emojis`}
         emptyLabel={t`No emoji found`}
