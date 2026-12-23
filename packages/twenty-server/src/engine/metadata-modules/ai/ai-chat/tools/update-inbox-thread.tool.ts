@@ -7,6 +7,8 @@ import {
 import { isDefined } from 'twenty-shared/utils';
 import { z } from 'zod';
 
+import { type AvatarFieldInput } from 'src/engine/api/common/common-args-processors/data-arg-processor/types/avatar-field-input.type';
+import { filesFieldSchema } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-files-field-or-throw.util';
 import { CommonUpdateOneQueryRunnerService } from 'src/engine/api/common/common-query-runners/common-update-one-query-runner.service';
 import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-auth-context.guard';
 import { SHARED_VALUE_JSON_SCHEMAS } from 'src/engine/core-modules/record-crud/json-schemas/shared-value-definitions.json-schema';
@@ -21,6 +23,21 @@ import { InboxSharingService } from 'src/engine/metadata-modules/ai/ai-chat/serv
 
 const FAILURE_MESSAGE = 'Failed to update inbox thread';
 
+const avatarSubFieldInputSchema = z.string().nullable().optional();
+
+// Only the shape is checked here: the record update owns the Avatar rules
+const avatarInputSchema = z
+  .strictObject({
+    iconName: avatarSubFieldInputSchema,
+    iconColor: avatarSubFieldInputSchema,
+    emoji: avatarSubFieldInputSchema,
+    backgroundColor: avatarSubFieldInputSchema,
+    files: filesFieldSchema.nullable().optional(),
+  })
+  .meta(
+    SHARED_VALUE_JSON_SCHEMAS.AvatarValue,
+  ) satisfies z.ZodType<AvatarFieldInput>;
+
 const updateInboxThreadInputSchema = z.strictObject({
   id: z
     .uuid()
@@ -29,8 +46,7 @@ const updateInboxThreadInputSchema = z.strictObject({
       'Id of the inbox thread to update. Leave it out to update the conversation this call is made from.',
     ),
   title: z.string().trim().min(1).optional().describe('New title'),
-  // Described as any Avatar field is, and left to the record update to validate
-  avatar: z.unknown().meta(SHARED_VALUE_JSON_SCHEMAS.AvatarValue).optional(),
+  avatar: avatarInputSchema.optional(),
 });
 
 @DefineTool({
