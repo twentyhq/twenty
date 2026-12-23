@@ -3,10 +3,10 @@ import { styled } from '@linaria/react';
 import { useId } from 'react';
 import { useLingui } from '@lingui/react/macro';
 import { Key } from 'ts-key-enum';
+import { StandardObjectNameSingular } from 'twenty-shared/types';
 import { themeCssVariables } from 'twenty-ui/theme';
 
 import { InboxThreadActionsDropdown } from '@/inbox/components/InboxThreadActionsDropdown';
-import { InboxThreadAvatar } from '@/inbox/components/InboxThreadAvatar';
 import { AiChatThreadActivityTime } from '@/ai-chat/threads/components/AiChatThreadActivityTime';
 import { InboxThreadChannelIcon } from '@/inbox/components/InboxThreadChannelIcon';
 import { AiChatThreadRow } from '@/ai-chat/threads/components/AiChatThreadRow';
@@ -18,6 +18,8 @@ import { useAiChatThreadRename } from '@/ai-chat/threads/hooks/useAiChatThreadRe
 import { aiChatThreadIsStreamingFamilySelector } from '@/ai-chat/states/selectors/aiChatThreadIsStreamingFamilySelector';
 import { type AiChatThreadRecord } from '@/ai-chat/threads/types/AiChatThreadRecord';
 import { getCommandMenuDropdownIdFromCommandMenuId } from '@/command-menu-item/utils/getCommandMenuDropdownIdFromCommandMenuId';
+import { RecordAvatar } from '@/object-record/components/RecordAvatar';
+import { useRecordChipData } from '@/object-record/hooks/useRecordChipData';
 import { TextInput } from '@/ui/input/components/TextInput';
 import { isDropdownOpenComponentState } from '@/ui/layout/dropdown/states/isDropdownOpenComponentState';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
@@ -43,6 +45,10 @@ export const InboxThreadListItem = ({
 }: InboxThreadListItemProps) => {
   const { t } = useLingui();
   const displayLabel = useAiChatThreadDisplayLabel({ thread });
+  const { recordChipData } = useRecordChipData({
+    objectNameSingular: StandardObjectNameSingular.InboxThread,
+    record: thread,
+  });
   const {
     isRenaming,
     draftTitle,
@@ -74,7 +80,12 @@ export const InboxThreadListItem = ({
       isActionMenuOpen={isDropdownOpen}
       isStreaming={aiChatThreadIsStreaming}
       onClick={() => onClick(thread)}
-      avatar={<InboxThreadAvatar thread={thread} name={displayLabel} />}
+      avatar={
+        <RecordAvatar
+          recordChipData={{ ...recordChipData, name: displayLabel }}
+          size="md"
+        />
+      }
       title={
         isRenaming ? (
           <TextInput

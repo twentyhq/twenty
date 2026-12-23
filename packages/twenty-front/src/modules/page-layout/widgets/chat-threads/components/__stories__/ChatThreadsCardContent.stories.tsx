@@ -9,6 +9,7 @@ import { themeCssVariables } from 'twenty-ui/theme';
 
 import { type AiChatThreadRecord } from '@/ai-chat/threads/types/AiChatThreadRecord';
 import { currentWorkspaceMembersState } from '@/auth/states/currentWorkspaceMembersState';
+import { PreComputedChipGeneratorsProvider } from '@/object-metadata/components/PreComputedChipGeneratorsProvider';
 import { ChatThreadsCardContent } from '@/page-layout/widgets/chat-threads/components/ChatThreadsCardContent';
 import { type PartialWorkspaceMember } from '@/settings/roles/types/RoleWithPartialMembers';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
@@ -136,27 +137,29 @@ const meta = {
   ],
   render: (args) => (
     <StyledWidget>
-      <ChatThreadsCardContent
-        loading={args.loading}
-        error={args.error}
-        threads={args.threads}
-        onRetry={args.onRetry}
-        onDetachThread={args.onDetachThread}
-        hasNextPage={args.hasNextPage}
-        pagination={
-          args.hasNextPage && (
-            <Button
-              variant="ghost"
-              onClick={args.onLoadMore}
-              disabled={args.loading || args.isFetchingMoreThreads}
-            >
-              {args.isFetchingMoreThreads
-                ? 'Loading…'
-                : 'Load more conversations'}
-            </Button>
-          )
-        }
-      />
+      <PreComputedChipGeneratorsProvider>
+        <ChatThreadsCardContent
+          loading={args.loading}
+          error={args.error}
+          threads={args.threads}
+          onRetry={args.onRetry}
+          onDetachThread={args.onDetachThread}
+          hasNextPage={args.hasNextPage}
+          pagination={
+            args.hasNextPage && (
+              <Button
+                variant="ghost"
+                onClick={args.onLoadMore}
+                disabled={args.loading || args.isFetchingMoreThreads}
+              >
+                {args.isFetchingMoreThreads
+                  ? 'Loading…'
+                  : 'Load more conversations'}
+              </Button>
+            )
+          }
+        />
+      </PreComputedChipGeneratorsProvider>
     </StyledWidget>
   ),
 } satisfies Meta<ChatThreadsCardContentStoryArgs>;

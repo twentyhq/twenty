@@ -8,11 +8,15 @@ import { SOURCE_LOCALE } from 'twenty-shared/translations';
 import { InboxThreadListItem } from '@/inbox/components/InboxThreadListItem';
 import { aiChatChannelsState } from '@/ai-chat/threads/states/aiChatChannelsState';
 import { type AiChatThreadRecord } from '@/ai-chat/threads/types/AiChatThreadRecord';
+import { PreComputedChipGeneratorsProvider } from '@/object-metadata/components/PreComputedChipGeneratorsProvider';
 import {
   jotaiStore,
   resetJotaiStore,
 } from '@/ui/utilities/state/jotai/jotaiStore';
 import { messages } from '~/locales/generated/en';
+import { addTestChatObjectMetadataItems } from '~/testing/utils/addTestChatObjectMetadataItems';
+import { getTestEnrichedObjectMetadataItemsMock } from '~/testing/utils/getTestEnrichedObjectMetadataItemsMock';
+import { setTestObjectMetadataItemsInMetadataStore } from '~/testing/utils/setTestObjectMetadataItemsInMetadataStore';
 
 i18n.load({ [SOURCE_LOCALE]: messages });
 i18n.activate(SOURCE_LOCALE);
@@ -61,11 +65,13 @@ const renderListItem = (thread: AiChatThreadRecord) =>
     <JotaiProvider store={jotaiStore}>
       <MemoryRouter>
         <I18nProvider i18n={i18n}>
-          <InboxThreadListItem
-            thread={thread}
-            isSelected={false}
-            onClick={jest.fn()}
-          />
+          <PreComputedChipGeneratorsProvider>
+            <InboxThreadListItem
+              thread={thread}
+              isSelected={false}
+              onClick={jest.fn()}
+            />
+          </PreComputedChipGeneratorsProvider>
         </I18nProvider>
       </MemoryRouter>
     </JotaiProvider>,
@@ -74,6 +80,11 @@ const renderListItem = (thread: AiChatThreadRecord) =>
 describe('InboxThreadListItem', () => {
   beforeEach(() => {
     resetJotaiStore();
+    setTestObjectMetadataItemsInMetadataStore(
+      jotaiStore,
+      getTestEnrichedObjectMetadataItemsMock(),
+    );
+    addTestChatObjectMetadataItems(jotaiStore);
   });
 
   it('shows the channel a chat belongs to next to its time', () => {
