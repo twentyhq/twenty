@@ -52,10 +52,13 @@ const isGrantingSomeOperation = (grant: RoleGrant): boolean =>
   grant.canDestroyRecords;
 
 // Predicates and groups at the root of a rule are ANDed, so joining two rules matches the records of both
-const intersectRules = (
-  rule: RowLevelRecordsPermissions | undefined,
-  otherRule: RowLevelRecordsPermissions | undefined,
-): RowLevelRecordsPermissions | undefined =>
+const intersectRules = ({
+  rule,
+  otherRule,
+}: {
+  rule: RowLevelRecordsPermissions | undefined;
+  otherRule: RowLevelRecordsPermissions | undefined;
+}): RowLevelRecordsPermissions | undefined =>
   isDefined(rule) && isDefined(otherRule)
     ? {
         ...rule,
@@ -74,17 +77,20 @@ const intersectRules = (
       }
     : (rule ?? otherRule);
 
-const intersectGrants = (
-  grant: RoleGrant,
-  otherGrant: RoleGrant,
-): RoleGrant => ({
+const intersectGrants = ({
+  grant,
+  otherGrant,
+}: {
+  grant: RoleGrant;
+  otherGrant: RoleGrant;
+}): RoleGrant => ({
   canCreateRecords: grant.canCreateRecords && otherGrant.canCreateRecords,
   canReadRecords: grant.canReadRecords && otherGrant.canReadRecords,
   canUpdateRecords: grant.canUpdateRecords && otherGrant.canUpdateRecords,
   canSoftDeleteRecords:
     grant.canSoftDeleteRecords && otherGrant.canSoftDeleteRecords,
   canDestroyRecords: grant.canDestroyRecords && otherGrant.canDestroyRecords,
-  rule: intersectRules(grant.rule, otherGrant.rule),
+  rule: intersectRules({ rule: grant.rule, otherRule: otherGrant.rule }),
 });
 
 // (A or B) and (C or D) is (A and C) or (A and D) or (B and C) or (B and D): again a list of rules
@@ -96,7 +102,9 @@ export const intersectRowLevelRecordsPermissions = (
     .reduce((grants, otherGrants) =>
       grants
         .flatMap((grant) =>
-          otherGrants.map((otherGrant) => intersectGrants(grant, otherGrant)),
+          otherGrants.map((otherGrant) =>
+            intersectGrants({ grant, otherGrant }),
+          ),
         )
         .filter(isGrantingSomeOperation),
     )

@@ -7,7 +7,6 @@ import { NO_ROLE_RECORDS_PERMISSIONS } from 'src/engine/permissions/internal/con
 import { computePermissionIntersection } from 'src/engine/permissions/internal/role/utils/compute-permission-intersection.util';
 import { getLimitingRolesRecordsPermissions } from 'src/engine/permissions/internal/role/utils/get-limiting-roles-records-permissions.util';
 
-// The same question asked of the limiting roles alone. Undefined when nothing limits the main principal
 export const findLimitingRolesAccessRequest = <
   TRequest extends PermissionsObjectAccessRequest,
 >(
