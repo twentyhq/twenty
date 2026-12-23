@@ -157,9 +157,7 @@ const buildTool = () => {
   };
   const workflowVersionStepOperationsService = {
     assertActionTypeEnabled: jest.fn().mockResolvedValue(undefined),
-    assertCanAddApplicationStepsOrThrow: jest
-      .fn()
-      .mockResolvedValue(undefined),
+    assertCanAddApplicationStepsOrThrow: jest.fn().mockResolvedValue(undefined),
   };
   const workflowSchemaService = {
     computeStepOutputSchemaIfObjectExists: jest.fn().mockResolvedValue({}),
