@@ -105,7 +105,6 @@ export const useSaveRecordFiltersAndGroupFiltersToViewFiltersAndGroupFilters =
           currentRecordFiltersCallbackState,
         );
 
-        // An empty chip leaves the bar only after this click; advanced filters keep empty rows
         const newViewFilters = currentRecordFilters
           .filter(
             (recordFilter) =>
