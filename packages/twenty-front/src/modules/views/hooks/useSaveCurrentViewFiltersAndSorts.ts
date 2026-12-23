@@ -5,6 +5,8 @@ import { isDefined } from 'twenty-shared/utils';
 import { currentRecordFilterGroupsComponentState } from '@/object-record/record-filter-group/states/currentRecordFilterGroupsComponentState';
 import { anyFieldFilterValueComponentState } from '@/object-record/record-filter/states/anyFieldFilterValueComponentState';
 import { currentRecordFiltersComponentState } from '@/object-record/record-filter/states/currentRecordFiltersComponentState';
+import { type RecordFilter } from '@/object-record/record-filter/types/RecordFilter';
+import { isRecordFilterConsideredEmpty } from '@/object-record/record-filter/utils/isRecordFilterConsideredEmpty';
 import { currentRecordSortsComponentState } from '@/object-record/record-sort/states/currentRecordSortsComponentState';
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
 import { useCanPersistViewChanges } from '@/views/hooks/useCanPersistViewChanges';
@@ -41,10 +43,23 @@ export const useSaveCurrentViewFiltersAndSorts = () => {
     anyFieldFilterValueComponentState,
   );
 
+  const getEmptyRecordFilters = useCallback(
+    () =>
+      store
+        .get(currentRecordFiltersCallbackState)
+        .filter(
+          (recordFilter) =>
+            !isDefined(recordFilter.recordFilterGroupId) &&
+            isRecordFilterConsideredEmpty(recordFilter),
+        ),
+    [store, currentRecordFiltersCallbackState],
+  );
+
   const getCurrentFiltersAndSorts = useCallback(
-    (view: View): ViewFiltersAndSorts => ({
+    (view: View, emptyRecordFilters: RecordFilter[]): ViewFiltersAndSorts => ({
       viewFilters: store
         .get(currentRecordFiltersCallbackState)
+        .filter((recordFilter) => !emptyRecordFilters.includes(recordFilter))
         .map(mapRecordFilterToViewFilter),
       viewFilterGroups: store
         .get(currentRecordFilterGroupsCallbackState)
@@ -70,21 +85,38 @@ export const useSaveCurrentViewFiltersAndSorts = () => {
       return;
     }
 
-    const filtersAndSorts = getCurrentFiltersAndSorts(currentView);
+    const emptyRecordFilters = getEmptyRecordFilters();
+    const filtersAndSorts = getCurrentFiltersAndSorts(
+      currentView,
+      emptyRecordFilters,
+    );
 
     if (getViewPersistTarget(currentView.id).target === 'viewDraft') {
       setViewDraftFiltersAndSorts({ viewId: currentView.id, filtersAndSorts });
+    } else if (
+      !(await persistViewFiltersAndSorts({
+        view: currentView,
+        filtersAndSorts,
+      }))
+    ) {
       return;
     }
 
-    await persistViewFiltersAndSorts({ view: currentView, filtersAndSorts });
+    store.set(currentRecordFiltersCallbackState, (recordFilters) =>
+      recordFilters.filter(
+        (recordFilter) => !emptyRecordFilters.includes(recordFilter),
+      ),
+    );
   }, [
     canPersistChanges,
+    currentRecordFiltersCallbackState,
     currentView,
     getCurrentFiltersAndSorts,
+    getEmptyRecordFilters,
     getViewPersistTarget,
     persistViewFiltersAndSorts,
     setViewDraftFiltersAndSorts,
+    store,
   ]);
 
   const editCurrentViewWithFiltersAndSorts = useCallback(async () => {
@@ -93,7 +125,10 @@ export const useSaveCurrentViewFiltersAndSorts = () => {
     }
 
     // Read first: leaving a split view reloads the list with the saved filters
-    const filtersAndSorts = getCurrentFiltersAndSorts(currentView);
+    const filtersAndSorts = getCurrentFiltersAndSorts(
+      currentView,
+      getEmptyRecordFilters(),
+    );
 
     if (await enterLayoutCustomizationModeOnViews(currentView.id)) {
       setViewDraftFiltersAndSorts({ viewId: currentView.id, filtersAndSorts });
@@ -102,6 +137,7 @@ export const useSaveCurrentViewFiltersAndSorts = () => {
     currentView,
     enterLayoutCustomizationModeOnViews,
     getCurrentFiltersAndSorts,
+    getEmptyRecordFilters,
     setViewDraftFiltersAndSorts,
   ]);
 

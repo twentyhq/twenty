@@ -5760,10 +5760,20 @@ msgstr "برای فضای کاری خود {price} صورتحساب صادر کن
 msgid "Bill your workspace {price} per account"
 msgstr "برای هر حسابِ فضای کاری خود {price} صورتحساب صادر کنید"
 
+#. js-lingui-id: Fhs3lW
+#: src/modules/marketplace/utils/buildApplicationBillingSummary.ts
+msgid "Bill your workspace {price} per account, first {freeQuantity} free"
+msgstr ""
+
 #. js-lingui-id: oy0GSN
 #: src/modules/marketplace/utils/buildApplicationBillingSummary.ts
 msgid "Bill your workspace {price} per member"
 msgstr "برای هر عضو، {price} از فضای کاری خود صورتحساب بگیرید"
+
+#. js-lingui-id: 0CJ367
+#: src/modules/marketplace/utils/buildApplicationBillingSummary.ts
+msgid "Bill your workspace {price} per member, first {freeQuantity} free"
+msgstr ""
 
 #. js-lingui-id: aIkeAd
 #: src/modules/settings/billing/components/internal/SettingsBillingPlanComparisonTable.tsx
@@ -13099,6 +13109,11 @@ msgstr "یک URL معتبر وارد کنید"
 msgid "Enter a value to store in database"
 msgstr "مقداری را برای ذخیره در پایگاه داده وارد کنید"
 
+#. js-lingui-id: wdpIHN
+#: src/modules/settings/applications/validation-schemas/applicationRegistrationPriceFormSchema.ts
+msgid "Enter a whole number"
+msgstr ""
+
 #. js-lingui-id: lU5cVU
 #: src/modules/object-record/record-field/ui/form-types/components/FormCurrencyFieldInput.tsx
 msgid "Enter amount x 1 000 000 (e.g. $3.21 → 3210000)"
@@ -15682,6 +15697,11 @@ msgstr "چهارم"
 msgid "France"
 msgstr "فرانسه"
 
+#. js-lingui-id: UzfHZ+
+#: src/modules/settings/applications/utils/getApplicationBillingPriceFreeQuantityLabel.ts
+msgid "Free connected accounts"
+msgstr ""
+
 #. js-lingui-id: fQrBme
 #: src/modules/onboarding/components/free-credits/OnboardingFreeCreditsPill.tsx
 #: src/modules/onboarding/components/free-credits/OnboardingFreeCreditsPopoverContent.tsx
@@ -15698,10 +15718,20 @@ msgstr "اعتبار رایگان کسب‌شده"
 msgid "Free during your trial, then {pricePerUser}. We'll email you 7 days before it ends, and you can cancel anytime in Settings."
 msgstr "در طول دوره آزمایشی‌تان رایگان است، سپس {pricePerUser}. ۷ روز پیش از پایان آن به شما ایمیل می‌زنیم و می‌توانید هر زمان در تنظیمات لغو کنید."
 
+#. js-lingui-id: 5DzVuv
+#: src/modules/settings/applications/utils/getApplicationBillingPriceFreeQuantityLabel.ts
+msgid "Free members"
+msgstr ""
+
 #. js-lingui-id: x2qGE3
 #: src/modules/settings/admin-panel/constants/BillingArrangementTypeLabels.ts
 msgid "Free seats"
 msgstr "جایگاه‌های رایگان"
+
+#. js-lingui-id: 8MkKcD
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
+msgid "Free units"
+msgstr ""
 
 #. js-lingui-id: qnGXGD
 #: src/pages/onboarding/UpgradeFreeTrial.tsx
@@ -20889,10 +20919,10 @@ msgstr "ماهانه"
 msgid "Monthly"
 msgstr "ماهانه"
 
-#. js-lingui-id: tIs2Ao
+#. js-lingui-id: q501+i
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
-msgid "Monthly amount for new installations"
-msgstr "مبلغ ماهانه برای نصب‌های جدید"
+msgid "Monthly amount for new installations, and the units a workspace is not billed for"
+msgstr ""
 
 #. js-lingui-id: WHc/gS
 #: src/modules/activities/calendar/components/CalendarEventComposerRecurrenceFields.tsx
@@ -25962,7 +25992,7 @@ msgstr "پرس‌وجوهایی که به آن متکی بودند به اسکن
 #. js-lingui-id: q5AVyj
 #: src/modules/settings/data-model/object-details/components/tabs/SettingsObjectIndexesSection.tsx
 msgid "Queries that relied on it will fall back to a sequential scan. You can't recreate it on your current plan."
-msgstr ""
+msgstr "پرس‌وجوهایی که به آن متکی بودند به اسکن ترتیبی بازمی‌گردند. نمی‌توانید آن را در طرح فعلی‌تان دوباره ایجاد کنید."
 
 #. js-lingui-id: bfgr/e
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowEditActionClassify.tsx
@@ -29375,7 +29405,7 @@ msgstr "حداقل یک روز کاری را انتخاب کنید."
 #. js-lingui-id: KplOCi
 #: src/modules/object-record/record-board/record-board-card/components/RecordBoardCardHeader.tsx
 msgid "Select card"
-msgstr ""
+msgstr "انتخاب کارت"
 
 #. js-lingui-id: 21YIUv
 #: src/modules/spreadsheet-import/steps/components/MatchColumnsStep/components/TemplateColumn.tsx
@@ -35184,7 +35214,7 @@ msgstr "برای مشاهده این گزارش‌ها به {auditLogsPlanLabel}
 #. js-lingui-id: +UaMOS
 #: src/modules/settings/data-model/object-details/components/tabs/SettingsObjectIndexesSection.tsx
 msgid "Upgrade to {customIndexesPlanLabel} to create indexes"
-msgstr ""
+msgstr "برای ایجاد ایندکس‌ها به {customIndexesPlanLabel} ارتقا دهید"
 
 #. js-lingui-id: U1YpEh
 #: src/modules/settings/roles/components/SettingsRolesList.tsx

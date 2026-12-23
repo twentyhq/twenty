@@ -652,6 +652,7 @@ export type ApplicationBillingPrice = {
   amountCents: Scalars['Int']['output'];
   billingPeriod: ApplicationBillingPricePeriod;
   currency: ApplicationBillingPriceCurrency;
+  freeQuantity?: Maybe<Scalars['Int']['output']>;
   label: Scalars['String']['output'];
   per?: Maybe<ApplicationBillingPriceUnit>;
   type: ApplicationBillingPriceType;
@@ -661,13 +662,6 @@ export type ApplicationBillingPrice = {
 export enum ApplicationBillingPriceCurrency {
   USD = 'USD'
 }
-
-export type ApplicationBillingPriceInput = {
-  amountCents: Scalars['Int']['input'];
-  label: Scalars['String']['input'];
-  per?: InputMaybe<ApplicationBillingPriceUnit>;
-  universalIdentifier?: InputMaybe<Scalars['String']['input']>;
-};
 
 export enum ApplicationBillingPricePeriod {
   MONTHLY = 'MONTHLY'
@@ -1966,6 +1960,7 @@ export type CreateApplicationRegistration = {
 export type CreateApplicationRegistrationBillingPriceInput = {
   amountCents: Scalars['Int']['input'];
   applicationRegistrationId: Scalars['String']['input'];
+  freeQuantity?: InputMaybe<Scalars['Int']['input']>;
   label: Scalars['String']['input'];
   per?: InputMaybe<ApplicationBillingPriceUnit>;
 };
@@ -8520,6 +8515,7 @@ export type UpdateApplicationRegistrationBillingInput = {
 export type UpdateApplicationRegistrationBillingPriceInput = {
   amountCents: Scalars['Int']['input'];
   applicationRegistrationId: Scalars['String']['input'];
+  freeQuantity?: InputMaybe<Scalars['Int']['input']>;
   label: Scalars['String']['input'];
   per?: InputMaybe<ApplicationBillingPriceUnit>;
   universalIdentifier: Scalars['String']['input'];

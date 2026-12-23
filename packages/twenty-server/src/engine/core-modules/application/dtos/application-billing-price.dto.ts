@@ -29,4 +29,7 @@ export class ApplicationBillingPriceDTO {
 
   @Field(() => ApplicationBillingPriceUnitEnum, { nullable: true })
   per: NonNullable<ApplicationBillingPrice['per']> | null;
+
+  @Field(() => Int, { nullable: true })
+  freeQuantity: number | null;
 }

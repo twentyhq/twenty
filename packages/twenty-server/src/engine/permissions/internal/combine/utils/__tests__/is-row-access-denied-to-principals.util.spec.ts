@@ -161,18 +161,21 @@ describe('isRowAccessDeniedToPrincipals', () => {
       canReadObjectRecords: boolean;
     }): PermissionsPrincipalsWithRolesContext => ({
       ...readOnlyPrincipals,
-      runtimeLimitingRole: {
-        recordsPermissions: {
-          ...NO_ROLE_RECORDS_PERMISSIONS,
-          objects: {
-            [flatObjectMetadata.id]: {
-              ...readOnlyPermissions,
-              canReadAllRecords: canReadObjectRecords,
+      runtimeLimitingRoles: [
+        {
+          scope: {},
+          recordsPermissions: {
+            ...NO_ROLE_RECORDS_PERMISSIONS,
+            objects: {
+              [flatObjectMetadata.id]: {
+                ...readOnlyPermissions,
+                canReadAllRecords: canReadObjectRecords,
+              },
             },
           },
+          permissionFlags: {},
         },
-        permissionFlags: {},
-      },
+      ],
     });
 
     it('denies what the scope denies, though the role permits it', () => {
@@ -191,18 +194,21 @@ describe('isRowAccessDeniedToPrincipals', () => {
     it('lets a share through when the scope reaches all records for the operation', () => {
       const principals: PermissionsPrincipalsWithRolesContext = {
         ...readOnlyPrincipals,
-        runtimeLimitingRole: {
-          recordsPermissions: {
-            ...NO_ROLE_RECORDS_PERMISSIONS,
-            objects: {
-              [flatObjectMetadata.id]: {
-                ...readOnlyPermissions,
-                canUpdateAllRecords: true,
+        runtimeLimitingRoles: [
+          {
+            scope: {},
+            recordsPermissions: {
+              ...NO_ROLE_RECORDS_PERMISSIONS,
+              objects: {
+                [flatObjectMetadata.id]: {
+                  ...readOnlyPermissions,
+                  canUpdateAllRecords: true,
+                },
               },
             },
+            permissionFlags: {},
           },
-          permissionFlags: {},
-        },
+        ],
       };
 
       expect(

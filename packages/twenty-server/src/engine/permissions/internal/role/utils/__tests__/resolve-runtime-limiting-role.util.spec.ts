@@ -9,7 +9,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { NO_ROLE_RECORDS_PERMISSIONS } from 'src/engine/permissions/internal/constants/no-role-records-permissions.constant';
 import { resolveRuntimeLimitingRole } from 'src/engine/permissions/role/utils/resolve-runtime-limiting-role.util';
 import { isObjectOperationDeniedToPrincipals } from 'src/engine/permissions/internal/combine/utils/is-object-operation-denied-to-principals.util';
-import { type PermissionsPrincipalsWithRolesContext } from 'src/engine/permissions/principal/types/permissions-principals-with-roles-context.type';
+import { type RuntimeLimitingRole } from 'src/engine/permissions/principal/types/runtime-limiting-role.type';
 import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { getFlatFieldMetadataMock } from 'src/engine/metadata-modules/flat-field-metadata/__mocks__/get-flat-field-metadata.mock';
@@ -297,9 +297,7 @@ describe('resolveRuntimeLimitingRole', () => {
     });
 
     it('refuses an insert by a member who can write it, under a scope that grants nothing', () => {
-      const isInsertDenied = (
-        runtimeLimitingRole?: PermissionsPrincipalsWithRolesContext['runtimeLimitingRole'],
-      ) =>
+      const isInsertDenied = (runtimeLimitingRole?: RuntimeLimitingRole) =>
         isObjectOperationDeniedToPrincipals(
           withComputedRecordPermissions({
             principals: {
@@ -311,7 +309,7 @@ describe('resolveRuntimeLimitingRole', () => {
               },
               applicationPrincipal: { type: 'customApplication' },
               ...(isDefined(runtimeLimitingRole)
-                ? { runtimeLimitingRole }
+                ? { runtimeLimitingRoles: [runtimeLimitingRole] }
                 : {}),
             },
             metadataMaps: withRlsWorkspaceMemberPredicates({
