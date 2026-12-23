@@ -13,6 +13,7 @@ export enum WorkflowTriggerExceptionCode {
   INVALID_ACTION_TYPE = 'INVALID_ACTION_TYPE',
   NOT_FOUND = 'NOT_FOUND',
   FORBIDDEN = 'FORBIDDEN',
+  RUN_IDENTITY_NOT_HELD = 'RUN_IDENTITY_NOT_HELD',
   INTERNAL_ERROR = 'INTERNAL_ERROR',
 }
 
@@ -34,6 +35,8 @@ const getWorkflowTriggerExceptionUserFriendlyMessage = (
       return msg`Workflow not found.`;
     case WorkflowTriggerExceptionCode.FORBIDDEN:
       return msg`You do not have permission to access this workflow.`;
+    case WorkflowTriggerExceptionCode.RUN_IDENTITY_NOT_HELD:
+      return msg`You can't publish a workflow that runs as someone else.`;
     case WorkflowTriggerExceptionCode.INTERNAL_ERROR:
       return STANDARD_ERROR_MESSAGE;
     default:

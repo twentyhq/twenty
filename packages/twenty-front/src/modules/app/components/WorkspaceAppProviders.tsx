@@ -1,3 +1,4 @@
+import { PublishWorkflowAsMeDialog } from '@/workflow/run-identity/components/PublishWorkflowAsMeDialog';
 import { StrictMode } from 'react';
 import { Outlet } from 'react-router-dom';
 
@@ -88,6 +89,7 @@ export const WorkspaceAppProviders = () => {
                                   <Outlet />
                                   <GlobalFilePreviewModal />
                                   <CommandMenuConfirmationModalManager />
+                                  <PublishWorkflowAsMeDialog />
                                   <CommandRunner />
                                 </RecordUpdateFormProvider>
                               </RecordCreationFormProvider>

@@ -1,10 +1,10 @@
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
-import { buildWorkflowAuthorIdentity } from 'src/engine/core-modules/workflow/utils/build-workflow-author-identity.util';
+import { buildAuthorRunIdentity } from 'src/engine/core-modules/run-identity/utils/build-author-run-identity.util';
 
 const buildAuthContext = (authContext: object) =>
   authContext as WorkspaceAuthContext;
 
-describe('buildWorkflowAuthorIdentity', () => {
+describe('buildAuthorRunIdentity', () => {
   it.each([
     [
       'a member acting through an agent',
@@ -28,7 +28,7 @@ describe('buildWorkflowAuthorIdentity', () => {
       },
     ],
   ])('runs as %s', (_author, authContext, expected) => {
-    expect(buildWorkflowAuthorIdentity(buildAuthContext(authContext))).toEqual(
+    expect(buildAuthorRunIdentity(buildAuthContext(authContext))).toEqual(
       expected,
     );
   });
@@ -36,7 +36,7 @@ describe('buildWorkflowAuthorIdentity', () => {
   it.each([undefined, buildAuthContext({ type: 'system' })])(
     'names nobody when there is no author',
     (authContext) => {
-      expect(buildWorkflowAuthorIdentity(authContext)).toBeNull();
+      expect(buildAuthorRunIdentity(authContext)).toBeNull();
     },
   );
 });
