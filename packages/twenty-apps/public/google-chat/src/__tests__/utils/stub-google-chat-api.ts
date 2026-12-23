@@ -105,7 +105,10 @@ export const stubGoogleChatApi = ({
         return {
           ok: true,
           status: 200,
-          json: async () => ({ name: `${path}/reply-${calls.length}` }),
+          json: async () => ({
+            name: `${path}/reply-${calls.length}`,
+            nextChunkToken: `token-${calls.length}`,
+          }),
         };
       },
     ),
