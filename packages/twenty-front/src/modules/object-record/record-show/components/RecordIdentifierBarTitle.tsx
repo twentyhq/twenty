@@ -1,10 +1,12 @@
 import { FieldContext } from '@/object-record/record-field/ui/contexts/FieldContext';
+import { RecordIdentifierBarAvatarPicker } from '@/object-record/record-show/components/RecordIdentifierBarAvatarPicker';
 import { useRecordIdentifierTitle } from '@/object-record/record-show/hooks/useRecordIdentifierTitle';
 import { RecordTitleCell } from '@/object-record/record-title-cell/components/RecordTitleCell';
 import { RecordTitleCellContainerType } from '@/object-record/record-title-cell/types/RecordTitleCellContainerType';
 import { HeaderIdentifier } from '@/ui/layout/page/components/HeaderIdentifier';
 import { UndecoratedLink } from '@/ui/navigation/link/components/UndecoratedLink/UndecoratedLink';
 import { styled } from '@linaria/react';
+import { isNonEmptyString } from '@sniptt/guards';
 import { useRef, type ChangeEvent, type MouseEvent } from 'react';
 import { AppPath } from 'twenty-shared/types';
 import { getAppPath, isDefined } from 'twenty-shared/utils';
@@ -28,11 +30,15 @@ export const RecordIdentifierBarTitle = ({
   variant = 'record-page',
   recordLinkSurface,
 }: RecordIdentifierBarTitleProps) => {
-  const { recordIdentifier, onUploadPicture, titleFieldContextValue } =
-    useRecordIdentifierTitle({
-      objectNameSingular,
-      objectRecordId,
-    });
+  const {
+    recordIdentifier,
+    onUploadPicture,
+    avatarImageIdentifierFieldMetadataItem,
+    titleFieldContextValue,
+  } = useRecordIdentifierTitle({
+    objectNameSingular,
+    objectRecordId,
+  });
 
   const inputFileRef = useRef<HTMLInputElement>(null);
   const navigateApp = useNavigateApp();
@@ -45,6 +51,9 @@ export const RecordIdentifierBarTitle = ({
 
   const isAvatarEditable = isDefined(onUploadPicture);
   const isInSidePanel = variant === 'side-panel';
+  const isAvatarBareGlyph =
+    isDefined(recordIdentifier?.avatarGlyph) &&
+    !isNonEmptyString(recordIdentifier.avatarGlyph.backgroundColor);
 
   const handleRecordLinkClick = (event: MouseEvent<HTMLAnchorElement>) => {
     if (
@@ -67,6 +76,16 @@ export const RecordIdentifierBarTitle = ({
     );
   };
 
+  const imageAvatar = {
+    src: getAbsoluteImageUrl(recordIdentifier?.avatarUrl ?? ''),
+    onClick: isAvatarEditable
+      ? () => inputFileRef.current?.click?.()
+      : undefined,
+    colorSeed: objectRecordId,
+    name: recordIdentifier?.name ?? '',
+    shape: recordIdentifier?.avatarShape ?? 'circle',
+  };
+
   const title = (
     <FieldContext.Provider value={titleFieldContextValue}>
       <RecordTitleCell
@@ -84,15 +103,23 @@ export const RecordIdentifierBarTitle = ({
     <>
       <HeaderIdentifier
         fontSize={isInSidePanel ? 'md' : 'lg'}
-        avatar={{
-          src: getAbsoluteImageUrl(recordIdentifier?.avatarUrl ?? ''),
-          onClick: isAvatarEditable
-            ? () => inputFileRef.current?.click?.()
-            : undefined,
-          colorSeed: objectRecordId,
-          name: recordIdentifier?.name ?? '',
-          shape: recordIdentifier?.avatarShape ?? 'circle',
-        }}
+        avatar={
+          isDefined(avatarImageIdentifierFieldMetadataItem)
+            ? undefined
+            : imageAvatar
+        }
+        icon={
+          isDefined(avatarImageIdentifierFieldMetadataItem) ? (
+            <RecordIdentifierBarAvatarPicker
+              objectNameSingular={objectNameSingular}
+              objectRecordId={objectRecordId}
+              avatarFieldMetadataItem={avatarImageIdentifierFieldMetadataItem}
+              recordIdentifier={recordIdentifier}
+              avatarSize={isInSidePanel ? 'md' : 'lg'}
+            />
+          ) : undefined
+        }
+        hasIconTile={isInSidePanel || isAvatarBareGlyph}
         title={
           // A writable title stays click-to-edit, so only a read-only one links to the record page.
           isInSidePanel && titleFieldContextValue.isRecordFieldReadOnly ? (
