@@ -51,7 +51,7 @@ export class IndexMetadataService {
         'Custom indexes are not included in the workspace plan',
         IndexMetadataExceptionCode.CUSTOM_INDEXES_NOT_ENTITLED,
         {
-          userFriendlyMessage: msg`Creating indexes requires the Enterprise plan.`,
+          userFriendlyMessage: msg`Your plan does not include creating indexes.`,
         },
       );
     }

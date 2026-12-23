@@ -250,7 +250,11 @@ export const SettingsObjectIndexesSection = ({
       <ConfirmationDialog
         dialogId={DELETE_INDEX_MODAL_ID}
         title={t`Delete this index?`}
-        subtitle={t`Queries that relied on it will fall back to a sequential scan. You can recreate it later.`}
+        subtitle={
+          hasCustomIndexesEntitlement
+            ? t`Queries that relied on it will fall back to a sequential scan. You can recreate it later.`
+            : t`Queries that relied on it will fall back to a sequential scan. You can't recreate it on your current plan.`
+        }
         confirmButtonText={t`Delete`}
         onConfirmClick={handleConfirmDelete}
         onClose={() => setPendingDelete(null)}
