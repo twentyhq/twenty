@@ -42,6 +42,8 @@ export const generateCoreClientFromSchema = async ({
       schema,
       output: tempPath,
       scalarTypes: COMMON_SCALAR_TYPES,
+      // The server lists fields and types in no fixed order.
+      sortProperties: true,
       content,
     });
 
@@ -166,8 +168,8 @@ const confineToDirectory = (directoryRealPath: string): Plugin => ({
 
 const compileGeneratedClient = async (generatedDir: string): Promise<void> => {
   const generatedDirRealPath = await realpath(generatedDir);
-  const entryPoint = join(generatedDir, 'index.ts');
-  const outfile = join(generatedDir, 'index.mjs');
+  const entryPoint = join(generatedDirRealPath, 'index.ts');
+  const outfile = join(generatedDirRealPath, 'index.mjs');
   const plugins = [confineToDirectory(generatedDirRealPath)];
   // esbuild writes source paths relative to it into the bundle, whose hash is compared across builds.
   const absWorkingDir = generatedDirRealPath;
@@ -187,7 +189,7 @@ const compileGeneratedClient = async (generatedDir: string): Promise<void> => {
 
   await build({
     entryPoints: [entryPoint],
-    outfile: join(generatedDir, 'index.cjs'),
+    outfile: join(generatedDirRealPath, 'index.cjs'),
     bundle: true,
     format: 'cjs',
     platform: 'node',
@@ -199,7 +201,7 @@ const compileGeneratedClient = async (generatedDir: string): Promise<void> => {
   });
 
   await writeFile(
-    join(generatedDir, 'package.json'),
+    join(generatedDirRealPath, 'package.json'),
     JSON.stringify(
       { type: 'module', main: 'index.mjs', module: 'index.mjs' },
       null,
