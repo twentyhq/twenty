@@ -53,19 +53,19 @@ export const AvatarDisplay = ({
     : { md: theme.icon.size.md, lg: theme.icon.size.lg };
   const glyphSize = glyphSizesByDisplaySize[size];
 
+  if (isNonEmptyString(iconName) && !hasBackground) {
+    return (
+      <ColoredIcon
+        Icon={getIcon(iconName)}
+        color={iconColor}
+        size={glyphSize}
+        stroke={theme.icon.stroke.sm}
+      />
+    );
+  }
+
   if (isNonEmptyString(iconName)) {
     const Icon = getIcon(iconName);
-
-    if (!hasBackground) {
-      return (
-        <ColoredIcon
-          Icon={Icon}
-          color={iconColor}
-          size={glyphSize}
-          stroke={theme.icon.stroke.sm}
-        />
-      );
-    }
 
     return (
       <TintedIconTile
