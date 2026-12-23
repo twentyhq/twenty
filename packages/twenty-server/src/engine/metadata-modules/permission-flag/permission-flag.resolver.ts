@@ -88,7 +88,10 @@ export class PermissionFlagResolver {
     context,
     workspaceId,
   }: {
-    permissionFlag: PermissionFlagDTO;
+    permissionFlag: Pick<
+      PermissionFlagDTO,
+      'label' | 'description' | 'applicationId'
+    >;
     property: 'label' | 'description';
     context: { loaders: IDataloaders } & I18nContext;
     workspaceId: string;

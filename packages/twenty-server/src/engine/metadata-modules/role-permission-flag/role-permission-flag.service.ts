@@ -43,7 +43,7 @@ export class RolePermissionFlagService {
         ]),
     );
 
-    this.throwIfSomePermissionFlagsAreMissing(
+    this.validatePermissionFlagsExistOrThrow(
       permissionFlagKeys.filter(
         (permissionFlagKey) =>
           !permissionFlagUniversalIdentifierByKey.has(permissionFlagKey),
@@ -102,7 +102,7 @@ export class RolePermissionFlagService {
         ],
     );
 
-    this.throwIfSomePermissionFlagsAreMissing(
+    this.validatePermissionFlagsExistOrThrow(
       input.permissionFlagUniversalIdentifiers.filter(
         (permissionFlagUniversalIdentifier) =>
           !isDefined(
@@ -202,7 +202,7 @@ export class RolePermissionFlagService {
     return resultFlags;
   }
 
-  private throwIfSomePermissionFlagsAreMissing(
+  private validatePermissionFlagsExistOrThrow(
     missingPermissionFlags: string[],
   ): void {
     if (missingPermissionFlags.length === 0) {

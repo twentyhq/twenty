@@ -15,6 +15,16 @@ type StandardPermissionFlagPresentation = Partial<
     | 'position'
   >;
 
+const PRESENTATION_PROPERTIES = [
+  'label',
+  'description',
+  'icon',
+  'isRelevantForUsers',
+  'isRelevantForAgents',
+  'isRelevantForApiKeys',
+  'position',
+] as const satisfies (keyof StandardPermissionFlagPresentation)[];
+
 const EVERYONE = {
   isRelevantForUsers: true,
   isRelevantForAgents: true,
@@ -111,14 +121,13 @@ export const buildStandardPermissionFlagPresentationUpdates = ({
         return [];
       }
 
-      const isUpToDate = Object.entries(presentation).every(
-        ([property, value]) =>
-          permissionFlag[property as keyof StandardPermissionFlagPresentation] ===
-          value,
+      const updatedPermissionFlag = { ...permissionFlag, ...presentation };
+
+      const isUpToDate = PRESENTATION_PROPERTIES.every(
+        (property) =>
+          updatedPermissionFlag[property] === permissionFlag[property],
       );
 
-      return isUpToDate
-        ? []
-        : [{ ...permissionFlag, ...presentation, updatedAt: now }];
+      return isUpToDate ? [] : [{ ...updatedPermissionFlag, updatedAt: now }];
     },
   );

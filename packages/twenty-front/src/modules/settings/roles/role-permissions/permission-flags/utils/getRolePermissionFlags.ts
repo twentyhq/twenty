@@ -1,7 +1,7 @@
 import { type SettingsRolePermissionsSettingPermission } from '@/settings/roles/role-permissions/permission-flags/types/SettingsRolePermissionsSettingPermission';
+import { getApplicationPermissionFlags } from '@/settings/roles/role-permissions/permission-flags/utils/getApplicationPermissionFlags';
 import { isPermissionFlagRelevantForRole } from '@/settings/roles/role-permissions/permission-flags/utils/isPermissionFlagRelevantForRole';
 import { type RoleWithPartialMembers } from '@/settings/roles/types/RoleWithPartialMembers';
-import { isDefined } from 'twenty-shared/utils';
 
 export const getRolePermissionFlags = ({
   permissionFlags,
@@ -17,10 +17,10 @@ export const getRolePermissionFlags = ({
   applicationId: string | undefined;
   permissionType?: string;
 }): SettingsRolePermissionsSettingPermission[] =>
-  permissionFlags.filter(
-    (permissionFlag) =>
-      permissionFlag.applicationId === applicationId &&
-      (!isDefined(permissionType) ||
-        permissionFlag.permissionType === permissionType) &&
-      isPermissionFlagRelevantForRole({ permissionFlag, role }),
+  getApplicationPermissionFlags({
+    permissionFlags,
+    applicationId,
+    permissionType,
+  }).filter((permissionFlag) =>
+    isPermissionFlagRelevantForRole({ permissionFlag, role }),
   );
