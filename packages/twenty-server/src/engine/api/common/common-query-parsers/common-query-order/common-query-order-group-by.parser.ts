@@ -567,7 +567,7 @@ export class CommonQueryOrderGroupByParser {
         return null;
       }
 
-      if (isMatchedOnTargetPrimaryKeyGroupBy === true) {
+      if (isMatchedOnTargetPrimaryKeyGroupBy) {
         const groupableSubFields = getGroupableSubFieldsForCompositeType(
           nestedFieldMetadata.type,
         );

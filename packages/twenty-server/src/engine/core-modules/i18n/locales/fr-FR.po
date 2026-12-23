@@ -10561,6 +10561,11 @@ msgstr "Aucun modèle de classification n'est configuré."
 msgid "No connected account found for id \"{connectedAccountId}\""
 msgstr "Aucun compte connecté trouvé pour l'identifiant \"{connectedAccountId}\""
 
+#. js-lingui-id: clzF4d
+#: src/modules/calendar/calendar-event-creation-manager/services/calendar-event-composer.service.ts
+msgid "No Google, Microsoft or CalDAV account with calendar sync is available to you in this workspace"
+msgstr "Aucun compte Google, Microsoft ou CalDAV avec synchronisation du calendrier n'est disponible pour vous dans cet espace de travail"
+
 #. js-lingui-id: oRDTVp
 #: src/modules/calendar/calendar-event-creation-manager/services/calendar-event-composer.service.ts
 msgid "No Google, Microsoft or CalDAV account with calendar sync is connected in this workspace"
@@ -15550,6 +15555,11 @@ msgstr "L'emplacement d'instance de développement pour cette clé d'Organisatio
 msgid "The domain does not match your email domain."
 msgstr "Le domaine ne correspond pas au domaine de votre e-mail."
 
+#. js-lingui-id: NpS448
+#: src/engine/core-modules/application/application-package/utils/assert-tarball-integrity-or-throw.util.ts
+msgid "The downloaded application package does not match its published checksum, so it was not installed."
+msgstr "Le package d'application téléchargé ne correspond pas à sa somme de contrôle publiée, il n'a donc pas été installé."
+
 #. js-lingui-id: usKG5/
 #: src/engine/core-modules/tool/tools/email-tool/exceptions/email-tool.exception.ts
 msgid "The email content is invalid."
@@ -16435,6 +16445,11 @@ msgstr "Cette application n'est pas installée dans cet espace de travail. Deman
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-application-variable-scope.util.ts
 msgid "This application variable scope is not supported."
 msgstr "Cette portée de variable d'application n'est pas prise en charge."
+
+#. js-lingui-id: HhxejA
+#: src/engine/core-modules/application/application-registration-version/utils/resolve-expected-tarball-integrity-or-throw.util.ts
+msgid "This application version was changed on its registry after it was first seen, so it was not installed."
+msgstr "Cette version de l'application a été modifiée dans son registre après avoir été vue pour la première fois, elle n'a donc pas été installée."
 
 #. js-lingui-id: akCeIt
 #: src/engine/core-modules/billing/billing.exception.ts

@@ -61,11 +61,6 @@ msgstr ": Boş"
 msgid ": Future"
 msgstr ": Gelecek"
 
-#. js-lingui-id: uhan84
-#: src/modules/views/hooks/useComputeRecordRelationFilterLabelValue.tsx
-msgid ": Loading..."
-msgstr ": Yükleniyor..."
-
 #. js-lingui-id: Nk/d+Z
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
 msgid ": Not"
@@ -440,6 +435,12 @@ msgstr "{0} · {1}"
 msgid "{0} bounced or complained"
 msgstr "{0} geri döndü veya şikayette bulundu"
 
+#. js-lingui-id: 6aUEfe
+#. placeholder {0}: filter.label
+#: src/modules/page-layout/dashboard-filters/components/DashboardFilterChipDropdown.tsx
+msgid "{0} conditions"
+msgstr "{0} koşul"
+
 #. js-lingui-id: C+O9y6
 #. placeholder {0}: objectMetadataItem.labelSingular
 #: src/modules/side-panel/pages/record-creation-form/components/SidePanelRecordCreationFormPage.tsx
@@ -463,6 +464,12 @@ msgstr "{0} gün"
 #: src/modules/page-layout/hooks/useCreatePendingFieldsWidgetViews.ts
 msgid "{0} Fields"
 msgstr "{0} Alan"
+
+#. js-lingui-id: 9+xfjf
+#. placeholder {0}: recordFilter.label
+#: src/modules/views/editable-chip/components/EditableFilterDropdownButton.tsx
+msgid "{0} filter"
+msgstr "{0} filtre"
 
 #. js-lingui-id: l8kqMU
 #. placeholder {0}: loadBalanceObjectMetadataItem.labelPlural
@@ -832,6 +839,11 @@ msgstr "{count} alıcı"
 msgid "{countNonRelation, plural, one {# field} other {# fields}}"
 msgstr "{countNonRelation, plural, one {# alan} other {# alan}}"
 
+#. js-lingui-id: 3+for0
+#: src/modules/object-record/object-filter-dropdown/utils/getCountryFilterDisplayValue.ts
+msgid "{countryCount, plural, one {# country} other {# countries}}"
+msgstr "{countryCount, plural, one {# ülke} other {# ülke}}"
+
 #. js-lingui-id: Ml3Iez
 #: src/modules/settings/billing/hooks/usePurchaseCreditOneTimeTopUp.tsx
 msgid "{creditAmount, plural, one {{creditAmountDisplay} credit added.} other {{creditAmountDisplay} credits added.}}"
@@ -966,6 +978,12 @@ msgstr "{recordLabel} üzerinde {fieldCount} alan"
 #: src/modules/page-layout/widgets/fields/components/FieldsConfigurationEditor.tsx
 msgid "{fieldLabel} · Visibility"
 msgstr "{fieldLabel} · Görünürlük"
+
+#. js-lingui-id: Q6lSje
+#: src/modules/object-record/record-filter/components/RecordFilterChip.tsx
+#: src/modules/views/components/ViewPresetFilterChip.tsx
+msgid "{fieldLabel} filter"
+msgstr "{fieldLabel} filtresi"
 
 #. js-lingui-id: /9/Y5z
 #: src/modules/spreadsheet-import/steps/components/UploadStep/components/DropZone.tsx
@@ -1134,6 +1152,23 @@ msgstr "{label} (Otomatik)"
 msgid "{label} (deprecated)"
 msgstr "{label} (kullanımdan kaldırıldı)"
 
+#. js-lingui-id: 6cIOfZ
+#: src/modules/views/components/SoftDeleteFilterChip.tsx
+msgid "{label} filter"
+msgstr "{label} filtresi"
+
+#. js-lingui-id: SJ7pLq
+#: src/modules/views/editable-chip/components/EditableSortChip.tsx
+#: src/modules/views/editable-chip/components/EditableSortChip.tsx
+msgid "{label} sort"
+msgstr "{label} sıralaması"
+
+#. js-lingui-id: PhDePs
+#: src/modules/object-record/record-filter/components/RecordFilterChipValueInput.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardFilterDefaultValueInlineInput.tsx
+msgid "{label} value"
+msgstr "{label} değeri"
+
 #. js-lingui-id: q8vaHD
 #: src/modules/object-core/workflows/versions/components/CoreWorkflowVersionsListItem.tsx
 msgid "{label}, {statusLabel}"
@@ -1290,6 +1325,11 @@ msgstr "{positionLabel} kaydı önceliklidir"
 msgid "{prefilledCount} of {fieldCount} fields prefilled"
 msgstr "{fieldCount} alanın {prefilledCount} tanesi önceden dolduruldu"
 
+#. js-lingui-id: NOJJ2Z
+#: src/modules/views/editable-chip/components/EditableSortChip.tsx
+msgid "{propertyLabel}, {directionLabel}"
+msgstr "{propertyLabel} - {directionLabel}"
+
 #. js-lingui-id: LA2w8d
 #: src/modules/settings/applications/components/SettingsApplicationConnectionProviderSection.tsx
 msgid "{providerDisplayName} OAuth is not yet set up by your server administrator. They need to fill in the OAuth client ID and secret on the application registration before you can add a connection."
@@ -1412,6 +1452,11 @@ msgstr "{ruleLabel} olduğunda {ruleOperationsLabel}"
 #: src/modules/object-core/agents/components/CoreAgentRunConversation.tsx
 msgid "{runCount, plural, one {# turn} other {# turns}}"
 msgstr "{runCount, plural, one {# tur} other {# tur}}"
+
+#. js-lingui-id: 1dBEjB
+#: src/modules/settings/billing/components/SettingsBillingSubscriptionInfo.tsx
+msgid "{scheduledPlanLabel} (new)"
+msgstr "{scheduledPlanLabel} (yeni)"
 
 #. js-lingui-id: yHihjH
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceUsageLimitModal.tsx
@@ -1717,7 +1762,18 @@ msgstr "≈ 10.000 iş akışı adımı"
 msgid "≈ 100 AI tasks/week"
 msgstr "≈ haftada 100 AI görevi"
 
+#. js-lingui-id: VIKLFF
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+msgid "≈ 20,000 workflow steps"
+msgstr "≈ 20.000 iş akışı adımı"
+
+#. js-lingui-id: 7djVDS
+#: src/modules/settings/billing/constants/SettingsBillingPersonalAiUsageComparisonRow.ts
+msgid "≈ 200 AI tasks/week"
+msgstr "≈ haftada 200 yapay zeka görevi"
+
 #. js-lingui-id: qjBGD6
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "≈ 40,000 workflow steps"
 msgstr "≈ 40.000 iş akışı adımı"
@@ -1729,6 +1785,7 @@ msgid "≈ 50,000 workflow steps"
 msgstr "≈ 50.000 iş akışı adımı"
 
 #. js-lingui-id: bLGKEo
+#: src/modules/settings/billing/constants/SettingsBillingPersonalAiUsageComparisonRow.ts
 #: src/modules/settings/billing/constants/SettingsBillingPersonalAiUsageComparisonRow.ts
 msgid "≈ 500 AI tasks/week"
 msgstr "≈ haftada 500 AI görevi"
@@ -1774,8 +1831,17 @@ msgstr "${priceDisplay} kullanıcı başına/yıl"
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "$1 per credit, from $20/month"
 msgstr "Kredi başına $1, aylık $20'dan başlayan fiyatlarla"
+
+#. js-lingui-id: xI1JuW
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+msgid "$7/account/month"
+msgstr "$7/hesap/ay"
 
 #. js-lingui-id: Cx0xl3
 #: src/modules/workflow/workflow-steps/workflow-actions/delay-actions/components/WorkflowEditActionDelay.tsx
@@ -1802,6 +1868,13 @@ msgstr "Ortalama olarak bunlardan biri için 1 kredi yeterlidir"
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "1 credit/user/month"
 msgstr "Kullanıcı başına ayda 1 kredi"
+
+#. js-lingui-id: 1u3nEe
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+msgid "1 free account/user"
+msgstr "1 ücretsiz hesap/kullanıcı"
 
 #. js-lingui-id: 4pzLrc
 #: src/modules/settings/data-model/object-details/components/SettingsObjectRelationItemTableRow.tsx
@@ -1839,7 +1912,14 @@ msgstr "1 yıl"
 msgid "1. Email"
 msgstr "1. E-posta"
 
+#. js-lingui-id: gk85TS
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+msgid "10 free hours/user/month"
+msgstr "10 ücretsiz saat/kullanıcı/ay"
+
 #. js-lingui-id: 6WQdu8
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "100 per minute"
@@ -1860,9 +1940,15 @@ msgstr "15 gün"
 msgid "2 Columns"
 msgstr "2 Sütun"
 
+#. js-lingui-id: zuUNV3
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+msgid "2 credits/user/month"
+msgstr "2 kredi/kullanıcı/ay"
+
 #. js-lingui-id: Ur5nZV
-#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
-#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingLogRetentionComparisonRow.ts
+#: src/modules/settings/billing/constants/SettingsBillingLogRetentionComparisonRow.ts
+#: src/modules/settings/billing/constants/SettingsBillingLogRetentionComparisonRow.ts
 msgid "2 hours"
 msgstr "2 saat"
 
@@ -1870,6 +1956,12 @@ msgstr "2 saat"
 #: src/modules/settings/developers/constants/ExpirationDates.ts
 msgid "2 years"
 msgstr "2 yıl"
+
+#. js-lingui-id: 59E88f
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+msgid "20 free hours/user/month"
+msgstr "20 ücretsiz saat/kullanıcı/ay"
 
 #. js-lingui-id: 8aH7ml
 #: src/modules/logic-functions/components/LogicFunctionExecutionResult.tsx
@@ -1911,10 +2003,13 @@ msgstr "30 gün"
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "30+"
 msgstr "30+"
 
 #. js-lingui-id: OEhEma
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "4 credits/user/month"
 msgstr "Kullanıcı başına ayda 4 kredi"
@@ -2691,6 +2786,7 @@ msgstr "Dosya, kayıt veya beceri ekle"
 #. js-lingui-id: vCSBPD
 #: src/modules/object-record/advanced-filter/side-panel/components/AdvancedFilterSidePanelCreateRootFilterButton.tsx
 #: src/modules/object-record/advanced-filter/side-panel/components/AdvancedFilterSidePanelCreateRootFilterButton.tsx
+#: src/modules/views/components/ViewBarDetailsAddFilterButton.tsx
 #: src/modules/views/components/ViewBarDetailsAddFilterButton.tsx
 msgid "Add filter"
 msgstr "Filtreyi ekle"
@@ -4102,6 +4198,7 @@ msgstr "Kehribar"
 #: src/modules/object-record/record-field/ui/form-types/components/FormCurrencyFieldInput.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceCreditGrantModal.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceCreditGrantsTable.tsx
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 #: src/modules/settings/billing/utils/getUsageLimitAmountInput.ts
 #: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
@@ -4261,6 +4358,7 @@ msgstr "Yanıtlar"
 
 #. js-lingui-id: lu2qW5
 #: src/modules/page-layout/dashboard-filters/components/DashboardBooleanFilterDropdownContent.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardFilterChipDropdown.tsx
 msgid "Any"
 msgstr "Herhangi biri"
 
@@ -4895,6 +4993,7 @@ msgstr "artan"
 #: src/modules/object-record/object-sort-dropdown/components/ObjectSortDropdownButton.tsx
 #: src/modules/object-record/object-sort-dropdown/components/ObjectSortDropdownButton.tsx
 #: src/modules/side-panel/pages/page-layout/components/record-table-settings/RecordTableSettingsSortsContent.tsx
+#: src/modules/views/editable-chip/components/EditableSortChip.tsx
 #: src/modules/views/editable-chip/components/EditableSortChip.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/find-records-action/components/WorkflowFindRecordsSorts.tsx
 msgid "Ascending"
@@ -5698,6 +5797,7 @@ msgid "Billed monthly"
 msgstr "Aylık faturalandırılır"
 
 #. js-lingui-id: LvsN4a
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 msgid "Billed per"
 msgstr "Şu birim üzerinden faturalandırılır"
@@ -6035,6 +6135,12 @@ msgstr "{applicationName} ile birlikte gelir"
 msgid "Burst"
 msgstr "Ani artış"
 
+#. js-lingui-id: 9L4esT
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgctxt "call kind"
+msgid "Busy"
+msgstr "Meşgul"
+
 #. js-lingui-id: yjeERL
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
 msgid "button"
@@ -6241,14 +6347,31 @@ msgstr "Takvim Görünümü"
 msgid "Calendar widget"
 msgstr "Takvim bileşeni"
 
+#. js-lingui-id: 6nJheT
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgctxt "call kind"
+msgid "Call"
+msgstr "Çağrı"
+
 #. js-lingui-id: oQhLzs
 #: src/modules/side-panel/pages/ai-chat-tool-call/components/SidePanelAiChatToolCallPageContent.tsx
 msgid "Call ID"
 msgstr "Çağrı ID"
 
+#. js-lingui-id: 1JMm/F
+#: src/modules/activities/timeline-activities/rows/call/components/EventCardCall.tsx
+#: src/modules/activities/timeline-activities/rows/call/components/EventCardCall.tsx
+msgid "Call not found"
+msgstr "Çağrı bulunamadı"
+
 #. js-lingui-id: cHma9m
 #: src/modules/activities/calendar/components/CalendarEventCallRecorderAvatar.tsx
 msgid "Call recorder"
+msgstr "Çağrı kaydedici"
+
+#. js-lingui-id: ZChgvl
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+msgid "Call Recorder"
 msgstr "Çağrı kaydedici"
 
 #. js-lingui-id: wYLT8I
@@ -7439,7 +7562,6 @@ msgstr "Pano güvenli bir bağlantı (HTTPS) gerektirir. Kopyalamayı etkinleşt
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
 #: src/modules/object-record/object-sort-dropdown/components/ObjectSortDropdownButton.tsx
 #: src/modules/onboarding/components/OnboardingSkipDialog.tsx
-#: src/modules/page-layout/dashboard-filters/components/DashboardFilterDropdownHeader.tsx
 #: src/modules/related-record-paths/components/SettingsObjectRelatedRecordPathPicker.tsx
 #: src/modules/settings/applications/components/SettingsApplicationScreenshotLightbox.tsx
 #: src/modules/settings/experience/components/BrowserNotificationSetupDialog.tsx
@@ -7504,7 +7626,7 @@ msgid "Close side panel"
 msgstr "Yan paneli kapat"
 
 #. js-lingui-id: DywiB6
-#: src/modules/pane-page/components/SecondPaneCloseButton.tsx
+#: src/modules/pane-page/components/SecondPaneHeaderButtons.tsx
 msgid "Close split view"
 msgstr "Bölünmüş görünümü kapat"
 
@@ -7967,6 +8089,7 @@ msgid "Computed on read, so it has no stored value to index"
 msgstr "Okuma sırasında hesaplanır, dolayısıyla dizine eklenecek depolanmış bir değeri yoktur"
 
 #. js-lingui-id: wpT1VN
+#: src/modules/page-layout/dashboard-filters/components/DashboardFilterDefaultValueField.tsx
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
 #: src/modules/validation-rules/components/ValidationRuleExpressionEditor.tsx
@@ -7986,6 +8109,7 @@ msgstr "Koşullu kullanılabilirlik"
 
 #. js-lingui-id: 0CuAor
 #: src/modules/object-core/filters/components/CoreObjectFiltersBuilder.tsx
+#: src/modules/object-record/record-filter/components/RecordFilterChipOperandMenu.tsx
 #: src/modules/side-panel/pages/page-layout/components/ChartFiltersSettings.tsx
 #: src/modules/side-panel/pages/page-layout/components/record-table-settings/RecordTableSettingsFilters.tsx
 #: src/modules/workflow/workflow-steps/filters/components/WorkflowStepFilterBuilder.tsx
@@ -8369,7 +8493,7 @@ msgid "Connected"
 msgstr "Bağlı"
 
 #. js-lingui-id: o+a0y2
-#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
+#: src/modules/settings/applications/utils/getApplicationBillingPriceUnitOptions.ts
 msgid "Connected account"
 msgstr "Bağlı hesap"
 
@@ -8459,6 +8583,11 @@ msgstr "İş Akışı veya Yapay Zekâ özelliklerini kullanmaya devam etmek iç
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
 msgid "container"
 msgstr "kapsayıcı"
+
+#. js-lingui-id: V3hvHK
+#: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
+msgid "contains"
+msgstr "i̇çerir"
 
 #. js-lingui-id: /5mghO
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
@@ -9586,6 +9715,8 @@ msgstr "Kredi paketi"
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "Credit packs"
 msgstr "Kredi paketleri"
 
@@ -9985,6 +10116,8 @@ msgstr "Özel sağlayıcılar, {0} koltuğa kadar ücretsizdir. Bu örnekte {1} 
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "Custom roles"
 msgstr "Özel roller"
 
@@ -10011,8 +10144,9 @@ msgid "Custom views"
 msgstr "Özel görünümler"
 
 #. js-lingui-id: T8n/Qf
-#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
-#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingLogRetentionComparisonRow.ts
+#: src/modules/settings/billing/constants/SettingsBillingLogRetentionComparisonRow.ts
+#: src/modules/settings/billing/constants/SettingsBillingLogRetentionComparisonRow.ts
 msgid "Custom, up to 3 years"
 msgstr "Özel, 3 yıla kadar"
 
@@ -10069,6 +10203,11 @@ msgstr "Alan ayarlarını özelleştir"
 #: src/modules/object-record/record-table/record-table-header/components/RecordTableHeaderPlusButtonContent.tsx
 msgid "Customize fields"
 msgstr "Alanları özelleştir"
+
+#. js-lingui-id: faqkHL
+#: src/modules/object-record/record-filter/components/RecordFilterChip.tsx
+msgid "Customize filter"
+msgstr "Filtreyi özelleştir"
 
 #. js-lingui-id: s60PUr
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectLayout.tsx
@@ -10163,6 +10302,7 @@ msgid "Daily, kept 30 days"
 msgstr "Günlük, 30 gün saklanır"
 
 #. js-lingui-id: Zz6Cxn
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 #: src/modules/settings/billing/components/SettingsBillingLimitEditForm.tsx
 #: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
 #: src/modules/settings/developers/components/SettingsDevelopersWebhookForm.tsx
@@ -10573,6 +10713,13 @@ msgstr "Varsayılan Rol"
 msgid "Default Role"
 msgstr "Varsayılan Rol"
 
+#. js-lingui-id: TlEEts
+#: src/modules/page-layout/dashboard-filters/components/DashboardFilterDefaultValueField.tsx
+#: src/modules/side-panel/pages/page-layout/components/DashboardFilterCreateForm.tsx
+#: src/modules/side-panel/pages/page-layout/components/SidePanelDashboardFilterSettings.tsx
+msgid "Default value"
+msgstr "Varsayılan değer"
+
 #. js-lingui-id: aQ8swY
 #: src/modules/settings/data-model/fields/forms/boolean/constants/SettingsBooleanFieldFormDefinition.ts
 #: src/modules/settings/data-model/fields/forms/currency/constants/SettingsCurrencyFieldFormDefinition.ts
@@ -10661,6 +10808,8 @@ msgstr "sil"
 #: src/modules/page-layout/widgets/fields/components/FieldsConfigurationGroupDropdown.tsx
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminDeleteJobsConfirmationModal.tsx
 #: src/modules/settings/admin-panel/health-status/components/SettingsAdminQueueJobRowDropdownMenu.tsx
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 #: src/modules/settings/billing/components/SettingsBillingLimitEditForm.tsx
 #: src/modules/settings/data-model/object-details/components/SettingsObjectFieldDisabledActionDropdown.tsx
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
@@ -10940,6 +11089,11 @@ msgstr "Seçeneği sil"
 msgid "Delete or transfer this app registration"
 msgstr "Bu uygulama kaydını silin veya devredin"
 
+#. js-lingui-id: SCB5ix
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "Delete price"
+msgstr "Fiyatı sil"
+
 #. js-lingui-id: LUsa0/
 #: src/modules/workflow/workflow-steps/workflow-actions/constants/actions/DeleteRecordAction.ts
 msgid "Delete Record"
@@ -11009,6 +11163,11 @@ msgstr "Bu entegrasyonu sil"
 #: src/modules/settings/billing/components/SettingsBillingLimitEditForm.tsx
 msgid "Delete this limit?"
 msgstr "Bu sınır silinsin mi?"
+
+#. js-lingui-id: yfPdsb
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "Delete this price"
+msgstr "Bu fiyatı sil"
 
 #. js-lingui-id: c0vHQI
 #: src/modules/settings/roles/role-settings/components/SettingsRoleSettings.tsx
@@ -11179,6 +11338,7 @@ msgstr "azalan"
 #: src/modules/object-record/object-sort-dropdown/components/ObjectSortDropdownButton.tsx
 #: src/modules/object-record/object-sort-dropdown/components/ObjectSortDropdownButton.tsx
 #: src/modules/side-panel/pages/page-layout/components/record-table-settings/RecordTableSettingsSortsContent.tsx
+#: src/modules/views/editable-chip/components/EditableSortChip.tsx
 #: src/modules/views/editable-chip/components/EditableSortChip.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/find-records-action/components/WorkflowFindRecordsSorts.tsx
 msgid "Descending"
@@ -11662,6 +11822,11 @@ msgstr "Dokümantasyon"
 msgid "Does not repeat"
 msgstr "Tekrarlamaz"
 
+#. js-lingui-id: 1JWTz1
+#: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
+msgid "doesn't contain"
+msgstr "i̇çermiyor"
+
 #. js-lingui-id: U9q4zF
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
 msgid "Doesn't contain"
@@ -11758,6 +11923,8 @@ msgid "down to fields"
 msgstr "alanlara kadar"
 
 #. js-lingui-id: 6ujaBZ
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "down to fields and rows"
@@ -12404,6 +12571,7 @@ msgid "Email addresses that opted out of campaign emails, a topic, or open and c
 msgstr "Kampanya e-postalarını, bir konuyu veya açma ve tıklama takibini devre dışı bırakan e-posta adresleri"
 
 #. js-lingui-id: yX/pF3
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "Email and chat"
@@ -13222,6 +13390,16 @@ msgstr "Metninizi girin"
 msgid "Enter your two-factor authentication code to confirm."
 msgstr "Onaylamak için iki faktörlü kimlik doğrulama kodunuzu girin."
 
+#. js-lingui-id: GpB8YV
+#: src/modules/settings/billing/constants/BillingPlanLabels.ts
+msgid "Enterprise"
+msgstr "Kurumsal"
+
+#. js-lingui-id: rmZVdg
+#: src/modules/settings/components/SettingsEnterpriseFeatureGateCard.tsx
+msgid "Enterprise feature"
+msgstr ""
+
 #. js-lingui-id: YKwRCb
 #: src/modules/salesfarce/components/SalesfarceBadge.tsx
 msgid "Enterprise only"
@@ -13318,6 +13496,11 @@ msgstr "Uygulama silinirken hata oluştu"
 msgid "Error deleting invitation"
 msgstr "Davet silinirken hata"
 
+#. js-lingui-id: FsJTZF
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "Error deleting price"
+msgstr "Fiyat silinirken hata oluştu"
+
 #. js-lingui-id: cyvTSq
 #: src/modules/settings/security/components/sso/SettingsSecuritySsoRowDropdownMenu.tsx
 msgid "Error deleting SSO Identity Provider"
@@ -13332,6 +13515,11 @@ msgstr "SSO Kimlik Sağlayıcısı düzenlenirken hata"
 #: src/modules/activities/timeline-activities/rows/calendar/components/EventCardCalendarEvent.tsx
 msgid "Error loading calendar event"
 msgstr "Takvim etkinliği yüklenirken hata"
+
+#. js-lingui-id: 5zcL7M
+#: src/modules/activities/timeline-activities/rows/call/components/EventCardCall.tsx
+msgid "Error loading call"
+msgstr "Arama yüklenirken hata oluştu"
 
 #. js-lingui-id: 2GvilU
 #: src/modules/activities/timeline-activities/rows/message/components/EventCardMessage.tsx
@@ -13378,6 +13566,11 @@ msgstr "Değişken sıfırlanırken hata oluştu"
 msgid "Error rotating client secret"
 msgstr "İstemci gizli anahtarı yenilenirken hata oluştu"
 
+#. js-lingui-id: wbaWJF
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "Error saving price"
+msgstr "Fiyat kaydedilirken hata oluştu"
+
 #. js-lingui-id: 2AvJlR
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
 msgid "Error transferring the Organization key"
@@ -13388,11 +13581,6 @@ msgstr "Kuruluş anahtarı aktarılırken hata oluştu"
 #: src/modules/settings/applications/hooks/useUninstallApplication.ts
 msgid "Error uninstalling application."
 msgstr ""
-
-#. js-lingui-id: G+FtVP
-#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
-msgid "Error updating prices"
-msgstr "Fiyatlar güncellenirken hata oluştu"
 
 #. js-lingui-id: fQYyhK
 #: src/pages/settings/applications/tabs/SettingsApplicationRegistrationOAuthTab.tsx
@@ -14106,6 +14294,11 @@ msgstr "Başarısız"
 msgid "Failed · 14d"
 msgstr "Başarısız · 14g"
 
+#. js-lingui-id: FFlA6N
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgid "Failed call"
+msgstr "Başarısız arama"
+
 #. js-lingui-id: hGfbkg
 #: src/modules/activities/files/utils/downloadFile.ts
 msgid "Failed downloading file"
@@ -14721,7 +14914,9 @@ msgstr "Geri döner"
 
 #. js-lingui-id: ocUvR+
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownBooleanSelect.tsx
+#: src/modules/object-record/object-filter-dropdown/hooks/useGetInitialFilterValue.ts
 #: src/modules/object-record/record-board/record-board-column/utils/getAggregateOperationShortLabel.ts
+#: src/modules/object-record/record-filter/hooks/useGetRecordFilterDisplayValue.ts
 #: src/modules/object-record/record-form/components/RecordFormBooleanFieldInput.tsx
 #: src/modules/page-layout/dashboard-filters/components/DashboardBooleanFilterChip.tsx
 #: src/modules/page-layout/dashboard-filters/components/DashboardBooleanFilterDropdownContent.tsx
@@ -15697,6 +15892,8 @@ msgstr "Tam yükseklikte Widget"
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "Fully customizable"
 msgstr "Tamamen özelleştirilebilir"
 
@@ -16458,6 +16655,7 @@ msgstr "Gizli"
 #: src/modules/object-record/advanced-filter/components/AdvancedFilterFieldSelectMenu.tsx
 #: src/modules/object-record/object-sort-dropdown/components/ObjectSortDropdownButton.tsx
 #: src/modules/views/components/ViewBarFilterDropdownFieldSelectMenu.tsx
+#: src/modules/views/editable-chip/components/EditableFilterChipFieldMenu.tsx
 msgid "Hidden fields"
 msgstr "Gizli Alanlar"
 
@@ -17242,6 +17440,11 @@ msgstr "Koltuk başına dahil"
 msgid "Includes"
 msgstr "İçerir"
 
+#. js-lingui-id: RLj2uV
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgid "Incoming call"
+msgstr "Gelen arama"
+
 #. js-lingui-id: mtGDyy
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingContent.tsx
 #: src/modules/settings/billing/components/SettingsBillingSubscriptionInfo.tsx
@@ -17294,6 +17497,11 @@ msgstr "Dizin oluşturuldu"
 #: src/modules/settings/data-model/object-details/components/tabs/SettingsObjectIndexesSection.tsx
 msgid "Index deleted"
 msgstr "Dizin silindi"
+
+#. js-lingui-id: R8LmVW
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+msgid "Index management"
+msgstr "Dizin yönetimi"
 
 #. js-lingui-id: pZ/USH
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
@@ -17615,7 +17823,7 @@ msgid "Invalid 2FA information."
 msgstr "Geçersiz 2FA bilgisi."
 
 #. js-lingui-id: 5zbbOn
-#: src/modules/settings/applications/validation-schemas/applicationRegistrationPricingFormSchema.ts
+#: src/modules/settings/applications/validation-schemas/applicationRegistrationPriceFormSchema.ts
 msgid "Invalid amount"
 msgstr "Geçersiz tutar"
 
@@ -17874,11 +18082,21 @@ msgstr "Faturalar"
 msgid "Iris"
 msgstr "İris"
 
+#. js-lingui-id: e0sHua
+#: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
+msgid "is"
+msgstr "'dir"
+
 #. js-lingui-id: W153SA
 #: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterOperatorLabel.ts
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
 msgid "Is"
 msgstr "'dir"
+
+#. js-lingui-id: EKHLgg
+#: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
+msgid "is after or equal"
+msgstr "sonra veya eşit"
 
 #. js-lingui-id: jI6+Q3
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
@@ -17890,25 +18108,50 @@ msgstr "Sonra veya eşit"
 msgid "Is any of"
 msgstr "Şunlardan herhangi biridir"
 
+#. js-lingui-id: c5G6RY
+#: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
+msgid "is before"
+msgstr "önceki tarihte olan"
+
 #. js-lingui-id: NgIlDJ
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
 msgid "Is before"
 msgstr "Önceki tarihte olan"
+
+#. js-lingui-id: w69moh
+#: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
+msgid "is between"
+msgstr "arasında"
 
 #. js-lingui-id: mayM2x
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
 msgid "Is between"
 msgstr "Arasında"
 
+#. js-lingui-id: 5YQ+ks
+#: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
+msgid "is empty"
+msgstr "boş olan"
+
 #. js-lingui-id: Hte7bc
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
 msgid "Is empty"
 msgstr "Boş olan"
 
+#. js-lingui-id: 8+pwcF
+#: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
+msgid "is in future"
+msgstr "gelecekte olan"
+
 #. js-lingui-id: glSyvW
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
 msgid "Is in future"
 msgstr "Gelecekte olan"
+
+#. js-lingui-id: ZP475r
+#: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
+msgid "is in past"
+msgstr "geçmişte olan"
 
 #. js-lingui-id: F9Vw4E
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
@@ -17919,6 +18162,11 @@ msgstr "Geçmişte olan"
 #: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterOperatorLabel.ts
 msgid "Is none of"
 msgstr "Şunların hiçbiri değildir"
+
+#. js-lingui-id: kihN8/
+#: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
+msgid "is not"
+msgstr "farklı olan"
 
 #. js-lingui-id: 5pz6vU
 #: src/modules/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterOperatorLabel.ts
@@ -17976,10 +18224,20 @@ msgstr "geçerli bir URL değil"
 msgid "is not a valid UUID"
 msgstr "geçerli bir UUID değil"
 
+#. js-lingui-id: Y6yeW3
+#: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
+msgid "is not empty"
+msgstr "boş değil"
+
 #. js-lingui-id: ldI7NO
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
 msgid "Is not empty"
 msgstr "Boş olmayan"
+
+#. js-lingui-id: fcAA4A
+#: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
+msgid "is not null"
+msgstr "null olmayan"
 
 #. js-lingui-id: HQFVAU
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
@@ -17990,6 +18248,11 @@ msgstr "Null olmayan"
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
 msgid "Is relative"
 msgstr "İzafî olan"
+
+#. js-lingui-id: 7YHIRC
+#: src/modules/object-record/object-filter-dropdown/utils/getOperandSegmentLabel.ts
+msgid "is today{timeZoneAbbreviationSuffix}"
+msgstr "bugün{timeZoneAbbreviationSuffix}"
 
 #. js-lingui-id: 8vhfz7
 #: src/modules/object-record/object-filter-dropdown/utils/getOperandLabel.ts
@@ -18293,6 +18556,7 @@ msgstr "Laboratuvar"
 
 #. js-lingui-id: 87a/t/
 #: src/modules/object-record/record-field/ui/meta-types/input/components/LinksFieldEditInputs.tsx
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 #: src/modules/settings/mcp-servers/components/SettingsMcpServerLabelField.tsx
 #: src/modules/settings/mcp-servers/components/SettingsMcpServersTable.tsx
 #: src/modules/settings/translations/components/SettingsMetadataTranslationsSection.tsx
@@ -18315,7 +18579,7 @@ msgid "Label is not transliterable"
 msgstr "Etiket transliterasyon yapılamaz"
 
 #. js-lingui-id: w8Rv8T
-#: src/modules/settings/applications/validation-schemas/applicationRegistrationPricingFormSchema.ts
+#: src/modules/settings/applications/validation-schemas/applicationRegistrationPriceFormSchema.ts
 #: src/modules/settings/mcp-servers/validation-schemas/mcpServerFormSchema.ts
 #: src/pages/settings/admin-panel/SettingsAdminNewAiModel.tsx
 #: src/pages/settings/admin-panel/SettingsAdminNewAiProvider.tsx
@@ -19027,10 +19291,10 @@ msgstr "Sınırlar"
 msgid "Limits could not be loaded."
 msgstr "Sınırlar yüklenemedi."
 
-#. js-lingui-id: iGG0MA
+#. js-lingui-id: ZqqV9c
 #: src/modules/settings/billing/components/SettingsBillingLimitsTable.tsx
-msgid "Limits on members, API keys and apps require the Organization plan."
-msgstr "Üyeler, API anahtarları ve uygulamalar için sınırlar Organization planını gerektirir."
+msgid "Limits on members, API keys and apps require the {usageLimitPlanLabel} plan."
+msgstr ""
 
 #. js-lingui-id: DXCDta
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
@@ -19139,6 +19403,11 @@ msgstr "bir {objectLabel} bağladı"
 #: src/modules/ai-chat/usage/components/AiChatContextChatDetailsFields.tsx
 msgid "Linked records"
 msgstr "Bağlantılı kayıtlar"
+
+#. js-lingui-id: ZAl4Is
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+msgid "LinkedIn messaging"
+msgstr "LinkedIn mesajlaşması"
 
 #. js-lingui-id: tVNrrY
 #: src/modules/settings/data-model/constants/SettingsCompositeFieldTypeConfigs.ts
@@ -19399,15 +19668,16 @@ msgstr "İlerlemeniz yükleniyor"
 
 #. js-lingui-id: Z3FXyt
 #: src/modules/activities/timeline-activities/rows/calendar/components/EventCardCalendarEvent.tsx
+#: src/modules/activities/timeline-activities/rows/call/components/EventCardCall.tsx
 #: src/modules/activities/timeline-activities/rows/message/components/EventCardMessage.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
 #: src/modules/object-record/record-field/ui/form-types/components/FormRelationFilterValueInputDropdownContent.tsx
+#: src/modules/object-record/record-filter/hooks/useComputeRelationFilterDisplayValue.ts
 #: src/modules/page-layout/dashboard-filters/components/DashboardRelationFilterRecordPicker.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminVersionDisplay.tsx
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentEntityPickerDropdown.tsx
-#: src/modules/views/hooks/useComputeRelationFilterDisplayValue.ts
 #: src/pages/settings/ai/components/SettingsAiBehaviorModeSelect.tsx
 msgid "Loading..."
 msgstr "Yükleniyor..."
@@ -19427,6 +19697,8 @@ msgid "Local"
 msgstr "Yerel"
 
 #. js-lingui-id: 7VBQ2j
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
@@ -19476,11 +19748,16 @@ msgid "Log out all other devices"
 msgstr "Diğer tüm cihazlardan çıkış yap"
 
 #. js-lingui-id: qakNlV
-#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingLogRetentionComparisonRow.ts
 #: src/modules/settings/security/components/SettingsSecuritySettings.tsx
 #: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
 msgid "Log retention"
 msgstr "Günlük saklama süresi"
+
+#. js-lingui-id: +wPzzT
+#: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
+msgid "Log retention drops to {targetLogRetention} and older logs are deleted."
+msgstr "Günlük saklama süresi {targetLogRetention} değerine düşer ve eski günlükler silinir."
 
 #. js-lingui-id: ZQMmpY
 #: src/modules/log-console/components/LogConsole.tsx
@@ -20051,10 +20328,10 @@ msgstr "ben"
 #: src/modules/object-record/record-field/ui/form-types/components/FormRelationFilterValueInput.tsx
 #: src/modules/object-record/record-field/ui/form-types/components/FormRelationFilterValueInputDropdownContent.tsx
 #: src/modules/object-record/record-field/ui/form-types/components/FormRelationFilterValueInputDropdownContent.tsx
+#: src/modules/object-record/record-filter/utils/computeRelationFilterDisplayValue.ts
 #: src/modules/page-layout/dashboard-filters/components/DashboardRelationFilterRecordPicker.tsx
 #: src/modules/page-layout/dashboard-filters/components/DashboardRelationFilterRecordPicker.tsx
 #: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionValueInput.tsx
-#: src/modules/views/utils/computeRelationFilterDisplayValue.ts
 msgid "Me"
 msgstr "Ben"
 
@@ -20107,7 +20384,7 @@ msgstr ""
 #: src/modules/log-console/constants/LogConsolePageViewColumns.tsx
 #: src/modules/log-console/constants/LogConsoleSources.tsx
 #: src/modules/log-console/constants/LogConsoleSources.tsx
-#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
+#: src/modules/settings/applications/utils/getApplicationBillingPriceUnitOptions.ts
 msgid "Member"
 msgstr "Üye"
 
@@ -20442,6 +20719,11 @@ msgstr "Dakikalar"
 msgid "Minutes between triggers"
 msgstr "Tetkikler arasındaki dakikalar"
 
+#. js-lingui-id: CegUTw
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgid "Missed call"
+msgstr "Cevapsız arama"
+
 #. js-lingui-id: 0z4Od/
 #: src/pages/settings/applications/components/SettingsClaimApplicationSection.tsx
 msgid "Missing authorization URL"
@@ -20630,6 +20912,11 @@ msgstr "aylık"
 #: src/modules/settings/enterprise/components/EnterprisePlanModal.tsx
 msgid "Monthly"
 msgstr "Aylık"
+
+#. js-lingui-id: tIs2Ao
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "Monthly amount for new installations"
+msgstr "Yeni kurulumlar için aylık tutar"
 
 #. js-lingui-id: WHc/gS
 #: src/modules/activities/calendar/components/CalendarEventComposerRecurrenceFields.tsx
@@ -21365,6 +21652,11 @@ msgstr "Yeni gelen kutusu mesajları bu şekilde gösterilir"
 msgid "New Index"
 msgstr "Yeni dizin"
 
+#. js-lingui-id: TG/4lL
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "New installations will no longer pay this price. Existing installations keep the price they accepted."
+msgstr "Yeni kurulumlar artık bu fiyatı ödemeyecek. Mevcut kurulumlar kabul ettikleri fiyatı korur."
+
 #. js-lingui-id: o8MyXb
 #: src/pages/settings/developers/api-keys/SettingsDevelopersApiKeysNew.tsx
 msgid "New key"
@@ -21412,6 +21704,11 @@ msgstr "Yeni Nesne"
 #: src/pages/auth/PasswordReset.tsx
 msgid "New Password"
 msgstr "Yeni Parola"
+
+#. js-lingui-id: E4mcPK
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "New price"
+msgstr "Yeni fiyat"
 
 #. js-lingui-id: b7dIer
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideNewRuleButton.tsx
@@ -21729,6 +22026,11 @@ msgstr "Bu örnekte yapılandırılmış yapay zeka sağlayıcısı yok."
 #: src/modules/settings/admin-panel/ai/components/SettingsAdminAI.tsx
 msgid "No AI usage data recorded yet."
 msgstr "Henüz Yapay Zeka kullanım verisi kaydedilmedi."
+
+#. js-lingui-id: 5P+oLK
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgid "No answer"
+msgstr "Yanıt yok"
 
 #. js-lingui-id: 9mx36q
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentTable.tsx
@@ -22061,6 +22363,7 @@ msgstr ""
 #: src/modules/side-panel/pages/page-layout/components/dropdown-content/ChartFieldSelectionForAggregateOperationDropdownContent.tsx
 #: src/modules/spreadsheet-import/components/MatchColumnSelectFieldSelectDropdownContent.tsx
 #: src/modules/spreadsheet-import/components/MatchColumnSelectSubFieldSelectDropdownContent.tsx
+#: src/modules/views/editable-chip/components/EditableFilterChipFieldMenu.tsx
 msgid "No fields found"
 msgstr "Alan bulunamadı"
 
@@ -22078,6 +22381,13 @@ msgstr "Dosya Yok"
 #: src/modules/settings/accounts/components/message-folders/SettingsMessageFoldersEmptyStateCard.tsx
 msgid "No folders found for this account"
 msgstr "Bu hesap için klasör bulunamadı"
+
+#. js-lingui-id: 4PyD3b
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+msgid "No free hours"
+msgstr "Ücretsiz saat yok"
 
 #. js-lingui-id: /2AEiG
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringFunctionsTable.tsx
@@ -22845,6 +23155,11 @@ msgstr "Bulunamadı"
 msgid "Not included"
 msgstr "Dahil değil"
 
+#. js-lingui-id: xIq8qT
+#: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
+msgid "Not included in the new {planLabel} plan: {lostFeatures}."
+msgstr "Yeni {planLabel} planına dahil değil: {lostFeatures}."
+
 #. js-lingui-id: i/2ImT
 #: src/modules/settings/admin-panel/apps/components/SettingsAdminApps.tsx
 msgid "Not listed"
@@ -23415,6 +23730,11 @@ msgstr "Tek seferlik"
 msgid "One-to-one conversations between people"
 msgstr "Kişiler arasındaki bire bir konuşmalar"
 
+#. js-lingui-id: FseQqG
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgid "Ongoing call"
+msgstr "Devam eden arama"
+
 #. js-lingui-id: oXOSPE
 #: src/modules/ai-chat/composer/utils/getAiChatDraftIntroStatus.ts
 #: src/modules/ai-chat/threads/components/AiChatMemberPresence.tsx
@@ -23666,6 +23986,7 @@ msgid "Open in app"
 msgstr "Uygulamada aç"
 
 #. js-lingui-id: D/Ckos
+#: src/modules/pane-page/components/SecondPaneHeaderButtons.tsx
 #: src/modules/side-panel/routing/hooks/useExpandRoutedSidePanelPage.ts
 msgid "Open in full page"
 msgstr "Tam sayfada aç"
@@ -23795,9 +24116,6 @@ msgstr "Yalnızca açmalar ve tıklamalar"
 
 #. js-lingui-id: Fzfj4N
 #: src/modules/log-console/components/LogConsoleToolbar.tsx
-#: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownInnerSelectOperandDropdown.tsx
-#: src/modules/page-layout/dashboard-filters/components/DashboardDateFilterOperandSelect.tsx
-#: src/modules/page-layout/dashboard-filters/components/DashboardFilterOperandSelect.tsx
 #: src/pages/settings/layout/SettingsLayoutViewDetail.tsx
 msgid "Operand"
 msgstr "İşlenen"
@@ -23990,7 +24308,7 @@ msgstr ""
 #: src/modules/settings/admin-panel/hooks/useSettingsAdminTabs.ts
 #: src/modules/settings/billing/constants/BillingPlanLabels.ts
 #: src/modules/settings/billing/constants/BillingPlanLabels.ts
-#: src/modules/settings/enterprise/components/OrganizationAdornment.tsx
+#: src/modules/settings/billing/constants/BillingPlanLabels.ts
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
 msgid "Organization"
@@ -24146,6 +24464,11 @@ msgstr "Sonuç"
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalOutcome.tsx
 msgid "Outcome unknown"
 msgstr "Sonuç bilinmiyor"
+
+#. js-lingui-id: h32Vje
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgid "Outgoing call"
+msgstr "Giden arama"
 
 #. js-lingui-id: gdC3cZ
 #: src/modules/settings/app-preferences/constants/BuiltInAccountApps.ts
@@ -24605,11 +24928,13 @@ msgstr "Başına"
 #. js-lingui-id: nU1kSZ
 #: src/modules/settings/billing/constants/SettingsBillingPersonalAiUsageComparisonRow.ts
 #: src/modules/settings/billing/constants/SettingsBillingPersonalAiUsageComparisonRow.ts
+#: src/modules/settings/billing/constants/SettingsBillingPersonalAiUsageComparisonRow.ts
+#: src/modules/settings/billing/constants/SettingsBillingPersonalAiUsageComparisonRow.ts
 msgid "per member"
 msgstr "üye başına"
 
 #. js-lingui-id: Ko6I56
-#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 msgid "Per member"
 msgstr "Üye başına"
 
@@ -25295,13 +25620,19 @@ msgstr "Önceki değer:"
 
 #. js-lingui-id: a7u1N9
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringSubscriptionPricesTable.tsx
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 msgid "Price"
 msgstr "Fiyat"
 
-#. js-lingui-id: BxXOEr
-#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
-msgid "Prices updated"
-msgstr "Fiyatlar güncellendi"
+#. js-lingui-id: CueauF
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "Price deleted"
+msgstr "Fiyat silindi"
+
+#. js-lingui-id: RKNnLI
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "Price saved"
+msgstr "Fiyat kaydedildi"
 
 #. js-lingui-id: aHCEmh
 #: src/pages/settings/admin-panel/SettingsAdminNewAiModel.tsx
@@ -25364,6 +25695,7 @@ msgid "Prioritized"
 msgstr "Önceliklendirildi"
 
 #. js-lingui-id: 1hKEom
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/components/SettingsDnsRecordsTable.tsx
@@ -26308,8 +26640,8 @@ msgid "Recording Scheduled"
 msgstr "Kayıt Planlandı"
 
 #. js-lingui-id: ECgtG5
+#: src/modules/object-record/record-filter/utils/computeRelationFilterDisplayValue.ts
 #: src/modules/settings/billing/constants/UsageLimitUnitLabels.ts
-#: src/modules/views/utils/computeRelationFilterDisplayValue.ts
 msgid "records"
 msgstr "kayıtlar"
 
@@ -26628,6 +26960,11 @@ msgstr "{0} gezinti menüsü öğesi kaldırılsın mı?"
 msgid "Remove {assistantName}"
 msgstr "{assistantName} öğesini kaldır"
 
+#. js-lingui-id: 5IZyR0
+#: src/modules/object-record/record-filter/components/RecordFilterChip.tsx
+msgid "Remove {fieldLabel} filter"
+msgstr "{fieldLabel} filtresini kaldır"
+
 #. js-lingui-id: 9iDzU8
 #: src/modules/chat/components/ChatAttachmentTile.tsx
 msgid "Remove {fileName}"
@@ -26638,6 +26975,16 @@ msgstr "{fileName} öğesini kaldır"
 #: src/modules/chat/components/ChatRecipientChip.tsx
 msgid "Remove {label}"
 msgstr "{label} öğesini kaldır"
+
+#. js-lingui-id: AIL7gQ
+#: src/modules/views/components/SoftDeleteFilterChip.tsx
+msgid "Remove {label} filter"
+msgstr "{label} filtresini kaldır"
+
+#. js-lingui-id: b1C2gA
+#: src/modules/views/editable-chip/components/EditableSortChip.tsx
+msgid "Remove {label} sort"
+msgstr "{label} sıralamasını kaldır"
 
 #. js-lingui-id: elnmVe
 #: src/modules/object-core/agents/components/CoreAgentTriggersSection.tsx
@@ -26668,6 +27015,11 @@ msgstr "{objectLabel} için erişimi kaldır"
 #: src/modules/object-core/agents/components/CoreAgentDataAccessSection.tsx
 msgid "Remove access to all records"
 msgstr "Tüm kayıtlara erişimi kaldır"
+
+#. js-lingui-id: +NKo8t
+#: src/modules/views/advanced-filter-chip/components/AdvancedFilterChip.tsx
+msgid "Remove advanced filter"
+msgstr "Gelişmiş filtreyi kaldır"
 
 #. js-lingui-id: VjbCv0
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectForm.tsx
@@ -26701,6 +27053,7 @@ msgid "Remove field"
 msgstr "Alanı kaldır"
 
 #. js-lingui-id: rn2/2V
+#: src/modules/object-record/record-filter/components/RecordFilterChip.tsx
 #: src/modules/settings/components/SettingsDatabaseEventsForm.tsx
 msgid "Remove filter"
 msgstr "Filtreyi kaldır"
@@ -26790,11 +27143,6 @@ msgstr "Geçersiz kılmayı kaldır"
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentPermissionsPermissionRow.tsx
 msgid "Remove permission"
 msgstr "İzni kaldır"
-
-#. js-lingui-id: OyIryn
-#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
-msgid "Remove price"
-msgstr "Fiyatı kaldır"
 
 #. js-lingui-id: bKJVLZ
 #: src/pages/settings/admin-panel/SettingsAdminAiProviderDetail.tsx
@@ -27104,7 +27452,6 @@ msgstr "Daveti yeniden gönder"
 #. js-lingui-id: OfhWJH
 #: src/modules/layout-customization/components/LayoutCustomizationBarResetConfirmationModal.tsx
 #: src/modules/navigation-menu-item/edit/reset-home/components/NavigationMenuResetHomeConfirmationDialog.tsx
-#: src/modules/page-layout/dashboard-filters/components/DashboardFiltersResetButton.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceUsageLimitModal.tsx
 #: src/modules/settings/config-variables/components/ConfigVariableEdit.tsx
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectLayout.tsx
@@ -27117,11 +27464,21 @@ msgstr "Daveti yeniden gönder"
 msgid "Reset"
 msgstr "Sıfırla"
 
+#. js-lingui-id: kNvyyg
+#: src/modules/object-record/record-filter/components/RecordFilterChip.tsx
+msgid "Reset {fieldLabel} filter"
+msgstr "{fieldLabel} filtresini sıfırla"
+
 #. js-lingui-id: 1BEcEg
 #: src/modules/settings/two-factor-authentication/components/DeleteTwoFactorAuthenticationMethod.tsx
 #: src/modules/settings/two-factor-authentication/components/DeleteTwoFactorAuthenticationMethod.tsx
 msgid "Reset 2FA"
 msgstr "2FA Sıfırla"
+
+#. js-lingui-id: 5FOB1h
+#: src/modules/page-layout/dashboard-filters/components/DashboardFiltersResetButton.tsx
+msgid "Reset all"
+msgstr "Tümünü sıfırla"
 
 #. js-lingui-id: kw0Yv1
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectLayout.tsx
@@ -27824,6 +28181,7 @@ msgstr "Tüm kenarlarda aynı değer"
 #. js-lingui-id: pPyTOz
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "SAML/OIDC"
 msgstr "SAML/OIDC"
 
@@ -27862,7 +28220,6 @@ msgstr "Cumartesi"
 #: src/modules/side-panel/pages/record-update-form/components/SidePanelRecordUpdateFormPage.tsx
 #: src/modules/validation-rules/components/SettingsValidationRuleCreateForm.tsx
 #: src/modules/validation-rules/components/SettingsValidationRuleEditForm.tsx
-#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 #: src/pages/settings/data-model/new-field/SettingsObjectNewFieldConfigure.tsx
 msgid "Save"
 msgstr "Kaydet"
@@ -28330,6 +28687,8 @@ msgstr "alan meta verisini ara"
 #: src/modules/spreadsheet-import/components/MatchColumnSelectSubFieldSelectDropdownContent.tsx
 #: src/modules/spreadsheet-import/components/MatchColumnSelectSubFieldSelectDropdownContent.tsx
 #: src/modules/views/components/ViewBarFilterDropdownFieldSelectMenu.tsx
+#: src/modules/views/editable-chip/components/EditableFilterChipFieldMenu.tsx
+#: src/modules/views/editable-chip/components/EditableFilterChipFieldMenu.tsx
 #: src/modules/workflow/workflow-steps/components/WorkflowDropdownStepOutputItems.tsx
 #: src/modules/workflow/workflow-variables/components/WorkflowVariablesDropdownStepItems.tsx
 msgid "Search fields"
@@ -28938,6 +29297,7 @@ msgstr "Geçerli bir hedef seçin"
 #. js-lingui-id: jL3gox
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterValueInput.tsx
 #: src/modules/object-record/record-field/ui/form-types/components/FormBooleanFieldInput.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardFilterDefaultValueField.tsx
 msgid "Select a value"
 msgstr "Bir değer seç"
 
@@ -29052,6 +29412,7 @@ msgstr "Nesne Seç"
 
 #. js-lingui-id: vljOfc
 #: src/modules/object-record/advanced-filter/components/AdvancedFilterFieldSelectDropdownButton.tsx
+#: src/modules/views/components/ViewBarDetailsAddFilterButton.tsx
 msgid "Select field"
 msgstr "Alan seç"
 
@@ -29728,6 +30089,13 @@ msgstr "Uygulamalar arasında paylaşılan hesaplar"
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowConversationFields.tsx
 msgid "Shared by key, across runs"
 msgstr "Anahtara göre, çalıştırmalar arasında paylaşılan"
+
+#. js-lingui-id: a63m8/
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+msgid "Shared by the workspace"
+msgstr "Çalışma alanı tarafından paylaşılır"
 
 #. js-lingui-id: JTP6zD
 #: src/pages/settings/communications/SettingsWorkspaceCommunicationGroupChannelDetail.tsx
@@ -31139,6 +31507,12 @@ msgstr "Abonelik, {0} tarihinde {planLabel} Planına geçirilecek."
 msgid "Subscription will be switched to monthly billing the {0}."
 msgstr "Abonelik, {0} tarihinde aylık faturalandırmaya geçirilecek."
 
+#. js-lingui-id: kG7S1O
+#. placeholder {0}: getBeautifiedRenewDate()
+#: src/modules/settings/billing/hooks/useApplyBillingSubscriptionChange.ts
+msgid "Subscription will be switched to the new {planLabel} plan on {0}."
+msgstr "Abonelik, {0} tarihinde yeni {planLabel} planına geçirilecek."
+
 #. js-lingui-id: P6F38F
 #: src/modules/getting-started/components/step-preview/GettingStartedDataModelPreview.tsx
 #: src/modules/settings/application-monitoring/components/ApplicationMonitoringBillingSection.tsx
@@ -31338,6 +31712,11 @@ msgstr "Aylık faturalandırmaya geçilsin mi?"
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
 msgid "Switch to production instance"
 msgstr "Üretim örneğine geç"
+
+#. js-lingui-id: M9WlQj
+#: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
+msgid "Switch to the new {planLabel} plan?"
+msgstr "Yeni {planLabel} planına geçilsin mi?"
 
 #. js-lingui-id: QfzgpH
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
@@ -31570,6 +31949,8 @@ msgstr "Tablo bileşeni"
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "Table, Kanban, Calendar"
 msgstr "Tablo, Kanban, Takvim"
 
@@ -31666,6 +32047,11 @@ msgstr "Ekip arkadaşları kiminle konuştuğunuzu görür, ne yazdığınızı 
 #: src/modules/settings/emailing-domains/utils/getEmailingDomainStatusDisplay.ts
 msgid "Temporary Failure"
 msgstr "Geçici Başarısızlık"
+
+#. js-lingui-id: 4Y5H+g
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "Terms"
+msgstr "Koşullar"
 
 #. js-lingui-id: h0xgxg
 #: src/modules/settings/applications/components/SettingsApplicationAboutSidebar.tsx
@@ -32631,6 +33017,12 @@ msgstr "{0} tarihinde {upcomingIntervalAdjective} faturalandırmaya planlanan ge
 msgid "This cancels the scheduled switch to {upcomingPlanLabel} on {0}."
 msgstr "{0} tarihinde {upcomingPlanLabel} planına planlanan geçiş iptal edilir."
 
+#. js-lingui-id: bzDcEC
+#. placeholder {0}: getBeautifiedRenewDate()
+#: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
+msgid "This cancels the scheduled switch to the new {upcomingPlanLabel} plan on {0}."
+msgstr "Bu işlem, {0} tarihinde yeni {upcomingPlanLabel} planına planlanan geçişi iptal eder."
+
 #. js-lingui-id: kcwAVF
 #: src/modules/side-panel/pages/search-ai-chats/components/SidePanelAiChatPickerList.tsx
 msgid "This chat could not be opened. Try selecting it again."
@@ -32875,8 +33267,8 @@ msgid "This provider is built in. Set its API key from its page."
 msgstr "Bu sağlayıcı yerleşiktir. API anahtarını kendi sayfasından ayarlayın."
 
 #. js-lingui-id: qfpz3J
+#: src/modules/object-record/record-filter/utils/computeRelationFilterDisplayValue.ts
 #: src/modules/side-panel/pages/page-layout/components/SidePanelPageLayoutRecordPageWidgetTypeSelect.tsx
-#: src/modules/views/utils/computeRelationFilterDisplayValue.ts
 msgid "This record"
 msgstr "Bu kayıt"
 
@@ -33678,6 +34070,7 @@ msgstr "Sunucuda bir HTTP isteğiyle fonksiyonu tetikler"
 #. js-lingui-id: c+xCSz
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownBooleanSelect.tsx
 #: src/modules/object-record/record-board/record-board-column/utils/getAggregateOperationShortLabel.ts
+#: src/modules/object-record/record-filter/hooks/useGetRecordFilterDisplayValue.ts
 #: src/modules/object-record/record-form/components/RecordFormBooleanFieldInput.tsx
 #: src/modules/page-layout/dashboard-filters/components/DashboardBooleanFilterChip.tsx
 #: src/modules/page-layout/dashboard-filters/components/DashboardBooleanFilterDropdownContent.tsx
@@ -34347,6 +34740,32 @@ msgstr "Bilinmeyen çalışma alanı"
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "Unlimited"
 msgstr "Sınırsız"
 
@@ -34782,6 +35201,17 @@ msgstr "{0} sürümüne yükselt"
 msgid "Upgrade to {0} credits for ${1}/{2}."
 msgstr "{2} başına ${1} karşılığında {0} krediye yükseltin."
 
+#. js-lingui-id: KV+N7u
+#: src/modules/log-console/components/LogConsole.tsx
+#: src/modules/settings/event-logs/components/SettingsLogs.tsx
+msgid "Upgrade to {auditLogsPlanLabel} to see these logs."
+msgstr ""
+
+#. js-lingui-id: U1YpEh
+#: src/modules/settings/roles/components/SettingsRolesList.tsx
+msgid "Upgrade to {customRolesPlanLabel} to create custom roles"
+msgstr ""
+
 #. js-lingui-id: ifDKU9
 #: src/modules/settings/billing/hooks/useBillingPlanActions.ts
 msgid "Upgrade to {planLabel}"
@@ -34792,6 +35222,36 @@ msgstr "{planLabel} sürümüne yükselt"
 msgid "Upgrade to {planLabel}?"
 msgstr "{planLabel} sürümüne yükselt?"
 
+#. js-lingui-id: UcSPfo
+#: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
+msgid "Upgrade to {relatedRecordsPlanLabel} to set related records."
+msgstr ""
+
+#. js-lingui-id: h9BPJk
+#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideNewRuleButton.tsx
+msgid "Upgrade to {rowLevelPermissionsPlanLabel} to add record-level permissions"
+msgstr ""
+
+#. js-lingui-id: i9jLfj
+#: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
+msgid "Upgrade to {rowLevelPermissionsPlanLabel} to set record-level conditions."
+msgstr ""
+
+#. js-lingui-id: +X4C45
+#: src/modules/settings/security/components/SettingsSecuritySettings.tsx
+msgid "Upgrade to {ssoPlanLabel} to configure SSO."
+msgstr ""
+
+#. js-lingui-id: kYa8iP
+#: src/modules/settings/billing/components/SettingsBillingLimitSpenderSelect.tsx
+msgid "Upgrade to {usageLimitPlanLabel}"
+msgstr ""
+
+#. js-lingui-id: P/r+sF
+#: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
+msgid "Upgrade to {validationRulesPlanLabel} to set validation rules."
+msgstr ""
+
 #. js-lingui-id: mjRbV9
 #: src/modules/settings/billing/hooks/useBillingPlanActions.ts
 msgid "Upgrade to annual"
@@ -34801,47 +35261,6 @@ msgstr "Yıllık plana yükselt"
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
 msgid "Upgrade to annual billing?"
 msgstr "Yıllık faturalandırmaya yükseltilsin mi?"
-
-#. js-lingui-id: LiRjC+
-#: src/modules/settings/billing/components/SettingsBillingLimitSpenderSelect.tsx
-msgid "Upgrade to Organization"
-msgstr "Organization planına yükselt"
-
-#. js-lingui-id: fmKKr1
-#: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectOverrideNewRuleButton.tsx
-msgid "Upgrade to Organization to add record-level permissions"
-msgstr "Kayıt düzeyinde izinler eklemek için Organization'a yükseltin"
-
-#. js-lingui-id: SN4fM+
-#: src/modules/settings/security/components/SettingsSecuritySettings.tsx
-msgid "Upgrade to Organization to configure SSO."
-msgstr "SSO'yu yapılandırmak için Kuruluş planına yükseltin."
-
-#. js-lingui-id: LNDff6
-#: src/modules/settings/roles/components/SettingsRolesList.tsx
-msgid "Upgrade to Organization to create custom roles"
-msgstr "Özel roller oluşturmak için Organization'a yükseltin"
-
-#. js-lingui-id: 1BvxoG
-#: src/modules/log-console/components/LogConsole.tsx
-#: src/modules/settings/event-logs/components/SettingsLogs.tsx
-msgid "Upgrade to Organization to see these logs."
-msgstr "Bu günlükleri görmek için Organization'a yükseltin."
-
-#. js-lingui-id: +C+fSY
-#: src/modules/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionsSection.tsx
-msgid "Upgrade to Organization to set record-level conditions."
-msgstr "Kayıt düzeyinde koşullar ayarlamak için Organization'a yükseltin."
-
-#. js-lingui-id: fbsbMC
-#: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
-msgid "Upgrade to Organization to set related records."
-msgstr "İlişkili kayıtları ayarlamak için Organization'a yükseltin."
-
-#. js-lingui-id: Pe/uhP
-#: src/modules/settings/data-model/object-details/components/tabs/ObjectSettings.tsx
-msgid "Upgrade to Organization to set validation rules."
-msgstr "Doğrulama kuralları ayarlamak için Organization planına yükseltin."
 
 #. js-lingui-id: KzLXgo
 #: src/modules/settings/admin-panel/ai/components/SettingsAdminAI.tsx
@@ -35400,6 +35819,9 @@ msgid "Validity token refreshed successfully"
 msgstr "Geçerlilik belirteci başarıyla yenilendi"
 
 #. js-lingui-id: wMHvYH
+#: src/modules/object-record/record-filter/components/RecordFilterChipValueInput.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardFilterDefaultValueInlineInput.tsx
+#: src/modules/page-layout/dashboard-filters/components/DashboardFilterDefaultValueInlineInput.tsx
 #: src/modules/settings/admin-panel/config-variables/components/ConfigVariableValueInput.tsx
 #: src/modules/settings/admin-panel/config-variables/components/ConfigVariableValueInput.tsx
 #: src/modules/settings/applications/components/SettingsApplicationDetailVariablesTab.tsx
@@ -35783,6 +36205,7 @@ msgstr "Görünür"
 #: src/modules/object-record/advanced-filter/components/AdvancedFilterFieldSelectMenu.tsx
 #: src/modules/object-record/object-sort-dropdown/components/ObjectSortDropdownButton.tsx
 #: src/modules/views/components/ViewBarFilterDropdownFieldSelectMenu.tsx
+#: src/modules/views/editable-chip/components/EditableFilterChipFieldMenu.tsx
 msgid "Visible fields"
 msgstr "Görünür alanlar"
 
@@ -35805,6 +36228,12 @@ msgstr "Görselleştirme"
 #: src/pages/settings/data-model/SettingsObjects.tsx
 msgid "Visualize data model"
 msgstr "Veri modelini görselleştir"
+
+#. js-lingui-id: E2V6Vk
+#: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
+msgctxt "call kind"
+msgid "Voicemail"
+msgstr "Sesli mesaj"
 
 #. js-lingui-id: Ii6BOL
 #: src/modules/ai-chat/components/AiModelTierInformationButton.tsx
@@ -36231,6 +36660,11 @@ msgstr "{applicationName} uygulamasının çalışma alanınıza ekledikleri"
 #: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleAllowsSection.tsx
 msgid "What {roleLabel} can do on {objectLabelPlural} matching this record-level permission."
 msgstr "{roleLabel} rolünün, bu kayıt seviyesi izniyle eşleşen {objectLabelPlural} üzerinde yapabilecekleri."
+
+#. js-lingui-id: OWfn/t
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+msgid "What a workspace sees and pays for when it installs the application"
+msgstr "Bir çalışma alanının uygulamayı kurduğunda gördüğü ve ödediği tutar"
 
 #. js-lingui-id: 1rpyKy
 #: src/modules/object-core/agents/components/CoreAgentModelSection.tsx
@@ -36710,6 +37144,8 @@ msgstr "Çalışma saatleri başlangıcı"
 #: src/modules/settings/admin-panel/components/SettingsAdminGeneral.tsx
 #: src/modules/settings/ai/utils/getSettingsAiBreadcrumbLinks.ts
 #: src/modules/settings/applications/components/SettingsApplicationContentPageLayout.tsx
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
+#: src/modules/settings/applications/utils/getApplicationBillingPriceUnitOptions.ts
 #: src/modules/settings/billing/components/SettingsBillingLimitEditForm.tsx
 #: src/modules/settings/billing/components/SettingsBillingLimitSpenderSelect.tsx
 #: src/modules/settings/billing/components/SettingsBillingLimitSpenderSelect.tsx
@@ -36735,7 +37171,6 @@ msgstr "Çalışma saatleri başlangıcı"
 #: src/pages/settings/ai/SettingsAiUsageUserDetail.tsx
 #: src/pages/settings/ai/SettingsToolDetail.tsx
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationInstalledWorkspaces.tsx
-#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 #: src/pages/settings/applications/SettingsApplicationCommandMenuItemDetail.tsx
 #: src/pages/settings/applications/SettingsApplicationConnectionDetail.tsx
 #: src/pages/settings/applications/SettingsApplicationConnectWithApiKey.tsx
@@ -37223,6 +37658,11 @@ msgstr ""
 msgid "You don't have access to anything in this tab."
 msgstr "Bu sekmede hiçbir şeye erişim yetkiniz yok."
 
+#. js-lingui-id: IO4sZZ
+#: src/modules/activities/timeline-activities/rows/call/components/EventCardCall.tsx
+msgid "You don't have access to this call"
+msgstr "Bu aramaya erişim yetkiniz yok"
+
 #. js-lingui-id: SDVtJI
 #: src/modules/object-record/record-index/components/RecordIndexEmptyStateNotShared.tsx
 msgid "You don't have access to this object."
@@ -37252,6 +37692,11 @@ msgstr "{currentPlanLabel} planında {currentIntervalAdjective} faturalandırmay
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
 msgid "You stay on the {currentPlanLabel} plan."
 msgstr "{currentPlanLabel} planında kalırsınız."
+
+#. js-lingui-id: u5XEeZ
+#: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
+msgid "You stay on your current {currentPlanLabel} plan."
+msgstr "Mevcut {currentPlanLabel} planınızda kalırsınız."
 
 #. js-lingui-id: VW98bk
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
@@ -37484,6 +37929,12 @@ msgstr "Planınız hemen {planLabel} planına geçer; mevcut faturalandırma dö
 msgid "Your plan switches to {planLabel} on {0}, at the end of your current billing period."
 msgstr "Planınız, mevcut faturalandırma döneminizin sonunda {0} tarihinde {planLabel} planına geçer."
 
+#. js-lingui-id: Q+ZrpK
+#. placeholder {0}: getBeautifiedRenewDate()
+#: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
+msgid "Your plan switches to the new {planLabel} plan on {0}, at the end of your current billing period."
+msgstr "Planınız, mevcut faturalandırma döneminizin sonunda {0} tarihinde yeni {planLabel} planına geçer."
+
 #. js-lingui-id: iizYt1
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
 msgid "Your premium features are active"
@@ -37520,6 +37971,12 @@ msgstr "{0} tarihinde {upcomingIntervalAdjective} faturalandırmaya planlanan ge
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
 msgid "Your scheduled switch to {upcomingPlanLabel} on {0} is kept."
 msgstr "{0} tarihinde {upcomingPlanLabel} planına planlanan geçişiniz korunur."
+
+#. js-lingui-id: pPHON6
+#. placeholder {0}: getBeautifiedRenewDate()
+#: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
+msgid "Your scheduled switch to the new {upcomingPlanLabel} plan on {0} is kept."
+msgstr "{0} tarihinde yeni {upcomingPlanLabel} planına planlanan geçişiniz korunur."
 
 #. js-lingui-id: 319YPG
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx

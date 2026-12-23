@@ -628,6 +628,25 @@ export type ApplicationAuthorization = {
   workspaceId: Scalars['UUID']['output'];
 };
 
+export type ApplicationBillingOperationAmount = {
+  __typename?: 'ApplicationBillingOperationAmount';
+  creditsPerUnitMicro?: Maybe<Scalars['Int']['output']>;
+  label: Scalars['String']['output'];
+  operation: Scalars['String']['output'];
+  status: ApplicationBillingOperationAmountStatus;
+};
+
+export type ApplicationBillingOperationAmountInput = {
+  creditsPerUnitMicro: Scalars['Int']['input'];
+  operation: Scalars['String']['input'];
+};
+
+export enum ApplicationBillingOperationAmountStatus {
+  DECLARED = 'DECLARED',
+  PENDING = 'PENDING',
+  RETIRED = 'RETIRED'
+}
+
 export type ApplicationBillingPrice = {
   __typename?: 'ApplicationBillingPrice';
   amountCents: Scalars['Int']['output'];
@@ -997,6 +1016,7 @@ export type ApplicationPreferences = {
 
 export type ApplicationRegistration = {
   __typename?: 'ApplicationRegistration';
+  billingOperationAmounts: Array<ApplicationBillingOperationAmount>;
   billingPrices: Array<ApplicationBillingPrice>;
   createdAt: Scalars['DateTime']['output'];
   galleryImagesUrls: Array<Scalars['String']['output']>;
@@ -1255,6 +1275,7 @@ export type Billing = {
   __typename?: 'Billing';
   billingUrl?: Maybe<Scalars['String']['output']>;
   isBillingEnabled: Scalars['Boolean']['output'];
+  sellablePlanKeys: Array<BillingPlanKey>;
   stripePublishableKey?: Maybe<Scalars['String']['output']>;
   trialPeriods: Array<BillingTrialPeriod>;
 };
@@ -1311,6 +1332,7 @@ export type BillingEntitlement = {
 export enum BillingEntitlementKey {
   AUDIT_LOGS = 'AUDIT_LOGS',
   CUSTOM_DOMAIN = 'CUSTOM_DOMAIN',
+  CUSTOM_INDEXES = 'CUSTOM_INDEXES',
   CUSTOM_ROLES = 'CUSTOM_ROLES',
   RECORD_SHARING = 'RECORD_SHARING',
   RLS = 'RLS',
@@ -1354,7 +1376,9 @@ export type BillingPlan = {
 /** The different billing plans available */
 export enum BillingPlanKey {
   ENTERPRISE = 'ENTERPRISE',
+  ENTERPRISE_V2 = 'ENTERPRISE_V2',
   ORGANIZATION_V2 = 'ORGANIZATION_V2',
+  ORGANIZATION_V3 = 'ORGANIZATION_V3',
   PRO = 'PRO',
   PRO_V2 = 'PRO_V2'
 }
@@ -8457,7 +8481,8 @@ export type UpdateApplicationInput = {
 };
 
 export type UpdateApplicationRegistrationBillingInput = {
-  billingPrices: Array<ApplicationBillingPriceInput>;
+  billingOperationAmounts?: InputMaybe<Array<ApplicationBillingOperationAmountInput>>;
+  billingPrices?: InputMaybe<Array<ApplicationBillingPriceInput>>;
   id: Scalars['String']['input'];
 };
 

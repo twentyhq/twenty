@@ -53,6 +53,7 @@ describe('useSetOnboardingUpgradeTrialFreeCredits', () => {
       isBillingEnabled: true,
       billingUrl: '',
       trialPeriods: [],
+      sellablePlanKeys: [],
     });
     jotaiStore.set(onboardingConfigState.atom, {
       importContactsCreditsReward: 2,

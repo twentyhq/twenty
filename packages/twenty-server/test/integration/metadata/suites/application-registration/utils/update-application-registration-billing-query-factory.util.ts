@@ -22,6 +22,12 @@ export const updateApplicationRegistrationBillingQueryFactory = ({
           currency
           per
         }
+        billingOperationAmounts {
+          operation
+          label
+          creditsPerUnitMicro
+          status
+        }
       }
     }
   `,

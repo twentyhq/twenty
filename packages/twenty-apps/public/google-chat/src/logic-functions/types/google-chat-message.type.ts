@@ -9,4 +9,9 @@ export type GoogleChatMessage = {
   thread?: { name?: string };
   space?: GoogleChatSpace;
   attachment?: GoogleChatAttachment[];
+  matchedUrl?: { url?: string };
+  annotations?: {
+    type?: string;
+    userMention?: { user?: { type?: string } };
+  }[];
 };

@@ -1,0 +1,24 @@
+.chevron {
+  flex-shrink: 0;
+  transition: transform calc(var(--t-animation-duration-normal) * 1s) ease;
+
+  &[data-variant='disclosure'] {
+    transform: rotate(-90deg);
+
+    &:dir(rtl) {
+      transform: rotate(90deg);
+    }
+  }
+
+  &[data-variant='toggle'][data-expanded] {
+    transform: rotate(180deg);
+  }
+
+  &[data-variant='disclosure'][data-expanded] {
+    transform: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}

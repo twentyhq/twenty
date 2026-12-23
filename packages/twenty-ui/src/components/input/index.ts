@@ -27,6 +27,11 @@ export type { DatePickerHeaderProps } from './DatePicker/types/DatePickerHeaderP
 export type { DatePickerProps } from './DatePicker/types/DatePickerProps';
 export { EmojiPicker } from './EmojiPicker/EmojiPicker';
 export type { EmojiPickerProps } from './EmojiPicker/types/EmojiPickerProps';
+export { FilterChip } from './FilterChip/FilterChip';
+export type { FilterChipActionProps } from './FilterChip/types/FilterChipActionProps';
+export type { FilterChipInputProps } from './FilterChip/types/FilterChipInputProps';
+export type { FilterChipRootProps } from './FilterChip/types/FilterChipRootProps';
+export type { FilterChipSegmentProps } from './FilterChip/types/FilterChipSegmentProps';
 export { FormFieldRow } from './FormFieldRow/FormFieldRow';
 export type { FormFieldRowProps } from './FormFieldRow/types/FormFieldRowProps';
 export { IconButton } from './IconButton/IconButton';

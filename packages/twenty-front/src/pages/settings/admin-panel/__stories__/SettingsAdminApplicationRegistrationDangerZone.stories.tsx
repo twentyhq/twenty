@@ -29,6 +29,7 @@ const REGISTRATION: ApplicationRegistration = {
   oAuthScopes: [],
   galleryImagesUrls: [],
   billingPrices: [],
+  billingOperationAmounts: [],
   sourceType: ApplicationRegistrationSourceType.NPM,
   isConfigured: true,
   isListed: false,

@@ -69,6 +69,10 @@ export const googleChatEventHandler = async (
     );
   }
 
+  if (event.kind === 'MESSAGE' && isDefined(event.linkPreviewUrl)) {
+    return { outcome: 'SKIPPED' };
+  }
+
   const accessToken = await getGoogleChatAccessTokenOrThrow(
     getGoogleChatCredentialsOrThrow(),
   );

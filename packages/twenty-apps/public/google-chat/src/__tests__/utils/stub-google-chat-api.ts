@@ -16,7 +16,9 @@ export const stubGoogleChatApi = ({
   nextFailureStatuses = [],
   tokenFailure,
   mediaResponses = {},
+  fileUploadStatus = 200,
 }: {
+  fileUploadStatus?: number;
   mediaResponses?: Record<string, () => Response>;
   googleIdTokenKeys?: JSONWebKeySet;
   nextFailureStatuses?: number[];
@@ -58,6 +60,17 @@ export const stubGoogleChatApi = ({
             status: 200,
             json: async () => ({ access_token: 'access-token' }),
           };
+        }
+
+        if (url.hostname === 'files.twenty.example') {
+          calls.push({
+            httpMethod: init.method,
+            path: url.pathname,
+            query: {},
+            body: {},
+          });
+
+          return new Response(null, { status: fileUploadStatus });
         }
 
         const path = url.pathname.replace('/v1/', '');

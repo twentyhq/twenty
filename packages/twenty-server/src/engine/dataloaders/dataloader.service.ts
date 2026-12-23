@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
 import DataLoader from 'dataloader';
+import { type ApplicationBilling } from 'twenty-shared/application';
 import { type APP_LOCALES } from 'twenty-shared/translations';
 import { FieldMetadataType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
@@ -177,6 +178,10 @@ export type ApplicationRegistrationConfigurationIssuesLoaderPayload = {
 };
 
 export type ApplicationRegistrationInstallCountLoaderPayload = {
+  applicationRegistrationId: string;
+};
+
+export type ApplicationRegistrationBillingLoaderPayload = {
   applicationRegistrationId: string;
 };
 
@@ -358,6 +363,10 @@ export class DataloaderService {
       this.createApplicationRegistrationConfigurationIssuesLoader();
     const applicationRegistrationInstallCountLoader =
       this.createApplicationRegistrationInstallCountLoader();
+    const applicationRegistrationBillingLoader =
+      this.createApplicationRegistrationBillingLoader();
+    const applicationRegistrationInstalledBillingOperationNamesLoader =
+      this.createApplicationRegistrationInstalledBillingOperationNamesLoader();
     const applicationAuthorIdentifiersLoader =
       this.createApplicationAuthorIdentifiersLoader();
     const applicationTranslationCatalogLoader =
@@ -395,6 +404,8 @@ export class DataloaderService {
       applicationVariablesByApplicationIdLoader,
       applicationRegistrationConfigurationIssuesLoader,
       applicationRegistrationInstallCountLoader,
+      applicationRegistrationBillingLoader,
+      applicationRegistrationInstalledBillingOperationNamesLoader,
       applicationAuthorIdentifiersLoader,
       applicationTranslationCatalogLoader,
       workspaceMembersByRoleIdLoader,
@@ -1057,6 +1068,41 @@ export class DataloaderService {
         (param) =>
           installCountByRegistrationId.get(param.applicationRegistrationId) ??
           0,
+      );
+    });
+  }
+
+  private createApplicationRegistrationBillingLoader() {
+    return new DataLoader<
+      ApplicationRegistrationBillingLoaderPayload,
+      ApplicationBilling | null
+    >(async (params: ApplicationRegistrationBillingLoaderPayload[]) => {
+      const billingByRegistrationId =
+        await this.applicationRegistrationService.findBillingByApplicationRegistrationIds(
+          params.map((param) => param.applicationRegistrationId),
+        );
+
+      return params.map(
+        (param) =>
+          billingByRegistrationId.get(param.applicationRegistrationId) ?? null,
+      );
+    });
+  }
+
+  private createApplicationRegistrationInstalledBillingOperationNamesLoader() {
+    return new DataLoader<
+      ApplicationRegistrationBillingLoaderPayload,
+      string[]
+    >(async (params: ApplicationRegistrationBillingLoaderPayload[]) => {
+      const operationNamesByRegistrationId =
+        await this.applicationRegistrationService.findInstalledBillingOperationNamesByApplicationRegistrationIds(
+          params.map((param) => param.applicationRegistrationId),
+        );
+
+      return params.map(
+        (param) =>
+          operationNamesByRegistrationId.get(param.applicationRegistrationId) ??
+          [],
       );
     });
   }
