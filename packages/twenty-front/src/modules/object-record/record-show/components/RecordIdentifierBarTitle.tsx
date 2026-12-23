@@ -72,6 +72,16 @@ export const RecordIdentifierBarTitle = ({
     );
   };
 
+  const imageAvatar = {
+    src: getAbsoluteImageUrl(recordIdentifier?.avatarUrl ?? ''),
+    onClick: isAvatarEditable
+      ? () => inputFileRef.current?.click?.()
+      : undefined,
+    colorSeed: objectRecordId,
+    name: recordIdentifier?.name ?? '',
+    shape: recordIdentifier?.avatarShape ?? 'circle',
+  };
+
   const title = (
     <FieldContext.Provider value={titleFieldContextValue}>
       <RecordTitleCell
@@ -92,15 +102,7 @@ export const RecordIdentifierBarTitle = ({
         avatar={
           isDefined(avatarImageIdentifierFieldMetadataItem)
             ? undefined
-            : {
-                src: getAbsoluteImageUrl(recordIdentifier?.avatarUrl ?? ''),
-                onClick: isAvatarEditable
-                  ? () => inputFileRef.current?.click?.()
-                  : undefined,
-                colorSeed: objectRecordId,
-                name: recordIdentifier?.name ?? '',
-                shape: recordIdentifier?.avatarShape ?? 'circle',
-              }
+            : imageAvatar
         }
         icon={
           isDefined(avatarImageIdentifierFieldMetadataItem) ? (
