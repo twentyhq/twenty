@@ -224,6 +224,38 @@ describe('mergeFieldValues', () => {
     });
   });
 
+  describe('avatar field type', () => {
+    it('should keep the other record avatar when the priority avatar holds only colors', () => {
+      const otherRecordAvatar = {
+        iconName: null,
+        iconColor: null,
+        emoji: '🚀',
+        backgroundColor: 'red',
+        files: [],
+      };
+
+      const result = mergeFieldValues(
+        FieldMetadataType.AVATAR,
+        [
+          {
+            value: {
+              iconName: null,
+              iconColor: 'blue',
+              emoji: null,
+              backgroundColor: null,
+              files: [],
+            },
+            recordId: PRIORITY_RECORD_ID,
+          },
+          { value: otherRecordAvatar, recordId: 'record1' },
+        ],
+        PRIORITY_RECORD_ID,
+      );
+
+      expect(result).toEqual(otherRecordAvatar);
+    });
+  });
+
   describe('currency field type', () => {
     it('should keep the other record amount when the priority currency has no amount', () => {
       const result = mergeFieldValues(

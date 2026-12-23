@@ -205,6 +205,7 @@ export type {
   ValidatableWorkflowTrigger,
   ValidatableWorkflow,
 } from './validation/types/WorkflowValidation';
+export type { WorkflowValidationBlockingLevelFilter } from './validation/types/WorkflowValidationBlockingLevelFilter';
 export type { WorkflowValidationIssueBlockingLevel } from './validation/types/WorkflowValidationIssueBlockingLevel';
 export type { WorkflowGraph } from './validation/utils/build-workflow-graph.util';
 export { buildWorkflowGraph } from './validation/utils/build-workflow-graph.util';
@@ -223,6 +224,8 @@ export { validateWorkflowGraph } from './validation/utils/validate-workflow-grap
 export { validateWorkflowStepParams } from './validation/utils/validate-workflow-step-params.util';
 export { validateWorkflowVariableReferences } from './validation/utils/validate-workflow-variable-references.util';
 export { validateWorkflowStructure } from './validation/validate-workflow-structure.util';
+export { OUTPUT_SCHEMA_MAX_COLLECTED_PATHS } from './workflow-schema/constants/OutputSchemaMaxCollectedPaths';
+export { VARIABLE_PATH_MAX_LENGTH } from './workflow-schema/constants/VariablePathMaxLength';
 export { isBaseOutputSchemaV2 } from './workflow-schema/guards/isBaseOutputSchemaV2';
 export type {
   LeafType,
@@ -259,6 +262,7 @@ export {
   isFlattenedArrayOutputSchema,
   getCurrentItemSchemaFromFlattenedArrayOutputSchema,
 } from './workflow-schema/utils/flattened-array-output-schema';
+export { getCachedSortedSchemaKeys } from './workflow-schema/utils/get-cached-sorted-schema-keys';
 export { isOutputSchemaPersisted } from './workflow-schema/utils/is-output-schema-persisted';
 export { navigateOutputSchemaProperty } from './workflow-schema/utils/navigate-output-schema-property';
 export type { ResolvedVariable } from './workflow-schema/utils/resolve-variable-path-in-output-schema';

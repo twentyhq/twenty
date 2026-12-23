@@ -241,18 +241,6 @@ msgstr ""
 msgid "{0, plural, one {{years} year} other {{years} years}}"
 msgstr ""
 
-#. js-lingui-id: rsUtpS
-#. placeholder {0}: selectedThreads.length
-#: src/modules/inbox/components/InboxSelectionPane.tsx
-msgid "{0, plural, one {# chat selected} other {# chats selected}}"
-msgstr ""
-
-#. js-lingui-id: iwKytO
-#. placeholder {0}: selectedThreads.length
-#: src/modules/inbox/components/InboxSelectionPane.tsx
-msgid "{0, plural, one {# chat} other {# chats}}"
-msgstr ""
-
 #. js-lingui-id: jitezQ
 #. placeholder {0}: emails.length
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalEmailConfirmation.tsx
@@ -530,9 +518,7 @@ msgstr ""
 
 #. js-lingui-id: fvImQM
 #. placeholder {0}: formatNumber(numberOfSelectedRecords)
-#. placeholder {0}: formatNumber(selectedThreadCount)
 #. placeholder {0}: formatNumber(totalCount ?? 0)
-#: src/modules/inbox/components/InboxViewHeading.tsx
 #: src/modules/object-record/record-index/components/RecordIndexPageHeaderTitle.tsx
 #: src/modules/side-panel/components/SidePanelMultipleRecordsInfo.tsx
 msgid "{0} selected"
@@ -1941,9 +1927,7 @@ msgid "2 credits/user/month"
 msgstr ""
 
 #. js-lingui-id: Ur5nZV
-#: src/modules/settings/billing/constants/SettingsBillingLogRetentionComparisonRow.ts
-#: src/modules/settings/billing/constants/SettingsBillingLogRetentionComparisonRow.ts
-#: src/modules/settings/billing/constants/SettingsBillingLogRetentionComparisonRow.ts
+#: src/modules/settings/billing/constants/SettingsBillingShortLogRetentionText.ts
 msgid "2 hours"
 msgstr ""
 
@@ -2899,6 +2883,11 @@ msgstr ""
 msgid "Add objects, views or links to this tab."
 msgstr ""
 
+#. js-lingui-id: 2zjlN9
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationOperationAmountsSection.tsx
+msgid "Add operation"
+msgstr ""
+
 #. js-lingui-id: Dl5lVI
 #: src/modules/settings/data-model/fields/forms/categories/components/SettingsDataModelFieldCategoriesForm.tsx
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectForm.tsx
@@ -3765,11 +3754,6 @@ msgstr ""
 #. js-lingui-id: pdOYzu
 #: src/modules/workflow/workflow-variables/utils/generate/generateFindRecordsOutputSchema.ts
 msgid "All {objectLabelPlural}"
-msgstr ""
-
-#. js-lingui-id: cF7bEt
-#: src/modules/inbox/components/InboxSelectionPane.tsx
-msgid "All actions"
 msgstr ""
 
 #. js-lingui-id: iKzPQM
@@ -5120,11 +5104,6 @@ msgstr ""
 msgid "Assignable to Workspace Members"
 msgstr ""
 
-#. js-lingui-id: lXGdbb
-#: src/modules/inbox/constants/InboxThreadPresetFilterLabels.ts
-msgid "Assigned"
-msgstr ""
-
 #. js-lingui-id: 7qh2Hx
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentTable.tsx
 msgid "Assigned {roleTargetDisplayName}"
@@ -5133,11 +5112,6 @@ msgstr ""
 #. js-lingui-id: lxQ+5m
 #: src/modules/settings/roles/components/SettingsRolesTableHeader.tsx
 msgid "Assigned to"
-msgstr ""
-
-#. js-lingui-id: iU3XRS
-#: src/modules/inbox/constants/InboxThreadPresetFilterLabels.ts
-msgid "Assigned to me"
 msgstr ""
 
 #. js-lingui-id: 7RNUhk
@@ -5618,11 +5592,6 @@ msgstr ""
 msgid "Back to dashboard filters"
 msgstr ""
 
-#. js-lingui-id: dGEega
-#: src/pages/inbox/InboxPage.tsx
-msgid "Back to inbox"
-msgstr ""
-
 #. js-lingui-id: 5CWqLx
 #: src/modules/side-panel/pages/page-layout/components/dropdown-content/ChartRatioOptionValueSelectionDropdownContent.tsx
 msgid "Back to operations"
@@ -5644,6 +5613,11 @@ msgstr ""
 #: src/modules/side-panel/pages/email-block-settings/constants/EmailBodyThemeFields.ts
 #: src/modules/side-panel/pages/email-block-settings/constants/EmailPageThemeFields.ts
 msgid "Background"
+msgstr ""
+
+#. js-lingui-id: k1bLf+
+#: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
+msgid "Background Color"
 msgstr ""
 
 #. js-lingui-id: Hv/jpu
@@ -6775,11 +6749,6 @@ msgstr ""
 msgid "Cell controls"
 msgstr ""
 
-#. js-lingui-id: o+XJ9D
-#: src/modules/inbox/components/InboxThreadTriageButtons.tsx
-msgid "Change"
-msgstr ""
-
 #. js-lingui-id: IkcqlE
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationCard.tsx
 msgid "Change {name} setting"
@@ -7430,7 +7399,6 @@ msgid "Clear search, go back, or close"
 msgstr ""
 
 #. js-lingui-id: FBIuPX
-#: src/modules/inbox/components/InboxSelectionPane.tsx
 #: src/modules/keyboard-shortcut-menu/constants/KeyboardShortcutsTable.ts
 msgid "Clear selection"
 msgstr ""
@@ -7570,7 +7538,6 @@ msgstr ""
 #: src/modules/workflow/workflow-steps/workflow-actions/form-action/components/WorkflowEditActionFormFieldSettings.tsx
 #: src/modules/workflow/workflow-variables/components/WorkflowVariablesDropdownStepItems.tsx
 #: src/modules/workflow/workflow-variables/components/WorkflowVariablesDropdownSteps.tsx
-#: src/pages/inbox/InboxPage.tsx
 #: src/pages/settings/applications/components/SettingsClaimApplicationSection.tsx
 msgid "Close"
 msgstr ""
@@ -8716,7 +8683,6 @@ msgstr ""
 #. js-lingui-id: YyNOE7
 #: src/modules/activities/emails/utils/getTimelineThreadLabel.ts
 #: src/modules/ai-chat/usage/components/AiChatContextUsageDetails.tsx
-#: src/modules/inbox/components/InboxConversationPane.tsx
 #: src/modules/object-core/agents/components/CoreAgentRunDetails.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/components/WorkflowConversationFields.tsx
 msgid "Conversation"
@@ -8732,29 +8698,14 @@ msgstr ""
 msgid "Conversation key"
 msgstr ""
 
-#. js-lingui-id: 9xGqrK
-#: src/modules/inbox/components/InboxPageListPane.tsx
-msgid "Conversation list"
-msgstr ""
-
 #. js-lingui-id: 5RinAt
 #: src/modules/workflow/workflow-steps/workflow-actions/send-chat-message-action/components/WorkflowEditActionSendChatMessage.tsx
 msgid "Conversation title"
 msgstr ""
 
-#. js-lingui-id: gM204O
-#: src/modules/inbox/components/InboxPageListPane.tsx
-msgid "Conversations in this channel will appear here."
-msgstr ""
-
 #. js-lingui-id: 5dVEtZ
 #: src/modules/page-layout/widgets/chat-threads/components/ChatThreadsCardContent.tsx
 msgid "Conversations linked to this record will appear here."
-msgstr ""
-
-#. js-lingui-id: LMvWS1
-#: src/modules/inbox/components/InboxPageListPane.tsx
-msgid "Conversations you can open will appear here."
 msgstr ""
 
 #. js-lingui-id: HRGl1X
@@ -9740,6 +9691,7 @@ msgstr ""
 #: src/modules/ai-chat/usage/components/AiChatContextUsageDetails.tsx
 #: src/modules/object-core/agents/components/CoreAgentCreditsPerDayChart.tsx
 #: src/modules/object-core/agents/components/CoreAgentRunsContent.tsx
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationOperationAmountsSection.tsx
 #: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
 #: src/modules/settings/billing/components/SettingsBillingCreditsSection.tsx
 #: src/modules/settings/billing/components/SettingsBillingSubscriptionInfo.tsx
@@ -9782,6 +9734,11 @@ msgstr ""
 #. js-lingui-id: zaaZ8V
 #: src/modules/settings/billing/components/SettingsBillingCreditsSection.tsx
 msgid "credits available during the trial period"
+msgstr ""
+
+#. js-lingui-id: angJdQ
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationOperationAmountsSection.tsx
+msgid "Credits charged per unit of each operation when the application sends no amount, for new installations. Existing installations keep the amount they accepted. A pending operation applies once a published version declares it; a retired one is no longer declared by the latest version."
 msgstr ""
 
 #. js-lingui-id: nbyiz/
@@ -11882,9 +11839,6 @@ msgstr ""
 
 #. js-lingui-id: DPfwMq
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalRecordChangeFormEditor.tsx
-#: src/modules/inbox/components/InboxThreadTriageButtons.tsx
-#: src/modules/inbox/constants/InboxChannelNavigationItems.ts
-#: src/modules/inbox/constants/InboxThreadPresetFilterLabels.ts
 #: src/modules/object-core/agents/utils/getCoreAgentRunStatusLabelAndColor.ts
 #: src/modules/page-layout/widgets/fields/components/FieldsConfigurationGroupRenameInput.tsx
 #: src/modules/settings/experience/components/BrowserNotificationSetupDialog.tsx
@@ -12807,6 +12761,11 @@ msgstr ""
 msgid "Embedding this workspace"
 msgstr ""
 
+#. js-lingui-id: tKlWWY
+#: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
+msgid "Emoji"
+msgstr ""
+
 #. js-lingui-id: eXoH4Q
 #: src/modules/settings/data-model/fields/forms/components/SettingsDataModelFieldApiNameForm.tsx
 msgid "employees"
@@ -13575,6 +13534,11 @@ msgstr ""
 #: src/modules/settings/applications/hooks/useUninstallApplication.ts
 #: src/modules/settings/applications/hooks/useUninstallApplication.ts
 msgid "Error uninstalling application."
+msgstr ""
+
+#. js-lingui-id: 6NQac3
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationOperationAmountsSection.tsx
+msgid "Error updating operation credits"
 msgstr ""
 
 #. js-lingui-id: fQYyhK
@@ -15271,12 +15235,6 @@ msgstr ""
 msgid "Filter by record ID"
 msgstr ""
 
-#. js-lingui-id: /+U0Y/
-#: src/modules/inbox/components/InboxFilterDropdown.tsx
-#: src/modules/inbox/components/InboxFilterDropdown.tsx
-msgid "Filter chats"
-msgstr ""
-
 #. js-lingui-id: KGtrou
 #: src/modules/page-layout/widgets/messages/components/WidgetActionMessagesFilter.tsx
 msgid "Filter conversations"
@@ -16699,11 +16657,6 @@ msgstr ""
 msgid "Hide hidden groups"
 msgstr ""
 
-#. js-lingui-id: L/mb70
-#: src/modules/inbox/components/InboxNewThreadListToggle.tsx
-msgid "Hide inbox"
-msgstr ""
-
 #. js-lingui-id: 2ouyMV
 #: src/modules/command-menu-item/edit/components/CommandMenuItemOptionsDropdown.tsx
 msgid "Hide label"
@@ -16983,6 +16936,16 @@ msgstr ""
 msgid "Icon and Name"
 msgstr ""
 
+#. js-lingui-id: omcRJl
+#: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
+msgid "Icon Color"
+msgstr ""
+
+#. js-lingui-id: 2RilNB
+#: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
+msgid "Icon Name"
+msgstr ""
+
 #. js-lingui-id: PHl3wn
 #: src/modules/settings/data-model/fields/forms/constants/SettingsFieldFormDefinition.ts
 msgid "Icon on destination"
@@ -17086,6 +17049,7 @@ msgstr ""
 #. js-lingui-id: hG89Ed
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
+#: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
 #: src/modules/side-panel/pages/email-block-settings/components/EmailImageInsertItem.tsx
 #: src/pages/settings/admin-panel/SettingsAdminNewAiModel.tsx
 msgid "Image"
@@ -17459,6 +17423,7 @@ msgstr ""
 
 #. js-lingui-id: R8LmVW
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/utils/__tests__/isBillingPlanComparisonRowDisplayed.test.ts
 msgid "Index management"
 msgstr ""
 
@@ -17782,6 +17747,8 @@ msgid "Invalid 2FA information."
 msgstr ""
 
 #. js-lingui-id: 5zbbOn
+#: src/modules/settings/applications/validation-schemas/applicationRegistrationOperationAmountsFormSchema.ts
+#: src/modules/settings/applications/validation-schemas/applicationRegistrationOperationAmountsFormSchema.ts
 #: src/modules/settings/applications/validation-schemas/applicationRegistrationPriceFormSchema.ts
 msgid "Invalid amount"
 msgstr ""
@@ -17924,6 +17891,11 @@ msgstr ""
 #: src/modules/object-record/record-form/components/RecordFormCurrencyFieldInput.tsx
 #: src/modules/object-record/record-form/components/RecordFormPercentageFieldInput.tsx
 msgid "Invalid number"
+msgstr ""
+
+#. js-lingui-id: qIcLQt
+#: src/modules/settings/applications/validation-schemas/applicationRegistrationOperationAmountsFormSchema.ts
+msgid "Invalid operation name"
 msgstr ""
 
 #. js-lingui-id: IPFW7P
@@ -20407,7 +20379,6 @@ msgid "Mentioned you"
 msgstr ""
 
 #. js-lingui-id: /bZzdR
-#: src/modules/inbox/constants/InboxThreadPresetFilterLabels.ts
 #: src/modules/settings/experience/constants/InboxPreferenceKeyLabels.ts
 #: src/modules/views/utils/getViewPresetFilterLabel.ts
 msgid "Mentions"
@@ -20476,6 +20447,11 @@ msgstr ""
 #. js-lingui-id: LuriZ0
 #: src/modules/object-record/record-merge/components/MergeRecordsFooter.tsx
 msgid "Merging..."
+msgstr ""
+
+#. js-lingui-id: 5EQdFP
+#: src/pages/settings/profile/appearance/components/SettingsAppearance.tsx
+msgid "Merry CRMas"
 msgstr ""
 
 #. js-lingui-id: xDAtGP
@@ -21393,7 +21369,6 @@ msgstr ""
 
 #. js-lingui-id: k3/EHQ
 #: src/modules/ai-chat/threads/constants/AiChatThreadReasons.ts
-#: src/modules/inbox/constants/InboxThreadPresetFilterLabels.ts
 msgid "Needs input"
 msgstr ""
 
@@ -21516,7 +21491,6 @@ msgstr ""
 
 #. js-lingui-id: hIQkLb
 #: src/modules/ai-chat/instance/components/AiChatNewThreadPageHeader.tsx
-#: src/modules/inbox/components/InboxListHeader.tsx
 #: src/modules/inbox/components/NavigationDrawerInboxThreadItem.tsx
 #: src/modules/side-panel/pages/search-ai-chats/components/SidePanelAiChatPickerItem.tsx
 msgid "New chat"
@@ -21798,11 +21772,6 @@ msgstr ""
 msgid "Next charge {totalRenewDate}. Invoice amount may vary if you add members or credits between periods"
 msgstr ""
 
-#. js-lingui-id: vBiulE
-#: src/modules/inbox/components/InboxThreadPagination.tsx
-msgid "Next chat"
-msgstr ""
-
 #. js-lingui-id: SKW82h
 #: src/modules/ui/field/display/components/FilePreviewDialog.tsx
 msgid "Next file"
@@ -21868,6 +21837,11 @@ msgstr ""
 #. js-lingui-id: IT903p
 #: src/modules/ai-chat/threads/utils/getAiChatThreadSnoozeOptions.ts
 msgid "Next week"
+msgstr ""
+
+#. js-lingui-id: SSqhV1
+#: src/modules/christmas/components/ChristmasBadge.tsx
+msgid "Nice list only"
 msgstr ""
 
 #. js-lingui-id: ulck7h
@@ -22147,7 +22121,6 @@ msgid "No conversation uses this channel."
 msgstr ""
 
 #. js-lingui-id: ICXANZ
-#: src/modules/inbox/components/InboxPageListPane.tsx
 #: src/modules/page-layout/widgets/chat-threads/components/ChatThreadsCardContent.tsx
 msgid "No conversations"
 msgstr ""
@@ -23114,6 +23087,11 @@ msgstr ""
 msgid "Not included"
 msgstr ""
 
+#. js-lingui-id: dMQ281
+#: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
+msgid "Not included in {planLabel}: {lostFeatures}."
+msgstr ""
+
 #. js-lingui-id: xIq8qT
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
 msgid "Not included in the new {planLabel} plan: {lostFeatures}."
@@ -23847,8 +23825,6 @@ msgid "Open"
 msgstr ""
 
 #. js-lingui-id: zzFeSa
-#: src/modules/inbox/constants/InboxChannelNavigationItems.ts
-#: src/modules/inbox/constants/InboxThreadPresetFilterLabels.ts
 #: src/modules/views/utils/getViewPresetFilterLabel.ts
 msgctxt "Inbox thread status"
 msgid "Open"
@@ -23894,13 +23870,6 @@ msgstr ""
 #. js-lingui-id: 6I7cJR
 #: src/modules/command-menu-item/engine-command/constants/EngineComponentKeyHeadlessComponentMap.tsx
 msgid "Open chat"
-msgstr ""
-
-#. js-lingui-id: 4/tvYU
-#: src/modules/inbox/components/InboxLayoutDropdown.tsx
-#: src/modules/inbox/components/InboxLayoutDropdown.tsx
-#: src/modules/inbox/components/InboxLayoutDropdown.tsx
-msgid "Open chats in"
 msgstr ""
 
 #. js-lingui-id: n0vVgf
@@ -24082,6 +24051,21 @@ msgstr ""
 #. js-lingui-id: FZg3wM
 #: src/modules/log-console/constants/LogConsoleUsageOperationColumn.tsx
 msgid "Operation"
+msgstr ""
+
+#. js-lingui-id: D+erQt
+#: src/modules/settings/applications/validation-schemas/applicationRegistrationOperationAmountsFormSchema.ts
+msgid "Operation already listed"
+msgstr ""
+
+#. js-lingui-id: Mvcz8r
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationOperationAmountsSection.tsx
+msgid "Operation credits"
+msgstr ""
+
+#. js-lingui-id: Lg4fNn
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationOperationAmountsSection.tsx
+msgid "Operation credits updated"
 msgstr ""
 
 #. js-lingui-id: 8m1COB
@@ -24852,6 +24836,11 @@ msgstr ""
 msgid "Pending"
 msgstr ""
 
+#. js-lingui-id: lok/pL
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationOperationAmountsSection.tsx
+msgid "Pending operation"
+msgstr ""
+
 #. js-lingui-id: 1wdjme
 #: src/modules/getting-started/components/step-preview/GettingStartedImportPreview.tsx
 #: src/modules/getting-started/components/step-preview/GettingStartedImportPreview.tsx
@@ -25500,20 +25489,10 @@ msgstr ""
 msgid "Previous"
 msgstr ""
 
-#. js-lingui-id: x97ifc
-#: src/modules/inbox/utils/groupInboxThreadsByDate.ts
-msgid "Previous 7 days"
-msgstr ""
-
 #. js-lingui-id: ap92qV
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalReviewDeck.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatPendingRequestsPager.tsx
 msgid "Previous approval"
-msgstr ""
-
-#. js-lingui-id: RCsICd
-#: src/modules/inbox/components/InboxThreadPagination.tsx
-msgid "Previous chat"
 msgstr ""
 
 #. js-lingui-id: 2Qa6Fd
@@ -26513,7 +26492,6 @@ msgid "Record label"
 msgstr ""
 
 #. js-lingui-id: XueM/X
-#: src/modules/inbox/constants/InboxLayoutOptions.ts
 #: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
 msgid "Record page"
 msgstr ""
@@ -27081,6 +27059,11 @@ msgstr ""
 msgid "Remove model \"{0}\""
 msgstr ""
 
+#. js-lingui-id: udj3CW
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationOperationAmountsSection.tsx
+msgid "Remove operation"
+msgstr ""
+
 #. js-lingui-id: 00Lxnh
 #: src/modules/settings/data-model/fields/forms/categories/components/SettingsDataModelFieldCategoryFormOptionRow.tsx
 #: src/modules/settings/data-model/fields/forms/select/components/SettingsDataModelFieldSelectFormOptionRow.tsx
@@ -27247,12 +27230,6 @@ msgstr ""
 #. js-lingui-id: bha0Vl
 #: src/pages/settings/enterprise/SettingsEnterprise.tsx
 msgid "Renews on"
-msgstr ""
-
-#. js-lingui-id: M7SqjM
-#: src/modules/inbox/components/InboxThreadTriageButtons.tsx
-#: src/modules/inbox/components/InboxThreadTriageButtons.tsx
-msgid "Reopen"
 msgstr ""
 
 #. js-lingui-id: co4jwi
@@ -27647,6 +27624,11 @@ msgstr ""
 #. js-lingui-id: nBz1I/
 #: src/modules/log-console/components/LogConsoleTimeRangeDropdown.tsx
 msgid "Retention"
+msgstr ""
+
+#. js-lingui-id: /dZHiz
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationOperationAmountsSection.tsx
+msgid "Retired operation"
 msgstr ""
 
 #. js-lingui-id: 6gRgw8
@@ -28171,6 +28153,7 @@ msgstr ""
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationCard.tsx
 #: src/modules/object-core/agents/components/CoreAgentFormContent.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceUsageLimitModal.tsx
+#: src/modules/settings/applications/components/SettingsApplicationRegistrationOperationAmountsSection.tsx
 #: src/modules/settings/components/SaveAndCancelButtons/SaveButton.tsx
 #: src/modules/settings/config-variables/components/ConfigVariableEdit.tsx
 #: src/modules/settings/profile/components/EmailField.tsx
@@ -29343,9 +29326,9 @@ msgstr ""
 msgid "Select at least one working day."
 msgstr ""
 
-#. js-lingui-id: 0yxhOL
-#: src/modules/ai-chat/threads/components/AiChatThreadRow.tsx
-msgid "Select chat"
+#. js-lingui-id: KplOCi
+#: src/modules/object-record/record-board/record-board-card/components/RecordBoardCardHeader.tsx
+msgid "Select card"
 msgstr ""
 
 #. js-lingui-id: 21YIUv
@@ -30228,11 +30211,6 @@ msgstr ""
 msgid "Show hidden objects"
 msgstr ""
 
-#. js-lingui-id: 5S6Ndm
-#: src/modules/inbox/components/InboxNewThreadListToggle.tsx
-msgid "Show inbox"
-msgstr ""
-
 #. js-lingui-id: 6lGV3K
 #: src/modules/ai-chat/composer/components/AiChatQueuedMessageList.tsx
 #: src/modules/ai-chat/messages/components/AiChatUserMessageCollapsibleContent.tsx
@@ -30622,7 +30600,6 @@ msgstr ""
 
 #. js-lingui-id: 7+i6oV
 #: src/modules/getting-started/components/GettingStartedSnoozeAndHideButtons.tsx
-#: src/modules/inbox/components/InboxThreadTriageButtons.tsx
 #: src/modules/side-panel/hooks/useOpenSnoozeAiChatInSidePanel.ts
 msgid "Snooze"
 msgstr ""
@@ -30643,8 +30620,6 @@ msgid "Snooze until {snoozedUntilLabel}"
 msgstr ""
 
 #. js-lingui-id: rz6s8e
-#: src/modules/inbox/constants/InboxChannelNavigationItems.ts
-#: src/modules/inbox/constants/InboxThreadPresetFilterLabels.ts
 #: src/modules/views/utils/getViewPresetFilterLabel.ts
 msgid "Snoozed"
 msgstr ""
@@ -30895,7 +30870,6 @@ msgid "Split multiple values"
 msgstr ""
 
 #. js-lingui-id: /xCSTz
-#: src/modules/inbox/constants/InboxLayoutOptions.ts
 #: src/modules/navigation/constants/OpenRecordInOptions.ts
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectOpenRecordInPicker.tsx
 #: src/modules/settings/experience/components/OpenRecordInPreferencePicker.tsx
@@ -34377,11 +34351,6 @@ msgstr ""
 msgid "Unanswered"
 msgstr ""
 
-#. js-lingui-id: EbMPZJ
-#: src/modules/inbox/constants/InboxThreadPresetFilterLabels.ts
-msgid "Unassigned"
-msgstr ""
-
 #. js-lingui-id: jqzUyM
 #: src/modules/activities/emails/components/CampaignSentEnvelope.tsx
 #: src/modules/activities/emails/components/CampaignSentEnvelope.tsx
@@ -36252,11 +36221,6 @@ msgstr ""
 msgid "Waiting for your approval"
 msgstr ""
 
-#. js-lingui-id: rZmwg4
-#: src/modules/inbox/components/InboxThreadTriageButtons.tsx
-msgid "Wake now"
-msgstr ""
-
 #. js-lingui-id: THYlSm
 #: src/pages/settings/ai/SettingsAI.tsx
 #: src/pages/settings/applications/SettingsApplications.tsx
@@ -37524,7 +37488,6 @@ msgstr ""
 
 #. js-lingui-id: y/0uwd
 #: src/modules/chat/utils/getChatMessageDayLabel.ts
-#: src/modules/inbox/utils/groupInboxThreadsByDate.ts
 #: src/modules/localization/utils/formatDateISOStringToRelativeDate.ts
 #: src/modules/log-console/components/LogConsoleTimeRangeDropdown.tsx
 msgid "Yesterday"

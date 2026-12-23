@@ -27,13 +27,9 @@ const StyledPreview = styled.div`
 
 type AiChatThreadSubtitleProps = {
   thread: AiChatThreadRecord;
-  size?: 'sm' | 'md';
 };
 
-export const AiChatThreadSubtitle = ({
-  thread,
-  size = 'sm',
-}: AiChatThreadSubtitleProps) => {
+export const AiChatThreadSubtitle = ({ thread }: AiChatThreadSubtitleProps) => {
   const isUnread = useIsAiChatThreadShownAsUnread(thread);
   const { isAwaitingAnswer, hasDraft, previewText } =
     useAiChatThreadSubtitleContent(thread);
@@ -41,7 +37,7 @@ export const AiChatThreadSubtitle = ({
   return (
     <Text
       render={<StyledSubtitle />}
-      size={size}
+      size="md"
       color={isUnread ? 'secondary' : 'tertiary'}
     >
       {isAwaitingAnswer && (

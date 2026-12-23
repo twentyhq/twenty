@@ -4,10 +4,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { useApplyAiChatThreadUpdate } from '@/ai-chat/threads/hooks/useApplyAiChatThreadUpdate';
 import { type AiChatThreadUpdate } from '@/ai-chat/threads/types/AiChatThreadUpdate';
-import { INBOX_RECENT_THREAD_LIST_SOURCE } from '@/inbox/constants/InboxRecentThreadListSource';
-import { inboxThreadListFamilyState } from '@/inbox/states/inboxThreadListFamilyState';
-import { getInboxThreadListSourceKey } from '@/inbox/utils/getInboxThreadListSourceKey';
-import { prependInboxThreadListThreadId } from '@/inbox/utils/prependInboxThreadListThreadId';
+import { inboxRecentThreadIdsState } from '@/inbox/states/inboxRecentThreadIdsState';
 
 export const useAddInboxThread = () => {
   const store = useStore();
@@ -15,19 +12,13 @@ export const useAddInboxThread = () => {
 
   const prependInboxThreadToRecentList = useCallback(
     (threadId: string) => {
-      const recentThreadListAtom = inboxThreadListFamilyState.atomFamily(
-        getInboxThreadListSourceKey(INBOX_RECENT_THREAD_LIST_SOURCE),
-      );
-      const inboxThreadList = store.get(recentThreadListAtom);
+      const recentThreadIds = store.get(inboxRecentThreadIdsState.atom);
 
-      if (!isDefined(inboxThreadList)) {
+      if (!isDefined(recentThreadIds) || recentThreadIds.includes(threadId)) {
         return;
       }
 
-      store.set(
-        recentThreadListAtom,
-        prependInboxThreadListThreadId({ inboxThreadList, threadId }),
-      );
+      store.set(inboxRecentThreadIdsState.atom, [threadId, ...recentThreadIds]);
     },
     [store],
   );

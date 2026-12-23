@@ -1,16 +1,23 @@
+import { isDefined } from 'twenty-sdk/utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { stubGoogleChatApi } from 'src/__tests__/utils/stub-google-chat-api';
 import { type GoogleChatInboundAttachment } from 'src/logic-functions/types/google-chat-inbound-attachment.type';
 import { importGoogleChatAttachments } from 'src/logic-functions/utils/import-google-chat-attachments';
 
+type FileUploadSelection = {
+  createFileUpload?: { __args: { filename: string } };
+};
+
 const holder = vi.hoisted(
-  (): { mutation?: (selection: object) => Promise<object> } => ({}),
+  (): {
+    mutation?: (selection: FileUploadSelection) => Promise<object>;
+  } => ({}),
 );
 
 vi.mock('twenty-client-sdk/metadata', () => ({
   MetadataApiClient: class {
-    mutation = (selection: object) => holder.mutation?.(selection);
+    mutation = (selection: FileUploadSelection) => holder.mutation?.(selection);
   },
 }));
 
@@ -38,10 +45,8 @@ describe('importing Google Chat attachments', () => {
     uploadedFileNames.length = 0;
     vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     holder.mutation = async (selection) => {
-      if ('createFileUpload' in selection) {
-        const { filename } = (
-          selection.createFileUpload as { __args: { filename: string } }
-        ).__args;
+      if (isDefined(selection.createFileUpload)) {
+        const { filename } = selection.createFileUpload.__args;
 
         uploadedFileNames.push(filename);
 
