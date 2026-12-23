@@ -311,9 +311,11 @@ export class LambdaLayerManagerService {
   private hasExpectedSdkLayer({
     lambdaExecutor,
     flatApplication,
+    requiresCurrentSdkClient,
   }: {
     lambdaExecutor: GetFunctionCommandOutput;
     flatApplication: FlatApplication;
+    requiresCurrentSdkClient: boolean;
   }): boolean {
     const layers = lambdaExecutor.Configuration?.Layers;
 
@@ -326,13 +328,14 @@ export class LambdaLayerManagerService {
       applicationUniversalIdentifier: flatApplication.universalIdentifier,
     });
 
-    const isOnCurrentSdkClient =
+    const isOnExpectedSdkClient =
+      !requiresCurrentSdkClient ||
       !isDefined(flatApplication.sdkClientCoreChecksum) ||
       lambdaExecutor.Tags?.[LAMBDA_SDK_CLIENT_CHECKSUM_TAG] ===
         flatApplication.sdkClientCoreChecksum;
 
     return (
-      isOnCurrentSdkClient &&
+      isOnExpectedSdkClient &&
       layers.some((layer) => layer.Arn?.includes(sdkLayerName))
     );
   }
@@ -340,11 +343,19 @@ export class LambdaLayerManagerService {
   async hasExpectedLayers({
     lambdaExecutor,
     flatApplication,
+    requiresCurrentSdkClient,
   }: {
     lambdaExecutor: GetFunctionCommandOutput;
     flatApplication: FlatApplication;
+    requiresCurrentSdkClient: boolean;
   }): Promise<boolean> {
-    if (!this.hasExpectedSdkLayer({ lambdaExecutor, flatApplication })) {
+    if (
+      !this.hasExpectedSdkLayer({
+        lambdaExecutor,
+        flatApplication,
+        requiresCurrentSdkClient,
+      })
+    ) {
       return false;
     }
 

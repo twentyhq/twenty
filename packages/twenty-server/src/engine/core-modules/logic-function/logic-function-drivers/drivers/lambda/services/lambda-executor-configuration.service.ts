@@ -43,8 +43,10 @@ export class LambdaExecutorConfigurationService {
     flatApplication,
     lambdaExecutor,
     isEgressProxied,
+    requiresCurrentSdkClient,
   }: Pick<LambdaExecutorContext, 'flatApplication' | 'isEgressProxied'> & {
     lambdaExecutor: GetFunctionCommandOutput;
+    requiresCurrentSdkClient: boolean;
   }): Promise<boolean> {
     return (
       isLambdaFunctionSettled(lambdaExecutor.Configuration) &&
@@ -53,10 +55,11 @@ export class LambdaExecutorConfigurationService {
         currentVpcConfig: lambdaExecutor.Configuration?.VpcConfig,
         isEgressProxied,
       }) &&
-      !flatApplication.isSdkLayerStale &&
+      !(requiresCurrentSdkClient && flatApplication.isSdkLayerStale) &&
       (await this.layerManager.hasExpectedLayers({
         lambdaExecutor,
         flatApplication,
+        requiresCurrentSdkClient,
       }))
     );
   }

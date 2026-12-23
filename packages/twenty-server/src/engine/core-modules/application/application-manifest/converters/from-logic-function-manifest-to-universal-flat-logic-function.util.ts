@@ -139,6 +139,7 @@ export const fromLogicFunctionManifestToUniversalFlatLogicFunction = ({
     builtHandlerPath: logicFunctionManifest.builtHandlerPath,
     handlerName: logicFunctionManifest.handlerName,
     checksum: logicFunctionManifest.builtHandlerChecksum ?? null,
+    usesSdkClientCore: logicFunctionManifest.usesSdkClientCore ?? null,
     cronTriggerSettings: logicFunctionManifest.cronTriggerSettings ?? null,
     ...toStoredEventTriggerSettings(eventTriggerSettings),
     httpRouteTriggerSettings:

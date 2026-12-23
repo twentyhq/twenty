@@ -258,6 +258,61 @@ describe('application source inventory', { timeout: 30_000 }, () => {
     );
   });
 
+  it.each([
+    {
+      description: 'a transitive core import',
+      functionSource: "export { main } from './helper';",
+      usesSdkClientCore: true,
+    },
+    {
+      description: 'a dynamic core import',
+      functionSource:
+        "export const main = () => import('twenty-client-sdk/core');",
+      usesSdkClientCore: true,
+    },
+    {
+      description: 'only a metadata import',
+      functionSource:
+        "import { MetadataApiClient } from 'twenty-client-sdk/metadata'; export const main = () => new MetadataApiClient();",
+      usesSdkClientCore: false,
+    },
+  ])(
+    'records whether a logic function uses the core client: $description',
+    async ({ functionSource, usesSdkClientCore }) => {
+      const appPath = await fixture({
+        'src/function.ts': functionSource,
+        'src/helper.ts':
+          "import { CoreApiClient } from 'twenty-client-sdk/core'; export const main = () => new CoreApiClient();",
+      });
+      const manifest: Manifest = {
+        ...BASE_MANIFEST,
+        logicFunctions: [
+          {
+            universalIdentifier: 'function-id',
+            sourceHandlerPath: 'src/function.ts',
+            builtHandlerPath: 'src/function.mjs',
+            builtHandlerChecksum: '',
+            handlerName: 'main',
+          },
+        ],
+      };
+      const { builtFileInfos } = await buildApplication({
+        appPath,
+        manifest,
+        filePaths: {
+          logicFunctions: ['src/function.ts'],
+          frontComponents: [],
+          publicAssets: [],
+        },
+      });
+
+      expect(
+        manifestUpdateChecksums({ manifest, builtFileInfos }).logicFunctions[0]
+          .usesSdkClientCore,
+      ).toBe(usesSdkClientCore);
+    },
+  );
+
   it('rejects source paths colliding with a bundle before overwriting it', async () => {
     const appPath = await fixture({
       'src/run.ts': 'export const run = () => "original function";',

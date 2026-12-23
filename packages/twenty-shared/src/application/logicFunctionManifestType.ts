@@ -25,6 +25,7 @@ export type LogicFunctionManifest = SyncableEntityOptions & {
   builtHandlerPath: string;
   builtHandlerChecksum: string;
   handlerName: string;
+  usesSdkClientCore?: boolean;
 };
 
 export type CronTriggerSettings = {

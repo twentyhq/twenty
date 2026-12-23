@@ -1,0 +1,2 @@
+export const ADD_USES_SDK_CLIENT_CORE_TO_LOGIC_FUNCTION_UPGRADE_COMMAND_NAME =
+  '2.76.0_AddUsesSdkClientCoreToLogicFunctionFastInstanceCommand_1798045285214';

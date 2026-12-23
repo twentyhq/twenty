@@ -35,6 +35,9 @@ export const fromFlatLogicFunctionToLogicFunctionManifest = ({
     builtHandlerPath: logicFunction.builtHandlerPath,
     builtHandlerChecksum: logicFunction.checksum,
     handlerName: logicFunction.handlerName,
+    ...(isDefined(logicFunction.usesSdkClientCore)
+      ? { usesSdkClientCore: logicFunction.usesSdkClientCore }
+      : {}),
     ...(isDefined(logicFunction.cronTriggerSettings)
       ? { cronTriggerSettings: logicFunction.cronTriggerSettings }
       : {}),

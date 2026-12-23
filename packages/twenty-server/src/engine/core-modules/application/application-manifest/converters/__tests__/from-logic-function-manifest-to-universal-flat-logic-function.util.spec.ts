@@ -61,6 +61,24 @@ describe('fromLogicFunctionManifestToUniversalFlatLogicFunction', () => {
       now,
     });
 
+  it.each([
+    [true, true],
+    [false, false],
+    [undefined, null],
+  ])(
+    'stores a manifest usesSdkClientCore of %s as %s',
+    (usesSdkClientCore, expected) => {
+      const result = convert({
+        logicFunctionManifest: buildLogicFunctionManifest({
+          usesSdkClientCore,
+        }),
+        applicationSourceType: ApplicationRegistrationSourceType.NPM,
+      });
+
+      expect(result.usesSdkClientCore).toBe(expected);
+    },
+  );
+
   it('caps the timeout of a function a connection provider runs during the connection flow', () => {
     const result = convert({
       logicFunctionManifest: buildLogicFunctionManifest({

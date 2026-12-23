@@ -6,4 +6,5 @@ export type OnFileBuiltCallback = (options: {
   sourcePath: string;
   checksum: string;
   usesSdkClient?: boolean;
+  usesSdkClientCore?: boolean;
 }) => void | Promise<void>;

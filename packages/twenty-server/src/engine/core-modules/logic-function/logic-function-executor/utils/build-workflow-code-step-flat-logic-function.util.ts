@@ -39,6 +39,7 @@ export const buildWorkflowCodeStepFlatLogicFunction = ({
     jobFailureHandlerName: null,
     retryLimit: null,
     checksum: null,
+    usesSdkClientCore: null,
     isBuildUpToDate: true,
     executionMode: LogicFunctionExecutionMode.LIVE,
     cronTriggerSettings: null,

@@ -27,6 +27,7 @@ export type UpdateManifestChecksumParams = {
       builtPath: string;
       fileFolder: FileFolder;
       usesSdkClient?: boolean;
+      usesSdkClientCore?: boolean;
     }
   >;
 };
@@ -45,6 +46,7 @@ export const manifestUpdateChecksums = ({
     fileFolder,
     checksum,
     usesSdkClient,
+    usesSdkClientCore,
   } of builtFileInfos.values()) {
     const rootBuiltPath = relative(outputDir, builtPath);
     if (fileFolder === FileFolder.Source) {
@@ -64,7 +66,9 @@ export const manifestUpdateChecksums = ({
       result = {
         ...result,
         logicFunctions: logicFunctions.map((fn, index) =>
-          index === fnIndex ? { ...fn, builtHandlerChecksum: checksum } : fn,
+          index === fnIndex
+            ? { ...fn, builtHandlerChecksum: checksum, usesSdkClientCore }
+            : fn,
         ),
       };
     }

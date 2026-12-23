@@ -24,6 +24,7 @@ describe('findLogicFunctionUniversalIdentifiersToWarmUp', () => {
               jobFailureHandlerName: null,
               retryLimit: null,
               checksum: null,
+              usesSdkClientCore: null,
               isBuildUpToDate: false,
               executionMode: LogicFunctionExecutionMode.LIVE,
               cronTriggerSettings: null,

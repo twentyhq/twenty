@@ -6,6 +6,7 @@ import path from 'path';
 import { FileFolder } from 'twenty-shared/types';
 
 const SDK_CLIENT_IMPORT_PREFIX = 'twenty-client-sdk';
+const SDK_CLIENT_CORE_IMPORT = 'twenty-client-sdk/core';
 
 export type ProcessEsbuildResultParams = {
   result: esbuild.BuildResult;
@@ -51,12 +52,16 @@ export const processEsbuildResult = async ({
     lastChecksums.set(relativeBuiltPath, checksum);
 
     const outputMeta = result.metafile?.outputs?.[outputFile];
-    const usesSdkClient =
-      outputMeta?.imports?.some(
-        (imp) =>
-          imp.external === true &&
-          imp.path.startsWith(SDK_CLIENT_IMPORT_PREFIX),
-      ) ?? false;
+    const externalImportPaths = (outputMeta?.imports ?? [])
+      .filter((imported) => imported.external === true)
+      .map((imported) => imported.path);
+    const usesSdkClient = externalImportPaths.some((importPath) =>
+      importPath.startsWith(SDK_CLIENT_IMPORT_PREFIX),
+    );
+    const usesSdkClientCore = externalImportPaths.includes(
+      SDK_CLIENT_CORE_IMPORT,
+    );
+
     if (onFileBuilt) {
       await onFileBuilt({
         fileFolder,
@@ -64,6 +69,7 @@ export const processEsbuildResult = async ({
         sourcePath: relativeSourcePath,
         checksum,
         usesSdkClient,
+        usesSdkClientCore,
       });
     }
   }

@@ -58,6 +58,7 @@ describe('LambdaExecutorConfigurationService.isConfigured', () => {
           flatApplication: { isSdkLayerStale: false } as FlatApplication,
           lambdaExecutor: buildLambdaExecutor({ isInVpc, lastUpdateStatus }),
           isEgressProxied,
+          requiresCurrentSdkClient: true,
         }),
       ).toBe(isConfigured);
     },

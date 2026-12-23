@@ -43,6 +43,7 @@ export const fromCreateLogicFunctionFromSourceInputToUniversalFlatLogicFunctionT
       jobFailureHandlerName: null,
       retryLimit: null,
       checksum,
+      usesSdkClientCore: null,
       isBuildUpToDate,
       executionMode: LogicFunctionExecutionMode.LIVE,
       handlerName,

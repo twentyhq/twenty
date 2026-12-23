@@ -38,6 +38,7 @@ type LogicFunctionConfigBase = Omit<
   | 'builtHandlerChecksum'
   | 'handlerName'
   | 'jobFailureHandlerName'
+  | 'usesSdkClientCore'
   | 'serverRouteTriggerSettings'
 > & {
   onJobFailure?: LogicFunctionJobFailureHandler;

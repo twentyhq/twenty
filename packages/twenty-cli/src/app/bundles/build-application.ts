@@ -48,6 +48,7 @@ export type BuiltFileInfo = {
   sourcePath: string;
   fileFolder: FileFolder;
   usesSdkClient?: boolean;
+  usesSdkClientCore?: boolean;
 };
 
 export type AppBuildResult = {
@@ -74,6 +75,7 @@ export const buildApplication = async (
       sourcePath: event.sourcePath,
       fileFolder: event.fileFolder,
       usesSdkClient: event.usesSdkClient,
+      usesSdkClientCore: event.usesSdkClientCore,
     });
   };
 

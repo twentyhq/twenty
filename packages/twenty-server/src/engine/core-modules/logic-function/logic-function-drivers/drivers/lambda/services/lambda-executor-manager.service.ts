@@ -33,6 +33,7 @@ import { type LambdaExecutorConfigurationService } from 'src/engine/core-modules
 import { buildLambdaResourceTags } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/build-lambda-resource-tags.util';
 import { getLambdaExecutorFunctionName } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-lambda-executor-function-name.util';
 import { type ExecutableFlatLogicFunction } from 'src/engine/core-modules/logic-function/logic-function-drivers/types/executable-flat-logic-function.type';
+import { canLogicFunctionUseSdkClientCore } from 'src/engine/metadata-modules/logic-function/utils/can-logic-function-use-sdk-client-core.util';
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 type ExecutorState = {
@@ -221,17 +222,23 @@ export class LambdaExecutorManagerService {
       return { lambdaExecutor, isConfigured: false, isCodeInstalled: false };
     }
 
+    const isCodeInstalled = this.executorCode.isInstalled({
+      flatLogicFunction,
+      lambdaExecutor,
+    });
+
     return {
       lambdaExecutor,
       isConfigured: await this.executorConfiguration.isConfigured({
         flatApplication,
         lambdaExecutor,
         isEgressProxied,
+        // A new bundle can call metadata client exports the installed layer lacks.
+        requiresCurrentSdkClient:
+          !isCodeInstalled ||
+          canLogicFunctionUseSdkClientCore(flatLogicFunction),
       }),
-      isCodeInstalled: this.executorCode.isInstalled({
-        flatLogicFunction,
-        lambdaExecutor,
-      }),
+      isCodeInstalled,
     };
   }
 
