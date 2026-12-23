@@ -1826,6 +1826,7 @@ msgstr "每點數 $1，每月 $20 起"
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "$7/account/month"
 msgstr "$7/帳戶/月"
 
@@ -1856,7 +1857,6 @@ msgid "1 credit/user/month"
 msgstr "1 點數/使用者/月"
 
 #. js-lingui-id: 1u3nEe
-#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "1 free account/user"
