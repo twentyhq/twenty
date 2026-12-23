@@ -241,6 +241,8 @@ export const EditableFilterDropdownButton = ({
       return;
     }
 
+    // The chip can remount for the new field, which detaches the pressed segment.
+    setSegmentElement(null);
     startRecordFilterInViewBar({
       fieldMetadataItem,
       recordFilterIdToReplace: recordFilter.id,
