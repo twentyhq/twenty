@@ -35,8 +35,7 @@ type PlanGrantCount = {
   written: number;
 };
 
-// Stripe adds a feature newly attached to a product only at each subscription's next billing period,
-// and until then the sync writes it as denied for current subscribers
+// Stripe adds a newly attached feature at each subscription's next billing period: until then a sync denies it again
 @Command({
   name: 'billing:grant-entitlement',
   description:
@@ -187,7 +186,10 @@ export class BillingGrantEntitlementCommand extends WorkspaceCommandRunner<Billi
   private logGrantCounts({
     entitlementKey,
     dryRun,
-  }: BillingGrantEntitlementCommandOptions): void {
+  }: Pick<
+    BillingGrantEntitlementCommandOptions,
+    'entitlementKey' | 'dryRun'
+  >): void {
     this.grantCountByPlanKey.forEach(
       ({ found, alreadyGranted, written }, planKey) => {
         const writeCount = dryRun
