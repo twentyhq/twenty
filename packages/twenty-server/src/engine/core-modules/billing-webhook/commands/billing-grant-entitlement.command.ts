@@ -19,14 +19,12 @@ import { BillingEntitlementEntity } from 'src/engine/core-modules/billing/entiti
 import { BillingEntitlementKey } from 'src/engine/core-modules/billing/enums/billing-entitlement-key.enum';
 import { BillingPlanKey } from 'src/engine/core-modules/billing/enums/billing-plan-key.enum';
 import { BillingUsageService } from 'src/engine/core-modules/billing/services/billing-usage.service';
-import { type GrantableBillingEntitlementKey } from 'src/engine/core-modules/billing/types/grantable-billing-entitlement-key.type';
-import { isGrantableBillingEntitlementKey } from 'src/engine/core-modules/billing/utils/is-grantable-billing-entitlement-key.util';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/inject-workspace-scoped-repository.decorator';
 import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
 
 type BillingGrantEntitlementCommandOptions = WorkspaceCommandOptions & {
-  entitlementKey: GrantableBillingEntitlementKey;
+  entitlementKey: BillingEntitlementKey;
   planKey: Set<BillingPlanKey>;
 };
 
@@ -67,14 +65,24 @@ export class BillingGrantEntitlementCommand extends WorkspaceCommandRunner<Billi
     description: 'Entitlement key to grant, e.g. CUSTOM_INDEXES',
     required: true,
   })
-  parseEntitlementKeyOrThrow(value: string): GrantableBillingEntitlementKey {
-    if (!isGrantableBillingEntitlementKey(value)) {
+  parseEntitlementKeyOrThrow(value: string): BillingEntitlementKey {
+    // Turning USAGE_LIMIT on must reset the usage counters first, which only the Stripe sync does
+    const acceptedEntitlementKeys = Object.values(BillingEntitlementKey).filter(
+      (billingEntitlementKey) =>
+        billingEntitlementKey !== BillingEntitlementKey.USAGE_LIMIT,
+    );
+
+    const entitlementKey = acceptedEntitlementKeys.find(
+      (billingEntitlementKey) => billingEntitlementKey === value,
+    );
+
+    if (!isDefined(entitlementKey)) {
       throw new Error(
-        `Entitlement key must be one of ${Object.values(BillingEntitlementKey).filter(isGrantableBillingEntitlementKey).join(', ')}, got ${value}`,
+        `Entitlement key must be one of ${acceptedEntitlementKeys.join(', ')}, got ${value}`,
       );
     }
 
-    return value;
+    return entitlementKey;
   }
 
   @Option({
