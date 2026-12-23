@@ -1,4 +1,5 @@
 import gql from 'graphql-tag';
+import { getSeededBillingWorkspaceId } from 'test/integration/billing/utils/billing-credit-fixtures.util';
 import { createOneFieldMetadata } from 'test/integration/metadata/suites/field-metadata/utils/create-one-field-metadata.util';
 import { createOneObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/create-one-object-metadata.util';
 import { deleteOneObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/delete-one-object-metadata.util';
@@ -9,10 +10,14 @@ import { waitForDeferredWorkspaceOperationsOrThrow } from 'test/integration/util
 import { FieldMetadataType } from 'twenty-shared/types';
 
 import { BillingEntitlementKey } from 'src/engine/core-modules/billing/enums/billing-entitlement-key.enum';
-import { type BillingSubscriptionService } from 'src/engine/core-modules/billing/services/billing-subscription.service';
 import { IndexMetadataExceptionCode } from 'src/engine/metadata-modules/index-metadata/index-field-metadata.exception';
+import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
-describe('Index creation without the custom indexes entitlement', () => {
+// Without billing the entitlement is always granted, so there is nothing to refuse
+const describeWithBilling =
+  process.env.IS_BILLING_ENABLED === 'true' ? describe : describe.skip;
+
+describeWithBilling('Index creation without the entitlement', () => {
   let objectMetadataId: string;
   let existingIndexId: string;
   let unindexedFieldMetadataId: string;
@@ -75,6 +80,18 @@ describe('Index creation without the custom indexes entitlement', () => {
       [objectMetadataId],
     );
 
+  const setCustomIndexesEntitlement = async (value: boolean) => {
+    const workspaceId = await getSeededBillingWorkspaceId();
+
+    await global.testDataSource.query(
+      `UPDATE core."billingEntitlement" SET value = $3 WHERE "workspaceId" = $1 AND key = $2`,
+      [workspaceId, BillingEntitlementKey.CUSTOM_INDEXES, value],
+    );
+    await getAppProviderByClassName<WorkspaceCacheService>(
+      'WorkspaceCacheService',
+    ).invalidateAndRecompute(workspaceId, ['billingEntitlements']);
+  };
+
   beforeAll(async () => {
     const { data } = await createOneObjectMetadata({
       expectToFail: false,
@@ -100,27 +117,11 @@ describe('Index creation without the custom indexes entitlement', () => {
     expect(createdWithEntitlement.errors).toBeUndefined();
     existingIndexId = createdWithEntitlement.data.createOneIndex.id;
 
-    const billingSubscriptionService =
-      getAppProviderByClassName<BillingSubscriptionService>(
-        'BillingSubscriptionService',
-      );
-    const getWorkspaceEntitlementValue =
-      billingSubscriptionService.getWorkspaceEntitlementValue.bind(
-        billingSubscriptionService,
-      );
-
-    // Without billing the entitlement is always granted, so its value is the one thing stubbed here
-    jest
-      .spyOn(billingSubscriptionService, 'getWorkspaceEntitlementValue')
-      .mockImplementation(async (workspaceId, key) =>
-        key === BillingEntitlementKey.CUSTOM_INDEXES
-          ? false
-          : await getWorkspaceEntitlementValue(workspaceId, key),
-      );
+    await setCustomIndexesEntitlement(false);
   });
 
   afterAll(async () => {
-    jest.restoreAllMocks();
+    await setCustomIndexesEntitlement(true);
 
     await updateOneObjectMetadata({
       expectToFail: false,
