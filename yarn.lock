@@ -10218,22 +10218,22 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@nestjs/graphql@npm:14.1.0":
-  version: 14.1.0
-  resolution: "@nestjs/graphql@npm:14.1.0"
+"@nestjs/graphql@npm:14.2.2":
+  version: 14.2.2
+  resolution: "@nestjs/graphql@npm:14.2.2"
   dependencies:
     "@graphql-tools/merge": "npm:9.2.8"
     "@graphql-tools/schema": "npm:10.1.5"
     "@graphql-tools/utils": "npm:12.1.0"
-    "@nestjs/mapped-types": "npm:12.0.0"
+    "@nestjs/mapped-types": "npm:12.0.1"
     chokidar: "npm:4.0.3"
-    es-toolkit: "npm:1.52.0"
+    es-toolkit: "npm:1.53.2"
     graphql-tag: "npm:2.12.7"
-    graphql-ws: "npm:6.3.0"
+    graphql-ws: "npm:6.4.2"
     normalize-path: "npm:3.0.0"
     tinyglobby: "npm:0.2.17"
     tslib: "npm:2.8.1"
-    ws: "npm:8.22.0"
+    ws: "npm:8.23.0"
   peerDependencies:
     "@apollo/subgraph": ^2.9.3
     "@nestjs/common": ^12.0.0
@@ -10255,26 +10255,26 @@ __metadata:
       optional: true
     typescript:
       optional: true
-  checksum: 10c0/5d82c05909ccf3a336879a828d29d872cbc00bd8d9622c76c20cf8156243cdc14aa8b83b96eac82c323361afe4ade11b5f163b4b788bc42cf9f20617a6a4df78
+  checksum: 10c0/0f68aa716f2d24c4989e9c80714d77fb2b39fe1acf8a95c55a127c6692d03b254ff336291aaa97ad66c554455b9ea07541fac90a49ebd4d62af6e7a8a18c47bc
   languageName: node
   linkType: hard
 
-"@nestjs/graphql@patch:@nestjs/graphql@npm%3A14.1.0#~/.yarn/patches/@nestjs-graphql-npm-14.1.0-a5b8f393ae.patch":
-  version: 14.1.0
-  resolution: "@nestjs/graphql@patch:@nestjs/graphql@npm%3A14.1.0#~/.yarn/patches/@nestjs-graphql-npm-14.1.0-a5b8f393ae.patch::version=14.1.0&hash=fa43ca"
+"@nestjs/graphql@patch:@nestjs/graphql@npm%3A14.2.2#~/.yarn/patches/@nestjs-graphql-npm-14.2.2-2da5d9532f.patch":
+  version: 14.2.2
+  resolution: "@nestjs/graphql@patch:@nestjs/graphql@npm%3A14.2.2#~/.yarn/patches/@nestjs-graphql-npm-14.2.2-2da5d9532f.patch::version=14.2.2&hash=0b0eff"
   dependencies:
     "@graphql-tools/merge": "npm:9.2.8"
     "@graphql-tools/schema": "npm:10.1.5"
     "@graphql-tools/utils": "npm:12.1.0"
-    "@nestjs/mapped-types": "npm:12.0.0"
+    "@nestjs/mapped-types": "npm:12.0.1"
     chokidar: "npm:4.0.3"
-    es-toolkit: "npm:1.52.0"
+    es-toolkit: "npm:1.53.2"
     graphql-tag: "npm:2.12.7"
-    graphql-ws: "npm:6.3.0"
+    graphql-ws: "npm:6.4.2"
     normalize-path: "npm:3.0.0"
     tinyglobby: "npm:0.2.17"
     tslib: "npm:2.8.1"
-    ws: "npm:8.22.0"
+    ws: "npm:8.23.0"
   peerDependencies:
     "@apollo/subgraph": ^2.9.3
     "@nestjs/common": ^12.0.0
@@ -10296,7 +10296,7 @@ __metadata:
       optional: true
     typescript:
       optional: true
-  checksum: 10c0/db545f199d869ae644218fe24652960697ce9189fee3dfce28f3a9e31d28a5bfbfb05696bb6143fb619ccadc9cbfc035b33560ce241e222dbd5f10dd46a70077
+  checksum: 10c0/3aa35e7d0d7c2d6d3e5c188c8a8bde210b92e0e7b7153b0ffd5c50f9df88fc4a80d74fc3077adad21d7f1ba772aeb172d4ed4f3f721eda03344bbf73f7666a23
   languageName: node
   linkType: hard
 
@@ -10312,9 +10312,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@nestjs/mapped-types@npm:12.0.0":
-  version: 12.0.0
-  resolution: "@nestjs/mapped-types@npm:12.0.0"
+"@nestjs/mapped-types@npm:12.0.1":
+  version: 12.0.1
+  resolution: "@nestjs/mapped-types@npm:12.0.1"
   peerDependencies:
     "@nestjs/common": ^10.0.0 || ^11.0.0 || ^12.0.0
     class-transformer: ^0.4.0 || ^0.5.0
@@ -10325,7 +10325,7 @@ __metadata:
       optional: true
     class-validator:
       optional: true
-  checksum: 10c0/6b5d61f402b163b985060b3f8484b04ae6c176a46e3a7b49d006a2b19614b0640b18c327faf494288c3c48ae8fbaf1142b83ecd2c02bc29ca9f7c3b7f7cfc9bf
+  checksum: 10c0/df8bea0bbfc1f44a84f7f96569f43e1874a7eb85683229ab573a67ed86898ca28eea924a8266b1d5f93ed1ee6ad0b0bb3f13da2443aa81ca88c73632dcc5b4a7
   languageName: node
   linkType: hard
 
@@ -26155,6 +26155,16 @@ __metadata:
   languageName: node
   linkType: hard
 
+"es-toolkit@npm:1.53.2":
+  version: 1.53.2
+  resolution: "es-toolkit@npm:1.53.2"
+  dependenciesMeta:
+    vitepress-plugin-sandpack@1.1.4:
+      unplugged: true
+  checksum: 10c0/5b0cad13f54e010d84fabd74dbc016a3db09cd9d3992bd97bc06fe54568af439333a61692e68494751c71fd2f453f882711cceb9c61239658a231f013882452a
+  languageName: node
+  linkType: hard
+
 "es-toolkit@npm:^1.39.3":
   version: 1.50.0
   resolution: "es-toolkit@npm:1.50.0"
@@ -28672,9 +28682,9 @@ __metadata:
   languageName: node
   linkType: hard
 
-"graphql-ws@npm:6.3.0":
-  version: 6.3.0
-  resolution: "graphql-ws@npm:6.3.0"
+"graphql-ws@npm:6.4.2":
+  version: 6.4.2
+  resolution: "graphql-ws@npm:6.4.2"
   peerDependencies:
     "@fastify/websocket": ^10 || ^11
     crossws: ~0.3 || ~0.4
@@ -28687,7 +28697,7 @@ __metadata:
       optional: true
     ws:
       optional: true
-  checksum: 10c0/a4fee977feb9df0ab0cf293cdbbf3d623bc74ffdd959f77a3c69ab037e70988572962ec2bcafc41bb31cc3e0a134fb86750ca984a717ae3f0d293fc74b7cf2e9
+  checksum: 10c0/53b76a229b7bb5fc065824c9eb708de9fd7ad9037c94ab70c1f496a38c771230b12451b9734e4088e7cdb38d30653db3069a8b58ba1ea6cffaeebf50f660601d
   languageName: node
   linkType: hard
 
@@ -43375,7 +43385,7 @@ __metadata:
     "@nestjs/config": "npm:^12.0.1"
     "@nestjs/core": "npm:^12.3.0"
     "@nestjs/event-emitter": "npm:12.0.1"
-    "@nestjs/graphql": "patch:@nestjs/graphql@npm%3A14.1.0#~/.yarn/patches/@nestjs-graphql-npm-14.1.0-a5b8f393ae.patch"
+    "@nestjs/graphql": "patch:@nestjs/graphql@npm%3A14.2.2#~/.yarn/patches/@nestjs-graphql-npm-14.2.2-2da5d9532f.patch"
     "@nestjs/jwt": "npm:12.0.3"
     "@nestjs/passport": "npm:12.0.0"
     "@nestjs/platform-express": "npm:12.3.0"
@@ -46153,7 +46163,22 @@ __metadata:
   languageName: node
   linkType: hard
 
-"ws@npm:8.23.1, ws@npm:^8.18.0, ws@npm:^8.19.0, ws@npm:^8.21.0, ws@npm:^8.21.3, ws@npm:^8.23.0":
+"ws@npm:8.23.0":
+  version: 8.23.0
+  resolution: "ws@npm:8.23.0"
+  peerDependencies:
+    bufferutil: ^4.0.1
+    utf-8-validate: ">=5.0.2"
+  peerDependenciesMeta:
+    bufferutil:
+      optional: true
+    utf-8-validate:
+      optional: true
+  checksum: 10c0/1de9b70701c03cdb1b22abd17a1488dc6d22b4dc36a8c32b173d955356ea3634e78aea8ec734a78201dbb34f5a402d9603df32ef267bd477228cd54ae158e2f8
+  languageName: node
+  linkType: hard
+
+"ws@npm:8.23.1":
   version: 8.23.1
   resolution: "ws@npm:8.23.1"
   peerDependencies:
@@ -46165,6 +46190,21 @@ __metadata:
     utf-8-validate:
       optional: true
   checksum: 10c0/32af99bf5f81d55a76446de997d4335e4a2597f2d70ed6e1955fad2df397f48ed076ccc26595980890b71da68e72bfa87f7a99f7a8d2e8f65f2a998ea32b8c68
+  languageName: node
+  linkType: hard
+
+"ws@npm:^8.18.0, ws@npm:^8.19.0, ws@npm:^8.21.0, ws@npm:^8.21.3, ws@npm:^8.23.0":
+  version: 8.23.4
+  resolution: "ws@npm:8.23.4"
+  peerDependencies:
+    bufferutil: ^4.0.1
+    utf-8-validate: ">=5.0.2"
+  peerDependenciesMeta:
+    bufferutil:
+      optional: true
+    utf-8-validate:
+      optional: true
+  checksum: 10c0/81233c045521475503b5d7a36d60103bdafbdbb9640ef2c6413e1f11002cc0c88271ddfe0a0df1370e4d8d2021cffeaf25bab16c01eb4b7946f1b1ab0f31b836
   languageName: node
   linkType: hard
 

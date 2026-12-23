@@ -46,6 +46,8 @@ export const fromCreateViewFilterGroupInputToFlatViewFilterGroupToCreate = ({
     createdAt,
     updatedAt: createdAt,
     deletedAt: null,
+    isActive: true,
+    universalOverrides: null,
     universalIdentifier: viewFilterGroupId,
     logicalOperator:
       createViewFilterGroupInput.logicalOperator ??

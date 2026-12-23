@@ -10564,7 +10564,7 @@ msgstr "لم يتم العثور على حساب متصل للمعرّف \"{conn
 #. js-lingui-id: clzF4d
 #: src/modules/calendar/calendar-event-creation-manager/services/calendar-event-composer.service.ts
 msgid "No Google, Microsoft or CalDAV account with calendar sync is available to you in this workspace"
-msgstr ""
+msgstr "لا يتوفر لك في مساحة العمل هذه أي حساب Google أو Microsoft أو CalDAV مزوّد بمزامنة التقويم"
 
 #. js-lingui-id: oRDTVp
 #: src/modules/calendar/calendar-event-creation-manager/services/calendar-event-composer.service.ts
@@ -15558,7 +15558,7 @@ msgstr "النطاق لا يطابق نطاق بريدك الإلكتروني."
 #. js-lingui-id: NpS448
 #: src/engine/core-modules/application/application-package/utils/assert-tarball-integrity-or-throw.util.ts
 msgid "The downloaded application package does not match its published checksum, so it was not installed."
-msgstr ""
+msgstr "لا تتطابق حزمة التطبيق التي تم تنزيلها مع المجموع الاختباري المنشور لها، لذا لم يتم تثبيتها."
 
 #. js-lingui-id: usKG5/
 #: src/engine/core-modules/tool/tools/email-tool/exceptions/email-tool.exception.ts
@@ -16449,7 +16449,7 @@ msgstr "نطاق متغير التطبيق هذا غير مدعوم."
 #. js-lingui-id: HhxejA
 #: src/engine/core-modules/application/application-registration-version/utils/resolve-expected-tarball-integrity-or-throw.util.ts
 msgid "This application version was changed on its registry after it was first seen, so it was not installed."
-msgstr ""
+msgstr "تم تغيير إصدار هذا التطبيق في سجله بعد ظهوره لأول مرة، لذا لم يتم تثبيته."
 
 #. js-lingui-id: akCeIt
 #: src/engine/core-modules/billing/billing.exception.ts

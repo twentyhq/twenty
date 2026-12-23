@@ -1,8 +1,8 @@
 diff --git a/dist/interfaces/gql-module-options.interface.d.ts b/dist/interfaces/gql-module-options.interface.d.ts
-index ede54be..bdf0fc3 100644
+index b578da2..d6bb941 100644
 --- a/dist/interfaces/gql-module-options.interface.d.ts
 +++ b/dist/interfaces/gql-module-options.interface.d.ts
-@@ -104,6 +104,10 @@ export interface GqlModuleOptions<TDriver extends GraphQLDriver = any> {
+@@ -109,6 +109,10 @@ export interface GqlModuleOptions<TDriver extends GraphQLDriver = any> {
       * Extra static metadata to be loaded into the specification
       */
      metadata?: () => Promise<Record<string, any>>;
@@ -13,11 +13,69 @@ index ede54be..bdf0fc3 100644
      /**
       * If `true`, enables development mode helpers and logs messages of all severity levels
       * If `false`, only warn- and error-level messages are logged.
+diff --git a/dist/schema-builder/factories/interface-definition.factory.js b/dist/schema-builder/factories/interface-definition.factory.js
+index cc08ced..83c37dc 100644
+--- a/dist/schema-builder/factories/interface-definition.factory.js
++++ b/dist/schema-builder/factories/interface-definition.factory.js
+@@ -102,8 +102,7 @@ let InterfaceDefinitionFactory = class InterfaceDefinitionFactory {
+                     }
+                     throw new ReturnTypeCannotBeResolvedError(metadata.name);
+                 }
+-                return this.typeDefinitionsStorage.getObjectTypeByTarget(target).type
+-                    ?.name;
++                return TypeMetadataStorage.getObjectTypeMetadataByTarget(target)?.name;
+             };
+     }
+     generateFields(metadata, options) {
+diff --git a/dist/schema-builder/factories/resolve-type.factory.js b/dist/schema-builder/factories/resolve-type.factory.js
+index 524b2f4..d755a41 100644
+--- a/dist/schema-builder/factories/resolve-type.factory.js
++++ b/dist/schema-builder/factories/resolve-type.factory.js
+@@ -2,6 +2,7 @@ import { __decorate, __metadata } from "tslib";
+ import { Injectable } from '@nestjs/common';
+ import { isString } from '@nestjs/common/utils/shared.utils.js';
+ import { TypeDefinitionsStorage } from '../storages/type-definitions.storage.js';
++import { TypeMetadataStorage } from '../storages/type-metadata.storage.js';
+ let ResolveTypeFactory = class ResolveTypeFactory {
+     constructor(typeDefinitionsStorage) {
+         this.typeDefinitionsStorage = typeDefinitionsStorage;
+@@ -12,8 +13,7 @@ let ResolveTypeFactory = class ResolveTypeFactory {
+                 if (isString(resolvedType)) {
+                     return resolvedType;
+                 }
+-                const typeDef = this.typeDefinitionsStorage.getObjectTypeByTarget(resolvedType);
+-                return typeDef?.type?.name;
++                return TypeMetadataStorage.getObjectTypeMetadataByTarget(resolvedType)?.name;
+             };
+             const resolvedTypeOrPromise = resolveType(...args);
+             return resolvedTypeOrPromise && resolvedTypeOrPromise instanceof Promise
+diff --git a/dist/schema-builder/factories/union-definition.factory.js b/dist/schema-builder/factories/union-definition.factory.js
+index aa902d3..0a628e4 100644
+--- a/dist/schema-builder/factories/union-definition.factory.js
++++ b/dist/schema-builder/factories/union-definition.factory.js
+@@ -4,6 +4,7 @@ import { GraphQLUnionType } from 'graphql';
+ import { ReturnTypeCannotBeResolvedError } from '../errors/return-type-cannot-be-resolved.error.js';
+ import { UnionMemberNotObjectTypeError } from '../errors/union-member-not-object-type.error.js';
+ import { TypeDefinitionsStorage } from '../storages/type-definitions.storage.js';
++import { TypeMetadataStorage } from '../storages/type-metadata.storage.js';
+ import { AstDefinitionNodeFactory } from './ast-definition-node.factory.js';
+ import { getMostDerivedType } from './interface-definition.factory.js';
+ import { ResolveTypeFactory } from './resolve-type.factory.js';
+@@ -48,8 +49,7 @@ let UnionDefinitionFactory = class UnionDefinitionFactory {
+                     }
+                     throw new ReturnTypeCannotBeResolvedError(metadata.name);
+                 }
+-                const objectDef = this.typeDefinitionsStorage.getObjectTypeByTarget(target);
+-                return objectDef.type?.name;
++                return TypeMetadataStorage.getObjectTypeMetadataByTarget(target)?.name;
+             };
+     }
+ };
 diff --git a/dist/schema-builder/graphql-schema.factory.js b/dist/schema-builder/graphql-schema.factory.js
-index 05b3136..cb3f04f 100644
+index fc69c1d..c0e642d 100644
 --- a/dist/schema-builder/graphql-schema.factory.js
 +++ b/dist/schema-builder/graphql-schema.factory.js
-@@ -13,6 +13,7 @@ import { SubscriptionTypeFactory } from './factories/subscription-type.factory.j
+@@ -14,6 +14,7 @@ import { SubscriptionTypeFactory } from './factories/subscription-type.factory.j
  import { LazyMetadataStorage } from './storages/lazy-metadata.storage.js';
  import { TypeMetadataStorage } from './storages/type-metadata.storage.js';
  import { TypeDefinitionsGenerator } from './type-definitions.generator.js';
@@ -25,14 +83,8 @@ index 05b3136..cb3f04f 100644
  let GraphQLSchemaFactory = GraphQLSchemaFactory_1 = class GraphQLSchemaFactory {
      constructor(queryTypeFactory, mutationTypeFactory, subscriptionTypeFactory, orphanedTypesFactory, typeDefinitionsGenerator) {
          this.queryTypeFactory = queryTypeFactory;
-@@ -29,11 +30,16 @@ let GraphQLSchemaFactory = GraphQLSchemaFactory_1 = class GraphQLSchemaFactory {
-         else {
-             options = scalarsOrOptions;
-         }
-+        this.typeDefinitionsGenerator.clearTypeDefinitionStorage();
-+        this.orphanedTypesFactory.orphanedReferenceRegistry.clear();
-         LazyMetadataStorage.load(resolvers);
-         TypeMetadataStorage.compile(options.orphanedTypes);
+@@ -34,7 +35,10 @@ let GraphQLSchemaFactory = GraphQLSchemaFactory_1 = class GraphQLSchemaFactory {
+         TypeMetadataStorage.compile(options.orphanedTypes, resolvers);
          // includeModules is passed internally from GraphQLSchemaBuilder
          const internalOptions = options;
 -        this.typeDefinitionsGenerator.generate(options, internalOptions.includeModules);
@@ -43,7 +95,7 @@ index 05b3136..cb3f04f 100644
          const schema = new GraphQLSchema({
              mutation: this.mutationTypeFactory.create(resolvers, options),
              query: this.queryTypeFactory.create(resolvers, options),
-@@ -67,6 +73,114 @@ let GraphQLSchemaFactory = GraphQLSchemaFactory_1 = class GraphQLSchemaFactory {
+@@ -69,6 +73,114 @@ let GraphQLSchemaFactory = GraphQLSchemaFactory_1 = class GraphQLSchemaFactory {
              .forEach((classRef) => this.addScalarTypeByClassRef(classRef, scalarsMap));
          options.scalarsMap = scalarsMap;
      }
@@ -158,55 +210,20 @@ index 05b3136..cb3f04f 100644
      addScalarTypeByClassRef(classRef, scalarsMap) {
          try {
              const scalarNameMetadata = Reflect.getMetadata(SCALAR_NAME_METADATA, classRef);
-diff --git a/dist/schema-builder/services/orphaned-reference.registry.js b/dist/schema-builder/services/orphaned-reference.registry.js
-index 0182114..73e6f36 100644
---- a/dist/schema-builder/services/orphaned-reference.registry.js
-+++ b/dist/schema-builder/services/orphaned-reference.registry.js
-@@ -18,6 +18,9 @@ let OrphanedReferenceRegistry = class OrphanedReferenceRegistry {
-     getAll() {
-         return [...this.registry.values()];
-     }
-+    clear() {
-+        this.registry.clear();
-+    }
- };
- OrphanedReferenceRegistry = __decorate([
-     Injectable()
-diff --git a/dist/schema-builder/storages/type-definitions.storage.js b/dist/schema-builder/storages/type-definitions.storage.js
-index 9a8156d..b7291d8 100644
---- a/dist/schema-builder/storages/type-definitions.storage.js
-+++ b/dist/schema-builder/storages/type-definitions.storage.js
-@@ -108,15 +108,10 @@ let TypeDefinitionsStorage = class TypeDefinitionsStorage {
-      * Used when generating multiple schemas with different module configurations.
-      */
-     clear() {
--        this.interfaceTypeDefinitions.clear();
--        this.enumTypeDefinitions.clear();
--        this.unionTypeDefinitions.clear();
--        this.objectTypeDefinitions.clear();
--        this.inputTypeDefinitions.clear();
--        this.outputTypesByName.clear();
-+        // Only invalidate the lazy link caches and the per-schema root types, NOT the type Maps.
-+        this.inputTypeDefinitionsLinks = null;
-+        this.outputTypeDefinitionsLinks = null;
-         this.rootTypesByName.clear();
--        this.inputTypeDefinitionsLinks = undefined;
--        this.outputTypeDefinitionsLinks = undefined;
-     }
- };
- TypeDefinitionsStorage = __decorate([
 diff --git a/dist/schema-builder/type-definitions.generator.js b/dist/schema-builder/type-definitions.generator.js
-index 13d1cc2..ecbf8d3 100644
+index c60ed3d..1760c75 100644
 --- a/dist/schema-builder/type-definitions.generator.js
 +++ b/dist/schema-builder/type-definitions.generator.js
-@@ -16,10 +16,31 @@ let TypeDefinitionsGenerator = class TypeDefinitionsGenerator {
-         this.interfaceDefinitionFactory = interfaceDefinitionFactory;
+@@ -18,12 +18,33 @@ let TypeDefinitionsGenerator = class TypeDefinitionsGenerator {
          this.unionDefinitionFactory = unionDefinitionFactory;
+         this.orphanedReferenceRegistry = orphanedReferenceRegistry;
      }
 -    generate(options, includeModules) {
 +    generate(options, includeModules, reachableTypes) {
-         // Clear previous type definitions to support multiple schema generation
+         // Clear previous type definitions and orphaned references
+         // to support multiple schema generation
          this.typeDefinitionsStorage.clear();
+         this.orphanedReferenceRegistry.clear();
 -        if (includeModules?.length) {
 +        if (reachableTypes) {
 +            // Twenty: scope the schema to types reachable from the scoped resolvers
@@ -233,55 +250,41 @@ index 13d1cc2..ecbf8d3 100644
              // Filter metadata by modules
              this.generateUnionDefs(TypeMetadataStorage.getUnionsMetadataByModules(includeModules));
              this.generateEnumDefs(TypeMetadataStorage.getEnumsMetadataByModules(includeModules));
-@@ -36,6 +57,9 @@ let TypeDefinitionsGenerator = class TypeDefinitionsGenerator {
-             this.generateInputTypeDefs(options);
-         }
-     }
-+    clearTypeDefinitionStorage() {
-+        this.typeDefinitionsStorage.clear();
-+    }
-     generateInputTypeDefs(options, metadata) {
-         const inputTypeMetadata = metadata ?? TypeMetadataStorage.getInputTypesMetadata();
-         const inputTypeDefs = inputTypeMetadata.map((item) => this.inputTypeDefinitionFactory.create(item, options));
 diff --git a/dist/services/resolvers-explorer.service.js b/dist/services/resolvers-explorer.service.js
-index c7499cb..1644e20 100644
+index b029945..beda9ee 100644
 --- a/dist/services/resolvers-explorer.service.js
 +++ b/dist/services/resolvers-explorer.service.js
-@@ -28,6 +28,7 @@ const ROOT_RESOLVER_TYPES = new Set([
+@@ -29,6 +29,7 @@ const ROOT_RESOLVER_TYPES = new Set([
      Resolver.QUERY,
      Resolver.SUBSCRIPTION,
  ]);
 +const RESOLVER_SCHEMA_SCOPE_KEY = 'RESOLVER_SCHEMA_SCOPE';
+ const isObjectLike = (value) => typeof value === 'object' && value !== null;
  let ResolversExplorerService = ResolversExplorerService_1 = class ResolversExplorerService extends BaseExplorerService {
      constructor(modulesContainer, metadataScanner, externalContextCreator, gqlOptions, moduleRef, serializedGraph, resolverDecoratorHost) {
-         super();
-@@ -55,6 +56,14 @@ let ResolversExplorerService = ResolversExplorerService_1 = class ResolversExplo
+@@ -57,6 +58,9 @@ let ResolversExplorerService = ResolversExplorerService_1 = class ResolversExplo
          if (!instance) {
              return undefined;
          }
-+        const resolverSchemaScope = this.gqlOptions.resolverSchemaScope;
-+        if (resolverSchemaScope && wrapper.metatype) {
-+            // Default to 'metadata' for unscoped resolvers (e.g. nestjs-query auto-generated CRUD)
-+            const resolverScope = Reflect.getMetadata(RESOLVER_SCHEMA_SCOPE_KEY, wrapper.metatype) || 'metadata';
-+            if (resolverScope !== resolverSchemaScope) {
-+                return undefined;
-+            }
++        if (wrapper.metatype && !this.isInSchemaScope(wrapper.metatype)) {
++            return undefined;
 +        }
          const prototype = Object.getPrototypeOf(instance);
-         const predicate = (resolverType, isReferenceResolver, isPropertyResolver) => isUndefined(resolverType) ||
+         const predicate = (resolverType, isReferenceResolver, isPropertyResolver, isTypeReference) => isUndefined(resolverType) ||
              (!isReferenceResolver &&
-@@ -215,6 +224,14 @@ let ResolversExplorerService = ResolversExplorerService_1 = class ResolversExplo
+@@ -244,7 +248,14 @@ let ResolversExplorerService = ResolversExplorerService_1 = class ResolversExplo
      getAllCtors() {
-         const modules = this.getModules(this.modulesContainer, this.gqlOptions.include || []);
+         const modules = this.getModules(this.modulesContainer, this.gqlOptions.include || [], true);
          const resolvers = this.flatMap(modules, this.mapToCtor).filter(Boolean);
-+        const resolverSchemaScope = this.gqlOptions.resolverSchemaScope;
-+        if (resolverSchemaScope) {
-+            return resolvers.filter((resolverConstructor) => {
-+                // Default to 'metadata' for unscoped resolvers (e.g. nestjs-query auto-generated CRUD)
-+                const resolverScope = Reflect.getMetadata(RESOLVER_SCHEMA_SCOPE_KEY, resolverConstructor) || 'metadata';
-+                return resolverScope === resolverSchemaScope;
-+            });
-+        }
-         return resolvers;
+-        return resolvers;
++        return resolvers.filter((resolver) => this.isInSchemaScope(resolver));
++    }
++    isInSchemaScope(resolver) {
++        const { resolverSchemaScope } = this.gqlOptions;
++        // Resolvers declared with a plain @Resolver() belong to the metadata schema
++        return (!resolverSchemaScope ||
++            (Reflect.getMetadata(RESOLVER_SCHEMA_SCOPE_KEY, resolver) ?? 'metadata') ===
++                resolverSchemaScope);
      }
      mapToCtor(wrapper) {
+         const { instance } = wrapper;

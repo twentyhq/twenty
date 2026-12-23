@@ -41,6 +41,8 @@ import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace
 import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
+import { isSameCanonicalViewField } from 'src/engine/metadata-modules/flat-view-field/utils/is-same-canonical-view-field.util';
+import { reuseRemovedFlatEntities } from 'src/engine/metadata-modules/overrides/utils/reuse-removed-flat-entities.util';
 import { resolveEffectiveFlatEntityProperty } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-flat-entity-property.util';
 
 @Injectable()
@@ -176,6 +178,7 @@ export class FieldsWidgetUpsertService {
         inputGroups: input.groups!,
         existingGroups,
         existingViewFields,
+        flatViewFieldMaps,
         viewId,
         workspaceId,
         applicationId: workspaceCustomFlatApplication.id,
@@ -192,6 +195,7 @@ export class FieldsWidgetUpsertService {
         inputFields: input.fields!,
         existingGroups,
         existingViewFields,
+        flatViewFieldMaps,
         viewId,
         workspaceId,
         applicationId: workspaceCustomFlatApplication.id,
@@ -222,6 +226,7 @@ export class FieldsWidgetUpsertService {
     inputGroups,
     existingGroups,
     existingViewFields,
+    flatViewFieldMaps,
     viewId,
     workspaceId,
     applicationId,
@@ -235,6 +240,7 @@ export class FieldsWidgetUpsertService {
     inputGroups: UpsertFieldsWidgetGroupInput[];
     existingGroups: FlatViewFieldGroup[];
     existingViewFields: FlatViewField[];
+    flatViewFieldMaps: FlatEntityMaps<FlatViewField>;
     viewId: string;
     workspaceId: string;
     applicationId: string;
@@ -600,6 +606,15 @@ export class FieldsWidgetUpsertService {
       now,
     });
 
+    const reusedViewFields = reuseRemovedFlatEntities({
+      metadataName: 'viewField',
+      flatEntitiesToCreate: viewFieldsToCreate,
+      flatEntityMaps: flatViewFieldMaps,
+      isSameElement: isSameCanonicalViewField,
+      workspaceCustomApplicationUniversalIdentifier:
+        applicationUniversalIdentifier,
+    });
+
     const validateAndBuildResult =
       await this.workspaceMigrationValidateBuildAndRunService.validateBuildAndRunWorkspaceMigration(
         {
@@ -613,9 +628,12 @@ export class FieldsWidgetUpsertService {
               ],
             },
             viewField: {
-              flatEntityToCreate: viewFieldsToCreate,
+              flatEntityToCreate: reusedViewFields.flatEntitiesToCreate,
               flatEntityToDelete: [],
-              flatEntityToUpdate: viewFieldsToUpdate,
+              flatEntityToUpdate: [
+                ...viewFieldsToUpdate,
+                ...reusedViewFields.flatEntitiesToReactivate,
+              ],
             },
           },
           workspaceId,
@@ -637,6 +655,7 @@ export class FieldsWidgetUpsertService {
     inputFields,
     existingGroups,
     existingViewFields,
+    flatViewFieldMaps,
     viewId,
     workspaceId,
     applicationId,
@@ -649,6 +668,7 @@ export class FieldsWidgetUpsertService {
     inputFields: UpsertFieldsWidgetFieldInput[];
     existingGroups: FlatViewFieldGroup[];
     existingViewFields: FlatViewField[];
+    flatViewFieldMaps: FlatEntityMaps<FlatViewField>;
     viewId: string;
     workspaceId: string;
     applicationId: string;
@@ -882,6 +902,15 @@ export class FieldsWidgetUpsertService {
       now,
     });
 
+    const reusedViewFields = reuseRemovedFlatEntities({
+      metadataName: 'viewField',
+      flatEntitiesToCreate: viewFieldsToCreate,
+      flatEntityMaps: flatViewFieldMaps,
+      isSameElement: isSameCanonicalViewField,
+      workspaceCustomApplicationUniversalIdentifier:
+        applicationUniversalIdentifier,
+    });
+
     const validateAndBuildResult =
       await this.workspaceMigrationValidateBuildAndRunService.validateBuildAndRunWorkspaceMigration(
         {
@@ -892,9 +921,12 @@ export class FieldsWidgetUpsertService {
               flatEntityToUpdate: deactivatedGroupUpdates,
             },
             viewField: {
-              flatEntityToCreate: viewFieldsToCreate,
+              flatEntityToCreate: reusedViewFields.flatEntitiesToCreate,
               flatEntityToDelete: [],
-              flatEntityToUpdate: viewFieldsToUpdate,
+              flatEntityToUpdate: [
+                ...viewFieldsToUpdate,
+                ...reusedViewFields.flatEntitiesToReactivate,
+              ],
             },
           },
           workspaceId,

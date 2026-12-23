@@ -587,6 +587,24 @@ type ApplicationAuthorization {
   workspaceId: UUID!
 }
 
+type ApplicationBillingOperationAmount {
+  creditsPerUnitMicro: Int
+  label: String!
+  operation: String!
+  status: ApplicationBillingOperationAmountStatus!
+}
+
+input ApplicationBillingOperationAmountInput {
+  creditsPerUnitMicro: Int!
+  operation: String!
+}
+
+enum ApplicationBillingOperationAmountStatus {
+  DECLARED
+  PENDING
+  RETIRED
+}
+
 type ApplicationBillingPrice {
   amountCents: Int!
   billingPeriod: ApplicationBillingPricePeriod!
@@ -923,6 +941,7 @@ type ApplicationPreferences {
 }
 
 type ApplicationRegistration {
+  billingOperationAmounts: [ApplicationBillingOperationAmount!]!
   billingPrices: [ApplicationBillingPrice!]!
   createdAt: DateTime!
   galleryImagesUrls: [String!]!
@@ -1164,6 +1183,7 @@ scalar BigInt
 type Billing {
   billingUrl: String
   isBillingEnabled: Boolean!
+  sellablePlanKeys: [BillingPlanKey!]!
   stripePublishableKey: String
   trialPeriods: [BillingTrialPeriod!]!
 }
@@ -1223,6 +1243,7 @@ type BillingEntitlement {
 enum BillingEntitlementKey {
   AUDIT_LOGS
   CUSTOM_DOMAIN
+  CUSTOM_INDEXES
   CUSTOM_ROLES
   RECORD_SHARING
   RLS
@@ -5883,7 +5904,8 @@ input UpdateApplicationInput {
 }
 
 input UpdateApplicationRegistrationBillingInput {
-  billingPrices: [ApplicationBillingPriceInput!]!
+  billingOperationAmounts: [ApplicationBillingOperationAmountInput!]
+  billingPrices: [ApplicationBillingPriceInput!]
   id: String!
 }
 
@@ -7055,6 +7077,7 @@ type ViewFilter {
   createdAt: DateTime!
   fieldMetadataId: UUID!
   id: UUID!
+  isActive: Boolean!
   operand: ViewFilterOperand!
   positionInViewFilterGroup: Float
   relationTargetFieldMetadataId: UUID
@@ -7069,6 +7092,7 @@ type ViewFilter {
 type ViewFilterGroup {
   createdAt: DateTime!
   id: UUID!
+  isActive: Boolean!
   logicalOperator: ViewFilterGroupLogicalOperator!
   parentViewFilterGroupId: UUID
   positionInViewFilterGroup: Float
@@ -7107,6 +7131,7 @@ type ViewGroup {
   createdAt: DateTime!
   fieldValue: String!
   id: UUID!
+  isActive: Boolean!
   isVisible: Boolean!
   position: Float!
   updatedAt: DateTime!
@@ -7138,6 +7163,7 @@ type ViewSort {
   direction: ViewSortDirection!
   fieldMetadataId: UUID!
   id: UUID!
+  isActive: Boolean!
   relationTargetFieldMetadataId: UUID
   subFieldName: String
   updatedAt: DateTime!

@@ -10564,7 +10564,7 @@ msgstr "Không tìm thấy tài khoản đã kết nối có id \"{connectedAcco
 #. js-lingui-id: clzF4d
 #: src/modules/calendar/calendar-event-creation-manager/services/calendar-event-composer.service.ts
 msgid "No Google, Microsoft or CalDAV account with calendar sync is available to you in this workspace"
-msgstr ""
+msgstr "Bạn không có tài khoản Google, Microsoft hoặc CalDAV nào có đồng bộ hóa lịch trong không gian làm việc này"
 
 #. js-lingui-id: oRDTVp
 #: src/modules/calendar/calendar-event-creation-manager/services/calendar-event-composer.service.ts
@@ -15558,7 +15558,7 @@ msgstr "Tên miền không khớp với tên miền email của bạn."
 #. js-lingui-id: NpS448
 #: src/engine/core-modules/application/application-package/utils/assert-tarball-integrity-or-throw.util.ts
 msgid "The downloaded application package does not match its published checksum, so it was not installed."
-msgstr ""
+msgstr "Gói ứng dụng đã tải xuống không khớp với tổng kiểm tra đã công bố, nên không được cài đặt."
 
 #. js-lingui-id: usKG5/
 #: src/engine/core-modules/tool/tools/email-tool/exceptions/email-tool.exception.ts
@@ -16449,7 +16449,7 @@ msgstr "Phạm vi biến ứng dụng này không được hỗ trợ."
 #. js-lingui-id: HhxejA
 #: src/engine/core-modules/application/application-registration-version/utils/resolve-expected-tarball-integrity-or-throw.util.ts
 msgid "This application version was changed on its registry after it was first seen, so it was not installed."
-msgstr ""
+msgstr "Phiên bản ứng dụng này đã bị thay đổi trên kho đăng ký của nó sau khi được phát hiện lần đầu, nên không được cài đặt."
 
 #. js-lingui-id: akCeIt
 #: src/engine/core-modules/billing/billing.exception.ts

@@ -27,4 +27,6 @@ export const buildInboxThreadViewSortToCreate = ({
   createdAt,
   updatedAt: createdAt,
   deletedAt: null,
+  isActive: true,
+  universalOverrides: null,
 });
