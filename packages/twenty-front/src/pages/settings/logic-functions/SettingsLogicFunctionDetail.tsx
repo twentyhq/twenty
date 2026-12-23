@@ -28,6 +28,9 @@ import { useExecuteLogicFunction } from '@/logic-functions/hooks/useExecuteLogic
 import { SETTINGS_AI_PAGE } from '@/settings/ai/constants/SettingsAiPage';
 import { useLingui } from '@lingui/react/macro';
 import { REACT_APP_SERVER_BASE_URL } from '~/config';
+import { domainConfigurationState } from '@/domain-manager/states/domainConfigurationState';
+import { getLogicFunctionServerRouteUrl } from '@/logic-functions/utils/getLogicFunctionServerRouteUrl';
+import { isNonEmptyString } from '@sniptt/guards';
 
 const LOGIC_FUNCTION_DETAIL_ID = 'logic-function-detail';
 
@@ -38,6 +41,7 @@ export const SettingsLogicFunctionDetail = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const currentWorkspace = useAtomStateValue(currentWorkspaceState);
+  const { serverUrl } = useAtomStateValue(domainConfigurationState);
 
   const { data, loading: applicationLoading } = useQuery(
     FindOneApplicationDocument,
@@ -84,7 +88,13 @@ export const SettingsLogicFunctionDetail = () => {
     isDefined(logicFunction?.serverRouteTriggerSettings) &&
     isDefined(applicationRegistrationId) &&
     isDefined(logicFunctionUniversalIdentifier)
-      ? `${REACT_APP_SERVER_BASE_URL}/webhooks/server/${applicationRegistrationId}/${logicFunctionUniversalIdentifier}`
+      ? getLogicFunctionServerRouteUrl({
+          serverUrl: isNonEmptyString(serverUrl)
+            ? serverUrl
+            : REACT_APP_SERVER_BASE_URL,
+          applicationRegistrationId,
+          logicFunctionUniversalIdentifier,
+        })
       : undefined;
 
   const canTestFunction = logicFunction?.canRunOnDemand ?? false;
