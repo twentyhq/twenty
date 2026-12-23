@@ -11,6 +11,7 @@ import { findViewGroups } from 'test/integration/metadata/suites/view-group/util
 import { updateOneViewGroup } from 'test/integration/metadata/suites/view-group/utils/update-one-view-group.util';
 import { destroyOneView } from 'test/integration/metadata/suites/view/utils/destroy-one-view.util';
 import { assertViewGroupStructure } from 'test/integration/utils/view-test.util';
+import { isDefined } from 'twenty-shared/utils';
 
 const TEST_NOT_EXISTING_VIEW_GROUP_ID = '20202020-0000-4000-8000-000000000003';
 
@@ -110,9 +111,13 @@ describe('View Group Resolver', () => {
         ({ fieldValue }) => fieldValue === '',
       );
 
+      if (!isDefined(generatedEmptyViewGroup)) {
+        throw new Error('Grouping should have generated a group for no value');
+      }
+
       await deleteOneViewGroup({
         expectToFail: false,
-        input: { id: generatedEmptyViewGroup?.id ?? '' },
+        input: { id: generatedEmptyViewGroup.id },
       });
 
       const { data } = await createOneViewGroup({
