@@ -133,19 +133,45 @@ import { chargeCredits } from 'twenty-sdk/billing';
 
 await chargeCredits({
   operation: 'recordMeeting',
+  quantity: 12,
+});
+```
+
+Spațiului de lucru i se percepe suma pe care o setați pentru operațiune, o dată pentru fiecare unitate. `quantity` reprezintă numărul de unități acoperite de taxă, în unitatea implicată de categoria operațiunii — minute pentru `CALL_RECORDING`, invocări pentru `CODE_EXECUTION` și așa mai departe. Valoarea implicită este 1.
+
+### Setarea sumei unei operațiuni {#setting-the-amount-of-an-operation}
+
+<Warning>
+  Lansare treptată și dezactivată implicit: până când este activată pentru spațiul dvs. de lucru, **Credite de operațiune** nu este afișat, iar o taxare trebuie să aibă propria sumă în `creditsUsedMicro`.
+</Warning>
+
+Accesați **Setări > Dezvoltatori > Aplicații**, deschideți aplicația dvs. și setați creditele percepute per unitate pentru fiecare operațiune la **Credite de operațiune**, în fila **Configurare**. Un credit echivalează cu un dolar american, astfel încât `0.02` percepe doi cenți per unitate.
+
+* Suma este setată în afara codului dvs., astfel încât o puteți modifica fără a publica o versiune.
+* Un spațiu de lucru păstrează suma cu care a instalat aplicația dvs., inclusiv după actualizare. O modificare se aplică numai instalărilor noi.
+* O aplicație sincronizată cu `twenty app dev` utilizează suma setată de dvs., de la următoarea sincronizare.
+* Puteți seta suma unei operațiuni înainte ca o versiune să o declare. Aceasta se aplică de îndată ce o versiune publicată o declară.
+
+### Trimiterea manuală a sumei {#sending-the-amount-yourself}
+
+Transmiteți `creditsUsedMicro` pentru a percepe o sumă calculată de codul dvs., în microcredite (1 USD = 1.000.000). Aceasta înlocuiește suma setată pentru operațiune, pentru întreaga taxare și nu per unitate:
+
+```ts
+await chargeCredits({
+  operation: 'recordMeeting',
   creditsUsedMicro: 250_000,
   quantity: 12,
 });
 ```
 
-`creditsUsedMicro` este suma în microcredite (1 USD = 1.000.000). `quantity` reprezintă numărul de unități acoperite de taxă, în unitatea implicată de categoria operațiunii — minute pentru `CALL_RECORDING`, invocări pentru `CODE_EXECUTION` și așa mai departe.
+Utilizați-o atunci când o sumă fixă per unitate nu poate exprima taxarea, cum ar fi minutele gratuite deduse dintr-o înregistrare. O taxare care specifică o operațiune fără sumă setată și nu trimite nicio sumă este refuzată: spațiul de lucru nu este taxat, iar eroarea este înregistrată în jurnal.
 
 Notițe:
 
 * Declararea operațiunilor permite ca Utilizare să împartă cheltuiala aplicației dvs. în funcție de ceea ce a taxat. O aplicație care nu declară nimic este totuși raportată, ca o singură secțiune sub numele său afișat.
 * Taxarea unei operațiuni pe care manifestul dvs. nu o declară este respinsă. Adăugați-o la `billing.operations` și sincronizați.
 * Mai multe operațiuni pot partaja un singur `operationType`. Două operațiuni de îmbogățire, ambele contorizate ca `APP_OPERATION`, apar în continuare ca două segmente etichetate.
-* Fără `operation`, taxa este încadrată în `APP_OPERATION` sau în categoria pe care o denumiți cu `operationType`, opțional cu un `resourceContext` în format liber. Cele două forme se exclud reciproc: `operation` conține eticheta, `operationType` nu.
+* Fără `operation`, taxarea este încadrată la `APP_OPERATION` sau la categoria pe care o specificați cu `operationType`, opțional cu un `resourceContext` în format liber, iar `creditsUsedMicro` este obligatoriu. Cele două forme se exclud reciproc: `operation` conține eticheta, `operationType` nu.
 * Taxarea nu face niciodată ca funcția dvs. să eșueze. O eroare de facturare este înregistrată și ignorată, iar apelul nu face nimic în afara mediului de rulare al funcției logice, astfel încât rulările locale și testele să nu se blocheze.
 
 ## Verificarea înainte de a cheltui {#checking-before-you-spend}
@@ -215,7 +241,6 @@ Cheltuiala este atribuită persoanei care a declanșat rularea, astfel încât a
 ```ts
 await chargeCredits({
   operation: 'recordMeeting',
-  creditsUsedMicro: 250_000,
   quantity: 12,
   userWorkspaceId: ownerUserWorkspaceId,
 });
