@@ -4,15 +4,16 @@ import { InboxThreadConversationType } from 'twenty-shared/ai';
 import { OpenRecordIn, StandardObjectNameSingular } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
-import { prepareNewAiChat } from '@/ai-chat/composer/utils/prepareNewAiChat';
+import { updateAiChatNewThreadRecipientsAndRequestFocus } from '@/ai-chat/composer/utils/updateAiChatNewThreadRecipientsAndRequestFocus';
 import { AI_CHAT_NEW_THREAD_PATH_SEGMENT } from '@/ai-chat/constants/AiChatNewThreadPathSegment';
 import { isWorkspaceSetupChatActiveState } from '@/ai-chat/states/isWorkspaceSetupChatActiveState';
+import { newAiChatThreadIdState } from '@/ai-chat/states/newAiChatThreadIdState';
 import { useAiChatThreadClick } from '@/ai-chat/threads/hooks/useAiChatThreadClick';
 import { type AiChatThreadRecord } from '@/ai-chat/threads/types/AiChatThreadRecord';
 import { getAiChatPageThreadId } from '@/ai-chat/utils/getAiChatPageThreadId';
 import { useWorkspaceRouteObjects } from '@/app/routing/components/WorkspaceRouteObjectsProvider';
 import { buildSplitViewPathFromPaneLocations } from '@/app/routing/split-view/utils/buildSplitViewPathFromPaneLocations';
-import { isNewInboxThreadShownAtPathname } from '@/inbox/utils/isNewInboxThreadShownAtPathname';
+import { isNewInboxThreadRecordPageOpenAtPathname } from '@/inbox/utils/isNewInboxThreadRecordPageOpenAtPathname';
 import { useResolveOpenRecordIn } from '@/object-record/record-index/hooks/useResolveOpenRecordIn';
 import { getRecordShowPagePath } from '@/object-record/record-index/utils/getRecordShowPagePath';
 import { getPaneLocation } from '@/pane-page/utils/getPaneLocation';
@@ -68,18 +69,19 @@ export const useInboxThreadClick = (
   };
 
   const handleNewDirectMessageClick = (workspaceMemberId?: string) => {
-    store.set(isWorkspaceSetupChatActiveState.atom, false);
+    const newAiChatThreadId = store.get(newAiChatThreadIdState.atom);
+    const { pathname } = location;
 
-    const newAiChatThreadId = prepareNewAiChat({
+    store.set(isWorkspaceSetupChatActiveState.atom, false);
+    updateAiChatNewThreadRecipientsAndRequestFocus({
       store,
       directMessageWorkspaceMemberIds: isDefined(workspaceMemberId)
         ? [workspaceMemberId]
         : [],
     });
-    const { pathname } = location;
 
     if (
-      isNewInboxThreadShownAtPathname(pathname) ||
+      isNewInboxThreadRecordPageOpenAtPathname(pathname) ||
       getAiChatPageThreadId({ pathname, newAiChatThreadId }) ===
         newAiChatThreadId
     ) {

@@ -6,7 +6,7 @@ import { getRecordShowPagePath } from '@/object-record/record-index/utils/getRec
 import { getPanePathnames } from '@/pane-page/utils/getPanePathnames';
 import { isMatchingPathname } from '~/utils/isMatchingPathname';
 
-export const isNewInboxThreadShownAtPathname = (pathname: string) => {
+export const isNewInboxThreadRecordPageOpenAtPathname = (pathname: string) => {
   const newInboxThreadPath = getRecordShowPagePath({
     objectNameSingular: StandardObjectNameSingular.InboxThread,
     recordId: AI_CHAT_NEW_THREAD_PATH_SEGMENT,

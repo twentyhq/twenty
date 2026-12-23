@@ -25,7 +25,7 @@ export const AiChatThreadRecordView = ({
     isAiChatInboxEnabled &&
     objectRecordId === AI_CHAT_NEW_THREAD_PATH_SEGMENT
   ) {
-    return <AiChatNewThreadPageContent isRecordPage />;
+    return <AiChatNewThreadPageContent isInboxThreadRecordPage />;
   }
 
   if (isAiChatInboxEnabled) {

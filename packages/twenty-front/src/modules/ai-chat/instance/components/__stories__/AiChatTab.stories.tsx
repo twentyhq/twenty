@@ -11,7 +11,7 @@ import { ThemeProvider } from 'twenty-ui/theme';
 
 import { AiChatTab } from '@/ai-chat/instance/components/AiChatTab';
 import { AI_CHAT_NEW_THREAD_RECIPIENT_SUGGESTIONS_PAGE_SIZE } from '@/ai-chat/composer/constants/AiChatNewThreadRecipientSuggestionsPageSize';
-import { prepareNewAiChat } from '@/ai-chat/composer/utils/prepareNewAiChat';
+import { updateAiChatNewThreadRecipientsAndRequestFocus } from '@/ai-chat/composer/utils/updateAiChatNewThreadRecipientsAndRequestFocus';
 import { AI_CHAT_SURFACE } from '@/ai-chat/constants/AiChatSurface';
 import { AI_CHAT_NEW_THREAD_PATH_SEGMENT } from '@/ai-chat/constants/AiChatNewThreadPathSegment';
 import { AiChatSurfaceContext } from '@/ai-chat/contexts/AiChatSurfaceContext';
@@ -293,7 +293,7 @@ export const InboxNewDirectMessage: Story = {
   beforeEach: () => {
     initializeNewAiChatStory({ isInboxEnabled: true });
 
-    prepareNewAiChat({
+    updateAiChatNewThreadRecipientsAndRequestFocus({
       store: jotaiStore,
       directMessageWorkspaceMemberIds: [],
     });

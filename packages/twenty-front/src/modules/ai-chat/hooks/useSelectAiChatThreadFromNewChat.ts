@@ -11,8 +11,8 @@ import { getRecordShowPagePath } from '@/object-record/record-index/utils/getRec
 import { PaneContext } from '@/pane-page/contexts/PaneContext';
 
 export const useSelectAiChatThreadFromNewChat = ({
-  isRecordPage = false,
-}: { isRecordPage?: boolean } = {}) => {
+  isInboxThreadRecordPage = false,
+}: { isInboxThreadRecordPage?: boolean } = {}) => {
   const store = useStore();
   const pane = useContext(PaneContext);
   const navigate = useNavigate();
@@ -20,32 +20,35 @@ export const useSelectAiChatThreadFromNewChat = ({
 
   const selectAiChatThreadFromNewChat = useCallback(
     (threadId: string) => {
-      const newThreadId = store.get(newAiChatThreadIdState.atom);
+      const newAiChatThreadId = store.get(newAiChatThreadIdState.atom);
 
       if (
-        !isRecordPage &&
-        getCurrentAiChatPageThreadId(store) === newThreadId
+        !isInboxThreadRecordPage &&
+        getCurrentAiChatPageThreadId(store) === newAiChatThreadId
       ) {
         selectAiChatThread(threadId);
       }
 
-      if (!isRecordPage || threadId === newThreadId) {
+      if (!isInboxThreadRecordPage || threadId === newAiChatThreadId) {
         return;
       }
 
-      const to = getRecordShowPagePath({
+      const inboxThreadRecordPagePath = getRecordShowPagePath({
         objectNameSingular: StandardObjectNameSingular.InboxThread,
         recordId: threadId,
       });
 
       if (isDefined(pane)) {
-        pane.openInSamePane({ to, options: { replace: true } });
+        pane.openInSamePane({
+          to: inboxThreadRecordPagePath,
+          options: { replace: true },
+        });
         return;
       }
 
-      navigate(to, { replace: true });
+      navigate(inboxThreadRecordPagePath, { replace: true });
     },
-    [store, isRecordPage, selectAiChatThread, pane, navigate],
+    [store, isInboxThreadRecordPage, selectAiChatThread, pane, navigate],
   );
 
   return { selectAiChatThreadFromNewChat };

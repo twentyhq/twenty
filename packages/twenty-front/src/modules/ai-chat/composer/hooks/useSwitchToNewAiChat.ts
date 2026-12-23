@@ -1,7 +1,8 @@
 import { useStore } from 'jotai';
 
 import { useOpenAiChatThread } from '@/ai-chat/hooks/useOpenAiChatThread';
-import { prepareNewAiChat } from '@/ai-chat/composer/utils/prepareNewAiChat';
+import { updateAiChatNewThreadRecipientsAndRequestFocus } from '@/ai-chat/composer/utils/updateAiChatNewThreadRecipientsAndRequestFocus';
+import { newAiChatThreadIdState } from '@/ai-chat/states/newAiChatThreadIdState';
 import { isAiModePath } from '~/utils/isAiModePath';
 
 type UseSwitchToNewAiChatParams = {
@@ -19,16 +20,18 @@ export const useSwitchToNewAiChat = ({
   }: {
     inboxChannelId?: string | null;
   } = {}) => {
+    const newAiChatThreadId = store.get(newAiChatThreadIdState.atom);
     const isShownInPage =
       shouldOpenInFullPage || isAiModePath(window.location.pathname);
-    const threadId = prepareNewAiChat({
+
+    updateAiChatNewThreadRecipientsAndRequestFocus({
       store,
       channelId: isShownInPage ? inboxChannelId : null,
     });
 
-    openAiChatThread({ threadId, shouldOpenInFullPage });
+    openAiChatThread({ threadId: newAiChatThreadId, shouldOpenInFullPage });
 
-    return threadId;
+    return newAiChatThreadId;
   };
 
   return { switchToNewAiChat };

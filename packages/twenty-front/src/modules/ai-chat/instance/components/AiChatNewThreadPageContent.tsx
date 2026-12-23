@@ -23,21 +23,21 @@ const StyledChatContainer = styled.div`
 type AiChatNewThreadPageContentProps = {
   headerIcon?: ReactNode;
   headerActions?: ReactNode;
-  isRecordPage?: boolean;
+  isInboxThreadRecordPage?: boolean;
   showInformationBanner?: boolean;
 };
 
 export const AiChatNewThreadPageContent = ({
   headerIcon,
   headerActions,
-  isRecordPage = false,
+  isInboxThreadRecordPage = false,
   showInformationBanner = true,
 }: AiChatNewThreadPageContentProps) => {
   const instanceId = useId();
   const isInSidePanel = useWorkspaceSurface().type === 'side-panel';
   const newAiChatThreadId = useAtomStateValue(newAiChatThreadIdState);
   const { selectAiChatThreadFromNewChat } = useSelectAiChatThreadFromNewChat({
-    isRecordPage,
+    isInboxThreadRecordPage,
   });
 
   return (
@@ -45,7 +45,7 @@ export const AiChatNewThreadPageContent = ({
       header={
         <AiChatNewThreadPageHeader
           icon={headerIcon}
-          actionButton={!isRecordPage && headerActions}
+          actionButton={!isInboxThreadRecordPage && headerActions}
         />
       }
       showInformationBanner={showInformationBanner}

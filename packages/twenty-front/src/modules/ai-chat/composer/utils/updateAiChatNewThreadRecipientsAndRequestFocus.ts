@@ -7,7 +7,7 @@ import { aiChatNewThreadRecipientFieldShouldFocusFamilyState } from '@/ai-chat/c
 import { newAiChatThreadIdState } from '@/ai-chat/states/newAiChatThreadIdState';
 import { aiChatComposerShouldFocusFamilyState } from '@/ai-chat/states/composer/aiChatComposerShouldFocusFamilyState';
 
-export const prepareNewAiChat = ({
+export const updateAiChatNewThreadRecipientsAndRequestFocus = ({
   store,
   channelId = null,
   directMessageWorkspaceMemberIds,
@@ -16,20 +16,23 @@ export const prepareNewAiChat = ({
   channelId?: string | null;
   directMessageWorkspaceMemberIds?: string[];
 }) => {
-  const threadId = store.get(newAiChatThreadIdState.atom);
-  const recipientsAtom =
-    aiChatComposerNewThreadRecipientsFamilyState.atomFamily(threadId);
-  const recipients = getSwitchedAiChatNewThreadRecipients({
-    recipients: store.get(recipientsAtom),
+  const newAiChatThreadId = store.get(newAiChatThreadIdState.atom);
+  const newThreadRecipientsAtom =
+    aiChatComposerNewThreadRecipientsFamilyState.atomFamily(newAiChatThreadId);
+  const newThreadRecipients = getSwitchedAiChatNewThreadRecipients({
+    recipients: store.get(newThreadRecipientsAtom),
     channelId,
     directMessageWorkspaceMemberIds,
   });
-  const focusState = hasAiChatNewThreadRecipients(recipients)
+  const shouldFocusFamilyState = hasAiChatNewThreadRecipients(
+    newThreadRecipients,
+  )
     ? aiChatComposerShouldFocusFamilyState
     : aiChatNewThreadRecipientFieldShouldFocusFamilyState;
 
-  store.set(recipientsAtom, recipients);
-  store.set(focusState.atomFamily({ threadId }), true);
-
-  return threadId;
+  store.set(newThreadRecipientsAtom, newThreadRecipients);
+  store.set(
+    shouldFocusFamilyState.atomFamily({ threadId: newAiChatThreadId }),
+    true,
+  );
 };
