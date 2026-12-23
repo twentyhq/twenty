@@ -55,22 +55,6 @@ describe('createPaneContextValue', () => {
     );
   });
 
-  it('replaces a draft in its own pane without pushing a history entry', () => {
-    const { pane, parentAppNavigator } = createSecondPaneContextValue();
-
-    pane.openInSamePane({
-      to: '/object/company/globex',
-      options: { replace: true },
-    });
-
-    expect(parentAppNavigator.replace).toHaveBeenCalledWith(
-      '/objects/companies/split/object/company/globex',
-      undefined,
-      { replace: true },
-    );
-    expect(parentAppNavigator.push).not.toHaveBeenCalled();
-  });
-
   it('skips its pane navigation once another page took its pane', () => {
     const { pane, parentAppNavigator, returnToSplitViewOrigin } =
       createSecondPaneContextValue({

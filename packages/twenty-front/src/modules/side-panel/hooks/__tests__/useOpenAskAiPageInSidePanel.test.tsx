@@ -2,9 +2,7 @@ import { act, renderHook } from '@testing-library/react';
 import { Provider as JotaiProvider } from 'jotai';
 import { type ReactNode } from 'react';
 
-import { aiChatComposerNewThreadRecipientsFamilyState } from '@/ai-chat/composer/states/aiChatComposerNewThreadRecipientsFamilyState';
 import { aiChatUISessionStartTimeState } from '@/ai-chat/states/aiChatUISessionStartTimeState';
-import { newAiChatThreadIdState } from '@/ai-chat/states/newAiChatThreadIdState';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { mockCurrentWorkspace } from '~/testing/mock-data/users';
 import { useOpenAskAiPageInSidePanel } from '@/side-panel/hooks/useOpenAskAiPageInSidePanel';
@@ -104,42 +102,6 @@ describe('useOpenAskAiPageInSidePanel', () => {
     });
 
     expect(navigateSidePanelMenuMock).not.toHaveBeenCalled();
-  });
-
-  it('should keep the recipient of a direct message draft shown on the page', () => {
-    const recipientsAtom =
-      aiChatComposerNewThreadRecipientsFamilyState.atomFamily(
-        jotaiStore.get(newAiChatThreadIdState.atom),
-      );
-    const directMessageRecipients = {
-      channelId: null,
-      isAssistantParticipant: false,
-      recipientWorkspaceMemberIds: ['teammate-id'],
-    };
-
-    jotaiStore.set(recipientsAtom, directMessageRecipients);
-    window.history.pushState(
-      {},
-      '',
-      '/objects/companies/split/object/inboxThread/new',
-    );
-
-    const { result } = renderHook(() => useOpenAskAiPageInSidePanel(), {
-      wrapper: Wrapper,
-    });
-
-    act(() => {
-      result.current.openAskAiPage();
-    });
-
-    expect(jotaiStore.get(recipientsAtom)).toEqual(directMessageRecipients);
-    expect(navigateSidePanelMenuMock).not.toHaveBeenCalled();
-
-    act(() => {
-      result.current.openAskAiPage({ threadId: 'saved-thread-id' });
-    });
-
-    expect(navigateSidePanelMenuMock).toHaveBeenCalledTimes(1);
   });
 
   it('should not open the AskAI page for a suspended workspace', () => {

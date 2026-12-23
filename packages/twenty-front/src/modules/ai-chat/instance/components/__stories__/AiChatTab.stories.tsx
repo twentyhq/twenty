@@ -11,9 +11,7 @@ import { ThemeProvider } from 'twenty-ui/theme';
 
 import { AiChatTab } from '@/ai-chat/instance/components/AiChatTab';
 import { AI_CHAT_NEW_THREAD_RECIPIENT_SUGGESTIONS_PAGE_SIZE } from '@/ai-chat/composer/constants/AiChatNewThreadRecipientSuggestionsPageSize';
-import { updateAiChatNewThreadRecipientsAndRequestFocus } from '@/ai-chat/composer/utils/updateAiChatNewThreadRecipientsAndRequestFocus';
 import { AI_CHAT_SURFACE } from '@/ai-chat/constants/AiChatSurface';
-import { AI_CHAT_NEW_THREAD_PATH_SEGMENT } from '@/ai-chat/constants/AiChatNewThreadPathSegment';
 import { AiChatSurfaceContext } from '@/ai-chat/contexts/AiChatSurfaceContext';
 import { aiChatComposerDraftsState } from '@/ai-chat/states/composer/aiChatComposerDraftsState';
 import { newAiChatThreadIdState } from '@/ai-chat/states/newAiChatThreadIdState';
@@ -23,7 +21,6 @@ import { aiChatNewThreadRecipientFieldShouldFocusFamilyState } from '@/ai-chat/c
 import { currentWorkspaceMembersState } from '@/auth/states/currentWorkspaceMembersState';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { aiChatThreadReplyIsSendingFamilyState } from '@/ai-chat/states/reply/aiChatThreadReplyIsSendingFamilyState';
-import { AiChatThreadRecordView } from '@/inbox/components/AiChatThreadRecordView';
 import { initializeNewAiChatStory } from '@/inbox/testing/initializeNewAiChatStory';
 import { hasRequestedWorkspaceSetupChatState } from '@/onboarding/states/hasRequestedWorkspaceSetupChatState';
 import { isWorkspaceSetupChatActiveState } from '@/ai-chat/states/isWorkspaceSetupChatActiveState';
@@ -281,22 +278,25 @@ export const InboxNewChatDark: Story = {
 
 export const InboxNewDirectMessage: Story = {
   ...FullPageNewChat,
-  render: () => (
-    <StyledPageChat>
-      <Suspense fallback={null}>
-        <AiChatThreadRecordView
-          objectRecordId={AI_CHAT_NEW_THREAD_PATH_SEGMENT}
-        />
-      </Suspense>
-    </StyledPageChat>
-  ),
   beforeEach: () => {
     initializeNewAiChatStory({ isInboxEnabled: true });
 
-    updateAiChatNewThreadRecipientsAndRequestFocus({
-      store: jotaiStore,
-      directMessageWorkspaceMemberIds: [],
-    });
+    const threadId = jotaiStore.get(newAiChatThreadIdState.atom);
+
+    jotaiStore.set(
+      aiChatComposerNewThreadRecipientsFamilyState.atomFamily(threadId),
+      {
+        channelId: null,
+        isAssistantParticipant: false,
+        recipientWorkspaceMemberIds: [],
+      },
+    );
+    jotaiStore.set(
+      aiChatNewThreadRecipientFieldShouldFocusFamilyState.atomFamily({
+        threadId,
+      }),
+      true,
+    );
   },
   parameters: {
     ...newChatParameters,
@@ -305,7 +305,6 @@ export const InboxNewDirectMessage: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const body = within(canvasElement.ownerDocument.body);
-    await expect(await canvas.findByText('New chat')).toBeVisible();
     const recipients = await canvas.findByRole('group', { name: 'Recipients' });
     const addRecipients = within(recipients).getByRole('combobox', {
       name: 'Add people or a channel',

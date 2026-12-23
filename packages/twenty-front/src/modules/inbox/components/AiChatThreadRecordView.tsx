@@ -2,8 +2,6 @@ import { Navigate } from 'react-router-dom';
 import { AppPath } from 'twenty-shared/types';
 import { getAppPath } from 'twenty-shared/utils';
 
-import { AI_CHAT_NEW_THREAD_PATH_SEGMENT } from '@/ai-chat/constants/AiChatNewThreadPathSegment';
-import { AiChatNewThreadPageContent } from '@/ai-chat/instance/components/AiChatNewThreadPageContent';
 import { AiChatThreadPageContent } from '@/ai-chat/instance/components/AiChatThreadPageContent';
 import { InboxThreadPageContent } from '@/inbox/components/InboxThreadPageContent';
 import { type CoreObjectShowPageProps } from '@/object-core/types/CoreObjectShowPageProps';
@@ -20,13 +18,6 @@ export const AiChatThreadRecordView = ({
   const isAiChatInboxEnabled = useIsFeatureEnabled(
     FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,
   );
-
-  if (
-    isAiChatInboxEnabled &&
-    objectRecordId === AI_CHAT_NEW_THREAD_PATH_SEGMENT
-  ) {
-    return <AiChatNewThreadPageContent isInboxThreadRecordPage />;
-  }
 
   if (isAiChatInboxEnabled) {
     return <InboxThreadPageContent threadId={objectRecordId} />;

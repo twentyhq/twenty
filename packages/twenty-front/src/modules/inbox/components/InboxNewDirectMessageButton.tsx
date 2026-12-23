@@ -2,17 +2,23 @@ import { useLingui } from '@lingui/react/macro';
 import { LightIconButton } from 'twenty-ui/components/input';
 import { IconPlus } from 'twenty-ui/icon';
 
-import { useInboxThreadClick } from '@/inbox/hooks/useInboxThreadClick';
+import { useSwitchToNewAiChat } from '@/ai-chat/composer/hooks/useSwitchToNewAiChat';
 
-export const InboxNewDirectMessageButton = () => {
+type InboxNewDirectMessageButtonProps = {
+  shouldOpenInFullPage: boolean;
+};
+
+export const InboxNewDirectMessageButton = ({
+  shouldOpenInFullPage,
+}: InboxNewDirectMessageButtonProps) => {
   const { t } = useLingui();
-  const { handleNewDirectMessageClick } = useInboxThreadClick();
+  const { switchToNewAiChat } = useSwitchToNewAiChat({ shouldOpenInFullPage });
 
   return (
     <LightIconButton
       emphasis="subtle"
       aria-label={t`New direct message`}
-      onClick={() => handleNewDirectMessageClick()}
+      onClick={() => switchToNewAiChat({ directMessageWorkspaceMemberIds: [] })}
     >
       <IconPlus />
     </LightIconButton>

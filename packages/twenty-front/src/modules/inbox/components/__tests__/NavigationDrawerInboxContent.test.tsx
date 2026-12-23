@@ -52,6 +52,12 @@ jest.mock('@/inbox/components/InboxNewDirectMessageButton', () => ({
   InboxNewDirectMessageButton: () => null,
 }));
 
+jest.mock('@/inbox/hooks/useOpenDirectMessageWithWorkspaceMember', () => ({
+  useOpenDirectMessageWithWorkspaceMember: () => ({
+    openDirectMessageWithWorkspaceMember: jest.fn(),
+  }),
+}));
+
 jest.mock(
   '@/ui/navigation/navigation-drawer/components/CollapsibleNavigationDrawerSection',
   () => ({
@@ -96,7 +102,6 @@ jest.mock('@/inbox/hooks/useInboxThreadClick', () => ({
   useInboxThreadClick: () => ({
     handleThreadClick: jest.fn(),
     handleDirectMessageClick: jest.fn(),
-    handleNewDirectMessageClick: jest.fn(),
   }),
 }));
 

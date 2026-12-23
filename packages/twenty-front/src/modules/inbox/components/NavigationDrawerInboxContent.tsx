@@ -16,6 +16,7 @@ import { useInboxThreadClick } from '@/inbox/hooks/useInboxThreadClick';
 import { useSidePanelAiChatThreadId } from '@/side-panel/hooks/useSidePanelAiChatThreadId';
 import { INBOX_RECENTS_NAVIGATION_SECTION_ID } from '@/inbox/constants/InboxRecentsNavigationSectionId';
 import { useInboxDirectMessages } from '@/inbox/hooks/useInboxDirectMessages';
+import { useOpenDirectMessageWithWorkspaceMember } from '@/inbox/hooks/useOpenDirectMessageWithWorkspaceMember';
 import { useRecentInboxThreads } from '@/inbox/hooks/useRecentInboxThreads';
 import { useAiChatPageThreadId } from '@/ai-chat/hooks/useAiChatPageThreadId';
 
@@ -46,11 +47,7 @@ export const NavigationDrawerInboxContent = () => {
 
   const aiChatPageThreadId = useAiChatPageThreadId();
   const sidePanelThreadId = useSidePanelAiChatThreadId();
-  const {
-    handleThreadClick,
-    handleDirectMessageClick,
-    handleNewDirectMessageClick,
-  } = useInboxThreadClick({
+  const { handleThreadClick, handleDirectMessageClick } = useInboxThreadClick({
     shouldOpenInFullPage: true,
   });
 
@@ -58,6 +55,8 @@ export const NavigationDrawerInboxContent = () => {
     InboxThreadConversationType.STANDARD,
   );
   const { directMessages, suggestedMembers } = useInboxDirectMessages();
+  const { openDirectMessageWithWorkspaceMember } =
+    useOpenDirectMessageWithWorkspaceMember();
 
   if (isLoading) {
     return (
@@ -82,8 +81,10 @@ export const NavigationDrawerInboxContent = () => {
               suggestedMembers={suggestedMembers}
               currentThreadId={sidePanelThreadId ?? aiChatPageThreadId}
               onSelect={handleDirectMessageClick}
-              onSelectSuggestedMember={handleNewDirectMessageClick}
-              headerAction={<InboxNewDirectMessageButton />}
+              onSelectSuggestedMember={openDirectMessageWithWorkspaceMember}
+              headerAction={
+                <InboxNewDirectMessageButton shouldOpenInFullPage />
+              }
             />
           )}
           {recentThreads.length > 0 && (
