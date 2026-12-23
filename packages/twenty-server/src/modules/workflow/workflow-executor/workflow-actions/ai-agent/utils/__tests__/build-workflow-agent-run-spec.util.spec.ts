@@ -88,9 +88,11 @@ describe('buildWorkflowAgentRunSpec', () => {
 
   it("carries the step's own config when it runs no agent", () => {
     const scope = {
-      objectPermissions: [
-        { objectUniversalIdentifier: 'person', canReadObjectRecords: true },
-      ],
+      recordsPermissions: {
+        objects: [
+          { objectUniversalIdentifier: 'person', canReadAllRecords: true },
+        ],
+      },
     };
 
     const spec = buildWorkflowAgentRunSpec({

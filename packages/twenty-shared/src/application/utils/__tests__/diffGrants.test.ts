@@ -1,5 +1,7 @@
 import { type LegacyCompliantRoleManifest } from '@/application/roleManifestType';
-import { getRoleManifestGrantsNotCoveredBy } from '@/application/utils/getRoleManifestGrantsNotCoveredBy';
+import { type PermissionFlagManifest } from '@/application/permissionFlagManifestType';
+import { diffGrants } from '@/application/utils/diffGrants';
+import { normalizeLegacyCompliantRoleManifest } from '@/application/utils/normalizeLegacyCompliantRoleManifest';
 import { SystemPermissionFlag } from '@/constants';
 import {
   RowLevelPermissionPredicateGroupLogicalOperator,
@@ -9,13 +11,46 @@ import {
 const PERSON = 'object-person';
 const COMPANY = 'object-company';
 const EMAIL_FIELD = 'field-email';
-const APPLICATION = 'application';
+const APPLICATION = '20202020-0000-4000-8000-000000000001';
 const OTHER_APPLICATION = 'other-application';
 const APP_FLAG = 'application-flag';
 const NO_APPLICATION_PERMISSION_FLAGS = {
   applicationUniversalIdentifier: APPLICATION,
   applicationPermissionFlags: [],
 };
+
+// legacy manifests are accepted at the parse boundary, so they are normalized before being compared
+const diffRoleManifests = ({
+  role,
+  superset,
+  applicationUniversalIdentifier,
+  applicationPermissionFlags,
+}: {
+  role: LegacyCompliantRoleManifest;
+  superset: LegacyCompliantRoleManifest;
+  applicationUniversalIdentifier: string;
+  applicationPermissionFlags: Pick<
+    PermissionFlagManifest,
+    'universalIdentifier' | 'permissionType'
+  >[];
+}) =>
+  diffGrants({
+    requested: normalizeLegacyCompliantRoleManifest({
+      role,
+      applicationUniversalIdentifier,
+    }),
+    granted: normalizeLegacyCompliantRoleManifest({
+      role: superset,
+      applicationUniversalIdentifier,
+    }),
+    permissionFlags: applicationPermissionFlags.map(
+      ({ universalIdentifier, permissionType }) => ({
+        universalIdentifier,
+        permissionType: permissionType ?? 'tool',
+        applicationUniversalIdentifier,
+      }),
+    ),
+  });
 
 const buildRole = (
   overrides: Partial<LegacyCompliantRoleManifest> = {},
@@ -25,7 +60,7 @@ const buildRole = (
   ...overrides,
 });
 
-describe('getRoleManifestGrantsNotCoveredBy', () => {
+describe('diffGrants', () => {
   it('returns nothing when the superset covers the role', () => {
     const role = buildRole({
       objectPermissions: [
@@ -46,7 +81,7 @@ describe('getRoleManifestGrantsNotCoveredBy', () => {
     });
 
     expect(
-      getRoleManifestGrantsNotCoveredBy({
+      diffRoleManifests({
         role,
         superset,
         ...NO_APPLICATION_PERMISSION_FLAGS,
@@ -64,13 +99,14 @@ describe('getRoleManifestGrantsNotCoveredBy', () => {
     const superset = buildRole({ canReadAllObjectRecords: true });
 
     expect(
-      getRoleManifestGrantsNotCoveredBy({
+      diffRoleManifests({
         role,
         superset,
         ...NO_APPLICATION_PERMISSION_FLAGS,
       }),
     ).toEqual([
-      { type: 'ALL_OBJECT_RECORDS', action: 'canUpdateObjectRecords' },
+      { type: 'ALL_OBJECT_RECORDS', action: 'canCreateAllRecords' },
+      { type: 'ALL_OBJECT_RECORDS', action: 'canUpdateAllRecords' },
       { type: 'ALL_SETTINGS' },
       { type: 'ALL_TOOLS' },
     ]);
@@ -94,7 +130,7 @@ describe('getRoleManifestGrantsNotCoveredBy', () => {
     });
 
     expect(
-      getRoleManifestGrantsNotCoveredBy({
+      diffRoleManifests({
         role,
         superset,
         ...NO_APPLICATION_PERMISSION_FLAGS,
@@ -103,12 +139,12 @@ describe('getRoleManifestGrantsNotCoveredBy', () => {
       {
         type: 'OBJECT_RECORDS',
         objectUniversalIdentifier: PERSON,
-        action: 'canSoftDeleteObjectRecords',
+        action: 'canSoftDeleteAllRecords',
       },
       {
         type: 'OBJECT_RECORDS',
         objectUniversalIdentifier: COMPANY,
-        action: 'canReadObjectRecords',
+        action: 'canReadAllRecords',
       },
     ]);
   });
@@ -123,7 +159,7 @@ describe('getRoleManifestGrantsNotCoveredBy', () => {
     });
 
     expect(
-      getRoleManifestGrantsNotCoveredBy({
+      diffRoleManifests({
         role,
         superset,
         ...NO_APPLICATION_PERMISSION_FLAGS,
@@ -132,7 +168,7 @@ describe('getRoleManifestGrantsNotCoveredBy', () => {
       {
         type: 'OBJECT_RECORDS',
         objectUniversalIdentifier: PERSON,
-        action: 'canReadObjectRecords',
+        action: 'canReadAllRecords',
       },
     ]);
   });
@@ -146,7 +182,7 @@ describe('getRoleManifestGrantsNotCoveredBy', () => {
     });
 
     expect(
-      getRoleManifestGrantsNotCoveredBy({
+      diffRoleManifests({
         role,
         superset: buildRole({
           canAccessAllTools: true,
@@ -157,7 +193,7 @@ describe('getRoleManifestGrantsNotCoveredBy', () => {
     ).toEqual([]);
 
     expect(
-      getRoleManifestGrantsNotCoveredBy({
+      diffRoleManifests({
         role,
         superset: buildRole({ canAccessAllTools: true }),
         ...NO_APPLICATION_PERMISSION_FLAGS,
@@ -172,7 +208,7 @@ describe('getRoleManifestGrantsNotCoveredBy', () => {
 
   it('never covers a flag of the application through the role-wide switches', () => {
     expect(
-      getRoleManifestGrantsNotCoveredBy({
+      diffRoleManifests({
         role: buildRole({ permissionFlagUniversalIdentifiers: [APP_FLAG] }),
         superset: buildRole({
           canAccessAllTools: true,
@@ -209,7 +245,7 @@ describe('getRoleManifestGrantsNotCoveredBy', () => {
     },
   ])('covers a flag of the application through $title', ({ superset }) => {
     expect(
-      getRoleManifestGrantsNotCoveredBy({
+      diffRoleManifests({
         role: buildRole({ permissionFlagUniversalIdentifiers: [APP_FLAG] }),
         superset,
         applicationUniversalIdentifier: APPLICATION,
@@ -220,7 +256,7 @@ describe('getRoleManifestGrantsNotCoveredBy', () => {
 
   it('lets an application entry override access to all applications', () => {
     expect(
-      getRoleManifestGrantsNotCoveredBy({
+      diffRoleManifests({
         role: buildRole({ permissionFlagUniversalIdentifiers: [APP_FLAG] }),
         superset: buildRole({
           canAccessAllApplications: true,
@@ -242,7 +278,7 @@ describe('getRoleManifestGrantsNotCoveredBy', () => {
 
   it('reports application access the superset does not give', () => {
     expect(
-      getRoleManifestGrantsNotCoveredBy({
+      diffRoleManifests({
         role: buildRole({
           canAccessAllApplications: true,
           applicationPermissions: [
@@ -258,6 +294,7 @@ describe('getRoleManifestGrantsNotCoveredBy', () => {
             {
               applicationUniversalIdentifier: OTHER_APPLICATION,
               canAccessApplication: true,
+              canAccessAllPermissionFlags: false,
             },
           ],
         }),
@@ -275,12 +312,13 @@ describe('getRoleManifestGrantsNotCoveredBy', () => {
 
   it('accepts an application the superset reaches through access to all applications', () => {
     expect(
-      getRoleManifestGrantsNotCoveredBy({
+      diffRoleManifests({
         role: buildRole({
           applicationPermissions: [
             {
               applicationUniversalIdentifier: OTHER_APPLICATION,
               canAccessApplication: true,
+              canAccessAllPermissionFlags: false,
             },
           ],
         }),
@@ -292,7 +330,7 @@ describe('getRoleManifestGrantsNotCoveredBy', () => {
 
   it('reports inbox access under either of its names', () => {
     expect(
-      getRoleManifestGrantsNotCoveredBy({
+      diffRoleManifests({
         role: buildRole({ canAccessAllAgentChatChannels: true }),
         superset: buildRole(),
         ...NO_APPLICATION_PERMISSION_FLAGS,
@@ -300,7 +338,7 @@ describe('getRoleManifestGrantsNotCoveredBy', () => {
     ).toEqual([{ type: 'ALL_INBOX_CHANNELS' }]);
 
     expect(
-      getRoleManifestGrantsNotCoveredBy({
+      diffRoleManifests({
         role: buildRole({ canAccessAllInboxChannels: true }),
         superset: buildRole({ canAccessAllAgentChatChannels: true }),
         ...NO_APPLICATION_PERMISSION_FLAGS,
@@ -344,7 +382,7 @@ describe('getRoleManifestGrantsNotCoveredBy', () => {
     });
 
     expect(
-      getRoleManifestGrantsNotCoveredBy({
+      diffRoleManifests({
         role,
         superset,
         ...NO_APPLICATION_PERMISSION_FLAGS,
@@ -407,13 +445,17 @@ describe('getRoleManifestGrantsNotCoveredBy', () => {
       const role = buildRole({ objectPermissions: [readablePerson] });
 
       expect(
-        getRoleManifestGrantsNotCoveredBy({
+        diffRoleManifests({
           role,
           superset,
           ...NO_APPLICATION_PERMISSION_FLAGS,
         }),
       ).toEqual([
-        { type: 'ROW_LEVEL_RESTRICTION', objectUniversalIdentifier: PERSON },
+        {
+          type: 'ROW_LEVEL_RESTRICTION',
+          objectUniversalIdentifier: PERSON,
+          restrictionSignature: expect.any(Array),
+        },
       ]);
     });
 
@@ -424,7 +466,7 @@ describe('getRoleManifestGrantsNotCoveredBy', () => {
       });
 
       expect(
-        getRoleManifestGrantsNotCoveredBy({
+        diffRoleManifests({
           role,
           superset,
           ...NO_APPLICATION_PERMISSION_FLAGS,
@@ -445,13 +487,17 @@ describe('getRoleManifestGrantsNotCoveredBy', () => {
 
       for (const role of [differentOperand, differentValue]) {
         expect(
-          getRoleManifestGrantsNotCoveredBy({
+          diffRoleManifests({
             role,
             superset,
             ...NO_APPLICATION_PERMISSION_FLAGS,
           }),
         ).toEqual([
-          { type: 'ROW_LEVEL_RESTRICTION', objectUniversalIdentifier: PERSON },
+          {
+            type: 'ROW_LEVEL_RESTRICTION',
+            objectUniversalIdentifier: PERSON,
+            restrictionSignature: expect.any(Array),
+          },
         ]);
       }
     });
@@ -464,13 +510,17 @@ describe('getRoleManifestGrantsNotCoveredBy', () => {
       });
 
       expect(
-        getRoleManifestGrantsNotCoveredBy({
+        diffRoleManifests({
           role,
           superset,
           ...NO_APPLICATION_PERMISSION_FLAGS,
         }),
       ).toEqual([
-        { type: 'ROW_LEVEL_RESTRICTION', objectUniversalIdentifier: PERSON },
+        {
+          type: 'ROW_LEVEL_RESTRICTION',
+          objectUniversalIdentifier: PERSON,
+          restrictionSignature: expect.any(Array),
+        },
       ]);
     });
 
@@ -481,7 +531,7 @@ describe('getRoleManifestGrantsNotCoveredBy', () => {
       });
 
       expect(
-        getRoleManifestGrantsNotCoveredBy({
+        diffRoleManifests({
           role,
           superset: buildRole({ objectPermissions: [readablePerson] }),
           ...NO_APPLICATION_PERMISSION_FLAGS,

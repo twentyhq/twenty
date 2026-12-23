@@ -5,9 +5,10 @@ import {
   getFieldPermissionUniversalIdentifier,
   getObjectPermissionUniversalIdentifier,
   type LegacyCompliantRoleManifest,
-  getReachableObjectPermissionsFromRoleManifest,
+  getEffectiveObjectGrants,
   getRecordsPermissionsFromRoleManifest,
   normalizeLegacyCompliantRoleManifest,
+  resolveEffectiveGrants,
 } from 'twenty-shared/application';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
@@ -296,6 +297,7 @@ export class MarketplaceQueryService {
     const recordsPermissions = getRecordsPermissionsFromRoleManifest({
       role: normalizedRole,
     });
+    const effectiveGrants = resolveEffectiveGrants({ grants: normalizedRole });
     const objectUniversalIdentifiersWithRules = new Set(
       recordsPermissions.rowLevelPermissionRules.map(
         (rule) => rule.objectUniversalIdentifier,
@@ -326,10 +328,10 @@ export class MarketplaceQueryService {
           const reachablePermissions = objectUniversalIdentifiersWithRules.has(
             objectUniversalIdentifier,
           )
-            ? getReachableObjectPermissionsFromRoleManifest({
-                role: normalizedRole,
+            ? getEffectiveObjectGrants({
+                effectiveGrants,
                 objectUniversalIdentifier,
-              })
+              }).reachableRecordsPermissions
             : undefined;
 
           return {
@@ -342,16 +344,16 @@ export class MarketplaceQueryService {
               }),
             objectUniversalIdentifier,
             canReadObjectRecords:
-              reachablePermissions?.canReadObjectRecords ??
+              reachablePermissions?.canReadAllRecords ??
               permission.canReadObjectRecords,
             canUpdateObjectRecords:
-              reachablePermissions?.canUpdateObjectRecords ??
+              reachablePermissions?.canUpdateAllRecords ??
               permission.canUpdateObjectRecords,
             canSoftDeleteObjectRecords:
-              reachablePermissions?.canSoftDeleteObjectRecords ??
+              reachablePermissions?.canSoftDeleteAllRecords ??
               permission.canSoftDeleteObjectRecords,
             canDestroyObjectRecords:
-              reachablePermissions?.canDestroyObjectRecords ??
+              reachablePermissions?.canDestroyAllRecords ??
               permission.canDestroyObjectRecords,
           };
         },

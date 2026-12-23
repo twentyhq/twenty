@@ -1,11 +1,13 @@
 import {
   type AiRunScope,
-  type AiRunScopeObjectPermission,
   hasAiRunScopeRepeatedEntries,
 } from 'twenty-shared/ai';
 import {
-  buildRoleAccessFromGrants,
+  buildRecordsPermissions,
   isTwentyPermissionFlagGrantedByRoleAccess,
+  type RecordsPermissionsGrant,
+  resolveCreateGrant,
+  resolveEffectiveGrants,
 } from 'twenty-shared/application';
 import { FieldMetadataType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
@@ -25,59 +27,34 @@ import { type RoleRecordsPermissions } from 'src/engine/permissions/types/role-r
 // a flag decides objects such as workflows regardless of their object permission, so a scope's explicit deny is applied after
 const narrowRecordsPermissionsToExplicitDenies = ({
   recordsPermissions,
-  objectPermissions,
+  declaredObjectRecordsPermissions,
 }: {
   recordsPermissions: RoleRecordsPermissions;
-  objectPermissions: (Omit<
-    AiRunScopeObjectPermission,
-    'objectUniversalIdentifier'
-  > & {
+  declaredObjectRecordsPermissions: (RecordsPermissionsGrant & {
     objectMetadataId: string;
   })[];
 }): RoleRecordsPermissions => {
   const objects = { ...recordsPermissions.objects };
 
-  for (const objectPermission of objectPermissions) {
+  for (const declaredRecordsPermissions of declaredObjectRecordsPermissions) {
     const grantedObjectRecordsPermissions =
-      objects[objectPermission.objectMetadataId];
+      objects[declaredRecordsPermissions.objectMetadataId];
 
     if (!isDefined(grantedObjectRecordsPermissions)) {
       continue;
     }
 
-    objects[objectPermission.objectMetadataId] = {
-      canCreateAllRecords:
-        grantedObjectRecordsPermissions.canCreateAllRecords &&
-        (!isDefined(objectPermission.canUpdateObjectRecords) ||
-          objectPermission.canUpdateObjectRecords),
-      canReadAllRecords:
-        grantedObjectRecordsPermissions.canReadAllRecords &&
-        (!isDefined(objectPermission.canReadObjectRecords) ||
-          objectPermission.canReadObjectRecords),
-      canUpdateAllRecords:
-        grantedObjectRecordsPermissions.canUpdateAllRecords &&
-        (!isDefined(objectPermission.canUpdateObjectRecords) ||
-          objectPermission.canUpdateObjectRecords),
-      canSoftDeleteAllRecords:
-        grantedObjectRecordsPermissions.canSoftDeleteAllRecords &&
-        (!isDefined(objectPermission.canSoftDeleteObjectRecords) ||
-          objectPermission.canSoftDeleteObjectRecords),
-      canDestroyAllRecords:
-        grantedObjectRecordsPermissions.canDestroyAllRecords &&
-        (!isDefined(objectPermission.canDestroyObjectRecords) ||
-          objectPermission.canDestroyObjectRecords),
-      unreadableFields: grantedObjectRecordsPermissions.unreadableFields,
-      uneditableFields: grantedObjectRecordsPermissions.uneditableFields,
+    objects[declaredRecordsPermissions.objectMetadataId] = {
+      ...grantedObjectRecordsPermissions,
+      ...buildRecordsPermissions(
+        (action) =>
+          grantedObjectRecordsPermissions[action] &&
+          (declaredRecordsPermissions[action] ?? true),
+      ),
     };
   }
 
-  return {
-    canReadAllRecords: recordsPermissions.canReadAllRecords,
-    canUpdateAllRecords: recordsPermissions.canUpdateAllRecords,
-    canSoftDeleteAllRecords: recordsPermissions.canSoftDeleteAllRecords,
-    canDestroyAllRecords: recordsPermissions.canDestroyAllRecords,
-    objects,
-  };
+  return { ...recordsPermissions, objects };
 };
 
 export const resolveRuntimeLimitingRole = ({
@@ -97,7 +74,7 @@ export const resolveRuntimeLimitingRole = ({
 }): RuntimeLimitingRole => {
   if (hasAiRunScopeRepeatedEntries(scope)) {
     throw new PermissionsException(
-      'An AI run scope lists an object, field or application more than once',
+      'An AI run scope lists an object or application more than once',
       PermissionsExceptionCode.INVALID_ARG,
     );
   }
@@ -118,23 +95,54 @@ export const resolveRuntimeLimitingRole = ({
     return objectMetadataId;
   };
 
-  const roleAccess = buildRoleAccessFromGrants({
+  const { roleAccess, recordsPermissions } = resolveEffectiveGrants({
     grants: scope,
     source: 'runScope',
   });
 
-  const objectPermissions = (scope.objectPermissions ?? []).map(
-    (objectPermission) => ({
-      objectMetadataId: findObjectMetadataIdOrThrow(
-        objectPermission.objectUniversalIdentifier,
-      ),
-      canCreateObjectRecords: objectPermission.canUpdateObjectRecords,
-      canReadObjectRecords: objectPermission.canReadObjectRecords,
-      canUpdateObjectRecords: objectPermission.canUpdateObjectRecords,
-      canSoftDeleteObjectRecords: objectPermission.canSoftDeleteObjectRecords,
-      canDestroyObjectRecords: objectPermission.canDestroyObjectRecords,
-    }),
-  );
+  // an action the scope leaves out keeps the runtime default, such as readable system objects
+  const declaredObjectRecordsPermissions = (
+    scope.recordsPermissions?.objects ?? []
+  ).map((object) => ({
+    objectMetadataId: findObjectMetadataIdOrThrow(
+      object.objectUniversalIdentifier,
+    ),
+    canReadAllRecords: object.canReadAllRecords,
+    canCreateAllRecords: resolveCreateGrant(object),
+    canUpdateAllRecords: object.canUpdateAllRecords,
+    canSoftDeleteAllRecords: object.canSoftDeleteAllRecords,
+    canDestroyAllRecords: object.canDestroyAllRecords,
+  }));
+
+  const findFieldMetadataIdOrThrow = ({
+    objectUniversalIdentifier,
+    objectMetadataId,
+    fieldUniversalIdentifier,
+  }: {
+    objectUniversalIdentifier: string;
+    objectMetadataId: string;
+    fieldUniversalIdentifier: string;
+  }) => {
+    const flatFieldMetadata =
+      flatFieldMetadataMaps.byUniversalIdentifier[fieldUniversalIdentifier];
+
+    if (!isDefined(flatFieldMetadata)) {
+      throw new PermissionsException(
+        `Field ${fieldUniversalIdentifier} in an AI run scope does not exist`,
+        PermissionsExceptionCode.INVALID_ARG,
+      );
+    }
+
+    // attached to the named object, the restriction would miss the field's own
+    if (flatFieldMetadata.objectMetadataId !== objectMetadataId) {
+      throw new PermissionsException(
+        `Field ${fieldUniversalIdentifier} does not belong to object ${objectUniversalIdentifier} in an AI run scope`,
+        PermissionsExceptionCode.INVALID_ARG,
+      );
+    }
+
+    return flatFieldMetadata.id;
+  };
 
   const flatFieldMetadatas = Object.values(
     flatFieldMetadataMaps.byUniversalIdentifier,
@@ -142,12 +150,11 @@ export const resolveRuntimeLimitingRole = ({
 
   const flagGrantedRecordsPermissions = computeRoleRecordsPermissions({
     roleDefinition: {
-      canCreateAllObjectRecords: scope.canUpdateAllObjectRecords ?? false,
-      canReadAllObjectRecords: scope.canReadAllObjectRecords ?? false,
-      canUpdateAllObjectRecords: scope.canUpdateAllObjectRecords ?? false,
-      canSoftDeleteAllObjectRecords:
-        scope.canSoftDeleteAllObjectRecords ?? false,
-      canDestroyAllObjectRecords: scope.canDestroyAllObjectRecords ?? false,
+      canCreateAllObjectRecords: recordsPermissions.canCreateAllRecords,
+      canReadAllObjectRecords: recordsPermissions.canReadAllRecords,
+      canUpdateAllObjectRecords: recordsPermissions.canUpdateAllRecords,
+      canSoftDeleteAllObjectRecords: recordsPermissions.canSoftDeleteAllRecords,
+      canDestroyAllObjectRecords: recordsPermissions.canDestroyAllRecords,
       isPermissionFlagGranted: (permissionFlag) =>
         isTwentyPermissionFlagGrantedByRoleAccess({
           roleAccess,
@@ -155,42 +162,52 @@ export const resolveRuntimeLimitingRole = ({
         }),
       isPrincipalBaseAccessRole: false,
       areSystemObjectsReadableByDefault: true,
-      objectPermissions,
-      fieldPermissions: (scope.fieldPermissions ?? []).flatMap(
-        (fieldPermission) => {
+      objectPermissions: declaredObjectRecordsPermissions.map(
+        (declaredRecordsPermissions) => ({
+          objectMetadataId: declaredRecordsPermissions.objectMetadataId,
+          canCreateObjectRecords:
+            declaredRecordsPermissions.canCreateAllRecords,
+          canReadObjectRecords: declaredRecordsPermissions.canReadAllRecords,
+          canUpdateObjectRecords:
+            declaredRecordsPermissions.canUpdateAllRecords,
+          canSoftDeleteObjectRecords:
+            declaredRecordsPermissions.canSoftDeleteAllRecords,
+          canDestroyObjectRecords:
+            declaredRecordsPermissions.canDestroyAllRecords,
+        }),
+      ),
+      fieldPermissions: (scope.recordsPermissions?.objects ?? []).flatMap(
+        ({
+          objectUniversalIdentifier,
+          unreadableFields = [],
+          uneditableFields = [],
+        }) => {
           const objectMetadataId = findObjectMetadataIdOrThrow(
-            fieldPermission.objectUniversalIdentifier,
+            objectUniversalIdentifier,
           );
-          const flatFieldMetadata =
-            flatFieldMetadataMaps.byUniversalIdentifier[
-              fieldPermission.fieldUniversalIdentifier
-            ];
 
-          if (!isDefined(flatFieldMetadata)) {
-            throw new PermissionsException(
-              `Field ${fieldPermission.fieldUniversalIdentifier} in an AI run scope does not exist`,
-              PermissionsExceptionCode.INVALID_ARG,
-            );
-          }
-
-          // attached to the named object, the restriction would miss the field's own
-          if (flatFieldMetadata.objectMetadataId !== objectMetadataId) {
-            throw new PermissionsException(
-              `Field ${fieldPermission.fieldUniversalIdentifier} does not belong to object ${fieldPermission.objectUniversalIdentifier} in an AI run scope`,
-              PermissionsExceptionCode.INVALID_ARG,
-            );
-          }
-
-          return [
-            {
+          return [...new Set([...unreadableFields, ...uneditableFields])].map(
+            (fieldUniversalIdentifier) => ({
               objectMetadataId,
-              fieldMetadataId: flatFieldMetadata.id,
+              fieldMetadataId: findFieldMetadataIdOrThrow({
+                objectUniversalIdentifier,
+                objectMetadataId,
+                fieldUniversalIdentifier,
+              }),
               rowLevelPermissionRuleId: null,
               sourceFieldMetadataId: null,
-              canReadFieldValue: fieldPermission.canReadFieldValue,
-              canUpdateFieldValue: fieldPermission.canUpdateFieldValue,
-            },
-          ];
+              canReadFieldValue: unreadableFields.includes(
+                fieldUniversalIdentifier,
+              )
+                ? false
+                : null,
+              canUpdateFieldValue: uneditableFields.includes(
+                fieldUniversalIdentifier,
+              )
+                ? false
+                : null,
+            }),
+          );
         },
       ),
       rowLevelPermissionRules: [],
@@ -212,7 +229,7 @@ export const resolveRuntimeLimitingRole = ({
   return {
     recordsPermissions: narrowRecordsPermissionsToExplicitDenies({
       recordsPermissions: flagGrantedRecordsPermissions,
-      objectPermissions,
+      declaredObjectRecordsPermissions,
     }),
     roleAccess,
   };

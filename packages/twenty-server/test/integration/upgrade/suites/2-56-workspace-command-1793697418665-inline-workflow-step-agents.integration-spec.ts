@@ -23,7 +23,7 @@ import { getAppProviderByClassName } from 'test/integration/utils/get-app-provid
 import { createScriptedLanguageModel } from 'test/utils/create-scripted-language-model.util';
 import {
   type AgentResponseFormat,
-  type AiRunScope,
+  type LegacyAiRunScope,
   type ModelConfiguration,
 } from 'twenty-shared/ai';
 import {
@@ -72,7 +72,7 @@ const STEP_AGENT_RESPONSE_FORMAT: AgentResponseFormat = {
   },
 };
 
-const STEP_AGENT_ROLE_SCOPE: AiRunScope = {
+const STEP_AGENT_ROLE_SCOPE: LegacyAiRunScope = {
   objectPermissions: [
     {
       objectUniversalIdentifier: COMPANY.universalIdentifier,

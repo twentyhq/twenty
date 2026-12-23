@@ -10,6 +10,8 @@ import {
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { FieldMetadataType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
+import { workflowAiAgentInlineConfigSchema } from 'twenty-shared/workflow';
+import { type z } from 'zod';
 
 import { NO_ROLE_RECORDS_PERMISSIONS } from 'src/engine/permissions/internal/constants/no-role-records-permissions.constant';
 import { resolveRuntimeLimitingRole } from 'src/engine/permissions/role/utils/resolve-runtime-limiting-role.util';
@@ -68,11 +70,14 @@ flatFieldMetadataMaps.byUniversalIdentifier.email = getFlatFieldMetadataMock({
 });
 flatFieldMetadataMaps.universalIdentifierById[EMAIL_FIELD_ID] = 'email';
 
-const resolve = (
-  scope: Parameters<typeof resolveRuntimeLimitingRole>[0]['scope'],
-) => {
+const SCOPE_SCHEMA = workflowAiAgentInlineConfigSchema.shape.scope.unwrap();
+
+// scopes reach the runtime parsed, so a legacy one is already in the current shape
+type ScopeInput = z.input<typeof SCOPE_SCHEMA>;
+
+const resolve = (scope: ScopeInput) => {
   const { recordsPermissions, roleAccess } = resolveRuntimeLimitingRole({
-    scope,
+    scope: SCOPE_SCHEMA.parse(scope),
     flatObjectMetadataMaps,
     flatFieldMetadataMaps,
   });
@@ -147,6 +152,31 @@ describe('resolveRuntimeLimitingRole', () => {
 
     expect(recordsPermissions.objects[PERSON_ID]?.unreadableFields).toContain(
       EMAIL_FIELD_ID,
+    );
+  });
+
+  it('reads field restrictions and lets create follow update in the current shape', () => {
+    const { recordsPermissions } = resolve({
+      recordsPermissions: {
+        canReadAllRecords: true,
+        objects: [
+          {
+            objectUniversalIdentifier: 'person',
+            canUpdateAllRecords: true,
+            uneditableFields: ['email'],
+          },
+        ],
+      },
+    });
+
+    expect(recordsPermissions.objects[PERSON_ID]).toMatchObject({
+      canCreateAllRecords: true,
+      canUpdateAllRecords: true,
+      uneditableFields: [EMAIL_FIELD_ID],
+      unreadableFields: [],
+    });
+    expect(recordsPermissions.objects[COMPANY_ID]?.canCreateAllRecords).toBe(
+      false,
     );
   });
 
@@ -254,17 +284,14 @@ describe('resolveRuntimeLimitingRole', () => {
   it('refuses a scope that lists an object twice', () => {
     expect(() =>
       resolve({
-        objectPermissions: [
-          { objectUniversalIdentifier: 'person', canReadObjectRecords: true },
-          {
-            objectUniversalIdentifier: 'person',
-            canUpdateObjectRecords: false,
-          },
-        ],
+        recordsPermissions: {
+          objects: [
+            { objectUniversalIdentifier: 'person', canReadAllRecords: true },
+            { objectUniversalIdentifier: 'person', canUpdateAllRecords: false },
+          ],
+        },
       }),
-    ).toThrow(
-      'An AI run scope lists an object, field or application more than once',
-    );
+    ).toThrow('An AI run scope lists an object or application more than once');
   });
 
   it('refuses a scope that lists an application twice', () => {
@@ -274,16 +301,16 @@ describe('resolveRuntimeLimitingRole', () => {
           {
             applicationUniversalIdentifier: APP_UNIVERSAL_IDENTIFIER,
             canAccessApplication: true,
+            canAccessAllPermissionFlags: true,
           },
           {
             applicationUniversalIdentifier: APP_UNIVERSAL_IDENTIFIER,
             canAccessApplication: false,
+            canAccessAllPermissionFlags: false,
           },
         ],
       }),
-    ).toThrow(
-      'An AI run scope lists an object, field or application more than once',
-    );
+    ).toThrow('An AI run scope lists an object or application more than once');
   });
 
   it('refuses a field named under an object it does not belong to', () => {
@@ -408,54 +435,37 @@ describe('resolveRuntimeLimitingRole', () => {
   });
 
   describe('with application permissions', () => {
-    const resolveGrants = (
-      scope: Parameters<typeof resolveRuntimeLimitingRole>[0]['scope'],
-    ) =>
+    const resolveGrants = (scope: ScopeInput) =>
       resolveRuntimeLimitingRole({
-        scope,
+        scope: SCOPE_SCHEMA.parse(scope),
         flatObjectMetadataMaps,
         flatFieldMetadataMaps,
       });
 
-    const isAppToolFlagGranted = (
-      scope: Parameters<typeof resolveRuntimeLimitingRole>[0]['scope'],
-    ) => {
+    const isAppToolFlagGranted = (scope: ScopeInput) => {
       return isPermissionFlagGrantedByRoleAccess({
         roleAccess: resolveGrants(scope).roleAccess,
         permissionFlag: APP_TOOL_FLAG,
       });
     };
 
-    const isAppAuthorized = (
-      scope: Parameters<typeof resolveRuntimeLimitingRole>[0]['scope'],
-    ) =>
+    const isAppAuthorized = (scope: ScopeInput) =>
       isApplicationAuthorizedByRoleAccess({
         roleAccess: resolveGrants(scope).roleAccess,
         applicationUniversalIdentifier: APP_UNIVERSAL_IDENTIFIER,
         applicationKind: 'installed',
       });
 
-    it('reads a missing boolean of an entry as false', () => {
-      expect(
-        resolveGrants({
-          applicationPermissions: [
-            { applicationUniversalIdentifier: APP_UNIVERSAL_IDENTIFIER },
-          ],
-        }).roleAccess.applicationAccessByUniversalIdentifier,
-      ).toEqual({
-        [APP_UNIVERSAL_IDENTIFIER]: {
-          canAccessApplication: false,
-          canAccessAllPermissionFlags: false,
-        },
-      });
-    });
-
     it('lets an entry override canAccessAllApplications', () => {
       expect(
         isAppAuthorized({
           canAccessAllApplications: true,
           applicationPermissions: [
-            { applicationUniversalIdentifier: APP_UNIVERSAL_IDENTIFIER },
+            {
+              applicationUniversalIdentifier: APP_UNIVERSAL_IDENTIFIER,
+              canAccessApplication: false,
+              canAccessAllPermissionFlags: false,
+            },
           ],
         }),
       ).toBe(false);
@@ -465,6 +475,7 @@ describe('resolveRuntimeLimitingRole', () => {
             {
               applicationUniversalIdentifier: APP_UNIVERSAL_IDENTIFIER,
               canAccessApplication: true,
+              canAccessAllPermissionFlags: false,
             },
           ],
         }),
@@ -486,6 +497,7 @@ describe('resolveRuntimeLimitingRole', () => {
             {
               applicationUniversalIdentifier: APP_UNIVERSAL_IDENTIFIER,
               canAccessApplication: true,
+              canAccessAllPermissionFlags: false,
             },
           ],
         }),

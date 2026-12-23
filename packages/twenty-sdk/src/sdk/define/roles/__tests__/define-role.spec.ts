@@ -159,6 +159,7 @@ describe('defineRole', () => {
       {
         applicationUniversalIdentifier: '0b5c4a52-1d8a-4b8b-9d0f-6c1f1f6a2b3c',
         canAccessApplication: true,
+        canAccessAllPermissionFlags: false,
       },
     ];
 
@@ -177,8 +178,16 @@ describe('defineRole', () => {
     const result = defineRole({
       ...validConfig,
       applicationPermissions: [
-        { applicationUniversalIdentifier, canAccessApplication: true },
-        { applicationUniversalIdentifier, canAccessApplication: false },
+        {
+          applicationUniversalIdentifier,
+          canAccessApplication: true,
+          canAccessAllPermissionFlags: false,
+        },
+        {
+          applicationUniversalIdentifier,
+          canAccessApplication: false,
+          canAccessAllPermissionFlags: false,
+        },
       ],
     });
 
