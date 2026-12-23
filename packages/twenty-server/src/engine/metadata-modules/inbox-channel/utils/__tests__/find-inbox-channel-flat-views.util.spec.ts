@@ -10,10 +10,12 @@ const buildChannelViewFilter = ({
   viewUniversalIdentifier,
   channelIds,
   viewFilterGroupId = null,
+  isActive = true,
 }: {
   viewUniversalIdentifier: string;
   channelIds: string[];
   viewFilterGroupId?: string | null;
+  isActive?: boolean;
 }) => ({
   viewUniversalIdentifier,
   fieldMetadataUniversalIdentifier:
@@ -22,6 +24,9 @@ const buildChannelViewFilter = ({
   value: JSON.stringify(channelIds),
   relationTargetFieldMetadataId: null,
   viewFilterGroupId,
+  applicationUniversalIdentifier: 'application',
+  isActive,
+  overrides: null,
 });
 
 describe('findInboxChannelFlatViews', () => {
@@ -53,6 +58,10 @@ describe('findInboxChannelFlatViews', () => {
           channelViewFilteredOnTwoChannels: {
             name: 'Channel view filtered on two channels',
             presetFilter: ViewPresetFilter.INBOX_CHANNEL_SNOOZED,
+          },
+          channelViewWithARemovedFilter: {
+            name: 'Channel view with a removed filter',
+            presetFilter: ViewPresetFilter.INBOX_CHANNEL_OPEN,
           },
           otherChannelOpenView: {
             name: 'Other channel open view',
@@ -86,6 +95,11 @@ describe('findInboxChannelFlatViews', () => {
           twoChannelsFilter: buildChannelViewFilter({
             viewUniversalIdentifier: 'channelViewFilteredOnTwoChannels',
             channelIds: [CHANNEL_ID, OTHER_CHANNEL_ID],
+          }),
+          removedFilter: buildChannelViewFilter({
+            viewUniversalIdentifier: 'channelViewWithARemovedFilter',
+            channelIds: [CHANNEL_ID],
+            isActive: false,
           }),
           otherChannelFilter: buildChannelViewFilter({
             viewUniversalIdentifier: 'otherChannelOpenView',

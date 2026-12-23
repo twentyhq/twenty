@@ -10,8 +10,8 @@ import {
   ViewSortException,
   ViewSortExceptionCode,
 } from 'src/engine/metadata-modules/view-sort/exceptions/view-sort.exception';
-import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
-import { type UniversalFlatViewSort } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-view-sort.type';
+import { findActiveFlatEntityById } from 'src/engine/metadata-modules/overrides/utils/find-active-flat-entity-by-id.util';
+import { type FlatViewSort } from 'src/engine/metadata-modules/flat-view-sort/types/flat-view-sort.type';
 
 export const fromDestroyViewSortInputToFlatViewSortOrThrow = ({
   destroyViewSortInput,
@@ -19,13 +19,14 @@ export const fromDestroyViewSortInputToFlatViewSortOrThrow = ({
 }: {
   destroyViewSortInput: DestroyViewSortInput;
   flatViewSortMaps: FlatViewSortMaps;
-}): UniversalFlatViewSort => {
+}): FlatViewSort => {
   const { id: viewSortId } = extractAndSanitizeObjectStringFields(
     destroyViewSortInput,
     ['id'],
   );
 
-  const existingFlatViewSortToDestroy = findFlatEntityByIdInFlatEntityMaps({
+  const existingFlatViewSortToDestroy = findActiveFlatEntityById({
+    metadataName: 'viewSort',
     flatEntityId: viewSortId,
     flatEntityMaps: flatViewSortMaps,
   });
