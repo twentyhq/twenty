@@ -17,12 +17,17 @@ import { type DeclaredApplicationPrice } from 'src/engine/core-modules/billing/u
 import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decorators/message-queue.decorator';
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
 import { MessageQueueService } from 'src/engine/core-modules/message-queue/services/message-queue.service';
+import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/inject-workspace-scoped-repository.decorator';
+import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
 
 @Injectable()
 export class BillingApplicationTrialService {
   constructor(
+    @InjectWorkspaceScopedRepository(BillingApplicationTrialEntity)
+    private readonly billingApplicationTrialRepository: WorkspaceScopedRepository<BillingApplicationTrialEntity>,
+    // eslint-disable-next-line twenty/prefer-workspace-scoped-repository -- the cron reads ended trials across workspaces
     @InjectRepository(BillingApplicationTrialEntity)
-    private readonly billingApplicationTrialRepository: Repository<BillingApplicationTrialEntity>,
+    private readonly crossWorkspaceBillingApplicationTrialRepository: Repository<BillingApplicationTrialEntity>,
     @InjectMessageQueue(MessageQueue.billingQueue)
     private readonly messageQueueService: MessageQueueService,
   ) {}
@@ -73,9 +78,10 @@ export class BillingApplicationTrialService {
       return declaredPrices;
     }
 
-    const runningTrials = await this.billingApplicationTrialRepository.find({
-      where: { workspaceId, endsAt: MoreThan(new Date()) },
-    });
+    const runningTrials = await this.billingApplicationTrialRepository.find(
+      workspaceId,
+      { where: { endsAt: MoreThan(new Date()) } },
+    );
 
     return omitDeclaredApplicationPricesInTrial({
       declaredPrices,
@@ -86,14 +92,16 @@ export class BillingApplicationTrialService {
   async enqueueEndedTrialConversions(): Promise<void> {
     const now = new Date();
 
+    // Grouped by workspace because the job charges every ended trial of a workspace at once
     const endedTrials: { workspaceId: string }[] =
-      await this.billingApplicationTrialRepository
+      await this.crossWorkspaceBillingApplicationTrialRepository
         .createQueryBuilder('trial')
-        .select('DISTINCT trial."workspaceId"', 'workspaceId')
+        .select('trial."workspaceId"', 'workspaceId')
         .where('trial."endsAt" <= :now', { now })
         .andWhere('trial."convertedAt" IS NULL')
-        .andWhere(
-          '(trial."lastChargeDeclinedAt" IS NULL OR trial."lastChargeDeclinedAt" <= :retryableBefore)',
+        .groupBy('trial."workspaceId"')
+        .having(
+          'MAX(trial."lastChargeDeclinedAt") IS NULL OR MAX(trial."lastChargeDeclinedAt") <= :retryableBefore',
           {
             retryableBefore: subHours(
               now,
@@ -128,11 +136,8 @@ export class BillingApplicationTrialService {
     const now = new Date();
 
     await this.billingApplicationTrialRepository.update(
-      {
-        workspaceId,
-        endsAt: LessThanOrEqual(endedBefore),
-        convertedAt: IsNull(),
-      },
+      workspaceId,
+      { endsAt: LessThanOrEqual(endedBefore), convertedAt: IsNull() },
       isPaymentDeclined ? { lastChargeDeclinedAt: now } : { convertedAt: now },
     );
   }

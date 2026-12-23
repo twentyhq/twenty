@@ -43,7 +43,6 @@ export class BillingApplicationTrialEntity extends WorkspaceRelatedEntity {
   @Column({ nullable: false, type: 'timestamptz' })
   endsAt: Date;
 
-  // Set once the subscription was synced after the trial ended
   @Column({ nullable: true, type: 'timestamptz' })
   convertedAt: Date | null;
 

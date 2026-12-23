@@ -638,6 +638,31 @@ describe('Application price billing (integration)', () => {
     );
   }, 120000);
 
+  it('does not charge a declined trial again when another trial of the workspace ends', async () => {
+    await setAcceptedBillingPrices([
+      { ...PER_MEMBER_PRICE, trialPeriodDays: 14 },
+    ]);
+    await notifyInstallationChanged();
+    await updateTrial(`"endsAt" = now() - interval '1 minute'`);
+    updateSubscriptionSpy.mockRejectedValueOnce(
+      new Stripe.errors.StripeCardError({
+        type: 'card_error',
+        message: 'Your card was declined.',
+      }),
+    );
+    await convertEndedTrials();
+
+    await query(
+      `INSERT INTO core."billingApplicationTrial"
+         ("workspaceId", "applicationUniversalIdentifier", "applicationPriceUniversalIdentifier", "endsAt")
+       VALUES ($1, $2, $3, now() - interval '1 minute')`,
+      [workspaceId, applicationUniversalIdentifier, randomUUID()],
+    );
+    await convertEndedTrials();
+
+    expect(updateSubscriptionSpy).toHaveBeenCalledTimes(1);
+  }, 120000);
+
   it('does not bill a price the plan includes for every member', async () => {
     await includePriceInPlan();
     setStripeSeats(workspaceMemberCount);
