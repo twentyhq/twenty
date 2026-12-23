@@ -1,7 +1,7 @@
-import { type ApplicationBillingPriceInput } from 'src/engine/core-modules/application/application-registration/dtos/application-billing-price.input';
+import { type CreateApplicationRegistrationBillingPriceInput } from 'src/engine/core-modules/application/application-registration/dtos/create-application-registration-billing-price.input';
 
 type BillingPriceFields = Pick<
-  ApplicationBillingPriceInput,
+  CreateApplicationRegistrationBillingPriceInput,
   'label' | 'amountCents' | 'per' | 'freeQuantity'
 >;
 
