@@ -13,6 +13,10 @@
     height: var(--t-spacing-6);
   }
 
+  &[data-shape='circle'] {
+    border-radius: var(--t-border-radius-rounded);
+  }
+
   & > span {
     display: flex;
   }

@@ -105,6 +105,18 @@ export const Large: Story = {
   },
 };
 
+export const Circle: Story = {
+  ...Display,
+  args: { size: 'lg', shape: 'circle' },
+  play: async ({ canvasElement }) => {
+    const icon = canvasElement.querySelector('svg')!;
+    const tile = icon.parentElement!.parentElement!;
+
+    await expect(tile.getBoundingClientRect().width).toBe(24);
+    await expect(getComputedStyle(tile).borderRadius).toBe('100%');
+  },
+};
+
 export const CustomNode: Story = {
   args: {
     icon: (
