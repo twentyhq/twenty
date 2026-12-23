@@ -5,7 +5,6 @@ import { SettingsOptionCardContentSwitch } from '@/settings/components/SettingsO
 import { getRoleApplicationAccess } from '@/settings/roles/role-permissions/applications/utils/getRoleApplicationAccess';
 import { getRoleWithApplicationAccess } from '@/settings/roles/role-permissions/applications/utils/getRoleWithApplicationAccess';
 import { SettingsRolePermissionFlagsForm } from '@/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionFlagsForm';
-import { useApplicationPermissionFlagConfig } from '@/settings/roles/role-permissions/permission-flags/hooks/useApplicationPermissionFlagConfig';
 import { settingsDraftRoleFamilyState } from '@/settings/roles/states/settingsDraftRoleFamilyState';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
@@ -36,9 +35,6 @@ export const SettingsRoleApplicationForm = ({
     roleId,
   );
   const currentWorkspace = useAtomStateValue(currentWorkspaceState);
-  const applicationPermissions = useApplicationPermissionFlagConfig().filter(
-    (permission) => permission.applicationId === applicationId,
-  );
 
   const application = getPermissionApplications(currentWorkspace).find(
     ({ id }) => id === applicationId,
@@ -110,7 +106,7 @@ export const SettingsRoleApplicationForm = ({
           />
         </>
       }
-      permissions={applicationPermissions}
+      applicationId={application.id}
       access={access}
     />
   );

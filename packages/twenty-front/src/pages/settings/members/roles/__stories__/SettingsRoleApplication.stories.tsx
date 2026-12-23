@@ -2,7 +2,7 @@ import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { graphql, HttpResponse } from 'msw';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
-import { GET_ROLES } from '@/settings/roles/graphql/queries/getRolesQuery';
+import { GET_PERMISSION_FLAGS } from '@/settings/roles/graphql/queries/getPermissionFlagsQuery';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 import {
@@ -10,7 +10,6 @@ import {
   type PageDecoratorArgs,
 } from '~/testing/decorators/PageDecorator';
 import { graphqlMocks } from '~/testing/graphqlMocks';
-import { mockedRoles } from '~/testing/mock-data/generated/metadata/roles/mock-roles-data';
 import {
   mockCurrentWorkspace,
   mockedUserData,
@@ -36,12 +35,17 @@ const NOTIFICATIONS_APPLICATION = {
 const NOTIFICATIONS_PERMISSION_FLAG = {
   __typename: 'PermissionFlag',
   id: 'send-notification',
+  universalIdentifier: '9b0f5c8e-2d6a-4f1b-8c3e-7a5d4e2f1b0c',
   applicationId: NOTIFICATIONS_APPLICATION_ID,
   key: 'APP_SEND_NOTIFICATION',
   label: 'Send notification',
   description: 'Send a notification to a member',
   icon: null,
   permissionType: 'tool',
+  isRelevantForUsers: true,
+  isRelevantForAgents: true,
+  isRelevantForApiKeys: true,
+  position: 0,
 };
 
 const meta: Meta<PageDecoratorArgs> = {
@@ -58,12 +62,9 @@ const meta: Meta<PageDecoratorArgs> = {
   parameters: {
     msw: {
       handlers: [
-        graphql.query(getOperationName(GET_ROLES) ?? '', () =>
+        graphql.query(getOperationName(GET_PERMISSION_FLAGS) ?? '', () =>
           HttpResponse.json({
-            data: {
-              getRoles: mockedRoles,
-              getPermissionFlags: [NOTIFICATIONS_PERMISSION_FLAG],
-            },
+            data: { getPermissionFlags: [NOTIFICATIONS_PERMISSION_FLAG] },
           }),
         ),
         ...graphqlMocks.handlers,

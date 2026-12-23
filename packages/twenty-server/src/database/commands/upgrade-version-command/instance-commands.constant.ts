@@ -408,6 +408,7 @@ import { AddOverridesToViewChildrenFastInstanceCommand } from 'src/database/comm
 import { AddLogicFunctionRequiredPermissionFlagsFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-75/2-75-instance-command-fast-1798014862809-add-logic-function-required-permission-flags';
 import { AddRoleApplicationFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-75/2-75-instance-command-fast-1798014742809-add-role-application';
 import { BackfillRoleCanAccessAllApplicationsSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-75/2-75-instance-command-slow-1798014802809-backfill-role-can-access-all-applications';
+import { AddPermissionFlagPresentationFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-75/2-75-instance-command-fast-1798025423865-add-permission-flag-presentation';
 
 export const INSTANCE_COMMANDS = [
   AddViewFieldGroupIdIndexOnViewFieldFastInstanceCommand,
@@ -818,4 +819,5 @@ export const INSTANCE_COMMANDS = [
   AddRoleApplicationFastInstanceCommand,
   BackfillRoleCanAccessAllApplicationsSlowInstanceCommand,
   AddLogicFunctionRequiredPermissionFlagsFastInstanceCommand,
+  AddPermissionFlagPresentationFastInstanceCommand,
 ];

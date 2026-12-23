@@ -12051,6 +12051,15 @@ export default {
             "id": [
                 623
             ],
+            "isRelevantForAgents": [
+                1
+            ],
+            "isRelevantForApiKeys": [
+                1
+            ],
+            "isRelevantForUsers": [
+                1
+            ],
             "key": [
                 4
             ],
@@ -12059,6 +12068,9 @@ export default {
             ],
             "permissionType": [
                 4
+            ],
+            "position": [
+                9
             ],
             "universalIdentifier": [
                 623
@@ -14120,6 +14132,9 @@ export default {
                 4
             ],
             "id": [
+                623
+            ],
+            "permissionFlagUniversalIdentifier": [
                 623
             ],
             "roleId": [
@@ -17208,6 +17223,9 @@ export default {
         "UpsertPermissionFlagsInput": {
             "permissionFlagKeys": [
                 4
+            ],
+            "permissionFlagUniversalIdentifiers": [
+                623
             ],
             "roleId": [
                 623

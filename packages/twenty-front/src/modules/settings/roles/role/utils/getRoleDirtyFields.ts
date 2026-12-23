@@ -37,8 +37,18 @@ export const getRoleDirtyFields = (
 
   const isSameByKey: Record<string, boolean> = {
     permissionFlags: isDeeplyEqual(
-      draftRole.permissionFlags?.map(({ flag }) => flag).sort() ?? [],
-      persistedRole.permissionFlags?.map(({ flag }) => flag).sort() ?? [],
+      draftRole.permissionFlags
+        ?.map(
+          ({ permissionFlagUniversalIdentifier }) =>
+            permissionFlagUniversalIdentifier,
+        )
+        .sort() ?? [],
+      persistedRole.permissionFlags
+        ?.map(
+          ({ permissionFlagUniversalIdentifier }) =>
+            permissionFlagUniversalIdentifier,
+        )
+        .sort() ?? [],
     ),
     roleApplications: isDeeplyEqual(
       getComparableRoleApplications(draftRole.roleApplications),

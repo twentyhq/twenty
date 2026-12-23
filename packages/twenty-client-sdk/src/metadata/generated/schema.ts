@@ -3399,9 +3399,13 @@ export interface PermissionFlag {
     description?: Scalars['String']
     icon?: Scalars['String']
     id: Scalars['UUID']
+    isRelevantForAgents: Scalars['Boolean']
+    isRelevantForApiKeys: Scalars['Boolean']
+    isRelevantForUsers: Scalars['Boolean']
     key: Scalars['String']
     label: Scalars['String']
     permissionType: Scalars['String']
+    position: Scalars['Float']
     universalIdentifier: Scalars['UUID']
     updatedAt: Scalars['DateTime']
     __typename: 'PermissionFlag'
@@ -3885,8 +3889,10 @@ export interface RoleApplication {
 }
 
 export interface RolePermissionFlag {
+    /** @deprecated Use permissionFlagUniversalIdentifier */
     flag: Scalars['String']
     id: Scalars['UUID']
+    permissionFlagUniversalIdentifier: Scalars['UUID']
     roleId: Scalars['UUID']
     __typename: 'RolePermissionFlag'
 }
@@ -8756,9 +8762,13 @@ export interface PermissionFlagGenqlSelection{
     description?: boolean | number
     icon?: boolean | number
     id?: boolean | number
+    isRelevantForAgents?: boolean | number
+    isRelevantForApiKeys?: boolean | number
+    isRelevantForUsers?: boolean | number
     key?: boolean | number
     label?: boolean | number
     permissionType?: boolean | number
+    position?: boolean | number
     universalIdentifier?: boolean | number
     updatedAt?: boolean | number
     __typename?: boolean | number
@@ -9293,8 +9303,10 @@ export interface RoleApplicationGenqlSelection{
 export interface RoleApplicationInput {authorizedApplicationId: Scalars['UUID'],canAccessAllPermissionFlags: Scalars['Boolean'],canAccessApplication: Scalars['Boolean']}
 
 export interface RolePermissionFlagGenqlSelection{
+    /** @deprecated Use permissionFlagUniversalIdentifier */
     flag?: boolean | number
     id?: boolean | number
+    permissionFlagUniversalIdentifier?: boolean | number
     roleId?: boolean | number
     __typename?: boolean | number
     __scalar?: boolean | number
@@ -10037,7 +10049,7 @@ widgetId: Scalars['UUID']}
 
 export interface UpsertObjectPermissionsInput {objectPermissions: ObjectPermissionInput[],roleId: Scalars['UUID']}
 
-export interface UpsertPermissionFlagsInput {permissionFlagKeys: Scalars['String'][],roleId: Scalars['UUID']}
+export interface UpsertPermissionFlagsInput {permissionFlagKeys?: (Scalars['String'][] | null),permissionFlagUniversalIdentifiers?: (Scalars['UUID'][] | null),roleId: Scalars['UUID']}
 
 export interface UpsertRoleApplicationsInput {roleApplications: RoleApplicationInput[],roleId: Scalars['UUID']}
 

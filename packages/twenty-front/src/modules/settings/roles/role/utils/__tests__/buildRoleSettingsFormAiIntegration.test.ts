@@ -2,8 +2,16 @@ import { DEFAULT_SETTINGS_DRAFT_ROLE } from '@/settings/roles/constants/DefaultS
 import { buildRoleSettingsFormAiIntegration } from '@/settings/roles/role/utils/buildRoleSettingsFormAiIntegration';
 import { type RoleWithPartialMembers } from '@/settings/roles/types/RoleWithPartialMembers';
 
-const ROLES_FLAG = { id: 'roles-id', flag: 'ROLES', roleId: 'role-id' };
-const HIDDEN_FLAG = { id: 'hidden-id', flag: 'HIDDEN', roleId: 'role-id' };
+const ROLES_FLAG = {
+  id: 'roles-id',
+  permissionFlagUniversalIdentifier: 'ROLES',
+  roleId: 'role-id',
+};
+const HIDDEN_FLAG = {
+  id: 'hidden-id',
+  permissionFlagUniversalIdentifier: 'HIDDEN',
+  roleId: 'role-id',
+};
 const EXA = {
   id: 'exa-id',
   universalIdentifier: 'exa',
@@ -46,11 +54,19 @@ const buildIntegration = ({
     },
     isNewRole: false,
     settingsPagePermissionFlags: [
-      { key: 'ROLES', name: 'Roles', description: 'Define user roles' },
-      { key: 'WORKSPACE', name: 'Workspace', description: '' },
+      {
+        universalIdentifier: 'ROLES',
+        label: 'Roles',
+        description: 'Define user roles',
+      },
+      { universalIdentifier: 'WORKSPACE', label: 'Workspace', description: '' },
     ],
     actionPermissionFlags: [
-      { key: 'IMPORT_CSV', name: 'Import CSV', description: '' },
+      {
+        universalIdentifier: 'IMPORT_CSV',
+        label: 'Import CSV',
+        description: '',
+      },
     ],
     applications: [EXA, LINKEDIN, CUSTOM],
     objectMetadataItems: [
@@ -172,8 +188,14 @@ describe('buildRoleSettingsFormAiIntegration', () => {
       canAccessAllTools: false,
       permissionFlags: [
         HIDDEN_FLAG,
-        expect.objectContaining({ flag: 'WORKSPACE', roleId: 'role-id' }),
-        expect.objectContaining({ flag: 'IMPORT_CSV', roleId: 'role-id' }),
+        expect.objectContaining({
+          permissionFlagUniversalIdentifier: 'WORKSPACE',
+          roleId: 'role-id',
+        }),
+        expect.objectContaining({
+          permissionFlagUniversalIdentifier: 'IMPORT_CSV',
+          roleId: 'role-id',
+        }),
       ],
     });
   });
@@ -189,7 +211,9 @@ describe('buildRoleSettingsFormAiIntegration', () => {
       permissionFlags: [
         ROLES_FLAG,
         HIDDEN_FLAG,
-        expect.objectContaining({ flag: 'IMPORT_CSV' }),
+        expect.objectContaining({
+          permissionFlagUniversalIdentifier: 'IMPORT_CSV',
+        }),
       ],
     });
   });

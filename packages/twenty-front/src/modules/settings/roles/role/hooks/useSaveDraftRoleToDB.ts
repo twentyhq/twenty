@@ -231,9 +231,10 @@ export const useSaveDraftRoleToDB = ({
         variables: {
           upsertPermissionFlagsInput: {
             roleId: roleId,
-            permissionFlagKeys:
+            permissionFlagUniversalIdentifiers:
               draftRole.permissionFlags?.map(
-                (permissionFlag) => permissionFlag.flag,
+                ({ permissionFlagUniversalIdentifier }) =>
+                  permissionFlagUniversalIdentifier,
               ) ?? [],
           },
         },
@@ -316,9 +317,10 @@ export const useSaveDraftRoleToDB = ({
         variables: {
           upsertPermissionFlagsInput: {
             roleId: targetRoleId,
-            permissionFlagKeys:
+            permissionFlagUniversalIdentifiers:
               draftRole.permissionFlags?.map(
-                (permissionFlag) => permissionFlag.flag,
+                ({ permissionFlagUniversalIdentifier }) =>
+                  permissionFlagUniversalIdentifier,
               ) ?? [],
           },
         },

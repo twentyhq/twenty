@@ -11,16 +11,26 @@ const ROLE_ID = 'role-id';
 
 const PERMISSIONS: SettingsRolePermissionsSettingPermission[] = [
   {
-    key: 'APP_MANAGE_CONFIGURATION',
-    name: 'Configure notifications',
+    universalIdentifier: 'configure-notifications-flag',
+    applicationId: 'notifications-application-id',
+    permissionType: 'settings',
+    label: 'Configure notifications',
     description: 'Manage notification preferences',
     Icon: IconSettings,
+    isRelevantForUsers: true,
+    isRelevantForAgents: true,
+    isRelevantForApiKeys: true,
   },
   {
-    key: 'APP_SEND_NOTIFICATION',
-    name: 'Send notification',
+    universalIdentifier: 'send-notification-flag',
+    applicationId: 'notifications-application-id',
+    permissionType: 'tool',
+    label: 'Send notification',
     description: '',
     Icon: IconSend,
+    isRelevantForUsers: true,
+    isRelevantForAgents: true,
+    isRelevantForApiKeys: true,
   },
 ];
 
@@ -41,7 +51,11 @@ const meta: Meta<typeof SettingsRolePermissionFlagsTable> = {
       ...jotaiStore.get(roleAtom),
       id: ROLE_ID,
       permissionFlags: [
-        { id: 'send-grant', roleId: ROLE_ID, flag: 'APP_SEND_NOTIFICATION' },
+        {
+          id: 'send-grant',
+          roleId: ROLE_ID,
+          permissionFlagUniversalIdentifier: 'send-notification-flag',
+        },
       ],
     });
   },
