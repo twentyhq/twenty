@@ -15603,6 +15603,7 @@ msgstr "Domänen matchar inte din e-postdomän."
 
 #. js-lingui-id: NpS448
 #: src/engine/core-modules/application/application-package/utils/assert-tarball-integrity-or-throw.util.ts
+#: src/engine/core-modules/application/application-package/utils/assert-tarball-shasum-or-throw.util.ts
 msgid "The downloaded application package does not match its published checksum, so it was not installed."
 msgstr "Det nedladdade programpaketet stämmer inte överens med sin publicerade kontrollsumma och installerades därför inte."
 
