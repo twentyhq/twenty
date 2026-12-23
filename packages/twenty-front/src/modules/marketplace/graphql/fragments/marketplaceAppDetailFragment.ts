@@ -39,6 +39,11 @@ export const MARKETPLACE_APP_DETAIL_FRAGMENT = gql`
       currency
       per
     }
+    billingOperationAmounts {
+      operation
+      label
+      creditsPerUnitMicro
+    }
     objects {
       universalIdentifier
     }

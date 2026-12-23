@@ -16,6 +16,7 @@ import { Avatar, Tag } from 'twenty-ui/primitives/data-display';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
 import { AiChatApprovalInlinePreviousValue } from '@/ai-chat/tool-calls/components/AiChatApprovalInlinePreviousValue';
+import { useFormatApplicationBillingOperationCredits } from '@/marketplace/hooks/useFormatApplicationBillingOperationCredits';
 import { useFormatApplicationBillingPriceAmount } from '@/marketplace/hooks/useFormatApplicationBillingPriceAmount';
 import { buildApplicationBillingSummary } from '@/marketplace/utils/buildApplicationBillingSummary';
 import { buildApplicationCapabilitySummary } from '@/marketplace/utils/buildApplicationCapabilitySummary';
@@ -121,6 +122,8 @@ export const AiChatToolCallApprovalApplicationDetails = ({
   const theme = useTheme();
   const { formatApplicationBillingPriceAmount } =
     useFormatApplicationBillingPriceAmount();
+  const { formatApplicationBillingOperationCredits } =
+    useFormatApplicationBillingOperationCredits();
   const { objectMetadataItems } = useObjectMetadataItems();
 
   const {
@@ -138,6 +141,7 @@ export const AiChatToolCallApprovalApplicationDetails = ({
     requestedIframeMediaPermissions,
     billsCredits,
     billingPrices,
+    billingOperationAmounts,
     variablesToConfigure,
     pricingDescription,
     variable,
@@ -163,7 +167,9 @@ export const AiChatToolCallApprovalApplicationDetails = ({
       ...buildApplicationBillingSummary({
         billsCredits,
         billingPrices,
+        billingOperationAmounts,
         formatAmount: formatApplicationBillingPriceAmount,
+        formatCredits: formatApplicationBillingOperationCredits,
       }),
       ...(isDefined(role)
         ? buildPermissionSummaryFromRoleManifest({
@@ -188,7 +194,9 @@ export const AiChatToolCallApprovalApplicationDetails = ({
     requestedIframeMediaPermissions,
     billsCredits,
     billingPrices,
+    billingOperationAmounts,
     formatApplicationBillingPriceAmount,
+    formatApplicationBillingOperationCredits,
   ]);
 
   const getVariableHint = ({

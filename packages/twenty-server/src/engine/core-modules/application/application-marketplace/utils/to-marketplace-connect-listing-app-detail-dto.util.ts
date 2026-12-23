@@ -29,5 +29,6 @@ export const toMarketplaceConnectListingAppDetailDTO = ({
   requestedCapabilities: [],
   requestedIframeMediaPermissions: [],
   billsCredits: false,
+  billingOperationAmounts: [],
   billingPrices: [],
 });

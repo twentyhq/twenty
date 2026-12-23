@@ -27,6 +27,7 @@ import {
 import { ApplicationVariableEntityService } from 'src/engine/core-modules/application/application-variable/application-variable.service';
 import { buildApplicationLogoUrl } from 'src/engine/core-modules/application/utils/build-application-logo-url.util';
 import { doesApplicationBillCredits } from 'src/engine/core-modules/application/utils/does-application-bill-credits.util';
+import { toApplicationBillingOperationAmountDtos } from 'src/engine/core-modules/application/utils/to-application-billing-operation-amount-dtos.util';
 import { toApplicationBillingPriceDto } from 'src/engine/core-modules/application/utils/to-application-billing-price-dto.util';
 import { getApplicationAuthorDisplayName } from 'src/engine/core-modules/application/application-registration/utils/get-application-author-display-name.util';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
@@ -156,6 +157,9 @@ export class ApplicationToolsService {
       billsCredits: detail.billsCredits,
       billingPrices: detail.billingPrices.map(
         ({ amountCents, currency, per }) => ({ amountCents, currency, per }),
+      ),
+      billingOperationAmounts: detail.billingOperationAmounts.map(
+        ({ label, creditsPerUnitMicro }) => ({ label, creditsPerUnitMicro }),
       ),
       pricingDescription: detail.pricingDescription,
       variablesToConfigure: Object.entries(
@@ -327,6 +331,15 @@ export class ApplicationToolsService {
           currency,
           per,
         })),
+      billingOperationAmounts: toApplicationBillingOperationAmountDtos({
+        declaredOperations: application.billing?.operations ?? {},
+        billingOperationAmounts: application.acceptedBillingOperationAmounts,
+        shouldIncludeUndeclaredOperations: false,
+        installedOperationNames: [],
+      }).map(({ label, creditsPerUnitMicro }) => ({
+        label,
+        creditsPerUnitMicro,
+      })),
       variablesToConfigure,
       canBeUninstalled: application.canBeUninstalled,
       isConfigured: variablesToConfigure.every(

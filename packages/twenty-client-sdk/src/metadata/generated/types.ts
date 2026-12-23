@@ -7251,6 +7251,9 @@ export default {
             "author": [
                 4
             ],
+            "billingOperationAmounts": [
+                60
+            ],
             "billingPrices": [
                 63
             ],

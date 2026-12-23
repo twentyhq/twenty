@@ -3,8 +3,11 @@ import { buildBaseManifest } from 'test/integration/metadata/suites/application/
 import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
 import { createAppTarball } from 'test/integration/metadata/suites/application/utils/create-app-tarball.util';
 import { uploadAppTarball } from 'test/integration/metadata/suites/application/utils/upload-app-tarball.util';
+import { updateApplicationRegistrationBilling } from 'test/integration/metadata/suites/application-registration/utils/update-application-registration-billing.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
+import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
 import { type ApplicationBilling } from 'twenty-shared/application';
+import { FeatureFlagKey } from 'twenty-shared/types';
 import { v4 as uuidv4 } from 'uuid';
 
 jest.setTimeout(120000);
@@ -13,9 +16,21 @@ const FIND_MARKETPLACE_APP_DETAIL = gql`
   query FindMarketplaceAppDetail($universalIdentifier: String!) {
     findMarketplaceAppDetail(universalIdentifier: $universalIdentifier) {
       billsCredits
+      billingOperationAmounts {
+        operation
+        label
+        creditsPerUnitMicro
+      }
     }
   }
 `;
+
+const setRegistrationPricingEnabled = (value: boolean) =>
+  updateFeatureFlag({
+    featureFlag: FeatureFlagKey.IS_APPLICATION_REGISTRATION_PRICING_ENABLED,
+    value,
+    expectToFail: false,
+  });
 
 describe('Marketplace app detail billsCredits', () => {
   const uploadedUniversalIdentifiers: string[] = [];
@@ -38,14 +53,20 @@ describe('Marketplace app detail billsCredits', () => {
       }),
     });
 
-    await uploadAppTarball({ tarballBuffer: tarball, universalIdentifier });
+    const { data } = await uploadAppTarball({
+      tarballBuffer: tarball,
+      universalIdentifier,
+    });
 
     uploadedUniversalIdentifiers.push(universalIdentifier);
 
-    return universalIdentifier;
+    return {
+      universalIdentifier,
+      applicationRegistrationId: data.uploadAppTarball.id,
+    };
   };
 
-  const findBillsCredits = async (universalIdentifier: string) => {
+  const findMarketplaceAppDetail = async (universalIdentifier: string) => {
     const response = await makeMetadataApiRequest({
       query: FIND_MARKETPLACE_APP_DETAIL,
       variables: { universalIdentifier },
@@ -53,8 +74,11 @@ describe('Marketplace app detail billsCredits', () => {
 
     expect(response.body.errors).toBeUndefined();
 
-    return response.body.data.findMarketplaceAppDetail.billsCredits;
+    return response.body.data.findMarketplaceAppDetail;
   };
+
+  const findBillsCredits = async (universalIdentifier: string) =>
+    (await findMarketplaceAppDetail(universalIdentifier)).billsCredits;
 
   beforeAll(() => {
     jest.useRealTimers();
@@ -71,7 +95,7 @@ describe('Marketplace app detail billsCredits', () => {
   });
 
   it('asks consent to bill credits for an app declaring billable operations', async () => {
-    const universalIdentifier = await uploadApp({
+    const { universalIdentifier } = await uploadApp({
       description: '$0.02 per minute recorded',
       operations: {
         recordMeeting: {
@@ -85,8 +109,81 @@ describe('Marketplace app detail billsCredits', () => {
   });
 
   it('does not ask consent to bill credits for an app declaring no billing', async () => {
-    const universalIdentifier = await uploadApp();
+    const { universalIdentifier } = await uploadApp();
 
     expect(await findBillsCredits(universalIdentifier)).toBe(false);
+  });
+
+  describe('with an amount set for an operation', () => {
+    const uploadAppWithPersonEnrichmentAmount = async () => {
+      const { universalIdentifier, applicationRegistrationId } =
+        await uploadApp({
+          operations: {
+            enrichPerson: { label: 'Person enrichment' },
+            recordMeeting: { label: 'Meeting recording' },
+          },
+        });
+
+      await updateApplicationRegistrationBilling({
+        input: {
+          id: applicationRegistrationId,
+          billingOperationAmounts: [
+            { operation: 'enrichPerson', creditsPerUnitMicro: 50000 },
+          ],
+        },
+      });
+
+      return universalIdentifier;
+    };
+
+    beforeEach(async () => {
+      await setRegistrationPricingEnabled(true);
+    });
+
+    afterEach(async () => {
+      await setRegistrationPricingEnabled(false);
+    });
+
+    it('lists the declared operations with the amount set for them', async () => {
+      const universalIdentifier = await uploadAppWithPersonEnrichmentAmount();
+
+      expect(
+        (await findMarketplaceAppDetail(universalIdentifier))
+          .billingOperationAmounts,
+      ).toEqual([
+        {
+          operation: 'enrichPerson',
+          label: 'Person enrichment',
+          creditsPerUnitMicro: 50000,
+        },
+        {
+          operation: 'recordMeeting',
+          label: 'Meeting recording',
+          creditsPerUnitMicro: null,
+        },
+      ]);
+    });
+
+    it('lists no amount once registration pricing is turned off', async () => {
+      const universalIdentifier = await uploadAppWithPersonEnrichmentAmount();
+
+      await setRegistrationPricingEnabled(false);
+
+      expect(
+        (await findMarketplaceAppDetail(universalIdentifier))
+          .billingOperationAmounts,
+      ).toEqual([
+        {
+          operation: 'enrichPerson',
+          label: 'Person enrichment',
+          creditsPerUnitMicro: null,
+        },
+        {
+          operation: 'recordMeeting',
+          label: 'Meeting recording',
+          creditsPerUnitMicro: null,
+        },
+      ]);
+    });
   });
 });

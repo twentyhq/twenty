@@ -24,6 +24,7 @@ import { MarketplaceAppDTO } from 'src/engine/core-modules/application/applicati
 import { MarketplaceAppDetailDTO } from 'src/engine/core-modules/application/application-marketplace/dtos/marketplace-app-detail.dto';
 import { doesApplicationBillCredits } from 'src/engine/core-modules/application/utils/does-application-bill-credits.util';
 import { ApplicationRegistrationBillingService } from 'src/engine/core-modules/application/application-registration-billing/application-registration-billing.service';
+import { toApplicationBillingOperationAmountDtos } from 'src/engine/core-modules/application/utils/to-application-billing-operation-amount-dtos.util';
 import { toApplicationBillingPriceDtos } from 'src/engine/core-modules/application/utils/to-application-billing-price-dtos.util';
 import { toApplicationCapabilities } from 'src/engine/core-modules/application/utils/to-application-capabilities.util';
 import { toRequestedIframeMediaPermissionsOrThrow } from 'src/engine/core-modules/application/utils/to-requested-iframe-media-permissions-or-throw.util';
@@ -275,6 +276,15 @@ export class MarketplaceQueryService {
             ),
           )
         : [],
+      billingOperationAmounts: toApplicationBillingOperationAmountDtos({
+        declaredOperations: manifest?.application?.billing?.operations ?? {},
+        billingOperationAmounts:
+          await this.applicationRegistrationBillingService.resolveBillingOperationAmounts(
+            registration,
+          ),
+        shouldIncludeUndeclaredOperations: false,
+        installedOperationNames: [],
+      }),
       content: isDefined(manifest)
         ? buildApplicationContentFromManifest(manifest)
         : undefined,

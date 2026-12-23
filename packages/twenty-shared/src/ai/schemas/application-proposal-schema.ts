@@ -62,6 +62,15 @@ export const applicationProposalSchema = z.object({
       per: z.enum(APPLICATION_BILLING_PRICE_UNITS).nullable(),
     }),
   ),
+  // Optional: proposals stored before operation amounts existed do not carry them
+  billingOperationAmounts: z
+    .array(
+      z.object({
+        label: z.string(),
+        creditsPerUnitMicro: z.number().nullable(),
+      }),
+    )
+    .optional(),
   pricingDescription: z.string().optional(),
   variablesToConfigure: z.array(
     z.object({

@@ -96,6 +96,7 @@ export const SettingsApplicationRegistrationShareLinkButtons = ({
             }
             billsCredits={detail?.billsCredits}
             billingPrices={detail?.billingPrices}
+            billingOperationAmounts={detail?.billingOperationAmounts}
             isListed={detail?.isListed}
             onAuthorize={install}
             isInstalling={isInstalling}

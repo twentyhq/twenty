@@ -64,9 +64,38 @@ const LINKEDIN_MARKETPLACE_APP_DETAIL: FindMarketplaceAppDetailQuery['findMarket
         per: ApplicationBillingPriceUnit.CONNECTED_ACCOUNT,
       },
     ],
+    billingOperationAmounts: [],
     objects: [],
     roles: [],
   };
+
+const buildMarketplaceAppDetailHandlers = (
+  marketplaceAppDetail: FindMarketplaceAppDetailQuery['findMarketplaceAppDetail'],
+) => [
+  graphql.query('FindMarketplaceAppDetail', () =>
+    HttpResponse.json({
+      data: { findMarketplaceAppDetail: marketplaceAppDetail },
+    }),
+  ),
+  graphql.query('FindMarketplaceAppContent', () =>
+    HttpResponse.json({
+      data: {
+        findMarketplaceAppDetail: { ...marketplaceAppDetail, content: null },
+      },
+    }),
+  ),
+  graphql.query('FindInstallApplicationJobStatus', () =>
+    HttpResponse.json({
+      data: { findInstallApplicationJobStatus: null },
+    }),
+  ),
+  graphql.query('FindOneApplicationByUniversalIdentifier', () =>
+    HttpResponse.json({
+      errors: [{ message: 'Not installed', extensions: { code: 'NOT_FOUND' } }],
+    }),
+  ),
+  ...graphqlMocks.handlers,
+];
 
 const meta: Meta<PageDecoratorArgs> = {
   title: 'Pages/Settings/Applications/SettingsAvailableApplicationDetails',
@@ -84,36 +113,9 @@ const meta: Meta<PageDecoratorArgs> = {
   parameters: {
     layout: 'fullscreen',
     msw: {
-      handlers: [
-        graphql.query('FindMarketplaceAppDetail', () =>
-          HttpResponse.json({
-            data: { findMarketplaceAppDetail: LINKEDIN_MARKETPLACE_APP_DETAIL },
-          }),
-        ),
-        graphql.query('FindMarketplaceAppContent', () =>
-          HttpResponse.json({
-            data: {
-              findMarketplaceAppDetail: {
-                ...LINKEDIN_MARKETPLACE_APP_DETAIL,
-                content: null,
-              },
-            },
-          }),
-        ),
-        graphql.query('FindInstallApplicationJobStatus', () =>
-          HttpResponse.json({
-            data: { findInstallApplicationJobStatus: null },
-          }),
-        ),
-        graphql.query('FindOneApplicationByUniversalIdentifier', () =>
-          HttpResponse.json({
-            errors: [
-              { message: 'Not installed', extensions: { code: 'NOT_FOUND' } },
-            ],
-          }),
-        ),
-        ...graphqlMocks.handlers,
-      ],
+      handlers: buildMarketplaceAppDetailHandlers(
+        LINKEDIN_MARKETPLACE_APP_DETAIL,
+      ),
     },
   },
 };
@@ -161,5 +163,57 @@ export const SubscriptionAppAsksForBillingConsentOnInstall: Story = {
     expect(
       body.getByText('Let members connect their own accounts'),
     ).toBeVisible();
+  },
+};
+
+export const CreditAppShowsOperationAmountsOnInstall: Story = {
+  parameters: {
+    msw: {
+      handlers: buildMarketplaceAppDetailHandlers({
+        ...LINKEDIN_MARKETPLACE_APP_DETAIL,
+        billsCredits: true,
+        billingPrices: [],
+        billingOperationAmounts: [
+          {
+            __typename: 'ApplicationBillingOperationAmount',
+            operation: 'enrichPerson',
+            label: 'Person enrichment',
+            creditsPerUnitMicro: 50_000,
+          },
+          {
+            __typename: 'ApplicationBillingOperationAmount',
+            operation: 'recordMeeting',
+            label: 'Meeting recording',
+            creditsPerUnitMicro: null,
+          },
+        ],
+      }),
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await canvas.findByText('Paid app', undefined, { timeout: 3000 });
+    jotaiStore.set(currentUserWorkspaceState.atom, {
+      permissionFlags: [PermissionFlagType.APPLICATIONS],
+      objectRecordsPermissions: [],
+      twoFactorAuthenticationMethodSummary: [],
+      isImpersonating: false,
+    });
+
+    await userEvent.click(
+      await canvas.findByRole('button', { name: 'Install' }, { timeout: 3000 }),
+    );
+
+    const body = within(canvasElement.ownerDocument.body);
+
+    const credits = await body.findByText('0.05 credits', undefined, {
+      timeout: 3000,
+    });
+
+    expect(credits.parentElement).toHaveTextContent(
+      'Bill your workspace 0.05 credits per unit of Person enrichment',
+    );
+    expect(body.getByText('Bill credits to your workspace')).toBeVisible();
   },
 };

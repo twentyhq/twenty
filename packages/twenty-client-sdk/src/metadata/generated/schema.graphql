@@ -3514,6 +3514,7 @@ type MarketplaceApp {
 type MarketplaceAppDetail {
   aboutDescription: String
   author: String
+  billingOperationAmounts: [ApplicationBillingOperationAmount!]!
   billingPrices: [ApplicationBillingPrice!]!
   billsCredits: Boolean!
   category: String

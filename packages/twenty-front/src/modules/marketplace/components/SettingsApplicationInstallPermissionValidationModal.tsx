@@ -2,7 +2,11 @@ import { Dialog, Tooltip } from 'twenty-ui/primitives/surfaces';
 import { DialogInstance } from '@/ui/layout/dialog/components/DialogInstance';
 import { AppConnectionHeader } from '@/applications/components/AppConnectionHeader';
 import { AuthorizeActionButtons } from '@/applications/components/AuthorizeActionButtons';
-import { type ApplicationBillingPrice } from '~/generated-metadata/graphql';
+import {
+  type ApplicationBillingOperationAmount,
+  type ApplicationBillingPrice,
+} from '~/generated-metadata/graphql';
+import { useFormatApplicationBillingOperationCredits } from '@/marketplace/hooks/useFormatApplicationBillingOperationCredits';
 import { useFormatApplicationBillingPriceAmount } from '@/marketplace/hooks/useFormatApplicationBillingPriceAmount';
 import { buildApplicationBillingSummary } from '@/marketplace/utils/buildApplicationBillingSummary';
 import { buildApplicationCapabilitySummary } from '@/marketplace/utils/buildApplicationCapabilitySummary';
@@ -38,6 +42,10 @@ type SettingsApplicationInstallPermissionValidationModalProps = {
   requestedIframeMediaPermissions?: readonly IframeMediaPermission[];
   billsCredits?: boolean;
   billingPrices?: ApplicationBillingPrice[];
+  billingOperationAmounts?: Pick<
+    ApplicationBillingOperationAmount,
+    'label' | 'creditsPerUnitMicro'
+  >[];
   isListed?: boolean;
   onAuthorize: () => void;
   isInstalling?: boolean;
@@ -166,6 +174,7 @@ export const SettingsApplicationInstallPermissionValidationModal = ({
   requestedIframeMediaPermissions = [],
   billsCredits = false,
   billingPrices,
+  billingOperationAmounts,
   isListed = false,
   onAuthorize,
   isInstalling,
@@ -173,6 +182,8 @@ export const SettingsApplicationInstallPermissionValidationModal = ({
   const { t } = useLingui();
   const { formatApplicationBillingPriceAmount } =
     useFormatApplicationBillingPriceAmount();
+  const { formatApplicationBillingOperationCredits } =
+    useFormatApplicationBillingOperationCredits();
   const { closeDialog } = useDialog();
 
   const { objectMetadataItems } = useObjectMetadataItems();
@@ -211,7 +222,9 @@ export const SettingsApplicationInstallPermissionValidationModal = ({
       ...buildApplicationBillingSummary({
         billsCredits,
         billingPrices: billingPrices ?? [],
+        billingOperationAmounts,
         formatAmount: formatApplicationBillingPriceAmount,
+        formatCredits: formatApplicationBillingOperationCredits,
       }),
       ...rolePermissionItems,
       ...buildApplicationCapabilitySummary(requestedCapabilities),
@@ -229,7 +242,9 @@ export const SettingsApplicationInstallPermissionValidationModal = ({
     appObjectUniversalIdentifiers,
     billsCredits,
     billingPrices,
+    billingOperationAmounts,
     formatApplicationBillingPriceAmount,
+    formatApplicationBillingOperationCredits,
   ]);
 
   const handleAuthorize = () => {

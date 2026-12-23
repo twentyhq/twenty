@@ -18,6 +18,7 @@ import { ApplicationContentDTO } from 'src/engine/core-modules/application/appli
 import { MarketplaceAppObjectDTO } from 'src/engine/core-modules/application/application-marketplace/dtos/marketplace-app-object.dto';
 import { MarketplaceAppRoleDTO } from 'src/engine/core-modules/application/application-marketplace/dtos/marketplace-app-role.dto';
 import { ApplicationRegistrationSourceType } from 'src/engine/core-modules/application/application-registration/enums/application-registration-source-type.enum';
+import { ApplicationBillingOperationAmountDTO } from 'src/engine/core-modules/application/dtos/application-billing-operation-amount.dto';
 import { ApplicationBillingPriceDTO } from 'src/engine/core-modules/application/dtos/application-billing-price.dto';
 import { IframeMediaPermissionDTO } from 'src/engine/core-modules/workspace/dtos/iframe-media-permission.dto';
 
@@ -146,6 +147,10 @@ export class MarketplaceAppDetailDTO {
 
   @Field(() => [ApplicationBillingPriceDTO])
   billingPrices: ApplicationBillingPriceDTO[];
+
+  // Declared operations only; an amount is null while the application sends its own
+  @Field(() => [ApplicationBillingOperationAmountDTO])
+  billingOperationAmounts: ApplicationBillingOperationAmountDTO[];
 
   @IsOptional()
   @Field(() => ApplicationContentDTO, { nullable: true })
