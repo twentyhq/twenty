@@ -1,6 +1,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { Provider as JotaiProvider } from 'jotai';
 import { type ReactNode } from 'react';
+import { resolvePath } from 'react-router-dom';
 import { i18n } from '@lingui/core';
 import { I18nProvider } from '@lingui/react';
 
@@ -12,6 +13,8 @@ import {
 } from '@/app/contexts/AppNavigatorContext';
 import { SidePanelPageComponentInstanceContext } from '@/side-panel/states/contexts/SidePanelPageComponentInstanceContext';
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
+import { PaneContext } from '@/pane-page/contexts/PaneContext';
+import { type PaneContextValue } from '@/pane-page/types/PaneContextValue';
 import {
   jotaiStore,
   resetJotaiStore,
@@ -127,6 +130,43 @@ describe('useNavigateToAiChatPage', () => {
       expect.anything(),
       expect.anything(),
     );
+  });
+
+  it('keeps a chat page in its own pane', () => {
+    jotaiStore.set(currentWorkspaceState.atom, {
+      ...mockCurrentWorkspace,
+      featureFlags: [
+        { key: FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED, value: true },
+      ],
+    });
+    const inboxThreadPagePath =
+      '/object/inboxThread/20202020-0000-4000-8000-000000000001';
+    const splitViewPath = `/objects/companies/split${inboxThreadPagePath}`;
+    const openInSamePane = jest.fn();
+    const pane = {
+      panePosition: 'second',
+      getLocation: () => resolvePath(inboxThreadPagePath),
+      openInSamePane,
+    } as unknown as PaneContextValue;
+    window.history.pushState({}, '', splitViewPath);
+
+    const { result } = renderHook(() => useNavigateToAiChatPage(), {
+      wrapper: ({ children }: { children: ReactNode }) => (
+        <Wrapper>
+          <PaneContext.Provider value={pane}>{children}</PaneContext.Provider>
+        </Wrapper>
+      ),
+    });
+
+    act(() => {
+      result.current.navigateToAiChatPage();
+    });
+
+    expect(openInSamePane).toHaveBeenCalledWith({
+      to: '/inbox/new',
+      options: { state: { returnLocation: splitViewPath } },
+    });
+    expect(navigateMock).not.toHaveBeenCalled();
   });
 
   it('should ignore a draft thread that has no thread id yet', () => {

@@ -100,12 +100,12 @@ describe('useSwitchToNewAiChat', () => {
     expect(isComposerFocused).toBe(true);
   });
 
-  it('keeps the side panel draft out of split view', () => {
-    const openNewAiChatInSplitView = jest.fn(() => true);
+  it('falls back to the side panel when the draft cannot open in split view', () => {
+    switchWith({
+      store: setUpStore(),
+      openNewAiChatInSplitView: () => false,
+    });
 
-    switchWith({ store: setUpStore(), openNewAiChatInSplitView });
-
-    expect(openNewAiChatInSplitView).not.toHaveBeenCalled();
     expect(mockOpenAiChatThread).toHaveBeenCalledWith({
       threadId: NEW_THREAD_ID,
       shouldOpenInFullPage: false,

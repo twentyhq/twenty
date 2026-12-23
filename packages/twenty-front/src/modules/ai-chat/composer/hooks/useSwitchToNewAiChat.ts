@@ -52,8 +52,7 @@ export const useSwitchToNewAiChat = ({
       newThreadRecipients,
     );
 
-    const isOpenedInSplitView =
-      shouldOpenInFullPage && openNewAiChatInSplitView?.() === true;
+    const isOpenedInSplitView = openNewAiChatInSplitView?.() === true;
 
     if (!isOpenedInSplitView) {
       openAiChatThread({ threadId: newAiChatThreadId, shouldOpenInFullPage });

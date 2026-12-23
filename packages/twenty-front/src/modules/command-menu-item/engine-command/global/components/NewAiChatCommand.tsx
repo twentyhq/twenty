@@ -4,6 +4,7 @@ import { useLocation } from 'react-router-dom';
 import { HeadlessEngineCommandWrapperEffect } from '@/command-menu-item/engine-command/components/HeadlessEngineCommandWrapperEffect';
 import { useSwitchToNewAiChatInInboxChannel } from '@/inbox/hooks/useSwitchToNewAiChatInInboxChannel';
 import { useSwitchToNewInboxThread } from '@/inbox/hooks/useSwitchToNewInboxThread';
+import { useSwitchToNewInboxThreadInSplitView } from '@/inbox/hooks/useSwitchToNewInboxThreadInSplitView';
 import { activeInboxViewSelector } from '@/inbox/states/selectors/activeInboxViewSelector';
 import { isFocusedPageInInbox } from '@/inbox/utils/isFocusedPageInInbox';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
@@ -19,6 +20,8 @@ export const NewAiChatCommand = () => {
   );
   const { closeSidePanelMenu } = useSidePanelMenu();
   const { switchToNewInboxThread } = useSwitchToNewInboxThread();
+  const { switchToNewInboxThreadInSplitView } =
+    useSwitchToNewInboxThreadInSplitView();
   const { switchToNewAiChat } = useSwitchToNewAiChatInInboxChannel();
 
   const onExecute = () => {
@@ -27,6 +30,11 @@ export const NewAiChatCommand = () => {
         inboxChannelId:
           store.get(activeInboxViewSelector.atom)?.channelId ?? null,
       });
+      return;
+    }
+
+    if (isInboxEnabled && !isAiChatPath(pathname)) {
+      switchToNewInboxThreadInSplitView();
       return;
     }
 
