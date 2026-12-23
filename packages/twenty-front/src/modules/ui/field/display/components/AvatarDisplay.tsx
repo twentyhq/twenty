@@ -39,11 +39,7 @@ export const AvatarDisplay = ({
 
   if (isNonEmptyString(imageUrl)) {
     return (
-      <Avatar
-        src={getAbsoluteImageUrl(imageUrl)}
-        size={size}
-        shape="rounded-square"
-      />
+      <Avatar src={getAbsoluteImageUrl(imageUrl)} size={size} shape="circle" />
     );
   }
 
@@ -70,6 +66,7 @@ export const AvatarDisplay = ({
     return (
       <TintedIconTile
         size={size}
+        shape="circle"
         backgroundColor={backgroundColor}
         iconColor={iconColor}
         icon={<Icon size={glyphSize} stroke={theme.icon.stroke.sm} />}
@@ -88,6 +85,7 @@ export const AvatarDisplay = ({
   return (
     <TintedIconTile
       size={size}
+      shape="circle"
       backgroundColor={backgroundColor}
       icon={
         <StyledEmoji glyphSize={AVATAR_DISPLAY_TILE_EMOJI_SIZES[size]}>

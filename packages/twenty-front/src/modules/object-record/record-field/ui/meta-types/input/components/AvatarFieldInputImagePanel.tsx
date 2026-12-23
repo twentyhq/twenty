@@ -40,7 +40,7 @@ export const AvatarFieldInputImagePanel = ({
               src={getAbsoluteImageUrl(imageUrl)}
               imageProps={{ alt: t`Current image` }}
               size="xxl"
-              shape="rounded-square"
+              shape="circle"
             />
           </StyledImagePreview>
           <Dropdown.Separator />
