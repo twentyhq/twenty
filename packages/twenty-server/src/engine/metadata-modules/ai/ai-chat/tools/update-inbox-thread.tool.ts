@@ -51,6 +51,7 @@ const updateInboxThreadInputSchema = z.strictObject({
 
 @DefineTool({
   name: 'update_inbox_thread',
+  isDestructive: true,
   category: ToolCategory.INBOX_CHANNEL,
   accessPolicy: {
     authPrincipals: {
