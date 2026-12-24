@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { RetryableLogicFunctionError } from 'twenty-sdk/logic-function';
 
 import { CALL_RECORDING_STATUS } from 'src/logic-functions/constants/call-recording-status.constant';
 import {
@@ -6,6 +7,7 @@ import {
   buildGraphqlResponse,
   FIREFLIES_API_KEY,
   FIREFLIES_BACKFILL_FROM_DATE,
+  serveFirefliesApi,
   setUpImportMissingFirefliesCallsTest,
   skipSleep,
 } from 'src/logic-functions/flows/__tests__/import-missing-fireflies-calls.test-support';
@@ -56,14 +58,16 @@ describe('importMissingFirefliesCalls retries', () => {
     });
 
     expect(result).toEqual({
-      status: 'retryable-error',
+      status: 'rate-limited',
+      retryAfterMilliseconds: 60_000,
+      remainingTranscriptIds: ['call-newer', 'call-older'],
       importedCallCount: 0,
       erroredCallCount: 0,
       skippedCallCount: 0,
     });
   });
 
-  it('keeps the counts of calls synced before a rate limit aborts the batch', async () => {
+  it('returns only the calls left when a rate limit aborts the batch', async () => {
     let isFirstCall = true;
 
     fetchMock.mockImplementation(async () => {
@@ -117,11 +121,31 @@ describe('importMissingFirefliesCalls retries', () => {
     });
 
     expect(result).toEqual({
-      status: 'retryable-error',
+      status: 'rate-limited',
+      retryAfterMilliseconds: 60_000,
+      remainingTranscriptIds: ['call-2'],
       importedCallCount: 1,
       erroredCallCount: 0,
       skippedCallCount: 0,
     });
+  });
+
+  it('hands exhausted Twenty rate limiting back to the queue', async () => {
+    serveFirefliesApi([], fetchMock);
+    mutationMock.mockRejectedValue(
+      new RetryableLogicFunctionError('Twenty API rate limited'),
+    );
+
+    const { CoreApiClient } = await import('twenty-client-sdk/core');
+
+    await expect(
+      importMissingFirefliesCalls({
+        apiKey: FIREFLIES_API_KEY,
+        coreApiClient: new CoreApiClient(),
+        transcriptIds: ['call-1'],
+        sleep: skipSleep,
+      }),
+    ).rejects.toBeInstanceOf(RetryableLogicFunctionError);
   });
 
   it('aborts the batch on a persistent Fireflies server error', async () => {

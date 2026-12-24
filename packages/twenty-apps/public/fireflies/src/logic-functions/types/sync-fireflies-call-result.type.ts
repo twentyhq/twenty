@@ -14,4 +14,5 @@ export type SyncFirefliesCallResult =
       field: FirefliesSyncableField;
       error: string;
       httpStatus?: number;
+      retryAfterMilliseconds?: number;
     };

@@ -4,6 +4,7 @@ import { CALL_RECORDING_STATUS } from 'src/logic-functions/constants/call-record
 import {
   answerTwentyQueries,
   buildGraphqlResponse,
+  serveFirefliesApi,
 } from 'src/logic-functions/flows/__tests__/import-missing-fireflies-calls.test-support';
 import { firefliesWebhookHandler } from 'src/logic-functions/handlers/fireflies-webhook-handler';
 import { computeCallRecordingIdForFirefliesMeeting } from 'src/logic-functions/utils/compute-call-recording-id-for-fireflies-meeting';
@@ -98,5 +99,53 @@ describe('firefliesWebhookHandler', () => {
         id: true,
       },
     });
+  });
+
+  it.each([429, 503])(
+    'throws on a Fireflies HTTP %i so Fireflies redelivers the event',
+    async (status) => {
+      vi.stubGlobal(
+        'fetch',
+        vi
+          .fn()
+          .mockImplementation(async () => new Response('failed', { status })),
+      );
+
+      await expect(
+        firefliesWebhookHandler({
+          meetingId: 'call-1',
+          eventType: 'meeting.transcribed',
+        }),
+      ).rejects.toThrow(`HTTP ${status}`);
+    },
+  );
+
+  it('throws when Twenty refuses the write so Fireflies redelivers the event', async () => {
+    const fetchMock = vi.fn();
+
+    serveFirefliesApi([], fetchMock);
+    vi.stubGlobal('fetch', fetchMock);
+    mutationMock.mockRejectedValue(new Error('rate limited'));
+
+    await expect(
+      firefliesWebhookHandler({
+        meetingId: 'call-1',
+        eventType: 'meeting.transcribed',
+      }),
+    ).rejects.toThrow('rate limited');
+  });
+
+  it('acknowledges a permanent Fireflies failure', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(new Response('forbidden', { status: 403 })),
+    );
+
+    expect(
+      await firefliesWebhookHandler({
+        meetingId: 'call-1',
+        eventType: 'meeting.transcribed',
+      }),
+    ).toEqual(expect.objectContaining({ error: expect.any(String) }));
   });
 });

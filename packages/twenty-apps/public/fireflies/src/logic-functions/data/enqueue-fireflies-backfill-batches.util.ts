@@ -1,40 +1,37 @@
-import { enqueueJobs } from 'twenty-sdk/logic-function';
+import { RetryableLogicFunctionError } from 'twenty-sdk/logic-function';
 
-import { FIREFLIES_BACKFILL_BATCH_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
-import { FIREFLIES_BACKFILL_BATCH_RETRY_LIMIT } from 'src/logic-functions/constants/fireflies-backfill-batch-retry-limit.constant';
-import { FIREFLIES_BACKFILL_MAX_BATCH_DELAY_MILLISECONDS } from 'src/logic-functions/constants/fireflies-backfill-max-batch-delay-milliseconds.constant';
-import { FIREFLIES_BACKFILL_BATCH_STAGGER_MILLISECONDS } from 'src/logic-functions/constants/fireflies-backfill-batch-stagger-milliseconds.constant';
+import { MAX_JOBS_PER_ENQUEUE_JOBS_CALL } from 'src/logic-functions/constants/max-jobs-per-enqueue-jobs-call.constant';
+import { enqueueFirefliesBackfillBatchJobsOrThrow } from 'src/logic-functions/data/enqueue-fireflies-backfill-batch-jobs-or-throw.util';
+import { chunkIntoBatches } from 'src/utils/chunk-into-batches.util';
 
 export const enqueueFirefliesBackfillBatches = async ({
   transcriptIdBatches,
 }: {
   transcriptIdBatches: string[][];
 }): Promise<void> => {
-  for (const [batchIndex, transcriptIds] of transcriptIdBatches.entries()) {
-    try {
-      const enqueueResult = await enqueueJobs({
-        logicFunctionUniversalIdentifier:
-          FIREFLIES_BACKFILL_BATCH_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
-        jobs: [{ payload: { transcriptIds } }],
-        retryLimit: FIREFLIES_BACKFILL_BATCH_RETRY_LIMIT,
-        delayMs: Math.min(
-          batchIndex * FIREFLIES_BACKFILL_BATCH_STAGGER_MILLISECONDS,
-          FIREFLIES_BACKFILL_MAX_BATCH_DELAY_MILLISECONDS,
-        ),
-      });
+  let enqueuedBatchCount = 0;
 
-      if (!enqueueResult.enqueued) {
-        throw new Error('the job queue refused the batch');
-      }
+  for (const enqueuedTranscriptIdBatches of chunkIntoBatches(
+    transcriptIdBatches,
+    MAX_JOBS_PER_ENQUEUE_JOBS_CALL,
+  )) {
+    try {
+      await enqueueFirefliesBackfillBatchJobsOrThrow({
+        payloads: enqueuedTranscriptIdBatches.map((transcriptIds) => ({
+          transcriptIds,
+        })),
+      });
     } catch (error) {
       throw Object.assign(
-        new Error(
-          `Fireflies backfill enqueued ${batchIndex} of ${transcriptIdBatches.length} batches before enqueue failed: ${
+        new RetryableLogicFunctionError(
+          `Fireflies backfill enqueued ${enqueuedBatchCount} of ${transcriptIdBatches.length} batches before enqueue failed: ${
             error instanceof Error ? error.message : String(error)
           }`,
         ),
         { cause: error },
       );
     }
+
+    enqueuedBatchCount += enqueuedTranscriptIdBatches.length;
   }
 };

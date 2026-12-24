@@ -97,6 +97,7 @@ describe('firefliesBackfillLogicFunction', () => {
       logicFunctionUniversalIdentifier:
         FIREFLIES_BACKFILL_WORKER_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
       jobs: [{ payload: { days: 30 } }],
+      retryLimit: 2,
     });
   });
 });

@@ -1,3 +1,4 @@
+import { isObject } from '@sniptt/guards';
 import { type CoreApiClient } from 'twenty-client-sdk/core';
 import { isDefined } from 'src/utils/is-defined';
 
@@ -126,7 +127,9 @@ const syncMissingFirefliesCallRecordingFields = async ({
   callRecordingFieldState,
   sleep,
 }: SyncMissingFirefliesCallRecordingFieldsParams): Promise<
-  FirefliesCallSyncOutcome | 'retryable-error'
+  | FirefliesCallSyncOutcome
+  | 'retryable-error'
+  | { retryAfterMilliseconds: number }
 > => {
   const firefliesFieldSyncResults: SyncFirefliesCallResult[] = [];
 
@@ -142,6 +145,15 @@ const syncMissingFirefliesCallRecordingFields = async ({
       field: firefliesCallRecordingField,
       callRecordingFieldState: currentCallRecordingFieldState,
     });
+
+    if (
+      firefliesFieldSyncResult.status === 'error' &&
+      isDefined(firefliesFieldSyncResult.retryAfterMilliseconds)
+    ) {
+      return {
+        retryAfterMilliseconds: firefliesFieldSyncResult.retryAfterMilliseconds,
+      };
+    }
 
     if (
       firefliesFieldSyncResult.status === 'error' &&
@@ -182,7 +194,7 @@ export const syncFirefliesTranscriptBatch = async ({
 }: SyncFirefliesTranscriptBatchParams): Promise<ImportMissingFirefliesCallsResult> => {
   const firefliesCallSyncOutcomes: FirefliesCallSyncOutcome[] = [];
 
-  for (const transcriptId of transcriptIds) {
+  for (const [transcriptIndex, transcriptId] of transcriptIds.entries()) {
     const callRecordingId =
       computeCallRecordingIdForFirefliesMeeting(transcriptId);
     const callRecordingFieldState =
@@ -209,6 +221,15 @@ export const syncFirefliesTranscriptBatch = async ({
     if (firefliesCallSyncOutcome === 'retryable-error') {
       return {
         status: 'retryable-error',
+        ...countFirefliesCallSyncOutcomes(firefliesCallSyncOutcomes),
+      };
+    }
+
+    if (isObject(firefliesCallSyncOutcome)) {
+      return {
+        status: 'rate-limited',
+        retryAfterMilliseconds: firefliesCallSyncOutcome.retryAfterMilliseconds,
+        remainingTranscriptIds: transcriptIds.slice(transcriptIndex),
         ...countFirefliesCallSyncOutcomes(firefliesCallSyncOutcomes),
       };
     }

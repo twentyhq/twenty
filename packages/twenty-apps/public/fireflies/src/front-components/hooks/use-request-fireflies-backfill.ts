@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { RestApiClient } from 'twenty-client-sdk/rest';
 
 import { FIREFLIES_BACKFILL_ROUTE_PATH } from 'src/constants/fireflies-backfill-route-path.constant';
-import { asRecord } from 'src/front-components/utils/as-record.util';
+import { asRecord } from 'src/utils/as-record.util';
 
 type RequestFirefliesBackfillState = {
   requestFirefliesBackfill: (days: number) => Promise<string | undefined>;

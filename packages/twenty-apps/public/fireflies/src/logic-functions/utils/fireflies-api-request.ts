@@ -3,6 +3,7 @@ import { sleepForMilliseconds } from 'src/utils/sleep-for-milliseconds.util';
 
 import { FIREFLIES_API_MAX_ATTEMPTS } from 'src/logic-functions/constants/fireflies-api-max-attempts.constant';
 import { FIREFLIES_API_TIMEOUT_MILLISECONDS } from 'src/logic-functions/constants/fireflies-api-timeout-milliseconds.constant';
+import { FIREFLIES_DEFAULT_RETRY_AFTER_MILLISECONDS } from 'src/logic-functions/constants/fireflies-default-retry-after-milliseconds.constant';
 import { FIREFLIES_API_RETRY_DELAY_MILLISECONDS } from 'src/logic-functions/constants/fireflies-api-retry-delay-milliseconds.constant';
 import { isRetryableFirefliesApiStatus } from 'src/logic-functions/utils/is-retryable-fireflies-api-status.util';
 
@@ -18,6 +19,7 @@ type FirefliesApiFailure = {
   ok: false;
   status: number;
   errorMessage: string;
+  retryAfterMilliseconds?: number;
 };
 
 export type FirefliesApiResult<TData> =
@@ -54,6 +56,14 @@ type FirefliesApiRequestParams = {
   variables?: Record<string, unknown>;
 };
 
+const getRetryAfterMilliseconds = (response: Response): number => {
+  const retryAfterSeconds = Number(response.headers.get('retry-after'));
+
+  return Number.isFinite(retryAfterSeconds) && retryAfterSeconds > 0
+    ? Math.ceil(retryAfterSeconds * 1_000)
+    : FIREFLIES_DEFAULT_RETRY_AFTER_MILLISECONDS;
+};
+
 export const firefliesApiRequest = async <TData = unknown>(
   params: FirefliesApiRequestParams,
 ): Promise<FirefliesApiResult<TData>> =>
@@ -80,6 +90,8 @@ const performFirefliesApiRequestWithRetries = async <TData>({
   if (
     result.ok ||
     signal.aborted ||
+    // Requests sent while rate limited count against the next window.
+    result.status === 429 ||
     !isRetryableFirefliesApiStatus(result.status) ||
     attemptNumber >= FIREFLIES_API_MAX_ATTEMPTS
   ) {
@@ -148,13 +160,17 @@ const performFirefliesApiRequest = async <TData = unknown>({
     envelope.errors.length > 0
   ) {
     const firefliesGraphqlError = envelope.errors[0];
+    const status =
+      HTTP_STATUS_BY_FIREFLIES_ERROR_CODE[
+        firefliesGraphqlError?.extensions?.code ?? ''
+      ] ?? response.status;
 
     return {
       ok: false,
-      status:
-        HTTP_STATUS_BY_FIREFLIES_ERROR_CODE[
-          firefliesGraphqlError?.extensions?.code ?? ''
-        ] ?? response.status,
+      status,
+      ...(status === 429
+        ? { retryAfterMilliseconds: getRetryAfterMilliseconds(response) }
+        : {}),
       errorMessage: `Fireflies GraphQL error: ${formatFirefliesGraphqlError(
         firefliesGraphqlError,
       )}`,
@@ -165,6 +181,9 @@ const performFirefliesApiRequest = async <TData = unknown>({
     return {
       ok: false,
       status: response.status,
+      ...(response.status === 429
+        ? { retryAfterMilliseconds: getRetryAfterMilliseconds(response) }
+        : {}),
       errorMessage: `Fireflies API responded with HTTP ${response.status}`,
     };
   }

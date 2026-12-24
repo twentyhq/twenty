@@ -1,93 +1,58 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { RetryableLogicFunctionError } from 'twenty-sdk/logic-function';
 
 import { FIREFLIES_BACKFILL_BATCH_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
-import { FIREFLIES_BACKFILL_BATCH_RETRY_LIMIT } from 'src/logic-functions/constants/fireflies-backfill-batch-retry-limit.constant';
-import { FIREFLIES_BACKFILL_BATCH_STAGGER_MILLISECONDS } from 'src/logic-functions/constants/fireflies-backfill-batch-stagger-milliseconds.constant';
 import { enqueueFirefliesBackfillBatches } from 'src/logic-functions/data/enqueue-fireflies-backfill-batches.util';
 
 const enqueueJobsMock = vi.hoisted(() => vi.fn());
 
-vi.mock('twenty-sdk/logic-function', () => ({
+vi.mock('twenty-sdk/logic-function', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   enqueueJobs: enqueueJobsMock,
 }));
-
-vi.mock(
-  'src/logic-functions/constants/fireflies-backfill-max-batch-delay-milliseconds.constant',
-  () => ({
-    FIREFLIES_BACKFILL_MAX_BATCH_DELAY_MILLISECONDS: 120_000,
-  }),
-);
 
 describe('enqueueFirefliesBackfillBatches', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    enqueueJobsMock.mockResolvedValue({
-      enqueued: true,
-      logicFunctionUniversalIdentifier:
-        FIREFLIES_BACKFILL_BATCH_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
-    });
+    enqueueJobsMock.mockResolvedValue({ enqueued: true });
   });
 
-  it('enqueues one staggered job per batch', async () => {
+  it('enqueues every batch in one call paced by the limiter', async () => {
     await enqueueFirefliesBackfillBatches({
-      transcriptIdBatches: [
-        ['call-1', 'call-2'],
-        ['call-3'],
-        ['call-4'],
-        ['call-5'],
-      ],
+      transcriptIdBatches: [['call-1', 'call-2'], ['call-3']],
     });
 
-    expect(enqueueJobsMock).toHaveBeenNthCalledWith(1, {
+    expect(enqueueJobsMock).toHaveBeenCalledTimes(1);
+    expect(enqueueJobsMock).toHaveBeenCalledWith({
       logicFunctionUniversalIdentifier:
         FIREFLIES_BACKFILL_BATCH_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
-      jobs: [{ payload: { transcriptIds: ['call-1', 'call-2'] } }],
-      retryLimit: FIREFLIES_BACKFILL_BATCH_RETRY_LIMIT,
-      delayMs: 0,
-    });
-    expect(enqueueJobsMock).toHaveBeenNthCalledWith(2, {
-      logicFunctionUniversalIdentifier:
-        FIREFLIES_BACKFILL_BATCH_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
-      jobs: [{ payload: { transcriptIds: ['call-3'] } }],
-      retryLimit: FIREFLIES_BACKFILL_BATCH_RETRY_LIMIT,
-      delayMs: FIREFLIES_BACKFILL_BATCH_STAGGER_MILLISECONDS,
-    });
-    expect(enqueueJobsMock).toHaveBeenNthCalledWith(3, {
-      logicFunctionUniversalIdentifier:
-        FIREFLIES_BACKFILL_BATCH_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
-      jobs: [{ payload: { transcriptIds: ['call-4'] } }],
-      retryLimit: FIREFLIES_BACKFILL_BATCH_RETRY_LIMIT,
-      delayMs: 2 * FIREFLIES_BACKFILL_BATCH_STAGGER_MILLISECONDS,
-    });
-    expect(enqueueJobsMock).toHaveBeenNthCalledWith(4, {
-      logicFunctionUniversalIdentifier:
-        FIREFLIES_BACKFILL_BATCH_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
-      jobs: [{ payload: { transcriptIds: ['call-5'] } }],
-      retryLimit: FIREFLIES_BACKFILL_BATCH_RETRY_LIMIT,
-      delayMs: 2 * FIREFLIES_BACKFILL_BATCH_STAGGER_MILLISECONDS,
+      jobs: [
+        { payload: { transcriptIds: ['call-1', 'call-2'] } },
+        { payload: { transcriptIds: ['call-3'] } },
+      ],
+      retryLimit: 2,
+      limiter: { max: 1, durationMs: 60_000 },
     });
   });
 
-  it('throws partial progress without enqueueing later batches', async () => {
-    const enqueueError = new Error('Network failed');
-
+  it('splits large histories and reports partial progress when a call fails', async () => {
     enqueueJobsMock
-      .mockResolvedValueOnce({
-        enqueued: true,
-        logicFunctionUniversalIdentifier:
-          FIREFLIES_BACKFILL_BATCH_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
-      })
-      .mockRejectedValueOnce(enqueueError);
+      .mockResolvedValueOnce({ enqueued: true })
+      .mockRejectedValueOnce(new Error('Network failed'));
 
-    await expect(
-      enqueueFirefliesBackfillBatches({
-        transcriptIdBatches: [['call-1'], ['call-2'], ['call-3']],
-      }),
-    ).rejects.toMatchObject({
-      message:
-        'Fireflies backfill enqueued 1 of 3 batches before enqueue failed: Network failed',
-      cause: enqueueError,
+    const enqueuePromise = enqueueFirefliesBackfillBatches({
+      transcriptIdBatches: Array.from({ length: 401 }, (_, batchIndex) => [
+        `call-${batchIndex}`,
+      ]),
     });
+
+    await expect(enqueuePromise).rejects.toBeInstanceOf(
+      RetryableLogicFunctionError,
+    );
+    await expect(enqueuePromise).rejects.toThrow(
+      'Fireflies backfill enqueued 200 of 401 batches before enqueue failed: Network failed',
+    );
     expect(enqueueJobsMock).toHaveBeenCalledTimes(2);
+    expect(enqueueJobsMock.mock.calls[0][0].jobs).toHaveLength(200);
   });
 });

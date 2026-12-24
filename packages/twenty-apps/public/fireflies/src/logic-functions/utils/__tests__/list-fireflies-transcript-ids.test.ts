@@ -33,6 +33,7 @@ describe('listFirefliesTranscriptIds', () => {
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     vi.unstubAllGlobals();
   });
 
@@ -60,6 +61,61 @@ describe('listFirefliesTranscriptIds', () => {
       expect.objectContaining({ skip: 0 }),
       expect.objectContaining({ skip: FIREFLIES_BACKFILL_PAGE_SIZE }),
     ]);
+  });
+
+  it('waits out a short rate limit and resumes from the same page', async () => {
+    vi.useFakeTimers();
+    serveFirefliesApi([buildFullPage(0), []], fetchMock);
+    const servePage = fetchMock.getMockImplementation();
+
+    fetchMock
+      .mockImplementationOnce(async (url, init) => servePage?.(url, init))
+      .mockImplementationOnce(
+        async () =>
+          new Response('rate limited', {
+            status: 429,
+            headers: { 'Retry-After': '30' },
+          }),
+      );
+
+    const resultPromise = listFirefliesTranscriptIds({
+      apiKey: FIREFLIES_API_KEY,
+      fromDate: FIREFLIES_BACKFILL_FROM_DATE,
+      toDate: FIREFLIES_BACKFILL_TO_DATE,
+    });
+
+    await vi.advanceTimersByTimeAsync(29_000);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    await vi.advanceTimersByTimeAsync(1_000);
+
+    expect(await resultPromise).toEqual({
+      ok: true,
+      transcriptIds: buildFullPage(0).map(({ id }) => id),
+    });
+    expect(getListRequestVariables(fetchMock).map(({ skip }) => skip)).toEqual([
+      0,
+      FIREFLIES_BACKFILL_PAGE_SIZE,
+      FIREFLIES_BACKFILL_PAGE_SIZE,
+    ]);
+  });
+
+  it('fails without waiting when the rate limit lasts past the wait budget', async () => {
+    fetchMock.mockImplementation(
+      async () =>
+        new Response('rate limited', {
+          status: 429,
+          headers: { 'Retry-After': '86400' },
+        }),
+    );
+
+    const result = await listFirefliesTranscriptIds({
+      apiKey: FIREFLIES_API_KEY,
+      fromDate: FIREFLIES_BACKFILL_FROM_DATE,
+      toDate: FIREFLIES_BACKFILL_TO_DATE,
+    });
+
+    expect(result).toEqual(expect.objectContaining({ ok: false, status: 429 }));
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
   it('stops at an empty first page', async () => {

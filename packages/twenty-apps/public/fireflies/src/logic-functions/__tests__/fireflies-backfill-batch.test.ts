@@ -1,5 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { RetryableLogicFunctionError } from 'twenty-sdk/logic-function';
 
+import { FIREFLIES_BACKFILL_BATCH_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
+import { FIREFLIES_BACKFILL_MAX_REQUEUE_ATTEMPTS } from 'src/logic-functions/constants/fireflies-backfill-max-requeue-attempts.constant';
 import {
   answerTwentyQueries,
   serveFirefliesApi,
@@ -12,6 +15,12 @@ import { LOGIC_FUNCTION_EXECUTION_CONTEXT } from 'src/logic-functions/__tests__/
 
 const queryMock = vi.hoisted(() => vi.fn());
 const mutationMock = vi.hoisted(() => vi.fn());
+const enqueueJobsMock = vi.hoisted(() => vi.fn());
+
+vi.mock('twenty-sdk/logic-function', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  enqueueJobs: enqueueJobsMock,
+}));
 
 vi.mock('twenty-client-sdk/core', () => ({
   CoreApiClient: class {
@@ -29,6 +38,7 @@ describe('firefliesBackfillBatchLogicFunction', () => {
       queryMock,
       mutationMock,
     });
+    enqueueJobsMock.mockResolvedValue({ enqueued: true });
     vi.stubEnv('FIREFLIES_API_KEY', 'fireflies-api-key');
   });
 
@@ -110,42 +120,90 @@ describe('firefliesBackfillBatchLogicFunction', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it('throws on a Fireflies rate limit so the queue retries the job', async () => {
-    const consoleLogSpy = vi
-      .spyOn(console, 'log')
-      .mockImplementation(() => undefined);
-
-    vi.useFakeTimers();
+  it('requeues the remaining calls after the Fireflies wait time', async () => {
+    vi.spyOn(console, 'log').mockImplementation(() => undefined);
     fetchMock.mockImplementation(
       async () =>
-        new Response(
-          JSON.stringify({ errors: [{ message: 'too many requests' }] }),
-          { status: 429 },
-        ),
+        new Response('rate limited', {
+          status: 429,
+          headers: { 'Retry-After': '3600' },
+        }),
     );
-    vi.stubGlobal('fetch', fetchMock);
 
-    const resultPromise = firefliesBackfillBatchLogicFunction.config.handler(
+    const result = await firefliesBackfillBatchLogicFunction.config.handler(
+      { transcriptIds: ['call-1', 'call-2'] },
+      LOGIC_FUNCTION_EXECUTION_CONTEXT,
+    );
+
+    expect(result).toEqual(expect.objectContaining({ status: 'rate-limited' }));
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(enqueueJobsMock).toHaveBeenCalledWith({
+      logicFunctionUniversalIdentifier:
+        FIREFLIES_BACKFILL_BATCH_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
+      jobs: [
+        {
+          payload: {
+            transcriptIds: ['call-1', 'call-2'],
+            requeueAttempt: 1,
+            isWaitingForRateLimit: true,
+          },
+        },
+      ],
+      retryLimit: 2,
+      delayMs: 3_600_000,
+    });
+  });
+
+  it('goes back through the limiter after waiting, without calling Fireflies', async () => {
+    await firefliesBackfillBatchLogicFunction.config.handler(
       {
         transcriptIds: ['call-1'],
+        requeueAttempt: 1,
+        isWaitingForRateLimit: true,
       },
       LOGIC_FUNCTION_EXECUTION_CONTEXT,
     );
-    const resultExpectation = expect(resultPromise).rejects.toThrow(
-      'transient Fireflies API error',
+
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(enqueueJobsMock).toHaveBeenCalledWith({
+      logicFunctionUniversalIdentifier:
+        FIREFLIES_BACKFILL_BATCH_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
+      jobs: [{ payload: { transcriptIds: ['call-1'], requeueAttempt: 1 } }],
+      retryLimit: 2,
+      limiter: { max: 1, durationMs: 60_000 },
+    });
+  });
+
+  it('stops requeueing a batch that never gets past the rate limit', async () => {
+    vi.spyOn(console, 'log').mockImplementation(() => undefined);
+    fetchMock.mockImplementation(
+      async () => new Response('rate limited', { status: 429 }),
     );
 
-    await vi.runAllTimersAsync();
-    await resultExpectation;
+    await expect(
+      firefliesBackfillBatchLogicFunction.config.handler(
+        {
+          transcriptIds: ['call-1'],
+          requeueAttempt: FIREFLIES_BACKFILL_MAX_REQUEUE_ATTEMPTS,
+        },
+        LOGIC_FUNCTION_EXECUTION_CONTEXT,
+      ),
+    ).rejects.toThrow('still rate limited');
+    expect(enqueueJobsMock).not.toHaveBeenCalled();
+  });
 
-    expect(consoleLogSpy).toHaveBeenCalledWith(
-      '[fireflies] Backfill batch processed',
-      {
-        importedCallCount: 0,
-        erroredCallCount: 0,
-        skippedCallCount: 0,
-      },
+  it('asks the queue to retry when Fireflies is unavailable', async () => {
+    vi.spyOn(console, 'log').mockImplementation(() => undefined);
+    fetchMock.mockImplementation(
+      async () => new Response('unavailable', { status: 503 }),
     );
+
+    await expect(
+      firefliesBackfillBatchLogicFunction.config.handler(
+        { transcriptIds: ['call-1'] },
+        LOGIC_FUNCTION_EXECUTION_CONTEXT,
+      ),
+    ).rejects.toBeInstanceOf(RetryableLogicFunctionError);
   });
 
   it('throws on an invalid job payload', async () => {

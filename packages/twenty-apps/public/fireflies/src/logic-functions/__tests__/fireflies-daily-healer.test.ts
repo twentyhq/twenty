@@ -10,7 +10,8 @@ vi.mock('twenty-client-sdk/core', () => ({
   CoreApiClient: class {},
 }));
 
-vi.mock('twenty-sdk/logic-function', () => ({
+vi.mock('twenty-sdk/logic-function', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
   enqueueJobs: enqueueJobsMock,
 }));
 

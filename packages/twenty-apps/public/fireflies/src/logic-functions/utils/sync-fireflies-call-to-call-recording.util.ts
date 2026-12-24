@@ -1,5 +1,6 @@
 import { isNonEmptyArray, isNonEmptyString } from '@sniptt/guards';
 import { type CoreApiClient } from 'twenty-client-sdk/core';
+import { RetryableLogicFunctionError } from 'twenty-sdk/logic-function';
 import { isDefined } from 'src/utils/is-defined';
 
 import { CALL_RECORDING_REQUEST_STATUS } from 'src/logic-functions/constants/call-recording-request-status.constant';
@@ -106,6 +107,7 @@ export const syncFirefliesCallToCallRecording = async ({
       field,
       error: fetchResult.errorMessage,
       httpStatus: fetchResult.status,
+      retryAfterMilliseconds: fetchResult.retryAfterMilliseconds,
     };
   }
 
@@ -181,6 +183,10 @@ export const syncFirefliesCallToCallRecording = async ({
       created: upsertResult.created,
     };
   } catch (error) {
+    if (error instanceof RetryableLogicFunctionError) {
+      throw error;
+    }
+
     return {
       status: 'error',
       field,

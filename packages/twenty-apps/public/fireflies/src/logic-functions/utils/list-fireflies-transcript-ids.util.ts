@@ -1,7 +1,10 @@
 import { FIREFLIES_BACKFILL_MAX_PAGE_COUNT } from 'src/logic-functions/constants/fireflies-backfill-max-page-count.constant';
 import { FIREFLIES_BACKFILL_PAGE_SIZE } from 'src/logic-functions/constants/fireflies-backfill-page-size.constant';
+import { FIREFLIES_LISTING_MAX_RATE_LIMIT_WAIT_MILLISECONDS } from 'src/logic-functions/constants/fireflies-listing-max-rate-limit-wait-milliseconds.constant';
 import { type ListFirefliesTranscriptIdsResult } from 'src/logic-functions/types/list-fireflies-transcript-ids-result.type';
 import { listFirefliesTranscripts } from 'src/logic-functions/utils/list-fireflies-transcripts.util';
+import { isDefined } from 'src/utils/is-defined';
+import { sleepForMilliseconds } from 'src/utils/sleep-for-milliseconds.util';
 
 export const listFirefliesTranscriptIds = async ({
   apiKey,
@@ -14,12 +17,10 @@ export const listFirefliesTranscriptIds = async ({
 }): Promise<ListFirefliesTranscriptIdsResult> => {
   const transcriptIds: string[] = [];
   let skip = 0;
+  let totalRateLimitWaitMilliseconds = 0;
+  let pageIndex = 0;
 
-  for (
-    let pageIndex = 0;
-    pageIndex < FIREFLIES_BACKFILL_MAX_PAGE_COUNT;
-    pageIndex++
-  ) {
+  while (pageIndex < FIREFLIES_BACKFILL_MAX_PAGE_COUNT) {
     const listFirefliesTranscriptsResult = await listFirefliesTranscripts({
       apiKey,
       fromDate,
@@ -29,6 +30,18 @@ export const listFirefliesTranscriptIds = async ({
     });
 
     if (!listFirefliesTranscriptsResult.ok) {
+      const { retryAfterMilliseconds } = listFirefliesTranscriptsResult;
+
+      if (
+        isDefined(retryAfterMilliseconds) &&
+        totalRateLimitWaitMilliseconds + retryAfterMilliseconds <=
+          FIREFLIES_LISTING_MAX_RATE_LIMIT_WAIT_MILLISECONDS
+      ) {
+        totalRateLimitWaitMilliseconds += retryAfterMilliseconds;
+        await sleepForMilliseconds(retryAfterMilliseconds);
+        continue;
+      }
+
       return {
         ok: false,
         status: listFirefliesTranscriptsResult.status,
@@ -49,6 +62,7 @@ export const listFirefliesTranscriptIds = async ({
     }
 
     skip += listFirefliesTranscriptsResult.data.length;
+    pageIndex++;
   }
 
   return {

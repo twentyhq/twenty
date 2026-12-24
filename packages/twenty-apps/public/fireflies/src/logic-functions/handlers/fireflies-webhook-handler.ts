@@ -6,7 +6,9 @@ import { type FirefliesWebhookResult } from 'src/logic-functions/types/fireflies
 import { computeCallRecordingIdForFirefliesMeeting } from 'src/logic-functions/utils/compute-call-recording-id-for-fireflies-meeting';
 import { getFirefliesApiKey } from 'src/logic-functions/utils/get-fireflies-api-key';
 import { type FirefliesSyncableField } from 'src/logic-functions/types/fireflies-syncable-field.type';
+import { isRetryableFirefliesApiStatus } from 'src/logic-functions/utils/is-retryable-fireflies-api-status.util';
 import { syncFirefliesCallToCallRecording } from 'src/logic-functions/utils/sync-fireflies-call-to-call-recording.util';
+import { isDefined } from 'src/utils/is-defined';
 
 const TRANSCRIPT_READY_EVENT = 'meeting.transcribed';
 const SUMMARY_READY_EVENT = 'meeting.summarized';
@@ -62,6 +64,14 @@ export const firefliesWebhookHandler = async ({
   });
 
   if (syncResult.status === 'error') {
+    // A missing status is a failed Twenty write. Throwing answers 500, so Fireflies redelivers.
+    if (
+      !isDefined(syncResult.httpStatus) ||
+      isRetryableFirefliesApiStatus(syncResult.httpStatus)
+    ) {
+      throw new Error(syncResult.error);
+    }
+
     return { error: syncResult.error, meetingId };
   }
 

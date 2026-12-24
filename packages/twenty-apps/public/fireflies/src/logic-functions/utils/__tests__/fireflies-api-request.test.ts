@@ -4,7 +4,6 @@ import { firefliesApiRequest } from 'src/logic-functions/utils/fireflies-api-req
 
 describe('firefliesApiRequest', () => {
   afterEach(() => {
-    vi.useRealTimers();
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
@@ -121,23 +120,35 @@ describe('firefliesApiRequest', () => {
     expect(result).toEqual(expect.objectContaining({ ok: false, status: 408 }));
   });
 
-  it('retries rate limiting using the shared retry policy', async () => {
-    vi.useFakeTimers();
-    const fetchMock = vi
-      .fn()
-      .mockResolvedValue(new Response('rate limited', { status: 429 }));
+  it.each([
+    { retryAfter: '86400', expectedMilliseconds: 86_400_000 },
+    { retryAfter: undefined, expectedMilliseconds: 60_000 },
+    { retryAfter: 'soon', expectedMilliseconds: 60_000 },
+  ])(
+    'reports a Retry-After of $retryAfter without retrying',
+    async ({ retryAfter, expectedMilliseconds }) => {
+      const fetchMock = vi.fn().mockResolvedValue(
+        new Response('rate limited', {
+          status: 429,
+          headers: retryAfter ? { 'Retry-After': retryAfter } : {},
+        }),
+      );
 
-    vi.stubGlobal('fetch', fetchMock);
+      vi.stubGlobal('fetch', fetchMock);
 
-    const resultPromise = firefliesApiRequest({
-      apiKey: 'api-key',
-      query: 'query Test { user { user_id } }',
-    });
+      const result = await firefliesApiRequest({
+        apiKey: 'api-key',
+        query: 'query Test { user { user_id } }',
+      });
 
-    await vi.runAllTimersAsync();
-    const result = await resultPromise;
-
-    expect(result).toEqual(expect.objectContaining({ ok: false, status: 429 }));
-    expect(fetchMock).toHaveBeenCalledTimes(3);
-  });
+      expect(result).toEqual(
+        expect.objectContaining({
+          ok: false,
+          status: 429,
+          retryAfterMilliseconds: expectedMilliseconds,
+        }),
+      );
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+    },
+  );
 });

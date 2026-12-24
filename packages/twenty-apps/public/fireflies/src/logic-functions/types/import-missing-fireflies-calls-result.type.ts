@@ -10,4 +10,9 @@ export type ImportMissingFirefliesCallsResult =
     })
   | (ImportMissingFirefliesCallsCounts & {
       status: 'retryable-error';
+    })
+  | (ImportMissingFirefliesCallsCounts & {
+      status: 'rate-limited';
+      retryAfterMilliseconds: number;
+      remainingTranscriptIds: string[];
     });
