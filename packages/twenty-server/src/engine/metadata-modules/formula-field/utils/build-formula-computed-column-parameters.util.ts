@@ -4,7 +4,10 @@ import { FORMULA_CURRENT_WORKSPACE_MEMBER_ID_PARAMETER_NAME } from 'src/engine/m
 
 export const buildFormulaComputedColumnParameters = (
   authContext: WorkspaceAuthContext,
-): Record<string, unknown> => ({
+): Record<
+  typeof FORMULA_CURRENT_WORKSPACE_MEMBER_ID_PARAMETER_NAME,
+  string | null
+> => ({
   [FORMULA_CURRENT_WORKSPACE_MEMBER_ID_PARAMETER_NAME]: isUserAuthContext(
     authContext,
   )
