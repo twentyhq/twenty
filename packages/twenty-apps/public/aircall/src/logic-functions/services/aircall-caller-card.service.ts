@@ -54,7 +54,7 @@ export class AircallCallerCardService {
           ],
     };
 
-    // Aircall can deliver an event twice, and the queue runs a job id only once
+    // Stops copies that Aircall delivers at once; the job itself stops a copy that comes after the queue dropped this id
     await enqueueJobs({
       logicFunctionUniversalIdentifier:
         AIRCALL_SEND_CALLER_CARD_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
