@@ -175,6 +175,45 @@ describe('aircallWebhookHandler', () => {
     },
   );
 
+  it('should add the call to the person, their company and their opportunities once', async () => {
+    fakeCoreApi.people.push({
+      id: 'person-1',
+      companyId: 'company-1',
+      phones: {
+        primaryPhoneNumber: '8001234567',
+        primaryPhoneCallingCode: '+1',
+      },
+    });
+    fakeCoreApi.opportunities.push(
+      { id: 'opportunity-1', pointOfContactId: 'person-1' },
+      { id: 'opportunity-2', pointOfContactId: 'person-2' },
+    );
+    const body = { ...CALL_ENDED, token: TOKEN };
+
+    await deliver({ body });
+
+    const [companyTarget] = [...fakeCoreApi.callTargets.values()].slice(1);
+
+    companyTarget.deletedAt = '2026-12-24T10:00:00.000Z';
+    await deliver({ body });
+
+    expect([...fakeCoreApi.callTargets.values()]).toEqual([
+      expect.objectContaining({ targetPersonId: 'person-1' }),
+      expect.objectContaining({
+        targetCompanyId: 'company-1',
+        deletedAt: '2026-12-24T10:00:00.000Z',
+      }),
+      expect.objectContaining({ targetOpportunityId: 'opportunity-1' }),
+    ]);
+  });
+
+  it('should not add the call to any record when nobody has the number', async () => {
+    await deliver({ body: { ...CALL_ENDED, token: TOKEN } });
+
+    expect(fakeCoreApi.callParticipants.size).toBe(2);
+    expect(fakeCoreApi.callTargets.size).toBe(0);
+  });
+
   it('should keep a participant that was deleted in Twenty deleted', async () => {
     const body = { ...CALL_ENDED, token: TOKEN };
 
