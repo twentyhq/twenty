@@ -72,7 +72,7 @@ const buildSavedFilter = ({
   };
 };
 
-const savedFilters = [
+const savedFilters: RecordFilter[] = [
   buildSavedFilter({
     fieldName: 'createdBy',
     subFieldName: 'source',
@@ -97,6 +97,17 @@ const savedFilters = [
     subFieldName: 'workspaceMemberId',
     value: '{"isCurrentWorkspaceMemberSelected":true,"selectedRecordIds":[]}',
   }),
+  {
+    ...buildSavedFilter({
+      fieldName: 'company',
+      subFieldName: undefined,
+      value: '10',
+    }),
+    id: 'company-employees',
+    label: 'Company → Employees',
+    type: 'NUMBER',
+    relationTargetFieldMetadataId: 'employees-field-id',
+  },
 ];
 
 const FilterBar = () => {
@@ -202,6 +213,21 @@ describe('EditableFilterDropdownButton', () => {
     expect(screen.queryByRole('group', { name: 'Stage filter' })).toBeNull();
   });
 
+  it('does not tick the relation of a filter on one of its fields', async () => {
+    const user = renderFilterBar();
+
+    await user.click(
+      await screen.findByRole('button', { name: 'Load company-employees' }),
+    );
+    await user.click(
+      await screen.findByRole('button', { name: 'Company → Employees' }),
+    );
+
+    expect(
+      await screen.findByRole('option', { name: 'Company' }),
+    ).toHaveAttribute('aria-selected', 'false');
+  });
+
   it('opens the calendar under the chip when a member field changes to a date', async () => {
     const getBoundingClientRect = jest
       .spyOn(Element.prototype, 'getBoundingClientRect')
@@ -284,6 +310,20 @@ describe('EditableFilterDropdownButton', () => {
     );
   });
 
+  it('returns the focus to the pressed condition when its menu is escaped', async () => {
+    const user = renderFilterBar();
+
+    await user.click(await screen.findByRole('button', { name: 'Add Name' }));
+    await user.type(await screen.findByLabelText('Name value'), 'Acme');
+    await user.click(screen.getByRole('button', { name: 'contains' }));
+    await screen.findByRole('option', { name: 'Contains' });
+    await user.keyboard('{Escape}');
+
+    await waitFor(() =>
+      expect(screen.getByRole('button', { name: 'contains' })).toHaveFocus(),
+    );
+  });
+
   it('does not hand the focus to another value when a filter is added', async () => {
     const user = renderFilterBar();
 
@@ -293,9 +333,8 @@ describe('EditableFilterDropdownButton', () => {
     await user.click(
       await screen.findByRole('option', { name: "Doesn't contain" }),
     );
-    await waitFor(() =>
-      expect(screen.getByLabelText('Name value')).toHaveFocus(),
-    );
+    await waitFor(() => expect(screen.queryByRole('option')).toBeNull());
+    await user.click(screen.getByLabelText('Name value'));
 
     await user.click(screen.getByRole('button', { name: 'Add filter' }));
     await user.click(await screen.findByRole('option', { name: 'Stage' }));

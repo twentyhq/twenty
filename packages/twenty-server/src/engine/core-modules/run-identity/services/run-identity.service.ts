@@ -19,13 +19,9 @@ import { buildApplicationAuthContext } from 'src/engine/core-modules/auth/utils/
 import {
   type RunAuthority,
   type RunIdentity,
-  type RunLimit,
 } from 'src/engine/core-modules/run-identity/types/run-identity.schema';
 import { UserWorkspaceAuthContextService } from 'src/engine/core-modules/user-workspace/services/user-workspace-auth-context.service';
 import { type FlatWorkspace } from 'src/engine/core-modules/workspace/types/flat-workspace.type';
-import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
-import { type InheritedLimit } from 'src/engine/permissions/principal/types/inherited-limit.type';
-import { resolveRuntimeLimitingRole } from 'src/engine/permissions/role/utils/resolve-runtime-limiting-role.util';
 
 type RunAuthContext =
   | UserWorkspaceAuthContext
@@ -37,7 +33,6 @@ export class RunIdentityService {
   constructor(
     private readonly userWorkspaceAuthContextService: UserWorkspaceAuthContextService,
     private readonly apiKeyService: ApiKeyService,
-    private readonly flatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
   ) {}
 
   // Null once the member or API key the run acts as is gone
@@ -60,10 +55,7 @@ export class RunIdentityService {
           application,
           actingWorkflow,
         })),
-        inheritedLimits: await this.resolveInheritedLimits({
-          workspaceId: workspace.id,
-          limits: identity.limits,
-        }),
+        limits: identity.limits,
       };
     } catch (error) {
       if (
@@ -115,6 +107,15 @@ export class RunIdentityService {
           }),
           application,
         };
+      case 'workflow':
+        return {
+          ...buildApplicationAuthContext({
+            workspace,
+            application,
+            actingWorkflow,
+          }),
+          workflowId: authority.workflowId,
+        };
       case 'application':
         return buildApplicationAuthContext({
           workspace,
@@ -122,40 +123,5 @@ export class RunIdentityService {
           actingWorkflow,
         });
     }
-  }
-
-  private async resolveInheritedLimits({
-    workspaceId,
-    limits,
-  }: {
-    workspaceId: string;
-    limits: RunLimit[];
-  }): Promise<InheritedLimit[]> {
-    if (!limits.some(({ type }) => type === 'scope')) {
-      return limits.filter((limit) => limit.type !== 'scope');
-    }
-
-    const { flatObjectMetadataMaps, flatFieldMetadataMaps } =
-      await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
-        {
-          workspaceId,
-          flatMapsKeys: ['flatObjectMetadataMaps', 'flatFieldMetadataMaps'],
-        },
-      );
-
-    return limits.map((limit) => {
-      if (limit.type !== 'scope') {
-        return limit;
-      }
-
-      return {
-        type: 'scope',
-        runtimeLimitingRole: resolveRuntimeLimitingRole({
-          scope: limit.scope,
-          flatObjectMetadataMaps,
-          flatFieldMetadataMaps,
-        }),
-      };
-    });
   }
 }

@@ -2,6 +2,8 @@ import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { graphql, HttpResponse } from 'msw';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 
+import { FIND_ONE_APPLICATION_CONTENT } from '@/applications/graphql/queries/findOneApplicationContent';
+import { APPLICATION_CONTENT_TYPES } from '@/settings/applications/constants/ApplicationContentTypes';
 import { GET_PERMISSION_FLAGS } from '@/settings/roles/graphql/queries/getPermissionFlagsQuery';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
@@ -48,6 +50,44 @@ const NOTIFICATIONS_PERMISSION_FLAG = {
   position: 0,
 };
 
+const buildContentItem = ({ id, label }: { id: string; label: string }) => ({
+  __typename: 'ApplicationContentItem',
+  id,
+  universalIdentifier: id,
+  label,
+  icon: null,
+  color: null,
+  description: null,
+  objectUniversalIdentifier: null,
+  parentLabel: null,
+  parentUniversalIdentifier: null,
+  fieldUniversalIdentifier: null,
+  tag: 'TOOL',
+  count: null,
+  position: null,
+  timeoutSeconds: null,
+});
+
+const NOTIFICATIONS_CONTENT = {
+  __typename: 'ApplicationContent',
+  ...Object.fromEntries(
+    APPLICATION_CONTENT_TYPES.map((contentType) => [contentType, []]),
+  ),
+  logicFunctions: [
+    buildContentItem({
+      id: 'send-notification-function',
+      label: 'Send notification',
+    }),
+    buildContentItem({
+      id: 'list-notifications-function',
+      label: 'List notifications',
+    }),
+  ],
+  skills: [
+    buildContentItem({ id: 'notify-skill', label: 'Notify a teammate' }),
+  ],
+};
+
 const meta: Meta<PageDecoratorArgs> = {
   title: 'Pages/Settings/Roles/SettingsRoleApplication',
   component: SettingsRoleApplication,
@@ -66,6 +106,22 @@ const meta: Meta<PageDecoratorArgs> = {
           HttpResponse.json({
             data: { getPermissionFlags: [NOTIFICATIONS_PERMISSION_FLAG] },
           }),
+        ),
+        graphql.query(
+          getOperationName(FIND_ONE_APPLICATION_CONTENT) ?? '',
+          ({ variables }) =>
+            HttpResponse.json({
+              data: {
+                findOneApplication: {
+                  __typename: 'Application',
+                  id: variables.id,
+                  universalIdentifier: variables.id,
+                  name: 'Notifications',
+                  logoUrl: null,
+                  content: NOTIFICATIONS_CONTENT,
+                },
+              },
+            }),
         ),
         ...graphqlMocks.handlers,
       ],
@@ -116,13 +172,29 @@ export const CanUseAndAllPermissions: Story = {
     await userEvent.click(canUse);
 
     await expect(canUse).toBeChecked();
-    await expect(allPermissions).not.toHaveAttribute('aria-disabled', 'true');
-    await expect(sendNotification).not.toHaveAttribute('aria-disabled', 'true');
+    await expect(allPermissions).toBeChecked();
+    await expect(sendNotification).toBeChecked();
+    await expect(sendNotification).toHaveAttribute('aria-disabled', 'true');
 
     await userEvent.click(allPermissions);
 
-    await expect(sendNotification).toBeChecked();
-    await expect(sendNotification).toHaveAttribute('aria-disabled', 'true');
+    await expect(allPermissions).not.toBeChecked();
+    await expect(sendNotification).not.toHaveAttribute('aria-disabled', 'true');
+  },
+};
+
+export const WhatItRuns: Story = {
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    await canvas.findByText(
+      'Notifications adds 2 logic functions and 1 skill',
+      undefined,
+      { timeout: 5000 },
+    );
+    await canvas.findByText('What it runs');
+    await canvas.findByText('Send notification, List notifications');
+    await canvas.findByText('Notify a teammate');
   },
 };
 
@@ -141,11 +213,16 @@ export const WorkspaceCustomApplication: Story = {
       { timeout: 5000 },
     );
 
+    await waitFor(() =>
+      expect(canUse).not.toHaveAttribute('aria-disabled', 'true'),
+    );
+    await expect(canUse).not.toBeChecked();
+
+    await userEvent.click(canUse);
+
     await expect(canUse).toBeChecked();
-    await expect(canUse).toHaveAttribute('aria-disabled', 'true');
-    await expect(canvas.getByText('Always available')).toBeVisible();
     await expect(
-      canvas.queryByRole('checkbox', { name: 'Send notification' }),
+      canvas.queryByRole('switch', { name: 'All permissions' }),
     ).not.toBeInTheDocument();
   },
 };

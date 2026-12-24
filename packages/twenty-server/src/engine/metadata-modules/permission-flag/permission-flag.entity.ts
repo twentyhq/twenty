@@ -10,7 +10,7 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 
-import { ADD_PERMISSION_FLAG_PRESENTATION_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-75/add-permission-flag-presentation-upgrade-command-name.constant';
+import { ADD_PERMISSION_FLAG_PRESENTATION_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-76/add-permission-flag-presentation-upgrade-command-name.constant';
 import { WasIntroducedInUpgrade } from 'src/engine/core-modules/upgrade/decorators/was-introduced-in-upgrade.decorator';
 import { type PermissionFlagPermissionType } from 'src/engine/metadata-modules/permission-flag/constants/permission-flag-permission-type.constant';
 import { RolePermissionFlagEntity } from 'src/engine/metadata-modules/role-permission-flag/role-permission-flag.entity';

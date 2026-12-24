@@ -41,6 +41,7 @@ export type CompositeSubFieldConfig<T> = {
   isImportable: boolean;
   isFilterable: boolean;
   isIncludedInUniqueConstraint: boolean;
+  isCategorySubField?: boolean;
 };
 
 export type SettingsCompositeFieldTypeConfig<T> = SettingsFieldTypeConfig<T> & {
@@ -130,9 +131,10 @@ export const SETTINGS_COMPOSITE_FIELD_TYPE_CONFIGS = {
         subFieldLabel:
           COMPOSITE_FIELD_SUB_FIELD_LABEL_MESSAGES[FieldMetadataType.EMAILS]
             .categories,
-        isImportable: false,
-        isFilterable: false,
+        isImportable: true,
+        isFilterable: true,
         isIncludedInUniqueConstraint: false,
+        isCategorySubField: true,
       },
     ],
     exampleValues: doNotTranslate([
@@ -267,9 +269,10 @@ export const SETTINGS_COMPOSITE_FIELD_TYPE_CONFIGS = {
         subFieldLabel:
           COMPOSITE_FIELD_SUB_FIELD_LABEL_MESSAGES[FieldMetadataType.PHONES]
             .primaryPhoneCategory,
-        isImportable: false,
-        isFilterable: false,
+        isImportable: true,
+        isFilterable: true,
         isIncludedInUniqueConstraint: false,
+        isCategorySubField: true,
       },
     ],
     exampleValues: doNotTranslate([

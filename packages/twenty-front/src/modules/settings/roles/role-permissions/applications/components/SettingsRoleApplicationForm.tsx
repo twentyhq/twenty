@@ -2,9 +2,14 @@ import { AppChip } from '@/applications/components/AppChip';
 import { getPermissionApplications } from '@/applications/utils/getPermissionApplications';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { SettingsOptionCardContentSwitch } from '@/settings/components/SettingsOptions/SettingsOptionCardContentSwitch';
+import { useInstalledApplicationContent } from '@/settings/applications/hooks/useInstalledApplicationContent';
+import { SettingsRoleApplicationContentSection } from '@/settings/roles/role-permissions/applications/components/SettingsRoleApplicationContentSection';
+import { getRoleApplicationContentDescription } from '@/settings/roles/role-permissions/applications/utils/getRoleApplicationContentDescription';
 import { getRoleApplicationAccess } from '@/settings/roles/role-permissions/applications/utils/getRoleApplicationAccess';
 import { getRoleWithApplicationAccess } from '@/settings/roles/role-permissions/applications/utils/getRoleWithApplicationAccess';
 import { SettingsRolePermissionFlagsForm } from '@/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionFlagsForm';
+import { useSettingsPermissionFlags } from '@/settings/roles/role-permissions/permission-flags/hooks/useSettingsPermissionFlags';
+import { getRolePermissionFlags } from '@/settings/roles/role-permissions/permission-flags/utils/getRolePermissionFlags';
 import { settingsDraftRoleFamilyState } from '@/settings/roles/states/settingsDraftRoleFamilyState';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
@@ -13,7 +18,11 @@ import { useLingui } from '@lingui/react/macro';
 import { Navigate } from 'react-router-dom';
 import { type ApplicationAccess } from 'twenty-shared/application';
 import { SettingsPath } from 'twenty-shared/types';
-import { getSettingsPath, isDefined } from 'twenty-shared/utils';
+import {
+  getSettingsPath,
+  isDefined,
+  isNonEmptyArray,
+} from 'twenty-shared/utils';
 import { IconApps, IconLock } from 'twenty-ui/icon';
 
 type SettingsRoleApplicationFormProps = {
@@ -39,6 +48,8 @@ export const SettingsRoleApplicationForm = ({
   const application = getPermissionApplications(currentWorkspace).find(
     ({ id }) => id === applicationId,
   );
+  const { content } = useInstalledApplicationContent({ applicationId });
+  const permissionFlags = useSettingsPermissionFlags();
 
   if (!isDefined(application)) {
     return (
@@ -51,6 +62,13 @@ export const SettingsRoleApplicationForm = ({
 
   const applicationName = application.name;
   const isEditable = settingsDraftRole.isEditable;
+  const hasPermissions = isNonEmptyArray(
+    getRolePermissionFlags({
+      permissionFlags,
+      role: settingsDraftRole,
+      applicationId: application.id,
+    }),
+  );
   const access = getRoleApplicationAccess({
     role: settingsDraftRole,
     application,
@@ -70,39 +88,58 @@ export const SettingsRoleApplicationForm = ({
       roleId={roleId}
       title={applicationName}
       icon={<AppChip applicationId={application.id} chipOnly />}
-      description={t`Its tools, workflow steps and screens`}
+      description={
+        isDefined(content)
+          ? getRoleApplicationContentDescription({ applicationName, content })
+          : ''
+      }
       accessSwitches={
         <>
           <SettingsOptionCardContentSwitch
             Icon={IconApps}
             title={t`Can use ${applicationName}`}
-            description={t`Off hides the app from people with this role`}
+            description={t`Off stops this role from running its logic functions, agents and skills. Its screens follow page layouts.`}
             checked={access.canAccessApplication}
             disabled={!isEditable}
             onChange={() =>
-              updateAccess({
-                canAccessApplication: !access.canAccessApplication,
-              })
+              updateAccess(
+                access.canAccessApplication
+                  ? { canAccessApplication: false }
+                  : {
+                      canAccessApplication: true,
+                      // Granting an app means everything it does, including permissions it adds later
+                      canAccessAllPermissionFlags: true,
+                    },
+              )
             }
-            divider
+            divider={hasPermissions}
           />
-          <SettingsOptionCardContentSwitch
-            Icon={IconLock}
-            title={t`All permissions`}
-            description={t`Including permissions ${applicationName} adds later`}
-            checked={access.canAccessAllPermissionFlags}
-            disabled={!isEditable || !access.canAccessApplication}
-            onChange={() =>
-              updateAccess({
-                canAccessAllPermissionFlags:
-                  !access.canAccessAllPermissionFlags,
-              })
-            }
-          />
+          {hasPermissions && (
+            <SettingsOptionCardContentSwitch
+              Icon={IconLock}
+              title={t`All permissions`}
+              description={t`Including permissions ${applicationName} adds later`}
+              checked={access.canAccessAllPermissionFlags}
+              disabled={!isEditable || !access.canAccessApplication}
+              onChange={() =>
+                updateAccess({
+                  canAccessAllPermissionFlags:
+                    !access.canAccessAllPermissionFlags,
+                })
+              }
+            />
+          )}
         </>
       }
       applicationId={application.id}
       access={access}
-    />
+    >
+      {isDefined(content) && (
+        <SettingsRoleApplicationContentSection
+          applicationId={application.id}
+          content={content}
+        />
+      )}
+    </SettingsRolePermissionFlagsForm>
   );
 };

@@ -210,8 +210,13 @@ export const EditableFilterDropdownButton = ({
     removeRecordFilterIfLeftEmpty();
   };
 
-  const getFinalFocusElement = () =>
-    getEmptyRecordFilterChipInput(valueInputId) ?? true;
+  const getPickerMenuFinalFocus = () => {
+    if (getIsMenuOpen(valueDropdownId)) {
+      return false;
+    }
+
+    return getEmptyRecordFilterChipInput(valueInputId) ?? menuAnchorElement;
+  };
 
   const handleOperandSelect = (operand: RecordFilterOperand) => {
     const recordFilterWithOperand = { ...recordFilter, operand };
@@ -285,13 +290,17 @@ export const EditableFilterDropdownButton = ({
         <DropdownContent
           anchor={menuAnchorElement}
           sideOffset={8}
-          finalFocus={getFinalFocusElement}
+          finalFocus={getPickerMenuFinalFocus}
           width={GenericDropdownContentWidth.Large}
           aria-label={t`${recordFilter.label} filter`}
         >
           {editableFilterChipOpenedSegment === 'field' && (
             <EditableFilterChipFieldMenu
-              selectedFieldMetadataItemId={recordFilter.fieldMetadataId}
+              selectedFieldMetadataItemId={
+                isDefined(recordFilter.relationTargetFieldMetadataId)
+                  ? undefined
+                  : recordFilter.fieldMetadataId
+              }
               onFieldSelect={handleFieldSelect}
             />
           )}

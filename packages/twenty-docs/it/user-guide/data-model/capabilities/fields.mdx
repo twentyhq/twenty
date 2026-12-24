@@ -35,27 +35,32 @@ Ad esempio, un campo personalizzato per SpaceX potrebbe essere `Stato operativo 
 
 Twenty supporta vari tipi di campo:
 
-| Tipo             | Descrizione                                                              | Esempio                        |
-| ---------------- | ------------------------------------------------------------------------ | ------------------------------ |
-| Indirizzo        | Indirizzo strutturato con via, città, stato, paese, codice postale       | Indirizzo dell'ufficio         |
-| Array            | Elenco di valori di testo                                                | Etichette                      |
-| Vero/Falso       | Casella di controllo vero/falso                                          | Attivo                         |
-| Valuta           | Valore monetario con codice valuta                                       | Importo della trattativa (USD) |
-| Data             | Valori di data                                                           | Data di chiusura               |
-| Data e ora       | Data con orario                                                          | Ora della riunione             |
-| Email            | Indirizzi email (con principale + aggiuntivi)                            | Email del contatto             |
-| File             | File allegati al record                                                  | Contratti                      |
-| Nome completo    | Nome e cognome                                                           | Nome del contatto              |
-| JSON             | Dati JSON strutturati                                                    | Metadati personalizzati        |
-| Collegamenti     | URL con etichette (principale + secondaria)                              | Sito web, LinkedIn             |
-| Multi-selezione  | Scelte multiple da un elenco predefinito                                 | Etichette, Categorie           |
-| Numero           | Valori numerici (interi o decimali)                                      | Quantità, Punteggio            |
-| Telefoni         | Numeri di telefono con prefisso internazionale (principale + aggiuntivi) | Telefono di lavoro             |
-| Valutazione      | Valutazione a stelle (1-5)                                               | Priorità, Punteggio            |
-| Relazione        | Collegamenti a record in altri oggetti                                   | Azienda → Persone              |
-| Testo formattato | Testo formattato su più righe                                            | Descrizione, Note              |
-| Seleziona        | Scelta singola da un elenco predefinito                                  | Fase, Stato                    |
-| Testo            | Testo su una riga                                                        | Nome, Titolo                   |
+| Tipo             | Descrizione                                                                                        | Esempio                            |
+| ---------------- | -------------------------------------------------------------------------------------------------- | ---------------------------------- |
+| Indirizzo        | Indirizzo strutturato con via, città, stato, paese, codice postale                                 | Indirizzo dell'ufficio             |
+| Array            | Elenco di valori di testo                                                                          | Etichette                          |
+| Avatar           | Un'icona, emoji o immagine usata come immagine del record, con colori opzionali per icona e sfondo | Icona del progetto, badge del team |
+| Vero/Falso       | Casella di controllo vero/falso                                                                    | Attivo                             |
+| Valuta           | Valore monetario con codice valuta                                                                 | Importo della trattativa (USD)     |
+| Data             | Valori di data                                                                                     | Data di chiusura                   |
+| Data e ora       | Data con orario                                                                                    | Ora della riunione                 |
+| Email            | Indirizzi email (con principale + aggiuntivi)                                                      | Email del contatto                 |
+| File             | File allegati al record                                                                            | Contratti                          |
+| Nome completo    | Nome e cognome                                                                                     | Nome del contatto                  |
+| JSON             | Dati JSON strutturati                                                                              | Metadati personalizzati            |
+| Collegamenti     | URL con etichette (principale + secondaria)                                                        | Sito web, LinkedIn                 |
+| Multi-selezione  | Scelte multiple da un elenco predefinito                                                           | Etichette, Categorie               |
+| Numero           | Valori numerici (interi o decimali)                                                                | Quantità, Punteggio                |
+| Telefoni         | Numeri di telefono con prefisso internazionale (principale + aggiuntivi)                           | Telefono di lavoro                 |
+| Valutazione      | Valutazione a stelle (1-5)                                                                         | Priorità, Punteggio                |
+| Relazione        | Collegamenti a record in altri oggetti                                                             | Azienda → Persone                  |
+| Testo formattato | Testo formattato su più righe                                                                      | Descrizione, Note                  |
+| Seleziona        | Scelta singola da un elenco predefinito                                                            | Fase, Stato                        |
+| Testo            | Testo su una riga                                                                                  | Nome, Titolo                       |
+
+## Campi formula {#formula-fields}
+
+I campi Testo personalizzato, Numero, Vero/Falso, Data, Data e ora, Selezione, Valutazione e Valuta possono calcolare il proprio valore a partire da altri campi e record correlati invece di essere compilati manualmente. Vedi [Campi formula](/it/user-guide/data-model/capabilities/formula-fields).
 
 ## Crea un campo personalizzato {#create-a-custom-field}
 

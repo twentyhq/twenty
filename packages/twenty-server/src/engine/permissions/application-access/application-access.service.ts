@@ -83,7 +83,7 @@ export class ApplicationAccessService {
     );
   }
 
-  // What the workspace's screens hide from a member
+  // The apps whose agents a member's sidebar hides
   async findUnauthorizedApplicationIdsForUserWorkspace({
     workspaceId,
     userWorkspaceId,

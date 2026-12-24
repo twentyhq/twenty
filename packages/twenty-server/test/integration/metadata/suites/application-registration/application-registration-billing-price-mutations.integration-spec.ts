@@ -148,9 +148,7 @@ describe('Application registration billing price mutations', () => {
     });
 
     expect(errors).toBeDefined();
-    expect(
-      (await findStoredBillingPrices(applicationRegistrationId)) ?? [],
-    ).toEqual([]);
+    expect(await findStoredBillingPrices(applicationRegistrationId)).toBeNull();
   });
 
   it('should keep every price added at the same time', async () => {

@@ -1,10 +1,9 @@
 import { useGetStandardObjectIcon } from '@/object-metadata/hooks/useGetStandardObjectIcon';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
+import { RecordAvatar } from '@/object-record/components/RecordAvatar';
 import { useRecordChipData } from '@/object-record/hooks/useRecordChipData';
 import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
-import { getAbsoluteImageUrl } from '~/utils/image/getAbsoluteImageUrl';
 import { styled } from '@linaria/react';
-import { Avatar } from 'twenty-ui/primitives/data-display';
 import { useTheme, themeCssVariables } from 'twenty-ui/theme';
 const StyledIconWrapper = styled.div<{
   withIconBackground?: boolean;
@@ -49,13 +48,7 @@ export const SidePanelContextRecordChipAvatars = ({
       {Icon ? (
         <Icon color={IconColor} size={theme.icon.size.sm} />
       ) : (
-        <Avatar
-          src={getAbsoluteImageUrl(recordChipData.avatarUrl)}
-          colorSeed={recordChipData.recordId}
-          name={recordChipData.name}
-          shape={recordChipData.avatarShape}
-          size="sm"
-        />
+        <RecordAvatar recordChipData={recordChipData} size="sm" />
       )}
     </StyledIconWrapper>
   );

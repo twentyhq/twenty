@@ -1,2 +1,0 @@
-export const ADD_PERMISSION_FLAG_PRESENTATION_UPGRADE_COMMAND_NAME =
-  '2.75.0_AddPermissionFlagPresentationFastInstanceCommand_1798025423865';

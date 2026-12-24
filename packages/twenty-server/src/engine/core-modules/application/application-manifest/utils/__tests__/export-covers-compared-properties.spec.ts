@@ -989,7 +989,7 @@ const EXPORTED_KINDS: ExportedKind[] = [
       exportWorkflowManifestOrThrow(WORKFLOW_MANIFEST),
     ),
     renamedProperties: { versionDefinitionHash: 'version' },
-    workspaceLocalProperties: ['isPrivate'],
+    workspaceLocalProperties: ['isPrivate', 'runAs'],
     knownGaps: {
       isSystem: 'system workflows are reported as excluded',
       lastPublishedCoreWorkflowVersionId:
@@ -1020,6 +1020,8 @@ const EXPORTED_KINDS: ExportedKind[] = [
         'API key role assignments are reported as excluded, only agent roles are exported',
       webhookUniversalIdentifier:
         'webhook role assignments are reported as excluded, only agent roles are exported',
+      workflowUniversalIdentifier:
+        'workflow role assignments are reported as excluded, only agent roles are exported',
       isSystemSideEffect:
         'only the system holds a role for a member this way, and member role assignments are reported as excluded',
     },

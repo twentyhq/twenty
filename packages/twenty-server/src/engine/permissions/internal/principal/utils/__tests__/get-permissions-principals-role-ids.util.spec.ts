@@ -6,6 +6,7 @@ describe('getPermissionsPrincipalsRoleIds', () => {
       getPermissionsPrincipalsRoleIds({
         mainPrincipal: {
           type: 'workspaceMember',
+          userWorkspaceId: 'user-workspace-id',
           roleIds: ['user-role'],
           workspaceMemberId: 'member-1',
         },
@@ -28,6 +29,7 @@ describe('getPermissionsPrincipalsRoleIds', () => {
       getPermissionsPrincipalsRoleIds({
         mainPrincipal: {
           type: 'workspaceMember',
+          userWorkspaceId: 'user-workspace-id',
           roleIds: ['user-role'],
           workspaceMemberId: 'member-1',
         },

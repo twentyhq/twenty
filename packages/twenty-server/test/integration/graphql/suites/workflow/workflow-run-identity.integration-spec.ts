@@ -21,9 +21,15 @@ import { findOneRoleByLabel } from 'test/integration/metadata/suites/role/utils/
 import { updateWorkspaceMemberRole } from 'test/integration/metadata/suites/role/utils/update-workspace-member-role.util';
 import { upsertPermissionFlags } from 'test/integration/metadata/suites/role-permission-flag/utils/upsert-permission-flags.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
+import {
+  DEFAULT_APP_ACCESS_TOKEN_NAME,
+  DEFAULT_APP_APPLICATION_ACCESS_TOKEN_NAME,
+} from 'twenty-shared/application-runtime';
 import { PermissionFlagType } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 
+import { findFlatRoleTargetFromForeignKey } from 'src/engine/metadata-modules/flat-role-target/utils/find-flat-role-target-from-foreign-key.util';
+import { type RoleTargetService } from 'src/engine/metadata-modules/role-target/services/role-target.service';
 import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { USER_WORKSPACE_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-user-workspaces.util';
@@ -113,6 +119,63 @@ describe('identity of a workflow run (integration)', () => {
     return { coreWorkflowId, coreWorkflowVersionId, companyName };
   };
 
+  const createCodeWorkflow = async ({ tokenName }: { tokenName: string }) => {
+    const companyName = `Run identity ${randomUUID()}`;
+    const { coreWorkflowId, coreWorkflowVersionId } = await createCoreWorkflow({
+      name: companyName,
+    });
+
+    coreWorkflowIds.push(coreWorkflowId);
+    companyNames.push(companyName);
+
+    await updateCoreWorkflowVersionTrigger({
+      coreWorkflowVersionId,
+      trigger: {
+        name: 'Trigger',
+        type: 'MANUAL',
+        settings: { outputSchema: {} },
+        nextStepIds: [],
+        position: { x: 0, y: 0 },
+      },
+    });
+
+    const codeStep = await createCoreWorkflowVersionStep({
+      coreWorkflowVersionId,
+      stepType: 'CODE',
+      parentStepId: 'trigger',
+    });
+
+    await updateCoreWorkflowVersionStep({
+      coreWorkflowVersionId,
+      step: {
+        ...codeStep,
+        settings: {
+          ...codeStep.settings,
+          input: {
+            code: `export const main = async () => {
+              const response = await fetch('http://localhost:${APP_PORT}/graphql', {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                  Authorization: 'Bearer ' + process.env.${tokenName},
+                },
+                body: JSON.stringify({
+                  query: 'mutation { createCompany(data: { name: "${companyName}" }) { id } }',
+                }),
+              });
+
+              return response.json();
+            };`,
+            logicFunctionInput: {},
+          },
+        },
+      },
+    });
+    await activateCoreWorkflowVersion({ coreWorkflowVersionId });
+
+    return { coreWorkflowVersionId, companyName };
+  };
+
   const countCompanies = async (companyName: string): Promise<number> => {
     const [{ count }] = await global.testDataSource.query(
       `SELECT COUNT(*)::int AS count FROM "${SCHEMA}"."company" WHERE name = $1`,
@@ -146,6 +209,7 @@ describe('identity of a workflow run (integration)', () => {
       input: {
         label: 'Run identity read only',
         canUpdateAllSettings: false,
+        canAccessAllApplications: true,
         canAccessAllTools: true,
         canReadAllObjectRecords: true,
         canUpdateAllObjectRecords: false,
@@ -244,6 +308,42 @@ describe('identity of a workflow run (integration)', () => {
     },
   );
 
+  it.each([
+    { tokenName: DEFAULT_APP_ACCESS_TOKEN_NAME, isStartedThroughAgent: false },
+    { tokenName: DEFAULT_APP_ACCESS_TOKEN_NAME, isStartedThroughAgent: true },
+    {
+      tokenName: DEFAULT_APP_APPLICATION_ACCESS_TOKEN_NAME,
+      isStartedThroughAgent: false,
+    },
+    {
+      tokenName: DEFAULT_APP_APPLICATION_ACCESS_TOKEN_NAME,
+      isStartedThroughAgent: true,
+    },
+  ])(
+    'holds the API calls of a code step to the limits of the run ($tokenName, through an agent: $isStartedThroughAgent)',
+    async ({ tokenName, isStartedThroughAgent }) => {
+      const { coreWorkflowVersionId, companyName } = await createCodeWorkflow({
+        tokenName,
+      });
+      const output = await runWorkflowThroughMcp({
+        coreWorkflowVersionId,
+        token: await generateMemberAccessToken({
+          userId: USER_DATA_SEED_IDS.JANE,
+          userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JANE,
+          ...(isStartedThroughAgent ? { agentId } : {}),
+        }),
+      });
+      const workflowRun = await waitForWorkflowCompletion(
+        output.result!.workflowRunId,
+      );
+
+      expect(workflowRun?.status).toBe('COMPLETED');
+      expect(await countCompanies(companyName)).toBe(
+        isStartedThroughAgent ? 0 : 1,
+      );
+    },
+  );
+
   it('keeps acting as the creator it started with when the workflow loses its creator', async () => {
     await updateWorkspaceMemberRole({
       expectToFail: false,
@@ -284,5 +384,93 @@ describe('identity of a workflow run (integration)', () => {
 
     expect(workflowRun?.status).toBe('FAILED');
     expect(await countCompanies(companyName)).toBe(0);
+  });
+
+  it('runs with the role of the workflow, and with the default role once that role is deleted', async () => {
+    const { data: roleData } = await createOneRole({
+      expectToFail: false,
+      input: {
+        label: 'Run identity workflow role',
+        canUpdateAllSettings: false,
+        canAccessAllTools: true,
+        canReadAllObjectRecords: true,
+        canUpdateAllObjectRecords: false,
+        canSoftDeleteAllObjectRecords: false,
+        canDestroyAllObjectRecords: false,
+        canBeAssignedToUsers: true,
+        canBeAssignedToAgents: false,
+        canBeAssignedToApiKeys: false,
+      },
+    });
+    const workflowRoleId = roleData.createOneRole.id;
+    const { coreWorkflowId, companyName } = await createCompanyWorkflow({
+      trigger: {
+        type: 'WEBHOOK',
+        settings: {
+          outputSchema: {},
+          httpMethod: 'GET',
+          authentication: null,
+        },
+      },
+      delayInSeconds: 5,
+    });
+
+    await getAppProviderByClassName<RoleTargetService>(
+      'RoleTargetService',
+    ).create({
+      workspaceId: SEED_APPLE_WORKSPACE_ID,
+      createRoleTargetInput: {
+        roleId: workflowRoleId,
+        targetId: coreWorkflowId,
+        targetMetadataForeignKey: 'workflowId',
+      },
+    });
+
+    const runAsWorkflow = async () => {
+      const { body } = await request(`http://localhost:${APP_PORT}`).get(
+        `/webhooks/workflows/${SEED_APPLE_WORKSPACE_ID}/${coreWorkflowId}`,
+      );
+
+      await global.testDataSource.query(
+        `UPDATE "${SCHEMA}"."workflowRun"
+         SET state = jsonb_set(state, '{identity}', $2::jsonb)
+         WHERE id = $1`,
+        [
+          body.workflowRunId,
+          JSON.stringify({
+            authority: { type: 'workflow', workflowId: coreWorkflowId },
+            limits: [],
+          }),
+        ],
+      );
+
+      return waitForWorkflowCompletion(body.workflowRunId);
+    };
+
+    expect((await runAsWorkflow())?.status).toBe('FAILED');
+    expect(await countCompanies(companyName)).toBe(0);
+
+    await deleteOneRole({
+      expectToFail: false,
+      input: { idToDelete: workflowRoleId },
+    });
+
+    expect((await runAsWorkflow())?.status).toBe('COMPLETED');
+    expect(await countCompanies(companyName)).toBe(1);
+
+    await deleteCoreWorkflows({ coreWorkflowIds: [coreWorkflowId] });
+
+    const { flatRoleTargetMaps } =
+      await getAppProviderByClassName<WorkspaceCacheService>(
+        'WorkspaceCacheService',
+      ).getOrRecompute(SEED_APPLE_WORKSPACE_ID, ['flatRoleTargetMaps']);
+
+    expect(
+      findFlatRoleTargetFromForeignKey({
+        flatRoleTargetMaps,
+        targetMetadataForeignKey: 'workflowId',
+        targetId: coreWorkflowId,
+      }),
+    ).toBeUndefined();
   });
 });
