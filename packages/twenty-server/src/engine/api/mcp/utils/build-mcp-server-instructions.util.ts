@@ -60,7 +60,8 @@ export const buildMcpServerInstructions = ({
     `  VIEW:             list_views | get_view_query_parameters | create/update/delete_view | manage view fields, filters, sorts`,
     `  WEBHOOK:          list_webhooks | create/update/delete_webhook`,
     `  NAVIGATION:       list_navigation_menu_items | create/update/delete_navigation_menu_item`,
-    `  INBOX_CHANNEL:    list_inbox_channels | create/update/delete_inbox_channel`,
+    `  INBOX_CHANNEL:    list_inbox_channels | create/update/delete_inbox_channel | update_inbox_thread`,
+    `                     update_inbox_thread is the only way to rename an inbox thread or set its avatar (icon, emoji or image); the record tools cannot write inboxThread`,
     `  APPLICATION:      search_marketplace | list_applications | install_application | uninstall_application | update_application_variable`,
     `                     Only apps reviewed by Twenty are listed or installable. Show the user what an app can access (search_marketplace with its universalIdentifier) before installing it. Secret settings are entered by the user in Twenty, never through you.`,
     ...(isDirectMode

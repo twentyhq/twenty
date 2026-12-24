@@ -161,6 +161,7 @@ const MARKETPLACE_APP_DETAIL: FindMarketplaceAppDetailQuery['findMarketplaceAppD
     requestedIframeMediaPermissions: [],
     billsCredits: false,
     billingPrices: [],
+    planPriceInclusions: [],
     objects: [],
     roles: [],
   };
@@ -631,6 +632,8 @@ export const PendingPermissionsAwaitApproval: Story = {
           canUpdateAllSettings: false,
           canAccessAllTools: true,
           canAccessAllInboxChannels: false,
+          canAccessAllApplications: false,
+          applicationPermissions: [],
           permissionFlagUniversalIdentifiers: [SystemPermissionFlag.WORKFLOWS],
         },
       }),

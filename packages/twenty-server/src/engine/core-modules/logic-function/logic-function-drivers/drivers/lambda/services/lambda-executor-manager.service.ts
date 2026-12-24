@@ -123,7 +123,7 @@ export class LambdaExecutorManagerService {
             return true;
           }
 
-          let isStillNeeded = true;
+          let isStillNeeded: boolean;
 
           try {
             await this.upsertExecutor({

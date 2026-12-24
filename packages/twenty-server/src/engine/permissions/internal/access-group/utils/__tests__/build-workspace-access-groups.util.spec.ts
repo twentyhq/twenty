@@ -138,7 +138,9 @@ describe('buildWorkspaceAccessGroups', () => {
       rolesPermissions,
       flatObjectMetadataMaps,
       flatFieldMetadataMaps: createEmptyFlatEntityMaps(),
-      userWorkspaceRoleMap: { 'user-workspace': [BROKEN_ROLE_ID] },
+      roleIdsByTarget: {
+        userWorkspaceId: { 'user-workspace': [BROKEN_ROLE_ID] },
+      },
       flatWorkspaceMemberMaps: {
         idByUserWorkspaceId: { 'user-workspace': workspaceMember.id },
         byId: { [workspaceMember.id]: workspaceMember },

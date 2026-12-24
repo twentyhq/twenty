@@ -107,6 +107,15 @@ export class RunIdentityService {
           }),
           application,
         };
+      case 'workflow':
+        return {
+          ...buildApplicationAuthContext({
+            workspace,
+            application,
+            actingWorkflow,
+          }),
+          workflowId: authority.workflowId,
+        };
       case 'application':
         return buildApplicationAuthContext({
           workspace,

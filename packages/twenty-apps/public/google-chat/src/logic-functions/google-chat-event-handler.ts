@@ -24,6 +24,7 @@ import { getGoogleChatAccessTokenOrThrow } from 'src/logic-functions/utils/get-g
 import { getGoogleChatCredentialsOrThrow } from 'src/logic-functions/utils/get-google-chat-credentials-or-throw';
 import { isGoogleChatHelpRequest } from 'src/logic-functions/utils/is-google-chat-help-request';
 import { parseGoogleChatEvent } from 'src/logic-functions/utils/parse-google-chat-event';
+import { previewGoogleChatRecordLink } from 'src/logic-functions/utils/preview-google-chat-record-link';
 import { rememberGoogleChatSpace } from 'src/logic-functions/utils/remember-google-chat-space';
 import { resolveGoogleChatSenderWorkspaceMemberId } from 'src/logic-functions/utils/resolve-google-chat-sender-workspace-member-id';
 import { sendGoogleChatMessage } from 'src/logic-functions/utils/send-google-chat-message';
@@ -82,7 +83,15 @@ export const googleChatEventHandler = async (
   }
 
   if (event.kind === 'MESSAGE' && isDefined(event.linkPreviewUrl)) {
-    return { outcome: 'SKIPPED' };
+    const isPreviewed = await previewGoogleChatRecordLink({
+      client: new CoreApiClient({ runAs: 'application' }),
+      sender,
+      replyTarget,
+      messageName: event.messageName,
+      url: event.linkPreviewUrl,
+    });
+
+    return { outcome: isPreviewed ? 'LINK_PREVIEWED' : 'SKIPPED' };
   }
 
   const accessToken = await getGoogleChatAccessTokenOrThrow(
@@ -162,7 +171,7 @@ export default defineLogicFunction({
   universalIdentifier: GOOGLE_CHAT_EVENT_HANDLER_UNIVERSAL_IDENTIFIER,
   name: 'google-chat-event-handler',
   description:
-    'Receives a verified Google Chat event from the events route, in the workspace that connected the organization of its sender. Connects the organization when the message holds a valid connect code, welcomes a member who opens a direct message, forgets a space the app was removed from, and otherwise matches the sender to a workspace member by email, records the message as a Google Chat Assistant Request, once per message, runs the Google Chat Assistant agent as that member, with the PDF and image files uploaded with the message, and posts the answer back to the conversation. Messages from senders no member matches are not stored.',
+    'Receives a verified Google Chat event from the events route, in the workspace that connected the organization of its sender. Connects the organization when the message holds a valid connect code, welcomes a member who opens a direct message, forgets a space the app was removed from, answers a link to a person, company or opportunity of the workspace pasted in a space by a matched member with a card that opens the record and shows none of its fields, and otherwise matches the sender to a workspace member by email, records the message as a Google Chat Assistant Request, once per message, runs the Google Chat Assistant agent as that member, with the PDF and image files uploaded with the message, and posts the answer back to the conversation. Messages from senders no member matches are not stored.',
   timeoutSeconds: GOOGLE_CHAT_ASSISTANT_REQUEST_TIMEOUT_SECONDS,
   handler: googleChatEventHandler,
 });

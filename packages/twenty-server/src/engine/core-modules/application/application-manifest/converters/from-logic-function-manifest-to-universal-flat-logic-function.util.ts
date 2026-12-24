@@ -129,6 +129,11 @@ export const fromLogicFunctionManifestToUniversalFlatLogicFunction = ({
       ? Math.min(timeoutSeconds, CONNECTION_FLOW_LOGIC_FUNCTION_TIMEOUT_SECONDS)
       : timeoutSeconds,
     jobFailureHandlerName: logicFunctionManifest.jobFailureHandlerName ?? null,
+    requiredPermissionFlagUniversalIdentifiers: [
+      ...new Set(
+        logicFunctionManifest.requiredPermissionFlagUniversalIdentifiers ?? [],
+      ),
+    ],
     retryLimit: isDefined(logicFunctionManifest.retryLimit)
       ? Math.min(
           Math.max(Math.trunc(logicFunctionManifest.retryLimit), 0),

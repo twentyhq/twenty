@@ -179,6 +179,13 @@ exports[`getMetadataRelatedMetadataNames should return related metadata names fo
   "rowLevelPermissionPredicateGroup",
   "rowLevelPermissionRule",
   "agentChatChannelRole",
+  "roleApplication",
+]
+`;
+
+exports[`getMetadataRelatedMetadataNames should return related metadata names for roleApplication 1`] = `
+[
+  "role",
 ]
 `;
 
@@ -194,6 +201,7 @@ exports[`getMetadataRelatedMetadataNames should return related metadata names fo
   "role",
   "agent",
   "webhook",
+  "workflow",
 ]
 `;
 

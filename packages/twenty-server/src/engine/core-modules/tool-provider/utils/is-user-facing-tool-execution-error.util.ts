@@ -86,6 +86,8 @@ const USER_FACING_AI_EXCEPTION_CODES = [
 
 const USER_FACING_PERMISSIONS_EXCEPTION_CODES = [
   PermissionsExceptionCode.PERMISSION_DENIED,
+  PermissionsExceptionCode.APPLICATION_NOT_AUTHORIZED,
+  PermissionsExceptionCode.PERMISSION_FLAG_NOT_GRANTED,
   PermissionsExceptionCode.ROLE_LABEL_ALREADY_EXISTS,
   PermissionsExceptionCode.CANNOT_UNASSIGN_LAST_ADMIN,
   PermissionsExceptionCode.CANNOT_UPDATE_SELF_ROLE,

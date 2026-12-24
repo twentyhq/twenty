@@ -61,6 +61,9 @@ import { getApplicationErrorCode } from 'src/engine/core-modules/application/app
 import { getManifestOAuthClientSecretVariableNames } from 'src/engine/core-modules/application/application-install/utils/get-manifest-oauth-client-secret-variable-names.util';
 import { CacheLockService } from 'src/engine/core-modules/cache-lock/cache-lock.service';
 import { EventLogEmitterService } from 'src/engine/core-modules/event-logs/emit/event-log-emitter.service';
+import { APPLICATION_PERMISSIONS_PENDING_EVENT } from 'src/engine/core-modules/application/application-install/constants/application-permissions-pending-event.constant';
+import { type ApplicationPermissionsPendingEvent } from 'src/engine/core-modules/application/application-install/types/application-permissions-pending-event.type';
+import { WorkspaceEventEmitter } from 'src/engine/workspace-event-emitter/workspace-event-emitter';
 import { FileStorageService } from 'src/engine/core-modules/file-storage/services/file-storage.service';
 import { LogicFunctionExecutorService } from 'src/engine/core-modules/logic-function/logic-function-executor/logic-function-executor.service';
 import { LOGIC_FUNCTION_QUEUE_RETRY_BACKOFF } from 'src/engine/core-modules/logic-function/logic-function-trigger/constants/logic-function-queue-retry-backoff.constant';
@@ -86,6 +89,7 @@ import { MessageQueueService } from 'src/engine/core-modules/message-queue/servi
 import { MetricsService } from 'src/engine/core-modules/metrics/metrics.service';
 import { MetricsKeys } from 'src/engine/core-modules/metrics/types/metrics-keys.type';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
+import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 import { type WorkspaceMigration } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/workspace-migration.type';
 
 @Injectable()
@@ -114,6 +118,7 @@ export class ApplicationInstallService {
     private readonly eventLogEmitterService: EventLogEmitterService,
     private readonly billingSubscriptionUpdateService: BillingSubscriptionUpdateService,
     private readonly applicationRegistrationBillingService: ApplicationRegistrationBillingService,
+    private readonly workspaceEventEmitter: WorkspaceEventEmitter,
   ) {}
 
   async installApplication(params: {
@@ -636,6 +641,14 @@ export class ApplicationInstallService {
 
       await progressReporter.reportStepCompleted('FINALIZE');
 
+      if (hasPendingPermissions) {
+        this.workspaceEventEmitter.emitCustomBatchEvent<ApplicationPermissionsPendingEvent>(
+          APPLICATION_PERMISSIONS_PENDING_EVENT,
+          [{ applicationId: application.id, version: newVersion }],
+          params.workspaceId,
+        );
+      }
+
       this.logger.log(
         `Successfully installed app ${universalIdentifier} v${resolvedPackage.packageJson.version ?? 'unknown'}`,
       );
@@ -733,6 +746,7 @@ export class ApplicationInstallService {
       logicFunctionId: flatLogicFunction.id,
       workspaceId,
       payload,
+      authContext: buildSystemAuthContext(workspaceId),
       // This version's connection providers are not synced yet when its pre-install hook runs.
       withheldServerVariableNames:
         getManifestOAuthClientSecretVariableNames(manifest),
@@ -947,6 +961,7 @@ export class ApplicationInstallService {
       logicFunctionId: flatLogicFunction.id,
       workspaceId,
       payload,
+      authContext: buildSystemAuthContext(workspaceId),
     });
 
     if (!isDefined(result)) {
