@@ -8,7 +8,7 @@ export default defineLogicFunction({
     ALLO_START_PEOPLE_SYNC_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
   name: 'allo-start-people-sync',
   description:
-    'Starts saving the people already in Twenty as Allo contacts when Contact sync to Allo is turned on.',
+    'Logs when Contact sync to Allo is turned on or off, and starts saving the people already in Twenty as Allo contacts once it is on.',
   timeoutSeconds: 60,
   handler: alloStartPeopleSyncHandler,
 });

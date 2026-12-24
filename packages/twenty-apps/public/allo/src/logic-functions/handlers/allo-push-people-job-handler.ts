@@ -181,6 +181,10 @@ const pushPersonUnlessRefusedOrThrow = async ({
   const alloPerson = buildAlloPerson(person);
 
   if (!isDefined(alloPerson)) {
+    console.warn(
+      `[allo] Skipped person ${person.id}: no name, or no phone number with a country code`,
+    );
+
     return false;
   }
 
@@ -237,6 +241,10 @@ export const alloPushPeopleJobHandler = async (
   }
 
   if (!resolveAlloSettings(process.env).isContactSyncEnabled) {
+    console.log(
+      `[allo] ${payload.personIds.length} queued people not sent: the contact sync is off`,
+    );
+
     return { success: true, pushedPersonCount: 0 };
   }
 
@@ -271,6 +279,10 @@ export const alloPushPeopleJobHandler = async (
       pendingPersonIds = pendingPersonIds.slice(1);
     }
 
+    console.log(
+      `[allo] Sent ${pushedPersonCount} of ${people.length} people to Allo connection ${connectedAccountId}`,
+    );
+
     return { success: true, pushedPersonCount };
   } catch (error) {
     const message = `[allo] Could not push people to Allo connection ${connectedAccountId}: ${toErrorMessage(error)}`;
@@ -293,6 +305,10 @@ export const alloPushPeopleJobHandler = async (
       attempt: attempt + 1,
       delayMilliseconds: getAlloPushRetryDelayMilliseconds(attempt),
     });
+
+    console.warn(
+      `${message}. Sent ${pushedPersonCount} people, attempt ${attempt + 1} of ${ALLO_PUSH_MAX_ATTEMPTS} is scheduled for the remaining ${pendingPersonIds.length}`,
+    );
 
     return { success: false, error: message, nextAttempt: attempt + 1 };
   }

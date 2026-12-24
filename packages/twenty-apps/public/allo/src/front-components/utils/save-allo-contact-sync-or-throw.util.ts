@@ -8,14 +8,16 @@ import {
 import { ALLO_START_PEOPLE_SYNC_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { saveApplicationVariableOrThrow } from 'src/front-components/utils/save-application-variable-or-throw.util';
 
-const startPeopleSyncOrThrow = async (): Promise<void> => {
+const enqueueContactSyncChangeOrThrow = async (
+  isContactSyncEnabled: boolean,
+): Promise<void> => {
   await new MetadataApiClient().mutation({
     enqueueJobs: {
       __args: {
         input: {
           logicFunctionUniversalIdentifier:
             ALLO_START_PEOPLE_SYNC_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
-          jobs: [{ payload: {} }],
+          jobs: [{ payload: { isContactSyncEnabled } }],
           retryLimit: ALLO_SYNC_PEOPLE_JOB_RETRY_LIMIT,
           delayMs: ALLO_START_PEOPLE_SYNC_DELAY_MILLISECONDS,
         },
@@ -35,13 +37,14 @@ export const saveAlloContactSyncOrThrow = async (
     value: String(isContactSyncEnabled),
   });
 
-  if (!isContactSyncEnabled) {
-    return;
-  }
-
   try {
-    await startPeopleSyncOrThrow();
+    await enqueueContactSyncChangeOrThrow(isContactSyncEnabled);
   } catch (error) {
+    // Already saved as off: only the line in App logs is lost
+    if (!isContactSyncEnabled) {
+      return;
+    }
+
     // Left on, the setting would claim that everyone was sent
     await saveApplicationVariableOrThrow({ key, value: 'false' });
 

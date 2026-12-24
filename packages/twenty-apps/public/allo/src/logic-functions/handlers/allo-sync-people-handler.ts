@@ -94,6 +94,10 @@ const syncPeoplePageOrThrow = async ({
     !resolveAlloSettings(process.env).isContactSyncEnabled ||
     !(await isLatestRunOrThrow({ connectedAccountId, runId }))
   ) {
+    console.log(
+      `[allo] Contact sync page ${page} skipped for Allo connection ${connectedAccountId}: the setting is off or a newer sync started`,
+    );
+
     return { success: true, queuedPersonCount: 0, isNextPageQueued: false };
   }
 
@@ -108,26 +112,26 @@ const syncPeoplePageOrThrow = async ({
     });
   }
 
-  if (!isDefined(endCursor)) {
-    return {
-      success: true,
-      queuedPersonCount: personIds.length,
-      isNextPageQueued: false,
-    };
+  const isNextPageQueued = isDefined(endCursor);
+
+  if (isNextPageQueued) {
+    await enqueueAlloSyncPeoplePageOrThrow({
+      connectedAccountId,
+      runId,
+      page: page + 1,
+      after: endCursor,
+      delayMilliseconds: ALLO_SYNC_PEOPLE_PAGE_DELAY_MILLISECONDS,
+    });
   }
 
-  await enqueueAlloSyncPeoplePageOrThrow({
-    connectedAccountId,
-    runId,
-    page: page + 1,
-    after: endCursor,
-    delayMilliseconds: ALLO_SYNC_PEOPLE_PAGE_DELAY_MILLISECONDS,
-  });
+  console.log(
+    `[allo] Contact sync page ${page}${isNextPageQueued ? '' : ' (last)'}: ${personIds.length} people with a phone number queued for Allo connection ${connectedAccountId}`,
+  );
 
   return {
     success: true,
     queuedPersonCount: personIds.length,
-    isNextPageQueued: true,
+    isNextPageQueued,
   };
 };
 

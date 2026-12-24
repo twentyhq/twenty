@@ -32,12 +32,13 @@ describe('alloStartPeopleSyncHandler', () => {
   });
 
   afterEach(() => {
+    vi.restoreAllMocks();
     vi.unstubAllEnvs();
   });
 
   it('should send everyone again each time the contact sync is turned on', async () => {
-    await alloStartPeopleSyncHandler();
-    await alloStartPeopleSyncHandler();
+    await alloStartPeopleSyncHandler({});
+    await alloStartPeopleSyncHandler({ isContactSyncEnabled: true });
 
     expect(
       new Set(
@@ -69,11 +70,53 @@ describe('alloStartPeopleSyncHandler', () => {
 
   it('should send nobody when the contact sync was turned off meanwhile', async () => {
     vi.stubEnv(ALLO_APPLICATION_VARIABLE_KEYS.isContactSyncEnabled, 'false');
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
 
-    await expect(alloStartPeopleSyncHandler()).resolves.toEqual({
+    await expect(
+      alloStartPeopleSyncHandler({ isContactSyncEnabled: true }),
+    ).resolves.toEqual({
       startedConnectionCount: 0,
     });
     expect(fakeLogicFunctionSdk.enqueuedJobs).toEqual([]);
+    expect(log).toHaveBeenCalledExactlyOnceWith(
+      '[allo] Contact sync turned on, then off before it started: nobody is sent to Allo',
+    );
+  });
+
+  it.each([
+    {
+      name: 'was turned off',
+      isContactSyncEnabled: false,
+      line: '[allo] Contact sync turned off',
+    },
+    {
+      name: 'was turned on',
+      isContactSyncEnabled: true,
+      line: '[allo] Contact sync turned on: sending everyone with a phone number to Allo',
+    },
+  ])(
+    'should say in the app logs that the contact sync $name',
+    async ({ isContactSyncEnabled, line }) => {
+      const log = vi.spyOn(console, 'log').mockImplementation(() => {});
+
+      await expect(
+        alloStartPeopleSyncHandler({ isContactSyncEnabled }),
+      ).resolves.toEqual({
+        startedConnectionCount: isContactSyncEnabled ? 1 : 0,
+      });
+      expect(log).toHaveBeenCalledExactlyOnceWith(line);
+    },
+  );
+
+  it('should say in the app logs that no Allo account is connected', async () => {
+    fakeLogicFunctionSdk.reset();
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+
+    await alloStartPeopleSyncHandler({ isContactSyncEnabled: true });
+
+    expect(warn).toHaveBeenCalledExactlyOnceWith(
+      '[allo] Contact sync turned on, but no Allo account is connected: people are sent once one is',
+    );
   });
 
   it('should ask Twenty to retry when the run cannot be stored', async () => {
@@ -83,8 +126,8 @@ describe('alloStartPeopleSyncHandler', () => {
       error: new Error('key-value store unavailable'),
     });
 
-    await expect(alloStartPeopleSyncHandler()).rejects.toBeInstanceOf(
-      RetryableLogicFunctionError,
-    );
+    await expect(
+      alloStartPeopleSyncHandler({ isContactSyncEnabled: true }),
+    ).rejects.toBeInstanceOf(RetryableLogicFunctionError);
   });
 });

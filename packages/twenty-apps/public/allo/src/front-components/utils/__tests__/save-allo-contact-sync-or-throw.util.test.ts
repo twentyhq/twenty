@@ -19,20 +19,20 @@ const buildSettingSave = (value: string) => ({
   },
 });
 
-const PEOPLE_SYNC_START = {
+const buildSyncChangeJob = (isContactSyncEnabled: boolean) => ({
   enqueueJobs: {
     __args: {
       input: {
         logicFunctionUniversalIdentifier:
           ALLO_START_PEOPLE_SYNC_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
-        jobs: [{ payload: {} }],
+        jobs: [{ payload: { isContactSyncEnabled } }],
         retryLimit: 3,
         delayMs: 15_000,
       },
     },
     enqueued: true,
   },
-};
+});
 
 const sentMutations = () =>
   mocks.mutation.mock.calls.map(([mutation]) => mutation);
@@ -48,14 +48,29 @@ describe('saveAlloContactSyncOrThrow', () => {
 
     expect(sentMutations()).toEqual([
       buildSettingSave('true'),
-      PEOPLE_SYNC_START,
+      buildSyncChangeJob(true),
     ]);
   });
 
-  it('sends nobody when the setting is turned off', async () => {
+  it('hands over for the app logs that the setting was turned off', async () => {
     await saveAlloContactSyncOrThrow(false);
 
-    expect(sentMutations()).toEqual([buildSettingSave('false')]);
+    expect(sentMutations()).toEqual([
+      buildSettingSave('false'),
+      buildSyncChangeJob(false),
+    ]);
+  });
+
+  it('stays turned off when that cannot be handed over', async () => {
+    mocks.mutation
+      .mockResolvedValueOnce({})
+      .mockRejectedValueOnce(new Error('queue unavailable'));
+
+    await expect(saveAlloContactSyncOrThrow(false)).resolves.toBeUndefined();
+    expect(sentMutations()).toEqual([
+      buildSettingSave('false'),
+      buildSyncChangeJob(false),
+    ]);
   });
 
   it('turns the setting off again when sending everyone cannot start', async () => {
@@ -66,7 +81,7 @@ describe('saveAlloContactSyncOrThrow', () => {
     await expect(saveAlloContactSyncOrThrow(true)).rejects.toBe(startError);
     expect(sentMutations()).toEqual([
       buildSettingSave('true'),
-      PEOPLE_SYNC_START,
+      buildSyncChangeJob(true),
       buildSettingSave('false'),
     ]);
   });
