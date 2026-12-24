@@ -78,6 +78,26 @@ The generated `engines.twenty` sets the minimum server version to that SDK's maj
 
 Keeping either package under `dependencies` pulls it into the installed app's runtime bundle, where it is dead weight. `twenty app build` emits a warning when either is still listed under `dependencies`.
 
-Add your app's own runtime dependencies (libraries your logic functions actually import at runtime) under `dependencies` as usual. Keep the tree lean: `dependencies` are installed into a runtime layer capped at 250MB unpacked, and a sync or install fails with a dependencies size error beyond that — UI libraries and dev tooling belong in `devDependencies`.
+Add your app's own runtime dependencies (libraries your logic functions actually import at runtime) under `dependencies` as usual. `twenty app build` bundles them into each logic function.
+
+### Packages installed at runtime
+
+Some packages cannot live inside a bundle: native addons such as `sharp`, and packages that load their own files from disk. List those in `logicFunctionExternalDependencies` in `package.json`:
+
+```json package.json
+{
+  "logicFunctionExternalDependencies": ["sharp"],
+  "dependencies": {
+    "sharp": "^0.35.5",
+    "zod": "^4.0.0"
+  }
+}
+```
+
+- The build leaves the listed packages out of the bundle, and the server installs only those next to your logic functions. Each entry must also appear under `dependencies`.
+- With an empty list (`[]`), which is what `twenty app init` generates, the server installs nothing. Your logic functions then run on a server that cannot reach a package registry.
+- Without the field, the server installs every package under `dependencies` before the first run, and `twenty app build` prints a warning. Apps created before this field existed keep working this way.
+
+Installed packages go into a runtime layer capped at 250MB unpacked, and a sync or install fails with a dependencies size error beyond that. UI libraries and dev tooling belong in `devDependencies`.
 
 <PageBanner illustration="card-page-frontend-architecture" />

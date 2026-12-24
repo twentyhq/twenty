@@ -16,6 +16,7 @@ const buildFlatApplication = (
   grantedCapabilities: [],
   grantedIframeMediaPermissions: [],
   allowedOutboundHosts: null,
+  logicFunctionExternalDependencies: null,
   packageJsonChecksum: 'package-json-checksum',
   yarnLockChecksum: 'yarn-lock-checksum',
   ...overrides,

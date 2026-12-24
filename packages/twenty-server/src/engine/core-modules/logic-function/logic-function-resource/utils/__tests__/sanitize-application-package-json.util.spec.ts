@@ -3,8 +3,9 @@ import { sanitizeApplicationPackageJson } from 'src/engine/core-modules/logic-fu
 describe('sanitizeApplicationPackageJson', () => {
   it('should drop scripts, SDK packages and local-protocol dependencies', () => {
     const sanitizedPackageJson = JSON.parse(
-      sanitizeApplicationPackageJson(
-        JSON.stringify({
+      sanitizeApplicationPackageJson({
+        logicFunctionExternalDependencies: null,
+        packageJsonContent: JSON.stringify({
           name: 'my-app',
           scripts: { postinstall: 'node setup.js' },
           dependencies: {
@@ -22,7 +23,7 @@ describe('sanitizeApplicationPackageJson', () => {
           },
           devDependencies: { '@acme/tooling': 'workspace:*' },
         }),
-      ),
+      }),
     );
 
     expect(sanitizedPackageJson).toEqual({
@@ -31,5 +32,37 @@ describe('sanitizeApplicationPackageJson', () => {
       optionalDependencies: { fsevents: '2.3.3' },
       devDependencies: { '@acme/tooling': 'workspace:*' },
     });
+  });
+
+  it('should keep only the declared external dependencies', () => {
+    const packageJsonContent = JSON.stringify({
+      dependencies: { sharp: '^0.35.5', zod: '^3.23.0' },
+      optionalDependencies: { fsevents: '2.3.3' },
+    });
+
+    expect(
+      JSON.parse(
+        sanitizeApplicationPackageJson({
+          packageJsonContent,
+          logicFunctionExternalDependencies: ['sharp'],
+        }),
+      ),
+    ).toEqual({
+      dependencies: { sharp: '^0.35.5' },
+      optionalDependencies: {},
+    });
+  });
+
+  it('should install nothing when the declared list is empty', () => {
+    expect(
+      JSON.parse(
+        sanitizeApplicationPackageJson({
+          packageJsonContent: JSON.stringify({
+            dependencies: { zod: '^3.23.0' },
+          }),
+          logicFunctionExternalDependencies: [],
+        }),
+      ),
+    ).toEqual({ dependencies: {} });
   });
 });

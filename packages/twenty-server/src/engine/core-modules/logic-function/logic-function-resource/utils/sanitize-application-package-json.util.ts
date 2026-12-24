@@ -18,10 +18,16 @@ const isInstallableDependency = ([packageName, versionRange]: [
 // twenty-sdk is build-time only and twenty-client-sdk is injected at runtime,
 // so neither is resolved by the layer install; lifecycle scripts are not needed
 // to populate node_modules. Both are dropped from the app-supplied manifest.
-export const sanitizeApplicationPackageJson = (
-  packageJsonRaw: string,
-): string => {
-  const { scripts: _scripts, ...packageJson } = JSON.parse(packageJsonRaw) as {
+export const sanitizeApplicationPackageJson = ({
+  packageJsonContent,
+  logicFunctionExternalDependencies,
+}: {
+  packageJsonContent: string;
+  logicFunctionExternalDependencies: string[] | null;
+}): string => {
+  const { scripts: _scripts, ...packageJson } = JSON.parse(
+    packageJsonContent,
+  ) as {
     scripts?: Record<string, string>;
     dependencies?: Record<string, string>;
     optionalDependencies?: Record<string, string>;
@@ -32,7 +38,12 @@ export const sanitizeApplicationPackageJson = (
 
     if (isDefined(sectionDependencies)) {
       packageJson[section] = Object.fromEntries(
-        Object.entries(sectionDependencies).filter(isInstallableDependency),
+        Object.entries(sectionDependencies).filter(
+          ([packageName, versionRange]) =>
+            isInstallableDependency([packageName, versionRange]) &&
+            (!isDefined(logicFunctionExternalDependencies) ||
+              logicFunctionExternalDependencies.includes(packageName)),
+        ),
       );
     }
   }

@@ -273,10 +273,12 @@ export class LogicFunctionResourceService {
     applicationUniversalIdentifier,
     workspaceId,
     inMemoryFolderPath,
+    logicFunctionExternalDependencies,
   }: {
     applicationUniversalIdentifier: string;
     workspaceId: string;
     inMemoryFolderPath: string;
+    logicFunctionExternalDependencies: string[] | null;
   }) {
     const yarnLockExists = await this.fileStorageService.checkFileExists({
       workspaceId,
@@ -325,9 +327,10 @@ export class LogicFunctionResourceService {
 
     await fs.writeFile(
       packageJsonPath,
-      sanitizeApplicationPackageJson(
-        await fs.readFile(packageJsonPath, 'utf-8'),
-      ),
+      sanitizeApplicationPackageJson({
+        packageJsonContent: await fs.readFile(packageJsonPath, 'utf-8'),
+        logicFunctionExternalDependencies,
+      }),
       'utf-8',
     );
   }

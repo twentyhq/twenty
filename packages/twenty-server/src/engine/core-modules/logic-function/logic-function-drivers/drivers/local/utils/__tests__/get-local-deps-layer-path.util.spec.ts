@@ -81,4 +81,23 @@ describe('getLocalDepsLayerPath', () => {
       ),
     );
   });
+
+  it('changes with the declared external dependencies', () => {
+    const undeclaredDepsLayerPath = getLocalDepsLayerPath(
+      buildFlatApplication({ logicFunctionExternalDependencies: null }),
+    );
+    const emptyDepsLayerPath = getLocalDepsLayerPath(
+      buildFlatApplication({ logicFunctionExternalDependencies: [] }),
+    );
+
+    expect(undeclaredDepsLayerPath).toBe(
+      getLocalDepsLayerPath(buildFlatApplication({})),
+    );
+    expect(emptyDepsLayerPath).not.toBe(undeclaredDepsLayerPath);
+    expect(
+      getLocalDepsLayerPath(
+        buildFlatApplication({ logicFunctionExternalDependencies: ['sharp'] }),
+      ),
+    ).not.toBe(emptyDepsLayerPath);
+  });
 });

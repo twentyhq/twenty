@@ -64,6 +64,7 @@ const MOCK_FLAT_APPLICATION: FlatApplication = {
   sdkClientCoreChecksum: null,
   frontComponentSharedDependenciesChecksum: null,
   frontComponentSharedDependenciesBuiltPath: null,
+  logicFunctionExternalDependencies: null,
 };
 
 const flatObjectMetadataMaps = [

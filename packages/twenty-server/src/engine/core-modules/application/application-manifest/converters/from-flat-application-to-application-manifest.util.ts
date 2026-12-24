@@ -13,6 +13,7 @@ export type FlatApplicationHeader = Pick<
   | 'grantedCapabilities'
   | 'grantedIframeMediaPermissions'
   | 'allowedOutboundHosts'
+  | 'logicFunctionExternalDependencies'
   | 'packageJsonChecksum'
   | 'yarnLockChecksum'
 >;
@@ -48,6 +49,12 @@ export const fromFlatApplicationToApplicationManifest = ({
     : {}),
   ...(isDefined(flatApplication.allowedOutboundHosts)
     ? { allowedOutboundHosts: flatApplication.allowedOutboundHosts }
+    : {}),
+  ...(isDefined(flatApplication.logicFunctionExternalDependencies)
+    ? {
+        logicFunctionExternalDependencies:
+          flatApplication.logicFunctionExternalDependencies,
+      }
     : {}),
   ...(isDefined(settingsFrontComponentUniversalIdentifier)
     ? {

@@ -50,6 +50,8 @@ export class LocalLayerManagerService {
           applicationUniversalIdentifier: flatApplication.universalIdentifier,
           workspaceId: flatApplication.workspaceId,
           inMemoryFolderPath: depsLayerPath,
+          logicFunctionExternalDependencies:
+            flatApplication.logicFunctionExternalDependencies,
         });
         await copyYarnEngineAndBuildDependencies(depsLayerPath);
         await fs.writeFile(depsReadySentinelPath, '');

@@ -105,7 +105,12 @@ export const buildApplication = async (
       platform: 'node',
       outdir: outputDir,
       outExtension: { '.js': '.mjs' },
-      external: LOGIC_FUNCTION_EXTERNAL_MODULES,
+      external: [
+        ...LOGIC_FUNCTION_EXTERNAL_MODULES,
+        ...(
+          options.manifest.application.logicFunctionExternalDependencies ?? []
+        ).flatMap((packageName) => [packageName, `${packageName}/*`]),
+      ],
       tsconfig: join(options.appPath, 'tsconfig.json'),
       sourcemap: true,
       metafile: true,

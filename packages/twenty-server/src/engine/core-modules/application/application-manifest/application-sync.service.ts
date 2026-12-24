@@ -21,6 +21,7 @@ import { resolveSyncedApplicationIframeMediaPermissions } from 'src/engine/core-
 import { toApplicationCapabilities } from 'src/engine/core-modules/application/utils/to-application-capabilities.util';
 import { toApplicationBillingPricesOrThrow } from 'src/engine/core-modules/application/utils/to-application-billing-prices-or-throw.util';
 import { toAllowedOutboundHostsOrThrow } from 'src/engine/core-modules/application/utils/to-allowed-outbound-hosts-or-throw.util';
+import { toLogicFunctionExternalDependenciesOrThrow } from 'src/engine/core-modules/application/utils/to-logic-function-external-dependencies-or-throw.util';
 import { toRequestedIframeMediaPermissionsOrThrow } from 'src/engine/core-modules/application/utils/to-requested-iframe-media-permissions-or-throw.util';
 import { ApplicationManifestMigrationService } from 'src/engine/core-modules/application/application-manifest/application-manifest-migration.service';
 import { ApplicationUninstallService } from 'src/engine/core-modules/application/application-manifest/services/application-uninstall.service';
@@ -103,6 +104,9 @@ export class ApplicationSyncService {
       manifest.application.requestedIframeMediaPermissions,
     );
     toAllowedOutboundHostsOrThrow(manifest.application.allowedOutboundHosts);
+    toLogicFunctionExternalDependenciesOrThrow(
+      manifest.application.logicFunctionExternalDependencies,
+    );
     toApplicationBillingPricesOrThrow(manifest.application.billing?.prices);
 
     const ownerFlatApplication: FlatApplication = dryRun
@@ -221,6 +225,10 @@ export class ApplicationSyncService {
       allowedOutboundHosts: toAllowedOutboundHostsOrThrow(
         manifest.application.allowedOutboundHosts,
       ),
+      logicFunctionExternalDependencies:
+        toLogicFunctionExternalDependenciesOrThrow(
+          manifest.application.logicFunctionExternalDependencies,
+        ),
       logicFunctionLayerId: null,
       requestedRoleId: null,
       defaultRole: null,
@@ -344,6 +352,10 @@ export class ApplicationSyncService {
         allowedOutboundHosts: toAllowedOutboundHostsOrThrow(
           manifest.application.allowedOutboundHosts,
         ),
+        logicFunctionExternalDependencies:
+          toLogicFunctionExternalDependenciesOrThrow(
+            manifest.application.logicFunctionExternalDependencies,
+          ),
         frontComponentSharedDependenciesChecksum,
         frontComponentSharedDependenciesBuiltPath,
         applicationRegistrationId: resolvedRegistrationId,

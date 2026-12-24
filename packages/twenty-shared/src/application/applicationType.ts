@@ -47,6 +47,8 @@ export type ApplicationManifest = SyncableEntityOptions & {
   healthCheckLogicFunction?: HealthCheckLogicFunctionApplicationManifest;
   settingsFrontComponent?: SettingsFrontComponentApplicationManifest;
   frontComponentSharedDependencies?: FrontComponentSharedDependenciesManifest;
+  // Packages installed next to logic functions at run time. Left out, every dependency is installed.
+  logicFunctionExternalDependencies?: string[];
   /**
    * @deprecated Use `defineSettingsFrontComponent()` (exposed on the manifest
    * as `settingsFrontComponent`) instead. This property is ignored.

@@ -1,0 +1,2 @@
+export const ADD_APPLICATION_LOGIC_FUNCTION_EXTERNAL_DEPENDENCIES_UPGRADE_COMMAND_NAME =
+  '2.76.0_AddApplicationLogicFunctionExternalDependenciesFastInstanceCommand_1798123400340';

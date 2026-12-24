@@ -40,4 +40,35 @@ describe('getLambdaDepsLayerName', () => {
       }),
     ).toBe(`depsv1-${APPLICATION_UNIVERSAL_IDENTIFIER}-abc123`);
   });
+
+  it('keeps the name of an application that declares no external dependencies', () => {
+    expect(
+      getLambdaDepsLayerName({
+        flatApplication: buildFlatApplication({
+          logicFunctionExternalDependencies: null,
+        }),
+        namespace: 'ns123',
+      }),
+    ).toBe(`depsv1-ns123-${APPLICATION_UNIVERSAL_IDENTIFIER}-abc123`);
+  });
+
+  it('names a separate layer for each declared set of external dependencies', () => {
+    const getLayerName = (logicFunctionExternalDependencies: string[]) =>
+      getLambdaDepsLayerName({
+        flatApplication: buildFlatApplication({
+          logicFunctionExternalDependencies,
+        }),
+        namespace: 'ns123',
+      });
+
+    expect(getLayerName([])).toMatch(
+      new RegExp(
+        `^depsv1-ns123-${APPLICATION_UNIVERSAL_IDENTIFIER}-abc123-external-[0-9a-f]{12}$`,
+      ),
+    );
+    expect(getLayerName(['sharp'])).not.toBe(getLayerName([]));
+    expect(getLayerName(['sharp', 'bcrypt'])).toBe(
+      getLayerName(['bcrypt', 'sharp']),
+    );
+  });
 });

@@ -13,6 +13,7 @@
     "react",
     "react-dom/client"
   ],
+  "logicFunctionExternalDependencies": [],
   "scripts": {
     "twenty": "twenty",
     "lint": "oxlint -c .oxlintrc.json .",

@@ -475,7 +475,11 @@ export class LambdaLayerManagerService {
       );
 
     return {
-      packageJson: sanitizeApplicationPackageJson(packageJsonContent),
+      packageJson: sanitizeApplicationPackageJson({
+        packageJsonContent,
+        logicFunctionExternalDependencies:
+          flatApplication.logicFunctionExternalDependencies,
+      }),
       yarnLock: yarnLockContent,
     };
   }

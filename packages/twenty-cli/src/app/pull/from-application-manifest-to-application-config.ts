@@ -16,6 +16,7 @@ const APPLICATION_PROPERTIES_TO_STRIP = [
   'settingsFrontComponent',
   'settingsCustomTabFrontComponentUniversalIdentifier',
   'frontComponentSharedDependencies',
+  'logicFunctionExternalDependencies',
   'logoUrl',
   'screenshots',
 ] as const;

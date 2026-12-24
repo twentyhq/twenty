@@ -14,6 +14,7 @@ import {
 import { addMissingFieldOptionIds } from '@/app/manifest/utils/add-missing-field-option-ids';
 import { fromRoleConfigToRoleManifest } from '@/app/manifest/utils/from-role-config-to-role-manifest';
 import { extractFrontComponentSharedDependencies } from '@/app/manifest/utils/extract-front-component-shared-dependencies';
+import { extractLogicFunctionExternalDependencies } from '@/app/manifest/utils/extract-logic-function-external-dependencies';
 import { validateConditionalAvailabilityUsage } from '@/app/manifest/utils/validate-conditional-availability-usage';
 import { validateAgentRolesWithinApplicationRole } from '@/app/manifest/utils/validate-agent-roles-within-application-role';
 import { resolveAppSystemPermissionFlag } from '@/app/project/resolve-app-system-permission-flag';
@@ -771,6 +772,15 @@ export const buildManifest = async (
 
   errors.push(...sharedDependenciesErrors);
 
+  const {
+    externalDependencies,
+    errors: externalDependenciesErrors,
+    warnings: externalDependenciesWarnings,
+  } = await extractLogicFunctionExternalDependencies(appPath);
+
+  errors.push(...externalDependenciesErrors);
+  warnings.push(...externalDependenciesWarnings);
+
   const resolvedDefaultRoleUniversalIdentifier =
     applicationConfig?.defaultRoleUniversalIdentifier ??
     (applicationRoleUniversalIdentifiers.length === 1
@@ -855,6 +865,9 @@ export const buildManifest = async (
               : {}),
             ...(isDefined(sharedDependencies)
               ? { frontComponentSharedDependencies: sharedDependencies }
+              : {}),
+            ...(isDefined(externalDependencies)
+              ? { logicFunctionExternalDependencies: externalDependencies }
               : {}),
           };
         })()

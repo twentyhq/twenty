@@ -8,6 +8,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- **`logicFunctionExternalDependencies` in `package.json`.** Lists the packages that must be installed next to your logic functions at run time, such as native addons like `sharp`. `twenty app build` leaves them out of the bundle and the server installs only those; with `[]`, which `twenty app init` now generates, it installs nothing, so the app runs on a server without registry access. Without the field every package under `dependencies` is still installed, and the build prints a warning. Requires Twenty 2.76.
+
 - **`creditsUsedMicro` is optional on `chargeCredits` for a declared operation.** `chargeCredits({ operation: 'recordMeeting', quantity: 12 })` charges the amount per unit set for the operation under **Operation credits**, in the **Config** tab of your app in **Settings > Developers > Apps**. A workspace keeps the amount it installed your app with. Sending `creditsUsedMicro` still charges that amount instead, and it stays required without `operation`. A charge with no amount sent and none set is refused and logged. Requires Twenty 2.75.
 
 - **Visibility rules written as text or with `ruleExpression` for tabs, widgets, navigation menu items and view fields.** Write `conditionalAvailability: 'currentRecord.stage == "PROPOSAL"'` or `eq(field('currentRecord.stage'), 'PROPOSAL')`. `ruleExpression` now also has the array functions visibility rules use, such as `everyEquals` and `someDefined`. View fields now accept `conditionalAvailability`, and `twenty app pull` writes these rules as text. Requires Twenty 2.75.
