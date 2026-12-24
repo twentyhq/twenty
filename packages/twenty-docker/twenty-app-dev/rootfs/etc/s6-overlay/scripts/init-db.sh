@@ -41,10 +41,10 @@ if ! yarn clickhouse:migrate:prod; then
 fi
 step_done
 
-has_schema=$(PGPASSWORD=twenty psql -h localhost -U twenty -d default -tAc \
-  "SELECT EXISTS (SELECT 1 FROM information_schema.schemata WHERE schema_name = 'core')")
+is_initialized=$(PGPASSWORD=twenty psql -h localhost -U twenty -d default -tAc \
+  "SELECT to_regclass('core.\"upgradeMigration\"') IS NOT NULL OR (to_regnamespace('core') IS NOT NULL AND EXISTS (SELECT 1 FROM pg_namespace WHERE nspname ~ '^workspace_'))")
 
-if [ "$has_schema" = "f" ]; then
+if [ "$is_initialized" = "f" ]; then
   step_start "Running initial database setup and migrations"
   yarn database:init:prod
   step_done
