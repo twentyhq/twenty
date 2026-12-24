@@ -1,16 +1,13 @@
 import {
   type ApplicationPermissionGrant,
   getRoleApplicationUniversalIdentifier,
+  resolveApplicationPermissionGrant,
 } from 'twenty-shared/application';
 
 import { type UniversalFlatRoleApplication } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-role-application.type';
 
 export const fromApplicationPermissionGrantToUniversalFlatRoleApplication = ({
-  applicationPermissionGrant: {
-    applicationUniversalIdentifier: authorizedApplicationUniversalIdentifier,
-    canAccessApplication,
-    canAccessAllPermissionFlags,
-  },
+  applicationPermissionGrant,
   roleUniversalIdentifier,
   applicationUniversalIdentifier,
   now,
@@ -19,17 +16,25 @@ export const fromApplicationPermissionGrantToUniversalFlatRoleApplication = ({
   roleUniversalIdentifier: string;
   applicationUniversalIdentifier: string;
   now: string;
-}): UniversalFlatRoleApplication => ({
-  universalIdentifier: getRoleApplicationUniversalIdentifier({
+}): UniversalFlatRoleApplication => {
+  const {
+    applicationUniversalIdentifier: authorizedApplicationUniversalIdentifier,
+    canAccessApplication,
+    canAccessAllPermissionFlags,
+  } = resolveApplicationPermissionGrant(applicationPermissionGrant);
+
+  return {
+    universalIdentifier: getRoleApplicationUniversalIdentifier({
+      applicationUniversalIdentifier,
+      roleUniversalIdentifier,
+      authorizedApplicationUniversalIdentifier,
+    }),
     applicationUniversalIdentifier,
     roleUniversalIdentifier,
     authorizedApplicationUniversalIdentifier,
-  }),
-  applicationUniversalIdentifier,
-  roleUniversalIdentifier,
-  authorizedApplicationUniversalIdentifier,
-  canAccessApplication,
-  canAccessAllPermissionFlags,
-  createdAt: now,
-  updatedAt: now,
-});
+    canAccessApplication,
+    canAccessAllPermissionFlags,
+    createdAt: now,
+    updatedAt: now,
+  };
+};

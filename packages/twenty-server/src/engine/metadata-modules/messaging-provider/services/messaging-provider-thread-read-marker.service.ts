@@ -75,7 +75,7 @@ export class MessagingProviderThreadReadMarkerService {
       payload: { messagingProviderName: messagingProvider.name, ...payload },
       authContext: buildSystemAuthContext(workspaceId),
       shouldEnforceUsageLimits: true,
-      toException: (reason) =>
+      toException: ({ reason }) =>
         new MessagingProviderException(
           `markThreadAsRead logic function of messaging provider ${messagingProvider.id} ${reason}`,
           MessagingProviderExceptionCode.MARK_THREAD_AS_READ_FAILED,

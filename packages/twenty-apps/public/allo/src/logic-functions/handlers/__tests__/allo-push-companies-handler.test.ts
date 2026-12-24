@@ -1,5 +1,6 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { ALLO_APPLICATION_VARIABLE_KEYS } from 'src/constants/allo-application-variables.constant';
 import { fakeLogicFunctionSdk } from 'src/logic-functions/services/__tests__/fake-logic-function-sdk';
 
 vi.mock('twenty-sdk/logic-function', async (importOriginal) => {
@@ -25,6 +26,11 @@ const enqueuedPayloads = () =>
 describe('alloPushCompaniesHandler', () => {
   beforeEach(() => {
     fakeLogicFunctionSdk.reset();
+    vi.stubEnv(ALLO_APPLICATION_VARIABLE_KEYS.isContactSyncEnabled, 'true');
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
   });
 
   it('should queue the edited companies once for each Allo team', async () => {
@@ -84,7 +90,7 @@ describe('alloPushCompaniesHandler', () => {
 
     expect(fakeLogicFunctionSdk.enqueuedJobs).toEqual([
       expect.objectContaining({
-        limiter: { max: 1, durationMs: 20_000 },
+        limiter: { max: 1, durationMs: 90_000 },
         jobs: [expect.anything(), expect.anything()],
       }),
     ]);
@@ -96,5 +102,20 @@ describe('alloPushCompaniesHandler', () => {
     });
 
     expect(enqueuedPayloads()).toEqual([]);
+  });
+
+  it('should queue nothing while the contact sync is off', async () => {
+    vi.stubEnv(ALLO_APPLICATION_VARIABLE_KEYS.isContactSyncEnabled, 'false');
+    fakeLogicFunctionSdk.setConnection({
+      id: 'connection-1',
+      accessToken: API_KEY,
+    });
+
+    await expect(
+      alloPushCompaniesHandler({
+        events: [{ properties: { after: { id: 'company-1', name: 'Acme' } } }],
+      }),
+    ).resolves.toEqual({ scheduledCompanyCount: 0 });
+    expect(fakeLogicFunctionSdk.enqueuedJobs).toEqual([]);
   });
 });

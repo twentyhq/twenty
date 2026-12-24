@@ -4,5 +4,7 @@ import { type RecordsPermissionsGrant } from '@/application/rolePermissionGrants
 export const resolveCreateGrant = ({
   canCreateAllRecords,
   canUpdateAllRecords,
-}: RecordsPermissionsGrant): boolean | undefined =>
-  canCreateAllRecords ?? canUpdateAllRecords;
+}: Pick<
+  RecordsPermissionsGrant,
+  'canCreateAllRecords' | 'canUpdateAllRecords'
+>): boolean | undefined => canCreateAllRecords ?? canUpdateAllRecords;

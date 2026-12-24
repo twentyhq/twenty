@@ -1,6 +1,5 @@
 import {
   getApplicationGrantRoleUniversalIdentifier,
-  getInboxChannelPermission,
   getObjectPermissionUniversalIdentifier,
   type RolePermissionGrants,
 } from 'twenty-shared/application';
@@ -407,8 +406,8 @@ const buildDesiredGrantRoleUniversalFlatEntityMaps = ({
           grantPermissions.recordsPermissions?.canDestroyAllRecords ?? false,
         canUpdateAllSettings: grantPermissions.canUpdateAllSettings ?? false,
         canAccessAllTools: grantPermissions.canAccessAllTools ?? false,
-        canAccessAllAgentChatChannels:
-          getInboxChannelPermission(grantPermissions) ?? false,
+        canAccessAllInboxChannels:
+          grantPermissions.canAccessAllInboxChannels ?? false,
         canAccessAllApplications:
           grantPermissions.canAccessAllApplications ?? false,
         isEditable: false,
@@ -438,6 +437,7 @@ const buildDesiredGrantRoleUniversalFlatEntityMaps = ({
         agentUniversalIdentifier: null,
         apiKeyId: null,
         webhookUniversalIdentifier: null,
+        workflowUniversalIdentifier: null,
         targetApplicationUniversalIdentifier:
           targetFlatApplication.universalIdentifier,
       },

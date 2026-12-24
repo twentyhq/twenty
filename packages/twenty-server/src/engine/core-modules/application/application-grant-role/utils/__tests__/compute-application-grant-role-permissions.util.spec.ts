@@ -30,7 +30,7 @@ const applicationPermission = (
   values: Partial<
     Omit<ApplicationPermissionGrant, 'applicationUniversalIdentifier'>
   > = {},
-): ApplicationPermissionGrant => ({
+): Required<ApplicationPermissionGrant> => ({
   applicationUniversalIdentifier,
   canAccessApplication: false,
   canAccessAllPermissionFlags: false,
@@ -50,7 +50,7 @@ const buildPendingPermissions = ({
   objects = [],
   canUpdateAllSettings = false,
   canAccessAllTools = false,
-  canAccessAllAgentChatChannels = false,
+  canAccessAllInboxChannels = false,
   canAccessAllApplications = false,
   applicationPermissions = [],
   permissionFlagUniversalIdentifiers = [],
@@ -70,8 +70,7 @@ const buildPendingPermissions = ({
   },
   canUpdateAllSettings,
   canAccessAllTools,
-  canAccessAllInboxChannels: canAccessAllAgentChatChannels,
-  canAccessAllAgentChatChannels,
+  canAccessAllInboxChannels,
   canAccessAllApplications,
   applicationPermissions,
   permissionFlagUniversalIdentifiers,
@@ -205,10 +204,9 @@ const testCases: EachTestingContext<GrantTestContext>[] = [
       expectedPendingPermissions: buildPendingPermissions({
         canUpdateAllSettings: true,
         canAccessAllTools: true,
-        canAccessAllAgentChatChannels: true,
+        canAccessAllInboxChannels: true,
         canAccessAllApplications: true,
       }),
-      // its own application needs no approval, so it keeps access while all applications are pending
       expectedRequestedPermissionsWithoutPending: buildPermissions({
         applicationPermissions: [
           applicationPermission(OWN_APP, {

@@ -1,5 +1,6 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { ALLO_APPLICATION_VARIABLE_KEYS } from 'src/constants/allo-application-variables.constant';
 import { ALLO_PUSH_PEOPLE_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import alloPushPeopleOnPersonUpdated from 'src/logic-functions/allo-push-people-on-person-updated';
 import { fakeLogicFunctionSdk } from 'src/logic-functions/services/__tests__/fake-logic-function-sdk';
@@ -52,10 +53,15 @@ describe('allo-push-people-on-person-updated', () => {
 describe('alloPushPeopleHandler', () => {
   beforeEach(() => {
     fakeLogicFunctionSdk.reset();
+    vi.stubEnv(ALLO_APPLICATION_VARIABLE_KEYS.isContactSyncEnabled, 'true');
     fakeLogicFunctionSdk.setConnection({
       id: CONNECTION_ID,
       accessToken: API_KEY,
     });
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
   });
 
   it('should queue, for each Allo connection, the people Allo can take', async () => {
@@ -131,9 +137,20 @@ describe('alloPushPeopleHandler', () => {
 
     expect(fakeLogicFunctionSdk.enqueuedJobs).toEqual([
       expect.objectContaining({
-        limiter: { max: 1, durationMs: 20_000 },
+        limiter: { max: 1, durationMs: 90_000 },
         jobs: [expect.anything(), expect.anything()],
       }),
     ]);
+  });
+
+  it('should queue nobody while the contact sync is off', async () => {
+    vi.stubEnv(ALLO_APPLICATION_VARIABLE_KEYS.isContactSyncEnabled, 'false');
+
+    await expect(
+      alloPushPeopleHandler({
+        events: [{ properties: { after: buildPerson(1) } }],
+      }),
+    ).resolves.toEqual({ scheduledPersonCount: 0 });
+    expect(fakeLogicFunctionSdk.enqueuedJobs).toEqual([]);
   });
 });

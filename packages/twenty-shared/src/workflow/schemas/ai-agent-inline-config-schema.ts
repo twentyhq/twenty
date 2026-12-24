@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { aiRunScopeSchema } from '@/ai/schemas/ai-run-scope-schema';
+import { aiRunScopeSchema } from '@/application/aiRunScopeSchema';
 import { modelConfigurationSchema } from '@/ai/schemas/internal/model-configuration-schema';
 
 export const workflowAiAgentInlineConfigSchema = z.strictObject({

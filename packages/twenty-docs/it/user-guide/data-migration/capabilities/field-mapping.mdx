@@ -99,6 +99,12 @@ Le date scritte con le barre vengono lette con il mese per primo, quindi `DD/MM/
 ["jane@twenty.com","jane.doe@twenty.com"]
 ```
 
+* Se il campo contiene categorie, usa **Email / Categorie email** per associare ciascun indirizzo a un valore di categoria. Gli indirizzi vengono associati in minuscolo:
+
+```
+{"jane@twenty.com":"WORK","jane.doe@twenty.com":"PERSONAL"}
+```
+
 ### Campi ID {#id-fields}
 
 Specificare un `id` durante l'importazione è facoltativo. Twenty ne genera automaticamente uno se non viene fornito.
@@ -162,6 +168,19 @@ Telefono è un campo annidato con più colonne. Se il prefisso telefonico è vuo
 * **Telefoni / Numero di telefono principale**: Il numero di telefono (es. `4159095555`)
 * **Telefoni / Codice paese del telefono principale**: Codice paese (es. `US`)
 * **Telefoni / Prefisso di chiamata del telefono principale**: Prefisso di chiamata (es. `+1`)
+
+Se il campo ha categorie:
+
+* **Telefoni / Categoria numero di telefono principale**: La categoria del numero principale. I valori vengono abbinati alle categorie del campo in base al valore o all'etichetta (`MOBILE` o `Mobile`). I valori che non corrispondono ad alcuna categoria possono essere abbinati manualmente a una categoria nel passaggio di mappatura delle colonne.
+* **Telefoni / Numeri di telefono aggiuntivi**: Ogni numero aggiuntivo può avere una `category` facoltativa:
+
+```
+[{"number":"698765432","callingCode":"+33","countryCode":"FR","category":"WORK"}]
+```
+
+### Categorie di telefoni ed email {#phone-and-email-categories}
+
+Le colonne delle categorie sono disponibili solo per i campi Telefoni ed Email che hanno le categorie attivate nelle impostazioni del campo, in **Impostazioni → Modello dati**. Utilizzano le stesse colonne di un'esportazione CSV, quindi puoi reimportare un'esportazione. L'importazione non crea nuove categorie: una categoria non configurata nel campo viene contrassegnata come errore nel passaggio di convalida.
 
 ### Campi valutazione {#rating-fields}
 

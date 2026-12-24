@@ -13,4 +13,5 @@ export type TargetApplicationProduct = {
     >[];
   };
   quantity: number;
+  connectedAccountCountsPerMember?: number[];
 };

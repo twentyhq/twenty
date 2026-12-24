@@ -46,6 +46,7 @@ export interface ApplicationWorkspaceAuthContext extends BaseWorkspaceAuthContex
   actingWorkflow?: ActingWorkflow;
   // The agent named in the token only narrows its roles; unlike actingAgent, writes are not attributed to it
   agentId?: string;
+  workflowId?: string;
   limits?: AccessLimit[];
 }
 

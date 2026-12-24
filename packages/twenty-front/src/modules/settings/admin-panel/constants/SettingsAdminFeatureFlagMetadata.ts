@@ -74,8 +74,8 @@ export const SETTINGS_ADMIN_FEATURE_FLAG_METADATA: Record<
     label: msg`Metadata sharing`,
     description: msg`Let creators share their private workflows with other members.`,
   },
-  [FeatureFlagKey.IS_APPLICATION_REGISTRATION_PRICING_ENABLED]: {
-    label: msg`Application pricing settings`,
-    description: msg`Let developers set the prices of their applications in the registration settings instead of the manifest.`,
+  [FeatureFlagKey.IS_ALL_VIEWS_ENABLED]: {
+    label: msg`All views`,
+    description: msg`Show views as pills with an All views menu, and edit a view as a draft until it is saved.`,
   },
 };

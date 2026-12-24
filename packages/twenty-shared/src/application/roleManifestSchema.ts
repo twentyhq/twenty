@@ -8,7 +8,6 @@ import {
   applicationPermissionGrantSchema,
   recordsPermissionsGrantSchema,
 } from '@/application/rolePermissionGrantsSchema';
-import { inboxChannelPermissionFieldsSchema } from '@/application/internal/inboxChannelPermissionFieldsSchema';
 import { RowLevelPermissionPredicateGroupLogicalOperator } from '@/types/RowLevelPermissionPredicateGroupLogicalOperator';
 import { RowLevelPermissionPredicateOperand } from '@/types/RowLevelPermissionPredicateOperand';
 
@@ -97,24 +96,21 @@ const objectRecordsPermissionsManifestSchema = z.strictObject({
   ...fieldRestrictionsManifestSchema.shape,
 });
 
-export const roleManifestSchema = inboxChannelPermissionFieldsSchema
-  .safeExtend({
-    universalIdentifier: z.string(),
-    label: z.string(),
-    description: z.string().optional(),
-    icon: z.string().optional(),
-    canBeAssignedToUsers: z.boolean().optional(),
-    canBeAssignedToAgents: z.boolean().optional(),
-    canBeAssignedToApiKeys: z.boolean().optional(),
-    canUpdateAllSettings: z.boolean().optional(),
-    canAccessAllTools: z.boolean().optional(),
-    canAccessAllApplications: z.boolean().optional(),
-    applicationPermissions: z
-      .array(applicationPermissionGrantSchema)
-      .optional(),
-    permissionFlagUniversalIdentifiers: z.array(z.string()).optional(),
-    recordsPermissions: recordsPermissionsGrantSchema.extend({
-      objects: z.array(objectRecordsPermissionsManifestSchema),
-    }),
-  })
-  .strict() satisfies z.ZodType<RoleManifest>;
+export const roleManifestSchema = z.strictObject({
+  universalIdentifier: z.string(),
+  label: z.string(),
+  description: z.string().optional(),
+  icon: z.string().optional(),
+  canBeAssignedToUsers: z.boolean().optional(),
+  canBeAssignedToAgents: z.boolean().optional(),
+  canBeAssignedToApiKeys: z.boolean().optional(),
+  canUpdateAllSettings: z.boolean().optional(),
+  canAccessAllTools: z.boolean().optional(),
+  canAccessAllInboxChannels: z.boolean().optional(),
+  canAccessAllApplications: z.boolean().optional(),
+  applicationPermissions: z.array(applicationPermissionGrantSchema).optional(),
+  permissionFlagUniversalIdentifiers: z.array(z.string()).optional(),
+  recordsPermissions: recordsPermissionsGrantSchema.extend({
+    objects: z.array(objectRecordsPermissionsManifestSchema),
+  }),
+}) satisfies z.ZodType<RoleManifest>;

@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.0.3
+
+- Start batches of people and companies sent to Allo 90 seconds apart instead of
+  20, so that they rarely overlap and a large sync finishes sooner.
+
+## 1.0.2
+
+- Remove the lines about Contact sync to Allo that 1.0.1 added to App logs.
+
+## 1.0.1
+
+- Show in App logs when Contact sync to Allo is turned on or off, how many
+  people and company updates were sent, who was skipped, and why a batch is
+  tried again.
+
 ## 1.0.0
 
 - Connect Allo with an API key; the signed webhook is registered automatically.
@@ -25,15 +40,17 @@
   added, with their transcripts and summaries but no audio. They are filed on
   people already in Twenty, and nobody is added for them. Calls Twenty already
   logged are left as they are.
-- Save each person with a phone number as an Allo contact when they are added
-  or edited in Twenty, taking over the Allo contact that already has their
-  number. A number shared by several people gets one contact per person. The
-  people already in Twenty are saved when a connection is added. Each contact
-  is filed on its company in Allo, saved or matched by name the first time,
-  and later edits to the company's name or website are sent to Allo
-  (a website cleared in Twenty stays in Allo). Each contact gets a Twenty
-  field with the link to the person in Twenty, except on Allo accounts still
-  on Allo's older contact model. People and companies keep the id of their
-  Allo contact or company in a read-only Allo field, so a workspace connects
-  to one Allo team.
+- Turn on Contact sync to Allo in the app's Sync tab to save each person with a
+  phone number as an Allo contact, taking over the Allo contact that already
+  has their number. It is off by default. Turning it on sends the people
+  already in Twenty, then each person added or edited. Turning it off stops
+  sending and leaves the contacts in Allo. Turning it on again, or connecting
+  Allo while it is on, sends everyone again. A number shared by several people
+  gets one contact per person. Each contact is filed on its company in Allo,
+  saved or matched by name the first time, and later edits to the company's
+  name or website are sent to Allo (a website cleared in Twenty stays in Allo).
+  Each contact gets a Twenty field with the link to the person in Twenty,
+  except on Allo accounts still on Allo's older contact model. People and
+  companies keep the id of their Allo contact or company in a read-only Allo
+  field, so a workspace connects to one Allo team.
   The Allo key needs the CRM_READ and CRM_WRITE scopes for this.

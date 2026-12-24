@@ -30,7 +30,7 @@ const buildFlatRole = (
 ): FlatRole => ({
   ...FLAT_ENTITY_DEFAULTS,
   label: 'Role',
-  canAccessAllAgentChatChannels: false,
+  canAccessAllInboxChannels: false,
   canAccessAllApplications: false,
   canReadAllObjectRecords: false,
   canCreateAllObjectRecords: false,
@@ -72,10 +72,12 @@ const buildFlatRoleTarget = (
   agentId: null,
   apiKeyId: null,
   webhookId: null,
+  workflowId: null,
   targetApplicationId: null,
   targetApplicationUniversalIdentifier: null,
   agentUniversalIdentifier: null,
   webhookUniversalIdentifier: null,
+  workflowUniversalIdentifier: null,
   roleUniversalIdentifier: 'role-universal-identifier',
   ...flatRoleTarget,
 });

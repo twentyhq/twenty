@@ -7,7 +7,6 @@ import { type RecordsPermissions } from '@/application/recordsPermissionActionTy
 import { type RowLevelRecordsPermissionsManifest } from '@/application/roleManifestType';
 import { buildRecordsPermissions } from '@/application/utils/buildRecordsPermissions';
 import { buildRoleAccessFromGrants } from '@/application/utils/buildRoleAccessFromGrants';
-import { getInboxChannelPermission } from '@/application/utils/getInboxChannelPermission';
 import { getRowLevelRestrictionSignature } from '@/application/utils/getRowLevelRestrictionSignature';
 import { resolveRecordsPermissions } from '@/application/utils/resolveRecordsPermissions';
 
@@ -88,7 +87,7 @@ export const resolveEffectiveGrants = ({
       ),
     ),
     roleAccess: buildRoleAccessFromGrants({ grants }),
-    canAccessAllInboxChannels: getInboxChannelPermission(grants) ?? false,
+    canAccessAllInboxChannels: grants.canAccessAllInboxChannels ?? false,
   };
 };
 

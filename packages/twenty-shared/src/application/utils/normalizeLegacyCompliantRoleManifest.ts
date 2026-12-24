@@ -9,7 +9,6 @@ import {
   type LegacyRowLevelPermissionPredicateGroupManifest,
   type RowLevelPermissionRuleManifest,
 } from '@/application/roleManifestType';
-import { getInboxChannelPermission } from '@/application/utils/getInboxChannelPermission';
 import { resolveCreateGrant } from '@/application/utils/resolveCreateGrant';
 import { nestRowLevelPermissionRuleManifests } from '@/application/utils/nestRowLevelPermissionRuleManifests';
 import { isDefined } from '@/utils/validation/isDefined';
@@ -130,10 +129,8 @@ export const normalizeLegacyCompliantRoleManifest = ({
     rowLevelPermissionPredicates: predicates = [],
     ...roleWithoutRecordsPermissions
   } = role;
-  const canAccessAllChannels = getInboxChannelPermission({
-    canAccessAllInboxChannels,
-    canAccessAllAgentChatChannels,
-  });
+  const canAccessAllChannels =
+    canAccessAllInboxChannels ?? canAccessAllAgentChatChannels;
   const allRecordsPermissions = pickDefinedAllRecordsPermissions({
     canReadAllRecords:
       recordsPermissions.canReadAllRecords ?? canReadAllObjectRecords,

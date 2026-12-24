@@ -1,6 +1,5 @@
 import { z } from 'zod';
 
-import { inboxChannelPermissionFieldsSchema } from '@/application/internal/inboxChannelPermissionFieldsSchema';
 import { type RecordsPermissions } from '@/application/recordsPermissionActionType';
 
 export const recordsPermissionsGrantSchema = z.strictObject({
@@ -25,22 +24,19 @@ export const roleRecordsPermissionsGrantSchema =
 
 export const applicationPermissionGrantSchema = z.strictObject({
   applicationUniversalIdentifier: z.string(),
-  canAccessApplication: z.boolean(),
-  canAccessAllPermissionFlags: z.boolean(),
+  canAccessApplication: z.boolean().optional(),
+  canAccessAllPermissionFlags: z.boolean().optional(),
 });
 
-export const rolePermissionGrantsSchema = inboxChannelPermissionFieldsSchema
-  .safeExtend({
-    recordsPermissions: roleRecordsPermissionsGrantSchema.optional(),
-    canUpdateAllSettings: z.boolean().optional(),
-    canAccessAllTools: z.boolean().optional(),
-    canAccessAllApplications: z.boolean().optional(),
-    applicationPermissions: z
-      .array(applicationPermissionGrantSchema)
-      .optional(),
-    permissionFlagUniversalIdentifiers: z.array(z.string()).optional(),
-  })
-  .strict();
+export const rolePermissionGrantsSchema = z.strictObject({
+  recordsPermissions: roleRecordsPermissionsGrantSchema.optional(),
+  canUpdateAllSettings: z.boolean().optional(),
+  canAccessAllTools: z.boolean().optional(),
+  canAccessAllInboxChannels: z.boolean().optional(),
+  canAccessAllApplications: z.boolean().optional(),
+  applicationPermissions: z.array(applicationPermissionGrantSchema).optional(),
+  permissionFlagUniversalIdentifiers: z.array(z.string()).optional(),
+});
 
 export type RecordsPermissionsGrant = z.infer<
   typeof recordsPermissionsGrantSchema

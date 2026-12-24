@@ -6,7 +6,7 @@ import {
   isNonEmptyArray,
 } from 'twenty-shared/utils';
 
-import { findFlatRoleTargetFromForeignKey } from 'src/engine/metadata-modules/flat-role-target/utils/find-flat-role-target-from-foreign-key.util';
+import { type RoleIdsByTarget } from 'src/engine/metadata-modules/role-target/types/role-ids-by-target.type';
 import { type PermissionsAuthContext } from 'src/engine/permissions/principal/types/permissions-auth-context.type';
 import {
   type PermissionsApplicationPrincipal,
@@ -24,11 +24,6 @@ import {
 import { resolveApplicationRoleId } from 'src/engine/permissions/internal/principal/utils/resolve-application-role-id.util';
 import { isOAuthOnlyApplication } from 'src/engine/core-modules/application/utils/is-oauth-only-application.util';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
-import { type FlatWorkspaceMember } from 'src/engine/core-modules/user/types/flat-workspace-member.type';
-import { type FlatWorkspaceMemberMaps } from 'src/engine/core-modules/user/types/flat-workspace-member-maps.type';
-import { type FlatRoleTarget } from 'src/engine/metadata-modules/flat-role-target/types/flat-role-target.type';
-import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
-import { type UserWorkspaceRoleMap } from 'src/engine/metadata-modules/role-target/types/user-workspace-role-map.type';
 import { isPermissionMainPrincipalWorkspaceMember } from 'src/engine/permissions/internal/principal/utils/is-permission-main-principal-workspace-member.util';
 
 type PermissionsPrincipalsFlatApplication = Pick<
@@ -37,26 +32,14 @@ type PermissionsPrincipalsFlatApplication = Pick<
 >;
 
 export type PermissionsPrincipalsRoleMaps = {
-  flatWorkspaceMemberMaps?: {
-    byId: Partial<Record<string, Pick<FlatWorkspaceMember, 'userId'>>>;
-    userWorkspaceIdByUserId: FlatWorkspaceMemberMaps['userWorkspaceIdByUserId'];
-  };
-  userWorkspaceRoleMap: UserWorkspaceRoleMap;
-  apiKeyRoleMap: Record<string, string>;
+  roleIdsByTarget: RoleIdsByTarget;
   // TODO(@charlesBochet): remove the API key channel visibility exemption after 2026-11-30
   apiKeysBaseAccessRoleId?: string;
   applicationBaseAccessRoleId?: string;
-  flatRoleTargetByAgentIdMaps: Partial<
-    Record<string, Pick<FlatRoleTarget, 'roleId'>>
-  >;
   flatApplicationMaps: {
     byId: Partial<Record<string, PermissionsPrincipalsFlatApplication>>;
   };
-  flatRoleTargetByApplicationIdMaps: Partial<
-    Record<string, Pick<FlatRoleTarget, 'roleId'>>
-  >;
   workspaceCustomApplicationId: string;
-  flatRoleTargetMaps?: AllFlatEntityMaps['flatRoleTargetMaps'];
 };
 
 const findActiveFlatApplication = ({
@@ -83,41 +66,8 @@ const findApplicationRoleId = ({
   resolveApplicationRoleId({
     application: flatApplication,
     workspaceCustomApplicationId: roleMaps.workspaceCustomApplicationId,
-    flatRoleTargetByApplicationIdMaps:
-      roleMaps.flatRoleTargetByApplicationIdMaps,
+    roleIdsByTarget: roleMaps.roleIdsByTarget,
   });
-
-const findWorkspaceMemberUserWorkspaceId = ({
-  workspaceMemberId,
-  roleMaps,
-}: {
-  workspaceMemberId: string;
-  roleMaps: Pick<PermissionsPrincipalsRoleMaps, 'flatWorkspaceMemberMaps'>;
-}): string | undefined => {
-  const userId =
-    roleMaps.flatWorkspaceMemberMaps?.byId[workspaceMemberId]?.userId;
-
-  return isDefined(userId)
-    ? roleMaps.flatWorkspaceMemberMaps?.userWorkspaceIdByUserId[userId]
-    : undefined;
-};
-
-const findWorkspaceMemberRoleIds = ({
-  workspaceMemberId,
-  roleMaps,
-}: {
-  workspaceMemberId: string;
-  roleMaps: PermissionsPrincipalsRoleMaps;
-}): string[] => {
-  const userWorkspaceId = findWorkspaceMemberUserWorkspaceId({
-    workspaceMemberId,
-    roleMaps,
-  });
-
-  return isDefined(userWorkspaceId)
-    ? (roleMaps.userWorkspaceRoleMap[userWorkspaceId] ?? [])
-    : [];
-};
 
 const findMainPrincipalRoleIds = ({
   mainPrincipal,
@@ -130,19 +80,18 @@ const findMainPrincipalRoleIds = ({
     case 'role':
       return [];
     case 'workspaceMember':
-      return findWorkspaceMemberRoleIds({
-        workspaceMemberId: mainPrincipal.workspaceMemberId,
-        roleMaps,
-      });
+      return (
+        roleMaps.roleIdsByTarget.userWorkspaceId[
+          mainPrincipal.userWorkspaceId
+        ] ?? []
+      );
     case 'apiKey':
       return [
-        roleMaps.apiKeyRoleMap[mainPrincipal.apiKeyId],
+        ...(roleMaps.roleIdsByTarget.apiKeyId[mainPrincipal.apiKeyId] ?? []),
         roleMaps.apiKeysBaseAccessRoleId,
       ].filter(isDefined);
     case 'agent':
-      return [
-        roleMaps.flatRoleTargetByAgentIdMaps[mainPrincipal.agentId]?.roleId,
-      ].filter(isDefined);
+      return roleMaps.roleIdsByTarget.agentId[mainPrincipal.agentId] ?? [];
     case 'application': {
       const flatApplication = findActiveFlatApplication({
         applicationId: mainPrincipal.applicationId,
@@ -160,15 +109,11 @@ const findMainPrincipalRoleIds = ({
         : [];
     }
     case 'webhook':
-      return [
-        isDefined(roleMaps.flatRoleTargetMaps)
-          ? findFlatRoleTargetFromForeignKey({
-              flatRoleTargetMaps: roleMaps.flatRoleTargetMaps,
-              targetMetadataForeignKey: 'webhookId',
-              targetId: mainPrincipal.webhookId,
-            })?.roleId
-          : undefined,
-      ].filter(isDefined);
+      return roleMaps.roleIdsByTarget.webhookId[mainPrincipal.webhookId] ?? [];
+    case 'workflow':
+      return (
+        roleMaps.roleIdsByTarget.workflowId[mainPrincipal.workflowId] ?? []
+      );
   }
 };
 
@@ -180,7 +125,7 @@ const resolveLimitingPrincipal = ({
   roleMaps: PermissionsPrincipalsRoleMaps;
 }): PermissionsLimitingPrincipalWithRole | undefined => {
   const roleId =
-    roleMaps.flatRoleTargetByAgentIdMaps[limitingPrincipal.agentId]?.roleId;
+    roleMaps.roleIdsByTarget.agentId[limitingPrincipal.agentId]?.[0];
 
   return isDefined(roleId)
     ? { type: 'agent', roleId, agentId: limitingPrincipal.agentId }
@@ -239,7 +184,7 @@ const findLimitRoleId = ({
   roleMaps: PermissionsPrincipalsRoleMaps;
 }): string | undefined => {
   if (limit.type === 'agent') {
-    return roleMaps.flatRoleTargetByAgentIdMaps[limit.agentId]?.roleId;
+    return roleMaps.roleIdsByTarget.agentId[limit.agentId]?.[0];
   }
 
   const flatApplication = findActiveFlatApplication({
@@ -271,6 +216,23 @@ const toLimitingPrincipal = (
 ): PermissionsLimitingPrincipal | undefined =>
   isDefined(agentId) ? { type: 'agent', agentId } : undefined;
 
+const toApplicationContextMainPrincipal = ({
+  workflowId,
+  agentId,
+  application,
+}: Pick<
+  Extract<PermissionsAuthContext, { type: 'application' }>,
+  'workflowId' | 'agentId' | 'application'
+>): PermissionsMainPrincipal => {
+  if (isDefined(workflowId)) {
+    return { type: 'workflow', workflowId };
+  }
+
+  return isDefined(agentId)
+    ? { type: 'agent', agentId }
+    : { type: 'application', applicationId: application.id };
+};
+
 const getPermissionsIdentitiesFromAuthContext = (
   authContext: PermissionsAuthContext,
 ): PermissionsIdentities | undefined => {
@@ -279,6 +241,7 @@ const getPermissionsIdentitiesFromAuthContext = (
       return {
         mainPrincipal: {
           type: 'workspaceMember',
+          userWorkspaceId: authContext.userWorkspaceId,
           workspaceMemberId: authContext.workspaceMemberId,
         },
         limitingPrincipal: toLimitingPrincipal(authContext.agentId),
@@ -298,9 +261,11 @@ const getPermissionsIdentitiesFromAuthContext = (
       };
     case 'application':
       return {
-        mainPrincipal: isDefined(authContext.agentId)
-          ? { type: 'agent', agentId: authContext.agentId }
-          : { type: 'application', applicationId: authContext.application.id },
+        mainPrincipal: toApplicationContextMainPrincipal(authContext),
+        // Without a workflow in between, the agent is already the main principal
+        limitingPrincipal: isDefined(authContext.workflowId)
+          ? toLimitingPrincipal(authContext.agentId)
+          : undefined,
         applicationPrincipal: toApplicationPrincipal(
           authContext.application.id,
         ),

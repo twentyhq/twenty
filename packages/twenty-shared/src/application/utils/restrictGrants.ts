@@ -12,8 +12,6 @@ import { isGranted } from '@/application/utils/isGranted';
 import { resolveEffectiveGrants } from '@/application/utils/resolveEffectiveGrants';
 import { isDefined } from '@/utils/validation/isDefined';
 
-// requested narrowed to what granted covers; a value requested declared stays declared,
-// anything else, such as what a row-level rule reaches, only where it differs from the role-wide value
 export const restrictGrants = ({
   requested,
   granted,
@@ -109,11 +107,13 @@ export const restrictGrants = ({
           applicationUniversalIdentifier,
       );
 
-      return isRequested ||
+      const isDifferentFromRoleDefault =
         applicationPermission.canAccessApplication !==
           canAccessAllApplications ||
         applicationPermission.canAccessAllPermissionFlags !==
-          canAccessAllApplications
+          canAccessAllApplications;
+
+      return isRequested || isDifferentFromRoleDefault
         ? [applicationPermission]
         : [];
     },

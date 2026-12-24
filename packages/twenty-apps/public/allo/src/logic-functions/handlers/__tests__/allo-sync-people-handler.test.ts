@@ -1,7 +1,9 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { type CoreApiClient } from 'twenty-client-sdk/core';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { RetryableLogicFunctionError } from 'twenty-sdk/logic-function';
 
+import { ALLO_APPLICATION_VARIABLE_KEYS } from 'src/constants/allo-application-variables.constant';
 import {
   ALLO_PUSH_PEOPLE_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
   ALLO_SYNC_PEOPLE_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
@@ -9,7 +11,7 @@ import {
 import { createFakeTwenty } from 'src/logic-functions/services/__tests__/create-fake-twenty';
 import { fakeLogicFunctionSdk } from 'src/logic-functions/services/__tests__/fake-logic-function-sdk';
 
-const mocks = vi.hoisted(() => ({ query: vi.fn() }));
+const mocks = vi.hoisted(() => ({ coreApiClient: vi.fn(), query: vi.fn() }));
 
 vi.mock('twenty-sdk/logic-function', async (importOriginal) => {
   const { fakeLogicFunctionSdk: fakeSdk } =
@@ -22,7 +24,10 @@ vi.mock('twenty-sdk/logic-function', async (importOriginal) => {
 });
 
 vi.mock('twenty-client-sdk/core', () => ({
-  CoreApiClient: class CoreApiClient {
+  CoreApiClient: class {
+    constructor(options: ConstructorParameters<typeof CoreApiClient>[0]) {
+      mocks.coreApiClient(options);
+    }
     query = mocks.query;
   },
 }));
@@ -31,6 +36,8 @@ const { alloSyncPeopleHandler } =
   await import('src/logic-functions/handlers/allo-sync-people-handler');
 
 const CONNECTION_ID = 'connection-1';
+const RUN_ID = 'run-1';
+const RUN_KEY = `allo-people-sync:${CONNECTION_ID}`;
 
 const buildPerson = ({
   index,
@@ -60,9 +67,16 @@ const pushedPersonIds = () =>
 describe('alloSyncPeopleHandler', () => {
   beforeEach(() => {
     fakeLogicFunctionSdk.reset();
+    vi.stubEnv(ALLO_APPLICATION_VARIABLE_KEYS.isContactSyncEnabled, 'true');
+    fakeLogicFunctionSdk.values.set(RUN_KEY, RUN_ID);
     twenty.fake = createFakeTwenty();
+    mocks.coreApiClient.mockReset();
     mocks.query.mockReset();
     mocks.query.mockImplementation(twenty.fake.query);
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
   });
 
   it('should queue the people with a phone number on one page and the next page after a pause', async () => {
@@ -77,7 +91,11 @@ describe('alloSyncPeopleHandler', () => {
     });
 
     await expect(
-      alloSyncPeopleHandler({ connectedAccountId: CONNECTION_ID, page: 1 }),
+      alloSyncPeopleHandler({
+        connectedAccountId: CONNECTION_ID,
+        runId: RUN_ID,
+        page: 1,
+      }),
     ).resolves.toEqual({
       success: true,
       queuedPersonCount: 50,
@@ -93,19 +111,32 @@ describe('alloSyncPeopleHandler', () => {
       enqueuedJobsOf(ALLO_SYNC_PEOPLE_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER),
     ).toEqual([
       expect.objectContaining({
-        delayMs: 20_000,
+        delayMs: 90_000,
         jobs: [
           {
             payload: {
               connectedAccountId: CONNECTION_ID,
+              runId: RUN_ID,
               page: 2,
               after: 'person-049',
             },
-            jobId: `allo-sync-people-${CONNECTION_ID}-2`,
+            jobId: `allo-sync-people-${RUN_ID}-2`,
           },
         ],
       }),
     ]);
+  });
+
+  it('should find people as the app, whatever the person who started it can see', async () => {
+    await alloSyncPeopleHandler({
+      connectedAccountId: CONNECTION_ID,
+      runId: RUN_ID,
+      page: 1,
+    });
+
+    expect(mocks.coreApiClient).toHaveBeenCalledExactlyOnceWith({
+      runAs: 'application',
+    });
   });
 
   it('should stop after the last page', async () => {
@@ -120,6 +151,7 @@ describe('alloSyncPeopleHandler', () => {
     await expect(
       alloSyncPeopleHandler({
         connectedAccountId: CONNECTION_ID,
+        runId: RUN_ID,
         page: 2,
         after: 'person-049',
       }),
@@ -148,7 +180,11 @@ describe('alloSyncPeopleHandler', () => {
       ],
     });
 
-    await alloSyncPeopleHandler({ connectedAccountId: CONNECTION_ID, page: 1 });
+    await alloSyncPeopleHandler({
+      connectedAccountId: CONNECTION_ID,
+      runId: RUN_ID,
+      page: 1,
+    });
 
     expect(pushedPersonIds()).toEqual([['person-additional']]);
   });
@@ -159,7 +195,11 @@ describe('alloSyncPeopleHandler', () => {
       records: [buildPerson({ index: 1, primaryPhoneNumber: '' })],
     });
 
-    await alloSyncPeopleHandler({ connectedAccountId: CONNECTION_ID, page: 1 });
+    await alloSyncPeopleHandler({
+      connectedAccountId: CONNECTION_ID,
+      runId: RUN_ID,
+      page: 1,
+    });
 
     expect(fakeLogicFunctionSdk.enqueuedJobs).toEqual([]);
   });
@@ -168,17 +208,54 @@ describe('alloSyncPeopleHandler', () => {
     mocks.query.mockRejectedValue(new Error('core api unavailable'));
 
     await expect(
-      alloSyncPeopleHandler({ connectedAccountId: CONNECTION_ID, page: 1 }),
+      alloSyncPeopleHandler({
+        connectedAccountId: CONNECTION_ID,
+        runId: RUN_ID,
+        page: 1,
+      }),
     ).rejects.toBeInstanceOf(RetryableLogicFunctionError);
   });
 
   it('should refuse an invalid job', async () => {
     await expect(
-      alloSyncPeopleHandler({ connectedAccountId: CONNECTION_ID, page: 0 }),
+      alloSyncPeopleHandler({
+        connectedAccountId: CONNECTION_ID,
+        runId: RUN_ID,
+        page: 0,
+      }),
     ).resolves.toEqual({
       success: false,
       error: 'Invalid Allo people sync job',
     });
     expect(mocks.query).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    {
+      name: 'the contact sync was turned off',
+      isEnabled: 'false',
+      latestRunId: RUN_ID,
+    },
+    { name: 'a newer run started', isEnabled: 'true', latestRunId: 'run-2' },
+  ])('should queue nobody once $name', async ({ isEnabled, latestRunId }) => {
+    vi.stubEnv(ALLO_APPLICATION_VARIABLE_KEYS.isContactSyncEnabled, isEnabled);
+    fakeLogicFunctionSdk.values.set(RUN_KEY, latestRunId);
+    twenty.fake.seed({
+      collection: 'people',
+      records: [buildPerson({ index: 1, primaryPhoneNumber: '612345678' })],
+    });
+
+    await expect(
+      alloSyncPeopleHandler({
+        connectedAccountId: CONNECTION_ID,
+        runId: RUN_ID,
+        page: 1,
+      }),
+    ).resolves.toEqual({
+      success: true,
+      queuedPersonCount: 0,
+      isNextPageQueued: false,
+    });
+    expect(fakeLogicFunctionSdk.enqueuedJobs).toEqual([]);
   });
 });

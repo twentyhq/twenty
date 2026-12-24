@@ -21,7 +21,7 @@ describe('defineRole', () => {
     expect(result.errors).toEqual([]);
   });
 
-  it('writes an inbox grant under the key older servers understand', () => {
+  it('writes an inbox grant under its current key', () => {
     const role = defineRole({
       ...validConfig,
       canAccessAllInboxChannels: true,
@@ -30,8 +30,25 @@ describe('defineRole', () => {
     expect(role.success).toBe(true);
     expect(role.config).toStrictEqual({
       ...validConfig,
+      canAccessAllInboxChannels: true,
+    });
+    expect(role.warnings).toEqual([]);
+  });
+
+  it('warns about the deprecated inbox key and leaves it for the server to read', () => {
+    const role = defineRole({
+      ...validConfig,
       canAccessAllAgentChatChannels: true,
     });
+
+    expect(role.success).toBe(true);
+    expect(role.config).toStrictEqual({
+      ...validConfig,
+      canAccessAllAgentChatChannels: true,
+    });
+    expect(role.warnings).toEqual([
+      'canAccessAllAgentChatChannels is deprecated. Use canAccessAllInboxChannels instead.',
+    ]);
   });
 
   it('should pass through all optional fields', () => {

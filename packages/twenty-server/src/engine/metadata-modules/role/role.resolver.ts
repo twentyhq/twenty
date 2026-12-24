@@ -30,7 +30,6 @@ import { type IDataloaders } from 'src/engine/dataloaders/dataloader.interface';
 import { AuthUserWorkspaceId } from 'src/engine/decorators/auth/auth-user-workspace-id.decorator';
 import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorator';
 import { ADMIN_ROLE_UNIVERSAL_IDENTIFIER } from 'src/engine/metadata-modules/role/constants/admin-role-universal-identifier.constant';
-import { isPrivatableEntityVisibleToCaller } from 'src/engine/permissions/metadata-permissions/utils/is-privatable-entity-visible-to-caller.util';
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 import { AiAgentRoleService } from 'src/engine/metadata-modules/ai/ai-agent-role/ai-agent-role.service';
 import { AgentDTO } from 'src/engine/metadata-modules/ai/ai-agent/dtos/agent.dto';
@@ -65,6 +64,7 @@ import {
   RoleDTO,
 } from 'src/engine/metadata-modules/role/dtos/role.dto';
 import { UpdateRoleInput } from 'src/engine/metadata-modules/role/dtos/update-role.input';
+import { LEGACY_INBOX_CHANNEL_ACCESS_DEPRECATION_REASON } from 'src/engine/metadata-modules/role/constants/legacy-inbox-channel-access-deprecation-reason.constant';
 import { RoleService } from 'src/engine/metadata-modules/role/role.service';
 import { UpsertRowLevelPermissionRulesInput } from 'src/engine/metadata-modules/row-level-permission-predicate/dtos/inputs/upsert-row-level-permission-rules.input';
 import { RowLevelPermissionPredicateGroupDTO } from 'src/engine/metadata-modules/row-level-permission-predicate/dtos/row-level-permission-predicate-group.dto';
@@ -393,10 +393,12 @@ export class RoleResolver {
     return true;
   }
 
-  @ResolveField('canAccessAllInboxChannels', () => Boolean)
+  @ResolveField('canAccessAllAgentChatChannels', () => Boolean, {
+    deprecationReason: LEGACY_INBOX_CHANNEL_ACCESS_DEPRECATION_REASON,
+  })
   @UseGuards(NoPermissionGuard)
-  getCanAccessAllInboxChannels(@Parent() role: RoleDTO): boolean {
-    return role.canAccessAllAgentChatChannels;
+  getCanAccessAllAgentChatChannels(@Parent() role: RoleDTO): boolean {
+    return role.canAccessAllInboxChannels;
   }
 
   @ResolveField('roleApplications', () => [RoleApplicationDTO])
@@ -446,14 +448,10 @@ export class RoleResolver {
     @AuthWorkspace() workspace: WorkspaceEntity,
     @Context() context: { loaders: IDataloaders },
   ): Promise<AgentDTO[]> {
-    const agents = await context.loaders.agentsByRoleIdLoader.load({
+    return context.loaders.agentsByRoleIdLoader.load({
       workspaceId: workspace.id,
       roleId: role.id,
     });
-
-    return agents.filter((agent) =>
-      isPrivatableEntityVisibleToCaller({ privatableEntity: agent }),
-    );
   }
 
   @ResolveField('apiKeys', () => [ApiKeyForRoleDTO])
