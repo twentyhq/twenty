@@ -6,4 +6,9 @@ export type AircallCall = {
   endedAt: string | null;
   hasVoicemail: boolean;
   externalNumber: string | null;
+  externalName: string | null;
+  lineNumber: string | null;
+  lineName: string | null;
+  teammateName: string | null;
+  teammateEmail: string | null;
 };

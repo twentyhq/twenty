@@ -3,7 +3,8 @@
 Logs [Aircall](https://aircall.io) phone calls in Twenty as **Calls**.
 
 Each finished call is saved about 30 seconds after it ends, with its direction,
-status and times. Calls are not linked to people or workspace members yet, and
+status, times and participants. The app links the workspace member who has the
+same email as the Aircall user. Callers are not linked to people yet, and
 recordings are not imported.
 
 ## Connect Aircall

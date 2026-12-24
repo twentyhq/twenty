@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
-import { type AircallCall } from 'src/logic-functions/types/aircall-call.type';
 import { buildTwentyCallFields } from 'src/logic-functions/utils/build-twenty-call-fields.util';
 
-const CALL: AircallCall = {
+const CALL: Parameters<typeof buildTwentyCallFields>[0] = {
   id: '812',
   direction: 'INBOUND',
   startedAt: '2020-03-23T21:16:39.000Z',
