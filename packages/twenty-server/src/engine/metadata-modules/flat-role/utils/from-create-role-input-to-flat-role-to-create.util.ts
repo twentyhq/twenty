@@ -2,7 +2,6 @@ import { trimAndRemoveDuplicatedWhitespacesFromObjectStringProperties } from 'tw
 import { v4, v7 } from 'uuid';
 
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
-import { getInboxChannelAccessFromRoleInputOrThrow } from 'src/engine/metadata-modules/flat-role/utils/get-inbox-channel-access-from-role-input-or-throw.util';
 import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-role.type';
 import { type CreateRoleInput } from 'src/engine/metadata-modules/role/dtos/create-role.input';
 
@@ -35,8 +34,11 @@ export const fromCreateRoleInputToFlatRoleToCreate = ({
     icon: icon ?? null,
     canUpdateAllSettings: createRoleInput.canUpdateAllSettings ?? false,
     canAccessAllTools: createRoleInput.canAccessAllTools ?? false,
-    canAccessAllAgentChatChannels:
-      getInboxChannelAccessFromRoleInputOrThrow(createRoleInput) ?? false,
+    canAccessAllInboxChannels:
+      createRoleInput.canAccessAllInboxChannels ??
+      createRoleInput.canAccessAllAgentChatChannels ??
+      false,
+    canAccessAllApplications: createRoleInput.canAccessAllApplications ?? false,
     canReadAllObjectRecords: createRoleInput.canReadAllObjectRecords ?? false,
     canCreateAllObjectRecords:
       createRoleInput.canUpdateAllObjectRecords ?? false,
@@ -72,6 +74,8 @@ export const fromCreateRoleInputToFlatRoleToCreate = ({
     agentChatChannelRoleIds: [],
     rowLevelPermissionPredicateUniversalIdentifiers: [],
     agentChatChannelRoleUniversalIdentifiers: [],
+    roleApplicationIds: [],
+    roleApplicationUniversalIdentifiers: [],
     rowLevelPermissionPredicateGroupIds: [],
     rowLevelPermissionPredicateGroupUniversalIdentifiers: [],
   };

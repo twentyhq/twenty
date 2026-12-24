@@ -13,7 +13,8 @@ type ApplicationProposalRole = Partial<
     | 'canUpdateAllSettings'
     | 'canAccessAllTools'
     | 'canAccessAllInboxChannels'
-    | 'canAccessAllAgentChatChannels'
+    | 'canAccessAllApplications'
+    | 'applicationPermissions'
     | 'permissionFlagUniversalIdentifiers'
   >
 > & {

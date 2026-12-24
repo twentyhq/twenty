@@ -23,7 +23,8 @@ export const buildWorkspaceCustomApplicationAdminFlatRole = ({
     isSystemSideEffect: false,
     canUpdateAllSettings: true,
     canAccessAllTools: true,
-    canAccessAllAgentChatChannels: true,
+    canAccessAllInboxChannels: true,
+    canAccessAllApplications: true,
     canReadAllObjectRecords: true,
     canCreateAllObjectRecords: true,
     canUpdateAllObjectRecords: true,
@@ -54,5 +55,7 @@ export const buildWorkspaceCustomApplicationAdminFlatRole = ({
     rowLevelPermissionPredicateGroupUniversalIdentifiers: [],
     agentChatChannelRoleIds: [],
     agentChatChannelRoleUniversalIdentifiers: [],
+    roleApplicationIds: [],
+    roleApplicationUniversalIdentifiers: [],
   };
 };

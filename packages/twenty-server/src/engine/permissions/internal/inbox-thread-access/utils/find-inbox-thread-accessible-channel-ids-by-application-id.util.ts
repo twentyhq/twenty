@@ -1,10 +1,10 @@
+import { type RoleAccess } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type FlatInboxChannelRole } from 'src/engine/metadata-modules/flat-inbox-channel-role/types/flat-inbox-channel-role.type';
 import { type FlatInboxChannel } from 'src/engine/metadata-modules/flat-inbox-channel/types/flat-inbox-channel.type';
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
-import { type FlatRolePermissionFlagMaps } from 'src/engine/metadata-modules/flat-role-permission-flag/types/flat-role-permission-flag-maps.type';
 import { type RoleIdsByTarget } from 'src/engine/metadata-modules/role-target/types/role-ids-by-target.type';
 import { type FlatRoleMaps } from 'src/engine/metadata-modules/flat-role/types/flat-role-maps.type';
 import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-role.type';
@@ -14,14 +14,14 @@ export const findInboxThreadAccessibleChannelIdsByApplicationId = ({
   applicationIds,
   roleIdsByTarget,
   flatRoleMaps,
-  flatRolePermissionFlagMaps,
+  rolesAccess,
   flatAgentChatChannelMaps,
   flatAgentChatChannelRoleMaps,
 }: {
   applicationIds: string[];
   roleIdsByTarget: Pick<RoleIdsByTarget, 'targetApplicationId'>;
   flatRoleMaps: FlatRoleMaps;
-  flatRolePermissionFlagMaps: FlatRolePermissionFlagMaps;
+  rolesAccess: Record<string, RoleAccess>;
   flatAgentChatChannelMaps: FlatEntityMaps<FlatInboxChannel>;
   flatAgentChatChannelRoleMaps: FlatEntityMaps<FlatInboxChannelRole>;
 }): Map<string, string[]> => {
@@ -43,7 +43,7 @@ export const findInboxThreadAccessibleChannelIdsByApplicationId = ({
 
   return findInboxThreadAccessibleChannelIdsByRoles({
     rolesByKey: rolesByApplicationId,
-    flatRolePermissionFlagMaps,
+    rolesAccess,
     flatAgentChatChannelMaps,
     flatAgentChatChannelRoleMaps,
   });

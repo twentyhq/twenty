@@ -1,5 +1,6 @@
 import { Dialog, Tooltip } from 'twenty-ui/primitives/surfaces';
 import { DialogInstance } from '@/ui/layout/dialog/components/DialogInstance';
+import { useApplicationNamesByUniversalIdentifier } from '@/applications/hooks/useApplicationNamesByUniversalIdentifier';
 import { AppConnectionHeader } from '@/applications/components/AppConnectionHeader';
 import { AuthorizeActionButtons } from '@/applications/components/AuthorizeActionButtons';
 import { type ApplicationBillingPrice } from '~/generated-metadata/graphql';
@@ -186,6 +187,8 @@ export const SettingsApplicationInstallPermissionValidationModal = ({
   const { closeDialog } = useDialog();
 
   const { objectMetadataItems } = useObjectMetadataItems();
+  const applicationNamesByUniversalIdentifier =
+    useApplicationNamesByUniversalIdentifier();
 
   const objectLabelsByUniversalIdentifier = useMemo(
     (): Record<string, string> =>
@@ -213,6 +216,7 @@ export const SettingsApplicationInstallPermissionValidationModal = ({
       ? buildPermissionSummaryFromRoleManifest({
           defaultRole,
           objectLabelsByUniversalIdentifier,
+          applicationNamesByUniversalIdentifier,
           appObjectUniversalIdentifiers,
         })
       : [];
@@ -237,6 +241,7 @@ export const SettingsApplicationInstallPermissionValidationModal = ({
     requestedIframeMediaPermissions,
     defaultRole,
     objectLabelsByUniversalIdentifier,
+    applicationNamesByUniversalIdentifier,
     appObjectUniversalIdentifiers,
     billsCredits,
     billingPrices,

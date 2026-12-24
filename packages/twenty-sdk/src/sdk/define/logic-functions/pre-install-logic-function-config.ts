@@ -9,6 +9,7 @@ export type PreInstallLogicFunctionConfig = Omit<
   | 'httpRouteTriggerSettings'
   | 'toolTriggerSettings'
   | 'workflowActionTriggerSettings'
+  | 'requiredPermissionFlagUniversalIdentifiers'
   | 'handler'
 > & {
   handler: InstallHandler;

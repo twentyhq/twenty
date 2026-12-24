@@ -27,6 +27,7 @@ const logicFunctionManifest: LogicFunctionManifest = {
   name: 'Greet',
   description: 'Greeting function',
   timeoutSeconds: 15,
+  requiredPermissionFlagUniversalIdentifiers: [],
   cronTriggerSettings: { pattern: '0 9 * * *' },
   sourceHandlerPath: sourcePath,
   builtHandlerPath: 'src/functions/greet.mjs',

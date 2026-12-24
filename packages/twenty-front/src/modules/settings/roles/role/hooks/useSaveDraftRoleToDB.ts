@@ -10,7 +10,6 @@ import { settingsPersistedRoleFamilyState } from '@/settings/roles/states/settin
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 import { useSetAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useSetAtomFamilyState';
 import { getOperationName } from '~/utils/getOperationName';
-import { toLegacyInboxChannelPermission } from 'twenty-shared/application';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import { useApolloClient, useMutation } from '@apollo/client/react';
@@ -22,6 +21,7 @@ import {
   UpsertFieldPermissionsDocument,
   UpsertObjectPermissionsDocument,
   UpsertPermissionFlagsDocument,
+  UpsertRoleApplicationsDocument,
 } from '~/generated-metadata/graphql';
 import { type RoleValueOutsideTheForm } from '@/settings/roles/role/types/SettingsRoleForm';
 import { type RoleWithPartialMembers } from '@/settings/roles/types/RoleWithPartialMembers';
@@ -41,6 +41,7 @@ export const useSaveDraftRoleToDB = ({
   const [createRole] = useMutation(CreateOneRoleDocument);
   const [updateRole] = useMutation(UpdateOneRoleDocument);
   const [upsertPermissionFlags] = useMutation(UpsertPermissionFlagsDocument);
+  const [upsertRoleApplications] = useMutation(UpsertRoleApplicationsDocument);
   const [upsertObjectPermissions] = useMutation(
     UpsertObjectPermissionsDocument,
   );
@@ -124,15 +125,42 @@ export const useSaveDraftRoleToDB = ({
     });
   };
 
+  const upsertRoleApplicationsForRole = async (targetRoleId: string) => {
+    if (!isDefined(dirtyFields.roleApplications)) {
+      return;
+    }
+
+    await upsertRoleApplications({
+      variables: {
+        upsertRoleApplicationsInput: {
+          roleId: targetRoleId,
+          roleApplications: draftRole.roleApplications.map(
+            ({
+              authorizedApplicationId,
+              canAccessApplication,
+              canAccessAllPermissionFlags,
+            }) => ({
+              authorizedApplicationId,
+              canAccessApplication,
+              canAccessAllPermissionFlags,
+            }),
+          ),
+        },
+      },
+      refetchQueries: [getOperationName(GET_ROLES) ?? ''],
+    });
+  };
+
   const roleValues: Omit<
     RoleWithPartialMembers,
-    RoleValueOutsideTheForm | 'permissionFlags'
+    RoleValueOutsideTheForm | 'permissionFlags' | 'roleApplications'
   > = {
     label: draftRole.label,
     description: draftRole.description,
     icon: draftRole.icon,
     canUpdateAllSettings: draftRole.canUpdateAllSettings,
     canAccessAllTools: draftRole.canAccessAllTools,
+    canAccessAllApplications: draftRole.canAccessAllApplications,
     canAccessAllInboxChannels: draftRole.canAccessAllInboxChannels,
     canReadAllObjectRecords: draftRole.canReadAllObjectRecords,
     canUpdateAllObjectRecords: draftRole.canUpdateAllObjectRecords,
@@ -148,7 +176,7 @@ export const useSaveDraftRoleToDB = ({
       variables: {
         createRoleInput: {
           id: roleId,
-          ...toLegacyInboxChannelPermission(roleValues),
+          ...roleValues,
         },
       },
       refetchQueries: [getOperationName(GET_ROLES) ?? ''],
@@ -212,12 +240,14 @@ export const useSaveDraftRoleToDB = ({
       });
     }
 
+    await upsertRoleApplicationsForRole(roleId);
+
     if (Object.keys(roleValues).some((key) => key in dirtyFields)) {
       await updateRole({
         variables: {
           updateRoleInput: {
             id: roleId,
-            update: toLegacyInboxChannelPermission(roleValues),
+            update: roleValues,
           },
         },
         refetchQueries: [getOperationName(GET_ROLES) ?? ''],
@@ -294,6 +324,8 @@ export const useSaveDraftRoleToDB = ({
         refetchQueries: [getOperationName(GET_ROLES) ?? ''],
       });
     }
+
+    await upsertRoleApplicationsForRole(targetRoleId);
 
     if (shouldUpsertObjectPermissions) {
       await upsertObjectPermissionsForRole(targetRoleId);

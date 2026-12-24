@@ -11,12 +11,14 @@ export const getObjectDrawerItemNavigationPath = ({
   objectMetadataItem,
   objectMetadataItems,
   views,
+  isAllViewsEnabled,
   lastVisitedViewPerObjectMetadataItem,
 }: {
   navigationMenuItem?: NavigationMenuItem;
   objectMetadataItem: Pick<EnrichedObjectMetadataItem, 'id' | 'namePlural'>;
   objectMetadataItems: EnrichedObjectMetadataItem[];
   views: Pick<View, 'id' | 'objectMetadataId' | 'key' | 'type' | 'position'>[];
+  isAllViewsEnabled: boolean;
   lastVisitedViewPerObjectMetadataItem: Record<string, string> | null;
 }): string => {
   const hasNavigationMenuItem =
@@ -28,6 +30,7 @@ export const getObjectDrawerItemNavigationPath = ({
       item: navigationMenuItem,
       objectMetadataItems,
       views,
+      isAllViewsEnabled,
       lastVisitedViewPerObjectMetadataItem,
     });
   }

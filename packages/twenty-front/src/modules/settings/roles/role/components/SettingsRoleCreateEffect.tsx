@@ -66,6 +66,8 @@ export const SettingsRoleCreateEffect = ({
       icon: 'IconUser',
       canUpdateAllSettings: true,
       canAccessAllTools: true,
+      canAccessAllApplications: true,
+      roleApplications: [],
       canAccessAllInboxChannels: true,
       canReadAllObjectRecords: true,
       canUpdateAllObjectRecords: true,

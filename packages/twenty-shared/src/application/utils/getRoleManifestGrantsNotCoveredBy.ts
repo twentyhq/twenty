@@ -1,16 +1,23 @@
+import { TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER } from '@/application/constants/TwentyStandardApplicationUniversalIdentifier';
 import { OBJECT_PERMISSION_ACTIONS } from '@/application/objectPermissionActionType';
+import { type PermissionFlagManifest } from '@/application/permissionFlagManifestType';
+import { type RoleAccess } from '@/application/roleAccessType';
 import { type RoleManifestGrant } from '@/application/roleManifestGrantType';
 import { type LegacyCompliantRoleManifest } from '@/application/roleManifestType';
 import {
   getEffectiveObjectPermissionsFromRoleManifest,
   ROLE_LEVEL_FLAG_BY_OBJECT_PERMISSION_ACTION,
 } from '@/application/utils/getEffectiveObjectPermissionsFromRoleManifest';
+import { buildRoleAccessFromGrants } from '@/application/utils/buildRoleAccessFromGrants';
 import { getRowLevelRestrictionSignature } from '@/application/utils/getRowLevelRestrictionSignature';
+import {
+  isPermissionFlagGrantedByRoleAccess,
+  isTwentyPermissionFlagGrantedByRoleAccess,
+  resolveApplicationAccess,
+} from '@/application/utils/resolveRoleAccess';
+import { type PermissionFlagType } from '@/constants/PermissionFlagType';
 import { SystemPermissionFlag } from '@/constants/SystemPermissionFlag';
-import { TOOL_PERMISSION_FLAGS } from '@/constants/ToolPermissionFlags';
-
-const SYSTEM_TOOL_PERMISSION_FLAG_UNIVERSAL_IDENTIFIERS =
-  TOOL_PERMISSION_FLAGS.map((flag) => SystemPermissionFlag[flag]);
+import { isDefined } from '@/utils/validation/isDefined';
 
 const haveSameRowLevelRestriction = ({
   roleSignature,
@@ -46,38 +53,149 @@ const getRoleLevelGrantsNotCoveredBy = ({
   ...(role.canAccessAllTools && !superset.canAccessAllTools
     ? [{ type: 'ALL_TOOLS' } as const]
     : []),
+  ...(role.canAccessAllApplications && !superset.canAccessAllApplications
+    ? [{ type: 'ALL_APPLICATIONS' } as const]
+    : []),
+  ...((role.canAccessAllInboxChannels ?? role.canAccessAllAgentChatChannels) &&
+  !(
+    superset.canAccessAllInboxChannels ?? superset.canAccessAllAgentChatChannels
+  )
+    ? [{ type: 'ALL_INBOX_CHANNELS' } as const]
+    : []),
 ];
 
-const getPermissionFlagGrantsNotCoveredBy = ({
+type ApplicationPermissionFlagDescriptor = Pick<
+  PermissionFlagManifest,
+  'universalIdentifier' | 'permissionType'
+>;
+
+const toRoleAccess = (role: LegacyCompliantRoleManifest) =>
+  buildRoleAccessFromGrants({ grants: role });
+
+const APPLICATION_ACCESS_ACTIONS = [
+  'canAccessApplication',
+  'canAccessAllPermissionFlags',
+] as const;
+
+// Twenty's application is reached by every role, so only installed ones are compared
+const getApplicationGrantsNotCoveredBy = ({
   role,
   superset,
-  toolPermissionFlagUniversalIdentifiers,
 }: {
   role: LegacyCompliantRoleManifest;
   superset: LegacyCompliantRoleManifest;
-  toolPermissionFlagUniversalIdentifiers: string[];
 }): RoleManifestGrant[] => {
-  const toolFlagUniversalIdentifiers = new Set([
-    ...SYSTEM_TOOL_PERMISSION_FLAG_UNIVERSAL_IDENTIFIERS,
-    ...toolPermissionFlagUniversalIdentifiers,
+  const roleAccess = toRoleAccess(role);
+  const supersetAccess = toRoleAccess(superset);
+  const applicationUniversalIdentifiers = new Set([
+    ...Object.keys(roleAccess.applicationAccessByUniversalIdentifier),
+    ...Object.keys(supersetAccess.applicationAccessByUniversalIdentifier),
   ]);
-  const supersetFlagUniversalIdentifiers = new Set(
-    superset.permissionFlagUniversalIdentifiers ?? [],
-  );
+  // flags are only reached through the application itself
+  const resolveEffectiveApplicationAccess = (
+    access: RoleAccess,
+    applicationUniversalIdentifier: string,
+  ) => {
+    const { canAccessApplication, canAccessAllPermissionFlags } =
+      resolveApplicationAccess({
+        roleAccess: access,
+        applicationUniversalIdentifier,
+      });
+
+    return {
+      canAccessApplication,
+      canAccessAllPermissionFlags:
+        canAccessApplication && canAccessAllPermissionFlags,
+    };
+  };
+
+  return [...applicationUniversalIdentifiers]
+    .filter(
+      (applicationUniversalIdentifier) =>
+        applicationUniversalIdentifier !==
+        TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER,
+    )
+    .flatMap((applicationUniversalIdentifier) => {
+      const roleApplicationAccess = resolveEffectiveApplicationAccess(
+        roleAccess,
+        applicationUniversalIdentifier,
+      );
+      const supersetApplicationAccess = resolveEffectiveApplicationAccess(
+        supersetAccess,
+        applicationUniversalIdentifier,
+      );
+
+      return APPLICATION_ACCESS_ACTIONS.filter(
+        (action) =>
+          roleApplicationAccess[action] && !supersetApplicationAccess[action],
+      ).map<RoleManifestGrant>((action) => ({
+        type: 'APPLICATION',
+        applicationUniversalIdentifier,
+        action,
+      }));
+    });
+};
+
+const TWENTY_PERMISSION_FLAG_BY_UNIVERSAL_IDENTIFIER = new Map<
+  string,
+  PermissionFlagType
+>(
+  Object.entries(SystemPermissionFlag).map(
+    ([permissionFlag, universalIdentifier]) =>
+      [universalIdentifier, permissionFlag as PermissionFlagType] as const,
+  ),
+);
+
+// a flag neither Twenty's nor the application's is only covered when the superset lists it
+const getPermissionFlagGrantsNotCoveredBy = ({
+  role,
+  superset,
+  applicationUniversalIdentifier,
+  applicationPermissionFlags,
+}: {
+  role: LegacyCompliantRoleManifest;
+  superset: LegacyCompliantRoleManifest;
+  applicationUniversalIdentifier: string;
+  applicationPermissionFlags: ApplicationPermissionFlagDescriptor[];
+}): RoleManifestGrant[] => {
+  const supersetAccess = toRoleAccess(superset);
+  const isCoveredBySuperset = (permissionFlagUniversalIdentifier: string) => {
+    const twentyPermissionFlag =
+      TWENTY_PERMISSION_FLAG_BY_UNIVERSAL_IDENTIFIER.get(
+        permissionFlagUniversalIdentifier,
+      );
+
+    if (isDefined(twentyPermissionFlag)) {
+      return isTwentyPermissionFlagGrantedByRoleAccess({
+        roleAccess: supersetAccess,
+        permissionFlag: twentyPermissionFlag,
+      });
+    }
+
+    const applicationPermissionFlag = applicationPermissionFlags.find(
+      ({ universalIdentifier }) =>
+        universalIdentifier === permissionFlagUniversalIdentifier,
+    );
+
+    return isDefined(applicationPermissionFlag)
+      ? isPermissionFlagGrantedByRoleAccess({
+          roleAccess: supersetAccess,
+          permissionFlag: {
+            universalIdentifier: permissionFlagUniversalIdentifier,
+            permissionType: applicationPermissionFlag.permissionType ?? 'tool',
+            applicationUniversalIdentifier,
+          },
+        })
+      : supersetAccess.permissionFlagUniversalIdentifiers.includes(
+          permissionFlagUniversalIdentifier,
+        );
+  };
 
   return [...new Set(role.permissionFlagUniversalIdentifiers ?? [])]
-    .filter((permissionFlagUniversalIdentifier) => {
-      const isCoveredByRoleLevelFlag = toolFlagUniversalIdentifiers.has(
-        permissionFlagUniversalIdentifier,
-      )
-        ? superset.canAccessAllTools
-        : superset.canUpdateAllSettings;
-
-      return (
-        !isCoveredByRoleLevelFlag &&
-        !supersetFlagUniversalIdentifiers.has(permissionFlagUniversalIdentifier)
-      );
-    })
+    .filter(
+      (permissionFlagUniversalIdentifier) =>
+        !isCoveredBySuperset(permissionFlagUniversalIdentifier),
+    )
     .map((permissionFlagUniversalIdentifier) => ({
       type: 'PERMISSION_FLAG',
       permissionFlagUniversalIdentifier,
@@ -210,17 +328,21 @@ const getFieldGrantsNotCoveredBy = ({
 export const getRoleManifestGrantsNotCoveredBy = ({
   role,
   superset,
-  toolPermissionFlagUniversalIdentifiers,
+  applicationUniversalIdentifier,
+  applicationPermissionFlags,
 }: {
   role: LegacyCompliantRoleManifest;
   superset: LegacyCompliantRoleManifest;
-  toolPermissionFlagUniversalIdentifiers: string[];
+  applicationUniversalIdentifier: string;
+  applicationPermissionFlags: ApplicationPermissionFlagDescriptor[];
 }): RoleManifestGrant[] => [
   ...getRoleLevelGrantsNotCoveredBy({ role, superset }),
+  ...getApplicationGrantsNotCoveredBy({ role, superset }),
   ...getPermissionFlagGrantsNotCoveredBy({
     role,
     superset,
-    toolPermissionFlagUniversalIdentifiers,
+    applicationUniversalIdentifier,
+    applicationPermissionFlags,
   }),
   ...getObjectGrantsNotCoveredBy({ role, superset }),
   ...getFieldGrantsNotCoveredBy({ role, superset }),
