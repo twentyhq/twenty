@@ -4,6 +4,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
+import { assertViewGroupFieldValuesAreAvailableOrThrow } from 'src/engine/metadata-modules/flat-view-group/utils/assert-view-group-field-values-are-available-or-throw.util';
 import { buildIsSameViewGroup } from 'src/engine/metadata-modules/flat-view-group/utils/build-is-same-view-group.util';
 import { resolveEffectiveFlatEntityProperty } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-flat-entity-property.util';
 import { reuseRemovedFlatEntities } from 'src/engine/metadata-modules/overrides/utils/reuse-removed-flat-entities.util';
@@ -144,6 +145,14 @@ export class ViewGroupService {
         workspaceCustomFlatApplication.universalIdentifier,
     });
 
+    assertViewGroupFieldValuesAreAvailableOrThrow({
+      flatViewGroupsToSave: [
+        ...flatEntitiesToCreate,
+        ...flatEntitiesToReactivate,
+      ],
+      flatViewGroupMaps,
+    });
+
     const validateAndBuildResult =
       await this.workspaceMigrationValidateBuildAndRunService.validateBuildAndRunWorkspaceMigration(
         {
@@ -251,6 +260,15 @@ export class ViewGroupService {
           updateViewGroupInput,
         }),
     );
+
+    assertViewGroupFieldValuesAreAvailableOrThrow({
+      flatViewGroupsToSave: flatViewGroupsToUpdate.filter(
+        ({ universalIdentifier, fieldValue }) =>
+          existingFlatViewGroupMaps.byUniversalIdentifier[universalIdentifier]
+            ?.fieldValue !== fieldValue,
+      ),
+      flatViewGroupMaps: existingFlatViewGroupMaps,
+    });
 
     const validateAndBuildResult =
       await this.workspaceMigrationValidateBuildAndRunService.validateBuildAndRunWorkspaceMigration(

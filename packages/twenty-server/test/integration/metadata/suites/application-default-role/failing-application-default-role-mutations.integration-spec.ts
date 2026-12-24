@@ -29,7 +29,7 @@ const ROLE_STATE_GQL_FIELDS = `
   isEditable
   canUpdateAllSettings
   canAccessAllTools
-  canAccessAllAgentChatChannels
+  canAccessAllInboxChannels
   canReadAllObjectRecords
   canUpdateAllObjectRecords
   canSoftDeleteAllObjectRecords

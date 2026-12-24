@@ -20,7 +20,7 @@ export const APPLICATION_PENDING_PERMISSIONS_FRAGMENT = gql`
     }
     canUpdateAllSettings
     canAccessAllTools
-    canAccessAllInboxChannels: canAccessAllAgentChatChannels
+    canAccessAllInboxChannels
     canAccessAllApplications
     applicationPermissions {
       applicationUniversalIdentifier

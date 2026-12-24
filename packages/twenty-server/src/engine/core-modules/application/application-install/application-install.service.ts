@@ -577,13 +577,11 @@ export class ApplicationInstallService {
         acceptedBillingPrices: resolveAcceptedBillingPricesOnInstallCompleted({
           previousVersion,
           billingPrices:
-            await this.applicationRegistrationBillingService.resolveBillingPrices(
-              {
-                registration: appRegistration,
-                manifestBillingPrices:
-                  resolvedPackage.manifest.application.billing?.prices,
-              },
-            ),
+            this.applicationRegistrationBillingService.resolveBillingPrices({
+              registration: appRegistration,
+              manifestBillingPrices:
+                resolvedPackage.manifest.application.billing?.prices,
+            }),
         }),
         acceptedBillingOperationAmounts:
           resolveAcceptedBillingOperationAmountsOnInstallCompleted({
@@ -593,7 +591,7 @@ export class ApplicationInstallService {
                 ? null
                 : application.acceptedBillingOperationAmounts,
             registrationBillingOperationAmounts:
-              await this.applicationRegistrationBillingService.resolveBillingOperationAmounts(
+              this.applicationRegistrationBillingService.resolveBillingOperationAmounts(
                 appRegistration,
               ),
             declaredOperations:
