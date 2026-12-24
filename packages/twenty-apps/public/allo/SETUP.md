@@ -44,7 +44,7 @@ settings. It is off by default.
   too, but clearing the website in Twenty leaves the one in Allo.
 - A person deleted in Twenty keeps their Allo contact.
 - Sending everyone, and an edit of more than 50 people or companies at once,
-  reach Allo at about 50 records every 20 seconds.
+  reach Allo at about 50 records every 90 seconds.
 - Each contact gets a **Twenty** field with the link to the person in Twenty. If
   you delete it in Allo, it is added back the next time that person is sent.
   Allo accounts still on Allo's older contact model don't get the field.
