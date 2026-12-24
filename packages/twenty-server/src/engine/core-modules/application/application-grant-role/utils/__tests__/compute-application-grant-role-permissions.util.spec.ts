@@ -30,7 +30,7 @@ const applicationPermission = (
   values: Partial<
     Omit<ApplicationPermissionGrant, 'applicationUniversalIdentifier'>
   > = {},
-): ApplicationPermissionGrant => ({
+): Required<ApplicationPermissionGrant> => ({
   applicationUniversalIdentifier,
   canAccessApplication: false,
   canAccessAllPermissionFlags: false,
