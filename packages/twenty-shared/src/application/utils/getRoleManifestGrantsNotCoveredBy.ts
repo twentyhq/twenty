@@ -1,5 +1,4 @@
 import { TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER } from '@/application/constants/TwentyStandardApplicationUniversalIdentifier';
-import { inboxChannelPermissionSchema } from '@/application/inboxChannelPermissionSchema';
 import { OBJECT_PERMISSION_ACTIONS } from '@/application/objectPermissionActionType';
 import { type PermissionFlagManifest } from '@/application/permissionFlagManifestType';
 import { type RoleAccess } from '@/application/roleAccessType';
@@ -57,8 +56,10 @@ const getRoleLevelGrantsNotCoveredBy = ({
   ...(role.canAccessAllApplications && !superset.canAccessAllApplications
     ? [{ type: 'ALL_APPLICATIONS' } as const]
     : []),
-  ...(inboxChannelPermissionSchema.parse(role) &&
-  !inboxChannelPermissionSchema.parse(superset)
+  ...((role.canAccessAllInboxChannels ?? role.canAccessAllAgentChatChannels) &&
+  !(
+    superset.canAccessAllInboxChannels ?? superset.canAccessAllAgentChatChannels
+  )
     ? [{ type: 'ALL_INBOX_CHANNELS' } as const]
     : []),
 ];
