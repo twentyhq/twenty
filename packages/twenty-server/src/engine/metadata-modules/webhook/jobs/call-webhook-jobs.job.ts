@@ -17,7 +17,6 @@ import { type CallWebhookJobData } from 'src/engine/metadata-modules/webhook/typ
 import { type WorkspaceEventBatchForWebhook } from 'src/engine/metadata-modules/webhook/types/workspace-event-batch-for-webhook.type';
 import { findWebhooksMatchingEventName } from 'src/engine/metadata-modules/webhook/utils/find-webhooks-matching-event-name.util';
 import { transformEventBatchToWebhookEvents } from 'src/engine/metadata-modules/webhook/utils/transform-event-batch-to-webhook-events';
-import { findFlatRoleTargetFromForeignKey } from 'src/engine/metadata-modules/flat-role-target/utils/find-flat-role-target-from-foreign-key.util';
 import { RecordEventPermissionsReadService } from 'src/engine/permissions/record-event-permissions-read.service';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
@@ -40,10 +39,10 @@ export class CallWebhookJobsJob {
   ): Promise<void> {
     // Keep in sync with packages/twenty-zapier/src/triggers/trigger_record.ts and computeWebhooks.utils.ts
 
-    const { flatWebhookMaps, flatObjectMetadataMaps, flatRoleTargetMaps } =
+    const { flatWebhookMaps, flatObjectMetadataMaps, roleIdsByTarget } =
       await this.workspaceCacheService.getOrRecompute(
         workspaceEventBatch.workspaceId,
-        ['flatWebhookMaps', 'flatObjectMetadataMaps', 'flatRoleTargetMaps'],
+        ['flatWebhookMaps', 'flatObjectMetadataMaps', 'roleIdsByTarget'],
       );
 
     const webhooks = findWebhooksMatchingEventName({
@@ -79,11 +78,7 @@ export class CallWebhookJobsJob {
     >();
 
     for (const webhook of webhooks) {
-      const webhookRoleId = findFlatRoleTargetFromForeignKey({
-        flatRoleTargetMaps,
-        targetMetadataForeignKey: 'webhookId',
-        targetId: webhook.id,
-      })?.roleId;
+      const webhookRoleId = roleIdsByTarget.webhookId[webhook.id]?.[0];
 
       if (!isDefined(webhookRoleId)) {
         this.logger.warn(
