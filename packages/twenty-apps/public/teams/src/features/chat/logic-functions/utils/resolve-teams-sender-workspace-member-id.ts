@@ -29,8 +29,7 @@ const findLinkedWorkspaceMemberId = async ({
       })
     : undefined;
 
-// An external sender in a shared channel arrives under the host tenant; they
-// can only be trusted when their home tenant is connected to this workspace too
+// Shared channel senders arrive under the host tenant; trust only home tenants this workspace holds
 const isSenderTenantTrusted = async ({
   senderTenantId,
   teamsTenantId,
