@@ -1,6 +1,7 @@
 import { isDefined } from 'twenty-shared/utils';
 
 import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
+import { CONTEXT_STORE_INSTANCE_BY_PANE_POSITION } from '@/pane-page/constants/ContextStoreInstanceByPanePosition';
 import { type PanePosition } from '@/pane-page/types/PanePosition';
 
 export const getAiChatContextStoreInstanceId = ({
@@ -26,5 +27,8 @@ export const getAiChatContextStoreInstanceId = ({
     return MAIN_CONTEXT_STORE_INSTANCE_ID;
   }
 
-  return aiChatPagePanePosition === 'first' ? 'second' : 'first';
+  const otherPanePosition: PanePosition =
+    aiChatPagePanePosition === 'first' ? 'second' : 'first';
+
+  return CONTEXT_STORE_INSTANCE_BY_PANE_POSITION[otherPanePosition].instanceId;
 };
