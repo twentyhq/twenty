@@ -206,7 +206,11 @@ export class PrincipalPermissionsReadService {
     authContext: PermissionsAuthContext;
     workspaceCustomApplicationId: string;
   }): Promise<string | undefined> {
-    if (authContext.type !== 'application' || isDefined(authContext.agentId)) {
+    if (
+      authContext.type !== 'application' ||
+      isDefined(authContext.agentId) ||
+      isDefined(authContext.workflowId)
+    ) {
       return undefined;
     }
 

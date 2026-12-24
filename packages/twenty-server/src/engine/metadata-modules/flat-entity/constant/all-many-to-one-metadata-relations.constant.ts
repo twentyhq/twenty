@@ -365,6 +365,13 @@ export const ALL_MANY_TO_ONE_METADATA_RELATIONS = {
       isNullable: true,
       universalForeignKey: 'webhookUniversalIdentifier',
     },
+    workflow: {
+      metadataName: 'workflow',
+      foreignKey: 'workflowId',
+      inverseOneToManyProperty: null,
+      isNullable: true,
+      universalForeignKey: 'workflowUniversalIdentifier',
+    },
     targetApplication: null,
     workspace: null,
     application: null,

@@ -147,6 +147,10 @@ const findMainPrincipalRoleIds = ({
     }
     case 'webhook':
       return roleMaps.roleIdsByTarget.webhookId[mainPrincipal.webhookId] ?? [];
+    case 'workflow':
+      return (
+        roleMaps.roleIdsByTarget.workflowId[mainPrincipal.workflowId] ?? []
+      );
   }
 };
 
@@ -249,6 +253,23 @@ const toLimitingPrincipal = (
 ): PermissionsLimitingPrincipal | undefined =>
   isDefined(agentId) ? { type: 'agent', agentId } : undefined;
 
+const toApplicationContextMainPrincipal = ({
+  workflowId,
+  agentId,
+  application,
+}: Pick<
+  Extract<PermissionsAuthContext, { type: 'application' }>,
+  'workflowId' | 'agentId' | 'application'
+>): PermissionsMainPrincipal => {
+  if (isDefined(workflowId)) {
+    return { type: 'workflow', workflowId };
+  }
+
+  return isDefined(agentId)
+    ? { type: 'agent', agentId }
+    : { type: 'application', applicationId: application.id };
+};
+
 const getPermissionsIdentitiesFromAuthContext = (
   authContext: PermissionsAuthContext,
 ): PermissionsIdentities | undefined => {
@@ -276,9 +297,11 @@ const getPermissionsIdentitiesFromAuthContext = (
       };
     case 'application':
       return {
-        mainPrincipal: isDefined(authContext.agentId)
-          ? { type: 'agent', agentId: authContext.agentId }
-          : { type: 'application', applicationId: authContext.application.id },
+        mainPrincipal: toApplicationContextMainPrincipal(authContext),
+        // Without a workflow in between, the agent is already the main principal
+        limitingPrincipal: isDefined(authContext.workflowId)
+          ? toLimitingPrincipal(authContext.agentId)
+          : undefined,
         applicationPrincipal: toApplicationPrincipal(
           authContext.application.id,
         ),

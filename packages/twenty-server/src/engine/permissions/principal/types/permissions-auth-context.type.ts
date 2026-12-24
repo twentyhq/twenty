@@ -35,7 +35,7 @@ type PermissionsApiKeyAuthContext = Pick<
 
 type PermissionsApplicationAuthContext = Pick<
   ApplicationWorkspaceAuthContext,
-  'type' | 'agentId' | 'limits'
+  'type' | 'agentId' | 'workflowId' | 'limits'
 > & {
   workspace: PermissionsWorkspace;
   application: PermissionsApplication;
