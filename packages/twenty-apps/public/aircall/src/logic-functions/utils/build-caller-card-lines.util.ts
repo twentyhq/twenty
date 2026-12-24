@@ -12,9 +12,9 @@ export const buildCallerCardLines = ({
   deal,
   workspaceBaseUrl,
 }: {
-  person: MatchedPerson;
+  person: Pick<MatchedPerson, 'id' | 'name' | 'companyId'>;
   companyName: string | null;
-  deal: CallerDeal | null;
+  deal: Pick<CallerDeal, 'id' | 'name' | 'stage'> | null;
   workspaceBaseUrl: string | undefined;
 }): AircallInsightCardLine[] => {
   const buildLink = (recordPath: string): string | undefined =>
