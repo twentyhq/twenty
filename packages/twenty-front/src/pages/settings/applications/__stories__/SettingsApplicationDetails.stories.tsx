@@ -161,6 +161,7 @@ const MARKETPLACE_APP_DETAIL: FindMarketplaceAppDetailQuery['findMarketplaceAppD
     requestedIframeMediaPermissions: [],
     billsCredits: false,
     billingPrices: [],
+    planPriceInclusions: [],
     objects: [],
     roles: [],
   };

@@ -11,17 +11,18 @@ const readCheckoutSession = (href: string | undefined) => {
 };
 
 describe('PLANS_DATA', () => {
-  it('should start cloud signup on the Organization plan from its card', () => {
-    expect(readCheckoutSession(PLANS_DATA.organization.cta.cloud.href)).toEqual(
-      {
-        plan: 'ORGANIZATION_V2',
+  it.each([
+    ['pro', 'PRO_V2'],
+    ['organization', 'ORGANIZATION_V3'],
+    ['enterprise', 'ENTERPRISE_V2'],
+  ] as const)(
+    'should start cloud signup from the %s card on %s',
+    (tierId, plan) => {
+      expect(readCheckoutSession(PLANS_DATA[tierId].ctaHref.cloud)).toEqual({
+        plan,
         interval: 'Month',
         requirePaymentMethod: true,
-      },
-    );
-  });
-
-  it('should leave the plan to the app default from the Pro card', () => {
-    expect(readCheckoutSession(PLANS_DATA.pro.cta.cloud.href)).toBeNull();
-  });
+      });
+    },
+  );
 });

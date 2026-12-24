@@ -47,7 +47,6 @@ export class CoreWorkflowRunnerService {
     coreWorkflowVersionId: string;
     payload: object;
     source: ActorMetadata;
-    // Who started the run; without it, the run acts as its workflow says
     startedAs?: RunIdentity;
     workflowRunId?: string;
   }) {

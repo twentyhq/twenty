@@ -11,6 +11,8 @@ describe('getAiChatPageThreadId', () => {
     [`/object/agentChatThread/${THREAD_ID}`, THREAD_ID],
     [`/objects/inboxThreads/split/object/inboxThread/${THREAD_ID}`, THREAD_ID],
     [`/objects/inboxThreads/split/object/company/${THREAD_ID}`, null],
+    ['/objects/inboxThreads/split/inbox/new', NEW_AI_CHAT_THREAD_ID],
+    [`/object/inboxThread/${THREAD_ID}/split/inbox/new`, THREAD_ID],
     ['/chat', NEW_AI_CHAT_THREAD_ID],
     ['/chat/new', NEW_AI_CHAT_THREAD_ID],
     ['/inbox/new', NEW_AI_CHAT_THREAD_ID],
