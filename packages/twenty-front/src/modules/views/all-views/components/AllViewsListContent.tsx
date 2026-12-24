@@ -1,3 +1,4 @@
+import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
 import { type KeyboardEvent, useState } from 'react';
@@ -16,8 +17,10 @@ import { DropdownMenuSearchInput } from '@/ui/layout/dropdown/components/Dropdow
 import { DropdownMenuSectionLabel } from '@/ui/layout/dropdown/components/DropdownMenuSectionLabel';
 import { DropdownMenuSeparator } from '@/ui/layout/dropdown/components/DropdownMenuSeparator';
 import { LegacyDropdownContent } from '@/ui/layout/dropdown/components/LegacyDropdownContent';
+import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/GenericDropdownContentWidth';
 import { useCloseDropdown } from '@/ui/layout/dropdown/hooks/useCloseDropdown';
 import { DragDropItemSortableHandle } from '@/ui/utilities/drag-and-drop/components/DragDropItemSortableHandle';
+import { isKeyboardEventComposing } from '@/ui/utilities/hotkey/utils/isKeyboardEventComposing';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useChangeView } from '@/views/hooks/useChangeView';
 import { useGetViewKind } from '@/views/hooks/useGetViewKind';
@@ -29,8 +32,13 @@ import { useEnterLayoutCustomizationModeOnViews } from '@/views/view-settings/ho
 import { useOpenViewSettings } from '@/views/view-settings/hooks/useOpenViewSettings';
 import { useReorderViews } from '@/views/view-settings/hooks/useReorderViews';
 import { PermissionFlagType } from '~/generated-metadata/graphql';
+import { filterBySearchQuery } from '~/utils/filterBySearchQuery';
 
-const ALL_VIEWS_MENU_WIDTH = 240;
+const StyledSection = styled.div`
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+`;
 
 export const AllViewsListContent = () => {
   const { t } = useLingui();
@@ -52,14 +60,17 @@ export const AllViewsListContent = () => {
   const hasLayoutsPermission = useHasPermissionFlag(PermissionFlagType.LAYOUTS);
   const canReorder = hasViewsPermission && hasLayoutsPermission;
 
-  const typedName = searchInput.trim();
-  const search = typedName.toLowerCase();
-  const matchingViews = visibleViews.filter(({ name }) =>
-    name.toLowerCase().includes(search),
-  );
+  const searchQuery = searchInput.trim();
+  const matchingViews = filterBySearchQuery({
+    items: visibleViews,
+    searchQuery,
+    getSearchableValues: ({ name }) => [name],
+  });
   const shouldOfferTypedName =
-    isNonEmptyString(typedName) &&
-    !visibleViews.some(({ name }) => name.trim().toLowerCase() === search);
+    isNonEmptyString(searchQuery) &&
+    !visibleViews.some(
+      ({ name }) => name.trim().toLowerCase() === searchQuery.toLowerCase(),
+    );
 
   const sections = [
     { kind: 'private', label: t`Private` },
@@ -75,7 +86,7 @@ export const AllViewsListContent = () => {
   const isDraggable =
     isLayoutCustomizationModeEnabled &&
     canReorder &&
-    !isNonEmptyString(typedName);
+    !isNonEmptyString(searchQuery);
 
   const handleSelect = (viewId: string) => {
     closeDropdown();
@@ -94,11 +105,15 @@ export const AllViewsListContent = () => {
 
   const handleAddView = () => {
     closeDropdown();
-    addView(shouldOfferTypedName ? typedName : t`New view`);
+    addView(shouldOfferTypedName ? searchQuery : t`New view`);
   };
 
-  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key !== Key.Enter || event.nativeEvent.isComposing) {
+  const handleSearchKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (
+      event.key !== Key.Enter ||
+      isKeyboardEventComposing(event.nativeEvent) ||
+      !isNonEmptyString(searchQuery)
+    ) {
       return;
     }
 
@@ -114,8 +129,8 @@ export const AllViewsListContent = () => {
   };
 
   return (
-    <LegacyDropdownContent widthInPixels={ALL_VIEWS_MENU_WIDTH}>
-      <div onKeyDown={handleKeyDown}>
+    <LegacyDropdownContent widthInPixels={GenericDropdownContentWidth.Large}>
+      <div onKeyDown={handleSearchKeyDown}>
         <DropdownMenuSearchInput
           value={searchInput}
           onChange={(event) => setSearchInput(event.target.value)}
@@ -129,7 +144,7 @@ export const AllViewsListContent = () => {
         </DropdownMenuItemsContainer>
       )}
       {sections.map(({ label, views }, sectionIndex) => (
-        <div key={label} role="group" aria-label={label}>
+        <StyledSection key={label} role="group" aria-label={label}>
           {sectionIndex > 0 && <DropdownMenuSeparator />}
           {sections.length > 1 && <DropdownMenuSectionLabel label={label} />}
           <DropdownMenuItemsContainer hasMaxHeight>
@@ -158,12 +173,12 @@ export const AllViewsListContent = () => {
               ))}
             />
           </DropdownMenuItemsContainer>
-        </div>
+        </StyledSection>
       ))}
       <DropdownMenuSeparator />
       <DropdownMenuItemsContainer scrollable={false}>
         <ListItemButton startIcon={<IconPlus />} onClick={handleAddView}>
-          {shouldOfferTypedName ? t`Add view "${typedName}"` : t`Add view`}
+          {shouldOfferTypedName ? t`Add view "${searchQuery}"` : t`Add view`}
         </ListItemButton>
         {canReorder && !isLayoutCustomizationModeEnabled && (
           <ListItemButton
