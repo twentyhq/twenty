@@ -174,6 +174,8 @@ export const aircallWebhookHandler = async ({
     call,
     connectedAccountId,
     shouldUpdateExistingCall: true,
+    // The fixed job id keeps repeated events from importing the same audio at once
+    audioJobId: `aircall-recording-${call.id}`,
   }).catch((error: unknown) => {
     throw new RetryableLogicFunctionError(
       `[aircall] Could not save Aircall call ${call.id}: ${toErrorMessage(error)}`,

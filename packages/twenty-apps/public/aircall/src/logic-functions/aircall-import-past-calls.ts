@@ -39,7 +39,7 @@ const listCallsAndQueueNextPageOrThrow = async (
 export const aircallImportPastCallsHandler = async (
   pastCallsPage: AircallPastCallsPage,
 ): Promise<AircallImportPastCallsResult> => {
-  const { connectedAccountId, page } = pastCallsPage;
+  const { connectedAccountId, toUnixSeconds, page } = pastCallsPage;
   const { calls, hasNextPage } = await listCallsAndQueueNextPageOrThrow(
     pastCallsPage,
   ).catch((error: unknown) => {
@@ -56,6 +56,8 @@ export const aircallImportPastCallsHandler = async (
       call,
       connectedAccountId,
       shouldUpdateExistingCall: false,
+      // Twenty keeps a failed job for 7 days and ignores its id until then, so each import uses its own
+      audioJobId: `aircall-recording-${call.id}-${toUnixSeconds}`,
     }).catch((error: unknown) => {
       failures.push(`${call.id}: ${toErrorMessage(error)}`);
     });

@@ -12,10 +12,12 @@ export const saveAircallCallAndQueueAudioOrThrow = async ({
   call,
   connectedAccountId,
   shouldUpdateExistingCall,
+  audioJobId,
 }: {
   call: AircallCall;
   connectedAccountId: string;
   shouldUpdateExistingCall: boolean;
+  audioJobId: string;
 }): Promise<AircallCallSyncOutcome> => {
   const outcome = await new AircallCallSyncService().saveCallOrThrow({
     call,
@@ -28,11 +30,10 @@ export const saveAircallCallAndQueueAudioOrThrow = async ({
       aircallCallId: call.id,
     };
 
-    // The fixed job id keeps repeated events from importing the same audio at once
     await enqueueJobs({
       logicFunctionUniversalIdentifier:
         AIRCALL_IMPORT_RECORDING_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
-      jobs: [{ payload, jobId: `aircall-recording-${call.id}` }],
+      jobs: [{ payload, jobId: audioJobId }],
     });
   }
 

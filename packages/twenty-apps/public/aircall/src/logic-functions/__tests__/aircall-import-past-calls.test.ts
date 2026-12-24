@@ -108,7 +108,7 @@ describe('aircallImportPastCallsHandler', () => {
     ]);
   });
 
-  it('should queue the audio of a recorded call and stop after the last page', async () => {
+  it('should queue the audio of a recorded call under an id of this import and stop after the last page', async () => {
     stubAircall({ calls: [{ ...CALL, recording: RECORDING_URL }] });
 
     await expect(aircallImportPastCallsHandler(PAGE)).resolves.toEqual({
@@ -119,7 +119,7 @@ describe('aircallImportPastCallsHandler', () => {
     expect(fakeLogicFunctionSdk.jobs).toEqual([
       {
         payload: { connectedAccountId: 'connection-1', aircallCallId: '812' },
-        jobId: 'aircall-recording-812',
+        jobId: 'aircall-recording-812-1584998210',
       },
     ]);
   });
