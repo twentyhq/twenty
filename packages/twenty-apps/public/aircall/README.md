@@ -7,7 +7,10 @@ status, times and participants. The app links the person who has the caller's
 number, including its calling code, and the workspace member who has the same
 email as the Aircall user. The call also appears on the person's company and on
 the opportunities they are the point of contact of. The app does not create
-people, and recordings are not imported.
+people.
+
+When Aircall has a recording or voicemail of the call, the app also adds a
+**Call Recording** to that call, without its audio.
 
 ## Connect Aircall
 

@@ -6,7 +6,7 @@ import {
 } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
-import { AIRCALL_CALL_ENDED_EVENT } from 'src/constants/aircall-webhook.constant';
+import { AIRCALL_WEBHOOK_EVENTS } from 'src/constants/aircall-webhook.constant';
 import { AIRCALL_WEBHOOK_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import {
   AircallCallSyncService,
@@ -98,7 +98,7 @@ export const aircallWebhookHandler = async ({
     });
   }
 
-  if (body.event !== AIRCALL_CALL_ENDED_EVENT) {
+  if (!AIRCALL_WEBHOOK_EVENTS.includes(body.event)) {
     return { success: true, skipped: true, event: body.event };
   }
 
