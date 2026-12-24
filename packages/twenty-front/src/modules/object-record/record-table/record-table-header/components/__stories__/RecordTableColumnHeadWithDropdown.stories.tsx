@@ -190,24 +190,26 @@ export const FilterHandoff: Story = {
     await userEvent.click(
       await body.findByRole('menuitem', { name: 'Filter' }),
     );
-    const input = await body.findByPlaceholderText('Name');
+    const input = await canvas.findByRole('textbox', { name: 'Name value' });
     await waitFor(() => expect(input).toHaveFocus());
     expect(body.queryByRole('menu')).not.toBeInTheDocument();
     expect(scroll).toHaveClass('scroll-wrapper-x-enabled');
     expect(scroll).toHaveClass('scroll-wrapper-y-enabled');
     await userEvent.type(input, 'Acme');
     await userEvent.keyboard('{Enter}');
-    await waitFor(() => expect(input).not.toBeInTheDocument());
+    await waitFor(() => expect(input).not.toHaveFocus());
 
     await userEvent.click(trigger);
     await userEvent.click(
       await body.findByRole('menuitem', { name: 'Filter' }),
     );
-    const existingInput = await body.findByPlaceholderText('Name');
-    expect(existingInput).toHaveValue('Acme');
-    await waitFor(() => expect(existingInput).toHaveFocus());
+    await waitFor(() => expect(input).toHaveFocus());
+    expect(input).toHaveValue('Acme');
+    expect(canvas.getAllByRole('group', { name: 'Name filter' })).toHaveLength(
+      1,
+    );
     await userEvent.keyboard('{Escape}');
-    await waitFor(() => expect(existingInput).not.toBeInTheDocument());
+    await waitFor(() => expect(input).not.toHaveFocus());
   },
 };
 

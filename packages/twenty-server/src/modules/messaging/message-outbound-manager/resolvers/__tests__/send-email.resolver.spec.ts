@@ -36,7 +36,6 @@ describe('SendEmailResolver errors', () => {
     };
 
     const resolver = new SendEmailResolver(
-      { verifyUsableByCaller: jest.fn() } as never,
       { composeEmail } as never,
       {} as never,
       {} as never,
@@ -88,6 +87,65 @@ describe('SendEmailResolver errors', () => {
     });
   });
 
+  it('composes on behalf of the calling user workspace', async () => {
+    const composeEmail = jest
+      .fn()
+      .mockResolvedValue({ success: false, error: { id: 'error' } });
+    const { resolver } = buildResolver(composeEmail);
+
+    await resolver.sendEmail(input, workspace, USER_WORKSPACE_ID, context);
+
+    expect(composeEmail).toHaveBeenCalledWith(
+      expect.objectContaining({
+        context: {
+          workspaceId: WORKSPACE_ID,
+          userWorkspaceId: USER_WORKSPACE_ID,
+        },
+      }),
+    );
+  });
+
+  it('sends nothing from a connected account the caller cannot use', async () => {
+    const sendComposedEmail = jest.fn();
+    const resolver = new SendEmailResolver(
+      {
+        composeEmail: jest.fn().mockRejectedValue(
+          new EmailToolException(
+            'Connected account connected-account-id is not usable by user workspace',
+            EmailToolExceptionCode.CONNECTED_ACCOUNT_NOT_FOUND,
+            {
+              userFriendlyMessage: {
+                id: 'no-access',
+                message: 'You do not have access to this connected account.',
+              },
+            },
+          ),
+        ),
+      } as never,
+      {} as never,
+      { sendComposedEmail } as never,
+      {} as never,
+      {
+        getI18nInstance: () => ({
+          _: (descriptor: MessageDescriptor) => descriptor.message,
+        }),
+      } as never,
+    );
+
+    const result = await resolver.sendEmail(
+      input,
+      workspace,
+      USER_WORKSPACE_ID,
+      context,
+    );
+
+    expect(result).toEqual({
+      success: false,
+      error: 'You do not have access to this connected account.',
+    });
+    expect(sendComposedEmail).not.toHaveBeenCalled();
+  });
+
   it('returns no error text for an unexpected error so the client shows its fallback', async () => {
     const { resolver } = buildResolver(
       jest.fn().mockRejectedValue(new Error('connect ECONNREFUSED 10.0.0.1')),
@@ -134,7 +192,6 @@ describe('SendEmailResolver target record linking', () => {
     const linkSentMessageThreadToRecord = jest.fn();
 
     const resolver = new SendEmailResolver(
-      { verifyUsableByCaller: jest.fn() } as never,
       {
         composeEmail: jest.fn().mockResolvedValue({
           success: true,

@@ -278,7 +278,7 @@ describe('PageChangeEffect', () => {
     },
   );
 
-  it('should let the inbox use global hotkeys when coming from settings', async () => {
+  it('should let the Inbox composer use global hotkeys when coming from settings', async () => {
     renderPageChangeEffect();
 
     act(() => navigateMainPage?.('/settings/profile'));
@@ -289,7 +289,7 @@ describe('PageChangeEffect', () => {
       ).toBe(false);
     });
 
-    act(() => navigateMainPage?.('/inbox'));
+    act(() => navigateMainPage?.('/inbox/new'));
 
     await waitFor(() => {
       expect(jotaiStore.get(focusStackState.atom).at(-1)?.focusId).toBe(
@@ -302,44 +302,7 @@ describe('PageChangeEffect', () => {
     ).toBe(true);
   });
 
-  it('should keep what is focused over the inbox when moving between chats', async () => {
-    renderPageChangeEffect();
-
-    act(() => navigateMainPage?.('/inbox'));
-    await waitFor(() => {
-      expect(jotaiStore.get(focusStackState.atom).at(-1)?.focusId).toBe(
-        PageFocusId.AiChatInbox,
-      );
-    });
-
-    act(() => {
-      jotaiStore.set(focusStackState.atom, [
-        ...jotaiStore.get(focusStackState.atom),
-        {
-          focusId: 'chat-menu',
-          componentInstance: {
-            componentType: FocusComponentType.DROPDOWN,
-            componentInstanceId: 'chat-menu',
-          },
-          globalHotkeysConfig: {
-            enableGlobalHotkeysWithModifiers: true,
-            enableGlobalHotkeysConflictingWithKeyboard: false,
-          },
-        },
-      ]);
-    });
-    act(() =>
-      navigateMainPage?.('/inbox/6f1c2b0e-7a4d-4e8b-9c3f-2d5a1b8e7c60'),
-    );
-
-    await waitFor(() => {
-      expect(jotaiStore.get(focusStackState.atom).at(-1)?.focusId).toBe(
-        'chat-menu',
-      );
-    });
-  });
-
-  it('should give the inbox global hotkeys back once a panel kept open from settings closes', async () => {
+  it('should give the Inbox composer global hotkeys back once a panel kept open from settings closes', async () => {
     renderPageChangeEffect();
 
     act(() => navigateMainPage?.('/settings/profile'));
@@ -368,7 +331,7 @@ describe('PageChangeEffect', () => {
         sidePanelFocusStackItem,
       ]);
     });
-    act(() => navigateMainPage?.('/inbox'));
+    act(() => navigateMainPage?.('/inbox/new'));
 
     await waitFor(() => {
       expect(

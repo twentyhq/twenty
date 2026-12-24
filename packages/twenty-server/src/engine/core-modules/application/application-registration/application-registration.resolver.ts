@@ -37,12 +37,17 @@ import { ClaimApplicationRegistrationOwnershipInput } from 'src/engine/core-modu
 import { ClaimableApplicationRegistrationDTO } from 'src/engine/core-modules/application/application-registration/dtos/claimable-application-registration.dto';
 import { FindClaimableApplicationRegistrationInput } from 'src/engine/core-modules/application/application-registration/dtos/find-claimable-application-registration.input';
 import { CreateApplicationRegistrationDTO } from 'src/engine/core-modules/application/application-registration/dtos/create-application-registration.dto';
+import { CreateApplicationRegistrationBillingPriceInput } from 'src/engine/core-modules/application/application-registration/dtos/create-application-registration-billing-price.input';
 import { CreateApplicationRegistrationInput } from 'src/engine/core-modules/application/application-registration/dtos/create-application-registration.input';
+import { DeleteApplicationRegistrationBillingPriceInput } from 'src/engine/core-modules/application/application-registration/dtos/delete-application-registration-billing-price.input';
 import { RotateClientSecretDTO } from 'src/engine/core-modules/application/application-registration/dtos/rotate-client-secret.dto';
 import { TransferApplicationRegistrationOwnershipInput } from 'src/engine/core-modules/application/application-registration/dtos/transfer-application-registration-ownership.input';
+import { UpdateApplicationRegistrationBillingPriceInput } from 'src/engine/core-modules/application/application-registration/dtos/update-application-registration-billing-price.input';
 import { UpdateApplicationRegistrationBillingInput } from 'src/engine/core-modules/application/application-registration/dtos/update-application-registration-billing.input';
 import { UpdateApplicationRegistrationInput } from 'src/engine/core-modules/application/application-registration/dtos/update-application-registration.input';
+import { ApplicationBillingOperationAmountDTO } from 'src/engine/core-modules/application/dtos/application-billing-operation-amount.dto';
 import { ApplicationBillingPriceDTO } from 'src/engine/core-modules/application/dtos/application-billing-price.dto';
+import { toApplicationBillingOperationAmountDtos } from 'src/engine/core-modules/application/utils/to-application-billing-operation-amount-dtos.util';
 import { toApplicationBillingPriceDto } from 'src/engine/core-modules/application/utils/to-application-billing-price-dto.util';
 import { ApplicationRegistrationSourceType } from 'src/engine/core-modules/application/application-registration/enums/application-registration-source-type.enum';
 import { AuthGraphqlApiExceptionFilter } from 'src/engine/core-modules/auth/filters/auth-graphql-api-exception.filter';
@@ -343,6 +348,75 @@ export class ApplicationRegistrationResolver {
   }
 
   @UseGuards(
+    AccessPolicyGuard(APPLICATION_REGISTRATION_BILLING_WRITE_ACCESS_POLICY),
+    ApplicationTargetGuard,
+  )
+  @Mutation(() => ApplicationRegistrationEntity)
+  async createApplicationRegistrationBillingPrice(
+    @ApplicationTargetArg<CreateApplicationRegistrationBillingPriceInput>(
+      'input',
+      {
+        kind: 'applicationRegistrationId',
+        idKey: 'applicationRegistrationId',
+        requireApplicationRegistrationOwnership: true,
+      },
+    )
+    input: CreateApplicationRegistrationBillingPriceInput,
+    @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
+  ): Promise<ApplicationRegistrationEntity> {
+    return this.applicationRegistrationService.createBillingPrice({
+      input,
+      ownerWorkspaceId: workspaceId,
+    });
+  }
+
+  @UseGuards(
+    AccessPolicyGuard(APPLICATION_REGISTRATION_BILLING_WRITE_ACCESS_POLICY),
+    ApplicationTargetGuard,
+  )
+  @Mutation(() => ApplicationRegistrationEntity)
+  async updateApplicationRegistrationBillingPrice(
+    @ApplicationTargetArg<UpdateApplicationRegistrationBillingPriceInput>(
+      'input',
+      {
+        kind: 'applicationRegistrationId',
+        idKey: 'applicationRegistrationId',
+        requireApplicationRegistrationOwnership: true,
+      },
+    )
+    input: UpdateApplicationRegistrationBillingPriceInput,
+    @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
+  ): Promise<ApplicationRegistrationEntity> {
+    return this.applicationRegistrationService.updateBillingPrice({
+      input,
+      ownerWorkspaceId: workspaceId,
+    });
+  }
+
+  @UseGuards(
+    AccessPolicyGuard(APPLICATION_REGISTRATION_BILLING_WRITE_ACCESS_POLICY),
+    ApplicationTargetGuard,
+  )
+  @Mutation(() => ApplicationRegistrationEntity)
+  async deleteApplicationRegistrationBillingPrice(
+    @ApplicationTargetArg<DeleteApplicationRegistrationBillingPriceInput>(
+      'input',
+      {
+        kind: 'applicationRegistrationId',
+        idKey: 'applicationRegistrationId',
+        requireApplicationRegistrationOwnership: true,
+      },
+    )
+    input: DeleteApplicationRegistrationBillingPriceInput,
+    @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
+  ): Promise<ApplicationRegistrationEntity> {
+    return this.applicationRegistrationService.deleteBillingPrice({
+      input,
+      ownerWorkspaceId: workspaceId,
+    });
+  }
+
+  @UseGuards(
     AccessPolicyGuard(APPLICATION_REGISTRATION_WRITE_ACCESS_POLICY),
     ApplicationTargetGuard,
   )
@@ -629,6 +703,34 @@ export class ApplicationRegistrationResolver {
     @Parent() registration: ApplicationRegistrationEntity,
   ): ApplicationBillingPriceDTO[] {
     return (registration.billingPrices ?? []).map(toApplicationBillingPriceDto);
+  }
+
+  @ResolveField(() => [ApplicationBillingOperationAmountDTO])
+  @UseGuards(NoPermissionGuard)
+  async billingOperationAmounts(
+    @Parent() registration: ApplicationRegistrationEntity,
+    @Context() context: { loaders: IDataloaders },
+    @AuthWorkspace({ allowUndefined: true })
+    workspace: WorkspaceEntity | undefined,
+  ): Promise<ApplicationBillingOperationAmountDTO[]> {
+    const billing =
+      await context.loaders.applicationRegistrationBillingLoader.load({
+        applicationRegistrationId: registration.id,
+      });
+    // Any workspace can read a registration: unreleased and retired operations stay with its owner
+    const isReadByOwner =
+      isDefined(workspace) && registration.ownerWorkspaceId === workspace.id;
+
+    return toApplicationBillingOperationAmountDtos({
+      declaredOperations: billing?.operations ?? {},
+      billingOperationAmounts: registration.billingOperationAmounts,
+      shouldIncludeUndeclaredOperations: isReadByOwner,
+      installedOperationNames: isReadByOwner
+        ? await context.loaders.applicationRegistrationInstalledBillingOperationNamesLoader.load(
+            { applicationRegistrationId: registration.id },
+          )
+        : [],
+    });
   }
 
   @ResolveField(() => [String])

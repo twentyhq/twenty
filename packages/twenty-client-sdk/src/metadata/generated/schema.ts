@@ -458,10 +458,21 @@ export interface ApplicationAuthorization {
     __typename: 'ApplicationAuthorization'
 }
 
+export interface ApplicationBillingOperationAmount {
+    creditsPerUnitMicro?: Scalars['Int']
+    label: Scalars['String']
+    operation: Scalars['String']
+    status: ApplicationBillingOperationAmountStatus
+    __typename: 'ApplicationBillingOperationAmount'
+}
+
+export type ApplicationBillingOperationAmountStatus = 'DECLARED' | 'PENDING' | 'RETIRED'
+
 export interface ApplicationBillingPrice {
     amountCents: Scalars['Int']
     billingPeriod: ApplicationBillingPricePeriod
     currency: ApplicationBillingPriceCurrency
+    freeQuantity?: Scalars['Int']
     label: Scalars['String']
     per?: ApplicationBillingPriceUnit
     type: ApplicationBillingPriceType
@@ -781,6 +792,14 @@ export interface ApplicationPendingRecordsPermissions {
     __typename: 'ApplicationPendingRecordsPermissions'
 }
 
+export interface ApplicationPlanPriceInclusion {
+    includedPerWorkspace?: Scalars['Int']
+    includedPerWorkspaceMember?: Scalars['Int']
+    isFullyIncluded: Scalars['Boolean']
+    priceUniversalIdentifier: Scalars['String']
+    __typename: 'ApplicationPlanPriceInclusion'
+}
+
 export interface ApplicationPreferences {
     applicationId: Scalars['UUID']
     connectionProviders: ApplicationConnectionProvider[]
@@ -790,6 +809,7 @@ export interface ApplicationPreferences {
 }
 
 export interface ApplicationRegistration {
+    billingOperationAmounts: ApplicationBillingOperationAmount[]
     billingPrices: ApplicationBillingPrice[]
     createdAt: Scalars['DateTime']
     galleryImagesUrls: Scalars['String'][]
@@ -1019,6 +1039,7 @@ export interface BarChartSeries {
 export interface Billing {
     billingUrl?: Scalars['String']
     isBillingEnabled: Scalars['Boolean']
+    sellablePlanKeys: BillingPlanKey[]
     stripePublishableKey?: Scalars['String']
     trialPeriods: BillingTrialPeriod[]
     __typename: 'Billing'
@@ -1070,7 +1091,7 @@ export interface BillingEntitlement {
     __typename: 'BillingEntitlement'
 }
 
-export type BillingEntitlementKey = 'AUDIT_LOGS' | 'CUSTOM_DOMAIN' | 'CUSTOM_ROLES' | 'RECORD_SHARING' | 'RLS' | 'SSO' | 'USAGE_LIMIT' | 'VALIDATION_RULES'
+export type BillingEntitlementKey = 'AUDIT_LOGS' | 'CUSTOM_DOMAIN' | 'CUSTOM_INDEXES' | 'CUSTOM_ROLES' | 'RECORD_SHARING' | 'RLS' | 'SSO' | 'USAGE_LIMIT' | 'VALIDATION_RULES'
 
 export interface BillingLicensedProduct {
     description: Scalars['String']
@@ -1106,7 +1127,7 @@ export interface BillingPlan {
 
 
 /** The different billing plans available */
-export type BillingPlanKey = 'ENTERPRISE' | 'ORGANIZATION_V2' | 'PRO' | 'PRO_V2'
+export type BillingPlanKey = 'ENTERPRISE' | 'ENTERPRISE_V2' | 'ORGANIZATION_V2' | 'ORGANIZATION_V3' | 'PRO' | 'PRO_V2'
 
 export interface BillingPriceLicensed {
     creditAmount?: Scalars['Float']
@@ -1797,7 +1818,7 @@ export interface FeatureFlag {
     __typename: 'FeatureFlag'
 }
 
-export type FeatureFlagKey = 'IS_ADMIN_CHANNEL_WRITE_ACCESS_RESTORED' | 'IS_AI_CHAT_INBOX_ENABLED' | 'IS_AI_DATA_POLICY_ENABLED' | 'IS_APPLICATION_REGISTRATION_PRICING_ENABLED' | 'IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS' | 'IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED' | 'IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED' | 'IS_DASHBOARD_FILTERS_ENABLED' | 'IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED' | 'IS_INTERNAL_IMPORT_COLUMN_ENABLED' | 'IS_MCP_APPS_ENABLED' | 'IS_MCP_SERVERS_ENABLED' | 'IS_METADATA_SHARING_ENABLED' | 'IS_PRIVATE_RECORDS_ENABLED' | 'IS_RECORD_GROUP_TABS_ENABLED' | 'IS_RECORD_LEVEL_SHARING_ENABLED' | 'IS_REST_METADATA_API_NEW_FORMAT_DIRECT'
+export type FeatureFlagKey = 'IS_ADMIN_CHANNEL_WRITE_ACCESS_RESTORED' | 'IS_AI_CHAT_INBOX_ENABLED' | 'IS_AI_DATA_POLICY_ENABLED' | 'IS_ALL_VIEWS_ENABLED' | 'IS_APPLICATION_REGISTRATION_PRICING_ENABLED' | 'IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS' | 'IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED' | 'IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED' | 'IS_DASHBOARD_FILTERS_ENABLED' | 'IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED' | 'IS_INTERNAL_IMPORT_COLUMN_ENABLED' | 'IS_MCP_APPS_ENABLED' | 'IS_MCP_SERVERS_ENABLED' | 'IS_METADATA_SHARING_ENABLED' | 'IS_PRIVATE_RECORDS_ENABLED' | 'IS_RECORD_GROUP_TABS_ENABLED' | 'IS_RECORD_LEVEL_SHARING_ENABLED' | 'IS_REST_METADATA_API_NEW_FORMAT_DIRECT'
 
 export interface Field {
     applicationId: Scalars['UUID']
@@ -1866,7 +1887,7 @@ export interface FieldEdge {
 
 
 /** Type of the field */
-export type FieldMetadataType = 'ACTOR' | 'ADDRESS' | 'ARRAY' | 'BOOLEAN' | 'CURRENCY' | 'DATE' | 'DATE_TIME' | 'EMAILS' | 'FILES' | 'FULL_NAME' | 'LINKS' | 'MORPH_RELATION' | 'MULTI_SELECT' | 'NUMBER' | 'NUMERIC' | 'PHONES' | 'POSITION' | 'RATING' | 'RAW_JSON' | 'RELATION' | 'RICH_TEXT' | 'SELECT' | 'TEXT' | 'TS_VECTOR' | 'UUID'
+export type FieldMetadataType = 'ACTOR' | 'ADDRESS' | 'ARRAY' | 'AVATAR' | 'BOOLEAN' | 'CURRENCY' | 'DATE' | 'DATE_TIME' | 'EMAILS' | 'FILES' | 'FULL_NAME' | 'LINKS' | 'MORPH_RELATION' | 'MULTI_SELECT' | 'NUMBER' | 'NUMERIC' | 'PHONES' | 'POSITION' | 'RATING' | 'RAW_JSON' | 'RELATION' | 'RICH_TEXT' | 'SELECT' | 'TEXT' | 'TS_VECTOR' | 'UUID'
 
 export interface FieldPermission {
     canReadFieldValue?: Scalars['Boolean']
@@ -2405,6 +2426,7 @@ export interface MarketplaceAppDetail {
     manifest?: Scalars['JSON']
     name: Scalars['String']
     objects?: MarketplaceAppObject[]
+    planPriceInclusions?: ApplicationPlanPriceInclusion[]
     pricingDescription?: Scalars['String']
     requestedCapabilities: Scalars['String'][]
     requestedIframeMediaPermissions: IframeMediaPermission[]
@@ -2700,6 +2722,7 @@ export interface Mutation {
     createAppMessageChannel: MessageChannel
     createApplicationFileUploads: CreateApplicationFileUploadsResult
     createApplicationRegistration: CreateApplicationRegistration
+    createApplicationRegistrationBillingPrice: ApplicationRegistration
     createApprovedAccessDomain: ApprovedAccessDomain
     createBillingPaymentMethodSetupIntent: BillingPaymentIntent
     createCalendarEvent: CreateCalendarEventOutput
@@ -2750,6 +2773,7 @@ export interface Mutation {
     deleteAppKeyValue: Scalars['Boolean']
     deleteAppMessageChannel: MessageChannel
     deleteApplicationRegistration: Scalars['Boolean']
+    deleteApplicationRegistrationBillingPrice: ApplicationRegistration
     deleteApprovedAccessDomain: Scalars['Boolean']
     deleteCommandMenuItem: CommandMenuItem
     deleteConnectedAccount: ConnectedAccountPublicDTO
@@ -2929,6 +2953,7 @@ export interface Mutation {
     updateApplication: Application
     updateApplicationRegistration: ApplicationRegistration
     updateApplicationRegistrationBilling: ApplicationRegistration
+    updateApplicationRegistrationBillingPrice: ApplicationRegistration
     updateApplicationRegistrationVariable: ApplicationRegistrationVariable
     updateCalendarChannel: CalendarChannel
     updateCommandMenuItem: CommandMenuItem
@@ -4668,6 +4693,7 @@ export interface ViewFilter {
     createdAt: Scalars['DateTime']
     fieldMetadataId: Scalars['UUID']
     id: Scalars['UUID']
+    isActive: Scalars['Boolean']
     operand: ViewFilterOperand
     positionInViewFilterGroup?: Scalars['Float']
     relationTargetFieldMetadataId?: Scalars['UUID']
@@ -4683,6 +4709,7 @@ export interface ViewFilter {
 export interface ViewFilterGroup {
     createdAt: Scalars['DateTime']
     id: Scalars['UUID']
+    isActive: Scalars['Boolean']
     logicalOperator: ViewFilterGroupLogicalOperator
     parentViewFilterGroupId?: Scalars['UUID']
     positionInViewFilterGroup?: Scalars['Float']
@@ -4700,6 +4727,7 @@ export interface ViewGroup {
     createdAt: Scalars['DateTime']
     fieldValue: Scalars['String']
     id: Scalars['UUID']
+    isActive: Scalars['Boolean']
     isVisible: Scalars['Boolean']
     position: Scalars['Float']
     updatedAt: Scalars['DateTime']
@@ -4719,6 +4747,7 @@ export interface ViewSort {
     direction: ViewSortDirection
     fieldMetadataId: Scalars['UUID']
     id: Scalars['UUID']
+    isActive: Scalars['Boolean']
     relationTargetFieldMetadataId?: Scalars['UUID']
     subFieldName?: Scalars['String']
     updatedAt: Scalars['DateTime']
@@ -5432,10 +5461,22 @@ export interface ApplicationAuthorizationGenqlSelection{
     __scalar?: boolean | number
 }
 
+export interface ApplicationBillingOperationAmountGenqlSelection{
+    creditsPerUnitMicro?: boolean | number
+    label?: boolean | number
+    operation?: boolean | number
+    status?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+export interface ApplicationBillingOperationAmountInput {creditsPerUnitMicro: Scalars['Int'],operation: Scalars['String']}
+
 export interface ApplicationBillingPriceGenqlSelection{
     amountCents?: boolean | number
     billingPeriod?: boolean | number
     currency?: boolean | number
+    freeQuantity?: boolean | number
     label?: boolean | number
     per?: boolean | number
     type?: boolean | number
@@ -5443,8 +5484,6 @@ export interface ApplicationBillingPriceGenqlSelection{
     __typename?: boolean | number
     __scalar?: boolean | number
 }
-
-export interface ApplicationBillingPriceInput {amountCents: Scalars['Int'],label: Scalars['String'],per?: (ApplicationBillingPriceUnit | null),universalIdentifier?: (Scalars['String'] | null)}
 
 export interface ApplicationCapabilityGrantGenqlSelection{
     grantedCapabilities?: boolean | number
@@ -5777,6 +5816,15 @@ export interface ApplicationPendingRecordsPermissionsGenqlSelection{
     __scalar?: boolean | number
 }
 
+export interface ApplicationPlanPriceInclusionGenqlSelection{
+    includedPerWorkspace?: boolean | number
+    includedPerWorkspaceMember?: boolean | number
+    isFullyIncluded?: boolean | number
+    priceUniversalIdentifier?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
 export interface ApplicationPreferencesGenqlSelection{
     applicationId?: boolean | number
     connectionProviders?: ApplicationConnectionProviderGenqlSelection
@@ -5787,6 +5835,7 @@ export interface ApplicationPreferencesGenqlSelection{
 }
 
 export interface ApplicationRegistrationGenqlSelection{
+    billingOperationAmounts?: ApplicationBillingOperationAmountGenqlSelection
     billingPrices?: ApplicationBillingPriceGenqlSelection
     createdAt?: boolean | number
     galleryImagesUrls?: boolean | number
@@ -6024,6 +6073,7 @@ export interface BarChartSeriesGenqlSelection{
 export interface BillingGenqlSelection{
     billingUrl?: boolean | number
     isBillingEnabled?: boolean | number
+    sellablePlanKeys?: boolean | number
     stripePublishableKey?: boolean | number
     trialPeriods?: BillingTrialPeriodGenqlSelection
     __typename?: boolean | number
@@ -6594,6 +6644,8 @@ export interface CreateApplicationRegistrationGenqlSelection{
     __scalar?: boolean | number
 }
 
+export interface CreateApplicationRegistrationBillingPriceInput {amountCents: Scalars['Int'],applicationRegistrationId: Scalars['String'],freeQuantity?: (Scalars['Int'] | null),label: Scalars['String'],per?: (ApplicationBillingPriceUnit | null)}
+
 export interface CreateApplicationRegistrationInput {name: Scalars['String'],oAuthRedirectUris?: (Scalars['String'][] | null),oAuthScopes?: (Scalars['String'][] | null),universalIdentifier?: (Scalars['String'] | null)}
 
 export interface CreateApprovedAccessDomainInput {domain: Scalars['String'],email: Scalars['String']}
@@ -6710,6 +6762,8 @@ before?: (Scalars['ConnectionCursor'] | null),
 first?: (Scalars['Int'] | null),
 /** Paginate last */
 last?: (Scalars['Int'] | null)}
+
+export interface DeleteApplicationRegistrationBillingPriceInput {applicationRegistrationId: Scalars['String'],universalIdentifier: Scalars['String']}
 
 export interface DeleteApprovedAccessDomainInput {id: Scalars['UUID']}
 
@@ -7690,6 +7744,7 @@ export interface MarketplaceAppDetailGenqlSelection{
     manifest?: boolean | number
     name?: boolean | number
     objects?: MarketplaceAppObjectGenqlSelection
+    planPriceInclusions?: ApplicationPlanPriceInclusionGenqlSelection
     pricingDescription?: boolean | number
     requestedCapabilities?: boolean | number
     requestedIframeMediaPermissions?: IframeMediaPermissionGenqlSelection
@@ -7978,6 +8033,7 @@ export interface MutationGenqlSelection{
     createAppMessageChannel?: (MessageChannelGenqlSelection & { __args: {input: CreateAppMessageChannelInput} })
     createApplicationFileUploads?: (CreateApplicationFileUploadsResultGenqlSelection & { __args: {applicationUniversalIdentifier: Scalars['String'], files: ApplicationFileUploadRequestInput[]} })
     createApplicationRegistration?: (CreateApplicationRegistrationGenqlSelection & { __args: {input: CreateApplicationRegistrationInput} })
+    createApplicationRegistrationBillingPrice?: (ApplicationRegistrationGenqlSelection & { __args: {input: CreateApplicationRegistrationBillingPriceInput} })
     createApprovedAccessDomain?: (ApprovedAccessDomainGenqlSelection & { __args: {input: CreateApprovedAccessDomainInput} })
     createBillingPaymentMethodSetupIntent?: BillingPaymentIntentGenqlSelection
     createCalendarEvent?: (CreateCalendarEventOutputGenqlSelection & { __args: {input: CreateCalendarEventInput} })
@@ -8028,6 +8084,7 @@ export interface MutationGenqlSelection{
     deleteAppKeyValue?: { __args: {key: Scalars['String'], scope?: (AppKeyValueScope | null)} }
     deleteAppMessageChannel?: (MessageChannelGenqlSelection & { __args: {id: Scalars['UUID']} })
     deleteApplicationRegistration?: { __args: {id: Scalars['String']} }
+    deleteApplicationRegistrationBillingPrice?: (ApplicationRegistrationGenqlSelection & { __args: {input: DeleteApplicationRegistrationBillingPriceInput} })
     deleteApprovedAccessDomain?: { __args: {input: DeleteApprovedAccessDomainInput} }
     deleteCommandMenuItem?: (CommandMenuItemGenqlSelection & { __args: {id: Scalars['UUID']} })
     deleteConnectedAccount?: (ConnectedAccountPublicDTOGenqlSelection & { __args: {id: Scalars['UUID']} })
@@ -8207,6 +8264,7 @@ export interface MutationGenqlSelection{
     updateApplication?: (ApplicationGenqlSelection & { __args: {id: Scalars['UUID'], input: UpdateApplicationInput} })
     updateApplicationRegistration?: (ApplicationRegistrationGenqlSelection & { __args: {input: UpdateApplicationRegistrationInput} })
     updateApplicationRegistrationBilling?: (ApplicationRegistrationGenqlSelection & { __args: {input: UpdateApplicationRegistrationBillingInput} })
+    updateApplicationRegistrationBillingPrice?: (ApplicationRegistrationGenqlSelection & { __args: {input: UpdateApplicationRegistrationBillingPriceInput} })
     updateApplicationRegistrationVariable?: (ApplicationRegistrationVariableGenqlSelection & { __args: {input: UpdateApplicationRegistrationVariableInput} })
     updateCalendarChannel?: (CalendarChannelGenqlSelection & { __args: {input: UpdateCalendarChannelInput} })
     updateCommandMenuItem?: (CommandMenuItemGenqlSelection & { __args: {input: UpdateCommandMenuItemInput} })
@@ -9740,7 +9798,9 @@ export interface UpdateAppMessageChannelInput {displayName?: (Scalars['String'] 
 
 export interface UpdateApplicationInput {autoUpgrade?: (Scalars['Boolean'] | null)}
 
-export interface UpdateApplicationRegistrationBillingInput {billingPrices: ApplicationBillingPriceInput[],id: Scalars['String']}
+export interface UpdateApplicationRegistrationBillingInput {billingOperationAmounts?: (ApplicationBillingOperationAmountInput[] | null),id: Scalars['String']}
+
+export interface UpdateApplicationRegistrationBillingPriceInput {amountCents: Scalars['Int'],applicationRegistrationId: Scalars['String'],freeQuantity?: (Scalars['Int'] | null),label: Scalars['String'],per?: (ApplicationBillingPriceUnit | null),universalIdentifier: Scalars['String']}
 
 export interface UpdateApplicationRegistrationInput {id: Scalars['String'],update: UpdateApplicationRegistrationPayload}
 
@@ -10389,6 +10449,7 @@ export interface ViewFilterGenqlSelection{
     createdAt?: boolean | number
     fieldMetadataId?: boolean | number
     id?: boolean | number
+    isActive?: boolean | number
     operand?: boolean | number
     positionInViewFilterGroup?: boolean | number
     relationTargetFieldMetadataId?: boolean | number
@@ -10405,6 +10466,7 @@ export interface ViewFilterGenqlSelection{
 export interface ViewFilterGroupGenqlSelection{
     createdAt?: boolean | number
     id?: boolean | number
+    isActive?: boolean | number
     logicalOperator?: boolean | number
     parentViewFilterGroupId?: boolean | number
     positionInViewFilterGroup?: boolean | number
@@ -10419,6 +10481,7 @@ export interface ViewGroupGenqlSelection{
     createdAt?: boolean | number
     fieldValue?: boolean | number
     id?: boolean | number
+    isActive?: boolean | number
     isVisible?: boolean | number
     position?: boolean | number
     updatedAt?: boolean | number
@@ -10433,6 +10496,7 @@ export interface ViewSortGenqlSelection{
     direction?: boolean | number
     fieldMetadataId?: boolean | number
     id?: boolean | number
+    isActive?: boolean | number
     relationTargetFieldMetadataId?: boolean | number
     subFieldName?: boolean | number
     updatedAt?: boolean | number
@@ -10958,6 +11022,14 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     
 
 
+    const ApplicationBillingOperationAmount_possibleTypes: string[] = ['ApplicationBillingOperationAmount']
+    export const isApplicationBillingOperationAmount = (obj?: { __typename?: any } | null): obj is ApplicationBillingOperationAmount => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isApplicationBillingOperationAmount"')
+      return ApplicationBillingOperationAmount_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
     const ApplicationBillingPrice_possibleTypes: string[] = ['ApplicationBillingPrice']
     export const isApplicationBillingPrice = (obj?: { __typename?: any } | null): obj is ApplicationBillingPrice => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isApplicationBillingPrice"')
@@ -11194,6 +11266,14 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     export const isApplicationPendingRecordsPermissions = (obj?: { __typename?: any } | null): obj is ApplicationPendingRecordsPermissions => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isApplicationPendingRecordsPermissions"')
       return ApplicationPendingRecordsPermissions_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const ApplicationPlanPriceInclusion_possibleTypes: string[] = ['ApplicationPlanPriceInclusion']
+    export const isApplicationPlanPriceInclusion = (obj?: { __typename?: any } | null): obj is ApplicationPlanPriceInclusion => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isApplicationPlanPriceInclusion"')
+      return ApplicationPlanPriceInclusion_possibleTypes.includes(obj.__typename)
     }
     
 
@@ -14058,6 +14138,12 @@ export const enumAppKeyValueScope = {
    WORKSPACE: 'WORKSPACE' as const
 }
 
+export const enumApplicationBillingOperationAmountStatus = {
+   DECLARED: 'DECLARED' as const,
+   PENDING: 'PENDING' as const,
+   RETIRED: 'RETIRED' as const
+}
+
 export const enumApplicationBillingPriceCurrency = {
    USD: 'USD' as const
 }
@@ -14132,6 +14218,7 @@ export const enumBillingCreditOneTimeTopUpStatus = {
 export const enumBillingEntitlementKey = {
    AUDIT_LOGS: 'AUDIT_LOGS' as const,
    CUSTOM_DOMAIN: 'CUSTOM_DOMAIN' as const,
+   CUSTOM_INDEXES: 'CUSTOM_INDEXES' as const,
    CUSTOM_ROLES: 'CUSTOM_ROLES' as const,
    RECORD_SHARING: 'RECORD_SHARING' as const,
    RLS: 'RLS' as const,
@@ -14142,7 +14229,9 @@ export const enumBillingEntitlementKey = {
 
 export const enumBillingPlanKey = {
    ENTERPRISE: 'ENTERPRISE' as const,
+   ENTERPRISE_V2: 'ENTERPRISE_V2' as const,
    ORGANIZATION_V2: 'ORGANIZATION_V2' as const,
+   ORGANIZATION_V3: 'ORGANIZATION_V3' as const,
    PRO: 'PRO' as const,
    PRO_V2: 'PRO_V2' as const
 }
@@ -14369,6 +14458,7 @@ export const enumFeatureFlagKey = {
    IS_ADMIN_CHANNEL_WRITE_ACCESS_RESTORED: 'IS_ADMIN_CHANNEL_WRITE_ACCESS_RESTORED' as const,
    IS_AI_CHAT_INBOX_ENABLED: 'IS_AI_CHAT_INBOX_ENABLED' as const,
    IS_AI_DATA_POLICY_ENABLED: 'IS_AI_DATA_POLICY_ENABLED' as const,
+   IS_ALL_VIEWS_ENABLED: 'IS_ALL_VIEWS_ENABLED' as const,
    IS_APPLICATION_REGISTRATION_PRICING_ENABLED: 'IS_APPLICATION_REGISTRATION_PRICING_ENABLED' as const,
    IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS: 'IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS' as const,
    IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED: 'IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED' as const,
@@ -14397,6 +14487,7 @@ export const enumFieldMetadataType = {
    ACTOR: 'ACTOR' as const,
    ADDRESS: 'ADDRESS' as const,
    ARRAY: 'ARRAY' as const,
+   AVATAR: 'AVATAR' as const,
    BOOLEAN: 'BOOLEAN' as const,
    CURRENCY: 'CURRENCY' as const,
    DATE: 'DATE' as const,

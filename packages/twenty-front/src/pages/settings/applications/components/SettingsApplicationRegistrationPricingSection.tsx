@@ -1,206 +1,99 @@
-import { useMutation } from '@apollo/client/react';
-import { zodResolver } from '@hookform/resolvers/zod';
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
-import { Controller, useFieldArray, useForm } from 'react-hook-form';
-import { useToast } from 'twenty-ui/components/feedback';
-import { IconButton } from 'twenty-ui/components/input';
-import { Section } from 'twenty-ui/components/layout';
-import { IconPlus, IconTrash } from 'twenty-ui/icon';
-import { Button } from 'twenty-ui/primitives/input';
+import { SettingsPath } from 'twenty-shared/types';
+import { getSettingsPath } from 'twenty-shared/utils';
+import { OverflowingTextWithTooltip } from 'twenty-ui/primitives/typography';
 import { themeCssVariables } from 'twenty-ui/theme';
 
-import { getApplicationRegistrationPricingFormSchema } from '@/settings/applications/validation-schemas/applicationRegistrationPricingFormSchema';
-import { Select } from '@/ui/input/components/Select';
-import { SettingsTextInput } from '@/ui/input/components/SettingsTextInput';
+import { useFormatApplicationBillingPriceAmount } from '@/marketplace/hooks/useFormatApplicationBillingPriceAmount';
+import { getApplicationBillingPriceUnitOptions } from '@/settings/applications/utils/getApplicationBillingPriceUnitOptions';
 import {
-  type ApplicationBillingPrice,
-  ApplicationBillingPriceUnit,
-  UpdateApplicationRegistrationBillingDocument,
-} from '~/generated-metadata/graphql';
-import { type ApplicationRegistrationPriceFormValues } from '@/settings/applications/types/ApplicationRegistrationPriceFormValues';
-import { buildApplicationBillingPriceInputs } from '@/settings/applications/utils/buildApplicationBillingPriceInputs';
-import { buildApplicationRegistrationPriceFormValues } from '@/settings/applications/utils/buildApplicationRegistrationPriceFormValues';
+  SettingsTableListSection,
+  type SettingsTableListSectionColumn,
+} from '@/settings/components/SettingsTableListSection';
+import { type ApplicationBillingPrice } from '~/generated-metadata/graphql';
+import { useNavigateSettings } from '~/hooks/useNavigateSettings';
 
-const StyledPrices = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: ${themeCssVariables.spacing[4]};
+const StyledLabel = styled.div`
+  color: ${themeCssVariables.font.color.primary};
+  min-width: 0;
 `;
 
-const StyledPrice = styled.div`
-  align-items: flex-end;
-  display: grid;
-  gap: ${themeCssVariables.spacing[2]};
-  grid-template-columns: minmax(0, 5fr) minmax(0, 2fr) minmax(0, 3fr) auto;
-`;
+type PricingSectionPrice = Pick<
+  ApplicationBillingPrice,
+  | 'universalIdentifier'
+  | 'label'
+  | 'amountCents'
+  | 'currency'
+  | 'per'
+  | 'freeQuantity'
+>;
 
-const StyledButtons = styled.div`
-  display: flex;
-  gap: ${themeCssVariables.spacing[2]};
-  margin-top: ${themeCssVariables.spacing[5]};
-`;
+type PricingSectionRow = PricingSectionPrice & { id: string };
 
 type SettingsApplicationRegistrationPricingSectionProps = {
   applicationRegistrationId: string;
-  billingPrices: Pick<
-    ApplicationBillingPrice,
-    'universalIdentifier' | 'label' | 'amountCents' | 'per'
-  >[];
+  billingPrices: PricingSectionPrice[];
 };
 
-type FormValues = {
-  prices: ApplicationRegistrationPriceFormValues[];
+const LabelCell = ({ item }: { item: PricingSectionRow }) => (
+  <StyledLabel>
+    <OverflowingTextWithTooltip text={item.label} />
+  </StyledLabel>
+);
+
+const UnitCell = ({ item }: { item: PricingSectionRow }) =>
+  getApplicationBillingPriceUnitOptions().find(
+    ({ value }) => value === (item.per ?? null),
+  )?.label;
+
+const AmountCell = ({ item }: { item: PricingSectionRow }) => {
+  const { formatApplicationBillingPriceAmount } =
+    useFormatApplicationBillingPriceAmount();
+
+  return formatApplicationBillingPriceAmount(item);
 };
+
+const FreeUnitsCell = ({ item }: { item: PricingSectionRow }) =>
+  item.freeQuantity;
 
 export const SettingsApplicationRegistrationPricingSection = ({
   applicationRegistrationId,
   billingPrices,
 }: SettingsApplicationRegistrationPricingSectionProps) => {
   const { t } = useLingui();
-  const { enqueueToast } = useToast();
+  const navigateSettings = useNavigateSettings();
 
-  const [updateBilling, { loading }] = useMutation(
-    UpdateApplicationRegistrationBillingDocument,
-  );
-
-  const {
-    control,
-    handleSubmit,
-    reset,
-    formState: { isDirty },
-  } = useForm<FormValues>({
-    mode: 'onSubmit',
-    resolver: zodResolver(getApplicationRegistrationPricingFormSchema()),
-    defaultValues: {
-      prices: buildApplicationRegistrationPriceFormValues(billingPrices),
-    },
-  });
-
-  const { fields, append, remove } = useFieldArray({ control, name: 'prices' });
-
-  const submit = handleSubmit(async ({ prices }) => {
-    try {
-      const result = await updateBilling({
-        variables: {
-          input: {
-            id: applicationRegistrationId,
-            billingPrices: buildApplicationBillingPriceInputs(prices),
-          },
-        },
-      });
-
-      reset({
-        prices: buildApplicationRegistrationPriceFormValues(
-          result.data?.updateApplicationRegistrationBilling.billingPrices ?? [],
-        ),
-      });
-      enqueueToast({ status: 'success', children: t`Prices updated` });
-    } catch {
-      enqueueToast({ status: 'error', children: t`Error updating prices` });
-    }
-  });
-
-  const unitOptions = [
-    { label: t`Workspace`, value: null },
-    { label: t`Member`, value: ApplicationBillingPriceUnit.WORKSPACE_MEMBER },
-    {
-      label: t`Connected account`,
-      value: ApplicationBillingPriceUnit.CONNECTED_ACCOUNT,
-    },
+  const columns: SettingsTableListSectionColumn<PricingSectionRow>[] = [
+    { label: t`Label`, overflow: 'hidden', Cell: LabelCell },
+    { label: t`Billed per`, Cell: UnitCell },
+    { label: t`Amount`, Cell: AmountCell },
+    { label: t`Free units`, Cell: FreeUnitsCell },
   ];
 
   return (
-    <Section.Root>
-      <Section.Header
-        title={t`Pricing`}
-        description={t`Monthly prices for new installations. Existing installations keep the price they accepted.`}
-      />
-      <form onSubmit={submit}>
-        <StyledPrices>
-          {fields.map((field, index) => (
-            <StyledPrice key={field.id}>
-              <Controller
-                name={`prices.${index}.label`}
-                control={control}
-                render={({
-                  field: { value, onChange },
-                  fieldState: { error },
-                }) => (
-                  <SettingsTextInput
-                    instanceId={`application-registration-price-label-${field.id}`}
-                    label={t`Label`}
-                    placeholder={t`Per member`}
-                    value={value}
-                    onChange={onChange}
-                    error={error?.message}
-                    fullWidth
-                  />
-                )}
-              />
-              <Controller
-                name={`prices.${index}.amount`}
-                control={control}
-                render={({
-                  field: { value, onChange },
-                  fieldState: { error },
-                }) => (
-                  <SettingsTextInput
-                    instanceId={`application-registration-price-amount-${field.id}`}
-                    label={t`Amount`}
-                    leftAdornment="$"
-                    placeholder="10"
-                    value={value}
-                    onChange={onChange}
-                    error={error?.message}
-                    fullWidth
-                  />
-                )}
-              />
-              <Controller
-                name={`prices.${index}.per`}
-                control={control}
-                render={({ field: { value, onChange } }) => (
-                  <Select
-                    dropdownId={`application-registration-price-unit-${field.id}`}
-                    label={t`Billed per`}
-                    options={unitOptions}
-                    value={value}
-                    onChange={onChange}
-                    fullWidth
-                  />
-                )}
-              />
-              <IconButton
-                aria-label={t`Remove price`}
-                onClick={() => remove(index)}
-                variant="ghost"
-              >
-                <IconTrash />
-              </IconButton>
-            </StyledPrice>
-          ))}
-        </StyledPrices>
-        <StyledButtons>
-          <Button
-            startIcon={<IconPlus />}
-            onClick={() =>
-              append({
-                universalIdentifier: null,
-                label: '',
-                amount: '',
-                per: null,
-              })
-            }
-          >{t`Add price`}</Button>
-          <Button
-            type="submit"
-            color="accent"
-            variant="solid"
-            disabled={!isDirty || loading}
-          >{t`Save`}</Button>
-        </StyledButtons>
-      </form>
-    </Section.Root>
+    <SettingsTableListSection
+      title={t`Pricing`}
+      description={t`Monthly prices for new installations. Existing installations keep the price they accepted.`}
+      items={billingPrices.map((billingPrice) => ({
+        ...billingPrice,
+        id: billingPrice.universalIdentifier,
+      }))}
+      columns={columns}
+      gridAutoColumns="3fr 2fr 2fr 2fr"
+      showRowChevron
+      getRowLink={({ universalIdentifier }) =>
+        getSettingsPath(SettingsPath.ApplicationRegistrationPriceDetail, {
+          applicationRegistrationId,
+          priceUniversalIdentifier: universalIdentifier,
+        })
+      }
+      footerButtonLabel={t`Add price`}
+      onFooterButtonClick={() =>
+        navigateSettings(SettingsPath.ApplicationRegistrationNewPrice, {
+          applicationRegistrationId,
+        })
+      }
+    />
   );
 };

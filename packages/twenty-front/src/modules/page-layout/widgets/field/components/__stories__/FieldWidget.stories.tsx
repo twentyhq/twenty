@@ -34,7 +34,6 @@ import {
   WidgetType,
   PageLayoutWidth,
 } from '~/generated-metadata/graphql';
-import { ChipGeneratorsDecorator } from '~/testing/decorators/ChipGeneratorsDecorator';
 import { FileUploadDecorator } from '~/testing/decorators/FileUploadDecorator';
 import { getJestMetadataAndApolloMocksWrapper } from '~/testing/jest/getJestMetadataAndApolloMocksWrapper';
 import { getTestEnrichedObjectMetadataItemsMock } from '~/testing/utils/getTestEnrichedObjectMetadataItemsMock';
@@ -554,7 +553,6 @@ const meta: Meta<typeof FieldWidget> = {
   component: FieldWidget,
   decorators: [
     ComponentDecorator,
-    ChipGeneratorsDecorator,
     FileUploadDecorator,
     (Story) => (
       <MemoryRouter>

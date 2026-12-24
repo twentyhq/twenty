@@ -1,10 +1,9 @@
 import { type DashboardFilterBindingField } from '@/page-layout/dashboard-filters/types/DashboardFilterBindingField';
+import { type NewDashboardFilter } from '@/side-panel/pages/page-layout/types/NewDashboardFilter';
+import { buildNewDashboardFilter } from '@/side-panel/pages/page-layout/utils/buildNewDashboardFilter';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
-import {
-  type PageLayoutFilter,
-  PageLayoutFilterType,
-} from '~/generated-metadata/graphql';
+import { type PageLayoutFilter } from '~/generated-metadata/graphql';
 
 const getBindingsWithWidgetBinding = ({
   bindings,
@@ -52,10 +51,7 @@ export const getPageLayoutFiltersWithWidgetBinding = ({
   filterId: string;
   widgetId: string;
   bindingField: DashboardFilterBindingField | null;
-  newFilter?: Pick<
-    PageLayoutFilter,
-    'label' | 'icon' | 'type' | 'targetObjectMetadataId'
-  >;
+  newFilter?: NewDashboardFilter;
 }): PageLayoutFilter[] => {
   const filter = filters.find(({ id }) => id === filterId);
 
@@ -66,20 +62,13 @@ export const getPageLayoutFiltersWithWidgetBinding = ({
 
     return [
       ...filters,
-      {
-        id: filterId,
-        type: newFilter.type,
-        label: newFilter.label,
-        icon: newFilter.icon ?? null,
-        fieldMetadataId:
-          newFilter.type === PageLayoutFilterType.SELECT
-            ? (bindingField.relationTargetFieldMetadataId ??
-              bindingField.fieldMetadataId)
-            : null,
-        targetObjectMetadataId: newFilter.targetObjectMetadataId ?? null,
+      buildNewDashboardFilter({
+        filterId,
+        widgetId,
+        bindingField,
+        newFilter,
         position: Math.max(-1, ...filters.map(({ position }) => position)) + 1,
-        bindings: [{ id: v4(), pageLayoutWidgetId: widgetId, ...bindingField }],
-      },
+      }),
     ];
   }
 

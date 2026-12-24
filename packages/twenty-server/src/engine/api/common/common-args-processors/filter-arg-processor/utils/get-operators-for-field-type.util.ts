@@ -59,6 +59,7 @@ export const getOperatorsForFieldType = (
     case FieldMetadataType.TS_VECTOR:
     case FieldMetadataType.ACTOR:
     case FieldMetadataType.ADDRESS:
+    case FieldMetadataType.AVATAR:
     case FieldMetadataType.CURRENCY:
     case FieldMetadataType.EMAILS:
     case FieldMetadataType.FULL_NAME:

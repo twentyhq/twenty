@@ -176,7 +176,7 @@ export class PageLayoutWidgetResolver {
     });
   }
 
-  @ResolveField(() => WidgetConfiguration, { nullable: true })
+  @ResolveField(() => WidgetConfiguration)
   @UseGuards(NoPermissionGuard)
   configuration(@Parent() widget: PageLayoutWidgetDTO) {
     return widget.configuration;

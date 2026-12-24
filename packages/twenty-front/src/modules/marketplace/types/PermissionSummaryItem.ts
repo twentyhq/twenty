@@ -4,6 +4,7 @@ export type PermissionSummaryItem = {
   Icon: IconComponent;
   label: string;
   emphasis?: string;
+  planInclusionLabels?: string[];
   details?: {
     title: string;
     items: string[];

@@ -130,7 +130,7 @@ Dacă un widget declară atât `conditionalAvailability`, cât și JSON Logic mo
 
 ### Widget-uri Câmp {#field-widgets}
 
-Un widget `FIELD` redă un câmp al înregistrării curente. Pentru câmpurile de relație, acesta poate încorpora și o vizualizare a înregistrărilor asociate cu înregistrarea curentă.
+Un widget `FIELD` redă un câmp al înregistrării curente. Selectorul de câmpuri al editorului de aspect omite identificatorul etichetei, `createdAt` și `deletedAt`, dar o aplicație poate declara un widget pentru acestea. Pentru câmpurile de relație, acesta poate încorpora și o vizualizare a înregistrărilor asociate cu înregistrarea curentă.
 
 Pentru a încorpora o vizualizare care nu este limitată la înregistrarea curentă, utilizați un [widget de tabel de înregistrări](#record-table-widgets).
 
@@ -149,7 +149,7 @@ Pentru a încorpora o vizualizare care nu este limitată la înregistrarea curen
 ```
 
 * `fieldMetadataId` primește identificatorul universal al unui câmp de pe obiectul layout-ului.
-* Pentru un singur câmp, setați `fieldDisplayMode` la `FIELD` pentru orice tip de câmp. `TEXT` și `RICH_TEXT` acceptă, de asemenea, `EDITOR`. `FILES`, `RELATION` și `MORPH_RELATION` acceptă, de asemenea, `CARD`. O relație `RELATION` de tip unu-la-mai-mulți acceptă, de asemenea, `TABLE`, care încorporează o vizualizare a înregistrărilor asociate.
+* `fieldDisplayMode` este obligatoriu. Pentru un singur câmp, setați-l la `FIELD` pentru orice tip de câmp. `TEXT` și `RICH_TEXT` acceptă și `EDITOR`, care redă câmpul integral și editabil în linie. `FILES`, `RELATION` și `MORPH_RELATION` acceptă, de asemenea, `CARD`. O relație `RELATION` de tip unu-la-mai-mulți acceptă, de asemenea, `TABLE`, care încorporează o vizualizare a înregistrărilor asociate.
 * Salvările widgeturilor și ale aspectelor validează modul de afișare atunci când selectați un câmp sau un mod nou. Widgeturile existente cu un singur câmp pot păstra un mod salvat anterior, inclusiv vechiul `VIEW`.
 * `isUIEditable` se aplică câmpurilor de relație în modul de afișare `TABLE`. Valoarea implicită este `true`; setați-o la `false` pentru a împiedica editarea înregistrărilor din tabelul sau kanbanul încorporat.
 * `nestedRelationFieldMetadataId` este opțional și primește identificatorul universal al unui câmp de relație unu-la-mulți de pe obiectul țintă al relației, pentru a afișa în listă înregistrări aflate la două salturi de relație distanță (de ex., o pagină Company care afișează oportunitățile persoanelor companiei sau o pagină Person care afișează oportunitățile companiei persoanei). Primul salt poate fi un câmp de relație unu-la-mulți sau mulți-la-unu, al doilea trebuie să fie unu-la-mulți (relațiile de tip junction nu sunt acceptate) și necesită `fieldDisplayMode: 'TABLE'` — combinarea lui cu orice alt mod de afișare reprezintă o eroare de validare, deoarece un widget îmbricat este întotdeauna redat ca o vizualizare încorporată.

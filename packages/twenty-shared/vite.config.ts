@@ -43,7 +43,9 @@ export default defineConfig(() => {
         external: [
           ...Object.keys((packageJson as any).dependencies || {}),
           'typescript',
+          'node:fs',
           'node:fs/promises',
+          'node:module',
           'node:path',
           'node:zlib',
           // TODO: i18n now hashes with @noble/hashes, so this node:crypto external looks removable.

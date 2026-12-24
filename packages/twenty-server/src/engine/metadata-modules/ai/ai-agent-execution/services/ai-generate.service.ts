@@ -10,8 +10,8 @@ import {
 import { isDefined } from 'twenty-shared/utils';
 
 import { ApplicationGrantRoleLookupService } from 'src/engine/core-modules/application/application-grant-role-lookup/services/application-grant-role-lookup.service';
-import { type FlatApiKey } from 'src/engine/core-modules/api-key/types/flat-api-key.type';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { type FlatWorkspace } from 'src/engine/core-modules/workspace/types/flat-workspace.type';
 import { AgentRunCallerContextService } from 'src/engine/metadata-modules/ai/ai-agent-execution/services/agent-run-caller-context.service';
 import { type GenerateInputDTO } from 'src/engine/metadata-modules/ai/ai-agent-execution/dtos/generate.input';
@@ -22,10 +22,10 @@ import { assertAgentResponseFormatHasOutputFieldsOrThrow } from 'src/engine/meta
 import { parseAgentInputOrThrow } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/parse-agent-input-or-throw.util';
 import { readGeneratedOutputOrThrow } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/read-generated-output-or-throw.util';
 import { resolveRunAgentMessagesOrThrow } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/resolve-run-agent-messages-or-throw.util';
-import { resolveAgentRunCallerRefOrThrow } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/resolve-agent-run-caller-ref-or-throw.util';
+import { resolveAgentRunIdentityOrThrow } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/resolve-agent-run-identity-or-throw.util';
 import { resolveOwnAgentRunStreamChannelIdOrThrow } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/resolve-own-agent-run-stream-channel-id-or-throw.util';
 import { AgentRunStopService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-run-stop.service';
-import { AGENT_RUN_BASE_SYSTEM_PROMPT } from 'src/engine/metadata-modules/ai/ai-agent-execution/constants/agent-run-base-system-prompt.const';
+import { AGENT_RUN_BASE_SYSTEM_PROMPT } from 'src/engine/metadata-modules/ai/ai-agent-execution/constants/agent-run-base-system-prompt.constant';
 import { AgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/agent-history-repository';
 import { InjectAgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/inject-agent-history-repository.decorator';
 import { type AgentTurnWorkspaceEntity } from 'src/engine/metadata-modules/ai/ai-history/standard-objects/agent-turn.workspace-entity';
@@ -57,7 +57,7 @@ export class AiGenerateService {
     requestUserWorkspaceId,
     requestWorkspaceMemberId,
     callerApplication,
-    callerApiKey,
+    authContext,
     input,
     toolsetOverride,
     usageOperationType,
@@ -66,7 +66,7 @@ export class AiGenerateService {
     requestUserWorkspaceId: string | null;
     requestWorkspaceMemberId: string | null;
     callerApplication?: FlatApplication;
-    callerApiKey?: FlatApiKey;
+    authContext: WorkspaceAuthContext;
     input: GenerateInputDTO;
     toolsetOverride?: AgentRunToolsetOverride;
     usageOperationType?: AgentRunUsageOperationType;
@@ -111,11 +111,9 @@ export class AiGenerateService {
     const executionContext =
       await this.agentRunCallerContextService.buildExecutionContext({
         workspace,
-        callerRef: resolveAgentRunCallerRefOrThrow({
-          callerApplication,
-          callerApiKey,
+        identity: resolveAgentRunIdentityOrThrow({
+          authContext,
           requestUserWorkspaceId,
-          requestWorkspaceMemberId,
         }),
         requestUserWorkspaceId,
         application,

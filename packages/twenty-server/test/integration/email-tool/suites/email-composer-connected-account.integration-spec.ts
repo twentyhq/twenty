@@ -9,7 +9,10 @@ const WORKSPACE_ID = '20202020-1c25-4d02-bf25-6aeccf7ea419';
 const PHIL_USER_WORKSPACE_ID = '20202020-7169-42cf-bc47-1cfef15264b1';
 const PHIL_CONNECTED_ACCOUNT_ID = '20202020-cafc-4323-908d-e5b42ad69fdf';
 
+const JONY_USER_WORKSPACE_ID = '20202020-3957-4908-9c36-2929a23f8353';
 const JONY_CONNECTED_ACCOUNT_ID = '20202020-0cc8-4d60-a3a4-803245698908';
+
+const OTHER_WORKSPACE_ID = '20202020-0000-4000-8000-0000000000aa';
 
 const UNKNOWN_USER_WORKSPACE_ID = '20202020-0000-4000-8000-00000000dead';
 const UNKNOWN_CONNECTED_ACCOUNT_ID = '20202020-0000-4000-8000-00000000beef';
@@ -50,6 +53,19 @@ const setScope = async (connectedAccountId: string, scope: string) => {
     `UPDATE core."connectedAccount" SET scope = $1 WHERE id = $2`,
     [scope, connectedAccountId],
   );
+};
+
+const getFirstWorkspaceSharedMailboxId = async (): Promise<string> => {
+  const [{ id }] = await global.testDataSource.query(
+    `SELECT id FROM core."connectedAccount"
+     WHERE "workspaceId" = $1 AND "archivedAt" IS NULL AND scope = 'WORKSPACE'
+       AND provider NOT IN ('app', 'oidc', 'saml')
+     ORDER BY "createdAt" ASC, id ASC
+     LIMIT 1`,
+    [WORKSPACE_ID],
+  );
+
+  return id;
 };
 
 const getWorkspaceSharedConnectedAccountIds = async (): Promise<string[]> => {
@@ -111,6 +127,8 @@ const setArchivedAt = async (
   );
 };
 
+type ComposeEmailArgs = Parameters<EmailComposerService['composeEmail']>[0];
+
 describe('EmailComposerService connected account resolution (integration)', () => {
   let service: EmailComposerService;
 
@@ -121,8 +139,117 @@ describe('EmailComposerService connected account resolution (integration)', () =
   });
 
   describe('when the caller names a connected account', () => {
-    it('uses that account, whoever owns it', async () => {
-      const result = await service.composeEmail({
+    it.each([EmailOperation.SEND, EmailOperation.DRAFT])(
+      'uses the caller own account to %s',
+      async (operation) => {
+        const result = await service.composeEmail({
+          parameters: {
+            ...baseParams,
+            connectedAccountId: PHIL_CONNECTED_ACCOUNT_ID,
+          },
+          context: {
+            workspaceId: WORKSPACE_ID,
+            userWorkspaceId: PHIL_USER_WORKSPACE_ID,
+          },
+          operation,
+        });
+
+        expect(result.success).toBe(true);
+        expect(result.success && result.data.connectedAccount.id).toBe(
+          PHIL_CONNECTED_ACCOUNT_ID,
+        );
+      },
+    );
+
+    it.each([EmailOperation.SEND, EmailOperation.DRAFT])(
+      'refuses to %s from the private account of a colleague',
+      async (operation) => {
+        await expect(
+          service.composeEmail({
+            parameters: {
+              ...baseParams,
+              connectedAccountId: JONY_CONNECTED_ACCOUNT_ID,
+            },
+            context: {
+              workspaceId: WORKSPACE_ID,
+              userWorkspaceId: PHIL_USER_WORKSPACE_ID,
+            },
+            operation,
+          }),
+        ).rejects.toThrow('is not usable by user workspace');
+      },
+    );
+
+    it('refuses a private account when the caller has no user workspace', async () => {
+      await expect(
+        service.composeEmail({
+          parameters: {
+            ...baseParams,
+            connectedAccountId: JONY_CONNECTED_ACCOUNT_ID,
+          },
+          context: { workspaceId: WORKSPACE_ID },
+          operation: EmailOperation.SEND,
+        }),
+      ).rejects.toThrow('is not usable by a caller without a user workspace');
+    });
+
+    it('uses a colleague account once it is shared with the whole workspace', async () => {
+      const { scope } = await readConnectedAccountState(
+        JONY_CONNECTED_ACCOUNT_ID,
+      );
+
+      await setScope(JONY_CONNECTED_ACCOUNT_ID, 'WORKSPACE');
+
+      try {
+        const result = await service.composeEmail({
+          parameters: {
+            ...baseParams,
+            connectedAccountId: JONY_CONNECTED_ACCOUNT_ID,
+          },
+          context: {
+            workspaceId: WORKSPACE_ID,
+            userWorkspaceId: PHIL_USER_WORKSPACE_ID,
+          },
+          operation: EmailOperation.SEND,
+        });
+
+        expect(result.success).toBe(true);
+        expect(result.success && result.data.connectedAccount.id).toBe(
+          JONY_CONNECTED_ACCOUNT_ID,
+        );
+      } finally {
+        await setScope(JONY_CONNECTED_ACCOUNT_ID, scope);
+      }
+    });
+
+    it.each([
+      ['a caller', (params: ComposeEmailArgs) => service.composeEmail(params)],
+      [
+        'a workflow step',
+        (params: ComposeEmailArgs) =>
+          service.composeEmailForWorkflowStep(params),
+      ],
+    ])(
+      'refuses an account of another workspace named by %s',
+      async (_caller, composeEmail) => {
+        await expect(
+          composeEmail({
+            parameters: {
+              ...baseParams,
+              connectedAccountId: PHIL_CONNECTED_ACCOUNT_ID,
+            },
+            context: {
+              workspaceId: OTHER_WORKSPACE_ID,
+              userWorkspaceId: PHIL_USER_WORKSPACE_ID,
+            },
+            operation: EmailOperation.SEND,
+          }),
+        ).rejects.toThrow('No connected account found for id');
+      },
+    );
+
+    it('sends a workflow step from the account picked in it, whoever runs the workflow', async () => {
+      const result = await service.composeEmailForWorkflowStep({
         parameters: {
           ...baseParams,
           connectedAccountId: JONY_CONNECTED_ACCOUNT_ID,
@@ -140,8 +267,8 @@ describe('EmailComposerService connected account resolution (integration)', () =
       );
     });
 
-    it('uses that account when there is no caller (workflow run)', async () => {
-      const result = await service.composeEmail({
+    it('sends a workflow step from the account picked in it when no member runs the workflow', async () => {
+      const result = await service.composeEmailForWorkflowStep({
         parameters: {
           ...baseParams,
           connectedAccountId: JONY_CONNECTED_ACCOUNT_ID,
@@ -182,7 +309,9 @@ describe('EmailComposerService connected account resolution (integration)', () =
           },
           operation: EmailOperation.SEND,
         }),
-      ).rejects.toThrow('No connected account found for id');
+      ).rejects.toThrow(
+        `No connected account found for id '${UNKNOWN_CONNECTED_ACCOUNT_ID}'`,
+      );
     });
 
     it('refuses an application connection that cannot carry mail', async () => {
@@ -227,7 +356,10 @@ describe('EmailComposerService connected account resolution (integration)', () =
               ...baseParams,
               connectedAccountId: JONY_CONNECTED_ACCOUNT_ID,
             },
-            context: { workspaceId: WORKSPACE_ID },
+            context: {
+              workspaceId: WORKSPACE_ID,
+              userWorkspaceId: JONY_USER_WORKSPACE_ID,
+            },
             operation: EmailOperation.SEND,
           }),
         ).rejects.toThrow('No connected account found for id');
@@ -327,7 +459,7 @@ describe('EmailComposerService connected account resolution (integration)', () =
       }
     });
 
-    it('skips an older SSO connection when there is no caller (workflow run)', async () => {
+    it('skips an older SSO connection when no member runs the workflow', async () => {
       const oidcConnectedAccountId = '20202020-0000-4000-8000-0000000000a3';
 
       await insertNonMailboxConnectedAccount({
@@ -340,7 +472,7 @@ describe('EmailComposerService connected account resolution (integration)', () =
         const firstWorkspaceConnectedAccountId =
           await getFirstWorkspaceConnectedAccountId();
 
-        const result = await service.composeEmail({
+        const result = await service.composeEmailForWorkflowStep({
           parameters: baseParams,
           context: { workspaceId: WORKSPACE_ID },
           operation: EmailOperation.SEND,
@@ -410,11 +542,11 @@ describe('EmailComposerService connected account resolution (integration)', () =
       }
     });
 
-    it('takes the first workspace account when there is no caller (workflow run)', async () => {
+    it('takes the first workspace account for a workflow step no member runs', async () => {
       const firstWorkspaceConnectedAccountId =
         await getFirstWorkspaceConnectedAccountId();
 
-      const result = await service.composeEmail({
+      const result = await service.composeEmailForWorkflowStep({
         parameters: baseParams,
         context: { workspaceId: WORKSPACE_ID },
         operation: EmailOperation.SEND,
@@ -424,6 +556,42 @@ describe('EmailComposerService connected account resolution (integration)', () =
       expect(result.success && result.data.connectedAccount.id).toBe(
         firstWorkspaceConnectedAccountId,
       );
+    });
+
+    it('only takes a workspace-shared account for a caller without a user workspace', async () => {
+      const result = await service.composeEmail({
+        parameters: baseParams,
+        context: { workspaceId: WORKSPACE_ID },
+        operation: EmailOperation.SEND,
+      });
+
+      expect(result.success).toBe(true);
+      expect(result.success && result.data.connectedAccount.id).toBe(
+        await getFirstWorkspaceSharedMailboxId(),
+      );
+    });
+
+    it('throws rather than composing from a private account for a caller without a user workspace', async () => {
+      const sharedConnectedAccountIds =
+        await getWorkspaceSharedConnectedAccountIds();
+
+      for (const connectedAccountId of sharedConnectedAccountIds) {
+        await setScope(connectedAccountId, 'USER');
+      }
+
+      try {
+        await expect(
+          service.composeEmail({
+            parameters: baseParams,
+            context: { workspaceId: WORKSPACE_ID },
+            operation: EmailOperation.SEND,
+          }),
+        ).rejects.toThrow('a caller without a user workspace');
+      } finally {
+        for (const connectedAccountId of sharedConnectedAccountIds) {
+          await setScope(connectedAccountId, 'WORKSPACE');
+        }
+      }
     });
   });
 });

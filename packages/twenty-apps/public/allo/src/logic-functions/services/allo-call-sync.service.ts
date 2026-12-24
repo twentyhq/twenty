@@ -2,10 +2,7 @@ import { isNonEmptyArray, isNonEmptyString } from '@sniptt/guards';
 import { CoreApiClient } from 'twenty-client-sdk/core';
 import { isDefined } from 'twenty-sdk/utils';
 
-import {
-  ALLO_APPLICATION_VARIABLE_KEYS,
-  ALLO_CONTACT_CREATION_POLICY,
-} from 'src/constants/allo-application-variables.constant';
+import { ALLO_CONTACT_CREATION_POLICY } from 'src/constants/allo-application-variables.constant';
 import { AlloCallChildRecordsService } from 'src/logic-functions/services/allo-call-child-records.service';
 import { AlloPersonMatchingService } from 'src/logic-functions/services/allo-person-matching.service';
 import { type AlloCallCompletedEvent } from 'src/logic-functions/types/allo-call-completed-event.type';
@@ -16,6 +13,8 @@ import { buildAlloCallSyncFields } from 'src/logic-functions/utils/build-allo-ca
 import { computeAlloRecordId } from 'src/logic-functions/utils/compute-allo-record-id.util';
 import { getApplicationIdOrThrow } from 'src/logic-functions/utils/get-application-id-or-throw.util';
 import { getAlloCallExternalParty } from 'src/logic-functions/utils/get-allo-call-external-party.util';
+import { type AlloSettings } from 'src/types/allo-settings.type';
+import { resolveAlloSettings } from 'src/utils/resolve-allo-settings.util';
 
 type CallUpsertOutcome = 'CREATED' | 'UPDATED';
 
@@ -60,15 +59,19 @@ export class AlloCallSyncService {
     }
 
     const externalParty = getAlloCallExternalParty(call);
+    const { contactCreationPolicy, isNameMatchingEnabled } =
+      resolveAlloSettings(process.env);
     const [person, workspaceMemberId] = await Promise.all([
       this.personMatchingService.findOrCreatePersonOrThrow({
         phoneNumber: externalParty.number,
         name: externalParty.name,
-        isNameMatchingEnabled:
-          process.env[ALLO_APPLICATION_VARIABLE_KEYS.nameMatchingEnabled] !==
-          'false',
+        isNameMatchingEnabled,
         canCreatePerson:
-          canCreatePerson && this.isPersonCreationAllowedByPolicy(call),
+          canCreatePerson &&
+          this.isPersonCreationAllowedByPolicy({
+            callType: call.type,
+            contactCreationPolicy,
+          }),
       }),
       this.personMatchingService.findWorkspaceMemberIdByEmailOrThrow(
         call.userEmail,
@@ -89,22 +92,20 @@ export class AlloCallSyncService {
     });
 
     const createdParticipantCount =
-      await this.callChildRecordsService.createMissingRecordsOrThrow({
-        collection: 'callParticipants',
-        records: buildAlloCallParticipants({
+      await this.callChildRecordsService.createMissingCallParticipantsOrThrow(
+        buildAlloCallParticipants({
           call,
           callId,
           personId,
           workspaceMemberId,
         }),
-      });
+      );
     const createdTargetCount = isDefined(personId)
-      ? await this.callChildRecordsService.createMissingRecordsOrThrow({
-          collection: 'callTargets',
-          records: await this.callChildRecordsService.buildCallTargetsOrThrow({
+      ? await this.callChildRecordsService.createMissingCallTargetsOrThrow(
+          await this.callChildRecordsService.buildCallTargetsOrThrow({
             callIdsByPersonId: new Map([[personId, [callId]]]),
           }),
-        })
+        )
       : 0;
 
     return {
@@ -141,16 +142,20 @@ export class AlloCallSyncService {
     );
   }
 
-  private isPersonCreationAllowedByPolicy(
-    call: AlloCallCompletedEvent,
-  ): boolean {
-    switch (process.env[ALLO_APPLICATION_VARIABLE_KEYS.contactCreationPolicy]) {
+  private isPersonCreationAllowedByPolicy({
+    callType,
+    contactCreationPolicy,
+  }: { callType: AlloCallCompletedEvent['type'] } & Pick<
+    AlloSettings,
+    'contactCreationPolicy'
+  >): boolean {
+    switch (contactCreationPolicy) {
       case ALLO_CONTACT_CREATION_POLICY.none:
         return false;
       case ALLO_CONTACT_CREATION_POLICY.outboundAndInbound:
         return true;
-      default:
-        return call.type === 'OUTBOUND';
+      case ALLO_CONTACT_CREATION_POLICY.outbound:
+        return callType === 'OUTBOUND';
     }
   }
 

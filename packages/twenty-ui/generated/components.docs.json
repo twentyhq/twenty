@@ -2854,7 +2854,7 @@
       },
       {
         "name": "tooltipContent",
-        "type": "string",
+        "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<...> | null",
         "required": false,
         "defaultValue": null,
         "description": "Plain text displayed in the tooltip. Defaults to nonempty string `text`."
@@ -12821,7 +12821,7 @@
       },
       {
         "name": "tooltipContent",
-        "type": "string",
+        "type": "string | number | bigint | boolean | ReactElement<unknown, string | JSXElementConstructor<any>> | Iterable<ReactNode> | ReactPortal | Promise<...> | null",
         "required": false,
         "defaultValue": null,
         "description": "Tooltip text. Defaults to string children. Supply text explicitly for node content."
@@ -16241,6 +16241,13 @@
         "required": false,
         "defaultValue": null,
         "description": "Replaces the div root while preserving icon content and native props."
+      },
+      {
+        "name": "shape",
+        "type": "\"circle\" | \"rounded-square\"",
+        "required": false,
+        "defaultValue": "rounded-square",
+        "description": "Tile shape: rounded-square (default) or circle."
       },
       {
         "name": "size",

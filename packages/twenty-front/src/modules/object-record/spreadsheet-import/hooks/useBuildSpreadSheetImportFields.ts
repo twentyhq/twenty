@@ -1,3 +1,5 @@
+import { getFieldMetadataItemCategories } from '@/object-metadata/utils/getFieldMetadataItemCategories';
+import { isCompositeSubFieldAvailableForField } from '@/object-metadata/utils/isCompositeSubFieldAvailableForField';
 import { getLinksVariant } from '@/object-record/spreadsheet-import/utils/getLinksVariant';
 import { objectMetadataItemsSelector } from '@/object-metadata/states/objectMetadataItemsSelector';
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
@@ -104,6 +106,7 @@ export const useBuildSpreadsheetImportFields = () => {
       case FieldMetadataType.MORPH_RELATION:
       case FieldMetadataType.ACTOR:
       case FieldMetadataType.TS_VECTOR:
+      case FieldMetadataType.AVATAR:
         return [];
 
       default:
@@ -143,10 +146,18 @@ export const useBuildSpreadsheetImportFields = () => {
     const spreadsheetImportFields: SpreadsheetImportField[] = [];
 
     SETTINGS_COMPOSITE_FIELD_TYPE_CONFIGS[fieldType].subFields.forEach(
-      ({ subFieldName, isImportable, subFieldLabel }) => {
-        if (!isImportable) {
+      (subField) => {
+        const { subFieldName, isImportable, subFieldLabel } = subField;
+
+        if (
+          !isImportable ||
+          !isCompositeSubFieldAvailableForField({ subField, fieldMetadataItem })
+        ) {
           return;
         }
+
+        const categories = getFieldMetadataItemCategories(fieldMetadataItem);
+
         const label = getCompositeSubFieldLabelWithFieldLabel(
           fieldMetadataItem,
           t(subFieldLabel),
@@ -169,10 +180,23 @@ export const useBuildSpreadsheetImportFields = () => {
                 label,
                 subFieldName,
                 getLinksVariant(fieldMetadataItem),
+                categories.map((category) => category.value),
               ),
             isNestedField: true,
             isCompositeSubField: true,
             compositeSubFieldKey: subFieldName,
+            ...(subFieldName === 'primaryPhoneCategory'
+              ? {
+                  fieldType: {
+                    type: 'select',
+                    options: categories.map((category) => ({
+                      label: category.label,
+                      value: category.value,
+                      Icon: getIcon(category.icon),
+                    })),
+                  },
+                }
+              : {}),
           }),
         );
       },

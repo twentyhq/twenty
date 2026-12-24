@@ -55,6 +55,20 @@ describe('createPaneContextValue', () => {
     );
   });
 
+  it('replaces the page of its own pane and hands over the state', () => {
+    const { pane, parentAppNavigator } = createSecondPaneContextValue();
+    const options = { replace: true, state: { returnLocation: '/' } };
+
+    pane.openInSamePane({ to: '/object/company/globex', options });
+
+    expect(parentAppNavigator.push).not.toHaveBeenCalled();
+    expect(parentAppNavigator.replace).toHaveBeenCalledWith(
+      '/objects/companies/split/object/company/globex',
+      options.state,
+      options,
+    );
+  });
+
   it('skips its pane navigation once another page took its pane', () => {
     const { pane, parentAppNavigator, returnToSplitViewOrigin } =
       createSecondPaneContextValue({
@@ -74,7 +88,7 @@ describe('createPaneContextValue', () => {
     );
   });
 
-  it('gives its own location, without the other pane', () => {
+  it('returns its own location by default and the first pane location on request', () => {
     const { pane } = createSecondPaneContextValue({
       search:
         '?viewId=companies-view-id&split.query.viewId=acme-view-id&split.urlFragment=notes',
@@ -84,6 +98,11 @@ describe('createPaneContextValue', () => {
       pathname: '/object/company/acme',
       search: '?viewId=acme-view-id',
       hash: '#notes',
+    });
+    expect(pane.getLocation('first')).toEqual({
+      pathname: '/objects/companies',
+      search: '?viewId=companies-view-id',
+      hash: '',
     });
   });
 

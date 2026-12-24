@@ -566,7 +566,7 @@ describe('AlloCallSyncService', () => {
     });
 
     it('should not give the number to a namesake when name matching is off', async () => {
-      vi.stubEnv(ALLO_APPLICATION_VARIABLE_KEYS.nameMatchingEnabled, 'false');
+      vi.stubEnv(ALLO_APPLICATION_VARIABLE_KEYS.isNameMatchingEnabled, 'false');
       resetFakeTwenty({ people: [NAMESAKE] });
 
       await syncCall(INBOUND_CALL);

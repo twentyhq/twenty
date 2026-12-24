@@ -183,15 +183,15 @@ export const DefaultLayout = () => {
               <InformationBannerIsImpersonating />
               {isMobile && <LayoutCustomizationMobileBar />}
               <StyledPageContainer>
+                <KeyboardShortcutMenu />
                 <PageDragDropProvider>
-                  <KeyboardShortcutMenu />
                   <DefaultLayoutNavigationDrawer />
-                  <StyledMainContainer>
-                    <AppErrorBoundary FallbackComponent={AppPageErrorFallback}>
-                      <Outlet />
-                    </AppErrorBoundary>
-                  </StyledMainContainer>
                 </PageDragDropProvider>
+                <StyledMainContainer>
+                  <AppErrorBoundary FallbackComponent={AppPageErrorFallback}>
+                    <Outlet />
+                  </AppErrorBoundary>
+                </StyledMainContainer>
               </StyledPageContainer>
               {isMobile && <MobileNavigationBar />}
             </AppErrorBoundary>

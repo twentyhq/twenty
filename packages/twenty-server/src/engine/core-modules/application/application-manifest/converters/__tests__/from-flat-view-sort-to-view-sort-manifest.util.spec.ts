@@ -59,6 +59,8 @@ describe('fromFlatViewSortToViewSortManifest', () => {
       createdAt: NOW,
       updatedAt: NOW,
       deletedAt: null,
+      isActive: true,
+      universalOverrides: null,
     };
 
     expect(roundTripFlatViewSort(flatViewSort)).toBeUndefined();

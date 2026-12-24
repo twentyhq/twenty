@@ -97,6 +97,9 @@ describe('buildInboxChannelViewsToCreateForChannels', () => {
       value: JSON.stringify([CHANNEL_WITH_OPEN_VIEW_ID]),
       viewFilterGroupId: null,
       relationTargetFieldMetadataId: null,
+      applicationUniversalIdentifier: WORKSPACE_CUSTOM_APPLICATION,
+      isActive: true,
+      overrides: null,
     };
     const assigneeFilter = {
       ...openViewFilter,

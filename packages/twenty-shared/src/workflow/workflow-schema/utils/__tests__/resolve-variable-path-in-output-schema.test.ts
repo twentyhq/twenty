@@ -1,4 +1,10 @@
-import { resolveVariablePathInOutputSchema } from '../resolve-variable-path-in-output-schema';
+import { OUTPUT_SCHEMA_MAX_COLLECTED_PATHS } from '@/workflow/workflow-schema/constants/OutputSchemaMaxCollectedPaths';
+import { VARIABLE_PATH_MAX_LENGTH } from '@/workflow/workflow-schema/constants/VariablePathMaxLength';
+
+import {
+  collectOutputSchemaVariablePaths,
+  resolveVariablePathInOutputSchema,
+} from '../resolve-variable-path-in-output-schema';
 
 const databaseEventTriggerSchema = {
   object: {
@@ -230,5 +236,87 @@ describe('resolveVariablePathInOutputSchema', () => {
         }).found,
       ).toBe(true);
     });
+  });
+});
+
+describe('path limits', () => {
+  const leaf = { isLeaf: true, type: 'TEXT', label: 'Leaf', value: '' };
+
+  it('should resolve a dotted key up to the maximum path length', () => {
+    const longestSegments = Array.from(
+      { length: VARIABLE_PATH_MAX_LENGTH / 2 },
+      (_, index) => (index === 0 ? 'ab' : 'a'),
+    );
+    const tooLongSegments = [...longestSegments, 'a'];
+    const schema = {
+      fields: {
+        [longestSegments.join('.')]: { ...leaf, isLeaf: false, value: {} },
+        [tooLongSegments.join('.')]: leaf,
+      },
+      _outputSchemaType: 'RECORD',
+    };
+
+    expect(longestSegments.join('.')).toHaveLength(VARIABLE_PATH_MAX_LENGTH);
+    expect(
+      resolveVariablePathInOutputSchema({
+        schema,
+        propertyPath: longestSegments,
+      }).found,
+    ).toBe(true);
+    expect(
+      resolveVariablePathInOutputSchema({
+        schema,
+        propertyPath: tooLongSegments,
+      }).found,
+    ).toBe(false);
+  });
+
+  it('should answer quickly for a path with many segments', () => {
+    const startedAt = performance.now();
+
+    expect(
+      resolveVariablePathInOutputSchema({
+        schema: { fields: {}, _outputSchemaType: 'RECORD' },
+        propertyPath: Array.from({ length: 100_000 }, () => 'a'),
+      }).found,
+    ).toBe(false);
+    expect(performance.now() - startedAt).toBeLessThan(5_000);
+  });
+
+  it('should collect the nested paths of a record in schema order', () => {
+    expect(
+      collectOutputSchemaVariablePaths(databaseEventTriggerSchema),
+    ).toEqual([
+      'properties.after.status',
+      'properties.after.name',
+      'properties.after.name.firstName',
+    ]);
+  });
+
+  it('should stop collecting at the maximum number of paths', () => {
+    const buildFields = (count: number) =>
+      Object.fromEntries(
+        Array.from({ length: count }, (_, index) => [`field${index}`, leaf]),
+      );
+
+    expect(
+      collectOutputSchemaVariablePaths({
+        first: { ...leaf, isLeaf: false, value: buildFields(6_000) },
+        second: { ...leaf, isLeaf: false, value: buildFields(6_000) },
+      }),
+    ).toHaveLength(OUTPUT_SCHEMA_MAX_COLLECTED_PATHS);
+  });
+
+  it('should not collect paths above the maximum length', () => {
+    const deepSchema = Array.from({ length: 2_000 }).reduce<
+      Record<string, unknown>
+    >((value) => ({ a: { ...leaf, isLeaf: false, value } }), { a: leaf });
+
+    const paths = collectOutputSchemaVariablePaths(deepSchema);
+
+    expect(paths).toHaveLength(VARIABLE_PATH_MAX_LENGTH / 2);
+    expect(paths[paths.length - 1]!.length).toBeLessThanOrEqual(
+      VARIABLE_PATH_MAX_LENGTH,
+    );
   });
 });

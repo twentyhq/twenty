@@ -1,3 +1,4 @@
+import { APPLICATION_REGISTRATION_CONFIG_TAB_ID } from '@/settings/application-registrations/constants/ApplicationRegistrationConfigTabId';
 import { SettingsSkeletonLoader } from '@/settings/components/SettingsSkeletonLoader';
 import { SETTINGS_DEVELOPERS_PAGE } from '@/settings/developers/constants/SettingsDevelopersPage';
 import { useRefetchOnApplicationRegistrationChange } from '@/applications/hooks/useRefetchOnApplicationRegistrationChange';
@@ -68,12 +69,16 @@ export const SettingsApplicationRegistrationDetails = () => {
     { id: 'general', title: t`General`, Icon: IconInfoCircle },
     { id: 'oauth', title: t`OAuth`, Icon: IconKey },
     { id: 'distribution', title: t`Distribution`, Icon: IconWorld },
-    { id: 'config', title: t`Config`, Icon: IconSettings },
+    {
+      id: APPLICATION_REGISTRATION_CONFIG_TAB_ID,
+      title: t`Config`,
+      Icon: IconSettings,
+    },
   ];
 
   const renderActiveTabContent = () => {
     switch (activeTabId) {
-      case 'config':
+      case APPLICATION_REGISTRATION_CONFIG_TAB_ID:
         return (
           <SettingsApplicationRegistrationConfigTab
             registration={registration}
