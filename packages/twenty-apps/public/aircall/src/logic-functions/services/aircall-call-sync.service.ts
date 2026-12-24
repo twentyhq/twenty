@@ -26,9 +26,11 @@ export class AircallCallSyncService {
   async saveCallOrThrow({
     call,
     shouldUpdateExistingCall,
+    canCreatePerson,
   }: {
     call: AircallCall;
     shouldUpdateExistingCall: boolean;
+    canCreatePerson: boolean;
   }): Promise<AircallCallSyncOutcome> {
     const id = computeTwentyCallId(call.id);
     const existingCall = await this.findCallOrThrow(id);
@@ -38,9 +40,14 @@ export class AircallCallSyncService {
       return 'SKIPPED_DELETED';
     }
 
-    const person = await this.personMatchingService.findPersonByPhoneOrThrow(
-      call.externalNumber,
-    );
+    const existingPerson =
+      await this.personMatchingService.findPersonByPhoneOrThrow(
+        call.externalNumber,
+      );
+    const person =
+      canCreatePerson && !isDefined(existingPerson)
+        ? await this.personMatchingService.createPersonOrWarn(call)
+        : existingPerson;
 
     const fields = buildTwentyCallFields({
       call,

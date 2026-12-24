@@ -12,16 +12,19 @@ export const saveAircallCallAndQueueAudioOrThrow = async ({
   call,
   connectedAccountId,
   shouldUpdateExistingCall,
+  canCreatePerson,
   audioJobId,
 }: {
   call: AircallCall;
   connectedAccountId: string;
   shouldUpdateExistingCall: boolean;
+  canCreatePerson: boolean;
   audioJobId: string;
 }): Promise<AircallCallSyncOutcome> => {
   const outcome = await new AircallCallSyncService().saveCallOrThrow({
     call,
     shouldUpdateExistingCall,
+    canCreatePerson,
   });
 
   if (outcome === 'SAVED' && (call.hasRecording || call.hasVoicemail)) {

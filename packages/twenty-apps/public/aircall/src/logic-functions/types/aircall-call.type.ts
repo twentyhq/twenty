@@ -8,6 +8,8 @@ export type AircallCall = {
   hasRecording: boolean;
   externalNumber: string | null;
   externalName: string | null;
+  externalFirstName: string | null;
+  externalLastName: string | null;
   lineNumber: string | null;
   lineName: string | null;
   teammateName: string | null;

@@ -9,6 +9,7 @@
 - **Recording or voicemail** on each call that has one, plus the **transcript
   and AI summary** if your Aircall plan includes them
 - **Your last 30 days of calls imported** when you connect
+- **New people added** from the numbers your team calls
 - **Earlier calls linked** to a person once you save their number
 
 ## Connect Aircall
@@ -29,8 +30,8 @@ account.
 
 - **Calls are shared with your workspace.** Every member with access to Calls
   and Call Recordings can see them, with their audio and transcripts.
-- **No people are created.** A caller whose number isn't saved in Twenty is
-  shown by the name or number Aircall sends.
+- **Unknown numbers your team calls become people.** To include incoming calls,
+  or to add nobody, change **Contact auto-creation** in the app's **Sync** tab.
 - **Data only comes in.** The app copies calls from Aircall and sends none of
   your Twenty records there. Deleting a call in Aircall keeps the copy in
   Twenty.
