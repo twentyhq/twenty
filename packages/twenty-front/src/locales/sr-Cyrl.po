@@ -671,12 +671,12 @@ msgstr "{amount} / месечно"
 #. js-lingui-id: E+HNmQ
 #: src/modules/marketplace/utils/buildApplicationPricingLines.ts
 msgid "{amount} / month per account"
-msgstr ""
+msgstr "{amount} / месечно по налогу"
 
 #. js-lingui-id: pl+4zf
 #: src/modules/marketplace/utils/buildApplicationPricingLines.ts
 msgid "{amount} / month per member"
-msgstr ""
+msgstr "{amount} / месечно по члану"
 
 #. js-lingui-id: WhHyQh
 #: src/modules/settings/roles/role-settings/components/SettingsRoleSettingsDeleteRoleConfirmationModalSubtitle.tsx
@@ -1085,17 +1085,17 @@ msgstr "{importContactsCallRecordingHours, plural, one {{formattedImportContacts
 #. js-lingui-id: Vbiz5V
 #: src/modules/marketplace/utils/getPlanQuantityLines.ts
 msgid "{includedPerWorkspace, plural, one {Your plan includes # free account for the workspace} other {Your plan includes # free accounts for the workspace}}"
-msgstr ""
+msgstr "{includedPerWorkspace, plural, one {Ваш пакет укључује # бесплатан налог за радни простор} few {Ваш пакет укључује # бесплатна налога за радни простор} other {Ваш пакет укључује # бесплатних налога за радни простор}}"
 
 #. js-lingui-id: XGE6Zp
 #: src/modules/marketplace/utils/getPlanQuantityLines.ts
 msgid "{includedPerWorkspace, plural, one {Your plan includes # free member} other {Your plan includes # free members}}"
-msgstr ""
+msgstr "{includedPerWorkspace, plural, one {Ваш план укључује # бесплатног члана} few {Ваш план укључује # бесплатна члана} other {Ваш план укључује # бесплатних чланова}}"
 
 #. js-lingui-id: 4Skn8g
 #: src/modules/marketplace/utils/getPlanQuantityLines.ts
 msgid "{includedPerWorkspaceMember, plural, one {Your plan includes # free account per member} other {Your plan includes # free accounts per member}}"
-msgstr ""
+msgstr "{includedPerWorkspaceMember, plural, one {Ваш план укључује # бесплатан налог по члану} few {Ваш план укључује # бесплатна налога по члану} other {Ваш план укључује # бесплатних налога по члану}}"
 
 #. js-lingui-id: m+qcrh
 #. placeholder {0}: formatNumber(installCount)
@@ -1345,12 +1345,12 @@ msgstr "{prefilledCount} од {fieldCount} поља је унапред попу
 #. js-lingui-id: /dqTlP
 #: src/modules/marketplace/utils/buildApplicationPricingLines.ts
 msgid "{priceLabel}, first {freeQuantity} free"
-msgstr ""
+msgstr "{priceLabel}, првих {freeQuantity} бесплатно"
 
 #. js-lingui-id: E48Rs1
 #: src/modules/marketplace/utils/buildApplicationPricingLines.ts
 msgid "{priceLabel}, included in your plan"
-msgstr ""
+msgstr "{priceLabel}, укључено у ваш план"
 
 #. js-lingui-id: NOJJ2Z
 #: src/modules/views/editable-chip/components/EditableSortChip.tsx
@@ -4184,7 +4184,7 @@ msgstr "Такође је доступно било где у апликациј
 #. js-lingui-id: cr+uNJ
 #: src/modules/marketplace/utils/buildApplicationPricingLines.ts
 msgid "Also uses credits from your workspace"
-msgstr ""
+msgstr "Такође користи кредите из вашег радног простора"
 
 #. js-lingui-id: u/DP73
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
@@ -5823,7 +5823,7 @@ msgstr "Наплати кредите вашем радном простору"
 #. js-lingui-id: jDj7ps
 #: src/modules/marketplace/utils/buildApplicationBillingSummary.ts
 msgid "Bill nothing extra: the {price} price is included in your plan"
-msgstr ""
+msgstr "Не наплаћује се ништа додатно: цена {price} је укључена у ваш план"
 
 #. js-lingui-id: XJj77g
 #: src/modules/marketplace/utils/buildApplicationBillingSummary.ts

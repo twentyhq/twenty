@@ -671,12 +671,12 @@ msgstr "{amount} / månad"
 #. js-lingui-id: E+HNmQ
 #: src/modules/marketplace/utils/buildApplicationPricingLines.ts
 msgid "{amount} / month per account"
-msgstr ""
+msgstr "{amount} / månad per konto"
 
 #. js-lingui-id: pl+4zf
 #: src/modules/marketplace/utils/buildApplicationPricingLines.ts
 msgid "{amount} / month per member"
-msgstr ""
+msgstr "{amount} / månad per medlem"
 
 #. js-lingui-id: WhHyQh
 #: src/modules/settings/roles/role-settings/components/SettingsRoleSettingsDeleteRoleConfirmationModalSubtitle.tsx
@@ -1085,17 +1085,17 @@ msgstr "{importContactsCallRecordingHours, plural, one {{formattedImportContacts
 #. js-lingui-id: Vbiz5V
 #: src/modules/marketplace/utils/getPlanQuantityLines.ts
 msgid "{includedPerWorkspace, plural, one {Your plan includes # free account for the workspace} other {Your plan includes # free accounts for the workspace}}"
-msgstr ""
+msgstr "{includedPerWorkspace, plural, one {Din plan inkluderar # gratiskonto för arbetsytan} other {Din plan inkluderar # gratiskonton för arbetsytan}}"
 
 #. js-lingui-id: XGE6Zp
 #: src/modules/marketplace/utils/getPlanQuantityLines.ts
 msgid "{includedPerWorkspace, plural, one {Your plan includes # free member} other {Your plan includes # free members}}"
-msgstr ""
+msgstr "{includedPerWorkspace, plural, one {Din plan inkluderar # kostnadsfri medlem} other {Din plan inkluderar # kostnadsfria medlemmar}}"
 
 #. js-lingui-id: 4Skn8g
 #: src/modules/marketplace/utils/getPlanQuantityLines.ts
 msgid "{includedPerWorkspaceMember, plural, one {Your plan includes # free account per member} other {Your plan includes # free accounts per member}}"
-msgstr ""
+msgstr "{includedPerWorkspaceMember, plural, one {Din plan inkluderar # kostnadsfritt konto per medlem} other {Din plan inkluderar # kostnadsfria konton per medlem}}"
 
 #. js-lingui-id: m+qcrh
 #. placeholder {0}: formatNumber(installCount)
@@ -1345,12 +1345,12 @@ msgstr "{prefilledCount} av {fieldCount} fält är förifyllda"
 #. js-lingui-id: /dqTlP
 #: src/modules/marketplace/utils/buildApplicationPricingLines.ts
 msgid "{priceLabel}, first {freeQuantity} free"
-msgstr ""
+msgstr "{priceLabel}, de första {freeQuantity} kostnadsfria"
 
 #. js-lingui-id: E48Rs1
 #: src/modules/marketplace/utils/buildApplicationPricingLines.ts
 msgid "{priceLabel}, included in your plan"
-msgstr ""
+msgstr "{priceLabel}, ingår i din plan"
 
 #. js-lingui-id: NOJJ2Z
 #: src/modules/views/editable-chip/components/EditableSortChip.tsx
@@ -4184,7 +4184,7 @@ msgstr "Finns även tillgängligt var som helst i appen från kommandomenyn ({co
 #. js-lingui-id: cr+uNJ
 #: src/modules/marketplace/utils/buildApplicationPricingLines.ts
 msgid "Also uses credits from your workspace"
-msgstr ""
+msgstr "Använder även krediter från din arbetsyta"
 
 #. js-lingui-id: u/DP73
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
@@ -5823,7 +5823,7 @@ msgstr "Debitera krediter till ditt arbetsområde"
 #. js-lingui-id: jDj7ps
 #: src/modules/marketplace/utils/buildApplicationBillingSummary.ts
 msgid "Bill nothing extra: the {price} price is included in your plan"
-msgstr ""
+msgstr "Debitera inget extra: priset {price} ingår i din plan"
 
 #. js-lingui-id: XJj77g
 #: src/modules/marketplace/utils/buildApplicationBillingSummary.ts
