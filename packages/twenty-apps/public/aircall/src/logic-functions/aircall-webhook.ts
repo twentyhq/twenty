@@ -6,14 +6,21 @@ import {
 } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
+import { AIRCALL_CALL_ENDED_EVENT } from 'src/constants/aircall-webhook.constant';
 import { AIRCALL_WEBHOOK_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
+import {
+  AircallCallSyncService,
+  type AircallCallSyncOutcome,
+} from 'src/logic-functions/services/aircall-call-sync.service';
 import { AircallWebhookRegistrationService } from 'src/logic-functions/services/aircall-webhook-registration.service';
 import { isJsonRecord } from 'src/logic-functions/utils/is-json-record.util';
 import { isSameSecret } from 'src/logic-functions/utils/is-same-secret.util';
+import { parseAircallCall } from 'src/logic-functions/utils/parse-aircall-call.util';
 import { parseAircallWebhookSetup } from 'src/logic-functions/utils/parse-aircall-webhook-setup.util';
 import { toErrorMessage } from 'src/logic-functions/utils/to-error-message.util';
 
 type AircallWebhookResult =
+  | { success: true; callId: string; outcome: AircallCallSyncOutcome }
   | { success: true; skipped: true; event: string }
   | { success: false; error: string };
 
@@ -91,14 +98,35 @@ export const aircallWebhookHandler = async ({
     });
   }
 
-  return { success: true, skipped: true, event: body.event };
+  if (body.event !== AIRCALL_CALL_ENDED_EVENT) {
+    return { success: true, skipped: true, event: body.event };
+  }
+
+  const call = parseAircallCall(body.data);
+
+  if (!isDefined(call)) {
+    return refuseDelivery({
+      connectedAccountId,
+      error: 'Invalid Aircall call',
+    });
+  }
+
+  const outcome = await new AircallCallSyncService()
+    .saveCallOrThrow(call)
+    .catch((error: unknown) => {
+      throw new RetryableLogicFunctionError(
+        `[aircall] Could not save Aircall call ${call.id}: ${toErrorMessage(error)}`,
+      );
+    });
+
+  return { success: true, callId: call.id, outcome };
 };
 
 export default defineLogicFunction({
   universalIdentifier: AIRCALL_WEBHOOK_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
   name: 'aircall-webhook',
   description:
-    'Checks that a webhook delivery comes from Aircall. It does not save calls yet.',
+    'Checks that a webhook delivery comes from Aircall and saves the finished call in Twenty.',
   timeoutSeconds: 20,
   handler: aircallWebhookHandler,
 });
