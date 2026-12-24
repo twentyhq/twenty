@@ -463,7 +463,6 @@ describe('buildPermissionSummaryFromRoleManifest', () => {
               applicationUniversalIdentifier:
                 linearApplicationUniversalIdentifier,
               canAccessApplication: true,
-              canAccessAllPermissionFlags: false,
             },
             {
               applicationUniversalIdentifier:
@@ -474,8 +473,6 @@ describe('buildPermissionSummaryFromRoleManifest', () => {
             {
               applicationUniversalIdentifier:
                 linearApplicationUniversalIdentifier,
-              canAccessApplication: false,
-              canAccessAllPermissionFlags: false,
             },
           ],
           applicationNamesByUniversalIdentifier: {

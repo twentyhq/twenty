@@ -24,8 +24,8 @@ export const roleRecordsPermissionsGrantSchema =
 
 export const applicationPermissionGrantSchema = z.strictObject({
   applicationUniversalIdentifier: z.string(),
-  canAccessApplication: z.boolean(),
-  canAccessAllPermissionFlags: z.boolean(),
+  canAccessApplication: z.boolean().optional(),
+  canAccessAllPermissionFlags: z.boolean().optional(),
 });
 
 export const rolePermissionGrantsSchema = z.strictObject({

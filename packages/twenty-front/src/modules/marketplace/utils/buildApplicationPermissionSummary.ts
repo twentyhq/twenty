@@ -1,6 +1,7 @@
 import { type PermissionSummaryItem } from '@/marketplace/types/PermissionSummaryItem';
 import { type PermissionSummaryRole } from '@/marketplace/types/PermissionSummaryRole';
 import { t } from '@lingui/core/macro';
+import { resolveApplicationPermissionGrant } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 import { IconApps } from 'twenty-ui/icon';
 
@@ -42,11 +43,13 @@ export const buildApplicationPermissionSummary = ({
     ? [{ Icon: IconApps, label: t`Use all apps with all their permissions` }]
     : []),
   ...(defaultRole.applicationPermissions ?? []).flatMap(
-    ({
-      applicationUniversalIdentifier,
-      canAccessApplication,
-      canAccessAllPermissionFlags,
-    }) => {
+    (applicationPermission) => {
+      const {
+        applicationUniversalIdentifier,
+        canAccessApplication,
+        canAccessAllPermissionFlags,
+      } = resolveApplicationPermissionGrant(applicationPermission);
+
       const label = getApplicationPermissionLabel({
         applicationName:
           applicationNamesByUniversalIdentifier[
