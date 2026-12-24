@@ -2,8 +2,9 @@
 
 Logs [Aircall](https://aircall.io) phone calls in Twenty as **Calls**.
 
-This version connects to Aircall and receives finished calls. It does not log
-them yet.
+Each finished call is saved about 30 seconds after it ends, with its direction,
+status and times. Calls are not linked to people or workspace members yet, and
+recordings are not imported.
 
 ## Connect Aircall
 
