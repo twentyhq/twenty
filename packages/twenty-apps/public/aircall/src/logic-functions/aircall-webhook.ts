@@ -23,8 +23,6 @@ import {
   type AircallCallerCardOutcome,
 } from 'src/logic-functions/services/aircall-caller-card.service';
 import { AircallWebhookRegistrationService } from 'src/logic-functions/services/aircall-webhook-registration.service';
-import { AircallApiError } from 'src/logic-functions/types/aircall-api-error';
-import { type AircallCall } from 'src/logic-functions/types/aircall-call.type';
 import { isJsonRecord } from 'src/logic-functions/utils/is-json-record.util';
 import { isPersonCreationAllowed } from 'src/logic-functions/utils/is-person-creation-allowed.util';
 import { isSameSecret } from 'src/logic-functions/utils/is-same-secret.util';
@@ -94,36 +92,6 @@ const saveInsightOrThrow = async ({
     throw new RetryableLogicFunctionError(
       `[aircall] Could not handle ${event} of Aircall call ${callId}: ${toErrorMessage(error)}`,
     );
-  }
-};
-
-const sendCallerCardOrThrow = async ({
-  call,
-  registrationService,
-}: {
-  call: Pick<AircallCall, 'id' | 'externalNumber'>;
-  registrationService: Pick<
-    AircallWebhookRegistrationService,
-    'getAircallApiServiceOrThrow'
-  >;
-}): Promise<AircallWebhookResult> => {
-  try {
-    const outcome = await new AircallCallerCardService(
-      await registrationService.getAircallApiServiceOrThrow(),
-    ).sendCardOrThrow(call);
-
-    return { success: true, callId: call.id, outcome };
-  } catch (error) {
-    const message = `[aircall] Could not send the caller card of Aircall call ${call.id}: ${toErrorMessage(error)}`;
-
-    // Aircall stacks cards, so sending again after an unclear answer could show the card twice
-    if (error instanceof AircallApiError) {
-      console.warn(message);
-
-      return { success: false, error: message };
-    }
-
-    throw new RetryableLogicFunctionError(message);
   }
 };
 
@@ -212,7 +180,15 @@ export const aircallWebhookHandler = async ({
   }
 
   if (body.event === AIRCALL_CALL_CREATED_EVENT) {
-    return sendCallerCardOrThrow({ call, registrationService });
+    const outcome = await new AircallCallerCardService()
+      .queueCardOrThrow({ call, connectedAccountId })
+      .catch((error: unknown) => {
+        throw new RetryableLogicFunctionError(
+          `[aircall] Could not prepare the caller card of Aircall call ${call.id}: ${toErrorMessage(error)}`,
+        );
+      });
+
+    return { success: true, callId: call.id, outcome };
   }
 
   const outcome = await saveAircallCallAndQueueAudioOrThrow({
@@ -235,7 +211,7 @@ export default defineLogicFunction({
   universalIdentifier: AIRCALL_WEBHOOK_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
   name: 'aircall-webhook',
   description:
-    'Checks that a webhook delivery comes from Aircall, then shows who is on a starting call in Aircall, or saves a finished call, its transcript or its summary in Twenty.',
+    'Checks that a webhook delivery comes from Aircall, then queues the caller card of a starting call, or saves a finished call, its transcript or its summary in Twenty.',
   timeoutSeconds: 20,
   handler: aircallWebhookHandler,
 });

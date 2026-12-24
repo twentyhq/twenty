@@ -1,14 +1,18 @@
 import { isNonEmptyString } from '@sniptt/guards';
 import { CoreApiClient } from 'twenty-client-sdk/core';
 import { MetadataApiClient } from 'twenty-client-sdk/metadata';
+import { enqueueJobs } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
 import { CALLER_CARD_TITLE } from 'src/constants/caller-card-title.constant';
-import { OPPORTUNITY_OBJECT_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
-import { type AircallApiService } from 'src/logic-functions/services/aircall-api.service';
+import {
+  AIRCALL_SEND_CALLER_CARD_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
+  OPPORTUNITY_OBJECT_UNIVERSAL_IDENTIFIER,
+} from 'src/constants/universal-identifiers';
 import { AircallPersonMatchingService } from 'src/logic-functions/services/aircall-person-matching.service';
 import { AircallCallSyncError } from 'src/logic-functions/types/aircall-call-sync-error';
 import { type AircallCall } from 'src/logic-functions/types/aircall-call.type';
+import { type AircallCallerCardJob } from 'src/logic-functions/types/aircall-caller-card-job.type';
 import { type AircallInsightCardLine } from 'src/logic-functions/types/aircall-insight-card-line.type';
 import { type CallerDeal } from 'src/logic-functions/types/caller-deal.type';
 import { type MatchedPerson } from 'src/logic-functions/types/matched-person.type';
@@ -16,29 +20,21 @@ import { buildCallerCardLines } from 'src/logic-functions/utils/build-caller-car
 import { findSelectOptionLabel } from 'src/logic-functions/utils/find-select-option-label.util';
 
 const WON_STAGE = 'CUSTOMER';
-const RECENT_DEALS_COUNT = 20;
 
-export type AircallCallerCardOutcome = 'CARD_SENT' | 'SKIPPED_HIDDEN_NUMBER';
+export type AircallCallerCardOutcome = 'CARD_QUEUED' | 'SKIPPED_HIDDEN_NUMBER';
 
 export class AircallCallerCardService {
   private readonly coreApiClient = new CoreApiClient();
   private readonly metadataApiClient = new MetadataApiClient();
   private readonly personMatchingService = new AircallPersonMatchingService();
 
-  constructor(
-    private readonly aircallApiService: Pick<
-      AircallApiService,
-      'sendInsightCardOrThrow'
-    >,
-  ) {}
-
-  async sendCardOrThrow({
-    id,
-    externalNumber,
-  }: Pick<
-    AircallCall,
-    'id' | 'externalNumber'
-  >): Promise<AircallCallerCardOutcome> {
+  async queueCardOrThrow({
+    call: { id, externalNumber },
+    connectedAccountId,
+  }: {
+    call: Pick<AircallCall, 'id' | 'externalNumber'>;
+    connectedAccountId: string;
+  }): Promise<AircallCallerCardOutcome> {
     if (!isDefined(externalNumber)) {
       return 'SKIPPED_HIDDEN_NUMBER';
     }
@@ -46,8 +42,9 @@ export class AircallCallerCardService {
     const person =
       await this.personMatchingService.findPersonByPhoneOrThrow(externalNumber);
 
-    await this.aircallApiService.sendInsightCardOrThrow({
-      callId: id,
+    const payload: AircallCallerCardJob = {
+      connectedAccountId,
+      aircallCallId: id,
       lines: isDefined(person)
         ? await this.buildPersonLinesOrThrow(person)
         : [
@@ -55,19 +52,27 @@ export class AircallCallerCardService {
             { type: 'shortText', label: 'Number', text: externalNumber },
             { type: 'shortText', label: 'Name', text: 'Not found in Twenty' },
           ],
+    };
+
+    // Aircall can deliver an event twice, and the queue runs a job id only once
+    await enqueueJobs({
+      logicFunctionUniversalIdentifier:
+        AIRCALL_SEND_CALLER_CARD_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
+      jobs: [{ payload, jobId: `aircall-caller-card-${id}` }],
     });
 
-    return 'CARD_SENT';
+    return 'CARD_QUEUED';
   }
 
   private async buildPersonLinesOrThrow(
     person: MatchedPerson,
   ): Promise<AircallInsightCardLine[]> {
-    const [{ companyName, deal }, { workspaceBaseUrl, stageOptions }] =
-      await Promise.all([
-        this.findCompanyNameAndOpenDealOrThrow(person),
-        this.findWorkspaceDetailsOrThrow(),
-      ]);
+    const { workspaceBaseUrl, stageOptions } =
+      await this.findWorkspaceDetailsOrThrow();
+    const { companyName, deal } = await this.findCompanyNameAndOpenDealOrThrow({
+      person,
+      stageOptions,
+    });
 
     return buildCallerCardLines({
       person,
@@ -88,12 +93,20 @@ export class AircallCallerCardService {
   }
 
   private async findCompanyNameAndOpenDealOrThrow({
-    id,
-    companyId,
-  }: Pick<MatchedPerson, 'id' | 'companyId'>): Promise<{
+    person: { id, companyId },
+    stageOptions,
+  }: {
+    person: Pick<MatchedPerson, 'id' | 'companyId'>;
+    stageOptions: unknown;
+  }): Promise<{
     companyName: string | null;
     deal: CallerDeal | null;
   }> {
+    // Filtering on a stage that the workspace removed makes the query fail
+    const hasWonStage = isDefined(
+      findSelectOptionLabel({ options: stageOptions, value: WON_STAGE }),
+    );
+
     const { companies, opportunities } = await this.coreApiClient.query({
       ...(isDefined(companyId) && {
         companies: {
@@ -103,9 +116,12 @@ export class AircallCallerCardService {
       }),
       opportunities: {
         __args: {
-          filter: { pointOfContactId: { eq: id } },
+          filter: {
+            pointOfContactId: { eq: id },
+            ...(hasWonStage && { stage: { neq: WON_STAGE } }),
+          },
           orderBy: [{ updatedAt: 'DescNullsLast' }],
-          first: RECENT_DEALS_COUNT,
+          first: 1,
         },
         edges: { node: { id: true, name: true, stage: true } },
       },
@@ -117,14 +133,9 @@ export class AircallCallerCardService {
       });
     }
 
-    // Filtered here because the query fails in a workspace that removed this stage
-    const deal = opportunities.edges
-      .map(({ node }: { node: CallerDeal }) => node)
-      .find(({ stage }: Pick<CallerDeal, 'stage'>) => stage !== WON_STAGE);
-
     return {
       companyName: companies?.edges[0]?.node.name ?? null,
-      deal: deal ?? null,
+      deal: opportunities.edges[0]?.node ?? null,
     };
   }
 

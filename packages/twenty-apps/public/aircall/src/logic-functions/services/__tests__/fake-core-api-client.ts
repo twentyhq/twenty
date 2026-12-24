@@ -41,6 +41,7 @@ type FakeOpportunity = {
   pointOfContactId: string;
   name?: string;
   stage?: string;
+  updatedAt?: string;
 };
 
 type FakeCompany = { id: string; name: string };
@@ -61,7 +62,16 @@ type FakeQuery = {
     __args: { filter: { id: { in: string[] } | { eq: string } } };
   };
   callTargets?: { __args: { filter: { id: { in: string[] } } } };
-  opportunities?: { __args: { filter: { pointOfContactId: { eq: string } } } };
+  opportunities?: {
+    __args: {
+      filter: {
+        pointOfContactId: { eq: string };
+        stage?: { neq: string };
+      };
+      orderBy?: object[];
+      first?: number;
+    };
+  };
   companies?: { __args: { filter: { id: { eq: string } } } };
   people?: {
     __args: { filter: { id: { in: string[] } } | { or: FakePersonFilter[] } };
@@ -280,19 +290,26 @@ export const fakeCoreApi = {
         }
 
         if (isDefined(query.opportunities)) {
-          const personId =
-            query.opportunities.__args.filter.pointOfContactId.eq;
+          const { filter, orderBy, first } = query.opportunities.__args;
+          const matchingOpportunities = opportunities.filter(
+            ({ pointOfContactId, stage }) =>
+              pointOfContactId === filter.pointOfContactId.eq &&
+              (!isDefined(filter.stage) || stage !== filter.stage.neq),
+          );
+
+          if (isDefined(orderBy)) {
+            matchingOpportunities.sort((left, right) =>
+              (right.updatedAt ?? '').localeCompare(left.updatedAt ?? ''),
+            );
+          }
+
           const companyId = query.companies?.__args.filter.id.eq;
 
           return {
             companies: toConnection(
               companies.filter(({ id }) => id === companyId),
             ),
-            opportunities: toConnection(
-              opportunities.filter(
-                ({ pointOfContactId }) => pointOfContactId === personId,
-              ),
-            ),
+            opportunities: toConnection(matchingOpportunities.slice(0, first)),
           };
         }
 
