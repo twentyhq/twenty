@@ -540,7 +540,7 @@ export class InboxService {
       );
     } catch (error) {
       this.logger.warn(
-        `Could not set the generated avatar of inbox thread ${threadId}: ${formatErrorWithCause(error)}`,
+        `Could not set the generated avatar of inbox thread ${threadId} in workspace ${workspaceId}: ${formatErrorWithCause(error)}`,
       );
     }
   }
