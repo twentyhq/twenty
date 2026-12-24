@@ -65,7 +65,7 @@ const isPersonMatching = ({
   person,
   filter,
 }: {
-  person: FakePerson;
+  person: Pick<FakePerson, 'phones'>;
   filter: FakePersonFilter;
 }): boolean =>
   filter.phones.primaryPhoneNumber?.in.includes(

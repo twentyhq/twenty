@@ -30,9 +30,16 @@ export const buildTwentyCallFields = ({
   },
   personName,
 }: {
-  call: Omit<
+  call: Pick<
     AircallCall,
-    'lineNumber' | 'lineName' | 'teammateName' | 'teammateEmail'
+    | 'id'
+    | 'direction'
+    | 'startedAt'
+    | 'answeredAt'
+    | 'endedAt'
+    | 'hasVoicemail'
+    | 'externalNumber'
+    | 'externalName'
   >;
   personName: string | null;
 }): TwentyCallFields => ({
