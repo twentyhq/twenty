@@ -12,13 +12,14 @@ import {
   isExecutorUpToDate,
   type LambdaExecutorManagerService,
 } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-executor-manager.service';
+import { type LambdaApplicationRetry } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/types/lambda-application-retry.type';
 import { type LambdaApplicationRun } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/types/lambda-application-run.type';
 import { type LambdaDriverOptions } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/types/lambda-driver.type';
 import { type LambdaExecutorContext } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/types/lambda-executor-context.type';
 import { getApplicationLambdaExecutorDefinition } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-application-lambda-executor-definition.util';
 import { getApplicationLambdaExecutorName } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-application-lambda-executor-name.util';
 import { getLambdaBundlePathOrThrow } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-lambda-bundle-path-or-throw.util';
-import { getLogicFunctionLambdaExecutorDefinition } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-logic-function-lambda-executor-definition.util';
+import { getLogicFunctionLambdaExecutorDefinitionOrThrow } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-logic-function-lambda-executor-definition-or-throw.util';
 import { isLogicFunctionInApplicationLambdaExecutor } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/is-logic-function-in-application-lambda-executor.util';
 import {
   type LogicFunctionDeleteApplicationResourcesParams,
@@ -51,7 +52,6 @@ export class LambdaApplicationExecutorService {
     private readonly executorManager: LambdaExecutorManagerService,
   ) {}
 
-  // Returns undefined when the function should run on its own Lambda, which is then up to date.
   async prepareRun(
     context: ApplicationRunContext,
   ): Promise<LambdaApplicationRun | undefined> {
@@ -110,7 +110,7 @@ export class LambdaApplicationExecutorService {
 
     const dedicatedExecutorState = await this.executorManager.getExecutorState({
       executorDefinition:
-        getLogicFunctionLambdaExecutorDefinition(flatLogicFunction),
+        getLogicFunctionLambdaExecutorDefinitionOrThrow(flatLogicFunction),
       flatApplication,
       isEgressProxied,
     });
@@ -131,7 +131,7 @@ export class LambdaApplicationExecutorService {
   // For a run whose bundle is missing: either the Lambda or the metadata of the run is behind an upgrade.
   async prepareRetry(
     context: ApplicationRunContext,
-  ): Promise<LambdaApplicationRun> {
+  ): Promise<LambdaApplicationRetry> {
     const { flatLogicFunction, flatApplication } = context;
     const { workspaceId } = flatLogicFunction;
 
@@ -161,10 +161,10 @@ export class LambdaApplicationExecutorService {
     return {
       functionName,
       bundlePath: getLambdaBundlePathOrThrow(currentFlatLogicFunction.checksum),
+      handlerName: currentFlatLogicFunction.handlerName,
     };
   }
 
-  // Returns the name of the Lambda, or undefined when the application has nothing to install.
   async ensureUpToDate({
     workspaceId,
     applicationId,

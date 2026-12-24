@@ -241,6 +241,7 @@ export class LocalDriver implements LogicFunctionDriver {
     context,
     env,
     timeoutMs = 900_000,
+    handlerName,
   }: LogicFunctionExecuteParams): Promise<LogicFunctionExecuteResult> {
     const { executionMode } = flatLogicFunction;
 
@@ -288,7 +289,7 @@ export class LocalDriver implements LogicFunctionDriver {
       const runnerPath = await this.childProcessRunner.writeBootstrapRunner({
         dir: sourceTemporaryDir,
         builtFileAbsPath: inMemoryBuiltHandlerPath,
-        handlerName: flatLogicFunction.handlerName,
+        handlerName: handlerName ?? flatLogicFunction.handlerName,
       });
 
       const {

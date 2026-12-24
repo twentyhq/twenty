@@ -73,7 +73,11 @@ import {
   WARM_UP_LOGIC_FUNCTION_JOB_OPTIONS,
   type WarmUpLogicFunctionJobData,
 } from 'src/engine/core-modules/logic-function/logic-function-warm-up/jobs/warm-up-logic-function.job-constants';
-import { enqueueApplicationWarmUp } from 'src/engine/core-modules/logic-function/logic-function-warm-up/utils/enqueue-application-warm-up.util';
+import {
+  WARM_UP_APPLICATION_JOB_NAME,
+  type WarmUpApplicationJobData,
+} from 'src/engine/core-modules/logic-function/logic-function-warm-up/jobs/warm-up-application.job-constants';
+import { buildApplicationWarmUpJobOptions } from 'src/engine/core-modules/logic-function/logic-function-warm-up/utils/build-application-warm-up-job-options.util';
 import { findLogicFunctionUniversalIdentifiersToWarmUp } from 'src/engine/core-modules/logic-function/logic-function-warm-up/utils/find-logic-function-universal-identifiers-to-warm-up.util';
 import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decorators/message-queue.decorator';
 import { type MessageQueueJobProgressContext } from 'src/engine/core-modules/message-queue/interfaces/message-queue-job.interface';
@@ -769,12 +773,15 @@ export class ApplicationInstallService {
           workspaceId,
         )
       ) {
-        await enqueueApplicationWarmUp({
-          messageQueueService: this.lambdaManagementQueueService,
-          workspaceId,
-          applicationId,
-          applicationUniversalIdentifier,
-        });
+        await this.lambdaManagementQueueService.add<WarmUpApplicationJobData>(
+          WARM_UP_APPLICATION_JOB_NAME,
+          { workspaceId, applicationId },
+          buildApplicationWarmUpJobOptions({
+            workspaceId,
+            applicationId,
+            applicationUniversalIdentifier,
+          }),
+        );
 
         return;
       }

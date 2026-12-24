@@ -14,6 +14,7 @@ import { getLambdaDepsLayerName } from 'src/engine/core-modules/logic-function/l
 export type PackagedLogicFunction = {
   universalIdentifier: string;
   bundle: string;
+  handlerName?: string;
 };
 
 export const computeBundleChecksum = (bundle: string): string =>
@@ -58,14 +59,16 @@ export const installPackagedApplication = async ({
     appId: applicationUniversalIdentifier,
     roleId,
     overrides: {
-      logicFunctions: logicFunctions.map(({ universalIdentifier, bundle }) => ({
-        universalIdentifier,
-        name: universalIdentifier,
-        handlerName: 'main',
-        sourceHandlerPath: `src/${universalIdentifier}.ts`,
-        builtHandlerPath: `src/${universalIdentifier}.mjs`,
-        builtHandlerChecksum: computeBundleChecksum(bundle),
-      })),
+      logicFunctions: logicFunctions.map(
+        ({ universalIdentifier, bundle, handlerName = 'main' }) => ({
+          universalIdentifier,
+          name: universalIdentifier,
+          handlerName,
+          sourceHandlerPath: `src/${universalIdentifier}.ts`,
+          builtHandlerPath: `src/${universalIdentifier}.mjs`,
+          builtHandlerChecksum: computeBundleChecksum(bundle),
+        }),
+      ),
     },
   });
 
