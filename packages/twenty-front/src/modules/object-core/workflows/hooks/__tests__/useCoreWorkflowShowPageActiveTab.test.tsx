@@ -110,6 +110,15 @@ describe('useCoreWorkflowShowPageActiveTab', () => {
     expect(result.current).toBe('runs');
   });
 
+  it('opens Settings from the hash', () => {
+    const { result } = renderActiveTab({
+      initialHasRuns: true,
+      hash: '#settings',
+    });
+
+    expect(result.current).toBe('settings');
+  });
+
   it('reopens the last viewed tab', () => {
     const { result } = renderActiveTab({
       initialHasRuns: true,
