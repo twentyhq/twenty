@@ -2201,13 +2201,6 @@ export type CreatePageLayoutWidgetInput = {
   type: WidgetType;
 };
 
-export type CreateRecordExportInput = {
-  fieldMetadataIds: Array<Scalars['UUID']['input']>;
-  filter?: InputMaybe<Scalars['JSON']['input']>;
-  objectMetadataId: Scalars['UUID']['input'];
-  orderBy?: InputMaybe<Scalars['JSON']['input']>;
-};
-
 export type CreateRelatedRecordPathInput = {
   firstFieldMetadataId?: InputMaybe<Scalars['UUID']['input']>;
   isInherent?: InputMaybe<Scalars['Boolean']['input']>;
@@ -8194,8 +8187,6 @@ export type Subscription = {
   __typename?: 'Subscription';
   eventLogsLive?: Maybe<Array<EventLogRecord>>;
   exportQueryResults: RecordExport;
-  /** @deprecated Use exportQueryResults, which exports the fields a findMany query selects, including fields of related records. */
-  exportRecords: RecordExport;
   logicFunctionLogs: LogicFunctionLogs;
   onAgentChatEvent: AgentChatEvent;
   onEventSubscription?: Maybe<EventSubscription>;
@@ -8210,11 +8201,6 @@ export type SubscriptionEventLogsLiveArgs = {
 
 export type SubscriptionExportQueryResultsArgs = {
   input: ExportQueryResultsInput;
-};
-
-
-export type SubscriptionExportRecordsArgs = {
-  input: CreateRecordExportInput;
 };
 
 
