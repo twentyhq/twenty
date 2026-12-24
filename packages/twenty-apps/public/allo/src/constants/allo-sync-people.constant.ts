@@ -4,4 +4,4 @@ export const ALLO_SYNC_PEOPLE_JOB_RETRY_LIMIT = 3;
 export const ALLO_SYNC_PEOPLE_PAGE_DELAY_MILLISECONDS = 20_000;
 
 // Twenty's workers can serve the setting's old value for 10 seconds after it is saved
-export const ALLO_APPLY_CONTACT_SYNC_DELAY_MILLISECONDS = 15_000;
+export const ALLO_START_PEOPLE_SYNC_DELAY_MILLISECONDS = 15_000;
