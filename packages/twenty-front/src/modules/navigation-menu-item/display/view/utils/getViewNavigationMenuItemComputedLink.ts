@@ -1,7 +1,8 @@
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
-import { SINGLE_VIEW_SEARCH_PARAMETER } from '@/views/constants/SingleViewSearchParameter';
+import { SINGLE_VIEW_SEARCH_PARAMETER } from '@/views/single-view/constants/SingleViewSearchParameter';
 import { type View } from '@/views/types/View';
-import { AppPath, StandardObjectNameSingular } from 'twenty-shared/types';
+import { isAllViewsEnabledForObject } from '@/views/all-views/utils/isAllViewsEnabledForObject';
+import { AppPath } from 'twenty-shared/types';
 import { getAppPath, isDefined } from 'twenty-shared/utils';
 import { type NavigationMenuItem } from '~/generated-metadata/graphql';
 
@@ -26,12 +27,12 @@ export const getViewNavigationMenuItemComputedLink = (
     { objectNamePlural: objectMetadataItem.namePlural },
     {
       viewId: item.viewId!,
-      [SINGLE_VIEW_SEARCH_PARAMETER]:
-        isAllViewsEnabled &&
-        objectMetadataItem.nameSingular !==
-          StandardObjectNameSingular.InboxThread
-          ? true
-          : undefined,
+      [SINGLE_VIEW_SEARCH_PARAMETER]: isAllViewsEnabledForObject({
+        isAllViewsEnabled,
+        objectNameSingular: objectMetadataItem.nameSingular,
+      })
+        ? true
+        : undefined,
     },
   );
 };

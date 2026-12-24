@@ -24,8 +24,8 @@ import { focusedPanePositionState } from '@/pane-page/states/focusedPanePosition
 import { getPaneLocation } from '@/pane-page/utils/getPaneLocation';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
-import { SINGLE_VIEW_SEARCH_PARAMETER } from '@/views/constants/SingleViewSearchParameter';
-import { useIsAllViewsEnabled } from '@/views/hooks/useIsAllViewsEnabled';
+import { SINGLE_VIEW_SEARCH_PARAMETER } from '@/views/single-view/constants/SingleViewSearchParameter';
+import { useIsAllViewsEnabled } from '@/views/all-views/hooks/useIsAllViewsEnabled';
 import { viewsSelector } from '@/views/states/selectors/viewsSelector';
 import { lastVisitedViewPerObjectMetadataItemState } from '@/navigation/states/lastVisitedViewPerObjectMetadataItemState';
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
