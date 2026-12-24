@@ -9,6 +9,7 @@ type TwentyParticipantNode = {
 export type TwentyCallWithParticipants = {
   id: string;
   title?: string | null;
+  deletedAt?: string | null;
   direction: string;
   startedAt?: string | null;
   endedAt?: string | null;

@@ -137,12 +137,58 @@ describe('aircallWebhookHandler with a transcription', () => {
     );
   });
 
-  it('should save nothing for a call that is not in Twenty', async () => {
-    fakeCoreApi.calls.clear();
+  it('should save nothing for a call that was deleted in Twenty', async () => {
+    fakeCoreApi.calls.set(CALL_ID, {
+      id: CALL_ID,
+      deletedAt: '2026-12-24T10:00:00.000Z',
+    });
 
     await expect(deliver()).resolves.toMatchObject({
-      outcome: 'CALL_NOT_FOUND',
+      outcome: 'SKIPPED_DELETED',
     });
+    expect(fakeCoreApi.callRecordings.size).toBe(0);
+  });
+
+  it('should ask for a retry when the call is not saved yet', async () => {
+    fakeCoreApi.calls.clear();
+
+    await expect(deliver()).rejects.toBeInstanceOf(RetryableLogicFunctionError);
+    expect(fakeCoreApi.callRecordings.size).toBe(0);
+  });
+
+  it('should read the numbers that Aircall sends as text', async () => {
+    vi.stubGlobal('fetch', async () =>
+      Response.json({
+        transcription: {
+          content: {
+            utterances: UTTERANCES.map((utterance) => ({
+              ...utterance,
+              start_time: String(utterance.start_time),
+            })),
+          },
+        },
+      }),
+    );
+
+    await expect(deliver({ id: 68271, call_id: '812' })).resolves.toMatchObject(
+      { callId: '812', outcome: 'TRANSCRIPT_SAVED' },
+    );
+    expect(fakeCoreApi.callRecordings.get(RECORDING_ID)).toMatchObject({
+      transcript: [
+        { words: [{ start_timestamp: { relative: 0.5 } }] },
+        { words: [{ start_timestamp: { relative: 2.1 } }] },
+      ],
+    });
+  });
+
+  it('should not save an empty transcript when no utterance can be read', async () => {
+    vi.stubGlobal('fetch', async () =>
+      Response.json({
+        transcription: { content: { utterances: [{ text: 'Hello' }] } },
+      }),
+    );
+
+    await expect(deliver()).rejects.toBeInstanceOf(RetryableLogicFunctionError);
     expect(fakeCoreApi.callRecordings.size).toBe(0);
   });
 
@@ -153,8 +199,10 @@ describe('aircallWebhookHandler with a transcription', () => {
   });
 
   it('should refuse a transcription without a call', async () => {
-    await expect(deliver({ id: 68271 })).resolves.toMatchObject({
-      success: false,
-    });
+    await expect(deliver({ id: 68271, call_id: 'abc' })).resolves.toMatchObject(
+      {
+        success: false,
+      },
+    );
   });
 });

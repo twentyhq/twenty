@@ -1,4 +1,4 @@
-import { isArray, isNonEmptyString } from '@sniptt/guards';
+import { isArray, isNonEmptyArray, isNonEmptyString } from '@sniptt/guards';
 import { isDefined } from 'twenty-sdk/utils';
 
 import { AircallApiError } from 'src/logic-functions/types/aircall-api-error';
@@ -77,9 +77,19 @@ export class AircallApiService {
       });
     }
 
-    return body.transcription.content.utterances
+    const { utterances } = body.transcription.content;
+    const readableUtterances = utterances
       .map(parseAircallUtterance)
       .filter(isDefined);
+
+    if (isNonEmptyArray(utterances) && !isNonEmptyArray(readableUtterances)) {
+      throw new AircallApiError({
+        request: `GET ${path}`,
+        reason: 'returned no readable utterance',
+      });
+    }
+
+    return readableUtterances;
   }
 
   async listWebhooksOldestFirstOrThrow(page = 1): Promise<AircallWebhook[]> {

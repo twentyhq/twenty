@@ -30,6 +30,7 @@ import { isJsonRecord } from 'src/logic-functions/utils/is-json-record.util';
 import { isSameSecret } from 'src/logic-functions/utils/is-same-secret.util';
 import { parseAircallCall } from 'src/logic-functions/utils/parse-aircall-call.util';
 import { parseAircallWebhookSetup } from 'src/logic-functions/utils/parse-aircall-webhook-setup.util';
+import { parseNumericValue } from 'src/logic-functions/utils/parse-numeric-value.util';
 import { toErrorMessage } from 'src/logic-functions/utils/to-error-message.util';
 
 type AircallWebhookResult =
@@ -88,14 +89,18 @@ const saveTranscriptOrThrow = async ({
   data: unknown;
   connectedAccountId: string;
 }): Promise<AircallWebhookResult> => {
-  if (!isJsonRecord(data) || !Number.isSafeInteger(data.call_id)) {
+  const parsedCallId = isJsonRecord(data)
+    ? parseNumericValue(data.call_id)
+    : null;
+
+  if (!Number.isSafeInteger(parsedCallId)) {
     return refuseDelivery({
       connectedAccountId,
       error: 'Invalid Aircall transcription',
     });
   }
 
-  const callId = String(data.call_id);
+  const callId = String(parsedCallId);
   const outcome = await new AircallCallInsightsService(connectedAccountId)
     .saveTranscriptOrThrow(callId)
     .catch((error: unknown) => {

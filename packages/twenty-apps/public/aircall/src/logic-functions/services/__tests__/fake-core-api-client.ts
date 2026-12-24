@@ -26,7 +26,12 @@ type FakeOpportunity = { id: string; pointOfContactId: string };
 
 type FakeQuery = {
   calls?: {
-    __args: { filter: { id: { eq: string }; deletedAt?: { is: string } } };
+    __args: {
+      filter: {
+        id: { in: string[] } | { eq: string };
+        deletedAt?: { is: string };
+      };
+    };
   };
   callParticipants?: { __args: { filter: { id: { in: string[] } } } };
   callRecordings?: {
@@ -136,6 +141,14 @@ export const fakeCoreApi = {
         if (isDefined(query.calls)) {
           const { id: idFilter, deletedAt: deletedAtFilter } =
             query.calls.__args.filter;
+
+          if ('in' in idFilter) {
+            return {
+              calls: toConnection(
+                findRecords({ records: calls, ids: idFilter.in }),
+              ),
+            };
+          }
 
           return {
             calls: toConnection(

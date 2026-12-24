@@ -5,13 +5,14 @@ import { AircallCallChildRecordsService } from 'src/logic-functions/services/air
 import { AircallWebhookRegistrationService } from 'src/logic-functions/services/aircall-webhook-registration.service';
 import { AircallCallSyncError } from 'src/logic-functions/types/aircall-call-sync-error';
 import { type TwentyCallWithParticipants } from 'src/logic-functions/types/twenty-call-with-participants.type';
+import { buildRecordsWithDeletedFilter } from 'src/logic-functions/utils/build-records-with-deleted-filter.util';
 import { buildTwentyCallRecording } from 'src/logic-functions/utils/build-twenty-call-recording.util';
 import { buildTwentyTranscript } from 'src/logic-functions/utils/build-twenty-transcript.util';
 import { computeTwentyCallId } from 'src/logic-functions/utils/compute-twenty-call-id.util';
 import { getApplicationIdOrThrow } from 'src/logic-functions/utils/get-application-id-or-throw.util';
 import { getTwentyCallSpeakerNames } from 'src/logic-functions/utils/get-twenty-call-speaker-names.util';
 
-export type AircallCallInsightsOutcome = 'TRANSCRIPT_SAVED' | 'CALL_NOT_FOUND';
+export type AircallCallInsightsOutcome = 'TRANSCRIPT_SAVED' | 'SKIPPED_DELETED';
 
 export class AircallCallInsightsService {
   private readonly coreApiClient = new CoreApiClient();
@@ -30,8 +31,8 @@ export class AircallCallInsightsService {
   ): Promise<AircallCallInsightsOutcome> {
     const call = await this.findCallOrThrow(computeTwentyCallId(aircallCallId));
 
-    if (!isDefined(call)) {
-      return 'CALL_NOT_FOUND';
+    if (isDefined(call.deletedAt)) {
+      return 'SKIPPED_DELETED';
     }
 
     const aircallApiService =
@@ -64,14 +65,15 @@ export class AircallCallInsightsService {
 
   private async findCallOrThrow(
     id: string,
-  ): Promise<TwentyCallWithParticipants | null> {
+  ): Promise<TwentyCallWithParticipants> {
     const { calls } = await this.coreApiClient.query({
       calls: {
-        __args: { filter: { id: { eq: id } }, first: 1 },
+        __args: { filter: buildRecordsWithDeletedFilter([{ id }]), first: 1 },
         edges: {
           node: {
             id: true,
             title: true,
+            deletedAt: true,
             direction: true,
             startedAt: true,
             endedAt: true,
@@ -95,6 +97,15 @@ export class AircallCallInsightsService {
       });
     }
 
-    return calls.edges[0]?.node ?? null;
+    const call = calls.edges[0]?.node;
+
+    // The call can still be waiting for its own retry, so this event has to come back too
+    if (!isDefined(call)) {
+      throw new AircallCallSyncError({
+        message: `Call ${id} is not in Twenty yet`,
+      });
+    }
+
+    return call;
   }
 }
