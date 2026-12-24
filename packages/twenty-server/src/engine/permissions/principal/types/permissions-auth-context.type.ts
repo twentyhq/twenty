@@ -18,7 +18,7 @@ type PermissionsApplication = Pick<
 
 type PermissionsUserAuthContext = Pick<
   UserWorkspaceAuthContext,
-  'type' | 'workspaceMemberId' | 'agentId' | 'limits'
+  'type' | 'userWorkspaceId' | 'workspaceMemberId' | 'agentId' | 'limits'
 > & {
   workspace: PermissionsWorkspace;
   application?: PermissionsApplication;
