@@ -16,6 +16,7 @@ describe('getPermissionsPrincipalsActingApplication', () => {
         principals: {
           mainPrincipal: {
             type: 'workspaceMember',
+            userWorkspaceId: 'user-workspace-id',
             roleIds: ['user-role'],
             workspaceMemberId: 'member-1',
           },
@@ -60,6 +61,7 @@ describe('getPermissionsPrincipalsActingApplication', () => {
         principals: {
           mainPrincipal: {
             type: 'workspaceMember',
+            userWorkspaceId: 'user-workspace-id',
             roleIds: [APPLICATION_ROLE_ID],
             workspaceMemberId: 'member-1',
           },
@@ -79,6 +81,7 @@ describe('getPermissionsPrincipalsActingApplication', () => {
         principals: {
           mainPrincipal: {
             type: 'workspaceMember',
+            userWorkspaceId: 'user-workspace-id',
             roleIds: ['user-role'],
             workspaceMemberId: 'member-1',
           },
@@ -94,6 +97,7 @@ describe('getPermissionsPrincipalsActingApplication', () => {
         principals: {
           mainPrincipal: {
             type: 'workspaceMember',
+            userWorkspaceId: 'user-workspace-id',
             roleIds: ['user-role'],
             workspaceMemberId: 'member-1',
           },
@@ -118,6 +122,7 @@ describe('getPermissionsPrincipalsActingApplication', () => {
         authContext: {
           type: 'user',
           workspace: { id: 'workspace-id' },
+          userWorkspaceId: 'user-workspace-1',
           workspaceMemberId: 'member-1',
           application: { id: TWENTY_STANDARD_APPLICATION_ID },
         },
@@ -128,10 +133,6 @@ describe('getPermissionsPrincipalsActingApplication', () => {
             targetApplicationId,
           },
           workspaceCustomApplicationId: 'workspace-custom-application-id',
-          flatWorkspaceMemberMaps: {
-            byId: { 'member-1': { userId: 'user-1' } },
-            userWorkspaceIdByUserId: { 'user-1': 'user-workspace-1' },
-          },
           flatApplicationMaps: {
             byId: {
               [TWENTY_STANDARD_APPLICATION_ID]: {
