@@ -12,7 +12,7 @@ const EXECUTOR_CHECKSUM_BY_VERSION: Record<number, string> = {
   3: '5948ffad05a634fac1c1b4be38d0f19a83b612616c95cbfaadbf3b8f73f9f307',
   4: '70b77e91eb779ccf57ba9a36966427c29c64be1ea80c3499e1a9f7c1f649cdee',
   5: '3e40972f168769dfee146db80992137d3d9f9b930bcd75ad9084dd7359bbfc67',
-  6: '361ba78d87c5af3b6899d856f5d2f01572dfad861304531fad67fc58b1dd8e51',
+  6: 'c7ae0b855bae0282f4d1cb4c527a7d526e41b890cd8cf6a4565aa9d26006f88a',
 };
 
 const computeExecutorChecksum = async (): Promise<string> => {

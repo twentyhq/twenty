@@ -240,6 +240,16 @@ describe('executor with several bundles', () => {
     expect(result).toEqual(['twenty:first-token', 'twenty:second-token']);
   });
 
+  it('warms up without loading any bundle', async () => {
+    const result = await runScenario(`
+      const data = await handler({ isWarmUp: true, skipsBundle: true });
+
+      console.log(JSON.stringify({ data, loadedBundles: globalThis.loadedBundles ?? [] }));
+    `);
+
+    expect(result).toEqual({ data: null, loadedBundles: [] });
+  });
+
   it('reports a missing bundle by name and runs nothing', async () => {
     const result = await runScenario(`
       const error = await getError({ bundlePath: '${MISSING_BUNDLE_PATH}' });

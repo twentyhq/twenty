@@ -91,8 +91,21 @@ const routeEgress = async (env) => {
 };
 
 export const handler = async (event) => {
-  const { code, bundlePath, params, context, env, handlerName, isWarmUp } =
-    event;
+  const {
+    code,
+    bundlePath,
+    params,
+    context,
+    env,
+    handlerName,
+    isWarmUp,
+    skipsBundle,
+  } = event;
+
+  // Starting the container is the warm-up: which bundle comes next is not known.
+  if (isWarmUp && skipsBundle) {
+    return null;
+  }
 
   try {
     const appEnv = { ...env };
