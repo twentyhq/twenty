@@ -1,7 +1,7 @@
 import { buildAxiosFetch } from '@lifeomic/axios-fetch';
 import axios from 'axios';
 
-import { omitImplicitContentType } from 'src/engine/core-modules/secure-http-client/utils/omit-implicit-content-type.util';
+import { omitContentTypeWithoutBody } from 'src/engine/core-modules/secure-http-client/utils/omit-content-type-without-body.util';
 
 const getSentHeaders = async (init?: RequestInit): Promise<Headers> => {
   let sentHeaders = new Headers();
@@ -14,7 +14,7 @@ const getSentHeaders = async (init?: RequestInit): Promise<Headers> => {
     },
   });
 
-  await buildAxiosFetch(client, omitImplicitContentType)(
+  await buildAxiosFetch(client, omitContentTypeWithoutBody)(
     'https://example.com',
     init,
   );
@@ -22,7 +22,7 @@ const getSentHeaders = async (init?: RequestInit): Promise<Headers> => {
   return sentHeaders;
 };
 
-describe('omitImplicitContentType', () => {
+describe('omitContentTypeWithoutBody', () => {
   it.each(['GET', 'POST', 'DELETE'])(
     'sends no content type on a %s without a body',
     async (method) => {

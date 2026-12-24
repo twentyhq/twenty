@@ -21,7 +21,7 @@ import { type SecureHttpClientConfig } from 'src/engine/core-modules/secure-http
 import { createSsrfSafeAgent } from 'src/engine/core-modules/secure-http-client/utils/create-ssrf-safe-agent.util';
 import { createSsrfSafeAxiosClient } from 'src/engine/core-modules/secure-http-client/utils/create-ssrf-safe-axios-client.util';
 import { describeOutboundRequestError } from 'src/engine/core-modules/secure-http-client/utils/describe-outbound-request-error.util';
-import { omitImplicitContentType } from 'src/engine/core-modules/secure-http-client/utils/omit-implicit-content-type.util';
+import { omitContentTypeWithoutBody } from 'src/engine/core-modules/secure-http-client/utils/omit-content-type-without-body.util';
 import { redactOutboundRequestUrl } from 'src/engine/core-modules/secure-http-client/utils/redact-outbound-request-url.util';
 import { ALLOW_ALL_INTERNAL_HOSTS } from 'src/engine/core-modules/secure-http-client/constants/allow-all-internal-hosts.constant';
 import { normalizeAllowedInternalHost } from 'src/engine/core-modules/secure-http-client/utils/normalize-allowed-internal-host.util';
@@ -256,7 +256,7 @@ export class SecureHttpClientService {
 
     return buildAxiosFetch(
       this.getHttpClient(),
-      omitImplicitContentType,
+      omitContentTypeWithoutBody,
     ) as typeof globalThis.fetch;
   }
 
@@ -270,7 +270,7 @@ export class SecureHttpClientService {
     const axiosFetch = buildAxiosFetch(
       this.getHttpClient({ timeout: timeoutMs }, context),
       (config, input, init) =>
-        omitImplicitContentType(
+        omitContentTypeWithoutBody(
           init?.redirect === 'manual' ? { ...config, maxRedirects: 0 } : config,
           input,
           init,
