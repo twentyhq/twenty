@@ -12,6 +12,7 @@ import { z } from 'zod';
 
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
 import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
+import { MAX_INLINE_TOOL_OUTPUT_BYTES } from 'src/engine/core-modules/tool/tools/output-navigation-tool/constants/max-inline-tool-output-bytes.constant';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
 import { type CoreWorkflowVersionDTO } from 'src/engine/core-modules/workflow/dtos/core-workflow-version.dto';
 import { WorkflowVersionStatus as CoreWorkflowVersionStatus } from 'src/engine/core-modules/workflow/entities/workflow-version.entity';
@@ -116,6 +117,25 @@ type SavedWorkflowVersion = {
   name: string;
 };
 
+const compactSavedWorkflowOutput = (output: ToolOutput): ToolOutput => {
+  if (
+    !isDefined(output.result) ||
+    !('outputSchemas' in output.result) ||
+    Buffer.byteLength(JSON.stringify(output, null, 2)) <=
+      MAX_INLINE_TOOL_OUTPUT_BYTES
+  ) {
+    return output;
+  }
+
+  // Schemas can be fetched again. The save and activation outcomes cannot.
+  const { outputSchemas: _outputSchemas, ...receipt } = output.result;
+
+  return {
+    ...output,
+    result: { ...receipt, outputSchemasOmitted: true },
+  };
+};
+
 @DefineTool({
   name: 'save_workflow',
   category: ToolCategory.WORKFLOW,
@@ -156,7 +176,7 @@ Common mistakes to avoid:
 
 Variable references: {{trigger.properties.after.fieldName}} for a DATABASE_EVENT trigger's record ({{trigger.properties.before.fieldName}} for deleted events), {{trigger.payload.fieldName}} for a MANUAL trigger's selected record, {{trigger.fieldName}} for a WEBHOOK trigger's request body, {{<step-id>.fieldName}} for step outputs (step-id is the step's UUID, not its name). The path mirrors the step's output schema exactly and is addressed directly; Twenty does not add a "result" wrapper. A FIND_RECORDS step exposes {{<find-step-id>.all}} and {{<find-step-id>.first.id}}, not {{<find-step-id>.result.all}}.
 
-Returns the coreWorkflowId and coreWorkflowVersionId the other workflow tools expect.`,
+Returns the coreWorkflowId and coreWorkflowVersionId the other workflow tools expect. If outputSchemasOmitted is true, use get_workflow with those IDs to inspect the saved version's schemas.`,
 })
 export class SaveWorkflowTool extends WorkflowBaseTool<
   typeof saveWorkflowSchema
@@ -227,11 +247,13 @@ export class SaveWorkflowTool extends WorkflowBaseTool<
               content,
             });
 
-      return await this.checkAndActivate({
+      const output = await this.checkAndActivate({
         context,
         savedVersion,
         shouldActivate: parameters.activate ?? false,
       });
+
+      return compactSavedWorkflowOutput(output);
     } catch (error) {
       return {
         success: false,

@@ -386,6 +386,75 @@ describe('SaveWorkflowTool', () => {
     ).not.toHaveBeenCalled();
   });
 
+  describe('workflow output schemas', () => {
+    const largeSchema = {
+      description: { isLeaf: true as const, value: '字'.repeat(10_000) },
+    };
+    const largeStep = {
+      ...sendEmailStep,
+      settings: { ...sendEmailStep.settings, outputSchema: largeSchema },
+    };
+
+    it('keeps small schemas on save and complete schemas on dry runs', async () => {
+      const { tool } = buildTool();
+
+      const saved = await tool.execute(buildInput());
+      const preview = await tool.execute(
+        buildInput({ dryRun: true, steps: [largeStep] }),
+      );
+
+      expect(saved.result).toHaveProperty(['outputSchemas', STEP_ID]);
+      expect(preview.result).toHaveProperty(
+        ['outputSchemas', STEP_ID],
+        largeSchema,
+      );
+    });
+
+    it.each([true, false])(
+      'keeps the complete save receipt with oversized schemas (activation succeeds: %s)',
+      async (activated) => {
+        const {
+          tool,
+          coreWorkflowLifecycleService,
+          coreWorkflowVersionListService,
+        } = buildTool();
+
+        coreWorkflowVersionListService.findOneByCoreWorkflowVersionId.mockResolvedValue(
+          {
+            id: CORE_WORKFLOW_VERSION_ID,
+            trigger,
+            steps: [largeStep],
+          },
+        );
+
+        if (!activated) {
+          coreWorkflowLifecycleService.activateCoreWorkflowVersion.mockRejectedValue(
+            new Error('Activation failed'),
+          );
+        }
+
+        const output = await tool.execute(buildInput({ activate: true }));
+
+        expect(output.success).toBe(activated);
+        expect(output.result).toMatchObject({
+          coreWorkflowId: CORE_WORKFLOW_ID,
+          coreWorkflowVersionId: CORE_WORKFLOW_VERSION_ID,
+          status: activated
+            ? CoreWorkflowVersionStatus.ACTIVE
+            : CoreWorkflowVersionStatus.DRAFT,
+          stepIds: [STEP_ID],
+          issues: [],
+          outputSchemasOmitted: true,
+        });
+        expect(output.result).not.toHaveProperty('outputSchemas');
+
+        if (!activated) {
+          expect(output.error).toBe('Activation failed');
+        }
+      },
+    );
+  });
+
   it('activates the created version when asked to', async () => {
     const { tool, coreWorkflowLifecycleService } = buildTool();
 

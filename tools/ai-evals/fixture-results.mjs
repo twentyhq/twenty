@@ -1,5 +1,7 @@
+import { isDeepStrictEqual } from 'node:util';
+
 import { digest, RunError } from './files.mjs';
-import { TASK_VIEW } from './fixture-baseline.mjs';
+import { QUALIFY, TASK_VIEW } from './fixture-baseline.mjs';
 import {
   FIRST_TURN_CASES,
   firstTurnChecks,
@@ -46,6 +48,45 @@ export function replayCheck(row, fixture, payload, oldCheck) {
   };
 }
 
+const DISCOVERY_TOOLS = new Set([
+  'load_skills',
+  'learn_tools',
+  'search_records',
+  'find_records',
+  'list_fields',
+  'list_objects',
+  'list_workflows',
+  'get_workflow',
+  'list_views',
+  'get_view',
+  'get_view_query_parameters',
+  'group_records',
+  'search_help_center',
+]);
+
+export function isDiscoveryOnly(id, actions) {
+  return actions.every((action) => {
+    if (DISCOVERY_TOOLS.has(action.name)) return true;
+    if (
+      id !== QUALIFY ||
+      action.name !== 'list_workflow_logic_functions' ||
+      action.outcome?.status !== 'executed'
+    )
+      return false;
+
+    // The catalog has an empty input schema. Invoking a function is a separate action.
+    try {
+      const input = JSON.parse(action.input);
+      return (
+        isDeepStrictEqual(input, {}) ||
+        isDeepStrictEqual(input, { toolName: action.name, arguments: {} })
+      );
+    } catch {
+      return false;
+    }
+  });
+}
+
 // Match the complete source definition, not just its name. If a case gains
 // another assertion, the original suite veto survives until it is reviewed.
 const REVIEWED_DEFINITIONS = new Set([
@@ -81,22 +122,7 @@ export function resolvedCheck(row, fixture, payload, result, replay) {
     payload.actions.at(-1).outcome.status !== 'pending'
   )
     return;
-  const discoveryTools = new Set([
-    'load_skills',
-    'learn_tools',
-    'search_records',
-    'find_records',
-    'list_fields',
-    'list_objects',
-    'list_workflows',
-    'get_workflow',
-    'list_views',
-    'get_view',
-    'get_view_query_parameters',
-    'group_records',
-    'search_help_center',
-  ]);
-  if (payload.actions.slice(0, -1).every((a) => discoveryTools.has(a.name)))
+  if (isDiscoveryOnly(row.id, payload.actions.slice(0, -1)))
     return 'supported-first-turn-question';
 }
 
