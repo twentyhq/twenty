@@ -1,4 +1,4 @@
-import { ToolCategory } from 'twenty-shared/ai';
+import { InboxThreadConversationType, ToolCategory } from 'twenty-shared/ai';
 import { PermissionFlagType } from 'twenty-shared/constants';
 import {
   FeatureFlagKey,
@@ -70,8 +70,9 @@ const updateInboxThreadInputSchema = z.strictObject({
   description:
     'Rename an inbox thread or set its picture, shown wherever the thread is listed: an icon, ' +
     'an emoji or an image, passed as avatar. Only the title and the avatar can change, on a ' +
-    'thread the caller can edit, and only what is passed changes. This is the only tool that ' +
-    'writes an inbox thread: the record tools read inbox threads but cannot update them.',
+    'thread the caller can edit, and only what is passed changes. A direct message has no title ' +
+    'to change. This is the only tool that writes an inbox thread: the record tools read inbox ' +
+    'threads but cannot update them.',
 })
 export class UpdateInboxThreadTool extends BaseTool<
   typeof updateInboxThreadInputSchema
@@ -122,10 +123,23 @@ export class UpdateInboxThreadTool extends BaseTool<
     }
 
     try {
-      await this.sharingService.getCallerWritableThreadOrThrow({
-        authContext,
-        threadId,
-      });
+      const { conversationType } =
+        await this.sharingService.getCallerWritableThreadOrThrow({
+          authContext,
+          threadId,
+        });
+
+      if (
+        isDefined(title) &&
+        conversationType === InboxThreadConversationType.DIRECT_MESSAGE
+      ) {
+        return {
+          success: false,
+          message: FAILURE_MESSAGE,
+          error:
+            'A direct message is named after its members and has no title to change.',
+        };
+      }
 
       const {
         records: [data],
