@@ -21,7 +21,6 @@ const isValueMatching = ({
     return isDefined(value) === (condition.is === 'NOT_NULL');
   }
 
-  // Any other condition is a filter on a related record
   return (
     isDefined(value) &&
     isFakeRecordMatching({ record: value, filter: condition })
