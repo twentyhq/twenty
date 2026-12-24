@@ -133,19 +133,46 @@ import { chargeCredits } from 'twenty-sdk/billing';
 
 await chargeCredits({
   operation: 'recordMeeting',
+  quantity: 12,
+});
+```
+
+The workspace is charged the amount you set for the operation, once per unit. `quantity` is how many units the charge covers, in the unit implied by the operation's category — minutes for `CALL_RECORDING`, invocations for `CODE_EXECUTION`, and so on. It defaults to 1.
+
+### Setting the amount of an operation
+
+<Warning>
+  Being rolled out and off by default: until it is enabled for your workspace, **Operation credits** is not shown and a charge must carry its own amount in `creditsUsedMicro`.
+</Warning>
+
+Go to **Settings > Developers > Apps**, open your app, and set the credits charged per unit of each operation under **Operation credits** in the **Config** tab. One credit is one US dollar, so `0.02` charges two cents per unit.
+
+- The amount is set outside your code, so you can change it without publishing a version.
+- A workspace keeps the amount it installed your app with, including after it upgrades. A change only applies to new installations.
+- A workspace that installed your app before an operation had an amount gets that amount when it upgrades. Set it before you publish the version that stops sending `creditsUsedMicro`, or the charges of that version are refused.
+- An app synced with `twenty app dev` follows the amount you set, from its next sync.
+- You can set the amount of an operation before a version declares it. It applies once a published version does.
+
+### Sending the amount yourself
+
+Pass `creditsUsedMicro` to charge an amount your code computed, in micro-credits (1 USD = 1,000,000). It replaces the amount set for the operation, for the whole charge and not per unit:
+
+```ts
+await chargeCredits({
+  operation: 'recordMeeting',
   creditsUsedMicro: 250_000,
   quantity: 12,
 });
 ```
 
-`creditsUsedMicro` is the amount in micro-credits (1 USD = 1,000,000). `quantity` is how many units the charge covers, in the unit implied by the operation's category — minutes for `CALL_RECORDING`, invocations for `CODE_EXECUTION`, and so on.
+Use it when a flat amount per unit cannot express the charge, such as free minutes deducted from a recording. A charge that names an operation with no amount set and sends none is refused: the workspace is not charged, and the error is logged.
 
 Notes:
 
 - Declaring operations is what lets Usage split your app's spend by what it charged for. An app that declares nothing is still reported, as a single slice under its display name.
 - Charging an operation your manifest does not declare is rejected. Add it to `billing.operations` and sync.
 - Several operations may share one `operationType`. Two enrichment operations both metered as `APP_OPERATION` still show as two labelled slices.
-- Without `operation`, the charge lands in `APP_OPERATION`, or in the category you name with `operationType`, optionally with a free-form `resourceContext`. The two forms are mutually exclusive: `operation` carries the label, `operationType` does not.
+- Without `operation`, the charge lands in `APP_OPERATION`, or in the category you name with `operationType`, optionally with a free-form `resourceContext`, and `creditsUsedMicro` is required. The two forms are mutually exclusive: `operation` carries the label, `operationType` does not.
 - Charging never fails your function. A billing error is logged and swallowed, and the call no-ops outside the logic function runtime so local runs and tests do not crash.
 
 ## Checking before you spend
@@ -215,7 +242,6 @@ Spend is attributed to whoever triggered the run, so it shows up in **Usage by U
 ```ts
 await chargeCredits({
   operation: 'recordMeeting',
-  creditsUsedMicro: 250_000,
   quantity: 12,
   userWorkspaceId: ownerUserWorkspaceId,
 });

@@ -1,12 +1,10 @@
 import { ApplicationRegistrationSourceType } from 'src/engine/core-modules/application/application-registration/enums/application-registration-source-type.enum';
-import { NO_ROLE_RECORDS_PERMISSIONS } from 'src/engine/permissions/internal/constants/no-role-records-permissions.constant';
 import { getPermissionsPrincipalsShareKeys } from 'src/engine/permissions/internal/principal/utils/get-permissions-principals-share-keys.util';
 import {
   type PermissionsPrincipalsRoleMaps,
   resolvePermissionsPrincipalsWithRoles,
 } from 'src/engine/permissions/internal/principal/utils/resolve-permissions-principals-with-roles.util';
-import { type InheritedLimit } from 'src/engine/permissions/principal/types/inherited-limit.type';
-import { type RuntimeLimitingRole } from 'src/engine/permissions/principal/types/runtime-limiting-role.type';
+import { type AccessLimit } from 'src/engine/core-modules/auth/types/access-limit.schema';
 import { getPermissionsPrincipalsLimitingRoleIds } from 'src/engine/permissions/principal/utils/get-permissions-principals-limiting-role-ids.util';
 
 const roleMaps: PermissionsPrincipalsRoleMaps = {
@@ -36,39 +34,25 @@ const roleMaps: PermissionsPrincipalsRoleMaps = {
   workspaceCustomApplicationId: 'custom-application-id',
 };
 
-const buildScope = (canAccessAllTools: boolean): RuntimeLimitingRole => ({
-  scope: { canAccessAllTools },
-  recordsPermissions: NO_ROLE_RECORDS_PERMISSIONS,
-  permissionFlags: {},
-});
-
-const resolve = ({
-  inheritedLimits,
-  runtimeLimitingRole,
-}: {
-  inheritedLimits: InheritedLimit[];
-  runtimeLimitingRole?: RuntimeLimitingRole;
-}) =>
+const resolve = (limits: AccessLimit[]) =>
   resolvePermissionsPrincipalsWithRoles({
     authContext: {
       type: 'apiKey',
       workspace: { id: 'workspace-id' },
       apiKey: { id: 'api-key-id' },
       agentId: 'step-agent',
-      runtimeLimitingRole,
-      inheritedLimits,
+      limits,
     },
     roleMaps,
+    runtimeLimitingRoles: [],
   });
 
-describe('resolvePermissionsPrincipalsWithRoles with inherited limits', () => {
+describe('resolvePermissionsPrincipalsWithRoles with limits', () => {
   it('limits by the inherited agent and application on top of the acting agent', () => {
-    const principals = resolve({
-      inheritedLimits: [
-        { type: 'agent', agentId: 'outer-agent' },
-        { type: 'application', applicationId: 'oauth-client' },
-      ],
-    });
+    const principals = resolve([
+      { type: 'agent', agentId: 'outer-agent' },
+      { type: 'application', applicationId: 'oauth-client' },
+    ]);
 
     expect(getPermissionsPrincipalsLimitingRoleIds(principals!)).toEqual([
       'step-agent-role',
@@ -78,31 +62,17 @@ describe('resolvePermissionsPrincipalsWithRoles with inherited limits', () => {
   });
 
   it('does not open records shared with the role of an inherited limit', () => {
-    const principals = resolve({
-      inheritedLimits: [{ type: 'agent', agentId: 'outer-agent' }],
-    });
+    const principals = resolve([{ type: 'agent', agentId: 'outer-agent' }]);
 
     expect(getPermissionsPrincipalsShareKeys(principals!)).not.toContain(
       'outer-agent-role',
     );
   });
 
-  it('keeps an inherited scope next to the scope of the step', () => {
-    const stepScope = buildScope(true);
-    const outerScope = buildScope(false);
-
-    expect(
-      resolve({
-        runtimeLimitingRole: stepScope,
-        inheritedLimits: [{ type: 'scope', runtimeLimitingRole: outerScope }],
-      })?.runtimeLimitingRoles,
-    ).toEqual([stepScope, outerScope]);
-  });
-
-  it.each<InheritedLimit>([
+  it.each<AccessLimit>([
     { type: 'agent', agentId: 'agent-without-role' },
     { type: 'application', applicationId: 'uninstalled-oauth-client' },
   ])('denies everything once an inherited $type has no role', (limit) => {
-    expect(resolve({ inheritedLimits: [limit] })).toBeUndefined();
+    expect(resolve([limit])).toBeUndefined();
   });
 });

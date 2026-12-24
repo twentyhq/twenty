@@ -576,7 +576,7 @@ describe('buildAccessSQLCondition', () => {
         throw new Error('Expected a privacy gate');
       }
       expect(policy.sqlCondition.sql).toMatch(
-        /^\(\("company"."_isPrivate" = FALSE\) OR \("company"."id" = ANY\(ARRAY\(.*\)\)\) OR \(\("company"."_isPrivate" = TRUE\) AND \("company"."createdByWorkspaceMemberId" = :recordCreatedByWorkspaceMemberId_[0-9a-f]{10}\)\)\)$/,
+        /^\(\("company"."_isPrivate" = FALSE\) OR \(\(\("company"."id" = ANY\(ARRAY\(.*\)\)\) OR \(\("company"."_isPrivate" = TRUE\) AND \("company"."createdByWorkspaceMemberId" = :recordCreatedByWorkspaceMemberId_[0-9a-f]{10}\)\)\)\)\)$/,
       );
       expect(Object.values(policy.sqlCondition.parameters)).toContain(
         'member-1',

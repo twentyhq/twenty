@@ -11,8 +11,7 @@ import { LAYOUT_CUSTOMIZATION_VIEWPORT_PADDING } from '@/layout-customization/co
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { computeLayoutCustomizationFit } from '@/layout-customization/utils/computeLayoutCustomizationFit';
 import { MobileNavigationBar } from '@/navigation/components/MobileNavigationBar';
-import { NavigationSections } from '@/navigation-menu-item/common/constants/NavigationSections';
-import { NavigationMenuItemDndKitProvider } from '@/navigation-menu-item/display/dnd/providers/NavigationMenuItemDndKitProvider';
+import { PageDragDropProvider } from '@/navigation-menu-item/display/dnd/providers/PageDragDropProvider';
 import { NodeDimensionEffect } from '@/ui/utilities/dimensions/components/NodeDimensionEffect';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useIsMobile } from 'twenty-ui/utilities';
@@ -184,17 +183,15 @@ export const DefaultLayout = () => {
               <InformationBannerIsImpersonating />
               {isMobile && <LayoutCustomizationMobileBar />}
               <StyledPageContainer>
-                <NavigationMenuItemDndKitProvider
-                  section={NavigationSections.WORKSPACE}
-                >
-                  <KeyboardShortcutMenu />
+                <KeyboardShortcutMenu />
+                <PageDragDropProvider>
                   <DefaultLayoutNavigationDrawer />
-                  <StyledMainContainer>
-                    <AppErrorBoundary FallbackComponent={AppPageErrorFallback}>
-                      <Outlet />
-                    </AppErrorBoundary>
-                  </StyledMainContainer>
-                </NavigationMenuItemDndKitProvider>
+                </PageDragDropProvider>
+                <StyledMainContainer>
+                  <AppErrorBoundary FallbackComponent={AppPageErrorFallback}>
+                    <Outlet />
+                  </AppErrorBoundary>
+                </StyledMainContainer>
               </StyledPageContainer>
               {isMobile && <MobileNavigationBar />}
             </AppErrorBoundary>

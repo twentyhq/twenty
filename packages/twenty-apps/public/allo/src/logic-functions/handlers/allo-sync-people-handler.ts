@@ -5,7 +5,7 @@ import {
   isUndefined,
 } from '@sniptt/guards';
 import { CoreApiClient } from 'twenty-client-sdk/core';
-import { RetryableLogicFunctionError } from 'twenty-sdk/logic-function';
+import { kv, RetryableLogicFunctionError } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
 import { ALLO_PUSH_RECORDS_PER_JOB } from 'src/constants/allo-push.constant';
@@ -16,7 +16,9 @@ import {
   type AlloSyncPeoplePage,
   enqueueAlloSyncPeoplePageOrThrow,
 } from 'src/logic-functions/utils/enqueue-allo-sync-people-page-or-throw.util';
+import { getAlloPeopleSyncRunKey } from 'src/logic-functions/utils/get-allo-people-sync-run-key.util';
 import { toErrorMessage } from 'src/logic-functions/utils/to-error-message.util';
+import { resolveAlloSettings } from 'src/utils/resolve-allo-settings.util';
 
 type AlloSyncPeopleResult =
   | { success: true; queuedPersonCount: number; isNextPageQueued: boolean }
@@ -26,6 +28,7 @@ const isAlloSyncPeoplePage = (
   payload: Partial<Record<keyof AlloSyncPeoplePage, unknown>>,
 ): payload is AlloSyncPeoplePage =>
   isNonEmptyString(payload.connectedAccountId) &&
+  isNonEmptyString(payload.runId) &&
   isNumber(payload.page) &&
   Number.isSafeInteger(payload.page) &&
   payload.page >= 1 &&
@@ -34,7 +37,7 @@ const isAlloSyncPeoplePage = (
 const readPersonIdsWithPhoneOrThrow = async (
   after: string | undefined,
 ): Promise<{ personIds: string[]; endCursor?: string }> => {
-  const { people } = await new CoreApiClient().query({
+  const { people } = await new CoreApiClient({ runAs: 'application' }).query({
     people: {
       __args: {
         // Narrows the pages only: buildAlloPerson decides who is sent
@@ -72,16 +75,33 @@ const readPersonIdsWithPhoneOrThrow = async (
   };
 };
 
+const isLatestRunOrThrow = async ({
+  connectedAccountId,
+  runId,
+}: Pick<
+  AlloSyncPeoplePage,
+  'connectedAccountId' | 'runId'
+>): Promise<boolean> =>
+  (await kv.get<string>(getAlloPeopleSyncRunKey(connectedAccountId))) === runId;
+
 const syncPeoplePageOrThrow = async ({
   connectedAccountId,
+  runId,
   page,
   after,
 }: AlloSyncPeoplePage): Promise<AlloSyncPeopleResult> => {
+  if (
+    !resolveAlloSettings(process.env).isContactSyncEnabled ||
+    !(await isLatestRunOrThrow({ connectedAccountId, runId }))
+  ) {
+    return { success: true, queuedPersonCount: 0, isNextPageQueued: false };
+  }
+
   const { personIds, endCursor } = await readPersonIdsWithPhoneOrThrow(after);
 
   if (isNonEmptyArray(personIds)) {
     await enqueueAlloPushPeopleJobsOrThrow({
-      chainId: `sync-${connectedAccountId}-${page}`,
+      chainId: `sync-${runId}-${page}`,
       connectedAccountId,
       personIds,
       attempt: 1,
@@ -98,6 +118,7 @@ const syncPeoplePageOrThrow = async ({
 
   await enqueueAlloSyncPeoplePageOrThrow({
     connectedAccountId,
+    runId,
     page: page + 1,
     after: endCursor,
     delayMilliseconds: ALLO_SYNC_PEOPLE_PAGE_DELAY_MILLISECONDS,

@@ -3,13 +3,13 @@ import { Injectable } from '@nestjs/common';
 import { type ActorMetadata } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
+import { type AccessLimit } from 'src/engine/core-modules/auth/types/access-limit.schema';
 import { CoreEntityCacheService } from 'src/engine/core-entity-cache/services/core-entity-cache.service';
 import { type FlatWorkflow } from 'src/engine/metadata-modules/flat-workflow/types/flat-workflow.type';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import {
   type RunAuthority,
   type RunIdentity,
-  type RunLimit,
 } from 'src/engine/core-modules/run-identity/types/run-identity.schema';
 import {
   WorkflowStepExecutorException,
@@ -38,7 +38,7 @@ export class WorkflowRunIdentityService {
     workspaceId: string;
     workflow: RunWorkflow;
     createdBy: Pick<ActorMetadata, 'source' | 'workspaceMemberId'>;
-    limits: RunLimit[];
+    limits: AccessLimit[];
   }): Promise<RunIdentity> {
     return {
       authority: await this.resolveAuthorityOrThrow({

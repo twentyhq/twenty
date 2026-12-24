@@ -20,14 +20,22 @@ Puteți:
 * Reordonați filele prin glisare
 * Setați care filă este afișată în mod implicit
 
+### Eliminarea unei file integrate {#removing-a-built-in-tab}
+
+Filele integrate, precum **Cronologie**, **Sarcini** sau **Fișiere**, pot fi eliminate ca orice altă filă: deschideți setările filei în modul de personalizare și alegeți **Șterge**. O pagină de înregistrare păstrează întotdeauna cel puțin o filă. Pentru a readuce o filă integrată, alegeți **Resetează aspectul paginii de înregistrare** din meniul barei de personalizare. Aceasta elimină și celelalte modificări ale paginii.
+
+### Filă fixată {#pinned-tab}
+
+În mod implicit, prima filă a unei pagini de înregistrare este fixată: apare ca o coloană îngustă în stânga, lângă celelalte file. Deschideți setările filei și alegeți **Anulează fixarea filei** pentru a o transforma într-o filă obișnuită în zona principală sau alegeți **Fixează fila** pe o altă filă pentru a o fixa în schimb pe aceea.
+
 ## Widgeturi {#widgets}
 
 Widgeturile sunt elementele de bază din fiecare filă. Tipuri de widgeturi disponibile:
 
 | Widget                    | Ce afișează                                                             |
 | ------------------------- | ----------------------------------------------------------------------- |
-| **Grup de câmpuri**       | Mai multe câmpuri din înregistrare                                      |
-| **Câmp**                  | Un singur câmp, cu formate de afișare potrivite tipului său             |
+| **Grup de câmpuri**       | O listă de câmpuri ale înregistrării, organizate opțional în grupuri    |
+| **Câmp**                  | Un singur câmp al înregistrării, cu propriul mod de afișare             |
 | **Înregistrări asociate** | Înregistrări asociate printr-o relație, ca tabel, kanban sau alt aspect |
 | **Email-uri**             | Istoricul emailurilor din conturile conectate                           |
 | **Calendar**              | Evenimente de calendar asociate înregistrării                           |
@@ -38,6 +46,23 @@ Widgeturile sunt elementele de bază din fiecare filă. Tipuri de widgeturi disp
 | **Notă**                  | Text static partajat în toate paginile de înregistrare                  |
 
 Selectorul de widgeturi oferă **Grup de câmpuri**, **Câmp**, **Notă**, **Înregistrări asociate** și componente front-end din aplicațiile instalate. Celelalte widgeturi sunt incluse în aspectele implicite ale paginilor de înregistrare.
+
+Orice widget poate fi plasat în orice filă, astfel încât puteți crea o filă în jurul câmpurilor pe care echipa dvs. le citește cel mai des, de exemplu un grup Câmpuri cu câmpurile cheie urmate de câteva widgeturi Câmp individuale.
+
+### Moduri de afișare pentru widgetul Câmp {#field-widget-display-modes}
+
+Un widget **Câmp** afișează un câmp. În **Date și afișare**, selectați câmpul, apoi selectați modul de redare în **Aspect**:
+
+| Tipul câmpului      | Moduri de afișare                                                                                                  |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Text                | **Câmp** (un rând, se extinde la clic) sau **Editor** (se afișează conținutul complet și poate fi editat în linie) |
+| Text îmbogățit      | **Câmp** sau **Editor** (implicit)                                                                                 |
+| Relație             | **Câmp**, **Card** (implicit) sau **Tabel** (numai unu-la-mulți)                                                   |
+| Relație morfologică | **Câmp** sau **Card** (implicit)                                                                                   |
+| Fișiere             | **Câmp** (implicit) sau **Card**                                                                                   |
+| Alte tipuri         | **Câmp**                                                                                                           |
+
+Folosiți **Editor** pentru text lung pe care doriți să îl citiți fără să faceți clic, cum ar fi instrucțiuni sau note stocate într-un câmp. Valoarea rămâne un câmp obișnuit, astfel încât fluxurile de lucru și API-ul continuă să o citească la fel ca înainte.
 
 ### Editarea înregistrărilor asociate {#editing-related-records}
 
@@ -72,5 +97,86 @@ sau
 ## Vizibilitatea câmpurilor {#field-visibility}
 
 Într-un widget Câmpuri, puteți controla care câmpuri sunt vizibile și în ce ordine. Acest lucru vă permite să creați dispuneri concentrate — de exemplu, să afișați doar cele mai importante câmpuri în fila Prezentare generală și să plasați câmpurile detaliate într-o filă separată.
+
+Pentru a ascunde un câmp într-un widget Câmpuri, selectați widgetul în modul de personalizare, deschideți **Aspect**, faceți clic pe pictograma ochi de lângă câmp și alegeți **Ascuns**. Dacă **Afișează butonul „Mai multe câmpuri”** este activat pentru widget, utilizatorii pot totuși afișa câmpurile ascunse din pagina înregistrării.
+
+## Afișare condițională {#conditional-display}
+
+O regulă de vizibilitate afișează o filă, un widget sau un câmp numai când condițiile sale corespund. Condițiile pot folosi:
+
+* **Valorile câmpurilor înregistrării**, astfel încât pagina se modifică odată cu înregistrarea. De exemplu, afișați o filă **Ofertă** numai cât timp o oportunitate este în etapa Ofertă.
+* **Cine o vizualizează**, cum ar fi un câmp **Reducere** afișat numai pentru rolul Manager de vânzări sau dispozitivul pe care îl utilizează.
+
+### Setați o regulă de vizibilitate {#set-a-visibility-rule}
+
+Aveți nevoie de permisiunea **Aspecte**.
+
+1. Deschideți o înregistrare și apăsați `Cmd+K` (sau `Ctrl+K`), apoi alegeți **Editare aspect**
+2. Deschideți setările de vizibilitate ale elementului:
+   * **Filă**: deschideți setările filei, apoi faceți clic pe **Vizibilitate** sub **Gestionare**
+   * **Widget**: selectați widgetul, apoi faceți clic pe **Vizibilitate** sub **Gestionare**
+   * **Câmp într-un widget Câmpuri**: selectați widgetul, deschideți **Aspect**, apoi faceți clic pe pictograma ochi de lângă câmp
+3. Schimbați **Toată lumea** în **Regulă personalizată**
+4. Alegeți ce citește condiția, un operator și o valoare
+5. Pentru a adăuga condiții, faceți clic pe **Adăugare regulă de filtrare**, apoi pe **Adăugare regulă** sau **Adăugare grup de reguli**. Combinați-le cu **Și** sau **Sau**
+6. Salvați modificările aspectului
+
+<Note>
+Când o filă are un singur widget, selectarea widgetului poate deschide în schimb setările filei. **Vizibilitate** setează apoi regula pentru întreaga filă. Verificați ce setări sunt deschise înainte de a le modifica.
+</Note>
+
+Pentru a elimina o regulă, setați vizibilitatea înapoi la **Toată lumea**.
+
+### Ce poate citi o condiție {#what-a-condition-can-read}
+
+| Condiție bazată pe                                                                                                   | Operatori                                                                                                             |
+| -------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| **Rolul** utilizatorului curent                                                                                      | Este oricare dintre, Nu este niciunul dintre                                                                          |
+| **Membru al spațiului de lucru** (utilizatorul curent)                                                               | Este, Nu este, Este oricare dintre, Nu este niciunul dintre                                                           |
+| **Dispozitiv** (Desktop sau Mobil). Mobil acoperă și ferestrele înguste și înregistrările deschise în panoul lateral | Este                                                                                                                  |
+| Selectați câmpul                                                                                                     | Este, Nu este, Este oricare dintre, Nu este niciunul dintre                                                           |
+| Relație cu un membru al spațiului de lucru, cum ar fi un proprietar                                                  | Este, Nu este, Este oricare dintre, Nu este niciunul dintre. Alegeți **Eu** pentru a corespunde utilizatorului curent |
+| Câmp text                                                                                                            | Este, Nu este                                                                                                         |
+| Câmp Număr sau Monedă                                                                                                | Este, Nu este, Mai mare sau egal cu, Mai mic sau egal cu                                                              |
+| Câmp Adevărat/Fals sau Dată                                                                                          | Este                                                                                                                  |
+
+Condițiile înregistrării folosesc câmpurile înregistrării vizualizate. Alte tipuri de câmpuri și câmpurile înregistrărilor asociate nu sunt disponibile în generatorul de reguli.
+
+### Exemple {#examples}
+
+| Obiectiv                                                            | Setați regula pentru | Condiție                                                        |
+| ------------------------------------------------------------------- | -------------------- | --------------------------------------------------------------- |
+| Afișați detaliile ofertei la momentul potrivit                      | Tab                  | Etapă **Este** Ofertă                                           |
+| Păstrați un widget pentru manageri                                  | Widget               | Rolul **Este oricare dintre** Manager de vânzări, Administrator |
+| Solicitați un motiv al pierderii numai pentru tranzacțiile pierdute | Câmp                 | Etapă **Este** Pierdută                                         |
+| Afișați notele de coaching numai proprietarului înregistrării       | Widget               | Proprietar **Este** Eu                                          |
+| Ascundeți un tabel lat pe telefoane și în panoul lateral            | Widget               | Dispozitiv **Este** Desktop                                     |
+
+### Exemplu: adaptați pagina la etapa oportunității {#example-adapt-the-page-to-the-opportunity-stage}
+
+Afișați informațiile de care echipa dvs. are nevoie în fiecare etapă și ascundeți restul:
+
+| Element                                                             | Condiție                                     | Când se afișează            |
+| ------------------------------------------------------------------- | -------------------------------------------- | --------------------------- |
+| Widget Câmpuri **Calificare**, cu câmpurile de completat la început | Etapă **Este oricare dintre** Nouă, Evaluare | La începutul tranzacției    |
+| Fila **Ofertă**, cu cotația și fișierele sale                       | Etapă **Este oricare dintre** Ofertă, Client | Începând cu oferta          |
+| Câmpul **Data începerii contractului**                              | Etapă **Este** Client                        | După câștigarea tranzacției |
+
+Când cineva mută oportunitatea din Evaluare în Ofertă, câmpurile Calificare dispar și apare fila Ofertă.
+
+Pentru a înlocui un întreg set de câmpuri, setați regula pentru un widget Câmpuri, nu pentru fiecare câmp. Adăugați câte un widget Câmpuri pentru fiecare set, fiecare cu propria regulă.
+
+### Bine de știut {#good-to-know}
+
+* În modul de personalizare, filele și widgeturile rămân vizibile indiferent de regula lor, astfel încât să le puteți edita. Salvați și ieșiți din modul de personalizare pentru a vedea rezultatul.
+* O filă ale cărei widgeturi sunt toate ascunse este ascunsă și ea, cu excepția cazului în care nicio altă filă nu are ceva de afișat. În acest caz, prima filă permisă de propria regulă rămâne vizibilă, dar goală. Pentru a ascunde sigur o filă, setați regula pentru fila însăși.
+* O condiție fără valoare este ignorată.
+* Dacă panoul afișează **Această regulă nu poate fi editată aici**, regula folosește o logică pe care generatorul nu o acceptă, de exemplu deoarece provine dintr-o aplicație. O puteți elimina numai alegând **Toată lumea**.
+
+<Warning>
+Regulile de vizibilitate modifică numai ceea ce afișează pagina. Ele nu protejează datele: un câmp ascuns poate fi citit în continuare în vizualizările de tabel, exporturi și API. Pentru a restricționa accesul, utilizați [permisiunile](/ro/user-guide/permissions-access/capabilities/permissions).
+</Warning>
+
+Pentru a defini reguli de vizibilitate într-o aplicație, consultați [ghidul dezvoltatorului](/ro/developers/extend/apps/layout/page-layouts#tab-and-widget-visibility).
 
 <PageBanner illustration="card-page-record-pages" />
