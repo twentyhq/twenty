@@ -1,3 +1,4 @@
+import { getFilterValueDropdownContentWidth } from '@/object-record/object-filter-dropdown/utils/getFilterValueDropdownContentWidth';
 import { useRecordFilterChipMenus } from '@/object-record/record-filter/hooks/useRecordFilterChipMenus';
 import { getEmptyRecordFilterChipInput } from '@/object-record/record-filter/utils/getEmptyRecordFilterChipInput';
 import { currentRecordFiltersComponentState } from '@/object-record/record-filter/states/currentRecordFiltersComponentState';
@@ -20,7 +21,6 @@ import { useRemoveRecordFilter } from '@/object-record/record-filter/hooks/useRe
 import { type RecordFilter } from '@/object-record/record-filter/types/RecordFilter';
 import { type RecordFilterChipSegment } from '@/object-record/record-filter/types/RecordFilterChipSegment';
 import { isRecordFilterConsideredEmpty } from '@/object-record/record-filter/utils/isRecordFilterConsideredEmpty';
-import { Dropdown } from '@/ui/layout/dropdown/components/Dropdown';
 import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent';
 import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
 import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/GenericDropdownContentWidth';
@@ -194,13 +194,13 @@ export const EditableFilterDropdownButton = ({
     }
   };
 
-  const handlePickerOpenChange = (isOpen: boolean) => {
+  const handleMenuOpenChange = (isOpen: boolean) => {
     if (!isOpen) {
       handleMenuClose();
     }
   };
 
-  const handlePickerInteractOutside = (event: DropdownDismissEvent) => {
+  const handleMenuInteractOutside = (event: DropdownDismissEvent) => {
     if (isChipPress(event)) {
       event.preventDefault();
       return;
@@ -216,6 +216,14 @@ export const EditableFilterDropdownButton = ({
     }
 
     return getEmptyRecordFilterChipInput(valueInputId) ?? menuAnchorElement;
+  };
+
+  const getValueMenuFinalFocus = () => {
+    if (getIsMenuOpen(pickerDropdownId)) {
+      return false;
+    }
+
+    return menuAnchorElement;
   };
 
   const handleOperandSelect = (operand: RecordFilterOperand) => {
@@ -284,8 +292,8 @@ export const EditableFilterDropdownButton = ({
       <DropdownRoot
         dropdownId={pickerDropdownId}
         type="picker"
-        onOpenChange={handlePickerOpenChange}
-        onInteractOutside={handlePickerInteractOutside}
+        onOpenChange={handleMenuOpenChange}
+        onInteractOutside={handleMenuInteractOutside}
       >
         <DropdownContent
           anchor={menuAnchorElement}
@@ -312,17 +320,22 @@ export const EditableFilterDropdownButton = ({
           )}
         </DropdownContent>
       </DropdownRoot>
-      <Dropdown
+      <DropdownRoot
         dropdownId={valueDropdownId}
-        positionReference={menuAnchorElement}
-        dropdownPlacement="bottom-start"
-        dropdownOffset={{ y: 8 }}
-        excludedClickOutsideIds={[valueDropdownId]}
-        dropdownComponents={
+        type="panel"
+        onOpenChange={handleMenuOpenChange}
+        onInteractOutside={handleMenuInteractOutside}
+      >
+        <DropdownContent
+          anchor={menuAnchorElement}
+          sideOffset={8}
+          finalFocus={getValueMenuFinalFocus}
+          width={getFilterValueDropdownContentWidth(recordFilter.type)}
+          aria-label={t`${recordFilter.label} filter value`}
+        >
           <EditableFilterChipDropdownContent recordFilterId={recordFilter.id} />
-        }
-        onClose={handleMenuClose}
-      />
+        </DropdownContent>
+      </DropdownRoot>
     </>
   );
 };

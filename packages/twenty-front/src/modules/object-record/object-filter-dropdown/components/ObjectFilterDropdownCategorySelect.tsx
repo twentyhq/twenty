@@ -6,8 +6,6 @@ import { getCategoryFilterDisplayValue } from '@/object-record/object-filter-dro
 import { DropdownMenuItemsContainer } from '@/ui/layout/dropdown/components/DropdownMenuItemsContainer';
 import { DropdownMenuSearchInput } from '@/ui/layout/dropdown/components/DropdownMenuSearchInput';
 import { DropdownMenuSeparator } from '@/ui/layout/dropdown/components/DropdownMenuSeparator';
-import { LegacyDropdownContent } from '@/ui/layout/dropdown/components/LegacyDropdownContent';
-import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/GenericDropdownContentWidth';
 import { useAtomComponentSelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorValue';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useLingui } from '@lingui/react/macro';
@@ -79,9 +77,7 @@ export const ObjectFilterDropdownCategorySelect = () => {
   };
 
   return (
-    <LegacyDropdownContent
-      widthInPixels={GenericDropdownContentWidth.ExtraLarge}
-    >
+    <>
       <DropdownMenuSearchInput
         autoFocus
         type="text"
@@ -117,6 +113,6 @@ export const ObjectFilterDropdownCategorySelect = () => {
           <ListItem disabled>{t`No results`}</ListItem>
         )}
       </DropdownMenuItemsContainer>
-    </LegacyDropdownContent>
+    </>
   );
 };

@@ -8,11 +8,9 @@ import { getCountryFlagMenuItemAvatar } from '@/object-record/object-filter-drop
 import { turnCountryIntoSelectableItem } from '@/object-record/object-filter-dropdown/utils/turnCountryIntoSelectableItem';
 import { type SelectableItem } from '@/object-record/select/types/SelectableItem';
 import { useCountries } from '@/ui/input/components/internal/hooks/useCountries';
-import { LegacyDropdownContent } from '@/ui/layout/dropdown/components/LegacyDropdownContent';
 import { DropdownMenuItemsContainer } from '@/ui/layout/dropdown/components/DropdownMenuItemsContainer';
 import { DropdownMenuSearchInput } from '@/ui/layout/dropdown/components/DropdownMenuSearchInput';
 import { DropdownMenuSeparator } from '@/ui/layout/dropdown/components/DropdownMenuSeparator';
-import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/GenericDropdownContentWidth';
 import { useAtomComponentSelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorValue';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useLingui } from '@lingui/react/macro';
@@ -103,9 +101,7 @@ export const ObjectFilterDropdownCountrySelect = () => {
   const { t } = useLingui();
 
   return (
-    <LegacyDropdownContent
-      widthInPixels={GenericDropdownContentWidth.ExtraLarge}
-    >
+    <>
       <DropdownMenuSearchInput
         autoFocus
         type="text"
@@ -153,6 +149,6 @@ export const ObjectFilterDropdownCountrySelect = () => {
         })}
         {showNoResult && <ListItem disabled>{t`No results`}</ListItem>}
       </DropdownMenuItemsContainer>
-    </LegacyDropdownContent>
+    </>
   );
 };

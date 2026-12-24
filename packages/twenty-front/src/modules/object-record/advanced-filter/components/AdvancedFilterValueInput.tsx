@@ -9,13 +9,16 @@ import { objectFilterDropdownSearchInputComponentState } from '@/object-record/o
 import { subFieldNameUsedInDropdownComponentState } from '@/object-record/object-filter-dropdown/states/subFieldNameUsedInDropdownComponentState';
 import { configurableViewFilterOperands } from '@/object-record/object-filter-dropdown/utils/configurableViewFilterOperands';
 import { currentRecordFiltersComponentState } from '@/object-record/record-filter/states/currentRecordFiltersComponentState';
-import { Dropdown } from '@/ui/layout/dropdown/components/Dropdown';
-import { type DropdownOffset } from '@/ui/layout/dropdown/types/DropdownOffset';
+import { getFilterValueDropdownContentWidth } from '@/object-record/object-filter-dropdown/utils/getFilterValueDropdownContentWidth';
+import { DropdownContent } from '@/ui/layout/dropdown/components/DropdownContent';
+import { DropdownRoot } from '@/ui/layout/dropdown/components/DropdownRoot';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useSetAtomComponentState } from '@/ui/utilities/state/jotai/hooks/useSetAtomComponentState';
 
+import { useLingui } from '@lingui/react/macro';
 import { styled } from '@linaria/react';
 import { isDefined } from 'twenty-shared/utils';
+import { Dropdown } from 'twenty-ui/components/navigation';
 
 const StyledValueDropdownContainer = styled.div`
   flex: 3;
@@ -28,6 +31,7 @@ type AdvancedFilterValueInputProps = {
 export const AdvancedFilterValueInput = ({
   recordFilterId,
 }: AdvancedFilterValueInputProps) => {
+  const { t } = useLingui();
   const dropdownId = `advanced-filter-view-filter-value-input-${recordFilterId}`;
 
   const objectFilterDropdownInstanceId =
@@ -63,20 +67,20 @@ export const AdvancedFilterValueInput = ({
     return null;
   }
 
-  const handleFilterValueDropdownClose = () => {
-    setObjectFilterDropdownSearchInput('');
-  };
-
-  const handleFilterValueDropdownOpen = () => {
-    setRecordFilterUsedInAdvancedFilterDropdownRow(recordFilter);
+  const handleFilterValueDropdownOpenChange = (isOpen: boolean) => {
+    if (isOpen) {
+      setRecordFilterUsedInAdvancedFilterDropdownRow(recordFilter);
+    } else {
+      setObjectFilterDropdownSearchInput('');
+    }
   };
 
   const filterType = recordFilter.type;
 
-  const dropdownContentOffset =
+  const dropdownContentSideOffset =
     filterType === 'DATE' || filterType === 'DATE_TIME'
-      ? ({ y: -33, x: 0 } satisfies DropdownOffset)
-      : { y: DEFAULT_ADVANCED_FILTER_DROPDOWN_SIDE_OFFSET };
+      ? -33
+      : DEFAULT_ADVANCED_FILTER_DROPDOWN_SIDE_OFFSET;
 
   const showFilterTextInputInsteadOfDropdown = shouldShowFilterTextInput({
     recordFilter,
@@ -95,24 +99,28 @@ export const AdvancedFilterValueInput = ({
       ) : showFilterTextInputInsteadOfDropdown ? (
         <AdvancedFilterDropdownTextInput recordFilter={recordFilter} />
       ) : (
-        <Dropdown
+        <DropdownRoot
           dropdownId={dropdownId}
-          clickableComponent={
+          type="panel"
+          onOpenChange={handleFilterValueDropdownOpenChange}
+        >
+          <Dropdown.Trigger render={<div />} nativeButton={false}>
             <AdvancedFilterValueInputDropdownButtonClickableSelect
               recordFilterId={recordFilterId}
             />
-          }
-          dropdownComponents={
+          </Dropdown.Trigger>
+          <DropdownContent
+            align="start"
+            sideOffset={dropdownContentSideOffset}
+            width={getFilterValueDropdownContentWidth(filterType)}
+            aria-label={t`${recordFilter.label} filter value`}
+          >
             <AdvancedFilterDropdownFilterInput
               recordFilter={recordFilter}
               filterDropdownId={dropdownId}
             />
-          }
-          dropdownOffset={dropdownContentOffset}
-          dropdownPlacement="bottom-start"
-          onClose={handleFilterValueDropdownClose}
-          onOpen={handleFilterValueDropdownOpen}
-        />
+          </DropdownContent>
+        </DropdownRoot>
       )}
     </StyledValueDropdownContainer>
   );

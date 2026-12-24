@@ -20,8 +20,6 @@ import { subFieldNameUsedInDropdownComponentState } from '@/object-record/object
 import { isFilterOnActorSourceSubField } from '@/object-record/object-filter-dropdown/utils/isFilterOnActorSourceSubField';
 import { isFilterOnActorWorkspaceMemberSubField } from '@/object-record/object-filter-dropdown/utils/isFilterOnActorWorkspaceMemberSubField';
 import { type RecordFilter } from '@/object-record/record-filter/types/RecordFilter';
-import { LegacyDropdownContent } from '@/ui/layout/dropdown/components/LegacyDropdownContent';
-import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/GenericDropdownContentWidth';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { FieldMetadataType, RecordFilterOperand } from 'twenty-shared/types';
 import { isExpectedSubFieldName } from 'twenty-shared/utils';
@@ -73,39 +71,33 @@ export const AdvancedFilterDropdownFilterInput = ({
         <ObjectFilterDropdownDateInput />
       )}
       {filterType === 'RELATION' && (
-        <LegacyDropdownContent
-          widthInPixels={GenericDropdownContentWidth.ExtraLarge}
-        >
+        <>
           <ObjectFilterDropdownSearchInput />
           <DropdownMenuSeparator />
           <ObjectFilterDropdownRecordSelect
             recordFilterId={recordFilter.id}
             dropdownId={filterDropdownId}
           />
-        </LegacyDropdownContent>
+        </>
       )}
       {filterType === 'ACTOR' &&
         (isActorSourceCompositeFilter ? (
           <ObjectFilterDropdownSourceSelect dropdownId={filterDropdownId} />
         ) : isActorWorkspaceMemberCompositeFilter ? (
-          <LegacyDropdownContent
-            widthInPixels={GenericDropdownContentWidth.ExtraLarge}
-          >
+          <>
             <ObjectFilterDropdownSearchInput />
             <DropdownMenuSeparator />
             <ObjectFilterDropdownActorSelect dropdownId={filterDropdownId} />
-          </LegacyDropdownContent>
+          </>
         ) : (
           <ObjectFilterDropdownTextInput filterDropdownId={filterDropdownId} />
         ))}
       {['SELECT', 'MULTI_SELECT'].includes(filterType) && (
-        <LegacyDropdownContent
-          widthInPixels={GenericDropdownContentWidth.ExtraLarge}
-        >
+        <>
           <ObjectFilterDropdownSearchInput />
           <DropdownMenuSeparator />
           <ObjectFilterDropdownOptionSelect focusId={filterDropdownId} />
-        </LegacyDropdownContent>
+        </>
       )}
       {filterType === 'BOOLEAN' && <ObjectFilterDropdownBooleanSelect />}
       {filterType === 'CURRENCY' &&

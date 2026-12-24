@@ -4,9 +4,7 @@ import { useTheme, themeCssVariables } from 'twenty-ui/theme';
 import { useApplyObjectFilterDropdownFilterValue } from '@/object-record/object-filter-dropdown/hooks/useApplyObjectFilterDropdownFilterValue';
 import { useObjectFilterDropdownFilterValue } from '@/object-record/object-filter-dropdown/hooks/useObjectFilterDropdownFilterValue';
 import { BooleanDisplay } from '@/ui/field/display/components/BooleanDisplay';
-import { LegacyDropdownContent } from '@/ui/layout/dropdown/components/LegacyDropdownContent';
 import { DropdownMenuItemsContainer } from '@/ui/layout/dropdown/components/DropdownMenuItemsContainer';
-import { GenericDropdownContentWidth } from '@/ui/layout/dropdown/constants/GenericDropdownContentWidth';
 import { useCloseDropdown } from '@/ui/layout/dropdown/hooks/useCloseDropdown';
 import { SelectableList } from '@/ui/layout/selectable-list/components/SelectableList';
 import { ObjectFilterDropdownComponentInstanceContext } from '@/object-record/object-filter-dropdown/states/contexts/ObjectFilterDropdownComponentInstanceContext';
@@ -60,9 +58,7 @@ export const ObjectFilterDropdownBooleanSelect = () => {
   };
 
   return (
-    <LegacyDropdownContent
-      widthInPixels={GenericDropdownContentWidth.ExtraLarge}
-    >
+    <>
       <SelectableList
         selectableListInstanceId={`${objectFilterDropdownComponentInstanceId}-boolean-select`}
         selectableItemIdArray={options.map((option) => option.toString())}
@@ -85,6 +81,6 @@ export const ObjectFilterDropdownBooleanSelect = () => {
           ))}
         </DropdownMenuItemsContainer>
       </SelectableList>
-    </LegacyDropdownContent>
+    </>
   );
 };
