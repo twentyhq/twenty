@@ -664,8 +664,19 @@ msgstr "{amount} / 成员"
 
 #. js-lingui-id: QbSIWf
 #: src/modules/marketplace/utils/buildApplicationBillingSummary.ts
+#: src/modules/marketplace/utils/buildApplicationPricingLines.ts
 msgid "{amount} / month"
 msgstr "{amount} / 月"
+
+#. js-lingui-id: E+HNmQ
+#: src/modules/marketplace/utils/buildApplicationPricingLines.ts
+msgid "{amount} / month per account"
+msgstr "每个账户每月 {amount}"
+
+#. js-lingui-id: pl+4zf
+#: src/modules/marketplace/utils/buildApplicationPricingLines.ts
+msgid "{amount} / month per member"
+msgstr "每位成员每月 {amount}"
 
 #. js-lingui-id: WhHyQh
 #: src/modules/settings/roles/role-settings/components/SettingsRoleSettingsDeleteRoleConfirmationModalSubtitle.tsx
@@ -769,6 +780,11 @@ msgstr "{callRecordingHours, plural, other {{formattedCallRecordingHours} 小时
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalConfirmation.tsx
 msgid "{cardCount, plural, one {Approve # action?} other {Approve # actions?}}"
 msgstr "{cardCount, plural, other {批准 # 个操作？}}"
+
+#. js-lingui-id: QzLd18
+#: src/modules/object-record/object-filter-dropdown/utils/getCategoryFilterDisplayValue.ts
+msgid "{categoryCount, plural, one {# category} other {# categories}}"
+msgstr ""
 
 #. js-lingui-id: JdxLs0
 #: src/modules/activities/emails/components/ChatThreadDisconnectedBanner.tsx
@@ -1071,6 +1087,21 @@ msgstr "{hours}小时 {minutes}分钟"
 msgid "{importContactsCallRecordingHours, plural, one {{formattedImportContactsAiActions} AI actions, {formattedImportContactsEnrichments} enrichments or {formattedImportContactsCallRecordingHours} hour of call recording.} other {{formattedImportContactsAiActions} AI actions, {formattedImportContactsEnrichments} enrichments or {formattedImportContactsCallRecordingHours} hours of call recording.}}"
 msgstr "{importContactsCallRecordingHours, plural, other {{formattedImportContactsAiActions} 次 AI 操作、{formattedImportContactsEnrichments} 次数据充实或 {formattedImportContactsCallRecordingHours} 小时通话录音。}}"
 
+#. js-lingui-id: Vbiz5V
+#: src/modules/marketplace/utils/getPlanQuantityLines.ts
+msgid "{includedPerWorkspace, plural, one {Your plan includes # free account for the workspace} other {Your plan includes # free accounts for the workspace}}"
+msgstr "{includedPerWorkspace, plural, other {您的套餐包含工作区的 # 个免费账户}}"
+
+#. js-lingui-id: XGE6Zp
+#: src/modules/marketplace/utils/getPlanQuantityLines.ts
+msgid "{includedPerWorkspace, plural, one {Your plan includes # free member} other {Your plan includes # free members}}"
+msgstr "{includedPerWorkspace, plural, other {您的套餐包含 # 位免费成员}}"
+
+#. js-lingui-id: 4Skn8g
+#: src/modules/marketplace/utils/getPlanQuantityLines.ts
+msgid "{includedPerWorkspaceMember, plural, one {Your plan includes # free account per member} other {Your plan includes # free accounts per member}}"
+msgstr "{includedPerWorkspaceMember, plural, other {您的套餐为每位成员包含 # 个免费账户}}"
+
 #. js-lingui-id: m+qcrh
 #. placeholder {0}: formatNumber(installCount)
 #. placeholder {1}: formatNumber(installCount)
@@ -1211,6 +1242,11 @@ msgstr "{morphRelationCount, plural, other {# 个对象}}"
 msgid "{morphRelationCount} Objects"
 msgstr "{morphRelationCount} 个对象"
 
+#. js-lingui-id: pwRIXt
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
+msgid "{name} also asks to"
+msgstr "{name} 还请求"
+
 #. js-lingui-id: njLmLs
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
 msgid "{name} will be able to"
@@ -1310,6 +1346,16 @@ msgstr "{positionLabel} 记录具有优先级"
 #: src/modules/ai-chat/tool-calls/components/AiChatFormCardContent.tsx
 msgid "{prefilledCount} of {fieldCount} fields prefilled"
 msgstr "{fieldCount} 个字段中已预填 {prefilledCount} 个"
+
+#. js-lingui-id: /dqTlP
+#: src/modules/marketplace/utils/buildApplicationPricingLines.ts
+msgid "{priceLabel}, first {freeQuantity} free"
+msgstr "{priceLabel}，前 {freeQuantity} 个免费"
+
+#. js-lingui-id: E48Rs1
+#: src/modules/marketplace/utils/buildApplicationPricingLines.ts
+msgid "{priceLabel}, included in your plan"
+msgstr "{priceLabel}，已包含在您的套餐中"
 
 #. js-lingui-id: NOJJ2Z
 #: src/modules/views/editable-chip/components/EditableSortChip.tsx
@@ -3969,6 +4015,7 @@ msgid "All users"
 msgstr "所有用户"
 
 #. js-lingui-id: OkVTu6
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 #: src/modules/views/view-picker/components/InboxViewPicker.tsx
 #: src/modules/views/view-picker/components/InboxViewPicker.tsx
 msgid "All views"
@@ -4138,6 +4185,11 @@ msgstr "已在本节中"
 #: src/pages/settings/developers/components/SettingsDevelopersLogsSection.tsx
 msgid "Also available anywhere in the app from the command menu ({commandMenuShortcut}) or with {logConsoleShortcut}."
 msgstr "也可通过命令菜单 ({commandMenuShortcut}) 或使用 {logConsoleShortcut} 在应用中的任何位置访问。"
+
+#. js-lingui-id: cr+uNJ
+#: src/modules/marketplace/utils/buildApplicationPricingLines.ts
+msgid "Also uses credits from your workspace"
+msgstr "还会使用您工作区中的积分"
 
 #. js-lingui-id: u/DP73
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
@@ -4703,10 +4755,16 @@ msgid "Approval review"
 msgstr "审批审核"
 
 #. js-lingui-id: Z7ZXbT
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationCard.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalArgumentsCard.tsx
 #: src/modules/settings/applications/components/SettingsApplicationPendingPermissionsSection.tsx
 msgid "Approve"
 msgstr "批准"
+
+#. js-lingui-id: 2v4EPI
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationCard.tsx
+msgid "Approve {name} permissions"
+msgstr "批准{name}权限"
 
 #. js-lingui-id: IkcmiN
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalReviewDeck.tsx
@@ -5767,6 +5825,11 @@ msgstr "在每月的第 {startOrdinal} 和 {endOrdinal} 之间"
 msgid "Bill credits to your workspace"
 msgstr "向您的工作区收取积分费用"
 
+#. js-lingui-id: jDj7ps
+#: src/modules/marketplace/utils/buildApplicationBillingSummary.ts
+msgid "Bill nothing extra: the {price} price is included in your plan"
+msgstr "无需额外计费：{price} 价格已包含在您的套餐中"
+
 #. js-lingui-id: XJj77g
 #: src/modules/marketplace/utils/buildApplicationBillingSummary.ts
 msgid "Bill your workspace {price}"
@@ -6742,6 +6805,8 @@ msgid "Categories"
 msgstr "类别"
 
 #. js-lingui-id: K7tIrx
+#: src/modules/object-record/record-field/ui/form-types/components/FormEmailsFieldInput.tsx
+#: src/modules/object-record/record-field/ui/form-types/components/FormPhoneFieldInput.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/MultiItemFieldCategoryOptions.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/MultiItemFieldCategorySelect.tsx
 msgid "Category"
@@ -22173,6 +22238,8 @@ msgid "No calling code"
 msgstr "无国家区号"
 
 #. js-lingui-id: uDbBFI
+#: src/modules/object-record/record-field/ui/form-types/components/FormEmailsFieldInput.tsx
+#: src/modules/object-record/record-field/ui/form-types/components/FormPhoneFieldInput.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/MultiItemFieldCategoryOptions.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/PhonesFieldCategoryAndCountryPicker.tsx
 msgid "No category"
@@ -22761,6 +22828,7 @@ msgstr "服务器未响应"
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterValueInput.tsx
 #: src/modules/log-console/components/LogConsoleToolbar.tsx
 #: src/modules/log-console/components/LogConsoleToolbar.tsx
+#: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownCategorySelect.tsx
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownCountrySelect.tsx
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownCurrencySelect.tsx
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownOptionSelect.tsx
@@ -23228,6 +23296,7 @@ msgid "Not measured at this effort yet. Showing the base model's reading."
 msgstr "尚未以此推理强度进行测量。正在显示基础模型的读数。"
 
 #. js-lingui-id: PBxg/E
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationCard.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationCard.tsx
 #: src/modules/getting-started/components/step-preview/GettingStartedDataModelPreview.tsx
 msgid "Not now"
@@ -28674,6 +28743,11 @@ msgstr "按工作区名称、子域名或 ID 搜索..."
 msgid "Search calendars"
 msgstr "搜索日历"
 
+#. js-lingui-id: 7IVpWV
+#: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownCategorySelect.tsx
+msgid "Search category"
+msgstr ""
+
 #. js-lingui-id: zIEXXG
 #: src/modules/side-panel/pages/move-ai-chat-to-channel/components/SidePanelMoveAiChatToChannelPage.tsx
 msgid "Search channels"
@@ -30409,6 +30483,11 @@ msgstr "显示未上架的应用"
 #: src/modules/side-panel/pages/page-layout/constants/settings/ChartConfigurationSettingLabels.ts
 msgid "Show value in center"
 msgstr ""
+
+#. js-lingui-id: +6TeAm
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Show views as pills with an All views menu, and edit a view as a draft until it is saved."
+msgstr "将视图显示为胶囊式标签，并提供“所有视图”菜单；以草稿形式编辑视图，直到保存为止。"
 
 #. js-lingui-id: nMqpRn
 #: src/modules/workflow/workflow-steps/workflow-actions/form-action/components/WorkflowEditActionFormBuilder.tsx

@@ -76,6 +76,7 @@ describe('alloSyncPeopleHandler', () => {
   });
 
   afterEach(() => {
+    vi.restoreAllMocks();
     vi.unstubAllEnvs();
   });
 
@@ -194,6 +195,7 @@ describe('alloSyncPeopleHandler', () => {
       collection: 'people',
       records: [buildPerson({ index: 1, primaryPhoneNumber: '' })],
     });
+    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
 
     await alloSyncPeopleHandler({
       connectedAccountId: CONNECTION_ID,
@@ -202,6 +204,9 @@ describe('alloSyncPeopleHandler', () => {
     });
 
     expect(fakeLogicFunctionSdk.enqueuedJobs).toEqual([]);
+    expect(log).toHaveBeenCalledExactlyOnceWith(
+      `[allo] Contact sync page 1 (last): 0 people with a phone number queued for Allo connection ${CONNECTION_ID}`,
+    );
   });
 
   it('should ask Twenty to retry when people cannot be read', async () => {

@@ -17,7 +17,7 @@ import { useAreViewFilterGroupsDifferentFromRecordFilterGroups } from '@/views/h
 import { useAreViewFiltersDifferentFromRecordFilters } from '@/views/hooks/useAreViewFiltersDifferentFromRecordFilters';
 import { useAreViewSortsDifferentFromRecordSorts } from '@/views/hooks/useAreViewSortsDifferentFromRecordSorts';
 import { useCanPersistViewChanges } from '@/views/hooks/useCanPersistViewChanges';
-import { useIsAllViewsEnabled } from '@/views/hooks/useIsAllViewsEnabled';
+import { useIsAllViewsEnabled } from '@/views/all-views/hooks/useIsAllViewsEnabled';
 import { useGetCurrentViewOnly } from '@/views/hooks/useGetCurrentViewOnly';
 import { useIsViewAnyFieldFilterDifferentFromCurrentAnyFieldFilter } from '@/views/hooks/useIsViewAnyFieldFilterDifferentFromCurrentAnyFieldFilter';
 import { useSaveCurrentViewFiltersAndSorts } from '@/views/hooks/useSaveCurrentViewFiltersAndSorts';

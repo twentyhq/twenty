@@ -19,7 +19,7 @@ import { useApplyCurrentViewFiltersToCurrentRecordFilters } from '@/views/hooks/
 import { useApplyCurrentViewSortsToCurrentRecordSorts } from '@/views/hooks/useApplyCurrentViewSortsToCurrentRecordSorts';
 import { useAreViewFiltersDifferentFromRecordFilters } from '@/views/hooks/useAreViewFiltersDifferentFromRecordFilters';
 import { useAreViewSortsDifferentFromRecordSorts } from '@/views/hooks/useAreViewSortsDifferentFromRecordSorts';
-import { useIsAllViewsEnabled } from '@/views/hooks/useIsAllViewsEnabled';
+import { useIsAllViewsEnabled } from '@/views/all-views/hooks/useIsAllViewsEnabled';
 import { useGetCurrentViewOnly } from '@/views/hooks/useGetCurrentViewOnly';
 
 import { currentRecordFilterGroupsComponentState } from '@/object-record/record-filter-group/states/currentRecordFilterGroupsComponentState';

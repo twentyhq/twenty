@@ -5,7 +5,7 @@ import { findById } from 'twenty-shared/utils';
 import { useContextStoreObjectMetadataItem } from '@/context-store/hooks/useContextStoreObjectMetadataItem';
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
-import { useIsAllViewsEnabled } from '@/views/hooks/useIsAllViewsEnabled';
+import { useIsAllViewsEnabled } from '@/views/all-views/hooks/useIsAllViewsEnabled';
 import { persistedViewsSelector } from '@/views/states/selectors/persistedViewsSelector';
 import { PermissionFlagType } from '~/generated-metadata/graphql';
 

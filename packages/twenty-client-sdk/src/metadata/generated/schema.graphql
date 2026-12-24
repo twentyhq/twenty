@@ -927,6 +927,13 @@ type ApplicationPendingRecordsPermissions {
   objects: [ApplicationPendingObjectRecordsPermissions!]!
 }
 
+type ApplicationPlanPriceInclusion {
+  includedPerWorkspace: Int
+  includedPerWorkspaceMember: Int
+  isFullyIncluded: Boolean!
+  priceUniversalIdentifier: String!
+}
+
 type ApplicationPreferences {
   applicationId: UUID!
   connectionProviders: [ApplicationConnectionProvider!]!
@@ -3535,6 +3542,7 @@ type MarketplaceAppDetail {
   manifest: JSON @deprecated(reason: "Use the explicit MarketplaceAppDetail fields (description, author, roles, ...) instead")
   name: String!
   objects: [MarketplaceAppObject!]
+  planPriceInclusions: [ApplicationPlanPriceInclusion!]
   pricingDescription: String
   requestedCapabilities: [String!]!
   requestedIframeMediaPermissions: [IframeMediaPermission!]!

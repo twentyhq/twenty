@@ -617,11 +617,11 @@ describe('Conversations through the record API', () => {
     userWorkspaceId: string;
     workspaceMemberId: string;
   }) => {
-    const { userWorkspaceRoleMap } =
+    const { roleIdsByTarget } =
       await getAppProviderByClassName<WorkspaceCacheService>(
         'WorkspaceCacheService',
-      ).getOrRecompute(SEED_APPLE_WORKSPACE_ID, ['userWorkspaceRoleMap']);
-    if (!isDefined(userWorkspaceRoleMap[userWorkspaceId])) {
+      ).getOrRecompute(SEED_APPLE_WORKSPACE_ID, ['roleIdsByTarget']);
+    if (!isDefined(roleIdsByTarget.userWorkspaceId[userWorkspaceId])) {
       throw new Error(`Seeded role of ${userWorkspaceId} is missing`);
     }
 

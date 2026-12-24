@@ -92,6 +92,7 @@ export const GettingStartedAppInstallButton = ({
           }
           billsCredits={marketplaceAppDetail.billsCredits}
           billingPrices={marketplaceAppDetail.billingPrices}
+          planPriceInclusions={marketplaceAppDetail.planPriceInclusions}
           isListed={marketplaceAppDetail.isListed}
           onAuthorize={() => void handleAuthorize()}
           isInstalling={isInstalling}

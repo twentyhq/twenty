@@ -1,6 +1,7 @@
 import { FeatureFlagKey } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
+import { createEmptyRoleIdsByTarget } from 'src/engine/metadata-modules/role-target/utils/create-empty-role-ids-by-target.util';
 import { type RawAuthContext } from 'src/engine/core-modules/auth/types/raw-auth-context.type';
 import { buildApiKeyAuthContext } from 'src/engine/core-modules/auth/utils/build-api-key-auth-context.util';
 import { buildSystemAuthContext } from 'src/engine/core-modules/auth/utils/build-system-auth-context.util';
@@ -98,7 +99,10 @@ const buildMetadataShareCacheDataMaps = ({
       ? { [sharedWithRoleId]: [METADATA_SHARE_ID] }
       : {},
   },
-  userWorkspaceRoleMap: { [OTHER_USER_WORKSPACE_ID]: [MEMBER_ROLE_ID] },
+  roleIdsByTarget: {
+    ...createEmptyRoleIdsByTarget(),
+    userWorkspaceId: { [OTHER_USER_WORKSPACE_ID]: [MEMBER_ROLE_ID] },
+  },
 });
 
 const buildViewSortOnView = (viewUniversalIdentifier: string) => ({

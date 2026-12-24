@@ -30,7 +30,7 @@ jest.mock(
 
 const mockIsAllViewsEnabled = jest.fn();
 
-jest.mock('@/views/hooks/useIsAllViewsEnabled', () => ({
+jest.mock('@/views/all-views/hooks/useIsAllViewsEnabled', () => ({
   useIsAllViewsEnabled: () => mockIsAllViewsEnabled(),
 }));
 
