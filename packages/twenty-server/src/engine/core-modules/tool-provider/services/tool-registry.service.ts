@@ -217,7 +217,22 @@ export class ToolRegistryService {
     names: string[];
     context: ToolContext;
   } & ToolCatalogOptions): Promise<ToolDescriptor[]> {
-    const catalog = await this.getCatalog(context, { categories });
+    return this.findDescriptorsInCatalog({
+      catalog: await this.getCatalog(context, { categories }),
+      names,
+      context,
+    });
+  }
+
+  async findDescriptorsInCatalog({
+    catalog,
+    names,
+    context,
+  }: {
+    catalog: ToolIndexEntry[];
+    names: string[];
+    context: ToolContext;
+  }): Promise<ToolDescriptor[]> {
     const resolvedNames = names.map(resolveToolNameAlias);
     const nameSet = new Set(resolvedNames);
     const matchingEntries = catalog.filter((entry) => nameSet.has(entry.name));
