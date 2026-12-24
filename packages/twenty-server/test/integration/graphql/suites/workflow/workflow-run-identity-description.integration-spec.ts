@@ -4,6 +4,7 @@ import {
   deleteCoreWorkflows,
 } from 'test/integration/graphql/suites/workflow/utils/core-workflow.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
+import { isDefined } from 'twenty-shared/utils';
 
 import { type RunIdentity } from 'src/engine/core-modules/run-identity/types/run-identity.schema';
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
@@ -56,7 +57,7 @@ describe('Who a workflow and its runs act as, for the reader (e2e)', () => {
   const setRunAs = async (runAs: RunIdentity | null) => {
     await global.testDataSource.query(
       `UPDATE core."workflow" SET "runAs" = $2::jsonb WHERE id = $1`,
-      [coreWorkflowId, runAs === null ? null : JSON.stringify(runAs)],
+      [coreWorkflowId, isDefined(runAs) ? JSON.stringify(runAs) : null],
     );
     await getAppProviderByClassName<WorkspaceCacheService>(
       'WorkspaceCacheService',
