@@ -55,7 +55,7 @@ const flatFieldMetadataMaps = {
 };
 
 describe('get_dashboard tool', () => {
-  it('adds resolved fields to configuration', async () => {
+  it('counts widgets across tabs and resolves their objects and fields when available', async () => {
     const dashboard = {
       id: 'dashboard-1',
       title: 'Test Dashboard',
@@ -117,6 +117,34 @@ describe('get_dashboard tool', () => {
             },
           ],
         },
+        {
+          id: 'tab-2',
+          title: 'Details',
+          isActive: true,
+          position: 1,
+          widgets: [
+            {
+              id: 'widget-3',
+              title: 'Table',
+              type: 'RECORD_TABLE',
+              objectMetadataId: PERSON_OBJECT_ID,
+              configuration: {
+                configurationType: WidgetConfigurationType.RECORD_TABLE,
+                viewId: 'view-1',
+              },
+            },
+            {
+              id: 'widget-4',
+              title: 'Info',
+              type: 'IFRAME',
+              objectMetadataId: null,
+              configuration: {
+                configurationType: WidgetConfigurationType.IFRAME,
+                url: 'https://example.com',
+              },
+            },
+          ],
+        },
       ],
     };
 
@@ -135,6 +163,16 @@ describe('get_dashboard tool', () => {
       flatEntityMapsCacheService: {
         getOrRecomputeManyOrAllFlatEntityMaps: jest.fn().mockResolvedValue({
           flatFieldMetadataMaps,
+          flatObjectMetadataMaps: {
+            byUniversalIdentifier: {
+              'object-company': { nameSingular: 'company' },
+              'object-person': { nameSingular: 'person' },
+            },
+            universalIdentifierById: {
+              company: 'object-company',
+              [PERSON_OBJECT_ID]: 'object-person',
+            },
+          },
         }),
       },
     };
@@ -151,39 +189,54 @@ describe('get_dashboard tool', () => {
     });
 
     expect(result).toMatchObject({
-      result: { layout: { tabs: [{ isActive: true }] } },
+      success: true,
+      result: {
+        dashboard: { widgetCount: 4 },
+        layout: {
+          tabs: [
+            {
+              isActive: true,
+              widgets: [
+                {
+                  id: 'widget-1',
+                  objectName: 'company',
+                  configuration: {
+                    _resolved: {
+                      aggregateField: {
+                        fieldType: FieldMetadataType.NUMBER,
+                        fieldLabel: 'Amount',
+                      },
+                      primaryAxisGroupBy: {
+                        fullPath: 'owner.address.addressCity',
+                        subFieldLabel: 'Address City',
+                      },
+                    },
+                  },
+                },
+                {
+                  id: 'widget-2',
+                  objectName: 'company',
+                  configuration: { _resolved: undefined },
+                },
+              ],
+            },
+            {
+              widgets: [
+                {
+                  id: 'widget-3',
+                  objectName: 'person',
+                  configuration: { viewId: 'view-1' },
+                },
+                {
+                  id: 'widget-4',
+                  objectName: undefined,
+                  objectMetadataId: null,
+                },
+              ],
+            },
+          ],
+        },
+      },
     });
-    expect(result.success).toBe(true);
-    const widgets =
-      (
-        result.result as
-          | {
-              layout?: { tabs?: { widgets?: { configuration?: unknown }[] }[] };
-            }
-          | undefined
-      )?.layout?.tabs?.[0]?.widgets ?? [];
-
-    const configuration = widgets[0]?.configuration as
-      | {
-          _resolved?: {
-            aggregateField?: { fieldLabel?: string };
-            primaryAxisGroupBy?: { fullPath?: string; subFieldLabel?: string };
-          };
-        }
-      | undefined;
-
-    expect(configuration?._resolved?.aggregateField?.fieldLabel).toBe('Amount');
-    expect(configuration?._resolved?.primaryAxisGroupBy?.fullPath).toBe(
-      'owner.address.addressCity',
-    );
-    expect(configuration?._resolved?.primaryAxisGroupBy?.subFieldLabel).toBe(
-      'Address City',
-    );
-
-    const missingResolved = (
-      widgets[1]?.configuration as { _resolved?: unknown } | undefined
-    )?._resolved;
-
-    expect(missingResolved).toBeUndefined();
   });
 });

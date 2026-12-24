@@ -27,6 +27,7 @@ const buildDeps = () => ({
     update: jest.fn().mockImplementation(async ({ updateData }) => ({
       id: WIDGET_ID,
       title: 'Widget',
+      objectMetadataId: OPPORTUNITY_OBJECT_ID,
       type: WidgetType.GRAPH,
       position: {
         layoutMode: PageLayoutTabLayoutMode.GRID,
@@ -98,7 +99,24 @@ describe('update_page_layout_widget tool', () => {
       }),
     });
 
-    expect(result.success).toBe(true);
+    expect(result).toMatchObject({
+      success: true,
+      result: {
+        widgetId: WIDGET_ID,
+        objectMetadataId: OPPORTUNITY_OBJECT_ID,
+        configuration: {
+          filter: {
+            recordFilters: [
+              {
+                fieldMetadataId: STAGE_FIELD_ID,
+                operand: ViewFilterOperand.IS,
+                value: '["WON"]',
+              },
+            ],
+          },
+        },
+      },
+    });
     expect(deps.pageLayoutWidgetService.findByIdOrThrow).toHaveBeenCalledWith({
       id: WIDGET_ID,
       workspaceId: WORKSPACE_ID,

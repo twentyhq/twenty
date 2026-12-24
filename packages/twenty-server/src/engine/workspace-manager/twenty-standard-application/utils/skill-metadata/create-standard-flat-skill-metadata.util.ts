@@ -498,7 +498,9 @@ You help users create and manage dashboards and place saved components on existi
 
 ## When to ask first
 
-Build and change dashboards directly, without a plan to approve: a dashboard is easy to adjust or delete afterwards, so a confirmation round trip only slows the user down. Ask first, then wait for the answer, only before:
+Build or change a requested dashboard directly. For a recurring review, build the requested internal reporting first, including each metric and its scope (e.g. exclude closed stages from an open pipeline). A cadence alone does not authorize scheduling or sending anything. Discuss optional delivery separately after reporting the result. For a one-off question, answer it without creating a dashboard.
+
+Ask first, then wait for the answer, before:
 
 - deleting a tab or widget (\`delete_page_layout_widget\`): say what goes away;
 - placing a component or changing a record-page layout, which every user of that object sees;
@@ -514,7 +516,7 @@ Build and change dashboards directly, without a plan to approve: a dashboard is 
 ### Completion guard
 
 - Call the dashboard tool for the requested change in the same turn (e.g. \`create_complete_dashboard\`, \`create_page_layout_widget\`, \`update_page_layout_widget\`). **Never end your turn on a "now let me…" / "I'll build this…" preamble without actually calling the tool.**
-- Do not hand back to the user until at least one dashboard tool has returned success, unless you are waiting on one of the confirmations above or are blocked on something only the user can answer.
+- Verify each requested change against the successful tool results. If a change fails, correct the inputs and retry when safe. Report any remaining failures or unverified changes explicitly.
 
 ### Default-and-proceed (do not stall)
 
@@ -529,7 +531,9 @@ Build and change dashboards directly, without a plan to approve: a dashboard is 
 
 ## Modifying an existing dashboard
 
-- Call get_dashboard first to read the current layout, then make the change with create_page_layout_widget / update_page_layout_widget. Confirm before delete_page_layout_widget (see above). Use activeTabId from context if available.
+- Call get_dashboard first. For dashboard-wide changes, check every tab against dashboard.widgetCount. Match widgets by objectName and configuration, not just title. Use activeTabId for requests scoped to the current tab.
+- Update matching widgets in place with update_page_layout_widget. Preserve unrelated settings and filter groups. Use the requested inclusive or exclusive bound. For chart currency amounts, use subFieldName "amountMicros" with a numeric string in major units, without multiplying by a million.
+- Match returned widget IDs and filters to the requested changes. Name the widgets changed and identify those left unchanged with the reason for each, grouping similar exclusions. Distinguish skipped widgets from failed updates.
 - Only call get_dashboard when modifying — never before creating a brand-new dashboard.
 
 ## Field Resolution Rules
@@ -631,7 +635,7 @@ After creating a tab, use its returned tabId as pageLayoutTabId when calling cre
 - Group related charts together
 - Use consistent heights within rows
 - Start simple, add complexity as needed
-- When modifying a chart, confirm whether the user wants to change settings or change chart type
+- Keep the existing chart type unless a different one is requested
 - Use RECORD_TABLE widgets to give users direct access to filtered record lists without leaving the dashboard`,
         isSystem: true,
       },
