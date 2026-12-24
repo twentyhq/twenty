@@ -135,12 +135,30 @@ describe('Application price per connected account (integration)', () => {
     return userWorkspace;
   };
 
+  const includeOneAccountPerMember = async () => {
+    await query(
+      `UPDATE core."billingProduct" SET metadata = metadata || $2::jsonb WHERE "stripeProductId" = $1`,
+      [
+        BASE_PRODUCT_ID,
+        JSON.stringify({
+          [`app:${applicationUniversalIdentifier}`]: JSON.stringify({
+            prices: {
+              [PRICE.universalIdentifier]: { includedPerWorkspaceMember: 1 },
+            },
+          }),
+        }),
+      ],
+    );
+  };
+
   const connectAccount = async ({
     handle,
     reconnectingConnectedAccountId = null,
+    userWorkspaceId,
   }: {
     handle: string;
     reconnectingConnectedAccountId?: string | null;
+    userWorkspaceId?: string;
   }): Promise<string> => {
     const [provider] = await findConnectionProvidersByApplication(
       applicationUniversalIdentifier,
@@ -157,7 +175,7 @@ describe('Application price per connected account (integration)', () => {
         identifiedAccount: null,
         workspaceId,
         userId: userWorkspace.userId,
-        userWorkspaceId: userWorkspace.id,
+        userWorkspaceId: userWorkspaceId ?? userWorkspace.id,
         scope: 'WORKSPACE',
         reconnectingConnectedAccountId,
       });
@@ -604,19 +622,7 @@ describe('Application price per connected account (integration)', () => {
   }, 120000);
 
   it('bills the accounts a member connects above their own inclusion', async () => {
-    await query(
-      `UPDATE core."billingProduct" SET metadata = metadata || $2::jsonb WHERE "stripeProductId" = $1`,
-      [
-        BASE_PRODUCT_ID,
-        JSON.stringify({
-          [`app:${applicationUniversalIdentifier}`]: JSON.stringify({
-            prices: {
-              [PRICE.universalIdentifier]: { includedPerWorkspaceMember: 1 },
-            },
-          }),
-        }),
-      ],
-    );
+    await includeOneAccountPerMember();
 
     await connectAccount({ handle: 'included-linkedin@apple.dev' });
 
@@ -628,6 +634,57 @@ describe('Application price per connected account (integration)', () => {
 
     await runApplicationsSync();
 
+    expect(findApplicationItem()?.quantity).toBe(1);
+  }, 120000);
+
+  it('charges a member before they take over an active account above their own inclusion', async () => {
+    await includeOneAccountPerMember();
+
+    const handle = 'taken-over-linkedin@apple.dev';
+    const connectedAccountId = await connectAccount({
+      handle,
+      userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.TIM,
+    });
+
+    await connectAccount({
+      handle: 'own-linkedin@apple.dev',
+      userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JANE,
+    });
+
+    expect(findApplicationItem()).toBeUndefined();
+
+    const takeOver = () =>
+      connectAccount({
+        handle,
+        reconnectingConnectedAccountId: connectedAccountId,
+        userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JANE,
+      });
+    const findOwner = async () => {
+      const [connectedAccount] = await query<{ userWorkspaceId: string }>(
+        `SELECT "userWorkspaceId" FROM core."connectedAccount" WHERE id = $1`,
+        [connectedAccountId],
+      );
+
+      return connectedAccount.userWorkspaceId;
+    };
+
+    updateSubscriptionSpy.mockRejectedValueOnce(
+      new Stripe.errors.StripeCardError({
+        type: 'card_error',
+        message: 'Your card was declined.',
+      }),
+    );
+
+    await expect(takeOver()).rejects.toMatchObject({
+      code: ConnectionProviderExceptionCode.APPLICATION_CHARGE_DECLINED,
+    });
+
+    expect(await findOwner()).toBe(USER_WORKSPACE_DATA_SEED_IDS.TIM);
+    expect(findApplicationItem()).toBeUndefined();
+
+    await takeOver();
+
+    expect(await findOwner()).toBe(USER_WORKSPACE_DATA_SEED_IDS.JANE);
     expect(findApplicationItem()?.quantity).toBe(1);
   }, 120000);
 

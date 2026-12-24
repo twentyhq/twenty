@@ -92,6 +92,8 @@ export class BillingApplicationProductService {
               .map(({ applicationId }) => applicationId),
           ),
         ],
+        excludedConnectedAccountId:
+          additionalConnectedAccount?.reconnectingConnectedAccountId,
       });
 
     const repairedCatalogEntries = await Promise.all(
@@ -240,9 +242,11 @@ export class BillingApplicationProductService {
   private async countConnectedAccountsByApplicationAndMember({
     workspaceId,
     applicationIds,
+    excludedConnectedAccountId,
   }: {
     workspaceId: string;
     applicationIds: string[];
+    excludedConnectedAccountId?: string;
   }): Promise<ConnectedAccountCount[]> {
     if (!isNonEmptyArray(applicationIds)) {
       return [];
@@ -257,6 +261,9 @@ export class BillingApplicationProductService {
         workspaceId,
         applicationId: In(applicationIds),
         archivedAt: IsNull(),
+        ...(isDefined(excludedConnectedAccountId) && {
+          id: Not(excludedConnectedAccountId),
+        }),
       })
       .groupBy('connectedAccount.applicationId')
       .addGroupBy('connectedAccount.userWorkspaceId')
