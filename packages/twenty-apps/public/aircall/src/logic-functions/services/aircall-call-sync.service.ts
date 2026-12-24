@@ -2,6 +2,7 @@ import { isNonEmptyArray } from '@sniptt/guards';
 import { CoreApiClient } from 'twenty-client-sdk/core';
 import { isDefined } from 'twenty-sdk/utils';
 
+import { AircallPersonMatchingService } from 'src/logic-functions/services/aircall-person-matching.service';
 import { AircallTeammateMatchingService } from 'src/logic-functions/services/aircall-teammate-matching.service';
 import { AircallCallSyncError } from 'src/logic-functions/types/aircall-call-sync-error';
 import { type AircallCall } from 'src/logic-functions/types/aircall-call.type';
@@ -15,6 +16,7 @@ export type AircallCallSyncOutcome = 'SAVED' | 'SKIPPED_DELETED';
 
 export class AircallCallSyncService {
   private readonly coreApiClient = new CoreApiClient();
+  private readonly personMatchingService = new AircallPersonMatchingService();
   private readonly teammateMatchingService =
     new AircallTeammateMatchingService();
   private readonly applicationId = getApplicationIdOrThrow();
@@ -27,13 +29,20 @@ export class AircallCallSyncService {
       return 'SKIPPED_DELETED';
     }
 
+    const person = await this.personMatchingService.findPersonByPhoneOrThrow(
+      call.externalNumber,
+    );
+
     await this.coreApiClient.mutation({
       createCall: {
         __args: {
           data: {
             id,
             applicationId: this.applicationId,
-            ...buildTwentyCallFields(call),
+            ...buildTwentyCallFields({
+              call,
+              personName: person?.name ?? null,
+            }),
           },
           upsert: true,
         },
@@ -45,6 +54,7 @@ export class AircallCallSyncService {
       buildTwentyCallParticipants({
         call,
         callId: id,
+        personId: person?.id ?? null,
         workspaceMemberId:
           await this.teammateMatchingService.findWorkspaceMemberIdByEmailOrThrow(
             call.teammateEmail,
