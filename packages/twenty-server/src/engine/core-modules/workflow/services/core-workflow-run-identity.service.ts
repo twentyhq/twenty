@@ -198,7 +198,7 @@ export class CoreWorkflowRunIdentityService {
   }: {
     workspaceId: string;
     workflow: Pick<FlatWorkflow, 'applicationId'>;
-    identity: RunIdentity | null | undefined;
+    identity: Pick<RunIdentity, 'authority'> | null | undefined;
   }): Promise<RunIdentityDescriptionDTO | null> {
     return isDefined(identity)
       ? this.runIdentityDescriptionService.describe({
