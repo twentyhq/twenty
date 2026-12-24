@@ -92,6 +92,24 @@ export class AircallApiService {
     return readableUtterances;
   }
 
+  async getCallSummaryOrThrow(callId: string): Promise<string> {
+    const path = `/v1/calls/${callId}/summary`;
+    const body = await this.requestOrThrow({ method: 'GET', path });
+
+    if (
+      !isJsonRecord(body) ||
+      !isJsonRecord(body.summary) ||
+      !isNonEmptyString(body.summary.content)
+    ) {
+      throw new AircallApiError({
+        request: `GET ${path}`,
+        reason: 'returned an unexpected response',
+      });
+    }
+
+    return body.summary.content;
+  }
+
   async listWebhooksOldestFirstOrThrow(page = 1): Promise<AircallWebhook[]> {
     const path = `${AIRCALL_WEBHOOKS_PATH}?order=asc&per_page=50&page=${page}`;
     const body = await this.requestOrThrow({ method: 'GET', path });

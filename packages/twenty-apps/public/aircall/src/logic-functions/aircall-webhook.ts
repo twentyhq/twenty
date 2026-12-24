@@ -8,6 +8,7 @@ import {
 import { isDefined } from 'twenty-sdk/utils';
 
 import {
+  AIRCALL_SUMMARY_CREATED_EVENT,
   AIRCALL_TRANSCRIPTION_CREATED_EVENT,
   AIRCALL_WEBHOOK_EVENTS,
 } from 'src/constants/aircall-webhook.constant';
@@ -82,10 +83,12 @@ const saveCallAndQueueAudioOrThrow = async ({
   return outcome;
 };
 
-const saveTranscriptOrThrow = async ({
+const saveInsightOrThrow = async ({
+  event,
   data,
   connectedAccountId,
 }: {
+  event: string;
   data: unknown;
   connectedAccountId: string;
 }): Promise<AircallWebhookResult> => {
@@ -96,20 +99,25 @@ const saveTranscriptOrThrow = async ({
   if (!Number.isSafeInteger(parsedCallId)) {
     return refuseDelivery({
       connectedAccountId,
-      error: 'Invalid Aircall transcription',
+      error: `Invalid Aircall ${event} event`,
     });
   }
 
   const callId = String(parsedCallId);
-  const outcome = await new AircallCallInsightsService(connectedAccountId)
-    .saveTranscriptOrThrow(callId)
-    .catch((error: unknown) => {
-      throw new RetryableLogicFunctionError(
-        `[aircall] Could not save the transcript of Aircall call ${callId}: ${toErrorMessage(error)}`,
-      );
-    });
+  const insightsService = new AircallCallInsightsService(connectedAccountId);
 
-  return { success: true, callId, outcome };
+  try {
+    const outcome =
+      event === AIRCALL_SUMMARY_CREATED_EVENT
+        ? await insightsService.saveSummaryOrThrow(callId)
+        : await insightsService.saveTranscriptOrThrow(callId);
+
+    return { success: true, callId, outcome };
+  } catch (error) {
+    throw new RetryableLogicFunctionError(
+      `[aircall] Could not handle ${event} of Aircall call ${callId}: ${toErrorMessage(error)}`,
+    );
+  }
 };
 
 export const aircallWebhookHandler = async ({
@@ -176,8 +184,15 @@ export const aircallWebhookHandler = async ({
     return { success: true, skipped: true, event: body.event };
   }
 
-  if (body.event === AIRCALL_TRANSCRIPTION_CREATED_EVENT) {
-    return saveTranscriptOrThrow({ data: body.data, connectedAccountId });
+  if (
+    body.event === AIRCALL_TRANSCRIPTION_CREATED_EVENT ||
+    body.event === AIRCALL_SUMMARY_CREATED_EVENT
+  ) {
+    return saveInsightOrThrow({
+      event: body.event,
+      data: body.data,
+      connectedAccountId,
+    });
   }
 
   const call = parseAircallCall(body.data);
@@ -205,7 +220,7 @@ export default defineLogicFunction({
   universalIdentifier: AIRCALL_WEBHOOK_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
   name: 'aircall-webhook',
   description:
-    'Checks that a webhook delivery comes from Aircall and saves the finished call or its transcript in Twenty.',
+    'Checks that a webhook delivery comes from Aircall and saves the finished call, its transcript or its summary in Twenty.',
   timeoutSeconds: 20,
   handler: aircallWebhookHandler,
 });
