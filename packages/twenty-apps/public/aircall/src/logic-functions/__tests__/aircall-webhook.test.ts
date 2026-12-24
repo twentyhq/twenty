@@ -242,7 +242,15 @@ describe('aircallWebhookHandler', () => {
       },
     };
 
-    await Promise.all([deliver({ body }), deliver({ body })]).catch(() => {});
+    const deliveries = await Promise.allSettled([
+      deliver({ body }),
+      deliver({ body }),
+    ]);
+
+    expect(deliveries).toContainEqual({
+      status: 'fulfilled',
+      value: { success: true, callId: '812', outcome: 'SAVED' },
+    });
     await deliver({ body });
 
     expect(fakeCoreApi.people).toEqual([

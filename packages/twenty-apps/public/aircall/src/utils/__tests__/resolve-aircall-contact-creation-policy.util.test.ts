@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { resolveAircallContactCreationPolicy } from 'src/utils/resolve-aircall-contact-creation-policy.util';
 
@@ -12,12 +12,20 @@ describe('resolveAircallContactCreationPolicy', () => {
     },
   );
 
-  it.each([undefined, '', 'UNKNOWN'])(
-    'falls back to outgoing calls when %j is stored',
-    (storedPolicy) => {
+  it.each([
+    { storedPolicy: undefined, warningCount: 0 },
+    { storedPolicy: '', warningCount: 0 },
+    { storedPolicy: 'UNKNOWN', warningCount: 1 },
+  ])(
+    'falls back to outgoing calls when $storedPolicy is stored, with $warningCount warnings',
+    ({ storedPolicy, warningCount }) => {
+      const warn = vi.spyOn(console, 'warn').mockReturnValue(undefined);
+
       expect(resolveAircallContactCreationPolicy(storedPolicy)).toBe(
         'OUTBOUND',
       );
+      expect(warn).toHaveBeenCalledTimes(warningCount);
+      warn.mockRestore();
     },
   );
 });
