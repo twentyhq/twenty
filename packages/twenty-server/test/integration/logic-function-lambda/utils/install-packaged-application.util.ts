@@ -7,6 +7,7 @@ import { createAppTarball } from 'test/integration/metadata/suites/application/u
 import { installApplication } from 'test/integration/metadata/suites/application/utils/install-application.util';
 import { uploadAppTarball } from 'test/integration/metadata/suites/application/utils/upload-app-tarball.util';
 import { computePackageJsonChecksum } from 'twenty-shared/application';
+import { isDefined } from 'twenty-shared/utils';
 
 import { getLambdaDepsLayerName } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-lambda-deps-layer-name.util';
 
@@ -25,6 +26,7 @@ export const installPackagedApplication = async ({
   roleId,
   version,
   logicFunctions,
+  preInstallFunctionId,
 }: {
   lambdaClient: Lambda;
   resourceNamespace: string;
@@ -32,6 +34,7 @@ export const installPackagedApplication = async ({
   roleId: string;
   version: string;
   logicFunctions: PackagedLogicFunction[];
+  preInstallFunctionId?: string;
 }): Promise<void> => {
   const packageJson = JSON.stringify({
     name: `test-packaged-${applicationUniversalIdentifier}`,
@@ -51,25 +54,34 @@ export const installPackagedApplication = async ({
     }),
   });
 
+  const manifest = buildBaseManifest({
+    appId: applicationUniversalIdentifier,
+    roleId,
+    overrides: {
+      logicFunctions: logicFunctions.map(({ universalIdentifier, bundle }) => ({
+        universalIdentifier,
+        name: universalIdentifier,
+        handlerName: 'main',
+        sourceHandlerPath: `src/${universalIdentifier}.ts`,
+        builtHandlerPath: `src/${universalIdentifier}.mjs`,
+        builtHandlerChecksum: computeBundleChecksum(bundle),
+      })),
+    },
+  });
+
   const tarballBuffer = await createAppTarball({
-    'manifest.json': JSON.stringify(
-      buildBaseManifest({
-        appId: applicationUniversalIdentifier,
-        roleId,
-        overrides: {
-          logicFunctions: logicFunctions.map(
-            ({ universalIdentifier, bundle }) => ({
-              universalIdentifier,
-              name: universalIdentifier,
-              handlerName: 'main',
-              sourceHandlerPath: `src/${universalIdentifier}.ts`,
-              builtHandlerPath: `src/${universalIdentifier}.mjs`,
-              builtHandlerChecksum: computeBundleChecksum(bundle),
-            }),
-          ),
-        },
-      }),
-    ),
+    'manifest.json': JSON.stringify({
+      ...manifest,
+      application: {
+        ...manifest.application,
+        ...(isDefined(preInstallFunctionId) && {
+          preInstallLogicFunction: {
+            universalIdentifier: preInstallFunctionId,
+            shouldRunOnVersionUpgrade: true,
+          },
+        }),
+      },
+    }),
     'package.json': packageJson,
     ...Object.fromEntries(
       logicFunctions.flatMap(({ universalIdentifier, bundle }) => [

@@ -17,6 +17,10 @@ import { LocalDriver } from 'src/engine/core-modules/logic-function/logic-functi
 import { LambdaNetworkService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-network.service';
 import { getLambdaConnectionOptions } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-lambda-connection-options.util';
 import { LogicFunctionResourceService } from 'src/engine/core-modules/logic-function/logic-function-resource/logic-function-resource.service';
+import { enqueueApplicationWarmUp } from 'src/engine/core-modules/logic-function/logic-function-warm-up/utils/enqueue-application-warm-up.util';
+import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decorators/message-queue.decorator';
+import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
+import { MessageQueueService } from 'src/engine/core-modules/message-queue/services/message-queue.service';
 import { SdkClientArchiveService } from 'src/engine/core-modules/sdk-client/sdk-client-archive.service';
 import { SecureHttpClientService } from 'src/engine/core-modules/secure-http-client/secure-http-client.service';
 import { DriverFactoryBase } from 'src/engine/core-modules/twenty-config/dynamic-factory.base';
@@ -40,6 +44,8 @@ export class LogicFunctionDriverFactory extends DriverFactoryBase<LogicFunctionD
     private readonly cacheStorageService: CacheStorageService,
     private readonly secureHttpClientService: SecureHttpClientService,
     private readonly lambdaNetworkService: LambdaNetworkService,
+    @InjectMessageQueue(MessageQueue.lambdaManagementQueue)
+    private readonly lambdaManagementQueueService: MessageQueueService,
   ) {
     super(twentyConfigService, configGroupHashService);
   }
@@ -88,6 +94,11 @@ export class LogicFunctionDriverFactory extends DriverFactoryBase<LogicFunctionD
           ...getLambdaConnectionOptions(this.twentyConfigService),
           sdkClientArchiveService: this.sdkClientArchiveService,
           lambdaNetworkService: this.lambdaNetworkService,
+          requestApplicationWarmUp: (params) =>
+            enqueueApplicationWarmUp({
+              messageQueueService: this.lambdaManagementQueueService,
+              ...params,
+            }),
         });
       }
 

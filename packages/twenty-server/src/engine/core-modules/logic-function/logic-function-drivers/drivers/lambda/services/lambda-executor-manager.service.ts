@@ -39,8 +39,10 @@ type ExecutorState = {
   isCodeInstalled: boolean;
 };
 
-const isExecutorUpToDate = ({ isConfigured, isCodeInstalled }: ExecutorState) =>
-  isConfigured && isCodeInstalled;
+export const isExecutorUpToDate = ({
+  isConfigured,
+  isCodeInstalled,
+}: ExecutorState) => isConfigured && isCodeInstalled;
 
 export class LambdaExecutorManagerService {
   private readonly logger = new Logger(LambdaExecutorManagerService.name);
@@ -221,7 +223,7 @@ export class LambdaExecutorManagerService {
     await this.awsClient.clearFunctionCache(functionName);
   }
 
-  private async getExecutorState({
+  async getExecutorState({
     executorDefinition,
     flatApplication,
     isEgressProxied,

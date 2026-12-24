@@ -173,7 +173,7 @@ export class LambdaAwsClientService {
     );
   }
 
-  private getFunctionCacheKey(functionName: string): string {
+  getFunctionCacheKey(functionName: string): string {
     return getLambdaFunctionCacheKey({
       lambdaRoleArn: this.options.lambdaRole,
       region: this.options.region,

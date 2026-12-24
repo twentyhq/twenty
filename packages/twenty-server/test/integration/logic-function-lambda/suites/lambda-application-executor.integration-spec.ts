@@ -2,15 +2,19 @@ import { randomUUID } from 'crypto';
 
 import { ResourceNotFoundException } from '@aws-sdk/client-lambda';
 import { type FlociLambdaDriver } from 'test/integration/logic-function-lambda/types/floci-lambda-driver.type';
+import { clearCachedLambdaFunctions } from 'test/integration/logic-function-lambda/utils/clear-cached-lambda-functions.util';
+import { installExecutorWithoutBundle } from 'test/integration/logic-function-lambda/utils/install-executor-without-bundle.util';
 import {
   computeBundleChecksum,
   installPackagedApplication,
   type PackagedLogicFunction,
 } from 'test/integration/logic-function-lambda/utils/install-packaged-application.util';
+import { installStubExecutor } from 'test/integration/logic-function-lambda/utils/install-stub-executor.util';
 import { switchToFlociLambdaDriver } from 'test/integration/logic-function-lambda/utils/switch-to-floci-lambda-driver.util';
 import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
 import { uninstallApplication } from 'test/integration/metadata/suites/application/utils/uninstall-application.util';
 import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
+import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { getCoreRepository } from 'test/integration/utils/get-core-repository.util';
 import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs-to-finish.util';
 import { FeatureFlagKey } from 'twenty-shared/types';
@@ -18,6 +22,7 @@ import { FeatureFlagKey } from 'twenty-shared/types';
 import { LAMBDA_PREBUILT_BUNDLE_CHECKSUM_TAG } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/constants/lambda-driver.constant';
 import { getApplicationLambdaExecutorName } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-application-lambda-executor-name.util';
 import { getLambdaBundlePathOrThrow } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-lambda-bundle-path-or-throw.util';
+import { type LogicFunctionExecutorService } from 'src/engine/core-modules/logic-function/logic-function-executor/logic-function-executor.service';
 import { LogicFunctionEntity } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 
@@ -41,6 +46,7 @@ describe('One Lambda per packaged application (integration)', () => {
   const installVersion = async (
     version: string,
     logicFunctions: PackagedLogicFunction[],
+    preInstallFunctionId?: string,
   ) => {
     await installPackagedApplication({
       lambdaClient: flociLambdaDriver.lambdaClient,
@@ -49,6 +55,7 @@ describe('One Lambda per packaged application (integration)', () => {
       roleId,
       version,
       logicFunctions,
+      preInstallFunctionId,
     });
     await waitForAllJobsToFinish();
   };
@@ -64,6 +71,34 @@ describe('One Lambda per packaged application (integration)', () => {
       codeSha256: Configuration?.CodeSha256,
       lastModified: Configuration?.LastModified,
     };
+  };
+
+  const getLogicFunction = (universalIdentifier: string) =>
+    getCoreRepository<LogicFunctionEntity>(LogicFunctionEntity).findOneByOrFail(
+      { universalIdentifier },
+    );
+
+  const runFunction = async (universalIdentifier: string) =>
+    getAppProviderByClassName<LogicFunctionExecutorService>(
+      'LogicFunctionExecutorService',
+    ).execute({
+      logicFunctionId: (await getLogicFunction(universalIdentifier)).id,
+      workspaceId: SEED_APPLE_WORKSPACE_ID,
+      payload: {},
+    });
+
+  const setApplicationLambdaEnabled = (value: boolean) =>
+    updateFeatureFlag({
+      featureFlag: FeatureFlagKey.IS_APPLICATION_LAMBDA_ENABLED,
+      value,
+      expectToFail: false,
+    });
+
+  const deleteApplicationLambda = async () => {
+    await flociLambdaDriver.lambdaClient.deleteFunction({
+      FunctionName: applicationLambdaName,
+    });
+    await clearCachedLambdaFunctions();
   };
 
   const invokeBundle = async (bundle: string) => {
@@ -82,19 +117,11 @@ describe('One Lambda per packaged application (integration)', () => {
 
   beforeAll(async () => {
     flociLambdaDriver = await switchToFlociLambdaDriver();
-    await updateFeatureFlag({
-      featureFlag: FeatureFlagKey.IS_APPLICATION_LAMBDA_ENABLED,
-      value: true,
-      expectToFail: false,
-    });
+    await setApplicationLambdaEnabled(true);
   }, LAMBDA_TEST_TIMEOUT_MS);
 
   afterAll(async () => {
-    await updateFeatureFlag({
-      featureFlag: FeatureFlagKey.IS_APPLICATION_LAMBDA_ENABLED,
-      value: false,
-      expectToFail: false,
-    });
+    await setApplicationLambdaEnabled(false);
     await cleanupApplicationAndAppRegistration({
       applicationUniversalIdentifier,
     });
@@ -122,16 +149,17 @@ describe('One Lambda per packaged application (integration)', () => {
         ranBundle: 'second',
       });
 
-      const logicFunctions = await getCoreRepository<LogicFunctionEntity>(
-        LogicFunctionEntity,
-      ).findBy([
-        { universalIdentifier: firstFunctionId },
-        { universalIdentifier: secondFunctionId },
-      ]);
+      expect(await runFunction(firstFunctionId)).toMatchObject({
+        data: { ranBundle: 'first' },
+      });
+      expect(await runFunction(secondFunctionId)).toMatchObject({
+        data: { ranBundle: 'second' },
+      });
 
-      expect(logicFunctions).toHaveLength(2);
-
-      for (const { id } of logicFunctions) {
+      for (const { id } of [
+        await getLogicFunction(firstFunctionId),
+        await getLogicFunction(secondFunctionId),
+      ]) {
         await expect(getLambda(id)).rejects.toThrow(ResourceNotFoundException);
       }
 
@@ -179,6 +207,151 @@ describe('One Lambda per packaged application (integration)', () => {
       await expect(getLambda(applicationLambdaName)).rejects.toThrow(
         ResourceNotFoundException,
       );
+    },
+    LAMBDA_TEST_TIMEOUT_MS,
+  );
+
+  it(
+    'runs a function whose bundle is not installed yet once the Lambda is updated',
+    async () => {
+      await installVersion('2.0.0', [
+        { universalIdentifier: firstFunctionId, bundle: buildBundle('first') },
+      ]);
+
+      const installed = await getApplicationLambdaState();
+      const { lambdaClient } = flociLambdaDriver;
+      const { Configuration } = await getLambda(applicationLambdaName);
+
+      await installVersion('2.1.0', [
+        {
+          universalIdentifier: firstFunctionId,
+          bundle: buildBundle('first upgraded'),
+        },
+      ]);
+
+      const upgraded = await getApplicationLambdaState();
+
+      // Puts back an executor without the new bundle, as before the update of an upgrade.
+      await installExecutorWithoutBundle({
+        lambdaClient,
+        functionName: applicationLambdaName,
+      });
+      await lambdaClient.tagResource({
+        Resource: Configuration?.FunctionArn,
+        Tags: {
+          [LAMBDA_PREBUILT_BUNDLE_CHECKSUM_TAG]: installed.bundleChecksum ?? '',
+        },
+      });
+      await clearCachedLambdaFunctions();
+
+      expect(await runFunction(firstFunctionId)).toMatchObject({
+        data: { ranBundle: 'first upgraded' },
+      });
+      expect((await getApplicationLambdaState()).bundleChecksum).toBe(
+        upgraded.bundleChecksum,
+      );
+    },
+    LAMBDA_TEST_TIMEOUT_MS,
+  );
+
+  it(
+    'keeps running on the Lambda of the function until the shared one is ready, and back when the flag is off',
+    async () => {
+      await setApplicationLambdaEnabled(false);
+      await deleteApplicationLambda();
+
+      const { id } = await getLogicFunction(firstFunctionId);
+
+      expect(await runFunction(firstFunctionId)).toMatchObject({
+        data: { ranBundle: 'first upgraded' },
+      });
+
+      await expect(getLambda(applicationLambdaName)).rejects.toThrow(
+        ResourceNotFoundException,
+      );
+
+      await setApplicationLambdaEnabled(true);
+
+      expect(await runFunction(firstFunctionId)).toMatchObject({
+        data: { ranBundle: 'first upgraded' },
+      });
+
+      await waitForAllJobsToFinish();
+      // Shows which Lambda runs next: only the dedicated one answers this.
+      await installStubExecutor({
+        lambdaClient: flociLambdaDriver.lambdaClient,
+        functionName: id,
+        result: { executor: 'dedicated' },
+      });
+
+      expect(await runFunction(firstFunctionId)).toMatchObject({
+        data: { ranBundle: 'first upgraded' },
+      });
+
+      await setApplicationLambdaEnabled(false);
+
+      expect(await runFunction(firstFunctionId)).toMatchObject({
+        data: { executor: 'dedicated' },
+      });
+    },
+    LAMBDA_TEST_TIMEOUT_MS,
+  );
+
+  it(
+    'creates the shared Lambda during a run when the function has none of its own',
+    async () => {
+      const { id } = await getLogicFunction(firstFunctionId);
+
+      await setApplicationLambdaEnabled(true);
+      await deleteApplicationLambda();
+      await flociLambdaDriver.lambdaClient.deleteFunction({ FunctionName: id });
+      await clearCachedLambdaFunctions();
+
+      expect(await runFunction(firstFunctionId)).toMatchObject({
+        data: { ranBundle: 'first upgraded' },
+      });
+      await expect(getLambda(id)).rejects.toThrow(ResourceNotFoundException);
+    },
+    LAMBDA_TEST_TIMEOUT_MS,
+  );
+
+  it(
+    'runs the pre-install hook of an upgrade before the shared Lambda can be updated',
+    async () => {
+      await installVersion(
+        '3.0.0',
+        [
+          { universalIdentifier: firstFunctionId, bundle: buildBundle('hook') },
+          {
+            universalIdentifier: secondFunctionId,
+            bundle: buildBundle('second'),
+          },
+        ],
+        firstFunctionId,
+      );
+      await installVersion(
+        '3.1.0',
+        [
+          {
+            universalIdentifier: firstFunctionId,
+            bundle: buildBundle('hook upgraded'),
+          },
+          {
+            universalIdentifier: secondFunctionId,
+            bundle: buildBundle('second upgraded'),
+          },
+        ],
+        firstFunctionId,
+      );
+
+      const { id } = await getLogicFunction(firstFunctionId);
+
+      expect(await runFunction(secondFunctionId)).toMatchObject({
+        data: { ranBundle: 'second upgraded' },
+      });
+      expect(
+        (await getLambda(id)).Tags?.[LAMBDA_PREBUILT_BUNDLE_CHECKSUM_TAG],
+      ).toBe(computeBundleChecksum(buildBundle('hook upgraded')));
     },
     LAMBDA_TEST_TIMEOUT_MS,
   );

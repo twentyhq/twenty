@@ -36,6 +36,7 @@ export type LogicFunctionExecuteParams = {
   env?: Record<string, string>;
   timeoutMs?: number;
   proxiedOutboundHosts?: string[];
+  isApplicationExecutorEnabled?: boolean;
 };
 
 export type LogicFunctionEnsureExecutorUpToDateParams = {

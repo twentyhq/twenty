@@ -47,6 +47,7 @@ export const BUILD_LOCK_TTL_MS = 120_000;
 export const BUILD_LOCK_RETRY_MS = 1_000;
 export const BUILD_LOCK_MAX_RETRIES = 480;
 export const DELETE_LOCK_MAX_RETRIES = 60;
+export const APPLICATION_WARM_UP_REQUEST_TTL_MS = 10 * 60 * 1000;
 
 export const WARM_UP_INVOKE_TIMEOUT_MS = 60_000;
 

@@ -1,6 +1,5 @@
 import {
   InvokeCommand,
-  type InvokeCommandInput,
   LogType,
   ResourceNotFoundException,
 } from '@aws-sdk/client-lambda';
@@ -32,6 +31,7 @@ import { isLambdaRequestTimeout } from 'src/engine/core-modules/logic-function/l
 import { buildLogicFunctionTimeoutResult } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/build-logic-function-timeout-result.util';
 import { getLambdaExecutorFunctionName } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-lambda-executor-function-name.util';
 import { getLogicFunctionLambdaExecutorDefinition } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-logic-function-lambda-executor-definition.util';
+import { isMissingLambdaBundleError } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/is-missing-lambda-bundle-error.util';
 import { parseLambdaLogResult } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/parse-lambda-log-result.util';
 import {
   type LogicFunctionDeleteApplicationResourcesParams,
@@ -123,9 +123,9 @@ export class LambdaDriver implements LogicFunctionDriver {
       options.workspaceCacheService,
     );
     this.applicationExecutor = new LambdaApplicationExecutorService(
+      options,
+      this.awsClient,
       this.executorManager,
-      options.lambdaNetworkService,
-      options.workspaceCacheService,
     );
   }
 
@@ -290,6 +290,7 @@ export class LambdaDriver implements LogicFunctionDriver {
     env,
     timeoutMs = 900_000,
     proxiedOutboundHosts,
+    isApplicationExecutorEnabled = false,
   }: LogicFunctionExecuteParams): Promise<LogicFunctionExecuteResult> {
     const { executionMode } = flatLogicFunction;
 
@@ -307,7 +308,7 @@ export class LambdaDriver implements LogicFunctionDriver {
     const isEgressProxied = this.isEgressProxied(
       isDefined(proxiedOutboundHosts),
     );
-    const functionName = getLambdaExecutorFunctionName(flatLogicFunction);
+    let functionName = getLambdaExecutorFunctionName(flatLogicFunction);
     let currentPhase: LambdaExecutionPhase = LambdaExecutionPhase.BUILD;
     let buildExecutorMs = 0;
     let getBuiltCodeMs = 0;
@@ -315,15 +316,27 @@ export class LambdaDriver implements LogicFunctionDriver {
 
     try {
       const buildStart = Date.now();
+      const applicationRun = isApplicationExecutorEnabled
+        ? await this.applicationExecutor.prepareRun({
+            flatLogicFunction,
+            flatApplication,
+            isEgressProxied,
+          })
+        : undefined;
 
-      await this.executorManager.ensureExecutorUpToDate({
-        context: {
-          executorDefinition:
-            getLogicFunctionLambdaExecutorDefinition(flatLogicFunction),
-          flatApplication,
-          isEgressProxied,
-        },
-      });
+      if (isDefined(applicationRun)) {
+        functionName = applicationRun.functionName;
+      } else {
+        await this.executorManager.ensureExecutorUpToDate({
+          context: {
+            executorDefinition:
+              getLogicFunctionLambdaExecutorDefinition(flatLogicFunction),
+            flatApplication,
+            isEgressProxied,
+          },
+        });
+      }
+
       buildExecutorMs = Date.now() - buildStart;
 
       currentPhase = LambdaExecutionPhase.FETCH_CODE;
@@ -355,43 +368,53 @@ export class LambdaDriver implements LogicFunctionDriver {
         getBuiltCodeMs = Date.now() - fetchStart;
       }
 
-      executorPayload.env = {
-        ...executorPayload.env,
-        ...(await this.buildEgressProxyEnv({
-          flatLogicFunction,
-          proxiedOutboundHosts,
-          timeoutMs,
-        })),
+      const invocationParams = {
+        flatLogicFunction,
+        executorPayload,
+        proxiedOutboundHosts,
+        timeoutMs,
       };
 
       currentPhase = LambdaExecutionPhase.INVOKE;
-
-      const payloadString = JSON.stringify(executorPayload);
-      const params: InvokeCommandInput = {
-        FunctionName: functionName,
-        Payload: payloadString,
-        LogType: LogType.Tail,
-      };
-
-      const command = new InvokeCommand(params);
-      const lambdaClient = await this.awsClient.getLambdaClient();
-
-      const invokeStart = Date.now();
-
       invokeAbortSignal = AbortSignal.timeout(timeoutMs);
 
-      const result = await lambdaClient
-        .send(command, { abortSignal: invokeAbortSignal })
-        .catch(async (error) => {
-          await this.awsClient.clearFunctionCache(functionName);
+      let invocation = await this.invokeExecutor({
+        ...invocationParams,
+        functionName,
+        bundlePath: applicationRun?.bundlePath,
+        abortSignal: invokeAbortSignal,
+      });
 
-          throw error;
+      if (isDefined(applicationRun) && invocation.isBundleMissing) {
+        currentPhase = LambdaExecutionPhase.BUILD;
+
+        const rebuildStart = Date.now();
+        const { bundlePath } = await this.applicationExecutor.prepareRetry({
+          flatLogicFunction,
+          flatApplication,
+          isEgressProxied,
         });
-      const invokeDurationMs = Date.now() - invokeStart;
 
-      const parsedResult = result.Payload
-        ? JSON.parse(result.Payload.transformToString())
-        : {};
+        buildExecutorMs += Date.now() - rebuildStart;
+        currentPhase = LambdaExecutionPhase.INVOKE;
+        invokeAbortSignal = AbortSignal.timeout(timeoutMs);
+        invocation = await this.invokeExecutor({
+          ...invocationParams,
+          functionName,
+          bundlePath,
+          abortSignal: invokeAbortSignal,
+        });
+
+        if (invocation.isBundleMissing) {
+          throw new LogicFunctionException(
+            `Bundle of function '${flatLogicFunction.id}' is still missing from '${functionName}' after an update`,
+            LogicFunctionExceptionCode.LOGIC_FUNCTION_PREBUILT_BUNDLE_NOT_INSTALLED,
+          );
+        }
+      }
+
+      const { result, parsedResult, payloadBytes, invokeDurationMs } =
+        invocation;
 
       const {
         logs,
@@ -404,7 +427,7 @@ export class LambdaDriver implements LogicFunctionDriver {
       const duration = Date.now() - invokeFlowStart;
 
       this.logger.log(
-        `[lambda-timing] fnId=${flatLogicFunction.id} executionMode=${executionMode} totalMs=${Date.now() - buildStart} buildExecutorMs=${buildExecutorMs} getBuiltCodeMs=${getBuiltCodeMs} payloadBytes=${Buffer.byteLength(payloadString, 'utf8')} invokeDurationMs=${invokeDurationMs} reportDurationMs=${reportDurationMs ?? 'n/a'} awsBilledDurationMs=${awsBilledDurationMs ?? 'n/a'} initDurationMs=${initDurationMs ?? 'n/a'} coldStart=${coldStart}`,
+        `[lambda-timing] fnId=${flatLogicFunction.id} executor=${functionName} executionMode=${executionMode} totalMs=${Date.now() - buildStart} buildExecutorMs=${buildExecutorMs} getBuiltCodeMs=${getBuiltCodeMs} payloadBytes=${payloadBytes} invokeDurationMs=${invokeDurationMs} reportDurationMs=${reportDurationMs ?? 'n/a'} awsBilledDurationMs=${awsBilledDurationMs ?? 'n/a'} initDurationMs=${initDurationMs ?? 'n/a'} coldStart=${coldStart}`,
       );
 
       if (result.FunctionError) {
@@ -476,6 +499,68 @@ export class LambdaDriver implements LogicFunctionDriver {
         LogicFunctionExceptionCode.LOGIC_FUNCTION_PLATFORM_EXECUTION_ERROR,
       );
     }
+  }
+
+  private async invokeExecutor({
+    functionName,
+    bundlePath,
+    flatLogicFunction,
+    executorPayload,
+    proxiedOutboundHosts,
+    timeoutMs,
+    abortSignal,
+  }: Pick<LogicFunctionExecuteParams, 'proxiedOutboundHosts'> & {
+    functionName: string;
+    bundlePath: string | undefined;
+    flatLogicFunction: Pick<ExecutableFlatLogicFunction, 'id' | 'workspaceId'>;
+    executorPayload: LambdaDriverExecutorPayload;
+    timeoutMs: number;
+    abortSignal: AbortSignal;
+  }) {
+    const payloadString = JSON.stringify({
+      ...executorPayload,
+      bundlePath,
+      env: {
+        ...executorPayload.env,
+        ...(await this.buildEgressProxyEnv({
+          flatLogicFunction,
+          proxiedOutboundHosts,
+          timeoutMs,
+        })),
+      },
+    } satisfies LambdaDriverExecutorPayload);
+    const lambdaClient = await this.awsClient.getLambdaClient();
+    const invokeStart = Date.now();
+
+    const result = await lambdaClient
+      .send(
+        new InvokeCommand({
+          FunctionName: functionName,
+          Payload: payloadString,
+          LogType: LogType.Tail,
+        }),
+        { abortSignal },
+      )
+      .catch(async (error) => {
+        await this.awsClient.clearFunctionCache(functionName);
+
+        throw error;
+      });
+    const invokeDurationMs = Date.now() - invokeStart;
+    const parsedResult = result.Payload
+      ? JSON.parse(result.Payload.transformToString())
+      : {};
+
+    return {
+      result,
+      parsedResult,
+      payloadBytes: Buffer.byteLength(payloadString, 'utf8'),
+      invokeDurationMs,
+      isBundleMissing:
+        isDefined(result.FunctionError) &&
+        isDefined(bundlePath) &&
+        isMissingLambdaBundleError({ error: parsedResult, bundlePath }),
+    };
   }
 
   private async buildEgressProxyEnv({

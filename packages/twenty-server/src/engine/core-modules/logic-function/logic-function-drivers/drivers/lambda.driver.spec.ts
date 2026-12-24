@@ -240,6 +240,7 @@ describe('LambdaDriver', () => {
       cacheStorageService,
       cacheLockService: new CacheLockService(cacheStorageService),
       lambdaNetworkService: buildLambdaNetworkService(),
+      requestApplicationWarmUp: jest.fn(),
     };
     driver = new LambdaDriver(driverOptions);
   });

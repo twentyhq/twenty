@@ -69,14 +69,11 @@ import {
   type ApplicationLifecycleHookJobData,
 } from 'src/engine/core-modules/logic-function/logic-function-trigger/jobs/application-lifecycle-hook.job';
 import {
-  WARM_UP_APPLICATION_JOB_NAME,
-  type WarmUpApplicationJobData,
-} from 'src/engine/core-modules/logic-function/logic-function-warm-up/jobs/warm-up-application.job-constants';
-import {
   WARM_UP_LOGIC_FUNCTION_JOB_NAME,
   WARM_UP_LOGIC_FUNCTION_JOB_OPTIONS,
   type WarmUpLogicFunctionJobData,
 } from 'src/engine/core-modules/logic-function/logic-function-warm-up/jobs/warm-up-logic-function.job-constants';
+import { enqueueApplicationWarmUp } from 'src/engine/core-modules/logic-function/logic-function-warm-up/utils/enqueue-application-warm-up.util';
 import { findLogicFunctionUniversalIdentifiersToWarmUp } from 'src/engine/core-modules/logic-function/logic-function-warm-up/utils/find-logic-function-universal-identifiers-to-warm-up.util';
 import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decorators/message-queue.decorator';
 import { type MessageQueueJobProgressContext } from 'src/engine/core-modules/message-queue/interfaces/message-queue-job.interface';
@@ -735,6 +732,8 @@ export class ApplicationInstallService {
       // This version's connection providers are not synced yet when its pre-install hook runs.
       withheldServerVariableNames:
         getManifestOAuthClientSecretVariableNames(manifest),
+      // The shared Lambda cannot be built yet: this version's bundles are stored, but not in the metadata.
+      shouldUseDedicatedExecutor: true,
     });
 
     if (!isDefined(result)) {
@@ -770,16 +769,12 @@ export class ApplicationInstallService {
           workspaceId,
         )
       ) {
-        await this.lambdaManagementQueueService.add<WarmUpApplicationJobData>(
-          WARM_UP_APPLICATION_JOB_NAME,
-          { workspaceId, applicationId },
-          {
-            ...WARM_UP_LOGIC_FUNCTION_JOB_OPTIONS,
-            id: `warm-up-application-${applicationId}`,
-            workspaceId,
-            applicationUniversalIdentifier,
-          },
-        );
+        await enqueueApplicationWarmUp({
+          messageQueueService: this.lambdaManagementQueueService,
+          workspaceId,
+          applicationId,
+          applicationUniversalIdentifier,
+        });
 
         return;
       }

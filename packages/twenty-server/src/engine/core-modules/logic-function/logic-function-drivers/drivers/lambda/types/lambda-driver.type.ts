@@ -6,7 +6,10 @@ import { type ApplicationDependencyFilesService } from 'src/engine/core-modules/
 import { type CoreEntityCacheService } from 'src/engine/core-entity-cache/services/core-entity-cache.service';
 import { type CacheLockService } from 'src/engine/core-modules/cache-lock/cache-lock.service';
 import { type CacheStorageService } from 'src/engine/core-modules/cache-storage/services/cache-storage.service';
-import { type LogicFunctionTranspileParams } from 'src/engine/core-modules/logic-function/logic-function-drivers/interfaces/logic-function-driver.interface';
+import {
+  type LogicFunctionTranspileParams,
+  type LogicFunctionWarmUpApplicationParams,
+} from 'src/engine/core-modules/logic-function/logic-function-drivers/interfaces/logic-function-driver.interface';
 import { type LogicFunctionResourceService } from 'src/engine/core-modules/logic-function/logic-function-resource/logic-function-resource.service';
 import { type SdkClientArchiveService } from 'src/engine/core-modules/sdk-client/sdk-client-archive.service';
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
@@ -17,6 +20,7 @@ export type LambdaDriverExecutorPayload = {
   context: LogicFunctionExecutionContext;
   env: Record<string, string>;
   handlerName: string;
+  bundlePath?: string;
 };
 
 export type LambdaDriverWarmUpPayload = {
@@ -54,6 +58,11 @@ export type LambdaDriverOptions = LambdaConnectionOptions & {
   workspaceCacheService: WorkspaceCacheService;
   coreEntityCacheService: CoreEntityCacheService;
   lambdaNetworkService: LambdaNetworkService;
+  requestApplicationWarmUp: (
+    params: LogicFunctionWarmUpApplicationParams & {
+      applicationUniversalIdentifier: string;
+    },
+  ) => Promise<void>;
 };
 
 export type LambdaEgressProxyConfig = {

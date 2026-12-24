@@ -125,6 +125,7 @@ type ExecutionArgs = {
   workspaceDeletionRequestTimestamp?: string;
   retry?: LogicFunctionRetryContext;
   withheldServerVariableNames?: string[];
+  shouldUseDedicatedExecutor?: boolean;
 };
 
 type ExecutionAdmissionOptions = {
@@ -200,6 +201,7 @@ export class LogicFunctionExecutorService {
     retry?: LogicFunctionRetryContext;
     handlerName?: string;
     withheldServerVariableNames?: string[];
+    shouldUseDedicatedExecutor?: boolean;
   } & ExecutionAdmissionOptions): Promise<LogicFunctionExecuteResult> {
     const { flatApplication, flatLogicFunction, flatApplicationVariableMaps } =
       await this.getFlatEntitiesOrThrow({
@@ -460,6 +462,7 @@ export class LogicFunctionExecutorService {
     workspaceDeletionRequestTimestamp,
     retry = { retryCount: 0, maxRetries: 0 },
     withheldServerVariableNames,
+    shouldUseDedicatedExecutor = false,
   }: ExecutionArgs): Promise<LogicFunctionExecuteResult> {
     const { envVariables, secretValues, allowedOutboundHosts } =
       await this.getExecutionEnvVariables({
@@ -516,6 +519,9 @@ export class LogicFunctionExecutorService {
         env: envVariables,
         timeoutMs: flatLogicFunction.timeoutSeconds * 1_000,
         proxiedOutboundHosts: allowedOutboundHosts ?? undefined,
+        isApplicationExecutorEnabled:
+          !shouldUseDedicatedExecutor &&
+          (await this.isApplicationExecutorEnabled(workspaceId)),
       });
     } catch (error) {
       const redactionSecretValues = await getRedactionSecretValues();
