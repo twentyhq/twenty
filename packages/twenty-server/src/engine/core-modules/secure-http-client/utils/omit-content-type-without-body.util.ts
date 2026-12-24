@@ -1,7 +1,7 @@
 import { type AxiosTransformer } from '@lifeomic/axios-fetch';
 import { isDefined } from 'twenty-shared/utils';
 
-export const omitImplicitContentType: AxiosTransformer = (
+export const omitContentTypeWithoutBody: AxiosTransformer = (
   config,
   _input,
   init,
