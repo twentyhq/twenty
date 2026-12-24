@@ -1,0 +1,1 @@
+export const AIRCALL_WEBHOOK_CONNECTION_QUERY_PARAMETER = 'connectionId';
