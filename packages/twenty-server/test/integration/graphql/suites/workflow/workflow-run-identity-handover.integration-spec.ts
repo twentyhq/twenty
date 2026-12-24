@@ -6,6 +6,7 @@ import {
   deleteCoreWorkflows,
   updateCoreWorkflowVersionTrigger,
 } from 'test/integration/graphql/suites/workflow/utils/core-workflow.util';
+import { runCoreWorkflowsAsMe } from 'test/integration/graphql/suites/workflow/utils/run-core-workflows-as-me.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
@@ -56,19 +57,6 @@ const findIdsWithoutIdentity = async () => {
     ({ id }: { id: string }) => id,
   );
 };
-
-const runAsMe = ({
-  coreWorkflowIds,
-  token,
-}: {
-  coreWorkflowIds: string[];
-  token: string;
-}) =>
-  query({
-    token,
-    document: `mutation ($input: RunCoreWorkflowsAsMeInput!) { runCoreWorkflowsAsMe(input: $input) }`,
-    variables: { input: { coreWorkflowIds } },
-  });
 
 describe('Handing over the workflows a member runs (e2e)', () => {
   let coreWorkflowId: string;
@@ -149,7 +137,7 @@ describe('Handing over the workflows a member runs (e2e)', () => {
       workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
       token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
     });
-    const { errors: handoverErrors } = await runAsMe({
+    const { errors: handoverErrors } = await runCoreWorkflowsAsMe({
       coreWorkflowIds: [coreWorkflowId],
       token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
     });
@@ -167,7 +155,7 @@ describe('Handing over the workflows a member runs (e2e)', () => {
     expect(idsWithoutIdentity).not.toContain(manualCoreWorkflowId);
 
     expect(
-      await runAsMe({
+      await runCoreWorkflowsAsMe({
         coreWorkflowIds: [coreWorkflowId],
         token: APPLE_JANE_ADMIN_ACCESS_TOKEN,
       }),
