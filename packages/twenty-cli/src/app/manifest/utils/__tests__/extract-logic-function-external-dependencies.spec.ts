@@ -6,12 +6,12 @@ import { afterEach, describe, expect, it } from 'vitest';
 
 import { extractLogicFunctionExternalDependencies } from '@/app/manifest/utils/extract-logic-function-external-dependencies';
 
-const scratchDirs: string[] = [];
+const scratchDirectories: string[] = [];
 
 const writeAppPackageJson = async (packageJson: unknown): Promise<string> => {
   const appPath = await mkdtemp(join(tmpdir(), 'external-dependencies-'));
 
-  scratchDirs.push(appPath);
+  scratchDirectories.push(appPath);
   await writeFile(
     join(appPath, 'package.json'),
     JSON.stringify(packageJson),
@@ -24,9 +24,9 @@ const writeAppPackageJson = async (packageJson: unknown): Promise<string> => {
 describe('extractLogicFunctionExternalDependencies', () => {
   afterEach(async () => {
     await Promise.all(
-      scratchDirs
+      scratchDirectories
         .splice(0)
-        .map((dir) => rm(dir, { recursive: true, force: true })),
+        .map((directory) => rm(directory, { recursive: true, force: true })),
     );
   });
 

@@ -474,7 +474,10 @@ export { normalizeLegacyCompliantRoleManifest } from './utils/normalizeLegacyCom
 export { normalizeMcpServerManifest } from './utils/normalizeMcpServerManifest';
 export { normalizeMessagingProviderManifest } from './utils/normalizeMessagingProviderManifest';
 export { normalizeNavigationMenuItemManifest } from './utils/normalizeNavigationMenuItemManifest';
-export { parseLogicFunctionExternalDependencies } from './utils/parseLogicFunctionExternalDependencies';
+export {
+  PACKAGES_PROVIDED_BY_TWENTY,
+  parseLogicFunctionExternalDependencies,
+} from './utils/parseLogicFunctionExternalDependencies';
 export { resolveApplicationPermissionGrant } from './utils/resolveApplicationPermissionGrant';
 export { resolveManifestReferenceUniversalIdentifier } from './utils/resolveManifestReferenceUniversalIdentifier';
 export {

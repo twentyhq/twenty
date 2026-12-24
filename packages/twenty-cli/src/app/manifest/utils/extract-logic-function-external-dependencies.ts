@@ -1,6 +1,9 @@
 import { pathExists, readJson } from '@/app/fs-utils';
 import path from 'path';
-import { parseLogicFunctionExternalDependencies } from 'twenty-shared/application';
+import {
+  PACKAGES_PROVIDED_BY_TWENTY,
+  parseLogicFunctionExternalDependencies,
+} from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 
 type PackageJsonWithExternalDependencies = {
@@ -8,8 +11,6 @@ type PackageJsonWithExternalDependencies = {
   dependencies?: Record<string, string>;
   optionalDependencies?: Record<string, string>;
 };
-
-const PACKAGES_PROVIDED_BY_TWENTY = ['twenty-sdk', 'twenty-client-sdk'];
 
 export const extractLogicFunctionExternalDependencies = async (
   appPath: string,

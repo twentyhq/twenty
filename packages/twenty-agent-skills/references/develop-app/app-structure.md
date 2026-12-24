@@ -31,6 +31,8 @@ find src -maxdepth 3 -type f | sort
 find public -maxdepth 2 -type f | sort
 ```
 
+In `package.json`, `frontComponentSharedDependencies` lists the imports built once for all front components, and `logicFunctionExternalDependencies` lists the packages the server installs next to logic functions (see `logic.md`).
+
 ## Entity Creation
 
 Prefer the app CLI for new entities when interactive prompts are acceptable:

@@ -11,7 +11,7 @@ export const toLogicFunctionExternalDependenciesOrThrow = (
   logicFunctionExternalDependencies: unknown,
 ): string[] | null => {
   const { dependencies, errors } = parseLogicFunctionExternalDependencies(
-    logicFunctionExternalDependencies ?? undefined,
+    logicFunctionExternalDependencies,
   );
 
   if (isNonEmptyArray(errors)) {
