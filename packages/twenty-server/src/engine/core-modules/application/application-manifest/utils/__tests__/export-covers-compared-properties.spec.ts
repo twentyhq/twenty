@@ -503,6 +503,9 @@ type ExportedKind = {
 
 const WORKSPACE_LOCAL_PROPERTIES = ['isActive', 'overrides'];
 
+const APPLICATION_PERMISSION_FLAG_PRESENTATION_DEFAULTS =
+  'no manifest slot yet; application flags get the column defaults';
+
 const EXPORTED_KINDS: ExportedKind[] = [
   {
     metadataName: 'objectMetadata',
@@ -981,7 +984,12 @@ const EXPORTED_KINDS: ExportedKind[] = [
     ),
     renamedProperties: {},
     workspaceLocalProperties: [],
-    knownGaps: {},
+    knownGaps: {
+      isRelevantForUsers: APPLICATION_PERMISSION_FLAG_PRESENTATION_DEFAULTS,
+      isRelevantForAgents: APPLICATION_PERMISSION_FLAG_PRESENTATION_DEFAULTS,
+      isRelevantForApiKeys: APPLICATION_PERMISSION_FLAG_PRESENTATION_DEFAULTS,
+      position: APPLICATION_PERMISSION_FLAG_PRESENTATION_DEFAULTS,
+    },
   },
   {
     metadataName: 'workflow',
