@@ -223,6 +223,28 @@ export const SettingsApplicationAboutSidebar = ({
     ];
   };
 
+  const getPaidAppTooltip = (): ReactNode => {
+    if (!isNonEmptyArray(pricingLines)) {
+      return trimmedPricingDescription;
+    }
+
+    return (
+      <StyledPricingLines>
+        {pricingLines.map(({ label, isPlanInclusion }, index) =>
+          isPlanInclusion ? (
+            <ApplicationPlanInclusionLine
+              key={index}
+              label={label}
+              isInTooltip
+            />
+          ) : (
+            <div key={index}>{label}</div>
+          ),
+        )}
+      </StyledPricingLines>
+    );
+  };
+
   const aboutRows: AboutRow[] = [
     ...(isDefined(trimmedAuthor)
       ? [{ Icon: IconUserCircle, label: t`by ${trimmedAuthor}` }]
@@ -239,23 +261,7 @@ export const SettingsApplicationAboutSidebar = ({
           {
             Icon: IconCurrencyDollar,
             label: t`Paid app`,
-            tooltip: isNonEmptyArray(pricingLines) ? (
-              <StyledPricingLines>
-                {pricingLines.map(({ label, isPlanInclusion }, index) =>
-                  isPlanInclusion ? (
-                    <ApplicationPlanInclusionLine
-                      key={index}
-                      label={label}
-                      isInTooltip
-                    />
-                  ) : (
-                    <div key={index}>{label}</div>
-                  ),
-                )}
-              </StyledPricingLines>
-            ) : (
-              trimmedPricingDescription
-            ),
+            tooltip: getPaidAppTooltip(),
           },
         ]
       : []),
