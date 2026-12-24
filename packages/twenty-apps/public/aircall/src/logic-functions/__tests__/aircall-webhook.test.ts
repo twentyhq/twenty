@@ -255,6 +255,31 @@ describe('aircallWebhookHandler', () => {
     ).rejects.toBeInstanceOf(RetryableLogicFunctionError);
   });
 
+  it('should import the audio of a call once Aircall has it', async () => {
+    await deliver({ body: { ...CALL_ENDED, token: TOKEN } });
+
+    expect(fakeLogicFunctionSdk.jobs).toEqual([]);
+
+    await deliver({
+      body: {
+        event: 'call.comm_assets_generated',
+        token: TOKEN,
+        data: {
+          ...CALL_ENDED.data,
+          recording: 'https://assets.aircall.io/recording/812.mp3',
+        },
+      },
+    });
+
+    expect(fakeCoreApi.calls.size).toBe(1);
+    expect(fakeLogicFunctionSdk.jobs).toEqual([
+      {
+        jobId: 'aircall-recording-812',
+        payload: { connectedAccountId: 'connection-1', aircallCallId: '812' },
+      },
+    ]);
+  });
+
   it('should skip other events', async () => {
     await expect(
       deliver({ body: { event: 'call.created', token: TOKEN } }),

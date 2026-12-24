@@ -5,6 +5,7 @@ export type AircallCall = {
   answeredAt: string | null;
   endedAt: string | null;
   hasVoicemail: boolean;
+  hasAudio: boolean;
   externalNumber: string | null;
   externalName: string | null;
   lineNumber: string | null;

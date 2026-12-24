@@ -1,6 +1,7 @@
 import {
   defineApplicationRole,
   STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS,
+  SystemPermissionFlag,
 } from 'twenty-sdk/define';
 
 import { DEFAULT_ROLE_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
@@ -9,7 +10,7 @@ export default defineApplicationRole({
   universalIdentifier: DEFAULT_ROLE_UNIVERSAL_IDENTIFIER,
   label: 'Aircall sync role',
   description:
-    'Saves Aircall calls in Twenty, linked to people, companies, opportunities and workspace members.',
+    'Saves Aircall calls and their recordings in Twenty, linked to people, companies, opportunities and workspace members.',
   recordsPermissions: {
     canReadAllRecords: false,
     canCreateAllRecords: false,
@@ -27,6 +28,13 @@ export default defineApplicationRole({
       {
         objectUniversalIdentifier:
           STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.callParticipant
+            .universalIdentifier,
+        canReadAllRecords: true,
+        canCreateAllRecords: true,
+      },
+      {
+        objectUniversalIdentifier:
+          STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.callRecording
             .universalIdentifier,
         canReadAllRecords: true,
         canCreateAllRecords: true,
@@ -60,6 +68,7 @@ export default defineApplicationRole({
       },
     ],
   },
+  permissionFlagUniversalIdentifiers: [SystemPermissionFlag.UPLOAD_FILE],
   canUpdateAllSettings: false,
   canBeAssignedToAgents: false,
   canBeAssignedToUsers: false,

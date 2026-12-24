@@ -16,6 +16,7 @@ const CALL: AircallCall = {
   answeredAt: '2020-03-23T21:16:45.000Z',
   endedAt: '2020-03-23T21:16:50.000Z',
   hasVoicemail: false,
+  hasAudio: false,
 };
 
 describe('buildTwentyCallParticipants', () => {
