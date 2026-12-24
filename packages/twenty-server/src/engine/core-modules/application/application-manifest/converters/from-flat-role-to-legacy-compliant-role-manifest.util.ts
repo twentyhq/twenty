@@ -35,7 +35,7 @@ export const fromFlatRoleToLegacyCompliantRoleManifest = ({
   ...(isDefined(flatRole.icon) ? { icon: flatRole.icon } : {}),
   canUpdateAllSettings: flatRole.canUpdateAllSettings,
   canAccessAllTools: flatRole.canAccessAllTools,
-  canAccessAllAgentChatChannels: flatRole.canAccessAllAgentChatChannels,
+  canAccessAllInboxChannels: flatRole.canAccessAllInboxChannels,
   canAccessAllApplications: flatRole.canAccessAllApplications,
   ...(isNonEmptyArray(applicationPermissions)
     ? { applicationPermissions }

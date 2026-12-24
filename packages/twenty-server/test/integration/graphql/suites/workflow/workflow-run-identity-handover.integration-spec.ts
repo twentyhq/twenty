@@ -8,6 +8,7 @@ import {
 } from 'test/integration/graphql/suites/workflow/utils/core-workflow.util';
 import { runCoreWorkflowsAsMe } from 'test/integration/graphql/suites/workflow/utils/run-core-workflows-as-me.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
+import { isDefined } from 'twenty-shared/utils';
 
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
@@ -114,7 +115,7 @@ describe('Handing over the workflows a member runs (e2e)', () => {
 
   afterAll(() =>
     deleteCoreWorkflows({
-      coreWorkflowIds: [coreWorkflowId, manualCoreWorkflowId].filter(Boolean),
+      coreWorkflowIds: [coreWorkflowId, manualCoreWorkflowId].filter(isDefined),
     }),
   );
 
