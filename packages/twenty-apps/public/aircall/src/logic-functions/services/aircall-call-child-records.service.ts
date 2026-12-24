@@ -7,7 +7,10 @@ import { type MatchedPerson } from 'src/logic-functions/types/matched-person.typ
 import { type TwentyCallParticipant } from 'src/logic-functions/types/twenty-call-participant.type';
 import { buildRecordsWithDeletedFilter } from 'src/logic-functions/utils/build-records-with-deleted-filter.util';
 import { buildTwentyCallTargets } from 'src/logic-functions/utils/build-twenty-call-targets.util';
-import { excludeExistingRecordsOrThrow } from 'src/logic-functions/utils/exclude-existing-records-or-throw.util';
+import {
+  excludeExistingRecordsOrThrow,
+  type ExistingRecords,
+} from 'src/logic-functions/utils/exclude-existing-records-or-throw.util';
 
 const OPPORTUNITIES_PER_CALL = 100;
 
@@ -18,29 +21,19 @@ export class AircallCallChildRecordsService {
   async createMissingParticipantsOrThrow(
     participants: TwentyCallParticipant[],
   ): Promise<void> {
-    const { callParticipants } = await this.coreApiClient.query({
-      callParticipants: {
-        __args: {
-          filter: buildRecordsWithDeletedFilter(participants),
-          first: participants.length,
-        },
-        edges: { node: { id: true } },
-      },
-    });
-    const missingParticipants = excludeExistingRecordsOrThrow({
+    await this.createMissingRecordsOrThrow({
       records: participants,
-      existingRecords: callParticipants,
-    });
+      findRecords: async (__args) => {
+        const { callParticipants } = await this.coreApiClient.query({
+          callParticipants: { __args, edges: { node: { id: true } } },
+        });
 
-    if (!isNonEmptyArray(missingParticipants)) {
-      return;
-    }
-
-    await this.coreApiClient.mutation({
-      createCallParticipants: {
-        __args: { data: missingParticipants },
-        id: true,
+        return callParticipants;
       },
+      createRecords: (data) =>
+        this.coreApiClient.mutation({
+          createCallParticipants: { __args: { data }, id: true },
+        }),
     });
   }
 
@@ -57,27 +50,46 @@ export class AircallCallChildRecordsService {
       person,
       opportunityIds: await this.findOpportunityIdsOrThrow(person.id),
     });
-    const { callTargets } = await this.coreApiClient.query({
-      callTargets: {
-        __args: {
-          filter: buildRecordsWithDeletedFilter(targets),
-          first: targets.length,
-        },
-        edges: { node: { id: true } },
-      },
-    });
-    const missingTargets = excludeExistingRecordsOrThrow({
+
+    await this.createMissingRecordsOrThrow({
       records: targets,
-      existingRecords: callTargets,
+      findRecords: async (__args) => {
+        const { callTargets } = await this.coreApiClient.query({
+          callTargets: { __args, edges: { node: { id: true } } },
+        });
+
+        return callTargets;
+      },
+      createRecords: (data) =>
+        this.coreApiClient.mutation({
+          createCallTargets: { __args: { data }, id: true },
+        }),
+    });
+  }
+
+  private async createMissingRecordsOrThrow<TRecord extends { id: string }>({
+    records,
+    findRecords,
+    createRecords,
+  }: {
+    records: TRecord[];
+    findRecords: (args: {
+      filter: ReturnType<typeof buildRecordsWithDeletedFilter>;
+      first: number;
+    }) => Promise<ExistingRecords | null | undefined>;
+    createRecords: (records: TRecord[]) => Promise<object>;
+  }): Promise<void> {
+    const missingRecords = excludeExistingRecordsOrThrow({
+      records,
+      existingRecords: await findRecords({
+        filter: buildRecordsWithDeletedFilter(records),
+        first: records.length,
+      }),
     });
 
-    if (!isNonEmptyArray(missingTargets)) {
-      return;
+    if (isNonEmptyArray(missingRecords)) {
+      await createRecords(missingRecords);
     }
-
-    await this.coreApiClient.mutation({
-      createCallTargets: { __args: { data: missingTargets }, id: true },
-    });
   }
 
   private async findOpportunityIdsOrThrow(personId: string): Promise<string[]> {
@@ -88,6 +100,7 @@ export class AircallCallChildRecordsService {
           first: OPPORTUNITIES_PER_CALL,
         },
         edges: { node: { id: true } },
+        pageInfo: { hasNextPage: true },
       },
     });
 
@@ -95,6 +108,12 @@ export class AircallCallChildRecordsService {
       throw new AircallCallSyncError({
         message: 'Opportunities query returned no connection',
       });
+    }
+
+    if (opportunities.pageInfo.hasNextPage) {
+      console.warn(
+        `[aircall] Person ${personId} has more than ${OPPORTUNITIES_PER_CALL} opportunities, so the call is not added to the others`,
+      );
     }
 
     return opportunities.edges.map(

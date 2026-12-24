@@ -59,6 +59,7 @@ const throwNextFailure = () => {
 
 const toConnection = <TNode>(nodes: TNode[]) => ({
   edges: nodes.map((node) => ({ node })),
+  pageInfo: { hasNextPage: false },
 });
 
 const findRecords = ({
