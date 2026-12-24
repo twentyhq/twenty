@@ -7,7 +7,6 @@ import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/typ
 import { getFlatFieldMetadataMock } from 'src/engine/metadata-modules/flat-field-metadata/__mocks__/get-flat-field-metadata.mock';
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
 import { getFlatObjectMetadataMock } from 'src/engine/metadata-modules/flat-object-metadata/__mocks__/get-flat-object-metadata.mock';
-import { FORMULA_CURRENT_WORKSPACE_MEMBER_ID_PARAMETER_NAME } from 'src/engine/metadata-modules/formula-field/constants/formula-current-workspace-member-id-parameter-name.constant';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 import { type CompiledStatement } from 'src/engine/workspace-query-executor/utils/compile-named-parameters.util';
 import { NO_RECORD_READ_RESTRICTIONS } from 'src/engine/permissions/constants/no-record-read-restrictions.constant';
@@ -88,22 +87,13 @@ const DISABLED_FEATURE_FLAGS_MAP = Object.values(FeatureFlagKey).reduce<
 }, {});
 const API_KEY_ID = 'api-key-id';
 const ROLE_ID = 'role-id';
-const API_KEY_AUTH_CONTEXT = {
-  type: 'apiKey',
-  apiKey: { id: API_KEY_ID },
-  workspace: { id: 'workspace-id' },
-} as WorkspaceAuthContext;
-const USER_AUTH_CONTEXT = {
-  type: 'user',
-  workspaceMemberId: 'member-id',
-  workspace: { id: 'workspace-id' },
-} as WorkspaceAuthContext;
-const COMPUTED_COLUMN_SHAPES_READING_CURRENT_WORKSPACE_MEMBER: WorkspaceTableShape['computedColumnShapes'] =
+
+const COMPUTED_COLUMN_SHAPES_READING_A_PARAMETER: WorkspaceTableShape['computedColumnShapes'] =
   [
     {
       columnName: 'isOwnedByReader',
       sqlType: 'boolean',
-      expression: `("record"."id" IS NOT DISTINCT FROM :${FORMULA_CURRENT_WORKSPACE_MEMBER_ID_PARAMETER_NAME}::uuid)`,
+      expression: '("record"."id" IS NOT DISTINCT FROM :readerId::uuid)',
       dependencies: [],
     },
   ];
@@ -116,19 +106,20 @@ const buildRepository = ({
   shouldSkipEventEmission,
   statementResultsByKind = {},
   computedColumnShapes,
-  authContext = API_KEY_AUTH_CONTEXT,
+  computedColumnParameters = {},
 }: {
   shouldBypassPermissionChecks?: boolean;
   shouldSkipEventEmission: boolean;
   statementResultsByKind?: Record<string, Record<string, unknown>[][]>;
   computedColumnShapes?: WorkspaceTableShape['computedColumnShapes'];
-  authContext?: WorkspaceAuthContext;
+  computedColumnParameters?: Record<string, unknown>;
 }) => {
   const executedStatements: CompiledStatement[] = [];
   const emitDatabaseBatchEvent = jest.fn();
 
   const repository = new WorkspaceRepository({
     tableShape: { ...tableShape, computedColumnShapes },
+    computedColumnParameters,
     flatObjectMetadata,
     internalContext: {
       workspaceId: 'workspace-id',
@@ -168,7 +159,11 @@ const buildRepository = ({
       coreDataSource: new DataSource({ type: 'postgres' }),
       recordReadRestrictions: NO_RECORD_READ_RESTRICTIONS,
     },
-    authContext,
+    authContext: {
+      type: 'apiKey',
+      apiKey: { id: API_KEY_ID },
+      workspace: { id: 'workspace-id' },
+    } as WorkspaceAuthContext,
     executor: {
       execute: async (statement: CompiledStatement) => {
         executedStatements.push(statement);
@@ -568,33 +563,64 @@ describe('WorkspaceRepository mutations', () => {
   });
 });
 
-describe('WorkspaceRepository formula reading the current workspace member', () => {
-  it('should bind the workspace member of a user on a read and on a count', async () => {
+describe('WorkspaceRepository computed column parameters', () => {
+  it('should bind them on a read and on a count', async () => {
     const { repository, executedStatements } = buildRepository({
       shouldSkipEventEmission: true,
-      computedColumnShapes:
-        COMPUTED_COLUMN_SHAPES_READING_CURRENT_WORKSPACE_MEMBER,
-      authContext: USER_AUTH_CONTEXT,
+      computedColumnShapes: COMPUTED_COLUMN_SHAPES_READING_A_PARAMETER,
+      computedColumnParameters: { readerId: 'reader-id' },
     });
 
     await repository.find();
     await repository.count();
 
     expect(executedStatements.map(({ values }) => values)).toEqual([
-      ['member-id'],
-      ['member-id'],
+      ['reader-id'],
+      ['reader-id'],
     ]);
   });
 
-  it('should bind NULL for a caller that is not a user', async () => {
+  it('should keep them on the before-image and the write of a mutation filtered on a computed column', async () => {
     const { repository, executedStatements } = buildRepository({
-      shouldSkipEventEmission: true,
-      computedColumnShapes:
-        COMPUTED_COLUMN_SHAPES_READING_CURRENT_WORKSPACE_MEMBER,
+      shouldSkipEventEmission: false,
+      computedColumnShapes: COMPUTED_COLUMN_SHAPES_READING_A_PARAMETER,
+      computedColumnParameters: { readerId: 'reader-id' },
+      statementResultsByKind: {
+        SELECT: [
+          [{ delivery_id: 'written-id', delivery_state: 'PENDING' }],
+          [{ delivery_id: 'written-id', delivery_state: 'SENT' }],
+        ],
+        UPDATE: [[{ delivery_id: 'written-id' }]],
+      },
+    });
+    const idSubQueryBuilder = repository
+      .createQueryBuilder('delivery')
+      .select('delivery.id')
+      .where('"delivery"."isOwnedByReader" = :isOwnedByReader', {
+        isOwnedByReader: true,
+      });
+    const selectQueryBuilder = repository
+      .createQueryBuilder('delivery')
+      .where(`"delivery"."id" IN (${idSubQueryBuilder.getQuery()})`)
+      .setParameters(idSubQueryBuilder.getParameters());
+
+    await repository.runMutation({
+      selectQueryBuilder,
+      rowLevelPermissionsApplied: true,
+      kind: 'update',
+      columnsToReturn: ['id'],
+      data: { state: 'SENT' },
     });
 
-    await repository.find();
-
-    expect(executedStatements[0].values).toEqual([null]);
+    expect(
+      executedStatements.map((statement) => ({
+        kind: getStatementKind(statement),
+        values: statement.values,
+      })),
+    ).toEqual([
+      { kind: 'SELECT', values: ['reader-id', true] },
+      { kind: 'UPDATE', values: ['SENT', 'reader-id', true] },
+      { kind: 'SELECT', values: [['written-id']] },
+    ]);
   });
 });

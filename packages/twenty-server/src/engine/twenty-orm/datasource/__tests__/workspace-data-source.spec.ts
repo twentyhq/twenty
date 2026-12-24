@@ -12,6 +12,7 @@ import { getFlatFieldMetadataMock } from 'src/engine/metadata-modules/flat-field
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
 import { getFlatObjectMetadataMock } from 'src/engine/metadata-modules/flat-object-metadata/__mocks__/get-flat-object-metadata.mock';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
+import { FORMULA_CURRENT_WORKSPACE_MEMBER_ID_PARAMETER_NAME } from 'src/engine/metadata-modules/formula-field/constants/formula-current-workspace-member-id-parameter-name.constant';
 import { WorkspaceDataSource } from 'src/engine/twenty-orm/datasource/workspace-data-source';
 
 const PET_OBJECT_METADATA_ID = 'pet-object-id';
@@ -66,17 +67,17 @@ const buildPool = () => ({
   query: jest.fn().mockResolvedValue({ rows: [{ value: 3 }] }),
 });
 
-const sumPetColumn = ({
-  pool,
-  flatObjectMetadataMaps,
-  flatFieldMetadataMaps,
-  columnName,
-}: {
+type PetRepositoryArgs = {
   pool: ReturnType<typeof buildPool>;
   flatObjectMetadataMaps: FlatEntityMaps<FlatObjectMetadata>;
   flatFieldMetadataMaps: FlatEntityMaps<FlatFieldMetadata>;
-  columnName: string;
-}) =>
+};
+
+const buildPetRepository = ({
+  pool,
+  flatObjectMetadataMaps,
+  flatFieldMetadataMaps,
+}: PetRepositoryArgs) =>
   new WorkspaceDataSource({
     pool,
     internalContext: {
@@ -110,9 +111,13 @@ const sumPetColumn = ({
       coreDataSource: new DataSource({ type: 'postgres' }),
     },
     authContext: {} as WorkspaceAuthContext,
-  })
-    .getRepositoryWithoutPermissionChecks('pet')
-    .sum(columnName);
+  }).getRepositoryWithoutPermissionChecks('pet');
+
+const sumPetColumn = ({
+  columnName,
+  ...petRepositoryArgs
+}: PetRepositoryArgs & { columnName: string }) =>
+  buildPetRepository(petRepositoryArgs).sum(columnName);
 
 const expectSingleQueryContaining = ({
   pool,
@@ -171,5 +176,19 @@ describe('WorkspaceDataSource', () => {
       columnName: 'weight',
     });
     expectSingleQueryContaining({ pool, sqlFragment: '"_animal"' });
+  });
+
+  it('should bind the formula parameters of its caller on the query builders of its repositories', () => {
+    const parameters = buildPetRepository({
+      pool: buildPool(),
+      flatObjectMetadataMaps: buildFlatObjectMetadataMaps('pet'),
+      flatFieldMetadataMaps: buildFlatFieldMetadataMaps('weight'),
+    })
+      .createQueryBuilder()
+      .getParameters();
+
+    expect(parameters).toEqual({
+      [FORMULA_CURRENT_WORKSPACE_MEMBER_ID_PARAMETER_NAME]: null,
+    });
   });
 });

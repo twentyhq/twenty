@@ -38,7 +38,6 @@ import { type RecordPermissionTransactionScope } from 'src/engine/permissions/ty
 import { NO_RECORD_READ_RESTRICTIONS } from 'src/engine/permissions/constants/no-record-read-restrictions.constant';
 import { type RecordReadRestrictions } from 'src/engine/permissions/types/record-read-restrictions.type';
 import { getColumnNameToFieldMetadataIdMap } from 'src/engine/metadata-modules/flat-field-metadata/utils/get-column-name-to-field-metadata-id.util';
-import { buildFormulaComputedColumnParameters } from 'src/engine/metadata-modules/formula-field/utils/build-formula-computed-column-parameters.util';
 import { formatData } from 'src/engine/twenty-orm/utils/format-data.util';
 import { formatResult } from 'src/engine/twenty-orm/utils/format-result.util';
 import { formatTwentyOrmEventToDatabaseBatchEvent } from 'src/engine/twenty-orm/utils/format-twenty-orm-event-to-database-batch-event.util';
@@ -146,6 +145,7 @@ type WrittenRecordsValidator = {
 
 type WorkspaceRepositoryOptions<TEntity extends ObjectLiteral> = {
   tableShape: WorkspaceTableShape;
+  computedColumnParameters: Record<string, unknown>;
   flatObjectMetadata: FlatObjectMetadata;
   internalContext: WorkspaceInternalContext;
   authContext: WorkspaceAuthContext;
@@ -219,9 +219,7 @@ export class WorkspaceRepository<TEntity extends ObjectLiteral = ObjectRecord> {
         onBeforeExecute: (queryBuilder) => this.onBeforeExecute(queryBuilder),
         formatResult: (records) => this.formatResult(records),
       },
-    ).setParameters(
-      buildFormulaComputedColumnParameters(this.options.authContext),
-    );
+    ).setParameters(this.options.computedColumnParameters);
   }
 
   formatResult<T>(records: unknown): T {

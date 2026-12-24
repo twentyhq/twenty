@@ -26,6 +26,7 @@ import {
 import { runInRollbackSafeTransaction } from 'src/engine/workspace-query-executor/utils/run-in-rollback-safe-transaction.util';
 import { WorkspaceRepository } from 'src/engine/twenty-orm/repository/workspace-repository';
 import { type WorkspaceTableShape } from 'src/engine/twenty-orm/table-shape/types/workspace-table-shape.type';
+import { buildFormulaComputedColumnParameters } from 'src/engine/metadata-modules/formula-field/utils/build-formula-computed-column-parameters.util';
 import { buildFormulaComputedColumnShapes } from 'src/engine/metadata-modules/formula-field/utils/build-formula-computed-column-shapes.util';
 import { buildWorkspaceTableShape } from 'src/engine/twenty-orm/table-shape/utils/build-workspace-table-shape.util';
 import { isSystemAuthContext } from 'src/engine/core-modules/auth/guards/is-system-auth-context.guard';
@@ -266,6 +267,9 @@ export class WorkspaceDataSource {
 
     return new WorkspaceRepository<T>({
       tableShape: this.getTableShape(objectMetadataId),
+      computedColumnParameters: buildFormulaComputedColumnParameters(
+        this.authContext,
+      ),
       flatObjectMetadata,
       internalContext,
       authContext: this.authContext,
