@@ -419,14 +419,6 @@ export class BillingResolver {
     return plans.map(formatBillingDatabaseProductToGraphqlDTO);
   }
 
-  @Query(() => [BillingPlanDTO], {
-    deprecationReason: 'Use billingPlans instead.',
-  })
-  @UseGuards(AccessPolicyGuard(BILLING_PLAN_READ_ACCESS_POLICY))
-  async listPlans(): Promise<BillingPlanDTO[]> {
-    return this.billingPlans();
-  }
-
   @Mutation(() => BillingEndTrialPeriodDTO)
   @UseGuards(AccessPolicyGuard(BILLING_ACCESS_POLICY))
   async endSubscriptionTrialPeriod(

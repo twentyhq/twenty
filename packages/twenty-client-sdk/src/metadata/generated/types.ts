@@ -13420,9 +13420,6 @@ export default {
                     ]
                 }
             ],
-            "listPlans": [
-                141
-            ],
             "mcpServer": [
                 409,
                 {
