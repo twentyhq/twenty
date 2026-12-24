@@ -1,4 +1,3 @@
-import { isNonEmptyArray } from '@sniptt/guards';
 import { CoreApiClient } from 'twenty-client-sdk/core';
 import { isDefined } from 'twenty-sdk/utils';
 
@@ -7,6 +6,7 @@ import { AircallPersonMatchingService } from 'src/logic-functions/services/airca
 import { AircallTeammateMatchingService } from 'src/logic-functions/services/aircall-teammate-matching.service';
 import { AircallCallSyncError } from 'src/logic-functions/types/aircall-call-sync-error';
 import { type AircallCall } from 'src/logic-functions/types/aircall-call.type';
+import { buildRecordsWithDeletedFilter } from 'src/logic-functions/utils/build-records-with-deleted-filter.util';
 import { buildTwentyCallRecording } from 'src/logic-functions/utils/build-twenty-call-recording.util';
 import { buildTwentyCallFields } from 'src/logic-functions/utils/build-twenty-call-fields.util';
 import { buildTwentyCallParticipants } from 'src/logic-functions/utils/build-twenty-call-participants.util';
@@ -23,11 +23,18 @@ export class AircallCallSyncService {
     new AircallTeammateMatchingService();
   private readonly applicationId = getApplicationIdOrThrow();
 
-  async saveCallOrThrow(call: AircallCall): Promise<AircallCallSyncOutcome> {
+  async saveCallOrThrow({
+    call,
+    shouldUpdateExistingCall,
+  }: {
+    call: AircallCall;
+    shouldUpdateExistingCall: boolean;
+  }): Promise<AircallCallSyncOutcome> {
     const id = computeTwentyCallId(call.id);
+    const existingCall = await this.findCallOrThrow(id);
 
     // An upsert would restore a call that someone deleted in Twenty
-    if (await this.isCallDeletedOrThrow(id)) {
+    if (isDefined(existingCall?.deletedAt)) {
       return 'SKIPPED_DELETED';
     }
 
@@ -40,15 +47,17 @@ export class AircallCallSyncService {
       personName: person?.name ?? null,
     });
 
-    await this.coreApiClient.mutation({
-      createCall: {
-        __args: {
-          data: { id, applicationId: this.applicationId, ...fields },
-          upsert: true,
+    if (shouldUpdateExistingCall || !isDefined(existingCall)) {
+      await this.coreApiClient.mutation({
+        createCall: {
+          __args: {
+            data: { id, applicationId: this.applicationId, ...fields },
+            upsert: true,
+          },
+          id: true,
         },
-        id: true,
-      },
-    });
+      });
+    }
 
     await this.childRecordsService.createMissingParticipantsOrThrow(
       buildTwentyCallParticipants({
@@ -85,14 +94,13 @@ export class AircallCallSyncService {
     return 'SAVED';
   }
 
-  private async isCallDeletedOrThrow(id: string): Promise<boolean> {
+  private async findCallOrThrow(
+    id: string,
+  ): Promise<{ id: string; deletedAt?: string | null } | undefined> {
     const { calls } = await this.coreApiClient.query({
       calls: {
-        __args: {
-          filter: { id: { eq: id }, deletedAt: { is: 'NOT_NULL' } },
-          first: 1,
-        },
-        edges: { node: { id: true } },
+        __args: { filter: buildRecordsWithDeletedFilter([{ id }]), first: 1 },
+        edges: { node: { id: true, deletedAt: true } },
       },
     });
 
@@ -102,6 +110,6 @@ export class AircallCallSyncService {
       });
     }
 
-    return isNonEmptyArray(calls.edges);
+    return calls.edges[0]?.node;
   }
 }

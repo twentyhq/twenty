@@ -13,6 +13,12 @@ When Aircall has a recording or voicemail of the call, the app also adds a
 **Call Recording** to that call and copies the audio there. If your Aircall
 plan includes AI transcriptions and summaries, they are added there too.
 
+Connecting also imports the calls of the last 30 days with their audio, newest
+first, about 10 calls a minute. Aircall lists at most 10,000 of them.
+Reconnecting does this again: it adds calls missed in the meantime and does not
+overwrite the ones already in Twenty. Transcripts and summaries of past calls
+are not imported.
+
 ## Connect Aircall
 
 You need to be an Aircall admin.

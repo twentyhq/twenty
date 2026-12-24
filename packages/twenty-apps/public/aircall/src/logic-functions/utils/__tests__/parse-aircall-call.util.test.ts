@@ -35,6 +35,18 @@ describe('parseAircallCall', () => {
     });
   });
 
+  it('should read an id and times that Aircall sends as text', () => {
+    expect(
+      parseAircallCall({
+        ...CALL,
+        id: '812',
+        started_at: '1584998199',
+        answered_at: '1584998205',
+        ended_at: '1584998210',
+      }),
+    ).toEqual(parseAircallCall(CALL));
+  });
+
   it('should read an anonymous missed call with a voicemail that nobody took', () => {
     expect(
       parseAircallCall({

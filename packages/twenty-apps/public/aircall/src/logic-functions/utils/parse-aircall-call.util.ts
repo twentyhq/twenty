@@ -1,16 +1,21 @@
-import { isNonEmptyString, isNumber } from '@sniptt/guards';
+import { isNonEmptyString } from '@sniptt/guards';
+import { isDefined } from 'twenty-sdk/utils';
 
 import { type AircallCall } from 'src/logic-functions/types/aircall-call.type';
 import { buildFullName } from 'src/logic-functions/utils/build-full-name.util';
 import { isJsonRecord } from 'src/logic-functions/utils/is-json-record.util';
+import { parseNumericValue } from 'src/logic-functions/utils/parse-numeric-value.util';
 
 const ANONYMOUS_CALLER = 'anonymous';
 const MILLISECONDS_PER_SECOND = 1000;
 
-const parseUnixSeconds = (value: unknown): string | null =>
-  isNumber(value)
-    ? new Date(value * MILLISECONDS_PER_SECOND).toISOString()
+const parseUnixSeconds = (value: unknown): string | null => {
+  const seconds = parseNumericValue(value);
+
+  return isDefined(seconds)
+    ? new Date(seconds * MILLISECONDS_PER_SECOND).toISOString()
     : null;
+};
 
 const parseText = (value: unknown): string | null =>
   isNonEmptyString(value) ? value : null;
@@ -19,9 +24,14 @@ const parseRecord = (value: unknown): Record<string, unknown> =>
   isJsonRecord(value) ? value : {};
 
 export const parseAircallCall = (value: unknown): AircallCall | null => {
+  if (!isJsonRecord(value)) {
+    return null;
+  }
+
+  const id = parseNumericValue(value.id);
+
   if (
-    !isJsonRecord(value) ||
-    !Number.isSafeInteger(value.id) ||
+    !Number.isSafeInteger(id) ||
     (value.direction !== 'inbound' && value.direction !== 'outbound')
   ) {
     return null;
@@ -32,7 +42,7 @@ export const parseAircallCall = (value: unknown): AircallCall | null => {
   const teammate = parseRecord(value.user);
 
   return {
-    id: String(value.id),
+    id: String(id),
     direction: value.direction === 'inbound' ? 'INBOUND' : 'OUTBOUND',
     startedAt: parseUnixSeconds(value.started_at),
     answeredAt: parseUnixSeconds(value.answered_at),

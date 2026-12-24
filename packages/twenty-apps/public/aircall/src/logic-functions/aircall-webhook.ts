@@ -1,7 +1,6 @@
 import { isNonEmptyString } from '@sniptt/guards';
 import { defineLogicFunction } from 'twenty-sdk/define';
 import {
-  enqueueJobs,
   RetryableLogicFunctionError,
   type RoutePayload,
 } from 'twenty-sdk/logic-function';
@@ -12,26 +11,19 @@ import {
   AIRCALL_TRANSCRIPTION_CREATED_EVENT,
   AIRCALL_WEBHOOK_EVENTS,
 } from 'src/constants/aircall-webhook.constant';
-import {
-  AIRCALL_IMPORT_RECORDING_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
-  AIRCALL_WEBHOOK_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
-} from 'src/constants/universal-identifiers';
-import {
-  AircallCallSyncService,
-  type AircallCallSyncOutcome,
-} from 'src/logic-functions/services/aircall-call-sync.service';
+import { AIRCALL_WEBHOOK_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
+import { type AircallCallSyncOutcome } from 'src/logic-functions/services/aircall-call-sync.service';
 import {
   AircallCallInsightsService,
   type AircallCallInsightsOutcome,
 } from 'src/logic-functions/services/aircall-call-insights.service';
 import { AircallWebhookRegistrationService } from 'src/logic-functions/services/aircall-webhook-registration.service';
-import { type AircallCall } from 'src/logic-functions/types/aircall-call.type';
-import { type AircallRecordingImportJob } from 'src/logic-functions/types/aircall-recording-import-job.type';
 import { isJsonRecord } from 'src/logic-functions/utils/is-json-record.util';
 import { isSameSecret } from 'src/logic-functions/utils/is-same-secret.util';
 import { parseAircallCall } from 'src/logic-functions/utils/parse-aircall-call.util';
 import { parseAircallWebhookSetup } from 'src/logic-functions/utils/parse-aircall-webhook-setup.util';
 import { parseNumericValue } from 'src/logic-functions/utils/parse-numeric-value.util';
+import { saveAircallCallAndQueueAudioOrThrow } from 'src/logic-functions/utils/save-aircall-call-and-queue-audio-or-throw.util';
 import { toErrorMessage } from 'src/logic-functions/utils/to-error-message.util';
 
 type AircallWebhookResult =
@@ -55,32 +47,6 @@ const refuseDelivery = ({
   );
 
   return { success: false, error };
-};
-
-const saveCallAndQueueAudioOrThrow = async ({
-  call,
-  connectedAccountId,
-}: {
-  call: AircallCall;
-  connectedAccountId: string;
-}): Promise<AircallCallSyncOutcome> => {
-  const outcome = await new AircallCallSyncService().saveCallOrThrow(call);
-
-  if (outcome === 'SAVED' && (call.hasRecording || call.hasVoicemail)) {
-    const payload: AircallRecordingImportJob = {
-      connectedAccountId,
-      aircallCallId: call.id,
-    };
-
-    // The fixed job id keeps repeated events from importing the same audio at once
-    await enqueueJobs({
-      logicFunctionUniversalIdentifier:
-        AIRCALL_IMPORT_RECORDING_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
-      jobs: [{ payload, jobId: `aircall-recording-${call.id}` }],
-    });
-  }
-
-  return outcome;
 };
 
 const saveInsightOrThrow = async ({
@@ -204,9 +170,10 @@ export const aircallWebhookHandler = async ({
     });
   }
 
-  const outcome = await saveCallAndQueueAudioOrThrow({
+  const outcome = await saveAircallCallAndQueueAudioOrThrow({
     call,
     connectedAccountId,
+    shouldUpdateExistingCall: true,
   }).catch((error: unknown) => {
     throw new RetryableLogicFunctionError(
       `[aircall] Could not save Aircall call ${call.id}: ${toErrorMessage(error)}`,
