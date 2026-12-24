@@ -447,12 +447,12 @@ msgstr "キャンペーンで追跡されるリンク"
 #. js-lingui-id: AymxYa
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-required-permission-flags.util.ts
 msgid "A logic function can only require system permission flags or flags of its own application ({permissionFlagUniversalIdentifier})"
-msgstr ""
+msgstr "ロジック関数が必要とすることができるのは、システム権限フラグまたは自身のアプリケーションのフラグ（{permissionFlagUniversalIdentifier}）のみです"
 
 #. js-lingui-id: aQTng5
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-required-permission-flags.util.ts
 msgid "A logic function requires a permission flag of another application."
-msgstr ""
+msgstr "ロジック関数が別のアプリケーションの権限フラグを必要としています。"
 
 #. js-lingui-id: 0sxIdH
 #: src/engine/core-modules/emailing-domain/drivers/exceptions/emailing-domain-driver.exception.ts
@@ -1548,7 +1548,7 @@ msgstr "アプリケーションは最大 {MAX_ALLOWED_IFRAME_ORIGINS} 個のオ
 #. js-lingui-id: mvxUvU
 #: src/engine/metadata-modules/role-application/role-application.service.ts
 msgid "An application is listed more than once."
-msgstr ""
+msgstr "アプリケーションが複数回リストされています。"
 
 #. js-lingui-id: SC8Bk0
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
@@ -2322,7 +2322,7 @@ msgstr "作成時のテンプレート URL"
 #. js-lingui-id: 3manyP
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-application-validator.service.ts
 msgid "Authorized application not found"
-msgstr ""
+msgstr "承認済みアプリケーションが見つかりません"
 
 #. js-lingui-id: wDnUny
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/build-standard-target-flat-field-metadatas.util.ts
@@ -13525,29 +13525,29 @@ msgstr "アプリケーションに割り当てるには、ロール「{roleLabe
 #. js-lingui-id: 1IZ9Xb
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-application-validator.service.ts
 msgid "Role application already exists"
-msgstr ""
+msgstr "ロールアプリケーションはすでに存在します"
 
 #. js-lingui-id: mzThTg
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-application-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-application-validator.service.ts
 msgid "Role application not found"
-msgstr ""
+msgstr "ロールアプリケーションが見つかりません"
 
 #. js-lingui-id: XHxkmt
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-application-validator.service.ts
 msgid "Role application to delete not found"
-msgstr ""
+msgstr "削除するロールアプリケーションが見つかりません"
 
 #. js-lingui-id: JXJfmE
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-application-validator.service.ts
 msgid "Role application to update not found"
-msgstr ""
+msgstr "更新するロールアプリケーションが見つかりません"
 
 #. js-lingui-id: y5vDza
 #. placeholder {0}: flatRoleApplicationToValidate.universalIdentifier
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-application-validator.service.ts
 msgid "Role application with universal identifier {0} already exists"
-msgstr ""
+msgstr "ユニバーサル識別子 {0} のロールアプリケーションはすでに存在します"
 
 #. js-lingui-id: ViBevc
 #: src/engine/metadata-modules/role/exceptions/role-target.exception.ts
@@ -14540,7 +14540,7 @@ msgstr "一部のキャンペーンを復元できませんでした。"
 #. js-lingui-id: hW/bzF
 #: src/engine/metadata-modules/role-application/role-application.service.ts
 msgid "Some of the applications you selected are not installed in this workspace."
-msgstr ""
+msgstr "選択したアプリケーションの一部は、このワークスペースにインストールされていません。"
 
 #. js-lingui-id: RyE+Of
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-role-required-properties-are-defined.util.ts
@@ -16255,7 +16255,7 @@ msgstr "このタイムラインアクティビティタイプで使用するト
 #. js-lingui-id: 0ZOyaF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-application-validator.service.ts
 msgid "The Twenty standard application cannot have a role application entry"
-msgstr ""
+msgstr "Twentyの標準アプリケーションにはロールアプリケーションのエントリを設定できません"
 
 #. js-lingui-id: J1prza
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
@@ -16552,7 +16552,7 @@ msgstr "このアプリケーションはアップグレード中です。完了
 #. js-lingui-id: gFm2kc
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-application-validator.service.ts
 msgid "This application is not installed in the workspace"
-msgstr ""
+msgstr "このアプリケーションはワークスペースにインストールされていません"
 
 #. js-lingui-id: +4NsfJ
 #: src/engine/core-modules/auth/services/auth.service.ts
@@ -17367,7 +17367,7 @@ msgstr "このアプリケーションのこのバージョンは、既にこの
 #. js-lingui-id: ZadTwW
 #: src/engine/metadata-modules/flat-view-group/utils/assert-view-group-field-values-are-available-or-throw.util.ts
 msgid "This view already has a group for this value"
-msgstr ""
+msgstr "このビューには、この値のグループがすでに存在します"
 
 #. js-lingui-id: QjHLXv
 #: src/engine/api/common/common-query-runners/view/services/view-record-query.service.ts
@@ -18005,7 +18005,7 @@ msgstr "ターン"
 #. js-lingui-id: gtHXbo
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-application-validator.service.ts
 msgid "Twenty's own permissions are set on the role itself"
-msgstr ""
+msgstr "Twenty独自の権限はロール自体に設定されています"
 
 #. js-lingui-id: T+yZIr
 #: src/engine/core-modules/two-factor-authentication/two-factor-authentication.exception.ts
@@ -19264,7 +19264,7 @@ msgstr "接続を開始できませんでした。もう一度お試しくださ
 #. js-lingui-id: PE12ct
 #: src/engine/core-modules/application/connection-provider/connection-provider-api-key-flow.service.ts
 msgid "We could not verify this key: {appErrorMessage}"
-msgstr ""
+msgstr "このキーを確認できませんでした: {appErrorMessage}"
 
 #. js-lingui-id: 3Di+o2
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
@@ -20590,22 +20590,22 @@ msgstr "あなたのロールではこれらのレコードの一部を削除で
 #. placeholder {0}: application.name
 #: src/engine/permissions/application-access/application-access.service.ts
 msgid "Your role does not give access to the {0} app."
-msgstr ""
+msgstr "あなたのロールでは、{0} アプリにアクセスできません。"
 
 #. js-lingui-id: 8EKFaG
 #: src/engine/permissions/permissions.exception.ts
 msgid "Your role does not give access to this app."
-msgstr ""
+msgstr "あなたのロールでは、このアプリにアクセスできません。"
 
 #. js-lingui-id: aDeodc
 #: src/engine/core-modules/logic-function/logic-function-permission/logic-function-permission.service.ts
 msgid "Your role does not grant the permissions {logicFunctionName} requires: {permissionFlagLabels}"
-msgstr ""
+msgstr "あなたのロールには、{logicFunctionName} に必要な権限が付与されていません: {permissionFlagLabels}"
 
 #. js-lingui-id: Bb1AaM
 #: src/engine/permissions/permissions.exception.ts
 msgid "Your role does not grant the permissions this action requires."
-msgstr ""
+msgstr "あなたのロールには、このアクションに必要な権限が付与されていません。"
 
 #. js-lingui-id: XxkUFT
 #: src/engine/permissions/internal/principal/utils/find-user-workspace-role-ids-or-throw.util.ts

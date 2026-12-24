@@ -696,12 +696,12 @@ msgstr "已安装 {appLabel}"
 #. js-lingui-id: izHcjs
 #: src/modules/settings/roles/role-permissions/applications/utils/getRoleApplicationContentDescription.ts
 msgid "{applicationName} adds {countList}"
-msgstr ""
+msgstr "{applicationName} 添加 {countList}"
 
 #. js-lingui-id: Arn2Al
 #: src/modules/settings/roles/role-permissions/applications/utils/getRoleApplicationContentDescription.ts
 msgid "{applicationName} adds no logic functions, agents, skills or MCP servers"
-msgstr ""
+msgstr "{applicationName} 不添加任何逻辑函数、智能体、技能或 MCP 服务器"
 
 #. js-lingui-id: jUUqOu
 #: src/modules/settings/applications/components/SettingsApplicationConnectedMemberActionsCell.tsx
@@ -794,7 +794,7 @@ msgstr "{cardCount, plural, other {批准 # 个操作？}}"
 #. js-lingui-id: QzLd18
 #: src/modules/object-record/object-filter-dropdown/utils/getCategoryFilterDisplayValue.ts
 msgid "{categoryCount, plural, one {# category} other {# categories}}"
-msgstr ""
+msgstr "{categoryCount, plural, other {# 个类别}}"
 
 #. js-lingui-id: JdxLs0
 #: src/modules/activities/emails/components/ChatThreadDisconnectedBanner.tsx
@@ -834,22 +834,22 @@ msgstr ""
 #. js-lingui-id: UiiVsp
 #: src/modules/settings/roles/role-permissions/applications/utils/getRoleApplicationContentDescription.ts
 msgid "{count, plural, one {# agent} other {# agents}}"
-msgstr ""
+msgstr "{count, plural, other {# 个智能体}}"
 
 #. js-lingui-id: ngRyaD
 #: src/modules/settings/roles/role-permissions/applications/utils/getRoleApplicationContentDescription.ts
 msgid "{count, plural, one {# logic function} other {# logic functions}}"
-msgstr ""
+msgstr "{count, plural, other {# 个逻辑函数}}"
 
 #. js-lingui-id: zhr4CQ
 #: src/modules/settings/roles/role-permissions/applications/utils/getRoleApplicationContentDescription.ts
 msgid "{count, plural, one {# MCP server} other {# MCP servers}}"
-msgstr ""
+msgstr "{count, plural, other {# 个 MCP 服务器}}"
 
 #. js-lingui-id: m+pG3Q
 #: src/modules/settings/roles/role-permissions/applications/utils/getRoleApplicationContentDescription.ts
 msgid "{count, plural, one {# skill} other {# skills}}"
-msgstr ""
+msgstr "{count, plural, other {# 项技能}}"
 
 #. js-lingui-id: M9lDqR
 #: src/modules/settings/data-model/fields/forms/number/components/SettingsDataModelFieldNumberForm.tsx
@@ -1051,7 +1051,7 @@ msgstr "已使用 {formattedPercentage}%，{formattedConversationSize} / {format
 #. js-lingui-id: y7P12e
 #: src/modules/settings/billing/components/SettingsBillingApplicationsSection.tsx
 msgid "{freeQuantity} free"
-msgstr ""
+msgstr "{freeQuantity} 个免费"
 
 #. js-lingui-id: d3NhPx
 #: src/modules/validation-rules/utils/getValidationRuleErrorMessage.ts
@@ -1091,7 +1091,7 @@ msgstr "{grantedCreditsDisplay} 积分"
 #. js-lingui-id: u+xxEO
 #: src/modules/settings/roles/role-permissions/permission-flags/utils/getRolePermissionFlagsAccessSummary.ts
 msgid "{grantedPermissionFlagCount} of {permissionFlagCount}"
-msgstr ""
+msgstr "{grantedPermissionFlagCount} 的 {permissionFlagCount}"
 
 #. js-lingui-id: LB2Hw6
 #: src/modules/workflow/workflow-steps/workflow-actions/http-request-action/components/HttpRequestExecutionResult.tsx
@@ -1131,7 +1131,7 @@ msgstr "{importContactsCallRecordingHours, plural, other {{formattedImportContac
 #. js-lingui-id: s3BMNJ
 #: src/modules/settings/billing/components/SettingsBillingApplicationsSection.tsx
 msgid "{includedInPlanQuantity} included in your plan"
-msgstr ""
+msgstr "{includedInPlanQuantity} 个已包含在您的套餐中"
 
 #. js-lingui-id: Vbiz5V
 #: src/modules/marketplace/utils/getPlanQuantityLines.ts
@@ -1321,12 +1321,12 @@ msgstr "{numberOfSelectedItems} 位工作区成员"
 #. js-lingui-id: yHQk+Z
 #: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityItems.ts
 msgid "{objectLabel} form"
-msgstr ""
+msgstr "{objectLabel}表单"
 
 #. js-lingui-id: 88E0bb
 #: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityItems.ts
 msgid "{objectLabel} page"
-msgstr ""
+msgstr "{objectLabel}页面"
 
 #. js-lingui-id: luWGLQ
 #: src/modules/workflow/workflow-variables/utils/generate/generateWaitForEventOutputSchema.ts
@@ -1689,7 +1689,7 @@ msgstr "{totalFieldsCount} 个可见字段"
 #. js-lingui-id: OW811U
 #: src/modules/settings/billing/components/SettingsBillingApplicationsSection.tsx
 msgid "{totalLabel}, included in your plan"
-msgstr ""
+msgstr "{totalLabel}，已包含在您的套餐中"
 
 #. js-lingui-id: sQlMlH
 #: src/utils/format/formatRoundedDuration.ts
@@ -2147,7 +2147,7 @@ msgstr "此工作流的草稿已存在。您确定要删除它吗？"
 #. js-lingui-id: U3OpEP
 #: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityRuleLabel.ts
 msgid "a field"
-msgstr ""
+msgstr "一个字段"
 
 #. js-lingui-id: xk6SkO
 #: src/modules/workflow/workflow-steps/workflow-actions/form-action/components/WorkflowEditActionFormBuilder.tsx
@@ -2467,7 +2467,7 @@ msgstr "操作"
 #. js-lingui-id: ZDUQB7
 #: src/modules/settings/roles/role-permissions/permission-flags/constants/TwentyRolePermissionFlagsPages.ts
 msgid "Actions built into Twenty"
-msgstr ""
+msgstr "Twenty 内置操作"
 
 #. js-lingui-id: ecdYx+
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
@@ -3885,7 +3885,7 @@ msgstr "全部{objectLabelPlural}"
 #. js-lingui-id: cF7bEt
 #: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
 msgid "All actions"
-msgstr ""
+msgstr "所有操作"
 
 #. js-lingui-id: iKzPQM
 #: src/modules/settings/billing/constants/UsageLimitSpenderTypePoolLabels.ts
@@ -3916,7 +3916,7 @@ msgstr "所有应用程序"
 #: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/utils/getWorkflowAiAgentScopePermissions.ts
 msgid "All apps"
-msgstr ""
+msgstr "所有应用"
 
 #. js-lingui-id: QWgUv2
 #: src/modules/inbox/components/NavigationDrawerInboxChannelRolesSubmenu.tsx
@@ -4036,7 +4036,7 @@ msgstr "所有操作"
 #. js-lingui-id: hiSiTl
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
 msgid "All permissions"
-msgstr ""
+msgstr "所有权限"
 
 #. js-lingui-id: gqXMNe
 #: src/modules/settings/unsubscribers/components/filter-dropdown/SettingsUnsubscribersFilterDropdown.tsx
@@ -4068,7 +4068,7 @@ msgstr "所有设置"
 #. js-lingui-id: NihFdJ
 #: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
 msgid "All settings pages"
-msgstr ""
+msgstr "所有设置页面"
 
 #. js-lingui-id: shNsiv
 #: src/modules/settings/admin-panel/config-variables/constants/ConfigVariableSourceOptions.ts
@@ -4137,7 +4137,7 @@ msgstr "所有工作区"
 #. js-lingui-id: y0n8gR
 #: src/modules/settings/roles/role-permissions/permission-flags/utils/getRolePermissionFlagsAccessSummary.ts
 msgid "All, including later ones"
-msgstr ""
+msgstr "全部，包括后续新增的内容"
 
 #. js-lingui-id: h7peZQ
 #: src/modules/settings/experience/components/BrowserNotificationPermissionCardContent.tsx
@@ -4943,7 +4943,7 @@ msgstr "应用"
 #. js-lingui-id: 0q52gw
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRolePermissionsApplicationsSection.tsx
 msgid "Apps installed in this workspace"
-msgstr ""
+msgstr "此工作区中已安装的应用"
 
 #. js-lingui-id: THHN20
 #: src/modules/settings/app-preferences/constants/SettingsAppPreferencesPage.ts
@@ -6266,7 +6266,7 @@ msgstr "通过 API 密钥激活的内置提供商。单击以管理模型。"
 #. js-lingui-id: 2Wc3sr
 #: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsTwentySection.tsx
 msgid "Built-in settings pages and actions"
-msgstr ""
+msgstr "内置设置页面和操作"
 
 #. js-lingui-id: r1LXoG
 #: src/modules/workflow/workflow-trigger/constants/ManualTriggerAvailabilityTypeOptions.ts
@@ -6633,7 +6633,7 @@ msgstr "营销活动已取消计划并返回到您的草稿"
 #. js-lingui-id: TTWSSc
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
 msgid "Can use {applicationName}"
-msgstr ""
+msgstr "可以使用 {applicationName}"
 
 #. js-lingui-id: AnhtKd
 #: src/modules/settings/roles/role-permissions/field-permissions/utils/getReadOnlyFieldLockedReason.ts
@@ -8042,7 +8042,7 @@ msgstr "命令菜单"
 #. js-lingui-id: VWvane
 #: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityItems.ts
 msgid "Command menu · {location}"
-msgstr ""
+msgstr "命令菜单 · {location}"
 
 #. js-lingui-id: rCuQyC
 #. placeholder {0}: formatShortcut({ shortcut: ['Mod', 'K'] })
@@ -10874,7 +10874,7 @@ msgstr "默认国家代码"
 #. js-lingui-id: H9MrHy
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRolePermissionsApplicationsSection.tsx
 msgid "Default for every app without its own setting, with all its permissions"
-msgstr ""
+msgstr "适用于每个没有自身设置的应用的默认值，并包含其所有权限"
 
 #. js-lingui-id: Zrez13
 #: src/modules/settings/admin-panel/ai/components/SettingsAdminAI.tsx
@@ -11508,7 +11508,7 @@ msgstr "拒绝访问"
 #. js-lingui-id: 3M3FGt
 #: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityRuleLabel.ts
 msgid "Depends on this role and {otherTests}"
-msgstr ""
+msgstr "取决于此角色和 {otherTests}"
 
 #. js-lingui-id: Ssdrw4
 #: src/modules/settings/ai/components/SettingsAiModelsTable.tsx
@@ -14140,7 +14140,7 @@ msgstr ""
 #. js-lingui-id: YkRdXs
 #: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityItems.ts
 msgid "Everywhere"
-msgstr ""
+msgstr "所有位置"
 
 #. js-lingui-id: LG6l5T
 #: src/modules/spreadsheet-import/steps/components/MatchColumnsStep/components/UserTableColumn.tsx
@@ -15996,7 +15996,7 @@ msgstr "从 {0} 起，您将被收取 {priceLabel}。"
 #. js-lingui-id: w1dDYQ
 #: src/modules/views/all-views/components/ViewPill.tsx
 msgid "From {applicationName}"
-msgstr ""
+msgstr "来自 {applicationName}"
 
 #. js-lingui-id: aCXNJO
 #: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
@@ -16281,7 +16281,7 @@ msgstr "德国"
 #. js-lingui-id: 9dBggK
 #: src/modules/marketplace/utils/buildApplicationPermissionSummary.ts
 msgid "Get all permissions of {applicationName}"
-msgstr ""
+msgstr "获取 {applicationName} 的所有权限"
 
 #. js-lingui-id: AWtGgd
 #: src/modules/settings/experience/hooks/useSendBrowserTestNotification.tsx
@@ -16893,7 +16893,7 @@ msgstr "在电子邮件域发现中隐藏。成员和受邀者仍然可以看到
 #. js-lingui-id: bf1huJ
 #: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityRuleLabel.ts
 msgid "Hidden from this role"
-msgstr ""
+msgstr "对此角色隐藏"
 
 #. js-lingui-id: vLyv1R
 #: src/modules/object-record/record-group/hooks/useRecordGroupActions.ts
@@ -17668,7 +17668,7 @@ msgstr "包含"
 #. js-lingui-id: VK4voM
 #: src/modules/settings/billing/components/SettingsBillingApplicationsSection.tsx
 msgid "Included in your plan"
-msgstr ""
+msgstr "已包含在您的套餐中"
 
 #. js-lingui-id: 6FtcQl
 #: src/modules/settings/billing/components/internal/SettingsBillingSubscriptionInfoCard.tsx
@@ -17685,17 +17685,17 @@ msgstr "包含"
 #. js-lingui-id: P3i91M
 #: src/modules/settings/roles/role-permissions/permission-flags/constants/TwentyRolePermissionFlagsPages.ts
 msgid "Including actions Twenty adds later"
-msgstr ""
+msgstr "包括 Twenty 后续新增的操作"
 
 #. js-lingui-id: cbRSoL
 #: src/modules/settings/roles/role-permissions/permission-flags/constants/TwentyRolePermissionFlagsPages.ts
 msgid "Including pages Twenty adds later"
-msgstr ""
+msgstr "包括 Twenty 后续新增的页面"
 
 #. js-lingui-id: hpARqh
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
 msgid "Including permissions {applicationName} adds later"
-msgstr ""
+msgstr "包括 {applicationName} 后续新增的权限"
 
 #. js-lingui-id: RLj2uV
 #: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
@@ -19234,7 +19234,7 @@ msgstr "布局模式：{0}"
 #. js-lingui-id: cv+qkb
 #: src/modules/settings/roles/role-permissions/visibility/components/SettingsRolePermissionsVisibilitySection.tsx
 msgid "Layout rules that show or hide things for this role. Change a rule while customizing the layout."
-msgstr ""
+msgstr "用于显示或隐藏此角色内容的布局规则。在自定义布局时更改规则。"
 
 #. js-lingui-id: yU0QVO
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
@@ -23228,7 +23228,7 @@ msgstr "本周期内未报告版本"
 #. js-lingui-id: /ujMzp
 #: src/modules/views/all-views/components/AllViewsListContent.tsx
 msgid "No view found"
-msgstr ""
+msgstr "未找到视图"
 
 #. js-lingui-id: 0uWxPM
 #: src/modules/object-record/record-table/empty-state/utils/getEmptyStateTitle.ts
@@ -23830,12 +23830,12 @@ msgstr "的"
 #. js-lingui-id: az8lvo
 #: src/modules/settings/roles/role-permissions/permission-flags/utils/getRolePermissionFlagsAccessSummary.ts
 msgid "Off"
-msgstr ""
+msgstr "关闭"
 
 #. js-lingui-id: w7Rs/a
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
 msgid "Off stops this role from running its logic functions, agents and skills. Its screens follow page layouts."
-msgstr ""
+msgstr "关闭后，此角色将无法运行其逻辑函数、智能体和技能。其屏幕将遵循页面布局。"
 
 #. js-lingui-id: KNz3EF
 #: src/pages/not-found/NotFound.tsx
@@ -24678,7 +24678,7 @@ msgstr "其他客户端"
 #. js-lingui-id: SQnFAc
 #: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityRuleLabel.ts
 msgid "other conditions"
-msgstr ""
+msgstr "其他条件"
 
 #. js-lingui-id: Pquq4V
 #: src/pages/settings/ai/components/SettingsAiBehaviorSection.tsx
@@ -26027,7 +26027,7 @@ msgstr "私密记录"
 #. js-lingui-id: u1df8v
 #: src/modules/views/all-views/components/ViewPill.tsx
 msgid "Private view"
-msgstr ""
+msgstr "私人视图"
 
 #. js-lingui-id: 3fPjUY
 #: src/modules/settings/billing/constants/BillingPlanLabels.ts
@@ -28168,7 +28168,7 @@ msgstr "角色"
 #. js-lingui-id: 45RHgN
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
 msgid "role app"
-msgstr ""
+msgstr "角色应用"
 
 #. js-lingui-id: l2yKTq
 #: src/modules/object-core/agents/components/CoreAgentNewRoleDraftEffect.tsx
@@ -28306,7 +28306,7 @@ msgstr "红宝石色"
 #. js-lingui-id: oAN4H/
 #: src/modules/settings/roles/role-permissions/visibility/components/SettingsRolePermissionsVisibilitySection.tsx
 msgid "Rule"
-msgstr ""
+msgstr "规则"
 
 #. js-lingui-id: tijGcA
 #: src/modules/validation-rules/components/SettingsValidationRuleEditForm.tsx
@@ -28928,7 +28928,7 @@ msgstr "搜索日历"
 #. js-lingui-id: 7IVpWV
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownCategorySelect.tsx
 msgid "Search category"
-msgstr ""
+msgstr "搜索类别"
 
 #. js-lingui-id: zIEXXG
 #: src/modules/side-panel/pages/move-ai-chat-to-channel/components/SidePanelMoveAiChatToChannelPage.tsx
@@ -29145,7 +29145,7 @@ msgstr "搜索工具"
 #. js-lingui-id: D4Stbw
 #: src/modules/views/all-views/components/AllViewsListContent.tsx
 msgid "Search views"
-msgstr ""
+msgstr "搜索视图"
 
 #. js-lingui-id: YIix5Y
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
@@ -30343,12 +30343,12 @@ msgstr "设置菜单项"
 #. js-lingui-id: RTNqgt
 #: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
 msgid "Settings pages"
-msgstr ""
+msgstr "设置页面"
 
 #. js-lingui-id: 7mQ9FM
 #: src/modules/settings/roles/role-permissions/permission-flags/constants/TwentyRolePermissionFlagsPages.ts
 msgid "Settings pages built into Twenty"
-msgstr ""
+msgstr "Twenty 内置设置页面"
 
 #. js-lingui-id: sWdVbT
 #: src/modules/object-core/agents/components/CoreAgentToolsSection.tsx
@@ -30694,12 +30694,12 @@ msgstr "显示在字段上方，例如说明填写内容及原因"
 #. js-lingui-id: knizUF
 #: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityRuleLabel.ts
 msgid "Shown only to this role"
-msgstr ""
+msgstr "仅向此角色显示"
 
 #. js-lingui-id: IMgAY6
 #: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityRuleLabel.ts
 msgid "Shown to this role and {otherRoles}"
-msgstr ""
+msgstr "向此角色和 {otherRoles} 显示"
 
 #. js-lingui-id: Uy4iQO
 #: src/modules/activities/emails/editor/components/EmailBodyViewMenuSection.tsx
@@ -30722,12 +30722,12 @@ msgstr "侧边栏"
 #. js-lingui-id: uWi2Q+
 #: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityItems.ts
 msgid "Sidebar"
-msgstr ""
+msgstr "侧边栏"
 
 #. js-lingui-id: iRAMvz
 #: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityItems.ts
 msgid "Sidebar · {folderName}"
-msgstr ""
+msgstr "侧边栏 · {folderName}"
 
 #. js-lingui-id: QWUT9V
 #: src/modules/navigation/components/MainNavigationDrawerContextMenu.tsx
@@ -32253,7 +32253,7 @@ msgstr "标签"
 #. js-lingui-id: d0+XHS
 #: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityItems.ts
 msgid "Tab · {pageLayoutName}"
-msgstr ""
+msgstr "选项卡 · {pageLayoutName}"
 
 #. js-lingui-id: 6kUFOP
 #. placeholder {0}: tabsLength + 1
@@ -32550,7 +32550,7 @@ msgstr "这大约相当于 {formattedNewlyEarnedAiActions} 次 AI 操作。积�
 #. js-lingui-id: AUiPXl
 #: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityRuleLabel.ts
 msgid "the {fieldLabel} field"
-msgstr ""
+msgstr "{fieldLabel} 字段"
 
 #. js-lingui-id: XOno1Y
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingArrangementsSection.tsx
@@ -32701,7 +32701,7 @@ msgstr "此字段的描述"
 #. js-lingui-id: q16Rak
 #: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityRuleLabel.ts
 msgid "the device"
-msgstr ""
+msgstr "该设备"
 
 #. js-lingui-id: xJSPh6
 #: src/modules/settings/members/components/MemberInfosTab.tsx
@@ -32796,7 +32796,7 @@ msgstr "无法加载 MCP 服务器，因此目前无法编辑此步骤。"
 #. js-lingui-id: GTU6lN
 #: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityRuleLabel.ts
 msgid "the member"
-msgstr ""
+msgstr "该成员"
 
 #. js-lingui-id: dlvYjD
 #: src/modules/settings/roles/role-settings/components/SettingsRoleSettings.tsx
@@ -34587,7 +34587,7 @@ msgstr "将 AI 选项卡变成一个收件箱，用于分类、分配、暂缓�
 #. js-lingui-id: z95wg9
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationContentSection.tsx
 msgid "Turning access off stops this role from running these. Event and schedule triggers keep running."
-msgstr ""
+msgstr "关闭访问权限会阻止此角色运行这些内容。事件和计划触发器将继续运行。"
 
 #. js-lingui-id: R3c2/s
 #: src/modules/object-core/agents/components/CoreAgentFormContent.tsx
@@ -34613,7 +34613,7 @@ msgstr "绿松石色"
 #. js-lingui-id: mjtt7m
 #: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsTwentySection.tsx
 msgid "Twenty"
-msgstr ""
+msgstr "Twenty"
 
 #. js-lingui-id: 8pmRvi
 #: src/pages/onboarding/SyncEmails.tsx
@@ -35928,12 +35928,12 @@ msgstr "使用周期"
 #. js-lingui-id: RZCroc
 #: src/modules/marketplace/utils/buildApplicationPermissionSummary.ts
 msgid "Use {applicationName}"
-msgstr ""
+msgstr "使用 {applicationName}"
 
 #. js-lingui-id: zjTNoq
 #: src/modules/marketplace/utils/buildApplicationPermissionSummary.ts
 msgid "Use {applicationName} with all its permissions"
-msgstr ""
+msgstr "使用 {applicationName} 及其所有权限"
 
 #. js-lingui-id: jFGgyP
 #: src/modules/settings/two-factor-authentication/components/TwoFactorAuthenticationBackupCodesSection.tsx
@@ -35948,7 +35948,7 @@ msgstr "使用备用代码或恢复代码"
 #. js-lingui-id: go5F+A
 #: src/modules/marketplace/utils/buildApplicationPermissionSummary.ts
 msgid "Use all apps with all their permissions"
-msgstr ""
+msgstr "使用所有应用及其所有权限"
 
 #. js-lingui-id: SyMU3+
 #: src/modules/marketplace/utils/buildPermissionSummaryFromRoleManifest.ts
@@ -37102,7 +37102,7 @@ msgstr "各语言对此对象显示的内容"
 #. js-lingui-id: c1leg2
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationContentSection.tsx
 msgid "What it runs"
-msgstr ""
+msgstr "其运行的内容"
 
 #. js-lingui-id: R+bEwa
 #: src/modules/validation-rules/components/SettingsValidationRuleForm.tsx
@@ -37341,7 +37341,7 @@ msgstr "小部件"
 #. js-lingui-id: s24z9h
 #: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityItems.ts
 msgid "Widget · {pageLayoutName}"
-msgstr ""
+msgstr "小组件 · {pageLayoutName}"
 
 #. js-lingui-id: v1P7Gm
 #: src/modules/side-panel/pages/page-layout/utils/getPageLayoutPageTitle.ts
@@ -37764,7 +37764,7 @@ msgstr "工作区升级健康状况"
 #. js-lingui-id: Ji0kKk
 #: src/modules/views/all-views/components/ViewPill.tsx
 msgid "Workspace view"
-msgstr ""
+msgstr "工作区视图"
 
 #. js-lingui-id: QZi0YX
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownVisibilityContent.tsx

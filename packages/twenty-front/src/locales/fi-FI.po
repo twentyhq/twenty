@@ -696,12 +696,12 @@ msgstr "{appLabel} asennettu"
 #. js-lingui-id: izHcjs
 #: src/modules/settings/roles/role-permissions/applications/utils/getRoleApplicationContentDescription.ts
 msgid "{applicationName} adds {countList}"
-msgstr ""
+msgstr "{applicationName} lisää {countList}"
 
 #. js-lingui-id: Arn2Al
 #: src/modules/settings/roles/role-permissions/applications/utils/getRoleApplicationContentDescription.ts
 msgid "{applicationName} adds no logic functions, agents, skills or MCP servers"
-msgstr ""
+msgstr "{applicationName} ei lisää logiikkafunktioita, agentteja, taitoja tai MCP-palvelimia"
 
 #. js-lingui-id: jUUqOu
 #: src/modules/settings/applications/components/SettingsApplicationConnectedMemberActionsCell.tsx
@@ -794,7 +794,7 @@ msgstr "{cardCount, plural, one {Hyväksytäänkö # toiminto?} other {Hyväksyt
 #. js-lingui-id: QzLd18
 #: src/modules/object-record/object-filter-dropdown/utils/getCategoryFilterDisplayValue.ts
 msgid "{categoryCount, plural, one {# category} other {# categories}}"
-msgstr ""
+msgstr "{categoryCount, plural, one {# luokka} other {# luokkaa}}"
 
 #. js-lingui-id: JdxLs0
 #: src/modules/activities/emails/components/ChatThreadDisconnectedBanner.tsx
@@ -834,22 +834,22 @@ msgstr "{count, plural, one {{formattedCount} käyttötapahtuma} other {{formatt
 #. js-lingui-id: UiiVsp
 #: src/modules/settings/roles/role-permissions/applications/utils/getRoleApplicationContentDescription.ts
 msgid "{count, plural, one {# agent} other {# agents}}"
-msgstr ""
+msgstr "{count, plural, one {# agentti} other {# agenttia}}"
 
 #. js-lingui-id: ngRyaD
 #: src/modules/settings/roles/role-permissions/applications/utils/getRoleApplicationContentDescription.ts
 msgid "{count, plural, one {# logic function} other {# logic functions}}"
-msgstr ""
+msgstr "{count, plural, one {# logiikkafunktio} other {# logiikkafunktiota}}"
 
 #. js-lingui-id: zhr4CQ
 #: src/modules/settings/roles/role-permissions/applications/utils/getRoleApplicationContentDescription.ts
 msgid "{count, plural, one {# MCP server} other {# MCP servers}}"
-msgstr ""
+msgstr "{count, plural, one {# MCP-palvelin} other {# MCP-palvelinta}}"
 
 #. js-lingui-id: m+pG3Q
 #: src/modules/settings/roles/role-permissions/applications/utils/getRoleApplicationContentDescription.ts
 msgid "{count, plural, one {# skill} other {# skills}}"
-msgstr ""
+msgstr "{count, plural, one {# taito} other {# taitoa}}"
 
 #. js-lingui-id: M9lDqR
 #: src/modules/settings/data-model/fields/forms/number/components/SettingsDataModelFieldNumberForm.tsx
@@ -1051,7 +1051,7 @@ msgstr "{formattedPercentage}% käytetty, {formattedConversationSize}/{formatted
 #. js-lingui-id: y7P12e
 #: src/modules/settings/billing/components/SettingsBillingApplicationsSection.tsx
 msgid "{freeQuantity} free"
-msgstr ""
+msgstr "{freeQuantity} maksutonta"
 
 #. js-lingui-id: d3NhPx
 #: src/modules/validation-rules/utils/getValidationRuleErrorMessage.ts
@@ -1091,7 +1091,7 @@ msgstr "{grantedCreditsDisplay} krediittiä"
 #. js-lingui-id: u+xxEO
 #: src/modules/settings/roles/role-permissions/permission-flags/utils/getRolePermissionFlagsAccessSummary.ts
 msgid "{grantedPermissionFlagCount} of {permissionFlagCount}"
-msgstr ""
+msgstr "{permissionFlagCount}-kohteen {grantedPermissionFlagCount}"
 
 #. js-lingui-id: LB2Hw6
 #: src/modules/workflow/workflow-steps/workflow-actions/http-request-action/components/HttpRequestExecutionResult.tsx
@@ -1131,7 +1131,7 @@ msgstr "{importContactsCallRecordingHours, plural, one {{formattedImportContacts
 #. js-lingui-id: s3BMNJ
 #: src/modules/settings/billing/components/SettingsBillingApplicationsSection.tsx
 msgid "{includedInPlanQuantity} included in your plan"
-msgstr ""
+msgstr "{includedInPlanQuantity} sisältyy tilaukseesi"
 
 #. js-lingui-id: Vbiz5V
 #: src/modules/marketplace/utils/getPlanQuantityLines.ts
@@ -1321,12 +1321,12 @@ msgstr "{numberOfSelectedItems} työtilan jäsentä"
 #. js-lingui-id: yHQk+Z
 #: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityItems.ts
 msgid "{objectLabel} form"
-msgstr ""
+msgstr "{objectLabel}-lomake"
 
 #. js-lingui-id: 88E0bb
 #: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityItems.ts
 msgid "{objectLabel} page"
-msgstr ""
+msgstr "{objectLabel}-sivu"
 
 #. js-lingui-id: luWGLQ
 #: src/modules/workflow/workflow-variables/utils/generate/generateWaitForEventOutputSchema.ts
@@ -1689,7 +1689,7 @@ msgstr "{totalFieldsCount} näkyvää kenttää"
 #. js-lingui-id: OW811U
 #: src/modules/settings/billing/components/SettingsBillingApplicationsSection.tsx
 msgid "{totalLabel}, included in your plan"
-msgstr ""
+msgstr "{totalLabel}, sisältyy tilaukseesi"
 
 #. js-lingui-id: sQlMlH
 #: src/utils/format/formatRoundedDuration.ts
@@ -2147,7 +2147,7 @@ msgstr "Luonnos tälle työprosessille on jo olemassa. Oletko varma, että halua
 #. js-lingui-id: U3OpEP
 #: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityRuleLabel.ts
 msgid "a field"
-msgstr ""
+msgstr "kenttä"
 
 #. js-lingui-id: xk6SkO
 #: src/modules/workflow/workflow-steps/workflow-actions/form-action/components/WorkflowEditActionFormBuilder.tsx
@@ -2467,7 +2467,7 @@ msgstr "Toiminnot"
 #. js-lingui-id: ZDUQB7
 #: src/modules/settings/roles/role-permissions/permission-flags/constants/TwentyRolePermissionFlagsPages.ts
 msgid "Actions built into Twenty"
-msgstr ""
+msgstr "Twentyyn sisäänrakennetut toiminnot"
 
 #. js-lingui-id: ecdYx+
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
@@ -3885,7 +3885,7 @@ msgstr "Kaikki {objectLabelPlural}"
 #. js-lingui-id: cF7bEt
 #: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
 msgid "All actions"
-msgstr ""
+msgstr "Kaikki toiminnot"
 
 #. js-lingui-id: iKzPQM
 #: src/modules/settings/billing/constants/UsageLimitSpenderTypePoolLabels.ts
@@ -3916,7 +3916,7 @@ msgstr "Kaikki sovellukset"
 #: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/utils/getWorkflowAiAgentScopePermissions.ts
 msgid "All apps"
-msgstr ""
+msgstr "Kaikki sovellukset"
 
 #. js-lingui-id: QWgUv2
 #: src/modules/inbox/components/NavigationDrawerInboxChannelRolesSubmenu.tsx
@@ -4036,7 +4036,7 @@ msgstr "Kaikki toiminnot"
 #. js-lingui-id: hiSiTl
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
 msgid "All permissions"
-msgstr ""
+msgstr "Kaikki käyttöoikeudet"
 
 #. js-lingui-id: gqXMNe
 #: src/modules/settings/unsubscribers/components/filter-dropdown/SettingsUnsubscribersFilterDropdown.tsx
@@ -4068,7 +4068,7 @@ msgstr "Kaikki asetukset"
 #. js-lingui-id: NihFdJ
 #: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
 msgid "All settings pages"
-msgstr ""
+msgstr "Kaikki asetussivut"
 
 #. js-lingui-id: shNsiv
 #: src/modules/settings/admin-panel/config-variables/constants/ConfigVariableSourceOptions.ts
@@ -4137,7 +4137,7 @@ msgstr "Kaikki työtilat"
 #. js-lingui-id: y0n8gR
 #: src/modules/settings/roles/role-permissions/permission-flags/utils/getRolePermissionFlagsAccessSummary.ts
 msgid "All, including later ones"
-msgstr ""
+msgstr "Kaikki, myös myöhemmin lisättävät"
 
 #. js-lingui-id: h7peZQ
 #: src/modules/settings/experience/components/BrowserNotificationPermissionCardContent.tsx
@@ -4943,7 +4943,7 @@ msgstr "Sovellukset"
 #. js-lingui-id: 0q52gw
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRolePermissionsApplicationsSection.tsx
 msgid "Apps installed in this workspace"
-msgstr ""
+msgstr "Tähän työtilaan asennetut sovellukset"
 
 #. js-lingui-id: THHN20
 #: src/modules/settings/app-preferences/constants/SettingsAppPreferencesPage.ts
@@ -6266,7 +6266,7 @@ msgstr "Sisäänrakennetut tarjoajat aktivoidaan API-avaimella. Napsauta hallita
 #. js-lingui-id: 2Wc3sr
 #: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsTwentySection.tsx
 msgid "Built-in settings pages and actions"
-msgstr ""
+msgstr "Sisäänrakennetut asetussivut ja toiminnot"
 
 #. js-lingui-id: r1LXoG
 #: src/modules/workflow/workflow-trigger/constants/ManualTriggerAvailabilityTypeOptions.ts
@@ -6633,7 +6633,7 @@ msgstr "Kampanjan ajastus poistettu, ja se on jälleen luonnoksissasi"
 #. js-lingui-id: TTWSSc
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
 msgid "Can use {applicationName}"
-msgstr ""
+msgstr "Voi käyttää sovellusta {applicationName}"
 
 #. js-lingui-id: AnhtKd
 #: src/modules/settings/roles/role-permissions/field-permissions/utils/getReadOnlyFieldLockedReason.ts
@@ -8042,7 +8042,7 @@ msgstr "Komentovalikko"
 #. js-lingui-id: VWvane
 #: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityItems.ts
 msgid "Command menu · {location}"
-msgstr ""
+msgstr "Komentovalikko · {location}"
 
 #. js-lingui-id: rCuQyC
 #. placeholder {0}: formatShortcut({ shortcut: ['Mod', 'K'] })
@@ -10874,7 +10874,7 @@ msgstr "Oletusmaakoodi"
 #. js-lingui-id: H9MrHy
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRolePermissionsApplicationsSection.tsx
 msgid "Default for every app without its own setting, with all its permissions"
-msgstr ""
+msgstr "Oletusasetus kaikille sovelluksille, joilla ei ole omaa asetusta, kaikkine käyttöoikeuksineen"
 
 #. js-lingui-id: Zrez13
 #: src/modules/settings/admin-panel/ai/components/SettingsAdminAI.tsx
@@ -11508,7 +11508,7 @@ msgstr "Estä käyttöoikeus"
 #. js-lingui-id: 3M3FGt
 #: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityRuleLabel.ts
 msgid "Depends on this role and {otherTests}"
-msgstr ""
+msgstr "Riippuu tästä roolista ja {otherTests}"
 
 #. js-lingui-id: Ssdrw4
 #: src/modules/settings/ai/components/SettingsAiModelsTable.tsx
@@ -14140,7 +14140,7 @@ msgstr ""
 #. js-lingui-id: YkRdXs
 #: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityItems.ts
 msgid "Everywhere"
-msgstr ""
+msgstr "Kaikkialla"
 
 #. js-lingui-id: LG6l5T
 #: src/modules/spreadsheet-import/steps/components/MatchColumnsStep/components/UserTableColumn.tsx
@@ -15996,7 +15996,7 @@ msgstr "Alkaen {0}, sinulta veloitetaan {priceLabel}."
 #. js-lingui-id: w1dDYQ
 #: src/modules/views/all-views/components/ViewPill.tsx
 msgid "From {applicationName}"
-msgstr ""
+msgstr "Kohteesta {applicationName}"
 
 #. js-lingui-id: aCXNJO
 #: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
@@ -16281,7 +16281,7 @@ msgstr "Saksa"
 #. js-lingui-id: 9dBggK
 #: src/modules/marketplace/utils/buildApplicationPermissionSummary.ts
 msgid "Get all permissions of {applicationName}"
-msgstr ""
+msgstr "Hanki kaikki sovelluksen {applicationName} käyttöoikeudet"
 
 #. js-lingui-id: AWtGgd
 #: src/modules/settings/experience/hooks/useSendBrowserTestNotification.tsx
@@ -16893,7 +16893,7 @@ msgstr "Piilotettu sähköpostiverkkotunnuksen löydettävyydestä. Jäsenet ja 
 #. js-lingui-id: bf1huJ
 #: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityRuleLabel.ts
 msgid "Hidden from this role"
-msgstr ""
+msgstr "Piilotettu tältä roolilta"
 
 #. js-lingui-id: vLyv1R
 #: src/modules/object-record/record-group/hooks/useRecordGroupActions.ts
@@ -17668,7 +17668,7 @@ msgstr "Sisältyy"
 #. js-lingui-id: VK4voM
 #: src/modules/settings/billing/components/SettingsBillingApplicationsSection.tsx
 msgid "Included in your plan"
-msgstr ""
+msgstr "Sisältyy tilaukseesi"
 
 #. js-lingui-id: 6FtcQl
 #: src/modules/settings/billing/components/internal/SettingsBillingSubscriptionInfoCard.tsx
@@ -17685,17 +17685,17 @@ msgstr "Sisältää"
 #. js-lingui-id: P3i91M
 #: src/modules/settings/roles/role-permissions/permission-flags/constants/TwentyRolePermissionFlagsPages.ts
 msgid "Including actions Twenty adds later"
-msgstr ""
+msgstr "Mukaan lukien toiminnot, jotka Twenty lisää myöhemmin"
 
 #. js-lingui-id: cbRSoL
 #: src/modules/settings/roles/role-permissions/permission-flags/constants/TwentyRolePermissionFlagsPages.ts
 msgid "Including pages Twenty adds later"
-msgstr ""
+msgstr "Mukaan lukien sivut, jotka Twenty lisää myöhemmin"
 
 #. js-lingui-id: hpARqh
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
 msgid "Including permissions {applicationName} adds later"
-msgstr ""
+msgstr "Mukaan lukien käyttöoikeudet, jotka {applicationName} lisää myöhemmin"
 
 #. js-lingui-id: RLj2uV
 #: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
@@ -19234,7 +19234,7 @@ msgstr "Asettelutila: {0}"
 #. js-lingui-id: cv+qkb
 #: src/modules/settings/roles/role-permissions/visibility/components/SettingsRolePermissionsVisibilitySection.tsx
 msgid "Layout rules that show or hide things for this role. Change a rule while customizing the layout."
-msgstr ""
+msgstr "Asettelusäännöt, jotka näyttävät tai piilottavat asioita tälle roolille. Muuta sääntöä asettelua mukauttaessasi."
 
 #. js-lingui-id: yU0QVO
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
@@ -23228,7 +23228,7 @@ msgstr "Tällä ajanjaksolla ei raportoitu versiota"
 #. js-lingui-id: /ujMzp
 #: src/modules/views/all-views/components/AllViewsListContent.tsx
 msgid "No view found"
-msgstr ""
+msgstr "Näkymää ei löytynyt"
 
 #. js-lingui-id: 0uWxPM
 #: src/modules/object-record/record-table/empty-state/utils/getEmptyStateTitle.ts
@@ -23830,12 +23830,12 @@ msgstr "Kohteesta"
 #. js-lingui-id: az8lvo
 #: src/modules/settings/roles/role-permissions/permission-flags/utils/getRolePermissionFlagsAccessSummary.ts
 msgid "Off"
-msgstr ""
+msgstr "Pois"
 
 #. js-lingui-id: w7Rs/a
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
 msgid "Off stops this role from running its logic functions, agents and skills. Its screens follow page layouts."
-msgstr ""
+msgstr "Pois käytöstä estää tätä roolia suorittamasta sen logiikkatoimintoja, agentteja ja taitoja. Sen näytöt noudattavat sivuasetteluja."
 
 #. js-lingui-id: KNz3EF
 #: src/pages/not-found/NotFound.tsx
@@ -24678,7 +24678,7 @@ msgstr "Muut asiakasohjelmat"
 #. js-lingui-id: SQnFAc
 #: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityRuleLabel.ts
 msgid "other conditions"
-msgstr ""
+msgstr "muut ehdot"
 
 #. js-lingui-id: Pquq4V
 #: src/pages/settings/ai/components/SettingsAiBehaviorSection.tsx
@@ -26027,7 +26027,7 @@ msgstr "Yksityiset tietueet"
 #. js-lingui-id: u1df8v
 #: src/modules/views/all-views/components/ViewPill.tsx
 msgid "Private view"
-msgstr ""
+msgstr "Yksityinen näkymä"
 
 #. js-lingui-id: 3fPjUY
 #: src/modules/settings/billing/constants/BillingPlanLabels.ts
@@ -28168,7 +28168,7 @@ msgstr "Rooli"
 #. js-lingui-id: 45RHgN
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
 msgid "role app"
-msgstr ""
+msgstr "roolisovellus"
 
 #. js-lingui-id: l2yKTq
 #: src/modules/object-core/agents/components/CoreAgentNewRoleDraftEffect.tsx
@@ -28306,7 +28306,7 @@ msgstr "Rubiini"
 #. js-lingui-id: oAN4H/
 #: src/modules/settings/roles/role-permissions/visibility/components/SettingsRolePermissionsVisibilitySection.tsx
 msgid "Rule"
-msgstr ""
+msgstr "Sääntö"
 
 #. js-lingui-id: tijGcA
 #: src/modules/validation-rules/components/SettingsValidationRuleEditForm.tsx
@@ -28928,7 +28928,7 @@ msgstr "Hae kalentereita"
 #. js-lingui-id: 7IVpWV
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownCategorySelect.tsx
 msgid "Search category"
-msgstr ""
+msgstr "Etsi luokkaa"
 
 #. js-lingui-id: zIEXXG
 #: src/modules/side-panel/pages/move-ai-chat-to-channel/components/SidePanelMoveAiChatToChannelPage.tsx
@@ -29145,7 +29145,7 @@ msgstr "Etsi työkaluja"
 #. js-lingui-id: D4Stbw
 #: src/modules/views/all-views/components/AllViewsListContent.tsx
 msgid "Search views"
-msgstr ""
+msgstr "Hae näkymiä"
 
 #. js-lingui-id: YIix5Y
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
@@ -30343,12 +30343,12 @@ msgstr "asetusten valikkokohta"
 #. js-lingui-id: RTNqgt
 #: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
 msgid "Settings pages"
-msgstr ""
+msgstr "Asetussivut"
 
 #. js-lingui-id: 7mQ9FM
 #: src/modules/settings/roles/role-permissions/permission-flags/constants/TwentyRolePermissionFlagsPages.ts
 msgid "Settings pages built into Twenty"
-msgstr ""
+msgstr "Twentyyn sisäänrakennetut asetussivut"
 
 #. js-lingui-id: sWdVbT
 #: src/modules/object-core/agents/components/CoreAgentToolsSection.tsx
@@ -30694,12 +30694,12 @@ msgstr "Näytetään kenttien yläpuolella, esimerkiksi mitä täytetään ja mi
 #. js-lingui-id: knizUF
 #: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityRuleLabel.ts
 msgid "Shown only to this role"
-msgstr ""
+msgstr "Näytetään vain tälle roolille"
 
 #. js-lingui-id: IMgAY6
 #: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityRuleLabel.ts
 msgid "Shown to this role and {otherRoles}"
-msgstr ""
+msgstr "Näytetään tälle roolille ja {otherRoles}"
 
 #. js-lingui-id: Uy4iQO
 #: src/modules/activities/emails/editor/components/EmailBodyViewMenuSection.tsx
@@ -30722,12 +30722,12 @@ msgstr "Sivupaneeli"
 #. js-lingui-id: uWi2Q+
 #: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityItems.ts
 msgid "Sidebar"
-msgstr ""
+msgstr "Sivupalkki"
 
 #. js-lingui-id: iRAMvz
 #: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityItems.ts
 msgid "Sidebar · {folderName}"
-msgstr ""
+msgstr "Sivupalkki · {folderName}"
 
 #. js-lingui-id: QWUT9V
 #: src/modules/navigation/components/MainNavigationDrawerContextMenu.tsx
@@ -32253,7 +32253,7 @@ msgstr "Välilehti"
 #. js-lingui-id: d0+XHS
 #: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityItems.ts
 msgid "Tab · {pageLayoutName}"
-msgstr ""
+msgstr "Välilehti · {pageLayoutName}"
 
 #. js-lingui-id: 6kUFOP
 #. placeholder {0}: tabsLength + 1
@@ -32550,7 +32550,7 @@ msgstr "Se vastaa noin {formattedNewlyEarnedAiActions} tekoälytoimintoa. Kredii
 #. js-lingui-id: AUiPXl
 #: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityRuleLabel.ts
 msgid "the {fieldLabel} field"
-msgstr ""
+msgstr "{fieldLabel}-kenttä"
 
 #. js-lingui-id: XOno1Y
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingArrangementsSection.tsx
@@ -32701,7 +32701,7 @@ msgstr "Tämän kentän kuvaus"
 #. js-lingui-id: q16Rak
 #: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityRuleLabel.ts
 msgid "the device"
-msgstr ""
+msgstr "laite"
 
 #. js-lingui-id: xJSPh6
 #: src/modules/settings/members/components/MemberInfosTab.tsx
@@ -32796,7 +32796,7 @@ msgstr "MCP-palvelimia ei voitu ladata, joten tätä vaihetta ei voi muokata juu
 #. js-lingui-id: GTU6lN
 #: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityRuleLabel.ts
 msgid "the member"
-msgstr ""
+msgstr "jäsen"
 
 #. js-lingui-id: dlvYjD
 #: src/modules/settings/roles/role-settings/components/SettingsRoleSettings.tsx
@@ -34587,7 +34587,7 @@ msgstr "Muuta AI-välilehti saapuneiksi, jotta voit luokitella, osoittaa, torkut
 #. js-lingui-id: z95wg9
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationContentSection.tsx
 msgid "Turning access off stops this role from running these. Event and schedule triggers keep running."
-msgstr ""
+msgstr "Käyttöoikeuden poistaminen estää tätä roolia suorittamasta näitä. Tapahtuma- ja aikataulukäynnistimet jatkavat toimintaansa."
 
 #. js-lingui-id: R3c2/s
 #: src/modules/object-core/agents/components/CoreAgentFormContent.tsx
@@ -34613,7 +34613,7 @@ msgstr "Turkoosi"
 #. js-lingui-id: mjtt7m
 #: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsTwentySection.tsx
 msgid "Twenty"
-msgstr ""
+msgstr "Twenty"
 
 #. js-lingui-id: 8pmRvi
 #: src/pages/onboarding/SyncEmails.tsx
@@ -35928,12 +35928,12 @@ msgstr "Käyttöjakso"
 #. js-lingui-id: RZCroc
 #: src/modules/marketplace/utils/buildApplicationPermissionSummary.ts
 msgid "Use {applicationName}"
-msgstr ""
+msgstr "Käytä sovellusta {applicationName}"
 
 #. js-lingui-id: zjTNoq
 #: src/modules/marketplace/utils/buildApplicationPermissionSummary.ts
 msgid "Use {applicationName} with all its permissions"
-msgstr ""
+msgstr "Käytä sovellusta {applicationName} kaikkine käyttöoikeuksineen"
 
 #. js-lingui-id: jFGgyP
 #: src/modules/settings/two-factor-authentication/components/TwoFactorAuthenticationBackupCodesSection.tsx
@@ -35948,7 +35948,7 @@ msgstr "Käytä vara- tai palautuskoodia"
 #. js-lingui-id: go5F+A
 #: src/modules/marketplace/utils/buildApplicationPermissionSummary.ts
 msgid "Use all apps with all their permissions"
-msgstr ""
+msgstr "Käytä kaikkia sovelluksia kaikkine käyttöoikeuksineen"
 
 #. js-lingui-id: SyMU3+
 #: src/modules/marketplace/utils/buildPermissionSummaryFromRoleManifest.ts
@@ -37102,7 +37102,7 @@ msgstr "Mitä kukin kieli näyttää tälle objektille"
 #. js-lingui-id: c1leg2
 #: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationContentSection.tsx
 msgid "What it runs"
-msgstr ""
+msgstr "Mitä se suorittaa"
 
 #. js-lingui-id: R+bEwa
 #: src/modules/validation-rules/components/SettingsValidationRuleForm.tsx
@@ -37341,7 +37341,7 @@ msgstr "Widget"
 #. js-lingui-id: s24z9h
 #: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityItems.ts
 msgid "Widget · {pageLayoutName}"
-msgstr ""
+msgstr "Pienoisohjelma · {pageLayoutName}"
 
 #. js-lingui-id: v1P7Gm
 #: src/modules/side-panel/pages/page-layout/utils/getPageLayoutPageTitle.ts
@@ -37764,7 +37764,7 @@ msgstr "Työtilan päivitysten terveystila"
 #. js-lingui-id: Ji0kKk
 #: src/modules/views/all-views/components/ViewPill.tsx
 msgid "Workspace view"
-msgstr ""
+msgstr "Työtilan näkymä"
 
 #. js-lingui-id: QZi0YX
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownVisibilityContent.tsx
