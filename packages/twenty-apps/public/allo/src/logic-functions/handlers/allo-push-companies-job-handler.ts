@@ -129,6 +129,10 @@ export const alloPushCompaniesJobHandler = async (
   }
 
   if (!resolveAlloSettings(process.env).isContactSyncEnabled) {
+    console.log(
+      `[allo] ${payload.companyIds.length} queued companies not sent: the contact sync is off`,
+    );
+
     return { success: true, updatedCompanyCount: 0 };
   }
 
@@ -161,6 +165,10 @@ export const alloPushCompaniesJobHandler = async (
       pendingCompanyIds = pendingCompanyIds.slice(1);
     }
 
+    console.log(
+      `[allo] Sent ${updatedCompanyCount} of ${knownCompanies.length} companies to Allo connection ${connectedAccountId}`,
+    );
+
     return { success: true, updatedCompanyCount };
   } catch (error) {
     const message = `[allo] Could not push companies to Allo connection ${connectedAccountId}: ${toErrorMessage(error)}`;
@@ -182,6 +190,10 @@ export const alloPushCompaniesJobHandler = async (
       attempt: attempt + 1,
       delayMilliseconds: getAlloPushRetryDelayMilliseconds(attempt),
     });
+
+    console.warn(
+      `${message}. Sent ${updatedCompanyCount} companies, attempt ${attempt + 1} of ${ALLO_PUSH_MAX_ATTEMPTS} is scheduled for the remaining ${pendingCompanyIds.length}`,
+    );
 
     return { success: false, error: message, nextAttempt: attempt + 1 };
   }
