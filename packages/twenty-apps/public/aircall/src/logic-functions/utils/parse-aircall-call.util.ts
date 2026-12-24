@@ -43,7 +43,10 @@ export const parseAircallCall = (value: unknown): AircallCall | null => {
       value.raw_digits !== ANONYMOUS_CALLER
         ? value.raw_digits
         : null,
-    externalName: buildFullName([contact.first_name, contact.last_name]),
+    externalName: buildFullName([
+      parseText(contact.first_name),
+      parseText(contact.last_name),
+    ]),
     lineNumber: parseText(line.digits),
     lineName: parseText(line.name),
     teammateName: parseText(teammate.name),

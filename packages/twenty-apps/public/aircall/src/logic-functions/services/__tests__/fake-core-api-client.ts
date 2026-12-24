@@ -1,21 +1,12 @@
-type FakeRecord = { id: string; deletedAt?: string };
+import { isDefined } from 'twenty-sdk/utils';
 
-type FakePerson = {
-  id: string;
-  name?: { firstName: string; lastName: string };
-  phones: {
-    primaryPhoneNumber?: string;
-    primaryPhoneCallingCode?: string;
-    additionalPhones?: { number: string; callingCode: string }[];
-  };
-};
+type FakeRecord = { id: string; deletedAt?: string };
 
 type FakeWorkspaceMember = { id: string; userEmail: string };
 
 type FakeQuery = {
   calls?: { __args: { filter: { id: { eq: string } } } };
   callParticipants?: { __args: { filter: { id: { in: string[] } } } };
-  people?: object;
   workspaceMembers?: {
     __args: { filter: { userEmail: { ilike: string } } };
   };
@@ -28,14 +19,13 @@ type FakeMutation = {
 
 const calls = new Map<string, FakeRecord>();
 const callParticipants = new Map<string, FakeRecord>();
-const people: FakePerson[] = [];
 const workspaceMembers: FakeWorkspaceMember[] = [];
 const failures: Error[] = [];
 
 const throwNextFailure = () => {
   const failure = failures.shift();
 
-  if (failure !== undefined) {
+  if (isDefined(failure)) {
     throw failure;
   }
 };
@@ -69,13 +59,11 @@ const insertOrThrow = ({
 export const fakeCoreApi = {
   calls,
   callParticipants,
-  people,
   workspaceMembers,
   failures,
   reset: () => {
     calls.clear();
     callParticipants.clear();
-    people.length = 0;
     workspaceMembers.length = 0;
     failures.length = 0;
   },
@@ -84,16 +72,16 @@ export const fakeCoreApi = {
       query = async (query: FakeQuery) => {
         throwNextFailure();
 
-        if (query.calls !== undefined) {
+        if (isDefined(query.calls)) {
           const deletedCalls = findRecords({
             records: calls,
             ids: [query.calls.__args.filter.id.eq],
-          }).filter(({ deletedAt }) => deletedAt !== undefined);
+          }).filter(({ deletedAt }) => isDefined(deletedAt));
 
           return { calls: toConnection(deletedCalls) };
         }
 
-        if (query.callParticipants !== undefined) {
+        if (isDefined(query.callParticipants)) {
           return {
             callParticipants: toConnection(
               findRecords({
@@ -104,7 +92,7 @@ export const fakeCoreApi = {
           };
         }
 
-        if (query.workspaceMembers !== undefined) {
+        if (isDefined(query.workspaceMembers)) {
           const email =
             query.workspaceMembers.__args.filter.userEmail.ilike.toLowerCase();
 
@@ -115,7 +103,7 @@ export const fakeCoreApi = {
           };
         }
 
-        return { people: toConnection(people) };
+        return {};
       };
 
       // Like Twenty, an upsert restores a deleted record
@@ -127,7 +115,7 @@ export const fakeCoreApi = {
 
         if (createCall?.__args.upsert === true) {
           calls.set(createCall.__args.data.id, createCall.__args.data);
-        } else if (createCall !== undefined) {
+        } else if (isDefined(createCall)) {
           insertOrThrow({ records: calls, record: createCall.__args.data });
         }
 

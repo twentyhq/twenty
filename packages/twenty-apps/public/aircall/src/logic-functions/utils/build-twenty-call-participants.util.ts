@@ -15,7 +15,6 @@ const buildPhoneHandle = (phoneNumber: string | null): string | null => {
 export const buildTwentyCallParticipants = ({
   call,
   callId,
-  personId,
   workspaceMemberId,
 }: {
   call: Pick<
@@ -29,7 +28,6 @@ export const buildTwentyCallParticipants = ({
     | 'teammateName'
   >;
   callId: string;
-  personId: string | null;
   workspaceMemberId: string | null;
 }): TwentyCallParticipant[] => {
   const isInbound = call.direction === 'INBOUND';
@@ -41,7 +39,6 @@ export const buildTwentyCallParticipants = ({
       role: isInbound ? 'FROM' : 'TO',
       handle: buildPhoneHandle(call.externalNumber),
       displayName: call.externalName,
-      personId,
       workspaceMemberId: null,
     },
     {
@@ -50,7 +47,6 @@ export const buildTwentyCallParticipants = ({
       role: isInbound ? 'TO' : 'FROM',
       handle: buildPhoneHandle(call.lineNumber),
       displayName: call.teammateName ?? call.lineName,
-      personId: null,
       workspaceMemberId,
     },
   ];

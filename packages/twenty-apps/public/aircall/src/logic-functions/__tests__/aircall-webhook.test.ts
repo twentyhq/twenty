@@ -97,23 +97,7 @@ describe('aircallWebhookHandler', () => {
     ]);
   });
 
-  it('should link the call to the person who has the number and to the teammate', async () => {
-    fakeCoreApi.people.push(
-      {
-        id: 'person-other-country',
-        phones: {
-          primaryPhoneNumber: '8001234567',
-          primaryPhoneCallingCode: '+44',
-        },
-      },
-      {
-        id: 'person-1',
-        name: { firstName: 'Gary', lastName: 'Jennings' },
-        phones: {
-          additionalPhones: [{ number: '8001234567', callingCode: '+1' }],
-        },
-      },
-    );
+  it('should add both sides of the call and link the teammate', async () => {
     fakeCoreApi.workspaceMembers.push({
       id: 'member-1',
       userEmail: 'john.doe@acme.com',
@@ -123,7 +107,6 @@ describe('aircallWebhookHandler', () => {
 
     const [call] = fakeCoreApi.calls.values();
 
-    expect(call).toMatchObject({ title: 'Call with Gary Jennings' });
     expect([...fakeCoreApi.callParticipants.values()]).toEqual([
       {
         id: expect.any(String),
@@ -131,7 +114,6 @@ describe('aircallWebhookHandler', () => {
         role: 'FROM',
         handle: '+18001234567',
         displayName: null,
-        personId: 'person-1',
         workspaceMemberId: null,
       },
       {
@@ -140,7 +122,6 @@ describe('aircallWebhookHandler', () => {
         role: 'TO',
         handle: '+33176111111',
         displayName: 'John Doe',
-        personId: null,
         workspaceMemberId: 'member-1',
       },
     ]);

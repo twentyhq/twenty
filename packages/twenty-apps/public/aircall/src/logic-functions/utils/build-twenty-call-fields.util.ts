@@ -18,25 +18,18 @@ const getCallStatus = ({
 };
 
 export const buildTwentyCallFields = ({
-  call: {
-    id,
-    direction,
-    startedAt,
-    answeredAt,
-    endedAt,
-    hasVoicemail,
-    externalNumber,
-    externalName,
-  },
-  personName,
-}: {
-  call: Omit<
-    AircallCall,
-    'lineNumber' | 'lineName' | 'teammateName' | 'teammateEmail'
-  >;
-  personName: string | null;
-}): TwentyCallFields => ({
-  title: `Call with ${personName ?? externalName ?? externalNumber ?? 'unknown number'}`,
+  id,
+  direction,
+  startedAt,
+  answeredAt,
+  endedAt,
+  hasVoicemail,
+  externalNumber,
+}: Omit<
+  AircallCall,
+  'externalName' | 'lineNumber' | 'lineName' | 'teammateName' | 'teammateEmail'
+>): TwentyCallFields => ({
+  title: `Call with ${externalNumber ?? 'unknown number'}`,
   direction,
   status: getCallStatus({ answeredAt, hasVoicemail }),
   startedAt,

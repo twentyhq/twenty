@@ -8,8 +8,7 @@ import { DEFAULT_ROLE_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-ident
 export default defineApplicationRole({
   universalIdentifier: DEFAULT_ROLE_UNIVERSAL_IDENTIFIER,
   label: 'Aircall sync role',
-  description:
-    'Saves Aircall calls in Twenty, linked to people and workspace members.',
+  description: 'Saves Aircall calls in Twenty, linked to workspace members.',
   recordsPermissions: {
     canReadAllRecords: false,
     canCreateAllRecords: false,
@@ -30,11 +29,6 @@ export default defineApplicationRole({
             .universalIdentifier,
         canReadAllRecords: true,
         canCreateAllRecords: true,
-      },
-      {
-        objectUniversalIdentifier:
-          STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.person.universalIdentifier,
-        canReadAllRecords: true,
       },
       {
         objectUniversalIdentifier:
