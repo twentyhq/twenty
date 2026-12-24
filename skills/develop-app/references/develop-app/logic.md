@@ -123,7 +123,7 @@ for await (const event of streamConversation({ ...conversation, signal })) {
 
 - To request access to every inbox channel, set `canAccessAllInboxChannels: true` at the top level of `defineRole` or `defineApplicationRole`. For access to specific channels, leave it unset or set it to `false` and list the role on those channels.
 - Each role says which installed apps its holders may use: otherwise an app's functions (as AI tools, workflow steps and routes), agents, skills and MCP servers are refused. Its front components and commands still show where page layouts place them and fail with the function's error; a layout's visibility rule hides them from a role. Set `canAccessAllApplications: true` at the top level of `defineRole` or `defineApplicationRole` when the role must call other apps' functions, or list specific apps in `applicationPermissions` (`applicationUniversalIdentifier`, `canAccessApplication`, `canAccessAllPermissionFlags`; unset means `false`, and an entry wins over `canAccessAllApplications`). An app's own token always reaches its own functions. Workspace admins pick specific apps in role settings. Requires `"engines": { "twenty": ">=2.76.0" }`.
-- `canAccessAllAgentChatChannels` is deprecated. The SDK warns when you use it and still writes the old key in manifests for older servers. Existing grants remain valid. If you supply both keys, their values must agree.
+- `canAccessAllAgentChatChannels` is deprecated. The SDK warns when you use it, and the server still reads it from manifests. If you supply both keys, `canAccessAllInboxChannels` wins.
 - Declare what a role can do on records in `recordsPermissions` of `defineRole` / `defineApplicationRole`:
   - `canReadAllRecords`, `canCreateAllRecords`, `canUpdateAllRecords`, `canSoftDeleteAllRecords`, `canDestroyAllRecords` at its top level apply to every object. Create follows update when unset.
   - `objects` lists what differs for one object (`objectUniversalIdentifier`): the same five grants for all its records, `unreadableFields` and `uneditableFields` (field universal identifiers), and `rowLevelRecordsPermissions`.
@@ -281,7 +281,7 @@ It only runs after an approval: a fresh install, an upgrade with nothing pending
 
 Handlers receive `PermissionsApprovalPayload` (`{ approvedVersion: string; approvedPermissions: ApprovedPermissions }`). `approvedPermissions` has the role manifest shape (`recordsPermissions.canReadAllRecords`…, `recordsPermissions.objects` keyed by `objectUniversalIdentifier`, `canAccessAllTools`…, `applicationPermissions` keyed by `applicationUniversalIdentifier`, `permissionFlagUniversalIdentifiers`), where `true` marks access the approval added; see the format at https://docs.twenty.com/developers/extend/apps/config/install-hooks#permissions-approval-hook. Several pending upgrades can be approved at once, so branch on `approvedPermissions` rather than on versions and keep the hook idempotent.
 
-To check whether approval added access to all inbox channels, read `approvedPermissions.canAccessAllInboxChannels ?? approvedPermissions.canAccessAllAgentChatChannels`. Events queued by older servers only carry the deprecated key.
+To check whether approval added access to all inbox channels, read `approvedPermissions.canAccessAllInboxChannels`.
 
 Invoke locally:
 
