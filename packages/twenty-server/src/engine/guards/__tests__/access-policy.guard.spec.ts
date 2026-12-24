@@ -13,6 +13,7 @@ import { type RoleAccess } from 'twenty-shared/application';
 import { FeatureFlagKey } from 'twenty-shared/types';
 import { WorkspaceActivationStatus } from 'twenty-shared/workspace';
 
+import { createEmptyRoleIdsByTarget } from 'src/engine/metadata-modules/role-target/utils/create-empty-role-ids-by-target.util';
 import { ApplicationRegistrationSourceType } from 'src/engine/core-modules/application/application-registration/enums/application-registration-source-type.enum';
 import { JwtTokenTypeEnum } from 'src/engine/core-modules/auth/types/jwt-token-type.enum';
 import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
@@ -1105,12 +1106,10 @@ describe('AccessPolicyGuard', () => {
       canAgentRoleUpdateAllSettings?: boolean;
     }) =>
       mockWorkspaceCacheService.getOrRecompute.mockResolvedValue({
-        userWorkspaceRoleMap: {},
-        flatRoleTargetByAgentIdMaps: {
-          'agent-id': { roleId: 'agent-role-id' },
-        },
-        flatRoleTargetByApplicationIdMaps: {
-          'application-id': { roleId: 'role-id' },
+        roleIdsByTarget: {
+          ...createEmptyRoleIdsByTarget(),
+          agentId: { 'agent-id': ['agent-role-id'] },
+          targetApplicationId: { 'application-id': ['role-id'] },
         },
         flatApplicationMaps: {
           byId: {

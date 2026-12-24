@@ -119,6 +119,21 @@ describe('resolvePaneRoutes', () => {
     },
   );
 
+  it('resolves a new inbox thread as a second page only', () => {
+    expect(
+      resolvePath({ path: '/objects/inboxThreads/split/inbox/new' }),
+    ).toMatchObject({
+      type: 'split',
+      second: {
+        location: { pathname: '/inbox/new' },
+        routePath: AppPath.AiChatInbox,
+      },
+    });
+    expect(
+      resolvePath({ path: '/inbox/new/split/object/company/acme' }),
+    ).toMatchObject({ type: 'single' });
+  });
+
   it.each([
     {
       name: 'a valid first page',

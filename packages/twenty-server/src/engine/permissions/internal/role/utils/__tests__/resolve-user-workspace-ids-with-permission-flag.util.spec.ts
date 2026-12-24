@@ -72,10 +72,12 @@ const buildFlatRoleTarget = (
   agentId: null,
   apiKeyId: null,
   webhookId: null,
+  workflowId: null,
   targetApplicationId: null,
   targetApplicationUniversalIdentifier: null,
   agentUniversalIdentifier: null,
   webhookUniversalIdentifier: null,
+  workflowUniversalIdentifier: null,
   roleUniversalIdentifier: 'role-universal-identifier',
   ...flatRoleTarget,
 });
