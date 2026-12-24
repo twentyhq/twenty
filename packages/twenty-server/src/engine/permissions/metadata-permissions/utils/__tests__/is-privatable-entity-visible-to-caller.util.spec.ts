@@ -5,7 +5,6 @@ import { buildPendingActivationUserAuthContext } from 'src/engine/core-modules/a
 import { buildSystemAuthContext } from 'src/engine/core-modules/auth/utils/build-system-auth-context.util';
 import { buildUserAuthContext } from 'src/engine/core-modules/auth/utils/build-user-auth-context.util';
 import { isPrivatableEntityVisibleToCaller } from 'src/engine/permissions/metadata-permissions/utils/is-privatable-entity-visible-to-caller.util';
-import { type MetadataShareCacheDataMaps } from 'src/engine/permissions/metadata-share/utils/is-metadata-universal-identifier-shared-with-caller.util';
 
 const OWNER_USER_WORKSPACE_ID = 'owner-user-workspace';
 
@@ -46,12 +45,9 @@ const isVisible = ({
   'privatableEntity' | 'authContext'
 >) =>
   isPrivatableEntityVisibleToCaller({
-    metadataName: 'view',
     privatableEntity,
     authContext,
-    metadataShareCacheDataMaps: {
-      featureFlagsMap: {} as MetadataShareCacheDataMaps['featureFlagsMap'],
-    },
+    universalIdentifiersSharedWithCaller: new Set(),
   });
 
 describe('isPrivatableEntityVisibleToCaller', () => {

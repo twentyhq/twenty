@@ -9,7 +9,10 @@ import { type FlatView } from 'src/engine/metadata-modules/flat-view/types/flat-
 import { type IsVisibleToCaller } from 'src/engine/permissions/metadata-permissions/types/is-visible-to-caller.type';
 import { type PrivatableMetadataName } from 'src/engine/permissions/metadata-permissions/types/privatable-metadata-name.type';
 import { isPrivatableEntityVisibleToCaller } from 'src/engine/permissions/metadata-permissions/utils/is-privatable-entity-visible-to-caller.util';
-import { type MetadataShareCacheDataMaps } from 'src/engine/permissions/metadata-share/utils/is-metadata-universal-identifier-shared-with-caller.util';
+import {
+  findUniversalIdentifiersSharedWithCaller,
+  type MetadataShareCacheDataMaps,
+} from 'src/engine/permissions/metadata-share/utils/find-universal-identifiers-shared-with-caller.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 @Injectable()
@@ -25,15 +28,19 @@ export class MetadataVisibilityService {
     metadataName: PrivatableMetadataName;
     authContext?: WorkspaceAuthContext;
   }): Promise<IsVisibleToCaller> {
-    const metadataShareCacheDataMaps =
-      await this.findMetadataShareCacheDataMaps(workspaceId);
+    const universalIdentifiersSharedWithCaller =
+      findUniversalIdentifiersSharedWithCaller({
+        metadataName,
+        authContext,
+        metadataShareCacheDataMaps:
+          await this.findMetadataShareCacheDataMaps(workspaceId),
+      });
 
     return (privatableEntity) =>
       isPrivatableEntityVisibleToCaller({
-        metadataName,
         privatableEntity,
         authContext,
-        metadataShareCacheDataMaps,
+        universalIdentifiersSharedWithCaller,
       });
   }
 

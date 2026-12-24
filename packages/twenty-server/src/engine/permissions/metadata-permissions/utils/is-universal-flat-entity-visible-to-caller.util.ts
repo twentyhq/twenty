@@ -11,7 +11,10 @@ import { type PrivatableEntity } from 'src/engine/permissions/metadata-permissio
 import { type PrivatableMetadataName } from 'src/engine/permissions/metadata-permissions/types/privatable-metadata-name.type';
 import { isPrivatableEntityVisibleToCaller } from 'src/engine/permissions/metadata-permissions/utils/is-privatable-entity-visible-to-caller.util';
 import { isPrivatableMetadataName } from 'src/engine/permissions/metadata-permissions/utils/is-privatable-metadata-name.util';
-import { type MetadataShareCacheDataMaps } from 'src/engine/permissions/metadata-share/utils/is-metadata-universal-identifier-shared-with-caller.util';
+import {
+  findUniversalIdentifiersSharedWithCaller,
+  type MetadataShareCacheDataMaps,
+} from 'src/engine/permissions/metadata-share/utils/find-universal-identifiers-shared-with-caller.util';
 
 type UniversalFlatEntity = {
   universalIdentifier: string;
@@ -111,10 +114,14 @@ export const isUniversalFlatEntityVisibleToCaller = ({
     return (
       !isDefined(privatableEntity) ||
       isPrivatableEntityVisibleToCaller({
-        metadataName: reference.metadataName,
         privatableEntity,
         authContext,
-        metadataShareCacheDataMaps,
+        universalIdentifiersSharedWithCaller:
+          findUniversalIdentifiersSharedWithCaller({
+            metadataName: reference.metadataName,
+            authContext,
+            metadataShareCacheDataMaps,
+          }),
       })
     );
   });

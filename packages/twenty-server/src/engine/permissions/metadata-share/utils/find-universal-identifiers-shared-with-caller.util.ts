@@ -7,6 +7,7 @@ import { createEmptyRoleIdsByTarget } from 'src/engine/metadata-modules/role-tar
 import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-auth-context.guard';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { findFlatMetadataSharesForUserWorkspace } from 'src/engine/permissions/internal/metadata-share/utils/find-flat-metadata-shares-for-user-workspace.util';
+import { type PrivatableMetadataName } from 'src/engine/permissions/metadata-permissions/types/privatable-metadata-name.type';
 import { type WorkspaceCacheOrDerivedCacheDataMap } from 'src/engine/workspace-cache/types/workspace-cache-key.type';
 
 export type MetadataShareCacheDataMaps = Pick<
@@ -20,9 +21,8 @@ export type MetadataShareCacheDataMaps = Pick<
     >
   >;
 
-export const isMetadataUniversalIdentifierSharedWithCaller = ({
+export const findUniversalIdentifiersSharedWithCaller = ({
   metadataName,
-  metadataUniversalIdentifier,
   authContext,
   metadataShareCacheDataMaps: {
     featureFlagsMap,
@@ -30,27 +30,28 @@ export const isMetadataUniversalIdentifierSharedWithCaller = ({
     roleIdsByTarget = createEmptyRoleIdsByTarget(),
   },
 }: {
-  metadataName: string;
-  metadataUniversalIdentifier: string;
-  authContext: WorkspaceAuthContext;
+  metadataName: PrivatableMetadataName;
+  authContext: WorkspaceAuthContext | undefined;
   metadataShareCacheDataMaps: MetadataShareCacheDataMaps;
-}): boolean => {
+}): ReadonlySet<string> => {
   if (
+    !isDefined(authContext) ||
     !isUserAuthContext(authContext) ||
     !featureFlagsMap[FeatureFlagKey.IS_METADATA_SHARING_ENABLED] ||
     !isDefined(flatMetadataShareMaps)
   ) {
-    return false;
+    return new Set();
   }
 
-  return findFlatMetadataSharesForUserWorkspace({
-    userWorkspaceId: authContext.userWorkspaceId,
-    flatMetadataShareMaps,
-    roleIdsByTarget,
-  }).some(
-    (flatMetadataShare) =>
-      flatMetadataShare.metadataName === metadataName &&
-      flatMetadataShare.metadataUniversalIdentifier ===
-        metadataUniversalIdentifier,
+  return new Set(
+    findFlatMetadataSharesForUserWorkspace({
+      userWorkspaceId: authContext.userWorkspaceId,
+      flatMetadataShareMaps,
+      roleIdsByTarget,
+    })
+      .filter(
+        (flatMetadataShare) => flatMetadataShare.metadataName === metadataName,
+      )
+      .map(({ metadataUniversalIdentifier }) => metadataUniversalIdentifier),
   );
 };
