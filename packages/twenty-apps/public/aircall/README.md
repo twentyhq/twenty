@@ -1,0 +1,28 @@
+# Aircall
+
+Logs [Aircall](https://aircall.io) phone calls in Twenty as **Calls**.
+
+This version connects to Aircall. It does not log calls yet.
+
+## Connect Aircall
+
+You need to be an Aircall admin.
+
+1. In Aircall, open **Integrations → API keys** and click **Generate API key**.
+   Copy the **API ID** and the **API token**: Aircall shows the token only once.
+2. In Twenty, open **Settings → Apps → Aircall** and click **Add connection**.
+3. Paste both in the **API key** field, joined by a colon: `API_ID:API_TOKEN`.
+
+## Development
+
+```bash
+yarn install
+yarn lint
+yarn typecheck
+yarn test:unit
+```
+
+`yarn test` installs and then uninstalls the app, so set `TWENTY_API_URL` and
+`TWENTY_API_KEY` to a disposable workspace. It needs the
+[Twenty CLI](https://www.npmjs.com/package/twenty) installed globally, or
+`TWENTY_CLI` set to its path.

@@ -442,9 +442,25 @@ const UNREAD_INBOX_THREAD_RECORD = {
   lastActivityAt: INBOX_THREAD_LAST_ACTIVITY_AT,
 };
 
+const INBOX_THREAD_WITH_AVATAR_RECORD = {
+  __typename: 'InboxThread',
+  id: '20202020-0000-4000-8000-000000000026',
+  title: 'Launch plan',
+  deletedAt: null,
+  lastActivityAt: INBOX_THREAD_LAST_ACTIVITY_AT,
+  avatar: {
+    iconName: null,
+    iconColor: null,
+    emoji: '🚀',
+    backgroundColor: 'blue',
+    files: null,
+  },
+};
+
 const INBOX_THREAD_RECORDS = [
   READ_INBOX_THREAD_RECORD,
   UNREAD_INBOX_THREAD_RECORD,
+  INBOX_THREAD_WITH_AVATAR_RECORD,
 ];
 
 const InboxThreadRecordListRowsStory = () => {
@@ -487,7 +503,7 @@ const InboxThreadRecordListRowsStory = () => {
   );
 };
 
-const expectInboxThreadInitialsAndReadState = async ({
+const expectInboxThreadAvatarsAndReadState = async ({
   canvasElement,
   avatarSize,
 }: {
@@ -495,10 +511,8 @@ const expectInboxThreadInitialsAndReadState = async ({
   avatarSize: number;
 }) => {
   const canvas = within(canvasElement);
-  const [readInboxThreadRow, unreadInboxThreadRow] = canvas.getAllByRole(
-    'button',
-    { name: 'Open record' },
-  );
+  const [readInboxThreadRow, unreadInboxThreadRow, inboxThreadWithAvatarRow] =
+    canvas.getAllByRole('button', { name: 'Open record' });
 
   await expect(
     getComputedStyle(canvas.getByText(READ_INBOX_THREAD_RECORD.title))
@@ -516,6 +530,14 @@ const expectInboxThreadInitialsAndReadState = async ({
   await expect(initial.parentElement?.getBoundingClientRect().width).toBe(
     avatarSize,
   );
+  await expect(
+    within(inboxThreadWithAvatarRow).getByText(
+      INBOX_THREAD_WITH_AVATAR_RECORD.avatar.emoji,
+    ),
+  ).toBeVisible();
+  await expect(
+    within(inboxThreadWithAvatarRow).queryByText('L'),
+  ).not.toBeInTheDocument();
 };
 
 export const InboxThreadRows: Story = {
@@ -566,7 +588,7 @@ export const InboxThreadRows: Story = {
       expect(firstRow.getBoundingClientRect().height).toBe(TWO_LINE_ROW_HEIGHT),
     );
 
-    await expectInboxThreadInitialsAndReadState({
+    await expectInboxThreadAvatarsAndReadState({
       canvasElement,
       avatarSize: 24,
     });
@@ -579,7 +601,7 @@ export const InboxThreadRows: Story = {
       ),
     );
 
-    await expectInboxThreadInitialsAndReadState({
+    await expectInboxThreadAvatarsAndReadState({
       canvasElement,
       avatarSize: 14,
     });
