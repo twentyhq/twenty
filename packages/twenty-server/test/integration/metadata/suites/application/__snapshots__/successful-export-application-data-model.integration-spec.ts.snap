@@ -1088,7 +1088,8 @@ exports[`Application export - data model exports the whole application as a stab
   "relatedRecordPaths": [],
   "roles": [
     {
-      "canAccessAllAgentChatChannels": false,
+      "canAccessAllApplications": false,
+      "canAccessAllInboxChannels": false,
       "canAccessAllTools": false,
       "canBeAssignedToAgents": true,
       "canBeAssignedToApiKeys": false,

@@ -411,6 +411,7 @@ enum AllMetadataName {
   permissionFlag
   relatedRecordPath
   role
+  roleApplication
   rolePermissionFlag
   roleTarget
   rowLevelPermissionPredicate
@@ -899,6 +900,12 @@ type ApplicationMonitoringVersion {
   version: String!
 }
 
+type ApplicationPendingApplicationPermission {
+  applicationUniversalIdentifier: String!
+  canAccessAllPermissionFlags: Boolean!
+  canAccessApplication: Boolean!
+}
+
 type ApplicationPendingObjectRecordsPermissions {
   canCreateAllRecords: Boolean!
   canDestroyAllRecords: Boolean!
@@ -910,7 +917,9 @@ type ApplicationPendingObjectRecordsPermissions {
 }
 
 type ApplicationPendingPermissions {
+  applicationPermissions: [ApplicationPendingApplicationPermission!]!
   canAccessAllAgentChatChannels: Boolean! @deprecated(reason: "Use canAccessAllInboxChannels instead.")
+  canAccessAllApplications: Boolean!
   canAccessAllInboxChannels: Boolean!
   canAccessAllTools: Boolean!
   canUpdateAllSettings: Boolean!
@@ -2094,6 +2103,11 @@ input CreateRelatedRecordPathInput {
 
 input CreateRoleInput {
   canAccessAllAgentChatChannels: Boolean @deprecated(reason: "Use canAccessAllInboxChannels instead.")
+
+  """
+  Applies to applications without their own role application entry: the role can use them with all their permissions
+  """
+  canAccessAllApplications: Boolean
   canAccessAllInboxChannels: Boolean
   canAccessAllTools: Boolean
   canBeAssignedToAgents: Boolean
@@ -3571,6 +3585,8 @@ type MarketplaceAppObject {
 }
 
 type MarketplaceAppRole {
+  applicationPermissions: [MarketplaceAppRoleApplicationPermission!]
+  canAccessAllApplications: Boolean
   canAccessAllInboxChannels: Boolean
   canAccessAllTools: Boolean
   canDestroyAllObjectRecords: Boolean
@@ -3585,6 +3601,12 @@ type MarketplaceAppRole {
   objectPermissions: [MarketplaceAppRoleObjectPermission!]
   permissionFlagUniversalIdentifiers: [String!]
   universalIdentifier: String!
+}
+
+type MarketplaceAppRoleApplicationPermission {
+  applicationUniversalIdentifier: String!
+  canAccessAllPermissionFlags: Boolean
+  canAccessApplication: Boolean
 }
 
 type MarketplaceAppRoleFieldPermission {
@@ -4189,6 +4211,7 @@ type Mutation {
   upsertFieldsWidget(input: UpsertFieldsWidgetInput!): View!
   upsertObjectPermissions(upsertObjectPermissionsInput: UpsertObjectPermissionsInput!): [ObjectPermission!]!
   upsertPermissionFlags(upsertPermissionFlagsInput: UpsertPermissionFlagsInput!): [RolePermissionFlag!]!
+  upsertRoleApplications(upsertRoleApplicationsInput: UpsertRoleApplicationsInput!): [RoleApplication!]!
   upsertRowLevelPermissionRules(input: UpsertRowLevelPermissionRulesInput!): UpsertRowLevelPermissionRulesResult!
   upsertViewWidget(input: UpsertViewWidgetInput!): View!
   upsertWebPushSubscription(input: UpsertWebPushSubscriptionInput!): Boolean!
@@ -4956,7 +4979,6 @@ type Query {
   inboxAttention: InboxAttention!
   isApplicationStopped(applicationUniversalIdentifier: String!): Boolean!
   lineChartData(input: LineChartDataInput!): LineChartData!
-  listPlans: [BillingPlan!]! @deprecated(reason: "Use billingPlans instead.")
   mcpServer(id: UUID!): McpServer
   mcpServers: [McpServer!]!
   messageSuppressions(input: FindMessageSuppressionsInput!): MessageSuppressionList!
@@ -5162,6 +5184,11 @@ type Role {
   applicationId: UUID!
   areRecordPermissionsEditable: Boolean!
   canAccessAllAgentChatChannels: Boolean! @deprecated(reason: "Use canAccessAllInboxChannels instead.")
+
+  """
+  Applies to applications without their own role application entry: the role can use them with all their permissions
+  """
+  canAccessAllApplications: Boolean!
   canAccessAllInboxChannels: Boolean!
   canAccessAllTools: Boolean!
   canBeAssignedToAgents: Boolean!
@@ -5180,12 +5207,27 @@ type Role {
   label: String!
   objectPermissions: [ObjectPermission!]
   permissionFlags: [RolePermissionFlag!]
+  roleApplications: [RoleApplication!]!
   rowLevelPermissionFieldPermissions: [FieldPermission!]
   rowLevelPermissionPredicateGroups: [RowLevelPermissionPredicateGroup!]
   rowLevelPermissionPredicates: [RowLevelPermissionPredicate!]
   rowLevelPermissionRules: [RowLevelPermissionRule!]
   universalIdentifier: UUID
   workspaceMembers: [WorkspaceMember!]!
+}
+
+type RoleApplication {
+  authorizedApplicationId: UUID!
+  canAccessAllPermissionFlags: Boolean!
+  canAccessApplication: Boolean!
+  id: UUID!
+  roleId: UUID!
+}
+
+input RoleApplicationInput {
+  authorizedApplicationId: UUID!
+  canAccessAllPermissionFlags: Boolean!
+  canAccessApplication: Boolean!
 }
 
 type RolePermissionFlag {
@@ -6263,6 +6305,11 @@ input UpdateRoleInput {
 
 input UpdateRolePayload {
   canAccessAllAgentChatChannels: Boolean @deprecated(reason: "Use canAccessAllInboxChannels instead.")
+
+  """
+  Applies to applications without their own role application entry: the role can use them with all their permissions
+  """
+  canAccessAllApplications: Boolean
   canAccessAllInboxChannels: Boolean
   canAccessAllTools: Boolean
   canBeAssignedToAgents: Boolean
@@ -6569,6 +6616,11 @@ input UpsertObjectPermissionsInput {
 
 input UpsertPermissionFlagsInput {
   permissionFlagKeys: [String!]!
+  roleId: UUID!
+}
+
+input UpsertRoleApplicationsInput {
+  roleApplications: [RoleApplicationInput!]!
   roleId: UUID!
 }
 
@@ -6907,6 +6959,7 @@ type UserWorkspace {
   objectRecordsPermissions: [ObjectRecordsPermissions!]
   permissionFlags: [PermissionFlagType!]
   twoFactorAuthenticationMethodSummary: [TwoFactorAuthenticationMethodSummary!]
+  unauthorizedApplicationIds: [UUID!]
   updatedAt: DateTime!
   user: User!
   userId: UUID!

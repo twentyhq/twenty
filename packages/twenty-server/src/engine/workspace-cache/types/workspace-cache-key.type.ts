@@ -1,3 +1,4 @@
+import { type RoleAccess } from 'twenty-shared/application';
 import { type FeatureFlagKey } from 'twenty-shared/types';
 
 import { type CompactFlatFieldMetadataMaps } from 'src/engine/metadata-modules/flat-field-metadata/types/compact-flat-field-metadata-maps.type';
@@ -24,6 +25,7 @@ import { type RoleRecordsPermissions } from 'src/engine/permissions/types/role-r
 export type AdditionalCacheDataMaps = {
   featureFlagsMap: Record<FeatureFlagKey, boolean>;
   rolesPermissions: Record<string, RoleRecordsPermissions>;
+  rolesAccess: Record<string, RoleAccess>;
   apiKeyMap: Record<string, FlatApiKey>;
   flatApplicationMaps: FlatApplicationCacheMaps;
   flatFieldMetadataMapsOrm: FlatEntityMaps<OrmFlatFieldMetadata>;

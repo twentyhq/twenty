@@ -84,6 +84,7 @@ import { MessageQueueService } from 'src/engine/core-modules/message-queue/servi
 import { MetricsService } from 'src/engine/core-modules/metrics/metrics.service';
 import { MetricsKeys } from 'src/engine/core-modules/metrics/types/metrics-keys.type';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
+import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 
 @Injectable()
 export class ApplicationInstallService {
@@ -743,6 +744,7 @@ export class ApplicationInstallService {
       logicFunctionId: flatLogicFunction.id,
       workspaceId,
       payload,
+      authContext: buildSystemAuthContext(workspaceId),
       // This version's connection providers are not synced yet when its pre-install hook runs.
       withheldServerVariableNames:
         getManifestOAuthClientSecretVariableNames(manifest),
@@ -930,6 +932,7 @@ export class ApplicationInstallService {
       logicFunctionId: flatLogicFunction.id,
       workspaceId,
       payload,
+      authContext: buildSystemAuthContext(workspaceId),
     });
 
     if (!isDefined(result)) {

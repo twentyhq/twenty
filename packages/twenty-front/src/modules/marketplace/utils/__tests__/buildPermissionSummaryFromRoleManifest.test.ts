@@ -11,12 +11,14 @@ type TestSummaryOptions = Partial<PermissionSummaryRole> &
 
 const buildPermissionSummaryFromRoleManifest = ({
   objectLabelsByUniversalIdentifier,
+  applicationNamesByUniversalIdentifier,
   appObjectUniversalIdentifiers,
   ...role
 }: TestSummaryOptions) =>
   buildPermissionSummaryFromSummaryRole({
     defaultRole: { recordsPermissions: {}, ...role },
     objectLabelsByUniversalIdentifier,
+    applicationNamesByUniversalIdentifier,
     appObjectUniversalIdentifiers,
   });
 
@@ -444,6 +446,43 @@ describe('buildPermissionSummaryFromRoleManifest', () => {
         'Use all tools',
         'Read and reply in all channels',
         'Manage workflows',
+      ]);
+    });
+
+    it('lists app access after the role-wide grants', () => {
+      const linearApplicationUniversalIdentifier =
+        'b1c2d3e4-0000-4000-8000-0000000000b1';
+      const unknownApplicationUniversalIdentifier =
+        'b1c2d3e4-0000-4000-8000-0000000000b2';
+
+      expect(
+        getLabels({
+          canAccessAllApplications: true,
+          applicationPermissions: [
+            {
+              applicationUniversalIdentifier:
+                linearApplicationUniversalIdentifier,
+              canAccessApplication: true,
+            },
+            {
+              applicationUniversalIdentifier:
+                unknownApplicationUniversalIdentifier,
+              canAccessApplication: true,
+              canAccessAllPermissionFlags: true,
+            },
+            {
+              applicationUniversalIdentifier:
+                linearApplicationUniversalIdentifier,
+            },
+          ],
+          applicationNamesByUniversalIdentifier: {
+            [linearApplicationUniversalIdentifier]: 'Linear',
+          },
+        }),
+      ).toEqual([
+        'Use all apps with all their permissions',
+        'Use Linear',
+        `Use ${unknownApplicationUniversalIdentifier} with all its permissions`,
       ]);
     });
 

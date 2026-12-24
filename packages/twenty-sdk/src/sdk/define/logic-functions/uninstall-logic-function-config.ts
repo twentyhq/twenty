@@ -9,6 +9,7 @@ export type UninstallLogicFunctionConfig = Omit<
   | 'httpRouteTriggerSettings'
   | 'toolTriggerSettings'
   | 'workflowActionTriggerSettings'
+  | 'requiredPermissionFlagUniversalIdentifiers'
   | 'handler'
 > & {
   handler: UninstallHandler;

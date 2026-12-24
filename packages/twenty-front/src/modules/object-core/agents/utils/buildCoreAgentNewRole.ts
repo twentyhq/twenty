@@ -18,6 +18,8 @@ export const buildCoreAgentNewRole = ({
   icon: 'IconLock',
   canUpdateAllSettings: false,
   canAccessAllTools: false,
+  canAccessAllApplications: false,
+  roleApplications: [],
   canAccessAllInboxChannels: false,
   canReadAllObjectRecords: false,
   canUpdateAllObjectRecords: false,

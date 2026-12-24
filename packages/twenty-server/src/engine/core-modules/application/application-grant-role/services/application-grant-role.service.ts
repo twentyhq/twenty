@@ -499,10 +499,12 @@ export class ApplicationGrantRoleService {
       flatObjectMetadataMaps,
       flatObjectPermissionMaps,
       flatRolePermissionFlagMaps,
+      flatRoleApplicationMaps,
     } = await this.workspaceCacheService.getOrRecompute(workspaceId, [
       'flatObjectMetadataMaps',
       'flatObjectPermissionMaps',
       'flatRolePermissionFlagMaps',
+      'flatRoleApplicationMaps',
     ]);
 
     return {
@@ -510,12 +512,14 @@ export class ApplicationGrantRoleService {
         flatRole: requestedFlatRole,
         flatObjectPermissionMaps,
         flatRolePermissionFlagMaps,
+        flatRoleApplicationMaps,
       }),
       grantPermissions: isDefined(grantFlatRole)
         ? fromFlatRoleToGrantRolePermissions({
             flatRole: grantFlatRole,
             flatObjectPermissionMaps,
             flatRolePermissionFlagMaps,
+            flatRoleApplicationMaps,
           })
         : EMPTY_GRANT_ROLE_PERMISSIONS,
       ownObjectUniversalIdentifiers: new Set(
@@ -523,6 +527,7 @@ export class ApplicationGrantRoleService {
           flatApplication.id
         ] ?? [],
       ),
+      ownApplicationUniversalIdentifier: flatApplication.universalIdentifier,
     };
   }
 
