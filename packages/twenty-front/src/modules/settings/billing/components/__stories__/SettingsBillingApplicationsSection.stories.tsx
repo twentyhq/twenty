@@ -5,10 +5,12 @@ import { CatalogDecorator, ComponentDecorator } from 'twenty-ui/testing';
 import { SettingsBillingApplicationsSection } from '@/settings/billing/components/SettingsBillingApplicationsSection';
 import { ApplicationBillingPriceUnit } from '~/generated-metadata/graphql';
 
-const APPLICATION_SUBSCRIPTION_ITEMS = [
+const APPLICATION_ROWS = [
   {
     id: 'linkedin',
-    quantity: 4,
+    billedQuantity: 4,
+    freeQuantity: 0,
+    includedInPlanQuantity: 0,
     unitAmount: 700,
     applicationPricePer: ApplicationBillingPriceUnit.CONNECTED_ACCOUNT,
     applicationName: 'LinkedIn',
@@ -33,7 +35,9 @@ const APPLICATION_SUBSCRIPTION_ITEMS = [
   },
   {
     id: 'slack',
-    quantity: 4,
+    billedQuantity: 4,
+    freeQuantity: 0,
+    includedInPlanQuantity: 0,
     unitAmount: 200,
     applicationPricePer: ApplicationBillingPriceUnit.WORKSPACE_MEMBER,
     applicationName: 'Slack',
@@ -41,19 +45,57 @@ const APPLICATION_SUBSCRIPTION_ITEMS = [
   },
 ];
 
-const YEARLY_APPLICATION_SUBSCRIPTION_ITEMS =
-  APPLICATION_SUBSCRIPTION_ITEMS.map((applicationSubscriptionItem) => ({
-    ...applicationSubscriptionItem,
-    unitAmount: applicationSubscriptionItem.unitAmount * 12,
-  }));
+const YEARLY_APPLICATION_ROWS = APPLICATION_ROWS.map((applicationRow) => ({
+  ...applicationRow,
+  unitAmount: applicationRow.unitAmount * 12,
+}));
+
+const INCLUDED_APPLICATION_ROWS = [
+  {
+    id: 'whatsapp',
+    billedQuantity: 2,
+    freeQuantity: 0,
+    includedInPlanQuantity: 3,
+    unitAmount: 1000,
+    applicationPricePer: ApplicationBillingPriceUnit.CONNECTED_ACCOUNT,
+    applicationName: 'WhatsApp',
+    applicationLogoUrl: null,
+  },
+  {
+    id: 'linkedin',
+    billedQuantity: 0,
+    freeQuantity: 0,
+    includedInPlanQuantity: 1,
+    unitAmount: 0,
+    applicationPricePer: ApplicationBillingPriceUnit.CONNECTED_ACCOUNT,
+    applicationName: 'LinkedIn',
+  },
+  {
+    id: 'telegram',
+    billedQuantity: 3,
+    freeQuantity: 1,
+    includedInPlanQuantity: 2,
+    unitAmount: 500,
+    applicationPricePer: ApplicationBillingPriceUnit.CONNECTED_ACCOUNT,
+    applicationName: 'Telegram',
+  },
+  {
+    id: 'call-recorder',
+    billedQuantity: 0,
+    freeQuantity: 0,
+    includedInPlanQuantity: 1,
+    unitAmount: 0,
+    applicationPricePer: null,
+    applicationName: 'Call recorder',
+  },
+];
 
 const meta: Meta<typeof SettingsBillingApplicationsSection> = {
   title: 'Modules/Settings/Billing/SettingsBillingApplicationsSection',
   component: SettingsBillingApplicationsSection,
   decorators: [ComponentDecorator],
   args: {
-    applicationSubscriptionItems: APPLICATION_SUBSCRIPTION_ITEMS,
-    applicationsCount: 2,
+    applicationRows: APPLICATION_ROWS,
     isYearlyPlan: false,
   },
 };
@@ -103,7 +145,7 @@ export const ConnectedAccountOwnersTooltip: Story = {
 
 export const Yearly: Story = {
   args: {
-    applicationSubscriptionItems: YEARLY_APPLICATION_SUBSCRIPTION_ITEMS,
+    applicationRows: YEARLY_APPLICATION_ROWS,
     isYearlyPlan: true,
   },
   play: async ({ canvasElement }) => {
@@ -111,6 +153,31 @@ export const Yearly: Story = {
 
     expect(await canvas.findByText('4 members × $2 ·')).toBeVisible();
     expect(await canvas.findByText('$8')).toBeVisible();
+  },
+};
+
+export const IncludedInPlan: Story = {
+  args: { applicationRows: INCLUDED_APPLICATION_ROWS },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+
+    expect(await canvas.findByText('4 paid apps')).toBeVisible();
+    expect(
+      await canvas.findByText(
+        '5 accounts, 3 included in your plan · 2 × $10 ·',
+      ),
+    ).toBeVisible();
+    expect(await canvas.findByText('$20')).toBeVisible();
+    expect(
+      await canvas.findByText('1 account, included in your plan ·'),
+    ).toBeVisible();
+    expect(
+      await canvas.findByText(
+        '6 accounts, 1 free, 2 included in your plan · 3 × $5 ·',
+      ),
+    ).toBeVisible();
+    expect(await canvas.findByText('Included in your plan ·')).toBeVisible();
+    expect(await canvas.findAllByText('$0')).toHaveLength(2);
   },
 };
 
@@ -125,19 +192,20 @@ export const Catalog: Story = {
           props: (interval: string) =>
             interval === 'yearly'
               ? {
-                  applicationSubscriptionItems:
-                    YEARLY_APPLICATION_SUBSCRIPTION_ITEMS,
+                  applicationRows: YEARLY_APPLICATION_ROWS,
                   isYearlyPlan: true,
                 }
               : {},
         },
         {
           name: 'items',
-          values: ['paid apps', 'none'],
+          values: ['paid apps', 'included in plan', 'none'],
           props: (items: string) =>
             items === 'none'
-              ? { applicationSubscriptionItems: [], applicationsCount: 0 }
-              : {},
+              ? { applicationRows: [] }
+              : items === 'included in plan'
+                ? { applicationRows: INCLUDED_APPLICATION_ROWS }
+                : {},
         },
       ],
     },

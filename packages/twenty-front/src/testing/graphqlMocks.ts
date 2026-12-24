@@ -16,6 +16,7 @@ import { mockedPublicWorkspaceDataBySubdomain } from '~/testing/mock-data/public
 import { mockedUserData } from '~/testing/mock-data/users';
 
 import { GET_PUBLIC_WORKSPACE_DATA_BY_DOMAIN } from '@/auth/graphql/queries/getPublicWorkspaceDataByDomain';
+import { GET_BILLING_APPLICATION_INCLUSIONS } from '@/settings/billing/graphql/queries/getBillingApplicationInclusions';
 import { BILLING_PARTNER_CODE } from '@/settings/billing/graphql/queries/billingPartnerCode';
 import { BILLING_PORTAL_SESSION } from '@/settings/billing/graphql/queries/billingPortalSession';
 import { GET_RESOURCE_CREDIT_USAGE } from '@/settings/billing/graphql/queries/getResourceCreditUsage';
@@ -558,6 +559,10 @@ export const graphqlMocks = {
         },
       });
     }),
+    graphql.query(
+      getOperationName(GET_BILLING_APPLICATION_INCLUSIONS) ?? '',
+      () => HttpResponse.json({ data: { billingApplicationInclusions: [] } }),
+    ),
     graphql.query(getOperationName(BILLING_PARTNER_CODE) ?? '', () => {
       return HttpResponse.json({
         data: {

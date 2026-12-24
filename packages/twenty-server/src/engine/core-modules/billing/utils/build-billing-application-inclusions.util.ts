@@ -1,0 +1,104 @@
+/* @license Enterprise */
+
+import { isDefined } from 'twenty-shared/utils';
+
+import { type BillingApplicationInclusionDTO } from 'src/engine/core-modules/billing/dtos/billing-application-inclusion.dto';
+import { type BillingProductEntity } from 'src/engine/core-modules/billing/entities/billing-product.entity';
+import { type BillingSubscriptionItemEntity } from 'src/engine/core-modules/billing/entities/billing-subscription-item.entity';
+import { type PlanApplicationBilling } from 'src/engine/core-modules/billing/types/plan-application-billing.type';
+import { type DeclaredApplicationPrice } from 'src/engine/core-modules/billing/utils/collect-declared-application-prices.util';
+import { computeApplicationPriceQuantity } from 'src/engine/core-modules/billing/utils/compute-application-price-quantity.util';
+import { computeBillableApplicationProducts } from 'src/engine/core-modules/billing/utils/compute-billable-application-products.util';
+
+export const buildBillingApplicationInclusions = ({
+  declaredPrices,
+  workspaceMemberCount,
+  connectedAccountCountByApplicationId,
+  planApplicationBillingByApplicationUniversalIdentifier,
+  billingSubscriptionItems,
+}: {
+  declaredPrices: DeclaredApplicationPrice[];
+  workspaceMemberCount: number;
+  connectedAccountCountByApplicationId: Map<string, number>;
+  planApplicationBillingByApplicationUniversalIdentifier: Map<
+    string,
+    PlanApplicationBilling
+  >;
+  billingSubscriptionItems: (Pick<
+    BillingSubscriptionItemEntity,
+    'id' | 'quantity'
+  > & {
+    billingProduct: Pick<BillingProductEntity, 'metadata'>;
+  })[];
+}): BillingApplicationInclusionDTO[] =>
+  declaredPrices.flatMap(
+    ({
+      applicationId,
+      applicationUniversalIdentifier,
+      applicationName,
+      price,
+    }) => {
+      const unitCounts = {
+        workspaceMemberCount,
+        connectedAccountCount:
+          connectedAccountCountByApplicationId.get(applicationId) ?? 0,
+      };
+      const usedQuantity = computeApplicationPriceQuantity({
+        price: { per: price.per },
+        ...unitCounts,
+      });
+      const paidQuantity = computeApplicationPriceQuantity({
+        price,
+        ...unitCounts,
+      });
+      const [billableProduct] = computeBillableApplicationProducts({
+        targetApplicationProducts: [
+          {
+            applicationUniversalIdentifier,
+            applicationPriceUniversalIdentifier: price.universalIdentifier,
+            quantity: paidQuantity,
+          },
+        ],
+        workspaceMemberCount,
+        planApplicationBillingByApplicationUniversalIdentifier,
+      });
+
+      const billingSubscriptionItem = billingSubscriptionItems.find(
+        ({ billingProduct: { metadata } }) =>
+          metadata.applicationUniversalIdentifier ===
+            applicationUniversalIdentifier &&
+          metadata.applicationPriceUniversalIdentifier ===
+            price.universalIdentifier,
+      );
+
+      if (!isDefined(billingSubscriptionItem) && isDefined(billableProduct)) {
+        return [];
+      }
+
+      const freeQuantity = usedQuantity - paidQuantity;
+      // The subscription item can lag the plan, and units still billed must not show as included.
+      const includedInPlanQuantity = Math.min(
+        paidQuantity - (billableProduct?.quantity ?? 0),
+        Math.max(
+          0,
+          paidQuantity - Number(billingSubscriptionItem?.quantity ?? 0),
+        ),
+      );
+
+      if (freeQuantity + includedInPlanQuantity === 0) {
+        return [];
+      }
+
+      return [
+        {
+          billingSubscriptionItemId: billingSubscriptionItem?.id ?? null,
+          applicationId,
+          applicationName,
+          priceUniversalIdentifier: price.universalIdentifier,
+          pricePer: price.per ?? null,
+          freeQuantity,
+          includedInPlanQuantity,
+        },
+      ];
+    },
+  );

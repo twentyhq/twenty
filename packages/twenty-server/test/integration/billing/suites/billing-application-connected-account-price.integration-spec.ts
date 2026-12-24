@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import Stripe from 'stripe';
 import { type ObjectLiteral, Repository } from 'typeorm';
 
+import { billingApplicationInclusionsOperationFactory } from 'test/integration/billing/utils/billing-application-inclusions-operation-factory.util';
 import { connectedAccountOwnersOperationFactory } from 'test/integration/billing/utils/connected-account-owners-operation-factory.util';
 import {
   getSeededBillingWorkspaceId,
@@ -29,6 +30,7 @@ import { type ApplicationBillingPrice } from 'twenty-shared/application';
 import { PermissionFlagType } from 'twenty-shared/constants';
 import { ConnectedAccountProvider } from 'twenty-shared/types';
 
+import { type ConnectedAccountBillingNotificationService } from 'src/engine/core-modules/application/connected-account-billing-notification/connected-account-billing-notification.service';
 import { ConnectionProviderExceptionCode } from 'src/engine/core-modules/application/connection-provider/connection-provider-exception-code.enum';
 import { type ConnectionProviderConnectedAccountService } from 'src/engine/core-modules/application/connection-provider/connection-provider-connected-account.service';
 import { type AppOAuthRevokeService } from 'src/engine/core-modules/application/connection-provider/refresh/services/app-oauth-revoke.service';
@@ -599,6 +601,65 @@ describe('Application price per connected account (integration)', () => {
         items: expect.arrayContaining([
           expect.objectContaining({ deleted: true }),
         ]),
+      }),
+    );
+  }, 120000);
+
+  it('notifies and lists as billed only the accounts the plan does not include', async () => {
+    const notifyBillingMembersSpy = jest
+      .spyOn(
+        getAppProviderByClassName<ConnectedAccountBillingNotificationService>(
+          'ConnectedAccountBillingNotificationService',
+        ),
+        'notifyBillingMembers',
+      )
+      .mockResolvedValue(undefined);
+
+    spies.push(notifyBillingMembersSpy);
+
+    await query(
+      `UPDATE core."billingProduct" SET metadata = metadata || $2::jsonb WHERE "stripeProductId" = $1`,
+      [
+        BASE_PRODUCT_ID,
+        JSON.stringify({
+          [`app:${applicationUniversalIdentifier}`]: JSON.stringify({
+            prices: {
+              [PRICE.universalIdentifier]: { includedPerWorkspace: 1 },
+            },
+          }),
+        }),
+      ],
+    );
+
+    await connectAccount({ handle: 'included-linkedin@apple.dev' });
+
+    expect(findApplicationItem()).toBeUndefined();
+    expect(notifyBillingMembersSpy).not.toHaveBeenCalled();
+
+    const response = await makeMetadataApiRequest(
+      billingApplicationInclusionsOperationFactory(),
+    );
+
+    expect(response.body.errors).toBeUndefined();
+    expect(response.body.data.billingApplicationInclusions).toEqual([
+      {
+        billingSubscriptionItemId: null,
+        applicationName: 'Test Application',
+        priceUniversalIdentifier: PRICE.universalIdentifier,
+        pricePer: 'CONNECTED_ACCOUNT',
+        freeQuantity: 0,
+        includedInPlanQuantity: 1,
+      },
+    ]);
+
+    await connectAccount({ handle: 'billed-linkedin@apple.dev' });
+
+    expect(findApplicationItem()?.quantity).toBe(1);
+    expect(notifyBillingMembersSpy).toHaveBeenCalledTimes(1);
+    expect(notifyBillingMembersSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        handle: 'billed-linkedin@apple.dev',
+        billedPriceUniversalIdentifiers: [PRICE.universalIdentifier],
       }),
     );
   }, 120000);
