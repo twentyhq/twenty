@@ -21,7 +21,13 @@ const listRolesInputSchema = z.strictObject({
   roleId: z
     .uuid()
     .optional()
-    .describe('Only return this role. Omit to list every role.'),
+    .describe('Only return this role. Both filters must match when combined.'),
+  workspaceMemberId: z
+    .uuid()
+    .optional()
+    .describe(
+      'Only return roles held by this workspace member. Suppresses assignment lists even if includeAssignments is true.',
+    ),
   includeRowLevelPermissionRules: z
     .boolean()
     .optional()
@@ -42,10 +48,11 @@ const listRolesInputSchema = z.strictObject({
   category: ToolCategory.ROLE,
   accessPolicy: ROLE_READ_ACCESS_POLICY,
   description: `List the roles of this workspace with their permissions.
+For a person, resolve their workspace member ID first and pass workspaceMemberId. Returns their assigned roles and the distinct active workspaceMemberCount for each, without exposing other holders. Editing a shared role affects all holders.
 
 Returns for each role: global record permissions (canReadAllObjectRecords, ...), settings access (canUpdateAllSettings), per-object permission overrides, fields hidden or locked for the whole object, permission flags, and assignability (users, agents, API keys).
 With includeRowLevelPermissionRules: the row-level rules of each role, with their predicates and groups in the shape set_row_level_permission_rules takes, and the fields each rule hides or locks (fieldPermissions, written with upsert_field_permissions), plus accessGroupPropagation (record access is recomputed in the background after a permission change; isInProgress stays true until it is done).
-With includeAssignments: who holds each role.
+With includeAssignments and no workspaceMemberId: who holds each role.
 Roles with isEditable=false (like Admin) are system-managed and cannot be changed.`,
 })
 export class ListRolesTool extends BaseTool<typeof listRolesInputSchema> {
@@ -72,9 +79,46 @@ export class ListRolesTool extends BaseTool<typeof listRolesInputSchema> {
           'flatFieldMetadataMaps',
         ]),
       ]);
-    const roles = isDefined(input.roleId)
+    const { workspaceMemberId } = input;
+    const includeAssignments =
+      input.includeAssignments && !isDefined(workspaceMemberId);
+    const loaders = this.dataloaderService.createLoaders();
+    const workspaceMemberCountByRoleId = new Map<string, number>();
+    let roles = isDefined(input.roleId)
       ? workspaceRoles.filter((role) => role.id === input.roleId)
       : workspaceRoles;
+
+    if (isDefined(workspaceMemberId)) {
+      await Promise.all(
+        roles
+          .filter((role) => role.canBeAssignedToUsers)
+          .map(async (role) => {
+            const members = await loaders.workspaceMembersByRoleIdLoader.load({
+              workspaceId,
+              roleId: role.id,
+            });
+            const memberIds = new Set(
+              members
+                .filter((member) => !isDefined(member.deletedAt))
+                .map((member) => member.id),
+            );
+
+            if (memberIds.has(workspaceMemberId)) {
+              workspaceMemberCountByRoleId.set(role.id, memberIds.size);
+            }
+          }),
+      );
+
+      roles = roles.filter((role) => workspaceMemberCountByRoleId.has(role.id));
+
+      if (roles.length === 0) {
+        return {
+          success: false,
+          message:
+            'No matching role assignment. Check the workspace member ID and any roleId filter before proposing a change.',
+        };
+      }
+    }
 
     const findObjectName = (objectMetadataId: string) =>
       findFlatEntityByIdInFlatEntityMaps({
@@ -95,8 +139,6 @@ export class ListRolesTool extends BaseTool<typeof listRolesInputSchema> {
       canUpdateFieldValue: fieldPermission.canUpdateFieldValue,
     });
 
-    const loaders = this.dataloaderService.createLoaders();
-
     const roleSummaries = await Promise.all(
       roles.map(async (role) => {
         const loaderKey = { workspaceId, roleId: role.id };
@@ -105,19 +147,24 @@ export class ListRolesTool extends BaseTool<typeof listRolesInputSchema> {
             input.includeRowLevelPermissionRules
               ? loaders.rowLevelPermissionsByRoleIdLoader.load(loaderKey)
               : undefined,
-            input.includeAssignments
+            includeAssignments
               ? loaders.workspaceMembersByRoleIdLoader.load(loaderKey)
               : undefined,
-            input.includeAssignments
+            includeAssignments
               ? loaders.agentsByRoleIdLoader.load(loaderKey)
               : undefined,
-            input.includeAssignments
+            includeAssignments
               ? loaders.apiKeysByRoleIdLoader.load(loaderKey)
               : undefined,
           ]);
 
         return {
           ...toRoleSummary(role),
+          ...(isDefined(workspaceMemberId)
+            ? {
+                workspaceMemberCount: workspaceMemberCountByRoleId.get(role.id),
+              }
+            : {}),
           fieldPermissions: role.fieldPermissions?.map(
             toFieldPermissionSummary,
           ),
@@ -135,7 +182,7 @@ export class ListRolesTool extends BaseTool<typeof listRolesInputSchema> {
                 }),
               }
             : {}),
-          ...(input.includeAssignments
+          ...(includeAssignments
             ? {
                 assignments: toRoleAssignments({
                   workspaceMembers: workspaceMembers ?? [],
@@ -159,6 +206,7 @@ export class ListRolesTool extends BaseTool<typeof listRolesInputSchema> {
       message: `Found ${roles.length} role${roles.length === 1 ? '' : 's'}`,
       result: {
         roles: roleSummaries,
+        ...(isDefined(workspaceMemberId) ? { workspaceMemberId } : {}),
         ...(isDefined(accessGroupPropagation)
           ? { accessGroupPropagation }
           : {}),

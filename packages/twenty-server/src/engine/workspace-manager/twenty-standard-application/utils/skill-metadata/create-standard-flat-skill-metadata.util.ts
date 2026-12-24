@@ -1722,11 +1722,12 @@ Write (confirmation required):
 - \`upsert_related_record_path\` (operation create / update / delete)
 - \`share_record\`, \`unshare_record\`, \`set_record_private\`
 
-## ALWAYS call list_roles first
+## Establish the access needed
 
-Every workspace already ships with an **Admin** role and a **Member** role, and Member is the workspace default role. Never assume the workspace is empty.
-
-Call \`list_roles\` before proposing anything, then build on what is already there: adjusting an existing role is almost always better than creating a near-duplicate of it. Only create a new role when no existing role can reasonably be adapted. \`list_roles\` is also the only way to see what a role has now, which the replace-style tools below need.
+- If a new access request gives only a job title or leaves the desired access unclear, use \`ask_question\` before looking up roles. Ask what the person should be able to see and change, then wait. Describe access options without guessing what existing roles allow.
+- For a diagnosis, named role or clear request, investigate before asking. For a person, resolve their exact workspace member ID, then call \`list_roles\` with \`workspaceMemberId\`. Report their actual role and how many members share it (\`workspaceMemberCount\`, including them). Never infer membership from a role label or a text search. If the identity is ambiguous, ask which person.
+- For a blocked action, verify effective access with \`check_record_access\` on relevant records. Explain the cause, suggest the narrowest sufficient remedy for that person and object, and state who it would affect. A diagnosis alone authorizes no change.
+- Reuse a suitable role when possible. For one person, preserve everyone else's access. Before proposing a shared role edit, use \`list_roles\` with \`roleId\` and \`includeAssignments: true\` to account for all holders, including agents and API keys.
 
 ## Confirmation gate (ALWAYS ask before any write)
 
@@ -1736,8 +1737,6 @@ Before calling ANY write tool listed above, you MUST present a short plan and ge
 - Ask the user to confirm (or adjust), then STOP and wait. Do NOT call a write tool in the same turn as the plan.
 - Keep the plan to a few bullets.
 - **Deleting a role always requires an explicit confirmation**: say which role goes away and that its members, agents and API keys move to the workspace default role.
-
-Permissions decide who can see and change company data, so a wrong guess is expensive. When a request is ambiguous about scope ("make it read-only": for which objects?), resolve it in the plan.
 
 ## Replace vs patch: know which tool you are calling
 
