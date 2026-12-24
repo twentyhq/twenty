@@ -147,7 +147,7 @@ const compactSavedWorkflowOutput = (output: ToolOutput): ToolOutput => {
 - Without coreWorkflowId it creates a workflow (name is required).
 - With coreWorkflowId it replaces the workflow's draft with this graph. A workflow without a draft (active or deactivated) gets a new draft, and its published version keeps running until the draft is activated. Read the graph with get_workflow, change it, and send it back whole: steps left out are removed.
 - Connections come from each step's nextStepIds, IF_ELSE branches and ITERATOR loop settings, as get_workflow returns them; edges adds connections on top, which is the simplest way to wire a new graph.
-- Every save runs the check activation runs and returns the issues to fix, plus each step's output schema (the fields later steps can reference). dryRun: true runs the same checks and saves nothing.
+- Every save runs the check activation runs and returns the issues to fix, plus output schemas when they fit. dryRun: true runs the same checks and saves nothing.
 - activate: true activates the saved version when it has no issues.
 
 CRITICAL SCHEMA REQUIREMENTS:
@@ -176,7 +176,7 @@ Common mistakes to avoid:
 
 Variable references: {{trigger.properties.after.fieldName}} for a DATABASE_EVENT trigger's record ({{trigger.properties.before.fieldName}} for deleted events), {{trigger.payload.fieldName}} for a MANUAL trigger's selected record, {{trigger.fieldName}} for a WEBHOOK trigger's request body, {{<step-id>.fieldName}} for step outputs (step-id is the step's UUID, not its name). The path mirrors the step's output schema exactly and is addressed directly; Twenty does not add a "result" wrapper. A FIND_RECORDS step exposes {{<find-step-id>.all}} and {{<find-step-id>.first.id}}, not {{<find-step-id>.result.all}}.
 
-Returns the coreWorkflowId and coreWorkflowVersionId the other workflow tools expect. If outputSchemasOmitted is true, use get_workflow with those IDs to inspect the saved version's schemas.`,
+Returns the coreWorkflowId and coreWorkflowVersionId the other workflow tools expect. If outputSchemasOmitted is true and you need trigger or step schemas, call save_workflow with coreWorkflowId, the same graph and dryRun: true. To recover the graph first, use get_workflow with both IDs.`,
 })
 export class SaveWorkflowTool extends WorkflowBaseTool<
   typeof saveWorkflowSchema

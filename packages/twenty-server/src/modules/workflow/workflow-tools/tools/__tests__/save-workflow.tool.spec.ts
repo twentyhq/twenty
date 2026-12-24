@@ -1,4 +1,5 @@
 import {
+  TRIGGER_STEP_ID,
   type WorkflowValidationIssue,
   WorkflowActionType,
 } from 'twenty-shared/workflow';
@@ -187,6 +188,7 @@ const buildTool = () => {
     coreWorkflowVersionMutationService,
     coreWorkflowVersionWriteService,
     workflowAiAgentStepAgentService,
+    workflowSchemaService,
     workflowVersionValidationService,
   };
 };
@@ -410,6 +412,50 @@ describe('SaveWorkflowTool', () => {
       );
     });
 
+    it('recovers the derived trigger and step schemas without saving again', async () => {
+      const {
+        tool,
+        workflowSchemaService,
+        coreWorkflowVersionListService,
+        coreWorkflowMutationService,
+        coreWorkflowVersionWriteService,
+        coreWorkflowLifecycleService,
+      } = buildTool();
+
+      workflowSchemaService.computeStepOutputSchema.mockResolvedValue(
+        largeSchema,
+      );
+      coreWorkflowVersionListService.findManyByCoreWorkflowId.mockResolvedValue(
+        [
+          {
+            id: CORE_WORKFLOW_VERSION_ID,
+            status: CoreWorkflowVersionStatus.DRAFT,
+            trigger,
+            steps: [sendEmailStep],
+          },
+        ],
+      );
+
+      const saved = await tool.execute(buildInput());
+      const preview = await tool.execute(
+        buildInput({ coreWorkflowId: CORE_WORKFLOW_ID, dryRun: true }),
+      );
+
+      expect(saved.result).toHaveProperty('outputSchemasOmitted', true);
+      expect(preview.result).toMatchObject({
+        outputSchemas: { [TRIGGER_STEP_ID]: largeSchema, [STEP_ID]: {} },
+      });
+      expect(
+        coreWorkflowMutationService.createWorkflowWithContent,
+      ).toHaveBeenCalledTimes(1);
+      expect(
+        coreWorkflowVersionWriteService.writeContent,
+      ).not.toHaveBeenCalled();
+      expect(
+        coreWorkflowLifecycleService.activateCoreWorkflowVersion,
+      ).not.toHaveBeenCalled();
+    });
+
     it.each([true, false])(
       'keeps the complete save receipt with oversized schemas (activation succeeds: %s)',
       async (activated) => {
@@ -490,13 +536,15 @@ describe('SaveWorkflowTool', () => {
     );
   });
 
-  it('refuses to activate a version with validation issues', async () => {
+  it('keeps oversized validation errors and refuses activation', async () => {
     const { tool, coreWorkflowLifecycleService } = buildTool();
+
+    const issue = { ...ISSUE, message: 'Invalid input. '.repeat(2_000) };
 
     coreWorkflowLifecycleService.validateCoreWorkflowVersion.mockRejectedValue(
       new WorkflowVersionValidationException(
         WorkflowVersionValidationExceptionCode.NON_ACTIVABLE_WORKFLOW_VERSION,
-        [ISSUE],
+        [issue],
       ),
     );
 
@@ -509,8 +557,10 @@ describe('SaveWorkflowTool', () => {
       expect.objectContaining({
         success: false,
         result: expect.objectContaining({
+          status: CoreWorkflowVersionStatus.DRAFT,
+          outputSchemasOmitted: true,
           issues: [
-            { code: ISSUE.code, message: ISSUE.message, stepId: STEP_ID },
+            { code: ISSUE.code, message: issue.message, stepId: STEP_ID },
           ],
         }),
       }),
