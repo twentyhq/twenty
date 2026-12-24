@@ -25,7 +25,14 @@ type FakeWorkspaceMember = { id: string; userEmail: string };
 type FakeOpportunity = { id: string; pointOfContactId: string };
 
 type FakeQuery = {
-  calls?: { __args: { filter: { id: { eq: string } } } };
+  calls?: {
+    __args: {
+      filter: {
+        id: { in: string[] } | { eq: string };
+        deletedAt?: { is: string };
+      };
+    };
+  };
   callParticipants?: { __args: { filter: { id: { in: string[] } } } };
   callRecordings?: {
     __args: { filter: { id: { in: string[] } | { eq: string } } };
@@ -42,6 +49,9 @@ type FakeMutation = {
   createCall?: { __args: { data: FakeRecord; upsert: boolean } };
   createCallParticipants?: { __args: { data: FakeRecord[] } };
   createCallRecordings?: { __args: { data: FakeRecord[] } };
+  updateCallRecordings?: {
+    __args: { filter: { id: { eq: string } }; data: object };
+  };
   updateCallRecording?: { __args: { id: string; data: object } };
   createCallTargets?: { __args: { data: FakeRecord[] } };
 };
@@ -129,12 +139,25 @@ export const fakeCoreApi = {
         throwNextFailure();
 
         if (isDefined(query.calls)) {
-          const deletedCalls = findRecords({
-            records: calls,
-            ids: [query.calls.__args.filter.id.eq],
-          }).filter(({ deletedAt }) => isDefined(deletedAt));
+          const { id: idFilter, deletedAt: deletedAtFilter } =
+            query.calls.__args.filter;
 
-          return { calls: toConnection(deletedCalls) };
+          if ('in' in idFilter) {
+            return {
+              calls: toConnection(
+                findRecords({ records: calls, ids: idFilter.in }),
+              ),
+            };
+          }
+
+          return {
+            calls: toConnection(
+              findRecords({ records: calls, ids: [idFilter.eq] }).filter(
+                ({ deletedAt }) =>
+                  isDefined(deletedAt) === isDefined(deletedAtFilter),
+              ),
+            ),
+          };
         }
 
         if (isDefined(query.callParticipants)) {
@@ -222,6 +245,7 @@ export const fakeCoreApi = {
         createCallRecordings,
         createCallTargets,
         updateCallRecording,
+        updateCallRecordings,
       }: FakeMutation) => {
         throwNextFailure();
 
@@ -241,6 +265,15 @@ export const fakeCoreApi = {
           const { id, data } = updateCallRecording.__args;
 
           callRecordings.set(id, { ...callRecordings.get(id), id, ...data });
+        }
+
+        if (isDefined(updateCallRecordings)) {
+          const { filter, data } = updateCallRecordings.__args;
+          const recording = callRecordings.get(filter.id.eq);
+
+          if (isDefined(recording) && !isDefined(recording.deletedAt)) {
+            callRecordings.set(recording.id, { ...recording, ...data });
+          }
         }
 
         createCallTargets?.__args.data.forEach((record) =>
