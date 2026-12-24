@@ -8,6 +8,7 @@ import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomState
 import { useGetViewKind } from '@/views/hooks/useGetViewKind';
 import { persistedViewsSelector } from '@/views/states/selectors/persistedViewsSelector';
 import { type View } from '@/views/types/View';
+import { ViewKey } from '@/views/types/ViewKey';
 import { getViewCapabilities as computeViewCapabilities } from '@/views/utils/getViewCapabilities';
 import { PermissionFlagType } from '~/generated-metadata/graphql';
 
@@ -33,16 +34,25 @@ export const useGetViewCapabilities = () => {
         | 'applicationId'
         | 'createdByUserWorkspaceId'
       >,
-    ) =>
-      computeViewCapabilities({
-        view,
-        // An unsaved visibility change does not move the view to the other surface
-        kind: getViewKind(persistedViews.find(findById(view.id)) ?? view),
-        userWorkspaceId,
+    ) => {
+      // An unsaved visibility change does not move the view to the other surface
+      const persistedView = persistedViews.find(findById(view.id)) ?? view;
+      const capabilities = computeViewCapabilities({
+        view: { key: view.key, isPrivate: persistedView.isPrivate },
         hasViewsPermission,
         hasLayoutsPermission,
         isLayoutCustomizationModeEnabled,
-      }),
+      });
+
+      return {
+        ...capabilities,
+        canChangeVisibility:
+          capabilities.canEdit &&
+          view.key !== ViewKey.INDEX &&
+          getViewKind(persistedView) === 'workspace' &&
+          view.createdByUserWorkspaceId === userWorkspaceId,
+      };
+    },
     [
       getViewKind,
       hasLayoutsPermission,

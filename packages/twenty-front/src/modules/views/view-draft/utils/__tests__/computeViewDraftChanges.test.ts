@@ -220,6 +220,7 @@ describe('removeSavedChangesFromViewDraft', () => {
   it('should drop saved filters but keep those changed during the save', () => {
     const filtersAndSorts = {
       viewFilters: [],
+      viewFilterGroups: [],
       viewSorts: [],
       anyFieldFilterValue: 'acme',
     };
@@ -253,6 +254,7 @@ describe('a view draft with filters', () => {
     ...EMPTY_VIEW_DRAFT,
     filtersAndSorts: {
       viewFilters: [],
+      viewFilterGroups: [],
       viewSorts: [],
       anyFieldFilterValue: 'acme',
     },

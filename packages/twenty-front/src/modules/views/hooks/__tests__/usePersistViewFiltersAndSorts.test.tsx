@@ -80,7 +80,11 @@ describe('usePersistViewFiltersAndSorts', () => {
       expect(
         await result.current.persistViewFiltersAndSorts({
           view,
-          filtersAndSorts: { ...view, viewFilters: [{ id, ...update }] },
+          filtersAndSorts: {
+            ...view,
+            viewFilters: [{ id, ...update }],
+            viewFilterGroups: [],
+          },
         }),
       ).toBe(true);
     });
