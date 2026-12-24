@@ -1,4 +1,9 @@
 import {
+  isApplicationAuthorizedByRoleAccess,
+  isPermissionFlagGrantedByRoleAccess,
+  isTwentyPermissionFlagGrantedByRoleAccess,
+} from 'twenty-shared/application';
+import {
   PermissionFlagType,
   SystemPermissionFlag,
 } from 'twenty-shared/constants';
@@ -26,6 +31,12 @@ const CAMPAIGN_ID = 'campaign-id';
 const WORKFLOW_RUN_UNIVERSAL_IDENTIFIER =
   STANDARD_OBJECTS.workflowRun.universalIdentifier;
 const EMAIL_FIELD_ID = 'email-field-id';
+const APP_UNIVERSAL_IDENTIFIER = 'exa-application';
+const APP_TOOL_FLAG = {
+  universalIdentifier: 'exa-web-search-flag',
+  permissionType: 'tool' as const,
+  applicationUniversalIdentifier: APP_UNIVERSAL_IDENTIFIER,
+};
 
 const flatObjectMetadataMaps: FlatEntityMaps<FlatObjectMetadata> =
   createEmptyFlatEntityMaps();
@@ -60,7 +71,7 @@ flatFieldMetadataMaps.universalIdentifierById[EMAIL_FIELD_ID] = 'email';
 const resolve = (
   scope: Parameters<typeof resolveRuntimeLimitingRole>[0]['scope'],
 ) => {
-  const { recordsPermissions, permissionFlags } = resolveRuntimeLimitingRole({
+  const { recordsPermissions, roleAccess } = resolveRuntimeLimitingRole({
     scope,
     flatObjectMetadataMaps,
     flatFieldMetadataMaps,
@@ -69,7 +80,11 @@ const resolve = (
   return {
     recordsPermissions,
     grantedPermissionFlags: Object.values(PermissionFlagType).filter(
-      (permissionFlag) => permissionFlags[permissionFlag],
+      (permissionFlag) =>
+        isTwentyPermissionFlagGrantedByRoleAccess({
+          roleAccess,
+          permissionFlag,
+        }),
     ),
   };
 };
@@ -247,7 +262,28 @@ describe('resolveRuntimeLimitingRole', () => {
           },
         ],
       }),
-    ).toThrow('An AI run scope lists an object or field more than once');
+    ).toThrow(
+      'An AI run scope lists an object, field or application more than once',
+    );
+  });
+
+  it('refuses a scope that lists an application twice', () => {
+    expect(() =>
+      resolve({
+        applicationPermissions: [
+          {
+            applicationUniversalIdentifier: APP_UNIVERSAL_IDENTIFIER,
+            canAccessApplication: true,
+          },
+          {
+            applicationUniversalIdentifier: APP_UNIVERSAL_IDENTIFIER,
+            canAccessApplication: false,
+          },
+        ],
+      }),
+    ).toThrow(
+      'An AI run scope lists an object, field or application more than once',
+    );
   });
 
   it('refuses a field named under an object it does not belong to', () => {
@@ -368,5 +404,115 @@ describe('resolveRuntimeLimitingRole', () => {
     expect(
       resolve({ canAccessAllTools: true }).grantedPermissionFlags,
     ).not.toContain(PermissionFlagType.WORKFLOWS);
+  });
+
+  describe('with application permissions', () => {
+    const resolveGrants = (
+      scope: Parameters<typeof resolveRuntimeLimitingRole>[0]['scope'],
+    ) =>
+      resolveRuntimeLimitingRole({
+        scope,
+        flatObjectMetadataMaps,
+        flatFieldMetadataMaps,
+      });
+
+    const isAppToolFlagGranted = (
+      scope: Parameters<typeof resolveRuntimeLimitingRole>[0]['scope'],
+    ) => {
+      return isPermissionFlagGrantedByRoleAccess({
+        roleAccess: resolveGrants(scope).roleAccess,
+        permissionFlag: APP_TOOL_FLAG,
+      });
+    };
+
+    const isAppAuthorized = (
+      scope: Parameters<typeof resolveRuntimeLimitingRole>[0]['scope'],
+    ) =>
+      isApplicationAuthorizedByRoleAccess({
+        roleAccess: resolveGrants(scope).roleAccess,
+        applicationUniversalIdentifier: APP_UNIVERSAL_IDENTIFIER,
+      });
+
+    it('reads a missing boolean of an entry as false', () => {
+      expect(
+        resolveGrants({
+          applicationPermissions: [
+            { applicationUniversalIdentifier: APP_UNIVERSAL_IDENTIFIER },
+          ],
+        }).roleAccess.applicationAccessByUniversalIdentifier,
+      ).toEqual({
+        [APP_UNIVERSAL_IDENTIFIER]: {
+          canAccessApplication: false,
+          canAccessAllPermissionFlags: false,
+        },
+      });
+    });
+
+    it('lets an entry override canAccessAllApplications', () => {
+      expect(
+        isAppAuthorized({
+          canAccessAllApplications: true,
+          applicationPermissions: [
+            { applicationUniversalIdentifier: APP_UNIVERSAL_IDENTIFIER },
+          ],
+        }),
+      ).toBe(false);
+      expect(
+        isAppAuthorized({
+          applicationPermissions: [
+            {
+              applicationUniversalIdentifier: APP_UNIVERSAL_IDENTIFIER,
+              canAccessApplication: true,
+            },
+          ],
+        }),
+      ).toBe(true);
+    });
+
+    it('lets an application it does not list follow canAccessAllApplications', () => {
+      expect(isAppAuthorized({ canAccessAllApplications: true })).toBe(true);
+      expect(isAppToolFlagGranted({ canAccessAllApplications: true })).toBe(
+        true,
+      );
+      expect(isAppAuthorized({})).toBe(false);
+    });
+
+    it('grants the flags of an application only with all its permissions', () => {
+      expect(
+        isAppToolFlagGranted({
+          applicationPermissions: [
+            {
+              applicationUniversalIdentifier: APP_UNIVERSAL_IDENTIFIER,
+              canAccessApplication: true,
+            },
+          ],
+        }),
+      ).toBe(false);
+      expect(
+        isAppToolFlagGranted({
+          applicationPermissions: [
+            {
+              applicationUniversalIdentifier: APP_UNIVERSAL_IDENTIFIER,
+              canAccessApplication: true,
+              canAccessAllPermissionFlags: true,
+            },
+          ],
+        }),
+      ).toBe(true);
+    });
+
+    it('never grants an application flag through canAccessAllTools', () => {
+      expect(isAppToolFlagGranted({ canAccessAllTools: true })).toBe(false);
+    });
+
+    it('still grants an application flag it names', () => {
+      expect(
+        isAppToolFlagGranted({
+          permissionFlagUniversalIdentifiers: [
+            APP_TOOL_FLAG.universalIdentifier,
+          ],
+        }),
+      ).toBe(true);
+    });
   });
 });

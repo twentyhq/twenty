@@ -77,6 +77,7 @@ export class BackfillApplicationGrantRolesCommand extends ProvisionedWorkspaceCo
         flatObjectPermissionMaps,
         flatFieldPermissionMaps,
         flatRolePermissionFlagMaps,
+        flatRoleApplicationMaps,
         flatRowLevelPermissionPredicateMaps,
         flatRowLevelPermissionPredicateGroupMaps,
         ...otherDependencyFlatEntityMaps
@@ -86,6 +87,7 @@ export class BackfillApplicationGrantRolesCommand extends ProvisionedWorkspaceCo
         'flatObjectPermissionMaps',
         'flatFieldPermissionMaps',
         'flatRolePermissionFlagMaps',
+        'flatRoleApplicationMaps',
         'flatRowLevelPermissionPredicateMaps',
         'flatRowLevelPermissionPredicateGroupMaps',
         'featureFlagsMap',
@@ -97,6 +99,7 @@ export class BackfillApplicationGrantRolesCommand extends ProvisionedWorkspaceCo
         flatObjectPermissionMaps,
         flatFieldPermissionMaps,
         flatRolePermissionFlagMaps,
+        flatRoleApplicationMaps,
         flatRowLevelPermissionPredicateMaps,
         flatRowLevelPermissionPredicateGroupMaps,
       };

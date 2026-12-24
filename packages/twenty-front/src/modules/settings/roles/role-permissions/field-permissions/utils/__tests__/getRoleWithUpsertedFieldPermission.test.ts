@@ -3,6 +3,8 @@ import { getRoleWithUpsertedFieldPermission } from '@/settings/roles/role-permis
 
 const BASE_ROLE_MOCK: Role = {
   canAccessAllTools: false,
+  canAccessAllApplications: false,
+  roleApplications: [],
   canAccessAllInboxChannels: false,
   canAccessAllAgentChatChannels: false,
   canDestroyAllObjectRecords: true,

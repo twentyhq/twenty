@@ -5,6 +5,7 @@ import { Injectable } from '@nestjs/common';
 import { WorkspaceActivationStatus } from 'twenty-shared/workspace';
 
 import { type WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
+import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
 import { PrincipalPermissionsReadService } from 'src/engine/permissions/principal-permissions-read.service';
 import { RecordPermissionsReadService } from 'src/engine/permissions/record-permissions-read.service';
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
@@ -16,6 +17,7 @@ export class UserWorkspacePermissionsReadService {
     private readonly settingPermissionsService: SettingPermissionsService,
     private readonly principalPermissionsReadService: PrincipalPermissionsReadService,
     private readonly recordPermissionsReadService: RecordPermissionsReadService,
+    private readonly applicationAccessService: ApplicationAccessService,
   ) {}
 
   async findCurrentUserWorkspacePermissions({
@@ -34,6 +36,7 @@ export class UserWorkspacePermissionsReadService {
       return {
         ...this.settingPermissionsService.getDefaultUserWorkspacePermissions(),
         objectMetadataIdsWithReadableRecords: new Set(),
+        unauthorizedApplicationIds: [],
       };
     }
 
@@ -50,6 +53,10 @@ export class UserWorkspacePermissionsReadService {
       objectMetadataIdsWithReadableRecords:
         await this.recordPermissionsReadService.findObjectMetadataIdsWithReadableRecords(
           { principals },
+        ),
+      unauthorizedApplicationIds:
+        await this.applicationAccessService.findUnauthorizedApplicationIdsForUserWorkspace(
+          { workspaceId: workspace.id, userWorkspaceId },
         ),
     };
   }

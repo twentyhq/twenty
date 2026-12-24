@@ -5,8 +5,10 @@ import { PermissionFlagType } from 'twenty-shared/constants';
 import { NavigationMenuItemType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
+import { unauthorizedApplicationIdsSelector } from '@/auth/states/unauthorizedApplicationIdsSelector';
 import { useApolloCoreClient } from '@/object-metadata/hooks/useApolloCoreClient';
 import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
+import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { GetCoreWorkflowDocument } from '~/generated/graphql';
 import {
   FindOneAgentDocument,
@@ -22,6 +24,9 @@ export const useAutomationNavigationMenuItemTarget = (
     PermissionFlagType.WORKFLOWS,
   );
   const hasAiPermission = useHasPermissionFlag(PermissionFlagType.AI);
+  const unauthorizedApplicationIds = useAtomStateValue(
+    unauthorizedApplicationIdsSelector,
+  );
 
   const workflowId =
     item.type === NavigationMenuItemType.WORKFLOW ? item.workflowId : null;
@@ -54,7 +59,9 @@ export const useAutomationNavigationMenuItemTarget = (
       return (
         !hasAiPermission ||
         isDefined(agentQuery.error) ||
-        (!agentQuery.loading && !isDefined(agent))
+        (!agentQuery.loading && !isDefined(agent)) ||
+        (isDefined(agent?.applicationId) &&
+          unauthorizedApplicationIds.has(agent.applicationId))
       );
     }
 

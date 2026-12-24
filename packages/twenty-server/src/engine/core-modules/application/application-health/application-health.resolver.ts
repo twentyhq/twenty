@@ -10,11 +10,14 @@ import { ApplicationExceptionFilter } from 'src/engine/core-modules/application/
 import { ApplicationHealthCheckResultDTO } from 'src/engine/core-modules/application/dtos/application-health-check-result.dto';
 import { ApplicationDTO } from 'src/engine/core-modules/application/dtos/application.dto';
 import { AuthGraphqlApiExceptionFilter } from 'src/engine/core-modules/auth/filters/auth-graphql-api-exception.filter';
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { ApplicationTargetArg } from 'src/engine/decorators/auth/application-target-arg.decorator';
+import { AuthContext } from 'src/engine/decorators/auth/auth-context.decorator';
 import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorator';
 import { ApplicationTargetGuard } from 'src/engine/guards/application-target.guard';
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
+import { PermissionsGraphqlApiExceptionFilter } from 'src/engine/permissions/utils/permissions-graphql-api-exception.filter';
 
 @UseGuards(
   AccessPolicyGuard({
@@ -33,7 +36,11 @@ import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
   }),
 )
 @MetadataResolver(() => ApplicationDTO)
-@UseFilters(ApplicationExceptionFilter, AuthGraphqlApiExceptionFilter)
+@UseFilters(
+  ApplicationExceptionFilter,
+  AuthGraphqlApiExceptionFilter,
+  PermissionsGraphqlApiExceptionFilter,
+)
 export class ApplicationHealthResolver {
   constructor(
     private readonly applicationHealthCheckService: ApplicationHealthCheckService,
@@ -49,10 +56,12 @@ export class ApplicationHealthResolver {
     )
     applicationId: string,
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<ApplicationHealthCheckResultDTO | null> {
     return await this.applicationHealthCheckService.run({
       applicationId,
       workspaceId,
+      authContext,
     });
   }
 }
