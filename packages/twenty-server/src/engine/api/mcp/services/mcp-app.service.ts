@@ -25,7 +25,7 @@ import { type McpToolSet } from 'src/engine/api/mcp/types/mcp-tool-set.type';
 import { canOpenFrontComponentMcpAppSession } from 'src/engine/api/mcp/utils/can-open-front-component-mcp-app-session.util';
 import { getMcpToolAnnotations } from 'src/engine/api/mcp/utils/get-mcp-tool-annotations.util';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
-import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
+import { isApplicationInCallingApplicationScope } from 'src/engine/core-modules/application/utils/is-application-in-calling-application-scope.util';
 import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/tool-context.type';
 import { type FrontComponentDTO } from 'src/engine/metadata-modules/front-component/dtos/front-component.dto';
 import { FrontComponentService } from 'src/engine/metadata-modules/front-component/front-component.service';
@@ -33,13 +33,11 @@ import { FRONT_COMPONENT_MCP_APP_RESOURCE_URI_PREFIX } from 'src/engine/metadata
 import { FrontComponentMcpAppService } from 'src/engine/metadata-modules/front-component/mcp-app/services/front-component-mcp-app.service';
 import { buildFrontComponentMcpAppResourceUri } from 'src/engine/metadata-modules/front-component/mcp-app/utils/build-front-component-mcp-app-resource-uri.util';
 import { parseFrontComponentMcpAppResourceUri } from 'src/engine/metadata-modules/front-component/mcp-app/utils/parse-front-component-mcp-app-resource-uri.util';
-import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
-import { isApplicationReachable } from 'src/engine/permissions/application-access/utils/is-application-reachable.util';
 
 type FrontComponentCaller = {
   workspaceId: string;
-  authContext: WorkspaceAuthContext | undefined;
   callingApplication: FlatApplication | undefined;
+  workspaceCustomApplicationId: string | undefined;
 };
 
 @Injectable()
@@ -47,7 +45,6 @@ export class McpAppService {
   constructor(
     private readonly frontComponentService: FrontComponentService,
     private readonly frontComponentMcpAppService: FrontComponentMcpAppService,
-    private readonly applicationAccessService: ApplicationAccessService,
   ) {}
 
   async listResourceTemplates(
@@ -76,10 +73,7 @@ export class McpAppService {
     context,
   }: {
     uri: string;
-    context: Pick<
-      McpCoreQueryContext,
-      'workspace' | 'application' | 'authContext'
-    >;
+    context: Pick<McpCoreQueryContext, 'workspace' | 'application'>;
   }): Promise<ReadResourceResult> {
     if (!(await this.isEnabled(context.workspace.id))) {
       throw new ResourceNotFoundError(uri);
@@ -95,8 +89,9 @@ export class McpAppService {
       frontComponentId: parsedUri.frontComponentId,
       caller: {
         workspaceId: context.workspace.id,
-        authContext: context.authContext,
         callingApplication: context.application,
+        workspaceCustomApplicationId:
+          context.workspace.workspaceCustomApplicationId,
       },
     });
 
@@ -223,30 +218,28 @@ export class McpAppService {
       caller.workspaceId,
     );
 
-    if (!isDefined(frontComponent) || frontComponent.isHeadless) {
+    if (
+      !isDefined(frontComponent) ||
+      frontComponent.isHeadless ||
+      !isApplicationInCallingApplicationScope({
+        callingApplication: caller.callingApplication,
+        applicationId: frontComponent.applicationId,
+        operation: 'read',
+        workspaceCustomApplicationId: caller.workspaceCustomApplicationId,
+      })
+    ) {
       return null;
     }
 
-    const reachableApplications =
-      await this.applicationAccessService.resolveReachableApplications({
-        authContext: caller.authContext,
-        callingApplication: caller.callingApplication,
-        operation: 'read',
-      });
-
-    return isApplicationReachable({
-      reachableApplications,
-      applicationId: frontComponent.applicationId,
-    })
-      ? frontComponent
-      : null;
+    return frontComponent;
   }
 
   private getToolCaller(toolContext: ToolContext): FrontComponentCaller {
     return {
       workspaceId: toolContext.workspaceId,
-      authContext: toolContext.authContext,
       callingApplication: toolContext.application,
+      workspaceCustomApplicationId:
+        toolContext.authContext?.workspace.workspaceCustomApplicationId,
     };
   }
 

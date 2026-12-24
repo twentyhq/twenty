@@ -115,13 +115,14 @@ export const CanUseAndAllPermissions: Story = {
     await userEvent.click(canUse);
 
     await expect(canUse).toBeChecked();
-    await expect(allPermissions).not.toHaveAttribute('aria-disabled', 'true');
-    await expect(sendNotification).not.toHaveAttribute('aria-disabled', 'true');
+    await expect(allPermissions).toBeChecked();
+    await expect(sendNotification).toBeChecked();
+    await expect(sendNotification).toHaveAttribute('aria-disabled', 'true');
 
     await userEvent.click(allPermissions);
 
-    await expect(sendNotification).toBeChecked();
-    await expect(sendNotification).toHaveAttribute('aria-disabled', 'true');
+    await expect(allPermissions).not.toBeChecked();
+    await expect(sendNotification).not.toHaveAttribute('aria-disabled', 'true');
   },
 };
 
@@ -140,11 +141,13 @@ export const WorkspaceCustomApplication: Story = {
       { timeout: 5000 },
     );
 
+    await waitFor(() =>
+      expect(canUse).not.toHaveAttribute('aria-disabled', 'true'),
+    );
+    await expect(canUse).not.toBeChecked();
+
+    await userEvent.click(canUse);
+
     await expect(canUse).toBeChecked();
-    await expect(canUse).toHaveAttribute('aria-disabled', 'true');
-    await expect(canvas.getByText('Always available')).toBeVisible();
-    await expect(
-      canvas.queryByRole('checkbox', { name: 'Send notification' }),
-    ).not.toBeInTheDocument();
   },
 };

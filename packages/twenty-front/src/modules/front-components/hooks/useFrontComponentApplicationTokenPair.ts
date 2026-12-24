@@ -6,7 +6,6 @@ import { useCallback } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
 
-import { isFrontComponentApplicationNotAuthorizedFamilyState } from '@/front-components/states/isFrontComponentApplicationNotAuthorizedFamilyState';
 import { frontComponentApplicationTokenPairFamilyState } from '@/front-components/states/frontComponentApplicationTokenPairFamilyState';
 import { pendingFrontComponentApplicationTokenPairPromiseFamilyState } from '@/front-components/states/pendingFrontComponentApplicationTokenPairPromiseFamilyState';
 import { type FrontComponentApplicationTokenPair } from '@/front-components/types/FrontComponentApplicationTokenPair';
@@ -54,23 +53,10 @@ export const useFrontComponentApplicationTokenPair = () => {
     async (
       applicationId: string,
     ): Promise<FrontComponentApplicationTokenPair> => {
-      const result = await apolloClient
-        .mutate({
-          mutation: GenerateFrontComponentApplicationTokenPairDocument,
-          variables: { applicationId },
-        })
-        .catch((error: unknown) => {
-          if (isGraphqlErrorOfType(error, 'APPLICATION_NOT_AUTHORIZED')) {
-            store.set(
-              isFrontComponentApplicationNotAuthorizedFamilyState.atomFamily(
-                applicationId,
-              ),
-              true,
-            );
-          }
-
-          throw error;
-        });
+      const result = await apolloClient.mutate({
+        mutation: GenerateFrontComponentApplicationTokenPairDocument,
+        variables: { applicationId },
+      });
 
       const generatedApplicationTokenPair =
         result.data?.generateFrontComponentApplicationTokenPair;
@@ -85,7 +71,7 @@ export const useFrontComponentApplicationTokenPair = () => {
 
       return { ...generatedApplicationTokenPair, obtainedAt: Date.now() };
     },
-    [apolloClient, store],
+    [apolloClient],
   );
 
   const renewApplicationTokenPair = useCallback(

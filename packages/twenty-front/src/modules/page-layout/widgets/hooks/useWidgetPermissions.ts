@@ -1,6 +1,3 @@
-import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
-import { frontComponentsSelector } from '@/front-components/states/frontComponentsSelector';
-import { isFrontComponentApplicationNotAuthorizedFamilyState } from '@/front-components/states/isFrontComponentApplicationNotAuthorizedFamilyState';
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
 import { getFieldPermissions } from '@/object-metadata/utils/getFieldPermissions';
 import { getObjectPermissionsForObject } from '@/object-metadata/utils/getObjectPermissionsForObject';
@@ -12,9 +9,6 @@ import { extractFieldMetadataIdsFromWidget } from '@/page-layout/utils/extractFi
 import { getWidgetConfigurationViewId } from '@/page-layout/utils/getWidgetConfigurationViewId';
 import { widgetUsesRecordTableView } from '@/page-layout/utils/widgetUsesRecordTableView';
 import { type WidgetAccessDenialInfo } from '@/page-layout/widgets/types/WidgetAccessDenialInfo';
-import { isWidgetConfigurationOfType } from '@/side-panel/pages/page-layout/utils/isWidgetConfigurationOfType';
-import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
-import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useAtomComponentFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentFamilySelectorValue';
 import { useViewById } from '@/views/hooks/useViewById';
 import {
@@ -35,8 +29,6 @@ export const useWidgetPermissions = (
   const { objectPermissionsByObjectMetadataId } = useObjectPermissions();
   const { objectMetadataItems } = useObjectMetadataItems();
   const isPageLayoutInEditMode = useIsPageLayoutInEditMode();
-  const frontComponents = useAtomStateValue(frontComponentsSelector);
-  const currentWorkspace = useAtomStateValue(currentWorkspaceState);
 
   const viewId = widgetUsesRecordTableView(widget)
     ? getWidgetConfigurationViewId(widget.configuration)
@@ -51,35 +43,6 @@ export const useWidgetPermissions = (
     isDefined(viewId) &&
     !isDefined(view) &&
     !(isPageLayoutInEditMode && isDefined(draftSnapshot));
-
-  const widgetConfiguration = widget.configuration;
-  const frontComponentApplicationId =
-    isDefined(widgetConfiguration) &&
-    isWidgetConfigurationOfType(
-      widgetConfiguration,
-      'FrontComponentConfiguration',
-    )
-      ? frontComponents.find(
-          (frontComponent) =>
-            frontComponent.id === widgetConfiguration.frontComponentId,
-        )?.applicationId
-      : undefined;
-  const isFrontComponentApplicationNotAuthorized = useAtomFamilyStateValue(
-    isFrontComponentApplicationNotAuthorizedFamilyState,
-    frontComponentApplicationId ?? null,
-  );
-
-  if (isFrontComponentApplicationNotAuthorized) {
-    return {
-      hasAccess: false,
-      restriction: {
-        type: 'application',
-        applicationName: currentWorkspace?.installedApplications.find(
-          (application) => application.id === frontComponentApplicationId,
-        )?.name,
-      },
-    };
-  }
 
   if (isViewUnavailable) {
     return { hasAccess: false, restriction: { type: 'view' } };

@@ -14,7 +14,11 @@ import { useLingui } from '@lingui/react/macro';
 import { Navigate } from 'react-router-dom';
 import { type ApplicationAccess } from 'twenty-shared/application';
 import { SettingsPath } from 'twenty-shared/types';
-import { getSettingsPath, isDefined } from 'twenty-shared/utils';
+import {
+  getSettingsPath,
+  isDefined,
+  isNonEmptyArray,
+} from 'twenty-shared/utils';
 import { IconApps, IconLock } from 'twenty-ui/icon';
 
 type SettingsRoleApplicationFormProps = {
@@ -74,19 +78,27 @@ export const SettingsRoleApplicationForm = ({
       roleId={roleId}
       title={applicationName}
       icon={<AppChip applicationId={application.id} chipOnly />}
-      description={t`Its tools, workflow steps and screens`}
+      description={t`Its AI tools, workflow steps, agents and skills`}
       accessSwitches={
         <>
           <SettingsOptionCardContentSwitch
             Icon={IconApps}
             title={t`Can use ${applicationName}`}
-            description={t`Off hides the app from people with this role`}
+            description={t`Off turns off its AI tools, workflow steps, agents and skills for this role. Its screens follow page layouts.`}
             checked={access.canAccessApplication}
             disabled={!isEditable}
             onChange={() =>
-              updateAccess({
-                canAccessApplication: !access.canAccessApplication,
-              })
+              updateAccess(
+                access.canAccessApplication
+                  ? { canAccessApplication: false }
+                  : {
+                      canAccessApplication: true,
+                      // Granting an app means everything it does until the admin narrows it
+                      ...(isNonEmptyArray(applicationPermissions) && {
+                        canAccessAllPermissionFlags: true,
+                      }),
+                    },
+              )
             }
             divider
           />

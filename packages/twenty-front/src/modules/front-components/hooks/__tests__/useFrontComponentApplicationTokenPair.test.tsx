@@ -5,7 +5,6 @@ import { type ReactNode } from 'react';
 
 import { useFrontComponentApplicationTokenPair } from '@/front-components/hooks/useFrontComponentApplicationTokenPair';
 import { frontComponentApplicationTokenPairFamilyState } from '@/front-components/states/frontComponentApplicationTokenPairFamilyState';
-import { isFrontComponentApplicationNotAuthorizedFamilyState } from '@/front-components/states/isFrontComponentApplicationNotAuthorizedFamilyState';
 import { type FrontComponentApplicationTokenPair } from '@/front-components/types/FrontComponentApplicationTokenPair';
 import {
   type ApplicationTokenPair,
@@ -342,42 +341,5 @@ describe('useFrontComponentApplicationTokenPair', () => {
       expect(accessToken).toBe('renewed-access');
       expect(mockMutate).toHaveBeenCalledTimes(2);
     });
-  });
-
-  it("should remember that the server refuses the caller's role this application", async () => {
-    const store = createStore();
-    mockMutate.mockRejectedValue(
-      new CombinedGraphQLErrors({
-        errors: [
-          {
-            message: 'Not authorized',
-            extensions: { subCode: 'APPLICATION_NOT_AUTHORIZED' },
-          },
-        ],
-      }),
-    );
-
-    const { result } = renderUseFrontComponentApplicationTokenPair(store);
-
-    await act(async () => {
-      await expect(
-        result.current.loadFrontComponentApplicationTokenPair(APPLICATION_ID),
-      ).rejects.toBeInstanceOf(CombinedGraphQLErrors);
-    });
-
-    expect(
-      store.get(
-        isFrontComponentApplicationNotAuthorizedFamilyState.atomFamily(
-          APPLICATION_ID,
-        ),
-      ),
-    ).toBe(true);
-    expect(
-      store.get(
-        isFrontComponentApplicationNotAuthorizedFamilyState.atomFamily(
-          OTHER_APPLICATION_ID,
-        ),
-      ),
-    ).toBe(false);
   });
 });

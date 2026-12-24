@@ -8,7 +8,6 @@ import { type ToolContext } from 'src/engine/core-modules/tool-provider/types/to
 import { type FrontComponentDTO } from 'src/engine/metadata-modules/front-component/dtos/front-component.dto';
 import { FrontComponentService } from 'src/engine/metadata-modules/front-component/front-component.service';
 import { FrontComponentMcpAppService } from 'src/engine/metadata-modules/front-component/mcp-app/services/front-component-mcp-app.service';
-import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
 
 const FRONT_COMPONENT_ID = '20202020-0000-4000-8000-000000000001';
 const RESOURCE_URI = `ui://front-components/${FRONT_COMPONENT_ID}`;
@@ -50,10 +49,8 @@ describe('McpAppService', () => {
   let findById: jest.Mock;
   let createSession: jest.Mock;
   let isEnabled: jest.Mock;
-  let resolveReachableApplications: jest.Mock;
 
   beforeEach(async () => {
-    resolveReachableApplications = jest.fn().mockResolvedValue({ type: 'all' });
     isEnabled = jest.fn().mockResolvedValue(true);
     findById = jest.fn().mockResolvedValue(buildFrontComponent());
     createSession = jest.fn().mockResolvedValue({
@@ -69,10 +66,6 @@ describe('McpAppService', () => {
         {
           provide: FrontComponentMcpAppService,
           useValue: { createSession, isEnabled },
-        },
-        {
-          provide: ApplicationAccessService,
-          useValue: { resolveReachableApplications },
         },
       ],
     }).compile();
@@ -166,27 +159,6 @@ describe('McpAppService', () => {
 
     it('should refuse a session for a headless front component', async () => {
       findById.mockResolvedValue(buildFrontComponent({ isHeadless: true }));
-
-      const sessionTool = (
-        await mcpAppService.buildSessionToolSet(
-          buildToolContext(memberAuthContext),
-        )
-      )[FRONT_COMPONENT_MCP_APP_SESSION_TOOL_NAME];
-
-      await expect(
-        sessionTool.execute?.(
-          { frontComponentId: FRONT_COMPONENT_ID },
-          { toolCallId: '1', messages: [], context: undefined },
-        ),
-      ).rejects.toThrow(`Front component "${FRONT_COMPONENT_ID}" not found`);
-      expect(createSession).not.toHaveBeenCalled();
-    });
-
-    it("should refuse a session for an application the member's role does not allow", async () => {
-      resolveReachableApplications.mockResolvedValue({
-        type: 'some',
-        applicationIds: new Set(),
-      });
 
       const sessionTool = (
         await mcpAppService.buildSessionToolSet(

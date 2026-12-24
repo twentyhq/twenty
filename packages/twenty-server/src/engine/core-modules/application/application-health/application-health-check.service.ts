@@ -17,7 +17,12 @@ import { type ApplicationHealthCheckResultDTO } from 'src/engine/core-modules/ap
 import { LogicFunctionExecutorService } from 'src/engine/core-modules/logic-function/logic-function-executor/logic-function-executor.service';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { ThrottlerService } from 'src/engine/core-modules/throttler/throttler.service';
+import { LogicFunctionPermissionService } from 'src/engine/core-modules/logic-function/logic-function-permission/logic-function-permission.service';
+import { findFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
+import { PermissionsException } from 'src/engine/permissions/permissions.exception';
 import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
+import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
+import { getCallingApplicationFromAuthContext } from 'src/engine/core-modules/application/utils/get-calling-application-from-auth-context.util';
 
 @Injectable()
 export class ApplicationHealthCheckService {
@@ -25,14 +30,18 @@ export class ApplicationHealthCheckService {
     private readonly applicationService: ApplicationService,
     private readonly logicFunctionExecutorService: LogicFunctionExecutorService,
     private readonly throttlerService: ThrottlerService,
+    private readonly logicFunctionPermissionService: LogicFunctionPermissionService,
+    private readonly workspaceCacheService: WorkspaceCacheService,
   ) {}
 
   async run({
     applicationId,
     workspaceId,
+    authContext,
   }: {
     applicationId: string;
     workspaceId: string;
+    authContext: WorkspaceAuthContext;
   }): Promise<ApplicationHealthCheckResultDTO | null> {
     const application =
       await this.applicationService.findOneApplicationWithRelationsOrThrow({
@@ -51,6 +60,21 @@ export class ApplicationHealthCheckService {
       return null;
     }
 
+    const { flatLogicFunctionMaps } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatLogicFunctionMaps',
+      ]);
+
+    await this.logicFunctionPermissionService.assertCanInvokeOrThrow({
+      authContext,
+      callingApplication: getCallingApplicationFromAuthContext(authContext),
+      flatLogicFunction: findFlatEntityByIdInFlatEntityMapsOrThrow({
+        flatEntityId: healthCheckLogicFunctionId,
+        flatEntityMaps: flatLogicFunctionMaps,
+      }),
+    });
+
+    // Checked as its caller, but a workspace check runs with no user, as apps expect
     return await this.executeHealthCheck({
       healthCheckLogicFunctionId,
       workspaceId,
@@ -120,7 +144,13 @@ export class ApplicationHealthCheckService {
         payload,
         authContext,
       })
-      .catch(() => null);
+      .catch((error: unknown) => {
+        if (error instanceof PermissionsException) {
+          throw error;
+        }
+
+        return null;
+      });
 
     if (!isDefined(executionResult) || isDefined(executionResult.error)) {
       return UNKNOWN_HEALTH_CHECK_RESULT;
