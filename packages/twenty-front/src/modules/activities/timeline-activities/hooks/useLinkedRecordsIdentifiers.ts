@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { type RecordGqlOperationSignature } from 'twenty-shared/types';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
+import { LINKED_RECORD_ROW_LABELS } from '@/activities/timeline-activities/constants/LinkedRecordRowLabels';
 import { type TimelineActivity } from '@/activities/timeline-activities/types/TimelineActivity';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { useCombinedFindManyRecords } from '@/object-record/multiple-objects/hooks/useCombinedFindManyRecords';
@@ -75,10 +76,20 @@ export const useLinkedRecordsIdentifiers = ({
           return undefined;
         }
 
+        const rowLabelFieldNames =
+          LINKED_RECORD_ROW_LABELS[objectMetadataItem.universalIdentifier]
+            ?.fieldNames ?? [];
+
         return {
           objectNameSingular: objectMetadataItem.nameSingular,
           variables: { filter: { id: { in: [...recordIds] } } },
-          fields: { id: true, [labelIdentifierField.name]: true },
+          fields: {
+            id: true,
+            [labelIdentifierField.name]: true,
+            ...Object.fromEntries(
+              rowLabelFieldNames.map((fieldName) => [fieldName, true]),
+            ),
+          },
         } satisfies RecordGqlOperationSignature;
       })
       .filter(isDefined);

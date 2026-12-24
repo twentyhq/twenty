@@ -10,6 +10,7 @@ import { getStandardTimelineActivityRenderer } from '@/activities/timeline-activ
 import { type TimelineActivityRenderer } from '@/activities/timeline-activities/rows/components/TimelineActivityRenderer';
 import { type TimelineActivity } from '@/activities/timeline-activities/types/TimelineActivity';
 import { useTimelineActivityTypes } from '@/activities/timeline-activities/hooks/useTimelineActivityTypes';
+import { getLinkedRecordRowLabel } from '@/activities/timeline-activities/utils/getLinkedRecordRowLabel';
 import { getTimelineActivityAction } from '@/activities/timeline-activities/utils/getTimelineActivityAction';
 import { getTimelineActivityType } from '@/activities/timeline-activities/utils/getTimelineActivityType';
 import { getTimelineActivityLinkedObjectMetadataItem } from '@/activities/timeline-activities/utils/getTimelineActivityLinkedObjectMetadataItem';
@@ -78,6 +79,7 @@ type EventRowProps = {
   mainObjectMetadataItem: EnrichedObjectMetadataItem | null;
   isLastEvent?: boolean;
   event: TimelineActivity;
+  areLinkedRecordsLoading: boolean;
 };
 
 const getTimelineActivityRenderer = ({
@@ -102,6 +104,7 @@ export const EventRow = ({
   isLastEvent,
   event,
   mainObjectMetadataItem,
+  areLinkedRecordsLoading,
 }: EventRowProps) => {
   const currentWorkspaceMember = useAtomStateValue(currentWorkspaceMemberState);
 
@@ -112,6 +115,12 @@ export const EventRow = ({
   const { recordId } = useContext(TimelineActivityContext);
 
   const recordStore = useAtomFamilyStateValue(recordStoreFamilyState, recordId);
+
+  // oxlint-disable-next-line twenty/matching-state-variable
+  const linkedRecord = useAtomFamilyStateValue(
+    recordStoreFamilyState,
+    event.linkedRecordId ?? '',
+  );
 
   const { timelineActivityTypeMaps } = useTimelineActivityTypes();
   const frontComponents = useAtomStateValue(frontComponentsSelector);
@@ -150,6 +159,14 @@ export const EventRow = ({
       timelineActivityTypeMaps,
       objectMetadataItems,
     }) ?? null;
+
+  const linkedRecordRowLabel = isDefined(standardRenderer)
+    ? getLinkedRecordRowLabel({
+        linkedObjectMetadataItem,
+        linkedRecord,
+        isLinkedRecordLoading: areLinkedRecordsLoading,
+      })
+    : null;
 
   if (!isDefined(currentWorkspaceMember)) {
     return null;
@@ -191,7 +208,7 @@ export const EventRow = ({
             labelIdentifierValue={labelIdentifier.name}
             event={event}
             eventAction={timelineActivityAction}
-            eventTypeLabel={timelineActivityType?.label}
+            eventTypeLabel={linkedRecordRowLabel ?? timelineActivityType?.label}
             renderer={renderer}
             mainObjectMetadataItem={mainObjectMetadataItem}
             linkedObjectMetadataItem={linkedObjectMetadataItem}

@@ -1,6 +1,6 @@
 import { useUpsertRecordsInStore } from '@/object-record/record-store/hooks/useUpsertRecordsInStore';
 import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
-import { useEffect } from 'react';
+import { useLayoutEffect } from 'react';
 
 type UpsertRecordsInStoreEffectProps = {
   records: ObjectRecord[];
@@ -11,7 +11,8 @@ export const UpsertRecordsInStoreEffect = ({
 }: UpsertRecordsInStoreEffectProps) => {
   const { upsertRecordsInStore } = useUpsertRecordsInStore();
 
-  useEffect(() => {
+  // Before paint, so what waited for these records never shows a fallback first
+  useLayoutEffect(() => {
     upsertRecordsInStore({ partialRecords: records });
   }, [records, upsertRecordsInStore]);
 

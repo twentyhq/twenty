@@ -19,6 +19,7 @@ type EventListProps = {
   targetableObject: ActivityTargetableObject;
   title: string;
   events: TimelineActivity[];
+  areLinkedRecordsLoading: boolean;
   button?: ReactElement | false;
 };
 
@@ -32,7 +33,11 @@ const StyledTimelineContainer = styled.div`
   justify-content: flex-start;
 `;
 
-export const EventList = ({ events, targetableObject }: EventListProps) => {
+export const EventList = ({
+  events,
+  targetableObject,
+  areLinkedRecordsLoading,
+}: EventListProps) => {
   const { t } = useLingui();
 
   const mainObjectMetadataItem = useObjectMetadataItem({
@@ -79,6 +84,7 @@ export const EventList = ({ events, targetableObject }: EventListProps) => {
           mainObjectMetadataItem={mainObjectMetadataItem}
           key={group.year.toString() + group.month}
           group={group}
+          areLinkedRecordsLoading={areLinkedRecordsLoading}
           month={new Date(group.items[0].happensAt).toLocaleString('default', {
             month: 'long',
           })}

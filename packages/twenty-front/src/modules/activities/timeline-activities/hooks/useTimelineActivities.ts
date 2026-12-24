@@ -106,8 +106,10 @@ export const useTimelineActivities = (
     objectMetadataItemId: timelineActivityMetadata.id,
   });
 
-  const { result: linkedRecordsByObjectNamePlural } =
-    useLinkedRecordsIdentifiers({ timelineActivities, objectMetadataItems });
+  const {
+    result: linkedRecordsByObjectNamePlural,
+    loading: areLinkedRecordsLoading,
+  } = useLinkedRecordsIdentifiers({ timelineActivities, objectMetadataItems });
 
   const firstQueryLoading =
     loadingTimelineActivities && timelineActivities.length === 0;
@@ -120,6 +122,7 @@ export const useTimelineActivities = (
     firstQueryLoading,
     loadingMore,
     fetchMoreRecords,
+    areLinkedRecordsLoading,
     linkedRecords: Object.values(linkedRecordsByObjectNamePlural).flat(),
   };
 };

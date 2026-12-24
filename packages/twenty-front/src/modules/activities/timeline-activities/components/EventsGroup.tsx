@@ -11,6 +11,7 @@ type EventsGroupProps = {
   month: string;
   year?: number;
   mainObjectMetadataItem: EnrichedObjectMetadataItem | null;
+  areLinkedRecordsLoading: boolean;
 };
 
 const StyledActivityGroup = styled.div`
@@ -60,6 +61,7 @@ export const EventsGroup = ({
   month,
   year,
   mainObjectMetadataItem,
+  areLinkedRecordsLoading,
 }: EventsGroupProps) => {
   return (
     <StyledActivityGroup>
@@ -74,6 +76,7 @@ export const EventsGroup = ({
             mainObjectMetadataItem={mainObjectMetadataItem}
             key={index}
             event={event}
+            areLinkedRecordsLoading={areLinkedRecordsLoading}
             isLastEvent={index === group.items.length - 1}
           />
         ))}

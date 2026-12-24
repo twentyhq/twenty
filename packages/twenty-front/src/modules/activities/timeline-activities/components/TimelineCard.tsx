@@ -40,6 +40,7 @@ export const TimelineCard = () => {
     firstQueryLoading,
     loadingMore,
     fetchMoreRecords,
+    areLinkedRecordsLoading,
     linkedRecords,
   } = useTimelineActivities(targetRecord);
 
@@ -79,6 +80,7 @@ export const TimelineCard = () => {
           targetableObject={targetRecord}
           title={t`All`}
           events={timelineActivities ?? []}
+          areLinkedRecordsLoading={areLinkedRecordsLoading}
         />
         <CustomResolverFetchMoreLoader
           loading={loadingMore}
