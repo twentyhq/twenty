@@ -1,0 +1,39 @@
+import { isDefined } from 'twenty-sdk/utils';
+
+import { type AircallCall } from 'src/logic-functions/types/aircall-call.type';
+import { type TwentyCallFields } from 'src/logic-functions/types/twenty-call-fields.type';
+
+const getCallStatus = ({
+  answeredAt,
+  hasVoicemail,
+}: Pick<
+  AircallCall,
+  'answeredAt' | 'hasVoicemail'
+>): TwentyCallFields['status'] => {
+  if (isDefined(answeredAt)) {
+    return 'ANSWERED';
+  }
+
+  return hasVoicemail ? 'VOICEMAIL' : 'NO_ANSWER';
+};
+
+export const buildTwentyCallFields = ({
+  id,
+  direction,
+  startedAt,
+  answeredAt,
+  endedAt,
+  hasVoicemail,
+  externalNumber,
+}: Omit<
+  AircallCall,
+  'externalName' | 'lineNumber' | 'lineName' | 'teammateName' | 'teammateEmail'
+>): TwentyCallFields => ({
+  title: `Call with ${externalNumber ?? 'unknown number'}`,
+  direction,
+  status: getCallStatus({ answeredAt, hasVoicemail }),
+  startedAt,
+  answeredAt,
+  endedAt,
+  externalId: id,
+});
