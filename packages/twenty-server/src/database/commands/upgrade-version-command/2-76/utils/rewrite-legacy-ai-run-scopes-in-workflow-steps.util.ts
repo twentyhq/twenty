@@ -20,7 +20,6 @@ export const rewriteLegacyAiRunScopesInWorkflowSteps = (
       return step;
     }
 
-    // parsing turns a legacy scope into the current shape and leaves a current one as it is
     const parsedScope =
       workflowAiAgentInlineConfigSchema.shape.scope.safeParse(scope);
 

@@ -10,13 +10,12 @@ import {
 import { PERMISSION_FLAG_TYPE_BY_UNIVERSAL_IDENTIFIER } from '@/constants/PermissionFlagTypeByUniversalIdentifier';
 import { isDefined } from '@/utils/validation/isDefined';
 
-// a flag neither Twenty's nor a known application's is only granted when listed
 const isPermissionFlagGranted = ({
   effectiveGrants: { roleAccess },
   permissionFlagUniversalIdentifier,
   permissionFlags,
 }: {
-  effectiveGrants: EffectiveGrants;
+  effectiveGrants: Pick<EffectiveGrants, 'roleAccess'>;
   permissionFlagUniversalIdentifier: string;
   permissionFlags: PermissionFlagReference[];
 }): boolean => {
@@ -43,10 +42,13 @@ const isPermissionFlagGranted = ({
       );
 };
 
-const haveSameRowLevelRestriction = (
-  leftSignature: string[],
-  rightSignature: string[],
-): boolean =>
+const haveSameRowLevelRestriction = ({
+  leftSignature,
+  rightSignature,
+}: {
+  leftSignature: string[];
+  rightSignature: string[];
+}): boolean =>
   leftSignature.length === rightSignature.length &&
   leftSignature.every(
     (predicateSignature, index) => predicateSignature === rightSignature[index],
@@ -125,10 +127,10 @@ export const isGranted = ({
 
       return (
         rowLevelRestrictionSignature.length === 0 ||
-        haveSameRowLevelRestriction(
-          rowLevelRestrictionSignature,
-          grant.restrictionSignature,
-        )
+        haveSameRowLevelRestriction({
+          leftSignature: rowLevelRestrictionSignature,
+          rightSignature: grant.restrictionSignature,
+        })
       );
     }
   }

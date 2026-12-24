@@ -13,7 +13,6 @@ export type DeclaredRoleGrants = Omit<
 
 export type EffectiveObjectGrants = {
   recordsPermissions: RecordsPermissions;
-  // all records or the rows a rule selects
   reachableRecordsPermissions: RecordsPermissions;
   unreadableFields: string[];
   uneditableFields: string[];

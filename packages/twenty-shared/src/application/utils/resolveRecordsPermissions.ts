@@ -2,7 +2,6 @@ import { type RecordsPermissions } from '@/application/recordsPermissionActionTy
 import { type RecordsPermissionsGrant } from '@/application/rolePermissionGrantsSchema';
 import { resolveCreateGrant } from '@/application/utils/resolveCreateGrant';
 
-// a declared action overrides the default, as an object overrides its role
 export const resolveRecordsPermissions = ({
   declared = {},
   defaults,
