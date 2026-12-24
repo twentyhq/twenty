@@ -2,13 +2,11 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
 import { type ApplicationBillingPrice } from 'twenty-shared/application';
-import { FeatureFlagKey } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { Repository } from 'typeorm';
 
 import { ApplicationRegistrationEntity } from 'src/engine/core-modules/application/application-registration/application-registration.entity';
 import { omitApplicationBillingPriceTerms } from 'src/engine/core-modules/application/utils/omit-application-billing-price-terms.util';
-import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
 
 type BillingOperationAmounts = NonNullable<
   ApplicationRegistrationEntity['billingOperationAmounts']
@@ -24,55 +22,36 @@ export class ApplicationRegistrationBillingService {
   constructor(
     @InjectRepository(ApplicationRegistrationEntity)
     private readonly applicationRegistrationRepository: Repository<ApplicationRegistrationEntity>,
-    private readonly featureFlagService: FeatureFlagService,
   ) {}
 
-  // The flag is only turned on for an owner whose stored prices were reconciled with its manifest.
-  async areBillingPricesManagedOnRegistration({
+  // Without an owner nobody can edit the stored prices, so the manifest stays the source.
+  areBillingPricesManagedOnRegistration({
     billingPrices,
     ownerWorkspaceId,
-  }: RegistrationBillingPriceSource): Promise<boolean> {
-    return (
-      isDefined(billingPrices) &&
-      (await this.isRegistrationPricingEnabled(ownerWorkspaceId))
-    );
+  }: RegistrationBillingPriceSource): boolean {
+    return isDefined(billingPrices) && isDefined(ownerWorkspaceId);
   }
 
-  async resolveBillingPrices({
+  resolveBillingPrices({
     registration,
     manifestBillingPrices,
   }: {
     registration: RegistrationBillingPriceSource;
     manifestBillingPrices: ApplicationBillingPrice[] | undefined;
-  }): Promise<ApplicationBillingPrice[] | undefined> {
-    return (await this.areBillingPricesManagedOnRegistration(registration))
+  }): ApplicationBillingPrice[] | undefined {
+    return this.areBillingPricesManagedOnRegistration(registration)
       ? (registration.billingPrices ?? undefined)
       : omitApplicationBillingPriceTerms(manifestBillingPrices);
   }
 
-  async resolveBillingOperationAmounts({
+  resolveBillingOperationAmounts({
     billingOperationAmounts,
     ownerWorkspaceId,
   }: Pick<
     ApplicationRegistrationEntity,
     'billingOperationAmounts' | 'ownerWorkspaceId'
-  >): Promise<BillingOperationAmounts | null> {
-    return isDefined(billingOperationAmounts) &&
-      (await this.isRegistrationPricingEnabled(ownerWorkspaceId))
-      ? billingOperationAmounts
-      : null;
-  }
-
-  private async isRegistrationPricingEnabled(
-    ownerWorkspaceId: string | null,
-  ): Promise<boolean> {
-    return (
-      isDefined(ownerWorkspaceId) &&
-      (await this.featureFlagService.isFeatureEnabled(
-        FeatureFlagKey.IS_APPLICATION_REGISTRATION_PRICING_ENABLED,
-        ownerWorkspaceId,
-      ))
-    );
+  >): BillingOperationAmounts | null {
+    return isDefined(ownerWorkspaceId) ? billingOperationAmounts : null;
   }
 
   // For callers that only hold the manifest billing: the full registration row can be large

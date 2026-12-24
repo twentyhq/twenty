@@ -2,9 +2,7 @@ import { createApplicationRegistrationBillingPrice } from 'test/integration/meta
 import { deleteApplicationRegistrationBillingPrice } from 'test/integration/metadata/suites/application-registration/utils/delete-application-registration-billing-price.util';
 import { updateApplicationRegistrationBillingPrice } from 'test/integration/metadata/suites/application-registration/utils/update-application-registration-billing-price.util';
 import { insertApplicationRegistrationWithVariable } from 'test/integration/metadata/suites/application-registration/utils/insert-application-registration-with-variable.util';
-import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
 import { type ApplicationBillingPrice } from 'twenty-shared/application';
-import { FeatureFlagKey } from 'twenty-shared/types';
 import { isValidUuid } from 'twenty-shared/utils';
 
 import { MAX_APPLICATION_REGISTRATION_BILLING_PRICES } from 'src/engine/core-modules/application/application-registration/constants/max-application-registration-billing-prices.constant';
@@ -53,23 +51,8 @@ const findStoredBillingPrices = async (
   return registration.billingPrices;
 };
 
-const setRegistrationPricingEnabled = (value: boolean) =>
-  updateFeatureFlag({
-    featureFlag: FeatureFlagKey.IS_APPLICATION_REGISTRATION_PRICING_ENABLED,
-    value,
-    expectToFail: false,
-  });
-
 describe('Application registration billing price mutations', () => {
   let applicationRegistrationId: string;
-
-  beforeAll(async () => {
-    await setRegistrationPricingEnabled(true);
-  });
-
-  afterAll(async () => {
-    await setRegistrationPricingEnabled(false);
-  });
 
   beforeEach(async () => {
     ({ applicationRegistrationId } =
@@ -288,25 +271,6 @@ describe('Application registration billing price mutations', () => {
     });
 
     expect(errors).toHaveLength(1);
-    expect(await findStoredBillingPrices(applicationRegistrationId)).toBeNull();
-  });
-
-  it('should reject a price change while registration pricing is not enabled', async () => {
-    await setRegistrationPricingEnabled(false);
-
-    const { errors } = await createApplicationRegistrationBillingPrice({
-      input: {
-        applicationRegistrationId,
-        label: 'Platform fee',
-        amountCents: 1000,
-      },
-      expectToFail: true,
-    });
-
-    await setRegistrationPricingEnabled(true);
-
-    expect(errors).toHaveLength(1);
-    expect(errors[0].extensions.code).toBe('FORBIDDEN');
     expect(await findStoredBillingPrices(applicationRegistrationId)).toBeNull();
   });
 });
