@@ -46,6 +46,7 @@ describe('buildBillableApplicationItems', () => {
       buildBillableApplicationItems({
         targetApplicationProducts: [],
         workspaceMemberCount: 2,
+        subscribedPlanApplicationBilling: null,
         baseBillingProduct: buildBaseBillingProduct('{'),
         interval: SubscriptionInterval.Month,
       }),
@@ -57,6 +58,7 @@ describe('buildBillableApplicationItems', () => {
       buildBillableApplicationItems({
         targetApplicationProducts: [buildTargetApplicationProduct(3)],
         workspaceMemberCount: 2,
+        subscribedPlanApplicationBilling: null,
         baseBillingProduct: buildBaseBillingProduct(),
         interval: SubscriptionInterval.Month,
       }),
@@ -74,6 +76,7 @@ describe('buildBillableApplicationItems', () => {
       buildBillableApplicationItems({
         targetApplicationProducts: [buildTargetApplicationProduct(3)],
         workspaceMemberCount: 2,
+        subscribedPlanApplicationBilling: null,
         baseBillingProduct: buildBaseBillingProduct(
           ONE_INCLUDED_PER_WORKSPACE_MEMBER,
         ),
@@ -93,6 +96,7 @@ describe('buildBillableApplicationItems', () => {
       buildBillableApplicationItems({
         targetApplicationProducts: [buildTargetApplicationProduct(2)],
         workspaceMemberCount: 2,
+        subscribedPlanApplicationBilling: null,
         baseBillingProduct: buildBaseBillingProduct(
           ONE_INCLUDED_PER_WORKSPACE_MEMBER,
         ),

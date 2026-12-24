@@ -60,6 +60,7 @@ import { isSamePhaseSignature } from 'src/engine/core-modules/billing/utils/is-s
 import { toPhaseUpdateParams } from 'src/engine/core-modules/billing/utils/to-phase-update-params.util';
 import { type SubscriptionStripePrices } from 'src/engine/core-modules/billing/types/subscription-stripe-prices.type';
 import { type AdditionalConnectedAccount } from 'src/engine/core-modules/billing/types/additional-connected-account.type';
+import { type SubscribedPlanApplicationBilling } from 'src/engine/core-modules/billing/types/subscribed-plan-application-billing.type';
 import { type TargetApplicationProduct } from 'src/engine/core-modules/billing/types/target-application-product.type';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { type WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
@@ -506,6 +507,7 @@ export class BillingSubscriptionUpdateService {
       prices: { ...currentPrices, seats },
       targetApplicationProducts: updateApplicationProducts,
       workspaceMemberCount,
+      subscribedPlanApplicationBilling: subscription.planApplicationBilling,
     });
 
     const shouldUpdateAtPeriodEnd =
@@ -542,6 +544,7 @@ export class BillingSubscriptionUpdateService {
           prices: nextPhasePrices,
           targetApplicationProducts: updateApplicationProducts,
           workspaceMemberCount,
+          subscribedPlanApplicationBilling: subscription.planApplicationBilling,
         });
 
         await this.runSubscriptionScheduleUpdate({
@@ -588,6 +591,7 @@ export class BillingSubscriptionUpdateService {
           prices: nextPhasePrices,
           targetApplicationProducts: updateApplicationProducts,
           workspaceMemberCount,
+          subscribedPlanApplicationBilling: subscription.planApplicationBilling,
         });
 
         await this.runSubscriptionScheduleUpdate({
@@ -988,11 +992,13 @@ export class BillingSubscriptionUpdateService {
     prices,
     targetApplicationProducts,
     workspaceMemberCount,
+    subscribedPlanApplicationBilling,
   }: {
     subscriptionUpdate: SubscriptionUpdate;
     prices: SubscriptionStripePrices;
     targetApplicationProducts: TargetApplicationProduct[];
     workspaceMemberCount: number;
+    subscribedPlanApplicationBilling: SubscribedPlanApplicationBilling | null;
   }): Promise<SubscriptionStripePrices> {
     const toUpdatePrices = await this.computeSubscriptionPricesUpdate(
       subscriptionUpdate,
@@ -1012,6 +1018,7 @@ export class BillingSubscriptionUpdateService {
       applicationItems: buildBillableApplicationItems({
         targetApplicationProducts,
         workspaceMemberCount,
+        subscribedPlanApplicationBilling,
         baseBillingProduct: billingProduct,
         interval,
       }),

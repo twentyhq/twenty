@@ -528,6 +528,8 @@ export class BillingResolver {
 
     return this.billingApplicationProductService.findInclusions({
       workspaceId: workspace.id,
+      subscribedPlanApplicationBilling:
+        billingSubscription?.planApplicationBilling ?? null,
       billingSubscriptionItems:
         billingSubscription?.billingSubscriptionItems ?? [],
     });

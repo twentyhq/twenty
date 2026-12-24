@@ -616,6 +616,7 @@ export class BillingPortalWorkspaceService {
       ...buildBillableApplicationItems({
         targetApplicationProducts,
         workspaceMemberCount,
+        subscribedPlanApplicationBilling: null,
         baseBillingProduct,
         interval: defaultBaseProductPrice.interval,
       }).map(({ stripePriceId, quantity }) => ({

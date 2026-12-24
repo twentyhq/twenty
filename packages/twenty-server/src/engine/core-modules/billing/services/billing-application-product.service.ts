@@ -20,6 +20,7 @@ import { BillingSeatService } from 'src/engine/core-modules/billing/services/bil
 import { StripePriceService } from 'src/engine/core-modules/billing/stripe/services/stripe-price.service';
 import { StripeProductService } from 'src/engine/core-modules/billing/stripe/services/stripe-product.service';
 import { type AdditionalConnectedAccount } from 'src/engine/core-modules/billing/types/additional-connected-account.type';
+import { type SubscribedPlanApplicationBilling } from 'src/engine/core-modules/billing/types/subscribed-plan-application-billing.type';
 import { type TargetApplicationProduct } from 'src/engine/core-modules/billing/types/target-application-product.type';
 import { getConnectedAccountPricedApplicationIds } from 'src/engine/core-modules/billing/utils/get-connected-account-priced-application-ids.util';
 import { hasEveryIntervalPrice } from 'src/engine/core-modules/billing/utils/has-every-interval-price.util';
@@ -37,7 +38,7 @@ import {
 } from 'src/engine/core-modules/billing/utils/compute-connected-account-counts-per-member.util';
 import { computeApplicationPriceQuantity } from 'src/engine/core-modules/billing/utils/compute-application-price-quantity.util';
 import { isBaseProductSubscriptionItem } from 'src/engine/core-modules/billing/utils/is-base-product-subscription-item.util';
-import { parsePlanApplicationBillingOrThrow } from 'src/engine/core-modules/billing/utils/parse-plan-application-billing-or-throw.util';
+import { getPlanApplicationBillingOrThrow } from 'src/engine/core-modules/billing/utils/get-plan-application-billing-or-throw.util';
 import { transformStripePriceToDatabasePrice } from 'src/engine/core-modules/billing/utils/transform-stripe-price-to-database-price.util';
 import { transformStripeProductToDatabaseProduct } from 'src/engine/core-modules/billing/utils/transform-stripe-product-to-database-product.util';
 import { CacheLockService } from 'src/engine/core-modules/cache-lock/cache-lock.service';
@@ -214,9 +215,11 @@ export class BillingApplicationProductService {
 
   async findInclusions({
     workspaceId,
+    subscribedPlanApplicationBilling,
     billingSubscriptionItems,
   }: {
     workspaceId: string;
+    subscribedPlanApplicationBilling: SubscribedPlanApplicationBilling | null;
     billingSubscriptionItems: Pick<
       BillingSubscriptionItemEntity,
       'id' | 'quantity' | 'billingProduct'
@@ -247,7 +250,10 @@ export class BillingApplicationProductService {
             getConnectedAccountPricedApplicationIds(declaredPrices),
         }),
       planApplicationBillingByApplicationUniversalIdentifier:
-        parsePlanApplicationBillingOrThrow(baseBillingProduct),
+        getPlanApplicationBillingOrThrow({
+          subscribedPlanApplicationBilling,
+          baseBillingProduct,
+        }),
       billingSubscriptionItems,
     });
   }

@@ -10,7 +10,7 @@ import { toApplicationPlanPriceInclusionDto } from 'src/engine/core-modules/appl
 import { BillingSubscriptionService } from 'src/engine/core-modules/billing/services/billing-subscription.service';
 import { collectDeclaredApplicationPrices } from 'src/engine/core-modules/billing/utils/collect-declared-application-prices.util';
 import { isBaseProductSubscriptionItem } from 'src/engine/core-modules/billing/utils/is-base-product-subscription-item.util';
-import { parsePlanApplicationBillingOrThrow } from 'src/engine/core-modules/billing/utils/parse-plan-application-billing-or-throw.util';
+import { getPlanApplicationBillingOrThrow } from 'src/engine/core-modules/billing/utils/get-plan-application-billing-or-throw.util';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
@@ -109,13 +109,14 @@ export class ApplicationBillingPriceService {
       isBaseProductSubscriptionItem,
     )?.billingProduct;
 
-    if (!isDefined(baseBillingProduct)) {
+    if (!isDefined(subscription) || !isDefined(baseBillingProduct)) {
       return [];
     }
 
-    const planApplicationPrices = parsePlanApplicationBillingOrThrow(
+    const planApplicationPrices = getPlanApplicationBillingOrThrow({
+      subscribedPlanApplicationBilling: subscription.planApplicationBilling,
       baseBillingProduct,
-    ).get(applicationUniversalIdentifier)?.prices;
+    }).get(applicationUniversalIdentifier)?.prices;
 
     return billingPrices.flatMap((billingPrice) => {
       const planApplicationPrice =

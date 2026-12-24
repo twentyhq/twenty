@@ -13,10 +13,9 @@ import { parsePlanApplicationBillingMetadataEntries } from 'src/engine/core-modu
 export const parsePlanApplicationBillingOrThrow = ({
   stripeProductId,
   metadata,
-}: Pick<BillingProductEntity, 'stripeProductId' | 'metadata'>): Map<
-  string,
-  PlanApplicationBilling
-> =>
+}: Pick<BillingProductEntity, 'stripeProductId'> & {
+  metadata: Record<string, string | undefined>;
+}): Map<string, PlanApplicationBilling> =>
   new Map(
     parsePlanApplicationBillingMetadataEntries(metadata).map(
       ({

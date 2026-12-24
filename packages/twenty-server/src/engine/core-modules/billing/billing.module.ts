@@ -43,6 +43,7 @@ import { BillingPriceService } from 'src/engine/core-modules/billing/services/bi
 import { BillingProductService } from 'src/engine/core-modules/billing/services/billing-product.service';
 import { BillingSubscriptionItemService } from 'src/engine/core-modules/billing/services/billing-subscription-item.service';
 import { BillingSubscriptionUpdateService } from 'src/engine/core-modules/billing/services/billing-subscription-update.service';
+import { BillingSubscribedPlanService } from 'src/engine/core-modules/billing/services/billing-subscribed-plan.service';
 import { BillingSubscriptionService } from 'src/engine/core-modules/billing/services/billing-subscription.service';
 import { BillingUsageService } from 'src/engine/core-modules/billing/services/billing-usage.service';
 import { BillingService } from 'src/engine/core-modules/billing/services/billing.service';
@@ -93,6 +94,7 @@ import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache
   ],
   providers: [
     BillingSubscriptionService,
+    BillingSubscribedPlanService,
     BillingSubscriptionUpdateService,
     BillingSubscriptionItemService,
     BillingPortalWorkspaceService,
@@ -149,6 +151,7 @@ import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache
     BillingApplicationProductService,
     BillingApplicationSubscriptionService,
     BillingApplicationSyncService,
+    BillingSubscribedPlanService,
   ],
 })
 export class BillingModule {}

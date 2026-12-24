@@ -33,6 +33,7 @@ export type CancellationDetailsJson = {
   reason: Stripe.Subscription.CancellationDetails.Reason | null;
 };
 
+import { ADD_PLAN_APPLICATION_BILLING_TO_BILLING_SUBSCRIPTION_UPGRADE_COMMAND_NAME } from 'src/database/commands/upgrade-version-command/2-76/add-plan-application-billing-to-billing-subscription-upgrade-command-name.constant';
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
 import { BillingSubscriptionSchedulePhaseDTO } from 'src/engine/core-modules/billing/dtos/billing-subscription-schedule-phase.dto';
 import { BillingSubscriptionItemDTO } from 'src/engine/core-modules/billing/dtos/billing-subscription-item.dto';
@@ -41,6 +42,8 @@ import { BillingSubscriptionItemEntity } from 'src/engine/core-modules/billing/e
 import { BillingSubscriptionCollectionMethod } from 'src/engine/core-modules/billing/enums/billing-subscription-collection-method.enum';
 import { SubscriptionInterval } from 'src/engine/core-modules/billing/enums/billing-subscription-interval.enum';
 import { SubscriptionStatus } from 'src/engine/core-modules/billing/enums/billing-subscription-status.enum';
+import { type SubscribedPlanApplicationBilling } from 'src/engine/core-modules/billing/types/subscribed-plan-application-billing.type';
+import { WasIntroducedInUpgrade } from 'src/engine/core-modules/upgrade/decorators/was-introduced-in-upgrade.decorator';
 import { WorkspaceRelatedEntity } from 'src/engine/workspace-manager/types/workspace-related-entity.type';
 
 registerEnumType(SubscriptionStatus, { name: 'SubscriptionStatus' });
@@ -188,4 +191,12 @@ export class BillingSubscriptionEntity extends WorkspaceRelatedEntity {
 
   @Column({ nullable: true, type: 'timestamptz' })
   trialEnd: Date | null;
+
+  // What the plan included for each application when the customer took it: later changes only apply to new customers
+  @WasIntroducedInUpgrade({
+    upgradeCommandName:
+      ADD_PLAN_APPLICATION_BILLING_TO_BILLING_SUBSCRIPTION_UPGRADE_COMMAND_NAME,
+  })
+  @Column({ nullable: true, type: 'jsonb' })
+  planApplicationBilling: SubscribedPlanApplicationBilling | null;
 }

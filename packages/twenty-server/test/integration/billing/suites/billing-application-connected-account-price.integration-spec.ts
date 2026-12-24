@@ -30,6 +30,7 @@ import { type ApplicationBillingPrice } from 'twenty-shared/application';
 import { PermissionFlagType } from 'twenty-shared/constants';
 import { ConnectedAccountProvider } from 'twenty-shared/types';
 
+import { BackfillPlanApplicationBillingOfBillingSubscriptionsSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-slow-1798118300001-backfill-plan-application-billing-of-billing-subscriptions';
 import { type ConnectedAccountBillingNotificationService } from 'src/engine/core-modules/application/connected-account-billing-notification/connected-account-billing-notification.service';
 import { ConnectionProviderExceptionCode } from 'src/engine/core-modules/application/connection-provider/connection-provider-exception-code.enum';
 import { type ConnectionProviderConnectedAccountService } from 'src/engine/core-modules/application/connection-provider/connection-provider-connected-account.service';
@@ -444,6 +445,10 @@ describe('Application price per connected account (integration)', () => {
     spies.forEach((spy) => spy.mockRestore());
 
     await query(
+      `UPDATE core."billingSubscription" SET "planApplicationBilling" = NULL WHERE "stripeSubscriptionId" = $1`,
+      [TEST_STRIPE_SUBSCRIPTION_ID],
+    );
+    await query(
       `DELETE FROM core."connectedAccount" WHERE "workspaceId" = $1 AND handle LIKE '%@apple.dev' AND provider = $2`,
       [workspaceId, ConnectedAccountProvider.APP],
     );
@@ -661,6 +666,49 @@ describe('Application price per connected account (integration)', () => {
     expect(findApplicationItem()?.quantity).toBe(1);
 
     await runApplicationsSync();
+
+    expect(findApplicationItem()?.quantity).toBe(1);
+  }, 120000);
+
+  it('keeps the inclusions of existing customers when their plan changes them', async () => {
+    await includeOneAccountPerMember();
+    await new BackfillPlanApplicationBillingOfBillingSubscriptionsSlowInstanceCommand().runDataMigration(
+      globalThis.testDataSource,
+    );
+
+    const applicationKey = `app:${applicationUniversalIdentifier}`;
+    const [{ planApplicationBilling }] = await query<{
+      planApplicationBilling: {
+        planKey: string;
+        metadata: Record<string, string>;
+      };
+    }>(
+      `SELECT "planApplicationBilling" FROM core."billingSubscription" WHERE "stripeSubscriptionId" = $1`,
+      [TEST_STRIPE_SUBSCRIPTION_ID],
+    );
+
+    expect(planApplicationBilling).toEqual({
+      planKey: 'PRO',
+      metadata: { [applicationKey]: expect.any(String) },
+    });
+
+    await query(
+      `UPDATE core."billingProduct" SET metadata = metadata - $2 WHERE "stripeProductId" = $1`,
+      [BASE_PRODUCT_ID, applicationKey],
+    );
+    await connectAccount({ handle: 'included-linkedin@apple.dev' });
+
+    expect(findApplicationItem()).toBeUndefined();
+
+    const response = await makeMetadataApiRequest(
+      billingApplicationInclusionsOperationFactory(),
+    );
+
+    expect(response.body.data.billingApplicationInclusions).toEqual([
+      expect.objectContaining({ includedInPlanQuantity: 1 }),
+    ]);
+
+    await connectAccount({ handle: 'billed-linkedin@apple.dev' });
 
     expect(findApplicationItem()?.quantity).toBe(1);
   }, 120000);

@@ -407,6 +407,8 @@ import { AddIntegrityToApplicationRegistrationVersionFastInstanceCommand } from 
 import { AddOverridesToViewChildrenFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-75/2-75-instance-command-fast-1798013416335-add-overrides-to-view-children';
 import { AddWorkflowIdToRoleTargetFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-fast-1798051963135-add-workflow-id-to-role-target';
 import { AddRunAsToWorkflowFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-fast-1798051963136-add-run-as-to-workflow';
+import { AddPlanApplicationBillingToBillingSubscriptionFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-fast-1798118300000-add-plan-application-billing-to-billing-subscription';
+import { BackfillPlanApplicationBillingOfBillingSubscriptionsSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-slow-1798118300001-backfill-plan-application-billing-of-billing-subscriptions';
 
 export const INSTANCE_COMMANDS = [
   AddViewFieldGroupIdIndexOnViewFieldFastInstanceCommand,
@@ -816,4 +818,6 @@ export const INSTANCE_COMMANDS = [
   AddOverridesToViewChildrenFastInstanceCommand,
   AddWorkflowIdToRoleTargetFastInstanceCommand,
   AddRunAsToWorkflowFastInstanceCommand,
+  AddPlanApplicationBillingToBillingSubscriptionFastInstanceCommand,
+  BackfillPlanApplicationBillingOfBillingSubscriptionsSlowInstanceCommand,
 ];

@@ -29,6 +29,7 @@ import { BillingEntitlementKey } from 'src/engine/core-modules/billing/enums/bil
 import { WORKSPACE_ACTIVATING_SUBSCRIPTION_STATUSES } from 'src/engine/core-modules/billing/constants/workspace-activating-subscription-statuses.constant';
 import { SubscriptionStatus } from 'src/engine/core-modules/billing/enums/billing-subscription-status.enum';
 import { BillingPriceService } from 'src/engine/core-modules/billing/services/billing-price.service';
+import { BillingSubscribedPlanService } from 'src/engine/core-modules/billing/services/billing-subscribed-plan.service';
 import { StripeCustomerService } from 'src/engine/core-modules/billing/stripe/services/stripe-customer.service';
 import { StripeSubscriptionScheduleService } from 'src/engine/core-modules/billing/stripe/services/stripe-subscription-schedule.service';
 import { StripeSubscriptionService } from 'src/engine/core-modules/billing/stripe/services/stripe-subscription.service';
@@ -66,6 +67,7 @@ export class BillingSubscriptionService {
     @InjectWorkspaceScopedRepository(BillingCustomerEntity)
     private readonly billingCustomerRepository: WorkspaceScopedRepository<BillingCustomerEntity>,
     private readonly enterprisePlanService: EnterprisePlanService,
+    private readonly billingSubscribedPlanService: BillingSubscribedPlanService,
     private readonly workspaceCacheService: WorkspaceCacheService,
   ) {}
 
@@ -367,6 +369,7 @@ export class BillingSubscriptionService {
           currentPeriodStart: true,
           currentPeriodEnd: true,
           currentPeriodMaxSeats: true,
+          planApplicationBilling: true,
         },
         relations: [
           'billingSubscriptionItems',
@@ -379,6 +382,13 @@ export class BillingSubscriptionService {
       workspaceId,
       {
         ...incomingSubscription,
+        planApplicationBilling:
+          await this.billingSubscribedPlanService.computePlanApplicationBilling(
+            {
+              stripeSubscriptionItems: subscription.items.data,
+              storedSubscription,
+            },
+          ),
         ...computeBillingPeriodUpdate({
           incomingPeriodStart: incomingSubscription.currentPeriodStart,
           storedSubscription,
