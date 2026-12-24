@@ -56,10 +56,11 @@ describe('extractLogicFunctionExternalDependencies', () => {
     });
   });
 
-  it('rejects a package that is not a dependency of the app', async () => {
+  it('rejects a package that is not under dependencies', async () => {
     const appPath = await writeAppPackageJson({
       logicFunctionExternalDependencies: ['sharp'],
       dependencies: { zod: '^4.0.0' },
+      optionalDependencies: { sharp: '^0.35.5' },
     });
 
     expect(await extractLogicFunctionExternalDependencies(appPath)).toEqual({

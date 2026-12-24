@@ -9,7 +9,6 @@ import { isDefined } from 'twenty-shared/utils';
 type PackageJsonWithExternalDependencies = {
   logicFunctionExternalDependencies?: unknown;
   dependencies?: Record<string, string>;
-  optionalDependencies?: Record<string, string>;
 };
 
 export const extractLogicFunctionExternalDependencies = async (
@@ -27,12 +26,9 @@ export const extractLogicFunctionExternalDependencies = async (
 
   const packageJson =
     await readJson<PackageJsonWithExternalDependencies>(packageJsonPath);
-  const installablePackageNames = Object.keys({
-    ...packageJson.dependencies,
-    ...packageJson.optionalDependencies,
-  }).filter(
-    (packageName) => !PACKAGES_PROVIDED_BY_TWENTY.includes(packageName),
-  );
+  const installablePackageNames = Object.keys(
+    packageJson.dependencies ?? {},
+  ).filter((packageName) => !PACKAGES_PROVIDED_BY_TWENTY.includes(packageName));
   const { dependencies, errors } = parseLogicFunctionExternalDependencies(
     packageJson.logicFunctionExternalDependencies,
   );
