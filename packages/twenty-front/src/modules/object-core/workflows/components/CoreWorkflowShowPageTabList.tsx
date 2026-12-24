@@ -1,6 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import {
   IconLayoutDashboard,
+  IconSettings,
   IconSettingsAutomation,
   IconTerminal,
 } from 'twenty-ui/icon';
@@ -44,6 +45,11 @@ export const CoreWorkflowShowPageTabList = ({
           title: t`Runs`,
           Icon: IconTerminal,
           hide: !canReadWorkflowRuns,
+        },
+        {
+          id: CORE_WORKFLOW_SHOW_PAGE_TABS.TAB_IDS.SETTINGS,
+          title: t`Settings`,
+          Icon: IconSettings,
         },
       ]}
     />

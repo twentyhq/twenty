@@ -201,6 +201,7 @@ const CoreWorkflowShowContent = ({
           <CoreWorkflowShowPageActiveTab
             activeTabId={activeTabId}
             coreWorkflowId={coreWorkflowId}
+            selectedCoreWorkflowVersionId={selectedVersion?.id}
             coreWorkflowVersions={versions.coreWorkflowVersions}
             runInsights={runInsights.insights}
             isLoadingRunInsights={runInsights.loading}
