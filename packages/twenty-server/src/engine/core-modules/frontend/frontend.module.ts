@@ -6,13 +6,14 @@ import express, {
   type Response,
   type NextFunction,
 } from 'express';
-import { join } from 'path';
+import { join, relative } from 'path';
 import { isDefined } from 'twenty-shared/utils';
 
 import { ClientConfigModule } from 'src/engine/core-modules/client-config/client-config.module';
 import { WorkspaceDomainsModule } from 'src/engine/core-modules/domain/workspace-domains/workspace-domains.module';
 import { DOCUMENT_CONTENT_SECURITY_POLICY_DIRECTIVES } from 'src/engine/core-modules/frontend/constants/document-content-security-policy-directives.constant';
 import { FrontendService } from 'src/engine/core-modules/frontend/frontend.service';
+import { isHashedFrontendAsset } from 'src/engine/core-modules/frontend/utils/is-hashed-frontend-asset.util';
 import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
 
 @Module({
@@ -48,6 +49,15 @@ export class FrontendModule implements OnModuleInit {
             `frame-ancestors 'none'; ${DOCUMENT_CONTENT_SECURITY_POLICY_DIRECTIVES}`,
           );
           response.setHeader('X-Frame-Options', 'DENY');
+        } else if (
+          isHashedFrontendAsset(
+            relative(this.frontendService.frontPath, filePath),
+          )
+        ) {
+          response.setHeader(
+            'Cache-Control',
+            'public, max-age=31536000, immutable',
+          );
         }
       },
     });
