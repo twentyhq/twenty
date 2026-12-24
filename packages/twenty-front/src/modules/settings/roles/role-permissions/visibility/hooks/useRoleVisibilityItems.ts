@@ -5,6 +5,7 @@ import { commandMenuItemsSelector } from '@/command-menu-item/states/commandMenu
 import { navigationMenuItemsSelector } from '@/navigation-menu-item/common/states/navigationMenuItemsSelector';
 import { objectMetadataItemsSelector } from '@/object-metadata/states/objectMetadataItemsSelector';
 import { pageLayoutsWithRelationsSelector } from '@/page-layout/states/pageLayoutsWithRelationsSelector';
+import { getRoleVisibilityLabelMaps } from '@/settings/roles/role-permissions/visibility/utils/getRoleVisibilityLabelMaps';
 import { getRoleVisibilityItems } from '@/settings/roles/role-permissions/visibility/utils/getRoleVisibilityItems';
 import { getRoleVisibilityRuleLabel } from '@/settings/roles/role-permissions/visibility/utils/getRoleVisibilityRuleLabel';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
@@ -19,7 +20,9 @@ export const useRoleVisibilityItems = ({
   const { data } = useQuery(GetRolesDocument);
   const commandMenuItems = useAtomStateValue(commandMenuItemsSelector);
   const navigationMenuItems = useAtomStateValue(navigationMenuItemsSelector);
-  const pageLayouts = useAtomStateValue(pageLayoutsWithRelationsSelector);
+  const pageLayoutsWithRelations = useAtomStateValue(
+    pageLayoutsWithRelationsSelector,
+  );
   const objectMetadataItems = useAtomStateValue(objectMetadataItemsSelector);
   const views = useAtomStateValue(viewsSelector);
 
@@ -27,29 +30,18 @@ export const useRoleVisibilityItems = ({
     return [];
   }
 
-  // Rules can only name roles assignable to users, as the rule builder offers
-  const roleLabelByUniversalIdentifier = new Map(
-    (data?.getRoles ?? []).flatMap((role): [string, string][] =>
-      role.canBeAssignedToUsers && isDefined(role.universalIdentifier)
-        ? [[role.universalIdentifier, role.label]]
-        : [],
-    ),
-  );
-  const fieldLabelByUniversalIdentifier = new Map(
-    objectMetadataItems.flatMap((objectMetadataItem) =>
-      objectMetadataItem.fields.map((field) => [
-        field.universalIdentifier,
-        field.label,
-      ]),
-    ),
-  );
+  const { roleLabelByUniversalIdentifier, fieldLabelByUniversalIdentifier } =
+    getRoleVisibilityLabelMaps({
+      roles: data?.getRoles ?? [],
+      objectMetadataItems,
+    });
 
   return getRoleVisibilityItems({
     roleUniversalIdentifier,
     allRoleUniversalIdentifiers: [...roleLabelByUniversalIdentifier.keys()],
     commandMenuItems,
     navigationMenuItems,
-    pageLayouts,
+    pageLayouts: pageLayoutsWithRelations,
     objectMetadataItems,
     views,
   }).map((item) => ({

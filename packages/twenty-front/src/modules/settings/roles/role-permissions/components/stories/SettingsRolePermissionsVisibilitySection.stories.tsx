@@ -26,6 +26,7 @@ import { MemoryRouterDecorator } from '~/testing/decorators/MemoryRouterDecorato
 import { ObjectMetadataItemsDecorator } from '~/testing/decorators/ObjectMetadataItemsDecorator';
 import { graphqlMocks } from '~/testing/graphqlMocks';
 import { mockedRoles } from '~/testing/mock-data/generated/metadata/roles/mock-roles-data';
+import { getMockFieldMetadataItemOrThrow } from '~/testing/utils/getMockFieldMetadataItemOrThrow';
 import { getMockObjectMetadataItemOrThrow } from '~/testing/utils/getMockObjectMetadataItemOrThrow';
 
 const ROLES = mockedRoles.map((role) => ({
@@ -38,32 +39,42 @@ const [ADMIN_ROLE, , , MEMBER_ROLE] = ROLES;
 const PERSON_OBJECT = getMockObjectMetadataItemOrThrow('person');
 const OPPORTUNITY_OBJECT = getMockObjectMetadataItemOrThrow('opportunity');
 const COMPANY_OBJECT = getMockObjectMetadataItemOrThrow('company');
-const COMPANY_EMPLOYEES_FIELD = COMPANY_OBJECT.fields.find(
-  (field) => field.name === 'employees',
-);
+const COMPANY_EMPLOYEES_FIELD = getMockFieldMetadataItemOrThrow({
+  objectMetadataItem: COMPANY_OBJECT,
+  fieldName: 'employees',
+});
 
-const roleComparison = (
-  operator: 'EQUAL' | 'NOT_EQUAL',
-  roleUniversalIdentifier: string,
-): ConditionalEvaluationNode => ({
+const roleComparison = ({
+  operator,
+  roleUniversalIdentifier,
+}: {
+  operator: 'EQUAL' | 'NOT_EQUAL';
+  roleUniversalIdentifier: string;
+}): ConditionalEvaluationNode => ({
   type: 'COMPARISON',
   operator,
   left: { type: 'VARIABLE', path: 'currentRole.universalIdentifier' },
   right: { type: 'LITERAL', value: roleUniversalIdentifier },
 });
 
-const IS_MEMBER = roleComparison('EQUAL', MEMBER_ROLE.universalIdentifier);
-const IS_NOT_MEMBER = roleComparison(
-  'NOT_EQUAL',
-  MEMBER_ROLE.universalIdentifier,
-);
+const IS_MEMBER = roleComparison({
+  operator: 'EQUAL',
+  roleUniversalIdentifier: MEMBER_ROLE.universalIdentifier,
+});
+const IS_NOT_MEMBER = roleComparison({
+  operator: 'NOT_EQUAL',
+  roleUniversalIdentifier: MEMBER_ROLE.universalIdentifier,
+});
 
 const MOCKED_DATE = '2026-01-01T00:00:00.000Z';
 
-const setMetadataStoreEntities = (
-  metadataEntityKey: MetadataEntityKey,
-  entities: object[],
-) =>
+const setMetadataStoreEntities = ({
+  metadataEntityKey,
+  entities,
+}: {
+  metadataEntityKey: MetadataEntityKey;
+  entities: object[];
+}) =>
   jotaiStore.set(metadataStoreState.atomFamily(metadataEntityKey), {
     current: entities,
     draft: [],
@@ -76,107 +87,125 @@ const initializeVisibilityRules = () => {
     ...MEMBER_ROLE,
   });
 
-  setMetadataStoreEntities('commandMenuItems', [
-    {
-      id: 'enrich-people',
-      label: 'Enrich people',
-      icon: 'IconSparkles',
-      isActive: true,
-      conditionalAvailability: IS_NOT_MEMBER,
-      availabilityObjectMetadataId: PERSON_OBJECT.id,
-    },
-  ]);
-
-  setMetadataStoreEntities('navigationMenuItems', [
-    {
-      id: 'pipeline-review',
-      type: NavigationMenuItemType.LINK,
-      name: 'Pipeline review',
-      link: 'https://example.com/pipeline',
-      icon: 'IconTargetArrow',
-      position: 0,
-      isActive: true,
-      createdAt: MOCKED_DATE,
-      updatedAt: MOCKED_DATE,
-      conditionalAvailability: IS_NOT_MEMBER,
-    },
-  ]);
-
-  setMetadataStoreEntities('pageLayouts', [
-    {
-      id: 'opportunity-page',
-      name: 'Opportunity page',
-      type: PageLayoutType.RECORD_PAGE,
-      objectMetadataId: OPPORTUNITY_OBJECT.id,
-    },
-    {
-      id: 'company-page',
-      name: 'Company page',
-      type: PageLayoutType.RECORD_PAGE,
-      objectMetadataId: COMPANY_OBJECT.id,
-    },
-  ]);
-
-  setMetadataStoreEntities('pageLayoutTabs', [
-    {
-      id: 'deal-desk',
-      pageLayoutId: 'opportunity-page',
-      title: 'Deal desk',
-      icon: 'IconBriefcase',
-      position: 0,
-      isActive: true,
-      conditionalAvailability: {
-        type: 'GROUP',
-        logicalOperator: 'OR',
-        children: [
-          IS_MEMBER,
-          roleComparison('EQUAL', ADMIN_ROLE.universalIdentifier),
-        ],
+  setMetadataStoreEntities({
+    metadataEntityKey: 'commandMenuItems',
+    entities: [
+      {
+        id: 'enrich-people',
+        label: 'Enrich people',
+        icon: 'IconSparkles',
+        isActive: true,
+        conditionalAvailability: IS_NOT_MEMBER,
+        availabilityObjectMetadataId: PERSON_OBJECT.id,
       },
-    },
-    {
-      id: 'company-overview',
-      pageLayoutId: 'company-page',
-      title: 'Overview',
-      position: 0,
-      isActive: true,
-      conditionalAvailability: null,
-    },
-  ]);
+    ],
+  });
 
-  setMetadataStoreEntities('pageLayoutWidgets', [
-    {
-      id: 'forecast',
-      pageLayoutTabId: 'deal-desk',
-      title: 'Forecast',
-      isActive: true,
-      conditionalAvailability: IS_MEMBER,
-    },
-    {
-      id: 'renewal-risk',
-      pageLayoutTabId: 'company-overview',
-      title: 'Renewal risk',
-      isActive: true,
-      conditionalAvailability: {
-        type: 'GROUP',
-        logicalOperator: 'AND',
-        children: [
-          IS_MEMBER,
-          {
-            type: 'COMPARISON',
-            operator: 'GREATER_THAN_OR_EQUAL',
-            left: {
-              type: 'FIELD',
-              record: 'currentRecord',
-              fieldUniversalIdentifier:
-                COMPANY_EMPLOYEES_FIELD?.universalIdentifier ?? '',
+  setMetadataStoreEntities({
+    metadataEntityKey: 'navigationMenuItems',
+    entities: [
+      {
+        id: 'pipeline-review',
+        type: NavigationMenuItemType.LINK,
+        name: 'Pipeline review',
+        link: 'https://example.com/pipeline',
+        icon: 'IconTargetArrow',
+        position: 0,
+        isActive: true,
+        createdAt: MOCKED_DATE,
+        updatedAt: MOCKED_DATE,
+        conditionalAvailability: IS_NOT_MEMBER,
+      },
+    ],
+  });
+
+  setMetadataStoreEntities({
+    metadataEntityKey: 'pageLayouts',
+    entities: [
+      {
+        id: 'opportunity-page',
+        name: 'Opportunity page',
+        type: PageLayoutType.RECORD_PAGE,
+        objectMetadataId: OPPORTUNITY_OBJECT.id,
+      },
+      {
+        id: 'company-page',
+        name: 'Company page',
+        type: PageLayoutType.RECORD_PAGE,
+        objectMetadataId: COMPANY_OBJECT.id,
+      },
+    ],
+  });
+
+  setMetadataStoreEntities({
+    metadataEntityKey: 'pageLayoutTabs',
+    entities: [
+      {
+        id: 'deal-desk',
+        pageLayoutId: 'opportunity-page',
+        title: 'Deal desk',
+        icon: 'IconBriefcase',
+        position: 0,
+        isActive: true,
+        conditionalAvailability: {
+          type: 'GROUP',
+          logicalOperator: 'OR',
+          children: [
+            IS_MEMBER,
+            roleComparison({
+              operator: 'EQUAL',
+              roleUniversalIdentifier: ADMIN_ROLE.universalIdentifier,
+            }),
+          ],
+        },
+      },
+      {
+        id: 'company-overview',
+        pageLayoutId: 'company-page',
+        title: 'Overview',
+        position: 0,
+        isActive: true,
+        conditionalAvailability: null,
+      },
+    ],
+  });
+
+  setMetadataStoreEntities({
+    metadataEntityKey: 'pageLayoutWidgets',
+    entities: [
+      {
+        id: 'forecast',
+        pageLayoutTabId: 'deal-desk',
+        title: 'Forecast',
+        isActive: true,
+        conditionalAvailability: IS_MEMBER,
+      },
+      {
+        id: 'renewal-risk',
+        pageLayoutTabId: 'company-overview',
+        title: 'Renewal risk',
+        isActive: true,
+        conditionalAvailability: {
+          type: 'GROUP',
+          logicalOperator: 'AND',
+          children: [
+            IS_MEMBER,
+            {
+              type: 'COMPARISON',
+              operator: 'GREATER_THAN_OR_EQUAL',
+              left: {
+                type: 'FIELD',
+                record: 'currentRecord',
+                fieldUniversalIdentifier:
+                  COMPANY_EMPLOYEES_FIELD.universalIdentifier,
+              },
+              right: { type: 'LITERAL', value: 100 },
             },
-            right: { type: 'LITERAL', value: 100 },
-          },
-        ],
+          ],
+        },
       },
-    },
-  ]);
+    ],
+  });
 };
 
 // Seeds after ObjectMetadataItemsDecorator, which loads its own mocked navigation items

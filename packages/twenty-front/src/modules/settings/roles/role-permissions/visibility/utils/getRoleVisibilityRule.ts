@@ -5,14 +5,16 @@ import {
 } from 'twenty-shared/conditional-evaluation';
 import { isDefined } from 'twenty-shared/utils';
 
-import { ROLE_IDENTITY_VARIABLE_PATH } from '@/settings/roles/role-permissions/visibility/constants/RoleIdentityVariablePath';
+import { getConditionalAvailabilityFilterVariablePath } from '@/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterVariablePath';
 import { type RoleVisibilityOtherTest } from '@/settings/roles/role-permissions/visibility/types/RoleVisibilityOtherTest';
 import { type RoleVisibilityRule } from '@/settings/roles/role-permissions/visibility/types/RoleVisibilityRule';
 import { getRoleVisibilityOtherTest } from '@/settings/roles/role-permissions/visibility/utils/getRoleVisibilityOtherTest';
 import { isDeeplyEqual } from '~/utils/isDeeplyEqual';
 
 const isRoleIdentityVariable = (node: ConditionalEvaluationNode) =>
-  node.type === 'VARIABLE' && node.path === ROLE_IDENTITY_VARIABLE_PATH;
+  node.type === 'VARIABLE' &&
+  node.path ===
+    getConditionalAvailabilityFilterVariablePath({ variable: 'currentRole' });
 
 const isLiteralOf = (node: ConditionalEvaluationNode, value: string) =>
   node.type === 'LITERAL' && node.value === value;
@@ -90,7 +92,6 @@ export const getRoleVisibilityRule = ({
     return { type: 'shownOnlyToRole' };
   }
 
-  // A rule that names the role yet lets every role through changes nothing for it
   if (
     otherRoleUniversalIdentifiersShownTo.length ===
     otherRoleUniversalIdentifiers.length

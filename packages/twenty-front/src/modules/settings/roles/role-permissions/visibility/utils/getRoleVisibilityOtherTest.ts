@@ -1,6 +1,7 @@
 import { type ConditionalEvaluationNode } from 'twenty-shared/conditional-evaluation';
 
-import { ROLE_IDENTITY_VARIABLE_PATH } from '@/settings/roles/role-permissions/visibility/constants/RoleIdentityVariablePath';
+import { CONDITIONAL_AVAILABILITY_FILTER_VARIABLES } from '@/conditional-availability/filter-builder/constants/ConditionalAvailabilityFilterVariables';
+import { getConditionalAvailabilityFilterVariablePath } from '@/conditional-availability/filter-builder/utils/getConditionalAvailabilityFilterVariablePath';
 import { type RoleVisibilityOtherTest } from '@/settings/roles/role-permissions/visibility/types/RoleVisibilityOtherTest';
 
 export const getRoleVisibilityOtherTest = (
@@ -14,13 +15,19 @@ export const getRoleVisibilityOtherTest = (
     };
   }
 
-  if (node.type !== 'VARIABLE' || node.path === ROLE_IDENTITY_VARIABLE_PATH) {
+  if (node.type !== 'VARIABLE') {
     return null;
   }
 
-  const [variableName] = node.path.split('.');
+  const variable = CONDITIONAL_AVAILABILITY_FILTER_VARIABLES.find(
+    (candidate) =>
+      getConditionalAvailabilityFilterVariablePath({ variable: candidate }) ===
+      node.path,
+  );
 
-  switch (variableName) {
+  switch (variable) {
+    case 'currentRole':
+      return null;
     case 'device':
       return { type: 'device' };
     case 'currentWorkspaceMember':
