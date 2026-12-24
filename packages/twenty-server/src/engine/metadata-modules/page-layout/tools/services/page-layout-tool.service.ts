@@ -45,6 +45,7 @@ import { PageLayoutService } from 'src/engine/metadata-modules/page-layout/servi
 import { type PageLayoutIdentifierMaps } from 'src/engine/metadata-modules/page-layout/tools/types/page-layout-identifier-maps.type';
 import { type PageLayoutToolContext } from 'src/engine/metadata-modules/page-layout/tools/types/page-layout-tool-dependencies.type';
 import { type WidgetConfigurationInput } from 'src/engine/metadata-modules/page-layout/tools/types/widget-configuration-input.type';
+import { MetadataVisibilityService } from 'src/engine/permissions/metadata-permissions/services/metadata-visibility.service';
 
 const buildInvalidDisplaySettingsException = (message: string) =>
   new PageLayoutWidgetException(
@@ -61,6 +62,7 @@ export class PageLayoutToolService {
     private readonly widgetService: PageLayoutWidgetService,
     private readonly pageLayoutTabService: PageLayoutTabService,
     private readonly flatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
+    private readonly metadataVisibilityService: MetadataVisibilityService,
   ) {}
 
   async findActiveWidgetWithPageLayout({
@@ -74,15 +76,11 @@ export class PageLayoutToolService {
       id: widgetId,
       workspaceId,
     });
-    const { flatPageLayoutTabMaps, flatPageLayoutMaps, flatViewMaps } =
+    const { flatPageLayoutTabMaps, flatPageLayoutMaps } =
       await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
         {
           workspaceId,
-          flatMapsKeys: [
-            'flatPageLayoutTabMaps',
-            'flatPageLayoutMaps',
-            'flatViewMaps',
-          ],
+          flatMapsKeys: ['flatPageLayoutTabMaps', 'flatPageLayoutMaps'],
         },
       );
     const tab = findFlatPageLayoutTabByIdOrThrow({
@@ -106,7 +104,10 @@ export class PageLayoutToolService {
       return null;
     }
 
-    return { widget, pageLayout, flatViewMaps };
+    const visibleFlatViewById =
+      await this.metadataVisibilityService.findVisibleFlatViewById(workspaceId);
+
+    return { widget, pageLayout, visibleFlatViewById };
   }
 
   async getWidgetConfigurationForToolOutput({
@@ -119,16 +120,11 @@ export class PageLayoutToolService {
     if (!('viewId' in configuration) || !isDefined(configuration.viewId)) {
       return configuration;
     }
-    const { flatViewMaps } =
-      await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
-        {
-          workspaceId,
-          flatMapsKeys: ['flatViewMaps'],
-        },
-      );
+    const visibleFlatViewById =
+      await this.metadataVisibilityService.findVisibleFlatViewById(workspaceId);
     const { view } = getPageLayoutWidgetLayoutAndView({
       configuration,
-      flatViewMaps,
+      visibleFlatViewById,
     });
 
     return isDefined(view) ? configuration : omit(configuration, 'viewId');
@@ -162,7 +158,7 @@ export class PageLayoutToolService {
         PageLayoutWidgetExceptionCode.PAGE_LAYOUT_WIDGET_NOT_FOUND,
       );
     }
-    const { widget, flatViewMaps, pageLayout } = activeWidget;
+    const { widget, visibleFlatViewById, pageLayout } = activeWidget;
     const configuration = updatedConfiguration ?? widget.configuration;
     if (
       isDefined(fieldDisplayMode) &&
@@ -179,7 +175,7 @@ export class PageLayoutToolService {
     };
     const { view } = getPageLayoutWidgetLayoutAndView({
       configuration: nextConfiguration,
-      flatViewMaps,
+      visibleFlatViewById,
     });
 
     if (

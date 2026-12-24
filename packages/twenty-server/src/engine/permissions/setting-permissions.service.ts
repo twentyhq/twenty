@@ -36,7 +36,7 @@ export class SettingPermissionsService {
     workspaceId: string;
   }): Promise<UserWorkspacePermissions> {
     const {
-      userWorkspaceRoleMap,
+      roleIdsByTarget,
       flatRoleMaps,
       rolesAccess,
       rolesPermissions,
@@ -44,7 +44,7 @@ export class SettingPermissionsService {
       flatFieldMetadataMaps,
       featureFlagsMap,
     } = await this.workspaceCacheService.getOrRecompute(workspaceId, [
-      'userWorkspaceRoleMap',
+      'roleIdsByTarget',
       'flatRoleMaps',
       'rolesAccess',
       'rolesPermissions',
@@ -55,7 +55,7 @@ export class SettingPermissionsService {
 
     const roleIds = findUserWorkspaceRoleIdsOrThrow({
       userWorkspaceId,
-      userWorkspaceRoleMap,
+      roleIdsByTarget,
     });
 
     const permissionFlags = Object.fromEntries(
@@ -171,17 +171,18 @@ export class SettingPermissionsService {
     userWorkspaceId: string;
     permissionFlag: PermissionFlagType;
   }): Promise<boolean> {
-    const { userWorkspaceRoleMap, rolesAccess } =
+    const { roleIdsByTarget, rolesAccess } =
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
-        'userWorkspaceRoleMap',
+        'roleIdsByTarget',
         'rolesAccess',
       ]);
 
-    return (userWorkspaceRoleMap[userWorkspaceId] ?? []).some((roleId) =>
-      isTwentyPermissionFlagGrantedByRoleAccess({
-        roleAccess: rolesAccess[roleId] ?? MISSING_ROLE_ACCESS,
-        permissionFlag,
-      }),
+    return (roleIdsByTarget.userWorkspaceId[userWorkspaceId] ?? []).some(
+      (roleId) =>
+        isTwentyPermissionFlagGrantedByRoleAccess({
+          roleAccess: rolesAccess[roleId] ?? MISSING_ROLE_ACCESS,
+          permissionFlag,
+        }),
     );
   }
 

@@ -126,6 +126,7 @@ const mockQueries = ({
           galleryImages: [],
           installCount: 1,
           billsCredits: false,
+          billingPrices: [],
         },
       },
       error: undefined,

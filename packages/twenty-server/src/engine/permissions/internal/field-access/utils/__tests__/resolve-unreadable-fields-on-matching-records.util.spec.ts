@@ -106,6 +106,7 @@ const resolve = ({
         workspaceId: 'workspace-id',
         mainPrincipal: {
           type: 'workspaceMember',
+          userWorkspaceId: 'user-workspace-id',
           roleIds: [MEMBER_ROLE_ID],
           workspaceMemberId: 'member-id',
         },
