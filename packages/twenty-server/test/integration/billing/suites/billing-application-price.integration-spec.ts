@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
+import gql from 'graphql-tag';
 import Stripe from 'stripe';
 
 import {
@@ -7,6 +8,11 @@ import {
   setupResourceCreditSubscription,
   TEST_STRIPE_SUBSCRIPTION_ID,
 } from 'test/integration/billing/utils/billing-credit-fixtures.util';
+import { buildBaseManifest } from 'test/integration/metadata/suites/application/utils/build-base-manifest.util';
+import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
+import { createAppTarball } from 'test/integration/metadata/suites/application/utils/create-app-tarball.util';
+import { uploadAppTarball } from 'test/integration/metadata/suites/application/utils/upload-app-tarball.util';
+import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { getCoreRepository } from 'test/integration/utils/get-core-repository.util';
 import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs-to-finish.util';
@@ -605,26 +611,75 @@ describe('Application price billing (integration)', () => {
     ]);
   }, 120000);
 
-  it('tells the accepted prices of an installed application only', async () => {
-    const findInstalledApplicationPrices = (universalIdentifier: string) =>
-      getAppProviderByClassName<ApplicationBillingPriceService>(
-        'ApplicationBillingPriceService',
-      ).findInstalledApplicationPrices({
-        workspaceId,
-        applicationUniversalIdentifier: universalIdentifier,
+  it('shows the accepted prices of an installed application and the catalog prices otherwise', async () => {
+    const baseManifest = buildBaseManifest({
+      appId: applicationUniversalIdentifier,
+      roleId: randomUUID(),
+    });
+
+    await uploadAppTarball({
+      universalIdentifier: applicationUniversalIdentifier,
+      tarballBuffer: await createAppTarball({
+        'manifest.json': JSON.stringify({
+          ...baseManifest,
+          application: {
+            ...baseManifest.application,
+            billing: { prices: [{ ...PER_MEMBER_PRICE, amountCents: 900 }] },
+          },
+        }),
+        'package.json': JSON.stringify({
+          name: `test-accepted-price-${applicationUniversalIdentifier}`,
+          version: '1.0.0',
+        }),
+      }),
+    });
+
+    const findDisplayedAmounts = async () => {
+      await getAppProviderByClassName<WorkspaceCacheService>(
+        'WorkspaceCacheService',
+      ).invalidateAndRecompute(workspaceId, ['flatApplicationMaps']);
+
+      const response = await makeMetadataApiRequest({
+        query: gql`
+          query FindMarketplaceAppDetail($universalIdentifier: String!) {
+            findMarketplaceAppDetail(
+              universalIdentifier: $universalIdentifier
+            ) {
+              billingPrices {
+                amountCents
+              }
+            }
+          }
+        `,
+        variables: { universalIdentifier: applicationUniversalIdentifier },
       });
 
-    const acceptedPrice = { ...PER_MEMBER_PRICE, amountCents: 700 };
+      expect(response.body.errors).toBeUndefined();
 
-    await setAcceptedBillingPrices([acceptedPrice]);
-    await getAppProviderByClassName<WorkspaceCacheService>(
-      'WorkspaceCacheService',
-    ).invalidateAndRecompute(workspaceId, ['flatApplicationMaps']);
+      return response.body.data.findMarketplaceAppDetail.billingPrices.map(
+        ({ amountCents }: { amountCents: number }) => amountCents,
+      );
+    };
 
-    expect(
-      await findInstalledApplicationPrices(applicationUniversalIdentifier),
-    ).toEqual([toApplicationBillingPriceDto(acceptedPrice)]);
-    expect(await findInstalledApplicationPrices(randomUUID())).toBeUndefined();
+    try {
+      await setAcceptedBillingPrices([
+        { ...PER_MEMBER_PRICE, amountCents: 700 },
+      ]);
+      expect(await findDisplayedAmounts()).toEqual([700]);
+
+      await setAcceptedBillingPrices([]);
+      expect(await findDisplayedAmounts()).toEqual([]);
+
+      await query(
+        `DELETE FROM core."application" WHERE "universalIdentifier" = $1 AND "workspaceId" = $2`,
+        [applicationUniversalIdentifier, workspaceId],
+      );
+      expect(await findDisplayedAmounts()).toEqual([900]);
+    } finally {
+      await cleanupApplicationAndAppRegistration({
+        applicationUniversalIdentifier,
+      });
+    }
   }, 120000);
 
   it('stops billing a price once the plan includes it', async () => {

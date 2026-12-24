@@ -4,6 +4,7 @@ import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import { type ApplicationBillingPriceDTO } from 'src/engine/core-modules/application/dtos/application-billing-price.dto';
 import { type ApplicationPlanPriceInclusionDTO } from 'src/engine/core-modules/application/dtos/application-plan-price-inclusion.dto';
+import { findActiveFlatApplicationByUniversalIdentifier } from 'src/engine/core-modules/application/utils/find-active-flat-application-by-universal-identifier.util';
 import { toApplicationBillingPriceDto } from 'src/engine/core-modules/application/utils/to-application-billing-price-dto.util';
 import { toApplicationPlanPriceInclusionDto } from 'src/engine/core-modules/application/utils/to-application-plan-price-inclusion-dto.util';
 import { BillingSubscriptionService } from 'src/engine/core-modules/billing/services/billing-subscription.service';
@@ -69,15 +70,12 @@ export class ApplicationBillingPriceService {
         'flatApplicationMaps',
       ]);
 
-    const applicationId =
-      flatApplicationMaps.idByUniversalIdentifier[
-        applicationUniversalIdentifier
-      ];
-    const application = isDefined(applicationId)
-      ? flatApplicationMaps.byId[applicationId]
-      : undefined;
+    const application = findActiveFlatApplicationByUniversalIdentifier(
+      flatApplicationMaps,
+      applicationUniversalIdentifier,
+    );
 
-    if (!isDefined(application?.version) || isDefined(application.deletedAt)) {
+    if (!isDefined(application?.version)) {
       return undefined;
     }
 
