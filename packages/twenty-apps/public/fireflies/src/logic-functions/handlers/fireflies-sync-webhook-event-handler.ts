@@ -62,8 +62,12 @@ export const firefliesSyncWebhookEventHandler = async (
   }
 
   // A missing status is a failed Twenty write.
-  throw !isDefined(syncResult.httpStatus) ||
+  if (
+    !isDefined(syncResult.httpStatus) ||
     isRetryableFirefliesApiStatus(syncResult.httpStatus)
-    ? new RetryableLogicFunctionError(syncResult.error)
-    : new Error(syncResult.error);
+  ) {
+    throw new RetryableLogicFunctionError(syncResult.error);
+  }
+
+  throw new Error(syncResult.error);
 };

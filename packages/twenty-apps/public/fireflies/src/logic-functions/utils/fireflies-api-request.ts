@@ -56,7 +56,17 @@ type FirefliesApiRequestParams = {
   variables?: Record<string, unknown>;
 };
 
-const getRetryAfterMilliseconds = (response: Response): number => {
+const getRetryAfterMilliseconds = ({
+  response,
+  status,
+}: {
+  response: Response;
+  status: number;
+}): number | undefined => {
+  if (status !== 429) {
+    return undefined;
+  }
+
   const retryAfterSeconds = Number(response.headers.get('retry-after'));
 
   return Number.isFinite(retryAfterSeconds) && retryAfterSeconds > 0
@@ -168,9 +178,7 @@ const performFirefliesApiRequest = async <TData = unknown>({
     return {
       ok: false,
       status,
-      ...(status === 429
-        ? { retryAfterMilliseconds: getRetryAfterMilliseconds(response) }
-        : {}),
+      retryAfterMilliseconds: getRetryAfterMilliseconds({ response, status }),
       errorMessage: `Fireflies GraphQL error: ${formatFirefliesGraphqlError(
         firefliesGraphqlError,
       )}`,
@@ -181,9 +189,10 @@ const performFirefliesApiRequest = async <TData = unknown>({
     return {
       ok: false,
       status: response.status,
-      ...(response.status === 429
-        ? { retryAfterMilliseconds: getRetryAfterMilliseconds(response) }
-        : {}),
+      retryAfterMilliseconds: getRetryAfterMilliseconds({
+        response,
+        status: response.status,
+      }),
       errorMessage: `Fireflies API responded with HTTP ${response.status}`,
     };
   }

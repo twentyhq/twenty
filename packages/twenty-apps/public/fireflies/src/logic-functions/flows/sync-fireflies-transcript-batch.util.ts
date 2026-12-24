@@ -19,7 +19,7 @@ type SyncMissingFirefliesCallRecordingFieldsParams = {
   apiKey: string;
   coreApiClient: CoreApiClient;
   transcriptId: string;
-  firefliesCallRecordingFields: FirefliesSyncableField[];
+  firefliesCallRecordingFields: readonly FirefliesSyncableField[];
   callRecordingFieldState: CallRecordingFieldState | undefined;
   sleep: (milliseconds: number) => Promise<void>;
 };
@@ -34,7 +34,7 @@ type SyncFirefliesTranscriptBatchParams = {
 
 const getMissingFirefliesCallRecordingFields = (
   callRecordingFieldState: CallRecordingFieldState | undefined,
-): FirefliesSyncableField[] => {
+): readonly FirefliesSyncableField[] => {
   if (!isDefined(callRecordingFieldState)) {
     return FIREFLIES_CALL_RECORDING_FIELDS;
   }

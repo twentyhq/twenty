@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { firefliesApiRequest } from 'src/logic-functions/utils/fireflies-api-request';
+import { isDefined } from 'src/utils/is-defined';
 
 describe('firefliesApiRequest', () => {
   afterEach(() => {
@@ -130,7 +131,7 @@ describe('firefliesApiRequest', () => {
       const fetchMock = vi.fn().mockResolvedValue(
         new Response('rate limited', {
           status: 429,
-          headers: retryAfter ? { 'Retry-After': retryAfter } : {},
+          headers: isDefined(retryAfter) ? { 'Retry-After': retryAfter } : {},
         }),
       );
 
