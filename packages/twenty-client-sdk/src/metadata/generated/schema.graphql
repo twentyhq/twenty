@@ -6960,7 +6960,6 @@ type UserWorkspace {
   objectRecordsPermissions: [ObjectRecordsPermissions!]
   permissionFlags: [PermissionFlagType!]
   twoFactorAuthenticationMethodSummary: [TwoFactorAuthenticationMethodSummary!]
-  unauthorizedApplicationIds: [UUID!] @deprecated(reason: "Always null. Lists of agents, skills and navigation items are filtered on the server.")
   updatedAt: DateTime!
   user: User!
   userId: UUID!
