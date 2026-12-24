@@ -101,6 +101,10 @@ export interface LogicFunctionDriver {
   warmUpApplication(
     params: LogicFunctionWarmUpApplicationParams,
   ): Promise<void>;
+  // Functions that still have an executor of their own although the one of their application replaced it.
+  findReplacedLogicFunctions(
+    params: LogicFunctionWarmUpApplicationParams,
+  ): Promise<ExecutableFlatLogicFunction[]>;
   executeHttpRequest(request: HttpEgressRequest): Promise<HttpEgressResponse>;
 }
 

@@ -19,6 +19,13 @@ import { getCoreRepository } from 'test/integration/utils/get-core-repository.ut
 import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs-to-finish.util';
 import { FeatureFlagKey } from 'twenty-shared/types';
 
+import { type WorkspaceIteratorService } from 'src/database/commands/command-runners/workspace-iterator.service';
+import { type LogicFunctionDriverFactory } from 'src/engine/core-modules/logic-function/logic-function-drivers/logic-function-driver.factory';
+import { DeleteReplacedLogicFunctionLambdasCommand } from 'src/engine/core-modules/logic-function/logic-function-lambda-migration/commands/delete-replaced-logic-function-lambdas.command';
+import { RestoreLogicFunctionLambdasCommand } from 'src/engine/core-modules/logic-function/logic-function-lambda-migration/commands/restore-logic-function-lambdas.command';
+import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
+import { getQueueToken } from 'src/engine/core-modules/message-queue/utils/get-queue-token.util';
+import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { LAMBDA_PREBUILT_BUNDLE_CHECKSUM_TAG } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/constants/lambda-driver.constant';
 import { getApplicationLambdaExecutorName } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-application-lambda-executor-name.util';
 import { getLambdaBundlePathOrThrow } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-lambda-bundle-path-or-throw.util';
@@ -352,6 +359,92 @@ describe('One Lambda per packaged application (integration)', () => {
       expect(
         (await getLambda(id)).Tags?.[LAMBDA_PREBUILT_BUNDLE_CHECKSUM_TAG],
       ).toBe(computeBundleChecksum(buildBundle('hook upgraded')));
+    },
+    LAMBDA_TEST_TIMEOUT_MS,
+  );
+
+  it(
+    'deletes the Lambdas the shared one replaced, and recreates them for a rollback',
+    async () => {
+      const { id: firstId } = await getLogicFunction(firstFunctionId);
+      const { id: secondId } = await getLogicFunction(secondFunctionId);
+      const driver = getAppProviderByClassName<LogicFunctionDriverFactory>(
+        'LogicFunctionDriverFactory',
+      ).getCurrentDriver();
+      const { applicationId } = await getLogicFunction(firstFunctionId);
+      const findReplacedIds = async () =>
+        (
+          await driver.findReplacedLogicFunctions({
+            workspaceId: SEED_APPLE_WORKSPACE_ID,
+            applicationId,
+          })
+        )
+          .map(({ id }) => id)
+          .sort();
+      const runOnWorkspace = async (
+        command: Pick<
+          DeleteReplacedLogicFunctionLambdasCommand,
+          'runOnWorkspace'
+        >,
+        dryRun = false,
+      ) =>
+        command.runOnWorkspace({
+          workspaceId: SEED_APPLE_WORKSPACE_ID,
+          options: { dryRun },
+          index: 0,
+          total: 1,
+        });
+      const executorService =
+        getAppProviderByClassName<LogicFunctionExecutorService>(
+          'LogicFunctionExecutorService',
+        );
+      const workspaceCacheService =
+        getAppProviderByClassName<WorkspaceCacheService>(
+          'WorkspaceCacheService',
+        );
+      const workspaceIteratorService =
+        getAppProviderByClassName<WorkspaceIteratorService>(
+          'WorkspaceIteratorService',
+        );
+      const deleteCommand = new DeleteReplacedLogicFunctionLambdasCommand(
+        workspaceIteratorService,
+        getAppProviderByClassName<LogicFunctionDriverFactory>(
+          'LogicFunctionDriverFactory',
+        ),
+        executorService,
+        workspaceCacheService,
+      );
+      const restoreCommand = new RestoreLogicFunctionLambdasCommand(
+        workspaceIteratorService,
+        executorService,
+        workspaceCacheService,
+        global.app.get(getQueueToken(MessageQueue.lambdaManagementQueue), {
+          strict: false,
+        }),
+      );
+
+      await runOnWorkspace(restoreCommand);
+      await waitForAllJobsToFinish();
+      expect(await findReplacedIds()).toEqual([firstId, secondId].sort());
+
+      await runOnWorkspace(deleteCommand, true);
+      expect(await findReplacedIds()).toEqual([firstId, secondId].sort());
+
+      await runOnWorkspace(deleteCommand);
+      await expect(getLambda(firstId)).rejects.toThrow(
+        ResourceNotFoundException,
+      );
+      await expect(getLambda(secondId)).rejects.toThrow(
+        ResourceNotFoundException,
+      );
+      expect(await runFunction(secondFunctionId)).toMatchObject({
+        data: { ranBundle: 'second upgraded' },
+      });
+
+      await runOnWorkspace(restoreCommand);
+      await waitForAllJobsToFinish();
+      await deleteApplicationLambda();
+      expect(await findReplacedIds()).toEqual([]);
     },
     LAMBDA_TEST_TIMEOUT_MS,
   );

@@ -18,6 +18,7 @@ import { type LambdaExecutorContext } from 'src/engine/core-modules/logic-functi
 import { getApplicationLambdaExecutorDefinition } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-application-lambda-executor-definition.util';
 import { getApplicationLambdaExecutorName } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-application-lambda-executor-name.util';
 import { getLambdaBundlePathOrThrow } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-lambda-bundle-path-or-throw.util';
+import { getLambdaExecutorFunctionName } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-lambda-executor-function-name.util';
 import { getLogicFunctionLambdaExecutorDefinition } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-logic-function-lambda-executor-definition.util';
 import { isLogicFunctionInApplicationLambdaExecutor } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/is-logic-function-in-application-lambda-executor.util';
 import {
@@ -29,6 +30,7 @@ import {
   LogicFunctionException,
   LogicFunctionExceptionCode,
 } from 'src/engine/metadata-modules/logic-function/logic-function.exception';
+import { type FlatLogicFunction } from 'src/engine/metadata-modules/logic-function/types/flat-logic-function.type';
 
 type ApplicationRunContext = {
   flatLogicFunction: ExecutableFlatLogicFunction;
@@ -197,6 +199,53 @@ export class LambdaApplicationExecutorService {
     await this.executorManager.deleteOnceBuilt(
       getApplicationLambdaExecutorName(params),
     );
+  }
+
+  async findReplacedLogicFunctions({
+    workspaceId,
+    applicationId,
+  }: LogicFunctionWarmUpApplicationParams): Promise<FlatLogicFunction[]> {
+    const context = await this.getFreshContext({ workspaceId, applicationId });
+
+    if (!isDefined(context)) {
+      return [];
+    }
+
+    await this.awsClient.clearFunctionCache(
+      context.executorDefinition.functionName,
+    );
+
+    if (
+      !isExecutorUpToDate(await this.executorManager.getExecutorState(context))
+    ) {
+      return [];
+    }
+
+    const { flatLogicFunctionMaps } =
+      await this.options.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatLogicFunctionMaps',
+      ]);
+    const replacedLogicFunctions: FlatLogicFunction[] = [];
+
+    for (const flatLogicFunction of Object.values(
+      flatLogicFunctionMaps.byUniversalIdentifier,
+    ).filter(isDefined)) {
+      if (
+        isLogicFunctionInApplicationLambdaExecutor({
+          flatLogicFunction,
+          flatApplication: context.flatApplication,
+        }) &&
+        isDefined(
+          await this.awsClient.getFunction(
+            getLambdaExecutorFunctionName(flatLogicFunction),
+          ),
+        )
+      ) {
+        replacedLogicFunctions.push(flatLogicFunction);
+      }
+    }
+
+    return replacedLogicFunctions;
   }
 
   private async ensureUpToDateOrThrow({

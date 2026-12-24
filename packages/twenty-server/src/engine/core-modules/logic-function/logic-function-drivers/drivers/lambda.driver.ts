@@ -241,6 +241,12 @@ export class LambdaDriver implements LogicFunctionDriver {
     }
   }
 
+  async findReplacedLogicFunctions(
+    params: LogicFunctionWarmUpApplicationParams,
+  ): Promise<ExecutableFlatLogicFunction[]> {
+    return this.applicationExecutor.findReplacedLogicFunctions(params);
+  }
+
   private async invokeWarmUp({
     functionName,
     warmUpPayload,

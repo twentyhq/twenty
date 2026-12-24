@@ -68,12 +68,8 @@ import {
   ApplicationLifecycleHookJob,
   type ApplicationLifecycleHookJobData,
 } from 'src/engine/core-modules/logic-function/logic-function-trigger/jobs/application-lifecycle-hook.job';
-import {
-  WARM_UP_LOGIC_FUNCTION_JOB_NAME,
-  WARM_UP_LOGIC_FUNCTION_JOB_OPTIONS,
-  type WarmUpLogicFunctionJobData,
-} from 'src/engine/core-modules/logic-function/logic-function-warm-up/jobs/warm-up-logic-function.job-constants';
 import { enqueueApplicationWarmUp } from 'src/engine/core-modules/logic-function/logic-function-warm-up/utils/enqueue-application-warm-up.util';
+import { enqueueLogicFunctionWarmUps } from 'src/engine/core-modules/logic-function/logic-function-warm-up/utils/enqueue-logic-function-warm-ups.util';
 import { findLogicFunctionUniversalIdentifiersToWarmUp } from 'src/engine/core-modules/logic-function/logic-function-warm-up/utils/find-logic-function-universal-identifiers-to-warm-up.util';
 import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decorators/message-queue.decorator';
 import { type MessageQueueJobProgressContext } from 'src/engine/core-modules/message-queue/interfaces/message-queue-job.interface';
@@ -782,25 +778,13 @@ export class ApplicationInstallService {
       const logicFunctionUniversalIdentifiers =
         findLogicFunctionUniversalIdentifiersToWarmUp(workspaceMigration);
 
-      if (logicFunctionUniversalIdentifiers.length === 0) {
-        return;
-      }
-
-      await this.lambdaManagementQueueService.bulkAdd<WarmUpLogicFunctionJobData>(
-        WARM_UP_LOGIC_FUNCTION_JOB_NAME,
-        logicFunctionUniversalIdentifiers.map(
-          (logicFunctionUniversalIdentifier) => ({
-            data: {
-              workspaceId,
-              applicationId,
-              logicFunctionUniversalIdentifier,
-            },
-            workspaceId,
-            applicationUniversalIdentifier,
-          }),
-        ),
-        WARM_UP_LOGIC_FUNCTION_JOB_OPTIONS,
-      );
+      await enqueueLogicFunctionWarmUps({
+        messageQueueService: this.lambdaManagementQueueService,
+        workspaceId,
+        applicationId,
+        applicationUniversalIdentifier,
+        logicFunctionUniversalIdentifiers,
+      });
     } catch (error) {
       this.logger.error(
         `Failed to enqueue warm-up for application ${applicationId} in workspace ${workspaceId}: ` +

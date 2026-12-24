@@ -57,6 +57,7 @@ import { WorkspaceCleanerModule } from 'src/engine/workspace-manager/workspace-c
 import { WorkspaceManagerModule } from 'src/engine/workspace-manager/workspace-manager.module';
 import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace-migration/workspace-migration.module';
 import { WorkspaceMigrationRunnerModule } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-runner/workspace-migration-runner.module';
+import { LogicFunctionLambdaMigrationModule } from 'src/engine/core-modules/logic-function/logic-function-lambda-migration/logic-function-lambda-migration.module';
 import { WorkspaceVersionModule } from 'src/engine/workspace-manager/workspace-version/workspace-version.module';
 import { WebhookSubscriptionModule } from 'src/modules/connected-account/webhook-subscription-manager/webhook-subscription.module';
 import { CalendarEventImportManagerModule } from 'src/modules/calendar/calendar-event-import-manager/calendar-event-import-manager.module';
@@ -115,6 +116,7 @@ import { AutomatedTriggerModule } from 'src/modules/workflow/workflow-trigger/au
     SecretEncryptionRotationModule,
     UserSessionModule,
     EmailingDomainModule,
+    LogicFunctionLambdaMigrationModule,
   ],
   providers: [
     DataSeedWorkspaceCommand,

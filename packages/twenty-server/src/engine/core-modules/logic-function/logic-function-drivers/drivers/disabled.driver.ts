@@ -53,6 +53,10 @@ export class DisabledDriver implements LogicFunctionDriver {
 
   async warmUpApplication(): Promise<void> {}
 
+  async findReplacedLogicFunctions(): Promise<[]> {
+    return [];
+  }
+
   // Disabling logic functions must not disable workflow HTTP steps.
   async executeHttpRequest(
     request: HttpEgressRequest,

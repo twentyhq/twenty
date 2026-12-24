@@ -217,6 +217,10 @@ export class LocalDriver implements LogicFunctionDriver {
 
   async warmUpApplication(): Promise<void> {}
 
+  async findReplacedLogicFunctions(): Promise<[]> {
+    return [];
+  }
+
   async ensureExecutorUpToDate({
     flatLogicFunction,
     flatApplication,
