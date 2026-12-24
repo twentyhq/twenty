@@ -1214,7 +1214,7 @@ msgstr "객체 {morphRelationCount}개"
 #. js-lingui-id: pwRIXt
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
 msgid "{name} also asks to"
-msgstr ""
+msgstr "{name}님도 요청합니다"
 
 #. js-lingui-id: njLmLs
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
@@ -4718,7 +4718,7 @@ msgstr "승인"
 #. js-lingui-id: 2v4EPI
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationCard.tsx
 msgid "Approve {name} permissions"
-msgstr ""
+msgstr "{name} 권한 승인"
 
 #. js-lingui-id: IkcmiN
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalReviewDeck.tsx
@@ -30426,7 +30426,7 @@ msgstr ""
 #. js-lingui-id: +6TeAm
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Show views as pills with an All views menu, and edit a view as a draft until it is saved."
-msgstr ""
+msgstr "모든 보기 메뉴와 함께 보기를 알약 형태로 표시하고, 저장될 때까지 보기를 초안으로 편집합니다."
 
 #. js-lingui-id: nMqpRn
 #: src/modules/workflow/workflow-steps/workflow-actions/form-action/components/WorkflowEditActionFormBuilder.tsx

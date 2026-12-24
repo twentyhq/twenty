@@ -1214,7 +1214,7 @@ msgstr "{morphRelationCount} objetos"
 #. js-lingui-id: pwRIXt
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
 msgid "{name} also asks to"
-msgstr ""
+msgstr "{name} también solicita"
 
 #. js-lingui-id: njLmLs
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
@@ -4718,7 +4718,7 @@ msgstr "Aprobar"
 #. js-lingui-id: 2v4EPI
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationCard.tsx
 msgid "Approve {name} permissions"
-msgstr ""
+msgstr "Aprobar los permisos de {name}"
 
 #. js-lingui-id: IkcmiN
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalReviewDeck.tsx
@@ -30426,7 +30426,7 @@ msgstr ""
 #. js-lingui-id: +6TeAm
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Show views as pills with an All views menu, and edit a view as a draft until it is saved."
-msgstr ""
+msgstr "Muestra las vistas como pestañas con un menú Todas las vistas y edita una vista como borrador hasta que se guarde."
 
 #. js-lingui-id: nMqpRn
 #: src/modules/workflow/workflow-steps/workflow-actions/form-action/components/WorkflowEditActionFormBuilder.tsx
