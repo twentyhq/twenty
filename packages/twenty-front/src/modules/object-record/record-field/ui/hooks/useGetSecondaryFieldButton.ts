@@ -2,12 +2,14 @@ import { useOpenEmailInAppOrFallback } from '@/activities/emails/hooks/useOpenEm
 import { FieldContext } from '@/object-record/record-field/ui/contexts/FieldContext';
 import {
   type FieldEmailsValue,
+  type FieldJsonValue,
   type FieldLinksValue,
   type FieldPhonesValue,
 } from '@/object-record/record-field/ui/types/FieldMetadata';
 import { isFieldEmails } from '@/object-record/record-field/ui/types/guards/isFieldEmails';
 import { isFieldLinks } from '@/object-record/record-field/ui/types/guards/isFieldLinks';
 import { isFieldPhones } from '@/object-record/record-field/ui/types/guards/isFieldPhones';
+import { isFieldRawJson } from '@/object-record/record-field/ui/types/guards/isFieldRawJson';
 import { useRecordFieldValue } from '@/object-record/record-store/hooks/useRecordFieldValue';
 import { useContext } from 'react';
 import { FieldMetadataSettingsOnClickAction } from 'twenty-shared/types';
@@ -27,8 +29,27 @@ export const useGetSecondaryFieldButton = () => {
   const { openEmail } = useOpenEmailInAppOrFallback();
 
   const fieldValue = useRecordFieldValue<
-    FieldPhonesValue | FieldEmailsValue | FieldLinksValue | undefined
+    | FieldPhonesValue
+    | FieldEmailsValue
+    | FieldLinksValue
+    | FieldJsonValue
+    | undefined
   >(recordId, fieldDefinition.metadata.fieldName, fieldDefinition);
+
+  if (isFieldRawJson(fieldDefinition) && isDefined(fieldValue)) {
+    return [
+      {
+        onClick: () => {
+          copyToClipboard(
+            JSON.stringify(fieldValue, null, 2),
+            t`Copied as JSON`,
+          );
+        },
+        Icon: IconCopy,
+        ariaLabel: t`Copy as JSON`,
+      },
+    ];
+  }
 
   if (
     (!isFieldPhones(fieldDefinition) &&

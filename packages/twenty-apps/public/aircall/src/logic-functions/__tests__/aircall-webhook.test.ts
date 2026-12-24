@@ -261,6 +261,7 @@ describe('aircallWebhookHandler', () => {
       await deliver({ body: { ...CALL_ENDED, token: TOKEN } });
 
       expect(fakeCoreApi.callRecordings.size).toBe(0);
+      expect(fakeLogicFunctionSdk.jobs).toEqual([]);
 
       const body = {
         event: 'call.comm_assets_generated',
@@ -272,6 +273,14 @@ describe('aircallWebhookHandler', () => {
       };
 
       await deliver({ body });
+
+      expect(fakeLogicFunctionSdk.jobs).toEqual([
+        {
+          jobId: 'aircall-recording-812',
+          payload: { connectedAccountId: 'connection-1', aircallCallId: '812' },
+        },
+      ]);
+
       await deliver({ body });
 
       const [call] = fakeCoreApi.calls.values();

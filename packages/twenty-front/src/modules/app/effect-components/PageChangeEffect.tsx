@@ -250,7 +250,8 @@ export const PageChangeEffect = () => {
               enableGlobalHotkeysConflictingWithKeyboard: true,
             },
           },
-          shouldKeepItemsAbovePage: store.get(isSidePanelOpenedState.atom),
+          shouldKeepItemsAbovePage:
+            hasOnlyFocusedPaneChanged || store.get(isSidePanelOpenedState.atom),
         });
         break;
       }
