@@ -593,6 +593,7 @@ export class AgentRunTurnService {
           isToolOffered: ({ name, category }) =>
             !isScoped ||
             category === ToolCategory.DATABASE_CRUD ||
+            category === ToolCategory.LOGIC_FUNCTION ||
             SCOPED_AGENT_RUN_ACTION_TOOL_NAMES.has(name),
         };
   }

@@ -14,12 +14,14 @@ type SettingsRolePermissionsSettingsTableHeaderProps = {
   roleId: string;
   settingsPermissionsConfig: SettingsRolePermissionsSettingPermission[];
   isEditable: boolean;
+  hasAllAccess: boolean;
 };
 
 export const SettingsRolePermissionsSettingsTableHeader = ({
   roleId,
   settingsPermissionsConfig,
   isEditable,
+  hasAllAccess,
 }: SettingsRolePermissionsSettingsTableHeaderProps) => {
   const { t } = useLingui();
   const settingsDraftRole = useAtomFamilyStateValue(
@@ -40,18 +42,19 @@ export const SettingsRolePermissionsSettingsTableHeader = ({
   const settingsPermissionKeys = new Set(
     settingsPermissionsConfig.map((permission) => permission.key),
   );
-  const allSettingsPermissionsEnabled = settingsPermissionsConfig.every(
-    (permission) => permissionFlagsByKey.has(permission.key),
-  );
+  const allSettingsPermissionsEnabled =
+    hasAllAccess ||
+    settingsPermissionsConfig.every((permission) =>
+      permissionFlagsByKey.has(permission.key),
+    );
 
   const someSettingsPermissionsEnabled = settingsPermissionsConfig.some(
     (permission) => permissionFlagsByKey.has(permission.key),
   );
 
   return (
-    <TableRow gridAutoColumns="3fr 2fr 4fr 24px">
+    <TableRow gridAutoColumns="3fr 4fr 24px">
       <TableHeader>{t`Name`}</TableHeader>
-      <TableHeader>{t`App`}</TableHeader>
       <TableHeader>{t`Description`}</TableHeader>
       <TableHeader
         align="right"
@@ -63,7 +66,7 @@ export const SettingsRolePermissionsSettingsTableHeader = ({
           indeterminate={
             someSettingsPermissionsEnabled && !allSettingsPermissionsEnabled
           }
-          disabled={!isEditable}
+          disabled={!isEditable || hasAllAccess}
           aria-label={t`Toggle all permissions`}
           onCheckedChange={() => {
             const newValue = !allSettingsPermissionsEnabled;

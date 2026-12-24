@@ -18,6 +18,7 @@ import { isApplicationUninstallHookPending } from 'src/engine/core-modules/appli
 import { LogicFunctionExecutorService } from 'src/engine/core-modules/logic-function/logic-function-executor/logic-function-executor.service';
 import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/inject-workspace-scoped-repository.decorator';
 import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
+import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 
 type ApplicationForUninstallHook = Pick<
   ApplicationEntity,
@@ -234,6 +235,7 @@ export class ApplicationUninstallService {
         logicFunctionId: application.uninstallLogicFunctionId,
         workspaceId,
         payload,
+        authContext: buildSystemAuthContext(workspaceId),
         shouldEnforceUsageLimits: false,
         shouldRefuseSuspendedWorkspace: false,
         ...(isDefined(workspaceDeletionRequestTimestamp)

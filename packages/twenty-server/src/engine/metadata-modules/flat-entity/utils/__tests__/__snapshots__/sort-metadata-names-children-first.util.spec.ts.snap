@@ -24,6 +24,7 @@ exports[`sortMetadataNamesChildrenFirst should return metadata names sorted with
   "fieldMetadataOption",
   "index",
   "mcpServer",
+  "roleApplication",
   "settingsMenuItem",
   "viewGroup",
   "workflowVersion",

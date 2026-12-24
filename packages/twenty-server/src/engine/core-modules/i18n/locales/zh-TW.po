@@ -19191,6 +19191,11 @@ msgstr "我們無法傳送您的訊息。請再試一次。"
 msgid "We could not start the connection. Please try again."
 msgstr "我們無法啟動連線。請再試一次。"
 
+#. js-lingui-id: PE12ct
+#: src/engine/core-modules/application/connection-provider/connection-provider-api-key-flow.service.ts
+msgid "We could not verify this key: {appErrorMessage}"
+msgstr ""
+
 #. js-lingui-id: 3Di+o2
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
 msgid "We could not verify this key. Check it, or try again later if the service is down."

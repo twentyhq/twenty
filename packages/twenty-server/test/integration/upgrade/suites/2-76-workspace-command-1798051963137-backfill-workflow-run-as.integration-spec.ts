@@ -5,6 +5,7 @@ import {
 import { findOneRoleByLabel } from 'test/integration/metadata/suites/role/utils/find-one-role-by-label.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 
+import { type RunOnWorkspaceArgs } from 'src/database/commands/command-runners/workspace.command-runner';
 import { type BackfillWorkflowRunAsCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-workspace-command-1798051963137-backfill-workflow-run-as.command';
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import {
@@ -35,7 +36,10 @@ describe('2-76 backfill workflow run as (integration)', () => {
     return coreWorkflowId;
   };
 
-  const runCommand = async (workspaceId: string = SEED_APPLE_WORKSPACE_ID) => {
+  const runCommand = async ({
+    workspaceId,
+    dataSource,
+  }: Pick<RunOnWorkspaceArgs, 'workspaceId' | 'dataSource'>) => {
     await getAppProviderByClassName<WorkspaceCacheService>(
       'WorkspaceCacheService',
     ).invalidateAndRecompute(workspaceId, ['flatWorkflowMaps']);
@@ -43,6 +47,7 @@ describe('2-76 backfill workflow run as (integration)', () => {
       'BackfillWorkflowRunAsCommand',
     ).runOnWorkspace({
       workspaceId,
+      dataSource,
       options: {},
       index: 0,
       total: 1,
@@ -68,8 +73,13 @@ describe('2-76 backfill workflow run as (integration)', () => {
     const createdWorkflowId = await createLegacyWorkflow({ hasCreator: true });
     const orphanWorkflowId = await createLegacyWorkflow({ hasCreator: false });
 
-    await runCommand();
-    await runCommand();
+    const appleWorkspace = {
+      workspaceId: SEED_APPLE_WORKSPACE_ID,
+      dataSource: global.testDataSource,
+    };
+
+    await runCommand(appleWorkspace);
+    await runCommand(appleWorkspace);
 
     expect(await readWorkflow(createdWorkflowId)).toEqual({
       runAs: {
@@ -92,7 +102,7 @@ describe('2-76 backfill workflow run as (integration)', () => {
 
   it('skips a workspace that has no members table', async () => {
     await expect(
-      runCommand(SEED_EMPTY_WORKSPACE_3_ID),
+      runCommand({ workspaceId: SEED_EMPTY_WORKSPACE_3_ID }),
     ).resolves.toBeUndefined();
   });
 });
