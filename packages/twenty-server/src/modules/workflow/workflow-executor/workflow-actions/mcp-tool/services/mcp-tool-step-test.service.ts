@@ -6,7 +6,9 @@ import { msg } from '@lingui/core/macro';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { canCallerReachApplication } from 'src/engine/core-modules/application/utils/can-caller-reach-application.util';
 import { type TestMcpToolStepDTO } from 'src/engine/core-modules/workflow/dtos/test-mcp-tool-step.dto';
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { type WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
+import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
 import { isDestructiveMcpServerTool } from 'twenty-shared/ai';
 import {
   WorkflowVersionStepException,
@@ -38,7 +40,10 @@ const LOOKUP_FAILURES: Record<
 
 @Injectable()
 export class McpToolStepTestService {
-  constructor(private readonly mcpToolCallService: McpToolCallService) {}
+  constructor(
+    private readonly mcpToolCallService: McpToolCallService,
+    private readonly applicationAccessService: ApplicationAccessService,
+  ) {}
 
   async testTool({
     mcpServerId,
@@ -48,6 +53,7 @@ export class McpToolStepTestService {
     workspace: { id: workspaceId, workspaceCustomApplicationId },
     workflowApplication,
     userWorkspaceId,
+    authContext,
   }: {
     mcpServerId: string;
     toolName: string;
@@ -56,6 +62,7 @@ export class McpToolStepTestService {
     workspace: Pick<WorkspaceEntity, 'id' | 'workspaceCustomApplicationId'>;
     workflowApplication: FlatApplication;
     userWorkspaceId: string;
+    authContext: WorkspaceAuthContext;
   }): Promise<TestMcpToolStepDTO> {
     const lookup = await this.mcpToolCallService.findServerTool({
       workspaceId,
@@ -87,6 +94,11 @@ export class McpToolStepTestService {
         },
       );
     }
+
+    await this.applicationAccessService.assertApplicationsAreAuthorizedOrThrow({
+      authContext,
+      applicationIds: [lookup.mcpServer.applicationId],
+    });
 
     if (
       isDestructiveMcpServerTool(lookup.tool) &&

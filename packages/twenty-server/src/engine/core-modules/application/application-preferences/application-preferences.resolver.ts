@@ -11,13 +11,14 @@ import { ApplicationPreferencesService } from 'src/engine/core-modules/applicati
 import { ApplicationPreferencesDTO } from 'src/engine/core-modules/application/application-preferences/dtos/application-preferences.dto';
 import { ApplicationHealthCheckResultDTO } from 'src/engine/core-modules/application/dtos/application-health-check-result.dto';
 import { AuthGraphqlApiExceptionFilter } from 'src/engine/core-modules/auth/filters/auth-graphql-api-exception.filter';
-import { type AuthContextUser } from 'src/engine/core-modules/auth/types/auth-context.type';
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { ThrottlerGraphqlApiExceptionFilter } from 'src/engine/core-modules/throttler/filters/throttler-graphql-api-exception.filter';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
-import { AuthUser } from 'src/engine/decorators/auth/auth-user.decorator';
+import { AuthContext } from 'src/engine/decorators/auth/auth-context.decorator';
 import { AuthUserWorkspaceId } from 'src/engine/decorators/auth/auth-user-workspace-id.decorator';
 import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorator';
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
+import { PermissionsGraphqlApiExceptionFilter } from 'src/engine/permissions/utils/permissions-graphql-api-exception.filter';
 
 @UseGuards(
   AccessPolicyGuard({
@@ -55,19 +56,23 @@ export class ApplicationPreferencesResolver {
   }
 
   @Mutation(() => ApplicationHealthCheckResultDTO, { nullable: true })
-  @UseFilters(ApplicationExceptionFilter, ThrottlerGraphqlApiExceptionFilter)
+  @UseFilters(
+    ApplicationExceptionFilter,
+    ThrottlerGraphqlApiExceptionFilter,
+    PermissionsGraphqlApiExceptionFilter,
+  )
   async runMyApplicationHealthCheck(
     @Args('applicationId', { type: () => UUIDScalarType })
     applicationId: string,
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
-    @AuthUser() { id: userId }: AuthContextUser,
     @AuthUserWorkspaceId() userWorkspaceId: string,
+    @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<ApplicationHealthCheckResultDTO | null> {
     return await this.applicationHealthCheckService.runForUser({
       applicationId,
       workspaceId,
-      userId,
       userWorkspaceId,
+      authContext,
     });
   }
 }

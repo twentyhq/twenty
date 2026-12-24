@@ -6,6 +6,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { LightIconButton } from 'twenty-ui/components/input';
 import { IconPlus } from 'twenty-ui/icon';
 
+import { unauthorizedApplicationIdsSelector } from '@/auth/states/unauthorizedApplicationIdsSelector';
 import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { AI_AGENTS_NAVIGATION_SECTION_ID } from '@/navigation-menu-item/common/constants/AiAgentsNavigationSectionId';
 import { NavigationMenuTabFirstItemOpenEffect } from '@/navigation-menu-item/display/effect-components/NavigationMenuTabFirstItemOpenEffect';
@@ -48,7 +49,15 @@ export const NavigationMenuAiAgentsSection = ({
   const { createCoreAgent, canCreateCoreAgent, isCreatingCoreAgent } =
     useCreateCoreAgent();
 
-  const agents = getSortedNonSystemAgents(data?.findManyAgents ?? []);
+  const unauthorizedApplicationIds = useAtomStateValue(
+    unauthorizedApplicationIdsSelector,
+  );
+
+  const agents = getSortedNonSystemAgents(data?.findManyAgents ?? []).filter(
+    (agent) =>
+      !isDefined(agent.applicationId) ||
+      !unauthorizedApplicationIds.has(agent.applicationId),
+  );
   const {
     visibleItems: visibleAgents,
     hiddenItems: hiddenAgents,

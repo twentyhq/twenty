@@ -114,7 +114,9 @@ describe('RouteTrigger authentication (integration)', () => {
   }, 60000);
 
   it('runs an auth-required route within the limits of the token', async () => {
-    const limits = [{ type: 'agent' as const, agentId: randomUUID() }];
+    const limits = [
+      { type: 'scope' as const, scope: { canAccessAllApplications: true } },
+    ];
     const limitedToken = await generateApplicationAccessToken({
       workspaceId: SEED_APPLE_WORKSPACE_ID,
       applicationId,
@@ -130,6 +132,23 @@ describe('RouteTrigger authentication (integration)', () => {
 
     expect(response.status).toBe(200);
     expect(response.body).toEqual({ executed: true, limits });
+  }, 60000);
+
+  it('rejects an auth-required route with 403 when the token limits exclude the application', async () => {
+    const limitedToken = await generateApplicationAccessToken({
+      workspaceId: SEED_APPLE_WORKSPACE_ID,
+      applicationId,
+      userId: USER_DATA_SEED_IDS.JANE,
+      userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JANE,
+      limits: [{ type: 'agent', agentId: randomUUID() }],
+    });
+
+    const response = await request(baseUrl)
+      .get('/s/auth-required-route')
+      .set('Host', workspaceHost)
+      .set('Authorization', `Bearer ${limitedToken}`);
+
+    expect(response.status).toBe(403);
   }, 60000);
 
   it('rejects an auth-required route with 403 when no credentials are sent', async () => {

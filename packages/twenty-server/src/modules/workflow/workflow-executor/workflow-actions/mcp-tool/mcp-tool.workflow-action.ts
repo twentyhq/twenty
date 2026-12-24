@@ -12,7 +12,8 @@ import { WorkflowExecutionContextService } from 'src/modules/workflow/workflow-e
 import { type WorkflowActionInput } from 'src/modules/workflow/workflow-executor/types/workflow-action-input.type';
 import { type WorkflowActionOutput } from 'src/modules/workflow/workflow-executor/types/workflow-action-output.type';
 import { findStepOrThrow } from 'src/modules/workflow/workflow-executor/utils/find-step-or-throw.util';
-import { getUserFromAuthContext } from 'src/modules/workflow/workflow-executor/utils/get-user-from-auth-context.util';
+import { getUserFromAuthContext } from 'src/engine/core-modules/auth/utils/get-user-from-auth-context.util';
+import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
 import { isWorkflowMcpToolAction } from 'src/modules/workflow/workflow-executor/workflow-actions/mcp-tool/guards/is-workflow-mcp-tool-action.guard';
 import { McpToolCallService } from 'src/modules/workflow/workflow-executor/workflow-actions/mcp-tool/services/mcp-tool-call.service';
 
@@ -21,6 +22,7 @@ export class McpToolWorkflowAction implements WorkflowAction {
   constructor(
     private readonly mcpToolCallService: McpToolCallService,
     private readonly workflowExecutionContextService: WorkflowExecutionContextService,
+    private readonly applicationAccessService: ApplicationAccessService,
   ) {}
 
   async execute({
@@ -66,6 +68,11 @@ export class McpToolWorkflowAction implements WorkflowAction {
         targetLabel: `MCP server "${mcpServer.label}"`,
       },
     );
+
+    await this.applicationAccessService.assertApplicationsAreAuthorizedOrThrow({
+      authContext,
+      applicationIds: [mcpServer.applicationId],
+    });
 
     const callResult = await this.mcpToolCallService.callTool({
       mcpServer,

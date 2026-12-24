@@ -3,7 +3,8 @@ import { Injectable } from '@nestjs/common';
 import { Request } from 'express';
 import { isDefined } from 'twenty-shared/utils';
 
-import { type AccessLimit } from 'src/engine/core-modules/auth/types/access-limit.schema';
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
+import { getUserFromAuthContext } from 'src/engine/core-modules/auth/utils/get-user-from-auth-context.util';
 import { LogicFunctionExecutorService } from 'src/engine/core-modules/logic-function/logic-function-executor/logic-function-executor.service';
 import { buildLogicFunctionEvent } from 'src/engine/core-modules/logic-function/logic-function-trigger/triggers/route/utils/build-logic-function-event.util';
 import {
@@ -30,19 +31,17 @@ export class LogicFunctionTriggerService {
     pathParameters,
     forwardedRequestHeaders,
     forwardAllHeaders = false,
-    userId,
-    userWorkspaceId,
-    limits,
+    authContext,
   }: {
     logicFunction: LogicFunctionEntity;
     request: Request;
     pathParameters: Record<string, string | string[] | undefined>;
     forwardedRequestHeaders: string[];
     forwardAllHeaders?: boolean;
-    userId?: string | null;
-    userWorkspaceId?: string | null;
-    limits?: AccessLimit[];
+    authContext: WorkspaceAuthContext;
   }): Promise<LogicFunctionTriggerOutcome> {
+    const { userWorkspaceId } = getUserFromAuthContext(authContext);
+
     const event = buildLogicFunctionEvent({
       request,
       pathParameters,
@@ -58,9 +57,7 @@ export class LogicFunctionTriggerService {
       logicFunctionId: logicFunction.id,
       workspaceId: logicFunction.workspaceId,
       payload: event,
-      ...(isDefined(userId) ? { userId } : {}),
-      ...(isDefined(userWorkspaceId) ? { userWorkspaceId } : {}),
-      limits,
+      authContext,
     });
 
     if (!isDefined(result)) {
