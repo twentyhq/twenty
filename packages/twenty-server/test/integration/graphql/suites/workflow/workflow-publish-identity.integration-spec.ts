@@ -11,7 +11,13 @@ import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
 
-const query = async (document: string, variables: object) => {
+const query = async ({
+  document,
+  variables,
+}: {
+  document: string;
+  variables: object;
+}) => {
   const { body } = await request(`http://localhost:${APP_PORT}`)
     .post('/graphql')
     .set('Authorization', `Bearer ${APPLE_JANE_ADMIN_ACCESS_TOKEN}`)
@@ -21,10 +27,10 @@ const query = async (document: string, variables: object) => {
 };
 
 const activate = (coreWorkflowVersionId: string) =>
-  query(
-    `mutation ($id: UUID!) { activateCoreWorkflowVersion(coreWorkflowVersionId: $id) }`,
-    { id: coreWorkflowVersionId },
-  );
+  query({
+    document: `mutation ($id: UUID!) { activateCoreWorkflowVersion(coreWorkflowVersionId: $id) }`,
+    variables: { id: coreWorkflowVersionId },
+  });
 
 describe('Publishing a workflow that runs as someone else (e2e)', () => {
   const coreWorkflowIds: string[] = [];
@@ -83,10 +89,10 @@ describe('Publishing a workflow that runs as someone else (e2e)', () => {
       "This workflow runs as Jony Ive. You can't publish as Jony Ive.",
     );
 
-    await query(
-      `mutation ($input: RunCoreWorkflowsAsMeInput!) { runCoreWorkflowsAsMe(input: $input) }`,
-      { input: { coreWorkflowIds: [coreWorkflowId] } },
-    );
+    await query({
+      document: `mutation ($input: RunCoreWorkflowsAsMeInput!) { runCoreWorkflowsAsMe(input: $input) }`,
+      variables: { input: { coreWorkflowIds: [coreWorkflowId] } },
+    });
 
     expect(await activate(coreWorkflowVersionId)).toEqual({
       data: { activateCoreWorkflowVersion: true },

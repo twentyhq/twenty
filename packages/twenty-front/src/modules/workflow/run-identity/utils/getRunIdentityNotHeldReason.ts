@@ -1,17 +1,16 @@
-import { CombinedGraphQLErrors } from '@apollo/client/errors';
 import { isString } from '@sniptt/guards';
+
+import { getGraphqlErrorExtensionsFromError } from '~/utils/get-graphql-error-extensions-from-error.util';
+import { isGraphqlErrorOfType } from '~/utils/is-graphql-error-of-type.util';
 
 export const getRunIdentityNotHeldReason = (
   error: unknown,
 ): string | undefined => {
-  if (!CombinedGraphQLErrors.is(error)) {
+  if (!isGraphqlErrorOfType(error, 'RUN_IDENTITY_NOT_HELD')) {
     return undefined;
   }
 
-  const refusal = error.errors.find(
-    ({ extensions }) => extensions?.subCode === 'RUN_IDENTITY_NOT_HELD',
-  );
-  const reason = refusal?.extensions?.userFriendlyMessage;
+  const reason = getGraphqlErrorExtensionsFromError(error)?.userFriendlyMessage;
 
-  return isString(reason) ? reason : refusal?.message;
+  return isString(reason) ? reason : error.message;
 };
