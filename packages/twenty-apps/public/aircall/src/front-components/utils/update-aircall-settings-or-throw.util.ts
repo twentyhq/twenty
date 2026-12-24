@@ -9,7 +9,9 @@ import { type AircallSettings } from 'src/types/aircall-settings.type';
 export const updateAircallSettingsOrThrow = async ({
   contactCreationPolicy,
   isNameMatchingEnabled,
-}: Partial<AircallSettings>): Promise<AircallSettings> => {
+}: Partial<
+  Pick<AircallSettings, 'contactCreationPolicy' | 'isNameMatchingEnabled'>
+>): Promise<AircallSettings> => {
   if (isDefined(contactCreationPolicy)) {
     await saveApplicationVariableOrThrow({
       key: AIRCALL_CONTACT_CREATION_POLICY_VARIABLE_KEY,
