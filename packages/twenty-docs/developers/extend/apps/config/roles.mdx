@@ -56,7 +56,7 @@ app with all of its permissions. To allow specific apps instead, list them in `a
 each with its `applicationUniversalIdentifier`, `canAccessApplication` and `canAccessAllPermissionFlags`
 (unset means `false`); an entry wins over `canAccessAllApplications` for its app. Your app's own token
 always reaches its own functions, and workspace admins choose each app's access in role settings.
-Requires `"engines": { "twenty": ">=2.75.0" }`.
+Requires `"engines": { "twenty": ">=2.76.0" }`.
 
 `canUpdateAllSettings` and `canAccessAllTools` cover Twenty's own permission flags only. A permission
 flag an app declares comes with access to that app, or with its universal identifier in
