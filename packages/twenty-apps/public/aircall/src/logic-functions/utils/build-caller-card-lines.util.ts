@@ -1,0 +1,50 @@
+import { isNonEmptyString } from '@sniptt/guards';
+import { isDefined } from 'twenty-sdk/utils';
+
+import { type AircallInsightCardLine } from 'src/logic-functions/types/aircall-insight-card-line.type';
+import { type CallerDeal } from 'src/logic-functions/types/caller-deal.type';
+import { type MatchedPerson } from 'src/logic-functions/types/matched-person.type';
+
+export const buildCallerCardLines = ({
+  person,
+  companyName,
+  deal,
+  workspaceBaseUrl,
+}: {
+  person: MatchedPerson;
+  companyName: string | null;
+  deal: CallerDeal | null;
+  workspaceBaseUrl: string | undefined;
+}): AircallInsightCardLine[] => {
+  const buildLink = (recordPath: string): string | undefined =>
+    isDefined(workspaceBaseUrl)
+      ? `${workspaceBaseUrl}/object/${recordPath}`
+      : undefined;
+  const personLink = buildLink(`person/${person.id}`);
+
+  const fields = [
+    { label: 'Name', text: person.name, link: personLink },
+    {
+      label: 'Company',
+      text: companyName,
+      link: buildLink(`company/${person.companyId}`),
+    },
+    ...(isDefined(deal)
+      ? [
+          {
+            label: 'Deal',
+            text: deal.name,
+            link: buildLink(`opportunity/${deal.id}`),
+          },
+          { label: 'Stage', text: deal.stage },
+        ]
+      : []),
+  ];
+
+  return [
+    { type: 'title', text: 'See person in Twenty', link: personLink },
+    ...fields.flatMap(({ text, ...field }): AircallInsightCardLine[] =>
+      isNonEmptyString(text) ? [{ type: 'shortText', text, ...field }] : [],
+    ),
+  ];
+};

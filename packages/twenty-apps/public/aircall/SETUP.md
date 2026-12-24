@@ -19,6 +19,19 @@ syncs, the limits and self-hosting.
 - A Call or recording you delete in Twenty is not brought back when Aircall
   sends the call again.
 
+## Caller card
+
+When a call starts, incoming or outgoing, Aircall shows a card for it during the
+call:
+
+- The person is matched by phone number, as for saved calls. The card shows
+  their name, company, deal and the deal's stage, and leaves out what is empty.
+- The deal is the most recently updated opportunity they're the point of contact
+  for, leaving out the ones in the **Customer** stage.
+- A number nobody has shows **Not found in Twenty**. A hidden number gets no
+  card.
+- Aircall sets the card's look and cuts off long texts.
+
 ## Past calls
 
 The last 30 days are imported when a connection is added, newest first, at about

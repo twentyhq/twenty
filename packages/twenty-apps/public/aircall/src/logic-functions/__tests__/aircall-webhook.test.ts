@@ -2,6 +2,7 @@ import { RetryableLogicFunctionError } from 'twenty-sdk/logic-function';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { aircallWebhookHandler } from 'src/logic-functions/aircall-webhook';
+import { fakeAircall } from 'src/logic-functions/services/__tests__/fake-aircall';
 import { fakeCoreApi } from 'src/logic-functions/services/__tests__/fake-core-api-client';
 import { fakeLogicFunctionSdk } from 'src/logic-functions/services/__tests__/fake-logic-function-sdk';
 
@@ -22,6 +23,33 @@ vi.mock('twenty-client-sdk/core', async () => {
   return fakeApi.module;
 });
 
+vi.mock('twenty-client-sdk/metadata', () => ({
+  MetadataApiClient: class {
+    query = async () => ({
+      currentWorkspace: {
+        workspaceUrls: {
+          customUrl: null,
+          subdomainUrl: 'https://acme.twenty.com/',
+        },
+      },
+      objects: {
+        edges: [
+          {
+            node: {
+              fieldsList: [
+                {
+                  name: 'stage',
+                  options: [{ value: 'PROPOSAL', label: 'Quote sent' }],
+                },
+              ],
+            },
+          },
+        ],
+      },
+    });
+  },
+}));
+
 const CALL_ENDED = {
   event: 'call.ended',
   data: {
@@ -38,6 +66,11 @@ const CALL_ENDED = {
   },
 };
 const TOKEN = '45XXYYZZa08';
+const CALL_CREATED = {
+  event: 'call.created',
+  token: TOKEN,
+  data: { ...CALL_ENDED.data, answered_at: null, ended_at: null },
+};
 const REGISTRATION_KEY = 'aircall-webhook:connection-1:setup-1';
 const CLAIM_KEY = 'aircall-connection:connection-1:setup-1';
 
@@ -57,6 +90,8 @@ describe('aircallWebhookHandler', () => {
   beforeEach(() => {
     fakeCoreApi.reset();
     fakeLogicFunctionSdk.reset();
+    fakeAircall.reset();
+    vi.stubGlobal('fetch', fakeAircall.fetch);
     vi.stubEnv('APPLICATION_ID', 'aircall-application');
     fakeLogicFunctionSdk.values.set(REGISTRATION_KEY, {
       webhookId: 'webhook-1',
@@ -70,6 +105,7 @@ describe('aircallWebhookHandler', () => {
   afterEach(() => {
     vi.restoreAllMocks();
     vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
   });
 
   it('should save a finished call once when Aircall sends it twice', async () => {
@@ -301,10 +337,116 @@ describe('aircallWebhookHandler', () => {
     },
   );
 
+  it('should show the person, their company and their open deal in Aircall when a call starts', async () => {
+    fakeCoreApi.people.push({
+      id: 'person-1',
+      name: { firstName: 'Gary', lastName: 'Jennings' },
+      companyId: 'company-1',
+      phones: {
+        primaryPhoneNumber: '8001234567',
+        primaryPhoneCallingCode: '+1',
+      },
+    });
+    fakeCoreApi.companies.push({ id: 'company-1', name: 'Acme' });
+    fakeCoreApi.opportunities.push(
+      {
+        id: 'opportunity-won',
+        pointOfContactId: 'person-1',
+        name: 'First order',
+        stage: 'CUSTOMER',
+      },
+      {
+        id: 'opportunity-open',
+        pointOfContactId: 'person-1',
+        name: 'Renewal',
+        stage: 'PROPOSAL',
+      },
+    );
+
+    await expect(deliver({ body: CALL_CREATED })).resolves.toEqual({
+      success: true,
+      callId: '812',
+      outcome: 'CARD_SENT',
+    });
+
+    const personLink = 'https://acme.twenty.com/object/person/person-1';
+
+    expect(fakeAircall.insightCards).toEqual([
+      {
+        path: '/v1/calls/812/insight_cards',
+        contents: [
+          { type: 'title', text: 'See person in Twenty', link: personLink },
+          {
+            type: 'shortText',
+            label: 'Name',
+            text: 'Gary Jennings',
+            link: personLink,
+          },
+          {
+            type: 'shortText',
+            label: 'Company',
+            text: 'Acme',
+            link: 'https://acme.twenty.com/object/company/company-1',
+          },
+          {
+            type: 'shortText',
+            label: 'Deal',
+            text: 'Renewal',
+            link: 'https://acme.twenty.com/object/opportunity/opportunity-open',
+          },
+          { type: 'shortText', label: 'Stage', text: 'Quote sent' },
+        ],
+      },
+    ]);
+    expect(fakeCoreApi.calls.size).toBe(0);
+  });
+
+  it('should say in Aircall that nobody has the number', async () => {
+    await deliver({ body: CALL_CREATED });
+
+    expect(fakeAircall.insightCards).toMatchObject([
+      {
+        contents: [
+          { type: 'title', text: 'Not found in Twenty' },
+          { type: 'shortText', label: 'Number', text: '+1 800-123-4567' },
+        ],
+      },
+    ]);
+  });
+
+  it('should send no card for a hidden number', async () => {
+    await expect(
+      deliver({
+        body: {
+          ...CALL_CREATED,
+          data: { ...CALL_CREATED.data, raw_digits: 'anonymous' },
+        },
+      }),
+    ).resolves.toMatchObject({ outcome: 'SKIPPED_HIDDEN_NUMBER' });
+    expect(fakeAircall.insightCards).toEqual([]);
+  });
+
+  it('should ask Twenty to retry the card when the person cannot be read', async () => {
+    fakeCoreApi.failures.push(new Error('Too Many Requests'));
+
+    await expect(deliver({ body: CALL_CREATED })).rejects.toBeInstanceOf(
+      RetryableLogicFunctionError,
+    );
+    expect(fakeAircall.insightCards).toEqual([]);
+  });
+
+  it('should not send the card again when Aircall fails', async () => {
+    fakeAircall.failWith({ method: 'POST', status: 500 });
+
+    await expect(deliver({ body: CALL_CREATED })).resolves.toMatchObject({
+      success: false,
+    });
+  });
+
   it('should skip other events', async () => {
     await expect(
-      deliver({ body: { event: 'call.created', token: TOKEN } }),
-    ).resolves.toEqual({ success: true, skipped: true, event: 'call.created' });
+      deliver({ body: { event: 'call.tagged', token: TOKEN } }),
+    ).resolves.toEqual({ success: true, skipped: true, event: 'call.tagged' });
     expect(fakeCoreApi.calls.size).toBe(0);
   });
 

@@ -43,6 +43,8 @@ export const AIRCALL_LINK_PAST_CALLS_ON_PERSON_UPDATED_LOGIC_FUNCTION_UNIVERSAL_
 export const AIRCALL_LINK_PAST_CALL_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER =
   'd992d3c6-3300-43a5-a5ac-5a39f7504b10';
 
-// A copy of Twenty's own identifier, because twenty-sdk/define is empty inside a running function
+// Copies of Twenty's own identifiers, because twenty-sdk/define is empty inside a running function
 export const CALL_RECORDING_AUDIO_FIELD_UNIVERSAL_IDENTIFIER =
   '2eafc2d0-8fec-430c-a939-65ca5fbc0f08';
+export const OPPORTUNITY_OBJECT_UNIVERSAL_IDENTIFIER =
+  '20202020-9549-49dd-b2b2-883999db8938';

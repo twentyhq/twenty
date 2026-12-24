@@ -13,6 +13,7 @@ const PAGE_SIZE = 50;
 
 const webhooks: FakeAircallWebhook[] = [];
 const requests: string[] = [];
+const insightCards: { path: string; contents: object[] }[] = [];
 const failures = new Map<string, number>();
 
 const findIndexById = (id: string) =>
@@ -32,9 +33,11 @@ const listPage = (page: number) =>
 export const fakeAircall = {
   webhooks,
   requests,
+  insightCards,
   reset: () => {
     webhooks.length = 0;
     requests.length = 0;
+    insightCards.length = 0;
     failures.clear();
   },
   failWith: ({ method, status }: { method: string; status: number }) => {
@@ -56,6 +59,12 @@ export const fakeAircall = {
 
     if (method === 'GET') {
       return listPage(Number(url.searchParams.get('page')));
+    }
+
+    if (url.pathname.endsWith('/insight_cards')) {
+      insightCards.push({ path: url.pathname, ...JSON.parse(String(body)) });
+
+      return new Response(null, { status: 201 });
     }
 
     if (method === 'POST') {

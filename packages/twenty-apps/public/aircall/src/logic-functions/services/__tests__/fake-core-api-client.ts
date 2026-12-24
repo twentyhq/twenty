@@ -35,7 +35,14 @@ type FakePersonFilter = {
 
 type FakeWorkspaceMember = { id: string; userEmail: string };
 
-type FakeOpportunity = { id: string; pointOfContactId: string };
+type FakeOpportunity = {
+  id: string;
+  pointOfContactId: string;
+  name?: string;
+  stage?: string;
+};
+
+type FakeCompany = { id: string; name: string };
 
 type FakeQuery = {
   calls?: {
@@ -54,6 +61,7 @@ type FakeQuery = {
   };
   callTargets?: { __args: { filter: { id: { in: string[] } } } };
   opportunities?: { __args: { filter: { pointOfContactId: { eq: string } } } };
+  companies?: { __args: { filter: { id: { eq: string } } } };
   people?: { __args: { filter: { or: FakePersonFilter[] } } };
   workspaceMembers?: {
     __args: { filter: { userEmail: { ilike: string } } };
@@ -76,6 +84,7 @@ const callParticipants = new Map<string, FakeRecord>();
 const callRecordings = new Map<string, FakeRecord>();
 const callTargets = new Map<string, FakeRecord>();
 const opportunities: FakeOpportunity[] = [];
+const companies: FakeCompany[] = [];
 const people: FakePerson[] = [];
 const workspaceMembers: FakeWorkspaceMember[] = [];
 const failures: Error[] = [];
@@ -163,6 +172,7 @@ export const fakeCoreApi = {
   callRecordings,
   callTargets,
   opportunities,
+  companies,
   people,
   workspaceMembers,
   failures,
@@ -172,6 +182,7 @@ export const fakeCoreApi = {
     callRecordings.clear();
     callTargets.clear();
     opportunities.length = 0;
+    companies.length = 0;
     people.length = 0;
     workspaceMembers.length = 0;
     failures.length = 0;
@@ -258,8 +269,12 @@ export const fakeCoreApi = {
         if (isDefined(query.opportunities)) {
           const personId =
             query.opportunities.__args.filter.pointOfContactId.eq;
+          const companyId = query.companies?.__args.filter.id.eq;
 
           return {
+            companies: toConnection(
+              companies.filter(({ id }) => id === companyId),
+            ),
             opportunities: toConnection(
               opportunities.filter(
                 ({ pointOfContactId }) => pointOfContactId === personId,
