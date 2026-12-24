@@ -2,12 +2,10 @@ import {
   PermissionFlagType,
   SystemPermissionFlag,
 } from 'twenty-shared/constants';
-import { TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER } from 'twenty-shared/application';
 
 import { applyWorkflowAiAgentScopeApplicationChange } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/utils/applyWorkflowAiAgentScopeApplicationChange';
 import { applyWorkflowAiAgentScopeObjectPermissionChange } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/utils/applyWorkflowAiAgentScopeObjectPermissionChange';
 import { applyWorkflowAiAgentScopePermissionFlagChangeOrThrow } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/utils/applyWorkflowAiAgentScopePermissionFlagChangeOrThrow';
-import { getWorkflowAiAgentScopeApplications } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/utils/getWorkflowAiAgentScopeApplications';
 import { getWorkflowAiAgentScopePermissions } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/utils/getWorkflowAiAgentScopePermissions';
 
 const objectMetadataItems = [
@@ -231,44 +229,22 @@ describe('workflow AI agent scope', () => {
     ]);
   });
 
-  it('reads and writes the flags an application declares by universal identifier', () => {
-    const applicationFlagUniversalIdentifier = 'use-exa-flag';
+  it('grants an application with all its permissions and removes it, keeping the others', () => {
+    const exaPermission = {
+      applicationUniversalIdentifier: 'exa',
+      canAccessApplication: true,
+      canAccessAllPermissionFlags: true,
+    };
+    const workspaceCustomPermission = {
+      applicationUniversalIdentifier: 'workspace-custom',
+      canAccessApplication: true,
+      canAccessAllPermissionFlags: true,
+    };
 
-    const scope = applyWorkflowAiAgentScopePermissionFlagChangeOrThrow({
-      scope: undefined,
-      permissionFlagKey: applicationFlagUniversalIdentifier,
-      isGranted: true,
-      applicationPermissionFlagUniversalIdentifiers: [
-        applicationFlagUniversalIdentifier,
-      ],
-    });
-
-    expect(scope.permissionFlagUniversalIdentifiers).toEqual([
-      applicationFlagUniversalIdentifier,
-    ]);
-    expect(
-      getWorkflowAiAgentScopePermissions({
-        scope,
-        objectMetadataItems,
-        applicationPermissionFlagUniversalIdentifiers: [
-          applicationFlagUniversalIdentifier,
-        ],
-      }).permissionFlagKeys,
-    ).toEqual([applicationFlagUniversalIdentifier]);
-    expect(() =>
-      applyWorkflowAiAgentScopePermissionFlagChangeOrThrow({
-        scope: undefined,
-        permissionFlagKey: applicationFlagUniversalIdentifier,
-        isGranted: true,
-      }),
-    ).toThrow();
-  });
-
-  it('grants and removes an application, keeping the others', () => {
     const scope = applyWorkflowAiAgentScopeApplicationChange({
       scope: {
         canReadAllObjectRecords: true,
-        applicationUniversalIdentifiers: ['exa'],
+        applicationPermissions: [exaPermission],
       },
       applicationUniversalIdentifier: 'workspace-custom',
       isGranted: true,
@@ -276,7 +252,7 @@ describe('workflow AI agent scope', () => {
 
     expect(scope).toEqual({
       canReadAllObjectRecords: true,
-      applicationUniversalIdentifiers: ['exa', 'workspace-custom'],
+      applicationPermissions: [exaPermission, workspaceCustomPermission],
     });
     expect(
       getWorkflowAiAgentScopePermissions({ scope, objectMetadataItems })
@@ -290,50 +266,35 @@ describe('workflow AI agent scope', () => {
       }),
     ).toEqual({
       canReadAllObjectRecords: true,
-      applicationUniversalIdentifiers: ['workspace-custom'],
+      applicationPermissions: [workspaceCustomPermission],
     });
   });
 
-  it("lists the workspace's own application but not the standard one", () => {
-    const installedApplication = {
-      description: null,
-      logoUrl: null,
-      createdAt: '2026-01-01T00:00:00.000Z',
-      runHealthCheckOnUserPreferences: false,
-    };
-
+  it('does not list an application the scope denies', () => {
     expect(
-      getWorkflowAiAgentScopeApplications({
-        workspaceCustomApplication: { id: 'custom-id' },
-        installedApplications: [
-          {
-            ...installedApplication,
-            id: 'standard-id',
-            name: 'Standard',
-            universalIdentifier:
-              TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER,
-          },
-          {
-            ...installedApplication,
-            id: 'exa-id',
-            name: 'Exa',
-            universalIdentifier: 'exa',
-          },
-          {
-            ...installedApplication,
-            id: 'custom-id',
-            name: 'Custom',
-            universalIdentifier: 'workspace-custom',
-          },
-        ],
+      getWorkflowAiAgentScopePermissions({
+        scope: {
+          applicationPermissions: [
+            { applicationUniversalIdentifier: 'exa' },
+            {
+              applicationUniversalIdentifier: 'linkedin',
+              canAccessApplication: false,
+              canAccessAllPermissionFlags: true,
+            },
+          ],
+        },
+        objectMetadataItems,
+      }).applicationUniversalIdentifiers,
+    ).toEqual([]);
+  });
+
+  it('only knows the flags of Twenty itself', () => {
+    expect(() =>
+      applyWorkflowAiAgentScopePermissionFlagChangeOrThrow({
+        scope: undefined,
+        permissionFlagKey: 'use-exa-flag',
+        isGranted: true,
       }),
-    ).toEqual([
-      {
-        id: 'custom-id',
-        universalIdentifier: 'workspace-custom',
-        name: 'Custom',
-      },
-      { id: 'exa-id', universalIdentifier: 'exa', name: 'Exa' },
-    ]);
+    ).toThrow();
   });
 });

@@ -8,7 +8,24 @@ import { mockedRoles } from '~/testing/mock-data/generated/metadata/roles/mock-r
 const role = {
   ...mockedRoles[1],
   permissionFlags: [],
-  authorizedApplicationIds: ['exa-id', 'linkedin-id'],
+  roleApplications: [
+    {
+      __typename: 'RoleApplication' as const,
+      id: 'exa-entry-id',
+      roleId: mockedRoles[1].id,
+      authorizedApplicationId: 'exa-id',
+      canAccessApplication: true,
+      canAccessAllPermissionFlags: true,
+    },
+    {
+      __typename: 'RoleApplication' as const,
+      id: 'linkedin-entry-id',
+      roleId: mockedRoles[1].id,
+      authorizedApplicationId: 'linkedin-id',
+      canAccessApplication: false,
+      canAccessAllPermissionFlags: false,
+    },
+  ],
 };
 const draftFlag = {
   id: 'temporary-id',
@@ -127,16 +144,26 @@ describe('getRoleDirtyFields', () => {
     ).toEqual({ rowLevelPermissionPredicates: [predicate] });
   });
 
-  it('ignores authorized application ordering but detects changes', () => {
+  it('compares app access, not entry order or generated ids', () => {
+    const [exaEntry, linkedinEntry] = role.roleApplications;
     const reordered = {
       ...role,
-      authorizedApplicationIds: ['linkedin-id', 'exa-id'],
+      roleApplications: [
+        { ...linkedinEntry, id: 'temporary-id', __typename: undefined },
+        exaEntry,
+      ],
     };
-    const reduced = { ...role, authorizedApplicationIds: ['exa-id'] };
+    const changed = {
+      ...role,
+      roleApplications: [
+        exaEntry,
+        { ...linkedinEntry, canAccessApplication: true },
+      ],
+    };
 
     expect(getRoleDirtyFields(reordered, role)).toEqual({});
-    expect(getRoleDirtyFields(reduced, role)).toEqual({
-      authorizedApplicationIds: ['exa-id'],
+    expect(getRoleDirtyFields(changed, role)).toEqual({
+      roleApplications: changed.roleApplications,
     });
   });
 });

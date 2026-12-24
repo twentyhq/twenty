@@ -493,6 +493,42 @@ describe('buildRecordFromImportedStructuredRow', () => {
     });
   });
 
+  it('should keep phone and email categories', () => {
+    const importedStructuredRow: ImportedStructuredRow = {
+      'Primary Phone Number (phoneField)': '+33612345678',
+      'Primary Phone Calling Code (phoneField)': '+33',
+      'Primary Phone Category (phoneField)': 'MOBILE',
+      'Additional Phones (phoneField)':
+        '[{"number": "698765432", "callingCode": "+33", "countryCode": "FR", "category": "WORK"}]',
+      'Primary Email (emailField)': 'Tim@Twenty.com',
+      'Email Categories (emailField)': '{"Tim@Twenty.com": "WORK"}',
+    };
+
+    const result = buildRecordFromImportedStructuredRow({
+      importedStructuredRow,
+      fieldMetadataItems: fields,
+      spreadsheetImportFields: [],
+    });
+
+    expect(result.phoneField).toEqual({
+      primaryPhoneNumber: '+33612345678',
+      primaryPhoneCallingCode: '+33',
+      primaryPhoneCategory: 'MOBILE',
+      additionalPhones: [
+        {
+          number: '698765432',
+          callingCode: '+33',
+          countryCode: 'FR',
+          category: 'WORK',
+        },
+      ],
+    });
+    expect(result.emailField).toEqual({
+      primaryEmail: 'tim@twenty.com',
+      categories: { 'tim@twenty.com': 'WORK' },
+    });
+  });
+
   it.each([
     ['an ISO date-only value', '2023-12-25', '2023-12-25'],
     ['a US-style date without time', '12/25/2023', '2023-12-25'],

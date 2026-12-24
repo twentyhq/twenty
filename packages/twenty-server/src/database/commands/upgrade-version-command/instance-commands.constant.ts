@@ -401,9 +401,16 @@ import { AddBillingSubscriptionItemStripeProductIdIndexFastInstanceCommand } fro
 import { AddNumberPageLayoutFilterTypeFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-73/2-73-instance-command-fast-1797343894148-add-number-page-layout-filter-type';
 import { AddTextPageLayoutFilterTypeFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-73/2-73-instance-command-fast-1797354464685-add-text-page-layout-filter-type';
 import { AddBooleanPageLayoutFilterTypeFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-73/2-73-instance-command-fast-1797356699456-add-boolean-page-layout-filter-type';
-import { AddLogicFunctionRequiredPermissionFlagsFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-74/2-74-instance-command-fast-1797583316884-add-logic-function-required-permission-flags';
-import { AddRoleApplicationFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-74/2-74-instance-command-fast-1797528112939-add-role-application';
-import { BackfillRoleCanAccessAllApplicationsSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-74/2-74-instance-command-slow-1797528172939-backfill-role-can-access-all-applications';
+import { AddApplicationBillingColumnsFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-75/2-75-instance-command-fast-1797859652981-add-application-billing-columns';
+import { BackfillApplicationRegistrationBillingPricesSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-75/2-75-instance-command-slow-1797860480661-backfill-application-registration-billing-prices';
+import { AddIntegrityToApplicationRegistrationVersionFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-75/2-75-instance-command-fast-1797932970008-add-integrity-to-application-registration-version';
+import { AddOverridesToViewChildrenFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-75/2-75-instance-command-fast-1798013416335-add-overrides-to-view-children';
+import { AddWorkflowIdToRoleTargetFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-fast-1798051963135-add-workflow-id-to-role-target';
+import { AddRunAsToWorkflowFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-fast-1798051963136-add-run-as-to-workflow';
+import { AddLogicFunctionRequiredPermissionFlagsFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-fast-1798099849356-add-logic-function-required-permission-flags';
+import { AddRoleApplicationFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-fast-1798099729356-add-role-application';
+import { BackfillRoleCanAccessAllApplicationsSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-slow-1798099789356-backfill-role-can-access-all-applications';
+import { RenameRoleCanAccessAllInboxChannelsFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-fast-1798119740117-rename-role-can-access-all-inbox-channels';
 
 export const INSTANCE_COMMANDS = [
   AddViewFieldGroupIdIndexOnViewFieldFastInstanceCommand,
@@ -807,7 +814,14 @@ export const INSTANCE_COMMANDS = [
   AddNumberPageLayoutFilterTypeFastInstanceCommand,
   AddTextPageLayoutFilterTypeFastInstanceCommand,
   AddBooleanPageLayoutFilterTypeFastInstanceCommand,
+  AddApplicationBillingColumnsFastInstanceCommand,
+  BackfillApplicationRegistrationBillingPricesSlowInstanceCommand,
+  AddIntegrityToApplicationRegistrationVersionFastInstanceCommand,
+  AddOverridesToViewChildrenFastInstanceCommand,
+  AddWorkflowIdToRoleTargetFastInstanceCommand,
+  AddRunAsToWorkflowFastInstanceCommand,
   AddRoleApplicationFastInstanceCommand,
   BackfillRoleCanAccessAllApplicationsSlowInstanceCommand,
   AddLogicFunctionRequiredPermissionFlagsFastInstanceCommand,
+  RenameRoleCanAccessAllInboxChannelsFastInstanceCommand,
 ];

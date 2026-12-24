@@ -14,10 +14,10 @@ export const validateLogicFunctionRequiredPermissionFlags = ({
   flatPermissionFlagMaps,
 }: {
   applicationUniversalIdentifier: string;
-  requiredPermissionFlagUniversalIdentifiers: string[] | null | undefined;
+  requiredPermissionFlagUniversalIdentifiers: string[];
   flatPermissionFlagMaps: MetadataUniversalFlatEntityMaps<'permissionFlag'>;
 }): FlatEntityValidationError[] =>
-  (requiredPermissionFlagUniversalIdentifiers ?? []).flatMap(
+  requiredPermissionFlagUniversalIdentifiers.flatMap(
     (permissionFlagUniversalIdentifier) => {
       const permissionFlag = findFlatEntityByUniversalIdentifier({
         universalIdentifier: permissionFlagUniversalIdentifier,

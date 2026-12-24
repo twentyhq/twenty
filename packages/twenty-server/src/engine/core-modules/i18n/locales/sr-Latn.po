@@ -444,6 +444,16 @@ msgctxt "objectMetadata.description"
 msgid "A link tracked in a campaign"
 msgstr "Veza praćena u kampanji"
 
+#. js-lingui-id: AymxYa
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-required-permission-flags.util.ts
+msgid "A logic function can only require system permission flags or flags of its own application ({permissionFlagUniversalIdentifier})"
+msgstr ""
+
+#. js-lingui-id: aQTng5
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-required-permission-flags.util.ts
+msgid "A logic function requires a permission flag of another application."
+msgstr ""
+
 #. js-lingui-id: 0sxIdH
 #: src/engine/core-modules/emailing-domain/drivers/exceptions/emailing-domain-driver.exception.ts
 msgid "A marketing email can only be sent to one recipient at a time, so each person gets their own unsubscribe link."
@@ -673,6 +683,11 @@ msgstr "Relacija povezanog zapisa ne može se koristiti za filtriranje ili sorti
 #: src/engine/metadata-modules/flat-page-layout-filter/validators/utils/validate-page-layout-filter-target-object.util.ts
 msgid "A relation filter requires an active target object"
 msgstr "Filter relacije zahteva aktivan ciljni objekat"
+
+#. js-lingui-id: c3kEFp
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-cross-application-relation-on-delete.util.ts
+msgid "A relation on an object owned by another application cannot cascade on delete"
+msgstr "Relacija na objektu u vlasništvu druge aplikacije ne može se kaskadno brisati"
 
 #. js-lingui-id: OrK1uF
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-field-relation-scope.util.ts
@@ -1530,6 +1545,11 @@ msgstr "Aplikacija može pokrenuti samo sopstvene radne tokove."
 msgid "An application can request iframe media access for up to {MAX_ALLOWED_IFRAME_ORIGINS} origins"
 msgstr "Aplikacija može da zatraži pristup medijima u iframe-u za najviše {MAX_ALLOWED_IFRAME_ORIGINS} izvora"
 
+#. js-lingui-id: mvxUvU
+#: src/engine/metadata-modules/role-application/role-application.service.ts
+msgid "An application is listed more than once."
+msgstr ""
+
 #. js-lingui-id: SC8Bk0
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-timeline-activity-type-validator.service.ts
 msgid "An application timeline activity emitter must target one of its objects"
@@ -1540,6 +1560,11 @@ msgstr "Emiter aktivnosti vremenske linije aplikacije mora da cilja jedan od nje
 msgctxt "objectMetadata.description"
 msgid "An attachment"
 msgstr "Prilog"
+
+#. js-lingui-id: 5uFdX1
+#: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-avatar-field-or-throw.util.ts
+msgid "An avatar holds only one of an icon, an emoji or an image."
+msgstr "Avatar sadrži samo jednu od sledećih stavki: ikonu, emodži ili sliku."
 
 #. js-lingui-id: eW83iC
 #: src/modules/messaging/message-import-manager/drivers/microsoft/exceptions/microsoft-import-driver.exception.ts
@@ -2294,6 +2319,11 @@ msgctxt "fieldMetadata.label"
 msgid "Authored template URL"
 msgstr "URL autorskog šablona"
 
+#. js-lingui-id: 3manyP
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-application-validator.service.ts
+msgid "Authorized application not found"
+msgstr ""
+
 #. js-lingui-id: wDnUny
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/build-standard-target-flat-field-metadatas.util.ts
 msgctxt "fieldMetadata.label"
@@ -2312,6 +2342,7 @@ msgid "availabilityNativePageKey and availabilityCoreObjectName must match. avai
 msgstr "availabilityNativePageKey i availabilityCoreObjectName moraju se podudarati. availabilityCoreObjectName je zastareo, koristite availabilityNativePageKey."
 
 #. js-lingui-id: bhFnpx
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-person-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Avatar"
@@ -2321,6 +2352,26 @@ msgstr "Avatar"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-avatar.util.ts
 msgid "Avatar color must be one of: {allowedColors}"
 msgstr "Boja avatara mora biti jedna od sledećih: {allowedColors}"
+
+#. js-lingui-id: N3rkJS
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-avatar-flat-field-metadata.util.ts
+msgid "Avatar default value has an unknown emoji"
+msgstr "Podrazumevana vrednost avatara sadrži nepoznati emoji"
+
+#. js-lingui-id: jcruap
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-avatar-flat-field-metadata.util.ts
+msgid "Avatar default value has an unknown icon"
+msgstr "Podrazumevana vrednost avatara sadrži nepoznatu ikonu"
+
+#. js-lingui-id: u/us2L
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-avatar-flat-field-metadata.util.ts
+msgid "Avatar default value has an unsupported color"
+msgstr "Podrazumevana vrednost avatara ima nepodržanu boju"
+
+#. js-lingui-id: JWET1e
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-avatar-flat-field-metadata.util.ts
+msgid "Avatar default value holds only one of an icon or an emoji"
+msgstr "Podrazumevana vrednost avatara sadrži samo jednu od sledećih stavki: ikonu ili emodži"
 
 #. js-lingui-id: 76APLT
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-avatar.util.ts
@@ -3207,7 +3258,7 @@ msgid "Canceled"
 msgstr "Otkazano"
 
 #. js-lingui-id: vxbVwc
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
+#: src/modules/workflow/workflow-trigger/utils/assert-version-status-is-activable-or-throw.util.ts
 msgid "Cannot activate non-draft or non-last-published version"
 msgstr "Ne može se aktivirati verzija koja nije u nacrtu ili nije poslednja objavljena verzija"
 
@@ -3715,14 +3766,10 @@ msgid "Choose records or Me"
 msgstr "Izaberite zapise ili Mene"
 
 #. js-lingui-id: 5S0frv
-#: src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service.ts
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-app-event-trigger-account-issues.util.ts
+#: src/modules/workflow/workflow-tools/utils/__tests__/build-workflow-validation-report.util.spec.ts
 msgid "Choose the account whose events start the workflow"
-msgstr "Izaberite nalog čiji događaji pokreću radni tok"
-
-#. js-lingui-id: Jofmpw
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Choose the app event that starts the workflow"
-msgstr "Izaberite događaj aplikacije koji pokreće radni tok"
+msgstr "Izaberite nalog čiji događaji pokreću tok rada"
 
 #. js-lingui-id: 8+4T+u
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -7060,20 +7107,31 @@ msgstr "Uputstva za propratnu poruku"
 msgid "Forbidden updated properties for relation field metadata"
 msgstr "Zabranjene ažurirane osobine za metapodatke relacije polja"
 
-#. js-lingui-id: kuN9I4
-#: src/modules/workflow/workflow-trigger/utils/assert-form-step-is-valid.util.ts
-msgid "Form action fields must have a defined label and type"
-msgstr "Polja akcije formulara moraju imati definisanu etiketu i tip"
+#. js-lingui-id: oCIRvu
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
+msgid "Form step \"{stepLabel}\" fields must have a defined label, but \"{name}\" has none"
+msgstr "Polja koraka obrasca \"{stepLabel}\" moraju imati definisanu oznaku, ali je \"{name}\" nema"
 
-#. js-lingui-id: QK3OvQ
-#: src/modules/workflow/workflow-trigger/utils/assert-form-step-is-valid.util.ts
-msgid "Form action fields must have unique names"
-msgstr "Polja akcije formulara moraju imati jedinstvene nazive"
+#. js-lingui-id: gAEJmc
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
+msgid "Form step \"{stepLabel}\" fields must have unique names, but several are named \"{name}\""
+msgstr "Polja koraka formulara \"{stepLabel}\" moraju imati jedinstvene nazive, ali nekoliko njih se zove \"{name}\""
 
-#. js-lingui-id: KYP1t5
-#: src/modules/workflow/workflow-trigger/utils/assert-form-step-is-valid.util.ts
-msgid "Form action must have at least one field"
-msgstr "Akcija formulara mora imati bar jedno polje"
+#. js-lingui-id: zjibvB
+#: src/modules/workflow/workflow-builder/workflow-validation/exceptions/__tests__/workflow-version-validation.exception.spec.ts
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
+msgid "Form step \"{stepLabel}\" must have at least one field"
+msgstr "Korak formulara \"{stepLabel}\" mora imati bar jedno polje"
+
+#. js-lingui-id: h7AbYc
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
+msgid "Form step \"{stepLabel}\" record fields must have an object, but \"{name}\" has none"
+msgstr "Polja zapisa koraka obrasca \"{stepLabel}\" moraju imati objekat, ali ga \"{name}\" nema"
+
+#. js-lingui-id: 5DQlJv
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-form-step-issues.util.ts
+msgid "Form step \"{stepLabel}\" record fields must use an existing object, but \"{name}\" uses \"{objectName}\""
+msgstr "Polja zapisa koraka obrasca \"{stepLabel}\" moraju koristiti postojeći objekat, ali \"{name}\" koristi \"{objectName}\""
 
 #. js-lingui-id: CjVkbV
 #: src/engine/metadata-modules/ai/ai-chat/utils/build-inbox-web-push-notification.util.ts
@@ -7498,6 +7556,12 @@ msgctxt "fieldMetadata.label"
 msgid "iCal UID"
 msgstr "iCal identifikator"
 
+#. js-lingui-id: 59damQ
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.description"
+msgid "Icon, emoji or image of the chat"
+msgstr "Ikona, emoji ili slika ćaskanja"
+
 #. js-lingui-id: OtYhMx
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/build-standard-target-flat-field-metadatas.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-access-group-standard-flat-field-metadata.util.ts
@@ -7666,6 +7730,11 @@ msgstr "inboxChannelId i agentChatChannelId moraju da se podudaraju."
 msgctxt "fieldMetadata.label"
 msgid "Incoming"
 msgstr "Dolazno"
+
+#. js-lingui-id: XNhinV
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-index-is-entitled.util.ts
+msgid "Index \"{indexName}\" cannot be created: custom indexes are not included in the workspace plan"
+msgstr "Indeks \"{indexName}\" nije moguće kreirati: prilagođeni indeksi nisu uključeni u plan radnog prostora"
 
 #. js-lingui-id: Kfy/ML
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-index-metadata-validator.service.ts
@@ -7879,6 +7948,11 @@ msgstr "Nevažeće lice avatara"
 msgid "Invalid avatar shape"
 msgstr "Nevažeći oblik avatara"
 
+#. js-lingui-id: vENBws
+#: src/engine/core-modules/billing/billing.exception.ts
+msgid "Invalid billing product metadata."
+msgstr "Nevažeći metapodaci proizvoda za naplatu."
+
 #. js-lingui-id: mIrUSZ
 #: src/engine/core-modules/imap-smtp-caldav-connection/services/imap-smtp-caldav-connection.service.ts
 msgid "Invalid CALDAV credentials. Please check your username and password."
@@ -7913,6 +7987,11 @@ msgstr "Nevažeće kategorije u postavkama polja"
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "Invalid classification request."
 msgstr "Nevažeći zahtev za klasifikaciju."
+
+#. js-lingui-id: yxYj8A
+#: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-avatar-color-sub-field-or-throw.util.ts
+msgid "Invalid color for avatar."
+msgstr "Nevažeća boja za avatar."
 
 #. js-lingui-id: lyfeGa
 #: src/engine/metadata-modules/command-menu-item/command-menu-item.exception.ts
@@ -8015,11 +8094,6 @@ msgstr "Nevažeći iznos kredita."
 #: src/engine/metadata-modules/object-metadata/object-metadata.exception.ts
 msgid "Invalid data format."
 msgstr "Nevažeći format podataka."
-
-#. js-lingui-id: 4EtFrA
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid day value. Should be integer greater than 1"
-msgstr "Nevažeća vrednost dana. Trebalo bi da bude ceo broj veći od 1"
 
 #. js-lingui-id: i++4Wk
 #: src/engine/api/rest/input-request-parsers/rest-input-request-parser.exception.ts
@@ -8226,17 +8300,6 @@ msgstr "Nevažeći izvor frontend komponente."
 msgid "Invalid group by parameter."
 msgstr "Nevažeći parametar grupisanja."
 
-#. js-lingui-id: MBpeQ6
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid hour value. Should be integer between 0 and 23"
-msgstr "Nevažeća vrednost sata. Trebalo bi da bude ceo broj između 0 i 23"
-
-#. js-lingui-id: 9xsjn9
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid hour value. Should be integer greater than 1"
-msgstr "Nevažeća vrednost sata. Trebalo bi da bude ceo broj veći od 1"
-
 #. js-lingui-id: 6WLJFQ
 #: src/engine/core-modules/sso/sso.exception.ts
 msgid "Invalid identity provider type."
@@ -8319,20 +8382,9 @@ msgstr "Nevažeći unos fascikle poruka."
 msgid "Invalid messaging provider input."
 msgstr "Nevažeći unos provajdera poruka."
 
-#. js-lingui-id: iBBCnf
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid minute value. Should be integer between 0 and 59"
-msgstr "Nevažeća vrednost minuta. Trebalo bi da bude ceo broj između 0 i 59"
-
-#. js-lingui-id: hYcFSd
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid minute value. Should be integer greater than 1"
-msgstr "Nevažeća vrednost minuta. Trebalo bi da bude ceo broj veći od 1"
-
 #. js-lingui-id: dxo2BJ
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-relation-flat-field-metadata.util.ts
+#: src/engine/metadata-modules/metadata-side-effect/handlers/field-metadata/services/field-morph-relation-head-on-create-side-effect-handler.service.ts
 msgid "Invalid morph relation field"
 msgstr "Neispravno polje odnosa morfa"
 
@@ -8360,6 +8412,11 @@ msgstr "Neispravan newFieldDefaultVisibility za vidžet polja \"{widgetTitle}\".
 #: src/engine/metadata-modules/object-metadata/object-metadata.exception.ts
 msgid "Invalid object input."
 msgstr "Nevažeći unos objekta."
+
+#. js-lingui-id: /uGJp3
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-on-delete.util.ts
+msgid "Invalid on delete action"
+msgstr "Nevažeća radnja pri brisanju"
 
 #. js-lingui-id: iZZwJc
 #: src/engine/core-modules/record-export/services/record-export.workspace-service.ts
@@ -8524,11 +8581,6 @@ msgstr "Neispravni podaci pravila dozvola na nivou reda."
 msgid "Invalid seed project configuration."
 msgstr "Nevažeća konfiguracija početnog projekta."
 
-#. js-lingui-id: ApP70c
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid setting type provided in cron trigger"
-msgstr "Nevažeći tip podešavanja dat u krona pokretaču"
-
 #. js-lingui-id: TwpiII
 #: src/engine/metadata-modules/settings-menu-item/settings-menu-item.exception.ts
 msgid "Invalid settings menu item input."
@@ -8574,11 +8626,6 @@ msgstr "Nevažeći ciljni URL. Molimo navedite važeći HTTP ili HTTPS URL."
 #: src/engine/metadata-modules/timeline-activity-type/timeline-activity-type.exception.ts
 msgid "Invalid timeline activity type input."
 msgstr "Nevažeći unos tipa aktivnosti vremenske linije."
-
-#. js-lingui-id: sHcAMD
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Invalid trigger type for enabling workflow trigger"
-msgstr "Nevažeći tip pokretača za omogućavanje pokretača tok rada"
 
 #. js-lingui-id: spfaiG
 #: src/engine/core-modules/two-factor-authentication/two-factor-authentication.exception.ts
@@ -8636,6 +8683,11 @@ msgstr "Nevažeća vrednost za aktera."
 #: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-address-field-or-throw.util.ts
 msgid "Invalid value for address."
 msgstr "Nevažeća vrednost za adresu."
+
+#. js-lingui-id: rYRFrP
+#: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-avatar-field-or-throw.util.ts
+msgid "Invalid value for avatar."
+msgstr "Nevažeća vrednost za avatar."
 
 #. js-lingui-id: D9hzmE
 #: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-currency-field-or-throw.util.ts
@@ -9492,6 +9544,12 @@ msgstr "Logička funkcija sa istim univerzalnim identifikatorom već postoji"
 msgid "Look at the data I imported and suggest the objects, fields and views I need to run my business. Ask me what I want to track before creating anything."
 msgstr "Pogledajte podatke koje sam uvezao i predložite objekte, polja i prikaze koji su mi potrebni za vođenje poslovanja. Pre nego što bilo šta kreirate, pitajte me šta želim da pratim."
 
+#. js-lingui-id: zCtQ8s
+#: src/engine/metadata-modules/timeline-activity-type/constants/standard-timeline-activity-type-definitions.constant.ts
+msgctxt "timelineActivityType.label"
+msgid "made or received a call"
+msgstr "upućeno ili primljeno pozivanje"
+
 #. js-lingui-id: AgKpIa
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
 msgid "Mailbox connected"
@@ -10257,11 +10315,6 @@ msgstr "Izvršavanje migracije nije uspelo."
 msgid "Min"
 msgstr "Minimum"
 
-#. js-lingui-id: G6wJK8
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Minute value cannot exceed 60. For intervals greater than 60 minutes, use the \"Hours\" trigger type or a custom cron expression"
-msgstr "Vrednost minuta ne može biti veća od 60. Za intervale duže od 60 minuta koristite tip okidača \"Hours\" ili prilagođeni cron izraz"
-
 #. js-lingui-id: lCnasH
 #: src/engine/workspace-cache/exceptions/workspace-cache.exception.ts
 msgid "Missing decorator configuration."
@@ -10575,10 +10628,10 @@ msgstr "Nije konfigurisan model za klasifikaciju."
 msgid "No connected account found for id \"{connectedAccountId}\""
 msgstr "Nije pronađen povezani nalog za id \"{connectedAccountId}\""
 
-#. js-lingui-id: hQQZse
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "No event name provided in database event trigger"
-msgstr "Nije dat naziv događaja u pokretaču događaja baze podataka"
+#. js-lingui-id: clzF4d
+#: src/modules/calendar/calendar-event-creation-manager/services/calendar-event-composer.service.ts
+msgid "No Google, Microsoft or CalDAV account with calendar sync is available to you in this workspace"
+msgstr "Nijedan Google, Microsoft ili CalDAV nalog sa sinhronizacijom kalendara nije vam dostupan u ovom radnom prostoru"
 
 #. js-lingui-id: oRDTVp
 #: src/modules/calendar/calendar-event-creation-manager/services/calendar-event-composer.service.ts
@@ -10589,11 +10642,6 @@ msgstr "Nijedan Google, Microsoft ili CalDAV nalog sa sinhronizovanjem kalendara
 #: src/engine/core-modules/search/exceptions/search.exception.ts
 msgid "No identifier to search by was found."
 msgstr "Nije pronađen identifikator za pretragu."
-
-#. js-lingui-id: 9bu19u
-#: src/modules/workflow/workflow-trigger/utils/assert-form-step-is-valid.util.ts
-msgid "No input provided in form step"
-msgstr "Nije unet unos u korak formulara"
 
 #. js-lingui-id: jNd9S2
 #: src/engine/core-modules/tool/tools/email-tool/exceptions/email-tool.exception.ts
@@ -10618,7 +10666,7 @@ msgid "No outbound domain configured for {handleDomain}. Verify it under Outboun
 msgstr "Nije konfigurisan odlazni domen za {handleDomain}. Verifikujte ga u okviru Odlazni domeni da biste slali sa {0}."
 
 #. js-lingui-id: MWAUHo
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-cron-trigger-schedule-issues.util.ts
 msgid "No pattern provided in CUSTOM cron trigger"
 msgstr "Nije dat šablon u KOPSTOM krona pokretaču"
 
@@ -10661,26 +10709,6 @@ msgstr "Nije pronađena uloga za ovog korisnika u radnom prostoru."
 #: src/engine/twenty-orm/exceptions/twenty-orm.exception.ts
 msgid "No role found for user."
 msgstr "Nije pronađena uloga za korisnika."
-
-#. js-lingui-id: pOu4u/
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "No schedule provided in cron trigger"
-msgstr "Nije dat raspored u krona pokretaču"
-
-#. js-lingui-id: cLUBlS
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "No setting type provided in cron trigger"
-msgstr "Nije dat tip podešavanja u krona pokretaču"
-
-#. js-lingui-id: QwbSxD
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "No steps provided in workflow version"
-msgstr "Nije data faza u verziji toka rada"
-
-#. js-lingui-id: 6dP8sB
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "No trigger type provided"
-msgstr "Nije dat tip pokretača"
 
 #. js-lingui-id: /BipSk
 #: src/engine/permissions/utils/permission-graphql-api-exception-handler.util.ts
@@ -13150,6 +13178,11 @@ msgstr "Ograničenje opsega relacije mora biti ceo broj između 1 i {QUERY_MAX_R
 msgid "Relation scope sort has an invalid direction"
 msgstr "Sortiranje opsega relacije ima nevažeći smer"
 
+#. js-lingui-id: PwYm9H
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-settings-update.util.ts
+msgid "Relation settings must include the relation type"
+msgstr "Podešavanja relacije moraju da uključuju tip relacije"
+
 #. js-lingui-id: naAbIC
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-relation-flat-field-metadata.util.ts
 msgid "Relation type cannot be changed"
@@ -13489,6 +13522,33 @@ msgstr "Uloga \"{roleLabel}\" mora biti u vlasništvu aplikacije da bi se mogla 
 msgid "Role \"{roleLabel}\" must be owned by the workspace custom application to be assigned to an application"
 msgstr "Uloga \"{roleLabel}\" mora biti u vlasništvu prilagođene aplikacije radnog prostora da bi se dodelila aplikaciji"
 
+#. js-lingui-id: 1IZ9Xb
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-application-validator.service.ts
+msgid "Role application already exists"
+msgstr ""
+
+#. js-lingui-id: mzThTg
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-application-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-application-validator.service.ts
+msgid "Role application not found"
+msgstr ""
+
+#. js-lingui-id: XHxkmt
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-application-validator.service.ts
+msgid "Role application to delete not found"
+msgstr ""
+
+#. js-lingui-id: JXJfmE
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-application-validator.service.ts
+msgid "Role application to update not found"
+msgstr ""
+
+#. js-lingui-id: y5vDza
+#. placeholder {0}: flatRoleApplicationToValidate.universalIdentifier
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-application-validator.service.ts
+msgid "Role application with universal identifier {0} already exists"
+msgstr ""
+
 #. js-lingui-id: ViBevc
 #: src/engine/metadata-modules/role/exceptions/role-target.exception.ts
 msgid "Role cannot be assigned to this entity."
@@ -13520,6 +13580,8 @@ msgstr "Naziv uloge je nevažeći"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-object-permission-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-object-permission-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-object-permission-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-application-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-application-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-permission-flag-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-permission-flag-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-permission-flag-validator.service.ts
@@ -13576,11 +13638,11 @@ msgstr "Cilj uloge već postoji"
 msgid "Role target is missing identifier."
 msgstr "Nedostaje identifikator cilja uloge."
 
-#. js-lingui-id: 3km96z
+#. js-lingui-id: UPze8w
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-role-target-targets-only-one-entity.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-role-target-targets-only-one-entity.util.ts
-msgid "Role target must have exactly one of: apiKeyId, userWorkspaceId, agentUniversalIdentifier, webhookUniversalIdentifier, or targetApplicationUniversalIdentifier"
-msgstr "Cilj uloge mora imati tačno jedno od sledećeg: apiKeyId, userWorkspaceId, agentUniversalIdentifier, webhookUniversalIdentifier ili targetApplicationUniversalIdentifier"
+msgid "Role target must have exactly one of: apiKeyId, userWorkspaceId, agentUniversalIdentifier, webhookUniversalIdentifier, workflowUniversalIdentifier, or targetApplicationUniversalIdentifier"
+msgstr "Cilj uloge mora imati tačno jedno od: apiKeyId, userWorkspaceId, agentUniversalIdentifier, webhookUniversalIdentifier, workflowUniversalIdentifier ili targetApplicationUniversalIdentifier"
 
 #. js-lingui-id: oNYUjk
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-target-validator.service.ts
@@ -14474,6 +14536,11 @@ msgstr "Društvene mreže"
 #: src/engine/core-modules/emailing-domain/exceptions/emailing-domain.exception.ts
 msgid "Some campaigns could not be recovered."
 msgstr "Neke kampanje nije bilo moguće oporaviti."
+
+#. js-lingui-id: hW/bzF
+#: src/engine/metadata-modules/role-application/role-application.service.ts
+msgid "Some of the applications you selected are not installed in this workspace."
+msgstr ""
 
 #. js-lingui-id: RyE+Of
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-role-required-properties-are-defined.util.ts
@@ -15589,6 +15656,12 @@ msgstr "Slot za razvojnu instancu za ovaj ključ organizacije se već koristi na
 msgid "The domain does not match your email domain."
 msgstr "Domen se ne poklapa sa domenom vaše e-pošte."
 
+#. js-lingui-id: NpS448
+#: src/engine/core-modules/application/application-package/utils/assert-tarball-integrity-or-throw.util.ts
+#: src/engine/core-modules/application/application-package/utils/assert-tarball-shasum-or-throw.util.ts
+msgid "The downloaded application package does not match its published checksum, so it was not installed."
+msgstr "Preuzeti paket aplikacije ne podudara se sa objavljenom kontrolnom sumom, pa nije instaliran."
+
 #. js-lingui-id: usKG5/
 #: src/engine/core-modules/tool/tools/email-tool/exceptions/email-tool.exception.ts
 msgid "The email content is invalid."
@@ -15691,6 +15764,11 @@ msgstr "Polje mora da pripada povezanom objektu"
 #: src/engine/metadata-modules/flat-object-metadata/validators/utils/validate-flat-object-metadata-identifiers.util.ts
 msgid "The field used as record label cannot be a formula"
 msgstr "Polje koje se koristi kao oznaka zapisa ne može biti formula"
+
+#. js-lingui-id: aqUD29
+#: src/engine/metadata-modules/flat-view-group/utils/from-update-view-group-input-to-flat-view-group-to-update-or-throw.util.ts
+msgid "The field value of a view group owned by an application cannot be changed"
+msgstr "Vrednost polja grupe prikaza u vlasništvu aplikacije ne može se promeniti"
 
 #. js-lingui-id: LdhPiK
 #: src/engine/metadata-modules/object-permission/field-permission/field-permission.service.ts
@@ -16079,6 +16157,7 @@ msgstr "Uloga koju tražite nije pronađena. Moguće je da je izbrisana ili mož
 
 #. js-lingui-id: woRk0z
 #: src/engine/metadata-modules/object-permission/object-permission.service.ts
+#: src/engine/metadata-modules/role-application/role-application.service.ts
 #: src/engine/metadata-modules/role-permission-flag/role-permission-flag.service.ts
 msgid "The role you are trying to modify could not be found."
 msgstr "Uloga koju pokušavate da izmenite nije pronađena."
@@ -16173,10 +16252,10 @@ msgstr "Zamena tipa aktivnosti vremenske linije nije kompatibilna sa ovim događ
 msgid "The trigger fields used by this timeline activity type are not available"
 msgstr "Polja okidača koja koristi ovaj tip aktivnosti vremenske linije nisu dostupna."
 
-#. js-lingui-id: kgwfBL
-#: src/engine/metadata-modules/flat-role/utils/get-inbox-channel-access-from-role-input-or-throw.util.ts
-msgid "The two settings for access to all inbox channels must agree."
-msgstr "Dve postavke za pristup svim kanalima prijemnog sandučeta moraju se podudarati."
+#. js-lingui-id: 0ZOyaF
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-application-validator.service.ts
+msgid "The Twenty standard application cannot have a role application entry"
+msgstr ""
 
 #. js-lingui-id: J1prza
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
@@ -16195,6 +16274,11 @@ msgstr "Otpremljena datoteka ne odgovara prijavljenoj veličini. Pokušajte pono
 #: src/engine/core-modules/file/file-upload/services/file-upload.service.ts
 msgid "The uploaded file is larger than declared."
 msgstr "Otpremljena datoteka je veća od prijavljene."
+
+#. js-lingui-id: 5F19Ra
+#: src/engine/metadata-modules/flat-view-group/utils/from-update-view-group-input-to-flat-view-group-to-update-or-throw.util.ts
+msgid "The value of a group that comes from an application cannot be changed"
+msgstr "Vrednost grupe koja potiče iz aplikacije ne može se promeniti"
 
 #. js-lingui-id: 9bYo5E
 #: src/modules/connected-account-sync-webhooks/connected-account-sync-webhook.exception.ts
@@ -16465,6 +16549,11 @@ msgstr "Ova aplikacija se nadograđuje. Sačekajte da se završi pre nego što j
 msgid "This application is being upgraded. Please wait for it to finish before uninstalling it."
 msgstr "Ova aplikacija se nadograđuje. Sačekajte da se završi pre nego što je deinstalirate."
 
+#. js-lingui-id: gFm2kc
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-application-validator.service.ts
+msgid "This application is not installed in the workspace"
+msgstr ""
+
 #. js-lingui-id: +4NsfJ
 #: src/engine/core-modules/auth/services/auth.service.ts
 msgid "This application is not installed in this workspace. Ask an admin to install it first."
@@ -16474,6 +16563,11 @@ msgstr "Ova aplikacija nije instalirana u ovom radnom prostoru. Zatražite od ad
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-application-variable-scope.util.ts
 msgid "This application variable scope is not supported."
 msgstr "Ovaj opseg promenljive aplikacije nije podržan."
+
+#. js-lingui-id: HhxejA
+#: src/engine/core-modules/application/application-registration-version/utils/resolve-expected-tarball-integrity-or-throw.util.ts
+msgid "This application version was changed on its registry after it was first seen, so it was not installed."
+msgstr "Ova verzija aplikacije je izmenjena u svom registru nakon što je prvi put viđena, pa nije instalirana."
 
 #. js-lingui-id: akCeIt
 #: src/engine/core-modules/billing/billing.exception.ts
@@ -16541,11 +16635,6 @@ msgstr "Lista ove kampanje je u otpadu. Vratite je ili izaberite drugu listu u p
 msgid "This change would bill more members than the hard seat cap allows."
 msgstr "Ova izmena bi dovela do naplate za više članova nego što dozvoljava čvrsto ograničenje broja mesta."
 
-#. js-lingui-id: ++V0t/
-#: src/engine/core-modules/workflow/services/core-workflow-version-write.service.ts
-msgid "This change would corrupt the workflow, it was not saved"
-msgstr "Ova promena bi oštetila tok rada, nije sačuvana"
-
 #. js-lingui-id: ThXjDv
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-inbox-channel-role-validator.service.ts
@@ -16571,6 +16660,11 @@ msgstr "Ovaj čet nema vlasnika, pa mora ostati u kanalu."
 #: src/engine/metadata-modules/ai/ai.exception.ts
 msgid "This chat is not in a channel."
 msgstr "Ovaj čet nije u kanalu."
+
+#. js-lingui-id: BG+jMe
+#: src/engine/core-modules/application/application-registration/application-registration.exception.ts
+msgid "This claim must finish in a browser signed in as the user who started it. Please start it again."
+msgstr "Ovaj zahtev se mora završiti u pregledaču u kojem je prijavljen korisnik koji ga je pokrenuo. Pokrenite ga ponovo."
 
 #. js-lingui-id: TjTe43
 #: src/engine/metadata-modules/logic-function/services/logic-function-from-source.service.ts
@@ -16726,6 +16820,11 @@ msgstr "Ovo polje se ne može uporediti sa ovim poljem člana radnog prostora"
 #: src/engine/metadata-modules/field-metadata/field-metadata.exception.ts
 msgid "This field cannot be modified."
 msgstr "Ovo polje nije moguće izmeniti."
+
+#. js-lingui-id: +tqWzT
+#: src/engine/twenty-orm/field-operations/files-field-sync/utils/validate-file-mime-type-or-throw.util.ts
+msgid "This field does not accept this type of file."
+msgstr "Ovo polje ne prihvata ovaj tip datoteke."
 
 #. js-lingui-id: Bp6UAi
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-row-level-permission-predicate-validator.service.ts
@@ -17898,6 +17997,11 @@ msgctxt "fieldMetadata.label"
 msgid "Turns"
 msgstr "Potezi"
 
+#. js-lingui-id: gtHXbo
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-application-validator.service.ts
+msgid "Twenty's own permissions are set on the role itself"
+msgstr ""
+
 #. js-lingui-id: T+yZIr
 #: src/engine/core-modules/two-factor-authentication/two-factor-authentication.exception.ts
 msgid "Two-factor authentication is already set up."
@@ -17934,11 +18038,6 @@ msgstr "Tip"
 msgctxt "fieldMetadata.label"
 msgid "Type"
 msgstr "Tip"
-
-#. js-lingui-id: Qx95XY
-#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-metadata.util.ts
-msgid "Udpated field is not a morph relation or a relation"
-msgstr "Ažurirano polje nije ni morfna ni relaciona veza."
 
 #. js-lingui-id: y1AZAF
 #: src/database/commands/agent-history/agent-history-migration-state.exception.ts
@@ -18006,10 +18105,20 @@ msgstr "Nepoznata radnja dozvole za onemogućeno polje"
 msgid "Unknown disabled object permission action"
 msgstr "Nepoznata onemogućena radnja dozvole za objekt"
 
+#. js-lingui-id: ewr513
+#: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-avatar-emoji-sub-field-or-throw.util.ts
+msgid "Unknown emoji for avatar."
+msgstr "Nepoznati emoji za avatar."
+
 #. js-lingui-id: RREDdT
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
 msgid "Unknown formula evaluation: use QUERY_TIME, WRITE_TIME or STORED"
 msgstr "Nepoznato izračunavanje formule: koristite QUERY_TIME, WRITE_TIME ili STORED"
+
+#. js-lingui-id: BWoq5p
+#: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-avatar-icon-name-sub-field-or-throw.util.ts
+msgid "Unknown icon for avatar."
+msgstr "Nepoznata ikona za avatar."
 
 #. js-lingui-id: PvE7Ak
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
@@ -18256,6 +18365,11 @@ msgstr "Ažurirano u"
 msgctxt "fieldMetadata.label"
 msgid "Updated by"
 msgstr "Ažurirao/la"
+
+#. js-lingui-id: P2pWsr
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-morph-or-relation-flat-field-metadata.util.ts
+msgid "Updated field is not a morph relation or a relation"
+msgstr "Ažurirano polje nije ni morfna ni relaciona veza"
 
 #. js-lingui-id: r5C2wB
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-field-metadata-validator.service.ts
@@ -18773,6 +18887,12 @@ msgstr "Grupa filtera prikaza ne može da se premesti u drugi prikaz dok na tren
 msgid "View filter group hierarchy exceeds maximum depth of {VIEW_FILTER_GROUP_MAX_DEPTH}"
 msgstr "Hijerarhija grupa filtera prikaza premašuje maksimalnu dubinu od {VIEW_FILTER_GROUP_MAX_DEPTH}"
 
+#. js-lingui-id: h6fyaS
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-filter-group-validator.service.ts
+msgid "View filter group logical operator is required"
+msgstr "Logički operator grupe filtera prikaza je obavezan"
+
 #. js-lingui-id: LDRmbx
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-creation.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-creation.util.ts
@@ -18815,6 +18935,12 @@ msgstr "Filter prikaza za uništavanje nije pronađen"
 #: src/engine/metadata-modules/flat-view-filter/utils/from-update-view-filter-input-to-flat-view-filter-to-update-or-throw.util.ts
 msgid "View filter to update not found"
 msgstr "Filter prikaza za ažuriranje nije pronađen"
+
+#. js-lingui-id: vcqddI
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-update.util.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-update.util.ts
+msgid "View filter value is required"
+msgstr "Vrednost filtera prikaza je obavezna"
 
 #. js-lingui-id: bM1MKh
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-filter-creation.util.ts
@@ -18859,6 +18985,12 @@ msgstr "Grupa prikaza za ažuriranje nije pronađena"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-group-validator.service.ts
 msgid "View group to update parent view not found"
 msgstr "Grupa prikaza za ažuriranje roditeljskog prikaza nije pronađena"
+
+#. js-lingui-id: BsnrYT
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-group-validator.service.ts
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-view-group-validator.service.ts
+msgid "View group visibility and position are required"
+msgstr "Vidljivost i pozicija grupe prikaza su obavezne"
 
 #. js-lingui-id: M7KWZV
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-view-creation.util.ts
@@ -19043,10 +19175,15 @@ msgctxt "fieldMetadata.label"
 msgid "Voicemail"
 msgstr "Govorna pošta"
 
-#. js-lingui-id: 4KUXUa
-#: src/modules/workflow/workflow-trigger/utils/assert-wait-for-event-step-is-valid.util.ts
-msgid "Wait for event step must have a valid event"
-msgstr "Korak čekanja na događaj mora imati važeći događaj"
+#. js-lingui-id: ic7qg5
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-wait-for-event-name-issues.util.ts
+msgid "Wait for event step \"{stepLabel}\" must have a valid event"
+msgstr "Korak čekanja na događaj \"{stepLabel}\" mora imati važeći događaj"
+
+#. js-lingui-id: elCFpG
+#: src/modules/workflow/workflow-builder/workflow-validation/utils/get-wait-for-event-name-issues.util.ts
+msgid "Wait for event step \"{stepLabel}\" must use an existing object, but \"{objectName}\" does not exist"
+msgstr "Korak čekanja na događaj \"{stepLabel}\" mora koristiti postojeći objekat, ali \"{objectName}\" ne postoji"
 
 #. js-lingui-id: vuzFx0
 #: src/engine/metadata-modules/timeline-activity-type/constants/standard-timeline-activity-type-definitions.constant.ts
@@ -19118,6 +19255,11 @@ msgstr "Nije bilo moguće poslati vašu poruku. Pokušajte ponovo."
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
 msgid "We could not start the connection. Please try again."
 msgstr "Nije bilo moguće pokrenuti konekciju. Pokušajte ponovo."
+
+#. js-lingui-id: PE12ct
+#: src/engine/core-modules/application/connection-provider/connection-provider-api-key-flow.service.ts
+msgid "We could not verify this key: {appErrorMessage}"
+msgstr ""
 
 #. js-lingui-id: 3Di+o2
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
@@ -19639,11 +19781,6 @@ msgstr "Verzija toka rada već postoji"
 #: src/engine/core-modules/workflow/services/core-workflow-version-write.service.ts
 msgid "Workflow version changed, please reload and retry"
 msgstr "Verzija toka rada je promenjena, ponovo učitajte i pokušajte ponovo"
-
-#. js-lingui-id: k4DPlQ
-#: src/modules/workflow/workflow-trigger/utils/assert-version-can-be-activated.util.ts
-msgid "Workflow version does not contain trigger"
-msgstr "Verzija toka rada ne sadrži pokretač"
 
 #. js-lingui-id: my+JB0
 #: src/engine/core-modules/workflow/services/core-workflow-version-write.service.ts
@@ -20424,6 +20561,11 @@ msgstr "Vaša lozinka je uspešno promenjena"
 msgid "Your payment method was declined. Please update it and try again."
 msgstr "Vaš način plaćanja je odbijen. Ažurirajte ga i pokušajte ponovo."
 
+#. js-lingui-id: Cd7c9g
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-index-is-entitled.util.ts
+msgid "Your plan does not include creating indexes."
+msgstr "Vaš plan ne uključuje kreiranje indeksa."
+
 #. js-lingui-id: ycrsQ2
 #: src/engine/core-modules/billing/billing.exception.ts
 msgid "Your purchased credits could not be added. Please contact support."
@@ -20438,6 +20580,27 @@ msgstr "Vaši zapisi su uneti, organizovani prema načinu na koji radite."
 #: src/engine/api/common/common-query-runners/common-merge-many-query-runner.service.ts
 msgid "Your role cannot delete some of these records, so they cannot be merged."
 msgstr "Vaša uloga ne može da obriše neke od ovih zapisa, pa se ne mogu spojiti."
+
+#. js-lingui-id: ZOpC54
+#. placeholder {0}: application.name
+#: src/engine/permissions/application-access/application-access.service.ts
+msgid "Your role does not give access to the {0} app."
+msgstr ""
+
+#. js-lingui-id: 8EKFaG
+#: src/engine/permissions/permissions.exception.ts
+msgid "Your role does not give access to this app."
+msgstr ""
+
+#. js-lingui-id: aDeodc
+#: src/engine/core-modules/logic-function/logic-function-permission/logic-function-permission.service.ts
+msgid "Your role does not grant the permissions {logicFunctionName} requires: {permissionFlagLabels}"
+msgstr ""
+
+#. js-lingui-id: Bb1AaM
+#: src/engine/permissions/permissions.exception.ts
+msgid "Your role does not grant the permissions this action requires."
+msgstr ""
 
 #. js-lingui-id: XxkUFT
 #: src/engine/permissions/internal/principal/utils/find-user-workspace-role-ids-or-throw.util.ts

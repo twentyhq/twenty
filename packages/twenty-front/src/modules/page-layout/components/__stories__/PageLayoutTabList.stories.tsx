@@ -456,8 +456,10 @@ export const KeyboardReorder: Story = {
   },
 };
 
+const OVERFLOW_ARGS = { containerWidth: 250, hasAddButton: false };
+
 export const OverflowKeyboardReorder: Story = {
-  args: { containerWidth: 300, hasAddButton: false },
+  args: OVERFLOW_ARGS,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const body = within(canvasElement.ownerDocument.body);
@@ -569,7 +571,7 @@ const dragTabToElement = async ({
 };
 
 export const OverflowPointerReorder: Story = {
-  args: { containerWidth: 300, hasAddButton: false },
+  args: OVERFLOW_ARGS,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const body = within(canvasElement.ownerDocument.body);
@@ -598,7 +600,7 @@ export const OverflowPointerReorder: Story = {
 };
 
 export const DragVisibleTabIntoOverflow: Story = {
-  args: { containerWidth: 250, hasAddButton: false },
+  args: OVERFLOW_ARGS,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const body = within(canvasElement.ownerDocument.body);
@@ -660,12 +662,13 @@ const swipeFromElement = (element: Element) => {
 };
 
 export const OverflowClosesOnSwipeFromVisibleTab: Story = {
-  args: { containerWidth: 250, hasAddButton: false },
+  args: OVERFLOW_ARGS,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const body = within(canvasElement.ownerDocument.body);
     await userEvent.click(await canvas.findByRole('button', { name: /More/ }));
-    expect(await body.findByRole('dialog', { name: /More/ })).toBeVisible();
+    const overflowDialog = await body.findByRole('dialog', { name: /More/ });
+    await waitFor(() => expect(overflowDialog).toBeVisible());
 
     swipeFromElement(canvas.getByRole('tab', { name: 'Overview' }));
 
@@ -678,7 +681,7 @@ export const OverflowClosesOnSwipeFromVisibleTab: Story = {
 };
 
 export const OverflowTabSettings: Story = {
-  args: { containerWidth: 300, hasAddButton: false, isInEditMode: true },
+  args: { ...OVERFLOW_ARGS, isInEditMode: true },
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const body = within(canvasElement.ownerDocument.body);
@@ -694,7 +697,7 @@ export const OverflowTabSettings: Story = {
       name: 'Edit tab icon',
     });
     expect(editTabIcon).toHaveAttribute('tabindex', '-1');
-    expect(editTabIcon).toBeVisible();
+    await waitFor(() => expect(editTabIcon).toBeVisible());
     const user = userEvent.setup();
     const editIconBounds = editTabIcon.getBoundingClientRect();
     await user.pointer({
@@ -789,7 +792,7 @@ export const NewTabMenu: Story = {
 };
 
 export const DropOnMoreOpensOverflow: Story = {
-  args: { containerWidth: 250, hasAddButton: false },
+  args: OVERFLOW_ARGS,
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const body = within(canvasElement.ownerDocument.body);

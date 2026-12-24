@@ -176,6 +176,81 @@ describe('validateWorkflowVariableReferences', () => {
     expect(getCodes(workflow)).toContain('VARIABLE_PATH_NOT_FOUND');
   });
 
+  it('should suggest the full path when only its beginning is missing', () => {
+    const [issue] = getIssues({
+      trigger: {
+        type: 'DATABASE_EVENT',
+        nextStepIds: ['s1'],
+        settings: {
+          outputSchema: {
+            object: { label: 'Person', fieldIdName: 'properties.after.id' },
+            fields: { 'properties.after.name': OUTPUT_SCHEMA.name },
+            _outputSchemaType: 'RECORD',
+          },
+        },
+      },
+      steps: [
+        {
+          id: 's1',
+          type: 'HTTP_REQUEST',
+          settings: { input: { value: '{{trigger.name}}' } },
+        },
+      ],
+    });
+
+    expect(issue).toMatchObject({
+      code: 'VARIABLE_PATH_NOT_FOUND',
+      suggestions: ['trigger.properties.after.name'],
+    });
+  });
+
+  it.each([
+    ['s1.items.0.name', []],
+    ['s1.items.length', []],
+    ['s1.items.[0]', []],
+    ['s1.items[0].name', ['s1.items.0.name']],
+    ['s1.items.0', ['s1.items.[0]']],
+    ['s1.result.0.name', []],
+    ['s1.result[0].name', ['s1.result.0.name']],
+    ['s1.[First name]', []],
+    ['s1.First name', ['s1.[First name]']],
+  ])('should only accept %s if a run can read it', (variable, suggestions) => {
+    const issues = getIssues({
+      trigger: { type: 'MANUAL', nextStepIds: ['s1'] },
+      steps: [
+        {
+          id: 's1',
+          type: 'CODE',
+          nextStepIds: ['s2'],
+          settings: {
+            outputSchema: {
+              items: { isLeaf: true, type: 'array', label: 'items', value: [] },
+              result: {
+                isLeaf: true,
+                type: 'unknown',
+                label: 'result',
+                value: null,
+              },
+              'First name': {
+                isLeaf: true,
+                type: 'string',
+                label: 'First name',
+                value: '',
+              },
+            },
+          },
+        },
+        {
+          id: 's2',
+          type: 'HTTP_REQUEST',
+          settings: { input: { value: `{{${variable}}}` } },
+        },
+      ],
+    });
+
+    expect(issues.flatMap((issue) => issue.suggestions)).toEqual(suggestions);
+  });
+
   it('should not flag a self-reference as not-upstream', () => {
     const workflow: ValidatableWorkflow = {
       trigger: { type: 'MANUAL', nextStepIds: ['s1'] },
@@ -581,6 +656,95 @@ describe('validateWorkflowVariableReferences', () => {
       expect(getCodes(buildWorkflowWithTriggerFilter('{{s1.name}}'))).toEqual([
         'VARIABLE_NOT_UPSTREAM',
       ]);
+    });
+  });
+
+  describe('large workflows', () => {
+    const selfReferencingWorkflow = ({
+      paths,
+      outputSchema,
+    }: {
+      paths: string[];
+      outputSchema: Record<string, unknown>;
+    }): ValidatableWorkflow => ({
+      trigger: { type: 'MANUAL', nextStepIds: ['s1'] },
+      steps: [
+        {
+          id: 's1',
+          type: 'HTTP_REQUEST',
+          settings: {
+            input: { values: paths.map((path) => `{{s1.${path}}}`) },
+            outputSchema,
+          },
+        },
+      ],
+    });
+
+    it('should flag every broken path but only suggest paths for the first ones', () => {
+      const issues = getIssues(
+        selfReferencingWorkflow({
+          paths: Array.from({ length: 15 }, (_, index) => `naem${index}`),
+          outputSchema: OUTPUT_SCHEMA,
+        }),
+      );
+
+      expect(issues).toHaveLength(15);
+      expect(
+        issues.every((issue) => issue.code === 'VARIABLE_PATH_NOT_FOUND'),
+      ).toBe(true);
+      expect(
+        issues.filter((issue) => isDefined(issue.availablePaths)),
+      ).toHaveLength(10);
+      expect(issues[0]?.suggestions).toEqual(['s1.name']);
+      expect(issues[14]?.hint).toBeUndefined();
+    });
+
+    it('should check long paths against a large schema quickly', () => {
+      const startedAt = performance.now();
+      const issues = getIssues(
+        selfReferencingWorkflow({
+          paths: [
+            Array.from({ length: 100_000 }, () => 'a').join('.'),
+            'b'.repeat(100_000),
+          ],
+          outputSchema: {
+            fields: Object.fromEntries(
+              Array.from({ length: 20 }, (_, index) => [
+                `${index}${'c'.repeat(100_000)}`,
+                { isLeaf: true, type: 'TEXT', label: 'Field', value: '' },
+              ]),
+            ),
+            _outputSchemaType: 'RECORD',
+          },
+        }),
+      );
+
+      expect(issues.map((issue) => issue.code)).toEqual([
+        'VARIABLE_PATH_NOT_FOUND',
+        'VARIABLE_PATH_NOT_FOUND',
+      ]);
+      expect(performance.now() - startedAt).toBeLessThan(5_000);
+    });
+
+    it('should check many variables against a wide schema quickly', () => {
+      const startedAt = performance.now();
+      const issues = getIssues(
+        selfReferencingWorkflow({
+          paths: Array.from({ length: 20_000 }, (_, index) => `group${index}`),
+          outputSchema: {
+            fields: Object.fromEntries(
+              Array.from({ length: 20_000 }, (_, index) => [
+                `group${index}.name`,
+                { isLeaf: true, type: 'TEXT', label: 'Field', value: '' },
+              ]),
+            ),
+            _outputSchemaType: 'RECORD',
+          },
+        }),
+      );
+
+      expect(issues).toEqual([]);
+      expect(performance.now() - startedAt).toBeLessThan(5_000);
     });
   });
 });

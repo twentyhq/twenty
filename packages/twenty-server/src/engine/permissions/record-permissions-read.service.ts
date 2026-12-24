@@ -16,7 +16,7 @@ import { MetricsService } from 'src/engine/core-modules/metrics/metrics.service'
 import { MetricsKeys } from 'src/engine/core-modules/metrics/types/metrics-keys.type';
 import { type PermissionsAuthContext } from 'src/engine/permissions/principal/types/permissions-auth-context.type';
 import { assertUpdatedColumnsAreEditableOrThrow } from 'src/engine/permissions/internal/field-access/utils/assert-updated-columns-are-editable-or-throw.util';
-import { isMainRoleRestrictedByRlsRule } from 'src/engine/permissions/internal/rls/utils/is-main-role-restricted-by-rls-rule.util';
+import { arePrincipalsRestrictedByRlsRule } from 'src/engine/permissions/internal/rls/utils/are-principals-restricted-by-rls-rule.util';
 import { validateOperationIsPermittedOrThrow } from 'src/engine/permissions/internal/role/utils/validate-operation-is-permitted-or-throw.util';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
@@ -24,6 +24,9 @@ import { AccessGroupReadService } from 'src/engine/permissions/internal/access-g
 import { resolveRecordsAccessSQLConditionStrategy } from 'src/engine/permissions/internal/access-group/utils/resolve-records-access-sql-condition-strategy.util';
 import { PrincipalPermissionsReadService } from 'src/engine/permissions/principal-permissions-read.service';
 import { getPermissionsPrincipalsRecordsPermissions } from 'src/engine/permissions/internal/role/utils/get-permissions-principals-records-permissions.util';
+import { omitPermissionsUnableToReadField } from 'src/engine/permissions/internal/related-record-path/utils/omit-permissions-unable-to-read-field.util';
+import { recomputePermissionsPrincipalsRecordsPermissionsOnObject } from 'src/engine/permissions/internal/role/utils/recompute-permissions-principals-records-permissions-on-object.util';
+import { getPermissionsPrincipalsRoleIds } from 'src/engine/permissions/internal/principal/utils/get-permissions-principals-role-ids.util';
 import { RecordRuleReadRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/record-rule-read.repository';
 import { RecordShareRepository } from 'src/engine/permissions/internal/record-permission-repository/repositories/record-share.repository';
 import { arePrivateRecordsApplicable } from 'src/engine/permissions/internal/private-record/utils/are-private-records-applicable.util';
@@ -611,10 +614,9 @@ export class RecordPermissionsReadService {
     });
 
     if (
-      !isMainRoleRestrictedByRlsRule({
-        principals,
-        metadataMaps,
-        objectMetadataId,
+      !arePrincipalsRestrictedByRlsRule({
+        computedRecordPermissions,
+        flatObjectMetadata,
       })
     ) {
       return;
@@ -927,11 +929,28 @@ export class RecordPermissionsReadService {
       tableAlias,
       metadataMaps,
       computedRecordPermissions,
-      computeRecordPermissions: (narrowedMetadataMaps) =>
-        getPermissionsPrincipalsRecordsPermissions({
-          principals,
+      narrowPermissionsToFieldReaders: ({
+        objectMetadataId,
+        fieldMetadataId,
+      }) => {
+        const narrowedMetadataMaps = omitPermissionsUnableToReadField({
+          metadataMaps,
+          roleIds: getPermissionsPrincipalsRoleIds(principals),
+          objectMetadataId,
+          fieldMetadataId,
+        });
+
+        return {
           metadataMaps: narrowedMetadataMaps,
-        }),
+          computedRecordPermissions:
+            recomputePermissionsPrincipalsRecordsPermissionsOnObject({
+              principals,
+              metadataMaps: narrowedMetadataMaps,
+              computedRecordPermissions,
+              objectMetadataId,
+            }),
+        };
+      },
       buildEntrySQLCondition,
       isUncorrelated,
       canRelatedRecordPathExtendAccessToObject: (reachedFlatObjectMetadata) =>

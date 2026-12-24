@@ -57,6 +57,7 @@ import { isLogicFunctionRetryScheduled } from 'src/engine/core-modules/logic-fun
 import { redactLogicFunctionExecuteResult } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/redact-logic-function-execute-result.util';
 import { redactError } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/redact-error.util';
 import { removeOAuthClientSecretVariables } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/remove-oauth-client-secret-variables.util';
+import { type AccessLimit } from 'src/engine/core-modules/auth/types/access-limit.schema';
 import { SERVER_ROUTE_PATH } from 'src/engine/core-modules/server-route-trigger/constants/server-route-path.constant';
 import {
   ThrottlerExceptionCode,
@@ -77,12 +78,14 @@ import {
   LogicFunctionExceptionCode,
 } from 'src/engine/metadata-modules/logic-function/logic-function.exception';
 import { FlatLogicFunction } from 'src/engine/metadata-modules/logic-function/types/flat-logic-function.type';
+import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
 import { SubscriptionChannel } from 'src/engine/subscriptions/enums/subscription-channel.enum';
 import { SubscriptionService } from 'src/engine/subscriptions/subscription.service';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
-import { type LogicFunctionInvocation } from 'src/engine/core-modules/logic-function/logic-function-executor/types/logic-function-invocation.type';
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
+import { getLogicFunctionTokenLimits } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/get-logic-function-token-limits.util';
+import { getUserFromAuthContext } from 'src/engine/core-modules/auth/utils/get-user-from-auth-context.util';
 import { LogicFunctionPermissionService } from 'src/engine/core-modules/logic-function/logic-function-permission/logic-function-permission.service';
-import { getLogicFunctionInvocationUser } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/get-logic-function-invocation-user.util';
 import { cleanServerUrl } from 'src/utils/clean-server-url';
 import { CustomException } from 'src/utils/custom-exception';
 
@@ -110,8 +113,6 @@ export class LogicFunctionExecutionException extends CustomException<LogicFuncti
 export enum LogicFunctionExecutionExceptionCode {
   LOGIC_FUNCTION_NOT_FOUND = 'LOGIC_FUNCTION_NOT_FOUND',
   RATE_LIMIT_EXCEEDED = 'RATE_LIMIT_EXCEEDED',
-  PERMISSION_FLAG_NOT_GRANTED = 'PERMISSION_FLAG_NOT_GRANTED',
-  APPLICATION_NOT_AUTHORIZED = 'APPLICATION_NOT_AUTHORIZED',
 }
 
 type ExecutionArgs = {
@@ -123,6 +124,7 @@ type ExecutionArgs = {
   payload: object;
   userId?: string;
   userWorkspaceId?: string;
+  limits?: AccessLimit[];
   workspaceDeletionRequestTimestamp?: string;
   retry?: LogicFunctionRetryContext;
   withheldServerVariableNames?: string[];
@@ -133,6 +135,16 @@ type ExecutionAdmissionOptions = {
   // Cleanup hooks opt out so uninstall and disconnect still run while a workspace is suspended or deleted.
   shouldRefuseSuspendedWorkspace?: boolean;
 };
+
+type LogicFunctionExecutionRequest = {
+  logicFunctionId: string;
+  workspaceId: string;
+  payload: object;
+  workspaceDeletionRequestTimestamp?: string;
+  retry?: LogicFunctionRetryContext;
+  handlerName?: string;
+  withheldServerVariableNames?: string[];
+} & ExecutionAdmissionOptions;
 
 @Injectable()
 export class LogicFunctionExecutorService {
@@ -157,6 +169,7 @@ export class LogicFunctionExecutorService {
     private readonly coreEntityCacheService: CoreEntityCacheService,
     private readonly fileStorageDriverFactory: FileStorageDriverFactory,
     private readonly logicFunctionPermissionService: LogicFunctionPermissionService,
+    private readonly applicationAccessService: ApplicationAccessService,
     @InjectRepository(WorkspaceEntity)
     private readonly workspaceRepository: Repository<WorkspaceEntity>,
   ) {}
@@ -165,7 +178,10 @@ export class LogicFunctionExecutorService {
     toException,
     ...executeArgs
   }: Parameters<LogicFunctionExecutorService['execute']>[0] & {
-    toException: (reason: string) => CustomException;
+    toException: (failure: {
+      reason: string;
+      thrownMessage?: string;
+    }) => CustomException;
   }): Promise<LogicFunctionExecuteResult['data']> {
     const executionResult = await this.execute(executeArgs).catch(
       (error: unknown) => {
@@ -173,14 +189,19 @@ export class LogicFunctionExecutorService {
           throw error;
         }
 
-        throw toException(
-          `could not be executed: ${error instanceof Error ? error.message : String(error)}`,
-        );
+        throw toException({
+          reason: `could not be executed: ${error instanceof Error ? error.message : String(error)}`,
+        });
       },
     );
 
     if (isDefined(executionResult.error)) {
-      throw toException(`failed: ${executionResult.error.errorMessage}`);
+      const { errorMessage } = executionResult.error;
+
+      throw toException({
+        reason: `failed: ${errorMessage}`,
+        thrownMessage: errorMessage,
+      });
     }
 
     return executionResult.data;
@@ -189,39 +210,60 @@ export class LogicFunctionExecutorService {
   async execute({
     logicFunctionId,
     workspaceId,
-    handlerName,
-    invocation,
+    authContext,
     ...executionArgs
-  }: {
-    logicFunctionId: string;
-    workspaceId: string;
-    payload: object;
-    invocation: LogicFunctionInvocation;
-    workspaceDeletionRequestTimestamp?: string;
-    retry?: LogicFunctionRetryContext;
-    handlerName?: string;
-    withheldServerVariableNames?: string[];
-  } & ExecutionAdmissionOptions): Promise<LogicFunctionExecuteResult> {
-    const { flatApplication, flatLogicFunction, flatApplicationVariableMaps } =
-      await this.getFlatEntitiesOrThrow({
-        workspaceId,
-        logicFunctionId,
-      });
-
-    await this.assertInvocationIsAllowedOrThrow({
-      invocation,
-      flatLogicFunction,
+  }: LogicFunctionExecutionRequest & {
+    authContext: WorkspaceAuthContext;
+  }): Promise<LogicFunctionExecuteResult> {
+    const flatEntities = await this.getFlatEntitiesOrThrow({
+      workspaceId,
+      logicFunctionId,
     });
 
+    await this.logicFunctionPermissionService.assertCanInvokeOrThrow({
+      authContext,
+      flatLogicFunction: flatEntities.flatLogicFunction,
+    });
+
+    return this.executeFlatLogicFunction({
+      ...executionArgs,
+      ...flatEntities,
+      ...getUserFromAuthContext(authContext),
+      limits: getLogicFunctionTokenLimits(authContext),
+      workspaceId,
+    });
+  }
+
+  // Unchecked: an admin set up the automation, and the user whose action queued it only bounds its data access
+  async executeQueuedJob({
+    logicFunctionId,
+    workspaceId,
+    ...executionArgs
+  }: LogicFunctionExecutionRequest &
+    Pick<
+      ExecutionArgs,
+      'userId' | 'userWorkspaceId' | 'limits'
+    >): Promise<LogicFunctionExecuteResult> {
+    return this.executeFlatLogicFunction({
+      ...executionArgs,
+      ...(await this.getFlatEntitiesOrThrow({ workspaceId, logicFunctionId })),
+      workspaceId,
+    });
+  }
+
+  private async executeFlatLogicFunction({
+    flatLogicFunction,
+    flatApplication,
+    handlerName,
+    ...executionArgs
+  }: Omit<LogicFunctionExecutionRequest, 'logicFunctionId'> &
+    Omit<ExecutionArgs, 'spenders'>): Promise<LogicFunctionExecuteResult> {
     return this.executeResolved({
       ...executionArgs,
-      ...getLogicFunctionInvocationUser(invocation),
-      workspaceId,
       flatApplication,
       flatLogicFunction: isDefined(handlerName)
         ? { ...flatLogicFunction, handlerName }
         : flatLogicFunction,
-      flatApplicationVariableMaps,
       spenders: {
         logicFunctionId: flatLogicFunction.id,
         applicationId: flatApplication.id,
@@ -330,16 +372,14 @@ export class LogicFunctionExecutorService {
     flatApplication,
     getBuiltHandlerPath,
     payload,
-    userId,
-    userWorkspaceId,
+    authContext,
     workflowId,
   }: {
     workspaceId: string;
     flatApplication: FlatApplication;
     getBuiltHandlerPath: () => Promise<string>;
     payload: object;
-    userId?: string;
-    userWorkspaceId?: string;
+    authContext: WorkspaceAuthContext;
     workflowId?: string;
   }): Promise<LogicFunctionExecuteResult> {
     const spenders: UsageSpenders = {
@@ -347,6 +387,12 @@ export class LogicFunctionExecutorService {
       applicationId: flatApplication.id,
       workflowId,
     };
+
+    // Inline code requires no permission flag, only its application
+    await this.applicationAccessService.assertApplicationsAreAuthorizedOrThrow({
+      authContext,
+      applicationIds: [flatApplication.id],
+    });
 
     await this.admitExecution({ workspaceId, flatApplication, spenders });
 
@@ -360,8 +406,8 @@ export class LogicFunctionExecutorService {
     return this.executeAdmitted({
       workspaceId,
       payload,
-      userId,
-      userWorkspaceId,
+      ...getUserFromAuthContext(authContext),
+      limits: getLogicFunctionTokenLimits(authContext),
       flatApplication,
       flatLogicFunction: buildWorkflowCodeStepFlatLogicFunction({
         flatApplication,
@@ -424,6 +470,7 @@ export class LogicFunctionExecutorService {
     payload,
     userId,
     userWorkspaceId,
+    limits,
     workspaceDeletionRequestTimestamp,
     retry = { retryCount: 0, maxRetries: 0 },
     withheldServerVariableNames,
@@ -435,6 +482,7 @@ export class LogicFunctionExecutorService {
         flatApplicationVariableMaps,
         userId,
         userWorkspaceId,
+        limits,
         workspaceDeletionRequestTimestamp,
         withheldServerVariableNames,
       });
@@ -604,53 +652,6 @@ export class LogicFunctionExecutorService {
     }
   }
 
-  private async assertInvocationIsAllowedOrThrow({
-    invocation,
-    flatLogicFunction,
-  }: {
-    invocation: LogicFunctionInvocation;
-    flatLogicFunction: FlatLogicFunction;
-  }): Promise<void> {
-    if (invocation.type !== 'caller') {
-      return;
-    }
-
-    const accessDenial =
-      await this.logicFunctionPermissionService.findAccessDenial({
-        workspaceId: flatLogicFunction.workspaceId,
-        authContext: invocation.authContext,
-        flatLogicFunction,
-      });
-
-    if (!isDefined(accessDenial)) {
-      return;
-    }
-
-    if (accessDenial.type === 'applicationNotAuthorized') {
-      const { applicationName } = accessDenial;
-
-      throw new LogicFunctionExecutionException(
-        `Running ${flatLogicFunction.name} requires access to the application ${applicationName}, which the caller's role does not authorize`,
-        LogicFunctionExecutionExceptionCode.APPLICATION_NOT_AUTHORIZED,
-        {
-          userFriendlyMessage: msg`Your role does not give access to the ${applicationName} app.`,
-          statusCode: 403,
-        },
-      );
-    }
-
-    const permissionFlagLabels = accessDenial.permissionFlagLabels.join(', ');
-
-    throw new LogicFunctionExecutionException(
-      `Running ${flatLogicFunction.name} requires the permissions ${permissionFlagLabels}, which the caller's role does not grant`,
-      LogicFunctionExecutionExceptionCode.PERMISSION_FLAG_NOT_GRANTED,
-      {
-        userFriendlyMessage: msg`Your role does not grant the permissions this function requires: ${permissionFlagLabels}`,
-        statusCode: 403,
-      },
-    );
-  }
-
   private async getFlatEntitiesOrThrow({
     workspaceId,
     logicFunctionId,
@@ -739,6 +740,7 @@ export class LogicFunctionExecutorService {
     flatApplicationVariableMaps,
     userId,
     userWorkspaceId,
+    limits,
     workspaceDeletionRequestTimestamp,
     withheldServerVariableNames,
   }: {
@@ -747,6 +749,7 @@ export class LogicFunctionExecutorService {
     flatApplicationVariableMaps: FlatApplicationVariableMaps;
     userId?: string;
     userWorkspaceId?: string;
+    limits?: AccessLimit[];
     workspaceDeletionRequestTimestamp?: string;
     withheldServerVariableNames?: string[];
   }) {
@@ -765,6 +768,7 @@ export class LogicFunctionExecutorService {
         : this.applicationTokenService.generateApplicationAccessToken({
             workspaceId,
             applicationId: flatApplication.id,
+            limits,
           }),
       hasTriggeringPerson && !isDefined(workspaceDeletionRequestTimestamp)
         ? this.applicationTokenService.generateApplicationAccessToken({
@@ -772,6 +776,7 @@ export class LogicFunctionExecutorService {
             applicationId: flatApplication.id,
             userId,
             userWorkspaceId,
+            limits,
           })
         : null,
     ]);

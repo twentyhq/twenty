@@ -18,6 +18,7 @@ import {
   buildWaitingAgentExecutionResult,
   mockAgentRunTurns,
 } from 'test/utils/mock-agent-run-turns.util';
+import { buildApplicationAuthContext } from 'src/engine/core-modules/auth/utils/build-application-auth-context.util';
 import { type AgentTrigger } from 'twenty-shared/application';
 import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
 
@@ -280,12 +281,18 @@ describe('agent runs that wait (integration)', () => {
         'ApplicationLookupService',
       ).findById({ id: agentApplicationId, workspaceId });
 
+    assertIsDefinedOrThrow(callerApplication);
+
     return (content: string) =>
       agentRunService.run({
+        authContext: buildApplicationAuthContext({
+          workspace,
+          application: callerApplication,
+        }),
         workspace,
         requestUserWorkspaceId: null,
         requestWorkspaceMemberId: null,
-        callerApplication: callerApplication ?? undefined,
+        callerApplication,
         input: {
           agentUniversalIdentifier,
           input: [{ role: 'user', content }],
@@ -333,6 +340,68 @@ describe('agent runs that wait (integration)', () => {
       'The wait is over.',
     );
   });
+
+  it.each([
+    { title: 'with its identity', hasIdentity: true },
+    { title: 'suspended before identities were recorded', hasIdentity: false },
+  ])(
+    'resumes a triggered run $title as the agent of its application',
+    async ({ hasIdentity }) => {
+      const runTurn = mockAgent(
+        buildWaitingAgentExecutionResult({
+          toolName: 'wait_for_event',
+          wait: {
+            type: 'EVENT',
+            eventName: 'opportunity.deleted',
+            recordId: randomUUID(),
+          },
+        }),
+        replyingResult,
+      );
+
+      await runTrigger();
+
+      const { id: wakeUpId, threadId } = await findSuspensionEventually(
+        'AGENT_TRIGGER',
+        agentId,
+      );
+      const [{ identity }] = await global.testDataSource.query(
+        `SELECT payload->'caller'->'ref'->'identity' AS identity
+         FROM core."pendingWakeUp" WHERE id = $1`,
+        [wakeUpId],
+      );
+
+      expect(identity).toEqual({
+        authority: { type: 'application' },
+        limits: [],
+      });
+
+      if (!hasIdentity) {
+        await global.testDataSource.query(
+          `UPDATE core."pendingWakeUp" SET payload = payload #- '{caller,ref,identity}' WHERE id = $1`,
+          [wakeUpId],
+        );
+      }
+
+      await getAppProviderByClassName<PendingWakeUpResolverService>(
+        'PendingWakeUpResolverService',
+      ).resolve({ workspaceId, wakeUpId });
+
+      await expectEventually(async () => {
+        expect((await findTurnStatuses(threadId)).at(-1)).toBe('completed');
+      });
+
+      expect(runTurn).toHaveBeenCalledTimes(2);
+
+      for (const [{ executionContext }] of runTurn.mock.calls) {
+        expect(executionContext.authContext).toMatchObject({
+          type: 'application',
+          agentId,
+          actingAgent: { id: agentId },
+        });
+      }
+    },
+  );
 
   it('drops a waiting triggered run once its trigger is turned off', async () => {
     // an event that never happens, so only the explicit resolution below wakes the run up

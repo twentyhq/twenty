@@ -109,6 +109,14 @@ export type FullNameFilter = {
   lastName?: StringFilter;
 };
 
+export type AvatarFilter = {
+  iconName?: StringFilter;
+  iconColor?: StringFilter;
+  emoji?: StringFilter;
+  backgroundColor?: StringFilter;
+  files?: RawJsonFilter;
+};
+
 export type AddressFilter = {
   addressStreet1?: StringFilter;
   addressStreet2?: StringFilter;
@@ -133,11 +141,13 @@ export type ActorFilter = {
 export type EmailsFilter = {
   primaryEmail?: StringFilter;
   additionalEmails?: RawJsonFilter;
+  categories?: RawJsonFilter;
 };
 
 export type PhonesFilter = {
   primaryPhoneNumber?: StringFilter;
   primaryPhoneCallingCode?: StringFilter;
+  primaryPhoneCategory?: StringFilter;
   additionalPhones?: RawJsonFilter;
 };
 
@@ -199,6 +209,7 @@ export type LeafFilter =
   | CurrencyFilter
   | UrlFilter
   | FullNameFilter
+  | AvatarFilter
   | BooleanFilter
   | AddressFilter
   | LinksFilter

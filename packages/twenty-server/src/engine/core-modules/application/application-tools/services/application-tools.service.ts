@@ -1,10 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
 import { isNonEmptyString } from '@sniptt/guards';
-import {
-  normalizeLegacyCompliantRoleManifest,
-  toLegacyInboxChannelPermission,
-} from 'twenty-shared/application';
+import { normalizeLegacyCompliantRoleManifest } from 'twenty-shared/application';
 import { PermissionFlagType } from 'twenty-shared/constants';
 import { FeatureFlagKey, SettingsPath } from 'twenty-shared/types';
 import {
@@ -13,6 +10,7 @@ import {
   isNonEmptyArray,
 } from 'twenty-shared/utils';
 
+import { ApplicationGrantRoleService } from 'src/engine/core-modules/application/application-grant-role/services/application-grant-role.service';
 import { ApplicationBillingPriceService } from 'src/engine/core-modules/application/application-billing-price/application-billing-price.service';
 import { type MarketplaceAppDetailDTO } from 'src/engine/core-modules/application/application-marketplace/dtos/marketplace-app-detail.dto';
 import { MarketplaceAppDTO } from 'src/engine/core-modules/application/application-marketplace/dtos/marketplace-app.dto';
@@ -52,6 +50,7 @@ export class ApplicationToolsService {
     private readonly applicationService: ApplicationService,
     private readonly applicationVariableService: ApplicationVariableEntityService,
     private readonly applicationBillingPriceService: ApplicationBillingPriceService,
+    private readonly applicationGrantRoleService: ApplicationGrantRoleService,
     private readonly settingPermissionsService: SettingPermissionsService,
     private readonly featureFlagService: FeatureFlagService,
     private readonly workspaceDomainsService: WorkspaceDomainsService,
@@ -140,12 +139,10 @@ export class ApplicationToolsService {
       isReviewedByTwenty: detail.isListed,
       hasMcpServers,
       role: isDefined(defaultRole)
-        ? toLegacyInboxChannelPermission(
-            normalizeLegacyCompliantRoleManifest({
-              role: defaultRole,
-              applicationUniversalIdentifier: universalIdentifier,
-            }),
-          )
+        ? normalizeLegacyCompliantRoleManifest({
+            role: defaultRole,
+            applicationUniversalIdentifier: universalIdentifier,
+          })
         : undefined,
       objects: (detail.objects ?? []).map((object) => ({
         universalIdentifier: object.universalIdentifier,
@@ -155,7 +152,12 @@ export class ApplicationToolsService {
       requestedIframeMediaPermissions: detail.requestedIframeMediaPermissions,
       billsCredits: detail.billsCredits,
       billingPrices: detail.billingPrices.map(
-        ({ amountCents, currency, per }) => ({ amountCents, currency, per }),
+        ({ amountCents, currency, per, freeQuantity }) => ({
+          amountCents,
+          currency,
+          per,
+          freeQuantity,
+        }),
       ),
       pricingDescription: detail.pricingDescription,
       variablesToConfigure: Object.entries(
@@ -281,6 +283,12 @@ export class ApplicationToolsService {
           };
         });
 
+    const pendingPermissions =
+      await this.applicationGrantRoleService.findPendingPermissions({
+        workspaceId,
+        applicationId: application.id,
+      });
+
     const registration = application.applicationRegistration;
     const variablesToConfigure = variables
       .filter((variable) => !variable.isPerUser && !variable.isSet)
@@ -322,10 +330,11 @@ export class ApplicationToolsService {
       ),
       billingPrices: (application.acceptedBillingPrices ?? [])
         .map(toApplicationBillingPriceDto)
-        .map(({ amountCents, currency, per }) => ({
+        .map(({ amountCents, currency, per, freeQuantity }) => ({
           amountCents,
           currency,
           per,
+          freeQuantity,
         })),
       variablesToConfigure,
       canBeUninstalled: application.canBeUninstalled,
@@ -333,6 +342,7 @@ export class ApplicationToolsService {
         (variable) => !variable.isRequired,
       ),
       variables,
+      pendingPermissions: pendingPermissions ?? undefined,
       settingsUrl: this.buildSettingsUrl({
         authContext,
         pathname: getSettingsPath(SettingsPath.ApplicationDetail, {

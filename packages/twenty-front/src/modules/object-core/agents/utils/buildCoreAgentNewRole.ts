@@ -19,7 +19,7 @@ export const buildCoreAgentNewRole = ({
   canUpdateAllSettings: false,
   canAccessAllTools: false,
   canAccessAllApplications: false,
-  authorizedApplicationIds: [],
+  roleApplications: [],
   canAccessAllInboxChannels: false,
   canReadAllObjectRecords: false,
   canUpdateAllObjectRecords: false,

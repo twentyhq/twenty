@@ -82,6 +82,7 @@ export class CommonResultGettersService {
       QueryResultGetterHandlerInterface[]
     >([
       [FieldMetadataType.FILES, [filesFieldHandler]],
+      [FieldMetadataType.AVATAR, [filesFieldHandler]],
       [
         FieldMetadataType.RICH_TEXT,
         [

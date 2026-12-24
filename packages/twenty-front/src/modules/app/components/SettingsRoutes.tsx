@@ -440,6 +440,14 @@ const SettingsApplicationRegistrationMonitoring = lazy(() =>
   ),
 );
 
+const SettingsApplicationRegistrationPrice = lazy(() =>
+  import('~/pages/settings/applications/SettingsApplicationRegistrationPrice').then(
+    (module) => ({
+      default: module.SettingsApplicationRegistrationPrice,
+    }),
+  ),
+);
+
 const SettingsSkillForm = lazy(() =>
   import('~/pages/settings/ai/SettingsSkillForm').then((module) => ({
     default: module.SettingsSkillForm,
@@ -798,6 +806,30 @@ const SettingsRoleRule = lazy(() =>
   })),
 );
 
+const SettingsRoleSettingsPages = lazy(() =>
+  import('~/pages/settings/members/roles/SettingsRoleSettingsPages').then(
+    (module) => ({
+      default: module.SettingsRoleSettingsPages,
+    }),
+  ),
+);
+
+const SettingsRoleActions = lazy(() =>
+  import('~/pages/settings/members/roles/SettingsRoleActions').then(
+    (module) => ({
+      default: module.SettingsRoleActions,
+    }),
+  ),
+);
+
+const SettingsRoleApplication = lazy(() =>
+  import('~/pages/settings/members/roles/SettingsRoleApplication').then(
+    (module) => ({
+      default: module.SettingsRoleApplication,
+    }),
+  ),
+);
+
 type CreateSettingsRouteObjectsArgs = {
   isAdminPageEnabled?: boolean;
 };
@@ -1144,6 +1176,21 @@ const createSettingsRouteElements = ({
         element={<SettingsRoleRule />}
         handle={MAIN_AND_SIDE_PANEL_SETTINGS_ROUTE_HANDLE}
       />
+      <Route
+        path={SettingsPath.RoleSettingsPages}
+        element={<SettingsRoleSettingsPages />}
+        handle={MAIN_AND_SIDE_PANEL_SETTINGS_ROUTE_HANDLE}
+      />
+      <Route
+        path={SettingsPath.RoleActions}
+        element={<SettingsRoleActions />}
+        handle={MAIN_AND_SIDE_PANEL_SETTINGS_ROUTE_HANDLE}
+      />
+      <Route
+        path={SettingsPath.RoleApplication}
+        element={<SettingsRoleApplication />}
+        handle={MAIN_AND_SIDE_PANEL_SETTINGS_ROUTE_HANDLE}
+      />
     </Route>
     <Route
       element={
@@ -1167,6 +1214,14 @@ const createSettingsRouteElements = ({
       <Route
         path={SettingsPath.ApplicationRegistrationMonitoring}
         element={<SettingsApplicationRegistrationMonitoring />}
+      />
+      <Route
+        path={SettingsPath.ApplicationRegistrationNewPrice}
+        element={<SettingsApplicationRegistrationPrice />}
+      />
+      <Route
+        path={SettingsPath.ApplicationRegistrationPriceDetail}
+        element={<SettingsApplicationRegistrationPrice />}
       />
       <Route
         path={LEGACY_APPLICATION_REGISTRATION_DETAIL_PATH}

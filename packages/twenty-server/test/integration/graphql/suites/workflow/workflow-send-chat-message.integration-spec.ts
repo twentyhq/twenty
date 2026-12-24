@@ -31,6 +31,8 @@ import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev
 
 const SCHEMA = getWorkspaceSchemaName(SEED_APPLE_WORKSPACE_ID);
 
+const JONY_CONNECTED_ACCOUNT_ID = '20202020-0cc8-4d60-a3a4-803245698908';
+
 const setAiChatInboxEnabled = (value: boolean) =>
   updateFeatureFlag({
     featureFlag: FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,
@@ -257,10 +259,16 @@ describe('Send chat message workflow step', () => {
       workflowRunId,
       stepId,
       response,
+      expectedProposal = {
+        template: 'recordUpdate',
+        recordId: companyId,
+        currentValues: { employees: 10 },
+      },
     }: {
       workflowRunId: string;
       stepId: string;
       response: Record<string, unknown>;
+      expectedProposal?: Record<string, unknown>;
     }) => {
       await waitForWorkflowRunStepStatus(workflowRunId, stepId, 'PENDING');
 
@@ -283,11 +291,7 @@ describe('Send chat message workflow step', () => {
       expect(part.toolOutput.result).toMatchObject({
         status: 'pending',
         isPostedByWorkflow: true,
-        proposal: {
-          template: 'recordUpdate',
-          recordId: companyId,
-          currentValues: { employees: 10 },
-        },
+        proposal: expectedProposal,
       });
 
       const answer = await answerToolCall({
@@ -370,6 +374,40 @@ describe('Send chat message workflow step', () => {
         arguments: { id: companyId, employees: 30 },
       });
       expect(await readEmployees()).toBe(30);
+    }, 120000);
+
+    it('does not send an approved email from an account the recipient cannot use', async () => {
+      const { stepResult } = await runWorkflowActionStep({
+        name: 'Approve an email from a colleague account',
+        stepType: 'SEND_CHAT_MESSAGE',
+        input: {
+          workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
+          title: 'Email to approve',
+          text: 'Send this email?',
+          toolCall: {
+            toolName: 'send_email',
+            arguments: {
+              recipients: { to: 'customer@example.com' },
+              subject: 'Follow-up',
+              body: { type: 'text', text: 'Hello' },
+              connectedAccountId: JONY_CONNECTED_ACCOUNT_ID,
+            },
+          },
+        },
+        whileRunning: ({ workflowRunId, stepId }) =>
+          answerPostedCall({
+            workflowRunId,
+            stepId,
+            response: { decision: 'approve' },
+            expectedProposal: { template: 'email' },
+          }),
+      });
+
+      expect(stepResult).toMatchObject({
+        outcome: 'failed',
+        toolName: 'send_email',
+        error: expect.stringContaining('is not usable by user workspace'),
+      });
     }, 120000);
 
     it('keeps waiting when the step posts its call again, then reads the answer', async () => {

@@ -94,7 +94,8 @@ export const getEmptyRecordGqlOperationFilter = ({
       } else {
         switch (compositeFieldName) {
           case 'primaryPhoneNumber':
-          case 'primaryPhoneCallingCode': {
+          case 'primaryPhoneCallingCode':
+          case 'primaryPhoneCategory': {
             emptyRecordFilter = {
               or: [
                 {
@@ -396,6 +397,41 @@ export const getEmptyRecordGqlOperationFilter = ({
         recordFilter,
       });
       break;
+    case 'AVATAR': {
+      const emptyFilesFilter: RecordGqlOperationFilter = {
+        [correspondingField.name]: { files: { is: 'NULL' } },
+      };
+
+      if (compositeFieldName === 'files') {
+        emptyRecordFilter = emptyFilesFilter;
+        break;
+      }
+
+      if (isSubFieldFilter) {
+        emptyRecordFilter = {
+          and: generateILikeFiltersForCompositeFields(
+            '',
+            correspondingField.name,
+            [compositeFieldName],
+            true,
+          ),
+        };
+        break;
+      }
+
+      emptyRecordFilter = {
+        and: [
+          ...generateILikeFiltersForCompositeFields(
+            '',
+            correspondingField.name,
+            ['iconName', 'emoji'],
+            true,
+          ),
+          emptyFilesFilter,
+        ],
+      };
+      break;
+    }
     default:
       throw new CustomError(
         `Unsupported empty filter type ${filterType}`,

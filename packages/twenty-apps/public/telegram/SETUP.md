@@ -15,7 +15,7 @@ Telegram accounts are connected through [Unipile](https://www.unipile.com) (API 
 1. In your Unipile application, create an **Account key** (API keys → Account key).
 2. Add a webhook endpoint:
    - **URL**: `https://<twenty-server>/webhooks/server/<application-registration-id>/<telegram-webhook-resolver-id>`, where `<application-registration-id>` is the last segment of the app's page URL under **Settings → Developers → Apps → My apps**, and `<telegram-webhook-resolver-id>` is `TELEGRAM_WEBHOOK_RESOLVER_UNIVERSAL_IDENTIFIER` in `src/constants/universal-identifiers.ts`.
-   - **Events**: `message.new`, `message.receipt.read`, `account.status.disconnected`, `account.status.errored`, `account.initial_sync.completed`
+   - **Events**: `message.new`, `message.update`, `message.receipt.read`, `account.status.disconnected`, `account.status.errored`, `account.initial_sync.completed`
    - **Accounts**: leave empty so every connected account is covered.
 
 The WhatsApp and LinkedIn apps can share the same Unipile application: give each app its own webhook endpoint, each one ignores the events of the other providers.
@@ -26,7 +26,8 @@ Skip this to only sync conversations.
 
 1. In Telegram, open a chat with [@BotFather](https://t.me/BotFather), send `/newbot` and follow the prompts. Copy the token it returns: anyone holding it controls the bot.
 2. Leave **Group Privacy** enabled. The bot only handles direct messages.
-3. Generate a webhook secret with `openssl rand -hex 32`.
+3. Set the bot's profile in @BotFather with `/setuserpic`, `/setabouttext`, `/setdescription` and `/setcommands` (`start` and `disconnect`), then give members its username: Twenty does not show it, and the bot cannot write to a member who never pressed **Start**.
+4. Generate a webhook secret with `openssl rand -hex 32`.
 
 The app registers the bot webhook itself, when it is installed or upgraded and each time a member connects. After rotating the secret, connect one account to put it in use.
 

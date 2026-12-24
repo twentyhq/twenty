@@ -94,6 +94,8 @@ export const fromCreateViewFilterInputToFlatViewFilterToCreate = ({
     createdAt,
     updatedAt: createdAt,
     deletedAt: null,
+    isActive: true,
+    universalOverrides: null,
     universalIdentifier: createViewFilterInput.universalIdentifier ?? v4(),
     operand,
     value,

@@ -12,15 +12,10 @@ import { WorkspaceOrmManager } from 'src/engine/twenty-orm/workspace-orm.manager
 import { getWorkspaceScopedRepositoryToken } from 'src/engine/twenty-orm/workspace-scoped-repository/get-workspace-scoped-repository-token.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { WorkflowMetadataReadService } from 'src/modules/workflow/common/workspace-services/workflow-metadata-read.workspace-service';
-import { LogicFunctionPermissionService } from 'src/engine/core-modules/logic-function/logic-function-permission/logic-function-permission.service';
 import { WorkflowAiAgentStepAgentService } from 'src/modules/workflow/workflow-builder/workflow-version-step/services/workflow-ai-agent-step-agent.service';
 import { WorkflowVersionStepOperationsWorkspaceService } from 'src/modules/workflow/workflow-builder/workflow-version-step/workflow-version-step-operations.workspace-service';
 import { type WorkflowCodeActionInput } from 'src/modules/workflow/workflow-executor/workflow-actions/code/types/workflow-code-action-input.type';
-import {
-  type WorkflowCodeAction,
-  type WorkflowLogicFunctionAction,
-} from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
-import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
+import { type WorkflowCodeAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
 
 const WORKSPACE_ID = 'workspace-id';
 
@@ -89,11 +84,9 @@ const flatEntityMapsCacheServiceWithMcpServer = {
 const buildService = async ({
   flatEntityMapsCacheService = {},
   featureFlagService = {},
-  logicFunctionPermissionService = {},
 }: {
   flatEntityMapsCacheService?: object;
   featureFlagService?: object;
-  logicFunctionPermissionService?: object;
 } = {}) => {
   const testingModule = await Test.createTestingModule({
     providers: [
@@ -113,10 +106,6 @@ const buildService = async ({
       { provide: FindRecordsService, useValue: {} },
       { provide: FeatureFlagService, useValue: featureFlagService },
       { provide: WorkflowAiAgentStepAgentService, useValue: {} },
-      {
-        provide: LogicFunctionPermissionService,
-        useValue: logicFunctionPermissionService,
-      },
     ],
   }).compile();
 
@@ -218,130 +207,5 @@ describe('WorkflowVersionStepOperationsWorkspaceService MCP tool steps', () => {
       toolName: 'search_docs',
       toolInput: { sort: null },
     });
-  });
-});
-
-const ENRICH_LOGIC_FUNCTION_ID = 'enrich-logic-function-id';
-
-const buildLogicFunctionStep = ({
-  id,
-  logicFunctionId,
-}: {
-  id: string;
-  logicFunctionId: string;
-}): WorkflowLogicFunctionAction => ({
-  id,
-  name: 'Enrich',
-  type: WorkflowActionType.LOGIC_FUNCTION,
-  valid: true,
-  nextStepIds: [],
-  settings: {
-    input: { logicFunctionId, logicFunctionInput: {} },
-    outputSchema: {},
-    errorHandlingOptions: {
-      continueOnFailure: { value: false },
-      retryOnFailure: { value: 0 },
-    },
-  },
-});
-
-const flatEntityMapsCacheServiceWithLogicFunction = {
-  getOrRecomputeManyOrAllFlatEntityMaps: async () => ({
-    flatLogicFunctionMaps: {
-      byUniversalIdentifier: {
-        'enrich-universal-identifier': {
-          id: ENRICH_LOGIC_FUNCTION_ID,
-          name: 'enrich',
-          applicationId: 'exa-application-id',
-          requiredPermissionFlagUniversalIdentifiers: ['exa-flag'],
-        },
-      },
-      universalIdentifierById: {
-        [ENRICH_LOGIC_FUNCTION_ID]: 'enrich-universal-identifier',
-      },
-      universalIdentifiersByApplicationId: {},
-    },
-  }),
-};
-
-describe('WorkflowVersionStepOperationsWorkspaceService logic function step permissions', () => {
-  const authContext = {
-    type: 'user',
-    workspace: { id: WORKSPACE_ID },
-  } as unknown as WorkspaceAuthContext;
-
-  it('refuses a new logic function step whose flags the caller lacks', async () => {
-    const service = await buildService({
-      flatEntityMapsCacheService: flatEntityMapsCacheServiceWithLogicFunction,
-      logicFunctionPermissionService: {
-        findAccessDenial: jest.fn().mockResolvedValue({
-          type: 'permissionFlagsNotGranted',
-          permissionFlagLabels: ['Exa'],
-        }),
-      },
-    });
-
-    await expect(
-      service.assertCanAddLogicFunctionStepsOrThrow({
-        workspaceId: WORKSPACE_ID,
-        authContext,
-        steps: [
-          buildLogicFunctionStep({
-            id: 'step-id',
-            logicFunctionId: ENRICH_LOGIC_FUNCTION_ID,
-          }),
-        ],
-        existingSteps: [],
-      }),
-    ).rejects.toThrow('requires the permissions Exa');
-  });
-
-  it('lets an edit keep a logic function step another builder added', async () => {
-    const findAccessDenial = jest.fn().mockResolvedValue({
-      type: 'permissionFlagsNotGranted',
-      permissionFlagLabels: ['Exa'],
-    });
-    const service = await buildService({
-      flatEntityMapsCacheService: flatEntityMapsCacheServiceWithLogicFunction,
-      logicFunctionPermissionService: {
-        findAccessDenial,
-      },
-    });
-    const step = buildLogicFunctionStep({
-      id: 'step-id',
-      logicFunctionId: ENRICH_LOGIC_FUNCTION_ID,
-    });
-
-    await service.assertCanAddLogicFunctionStepsOrThrow({
-      workspaceId: WORKSPACE_ID,
-      authContext,
-      steps: [step],
-      existingSteps: [step],
-    });
-
-    expect(findAccessDenial).not.toHaveBeenCalled();
-  });
-
-  it('lets a caller holding the flags add the step', async () => {
-    const service = await buildService({
-      flatEntityMapsCacheService: flatEntityMapsCacheServiceWithLogicFunction,
-      logicFunctionPermissionService: {
-        findAccessDenial: jest.fn().mockResolvedValue(undefined),
-      },
-    });
-
-    await expect(
-      service.assertCanAddLogicFunctionStepsOrThrow({
-        workspaceId: WORKSPACE_ID,
-        authContext,
-        steps: [
-          buildLogicFunctionStep({
-            id: 'step-id',
-            logicFunctionId: ENRICH_LOGIC_FUNCTION_ID,
-          }),
-        ],
-        existingSteps: [],
-      }),
-    ).resolves.toBeUndefined();
   });
 });

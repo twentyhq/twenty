@@ -6,8 +6,6 @@ import {
 } from '@/command-menu-item/contexts/CommandMenuContext';
 import { commandMenuItemsDraftState } from '@/command-menu-item/edit/states/commandMenuItemsDraftState';
 import { commandMenuItemsSelector } from '@/command-menu-item/states/commandMenuItemsSelector';
-import { unauthorizedApplicationIdsSelector } from '@/auth/states/unauthorizedApplicationIdsSelector';
-import { doesCommandMenuItemBelongToAuthorizedApplication } from '@/command-menu-item/utils/doesCommandMenuItemBelongToAuthorizedApplication';
 import { doesCommandMenuItemMatchNativePageKey } from '@/command-menu-item/utils/doesCommandMenuItemMatchNativePageKey';
 import { doesCommandMenuItemMatchObjectMetadataId } from '@/command-menu-item/utils/doesCommandMenuItemMatchObjectMetadataId';
 import { doesCommandMenuItemMatchPageLayoutId } from '@/command-menu-item/utils/doesCommandMenuItemMatchPageLayoutId';
@@ -19,11 +17,13 @@ import { doesCommandMenuItemMatchSelectionState } from '@/command-menu-item/util
 import { getCommandMenuContextApiForContainerType } from '@/command-menu-item/utils/getCommandMenuContextApiForContainerType';
 import { mergeGlobalRecordCreationCommandMenuItems } from '@/command-menu-item/utils/mergeGlobalRecordCreationCommandMenuItems';
 import { useIsLayoutCustomizationAllowedOnCurrentPage } from '@/layout-customization/hooks/useIsLayoutCustomizationAllowedOnCurrentPage';
+import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
 import {
   currentPageLayoutIdState,
   PageLayoutIdContext,
 } from '@/page-layout/states/currentPageLayoutIdState';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
+import { buildValidationRuleFieldDescriptors } from '@/validation-rules/utils/buildValidationRuleFieldDescriptors';
 import { useContext, useMemo } from 'react';
 import { isString } from '@sniptt/guards';
 import {
@@ -31,6 +31,7 @@ import {
   StandardObjectNameSingular,
   type CommandMenuContextApi,
 } from 'twenty-shared/types';
+import { isDefined } from 'twenty-shared/utils';
 import { EngineComponentKey } from '~/generated-metadata/graphql';
 
 const INBOX_HEADER_UNPINNED_COMMANDS = new Set<EngineComponentKey>([
@@ -73,9 +74,6 @@ export const CommandMenuContextProviderContent = ({
     isCoreWorkflow &&
     commandMenuContextApi.pageType === ContextStorePageType.Index;
   const commandMenuItems = useAtomStateValue(commandMenuItemsSelector);
-  const unauthorizedApplicationIds = useAtomStateValue(
-    unauthorizedApplicationIdsSelector,
-  );
   const {
     hasGlobalRecordCreationCommandTemplate,
     globalRecordCreationCommandMenuItems,
@@ -86,6 +84,7 @@ export const CommandMenuContextProviderContent = ({
   const isLayoutCustomizationAllowedOnCurrentPage =
     useIsLayoutCustomizationAllowedOnCurrentPage();
   const commandMenuItemsDraft = useAtomStateValue(commandMenuItemsDraftState);
+  const { objectMetadataItems } = useObjectMetadataItems();
   const currentPageLayoutId = useAtomStateValue(currentPageLayoutIdState);
   const pageLayoutIdFromContext = useContext(PageLayoutIdContext);
   const effectivePageLayoutId =
@@ -102,9 +101,24 @@ export const CommandMenuContextProviderContent = ({
     [commandMenuContextApi, containerType],
   );
 
+  const currentObjectMetadataItemId =
+    commandMenuContextApi.objectMetadataItem.id;
+
+  const currentObjectFields = useMemo(() => {
+    const currentObjectMetadataItem = objectMetadataItems.find(
+      (objectMetadataItem) =>
+        objectMetadataItem.id === currentObjectMetadataItemId,
+    );
+
+    return isDefined(currentObjectMetadataItem)
+      ? buildValidationRuleFieldDescriptors({
+          objectMetadataItem: currentObjectMetadataItem,
+          objectMetadataItems,
+        })
+      : [];
+  }, [objectMetadataItems, currentObjectMetadataItemId]);
+
   const filteredCommandMenuItems = useMemo(() => {
-    const currentObjectMetadataItemId =
-      commandMenuContextApi.objectMetadataItem.id;
     const hasSelectedRecords =
       commandMenuContextApi.numberOfSelectedRecords > 0;
     const commandMenuItemsToDisplay = isInPreviewMode
@@ -118,11 +132,6 @@ export const CommandMenuContextProviderContent = ({
       (commandMenuContextApi.featureFlags.IS_AI_CHAT_INBOX_ENABLED ?? false);
 
     const contextCommandMenuItems = commandMenuItemsToDisplay
-      .filter(
-        doesCommandMenuItemBelongToAuthorizedApplication(
-          unauthorizedApplicationIds,
-        ),
-      )
       .filter(
         (item) =>
           !isCoreWorkflowIndex ||
@@ -158,6 +167,7 @@ export const CommandMenuContextProviderContent = ({
           conditionalRule: item.conditionalAvailability,
           conditionalExpression: item.conditionalAvailabilityExpression,
           commandMenuContextApi: commandMenuContextApiForAvailability,
+          fields: currentObjectFields,
         }),
       )
       .map((item) =>
@@ -196,7 +206,8 @@ export const CommandMenuContextProviderContent = ({
     isInPreviewMode,
     isLayoutCustomizationAllowedOnCurrentPage,
     isCoreWorkflowIndex,
-    unauthorizedApplicationIds,
+    currentObjectMetadataItemId,
+    currentObjectFields,
   ]);
 
   return (

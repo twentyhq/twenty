@@ -70,12 +70,12 @@ export const SETTINGS_ADMIN_FEATURE_FLAG_METADATA: Record<
     label: msg`MCP Apps`,
     description: msg`Show front components inside AI clients that support MCP Apps, such as Claude and ChatGPT, when a tool displays one.`,
   },
-  [FeatureFlagKey.IS_SETTINGS_FORM_AI_ENABLED]: {
-    label: msg`AI on settings forms`,
-    description: msg`Show a floating AI input on settings forms that fills the fields for you to review and save.`,
-  },
   [FeatureFlagKey.IS_METADATA_SHARING_ENABLED]: {
     label: msg`Metadata sharing`,
     description: msg`Let creators share their private workflows with other members.`,
+  },
+  [FeatureFlagKey.IS_ALL_VIEWS_ENABLED]: {
+    label: msg`All views`,
+    description: msg`Show views as pills with an All views menu, and edit a view as a draft until it is saved.`,
   },
 };

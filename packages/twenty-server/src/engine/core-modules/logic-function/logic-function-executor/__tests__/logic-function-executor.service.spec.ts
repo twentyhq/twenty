@@ -13,16 +13,19 @@ import { FileStorageDriverFactory } from 'src/engine/core-modules/file-storage/f
 import { LogicFunctionDriverFactory } from 'src/engine/core-modules/logic-function/logic-function-drivers/logic-function-driver.factory';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { LogicFunctionExecutionThrottleService } from 'src/engine/core-modules/logic-function/logic-function-execution-throttle/logic-function-execution-throttle.service';
-import {
-  LogicFunctionExecutionExceptionCode,
-  LogicFunctionExecutorService,
-} from 'src/engine/core-modules/logic-function/logic-function-executor/logic-function-executor.service';
+import { LogicFunctionExecutorService } from 'src/engine/core-modules/logic-function/logic-function-executor/logic-function-executor.service';
 import { LogicFunctionPermissionService } from 'src/engine/core-modules/logic-function/logic-function-permission/logic-function-permission.service';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { type FlatWorkspace } from 'src/engine/core-modules/workspace/types/flat-workspace.type';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { LogicFunctionExceptionCode } from 'src/engine/metadata-modules/logic-function/logic-function.exception';
+import {
+  PermissionsException,
+  PermissionsExceptionCode,
+} from 'src/engine/permissions/permissions.exception';
+import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
+import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 const FLAT_APPLICATION = {
@@ -30,6 +33,8 @@ const FLAT_APPLICATION = {
   workspaceId: 'workspace-id',
   universalIdentifier: 'application-universal-identifier',
 } as FlatApplication;
+
+const SYSTEM_AUTH_CONTEXT = buildSystemAuthContext('workspace-id');
 
 const createExecutorService = async ({
   isApplicationStopped = false,
@@ -39,6 +44,9 @@ const createExecutorService = async ({
   workspace?: Pick<FlatWorkspace, 'activationStatus' | 'deletedAt'> | null;
 } = {}) => {
   const consumeToken = jest.fn().mockResolvedValue(false);
+  const assertApplicationsAreAuthorizedOrThrow = jest
+    .fn()
+    .mockResolvedValue(undefined);
 
   const testingModule = await Test.createTestingModule({
     providers: [
@@ -59,6 +67,10 @@ const createExecutorService = async ({
         provide: LogicFunctionExecutionThrottleService,
         useValue: { consumeToken },
       },
+      {
+        provide: ApplicationAccessService,
+        useValue: { assertApplicationsAreAuthorizedOrThrow },
+      },
     ],
   })
     .useMocker(() => ({}))
@@ -69,10 +81,43 @@ const createExecutorService = async ({
       LogicFunctionExecutorService,
     ),
     consumeToken,
+    assertApplicationsAreAuthorizedOrThrow,
   };
 };
 
 describe('LogicFunctionExecutorService.executeBuiltCode', () => {
+  it('rejects a caller not allowed the application without building its code', async () => {
+    const {
+      logicFunctionExecutorService,
+      assertApplicationsAreAuthorizedOrThrow,
+    } = await createExecutorService();
+    const permissionsException = new PermissionsException(
+      'Application not authorized',
+      PermissionsExceptionCode.APPLICATION_NOT_AUTHORIZED,
+    );
+
+    assertApplicationsAreAuthorizedOrThrow.mockRejectedValue(
+      permissionsException,
+    );
+
+    const getBuiltHandlerPath = jest.fn();
+
+    await expect(
+      logicFunctionExecutorService.executeBuiltCode({
+        workspaceId: 'workspace-id',
+        flatApplication: FLAT_APPLICATION,
+        getBuiltHandlerPath,
+        payload: {},
+        authContext: SYSTEM_AUTH_CONTEXT,
+      }),
+    ).rejects.toBe(permissionsException);
+    expect(assertApplicationsAreAuthorizedOrThrow).toHaveBeenCalledWith({
+      authContext: SYSTEM_AUTH_CONTEXT,
+      applicationIds: [FLAT_APPLICATION.id],
+    });
+    expect(getBuiltHandlerPath).not.toHaveBeenCalled();
+  });
+
   it('rejects a run of a stopped application without building its code', async () => {
     const { logicFunctionExecutorService } = await createExecutorService({
       isApplicationStopped: true,
@@ -86,6 +131,7 @@ describe('LogicFunctionExecutorService.executeBuiltCode', () => {
         flatApplication: FLAT_APPLICATION,
         getBuiltHandlerPath,
         payload: {},
+        authContext: SYSTEM_AUTH_CONTEXT,
       }),
     ).rejects.toMatchObject({
       code: LogicFunctionExceptionCode.LOGIC_FUNCTION_DISABLED,
@@ -125,6 +171,7 @@ describe('LogicFunctionExecutorService.executeBuiltCode', () => {
           flatApplication: FLAT_APPLICATION,
           getBuiltHandlerPath,
           payload: {},
+          authContext: SYSTEM_AUTH_CONTEXT,
         }),
       ).rejects.toMatchObject({
         code: LogicFunctionExceptionCode.LOGIC_FUNCTION_WORKSPACE_SUSPENDED,
@@ -398,23 +445,16 @@ describe('LogicFunctionExecutorService.warmUp', () => {
   });
 });
 
-describe('LogicFunctionExecutorService.execute required permission flags', () => {
-  const createServiceRequiringFlags = async (notGrantedLabels: string[]) => {
-    const findAccessDenial = jest.fn().mockResolvedValue(
-      notGrantedLabels.length > 0
-        ? {
-            type: 'permissionFlagsNotGranted',
-            permissionFlagLabels: notGrantedLabels,
-          }
-        : undefined,
-    );
+describe('LogicFunctionExecutorService.execute permission check', () => {
+  const createService = async () => {
+    const assertCanInvokeOrThrow = jest.fn().mockResolvedValue(undefined);
 
     const testingModule = await Test.createTestingModule({
       providers: [
         LogicFunctionExecutorService,
         {
           provide: LogicFunctionPermissionService,
-          useValue: { findAccessDenial },
+          useValue: { assertCanInvokeOrThrow },
         },
       ],
     })
@@ -446,69 +486,105 @@ describe('LogicFunctionExecutorService.execute required permission flags', () =>
     return {
       logicFunctionExecutorService,
       executeResolved,
-      findAccessDenial,
+      assertCanInvokeOrThrow,
     };
   };
 
   const authContext = {
     type: 'user',
     workspace: { id: 'workspace-id' },
+    user: { id: 'user-id' },
+    userWorkspaceId: 'user-workspace-id',
   } as unknown as WorkspaceAuthContext;
 
-  it('refuses a caller whose role does not authorize the application', async () => {
-    const { logicFunctionExecutorService, executeResolved, findAccessDenial } =
-      await createServiceRequiringFlags([]);
+  it('does not run a function the caller may not invoke', async () => {
+    const {
+      logicFunctionExecutorService,
+      executeResolved,
+      assertCanInvokeOrThrow,
+    } = await createService();
+    const permissionsException = new PermissionsException(
+      'Permission flags not granted',
+      PermissionsExceptionCode.PERMISSION_FLAG_NOT_GRANTED,
+    );
 
-    findAccessDenial.mockResolvedValue({
-      type: 'applicationNotAuthorized',
-      applicationName: 'Exa',
-    });
-
-    await expect(
-      logicFunctionExecutorService.execute({
-        logicFunctionId: 'logic-function-id',
-        workspaceId: 'workspace-id',
-        payload: {},
-        invocation: { type: 'caller', authContext },
-      }),
-    ).rejects.toMatchObject({
-      code: LogicFunctionExecutionExceptionCode.APPLICATION_NOT_AUTHORIZED,
-    });
-    expect(executeResolved).not.toHaveBeenCalled();
-  });
-
-  it('refuses a caller whose role lacks a required flag, naming it', async () => {
-    const { logicFunctionExecutorService, executeResolved } =
-      await createServiceRequiringFlags(['Use Exa']);
+    assertCanInvokeOrThrow.mockRejectedValue(permissionsException);
 
     await expect(
       logicFunctionExecutorService.execute({
         logicFunctionId: 'logic-function-id',
         workspaceId: 'workspace-id',
         payload: {},
-        invocation: { type: 'caller', authContext },
+        authContext,
       }),
-    ).rejects.toMatchObject({
-      code: LogicFunctionExecutionExceptionCode.PERMISSION_FLAG_NOT_GRANTED,
-      message: expect.stringContaining('Use Exa'),
+    ).rejects.toBe(permissionsException);
+    expect(assertCanInvokeOrThrow).toHaveBeenCalledWith({
+      authContext,
+      flatLogicFunction: expect.objectContaining({ id: 'logic-function-id' }),
     });
     expect(executeResolved).not.toHaveBeenCalled();
   });
 
-  it('runs a trigger without checking flags', async () => {
-    const { logicFunctionExecutorService, executeResolved, findAccessDenial } =
-      await createServiceRequiringFlags(['Use Exa']);
+  it('runs for the user of a user auth context', async () => {
+    const {
+      logicFunctionExecutorService,
+      executeResolved,
+      assertCanInvokeOrThrow,
+    } = await createService();
 
     await logicFunctionExecutorService.execute({
       logicFunctionId: 'logic-function-id',
       workspaceId: 'workspace-id',
       payload: {},
-      invocation: { type: 'trigger', userId: 'user-id' },
+      authContext,
     });
 
-    expect(findAccessDenial).not.toHaveBeenCalled();
+    expect(assertCanInvokeOrThrow).toHaveBeenCalledTimes(1);
     expect(executeResolved).toHaveBeenCalledWith(
-      expect.objectContaining({ userId: 'user-id' }),
+      expect.objectContaining({
+        userId: 'user-id',
+        userWorkspaceId: 'user-workspace-id',
+      }),
+    );
+  });
+
+  it('runs without a user for a system auth context', async () => {
+    const { logicFunctionExecutorService, executeResolved } =
+      await createService();
+
+    await logicFunctionExecutorService.execute({
+      logicFunctionId: 'logic-function-id',
+      workspaceId: 'workspace-id',
+      payload: {},
+      authContext: SYSTEM_AUTH_CONTEXT,
+    });
+
+    expect(executeResolved).toHaveBeenCalledWith(
+      expect.not.objectContaining({ userId: expect.anything() }),
+    );
+  });
+
+  it('runs a queued job for its user without checking the user', async () => {
+    const {
+      logicFunctionExecutorService,
+      executeResolved,
+      assertCanInvokeOrThrow,
+    } = await createService();
+
+    await logicFunctionExecutorService.executeQueuedJob({
+      logicFunctionId: 'logic-function-id',
+      workspaceId: 'workspace-id',
+      payload: {},
+      userId: 'user-id',
+      userWorkspaceId: 'user-workspace-id',
+    });
+
+    expect(assertCanInvokeOrThrow).not.toHaveBeenCalled();
+    expect(executeResolved).toHaveBeenCalledWith(
+      expect.objectContaining({
+        userId: 'user-id',
+        userWorkspaceId: 'user-workspace-id',
+      }),
     );
   });
 });

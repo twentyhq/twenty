@@ -8,6 +8,7 @@ import {
   assertUnreachable,
   findOrThrow,
   isDefined,
+  isNonEmptyArray,
 } from 'twenty-shared/utils';
 import { In, type Repository } from 'typeorm';
 
@@ -38,7 +39,7 @@ import {
   type SubscriptionUpdate,
   SubscriptionUpdateType,
 } from 'src/engine/core-modules/billing/types/billing-subscription-update.type';
-import { buildApplicationItemsForInterval } from 'src/engine/core-modules/billing/utils/build-application-items-for-interval.util';
+import { buildBillableApplicationItems } from 'src/engine/core-modules/billing/utils/build-billable-application-items.util';
 import { computeImmediateSubscriptionUpdate } from 'src/engine/core-modules/billing/utils/compute-immediate-subscription-update.util';
 import { computeSubscriptionUpdateOptions } from 'src/engine/core-modules/billing/utils/compute-subscription-update-options.util';
 import { findSellableBaseProductPriceOrThrow } from 'src/engine/core-modules/billing/utils/find-sellable-base-product-price-or-throw.util';
@@ -47,6 +48,7 @@ import { isResourceCreditPriceForSubscription } from 'src/engine/core-modules/bi
 import { isSellableCatalogPrice } from 'src/engine/core-modules/billing/utils/is-sellable-catalog-price.util';
 import { isSendInvoiceSubscription } from 'src/engine/core-modules/billing/utils/is-send-invoice-subscription.util';
 import { isSubscriptionQuantityIncrease } from 'src/engine/core-modules/billing/utils/is-subscription-quantity-increase.util';
+import { findIncreasedApplicationPriceIds } from 'src/engine/core-modules/billing/utils/find-increased-application-price-ids.util';
 import { getBaseProductSubscriptionItemOrThrow } from 'src/engine/core-modules/billing/utils/get-base-product-subscription-item-or-throw.util';
 import { getBillingPlanConfig } from 'src/engine/core-modules/billing/utils/get-billing-plan-config.util';
 import { getPlanSwitchOrThrow } from 'src/engine/core-modules/billing/utils/get-plan-switch-or-throw.util';
@@ -57,6 +59,7 @@ import { buildSubscriptionItemsUpdate } from 'src/engine/core-modules/billing/ut
 import { isSamePhaseSignature } from 'src/engine/core-modules/billing/utils/is-same-phase-signature.util';
 import { toPhaseUpdateParams } from 'src/engine/core-modules/billing/utils/to-phase-update-params.util';
 import { type SubscriptionStripePrices } from 'src/engine/core-modules/billing/types/subscription-stripe-prices.type';
+import { type AdditionalConnectedAccount } from 'src/engine/core-modules/billing/types/additional-connected-account.type';
 import { type TargetApplicationProduct } from 'src/engine/core-modules/billing/types/target-application-product.type';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { type WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
@@ -288,20 +291,24 @@ export class BillingSubscriptionUpdateService {
   // Charging and persisting share the subscription update lock so concurrent connections cannot count the same account twice
   async chargeApplicationsThenPersist<TPersisted>({
     workspaceId,
-    additionalConnectedAccountApplicationId,
+    additionalConnectedAccount,
     persist,
   }: {
     workspaceId: string;
-    additionalConnectedAccountApplicationId?: string;
+    additionalConnectedAccount?: AdditionalConnectedAccount;
     persist: () => Promise<TPersisted>;
   }): Promise<
     | { isPaymentDeclined: true }
-    | { isPaymentDeclined: false; isCharged: boolean; persisted: TPersisted }
+    | {
+        isPaymentDeclined: false;
+        chargedPriceUniversalIdentifiers: string[];
+        persisted: TPersisted;
+      }
   > {
     if (!this.billingApplicationSyncService.isApplicationBillingActive()) {
       return {
         isPaymentDeclined: false,
-        isCharged: false,
+        chargedPriceUniversalIdentifiers: [],
         persisted: await persist(),
       };
     }
@@ -318,50 +325,51 @@ export class BillingSubscriptionUpdateService {
     if (!isDefined(billingSubscription)) {
       return {
         isPaymentDeclined: false,
-        isCharged: false,
+        chargedPriceUniversalIdentifiers: [],
         persisted: await persist(),
       };
     }
 
     const applyApplicationsUpdate = (
-      chargedConnectedAccountApplicationId?: string,
+      chargedConnectedAccount?: AdditionalConnectedAccount,
     ) =>
       this.applySubscriptionUpdate({
         workspaceId,
         subscriptionId: billingSubscription.id,
         subscriptionUpdate: {
           type: SubscriptionUpdateType.APPLICATIONS,
-          additionalConnectedAccountApplicationId:
-            chargedConnectedAccountApplicationId,
+          additionalConnectedAccount: chargedConnectedAccount,
         },
       });
 
     return await this.cacheLockService.withLock(
       async () => {
-        try {
-          await applyApplicationsUpdate(
-            additionalConnectedAccountApplicationId,
-          );
-        } catch (error) {
+        const chargedPriceUniversalIdentifiers = await applyApplicationsUpdate(
+          additionalConnectedAccount,
+        ).catch((error) => {
           if (error instanceof Stripe.errors.StripeCardError) {
             this.logger.warn(
               `Application charge declined for workspace ${workspaceId}: ${error.message}`,
             );
 
-            return { isPaymentDeclined: true as const };
+            return undefined;
           }
 
           throw error;
+        });
+
+        if (!isDefined(chargedPriceUniversalIdentifiers)) {
+          return { isPaymentDeclined: true as const };
         }
 
         try {
           return {
             isPaymentDeclined: false as const,
-            isCharged: true,
+            chargedPriceUniversalIdentifiers,
             persisted: await persist(),
           };
         } catch (error) {
-          if (isDefined(additionalConnectedAccountApplicationId)) {
+          if (isDefined(additionalConnectedAccount)) {
             await applyApplicationsUpdate();
           }
 
@@ -399,12 +407,13 @@ export class BillingSubscriptionUpdateService {
   ): Promise<void> {
     await this.withSubscriptionUpdateLock({
       workspaceId,
-      update: () =>
-        this.applySubscriptionUpdate({
+      update: async () => {
+        await this.applySubscriptionUpdate({
           workspaceId,
           subscriptionId,
           subscriptionUpdate,
-        }),
+        });
+      },
     });
   }
 
@@ -432,7 +441,7 @@ export class BillingSubscriptionUpdateService {
     subscriptionId: string;
     subscriptionUpdate: SubscriptionUpdate;
     renewalDate?: Date;
-  }): Promise<void> {
+  }): Promise<string[]> {
     const subscription = await this.billingSubscriptionRepository.findOneOrFail(
       workspaceId,
       {
@@ -470,9 +479,9 @@ export class BillingSubscriptionUpdateService {
           subscribedStripeProductIds: currentPrices.applicationItems.map(
             ({ stripeProductId }) => stripeProductId,
           ),
-          additionalConnectedAccountApplicationId:
+          additionalConnectedAccount:
             subscriptionUpdate.type === SubscriptionUpdateType.APPLICATIONS
-              ? subscriptionUpdate.additionalConnectedAccountApplicationId
+              ? subscriptionUpdate.additionalConnectedAccount
               : undefined,
         },
       );
@@ -487,10 +496,16 @@ export class BillingSubscriptionUpdateService {
             ),
           );
 
+    // Stripe seats lag member changes by the seat sync delay, so plan inclusion counts members.
+    const workspaceMemberCount = isNonEmptyArray(updateApplicationProducts)
+      ? await this.billingSeatService.countWorkspaceMembers(workspaceId)
+      : 0;
+
     const toUpdateCurrentPrices = await this.computeTargetSubscriptionPrices({
       subscriptionUpdate,
       prices: { ...currentPrices, seats },
       targetApplicationProducts: updateApplicationProducts,
+      workspaceMemberCount,
     });
 
     const shouldUpdateAtPeriodEnd =
@@ -526,6 +541,7 @@ export class BillingSubscriptionUpdateService {
           subscriptionUpdate,
           prices: nextPhasePrices,
           targetApplicationProducts: updateApplicationProducts,
+          workspaceMemberCount,
         });
 
         await this.runSubscriptionScheduleUpdate({
@@ -571,6 +587,7 @@ export class BillingSubscriptionUpdateService {
           subscriptionUpdate,
           prices: nextPhasePrices,
           targetApplicationProducts: updateApplicationProducts,
+          workspaceMemberCount,
         });
 
         await this.runSubscriptionScheduleUpdate({
@@ -592,6 +609,12 @@ export class BillingSubscriptionUpdateService {
       });
     }
 
+    const increasedApplicationPriceIds = findIncreasedApplicationPriceIds({
+      targetApplicationProducts: updateApplicationProducts,
+      currentApplicationItems: currentPrices.applicationItems,
+      updatedApplicationItems: toUpdateCurrentPrices.applicationItems,
+    });
+
     const syncSubscriptionToDatabase = () =>
       this.billingSubscriptionService.syncSubscriptionToDatabase({
         workspaceId: subscription.workspaceId,
@@ -602,7 +625,7 @@ export class BillingSubscriptionUpdateService {
     if (!isDefined(renewalDate)) {
       await syncSubscriptionToDatabase();
 
-      return;
+      return increasedApplicationPriceIds;
     }
 
     await this.cacheLockService.withLock(
@@ -610,6 +633,8 @@ export class BillingSubscriptionUpdateService {
       buildBillingSubscriptionStateLockKey(subscription.stripeCustomerId),
       BILLING_SUBSCRIPTION_STATE_LOCK_OPTIONS,
     );
+
+    return increasedApplicationPriceIds;
   }
 
   private async createResourceCreditUpgradeInvoice({
@@ -962,24 +987,32 @@ export class BillingSubscriptionUpdateService {
     subscriptionUpdate,
     prices,
     targetApplicationProducts,
+    workspaceMemberCount,
   }: {
     subscriptionUpdate: SubscriptionUpdate;
     prices: SubscriptionStripePrices;
     targetApplicationProducts: TargetApplicationProduct[];
+    workspaceMemberCount: number;
   }): Promise<SubscriptionStripePrices> {
     const toUpdatePrices = await this.computeSubscriptionPricesUpdate(
       subscriptionUpdate,
       prices,
     );
 
-    const { interval } = await this.billingPriceRepository.findOneOrFail({
-      where: { stripePriceId: toUpdatePrices.baseProductPriceId },
-    });
+    const { interval, billingProduct } =
+      await this.billingPriceRepository.findOneOrFail({
+        where: { stripePriceId: toUpdatePrices.baseProductPriceId },
+        relations: ['billingProduct'],
+      });
+
+    assertIsDefinedOrThrow(billingProduct);
 
     return {
       ...toUpdatePrices,
-      applicationItems: buildApplicationItemsForInterval({
+      applicationItems: buildBillableApplicationItems({
         targetApplicationProducts,
+        workspaceMemberCount,
+        baseBillingProduct: billingProduct,
         interval,
       }),
     };

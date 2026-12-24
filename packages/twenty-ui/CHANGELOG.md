@@ -6,6 +6,8 @@
 
 `background.noisy` and `--t-background-noisy` have been removed. Use `background.primary` or `var(--t-background-primary)` for a flat page background.
 
+`TintedIconTile` takes `backgroundColor` and an optional `iconColor` instead of `color`. Rename `color` to `backgroundColor` at call sites; `iconColor` defaults to `backgroundColor`, so a one-color tile renders as before. The new `size` prop picks the tile size: `md` (16px, default) or `lg` (24px); the icon node keeps its own size. The new `shape` prop picks `rounded-square` (default) or `circle`.
+
 `ColorSample` is always a circle. The `variant` prop and the `ColorSampleVariant` type are removed; drop `variant` from call sites. The new `size` prop picks the circle size: `sm` (14px, default) or `md` (16px). To keep the old 12×16 pill, pass `style` or `className`.
 
 `IconsProvider`, `useIcons`, `Icon` (the by-name icon) and `IconProps` moved from `twenty-ui/icon` (and the root `twenty-ui` entry) to `twenty-ui/icon/provider`. The provider loads the full Tabler catalog, so `twenty-ui/icon` now ships only the named icons and icon types. Change `import { IconsProvider, useIcons } from 'twenty-ui/icon'` to `import { IconsProvider, useIcons } from 'twenty-ui/icon/provider'`.

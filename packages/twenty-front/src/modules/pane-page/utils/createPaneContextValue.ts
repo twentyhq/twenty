@@ -1,5 +1,5 @@
 import { type useStore } from 'jotai';
-import { createPath, resolvePath } from 'react-router-dom';
+import { createPath, type Path, resolvePath } from 'react-router-dom';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type AppNavigator } from '@/app/contexts/AppNavigatorContext';
@@ -19,14 +19,16 @@ export const createPaneContextValue = ({
   panePosition,
   panePageId,
   parentAppNavigator,
+  returnToSplitViewOrigin,
 }: {
   store: ReturnType<typeof useStore>;
   routeObjects: WorkspaceRouteObject[];
   panePosition: PanePosition;
   panePageId?: string;
   parentAppNavigator: AppNavigator;
+  returnToSplitViewOrigin: (firstPaneLocation: Path) => void;
 }): PaneContextValue => {
-  const getLocationOfPane = (locatedPanePosition: PanePosition) => {
+  const getLocationOfPane = (locatedPanePosition = panePosition) => {
     const currentLocation = getPaneCurrentLocation({
       store,
       panePosition,
@@ -44,7 +46,7 @@ export const createPaneContextValue = ({
   return {
     panePosition,
     isFocused: () => store.get(focusedPanePositionState.atom) === panePosition,
-    getLocation: () => getLocationOfPane(panePosition),
+    getLocation: getLocationOfPane,
     openInSecondPane: ({ to, options }) => {
       const firstPaneLocation = getLocationOfPane('first');
       const splitViewPath = isDefined(firstPaneLocation)
@@ -73,19 +75,30 @@ export const createPaneContextValue = ({
         routeObjects,
         panePosition,
         panePageId,
-        navigate: parentAppNavigator.push,
+        navigate:
+          options?.replace === true
+            ? parentAppNavigator.replace
+            : parentAppNavigator.push,
         to,
+        state: options?.state,
         options,
         shouldStayInPane: true,
       }),
-    openOutsideSplitView: (to) => {
-      parentAppNavigator.push(to);
+    openOutsideSplitView: ({ to, options }) => {
+      parentAppNavigator.push(to, options?.state, options);
+    },
+    openInFullPage: () => {
+      const paneLocation = getLocationOfPane(panePosition);
+
+      if (isDefined(paneLocation)) {
+        parentAppNavigator.push(createPath(paneLocation));
+      }
     },
     closeSecondPane: () => {
       const firstPaneLocation = getLocationOfPane('first');
 
       if (isDefined(firstPaneLocation)) {
-        parentAppNavigator.push(createPath(firstPaneLocation));
+        returnToSplitViewOrigin(firstPaneLocation);
       }
     },
   };

@@ -67,9 +67,11 @@ const getQuestionProblem = (
   return undefined;
 };
 
-export const validateWorkflowClassifyStep = (
-  step: WorkflowClassifyAction,
-): WorkflowValidationIssue[] => {
+export const validateWorkflowClassifyStep = ({
+  step,
+}: {
+  step: WorkflowClassifyAction;
+}): WorkflowValidationIssue[] => {
   const issues: WorkflowValidationIssue[] = [];
   const stepLabel = step.name ?? step.id;
   const input = step.settings?.input;
@@ -77,9 +79,10 @@ export const validateWorkflowClassifyStep = (
   if (!isNonEmptyString(input?.state)) {
     issues.push({
       severity: 'error',
-      code: 'CLASSIFY_MISSING_STATE',
+      code: 'MISSING_SETTING',
       message: `Classify step "${stepLabel}" has nothing to classify.`,
       stepId: step.id,
+      path: 'settings.input.state',
     });
   }
 

@@ -4,6 +4,7 @@ export const APPLICATION_GRANT_ROLE_METADATA_NAMES = [
   'objectPermission',
   'fieldPermission',
   'rolePermissionFlag',
+  'roleApplication',
   'rowLevelPermissionPredicateGroup',
   'rowLevelPermissionPredicate',
 ] as const;

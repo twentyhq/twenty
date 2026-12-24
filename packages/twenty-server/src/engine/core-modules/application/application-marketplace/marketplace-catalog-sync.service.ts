@@ -164,17 +164,21 @@ export class MarketplaceCatalogSyncService {
         },
       );
 
-    if (isDefined(recordedVersion?.tarballUrl)) {
+    if (
+      recordedVersion?.sourcePackage === registryPackage.name &&
+      isDefined(recordedVersion.tarballUrl) &&
+      isDefined(recordedVersion.integrity)
+    ) {
       return;
     }
 
-    const tarballUrl =
-      await this.applicationPackageFetcherService.findRegistryTarballUrl({
+    const registryArtifact =
+      await this.applicationPackageFetcherService.findRegistryArtifact({
         packageName: registryPackage.name,
         version: registryPackage.version,
       });
 
-    if (!isDefined(tarballUrl)) {
+    if (!isDefined(registryArtifact)) {
       this.logger.warn(
         `Version ${registryPackage.version} of ${registryPackage.name} left incomplete: registry gave no artifact details, retrying on the next sync`,
       );
@@ -186,7 +190,8 @@ export class MarketplaceCatalogSyncService {
       applicationRegistrationId: registration.id,
       version: registryPackage.version,
       sourcePackage: registryPackage.name,
-      tarballUrl,
+      tarballUrl: registryArtifact.tarballUrl,
+      integrity: registryArtifact.integrity,
     });
   }
 }

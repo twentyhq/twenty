@@ -30,8 +30,6 @@ import { v4 } from 'uuid';
 
 import { getFlatFieldsFromFlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/utils/get-flat-fields-for-flat-object-metadata.util';
 import { getLogicFunctionSeedSourceCodeOrThrow } from 'src/engine/core-modules/logic-function/logic-function-resource/utils/get-logic-function-seed-source-code-or-throw.util';
-import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
-import { LogicFunctionPermissionService } from 'src/engine/core-modules/logic-function/logic-function-permission/logic-function-permission.service';
 import { FindRecordsService } from 'src/engine/core-modules/record-crud/services/find-records.service';
 import { FeatureFlagService } from 'src/engine/core-modules/feature-flag/services/feature-flag.service';
 import { type WorkflowStepPositionInput } from 'src/engine/core-modules/workflow/dtos/update-workflow-step-position.input';
@@ -87,7 +85,6 @@ export class WorkflowVersionStepOperationsWorkspaceService {
     private readonly findRecordsService: FindRecordsService,
     private readonly featureFlagService: FeatureFlagService,
     private readonly workflowAiAgentStepAgentService: WorkflowAiAgentStepAgentService,
-    private readonly logicFunctionPermissionService: LogicFunctionPermissionService,
   ) {}
 
   private async findFirstActiveObjectMetadata(workspaceId: string) {
@@ -720,99 +717,6 @@ export class WorkflowVersionStepOperationsWorkspaceService {
           `WorkflowActionType '${type}' unknown`,
           WorkflowVersionStepExceptionCode.INVALID_REQUEST,
         );
-    }
-  }
-
-  // a logic function step later runs as a trigger, so whoever adds it must hold the function's flags
-  async assertCanAddLogicFunctionStepsOrThrow({
-    workspaceId,
-    authContext,
-    steps,
-    existingSteps,
-  }: {
-    workspaceId: string;
-    authContext: WorkspaceAuthContext | undefined;
-    steps: WorkflowAction[];
-    existingSteps: WorkflowAction[];
-  }): Promise<void> {
-    if (!isDefined(authContext)) {
-      return;
-    }
-
-    const existingLogicFunctionIdByStepId = new Map(
-      existingSteps.flatMap((step) =>
-        step.type === WorkflowActionType.LOGIC_FUNCTION
-          ? [[step.id, step.settings.input.logicFunctionId]]
-          : [],
-      ),
-    );
-
-    const addedLogicFunctionIds = new Set(
-      steps.flatMap((step) =>
-        step.type === WorkflowActionType.LOGIC_FUNCTION &&
-        existingLogicFunctionIdByStepId.get(step.id) !==
-          step.settings.input.logicFunctionId
-          ? [step.settings.input.logicFunctionId]
-          : [],
-      ),
-    );
-
-    if (addedLogicFunctionIds.size === 0) {
-      return;
-    }
-
-    const { flatLogicFunctionMaps } =
-      await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
-        {
-          workspaceId,
-          flatMapsKeys: ['flatLogicFunctionMaps'],
-        },
-      );
-
-    for (const logicFunctionId of addedLogicFunctionIds) {
-      const flatLogicFunction = findFlatEntityByIdInFlatEntityMaps({
-        flatEntityId: logicFunctionId,
-        flatEntityMaps: flatLogicFunctionMaps,
-      });
-
-      if (!isDefined(flatLogicFunction)) {
-        continue;
-      }
-
-      const accessDenial =
-        await this.logicFunctionPermissionService.findAccessDenial({
-          workspaceId,
-          authContext,
-          flatLogicFunction,
-        });
-
-      if (!isDefined(accessDenial)) {
-        continue;
-      }
-
-      const logicFunctionName = flatLogicFunction.name;
-
-      if (accessDenial.type === 'applicationNotAuthorized') {
-        const { applicationName } = accessDenial;
-
-        throw new WorkflowVersionStepException(
-          `Adding ${logicFunctionName} to a workflow requires access to the application ${applicationName}, which the caller's role does not authorize`,
-          WorkflowVersionStepExceptionCode.APPLICATION_NOT_AUTHORIZED,
-          {
-            userFriendlyMessage: msg`Your role does not give access to the ${applicationName} app.`,
-          },
-        );
-      }
-
-      const permissionFlagLabels = accessDenial.permissionFlagLabels.join(', ');
-
-      throw new WorkflowVersionStepException(
-        `Adding ${logicFunctionName} to a workflow requires the permissions ${permissionFlagLabels}, which the caller's role does not grant`,
-        WorkflowVersionStepExceptionCode.PERMISSION_FLAG_NOT_GRANTED,
-        {
-          userFriendlyMessage: msg`Your role does not grant the permissions ${logicFunctionName} requires: ${permissionFlagLabels}`,
-        },
-      );
     }
   }
 

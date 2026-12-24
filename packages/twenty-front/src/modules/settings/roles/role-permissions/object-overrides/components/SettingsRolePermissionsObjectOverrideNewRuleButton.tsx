@@ -2,6 +2,7 @@ import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { useOpenRowLevelPermissionRulePage } from '@/settings/roles/role-permissions/object-overrides/hooks/useOpenRowLevelPermissionRulePage';
 import { useRowLevelPermissionRulesInDraftRole } from '@/settings/roles/role-permissions/object-overrides/hooks/useRowLevelPermissionRulesInDraftRole';
+import { useBillingEntitlementPlanLabel } from '@/settings/billing/hooks/useBillingEntitlementPlanLabel';
 import { OrganizationAdornment } from '@/settings/enterprise/components/OrganizationAdornment';
 import { TooltipDelay } from '@/ui/layout/tooltip/constants/TooltipDelay';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
@@ -32,6 +33,9 @@ export const SettingsRolePermissionsObjectOverrideNewRuleButton = ({
   hasFullObjectAccess,
 }: SettingsRolePermissionsObjectOverrideNewRuleButtonProps) => {
   const { t } = useLingui();
+  const rowLevelPermissionsPlanLabel = useBillingEntitlementPlanLabel(
+    BillingEntitlementKey.RLS,
+  );
   const currentWorkspace = useAtomStateValue(currentWorkspaceState);
   const hasRowLevelPermissionsEntitlement =
     checkIfBillingEntitlementIsEnabledOnWorkspace(
@@ -57,7 +61,8 @@ export const SettingsRolePermissionsObjectOverrideNewRuleButton = ({
     <StyledContainer>
       {!hasRowLevelPermissionsEntitlement && (
         <OrganizationAdornment
-          tooltipContent={t`Upgrade to Organization to add record-level permissions`}
+          entitlementKey={BillingEntitlementKey.RLS}
+          tooltipContent={t`Upgrade to ${rowLevelPermissionsPlanLabel} to add record-level permissions`}
         />
       )}
       <Tooltip

@@ -1,5 +1,6 @@
 import { isDefined } from 'twenty-shared/utils';
 import {
+  type ApplicationPermissionGrant,
   type FieldRestrictionsManifest,
   type ObjectRecordsPermissionsManifest,
   type PermissionFlagManifest,
@@ -8,6 +9,7 @@ import {
 
 import { fromFlatObjectPermissionToObjectRecordsPermissionsManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-object-permission-to-object-records-permissions-manifest.util';
 import { fromFlatPermissionFlagToPermissionFlagManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-permission-flag-to-permission-flag-manifest.util';
+import { fromFlatRoleApplicationToApplicationPermissionGrant } from 'src/engine/metadata-modules/flat-role-application/utils/from-flat-role-application-to-application-permission-grant.util';
 import { fromFlatRoleToLegacyCompliantRoleManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-role-to-legacy-compliant-role-manifest.util';
 import { type ApplicationExportCoverageEntry } from 'src/engine/core-modules/application/application-manifest/types/application-export.type';
 import {
@@ -24,12 +26,14 @@ import { sortFlatEntitiesByUniversalIdentifier } from 'src/engine/core-modules/a
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { type UniversalFlatFieldPermission } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-field-permission.type';
 import { type UniversalFlatObjectPermission } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-object-permission.type';
+import { type UniversalFlatRoleApplication } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-role-application.type';
 import { type UniversalFlatRolePermissionFlag } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-role-permission-flag.type';
 
 type FlatRoleChild =
   | UniversalFlatObjectPermission
   | UniversalFlatFieldPermission
-  | UniversalFlatRolePermissionFlag;
+  | UniversalFlatRolePermissionFlag
+  | UniversalFlatRoleApplication;
 
 type RoleChildren = {
   objectPermissions: Omit<
@@ -47,6 +51,7 @@ type RoleChildren = {
     roleUniversalIdentifier: string;
   }[];
   permissionFlagUniversalIdentifiers: string[];
+  applicationPermissions: Required<ApplicationPermissionGrant>[];
 };
 
 export const reconstructRolesManifest = ({
@@ -100,6 +105,7 @@ export const reconstructRolesManifest = ({
         objectPermissions: [],
         fieldRestrictions: [],
         permissionFlagUniversalIdentifiers: [],
+        applicationPermissions: [],
       },
     ]),
   );
@@ -246,6 +252,25 @@ export const reconstructRolesManifest = ({
     }
   }
 
+  for (const flatRoleApplication of sortFlatEntitiesByUniversalIdentifier(
+    applicationAllFlatEntityMaps.flatRoleApplicationMaps,
+  )) {
+    if (
+      decideRoleChild({
+        metadataName: 'roleApplication',
+        flatEntity: flatRoleApplication,
+      }) === 'nested'
+    ) {
+      childrenOf(
+        flatRoleApplication.roleUniversalIdentifier,
+      )?.applicationPermissions.push(
+        fromFlatRoleApplicationToApplicationPermissionGrant({
+          flatRoleApplication,
+        }),
+      );
+    }
+  }
+
   const {
     rowLevelPermissionsByRoleUniversalIdentifier,
     coverage: rowLevelPermissionCoverage,
@@ -285,6 +310,13 @@ export const reconstructRolesManifest = ({
         rowLevelPermissionPredicates: rowLevelPermissions?.predicates,
         permissionFlagUniversalIdentifiers:
           children?.permissionFlagUniversalIdentifiers.sort(compareByCodePoint),
+        applicationPermissions: children?.applicationPermissions.sort(
+          (left, right) =>
+            compareByCodePoint(
+              left.applicationUniversalIdentifier,
+              right.applicationUniversalIdentifier,
+            ),
+        ),
       },
     });
   });

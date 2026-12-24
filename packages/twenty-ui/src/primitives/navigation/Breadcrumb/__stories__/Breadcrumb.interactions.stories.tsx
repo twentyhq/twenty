@@ -116,6 +116,31 @@ export const TruncationBehavior: Story = {
   },
 };
 
+export const TruncateAll: Story = {
+  args: {
+    truncate: 'all',
+    links: [
+      { children: 'International business development team', href: '/team' },
+      { children: 'Acme', href: '/acme' },
+      { children: LONG_CURRENT_LABEL },
+    ],
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const team = canvas.getByRole('link', {
+      name: 'International business development team',
+    });
+    const company = canvas.getByRole('link', { name: 'Acme' });
+    const current = canvas.getByText(LONG_CURRENT_LABEL);
+
+    await expect(team.clientWidth).toBeGreaterThan(0);
+    await expect(team.scrollWidth).toBeGreaterThan(team.clientWidth);
+    await expect(company.scrollWidth).toBe(company.clientWidth);
+    await expect(current.clientWidth).toBeGreaterThan(team.clientWidth);
+    await expect(current.scrollWidth).toBeGreaterThan(current.clientWidth);
+  },
+};
+
 export const SingleItem: Story = {
   args: { links: [{ children: 'Settings' }] },
   play: async ({ canvasElement }) => {

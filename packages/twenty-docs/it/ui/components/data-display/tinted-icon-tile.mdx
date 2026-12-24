@@ -1,6 +1,6 @@
 ---
 title: Riquadro icona colorato
-description: Un'icona su uno sfondo colorato derivato da un colore del tema.
+description: Un'icona su uno sfondo colorato derivato dai colori del tema.
 ---
 
 import { PageBanner } from "/snippets/page-banner.mdx"
@@ -11,7 +11,7 @@ import TintedIconTileReference from '/snippets/ui/generated/components/data-disp
 
 ## Panoramica {#overview}
 
-Passa il contenuto dell'icona tramite lo slot del nodo `icon` in minuscolo. Il riquadro deriva lo sfondo e il colore di primo piano ereditato dalla tavolozza del tema. Il contenuto dell'icona è decorativo. Mantieni un'etichetta visibile accanto a essa oppure assegna alla radice `role="img"` e un nome accessibile per un'immagine etichettata autonoma.
+Passa il contenuto dell'icona tramite lo slot del nodo `icon` in minuscolo. Il riquadro deriva il proprio sfondo dal colore del tema `backgroundColor` e il proprio primo piano ereditato da `iconColor`, il cui valore predefinito è `backgroundColor`. Il contenuto dell'icona è decorativo. Mantieni un'etichetta visibile accanto a essa oppure assegna alla radice `role="img"` e un nome accessibile per un'immagine etichettata autonoma.
 
 <StoryEmbed storyId="ui-components-data-display-tintedicontile--display" title="Icona dell'azienda su un riquadro colorato" height={100} />
 
@@ -24,7 +24,10 @@ import { Text } from 'twenty-ui/primitives/typography';
 
 export const CompanyLabel = () => (
   <Text style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-    <TintedIconTile icon={<IconBuildingSkyscraper size={16} />} color="blue" />
+    <TintedIconTile
+      icon={<IconBuildingSkyscraper size={16} />}
+      backgroundColor="blue"
+    />
     <Text>Companies</Text>
   </Text>
 );
@@ -32,7 +35,7 @@ export const CompanyLabel = () => (
 
 ## Geometria e composizione native {#geometry-and-native-composition}
 
-Il riquadro è impostato per impostazione predefinita a 16px tramite il token di spaziatura e utilizza il token piccolo per border-radius. Imposta le dimensioni e il tratto dell'icona sul nodo stesso. `style` o `className` dell'elemento radice controllano larghezza, altezza, bordo, forma e colori del riquadro; gli stili espliciti sovrascrivono i valori predefiniti della tavolozza. La grafica personalizzata deve ereditare `currentColor` quando utilizza il colore di primo piano della tavolozza.
+`size` seleziona la dimensione del riquadro: `md` (16px, predefinita) o `lg` (24px). `shape` seleziona `rounded-square` (predefinito, il token di border-radius piccolo) oppure `circle`. Imposta le dimensioni dell'icona e il tratto sul nodo stesso; il riquadro non le ridimensiona mai. Lo `style` o `className` radice controlla qualsiasi altra larghezza o altezza del riquadro, oltre a bordo, forma e colori; gli stili espliciti sovrascrivono le impostazioni predefinite della tavolozza. La grafica personalizzata deve ereditare `currentColor` quando utilizza il colore di primo piano della tavolozza.
 
 ```tsx
 import { TintedIconTile } from 'twenty-ui/components/data-display';
@@ -44,7 +47,7 @@ export const CustomCompanyTile = () => (
         <path d="M2 2h16v16H2z" />
       </svg>
     }
-    color="blue"
+    backgroundColor="blue"
     role="img"
     aria-label="Companies"
     render={<span />}
@@ -55,7 +58,7 @@ export const CustomCompanyTile = () => (
 
 Gli attributi nativi, gli eventi, `className`, `style` e `ref` si applicano al div esterno. `render` sostituisce tale destinazione tramite la composizione Base UI, mantenendo il contenuto decorativo dell'icona. Assegna un nome al controllo circostante quando componi un riquadro in un'azione.
 
-Sostituisci `Icon={CompanyIcon}` con `icon={<CompanyIcon size={16} />}`. Sposta le precedenti opzioni `size` e `stroke` nel nodo dell'icona e utilizza gli stili dell'elemento radice per dimensioni personalizzate del riquadro.
+Sostituisci `Icon={CompanyIcon}` con `icon={<CompanyIcon size={16} />}`. Sposta le precedenti opzioni `size` e `stroke` nel nodo dell'icona e utilizza gli stili dell'elemento radice per dimensioni personalizzate del riquadro. Sostituisci `color` con `backgroundColor`.
 
 ## Props
 

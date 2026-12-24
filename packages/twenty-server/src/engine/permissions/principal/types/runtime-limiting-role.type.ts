@@ -1,9 +1,8 @@
-import { type LimitingRoleRecordsPermissions } from 'src/engine/permissions/internal/types/limiting-role-records-permissions.type';
-import { type ApplicationGrants } from 'src/engine/permissions/role/types/application-grants.type';
-import { type PermissionFlagGrants } from 'src/engine/permissions/role/types/permission-flag-grants.type';
+import { type RoleAccess } from 'twenty-shared/application';
+
+import { type RoleRecordsPermissions } from 'src/engine/permissions/types/role-records-permissions.type';
 
 export type RuntimeLimitingRole = {
-  recordsPermissions: LimitingRoleRecordsPermissions;
-  permissionFlagGrants: PermissionFlagGrants;
-  applicationGrants: ApplicationGrants;
+  recordsPermissions: RoleRecordsPermissions;
+  roleAccess: RoleAccess;
 };

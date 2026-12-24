@@ -4,7 +4,7 @@ import { SettingsBillingPlansWithoutSubscription } from '@/settings/billing/comp
 import { useFormatPrices } from '@/settings/billing/hooks/useFormatPrices';
 import { usePlans } from '@/settings/billing/hooks/usePlans';
 import { type SettingsBillingPlanInterval } from '@/settings/billing/types/SettingsBillingPlanComparison';
-import { getComparedBillingPlanKeysOrThrow } from '@/settings/billing/utils/getComparedBillingPlanKeysOrThrow';
+import { getSellableBillingPlanKeys } from '@/settings/billing/utils/getSellableBillingPlanKeys';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useState } from 'react';
 import { isDefined } from 'twenty-shared/utils';
@@ -22,7 +22,7 @@ export const SettingsBillingPlansContent = () => {
     currentWorkspace?.currentBillingSubscription,
   );
 
-  const comparedPlanKeys = getComparedBillingPlanKeysOrThrow(listPlans());
+  const comparedPlanKeys = getSellableBillingPlanKeys(listPlans());
 
   if (
     !isDefined(currentPlanKey) ||

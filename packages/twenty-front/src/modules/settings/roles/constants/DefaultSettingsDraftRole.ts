@@ -13,7 +13,7 @@ export const DEFAULT_SETTINGS_DRAFT_ROLE: RoleWithPartialMembers = {
   canUpdateAllSettings: false,
   canAccessAllTools: false,
   canAccessAllApplications: false,
-  authorizedApplicationIds: [],
+  roleApplications: [],
   canAccessAllInboxChannels: false,
   isEditable: false,
   areRecordPermissionsEditable: false,

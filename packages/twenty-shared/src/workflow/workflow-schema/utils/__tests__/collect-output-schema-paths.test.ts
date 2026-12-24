@@ -1,3 +1,6 @@
+import { OUTPUT_SCHEMA_MAX_COLLECTED_PATHS } from '@/workflow/workflow-schema/constants/OutputSchemaMaxCollectedPaths';
+import { VARIABLE_PATH_MAX_LENGTH } from '@/workflow/workflow-schema/constants/VariablePathMaxLength';
+
 import { type BaseOutputSchemaV2 } from '../../types/BaseOutputSchema';
 import { collectOutputSchemaPaths } from '../collect-output-schema-paths';
 
@@ -57,5 +60,35 @@ describe('collectOutputSchemaPaths', () => {
       'data',
       'id',
     ]);
+  });
+
+  it('should stop at the maximum number of paths', () => {
+    const wideSchema: BaseOutputSchemaV2 = Object.fromEntries(
+      Array.from(
+        { length: OUTPUT_SCHEMA_MAX_COLLECTED_PATHS + 1 },
+        (_, index) => [
+          `key${index}`,
+          { isLeaf: true, type: 'string', label: 'key', value: '' },
+        ],
+      ),
+    );
+
+    expect(collectOutputSchemaPaths(wideSchema)).toHaveLength(
+      OUTPUT_SCHEMA_MAX_COLLECTED_PATHS,
+    );
+  });
+
+  it('should skip paths above the maximum length', () => {
+    expect(
+      collectOutputSchemaPaths({
+        ...testSchema,
+        ['a'.repeat(VARIABLE_PATH_MAX_LENGTH + 1)]: {
+          isLeaf: true,
+          type: 'string',
+          label: 'too long',
+          value: '',
+        },
+      }),
+    ).toEqual(['user', 'user.name', 'id']);
   });
 });

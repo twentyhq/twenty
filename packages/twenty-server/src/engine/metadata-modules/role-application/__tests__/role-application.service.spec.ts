@@ -23,20 +23,29 @@ const buildFlatApplication = (id: string): FlatApplication =>
   }) as FlatApplication;
 
 const KEPT_APPLICATION = buildFlatApplication('kept-application');
+const UPDATED_APPLICATION = buildFlatApplication('updated-application');
 const REMOVED_APPLICATION = buildFlatApplication('removed-application');
 const ADDED_APPLICATION = buildFlatApplication('added-application');
 
-const EXISTING_ROLE_APPLICATIONS = [KEPT_APPLICATION, REMOVED_APPLICATION].map(
-  (flatApplication) => ({
-    id: `role-application-${flatApplication.id}`,
-    universalIdentifier: `role-application-${flatApplication.id}`,
-    roleId: ROLE_ID,
-    roleUniversalIdentifier: ROLE_UNIVERSAL_IDENTIFIER,
-    authorizedApplicationId: flatApplication.id,
-    authorizedApplicationUniversalIdentifier:
-      flatApplication.universalIdentifier,
-  }),
-);
+const EXISTING_ROLE_APPLICATIONS = [
+  KEPT_APPLICATION,
+  UPDATED_APPLICATION,
+  REMOVED_APPLICATION,
+].map((flatApplication) => ({
+  id: `role-application-${flatApplication.id}`,
+  universalIdentifier: `role-application-${flatApplication.id}`,
+  roleId: ROLE_ID,
+  roleUniversalIdentifier: ROLE_UNIVERSAL_IDENTIFIER,
+  authorizedApplicationId: flatApplication.id,
+  authorizedApplicationUniversalIdentifier: flatApplication.universalIdentifier,
+  canAccessApplication: true,
+  canAccessAllPermissionFlags: true,
+}));
+
+const ALL_PERMISSIONS = {
+  canAccessApplication: true,
+  canAccessAllPermissionFlags: true,
+};
 
 const buildService = () => {
   const flatRole = {
@@ -83,9 +92,12 @@ const buildService = () => {
       getOrRecompute: jest.fn().mockResolvedValue({
         flatApplicationMaps: {
           byId: Object.fromEntries(
-            [KEPT_APPLICATION, REMOVED_APPLICATION, ADDED_APPLICATION].map(
-              (flatApplication) => [flatApplication.id, flatApplication],
-            ),
+            [
+              KEPT_APPLICATION,
+              UPDATED_APPLICATION,
+              REMOVED_APPLICATION,
+              ADDED_APPLICATION,
+            ].map((flatApplication) => [flatApplication.id, flatApplication]),
           ),
           idByUniversalIdentifier: {},
         },
@@ -107,14 +119,26 @@ const buildService = () => {
 };
 
 describe('RoleApplicationService', () => {
-  it('replaces the role set: creates the added grant and deletes the removed one', async () => {
+  it('replaces the role set: creates, updates and deletes entries', async () => {
     const { service, validateBuildAndRunWorkspaceMigration } = buildService();
 
     await service.upsertRoleApplications({
       workspaceId: WORKSPACE_ID,
       input: {
         roleId: ROLE_ID,
-        authorizedApplicationIds: [KEPT_APPLICATION.id, ADDED_APPLICATION.id],
+        roleApplications: [
+          { authorizedApplicationId: KEPT_APPLICATION.id, ...ALL_PERMISSIONS },
+          {
+            authorizedApplicationId: UPDATED_APPLICATION.id,
+            canAccessApplication: true,
+            canAccessAllPermissionFlags: false,
+          },
+          {
+            authorizedApplicationId: ADDED_APPLICATION.id,
+            canAccessApplication: false,
+            canAccessAllPermissionFlags: false,
+          },
+        ],
       },
     });
 
@@ -124,7 +148,7 @@ describe('RoleApplicationService', () => {
       allFlatEntityOperationByMetadataName,
       applicationUniversalIdentifier,
     } = validateBuildAndRunWorkspaceMigration.mock.calls[0][0];
-    const { flatEntityToCreate, flatEntityToDelete } =
+    const { flatEntityToCreate, flatEntityToUpdate, flatEntityToDelete } =
       allFlatEntityOperationByMetadataName.roleApplication;
 
     expect(applicationUniversalIdentifier).toBe(
@@ -137,6 +161,14 @@ describe('RoleApplicationService', () => {
         ADDED_APPLICATION.universalIdentifier,
       applicationUniversalIdentifier:
         WORKSPACE_CUSTOM_APPLICATION_UNIVERSAL_IDENTIFIER,
+      canAccessApplication: false,
+      canAccessAllPermissionFlags: false,
+    });
+    expect(flatEntityToUpdate).toHaveLength(1);
+    expect(flatEntityToUpdate[0]).toMatchObject({
+      universalIdentifier: `role-application-${UPDATED_APPLICATION.id}`,
+      canAccessApplication: true,
+      canAccessAllPermissionFlags: false,
     });
     expect(
       flatEntityToDelete.map(
@@ -149,23 +181,56 @@ describe('RoleApplicationService', () => {
   it('runs no migration when the set is unchanged', async () => {
     const { service, validateBuildAndRunWorkspaceMigration } = buildService();
 
-    const authorizedApplicationIds = await service.upsertRoleApplications({
+    const roleApplications = await service.upsertRoleApplications({
       workspaceId: WORKSPACE_ID,
       input: {
         roleId: ROLE_ID,
-        authorizedApplicationIds: [
-          KEPT_APPLICATION.id,
-          REMOVED_APPLICATION.id,
-          KEPT_APPLICATION.id,
-        ],
+        roleApplications: [
+          KEPT_APPLICATION,
+          UPDATED_APPLICATION,
+          REMOVED_APPLICATION,
+        ].map(({ id }) => ({
+          authorizedApplicationId: id,
+          ...ALL_PERMISSIONS,
+        })),
       },
     });
 
     expect(validateBuildAndRunWorkspaceMigration).not.toHaveBeenCalled();
-    expect(authorizedApplicationIds).toEqual([
+    expect(
+      roleApplications.map(
+        ({ authorizedApplicationId }) => authorizedApplicationId,
+      ),
+    ).toEqual([
       KEPT_APPLICATION.id,
+      UPDATED_APPLICATION.id,
       REMOVED_APPLICATION.id,
     ]);
+  });
+
+  it('rejects an application listed twice', async () => {
+    const { service, validateBuildAndRunWorkspaceMigration } = buildService();
+
+    await expect(
+      service.upsertRoleApplications({
+        workspaceId: WORKSPACE_ID,
+        input: {
+          roleId: ROLE_ID,
+          roleApplications: [
+            {
+              authorizedApplicationId: KEPT_APPLICATION.id,
+              ...ALL_PERMISSIONS,
+            },
+            {
+              authorizedApplicationId: KEPT_APPLICATION.id,
+              canAccessApplication: false,
+              canAccessAllPermissionFlags: false,
+            },
+          ],
+        },
+      }),
+    ).rejects.toMatchObject({ code: PermissionsExceptionCode.INVALID_ARG });
+    expect(validateBuildAndRunWorkspaceMigration).not.toHaveBeenCalled();
   });
 
   it('rejects an application that is not installed in the workspace', async () => {
@@ -175,7 +240,13 @@ describe('RoleApplicationService', () => {
       workspaceId: WORKSPACE_ID,
       input: {
         roleId: ROLE_ID,
-        authorizedApplicationIds: [KEPT_APPLICATION.id, 'unknown-application'],
+        roleApplications: [
+          { authorizedApplicationId: KEPT_APPLICATION.id, ...ALL_PERMISSIONS },
+          {
+            authorizedApplicationId: 'unknown-application',
+            ...ALL_PERMISSIONS,
+          },
+        ],
       },
     });
 
@@ -192,7 +263,7 @@ describe('RoleApplicationService', () => {
     await expect(
       service.upsertRoleApplications({
         workspaceId: WORKSPACE_ID,
-        input: { roleId: 'unknown-role', authorizedApplicationIds: [] },
+        input: { roleId: 'unknown-role', roleApplications: [] },
       }),
     ).rejects.toMatchObject({ code: PermissionsExceptionCode.ROLE_NOT_FOUND });
   });

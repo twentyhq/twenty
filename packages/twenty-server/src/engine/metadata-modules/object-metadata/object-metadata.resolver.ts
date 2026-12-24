@@ -286,7 +286,7 @@ export class ObjectMetadataResolver {
     });
   }
 
-  @ResolveField(() => String, { nullable: true })
+  @ResolveField(() => String)
   @UseGuards(NoPermissionGuard)
   async labelPlural(
     @Parent() objectMetadata: ObjectMetadataDTO,
@@ -301,7 +301,7 @@ export class ObjectMetadataResolver {
     );
   }
 
-  @ResolveField(() => String, { nullable: true })
+  @ResolveField(() => String)
   @UseGuards(NoPermissionGuard)
   async labelSingular(
     @Parent() objectMetadata: ObjectMetadataDTO,

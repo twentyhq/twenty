@@ -22,7 +22,6 @@ import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.ent
 import { EmailComposerService } from 'src/engine/core-modules/tool/tools/email-tool/email-composer.service';
 import { AuthUserWorkspaceId } from 'src/engine/decorators/auth/auth-user-workspace-id.decorator';
 import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorator';
-import { ConnectedAccountMetadataService } from 'src/engine/metadata-modules/connected-account/connected-account-metadata.service';
 import { SendEmailOutputDTO } from 'src/modules/messaging/message-outbound-manager/dtos/send-email-output.dto';
 import { SendEmailInput } from 'src/modules/messaging/message-outbound-manager/dtos/send-email.input';
 import { SendEmailService } from 'src/modules/messaging/message-outbound-manager/services/send-email.service';
@@ -55,7 +54,6 @@ export class SendEmailResolver {
   private readonly logger = new Logger(SendEmailResolver.name);
 
   constructor(
-    private readonly connectedAccountMetadataService: ConnectedAccountMetadataService,
     private readonly emailComposerService: EmailComposerService,
     private readonly fileEmailAttachmentService: FileEmailAttachmentService,
     private readonly sendEmailService: SendEmailService,
@@ -71,12 +69,6 @@ export class SendEmailResolver {
     @Context() context: I18nContext,
   ): Promise<SendEmailOutputDTO> {
     try {
-      await this.connectedAccountMetadataService.verifyUsableByCaller({
-        id: input.connectedAccountId,
-        userWorkspaceId,
-        workspaceId: workspace.id,
-      });
-
       const result = await this.emailComposerService.composeEmail({
         parameters: {
           recipients: {
@@ -91,7 +83,7 @@ export class SendEmailResolver {
           files: input.files ?? [],
           inReplyTo: input.inReplyTo,
         },
-        context: { workspaceId: workspace.id },
+        context: { workspaceId: workspace.id, userWorkspaceId },
         operation: EmailOperation.SEND,
       });
 

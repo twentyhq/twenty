@@ -7,6 +7,7 @@ import { join } from 'path';
 
 import { isAxiosError } from 'axios';
 import bytes from 'bytes';
+import semver from 'semver';
 import { type Manifest } from 'twenty-shared/application';
 import { FileFolder } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
@@ -17,11 +18,17 @@ import { z } from 'zod';
 
 import { buildBundledApplicationPackageJson } from 'src/engine/core-modules/application/application-bundled/utils/build-bundled-application-package-json.util';
 import { findBundledApplication } from 'src/engine/core-modules/application/application-bundled/utils/find-bundled-application.util';
+import { assertTarballIntegrityOrThrow } from 'src/engine/core-modules/application/application-package/utils/assert-tarball-integrity-or-throw.util';
+import { assertTarballShasumOrThrow } from 'src/engine/core-modules/application/application-package/utils/assert-tarball-shasum-or-throw.util';
 import { assertValidNpmPackageName } from 'src/engine/core-modules/application/application-package/utils/assert-valid-npm-package-name.util';
+import { computeTarballIntegrity } from 'src/engine/core-modules/application/application-package/utils/compute-tarball-integrity.util';
 import { extractTarballSecurely } from 'src/engine/core-modules/application/application-package/utils/extract-tarball-securely.util';
 import { assertValidNpmVersionSpec } from 'src/engine/core-modules/application/application-package/utils/is-valid-npm-version-spec.util';
+import { pickSha512Integrity } from 'src/engine/core-modules/application/application-package/utils/pick-sha512-integrity.util';
 import { readJsonFileOrThrow } from 'src/engine/core-modules/application/application-package/utils/read-json-file.util';
+import { resolveExpectedTarballIntegrityOrThrow } from 'src/engine/core-modules/application/application-registration-version/utils/resolve-expected-tarball-integrity-or-throw.util';
 import { resolvePackageContentDir } from 'src/engine/core-modules/application/application-package/utils/tarball-utils';
+import { ApplicationRegistrationVersionService } from 'src/engine/core-modules/application/application-registration-version/application-registration-version.service';
 import { ApplicationRegistrationEntity } from 'src/engine/core-modules/application/application-registration/application-registration.entity';
 import { ApplicationRegistrationSourceType } from 'src/engine/core-modules/application/application-registration/enums/application-registration-source-type.enum';
 import { ApplicationEntity } from 'src/engine/core-modules/application/application.entity';
@@ -48,11 +55,26 @@ export type ResolvedPackage = {
   manifest: Manifest;
   packageJson: PackageJson;
   registryTarballUrl?: string;
+  tarballIntegrity?: string;
+};
+
+type RegistryArtifact = {
+  version: string;
+  tarballUrl: string;
+  integrity: string | null;
+  shasum: string | null;
 };
 
 const registryVersionMetadataSchema = z.object({
   name: z.string(),
-  dist: z.object({ tarball: z.string().optional() }).optional(),
+  version: z.string(),
+  dist: z
+    .object({
+      tarball: z.string().optional(),
+      integrity: z.string().optional(),
+      shasum: z.string().optional(),
+    })
+    .optional(),
 });
 
 @Injectable()
@@ -63,6 +85,7 @@ export class ApplicationPackageFetcherService implements OnModuleInit {
     private readonly twentyConfigService: TwentyConfigService,
     private readonly fileStorageService: FileStorageService,
     private readonly secureHttpClientService: SecureHttpClientService,
+    private readonly applicationRegistrationVersionService: ApplicationRegistrationVersionService,
     // Tarball lookup keyed by ApplicationRegistration id (catalog rows have null ownerWorkspaceId).
     // eslint-disable-next-line twenty/prefer-workspace-scoped-repository
     @InjectRepository(FileEntity)
@@ -120,10 +143,11 @@ export class ApplicationPackageFetcherService implements OnModuleInit {
           );
         }
 
-        return this.resolveFromNpm(
-          appRegistration.sourcePackage,
-          options?.targetVersion,
-        );
+        return this.resolveFromNpm({
+          applicationRegistrationId: appRegistration.id,
+          sourcePackage: appRegistration.sourcePackage,
+          targetVersion: options?.targetVersion,
+        });
       case ApplicationRegistrationSourceType.TARBALL:
         return this.resolveFromTarball(appRegistration);
       case ApplicationRegistrationSourceType.BUNDLED:
@@ -137,23 +161,23 @@ export class ApplicationPackageFetcherService implements OnModuleInit {
     }
   }
 
-  async findRegistryTarballUrl({
+  async findRegistryArtifact({
     packageName,
     version,
   }: {
     packageName: string;
     version: string;
-  }): Promise<string | null> {
+  }): Promise<Pick<RegistryArtifact, 'tarballUrl' | 'integrity'> | null> {
     try {
       assertValidNpmPackageName(packageName);
       assertValidNpmVersionSpec(version);
 
-      return await this.fetchRegistryTarballUrlOrThrow(
-        this.twentyConfigService.get('APP_REGISTRY_URL'),
-        packageName,
-        version,
-        this.twentyConfigService.get('APP_REGISTRY_TOKEN'),
-      );
+      return await this.fetchRegistryArtifactOrThrow({
+        registryUrl: this.twentyConfigService.get('APP_REGISTRY_URL'),
+        sourcePackage: packageName,
+        versionSpec: version,
+        authToken: this.twentyConfigService.get('APP_REGISTRY_TOKEN'),
+      });
     } catch (error) {
       if (!(error instanceof ApplicationException)) {
         throw error;
@@ -175,10 +199,15 @@ export class ApplicationPackageFetcherService implements OnModuleInit {
     }
   }
 
-  private async resolveFromNpm(
-    sourcePackage: string,
-    targetVersion?: string,
-  ): Promise<ResolvedPackage> {
+  private async resolveFromNpm({
+    applicationRegistrationId,
+    sourcePackage,
+    targetVersion,
+  }: {
+    applicationRegistrationId: string;
+    sourcePackage: string;
+    targetVersion?: string;
+  }): Promise<ResolvedPackage> {
     const workDir = join(APP_FETCHER_TMPDIR, v4());
 
     await fs.mkdir(workDir, { recursive: true });
@@ -193,18 +222,58 @@ export class ApplicationPackageFetcherService implements OnModuleInit {
 
       assertValidNpmVersionSpec(versionSpec);
 
-      const tarballUrl = await this.fetchRegistryTarballUrlOrThrow(
+      const {
+        version,
+        tarballUrl,
+        integrity: registryIntegrity,
+        shasum: registryShasum,
+      } = await this.fetchRegistryArtifactOrThrow({
         registryUrl,
         sourcePackage,
         versionSpec,
         authToken,
-      );
+      });
+      const packageReference = `${sourcePackage}@${version}`;
+
+      const recordedVersion =
+        await this.applicationRegistrationVersionService.findOneByApplicationRegistrationIdAndVersion(
+          { applicationRegistrationId, version },
+        );
+      const expectedIntegrity = resolveExpectedTarballIntegrityOrThrow({
+        recordedIntegrity:
+          recordedVersion?.sourcePackage === sourcePackage
+            ? recordedVersion.integrity
+            : undefined,
+        registryIntegrity,
+        packageReference,
+      });
 
       const tarballBuffer = await this.downloadTarball(
         tarballUrl,
         registryUrl,
         authToken,
       );
+
+      if (isDefined(expectedIntegrity)) {
+        assertTarballIntegrityOrThrow({
+          tarball: tarballBuffer,
+          expectedIntegrity,
+          packageReference,
+        });
+      } else {
+        // Some private registries announce no sha512: the first install pins what it downloaded
+        this.logger.warn(
+          `Registry gave no sha512 integrity for ${packageReference}, recording the one of the downloaded tarball`,
+        );
+
+        if (isDefined(registryShasum)) {
+          assertTarballShasumOrThrow({
+            tarball: tarballBuffer,
+            expectedShasum: registryShasum,
+            packageReference,
+          });
+        }
+      }
 
       const tarballPath = join(workDir, 'package.tgz');
 
@@ -229,12 +298,22 @@ export class ApplicationPackageFetcherService implements OnModuleInit {
         );
       }
 
+      // The integrity was checked for the registry's version, the install records the declared one
+      if (packageJson.version !== version) {
+        throw new ApplicationException(
+          `Downloaded package declares version ${packageJson.version} but the registry resolved ${packageReference}`,
+          ApplicationExceptionCode.PACKAGE_RESOLUTION_FAILED,
+        );
+      }
+
       return {
         extractedDir: contentDir,
         cleanupDir: workDir,
         manifest,
         packageJson,
         registryTarballUrl: tarballUrl,
+        tarballIntegrity:
+          expectedIntegrity ?? computeTarballIntegrity(tarballBuffer),
       };
     } catch (error) {
       await this.cleanupExtractedDir(workDir);
@@ -385,12 +464,17 @@ export class ApplicationPackageFetcherService implements OnModuleInit {
     };
   }
 
-  private async fetchRegistryTarballUrlOrThrow(
-    registryUrl: string,
-    sourcePackage: string,
-    versionSpec: string,
-    authToken?: string,
-  ): Promise<string> {
+  private async fetchRegistryArtifactOrThrow({
+    registryUrl,
+    sourcePackage,
+    versionSpec,
+    authToken,
+  }: {
+    registryUrl: string;
+    sourcePackage: string;
+    versionSpec: string;
+    authToken?: string;
+  }): Promise<RegistryArtifact> {
     const encodedName = encodeURIComponent(sourcePackage);
     const encodedVersionSpec = encodeURIComponent(versionSpec);
     const baseUrl = registryUrl.replace(/\/$/, '');
@@ -442,6 +526,18 @@ export class ApplicationPackageFetcherService implements OnModuleInit {
       );
     }
 
+    const requestedVersion = semver.valid(versionSpec);
+
+    if (
+      isDefined(requestedVersion) &&
+      requestedVersion !== semver.valid(metadata.version)
+    ) {
+      throw new ApplicationException(
+        `Registry resolved ${sourcePackage}@${versionSpec} to version ${metadata.version}`,
+        ApplicationExceptionCode.PACKAGE_RESOLUTION_FAILED,
+      );
+    }
+
     const tarballUrl = metadata.dist?.tarball;
 
     if (!tarballUrl) {
@@ -451,7 +547,12 @@ export class ApplicationPackageFetcherService implements OnModuleInit {
       );
     }
 
-    return tarballUrl;
+    return {
+      version: metadata.version,
+      tarballUrl,
+      integrity: pickSha512Integrity(metadata.dist?.integrity),
+      shasum: metadata.dist?.shasum ?? null,
+    };
   }
 
   private async downloadTarball(

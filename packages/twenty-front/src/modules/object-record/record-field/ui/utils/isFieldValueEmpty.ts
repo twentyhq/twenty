@@ -9,6 +9,8 @@ import { isFieldAddress } from '@/object-record/record-field/ui/types/guards/isF
 import { isFieldAddressValue } from '@/object-record/record-field/ui/types/guards/isFieldAddressValue';
 import { isFieldArray } from '@/object-record/record-field/ui/types/guards/isFieldArray';
 import { isFieldArrayValue } from '@/object-record/record-field/ui/types/guards/isFieldArrayValue';
+import { isFieldAvatar } from '@/object-record/record-field/ui/types/guards/isFieldAvatar';
+import { isFieldAvatarValue } from '@/object-record/record-field/ui/types/guards/isFieldAvatarValue';
 import { isFieldBoolean } from '@/object-record/record-field/ui/types/guards/isFieldBoolean';
 import { isFieldFiles } from '@/object-record/record-field/ui/types/guards/isFieldFiles';
 import { isFieldFilesValue } from '@/object-record/record-field/ui/types/guards/isFieldFilesValue';
@@ -131,6 +133,15 @@ export const isFieldValueEmpty = ({
       !isFieldFullNameValue(fieldValue) ||
       (isValueEmpty(fieldValue?.firstName) &&
         isValueEmpty(fieldValue?.lastName))
+    );
+  }
+
+  if (isFieldAvatar(fieldDefinition)) {
+    return (
+      !isFieldAvatarValue(fieldValue) ||
+      (isValueEmpty(fieldValue.iconName) &&
+        isValueEmpty(fieldValue.emoji) &&
+        !isNonEmptyArray(fieldValue.files))
     );
   }
 

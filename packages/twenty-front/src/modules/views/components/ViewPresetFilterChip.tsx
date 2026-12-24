@@ -1,8 +1,9 @@
-import { SortOrFilterChip } from '@/views/components/SortOrFilterChip';
+import { getOperandSegmentLabel } from '@/object-record/object-filter-dropdown/utils/getOperandSegmentLabel';
 import { getViewPresetFilterLabel } from '@/views/utils/getViewPresetFilterLabel';
 import { useLingui } from '@lingui/react/macro';
-import { type ViewPresetFilter } from 'twenty-shared/types';
+import { ViewFilterOperand, type ViewPresetFilter } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
+import { FilterChip } from 'twenty-ui/components/input';
 import { IconFilter } from 'twenty-ui/icon';
 
 type ViewPresetFilterChipProps = {
@@ -16,12 +17,21 @@ export const ViewPresetFilterChip = ({
 
   const { labelKey, labelValue } = getViewPresetFilterLabel(presetFilter);
 
+  const fieldLabel = t(labelKey);
+
   return (
-    <SortOrFilterChip
-      labelKey={t(labelKey)}
-      labelValue={isDefined(labelValue) ? `: ${t(labelValue)}` : ''}
-      Icon={IconFilter}
-      type="filter"
-    />
+    <FilterChip.Root aria-label={t`${fieldLabel} filter`}>
+      <FilterChip.Property startIcon={<IconFilter />} disabled>
+        {fieldLabel}
+      </FilterChip.Property>
+      {isDefined(labelValue) && (
+        <>
+          <FilterChip.Operator disabled>
+            {getOperandSegmentLabel({ operand: ViewFilterOperand.IS })}
+          </FilterChip.Operator>
+          <FilterChip.Value disabled>{t(labelValue)}</FilterChip.Value>
+        </>
+      )}
+    </FilterChip.Root>
   );
 };

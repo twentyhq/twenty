@@ -97,7 +97,9 @@
       "ShouldExpandNodeInitiallyProps": "components/data-display/JsonTree/types/ShouldExpandNodeInitiallyProps",
       "StackIconProps": "components/data-display/StackIcon/types/StackIconProps",
       "TextLinkProps": "components/data-display/TextLink/types/TextLinkProps",
-      "TintedIconTileProps": "components/data-display/TintedIconTile/types/TintedIconTileProps"
+      "TintedIconTileProps": "components/data-display/TintedIconTile/types/TintedIconTileProps",
+      "TintedIconTileShape": "components/data-display/TintedIconTile/types/TintedIconTileShape",
+      "TintedIconTileSize": "components/data-display/TintedIconTile/types/TintedIconTileSize"
     }
   },
   "components/feedback": {
@@ -142,6 +144,7 @@
       "CurrencyPicker": "components/input/CurrencyPicker/CurrencyPicker",
       "DatePicker": "components/input/DatePicker/DatePicker",
       "EmojiPicker": "components/input/EmojiPicker/EmojiPicker",
+      "FilterChip": "components/input/FilterChip/FilterChip",
       "FormFieldRow": "components/input/FormFieldRow/FormFieldRow",
       "IconButton": "components/input/IconButton/IconButton",
       "ImageInput": "components/input/ImageInput/ImageInput",
@@ -174,6 +177,10 @@
       "DatePickerHeaderProps": "components/input/DatePicker/types/DatePickerHeaderProps",
       "DatePickerProps": "components/input/DatePicker/types/DatePickerProps",
       "EmojiPickerProps": "components/input/EmojiPicker/types/EmojiPickerProps",
+      "FilterChipActionProps": "components/input/FilterChip/types/FilterChipActionProps",
+      "FilterChipInputProps": "components/input/FilterChip/types/FilterChipInputProps",
+      "FilterChipRootProps": "components/input/FilterChip/types/FilterChipRootProps",
+      "FilterChipSegmentProps": "components/input/FilterChip/types/FilterChipSegmentProps",
       "FormFieldRowProps": "components/input/FormFieldRow/types/FormFieldRowProps",
       "IconButtonProps": "components/input/IconButton/types/IconButtonProps",
       "IconButtonSize": "components/input/IconButton/types/IconButtonSize",
@@ -364,6 +371,7 @@
       "IconCheckbox": "icon/components/TablerIcons",
       "IconChecks": "icon/components/TablerIcons",
       "IconChevronDown": "icon/components/TablerIcons",
+      "ExpansionChevron": "icon/components/ExpansionChevron",
       "IconChevronLeft": "icon/components/TablerIcons",
       "IconChevronRight": "icon/components/TablerIcons",
       "IconChevronRightPipe": "icon/components/TablerIcons",

@@ -34,11 +34,13 @@ const StyledSummaryButton = styled.button`
 type ThinkingStepsSummaryTriggerProps = {
   label: ReactNode;
   hasChevron: boolean;
+  isExpanded: boolean;
 };
 
 export const ThinkingStepsSummaryTrigger = ({
   label,
   hasChevron,
+  isExpanded,
 }: ThinkingStepsSummaryTriggerProps) => (
   <Collapsible.Trigger
     render={
@@ -46,6 +48,6 @@ export const ThinkingStepsSummaryTrigger = ({
     }
   >
     {label}
-    {hasChevron && <ThinkingStepsChevron />}
+    {hasChevron && <ThinkingStepsChevron isExpanded={isExpanded} />}
   </Collapsible.Trigger>
 );

@@ -9,20 +9,25 @@ export const applyWorkflowAiAgentScopeApplicationChange = ({
   applicationUniversalIdentifier: string;
   isGranted: boolean;
 }): AiRunScope => {
-  const otherApplicationUniversalIdentifiers = (
-    scope?.applicationUniversalIdentifiers ?? []
+  const otherApplicationPermissions = (
+    scope?.applicationPermissions ?? []
   ).filter(
-    (existingUniversalIdentifier) =>
-      existingUniversalIdentifier !== applicationUniversalIdentifier,
+    (applicationPermission) =>
+      applicationPermission.applicationUniversalIdentifier !==
+      applicationUniversalIdentifier,
   );
 
   return {
     ...scope,
-    applicationUniversalIdentifiers: isGranted
+    applicationPermissions: isGranted
       ? [
-          ...otherApplicationUniversalIdentifiers,
-          applicationUniversalIdentifier,
+          ...otherApplicationPermissions,
+          {
+            applicationUniversalIdentifier,
+            canAccessApplication: true,
+            canAccessAllPermissionFlags: true,
+          },
         ]
-      : otherApplicationUniversalIdentifiers,
+      : otherApplicationPermissions,
   };
 };

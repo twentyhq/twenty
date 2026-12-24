@@ -136,6 +136,11 @@ export class McpToolProvider implements ToolProvider {
   }: Pick<ToolContext, 'workspaceId' | 'application' | 'authContext'>): Promise<
     FlatMcpServer[]
   > {
+    // an application's servers check their caller, so a context without one reaches none
+    if (!isDefined(authContext)) {
+      return [];
+    }
+
     const { flatMcpServerMaps } =
       await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
         {
@@ -155,13 +160,12 @@ export class McpToolProvider implements ToolProvider {
           applicationId: mcpServer.applicationId,
           operation: 'trigger',
           workspaceCustomApplicationId:
-            authContext?.workspace.workspaceCustomApplicationId,
+            authContext.workspace.workspaceCustomApplicationId,
         }),
     );
 
     const unauthorizedApplicationIds =
       await this.applicationAccessService.findUnauthorizedApplicationIds({
-        workspaceId,
         authContext,
         applicationIds: reachableMcpServers.map(
           ({ applicationId }) => applicationId,

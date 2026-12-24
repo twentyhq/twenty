@@ -6,6 +6,7 @@ import { assertIsDefinedOrThrow } from 'twenty-shared/utils';
 import { AppNavigatorContext } from '@/app/contexts/AppNavigatorContext';
 import { useWorkspaceRouteObjects } from '@/app/routing/components/WorkspaceRouteObjectsProvider';
 import { PaneContext } from '@/pane-page/contexts/PaneContext';
+import { useReturnToSplitViewOrigin } from '@/pane-page/hooks/useReturnToSplitViewOrigin';
 import { type PanePosition } from '@/pane-page/types/PanePosition';
 import { createPaneContextValue } from '@/pane-page/utils/createPaneContextValue';
 import { createPaneNavigator } from '@/pane-page/utils/createPaneNavigator';
@@ -27,6 +28,9 @@ export const PaneNavigatorProvider = ({
   const store = useStore();
 
   assertIsDefinedOrThrow(parentAppNavigator);
+
+  const { returnToSplitViewOrigin } =
+    useReturnToSplitViewOrigin(parentAppNavigator);
 
   const navigationContext = useMemo(
     () => ({
@@ -58,8 +62,16 @@ export const PaneNavigatorProvider = ({
         panePosition,
         panePageId,
         parentAppNavigator,
+        returnToSplitViewOrigin,
       }),
-    [panePageId, panePosition, parentAppNavigator, routeObjects, store],
+    [
+      panePageId,
+      panePosition,
+      parentAppNavigator,
+      returnToSplitViewOrigin,
+      routeObjects,
+      store,
+    ],
   );
 
   return (

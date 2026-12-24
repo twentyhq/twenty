@@ -25,6 +25,7 @@ const StyledCommandMenuItemContainer = styled(motion.div)`
 `;
 
 const StyledWrapper = styled.div`
+  contain: inline-size;
   flex: 1 1 0;
   min-width: 0;
   overflow: hidden;

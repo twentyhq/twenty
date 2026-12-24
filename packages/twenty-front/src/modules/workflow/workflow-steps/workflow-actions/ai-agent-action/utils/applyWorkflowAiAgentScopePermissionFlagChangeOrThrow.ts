@@ -7,18 +7,13 @@ export const applyWorkflowAiAgentScopePermissionFlagChangeOrThrow = ({
   scope,
   permissionFlagKey,
   isGranted,
-  applicationPermissionFlagUniversalIdentifiers = [],
 }: {
   scope: AiRunScope | undefined;
   permissionFlagKey: string;
   isGranted: boolean;
-  applicationPermissionFlagUniversalIdentifiers?: string[];
 }): AiRunScope => {
   const universalIdentifier =
-    PERMISSION_FLAG_UNIVERSAL_IDENTIFIER_BY_TYPE.get(permissionFlagKey) ??
-    (applicationPermissionFlagUniversalIdentifiers.includes(permissionFlagKey)
-      ? permissionFlagKey
-      : undefined);
+    PERMISSION_FLAG_UNIVERSAL_IDENTIFIER_BY_TYPE.get(permissionFlagKey);
 
   if (!isDefined(universalIdentifier)) {
     throw new CustomError(

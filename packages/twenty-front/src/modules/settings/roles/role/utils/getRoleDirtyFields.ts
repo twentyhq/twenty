@@ -8,6 +8,23 @@ const sortById = <TItem extends { id: string }>(
   items: TItem[] | null | undefined,
 ) => (items ?? []).toSorted(sortByProperty('id'));
 
+const getComparableRoleApplications = (
+  roleApplications: RoleWithPartialMembers['roleApplications'],
+) =>
+  roleApplications
+    .map(
+      ({
+        authorizedApplicationId,
+        canAccessApplication,
+        canAccessAllPermissionFlags,
+      }) => ({
+        authorizedApplicationId,
+        canAccessApplication,
+        canAccessAllPermissionFlags,
+      }),
+    )
+    .toSorted(sortByProperty('authorizedApplicationId'));
+
 export const getRoleDirtyFields = (
   draftRole: RoleWithPartialMembers,
   persistedRole: RoleWithPartialMembers | undefined,
@@ -23,9 +40,9 @@ export const getRoleDirtyFields = (
       draftRole.permissionFlags?.map(({ flag }) => flag).sort() ?? [],
       persistedRole.permissionFlags?.map(({ flag }) => flag).sort() ?? [],
     ),
-    authorizedApplicationIds: isDeeplyEqual(
-      draftRole.authorizedApplicationIds.toSorted(),
-      persistedRole.authorizedApplicationIds.toSorted(),
+    roleApplications: isDeeplyEqual(
+      getComparableRoleApplications(draftRole.roleApplications),
+      getComparableRoleApplications(persistedRole.roleApplications),
     ),
     rowLevelPermissionPredicates: isDeeplyEqual(
       sortById(draftRole.rowLevelPermissionPredicates),

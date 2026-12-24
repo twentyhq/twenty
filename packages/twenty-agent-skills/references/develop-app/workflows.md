@@ -34,7 +34,7 @@ Workflows created at runtime go through the core workflow API (`createCoreWorkfl
   - Generate step: no agent. It carries its own `instructions`, `modelId`, `modelConfiguration` and `scope` and runs once, with no conversation, no human input and no waiting.
   - Agent step: runs one of the app's agents, named with `agentUniversalIdentifier`. Only this kind takes `humanInputInstructions` and `conversation`; a Generate step with either fails validation.
 - Both kinds take the step's `prompt`, `responseFormat` and `workspaceMemberId` (the member the agent's conversation is with).
-- `scope` is what the step's AI may reach on top of the permissions of whoever runs the workflow: the grants `canReadAllObjectRecords`, `objectPermissions`, `fieldPermissions`, `permissionFlagUniversalIdentifiers`, `canAccessAllApplications`, `applicationUniversalIdentifiers`, ... with no identity and no row-level rules. A scope keeps these names; a role declares the same access in `recordsPermissions` instead. It resolves like a role whose all-records flags default to off: object actions and permission flags it doesn't grant are denied, system objects stay readable unless it grants more, and unlisted fields follow their object. A Generate step without a `scope` gets no data tools; an Agent step runs with its agent's role.
+- `scope` is what the step's AI may reach on top of the permissions of whoever runs the workflow: the grants `canReadAllObjectRecords`, `objectPermissions`, `fieldPermissions`, `permissionFlagUniversalIdentifiers`, `canAccessAllApplications`, `applicationPermissions` (per app: `applicationUniversalIdentifier`, `canAccessApplication`, `canAccessAllPermissionFlags`), ... with no identity and no row-level rules. A scope keeps these names; a role declares the same access in `recordsPermissions` instead. It resolves like a role whose all-records flags default to off: object actions and permission flags it doesn't grant are denied, system objects stay readable unless it grants more, and unlisted fields follow their object. A Generate step without a `scope` gets no data tools; an Agent step runs with its agent's role.
 - A step can only name an agent the app exports. `twenty app pull` reports as unsupported a workflow on any other agent, or with a stored step that has human input instructions or a conversation but no agent.
 
 ## Email and Calendar Steps
@@ -55,6 +55,7 @@ Workflows created at runtime go through the core workflow API (`createCoreWorkfl
 - Trigger type: manual record selection.
 - The selected record is the trigger payload — no wrapping `record` field.
 - Reference fields with `{{trigger.<field>}}`. Do not use `{{trigger.record.<field>}}`.
+- For workflows created through the core API only (`defineWorkflow` rejects it): to show the button only for some records, set `settings.conditionalAvailability` to a command menu rule. It needs `SINGLE_RECORD` availability, or saving the trigger fails. It may only read active fields of that object, by `fieldUniversalIdentifier` on `currentRecord`, or `activateCoreWorkflowVersion` fails.
 
 ## Lifecycle Through the Core Workflow API
 

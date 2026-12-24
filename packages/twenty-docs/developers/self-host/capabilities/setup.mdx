@@ -134,6 +134,18 @@ When enabled, only users with `canAccessFullAdminPanel` can create additional wo
 
 Without a valid enterprise key (`ENTERPRISE_KEY`), an instance can hold at most 5 workspaces.
 
+### Limiting Server Admins to One Workspace
+
+To stop server admins from joining workspaces created by other people, set:
+
+```bash
+IS_SERVER_ADMIN_LIMITED_TO_ONE_WORKSPACE=true  # default: false
+```
+
+When enabled, an account with admin panel or impersonation access that already belongs to a workspace cannot join another one, for example through an invitation. Twenty refuses the join with "Accounts with admin panel or impersonation access cannot join another workspace on this server." The account can still create workspaces and sign in to the workspaces it already belongs to. Existing memberships are kept.
+
+This variable is environment-only: set it in your `.env` file and restart. It cannot be changed through the admin panel.
+
 ## Gmail & Google Calendar Integration
 
 ### Create Google Cloud Project

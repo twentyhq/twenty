@@ -5,12 +5,14 @@ import { type FlatEntityToCreateDeleteUpdate } from 'src/engine/metadata-modules
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { fromCreateViewSortInputToFlatViewSortToCreate } from 'src/engine/metadata-modules/flat-view-sort/utils/from-create-view-sort-input-to-flat-view-sort-to-create.util';
 import { fromUpdateViewSortInputToFlatViewSortToUpdateOrThrow } from 'src/engine/metadata-modules/flat-view-sort/utils/from-update-view-sort-input-to-flat-view-sort-to-update-or-throw.util';
+import { isSameViewSort } from 'src/engine/metadata-modules/flat-view-sort/utils/is-same-view-sort.util';
 import {
   type CompleteViewChildrenMaps,
   type CompleteViewSortSpec,
 } from 'src/engine/metadata-modules/flat-view/types/complete-view-children.type';
 import { findViewChildren } from 'src/engine/metadata-modules/flat-view/utils/find-view-children.util';
 import { takeFirstMatch } from 'src/engine/metadata-modules/flat-view/utils/take-first-match.util';
+import { replaceFlatEntities } from 'src/engine/metadata-modules/overrides/utils/replace-flat-entities.util';
 
 export const buildViewSortFlatOperations = ({
   viewId,
@@ -28,6 +30,7 @@ export const buildViewSortFlatOperations = ({
   'flatFieldMetadataMaps' | 'flatViewMaps' | 'flatViewSortMaps'
 >): FlatEntityToCreateDeleteUpdate<'viewSort'> => {
   const unmatchedFlatViewSorts = findViewChildren({
+    metadataName: 'viewSort',
     flatEntityMaps: flatViewSortMaps,
     viewId,
   });
@@ -78,6 +81,10 @@ export const buildViewSortFlatOperations = ({
           },
           flatViewSortMaps,
           flatFieldMetadataMaps,
+          callerApplicationUniversalIdentifier:
+            flatApplication.universalIdentifier,
+          workspaceCustomApplicationUniversalIdentifier:
+            flatApplication.universalIdentifier,
         }),
       );
 
@@ -111,7 +118,21 @@ export const buildViewSortFlatOperations = ({
     });
   }
 
-  operations.flatEntityToDelete = unmatchedFlatViewSorts;
+  const replacement = replaceFlatEntities({
+    metadataName: 'viewSort',
+    flatEntitiesToRemove: unmatchedFlatViewSorts,
+    flatEntitiesToCreate: operations.flatEntityToCreate,
+    flatEntityMaps: flatViewSortMaps,
+    isSameElement: isSameViewSort,
+    workspaceCustomApplicationUniversalIdentifier:
+      flatApplication.universalIdentifier,
+  });
 
-  return operations;
+  return {
+    ...replacement,
+    flatEntityToUpdate: [
+      ...operations.flatEntityToUpdate,
+      ...replacement.flatEntityToUpdate,
+    ],
+  };
 };

@@ -23,7 +23,6 @@ import {
   type WorkflowManifest,
   normalizeLegacyCompliantRoleManifest,
 } from 'twenty-shared/application';
-import { buildDeviceConditionalEvaluationNode } from 'twenty-shared/conditional-evaluation';
 import {
   AggregateOperations,
   FieldMetadataType,
@@ -69,6 +68,7 @@ import { fromPageLayoutManifestToUniversalFlatPageLayout } from 'src/engine/core
 import { fromPageLayoutTabManifestToUniversalFlatPageLayoutTab } from 'src/engine/core-modules/application/application-manifest/converters/from-page-layout-tab-manifest-to-universal-flat-page-layout-tab.util';
 import { fromPageLayoutWidgetManifestToUniversalFlatPageLayoutWidget } from 'src/engine/core-modules/application/application-manifest/converters/from-page-layout-widget-manifest-to-universal-flat-page-layout-widget.util';
 import { fromFlatPermissionFlagToPermissionFlagManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-permission-flag-to-permission-flag-manifest.util';
+import { fromFlatRoleApplicationToApplicationPermissionGrant } from 'src/engine/metadata-modules/flat-role-application/utils/from-flat-role-application-to-application-permission-grant.util';
 import { fromFlatRoleToLegacyCompliantRoleManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-role-to-legacy-compliant-role-manifest.util';
 import { fromFlatRowLevelPermissionPredicateGroupToLegacyRowLevelPermissionPredicateGroupManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-row-level-permission-predicate-group-to-legacy-row-level-permission-predicate-group-manifest.util';
 import { fromFlatRowLevelPermissionPredicateToLegacyRowLevelPermissionPredicateManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-row-level-permission-predicate-to-legacy-row-level-permission-predicate-manifest.util';
@@ -92,6 +92,7 @@ import { fromViewManifestToUniversalFlatView } from 'src/engine/core-modules/app
 import { fromFlatWorkflowToWorkflowManifest } from 'src/engine/core-modules/application/application-manifest/converters/from-flat-workflow-to-workflow-manifest.util';
 import { fromWorkflowManifestToUniversalFlatWorkflowOrThrow } from 'src/engine/core-modules/application/application-manifest/converters/from-workflow-manifest-to-universal-flat-workflow-or-throw.util';
 import { fromViewSortManifestToUniversalFlatViewSort } from 'src/engine/core-modules/application/application-manifest/converters/from-view-sort-manifest-to-universal-flat-view-sort.util';
+import { fromApplicationPermissionGrantToUniversalFlatRoleApplication } from 'src/engine/metadata-modules/flat-role-application/utils/from-application-permission-grant-to-universal-flat-role-application.util';
 import { ALL_UNIVERSAL_FLAT_ENTITY_PROPERTIES_TO_COMPARE_AND_STRINGIFY } from 'src/engine/metadata-modules/flat-entity/constant/all-universal-flat-entity-properties-to-compare-and-stringify.constant';
 import { getFlatFieldMetadataMock } from 'src/engine/metadata-modules/flat-field-metadata/__mocks__/get-flat-field-metadata.mock';
 import { getFlatIndexMetadataMock } from 'src/engine/metadata-modules/flat-index-metadata/__mocks__/get-flat-index-metadata.mock';
@@ -132,6 +133,7 @@ const VIEW_FIELD_MANIFEST: ViewFieldManifest = {
     limit: 1,
   },
   label: 'Open opportunities',
+  conditionalAvailability: 'device == "DESKTOP"',
 };
 
 const STANDALONE_VIEW_FIELD_MANIFEST: StandaloneViewFieldManifest = {
@@ -218,7 +220,7 @@ const PAGE_LAYOUT_WIDGET_MANIFEST: NormalizedPageLayoutWidgetManifest = {
   type: WidgetType.FIELDS,
   objectUniversalIdentifier: OBJECT_UID,
   conditionalDisplay: { device: 'DESKTOP' },
-  conditionalAvailability: buildDeviceConditionalEvaluationNode('MOBILE'),
+  conditionalAvailability: 'device == "MOBILE"',
   position: { layoutMode: PageLayoutTabLayoutMode.VERTICAL_LIST, index: 0 },
   configuration: {
     configurationType: 'FIELDS',
@@ -230,7 +232,7 @@ const PAGE_LAYOUT_WIDGET_MANIFEST: NormalizedPageLayoutWidgetManifest = {
 const PAGE_LAYOUT_TAB_MANIFEST: NormalizedPageLayoutTabManifest = {
   universalIdentifier: PAGE_LAYOUT_TAB_UID,
   title: 'Overview',
-  conditionalAvailability: buildDeviceConditionalEvaluationNode('DESKTOP'),
+  conditionalAvailability: 'device == "DESKTOP"',
   position: 0,
   icon: 'IconHome',
   layoutMode: PageLayoutTabLayoutMode.VERTICAL_LIST,
@@ -261,7 +263,7 @@ const NAVIGATION_MENU_ITEM_MANIFEST: Required<
   nativePageKey: 'workflows',
   builtInSectionKey: 'favorites',
   visibleItemLimit: 10,
-  conditionalAvailability: buildDeviceConditionalEvaluationNode('DESKTOP'),
+  conditionalAvailability: 'device == "DESKTOP"',
   parentUniversalIdentifier: '88888888-8888-4888-8888-888888888888',
   viewUniversalIdentifier: VIEW_UID,
   targetObjectUniversalIdentifier: OBJECT_UID,
@@ -281,6 +283,7 @@ const NESTED_VIEW_CHILD_GAPS = {
 const ROLE_UID = 'abababab-abab-4bab-8bab-abababababab';
 const OBJECT_PERMISSION_UID = 'acacacac-acac-4cac-8cac-acacacacacac';
 const PERMISSION_FLAG_UID = 'aeaeaeae-aeae-4eae-8eae-aeaeaeaeaeae';
+const AUTHORIZED_APPLICATION_UID = 'adadadad-adad-4dad-8dad-adadadadadad';
 
 const OBJECT_RECORDS_PERMISSIONS_MANIFEST: ObjectRecordsPermissionsManifest = {
   universalIdentifier: OBJECT_PERMISSION_UID,
@@ -603,10 +606,7 @@ const EXPORTED_KINDS: ExportedKind[] = [
     ),
     renamedProperties: { universalRelationScope: 'relationScope' },
     workspaceLocalProperties: ['isActive', 'universalOverrides'],
-    knownGaps: {
-      conditionalAvailability:
-        'no manifest slot; a view field carrying one is written without it',
-    },
+    knownGaps: {},
   },
   {
     metadataName: 'viewFilter',
@@ -619,7 +619,7 @@ const EXPORTED_KINDS: ExportedKind[] = [
       }),
     ),
     renamedProperties: {},
-    workspaceLocalProperties: [],
+    workspaceLocalProperties: ['isActive', 'universalOverrides'],
     knownGaps: NESTED_VIEW_CHILD_GAPS,
   },
   {
@@ -634,7 +634,7 @@ const EXPORTED_KINDS: ExportedKind[] = [
       }),
     ),
     renamedProperties: {},
-    workspaceLocalProperties: [],
+    workspaceLocalProperties: ['isActive', 'universalOverrides'],
     knownGaps: NESTED_VIEW_CHILD_GAPS,
   },
   {
@@ -648,7 +648,7 @@ const EXPORTED_KINDS: ExportedKind[] = [
       }),
     ),
     renamedProperties: {},
-    workspaceLocalProperties: [],
+    workspaceLocalProperties: WORKSPACE_LOCAL_PROPERTIES,
     knownGaps: NESTED_VIEW_CHILD_GAPS,
   },
   {
@@ -677,7 +677,7 @@ const EXPORTED_KINDS: ExportedKind[] = [
       }),
     ),
     renamedProperties: {},
-    workspaceLocalProperties: [],
+    workspaceLocalProperties: ['isActive', 'universalOverrides'],
     knownGaps: NESTED_VIEW_CHILD_GAPS,
   },
   {
@@ -848,6 +848,37 @@ const EXPORTED_KINDS: ExportedKind[] = [
     knownGaps: NESTED_ROLE_CHILD_GAPS,
   },
   {
+    metadataName: 'roleApplication',
+    emittedProperties: Object.keys(
+      fromFlatRoleToLegacyCompliantRoleManifest({
+        flatRole: fromRoleManifestToUniversalFlatRole({
+          roleManifest: normalizeLegacyCompliantRoleManifest({
+            role: ROLE_MANIFEST,
+            applicationUniversalIdentifier: APP_UID,
+          }),
+          applicationUniversalIdentifier: APP_UID,
+          now: NOW,
+        }),
+        children: {
+          applicationPermissions: [
+            fromFlatRoleApplicationToApplicationPermissionGrant({
+              flatRoleApplication:
+                fromApplicationPermissionGrantToUniversalFlatRoleApplication({
+                  applicationPermissionGrant: {
+                    applicationUniversalIdentifier: AUTHORIZED_APPLICATION_UID,
+                  },
+                  ...ROLE_CHILD_CONVERSION_CONTEXT,
+                }),
+            }),
+          ],
+        },
+      }).applicationPermissions?.[0] ?? {},
+    ),
+    renamedProperties: {},
+    workspaceLocalProperties: [],
+    knownGaps: NESTED_ROLE_CHILD_GAPS,
+  },
+  {
     metadataName: 'rowLevelPermissionPredicateGroup',
     emittedProperties: Object.keys(
       fromFlatRowLevelPermissionPredicateGroupToLegacyRowLevelPermissionPredicateGroupManifest(
@@ -958,7 +989,7 @@ const EXPORTED_KINDS: ExportedKind[] = [
       exportWorkflowManifestOrThrow(WORKFLOW_MANIFEST),
     ),
     renamedProperties: { versionDefinitionHash: 'version' },
-    workspaceLocalProperties: ['isPrivate'],
+    workspaceLocalProperties: ['isPrivate', 'runAs'],
     knownGaps: {
       isSystem: 'system workflows are reported as excluded',
       lastPublishedCoreWorkflowVersionId:
@@ -989,6 +1020,8 @@ const EXPORTED_KINDS: ExportedKind[] = [
         'API key role assignments are reported as excluded, only agent roles are exported',
       webhookUniversalIdentifier:
         'webhook role assignments are reported as excluded, only agent roles are exported',
+      workflowUniversalIdentifier:
+        'workflow role assignments are reported as excluded, only agent roles are exported',
       isSystemSideEffect:
         'only the system holds a role for a member this way, and member role assignments are reported as excluded',
     },

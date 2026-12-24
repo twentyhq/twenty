@@ -37,6 +37,8 @@ import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/
 import { LogicFunctionExecutionResultDTO } from 'src/engine/metadata-modules/logic-function/dtos/logic-function-execution-result.dto';
 import { fromLogicFunctionExecuteResultToDTO } from 'src/engine/metadata-modules/logic-function/utils/from-logic-function-execute-result-to-dto.util';
 import { PermissionsGraphqlApiExceptionFilter } from 'src/engine/permissions/utils/permissions-graphql-api-exception.filter';
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
+import { AuthContext } from 'src/engine/decorators/auth/auth-context.decorator';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import {
   WorkflowVersionStepException,
@@ -236,6 +238,7 @@ export class WorkflowVersionStepResolver {
   async testMcpToolStep(
     @AuthWorkspace() workspace: WorkspaceEntity,
     @AuthUserWorkspaceId() userWorkspaceId: string,
+    @AuthContext() authContext: WorkspaceAuthContext,
     @Args('input')
     {
       workflowVersionId,
@@ -258,6 +261,7 @@ export class WorkflowVersionStepResolver {
       workspace,
       workflowApplication: flatApplication,
       userWorkspaceId,
+      authContext,
     });
   }
 
@@ -280,8 +284,7 @@ export class WorkflowVersionStepResolver {
   @UseGuards(AccessPolicyGuard(WORKFLOW_CODE_STEP_ACCESS_POLICY))
   async testWorkflowCodeStep(
     @AuthWorkspace() workspace: WorkspaceEntity,
-    @AuthUser() { id: userId }: AuthContextUser,
-    @AuthUserWorkspaceId() userWorkspaceId: string,
+    @AuthContext() authContext: WorkspaceAuthContext,
     @Args('input')
     { workflowVersionId, code, payload }: TestWorkflowCodeStepInput,
   ): Promise<LogicFunctionExecutionResultDTO> {
@@ -295,8 +298,7 @@ export class WorkflowVersionStepResolver {
       flatApplication,
       code,
       payload,
-      userId,
-      userWorkspaceId,
+      authContext,
       workflowId,
     });
 

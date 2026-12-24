@@ -10,7 +10,6 @@ import { settingsPersistedRoleFamilyState } from '@/settings/roles/states/settin
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 import { useSetAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useSetAtomFamilyState';
 import { getOperationName } from '~/utils/getOperationName';
-import { toLegacyInboxChannelPermission } from 'twenty-shared/application';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import { useApolloClient, useMutation } from '@apollo/client/react';
@@ -127,7 +126,7 @@ export const useSaveDraftRoleToDB = ({
   };
 
   const upsertRoleApplicationsForRole = async (targetRoleId: string) => {
-    if (!isDefined(dirtyFields.authorizedApplicationIds)) {
+    if (!isDefined(dirtyFields.roleApplications)) {
       return;
     }
 
@@ -135,7 +134,17 @@ export const useSaveDraftRoleToDB = ({
       variables: {
         upsertRoleApplicationsInput: {
           roleId: targetRoleId,
-          authorizedApplicationIds: draftRole.authorizedApplicationIds,
+          roleApplications: draftRole.roleApplications.map(
+            ({
+              authorizedApplicationId,
+              canAccessApplication,
+              canAccessAllPermissionFlags,
+            }) => ({
+              authorizedApplicationId,
+              canAccessApplication,
+              canAccessAllPermissionFlags,
+            }),
+          ),
         },
       },
       refetchQueries: [getOperationName(GET_ROLES) ?? ''],
@@ -144,7 +153,7 @@ export const useSaveDraftRoleToDB = ({
 
   const roleValues: Omit<
     RoleWithPartialMembers,
-    RoleValueOutsideTheForm | 'permissionFlags' | 'authorizedApplicationIds'
+    RoleValueOutsideTheForm | 'permissionFlags' | 'roleApplications'
   > = {
     label: draftRole.label,
     description: draftRole.description,
@@ -167,7 +176,7 @@ export const useSaveDraftRoleToDB = ({
       variables: {
         createRoleInput: {
           id: roleId,
-          ...toLegacyInboxChannelPermission(roleValues),
+          ...roleValues,
         },
       },
       refetchQueries: [getOperationName(GET_ROLES) ?? ''],
@@ -238,7 +247,7 @@ export const useSaveDraftRoleToDB = ({
         variables: {
           updateRoleInput: {
             id: roleId,
-            update: toLegacyInboxChannelPermission(roleValues),
+            update: roleValues,
           },
         },
         refetchQueries: [getOperationName(GET_ROLES) ?? ''],

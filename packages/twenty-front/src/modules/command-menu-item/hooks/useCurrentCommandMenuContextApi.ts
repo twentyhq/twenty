@@ -1,10 +1,9 @@
 import { aiChatThreadParticipantsState } from '@/ai-chat/threads/states/aiChatThreadParticipantsState';
-import { inboxSelectedChannelViewSelector } from '@/inbox/states/selectors/inboxSelectedChannelViewSelector';
 import { inboxThreadStatusByThreadIdFamilySelector } from '@/inbox/states/selectors/inboxThreadStatusByThreadIdFamilySelector';
 import { currentUserState } from '@/auth/states/currentUserState';
-import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { EMPTY_COMMAND_MENU_CONTEXT_API } from '@/command-menu-item/constants/EmptyCommandMenuContextApi';
 import { commandMenuTargetObjectPermissionsSelector } from '@/command-menu-item/states/commandMenuTargetObjectPermissionsSelector';
+import { useConditionalAvailabilityCurrentUserContext } from '@/conditional-availability/conditional-availability-user-context/hooks/useConditionalAvailabilityCurrentUserContext';
 import { getCommandMenuContextApiObjectPermissions } from '@/command-menu-item/utils/getCommandMenuContextApiObjectPermissions';
 import { contextStoreCurrentNativePageKeyComponentState } from '@/context-store/states/contextStoreCurrentNativePageKeyComponentState';
 import { contextStoreCurrentObjectMetadataItemIdComponentState } from '@/context-store/states/contextStoreCurrentObjectMetadataItemIdComponentState';
@@ -24,11 +23,10 @@ import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
 import { recordStoreRecordsSelector } from '@/object-record/record-store/states/selectors/recordStoreRecordsSelector';
 import { recordIndexIdFromContextStoreComponentSelector } from '@/object-record/record-index/states/selectors/recordIndexIdFromContextStoreComponentSelector';
 import { currentPageLayoutIdState } from '@/page-layout/states/currentPageLayoutIdState';
-import { permissionFlagMapSelector } from '@/settings/roles/states/permissionFlagMapSelector';
-import { getWorkspaceFeatureFlagsMap } from '@/workspace/utils/getWorkspaceFeatureFlagsMap';
 import { isDashboardInEditModeComponentState } from '@/page-layout/states/isDashboardInEditModeComponentState';
 import { viewFromViewIdFamilySelector } from '@/views/states/selectors/viewFromViewIdFamilySelector';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
+import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { useAtomComponentSelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorValue';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
@@ -42,15 +40,14 @@ import {
   type CommandMenuContextApi,
 } from 'twenty-shared/types';
 import { isDefined, resolveObjectMetadataLabel } from 'twenty-shared/utils';
-import { useLocation } from 'react-router-dom';
+import { useIsMobile } from 'twenty-ui/utilities';
 
-import { isInboxPath } from '~/utils/isInboxPath';
+import { FeatureFlagKey } from '~/generated-metadata/graphql';
 
 export const useCurrentCommandMenuContextApi = (): CommandMenuContextApi => {
   const workspaceSurface = useWorkspaceSurface();
   const isInSidePanel = workspaceSurface.type === 'side-panel';
   const contextStoreInstanceId = useContextStoreInstanceId();
-  const location = useLocation();
 
   const contextStoreCurrentObjectMetadataItemId = useAtomComponentStateValue(
     contextStoreCurrentObjectMetadataItemIdComponentState,
@@ -117,19 +114,9 @@ export const useCurrentCommandMenuContextApi = (): CommandMenuContextApi => {
     aiChatThreadParticipants.isLoaded
       ? (recordIds ?? [])
       : [];
-  const inboxSelectedChannelView = useAtomStateValue(
-    inboxSelectedChannelViewSelector,
-  );
   const inboxThreadStatusByThreadId = useAtomFamilySelectorValue(
     inboxThreadStatusByThreadIdFamilySelector,
-    {
-      threadIds: inboxStatusThreadIds,
-      // Every menu on the inbox page, the open chat's included, files the
-      // chats of the channel on screen for the channel
-      channelId: isInboxPath(location.pathname)
-        ? (inboxSelectedChannelView?.channelId ?? null)
-        : null,
-    },
+    inboxStatusThreadIds,
   );
 
   // Records shared below the role's access level carry their own permissions, which availability expressions read per record
@@ -202,13 +189,17 @@ export const useCurrentCommandMenuContextApi = (): CommandMenuContextApi => {
 
   const isSelectAll = contextStoreTargetedRecordsRule.mode === 'exclusion';
 
-  const currentWorkspace = useAtomStateValue(currentWorkspaceState);
+  const currentUserContext = useConditionalAvailabilityCurrentUserContext();
 
-  const featureFlags = getWorkspaceFeatureFlagsMap(
-    currentWorkspace?.featureFlags,
+  const isCommandMenuItemConditionalAvailabilityEnabled = useIsFeatureEnabled(
+    FeatureFlagKey.IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED,
   );
 
-  const permissionFlagMap = useAtomStateValue(permissionFlagMapSelector);
+  const hasCurrentRecord = isCommandMenuItemConditionalAvailabilityEnabled
+    ? !isSelectAll && selectedRecords.length === 1
+    : pageType === ContextStorePageType.Record;
+
+  const isMobile = useIsMobile();
 
   const currentUser = useAtomStateValue(currentUserState);
   const canImpersonate = currentUser?.canImpersonate === true;
@@ -235,8 +226,9 @@ export const useCurrentCommandMenuContextApi = (): CommandMenuContextApi => {
     numberOfSelectedRecords: contextStoreNumberOfSelectedRecords,
     objectPermissions,
     selectedRecords,
-    featureFlags,
-    permissionFlags: permissionFlagMap,
+    currentRecord: hasCurrentRecord ? (selectedRecords[0] ?? null) : null,
+    ...currentUserContext,
+    device: isMobile ? 'MOBILE' : 'DESKTOP',
     targetObjectReadPermissions,
     targetObjectWritePermissions,
     canImpersonate,

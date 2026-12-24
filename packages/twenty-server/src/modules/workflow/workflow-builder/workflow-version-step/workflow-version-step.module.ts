@@ -1,7 +1,6 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
-import { LogicFunctionPermissionModule } from 'src/engine/core-modules/logic-function/logic-function-permission/logic-function-permission.module';
 import { FeatureFlagModule } from 'src/engine/core-modules/feature-flag/feature-flag.module';
 import { WorkflowVersionCoreModule } from 'src/engine/core-modules/workflow/workflow-version-core.module';
 import { AiAgentModule } from 'src/engine/metadata-modules/ai/ai-agent/ai-agent.module';
@@ -26,7 +25,6 @@ import { RecordCrudModule } from 'src/engine/core-modules/record-crud/record-cru
     WorkspaceManyOrAllFlatEntityMapsCacheModule,
     WorkflowVersionCoreModule,
     RecordCrudModule,
-    LogicFunctionPermissionModule,
   ],
   providers: [
     WorkflowVersionStepOperationsWorkspaceService,

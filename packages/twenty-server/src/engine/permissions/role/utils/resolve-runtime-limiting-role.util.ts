@@ -3,13 +3,16 @@ import {
   type AiRunScopeObjectPermission,
   hasAiRunScopeRepeatedEntries,
 } from 'twenty-shared/ai';
+import {
+  buildRoleAccessFromGrants,
+  isTwentyPermissionFlagGrantedByRoleAccess,
+} from 'twenty-shared/application';
 import { FieldMetadataType } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
-import { buildIsPermissionFlagGranted } from 'src/engine/permissions/role/utils/build-is-permission-flag-granted.util';
 import { buildResolveMorphRelationPermissionFieldIds } from 'src/engine/metadata-modules/role/utils/build-resolve-morph-relation-permission-field-ids.util';
 import { computeRoleRecordsPermissions } from 'src/engine/permissions/role/utils/compute-role-records-permissions.util';
 import {
@@ -45,19 +48,24 @@ const narrowRecordsPermissionsToExplicitDenies = ({
     objects[objectPermission.objectMetadataId] = {
       canCreateAllRecords:
         grantedObjectRecordsPermissions.canCreateAllRecords &&
-        objectPermission.canUpdateObjectRecords !== false,
+        (!isDefined(objectPermission.canUpdateObjectRecords) ||
+          objectPermission.canUpdateObjectRecords),
       canReadAllRecords:
         grantedObjectRecordsPermissions.canReadAllRecords &&
-        objectPermission.canReadObjectRecords !== false,
+        (!isDefined(objectPermission.canReadObjectRecords) ||
+          objectPermission.canReadObjectRecords),
       canUpdateAllRecords:
         grantedObjectRecordsPermissions.canUpdateAllRecords &&
-        objectPermission.canUpdateObjectRecords !== false,
+        (!isDefined(objectPermission.canUpdateObjectRecords) ||
+          objectPermission.canUpdateObjectRecords),
       canSoftDeleteAllRecords:
         grantedObjectRecordsPermissions.canSoftDeleteAllRecords &&
-        objectPermission.canSoftDeleteObjectRecords !== false,
+        (!isDefined(objectPermission.canSoftDeleteObjectRecords) ||
+          objectPermission.canSoftDeleteObjectRecords),
       canDestroyAllRecords:
         grantedObjectRecordsPermissions.canDestroyAllRecords &&
-        objectPermission.canDestroyObjectRecords !== false,
+        (!isDefined(objectPermission.canDestroyObjectRecords) ||
+          objectPermission.canDestroyObjectRecords),
       unreadableFields: grantedObjectRecordsPermissions.unreadableFields,
       uneditableFields: grantedObjectRecordsPermissions.uneditableFields,
     };
@@ -89,7 +97,7 @@ export const resolveRuntimeLimitingRole = ({
 }): RuntimeLimitingRole => {
   if (hasAiRunScopeRepeatedEntries(scope)) {
     throw new PermissionsException(
-      'An AI run scope lists an object or field more than once',
+      'An AI run scope lists an object, field or application more than once',
       PermissionsExceptionCode.INVALID_ARG,
     );
   }
@@ -110,18 +118,7 @@ export const resolveRuntimeLimitingRole = ({
     return objectMetadataId;
   };
 
-  const permissionFlagGrants = {
-    canUpdateAllSettings: scope.canUpdateAllSettings ?? false,
-    canAccessAllTools: scope.canAccessAllTools ?? false,
-    permissionFlagUniversalIdentifiers:
-      scope.permissionFlagUniversalIdentifiers ?? [],
-  };
-
-  const isPermissionFlagGranted = buildIsPermissionFlagGranted({
-    role: permissionFlagGrants,
-    permissionFlagUniversalIdentifiers:
-      permissionFlagGrants.permissionFlagUniversalIdentifiers,
-  });
+  const roleAccess = buildRoleAccessFromGrants({ grants: scope });
 
   const objectPermissions = (scope.objectPermissions ?? []).map(
     (objectPermission) => ({
@@ -148,7 +145,11 @@ export const resolveRuntimeLimitingRole = ({
       canSoftDeleteAllObjectRecords:
         scope.canSoftDeleteAllObjectRecords ?? false,
       canDestroyAllObjectRecords: scope.canDestroyAllObjectRecords ?? false,
-      isPermissionFlagGranted,
+      isPermissionFlagGranted: (permissionFlag) =>
+        isTwentyPermissionFlagGrantedByRoleAccess({
+          roleAccess,
+          permissionFlag,
+        }),
       isPrincipalBaseAccessRole: false,
       areSystemObjectsReadableByDefault: true,
       objectPermissions,
@@ -210,11 +211,6 @@ export const resolveRuntimeLimitingRole = ({
       recordsPermissions: flagGrantedRecordsPermissions,
       objectPermissions,
     }),
-    permissionFlagGrants,
-    applicationGrants: {
-      canAccessAllApplications: scope.canAccessAllApplications ?? false,
-      applicationUniversalIdentifiers:
-        scope.applicationUniversalIdentifiers ?? [],
-    },
+    roleAccess,
   };
 };

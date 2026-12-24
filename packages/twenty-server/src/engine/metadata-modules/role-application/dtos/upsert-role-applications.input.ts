@@ -1,8 +1,31 @@
 import { Field, InputType } from '@nestjs/graphql';
 
-import { IsArray, IsNotEmpty, IsUUID } from 'class-validator';
+import { Type } from 'class-transformer';
+import {
+  IsArray,
+  IsBoolean,
+  IsNotEmpty,
+  IsUUID,
+  ValidateNested,
+} from 'class-validator';
 
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
+
+@InputType()
+export class RoleApplicationInput {
+  @IsUUID()
+  @IsNotEmpty()
+  @Field(() => UUIDScalarType)
+  authorizedApplicationId: string;
+
+  @IsBoolean()
+  @Field()
+  canAccessApplication: boolean;
+
+  @IsBoolean()
+  @Field()
+  canAccessAllPermissionFlags: boolean;
+}
 
 @InputType()
 export class UpsertRoleApplicationsInput {
@@ -12,7 +35,8 @@ export class UpsertRoleApplicationsInput {
   roleId: string;
 
   @IsArray()
-  @IsUUID('all', { each: true })
-  @Field(() => [UUIDScalarType])
-  authorizedApplicationIds: string[];
+  @ValidateNested({ each: true })
+  @Type(() => RoleApplicationInput)
+  @Field(() => [RoleApplicationInput])
+  roleApplications: RoleApplicationInput[];
 }

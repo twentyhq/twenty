@@ -121,6 +121,27 @@ describe('VerifyEmail', () => {
     );
   });
 
+  it('keeps the plan picked before signing up when going back to the SignInUp page', async () => {
+    verifyEmailAndGetWorkspaceAgnosticTokenMock.mockResolvedValue(undefined);
+
+    const billingCheckoutSession = JSON.stringify({
+      plan: 'ORGANIZATION_V2',
+      interval: 'Month',
+      requirePaymentMethod: true,
+    });
+    const nextPath = `/welcome?billingCheckoutSession=${billingCheckoutSession}`;
+
+    renderVerifyEmail(
+      `${VERIFY_EMAIL_URL}&nextPath=${encodeURIComponent(nextPath)}`,
+    );
+
+    await waitFor(() => {
+      expect(navigateMock).toHaveBeenCalledWith(AppPath.SignInUp, undefined, {
+        billingCheckoutSession,
+      });
+    });
+  });
+
   it('does not hand off to the SignInUp page when the verification fails', async () => {
     verifyEmailAndGetWorkspaceAgnosticTokenMock.mockRejectedValue(
       new Error('verification failed'),

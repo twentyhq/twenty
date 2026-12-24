@@ -18,6 +18,7 @@ import {
 import { WORKFLOW_TOOL_ACCESS_POLICY } from 'src/modules/workflow/workflow-tools/constants/workflow-tool-access-policy.constant';
 import { WorkflowBaseTool } from 'src/modules/workflow/workflow-tools/tools/workflow-base.tool';
 import { type WorkflowToolContext } from 'src/modules/workflow/workflow-tools/types/workflow-tool-context.type';
+import { buildWorkflowToolFailureOutput } from 'src/modules/workflow/workflow-tools/utils/build-workflow-tool-failure-output.util';
 import { resolveCoreWorkflowIdOrThrow } from 'src/modules/workflow/workflow-tools/utils/resolve-core-workflow-id-or-throw.util';
 
 const WORKFLOW_STATUSES = [
@@ -164,11 +165,10 @@ export class UpdateWorkflowTool extends WorkflowBaseTool<
         },
       };
     } catch (error) {
-      return {
-        success: false,
-        error: error.message,
-        message: `Failed to update workflow: ${error.message}`,
-      };
+      return buildWorkflowToolFailureOutput({
+        error,
+        messagePrefix: 'Failed to update workflow',
+      });
     }
   }
 

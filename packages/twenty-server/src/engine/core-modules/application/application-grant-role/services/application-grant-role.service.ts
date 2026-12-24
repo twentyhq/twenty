@@ -25,6 +25,7 @@ import { ApplicationService } from 'src/engine/core-modules/application/applicat
 import { APPLICATION_LIFECYCLE_LOCK_OPTIONS } from 'src/engine/core-modules/application/application-install/constants/application-lifecycle-lock-options.constant';
 import { buildApplicationLifecycleLockKey } from 'src/engine/core-modules/application/application-install/utils/build-application-lifecycle-lock-key.util';
 import { CacheLockService } from 'src/engine/core-modules/cache-lock/cache-lock.service';
+import { findFlatRoleTargetFromForeignKey } from 'src/engine/metadata-modules/flat-role-target/utils/find-flat-role-target-from-foreign-key.util';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-role.type';
 import { findActiveFlatApplicationById } from 'src/engine/core-modules/application/utils/find-active-flat-application-by-id.util';
@@ -436,15 +437,12 @@ export class ApplicationGrantRoleService {
         { workspaceId },
       );
 
-    const {
-      flatApplicationMaps,
-      flatRoleTargetByApplicationIdMaps,
-      flatRoleMaps,
-    } = await this.workspaceCacheService.getOrRecompute(workspaceId, [
-      'flatApplicationMaps',
-      'flatRoleTargetByApplicationIdMaps',
-      'flatRoleMaps',
-    ]);
+    const { flatApplicationMaps, flatRoleTargetMaps, flatRoleMaps } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatApplicationMaps',
+        'flatRoleTargetMaps',
+        'flatRoleMaps',
+      ]);
 
     const flatApplication = findActiveFlatApplicationById(
       flatApplicationMaps,
@@ -461,8 +459,11 @@ export class ApplicationGrantRoleService {
       return undefined;
     }
 
-    const grantFlatRoleTarget =
-      flatRoleTargetByApplicationIdMaps[flatApplication.id];
+    const grantFlatRoleTarget = findFlatRoleTargetFromForeignKey({
+      flatRoleTargetMaps,
+      targetMetadataForeignKey: 'targetApplicationId',
+      targetId: flatApplication.id,
+    });
 
     return {
       flatApplication,
@@ -498,10 +499,12 @@ export class ApplicationGrantRoleService {
       flatObjectMetadataMaps,
       flatObjectPermissionMaps,
       flatRolePermissionFlagMaps,
+      flatRoleApplicationMaps,
     } = await this.workspaceCacheService.getOrRecompute(workspaceId, [
       'flatObjectMetadataMaps',
       'flatObjectPermissionMaps',
       'flatRolePermissionFlagMaps',
+      'flatRoleApplicationMaps',
     ]);
 
     return {
@@ -509,12 +512,14 @@ export class ApplicationGrantRoleService {
         flatRole: requestedFlatRole,
         flatObjectPermissionMaps,
         flatRolePermissionFlagMaps,
+        flatRoleApplicationMaps,
       }),
       grantPermissions: isDefined(grantFlatRole)
         ? fromFlatRoleToGrantRolePermissions({
             flatRole: grantFlatRole,
             flatObjectPermissionMaps,
             flatRolePermissionFlagMaps,
+            flatRoleApplicationMaps,
           })
         : EMPTY_GRANT_ROLE_PERMISSIONS,
       ownObjectUniversalIdentifiers: new Set(
@@ -522,6 +527,7 @@ export class ApplicationGrantRoleService {
           flatApplication.id
         ] ?? [],
       ),
+      ownApplicationUniversalIdentifier: flatApplication.universalIdentifier,
     };
   }
 

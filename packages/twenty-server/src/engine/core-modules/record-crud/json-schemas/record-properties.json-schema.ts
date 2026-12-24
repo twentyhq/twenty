@@ -3,13 +3,12 @@ import { type JSONSchema7 } from 'json-schema';
 import { FieldMetadataType, NumberDataType } from 'twenty-shared/types';
 import { isDefined, isFormulaFieldMetadata } from 'twenty-shared/utils';
 
-import { filesFieldSchema } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-files-field-or-throw.util';
+import { FILES_VALUE_JSON_SCHEMA } from 'src/engine/core-modules/record-crud/json-schemas/files-value.json-schema';
 import { SHARED_VALUE_JSON_SCHEMAS } from 'src/engine/core-modules/record-crud/json-schemas/shared-value-definitions.json-schema';
 import { type JsonSchemaDefinitions } from 'src/engine/core-modules/record-crud/types/json-schema-definitions.type';
 import { type ObjectMetadataForToolSchema } from 'src/engine/core-modules/record-crud/types/object-metadata-for-tool-schema.type';
 import { getFieldOptionValues } from 'src/engine/core-modules/record-crud/utils/get-field-option-values.util';
 import { referenceJsonSchemaDefinition } from 'src/engine/core-modules/record-crud/utils/reference-json-schema-definition.util';
-import { toToolJsonSchema } from 'src/engine/core-modules/record-crud/utils/to-tool-json-schema.util';
 import { type FlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/types/flat-field-metadata.type';
 import { isFlatFieldMetadataOfType } from 'src/engine/metadata-modules/flat-field-metadata/utils/is-flat-field-metadata-of-type.util';
 import { isFlatFieldMetadataRequiredOnCreate } from 'src/engine/metadata-modules/flat-field-metadata/utils/is-flat-field-metadata-required-on-create.util';
@@ -35,6 +34,7 @@ const SHARED_VALUE_NAME_BY_FIELD_TYPE: Partial<
   [FieldMetadataType.LINKS]: 'LinksValue',
   [FieldMetadataType.CURRENCY]: 'CurrencyValue',
   [FieldMetadataType.FULL_NAME]: 'FullNameValue',
+  [FieldMetadataType.AVATAR]: 'AvatarValue',
   [FieldMetadataType.ADDRESS]: 'AddressValue',
   [FieldMetadataType.EMAILS]: 'EmailsValue',
   [FieldMetadataType.PHONES]: 'PhonesValue',
@@ -52,8 +52,6 @@ const ACTOR_SOURCES = [
   'SYSTEM',
   'WEBHOOK',
 ];
-
-const FILES_JSON_SCHEMA = toToolJsonSchema(filesFieldSchema);
 
 const POSITION_JSON_SCHEMA: JSONSchema7 = {
   description:
@@ -127,7 +125,7 @@ const getFieldValueJsonSchema = ({
         properties: { source: { type: 'string', enum: ACTOR_SOURCES } },
       };
     case FieldMetadataType.FILES:
-      return FILES_JSON_SCHEMA;
+      return FILES_VALUE_JSON_SCHEMA;
     default:
       return { type: 'string' };
   }

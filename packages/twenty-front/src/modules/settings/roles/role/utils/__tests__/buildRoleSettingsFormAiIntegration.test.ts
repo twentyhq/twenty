@@ -4,6 +4,21 @@ import { type RoleWithPartialMembers } from '@/settings/roles/types/RoleWithPart
 
 const ROLES_FLAG = { id: 'roles-id', flag: 'ROLES', roleId: 'role-id' };
 const HIDDEN_FLAG = { id: 'hidden-id', flag: 'HIDDEN', roleId: 'role-id' };
+const EXA = {
+  id: 'exa-id',
+  universalIdentifier: 'exa',
+  name: 'Exa',
+};
+const LINKEDIN = {
+  id: 'linkedin-id',
+  universalIdentifier: 'linkedin',
+  name: 'LinkedIn',
+};
+const CUSTOM = {
+  id: 'custom-id',
+  universalIdentifier: 'workspace-custom',
+  name: 'Custom',
+};
 
 const buildIntegration = ({
   role,
@@ -27,14 +42,14 @@ const buildIntegration = ({
       ...role,
     },
     isNewRole: false,
-    layoutPermissionFlags: [
+    settingsPagePermissionFlags: [
       { key: 'ROLES', name: 'Roles', description: 'Define user roles' },
       { key: 'WORKSPACE', name: 'Workspace', description: '' },
     ],
-    logicPermissionFlags: [
+    actionPermissionFlags: [
       { key: 'IMPORT_CSV', name: 'Import CSV', description: '' },
     ],
-    applications: [{ id: 'exa-id', name: 'Exa' }],
+    applications: [EXA, LINKEDIN, CUSTOM],
     objectMetadataItems: [
       { id: 'company-id', labelPlural: 'Companies' },
       { id: 'attachment-id', labelPlural: 'Attachments' },
@@ -51,26 +66,82 @@ describe('buildRoleSettingsFormAiIntegration', () => {
       description: null,
       assignableTo: ['canBeAssignedToUsers'],
       recordPermissions: ['canReadObjectRecords'],
-      hasAllLayoutPermissions: 'false',
-      layoutPermissions: ['ROLES'],
-      hasAllLogicPermissions: 'true',
-      logicPermissions: [],
+      hasAllSettingsPages: 'false',
+      settingsPages: ['ROLES'],
+      hasAllActions: 'true',
+      actions: [],
       canAccessAllApplications: 'false',
-      authorizedApplicationIds: [],
+      usableApplicationIds: [],
     });
   });
 
-  it('should choose the apps the role can use', () => {
+  it('should turn on an app with all its permissions and leave the others alone', () => {
     const onUpdate = jest.fn();
 
-    buildIntegration({ onUpdate }).onUpdate({
-      canAccessAllApplications: 'false',
-      authorizedApplicationIds: ['exa-id'],
-    });
+    buildIntegration({
+      role: {
+        roleApplications: [
+          {
+            id: 'linkedin-entry-id',
+            roleId: 'role-id',
+            authorizedApplicationId: 'linkedin-id',
+            canAccessApplication: true,
+            canAccessAllPermissionFlags: false,
+          },
+        ],
+      },
+      onUpdate,
+    }).onUpdate({ usableApplicationIds: ['exa-id', 'linkedin-id'] });
 
     expect(onUpdate).toHaveBeenCalledWith({
       canAccessAllApplications: false,
-      authorizedApplicationIds: ['exa-id'],
+      roleApplications: [
+        expect.objectContaining({
+          authorizedApplicationId: 'linkedin-id',
+          canAccessAllPermissionFlags: false,
+        }),
+        expect.objectContaining({
+          authorizedApplicationId: 'exa-id',
+          canAccessApplication: true,
+          canAccessAllPermissionFlags: true,
+        }),
+      ],
+    });
+  });
+
+  it('should change only the default when all apps changes', () => {
+    const onUpdate = jest.fn();
+
+    buildIntegration({ onUpdate }).onUpdate({
+      canAccessAllApplications: 'true',
+    });
+
+    expect(onUpdate).toHaveBeenCalledWith({
+      canAccessAllApplications: true,
+      roleApplications: [],
+    });
+  });
+
+  it('should set its own access only on an app that differs from the default, the workspace app included', () => {
+    const onUpdate = jest.fn();
+
+    buildIntegration({ onUpdate }).onUpdate({
+      canAccessAllApplications: 'true',
+      usableApplicationIds: ['exa-id'],
+    });
+
+    expect(onUpdate).toHaveBeenCalledWith({
+      canAccessAllApplications: true,
+      roleApplications: [
+        expect.objectContaining({
+          authorizedApplicationId: 'linkedin-id',
+          canAccessApplication: false,
+        }),
+        expect.objectContaining({
+          authorizedApplicationId: 'custom-id',
+          canAccessApplication: false,
+        }),
+      ],
     });
   });
 
@@ -93,9 +164,9 @@ describe('buildRoleSettingsFormAiIntegration', () => {
     const onUpdate = jest.fn();
 
     buildIntegration({ onUpdate }).onUpdate({
-      layoutPermissions: ['WORKSPACE'],
-      logicPermissions: ['IMPORT_CSV'],
-      hasAllLogicPermissions: 'false',
+      settingsPages: ['WORKSPACE'],
+      actions: ['IMPORT_CSV'],
+      hasAllActions: 'false',
     });
 
     expect(onUpdate).toHaveBeenCalledWith({
@@ -112,7 +183,7 @@ describe('buildRoleSettingsFormAiIntegration', () => {
     const onUpdate = jest.fn();
 
     buildIntegration({ onUpdate }).onUpdate({
-      logicPermissions: ['IMPORT_CSV'],
+      actions: ['IMPORT_CSV'],
     });
 
     expect(onUpdate).toHaveBeenCalledWith({
@@ -124,40 +195,32 @@ describe('buildRoleSettingsFormAiIntegration', () => {
     });
   });
 
-  it('should list what an agent role can do instead of its all access', () => {
+  it('should offer the all access of an agent role only while it is on', () => {
     const { editableFields, values } = buildIntegration({
       role: { canBeAssignedToUsers: false, canBeAssignedToAgents: true },
     });
+    const editableFieldNames = editableFields.map(({ name }) => name);
 
-    expect(editableFields.map(({ name }) => name)).not.toContain(
-      'hasAllLogicPermissions',
-    );
+    expect(editableFieldNames).toContain('hasAllActions');
+    expect(editableFieldNames).not.toContain('hasAllSettingsPages');
     expect(values).toMatchObject({
-      layoutPermissions: ['ROLES'],
-      logicPermissions: ['IMPORT_CSV'],
+      hasAllActions: 'true',
+      settingsPages: ['ROLES'],
+      actions: [],
     });
   });
 
-  it('should turn all access into its permissions when the role becomes one for agents', () => {
+  it('should keep all access when the role becomes one for agents', () => {
     const onUpdate = jest.fn();
 
     buildIntegration({ onUpdate }).onUpdate({
       assignableTo: ['canBeAssignedToAgents'],
-      hasAllLayoutPermissions: 'true',
     });
 
     expect(onUpdate).toHaveBeenCalledWith({
       canBeAssignedToUsers: false,
       canBeAssignedToAgents: true,
       canBeAssignedToApiKeys: false,
-      canUpdateAllSettings: false,
-      canAccessAllTools: false,
-      permissionFlags: [
-        ROLES_FLAG,
-        HIDDEN_FLAG,
-        expect.objectContaining({ flag: 'WORKSPACE' }),
-        expect.objectContaining({ flag: 'IMPORT_CSV' }),
-      ],
     });
   });
 

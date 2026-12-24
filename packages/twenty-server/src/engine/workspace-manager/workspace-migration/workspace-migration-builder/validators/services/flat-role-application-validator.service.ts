@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
 import { msg, t } from '@lingui/core/macro';
+import { TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER } from 'twenty-shared/application';
 import { ALL_METADATA_NAME } from 'twenty-shared/metadata';
 import { isDefined } from 'twenty-shared/utils';
 
@@ -64,7 +65,6 @@ export class FlatRoleApplicationValidatorService {
       ...this.validateRoleAndAuthorizedApplication({
         flatRoleApplication: flatRoleApplicationToValidate,
         flatRoleMaps,
-        flatRoleApplicationMaps: optimisticFlatRoleApplicationMaps,
         buildOptions,
       }),
     );
@@ -113,7 +113,6 @@ export class FlatRoleApplicationValidatorService {
           ...flatEntityUpdate,
         },
         flatRoleMaps,
-        flatRoleApplicationMaps: optimisticFlatRoleApplicationMaps,
         buildOptions,
       }),
     );
@@ -171,12 +170,10 @@ export class FlatRoleApplicationValidatorService {
   private validateRoleAndAuthorizedApplication({
     flatRoleApplication,
     flatRoleMaps,
-    flatRoleApplicationMaps,
     buildOptions,
   }: {
     flatRoleApplication: UniversalFlatRoleApplication;
     flatRoleMaps: MetadataUniversalFlatEntityMaps<'role'>;
-    flatRoleApplicationMaps: MetadataUniversalFlatEntityMaps<'roleApplication'>;
     buildOptions: WorkspaceMigrationValidationBuildOptions;
   }): FlatEntityValidationError[] {
     const errors: FlatEntityValidationError[] = [];
@@ -202,6 +199,18 @@ export class FlatRoleApplicationValidatorService {
       );
     }
 
+    // Twenty's own flags follow the role-wide switches, never a per-application entry
+    if (
+      flatRoleApplication.authorizedApplicationUniversalIdentifier ===
+      TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER
+    ) {
+      errors.push({
+        code: PermissionsExceptionCode.INVALID_ARG,
+        message: t`The Twenty standard application cannot have a role application entry`,
+        userFriendlyMessage: msg`Twenty's own permissions are set on the role itself`,
+      });
+    }
+
     const authorizedFlatApplication =
       findActiveFlatApplicationByUniversalIdentifier(
         buildOptions.flatApplicationMaps,
@@ -213,27 +222,6 @@ export class FlatRoleApplicationValidatorService {
         code: PermissionsExceptionCode.INVALID_ARG,
         message: t`Authorized application not found`,
         userFriendlyMessage: msg`This application is not installed in the workspace`,
-      });
-    }
-
-    const hasDuplicateForSameRole = Object.values(
-      flatRoleApplicationMaps.byUniversalIdentifier,
-    ).some(
-      (otherFlatRoleApplication) =>
-        isDefined(otherFlatRoleApplication) &&
-        otherFlatRoleApplication.universalIdentifier !==
-          flatRoleApplication.universalIdentifier &&
-        otherFlatRoleApplication.roleUniversalIdentifier ===
-          flatRoleApplication.roleUniversalIdentifier &&
-        otherFlatRoleApplication.authorizedApplicationUniversalIdentifier ===
-          flatRoleApplication.authorizedApplicationUniversalIdentifier,
-    );
-
-    if (hasDuplicateForSameRole) {
-      errors.push({
-        code: PermissionsExceptionCode.INVALID_SETTING,
-        message: t`This application is already authorized for this role`,
-        userFriendlyMessage: msg`This application is already authorized for this role`,
       });
     }
 

@@ -14,6 +14,8 @@ const VALUE_INPUT_PICKER_OPERANDS = [
   RecordFilterOperand.IS_AFTER,
   RecordFilterOperand.CONTAINS,
   RecordFilterOperand.DOES_NOT_CONTAIN,
+  RecordFilterOperand.GREATER_THAN_OR_EQUAL,
+  RecordFilterOperand.LESS_THAN_OR_EQUAL,
 ];
 
 type DashboardFilterControlsProps = Pick<RecordFilter, 'operand'> & {
