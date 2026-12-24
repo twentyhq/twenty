@@ -32,6 +32,9 @@ const CALL_ENDED = {
     ended_at: 1584998210,
     voicemail: null,
     raw_digits: '+1 800-123-4567',
+    number: { name: 'French Office', digits: '+33 1 76 11 11 11' },
+    user: { name: 'John Doe', email: 'John.Doe@acme.com' },
+    contact: null,
   },
 };
 const TOKEN = '45XXYYZZa08';
@@ -94,6 +97,140 @@ describe('aircallWebhookHandler', () => {
     ]);
   });
 
+  it('should add both sides of the call and link the teammate', async () => {
+    fakeCoreApi.workspaceMembers.push({
+      id: 'member-1',
+      userEmail: 'john.doe@acme.com',
+    });
+
+    await deliver({ body: { ...CALL_ENDED, token: TOKEN } });
+
+    const [call] = fakeCoreApi.calls.values();
+
+    expect([...fakeCoreApi.callParticipants.values()]).toEqual([
+      {
+        id: expect.any(String),
+        callId: call.id,
+        role: 'FROM',
+        handle: '+18001234567',
+        displayName: null,
+        personId: null,
+        workspaceMemberId: null,
+      },
+      {
+        id: expect.any(String),
+        callId: call.id,
+        role: 'TO',
+        handle: '+33176111111',
+        displayName: 'John Doe',
+        personId: null,
+        workspaceMemberId: 'member-1',
+      },
+    ]);
+  });
+
+  it.each([
+    {
+      name: 'main',
+      phones: {
+        primaryPhoneNumber: '8001234567',
+        primaryPhoneCallingCode: '+1',
+      },
+    },
+    {
+      name: 'additional',
+      phones: {
+        primaryPhoneNumber: '611223344',
+        primaryPhoneCallingCode: '+33',
+        additionalPhones: [{ number: '8001234567', callingCode: '+1' }],
+      },
+    },
+  ])(
+    'should link the person who has the number as $name phone',
+    async ({ phones }) => {
+      fakeCoreApi.people.push(
+        {
+          id: 'person-other-country',
+          phones: {
+            primaryPhoneNumber: '8001234567',
+            primaryPhoneCallingCode: '+44',
+          },
+        },
+        {
+          id: 'person-1',
+          name: { firstName: 'Gary', lastName: 'Jennings' },
+          phones,
+        },
+      );
+
+      await deliver({ body: { ...CALL_ENDED, token: TOKEN } });
+
+      expect([...fakeCoreApi.calls.values()]).toMatchObject([
+        { title: 'Call with Gary Jennings' },
+      ]);
+      expect([...fakeCoreApi.callParticipants.values()]).toMatchObject([
+        { role: 'FROM', personId: 'person-1' },
+        { role: 'TO', personId: null },
+      ]);
+    },
+  );
+
+  it('should add the call to the person, their company and their opportunities once', async () => {
+    fakeCoreApi.people.push({
+      id: 'person-1',
+      companyId: 'company-1',
+      phones: {
+        primaryPhoneNumber: '8001234567',
+        primaryPhoneCallingCode: '+1',
+      },
+    });
+    fakeCoreApi.opportunities.push(
+      { id: 'opportunity-1', pointOfContactId: 'person-1' },
+      { id: 'opportunity-2', pointOfContactId: 'person-2' },
+    );
+    const body = { ...CALL_ENDED, token: TOKEN };
+
+    await deliver({ body });
+
+    const [companyTarget] = [...fakeCoreApi.callTargets.values()].slice(1);
+
+    companyTarget.deletedAt = '2026-12-24T10:00:00.000Z';
+    await deliver({ body });
+
+    expect([...fakeCoreApi.callTargets.values()]).toEqual([
+      expect.objectContaining({ targetPersonId: 'person-1' }),
+      expect.objectContaining({
+        targetCompanyId: 'company-1',
+        deletedAt: '2026-12-24T10:00:00.000Z',
+      }),
+      expect.objectContaining({ targetOpportunityId: 'opportunity-1' }),
+    ]);
+  });
+
+  it('should not add the call to any record when nobody has the number', async () => {
+    await deliver({ body: { ...CALL_ENDED, token: TOKEN } });
+
+    expect(fakeCoreApi.callParticipants.size).toBe(2);
+    expect(fakeCoreApi.callTargets.size).toBe(0);
+  });
+
+  it('should keep a participant that was deleted in Twenty deleted', async () => {
+    const body = { ...CALL_ENDED, token: TOKEN };
+
+    await deliver({ body });
+
+    const [participant] = fakeCoreApi.callParticipants.values();
+
+    participant.deletedAt = '2026-12-24T10:00:00.000Z';
+    await deliver({ body });
+
+    expect(fakeCoreApi.callParticipants.size).toBe(2);
+    expect(fakeCoreApi.callParticipants.get(participant.id)).toHaveProperty(
+      'deletedAt',
+      '2026-12-24T10:00:00.000Z',
+    );
+  });
+
   it('should not bring back a call that was deleted in Twenty', async () => {
     const body = { ...CALL_ENDED, token: TOKEN };
 
@@ -117,6 +254,43 @@ describe('aircallWebhookHandler', () => {
       deliver({ body: { ...CALL_ENDED, token: TOKEN } }),
     ).rejects.toBeInstanceOf(RetryableLogicFunctionError);
   });
+
+  it.each(['recording', 'voicemail'])(
+    'should add a recording to the call once Aircall has its %s',
+    async (audioField) => {
+      await deliver({ body: { ...CALL_ENDED, token: TOKEN } });
+
+      expect(fakeCoreApi.callRecordings.size).toBe(0);
+
+      const body = {
+        event: 'call.comm_assets_generated',
+        token: TOKEN,
+        data: {
+          ...CALL_ENDED.data,
+          [audioField]: 'https://assets.aircall.io/812.mp3',
+        },
+      };
+
+      await deliver({ body });
+      await deliver({ body });
+
+      const [call] = fakeCoreApi.calls.values();
+
+      expect(fakeCoreApi.calls.size).toBe(1);
+      expect([...fakeCoreApi.callRecordings.values()]).toEqual([
+        {
+          id: expect.any(String),
+          callId: call.id,
+          applicationId: 'aircall-application',
+          externalRecordingId: '812',
+          status: 'COMPLETED',
+          title: 'Call with +1 800-123-4567',
+          startedAt: '2020-03-23T21:16:39.000Z',
+          endedAt: '2020-03-23T21:16:50.000Z',
+        },
+      ]);
+    },
+  );
 
   it('should skip other events', async () => {
     await expect(

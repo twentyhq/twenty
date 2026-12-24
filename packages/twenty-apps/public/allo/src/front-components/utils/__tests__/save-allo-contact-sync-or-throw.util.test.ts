@@ -1,6 +1,6 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ALLO_START_PEOPLE_SYNC_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
+import { ALLO_APPLY_CONTACT_SYNC_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 
 const mocks = vi.hoisted(() => ({ mutation: vi.fn() }));
 
@@ -19,20 +19,20 @@ const buildSettingSave = (value: string) => ({
   },
 });
 
-const PEOPLE_SYNC_START = {
+const buildSyncChangeJob = (isContactSyncEnabled: boolean) => ({
   enqueueJobs: {
     __args: {
       input: {
         logicFunctionUniversalIdentifier:
-          ALLO_START_PEOPLE_SYNC_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
-        jobs: [{ payload: {} }],
+          ALLO_APPLY_CONTACT_SYNC_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
+        jobs: [{ payload: { isContactSyncEnabled } }],
         retryLimit: 3,
         delayMs: 15_000,
       },
     },
     enqueued: true,
   },
-};
+});
 
 const sentMutations = () =>
   mocks.mutation.mock.calls.map(([mutation]) => mutation);
@@ -43,19 +43,47 @@ describe('saveAlloContactSyncOrThrow', () => {
     mocks.mutation.mockResolvedValue({});
   });
 
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it('starts sending everyone once the setting is on', async () => {
     await saveAlloContactSyncOrThrow(true);
 
     expect(sentMutations()).toEqual([
       buildSettingSave('true'),
-      PEOPLE_SYNC_START,
+      buildSyncChangeJob(true),
     ]);
   });
 
-  it('sends nobody when the setting is turned off', async () => {
+  it('hands over for the app logs that the setting was turned off', async () => {
     await saveAlloContactSyncOrThrow(false);
 
-    expect(sentMutations()).toEqual([buildSettingSave('false')]);
+    expect(sentMutations()).toEqual([
+      buildSettingSave('false'),
+      buildSyncChangeJob(false),
+    ]);
+  });
+
+  it('stays turned off when that cannot be handed over', async () => {
+    const enqueueError = new Error('queue unavailable');
+    const consoleError = vi
+      .spyOn(console, 'error')
+      .mockImplementation(() => {});
+
+    mocks.mutation
+      .mockResolvedValueOnce({})
+      .mockRejectedValueOnce(enqueueError);
+
+    await expect(saveAlloContactSyncOrThrow(false)).resolves.toBeUndefined();
+    expect(sentMutations()).toEqual([
+      buildSettingSave('false'),
+      buildSyncChangeJob(false),
+    ]);
+    expect(consoleError).toHaveBeenCalledExactlyOnceWith(
+      '[allo] Contact sync is off, but App logs will not show it',
+      enqueueError,
+    );
   });
 
   it('turns the setting off again when sending everyone cannot start', async () => {
@@ -66,7 +94,7 @@ describe('saveAlloContactSyncOrThrow', () => {
     await expect(saveAlloContactSyncOrThrow(true)).rejects.toBe(startError);
     expect(sentMutations()).toEqual([
       buildSettingSave('true'),
-      PEOPLE_SYNC_START,
+      buildSyncChangeJob(true),
       buildSettingSave('false'),
     ]);
   });

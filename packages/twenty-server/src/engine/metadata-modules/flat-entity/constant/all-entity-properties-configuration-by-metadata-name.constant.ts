@@ -1053,6 +1053,11 @@ export const ALL_ENTITY_PROPERTIES_CONFIGURATION_BY_METADATA_NAME = {
       toStringify: false,
       universalProperty: 'webhookUniversalIdentifier',
     },
+    workflowId: {
+      toCompare: true,
+      toStringify: false,
+      universalProperty: 'workflowUniversalIdentifier',
+    },
     targetApplicationId: {
       toCompare: false,
       toStringify: false,
@@ -2956,6 +2961,11 @@ export const ALL_ENTITY_PROPERTIES_CONFIGURATION_BY_METADATA_NAME = {
     isPrivate: {
       toCompare: true,
       toStringify: false,
+      universalProperty: undefined,
+    },
+    runAs: {
+      toCompare: true,
+      toStringify: true,
       universalProperty: undefined,
     },
     createdByUserWorkspaceId: {

@@ -78,3 +78,56 @@ describe('resolvePermissionsPrincipalsWithRoles with limits', () => {
     expect(resolve([limit])).toBeUndefined();
   });
 });
+
+describe('resolvePermissionsPrincipalsWithRoles for a workflow running with its own role', () => {
+  const resolveWorkflow = ({
+    workflowId,
+    agentId,
+  }: {
+    workflowId: string;
+    agentId?: string;
+  }) =>
+    resolvePermissionsPrincipalsWithRoles({
+      authContext: {
+        type: 'application',
+        workspace: { id: 'workspace-id' },
+        application: { id: 'oauth-client' },
+        workflowId,
+        agentId,
+      },
+      roleMaps: {
+        ...roleMaps,
+        roleIdsByTarget: {
+          ...roleMaps.roleIdsByTarget,
+          workflowId: { 'workflow-with-role': ['workflow-role'] },
+        },
+      },
+      runtimeLimitingRoles: [],
+    });
+
+  it('acts with the role of the workflow', () => {
+    expect(
+      resolveWorkflow({ workflowId: 'workflow-with-role' })?.mainPrincipal,
+    ).toEqual({
+      type: 'workflow',
+      workflowId: 'workflow-with-role',
+      roleIds: ['workflow-role'],
+    });
+  });
+
+  it('keeps the role of the workflow when one of its agents acts, and limits it by the agent', () => {
+    const principals = resolveWorkflow({
+      workflowId: 'workflow-with-role',
+      agentId: 'step-agent',
+    });
+
+    expect(principals?.mainPrincipal.roleIds).toEqual(['workflow-role']);
+    expect(principals?.limitingPrincipal?.roleId).toBe('step-agent-role');
+  });
+
+  it('denies everything when the workflow has no role', () => {
+    expect(
+      resolveWorkflow({ workflowId: 'workflow-without-role' }),
+    ).toBeUndefined();
+  });
+});

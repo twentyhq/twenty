@@ -216,6 +216,7 @@ describe('alloPushCompaniesJobHandler', () => {
   it('should retry later only the companies not updated yet when Allo is busy', async () => {
     failCompanyUpdates({ alloCompanyId: 'com-2', status: 429 });
     vi.spyOn(Math, 'random').mockReturnValue(0.5);
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
     await expect(runJob({ attempt: 2 })).resolves.toEqual(
       expect.objectContaining({ success: false, nextAttempt: 3 }),
@@ -231,6 +232,11 @@ describe('alloPushCompaniesJobHandler', () => {
         attempt: 3,
       },
     ]);
+    expect(warn).toHaveBeenCalledExactlyOnceWith(
+      expect.stringContaining(
+        'attempt 3 of 10 is scheduled for the remaining 1',
+      ),
+    );
   });
 
   it('should let Twenty retry once the attempts are used up', async () => {

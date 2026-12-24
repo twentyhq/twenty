@@ -4,7 +4,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
-import { type FindOptionsWhere, In, IsNull, Not, Repository } from 'typeorm';
+import { In, IsNull, Not, Repository } from 'typeorm';
 
 import { ApplicationEntity } from 'src/engine/core-modules/application/application.entity';
 import { APPLICATION_PRICE_INTERVALS } from 'src/engine/core-modules/billing/constants/application-price-intervals.constant';
@@ -19,7 +19,9 @@ import { BillingUsageType } from 'src/engine/core-modules/billing/enums/billing-
 import { BillingSeatService } from 'src/engine/core-modules/billing/services/billing-seat.service';
 import { StripePriceService } from 'src/engine/core-modules/billing/stripe/services/stripe-price.service';
 import { StripeProductService } from 'src/engine/core-modules/billing/stripe/services/stripe-product.service';
+import { type AdditionalConnectedAccount } from 'src/engine/core-modules/billing/types/additional-connected-account.type';
 import { type TargetApplicationProduct } from 'src/engine/core-modules/billing/types/target-application-product.type';
+import { getConnectedAccountPricedApplicationIds } from 'src/engine/core-modules/billing/utils/get-connected-account-priced-application-ids.util';
 import { hasEveryIntervalPrice } from 'src/engine/core-modules/billing/utils/has-every-interval-price.util';
 import { buildApplicationStripePriceParams } from 'src/engine/core-modules/billing/utils/build-application-stripe-price-params.util';
 import { buildApplicationStripeProductId } from 'src/engine/core-modules/billing/utils/build-application-stripe-product-id.util';
@@ -29,6 +31,10 @@ import {
   collectDeclaredApplicationPrices,
   type DeclaredApplicationPrice,
 } from 'src/engine/core-modules/billing/utils/collect-declared-application-prices.util';
+import {
+  computeConnectedAccountCountsPerMember,
+  type ConnectedAccountCount,
+} from 'src/engine/core-modules/billing/utils/compute-connected-account-counts-per-member.util';
 import { computeApplicationPriceQuantity } from 'src/engine/core-modules/billing/utils/compute-application-price-quantity.util';
 import { isBaseProductSubscriptionItem } from 'src/engine/core-modules/billing/utils/is-base-product-subscription-item.util';
 import { parsePlanApplicationBillingOrThrow } from 'src/engine/core-modules/billing/utils/parse-plan-application-billing-or-throw.util';
@@ -61,11 +67,11 @@ export class BillingApplicationProductService {
   async findTargetApplicationProducts({
     workspaceId,
     subscribedStripeProductIds = [],
-    additionalConnectedAccountApplicationId,
+    additionalConnectedAccount,
   }: {
     workspaceId: string;
     subscribedStripeProductIds?: string[];
-    additionalConnectedAccountApplicationId?: string;
+    additionalConnectedAccount?: AdditionalConnectedAccount;
   }): Promise<TargetApplicationProduct[]> {
     const declaredPrices = await this.findDeclaredPrices(workspaceId);
 
@@ -81,10 +87,12 @@ export class BillingApplicationProductService {
       ? await this.billingSeatService.countWorkspaceMembers(workspaceId)
       : 0;
 
-    const connectedAccountCountByApplicationId =
-      await this.countConnectedAccountsByApplicationId({
+    const connectedAccountCounts =
+      await this.countConnectedAccountsByApplicationAndMember({
         workspaceId,
-        declaredPrices,
+        applicationIds: getConnectedAccountPricedApplicationIds(declaredPrices),
+        excludedConnectedAccountId:
+          additionalConnectedAccount?.reconnectingConnectedAccountId,
       });
 
     const repairedCatalogEntries = await Promise.all(
@@ -113,17 +121,22 @@ export class BillingApplicationProductService {
           return [];
         }
 
+        const connectedAccountCountsPerMember =
+          declaredPrice.price.per === 'CONNECTED_ACCOUNT'
+            ? computeConnectedAccountCountsPerMember({
+                applicationId: declaredPrice.applicationId,
+                connectedAccountCounts,
+                additionalConnectedAccount,
+              })
+            : undefined;
+
         const quantity = computeApplicationPriceQuantity({
           price: declaredPrice.price,
           workspaceMemberCount,
-          connectedAccountCount:
-            (connectedAccountCountByApplicationId.get(
-              declaredPrice.applicationId,
-            ) ?? 0) +
-            (declaredPrice.applicationId ===
-            additionalConnectedAccountApplicationId
-              ? 1
-              : 0),
+          connectedAccountCount: (connectedAccountCountsPerMember ?? []).reduce(
+            (total, connectedAccountCount) => total + connectedAccountCount,
+            0,
+          ),
         });
 
         if (quantity <= 0) {
@@ -138,6 +151,7 @@ export class BillingApplicationProductService {
               declaredPrice.price.universalIdentifier,
             billingProduct,
             quantity,
+            connectedAccountCountsPerMember,
           },
         ];
       },
@@ -178,35 +192,22 @@ export class BillingApplicationProductService {
       return [];
     }
 
-    const rows = await this.connectedAccountRepository
-      .createQueryBuilder('connectedAccount')
-      .select('connectedAccount.applicationId', 'applicationId')
-      .addSelect('connectedAccount.userWorkspaceId', 'userWorkspaceId')
-      .addSelect('COUNT(*)', 'count')
-      .where(
-        this.buildBilledConnectedAccountWhere({
-          workspaceId,
-          applicationIds: [
-            ...new Set(applicationIdByBillingSubscriptionItemId.values()),
-          ],
-        }),
-      )
-      .groupBy('connectedAccount.applicationId')
-      .addGroupBy('connectedAccount.userWorkspaceId')
-      .getRawMany<{
-        applicationId: string;
-        userWorkspaceId: string;
-        count: string;
-      }>();
+    const connectedAccountCounts =
+      await this.countConnectedAccountsByApplicationAndMember({
+        workspaceId,
+        applicationIds: [
+          ...new Set(applicationIdByBillingSubscriptionItemId.values()),
+        ],
+      });
 
     return [...applicationIdByBillingSubscriptionItemId].flatMap(
       ([billingSubscriptionItemId, applicationId]) =>
-        rows
-          .filter((row) => row.applicationId === applicationId)
-          .map(({ userWorkspaceId, count }) => ({
+        connectedAccountCounts
+          .filter((count) => count.applicationId === applicationId)
+          .map(({ userWorkspaceId, connectedAccountCount }) => ({
             billingSubscriptionItemId,
             userWorkspaceId,
-            connectedAccountCount: Number(count),
+            connectedAccountCount,
           })),
     );
   }
@@ -239,10 +240,11 @@ export class BillingApplicationProductService {
       declaredPrices,
       workspaceMemberCount:
         await this.billingSeatService.countWorkspaceMembers(workspaceId),
-      connectedAccountCountByApplicationId:
-        await this.countConnectedAccountsByApplicationId({
+      connectedAccountCounts:
+        await this.countConnectedAccountsByApplicationAndMember({
           workspaceId,
-          declaredPrices,
+          applicationIds:
+            getConnectedAccountPricedApplicationIds(declaredPrices),
         }),
       planApplicationBillingByApplicationUniversalIdentifier:
         parsePlanApplicationBillingOrThrow(baseBillingProduct),
@@ -276,52 +278,45 @@ export class BillingApplicationProductService {
     return collectDeclaredApplicationPrices({ applications });
   }
 
-  private buildBilledConnectedAccountWhere({
+  private async countConnectedAccountsByApplicationAndMember({
     workspaceId,
     applicationIds,
+    excludedConnectedAccountId,
   }: {
     workspaceId: string;
     applicationIds: string[];
-  }): FindOptionsWhere<ConnectedAccountEntity> {
-    return {
-      workspaceId,
-      applicationId: In(applicationIds),
-      archivedAt: IsNull(),
-    };
-  }
-
-  private async countConnectedAccountsByApplicationId({
-    workspaceId,
-    declaredPrices,
-  }: {
-    workspaceId: string;
-    declaredPrices: DeclaredApplicationPrice[];
-  }): Promise<Map<string, number>> {
-    const applicationIds = [
-      ...new Set(
-        declaredPrices
-          .filter(({ price }) => price.per === 'CONNECTED_ACCOUNT')
-          .map(({ applicationId }) => applicationId),
-      ),
-    ];
-
+    excludedConnectedAccountId?: string;
+  }): Promise<ConnectedAccountCount[]> {
     if (!isNonEmptyArray(applicationIds)) {
-      return new Map();
+      return [];
     }
 
     const rows = await this.connectedAccountRepository
       .createQueryBuilder('connectedAccount')
       .select('connectedAccount.applicationId', 'applicationId')
+      .addSelect('connectedAccount.userWorkspaceId', 'userWorkspaceId')
       .addSelect('COUNT(*)', 'count')
-      .where(
-        this.buildBilledConnectedAccountWhere({ workspaceId, applicationIds }),
-      )
+      .where({
+        workspaceId,
+        applicationId: In(applicationIds),
+        archivedAt: IsNull(),
+        ...(isDefined(excludedConnectedAccountId) && {
+          id: Not(excludedConnectedAccountId),
+        }),
+      })
       .groupBy('connectedAccount.applicationId')
-      .getRawMany<{ applicationId: string; count: string }>();
+      .addGroupBy('connectedAccount.userWorkspaceId')
+      .getRawMany<{
+        applicationId: string;
+        userWorkspaceId: string;
+        count: string;
+      }>();
 
-    return new Map(
-      rows.map(({ applicationId, count }) => [applicationId, Number(count)]),
-    );
+    return rows.map(({ applicationId, userWorkspaceId, count }) => ({
+      applicationId,
+      userWorkspaceId,
+      connectedAccountCount: Number(count),
+    }));
   }
 
   private async findCatalogEntries(

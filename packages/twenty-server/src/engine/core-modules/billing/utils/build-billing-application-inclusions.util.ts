@@ -8,18 +8,22 @@ import { type BillingSubscriptionItemEntity } from 'src/engine/core-modules/bill
 import { type PlanApplicationBilling } from 'src/engine/core-modules/billing/types/plan-application-billing.type';
 import { type DeclaredApplicationPrice } from 'src/engine/core-modules/billing/utils/collect-declared-application-prices.util';
 import { computeApplicationPriceQuantity } from 'src/engine/core-modules/billing/utils/compute-application-price-quantity.util';
+import {
+  computeConnectedAccountCountsPerMember,
+  type ConnectedAccountCount,
+} from 'src/engine/core-modules/billing/utils/compute-connected-account-counts-per-member.util';
 import { computeBillableApplicationProducts } from 'src/engine/core-modules/billing/utils/compute-billable-application-products.util';
 
 export const buildBillingApplicationInclusions = ({
   declaredPrices,
   workspaceMemberCount,
-  connectedAccountCountByApplicationId,
+  connectedAccountCounts,
   planApplicationBillingByApplicationUniversalIdentifier,
   billingSubscriptionItems,
 }: {
   declaredPrices: DeclaredApplicationPrice[];
   workspaceMemberCount: number;
-  connectedAccountCountByApplicationId: Map<string, number>;
+  connectedAccountCounts: ConnectedAccountCount[];
   planApplicationBillingByApplicationUniversalIdentifier: Map<
     string,
     PlanApplicationBilling
@@ -38,10 +42,19 @@ export const buildBillingApplicationInclusions = ({
       applicationName,
       price,
     }) => {
+      const connectedAccountCountsPerMember =
+        price.per === 'CONNECTED_ACCOUNT'
+          ? computeConnectedAccountCountsPerMember({
+              applicationId,
+              connectedAccountCounts,
+            })
+          : undefined;
       const unitCounts = {
         workspaceMemberCount,
-        connectedAccountCount:
-          connectedAccountCountByApplicationId.get(applicationId) ?? 0,
+        connectedAccountCount: (connectedAccountCountsPerMember ?? []).reduce(
+          (total, connectedAccountCount) => total + connectedAccountCount,
+          0,
+        ),
       };
       const usedQuantity = computeApplicationPriceQuantity({
         price: { per: price.per },
@@ -51,20 +64,30 @@ export const buildBillingApplicationInclusions = ({
         price,
         ...unitCounts,
       });
-      const computeBillableQuantity = (quantity: number) =>
+      const computeBillableQuantity = ({
+        quantity,
+        accountCountsPerMember,
+      }: {
+        quantity: number;
+        accountCountsPerMember?: number[];
+      }) =>
         computeBillableApplicationProducts({
           targetApplicationProducts: [
             {
               applicationUniversalIdentifier,
               applicationPriceUniversalIdentifier: price.universalIdentifier,
               quantity,
+              connectedAccountCountsPerMember: accountCountsPerMember,
             },
           ],
           workspaceMemberCount,
           planApplicationBillingByApplicationUniversalIdentifier,
         })[0]?.quantity ?? 0;
 
-      const billableQuantity = computeBillableQuantity(paidQuantity);
+      const billableQuantity = computeBillableQuantity({
+        quantity: paidQuantity,
+        accountCountsPerMember: connectedAccountCountsPerMember,
+      });
 
       const billingSubscriptionItem = billingSubscriptionItems.find(
         ({ billingProduct: { metadata } }) =>
@@ -95,7 +118,10 @@ export const buildBillingApplicationInclusions = ({
       const isIncludedButUnused =
         usedQuantity === 0 &&
         !isDefined(billingSubscriptionItem) &&
-        computeBillableQuantity(1) === 0;
+        computeBillableQuantity({
+          quantity: 1,
+          accountCountsPerMember: [1],
+        }) === 0;
 
       if (freeQuantity + includedInPlanQuantity === 0 && !isIncludedButUnused) {
         return [];

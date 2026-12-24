@@ -20,12 +20,14 @@ const PRICE: ApplicationBillingPrice = {
 
 const buildInclusions = ({
   price = PRICE,
-  connectedAccountCount,
+  connectedAccountCount = 0,
+  connectedAccountCountsPerMember = [connectedAccountCount],
   planApplicationPrice,
   billedQuantity,
 }: {
   price?: ApplicationBillingPrice;
-  connectedAccountCount: number;
+  connectedAccountCount?: number;
+  connectedAccountCountsPerMember?: number[];
   planApplicationPrice?: PlanApplicationPrice;
   billedQuantity?: number;
 }) =>
@@ -39,9 +41,13 @@ const buildInclusions = ({
       },
     ],
     workspaceMemberCount: 3,
-    connectedAccountCountByApplicationId: new Map([
-      ['application-id', connectedAccountCount],
-    ]),
+    connectedAccountCounts: connectedAccountCountsPerMember.map(
+      (count, index) => ({
+        applicationId: 'application-id',
+        userWorkspaceId: `user-workspace-${index}`,
+        connectedAccountCount: count,
+      }),
+    ),
     planApplicationBillingByApplicationUniversalIdentifier: new Map(
       isDefined(planApplicationPrice)
         ? [
@@ -81,7 +87,7 @@ describe('buildBillingApplicationInclusions', () => {
   it('counts the units the plan covers next to the billed ones', () => {
     expect(
       buildInclusions({
-        connectedAccountCount: 5,
+        connectedAccountCountsPerMember: [3, 1, 1],
         planApplicationPrice: { includedPerWorkspaceMember: 1 },
         billedQuantity: 2,
       }),
@@ -92,6 +98,30 @@ describe('buildBillingApplicationInclusions', () => {
         includedInPlanQuantity: 3,
       },
     ]);
+  });
+
+  it('does not lend the unused inclusion of a member to another one', () => {
+    const planApplicationPrice = { includedPerWorkspaceMember: 1 };
+
+    expect(
+      buildInclusions({
+        connectedAccountCountsPerMember: [2],
+        planApplicationPrice,
+        billedQuantity: 1,
+      }),
+    ).toEqual([
+      {
+        billingSubscriptionItemId: 'item-id',
+        freeQuantity: 0,
+        includedInPlanQuantity: 1,
+      },
+    ]);
+    expect(
+      buildInclusions({
+        connectedAccountCountsPerMember: [2],
+        planApplicationPrice,
+      }),
+    ).toEqual([]);
   });
 
   it('lists a fully included price that has no subscription item', () => {
