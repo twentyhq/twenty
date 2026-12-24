@@ -71,14 +71,16 @@ export const teamsActivitiesResolverHandler = async (
   if (!isNonEmptyString(workspaceId)) {
     const unclaimedPayload = { activity, serviceUrl, tenantId };
 
-    await (isTeamsInstallActivity(activity)
-      ? sendTeamsAssistantWelcome(unclaimedPayload)
-      : sendTeamsAssistantNotice({
-          payload: unclaimedPayload,
-          kind: 'not-connected',
-          text: TEAMS_ASSISTANT_NOT_CONNECTED_TEXT,
-          ttlMs: TEAMS_ASSISTANT_NOTICE_TTL_MS,
-        }));
+    if (isTeamsInstallActivity(activity)) {
+      await sendTeamsAssistantWelcome(unclaimedPayload);
+    } else {
+      await sendTeamsAssistantNotice({
+        payload: unclaimedPayload,
+        kind: 'not-connected',
+        text: TEAMS_ASSISTANT_NOT_CONNECTED_TEXT,
+        ttlMs: TEAMS_ASSISTANT_NOTICE_TTL_MS,
+      });
+    }
 
     return new Response({
       ok: true,

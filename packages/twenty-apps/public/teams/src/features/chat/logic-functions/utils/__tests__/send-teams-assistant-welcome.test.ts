@@ -6,8 +6,18 @@ import { type TeamsActivitiesDispatchPayload } from 'src/features/chat/logic-fun
 import { type TeamsChannelAccount } from 'src/features/chat/logic-functions/types/teams-channel-account.type';
 import { sendTeamsAssistantWelcome } from 'src/features/chat/logic-functions/utils/send-teams-assistant-welcome';
 
+type AdaptiveCardContent = {
+  msteams: { entities: unknown[] };
+  body: { text?: string }[];
+  actions: { type: string; title: string; url: string }[];
+};
+
+type SentWelcomeNotice = {
+  attachments: { contentType: string; content: AdaptiveCardContent }[];
+};
+
 const { sendNoticeMock, getConversationMemberMock } = vi.hoisted(() => ({
-  sendNoticeMock: vi.fn(),
+  sendNoticeMock: vi.fn<(notice: SentWelcomeNotice) => Promise<boolean>>(),
   getConversationMemberMock: vi.fn(),
 }));
 
@@ -42,19 +52,10 @@ const buildInstallPayload = (
   tenantId: 'tenant-id',
 });
 
-type AdaptiveCardContent = {
-  msteams: { entities: unknown[] };
-  body: { text?: string }[];
-  actions: { type: string; title: string; url: string }[];
-};
-
 const getSentCard = () => {
   const [{ attachments }] = sendNoticeMock.mock.calls[0];
 
-  return attachments[0] as {
-    contentType: string;
-    content: AdaptiveCardContent;
-  };
+  return attachments[0];
 };
 
 const getSentCardText = () =>
