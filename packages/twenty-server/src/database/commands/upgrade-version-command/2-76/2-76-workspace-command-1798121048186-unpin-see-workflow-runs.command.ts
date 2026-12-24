@@ -11,7 +11,7 @@ import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspa
 
 const SEE_RUNS_UNIVERSAL_IDENTIFIER = 'e57efc2d-00a2-493a-b76c-f2dabd23a5eb';
 
-@RegisteredWorkspaceCommand('2.76.0', 1798115600000)
+@RegisteredWorkspaceCommand('2.76.0', 1798121048186)
 @Command({
   name: 'upgrade:2-76:unpin-see-workflow-runs',
   description:
