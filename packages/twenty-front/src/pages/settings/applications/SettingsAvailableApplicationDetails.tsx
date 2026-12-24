@@ -11,6 +11,8 @@ import { SettingsApplicationInstallPermissionValidationModal } from '@/marketpla
 import { useCopyMarketplaceAppLink } from '@/marketplace/hooks/useCopyMarketplaceAppLink';
 import { useInstallMarketplaceAppWithPermissionValidation } from '@/marketplace/hooks/useInstallMarketplaceAppWithPermissionValidation';
 import { useNavigateToInstalledApplication } from '@/marketplace/hooks/useNavigateToInstalledApplication';
+import { useFormatApplicationBillingPriceAmount } from '@/marketplace/hooks/useFormatApplicationBillingPriceAmount';
+import { buildApplicationPricingLines } from '@/marketplace/utils/buildApplicationPricingLines';
 import { getMarketplaceAppDefaultRoleManifest } from '@/marketplace/utils/getMarketplaceAppDefaultRoleManifest';
 import { useMarketplaceApplicationContentLink } from '@/settings/applications/hooks/useMarketplaceApplicationContentLink';
 import { SettingsApplicationActionButton } from '@/settings/applications/components/SettingsApplicationActionButton';
@@ -73,6 +75,8 @@ export const SettingsAvailableApplicationDetails = () => {
     onCompleted: handleInstallCompleted,
   });
   const { copyMarketplaceAppLink } = useCopyMarketplaceAppLink();
+  const { formatApplicationBillingPriceAmount } =
+    useFormatApplicationBillingPriceAmount();
 
   const canInstallMarketplaceApps = useHasPermissionFlag(
     PermissionFlagType.APPLICATIONS,
@@ -190,6 +194,13 @@ export const SettingsAvailableApplicationDetails = () => {
       return <SettingsSectionSkeletonLoader />;
     }
 
+    const pricingLines = buildApplicationPricingLines({
+      billsCredits: detail.billsCredits,
+      billingPrices: detail.billingPrices,
+      planPriceInclusions: detail.planPriceInclusions ?? [],
+      formatAmount: formatApplicationBillingPriceAmount,
+    });
+
     return (
       <SettingsApplicationDetailAbout
         applicationId={application?.id}
@@ -206,6 +217,7 @@ export const SettingsAvailableApplicationDetails = () => {
           undefined
         }
         pricingDescription={detail.pricingDescription ?? undefined}
+        pricingLines={pricingLines}
         isPaid={detail.billsCredits || isNonEmptyArray(detail.billingPrices)}
         screenshots={
           builtInApplicationContent?.illustrations ?? detail.galleryImages
@@ -301,6 +313,7 @@ export const SettingsAvailableApplicationDetails = () => {
         }
         billsCredits={detail?.billsCredits}
         billingPrices={detail?.billingPrices}
+        planPriceInclusions={detail?.planPriceInclusions}
         isListed={detail?.isListed}
         onAuthorize={install}
         isInstalling={isInstalling}

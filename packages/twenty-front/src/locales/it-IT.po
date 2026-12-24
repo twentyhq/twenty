@@ -664,8 +664,19 @@ msgstr "{amount} / membro"
 
 #. js-lingui-id: QbSIWf
 #: src/modules/marketplace/utils/buildApplicationBillingSummary.ts
+#: src/modules/marketplace/utils/buildApplicationPricingLines.ts
 msgid "{amount} / month"
 msgstr "{amount} / mese"
+
+#. js-lingui-id: E+HNmQ
+#: src/modules/marketplace/utils/buildApplicationPricingLines.ts
+msgid "{amount} / month per account"
+msgstr ""
+
+#. js-lingui-id: pl+4zf
+#: src/modules/marketplace/utils/buildApplicationPricingLines.ts
+msgid "{amount} / month per member"
+msgstr ""
 
 #. js-lingui-id: WhHyQh
 #: src/modules/settings/roles/role-settings/components/SettingsRoleSettingsDeleteRoleConfirmationModalSubtitle.tsx
@@ -1071,6 +1082,21 @@ msgstr "{hours} h {minutes} min"
 msgid "{importContactsCallRecordingHours, plural, one {{formattedImportContactsAiActions} AI actions, {formattedImportContactsEnrichments} enrichments or {formattedImportContactsCallRecordingHours} hour of call recording.} other {{formattedImportContactsAiActions} AI actions, {formattedImportContactsEnrichments} enrichments or {formattedImportContactsCallRecordingHours} hours of call recording.}}"
 msgstr "{importContactsCallRecordingHours, plural, one {{formattedImportContactsAiActions} azioni IA, {formattedImportContactsEnrichments} arricchimenti o {formattedImportContactsCallRecordingHours} ora di registrazione delle chiamate.} other {{formattedImportContactsAiActions} azioni IA, {formattedImportContactsEnrichments} arricchimenti o {formattedImportContactsCallRecordingHours} ore di registrazione delle chiamate.}}"
 
+#. js-lingui-id: Vbiz5V
+#: src/modules/marketplace/utils/getPlanQuantityLines.ts
+msgid "{includedPerWorkspace, plural, one {Your plan includes # free account for the workspace} other {Your plan includes # free accounts for the workspace}}"
+msgstr ""
+
+#. js-lingui-id: XGE6Zp
+#: src/modules/marketplace/utils/getPlanQuantityLines.ts
+msgid "{includedPerWorkspace, plural, one {Your plan includes # free member} other {Your plan includes # free members}}"
+msgstr ""
+
+#. js-lingui-id: 4Skn8g
+#: src/modules/marketplace/utils/getPlanQuantityLines.ts
+msgid "{includedPerWorkspaceMember, plural, one {Your plan includes # free account per member} other {Your plan includes # free accounts per member}}"
+msgstr ""
+
 #. js-lingui-id: m+qcrh
 #. placeholder {0}: formatNumber(installCount)
 #. placeholder {1}: formatNumber(installCount)
@@ -1211,6 +1237,11 @@ msgstr "{morphRelationCount, plural, one {# Oggetto} other {# Oggetti}}"
 msgid "{morphRelationCount} Objects"
 msgstr "{morphRelationCount} oggetti"
 
+#. js-lingui-id: pwRIXt
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
+msgid "{name} also asks to"
+msgstr "{name} chiede anche di"
+
 #. js-lingui-id: njLmLs
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
 msgid "{name} will be able to"
@@ -1310,6 +1341,16 @@ msgstr "Il record {positionLabel} ha la priorità"
 #: src/modules/ai-chat/tool-calls/components/AiChatFormCardContent.tsx
 msgid "{prefilledCount} of {fieldCount} fields prefilled"
 msgstr "{prefilledCount} di {fieldCount} campi precompilati"
+
+#. js-lingui-id: /dqTlP
+#: src/modules/marketplace/utils/buildApplicationPricingLines.ts
+msgid "{priceLabel}, first {freeQuantity} free"
+msgstr ""
+
+#. js-lingui-id: E48Rs1
+#: src/modules/marketplace/utils/buildApplicationPricingLines.ts
+msgid "{priceLabel}, included in your plan"
+msgstr ""
 
 #. js-lingui-id: NOJJ2Z
 #: src/modules/views/editable-chip/components/EditableSortChip.tsx
@@ -1826,6 +1867,7 @@ msgstr "1 $ per credito, da 20 $/mese"
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "$7/account/month"
 msgstr "$7/account/mese"
 
@@ -1856,7 +1898,6 @@ msgid "1 credit/user/month"
 msgstr "1 credito/utente/mese"
 
 #. js-lingui-id: 1u3nEe
-#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "1 free account/user"
@@ -3969,6 +4010,7 @@ msgid "All users"
 msgstr "Tutti gli utenti"
 
 #. js-lingui-id: OkVTu6
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 #: src/modules/views/view-picker/components/InboxViewPicker.tsx
 #: src/modules/views/view-picker/components/InboxViewPicker.tsx
 msgid "All views"
@@ -4138,6 +4180,11 @@ msgstr "Già in questa sezione"
 #: src/pages/settings/developers/components/SettingsDevelopersLogsSection.tsx
 msgid "Also available anywhere in the app from the command menu ({commandMenuShortcut}) or with {logConsoleShortcut}."
 msgstr "Disponibile anche ovunque nell'app dal menu dei comandi ({commandMenuShortcut}) o con {logConsoleShortcut}."
+
+#. js-lingui-id: cr+uNJ
+#: src/modules/marketplace/utils/buildApplicationPricingLines.ts
+msgid "Also uses credits from your workspace"
+msgstr ""
 
 #. js-lingui-id: u/DP73
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
@@ -4703,10 +4750,16 @@ msgid "Approval review"
 msgstr "Revisione dell'approvazione"
 
 #. js-lingui-id: Z7ZXbT
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationCard.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalArgumentsCard.tsx
 #: src/modules/settings/applications/components/SettingsApplicationPendingPermissionsSection.tsx
 msgid "Approve"
 msgstr "Approva"
+
+#. js-lingui-id: 2v4EPI
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationCard.tsx
+msgid "Approve {name} permissions"
+msgstr "Approva i permessi di {name}"
 
 #. js-lingui-id: IkcmiN
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalReviewDeck.tsx
@@ -5540,12 +5593,12 @@ msgstr "Avatar"
 #: src/modules/settings/data-model/constants/SettingsCompositeFieldTypeConfigs.ts
 msgctxt "Field type"
 msgid "Avatar"
-msgstr ""
+msgstr "Avatar"
 
 #. js-lingui-id: JC0nnT
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
 msgid "Avatar type"
-msgstr ""
+msgstr "Tipo di avatar"
 
 #. js-lingui-id: 3uQmjD
 #: src/modules/object-record/record-board/record-board-column/utils/getAggregateOperationLabel.ts
@@ -5635,7 +5688,7 @@ msgstr "Contesto"
 #. js-lingui-id: MLZyiY
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
 msgid "Background color"
-msgstr ""
+msgstr "Colore di sfondo"
 
 #. js-lingui-id: k1bLf+
 #: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
@@ -5767,6 +5820,11 @@ msgstr "tra il {startOrdinal} e {endOrdinal} del mese"
 msgid "Bill credits to your workspace"
 msgstr "Addebita crediti al tuo spazio di lavoro"
 
+#. js-lingui-id: jDj7ps
+#: src/modules/marketplace/utils/buildApplicationBillingSummary.ts
+msgid "Bill nothing extra: the {price} price is included in your plan"
+msgstr ""
+
 #. js-lingui-id: XJj77g
 #: src/modules/marketplace/utils/buildApplicationBillingSummary.ts
 msgid "Bill your workspace {price}"
@@ -5780,7 +5838,7 @@ msgstr "Fattura il tuo spazio di lavoro {price} per account"
 #. js-lingui-id: Fhs3lW
 #: src/modules/marketplace/utils/buildApplicationBillingSummary.ts
 msgid "Bill your workspace {price} per account, first {freeQuantity} free"
-msgstr ""
+msgstr "Fattura al tuo spazio di lavoro {price} per account, i primi {freeQuantity} gratuiti"
 
 #. js-lingui-id: oy0GSN
 #: src/modules/marketplace/utils/buildApplicationBillingSummary.ts
@@ -5790,7 +5848,7 @@ msgstr "Fattura il tuo spazio di lavoro {price} per membro"
 #. js-lingui-id: 0CJ367
 #: src/modules/marketplace/utils/buildApplicationBillingSummary.ts
 msgid "Bill your workspace {price} per member, first {freeQuantity} free"
-msgstr ""
+msgstr "Fattura al tuo spazio di lavoro {price} per membro, i primi {freeQuantity} gratuiti"
 
 #. js-lingui-id: aIkeAd
 #: src/modules/settings/billing/components/internal/SettingsBillingPlanComparisonTable.tsx
@@ -9913,7 +9971,7 @@ msgstr "Data corrente"
 #. js-lingui-id: aQm4W7
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputImagePanel.tsx
 msgid "Current image"
-msgstr ""
+msgstr "Immagine corrente"
 
 #. js-lingui-id: e+awVn
 #: src/modules/workflow/workflow-variables/constants/WorkflowPersistedOutputSchemaLabels.ts
@@ -13137,7 +13195,7 @@ msgstr "Inserisci un valore da memorizzare nel database"
 #. js-lingui-id: wdpIHN
 #: src/modules/settings/applications/validation-schemas/applicationRegistrationPriceFormSchema.ts
 msgid "Enter a whole number"
-msgstr ""
+msgstr "Inserisci un numero intero"
 
 #. js-lingui-id: lU5cVU
 #: src/modules/object-record/record-field/ui/form-types/components/FormCurrencyFieldInput.tsx
@@ -15725,7 +15783,7 @@ msgstr "Francia"
 #. js-lingui-id: UzfHZ+
 #: src/modules/settings/applications/utils/getApplicationBillingPriceFreeQuantityLabel.ts
 msgid "Free connected accounts"
-msgstr ""
+msgstr "Account collegati gratuiti"
 
 #. js-lingui-id: fQrBme
 #: src/modules/onboarding/components/free-credits/OnboardingFreeCreditsPill.tsx
@@ -15746,7 +15804,7 @@ msgstr "Gratuito durante il periodo di prova, poi {pricePerUser}. Ti invieremo u
 #. js-lingui-id: 5DzVuv
 #: src/modules/settings/applications/utils/getApplicationBillingPriceFreeQuantityLabel.ts
 msgid "Free members"
-msgstr ""
+msgstr "Membri gratuiti"
 
 #. js-lingui-id: x2qGE3
 #: src/modules/settings/admin-panel/constants/BillingArrangementTypeLabels.ts
@@ -15756,7 +15814,7 @@ msgstr "Postazioni gratuite"
 #. js-lingui-id: 8MkKcD
 #: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
 msgid "Free units"
-msgstr ""
+msgstr "Unità gratuite"
 
 #. js-lingui-id: qnGXGD
 #: src/pages/onboarding/UpgradeFreeTrial.tsx
@@ -17036,7 +17094,7 @@ msgstr "Icona e nome"
 #. js-lingui-id: ELJlha
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
 msgid "Icon color"
-msgstr ""
+msgstr "Colore dell'icona"
 
 #. js-lingui-id: omcRJl
 #: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
@@ -20955,7 +21013,7 @@ msgstr "Mensile"
 #. js-lingui-id: q501+i
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
 msgid "Monthly amount for new installations, and the units a workspace is not billed for"
-msgstr ""
+msgstr "Importo mensile per le nuove installazioni e le unità per cui non viene fatturato alcun costo a uno spazio di lavoro"
 
 #. js-lingui-id: WHc/gS
 #: src/modules/activities/calendar/components/CalendarEventComposerRecurrenceFields.tsx
@@ -21230,6 +21288,11 @@ msgstr "deve essere un array di email valide"
 #: src/modules/validation-rules/components/SettingsValidationRuleForm.tsx
 msgid "Must be true to save. A write that makes it false is rejected."
 msgstr "Deve essere vera per salvare. Una scrittura che la rende falsa viene rifiutata."
+
+#. js-lingui-id: nuzrxD
+#: src/modules/object-record/spreadsheet-import/utils/getSpreadSheetFieldValidationDefinitions.ts
+msgid "must only use categories set up on this field"
+msgstr "deve utilizzare solo le categorie configurate in questo campo"
 
 #. js-lingui-id: dyTFhW
 #: src/modules/settings/roles/role-permissions/object-overrides/utils/getRowLevelPermissionRuleLabel.ts
@@ -22129,7 +22192,7 @@ msgstr "Nessun orario disponibile. Scegli un'altra data."
 #. js-lingui-id: JovN0g
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
 msgid "No background"
-msgstr ""
+msgstr "Nessuno sfondo"
 
 #. js-lingui-id: 8whThc
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingContent.tsx
@@ -23223,6 +23286,7 @@ msgid "Not measured at this effort yet. Showing the base model's reading."
 msgstr "Non ancora misurato a questo livello di ragionamento. Viene mostrata la lettura del modello di base."
 
 #. js-lingui-id: PBxg/E
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationCard.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationCard.tsx
 #: src/modules/getting-started/components/step-preview/GettingStartedDataModelPreview.tsx
 msgid "Not now"
@@ -27132,7 +27196,7 @@ msgstr "Rimuovi dalla barra laterale"
 #. js-lingui-id: 5ywtDz
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputImagePanel.tsx
 msgid "Remove image"
-msgstr ""
+msgstr "Rimuovi immagine"
 
 #. js-lingui-id: np3jVO
 #: src/pages/settings/members/tabs/SettingsWorkspaceMembersInviteTab.tsx
@@ -27388,7 +27452,7 @@ msgstr "Ripeti il"
 #. js-lingui-id: YOzD/a
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputImagePanel.tsx
 msgid "Replace image"
-msgstr ""
+msgstr "Sostituisci immagine"
 
 #. js-lingui-id: q8Id6J
 #: src/modules/side-panel/pages/page-layout/components/WidgetSettingsManageSection.tsx
@@ -30404,6 +30468,11 @@ msgstr "Mostra le applicazioni non elencate"
 #: src/modules/side-panel/pages/page-layout/constants/settings/ChartConfigurationSettingLabels.ts
 msgid "Show value in center"
 msgstr ""
+
+#. js-lingui-id: +6TeAm
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Show views as pills with an All views menu, and edit a view as a draft until it is saved."
+msgstr "Mostra le viste come pillole con un menu Tutte le viste e modifica una vista come bozza finché non viene salvata."
 
 #. js-lingui-id: nMqpRn
 #: src/modules/workflow/workflow-steps/workflow-actions/form-action/components/WorkflowEditActionFormBuilder.tsx
@@ -35413,7 +35482,7 @@ msgstr "Carica file"
 #. js-lingui-id: 6MxxvO
 #: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputImagePanel.tsx
 msgid "Upload image"
-msgstr ""
+msgstr "Carica immagine"
 
 #. js-lingui-id: QfiWpJ
 #: src/modules/auth/sign-in-up/components/internal/SignInUpWorkspaceCreationForm.tsx

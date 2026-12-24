@@ -1,4 +1,5 @@
 import { LazyMarkdownRenderer } from '@/ai-chat/message-content/components/LazyMarkdownRenderer';
+import { type ApplicationPricingLine } from '@/marketplace/types/ApplicationPricingLine';
 import {
   type DeveloperLinks,
   SettingsApplicationAboutSidebar,
@@ -19,6 +20,7 @@ type SettingsApplicationDetailAboutProps = {
   description?: string;
   aboutDescription?: string;
   pricingDescription?: string;
+  pricingLines?: ApplicationPricingLine[];
   isPaid?: boolean;
   screenshots?: string[];
   author?: string;
@@ -135,6 +137,7 @@ export const SettingsApplicationDetailAbout = ({
   description,
   aboutDescription,
   pricingDescription,
+  pricingLines,
   isPaid,
   screenshots,
   author,
@@ -184,6 +187,7 @@ export const SettingsApplicationDetailAbout = ({
           installCount={installCount}
           category={category}
           pricingDescription={pricingDescription}
+          pricingLines={pricingLines}
           isPaid={isPaid}
           developerLinks={developerLinks}
           contentLink={contentLink}

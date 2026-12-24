@@ -85,7 +85,7 @@ export const SettingsSecurityAuthBypassOptionsList = () => {
   return (
     <StyledSettingsSecurityOptionsList>
       <Card.Root>
-        {authProviders.google === true && (
+        {authProviders.google && (
           <SettingsOptionCardContentSwitch
             Icon={IconGoogle}
             title={t`Google`}
@@ -95,7 +95,7 @@ export const SettingsSecurityAuthBypassOptionsList = () => {
             onChange={() => toggleAuthBypassMethod('google')}
           />
         )}
-        {authProviders.microsoft === true && (
+        {authProviders.microsoft && (
           <SettingsOptionCardContentSwitch
             Icon={IconMicrosoft}
             title={t`Microsoft`}

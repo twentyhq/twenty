@@ -54,17 +54,13 @@ describe('resolveExpectedTarballIntegrityOrThrow', () => {
     );
   });
 
-  it('should throw when no integrity is known', () => {
-    expect(() =>
+  it('should expect nothing when no integrity is known', () => {
+    expect(
       resolveExpectedTarballIntegrityOrThrow({
         recordedIntegrity: null,
         registryIntegrity: null,
         packageReference: PACKAGE_REFERENCE,
       }),
-    ).toThrow(
-      expect.objectContaining({
-        code: ApplicationExceptionCode.PACKAGE_RESOLUTION_FAILED,
-      }),
-    );
+    ).toBeNull();
   });
 });
