@@ -1,6 +1,8 @@
+import { RetryableLogicFunctionError } from 'twenty-sdk/logic-function';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { aircallWebhookHandler } from 'src/logic-functions/aircall-webhook';
+import { fakeCoreApi } from 'src/logic-functions/services/__tests__/fake-core-api-client';
 import { fakeLogicFunctionSdk } from 'src/logic-functions/services/__tests__/fake-logic-function-sdk';
 
 vi.mock('twenty-sdk/logic-function', async (importOriginal) => {
@@ -13,6 +15,25 @@ vi.mock('twenty-sdk/logic-function', async (importOriginal) => {
   };
 });
 
+vi.mock('twenty-client-sdk/core', async () => {
+  const { fakeCoreApi: fakeApi } =
+    await import('src/logic-functions/services/__tests__/fake-core-api-client');
+
+  return fakeApi.module;
+});
+
+const CALL_ENDED = {
+  event: 'call.ended',
+  data: {
+    id: 812,
+    direction: 'inbound',
+    started_at: 1584998199,
+    answered_at: 1584998205,
+    ended_at: 1584998210,
+    voicemail: null,
+    raw_digits: '+1 800-123-4567',
+  },
+};
 const TOKEN = '45XXYYZZa08';
 const REGISTRATION_KEY = 'aircall-webhook:connection-1:setup-1';
 const CLAIM_KEY = 'aircall-connection:connection-1:setup-1';
@@ -31,7 +52,9 @@ const deliver = ({
 
 describe('aircallWebhookHandler', () => {
   beforeEach(() => {
+    fakeCoreApi.reset();
     fakeLogicFunctionSdk.reset();
+    vi.stubEnv('APPLICATION_ID', 'aircall-application');
     fakeLogicFunctionSdk.values.set(REGISTRATION_KEY, {
       webhookId: 'webhook-1',
       token: TOKEN,
@@ -43,38 +66,94 @@ describe('aircallWebhookHandler', () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
+    vi.unstubAllEnvs();
   });
 
-  it('should accept an event that carries the token of the connection', async () => {
+  it('should save a finished call once when Aircall sends it twice', async () => {
+    const body = { ...CALL_ENDED, token: TOKEN };
+
+    await expect(deliver({ body })).resolves.toEqual({
+      success: true,
+      callId: '812',
+      outcome: 'SAVED',
+    });
+    await deliver({ body });
+
+    expect([...fakeCoreApi.calls.values()]).toEqual([
+      {
+        id: expect.any(String),
+        applicationId: 'aircall-application',
+        title: 'Call with +1 800-123-4567',
+        direction: 'INBOUND',
+        status: 'ANSWERED',
+        startedAt: '2020-03-23T21:16:39.000Z',
+        answeredAt: '2020-03-23T21:16:45.000Z',
+        endedAt: '2020-03-23T21:16:50.000Z',
+        externalId: '812',
+      },
+    ]);
+  });
+
+  it('should not bring back a call that was deleted in Twenty', async () => {
+    const body = { ...CALL_ENDED, token: TOKEN };
+
+    await deliver({ body });
+    fakeCoreApi.calls.forEach((call) => {
+      call.deletedAt = '2026-12-24T10:00:00.000Z';
+    });
+
+    await expect(deliver({ body })).resolves.toMatchObject({
+      outcome: 'SKIPPED_DELETED',
+    });
+    expect([...fakeCoreApi.calls.values()]).toEqual([
+      expect.objectContaining({ deletedAt: '2026-12-24T10:00:00.000Z' }),
+    ]);
+  });
+
+  it('should ask Twenty to retry when the call cannot be saved', async () => {
+    fakeCoreApi.failures.push(new Error('Too Many Requests'));
+
     await expect(
-      deliver({ body: { event: 'call.ended', token: TOKEN } }),
-    ).resolves.toEqual({ success: true, skipped: true, event: 'call.ended' });
+      deliver({ body: { ...CALL_ENDED, token: TOKEN } }),
+    ).rejects.toBeInstanceOf(RetryableLogicFunctionError);
+  });
+
+  it('should skip other events', async () => {
+    await expect(
+      deliver({ body: { event: 'call.created', token: TOKEN } }),
+    ).resolves.toEqual({ success: true, skipped: true, event: 'call.created' });
+    expect(fakeCoreApi.calls.size).toBe(0);
   });
 
   it.each([
     {
       name: 'another token',
-      delivery: { body: { event: 'call.ended', token: 'forged' } },
+      delivery: { body: { ...CALL_ENDED, token: 'forged' } },
     },
-    { name: 'no token', delivery: { body: { event: 'call.ended' } } },
+    {
+      name: 'an unreadable call',
+      delivery: { body: { event: 'call.ended', token: TOKEN, data: {} } },
+    },
+    { name: 'no token', delivery: { body: CALL_ENDED } },
     { name: 'no body', delivery: { body: null } },
     {
       name: 'a connection without a webhook',
       delivery: {
         connectionId: 'connection-2',
-        body: { event: 'call.ended', token: TOKEN },
+        body: { ...CALL_ENDED, token: TOKEN },
       },
     },
   ])('should refuse an event with $name', async ({ delivery }) => {
     await expect(deliver(delivery)).resolves.toMatchObject({ success: false });
     expect(fakeLogicFunctionSdk.claims).toContain(CLAIM_KEY);
+    expect(fakeCoreApi.calls.size).toBe(0);
   });
 
   it('should refuse an event of a disconnected connection and stop routing the next ones', async () => {
     fakeLogicFunctionSdk.accessTokens.clear();
 
     await expect(
-      deliver({ body: { event: 'call.ended', token: TOKEN } }),
+      deliver({ body: { ...CALL_ENDED, token: TOKEN } }),
     ).resolves.toEqual({
       success: false,
       error: 'Aircall connection was disconnected',
