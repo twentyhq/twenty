@@ -10,7 +10,7 @@ import {
   LogicFunctionExceptionCode,
 } from 'src/engine/metadata-modules/logic-function/logic-function.exception';
 
-export const getLogicFunctionLambdaExecutorDefinition = (
+export const getLogicFunctionLambdaExecutorDefinitionOrThrow = (
   flatLogicFunction: Pick<
     ExecutableFlatLogicFunction,
     | 'id'

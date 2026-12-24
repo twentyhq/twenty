@@ -34,7 +34,7 @@ export class LambdaExecutorCodeService {
     executorDefinition: { bundleChecksum },
     lambdaExecutor,
   }: {
-    executorDefinition: LambdaExecutorDefinition;
+    executorDefinition: Pick<LambdaExecutorDefinition, 'bundleChecksum'>;
     lambdaExecutor: Pick<GetFunctionCommandOutput, 'Tags'>;
   }): boolean {
     return (
@@ -47,7 +47,7 @@ export class LambdaExecutorCodeService {
 
   getTags({
     bundleChecksum,
-  }: LambdaExecutorDefinition): Record<string, string> {
+  }: Pick<LambdaExecutorDefinition, 'bundleChecksum'>): Record<string, string> {
     return {
       [LAMBDA_EXECUTOR_VERSION_TAG]: String(LAMBDA_EXECUTOR_VERSION),
       ...(isDefined(bundleChecksum) && {
@@ -91,9 +91,9 @@ export class LambdaExecutorCodeService {
     workspaceId,
     flatApplication,
   }: {
-    bundle: LambdaExecutorBundle;
+    bundle: Omit<LambdaExecutorBundle, 'filePath'>;
     workspaceId: string;
-    flatApplication: FlatApplication;
+    flatApplication: Pick<FlatApplication, 'universalIdentifier'>;
   }): Promise<string> {
     try {
       return await this.logicFunctionResourceService.getBuiltCode({

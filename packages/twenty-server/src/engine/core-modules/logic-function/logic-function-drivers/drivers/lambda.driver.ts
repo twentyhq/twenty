@@ -30,7 +30,7 @@ import { HTTP_EGRESS_UNAVAILABLE_ERROR_CODE } from 'src/engine/core-modules/logi
 import { isLambdaRequestTimeout } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/is-lambda-request-timeout.util';
 import { buildLogicFunctionTimeoutResult } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/build-logic-function-timeout-result.util';
 import { getLambdaExecutorFunctionName } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-lambda-executor-function-name.util';
-import { getLogicFunctionLambdaExecutorDefinition } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-logic-function-lambda-executor-definition.util';
+import { getLogicFunctionLambdaExecutorDefinitionOrThrow } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-logic-function-lambda-executor-definition-or-throw.util';
 import { parseLambdaLogResult } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/parse-lambda-log-result.util';
 import {
   type LogicFunctionDeleteApplicationResourcesParams,
@@ -170,7 +170,7 @@ export class LambdaDriver implements LogicFunctionDriver {
   }): Promise<void> {
     await this.executorManager.ensureExecutorUpToDate({
       executorDefinition:
-        getLogicFunctionLambdaExecutorDefinition(flatLogicFunction),
+        getLogicFunctionLambdaExecutorDefinitionOrThrow(flatLogicFunction),
       flatApplication,
       isEgressProxied: this.isEgressProxied(isEgressProxyEnabled),
     });
@@ -271,7 +271,7 @@ export class LambdaDriver implements LogicFunctionDriver {
 
       await this.executorManager.ensureExecutorUpToDate({
         executorDefinition:
-          getLogicFunctionLambdaExecutorDefinition(flatLogicFunction),
+          getLogicFunctionLambdaExecutorDefinitionOrThrow(flatLogicFunction),
         flatApplication,
         isEgressProxied,
       });
