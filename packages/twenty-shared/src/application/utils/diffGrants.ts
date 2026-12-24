@@ -18,7 +18,6 @@ const APPLICATION_ACCESS_ACTIONS = [
   'canAccessAllPermissionFlags',
 ] as const;
 
-// what either side declares is all that can differ: anything else falls back to the role-wide switches
 const listGrantsToCompare = ({
   requested,
   granted,
@@ -121,7 +120,6 @@ const listGrantsToCompare = ({
   ];
 };
 
-// what requested grants that granted does not
 export const diffGrants = ({
   requested,
   granted,
