@@ -1,62 +1,75 @@
-import { addAllFlatEntitiesToFlatEntityMaps } from 'src/engine/core-modules/application/application-manifest/utils/__tests__/add-all-flat-entities-to-flat-entity-maps.test-util';
+import { ViewType } from 'twenty-shared/types';
+
 import { skipViewGroupsHeldByWorkspaceThroughMutation } from 'src/engine/core-modules/application/application-manifest/utils/skip-view-groups-held-by-workspace-through-mutation.util';
-import { createEmptyAllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-all-flat-entity-maps.constant';
-import { type FlatViewGroup } from 'src/engine/metadata-modules/flat-view-group/types/flat-view-group.type';
-import { type FlatView } from 'src/engine/metadata-modules/flat-view/types/flat-view.type';
+import { buildBaseUniversalFlatView } from 'src/engine/metadata-modules/view/utils/build-base-universal-flat-view.util';
+import { type UniversalFlatViewGroup } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-view-group.type';
 
-const buildViewGroup = (
-  universalIdentifier: string,
-  properties: Partial<FlatViewGroup>,
-) =>
-  ({
-    id: universalIdentifier,
-    universalIdentifier,
-    viewId: 'view',
-    viewUniversalIdentifier: 'view',
-    fieldValue: 'TO_RESEARCH',
-    isActive: true,
-    overrides: null,
-    ...properties,
-  }) as FlatViewGroup;
-
-const appGroup = buildViewGroup('app-group', {
+const appGroup: UniversalFlatViewGroup = {
+  universalIdentifier: 'app-group',
   applicationUniversalIdentifier: 'app',
-});
-const workspaceGroup = buildViewGroup('workspace-group', {
+  viewUniversalIdentifier: 'view',
+  fieldValue: 'TO_RESEARCH',
+  isVisible: true,
+  position: 0,
+  isActive: true,
+  overrides: null,
+  createdAt: '2026-01-01T00:00:00.000Z',
+  updatedAt: '2026-01-01T00:00:00.000Z',
+  deletedAt: null,
+};
+const workspaceGroup: UniversalFlatViewGroup = {
+  ...appGroup,
+  universalIdentifier: 'workspace-group',
   applicationUniversalIdentifier: 'workspace',
-});
+};
 
-const findKeptGroups = (existingFlatViewGroups: FlatViewGroup[]) => {
-  const emptyMaps = createEmptyAllFlatEntityMaps();
+const findKeptGroups = (existingFlatViewGroups: UniversalFlatViewGroup[]) => {
   const toAllUniversalFlatEntityMaps = {
-    ...emptyMaps,
-    flatViewMaps: addAllFlatEntitiesToFlatEntityMaps({
-      flatEntities: [
-        {
-          id: 'view',
-          universalIdentifier: 'view',
-          viewGroupIds: [appGroup.id],
-          viewGroupUniversalIdentifiers: [appGroup.universalIdentifier],
-        } as FlatView,
-      ],
-      flatEntityMaps: emptyMaps.flatViewMaps,
-    }),
-    flatViewGroupMaps: addAllFlatEntitiesToFlatEntityMaps({
-      flatEntities: [appGroup],
-      flatEntityMaps: emptyMaps.flatViewGroupMaps,
-    }),
+    flatViewMaps: {
+      byUniversalIdentifier: {
+        view: {
+          ...buildBaseUniversalFlatView({
+            objectMetadataUniversalIdentifier: 'object',
+            applicationUniversalIdentifier: 'app',
+            universalIdentifier: 'view',
+            name: 'Prospects by stage',
+            key: null,
+            icon: 'IconList',
+            type: ViewType.TABLE,
+            position: 0,
+            isSystemSideEffect: false,
+          }),
+          viewGroupUniversalIdentifiers: ['app-group'],
+        },
+      },
+    },
+    flatViewGroupMaps: { byUniversalIdentifier: { 'app-group': appGroup } },
   };
 
   skipViewGroupsHeldByWorkspaceThroughMutation({
-    existingFlatViewGroupMaps: addAllFlatEntitiesToFlatEntityMaps({
-      flatEntities: existingFlatViewGroups,
-      flatEntityMaps: emptyMaps.flatViewGroupMaps,
-    }),
+    existingFlatViewGroupMaps: {
+      byUniversalIdentifier: Object.fromEntries(
+        existingFlatViewGroups.map((flatViewGroup) => [
+          flatViewGroup.universalIdentifier,
+          flatViewGroup,
+        ]),
+      ),
+    },
     toAllUniversalFlatEntityMapsToMutate: toAllUniversalFlatEntityMaps,
   });
 
-  return toAllUniversalFlatEntityMaps.flatViewMaps.byUniversalIdentifier.view
-    ?.viewGroupUniversalIdentifiers;
+  expect(
+    toAllUniversalFlatEntityMaps.flatViewMaps.byUniversalIdentifier.view
+      .viewGroupUniversalIdentifiers,
+  ).toEqual(
+    Object.keys(
+      toAllUniversalFlatEntityMaps.flatViewGroupMaps.byUniversalIdentifier,
+    ),
+  );
+
+  return Object.keys(
+    toAllUniversalFlatEntityMaps.flatViewGroupMaps.byUniversalIdentifier,
+  );
 };
 
 describe('skipViewGroupsHeldByWorkspaceThroughMutation', () => {
