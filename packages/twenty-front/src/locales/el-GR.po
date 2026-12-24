@@ -19812,12 +19812,12 @@ msgstr "Φόρτωση ρυθμίσεων συμπεριφοράς..."
 #. js-lingui-id: xCmdPb
 #: src/modules/activities/timeline-activities/rows/calendar/components/EventCardCalendarEventSkeleton.tsx
 msgid "Loading calendar event"
-msgstr ""
+msgstr "Φόρτωση συμβάντος ημερολογίου"
 
 #. js-lingui-id: pnsCfv
 #: src/modules/activities/timeline-activities/rows/call/components/EventCardCallSkeleton.tsx
 msgid "Loading call"
-msgstr ""
+msgstr "Φόρτωση κλήσης"
 
 #. js-lingui-id: UDL15Z
 #: src/modules/side-panel/pages/search-ai-chats/components/SidePanelAiChatPickerRecentChats.tsx
@@ -19844,7 +19844,7 @@ msgstr "Φόρτωση προβολέα εγγράφων..."
 #. js-lingui-id: t+k+0Q
 #: src/modules/activities/timeline-activities/rows/message/components/EventCardMessageSkeleton.tsx
 msgid "Loading email"
-msgstr ""
+msgstr "Φόρτωση email"
 
 #. js-lingui-id: A6/Vxy
 #: src/modules/activities/emails/components/LinkEmailThreadsDropdown.tsx
