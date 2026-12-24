@@ -28,7 +28,7 @@ type FakeQuery = {
   calls?: { __args: { filter: { id: { eq: string } } } };
   callParticipants?: { __args: { filter: { id: { in: string[] } } } };
   callRecordings?: {
-    __args: { filter: { id: { in?: string[]; eq?: string } } };
+    __args: { filter: { id: { in: string[] } | { eq: string } } };
   };
   callTargets?: { __args: { filter: { id: { in: string[] } } } };
   opportunities?: { __args: { filter: { pointOfContactId: { eq: string } } } };
@@ -150,15 +150,15 @@ export const fakeCoreApi = {
 
         if (isDefined(query.callRecordings)) {
           const { id: idFilter } = query.callRecordings.__args.filter;
+          const includesDeleted = 'in' in idFilter;
 
           return {
             callRecordings: toConnection(
               findRecords({
                 records: callRecordings,
-                ids: idFilter.in ?? [idFilter.eq ?? ''],
+                ids: includesDeleted ? idFilter.in : [idFilter.eq],
               }).filter(
-                ({ deletedAt }) =>
-                  isDefined(idFilter.in) || !isDefined(deletedAt),
+                ({ deletedAt }) => includesDeleted || !isDefined(deletedAt),
               ),
             ),
           };
