@@ -40,6 +40,12 @@ export const MARKETPLACE_APP_DETAIL_FRAGMENT = gql`
       per
       freeQuantity
     }
+    planPriceInclusions {
+      priceUniversalIdentifier
+      isFullyIncluded
+      includedPerWorkspaceMember
+      includedPerWorkspace
+    }
     objects {
       universalIdentifier
     }

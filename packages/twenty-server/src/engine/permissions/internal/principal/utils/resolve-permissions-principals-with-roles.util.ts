@@ -6,7 +6,7 @@ import {
   isNonEmptyArray,
 } from 'twenty-shared/utils';
 
-import { findFlatRoleTargetFromForeignKey } from 'src/engine/metadata-modules/flat-role-target/utils/find-flat-role-target-from-foreign-key.util';
+import { type RoleIdsByTarget } from 'src/engine/metadata-modules/role-target/types/role-ids-by-target.type';
 import { type PermissionsAuthContext } from 'src/engine/permissions/principal/types/permissions-auth-context.type';
 import {
   type PermissionsApplicationPrincipal,
@@ -26,10 +26,6 @@ import { isOAuthOnlyApplication } from 'src/engine/core-modules/application/util
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { type FlatWorkspaceMember } from 'src/engine/core-modules/user/types/flat-workspace-member.type';
 import { type FlatWorkspaceMemberMaps } from 'src/engine/core-modules/user/types/flat-workspace-member-maps.type';
-import { type RoleTargetForeignKeyProperties } from 'src/engine/metadata-modules/flat-role-target/types/role-target-foreign-key-properties.type';
-import { type FlatRoleTarget } from 'src/engine/metadata-modules/flat-role-target/types/flat-role-target.type';
-import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
-import { type UserWorkspaceRoleMap } from 'src/engine/metadata-modules/role-target/types/user-workspace-role-map.type';
 import { isPermissionMainPrincipalWorkspaceMember } from 'src/engine/permissions/internal/principal/utils/is-permission-main-principal-workspace-member.util';
 
 type PermissionsPrincipalsFlatApplication = Pick<
@@ -42,22 +38,14 @@ export type PermissionsPrincipalsRoleMaps = {
     byId: Partial<Record<string, Pick<FlatWorkspaceMember, 'userId'>>>;
     userWorkspaceIdByUserId: FlatWorkspaceMemberMaps['userWorkspaceIdByUserId'];
   };
-  userWorkspaceRoleMap: UserWorkspaceRoleMap;
-  apiKeyRoleMap: Record<string, string>;
+  roleIdsByTarget: RoleIdsByTarget;
   // TODO(@charlesBochet): remove the API key channel visibility exemption after 2026-11-30
   apiKeysBaseAccessRoleId?: string;
   applicationBaseAccessRoleId?: string;
-  flatRoleTargetByAgentIdMaps: Partial<
-    Record<string, Pick<FlatRoleTarget, 'roleId'>>
-  >;
   flatApplicationMaps: {
     byId: Partial<Record<string, PermissionsPrincipalsFlatApplication>>;
   };
-  flatRoleTargetByApplicationIdMaps: Partial<
-    Record<string, Pick<FlatRoleTarget, 'roleId'>>
-  >;
   workspaceCustomApplicationId: string;
-  flatRoleTargetMaps?: AllFlatEntityMaps['flatRoleTargetMaps'];
 };
 
 const findActiveFlatApplication = ({
@@ -84,8 +72,7 @@ const findApplicationRoleId = ({
   resolveApplicationRoleId({
     application: flatApplication,
     workspaceCustomApplicationId: roleMaps.workspaceCustomApplicationId,
-    flatRoleTargetByApplicationIdMaps:
-      roleMaps.flatRoleTargetByApplicationIdMaps,
+    roleIdsByTarget: roleMaps.roleIdsByTarget,
   });
 
 const findWorkspaceMemberUserWorkspaceId = ({
@@ -116,28 +103,9 @@ const findWorkspaceMemberRoleIds = ({
   });
 
   return isDefined(userWorkspaceId)
-    ? (roleMaps.userWorkspaceRoleMap[userWorkspaceId] ?? [])
+    ? (roleMaps.roleIdsByTarget.userWorkspaceId[userWorkspaceId] ?? [])
     : [];
 };
-
-const findRoleTargetRoleIds = ({
-  targetMetadataForeignKey,
-  targetId,
-  roleMaps: { flatRoleTargetMaps },
-}: {
-  targetMetadataForeignKey: RoleTargetForeignKeyProperties;
-  targetId: string;
-  roleMaps: Pick<PermissionsPrincipalsRoleMaps, 'flatRoleTargetMaps'>;
-}): string[] =>
-  [
-    isDefined(flatRoleTargetMaps)
-      ? findFlatRoleTargetFromForeignKey({
-          flatRoleTargetMaps,
-          targetMetadataForeignKey,
-          targetId,
-        })?.roleId
-      : undefined,
-  ].filter(isDefined);
 
 const findMainPrincipalRoleIds = ({
   mainPrincipal,
@@ -156,13 +124,11 @@ const findMainPrincipalRoleIds = ({
       });
     case 'apiKey':
       return [
-        roleMaps.apiKeyRoleMap[mainPrincipal.apiKeyId],
+        ...(roleMaps.roleIdsByTarget.apiKeyId[mainPrincipal.apiKeyId] ?? []),
         roleMaps.apiKeysBaseAccessRoleId,
       ].filter(isDefined);
     case 'agent':
-      return [
-        roleMaps.flatRoleTargetByAgentIdMaps[mainPrincipal.agentId]?.roleId,
-      ].filter(isDefined);
+      return roleMaps.roleIdsByTarget.agentId[mainPrincipal.agentId] ?? [];
     case 'application': {
       const flatApplication = findActiveFlatApplication({
         applicationId: mainPrincipal.applicationId,
@@ -180,17 +146,11 @@ const findMainPrincipalRoleIds = ({
         : [];
     }
     case 'webhook':
-      return findRoleTargetRoleIds({
-        targetMetadataForeignKey: 'webhookId',
-        targetId: mainPrincipal.webhookId,
-        roleMaps,
-      });
+      return roleMaps.roleIdsByTarget.webhookId[mainPrincipal.webhookId] ?? [];
     case 'workflow':
-      return findRoleTargetRoleIds({
-        targetMetadataForeignKey: 'workflowId',
-        targetId: mainPrincipal.workflowId,
-        roleMaps,
-      });
+      return (
+        roleMaps.roleIdsByTarget.workflowId[mainPrincipal.workflowId] ?? []
+      );
   }
 };
 
@@ -202,7 +162,7 @@ const resolveLimitingPrincipal = ({
   roleMaps: PermissionsPrincipalsRoleMaps;
 }): PermissionsLimitingPrincipalWithRole | undefined => {
   const roleId =
-    roleMaps.flatRoleTargetByAgentIdMaps[limitingPrincipal.agentId]?.roleId;
+    roleMaps.roleIdsByTarget.agentId[limitingPrincipal.agentId]?.[0];
 
   return isDefined(roleId)
     ? { type: 'agent', roleId, agentId: limitingPrincipal.agentId }
@@ -261,7 +221,7 @@ const findLimitRoleId = ({
   roleMaps: PermissionsPrincipalsRoleMaps;
 }): string | undefined => {
   if (limit.type === 'agent') {
-    return roleMaps.flatRoleTargetByAgentIdMaps[limit.agentId]?.roleId;
+    return roleMaps.roleIdsByTarget.agentId[limit.agentId]?.[0];
   }
 
   const flatApplication = findActiveFlatApplication({

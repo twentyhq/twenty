@@ -659,8 +659,19 @@ msgstr "{amount} / member"
 
 #. js-lingui-id: QbSIWf
 #: src/modules/marketplace/utils/buildApplicationBillingSummary.ts
+#: src/modules/marketplace/utils/buildApplicationPricingLines.ts
 msgid "{amount} / month"
 msgstr "{amount} / month"
+
+#. js-lingui-id: E+HNmQ
+#: src/modules/marketplace/utils/buildApplicationPricingLines.ts
+msgid "{amount} / month per account"
+msgstr "{amount} / month per account"
+
+#. js-lingui-id: pl+4zf
+#: src/modules/marketplace/utils/buildApplicationPricingLines.ts
+msgid "{amount} / month per member"
+msgstr "{amount} / month per member"
 
 #. js-lingui-id: WhHyQh
 #: src/modules/settings/roles/role-settings/components/SettingsRoleSettingsDeleteRoleConfirmationModalSubtitle.tsx
@@ -1066,6 +1077,21 @@ msgstr "{hours}h {minutes}m"
 msgid "{importContactsCallRecordingHours, plural, one {{formattedImportContactsAiActions} AI actions, {formattedImportContactsEnrichments} enrichments or {formattedImportContactsCallRecordingHours} hour of call recording.} other {{formattedImportContactsAiActions} AI actions, {formattedImportContactsEnrichments} enrichments or {formattedImportContactsCallRecordingHours} hours of call recording.}}"
 msgstr "{importContactsCallRecordingHours, plural, one {{formattedImportContactsAiActions} AI actions, {formattedImportContactsEnrichments} enrichments or {formattedImportContactsCallRecordingHours} hour of call recording.} other {{formattedImportContactsAiActions} AI actions, {formattedImportContactsEnrichments} enrichments or {formattedImportContactsCallRecordingHours} hours of call recording.}}"
 
+#. js-lingui-id: Vbiz5V
+#: src/modules/marketplace/utils/getPlanQuantityLines.ts
+msgid "{includedPerWorkspace, plural, one {Your plan includes # free account for the workspace} other {Your plan includes # free accounts for the workspace}}"
+msgstr "{includedPerWorkspace, plural, one {Your plan includes # free account for the workspace} other {Your plan includes # free accounts for the workspace}}"
+
+#. js-lingui-id: XGE6Zp
+#: src/modules/marketplace/utils/getPlanQuantityLines.ts
+msgid "{includedPerWorkspace, plural, one {Your plan includes # free member} other {Your plan includes # free members}}"
+msgstr "{includedPerWorkspace, plural, one {Your plan includes # free member} other {Your plan includes # free members}}"
+
+#. js-lingui-id: 4Skn8g
+#: src/modules/marketplace/utils/getPlanQuantityLines.ts
+msgid "{includedPerWorkspaceMember, plural, one {Your plan includes # free account per member} other {Your plan includes # free accounts per member}}"
+msgstr "{includedPerWorkspaceMember, plural, one {Your plan includes # free account per member} other {Your plan includes # free accounts per member}}"
+
 #. js-lingui-id: m+qcrh
 #. placeholder {0}: formatNumber(installCount)
 #. placeholder {1}: formatNumber(installCount)
@@ -1206,6 +1232,11 @@ msgstr "{morphRelationCount, plural, one {# Object} other {# Objects}}"
 msgid "{morphRelationCount} Objects"
 msgstr "{morphRelationCount} Objects"
 
+#. js-lingui-id: pwRIXt
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
+msgid "{name} also asks to"
+msgstr "{name} also asks to"
+
 #. js-lingui-id: njLmLs
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
 msgid "{name} will be able to"
@@ -1305,6 +1336,16 @@ msgstr "{positionLabel} record holds priority"
 #: src/modules/ai-chat/tool-calls/components/AiChatFormCardContent.tsx
 msgid "{prefilledCount} of {fieldCount} fields prefilled"
 msgstr "{prefilledCount} of {fieldCount} fields prefilled"
+
+#. js-lingui-id: /dqTlP
+#: src/modules/marketplace/utils/buildApplicationPricingLines.ts
+msgid "{priceLabel}, first {freeQuantity} free"
+msgstr "{priceLabel}, first {freeQuantity} free"
+
+#. js-lingui-id: E48Rs1
+#: src/modules/marketplace/utils/buildApplicationPricingLines.ts
+msgid "{priceLabel}, included in your plan"
+msgstr "{priceLabel}, included in your plan"
 
 #. js-lingui-id: NOJJ2Z
 #: src/modules/views/editable-chip/components/EditableSortChip.tsx
@@ -3964,6 +4005,7 @@ msgid "All users"
 msgstr "All users"
 
 #. js-lingui-id: OkVTu6
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 #: src/modules/views/view-picker/components/InboxViewPicker.tsx
 #: src/modules/views/view-picker/components/InboxViewPicker.tsx
 msgid "All views"
@@ -4133,6 +4175,11 @@ msgstr "Already in this section"
 #: src/pages/settings/developers/components/SettingsDevelopersLogsSection.tsx
 msgid "Also available anywhere in the app from the command menu ({commandMenuShortcut}) or with {logConsoleShortcut}."
 msgstr "Also available anywhere in the app from the command menu ({commandMenuShortcut}) or with {logConsoleShortcut}."
+
+#. js-lingui-id: cr+uNJ
+#: src/modules/marketplace/utils/buildApplicationPricingLines.ts
+msgid "Also uses credits from your workspace"
+msgstr "Also uses credits from your workspace"
 
 #. js-lingui-id: u/DP73
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
@@ -4698,10 +4745,16 @@ msgid "Approval review"
 msgstr "Approval review"
 
 #. js-lingui-id: Z7ZXbT
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationCard.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalArgumentsCard.tsx
 #: src/modules/settings/applications/components/SettingsApplicationPendingPermissionsSection.tsx
 msgid "Approve"
 msgstr "Approve"
+
+#. js-lingui-id: 2v4EPI
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationCard.tsx
+msgid "Approve {name} permissions"
+msgstr "Approve {name} permissions"
 
 #. js-lingui-id: IkcmiN
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalReviewDeck.tsx
@@ -5761,6 +5814,11 @@ msgstr "between the {startOrdinal} and {endOrdinal} of the month"
 #: src/modules/marketplace/utils/buildApplicationBillingSummary.ts
 msgid "Bill credits to your workspace"
 msgstr "Bill credits to your workspace"
+
+#. js-lingui-id: jDj7ps
+#: src/modules/marketplace/utils/buildApplicationBillingSummary.ts
+msgid "Bill nothing extra: the {price} price is included in your plan"
+msgstr "Bill nothing extra: the {price} price is included in your plan"
 
 #. js-lingui-id: XJj77g
 #: src/modules/marketplace/utils/buildApplicationBillingSummary.ts
@@ -23224,6 +23282,7 @@ msgstr "Not measured at this effort yet. Showing the base model's reading."
 
 #. js-lingui-id: PBxg/E
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationCard.tsx
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationCard.tsx
 #: src/modules/getting-started/components/step-preview/GettingStartedDataModelPreview.tsx
 msgid "Not now"
 msgstr "Not now"
@@ -30404,6 +30463,11 @@ msgstr "Show unlisted apps"
 #: src/modules/side-panel/pages/page-layout/constants/settings/ChartConfigurationSettingLabels.ts
 msgid "Show value in center"
 msgstr "Show value in center"
+
+#. js-lingui-id: +6TeAm
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Show views as pills with an All views menu, and edit a view as a draft until it is saved."
+msgstr "Show views as pills with an All views menu, and edit a view as a draft until it is saved."
 
 #. js-lingui-id: nMqpRn
 #: src/modules/workflow/workflow-steps/workflow-actions/form-action/components/WorkflowEditActionFormBuilder.tsx

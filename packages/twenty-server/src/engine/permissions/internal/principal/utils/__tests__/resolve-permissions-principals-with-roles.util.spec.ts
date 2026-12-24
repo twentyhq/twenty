@@ -1,7 +1,5 @@
+import { createEmptyRoleIdsByTarget } from 'src/engine/metadata-modules/role-target/utils/create-empty-role-ids-by-target.util';
 import { ApplicationRegistrationSourceType } from 'src/engine/core-modules/application/application-registration/enums/application-registration-source-type.enum';
-import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
-import { addFlatEntityToFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/add-flat-entity-to-flat-entity-maps-or-throw.util';
-import { type FlatRoleTarget } from 'src/engine/metadata-modules/flat-role-target/types/flat-role-target.type';
 import { getPermissionsPrincipalsShareKeys } from 'src/engine/permissions/internal/principal/utils/get-permissions-principals-share-keys.util';
 import {
   type PermissionsPrincipalsRoleMaps,
@@ -11,11 +9,13 @@ import { type AccessLimit } from 'src/engine/core-modules/auth/types/access-limi
 import { getPermissionsPrincipalsLimitingRoleIds } from 'src/engine/permissions/principal/utils/get-permissions-principals-limiting-role-ids.util';
 
 const roleMaps: PermissionsPrincipalsRoleMaps = {
-  userWorkspaceRoleMap: {},
-  apiKeyRoleMap: { 'api-key-id': 'main-role' },
-  flatRoleTargetByAgentIdMaps: {
-    'step-agent': { roleId: 'step-agent-role' },
-    'outer-agent': { roleId: 'outer-agent-role' },
+  roleIdsByTarget: {
+    ...createEmptyRoleIdsByTarget(),
+    apiKeyId: { 'api-key-id': ['main-role'] },
+    agentId: {
+      'step-agent': ['step-agent-role'],
+      'outer-agent': ['outer-agent-role'],
+    },
   },
   flatApplicationMaps: {
     byId: {
@@ -33,31 +33,7 @@ const roleMaps: PermissionsPrincipalsRoleMaps = {
       },
     },
   },
-  flatRoleTargetByApplicationIdMaps: {},
   workspaceCustomApplicationId: 'custom-application-id',
-};
-
-const WORKFLOW_FLAT_ROLE_TARGET: FlatRoleTarget = {
-  id: 'workflow-role-target-id',
-  universalIdentifier: 'workflow-role-target',
-  workspaceId: 'workspace-id',
-  applicationId: 'custom-application-id',
-  applicationUniversalIdentifier: 'custom-application',
-  createdAt: '2026-01-01T00:00:00.000Z',
-  updatedAt: '2026-01-01T00:00:00.000Z',
-  isSystemSideEffect: false,
-  roleId: 'workflow-role',
-  roleUniversalIdentifier: 'workflow-role',
-  workflowId: 'workflow-with-role',
-  workflowUniversalIdentifier: 'workflow-with-role',
-  userWorkspaceId: null,
-  apiKeyId: null,
-  agentId: null,
-  agentUniversalIdentifier: null,
-  webhookId: null,
-  webhookUniversalIdentifier: null,
-  targetApplicationId: null,
-  targetApplicationUniversalIdentifier: null,
 };
 
 const resolve = (limits: AccessLimit[]) =>
@@ -121,10 +97,10 @@ describe('resolvePermissionsPrincipalsWithRoles for a workflow running with its 
       },
       roleMaps: {
         ...roleMaps,
-        flatRoleTargetMaps: addFlatEntityToFlatEntityMapsOrThrow({
-          flatEntity: WORKFLOW_FLAT_ROLE_TARGET,
-          flatEntityMaps: createEmptyFlatEntityMaps(),
-        }),
+        roleIdsByTarget: {
+          ...roleMaps.roleIdsByTarget,
+          workflowId: { 'workflow-with-role': ['workflow-role'] },
+        },
       },
       runtimeLimitingRoles: [],
     });

@@ -67,16 +67,16 @@ export class RecordSharePrincipalService {
       return;
     }
 
-    const { flatWorkspaceMemberMaps, userWorkspaceRoleMap, rolesPermissions } =
+    const { flatWorkspaceMemberMaps, roleIdsByTarget, rolesPermissions } =
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
         'flatWorkspaceMemberMaps',
-        'userWorkspaceRoleMap',
+        'roleIdsByTarget',
         'rolesPermissions',
       ]);
     const roleIdsByPrincipal = resolveRecordSharePrincipalRoleIds({
       principals: namedPrincipals,
       flatWorkspaceMemberMaps,
-      userWorkspaceRoleMap,
+      roleIdsByTarget,
     });
     const roleIdsUnableToReadObject =
       await this.recordPermissionsReadService.filterRoleIdsWithoutReadAccess({

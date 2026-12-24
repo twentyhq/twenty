@@ -134,15 +134,8 @@ export const createFakeAllo = () => {
       decodeURIComponent(path.slice(`${COMPANIES_PATH}/`.length)),
     );
 
-    const isStoredCompanyRoute =
-      route.startsWith('GET ') || route.startsWith('PUT ');
-
-    if (isStoredCompanyRoute && !isDefined(storedCompany)) {
+    if (route.startsWith('PUT ') && !isDefined(storedCompany)) {
       return errorResponse({ status: 404, code: 'COMPANY_NOT_FOUND' });
-    }
-
-    if (route.startsWith('GET ')) {
-      return jsonResponse({ body: { data: storedCompany } });
     }
 
     const request: unknown = JSON.parse(String(body));

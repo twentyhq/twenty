@@ -13,6 +13,7 @@ import {
 } from 'src/logic-functions/utils/build-allo-company.util';
 import { enqueueAlloPushCompaniesJobsOrThrow } from 'src/logic-functions/utils/enqueue-allo-push-companies-jobs-or-throw.util';
 import { listOneAlloConnectionPerTeamOrThrow } from 'src/logic-functions/utils/list-one-allo-connection-per-team-or-throw.util';
+import { resolveAlloSettings } from 'src/utils/resolve-allo-settings.util';
 
 export const alloPushCompaniesHandler = async (
   batch: Pick<
@@ -25,6 +26,10 @@ export const alloPushCompaniesHandler = async (
     'events'
   >,
 ): Promise<{ scheduledCompanyCount: number }> => {
+  if (!resolveAlloSettings(process.env).isContactSyncEnabled) {
+    return { scheduledCompanyCount: 0 };
+  }
+
   const companyIds = [
     ...new Set(
       batch.events

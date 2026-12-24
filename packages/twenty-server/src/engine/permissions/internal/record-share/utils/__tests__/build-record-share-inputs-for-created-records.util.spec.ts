@@ -43,7 +43,7 @@ const systemAuthContext = {
   workspace: { id: 'workspace-1' },
 } as WorkspaceAuthContext;
 
-const apiKeyRoleMap = { [API_KEY_ID]: API_KEY_ROLE_ID };
+const roleIdsByTarget = { apiKeyId: { [API_KEY_ID]: [API_KEY_ROLE_ID] } };
 
 describe('buildRecordShareInputsForCreatedRecords', () => {
   describe('with record sharing enabled', () => {
@@ -53,7 +53,7 @@ describe('buildRecordShareInputsForCreatedRecords', () => {
           recordIds: ['record-1'],
           objectMetadataId: OBJECT_METADATA_ID,
           authContext: userAuthContext,
-          apiKeyRoleMap,
+          roleIdsByTarget,
           shareWith: [
             { roleId: ROLE_ID, accessLevel: RecordShareAccessLevel.READ },
             {
@@ -91,7 +91,7 @@ describe('buildRecordShareInputsForCreatedRecords', () => {
           recordIds: ['record-1'],
           objectMetadataId: OBJECT_METADATA_ID,
           authContext: userAuthContext,
-          apiKeyRoleMap,
+          roleIdsByTarget,
           shareWith: [
             { roleId: ROLE_ID, accessLevel: RecordShareAccessLevel.READ },
           ],
@@ -116,7 +116,7 @@ describe('buildRecordShareInputsForCreatedRecords', () => {
           recordIds: ['record-1'],
           objectMetadataId: OBJECT_METADATA_ID,
           authContext: userAuthContext,
-          apiKeyRoleMap,
+          roleIdsByTarget,
           shareWith: [],
           isPrivate: true,
         }),
@@ -129,7 +129,7 @@ describe('buildRecordShareInputsForCreatedRecords', () => {
           recordIds: ['record-1'],
           objectMetadataId: OBJECT_METADATA_ID,
           authContext: apiKeyAuthContext,
-          apiKeyRoleMap,
+          roleIdsByTarget,
           shareWith: [],
           isPrivate: true,
         }),
@@ -152,7 +152,7 @@ describe('buildRecordShareInputsForCreatedRecords', () => {
           recordIds: ['record-1'],
           objectMetadataId: OBJECT_METADATA_ID,
           authContext: apiKeyAuthContext,
-          apiKeyRoleMap,
+          roleIdsByTarget,
           shareWith: [
             { everyone: true, accessLevel: RecordShareAccessLevel.READ },
           ],
@@ -186,7 +186,7 @@ describe('buildRecordShareInputsForCreatedRecords', () => {
           recordIds: ['record-1'],
           objectMetadataId: OBJECT_METADATA_ID,
           authContext: apiKeyAuthContext,
-          apiKeyRoleMap: {},
+          roleIdsByTarget: { apiKeyId: {} },
           shareWith: [
             { everyone: true, accessLevel: RecordShareAccessLevel.READ },
           ],
@@ -206,7 +206,7 @@ describe('buildRecordShareInputsForCreatedRecords', () => {
           recordIds: ['record-1'],
           objectMetadataId: OBJECT_METADATA_ID,
           authContext: applicationAuthContext,
-          apiKeyRoleMap,
+          roleIdsByTarget,
           applicationRoleId: APPLICATION_ROLE_ID,
           shareWith: [
             { roleId: ROLE_ID, accessLevel: RecordShareAccessLevel.FULL },
@@ -241,7 +241,7 @@ describe('buildRecordShareInputsForCreatedRecords', () => {
           recordIds: ['record-1'],
           objectMetadataId: OBJECT_METADATA_ID,
           authContext: applicationAuthContext,
-          apiKeyRoleMap,
+          roleIdsByTarget,
           applicationRoleId: APPLICATION_ROLE_ID,
           shareWith: [
             {
@@ -270,7 +270,7 @@ describe('buildRecordShareInputsForCreatedRecords', () => {
           recordIds: ['record-1'],
           objectMetadataId: OBJECT_METADATA_ID,
           authContext: applicationAuthContext,
-          apiKeyRoleMap,
+          roleIdsByTarget,
           shareWith: [
             { roleId: ROLE_ID, accessLevel: RecordShareAccessLevel.FULL },
           ],
@@ -285,7 +285,7 @@ describe('buildRecordShareInputsForCreatedRecords', () => {
           recordIds: ['record-1'],
           objectMetadataId: OBJECT_METADATA_ID,
           authContext: systemAuthContext,
-          apiKeyRoleMap,
+          roleIdsByTarget,
           shareWith: [
             { everyone: true, accessLevel: RecordShareAccessLevel.READ },
           ],
@@ -312,7 +312,7 @@ describe('buildRecordShareInputsForCreatedRecords', () => {
           recordIds: ['record-1', 'record-2'],
           objectMetadataId: OBJECT_METADATA_ID,
           authContext: apiKeyAuthContext,
-          apiKeyRoleMap,
+          roleIdsByTarget,
           isPrivate: true,
         }),
       ).toEqual([
@@ -335,7 +335,7 @@ describe('buildRecordShareInputsForCreatedRecords', () => {
           recordIds: ['record-1'],
           objectMetadataId: OBJECT_METADATA_ID,
           authContext: systemAuthContext,
-          apiKeyRoleMap,
+          roleIdsByTarget,
           shareWith: [],
           isPrivate: false,
         }),
@@ -348,7 +348,7 @@ describe('buildRecordShareInputsForCreatedRecords', () => {
           recordIds: ['record-1'],
           objectMetadataId: OBJECT_METADATA_ID,
           authContext: apiKeyAuthContext,
-          apiKeyRoleMap,
+          roleIdsByTarget,
           shareWith: [
             {
               workspaceMemberId: OTHER_WORKSPACE_MEMBER_ID,
