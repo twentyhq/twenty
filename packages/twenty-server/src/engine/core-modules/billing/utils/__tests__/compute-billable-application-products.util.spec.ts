@@ -17,19 +17,26 @@ const buildTargetApplicationProduct = (quantity: number) => ({
 
 const computeBilledQuantity = ({
   quantity,
+  connectedAccountCountsPerMember,
   workspaceMemberCount,
   planApplicationPrice,
   applicationUniversalIdentifier = APPLICATION_UNIVERSAL_IDENTIFIER,
   priceUniversalIdentifier = PRICE_UNIVERSAL_IDENTIFIER,
 }: {
   quantity: number;
+  connectedAccountCountsPerMember?: number[];
   workspaceMemberCount: number;
   planApplicationPrice?: PlanApplicationPrice;
   applicationUniversalIdentifier?: string;
   priceUniversalIdentifier?: string;
 }) =>
   computeBillableApplicationProducts({
-    targetApplicationProducts: [buildTargetApplicationProduct(quantity)],
+    targetApplicationProducts: [
+      {
+        ...buildTargetApplicationProduct(quantity),
+        connectedAccountCountsPerMember,
+      },
+    ],
     workspaceMemberCount,
     planApplicationBillingByApplicationUniversalIdentifier: new Map(
       planApplicationPrice
@@ -98,6 +105,27 @@ describe('computeBillableApplicationProducts', () => {
       }),
     ).toEqual([2]);
   });
+
+  it.each([
+    { connectedAccountCountsPerMember: [2], billedQuantity: [1] },
+    { connectedAccountCountsPerMember: [1, 1], billedQuantity: [] },
+    { connectedAccountCountsPerMember: [3, 1], billedQuantity: [2] },
+  ])(
+    'does not share the accounts included for a member with the others: $connectedAccountCountsPerMember',
+    ({ connectedAccountCountsPerMember, billedQuantity }) => {
+      expect(
+        computeBilledQuantity({
+          quantity: connectedAccountCountsPerMember.reduce(
+            (total, count) => total + count,
+            0,
+          ),
+          connectedAccountCountsPerMember,
+          workspaceMemberCount: 5,
+          planApplicationPrice: { includedPerWorkspaceMember: 1 },
+        }),
+      ).toEqual(billedQuantity);
+    },
+  );
 
   it('bills nothing for a fully included price, whatever the quantity', () => {
     expect(
