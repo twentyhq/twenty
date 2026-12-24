@@ -1,7 +1,6 @@
 import { type CoreApiClient } from 'twenty-client-sdk/core';
 import { isDefined } from 'twenty-sdk/utils';
 
-import { findGoogleChatLinkPreviewRecord } from 'src/logic-functions/data/find-google-chat-link-preview-record';
 import { type GoogleChatReplyTarget } from 'src/logic-functions/types/google-chat-reply-target.type';
 import { type GoogleChatSender } from 'src/logic-functions/types/google-chat-sender.type';
 import { buildGoogleChatRecordCard } from 'src/logic-functions/utils/build-google-chat-record-card';
@@ -39,15 +38,6 @@ export const previewGoogleChatRecordLink = async ({
     return false;
   }
 
-  const record = await findGoogleChatLinkPreviewRecord({ client, recordLink });
-  const card = isDefined(record)
-    ? buildGoogleChatRecordCard({ recordLink, record })
-    : undefined;
-
-  if (!isDefined(card)) {
-    return false;
-  }
-
   await createGoogleChatMessage({
     accessToken: await getGoogleChatAccessTokenOrThrow(
       getGoogleChatCredentialsOrThrow(),
@@ -55,7 +45,7 @@ export const previewGoogleChatRecordLink = async ({
     replyTarget,
     // Google returns the first card when an event is delivered twice
     requestId: messageName,
-    cardsV2: [card],
+    cardsV2: [buildGoogleChatRecordCard(recordLink)],
   });
 
   return true;

@@ -4,101 +4,32 @@ import { buildGoogleChatRecordCard } from 'src/logic-functions/utils/build-googl
 
 const URL = 'https://acme.twenty.example/object/person/1';
 
-const buildCard = (
-  parameters: Parameters<typeof buildGoogleChatRecordCard>[0],
-) => {
-  const built = buildGoogleChatRecordCard(parameters);
-
-  return {
-    header: built?.card.header,
-    fields: built?.card.sections[0].widgets.flatMap((widget) =>
-      'decoratedText' in widget
-        ? [[widget.decoratedText.topLabel, widget.decoratedText.text]]
-        : [],
-    ),
-  };
-};
-
-describe('building the card of a record', () => {
-  it('shows a person with the fields that hold a value', () => {
+describe('building the card of a record link', () => {
+  it.each([
+    ['person', 'Person'],
+    ['company', 'Company'],
+    ['opportunity', 'Opportunity'],
+  ] as const)('names a %s and links to it', (objectNameSingular, title) => {
     expect(
-      buildCard({
-        recordLink: { objectNameSingular: 'person', url: URL },
-        record: {
-          name: { firstName: 'Ada', lastName: 'Lovelace' },
-          jobTitle: '',
-          emails: { primaryEmail: 'ada@acme.example' },
-          company: null,
-        },
-      }),
+      buildGoogleChatRecordCard({ objectNameSingular, url: URL }).card,
     ).toEqual({
-      header: { title: 'Ada Lovelace', subtitle: 'Person' },
-      fields: [['Email', 'ada@acme.example']],
-    });
-  });
-
-  it('shows a company with its owner', () => {
-    expect(
-      buildCard({
-        recordLink: { objectNameSingular: 'company', url: URL },
-        record: {
-          name: 'Acme',
-          domainName: { primaryLinkUrl: 'acme.example' },
-          address: { addressCity: 'Paris' },
-          accountOwner: { name: { firstName: 'Ada', lastName: null } },
+      header: { title, subtitle: 'Twenty' },
+      sections: [
+        {
+          widgets: [
+            {
+              buttonList: {
+                buttons: [
+                  {
+                    text: 'Open in Twenty',
+                    onClick: { openLink: { url: URL } },
+                  },
+                ],
+              },
+            },
+          ],
         },
-      }),
-    ).toEqual({
-      header: { title: 'Acme', subtitle: 'Company' },
-      fields: [
-        ['Domain', 'acme.example'],
-        ['City', 'Paris'],
-        ['Account owner', 'Ada'],
       ],
     });
   });
-
-  it('escapes the markup of a field so it is shown as written', () => {
-    expect(
-      buildCard({
-        recordLink: { objectNameSingular: 'person', url: URL },
-        record: {
-          name: { firstName: 'Ada' },
-          jobTitle: '<b>R&D</b> <a href="https://evil.example">lead</a>',
-        },
-      }).fields,
-    ).toEqual([
-      [
-        'Job title',
-        '&lt;b&gt;R&amp;D&lt;/b&gt; &lt;a href="https://evil.example"&gt;lead&lt;/a&gt;',
-      ],
-    ]);
-  });
-
-  it('shows an amount without a currency and skips an empty one', () => {
-    expect(
-      buildCard({
-        recordLink: { objectNameSingular: 'opportunity', url: URL },
-        record: { name: 'Renewal', amount: { amountMicros: 1500000 } },
-      }).fields,
-    ).toEqual([['Amount', '1.5']]);
-    expect(
-      buildCard({
-        recordLink: { objectNameSingular: 'opportunity', url: URL },
-        record: { name: 'Renewal', amount: { amountMicros: null } },
-      }).fields,
-    ).toEqual([]);
-  });
-
-  it.each([{ name: null }, { name: '' }, { name: { firstName: '' } }, {}])(
-    'builds no card for a record without a name: %j',
-    (record) => {
-      expect(
-        buildGoogleChatRecordCard({
-          recordLink: { objectNameSingular: 'person', url: URL },
-          record,
-        }),
-      ).toBeUndefined();
-    },
-  );
 });

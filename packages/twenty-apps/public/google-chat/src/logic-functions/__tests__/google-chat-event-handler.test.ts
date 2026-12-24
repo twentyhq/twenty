@@ -77,16 +77,6 @@ vi.mock('twenty-client-sdk/metadata', () => ({
   },
 }));
 
-const decoratedText = ({
-  topLabel,
-  text,
-}: {
-  topLabel: string;
-  text: string;
-}) => ({
-  decoratedText: { topLabel, text },
-});
-
 const MEMBER = { id: 'member-1', userEmail: 'Ada@acme.example' };
 
 describe('Google Chat event handler', () => {
@@ -555,26 +545,7 @@ describe('Google Chat event handler', () => {
     const OPPORTUNITY_ID = '6f1c2a34-5b6d-4e7f-8a9b-0c1d2e3f4a5b';
     const OPPORTUNITY_URL = `https://acme.twenty.example/object/opportunity/${OPPORTUNITY_ID}`;
 
-    beforeEach(() => {
-      coreClientFake = createCoreClientFake({
-        members: [MEMBER],
-        records: {
-          opportunities: [
-            {
-              id: OPPORTUNITY_ID,
-              name: 'Acme <renewal>',
-              stage: 'PROPOSAL_SENT',
-              amount: { amountMicros: 12500000000, currencyCode: 'USD' },
-              closeDate: '2027-01-31T00:00:00.000Z',
-              company: { name: 'Acme' },
-            },
-          ],
-        },
-      });
-      holder.coreClient = coreClientFake.client;
-    });
-
-    it('posts a card of the record in the thread, without running the assistant', async () => {
+    it('posts a card that opens the record in the thread, without reading it or running the assistant', async () => {
       expect(
         await handle(
           buildLinkPreviewEvent({ url: `${OPPORTUNITY_URL}?tab=x` }),
@@ -595,23 +566,10 @@ describe('Google Chat event handler', () => {
               {
                 cardId: 'twenty-record',
                 card: {
-                  header: { title: 'Acme <renewal>', subtitle: 'Opportunity' },
+                  header: { title: 'Opportunity', subtitle: 'Twenty' },
                   sections: [
                     {
                       widgets: [
-                        decoratedText({
-                          topLabel: 'Stage',
-                          text: 'Proposal sent',
-                        }),
-                        decoratedText({
-                          topLabel: 'Amount',
-                          text: '12500 USD',
-                        }),
-                        decoratedText({
-                          topLabel: 'Close date',
-                          text: '2027-01-31',
-                        }),
-                        decoratedText({ topLabel: 'Company', text: 'Acme' }),
                         {
                           buttonList: {
                             buttons: [
@@ -635,7 +593,6 @@ describe('Google Chat event handler', () => {
 
     it.each([
       ['of another workspace', OPPORTUNITY_URL.replace('acme', 'globex')],
-      ['to a record it cannot find', OPPORTUNITY_URL.replace('6f1c', '0000')],
       [
         'to an object it does not preview',
         OPPORTUNITY_URL.replace('opportunity', 'note'),
