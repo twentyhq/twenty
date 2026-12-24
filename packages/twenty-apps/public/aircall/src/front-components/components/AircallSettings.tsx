@@ -4,6 +4,7 @@ import 'twenty-ui/theme-light.css';
 
 import styled from '@emotion/styled';
 import { useState } from 'react';
+import { MetadataApiClient } from 'twenty-client-sdk/metadata';
 import { enqueueSnackbar, t, useColorScheme } from 'twenty-sdk/front-component';
 import { InlineBanner } from 'twenty-ui/components/feedback';
 import { THEME_DARK, THEME_LIGHT, ThemeProvider } from 'twenty-ui/theme';
@@ -13,7 +14,6 @@ import { AircallContactAutoCreationSection } from 'src/front-components/componen
 import { OnMountEffect } from 'src/front-components/components/OnMountEffect';
 import { createSettingsSaveQueue } from 'src/front-components/utils/create-settings-save-queue.util';
 import { fetchAircallContactCreationPolicyOrThrow } from 'src/front-components/utils/fetch-aircall-contact-creation-policy-or-throw.util';
-import { saveApplicationVariableOrThrow } from 'src/front-components/utils/save-application-variable-or-throw.util';
 import { type AircallContactCreationPolicy } from 'src/types/aircall-contact-creation-policy.type';
 
 const StyledContainer = styled.div`
@@ -57,9 +57,13 @@ export const AircallSettings = () => {
 
     await settingsSaveQueue.enqueue({
       save: async () => {
-        await saveApplicationVariableOrThrow({
-          key: AIRCALL_CONTACT_CREATION_POLICY_VARIABLE_KEY,
-          value: contactCreationPolicy,
+        await new MetadataApiClient().mutation({
+          updateOneApplicationVariable: {
+            __args: {
+              key: AIRCALL_CONTACT_CREATION_POLICY_VARIABLE_KEY,
+              value: contactCreationPolicy,
+            },
+          },
         });
 
         return fetchAircallContactCreationPolicyOrThrow();

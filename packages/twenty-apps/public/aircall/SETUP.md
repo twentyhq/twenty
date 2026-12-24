@@ -13,7 +13,7 @@ syncs, the limits and self-hosting.
 - By default, only people you call are added as contacts, with the name Aircall
   has for them. You can include incoming calls, or turn this off, with **Contact
   auto-creation** in the app's **Sync** tab. A hidden number never adds anyone,
-  and a person you delete is not added again.
+  and a person the Aircall app created and you delete is not added again.
 - When you save a person's number, their earlier calls are linked to them. A
   call that was named after the number is then named after the person; other
   titles stay as they are.
