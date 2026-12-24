@@ -150,15 +150,16 @@ export const fakeCoreApi = {
 
         if (isDefined(query.callRecordings)) {
           const { id: idFilter } = query.callRecordings.__args.filter;
-          const includesDeleted = 'in' in idFilter;
+          const shouldIncludeDeleted = 'in' in idFilter;
 
           return {
             callRecordings: toConnection(
               findRecords({
                 records: callRecordings,
-                ids: includesDeleted ? idFilter.in : [idFilter.eq],
+                ids: shouldIncludeDeleted ? idFilter.in : [idFilter.eq],
               }).filter(
-                ({ deletedAt }) => includesDeleted || !isDefined(deletedAt),
+                ({ deletedAt }) =>
+                  shouldIncludeDeleted || !isDefined(deletedAt),
               ),
             ),
           };
