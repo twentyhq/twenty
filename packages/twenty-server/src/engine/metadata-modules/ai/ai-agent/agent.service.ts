@@ -17,7 +17,6 @@ import { FlatAgentWithRoleId } from 'src/engine/metadata-modules/flat-agent/type
 import { fromFlatAgentWithRoleIdToAgentDto } from 'src/engine/metadata-modules/flat-agent/utils/from-agent-entity-to-agent-dto.util';
 import { buildPermissionFlagDeniedException } from 'src/engine/guards/utils/build-permission-flag-denied-exception.util';
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
-import { isPrivatableEntityVisibleToCaller } from 'src/engine/permissions/metadata-permissions/utils/is-privatable-entity-visible-to-caller.util';
 import { resolveEffectiveAgent } from 'src/engine/metadata-modules/flat-agent/utils/resolve-effective-agent.util';
 import { findFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
@@ -30,6 +29,7 @@ import {
   AiException,
   AiExceptionCode,
 } from 'src/engine/metadata-modules/ai/ai.exception';
+import { MetadataVisibilityService } from 'src/engine/permissions/metadata-permissions/services/metadata-visibility.service';
 
 @Injectable()
 export class AgentService {
@@ -38,6 +38,7 @@ export class AgentService {
     private readonly applicationService: ApplicationService,
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly settingPermissionsService: SettingPermissionsService,
+    private readonly metadataVisibilityService: MetadataVisibilityService,
   ) {}
 
   async toAgentDtos({
@@ -88,11 +89,15 @@ export class AgentService {
         'roleIdsByTarget',
       ]);
 
+    const isVisibleToCaller =
+      await this.metadataVisibilityService.buildIsVisibleToCaller({
+        workspaceId,
+        metadataName: 'agent',
+      });
+
     return Object.values(flatAgentMaps.byUniversalIdentifier)
       .filter(isDefined)
-      .filter((flatAgent) =>
-        isPrivatableEntityVisibleToCaller({ privatableEntity: flatAgent }),
-      )
+      .filter(isVisibleToCaller)
       .map((flatAgent) => {
         const roleId = roleIdsByTarget.agentId[flatAgent.id]?.[0];
 
@@ -116,15 +121,18 @@ export class AgentService {
         'roleIdsByTarget',
       ]);
 
+    const isVisibleToCaller =
+      await this.metadataVisibilityService.buildIsVisibleToCaller({
+        workspaceId,
+        metadataName: 'agent',
+      });
+
     const flatAgent = findFlatEntityByIdInFlatEntityMaps({
       flatEntityId: id,
       flatEntityMaps: flatAgentMaps,
     });
 
-    if (
-      !isDefined(flatAgent) ||
-      !isPrivatableEntityVisibleToCaller({ privatableEntity: flatAgent })
-    ) {
+    if (!isDefined(flatAgent) || !isVisibleToCaller(flatAgent)) {
       throw new AiException(`Agent not found`, AiExceptionCode.AGENT_NOT_FOUND);
     }
 
