@@ -671,12 +671,12 @@ msgstr "{amount} / tháng"
 #. js-lingui-id: E+HNmQ
 #: src/modules/marketplace/utils/buildApplicationPricingLines.ts
 msgid "{amount} / month per account"
-msgstr ""
+msgstr "{amount} / tháng cho mỗi tài khoản"
 
 #. js-lingui-id: pl+4zf
 #: src/modules/marketplace/utils/buildApplicationPricingLines.ts
 msgid "{amount} / month per member"
-msgstr ""
+msgstr "{amount} / tháng cho mỗi thành viên"
 
 #. js-lingui-id: WhHyQh
 #: src/modules/settings/roles/role-settings/components/SettingsRoleSettingsDeleteRoleConfirmationModalSubtitle.tsx
@@ -780,6 +780,11 @@ msgstr "{callRecordingHours, plural, other {{formattedCallRecordingHours} giờ}
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalConfirmation.tsx
 msgid "{cardCount, plural, one {Approve # action?} other {Approve # actions?}}"
 msgstr "{cardCount, plural, other {Phê duyệt # hành động?}}"
+
+#. js-lingui-id: QzLd18
+#: src/modules/object-record/object-filter-dropdown/utils/getCategoryFilterDisplayValue.ts
+msgid "{categoryCount, plural, one {# category} other {# categories}}"
+msgstr ""
 
 #. js-lingui-id: JdxLs0
 #: src/modules/activities/emails/components/ChatThreadDisconnectedBanner.tsx
@@ -1085,17 +1090,17 @@ msgstr "{importContactsCallRecordingHours, plural, other {{formattedImportContac
 #. js-lingui-id: Vbiz5V
 #: src/modules/marketplace/utils/getPlanQuantityLines.ts
 msgid "{includedPerWorkspace, plural, one {Your plan includes # free account for the workspace} other {Your plan includes # free accounts for the workspace}}"
-msgstr ""
+msgstr "{includedPerWorkspace, plural, other {Gói của bạn bao gồm # tài khoản miễn phí cho không gian làm việc}}"
 
 #. js-lingui-id: XGE6Zp
 #: src/modules/marketplace/utils/getPlanQuantityLines.ts
 msgid "{includedPerWorkspace, plural, one {Your plan includes # free member} other {Your plan includes # free members}}"
-msgstr ""
+msgstr "{includedPerWorkspace, plural, other {Gói của bạn bao gồm # thành viên miễn phí}}"
 
 #. js-lingui-id: 4Skn8g
 #: src/modules/marketplace/utils/getPlanQuantityLines.ts
 msgid "{includedPerWorkspaceMember, plural, one {Your plan includes # free account per member} other {Your plan includes # free accounts per member}}"
-msgstr ""
+msgstr "{includedPerWorkspaceMember, plural, other {Gói của bạn bao gồm # tài khoản miễn phí cho mỗi thành viên}}"
 
 #. js-lingui-id: m+qcrh
 #. placeholder {0}: formatNumber(installCount)
@@ -1345,12 +1350,12 @@ msgstr "Đã điền sẵn {prefilledCount} trong số {fieldCount} trường"
 #. js-lingui-id: /dqTlP
 #: src/modules/marketplace/utils/buildApplicationPricingLines.ts
 msgid "{priceLabel}, first {freeQuantity} free"
-msgstr ""
+msgstr "{priceLabel}, {freeQuantity} đầu tiên miễn phí"
 
 #. js-lingui-id: E48Rs1
 #: src/modules/marketplace/utils/buildApplicationPricingLines.ts
 msgid "{priceLabel}, included in your plan"
-msgstr ""
+msgstr "{priceLabel}, đã bao gồm trong gói của bạn"
 
 #. js-lingui-id: NOJJ2Z
 #: src/modules/views/editable-chip/components/EditableSortChip.tsx
@@ -4184,7 +4189,7 @@ msgstr "Cũng có sẵn ở mọi nơi trong ứng dụng từ menu lệnh ({com
 #. js-lingui-id: cr+uNJ
 #: src/modules/marketplace/utils/buildApplicationPricingLines.ts
 msgid "Also uses credits from your workspace"
-msgstr ""
+msgstr "Cũng sử dụng tín dụng từ không gian làm việc của bạn"
 
 #. js-lingui-id: u/DP73
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
@@ -5823,7 +5828,7 @@ msgstr "Tính phí tín dụng vào không gian làm việc của bạn"
 #. js-lingui-id: jDj7ps
 #: src/modules/marketplace/utils/buildApplicationBillingSummary.ts
 msgid "Bill nothing extra: the {price} price is included in your plan"
-msgstr ""
+msgstr "Không tính thêm phí: giá {price} đã bao gồm trong gói của bạn"
 
 #. js-lingui-id: XJj77g
 #: src/modules/marketplace/utils/buildApplicationBillingSummary.ts
@@ -22823,6 +22828,7 @@ msgstr "Không có phản hồi từ máy chủ"
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterValueInput.tsx
 #: src/modules/log-console/components/LogConsoleToolbar.tsx
 #: src/modules/log-console/components/LogConsoleToolbar.tsx
+#: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownCategorySelect.tsx
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownCountrySelect.tsx
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownCurrencySelect.tsx
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownOptionSelect.tsx
@@ -28736,6 +28742,11 @@ msgstr "Tìm theo tên không gian làm việc, tên miền phụ hoặc ID..."
 #: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
 msgid "Search calendars"
 msgstr "Tìm kiếm lịch"
+
+#. js-lingui-id: 7IVpWV
+#: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownCategorySelect.tsx
+msgid "Search category"
+msgstr ""
 
 #. js-lingui-id: zIEXXG
 #: src/modules/side-panel/pages/move-ai-chat-to-channel/components/SidePanelMoveAiChatToChannelPage.tsx

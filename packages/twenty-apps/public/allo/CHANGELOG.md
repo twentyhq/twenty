@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.2
+
+- Remove the lines about Contact sync to Allo that 1.0.1 added to App logs.
+
+## 1.0.1
+
+- Show in App logs when Contact sync to Allo is turned on or off, how many
+  people and company updates were sent, who was skipped, and why a batch is
+  tried again.
+
 ## 1.0.0
 
 - Connect Allo with an API key; the signed webhook is registered automatically.

@@ -17,6 +17,7 @@ const PEOPLE_PER_PAGE = 200;
 type PersonNode = {
   id: string;
   name?: { firstName?: string | null; lastName?: string | null } | null;
+  companyId?: string | null;
   phones?: PersonPhones | null;
 };
 
@@ -69,6 +70,7 @@ export class AircallPersonMatchingService {
         person.name?.firstName ?? null,
         person.name?.lastName ?? null,
       ]),
+      companyId: person.companyId ?? null,
     };
   }
 
@@ -86,6 +88,7 @@ export class AircallPersonMatchingService {
           node: {
             id: true,
             name: { firstName: true, lastName: true },
+            companyId: true,
             phones: {
               primaryPhoneNumber: true,
               primaryPhoneCallingCode: true,

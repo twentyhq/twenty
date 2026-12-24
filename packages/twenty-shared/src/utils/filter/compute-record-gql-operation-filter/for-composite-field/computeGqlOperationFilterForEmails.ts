@@ -6,6 +6,8 @@ import {
   type RecordGqlOperationFilter,
 } from '@/types';
 import { CustomError } from '@/utils/errors';
+import { arrayOfStringsOrVariablesSchema } from '@/utils/filter/utils/validation-schemas/arrayOfStringsOrVariablesSchema';
+import { escapeForIlike } from '@/utils/validation/escapeForIlike';
 
 import { type RecordFilter } from '@/utils/filter/turnRecordFilterGroupIntoGqlOperationFilter';
 import { isNonEmptyString } from '@sniptt/guards';
@@ -82,6 +84,45 @@ export const computeGqlOperationFilterForEmails = ({
                   } satisfies EmailsFilter,
                 },
               ],
+            };
+          default:
+            throw new CustomError(
+              `Unknown operand ${recordFilter.operand} for ${correspondingFieldMetadataItem.type} filter`,
+              'UNKNOWN_OPERAND_FOR_FILTER',
+            );
+        }
+      }
+      case 'categories': {
+        const categories: string[] = arrayOfStringsOrVariablesSchema.parse(
+          recordFilter.value,
+        );
+
+        if (categories.length === 0) {
+          return {};
+        }
+
+        // Categories are stored as {"email": "CATEGORY"}: keys are emails, so a quoted category only matches a value
+        const getCategoryFilter = (category: string) => ({
+          [correspondingFieldMetadataItem.name]: {
+            categories: { like: `%"${escapeForIlike(category)}"%` },
+          } satisfies EmailsFilter,
+        });
+
+        switch (recordFilter.operand) {
+          case RecordFilterOperand.CONTAINS:
+            return { or: categories.map(getCategoryFilter) };
+          case RecordFilterOperand.DOES_NOT_CONTAIN:
+            return {
+              and: categories.map((category) => ({
+                or: [
+                  { not: getCategoryFilter(category) },
+                  {
+                    [correspondingFieldMetadataItem.name]: {
+                      categories: { is: 'NULL' },
+                    } satisfies EmailsFilter,
+                  },
+                ],
+              })),
             };
           default:
             throw new CustomError(
