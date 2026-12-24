@@ -8,7 +8,7 @@ msgstr ""
 "Language: zh\n"
 "Project-Id-Version: 05979aaf4e7789e4424376136c855f77\n"
 "Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: 2026-12-14 12:20\n"
+"PO-Revision-Date: 2026-12-24 10:10\n"
 "Last-Translator: \n"
 "Language-Team: Chinese Simplified\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
@@ -291,12 +291,12 @@ msgstr "≈ 少 2 倍"
 #. js-lingui-id: VIKLFF
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "≈ 20,000 workflow steps"
-msgstr ""
+msgstr "≈ 20,000 个工作流步骤"
 
 #. js-lingui-id: IJwvyS
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "≈ 200"
-msgstr ""
+msgstr "约 200"
 
 #. js-lingui-id: af5Bta
 #: src/sections/compare/compare-data.ts
@@ -570,7 +570,7 @@ msgstr "1‑800‑YES‑SOFTWARE"
 #. js-lingui-id: gk85TS
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "10 free hours/user/month"
-msgstr ""
+msgstr "每位用户每月 10 小时免费使用"
 
 #. js-lingui-id: 6WQdu8
 #: src/sections/pricing-plan-table/plan-table-data.ts
@@ -610,7 +610,7 @@ msgstr "150 小时"
 #. js-lingui-id: 7tgEva
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "2"
-msgstr ""
+msgstr "2"
 
 #. js-lingui-id: Ur5nZV
 #: src/sections/pricing-plan-table/plan-table-data.ts
@@ -666,7 +666,7 @@ msgstr "20 × Sales Hub Enterprise（$150）"
 #. js-lingui-id: y43uX5
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "20 free hours per user per month"
-msgstr ""
+msgstr "每位用户每月 20 小时免费时长"
 
 #. js-lingui-id: ewzpPG
 #: src/sections/partner-programs/partner-levels.data.ts
@@ -784,7 +784,7 @@ msgstr "分区显示的命令菜单"
 #. js-lingui-id: e1HWPy
 #: src/pricing-state/plans-data.ts
 msgid "A complete open-source CRM"
-msgstr ""
+msgstr "功能完整的开源 CRM"
 
 #. js-lingui-id: SR9TmK
 #: src/sections/product-hero/ProductHero.tsx
@@ -985,7 +985,7 @@ msgstr "访问"
 #. js-lingui-id: 2kmFfP
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "Access through linked records"
-msgstr ""
+msgstr "通过关联记录访问"
 
 #. js-lingui-id: pd81Qb
 #: src/sections/product-stepper/LayoutVisual/LayoutVisual.tsx
@@ -1252,12 +1252,12 @@ msgstr "聚合"
 #. js-lingui-id: M0LyhQ
 #: src/pricing-state/plans-data.ts
 msgid "Agree on post-launch support terms with Twenty"
-msgstr ""
+msgstr "与 Twenty 商定上线后支持条款"
 
 #. js-lingui-id: M3bz3W
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "Agree with Twenty on how bugs and incidents are handled after launch."
-msgstr ""
+msgstr "与 Twenty 商定上线后如何处理错误和事件。"
 
 #. js-lingui-id: rp2omj
 #: src/case-studies/case-study-catalog.ts
@@ -1371,7 +1371,7 @@ msgstr "所有合作伙伴"
 #. js-lingui-id: jFReTf
 #: src/pricing-state/plans-data.ts
 msgid "All Pro features, plus"
-msgstr ""
+msgstr "包含所有 Pro 功能，另加"
 
 #. js-lingui-id: LIGwFL
 #: src/sections/three-cards/three-cards.data.ts
@@ -1499,7 +1499,7 @@ msgstr "应用日志"
 #. js-lingui-id: STLoN6
 #: src/pricing-state/plans-data.ts
 msgid "App marketplace"
-msgstr ""
+msgstr "应用市场"
 
 #. js-lingui-id: L/34fX
 #: src/app/[locale]/(site)/apps/[slug]/page.tsx
@@ -1620,7 +1620,7 @@ msgstr "让 AI 根据你的工作区数据构建或重新配置仪表板和视�
 #. js-lingui-id: Ds8ukc
 #: src/pricing-state/plans-data.ts
 msgid "Ask questions on Discord"
-msgstr ""
+msgstr "在 Discord 上提问"
 
 #. js-lingui-id: S+Q+1d
 #: src/sections/product-hero/ProductHero.tsx
@@ -1977,7 +1977,7 @@ msgstr "引荐*您的客户*"
 #. js-lingui-id: MbR/7W
 #: src/pricing-state/plans-data.ts
 msgid "Browse and install apps in your workspace"
-msgstr ""
+msgstr "在您的工作区中浏览和安装应用"
 
 #. js-lingui-id: HuzHnc
 #: src/apps-marketplace/AppsHero.tsx
@@ -2116,12 +2116,12 @@ msgstr "对象的日历视图"
 #. js-lingui-id: ZChgvl
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "Call Recorder"
-msgstr ""
+msgstr "通话录制器"
 
 #. js-lingui-id: wYLT8I
 #: src/pricing-state/plans-data.ts
 msgid "Call recording"
-msgstr ""
+msgstr "通话录制"
 
 #. js-lingui-id: XF6oYz
 #: src/platform/releases/ReleaseNotes.tsx
@@ -2308,7 +2308,7 @@ msgstr "直接从排序标签中选择视图应按名称或地址字段的哪个
 #. js-lingui-id: Rv+RQb
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "Choose which relationships grant access to a record. For example, let users see an opportunity if they own the linked company."
-msgstr ""
+msgstr "选择哪些关系可授予记录访问权限。例如，如果用户拥有所关联的公司，则允许其查看商机。"
 
 #. js-lingui-id: lAAXeW
 #: src/partner-application/partner-application-copy.ts
@@ -2409,7 +2409,7 @@ msgstr "Cloud Pro 的价格为 $9/用户/月，Organization 的价格为 $39/用
 #. js-lingui-id: NrkaW9
 #: src/platform/routing/static-website-routes.ts
 msgid "Cloud Pro starts at $9/user/month with unlimited custom objects. Self-host the open source core for free, or choose Organization for advanced permissions or Enterprise for SSO."
-msgstr ""
+msgstr "Cloud Pro 起价为每用户每月 9 美元，包含无限自定义对象。您可以免费自托管开源核心，或选择 Organization 以获得高级权限，或选择 Enterprise 以获得 SSO。"
 
 #. js-lingui-id: 1YncLF
 #: src/sections/testimonials/testimonials.data.ts
@@ -2586,7 +2586,7 @@ msgstr "连接你的 Gmail 账户，将邮件自动关联到相关的 “People�
 #. js-lingui-id: AZb6Kt
 #: src/pricing-state/plans-data.ts
 msgid "Connect your identity provider via SAML or OIDC"
-msgstr ""
+msgstr "通过 SAML 或 OIDC 连接您的身份提供商"
 
 #. js-lingui-id: MVrQxI
 #: src/case-studies/case-study-catalog.ts
@@ -2624,7 +2624,7 @@ msgstr "咨询服务"
 #: src/sections/pricing-plan-table/PlanTableContent.tsx
 #: src/contact-cal/PaidAddOnBadge.tsx
 msgid "Contact us"
-msgstr ""
+msgstr "联系我们"
 
 #. js-lingui-id: Oii3vg
 #: src/sections/product-feature/data/feature-tiles.ts
@@ -2679,12 +2679,12 @@ msgstr "控制"
 #. js-lingui-id: 3ma0U4
 #: src/pricing-state/plans-data.ts
 msgid "Control access and keep data accurate."
-msgstr ""
+msgstr "控制访问并确保数据准确。"
 
 #. js-lingui-id: Jc16Sq
 #: src/pricing-state/plans-data.ts
 msgid "Control who can see and edit each record"
-msgstr ""
+msgstr "控制谁可以查看和编辑每条记录"
 
 #. js-lingui-id: uiJ97K
 #: src/sections/compare/compare-data.ts
@@ -2859,7 +2859,7 @@ msgstr "从任意记录直接创建任务、分配负责人并附加富文本备
 #. js-lingui-id: DDnjDW
 #: src/pricing-state/plans-data.ts
 msgid "Create your own objects, fields and views"
-msgstr ""
+msgstr "创建您自己的对象、字段和视图"
 
 #. js-lingui-id: egTba/
 #: src/platform/releases/ReleaseNotes.tsx
@@ -3050,7 +3050,7 @@ msgstr "自定义对象"
 #. js-lingui-id: qHMLjz
 #: src/pricing-state/plans-data.ts
 msgid "Custom objects, pipelines, automations and apps"
-msgstr ""
+msgstr "自定义对象、管道、自动化和应用"
 
 #. js-lingui-id: 14p823
 #: src/sections/partners-directory/PartnersServices.tsx
@@ -3060,7 +3060,7 @@ msgstr "基于该平台构建的自定义对象、工作流和应用。"
 #. js-lingui-id: 2M84k3
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "Custom permissions"
-msgstr ""
+msgstr "自定义权限"
 
 #. js-lingui-id: jspdE3
 #: src/sections/pricing-plan-table/plan-table-data.ts
@@ -3070,7 +3070,7 @@ msgstr "自定义角色"
 #. js-lingui-id: LKbT9u
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "Custom roles, field and row-level rules"
-msgstr ""
+msgstr "自定义角色、字段级和行级规则"
 
 #. js-lingui-id: y5pLQH
 #: src/platform/releases/ReleaseNotes.tsx
@@ -3082,7 +3082,7 @@ msgstr "自定义侧边栏"
 #: src/sections/pricing-plan-table/plan-table-data.ts
 #: src/pricing-state/plans-data.ts
 msgid "Custom SLA for bugs and incidents"
-msgstr ""
+msgstr "针对错误和事件的自定义 SLA"
 
 #. js-lingui-id: AbyZbl
 #: src/sections/pricing-plan-table/plan-table-data.ts
@@ -3299,28 +3299,28 @@ msgstr "决定记录是在侧边栏中打开还是以完整页面打开，可按
 #: src/sections/pricing-plan-table/plan-table-data.ts
 #: src/pricing-state/plans-data.ts
 msgid "Dedicated Cloud"
-msgstr ""
+msgstr "专用云"
 
 #. js-lingui-id: gN2yrA
 #: src/pricing-state/plans-data.ts
 msgid "Dedicated compute and single-tenant isolation"
-msgstr ""
+msgstr "专用计算资源和单租户隔离"
 
 #. js-lingui-id: YYpsFs
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "Dedicated compute and single-tenant isolation cost extra and are not included in the Enterprise price."
-msgstr ""
+msgstr "专用计算资源和单租户隔离需额外付费，不包含在 Enterprise 价格中。"
 
 #. js-lingui-id: AjF1KC
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "Dedicated onboarding contact"
-msgstr ""
+msgstr "专属入门联系人"
 
 #. js-lingui-id: jn5f87
 #: src/sections/pricing-plan-table/plan-table-data.ts
 #: src/pricing-state/plans-data.ts
 msgid "Dedicated onboarding contact at Twenty"
-msgstr ""
+msgstr "Twenty 的专属入门联系人"
 
 #. js-lingui-id: 46Erl4
 #: src/sections/product-stepper/LayoutVisual/LayoutVisual.tsx
@@ -3806,7 +3806,7 @@ msgstr "关联到 CRM 记录的邮件和事件"
 #. js-lingui-id: 5y7YKT
 #: src/pricing-state/plans-data.ts
 msgid "Emails and meetings"
-msgstr ""
+msgstr "电子邮件和会议"
 
 #. js-lingui-id: s4kwSO
 #: src/platform/releases/ReleaseNotes.tsx
@@ -3978,7 +3978,7 @@ msgstr "连培训资料都是值得庆祝的功能。"
 #. js-lingui-id: xhOdDx
 #: src/pricing-state/plans-data.ts
 msgid "Even when a partner handles your integration"
-msgstr ""
+msgstr "即使合作伙伴负责您的集成"
 
 #. js-lingui-id: Qd7zsX
 #: src/apps-marketplace/AppsHero.tsx
@@ -4210,7 +4210,7 @@ msgstr "字段级权限"
 #. js-lingui-id: Q3VY0k
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "Field-level rules"
-msgstr ""
+msgstr "字段级规则"
 
 #. js-lingui-id: RnX5oc
 #: src/sections/product-stepper/DataModelVisual/DataModelVisual.tsx
@@ -4394,7 +4394,7 @@ msgstr "对于一家曾经靠便利贴运转的公司来说，这不仅仅是升
 #. js-lingui-id: vnoDvs
 #: src/pricing-state/plans-data.ts
 msgid "For company-wide rollouts."
-msgstr ""
+msgstr "适用于全公司范围的部署。"
 
 #. js-lingui-id: ellUhE
 #: src/sections/partner-programs/partner-levels.data.ts
@@ -4404,7 +4404,7 @@ msgstr "面向经验丰富的 Twenty 集成商"
 #. js-lingui-id: vr45mO
 #: src/pricing-state/plans-data.ts
 msgid "For one team, hosted by Twenty."
-msgstr ""
+msgstr "适用于一个团队，由 Twenty 托管。"
 
 #. js-lingui-id: yAJC9c
 #: src/sections/why-twenty-editorial/editorials.data.ts
@@ -4442,7 +4442,7 @@ msgstr "法国 🇫🇷"
 #. js-lingui-id: imjReF
 #: src/pricing-state/plans-data.ts
 msgid "Free and open source on your own servers."
-msgstr ""
+msgstr "可在您自己的服务器上免费使用开源版本。"
 
 #. js-lingui-id: tUgSXd
 #: src/sections/pricing-salesfarce/salesfarce-data.ts
@@ -4452,7 +4452,7 @@ msgstr "对你免费！"
 #. js-lingui-id: yvakHd
 #: src/pricing-state/plans-data.ts
 msgid "Free hours shared across your workspace"
-msgstr ""
+msgstr "工作区内共享的免费时长"
 
 #. js-lingui-id: nLC6tu
 #: src/partners-marketplace/spoken-language-labels.ts
@@ -4542,7 +4542,7 @@ msgstr "完全所有权"
 #. js-lingui-id: z+v3P5
 #: src/pricing-state/plans-data.ts
 msgid "Full permissions"
-msgstr ""
+msgstr "完整权限"
 
 #. js-lingui-id: vS1Nnz
 #: src/sections/compare/compare-data.ts
@@ -4557,7 +4557,7 @@ msgstr "完整的工作流自动化"
 #. js-lingui-id: TQyEdC
 #: src/pricing-state/plans-data.ts
 msgid "Fully custom data model"
-msgstr ""
+msgstr "完全自定义的数据模型"
 
 #. js-lingui-id: hdxwWi
 #: src/sections/pricing-plan-table/plan-table-data.ts
@@ -4606,7 +4606,7 @@ msgstr "德国 🇩🇪"
 #. js-lingui-id: W85I60
 #: src/sections/pricing-plans/PlanCard.tsx
 msgid "Get a license"
-msgstr ""
+msgstr "获取许可证"
 
 #. js-lingui-id: zn+MlF
 #: src/platform/routing/static-website-routes.ts
@@ -5262,7 +5262,7 @@ msgstr "包含"
 #: src/sections/pricing-plan-table/plan-table-data.ts
 #: src/pricing-state/plans-data.ts
 msgid "Index management"
-msgstr ""
+msgstr "索引管理"
 
 #. js-lingui-id: /c4yUr
 #: src/partner-application/data/partner-country-options.ts
@@ -5752,7 +5752,7 @@ msgstr "LinkedIn（在新标签页中打开）"
 #: src/sections/pricing-plan-table/plan-table-data.ts
 #: src/pricing-state/plans-data.ts
 msgid "LinkedIn messaging"
-msgstr ""
+msgstr "LinkedIn 消息"
 
 #. js-lingui-id: Gg69LR
 #: src/partner-application/partner-application-copy.ts
@@ -5933,7 +5933,7 @@ msgstr "马耳他 🇲🇹"
 #. js-lingui-id: uuJWlp
 #: src/pricing-state/plans-data.ts
 msgid "Manage access across teams."
-msgstr ""
+msgstr "管理跨团队访问权限。"
 
 #. js-lingui-id: Si4WyF
 #: src/case-studies/case-study-catalog.ts
@@ -6138,7 +6138,7 @@ msgstr "每月结算一次，余额达到 $50 后即可付款。为覆盖退款�
 #. js-lingui-id: 3e74in
 #: src/pricing-state/plans-data.ts
 msgid "More control and priority support."
-msgstr ""
+msgstr "更多控制权和优先支持。"
 
 #. js-lingui-id: paxFAm
 #: src/platform/releases/ReleaseNotes.tsx
@@ -6435,7 +6435,7 @@ msgstr "没有应用符合你的筛选条件"
 #. js-lingui-id: 4PyD3b
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "No free hours"
-msgstr ""
+msgstr "无免费时长"
 
 #. js-lingui-id: 6tRXQ4
 #: src/partner-application/partner-application-copy.ts
@@ -6595,7 +6595,7 @@ msgstr "在商机中，“电子邮件”和“日历”小组件提供“关联
 #. js-lingui-id: 2+Sas3
 #: src/sections/faq/faq.data.ts
 msgid "On Cloud, only Enterprise includes SSO. When you self-host, both Organization and Enterprise include SSO via SAML or OIDC. Both hosting options include SCIM provisioning on Enterprise only."
-msgstr ""
+msgstr "在 Cloud 上，只有 Enterprise 包含 SSO。自托管时，Organization 和 Enterprise 均通过 SAML 或 OIDC 包含 SSO。两种托管选项均仅在 Enterprise 中包含 SCIM 预配。"
 
 #. js-lingui-id: vSdM7d
 #: src/sections/compare/compare-data.ts
@@ -6839,12 +6839,12 @@ msgstr "分页能磨炼性格。"
 #. js-lingui-id: qLP5Bl
 #: src/contact-cal/PaidAddOnBadge.tsx
 msgid "Paid add-on"
-msgstr ""
+msgstr "付费附加组件"
 
 #. js-lingui-id: BU4ts+
 #: src/contact-cal/PaidAddOnBadge.tsx
 msgid "Paid add-on — Contact us"
-msgstr ""
+msgstr "付费附加组件 — 联系我们"
 
 #. js-lingui-id: 8E8Xoy
 #: src/sections/partner-programs/IntegratorLedger.tsx
@@ -7612,7 +7612,7 @@ msgstr "报表与仪表盘"
 #. js-lingui-id: C1eHzJ
 #: src/pricing-state/plans-data.ts
 msgid "Require a deal amount before marking it won"
-msgstr ""
+msgstr "标记交易为已赢单前要求填写交易金额"
 
 #. js-lingui-id: 0NRPk+
 #: src/sections/compare/compare-data.ts
@@ -7875,7 +7875,7 @@ msgstr "同样的结果"
 #. js-lingui-id: iyFq3w
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "SAML or OIDC"
-msgstr ""
+msgstr "SAML 或 OIDC"
 
 #. js-lingui-id: YEOVrT
 #: src/sections/compare/compare-data.ts
@@ -7890,7 +7890,7 @@ msgstr "SAML SSO 与安全规则"
 #. js-lingui-id: o6/kiB
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "SAML/OIDC · SCIM"
-msgstr ""
+msgstr "SAML/OIDC · SCIM"
 
 #. js-lingui-id: R38ZPo
 #: src/partner-application/data/partner-country-options.ts
@@ -7971,7 +7971,7 @@ msgstr "SCIM 开通与回收"
 #. js-lingui-id: HHoTDi
 #: src/pricing-state/plans-data.ts
 msgid "Score leads and draft follow-up emails"
-msgstr ""
+msgstr "为潜在客户评分并起草跟进邮件"
 
 #. js-lingui-id: cOh+MI
 #: src/sections/product-feature/DashboardVisual/data/dashboard-visual-data.ts
@@ -8109,7 +8109,7 @@ msgstr "self"
 #. js-lingui-id: WM4vmc
 #: src/sections/pricing-plans/PlanCard.tsx
 msgid "Self-host for free"
-msgstr ""
+msgstr "免费自托管"
 
 #. js-lingui-id: 6JhL+3
 #: src/case-studies/case-study-catalog.ts
@@ -8242,12 +8242,12 @@ msgstr "服务"
 #. js-lingui-id: TDrfJE
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "Set usage limits for individual team members, API keys and apps."
-msgstr ""
+msgstr "为单个团队成员、API 密钥和应用设置使用限制。"
 
 #. js-lingui-id: h6jO/p
 #: src/pricing-state/plans-data.ts
 msgid "Set usage limits for team members and apps"
-msgstr ""
+msgstr "为团队成员和应用设置使用限制"
 
 #. js-lingui-id: y/35JB
 #: src/platform/releases/ReleaseNotes.tsx
@@ -8298,7 +8298,7 @@ msgstr "花几分钟分享你的项目。我们会为你匹配合适的认证合
 #: src/sections/pricing-plan-table/plan-table-data.ts
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "Shared by the workspace"
-msgstr ""
+msgstr "由工作区共享"
 
 #. js-lingui-id: NTNL31
 #: src/sections/compare/compare-data.ts
@@ -8368,7 +8368,7 @@ msgstr "新加坡 🇸🇬"
 #: src/sections/pricing-plan-table/plan-table-data.ts
 #: src/pricing-state/plans-data.ts
 msgid "Single sign-on (SSO)"
-msgstr ""
+msgstr "单点登录 (SSO)"
 
 #. js-lingui-id: NezR4F
 #: src/sections/compare/compare-data.ts
@@ -8530,13 +8530,13 @@ msgstr "西班牙语"
 #. js-lingui-id: xbrT9J
 #: src/pricing-state/plans-data.ts
 msgid "Speed up queries with custom indexes"
-msgstr ""
+msgstr "使用自定义索引加快查询"
 
 #. js-lingui-id: qdjCHu
 #: src/sections/pricing-plan-table/plan-table-data.ts
 #: src/pricing-state/plans-data.ts
 msgid "Spending controls"
-msgstr ""
+msgstr "支出控制"
 
 #. js-lingui-id: UQ7amu
 #: src/sections/compare/CompareCostTable.tsx
@@ -8561,7 +8561,7 @@ msgstr "SSO 与行级权限"
 #. js-lingui-id: B/OagW
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "SSO & SCIM"
-msgstr ""
+msgstr "SSO 和 SCIM"
 
 #. js-lingui-id: YdnFzT
 #: src/sections/compare/compare-data.ts
@@ -8571,7 +8571,7 @@ msgstr "SSO 与安全规则：需升级到 Ultimate"
 #. js-lingui-id: TJBHlP
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "Standard"
-msgstr ""
+msgstr "标准"
 
 #. js-lingui-id: bHl+Jk
 #: src/sections/partner-programs/IntegratorLevelCards.tsx
@@ -8777,12 +8777,12 @@ msgstr "瑞士 🇨🇭"
 #. js-lingui-id: y97e8g
 #: src/pricing-state/plans-data.ts
 msgid "Sync users with your directory"
-msgstr ""
+msgstr "将用户与您的目录同步"
 
 #. js-lingui-id: yV8HpF
 #: src/pricing-state/plans-data.ts
 msgid "Sync your LinkedIn conversations with Twenty"
-msgstr ""
+msgstr "将您的 LinkedIn 对话与 Twenty 同步"
 
 #. js-lingui-id: sjuSub
 #: src/partner-application/data/partner-country-options.ts
@@ -9401,7 +9401,7 @@ msgstr "每月总计（含固定成本）"
 #. js-lingui-id: fDSTCZ
 #: src/pricing-state/plans-data.ts
 msgid "Track activity across your workspace"
-msgstr ""
+msgstr "跟踪工作区内的活动"
 
 #. js-lingui-id: hmu++i
 #: src/sections/product-feature/data/feature-tiles.ts
@@ -9416,7 +9416,7 @@ msgstr "通过更新日志、亮点和最新功能演示来跟踪每次发布。
 #. js-lingui-id: J2Q/QL
 #: src/pricing-state/plans-data.ts
 msgid "Track pipeline value by stage and owner"
-msgstr ""
+msgstr "按阶段和所有者跟踪管道价值"
 
 #. js-lingui-id: 6vHPh9
 #: src/sections/product-hero/ProductHero.tsx
@@ -9779,7 +9779,7 @@ msgstr "不限"
 #. js-lingui-id: CpG8/T
 #: src/pricing-state/plans-data.ts
 msgid "Unlimited dashboards"
-msgstr ""
+msgstr "无限仪表板"
 
 #. js-lingui-id: Gq9ISP
 #: src/sections/compare/compare-data.ts
@@ -9795,7 +9795,7 @@ msgstr "仅在最高等级套餐中不限量"
 #: src/pricing-state/plans-data.ts
 #: src/pricing-state/plans-data.ts
 msgid "Unlimited users"
-msgstr ""
+msgstr "无限用户"
 
 #. js-lingui-id: voJ+Nz
 #: src/sections/compare/compare-data.ts
@@ -9806,7 +9806,7 @@ msgstr "无限工作流"
 #: src/pricing-state/plans-data.ts
 #: src/pricing-state/plans-data.ts
 msgid "Unlimited workspaces"
-msgstr ""
+msgstr "无限工作区"
 
 #. js-lingui-id: q7vKOJ
 #: src/platform/releases/ReleaseNotes.tsx
@@ -9821,7 +9821,7 @@ msgstr "最长期限 36 个月"
 #. js-lingui-id: K1NF/G
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "Up to 5"
-msgstr ""
+msgstr "最多 5 个"
 
 #. js-lingui-id: aGpTSC
 #: src/pricing-state/plans-data.ts
@@ -9831,12 +9831,12 @@ msgstr "最多 5 个工作区"
 #. js-lingui-id: l0vXdG
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "Up to 50 seats"
-msgstr ""
+msgstr "最多 50 个席位"
 
 #. js-lingui-id: kIHkwT
 #: src/pricing-state/plans-data.ts
 msgid "Up to 50 users"
-msgstr ""
+msgstr "最多 50 位用户"
 
 #. js-lingui-id: SL88ZR
 #: src/sections/product-stepper/WorkflowVisual/data/workflow-data.ts
@@ -9926,7 +9926,7 @@ msgstr "乌兹别克斯坦 🇺🇿"
 #: src/sections/pricing-plan-table/plan-table-data.ts
 #: src/pricing-state/plans-data.ts
 msgid "Validation rules"
-msgstr ""
+msgstr "验证规则"
 
 #. js-lingui-id: CRXL2j
 #: src/partner-application/data/partner-country-options.ts
@@ -10361,7 +10361,7 @@ msgstr "哪些计划符合条件？"
 #. js-lingui-id: wUFv1b
 #: src/sections/faq/faq.data.ts
 msgid "Which plans include single sign-on (SSO)?"
-msgstr ""
+msgstr "哪些套餐包含单点登录 (SSO)？"
 
 #. js-lingui-id: bGN8u+
 #: src/case-studies/case-study-stories.ts
@@ -10416,7 +10416,7 @@ msgstr "窗口控件"
 #. js-lingui-id: lRb2S4
 #: src/sections/faq/faq.data.ts
 msgid "With annual billing, Cloud costs $9 for Pro, $19 for Organization and $39 for Enterprise per user per month. Dedicated Cloud is a paid add-on for Cloud Enterprise. For self-hosting, Pro is free and Organization costs $19 per user per month with annual billing and supports up to 50 seats. Contact us for self-hosted Enterprise pricing and support options."
-msgstr ""
+msgstr "按年计费时，Cloud 的 Pro 为每用户每月 9 美元，Organization 为 19 美元，Enterprise 为 39 美元。专用云是 Cloud Enterprise 的付费附加组件。对于自托管，Pro 免费，Organization 按年计费为每用户每月 19 美元，最多支持 50 个席位。有关自托管 Enterprise 的定价和支持选项，请联系我们。"
 
 #. js-lingui-id: V+BOYT
 #: src/platform/releases/ReleaseNotes.tsx
@@ -10537,7 +10537,7 @@ msgstr "工作区积分"
 #. js-lingui-id: pmt7u4
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "Workspaces"
-msgstr ""
+msgstr "工作区"
 
 #. js-lingui-id: p3ZD6C
 #: src/sections/menu/data/menu.ts
@@ -10753,7 +10753,7 @@ msgstr "你不会从货架上买一条部署流水线。你不会向某个由供
 #. js-lingui-id: ovf0OY
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "You have a direct contact at Twenty during onboarding, even when a partner handles your integration."
-msgstr ""
+msgstr "在入门期间，您可直接联系 Twenty，即使合作伙伴负责您的集成也是如此。"
 
 #. js-lingui-id: lcwHh9
 #: src/sections/partner-programs/partner-levels.data.ts
