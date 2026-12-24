@@ -69,6 +69,42 @@ describe('getPrincipalsRoleAccesses with isGrantedToCaller', () => {
     ).toBe(false);
   });
 
+  it("checks the member's own roles when a front component calls its application's function", () => {
+    const isExaFunctionGranted = (memberRoleIds: string[]) =>
+      isGrantedToCaller({
+        callerRoleAccesses: getPrincipalsRoleAccesses({
+          principals: buildPrincipals({
+            mainPrincipal: {
+              type: 'workspaceMember',
+              workspaceMemberId: 'workspace-member-id',
+              roleIds: memberRoleIds,
+            } as PermissionsPrincipalsWithRolesContext['mainPrincipal'],
+            applicationPrincipal: {
+              type: 'application',
+              applicationId: 'exa-application-id',
+              roleId: 'application-role',
+            },
+          }),
+          rolesAccess: {
+            ...rolesAccess,
+            'all-apps-role': {
+              ...MISSING_ROLE_ACCESS,
+              canAccessAllApplications: true,
+            },
+          },
+        }),
+        isGrantedByRoleAccess: (roleAccess) =>
+          isApplicationAuthorizedByRoleAccess({
+            roleAccess,
+            applicationUniversalIdentifier: 'exa',
+          }),
+        applicationId: 'exa-application-id',
+      });
+
+    expect(isExaFunctionGranted(['guest-role'])).toBe(false);
+    expect(isExaFunctionGranted(['all-apps-role'])).toBe(true);
+  });
+
   it('grants what a main role grants', () => {
     expect(isGranted(buildPrincipals())).toBe(true);
   });

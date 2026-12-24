@@ -37,7 +37,7 @@ exports[`Front component application token pair generation should fail when the 
     "subCode": "APPLICATION_NOT_FOUND",
     "userFriendlyMessage": "Application not found.",
   },
-  "message": "Application 20202020-0000-4000-8000-000000000000 not found",
+  "message": "Application not found",
   "name": "NotFoundError",
 }
 `;
