@@ -1,5 +1,5 @@
 import { type z } from 'zod';
 
-import { type currentAiRunScopeSchema } from '@/ai/schemas/internal/current-ai-run-scope-schema';
+import { type currentAiRunScopeSchema } from '@/application/internal/currentAiRunScopeSchema';
 
 export type AiRunScope = z.infer<typeof currentAiRunScopeSchema>;

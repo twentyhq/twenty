@@ -16,6 +16,7 @@ export type {
   AgentTrigger,
   AgentTriggerManifest,
 } from './agentTriggerType';
+export { aiRunScopeSchema } from './aiRunScopeSchema';
 export type { AiRunUsage } from './aiRunUsageType';
 export type { AppConnection } from './appConnectionType';
 export type { AppEventTriggerManifestSettings } from './appEventTriggerManifestSettingsType';
