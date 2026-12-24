@@ -1,4 +1,4 @@
-import { WorkflowAiAgentPermissionsFlagRow } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentPermissionsFlagRow';
+import { WorkflowAiAgentPermissionsGrantRow } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentPermissionsGrantRow';
 import { WorkflowAiAgentPermissionsPermissionRow } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentPermissionsPermissionRow';
 import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { expect, fn, userEvent, within } from 'storybook/test';
@@ -30,13 +30,9 @@ export const ActionOwnership: Story = {
         readonly={false}
         onAdd={args.onAdd}
       />
-      <WorkflowAiAgentPermissionsFlagRow
-        permission={{
-          key: 'settings',
-          name: 'Manage settings',
-          description: 'Manage settings',
-          Icon: IconSettings,
-        }}
+      <WorkflowAiAgentPermissionsGrantRow
+        label="Manage settings"
+        startIcon={<IconSettings />}
         isEnabled
         readonly={false}
         shouldShowDeleteButton

@@ -13,6 +13,7 @@ import { RecordFieldPermissionsReadService } from 'src/engine/permissions/record
 import { RecordPermissionsReadService } from 'src/engine/permissions/record-permissions-read.service';
 import { RecordValuePermissionsReadService } from 'src/engine/permissions/record-value-permissions-read.service';
 import { RolePermissionsService } from 'src/engine/permissions/role-permissions.service';
+import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 import { UserWorkspacePermissionsReadService } from 'src/engine/permissions/user-workspace-permissions-read.service';
 import { PrincipalPermissionsReadService } from 'src/engine/permissions/principal-permissions-read.service';
@@ -38,6 +39,7 @@ import { PermissionsMetricsModule } from 'src/engine/permissions/internal/metric
   providers: [
     AccessGroupPropagationProgressReadService,
     SettingPermissionsService,
+    ApplicationAccessService,
     RecordValuePermissionsReadService,
     PermissionsMetadataMapsService,
     PrincipalPermissionsReadService,
@@ -51,6 +53,7 @@ import { PermissionsMetricsModule } from 'src/engine/permissions/internal/metric
   ],
   exports: [
     AccessGroupPropagationProgressReadService,
+    ApplicationAccessService,
     PrincipalPermissionsReadService,
     RecordAccessGroupWriteService,
     RecordEventPermissionsReadService,

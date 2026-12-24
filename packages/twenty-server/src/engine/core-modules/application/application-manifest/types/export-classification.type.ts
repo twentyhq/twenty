@@ -19,6 +19,7 @@ export type ChildMetadataName = Extract<
   | 'objectPermission'
   | 'fieldPermission'
   | 'rolePermissionFlag'
+  | 'roleApplication'
   | 'rowLevelPermissionPredicate'
   | 'rowLevelPermissionPredicateGroup'
 >;

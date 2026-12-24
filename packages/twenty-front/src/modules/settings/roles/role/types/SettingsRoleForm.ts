@@ -1,3 +1,4 @@
+import { type PermissionApplication } from '@/applications/types/PermissionApplication';
 import { type SettingsRoleObjectPermissionKey } from '@/settings/roles/role-permissions/object-overrides/constants/SettingsRoleObjectPermissionIconConfig';
 import { type SettingsRolePermissionsSettingPermission } from '@/settings/roles/role-permissions/permission-flags/types/SettingsRolePermissionsSettingPermission';
 import { type SETTINGS_ROLE_APPLICABILITY_OPTIONS } from '@/settings/roles/role-settings/constants/SettingsRoleApplicabilityOptions';
@@ -30,7 +31,8 @@ type RoleValueGroupedInTheForm =
   | 'canDestroyAllObjectRecords'
   | 'canUpdateAllSettings'
   | 'canAccessAllTools'
-  | 'permissionFlags';
+  | 'permissionFlags'
+  | 'roleApplications';
 
 export type SettingsRoleFormPermissionFlag = Pick<
   SettingsRolePermissionsSettingPermission,
@@ -44,13 +46,15 @@ export type SettingsRoleForm = {
   > & {
     assignableTo: (typeof SETTINGS_ROLE_APPLICABILITY_OPTIONS)[number]['key'][];
     recordPermissions: SettingsRoleObjectPermissionKey[];
-    hasAllLayoutPermissions: boolean;
-    layoutPermissions: string[];
-    hasAllLogicPermissions: boolean;
-    logicPermissions: string[];
+    hasAllSettingsPages: boolean;
+    settingsPages: string[];
+    hasAllActions: boolean;
+    actions: string[];
+    usableApplicationIds: string[];
   };
-  layoutPermissionFlags: SettingsRoleFormPermissionFlag[];
-  logicPermissionFlags: SettingsRoleFormPermissionFlag[];
-  canSwitchAllLayoutAccess: boolean;
-  canSwitchAllLogicAccess: boolean;
+  settingsPagePermissionFlags: SettingsRoleFormPermissionFlag[];
+  actionPermissionFlags: SettingsRoleFormPermissionFlag[];
+  applications: PermissionApplication[];
+  canSwitchAllSettingsPagesAccess: boolean;
+  canSwitchAllActionsAccess: boolean;
 };

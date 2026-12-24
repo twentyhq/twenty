@@ -8,13 +8,18 @@ import { ConnectionCheckService } from 'src/engine/core-modules/application/conn
 import { ConnectionProviderLifecycleHookService } from 'src/engine/core-modules/application/connection-provider/connection-provider-lifecycle-hook.service';
 import { ConnectionProviderService } from 'src/engine/core-modules/application/connection-provider/connection-provider.service';
 import { CONNECTION_CHECK_MAX_CONCURRENCY } from 'src/engine/core-modules/application/connection-provider/constants/connection-check-max-concurrency.constant';
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { ThrottlerService } from 'src/engine/core-modules/throttler/throttler.service';
 import { ConnectedAccountEntity } from 'src/engine/metadata-modules/connected-account/entities/connected-account.entity';
 
 const WORKSPACE_ID = 'workspace-id';
 const APPLICATION_ID = 'application-id';
-const USER_ID = 'user-id';
 const USER_WORKSPACE_ID = 'user-workspace-id';
+const AUTH_CONTEXT = {
+  type: 'user',
+  workspace: { id: WORKSPACE_ID },
+  userWorkspaceId: USER_WORKSPACE_ID,
+} as unknown as WorkspaceAuthContext;
 
 const PROVIDER = {
   id: 'connection-provider-id',
@@ -53,8 +58,8 @@ describe('ConnectionCheckService', () => {
     service.runForConnectionProvider({
       connectionProviderId: PROVIDER.id,
       workspaceId: WORKSPACE_ID,
-      userId: USER_ID,
       userWorkspaceId: USER_WORKSPACE_ID,
+      authContext: AUTH_CONTEXT,
     });
 
   beforeEach(async () => {
@@ -131,8 +136,7 @@ describe('ConnectionCheckService', () => {
     expect(runCheckConnection).toHaveBeenCalledWith(
       expect.objectContaining({
         connectedAccountId: OWN_CONNECTION.id,
-        userId: USER_ID,
-        userWorkspaceId: USER_WORKSPACE_ID,
+        authContext: AUTH_CONTEXT,
       }),
     );
     expect(tokenBucketThrottleOrThrow).toHaveBeenCalledTimes(1);
