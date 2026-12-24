@@ -6,6 +6,7 @@ export type PermissionsRolePrincipal = {
 
 export type PermissionsWorkspaceMemberPrincipal = {
   type: 'workspaceMember';
+  userWorkspaceId: string;
   workspaceMemberId: string;
 };
 

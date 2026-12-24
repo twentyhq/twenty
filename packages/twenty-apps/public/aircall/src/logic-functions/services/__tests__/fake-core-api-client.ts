@@ -2,11 +2,29 @@ import { isDefined } from 'twenty-sdk/utils';
 
 type FakeRecord = { id: string; deletedAt?: string };
 
+type FakePerson = {
+  id: string;
+  name?: { firstName: string; lastName: string };
+  phones: {
+    primaryPhoneNumber: string;
+    primaryPhoneCallingCode: string;
+    additionalPhones?: { number: string; callingCode: string }[];
+  };
+};
+
+type FakePersonFilter = {
+  phones: {
+    primaryPhoneNumber?: { in: string[] };
+    additionalPhones?: { like: string };
+  };
+};
+
 type FakeWorkspaceMember = { id: string; userEmail: string };
 
 type FakeQuery = {
   calls?: { __args: { filter: { id: { eq: string } } } };
   callParticipants?: { __args: { filter: { id: { in: string[] } } } };
+  people?: { __args: { filter: { or: FakePersonFilter[] } } };
   workspaceMembers?: {
     __args: { filter: { userEmail: { ilike: string } } };
   };
@@ -19,6 +37,7 @@ type FakeMutation = {
 
 const calls = new Map<string, FakeRecord>();
 const callParticipants = new Map<string, FakeRecord>();
+const people: FakePerson[] = [];
 const workspaceMembers: FakeWorkspaceMember[] = [];
 const failures: Error[] = [];
 
@@ -42,6 +61,20 @@ const findRecords = ({
   ids: string[];
 }) => [...records.values()].filter(({ id }) => ids.includes(id));
 
+const isPersonMatching = ({
+  person,
+  filter,
+}: {
+  person: Pick<FakePerson, 'phones'>;
+  filter: FakePersonFilter;
+}): boolean =>
+  filter.phones.primaryPhoneNumber?.in.includes(
+    person.phones.primaryPhoneNumber,
+  ) ??
+  (person.phones.additionalPhones ?? []).some(
+    ({ number }) => filter.phones.additionalPhones?.like === `%"${number}"%`,
+  );
+
 const insertOrThrow = ({
   records,
   record,
@@ -59,11 +92,13 @@ const insertOrThrow = ({
 export const fakeCoreApi = {
   calls,
   callParticipants,
+  people,
   workspaceMembers,
   failures,
   reset: () => {
     calls.clear();
     callParticipants.clear();
+    people.length = 0;
     workspaceMembers.length = 0;
     failures.length = 0;
   },
@@ -88,6 +123,18 @@ export const fakeCoreApi = {
                 records: callParticipants,
                 ids: query.callParticipants.__args.filter.id.in,
               }),
+            ),
+          };
+        }
+
+        if (isDefined(query.people)) {
+          const filters = query.people.__args.filter.or;
+
+          return {
+            people: toConnection(
+              people.filter((person) =>
+                filters.some((filter) => isPersonMatching({ person, filter })),
+              ),
             ),
           };
         }

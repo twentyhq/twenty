@@ -56,6 +56,7 @@ const buildRequest = ({
     workspaceId: 'workspace-id',
     mainPrincipal: {
       type: 'workspaceMember',
+      userWorkspaceId: 'user-workspace-id',
       roleIds: [ROLE_ID],
       workspaceMemberId: 'member-id',
     },
