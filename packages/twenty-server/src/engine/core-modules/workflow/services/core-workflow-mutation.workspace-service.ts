@@ -2,7 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { getUserWorkspaceIdFromAuthContext } from 'src/engine/core-modules/auth/utils/get-user-workspace-id-from-auth-context.util';
-import { canCallerChangePrivatableEntityPrivacy } from 'src/engine/permissions/metadata-permissions/utils/can-caller-change-privatable-entity-privacy.util';
+import { isPrivatableEntityOwnedByCaller } from 'src/engine/permissions/metadata-permissions/utils/is-privatable-entity-owned-by-caller.util';
 import { buildAuthorRunIdentity } from 'src/engine/core-modules/run-identity/utils/build-author-run-identity.util';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { WorkflowStatus } from 'src/engine/core-modules/workflow/enums/workflow-status.enum';
@@ -650,7 +650,7 @@ export class CoreWorkflowMutationWorkspaceService {
       workspaceWorkflowId: null,
       isSystem: coreWorkflow.isSystem,
       isPrivate: coreWorkflow.isPrivate,
-      canChangeVisibility: canCallerChangePrivatableEntityPrivacy({
+      canChangeVisibility: isPrivatableEntityOwnedByCaller({
         privatableEntity: coreWorkflow,
         authContext,
       }),

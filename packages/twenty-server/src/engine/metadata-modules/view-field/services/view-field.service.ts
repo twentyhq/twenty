@@ -8,7 +8,6 @@ import { isSameCanonicalViewField } from 'src/engine/metadata-modules/flat-view-
 import { reuseRemovedFlatEntities } from 'src/engine/metadata-modules/overrides/utils/reuse-removed-flat-entities.util';
 import { splitEntitiesByRemovalStrategy } from 'src/engine/metadata-modules/flat-entity/utils/split-entities-by-removal-strategy.util';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
-import { findFlatViewVisibleToCaller } from 'src/engine/metadata-modules/flat-view/utils/find-flat-view-visible-to-caller.util';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { findFlatEntityByUniversalIdentifierOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier-or-throw.util';
 import { fromCreateViewFieldInputToFlatViewFieldToCreate } from 'src/engine/metadata-modules/flat-view-field/utils/from-create-view-field-input-to-flat-view-field-to-create.util';
@@ -29,6 +28,7 @@ import {
 import { fromFlatViewFieldToViewFieldDto } from 'src/engine/metadata-modules/view-field/utils/from-flat-view-field-to-view-field-dto.util';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
+import { MetadataVisibilityService } from 'src/engine/permissions/metadata-permissions/services/metadata-visibility.service';
 
 @Injectable()
 export class ViewFieldService {
@@ -36,6 +36,7 @@ export class ViewFieldService {
     private readonly workspaceMigrationValidateBuildAndRunService: WorkspaceMigrationValidateBuildAndRunService,
     private readonly workspaceManyOrAllFlatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
     private readonly applicationService: ApplicationService,
+    private readonly metadataVisibilityService: MetadataVisibilityService,
   ) {}
 
   async createOne({
@@ -343,24 +344,19 @@ export class ViewFieldService {
   }: {
     workspaceId: string;
   }): Promise<ViewFieldDTO[]> {
-    const { flatViewFieldMaps, flatViewMaps } =
+    const { flatViewFieldMaps } =
       await this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
         {
           workspaceId,
-          flatMapsKeys: ['flatViewFieldMaps', 'flatViewMaps'],
+          flatMapsKeys: ['flatViewFieldMaps'],
         },
       );
+    const visibleFlatViewById =
+      await this.metadataVisibilityService.findVisibleFlatViewById(workspaceId);
 
     return Object.values(flatViewFieldMaps.byUniversalIdentifier)
       .filter(isDefined)
-      .filter((field) =>
-        isDefined(
-          findFlatViewVisibleToCaller({
-            viewId: field.viewId,
-            flatViewMaps,
-          }),
-        ),
-      )
+      .filter((field) => visibleFlatViewById.has(field.viewId))
       .map(fromFlatViewFieldToViewFieldDto)
       .sort((a, b) => a.position - b.position || a.id.localeCompare(b.id));
   }
@@ -372,22 +368,17 @@ export class ViewFieldService {
     workspaceId: string;
     viewId: string;
   }): Promise<ViewFieldDTO[]> {
-    const { flatViewFieldMaps, flatViewMaps } =
+    const { flatViewFieldMaps } =
       await this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
         {
           workspaceId,
-          flatMapsKeys: ['flatViewFieldMaps', 'flatViewMaps'],
+          flatMapsKeys: ['flatViewFieldMaps'],
         },
       );
+    const visibleFlatViewById =
+      await this.metadataVisibilityService.findVisibleFlatViewById(workspaceId);
 
-    if (
-      !isDefined(
-        findFlatViewVisibleToCaller({
-          viewId: viewId,
-          flatViewMaps,
-        }),
-      )
-    ) {
+    if (!visibleFlatViewById.has(viewId)) {
       return [];
     }
 
@@ -405,13 +396,15 @@ export class ViewFieldService {
     id: string;
     workspaceId: string;
   }): Promise<ViewFieldDTO> {
-    const { flatViewFieldMaps, flatViewMaps } =
+    const { flatViewFieldMaps } =
       await this.workspaceManyOrAllFlatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
         {
           workspaceId,
-          flatMapsKeys: ['flatViewFieldMaps', 'flatViewMaps'],
+          flatMapsKeys: ['flatViewFieldMaps'],
         },
       );
+    const visibleFlatViewById =
+      await this.metadataVisibilityService.findVisibleFlatViewById(workspaceId);
 
     const flatViewField = findFlatEntityByIdInFlatEntityMaps({
       flatEntityId: id,
@@ -433,14 +426,7 @@ export class ViewFieldService {
       );
     }
 
-    if (
-      !isDefined(
-        findFlatViewVisibleToCaller({
-          viewId: flatViewField.viewId,
-          flatViewMaps,
-        }),
-      )
-    ) {
+    if (!visibleFlatViewById.has(flatViewField.viewId)) {
       throw new ViewFieldException(
         generateViewFieldExceptionMessage(
           ViewFieldExceptionMessageKey.VIEW_FIELD_NOT_FOUND,
