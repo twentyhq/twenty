@@ -2,8 +2,10 @@ import { isArray, isNonEmptyString } from '@sniptt/guards';
 import { isDefined } from 'twenty-sdk/utils';
 
 import { AircallApiError } from 'src/logic-functions/types/aircall-api-error';
+import { type AircallUtterance } from 'src/logic-functions/types/aircall-utterance.type';
 import { type AircallWebhook } from 'src/logic-functions/types/aircall-webhook.type';
 import { isJsonRecord } from 'src/logic-functions/utils/is-json-record.util';
+import { parseAircallUtterance } from 'src/logic-functions/utils/parse-aircall-utterance.util';
 import { parseAircallWebhook } from 'src/logic-functions/utils/parse-aircall-webhook.util';
 import { toErrorMessage } from 'src/logic-functions/utils/to-error-message.util';
 
@@ -57,6 +59,27 @@ export class AircallApiService {
     return (
       [body.call.recording, body.call.voicemail].find(isNonEmptyString) ?? null
     );
+  }
+
+  async getCallUtterancesOrThrow(callId: string): Promise<AircallUtterance[]> {
+    const path = `/v1/calls/${callId}/transcription`;
+    const body = await this.requestOrThrow({ method: 'GET', path });
+
+    if (
+      !isJsonRecord(body) ||
+      !isJsonRecord(body.transcription) ||
+      !isJsonRecord(body.transcription.content) ||
+      !isArray(body.transcription.content.utterances)
+    ) {
+      throw new AircallApiError({
+        request: `GET ${path}`,
+        reason: 'returned an unexpected response',
+      });
+    }
+
+    return body.transcription.content.utterances
+      .map(parseAircallUtterance)
+      .filter(isDefined);
   }
 
   async listWebhooksOldestFirstOrThrow(page = 1): Promise<AircallWebhook[]> {
