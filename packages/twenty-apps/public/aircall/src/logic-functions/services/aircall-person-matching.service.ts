@@ -129,21 +129,26 @@ export class AircallPersonMatchingService {
     } catch (error) {
       const person = await this.findPersonWithDeletedOrThrow(id);
 
-      if (!isDefined(person)) {
+      const isCreatedByAnotherEvent =
+        isDefined(person) &&
+        !isDefined(person.deletedAt) &&
+        getPersonPhoneDigits(person.phones).includes(
+          getPhoneDigits(phoneHandle),
+        );
+
+      if (!isCreatedByAnotherEvent) {
+        const reason = isDefined(person)
+          ? 'the person added for this number was deleted or has another number now'
+          : toErrorMessage(error);
+
         console.warn(
-          `[aircall] Could not create a person for an Aircall call: ${toErrorMessage(error)}`,
+          `[aircall] Could not create a person for an Aircall call: ${reason}`,
         );
 
         return null;
       }
 
-      const hasNumber = getPersonPhoneDigits(person.phones).includes(
-        getPhoneDigits(phoneHandle),
-      );
-
-      return hasNumber && !isDefined(person.deletedAt)
-        ? toMatchedPerson(person)
-        : null;
+      return toMatchedPerson(person);
     }
   }
 
