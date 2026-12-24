@@ -9,7 +9,7 @@ export const EMPTY_GRANT_ROLE_PERMISSIONS: GrantRolePermissions = {
     canDestroyAllObjectRecords: false,
     canUpdateAllSettings: false,
     canAccessAllTools: false,
-    canAccessAllAgentChatChannels: false,
+    canAccessAllInboxChannels: false,
     canAccessAllApplications: false,
   },
   objectPermissions: [],

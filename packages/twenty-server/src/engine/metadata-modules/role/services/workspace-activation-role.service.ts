@@ -83,7 +83,7 @@ export class WorkspaceActivationRoleService {
         icon: 'IconUser',
         canUpdateAllSettings: false,
         canAccessAllTools: true,
-        canAccessAllAgentChatChannels: true,
+        canAccessAllInboxChannels: true,
         canAccessAllApplications: true,
         canReadAllObjectRecords: true,
         canUpdateAllObjectRecords: true,
