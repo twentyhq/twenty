@@ -9,6 +9,8 @@
 - Link each call to the person who has the number and to your teammate matched
   by email, and show it on the person's company and the opportunities they are
   the point of contact for.
+- When nobody has a caller's number, add it to the only person with the same first
+  and last name and no phone. A setting turns this off.
 - Add a person when your team calls a number that nobody in Twenty has. A setting
   includes incoming calls too, or turns this off.
 - Save the recording or voicemail, the transcript and Aircall's AI summary to a
