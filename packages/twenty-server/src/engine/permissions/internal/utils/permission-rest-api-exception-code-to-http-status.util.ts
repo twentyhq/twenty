@@ -8,6 +8,8 @@ export const permissionRestApiExceptionCodeToHttpStatus = (
   switch (code) {
     case PermissionsExceptionCode.PERMISSION_DENIED:
     case PermissionsExceptionCode.NO_AUTHENTICATION_CONTEXT:
+    case PermissionsExceptionCode.APPLICATION_NOT_AUTHORIZED:
+    case PermissionsExceptionCode.PERMISSION_FLAG_NOT_GRANTED:
     case PermissionsExceptionCode.ROLE_LABEL_ALREADY_EXISTS:
     case PermissionsExceptionCode.CANNOT_UNASSIGN_LAST_ADMIN:
     case PermissionsExceptionCode.CANNOT_UPDATE_SELF_ROLE:

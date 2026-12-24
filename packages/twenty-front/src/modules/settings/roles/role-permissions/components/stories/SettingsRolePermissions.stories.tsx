@@ -1,7 +1,9 @@
+import { DEFAULT_SETTINGS_DRAFT_ROLE } from '@/settings/roles/constants/DefaultSettingsDraftRole';
 import { SettingsRolePermissions } from '@/settings/roles/role-permissions/components/SettingsRolePermissions';
 import { settingsDraftRoleFamilyState } from '@/settings/roles/states/settingsDraftRoleFamilyState';
 import { useSetAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useSetAtomFamilyState';
 import { type Meta, type StoryObj } from '@storybook/react-vite';
+import { expect, within } from 'storybook/test';
 import { isDefined } from 'twenty-shared/utils';
 import { ComponentDecorator } from 'twenty-ui/testing';
 import { mockedRoles } from '~/testing/mock-data/generated/metadata/roles/mock-roles-data';
@@ -18,7 +20,7 @@ const SettingsRolePermissionsWrapper = (
   const role = mockedRoles.find((role) => role.id === args.roleId);
 
   if (isDefined(role)) {
-    setSettingsDraftRole(role);
+    setSettingsDraftRole({ ...DEFAULT_SETTINGS_DRAFT_ROLE, ...role });
   }
 
   return (
@@ -44,6 +46,20 @@ export const Default: Story = {
     roleId: mockedRoles[0].id,
     areRecordPermissionsEditable: true,
     arePermissionFlagsEditable: true,
+  },
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const settingsPages = await canvas.findByRole('link', {
+      name: /Settings pages/,
+    });
+
+    await expect(
+      within(settingsPages).getByText('All, including later ones'),
+    ).toBeVisible();
+    await expect(canvas.getByRole('link', { name: /Actions/ })).toBeVisible();
+    await expect(
+      canvas.getByRole('switch', { name: 'All apps' }),
+    ).toBeChecked();
   },
 };
 

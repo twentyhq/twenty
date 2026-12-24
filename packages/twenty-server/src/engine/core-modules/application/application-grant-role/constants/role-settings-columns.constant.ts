@@ -1,5 +1,6 @@
 export const ROLE_SETTINGS_COLUMNS = [
   'canUpdateAllSettings',
   'canAccessAllTools',
-  'canAccessAllAgentChatChannels',
+  'canAccessAllInboxChannels',
+  'canAccessAllApplications',
 ] as const;

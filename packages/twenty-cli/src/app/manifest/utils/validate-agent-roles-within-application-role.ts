@@ -77,6 +77,14 @@ const describeGrant = ({
       return 'update all settings';
     case 'ALL_TOOLS':
       return 'access all tools';
+    case 'ALL_APPLICATIONS':
+      return 'access all applications';
+    case 'ALL_INBOX_CHANNELS':
+      return 'access all inbox channels';
+    case 'APPLICATION':
+      return grant.action === 'canAccessApplication'
+        ? `access application ${grant.applicationUniversalIdentifier}`
+        : `every permission flag of application ${grant.applicationUniversalIdentifier}`;
     case 'PERMISSION_FLAG': {
       const flagKey =
         permissionFlags.find(
@@ -157,6 +165,7 @@ const validateAgentRolesAreCoveredByApplicationRole = ({
   roles,
   objects,
   permissionFlags,
+  applicationUniversalIdentifier,
   systemPermissionFlagNameByUniversalIdentifier,
 }: {
   agentNamesByRoleUniversalIdentifier: AgentNamesByRoleUniversalIdentifier;
@@ -164,12 +173,9 @@ const validateAgentRolesAreCoveredByApplicationRole = ({
   roles: LegacyCompliantRoleManifest[];
   objects: ObjectDescriptor[];
   permissionFlags: PermissionFlagDescriptor[];
+  applicationUniversalIdentifier: string;
   systemPermissionFlagNameByUniversalIdentifier: Map<string, string>;
 }): string[] => {
-  const toolPermissionFlagUniversalIdentifiers = permissionFlags
-    .filter((flag) => (flag.permissionType ?? 'tool') === 'tool')
-    .map((flag) => flag.universalIdentifier);
-
   return [...agentNamesByRoleUniversalIdentifier].flatMap(
     ([roleUniversalIdentifier, agentNames]) => {
       const agentRole = roles.find(
@@ -183,7 +189,8 @@ const validateAgentRolesAreCoveredByApplicationRole = ({
       const uncoveredGrants = getRoleManifestGrantsNotCoveredBy({
         role: agentRole,
         superset: applicationRole,
-        toolPermissionFlagUniversalIdentifiers,
+        applicationUniversalIdentifier,
+        applicationPermissionFlags: permissionFlags,
       });
 
       if (uncoveredGrants.length === 0) {
@@ -209,6 +216,7 @@ const validateAgentRolesAreCoveredByApplicationRole = ({
 };
 
 export const validateAgentRolesWithinApplicationRole = ({
+  applicationUniversalIdentifier,
   agents,
   roles,
   objects,
@@ -216,6 +224,7 @@ export const validateAgentRolesWithinApplicationRole = ({
   defaultRoleUniversalIdentifier,
   systemPermissionFlag = SystemPermissionFlag,
 }: {
+  applicationUniversalIdentifier: string;
   agents: AgentManifest[];
   roles: LegacyCompliantRoleManifest[];
   objects: ObjectDescriptor[];
@@ -244,6 +253,7 @@ export const validateAgentRolesWithinApplicationRole = ({
           roles,
           objects,
           permissionFlags,
+          applicationUniversalIdentifier,
           systemPermissionFlagNameByUniversalIdentifier:
             buildSystemPermissionFlagNameByUniversalIdentifier(
               systemPermissionFlag,

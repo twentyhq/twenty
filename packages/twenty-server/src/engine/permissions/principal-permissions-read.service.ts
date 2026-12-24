@@ -19,6 +19,8 @@ import { buildRolePermissionsPrincipals } from 'src/engine/permissions/internal/
 import { canAuthContextHoldRoles } from 'src/engine/permissions/internal/principal/utils/can-auth-context-hold-roles.util';
 import { findUserWorkspaceRoleIdsOrThrow } from 'src/engine/permissions/internal/principal/utils/find-user-workspace-role-ids-or-throw.util';
 import { resolvePermissionsPrincipalsWithRoles } from 'src/engine/permissions/internal/principal/utils/resolve-permissions-principals-with-roles.util';
+import { type CallerRoleAccesses } from 'src/engine/permissions/role/types/caller-role-accesses.type';
+import { getPrincipalsRoleAccesses } from 'src/engine/permissions/role/utils/get-principals-role-accesses.util';
 import { getAuthContextLimits } from 'src/engine/core-modules/auth/utils/get-auth-context-limits.util';
 import { type RuntimeLimitingRole } from 'src/engine/permissions/principal/types/runtime-limiting-role.type';
 import { resolveRuntimeLimitingRole } from 'src/engine/permissions/role/utils/resolve-runtime-limiting-role.util';
@@ -56,17 +58,58 @@ export class PrincipalPermissionsReadService {
     workspaceId: string;
     userWorkspaceId: string;
   }): Promise<PermissionsPrincipalsWithRolesContext> {
-    const { userWorkspaceRoleMap } =
-      await this.workspaceCacheService.getOrRecompute(workspaceId, [
-        'userWorkspaceRoleMap',
-      ]);
+    const { roleIdsByTarget } = await this.workspaceCacheService.getOrRecompute(
+      workspaceId,
+      ['roleIdsByTarget'],
+    );
 
     return buildRolePermissionsPrincipals({
       workspaceId,
       roleIds: findUserWorkspaceRoleIdsOrThrow({
         userWorkspaceId,
-        userWorkspaceRoleMap,
+        roleIdsByTarget,
       }),
+    });
+  }
+
+  async resolveCallerRoleAccesses({
+    authContext,
+  }: {
+    authContext: PermissionsAuthContext;
+  }): Promise<CallerRoleAccesses> {
+    if (authContext.type === 'system') {
+      return { type: 'system' };
+    }
+
+    const { rolesAccess } = await this.workspaceCacheService.getOrRecompute(
+      authContext.workspace.id,
+      ['rolesAccess'],
+    );
+
+    return getPrincipalsRoleAccesses({
+      principals: await this.resolvePermissionsPrincipals({ authContext }),
+      rolesAccess,
+    });
+  }
+
+  async resolveUserWorkspaceCallerRoleAccesses({
+    workspaceId,
+    userWorkspaceId,
+  }: {
+    workspaceId: string;
+    userWorkspaceId: string;
+  }): Promise<CallerRoleAccesses> {
+    const { rolesAccess } = await this.workspaceCacheService.getOrRecompute(
+      workspaceId,
+      ['rolesAccess'],
+    );
+
+    return getPrincipalsRoleAccesses({
+      principals: await this.resolveUserWorkspacePermissionsPrincipalsOrThrow({
+        workspaceId,
+        userWorkspaceId,
+      }),
+      rolesAccess,
     });
   }
 
@@ -80,19 +123,11 @@ export class PrincipalPermissionsReadService {
     }
 
     const workspaceId = authContext.workspace.id;
-    const {
-      userWorkspaceRoleMap,
-      apiKeyRoleMap,
-      flatRoleTargetByAgentIdMaps,
-      flatRoleTargetByApplicationIdMaps,
-      flatApplicationMaps,
-    } = await this.workspaceCacheService.getOrRecompute(workspaceId, [
-      'userWorkspaceRoleMap',
-      'apiKeyRoleMap',
-      'flatRoleTargetByAgentIdMaps',
-      'flatRoleTargetByApplicationIdMaps',
-      'flatApplicationMaps',
-    ]);
+    const { roleIdsByTarget, flatApplicationMaps } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'roleIdsByTarget',
+        'flatApplicationMaps',
+      ]);
     const workspaceCustomApplicationId =
       await this.applicationGrantRoleLookupService.findWorkspaceCustomApplicationIdOrThrow(
         workspaceId,
@@ -102,15 +137,9 @@ export class PrincipalPermissionsReadService {
       authContext,
       runtimeLimitingRoles: await this.resolveRuntimeLimitingRoles(authContext),
       roleMaps: {
-        userWorkspaceRoleMap,
-        apiKeyRoleMap,
-        flatRoleTargetByAgentIdMaps,
-        flatRoleTargetByApplicationIdMaps,
+        roleIdsByTarget,
         workspaceCustomApplicationId,
         flatApplicationMaps,
-        flatWorkspaceMemberMaps:
-          await this.findFlatWorkspaceMemberMaps(authContext),
-        flatRoleTargetMaps: await this.findFlatRoleTargetMaps(authContext),
         // TODO(@charlesBochet): remove the API key channel visibility exemption after 2026-11-30
         apiKeysBaseAccessRoleId: await this.findApiKeysBaseAccessRoleId({
           authContext,
@@ -152,22 +181,6 @@ export class PrincipalPermissionsReadService {
     );
   }
 
-  private async findFlatWorkspaceMemberMaps(
-    authContext: PermissionsAuthContext,
-  ) {
-    if (authContext.type !== 'user') {
-      return undefined;
-    }
-
-    const { flatWorkspaceMemberMaps } =
-      await this.workspaceCacheService.getOrRecompute(
-        authContext.workspace.id,
-        ['flatWorkspaceMemberMaps'],
-      );
-
-    return flatWorkspaceMemberMaps;
-  }
-
   private async findApiKeysBaseAccessRoleId({
     authContext,
     workspaceCustomApplicationId,
@@ -179,17 +192,17 @@ export class PrincipalPermissionsReadService {
       return undefined;
     }
 
-    const { featureFlagsMap, flatRoleMaps, apiKeyRoleMap } =
+    const { featureFlagsMap, flatRoleMaps, roleIdsByTarget } =
       await this.workspaceCacheService.getOrRecompute(
         authContext.workspace.id,
-        ['featureFlagsMap', 'flatRoleMaps', 'apiKeyRoleMap'],
+        ['featureFlagsMap', 'flatRoleMaps', 'roleIdsByTarget'],
       );
 
     if (!isApiKeyExemptFromChannelVisibility(featureFlagsMap)) {
       return undefined;
     }
 
-    const apiKeyRoleId = apiKeyRoleMap[authContext.apiKey.id];
+    const apiKeyRoleId = roleIdsByTarget.apiKeyId[authContext.apiKey.id]?.[0];
     const apiKeyFlatRole = isDefined(apiKeyRoleId)
       ? findFlatEntityByIdInFlatEntityMaps({
           flatEntityId: apiKeyRoleId,
@@ -218,7 +231,11 @@ export class PrincipalPermissionsReadService {
     authContext: PermissionsAuthContext;
     workspaceCustomApplicationId: string;
   }): Promise<string | undefined> {
-    if (authContext.type !== 'application' || isDefined(authContext.agentId)) {
+    if (
+      authContext.type !== 'application' ||
+      isDefined(authContext.agentId) ||
+      isDefined(authContext.workflowId)
+    ) {
       return undefined;
     }
 
@@ -251,19 +268,5 @@ export class PrincipalPermissionsReadService {
       principal,
       workspaceCustomApplicationId,
     })?.id;
-  }
-
-  private async findFlatRoleTargetMaps(authContext: PermissionsAuthContext) {
-    if (authContext.type !== 'webhook') {
-      return undefined;
-    }
-
-    const { flatRoleTargetMaps } =
-      await this.workspaceCacheService.getOrRecompute(
-        authContext.workspace.id,
-        ['flatRoleTargetMaps'],
-      );
-
-    return flatRoleTargetMaps;
   }
 }

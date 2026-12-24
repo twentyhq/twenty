@@ -1,3 +1,4 @@
+import { useApplicationNamesByUniversalIdentifier } from '@/applications/hooks/useApplicationNamesByUniversalIdentifier';
 import { getToastOptionsFromError } from '@/error-handler/utils/getToastOptionsFromError';
 import { buildPermissionSummaryFromRoleManifest } from '@/marketplace/utils/buildPermissionSummaryFromRoleManifest';
 import { useObjectMetadataItems } from '@/object-metadata/hooks/useObjectMetadataItems';
@@ -42,6 +43,8 @@ export const SettingsApplicationPendingPermissionsSection = ({
   const { enqueueToast } = useToast();
   const apolloClient = useApolloClient();
   const { objectMetadataItems } = useObjectMetadataItems();
+  const applicationNamesByUniversalIdentifier =
+    useApplicationNamesByUniversalIdentifier();
   const canManageApplications = useHasPermissionFlag(
     PermissionFlagType.APPLICATIONS,
   );
@@ -58,6 +61,7 @@ export const SettingsApplicationPendingPermissionsSection = ({
         labelPlural,
       ]),
     ),
+    applicationNamesByUniversalIdentifier,
   });
 
   const handleApprove = async () => {

@@ -6,6 +6,7 @@ import {
   type ObjectRecordsOperationType,
 } from 'twenty-shared/types';
 
+import { MISSING_ROLE_ACCESS } from 'src/engine/permissions/role/constants/missing-role-access.constant';
 import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
 import { COMPANY_FLAT_OBJECT_MOCK } from 'src/engine/metadata-modules/flat-object-metadata/__mocks__/company-flat-object.mock';
 import { isRowAccessDeniedToPrincipals } from 'src/engine/permissions/internal/combine/utils/is-row-access-denied-to-principals.util';
@@ -171,7 +172,7 @@ describe('isRowAccessDeniedToPrincipals', () => {
               },
             },
           },
-          permissionFlags: {},
+          roleAccess: MISSING_ROLE_ACCESS,
         },
       ],
     });
@@ -203,7 +204,7 @@ describe('isRowAccessDeniedToPrincipals', () => {
                 },
               },
             },
-            permissionFlags: {},
+            roleAccess: MISSING_ROLE_ACCESS,
           },
         ],
       };

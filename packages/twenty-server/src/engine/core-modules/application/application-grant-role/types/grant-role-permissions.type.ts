@@ -1,3 +1,5 @@
+import { type ApplicationPermissionGrant } from 'twenty-shared/application';
+
 import { type ROLE_COLUMN_BY_OBJECT_PERMISSION_COLUMN } from 'src/engine/core-modules/application/application-grant-role/constants/role-column-by-object-permission-column.constant';
 import { type ROLE_SETTINGS_COLUMNS } from 'src/engine/core-modules/application/application-grant-role/constants/role-settings-columns.constant';
 import { type ObjectPermissionColumn } from 'src/engine/core-modules/application/application-grant-role/types/object-permission-column.type';
@@ -14,5 +16,6 @@ export type GrantRolePermissions = {
     FlatObjectPermission,
     'objectMetadataUniversalIdentifier' | ObjectPermissionColumn
   >[];
+  applicationPermissions: Required<ApplicationPermissionGrant>[];
   permissionFlagUniversalIdentifiers: string[];
 };
