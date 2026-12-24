@@ -50,7 +50,9 @@ With `false` or no value, the role only has access to channels that list it.
 Every limiting role must also allow the channel.
 
 Each role also says which installed apps its holders may use. Apps a role does not allow have their
-functions, MCP servers, front components and menu items refused or hidden. Set
+functions (as AI tools, workflow steps and routes), agents, skills and MCP servers refused. Their front
+components and commands still show where page layouts place them, and fail with the function's error
+when they call one; hide them from a role with a layout's visibility rule. Set
 `canAccessAllApplications` to `true` when your role must call other apps' functions: it gives every
 app with all of its permissions. To allow specific apps instead, list them in `applicationPermissions`,
 each with its `applicationUniversalIdentifier`, `canAccessApplication` and `canAccessAllPermissionFlags`
