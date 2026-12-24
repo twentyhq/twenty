@@ -130,13 +130,17 @@ type ChangeRecordAvatarFlowProps = {
   isRecordImageAnAvatarField: boolean;
 };
 
-const ChangeRecordAvatarFlow = ({
+type ChangeRecordAvatarFlowSetupEffectProps = ChangeRecordAvatarFlowProps & {
+  onSetupDone: () => void;
+};
+
+const ChangeRecordAvatarFlowSetupEffect = ({
   isRecordImageAnAvatarField,
-}: ChangeRecordAvatarFlowProps) => {
+  onSetupDone,
+}: ChangeRecordAvatarFlowSetupEffectProps) => {
   const store = useStore();
   const { addToDraft, replaceDraft, applyChanges } =
     useUpdateMetadataStoreDraft();
-  const [isReady, setIsReady] = useState(false);
 
   useEffect(() => {
     if (isRecordImageAnAvatarField) {
@@ -166,16 +170,34 @@ const ChangeRecordAvatarFlow = ({
       objectMetadataItemId: personObjectMetadataItem.id,
       recordId: personRecord.id,
     });
-    setIsReady(true);
+    onSetupDone();
   }, [
     addToDraft,
     applyChanges,
     isRecordImageAnAvatarField,
+    onSetupDone,
     replaceDraft,
     store,
   ]);
 
-  return isReady ? (
+  return null;
+};
+
+const ChangeRecordAvatarFlow = ({
+  isRecordImageAnAvatarField,
+}: ChangeRecordAvatarFlowProps) => {
+  const [isReady, setIsReady] = useState(false);
+
+  if (!isReady) {
+    return (
+      <ChangeRecordAvatarFlowSetupEffect
+        isRecordImageAnAvatarField={isRecordImageAnAvatarField}
+        onSetupDone={() => setIsReady(true)}
+      />
+    );
+  }
+
+  return (
     <ContextStoreComponentInstanceContext.Provider
       value={{ instanceId: MAIN_CONTEXT_STORE_INSTANCE_ID }}
     >
@@ -193,7 +215,7 @@ const ChangeRecordAvatarFlow = ({
       <ChangeRecordAvatarSidePanel />
       <CommandRunner />
     </ContextStoreComponentInstanceContext.Provider>
-  ) : null;
+  );
 };
 
 const meta = {
