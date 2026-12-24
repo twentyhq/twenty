@@ -1,34 +1,24 @@
 import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { isNonEmptyString } from '@sniptt/guards';
-import { useContext, useState } from 'react';
-import { CORE_PICTURE_MIME_TYPES } from 'twenty-shared/constants';
-import { isDefined } from 'twenty-shared/utils';
+import { useState } from 'react';
 import { EmojiPicker, SegmentedControl } from 'twenty-ui/components/input';
 import { Dropdown } from 'twenty-ui/components/navigation';
-import { IconCircle, IconColorSwatch, IconTrash } from 'twenty-ui/icon';
-import { ColorSample } from 'twenty-ui/primitives/data-display';
-import { type ThemeColor, themeCssVariables } from 'twenty-ui/theme';
+import { IconTrash } from 'twenty-ui/icon';
+import { themeCssVariables } from 'twenty-ui/theme';
 
 import { EMOJIBASE_URL } from '@/ui/input/constants/EmojibaseUrl';
-import { useFileUpload } from '@/file-upload/hooks/useFileUpload';
-import { FieldContext } from '@/object-record/record-field/ui/contexts/FieldContext';
-import { FieldInputEventContext } from '@/object-record/record-field/ui/contexts/FieldInputEventContext';
-import { useUploadFilesFieldFile } from '@/object-record/record-field/ui/meta-types/hooks/useUploadFilesFieldFile';
-import { AvatarFieldInputColorPicker } from '@/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputColorPicker';
+import { AvatarFieldInputBackgroundColorPicker } from '@/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputBackgroundColorPicker';
+import { AvatarFieldInputIconColorPicker } from '@/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputIconColorPicker';
 import { AvatarFieldInputImagePanel } from '@/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputImagePanel';
 import { AVATAR_FIELD_INPUT_DROPDOWN_WIDTH } from '@/object-record/record-field/ui/meta-types/input/constants/AvatarFieldInputDropdownWidth';
+import { useAvatarFieldInput } from '@/object-record/record-field/ui/meta-types/input/hooks/useAvatarFieldInput';
 import { type AvatarFieldInputKind } from '@/object-record/record-field/ui/meta-types/input/types/AvatarFieldInputKind';
 import { getAvatarFieldInputInitialKind } from '@/object-record/record-field/ui/meta-types/input/utils/getAvatarFieldInputInitialKind';
-import { type FieldAvatarValue } from '@/object-record/record-field/ui/types/FieldMetadata';
-import { useRecordFieldValue } from '@/object-record/record-store/hooks/useRecordFieldValue';
-import { ColoredIcon } from '@/ui/icon/components/ColoredIcon';
 import { IconPickerMenu } from '@/ui/input/components/IconPickerMenu';
 import { ICON_PICKER_DEFAULT_VISIBLE_COUNT } from '@/ui/input/components/constants/IconPickerDefaultVisibleCount';
 import { iconPickerVisibleCountState } from '@/ui/input/states/iconPickerVisibleCountState';
 import { useSetAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useSetAtomFamilyState';
-
-const CLEARED_AVATAR_KINDS = { iconName: null, emoji: null, files: null };
 
 const StyledKindSwitcherRow = styled.div`
   align-items: center;
@@ -50,138 +40,40 @@ export const AvatarFieldInputMenu = ({
   dropdownId,
 }: AvatarFieldInputMenuProps) => {
   const { t } = useLingui();
-  const { recordId, fieldDefinition } = useContext(FieldContext);
-  const { onSubmit } = useContext(FieldInputEventContext);
-  const { openFileUpload } = useFileUpload();
-  const { uploadFile } = useUploadFilesFieldFile();
+  const {
+    currentAvatarValue,
+    isUploading,
+    selectIcon,
+    selectEmoji,
+    removeAvatar,
+    changeIconColor,
+    changeBackgroundColor,
+    openImageUpload,
+  } = useAvatarFieldInput();
 
   const setIconPickerVisibleCount = useSetAtomFamilyState(
     iconPickerVisibleCountState,
     dropdownId,
   );
 
-  const avatarValue = useRecordFieldValue<FieldAvatarValue | null>(
-    recordId,
-    fieldDefinition.metadata.fieldName,
-    fieldDefinition,
-  );
-
-  const currentAvatarValue: FieldAvatarValue = {
-    iconName: avatarValue?.iconName ?? null,
-    iconColor: avatarValue?.iconColor ?? null,
-    emoji: avatarValue?.emoji ?? null,
-    backgroundColor: avatarValue?.backgroundColor ?? null,
-    files: avatarValue?.files ?? null,
-  };
-
   const [activeKind, setActiveKind] = useState<AvatarFieldInputKind>(
     getAvatarFieldInputInitialKind(currentAvatarValue),
   );
-  const [isUploading, setIsUploading] = useState(false);
 
   const hasIconOrEmoji =
     isNonEmptyString(currentAvatarValue.iconName) ||
     isNonEmptyString(currentAvatarValue.emoji);
 
-  const submitAndClose = (newValue: FieldAvatarValue) =>
-    onSubmit?.({ newValue });
-
-  const submitAndStayOpen = (newValue: FieldAvatarValue) =>
-    onSubmit?.({ newValue, skipClose: true });
-
   const handleIconChange = ({ iconKey }: { iconKey: string }) => {
     setIconPickerVisibleCount(ICON_PICKER_DEFAULT_VISIBLE_COUNT);
-    submitAndClose({
-      ...currentAvatarValue,
-      ...CLEARED_AVATAR_KINDS,
-      iconName: iconKey,
-    });
+    selectIcon(iconKey);
   };
-
-  const handleEmojiSelect = (emoji: string) => {
-    submitAndClose({ ...currentAvatarValue, ...CLEARED_AVATAR_KINDS, emoji });
-  };
-
-  const handleRemove = () => {
-    submitAndClose({ ...currentAvatarValue, ...CLEARED_AVATAR_KINDS });
-  };
-
-  const handleIconColorChange = (iconColor: ThemeColor | null) => {
-    submitAndStayOpen({ ...currentAvatarValue, iconColor });
-  };
-
-  const handleBackgroundColorChange = (backgroundColor: ThemeColor | null) => {
-    submitAndStayOpen({ ...currentAvatarValue, backgroundColor });
-  };
-
-  const uploadImage = async (selectedFiles: File[]) => {
-    const [selectedFile] = selectedFiles;
-
-    if (!isDefined(selectedFile)) {
-      return;
-    }
-
-    setIsUploading(true);
-
-    try {
-      const uploadedFile = await uploadFile(
-        selectedFile,
-        fieldDefinition.fieldMetadataId,
-      );
-
-      submitAndClose({
-        ...currentAvatarValue,
-        ...CLEARED_AVATAR_KINDS,
-        files: [{ fileId: uploadedFile.fileId, label: uploadedFile.label }],
-      });
-    } finally {
-      setIsUploading(false);
-    }
-  };
-
-  const handleUploadClick = () => {
-    openFileUpload({
-      multiple: false,
-      accept: CORE_PICTURE_MIME_TYPES.join(','),
-      onUpload: uploadImage,
-    });
-  };
-
-  const iconColorPicker = (
-    <AvatarFieldInputColorPicker
-      dropdownId={`${dropdownId}-icon-color`}
-      label={t`Icon color`}
-      emptyColorLabel={t`Default`}
-      emptyColorIcon={<IconColorSwatch />}
-      triggerIcon={
-        <ColoredIcon
-          Icon={IconColorSwatch}
-          color={currentAvatarValue.iconColor}
-        />
-      }
-      selectedColor={currentAvatarValue.iconColor}
-      onColorChange={handleIconColorChange}
-    />
-  );
 
   const backgroundColorPicker = (
-    <AvatarFieldInputColorPicker
+    <AvatarFieldInputBackgroundColorPicker
       dropdownId={`${dropdownId}-background-color`}
-      label={t`Background color`}
-      emptyColorLabel={t`No background`}
-      emptyColorIcon={<IconCircle />}
-      triggerIcon={
-        isDefined(currentAvatarValue.backgroundColor) ? (
-          <ColorSample
-            colorName={currentAvatarValue.backgroundColor}
-            size="md"
-          />
-        ) : (
-          <IconCircle />
-        )
-      }
       selectedColor={currentAvatarValue.backgroundColor}
-      onColorChange={handleBackgroundColorChange}
+      onColorChange={changeBackgroundColor}
     />
   );
 
@@ -213,7 +105,11 @@ export const AvatarFieldInputMenu = ({
           iconColor={currentAvatarValue.iconColor ?? undefined}
           searchRowActions={
             <>
-              {iconColorPicker}
+              <AvatarFieldInputIconColorPicker
+                dropdownId={`${dropdownId}-icon-color`}
+                selectedColor={currentAvatarValue.iconColor}
+                onColorChange={changeIconColor}
+              />
               {backgroundColorPicker}
             </>
           }
@@ -227,15 +123,15 @@ export const AvatarFieldInputMenu = ({
           loadingLabel={t`Loading emojis`}
           emptyLabel={t`No emoji found`}
           autoFocus
-          onEmojiSelect={handleEmojiSelect}
+          onEmojiSelect={selectEmoji}
         />
       )}
       {activeKind === 'image' && (
         <AvatarFieldInputImagePanel
           imageUrl={currentAvatarValue.files?.[0]?.url}
           isUploading={isUploading}
-          onUploadClick={handleUploadClick}
-          onRemoveClick={handleRemove}
+          onUploadClick={openImageUpload}
+          onRemoveClick={removeAvatar}
         />
       )}
       {activeKind !== 'image' && hasIconOrEmoji && (
@@ -244,7 +140,7 @@ export const AvatarFieldInputMenu = ({
           <Dropdown.Section>
             <Dropdown.ActionItem
               startIcon={<IconTrash />}
-              onClick={handleRemove}
+              onClick={removeAvatar}
             >
               {t`Remove`}
             </Dropdown.ActionItem>

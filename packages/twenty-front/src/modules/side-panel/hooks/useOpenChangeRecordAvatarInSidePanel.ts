@@ -7,14 +7,11 @@ import { v4 } from 'uuid';
 
 import { targetRecordInContextStore } from '@/context-store/utils/targetRecordInContextStore';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
-import { getChangeRecordAvatarDropdownId } from '@/side-panel/pages/change-record-avatar/utils/getChangeRecordAvatarDropdownId';
-import { useOpenDropdown } from '@/ui/layout/dropdown/hooks/useOpenDropdown';
 
 export const useOpenChangeRecordAvatarInSidePanel = () => {
   const { t } = useLingui();
   const store = useStore();
   const { navigateSidePanelMenu } = useSidePanelMenu();
-  const { openDropdown } = useOpenDropdown();
 
   const openChangeRecordAvatarInSidePanel = useCallback(
     ({
@@ -39,13 +36,8 @@ export const useOpenChangeRecordAvatarInSidePanel = () => {
         pageIcon: IconUserCircle,
         pageId,
       });
-
-      openDropdown({
-        dropdownComponentInstanceIdFromProps:
-          getChangeRecordAvatarDropdownId(pageId),
-      });
     },
-    [navigateSidePanelMenu, openDropdown, store, t],
+    [navigateSidePanelMenu, store, t],
   );
 
   return { openChangeRecordAvatarInSidePanel };

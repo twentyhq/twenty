@@ -1,6 +1,7 @@
 import { isDefined } from 'twenty-shared/utils';
 
 import { SidePanelAskAiInfo } from '@/side-panel/components/SidePanelAskAiInfo';
+import { SidePanelChangeRecordAvatarInfo } from '@/side-panel/components/SidePanelChangeRecordAvatarInfo';
 import { SidePanelMultipleRecordsInfo } from '@/side-panel/components/SidePanelMultipleRecordsInfo';
 import { HeaderIdentifier } from '@/ui/layout/page/components/HeaderIdentifier';
 import { SidePanelPageLayoutInfo } from '@/side-panel/components/SidePanelPageLayoutInfo';
@@ -71,6 +72,18 @@ export const SidePanelPageInfo = ({ pageChip }: SidePanelPageInfoProps) => {
     );
   }
 
+  const isChangeRecordAvatarPage =
+    pageChip.page?.page === SidePanelPages.ChangeRecordAvatar;
+
+  if (isChangeRecordAvatarPage && isDefined(pageChip.page?.pageId)) {
+    return (
+      <SidePanelChangeRecordAvatarInfo
+        sidePanelPageInstanceId={pageChip.page.pageId}
+        title={pageChip.text ?? ''}
+      />
+    );
+  }
+
   const isAskAiPage = pageChip.page?.page === SidePanelPages.AskAI;
 
   if (isAskAiPage) {
@@ -84,7 +97,6 @@ export const SidePanelPageInfo = ({ pageChip }: SidePanelPageInfoProps) => {
         SidePanelPages.EmailBlockStyle,
         SidePanelPages.AddToMessageList,
         SidePanelPages.ShareRecord,
-        SidePanelPages.ChangeRecordAvatar,
         SidePanelPages.MergeWithRecord,
         SidePanelPages.NavigationMenuItemVisibility,
       ].includes(pageChip.page.page)

@@ -13,7 +13,7 @@ import { ICON_PICKER_DROPDOWN_CONTENT_WIDTH } from '@/ui/input/components/consta
 import { IconPickerScrollEffect } from '@/ui/input/effect-components/IconPickerScrollEffect';
 import { iconPickerVisibleCountState } from '@/ui/input/states/iconPickerVisibleCountState';
 import { getIconPickerLabel } from '@/ui/input/utils/getIconPickerLabel';
-import { getIconPickerSearchScore } from '@/ui/input/utils/getIconPickerSearchScore';
+import { getIconPickerMatchingIconKeys } from '@/ui/input/utils/getIconPickerMatchingIconKeys';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 
 type IconPickerMenuProps = {
@@ -65,32 +65,15 @@ export const IconPickerMenu = ({
   const sentinelRef = useRef<HTMLDivElement>(null);
   const { getIcons, getIcon } = useIcons();
   const icons = getIcons();
-  const matchingIconKeys = useMemo(() => {
-    if (!isDefined(icons)) {
-      return [];
-    }
-
-    const matchingIcons = Object.keys(icons)
-      .map((iconKey) => ({
-        iconKey,
-        score: getIconPickerSearchScore({ iconKey, search: searchString }),
-      }))
-      .filter(({ score }) => score > 0)
-      .sort((first, second) => second.score - first.score)
-      .map(({ iconKey }) => iconKey);
-
-    if (
-      !isDefined(selectedIconKey) ||
-      !matchingIcons.includes(selectedIconKey)
-    ) {
-      return matchingIcons;
-    }
-
-    return [
-      selectedIconKey,
-      ...matchingIcons.filter((iconKey) => iconKey !== selectedIconKey),
-    ];
-  }, [icons, searchString, selectedIconKey]);
+  const matchingIconKeys = useMemo(
+    () =>
+      getIconPickerMatchingIconKeys({
+        iconKeys: Object.keys(icons ?? {}),
+        search: searchString,
+        selectedIconKey,
+      }),
+    [icons, searchString, selectedIconKey],
+  );
   const visibleIconKeys = matchingIconKeys.slice(0, iconPickerVisibleCount);
   const isLoadingMore = iconPickerVisibleCount < matchingIconKeys.length;
   const columns = Math.max(
