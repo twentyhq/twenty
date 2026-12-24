@@ -74,17 +74,17 @@ describe('useNavigateToParentRecordIndex', () => {
   });
 
   it.each([
-    { isParentViewOpenedAlone: true, viewOnly: 'true' },
-    { isParentViewOpenedAlone: false, viewOnly: undefined },
+    { isParentViewOpenedAlone: true, singleView: 'true' },
+    { isParentViewOpenedAlone: false, singleView: undefined },
   ])(
     'goes back to the parent view as it was opened (alone: $isParentViewOpenedAlone)',
-    ({ isParentViewOpenedAlone, viewOnly }) => {
+    ({ isParentViewOpenedAlone, singleView }) => {
       expect(
         getSearchParamsOfParentIndex({
           url: '/object/company/record',
           isParentViewOpenedAlone,
         }),
-      ).toEqual({ viewId: 'parent-view', viewOnly });
+      ).toEqual({ viewId: 'parent-view', singleView });
     },
   );
 
@@ -94,6 +94,6 @@ describe('useNavigateToParentRecordIndex', () => {
         url: '/object/company/record?viewId=url-view',
         isParentViewOpenedAlone: true,
       }),
-    ).toEqual({ viewId: 'url-view', viewOnly: undefined });
+    ).toEqual({ viewId: 'url-view', singleView: undefined });
   });
 });

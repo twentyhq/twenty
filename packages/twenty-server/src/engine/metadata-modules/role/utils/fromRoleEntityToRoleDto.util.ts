@@ -12,6 +12,7 @@ export const fromRoleEntityToRoleDto = (role: RoleEntity): RoleDTO => {
     canUpdateAllSettings: role.canUpdateAllSettings,
     canAccessAllTools: role.canAccessAllTools,
     canAccessAllAgentChatChannels: role.canAccessAllAgentChatChannels,
+    canAccessAllApplications: role.canAccessAllApplications,
     description: role.description ?? undefined,
     icon: role.icon ?? undefined,
     isEditable: role.isEditable,

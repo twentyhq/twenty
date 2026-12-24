@@ -5,7 +5,28 @@ import {
 } from '~/generated-metadata/graphql';
 import { mockedRoles } from '~/testing/mock-data/generated/metadata/roles/mock-roles-data';
 
-const role = { ...mockedRoles[1], permissionFlags: [] };
+const role = {
+  ...mockedRoles[1],
+  permissionFlags: [],
+  roleApplications: [
+    {
+      __typename: 'RoleApplication' as const,
+      id: 'exa-entry-id',
+      roleId: mockedRoles[1].id,
+      authorizedApplicationId: 'exa-id',
+      canAccessApplication: true,
+      canAccessAllPermissionFlags: true,
+    },
+    {
+      __typename: 'RoleApplication' as const,
+      id: 'linkedin-entry-id',
+      roleId: mockedRoles[1].id,
+      authorizedApplicationId: 'linkedin-id',
+      canAccessApplication: false,
+      canAccessAllPermissionFlags: false,
+    },
+  ],
+};
 const draftFlag = {
   id: 'temporary-id',
   roleId: role.id,
@@ -121,5 +142,28 @@ describe('getRoleDirtyFields', () => {
         persisted,
       ),
     ).toEqual({ rowLevelPermissionPredicates: [predicate] });
+  });
+
+  it('compares app access, not entry order or generated ids', () => {
+    const [exaEntry, linkedinEntry] = role.roleApplications;
+    const reordered = {
+      ...role,
+      roleApplications: [
+        { ...linkedinEntry, id: 'temporary-id', __typename: undefined },
+        exaEntry,
+      ],
+    };
+    const changed = {
+      ...role,
+      roleApplications: [
+        exaEntry,
+        { ...linkedinEntry, canAccessApplication: true },
+      ],
+    };
+
+    expect(getRoleDirtyFields(reordered, role)).toEqual({});
+    expect(getRoleDirtyFields(changed, role)).toEqual({
+      roleApplications: changed.roleApplications,
+    });
   });
 });

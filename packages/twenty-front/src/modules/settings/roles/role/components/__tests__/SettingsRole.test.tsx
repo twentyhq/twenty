@@ -125,6 +125,8 @@ const PERSISTED_ROLE: RoleWithPartialMembers = {
   icon: 'IconUser',
   canUpdateAllSettings: false,
   canAccessAllTools: false,
+  canAccessAllApplications: false,
+  roleApplications: [],
   canAccessAllInboxChannels: false,
   canReadAllObjectRecords: true,
   canUpdateAllObjectRecords: true,

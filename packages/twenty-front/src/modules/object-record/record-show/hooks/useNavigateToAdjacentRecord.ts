@@ -10,7 +10,7 @@ import { contextStoreRecordShowParentViewComponentState } from '@/context-store/
 import { buildRecordShowParentViewInitialization } from '@/context-store/utils/buildRecordShowParentViewInitialization';
 import { PaneContext } from '@/pane-page/contexts/PaneContext';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
-import { VIEW_ONLY_SEARCH_PARAMETER } from '@/views/constants/ViewOnlySearchParameter';
+import { SINGLE_VIEW_SEARCH_PARAMETER } from '@/views/single-view/constants/SingleViewSearchParameter';
 import { useNavigateApp } from '~/hooks/useNavigateApp';
 
 export const useNavigateToAdjacentRecord = ({
@@ -44,8 +44,8 @@ export const useNavigateToAdjacentRecord = ({
     const pathParams = { objectNameSingular, objectRecordId: adjacentRecordId };
     const queryParams = {
       viewId: isNonEmptyString(viewId) ? viewId : undefined,
-      [VIEW_ONLY_SEARCH_PARAMETER]:
-        searchParams.get(VIEW_ONLY_SEARCH_PARAMETER) ?? undefined,
+      [SINGLE_VIEW_SEARCH_PARAMETER]:
+        searchParams.get(SINGLE_VIEW_SEARCH_PARAMETER) ?? undefined,
     };
     const onDestinationPageInitialization =
       buildRecordShowParentViewInitialization({ store, parentView });

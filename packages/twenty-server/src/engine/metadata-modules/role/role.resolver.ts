@@ -27,7 +27,6 @@ import { type IDataloaders } from 'src/engine/dataloaders/dataloader.interface';
 import { AuthUserWorkspaceId } from 'src/engine/decorators/auth/auth-user-workspace-id.decorator';
 import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorator';
 import { ADMIN_ROLE_UNIVERSAL_IDENTIFIER } from 'src/engine/metadata-modules/role/constants/admin-role-universal-identifier.constant';
-import { isPrivatableEntityVisibleToCaller } from 'src/engine/permissions/metadata-permissions/utils/is-privatable-entity-visible-to-caller.util';
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 import { AiAgentRoleService } from 'src/engine/metadata-modules/ai/ai-agent-role/ai-agent-role.service';
 import { AgentDTO } from 'src/engine/metadata-modules/ai/ai-agent/dtos/agent.dto';
@@ -40,6 +39,10 @@ import { FieldPermissionService } from 'src/engine/metadata-modules/object-permi
 import { ObjectPermissionService } from 'src/engine/metadata-modules/object-permission/object-permission.service';
 import { fromFlatFieldPermissionToFieldPermissionDto } from 'src/engine/metadata-modules/object-permission/utils/from-flat-field-permission-to-field-permission-dto.util';
 import { fromFlatObjectPermissionToObjectPermissionDto } from 'src/engine/metadata-modules/object-permission/utils/from-flat-object-permission-to-object-permission-dto.util';
+import { RoleApplicationDTO } from 'src/engine/metadata-modules/role-application/dtos/role-application.dto';
+import { UpsertRoleApplicationsInput } from 'src/engine/metadata-modules/role-application/dtos/upsert-role-applications.input';
+import { RoleApplicationService } from 'src/engine/metadata-modules/role-application/role-application.service';
+import { fromFlatRoleApplicationToRoleApplicationDto } from 'src/engine/metadata-modules/role-application/utils/from-flat-role-application-to-role-application-dto.util';
 import { RolePermissionFlagDTO } from 'src/engine/metadata-modules/role-permission-flag/dtos/role-permission-flag.dto';
 import { UpsertPermissionFlagsInput } from 'src/engine/metadata-modules/role-permission-flag/dtos/upsert-permission-flags.input';
 import { RolePermissionFlagService } from 'src/engine/metadata-modules/role-permission-flag/role-permission-flag.service';
@@ -91,6 +94,7 @@ export class RoleResolver {
     private readonly roleService: RoleService,
     private readonly objectPermissionService: ObjectPermissionService,
     private readonly rolePermissionFlagService: RolePermissionFlagService,
+    private readonly roleApplicationService: RoleApplicationService,
     private readonly agentRoleService: AiAgentRoleService,
     private readonly fieldPermissionService: FieldPermissionService,
     private readonly applicationService: ApplicationService,
@@ -294,6 +298,24 @@ export class RoleResolver {
     );
   }
 
+  @Mutation(() => [RoleApplicationDTO])
+  @UseGuards(AccessPolicyGuard(ROLE_WRITE_ACCESS_POLICY))
+  async upsertRoleApplications(
+    @AuthWorkspace() workspace: WorkspaceEntity,
+    @Args('upsertRoleApplicationsInput')
+    upsertRoleApplicationsInput: UpsertRoleApplicationsInput,
+  ): Promise<RoleApplicationDTO[]> {
+    const flatRoleApplications =
+      await this.roleApplicationService.upsertRoleApplications({
+        workspaceId: workspace.id,
+        input: upsertRoleApplicationsInput,
+      });
+
+    return flatRoleApplications.map(
+      fromFlatRoleApplicationToRoleApplicationDto,
+    );
+  }
+
   @Mutation(() => [FieldPermissionDTO])
   @UseGuards(AccessPolicyGuard(ROLE_WRITE_ACCESS_POLICY))
   async upsertFieldPermissions(
@@ -362,6 +384,23 @@ export class RoleResolver {
     return role.canAccessAllAgentChatChannels;
   }
 
+  @ResolveField('roleApplications', () => [RoleApplicationDTO])
+  @UseGuards(NoPermissionGuard)
+  async getRoleApplications(
+    @Parent() role: RoleDTO,
+    @AuthWorkspace() workspace: WorkspaceEntity,
+  ): Promise<RoleApplicationDTO[]> {
+    const flatRoleApplications =
+      await this.roleApplicationService.findFlatRoleApplicationsByRoleId({
+        workspaceId: workspace.id,
+        roleId: role.id,
+      });
+
+    return flatRoleApplications.map(
+      fromFlatRoleApplicationToRoleApplicationDto,
+    );
+  }
+
   // TODO(@charlesBochet): temporary Admin record permissions exception, remove once the workspace owns Admin's record permissions
   @ResolveField('areRecordPermissionsEditable', () => Boolean)
   @UseGuards(NoPermissionGuard)
@@ -392,14 +431,10 @@ export class RoleResolver {
     @AuthWorkspace() workspace: WorkspaceEntity,
     @Context() context: { loaders: IDataloaders },
   ): Promise<AgentDTO[]> {
-    const agents = await context.loaders.agentsByRoleIdLoader.load({
+    return context.loaders.agentsByRoleIdLoader.load({
       workspaceId: workspace.id,
       roleId: role.id,
     });
-
-    return agents.filter((agent) =>
-      isPrivatableEntityVisibleToCaller({ privatableEntity: agent }),
-    );
   }
 
   @ResolveField('apiKeys', () => [ApiKeyForRoleDTO])

@@ -4,7 +4,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
 import { useRecordIndexContextOrThrow } from '@/object-record/record-index/contexts/RecordIndexContext';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
-import { VIEW_ONLY_SEARCH_PARAMETER } from '@/views/constants/ViewOnlySearchParameter';
+import { SINGLE_VIEW_SEARCH_PARAMETER } from '@/views/single-view/constants/SingleViewSearchParameter';
 import { useIsAllViewsEnabled } from '@/views/all-views/hooks/useIsAllViewsEnabled';
 
 export const useIsSingleViewPage = () => {
@@ -18,7 +18,7 @@ export const useIsSingleViewPage = () => {
   return (
     isAllViewsEnabled &&
     isDefined(contextStoreCurrentViewId) &&
-    searchParams.get(VIEW_ONLY_SEARCH_PARAMETER) === 'true' &&
+    searchParams.get(SINGLE_VIEW_SEARCH_PARAMETER) === 'true' &&
     searchParams.get('viewId') === contextStoreCurrentViewId
   );
 };

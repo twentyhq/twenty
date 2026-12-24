@@ -37,6 +37,7 @@ export const fromCreateRoleInputToFlatRoleToCreate = ({
     canAccessAllTools: createRoleInput.canAccessAllTools ?? false,
     canAccessAllAgentChatChannels:
       getInboxChannelAccessFromRoleInputOrThrow(createRoleInput) ?? false,
+    canAccessAllApplications: createRoleInput.canAccessAllApplications ?? false,
     canReadAllObjectRecords: createRoleInput.canReadAllObjectRecords ?? false,
     canCreateAllObjectRecords:
       createRoleInput.canUpdateAllObjectRecords ?? false,
@@ -72,6 +73,8 @@ export const fromCreateRoleInputToFlatRoleToCreate = ({
     agentChatChannelRoleIds: [],
     rowLevelPermissionPredicateUniversalIdentifiers: [],
     agentChatChannelRoleUniversalIdentifiers: [],
+    roleApplicationIds: [],
+    roleApplicationUniversalIdentifiers: [],
     rowLevelPermissionPredicateGroupIds: [],
     rowLevelPermissionPredicateGroupUniversalIdentifiers: [],
   };

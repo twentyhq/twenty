@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import Stripe from 'stripe';
 import { type ObjectLiteral, Repository } from 'typeorm';
 
+import { billingApplicationInclusionsOperationFactory } from 'test/integration/billing/utils/billing-application-inclusions-operation-factory.util';
 import { connectedAccountOwnersOperationFactory } from 'test/integration/billing/utils/connected-account-owners-operation-factory.util';
 import {
   getSeededBillingWorkspaceId,
@@ -29,6 +30,7 @@ import { type ApplicationBillingPrice } from 'twenty-shared/application';
 import { PermissionFlagType } from 'twenty-shared/constants';
 import { ConnectedAccountProvider } from 'twenty-shared/types';
 
+import { type ConnectedAccountBillingNotificationService } from 'src/engine/core-modules/application/connected-account-billing-notification/connected-account-billing-notification.service';
 import { ConnectionProviderExceptionCode } from 'src/engine/core-modules/application/connection-provider/connection-provider-exception-code.enum';
 import { type ConnectionProviderConnectedAccountService } from 'src/engine/core-modules/application/connection-provider/connection-provider-connected-account.service';
 import { type AppOAuthRevokeService } from 'src/engine/core-modules/application/connection-provider/refresh/services/app-oauth-revoke.service';
@@ -45,6 +47,8 @@ import { type MessageQueueService } from 'src/engine/core-modules/message-queue/
 import { getQueueToken } from 'src/engine/core-modules/message-queue/utils/get-queue-token.util';
 import { ErrorCode } from 'src/engine/core-modules/graphql/utils/graphql-errors.util';
 import { PermissionsExceptionMessage } from 'src/engine/permissions/permissions.exception';
+import { type AgentInboxService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-inbox.service';
+import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { USER_WORKSPACE_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-user-workspaces.util';
 import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
 
@@ -57,6 +61,13 @@ const PRICE: ApplicationBillingPrice = {
   billingPeriod: 'MONTHLY',
   amountCents: 1000,
   per: 'CONNECTED_ACCOUNT',
+};
+
+const FULLY_INCLUDED_PRICE: ApplicationBillingPrice = {
+  ...PRICE,
+  universalIdentifier: '2b8e5d41-7c0f-4a69-b3d2-9f61e8c7a054',
+  label: 'Fully included',
+  amountCents: 300,
 };
 
 const BASE_PRODUCT_ID = 'prod_base_connected_account_price_test';
@@ -104,6 +115,7 @@ describe('Application price per connected account (integration)', () => {
   let workspaceId: string;
   let applicationUniversalIdentifier: string;
   let applicationStripeProductId: string;
+  let fullyIncludedStripeProductId: string;
   let applicationMonthPriceId: string;
   let stripeItems: StripeItem[];
   let updateSubscriptionSpy: jest.SpyInstance;
@@ -232,6 +244,10 @@ describe('Application price per connected account (integration)', () => {
     applicationStripeProductId = buildApplicationStripeProductId({
       applicationUniversalIdentifier,
       price: PRICE,
+    });
+    fullyIncludedStripeProductId = buildApplicationStripeProductId({
+      applicationUniversalIdentifier,
+      price: FULLY_INCLUDED_PRICE,
     });
     applicationMonthPriceId = `price_${applicationStripeProductId}`;
 
@@ -437,11 +453,23 @@ describe('Application price per connected account (integration)', () => {
     );
     await query(
       `DELETE FROM core."billingPrice" WHERE "stripeProductId" = ANY($1)`,
-      [[BASE_PRODUCT_ID, applicationStripeProductId]],
+      [
+        [
+          BASE_PRODUCT_ID,
+          applicationStripeProductId,
+          fullyIncludedStripeProductId,
+        ],
+      ],
     );
     await query(
       `DELETE FROM core."billingProduct" WHERE "stripeProductId" = ANY($1)`,
-      [[BASE_PRODUCT_ID, applicationStripeProductId]],
+      [
+        [
+          BASE_PRODUCT_ID,
+          applicationStripeProductId,
+          fullyIncludedStripeProductId,
+        ],
+      ],
     );
     await query(
       `UPDATE core."application" SET "sourceType" = 'local'
@@ -686,6 +714,133 @@ describe('Application price per connected account (integration)', () => {
 
     expect(await findOwner()).toBe(USER_WORKSPACE_DATA_SEED_IDS.JANE);
     expect(findApplicationItem()?.quantity).toBe(1);
+  }, 120000);
+
+  it('notifies and lists as billed only the accounts the plan does not include', async () => {
+    const notifyBillingMembersSpy = jest.spyOn(
+      getAppProviderByClassName<ConnectedAccountBillingNotificationService>(
+        'ConnectedAccountBillingNotificationService',
+      ),
+      'notifyBillingMembers',
+    );
+    const sendMessageSpy = jest
+      .spyOn(
+        getAppProviderByClassName<AgentInboxService>('AgentInboxService'),
+        'sendMessage',
+      )
+      .mockResolvedValue({
+        threadId: 'thread-id',
+        toolCallId: 'tool-call-id',
+        isDismissed: false,
+      });
+
+    spies.push(notifyBillingMembersSpy, sendMessageSpy);
+
+    await query(
+      `INSERT INTO core."billingProduct" ("stripeProductId", active, name, description, metadata)
+       VALUES ($1, true, 'Test Application - Fully included', '', $2)`,
+      [
+        fullyIncludedStripeProductId,
+        JSON.stringify({
+          productKey: 'APPLICATION',
+          priceUsageBased: 'LICENSED',
+        }),
+      ],
+    );
+    await insertMonthAndYearPrices({
+      stripeProductId: fullyIncludedStripeProductId,
+      monthPriceId: `price_${fullyIncludedStripeProductId}`,
+      monthAmountCents: FULLY_INCLUDED_PRICE.amountCents,
+    });
+    await query(
+      `UPDATE core."application" SET "acceptedBillingPrices" = $3::jsonb
+       WHERE "universalIdentifier" = $1 AND "workspaceId" = $2`,
+      [
+        applicationUniversalIdentifier,
+        workspaceId,
+        JSON.stringify([PRICE, FULLY_INCLUDED_PRICE]),
+      ],
+    );
+    await getAppProviderByClassName<WorkspaceCacheService>(
+      'WorkspaceCacheService',
+    ).invalidateAndRecompute(workspaceId, ['flatApplicationMaps']);
+    await query(
+      `UPDATE core."billingProduct" SET metadata = metadata || $2::jsonb WHERE "stripeProductId" = $1`,
+      [
+        BASE_PRODUCT_ID,
+        JSON.stringify({
+          [`app:${applicationUniversalIdentifier}`]: JSON.stringify({
+            prices: {
+              [PRICE.universalIdentifier]: { includedPerWorkspace: 1 },
+              [FULLY_INCLUDED_PRICE.universalIdentifier]: {
+                isFullyIncluded: true,
+              },
+            },
+          }),
+        }),
+      ],
+    );
+
+    const unusedResponse = await makeMetadataApiRequest(
+      billingApplicationInclusionsOperationFactory(),
+    );
+
+    expect(unusedResponse.body.data.billingApplicationInclusions).toEqual(
+      [PRICE, FULLY_INCLUDED_PRICE].map(({ universalIdentifier }) =>
+        expect.objectContaining({
+          billingSubscriptionItemId: null,
+          priceUniversalIdentifier: universalIdentifier,
+          freeQuantity: 0,
+          includedInPlanQuantity: 0,
+        }),
+      ),
+    );
+
+    await connectAccount({ handle: 'included-linkedin@apple.dev' });
+
+    expect(findApplicationItem()).toBeUndefined();
+    expect(notifyBillingMembersSpy).not.toHaveBeenCalled();
+
+    const response = await makeMetadataApiRequest(
+      billingApplicationInclusionsOperationFactory(),
+    );
+
+    expect(response.body.errors).toBeUndefined();
+    expect(response.body.data.billingApplicationInclusions).toEqual([
+      {
+        billingSubscriptionItemId: null,
+        applicationName: 'Test Application',
+        priceUniversalIdentifier: PRICE.universalIdentifier,
+        pricePer: 'CONNECTED_ACCOUNT',
+        freeQuantity: 0,
+        includedInPlanQuantity: 1,
+      },
+      {
+        billingSubscriptionItemId: null,
+        applicationName: 'Test Application',
+        priceUniversalIdentifier: FULLY_INCLUDED_PRICE.universalIdentifier,
+        pricePer: 'CONNECTED_ACCOUNT',
+        freeQuantity: 0,
+        includedInPlanQuantity: 1,
+      },
+    ]);
+
+    await connectAccount({ handle: 'billed-linkedin@apple.dev' });
+
+    expect(findApplicationItem()?.quantity).toBe(1);
+    await Promise.all(
+      notifyBillingMembersSpy.mock.results.map(({ value }) => value),
+    );
+    expect(sendMessageSpy).toHaveBeenCalledTimes(1);
+    expect(sendMessageSpy).toHaveBeenCalledWith(
+      expect.objectContaining({
+        input: expect.objectContaining({
+          text: expect.stringContaining(
+            'connected the Fathom account billed-linkedin@apple.dev. It adds $10.00 / month to your workspace subscription.',
+          ),
+        }),
+      }),
+    );
   }, 120000);
 
   it('lists connected account owners only to members with billing and members permissions', async () => {

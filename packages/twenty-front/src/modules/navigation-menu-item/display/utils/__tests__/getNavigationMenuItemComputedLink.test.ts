@@ -1,3 +1,5 @@
+import { StandardObjectNameSingular } from 'twenty-shared/types';
+
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { type View } from '@/views/types/View';
 import {
@@ -12,6 +14,11 @@ import { getNavigationMenuItemComputedLink } from '@/navigation-menu-item/displa
 const objectMetadataItems = [
   { id: 'obj-1', namePlural: 'people' },
   { id: 'obj-2', namePlural: 'companies' },
+  {
+    id: 'obj-3',
+    namePlural: 'inboxThreads',
+    nameSingular: StandardObjectNameSingular.InboxThread,
+  },
 ] as EnrichedObjectMetadataItem[];
 
 const views: Pick<
@@ -22,6 +29,13 @@ const views: Pick<
     id: 'view-index',
     objectMetadataId: 'obj-1',
     key: ViewKey.INDEX,
+    type: ViewType.TABLE,
+    position: 0,
+  },
+  {
+    id: 'view-inbox',
+    objectMetadataId: 'obj-3',
+    key: null,
     type: ViewType.TABLE,
     position: 0,
   },
@@ -79,7 +93,7 @@ describe('getNavigationMenuItemComputedLink', () => {
 
   it.each([
     [false, '/objects/people?viewId=view-index'],
-    [true, '/objects/people?viewId=view-index&viewOnly=true'],
+    [true, '/objects/people?viewId=view-index&singleView=true'],
   ])(
     'should open a view item on its own page only with All views on (%s)',
     (isAllViewsEnabled, expectedLink) => {
@@ -97,4 +111,19 @@ describe('getNavigationMenuItemComputedLink', () => {
       expect(link).toBe(expectedLink);
     },
   );
+
+  it('should keep the link of an inbox view with All views on', () => {
+    const link = getNavigationMenuItemComputedLink({
+      item: {
+        ...objectItem,
+        type: NavigationMenuItemType.VIEW,
+        viewId: 'view-inbox',
+      },
+      objectMetadataItems,
+      views,
+      isAllViewsEnabled: true,
+    });
+
+    expect(link).toBe('/objects/inboxThreads?viewId=view-inbox');
+  });
 });

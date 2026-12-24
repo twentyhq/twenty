@@ -71,6 +71,7 @@ import { fromAgentManifestToUniversalFlatAgent } from 'src/engine/core-modules/a
 import { createEmptyAllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-all-flat-entity-maps.constant';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
 import { type UniversalFlatFieldMetadata } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-field-metadata.type';
+import { fromApplicationPermissionGrantToUniversalFlatRoleApplication } from 'src/engine/metadata-modules/flat-role-application/utils/from-application-permission-grant-to-universal-flat-role-application.util';
 import { addUniversalFlatEntityToUniversalFlatEntityMapsThroughMutationOrThrow } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/utils/add-universal-flat-entity-to-universal-flat-entity-maps-through-mutation-or-throw.util';
 
 const CONNECTION_FLOW_HOOKS = new Set([
@@ -482,6 +483,21 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
             }),
           universalFlatEntityMapsToMutate:
             allUniversalFlatEntityMaps.flatRolePermissionFlagMaps,
+        });
+      }
+
+      for (const applicationPermissionGrant of roleManifest.applicationPermissions ??
+        []) {
+        addUniversalFlatEntityToUniversalFlatEntityMapsThroughMutationOrThrow({
+          universalFlatEntity:
+            fromApplicationPermissionGrantToUniversalFlatRoleApplication({
+              applicationPermissionGrant,
+              roleUniversalIdentifier: roleManifest.universalIdentifier,
+              applicationUniversalIdentifier,
+              now,
+            }),
+          universalFlatEntityMapsToMutate:
+            allUniversalFlatEntityMaps.flatRoleApplicationMaps,
         });
       }
 

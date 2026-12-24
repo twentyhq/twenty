@@ -10,6 +10,8 @@ export type PermissionSummaryRole = Partial<
     | 'canAccessAllTools'
     | 'canAccessAllInboxChannels'
     | 'canAccessAllAgentChatChannels'
+    | 'canAccessAllApplications'
+    | 'applicationPermissions'
     | 'permissionFlagUniversalIdentifiers'
   >
 > & {

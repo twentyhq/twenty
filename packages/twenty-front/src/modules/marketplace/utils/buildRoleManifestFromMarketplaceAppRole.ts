@@ -11,6 +11,13 @@ export const buildRoleManifestFromMarketplaceAppRole = (
   canUpdateAllSettings: role.canUpdateAllSettings ?? undefined,
   canAccessAllTools: role.canAccessAllTools ?? undefined,
   canAccessAllInboxChannels: role.canAccessAllInboxChannels ?? undefined,
+  canAccessAllApplications: role.canAccessAllApplications ?? undefined,
+  applicationPermissions: role.applicationPermissions?.map((permission) => ({
+    applicationUniversalIdentifier: permission.applicationUniversalIdentifier,
+    canAccessApplication: permission.canAccessApplication ?? undefined,
+    canAccessAllPermissionFlags:
+      permission.canAccessAllPermissionFlags ?? undefined,
+  })),
   canReadAllObjectRecords: role.canReadAllObjectRecords ?? undefined,
   canUpdateAllObjectRecords: role.canUpdateAllObjectRecords ?? undefined,
   canSoftDeleteAllObjectRecords:

@@ -10,7 +10,7 @@ import { buildRecordShowParentView } from '@/object-record/record-index/utils/bu
 import { PaneContext } from '@/pane-page/contexts/PaneContext';
 import { useAtomComponentStateCallbackState } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateCallbackState';
 import { useWorkspaceSurface } from '@/ui/layout/hooks/useWorkspaceSurface';
-import { VIEW_ONLY_SEARCH_PARAMETER } from '@/views/constants/ViewOnlySearchParameter';
+import { SINGLE_VIEW_SEARCH_PARAMETER } from '@/views/single-view/constants/SingleViewSearchParameter';
 import { useStore } from 'jotai';
 import { useCallback, useContext } from 'react';
 import { OpenRecordIn, SidePanelPages } from 'twenty-shared/types';
@@ -46,7 +46,7 @@ export const useOpenRecordFromIndexView = () => {
           currentViewId: store.get(currentViewIdState),
         }),
         isParentViewOpenedAlone:
-          searchParams.get(VIEW_ONLY_SEARCH_PARAMETER) === 'true',
+          searchParams.get(SINGLE_VIEW_SEARCH_PARAMETER) === 'true',
       };
 
       // Related lists read this from their own page's store, so set it on the destination.

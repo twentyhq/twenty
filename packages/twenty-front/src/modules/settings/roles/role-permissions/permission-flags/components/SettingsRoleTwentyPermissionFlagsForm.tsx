@@ -1,0 +1,75 @@
+import { SettingsOptionCardContentSwitch } from '@/settings/components/SettingsOptions/SettingsOptionCardContentSwitch';
+import { SettingsRolePermissionFlagsForm } from '@/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionFlagsForm';
+import { TWENTY_ROLE_PERMISSION_FLAGS_PAGES } from '@/settings/roles/role-permissions/permission-flags/constants/TwentyRolePermissionFlagsPages';
+import { useTwentyRolePermissionFlagConfig } from '@/settings/roles/role-permissions/permission-flags/hooks/useTwentyRolePermissionFlagConfig';
+import { shouldShowAllAccessSwitch } from '@/settings/roles/role-permissions/permission-flags/utils/shouldShowAllAccessSwitch';
+import { settingsDraftRoleFamilyState } from '@/settings/roles/states/settingsDraftRoleFamilyState';
+import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
+import { useSetAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useSetAtomFamilyState';
+import { useLingui } from '@lingui/react/macro';
+import { type PermissionFlagPermissionType } from 'twenty-shared/application';
+import { useTheme } from 'twenty-ui/theme';
+
+type SettingsRoleTwentyPermissionFlagsFormProps = {
+  roleId: string;
+  permissionType: PermissionFlagPermissionType;
+};
+
+export const SettingsRoleTwentyPermissionFlagsForm = ({
+  roleId,
+  permissionType,
+}: SettingsRoleTwentyPermissionFlagsFormProps) => {
+  const { t } = useLingui();
+  const theme = useTheme();
+  const settingsDraftRole = useAtomFamilyStateValue(
+    settingsDraftRoleFamilyState,
+    roleId,
+  );
+  const setSettingsDraftRole = useSetAtomFamilyState(
+    settingsDraftRoleFamilyState,
+    roleId,
+  );
+  const permissions =
+    useTwentyRolePermissionFlagConfig(settingsDraftRole)[permissionType];
+
+  const {
+    label,
+    description,
+    Icon,
+    allAccessField,
+    allAccessLabel,
+    allAccessDescription,
+  } = TWENTY_ROLE_PERMISSION_FLAGS_PAGES[permissionType];
+  const hasAllAccess = settingsDraftRole[allAccessField];
+
+  return (
+    <SettingsRolePermissionFlagsForm
+      roleId={roleId}
+      title={t(label)}
+      icon={<Icon size={theme.icon.size.md} stroke={theme.icon.stroke.sm} />}
+      description={t(description)}
+      accessSwitches={
+        shouldShowAllAccessSwitch({ role: settingsDraftRole, hasAllAccess }) ? (
+          <SettingsOptionCardContentSwitch
+            Icon={Icon}
+            title={t(allAccessLabel)}
+            description={t(allAccessDescription)}
+            checked={hasAllAccess}
+            disabled={!settingsDraftRole.isEditable}
+            onChange={() =>
+              setSettingsDraftRole((currentSettingsDraftRole) => ({
+                ...currentSettingsDraftRole,
+                [allAccessField]: !hasAllAccess,
+              }))
+            }
+          />
+        ) : undefined
+      }
+      permissions={permissions}
+      access={{
+        canAccessApplication: true,
+        canAccessAllPermissionFlags: hasAllAccess,
+      }}
+    />
+  );
+};

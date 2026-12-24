@@ -4,13 +4,9 @@ import { type ApplicationGrantRoleObjectPermissionComparison } from 'src/engine/
 import { type ApplicationGrantRolePermissionsComparison } from 'src/engine/core-modules/application/application-grant-role/types/application-grant-role-permissions-comparison.type';
 import { type GrantRolePermissions } from 'src/engine/core-modules/application/application-grant-role/types/grant-role-permissions.type';
 import { type ObjectPermissionColumn } from 'src/engine/core-modules/application/application-grant-role/types/object-permission-column.type';
+import { compareGrantRolePermissionValue } from 'src/engine/core-modules/application/application-grant-role/utils/compare-grant-role-permission-value.util';
 import { getDeclaredObjectPermission } from 'src/engine/core-modules/application/application-grant-role/utils/get-declared-object-permission.util';
 import { getEffectiveObjectPermission } from 'src/engine/core-modules/application/application-grant-role/utils/get-effective-object-permission.util';
-
-type ObjectPermissionColumnComparison = {
-  isPending: boolean;
-  valueWithoutPending: boolean | null;
-};
 
 const compareObjectPermissionColumn = ({
   comparison: {
@@ -28,41 +24,27 @@ const compareObjectPermissionColumn = ({
   roleWithoutPending: GrantRolePermissions['role'];
   objectUniversalIdentifier: string;
   objectPermissionColumn: ObjectPermissionColumn;
-}): ObjectPermissionColumnComparison => {
+}) => {
   const lookup = { objectUniversalIdentifier, objectPermissionColumn };
   const roleColumn =
     ROLE_COLUMN_BY_OBJECT_PERMISSION_COLUMN[objectPermissionColumn];
 
-  const requestedValue = getDeclaredObjectPermission({
-    ...lookup,
-    permissions: requestedPermissions,
+  return compareGrantRolePermissionValue({
+    requestedValue: getDeclaredObjectPermission({
+      ...lookup,
+      permissions: requestedPermissions,
+    }),
+    requestedRoleValue: requestedPermissions.role[roleColumn],
+    grantEffectiveValue: getEffectiveObjectPermission({
+      ...lookup,
+      permissions: grantPermissions,
+    }),
+    isOwnedByApplication: ownObjectUniversalIdentifiers.has(
+      objectUniversalIdentifier,
+    ),
+    isRoleValuePending: pendingRole[roleColumn],
+    roleValueWithoutPending: roleWithoutPending[roleColumn],
   });
-  const requestedEffectiveValue = getEffectiveObjectPermission({
-    ...lookup,
-    permissions: requestedPermissions,
-  });
-
-  const exceedsGrant =
-    !ownObjectUniversalIdentifiers.has(objectUniversalIdentifier) &&
-    requestedEffectiveValue &&
-    !getEffectiveObjectPermission({ ...lookup, permissions: grantPermissions });
-
-  const isCoveredByPendingRoleColumn =
-    requestedValue === null && pendingRole[roleColumn];
-
-  const canKeepRequestedValue =
-    !exceedsGrant && (requestedValue !== null || !pendingRole[roleColumn]);
-
-  const effectiveValueWithoutPending = requestedEffectiveValue && !exceedsGrant;
-
-  return {
-    isPending: exceedsGrant && !isCoveredByPendingRoleColumn,
-    valueWithoutPending: canKeepRequestedValue
-      ? requestedValue
-      : effectiveValueWithoutPending === roleWithoutPending[roleColumn]
-        ? null
-        : effectiveValueWithoutPending,
-  };
 };
 
 export const compareApplicationGrantRoleObjectPermission = ({
