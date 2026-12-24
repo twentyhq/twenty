@@ -1,7 +1,6 @@
 import type { ApplicationRegistrationData } from '~/pages/settings/applications/tabs/types/ApplicationRegistrationData';
 import { useMutation, useQuery } from '@apollo/client/react';
 import {
-  FeatureFlagKey,
   FindApplicationRegistrationVariablesDocument,
   UpdateApplicationRegistrationVariableDocument,
 } from '~/generated-metadata/graphql';
@@ -24,7 +23,6 @@ import { useApolloAdminClient } from '@/settings/admin-panel/apollo/hooks/useApo
 import { SettingsApplicationRegistrationOperationAmountsSection } from '@/settings/applications/components/SettingsApplicationRegistrationOperationAmountsSection';
 import { billingState } from '@/client-config/states/billingState';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
-import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { SettingsApplicationRegistrationPricingSection } from '~/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection';
 
 type ConfigVariable = {
@@ -88,9 +86,6 @@ export const SettingsApplicationRegistrationConfigTab = ({
   const apolloAdminClient = useApolloAdminClient();
   const isBillingEnabled =
     useAtomStateValue(billingState)?.isBillingEnabled ?? false;
-  const isRegistrationPricingEnabled = useIsFeatureEnabled(
-    FeatureFlagKey.IS_APPLICATION_REGISTRATION_PRICING_ENABLED,
-  );
 
   const applicationRegistrationId = registration.id;
 
@@ -179,7 +174,7 @@ export const SettingsApplicationRegistrationConfigTab = ({
           </StyledContainer>
         </Section.Root>
       )}
-      {isRegistrationPricingEnabled && isBillingEnabled && !isAdminView && (
+      {isBillingEnabled && !isAdminView && (
         <>
           <SettingsApplicationRegistrationOperationAmountsSection
             applicationRegistrationId={applicationRegistrationId}

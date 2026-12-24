@@ -17,7 +17,7 @@ import { escapeIdentifier } from 'src/engine/workspace-manager/workspace-migrati
 
 const AI_AGENT_STEPS_WITH_SCOPE_CLAUSE = `steps @> '[{"type":"AI_AGENT"}]' AND jsonb_path_exists(steps, '$[*].settings.input.scope')`;
 
-@RegisteredWorkspaceCommand('2.76.0', 1798120000864)
+@RegisteredWorkspaceCommand('2.76.0', 1798124573587)
 @Command({
   name: 'upgrade:2-76:rewrite-legacy-ai-run-scopes',
   description:

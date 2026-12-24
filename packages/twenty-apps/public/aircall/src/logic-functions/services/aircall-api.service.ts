@@ -1,9 +1,11 @@
-import { isArray, isNonEmptyString } from '@sniptt/guards';
+import { isArray, isNonEmptyArray, isNonEmptyString } from '@sniptt/guards';
 import { isDefined } from 'twenty-sdk/utils';
 
 import { AircallApiError } from 'src/logic-functions/types/aircall-api-error';
+import { type AircallUtterance } from 'src/logic-functions/types/aircall-utterance.type';
 import { type AircallWebhook } from 'src/logic-functions/types/aircall-webhook.type';
 import { isJsonRecord } from 'src/logic-functions/utils/is-json-record.util';
+import { parseAircallUtterance } from 'src/logic-functions/utils/parse-aircall-utterance.util';
 import { parseAircallWebhook } from 'src/logic-functions/utils/parse-aircall-webhook.util';
 import { toErrorMessage } from 'src/logic-functions/utils/to-error-message.util';
 
@@ -41,6 +43,71 @@ export class AircallApiService {
     }
 
     return body.company.name;
+  }
+
+  async findCallAudioUrlOrThrow(callId: string): Promise<string | null> {
+    const path = `/v1/calls/${callId}`;
+    const body = await this.requestOrThrow({ method: 'GET', path });
+
+    if (!isJsonRecord(body) || !isJsonRecord(body.call)) {
+      throw new AircallApiError({
+        request: `GET ${path}`,
+        reason: 'returned an unexpected response',
+      });
+    }
+
+    return (
+      [body.call.recording, body.call.voicemail].find(isNonEmptyString) ?? null
+    );
+  }
+
+  async getCallUtterancesOrThrow(callId: string): Promise<AircallUtterance[]> {
+    const path = `/v1/calls/${callId}/transcription`;
+    const body = await this.requestOrThrow({ method: 'GET', path });
+
+    if (
+      !isJsonRecord(body) ||
+      !isJsonRecord(body.transcription) ||
+      !isJsonRecord(body.transcription.content) ||
+      !isArray(body.transcription.content.utterances)
+    ) {
+      throw new AircallApiError({
+        request: `GET ${path}`,
+        reason: 'returned an unexpected response',
+      });
+    }
+
+    const { utterances } = body.transcription.content;
+    const readableUtterances = utterances
+      .map(parseAircallUtterance)
+      .filter(isDefined);
+
+    if (isNonEmptyArray(utterances) && !isNonEmptyArray(readableUtterances)) {
+      throw new AircallApiError({
+        request: `GET ${path}`,
+        reason: 'returned no readable utterance',
+      });
+    }
+
+    return readableUtterances;
+  }
+
+  async getCallSummaryOrThrow(callId: string): Promise<string> {
+    const path = `/v1/calls/${callId}/summary`;
+    const body = await this.requestOrThrow({ method: 'GET', path });
+
+    if (
+      !isJsonRecord(body) ||
+      !isJsonRecord(body.summary) ||
+      !isNonEmptyString(body.summary.content)
+    ) {
+      throw new AircallApiError({
+        request: `GET ${path}`,
+        reason: 'returned an unexpected response',
+      });
+    }
+
+    return body.summary.content;
   }
 
   async listWebhooksOldestFirstOrThrow(page = 1): Promise<AircallWebhook[]> {

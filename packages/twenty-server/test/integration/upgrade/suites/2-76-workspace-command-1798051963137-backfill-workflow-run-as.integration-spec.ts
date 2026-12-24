@@ -44,6 +44,7 @@ describe('2-76 backfill workflow run as (integration)', () => {
     ).runOnWorkspace({
       workspaceId,
       options: {},
+      dataSource: global.testDataSource,
       index: 0,
       total: 1,
     });
