@@ -58,6 +58,7 @@ import { buildSubscriptionItemsUpdate } from 'src/engine/core-modules/billing/ut
 import { isSamePhaseSignature } from 'src/engine/core-modules/billing/utils/is-same-phase-signature.util';
 import { toPhaseUpdateParams } from 'src/engine/core-modules/billing/utils/to-phase-update-params.util';
 import { type SubscriptionStripePrices } from 'src/engine/core-modules/billing/types/subscription-stripe-prices.type';
+import { type AdditionalConnectedAccount } from 'src/engine/core-modules/billing/types/additional-connected-account.type';
 import { type TargetApplicationProduct } from 'src/engine/core-modules/billing/types/target-application-product.type';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { type WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
@@ -289,11 +290,11 @@ export class BillingSubscriptionUpdateService {
   // Charging and persisting share the subscription update lock so concurrent connections cannot count the same account twice
   async chargeApplicationsThenPersist<TPersisted>({
     workspaceId,
-    additionalConnectedAccountApplicationId,
+    additionalConnectedAccount,
     persist,
   }: {
     workspaceId: string;
-    additionalConnectedAccountApplicationId?: string;
+    additionalConnectedAccount?: AdditionalConnectedAccount;
     persist: () => Promise<TPersisted>;
   }): Promise<
     | { isPaymentDeclined: true }
@@ -325,24 +326,21 @@ export class BillingSubscriptionUpdateService {
     }
 
     const applyApplicationsUpdate = (
-      chargedConnectedAccountApplicationId?: string,
+      chargedConnectedAccount?: AdditionalConnectedAccount,
     ) =>
       this.applySubscriptionUpdate({
         workspaceId,
         subscriptionId: billingSubscription.id,
         subscriptionUpdate: {
           type: SubscriptionUpdateType.APPLICATIONS,
-          additionalConnectedAccountApplicationId:
-            chargedConnectedAccountApplicationId,
+          additionalConnectedAccount: chargedConnectedAccount,
         },
       });
 
     return await this.cacheLockService.withLock(
       async () => {
         try {
-          await applyApplicationsUpdate(
-            additionalConnectedAccountApplicationId,
-          );
+          await applyApplicationsUpdate(additionalConnectedAccount);
         } catch (error) {
           if (error instanceof Stripe.errors.StripeCardError) {
             this.logger.warn(
@@ -362,7 +360,7 @@ export class BillingSubscriptionUpdateService {
             persisted: await persist(),
           };
         } catch (error) {
-          if (isDefined(additionalConnectedAccountApplicationId)) {
+          if (isDefined(additionalConnectedAccount)) {
             await applyApplicationsUpdate();
           }
 
@@ -471,9 +469,9 @@ export class BillingSubscriptionUpdateService {
           subscribedStripeProductIds: currentPrices.applicationItems.map(
             ({ stripeProductId }) => stripeProductId,
           ),
-          additionalConnectedAccountApplicationId:
+          additionalConnectedAccount:
             subscriptionUpdate.type === SubscriptionUpdateType.APPLICATIONS
-              ? subscriptionUpdate.additionalConnectedAccountApplicationId
+              ? subscriptionUpdate.additionalConnectedAccount
               : undefined,
         },
       );

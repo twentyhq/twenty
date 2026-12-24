@@ -83,16 +83,16 @@ export class MetadataShareReachService {
       return [];
     }
 
-    const { flatMetadataShareMaps, userWorkspaceRoleMap } =
+    const { flatMetadataShareMaps, roleIdsByTarget } =
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
         'flatMetadataShareMaps',
-        'userWorkspaceRoleMap',
+        'roleIdsByTarget',
       ]);
 
     return findFlatMetadataSharesForUserWorkspace({
       userWorkspaceId: authContext.userWorkspaceId,
       flatMetadataShareMaps,
-      userWorkspaceRoleMap,
+      roleIdsByTarget,
     });
   }
 }

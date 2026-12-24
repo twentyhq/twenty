@@ -28,6 +28,8 @@ import {
 import { PermissionFlagType } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 
+import { findFlatRoleTargetFromForeignKey } from 'src/engine/metadata-modules/flat-role-target/utils/find-flat-role-target-from-foreign-key.util';
+import { type RoleTargetService } from 'src/engine/metadata-modules/role-target/services/role-target.service';
 import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { USER_WORKSPACE_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-user-workspaces.util';
@@ -381,5 +383,93 @@ describe('identity of a workflow run (integration)', () => {
 
     expect(workflowRun?.status).toBe('FAILED');
     expect(await countCompanies(companyName)).toBe(0);
+  });
+
+  it('runs with the role of the workflow, and with the default role once that role is deleted', async () => {
+    const { data: roleData } = await createOneRole({
+      expectToFail: false,
+      input: {
+        label: 'Run identity workflow role',
+        canUpdateAllSettings: false,
+        canAccessAllTools: true,
+        canReadAllObjectRecords: true,
+        canUpdateAllObjectRecords: false,
+        canSoftDeleteAllObjectRecords: false,
+        canDestroyAllObjectRecords: false,
+        canBeAssignedToUsers: true,
+        canBeAssignedToAgents: false,
+        canBeAssignedToApiKeys: false,
+      },
+    });
+    const workflowRoleId = roleData.createOneRole.id;
+    const { coreWorkflowId, companyName } = await createCompanyWorkflow({
+      trigger: {
+        type: 'WEBHOOK',
+        settings: {
+          outputSchema: {},
+          httpMethod: 'GET',
+          authentication: null,
+        },
+      },
+      delayInSeconds: 5,
+    });
+
+    await getAppProviderByClassName<RoleTargetService>(
+      'RoleTargetService',
+    ).create({
+      workspaceId: SEED_APPLE_WORKSPACE_ID,
+      createRoleTargetInput: {
+        roleId: workflowRoleId,
+        targetId: coreWorkflowId,
+        targetMetadataForeignKey: 'workflowId',
+      },
+    });
+
+    const runAsWorkflow = async () => {
+      const { body } = await request(`http://localhost:${APP_PORT}`).get(
+        `/webhooks/workflows/${SEED_APPLE_WORKSPACE_ID}/${coreWorkflowId}`,
+      );
+
+      await global.testDataSource.query(
+        `UPDATE "${SCHEMA}"."workflowRun"
+         SET state = jsonb_set(state, '{identity}', $2::jsonb)
+         WHERE id = $1`,
+        [
+          body.workflowRunId,
+          JSON.stringify({
+            authority: { type: 'workflow', workflowId: coreWorkflowId },
+            limits: [],
+          }),
+        ],
+      );
+
+      return waitForWorkflowCompletion(body.workflowRunId);
+    };
+
+    expect((await runAsWorkflow())?.status).toBe('FAILED');
+    expect(await countCompanies(companyName)).toBe(0);
+
+    await deleteOneRole({
+      expectToFail: false,
+      input: { idToDelete: workflowRoleId },
+    });
+
+    expect((await runAsWorkflow())?.status).toBe('COMPLETED');
+    expect(await countCompanies(companyName)).toBe(1);
+
+    await deleteCoreWorkflows({ coreWorkflowIds: [coreWorkflowId] });
+
+    const { flatRoleTargetMaps } =
+      await getAppProviderByClassName<WorkspaceCacheService>(
+        'WorkspaceCacheService',
+      ).getOrRecompute(SEED_APPLE_WORKSPACE_ID, ['flatRoleTargetMaps']);
+
+    expect(
+      findFlatRoleTargetFromForeignKey({
+        flatRoleTargetMaps,
+        targetMetadataForeignKey: 'workflowId',
+        targetId: coreWorkflowId,
+      }),
+    ).toBeUndefined();
   });
 });
