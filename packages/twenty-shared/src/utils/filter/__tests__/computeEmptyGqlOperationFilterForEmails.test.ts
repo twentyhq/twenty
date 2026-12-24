@@ -31,6 +31,20 @@ describe('computeEmptyGqlOperationFilterForEmails', () => {
     expect(result).toHaveProperty('or');
   });
 
+  it('should treat missing or empty email categories as empty', () => {
+    expect(
+      computeEmptyGqlOperationFilterForEmails({
+        recordFilter: { ...baseFilter, subFieldName: 'categories' },
+        correspondingFieldMetadataItem: field,
+      }),
+    ).toEqual({
+      or: [
+        { email: { categories: { is: 'NULL' } } },
+        { email: { categories: { like: '{}' } } },
+      ],
+    });
+  });
+
   it('should throw for unknown subfield', () => {
     expect(() =>
       computeEmptyGqlOperationFilterForEmails({

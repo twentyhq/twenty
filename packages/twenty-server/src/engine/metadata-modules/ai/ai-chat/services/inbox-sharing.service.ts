@@ -1,5 +1,6 @@
 import { InboxThreadAccessService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-thread-access.service';
 import { InboxThreadConversationType } from 'twenty-shared/ai';
+import { isTwentyPermissionFlagGrantedByRoleAccess } from 'twenty-shared/application';
 import { STANDARD_OBJECTS } from 'twenty-shared/metadata';
 import { AuthException } from 'src/engine/core-modules/auth/auth.exception';
 import { randomUUID } from 'node:crypto';
@@ -38,8 +39,6 @@ import {
   AiException,
   AiExceptionCode,
 } from 'src/engine/metadata-modules/ai/ai.exception';
-import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
-import { isPermissionFlagGrantedToFlatRole } from 'src/engine/metadata-modules/flat-role/utils/is-permission-flag-granted-to-flat-role.util';
 import { RecordPermissionsReadService } from 'src/engine/permissions/record-permissions-read.service';
 import { SettingPermissionsService } from 'src/engine/permissions/setting-permissions.service';
 import { RolePermissionsService } from 'src/engine/permissions/role-permissions.service';
@@ -820,20 +819,17 @@ export class InboxSharingService {
     workspaceId: string;
     memberIds: string[];
   }): Promise<Set<string>> {
-    const [
-      roleIdsByMember,
-      { flatWorkspaceMemberMaps, flatRoleMaps, flatRolePermissionFlagMaps },
-    ] = await Promise.all([
-      this.rolePermissionsService.findWorkspaceMemberRoleIds({
-        workspaceId,
-        workspaceMemberIds: memberIds,
-      }),
-      this.workspaceCacheService.getOrRecompute(workspaceId, [
-        'flatWorkspaceMemberMaps',
-        'flatRoleMaps',
-        'flatRolePermissionFlagMaps',
-      ]),
-    ]);
+    const [roleIdsByMember, { flatWorkspaceMemberMaps, rolesAccess }] =
+      await Promise.all([
+        this.rolePermissionsService.findWorkspaceMemberRoleIds({
+          workspaceId,
+          workspaceMemberIds: memberIds,
+        }),
+        this.workspaceCacheService.getOrRecompute(workspaceId, [
+          'flatWorkspaceMemberMaps',
+          'rolesAccess',
+        ]),
+      ]);
     const activeUserIds = await this.findActiveUserIds({
       workspaceId,
       userIds: memberIds.flatMap((memberId) => {
@@ -851,17 +847,13 @@ export class InboxSharingService {
           isDefined(userId) &&
           activeUserIds.has(userId) &&
           (roleIdsByMember[index] ?? []).some((roleId) => {
-            const flatRole = findFlatEntityByIdInFlatEntityMaps({
-              flatEntityId: roleId,
-              flatEntityMaps: flatRoleMaps,
-            });
+            const roleAccess = rolesAccess[roleId];
 
             return (
-              isDefined(flatRole) &&
-              isPermissionFlagGrantedToFlatRole({
-                flatRole,
+              isDefined(roleAccess) &&
+              isTwentyPermissionFlagGrantedByRoleAccess({
+                roleAccess,
                 permissionFlag: PermissionFlagType.AI,
-                flatRolePermissionFlagMaps,
               })
             );
           })

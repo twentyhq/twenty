@@ -1,5 +1,7 @@
 'use client';
 
+import { isDefined } from 'twenty-shared/utils';
+import { msg } from '@lingui/core/macro';
 import { useLingui } from '@lingui/react';
 import { css } from '@linaria/core';
 import { styled } from '@linaria/react';
@@ -20,9 +22,10 @@ import { Body, Button, Heading } from '@/ui';
 
 import {
   PLANS_DATA,
+  type PlanPrice,
   type PlansBillingPeriod,
   type PlansTierId,
-} from './plans-data';
+} from '@/pricing-state/plans-data';
 import { FEATURE_TRANSITION_TIMING } from './feature-transition-timing';
 import { getPlanCardRowTemplate } from './get-plan-card-row-template';
 import { getPlanFeatureKey } from './get-plan-feature-key';
@@ -123,11 +126,6 @@ const priceSuffixClassName = css`
   }
 `;
 
-const priceQualifierClassName = css`
-  color: ${color('black-60')};
-  flex-shrink: 0;
-`;
-
 const featuresClassName = css`
   grid-row: 4 / -2;
 `;
@@ -171,6 +169,21 @@ const CtaRow = styled.div`
 
 const PRICE_NUMBER_FORMATTER = new Intl.NumberFormat('en-US');
 
+function NumericPrice({ price }: { price: PlanPrice }) {
+  const { i18n } = useLingui();
+  const animatedPriceValue = useAnimatedNumber(price.value);
+  return (
+    <PriceLine>
+      <Heading as="h4" family="sans" size="sm" weight="medium">
+        {`${price.prefix}${PRICE_NUMBER_FORMATTER.format(animatedPriceValue)}`}
+      </Heading>
+      <Body as="span" className={priceSuffixClassName} size="sm">
+        {i18n._(price.suffix)}
+      </Body>
+    </PriceLine>
+  );
+}
+
 export function PlanCard({
   billing,
   highlighted = false,
@@ -185,9 +198,9 @@ export function PlanCard({
   const { i18n } = useLingui();
   const tier = PLANS_DATA[tierId];
   const cell = tier.cells[hosting][billing];
-  const cta = tier.cta[hosting];
-  const iconWidth = tier.icon.widthPx ?? 80;
-  const animatedPriceValue = useAnimatedNumber(cell.price.value);
+  const { src: iconSrc, widthPx: iconWidth } = tier.icon.artwork[hosting];
+  const href = tier.ctaHref[hosting];
+  const variant = highlighted ? 'filled' : 'outlined';
   const { comparisonItemKeys, phase, visibleItems } = useFeatureTransition(
     cell.features,
     getPlanFeatureKey,
@@ -218,46 +231,45 @@ export function PlanCard({
             alt={tier.icon.alt}
             fill
             sizes={`${iconWidth}px`}
-            src={tier.icon.src}
+            src={iconSrc}
           />
         </CardIcon>
       </CardHeader>
 
-      <PriceLine>
-        {cell.price.qualifier !== undefined && (
-          <Body as="span" className={priceQualifierClassName} size="sm">
-            {i18n._(cell.price.qualifier)}
-          </Body>
-        )}
-        <Heading as="h4" family="sans" size="sm" weight="medium">
-          {`${cell.price.prefix}${PRICE_NUMBER_FORMATTER.format(animatedPriceValue)}${cell.price.valueSuffix ?? ''}`}
-        </Heading>
-        <Body as="span" className={priceSuffixClassName} size="sm">
-          {i18n._(cell.price.suffix)}
-        </Body>
-      </PriceLine>
+      {cell.price === 'contact' ? (
+        <PriceLine>
+          <Heading as="h4" family="sans" size="sm" weight="medium">
+            {i18n._(msg`Contact us`)}
+          </Heading>
+        </PriceLine>
+      ) : (
+        <NumericPrice price={cell.price} />
+      )}
 
       <CardRule />
 
       <PlanFeatureList
         className={featuresClassName}
         comparisonItemKeys={comparisonItemKeys}
-        intro={tier.featuresIntro}
+        intro={tier.featuresIntro[hosting]}
         phase={phase}
         visibleFeatures={visibleItems}
       />
 
       <CtaRow>
-        {cta.href !== undefined ? (
-          <Button
-            href={cta.href}
-            label={i18n._(cta.label)}
-            variant={highlighted ? 'filled' : 'outlined'}
-          />
+        {!isDefined(href) ? (
+          <TalkToUsButton label={msg`Contact us`} variant={variant} />
         ) : (
-          <TalkToUsButton
-            label={cta.label}
-            variant={highlighted ? 'filled' : 'outlined'}
+          <Button
+            href={href}
+            label={i18n._(
+              hosting === 'cloud'
+                ? msg`Start for free`
+                : tierId === 'pro'
+                  ? msg`Self-host for free`
+                  : msg`Get a license`,
+            )}
+            variant={variant}
           />
         )}
       </CtaRow>

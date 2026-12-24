@@ -1,7 +1,7 @@
 import { type CoreWorkflowDTO } from 'src/engine/core-modules/workflow/dtos/core-workflow.dto';
 import { type WorkflowStatus } from 'src/engine/core-modules/workflow/enums/workflow-status.enum';
 import { type FlatWorkflow } from 'src/engine/metadata-modules/flat-workflow/types/flat-workflow.type';
-import { canCallerChangePrivatableEntityPrivacy } from 'src/engine/permissions/metadata-permissions/utils/can-caller-change-privatable-entity-privacy.util';
+import { isPrivatableEntityOwnedByCaller } from 'src/engine/permissions/metadata-permissions/utils/is-privatable-entity-owned-by-caller.util';
 
 export const fromFlatWorkflowToCoreWorkflowDto = ({
   flatWorkflow,
@@ -19,7 +19,7 @@ export const fromFlatWorkflowToCoreWorkflowDto = ({
   workspaceWorkflowId: flatWorkflow.workspaceWorkflowId,
   isSystem: flatWorkflow.isSystem,
   isPrivate: flatWorkflow.isPrivate,
-  canChangeVisibility: canCallerChangePrivatableEntityPrivacy({
+  canChangeVisibility: isPrivatableEntityOwnedByCaller({
     privatableEntity: flatWorkflow,
   }),
   createdAt: flatWorkflow.createdAt,

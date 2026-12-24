@@ -11,6 +11,7 @@ export const callRecordingFieldStateQueryResultSchema = z.object({
             node: z
               .object({
                 id: z.string(),
+                deletedAt: z.string().nullable().optional(),
                 status: z
                   .enum([
                     CALL_RECORDING_STATUS.PROCESSING,

@@ -13,8 +13,10 @@ const PERSON = 'person-universal-identifier';
 const OWN_INVOICE = 'own-invoice-universal-identifier';
 const WORKFLOWS_FLAG = 'workflows-flag-universal-identifier';
 const AI_FLAG = 'ai-flag-universal-identifier';
+const LINEAR_APP = 'linear-application-universal-identifier';
 
 const OWN_OBJECTS = new Set([OWN_INVOICE]);
+const OWN_APP = 'own-application-universal-identifier';
 
 type ObjectPermissionValues = Partial<
   Record<ObjectPermissionColumn, boolean | null>
@@ -33,6 +35,21 @@ const objectPermission = (
   ...values,
 });
 
+const applicationPermission = (
+  applicationUniversalIdentifier: string,
+  values: Partial<
+    Omit<
+      GrantRolePermissions['applicationPermissions'][number],
+      'applicationUniversalIdentifier'
+    >
+  > = {},
+): GrantRolePermissions['applicationPermissions'][number] => ({
+  applicationUniversalIdentifier,
+  canAccessApplication: false,
+  canAccessAllPermissionFlags: false,
+  ...values,
+});
+
 const NO_PENDING_RECORDS_PERMISSIONS: ApprovedRecordsPermissions = {
   canReadAllRecords: false,
   canCreateAllRecords: false,
@@ -46,7 +63,9 @@ const buildPendingPermissions = ({
   objects = [],
   canUpdateAllSettings = false,
   canAccessAllTools = false,
-  canAccessAllAgentChatChannels = false,
+  canAccessAllInboxChannels = false,
+  canAccessAllApplications = false,
+  applicationPermissions = [],
   permissionFlagUniversalIdentifiers = [],
 }: Partial<Omit<ApprovedPermissions, 'recordsPermissions'>> & {
   allRecords?: Partial<ApprovedRecordsPermissions>;
@@ -64,17 +83,21 @@ const buildPendingPermissions = ({
   },
   canUpdateAllSettings,
   canAccessAllTools,
-  canAccessAllAgentChatChannels,
+  canAccessAllInboxChannels,
+  canAccessAllApplications,
+  applicationPermissions,
   permissionFlagUniversalIdentifiers,
 });
 
 const buildPermissions = ({
   role = {},
   objectPermissions = [],
+  applicationPermissions = [],
   permissionFlagUniversalIdentifiers = [],
 }: {
   role?: Partial<GrantRolePermissions['role']>;
   objectPermissions?: GrantRolePermissions['objectPermissions'];
+  applicationPermissions?: GrantRolePermissions['applicationPermissions'];
   permissionFlagUniversalIdentifiers?: string[];
 }): GrantRolePermissions => ({
   role: {
@@ -85,10 +108,12 @@ const buildPermissions = ({
     canDestroyAllObjectRecords: false,
     canUpdateAllSettings: false,
     canAccessAllTools: false,
-    canAccessAllAgentChatChannels: false,
+    canAccessAllInboxChannels: false,
+    canAccessAllApplications: false,
     ...role,
   },
   objectPermissions,
+  applicationPermissions,
   permissionFlagUniversalIdentifiers,
 });
 
@@ -151,14 +176,16 @@ const testCases: EachTestingContext<GrantTestContext>[] = [
         role: {
           canUpdateAllSettings: true,
           canAccessAllTools: true,
-          canAccessAllAgentChatChannels: true,
+          canAccessAllInboxChannels: true,
+          canAccessAllApplications: true,
         },
       }),
       grantPermissions: buildPermissions({}),
       expectedPendingPermissions: buildPendingPermissions({
         canUpdateAllSettings: true,
         canAccessAllTools: true,
-        canAccessAllAgentChatChannels: true,
+        canAccessAllInboxChannels: true,
+        canAccessAllApplications: true,
       }),
       expectedRequestedPermissionsWithoutPending: buildPermissions({}),
     },
@@ -396,6 +423,125 @@ const testCases: EachTestingContext<GrantTestContext>[] = [
       }),
     },
   },
+  {
+    title: 'access to a new application is pending',
+    context: {
+      requestedPermissions: buildPermissions({
+        applicationPermissions: [
+          applicationPermission(LINEAR_APP, {
+            canAccessApplication: true,
+            canAccessAllPermissionFlags: true,
+          }),
+        ],
+      }),
+      grantPermissions: buildPermissions({}),
+      expectedPendingPermissions: buildPendingPermissions({
+        applicationPermissions: [
+          applicationPermission(LINEAR_APP, {
+            canAccessApplication: true,
+            canAccessAllPermissionFlags: true,
+          }),
+        ],
+      }),
+      expectedRequestedPermissionsWithoutPending: buildPermissions({
+        applicationPermissions: [applicationPermission(LINEAR_APP)],
+      }),
+    },
+  },
+  {
+    title: 'an application keeps its granted access while more is pending',
+    context: {
+      requestedPermissions: buildPermissions({
+        applicationPermissions: [
+          applicationPermission(LINEAR_APP, {
+            canAccessApplication: true,
+            canAccessAllPermissionFlags: true,
+          }),
+        ],
+      }),
+      grantPermissions: buildPermissions({
+        applicationPermissions: [
+          applicationPermission(LINEAR_APP, { canAccessApplication: true }),
+        ],
+      }),
+      expectedPendingPermissions: buildPendingPermissions({
+        applicationPermissions: [
+          applicationPermission(LINEAR_APP, {
+            canAccessAllPermissionFlags: true,
+          }),
+        ],
+      }),
+      expectedRequestedPermissionsWithoutPending: buildPermissions({
+        applicationPermissions: [
+          applicationPermission(LINEAR_APP, { canAccessApplication: true }),
+        ],
+      }),
+    },
+  },
+  {
+    title: 'access to its own application is never pending',
+    context: {
+      requestedPermissions: buildPermissions({
+        applicationPermissions: [
+          applicationPermission(OWN_APP, {
+            canAccessApplication: true,
+            canAccessAllPermissionFlags: true,
+          }),
+        ],
+      }),
+      grantPermissions: buildPermissions({}),
+      expectedPendingPermissions: null,
+      expectedRequestedPermissionsWithoutPending: buildPermissions({
+        applicationPermissions: [
+          applicationPermission(OWN_APP, {
+            canAccessApplication: true,
+            canAccessAllPermissionFlags: true,
+          }),
+        ],
+      }),
+    },
+  },
+  {
+    title: 'access to all applications already covers an application',
+    context: {
+      requestedPermissions: buildPermissions({
+        applicationPermissions: [
+          applicationPermission(LINEAR_APP, { canAccessApplication: true }),
+        ],
+      }),
+      grantPermissions: buildPermissions({
+        role: { canAccessAllApplications: true },
+      }),
+      expectedPendingPermissions: null,
+      expectedRequestedPermissionsWithoutPending: buildPermissions({
+        applicationPermissions: [
+          applicationPermission(LINEAR_APP, { canAccessApplication: true }),
+        ],
+      }),
+    },
+  },
+  {
+    title:
+      'pending access to all applications keeps an application the grant already gives',
+    context: {
+      requestedPermissions: buildPermissions({
+        role: { canAccessAllApplications: true },
+      }),
+      grantPermissions: buildPermissions({
+        applicationPermissions: [
+          applicationPermission(LINEAR_APP, { canAccessApplication: true }),
+        ],
+      }),
+      expectedPendingPermissions: buildPendingPermissions({
+        canAccessAllApplications: true,
+      }),
+      expectedRequestedPermissionsWithoutPending: buildPermissions({
+        applicationPermissions: [
+          applicationPermission(LINEAR_APP, { canAccessApplication: true }),
+        ],
+      }),
+    },
+  },
 ];
 
 describe('computeApplicationGrantRolePermissions', () => {
@@ -414,6 +560,7 @@ describe('computeApplicationGrantRolePermissions', () => {
           requestedPermissions,
           grantPermissions,
           ownObjectUniversalIdentifiers: OWN_OBJECTS,
+          ownApplicationUniversalIdentifier: OWN_APP,
         }),
       ).toEqual({
         pendingPermissions: expectedPendingPermissions,
@@ -431,6 +578,7 @@ describe('computeApplicationGrantRolePermissions', () => {
           requestedPermissions,
           grantPermissions,
           ownObjectUniversalIdentifiers: OWN_OBJECTS,
+          ownApplicationUniversalIdentifier: OWN_APP,
         });
 
       expect(
@@ -438,6 +586,7 @@ describe('computeApplicationGrantRolePermissions', () => {
           requestedPermissions,
           grantPermissions: requestedPermissionsWithoutPending,
           ownObjectUniversalIdentifiers: OWN_OBJECTS,
+          ownApplicationUniversalIdentifier: OWN_APP,
         }).pendingPermissions,
       ).toEqual(pendingPermissions);
     },
@@ -449,6 +598,9 @@ describe('computeApplicationGrantRolePermissions', () => {
       objectPermissions: [
         objectPermission(COMPANY, { canDestroyObjectRecords: true }),
       ],
+      applicationPermissions: [
+        applicationPermission(LINEAR_APP, { canAccessApplication: true }),
+      ],
       permissionFlagUniversalIdentifiers: [AI_FLAG],
     });
 
@@ -457,6 +609,7 @@ describe('computeApplicationGrantRolePermissions', () => {
         requestedPermissions,
         grantPermissions: requestedPermissions,
         ownObjectUniversalIdentifiers: OWN_OBJECTS,
+        ownApplicationUniversalIdentifier: OWN_APP,
       }),
     ).toEqual({
       pendingPermissions: null,

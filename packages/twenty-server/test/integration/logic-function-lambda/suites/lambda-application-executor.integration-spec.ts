@@ -34,6 +34,7 @@ import { getApplicationLambdaExecutorName } from 'src/engine/core-modules/logic-
 import { getLambdaBundlePathOrThrow } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-lambda-bundle-path-or-throw.util';
 import { type LogicFunctionExecutorService } from 'src/engine/core-modules/logic-function/logic-function-executor/logic-function-executor.service';
 import { LogicFunctionEntity } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
+import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 
 const LAMBDA_TEST_TIMEOUT_MS = 300_000;
@@ -99,6 +100,7 @@ describe('One Lambda per packaged application (integration)', () => {
       workspaceId: SEED_APPLE_WORKSPACE_ID,
       payload: {},
       handlerName,
+      authContext: buildSystemAuthContext(SEED_APPLE_WORKSPACE_ID),
     });
 
   const setApplicationLambdaEnabled = (value: boolean) =>

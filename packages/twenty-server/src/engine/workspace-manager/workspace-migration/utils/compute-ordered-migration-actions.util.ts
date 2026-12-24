@@ -59,6 +59,7 @@ export const computeOrderedMigrationActions = (
     ...aggregatedOrchestratorActionsReport.logicFunction.update,
 
     ...aggregatedOrchestratorActionsReport.agentChatChannelRole.delete,
+    ...aggregatedOrchestratorActionsReport.roleApplication.delete,
     ...aggregatedOrchestratorActionsReport.role.delete,
     ...aggregatedOrchestratorActionsReport.role.create,
     ...aggregatedOrchestratorActionsReport.role.update,
@@ -91,6 +92,9 @@ export const computeOrderedMigrationActions = (
     ...aggregatedOrchestratorActionsReport.rolePermissionFlag.create,
     ...aggregatedOrchestratorActionsReport.permissionFlag.update,
     ...aggregatedOrchestratorActionsReport.rolePermissionFlag.update,
+
+    ...aggregatedOrchestratorActionsReport.roleApplication.create,
+    ...aggregatedOrchestratorActionsReport.roleApplication.update,
 
     ...aggregatedOrchestratorActionsReport.skill.delete,
     ...aggregatedOrchestratorActionsReport.skill.create,

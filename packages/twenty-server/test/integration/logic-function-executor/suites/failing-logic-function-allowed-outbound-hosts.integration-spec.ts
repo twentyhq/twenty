@@ -17,6 +17,7 @@ import {
 import { type LogicFunctionExecutorService } from 'src/engine/core-modules/logic-function/logic-function-executor/logic-function-executor.service';
 import { LogicFunctionExecutionStatus } from 'src/engine/metadata-modules/logic-function/dtos/logic-function-execution-result.dto';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
+import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 
 const APP_UNIVERSAL_IDENTIFIER = 'd4a1b2c3-0008-4000-a000-000000000008';
 const ROLE_UNIVERSAL_IDENTIFIER = 'd4a1b2c3-0009-4000-a000-000000000009';
@@ -126,6 +127,7 @@ describe('Logic function runs report why the outbound host guard refused a fetch
         logicFunctionId,
         workspaceId: SEED_APPLE_WORKSPACE_ID,
         payload: { url: context.url },
+        authContext: buildSystemAuthContext(SEED_APPLE_WORKSPACE_ID),
       });
 
       expect(result.status).toBe(LogicFunctionExecutionStatus.ERROR);

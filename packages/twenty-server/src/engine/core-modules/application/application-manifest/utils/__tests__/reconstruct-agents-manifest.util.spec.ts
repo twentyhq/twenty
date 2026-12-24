@@ -127,6 +127,7 @@ const buildFlatRoleTarget = ({
     roleId: `${roleUniversalIdentifier}-id`,
     agentId: `${agentUniversalIdentifier}-id`,
     webhookId: null,
+    workflowId: null,
     targetApplicationId: null,
   };
 };

@@ -8,6 +8,7 @@ const runAuthoritySchema = z.discriminatedUnion('type', [
     workspaceMemberId: z.string(),
   }),
   z.object({ type: z.literal('apiKey'), apiKeyId: z.string() }),
+  z.object({ type: z.literal('workflow'), workflowId: z.string() }),
   z.object({ type: z.literal('application') }),
 ]);
 
