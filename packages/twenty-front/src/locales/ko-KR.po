@@ -19812,12 +19812,12 @@ msgstr "동작 방식 설정을 불러오는 중..."
 #. js-lingui-id: xCmdPb
 #: src/modules/activities/timeline-activities/rows/calendar/components/EventCardCalendarEventSkeleton.tsx
 msgid "Loading calendar event"
-msgstr ""
+msgstr "캘린더 이벤트 로드 중"
 
 #. js-lingui-id: pnsCfv
 #: src/modules/activities/timeline-activities/rows/call/components/EventCardCallSkeleton.tsx
 msgid "Loading call"
-msgstr ""
+msgstr "통화 로드 중"
 
 #. js-lingui-id: UDL15Z
 #: src/modules/side-panel/pages/search-ai-chats/components/SidePanelAiChatPickerRecentChats.tsx
@@ -19844,7 +19844,7 @@ msgstr "문서 뷰어 로딩 중..."
 #. js-lingui-id: t+k+0Q
 #: src/modules/activities/timeline-activities/rows/message/components/EventCardMessageSkeleton.tsx
 msgid "Loading email"
-msgstr ""
+msgstr "이메일 로드 중"
 
 #. js-lingui-id: A6/Vxy
 #: src/modules/activities/emails/components/LinkEmailThreadsDropdown.tsx

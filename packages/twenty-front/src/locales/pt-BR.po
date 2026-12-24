@@ -19812,12 +19812,12 @@ msgstr "Carregando configurações de comportamento..."
 #. js-lingui-id: xCmdPb
 #: src/modules/activities/timeline-activities/rows/calendar/components/EventCardCalendarEventSkeleton.tsx
 msgid "Loading calendar event"
-msgstr ""
+msgstr "Carregando evento do calendário"
 
 #. js-lingui-id: pnsCfv
 #: src/modules/activities/timeline-activities/rows/call/components/EventCardCallSkeleton.tsx
 msgid "Loading call"
-msgstr ""
+msgstr "Carregando chamada"
 
 #. js-lingui-id: UDL15Z
 #: src/modules/side-panel/pages/search-ai-chats/components/SidePanelAiChatPickerRecentChats.tsx
@@ -19844,7 +19844,7 @@ msgstr "Carregando visualizador de documentos..."
 #. js-lingui-id: t+k+0Q
 #: src/modules/activities/timeline-activities/rows/message/components/EventCardMessageSkeleton.tsx
 msgid "Loading email"
-msgstr ""
+msgstr "Carregando e-mail"
 
 #. js-lingui-id: A6/Vxy
 #: src/modules/activities/emails/components/LinkEmailThreadsDropdown.tsx
