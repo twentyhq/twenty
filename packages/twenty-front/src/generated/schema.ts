@@ -879,6 +879,8 @@ export type RunIdentityDescription = {
   /** Null once it was deleted for good */
   name?: Maybe<Scalars['String']['output']>;
   type: RunIdentityType;
+  /** Set when it is a member */
+  workspaceMemberId?: Maybe<Scalars['UUID']['output']>;
 };
 
 export enum RunIdentityType {
