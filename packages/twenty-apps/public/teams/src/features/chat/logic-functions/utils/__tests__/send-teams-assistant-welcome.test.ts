@@ -38,10 +38,13 @@ vi.mock(
   }),
 );
 
-const buildInstallPayload = (
-  conversationType: string,
-  from?: TeamsChannelAccount,
-): TeamsActivitiesDispatchPayload => ({
+const buildInstallPayload = ({
+  conversationType,
+  from,
+}: {
+  conversationType: string;
+  from?: TeamsChannelAccount;
+}): TeamsActivitiesDispatchPayload => ({
   activity: {
     type: 'installationUpdate',
     action: 'add',
@@ -72,7 +75,10 @@ describe('sendTeamsAssistantWelcome', () => {
   it('should send an adaptive card with setup steps, examples, an AI notice and help links', async () => {
     expect(
       await sendTeamsAssistantWelcome(
-        buildInstallPayload('personal', { id: '29:user-id', name: 'Jane Doe' }),
+        buildInstallPayload({
+          conversationType: 'personal',
+          from: { id: '29:user-id', name: 'Jane Doe' },
+        }),
       ),
     ).toBe(true);
 
@@ -113,7 +119,10 @@ describe('sendTeamsAssistantWelcome', () => {
 
   it('should mention the person who installed the bot', async () => {
     await sendTeamsAssistantWelcome(
-      buildInstallPayload('channel', { id: '29:user-id', name: 'Jane Doe' }),
+      buildInstallPayload({
+        conversationType: 'channel',
+        from: { id: '29:user-id', name: 'Jane Doe' },
+      }),
     );
 
     expect(getSentCardText()).toContain('Hi <at>Jane Doe</at>');
@@ -134,7 +143,10 @@ describe('sendTeamsAssistantWelcome', () => {
     });
 
     await sendTeamsAssistantWelcome(
-      buildInstallPayload('channel', { id: '29:user-id' }),
+      buildInstallPayload({
+        conversationType: 'channel',
+        from: { id: '29:user-id' },
+      }),
     );
 
     expect(getConversationMemberMock).toHaveBeenCalledWith({
@@ -154,7 +166,10 @@ describe('sendTeamsAssistantWelcome', () => {
 
     expect(
       await sendTeamsAssistantWelcome(
-        buildInstallPayload('channel', { id: '29:user-id' }),
+        buildInstallPayload({
+          conversationType: 'channel',
+          from: { id: '29:user-id' },
+        }),
       ),
     ).toBe(true);
     expect(getSentCardText()).toContain('Thanks for adding Twenty.');
@@ -165,7 +180,10 @@ describe('sendTeamsAssistantWelcome', () => {
 
   it('should not attach suggested replies outside a personal chat', async () => {
     await sendTeamsAssistantWelcome(
-      buildInstallPayload('channel', { id: '29:user-id', name: 'Jane Doe' }),
+      buildInstallPayload({
+        conversationType: 'channel',
+        from: { id: '29:user-id', name: 'Jane Doe' },
+      }),
     );
 
     expect(sendNoticeMock).toHaveBeenCalledWith(
