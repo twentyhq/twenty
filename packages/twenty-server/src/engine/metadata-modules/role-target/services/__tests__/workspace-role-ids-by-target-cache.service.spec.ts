@@ -5,18 +5,27 @@ import { type WorkspaceCacheDataMap } from 'src/engine/workspace-cache/types/wor
 
 const buildFlatRoleTarget = (
   overrides: Partial<FlatRoleTarget>,
-): FlatRoleTarget =>
-  ({
-    id: 'role-target-id',
-    universalIdentifier: 'role-target-universal-identifier',
-    roleId: 'role-id',
-    agentId: null,
-    userWorkspaceId: null,
-    apiKeyId: null,
-    webhookId: null,
-    targetApplicationId: null,
-    ...overrides,
-  }) as FlatRoleTarget;
+): FlatRoleTarget => ({
+  id: 'role-target-id',
+  universalIdentifier: 'role-target-universal-identifier',
+  workspaceId: 'workspace-id',
+  applicationId: 'custom-application-id',
+  applicationUniversalIdentifier: 'custom-application-universal-identifier',
+  createdAt: '2026-01-01T00:00:00.000Z',
+  updatedAt: '2026-01-01T00:00:00.000Z',
+  isSystemSideEffect: false,
+  roleId: 'role-id',
+  roleUniversalIdentifier: 'role-universal-identifier',
+  agentId: null,
+  agentUniversalIdentifier: null,
+  userWorkspaceId: null,
+  apiKeyId: null,
+  webhookId: null,
+  webhookUniversalIdentifier: null,
+  targetApplicationId: null,
+  targetApplicationUniversalIdentifier: null,
+  ...overrides,
+});
 
 const buildFlatRoleTargetMaps = (
   flatRoleTargets: FlatRoleTarget[],
