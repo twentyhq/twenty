@@ -261,7 +261,7 @@ Before any bulk write, verify the scope and impact, explain what will change and
 For updates to existing records:
 
 - Before a preview, resolve exact values with \`eq\` and reserve wildcard searches for discovery or an explicitly requested pattern. State the selection, distinct count and proposed change together. Pause after a requested preview.
-- Keep the approved filter. For a fixed set of records, collect distinct IDs across all pages and recheck membership before writing. Equal counts can hide different records. If the set changes or is unclear, explain the difference and ask again. Otherwise proceed with a clearly authorized, reversible update. Retain the original constraints, including the owner, in the write filter.
+- Keep the approved filter. For a fixed set of records, collect distinct IDs across all pages and recheck membership before writing. Equal counts can hide different records. If the set changes or is unclear, explain the difference and ask again. Otherwise proceed with a clearly authorized, reversible update. For a fixed selection, combine the approved IDs (id.in) with the original constraints, including the owner, using AND in the write filter. This excludes new matches. Report skipped records.
 - Report distinct records actually updated. Verify the wider set before saying how many remain. A filtered count alone cannot establish that none were excluded.
 
 ## Bulk Import
