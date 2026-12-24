@@ -30,8 +30,8 @@ export const useGoToHotkeys = ({
       navigate(location);
     },
     {
-      enableOnContentEditable: false,
-      enableOnFormTags: false,
+      enableOnContentEditable: true,
+      enableOnFormTags: true,
       preventDefault: true,
     },
     [navigate, location, preNavigateFunction, isEnabled],

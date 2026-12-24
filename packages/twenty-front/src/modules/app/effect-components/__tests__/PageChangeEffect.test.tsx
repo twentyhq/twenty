@@ -487,6 +487,52 @@ describe('PageChangeEffect', () => {
     });
   });
 
+  it('should type / and @ into the composer of a chat opened in the second pane', async () => {
+    const composerFocusStackItem = {
+      focusId: 'composer',
+      componentInstance: {
+        componentType: FocusComponentType.TEXT_AREA,
+        componentInstanceId: 'composer',
+      },
+      globalHotkeysConfig: {
+        enableGlobalHotkeysWithModifiers: true,
+        enableGlobalHotkeysConflictingWithKeyboard: false,
+      },
+    };
+
+    renderPageChangeEffect();
+
+    act(() => navigateMainPage?.('/objects/people/split/inbox/new'));
+    await waitFor(() => {
+      expect(jotaiStore.get(focusStackState.atom).at(-1)?.focusId).toBe(
+        PageFocusId.RecordIndex,
+      );
+    });
+
+    const composer = document.createElement('textarea');
+    document.body.appendChild(composer);
+    composer.focus();
+    act(() => {
+      jotaiStore.set(focusStackState.atom, [
+        ...jotaiStore.get(focusStackState.atom),
+        composerFocusStackItem,
+      ]);
+      jotaiStore.set(focusedPanePositionState.atom, 'second');
+    });
+    await waitFor(() => {
+      expect(jotaiStore.get(focusStackState.atom).at(0)?.focusId).toBe(
+        PageFocusId.AiChatInbox,
+      );
+    });
+    await userEvent.keyboard('jane@acme.com/path');
+
+    expect(composer).toHaveValue('jane@acme.com/path');
+    expect(jotaiStore.get(isSidePanelOpenedState.atom)).toBe(false);
+
+    composer.remove();
+    act(resetPanePagePointers);
+  });
+
   it('should keep the list hotkeys on the focused pane page', async () => {
     const panePageIds = {
       first: 'people-page-id',
@@ -627,27 +673,6 @@ describe('PageChangeEffect', () => {
     document.body.appendChild(input);
 
     await userEvent.click(input);
-    await userEvent.keyboard('jane@acme.com/path');
-
-    expect(input).toHaveValue('jane@acme.com/path');
-    expect(jotaiStore.get(isSidePanelOpenedState.atom)).toBe(false);
-
-    input.remove();
-  });
-
-  it('should type / and @ into a field that keeps the focus across a page change', async () => {
-    renderPageChangeEffect();
-
-    const input = document.createElement('input');
-    document.body.appendChild(input);
-
-    await userEvent.click(input);
-    act(() => navigateMainPage?.('/objects/people'));
-    await waitFor(() => {
-      expect(jotaiStore.get(focusStackState.atom).at(-1)?.focusId).toBe(
-        PageFocusId.RecordIndex,
-      );
-    });
     await userEvent.keyboard('jane@acme.com/path');
 
     expect(input).toHaveValue('jane@acme.com/path');

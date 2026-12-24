@@ -1,4 +1,5 @@
 import { useKeyboardShortcutMenu } from '@/keyboard-shortcut-menu/hooks/useKeyboardShortcutMenu';
+import { useIsSettingsPage } from '@/navigation/hooks/useIsSettingsPage';
 import { SIDE_PANEL_FOCUS_ID } from '@/side-panel/constants/SidePanelFocusId';
 import { useHandleSidePanelEscape } from '@/side-panel/hooks/useHandleSidePanelEscape';
 import { useOpenAskAiPageInSidePanel } from '@/side-panel/hooks/useOpenAskAiPageInSidePanel';
@@ -19,10 +20,12 @@ export const useCommandMenuHotKeys = () => {
 
   const { closeKeyboardShortcutMenu } = useKeyboardShortcutMenu();
 
+  const isSettingsPage = useIsSettingsPage();
+
   const searchAndAskAiHotkeysOptions = {
     ignoreModifiers: true,
-    enableOnFormTags: false,
-    enableOnContentEditable: false,
+    enableOnFormTags: !isSettingsPage,
+    enableOnContentEditable: !isSettingsPage,
   };
 
   useGlobalHotkeys({
