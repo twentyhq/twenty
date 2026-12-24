@@ -1,4 +1,4 @@
-import { AIRCALL_WEBHOOK_EVENTS } from 'src/constants/aircall-webhook-events.constant';
+import { AIRCALL_WEBHOOK_EVENTS } from 'src/constants/aircall-webhook.constant';
 import { type AircallWebhook } from 'src/logic-functions/types/aircall-webhook.type';
 
 export const isAircallWebhookDelivering = ({

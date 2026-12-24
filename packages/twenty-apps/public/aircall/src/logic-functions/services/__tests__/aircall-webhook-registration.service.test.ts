@@ -39,6 +39,51 @@ const buildWebhook = (
 
 const buildService = () => new AircallWebhookRegistrationService(CONNECTION_ID);
 
+const expectNothingLeftInTwenty = () => {
+  expect(fakeLogicFunctionSdk.values.has(REGISTRATION_KEY)).toBe(false);
+  expect(fakeLogicFunctionSdk.claims.size).toBe(0);
+};
+
+const createSignal = () => {
+  const listeners: (() => void)[] = [];
+
+  return {
+    promise: new Promise<void>((resolve) => listeners.push(resolve)),
+    send: () => listeners.forEach((listener) => listener()),
+  };
+};
+
+// Aircall handles the request, but its answer arrives only once released
+const holdAnswer = ({
+  method,
+  occurrence,
+}: {
+  method: string;
+  occurrence: number;
+}) => {
+  const reached = createSignal();
+  const released = createSignal();
+  const matchingRequests: string[] = [];
+
+  vi.stubGlobal('fetch', async (...parameters: Parameters<typeof fetch>) => {
+    const response = await fakeAircall.fetch(...parameters);
+
+    if (parameters[1]?.method === method) {
+      matchingRequests.push(method);
+    }
+
+    if (matchingRequests.length === occurrence) {
+      vi.stubGlobal('fetch', fakeAircall.fetch);
+      reached.send();
+      await released.promise;
+    }
+
+    return response;
+  });
+
+  return { reached: reached.promise, release: released.send };
+};
+
 const listWebhookIds = () =>
   fakeAircall.webhooks.map(({ webhook_id }) => webhook_id);
 
@@ -152,8 +197,22 @@ describe('AircallWebhookRegistrationService', () => {
         'not found',
       );
       expect(fakeAircall.webhooks).toEqual([]);
-      expect(fakeLogicFunctionSdk.values.size).toBe(0);
-      expect(fakeLogicFunctionSdk.claims.size).toBe(0);
+      expectNothingLeftInTwenty();
+    });
+
+    it('should not claim the connection again when it was disconnected meanwhile', async () => {
+      await buildService().registerOrThrow();
+
+      const listing = holdAnswer({ method: 'GET', occurrence: 2 });
+      const registration = buildService().registerOrThrow();
+
+      await listing.reached;
+      await buildService().disconnectOrThrow();
+      listing.release();
+
+      await expect(registration).rejects.toThrow('was disconnected');
+      expect(fakeAircall.webhooks).toEqual([]);
+      expectNothingLeftInTwenty();
     });
   });
 
@@ -163,8 +222,7 @@ describe('AircallWebhookRegistrationService', () => {
       await buildService().disconnectOrThrow();
 
       expect(fakeAircall.webhooks).toEqual([]);
-      expect(fakeLogicFunctionSdk.values.size).toBe(0);
-      expect(fakeLogicFunctionSdk.claims.size).toBe(0);
+      expectNothingLeftInTwenty();
     });
 
     it('should do nothing when it runs again without the credentials', async () => {
@@ -182,14 +240,53 @@ describe('AircallWebhookRegistrationService', () => {
       await expect(buildService().disconnectOrThrow()).resolves.toBeUndefined();
     });
 
-    it('should stop routing deliveries even when Aircall is down', async () => {
+    it('should undo a registration that completes while Aircall deletes the webhook', async () => {
+      await buildService().registerOrThrow();
+
+      const deletion = holdAnswer({ method: 'DELETE', occurrence: 1 });
+      const disconnection = buildService().disconnectOrThrow();
+
+      await deletion.reached;
+      await buildService().registerOrThrow();
+      deletion.release();
+      await disconnection;
+
+      expect(fakeAircall.webhooks).toEqual([]);
+      expectNothingLeftInTwenty();
+    });
+
+    it.each([
+      { name: 'claim', failingKey: CLAIM_KEY },
+      { name: 'token', failingKey: REGISTRATION_KEY },
+    ])(
+      'should still revoke everything else when the $name cannot be deleted',
+      async ({ failingKey }) => {
+        await buildService().registerOrThrow();
+        fakeLogicFunctionSdk.keysFailingToDelete.add(failingKey);
+
+        await expect(buildService().disconnectOrThrow()).rejects.toThrow(
+          `Could not delete ${failingKey}`,
+        );
+        expect(fakeAircall.webhooks).toEqual([]);
+        expect([
+          ...fakeLogicFunctionSdk.claims,
+          ...fakeLogicFunctionSdk.values.keys(),
+        ]).toEqual(
+          expect.not.arrayContaining(
+            [CLAIM_KEY, REGISTRATION_KEY].filter((key) => key !== failingKey),
+          ),
+        );
+      },
+    );
+
+    it('should forget the token and stop routing deliveries even when Aircall is down', async () => {
       await buildService().registerOrThrow();
       fakeAircall.failWith({ method: 'DELETE', status: 503 });
 
       await expect(buildService().disconnectOrThrow()).rejects.toThrow(
         'Aircall DELETE /v1/webhooks/webhook-1 answered HTTP 503',
       );
-      expect(fakeLogicFunctionSdk.claims.size).toBe(0);
+      expectNothingLeftInTwenty();
     });
   });
 

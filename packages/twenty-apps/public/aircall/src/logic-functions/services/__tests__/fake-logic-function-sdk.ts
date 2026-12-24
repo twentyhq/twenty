@@ -10,17 +10,20 @@ const values = new Map<string, unknown>();
 const claims = new Set<string>();
 const accessTokens = new Map<string, string>();
 const authFailureReports: AuthFailureReport[] = [];
+const keysFailingToDelete = new Set<string>();
 
 export const fakeLogicFunctionSdk = {
   values,
   claims,
   accessTokens,
   authFailureReports,
+  keysFailingToDelete,
   reset: () => {
     values.clear();
     claims.clear();
     accessTokens.clear();
     authFailureReports.length = 0;
+    keysFailingToDelete.clear();
   },
   module: {
     kv: {
@@ -44,8 +47,15 @@ export const fakeLogicFunctionSdk = {
 
         values.set(key, value);
       },
-      delete: async (key: string, options?: { scope?: string }) =>
-        options?.scope === 'SERVER' ? claims.delete(key) : values.delete(key),
+      delete: async (key: string, options?: { scope?: string }) => {
+        if (keysFailingToDelete.has(key)) {
+          throw new Error(`Could not delete ${key}`);
+        }
+
+        return options?.scope === 'SERVER'
+          ? claims.delete(key)
+          : values.delete(key);
+      },
     },
     getConnection: async (id: string) => {
       const accessToken = accessTokens.get(id);

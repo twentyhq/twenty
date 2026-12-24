@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { aircallWebhookHandler } from 'src/logic-functions/handlers/aircall-webhook-handler';
+import { aircallWebhookHandler } from 'src/logic-functions/aircall-webhook';
 import { fakeLogicFunctionSdk } from 'src/logic-functions/services/__tests__/fake-logic-function-sdk';
 
 vi.mock('twenty-sdk/logic-function', async (importOriginal) => {

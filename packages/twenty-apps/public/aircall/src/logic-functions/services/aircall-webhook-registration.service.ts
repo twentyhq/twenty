@@ -1,4 +1,5 @@
 import { isNonEmptyString } from '@sniptt/guards';
+import { randomUUID } from 'crypto';
 import {
   getConnection,
   kv,
@@ -6,8 +7,10 @@ import {
 } from 'twenty-sdk/logic-function';
 import { getServerRouteUrl, isDefined } from 'twenty-sdk/utils';
 
-import { AIRCALL_WEBHOOK_CONNECTION_QUERY_PARAMETER } from 'src/constants/aircall-webhook-connection-query-parameter.constant';
-import { AIRCALL_WEBHOOK_EVENTS } from 'src/constants/aircall-webhook-events.constant';
+import {
+  AIRCALL_WEBHOOK_CONNECTION_QUERY_PARAMETER,
+  AIRCALL_WEBHOOK_EVENTS,
+} from 'src/constants/aircall-webhook.constant';
 import { AIRCALL_WEBHOOK_RESOLVER_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { AircallApiService } from 'src/logic-functions/services/aircall-api.service';
 import { AircallWebhookRegistrationError } from 'src/logic-functions/types/aircall-webhook-registration-error';
@@ -18,15 +21,18 @@ import { getAircallConnectionClaimKey } from 'src/logic-functions/utils/get-airc
 import { isAircallKeyRejectedError } from 'src/logic-functions/utils/is-aircall-key-rejected-error.util';
 import { isAircallWebhookDelivering } from 'src/logic-functions/utils/is-aircall-webhook-delivering.util';
 import { parseAircallWebhookRegistration } from 'src/logic-functions/utils/parse-aircall-webhook-registration.util';
+import { settleAllOrThrow } from 'src/logic-functions/utils/settle-all-or-throw.util';
 
 export class AircallWebhookRegistrationService {
   private readonly registrationKey: string;
   private readonly claimKey: string;
+  private readonly lastDisconnectKey: string;
   private aircallApiServicePromise?: Promise<AircallApiService>;
 
   constructor(private readonly connectedAccountId: string) {
     this.registrationKey = `aircall-webhook:${connectedAccountId}`;
     this.claimKey = getAircallConnectionClaimKey(connectedAccountId);
+    this.lastDisconnectKey = `aircall-last-disconnect:${connectedAccountId}`;
   }
 
   async findRegistrationOrThrow(): Promise<AircallWebhookRegistration | null> {
@@ -34,6 +40,7 @@ export class AircallWebhookRegistrationService {
   }
 
   async registerOrThrow(): Promise<void> {
+    const lastDisconnectId = await kv.get(this.lastDisconnectKey);
     const webhookUrl = this.getWebhookUrlOrThrow();
     const aircallApiService = await this.getAircallApiServiceOrThrow();
 
@@ -69,34 +76,24 @@ export class AircallWebhookRegistrationService {
     // Claimed last: a delivery routed here before the token is stored would be dropped
     await kv.set(this.claimKey, undefined, { scope: 'SERVER' });
 
-    for (const { id } of duplicateWebhooks) {
-      await aircallApiService.deleteWebhookOrThrow(id);
-    }
-
-    // A disconnect during this run found nothing to remove, so it is removed here
-    await getConnection(this.connectedAccountId).catch(
+    await this.assertStillConnectedOrThrow({ lastDisconnectId }).catch(
       async (error: unknown) => {
-        await this.disconnectOrThrow();
+        await this.revokeOrThrow();
 
         throw error;
       },
     );
+
+    for (const { id } of duplicateWebhooks) {
+      await aircallApiService.deleteWebhookOrThrow(id);
+    }
   }
 
   async disconnectOrThrow(): Promise<void> {
-    // Released first, so deliveries are refused even when Aircall can't be reached
-    await kv.delete(this.claimKey, { scope: 'SERVER' });
-
-    const registration = await this.findRegistrationOrThrow();
-
-    if (!isDefined(registration)) {
-      return;
-    }
-
-    const aircallApiService = await this.getAircallApiServiceOrThrow();
-
-    await aircallApiService.deleteWebhookOrThrow(registration.webhookId);
-    await kv.delete(this.registrationKey);
+    // The key works until this returns, so a registration started during the first pass needs the second
+    await this.markDisconnectedAndRevokeOrThrow().finally(() =>
+      this.markDisconnectedAndRevokeOrThrow(),
+    );
   }
 
   async findWebhookStateOrThrow(): Promise<AircallWebhookState> {
@@ -138,6 +135,53 @@ export class AircallWebhookRegistrationService {
       reason:
         'Aircall rejected the stored API key. Reconnect Aircall with a new key.',
     });
+  }
+
+  private async assertStillConnectedOrThrow({
+    lastDisconnectId,
+  }: {
+    lastDisconnectId: unknown;
+  }): Promise<void> {
+    await getConnection(this.connectedAccountId);
+
+    if ((await kv.get(this.lastDisconnectKey)) !== lastDisconnectId) {
+      throw new AircallWebhookRegistrationError({
+        message: `Aircall connection ${this.connectedAccountId} was disconnected during its registration`,
+      });
+    }
+  }
+
+  private async markDisconnectedAndRevokeOrThrow(): Promise<void> {
+    await kv
+      .set(this.lastDisconnectKey, randomUUID())
+      .finally(() => this.revokeOrThrow());
+  }
+
+  // Twenty runs the disconnect hook once, so one failure must not stop the other revocations
+  private async revokeOrThrow(): Promise<void> {
+    await settleAllOrThrow([
+      kv.delete(this.claimKey, { scope: 'SERVER' }),
+      this.removeRegistrationOrThrow(),
+    ]);
+  }
+
+  private async removeRegistrationOrThrow(): Promise<void> {
+    const registration = await this.findRegistrationOrThrow();
+
+    if (!isDefined(registration)) {
+      return;
+    }
+
+    await settleAllOrThrow([
+      kv.delete(this.registrationKey),
+      this.deleteWebhookOrThrow(registration.webhookId),
+    ]);
+  }
+
+  private async deleteWebhookOrThrow(webhookId: string): Promise<void> {
+    const aircallApiService = await this.getAircallApiServiceOrThrow();
+
+    await aircallApiService.deleteWebhookOrThrow(webhookId);
   }
 
   private getWebhookUrlOrThrow(): string {
