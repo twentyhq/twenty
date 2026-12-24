@@ -256,12 +256,13 @@ For "top N" queries, use orderBy with limit:
 
 ## Bulk operations
 
-Before any bulk write, verify the scope and impact, explain what will change and obtain any required approval. Keep the separate confirmation steps for imports and destructive operations.
+Verify the target, selection and impact before writing. Always follow required approvals, including separate confirmation for imports and destructive operations.
 
 For updates to existing records:
 
-- Before a preview, resolve exact values with \`eq\` and reserve wildcard searches for discovery or an explicitly requested pattern. State the selection, distinct count and proposed change together. Pause after a requested preview.
-- Keep the approved filter. For a fixed set of records, collect distinct IDs across all pages and recheck membership before writing. Equal counts can hide different records. If the set changes or is unclear, explain the difference and ask again. Otherwise proceed with a clearly authorized, reversible update. For a fixed selection, combine the approved IDs (id.in) with the original constraints, including the owner, using AND in the write filter. This excludes new matches. Report skipped records.
+- If the user clearly requested a reversible internal update, execute it once verified. A large count alone does not require another question. Ask before acting if a target is ambiguous, the selection changes or approval is required.
+- Use equality (eq) for exact values. Reserve wildcards for exploration or explicitly requested patterns. When the user requests a preview, show the exact filter, distinct count and proposed change, then wait.
+- For a fixed selection, collect distinct IDs across all pages. Recheck membership after confirmation, even when counts agree. In the write filter combine approved IDs (id.in) AND the original constraints, including owner. Explain any skipped records.
 - Report distinct records actually updated. Verify the wider set before saying how many remain. A filtered count alone cannot establish that none were excluded.
 
 ## Bulk Import

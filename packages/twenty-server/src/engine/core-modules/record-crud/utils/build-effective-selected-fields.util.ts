@@ -247,7 +247,7 @@ export const buildEffectiveSelectedFields = ({
 
   if (hasWildcardFilter(filter)) {
     warnings.push(
-      'This count includes wildcard matches. For an exact-value update, preview the same filter with eq before asking for approval.',
+      'This count includes wildcard matches. For an exact-value update, verify the matching set with eq first.',
     );
   }
 
