@@ -6162,6 +6162,7 @@ msgstr "Breaches"
 #: src/modules/ui/navigation/bread-crumb/components/Breadcrumb.tsx
 #: src/modules/ui/navigation/bread-crumb/components/MobileBreadcrumb.tsx
 #: src/modules/ui/navigation/bread-crumb/components/MobileBreadcrumb.tsx
+#: src/modules/views/single-view/components/SingleViewPageBreadcrumb.tsx
 msgid "Breadcrumb"
 msgstr "Breadcrumb"
 
