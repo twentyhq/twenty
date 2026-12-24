@@ -266,6 +266,7 @@ export type {
   CronTriggerSettings,
   DatabaseEventTriggerSettings,
   HttpRouteTriggerSettings,
+  HttpRouteTriggerRateLimit,
 } from './logicFunctionManifestType';
 export type { TranslationsManifest, Manifest } from './manifestType';
 export type { MarkAppThreadAsReadPayload } from './markAppThreadAsReadType';

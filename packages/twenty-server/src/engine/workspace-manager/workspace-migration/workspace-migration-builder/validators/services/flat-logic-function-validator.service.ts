@@ -18,6 +18,7 @@ import { getEmptyFlatEntityValidationError } from 'src/engine/workspace-manager/
 import { type FlatEntityUpdateValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-update-validation-args.type';
 import { type UniversalFlatEntityValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-validation-args.type';
 import { validateLogicFunctionCronTriggerSpread } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-cron-trigger-spread.util';
+import { validateLogicFunctionHttpRouteRateLimit } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-http-route-rate-limit.util';
 import { validateLogicFunctionForwardedRequestHeaders } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-forwarded-request-headers.util';
 import { validateLogicFunctionRequiredPermissionFlags } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-required-permission-flags.util';
 import { validateLogicFunctionServerRouteApplication } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-server-route-application.util';
@@ -112,6 +113,9 @@ export class FlatLogicFunctionValidatorService {
         identityAssertionHeaderName: this.twentyConfigService.get(
           'SERVER_ADMIN_IDENTITY_ASSERTION_HEADER',
         ),
+      }),
+      ...validateLogicFunctionHttpRouteRateLimit({
+        httpRouteTriggerSettings: flatEntityUpdate.httpRouteTriggerSettings,
       }),
       ...validateLogicFunctionServerRouteApplication({
         applicationUniversalIdentifier:
@@ -277,6 +281,10 @@ export class FlatLogicFunctionValidatorService {
         identityAssertionHeaderName: this.twentyConfigService.get(
           'SERVER_ADMIN_IDENTITY_ASSERTION_HEADER',
         ),
+      }),
+      ...validateLogicFunctionHttpRouteRateLimit({
+        httpRouteTriggerSettings:
+          flatLogicFunctionToValidate.httpRouteTriggerSettings,
       }),
       ...validateLogicFunctionServerRouteApplication({
         applicationUniversalIdentifier:

@@ -2,7 +2,13 @@ import { type MessageDescriptor } from '@lingui/core';
 import { msg } from '@lingui/core/macro';
 import { assertUnreachable } from 'twenty-shared/utils';
 
+import { type ExhaustedScope } from 'src/engine/core-modules/usage-limit/types/exhausted-scope.type';
 import { CustomException } from 'src/utils/custom-exception';
+
+export type RouteTriggerExhaustedRateLimit = Pick<
+  ExhaustedScope,
+  'limitValue' | 'remaining' | 'retryAfterMs'
+>;
 
 export enum RouteTriggerExceptionCode {
   WORKSPACE_NOT_FOUND = 'WORKSPACE_NOT_FOUND',
@@ -56,15 +62,24 @@ const getRouteTriggerExceptionUserFriendlyMessage = (
 };
 
 export class RouteTriggerException extends CustomException<RouteTriggerExceptionCode> {
+  readonly exhaustedRateLimit?: RouteTriggerExhaustedRateLimit;
+
   constructor(
     message: string,
     code: RouteTriggerExceptionCode,
-    { userFriendlyMessage }: { userFriendlyMessage?: MessageDescriptor } = {},
+    {
+      userFriendlyMessage,
+      exhaustedRateLimit,
+    }: {
+      userFriendlyMessage?: MessageDescriptor;
+      exhaustedRateLimit?: RouteTriggerExhaustedRateLimit;
+    } = {},
   ) {
     super(message, code, {
       userFriendlyMessage:
         userFriendlyMessage ??
         getRouteTriggerExceptionUserFriendlyMessage(code),
     });
+    this.exhaustedRateLimit = exhaustedRateLimit;
   }
 }

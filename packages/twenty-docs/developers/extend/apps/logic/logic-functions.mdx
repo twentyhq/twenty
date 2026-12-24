@@ -210,6 +210,39 @@ An application can have several custom domains, and all of them serve its routes
   `core.publicDomain` row exists.
 </Note>
 
+#### Rate limits on public routes
+
+A route with `isAuthRequired: false` can be called by anyone, so the platform limits how often one client IP can call it. Each public route accepts 10 requests per second and 120 per minute from one IP by default, and one IP can send 600 requests per minute to all the routes of a workspace, authenticated or not. A request over a limit is answered `429` with `Retry-After` and `X-RateLimit-*` headers, before your function runs and without spending credits.
+
+To make a public route stricter, set `rateLimit`. It is checked on top of the instance limits, so it can lower them but never raise them:
+
+```ts
+export default defineLogicFunction({
+  universalIdentifier: 'e56d363b-0bdc-4d8a-a393-6f0d1c75bdcf',
+  name: 'chat-widget-message',
+  handler,
+  httpRouteTriggerSettings: {
+    path: '/chat-widget/messages',
+    httpMethod: 'POST',
+    isAuthRequired: false,
+    rateLimit: { limit: 20, windowSeconds: 60 },
+  },
+});
+```
+
+`limit` is a number of requests per client IP and `windowSeconds` goes up to 3600. `rateLimit` has no effect on a route with `isAuthRequired: true`.
+
+<Note>
+  Everyone behind the same office or mobile network shares one IP, and one
+  visitor can change IP. For costly work such as an agent run, also limit per
+  visitor or per session in your handler.
+
+  On a self-hosted instance, the defaults are the
+  `LOGIC_FUNCTION_ROUTE_IP_RATE_LIMITING_*` config variables. The client IP is
+  read according to `TRUST_PROXY`: behind a reverse proxy that is not trusted,
+  every visitor is seen as the proxy and shares its limit.
+</Note>
+
 #### Platform error responses
 
 Beyond your handler's own responses, the platform answers route calls directly in some situations: `404` when the route or function does not exist, `403` when the application is stopped, `402` when the workspace has exhausted its credit allowance or has no active subscription, `409` when a storage limit is reached, `429` when an execution rate limit or a usage limit is hit, and `422` when the application's production `dependencies` are too large to install — see [dependencies size limits](/developers/extend/apps/getting-started/project-structure#dependencies).

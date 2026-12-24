@@ -4,7 +4,7 @@ export const buildRateLimitResponseHeaders = ({
   exhaustedScope,
   retryAfterSeconds,
 }: {
-  exhaustedScope: ExhaustedScope;
+  exhaustedScope: Pick<ExhaustedScope, 'limitValue' | 'remaining'>;
   retryAfterSeconds: number;
 }): Record<string, string> => ({
   'Retry-After': String(retryAfterSeconds),

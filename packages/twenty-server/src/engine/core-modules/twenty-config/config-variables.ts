@@ -2141,6 +2141,60 @@ export class ConfigVariables {
   @CastToPositiveNumber()
   APPLICATION_REGISTRATION_JOB_ENQUEUE_RATE_LIMITING_LIMIT = 2000;
 
+  @ConfigVariablesMetadata({
+    group: ConfigVariablesGroup.RATE_LIMITING,
+    description:
+      'Time-to-live for the short per-IP rate limiting window of a public logic function route in milliseconds',
+    type: ConfigVariableType.NUMBER,
+  })
+  @CastToPositiveNumber()
+  LOGIC_FUNCTION_ROUTE_IP_RATE_LIMITING_SHORT_TTL_IN_MS = 1000;
+
+  @ConfigVariablesMetadata({
+    group: ConfigVariablesGroup.RATE_LIMITING,
+    description:
+      'Maximum number of requests one IP can send to a public logic function route in the short rate limiting window',
+    type: ConfigVariableType.NUMBER,
+  })
+  @CastToPositiveNumber()
+  LOGIC_FUNCTION_ROUTE_IP_RATE_LIMITING_SHORT_LIMIT = 10;
+
+  @ConfigVariablesMetadata({
+    group: ConfigVariablesGroup.RATE_LIMITING,
+    description:
+      'Time-to-live for the long per-IP rate limiting window of a public logic function route in milliseconds',
+    type: ConfigVariableType.NUMBER,
+  })
+  @CastToPositiveNumber()
+  LOGIC_FUNCTION_ROUTE_IP_RATE_LIMITING_LONG_TTL_IN_MS = 60_000;
+
+  @ConfigVariablesMetadata({
+    group: ConfigVariablesGroup.RATE_LIMITING,
+    description:
+      'Maximum number of requests one IP can send to a public logic function route in the long rate limiting window',
+    type: ConfigVariableType.NUMBER,
+  })
+  @CastToPositiveNumber()
+  LOGIC_FUNCTION_ROUTE_IP_RATE_LIMITING_LONG_LIMIT = 120;
+
+  @ConfigVariablesMetadata({
+    group: ConfigVariablesGroup.RATE_LIMITING,
+    description:
+      'Time-to-live for the per-IP rate limiting window across all logic function routes of a workspace in milliseconds',
+    type: ConfigVariableType.NUMBER,
+  })
+  @CastToPositiveNumber()
+  LOGIC_FUNCTION_ROUTE_IP_RATE_LIMITING_WORKSPACE_TTL_IN_MS = 60_000;
+
+  @ConfigVariablesMetadata({
+    group: ConfigVariablesGroup.RATE_LIMITING,
+    description:
+      'Maximum number of requests one IP can send to all logic function routes of a workspace, authenticated or not, in the rate limiting window',
+    type: ConfigVariableType.NUMBER,
+  })
+  @CastToPositiveNumber()
+  LOGIC_FUNCTION_ROUTE_IP_RATE_LIMITING_WORKSPACE_LIMIT = 600;
+
   @CastToPositiveNumber()
   @ConfigVariablesMetadata({
     group: ConfigVariablesGroup.RATE_LIMITING,

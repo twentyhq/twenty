@@ -14,7 +14,9 @@ import { CronTriggerCronJob } from 'src/engine/core-modules/logic-function/logic
 import { AppEventTriggerService } from 'src/engine/core-modules/logic-function/logic-function-trigger/triggers/app-event/app-event-trigger.service';
 import { CallDatabaseEventTriggerJobsJob } from 'src/engine/core-modules/logic-function/logic-function-trigger/triggers/database-event/call-database-event-trigger-jobs.job';
 import { LogicFunctionTriggerService } from 'src/engine/core-modules/logic-function/logic-function-trigger/logic-function-trigger.service';
+import { RouteTriggerIpThrottlerService } from 'src/engine/core-modules/logic-function/logic-function-trigger/triggers/route/route-trigger-ip-throttler.service';
 import { RouteTriggerService } from 'src/engine/core-modules/logic-function/logic-function-trigger/triggers/route/route-trigger.service';
+import { ThrottlerModule } from 'src/engine/core-modules/throttler/throttler.module';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { LogicFunctionEntity } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
 import { PermissionsModule } from 'src/engine/permissions/permissions.module';
@@ -34,6 +36,7 @@ import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspac
     EventLogEmitterModule,
     PermissionsModule,
     RecordShareModule,
+    ThrottlerModule,
   ],
   providers: [
     provideWorkspaceScopedRepository(LogicFunctionEntity),
@@ -46,6 +49,7 @@ import { provideWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspac
     CallDatabaseEventTriggerJobsJob,
     AppEventTriggerService,
     LogicFunctionTriggerService,
+    RouteTriggerIpThrottlerService,
     RouteTriggerService,
   ],
   exports: [
