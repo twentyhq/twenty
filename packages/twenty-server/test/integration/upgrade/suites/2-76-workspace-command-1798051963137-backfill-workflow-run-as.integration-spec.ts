@@ -7,7 +7,10 @@ import { getAppProviderByClassName } from 'test/integration/utils/get-app-provid
 
 import { type BackfillWorkflowRunAsCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-workspace-command-1798051963137-backfill-workflow-run-as.command';
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
-import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
+import {
+  SEED_APPLE_WORKSPACE_ID,
+  SEED_EMPTY_WORKSPACE_3_ID,
+} from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
 
 describe('2-76 backfill workflow run as (integration)', () => {
@@ -32,14 +35,14 @@ describe('2-76 backfill workflow run as (integration)', () => {
     return coreWorkflowId;
   };
 
-  const runCommand = async () => {
+  const runCommand = async (workspaceId: string = SEED_APPLE_WORKSPACE_ID) => {
     await getAppProviderByClassName<WorkspaceCacheService>(
       'WorkspaceCacheService',
-    ).invalidateAndRecompute(SEED_APPLE_WORKSPACE_ID, ['flatWorkflowMaps']);
+    ).invalidateAndRecompute(workspaceId, ['flatWorkflowMaps']);
     await getAppProviderByClassName<BackfillWorkflowRunAsCommand>(
       'BackfillWorkflowRunAsCommand',
     ).runOnWorkspace({
-      workspaceId: SEED_APPLE_WORKSPACE_ID,
+      workspaceId,
       options: {},
       index: 0,
       total: 1,
@@ -85,5 +88,11 @@ describe('2-76 backfill workflow run as (integration)', () => {
       },
       roleId: adminRoleId,
     });
+  });
+
+  it('skips a workspace that has no members table', async () => {
+    await expect(
+      runCommand(SEED_EMPTY_WORKSPACE_3_ID),
+    ).resolves.toBeUndefined();
   });
 });
