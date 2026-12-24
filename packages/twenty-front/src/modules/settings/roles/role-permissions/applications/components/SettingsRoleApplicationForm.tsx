@@ -14,7 +14,11 @@ import { useLingui } from '@lingui/react/macro';
 import { Navigate } from 'react-router-dom';
 import { type ApplicationAccess } from 'twenty-shared/application';
 import { SettingsPath } from 'twenty-shared/types';
-import { getSettingsPath, isDefined } from 'twenty-shared/utils';
+import {
+  getSettingsPath,
+  isDefined,
+  isNonEmptyArray,
+} from 'twenty-shared/utils';
 import { IconApps, IconLock } from 'twenty-ui/icon';
 
 type SettingsRoleApplicationFormProps = {
@@ -84,9 +88,17 @@ export const SettingsRoleApplicationForm = ({
             checked={access.canAccessApplication}
             disabled={!isEditable}
             onChange={() =>
-              updateAccess({
-                canAccessApplication: !access.canAccessApplication,
-              })
+              updateAccess(
+                access.canAccessApplication
+                  ? { canAccessApplication: false }
+                  : {
+                      canAccessApplication: true,
+                      // Granting an app means everything it does until the admin narrows it
+                      ...(isNonEmptyArray(applicationPermissions) && {
+                        canAccessAllPermissionFlags: true,
+                      }),
+                    },
+              )
             }
             divider
           />
