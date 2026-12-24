@@ -1,3 +1,4 @@
+import { computeMorphOrRelationFieldJoinColumnName } from 'src/engine/metadata-modules/field-metadata/utils/compute-morph-or-relation-field-join-column-name.util';
 import { type FlatIndexMetadata } from 'src/engine/metadata-modules/flat-index-metadata/types/flat-index-metadata.type';
 import { type AllStandardObjectFieldName } from 'src/engine/workspace-manager/twenty-standard-application/types/all-standard-object-field-name.type';
 import { type AllStandardObjectIndexName } from 'src/engine/workspace-manager/twenty-standard-application/types/all-standard-object-index-name.type';
@@ -51,60 +52,79 @@ export const buildStandardTargetFlatIndexMetadatas = <
   args: Omit<CreateStandardIndexArgs<T>, 'context'>;
   fieldNames: TargetFieldNames<T>;
   indexNames: TargetIndexNames<T>;
-}): BuiltTargetIndexes => ({
-  parentIdIndex: createStandardIndexFlatMetadata({
-    ...args,
-    context: {
-      indexName: indexNames.parentIdIndex,
-      relatedFieldNames: [fieldNames.parent],
-    },
-  }),
-  personIdIndex: createStandardIndexFlatMetadata({
-    ...args,
-    context: {
-      indexName: indexNames.personIdIndex,
-      relatedFieldNames: [fieldNames.person],
-    },
-  }),
-  companyIdIndex: createStandardIndexFlatMetadata({
-    ...args,
-    context: {
-      indexName: indexNames.companyIdIndex,
-      relatedFieldNames: [fieldNames.company],
-    },
-  }),
-  opportunityIdIndex: createStandardIndexFlatMetadata({
-    ...args,
-    context: {
-      indexName: indexNames.opportunityIdIndex,
-      relatedFieldNames: [fieldNames.opportunity],
-    },
-  }),
-  personUniqueIndex: createStandardIndexFlatMetadata({
-    ...args,
-    context: {
-      indexName: indexNames.personUniqueIndex,
-      relatedFieldNames: [fieldNames.parent, fieldNames.person],
-      isUnique: true,
-      indexWhereClause: '"deletedAt" IS NULL',
-    },
-  }),
-  companyUniqueIndex: createStandardIndexFlatMetadata({
-    ...args,
-    context: {
-      indexName: indexNames.companyUniqueIndex,
-      relatedFieldNames: [fieldNames.parent, fieldNames.company],
-      isUnique: true,
-      indexWhereClause: '"deletedAt" IS NULL',
-    },
-  }),
-  opportunityUniqueIndex: createStandardIndexFlatMetadata({
-    ...args,
-    context: {
-      indexName: indexNames.opportunityUniqueIndex,
-      relatedFieldNames: [fieldNames.parent, fieldNames.opportunity],
-      isUnique: true,
-      indexWhereClause: '"deletedAt" IS NULL',
-    },
-  }),
-});
+}): BuiltTargetIndexes => {
+  // A row sets a single target, so indexing the NULL ones only adds writes.
+  const buildTargetIsSetWhereClause = (
+    targetFieldName: AllStandardObjectFieldName<T>,
+  ) =>
+    `"${computeMorphOrRelationFieldJoinColumnName({ name: targetFieldName.toString() })}" IS NOT NULL`;
+
+  const personIsSetWhereClause = buildTargetIsSetWhereClause(fieldNames.person);
+  const companyIsSetWhereClause = buildTargetIsSetWhereClause(
+    fieldNames.company,
+  );
+  const opportunityIsSetWhereClause = buildTargetIsSetWhereClause(
+    fieldNames.opportunity,
+  );
+
+  return {
+    parentIdIndex: createStandardIndexFlatMetadata({
+      ...args,
+      context: {
+        indexName: indexNames.parentIdIndex,
+        relatedFieldNames: [fieldNames.parent],
+      },
+    }),
+    personIdIndex: createStandardIndexFlatMetadata({
+      ...args,
+      context: {
+        indexName: indexNames.personIdIndex,
+        relatedFieldNames: [fieldNames.person],
+        indexWhereClause: personIsSetWhereClause,
+      },
+    }),
+    companyIdIndex: createStandardIndexFlatMetadata({
+      ...args,
+      context: {
+        indexName: indexNames.companyIdIndex,
+        relatedFieldNames: [fieldNames.company],
+        indexWhereClause: companyIsSetWhereClause,
+      },
+    }),
+    opportunityIdIndex: createStandardIndexFlatMetadata({
+      ...args,
+      context: {
+        indexName: indexNames.opportunityIdIndex,
+        relatedFieldNames: [fieldNames.opportunity],
+        indexWhereClause: opportunityIsSetWhereClause,
+      },
+    }),
+    personUniqueIndex: createStandardIndexFlatMetadata({
+      ...args,
+      context: {
+        indexName: indexNames.personUniqueIndex,
+        relatedFieldNames: [fieldNames.parent, fieldNames.person],
+        isUnique: true,
+        indexWhereClause: `"deletedAt" IS NULL AND ${personIsSetWhereClause}`,
+      },
+    }),
+    companyUniqueIndex: createStandardIndexFlatMetadata({
+      ...args,
+      context: {
+        indexName: indexNames.companyUniqueIndex,
+        relatedFieldNames: [fieldNames.parent, fieldNames.company],
+        isUnique: true,
+        indexWhereClause: `"deletedAt" IS NULL AND ${companyIsSetWhereClause}`,
+      },
+    }),
+    opportunityUniqueIndex: createStandardIndexFlatMetadata({
+      ...args,
+      context: {
+        indexName: indexNames.opportunityUniqueIndex,
+        relatedFieldNames: [fieldNames.parent, fieldNames.opportunity],
+        isUnique: true,
+        indexWhereClause: `"deletedAt" IS NULL AND ${opportunityIsSetWhereClause}`,
+      },
+    }),
+  };
+};

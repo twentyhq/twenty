@@ -121,6 +121,24 @@ describe('canUpdateRecordsInOneStatement', () => {
     ).toBe(false);
   });
 
+  it('preserves input order for changes to a column read by a composed nullness predicate', () => {
+    const liveSetOwnerIndex = withIndex({
+      fieldIds: ['emails-field', 'owner-field'],
+      indexWhereClause: '"deletedAt" IS NULL AND "ownerId" IS NOT NULL',
+    });
+
+    expect(
+      canUpdateRecordsInOneStatement({ ...batch, ...liveSetOwnerIndex }),
+    ).toBe(true);
+    expect(
+      canUpdateRecordsInOneStatement({
+        ...batch,
+        ...liveSetOwnerIndex,
+        distinctUpdatedColumns: [['deletedAt']],
+      }),
+    ).toBe(false);
+  });
+
   it('keeps unknown unique predicates on the per-record path', () => {
     const index = {
       fieldIds: ['owner-field'],

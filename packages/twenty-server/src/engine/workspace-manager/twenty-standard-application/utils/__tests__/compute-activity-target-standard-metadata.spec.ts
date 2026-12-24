@@ -7,6 +7,12 @@ const WORKSPACE_ID = '20202020-1111-4111-8111-111111111111';
 const TWENTY_STANDARD_APPLICATION_ID = '20202020-2222-4222-8222-222222222222';
 const NOW = '2024-01-01T00:00:00.000Z';
 
+const TARGET_COLUMN_NAMES = [
+  'targetPersonId',
+  'targetCompanyId',
+  'targetOpportunityId',
+];
+
 describe('Activity target standard metadata build', () => {
   const { allFlatEntityMaps } =
     computeTwentyStandardApplicationAllFlatEntityMaps({
@@ -69,17 +75,18 @@ describe('Activity target standard metadata build', () => {
   ] as const)(
     'allows only one live $objectName row per target',
     ({ indexes }) => {
-      for (const { universalIdentifier } of indexes) {
+      for (const [index, { universalIdentifier }] of indexes.entries()) {
+        const liveTargetWhereClause = `"deletedAt" IS NULL AND "${TARGET_COLUMN_NAMES[index]}" IS NOT NULL`;
         const indexMetadata =
           allFlatEntityMaps.flatIndexMaps.byUniversalIdentifier[
             universalIdentifier
           ];
 
         expect(indexMetadata).toMatchObject({ isUnique: true });
-        expect(indexMetadata?.indexWhereClause).toBe('"deletedAt" IS NULL');
+        expect(indexMetadata?.indexWhereClause).toBe(liveTargetWhereClause);
         expect(
           validateAndReturnIndexWhereClause(indexMetadata?.indexWhereClause),
-        ).toBe('"deletedAt" IS NULL');
+        ).toBe(liveTargetWhereClause);
       }
     },
   );
