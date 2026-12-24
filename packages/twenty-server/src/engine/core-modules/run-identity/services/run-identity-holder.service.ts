@@ -15,7 +15,6 @@ export class RunIdentityHolderService {
     private readonly settingPermissionsService: SettingPermissionsService,
   ) {}
 
-  // Holding an identity means it reaches nothing the caller couldn't already reach or grant
   async isHeldByCaller({
     identity,
     authContext,
