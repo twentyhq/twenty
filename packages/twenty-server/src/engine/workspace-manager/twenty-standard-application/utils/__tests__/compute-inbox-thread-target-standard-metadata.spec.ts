@@ -109,10 +109,10 @@ describe('agent chat thread target workspace metadata', () => {
 
   it.each(LEGS)(
     'keeps one live link per thread and $objectName',
-    ({ leg, uniqueIndexName }) => {
+    ({ leg, joinColumnName, uniqueIndexName }) => {
       expect(findIndex(uniqueIndexName)).toMatchObject({
         isUnique: true,
-        indexWhereClause: '"deletedAt" IS NULL',
+        indexWhereClause: `"deletedAt" IS NULL AND "${joinColumnName}" IS NOT NULL`,
       });
       expect(getIndexedFieldUniversalIdentifiers(uniqueIndexName)).toEqual([
         fields.thread.universalIdentifier,

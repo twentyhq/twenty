@@ -317,10 +317,10 @@ describe('Call standard metadata build', () => {
   });
 
   it('allows only one live call target row per target', () => {
-    for (const indexName of [
-      'callPersonUniqueIndex',
-      'callCompanyUniqueIndex',
-      'callOpportunityUniqueIndex',
+    for (const [indexName, targetJoinColumnName] of [
+      ['callPersonUniqueIndex', 'targetPersonId'],
+      ['callCompanyUniqueIndex', 'targetCompanyId'],
+      ['callOpportunityUniqueIndex', 'targetOpportunityId'],
     ] as const) {
       expect(
         allFlatEntityMaps.flatIndexMaps.byUniversalIdentifier[
@@ -328,7 +328,7 @@ describe('Call standard metadata build', () => {
         ],
       ).toMatchObject({
         isUnique: true,
-        indexWhereClause: '"deletedAt" IS NULL',
+        indexWhereClause: `"deletedAt" IS NULL AND "${targetJoinColumnName}" IS NOT NULL`,
       });
     }
   });
