@@ -53,7 +53,9 @@ const getRateLimitDelayMs = async (
         }),
       );
     }
-  } catch {}
+  } catch {
+    // An HTTP 429 may contain a proxy's plain-text body instead of GraphQL errors.
+  }
 
   return response.status === 429 ? headerDelayMs : undefined;
 };
