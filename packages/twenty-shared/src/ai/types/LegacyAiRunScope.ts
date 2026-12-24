@@ -1,6 +1,6 @@
 import { type z } from 'zod';
 
-import { type legacyAiRunScopeSchema } from '@/ai/schemas/internal/legacy-ai-run-scope-schema';
+import { type legacyAiRunScopeSchema } from '@/application/internal/legacyAiRunScopeSchema';
 
 export type LegacyAiRunScope = z.infer<typeof legacyAiRunScopeSchema>;
 

@@ -2,7 +2,7 @@
 
 import { Injectable } from '@nestjs/common';
 
-import { aiRunScopeSchema } from 'twenty-shared/ai';
+import { aiRunScopeSchema } from 'twenty-shared/application';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import {

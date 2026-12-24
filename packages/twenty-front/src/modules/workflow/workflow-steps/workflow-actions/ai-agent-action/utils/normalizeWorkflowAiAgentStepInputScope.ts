@@ -1,5 +1,5 @@
 import { type WorkflowAiAgentStepInput } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/types/WorkflowAiAgentStepInput';
-import { aiRunScopeSchema } from 'twenty-shared/ai';
+import { aiRunScopeSchema } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 
 // steps saved before the 2-76 upgrade can still hold a legacy scope
