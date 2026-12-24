@@ -1,3 +1,5 @@
+import { isDefined } from 'twenty-shared/utils';
+
 import { ApplicationRegistrationSourceType } from 'src/engine/core-modules/application/application-registration/enums/application-registration-source-type.enum';
 import { resolveApplicationRoleId } from 'src/engine/permissions/internal/principal/utils/resolve-application-role-id.util';
 
@@ -19,8 +21,9 @@ const resolve = ({
     application: { id: applicationId, requestedRoleId, sourceType },
     workspaceCustomApplicationId: WORKSPACE_CUSTOM_APPLICATION_ID,
     roleIdsByTarget: {
-      targetApplicationId:
-        grantRoleId === undefined ? {} : { [applicationId]: [grantRoleId] },
+      targetApplicationId: isDefined(grantRoleId)
+        ? { [applicationId]: [grantRoleId] }
+        : {},
     },
   });
 
