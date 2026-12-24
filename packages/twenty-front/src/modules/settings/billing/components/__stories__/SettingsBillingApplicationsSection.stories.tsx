@@ -193,6 +193,11 @@ export const IncludedInPlan: Story = {
   },
 };
 
+const CATALOG_PROPS_BY_ITEMS: Record<string, Story['args']> = {
+  none: { applicationRows: [] },
+  'included in plan': { applicationRows: INCLUDED_APPLICATION_ROWS },
+};
+
 export const Catalog: Story = {
   decorators: [CatalogDecorator],
   parameters: {
@@ -212,12 +217,7 @@ export const Catalog: Story = {
         {
           name: 'items',
           values: ['paid apps', 'included in plan', 'none'],
-          props: (items: string) =>
-            items === 'none'
-              ? { applicationRows: [] }
-              : items === 'included in plan'
-                ? { applicationRows: INCLUDED_APPLICATION_ROWS }
-                : {},
+          props: (items: string) => CATALOG_PROPS_BY_ITEMS[items] ?? {},
         },
       ],
     },

@@ -1,6 +1,7 @@
 /* @license Enterprise */
 
 import { type ApplicationBillingPrice } from 'twenty-shared/application';
+import { isDefined } from 'twenty-shared/utils';
 
 import { BillingProductKey } from 'src/engine/core-modules/billing/enums/billing-product-key.enum';
 import { BillingUsageType } from 'src/engine/core-modules/billing/enums/billing-usage-type.enum';
@@ -42,7 +43,7 @@ const buildInclusions = ({
       ['application-id', connectedAccountCount],
     ]),
     planApplicationBillingByApplicationUniversalIdentifier: new Map(
-      planApplicationPrice
+      isDefined(planApplicationPrice)
         ? [
             [
               APPLICATION_UNIVERSAL_IDENTIFIER,
@@ -51,25 +52,23 @@ const buildInclusions = ({
           ]
         : [],
     ),
-    billingSubscriptionItems:
-      billedQuantity === undefined
-        ? []
-        : [
-            {
-              id: 'item-id',
-              quantity: billedQuantity,
-              billingProduct: {
-                metadata: {
-                  productKey: BillingProductKey.APPLICATION,
-                  priceUsageBased: BillingUsageType.LICENSED,
-                  applicationUniversalIdentifier:
-                    APPLICATION_UNIVERSAL_IDENTIFIER,
-                  applicationPriceUniversalIdentifier:
-                    price.universalIdentifier,
-                },
+    billingSubscriptionItems: !isDefined(billedQuantity)
+      ? []
+      : [
+          {
+            id: 'item-id',
+            quantity: billedQuantity,
+            billingProduct: {
+              metadata: {
+                productKey: BillingProductKey.APPLICATION,
+                priceUsageBased: BillingUsageType.LICENSED,
+                applicationUniversalIdentifier:
+                  APPLICATION_UNIVERSAL_IDENTIFIER,
+                applicationPriceUniversalIdentifier: price.universalIdentifier,
               },
             },
-          ],
+          },
+        ],
   }).map(
     ({ billingSubscriptionItemId, freeQuantity, includedInPlanQuantity }) => ({
       billingSubscriptionItemId,

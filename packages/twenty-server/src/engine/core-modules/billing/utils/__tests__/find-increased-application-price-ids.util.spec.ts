@@ -1,5 +1,7 @@
 /* @license Enterprise */
 
+import { isDefined } from 'twenty-shared/utils';
+
 import { findIncreasedApplicationPriceIds } from 'src/engine/core-modules/billing/utils/find-increased-application-price-ids.util';
 
 const findIncreasedIds = ({
@@ -10,7 +12,7 @@ const findIncreasedIds = ({
   updatedQuantity?: number;
 }) => {
   const buildItems = (quantity?: number) =>
-    quantity === undefined ? [] : [{ stripeProductId: 'product', quantity }];
+    isDefined(quantity) ? [{ stripeProductId: 'product', quantity }] : [];
 
   return findIncreasedApplicationPriceIds({
     targetApplicationProducts: [
