@@ -114,6 +114,7 @@ describe('aircallWebhookHandler', () => {
         role: 'FROM',
         handle: '+18001234567',
         displayName: null,
+        personId: null,
         workspaceMemberId: null,
       },
       {
@@ -122,10 +123,57 @@ describe('aircallWebhookHandler', () => {
         role: 'TO',
         handle: '+33176111111',
         displayName: 'John Doe',
+        personId: null,
         workspaceMemberId: 'member-1',
       },
     ]);
   });
+
+  it.each([
+    {
+      name: 'main',
+      phones: {
+        primaryPhoneNumber: '8001234567',
+        primaryPhoneCallingCode: '+1',
+      },
+    },
+    {
+      name: 'additional',
+      phones: {
+        primaryPhoneNumber: '611223344',
+        primaryPhoneCallingCode: '+33',
+        additionalPhones: [{ number: '8001234567', callingCode: '+1' }],
+      },
+    },
+  ])(
+    'should link the person who has the number as $name phone',
+    async ({ phones }) => {
+      fakeCoreApi.people.push(
+        {
+          id: 'person-other-country',
+          phones: {
+            primaryPhoneNumber: '8001234567',
+            primaryPhoneCallingCode: '+44',
+          },
+        },
+        {
+          id: 'person-1',
+          name: { firstName: 'Gary', lastName: 'Jennings' },
+          phones,
+        },
+      );
+
+      await deliver({ body: { ...CALL_ENDED, token: TOKEN } });
+
+      expect([...fakeCoreApi.calls.values()]).toMatchObject([
+        { title: 'Call with Gary Jennings' },
+      ]);
+      expect([...fakeCoreApi.callParticipants.values()]).toMatchObject([
+        { role: 'FROM', personId: 'person-1' },
+        { role: 'TO', personId: null },
+      ]);
+    },
+  );
 
   it('should keep a participant that was deleted in Twenty deleted', async () => {
     const body = { ...CALL_ENDED, token: TOKEN };
