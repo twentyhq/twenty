@@ -671,12 +671,12 @@ msgstr "{amount} /월"
 #. js-lingui-id: E+HNmQ
 #: src/modules/marketplace/utils/buildApplicationPricingLines.ts
 msgid "{amount} / month per account"
-msgstr ""
+msgstr "{amount} / 계정당 월"
 
 #. js-lingui-id: pl+4zf
 #: src/modules/marketplace/utils/buildApplicationPricingLines.ts
 msgid "{amount} / month per member"
-msgstr ""
+msgstr "{amount} / 멤버당 월"
 
 #. js-lingui-id: WhHyQh
 #: src/modules/settings/roles/role-settings/components/SettingsRoleSettingsDeleteRoleConfirmationModalSubtitle.tsx
@@ -780,6 +780,11 @@ msgstr "{callRecordingHours, plural, other {{formattedCallRecordingHours}시간}
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalConfirmation.tsx
 msgid "{cardCount, plural, one {Approve # action?} other {Approve # actions?}}"
 msgstr "{cardCount, plural, other {#개 작업을 승인하시겠습니까?}}"
+
+#. js-lingui-id: QzLd18
+#: src/modules/object-record/object-filter-dropdown/utils/getCategoryFilterDisplayValue.ts
+msgid "{categoryCount, plural, one {# category} other {# categories}}"
+msgstr ""
 
 #. js-lingui-id: JdxLs0
 #: src/modules/activities/emails/components/ChatThreadDisconnectedBanner.tsx
@@ -1085,17 +1090,17 @@ msgstr "{importContactsCallRecordingHours, plural, other {{formattedImportContac
 #. js-lingui-id: Vbiz5V
 #: src/modules/marketplace/utils/getPlanQuantityLines.ts
 msgid "{includedPerWorkspace, plural, one {Your plan includes # free account for the workspace} other {Your plan includes # free accounts for the workspace}}"
-msgstr ""
+msgstr "{includedPerWorkspace, plural, other {요금제에는 워크스페이스당 무료 계정 #개가 포함됩니다}}"
 
 #. js-lingui-id: XGE6Zp
 #: src/modules/marketplace/utils/getPlanQuantityLines.ts
 msgid "{includedPerWorkspace, plural, one {Your plan includes # free member} other {Your plan includes # free members}}"
-msgstr ""
+msgstr "{includedPerWorkspace, plural, other {요금제에 무료 멤버 #명이 포함됩니다}}"
 
 #. js-lingui-id: 4Skn8g
 #: src/modules/marketplace/utils/getPlanQuantityLines.ts
 msgid "{includedPerWorkspaceMember, plural, one {Your plan includes # free account per member} other {Your plan includes # free accounts per member}}"
-msgstr ""
+msgstr "{includedPerWorkspaceMember, plural, other {요금제에 멤버당 무료 계정 #개가 포함됩니다}}"
 
 #. js-lingui-id: m+qcrh
 #. placeholder {0}: formatNumber(installCount)
@@ -1345,12 +1350,12 @@ msgstr "{fieldCount}개 필드 중 {prefilledCount}개가 미리 채워짐"
 #. js-lingui-id: /dqTlP
 #: src/modules/marketplace/utils/buildApplicationPricingLines.ts
 msgid "{priceLabel}, first {freeQuantity} free"
-msgstr ""
+msgstr "{priceLabel}, 처음 {freeQuantity}개 무료"
 
 #. js-lingui-id: E48Rs1
 #: src/modules/marketplace/utils/buildApplicationPricingLines.ts
 msgid "{priceLabel}, included in your plan"
-msgstr ""
+msgstr "{priceLabel}, 요금제에 포함됨"
 
 #. js-lingui-id: NOJJ2Z
 #: src/modules/views/editable-chip/components/EditableSortChip.tsx
@@ -4011,6 +4016,8 @@ msgstr "모든 사용자"
 
 #. js-lingui-id: OkVTu6
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+#: src/modules/views/all-views/components/ViewPillBar.tsx
+#: src/modules/views/all-views/components/ViewPillBar.tsx
 #: src/modules/views/view-picker/components/InboxViewPicker.tsx
 #: src/modules/views/view-picker/components/InboxViewPicker.tsx
 msgid "All views"
@@ -4184,7 +4191,7 @@ msgstr "명령 메뉴({commandMenuShortcut}) 또는 {logConsoleShortcut}을 통�
 #. js-lingui-id: cr+uNJ
 #: src/modules/marketplace/utils/buildApplicationPricingLines.ts
 msgid "Also uses credits from your workspace"
-msgstr ""
+msgstr "워크스페이스의 크레딧도 사용합니다"
 
 #. js-lingui-id: u/DP73
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
@@ -5823,7 +5830,7 @@ msgstr "크레딧을 워크스페이스에 청구"
 #. js-lingui-id: jDj7ps
 #: src/modules/marketplace/utils/buildApplicationBillingSummary.ts
 msgid "Bill nothing extra: the {price} price is included in your plan"
-msgstr ""
+msgstr "추가 비용 없음: {price} 가격은 요금제에 포함되어 있습니다"
 
 #. js-lingui-id: XJj77g
 #: src/modules/marketplace/utils/buildApplicationBillingSummary.ts
@@ -15848,6 +15855,11 @@ msgstr "보낸 사람"
 msgid "From {0}, you will be charged {priceLabel}."
 msgstr "{0}부터 {priceLabel}이 청구됩니다."
 
+#. js-lingui-id: w1dDYQ
+#: src/modules/views/all-views/components/ViewPill.tsx
+msgid "From {applicationName}"
+msgstr ""
+
 #. js-lingui-id: aCXNJO
 #: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
 msgid "From {minimumDisplay} to {maximumDisplay} credits, ${unitPriceDisplay} per credit."
@@ -22823,6 +22835,7 @@ msgstr "서버에서 응답이 없습니다"
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterValueInput.tsx
 #: src/modules/log-console/components/LogConsoleToolbar.tsx
 #: src/modules/log-console/components/LogConsoleToolbar.tsx
+#: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownCategorySelect.tsx
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownCountrySelect.tsx
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownCurrencySelect.tsx
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownOptionSelect.tsx
@@ -25851,6 +25864,11 @@ msgstr "비공개"
 msgid "Private records"
 msgstr "비공개 레코드"
 
+#. js-lingui-id: u1df8v
+#: src/modules/views/all-views/components/ViewPill.tsx
+msgid "Private view"
+msgstr ""
+
 #. js-lingui-id: 3fPjUY
 #: src/modules/settings/billing/constants/BillingPlanLabels.ts
 #: src/modules/settings/billing/constants/BillingPlanLabels.ts
@@ -28736,6 +28754,11 @@ msgstr "워크스페이스 이름, 서브도메인 또는 ID로 검색..."
 #: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
 msgid "Search calendars"
 msgstr "캘린더 검색"
+
+#. js-lingui-id: 7IVpWV
+#: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownCategorySelect.tsx
+msgid "Search category"
+msgstr ""
 
 #. js-lingui-id: zIEXXG
 #: src/modules/side-panel/pages/move-ai-chat-to-channel/components/SidePanelMoveAiChatToChannelPage.tsx
@@ -37473,6 +37496,11 @@ msgstr "워크스페이스 이름"
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceContent.tsx
 msgid "Workspace upgrade health"
 msgstr "워크스페이스 업그레이드 상태"
+
+#. js-lingui-id: Ji0kKk
+#: src/modules/views/all-views/components/ViewPill.tsx
+msgid "Workspace view"
+msgstr ""
 
 #. js-lingui-id: QZi0YX
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownVisibilityContent.tsx

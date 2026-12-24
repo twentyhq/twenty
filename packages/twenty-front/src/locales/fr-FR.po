@@ -671,12 +671,12 @@ msgstr "{amount} / mois"
 #. js-lingui-id: E+HNmQ
 #: src/modules/marketplace/utils/buildApplicationPricingLines.ts
 msgid "{amount} / month per account"
-msgstr ""
+msgstr "{amount} / mois par compte"
 
 #. js-lingui-id: pl+4zf
 #: src/modules/marketplace/utils/buildApplicationPricingLines.ts
 msgid "{amount} / month per member"
-msgstr ""
+msgstr "{amount} / mois par membre"
 
 #. js-lingui-id: WhHyQh
 #: src/modules/settings/roles/role-settings/components/SettingsRoleSettingsDeleteRoleConfirmationModalSubtitle.tsx
@@ -780,6 +780,11 @@ msgstr "{callRecordingHours, plural, one {{formattedCallRecordingHours} heure} o
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalConfirmation.tsx
 msgid "{cardCount, plural, one {Approve # action?} other {Approve # actions?}}"
 msgstr "{cardCount, plural, one {Approuver # action ?} other {Approuver # actions ?}}"
+
+#. js-lingui-id: QzLd18
+#: src/modules/object-record/object-filter-dropdown/utils/getCategoryFilterDisplayValue.ts
+msgid "{categoryCount, plural, one {# category} other {# categories}}"
+msgstr ""
 
 #. js-lingui-id: JdxLs0
 #: src/modules/activities/emails/components/ChatThreadDisconnectedBanner.tsx
@@ -1085,17 +1090,17 @@ msgstr "{importContactsCallRecordingHours, plural, one {{formattedImportContacts
 #. js-lingui-id: Vbiz5V
 #: src/modules/marketplace/utils/getPlanQuantityLines.ts
 msgid "{includedPerWorkspace, plural, one {Your plan includes # free account for the workspace} other {Your plan includes # free accounts for the workspace}}"
-msgstr ""
+msgstr "{includedPerWorkspace, plural, one {Votre forfait comprend # compte gratuit pour l'espace de travail} other {Votre forfait comprend # comptes gratuits pour l'espace de travail}}"
 
 #. js-lingui-id: XGE6Zp
 #: src/modules/marketplace/utils/getPlanQuantityLines.ts
 msgid "{includedPerWorkspace, plural, one {Your plan includes # free member} other {Your plan includes # free members}}"
-msgstr ""
+msgstr "{includedPerWorkspace, plural, one {Votre forfait comprend # membre gratuit} other {Votre forfait comprend # membres gratuits}}"
 
 #. js-lingui-id: 4Skn8g
 #: src/modules/marketplace/utils/getPlanQuantityLines.ts
 msgid "{includedPerWorkspaceMember, plural, one {Your plan includes # free account per member} other {Your plan includes # free accounts per member}}"
-msgstr ""
+msgstr "{includedPerWorkspaceMember, plural, one {Votre forfait comprend # compte gratuit par membre} other {Votre forfait comprend # comptes gratuits par membre}}"
 
 #. js-lingui-id: m+qcrh
 #. placeholder {0}: formatNumber(installCount)
@@ -1345,12 +1350,12 @@ msgstr "{prefilledCount} champs sur {fieldCount} préremplis"
 #. js-lingui-id: /dqTlP
 #: src/modules/marketplace/utils/buildApplicationPricingLines.ts
 msgid "{priceLabel}, first {freeQuantity} free"
-msgstr ""
+msgstr "{priceLabel}, les {freeQuantity} premiers sont gratuits"
 
 #. js-lingui-id: E48Rs1
 #: src/modules/marketplace/utils/buildApplicationPricingLines.ts
 msgid "{priceLabel}, included in your plan"
-msgstr ""
+msgstr "{priceLabel}, inclus dans votre forfait"
 
 #. js-lingui-id: NOJJ2Z
 #: src/modules/views/editable-chip/components/EditableSortChip.tsx
@@ -4011,6 +4016,8 @@ msgstr "Tous les utilisateurs"
 
 #. js-lingui-id: OkVTu6
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+#: src/modules/views/all-views/components/ViewPillBar.tsx
+#: src/modules/views/all-views/components/ViewPillBar.tsx
 #: src/modules/views/view-picker/components/InboxViewPicker.tsx
 #: src/modules/views/view-picker/components/InboxViewPicker.tsx
 msgid "All views"
@@ -4184,7 +4191,7 @@ msgstr "Également disponible partout dans l'application depuis le menu de comma
 #. js-lingui-id: cr+uNJ
 #: src/modules/marketplace/utils/buildApplicationPricingLines.ts
 msgid "Also uses credits from your workspace"
-msgstr ""
+msgstr "Utilise également les crédits de votre espace de travail"
 
 #. js-lingui-id: u/DP73
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
@@ -5823,7 +5830,7 @@ msgstr "Facturer des crédits à votre espace de travail"
 #. js-lingui-id: jDj7ps
 #: src/modules/marketplace/utils/buildApplicationBillingSummary.ts
 msgid "Bill nothing extra: the {price} price is included in your plan"
-msgstr ""
+msgstr "Aucune facturation supplémentaire : le prix de {price} est inclus dans votre forfait"
 
 #. js-lingui-id: XJj77g
 #: src/modules/marketplace/utils/buildApplicationBillingSummary.ts
@@ -15848,6 +15855,11 @@ msgstr "De"
 msgid "From {0}, you will be charged {priceLabel}."
 msgstr "À partir du {0}, vous serez facturé de {priceLabel}."
 
+#. js-lingui-id: w1dDYQ
+#: src/modules/views/all-views/components/ViewPill.tsx
+msgid "From {applicationName}"
+msgstr ""
+
 #. js-lingui-id: aCXNJO
 #: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
 msgid "From {minimumDisplay} to {maximumDisplay} credits, ${unitPriceDisplay} per credit."
@@ -22823,6 +22835,7 @@ msgstr "Aucune réponse du serveur"
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterValueInput.tsx
 #: src/modules/log-console/components/LogConsoleToolbar.tsx
 #: src/modules/log-console/components/LogConsoleToolbar.tsx
+#: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownCategorySelect.tsx
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownCountrySelect.tsx
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownCurrencySelect.tsx
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownOptionSelect.tsx
@@ -25851,6 +25864,11 @@ msgstr "Privé"
 msgid "Private records"
 msgstr "Enregistrements privés"
 
+#. js-lingui-id: u1df8v
+#: src/modules/views/all-views/components/ViewPill.tsx
+msgid "Private view"
+msgstr ""
+
 #. js-lingui-id: 3fPjUY
 #: src/modules/settings/billing/constants/BillingPlanLabels.ts
 #: src/modules/settings/billing/constants/BillingPlanLabels.ts
@@ -28736,6 +28754,11 @@ msgstr "Rechercher par nom de l'espace de travail, sous-domaine ou identifiant..
 #: src/modules/ai-chat/tool-calls/components/AiChatSchedulingPreferences.tsx
 msgid "Search calendars"
 msgstr "Rechercher des calendriers"
+
+#. js-lingui-id: 7IVpWV
+#: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownCategorySelect.tsx
+msgid "Search category"
+msgstr ""
 
 #. js-lingui-id: zIEXXG
 #: src/modules/side-panel/pages/move-ai-chat-to-channel/components/SidePanelMoveAiChatToChannelPage.tsx
@@ -37475,6 +37498,11 @@ msgstr "Nom de l'espace de travail"
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceContent.tsx
 msgid "Workspace upgrade health"
 msgstr "État de santé des mises à niveau de l'espace de travail"
+
+#. js-lingui-id: Ji0kKk
+#: src/modules/views/all-views/components/ViewPill.tsx
+msgid "Workspace view"
+msgstr ""
 
 #. js-lingui-id: QZi0YX
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownVisibilityContent.tsx

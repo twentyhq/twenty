@@ -19,6 +19,7 @@ const BILLED_CONNECTED_ACCOUNT = {
   userWorkspaceId: 'jane-user-workspace-id',
   connectionProviderDisplayName: 'LinkedIn',
   billedAt: '2026-11-24T10:00:00.000Z',
+  billedPriceUniversalIdentifiers: ['price-id'],
 };
 
 const MONTHLY_CONNECTED_ACCOUNT_PRICE = {
@@ -132,7 +133,7 @@ describe('ConnectedAccountBillingNotificationService', () => {
         threadKey: 'billed-connected-accounts',
         idempotencyKey: 'connected-account-id:2026-11-24T10:00:00.000Z',
         title: 'LinkedIn connected accounts',
-        text: 'jane Doe connected the LinkedIn account jane@linkedin.com. It adds $7.00 / month per connected account to your workspace subscription.',
+        text: 'jane Doe connected the LinkedIn account jane@linkedin.com. It adds $7.00 / month to your workspace subscription.',
       },
     });
   });
