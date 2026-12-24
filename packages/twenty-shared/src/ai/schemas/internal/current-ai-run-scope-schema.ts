@@ -4,7 +4,4 @@ import { rolePermissionGrantsSchema } from '@/application/rolePermissionGrantsSc
 
 export const currentAiRunScopeSchema = z
   .strictObject(rolePermissionGrantsSchema.shape)
-  .omit({
-    canAccessAllInboxChannels: true,
-    canAccessAllAgentChatChannels: true,
-  });
+  .omit({ canAccessAllInboxChannels: true });

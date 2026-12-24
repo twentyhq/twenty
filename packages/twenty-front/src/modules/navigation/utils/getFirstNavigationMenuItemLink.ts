@@ -17,6 +17,7 @@ type GetFirstNavigationMenuItemLinkArgs = {
   navigationMenuItemsInDisplayOrder: NavigationMenuItem[];
   objectMetadataItems: EnrichedObjectMetadataItem[];
   views: Pick<View, 'id' | 'objectMetadataId' | 'key' | 'type' | 'position'>[];
+  isAllViewsEnabled: boolean;
   objectPermissionsByObjectMetadataId: Parameters<
     typeof getObjectPermissionsForObject
   >[0];
@@ -26,6 +27,7 @@ export const getFirstNavigationMenuItemLink = ({
   navigationMenuItemsInDisplayOrder,
   objectMetadataItems,
   views,
+  isAllViewsEnabled,
   objectPermissionsByObjectMetadataId,
 }: GetFirstNavigationMenuItemLinkArgs): string | null => {
   for (const item of navigationMenuItemsInDisplayOrder) {
@@ -64,6 +66,7 @@ export const getFirstNavigationMenuItemLink = ({
       item,
       objectMetadataItems,
       views,
+      isAllViewsEnabled,
     });
 
     if (isNonEmptyString(link)) {
