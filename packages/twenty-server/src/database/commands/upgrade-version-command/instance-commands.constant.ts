@@ -410,8 +410,9 @@ import { AddRunAsToWorkflowFastInstanceCommand } from 'src/database/commands/upg
 import { AddLogicFunctionRequiredPermissionFlagsFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-fast-1798099849356-add-logic-function-required-permission-flags';
 import { AddRoleApplicationFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-fast-1798099729356-add-role-application';
 import { BackfillRoleCanAccessAllApplicationsSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-slow-1798099789356-backfill-role-can-access-all-applications';
-import { AddPlanApplicationBillingToBillingSubscriptionFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-fast-1798118300000-add-plan-application-billing-to-billing-subscription';
-import { BackfillPlanApplicationBillingOfBillingSubscriptionsSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-slow-1798118300001-backfill-plan-application-billing-of-billing-subscriptions';
+import { RenameRoleCanAccessAllInboxChannelsFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-fast-1798119740117-rename-role-can-access-all-inbox-channels';
+import { AddPlanApplicationBillingToBillingSubscriptionFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-fast-1798120444064-add-plan-application-billing-to-billing-subscription';
+import { BackfillPlanApplicationBillingOfBillingSubscriptionsSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-slow-1798120444065-backfill-plan-application-billing-of-billing-subscriptions';
 
 export const INSTANCE_COMMANDS = [
   AddViewFieldGroupIdIndexOnViewFieldFastInstanceCommand,
@@ -824,6 +825,7 @@ export const INSTANCE_COMMANDS = [
   AddRoleApplicationFastInstanceCommand,
   BackfillRoleCanAccessAllApplicationsSlowInstanceCommand,
   AddLogicFunctionRequiredPermissionFlagsFastInstanceCommand,
+  RenameRoleCanAccessAllInboxChannelsFastInstanceCommand,
   AddPlanApplicationBillingToBillingSubscriptionFastInstanceCommand,
   BackfillPlanApplicationBillingOfBillingSubscriptionsSlowInstanceCommand,
 ];

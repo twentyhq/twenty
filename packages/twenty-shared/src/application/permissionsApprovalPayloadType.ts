@@ -12,8 +12,7 @@ export type ApprovedPermissions = {
   };
   canUpdateAllSettings: boolean;
   canAccessAllTools: boolean;
-  canAccessAllInboxChannels?: boolean;
-  canAccessAllAgentChatChannels: boolean;
+  canAccessAllInboxChannels: boolean;
   canAccessAllApplications: boolean;
   applicationPermissions: Required<ApplicationPermissionGrant>[];
   permissionFlagUniversalIdentifiers: string[];

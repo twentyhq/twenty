@@ -4,7 +4,7 @@ import { isCoreTablePresent } from 'src/database/commands/upgrade-version-comman
 import { RegisteredInstanceCommand } from 'src/engine/core-modules/upgrade/decorators/registered-instance-command.decorator';
 import { type SlowInstanceCommand } from 'src/engine/core-modules/upgrade/interfaces/slow-instance-command.interface';
 
-@RegisteredInstanceCommand('2.76.0', 1798118300001, { type: 'slow' })
+@RegisteredInstanceCommand('2.76.0', 1798120444065, { type: 'slow' })
 export class BackfillPlanApplicationBillingOfBillingSubscriptionsSlowInstanceCommand implements SlowInstanceCommand {
   public async runDataMigration(dataSource: DataSource): Promise<void> {
     // The billing tables only exist where billing is enabled

@@ -4,7 +4,7 @@ import { isCoreTablePresent } from 'src/database/commands/upgrade-version-comman
 import { RegisteredInstanceCommand } from 'src/engine/core-modules/upgrade/decorators/registered-instance-command.decorator';
 import { type FastInstanceCommand } from 'src/engine/core-modules/upgrade/interfaces/fast-instance-command.interface';
 
-@RegisteredInstanceCommand('2.76.0', 1798118300000)
+@RegisteredInstanceCommand('2.76.0', 1798120444064)
 export class AddPlanApplicationBillingToBillingSubscriptionFastInstanceCommand implements FastInstanceCommand {
   public async up(queryRunner: QueryRunner): Promise<void> {
     if (!(await isCoreTablePresent(queryRunner, 'billingSubscription'))) {

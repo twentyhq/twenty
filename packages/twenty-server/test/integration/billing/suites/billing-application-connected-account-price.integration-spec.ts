@@ -30,7 +30,7 @@ import { type ApplicationBillingPrice } from 'twenty-shared/application';
 import { PermissionFlagType } from 'twenty-shared/constants';
 import { ConnectedAccountProvider } from 'twenty-shared/types';
 
-import { BackfillPlanApplicationBillingOfBillingSubscriptionsSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-slow-1798118300001-backfill-plan-application-billing-of-billing-subscriptions';
+import { BackfillPlanApplicationBillingOfBillingSubscriptionsSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-slow-1798120444065-backfill-plan-application-billing-of-billing-subscriptions';
 import { type ConnectedAccountBillingNotificationService } from 'src/engine/core-modules/application/connected-account-billing-notification/connected-account-billing-notification.service';
 import { ConnectionProviderExceptionCode } from 'src/engine/core-modules/application/connection-provider/connection-provider-exception-code.enum';
 import { type ConnectionProviderConnectedAccountService } from 'src/engine/core-modules/application/connection-provider/connection-provider-connected-account.service';
