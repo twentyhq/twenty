@@ -18,7 +18,7 @@ import { SelectableList } from '@/ui/layout/selectable-list/components/Selectabl
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { type Meta, type StoryObj } from '@storybook/react-vite';
 import { useStore } from 'jotai';
-import { graphql, HttpResponse } from 'msw';
+import { graphql, http, HttpResponse } from 'msw';
 import { useContext, useEffect, useState } from 'react';
 import { expect, fn, userEvent, waitFor, within } from 'storybook/test';
 import { SidePanelPages } from 'twenty-shared/types';
@@ -218,6 +218,25 @@ const ChangeRecordAvatarFlow = ({
   );
 };
 
+const updatePersonAvatarHandler = graphql.mutation(
+  'UpdateOnePerson',
+  ({ variables }) => {
+    updatePersonAvatar(variables.input.mark);
+
+    return HttpResponse.json({
+      data: {
+        updatePerson: {
+          ...mockedPersonRecords[0],
+          mark: {
+            ...EMPTY_PERSON_AVATAR,
+            iconName: variables.input.mark.iconName,
+          },
+        },
+      },
+    });
+  },
+);
+
 const meta = {
   title: 'Modules/SidePanel/ChangeRecordAvatarFlow',
   component: ChangeRecordAvatarFlow,
@@ -232,24 +251,7 @@ const meta = {
   parameters: {
     container: { width: 420, height: 600 },
     msw: {
-      handlers: [
-        graphql.mutation('UpdateOnePerson', ({ variables }) => {
-          updatePersonAvatar(variables.input.mark);
-
-          return HttpResponse.json({
-            data: {
-              updatePerson: {
-                ...mockedPersonRecords[0],
-                mark: {
-                  ...EMPTY_PERSON_AVATAR,
-                  iconName: variables.input.mark.iconName,
-                },
-              },
-            },
-          });
-        }),
-        ...graphqlMocks.handlers,
-      ],
+      handlers: [updatePersonAvatarHandler, ...graphqlMocks.handlers],
     },
   },
   beforeEach: () => {
@@ -266,14 +268,12 @@ export const PicksAnIconFromTheCommand: Story = {
 
     await userEvent.click(await body.findByText('Change avatar'));
 
-    const popup = await body.findByRole('dialog', { name: 'Avatar' });
-
     await userEvent.type(
-      within(popup).getByRole('searchbox', { name: 'Search icon' }),
+      await body.findByRole('searchbox', { name: 'Search icon' }),
       'Rocket',
     );
     await userEvent.click(
-      await within(popup).findByRole('option', { name: 'Icon Rocket' }),
+      await body.findByRole('button', { name: 'Icon Rocket' }),
     );
 
     await waitFor(() =>
@@ -282,7 +282,81 @@ export const PicksAnIconFromTheCommand: Story = {
       ),
     );
     await waitFor(() =>
-      expect(body.queryByRole('dialog')).not.toBeInTheDocument(),
+      expect(body.getByRole('button', { name: 'Icon Rocket' })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      ),
+    );
+    expect(body.queryByRole('dialog')).not.toBeInTheDocument();
+  },
+};
+
+export const DropsAnImage: Story = {
+  parameters: {
+    msw: {
+      handlers: [
+        graphql.mutation('CreateFileUpload', () =>
+          HttpResponse.json({
+            data: {
+              createFileUpload: {
+                __typename: 'FileUploadTarget',
+                fileId: 'uploaded-file-id',
+                uploadUrl: 'https://upload.example.com/uploaded-file-id',
+                contentType: 'image/png',
+              },
+            },
+          }),
+        ),
+        http.put(
+          'https://upload.example.com/uploaded-file-id',
+          () => new HttpResponse(null, { status: 200 }),
+        ),
+        graphql.mutation('CompleteFileUpload', () =>
+          HttpResponse.json({
+            data: {
+              completeFileUpload: {
+                __typename: 'FileWithSignedUrl',
+                id: 'uploaded-file-id',
+                path: 'files/logo.png',
+                size: 4,
+                createdAt: '2026-12-22T00:00:00.000Z',
+                url: 'https://example.com/logo.png',
+              },
+            },
+          }),
+        ),
+        updatePersonAvatarHandler,
+        ...graphqlMocks.handlers,
+      ],
+    },
+  },
+  play: async ({ canvasElement }) => {
+    const body = within(canvasElement.ownerDocument.body);
+
+    await userEvent.click(await body.findByText('Change avatar'));
+    await userEvent.click(await body.findByRole('radio', { name: 'Image' }));
+
+    const droppedImages = new DataTransfer();
+    droppedImages.items.add(
+      new File(['logo'], 'logo.png', { type: 'image/png' }),
+    );
+
+    // fireEvent.drop swaps the DataTransfer for an empty one in a real browser
+    (await body.findByText('Drop an image here')).dispatchEvent(
+      new DragEvent('drop', {
+        bubbles: true,
+        cancelable: true,
+        dataTransfer: droppedImages,
+      }),
+    );
+
+    await waitFor(() =>
+      expect(updatePersonAvatar).toHaveBeenCalledWith(
+        expect.objectContaining({
+          iconName: null,
+          files: [{ fileId: 'uploaded-file-id', label: 'logo.png' }],
+        }),
+      ),
     );
   },
 };
