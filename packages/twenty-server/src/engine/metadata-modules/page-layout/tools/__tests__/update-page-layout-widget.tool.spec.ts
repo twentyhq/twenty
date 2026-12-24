@@ -101,6 +101,9 @@ describe('update_page_layout_widget tool', () => {
 
     expect(result).toMatchObject({
       success: true,
+      message: expect.stringContaining(
+        'name each unchanged widget and explain why',
+      ),
       result: {
         widgetId: WIDGET_ID,
         objectMetadataId: OPPORTUNITY_OBJECT_ID,
@@ -190,6 +193,7 @@ describe('update_page_layout_widget tool', () => {
     });
 
     expect(result.success).toBe(true);
+    expect(result.message).toBe('Widget "Widget" updated');
     expect(
       deps.pageLayoutToolService.computePageLayoutIdentifierMaps,
     ).not.toHaveBeenCalled();

@@ -188,6 +188,22 @@ describe('get_dashboard tool', () => {
       context: { workspaceId: WORKSPACE_ID, authContext: AUTH_CONTEXT },
     });
 
+    expect(result.result).toHaveProperty('widgetSummary', [
+      {
+        tab: 'Tab',
+        widgets: [
+          { title: 'Widget', type: 'GRAPH', objectName: 'company' },
+          { title: 'Widget 2', type: 'GRAPH', objectName: 'company' },
+        ],
+      },
+      {
+        tab: 'Details',
+        widgets: [
+          { title: 'Table', type: 'RECORD_TABLE', objectName: 'person' },
+          { title: 'Info', type: 'IFRAME', objectName: undefined },
+        ],
+      },
+    ]);
     expect(result).toMatchObject({
       success: true,
       result: {

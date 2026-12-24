@@ -245,9 +245,16 @@ export class UpdatePageLayoutWidgetTool extends BaseTool<
         authContext: context.authContext,
       });
 
+      const hasChartFilter =
+        isDefined(configuration) &&
+        'filter' in configuration &&
+        isDefined(configuration.filter);
+
       return {
         success: true,
-        message: `Widget "${widget.title}" updated`,
+        message: hasChartFilter
+          ? `Widget "${widget.title}" updated. For dashboard-wide filters, use get_dashboard's widgetSummary to name each unchanged widget and explain why. Report failed updates separately.`
+          : `Widget "${widget.title}" updated`,
         result: {
           widgetId: widget.id,
           title: widget.title,

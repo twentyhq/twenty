@@ -234,6 +234,14 @@ export class GetDashboardTool extends BaseTool<typeof getDashboardSchema> {
             createdAt: dashboard.createdAt,
             updatedAt: dashboard.updatedAt,
           },
+          widgetSummary: tabs.map((tab) => ({
+            tab: tab.title,
+            widgets: tab.widgets.map(({ title, type, objectName }) => ({
+              title,
+              type,
+              objectName,
+            })),
+          })),
           layout: { id: pageLayout.id, name: pageLayout.name, tabs },
         },
       };
