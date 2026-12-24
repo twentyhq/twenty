@@ -78,4 +78,8 @@ export const SETTINGS_ADMIN_FEATURE_FLAG_METADATA: Record<
     label: msg`Application pricing settings`,
     description: msg`Let developers set the prices of their applications in the registration settings instead of the manifest.`,
   },
+  [FeatureFlagKey.IS_APPLICATION_LAMBDA_ENABLED]: {
+    label: msg`One Lambda per application`,
+    description: msg`Run all the logic functions of an installed application in a single Lambda instead of one Lambda per function.`,
+  },
 };

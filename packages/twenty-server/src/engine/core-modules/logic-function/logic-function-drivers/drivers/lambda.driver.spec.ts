@@ -8,6 +8,7 @@ import {
 import { Logger } from '@nestjs/common';
 import { isDefined } from 'twenty-shared/utils';
 
+import { ApplicationRegistrationSourceType } from 'src/engine/core-modules/application/application-registration/enums/application-registration-source-type.enum';
 import { CacheLockService } from 'src/engine/core-modules/cache-lock/cache-lock.service';
 import {
   LambdaDriver,
@@ -18,10 +19,14 @@ import { LambdaAwsClientService } from 'src/engine/core-modules/logic-function/l
 import { LambdaLayerManagerService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-layer-manager.service';
 import { LambdaNetworkService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-network.service';
 import { EGRESS_PROXY_URL_ENV_VARIABLE_NAME } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/constants/lambda-driver.constant';
+import { getApplicationLambdaExecutorName } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-application-lambda-executor-name.util';
 import { verifyEgressProxyToken } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/verify-egress-proxy-token.util';
 import { getWorkflowCodeStepLogicFunctionId } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/get-workflow-code-step-logic-function-id.util';
 import { type TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
-import { LOGIC_FUNCTION_RUNTIME } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
+import {
+  LOGIC_FUNCTION_RUNTIME,
+  LogicFunctionExecutionMode,
+} from 'src/engine/metadata-modules/logic-function/logic-function.entity';
 import {
   LogicFunctionException,
   LogicFunctionExceptionCode,
@@ -260,7 +265,7 @@ describe('LambdaDriver', () => {
     expect(functionNames[1]).toBe('workspace-builder');
   });
 
-  it('deletes an application code step executor under its prefixed name', async () => {
+  it('deletes the code step executor and the shared executor of an application', async () => {
     jest
       .spyOn(LambdaLayerManagerService.prototype, 'deleteSdkLayer')
       .mockResolvedValue();
@@ -274,7 +279,59 @@ describe('LambdaDriver', () => {
       applicationUniversalIdentifier: 'application-universal-identifier',
     });
 
-    expect(functionNames).toEqual([`workflow-code-step-${codeStepExecutorId}`]);
+    expect(functionNames).toEqual([
+      `workflow-code-step-${codeStepExecutorId}`,
+      getApplicationLambdaExecutorName({
+        workspaceId: 'workspace-id',
+        applicationUniversalIdentifier: 'application-universal-identifier',
+      }),
+    ]);
+  });
+
+  it('does not create the shared executor of an application uninstalled while waiting for the build lock', async () => {
+    const flatApplication = {
+      id: 'application-id',
+      universalIdentifier: 'application-universal-identifier',
+      sourceType: ApplicationRegistrationSourceType.NPM,
+      allowedOutboundHosts: null,
+      deletedAt: null,
+    };
+    const flatLogicFunctionMaps = {
+      byUniversalIdentifier: {
+        'logic-function-universal-identifier': {
+          id: 'logic-function-id',
+          applicationId: flatApplication.id,
+          deletedAt: null,
+          executionMode: LogicFunctionExecutionMode.PREBUILT,
+          isBuildUpToDate: true,
+          builtHandlerPath: 'dist/index.mjs',
+          checksum: 'a'.repeat(32),
+        },
+      },
+    };
+
+    jest
+      .spyOn(LambdaAwsClientService.prototype, 'getFunction')
+      .mockResolvedValue(undefined);
+    jest
+      .spyOn(driverOptions.workspaceCacheService, 'getOrRecompute')
+      .mockResolvedValueOnce({
+        flatApplicationMaps: {
+          byId: { [flatApplication.id]: flatApplication },
+        },
+        flatLogicFunctionMaps,
+      } as never)
+      .mockResolvedValue({
+        flatApplicationMaps: { byId: {} },
+        flatLogicFunctionMaps,
+      } as never);
+
+    await driver.warmUpApplication({
+      workspaceId: 'workspace-id',
+      applicationId: flatApplication.id,
+    });
+
+    expect(commands).toEqual([]);
   });
 
   it('warms up an executor without naming a handler to run', async () => {

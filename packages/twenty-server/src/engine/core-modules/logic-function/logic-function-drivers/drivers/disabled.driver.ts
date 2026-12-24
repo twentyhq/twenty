@@ -12,6 +12,8 @@ import {
 } from 'src/engine/metadata-modules/logic-function/logic-function.exception';
 
 export class DisabledDriver implements LogicFunctionDriver {
+  readonly hasApplicationExecutor = false;
+
   constructor(
     private readonly secureHttpClientService: SecureHttpClientService,
   ) {}
@@ -48,6 +50,8 @@ export class DisabledDriver implements LogicFunctionDriver {
   async ensureExecutorUpToDate(): Promise<void> {}
 
   async warmUp(): Promise<void> {}
+
+  async warmUpApplication(): Promise<void> {}
 
   // Disabling logic functions must not disable workflow HTTP steps.
   async executeHttpRequest(

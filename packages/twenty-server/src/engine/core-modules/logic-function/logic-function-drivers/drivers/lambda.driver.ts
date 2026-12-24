@@ -14,6 +14,7 @@ import {
   WARM_UP_INVOKE_TIMEOUT_MS,
 } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/constants/lambda-driver.constant';
 import { type LambdaNetworkService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-network.service';
+import { LambdaApplicationExecutorService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-application-executor.service';
 import { LambdaAwsClientService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-aws-client.service';
 import { LambdaExecutorCodeService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-executor-code.service';
 import { LambdaExecutorConfigurationService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-executor-configuration.service';
@@ -40,6 +41,7 @@ import {
   type LogicFunctionTranspileParams,
   type LogicFunctionTranspileResult,
   type LogicFunctionEnsureExecutorUpToDateParams,
+  type LogicFunctionWarmUpApplicationParams,
   type LogicFunctionWarmUpParams,
 } from 'src/engine/core-modules/logic-function/logic-function-drivers/interfaces/logic-function-driver.interface';
 import {
@@ -73,12 +75,15 @@ export {
 } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/types/lambda-driver.type';
 
 export class LambdaDriver implements LogicFunctionDriver {
+  readonly hasApplicationExecutor = true;
+
   private readonly logger = new Logger(LambdaDriver.name);
 
   private readonly awsClient: LambdaAwsClientService;
   private readonly toolFunctions: LambdaToolFunctionsService;
   private readonly layerManager: LambdaLayerManagerService;
   private readonly executorManager: LambdaExecutorManagerService;
+  private readonly applicationExecutor: LambdaApplicationExecutorService;
   private readonly logicFunctionResourceService: LogicFunctionResourceService;
   private readonly lambdaNetworkService: LambdaNetworkService;
 
@@ -115,6 +120,11 @@ export class LambdaDriver implements LogicFunctionDriver {
         options.logicFunctionResourceService,
       ),
       options.cacheLockService,
+      options.workspaceCacheService,
+    );
+    this.applicationExecutor = new LambdaApplicationExecutorService(
+      this.executorManager,
+      options.lambdaNetworkService,
       options.workspaceCacheService,
     );
   }
@@ -159,6 +169,12 @@ export class LambdaDriver implements LogicFunctionDriver {
       workspaceId,
       applicationUniversalIdentifier,
     });
+
+    // Last, as waiting for a build in progress can time out.
+    await this.applicationExecutor.delete({
+      workspaceId,
+      applicationUniversalIdentifier,
+    });
   }
 
   async ensureExecutorUpToDate({
@@ -169,10 +185,12 @@ export class LambdaDriver implements LogicFunctionDriver {
     isEgressProxyEnabled: boolean;
   }): Promise<void> {
     await this.executorManager.ensureExecutorUpToDate({
-      executorDefinition:
-        getLogicFunctionLambdaExecutorDefinition(flatLogicFunction),
-      flatApplication,
-      isEgressProxied: this.isEgressProxied(isEgressProxyEnabled),
+      context: {
+        executorDefinition:
+          getLogicFunctionLambdaExecutorDefinition(flatLogicFunction),
+        flatApplication,
+        isEgressProxied: this.isEgressProxied(isEgressProxyEnabled),
+      },
     });
   }
 
@@ -191,23 +209,52 @@ export class LambdaDriver implements LogicFunctionDriver {
   }: LogicFunctionWarmUpParams): Promise<void> {
     // No handlerName: an executor deployed before warm-up support then throws instead of running the handler.
     // The proxy token matches the runs': loading the bundle in the VPC can reach the internet only through it.
-    const warmUpPayload: LambdaDriverWarmUpPayload = {
-      isWarmUp: true,
-      env: {
-        ...env,
-        ...(await this.buildEgressProxyEnv({
-          flatLogicFunction,
-          proxiedOutboundHosts,
-          timeoutMs: WARM_UP_INVOKE_TIMEOUT_MS,
-        })),
+    await this.invokeWarmUp({
+      functionName: getLambdaExecutorFunctionName(flatLogicFunction),
+      warmUpPayload: {
+        isWarmUp: true,
+        env: {
+          ...env,
+          ...(await this.buildEgressProxyEnv({
+            flatLogicFunction,
+            proxiedOutboundHosts,
+            timeoutMs: WARM_UP_INVOKE_TIMEOUT_MS,
+          })),
+        },
       },
-    };
+      secretValues,
+    });
+  }
 
+  async warmUpApplication(
+    params: LogicFunctionWarmUpApplicationParams,
+  ): Promise<void> {
+    const functionName = await this.applicationExecutor.ensureUpToDate(params);
+
+    if (isDefined(functionName)) {
+      await this.invokeWarmUp({
+        functionName,
+        // No bundle and no variables: a warm-up runs no code of the application.
+        warmUpPayload: { isWarmUp: true, skipsBundle: true, env: {} },
+        secretValues: [],
+      });
+    }
+  }
+
+  private async invokeWarmUp({
+    functionName,
+    warmUpPayload,
+    secretValues,
+  }: {
+    functionName: string;
+    warmUpPayload: LambdaDriverWarmUpPayload;
+    secretValues: string[];
+  }): Promise<void> {
     try {
       const lambdaClient = await this.awsClient.getLambdaClient();
       const result = await lambdaClient.send(
         new InvokeCommand({
-          FunctionName: getLambdaExecutorFunctionName(flatLogicFunction),
+          FunctionName: functionName,
           Payload: JSON.stringify(warmUpPayload),
         }),
         { abortSignal: AbortSignal.timeout(WARM_UP_INVOKE_TIMEOUT_MS) },
@@ -215,7 +262,7 @@ export class LambdaDriver implements LogicFunctionDriver {
 
       if (isDefined(result.FunctionError)) {
         this.logger.warn(
-          `Warm-up of function '${flatLogicFunction.id}' failed while loading its bundle: ${redactSecretValues(
+          `Warm-up of function '${functionName}' failed while loading its bundle: ${redactSecretValues(
             {
               text: result.Payload?.transformToString() ?? result.FunctionError,
               secretValues,
@@ -225,7 +272,7 @@ export class LambdaDriver implements LogicFunctionDriver {
       }
     } catch (error) {
       this.logger.warn(
-        `Warm-up invoke of function '${flatLogicFunction.id}' failed: ${redactSecretValues(
+        `Warm-up invoke of function '${functionName}' failed: ${redactSecretValues(
           {
             text: error instanceof Error ? error.message : String(error),
             secretValues,
@@ -270,10 +317,12 @@ export class LambdaDriver implements LogicFunctionDriver {
       const buildStart = Date.now();
 
       await this.executorManager.ensureExecutorUpToDate({
-        executorDefinition:
-          getLogicFunctionLambdaExecutorDefinition(flatLogicFunction),
-        flatApplication,
-        isEgressProxied,
+        context: {
+          executorDefinition:
+            getLogicFunctionLambdaExecutorDefinition(flatLogicFunction),
+          flatApplication,
+          isEgressProxied,
+        },
       });
       buildExecutorMs = Date.now() - buildStart;
 

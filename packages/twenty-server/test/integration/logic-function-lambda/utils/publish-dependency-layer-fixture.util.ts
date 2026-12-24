@@ -27,6 +27,22 @@ export const publishDependencyLayerFixture = async ({
     throw new Error(`Custom application ${id} has no yarn.lock checksum`);
   }
 
+  await publishNamedDependencyLayerFixture({
+    lambdaClient,
+    layerName: getLambdaWorkspaceCustomSharedDepsLayerName({
+      yarnLockChecksum,
+      namespace: resourceNamespace,
+    }),
+  });
+};
+
+export const publishNamedDependencyLayerFixture = async ({
+  lambdaClient,
+  layerName,
+}: {
+  lambdaClient: Lambda;
+  layerName: string;
+}): Promise<void> => {
   const buildDirectory = await fs.mkdtemp(join(tmpdir(), 'deps-layer-'));
   const packageDirectory = join(
     buildDirectory,
@@ -52,10 +68,7 @@ export const publishDependencyLayerFixture = async ({
     await createZipFile(join(buildDirectory, 'layer'), zipPath);
 
     await lambdaClient.publishLayerVersion({
-      LayerName: getLambdaWorkspaceCustomSharedDepsLayerName({
-        yarnLockChecksum,
-        namespace: resourceNamespace,
-      }),
+      LayerName: layerName,
       Content: { ZipFile: await fs.readFile(zipPath) },
       CompatibleRuntimes: [LOGIC_FUNCTION_RUNTIME],
     });

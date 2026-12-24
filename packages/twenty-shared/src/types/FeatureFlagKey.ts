@@ -20,4 +20,6 @@ export enum FeatureFlagKey {
   IS_METADATA_SHARING_ENABLED = 'IS_METADATA_SHARING_ENABLED',
   // TODO(@martmull): turn on once installs and the marketplace read registration.billingPrices, then remove
   IS_APPLICATION_REGISTRATION_PRICING_ENABLED = 'IS_APPLICATION_REGISTRATION_PRICING_ENABLED',
+  // TODO(@martmull): remove once every workspace runs its packaged applications in one Lambda each
+  IS_APPLICATION_LAMBDA_ENABLED = 'IS_APPLICATION_LAMBDA_ENABLED',
 }

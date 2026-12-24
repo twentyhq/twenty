@@ -17,6 +17,7 @@ import {
   type LogicFunctionExecutionContext,
   type LogicFunctionRetryContext,
 } from 'twenty-shared/logic-function';
+import { FeatureFlagKey } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { Repository } from 'typeorm';
 import { v4 } from 'uuid';
@@ -26,6 +27,7 @@ import {
   type LogicFunctionTranspileParams,
   type LogicFunctionTranspileResult,
   type LogicFunctionEnsureExecutorUpToDateParams,
+  type LogicFunctionWarmUpApplicationParams,
 } from 'src/engine/core-modules/logic-function/logic-function-drivers/interfaces/logic-function-driver.interface';
 
 import { CoreEntityCacheService } from 'src/engine/core-entity-cache/services/core-entity-cache.service';
@@ -267,6 +269,42 @@ export class LogicFunctionExecutorService {
       secretValues,
       proxiedOutboundHosts,
     });
+  }
+
+  async isApplicationExecutorEnabled(workspaceId: string): Promise<boolean> {
+    if (
+      !this.logicFunctionDriverFactory.getCurrentDriver().hasApplicationExecutor
+    ) {
+      return false;
+    }
+
+    const { featureFlagsMap } = await this.workspaceCacheService.getOrRecompute(
+      workspaceId,
+      ['featureFlagsMap'],
+    );
+
+    return (
+      featureFlagsMap[FeatureFlagKey.IS_APPLICATION_LAMBDA_ENABLED] === true
+    );
+  }
+
+  async warmUpApplication({
+    workspaceId,
+    applicationId,
+  }: LogicFunctionWarmUpApplicationParams): Promise<void> {
+    // The cache skips soft-deleted workspaces, whose resources may already be cleaned up.
+    if (
+      !isDefined(
+        await this.coreEntityCacheService.get('workspaceEntity', workspaceId),
+      ) ||
+      !(await this.isApplicationExecutorEnabled(workspaceId))
+    ) {
+      return;
+    }
+
+    await this.logicFunctionDriverFactory
+      .getCurrentDriver()
+      .warmUpApplication({ workspaceId, applicationId });
   }
 
   private async getWarmUpParams({

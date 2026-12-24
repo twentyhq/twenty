@@ -6,4 +6,6 @@ export type LambdaExecutorDefinition = {
   bundles: LambdaExecutorBundle[];
   // Undefined when the code comes with each run instead of being installed.
   bundleChecksum: string | undefined;
+  minimumExecutorVersion: number;
+  shouldVerifyBundles: boolean;
 };

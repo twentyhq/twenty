@@ -69,6 +69,10 @@ import {
   type ApplicationLifecycleHookJobData,
 } from 'src/engine/core-modules/logic-function/logic-function-trigger/jobs/application-lifecycle-hook.job';
 import {
+  WARM_UP_APPLICATION_JOB_NAME,
+  type WarmUpApplicationJobData,
+} from 'src/engine/core-modules/logic-function/logic-function-warm-up/jobs/warm-up-application.job-constants';
+import {
   WARM_UP_LOGIC_FUNCTION_JOB_NAME,
   WARM_UP_LOGIC_FUNCTION_JOB_OPTIONS,
   type WarmUpLogicFunctionJobData,
@@ -81,6 +85,7 @@ import { MessageQueueService } from 'src/engine/core-modules/message-queue/servi
 import { MetricsService } from 'src/engine/core-modules/metrics/metrics.service';
 import { MetricsKeys } from 'src/engine/core-modules/metrics/types/metrics-keys.type';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
+import { type WorkspaceMigration } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/workspace-migration.type';
 
 @Injectable()
 export class ApplicationInstallService {
@@ -626,13 +631,7 @@ export class ApplicationInstallService {
         },
       );
 
-      await this.enqueueLogicFunctionWarmUp({
-        workspaceId: params.workspaceId,
-        applicationId: application.id,
-        applicationUniversalIdentifier: application.universalIdentifier,
-        logicFunctionUniversalIdentifiers:
-          findLogicFunctionUniversalIdentifiersToWarmUp(workspaceMigration),
-      });
+      await this.enqueueWarmUp({ application, workspaceMigration });
 
       await progressReporter.reportStepCompleted('FINALIZE');
 
@@ -750,22 +749,48 @@ export class ApplicationInstallService {
     }
   }
 
-  private async enqueueLogicFunctionWarmUp({
-    workspaceId,
-    applicationId,
-    applicationUniversalIdentifier,
-    logicFunctionUniversalIdentifiers,
+  private async enqueueWarmUp({
+    application: {
+      id: applicationId,
+      universalIdentifier: applicationUniversalIdentifier,
+      workspaceId,
+    },
+    workspaceMigration,
   }: {
-    workspaceId: string;
-    applicationId: string;
-    applicationUniversalIdentifier: string;
-    logicFunctionUniversalIdentifiers: string[];
+    application: Pick<
+      ApplicationEntity,
+      'id' | 'universalIdentifier' | 'workspaceId'
+    >;
+    workspaceMigration: WorkspaceMigration;
   }): Promise<void> {
-    if (logicFunctionUniversalIdentifiers.length === 0) {
-      return;
-    }
-
     try {
+      // Whatever changed, even only the SDK client, one job brings the application's Lambda up to date.
+      if (
+        await this.logicFunctionExecutorService.isApplicationExecutorEnabled(
+          workspaceId,
+        )
+      ) {
+        await this.lambdaManagementQueueService.add<WarmUpApplicationJobData>(
+          WARM_UP_APPLICATION_JOB_NAME,
+          { workspaceId, applicationId },
+          {
+            ...WARM_UP_LOGIC_FUNCTION_JOB_OPTIONS,
+            id: `warm-up-application-${applicationId}`,
+            workspaceId,
+            applicationUniversalIdentifier,
+          },
+        );
+
+        return;
+      }
+
+      const logicFunctionUniversalIdentifiers =
+        findLogicFunctionUniversalIdentifiersToWarmUp(workspaceMigration);
+
+      if (logicFunctionUniversalIdentifiers.length === 0) {
+        return;
+      }
+
       await this.lambdaManagementQueueService.bulkAdd<WarmUpLogicFunctionJobData>(
         WARM_UP_LOGIC_FUNCTION_JOB_NAME,
         logicFunctionUniversalIdentifiers.map(

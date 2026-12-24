@@ -9,7 +9,6 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import {
-  LAMBDA_EXECUTOR_MINIMUM_VERSION,
   LAMBDA_EXECUTOR_VERSION,
   LAMBDA_EXECUTOR_VERSION_TAG,
   LAMBDA_PREBUILT_BUNDLE_CHECKSUM_TAG,
@@ -18,11 +17,16 @@ import { type LambdaAwsClientService } from 'src/engine/core-modules/logic-funct
 import { type LambdaExecutorBundle } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/types/lambda-executor-bundle.type';
 import { type LambdaExecutorContext } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/types/lambda-executor-context.type';
 import { type LambdaExecutorDefinition } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/types/lambda-executor-definition.type';
+import { isLambdaBundleMatchingChecksum } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/is-lambda-bundle-matching-checksum.util';
 import { copyExecutor } from 'src/engine/core-modules/logic-function/logic-function-drivers/utils/copy-executor';
 import { createZipFile } from 'src/engine/core-modules/logic-function/logic-function-drivers/utils/create-zip-file';
 import { TemporaryDirManager } from 'src/engine/core-modules/logic-function/logic-function-drivers/utils/temporary-dir-manager';
 import { toPrebuiltBundleInstallException } from 'src/engine/core-modules/logic-function/logic-function-drivers/utils/to-prebuilt-bundle-install-exception';
 import { type LogicFunctionResourceService } from 'src/engine/core-modules/logic-function/logic-function-resource/logic-function-resource.service';
+import {
+  LogicFunctionException,
+  LogicFunctionExceptionCode,
+} from 'src/engine/metadata-modules/logic-function/logic-function.exception';
 
 export class LambdaExecutorCodeService {
   constructor(
@@ -31,14 +35,14 @@ export class LambdaExecutorCodeService {
   ) {}
 
   isInstalled({
-    executorDefinition: { bundleChecksum },
+    executorDefinition: { bundleChecksum, minimumExecutorVersion },
     lambdaExecutor,
   }: {
     executorDefinition: LambdaExecutorDefinition;
     lambdaExecutor: Pick<GetFunctionCommandOutput, 'Tags'>;
   }): boolean {
     return (
-      !this.isExecutorOutdated(lambdaExecutor) &&
+      !this.isExecutorOutdated({ lambdaExecutor, minimumExecutorVersion }) &&
       (!isDefined(bundleChecksum) ||
         lambdaExecutor.Tags?.[LAMBDA_PREBUILT_BUNDLE_CHECKSUM_TAG] ===
           bundleChecksum)
@@ -57,7 +61,7 @@ export class LambdaExecutorCodeService {
   }
 
   async buildZip({
-    executorDefinition: { workspaceId, bundles },
+    executorDefinition: { workspaceId, bundles, shouldVerifyBundles },
     flatApplication,
   }: LambdaExecutorContext): Promise<Uint8Array> {
     const temporaryDirManager = new TemporaryDirManager();
@@ -67,16 +71,33 @@ export class LambdaExecutorCodeService {
     try {
       await copyExecutor(sourceTemporaryDir);
 
-      for (const bundle of bundles) {
-        const bundlePath = join(sourceTemporaryDir, bundle.filePath);
+      await Promise.all(
+        bundles.map(async (bundle) => {
+          const bundlePath = join(sourceTemporaryDir, bundle.filePath);
+          const bundleCode = await this.getBundleCode({
+            bundle,
+            workspaceId,
+            flatApplication,
+          });
 
-        await fs.mkdir(dirname(bundlePath), { recursive: true });
-        await fs.writeFile(
-          bundlePath,
-          await this.getBundleCode({ bundle, workspaceId, flatApplication }),
-          'utf8',
-        );
-      }
+          // An install stores the new bundles before the metadata that names them.
+          if (
+            shouldVerifyBundles &&
+            !isLambdaBundleMatchingChecksum({
+              bundleCode,
+              checksum: bundle.checksum,
+            })
+          ) {
+            throw new LogicFunctionException(
+              `Stored bundle of function '${bundle.logicFunctionId}' does not match its checksum ${bundle.checksum}`,
+              LogicFunctionExceptionCode.LOGIC_FUNCTION_PREBUILT_BUNDLE_NOT_INSTALLED,
+            );
+          }
+
+          await fs.mkdir(dirname(bundlePath), { recursive: true });
+          await fs.writeFile(bundlePath, bundleCode, 'utf8');
+        }),
+      );
 
       await createZipFile(sourceTemporaryDir, lambdaZipPath);
 
@@ -128,16 +149,20 @@ export class LambdaExecutorCodeService {
   }
 
   // A Lambda on a newer executor, left by a newer pod during a rollout, is used as is.
-  private isExecutorOutdated(
-    lambdaExecutor: Pick<GetFunctionCommandOutput, 'Tags'>,
-  ): boolean {
+  private isExecutorOutdated({
+    lambdaExecutor,
+    minimumExecutorVersion,
+  }: {
+    lambdaExecutor: Pick<GetFunctionCommandOutput, 'Tags'>;
+    minimumExecutorVersion: number;
+  }): boolean {
     const deployedVersion = Number(
       lambdaExecutor.Tags?.[LAMBDA_EXECUTOR_VERSION_TAG],
     );
 
     return (
       !Number.isInteger(deployedVersion) ||
-      deployedVersion < LAMBDA_EXECUTOR_MINIMUM_VERSION
+      deployedVersion < minimumExecutorVersion
     );
   }
 }

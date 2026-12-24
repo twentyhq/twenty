@@ -9,7 +9,10 @@ export const getLambdaDepsLayerName = ({
   flatApplication,
   namespace,
 }: {
-  flatApplication: FlatApplication;
+  flatApplication: Pick<
+    FlatApplication,
+    'universalIdentifier' | 'yarnLockChecksum' | 'packageJsonChecksum'
+  >;
   namespace?: string;
 }): string =>
   buildLambdaResourceName({

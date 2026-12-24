@@ -69,7 +69,14 @@ export type LogicFunctionDeleteApplicationResourcesParams = {
   applicationUniversalIdentifier: string;
 };
 
+export type LogicFunctionWarmUpApplicationParams = {
+  workspaceId: string;
+  applicationId: string;
+};
+
 export interface LogicFunctionDriver {
+  // Whether the driver can run all the prebuilt functions of an application in one executor.
+  readonly hasApplicationExecutor: boolean;
   delete(flatLogicFunction: ExecutableFlatLogicFunction): Promise<void>;
   deleteApplicationResources(
     params: LogicFunctionDeleteApplicationResourcesParams,
@@ -90,6 +97,9 @@ export interface LogicFunctionDriver {
     },
   ): Promise<void>;
   warmUp(params: LogicFunctionWarmUpParams): Promise<void>;
+  warmUpApplication(
+    params: LogicFunctionWarmUpApplicationParams,
+  ): Promise<void>;
   executeHttpRequest(request: HttpEgressRequest): Promise<HttpEgressResponse>;
 }
 

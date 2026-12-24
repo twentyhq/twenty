@@ -1,6 +1,7 @@
 import { Test } from '@nestjs/testing';
 import { getRepositoryToken } from '@nestjs/typeorm';
 
+import { FeatureFlagKey } from 'twenty-shared/types';
 import { WorkspaceActivationStatus } from 'twenty-shared/workspace';
 
 import { CoreEntityCacheService } from 'src/engine/core-entity-cache/services/core-entity-cache.service';
@@ -390,5 +391,73 @@ describe('LogicFunctionExecutorService.warmUp', () => {
       }),
     ).rejects.toThrow('Lambda down');
     expect(driverWarmUp).not.toHaveBeenCalled();
+  });
+});
+
+describe('LogicFunctionExecutorService.warmUpApplication', () => {
+  const warmUpApplication = async ({
+    workspace = { id: 'workspace-id' },
+    hasApplicationExecutor = true,
+    isFeatureFlagEnabled = true,
+  }: {
+    workspace?: { id: string } | null;
+    hasApplicationExecutor?: boolean;
+    isFeatureFlagEnabled?: boolean;
+  } = {}) => {
+    const driverWarmUpApplication = jest.fn().mockResolvedValue(undefined);
+
+    const testingModule = await Test.createTestingModule({
+      providers: [
+        LogicFunctionExecutorService,
+        {
+          provide: LogicFunctionDriverFactory,
+          useValue: {
+            getCurrentDriver: () => ({
+              hasApplicationExecutor,
+              warmUpApplication: driverWarmUpApplication,
+            }),
+          },
+        },
+        {
+          provide: CoreEntityCacheService,
+          useValue: { get: jest.fn().mockResolvedValue(workspace) },
+        },
+        {
+          provide: WorkspaceCacheService,
+          useValue: {
+            getOrRecompute: jest.fn().mockResolvedValue({
+              featureFlagsMap: {
+                [FeatureFlagKey.IS_APPLICATION_LAMBDA_ENABLED]:
+                  isFeatureFlagEnabled,
+              },
+            }),
+          },
+        },
+      ],
+    })
+      .useMocker(() => ({}))
+      .compile();
+
+    await testingModule.get(LogicFunctionExecutorService).warmUpApplication({
+      workspaceId: 'workspace-id',
+      applicationId: 'application-id',
+    });
+
+    return driverWarmUpApplication;
+  };
+
+  it('warms up the executor of the application', async () => {
+    expect(await warmUpApplication()).toHaveBeenCalledWith({
+      workspaceId: 'workspace-id',
+      applicationId: 'application-id',
+    });
+  });
+
+  it.each([
+    ['the workspace is deleted', { workspace: null }],
+    ['the feature flag is off', { isFeatureFlagEnabled: false }],
+    ['the driver has no such executor', { hasApplicationExecutor: false }],
+  ])('does nothing when %s', async (_, options) => {
+    expect(await warmUpApplication(options)).not.toHaveBeenCalled();
   });
 });

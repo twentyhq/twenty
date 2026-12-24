@@ -56,6 +56,8 @@ import { toPrebuiltBundleInstallException } from 'src/engine/core-modules/logic-
 export { type LocalDriverOptions } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/local/types/local-driver.type';
 
 export class LocalDriver implements LogicFunctionDriver {
+  readonly hasApplicationExecutor = false;
+
   private readonly logicFunctionResourceService: LogicFunctionResourceService;
   private readonly layerManager: LocalLayerManagerService;
   private readonly childProcessRunner: LocalChildProcessRunnerService;
@@ -212,6 +214,8 @@ export class LocalDriver implements LogicFunctionDriver {
   async deleteApplicationResources(): Promise<void> {}
 
   async warmUp(): Promise<void> {}
+
+  async warmUpApplication(): Promise<void> {}
 
   async ensureExecutorUpToDate({
     flatLogicFunction,

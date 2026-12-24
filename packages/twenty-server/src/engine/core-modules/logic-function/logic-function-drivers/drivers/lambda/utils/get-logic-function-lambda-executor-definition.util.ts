@@ -1,6 +1,9 @@
 import { isNonEmptyString } from '@sniptt/guards';
 
-import { PREBUILT_BUNDLE_FILE_NAME } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/constants/lambda-driver.constant';
+import {
+  LAMBDA_EXECUTOR_MINIMUM_VERSION,
+  PREBUILT_BUNDLE_FILE_NAME,
+} from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/constants/lambda-driver.constant';
 import { type LambdaExecutorDefinition } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/types/lambda-executor-definition.type';
 import { getLambdaExecutorFunctionName } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-lambda-executor-function-name.util';
 import { type ExecutableFlatLogicFunction } from 'src/engine/core-modules/logic-function/logic-function-drivers/types/executable-flat-logic-function.type';
@@ -23,15 +26,15 @@ export const getLogicFunctionLambdaExecutorDefinition = (
 ): LambdaExecutorDefinition => {
   const { id, workspaceId, executionMode, builtHandlerPath, checksum } =
     flatLogicFunction;
-  const functionName = getLambdaExecutorFunctionName(flatLogicFunction);
+  const executor = {
+    functionName: getLambdaExecutorFunctionName(flatLogicFunction),
+    workspaceId,
+    minimumExecutorVersion: LAMBDA_EXECUTOR_MINIMUM_VERSION,
+    shouldVerifyBundles: false,
+  };
 
   if (executionMode !== LogicFunctionExecutionMode.PREBUILT) {
-    return {
-      functionName,
-      workspaceId,
-      bundles: [],
-      bundleChecksum: undefined,
-    };
+    return { ...executor, bundles: [], bundleChecksum: undefined };
   }
 
   if (!isNonEmptyString(checksum)) {
@@ -42,8 +45,7 @@ export const getLogicFunctionLambdaExecutorDefinition = (
   }
 
   return {
-    functionName,
-    workspaceId,
+    ...executor,
     bundles: [
       {
         logicFunctionId: id,

@@ -18,6 +18,7 @@ import {
   BUILD_LOCK_MAX_RETRIES,
   BUILD_LOCK_RETRY_MS,
   BUILD_LOCK_TTL_MS,
+  DELETE_LOCK_MAX_RETRIES,
   EXECUTOR_CONFIGURATION_TIMEOUT_IN_SECONDS,
   EXECUTOR_LAMBDA_MEMORY_MB,
   EXECUTOR_LAMBDA_TIMEOUT_SECONDS,
@@ -72,22 +73,43 @@ export class LambdaExecutorManagerService {
     await this.awsClient.clearFunctionCache(functionName);
   }
 
-  async ensureExecutorUpToDate(context: LambdaExecutorContext): Promise<void> {
+  // Waits for a build in progress, which would otherwise recreate the Lambda.
+  async deleteOnceBuilt(functionName: string): Promise<void> {
+    await this.withBuildLock({
+      functionName,
+      maxRetries: DELETE_LOCK_MAX_RETRIES,
+      callback: () => this.delete(functionName),
+    });
+  }
+
+  // refreshContext returns undefined once there is nothing left to build, and so does this with false.
+  async ensureExecutorUpToDate({
+    context,
+    refreshContext = () => this.refreshFlatApplication(context),
+  }: {
+    context: LambdaExecutorContext;
+    refreshContext?: () => Promise<LambdaExecutorContext | undefined>;
+  }): Promise<boolean> {
     if (isExecutorUpToDate(await this.getExecutorState(context))) {
-      return;
+      return true;
     }
 
     const { functionName } = context.executorDefinition;
-    const lockKey = `lambda-build:${functionName}`;
 
     try {
-      await this.cacheLockService.withLock(
-        async () => {
+      return await this.withBuildLock({
+        functionName,
+        maxRetries: BUILD_LOCK_MAX_RETRIES,
+        callback: async () => {
           // Refresh the application before re-checking: another process may
           // have rebuilt the SDK layer (and cleared isSdkLayerStale) while we
           // were waiting for the lock, and our request-time snapshot cannot
           // see it. Without this, every queued waiter rebuilds again.
-          const refreshedContext = await this.refreshContext(context);
+          const refreshedContext = await refreshContext();
+
+          if (!isDefined(refreshedContext)) {
+            return false;
+          }
 
           // The cached function can predate a create or update still running
           // on AWS, and Lambda rejects a new update until that one finishes.
@@ -97,7 +119,7 @@ export class LambdaExecutorManagerService {
           const executorState = await this.getExecutorState(refreshedContext);
 
           if (isExecutorUpToDate(executorState)) {
-            return;
+            return true;
           }
 
           try {
@@ -108,14 +130,10 @@ export class LambdaExecutorManagerService {
           } finally {
             await this.awsClient.clearFunctionCache(functionName);
           }
+
+          return true;
         },
-        lockKey,
-        {
-          ttl: BUILD_LOCK_TTL_MS,
-          ms: BUILD_LOCK_RETRY_MS,
-          maxRetries: BUILD_LOCK_MAX_RETRIES,
-        },
-      );
+      });
     } catch (error) {
       const isLockAcquisitionTimeout =
         error instanceof CacheLockException &&
@@ -127,21 +145,41 @@ export class LambdaExecutorManagerService {
 
       // Lock wait budget exhausted. If concurrent builds left the executor in
       // a usable state, proceed with the invocation instead of failing it.
-      const executorState = await this.getExecutorState(
-        await this.refreshContext(context),
-      );
+      const refreshedContext = await refreshContext();
 
-      if (!isExecutorUpToDate(executorState)) {
+      if (!isDefined(refreshedContext)) {
+        return false;
+      }
+
+      if (!isExecutorUpToDate(await this.getExecutorState(refreshedContext))) {
         throw error;
       }
 
       this.logger.warn(
-        `Lock acquisition timed out for ${lockKey} but executor is up to date, proceeding`,
+        `Lock acquisition timed out for ${functionName} but executor is up to date, proceeding`,
       );
+
+      return true;
     }
   }
 
-  private async refreshContext(
+  private async withBuildLock<TResult>({
+    functionName,
+    maxRetries,
+    callback,
+  }: {
+    functionName: string;
+    maxRetries: number;
+    callback: () => Promise<TResult>;
+  }): Promise<TResult> {
+    return this.cacheLockService.withLock(
+      callback,
+      `lambda-build:${functionName}`,
+      { ttl: BUILD_LOCK_TTL_MS, ms: BUILD_LOCK_RETRY_MS, maxRetries },
+    );
+  }
+
+  private async refreshFlatApplication(
     context: LambdaExecutorContext,
   ): Promise<LambdaExecutorContext> {
     const { flatApplicationMaps } =

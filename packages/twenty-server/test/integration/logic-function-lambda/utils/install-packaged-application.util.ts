@@ -1,0 +1,91 @@
+import { createHash } from 'crypto';
+
+import { type Lambda } from '@aws-sdk/client-lambda';
+import { publishNamedDependencyLayerFixture } from 'test/integration/logic-function-lambda/utils/publish-dependency-layer-fixture.util';
+import { buildBaseManifest } from 'test/integration/metadata/suites/application/utils/build-base-manifest.util';
+import { createAppTarball } from 'test/integration/metadata/suites/application/utils/create-app-tarball.util';
+import { installApplication } from 'test/integration/metadata/suites/application/utils/install-application.util';
+import { uploadAppTarball } from 'test/integration/metadata/suites/application/utils/upload-app-tarball.util';
+import { computePackageJsonChecksum } from 'twenty-shared/application';
+
+import { getLambdaDepsLayerName } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-lambda-deps-layer-name.util';
+
+export type PackagedLogicFunction = {
+  universalIdentifier: string;
+  bundle: string;
+};
+
+export const computeBundleChecksum = (bundle: string): string =>
+  createHash('md5').update(bundle).digest('hex');
+
+export const installPackagedApplication = async ({
+  lambdaClient,
+  resourceNamespace,
+  applicationUniversalIdentifier,
+  roleId,
+  version,
+  logicFunctions,
+}: {
+  lambdaClient: Lambda;
+  resourceNamespace: string;
+  applicationUniversalIdentifier: string;
+  roleId: string;
+  version: string;
+  logicFunctions: PackagedLogicFunction[];
+}): Promise<void> => {
+  const packageJson = JSON.stringify({
+    name: `test-packaged-${applicationUniversalIdentifier}`,
+    version,
+  });
+
+  // Building the real layer would run yarn install against the npm registry.
+  await publishNamedDependencyLayerFixture({
+    lambdaClient,
+    layerName: getLambdaDepsLayerName({
+      flatApplication: {
+        universalIdentifier: applicationUniversalIdentifier,
+        yarnLockChecksum: null,
+        packageJsonChecksum: computePackageJsonChecksum(packageJson),
+      },
+      namespace: resourceNamespace,
+    }),
+  });
+
+  const tarballBuffer = await createAppTarball({
+    'manifest.json': JSON.stringify(
+      buildBaseManifest({
+        appId: applicationUniversalIdentifier,
+        roleId,
+        overrides: {
+          logicFunctions: logicFunctions.map(
+            ({ universalIdentifier, bundle }) => ({
+              universalIdentifier,
+              name: universalIdentifier,
+              handlerName: 'main',
+              sourceHandlerPath: `src/${universalIdentifier}.ts`,
+              builtHandlerPath: `src/${universalIdentifier}.mjs`,
+              builtHandlerChecksum: computeBundleChecksum(bundle),
+            }),
+          ),
+        },
+      }),
+    ),
+    'package.json': packageJson,
+    ...Object.fromEntries(
+      logicFunctions.flatMap(({ universalIdentifier, bundle }) => [
+        [`src/${universalIdentifier}.ts`, bundle],
+        [`src/${universalIdentifier}.mjs`, bundle],
+      ]),
+    ),
+  });
+
+  await uploadAppTarball({
+    tarballBuffer,
+    universalIdentifier: applicationUniversalIdentifier,
+    expectToFail: false,
+  });
+  await installApplication({
+    input: { universalIdentifier: applicationUniversalIdentifier },
+    expectToFail: false,
+  });
+};

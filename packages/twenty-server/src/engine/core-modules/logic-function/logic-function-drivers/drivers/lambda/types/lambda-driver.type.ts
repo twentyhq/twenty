@@ -21,6 +21,7 @@ export type LambdaDriverExecutorPayload = {
 
 export type LambdaDriverWarmUpPayload = {
   isWarmUp: true;
+  skipsBundle?: boolean;
   env: Record<string, string>;
 };
 
