@@ -3,7 +3,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 
 import { type IdentifiedAccount } from 'twenty-shared/application';
 import { ConnectedAccountProvider } from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 import { IsNull, Not, Repository } from 'typeorm';
 
 import { AppConnectionAccessService } from 'src/engine/core-modules/application/connection-provider/app-connection-access.service';
@@ -295,10 +295,15 @@ export class ConnectionProviderConnectedAccountService {
       );
     }
 
-    if (chargeOutcome.isCharged && shouldNotifyBilled) {
+    if (
+      shouldNotifyBilled &&
+      isNonEmptyArray(chargeOutcome.chargedPriceUniversalIdentifiers)
+    ) {
       this.emitBilled({
         connectedAccount: chargeOutcome.persisted,
         connectionProviderDisplayName: provider.displayName,
+        billedPriceUniversalIdentifiers:
+          chargeOutcome.chargedPriceUniversalIdentifiers,
       });
     }
 
@@ -314,12 +319,14 @@ export class ConnectionProviderConnectedAccountService {
       userWorkspaceId,
     },
     connectionProviderDisplayName,
+    billedPriceUniversalIdentifiers,
   }: {
     connectedAccount: Pick<
       ConnectedAccountEntity,
       'id' | 'workspaceId' | 'applicationId' | 'handle' | 'userWorkspaceId'
     >;
     connectionProviderDisplayName: string;
+    billedPriceUniversalIdentifiers: string[];
   }): void {
     if (!isDefined(applicationId)) {
       return;
@@ -335,6 +342,7 @@ export class ConnectionProviderConnectedAccountService {
           userWorkspaceId,
           connectionProviderDisplayName,
           billedAt: new Date().toISOString(),
+          billedPriceUniversalIdentifiers,
         },
       ],
       workspaceId,

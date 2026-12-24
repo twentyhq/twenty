@@ -64,12 +64,16 @@ export class ConnectedAccountBillingNotificationService {
     userWorkspaceId,
     connectionProviderDisplayName,
     billedAt,
+    billedPriceUniversalIdentifiers,
   }: NotifyBillingMembersArgs): Promise<void> {
-    const prices =
+    const prices = (
       await this.applicationBillingPriceService.findConnectedAccountPrices({
         workspaceId,
         applicationId,
-      });
+      })
+    ).filter(({ universalIdentifier }) =>
+      billedPriceUniversalIdentifiers.includes(universalIdentifier),
+    );
 
     if (!isNonEmptyArray(prices)) {
       return;

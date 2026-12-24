@@ -1195,6 +1195,16 @@ type BillingApplicationConnectedAccountOwner {
   userWorkspaceId: UUID!
 }
 
+type BillingApplicationInclusion {
+  applicationId: UUID!
+  applicationName: String!
+  billingSubscriptionItemId: UUID
+  freeQuantity: Int!
+  includedInPlanQuantity: Int!
+  pricePer: ApplicationBillingPriceUnit
+  priceUniversalIdentifier: String!
+}
+
 type BillingCreditOneTimeTopUp {
   """
   Stripe page where the customer completes a payment that needs their action
@@ -4834,6 +4844,7 @@ type Query {
   applicationSdkClientChecksums(applicationId: UUID!): SdkClientChecksums
   barChartData(input: BarChartDataInput!): BarChartData!
   billingApplicationConnectedAccountOwners: [BillingApplicationConnectedAccountOwner!]!
+  billingApplicationInclusions: [BillingApplicationInclusion!]!
   billingPartnerCode: BillingPartnerCode!
   billingPlans: [BillingPlan!]!
   billingPortalSession(forPaymentMethodUpdate: Boolean, returnUrlPath: String): BillingSession!
