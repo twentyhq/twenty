@@ -5,6 +5,7 @@ import {
   deleteCoreWorkflows,
   updateCoreWorkflowVersionTrigger,
 } from 'test/integration/graphql/suites/workflow/utils/core-workflow.util';
+import { runCoreWorkflowsAsMe } from 'test/integration/graphql/suites/workflow/utils/run-core-workflows-as-me.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
@@ -89,9 +90,9 @@ describe('Publishing a workflow that runs as someone else (e2e)', () => {
       "This workflow runs as Jony Ive. You can't publish as Jony Ive.",
     );
 
-    await query({
-      document: `mutation ($input: RunCoreWorkflowsAsMeInput!) { runCoreWorkflowsAsMe(input: $input) }`,
-      variables: { input: { coreWorkflowIds: [coreWorkflowId] } },
+    await runCoreWorkflowsAsMe({
+      coreWorkflowIds: [coreWorkflowId],
+      token: APPLE_JANE_ADMIN_ACCESS_TOKEN,
     });
 
     expect(await activate(coreWorkflowVersionId)).toEqual({

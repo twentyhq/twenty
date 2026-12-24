@@ -71,15 +71,21 @@ export class CoreWorkflowRunIdentityService {
       await this.findOneByCoreWorkflowId({ workspaceId, coreWorkflowId })
     )?.name;
 
+    if (!isDefined(name)) {
+      throw new WorkflowTriggerException(
+        'Nobody is set for this workflow to run as. A member can choose "Publish and run as me" in the app',
+        WorkflowTriggerExceptionCode.RUN_IDENTITY_NOT_HELD,
+        {
+          userFriendlyMessage: msg`Nobody is set for this workflow to run as.`,
+        },
+      );
+    }
+
     throw new WorkflowTriggerException(
-      isDefined(name)
-        ? `This workflow runs as ${name}, so you cannot publish it. ${name} can publish it, or a member can choose "Publish and run as me" in the app`
-        : 'Nobody is set for this workflow to run as. A member can choose "Publish and run as me" in the app',
+      `This workflow runs as ${name}, so you cannot publish it. ${name} can publish it, or a member can choose "Publish and run as me" in the app`,
       WorkflowTriggerExceptionCode.RUN_IDENTITY_NOT_HELD,
       {
-        userFriendlyMessage: isDefined(name)
-          ? msg`This workflow runs as ${name}. You can't publish as ${name}.`
-          : msg`Nobody is set for this workflow to run as.`,
+        userFriendlyMessage: msg`This workflow runs as ${name}. You can't publish as ${name}.`,
       },
     );
   }
