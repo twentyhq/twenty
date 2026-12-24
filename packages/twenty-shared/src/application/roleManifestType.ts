@@ -136,7 +136,6 @@ type RoleManifestBase = SyncableEntityOptions &
     | 'canUpdateAllSettings'
     | 'canAccessAllTools'
     | 'canAccessAllInboxChannels'
-    | 'canAccessAllAgentChatChannels'
     | 'canAccessAllApplications'
     | 'applicationPermissions'
     | 'permissionFlagUniversalIdentifiers'
@@ -159,4 +158,6 @@ export type RoleManifest = RoleManifestBase & {
 export type LegacyCompliantRoleManifest = RoleManifestBase &
   LegacyRoleRecordsPermissionsManifest & {
     recordsPermissions?: RoleRecordsPermissionsManifest;
+    /** @deprecated Use canAccessAllInboxChannels */
+    canAccessAllAgentChatChannels?: boolean;
   };

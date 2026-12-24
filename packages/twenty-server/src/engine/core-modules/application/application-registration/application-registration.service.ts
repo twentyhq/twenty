@@ -814,7 +814,7 @@ export class ApplicationRegistrationService {
           manifestApplication: manifest.application,
           existingGalleryImages: existing.galleryImages,
           shouldKeepRegistrationBillingPrices:
-            await this.applicationRegistrationBillingService.areBillingPricesManagedOnRegistration(
+            this.applicationRegistrationBillingService.areBillingPricesManagedOnRegistration(
               existing,
             ),
         });

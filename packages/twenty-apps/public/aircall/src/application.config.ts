@@ -13,5 +13,6 @@ export default defineApplication({
   termsUrl: 'https://www.twenty.com/terms',
   emailSupport: 'contact@twenty.com',
   issueReportUrl: 'https://github.com/twentyhq/twenty/issues',
-  allowedOutboundHosts: ['api.aircall.io'],
+  // Aircall links to call audio in S3 buckets that it doesn't document, and they seem to differ by region
+  allowedOutboundHosts: ['api.aircall.io', '*.amazonaws.com'],
 });

@@ -260,12 +260,12 @@ export class InboxChannelService {
     return Object.values(flatRoleMaps.byUniversalIdentifier)
       .filter(isDefined)
       .filter((role) => role.canBeAssignedToUsers)
-      .map(({ id, label, icon, canAccessAllAgentChatChannels }) => ({
+      .map(({ id, label, icon, canAccessAllInboxChannels }) => ({
         id,
         label,
         icon,
-        canAccessAllInboxChannels: canAccessAllAgentChatChannels,
-        canAccessAllAgentChatChannels,
+        canAccessAllInboxChannels,
+        canAccessAllAgentChatChannels: canAccessAllInboxChannels,
       }))
       .sort((left, right) => left.label.localeCompare(right.label));
   }

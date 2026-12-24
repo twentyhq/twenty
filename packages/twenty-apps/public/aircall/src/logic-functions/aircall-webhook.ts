@@ -1,26 +1,45 @@
 import { isNonEmptyString } from '@sniptt/guards';
 import { defineLogicFunction } from 'twenty-sdk/define';
 import {
+  enqueueJobs,
   RetryableLogicFunctionError,
   type RoutePayload,
 } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
-import { AIRCALL_WEBHOOK_EVENTS } from 'src/constants/aircall-webhook.constant';
-import { AIRCALL_WEBHOOK_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
+import {
+  AIRCALL_SUMMARY_CREATED_EVENT,
+  AIRCALL_TRANSCRIPTION_CREATED_EVENT,
+  AIRCALL_WEBHOOK_EVENTS,
+} from 'src/constants/aircall-webhook.constant';
+import {
+  AIRCALL_IMPORT_RECORDING_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
+  AIRCALL_WEBHOOK_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
+} from 'src/constants/universal-identifiers';
 import {
   AircallCallSyncService,
   type AircallCallSyncOutcome,
 } from 'src/logic-functions/services/aircall-call-sync.service';
+import {
+  AircallCallInsightsService,
+  type AircallCallInsightsOutcome,
+} from 'src/logic-functions/services/aircall-call-insights.service';
 import { AircallWebhookRegistrationService } from 'src/logic-functions/services/aircall-webhook-registration.service';
+import { type AircallCall } from 'src/logic-functions/types/aircall-call.type';
+import { type AircallRecordingImportJob } from 'src/logic-functions/types/aircall-recording-import-job.type';
 import { isJsonRecord } from 'src/logic-functions/utils/is-json-record.util';
 import { isSameSecret } from 'src/logic-functions/utils/is-same-secret.util';
 import { parseAircallCall } from 'src/logic-functions/utils/parse-aircall-call.util';
 import { parseAircallWebhookSetup } from 'src/logic-functions/utils/parse-aircall-webhook-setup.util';
+import { parseNumericValue } from 'src/logic-functions/utils/parse-numeric-value.util';
 import { toErrorMessage } from 'src/logic-functions/utils/to-error-message.util';
 
 type AircallWebhookResult =
-  | { success: true; callId: string; outcome: AircallCallSyncOutcome }
+  | {
+      success: true;
+      callId: string;
+      outcome: AircallCallSyncOutcome | AircallCallInsightsOutcome;
+    }
   | { success: true; skipped: true; event: string }
   | { success: false; error: string };
 
@@ -36,6 +55,69 @@ const refuseDelivery = ({
   );
 
   return { success: false, error };
+};
+
+const saveCallAndQueueAudioOrThrow = async ({
+  call,
+  connectedAccountId,
+}: {
+  call: AircallCall;
+  connectedAccountId: string;
+}): Promise<AircallCallSyncOutcome> => {
+  const outcome = await new AircallCallSyncService().saveCallOrThrow(call);
+
+  if (outcome === 'SAVED' && (call.hasRecording || call.hasVoicemail)) {
+    const payload: AircallRecordingImportJob = {
+      connectedAccountId,
+      aircallCallId: call.id,
+    };
+
+    // The fixed job id keeps repeated events from importing the same audio at once
+    await enqueueJobs({
+      logicFunctionUniversalIdentifier:
+        AIRCALL_IMPORT_RECORDING_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
+      jobs: [{ payload, jobId: `aircall-recording-${call.id}` }],
+    });
+  }
+
+  return outcome;
+};
+
+const saveInsightOrThrow = async ({
+  event,
+  data,
+  connectedAccountId,
+}: {
+  event: string;
+  data: unknown;
+  connectedAccountId: string;
+}): Promise<AircallWebhookResult> => {
+  const parsedCallId = isJsonRecord(data)
+    ? parseNumericValue(data.call_id)
+    : null;
+
+  if (!Number.isSafeInteger(parsedCallId)) {
+    return refuseDelivery({
+      connectedAccountId,
+      error: `Invalid Aircall ${event} event`,
+    });
+  }
+
+  const callId = String(parsedCallId);
+  const insightsService = new AircallCallInsightsService(connectedAccountId);
+
+  try {
+    const outcome =
+      event === AIRCALL_SUMMARY_CREATED_EVENT
+        ? await insightsService.saveSummaryOrThrow(callId)
+        : await insightsService.saveTranscriptOrThrow(callId);
+
+    return { success: true, callId, outcome };
+  } catch (error) {
+    throw new RetryableLogicFunctionError(
+      `[aircall] Could not handle ${event} of Aircall call ${callId}: ${toErrorMessage(error)}`,
+    );
+  }
 };
 
 export const aircallWebhookHandler = async ({
@@ -102,6 +184,17 @@ export const aircallWebhookHandler = async ({
     return { success: true, skipped: true, event: body.event };
   }
 
+  if (
+    body.event === AIRCALL_TRANSCRIPTION_CREATED_EVENT ||
+    body.event === AIRCALL_SUMMARY_CREATED_EVENT
+  ) {
+    return saveInsightOrThrow({
+      event: body.event,
+      data: body.data,
+      connectedAccountId,
+    });
+  }
+
   const call = parseAircallCall(body.data);
 
   if (!isDefined(call)) {
@@ -111,13 +204,14 @@ export const aircallWebhookHandler = async ({
     });
   }
 
-  const outcome = await new AircallCallSyncService()
-    .saveCallOrThrow(call)
-    .catch((error: unknown) => {
-      throw new RetryableLogicFunctionError(
-        `[aircall] Could not save Aircall call ${call.id}: ${toErrorMessage(error)}`,
-      );
-    });
+  const outcome = await saveCallAndQueueAudioOrThrow({
+    call,
+    connectedAccountId,
+  }).catch((error: unknown) => {
+    throw new RetryableLogicFunctionError(
+      `[aircall] Could not save Aircall call ${call.id}: ${toErrorMessage(error)}`,
+    );
+  });
 
   return { success: true, callId: call.id, outcome };
 };
@@ -126,7 +220,7 @@ export default defineLogicFunction({
   universalIdentifier: AIRCALL_WEBHOOK_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
   name: 'aircall-webhook',
   description:
-    'Checks that a webhook delivery comes from Aircall and saves the finished call in Twenty.',
+    'Checks that a webhook delivery comes from Aircall and saves the finished call, its transcript or its summary in Twenty.',
   timeoutSeconds: 20,
   handler: aircallWebhookHandler,
 });
