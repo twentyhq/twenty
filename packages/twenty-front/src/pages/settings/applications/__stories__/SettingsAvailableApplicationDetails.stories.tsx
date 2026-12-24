@@ -180,7 +180,7 @@ export const SubscriptionAppAsksForBillingConsentOnInstall: Story = {
 
     expect(price).toBeVisible();
     expect(price.parentElement).toHaveTextContent(
-      'Bill your workspace $7.00 / month per account. Your plan includes 1 account per member',
+      'Bill your workspace $7.00 / month per account Your plan includes 1 account per member',
     );
     expect(
       body.getByText('Let members connect their own accounts'),

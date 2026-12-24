@@ -111,6 +111,7 @@ const StyledPermissionRow = styled.div`
   font-size: ${themeCssVariables.font.size.md};
   gap: ${themeCssVariables.spacing[2]};
   padding: ${themeCssVariables.spacing[2]} 0;
+  white-space: pre-line;
 `;
 
 const StyledPermissionIcon = styled.div`

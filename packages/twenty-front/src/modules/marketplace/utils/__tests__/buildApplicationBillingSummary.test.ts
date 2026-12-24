@@ -80,7 +80,7 @@ describe('buildApplicationBillingSummary', () => {
     {
       inclusion: { isFullyIncluded: false, includedPerWorkspaceMember: 1 },
       expected:
-        'Bill your workspace $7.00 / month per account. Your plan includes 1 account per member',
+        'Bill your workspace $7.00 / month per account\nYour plan includes 1 account per member',
     },
     {
       inclusion: { isFullyIncluded: true },

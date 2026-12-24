@@ -77,7 +77,7 @@ export const buildApplicationBillingSummary = ({
         ...(isDefined(inclusion)
           ? getPlanQuantityLines({ per: billingPrice.per, inclusion })
           : []),
-      ].join('. '),
+      ].join('\n'),
       emphasis: price,
     };
   }),
