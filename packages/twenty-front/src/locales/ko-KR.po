@@ -664,8 +664,19 @@ msgstr "{amount} / 멤버당"
 
 #. js-lingui-id: QbSIWf
 #: src/modules/marketplace/utils/buildApplicationBillingSummary.ts
+#: src/modules/marketplace/utils/buildApplicationPricingLines.ts
 msgid "{amount} / month"
 msgstr "{amount} /월"
+
+#. js-lingui-id: E+HNmQ
+#: src/modules/marketplace/utils/buildApplicationPricingLines.ts
+msgid "{amount} / month per account"
+msgstr "{amount} / 계정당 월"
+
+#. js-lingui-id: pl+4zf
+#: src/modules/marketplace/utils/buildApplicationPricingLines.ts
+msgid "{amount} / month per member"
+msgstr "{amount} / 멤버당 월"
 
 #. js-lingui-id: WhHyQh
 #: src/modules/settings/roles/role-settings/components/SettingsRoleSettingsDeleteRoleConfirmationModalSubtitle.tsx
@@ -769,6 +780,11 @@ msgstr "{callRecordingHours, plural, other {{formattedCallRecordingHours}시간}
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalConfirmation.tsx
 msgid "{cardCount, plural, one {Approve # action?} other {Approve # actions?}}"
 msgstr "{cardCount, plural, other {#개 작업을 승인하시겠습니까?}}"
+
+#. js-lingui-id: QzLd18
+#: src/modules/object-record/object-filter-dropdown/utils/getCategoryFilterDisplayValue.ts
+msgid "{categoryCount, plural, one {# category} other {# categories}}"
+msgstr ""
 
 #. js-lingui-id: JdxLs0
 #: src/modules/activities/emails/components/ChatThreadDisconnectedBanner.tsx
@@ -1001,6 +1017,11 @@ msgstr "{formattedRunCount}회 실행 중 {formattedFailedRunCount}회 실패"
 msgid "{formattedPercentage}% used, {formattedConversationSize} of {formattedContextWindow} tokens"
 msgstr "{formattedPercentage}% 사용됨, {formattedContextWindow}개 토큰 중 {formattedConversationSize}개"
 
+#. js-lingui-id: y7P12e
+#: src/modules/settings/billing/components/SettingsBillingApplicationsSection.tsx
+msgid "{freeQuantity} free"
+msgstr ""
+
 #. js-lingui-id: d3NhPx
 #: src/modules/validation-rules/utils/getValidationRuleErrorMessage.ts
 msgid "{functionName} takes {minimumArgumentCount} argument(s), but got {argumentCount}"
@@ -1070,6 +1091,26 @@ msgstr "{hours}시간 {minutes}분"
 #: src/modules/onboarding/hooks/useOnboardingFreeCreditsTooltipContent.ts
 msgid "{importContactsCallRecordingHours, plural, one {{formattedImportContactsAiActions} AI actions, {formattedImportContactsEnrichments} enrichments or {formattedImportContactsCallRecordingHours} hour of call recording.} other {{formattedImportContactsAiActions} AI actions, {formattedImportContactsEnrichments} enrichments or {formattedImportContactsCallRecordingHours} hours of call recording.}}"
 msgstr "{importContactsCallRecordingHours, plural, other {{formattedImportContactsAiActions} AI 작업, {formattedImportContactsEnrichments} 강화 또는 {formattedImportContactsCallRecordingHours}시간의 통화 녹음.}}"
+
+#. js-lingui-id: s3BMNJ
+#: src/modules/settings/billing/components/SettingsBillingApplicationsSection.tsx
+msgid "{includedInPlanQuantity} included in your plan"
+msgstr ""
+
+#. js-lingui-id: Vbiz5V
+#: src/modules/marketplace/utils/getPlanQuantityLines.ts
+msgid "{includedPerWorkspace, plural, one {Your plan includes # free account for the workspace} other {Your plan includes # free accounts for the workspace}}"
+msgstr "{includedPerWorkspace, plural, other {요금제에는 워크스페이스당 무료 계정 #개가 포함됩니다}}"
+
+#. js-lingui-id: XGE6Zp
+#: src/modules/marketplace/utils/getPlanQuantityLines.ts
+msgid "{includedPerWorkspace, plural, one {Your plan includes # free member} other {Your plan includes # free members}}"
+msgstr "{includedPerWorkspace, plural, other {요금제에 무료 멤버 #명이 포함됩니다}}"
+
+#. js-lingui-id: 4Skn8g
+#: src/modules/marketplace/utils/getPlanQuantityLines.ts
+msgid "{includedPerWorkspaceMember, plural, one {Your plan includes # free account per member} other {Your plan includes # free accounts per member}}"
+msgstr "{includedPerWorkspaceMember, plural, other {요금제에 멤버당 무료 계정 #개가 포함됩니다}}"
 
 #. js-lingui-id: m+qcrh
 #. placeholder {0}: formatNumber(installCount)
@@ -1211,6 +1252,11 @@ msgstr "{morphRelationCount, plural, other {#개 객체}}"
 msgid "{morphRelationCount} Objects"
 msgstr "객체 {morphRelationCount}개"
 
+#. js-lingui-id: pwRIXt
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
+msgid "{name} also asks to"
+msgstr "{name}님도 요청합니다"
+
 #. js-lingui-id: njLmLs
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
 msgid "{name} will be able to"
@@ -1310,6 +1356,16 @@ msgstr "{positionLabel} 레코드가 우선순위를 가집니다"
 #: src/modules/ai-chat/tool-calls/components/AiChatFormCardContent.tsx
 msgid "{prefilledCount} of {fieldCount} fields prefilled"
 msgstr "{fieldCount}개 필드 중 {prefilledCount}개가 미리 채워짐"
+
+#. js-lingui-id: /dqTlP
+#: src/modules/marketplace/utils/buildApplicationPricingLines.ts
+msgid "{priceLabel}, first {freeQuantity} free"
+msgstr "{priceLabel}, 처음 {freeQuantity}개 무료"
+
+#. js-lingui-id: E48Rs1
+#: src/modules/marketplace/utils/buildApplicationPricingLines.ts
+msgid "{priceLabel}, included in your plan"
+msgstr "{priceLabel}, 요금제에 포함됨"
 
 #. js-lingui-id: NOJJ2Z
 #: src/modules/views/editable-chip/components/EditableSortChip.tsx
@@ -1584,6 +1640,11 @@ msgstr "{toolCount, plural, other {#개 도구}}"
 msgid "{totalFieldsCount} visible fields"
 msgstr "표시되는 필드 {totalFieldsCount}개"
 
+#. js-lingui-id: OW811U
+#: src/modules/settings/billing/components/SettingsBillingApplicationsSection.tsx
+msgid "{totalLabel}, included in your plan"
+msgstr ""
+
 #. js-lingui-id: sQlMlH
 #: src/utils/format/formatRoundedDuration.ts
 msgid "{totalSeconds}s"
@@ -1826,6 +1887,7 @@ msgstr "크레딧당 $1, 월 $20부터"
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "$7/account/month"
 msgstr "계정당 월 $7"
 
@@ -1856,7 +1918,6 @@ msgid "1 credit/user/month"
 msgstr "사용자당 월 1크레딧"
 
 #. js-lingui-id: 1u3nEe
-#: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
 msgid "1 free account/user"
@@ -3969,6 +4030,9 @@ msgid "All users"
 msgstr "모든 사용자"
 
 #. js-lingui-id: OkVTu6
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+#: src/modules/views/all-views/components/ViewPillBar.tsx
+#: src/modules/views/all-views/components/ViewPillBar.tsx
 #: src/modules/views/view-picker/components/InboxViewPicker.tsx
 #: src/modules/views/view-picker/components/InboxViewPicker.tsx
 msgid "All views"
@@ -4138,6 +4202,11 @@ msgstr "이미 이 섹션에 있음"
 #: src/pages/settings/developers/components/SettingsDevelopersLogsSection.tsx
 msgid "Also available anywhere in the app from the command menu ({commandMenuShortcut}) or with {logConsoleShortcut}."
 msgstr "명령 메뉴({commandMenuShortcut}) 또는 {logConsoleShortcut}을 통해 앱 어디에서나 사용할 수도 있습니다."
+
+#. js-lingui-id: cr+uNJ
+#: src/modules/marketplace/utils/buildApplicationPricingLines.ts
+msgid "Also uses credits from your workspace"
+msgstr "워크스페이스의 크레딧도 사용합니다"
 
 #. js-lingui-id: u/DP73
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
@@ -4703,10 +4772,16 @@ msgid "Approval review"
 msgstr "승인 검토"
 
 #. js-lingui-id: Z7ZXbT
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationCard.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalArgumentsCard.tsx
 #: src/modules/settings/applications/components/SettingsApplicationPendingPermissionsSection.tsx
 msgid "Approve"
 msgstr "승인"
+
+#. js-lingui-id: 2v4EPI
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationCard.tsx
+msgid "Approve {name} permissions"
+msgstr "{name} 권한 승인"
 
 #. js-lingui-id: IkcmiN
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalReviewDeck.tsx
@@ -5528,12 +5603,24 @@ msgstr "사용 가능한 시간"
 
 #. js-lingui-id: kfcRb0
 #: src/modules/object-core/agents/components/CoreAgentAvatarPicker.tsx
+#: src/modules/object-record/record-show/components/RecordIdentifierBarAvatarPicker.tsx
 #: src/modules/settings/profile/constants/SettingsProfilePage.ts
 #: src/modules/ui/field/display/components/internal/AvatarOrIcon/AvatarOrIcon.tsx
 #: src/modules/ui/field/display/utils/getAvatarButtonRender.tsx
 #: src/pages/settings/ai/components/SettingsAiAssistantSection.tsx
 msgid "Avatar"
 msgstr "아바타"
+
+#. js-lingui-id: bfblF5
+#: src/modules/settings/data-model/constants/SettingsCompositeFieldTypeConfigs.ts
+msgctxt "Field type"
+msgid "Avatar"
+msgstr "아바타"
+
+#. js-lingui-id: JC0nnT
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
+msgid "Avatar type"
+msgstr "아바타 유형"
 
 #. js-lingui-id: 3uQmjD
 #: src/modules/object-record/record-board/record-board-column/utils/getAggregateOperationLabel.ts
@@ -5619,6 +5706,11 @@ msgstr "배경"
 #: src/modules/side-panel/pages/email-block-settings/constants/EmailPageThemeFields.ts
 msgid "Background"
 msgstr "배경"
+
+#. js-lingui-id: MLZyiY
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
+msgid "Background color"
+msgstr "배경색"
 
 #. js-lingui-id: k1bLf+
 #: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
@@ -5750,6 +5842,11 @@ msgstr "매달의 {startOrdinal}일에서 {endOrdinal}일까지"
 msgid "Bill credits to your workspace"
 msgstr "크레딧을 워크스페이스에 청구"
 
+#. js-lingui-id: jDj7ps
+#: src/modules/marketplace/utils/buildApplicationBillingSummary.ts
+msgid "Bill nothing extra: the {price} price is included in your plan"
+msgstr "추가 비용 없음: {price} 가격은 요금제에 포함되어 있습니다"
+
 #. js-lingui-id: XJj77g
 #: src/modules/marketplace/utils/buildApplicationBillingSummary.ts
 msgid "Bill your workspace {price}"
@@ -5760,10 +5857,20 @@ msgstr "워크스페이스에 {price} 청구"
 msgid "Bill your workspace {price} per account"
 msgstr "계정당 워크스페이스에 {price} 청구"
 
+#. js-lingui-id: Fhs3lW
+#: src/modules/marketplace/utils/buildApplicationBillingSummary.ts
+msgid "Bill your workspace {price} per account, first {freeQuantity} free"
+msgstr "워크스페이스 청구: 계정당 {price}, 처음 {freeQuantity}개 무료"
+
 #. js-lingui-id: oy0GSN
 #: src/modules/marketplace/utils/buildApplicationBillingSummary.ts
 msgid "Bill your workspace {price} per member"
 msgstr "멤버당 {price}로 워크스페이스 청구"
+
+#. js-lingui-id: 0CJ367
+#: src/modules/marketplace/utils/buildApplicationBillingSummary.ts
+msgid "Bill your workspace {price} per member, first {freeQuantity} free"
+msgstr "워크스페이스 청구: 멤버당 {price}, 처음 {freeQuantity}명 무료"
 
 #. js-lingui-id: aIkeAd
 #: src/modules/settings/billing/components/internal/SettingsBillingPlanComparisonTable.tsx
@@ -6715,6 +6822,8 @@ msgid "Categories"
 msgstr "카테고리"
 
 #. js-lingui-id: K7tIrx
+#: src/modules/object-record/record-field/ui/form-types/components/FormEmailsFieldInput.tsx
+#: src/modules/object-record/record-field/ui/form-types/components/FormPhoneFieldInput.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/MultiItemFieldCategoryOptions.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/MultiItemFieldCategorySelect.tsx
 msgid "Category"
@@ -6761,6 +6870,7 @@ msgstr "{name} 설정 변경"
 
 #. js-lingui-id: VyTYmS
 #: src/modules/object-core/agents/components/CoreAgentAvatarPicker.tsx
+#: src/modules/object-record/record-show/components/RecordIdentifierBarAvatarPicker.tsx
 msgid "Change avatar"
 msgstr "아바타 변경"
 
@@ -9882,6 +9992,11 @@ msgstr "현재"
 msgid "Current date"
 msgstr "현재 날짜"
 
+#. js-lingui-id: aQm4W7
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputImagePanel.tsx
+msgid "Current image"
+msgstr "현재 이미지"
+
 #. js-lingui-id: e+awVn
 #: src/modules/workflow/workflow-variables/constants/WorkflowPersistedOutputSchemaLabels.ts
 msgid "Current Item"
@@ -10630,6 +10745,7 @@ msgstr "값 감소"
 #: src/modules/ai-chat/components/AiModelTierInformationButton.tsx
 #: src/modules/ai-chat/constants/AiChatAssistantAvatarFaceLabels.ts
 #: src/modules/ai/components/AiModelPinSelect.tsx
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceUsageLimitsSection.tsx
 #: src/modules/settings/admin-panel/config-variables/constants/ConfigVariableSourceOptions.ts
 #: src/modules/settings/data-model/fields/forms/address/components/MultiSelectAddressFields.tsx
@@ -12767,6 +12883,7 @@ msgid "Embedding this workspace"
 msgstr "이 워크스페이스 임베드"
 
 #. js-lingui-id: tKlWWY
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
 #: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
 msgid "Emoji"
 msgstr "이모지"
@@ -13098,6 +13215,11 @@ msgstr "유효한 URL을 입력하세요"
 #: src/modules/settings/admin-panel/config-variables/components/ConfigVariableValueInput.tsx
 msgid "Enter a value to store in database"
 msgstr "데이터베이스에 저장할 값을 입력하세요."
+
+#. js-lingui-id: wdpIHN
+#: src/modules/settings/applications/validation-schemas/applicationRegistrationPriceFormSchema.ts
+msgid "Enter a whole number"
+msgstr "정수를 입력하세요"
 
 #. js-lingui-id: lU5cVU
 #: src/modules/object-record/record-field/ui/form-types/components/FormCurrencyFieldInput.tsx
@@ -15682,6 +15804,11 @@ msgstr "넷째"
 msgid "France"
 msgstr "프랑스"
 
+#. js-lingui-id: UzfHZ+
+#: src/modules/settings/applications/utils/getApplicationBillingPriceFreeQuantityLabel.ts
+msgid "Free connected accounts"
+msgstr "무료 연결 계정"
+
 #. js-lingui-id: fQrBme
 #: src/modules/onboarding/components/free-credits/OnboardingFreeCreditsPill.tsx
 #: src/modules/onboarding/components/free-credits/OnboardingFreeCreditsPopoverContent.tsx
@@ -15698,10 +15825,20 @@ msgstr "적립한 무료 크레딧"
 msgid "Free during your trial, then {pricePerUser}. We'll email you 7 days before it ends, and you can cancel anytime in Settings."
 msgstr "평가판 기간 동안 무료, 이후 {pricePerUser}입니다. 종료 7일 전에 이메일로 알려드리며, 언제든지 설정에서 취소할 수 있습니다."
 
+#. js-lingui-id: 5DzVuv
+#: src/modules/settings/applications/utils/getApplicationBillingPriceFreeQuantityLabel.ts
+msgid "Free members"
+msgstr "무료 회원"
+
 #. js-lingui-id: x2qGE3
 #: src/modules/settings/admin-panel/constants/BillingArrangementTypeLabels.ts
 msgid "Free seats"
 msgstr "무료 좌석"
+
+#. js-lingui-id: 8MkKcD
+#: src/pages/settings/applications/components/SettingsApplicationRegistrationPricingSection.tsx
+msgid "Free units"
+msgstr "무료 단위"
 
 #. js-lingui-id: qnGXGD
 #: src/pages/onboarding/UpgradeFreeTrial.tsx
@@ -15732,6 +15869,11 @@ msgstr "보낸 사람"
 #: src/modules/settings/billing/hooks/useBillingSubscriptionChangeWording.ts
 msgid "From {0}, you will be charged {priceLabel}."
 msgstr "{0}부터 {priceLabel}이 청구됩니다."
+
+#. js-lingui-id: w1dDYQ
+#: src/modules/views/all-views/components/ViewPill.tsx
+msgid "From {applicationName}"
+msgstr ""
 
 #. js-lingui-id: aCXNJO
 #: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
@@ -16957,6 +17099,7 @@ msgid "iCal UID"
 msgstr "iCal UID"
 
 #. js-lingui-id: wwu18a
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
 #: src/modules/settings/data-model/fields/forms/constants/SettingsFieldFormDefinition.ts
 #: src/modules/settings/data-model/objects/forms/constants/SettingsObjectFormDefinition.ts
 #: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
@@ -16977,6 +17120,11 @@ msgstr "아이콘 및 색상"
 msgid "Icon and Name"
 msgstr "아이콘 및 이름"
 
+#. js-lingui-id: ELJlha
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
+msgid "Icon color"
+msgstr "아이콘 색상"
+
 #. js-lingui-id: omcRJl
 #: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
 msgid "Icon Color"
@@ -16993,8 +17141,8 @@ msgid "Icon on destination"
 msgstr "대상의 아이콘"
 
 #. js-lingui-id: mcmuCe
-#: src/modules/ui/input/components/IconPicker.tsx
-#: src/modules/ui/input/components/IconPicker.tsx
+#: src/modules/ui/input/components/IconPickerMenu.tsx
+#: src/modules/ui/input/components/IconPickerMenu.tsx
 msgid "Icons"
 msgstr "아이콘"
 
@@ -17089,6 +17237,7 @@ msgstr "이미지"
 
 #. js-lingui-id: hG89Ed
 #: src/modules/advanced-text-editor/constants/AdvancedTextEditorBlockCatalog.ts
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/data-model/constants/CompositeFieldSubFieldLabelMessages.ts
 #: src/modules/side-panel/pages/email-block-settings/components/EmailImageInsertItem.tsx
@@ -17392,6 +17541,11 @@ msgstr "모든 참가자가 동일한 도메인을 사용하는 이메일을 포
 #: src/modules/settings/billing/components/internal/SettingsBillingPlanComparisonTableRow.tsx
 msgid "Included"
 msgstr "포함됨"
+
+#. js-lingui-id: VK4voM
+#: src/modules/settings/billing/components/SettingsBillingApplicationsSection.tsx
+msgid "Included in your plan"
+msgstr ""
 
 #. js-lingui-id: 6FtcQl
 #: src/modules/settings/billing/components/internal/SettingsBillingSubscriptionInfoCard.tsx
@@ -19561,6 +19715,7 @@ msgstr "이메일 로드 중"
 
 #. js-lingui-id: lwb3JB
 #: src/modules/ai-chat/messages/components/AiChatMessageReactionPickerContent.tsx
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
 msgid "Loading emojis"
 msgstr "이모지 로드 중"
 
@@ -19588,7 +19743,7 @@ msgstr "채팅 더 로드 중..."
 #: src/modules/activities/components/CustomResolverFetchMoreLoader.tsx
 #: src/modules/object-record/record-picker/multiple-record-picker/components/MultipleRecordPickerFetchMoreLoader.tsx
 #: src/modules/settings/event-logs/components/EventLogResultsTable.tsx
-#: src/modules/ui/input/components/IconPicker.tsx
+#: src/modules/ui/input/components/IconPickerMenu.tsx
 msgid "Loading more..."
 msgstr "더 로딩 중..."
 
@@ -20889,10 +21044,10 @@ msgstr "월간"
 msgid "Monthly"
 msgstr "월간"
 
-#. js-lingui-id: tIs2Ao
+#. js-lingui-id: q501+i
 #: src/modules/settings/applications/components/SettingsApplicationRegistrationPriceForm.tsx
-msgid "Monthly amount for new installations"
-msgstr "신규 설치의 월간 금액"
+msgid "Monthly amount for new installations, and the units a workspace is not billed for"
+msgstr "새 설치에 대한 월간 금액 및 워크스페이스에 청구되지 않는 단위"
 
 #. js-lingui-id: WHc/gS
 #: src/modules/activities/calendar/components/CalendarEventComposerRecurrenceFields.tsx
@@ -21167,6 +21322,11 @@ msgstr "유효한 이메일의 배열이어야 합니다"
 #: src/modules/validation-rules/components/SettingsValidationRuleForm.tsx
 msgid "Must be true to save. A write that makes it false is rejected."
 msgstr "저장하려면 참이어야 합니다. 거짓이 되도록 하는 쓰기 작업은 거부됩니다."
+
+#. js-lingui-id: nuzrxD
+#: src/modules/object-record/spreadsheet-import/utils/getSpreadSheetFieldValidationDefinitions.ts
+msgid "must only use categories set up on this field"
+msgstr "이 필드에 설정된 카테고리만 사용해야 합니다"
 
 #. js-lingui-id: dyTFhW
 #: src/modules/settings/roles/role-permissions/object-overrides/utils/getRowLevelPermissionRuleLabel.ts
@@ -22063,6 +22223,11 @@ msgstr "사용 가능한 탭 없음"
 msgid "No available times. Choose another date."
 msgstr "사용 가능한 시간이 없습니다. 다른 날짜를 선택하세요."
 
+#. js-lingui-id: JovN0g
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
+msgid "No background"
+msgstr "배경 없음"
+
 #. js-lingui-id: 8whThc
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingContent.tsx
 msgid "No billing data is available for this workspace."
@@ -22100,6 +22265,8 @@ msgid "No calling code"
 msgstr "국가 번호 없음"
 
 #. js-lingui-id: uDbBFI
+#: src/modules/object-record/record-field/ui/form-types/components/FormEmailsFieldInput.tsx
+#: src/modules/object-record/record-field/ui/form-types/components/FormPhoneFieldInput.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/MultiItemFieldCategoryOptions.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/PhonesFieldCategoryAndCountryPicker.tsx
 msgid "No category"
@@ -22273,6 +22440,7 @@ msgstr "이메일 스레드를 찾을 수 없습니다"
 
 #. js-lingui-id: quWMra
 #: src/modules/ai-chat/messages/components/AiChatMessageReactionPickerContent.tsx
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
 msgid "No emoji found"
 msgstr "이모지를 찾을 수 없습니다"
 
@@ -22687,6 +22855,7 @@ msgstr "서버에서 응답이 없습니다"
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterValueInput.tsx
 #: src/modules/log-console/components/LogConsoleToolbar.tsx
 #: src/modules/log-console/components/LogConsoleToolbar.tsx
+#: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownCategorySelect.tsx
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownCountrySelect.tsx
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownCurrencySelect.tsx
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownOptionSelect.tsx
@@ -23154,6 +23323,7 @@ msgid "Not measured at this effort yet. Showing the base model's reading."
 msgstr "이 추론 노력 수준에서는 아직 측정되지 않았습니다. 기본 모델의 값을 표시합니다."
 
 #. js-lingui-id: PBxg/E
+#: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationCard.tsx
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationCard.tsx
 #: src/modules/getting-started/components/step-preview/GettingStartedDataModelPreview.tsx
 msgid "Not now"
@@ -25714,6 +25884,11 @@ msgstr "비공개"
 msgid "Private records"
 msgstr "비공개 레코드"
 
+#. js-lingui-id: u1df8v
+#: src/modules/views/all-views/components/ViewPill.tsx
+msgid "Private view"
+msgstr ""
+
 #. js-lingui-id: 3fPjUY
 #: src/modules/settings/billing/constants/BillingPlanLabels.ts
 #: src/modules/settings/billing/constants/BillingPlanLabels.ts
@@ -25958,6 +26133,11 @@ msgstr ""
 #: src/modules/settings/data-model/object-details/components/tabs/SettingsObjectIndexesSection.tsx
 msgid "Queries that relied on it will fall back to a sequential scan. You can recreate it later."
 msgstr "이에 의존하던 쿼리는 순차 스캔으로 되돌아갑니다. 나중에 다시 생성할 수 있습니다."
+
+#. js-lingui-id: q5AVyj
+#: src/modules/settings/data-model/object-details/components/tabs/SettingsObjectIndexesSection.tsx
+msgid "Queries that relied on it will fall back to a sequential scan. You can't recreate it on your current plan."
+msgstr "이에 의존하던 쿼리는 순차 스캔으로 대체됩니다. 현재 요금제에서는 다시 생성할 수 없습니다."
 
 #. js-lingui-id: bfgr/e
 #: src/modules/workflow/workflow-steps/workflow-actions/classify-action/components/WorkflowEditActionClassify.tsx
@@ -26898,6 +27078,7 @@ msgstr "원격"
 
 #. js-lingui-id: t/YqKh
 #: src/modules/activities/emails/recipients/components/EmailRecipientChipMenuContent.tsx
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
 #: src/modules/object-record/record-group/components/RecordGroupReorderConfirmationModal.tsx
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesConnectionRowDropdownMenu.tsx
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesRemoveConnectionDialog.tsx
@@ -27053,6 +27234,11 @@ msgstr "즐겨찾기에서 제거"
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemActions.tsx
 msgid "Remove from sidebar"
 msgstr "사이드바에서 제거"
+
+#. js-lingui-id: 5ywtDz
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputImagePanel.tsx
+msgid "Remove image"
+msgstr "이미지 제거"
 
 #. js-lingui-id: np3jVO
 #: src/pages/settings/members/tabs/SettingsWorkspaceMembersInviteTab.tsx
@@ -27304,6 +27490,11 @@ msgstr "반복 간격"
 #: src/modules/activities/calendar/components/CalendarEventRecurrenceDaysOfWeekInput.tsx
 msgid "Repeat on"
 msgstr "반복 요일"
+
+#. js-lingui-id: YOzD/a
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputImagePanel.tsx
+msgid "Replace image"
+msgstr "이미지 교체"
 
 #. js-lingui-id: q8Id6J
 #: src/modules/side-panel/pages/page-layout/components/WidgetSettingsManageSection.tsx
@@ -28584,6 +28775,11 @@ msgstr "워크스페이스 이름, 서브도메인 또는 ID로 검색..."
 msgid "Search calendars"
 msgstr "캘린더 검색"
 
+#. js-lingui-id: 7IVpWV
+#: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownCategorySelect.tsx
+msgid "Search category"
+msgstr ""
+
 #. js-lingui-id: zIEXXG
 #: src/modules/side-panel/pages/move-ai-chat-to-channel/components/SidePanelMoveAiChatToChannelPage.tsx
 msgid "Search channels"
@@ -28622,6 +28818,7 @@ msgstr "이메일 스레드 검색"
 
 #. js-lingui-id: Sb71rQ
 #: src/modules/ai-chat/messages/components/AiChatMessageReactionPickerContent.tsx
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputMenu.tsx
 msgid "Search emojis"
 msgstr "이모지 검색"
 
@@ -28704,8 +28901,8 @@ msgid "Search for an object..."
 msgstr "개체 검색..."
 
 #. js-lingui-id: lnwW17
-#: src/modules/ui/input/components/IconPicker.tsx
-#: src/modules/ui/input/components/IconPicker.tsx
+#: src/modules/ui/input/components/IconPickerMenu.tsx
+#: src/modules/ui/input/components/IconPickerMenu.tsx
 msgid "Search icon"
 msgstr "검색 아이콘"
 
@@ -29370,7 +29567,7 @@ msgstr "근무일을 하나 이상 선택하세요."
 #. js-lingui-id: KplOCi
 #: src/modules/object-record/record-board/record-board-card/components/RecordBoardCardHeader.tsx
 msgid "Select card"
-msgstr ""
+msgstr "카드 선택"
 
 #. js-lingui-id: 21YIUv
 #: src/modules/spreadsheet-import/steps/components/MatchColumnsStep/components/TemplateColumn.tsx
@@ -30318,6 +30515,11 @@ msgstr "미등재 앱 표시"
 #: src/modules/side-panel/pages/page-layout/constants/settings/ChartConfigurationSettingLabels.ts
 msgid "Show value in center"
 msgstr ""
+
+#. js-lingui-id: +6TeAm
+#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
+msgid "Show views as pills with an All views menu, and edit a view as a draft until it is saved."
+msgstr "모든 보기 메뉴와 함께 보기를 알약 형태로 표시하고, 저장될 때까지 보기를 초안으로 편집합니다."
 
 #. js-lingui-id: nMqpRn
 #: src/modules/workflow/workflow-steps/workflow-actions/form-action/components/WorkflowEditActionFormBuilder.tsx
@@ -35176,6 +35378,11 @@ msgstr "{0} 크레딧으로 업그레이드: ${1}/{2}."
 msgid "Upgrade to {auditLogsPlanLabel} to see these logs."
 msgstr "이 로그를 보려면 {auditLogsPlanLabel} 플랜으로 업그레이드하세요."
 
+#. js-lingui-id: +UaMOS
+#: src/modules/settings/data-model/object-details/components/tabs/SettingsObjectIndexesSection.tsx
+msgid "Upgrade to {customIndexesPlanLabel} to create indexes"
+msgstr "인덱스를 생성하려면 {customIndexesPlanLabel}로 업그레이드하세요"
+
 #. js-lingui-id: U1YpEh
 #: src/modules/settings/roles/components/SettingsRolesList.tsx
 msgid "Upgrade to {customRolesPlanLabel} to create custom roles"
@@ -35317,6 +35524,11 @@ msgstr "파일 업로드"
 msgid "Upload Files"
 msgstr "파일 업로드"
 
+#. js-lingui-id: 6MxxvO
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputImagePanel.tsx
+msgid "Upload image"
+msgstr "이미지 업로드"
+
 #. js-lingui-id: QfiWpJ
 #: src/modules/auth/sign-in-up/components/internal/SignInUpWorkspaceCreationForm.tsx
 #: src/modules/auth/sign-in-up/components/internal/SignInUpWorkspaceCreationForm.tsx
@@ -35350,6 +35562,7 @@ msgid "Uploading {fileName}"
 msgstr "{fileName} 업로드 중"
 
 #. js-lingui-id: GxkJXS
+#: src/modules/object-record/record-field/ui/meta-types/input/components/AvatarFieldInputImagePanel.tsx
 #: src/modules/object-record/record-field/ui/meta-types/input/components/FilesFieldInput.tsx
 #: src/modules/object-record/record-form/components/RecordFormFilesFieldInput.tsx
 msgid "Uploading..."
@@ -35789,7 +36002,6 @@ msgstr "유효성 토큰이 성공적으로 새로 고침되었습니다"
 
 #. js-lingui-id: wMHvYH
 #: src/modules/object-record/record-filter/components/RecordFilterChipValueInput.tsx
-#: src/modules/page-layout/dashboard-filters/components/DashboardFilterDefaultValueInlineInput.tsx
 #: src/modules/page-layout/dashboard-filters/components/DashboardFilterDefaultValueInlineInput.tsx
 #: src/modules/settings/admin-panel/config-variables/components/ConfigVariableValueInput.tsx
 #: src/modules/settings/admin-panel/config-variables/components/ConfigVariableValueInput.tsx
@@ -37304,6 +37516,11 @@ msgstr "워크스페이스 이름"
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceContent.tsx
 msgid "Workspace upgrade health"
 msgstr "워크스페이스 업그레이드 상태"
+
+#. js-lingui-id: Ji0kKk
+#: src/modules/views/all-views/components/ViewPill.tsx
+msgid "Workspace view"
+msgstr ""
 
 #. js-lingui-id: QZi0YX
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownVisibilityContent.tsx

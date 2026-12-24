@@ -8,8 +8,16 @@ import {
 } from 'src/logic-functions/services/allo-api.service';
 import { findAlloIdsSavedOnOtherRecordsOrThrow } from 'src/logic-functions/utils/find-allo-ids-saved-on-other-records-or-throw.util';
 import { isAlloNotFoundError } from 'src/logic-functions/utils/is-allo-not-found-error.util';
+import { isAlloRecordRefusedError } from 'src/logic-functions/utils/is-allo-record-refused-error.util';
+import { toErrorMessage } from 'src/logic-functions/utils/to-error-message.util';
 
 type AlloCompanyUpdateOutcome = 'updated' | 'not-in-allo';
+
+type AlloCompanyUpdate = {
+  companyId: string;
+  alloCompanyId: string;
+  company: Pick<AlloCompany, 'name' | 'website'>;
+};
 
 const setAlloCompanyIdOrThrow = ({
   filter,
@@ -18,7 +26,7 @@ const setAlloCompanyIdOrThrow = ({
   filter: Record<string, { eq: string }>;
   alloCompanyId: string | null;
 }) =>
-  new CoreApiClient().mutation({
+  new CoreApiClient({ runAs: 'application' }).mutation({
     updateCompanies: {
       __args: { filter, data: { alloCompanyId } },
       id: true,
@@ -47,7 +55,11 @@ export class AlloCompanyPushService {
 
     if (
       isNonEmptyString(readAlloCompanyId) &&
-      (await this.alloApiService.hasCompanyOrThrow(readAlloCompanyId))
+      (await this.updateAlloCompanyUnlessRefusedOrThrow({
+        companyId,
+        alloCompanyId: readAlloCompanyId,
+        company,
+      })) !== 'not-in-allo'
     ) {
       this.alloCompanyIdByCompanyId.set(companyId, readAlloCompanyId);
 
@@ -73,11 +85,7 @@ export class AlloCompanyPushService {
     companyId,
     alloCompanyId,
     company,
-  }: {
-    companyId: string;
-    alloCompanyId: string;
-    company: Pick<AlloCompany, 'name' | 'website'>;
-  }): Promise<AlloCompanyUpdateOutcome> {
+  }: AlloCompanyUpdate): Promise<AlloCompanyUpdateOutcome> {
     try {
       await this.alloApiService.updateCompanyOrThrow({
         alloCompanyId,
@@ -96,6 +104,25 @@ export class AlloCompanyPushService {
       });
 
       return 'not-in-allo';
+    }
+  }
+
+  // A refused edit leaves the company in Allo, so people can still be filed on it
+  private async updateAlloCompanyUnlessRefusedOrThrow(
+    update: AlloCompanyUpdate,
+  ): Promise<AlloCompanyUpdateOutcome | 'refused'> {
+    try {
+      return await this.updateAlloCompanyOrThrow(update);
+    } catch (error) {
+      if (!isAlloRecordRefusedError(error)) {
+        throw error;
+      }
+
+      console.error(
+        `[allo] Allo refused the update of company ${update.companyId}: ${toErrorMessage(error)}`,
+      );
+
+      return 'refused';
     }
   }
 

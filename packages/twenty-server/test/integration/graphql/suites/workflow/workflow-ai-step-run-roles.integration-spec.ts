@@ -8,6 +8,8 @@ import {
   deleteCoreWorkflows,
   runCoreWorkflowVersion,
 } from 'test/integration/graphql/suites/workflow/utils/core-workflow.util';
+import { generateMemberAccessToken } from 'test/integration/graphql/suites/workflow/utils/generate-member-access-token.util';
+import { runWorkflowThroughMcp } from 'test/integration/graphql/suites/workflow/utils/run-workflow-through-mcp.util';
 import { waitForWorkflowCompletion } from 'test/integration/graphql/suites/workflow/utils/workflow-run-test.util';
 import { createOneOperationFactory } from 'test/integration/graphql/utils/create-one-operation-factory.util';
 import { makeGraphqlApiRequest } from 'test/integration/graphql/utils/make-graphql-api-request.util';
@@ -38,6 +40,8 @@ import { type AiModelRegistryService } from 'src/engine/metadata-modules/ai/ai-m
 import { AgentTurnStatus } from 'src/engine/metadata-modules/ai/ai-history/enums/agent-turn-status.enum';
 import { getWorkspaceSchemaName } from 'src/engine/workspace-datasource/utils/get-workspace-schema-name.util';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
+import { USER_WORKSPACE_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-user-workspaces.util';
+import { USER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/core/utils/seed-users.util';
 import { WORKSPACE_MEMBER_DATA_SEED_IDS } from 'src/engine/workspace-manager/dev-seeder/data/constants/workspace-member-data-seeds.constant';
 import { type WorkflowAiAgentAction } from 'src/modules/workflow/workflow-executor/workflow-actions/types/workflow-action.type';
 
@@ -407,6 +411,70 @@ describe('workflow AI step when a member runs a workspace-owned workflow (integr
       expectToFail: false,
       input: { idToDelete: objectMetadataId },
     });
+  });
+
+  it('refuses the step the records the agent that started the run cannot read, even when its own agent can', async () => {
+    const { data: roleData } = await createOneRole({
+      expectToFail: false,
+      input: {
+        label: 'AI step run roles outer agent',
+        canUpdateAllSettings: false,
+        canAccessAllTools: true,
+        canReadAllObjectRecords: false,
+        canUpdateAllObjectRecords: false,
+        canSoftDeleteAllObjectRecords: false,
+        canDestroyAllObjectRecords: false,
+        canBeAssignedToUsers: false,
+        canBeAssignedToAgents: true,
+        canBeAssignedToApiKeys: false,
+      },
+    });
+    const outerAgentRoleId = roleData.createOneRole.id;
+
+    await upsertPermissionFlags({
+      expectToFail: false,
+      input: {
+        roleId: outerAgentRoleId,
+        permissionFlagKeys: [PermissionFlagType.WORKFLOWS],
+      },
+    });
+
+    const { data: agentData } = await createOneAgent({
+      expectToFail: false,
+      input: {
+        label: 'AI step run roles outer agent',
+        prompt: 'Run workflows',
+        modelId: TEST_AI_MODEL_ID,
+        roleId: outerAgentRoleId,
+      },
+    });
+    const outerAgentId = agentData.createOneAgent.id;
+
+    try {
+      const calls = mockModelCallingFindTool();
+      const output = await runWorkflowThroughMcp({
+        coreWorkflowVersionId: await createAiStepWorkflow(),
+        token: await generateMemberAccessToken({
+          userId: USER_DATA_SEED_IDS.JONY,
+          userWorkspaceId: USER_WORKSPACE_DATA_SEED_IDS.JONY,
+          agentId: outerAgentId,
+        }),
+      });
+
+      expect(output.success).toBe(true);
+      await waitForWorkflowCompletion(output.result!.workflowRunId);
+
+      expect(calls[0].offeredToolNames).not.toContain(FIND_TOOL_NAME);
+    } finally {
+      await deleteOneAgent({
+        expectToFail: false,
+        input: { id: outerAgentId },
+      });
+      await deleteOneRole({
+        expectToFail: false,
+        input: { idToDelete: outerAgentRoleId },
+      });
+    }
   });
 
   it('refuses the step the records its member cannot read, even when its agent can', async () => {

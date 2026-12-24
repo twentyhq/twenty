@@ -2322,6 +2322,7 @@ msgid "availabilityNativePageKey and availabilityCoreObjectName must match. avai
 msgstr "availabilityNativePageKey-ը և availabilityCoreObjectName-ը պետք է համապատասխանեն։ availabilityCoreObjectName-ը հնացած է, օգտագործեք availabilityNativePageKey-ը։"
 
 #. js-lingui-id: bhFnpx
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-person-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Avatar"
@@ -2331,6 +2332,16 @@ msgstr "Ավատար"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-avatar.util.ts
 msgid "Avatar color must be one of: {allowedColors}"
 msgstr "Ավատարի գույնը պետք է լինի հետևյալներից մեկը՝ {allowedColors}"
+
+#. js-lingui-id: N3rkJS
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-avatar-flat-field-metadata.util.ts
+msgid "Avatar default value has an unknown emoji"
+msgstr "Ավատարի լռելյայն արժեքը պարունակում է անհայտ էմոջի"
+
+#. js-lingui-id: jcruap
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-avatar-flat-field-metadata.util.ts
+msgid "Avatar default value has an unknown icon"
+msgstr "Ավատարի լռելյայն արժեքը պարունակում է անհայտ պատկերակ"
 
 #. js-lingui-id: u/us2L
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-avatar-flat-field-metadata.util.ts
@@ -7525,6 +7536,12 @@ msgctxt "fieldMetadata.label"
 msgid "iCal UID"
 msgstr "iCal UID"
 
+#. js-lingui-id: 59damQ
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.description"
+msgid "Icon, emoji or image of the chat"
+msgstr "Զրույցի պատկերակ, էմոջի կամ պատկեր"
+
 #. js-lingui-id: OtYhMx
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/build-standard-target-flat-field-metadatas.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-access-group-standard-flat-field-metadata.util.ts
@@ -7693,6 +7710,11 @@ msgstr "inboxChannelId-ը և agentChatChannelId-ը պետք է համընկնե�
 msgctxt "fieldMetadata.label"
 msgid "Incoming"
 msgstr "Մուտքային"
+
+#. js-lingui-id: XNhinV
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-index-is-entitled.util.ts
+msgid "Index \"{indexName}\" cannot be created: custom indexes are not included in the workspace plan"
+msgstr "«{indexName}» ինդեքսը չի կարող ստեղծվել. հատուկ ինդեքսները ներառված չեն աշխատատարածքի պլանում"
 
 #. js-lingui-id: Kfy/ML
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-index-metadata-validator.service.ts
@@ -13567,11 +13589,11 @@ msgstr "Role target արդեն գոյություն ունի"
 msgid "Role target is missing identifier."
 msgstr "Դերի թիրախը չունի նույնացուցիչ։"
 
-#. js-lingui-id: 3km96z
+#. js-lingui-id: UPze8w
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-role-target-targets-only-one-entity.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-role-target-targets-only-one-entity.util.ts
-msgid "Role target must have exactly one of: apiKeyId, userWorkspaceId, agentUniversalIdentifier, webhookUniversalIdentifier, or targetApplicationUniversalIdentifier"
-msgstr "Դերի թիրախը պետք է ունենա հետևյալներից ճիշտ մեկը՝ apiKeyId, userWorkspaceId, agentUniversalIdentifier, webhookUniversalIdentifier կամ targetApplicationUniversalIdentifier"
+msgid "Role target must have exactly one of: apiKeyId, userWorkspaceId, agentUniversalIdentifier, webhookUniversalIdentifier, workflowUniversalIdentifier, or targetApplicationUniversalIdentifier"
+msgstr "Դերի նպատակակետը պետք է ունենա հետևյալներից ճիշտ մեկը՝ apiKeyId, userWorkspaceId, agentUniversalIdentifier, webhookUniversalIdentifier, workflowUniversalIdentifier կամ targetApplicationUniversalIdentifier"
 
 #. js-lingui-id: oNYUjk
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-target-validator.service.ts
@@ -15582,6 +15604,7 @@ msgstr "Դոմեյնը չի համապատասխանում ձեր էլ. հասց
 
 #. js-lingui-id: NpS448
 #: src/engine/core-modules/application/application-package/utils/assert-tarball-integrity-or-throw.util.ts
+#: src/engine/core-modules/application/application-package/utils/assert-tarball-shasum-or-throw.util.ts
 msgid "The downloaded application package does not match its published checksum, so it was not installed."
 msgstr "Ներբեռնված հավելվածի փաթեթը չի համապատասխանում իր հրապարակված ստուգիչ գումարին, ուստի այն չի տեղադրվել:"
 
@@ -18017,10 +18040,20 @@ msgstr "Անհայտ անջատված դաշտի թույլտվության գո
 msgid "Unknown disabled object permission action"
 msgstr "Օբյեկտի թույլտվության անհայտ անջատված գործողություն"
 
+#. js-lingui-id: ewr513
+#: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-avatar-emoji-sub-field-or-throw.util.ts
+msgid "Unknown emoji for avatar."
+msgstr "Ավատարի համար անհայտ էմոջի։"
+
 #. js-lingui-id: RREDdT
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
 msgid "Unknown formula evaluation: use QUERY_TIME, WRITE_TIME or STORED"
 msgstr "Բանաձևի անհայտ գնահատում. օգտագործեք QUERY_TIME, WRITE_TIME կամ STORED"
+
+#. js-lingui-id: BWoq5p
+#: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-avatar-icon-name-sub-field-or-throw.util.ts
+msgid "Unknown icon for avatar."
+msgstr "Անհայտ պատկերակ ավատարի համար։"
 
 #. js-lingui-id: PvE7Ak
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
@@ -19157,6 +19190,11 @@ msgstr "Չհաջողվեց ուղարկել ձեր հաղորդագրությո�
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
 msgid "We could not start the connection. Please try again."
 msgstr "Չհաջողվեց սկսել միացումը։ Խնդրում ենք կրկին փորձել։"
+
+#. js-lingui-id: PE12ct
+#: src/engine/core-modules/application/connection-provider/connection-provider-api-key-flow.service.ts
+msgid "We could not verify this key: {appErrorMessage}"
+msgstr ""
 
 #. js-lingui-id: 3Di+o2
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
@@ -20457,6 +20495,11 @@ msgstr "Ձեր գաղտնաբառը հաջողությամբ փոխվել է"
 #: src/engine/core-modules/billing/billing.exception.ts
 msgid "Your payment method was declined. Please update it and try again."
 msgstr "Ձեր վճարման մեթոդը մերժվել է։ Խնդրում ենք թարմացնել այն և կրկին փորձել։"
+
+#. js-lingui-id: Cd7c9g
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-index-is-entitled.util.ts
+msgid "Your plan does not include creating indexes."
+msgstr "Ձեր պլանը չի ներառում ինդեքսների ստեղծում։"
 
 #. js-lingui-id: ycrsQ2
 #: src/engine/core-modules/billing/billing.exception.ts

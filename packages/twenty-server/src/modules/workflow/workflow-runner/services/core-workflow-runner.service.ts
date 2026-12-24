@@ -10,6 +10,8 @@ import { MessageQueueException } from 'src/engine/core-modules/message-queue/mes
 import { MessageQueueService } from 'src/engine/core-modules/message-queue/services/message-queue.service';
 import { CoreWorkflowTriggerService } from 'src/engine/core-modules/workflow/services/core-workflow-trigger.service';
 import { WorkflowRunStatus } from 'src/modules/workflow/common/standard-objects/workflow-run.workspace-entity';
+import { type AccessLimit } from 'src/engine/core-modules/auth/types/access-limit.schema';
+import { WorkflowRunIdentityService } from 'src/modules/workflow/workflow-executor/services/workflow-run-identity.service';
 import { buildWorkflowRunCreatedBy } from 'src/modules/workflow/workflow-executor/utils/build-workflow-run-created-by.util';
 import {
   WorkflowRunException,
@@ -30,6 +32,7 @@ export class CoreWorkflowRunnerService {
     private readonly workflowRunWorkspaceService: WorkflowRunWorkspaceService,
     private readonly billingUsageService: BillingUsageService,
     private readonly workflowRunJobScopeWorkspaceService: WorkflowRunJobScopeWorkspaceService,
+    private readonly workflowRunIdentityService: WorkflowRunIdentityService,
     @InjectMessageQueue(MessageQueue.workflowQueue)
     private readonly messageQueueService: MessageQueueService,
   ) {}
@@ -39,12 +42,14 @@ export class CoreWorkflowRunnerService {
     coreWorkflowVersionId,
     payload,
     source,
+    limits = [],
     workflowRunId,
   }: {
     workspaceId: string;
     coreWorkflowVersionId: string;
     payload: object;
     source: ActorMetadata;
+    limits?: AccessLimit[];
     workflowRunId?: string;
   }) {
     const { workflow, workflowVersion, trigger, steps } =
@@ -71,6 +76,12 @@ export class CoreWorkflowRunnerService {
         trigger,
         steps,
         createdBy,
+        identity: await this.workflowRunIdentityService.resolveIdentityOrThrow({
+          workspaceId,
+          workflow,
+          createdBy,
+          limits,
+        }),
         workflowRunId,
         status: WorkflowRunStatus.ENQUEUED,
         triggerPayload: payload,
@@ -121,15 +132,23 @@ export class CoreWorkflowRunnerService {
     const { workflow, workflowVersion, trigger, steps } =
       await this.resolveRunDefinition({ workspaceId, coreWorkflowVersionId });
 
+    const createdBy = buildWorkflowRunCreatedBy({
+      source,
+      workflowApplicationId: workflow.applicationId,
+    });
+
     return this.workflowRunWorkspaceService.createCoreWorkflowRun({
       coreWorkflowId: workflow.id,
       coreWorkflowVersionId: workflowVersion.id,
       workflowName: workflow.name,
       trigger,
       steps,
-      createdBy: buildWorkflowRunCreatedBy({
-        source,
-        workflowApplicationId: workflow.applicationId,
+      createdBy,
+      identity: await this.workflowRunIdentityService.resolveIdentityOrThrow({
+        workspaceId,
+        workflow,
+        createdBy,
+        limits: [],
       }),
       status: WorkflowRunStatus.FAILED,
       triggerPayload: payload,

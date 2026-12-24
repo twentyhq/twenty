@@ -16,8 +16,8 @@ import { useInboxThreadClick } from '@/inbox/hooks/useInboxThreadClick';
 import { useSidePanelAiChatThreadId } from '@/side-panel/hooks/useSidePanelAiChatThreadId';
 import { INBOX_RECENTS_NAVIGATION_SECTION_ID } from '@/inbox/constants/InboxRecentsNavigationSectionId';
 import { useInboxDirectMessages } from '@/inbox/hooks/useInboxDirectMessages';
+import { useOpenDirectMessageWithWorkspaceMember } from '@/inbox/hooks/useOpenDirectMessageWithWorkspaceMember';
 import { useRecentInboxThreads } from '@/inbox/hooks/useRecentInboxThreads';
-import { useSwitchToNewAiChat } from '@/ai-chat/composer/hooks/useSwitchToNewAiChat';
 import { useAiChatPageThreadId } from '@/ai-chat/hooks/useAiChatPageThreadId';
 
 const StyledContainer = styled.div`
@@ -55,9 +55,8 @@ export const NavigationDrawerInboxContent = () => {
     InboxThreadConversationType.STANDARD,
   );
   const { directMessages, suggestedMembers } = useInboxDirectMessages();
-  const { switchToNewAiChat } = useSwitchToNewAiChat({
-    shouldOpenInFullPage: true,
-  });
+  const { openDirectMessageWithWorkspaceMember } =
+    useOpenDirectMessageWithWorkspaceMember();
 
   if (isLoading) {
     return (
@@ -82,14 +81,8 @@ export const NavigationDrawerInboxContent = () => {
               suggestedMembers={suggestedMembers}
               currentThreadId={sidePanelThreadId ?? aiChatPageThreadId}
               onSelect={handleDirectMessageClick}
-              onSelectSuggestedMember={(workspaceMemberId) =>
-                switchToNewAiChat({
-                  directMessageWorkspaceMemberIds: [workspaceMemberId],
-                })
-              }
-              headerAction={
-                <InboxNewDirectMessageButton shouldOpenInFullPage />
-              }
+              onSelectSuggestedMember={openDirectMessageWithWorkspaceMember}
+              headerAction={<InboxNewDirectMessageButton />}
             />
           )}
           {recentThreads.length > 0 && (

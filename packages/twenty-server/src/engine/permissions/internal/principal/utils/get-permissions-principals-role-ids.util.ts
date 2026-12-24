@@ -7,12 +7,16 @@ import { type PermissionsPrincipalsWithRolesContext } from 'src/engine/permissio
 export const getPermissionsPrincipalsRoleIds = (
   principals: Pick<
     PermissionsPrincipalsWithRolesContext,
-    'mainPrincipal' | 'limitingPrincipal' | 'applicationPrincipal'
+    | 'mainPrincipal'
+    | 'limitingPrincipal'
+    | 'inheritedLimitingRoleIds'
+    | 'applicationPrincipal'
   >,
 ): string[] => [
   ...new Set(
     [
       principals.limitingPrincipal?.roleId,
+      ...(principals.inheritedLimitingRoleIds ?? []),
       ...principals.mainPrincipal.roleIds,
       principals.applicationPrincipal.type === 'customApplication'
         ? undefined

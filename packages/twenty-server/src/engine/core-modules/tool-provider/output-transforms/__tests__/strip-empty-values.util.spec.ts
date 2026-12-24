@@ -91,10 +91,19 @@ describe('stripEmptyValues', () => {
     expect(stripEmptyValues(input)).toStrictEqual(input);
   });
 
-  it('should remove array items that are empty objects', () => {
-    expect(stripEmptyValues({ items: [{ a: null }, { a: 1 }] })).toEqual({
-      items: [{ a: 1 }],
-    });
+  it('should keep array items that are empty objects', () => {
+    const input = { items: [{ a: null }, {}, { a: 1 }] };
+
+    expect(stripEmptyValues(input)).toStrictEqual(input);
+  });
+
+  it('should keep array items that are empty arrays', () => {
+    const input = {
+      rows: [['h1', 'h2'], [], ['a', 'b']],
+      groups: [{ dimensions: [[], 'OPEN'], value: 2 }],
+    };
+
+    expect(stripEmptyValues(input)).toStrictEqual(input);
   });
 
   it('should return undefined for entirely empty input', () => {

@@ -1,17 +1,13 @@
 import { Injectable } from '@nestjs/common';
 
 import { msg } from '@lingui/core/macro';
-import {
-  getApplicationKind,
-  isApplicationAuthorizedByRoleAccess,
-} from 'twenty-shared/application';
+import { isApplicationAuthorizedByRoleAccess } from 'twenty-shared/application';
 import { isDefined } from 'twenty-shared/utils';
 
 import {
   ApplicationException,
   ApplicationExceptionCode,
 } from 'src/engine/core-modules/application/application.exception';
-import { ApplicationGrantRoleLookupService } from 'src/engine/core-modules/application/application-grant-role-lookup/services/application-grant-role-lookup.service';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { findActiveFlatApplicationById } from 'src/engine/core-modules/application/utils/find-active-flat-application-by-id.util';
 import {
@@ -28,7 +24,6 @@ export class ApplicationAccessService {
   constructor(
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly principalPermissionsReadService: PrincipalPermissionsReadService,
-    private readonly applicationGrantRoleLookupService: ApplicationGrantRoleLookupService,
   ) {}
 
   async findUnauthorizedApplicationIds({
@@ -88,7 +83,7 @@ export class ApplicationAccessService {
     );
   }
 
-  // What the workspace's screens hide from a member
+  // The apps whose agents a member's sidebar hides
   async findUnauthorizedApplicationIdsForUserWorkspace({
     workspaceId,
     userWorkspaceId,
@@ -129,12 +124,6 @@ export class ApplicationAccessService {
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
         'flatApplicationMaps',
       ]);
-    const workspaceCustomApplicationUniversalIdentifier =
-      flatApplicationMaps.byId[
-        await this.applicationGrantRoleLookupService.findWorkspaceCustomApplicationIdOrThrow(
-          workspaceId,
-        )
-      ]?.universalIdentifier;
 
     return new Set(
       applicationIds.filter((applicationId) => {
@@ -147,18 +136,12 @@ export class ApplicationAccessService {
           return true;
         }
 
-        const applicationKind = getApplicationKind({
-          applicationUniversalIdentifier: application.universalIdentifier,
-          workspaceCustomApplicationUniversalIdentifier,
-        });
-
         return !isGrantedToCaller({
           callerRoleAccesses,
           isGrantedByRoleAccess: (roleAccess) =>
             isApplicationAuthorizedByRoleAccess({
               roleAccess,
               applicationUniversalIdentifier: application.universalIdentifier,
-              applicationKind,
             }),
           applicationId,
         });

@@ -1,8 +1,8 @@
 import { type RoleAccess } from 'twenty-shared/application';
 
-import { type LimitingRoleRecordsPermissions } from 'src/engine/permissions/internal/types/limiting-role-records-permissions.type';
+import { type RoleRecordsPermissions } from 'src/engine/permissions/types/role-records-permissions.type';
 
 export type RuntimeLimitingRole = {
-  recordsPermissions: LimitingRoleRecordsPermissions;
+  recordsPermissions: RoleRecordsPermissions;
   roleAccess: RoleAccess;
 };

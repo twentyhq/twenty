@@ -1,5 +1,6 @@
 import { type FlatApiKey } from 'src/engine/core-modules/api-key/types/flat-api-key.type';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
+import { type AccessLimit } from 'src/engine/core-modules/auth/types/access-limit.schema';
 import { type FlatAuthContextUser } from 'src/engine/core-modules/auth/types/flat-auth-context-user.type';
 import { type JwtTokenTypeEnum } from 'src/engine/core-modules/auth/types/jwt-token-type.enum';
 import { type ImpersonationLevel } from 'src/engine/core-modules/impersonation/types/impersonation-level.type';
@@ -16,6 +17,7 @@ export type RawAuthContext = {
   workspace?: FlatWorkspace;
   application?: FlatApplication | null | undefined;
   agentId?: string;
+  limits?: AccessLimit[];
   userWorkspaceId?: string;
   userWorkspace?: FlatUserWorkspace;
   authProvider?: AuthProviderEnum;

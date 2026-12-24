@@ -1,8 +1,13 @@
-import { type RoleApplicationAccess } from '@/settings/roles/role-permissions/applications/types/RoleApplicationAccess';
-import { type SettingsRoleApplication } from '@/settings/roles/role-permissions/applications/types/SettingsRoleApplication';
+import {
+  type ApplicationAccess,
+  isApplicationAuthorizedByRoleAccess,
+  resolveApplicationAccess,
+} from 'twenty-shared/application';
+import { isDefined } from 'twenty-shared/utils';
+
+import { type PermissionApplication } from '@/applications/types/PermissionApplication';
 import { type RoleWithPartialMembers } from '@/settings/roles/types/RoleWithPartialMembers';
 
-// An app without an entry of its own follows the access given to apps installed later
 export const getRoleApplicationAccess = ({
   role,
   application,
@@ -11,21 +16,26 @@ export const getRoleApplicationAccess = ({
     RoleWithPartialMembers,
     'roleApplications' | 'canAccessAllApplications'
   >;
-  application: Pick<
-    SettingsRoleApplication,
-    'id' | 'isWorkspaceCustomApplication'
-  >;
-}): RoleApplicationAccess => {
+  application: Pick<PermissionApplication, 'id' | 'universalIdentifier'>;
+}): ApplicationAccess => {
   const roleApplication = role.roleApplications.find(
     ({ authorizedApplicationId }) => authorizedApplicationId === application.id,
   );
+  const roleAccess = {
+    canAccessAllApplications: role.canAccessAllApplications,
+    applicationAccessByUniversalIdentifier: isDefined(roleApplication)
+      ? { [application.universalIdentifier]: roleApplication }
+      : {},
+  };
 
   return {
-    canAccessApplication:
-      application.isWorkspaceCustomApplication ||
-      (roleApplication?.canAccessApplication ?? role.canAccessAllApplications),
-    canAccessAllPermissionFlags:
-      roleApplication?.canAccessAllPermissionFlags ??
-      role.canAccessAllApplications,
+    canAccessApplication: isApplicationAuthorizedByRoleAccess({
+      roleAccess,
+      applicationUniversalIdentifier: application.universalIdentifier,
+    }),
+    canAccessAllPermissionFlags: resolveApplicationAccess({
+      roleAccess,
+      applicationUniversalIdentifier: application.universalIdentifier,
+    }).canAccessAllPermissionFlags,
   };
 };

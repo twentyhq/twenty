@@ -17,29 +17,29 @@ const toolCall = ({
 
 describe('building the Google Chat assistant status text', () => {
   it.each([
-    [toolCall({ toolName: 'find_many_companies' }), '_Looking up companies…_'],
+    [toolCall({ toolName: 'find_many_companies' }), 'Looking up companies…'],
     [
       toolCall({ toolName: 'find_one_survey_result' }),
-      '_Looking up one survey result…_',
+      'Looking up one survey result…',
     ],
-    [toolCall({ toolName: 'create_one_person' }), '_Creating one person…_'],
+    [toolCall({ toolName: 'create_one_person' }), 'Creating one person…'],
     [
       toolCall({ toolName: 'group_by_opportunities' }),
-      '_Summarizing opportunities…_',
+      'Summarizing opportunities…',
     ],
     [
       toolCall({
         toolName: 'find_records',
         input: { objectName: 'surveyResult' },
       }),
-      '_Looking up survey result records…_',
+      'Looking up survey result records…',
     ],
-    [toolCall({ toolName: 'update_record' }), '_Updating records…_'],
+    [toolCall({ toolName: 'update_record' }), 'Updating records…'],
     [
       toolCall({ toolName: 'search_records', input: { query: 'acme' } }),
-      '_Searching records…_',
+      'Searching records…',
     ],
-    [toolCall({ toolName: 'send_email' }), '_Running send email…_'],
+    [toolCall({ toolName: 'send_email' }), 'Running send email…'],
     [
       toolCall({
         toolName: 'execute_tool',
@@ -48,7 +48,7 @@ describe('building the Google Chat assistant status text', () => {
           arguments: { limit: 5 },
         },
       }),
-      '_Looking up companies…_',
+      'Looking up companies…',
     ],
     [
       toolCall({
@@ -58,7 +58,7 @@ describe('building the Google Chat assistant status text', () => {
           arguments: { objectName: 'company' },
         },
       }),
-      '_Looking up company records…_',
+      'Looking up company records…',
     ],
   ])('describes %o', (chunk, expected) => {
     expect(buildGoogleChatAssistantStatusText([chunk])).toBe(expected);
@@ -76,7 +76,7 @@ describe('building the Google Chat assistant status text', () => {
         }),
         { type: 'text-delta', id: 'text-1', delta: 'Done' },
       ]),
-    ).toBe('_Updating one company…_');
+    ).toBe('Updating one company…');
   });
 
   it('has nothing to say before the agent calls a tool', () => {

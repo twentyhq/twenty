@@ -1,34 +1,28 @@
 import { AppChip } from '@/applications/components/AppChip';
+import { getPermissionApplications } from '@/applications/utils/getPermissionApplications';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
 import { SettingsOptionCardContentSwitch } from '@/settings/components/SettingsOptions/SettingsOptionCardContentSwitch';
-import { SettingsRoleSubPageLayout } from '@/settings/roles/components/SettingsRoleSubPageLayout';
-import { type RoleApplicationAccess } from '@/settings/roles/role-permissions/applications/types/RoleApplicationAccess';
+import { useInstalledApplicationContent } from '@/settings/applications/hooks/useInstalledApplicationContent';
+import { SettingsRoleApplicationContentSection } from '@/settings/roles/role-permissions/applications/components/SettingsRoleApplicationContentSection';
+import { getRoleApplicationContentDescription } from '@/settings/roles/role-permissions/applications/utils/getRoleApplicationContentDescription';
 import { getRoleApplicationAccess } from '@/settings/roles/role-permissions/applications/utils/getRoleApplicationAccess';
-import { getRoleApplications } from '@/settings/roles/role-permissions/applications/utils/getRoleApplications';
 import { getRoleWithApplicationAccess } from '@/settings/roles/role-permissions/applications/utils/getRoleWithApplicationAccess';
-import { SettingsRolePermissionFlagsTable } from '@/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionFlagsTable';
+import { SettingsRolePermissionFlagsForm } from '@/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionFlagsForm';
 import { useApplicationPermissionFlagConfig } from '@/settings/roles/role-permissions/permission-flags/hooks/useApplicationPermissionFlagConfig';
 import { settingsDraftRoleFamilyState } from '@/settings/roles/states/settingsDraftRoleFamilyState';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { useSetAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useSetAtomFamilyState';
-import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { Navigate } from 'react-router-dom';
+import { type ApplicationAccess } from 'twenty-shared/application';
 import { SettingsPath } from 'twenty-shared/types';
 import {
   getSettingsPath,
   isDefined,
   isNonEmptyArray,
 } from 'twenty-shared/utils';
-import { Section } from 'twenty-ui/components/layout';
 import { IconApps, IconLock } from 'twenty-ui/icon';
-import { Card } from 'twenty-ui/primitives/surfaces';
-import { themeCssVariables } from 'twenty-ui/theme';
-
-const StyledCardContainer = styled.div`
-  margin-bottom: ${themeCssVariables.spacing[4]};
-`;
 
 type SettingsRoleApplicationFormProps = {
   roleId: string;
@@ -53,9 +47,10 @@ export const SettingsRoleApplicationForm = ({
     (permission) => permission.applicationId === applicationId,
   );
 
-  const application = getRoleApplications(currentWorkspace).find(
+  const application = getPermissionApplications(currentWorkspace).find(
     ({ id }) => id === applicationId,
   );
+  const { content } = useInstalledApplicationContent({ applicationId });
 
   if (!isDefined(application)) {
     return (
@@ -68,12 +63,13 @@ export const SettingsRoleApplicationForm = ({
 
   const applicationName = application.name;
   const isEditable = settingsDraftRole.isEditable;
+  const hasPermissions = isNonEmptyArray(applicationPermissions);
   const access = getRoleApplicationAccess({
     role: settingsDraftRole,
     application,
   });
 
-  const updateAccess = (accessUpdate: Partial<RoleApplicationAccess>) =>
+  const updateAccess = (accessUpdate: Partial<ApplicationAccess>) =>
     setSettingsDraftRole((currentSettingsDraftRole) =>
       getRoleWithApplicationAccess({
         role: currentSettingsDraftRole,
@@ -83,35 +79,37 @@ export const SettingsRoleApplicationForm = ({
     );
 
   return (
-    <SettingsRoleSubPageLayout
+    <SettingsRolePermissionFlagsForm
       roleId={roleId}
       title={applicationName}
       icon={<AppChip applicationId={application.id} chipOnly />}
-    >
-      <Section.Root>
-        <Section.Header
-          title={applicationName}
-          description={t`Its tools, workflow steps and screens`}
-        />
-        <StyledCardContainer>
-          <Card.Root>
-            <SettingsOptionCardContentSwitch
-              Icon={IconApps}
-              title={t`Can use ${applicationName}`}
-              description={
-                application.isWorkspaceCustomApplication
-                  ? t`Always available`
-                  : t`Off hides the app from people with this role`
-              }
-              checked={access.canAccessApplication}
-              disabled={!isEditable || application.isWorkspaceCustomApplication}
-              onChange={() =>
-                updateAccess({
-                  canAccessApplication: !access.canAccessApplication,
-                })
-              }
-              divider
-            />
+      description={
+        isDefined(content)
+          ? getRoleApplicationContentDescription({ applicationName, content })
+          : ''
+      }
+      accessSwitches={
+        <>
+          <SettingsOptionCardContentSwitch
+            Icon={IconApps}
+            title={t`Can use ${applicationName}`}
+            description={t`Off stops this role from running its logic functions, agents and skills. Its screens follow page layouts.`}
+            checked={access.canAccessApplication}
+            disabled={!isEditable}
+            onChange={() =>
+              updateAccess(
+                access.canAccessApplication
+                  ? { canAccessApplication: false }
+                  : {
+                      canAccessApplication: true,
+                      // Granting an app means everything it does, including permissions it adds later
+                      canAccessAllPermissionFlags: true,
+                    },
+              )
+            }
+            divider={hasPermissions}
+          />
+          {hasPermissions && (
             <SettingsOptionCardContentSwitch
               Icon={IconLock}
               title={t`All permissions`}
@@ -125,17 +123,18 @@ export const SettingsRoleApplicationForm = ({
                 })
               }
             />
-          </Card.Root>
-        </StyledCardContainer>
-        {isNonEmptyArray(applicationPermissions) && (
-          <SettingsRolePermissionFlagsTable
-            roleId={roleId}
-            permissions={applicationPermissions}
-            isEditable={isEditable && access.canAccessApplication}
-            hasAllAccess={access.canAccessAllPermissionFlags}
-          />
-        )}
-      </Section.Root>
-    </SettingsRoleSubPageLayout>
+          )}
+        </>
+      }
+      permissions={applicationPermissions}
+      access={access}
+    >
+      {isDefined(content) && (
+        <SettingsRoleApplicationContentSection
+          applicationId={application.id}
+          content={content}
+        />
+      )}
+    </SettingsRolePermissionFlagsForm>
   );
 };

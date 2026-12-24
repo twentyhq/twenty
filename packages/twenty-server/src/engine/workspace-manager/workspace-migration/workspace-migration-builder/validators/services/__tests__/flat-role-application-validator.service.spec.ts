@@ -198,7 +198,7 @@ describe('FlatRoleApplicationValidatorService', () => {
     ]);
   });
 
-  it('rejects an entry denying the workspace custom application, which every role reaches', () => {
+  it('accepts an entry granting or denying the workspace custom application, like any application', () => {
     const workspaceCustomFlatApplication = {
       id: 'workspace-custom-application-id',
       universalIdentifier: WORKSPACE_CUSTOM_APPLICATION_UNIVERSAL_IDENTIFIER,
@@ -219,9 +219,7 @@ describe('FlatRoleApplicationValidatorService', () => {
         },
       }).errors;
 
-    expect(
-      validateCustomApplicationEntry(false).map((error) => error.code),
-    ).toEqual([PermissionsExceptionCode.INVALID_ARG]);
+    expect(validateCustomApplicationEntry(false)).toEqual([]);
     expect(validateCustomApplicationEntry(true)).toEqual([]);
   });
 });

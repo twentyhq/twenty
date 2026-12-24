@@ -1,13 +1,16 @@
 import gql from 'graphql-tag';
+import { TEST_APPLICATION_PACKAGE_JSON } from 'test/integration/metadata/suites/application/constants/test-application-package-json.constant';
 import { buildBaseManifest } from 'test/integration/metadata/suites/application/utils/build-base-manifest.util';
 import { cleanupApplicationAndAppRegistration } from 'test/integration/metadata/suites/application/utils/cleanup-application-and-app-registration.util';
 import { createAppTarball } from 'test/integration/metadata/suites/application/utils/create-app-tarball.util';
 import { installApplication } from 'test/integration/metadata/suites/application/utils/install-application.util';
+import { syncApplication } from 'test/integration/metadata/suites/application/utils/sync-application.util';
 import { uploadAppTarball } from 'test/integration/metadata/suites/application/utils/upload-app-tarball.util';
+import { uploadApplicationFile } from 'test/integration/metadata/suites/application/utils/upload-application-file.util';
 import { findApplicationRegistrationByUniversalIdentifier } from 'test/integration/metadata/suites/application-registration/utils/find-application-registration-by-universal-identifier.util';
 import { findManyApplicationRegistrations } from 'test/integration/metadata/suites/application-registration/utils/find-many-application-registrations.util';
-import { insertApplicationRegistrationWithVariable } from 'test/integration/metadata/suites/application-registration/utils/insert-application-registration-with-variable.util';
 import { updateApplicationRegistrationBilling } from 'test/integration/metadata/suites/application-registration/utils/update-application-registration-billing.util';
+import { updateApplicationRegistrationBillingPrice } from 'test/integration/metadata/suites/application-registration/utils/update-application-registration-billing-price.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
 import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
 import {
@@ -15,7 +18,6 @@ import {
   type BillableOperations,
 } from 'twenty-shared/application';
 import { FeatureFlagKey } from 'twenty-shared/types';
-import { isValidUuid } from 'twenty-shared/utils';
 
 import { SEED_YCOMBINATOR_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 
@@ -104,16 +106,12 @@ const uploadVersionAndEditRegistrationPrice = async (): Promise<string> => {
     version: '1.0.0',
   });
 
-  await updateApplicationRegistrationBilling({
+  await updateApplicationRegistrationBillingPrice({
     input: {
-      id: applicationRegistrationId,
-      billingPrices: [
-        {
-          universalIdentifier: MANIFEST_PRICE.universalIdentifier,
-          label: MANIFEST_PRICE.label,
-          amountCents: 2500,
-        },
-      ],
+      applicationRegistrationId,
+      universalIdentifier: MANIFEST_PRICE.universalIdentifier,
+      label: MANIFEST_PRICE.label,
+      amountCents: 2500,
     },
   });
 
@@ -126,155 +124,6 @@ const setRegistrationPricingEnabled = (value: boolean) =>
     value,
     expectToFail: false,
   });
-
-describe('Application registration billing prices', () => {
-  let applicationRegistrationId: string;
-
-  beforeAll(async () => {
-    await setRegistrationPricingEnabled(true);
-  });
-
-  afterAll(async () => {
-    await setRegistrationPricingEnabled(false);
-  });
-
-  beforeEach(async () => {
-    ({ applicationRegistrationId } =
-      await insertApplicationRegistrationWithVariable({
-        name: 'Registration Billing Target',
-      }));
-  });
-
-  afterEach(async () => {
-    await globalThis.testDataSource.query(
-      `DELETE FROM core."applicationRegistration" WHERE id = $1`,
-      [applicationRegistrationId],
-    );
-  });
-
-  it('should store a new price under an identifier the server assigns', async () => {
-    const { data } = await updateApplicationRegistrationBilling({
-      input: {
-        id: applicationRegistrationId,
-        billingPrices: [
-          { label: 'Per member', amountCents: 500, per: 'WORKSPACE_MEMBER' },
-        ],
-      },
-    });
-
-    const [billingPrice] =
-      data.updateApplicationRegistrationBilling.billingPrices;
-
-    expect(isValidUuid(billingPrice.universalIdentifier)).toBe(true);
-    expect(billingPrice).toEqual({
-      universalIdentifier: billingPrice.universalIdentifier,
-      label: 'Per member',
-      type: 'RECURRING',
-      billingPeriod: 'MONTHLY',
-      amountCents: 500,
-      currency: 'USD',
-      per: 'WORKSPACE_MEMBER',
-    });
-    expect(await findStoredBillingPrices(applicationRegistrationId)).toEqual([
-      {
-        universalIdentifier: billingPrice.universalIdentifier,
-        label: 'Per member',
-        type: 'RECURRING',
-        billingPeriod: 'MONTHLY',
-        amountCents: 500,
-        per: 'WORKSPACE_MEMBER',
-      },
-    ]);
-  });
-
-  it('should keep the identifier of a price whose amount changes, and drop the prices left out', async () => {
-    const { data: created } = await updateApplicationRegistrationBilling({
-      input: {
-        id: applicationRegistrationId,
-        billingPrices: [
-          { label: 'Platform fee', amountCents: 1000 },
-          { label: 'Per member', amountCents: 500, per: 'WORKSPACE_MEMBER' },
-        ],
-      },
-    });
-
-    const [platformFee] =
-      created.updateApplicationRegistrationBilling.billingPrices;
-
-    await updateApplicationRegistrationBilling({
-      input: {
-        id: applicationRegistrationId,
-        billingPrices: [
-          {
-            universalIdentifier: platformFee.universalIdentifier,
-            label: 'Platform fee',
-            amountCents: 1500,
-          },
-        ],
-      },
-    });
-
-    expect(await findStoredBillingPrices(applicationRegistrationId)).toEqual([
-      {
-        universalIdentifier: platformFee.universalIdentifier,
-        label: 'Platform fee',
-        type: 'RECURRING',
-        billingPeriod: 'MONTHLY',
-        amountCents: 1500,
-      },
-    ]);
-  });
-
-  it('should reject a price identifier the registration does not have', async () => {
-    const { errors } = await updateApplicationRegistrationBilling({
-      input: {
-        id: applicationRegistrationId,
-        billingPrices: [
-          {
-            universalIdentifier: '20202020-6b0e-4b1e-9d3a-000000003061',
-            label: 'Forged',
-            amountCents: 100,
-          },
-        ],
-      },
-      expectToFail: true,
-    });
-
-    expect(errors).toHaveLength(1);
-    expect(await findStoredBillingPrices(applicationRegistrationId)).toBeNull();
-  });
-
-  it('should reject the update while registration pricing is not enabled', async () => {
-    await setRegistrationPricingEnabled(false);
-
-    const { errors } = await updateApplicationRegistrationBilling({
-      input: {
-        id: applicationRegistrationId,
-        billingPrices: [{ label: 'Platform fee', amountCents: 1000 }],
-      },
-      expectToFail: true,
-    });
-
-    await setRegistrationPricingEnabled(true);
-
-    expect(errors).toHaveLength(1);
-    expect(errors[0].extensions.code).toBe('FORBIDDEN');
-    expect(await findStoredBillingPrices(applicationRegistrationId)).toBeNull();
-  });
-
-  it('should reject an amount above the maximum', async () => {
-    const { errors } = await updateApplicationRegistrationBilling({
-      input: {
-        id: applicationRegistrationId,
-        billingPrices: [{ label: 'Too much', amountCents: 100_000_000 }],
-      },
-      expectToFail: true,
-    });
-
-    expect(errors).toHaveLength(1);
-    expect(await findStoredBillingPrices(applicationRegistrationId)).toBeNull();
-  });
-});
 
 describe('Application registration billing prices on a manifest upload', () => {
   jest.setTimeout(120000);
@@ -296,22 +145,8 @@ describe('Application registration billing prices on a manifest upload', () => {
   });
 
   it('should keep a price edited on the registration when a new version is uploaded', async () => {
-    const applicationRegistrationId = await uploadVersionWithManifestPrice({
-      version: '1.0.0',
-    });
-
-    await updateApplicationRegistrationBilling({
-      input: {
-        id: applicationRegistrationId,
-        billingPrices: [
-          {
-            universalIdentifier: MANIFEST_PRICE.universalIdentifier,
-            label: MANIFEST_PRICE.label,
-            amountCents: 2500,
-          },
-        ],
-      },
-    });
+    const applicationRegistrationId =
+      await uploadVersionAndEditRegistrationPrice();
 
     await uploadVersionWithManifestPrice({ version: '1.1.0' });
 
@@ -360,6 +195,29 @@ describe('Application registration billing prices on a manifest upload', () => {
       MANIFEST_PRICE,
     ]);
     expect(installedApplication.acceptedBillingOperationAmounts).toBeNull();
+  });
+
+  it('should reject an operation amount while registration pricing is not enabled', async () => {
+    const applicationRegistrationId = await uploadVersionWithManifestPrice({
+      version: '1.0.0',
+    });
+
+    await setRegistrationPricingEnabled(false);
+
+    const { errors } = await updateApplicationRegistrationBilling({
+      input: {
+        id: applicationRegistrationId,
+        billingOperationAmounts: [
+          { operation: 'enrichPerson', creditsPerUnitMicro: 50000 },
+        ],
+      },
+      expectToFail: true,
+    });
+
+    await setRegistrationPricingEnabled(true);
+
+    expect(errors).toHaveLength(1);
+    expect(errors[0].extensions.code).toBe('FORBIDDEN');
   });
 
   it('should set an amount on a declared operation and leave the prices untouched', async () => {
@@ -647,6 +505,66 @@ describe('Application registration billing prices on a manifest upload', () => {
     await uploadVersionWithManifestPrice({ version: '1.1.0' });
     await installApplication({
       input: { universalIdentifier: UPLOADED_APP_UNIVERSAL_IDENTIFIER },
+    });
+
+    expect(
+      (await findInstalledApplication()).acceptedBillingOperationAmounts,
+    ).toEqual({ enrichPerson: { creditsPerUnitMicro: 50000 } });
+  });
+
+  it('should keep the operation amounts accepted on install when the application is synced from a local source', async () => {
+    const applicationRegistrationId = await uploadVersionWithManifestPrice({
+      version: '1.0.0',
+    });
+
+    await updateApplicationRegistrationBilling({
+      input: {
+        id: applicationRegistrationId,
+        billingOperationAmounts: [
+          { operation: 'enrichPerson', creditsPerUnitMicro: 50000 },
+        ],
+      },
+    });
+    await installApplication({
+      input: { universalIdentifier: UPLOADED_APP_UNIVERSAL_IDENTIFIER },
+    });
+    await updateApplicationRegistrationBilling({
+      input: {
+        id: applicationRegistrationId,
+        billingOperationAmounts: [
+          { operation: 'enrichPerson', creditsPerUnitMicro: 90000 },
+          { operation: 'enrichCompany', creditsPerUnitMicro: 120000 },
+        ],
+      },
+    });
+
+    const baseManifest = buildBaseManifest({
+      appId: UPLOADED_APP_UNIVERSAL_IDENTIFIER,
+      roleId: UPLOADED_APP_ROLE_UNIVERSAL_IDENTIFIER,
+    });
+
+    await uploadApplicationFile({
+      applicationUniversalIdentifier: UPLOADED_APP_UNIVERSAL_IDENTIFIER,
+      fileFolder: 'Dependencies',
+      filePath: 'package.json',
+      fileBuffer: Buffer.from(TEST_APPLICATION_PACKAGE_JSON),
+      filename: 'package.json',
+      expectToFail: false,
+    });
+    await syncApplication({
+      manifest: {
+        ...baseManifest,
+        application: {
+          ...baseManifest.application,
+          billing: {
+            operations: {
+              ...PERSON_ENRICHMENT_OPERATIONS,
+              enrichCompany: { label: 'Company enrichment' },
+            },
+          },
+        },
+      },
+      expectToFail: false,
     });
 
     expect(

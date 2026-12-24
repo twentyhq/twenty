@@ -5,12 +5,6 @@ import {
   ViewType,
 } from 'twenty-shared/types';
 
-import { workspaceAuthContextStorage } from 'src/engine/core-modules/auth/storage/workspace-auth-context.storage';
-import { type RawAuthContext } from 'src/engine/core-modules/auth/types/raw-auth-context.type';
-import { buildUserAuthContext } from 'src/engine/core-modules/auth/utils/build-user-auth-context.util';
-import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
-import { type FlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/flat-entity-maps.type';
-import { addFlatEntityToFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/add-flat-entity-to-flat-entity-maps-or-throw.util';
 import { type FlatPageLayoutWidget } from 'src/engine/metadata-modules/flat-page-layout-widget/types/flat-page-layout-widget.type';
 import { type FlatView } from 'src/engine/metadata-modules/flat-view/types/flat-view.type';
 import { FieldDisplayMode } from 'src/engine/metadata-modules/page-layout-widget/enums/field-display-mode.enum';
@@ -30,35 +24,13 @@ const FIELD_METADATA_ID = '20202020-0000-4000-8000-000000000007';
 const VIEW_ID = '20202020-0000-4000-8000-000000000008';
 const VIEW_UNIVERSAL_IDENTIFIER = '20202020-0000-4000-8000-000000000009';
 const MISSING_VIEW_ID = '20202020-0000-4000-8000-00000000000a';
-const CALLER_USER_WORKSPACE_ID = '20202020-0000-4000-8000-00000000000b';
-const OTHER_USER_WORKSPACE_ID = '20202020-0000-4000-8000-00000000000c';
-const CALLER_USER_ID = '20202020-0000-4000-8000-00000000000d';
-const CALLER_WORKSPACE_MEMBER_ID = '20202020-0000-4000-8000-00000000000e';
-
-const callerAuthContext = buildUserAuthContext({
-  workspace: { id: WORKSPACE_ID } as NonNullable<RawAuthContext['workspace']>,
-  userWorkspaceId: CALLER_USER_WORKSPACE_ID,
-  user: { id: CALLER_USER_ID } as NonNullable<RawAuthContext['user']>,
-  workspaceMemberId: CALLER_WORKSPACE_MEMBER_ID,
-  workspaceMember: { id: CALLER_WORKSPACE_MEMBER_ID } as NonNullable<
-    RawAuthContext['workspaceMember']
-  >,
-  userSessionVariant: 'standard',
-});
 
 const buildFlatView = ({
   type,
   overrides = null,
   isActive = true,
-  isPrivate = false,
-  createdByUserWorkspaceId = null,
 }: Pick<FlatView, 'type'> &
-  Partial<
-    Pick<
-      FlatView,
-      'overrides' | 'isActive' | 'isPrivate' | 'createdByUserWorkspaceId'
-    >
-  >): FlatView => ({
+  Partial<Pick<FlatView, 'overrides' | 'isActive'>>): FlatView => ({
   id: VIEW_ID,
   universalIdentifier: VIEW_UNIVERSAL_IDENTIFIER,
   workspaceId: WORKSPACE_ID,
@@ -85,10 +57,10 @@ const buildFlatView = ({
   kanbanColumnWidth: null,
   groupLoadLimit: DEFAULT_VIEW_GROUP_LOAD_LIMIT,
   anyFieldFilterValue: null,
-  isPrivate,
+  isPrivate: false,
   isActive,
   isSystemSideEffect: false,
-  createdByUserWorkspaceId,
+  createdByUserWorkspaceId: null,
   overrides,
   createdAt: '2026-11-01T00:00:00.000Z',
   updatedAt: '2026-11-01T00:00:00.000Z',
@@ -116,25 +88,19 @@ const buildFlatView = ({
   universalOverrides: null,
 });
 
-const buildFlatViewMaps = (flatView: FlatView): FlatEntityMaps<FlatView> =>
-  addFlatEntityToFlatEntityMapsOrThrow({
-    flatEntity: flatView,
-    flatEntityMaps: createEmptyFlatEntityMaps(),
-  });
-
-const EMPTY_FLAT_VIEW_MAPS: FlatEntityMaps<FlatView> =
-  createEmptyFlatEntityMaps();
+const buildFlatViewById = (flatViews: FlatView[]) =>
+  new Map(flatViews.map((flatView) => [flatView.id, flatView]));
 
 const getLayout = ({
   configuration,
-  flatViewMaps = EMPTY_FLAT_VIEW_MAPS,
+  flatViews = [],
 }: {
   configuration: FlatPageLayoutWidget['configuration'];
-  flatViewMaps?: FlatEntityMaps<FlatView>;
+  flatViews?: FlatView[];
 }) =>
   getPageLayoutWidgetLayoutAndView({
     configuration,
-    flatViewMaps,
+    visibleFlatViewById: buildFlatViewById(flatViews),
   }).layout;
 
 const getTableModeLayoutAndView = (flatView: FlatView) =>
@@ -145,7 +111,7 @@ const getTableModeLayoutAndView = (flatView: FlatView) =>
       fieldDisplayMode: FieldDisplayMode.TABLE,
       viewId: VIEW_ID,
     },
-    flatViewMaps: buildFlatViewMaps(flatView),
+    visibleFlatViewById: buildFlatViewById([flatView]),
   });
 
 describe('getPageLayoutWidgetLayoutAndView', () => {
@@ -170,9 +136,7 @@ describe('getPageLayoutWidgetLayoutAndView', () => {
           fieldDisplayMode: FieldDisplayMode.CARD,
           viewId: VIEW_ID,
         },
-        flatViewMaps: buildFlatViewMaps(
-          buildFlatView({ type: ViewType.KANBAN_WIDGET }),
-        ),
+        flatViews: [buildFlatView({ type: ViewType.KANBAN_WIDGET })],
       }),
     ).toBe('CARD');
   });
@@ -198,9 +162,7 @@ describe('getPageLayoutWidgetLayoutAndView', () => {
           fieldDisplayMode: FieldDisplayMode.TABLE,
           viewId: VIEW_ID,
         },
-        flatViewMaps: buildFlatViewMaps(
-          buildFlatView({ type: ViewType.KANBAN_WIDGET }),
-        ),
+        flatViews: [buildFlatView({ type: ViewType.KANBAN_WIDGET })],
       }),
     ).toBe('KANBAN');
   });
@@ -214,9 +176,7 @@ describe('getPageLayoutWidgetLayoutAndView', () => {
           fieldDisplayMode: FieldDisplayMode.TABLE,
           viewId: MISSING_VIEW_ID,
         },
-        flatViewMaps: buildFlatViewMaps(
-          buildFlatView({ type: ViewType.KANBAN_WIDGET }),
-        ),
+        flatViews: [buildFlatView({ type: ViewType.KANBAN_WIDGET })],
       }),
     ).toBe('TABLE');
   });
@@ -258,32 +218,17 @@ describe('getPageLayoutWidgetLayoutAndView', () => {
     ).toEqual({ layout: 'TABLE', view: null });
   });
 
-  it('gives TABLE when the view behind a field widget in table mode is private to another user', () => {
+  it('gives TABLE when the view behind a field widget in table mode is hidden from the caller', () => {
     expect(
-      workspaceAuthContextStorage.run(callerAuthContext, () =>
-        getTableModeLayoutAndView(
-          buildFlatView({
-            type: ViewType.KANBAN_WIDGET,
-            isPrivate: true,
-            createdByUserWorkspaceId: OTHER_USER_WORKSPACE_ID,
-          }),
-        ),
-      ),
-    ).toEqual({ layout: 'TABLE', view: null });
-  });
-
-  it('gives the view layout when the view behind a field widget in table mode is private to the caller', () => {
-    expect(
-      workspaceAuthContextStorage.run(callerAuthContext, () =>
-        getTableModeLayoutAndView(
-          buildFlatView({
-            type: ViewType.KANBAN_WIDGET,
-            isPrivate: true,
-            createdByUserWorkspaceId: CALLER_USER_WORKSPACE_ID,
-          }),
-        ),
-      ),
-    ).toMatchObject({ layout: 'KANBAN', view: { id: VIEW_ID } });
+      getLayout({
+        configuration: {
+          configurationType: WidgetConfigurationType.FIELD,
+          fieldMetadataId: FIELD_METADATA_ID,
+          fieldDisplayMode: FieldDisplayMode.TABLE,
+          viewId: VIEW_ID,
+        },
+      }),
+    ).toBe('TABLE');
   });
 
   it('hides a deleted view still referenced by a widget', () => {
@@ -306,7 +251,7 @@ describe('getPageLayoutWidgetLayoutAndView', () => {
           viewId: VIEW_ID,
           newFieldDefaultVisibility: null,
         },
-        flatViewMaps: buildFlatViewMaps(view),
+        visibleFlatViewById: buildFlatViewById([view]),
       }),
     ).toMatchObject({ layout: null, view: { id: VIEW_ID } });
   });
@@ -330,9 +275,7 @@ describe('getPageLayoutWidgetLayoutAndView', () => {
           configurationType: WidgetConfigurationType.RECORD_TABLE,
           viewId: VIEW_ID,
         },
-        flatViewMaps: buildFlatViewMaps(
-          buildFlatView({ type: ViewType.LIST_WIDGET }),
-        ),
+        flatViews: [buildFlatView({ type: ViewType.LIST_WIDGET })],
       }),
     ).toBe('LIST');
   });
@@ -367,7 +310,7 @@ describe('getPageLayoutWidgetLayoutAndView', () => {
           fieldDisplayMode: FieldDisplayMode.TABLE,
           viewId: VIEW_ID,
         },
-        flatViewMaps: buildFlatViewMaps(
+        flatViews: [
           buildFlatView({
             type: ViewType.TABLE_WIDGET,
             overrides: {
@@ -376,7 +319,7 @@ describe('getPageLayoutWidgetLayoutAndView', () => {
               },
             },
           }),
-        ),
+        ],
       }),
     ).toBe('KANBAN');
   });
@@ -388,9 +331,7 @@ describe('getPageLayoutWidgetLayoutAndView', () => {
           configurationType: WidgetConfigurationType.RECORD_TABLE,
           viewId: VIEW_ID,
         },
-        flatViewMaps: buildFlatViewMaps(
-          buildFlatView({ type: ViewType.FIELDS_WIDGET }),
-        ),
+        flatViews: [buildFlatView({ type: ViewType.FIELDS_WIDGET })],
       }),
     ).toBe('TABLE');
   });

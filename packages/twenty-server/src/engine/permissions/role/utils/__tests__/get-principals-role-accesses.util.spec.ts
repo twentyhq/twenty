@@ -1,6 +1,10 @@
-import { type RoleAccess } from 'twenty-shared/application';
+import {
+  isApplicationAuthorizedByRoleAccess,
+  type RoleAccess,
+} from 'twenty-shared/application';
 
 import { type PermissionsPrincipalsWithRolesContext } from 'src/engine/permissions/principal/types/permissions-principals-with-roles-context.type';
+import { type RuntimeLimitingRole } from 'src/engine/permissions/principal/types/runtime-limiting-role.type';
 import { MISSING_ROLE_ACCESS } from 'src/engine/permissions/role/constants/missing-role-access.constant';
 import { getPrincipalsRoleAccesses } from 'src/engine/permissions/role/utils/get-principals-role-accesses.util';
 import { isGrantedToCaller } from 'src/engine/permissions/role/utils/is-granted-to-caller.util';
@@ -10,12 +14,13 @@ const GRANTING: RoleAccess = {
   canAccessAllTools: true,
 };
 const DENYING: RoleAccess = MISSING_ROLE_ACCESS;
-const RUN_SCOPE: RoleAccess = { ...MISSING_ROLE_ACCESS, source: 'runScope' };
 
 const rolesAccess = {
   'member-role': GRANTING,
   'agent-role': DENYING,
   'application-role': DENYING,
+  'guest-role': DENYING,
+  'base-access-role': MISSING_ROLE_ACCESS,
 };
 
 const buildPrincipals = (
@@ -42,6 +47,64 @@ const isGranted = (
   });
 
 describe('getPrincipalsRoleAccesses with isGrantedToCaller', () => {
+  it('refuses an application to a member whose role withholds it, even with a base-access role', () => {
+    expect(
+      isGrantedToCaller({
+        callerRoleAccesses: getPrincipalsRoleAccesses({
+          principals: buildPrincipals({
+            mainPrincipal: {
+              type: 'workspaceMember',
+              workspaceMemberId: 'workspace-member-id',
+              roleIds: ['guest-role', 'base-access-role'],
+            } as PermissionsPrincipalsWithRolesContext['mainPrincipal'],
+          }),
+          rolesAccess,
+        }),
+        isGrantedByRoleAccess: (roleAccess) =>
+          isApplicationAuthorizedByRoleAccess({
+            roleAccess,
+            applicationUniversalIdentifier: 'exa',
+          }),
+      }),
+    ).toBe(false);
+  });
+
+  it("checks the member's own roles when a front component calls its application's function", () => {
+    const isExaFunctionGranted = (memberRoleIds: string[]) =>
+      isGrantedToCaller({
+        callerRoleAccesses: getPrincipalsRoleAccesses({
+          principals: buildPrincipals({
+            mainPrincipal: {
+              type: 'workspaceMember',
+              workspaceMemberId: 'workspace-member-id',
+              roleIds: memberRoleIds,
+            } as PermissionsPrincipalsWithRolesContext['mainPrincipal'],
+            applicationPrincipal: {
+              type: 'application',
+              applicationId: 'exa-application-id',
+              roleId: 'application-role',
+            },
+          }),
+          rolesAccess: {
+            ...rolesAccess,
+            'all-apps-role': {
+              ...MISSING_ROLE_ACCESS,
+              canAccessAllApplications: true,
+            },
+          },
+        }),
+        isGrantedByRoleAccess: (roleAccess) =>
+          isApplicationAuthorizedByRoleAccess({
+            roleAccess,
+            applicationUniversalIdentifier: 'exa',
+          }),
+        applicationId: 'exa-application-id',
+      });
+
+    expect(isExaFunctionGranted(['guest-role'])).toBe(false);
+    expect(isExaFunctionGranted(['all-apps-role'])).toBe(true);
+  });
+
   it('grants what a main role grants', () => {
     expect(isGranted(buildPrincipals())).toBe(true);
   });
@@ -82,11 +145,30 @@ describe('getPrincipalsRoleAccesses with isGrantedToCaller', () => {
     expect(
       isGranted(
         buildPrincipals({
-          runtimeLimitingRole: {
-            roleAccess: RUN_SCOPE,
-          } as PermissionsPrincipalsWithRolesContext['runtimeLimitingRole'],
+          runtimeLimitingRoles: [
+            { roleAccess: DENYING } as RuntimeLimitingRole,
+          ],
         }),
       ),
+    ).toBe(false);
+  });
+
+  it('lets every run scope limit its caller', () => {
+    expect(
+      isGranted(
+        buildPrincipals({
+          runtimeLimitingRoles: [
+            { roleAccess: { ...DENYING, canAccessAllTools: true } },
+            { roleAccess: DENYING },
+          ] as RuntimeLimitingRole[],
+        }),
+      ),
+    ).toBe(false);
+  });
+
+  it('lets the role of an agent or application the run inherits limit its caller', () => {
+    expect(
+      isGranted(buildPrincipals({ inheritedLimitingRoleIds: ['agent-role'] })),
     ).toBe(false);
   });
 

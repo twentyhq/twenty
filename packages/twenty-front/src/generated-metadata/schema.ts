@@ -653,6 +653,7 @@ export type ApplicationBillingPrice = {
   amountCents: Scalars['Int']['output'];
   billingPeriod: ApplicationBillingPricePeriod;
   currency: ApplicationBillingPriceCurrency;
+  freeQuantity?: Maybe<Scalars['Int']['output']>;
   label: Scalars['String']['output'];
   per?: Maybe<ApplicationBillingPriceUnit>;
   type: ApplicationBillingPriceType;
@@ -662,13 +663,6 @@ export type ApplicationBillingPrice = {
 export enum ApplicationBillingPriceCurrency {
   USD = 'USD'
 }
-
-export type ApplicationBillingPriceInput = {
-  amountCents: Scalars['Int']['input'];
-  label: Scalars['String']['input'];
-  per?: InputMaybe<ApplicationBillingPriceUnit>;
-  universalIdentifier?: InputMaybe<Scalars['String']['input']>;
-};
 
 export enum ApplicationBillingPricePeriod {
   MONTHLY = 'MONTHLY'
@@ -1016,6 +1010,14 @@ export type ApplicationPendingRecordsPermissions = {
   objects: Array<ApplicationPendingObjectRecordsPermissions>;
 };
 
+export type ApplicationPlanPriceInclusion = {
+  __typename?: 'ApplicationPlanPriceInclusion';
+  includedPerWorkspace?: Maybe<Scalars['Int']['output']>;
+  includedPerWorkspaceMember?: Maybe<Scalars['Int']['output']>;
+  isFullyIncluded: Scalars['Boolean']['output'];
+  priceUniversalIdentifier: Scalars['String']['output'];
+};
+
 export type ApplicationPreferences = {
   __typename?: 'ApplicationPreferences';
   applicationId: Scalars['UUID']['output'];
@@ -1295,6 +1297,17 @@ export type BillingApplicationConnectedAccountOwner = {
   billingSubscriptionItemId: Scalars['UUID']['output'];
   connectedAccountCount: Scalars['Int']['output'];
   userWorkspaceId: Scalars['UUID']['output'];
+};
+
+export type BillingApplicationInclusion = {
+  __typename?: 'BillingApplicationInclusion';
+  applicationId: Scalars['UUID']['output'];
+  applicationName: Scalars['String']['output'];
+  billingSubscriptionItemId?: Maybe<Scalars['UUID']['output']>;
+  freeQuantity: Scalars['Int']['output'];
+  includedInPlanQuantity: Scalars['Int']['output'];
+  pricePer?: Maybe<ApplicationBillingPriceUnit>;
+  priceUniversalIdentifier: Scalars['String']['output'];
 };
 
 export type BillingCreditOneTimeTopUp = {
@@ -1973,6 +1986,14 @@ export type CreateApplicationRegistration = {
   clientSecret: Scalars['String']['output'];
 };
 
+export type CreateApplicationRegistrationBillingPriceInput = {
+  amountCents: Scalars['Int']['input'];
+  applicationRegistrationId: Scalars['String']['input'];
+  freeQuantity?: InputMaybe<Scalars['Int']['input']>;
+  label: Scalars['String']['input'];
+  per?: InputMaybe<ApplicationBillingPriceUnit>;
+};
+
 export type CreateApplicationRegistrationInput = {
   name: Scalars['String']['input'];
   oAuthRedirectUris?: InputMaybe<Array<Scalars['String']['input']>>;
@@ -2401,6 +2422,11 @@ export enum DatabaseEventAction {
   UPDATED = 'UPDATED',
   UPSERTED = 'UPSERTED'
 }
+
+export type DeleteApplicationRegistrationBillingPriceInput = {
+  applicationRegistrationId: Scalars['String']['input'];
+  universalIdentifier: Scalars['String']['input'];
+};
 
 export type DeleteApprovedAccessDomainInput = {
   id: Scalars['UUID']['input'];
@@ -2885,6 +2911,7 @@ export enum FeatureFlagKey {
   IS_ADMIN_CHANNEL_WRITE_ACCESS_RESTORED = 'IS_ADMIN_CHANNEL_WRITE_ACCESS_RESTORED',
   IS_AI_CHAT_INBOX_ENABLED = 'IS_AI_CHAT_INBOX_ENABLED',
   IS_AI_DATA_POLICY_ENABLED = 'IS_AI_DATA_POLICY_ENABLED',
+  IS_ALL_VIEWS_ENABLED = 'IS_ALL_VIEWS_ENABLED',
   IS_APPLICATION_REGISTRATION_PRICING_ENABLED = 'IS_APPLICATION_REGISTRATION_PRICING_ENABLED',
   IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS = 'IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS',
   IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED = 'IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED',
@@ -3728,6 +3755,7 @@ export type MarketplaceAppDetail = {
   manifest?: Maybe<Scalars['JSON']['output']>;
   name: Scalars['String']['output'];
   objects?: Maybe<Array<MarketplaceAppObject>>;
+  planPriceInclusions?: Maybe<Array<ApplicationPlanPriceInclusion>>;
   pricingDescription?: Maybe<Scalars['String']['output']>;
   requestedCapabilities: Array<Scalars['String']['output']>;
   requestedIframeMediaPermissions: Array<IframeMediaPermission>;
@@ -4110,6 +4138,7 @@ export type Mutation = {
   createAppMessageChannel: MessageChannel;
   createApplicationFileUploads: CreateApplicationFileUploadsResult;
   createApplicationRegistration: CreateApplicationRegistration;
+  createApplicationRegistrationBillingPrice: ApplicationRegistration;
   createApprovedAccessDomain: ApprovedAccessDomain;
   createBillingPaymentMethodSetupIntent: BillingPaymentIntent;
   createCalendarEvent: CreateCalendarEventOutput;
@@ -4160,6 +4189,7 @@ export type Mutation = {
   deleteAppKeyValue: Scalars['Boolean']['output'];
   deleteAppMessageChannel: MessageChannel;
   deleteApplicationRegistration: Scalars['Boolean']['output'];
+  deleteApplicationRegistrationBillingPrice: ApplicationRegistration;
   deleteApprovedAccessDomain: Scalars['Boolean']['output'];
   deleteCommandMenuItem: CommandMenuItem;
   deleteConnectedAccount: ConnectedAccountPublicDto;
@@ -4339,6 +4369,7 @@ export type Mutation = {
   updateApplication: Application;
   updateApplicationRegistration: ApplicationRegistration;
   updateApplicationRegistrationBilling: ApplicationRegistration;
+  updateApplicationRegistrationBillingPrice: ApplicationRegistration;
   updateApplicationRegistrationVariable: ApplicationRegistrationVariable;
   updateCalendarChannel: CalendarChannel;
   updateCommandMenuItem: CommandMenuItem;
@@ -4577,6 +4608,11 @@ export type MutationCreateApplicationFileUploadsArgs = {
 
 export type MutationCreateApplicationRegistrationArgs = {
   input: CreateApplicationRegistrationInput;
+};
+
+
+export type MutationCreateApplicationRegistrationBillingPriceArgs = {
+  input: CreateApplicationRegistrationBillingPriceInput;
 };
 
 
@@ -4839,6 +4875,11 @@ export type MutationDeleteAppMessageChannelArgs = {
 
 export type MutationDeleteApplicationRegistrationArgs = {
   id: Scalars['String']['input'];
+};
+
+
+export type MutationDeleteApplicationRegistrationBillingPriceArgs = {
+  input: DeleteApplicationRegistrationBillingPriceInput;
 };
 
 
@@ -5689,6 +5730,11 @@ export type MutationUpdateApplicationRegistrationArgs = {
 
 export type MutationUpdateApplicationRegistrationBillingArgs = {
   input: UpdateApplicationRegistrationBillingInput;
+};
+
+
+export type MutationUpdateApplicationRegistrationBillingPriceArgs = {
+  input: UpdateApplicationRegistrationBillingPriceInput;
 };
 
 
@@ -6745,6 +6791,7 @@ export type Query = {
   applicationSdkClientChecksums?: Maybe<SdkClientChecksums>;
   barChartData: BarChartData;
   billingApplicationConnectedAccountOwners: Array<BillingApplicationConnectedAccountOwner>;
+  billingApplicationInclusions: Array<BillingApplicationInclusion>;
   billingPartnerCode: BillingPartnerCode;
   billingPlans: Array<BillingPlan>;
   billingPortalSession: BillingSession;
@@ -8528,8 +8575,16 @@ export type UpdateApplicationInput = {
 
 export type UpdateApplicationRegistrationBillingInput = {
   billingOperationAmounts?: InputMaybe<Array<ApplicationBillingOperationAmountInput>>;
-  billingPrices?: InputMaybe<Array<ApplicationBillingPriceInput>>;
   id: Scalars['String']['input'];
+};
+
+export type UpdateApplicationRegistrationBillingPriceInput = {
+  amountCents: Scalars['Int']['input'];
+  applicationRegistrationId: Scalars['String']['input'];
+  freeQuantity?: InputMaybe<Scalars['Int']['input']>;
+  label: Scalars['String']['input'];
+  per?: InputMaybe<ApplicationBillingPriceUnit>;
+  universalIdentifier: Scalars['String']['input'];
 };
 
 export type UpdateApplicationRegistrationInput = {

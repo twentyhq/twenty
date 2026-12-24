@@ -21,9 +21,13 @@ export const gmailMessageListHandler = (
   messages: gmail_v1.Schema$Message[],
 ): MswHandler =>
   http.get('*/gmail/v1/users/me/messages', ({ request }) => {
-    const searchFilter = new URL(request.url).searchParams.get('q') ?? '';
-    const matchingMessages = messages.filter((message) =>
-      matchesSearchFilter(message, searchFilter),
+    const { searchParams } = new URL(request.url);
+    const searchFilter = searchParams.get('q') ?? '';
+    const labelIds = searchParams.getAll('labelIds');
+    const matchingMessages = messages.filter(
+      (message) =>
+        labelIds.every((labelId) => message.labelIds?.includes(labelId)) &&
+        matchesSearchFilter(message, searchFilter),
     );
 
     return HttpResponse.json<gmail_v1.Schema$ListMessagesResponse>({

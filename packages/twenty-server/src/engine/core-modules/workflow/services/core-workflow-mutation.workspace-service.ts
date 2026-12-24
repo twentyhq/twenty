@@ -2,7 +2,8 @@ import { Injectable, Logger } from '@nestjs/common';
 
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { getUserWorkspaceIdFromAuthContext } from 'src/engine/core-modules/auth/utils/get-user-workspace-id-from-auth-context.util';
-import { canCallerChangePrivatableEntityPrivacy } from 'src/engine/permissions/metadata-permissions/utils/can-caller-change-privatable-entity-privacy.util';
+import { isPrivatableEntityOwnedByCaller } from 'src/engine/permissions/metadata-permissions/utils/is-privatable-entity-owned-by-caller.util';
+import { buildWorkflowAuthorIdentity } from 'src/engine/core-modules/workflow/utils/build-workflow-author-identity.util';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { WorkflowStatus } from 'src/engine/core-modules/workflow/enums/workflow-status.enum';
 import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
@@ -128,7 +129,7 @@ export class CoreWorkflowMutationWorkspaceService {
     coreWorkflowVersionIdToCopy,
   }: {
     workspaceId: string;
-    authContext: WorkspaceAuthContext;
+    authContext: WorkspaceAuthContext | undefined;
     coreWorkflowIdToDuplicate: string;
     coreWorkflowVersionIdToCopy: string;
   }): Promise<CoreWorkflowDTO> {
@@ -180,15 +181,6 @@ export class CoreWorkflowMutationWorkspaceService {
         trigger: sourceTrigger,
         steps: sourceVersion.steps ?? [],
       });
-
-    await this.workflowVersionStepOperationsWorkspaceService.assertCanAddApplicationStepsOrThrow(
-      {
-        workspaceId,
-        authContext,
-        steps: remappedSteps,
-        existingSteps: [],
-      },
-    );
 
     const duplicatedWorkflow = await this.createWorkflow({
       workspaceId,
@@ -266,7 +258,7 @@ export class CoreWorkflowMutationWorkspaceService {
     edges,
   }: {
     workspaceId: string;
-    authContext: WorkspaceAuthContext;
+    authContext: WorkspaceAuthContext | undefined;
     name: string;
     trigger: WorkflowTrigger;
     steps: WorkflowAction[];
@@ -274,15 +266,6 @@ export class CoreWorkflowMutationWorkspaceService {
   }): Promise<CreatedCoreWorkflow> {
     // assembled before anything is created so an invalid edge leaves no workflow behind
     const content = assembleWorkflowVersionContent({ trigger, steps, edges });
-
-    await this.workflowVersionStepOperationsWorkspaceService.assertCanAddApplicationStepsOrThrow(
-      {
-        workspaceId,
-        authContext,
-        steps: content.steps ?? [],
-        existingSteps: [],
-      },
-    );
 
     const coreWorkflow = await this.createWorkflow({
       workspaceId,
@@ -566,6 +549,7 @@ export class CoreWorkflowMutationWorkspaceService {
       isPrivate: isPrivate ?? false,
       createdByUserWorkspaceId:
         getUserWorkspaceIdFromAuthContext(authContext) ?? null,
+      runAs: buildWorkflowAuthorIdentity(authContext),
       lastPublishedCoreWorkflowVersionId: null,
       versionDefinitionHash: null,
       createdAt,
@@ -625,7 +609,7 @@ export class CoreWorkflowMutationWorkspaceService {
       workspaceWorkflowId: null,
       isSystem: coreWorkflow.isSystem,
       isPrivate: coreWorkflow.isPrivate,
-      canChangeVisibility: canCallerChangePrivatableEntityPrivacy({
+      canChangeVisibility: isPrivatableEntityOwnedByCaller({
         privatableEntity: coreWorkflow,
         authContext,
       }),

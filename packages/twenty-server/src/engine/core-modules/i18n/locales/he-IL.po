@@ -2322,6 +2322,7 @@ msgid "availabilityNativePageKey and availabilityCoreObjectName must match. avai
 msgstr "הערכים availabilityNativePageKey ו־availabilityCoreObjectName חייבים להתאים. השדה availabilityCoreObjectName הוצא משימוש, יש להשתמש ב־availabilityNativePageKey."
 
 #. js-lingui-id: bhFnpx
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-person-standard-flat-field-metadata.util.ts
 msgctxt "fieldMetadata.label"
 msgid "Avatar"
@@ -2331,6 +2332,16 @@ msgstr "אווטאר"
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-agent-avatar.util.ts
 msgid "Avatar color must be one of: {allowedColors}"
 msgstr "צבע האווטאר חייב להיות אחד מהבאים: {allowedColors}"
+
+#. js-lingui-id: N3rkJS
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-avatar-flat-field-metadata.util.ts
+msgid "Avatar default value has an unknown emoji"
+msgstr "ערך ברירת המחדל של האווטאר מכיל אמוג'י לא מוכר"
+
+#. js-lingui-id: jcruap
+#: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-avatar-flat-field-metadata.util.ts
+msgid "Avatar default value has an unknown icon"
+msgstr "ערך ברירת המחדל של האווטאר מכיל סמל לא מוכר"
 
 #. js-lingui-id: u/us2L
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-avatar-flat-field-metadata.util.ts
@@ -7525,6 +7536,12 @@ msgctxt "fieldMetadata.label"
 msgid "iCal UID"
 msgstr "מזהה iCal"
 
+#. js-lingui-id: 59damQ
+#: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
+msgctxt "fieldMetadata.description"
+msgid "Icon, emoji or image of the chat"
+msgstr "סמל, אמוג'י או תמונה של הצ'אט"
+
 #. js-lingui-id: OtYhMx
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/build-standard-target-flat-field-metadatas.util.ts
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-access-group-standard-flat-field-metadata.util.ts
@@ -7693,6 +7710,11 @@ msgstr "הערכים של inboxChannelId ו-agentChatChannelId חייבים לה
 msgctxt "fieldMetadata.label"
 msgid "Incoming"
 msgstr "נכנס"
+
+#. js-lingui-id: XNhinV
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-index-is-entitled.util.ts
+msgid "Index \"{indexName}\" cannot be created: custom indexes are not included in the workspace plan"
+msgstr "לא ניתן ליצור את האינדקס \"{indexName}\": אינדקסים מותאמים אישית אינם כלולים בתוכנית סביבת העבודה"
 
 #. js-lingui-id: Kfy/ML
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-index-metadata-validator.service.ts
@@ -13567,11 +13589,11 @@ msgstr "יעד תפקיד כבר קיים"
 msgid "Role target is missing identifier."
 msgstr "ליעד התפקיד חסר מזהה."
 
-#. js-lingui-id: 3km96z
+#. js-lingui-id: UPze8w
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-role-target-targets-only-one-entity.util.ts
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-role-target-targets-only-one-entity.util.ts
-msgid "Role target must have exactly one of: apiKeyId, userWorkspaceId, agentUniversalIdentifier, webhookUniversalIdentifier, or targetApplicationUniversalIdentifier"
-msgstr "יעד התפקיד חייב לכלול בדיוק אחד מהבאים: apiKeyId, userWorkspaceId, agentUniversalIdentifier, webhookUniversalIdentifier או targetApplicationUniversalIdentifier"
+msgid "Role target must have exactly one of: apiKeyId, userWorkspaceId, agentUniversalIdentifier, webhookUniversalIdentifier, workflowUniversalIdentifier, or targetApplicationUniversalIdentifier"
+msgstr "יעד התפקיד חייב לכלול בדיוק אחד מהבאים: apiKeyId, userWorkspaceId, agentUniversalIdentifier, webhookUniversalIdentifier, workflowUniversalIdentifier או targetApplicationUniversalIdentifier"
 
 #. js-lingui-id: oNYUjk
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-role-target-validator.service.ts
@@ -15582,6 +15604,7 @@ msgstr "הדומיין אינו תואם לדומיין הדוא\"ל שלך."
 
 #. js-lingui-id: NpS448
 #: src/engine/core-modules/application/application-package/utils/assert-tarball-integrity-or-throw.util.ts
+#: src/engine/core-modules/application/application-package/utils/assert-tarball-shasum-or-throw.util.ts
 msgid "The downloaded application package does not match its published checksum, so it was not installed."
 msgstr "חבילת היישום שהורדה אינה תואמת לסכום הביקורת שפורסם עבורה, ולכן לא הותקנה."
 
@@ -18017,10 +18040,20 @@ msgstr "פעולת הרשאה לא ידועה של שדה מושבת"
 msgid "Unknown disabled object permission action"
 msgstr "פעולת הרשאת אובייקט מושבתת לא מוכרת"
 
+#. js-lingui-id: ewr513
+#: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-avatar-emoji-sub-field-or-throw.util.ts
+msgid "Unknown emoji for avatar."
+msgstr "אמוג'י לא מוכר עבור אווטאר."
+
 #. js-lingui-id: RREDdT
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-flat-field-metadata-formula.util.ts
 msgid "Unknown formula evaluation: use QUERY_TIME, WRITE_TIME or STORED"
 msgstr "הערכת נוסחה לא מוכרת: יש להשתמש ב-QUERY_TIME, WRITE_TIME או STORED"
+
+#. js-lingui-id: BWoq5p
+#: src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-avatar-icon-name-sub-field-or-throw.util.ts
+msgid "Unknown icon for avatar."
+msgstr "סמל לא מוכר עבור avatar."
 
 #. js-lingui-id: PvE7Ak
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
@@ -19157,6 +19190,11 @@ msgstr "לא ניתן היה לשלוח את ההודעה שלך. אנא נסה 
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
 msgid "We could not start the connection. Please try again."
 msgstr "לא ניתן היה להתחיל את החיבור. אנא נסה שוב."
+
+#. js-lingui-id: PE12ct
+#: src/engine/core-modules/application/connection-provider/connection-provider-api-key-flow.service.ts
+msgid "We could not verify this key: {appErrorMessage}"
+msgstr ""
 
 #. js-lingui-id: 3Di+o2
 #: src/engine/core-modules/application/connection-provider/connection-provider.exception.ts
@@ -20457,6 +20495,11 @@ msgstr "הסיסמה שלך שונתה בהצלחה"
 #: src/engine/core-modules/billing/billing.exception.ts
 msgid "Your payment method was declined. Please update it and try again."
 msgstr "אמצעי התשלום שלך נדחה. נא לעדכן אותו ולנסות שוב."
+
+#. js-lingui-id: Cd7c9g
+#: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-flat-index-is-entitled.util.ts
+msgid "Your plan does not include creating indexes."
+msgstr "התוכנית שלך אינה כוללת יצירת אינדקסים."
 
 #. js-lingui-id: ycrsQ2
 #: src/engine/core-modules/billing/billing.exception.ts

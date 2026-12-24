@@ -1,4 +1,4 @@
-import { type SettingsRoleApplication } from '@/settings/roles/role-permissions/applications/types/SettingsRoleApplication';
+import { type PermissionApplication } from '@/applications/types/PermissionApplication';
 import { type SettingsRoleObjectPermissionKey } from '@/settings/roles/role-permissions/object-overrides/constants/SettingsRoleObjectPermissionIconConfig';
 import { type SettingsRolePermissionsSettingPermission } from '@/settings/roles/role-permissions/permission-flags/types/SettingsRolePermissionsSettingPermission';
 import { type SETTINGS_ROLE_APPLICABILITY_OPTIONS } from '@/settings/roles/role-settings/constants/SettingsRoleApplicabilityOptions';
@@ -54,7 +54,7 @@ export type SettingsRoleForm = {
   };
   settingsPagePermissionFlags: SettingsRoleFormPermissionFlag[];
   actionPermissionFlags: SettingsRoleFormPermissionFlag[];
-  applications: SettingsRoleApplication[];
+  applications: PermissionApplication[];
   canSwitchAllSettingsPagesAccess: boolean;
   canSwitchAllActionsAccess: boolean;
 };

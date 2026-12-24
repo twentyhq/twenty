@@ -101,7 +101,7 @@ describe('Application lifecycle hooks around a grant approval', () => {
         getAppProviderByClassName<LogicFunctionExecutorService>(
           'LogicFunctionExecutorService',
         ),
-        'execute',
+        'executeQueuedJob',
       )
       .mockResolvedValue({
         data: {},

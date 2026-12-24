@@ -1,22 +1,14 @@
 import { SettingsOptionCardContentSwitch } from '@/settings/components/SettingsOptions/SettingsOptionCardContentSwitch';
-import { SettingsRoleSubPageLayout } from '@/settings/roles/components/SettingsRoleSubPageLayout';
-import { SettingsRolePermissionFlagsTable } from '@/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionFlagsTable';
+import { SettingsRolePermissionFlagsForm } from '@/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionFlagsForm';
 import { TWENTY_ROLE_PERMISSION_FLAGS_PAGES } from '@/settings/roles/role-permissions/permission-flags/constants/TwentyRolePermissionFlagsPages';
 import { useTwentyRolePermissionFlagConfig } from '@/settings/roles/role-permissions/permission-flags/hooks/useTwentyRolePermissionFlagConfig';
 import { shouldShowAllAccessSwitch } from '@/settings/roles/role-permissions/permission-flags/utils/shouldShowAllAccessSwitch';
 import { settingsDraftRoleFamilyState } from '@/settings/roles/states/settingsDraftRoleFamilyState';
 import { useAtomFamilyStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilyStateValue';
 import { useSetAtomFamilyState } from '@/ui/utilities/state/jotai/hooks/useSetAtomFamilyState';
-import { styled } from '@linaria/react';
 import { useLingui } from '@lingui/react/macro';
 import { type PermissionFlagPermissionType } from 'twenty-shared/application';
-import { Section } from 'twenty-ui/components/layout';
-import { Card } from 'twenty-ui/primitives/surfaces';
-import { useTheme, themeCssVariables } from 'twenty-ui/theme';
-
-const StyledCardContainer = styled.div`
-  margin-bottom: ${themeCssVariables.spacing[4]};
-`;
+import { useTheme } from 'twenty-ui/theme';
 
 type SettingsRoleTwentyPermissionFlagsFormProps = {
   roleId: string;
@@ -48,47 +40,36 @@ export const SettingsRoleTwentyPermissionFlagsForm = ({
     allAccessLabel,
     allAccessDescription,
   } = TWENTY_ROLE_PERMISSION_FLAGS_PAGES[permissionType];
-  const title = t(label);
   const hasAllAccess = settingsDraftRole[allAccessField];
-  const isEditable = settingsDraftRole.isEditable;
 
   return (
-    <SettingsRoleSubPageLayout
+    <SettingsRolePermissionFlagsForm
       roleId={roleId}
-      title={title}
+      title={t(label)}
       icon={<Icon size={theme.icon.size.md} stroke={theme.icon.stroke.sm} />}
-    >
-      <Section.Root>
-        <Section.Header title={title} description={t(description)} />
-        {shouldShowAllAccessSwitch({
-          role: settingsDraftRole,
-          hasAllAccess,
-        }) && (
-          <StyledCardContainer>
-            <Card.Root>
-              <SettingsOptionCardContentSwitch
-                Icon={Icon}
-                title={t(allAccessLabel)}
-                description={t(allAccessDescription)}
-                checked={hasAllAccess}
-                disabled={!isEditable}
-                onChange={() =>
-                  setSettingsDraftRole((currentSettingsDraftRole) => ({
-                    ...currentSettingsDraftRole,
-                    [allAccessField]: !hasAllAccess,
-                  }))
-                }
-              />
-            </Card.Root>
-          </StyledCardContainer>
-        )}
-        <SettingsRolePermissionFlagsTable
-          roleId={roleId}
-          permissions={permissions}
-          isEditable={isEditable}
-          hasAllAccess={hasAllAccess}
-        />
-      </Section.Root>
-    </SettingsRoleSubPageLayout>
+      description={t(description)}
+      accessSwitches={
+        shouldShowAllAccessSwitch({ role: settingsDraftRole, hasAllAccess }) ? (
+          <SettingsOptionCardContentSwitch
+            Icon={Icon}
+            title={t(allAccessLabel)}
+            description={t(allAccessDescription)}
+            checked={hasAllAccess}
+            disabled={!settingsDraftRole.isEditable}
+            onChange={() =>
+              setSettingsDraftRole((currentSettingsDraftRole) => ({
+                ...currentSettingsDraftRole,
+                [allAccessField]: !hasAllAccess,
+              }))
+            }
+          />
+        ) : undefined
+      }
+      permissions={permissions}
+      access={{
+        canAccessApplication: true,
+        canAccessAllPermissionFlags: hasAllAccess,
+      }}
+    />
   );
 };

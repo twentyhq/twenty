@@ -28,6 +28,21 @@ added the app or mentioned it. To use a new space, add the app to it in Google
 Chat first. A space leaves the list when a member of a connected organization
 removes the app from it.
 
+## Record previews
+
+Paste a link to a person, company or opportunity in a space the app is in, and
+the app replies in the thread with a card: the kind of record and a button to
+open it in Twenty. No mention is needed.
+
+- The link has to point to the workspace connected to the organization of
+  whoever pasted it. Links to any other workspace get no card.
+- The person who pasted it has to match a workspace member, as for questions.
+- The card shows no field of the record. What someone sees after opening it
+  depends on their own permissions in Twenty.
+- One card per message, for the first matching link.
+- Your server admin chooses which hosts are previewed: see the
+  [setup guide](https://github.com/twentyhq/twenty/blob/main/packages/twenty-apps/public/google-chat/SETUP.md#6-preview-record-links).
+
 ## What you can ask
 
 - "How many open opportunities do we have?"
@@ -69,8 +84,12 @@ the match. A workspace admin can remove a match in the app settings.
 - **In a space, mention the app.** It replies in the thread of the message.
 - **Recent context only.** The app remembers the last 10 questions of a
   conversation.
-- **Live status.** While it works on an answer, the app's reply says what it
-  is doing, such as looking up companies, and is then replaced by the answer.
+- **Live status.** While it works on an answer, the app shows Google Chat's
+  progress indicator with what it is doing, such as looking up companies, then
+  posts the answer. Where Google Chat does not stream replies, such as spaces
+  without threads, a message shows the status and is replaced by the answer.
+  Stop ends the reply within a few seconds, but not what the assistant had
+  already started: a change it was making may still go through.
 - **Slow answers arrive late.** After about three and a half minutes the app
   says it is still working, then sends the answer when the run ends, for up to
   30 minutes.

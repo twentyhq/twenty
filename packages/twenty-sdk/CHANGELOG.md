@@ -8,6 +8,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Added
 
+- **`creditsUsedMicro` is optional on `chargeCredits` for a declared operation.** `chargeCredits({ operation: 'recordMeeting', quantity: 12 })` charges the amount per unit set for the operation under **Operation credits**, in the **Config** tab of your app in **Settings > Developers > Apps**. A workspace keeps the amount it installed your app with. Sending `creditsUsedMicro` still charges that amount instead, and it stays required without `operation`. A charge with no amount sent and none set is refused and logged. Requires Twenty 2.75.
+
 - **Visibility rules written as text or with `ruleExpression` for tabs, widgets, navigation menu items and view fields.** Write `conditionalAvailability: 'currentRecord.stage == "PROPOSAL"'` or `eq(field('currentRecord.stage'), 'PROPOSAL')`. `ruleExpression` now also has the array functions visibility rules use, such as `everyEquals` and `someDefined`. View fields now accept `conditionalAvailability`, and `twenty app pull` writes these rules as text. Requires Twenty 2.75.
 
 - **`getBillingSubscription()` in `twenty-sdk/billing`.** Returns the workspace's `planKey`, `isTrialing`, `seats` and `currentPeriodEnd`, or `null` when billing is off or the workspace has no subscription, so an app can shape its own pricing around the plan. It works from a logic function and from a front component, and throws when the server cannot be reached or does not answer within 5 seconds.
@@ -51,6 +53,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 - **`INBOX_ASSISTANT_MENTION` now writes a canonical assistant reference instead of plain `@Ada` text.** The inbox keeps the saved label and assistant identity when rendering the message. Existing plain text is unchanged. This does not change assistant participation or reply selection for application messages.
 
 ### Breaking Changes
+
+- **`defineRole` writes `canAccessAllInboxChannels` as you set it, no longer copied to `canAccessAllAgentChatChannels`.** Servers older than Twenty 2.74 only read the old key, so an app built with this version gets no access to all inbox channels there. `canAccessAllAgentChatChannels` still works, with a deprecation warning, and `canAccessAllInboxChannels` wins when a role sets both. `PermissionsApprovalPayload` now carries only `canAccessAllInboxChannels`.
 
 - **Visibility rules on tabs, widgets, navigation menu items and view fields no longer take a `ConditionalEvaluationNode` tree.** Write the same rule as text or with `ruleExpression`, for example `conditionalAvailability: 'device == "DESKTOP"'`. Twenty 2.75 ignores a tree sent in a manifest.
 

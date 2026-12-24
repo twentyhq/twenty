@@ -429,7 +429,7 @@ export class LogicFunctionFromSourceService {
       logicFunctionId: id,
       workspaceId,
       payload: resolvedPayload,
-      invocation: { type: 'caller', authContext },
+      authContext,
     });
 
     return fromLogicFunctionExecuteResultToDTO(result);

@@ -21,6 +21,11 @@ export type ApplicationRegistrationData = {
   >[];
   billingPrices?: Pick<
     ApplicationBillingPrice,
-    'universalIdentifier' | 'label' | 'amountCents' | 'currency' | 'per'
+    | 'universalIdentifier'
+    | 'label'
+    | 'amountCents'
+    | 'currency'
+    | 'per'
+    | 'freeQuantity'
   >[];
 };

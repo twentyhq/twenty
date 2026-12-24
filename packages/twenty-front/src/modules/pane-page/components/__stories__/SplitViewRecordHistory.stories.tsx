@@ -80,7 +80,6 @@ const RecordPageWithRelatedRecordLink = () => {
       <PageCardLayout
         header={
           <RecordShowPageHeader
-            titleMode="record-title"
             objectNameSingular={objectNameSingular}
             objectRecordId={objectRecordId}
           />
@@ -263,12 +262,15 @@ export const RelatedRecords: StoryObj<typeof SplitViewRecordHistory> = {
       expect(restoredTable?.scrollTop).toBe(COMPANY_TABLE_SCROLL_TOP);
       expect(restoredTable?.scrollLeft).toBe(COMPANY_TABLE_SCROLL_LEFT);
     });
-    await closeSplitView();
+    const breadcrumb = within(await canvas.findByTestId('top-bar-title'));
+    await userEvent.click(breadcrumb.getByText('Companies'));
     await waitFor(() =>
       expect(
-        canvas.queryByRole('link', { name: 'Jane Doe' }),
+        canvas.queryByRole('separator', { name: 'Resize split view' }),
       ).not.toBeInTheDocument(),
     );
+    await expect(canvas.getByText('All Companies')).toBeVisible();
+    await expect(canvas.getByDisplayValue('House')).toBeVisible();
     await expect(getCompanyTableScrollWrapper()?.scrollTop).toBe(
       COMPANY_TABLE_SCROLL_TOP,
     );

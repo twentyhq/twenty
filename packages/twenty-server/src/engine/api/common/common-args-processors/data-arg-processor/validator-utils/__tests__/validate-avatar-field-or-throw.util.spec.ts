@@ -46,6 +46,33 @@ describe('validateAvatarFieldOrThrow', () => {
     },
   );
 
+  it.each([
+    { iconName: 'IconDoesNotExist' },
+    { emoji: 'rocket' },
+    { emoji: ':rocket:' },
+    { emoji: '🚀🚀' },
+  ])('should throw on an unknown icon or emoji: %j', (avatarValue) => {
+    expect(() => validate(avatarValue)).toThrow(/Unknown (icon|emoji)/);
+  });
+
+  it('should accept a skin tone variant and a joined sequence', () => {
+    expect(validate({ emoji: '👍🏽' })).toEqual({ emoji: '👍🏽' });
+    expect(validate({ emoji: '👨‍👩‍👧‍👦' })).toEqual({ emoji: '👨‍👩‍👧‍👦' });
+  });
+
+  it.each([
+    ['\u{1F44D}', '\u{1F44D}\uFE0F'],
+    ['\u2705', '\u2705\uFE0F'],
+    ['\u2728', '\u2728\uFE0F'],
+    ['\u2764', '\u2764\uFE0F'],
+    ['\u{1F680}\uFE0F', '\u{1F680}'],
+  ])(
+    'should store the listed spelling of an emoji whatever its variation selectors: %j',
+    (emoji, listedEmoji) => {
+      expect(validate({ emoji })).toEqual({ emoji: listedEmoji });
+    },
+  );
+
   it('should throw when more than one image is set', () => {
     expect(() => validate({ files: [FILE, OTHER_FILE] })).toThrow(
       'Max number of files is 1',

@@ -3,6 +3,7 @@ import { type FieldMetadataDefaultValueAvatar } from 'twenty-shared/types';
 import { isPlainObject } from 'twenty-shared/utils';
 
 import { isNullEquivalentTextDefaultValue } from './is-null-equivalent-text-default-value.util';
+import { normalizeAvatarEmojiDefaultValue } from './normalize-avatar-emoji-default-value.util';
 
 const nullifyEmptyTextDefaultValue = (defaultValue: unknown): string | null =>
   isString(defaultValue) && !isNullEquivalentTextDefaultValue(defaultValue)
@@ -19,7 +20,9 @@ export const nullifyEmptyAvatarDefaultValue = (
   const avatarDefaultValue = {
     iconName: nullifyEmptyTextDefaultValue(defaultValue.iconName),
     iconColor: nullifyEmptyTextDefaultValue(defaultValue.iconColor),
-    emoji: nullifyEmptyTextDefaultValue(defaultValue.emoji),
+    emoji: normalizeAvatarEmojiDefaultValue(
+      nullifyEmptyTextDefaultValue(defaultValue.emoji),
+    ),
     backgroundColor: nullifyEmptyTextDefaultValue(defaultValue.backgroundColor),
   };
 

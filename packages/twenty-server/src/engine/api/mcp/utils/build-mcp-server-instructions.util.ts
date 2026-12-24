@@ -60,7 +60,8 @@ export const buildMcpServerInstructions = ({
     `  VIEW:             list_views | get_view_query_parameters | create/update/delete_view | manage view fields, filters, sorts`,
     `  WEBHOOK:          list_webhooks | create/update/delete_webhook`,
     `  NAVIGATION:       list_navigation_menu_items | create/update/delete_navigation_menu_item`,
-    `  INBOX_CHANNEL:    list_inbox_channels | create/update/delete_inbox_channel`,
+    `  INBOX_CHANNEL:    list_inbox_channels | create/update/delete_inbox_channel | update_inbox_thread`,
+    `                     update_inbox_thread is the only way to rename an inbox thread or set its avatar (icon, emoji or image); the record tools cannot write inboxThread`,
     `  APPLICATION:      search_marketplace | list_applications | install_application | uninstall_application | update_application_variable`,
     `                     Only apps reviewed by Twenty are listed or installable. Show the user what an app can access (search_marketplace with its universalIdentifier) before installing it. Secret settings are entered by the user in Twenty, never through you.`,
     ...(isDirectMode
@@ -117,7 +118,7 @@ export const buildMcpServerInstructions = ({
     `  A default OBJECT navigation item is auto-created with create_objects — do not add another.`,
     ...(actionToolNames.includes('create_file_upload')
       ? [
-          `  To attach a file: create_file_upload ({ filename, size }), PUT the bytes to uploadUrl with Content-Type contentType (max ${settings.storage.maxDirectUploadFileSize}), then complete_file_upload ({ fileId }). Use that fileId in a FILES value (create_one_attachment file: [{ fileId, label }] and the target*Id, or a FILES field on create_one_* / update_one_*). update_many does not copy FILES values; update_one replaces the whole FILES list.`,
+          `  To attach a file: create_file_upload ({ filename, size }), PUT the bytes to uploadUrl with Content-Type contentType (max ${settings.storage.maxDirectUploadFileSize}), then complete_file_upload ({ fileId }). Use that fileId in a FILES value (create_one_attachment file: [{ fileId, label }] and the target*Id, or a FILES field on create_one_* / update_one_*). An AVATAR image takes the fileId the same way: { files: [{ fileId, label }] }. update_many does not copy FILES values and cannot set an AVATAR icon, emoji or image on several records (use upsert_many); update_one replaces the whole FILES list.`,
         ]
       : []),
     ``,
