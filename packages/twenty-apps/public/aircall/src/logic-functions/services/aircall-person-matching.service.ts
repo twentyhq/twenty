@@ -5,11 +5,11 @@ import { isDefined } from 'twenty-sdk/utils';
 import { AircallCallSyncError } from 'src/logic-functions/types/aircall-call-sync-error';
 import { type MatchedPerson } from 'src/logic-functions/types/matched-person.type';
 import { buildFullName } from 'src/logic-functions/utils/build-full-name.util';
-import { getPhoneDigits } from 'src/logic-functions/utils/get-phone-digits.util';
 import {
-  hasPhoneDigits,
+  getPersonPhoneDigits,
   type PersonPhones,
-} from 'src/logic-functions/utils/has-phone-digits.util';
+} from 'src/logic-functions/utils/get-person-phone-digits.util';
+import { getPhoneDigits } from 'src/logic-functions/utils/get-phone-digits.util';
 
 const CALLING_CODE_MAX_DIGITS = 3;
 const PEOPLE_PER_PAGE = 200;
@@ -108,7 +108,7 @@ export class AircallPersonMatchingService {
     return people.edges
       .map(({ node }: { node: PersonNode }) => node)
       .find(({ phones }: Pick<PersonNode, 'phones'>) =>
-        hasPhoneDigits({ phones, digits }),
+        getPersonPhoneDigits(phones).includes(digits),
       );
   }
 }

@@ -31,6 +31,7 @@ export default defineApplicationRole({
             .universalIdentifier,
         canReadAllRecords: true,
         canCreateAllRecords: true,
+        canUpdateAllRecords: true,
       },
       {
         objectUniversalIdentifier:

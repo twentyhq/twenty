@@ -9,6 +9,10 @@ email as the Aircall user. The call also appears on the person's company and on
 the opportunities they are the point of contact of. The app does not create
 people.
 
+When you save a number on a person later, their earlier Aircall calls are linked
+the same way. A call that only shows the number in its title is then named after
+the person; other titles stay as they are.
+
 When Aircall has a recording or voicemail of the call, the app also adds a
 **Call Recording** to that call and copies the audio there. If your Aircall
 plan includes AI transcriptions and summaries, they are added there too.
