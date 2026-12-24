@@ -8,7 +8,6 @@ import {
   normalizePageLayoutTabManifest,
   getDeclaredLegacyRoleRecordsPermissionsKeys,
   isAppEventTriggerManifestSettings,
-  inboxChannelPermissionSchema,
   normalizeLegacyCompliantRoleManifest,
   serializeApplicationVariableValue,
 } from 'twenty-shared/application';
@@ -426,15 +425,6 @@ export class ComputeApplicationManifestAllUniversalFlatEntityMapsService {
     };
 
     for (const role of manifest.roles) {
-      const channelAccess = inboxChannelPermissionSchema.safeParse(role);
-
-      if (!channelAccess.success) {
-        throw new ApplicationException(
-          `Role "${role.universalIdentifier}" has invalid inbox channel permissions. ${channelAccess.error.message}`,
-          ApplicationExceptionCode.INVALID_INPUT,
-        );
-      }
-
       // A predicate that has no rule yet is still exported in the legacy properties
       const conflictingLegacyKeys = getDeclaredLegacyRoleRecordsPermissionsKeys(
         { role },

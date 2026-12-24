@@ -27,7 +27,9 @@ type FakeOpportunity = { id: string; pointOfContactId: string };
 type FakeQuery = {
   calls?: { __args: { filter: { id: { eq: string } } } };
   callParticipants?: { __args: { filter: { id: { in: string[] } } } };
-  callRecordings?: { __args: { filter: { id: { in: string[] } } } };
+  callRecordings?: {
+    __args: { filter: { id: { in: string[] } | { eq: string } } };
+  };
   callTargets?: { __args: { filter: { id: { in: string[] } } } };
   opportunities?: { __args: { filter: { pointOfContactId: { eq: string } } } };
   people?: { __args: { filter: { or: FakePersonFilter[] } } };
@@ -40,6 +42,7 @@ type FakeMutation = {
   createCall?: { __args: { data: FakeRecord; upsert: boolean } };
   createCallParticipants?: { __args: { data: FakeRecord[] } };
   createCallRecordings?: { __args: { data: FakeRecord[] } };
+  updateCallRecording?: { __args: { id: string; data: object } };
   createCallTargets?: { __args: { data: FakeRecord[] } };
 };
 
@@ -146,12 +149,18 @@ export const fakeCoreApi = {
         }
 
         if (isDefined(query.callRecordings)) {
+          const { id: idFilter } = query.callRecordings.__args.filter;
+          const shouldIncludeDeleted = 'in' in idFilter;
+
           return {
             callRecordings: toConnection(
               findRecords({
                 records: callRecordings,
-                ids: query.callRecordings.__args.filter.id.in,
-              }),
+                ids: shouldIncludeDeleted ? idFilter.in : [idFilter.eq],
+              }).filter(
+                ({ deletedAt }) =>
+                  shouldIncludeDeleted || !isDefined(deletedAt),
+              ),
             ),
           };
         }
@@ -212,6 +221,7 @@ export const fakeCoreApi = {
         createCallParticipants,
         createCallRecordings,
         createCallTargets,
+        updateCallRecording,
       }: FakeMutation) => {
         throwNextFailure();
 
@@ -227,6 +237,12 @@ export const fakeCoreApi = {
         createCallRecordings?.__args.data.forEach((record) =>
           insertOrThrow({ records: callRecordings, record }),
         );
+        if (isDefined(updateCallRecording)) {
+          const { id, data } = updateCallRecording.__args;
+
+          callRecordings.set(id, { ...callRecordings.get(id), id, ...data });
+        }
+
         createCallTargets?.__args.data.forEach((record) =>
           insertOrThrow({ records: callTargets, record }),
         );
