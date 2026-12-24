@@ -17364,6 +17364,11 @@ msgstr "Aquesta versió no és superior a la versió actualment desplegada. Si u
 msgid "This version of the application is already installed in this workspace."
 msgstr "Aquesta versió de l'aplicació ja està instal·lada en aquest espai de treball."
 
+#. js-lingui-id: ZadTwW
+#: src/engine/metadata-modules/flat-view-group/utils/assert-view-group-field-values-are-available-or-throw.util.ts
+msgid "This view already has a group for this value"
+msgstr ""
+
 #. js-lingui-id: QjHLXv
 #: src/engine/api/common/common-query-runners/view/services/view-record-query.service.ts
 msgid "This view was not found."
