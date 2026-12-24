@@ -34,6 +34,7 @@ describe('aircallIdentifyAccountHandler', () => {
     expect(fetchMock).toHaveBeenCalledExactlyOnceWith(
       'https://api.aircall.io/v1/company',
       {
+        method: 'GET',
         headers: {
           Authorization: 'Basic dGVzdC1hcGktaWQ6dGVzdC1hcGktdG9rZW4=',
         },

@@ -2,7 +2,8 @@
 
 Logs [Aircall](https://aircall.io) phone calls in Twenty as **Calls**.
 
-This version connects to Aircall. It does not log calls yet.
+This version connects to Aircall and receives finished calls. It does not log
+them yet.
 
 ## Connect Aircall
 
@@ -12,6 +13,10 @@ You need to be an Aircall admin.
    Copy the **API ID** and the **API token**: Aircall shows the token only once.
 2. In Twenty, open **Settings → Apps → Aircall** and click **Add connection**.
 3. Paste both in the **API key** field, joined by a colon: `API_ID:API_TOKEN`.
+
+Twenty then adds a webhook named **Twenty** to your Aircall account, and deletes
+it when you disconnect or uninstall the app. If Aircall turns the webhook off,
+the app's settings say so: reconnect with the same key to restore it.
 
 ## Development
 

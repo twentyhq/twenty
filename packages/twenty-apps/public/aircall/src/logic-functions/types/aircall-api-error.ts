@@ -2,15 +2,15 @@ export class AircallApiError extends Error {
   readonly status: number | null;
 
   constructor({
-    path,
+    request,
     reason,
     status = null,
   }: {
-    path: string;
+    request: string;
     reason: string;
     status?: number | null;
   }) {
-    super(`Aircall GET ${path} ${reason}`);
+    super(`Aircall ${request} ${reason}`);
     this.name = 'AircallApiError';
     this.status = status;
   }
