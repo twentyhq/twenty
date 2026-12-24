@@ -366,7 +366,7 @@ export class ApplicationDevelopmentService {
       resolveAcceptedBillingOperationAmountsOnInstallCompleted({
         acceptedBillingOperationAmounts: null,
         registrationBillingOperationAmounts:
-          await this.applicationRegistrationBillingService.resolveBillingOperationAmounts(
+          this.applicationRegistrationBillingService.resolveBillingOperationAmounts(
             applicationRegistration,
           ),
         declaredOperations,
