@@ -17,7 +17,10 @@ export const computeConnectedAccountCountsPerMember = ({
 }: {
   applicationId: string;
   connectedAccountCounts: ConnectedAccountCount[];
-  additionalConnectedAccount?: AdditionalConnectedAccount;
+  additionalConnectedAccount?: Pick<
+    AdditionalConnectedAccount,
+    'applicationId' | 'userWorkspaceId'
+  >;
 }): number[] => {
   const countByUserWorkspaceId = new Map(
     connectedAccountCounts
