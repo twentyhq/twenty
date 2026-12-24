@@ -2,6 +2,7 @@
 
 import { BillingPlanKey } from 'src/engine/core-modules/billing/enums/billing-plan-key.enum';
 import { BillingProductKey } from 'src/engine/core-modules/billing/enums/billing-product-key.enum';
+import { buildSubscribedPlanStripeMetadata } from 'src/engine/core-modules/billing/utils/build-subscribed-plan-stripe-metadata.util';
 import { computeSubscribedPlanApplicationBilling } from 'src/engine/core-modules/billing/utils/compute-subscribed-plan-application-billing.util';
 import { getPlanApplicationBillingOrThrow } from 'src/engine/core-modules/billing/utils/get-plan-application-billing-or-throw.util';
 
@@ -38,6 +39,7 @@ describe('computeSubscribedPlanApplicationBilling', () => {
     expect(
       computeSubscribedPlanApplicationBilling({
         storedPlanApplicationBilling: null,
+        stripeSubscriptionMetadata: {},
         baseBillingProduct: buildBaseBillingProduct(BillingPlanKey.PRO, 1),
       }),
     ).toEqual(PRO_WITH_ONE_INCLUDED);
@@ -47,6 +49,7 @@ describe('computeSubscribedPlanApplicationBilling', () => {
     expect(
       computeSubscribedPlanApplicationBilling({
         storedPlanApplicationBilling: PRO_WITH_ONE_INCLUDED,
+        stripeSubscriptionMetadata: {},
         baseBillingProduct: buildBaseBillingProduct(BillingPlanKey.PRO, 3),
       }),
     ).toEqual(PRO_WITH_ONE_INCLUDED);
@@ -61,6 +64,7 @@ describe('computeSubscribedPlanApplicationBilling', () => {
     expect(
       computeSubscribedPlanApplicationBilling({
         storedPlanApplicationBilling: planApplicationBilling,
+        stripeSubscriptionMetadata: {},
         baseBillingProduct: buildBaseBillingProduct(BillingPlanKey.PRO, 1),
       }),
     ).toEqual(planApplicationBilling);
@@ -70,6 +74,7 @@ describe('computeSubscribedPlanApplicationBilling', () => {
     expect(
       computeSubscribedPlanApplicationBilling({
         storedPlanApplicationBilling: PRO_WITH_ONE_INCLUDED,
+        stripeSubscriptionMetadata: {},
         baseBillingProduct: buildBaseBillingProduct(
           BillingPlanKey.ENTERPRISE,
           3,
@@ -81,10 +86,56 @@ describe('computeSubscribedPlanApplicationBilling', () => {
     });
   });
 
+  it.each([
+    ['fewer', 3, 1],
+    ['more', 1, 3],
+    ['its first', undefined, 1],
+  ])(
+    'captures the inclusions the subscription was created with when the plan now has %s',
+    (_, includedAtCreation, includedNow) => {
+      const productAtCreation = buildBaseBillingProduct(
+        BillingPlanKey.PRO,
+        includedAtCreation,
+      );
+
+      expect(
+        computeSubscribedPlanApplicationBilling({
+          storedPlanApplicationBilling: null,
+          stripeSubscriptionMetadata:
+            buildSubscribedPlanStripeMetadata(productAtCreation),
+          baseBillingProduct: buildBaseBillingProduct(
+            BillingPlanKey.PRO,
+            includedNow,
+          ),
+        })?.metadata,
+      ).toEqual(
+        includedAtCreation
+          ? { [METADATA_KEY]: buildInclusion(includedAtCreation) }
+          : {},
+      );
+    },
+  );
+
+  it('takes the current inclusions when a customer comes back to the plan they started with', () => {
+    expect(
+      computeSubscribedPlanApplicationBilling({
+        storedPlanApplicationBilling: {
+          planKey: BillingPlanKey.ENTERPRISE,
+          metadata: {},
+        },
+        stripeSubscriptionMetadata: buildSubscribedPlanStripeMetadata(
+          buildBaseBillingProduct(BillingPlanKey.PRO, 1),
+        ),
+        baseBillingProduct: buildBaseBillingProduct(BillingPlanKey.PRO, 3),
+      })?.metadata,
+    ).toEqual({ [METADATA_KEY]: buildInclusion(3) });
+  });
+
   it('keeps what is stored when the base product is unknown', () => {
     expect(
       computeSubscribedPlanApplicationBilling({
         storedPlanApplicationBilling: PRO_WITH_ONE_INCLUDED,
+        stripeSubscriptionMetadata: {},
         baseBillingProduct: undefined,
       }),
     ).toEqual(PRO_WITH_ONE_INCLUDED);

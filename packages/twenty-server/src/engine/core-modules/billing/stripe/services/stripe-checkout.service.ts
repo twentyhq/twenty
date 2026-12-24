@@ -39,6 +39,7 @@ export class StripeCheckoutService {
     cancelUrl,
     stripeCustomerId,
     plan,
+    subscribedPlanMetadata,
     requirePaymentMethod = true,
     withTrialPeriod,
   }: {
@@ -49,6 +50,7 @@ export class StripeCheckoutService {
     cancelUrl?: string;
     stripeCustomerId?: string;
     plan: BillingPlanKey;
+    subscribedPlanMetadata: Record<string, string>;
     requirePaymentMethod?: boolean;
     withTrialPeriod: boolean;
   }): Promise<Stripe.Checkout.Session> {
@@ -65,6 +67,7 @@ export class StripeCheckoutService {
         metadata: {
           workspaceId: workspace.id,
           plan,
+          ...subscribedPlanMetadata,
         },
         ...this.getStripeSubscriptionTrialPeriodConfig(
           withTrialPeriod,
@@ -89,6 +92,7 @@ export class StripeCheckoutService {
     stripeSubscriptionLineItems,
     stripeCustomerId,
     plan,
+    subscribedPlanMetadata,
     requirePaymentMethod = false,
     withTrialPeriod,
     idempotencyKey,
@@ -98,6 +102,7 @@ export class StripeCheckoutService {
     stripeSubscriptionLineItems: Stripe.Checkout.SessionCreateParams.LineItem[];
     stripeCustomerId?: string;
     plan: BillingPlanKey;
+    subscribedPlanMetadata: Record<string, string>;
     requirePaymentMethod?: boolean;
     withTrialPeriod: boolean;
     idempotencyKey: string;
@@ -120,6 +125,7 @@ export class StripeCheckoutService {
       metadata: {
         workspaceId: workspace.id,
         plan,
+        ...subscribedPlanMetadata,
       },
       ...this.getStripeSubscriptionTrialPeriodConfig(
         withTrialPeriod,
@@ -139,6 +145,7 @@ export class StripeCheckoutService {
     stripeSubscriptionLineItems,
     stripeCustomerId,
     plan,
+    subscribedPlanMetadata,
     withTrialPeriod,
     idempotencyKey,
   }: {
@@ -147,6 +154,7 @@ export class StripeCheckoutService {
     stripeSubscriptionLineItems: Stripe.Checkout.SessionCreateParams.LineItem[];
     stripeCustomerId?: string;
     plan: BillingPlanKey;
+    subscribedPlanMetadata: Record<string, string>;
     withTrialPeriod: boolean;
     idempotencyKey: string;
   }): Promise<Stripe.Subscription> {
@@ -169,6 +177,7 @@ export class StripeCheckoutService {
         metadata: {
           workspaceId: workspace.id,
           plan,
+          ...subscribedPlanMetadata,
         },
         payment_behavior: 'default_incomplete',
         payment_settings: {

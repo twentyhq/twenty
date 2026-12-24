@@ -385,7 +385,7 @@ export class BillingSubscriptionService {
         planApplicationBilling:
           await this.billingSubscribedPlanService.computePlanApplicationBilling(
             {
-              stripeSubscriptionItems: subscription.items.data,
+              stripeSubscription: subscription,
               storedSubscription,
             },
           ),

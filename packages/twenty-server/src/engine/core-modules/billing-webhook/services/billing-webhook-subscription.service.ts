@@ -203,7 +203,7 @@ export class BillingWebhookSubscriptionService {
         planApplicationBilling:
           await this.billingSubscribedPlanService.computePlanApplicationBilling(
             {
-              stripeSubscriptionItems: subscriptionWithSchedule.items.data,
+              stripeSubscription: subscriptionWithSchedule,
               storedSubscription,
             },
           ),

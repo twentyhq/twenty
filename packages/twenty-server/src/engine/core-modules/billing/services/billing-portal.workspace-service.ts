@@ -32,6 +32,9 @@ import { StripeCustomerService } from 'src/engine/core-modules/billing/stripe/se
 import { type BillingGetPricesPerPlanResult } from 'src/engine/core-modules/billing/types/billing-get-prices-per-plan-result.type';
 import { type BillingPortalCheckoutSessionParameters } from 'src/engine/core-modules/billing/types/billing-portal-checkout-session-parameters.type';
 import { type TargetApplicationProduct } from 'src/engine/core-modules/billing/types/target-application-product.type';
+import { buildSubscribedPlanStripeMetadata } from 'src/engine/core-modules/billing/utils/build-subscribed-plan-stripe-metadata.util';
+import { type BillingPriceEntity } from 'src/engine/core-modules/billing/entities/billing-price.entity';
+import { type BillingProductEntity } from 'src/engine/core-modules/billing/entities/billing-product.entity';
 import { buildBillableApplicationItems } from 'src/engine/core-modules/billing/utils/build-billable-application-items.util';
 import { buildBillingTrialLimitLockKey } from 'src/engine/core-modules/billing/utils/build-billing-trial-limit-lock-key.util';
 import { computeBilledSeats } from 'src/engine/core-modules/billing/utils/compute-billed-seats.util';
@@ -136,12 +139,17 @@ export class BillingPortalWorkspaceService {
     requirePaymentMethod,
     isTrialLimitReached,
   }: BillingPortalCheckoutSessionParameters): Promise<string> {
-    const { successUrl, cancelUrl, customer, stripeSubscriptionLineItems } =
-      await this.prepareSubscriptionParameters({
-        workspace,
-        billingPricesPerPlan,
-        successUrlPath,
-      });
+    const {
+      successUrl,
+      cancelUrl,
+      customer,
+      stripeSubscriptionLineItems,
+      subscribedPlanMetadata,
+    } = await this.prepareSubscriptionParameters({
+      workspace,
+      billingPricesPerPlan,
+      successUrlPath,
+    });
 
     const checkoutSession =
       await this.stripeCheckoutService.createCheckoutSession({
@@ -152,6 +160,7 @@ export class BillingPortalWorkspaceService {
         cancelUrl,
         stripeCustomerId: customer?.stripeCustomerId,
         plan,
+        subscribedPlanMetadata,
         requirePaymentMethod,
         withTrialPeriod:
           !isTrialLimitReached &&
@@ -178,12 +187,16 @@ export class BillingPortalWorkspaceService {
     requirePaymentMethod,
     isTrialLimitReached,
   }: BillingPortalCheckoutSessionParameters): Promise<string> {
-    const { successUrl, customer, stripeSubscriptionLineItems } =
-      await this.prepareSubscriptionParameters({
-        workspace,
-        billingPricesPerPlan,
-        successUrlPath,
-      });
+    const {
+      successUrl,
+      customer,
+      stripeSubscriptionLineItems,
+      subscribedPlanMetadata,
+    } = await this.prepareSubscriptionParameters({
+      workspace,
+      billingPricesPerPlan,
+      successUrlPath,
+    });
 
     if (
       isNonEmptyArray(customer?.billingSubscriptions) &&
@@ -204,6 +217,7 @@ export class BillingPortalWorkspaceService {
         stripeSubscriptionLineItems,
         stripeCustomerId: customer?.stripeCustomerId,
         plan,
+        subscribedPlanMetadata,
         requirePaymentMethod,
         withTrialPeriod:
           !isTrialLimitReached &&
@@ -232,7 +246,7 @@ export class BillingPortalWorkspaceService {
     clientSecret: string;
     paymentIntentType: string;
   }> {
-    const { customer, stripeSubscriptionLineItems } =
+    const { customer, stripeSubscriptionLineItems, subscribedPlanMetadata } =
       await this.prepareSubscriptionParameters({
         workspace,
         billingPricesPerPlan,
@@ -253,6 +267,7 @@ export class BillingPortalWorkspaceService {
           stripeSubscriptionLineItems,
           stripeCustomerId: customer?.stripeCustomerId,
           plan,
+          subscribedPlanMetadata,
           withTrialPeriod:
             !isTrialLimitReached &&
             this.isCustomerEligibleForTrialPeriod(customer),
@@ -453,7 +468,17 @@ export class BillingPortalWorkspaceService {
         { workspaceId: workspace.id },
       );
 
+    const defaultBaseProductPrice = findSellableBaseProductPriceOrThrow(
+      billingPricesPerPlan.baseProductPrices,
+    );
+
+    const baseBillingProduct = defaultBaseProductPrice.billingProduct;
+
+    assertIsDefinedOrThrow(baseBillingProduct);
+
     const stripeSubscriptionLineItems = this.getStripeSubscriptionLineItems({
+      defaultBaseProductPrice,
+      baseBillingProduct,
       quantity,
       workspaceMemberCount: isNonEmptyArray(targetApplicationProducts)
         ? await this.billingSeatService.countWorkspaceMembers(workspace.id)
@@ -468,6 +493,8 @@ export class BillingPortalWorkspaceService {
       quantity,
       customer,
       stripeSubscriptionLineItems,
+      subscribedPlanMetadata:
+        buildSubscribedPlanStripeMetadata(baseBillingProduct),
     };
   }
 
@@ -583,24 +610,20 @@ export class BillingPortalWorkspaceService {
   }
 
   private getStripeSubscriptionLineItems({
+    defaultBaseProductPrice,
+    baseBillingProduct,
     quantity,
     workspaceMemberCount,
     billingPricesPerPlan,
     targetApplicationProducts,
   }: {
+    defaultBaseProductPrice: BillingPriceEntity;
+    baseBillingProduct: BillingProductEntity;
     quantity: number;
     workspaceMemberCount: number;
     billingPricesPerPlan: BillingGetPricesPerPlanResult;
     targetApplicationProducts: TargetApplicationProduct[];
   }): Stripe.Checkout.SessionCreateParams.LineItem[] {
-    const defaultBaseProductPrice = findSellableBaseProductPriceOrThrow(
-      billingPricesPerPlan.baseProductPrices,
-    );
-
-    const baseBillingProduct = defaultBaseProductPrice.billingProduct;
-
-    assertIsDefinedOrThrow(baseBillingProduct);
-
     const defaultResourceCreditPrice =
       this.getDefaultResourceCreditPrice(billingPricesPerPlan);
 

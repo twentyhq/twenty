@@ -21,10 +21,10 @@ export class BillingSubscribedPlanService {
   ) {}
 
   async computePlanApplicationBilling({
-    stripeSubscriptionItems,
+    stripeSubscription,
     storedSubscription,
   }: {
-    stripeSubscriptionItems: Stripe.SubscriptionItem[];
+    stripeSubscription: Pick<Stripe.Subscription, 'items' | 'metadata'>;
     storedSubscription: Pick<
       BillingSubscriptionEntity,
       'planApplicationBilling'
@@ -33,7 +33,9 @@ export class BillingSubscribedPlanService {
     const billingProducts = await this.billingProductRepository.find({
       where: {
         stripeProductId: In(
-          stripeSubscriptionItems.map(({ price }) => String(price.product)),
+          stripeSubscription.items.data.map(({ price }) =>
+            String(price.product),
+          ),
         ),
       },
     });
@@ -41,6 +43,7 @@ export class BillingSubscribedPlanService {
     return computeSubscribedPlanApplicationBilling({
       storedPlanApplicationBilling:
         storedSubscription?.planApplicationBilling ?? null,
+      stripeSubscriptionMetadata: stripeSubscription.metadata,
       baseBillingProduct: billingProducts.find(
         ({ metadata }) =>
           metadata?.productKey === BillingProductKey.BASE_PRODUCT,
