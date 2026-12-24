@@ -5,6 +5,7 @@ import { z } from 'zod';
 import { DefineTool } from 'src/engine/core-modules/tool-provider/decorators/define-tool.decorator';
 import { type ToolExecuteArgs } from 'src/engine/core-modules/tool-provider/types/tool-execute-args.type';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
+import { WorkflowVersionStatus as CoreWorkflowVersionStatus } from 'src/engine/core-modules/workflow/entities/workflow-version.entity';
 import { CoreWorkflowLifecycleWorkspaceService } from 'src/engine/core-modules/workflow/services/core-workflow-lifecycle.workspace-service';
 import { CoreWorkflowListService } from 'src/engine/core-modules/workflow/services/core-workflow-list.service';
 import { CoreWorkflowVersionListService } from 'src/engine/core-modules/workflow/services/core-workflow-version-list.service';
@@ -122,9 +123,16 @@ export class GetWorkflowTool extends WorkflowBaseTool<
         }),
       );
 
+      const hasActiveVersion = coreWorkflowVersions.some(
+        ({ status }) => status === CoreWorkflowVersionStatus.ACTIVE,
+      );
+      const summary = `Found the ${version.status} version of workflow "${coreWorkflow.name}"`;
+
       return {
         success: true,
-        message: `Found the ${version.status} version of workflow "${coreWorkflow.name}"`,
+        message: hasActiveVersion
+          ? summary
+          : `${summary}. No version is active, so matching events will not start this workflow automatically.`,
         result: {
           coreWorkflowId,
           name: coreWorkflow.name,
