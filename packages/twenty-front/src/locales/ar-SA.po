@@ -4774,11 +4774,6 @@ msgstr "تم تثبيت التطبيق بنجاح."
 msgid "Application Logs"
 msgstr "سجلات التطبيق"
 
-#. js-lingui-id: z7ZvZI
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Application pricing settings"
-msgstr "إعدادات تسعير التطبيق"
-
 #. js-lingui-id: Ko+Gd2
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationDetail.tsx
 #: src/pages/settings/applications/SettingsApplicationRegistrationDetails.tsx
@@ -6172,6 +6167,7 @@ msgstr "الانتهاكات"
 #: src/modules/ui/navigation/bread-crumb/components/Breadcrumb.tsx
 #: src/modules/ui/navigation/bread-crumb/components/MobileBreadcrumb.tsx
 #: src/modules/ui/navigation/bread-crumb/components/MobileBreadcrumb.tsx
+#: src/modules/views/single-view/components/SingleViewPageBreadcrumb.tsx
 msgid "Breadcrumb"
 msgstr "مسار التنقّل"
 
@@ -8944,6 +8940,7 @@ msgid "Cookie"
 msgstr "كعكة"
 
 #. js-lingui-id: XQVCXB
+#: src/modules/object-record/record-field/ui/hooks/useGetSecondaryFieldButton.ts
 #: src/modules/ui/layout/details/components/JsonSection.tsx
 msgid "Copied as JSON"
 msgstr "تم النسخ بصيغة JSON"
@@ -8977,6 +8974,7 @@ msgid "Copy"
 msgstr "نسخ"
 
 #. js-lingui-id: Qv14oC
+#: src/modules/object-record/record-field/ui/hooks/useGetSecondaryFieldButton.ts
 #: src/modules/ui/layout/details/components/JsonSection.tsx
 msgid "Copy as JSON"
 msgstr "نسخ بتنسيق JSON"
@@ -19367,11 +19365,6 @@ msgstr "اسمح للمنشئين بمشاركة عمليات سير العمل 
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let dashboards have filters that viewers can change. Each filter applies to the widgets that use it."
 msgstr "اسمح للوحات التحكم بأن تحتوي على عوامل تصفية يمكن للمشاهدين تغييرها. ينطبق كل عامل تصفية على عناصر واجهة المستخدم التي تستخدمه."
-
-#. js-lingui-id: o0fNx6
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Let developers set the prices of their applications in the registration settings instead of the manifest."
-msgstr "السماح للمطورين بتعيين أسعار تطبيقاتهم في إعدادات التسجيل بدلاً من البيان."
 
 #. js-lingui-id: aTNzjg
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectOpenRecordInPicker.tsx

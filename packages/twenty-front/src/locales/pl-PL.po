@@ -4774,11 +4774,6 @@ msgstr "Aplikacja została pomyślnie zainstalowana."
 msgid "Application Logs"
 msgstr "Dzienniki aplikacji"
 
-#. js-lingui-id: z7ZvZI
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Application pricing settings"
-msgstr "Ustawienia cen aplikacji"
-
 #. js-lingui-id: Ko+Gd2
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationDetail.tsx
 #: src/pages/settings/applications/SettingsApplicationRegistrationDetails.tsx
@@ -6172,6 +6167,7 @@ msgstr "Naruszenia"
 #: src/modules/ui/navigation/bread-crumb/components/Breadcrumb.tsx
 #: src/modules/ui/navigation/bread-crumb/components/MobileBreadcrumb.tsx
 #: src/modules/ui/navigation/bread-crumb/components/MobileBreadcrumb.tsx
+#: src/modules/views/single-view/components/SingleViewPageBreadcrumb.tsx
 msgid "Breadcrumb"
 msgstr "Okruszki"
 
@@ -8944,6 +8940,7 @@ msgid "Cookie"
 msgstr "Ciasteczko"
 
 #. js-lingui-id: XQVCXB
+#: src/modules/object-record/record-field/ui/hooks/useGetSecondaryFieldButton.ts
 #: src/modules/ui/layout/details/components/JsonSection.tsx
 msgid "Copied as JSON"
 msgstr "Skopiowano jako JSON"
@@ -8977,6 +8974,7 @@ msgid "Copy"
 msgstr "Kopiuj"
 
 #. js-lingui-id: Qv14oC
+#: src/modules/object-record/record-field/ui/hooks/useGetSecondaryFieldButton.ts
 #: src/modules/ui/layout/details/components/JsonSection.tsx
 msgid "Copy as JSON"
 msgstr "Skopiuj jako JSON"
@@ -19367,11 +19365,6 @@ msgstr "Pozwól twórcom udostępniać ich prywatne przepływy pracy innym czło
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let dashboards have filters that viewers can change. Each filter applies to the widgets that use it."
 msgstr "Zezwalaj na stosowanie filtrów na pulpitach nawigacyjnych, które mogą zmieniać osoby wyświetlające. Każdy filtr ma zastosowanie do widżetów, które go używają."
-
-#. js-lingui-id: o0fNx6
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Let developers set the prices of their applications in the registration settings instead of the manifest."
-msgstr "Pozwól deweloperom ustawiać ceny swoich aplikacji w ustawieniach rejestracji zamiast w manifeście."
 
 #. js-lingui-id: aTNzjg
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectOpenRecordInPicker.tsx
