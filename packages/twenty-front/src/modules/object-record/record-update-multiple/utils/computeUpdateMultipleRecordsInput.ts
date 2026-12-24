@@ -1,8 +1,8 @@
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
-import { buildMorphRelationUpdateInput } from '@/object-record/record-field/ui/meta-types/input/utils/buildMorphRelationUpdateInput';
-import { isMorphRelationDraftValue } from '@/object-record/record-form/utils/isMorphRelationDraftValue';
+import { buildMorphRelationDraftUpdateInput } from '@/object-record/record-form/utils/buildMorphRelationDraftUpdateInput';
 import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
+import { isUndefined } from '@sniptt/guards';
 import { isDefined } from 'twenty-shared/utils';
 import { FieldMetadataType } from '~/generated-metadata/graphql';
 
@@ -21,34 +21,25 @@ export const computeUpdateMultipleRecordsInput = ({
     const fieldMetadataItem = fieldMetadataItems.find(
       (fieldMetadataItemToFind) => fieldMetadataItemToFind.name === fieldName,
     );
-    const morphRelationType = fieldMetadataItem?.morphRelations?.[0]?.type;
+    const morphRelationUpdateInput =
+      fieldMetadataItem?.type === FieldMetadataType.MORPH_RELATION
+        ? buildMorphRelationDraftUpdateInput({
+            fieldMetadataItem,
+            draftValue: fieldValue,
+            objectMetadataItems,
+          })
+        : undefined;
 
-    if (
-      fieldMetadataItem?.type !== FieldMetadataType.MORPH_RELATION ||
-      !isDefined(morphRelationType)
-    ) {
+    if (!isDefined(morphRelationUpdateInput)) {
       updateManyRecordsInput[fieldName] = fieldValue;
       continue;
     }
 
-    if (fieldValue === undefined) {
+    if (isUndefined(fieldValue)) {
       continue;
     }
 
-    const { updateInput } = buildMorphRelationUpdateInput({
-      morphRelations: fieldMetadataItem.morphRelations ?? [],
-      fieldName,
-      relationType: morphRelationType,
-      objectMetadataItems,
-      ...(isMorphRelationDraftValue(fieldValue)
-        ? {
-            targetRecordId: fieldValue.id,
-            targetObjectMetadataId: fieldValue.targetObjectMetadataId,
-          }
-        : {}),
-    });
-
-    Object.assign(updateManyRecordsInput, updateInput);
+    Object.assign(updateManyRecordsInput, morphRelationUpdateInput);
   }
 
   return updateManyRecordsInput;
