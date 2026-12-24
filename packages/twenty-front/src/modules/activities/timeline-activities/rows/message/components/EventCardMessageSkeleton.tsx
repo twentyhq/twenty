@@ -1,7 +1,7 @@
 import { styled } from '@linaria/react';
+import { useLingui } from '@lingui/react/macro';
+import { Skeleton } from 'twenty-ui/primitives/feedback';
 import { themeCssVariables } from 'twenty-ui/theme';
-
-import { SkeletonLine } from '@/ui/feedback/skeleton/components/SkeletonLine';
 
 const StyledEventCardMessageSkeleton = styled.div`
   display: flex;
@@ -20,14 +20,22 @@ const StyledEmailParticipantsSkeleton = styled.div`
   font-size: ${themeCssVariables.font.size.sm};
 `;
 
-export const EventCardMessageSkeleton = () => (
-  <StyledEventCardMessageSkeleton>
-    <StyledEmailTopSkeleton>
-      <SkeletonLine width="45%" height="1lh" />
-      <StyledEmailParticipantsSkeleton>
-        <SkeletonLine width="65%" height="1lh" />
-      </StyledEmailParticipantsSkeleton>
-    </StyledEmailTopSkeleton>
-    <SkeletonLine width="90%" height="1lh" />
-  </StyledEventCardMessageSkeleton>
-);
+export const EventCardMessageSkeleton = () => {
+  const { t } = useLingui();
+
+  return (
+    <StyledEventCardMessageSkeleton
+      role="status"
+      aria-label={t`Loading email`}
+      aria-busy
+    >
+      <StyledEmailTopSkeleton>
+        <Skeleton width="45%" height="1lh" />
+        <StyledEmailParticipantsSkeleton>
+          <Skeleton width="65%" height="1lh" />
+        </StyledEmailParticipantsSkeleton>
+      </StyledEmailTopSkeleton>
+      <Skeleton width="90%" height="1lh" />
+    </StyledEventCardMessageSkeleton>
+  );
+};
