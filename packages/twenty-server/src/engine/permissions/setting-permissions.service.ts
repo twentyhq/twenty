@@ -36,7 +36,7 @@ export class SettingPermissionsService {
     workspaceId: string;
   }): Promise<UserWorkspacePermissions> {
     const {
-      userWorkspaceRoleMap,
+      roleIdsByTarget,
       flatRoleMaps,
       flatRolePermissionFlagMaps,
       rolesPermissions,
@@ -44,7 +44,7 @@ export class SettingPermissionsService {
       flatFieldMetadataMaps,
       featureFlagsMap,
     } = await this.workspaceCacheService.getOrRecompute(workspaceId, [
-      'userWorkspaceRoleMap',
+      'roleIdsByTarget',
       'flatRoleMaps',
       'flatRolePermissionFlagMaps',
       'rolesPermissions',
@@ -55,7 +55,7 @@ export class SettingPermissionsService {
 
     const roleIds = findUserWorkspaceRoleIdsOrThrow({
       userWorkspaceId,
-      userWorkspaceRoleMap,
+      roleIdsByTarget,
     });
 
     const permissionFlags = Object.fromEntries(
@@ -161,20 +161,21 @@ export class SettingPermissionsService {
     userWorkspaceId: string;
     permissionFlag: PermissionFlagType;
   }): Promise<boolean> {
-    const { userWorkspaceRoleMap, flatRoleMaps, flatRolePermissionFlagMaps } =
+    const { roleIdsByTarget, flatRoleMaps, flatRolePermissionFlagMaps } =
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
-        'userWorkspaceRoleMap',
+        'roleIdsByTarget',
         'flatRoleMaps',
         'flatRolePermissionFlagMaps',
       ]);
 
-    return (userWorkspaceRoleMap[userWorkspaceId] ?? []).some((roleId) =>
-      this.isPermissionFlagGrantedToRole({
-        roleId,
-        permissionFlag,
-        flatRoleMaps,
-        flatRolePermissionFlagMaps,
-      }),
+    return (roleIdsByTarget.userWorkspaceId[userWorkspaceId] ?? []).some(
+      (roleId) =>
+        this.isPermissionFlagGrantedToRole({
+          roleId,
+          permissionFlag,
+          flatRoleMaps,
+          flatRolePermissionFlagMaps,
+        }),
     );
   }
 

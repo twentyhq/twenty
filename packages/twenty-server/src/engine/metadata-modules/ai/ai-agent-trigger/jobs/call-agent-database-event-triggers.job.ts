@@ -43,11 +43,11 @@ export class CallAgentDatabaseEventTriggersJob {
       objectMetadata,
     } = workspaceEventBatch;
 
-    const { flatAgentMaps, flatApplicationMaps, flatRoleTargetByAgentIdMaps } =
+    const { flatAgentMaps, flatApplicationMaps, roleIdsByTarget } =
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
         'flatAgentMaps',
         'flatApplicationMaps',
-        'flatRoleTargetByAgentIdMaps',
+        'roleIdsByTarget',
       ]);
 
     const matchingAgentTriggers = findAgentDatabaseEventTriggersMatchingEvent({
@@ -141,7 +141,7 @@ export class CallAgentDatabaseEventTriggersJob {
             workspaceId,
             agentId: flatAgent.id,
             triggerId: trigger.id,
-            dispatchedRoleId: flatRoleTargetByAgentIdMaps[flatAgent.id]?.roleId,
+            dispatchedRoleId: roleIdsByTarget.agentId[flatAgent.id]?.[0],
             payload: {
               type: 'DATABASE_EVENT',
               eventName,

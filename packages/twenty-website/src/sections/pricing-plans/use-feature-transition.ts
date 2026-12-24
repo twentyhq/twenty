@@ -1,5 +1,6 @@
 'use client';
 
+import { isDefined } from 'twenty-shared/utils';
 import { useEffect, useState } from 'react';
 
 import { useTimeoutRegistry } from '@/app-preview/stage/use-timeout-registry';
@@ -25,13 +26,18 @@ export function useFeatureTransition<TItem>(
     const getItemsKey = (items: TItem[]) => items.map(getItemKey).join('||');
     const nextKey = getItemsKey(nextItems);
 
-    if (
-      nextKey === getItemsKey(visibleItems) ||
-      nextKey === getItemsKey(queuedItems ?? [])
-    ) {
+    if (nextKey === getItemsKey(visibleItems)) {
+      if (isDefined(queuedItems)) {
+        setQueuedItems(null);
+        setPhase('stable');
+        setComparisonItems(null);
+      }
       return;
     }
-    setQueuedItems(nextItems);
+
+    if (!isDefined(queuedItems) || nextKey !== getItemsKey(queuedItems)) {
+      setQueuedItems(nextItems);
+    }
 
     if (phase === 'stable') {
       setPhase('exiting');
@@ -39,7 +45,7 @@ export function useFeatureTransition<TItem>(
   }, [getItemKey, nextItems, phase, queuedItems, visibleItems]);
 
   useEffect(() => {
-    if (phase !== 'exiting' || !queuedItems) {
+    if (phase !== 'exiting' || !isDefined(queuedItems)) {
       return undefined;
     }
     return timeouts.schedule(
