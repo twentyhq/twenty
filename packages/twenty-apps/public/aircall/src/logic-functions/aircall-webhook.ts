@@ -19,6 +19,7 @@ import {
 } from 'src/logic-functions/services/aircall-call-insights.service';
 import { AircallWebhookRegistrationService } from 'src/logic-functions/services/aircall-webhook-registration.service';
 import { isJsonRecord } from 'src/logic-functions/utils/is-json-record.util';
+import { isPersonCreationAllowed } from 'src/logic-functions/utils/is-person-creation-allowed.util';
 import { isSameSecret } from 'src/logic-functions/utils/is-same-secret.util';
 import { parseAircallCall } from 'src/logic-functions/utils/parse-aircall-call.util';
 import { parseAircallWebhookSetup } from 'src/logic-functions/utils/parse-aircall-webhook-setup.util';
@@ -174,6 +175,7 @@ export const aircallWebhookHandler = async ({
     call,
     connectedAccountId,
     shouldUpdateExistingCall: true,
+    canCreatePerson: isPersonCreationAllowed(call.direction),
     // The fixed job id keeps repeated events from importing the same audio at once
     audioJobId: `aircall-recording-${call.id}`,
   }).catch((error: unknown) => {

@@ -40,6 +40,8 @@ export const parseAircallCall = (value: unknown): AircallCall | null => {
   const contact = parseRecord(value.contact);
   const line = parseRecord(value.number);
   const teammate = parseRecord(value.user);
+  const externalFirstName = parseText(contact.first_name);
+  const externalLastName = parseText(contact.last_name);
 
   return {
     id: String(id),
@@ -54,10 +56,9 @@ export const parseAircallCall = (value: unknown): AircallCall | null => {
       value.raw_digits !== ANONYMOUS_CALLER
         ? value.raw_digits
         : null,
-    externalName: buildFullName([
-      parseText(contact.first_name),
-      parseText(contact.last_name),
-    ]),
+    externalName: buildFullName([externalFirstName, externalLastName]),
+    externalFirstName,
+    externalLastName,
     lineNumber: parseText(line.digits),
     lineName: parseText(line.name),
     teammateName: parseText(teammate.name),
