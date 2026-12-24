@@ -17,7 +17,7 @@ export const enqueueAircallPastCallsPageOrThrow = async (
         jobId: `aircall-past-calls-${connectedAccountId}-${toUnixSeconds}-${page}`,
       },
     ],
-    // A call takes up to 14 of the 500 requests a minute that Twenty gives the app across all workspaces
+    // Paced per workspace: a call takes up to 14 of the 500 requests a minute that all workspaces share
     limiter: { max: 1, durationMs: 60_000 },
   });
 };

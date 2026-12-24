@@ -200,7 +200,7 @@ export class AircallApiService {
     });
   }
 
-  private hasNextPage({ meta }: Record<string, unknown>): boolean {
+  private hasNextPage({ meta }: { meta?: unknown }): boolean {
     return isJsonRecord(meta) && isNonEmptyString(meta.next_page_link);
   }
 
