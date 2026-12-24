@@ -8,7 +8,8 @@ import { SOURCE_LOCALE } from 'twenty-shared/translations';
 import { ToastProvider } from 'twenty-ui/components/feedback';
 import { ThemeProvider } from 'twenty-ui/theme';
 
-import { CoreWorkflowVisibilitySelect } from '@/object-core/workflows/components/CoreWorkflowVisibilitySelect';
+import { CoreWorkflowVisibilitySettingItem } from '@/object-core/workflows/components/CoreWorkflowVisibilitySettingItem';
+import { SidePanelList } from '@/side-panel/components/SidePanelList';
 import { UpdateCoreWorkflowDocument } from '~/generated/graphql';
 import { dynamicActivate } from '~/utils/i18n/dynamicActivate';
 
@@ -19,7 +20,7 @@ jest.mock('@/object-metadata/hooks/useApolloCoreClient', () => ({
     jest.requireActual('@apollo/client/react').useApolloClient(),
 }));
 
-const renderSelect = ({
+const renderSettingItem = ({
   canChangeVisibility,
 }: {
   canChangeVisibility: boolean;
@@ -59,13 +60,15 @@ const renderSelect = ({
         <ThemeProvider colorScheme="light">
           <I18nProvider i18n={i18n}>
             <ToastProvider>
-              <CoreWorkflowVisibilitySelect
-                coreWorkflow={{
-                  id: WORKFLOW_ID,
-                  isPrivate: false,
-                  canChangeVisibility,
-                }}
-              />
+              <SidePanelList selectableItemIds={[]}>
+                <CoreWorkflowVisibilitySettingItem
+                  coreWorkflow={{
+                    id: WORKFLOW_ID,
+                    isPrivate: false,
+                    canChangeVisibility,
+                  }}
+                />
+              </SidePanelList>
             </ToastProvider>
           </I18nProvider>
         </ThemeProvider>
@@ -76,25 +79,25 @@ const renderSelect = ({
   return { onUpdate };
 };
 
-describe('CoreWorkflowVisibilitySelect', () => {
+describe('CoreWorkflowVisibilitySettingItem', () => {
   beforeAll(() => dynamicActivate(SOURCE_LOCALE));
 
   it('makes the workflow private', async () => {
-    const { onUpdate } = renderSelect({ canChangeVisibility: true });
+    const { onUpdate } = renderSettingItem({ canChangeVisibility: true });
 
-    await userEvent.click(screen.getByText('Workspace · Everyone'));
-    await userEvent.click(await screen.findByText('Private'));
+    await userEvent.click(screen.getByText('Visibility'));
+    await userEvent.click(await screen.findByText('Only you'));
 
     await waitFor(() => expect(onUpdate).toHaveBeenCalledTimes(1));
   });
 
   it('stays closed for someone who cannot change it', async () => {
-    renderSelect({ canChangeVisibility: false });
+    renderSettingItem({ canChangeVisibility: false });
 
-    await userEvent.click(screen.getByText('Workspace · Everyone'), {
+    await userEvent.click(screen.getByText('Visibility'), {
       pointerEventsCheck: 0,
     });
 
-    expect(screen.queryByText('Private')).not.toBeInTheDocument();
+    expect(screen.queryByText('Only you')).not.toBeInTheDocument();
   });
 });
