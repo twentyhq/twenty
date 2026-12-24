@@ -634,4 +634,25 @@ describe('PageChangeEffect', () => {
 
     input.remove();
   });
+
+  it('should type / and @ into a field that keeps the focus across a page change', async () => {
+    renderPageChangeEffect();
+
+    const input = document.createElement('input');
+    document.body.appendChild(input);
+
+    await userEvent.click(input);
+    act(() => navigateMainPage?.('/objects/people'));
+    await waitFor(() => {
+      expect(jotaiStore.get(focusStackState.atom).at(-1)?.focusId).toBe(
+        PageFocusId.RecordIndex,
+      );
+    });
+    await userEvent.keyboard('jane@acme.com/path');
+
+    expect(input).toHaveValue('jane@acme.com/path');
+    expect(jotaiStore.get(isSidePanelOpenedState.atom)).toBe(false);
+
+    input.remove();
+  });
 });
