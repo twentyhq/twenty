@@ -37,17 +37,10 @@ export class BackfillWorkflowRunAsCommand extends ProvisionedWorkspaceCommandRun
     workspaceId,
     options,
   }: RunOnWorkspaceArgs): Promise<void> {
-    const {
-      flatWorkflowMaps,
-      flatWorkspaceMemberMaps,
-      flatRoleMaps,
-      flatRoleTargetMaps,
-    } = await this.workspaceCacheService.getOrRecompute(workspaceId, [
-      'flatWorkflowMaps',
-      'flatWorkspaceMemberMaps',
-      'flatRoleMaps',
-      'flatRoleTargetMaps',
-    ]);
+    const { flatWorkflowMaps } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatWorkflowMaps',
+      ]);
 
     const flatWorkflows = Object.values(flatWorkflowMaps.byUniversalIdentifier)
       .filter(isDefined)
@@ -56,6 +49,14 @@ export class BackfillWorkflowRunAsCommand extends ProvisionedWorkspaceCommandRun
     if (!isNonEmptyArray(flatWorkflows)) {
       return;
     }
+
+    // Read after the check above: a workspace without a schema has no members to load
+    const { flatWorkspaceMemberMaps, flatRoleMaps, flatRoleTargetMaps } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatWorkspaceMemberMaps',
+        'flatRoleMaps',
+        'flatRoleTargetMaps',
+      ]);
 
     const { workspaceCustomFlatApplication } =
       await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(
