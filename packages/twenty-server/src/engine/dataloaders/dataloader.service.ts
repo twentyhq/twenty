@@ -235,12 +235,12 @@ export class DataloaderService {
         loadFlatEntityMaps: async (workspaceId) => {
           const {
             flatAgentMaps,
-            flatRoleTargetByAgentIdMaps,
+            roleIdsByTarget,
             flatObjectMetadataMaps,
             flatFieldMetadataMaps,
           } = await this.workspaceCacheService.getOrRecompute(workspaceId, [
             'flatAgentMaps',
-            'flatRoleTargetByAgentIdMaps',
+            'roleIdsByTarget',
             'flatObjectMetadataMaps',
             'flatFieldMetadataMaps',
           ]);
@@ -252,8 +252,7 @@ export class DataloaderService {
                 fromFlatAgentWithRoleIdToAgentDto({
                   flatAgentWithRoleId: {
                     ...flatAgent,
-                    roleId:
-                      flatRoleTargetByAgentIdMaps[flatAgent.id]?.roleId ?? null,
+                    roleId: roleIdsByTarget.agentId[flatAgent.id]?.[0] ?? null,
                   },
                   flatObjectMetadataMaps,
                   flatFieldMetadataMaps,

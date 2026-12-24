@@ -35,13 +35,13 @@ export class CalendarChannelRuleSyncService {
     const {
       flatWorkspaceMemberMaps,
       flatApplicationMaps,
-      flatRoleTargetByApplicationIdMaps,
+      roleIdsByTarget,
       flatObjectMetadataMaps,
       flatFieldMetadataMaps,
     } = await this.workspaceCacheService.getOrRecompute(workspaceId, [
       'flatWorkspaceMemberMaps',
       'flatApplicationMaps',
-      'flatRoleTargetByApplicationIdMaps',
+      'roleIdsByTarget',
       'flatObjectMetadataMaps',
       'flatFieldMetadataMaps',
     ]);
@@ -61,7 +61,7 @@ export class CalendarChannelRuleSyncService {
       principalBaseAccessRoles: getBaseAccessRolePrincipals({
         flatWorkspaceMemberMaps,
         flatApplicationMaps,
-        flatRoleTargetByApplicationIdMaps,
+        roleIdsByTarget,
       }).map((principal) => ({
         principal,
         recordsPermissions: {

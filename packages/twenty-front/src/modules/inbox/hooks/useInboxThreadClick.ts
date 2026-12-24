@@ -1,16 +1,8 @@
-import { resolvePath, useLocation, useNavigate } from 'react-router-dom';
 import { InboxThreadConversationType } from 'twenty-shared/ai';
-import { OpenRecordIn, StandardObjectNameSingular } from 'twenty-shared/types';
 
 import { useAiChatThreadClick } from '@/ai-chat/threads/hooks/useAiChatThreadClick';
 import { type AiChatThreadRecord } from '@/ai-chat/threads/types/AiChatThreadRecord';
-import { useWorkspaceRouteObjects } from '@/app/routing/components/WorkspaceRouteObjectsProvider';
-import { buildSplitViewPathFromPaneLocations } from '@/app/routing/split-view/utils/buildSplitViewPathFromPaneLocations';
-import { useResolveOpenRecordIn } from '@/object-record/record-index/hooks/useResolveOpenRecordIn';
-import { getRecordShowPagePath } from '@/object-record/record-index/utils/getRecordShowPagePath';
-import { getPaneLocation } from '@/pane-page/utils/getPaneLocation';
-import { useOpenRecordInSidePanel } from '@/side-panel/hooks/useOpenRecordInSidePanel';
-import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
+import { useOpenInboxThread } from '@/inbox/hooks/useOpenInboxThread';
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { FeatureFlagKey } from '~/generated-metadata/graphql';
 
@@ -21,52 +13,19 @@ export const useInboxThreadClick = (
   const isInboxEnabled = useIsFeatureEnabled(
     FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,
   );
-  const objectNameSingular = StandardObjectNameSingular.InboxThread;
-  const openRecordIn = useResolveOpenRecordIn(objectNameSingular);
-  const { openRecordInSidePanel } = useOpenRecordInSidePanel();
-  const { closeSidePanelMenu } = useSidePanelMenu();
-  const location = useLocation();
-  const navigate = useNavigate();
-  const routeObjects = useWorkspaceRouteObjects();
+  const { openInboxThread } = useOpenInboxThread();
 
-  const handleDirectMessageClick = (recordId: string) => {
-    if (openRecordIn === OpenRecordIn.SIDE_PANEL) {
-      openRecordInSidePanel({
-        objectNameSingular,
-        recordId,
-        resetNavigationStack: true,
-      });
-      return;
-    }
-
-    const recordPath = getRecordShowPagePath({ objectNameSingular, recordId });
-    const splitViewPath =
-      openRecordIn === OpenRecordIn.SPLIT_VIEW
-        ? buildSplitViewPathFromPaneLocations({
-            routeObjects,
-            firstPaneLocation: getPaneLocation({
-              location,
-              panePosition: 'first',
-            }),
-            secondPaneLocation: resolvePath(recordPath),
-          })
-        : null;
-
-    void closeSidePanelMenu();
-    navigate(splitViewPath ?? recordPath, {
-      surface: 'main',
-      state: { isAiChatHandoffSkipped: true },
+  const handleDirectMessageClick = (recordId: string) =>
+    openInboxThread({
+      id: recordId,
+      conversationType: InboxThreadConversationType.DIRECT_MESSAGE,
     });
-  };
 
   const handleThreadClick = (
     thread: Pick<AiChatThreadRecord, 'id' | 'conversationType'>,
   ) => {
-    if (
-      isInboxEnabled &&
-      thread.conversationType === InboxThreadConversationType.DIRECT_MESSAGE
-    ) {
-      handleDirectMessageClick(thread.id);
+    if (isInboxEnabled) {
+      openInboxThread(thread);
       return;
     }
 

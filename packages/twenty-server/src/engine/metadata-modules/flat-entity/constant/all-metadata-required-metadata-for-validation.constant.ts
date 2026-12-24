@@ -66,6 +66,7 @@ export const ALL_METADATA_REQUIRED_METADATA_FOR_VALIDATION = {
     role: true,
     agent: true,
     webhook: true,
+    workflow: true,
   },
   agent: {
     role: true,
