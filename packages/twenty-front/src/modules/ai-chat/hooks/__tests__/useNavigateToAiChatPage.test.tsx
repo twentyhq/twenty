@@ -143,11 +143,16 @@ describe('useNavigateToAiChatPage', () => {
       '/object/inboxThread/20202020-0000-4000-8000-000000000001';
     const splitViewPath = `/objects/companies/split${inboxThreadPagePath}`;
     const openInSamePane = jest.fn();
-    const pane = {
+    const pane: PaneContextValue = {
       panePosition: 'second',
+      isFocused: () => true,
       getLocation: () => resolvePath(inboxThreadPagePath),
+      openInSecondPane: jest.fn(),
       openInSamePane,
-    } as unknown as PaneContextValue;
+      openOutsideSplitView: jest.fn(),
+      openInFullPage: jest.fn(),
+      closeSecondPane: jest.fn(),
+    };
     window.history.pushState({}, '', splitViewPath);
 
     const { result } = renderHook(() => useNavigateToAiChatPage(), {

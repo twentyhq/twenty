@@ -6,11 +6,12 @@ import { type PaneContextValue } from '@/pane-page/types/PaneContextValue';
 const NEW_AI_CHAT_THREAD_ID = '20202020-0000-4000-8000-0000000000bb';
 const INBOX_THREAD_ID = '20202020-0000-4000-8000-0000000000aa';
 
-const createPane = (pathname: string) =>
-  ({
-    panePosition: 'second',
-    getLocation: () => resolvePath(pathname),
-  }) as PaneContextValue;
+const createPane = (
+  pathname: string,
+): Pick<PaneContextValue, 'getLocation' | 'panePosition'> => ({
+  panePosition: 'second',
+  getLocation: () => resolvePath(pathname),
+});
 
 describe('getAiChatPagePanePosition', () => {
   it.each(['/inbox/new', `/object/inboxThread/${INBOX_THREAD_ID}`])(

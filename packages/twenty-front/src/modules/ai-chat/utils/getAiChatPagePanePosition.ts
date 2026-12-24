@@ -7,7 +7,7 @@ export const getAiChatPagePanePosition = ({
   pane,
   newAiChatThreadId,
 }: {
-  pane: PaneContextValue | null;
+  pane: Pick<PaneContextValue, 'getLocation' | 'panePosition'> | null;
   newAiChatThreadId: string;
 }) => {
   const panePathname = pane?.getLocation()?.pathname;
