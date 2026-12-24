@@ -238,12 +238,12 @@ export const listChannels = async (
 
 export const setRoleAllChannelsAccess = async (
   roleId: string,
-  canAccessAllAgentChatChannels: boolean,
+  canAccessAllInboxChannels: boolean,
 ) => {
   const { errors } = await updateOneRole({
     input: {
       idToUpdate: roleId,
-      updatePayload: { canAccessAllAgentChatChannels },
+      updatePayload: { canAccessAllInboxChannels },
     },
     gqlFields: 'id',
   });

@@ -164,7 +164,7 @@ export const computeApplicationGrantRolePermissions = (
     },
     canUpdateAllSettings: pendingRole.canUpdateAllSettings,
     canAccessAllTools: pendingRole.canAccessAllTools,
-    canAccessAllAgentChatChannels: pendingRole.canAccessAllAgentChatChannels,
+    canAccessAllInboxChannels: pendingRole.canAccessAllInboxChannels,
     canAccessAllApplications: pendingRole.canAccessAllApplications,
     applicationPermissions: pendingApplicationPermissions,
     permissionFlagUniversalIdentifiers:
