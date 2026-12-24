@@ -172,6 +172,7 @@ export const FormFieldInput = ({
       VariablePicker={VariablePicker}
       readonly={readonly}
       subFieldPlaceholders={subFieldPlaceholders}
+      categories={field.metadata.settings?.categories ?? []}
     />
   ) : isFieldFiles(field) ? (
     <FormFilesFieldInput
@@ -190,6 +191,7 @@ export const FormFieldInput = ({
       VariablePicker={VariablePicker}
       readonly={readonly}
       subFieldPlaceholders={subFieldPlaceholders}
+      categories={field.metadata.settings?.categories ?? []}
     />
   ) : isFieldDate(field) ? (
     <FormDateFieldInput

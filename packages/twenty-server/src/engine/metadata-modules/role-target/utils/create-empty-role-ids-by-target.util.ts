@@ -5,5 +5,6 @@ export const createEmptyRoleIdsByTarget = (): RoleIdsByTarget => ({
   apiKeyId: {},
   agentId: {},
   webhookId: {},
+  workflowId: {},
   targetApplicationId: {},
 });

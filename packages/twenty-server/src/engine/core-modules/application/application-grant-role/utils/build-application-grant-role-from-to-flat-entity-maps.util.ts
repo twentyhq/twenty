@@ -397,6 +397,7 @@ const buildDesiredGrantRoleUniversalFlatEntityMaps = ({
         agentUniversalIdentifier: null,
         apiKeyId: null,
         webhookUniversalIdentifier: null,
+        workflowUniversalIdentifier: null,
         targetApplicationUniversalIdentifier:
           targetFlatApplication.universalIdentifier,
       },

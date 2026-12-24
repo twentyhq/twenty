@@ -137,6 +137,7 @@ export const fromWorkflowManifestToUniversalFlatWorkflowOrThrow = ({
     isSystem: definition.isSystem ?? false,
     isPrivate: false,
     createdByUserWorkspaceId: null,
+    runAs: { authority: { type: 'application' }, limits: [] },
     workspaceWorkflowId: null,
     lastPublishedCoreWorkflowVersionId: versionId,
     navigationMenuItemUniversalIdentifiers: [],

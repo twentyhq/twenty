@@ -97,8 +97,6 @@ export class PrincipalPermissionsReadService {
         roleIdsByTarget,
         workspaceCustomApplicationId,
         flatApplicationMaps,
-        flatWorkspaceMemberMaps:
-          await this.findFlatWorkspaceMemberMaps(authContext),
         // TODO(@charlesBochet): remove the API key channel visibility exemption after 2026-11-30
         apiKeysBaseAccessRoleId: await this.findApiKeysBaseAccessRoleId({
           authContext,
@@ -138,22 +136,6 @@ export class PrincipalPermissionsReadService {
         flatFieldMetadataMaps,
       }),
     );
-  }
-
-  private async findFlatWorkspaceMemberMaps(
-    authContext: PermissionsAuthContext,
-  ) {
-    if (authContext.type !== 'user') {
-      return undefined;
-    }
-
-    const { flatWorkspaceMemberMaps } =
-      await this.workspaceCacheService.getOrRecompute(
-        authContext.workspace.id,
-        ['flatWorkspaceMemberMaps'],
-      );
-
-    return flatWorkspaceMemberMaps;
   }
 
   private async findApiKeysBaseAccessRoleId({
@@ -206,7 +188,11 @@ export class PrincipalPermissionsReadService {
     authContext: PermissionsAuthContext;
     workspaceCustomApplicationId: string;
   }): Promise<string | undefined> {
-    if (authContext.type !== 'application' || isDefined(authContext.agentId)) {
+    if (
+      authContext.type !== 'application' ||
+      isDefined(authContext.agentId) ||
+      isDefined(authContext.workflowId)
+    ) {
       return undefined;
     }
 
