@@ -2,6 +2,12 @@
 const ALLOWED_INDEX_WHERE_CLAUSES = new Set([
   '"deletedAt" IS NULL',
   '"_isPrivate"',
+  '"targetPersonId" IS NOT NULL',
+  '"targetCompanyId" IS NOT NULL',
+  '"targetOpportunityId" IS NOT NULL',
+  '"deletedAt" IS NULL AND "targetPersonId" IS NOT NULL',
+  '"deletedAt" IS NULL AND "targetCompanyId" IS NOT NULL',
+  '"deletedAt" IS NULL AND "targetOpportunityId" IS NOT NULL',
 ]);
 
 export const validateAndReturnIndexWhereClause = (

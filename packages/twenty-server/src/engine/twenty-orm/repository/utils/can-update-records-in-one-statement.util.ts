@@ -8,6 +8,19 @@ import { type WorkspaceColumnShape } from 'src/engine/twenty-orm/table-shape/typ
 // Leave room under PostgreSQL's 65,535 bind limit for permission predicates.
 const MAX_BATCH_VALUE_PARAMETERS = 32_000;
 
+const NULLNESS_PREDICATE = /^"([^"]+)" IS (?:NOT )?NULL$/;
+
+// Undefined for any other predicate: its index membership cannot be reasoned about here.
+const getNullnessPredicateColumns = (
+  indexWhereClause: string,
+): string[] | undefined => {
+  const columns = indexWhereClause
+    .split(' AND ')
+    .map((predicate) => NULLNESS_PREDICATE.exec(predicate)?.[1]);
+
+  return columns.every(isDefined) ? columns : undefined;
+};
+
 export const canUpdateRecordsInOneStatement = ({
   records,
   distinctUpdatedColumns,
@@ -67,10 +80,17 @@ export const canUpdateRecordsInOneStatement = ({
       return true;
     }
 
+    const predicateColumns = isDefined(index.indexWhereClause)
+      ? getNullnessPredicateColumns(index.indexWhereClause)
+      : [];
+
     return (
-      (!isDefined(index.indexWhereClause) ||
-        (index.indexWhereClause === '"deletedAt" IS NULL' &&
-          !updatedColumns.includes('deletedAt'))) &&
+      isDefined(predicateColumns) &&
+      predicateColumns.every((column) => {
+        const shape = columnShapeByColumnName[column];
+
+        return isDefined(shape) && !updatedFieldIds.has(shape.fieldMetadataId);
+      }) &&
       index.flatIndexFieldMetadatas.length > 0 &&
       index.flatIndexFieldMetadatas.every(
         ({ fieldMetadataId }) => !updatedFieldIds.has(fieldMetadataId),

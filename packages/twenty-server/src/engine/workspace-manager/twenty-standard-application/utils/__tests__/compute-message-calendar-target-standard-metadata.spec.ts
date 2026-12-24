@@ -7,6 +7,12 @@ const WORKSPACE_ID = '20202020-1111-4111-8111-111111111111';
 const TWENTY_STANDARD_APPLICATION_ID = '20202020-2222-4222-8222-222222222222';
 const NOW = '2024-01-01T00:00:00.000Z';
 
+const TARGET_COLUMN_NAMES = [
+  'targetPersonId',
+  'targetCompanyId',
+  'targetOpportunityId',
+];
+
 describe('Message and calendar target standard metadata build', () => {
   const { allFlatEntityMaps } =
     computeTwentyStandardApplicationAllFlatEntityMaps({
@@ -65,10 +71,13 @@ describe('Message and calendar target standard metadata build', () => {
   it.each(['calendarEventTarget', 'messageThreadTarget'] as const)(
     'indexes each %s target relation for target-first timeline reads',
     (objectName) => {
-      for (const indexName of [
-        'personIdIndex',
-        'companyIdIndex',
-        'opportunityIdIndex',
+      for (const { indexName, targetColumnName } of [
+        { indexName: 'personIdIndex', targetColumnName: 'targetPersonId' },
+        { indexName: 'companyIdIndex', targetColumnName: 'targetCompanyId' },
+        {
+          indexName: 'opportunityIdIndex',
+          targetColumnName: 'targetOpportunityId',
+        },
       ] as const) {
         const { universalIdentifier } =
           STANDARD_OBJECTS[objectName].indexes[indexName];
@@ -79,8 +88,11 @@ describe('Message and calendar target standard metadata build', () => {
 
         expect(indexMetadata).toMatchObject({
           isUnique: false,
-          indexWhereClause: null,
+          indexWhereClause: `"${targetColumnName}" IS NOT NULL`,
         });
+        expect(
+          validateAndReturnIndexWhereClause(indexMetadata?.indexWhereClause),
+        ).toBe(`"${targetColumnName}" IS NOT NULL`);
         expect(indexMetadata?.flatIndexFieldMetadatas).toHaveLength(1);
       }
     },
@@ -136,7 +148,8 @@ describe('Message and calendar target standard metadata build', () => {
   ] as const)(
     'allows only one live $objectName row per target',
     ({ indexes }) => {
-      for (const { universalIdentifier } of indexes) {
+      for (const [index, { universalIdentifier }] of indexes.entries()) {
+        const liveTargetWhereClause = `"deletedAt" IS NULL AND "${TARGET_COLUMN_NAMES[index]}" IS NOT NULL`;
         const indexMetadata =
           allFlatEntityMaps.flatIndexMaps.byUniversalIdentifier[
             universalIdentifier
@@ -145,10 +158,10 @@ describe('Message and calendar target standard metadata build', () => {
         expect(indexMetadata).toMatchObject({
           isUnique: true,
         });
-        expect(indexMetadata?.indexWhereClause).toBe('"deletedAt" IS NULL');
+        expect(indexMetadata?.indexWhereClause).toBe(liveTargetWhereClause);
         expect(
           validateAndReturnIndexWhereClause(indexMetadata?.indexWhereClause),
-        ).toBe('"deletedAt" IS NULL');
+        ).toBe(liveTargetWhereClause);
       }
     },
   );
