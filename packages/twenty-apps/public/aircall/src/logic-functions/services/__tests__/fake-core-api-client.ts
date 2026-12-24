@@ -103,6 +103,7 @@ const workspaceMembers: FakeWorkspaceMember[] = [];
 const failures: Error[] = [];
 const personCreationFailures: Error[] = [];
 const personUpdateFailures: Error[] = [];
+const personUpdateLostResponses: Error[] = [];
 
 const toStoredPhones = ({
   primaryPhoneNumber,
@@ -201,6 +202,7 @@ export const fakeCoreApi = {
   failures,
   personCreationFailures,
   personUpdateFailures,
+  personUpdateLostResponses,
   reset: () => {
     calls.clear();
     callParticipants.clear();
@@ -212,6 +214,7 @@ export const fakeCoreApi = {
     failures.length = 0;
     personCreationFailures.length = 0;
     personUpdateFailures.length = 0;
+    personUpdateLostResponses.length = 0;
   },
   module: {
     CoreApiClient: class {
@@ -392,6 +395,12 @@ export const fakeCoreApi = {
           updatedPeople.forEach((person) => {
             person.phones = toStoredPhones(data.phones);
           });
+
+          const lostResponse = personUpdateLostResponses.shift();
+
+          if (isDefined(lostResponse)) {
+            throw lostResponse;
+          }
 
           return { updatePeople: updatedPeople.map(({ id }) => ({ id })) };
         }

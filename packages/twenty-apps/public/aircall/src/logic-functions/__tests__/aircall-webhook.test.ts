@@ -389,6 +389,20 @@ describe('aircallWebhookHandler', () => {
       },
     );
 
+    it('should link the call to the namesake when the number was added but the response was lost', async () => {
+      fakeCoreApi.people.push(structuredClone(NAMESAKE));
+      fakeCoreApi.personUpdateLostResponses.push(new Error('fetch failed'));
+
+      await deliver({ body: BODY });
+
+      expect(fakeCoreApi.people).toMatchObject([
+        { id: 'person-1', phones: { primaryPhoneNumber: '18001234567' } },
+      ]);
+      expect([...fakeCoreApi.callTargets.values()]).toMatchObject([
+        { targetPersonId: 'person-1' },
+      ]);
+    });
+
     it('should still save the call when Twenty refuses to add the number', async () => {
       vi.stubEnv('AIRCALL_CONTACT_CREATION_POLICY', 'NONE');
       fakeCoreApi.people.push(structuredClone(NAMESAKE));

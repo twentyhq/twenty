@@ -79,11 +79,9 @@ export class AircallNamesakeMatchingService {
       console.warn(
         `[aircall] Could not add the caller's number to person ${namesake.id}: ${toErrorMessage(error)}`,
       );
-
-      return null;
     }
 
-    // Another event for the call may have just given the namesake this number
+    // Another event for the call, or an update whose response was lost, may have saved the number
     return this.personMatchingService.findPersonByPhoneOrThrow(externalNumber);
   }
 
