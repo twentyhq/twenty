@@ -52,17 +52,24 @@ export const useNavigateToAiChatPage = () => {
       },
     };
 
-    const isCalledFromAiChatPanePage = isDefined(
-      getAiChatPagePanePosition({ pane, newAiChatThreadId }),
-    );
-
-    if (isDefined(pane) && isCalledFromAiChatPanePage) {
-      pane.openInSamePane({ to: getAiChatPagePath(destination), options });
+    if (!isDefined(pane)) {
+      navigateToAiChatRoute({ ...destination, options });
 
       return;
     }
 
-    navigateToAiChatRoute({ ...destination, options });
+    const aiChatPage = { to: getAiChatPagePath(destination), options };
+    const isCalledFromAiChatPanePage = isDefined(
+      getAiChatPagePanePosition({ pane, newAiChatThreadId }),
+    );
+
+    if (isCalledFromAiChatPanePage) {
+      pane.openInSamePane(aiChatPage);
+
+      return;
+    }
+
+    pane.openOutsideSplitView(aiChatPage);
   };
 
   return { navigateToAiChatPage };
