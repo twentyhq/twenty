@@ -1,3 +1,4 @@
+import { refetchActiveQueries } from '@/apollo/utils/refetchActiveQueries';
 import { MY_APPLICATION_HEALTH_CHECK_RUNNER } from '@/settings/app-preferences/constants/MyApplicationHealthCheckRunner';
 import { type ApplicationWithPreferences } from '@/settings/app-preferences/types/ApplicationWithPreferences';
 import { useApplicationVariablesDraft } from '@/settings/applications/hooks/useApplicationVariablesDraft';
@@ -31,9 +32,7 @@ export const useMyApplicationVariablesForm = ({
         },
       }),
     refetchApplicationVariables: () =>
-      apolloClient.refetchQueries({
-        include: [MyApplicationPreferencesDocument],
-      }),
+      refetchActiveQueries(apolloClient, [MyApplicationPreferencesDocument]),
   });
 
   const { saveApplicationVariablesAndRecheckHealth } =

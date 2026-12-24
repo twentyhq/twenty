@@ -1,3 +1,4 @@
+import { refetchActiveQueries } from '@/apollo/utils/refetchActiveQueries';
 import { useApolloClient } from '@apollo/client/react';
 import { useCallback } from 'react';
 
@@ -7,9 +8,9 @@ export const useRefreshAiChatUsage = () => {
   const client = useApolloClient();
 
   const refreshAiChatUsage = useCallback(() => {
-    client
-      .refetchQueries({ include: [GetAiChatUsageDocument] })
-      .catch(() => undefined);
+    refetchActiveQueries(client, [GetAiChatUsageDocument]).catch(
+      () => undefined,
+    );
   }, [client]);
 
   return { refreshAiChatUsage };

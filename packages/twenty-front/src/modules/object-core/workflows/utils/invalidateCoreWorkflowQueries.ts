@@ -1,3 +1,4 @@
+import { refetchActiveQueries } from '@/apollo/utils/refetchActiveQueries';
 import { type ApolloClient } from '@apollo/client';
 
 import {
@@ -28,14 +29,11 @@ export const invalidateCoreWorkflowQueries = async (
     apolloCoreClient.cache.evict({ id: 'ROOT_QUERY', fieldName });
   }
 
-  await apolloCoreClient.refetchQueries({
-    include: [
-      GetCoreWorkflowVersionsDocument,
-      GetCoreWorkflowVersionDocument,
-      GetCoreWorkflowDocument,
-      GetCoreWorkflowsWithCurrentVersionsDocument,
-      ...(shouldInvalidateWorkflowList ? [GetCoreWorkflowsDocument] : []),
-    ],
-    onQueryUpdated: (query) => query.options.fetchPolicy !== 'standby',
-  });
+  await refetchActiveQueries(apolloCoreClient, [
+    GetCoreWorkflowVersionsDocument,
+    GetCoreWorkflowVersionDocument,
+    GetCoreWorkflowDocument,
+    GetCoreWorkflowsWithCurrentVersionsDocument,
+    ...(shouldInvalidateWorkflowList ? [GetCoreWorkflowsDocument] : []),
+  ]);
 };

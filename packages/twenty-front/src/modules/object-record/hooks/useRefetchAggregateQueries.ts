@@ -1,3 +1,4 @@
+import { refetchActiveQueries } from '@/apollo/utils/refetchActiveQueries';
 import { useApolloCoreClient } from '@/object-metadata/hooks/useApolloCoreClient';
 import { getGroupByAggregateQueryName } from '@/object-record/record-aggregate/utils/getGroupByAggregateQueryName';
 import { getAggregateQueryName } from '@/object-record/utils/getAggregateQueryName';
@@ -16,13 +17,10 @@ export const useRefetchAggregateQueries = () => {
       objectMetadataNamePlural,
     });
 
-    await apolloCoreClient.refetchQueries({
-      include: [queryName, groupByAggregateQueryName],
-      // Matching by name also picks up skipped (standby) queries, such as the
-      // footer cell of every table column that has no aggregate operation
-      onQueryUpdated: (observableQuery) =>
-        observableQuery.options.fetchPolicy !== 'standby',
-    });
+    await refetchActiveQueries(apolloCoreClient, [
+      queryName,
+      groupByAggregateQueryName,
+    ]);
   };
 
   return {

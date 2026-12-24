@@ -1,3 +1,4 @@
+import { refetchActiveQueries } from '@/apollo/utils/refetchActiveQueries';
 import { useApolloClient } from '@apollo/client/react';
 import { StandardObjectNameSingular } from 'twenty-shared/types';
 
@@ -35,11 +36,9 @@ export const usePersistedCampaignDraft = <TDraft extends object>({
         updateOneRecordInput: toUpdateOneRecordInput(nextDraft),
       }).then(
         () =>
-          apolloClient
-            .refetchQueries({
-              include: [PREVIEW_MESSAGE_CAMPAIGN_SEND],
-            })
-            .catch(() => undefined),
+          refetchActiveQueries(apolloClient, [
+            PREVIEW_MESSAGE_CAMPAIGN_SEND,
+          ]).catch(() => undefined),
         () =>
           enqueueToast({
             status: 'error',

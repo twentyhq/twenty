@@ -1,3 +1,4 @@
+import { refetchActiveQueries } from '@/apollo/utils/refetchActiveQueries';
 import { useApolloClient, useMutation } from '@apollo/client/react';
 import { useLingui } from '@lingui/react/macro';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
@@ -51,9 +52,9 @@ export const useDeleteSelectedCoreAgents = () => {
 
     setCoreAgentsSelection(EMPTY_CORE_AGENTS_SELECTION);
 
-    void apolloClient
-      .refetchQueries({ include: [FindManyAgentsDocument] })
-      .catch(logError);
+    void refetchActiveQueries(apolloClient, [FindManyAgentsDocument]).catch(
+      logError,
+    );
 
     const [firstDeletionError] = deletionErrors;
 

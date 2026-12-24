@@ -1,3 +1,4 @@
+import { refetchActiveQueries } from '@/apollo/utils/refetchActiveQueries';
 import { TIMELINE_THREADS_REFETCH_QUERIES } from '@/activities/emails/constants/TimelineThreadsRefetchQueries';
 import { useMutation } from '@apollo/client/react';
 import { useCallback } from 'react';
@@ -69,14 +70,12 @@ export const useSendEmail = () => {
             children: t`Email sent successfully`,
           });
 
-          await apolloCoreClient.refetchQueries({
-            include: [
-              ...TIMELINE_THREADS_REFETCH_QUERIES,
-              'FindManyMessages',
-              'FindManyMessageParticipants',
-              'FindManyMessageChannelMessageAssociations',
-            ],
-          });
+          await refetchActiveQueries(apolloCoreClient, [
+            ...TIMELINE_THREADS_REFETCH_QUERIES,
+            'FindManyMessages',
+            'FindManyMessageParticipants',
+            'FindManyMessageChannelMessageAssociations',
+          ]);
 
           return {
             success: true,

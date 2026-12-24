@@ -1,3 +1,4 @@
+import { refetchActiveQueries } from '@/apollo/utils/refetchActiveQueries';
 import { useApolloAdminClient } from '@/settings/admin-panel/apollo/hooks/useApolloAdminClient';
 import { useHasPermissionFlag } from '@/settings/roles/hooks/useHasPermissionFlag';
 import { CLAIM_APPLICATION_REGISTRATION_OWNERSHIP_MODAL_ID } from '@/settings/admin-panel/apps/constants/ClaimApplicationRegistrationOwnershipModalId';
@@ -193,9 +194,9 @@ export const SettingsAdminApplicationRegistrationDangerZone = ({
     });
     closeDialog(CLAIM_APPLICATION_REGISTRATION_OWNERSHIP_MODAL_ID);
 
-    await apolloAdminClient.refetchQueries({
-      include: [FindOneAdminApplicationRegistrationDocument],
-    });
+    await refetchActiveQueries(apolloAdminClient, [
+      FindOneAdminApplicationRegistrationDocument,
+    ]);
   };
 
   const confirmationValue = t`yes`;

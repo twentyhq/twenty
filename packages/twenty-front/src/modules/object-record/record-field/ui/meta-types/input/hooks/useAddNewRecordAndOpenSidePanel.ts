@@ -1,3 +1,4 @@
+import { refetchActiveQueries } from '@/apollo/utils/refetchActiveQueries';
 import { v4 } from 'uuid';
 
 import { SEARCH_QUERY } from '@/command-menu/graphql/queries/search';
@@ -121,9 +122,9 @@ export const useAddNewRecordAndOpenSidePanel = ({
         createRecord: async (draftRecord) => {
           const createdRecord = await saveRecordWithAttachment(draftRecord);
 
-          apolloCoreClient.refetchQueries({
-            include: [getOperationName(SEARCH_QUERY) ?? ''],
-          });
+          refetchActiveQueries(apolloCoreClient, [
+            getOperationName(SEARCH_QUERY) ?? '',
+          ]);
 
           return createdRecord;
         },

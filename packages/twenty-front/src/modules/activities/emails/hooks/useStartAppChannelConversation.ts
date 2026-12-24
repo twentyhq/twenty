@@ -1,3 +1,4 @@
+import { refetchActiveQueries } from '@/apollo/utils/refetchActiveQueries';
 import { useMutation } from '@apollo/client/react';
 
 import { START_APP_CHANNEL_CONVERSATION } from '@/activities/emails/graphql/mutations/startAppChannelConversation';
@@ -33,9 +34,9 @@ export const useStartAppChannelConversation = () => {
     });
 
     try {
-      await apolloCoreClient.refetchQueries({
-        include: [getTimelineThreadsFromObjectRecord],
-      });
+      await refetchActiveQueries(apolloCoreClient, [
+        getTimelineThreadsFromObjectRecord,
+      ]);
     } catch {
       // the message is already delivered, a stale timeline must not report the send as failed
     }

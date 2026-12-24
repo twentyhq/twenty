@@ -1,3 +1,4 @@
+import { refetchActiveQueries } from '@/apollo/utils/refetchActiveQueries';
 import { useApolloClient } from '@apollo/client/react';
 import { useCallback } from 'react';
 
@@ -7,9 +8,9 @@ export const useRefreshInboxAttention = () => {
   const client = useApolloClient();
 
   const refreshInboxAttention = useCallback(() => {
-    client
-      .refetchQueries({ include: [GetInboxAttentionDocument] })
-      .catch(() => undefined);
+    refetchActiveQueries(client, [GetInboxAttentionDocument]).catch(
+      () => undefined,
+    );
   }, [client]);
 
   return { refreshInboxAttention };
