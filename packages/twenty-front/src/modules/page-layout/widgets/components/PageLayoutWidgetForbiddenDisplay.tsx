@@ -19,14 +19,6 @@ export const PageLayoutWidgetForbiddenDisplay = ({
   const tooltipId = `widget-forbidden-tooltip-${widgetId}`;
 
   const getTooltipContent = () => {
-    if (
-      restriction.type === 'application' &&
-      isDefined(restriction.applicationName)
-    ) {
-      const applicationName = restriction.applicationName;
-      return t`Your role does not give access to the ${applicationName} app`;
-    }
-
     if (restriction.type === 'object' && isDefined(restriction.objectName)) {
       const objectName = restriction.objectName;
       return t`You do not have permission to access the ${objectName} object`;
