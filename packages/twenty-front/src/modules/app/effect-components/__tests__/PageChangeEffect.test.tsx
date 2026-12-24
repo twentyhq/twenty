@@ -7,6 +7,7 @@ import { MemoryRouter, useNavigate } from 'react-router-dom';
 import { SidePanelPages } from 'twenty-shared/types';
 import { IconSettings } from 'twenty-ui/icon';
 
+import { AI_CHAT_INPUT_ID } from '@/ai-chat/composer/constants/AiChatInputId';
 import { PageChangeEffect } from '@/app/effect-components/PageChangeEffect';
 import { WorkspaceRouteObjectsContext } from '@/app/routing/components/WorkspaceRouteObjectsProvider';
 import { currentWorkspaceState } from '@/auth/states/currentWorkspaceState';
@@ -38,6 +39,7 @@ import { PageFocusId } from '@/types/PageFocusId';
 import { currentGlobalHotkeysConfigSelector } from '@/ui/utilities/focus/states/currentGlobalHotkeysConfigSelector';
 import { focusStackState } from '@/ui/utilities/focus/states/focusStackState';
 import { FocusComponentType } from '@/ui/utilities/focus/types/FocusComponentType';
+import { type FocusStackItem } from '@/ui/utilities/focus/types/FocusStackItem';
 import { useAtomComponentSelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentSelectorValue';
 import { jotaiStore } from '@/ui/utilities/state/jotai/jotaiStore';
 import { getJestMetadataAndApolloMocksWrapper } from '~/testing/jest/getJestMetadataAndApolloMocksWrapper';
@@ -72,6 +74,25 @@ const RECORD_PAGE: SidePanelNavigationStackItem = {
     hash: '',
     state: null,
     key: 'record-page',
+  },
+};
+
+const ASK_AI_PAGE: SidePanelNavigationStackItem = {
+  page: SidePanelPages.AskAI,
+  pageTitle: 'Ask AI',
+  pageIcon: IconSettings,
+  pageId: 'ask-ai-page-id',
+};
+
+const COMPOSER_FOCUS_STACK_ITEM: FocusStackItem = {
+  focusId: AI_CHAT_INPUT_ID,
+  componentInstance: {
+    componentType: FocusComponentType.TEXT_AREA,
+    componentInstanceId: AI_CHAT_INPUT_ID,
+  },
+  globalHotkeysConfig: {
+    enableGlobalHotkeysWithModifiers: true,
+    enableGlobalHotkeysConflictingWithKeyboard: false,
   },
 };
 
@@ -622,6 +643,56 @@ describe('PageChangeEffect', () => {
     ).toBe(false);
 
     act(resetPanePagePointers);
+  });
+
+  it.each([
+    ['a list', '/objects/people', PageFocusId.RecordIndex],
+    ['a dashboard', '/page/page-layout-id', PageFocusId.PageLayoutPage],
+  ])(
+    'should not open search with / when %s shows up while typing in the side panel chat',
+    async (_page, path, focusId) => {
+      renderPageChangeEffect();
+      openSidePanelWith([ASK_AI_PAGE]);
+      act(() => {
+        jotaiStore.set(focusStackState.atom, [COMPOSER_FOCUS_STACK_ITEM]);
+      });
+
+      act(() => navigateMainPage?.(path));
+      await waitFor(() => {
+        expect(jotaiStore.get(focusStackState.atom).at(0)?.focusId).toBe(
+          focusId,
+        );
+      });
+
+      await userEvent.keyboard('/');
+
+      expect(
+        jotaiStore.get(sidePanelNavigationStackState.atom).at(-1)?.page,
+      ).toBe(SidePanelPages.AskAI);
+    },
+  );
+
+  it('should open search with / on a list reached with the side panel chat open but not focused', async () => {
+    renderPageChangeEffect();
+    openSidePanelWith([ASK_AI_PAGE]);
+    act(() => {
+      jotaiStore.set(focusStackState.atom, []);
+    });
+
+    act(() => navigateMainPage?.('/objects/people'));
+    await waitFor(() => {
+      expect(jotaiStore.get(focusStackState.atom).at(0)?.focusId).toBe(
+        PageFocusId.RecordIndex,
+      );
+    });
+
+    await userEvent.keyboard('/');
+
+    await waitFor(() => {
+      expect(
+        jotaiStore.get(sidePanelNavigationStackState.atom).at(-1)?.page,
+      ).toBe(SidePanelPages.SearchRecords);
+    });
   });
 
   it('should type / and @ into a settings field instead of opening the side panel', async () => {

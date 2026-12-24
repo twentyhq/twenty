@@ -1,3 +1,4 @@
+import { AI_CHAT_INPUT_ID } from '@/ai-chat/composer/constants/AiChatInputId';
 import { useContinueAiChatPageInSidePanel } from '@/ai-chat/hooks/useContinueAiChatPageInSidePanel';
 import { useExecuteTasksOnAnyLocationChange } from '@/app/hooks/useExecuteTasksOnAnyLocationChange';
 import { useOpenWorkspaceSetupChatInSidePanel } from '@/onboarding/hooks/useOpenWorkspaceSetupChatInSidePanel';
@@ -16,6 +17,7 @@ import { sidePanelPageInfoSelector } from '@/side-panel/states/sidePanelPageInfo
 import { useResetFocusStackToRecordIndex } from '@/object-record/record-index/hooks/useResetFocusStackToRecordIndex';
 import { PageFocusId } from '@/types/PageFocusId';
 import { useResetFocusStackToFocusItem } from '@/ui/utilities/focus/hooks/useResetFocusStackToFocusItem';
+import { focusStackState } from '@/ui/utilities/focus/states/focusStackState';
 import { FocusComponentType } from '@/ui/utilities/focus/types/FocusComponentType';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
 import { currentPageLayoutIdState } from '@/page-layout/states/currentPageLayoutIdState';
@@ -207,12 +209,20 @@ export const PageChangeEffect = () => {
 
     const hasOnlyFocusedPaneChanged = location.pathname === previousLocation;
 
+    // Browser back or forward changes the page without blurring the composer
+    const isTypingInSidePanelChat =
+      store.get(isSidePanelOpenedState.atom) &&
+      store
+        .get(focusStackState.atom)
+        .some(({ focusId }) => focusId === AI_CHAT_INPUT_ID);
+
     switch (true) {
       case isMatchingPathname(focusedPanePathname, AppPath.RecordIndexPage) ||
         isMatchingPathname(focusedPanePathname, AppPath.WorkflowIndexPage) ||
         isMatchingPathname(focusedPanePathname, AppPath.AgentIndexPage): {
         resetFocusStackToRecordIndex({
-          shouldKeepItemsAbovePage: hasOnlyFocusedPaneChanged,
+          shouldKeepItemsAbovePage:
+            hasOnlyFocusedPaneChanged || isTypingInSidePanelChat,
         });
         break;
       }
@@ -268,6 +278,7 @@ export const PageChangeEffect = () => {
               enableGlobalHotkeysConflictingWithKeyboard: true,
             },
           },
+          shouldKeepItemsAbovePage: isTypingInSidePanelChat,
         });
         break;
       }
