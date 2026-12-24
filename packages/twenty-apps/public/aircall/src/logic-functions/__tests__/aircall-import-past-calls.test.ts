@@ -1,10 +1,12 @@
 import { RetryableLogicFunctionError } from 'twenty-sdk/logic-function';
+import { isDefined } from 'twenty-sdk/utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { aircallImportPastCallsHandler } from 'src/logic-functions/aircall-import-past-calls';
 import { fakeCoreApi } from 'src/logic-functions/services/__tests__/fake-core-api-client';
 import { fakeLogicFunctionSdk } from 'src/logic-functions/services/__tests__/fake-logic-function-sdk';
 import { computeTwentyCallId } from 'src/logic-functions/utils/compute-twenty-call-id.util';
+import { computeTwentyCallRecordingId } from 'src/logic-functions/utils/compute-twenty-call-recording-id.util';
 
 vi.mock('twenty-sdk/logic-function', async (importOriginal) => {
   const { fakeLogicFunctionSdk: fakeSdk } =
@@ -44,16 +46,46 @@ const CALL = {
   contact: { first_name: 'Gary', last_name: 'Jennings' },
 };
 
+const RECORDING_ID = computeTwentyCallRecordingId('812');
+const TRANSCRIPTION = {
+  content: {
+    utterances: [
+      { start_time: 2.1, text: 'Hi, Gary here.', participant_type: 'external' },
+    ],
+  },
+};
+const SUMMARY = { content: 'Gary asked for a **quote**.' };
+
 const stubAircall = ({
   calls,
   nextPageLink = null,
+  transcription,
+  summary,
+  unavailableStatus = 404,
 }: {
   calls: object[];
   nextPageLink?: string | null;
+  transcription?: object;
+  summary?: object;
+  unavailableStatus?: number;
 }) => {
-  const fetchAircall = vi.fn(async (_url: string) =>
-    Response.json({ meta: { next_page_link: nextPageLink }, calls }),
-  );
+  const respondUnavailable = () =>
+    new Response(null, { status: unavailableStatus });
+  const fetchAircall = vi.fn(async (url: string) => {
+    if (url.endsWith('/transcription')) {
+      return isDefined(transcription)
+        ? Response.json({ transcription })
+        : respondUnavailable();
+    }
+
+    if (url.endsWith('/summary')) {
+      return isDefined(summary)
+        ? Response.json({ summary })
+        : respondUnavailable();
+    }
+
+    return Response.json({ meta: { next_page_link: nextPageLink }, calls });
+  });
 
   vi.stubGlobal('fetch', fetchAircall);
 
@@ -157,6 +189,108 @@ describe('aircallImportPastCallsHandler', () => {
 
     expect(fakeCoreApi.calls.get(id)).toEqual(deletedCall);
     expect(fakeLogicFunctionSdk.jobs).toEqual([]);
+  });
+
+  it('should add the transcript and the summary of a call', async () => {
+    stubAircall({
+      calls: [CALL],
+      transcription: TRANSCRIPTION,
+      summary: SUMMARY,
+    });
+
+    await aircallImportPastCallsHandler(PAGE);
+
+    expect(fakeCoreApi.callRecordings.get(RECORDING_ID)).toMatchObject({
+      callId: computeTwentyCallId('812'),
+      transcript: [
+        {
+          words: [
+            { text: 'Hi, Gary here.', start_timestamp: { relative: 2.1 } },
+          ],
+        },
+      ],
+      summary: { blocknote: null, markdown: 'Gary asked for a **quote**.' },
+    });
+  });
+
+  it('should add the transcript of a call that has no summary', async () => {
+    stubAircall({ calls: [CALL], transcription: TRANSCRIPTION });
+
+    await aircallImportPastCallsHandler(PAGE);
+
+    const recording = fakeCoreApi.callRecordings.get(RECORDING_ID);
+
+    expect(recording).toHaveProperty('transcript');
+    expect(recording).not.toHaveProperty('summary');
+  });
+
+  it.each([403, 404])(
+    'should create no recording when Aircall answers %i for the transcript and the summary',
+    async (unavailableStatus) => {
+      stubAircall({ calls: [CALL], unavailableStatus });
+
+      await expect(aircallImportPastCallsHandler(PAGE)).resolves.toMatchObject({
+        importedCallCount: 1,
+      });
+      expect(fakeCoreApi.callRecordings.size).toBe(0);
+    },
+  );
+
+  it('should keep a summary changed in Twenty and add the missing transcript', async () => {
+    const summary = { markdown: 'Gary wants to renew.' };
+
+    fakeCoreApi.callRecordings.set(
+      RECORDING_ID,
+      Object.assign({ id: RECORDING_ID }, { summary }),
+    );
+
+    const fetchAircall = stubAircall({
+      calls: [CALL],
+      transcription: TRANSCRIPTION,
+      summary: SUMMARY,
+    });
+
+    await aircallImportPastCallsHandler(PAGE);
+
+    expect(fakeCoreApi.callRecordings.get(RECORDING_ID)).toMatchObject({
+      summary,
+      transcript: expect.any(Array),
+    });
+    expect(fetchAircall).not.toHaveBeenCalledWith(
+      expect.stringContaining('/summary'),
+      expect.anything(),
+    );
+  });
+
+  it('should leave a recording that was deleted in Twenty deleted', async () => {
+    const deletedRecording = {
+      id: RECORDING_ID,
+      deletedAt: '2026-12-24T10:00:00.000Z',
+    };
+
+    fakeCoreApi.callRecordings.set(RECORDING_ID, deletedRecording);
+
+    const fetchAircall = stubAircall({
+      calls: [CALL],
+      transcription: TRANSCRIPTION,
+      summary: SUMMARY,
+    });
+
+    await aircallImportPastCallsHandler(PAGE);
+
+    expect(fakeCoreApi.callRecordings.get(RECORDING_ID)).toEqual(
+      deletedRecording,
+    );
+    expect(fetchAircall).toHaveBeenCalledOnce();
+  });
+
+  it('should ask for a retry when Aircall fails to give the summary', async () => {
+    stubAircall({ calls: [CALL], unavailableStatus: 500 });
+
+    await expect(aircallImportPastCallsHandler(PAGE)).rejects.toBeInstanceOf(
+      RetryableLogicFunctionError,
+    );
+    expect(getSavedCallIds()).toEqual([computeTwentyCallId('812')]);
   });
 
   it('should save the other calls and ask for a retry when one call fails', async () => {
