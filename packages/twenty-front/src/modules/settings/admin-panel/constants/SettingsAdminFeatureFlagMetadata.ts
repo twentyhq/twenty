@@ -74,8 +74,4 @@ export const SETTINGS_ADMIN_FEATURE_FLAG_METADATA: Record<
     label: msg`Metadata sharing`,
     description: msg`Let creators share their private workflows with other members.`,
   },
-  [FeatureFlagKey.IS_APPLICATION_REGISTRATION_PRICING_ENABLED]: {
-    label: msg`Application pricing settings`,
-    description: msg`Let developers set the prices of their applications in the registration settings instead of the manifest.`,
-  },
 };
