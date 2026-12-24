@@ -131,6 +131,7 @@ export { MCP_APP_VIEW_ONLY_RESULT_META_KEY } from './constants/McpAppViewOnlyRes
 export { MINIMUM_UNIVERSAL_IDENTIFIER_UUID_VERSION } from './constants/MinimumUniversalIdentifierUuidVersion';
 export { NODE_ESM_CJS_BANNER } from './constants/NodeEsmCjsBanner';
 export { OUTPUT_DIR } from './constants/OutputDirectory';
+export { PACKAGES_PROVIDED_BY_TWENTY } from './constants/PackagesProvidedByTwenty';
 export { RESERVED_SETTINGS_MENU_ITEM_SLUGS } from './constants/ReservedSettingsMenuItemSlugs';
 export { SDK_CLIENT_IMPORT_SPECIFIERS } from './constants/SdkClientImportSpecifiers';
 export { SETTINGS_APPLICATION_CONNECTIONS_SECTION_ID } from './constants/SettingsApplicationConnectionsSectionId';
@@ -474,10 +475,7 @@ export { normalizeLegacyCompliantRoleManifest } from './utils/normalizeLegacyCom
 export { normalizeMcpServerManifest } from './utils/normalizeMcpServerManifest';
 export { normalizeMessagingProviderManifest } from './utils/normalizeMessagingProviderManifest';
 export { normalizeNavigationMenuItemManifest } from './utils/normalizeNavigationMenuItemManifest';
-export {
-  PACKAGES_PROVIDED_BY_TWENTY,
-  parseLogicFunctionExternalDependencies,
-} from './utils/parseLogicFunctionExternalDependencies';
+export { parseLogicFunctionExternalDependencies } from './utils/parseLogicFunctionExternalDependencies';
 export { resolveApplicationPermissionGrant } from './utils/resolveApplicationPermissionGrant';
 export { resolveManifestReferenceUniversalIdentifier } from './utils/resolveManifestReferenceUniversalIdentifier';
 export {

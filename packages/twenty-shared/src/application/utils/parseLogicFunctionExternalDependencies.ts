@@ -1,16 +1,14 @@
-import { isNonEmptyArray, isString } from '@sniptt/guards';
+import { isNonEmptyArray, isString, isUndefined } from '@sniptt/guards';
 
-import { isDefined } from '@/utils/validation/isDefined';
+import { PACKAGES_PROVIDED_BY_TWENTY } from '@/application/constants/PackagesProvidedByTwenty';
 
 const NPM_PACKAGE_NAME_REGEX =
   /^(@[a-z0-9-~][a-z0-9-._~]*\/)?[a-z0-9-~][a-z0-9-._~]*$/;
 
-export const PACKAGES_PROVIDED_BY_TWENTY = ['twenty-client-sdk', 'twenty-sdk'];
-
 export const parseLogicFunctionExternalDependencies = (
   declaredDependencies: unknown,
 ): { dependencies?: string[]; errors: string[] } => {
-  if (!isDefined(declaredDependencies)) {
+  if (isUndefined(declaredDependencies)) {
     return { errors: [] };
   }
 
