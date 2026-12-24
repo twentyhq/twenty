@@ -5,9 +5,9 @@ import { StyledDropdownButtonContainer } from '@/ui/layout/dropdown/components/S
 import { isDropdownOpenComponentState } from '@/ui/layout/dropdown/states/isDropdownOpenComponentState';
 import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomComponentStateValue';
 import { useGetRecordIndexTotalCount } from '@/views/hooks/internal/useGetRecordIndexTotalCount';
-import { useIsSingleViewPage } from '@/views/single-view/hooks/useIsSingleViewPage';
 import { useGetCurrentViewOnly } from '@/views/hooks/useGetCurrentViewOnly';
 import { useIsAllViewsEnabled } from '@/views/all-views/hooks/useIsAllViewsEnabled';
+import { useIsSingleViewPage } from '@/views/single-view/hooks/useIsSingleViewPage';
 import { AllViewsListContent } from '@/views/all-views/components/AllViewsListContent';
 import { InboxViewPicker } from '@/views/view-picker/components/InboxViewPicker';
 import { ViewPickerContentCreateMode } from '@/views/view-picker/components/ViewPickerContentCreateMode';

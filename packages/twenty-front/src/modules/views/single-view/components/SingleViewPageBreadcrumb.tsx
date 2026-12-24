@@ -1,6 +1,5 @@
 import { useLingui } from '@lingui/react/macro';
 import { styled } from '@linaria/react';
-import { Link } from 'react-router-dom';
 import { AppPath } from 'twenty-shared/types';
 import { getAppPath, isDefined } from 'twenty-shared/utils';
 import { LightIconButton } from 'twenty-ui/components/input';
@@ -11,6 +10,7 @@ import { OverflowingTextWithTooltip } from 'twenty-ui/primitives/typography';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
 import { useRecordIndexContextOrThrow } from '@/object-record/record-index/contexts/RecordIndexContext';
+import { getBreadcrumbItems } from '@/ui/navigation/bread-crumb/utils/getBreadcrumbItems';
 import { useGetCurrentViewOnly } from '@/views/hooks/useGetCurrentViewOnly';
 import { useGetViewCapabilities } from '@/views/hooks/useGetViewCapabilities';
 import { useOpenViewSettings } from '@/views/view-settings/hooks/useOpenViewSettings';
@@ -44,14 +44,10 @@ export const SingleViewPageBreadcrumb = ({
     <>
       <Breadcrumb
         aria-label={t`Breadcrumb`}
-        links={[
+        links={getBreadcrumbItems([
           {
             children: objectLabel,
-            render: (
-              <Link
-                to={getAppPath(AppPath.RecordIndexPage, { objectNamePlural })}
-              />
-            ),
+            href: getAppPath(AppPath.RecordIndexPage, { objectNamePlural }),
           },
           {
             children: (
@@ -61,7 +57,7 @@ export const SingleViewPageBreadcrumb = ({
               </StyledView>
             ),
           },
-        ]}
+        ])}
       />
       {getViewCapabilities(currentView).canEdit && (
         <LightIconButton

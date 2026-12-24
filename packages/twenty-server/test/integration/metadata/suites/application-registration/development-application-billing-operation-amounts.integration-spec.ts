@@ -6,19 +6,10 @@ import { setupApplicationForSync } from 'test/integration/metadata/suites/applic
 import { syncApplication } from 'test/integration/metadata/suites/application/utils/sync-application.util';
 import { uploadAppTarball } from 'test/integration/metadata/suites/application/utils/upload-app-tarball.util';
 import { updateApplicationRegistrationBilling } from 'test/integration/metadata/suites/application-registration/utils/update-application-registration-billing.util';
-import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
 import { type BillableOperations } from 'twenty-shared/application';
-import { FeatureFlagKey } from 'twenty-shared/types';
 
 const APPLICATION_UNIVERSAL_IDENTIFIER = '20202020-6b0e-4b1e-9d3a-000000003081';
 const ROLE_UNIVERSAL_IDENTIFIER = '20202020-6b0e-4b1e-9d3a-000000003082';
-
-const setRegistrationPricingEnabled = (value: boolean) =>
-  updateFeatureFlag({
-    featureFlag: FeatureFlagKey.IS_APPLICATION_REGISTRATION_PRICING_ENABLED,
-    value,
-    expectToFail: false,
-  });
 
 const buildManifest = (operations: BillableOperations) => {
   const manifest = buildBaseManifest({
@@ -90,14 +81,6 @@ const findDevelopmentApplicationOperationAmounts = async (): Promise<Record<
 };
 
 describe('Development application billing operation amounts', () => {
-  beforeAll(async () => {
-    await setRegistrationPricingEnabled(true);
-  });
-
-  afterAll(async () => {
-    await setRegistrationPricingEnabled(false);
-  });
-
   beforeEach(async () => {
     await setupApplicationForSync({
       applicationUniversalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,
@@ -169,22 +152,5 @@ describe('Development application billing operation amounts', () => {
     expect(await findDevelopmentApplicationOperationAmounts()).toEqual({
       enrichPerson: { creditsPerUnitMicro: 90000 },
     });
-  });
-
-  it('should hold no amount while registration pricing is not enabled', async () => {
-    await setRegistrationOperationAmounts([
-      { operation: 'enrichPerson', creditsPerUnitMicro: 50000 },
-    ]);
-    await setRegistrationPricingEnabled(false);
-
-    try {
-      await syncDevelopmentApplication({
-        enrichPerson: { label: 'Person enrichment' },
-      });
-
-      expect(await findDevelopmentApplicationOperationAmounts()).toBeNull();
-    } finally {
-      await setRegistrationPricingEnabled(true);
-    }
   });
 });

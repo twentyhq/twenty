@@ -6,7 +6,6 @@ import { buildObjectRecordsPermissionSummary } from '@/marketplace/utils/buildOb
 import { buildPermissionFlagSummary } from '@/marketplace/utils/buildPermissionFlagSummary';
 import { getRecordAccessLabel } from '@/marketplace/utils/getRecordAccessLabel';
 import { t } from '@lingui/core/macro';
-import { getInboxChannelPermission } from 'twenty-shared/application';
 import { SystemPermissionFlag } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 import {
@@ -42,7 +41,6 @@ export const buildPermissionSummaryFromRoleManifest = ({
   appObjectUniversalIdentifiers = new Set(),
 }: BuildPermissionSummaryOptions): PermissionSummaryItem[] => {
   const roleAccess = getRoleAccess(defaultRole);
-  const canAccessAllInboxChannels = getInboxChannelPermission(defaultRole);
 
   const roleWithoutAppObjectPermissions: PermissionSummaryRole = {
     ...defaultRole,
@@ -82,7 +80,7 @@ export const buildPermissionSummaryFromRoleManifest = ({
     ...(defaultRole.canAccessAllTools
       ? [{ Icon: IconTool, label: t`Use all tools` }]
       : []),
-    ...(canAccessAllInboxChannels
+    ...(defaultRole.canAccessAllInboxChannels
       ? [{ Icon: IconHash, label: t`Read and reply in all channels` }]
       : []),
     ...buildApplicationPermissionSummary({
