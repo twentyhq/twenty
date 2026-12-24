@@ -25,7 +25,9 @@ export default defineApplication({
   issueReportUrl: 'https://github.com/twentyhq/twenty/issues',
   galleryImages: [
     'public/gallery/allo-cover.png',
-    'public/gallery/allo-in-twenty.png',
+    'public/gallery/allo-incoming-call.png',
+    'public/gallery/allo-call-log.png',
+    'public/gallery/allo-recording.png',
   ],
   allowedOutboundHosts: [
     'api.withallo.com',
