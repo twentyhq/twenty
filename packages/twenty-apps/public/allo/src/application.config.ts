@@ -24,6 +24,12 @@ export default defineApplication({
   termsUrl: 'https://www.twenty.com/terms',
   emailSupport: 'contact@twenty.com',
   issueReportUrl: 'https://github.com/twentyhq/twenty/issues',
+  galleryImages: [
+    'public/gallery/allo-cover.png',
+    'public/gallery/allo-incoming-call.png',
+    'public/gallery/allo-call-log.png',
+    'public/gallery/allo-recording.png',
+  ],
   allowedOutboundHosts: [
     'api.withallo.com',
     'storage.withallo.com',
