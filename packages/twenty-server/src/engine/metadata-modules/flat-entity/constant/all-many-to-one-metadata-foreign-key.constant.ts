@@ -215,6 +215,14 @@ export const ALL_MANY_TO_ONE_METADATA_FOREIGN_KEY = {
       foreignKey: 'permissionFlagId',
     },
   },
+  roleApplication: {
+    workspace: null,
+    application: null,
+    role: {
+      foreignKey: 'roleId',
+    },
+    authorizedApplication: null,
+  },
   permissionFlag: {
     workspace: null,
     application: null,

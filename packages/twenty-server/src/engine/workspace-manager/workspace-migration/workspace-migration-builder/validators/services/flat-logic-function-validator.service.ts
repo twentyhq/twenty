@@ -19,6 +19,7 @@ import { type FlatEntityUpdateValidationArgs } from 'src/engine/workspace-manage
 import { type UniversalFlatEntityValidationArgs } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/types/universal-flat-entity-validation-args.type';
 import { validateLogicFunctionCronTriggerSpread } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-cron-trigger-spread.util';
 import { validateLogicFunctionForwardedRequestHeaders } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-forwarded-request-headers.util';
+import { validateLogicFunctionRequiredPermissionFlags } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-required-permission-flags.util';
 import { validateLogicFunctionServerRouteApplication } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/utils/validate-logic-function-server-route-application.util';
 
 @Injectable()
@@ -30,6 +31,7 @@ export class FlatLogicFunctionValidatorService {
     flatEntityUpdate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatLogicFunctionMaps: optimisticFlatLogicFunctionMaps,
+      flatPermissionFlagMaps,
     },
     buildOptions,
   }: FlatEntityUpdateValidationArgs<
@@ -118,6 +120,14 @@ export class FlatLogicFunctionValidatorService {
         workspaceCustomApplicationUniversalIdentifier:
           buildOptions.workspaceCustomApplicationUniversalIdentifier,
       }),
+      ...validateLogicFunctionRequiredPermissionFlags({
+        applicationUniversalIdentifier:
+          existingFlatLogicFunction.applicationUniversalIdentifier,
+        // an update leaving the flags out has none to check
+        requiredPermissionFlagUniversalIdentifiers:
+          flatEntityUpdate.requiredPermissionFlagUniversalIdentifiers ?? [],
+        flatPermissionFlagMaps,
+      }),
     );
 
     const mergedPrebuiltState = {
@@ -184,6 +194,7 @@ export class FlatLogicFunctionValidatorService {
     flatEntityToValidate: flatLogicFunctionToValidate,
     optimisticFlatEntityMapsAndRelatedFlatEntityMaps: {
       flatLogicFunctionMaps: optimisticFlatLogicFunctionMaps,
+      flatPermissionFlagMaps,
     },
     buildOptions,
   }: UniversalFlatEntityValidationArgs<
@@ -274,6 +285,13 @@ export class FlatLogicFunctionValidatorService {
           flatLogicFunctionToValidate.serverRouteTriggerSettings,
         workspaceCustomApplicationUniversalIdentifier:
           buildOptions.workspaceCustomApplicationUniversalIdentifier,
+      }),
+      ...validateLogicFunctionRequiredPermissionFlags({
+        applicationUniversalIdentifier:
+          flatLogicFunctionToValidate.applicationUniversalIdentifier,
+        requiredPermissionFlagUniversalIdentifiers:
+          flatLogicFunctionToValidate.requiredPermissionFlagUniversalIdentifiers,
+        flatPermissionFlagMaps,
       }),
     );
 

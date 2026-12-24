@@ -3,7 +3,7 @@ import { Injectable } from '@nestjs/common';
 import { createHash } from 'crypto';
 
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
-import { type AccessLimit } from 'src/engine/core-modules/auth/types/access-limit.schema';
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { CacheLockService } from 'src/engine/core-modules/cache-lock/cache-lock.service';
 import { type LogicFunctionExecuteResult } from 'src/engine/core-modules/logic-function/logic-function-drivers/interfaces/logic-function-driver.interface';
 import { LogicFunctionExecutorService } from 'src/engine/core-modules/logic-function/logic-function-executor/logic-function-executor.service';
@@ -33,17 +33,13 @@ export class CodeStepRunnerService {
     flatApplication,
     code,
     payload,
-    userId,
-    userWorkspaceId,
-    limits,
+    authContext,
     workflowId,
   }: {
     flatApplication: FlatApplication;
     code: string;
     payload: object;
-    userId?: string;
-    userWorkspaceId?: string;
-    limits?: AccessLimit[];
+    authContext: WorkspaceAuthContext;
     workflowId?: string;
   }): Promise<LogicFunctionExecuteResult> {
     try {
@@ -52,9 +48,7 @@ export class CodeStepRunnerService {
         flatApplication,
         getBuiltHandlerPath: () => this.getOrBuild({ flatApplication, code }),
         payload,
-        userId,
-        userWorkspaceId,
-        limits,
+        authContext,
         workflowId,
       });
     } catch (error) {

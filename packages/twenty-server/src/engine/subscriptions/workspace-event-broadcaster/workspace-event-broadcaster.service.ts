@@ -4,7 +4,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { type PermissionFlagType } from 'twenty-shared/constants';
 
-import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadata-modules/flat-entity/services/workspace-many-or-all-flat-entity-maps-cache.service';
+import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { resolveUserWorkspaceIdsWithPermissionFlag } from 'src/engine/permissions/role/utils/resolve-user-workspace-ids-with-permission-flag.util';
 import { EventStreamService } from 'src/engine/subscriptions/event-stream.service';
 import { SubscriptionService } from 'src/engine/subscriptions/subscription.service';
@@ -25,7 +25,7 @@ export class WorkspaceEventBroadcaster {
   constructor(
     private readonly eventStreamService: EventStreamService,
     private readonly subscriptionService: SubscriptionService,
-    private readonly flatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
+    private readonly workspaceCacheService: WorkspaceCacheService,
   ) {}
 
   async broadcast({
@@ -149,17 +149,12 @@ export class WorkspaceEventBroadcaster {
       return allowedUserWorkspaceIdsByPermissionFlag;
     }
 
-    const { flatRoleMaps, flatRolePermissionFlagMaps, flatRoleTargetMaps } =
-      await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
-        {
-          workspaceId,
-          flatMapsKeys: [
-            'flatRoleMaps',
-            'flatRolePermissionFlagMaps',
-            'flatRoleTargetMaps',
-          ],
-        },
-      );
+    const { flatRoleMaps, flatRoleTargetMaps, rolesAccess } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatRoleMaps',
+        'flatRoleTargetMaps',
+        'rolesAccess',
+      ]);
 
     for (const permissionFlag of requiredPermissionFlags) {
       allowedUserWorkspaceIdsByPermissionFlag.set(
@@ -168,7 +163,7 @@ export class WorkspaceEventBroadcaster {
           resolveUserWorkspaceIdsWithPermissionFlag({
             permissionFlag,
             flatRoleMaps,
-            flatRolePermissionFlagMaps,
+            rolesAccess,
             flatRoleTargetMaps,
           }),
         ),

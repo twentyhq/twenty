@@ -49,6 +49,7 @@ import {
 import { InjectWorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/inject-workspace-scoped-repository.decorator';
 import { WorkspaceScopedRepository } from 'src/engine/twenty-orm/workspace-scoped-repository/workspace-scoped-repository';
 import { TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
+import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 
 const QUEUED_TARGET_RETRY_LIMIT = 3;
 
@@ -513,6 +514,7 @@ export class ServerRouteTriggerService {
         logicFunctionId: logicFunction.id,
         workspaceId,
         payload,
+        authContext: buildSystemAuthContext(workspaceId),
       });
     } catch (error) {
       if (isUsageRefusedError(error)) {

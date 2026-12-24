@@ -9,6 +9,7 @@ import {
   LogicFunctionException,
   LogicFunctionExceptionCode,
 } from 'src/engine/metadata-modules/logic-function/logic-function.exception';
+import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 import { CodeStepRunnerService } from 'src/modules/workflow/workflow-executor/workflow-actions/code/services/code-step-runner.service';
 
 const FLAT_APPLICATION = {
@@ -16,6 +17,8 @@ const FLAT_APPLICATION = {
   workspaceId: 'workspace-id',
   universalIdentifier: 'application-universal-identifier',
 } as FlatApplication;
+
+const AUTH_CONTEXT = buildSystemAuthContext('workspace-id');
 
 const CODE = 'export const main = async () => ({ value: "{{trigger.name}}" });';
 
@@ -88,6 +91,7 @@ describe('CodeStepRunnerService', () => {
       flatApplication: FLAT_APPLICATION,
       code: CODE,
       payload: { name: 'Acme' },
+      authContext: AUTH_CONTEXT,
     });
 
     expect(logicFunctionExecutorService.transpile).toHaveBeenCalledWith(
@@ -105,6 +109,7 @@ describe('CodeStepRunnerService', () => {
         workspaceId: 'workspace-id',
         flatApplication: FLAT_APPLICATION,
         payload: { name: 'Acme' },
+        authContext: AUTH_CONTEXT,
       }),
     );
     expect(result).toBe(EXECUTE_RESULT);
@@ -121,6 +126,7 @@ describe('CodeStepRunnerService', () => {
       flatApplication: FLAT_APPLICATION,
       code: CODE,
       payload: {},
+      authContext: AUTH_CONTEXT,
     });
 
     expect(logicFunctionExecutorService.transpile).not.toHaveBeenCalled();
@@ -164,6 +170,7 @@ describe('CodeStepRunnerService', () => {
       flatApplication: FLAT_APPLICATION,
       code: 'export const main = (',
       payload: {},
+      authContext: AUTH_CONTEXT,
     });
 
     expect(result.status).toBe(LogicFunctionExecutionStatus.ERROR);
@@ -185,6 +192,7 @@ describe('CodeStepRunnerService', () => {
         flatApplication: FLAT_APPLICATION,
         code: CODE,
         payload: {},
+        authContext: AUTH_CONTEXT,
       }),
     ).rejects.toThrow('Storage unavailable');
   });

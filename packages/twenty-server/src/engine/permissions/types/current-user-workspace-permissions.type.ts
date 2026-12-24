@@ -2,4 +2,5 @@ import { type UserWorkspacePermissions } from 'src/engine/permissions/internal/t
 
 export type CurrentUserWorkspacePermissions = UserWorkspacePermissions & {
   objectMetadataIdsWithReadableRecords: Set<string>;
+  unauthorizedApplicationIds: string[];
 };

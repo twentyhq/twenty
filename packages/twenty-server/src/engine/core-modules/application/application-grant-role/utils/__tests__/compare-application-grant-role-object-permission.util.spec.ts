@@ -348,6 +348,7 @@ describe('compareApplicationGrantRoleObjectPermission', () => {
             ownObjectUniversalIdentifiers: new Set(
               ownObjectUniversalIdentifiers,
             ),
+            ownApplicationUniversalIdentifier: 'own-application',
           },
           pendingRole: buildRole(pendingRole),
           roleWithoutPending: buildRole(roleWithoutPending),

@@ -26,6 +26,7 @@ import { PageLayoutFilterBindingEntity } from 'src/engine/metadata-modules/page-
 import { PageLayoutWidgetEntity } from 'src/engine/metadata-modules/page-layout-widget/entities/page-layout-widget.entity';
 import { PageLayoutEntity } from 'src/engine/metadata-modules/page-layout/entities/page-layout.entity';
 import { PermissionFlagEntity } from 'src/engine/metadata-modules/permission-flag/permission-flag.entity';
+import { RoleApplicationEntity } from 'src/engine/metadata-modules/role-application/role-application.entity';
 import { RolePermissionFlagEntity } from 'src/engine/metadata-modules/role-permission-flag/role-permission-flag.entity';
 import { RoleTargetEntity } from 'src/engine/metadata-modules/role-target/role-target.entity';
 import { RoleEntity } from 'src/engine/metadata-modules/role/role.entity';
@@ -77,6 +78,7 @@ export const ALL_METADATA_ENTITY_BY_METADATA_NAME = {
   commandMenuItem: CommandMenuItemEntity,
   navigationMenuItem: NavigationMenuItemEntity,
   rolePermissionFlag: RolePermissionFlagEntity,
+  roleApplication: RoleApplicationEntity,
   permissionFlag: PermissionFlagEntity,
   webhook: WebhookEntity,
   mcpServer: McpServerEntity,

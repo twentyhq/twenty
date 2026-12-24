@@ -1,13 +1,13 @@
 import { Injectable } from '@nestjs/common';
 
-import { isDefined } from 'twenty-shared/utils';
+import { assertIsDefinedOrThrow, isDefined } from 'twenty-shared/utils';
 import {
   buildToolInputJsonSchema,
   DEFAULT_TOOL_INPUT_SCHEMA,
 } from 'twenty-shared/logic-function';
 
-import { getAuthContextLimits } from 'src/engine/core-modules/auth/utils/get-auth-context-limits.util';
 import { LogicFunctionExecutorService } from 'src/engine/core-modules/logic-function/logic-function-executor/logic-function-executor.service';
+import { LogicFunctionPermissionService } from 'src/engine/core-modules/logic-function/logic-function-permission/logic-function-permission.service';
 import { canCallerReachApplication } from 'src/engine/core-modules/application/utils/can-caller-reach-application.util';
 import { isRoleLimitedOAuthClient } from 'src/engine/core-modules/application/utils/is-role-limited-oauth-client.util';
 import { type GenerateDescriptorOptions } from 'src/engine/core-modules/tool-provider/interfaces/generate-descriptor-options.type';
@@ -32,11 +32,16 @@ export class LogicFunctionToolProvider implements ToolProvider {
   constructor(
     private readonly flatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
     private readonly logicFunctionExecutorService: LogicFunctionExecutorService,
+    private readonly logicFunctionPermissionService: LogicFunctionPermissionService,
   ) {}
 
-  // A logic function runs with its application's role and the user's access, which a client's own narrower role does not bound
+  // A logic function runs with its application's role and the user's access, which a client's own narrower role does not bound;
+  // it checks its caller, so a context without one is offered none
   async isAvailable(context: ToolContext): Promise<boolean> {
-    return !isRoleLimitedOAuthClient(context.application);
+    return (
+      isDefined(context.authContext) &&
+      !isRoleLimitedOAuthClient(context.application)
+    );
   }
 
   async execute({
@@ -48,15 +53,13 @@ export class LogicFunctionToolProvider implements ToolProvider {
       throw new Error(`Expected a logic function ref (tool: ${name})`);
     }
 
+    assertIsDefinedOrThrow(context.authContext);
+
     const result = await this.logicFunctionExecutorService.execute({
       logicFunctionId: executionRef.logicFunctionId,
       workspaceId: context.workspaceId,
       payload: args,
-      userId: context.userId,
-      userWorkspaceId: context.userWorkspaceId,
-      limits: isDefined(context.authContext)
-        ? getAuthContextLimits(context.authContext)
-        : undefined,
+      authContext: context.authContext,
     });
 
     if (result.error) {
@@ -79,6 +82,11 @@ export class LogicFunctionToolProvider implements ToolProvider {
     options?: GenerateDescriptorOptions,
   ): Promise<(ToolIndexEntry | ToolDescriptor)[]> {
     const includeSchemas = options?.includeSchemas ?? true;
+    const { authContext } = context;
+
+    if (!isDefined(authContext)) {
+      return [];
+    }
 
     const {
       flatLogicFunctionMaps,
@@ -109,7 +117,7 @@ export class LogicFunctionToolProvider implements ToolProvider {
       flatObjectMetadataMaps.byUniversalIdentifier[objectUniversalIdentifier]
         ?.labelSingular;
 
-    const logicFunctionsWithSchema = Object.values(
+    const reachableLogicFunctionsWithSchema = Object.values(
       flatLogicFunctionMaps.byUniversalIdentifier,
     ).filter(
       (fn): fn is FlatLogicFunction =>
@@ -121,9 +129,15 @@ export class LogicFunctionToolProvider implements ToolProvider {
           applicationId: fn.applicationId,
           operation: 'trigger',
           workspaceCustomApplicationId:
-            context.authContext?.workspace.workspaceCustomApplicationId,
+            authContext.workspace.workspaceCustomApplicationId,
         }),
     );
+
+    const logicFunctionsWithSchema =
+      await this.logicFunctionPermissionService.findGrantedLogicFunctions({
+        authContext,
+        flatLogicFunctions: reachableLogicFunctionsWithSchema,
+      });
 
     const descriptors: (ToolIndexEntry | ToolDescriptor)[] = [];
 

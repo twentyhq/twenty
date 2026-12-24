@@ -10,7 +10,9 @@ export const EMPTY_GRANT_ROLE_PERMISSIONS: GrantRolePermissions = {
     canUpdateAllSettings: false,
     canAccessAllTools: false,
     canAccessAllAgentChatChannels: false,
+    canAccessAllApplications: false,
   },
   objectPermissions: [],
+  applicationPermissions: [],
   permissionFlagUniversalIdentifiers: [],
 };
