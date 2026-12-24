@@ -9526,6 +9526,8 @@ export type UserWorkspace = {
   objectRecordsPermissions?: Maybe<Array<ObjectRecordsPermissions>>;
   permissionFlags?: Maybe<Array<PermissionFlagType>>;
   twoFactorAuthenticationMethodSummary?: Maybe<Array<TwoFactorAuthenticationMethodSummary>>;
+  /** @deprecated Always null. Lists of agents, skills and navigation items are filtered on the server. */
+  unauthorizedApplicationIds?: Maybe<Array<Scalars['UUID']['output']>>;
   updatedAt: Scalars['DateTime']['output'];
   user: User;
   userId: Scalars['UUID']['output'];

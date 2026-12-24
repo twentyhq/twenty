@@ -151,6 +151,13 @@ export class UserWorkspaceEntity extends WorkspaceRelatedEntity {
   @Field(() => [ObjectRecordsPermissionsDTO], { nullable: true })
   objectRecordsPermissions?: ObjectRecordsPermissionsDTO[];
 
+  @Field(() => [UUIDScalarType], {
+    nullable: true,
+    deprecationReason:
+      'Always null. Lists of agents, skills and navigation items are filtered on the server.',
+  })
+  unauthorizedApplicationIds?: string[];
+
   @Field(() => [TwoFactorAuthenticationMethodSummaryDTO], { nullable: true })
   twoFactorAuthenticationMethodSummary?: TwoFactorAuthenticationMethodSummaryDTO[];
 

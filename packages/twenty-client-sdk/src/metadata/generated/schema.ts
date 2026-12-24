@@ -4550,6 +4550,8 @@ export interface UserWorkspace {
     objectRecordsPermissions?: ObjectRecordsPermissions[]
     permissionFlags?: PermissionFlagType[]
     twoFactorAuthenticationMethodSummary?: TwoFactorAuthenticationMethodSummary[]
+    /** @deprecated Always null. Lists of agents, skills and navigation items are filtered on the server. */
+    unauthorizedApplicationIds?: Scalars['UUID'][]
     updatedAt: Scalars['DateTime']
     user: User
     userId: Scalars['UUID']
@@ -10338,6 +10340,8 @@ export interface UserWorkspaceGenqlSelection{
     objectRecordsPermissions?: ObjectRecordsPermissionsGenqlSelection
     permissionFlags?: boolean | number
     twoFactorAuthenticationMethodSummary?: TwoFactorAuthenticationMethodSummaryGenqlSelection
+    /** @deprecated Always null. Lists of agents, skills and navigation items are filtered on the server. */
+    unauthorizedApplicationIds?: boolean | number
     updatedAt?: boolean | number
     user?: UserGenqlSelection
     userId?: boolean | number
