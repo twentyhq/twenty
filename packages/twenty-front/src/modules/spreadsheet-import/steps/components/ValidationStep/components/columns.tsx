@@ -186,7 +186,7 @@ export const generateColumns = (
                   onCheckedChange={() => {
                     onRowChange({
                       ...row,
-                      [columnKey]: !row[columnKey],
+                      [columnKey]: row[columnKey] !== true,
                     });
                   }}
                 />
