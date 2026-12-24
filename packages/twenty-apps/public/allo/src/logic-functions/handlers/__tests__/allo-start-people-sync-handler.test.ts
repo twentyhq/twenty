@@ -16,12 +16,12 @@ vi.mock('twenty-sdk/logic-function', async (importOriginal) => {
   };
 });
 
-const { alloApplyContactSyncHandler } =
-  await import('src/logic-functions/handlers/allo-apply-contact-sync-handler');
+const { alloStartPeopleSyncHandler } =
+  await import('src/logic-functions/handlers/allo-start-people-sync-handler');
 
 const CONNECTION_ID = 'connection-1';
 
-describe('alloApplyContactSyncHandler', () => {
+describe('alloStartPeopleSyncHandler', () => {
   beforeEach(() => {
     fakeLogicFunctionSdk.reset();
     fakeLogicFunctionSdk.setConnection({
@@ -32,13 +32,12 @@ describe('alloApplyContactSyncHandler', () => {
   });
 
   afterEach(() => {
-    vi.restoreAllMocks();
     vi.unstubAllEnvs();
   });
 
   it('should send everyone again each time the contact sync is turned on', async () => {
-    await alloApplyContactSyncHandler({});
-    await alloApplyContactSyncHandler({ isContactSyncEnabled: true });
+    await alloStartPeopleSyncHandler();
+    await alloStartPeopleSyncHandler();
 
     expect(
       new Set(
@@ -70,53 +69,11 @@ describe('alloApplyContactSyncHandler', () => {
 
   it('should send nobody when the contact sync was turned off meanwhile', async () => {
     vi.stubEnv(ALLO_APPLICATION_VARIABLE_KEYS.isContactSyncEnabled, 'false');
-    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
 
-    await expect(
-      alloApplyContactSyncHandler({ isContactSyncEnabled: true }),
-    ).resolves.toEqual({
+    await expect(alloStartPeopleSyncHandler()).resolves.toEqual({
       startedConnectionCount: 0,
     });
     expect(fakeLogicFunctionSdk.enqueuedJobs).toEqual([]);
-    expect(log).toHaveBeenCalledExactlyOnceWith(
-      '[allo] Contact sync turned on, then off before it started: nobody is sent to Allo',
-    );
-  });
-
-  it.each([
-    {
-      name: 'was turned off',
-      isContactSyncEnabled: false,
-      line: '[allo] Contact sync turned off',
-    },
-    {
-      name: 'was turned on',
-      isContactSyncEnabled: true,
-      line: '[allo] Contact sync turned on: sending everyone with a phone number to Allo',
-    },
-  ])(
-    'should say in the app logs that the contact sync $name',
-    async ({ isContactSyncEnabled, line }) => {
-      const log = vi.spyOn(console, 'log').mockImplementation(() => {});
-
-      await expect(
-        alloApplyContactSyncHandler({ isContactSyncEnabled }),
-      ).resolves.toEqual({
-        startedConnectionCount: isContactSyncEnabled ? 1 : 0,
-      });
-      expect(log).toHaveBeenCalledExactlyOnceWith(line);
-    },
-  );
-
-  it('should say in the app logs that no Allo account is connected', async () => {
-    fakeLogicFunctionSdk.reset();
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-
-    await alloApplyContactSyncHandler({ isContactSyncEnabled: true });
-
-    expect(warn).toHaveBeenCalledExactlyOnceWith(
-      '[allo] Contact sync turned on, but no Allo account is connected: people are sent once one is',
-    );
   });
 
   it('should ask Twenty to retry when the run cannot be stored', async () => {
@@ -126,8 +83,8 @@ describe('alloApplyContactSyncHandler', () => {
       error: new Error('key-value store unavailable'),
     });
 
-    await expect(
-      alloApplyContactSyncHandler({ isContactSyncEnabled: true }),
-    ).rejects.toBeInstanceOf(RetryableLogicFunctionError);
+    await expect(alloStartPeopleSyncHandler()).rejects.toBeInstanceOf(
+      RetryableLogicFunctionError,
+    );
   });
 });
