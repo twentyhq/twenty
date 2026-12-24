@@ -62,6 +62,7 @@ import {
   RoleDTO,
 } from 'src/engine/metadata-modules/role/dtos/role.dto';
 import { UpdateRoleInput } from 'src/engine/metadata-modules/role/dtos/update-role.input';
+import { LEGACY_INBOX_CHANNEL_ACCESS_DEPRECATION_REASON } from 'src/engine/metadata-modules/role/constants/legacy-inbox-channel-access-deprecation-reason.constant';
 import { RoleService } from 'src/engine/metadata-modules/role/role.service';
 import { UpsertRowLevelPermissionRulesInput } from 'src/engine/metadata-modules/row-level-permission-predicate/dtos/inputs/upsert-row-level-permission-rules.input';
 import { RowLevelPermissionPredicateGroupDTO } from 'src/engine/metadata-modules/row-level-permission-predicate/dtos/row-level-permission-predicate-group.dto';
@@ -389,10 +390,12 @@ export class RoleResolver {
     return true;
   }
 
-  @ResolveField('canAccessAllInboxChannels', () => Boolean)
+  @ResolveField('canAccessAllAgentChatChannels', () => Boolean, {
+    deprecationReason: LEGACY_INBOX_CHANNEL_ACCESS_DEPRECATION_REASON,
+  })
   @UseGuards(NoPermissionGuard)
-  getCanAccessAllInboxChannels(@Parent() role: RoleDTO): boolean {
-    return role.canAccessAllAgentChatChannels;
+  getCanAccessAllAgentChatChannels(@Parent() role: RoleDTO): boolean {
+    return role.canAccessAllInboxChannels;
   }
 
   @ResolveField('roleApplications', () => [RoleApplicationDTO])

@@ -1,0 +1,2 @@
+export const RENAME_ROLE_CAN_ACCESS_ALL_INBOX_CHANNELS_UPGRADE_COMMAND_NAME =
+  '2.76.0_RenameRoleCanAccessAllInboxChannelsFastInstanceCommand_1798119740117';

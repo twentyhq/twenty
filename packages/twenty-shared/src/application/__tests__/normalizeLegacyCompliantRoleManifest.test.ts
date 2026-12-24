@@ -1,5 +1,4 @@
 import { aiRunScopeSchema } from '@/ai/schemas/internal/ai-run-scope-schema';
-import { rolePermissionGrantsSchema } from '@/application/rolePermissionGrantsSchema';
 import { getRowLevelPermissionRuleUniversalIdentifier } from '@/application/deterministic-identifier/get-row-level-permission-rule-universal-identifier.util';
 import { type LegacyCompliantRoleManifest } from '@/application/roleManifestType';
 import { normalizeLegacyCompliantRoleManifest } from '@/application/utils/normalizeLegacyCompliantRoleManifest';
@@ -28,29 +27,29 @@ const NO_ALL_RECORDS_PERMISSIONS = {
 };
 
 describe('normalizeLegacyCompliantRoleManifest', () => {
-  it('preserves legacy grants and explicit inbox denials', () => {
-    const grant = rolePermissionGrantsSchema.parse({
-      canAccessAllAgentChatChannels: true,
-    });
-    const denial = rolePermissionGrantsSchema.parse({
-      canAccessAllInboxChannels: false,
-    });
-
-    expect(normalize(grant).canAccessAllInboxChannels).toBe(true);
-    expect(normalize(denial).canAccessAllInboxChannels).toBe(false);
+  it('reads the deprecated inbox key and lets the current one win', () => {
+    expect(
+      normalize({ canAccessAllAgentChatChannels: true })
+        .canAccessAllInboxChannels,
+    ).toBe(true);
+    expect(
+      normalize({ canAccessAllInboxChannels: false }).canAccessAllInboxChannels,
+    ).toBe(false);
+    expect(
+      normalize({
+        canAccessAllAgentChatChannels: false,
+        canAccessAllInboxChannels: true,
+      }),
+    ).not.toHaveProperty('canAccessAllAgentChatChannels');
+    expect(
+      normalize({
+        canAccessAllAgentChatChannels: false,
+        canAccessAllInboxChannels: true,
+      }).canAccessAllInboxChannels,
+    ).toBe(true);
   });
 
-  it('rejects conflicting inbox permissions', () => {
-    const conflict = {
-      canAccessAllAgentChatChannels: false,
-      canAccessAllInboxChannels: true,
-    };
-
-    expect(rolePermissionGrantsSchema.safeParse(conflict).success).toBe(false);
-    expect(() => normalize(conflict)).toThrow('must agree');
-  });
-
-  it('excludes both names for inbox access from AI run scopes', () => {
+  it('excludes inbox access from AI run scopes', () => {
     expect(() =>
       aiRunScopeSchema.parse({ canAccessAllInboxChannels: true }),
     ).toThrow();
