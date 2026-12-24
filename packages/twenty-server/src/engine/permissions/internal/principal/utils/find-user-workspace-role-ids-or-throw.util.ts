@@ -3,7 +3,7 @@
 import { msg } from '@lingui/core/macro';
 import { isNonEmptyArray } from 'twenty-shared/utils';
 
-import { type UserWorkspaceRoleMap } from 'src/engine/metadata-modules/role-target/types/user-workspace-role-map.type';
+import { type RoleIdsByTarget } from 'src/engine/metadata-modules/role-target/types/role-ids-by-target.type';
 import {
   PermissionsException,
   PermissionsExceptionCode,
@@ -12,12 +12,12 @@ import {
 
 export const findUserWorkspaceRoleIdsOrThrow = ({
   userWorkspaceId,
-  userWorkspaceRoleMap,
+  roleIdsByTarget,
 }: {
   userWorkspaceId: string;
-  userWorkspaceRoleMap: UserWorkspaceRoleMap;
+  roleIdsByTarget: Pick<RoleIdsByTarget, 'userWorkspaceId'>;
 }): string[] => {
-  const roleIds = userWorkspaceRoleMap[userWorkspaceId];
+  const roleIds = roleIdsByTarget.userWorkspaceId[userWorkspaceId];
 
   if (!isNonEmptyArray(roleIds)) {
     throw new PermissionsException(

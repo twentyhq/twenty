@@ -1,22 +1,20 @@
 import { isDefined } from 'twenty-shared/utils';
 
+import { type RoleIdsByTarget } from 'src/engine/metadata-modules/role-target/types/role-ids-by-target.type';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { isOAuthOnlyApplication } from 'src/engine/core-modules/application/utils/is-oauth-only-application.util';
-import { type FlatRoleTarget } from 'src/engine/metadata-modules/flat-role-target/types/flat-role-target.type';
 
 export const resolveApplicationGrantRoleId = ({
   flatApplication,
   workspaceCustomApplicationId,
-  flatRoleTargetByApplicationIdMaps,
+  roleIdsByTarget,
 }: {
   flatApplication: Pick<
     FlatApplication,
     'id' | 'requestedRoleId' | 'sourceType'
   >;
   workspaceCustomApplicationId: string;
-  flatRoleTargetByApplicationIdMaps: Partial<
-    Record<string, Pick<FlatRoleTarget, 'roleId'>>
-  >;
+  roleIdsByTarget: Pick<RoleIdsByTarget, 'targetApplicationId'>;
 }): string | undefined => {
   if (
     isOAuthOnlyApplication(flatApplication) ||
@@ -29,5 +27,5 @@ export const resolveApplicationGrantRoleId = ({
     return flatApplication.requestedRoleId;
   }
 
-  return flatRoleTargetByApplicationIdMaps[flatApplication.id]?.roleId;
+  return roleIdsByTarget.targetApplicationId[flatApplication.id]?.[0];
 };
