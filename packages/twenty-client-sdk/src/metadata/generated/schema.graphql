@@ -936,6 +936,13 @@ type ApplicationPendingRecordsPermissions {
   objects: [ApplicationPendingObjectRecordsPermissions!]!
 }
 
+type ApplicationPlanPriceInclusion {
+  includedPerWorkspace: Int
+  includedPerWorkspaceMember: Int
+  isFullyIncluded: Boolean!
+  priceUniversalIdentifier: String!
+}
+
 type ApplicationPreferences {
   applicationId: UUID!
   connectionProviders: [ApplicationConnectionProvider!]!
@@ -1195,6 +1202,16 @@ type BillingApplicationConnectedAccountOwner {
   billingSubscriptionItemId: UUID!
   connectedAccountCount: Int!
   userWorkspaceId: UUID!
+}
+
+type BillingApplicationInclusion {
+  applicationId: UUID!
+  applicationName: String!
+  billingSubscriptionItemId: UUID
+  freeQuantity: Int!
+  includedInPlanQuantity: Int!
+  pricePer: ApplicationBillingPriceUnit
+  priceUniversalIdentifier: String!
 }
 
 type BillingCreditOneTimeTopUp {
@@ -2749,6 +2766,7 @@ enum FeatureFlagKey {
   IS_ADMIN_CHANNEL_WRITE_ACCESS_RESTORED
   IS_AI_CHAT_INBOX_ENABLED
   IS_AI_DATA_POLICY_ENABLED
+  IS_ALL_VIEWS_ENABLED
   IS_APPLICATION_REGISTRATION_PRICING_ENABLED
   IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS
   IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED
@@ -3548,6 +3566,7 @@ type MarketplaceAppDetail {
   manifest: JSON @deprecated(reason: "Use the explicit MarketplaceAppDetail fields (description, author, roles, ...) instead")
   name: String!
   objects: [MarketplaceAppObject!]
+  planPriceInclusions: [ApplicationPlanPriceInclusion!]
   pricingDescription: String
   requestedCapabilities: [String!]!
   requestedIframeMediaPermissions: [IframeMediaPermission!]!
@@ -4848,6 +4867,7 @@ type Query {
   applicationSdkClientChecksums(applicationId: UUID!): SdkClientChecksums
   barChartData(input: BarChartDataInput!): BarChartData!
   billingApplicationConnectedAccountOwners: [BillingApplicationConnectedAccountOwner!]!
+  billingApplicationInclusions: [BillingApplicationInclusion!]!
   billingPartnerCode: BillingPartnerCode!
   billingPlans: [BillingPlan!]!
   billingPortalSession(forPaymentMethodUpdate: Boolean, returnUrlPath: String): BillingSession!
@@ -4960,7 +4980,6 @@ type Query {
   inboxAttention: InboxAttention!
   isApplicationStopped(applicationUniversalIdentifier: String!): Boolean!
   lineChartData(input: LineChartDataInput!): LineChartData!
-  listPlans: [BillingPlan!]! @deprecated(reason: "Use billingPlans instead.")
   mcpServer(id: UUID!): McpServer
   mcpServers: [McpServer!]!
   messageSuppressions(input: FindMessageSuppressionsInput!): MessageSuppressionList!

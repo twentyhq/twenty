@@ -48,6 +48,8 @@ describe('isFilterValueExpectedAsArray', () => {
       'ACTOR.workspaceMemberId',
       'ADDRESS.addressCountry',
       'CURRENCY.currencyCode',
+      'EMAILS.categories',
+      'PHONES.primaryPhoneCategory',
     ]);
   });
 });

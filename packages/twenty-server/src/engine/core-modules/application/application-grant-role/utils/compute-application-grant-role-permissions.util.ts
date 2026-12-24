@@ -12,12 +12,16 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { type ApplicationGrantRolePermissionsComparison } from 'src/engine/core-modules/application/application-grant-role/types/application-grant-role-permissions-comparison.type';
 
-// an application reaches its own objects and itself without approval, as if granted
 const addOwnGrants = ({
   grantPermissions,
   ownObjectUniversalIdentifiers,
   ownApplicationUniversalIdentifier,
-}: ApplicationGrantRolePermissionsComparison): RolePermissionGrants => ({
+}: Pick<
+  ApplicationGrantRolePermissionsComparison,
+  | 'grantPermissions'
+  | 'ownObjectUniversalIdentifiers'
+  | 'ownApplicationUniversalIdentifier'
+>): RolePermissionGrants => ({
   ...grantPermissions,
   recordsPermissions: {
     ...grantPermissions.recordsPermissions,
@@ -47,7 +51,6 @@ const addOwnGrants = ({
   ],
 });
 
-// an object or application the request leaves to its role-wide switch is approved with that switch
 const isCoveredByPendingRoleWideGrant = ({
   grant,
   pendingGrants,
@@ -140,7 +143,6 @@ const fromPendingGrantsToApprovedPermissions = (
     canUpdateAllSettings: isPending((grant) => grant.type === 'ALL_SETTINGS'),
     canAccessAllTools: isPending((grant) => grant.type === 'ALL_TOOLS'),
     canAccessAllInboxChannels,
-    canAccessAllAgentChatChannels: canAccessAllInboxChannels,
     canAccessAllApplications: isPending(
       (grant) => grant.type === 'ALL_APPLICATIONS',
     ),

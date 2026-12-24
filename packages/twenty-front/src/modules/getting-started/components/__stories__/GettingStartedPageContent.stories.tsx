@@ -764,6 +764,7 @@ const buildFeaturedAppDetail = (
   requestedIframeMediaPermissions: [],
   billsCredits: false,
   billingPrices: [],
+  planPriceInclusions: [],
   objects: [],
   roles: [],
 });

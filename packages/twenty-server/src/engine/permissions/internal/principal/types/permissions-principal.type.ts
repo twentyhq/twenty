@@ -6,6 +6,7 @@ export type PermissionsRolePrincipal = {
 
 export type PermissionsWorkspaceMemberPrincipal = {
   type: 'workspaceMember';
+  userWorkspaceId: string;
   workspaceMemberId: string;
 };
 
@@ -24,6 +25,11 @@ export type PermissionsWebhookPrincipal = {
   webhookId: string;
 };
 
+export type PermissionsWorkflowPrincipal = {
+  type: 'workflow';
+  workflowId: string;
+};
+
 export type PermissionsApplicationIdPrincipal = {
   type: 'application';
   applicationId: string;
@@ -38,6 +44,7 @@ export type PermissionsMainPrincipal =
   | PermissionsApiKeyPrincipal
   | PermissionsAgentPrincipal
   | PermissionsWebhookPrincipal
+  | PermissionsWorkflowPrincipal
   | PermissionsApplicationIdPrincipal
   | PermissionsRolePrincipal;
 

@@ -1,3 +1,4 @@
+import { type AdditionalConnectedAccount } from 'src/engine/core-modules/billing/types/additional-connected-account.type';
 import { type BillingPlanKey } from 'src/engine/core-modules/billing/enums/billing-plan-key.enum';
 import { type SubscriptionInterval } from 'src/engine/core-modules/billing/enums/billing-subscription-interval.enum';
 
@@ -24,7 +25,7 @@ export type SubscriptionUpdate =
     }
   | {
       type: SubscriptionUpdateType.APPLICATIONS;
-      additionalConnectedAccountApplicationId?: string;
+      additionalConnectedAccount?: AdditionalConnectedAccount;
     }
   | {
       type: SubscriptionUpdateType.INTERVAL;

@@ -26,7 +26,7 @@ const IDENTIFY_ACCOUNT_IDENTIFIER = v4();
 const ON_CONNECT_IDENTIFIER = v4();
 
 const IDENTIFY_ACCOUNT_SOURCE = `export const handler = ({ accessToken }) => {
-  if (!accessToken.startsWith('valid-')) throw new Error('401 Unauthorized');
+  if (!accessToken.startsWith('valid-')) throw new Error('401 Unauthorized', { cause: new Error('internal detail') });
   return { externalAccountId: 'company-a', handle: 'Company A (' + accessToken + ')' };
 };`;
 
@@ -209,10 +209,13 @@ describe('app connection api-key flow', () => {
     expect(readOnConnectExecutions()).toEqual([connection.id]);
   });
 
-  it('saves nothing when the identify function rejects the key', async () => {
+  it('saves nothing and shows the reason when the identify function rejects the key', async () => {
     const response = await connectWithApiKey({ apiKey: 'wrong-key' });
 
-    expect(response.body.errors?.[0]?.extensions?.code).toBe('BAD_USER_INPUT');
+    expect(response.body.errors?.[0]?.extensions).toMatchObject({
+      code: 'BAD_USER_INPUT',
+      userFriendlyMessage: 'We could not verify this key: 401 Unauthorized',
+    });
     expect(await readAccounts()).toHaveLength(0);
     expect(readOnConnectExecutions()).toEqual([]);
   });

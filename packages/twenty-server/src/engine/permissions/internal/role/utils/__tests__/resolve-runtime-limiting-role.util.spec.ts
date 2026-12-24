@@ -367,6 +367,7 @@ describe('resolveRuntimeLimitingRole', () => {
               workspaceId: 'workspace-id',
               mainPrincipal: {
                 type: 'workspaceMember',
+                userWorkspaceId: 'user-workspace-id',
                 roleIds: ['member-role-id'],
                 workspaceMemberId: 'workspace-member-id',
               },
