@@ -3,7 +3,7 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { useApolloCoreClient } from '@/object-metadata/hooks/useApolloCoreClient';
 import { type WorkflowTrigger } from '@/workflow/types/Workflow';
-import { WorkflowRunIdentity } from '@/workflow/run-identity/components/WorkflowRunIdentity';
+import { RunIdentityLabel } from '@/workflow/run-identity/components/RunIdentityLabel';
 import { GetCoreWorkflowDocument } from '~/generated/graphql';
 
 type WorkflowRunIdentityWarningProps = {
@@ -29,7 +29,5 @@ export const WorkflowRunIdentityWarning = ({
     return null;
   }
 
-  return (
-    <WorkflowRunIdentity runsAs={data.coreWorkflow.runsAs} trigger={trigger} />
-  );
+  return <RunIdentityLabel runIdentity={data.coreWorkflow.runsAs} />;
 };

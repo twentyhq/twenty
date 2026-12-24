@@ -1,17 +1,20 @@
 import { useLingui } from '@lingui/react/macro';
 import { useToast } from 'twenty-ui/components/feedback';
-import { Button } from 'twenty-ui/primitives/input';
+import { IconSwitchHorizontal } from 'twenty-ui/icon';
 
+import { CommandMenuItem } from '@/command-menu/components/CommandMenuItem';
+import { CORE_WORKFLOW_SETTINGS_ITEM_IDS } from '@/object-core/workflows/constants/CoreWorkflowSettingsItemIds';
+import { SelectableListItem } from '@/ui/layout/selectable-list/components/SelectableListItem';
 import { useRunCoreWorkflowsAsMe } from '@/workflow/run-identity/hooks/useRunCoreWorkflowsAsMe';
 import { logError } from '~/utils/logError';
 
-type RunWorkflowAsMeButtonProps = {
+type RunWorkflowAsMeSettingItemProps = {
   coreWorkflowId: string;
 };
 
-export const RunWorkflowAsMeButton = ({
+export const RunWorkflowAsMeSettingItem = ({
   coreWorkflowId,
-}: RunWorkflowAsMeButtonProps) => {
+}: RunWorkflowAsMeSettingItemProps) => {
   const { t } = useLingui();
   const { enqueueToast } = useToast();
   const { runCoreWorkflowsAsMe, isChangingRunIdentity } =
@@ -34,13 +37,17 @@ export const RunWorkflowAsMeButton = ({
   };
 
   return (
-    <Button
-      size="sm"
-      variant="outline"
-      disabled={isChangingRunIdentity}
-      onClick={handleClick}
+    <SelectableListItem
+      itemId={CORE_WORKFLOW_SETTINGS_ITEM_IDS.RUN_AS_ME}
+      onEnter={handleClick}
     >
-      {t`Run as me`}
-    </Button>
+      <CommandMenuItem
+        id={CORE_WORKFLOW_SETTINGS_ITEM_IDS.RUN_AS_ME}
+        Icon={IconSwitchHorizontal}
+        label={t`Run as me`}
+        disabled={isChangingRunIdentity}
+        onClick={handleClick}
+      />
+    </SelectableListItem>
   );
 };
