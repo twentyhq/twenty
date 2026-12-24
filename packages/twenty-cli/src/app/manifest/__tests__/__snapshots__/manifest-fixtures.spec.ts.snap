@@ -295,6 +295,7 @@ exports[`CLI manifest fixtures and worker transport > matches the manifest, file
   "success": true,
   "warnings": [
     "\`defaultRoleUniversalIdentifier\` on defineApplication() is deprecated. Use defineApplicationRole() in your role file instead.",
+    "package.json has no "logicFunctionExternalDependencies", so the server installs every package under "dependencies" before running logic functions. Declare the packages that must exist on disk at run time, or [] when the bundle needs none.",
     "Front component "my-component" declares no widgetAvailability, so it is not offered in any widget picker. Set widgetAvailability to let users add it to record pages or dashboards.",
     ""twenty-sdk" is listed under "dependencies" in package.json. It is a build-time only tool and should be moved to "devDependencies".",
     ""twenty-client-sdk" is listed under "dependencies" in package.json. It is provided at runtime by Twenty's injected SDK and should be moved to "devDependencies".",
