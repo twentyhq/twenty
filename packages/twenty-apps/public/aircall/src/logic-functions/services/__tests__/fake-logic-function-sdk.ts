@@ -2,12 +2,14 @@ import { isDefined } from 'twenty-sdk/utils';
 
 import { AIRCALL_CONNECTION_PROVIDER_NAME } from 'src/constants/aircall-connection-provider-name.constant';
 
+type AuthFailureReport = { connectionId: string; reason?: string };
+
 const WORKSPACE_ID = '3f1c9a52-7b64-4e0d-9c1a-2d5e8f7a6b40';
 
 const values = new Map<string, unknown>();
 const claims = new Set<string>();
 const accessTokens = new Map<string, string>();
-const authFailureReports: { connectionId: string; reason?: string }[] = [];
+const authFailureReports: AuthFailureReport[] = [];
 
 export const fakeLogicFunctionSdk = {
   values,
@@ -58,10 +60,7 @@ export const fakeLogicFunctionSdk = {
       providerName === AIRCALL_CONNECTION_PROVIDER_NAME
         ? [...accessTokens.keys()].map((id) => ({ id }))
         : [],
-    reportConnectionAuthFailure: async (report: {
-      connectionId: string;
-      reason?: string;
-    }) => {
+    reportConnectionAuthFailure: async (report: AuthFailureReport) => {
       authFailureReports.push(report);
     },
   },
