@@ -77,7 +77,7 @@ export const SidePanelCoreWorkflowSettingsPage = () => {
             description={
               isManual
                 ? t`Person who starts it`
-                : (coreWorkflow.runsAs?.name ?? t`Nobody`)
+                : (coreWorkflow.runsAs?.name ?? undefined)
             }
             contextualTextPosition="right"
           />
