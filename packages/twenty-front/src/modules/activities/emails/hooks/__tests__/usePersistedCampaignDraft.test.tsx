@@ -96,6 +96,7 @@ describe('usePersistedCampaignDraft', () => {
     expect(mockRefetchQueries).toHaveBeenCalledTimes(1);
     expect(mockRefetchQueries).toHaveBeenCalledWith({
       include: [PREVIEW_MESSAGE_CAMPAIGN_SEND],
+      onQueryUpdated: expect.any(Function),
     });
 
     mockRefetchQueries.mockClear();

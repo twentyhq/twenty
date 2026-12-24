@@ -1,3 +1,4 @@
+import { refetchActiveQueries } from '@/apollo/utils/refetchActiveQueries';
 import { CustomResolverFetchMoreLoader } from '@/activities/components/CustomResolverFetchMoreLoader';
 import { ChatThreadComposer } from '@/activities/emails/components/ChatThreadComposer';
 import { ChatThreadDisconnectedBanner } from '@/activities/emails/components/ChatThreadDisconnectedBanner';
@@ -156,9 +157,9 @@ export const ChatThreadWidgetContent = ({
                   messageThreadId,
                   pendingMessage,
                 }).catch((error) => {
-                  apolloClient
-                    .refetchQueries({ include: [MyConnectedAccountsDocument] })
-                    .catch(() => undefined);
+                  refetchActiveQueries(apolloClient, [
+                    MyConnectedAccountsDocument,
+                  ]).catch(() => undefined);
 
                   throw error;
                 })

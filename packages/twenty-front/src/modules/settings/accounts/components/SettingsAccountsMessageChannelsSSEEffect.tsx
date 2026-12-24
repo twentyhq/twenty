@@ -1,3 +1,4 @@
+import { refetchActiveQueries } from '@/apollo/utils/refetchActiveQueries';
 import { useListenToBrowserEvent } from '@/browser-event/hooks/useListenToBrowserEvent';
 import { useListenToMetadataOperationBrowserEvent } from '@/browser-event/hooks/useListenToMetadataOperationBrowserEvent';
 import { GET_MY_MESSAGE_CHANNELS } from '@/settings/accounts/graphql/queries/getMyMessageChannels';
@@ -19,7 +20,7 @@ export const SettingsAccountsMessageChannelsSSEEffect = () => {
   useListenToBrowserEvent({
     eventName: SSE_CLIENT_RECONNECTED_EVENT_NAME,
     onBrowserEvent: () =>
-      apolloClient.refetchQueries({ include: [GET_MY_MESSAGE_CHANNELS] }),
+      refetchActiveQueries(apolloClient, [GET_MY_MESSAGE_CHANNELS]),
   });
 
   return null;

@@ -1,3 +1,4 @@
+import { refetchActiveQueries } from '@/apollo/utils/refetchActiveQueries';
 import { getToastOptionsFromError } from '@/error-handler/utils/getToastOptionsFromError';
 import { useNumberFormat } from '@/localization/hooks/useNumberFormat';
 import { creditOneTimeTopUpIdempotencyKeyState } from '@/settings/billing/states/creditOneTimeTopUpIdempotencyKeyState';
@@ -61,9 +62,10 @@ export const usePurchaseCreditOneTimeTopUp = ({
   const refreshWorkspaceCredits = async () => {
     try {
       await loadCurrentUser();
-      await client.refetchQueries({
-        include: [GetResourceCreditUsageDocument, GetAiChatUsageDocument],
-      });
+      await refetchActiveQueries(client, [
+        GetResourceCreditUsageDocument,
+        GetAiChatUsageDocument,
+      ]);
     } catch {
       logError(
         'Credits were added but the workspace credits could not be refreshed',

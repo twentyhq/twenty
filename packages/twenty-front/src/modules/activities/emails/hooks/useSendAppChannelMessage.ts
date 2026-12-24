@@ -1,3 +1,4 @@
+import { refetchActiveQueries } from '@/apollo/utils/refetchActiveQueries';
 import { TIMELINE_THREADS_REFETCH_QUERIES } from '@/activities/emails/constants/TimelineThreadsRefetchQueries';
 import { useMutation } from '@apollo/client/react';
 
@@ -22,9 +23,10 @@ export const useSendAppChannelMessage = () => {
       variables: { input },
     });
 
-    await apolloCoreClient
-      .refetchQueries({ include: TIMELINE_THREADS_REFETCH_QUERIES })
-      .catch(() => undefined);
+    await refetchActiveQueries(
+      apolloCoreClient,
+      TIMELINE_THREADS_REFETCH_QUERIES,
+    ).catch(() => undefined);
 
     return result.data?.sendAppChannelMessage ?? null;
   };

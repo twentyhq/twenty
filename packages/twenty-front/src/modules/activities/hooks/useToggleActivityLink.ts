@@ -1,3 +1,4 @@
+import { refetchActiveQueries } from '@/apollo/utils/refetchActiveQueries';
 import { type ActivityLinkConfig } from '@/activities/hooks/useActivityLinkConfig';
 import { type ActivityTargetableObject } from '@/activities/types/ActivityTargetableEntity';
 import { useApolloCoreClient } from '@/object-metadata/hooks/useApolloCoreClient';
@@ -87,7 +88,7 @@ export const useToggleActivityLink = ({
 
       await Promise.all([
         refetch(),
-        apolloCoreClient.refetchQueries({ include: timelineQueries }),
+        refetchActiveQueries(apolloCoreClient, timelineQueries),
       ]);
     } finally {
       setPendingActivityIds((currentIds) =>

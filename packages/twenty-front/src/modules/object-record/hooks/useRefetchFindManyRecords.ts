@@ -1,3 +1,4 @@
+import { refetchActiveQueries } from '@/apollo/utils/refetchActiveQueries';
 import { useApolloCoreClient } from '@/object-metadata/hooks/useApolloCoreClient';
 import { capitalize } from 'twenty-shared/utils';
 
@@ -13,9 +14,7 @@ export const useRefetchFindManyRecords = ({
       objectMetadataNamePlural,
     )}`;
 
-    await apolloCoreClient.refetchQueries({
-      include: [findManyRecordsQueryName],
-    });
+    await refetchActiveQueries(apolloCoreClient, [findManyRecordsQueryName]);
   };
 
   return {

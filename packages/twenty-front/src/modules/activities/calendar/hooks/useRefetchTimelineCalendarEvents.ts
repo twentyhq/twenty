@@ -1,3 +1,4 @@
+import { refetchActiveQueries } from '@/apollo/utils/refetchActiveQueries';
 import { getTimelineCalendarEventsFromObjectRecord } from '@/activities/calendar/graphql/queries/getTimelineCalendarEventsFromObjectRecord';
 import { useApolloCoreClient } from '@/object-metadata/hooks/useApolloCoreClient';
 import { useCallback } from 'react';
@@ -7,9 +8,9 @@ export const useRefetchTimelineCalendarEvents = () => {
 
   const refetchTimelineCalendarEvents = useCallback(
     () =>
-      apolloCoreClient.refetchQueries({
-        include: [getTimelineCalendarEventsFromObjectRecord],
-      }),
+      refetchActiveQueries(apolloCoreClient, [
+        getTimelineCalendarEventsFromObjectRecord,
+      ]),
     [apolloCoreClient],
   );
 

@@ -1,3 +1,4 @@
+import { refetchActiveQueries } from '@/apollo/utils/refetchActiveQueries';
 import { TIMELINE_THREADS_REFETCH_QUERIES } from '@/activities/emails/constants/TimelineThreadsRefetchQueries';
 import { ToastOnQueryErrorEffect } from '@/apollo/components/ToastOnQueryErrorEffect';
 import { StandardObjectNameSingular } from 'twenty-shared/types';
@@ -46,9 +47,7 @@ export const EmailsCard = () => {
     relatedPersonIds:
       data?.getTimelineThreadsFromObjectRecord?.relatedPersonIds ?? [],
     refetch: () =>
-      apolloCoreClient.refetchQueries({
-        include: TIMELINE_THREADS_REFETCH_QUERIES,
-      }),
+      refetchActiveQueries(apolloCoreClient, TIMELINE_THREADS_REFETCH_QUERIES),
   });
 
   const { totalNumberOfThreads, timelineThreads } =
