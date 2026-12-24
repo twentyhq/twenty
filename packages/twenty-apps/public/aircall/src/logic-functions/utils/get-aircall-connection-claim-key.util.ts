@@ -3,5 +3,5 @@ import { type AircallWebhookSetup } from 'src/logic-functions/types/aircall-webh
 export const getAircallConnectionClaimKey = ({
   connectedAccountId,
   setupId,
-}: AircallWebhookSetup): string =>
+}: Pick<AircallWebhookSetup, 'connectedAccountId' | 'setupId'>): string =>
   `aircall-connection:${connectedAccountId}:${setupId}`;

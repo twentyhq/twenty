@@ -134,13 +134,16 @@ export class AircallWebhookRegistrationService {
         ({ id }) => id === registration.webhookId,
       );
 
-      return isDefined(webhook) &&
-        isAircallWebhookDelivering({
-          webhook,
-          webhookUrl: this.getWebhookUrlOrThrow(setupId),
-        })
-        ? 'DELIVERING'
-        : 'NOT_DELIVERING';
+      if (!isDefined(webhook)) {
+        return 'NOT_DELIVERING';
+      }
+
+      const isDelivering = isAircallWebhookDelivering({
+        webhook,
+        webhookUrl: this.getWebhookUrlOrThrow(setupId),
+      });
+
+      return isDelivering ? 'DELIVERING' : 'NOT_DELIVERING';
     } catch (error) {
       if (!isAircallKeyRejectedError(error)) {
         throw error;
