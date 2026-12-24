@@ -91,7 +91,6 @@ export class AircallPersonMatchingService {
     return isDefined(person) ? toMatchedPerson(person) : null;
   }
 
-  // The call matters more than its new person, so a number that Twenty refuses only leaves a warning
   async createPersonOrWarn({
     externalNumber,
     externalFirstName,
@@ -106,7 +105,6 @@ export class AircallPersonMatchingService {
       return null;
     }
 
-    // One id per number, so two events at the same moment cannot create two people
     const id = computeAircallRecordId(`person:${phoneHandle}`);
     const firstName = externalFirstName ?? '';
     const lastName = externalLastName ?? '';
