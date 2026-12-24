@@ -6,11 +6,11 @@ import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-a
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { type PrivatableEntity } from 'src/engine/permissions/metadata-permissions/types/privatable-entity.type';
 
-export const canCallerChangePrivatableEntityPrivacy = ({
+export const isPrivatableEntityOwnedByCaller = ({
   privatableEntity,
   authContext = workspaceAuthContextStorage.getStore(),
 }: {
-  privatableEntity: Pick<PrivatableEntity, 'createdByUserWorkspaceId'>;
+  privatableEntity: Partial<Pick<PrivatableEntity, 'createdByUserWorkspaceId'>>;
   authContext?: WorkspaceAuthContext;
 }): boolean => {
   if (!isDefined(authContext)) {

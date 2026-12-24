@@ -13,7 +13,6 @@ import { findActiveFlatEntityById } from 'src/engine/metadata-modules/overrides/
 import { findFlatEntityByIdInFlatEntityMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps-or-throw.util';
 import { findFlatEntityByUniversalIdentifierOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier-or-throw.util';
 import { type FlatViewFilterGroup } from 'src/engine/metadata-modules/flat-view-filter-group/types/flat-view-filter-group.type';
-import { findFlatViewVisibleToCaller } from 'src/engine/metadata-modules/flat-view/utils/find-flat-view-visible-to-caller.util';
 import { findManyFlatViewChildrenVisibleToCaller } from 'src/engine/metadata-modules/flat-view/utils/find-many-flat-view-children-visible-to-caller.util';
 import { sortByPositionInViewFilterGroup } from 'src/engine/metadata-modules/flat-view/utils/sort-by-position-in-view-filter-group.util';
 import { fromCreateViewFilterGroupInputToFlatViewFilterGroupToCreate } from 'src/engine/metadata-modules/flat-view-filter-group/utils/from-create-view-filter-group-input-to-flat-view-filter-group-to-create.util';
@@ -34,6 +33,7 @@ import { type ViewFilterGroupDTO } from 'src/engine/metadata-modules/view-filter
 import { fromFlatViewFilterGroupToViewFilterGroupDto } from 'src/engine/metadata-modules/view-filter-group/utils/from-flat-view-filter-group-to-view-filter-group-dto.util';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
+import { MetadataVisibilityService } from 'src/engine/permissions/metadata-permissions/services/metadata-visibility.service';
 
 @Injectable()
 export class ViewFilterGroupService {
@@ -41,6 +41,7 @@ export class ViewFilterGroupService {
     private readonly workspaceMigrationValidateBuildAndRunService: WorkspaceMigrationValidateBuildAndRunService,
     private readonly flatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
     private readonly applicationService: ApplicationService,
+    private readonly metadataVisibilityService: MetadataVisibilityService,
   ) {}
 
   async createOne({
@@ -362,17 +363,19 @@ export class ViewFilterGroupService {
     workspaceId: string;
     viewId?: string;
   }): Promise<FlatViewFilterGroup[]> {
-    const { flatViewFilterGroupMaps, flatViewMaps } =
+    const { flatViewFilterGroupMaps } =
       await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
         {
           workspaceId,
-          flatMapsKeys: ['flatViewFilterGroupMaps', 'flatViewMaps'],
+          flatMapsKeys: ['flatViewFilterGroupMaps'],
         },
       );
+    const visibleFlatViewById =
+      await this.metadataVisibilityService.findVisibleFlatViewById(workspaceId);
 
     return sortByPositionInViewFilterGroup(
       findManyFlatViewChildrenVisibleToCaller({
-        flatViewMaps,
+        visibleFlatViewById,
         flatViewChildMaps: flatViewFilterGroupMaps,
         flatViewChildIdsKey: 'viewFilterGroupIds',
         viewId,
@@ -387,13 +390,15 @@ export class ViewFilterGroupService {
     id: string;
     workspaceId: string;
   }): Promise<ViewFilterGroupDTO> {
-    const { flatViewFilterGroupMaps, flatViewMaps } =
+    const { flatViewFilterGroupMaps } =
       await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
         {
           workspaceId,
-          flatMapsKeys: ['flatViewFilterGroupMaps', 'flatViewMaps'],
+          flatMapsKeys: ['flatViewFilterGroupMaps'],
         },
       );
+    const visibleFlatViewById =
+      await this.metadataVisibilityService.findVisibleFlatViewById(workspaceId);
     const flatViewFilterGroup = findActiveFlatEntityById({
       metadataName: 'viewFilterGroup',
       flatEntityId: id,
@@ -402,12 +407,7 @@ export class ViewFilterGroupService {
 
     if (
       !isDefined(flatViewFilterGroup) ||
-      !isDefined(
-        findFlatViewVisibleToCaller({
-          viewId: flatViewFilterGroup.viewId,
-          flatViewMaps,
-        }),
-      )
+      !visibleFlatViewById.has(flatViewFilterGroup.viewId)
     ) {
       throw new ViewFilterGroupException(
         generateViewFilterGroupExceptionMessage(
