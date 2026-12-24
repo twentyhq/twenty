@@ -5,6 +5,7 @@ import { isDefined } from 'twenty-sdk/utils';
 import { AircallCallSyncError } from 'src/logic-functions/types/aircall-call-sync-error';
 import { type MatchedPerson } from 'src/logic-functions/types/matched-person.type';
 import { type TwentyCallParticipant } from 'src/logic-functions/types/twenty-call-participant.type';
+import { type TwentyCallRecording } from 'src/logic-functions/types/twenty-call-recording.type';
 import { buildRecordsWithDeletedFilter } from 'src/logic-functions/utils/build-records-with-deleted-filter.util';
 import { buildTwentyCallTargets } from 'src/logic-functions/utils/build-twenty-call-targets.util';
 import {
@@ -33,6 +34,25 @@ export class AircallCallChildRecordsService {
       createRecords: (data) =>
         this.coreApiClient.mutation({
           createCallParticipants: { __args: { data }, id: true },
+        }),
+    });
+  }
+
+  async createMissingRecordingOrThrow(
+    recording: TwentyCallRecording,
+  ): Promise<void> {
+    await this.createMissingRecordsOrThrow({
+      records: [recording],
+      findRecords: async (__args) => {
+        const { callRecordings } = await this.coreApiClient.query({
+          callRecordings: { __args, edges: { node: { id: true } } },
+        });
+
+        return callRecordings;
+      },
+      createRecords: (data) =>
+        this.coreApiClient.mutation({
+          createCallRecordings: { __args: { data }, id: true },
         }),
     });
   }

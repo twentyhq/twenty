@@ -27,6 +27,7 @@ type FakeOpportunity = { id: string; pointOfContactId: string };
 type FakeQuery = {
   calls?: { __args: { filter: { id: { eq: string } } } };
   callParticipants?: { __args: { filter: { id: { in: string[] } } } };
+  callRecordings?: { __args: { filter: { id: { in: string[] } } } };
   callTargets?: { __args: { filter: { id: { in: string[] } } } };
   opportunities?: { __args: { filter: { pointOfContactId: { eq: string } } } };
   people?: { __args: { filter: { or: FakePersonFilter[] } } };
@@ -38,11 +39,13 @@ type FakeQuery = {
 type FakeMutation = {
   createCall?: { __args: { data: FakeRecord; upsert: boolean } };
   createCallParticipants?: { __args: { data: FakeRecord[] } };
+  createCallRecordings?: { __args: { data: FakeRecord[] } };
   createCallTargets?: { __args: { data: FakeRecord[] } };
 };
 
 const calls = new Map<string, FakeRecord>();
 const callParticipants = new Map<string, FakeRecord>();
+const callRecordings = new Map<string, FakeRecord>();
 const callTargets = new Map<string, FakeRecord>();
 const opportunities: FakeOpportunity[] = [];
 const people: FakePerson[] = [];
@@ -101,6 +104,7 @@ const insertOrThrow = ({
 export const fakeCoreApi = {
   calls,
   callParticipants,
+  callRecordings,
   callTargets,
   opportunities,
   people,
@@ -109,6 +113,7 @@ export const fakeCoreApi = {
   reset: () => {
     calls.clear();
     callParticipants.clear();
+    callRecordings.clear();
     callTargets.clear();
     opportunities.length = 0;
     people.length = 0;
@@ -135,6 +140,17 @@ export const fakeCoreApi = {
               findRecords({
                 records: callParticipants,
                 ids: query.callParticipants.__args.filter.id.in,
+              }),
+            ),
+          };
+        }
+
+        if (isDefined(query.callRecordings)) {
+          return {
+            callRecordings: toConnection(
+              findRecords({
+                records: callRecordings,
+                ids: query.callRecordings.__args.filter.id.in,
               }),
             ),
           };
@@ -194,6 +210,7 @@ export const fakeCoreApi = {
       mutation = async ({
         createCall,
         createCallParticipants,
+        createCallRecordings,
         createCallTargets,
       }: FakeMutation) => {
         throwNextFailure();
@@ -206,6 +223,9 @@ export const fakeCoreApi = {
 
         createCallParticipants?.__args.data.forEach((record) =>
           insertOrThrow({ records: callParticipants, record }),
+        );
+        createCallRecordings?.__args.data.forEach((record) =>
+          insertOrThrow({ records: callRecordings, record }),
         );
         createCallTargets?.__args.data.forEach((record) =>
           insertOrThrow({ records: callTargets, record }),

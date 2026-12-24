@@ -38,6 +38,7 @@ export const parseAircallCall = (value: unknown): AircallCall | null => {
     answeredAt: parseUnixSeconds(value.answered_at),
     endedAt: parseUnixSeconds(value.ended_at),
     hasVoicemail: isNonEmptyString(value.voicemail),
+    hasRecording: isNonEmptyString(value.recording),
     externalNumber:
       isNonEmptyString(value.raw_digits) &&
       value.raw_digits !== ANONYMOUS_CALLER

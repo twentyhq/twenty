@@ -33,7 +33,7 @@ const buildWebhook = (
   url: WEBHOOK_URL,
   token: 'existing-token',
   active: true,
-  events: ['call.ended'],
+  events: ['call.ended', 'call.comm_assets_generated'],
   ...overrides,
 });
 
@@ -113,7 +113,7 @@ describe('AircallWebhookRegistrationService', () => {
           active: true,
           custom_name: 'Twenty',
           url: WEBHOOK_URL,
-          events: ['call.ended'],
+          events: ['call.ended', 'call.comm_assets_generated'],
         },
       ]);
       expect(fakeLogicFunctionSdk.values.get(REGISTRATION_KEY)).toEqual({
@@ -133,6 +133,10 @@ describe('AircallWebhookRegistrationService', () => {
     it.each([
       { name: 'was turned off', overrides: { active: false } },
       { name: 'lost its events', overrides: { events: ['call.created'] } },
+      {
+        name: 'was made before recordings',
+        overrides: { events: ['call.ended'] },
+      },
       {
         name: 'points at the old address of the server',
         overrides: {

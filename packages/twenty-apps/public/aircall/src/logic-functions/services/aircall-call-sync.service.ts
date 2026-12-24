@@ -34,17 +34,15 @@ export class AircallCallSyncService {
       call.externalNumber,
     );
 
+    const fields = buildTwentyCallFields({
+      call,
+      personName: person?.name ?? null,
+    });
+
     await this.coreApiClient.mutation({
       createCall: {
         __args: {
-          data: {
-            id,
-            applicationId: this.applicationId,
-            ...buildTwentyCallFields({
-              call,
-              personName: person?.name ?? null,
-            }),
-          },
+          data: { id, applicationId: this.applicationId, ...fields },
           upsert: true,
         },
         id: true,
@@ -67,6 +65,19 @@ export class AircallCallSyncService {
       await this.childRecordsService.createMissingTargetsOrThrow({
         callId: id,
         person,
+      });
+    }
+
+    if (call.hasRecording || call.hasVoicemail) {
+      await this.childRecordsService.createMissingRecordingOrThrow({
+        id: computeAircallRecordId(`call-recording:${call.id}`),
+        callId: id,
+        applicationId: this.applicationId,
+        externalRecordingId: call.id,
+        status: 'COMPLETED',
+        title: fields.title,
+        startedAt: fields.startedAt,
+        endedAt: fields.endedAt,
       });
     }
 
