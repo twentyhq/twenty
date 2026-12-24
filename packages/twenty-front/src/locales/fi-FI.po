@@ -4774,11 +4774,6 @@ msgstr "Sovellus asennettu onnistuneesti."
 msgid "Application Logs"
 msgstr "Sovelluslokit"
 
-#. js-lingui-id: z7ZvZI
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Application pricing settings"
-msgstr "Sovelluksen hinnoitteluasetukset"
-
 #. js-lingui-id: Ko+Gd2
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationDetail.tsx
 #: src/pages/settings/applications/SettingsApplicationRegistrationDetails.tsx
@@ -19367,11 +19362,6 @@ msgstr "Anna luojien jakaa yksityiset työnkulkunsa muiden jäsenten kanssa."
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let dashboards have filters that viewers can change. Each filter applies to the widgets that use it."
 msgstr "Salli koontinäyttöjen suodattimet, joita tarkastelijat voivat muuttaa. Kukin suodatin vaikuttaa sitä käyttäviin pienoissovelluksiin."
-
-#. js-lingui-id: o0fNx6
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Let developers set the prices of their applications in the registration settings instead of the manifest."
-msgstr "Salli kehittäjien määrittää sovellustensa hinnat rekisteröintiasetuksissa manifestin sijaan."
 
 #. js-lingui-id: aTNzjg
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectOpenRecordInPicker.tsx

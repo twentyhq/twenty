@@ -4774,11 +4774,6 @@ msgstr "היישום הותקן בהצלחה."
 msgid "Application Logs"
 msgstr "יומני היישום"
 
-#. js-lingui-id: z7ZvZI
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Application pricing settings"
-msgstr "הגדרות תמחור של יישום"
-
 #. js-lingui-id: Ko+Gd2
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationDetail.tsx
 #: src/pages/settings/applications/SettingsApplicationRegistrationDetails.tsx
@@ -19367,11 +19362,6 @@ msgstr "אפשרו ליוצרים לשתף את תהליכי העבודה הפר
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let dashboards have filters that viewers can change. Each filter applies to the widgets that use it."
 msgstr "אפשר ללוחות בקרה לכלול מסננים שהצופים יכולים לשנות. כל מסנן חל על הווידג'טים שמשתמשים בו."
-
-#. js-lingui-id: o0fNx6
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Let developers set the prices of their applications in the registration settings instead of the manifest."
-msgstr "אפשרו למפתחים להגדיר את מחירי היישומים שלהם בהגדרות הרישום במקום במניפסט."
 
 #. js-lingui-id: aTNzjg
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectOpenRecordInPicker.tsx

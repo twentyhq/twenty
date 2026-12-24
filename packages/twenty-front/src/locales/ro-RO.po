@@ -4774,11 +4774,6 @@ msgstr "Aplicația a fost instalată cu succes."
 msgid "Application Logs"
 msgstr "Jurnale ale aplicației"
 
-#. js-lingui-id: z7ZvZI
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Application pricing settings"
-msgstr "Setări de tarifare a aplicației"
-
 #. js-lingui-id: Ko+Gd2
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationDetail.tsx
 #: src/pages/settings/applications/SettingsApplicationRegistrationDetails.tsx
@@ -19367,11 +19362,6 @@ msgstr "Permite creatorilor să își partajeze workflow-urile private cu alți 
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let dashboards have filters that viewers can change. Each filter applies to the widgets that use it."
 msgstr "Permiteți tablourilor de bord să aibă filtre pe care vizualizatorii le pot modifica. Fiecare filtru se aplică widgeturilor care îl utilizează."
-
-#. js-lingui-id: o0fNx6
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Let developers set the prices of their applications in the registration settings instead of the manifest."
-msgstr "Permiteți dezvoltatorilor să stabilească prețurile aplicațiilor lor în setările de înregistrare, în loc de manifest."
 
 #. js-lingui-id: aTNzjg
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectOpenRecordInPicker.tsx

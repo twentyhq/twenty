@@ -4774,11 +4774,6 @@ msgstr "Հավելվածը հաջողությամբ տեղադրվեց։"
 msgid "Application Logs"
 msgstr "Հավելվածի մատյաններ"
 
-#. js-lingui-id: z7ZvZI
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Application pricing settings"
-msgstr "Հավելվածի գնագոյացման կարգավորումներ"
-
 #. js-lingui-id: Ko+Gd2
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationDetail.tsx
 #: src/pages/settings/applications/SettingsApplicationRegistrationDetails.tsx
@@ -19367,11 +19362,6 @@ msgstr "Թույլ տվեք ստեղծողներին կիսվել իրենց մ�
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let dashboards have filters that viewers can change. Each filter applies to the widgets that use it."
 msgstr "Թույլ տվեք վահանակներին ունենալ զտիչներ, որոնք դիտողները կարող են փոխել։ Յուրաքանչյուր զտիչ կիրառվում է այն օգտագործող վիջեթների նկատմամբ։"
-
-#. js-lingui-id: o0fNx6
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Let developers set the prices of their applications in the registration settings instead of the manifest."
-msgstr "Թույլ տալ մշակողներին իրենց հավելվածների գները սահմանել գրանցման կարգավորումներում՝ մանիֆեստի փոխարեն։"
 
 #. js-lingui-id: aTNzjg
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectOpenRecordInPicker.tsx

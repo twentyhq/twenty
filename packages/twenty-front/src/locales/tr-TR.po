@@ -4774,11 +4774,6 @@ msgstr "Uygulama başarıyla yüklendi."
 msgid "Application Logs"
 msgstr "Uygulama Günlükleri"
 
-#. js-lingui-id: z7ZvZI
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Application pricing settings"
-msgstr "Uygulama fiyatlandırma ayarları"
-
 #. js-lingui-id: Ko+Gd2
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationDetail.tsx
 #: src/pages/settings/applications/SettingsApplicationRegistrationDetails.tsx
@@ -19367,11 +19362,6 @@ msgstr "Oluşturucuların özel iş akışlarını diğer üyelerle paylaşması
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let dashboards have filters that viewers can change. Each filter applies to the widgets that use it."
 msgstr "Gösterge panellerinin görüntüleyicilerin değiştirebileceği filtrelere sahip olmasını sağlayın. Her filtre, onu kullanan araç takımlarına uygulanır."
-
-#. js-lingui-id: o0fNx6
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Let developers set the prices of their applications in the registration settings instead of the manifest."
-msgstr "Geliştiricilerin uygulamalarının fiyatlarını manifest yerine kayıt ayarlarından belirlemesine izin verin."
 
 #. js-lingui-id: aTNzjg
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectOpenRecordInPicker.tsx

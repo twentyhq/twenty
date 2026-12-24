@@ -4774,11 +4774,6 @@ msgstr "Aplikacja została pomyślnie zainstalowana."
 msgid "Application Logs"
 msgstr "Dzienniki aplikacji"
 
-#. js-lingui-id: z7ZvZI
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Application pricing settings"
-msgstr "Ustawienia cen aplikacji"
-
 #. js-lingui-id: Ko+Gd2
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationDetail.tsx
 #: src/pages/settings/applications/SettingsApplicationRegistrationDetails.tsx
@@ -19367,11 +19362,6 @@ msgstr "Pozwól twórcom udostępniać ich prywatne przepływy pracy innym czło
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let dashboards have filters that viewers can change. Each filter applies to the widgets that use it."
 msgstr "Zezwalaj na stosowanie filtrów na pulpitach nawigacyjnych, które mogą zmieniać osoby wyświetlające. Każdy filtr ma zastosowanie do widżetów, które go używają."
-
-#. js-lingui-id: o0fNx6
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Let developers set the prices of their applications in the registration settings instead of the manifest."
-msgstr "Pozwól deweloperom ustawiać ceny swoich aplikacji w ustawieniach rejestracji zamiast w manifeście."
 
 #. js-lingui-id: aTNzjg
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectOpenRecordInPicker.tsx

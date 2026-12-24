@@ -4774,11 +4774,6 @@ msgstr "Η εφαρμογή εγκαταστάθηκε με επιτυχία."
 msgid "Application Logs"
 msgstr "Αρχεία καταγραφής εφαρμογής"
 
-#. js-lingui-id: z7ZvZI
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Application pricing settings"
-msgstr "Ρυθμίσεις τιμολόγησης εφαρμογής"
-
 #. js-lingui-id: Ko+Gd2
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationDetail.tsx
 #: src/pages/settings/applications/SettingsApplicationRegistrationDetails.tsx
@@ -19367,11 +19362,6 @@ msgstr "Να επιτρέπεται στους δημιουργούς να μο�
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let dashboards have filters that viewers can change. Each filter applies to the widgets that use it."
 msgstr "Επιτρέψτε στους πίνακες ελέγχου να έχουν φίλτρα που μπορούν να αλλάζουν οι θεατές. Κάθε φίλτρο εφαρμόζεται στα γραφικά στοιχεία που το χρησιμοποιούν."
-
-#. js-lingui-id: o0fNx6
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Let developers set the prices of their applications in the registration settings instead of the manifest."
-msgstr "Επιτρέψτε στους προγραμματιστές να ορίζουν τις τιμές των εφαρμογών τους στις ρυθμίσεις εγγραφής αντί στο manifest."
 
 #. js-lingui-id: aTNzjg
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectOpenRecordInPicker.tsx
