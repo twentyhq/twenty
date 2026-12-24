@@ -1,6 +1,8 @@
 import { type JSONSchema7 } from 'json-schema';
 import { TAG_COLORS } from 'twenty-shared/constants';
 
+import { FILES_VALUE_JSON_SCHEMA } from 'src/engine/core-modules/record-crud/json-schemas/files-value.json-schema';
+
 const STRING: JSONSchema7 = { type: 'string' };
 const NUMBER: JSONSchema7 = { type: 'number' };
 const TAG_COLOR: JSONSchema7 = { type: 'string', enum: [...TAG_COLORS] };
@@ -42,15 +44,26 @@ export const SHARED_VALUE_JSON_SCHEMAS = {
   },
   AvatarValue: {
     type: 'object',
-    description: 'Holds one of an icon or an emoji: set iconName or emoji',
+    description:
+      'Holds one of an icon, an emoji or an image: set only one of iconName, emoji or files, which clears the other two. Colors are kept.',
     properties: {
       iconName: {
-        description: 'Tabler icon name in PascalCase, for example "IconBug"',
+        description:
+          'Tabler icon name in PascalCase with the "Icon" prefix, for example "IconBug"',
         type: 'string',
       },
       iconColor: TAG_COLOR,
-      emoji: STRING,
+      emoji: {
+        description: 'One emoji character, for example "🚀", not a shortcode',
+        type: 'string',
+      },
       backgroundColor: TAG_COLOR,
+      files: {
+        ...FILES_VALUE_JSON_SCHEMA,
+        description:
+          'One image, as [{ fileId, label }] with the fileId of an uploaded file (complete_file_upload). An empty array removes the image.',
+        maxItems: 1,
+      },
     },
   },
   AddressValue: {

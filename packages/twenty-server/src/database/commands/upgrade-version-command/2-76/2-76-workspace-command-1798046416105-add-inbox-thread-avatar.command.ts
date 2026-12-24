@@ -19,9 +19,9 @@ import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspa
 const INBOX_THREAD_AVATAR_FIELD_UNIVERSAL_IDENTIFIER =
   STANDARD_OBJECTS.inboxThread.fields.avatar.universalIdentifier;
 
-@RegisteredWorkspaceCommand('2.75.0', 1798028044009)
+@RegisteredWorkspaceCommand('2.76.0', 1798046416105)
 @Command({
-  name: 'upgrade:2-75:add-inbox-thread-avatar',
+  name: 'upgrade:2-76:add-inbox-thread-avatar',
   description:
     'Give inbox threads an avatar field and use it as their record image',
 })

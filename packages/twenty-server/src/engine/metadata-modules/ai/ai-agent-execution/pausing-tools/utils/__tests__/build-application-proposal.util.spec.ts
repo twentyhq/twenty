@@ -42,6 +42,21 @@ const INSTALLED_APPLICATION = {
   ],
 };
 
+const PENDING_PERMISSIONS = {
+  recordsPermissions: {
+    canReadAllRecords: false,
+    canCreateAllRecords: false,
+    canUpdateAllRecords: false,
+    canSoftDeleteAllRecords: false,
+    canDestroyAllRecords: false,
+    objects: [],
+  },
+  canUpdateAllSettings: false,
+  canAccessAllTools: true,
+  canAccessAllAgentChatChannels: false,
+  permissionFlagUniversalIdentifiers: [],
+};
+
 const buildBaseProposal = ({
   toolName,
   args,
@@ -191,5 +206,71 @@ describe('buildApplicationProposal', () => {
       error: expect.stringContaining('cannot be set through the AI'),
     });
     expect(JSON.stringify(resolution)).not.toContain('xoxb-secret');
+  });
+
+  it('shows only the pending permissions of the installed version for approval', async () => {
+    const resolution = await buildApplicationProposal({
+      baseProposal: buildBaseProposal({
+        toolName: 'approve_application_permissions',
+        args: { universalIdentifier: UNIVERSAL_IDENTIFIER, version: '2.0.0' },
+      }),
+      executeTool: executeToolReturning({
+        applications: [
+          {
+            ...INSTALLED_APPLICATION,
+            version: '2.0.0',
+            pendingPermissions: PENDING_PERMISSIONS,
+          },
+        ],
+      }),
+    });
+
+    expect(resolution).toMatchObject({
+      proposal: {
+        application: {
+          action: 'approvePermissions',
+          version: '2.0.0',
+          role: PENDING_PERMISSIONS,
+        },
+      },
+    });
+  });
+
+  it('refuses to propose approving another version than the installed one', async () => {
+    const resolution = await buildApplicationProposal({
+      baseProposal: buildBaseProposal({
+        toolName: 'approve_application_permissions',
+        args: { universalIdentifier: UNIVERSAL_IDENTIFIER, version: '2.0.0' },
+      }),
+      executeTool: executeToolReturning({
+        applications: [
+          {
+            ...INSTALLED_APPLICATION,
+            version: '3.0.0',
+            pendingPermissions: PENDING_PERMISSIONS,
+          },
+        ],
+      }),
+    });
+
+    expect(resolution).toEqual({
+      error: 'Slack is now at version 3.0.0. Propose its current version.',
+    });
+  });
+
+  it('refuses to propose approving an app with nothing pending', async () => {
+    const resolution = await buildApplicationProposal({
+      baseProposal: buildBaseProposal({
+        toolName: 'approve_application_permissions',
+        args: { universalIdentifier: UNIVERSAL_IDENTIFIER, version: '2.0.0' },
+      }),
+      executeTool: executeToolReturning({
+        applications: [{ ...INSTALLED_APPLICATION, version: '2.0.0' }],
+      }),
+    });
+
+    expect(resolution).toEqual({
+      error: 'Slack has no pending permissions.',
+    });
   });
 });
