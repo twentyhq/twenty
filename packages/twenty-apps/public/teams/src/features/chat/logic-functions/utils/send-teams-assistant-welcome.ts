@@ -24,18 +24,20 @@ const resolveInstaller = async (
     return installer;
   }
 
-  return getTeamsConversationMember({
-    serviceUrl: payload.serviceUrl,
-    conversationId,
-    memberId: installer.id,
-    accessToken: await getTeamsConnectorAccessTokenOrThrow(),
-  })
-    .then((member) => ({ ...installer, name: member.name }))
-    .catch((error: unknown) => {
-      console.warn('[teams] could not read the name of the installer', error);
-
-      return installer;
+  try {
+    const member = await getTeamsConversationMember({
+      serviceUrl: payload.serviceUrl,
+      conversationId,
+      memberId: installer.id,
+      accessToken: await getTeamsConnectorAccessTokenOrThrow(),
     });
+
+    return { ...installer, name: member.name };
+  } catch (error) {
+    console.warn('[teams] could not read the name of the installer', error);
+
+    return installer;
+  }
 };
 
 export const sendTeamsAssistantWelcome = async (

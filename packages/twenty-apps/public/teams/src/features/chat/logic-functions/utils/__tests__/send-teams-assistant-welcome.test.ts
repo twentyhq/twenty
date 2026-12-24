@@ -16,10 +16,12 @@ type SentWelcomeNotice = {
   attachments: { contentType: string; content: AdaptiveCardContent }[];
 };
 
-const { sendNoticeMock, getConversationMemberMock } = vi.hoisted(() => ({
-  sendNoticeMock: vi.fn<(notice: SentWelcomeNotice) => Promise<boolean>>(),
-  getConversationMemberMock: vi.fn(),
-}));
+const { sendNoticeMock, getConversationMemberMock, getAccessTokenMock } =
+  vi.hoisted(() => ({
+    sendNoticeMock: vi.fn<(notice: SentWelcomeNotice) => Promise<boolean>>(),
+    getConversationMemberMock: vi.fn(),
+    getAccessTokenMock: vi.fn(),
+  }));
 
 vi.mock(
   'src/features/chat/logic-functions/utils/send-teams-assistant-notice',
@@ -33,9 +35,7 @@ vi.mock(
 
 vi.mock(
   'src/features/chat/logic-functions/utils/get-teams-connector-access-token-or-throw',
-  () => ({
-    getTeamsConnectorAccessTokenOrThrow: async () => 'connector-access-token',
-  }),
+  () => ({ getTeamsConnectorAccessTokenOrThrow: getAccessTokenMock }),
 );
 
 const buildInstallPayload = ({
@@ -70,6 +70,7 @@ describe('sendTeamsAssistantWelcome', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     sendNoticeMock.mockResolvedValue(true);
+    getAccessTokenMock.mockResolvedValue('connector-access-token');
   });
 
   it('should send an adaptive card with setup steps, examples, an AI notice and help links', async () => {
@@ -174,6 +175,26 @@ describe('sendTeamsAssistantWelcome', () => {
     ).toBe(true);
     expect(getSentCardText()).toContain('Thanks for adding Twenty.');
     expect(getSentCard().content.msteams.entities).toEqual([]);
+
+    consoleWarnSpy.mockRestore();
+  });
+
+  it('should still welcome without a mention when the connector token cannot be read', async () => {
+    getAccessTokenMock.mockRejectedValue(new Error('token endpoint down'));
+    const consoleWarnSpy = vi
+      .spyOn(console, 'warn')
+      .mockImplementation(() => undefined);
+
+    expect(
+      await sendTeamsAssistantWelcome(
+        buildInstallPayload({
+          conversationType: 'channel',
+          from: { id: '29:user-id' },
+        }),
+      ),
+    ).toBe(true);
+    expect(getSentCardText()).toContain('Thanks for adding Twenty.');
+    expect(getConversationMemberMock).not.toHaveBeenCalled();
 
     consoleWarnSpy.mockRestore();
   });
