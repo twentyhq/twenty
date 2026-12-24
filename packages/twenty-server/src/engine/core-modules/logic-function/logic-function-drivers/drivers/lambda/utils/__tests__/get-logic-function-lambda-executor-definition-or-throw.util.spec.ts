@@ -1,6 +1,6 @@
 import { NON_PERSISTED_EXECUTOR_NAME_PREFIXES } from 'src/engine/core-modules/logic-function/logic-function-drivers/constants/non-persisted-executor-name-prefixes';
 import { LAMBDA_EXECUTOR_MINIMUM_VERSION } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/constants/lambda-driver.constant';
-import { getLogicFunctionLambdaExecutorDefinition } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-logic-function-lambda-executor-definition.util';
+import { getLogicFunctionLambdaExecutorDefinitionOrThrow } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-logic-function-lambda-executor-definition-or-throw.util';
 import { LogicFunctionExecutionMode } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
 import { LogicFunctionExceptionCode } from 'src/engine/metadata-modules/logic-function/logic-function.exception';
 
@@ -12,10 +12,10 @@ const PREBUILT_LOGIC_FUNCTION = {
   checksum: 'checksum',
 };
 
-describe('getLogicFunctionLambdaExecutorDefinition', () => {
+describe('getLogicFunctionLambdaExecutorDefinitionOrThrow', () => {
   it('installs the single bundle of a prebuilt function', () => {
     expect(
-      getLogicFunctionLambdaExecutorDefinition(PREBUILT_LOGIC_FUNCTION),
+      getLogicFunctionLambdaExecutorDefinitionOrThrow(PREBUILT_LOGIC_FUNCTION),
     ).toEqual({
       functionName: 'logic-function-id',
       workspaceId: 'workspace-id',
@@ -35,7 +35,7 @@ describe('getLogicFunctionLambdaExecutorDefinition', () => {
 
   it('installs no bundle for a live code step', () => {
     expect(
-      getLogicFunctionLambdaExecutorDefinition({
+      getLogicFunctionLambdaExecutorDefinitionOrThrow({
         ...PREBUILT_LOGIC_FUNCTION,
         executionMode: LogicFunctionExecutionMode.LIVE,
         checksum: null,
@@ -54,7 +54,7 @@ describe('getLogicFunctionLambdaExecutorDefinition', () => {
 
   it('refuses a prebuilt function without a checksum', () => {
     expect(() =>
-      getLogicFunctionLambdaExecutorDefinition({
+      getLogicFunctionLambdaExecutorDefinitionOrThrow({
         ...PREBUILT_LOGIC_FUNCTION,
         checksum: null,
       }),

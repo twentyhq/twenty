@@ -17,7 +17,11 @@ import { LocalDriver } from 'src/engine/core-modules/logic-function/logic-functi
 import { LambdaNetworkService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-network.service';
 import { getLambdaConnectionOptions } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-lambda-connection-options.util';
 import { LogicFunctionResourceService } from 'src/engine/core-modules/logic-function/logic-function-resource/logic-function-resource.service';
-import { enqueueApplicationWarmUp } from 'src/engine/core-modules/logic-function/logic-function-warm-up/utils/enqueue-application-warm-up.util';
+import {
+  WARM_UP_APPLICATION_JOB_NAME,
+  type WarmUpApplicationJobData,
+} from 'src/engine/core-modules/logic-function/logic-function-warm-up/jobs/warm-up-application.job-constants';
+import { buildApplicationWarmUpJobOptions } from 'src/engine/core-modules/logic-function/logic-function-warm-up/utils/build-application-warm-up-job-options.util';
 import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decorators/message-queue.decorator';
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
 import { MessageQueueService } from 'src/engine/core-modules/message-queue/services/message-queue.service';
@@ -94,11 +98,16 @@ export class LogicFunctionDriverFactory extends DriverFactoryBase<LogicFunctionD
           ...getLambdaConnectionOptions(this.twentyConfigService),
           sdkClientArchiveService: this.sdkClientArchiveService,
           lambdaNetworkService: this.lambdaNetworkService,
-          requestApplicationWarmUp: (params) =>
-            enqueueApplicationWarmUp({
-              messageQueueService: this.lambdaManagementQueueService,
-              ...params,
-            }),
+          requestApplicationWarmUp: async (params) => {
+            await this.lambdaManagementQueueService.add<WarmUpApplicationJobData>(
+              WARM_UP_APPLICATION_JOB_NAME,
+              {
+                workspaceId: params.workspaceId,
+                applicationId: params.applicationId,
+              },
+              buildApplicationWarmUpJobOptions(params),
+            );
+          },
         });
       }
 

@@ -30,7 +30,7 @@ import { HTTP_EGRESS_UNAVAILABLE_ERROR_CODE } from 'src/engine/core-modules/logi
 import { isLambdaRequestTimeout } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/is-lambda-request-timeout.util';
 import { buildLogicFunctionTimeoutResult } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/build-logic-function-timeout-result.util';
 import { getLambdaExecutorFunctionName } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-lambda-executor-function-name.util';
-import { getLogicFunctionLambdaExecutorDefinition } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-logic-function-lambda-executor-definition.util';
+import { getLogicFunctionLambdaExecutorDefinitionOrThrow } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-logic-function-lambda-executor-definition-or-throw.util';
 import { isMissingLambdaBundleError } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/is-missing-lambda-bundle-error.util';
 import { parseLambdaLogResult } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/parse-lambda-log-result.util';
 import {
@@ -187,7 +187,7 @@ export class LambdaDriver implements LogicFunctionDriver {
     await this.executorManager.ensureExecutorUpToDate({
       context: {
         executorDefinition:
-          getLogicFunctionLambdaExecutorDefinition(flatLogicFunction),
+          getLogicFunctionLambdaExecutorDefinitionOrThrow(flatLogicFunction),
         flatApplication,
         isEgressProxied: this.isEgressProxied(isEgressProxyEnabled),
       },
@@ -234,7 +234,6 @@ export class LambdaDriver implements LogicFunctionDriver {
     if (isDefined(functionName)) {
       await this.invokeWarmUp({
         functionName,
-        // No bundle and no variables: a warm-up runs no code of the application.
         warmUpPayload: { isWarmUp: true, skipsBundle: true, env: {} },
         secretValues: [],
       });
@@ -297,6 +296,7 @@ export class LambdaDriver implements LogicFunctionDriver {
     timeoutMs = 900_000,
     proxiedOutboundHosts,
     isApplicationExecutorEnabled = false,
+    handlerName,
   }: LogicFunctionExecuteParams): Promise<LogicFunctionExecuteResult> {
     const { executionMode } = flatLogicFunction;
 
@@ -336,7 +336,9 @@ export class LambdaDriver implements LogicFunctionDriver {
         await this.executorManager.ensureExecutorUpToDate({
           context: {
             executorDefinition:
-              getLogicFunctionLambdaExecutorDefinition(flatLogicFunction),
+              getLogicFunctionLambdaExecutorDefinitionOrThrow(
+                flatLogicFunction,
+              ),
             flatApplication,
             isEgressProxied,
           },
@@ -348,19 +350,12 @@ export class LambdaDriver implements LogicFunctionDriver {
       currentPhase = LambdaExecutionPhase.FETCH_CODE;
       const invokeFlowStart = Date.now();
 
-      if (!HANDLER_NAME_REGEX.test(flatLogicFunction.handlerName)) {
-        throw new LogicFunctionException(
-          `Invalid handlerName "${flatLogicFunction.handlerName}": must be a valid JavaScript identifier or dotted path`,
-          LogicFunctionExceptionCode.INVALID_LOGIC_FUNCTION_INPUT,
-        );
-      }
-
-      const executorPayload: LambdaDriverExecutorPayload = {
-        params: payload,
-        context,
-        env: env ?? {},
-        handlerName: flatLogicFunction.handlerName,
-      };
+      const executorPayload: Omit<LambdaDriverExecutorPayload, 'handlerName'> =
+        {
+          params: payload,
+          context,
+          env: env ?? {},
+        };
 
       if (executionMode === LogicFunctionExecutionMode.LIVE) {
         const fetchStart = Date.now();
@@ -388,6 +383,7 @@ export class LambdaDriver implements LogicFunctionDriver {
         ...invocationParams,
         functionName,
         bundlePath: applicationRun?.bundlePath,
+        handlerName: handlerName ?? flatLogicFunction.handlerName,
         abortSignal: invokeAbortSignal,
       });
 
@@ -395,7 +391,7 @@ export class LambdaDriver implements LogicFunctionDriver {
         currentPhase = LambdaExecutionPhase.BUILD;
 
         const rebuildStart = Date.now();
-        const { bundlePath } = await this.applicationExecutor.prepareRetry({
+        const applicationRetry = await this.applicationExecutor.prepareRetry({
           flatLogicFunction,
           flatApplication,
           isEgressProxied,
@@ -407,7 +403,8 @@ export class LambdaDriver implements LogicFunctionDriver {
         invocation = await this.invokeExecutor({
           ...invocationParams,
           functionName,
-          bundlePath,
+          bundlePath: applicationRetry.bundlePath,
+          handlerName: handlerName ?? applicationRetry.handlerName,
           abortSignal: invokeAbortSignal,
         });
 
@@ -510,6 +507,7 @@ export class LambdaDriver implements LogicFunctionDriver {
   private async invokeExecutor({
     functionName,
     bundlePath,
+    handlerName,
     flatLogicFunction,
     executorPayload,
     proxiedOutboundHosts,
@@ -518,13 +516,22 @@ export class LambdaDriver implements LogicFunctionDriver {
   }: Pick<LogicFunctionExecuteParams, 'proxiedOutboundHosts'> & {
     functionName: string;
     bundlePath: string | undefined;
+    handlerName: string;
     flatLogicFunction: Pick<ExecutableFlatLogicFunction, 'id' | 'workspaceId'>;
-    executorPayload: LambdaDriverExecutorPayload;
+    executorPayload: Omit<LambdaDriverExecutorPayload, 'handlerName'>;
     timeoutMs: number;
     abortSignal: AbortSignal;
   }) {
+    if (!HANDLER_NAME_REGEX.test(handlerName)) {
+      throw new LogicFunctionException(
+        `Invalid handlerName "${handlerName}": must be a valid JavaScript identifier or dotted path`,
+        LogicFunctionExceptionCode.INVALID_LOGIC_FUNCTION_INPUT,
+      );
+    }
+
     const payloadString = JSON.stringify({
       ...executorPayload,
+      handlerName,
       bundlePath,
       env: {
         ...executorPayload.env,

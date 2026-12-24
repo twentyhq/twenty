@@ -126,6 +126,7 @@ type ExecutionArgs = {
   retry?: LogicFunctionRetryContext;
   withheldServerVariableNames?: string[];
   shouldUseDedicatedExecutor?: boolean;
+  handlerName?: string;
 };
 
 type ExecutionAdmissionOptions = {
@@ -188,7 +189,6 @@ export class LogicFunctionExecutorService {
   async execute({
     logicFunctionId,
     workspaceId,
-    handlerName,
     ...executionArgs
   }: {
     logicFunctionId: string;
@@ -213,9 +213,7 @@ export class LogicFunctionExecutorService {
       ...executionArgs,
       workspaceId,
       flatApplication,
-      flatLogicFunction: isDefined(handlerName)
-        ? { ...flatLogicFunction, handlerName }
-        : flatLogicFunction,
+      flatLogicFunction,
       flatApplicationVariableMaps,
       spenders: {
         logicFunctionId: flatLogicFunction.id,
@@ -463,6 +461,7 @@ export class LogicFunctionExecutorService {
     retry = { retryCount: 0, maxRetries: 0 },
     withheldServerVariableNames,
     shouldUseDedicatedExecutor = false,
+    handlerName,
   }: ExecutionArgs): Promise<LogicFunctionExecuteResult> {
     const { envVariables, secretValues, allowedOutboundHosts } =
       await this.getExecutionEnvVariables({
@@ -519,6 +518,7 @@ export class LogicFunctionExecutorService {
         env: envVariables,
         timeoutMs: flatLogicFunction.timeoutSeconds * 1_000,
         proxiedOutboundHosts: allowedOutboundHosts ?? undefined,
+        handlerName,
         isApplicationExecutorEnabled:
           !shouldUseDedicatedExecutor &&
           (await this.isApplicationExecutorEnabled(workspaceId)),

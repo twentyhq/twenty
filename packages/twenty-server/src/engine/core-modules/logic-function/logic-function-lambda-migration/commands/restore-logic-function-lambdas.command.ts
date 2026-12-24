@@ -6,7 +6,12 @@ import { WorkspaceIteratorService } from 'src/database/commands/command-runners/
 import { type RunOnWorkspaceArgs } from 'src/database/commands/command-runners/workspace.command-runner';
 import { isLogicFunctionInApplicationLambdaExecutor } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/is-logic-function-in-application-lambda-executor.util';
 import { LogicFunctionExecutorService } from 'src/engine/core-modules/logic-function/logic-function-executor/logic-function-executor.service';
-import { enqueueLogicFunctionWarmUps } from 'src/engine/core-modules/logic-function/logic-function-warm-up/utils/enqueue-logic-function-warm-ups.util';
+import {
+  WARM_UP_LOGIC_FUNCTION_JOB_NAME,
+  WARM_UP_LOGIC_FUNCTION_JOB_OPTIONS,
+  type WarmUpLogicFunctionJobData,
+} from 'src/engine/core-modules/logic-function/logic-function-warm-up/jobs/warm-up-logic-function.job-constants';
+import { buildLogicFunctionWarmUpJobs } from 'src/engine/core-modules/logic-function/logic-function-warm-up/utils/build-logic-function-warm-up-jobs.util';
 import { InjectMessageQueue } from 'src/engine/core-modules/message-queue/decorators/message-queue.decorator';
 import { MessageQueue } from 'src/engine/core-modules/message-queue/message-queue.constants';
 import { MessageQueueService } from 'src/engine/core-modules/message-queue/services/message-queue.service';
@@ -66,13 +71,16 @@ export class RestoreLogicFunctionLambdasCommand extends ProvisionedWorkspaceComm
       }
 
       if (options.dryRun !== true) {
-        await enqueueLogicFunctionWarmUps({
-          messageQueueService: this.lambdaManagementQueueService,
-          workspaceId,
-          applicationId: flatApplication.id,
-          applicationUniversalIdentifier: flatApplication.universalIdentifier,
-          logicFunctionUniversalIdentifiers,
-        });
+        await this.lambdaManagementQueueService.bulkAdd<WarmUpLogicFunctionJobData>(
+          WARM_UP_LOGIC_FUNCTION_JOB_NAME,
+          buildLogicFunctionWarmUpJobs({
+            workspaceId,
+            applicationId: flatApplication.id,
+            applicationUniversalIdentifier: flatApplication.universalIdentifier,
+            logicFunctionUniversalIdentifiers,
+          }),
+          WARM_UP_LOGIC_FUNCTION_JOB_OPTIONS,
+        );
       }
 
       this.logger.log(

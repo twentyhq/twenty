@@ -38,7 +38,10 @@ export class LambdaExecutorCodeService {
     executorDefinition: { bundleChecksum, minimumExecutorVersion },
     lambdaExecutor,
   }: {
-    executorDefinition: LambdaExecutorDefinition;
+    executorDefinition: Pick<
+      LambdaExecutorDefinition,
+      'bundleChecksum' | 'minimumExecutorVersion'
+    >;
     lambdaExecutor: Pick<GetFunctionCommandOutput, 'Tags'>;
   }): boolean {
     return (
@@ -51,7 +54,7 @@ export class LambdaExecutorCodeService {
 
   getTags({
     bundleChecksum,
-  }: LambdaExecutorDefinition): Record<string, string> {
+  }: Pick<LambdaExecutorDefinition, 'bundleChecksum'>): Record<string, string> {
     return {
       [LAMBDA_EXECUTOR_VERSION_TAG]: String(LAMBDA_EXECUTOR_VERSION),
       ...(isDefined(bundleChecksum) && {
@@ -71,33 +74,31 @@ export class LambdaExecutorCodeService {
     try {
       await copyExecutor(sourceTemporaryDir);
 
-      await Promise.all(
-        bundles.map(async (bundle) => {
-          const bundlePath = join(sourceTemporaryDir, bundle.filePath);
-          const bundleCode = await this.getBundleCode({
-            bundle,
-            workspaceId,
-            flatApplication,
-          });
+      for (const bundle of bundles) {
+        const bundlePath = join(sourceTemporaryDir, bundle.filePath);
+        const bundleCode = await this.getBundleCode({
+          bundle,
+          workspaceId,
+          flatApplication,
+        });
 
-          // An install stores the new bundles before the metadata that names them.
-          if (
-            shouldVerifyBundles &&
-            !isLambdaBundleMatchingChecksum({
-              bundleCode,
-              checksum: bundle.checksum,
-            })
-          ) {
-            throw new LogicFunctionException(
-              `Stored bundle of function '${bundle.logicFunctionId}' does not match its checksum ${bundle.checksum}`,
-              LogicFunctionExceptionCode.LOGIC_FUNCTION_PREBUILT_BUNDLE_NOT_INSTALLED,
-            );
-          }
+        // An install stores the new bundles before the metadata that names them.
+        if (
+          shouldVerifyBundles &&
+          !isLambdaBundleMatchingChecksum({
+            bundleCode,
+            checksum: bundle.checksum,
+          })
+        ) {
+          throw new LogicFunctionException(
+            `Stored bundle of function '${bundle.logicFunctionId}' does not match its checksum ${bundle.checksum}`,
+            LogicFunctionExceptionCode.LOGIC_FUNCTION_PREBUILT_BUNDLE_NOT_INSTALLED,
+          );
+        }
 
-          await fs.mkdir(dirname(bundlePath), { recursive: true });
-          await fs.writeFile(bundlePath, bundleCode, 'utf8');
-        }),
-      );
+        await fs.mkdir(dirname(bundlePath), { recursive: true });
+        await fs.writeFile(bundlePath, bundleCode, 'utf8');
+      }
 
       await createZipFile(sourceTemporaryDir, lambdaZipPath);
 
@@ -112,9 +113,9 @@ export class LambdaExecutorCodeService {
     workspaceId,
     flatApplication,
   }: {
-    bundle: LambdaExecutorBundle;
+    bundle: Omit<LambdaExecutorBundle, 'filePath'>;
     workspaceId: string;
-    flatApplication: FlatApplication;
+    flatApplication: Pick<FlatApplication, 'universalIdentifier'>;
   }): Promise<string> {
     try {
       return await this.logicFunctionResourceService.getBuiltCode({
