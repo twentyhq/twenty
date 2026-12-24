@@ -7,7 +7,11 @@ import { Readable } from 'stream';
 import { TWENTY_STANDARD_APPLICATION_UNIVERSAL_IDENTIFIER } from 'twenty-shared/application';
 import { PermissionFlagType } from 'twenty-shared/constants';
 import { FileFolder } from 'twenty-shared/types';
-import { formatRecordExportHeader, isDefined } from 'twenty-shared/utils';
+import {
+  formatRecordExportHeader,
+  isDefined,
+  isNonEmptyArray,
+} from 'twenty-shared/utils';
 import { v4 } from 'uuid';
 import { z } from 'zod';
 
@@ -632,7 +636,9 @@ export class RecordExportWorkspaceService {
   ): Promise<RecordExportAuthContext> {
     if (
       !isApiKeyAuthContext(authContext) &&
-      (!isUserAuthContext(authContext) || isDefined(authContext.agentId))
+      (!isUserAuthContext(authContext) ||
+        isDefined(authContext.agentId) ||
+        isNonEmptyArray(authContext.limits))
     ) {
       throw new RecordExportException(
         'Sign in to export records.',

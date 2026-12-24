@@ -20,7 +20,6 @@ import { type OrmFlatFieldMetadata } from 'src/engine/metadata-modules/flat-fiel
 import { getFlatObjectMetadataMock } from 'src/engine/metadata-modules/flat-object-metadata/__mocks__/get-flat-object-metadata.mock';
 import { type FlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/types/flat-object-metadata.type';
 import { type PermissionsAuthContext } from 'src/engine/permissions/principal/types/permissions-auth-context.type';
-import { type RuntimeLimitingRole } from 'src/engine/permissions/principal/types/runtime-limiting-role.type';
 import { type PermissionsPrincipalsWithRolesContext } from 'src/engine/permissions/principal/types/permissions-principals-with-roles-context.type';
 import {
   type PermissionsPrincipalsRoleMaps,
@@ -115,17 +114,14 @@ const buildMemberAuthContext = ({
 const buildApiKeyAuthContext = ({
   apiKeyId,
   agentId,
-  runtimeLimitingRole,
 }: {
   apiKeyId: string;
   agentId?: string;
-  runtimeLimitingRole?: RuntimeLimitingRole;
 }): PermissionsAuthContext => ({
   type: 'apiKey',
   workspace: { id: 'workspace-id' },
   apiKey: { id: apiKeyId },
   ...(isDefined(agentId) ? { agentId } : {}),
-  ...(isDefined(runtimeLimitingRole) ? { runtimeLimitingRole } : {}),
 });
 
 const computeForAuthContext = ({
@@ -138,6 +134,7 @@ const computeForAuthContext = ({
   const principals = resolvePermissionsPrincipalsWithRoles({
     authContext,
     roleMaps,
+    runtimeLimitingRoles: [],
   });
 
   return isDefined(principals)
@@ -770,6 +767,7 @@ describe('computePrincipalsRecordsPermissions disabled actions', () => {
     const computeInvoicePermissions = (authContext: PermissionsAuthContext) => {
       const principals = resolvePermissionsPrincipalsWithRoles({
         authContext,
+        runtimeLimitingRoles: [],
         roleMaps: {
           ...buildRoleMaps(flatApplicationMaps),
           flatRoleTargetByApplicationIdMaps: {
@@ -962,20 +960,19 @@ describe('computePrincipalsRecordsPermissions with a scope', () => {
     hasScope?: boolean;
   }) => {
     const principals = resolvePermissionsPrincipalsWithRoles({
-      authContext: buildApiKeyAuthContext({
-        apiKeyId,
-        runtimeLimitingRole: hasScope
-          ? {
-              scope: {},
+      authContext: buildApiKeyAuthContext({ apiKeyId }),
+      runtimeLimitingRoles: hasScope
+        ? [
+            {
               recordsPermissions: buildRoleRecordsPermissions(
                 isDefined(scopeObjectPermissions)
                   ? { [INVOICE_ID]: scopeObjectPermissions }
                   : {},
               ),
               roleAccess: MISSING_ROLE_ACCESS,
-            }
-          : undefined,
-      }),
+            },
+          ]
+        : [],
       roleMaps: {
         ...buildRoleMaps(flatApplicationMaps),
         apiKeyRoleMap: { 'api-key-id': 'user-role-id' },

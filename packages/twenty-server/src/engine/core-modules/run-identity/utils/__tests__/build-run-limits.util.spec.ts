@@ -1,47 +1,31 @@
 import { ApplicationRegistrationSourceType } from 'src/engine/core-modules/application/application-registration/enums/application-registration-source-type.enum';
-import { NO_ROLE_RECORDS_PERMISSIONS } from 'src/engine/permissions/internal/constants/no-role-records-permissions.constant';
-import { type RuntimeLimitingRole } from 'src/engine/permissions/principal/types/runtime-limiting-role.type';
-import { MISSING_ROLE_ACCESS } from 'src/engine/permissions/role/constants/missing-role-access.constant';
 import { buildRunLimits } from 'src/engine/core-modules/run-identity/utils/build-run-limits.util';
-
-const buildRuntimeLimitingRole = (
-  scope: RuntimeLimitingRole['scope'],
-): RuntimeLimitingRole => ({
-  scope,
-  recordsPermissions: NO_ROLE_RECORDS_PERMISSIONS,
-  roleAccess: MISSING_ROLE_ACCESS,
-});
 
 describe('buildRunLimits', () => {
   it('leaves a run started directly by a member unlimited', () => {
     expect(buildRunLimits({})).toEqual([]);
   });
 
-  it('keeps the agent and the scope the run is started through', () => {
+  it('keeps the agent the run is started through on top of its scope', () => {
     expect(
       buildRunLimits({
         agentId: 'agent-id',
-        runtimeLimitingRole: buildRuntimeLimitingRole({
-          recordsPermissions: { canReadAllRecords: true },
-        }),
+        limits: [{ type: 'scope', scope: { recordsPermissions: { canReadAllRecords: true } } }],
       }),
     ).toEqual([
+      { type: 'scope', scope: { recordsPermissions: { canReadAllRecords: true } } },
       { type: 'agent', agentId: 'agent-id' },
-      {
-        type: 'scope',
-        scope: { recordsPermissions: { canReadAllRecords: true } },
-      },
     ]);
   });
 
-  it('adds to the limits the starter already inherited, once each', () => {
+  it('adds to the limits the starter already had, once each', () => {
     expect(
       buildRunLimits({
         agentId: 'inner-agent-id',
-        inheritedLimits: [
+        limits: [
           { type: 'agent', agentId: 'outer-agent-id' },
           { type: 'agent', agentId: 'inner-agent-id' },
-          { type: 'scope', runtimeLimitingRole: buildRuntimeLimitingRole({}) },
+          { type: 'scope', scope: {} },
         ],
       }),
     ).toEqual([
