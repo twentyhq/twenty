@@ -16,12 +16,12 @@ vi.mock('twenty-sdk/logic-function', async (importOriginal) => {
   };
 });
 
-const { alloStartPeopleSyncHandler } =
-  await import('src/logic-functions/handlers/allo-start-people-sync-handler');
+const { alloApplyContactSyncHandler } =
+  await import('src/logic-functions/handlers/allo-apply-contact-sync-handler');
 
 const CONNECTION_ID = 'connection-1';
 
-describe('alloStartPeopleSyncHandler', () => {
+describe('alloApplyContactSyncHandler', () => {
   beforeEach(() => {
     fakeLogicFunctionSdk.reset();
     fakeLogicFunctionSdk.setConnection({
@@ -37,8 +37,8 @@ describe('alloStartPeopleSyncHandler', () => {
   });
 
   it('should send everyone again each time the contact sync is turned on', async () => {
-    await alloStartPeopleSyncHandler({});
-    await alloStartPeopleSyncHandler({ isContactSyncEnabled: true });
+    await alloApplyContactSyncHandler({});
+    await alloApplyContactSyncHandler({ isContactSyncEnabled: true });
 
     expect(
       new Set(
@@ -73,7 +73,7 @@ describe('alloStartPeopleSyncHandler', () => {
     const log = vi.spyOn(console, 'log').mockImplementation(() => {});
 
     await expect(
-      alloStartPeopleSyncHandler({ isContactSyncEnabled: true }),
+      alloApplyContactSyncHandler({ isContactSyncEnabled: true }),
     ).resolves.toEqual({
       startedConnectionCount: 0,
     });
@@ -100,7 +100,7 @@ describe('alloStartPeopleSyncHandler', () => {
       const log = vi.spyOn(console, 'log').mockImplementation(() => {});
 
       await expect(
-        alloStartPeopleSyncHandler({ isContactSyncEnabled }),
+        alloApplyContactSyncHandler({ isContactSyncEnabled }),
       ).resolves.toEqual({
         startedConnectionCount: isContactSyncEnabled ? 1 : 0,
       });
@@ -112,7 +112,7 @@ describe('alloStartPeopleSyncHandler', () => {
     fakeLogicFunctionSdk.reset();
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
-    await alloStartPeopleSyncHandler({ isContactSyncEnabled: true });
+    await alloApplyContactSyncHandler({ isContactSyncEnabled: true });
 
     expect(warn).toHaveBeenCalledExactlyOnceWith(
       '[allo] Contact sync turned on, but no Allo account is connected: people are sent once one is',
@@ -127,7 +127,7 @@ describe('alloStartPeopleSyncHandler', () => {
     });
 
     await expect(
-      alloStartPeopleSyncHandler({ isContactSyncEnabled: true }),
+      alloApplyContactSyncHandler({ isContactSyncEnabled: true }),
     ).rejects.toBeInstanceOf(RetryableLogicFunctionError);
   });
 });

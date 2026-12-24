@@ -1,6 +1,6 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { ALLO_START_PEOPLE_SYNC_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
+import { ALLO_APPLY_CONTACT_SYNC_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 
 const mocks = vi.hoisted(() => ({ mutation: vi.fn() }));
 
@@ -24,7 +24,7 @@ const buildSyncChangeJob = (isContactSyncEnabled: boolean) => ({
     __args: {
       input: {
         logicFunctionUniversalIdentifier:
-          ALLO_START_PEOPLE_SYNC_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
+          ALLO_APPLY_CONTACT_SYNC_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
         jobs: [{ payload: { isContactSyncEnabled } }],
         retryLimit: 3,
         delayMs: 15_000,
@@ -41,6 +41,10 @@ describe('saveAlloContactSyncOrThrow', () => {
   beforeEach(() => {
     mocks.mutation.mockReset();
     mocks.mutation.mockResolvedValue({});
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
   });
 
   it('starts sending everyone once the setting is on', async () => {
@@ -62,15 +66,24 @@ describe('saveAlloContactSyncOrThrow', () => {
   });
 
   it('stays turned off when that cannot be handed over', async () => {
+    const enqueueError = new Error('queue unavailable');
+    const consoleError = vi
+      .spyOn(console, 'error')
+      .mockImplementation(() => {});
+
     mocks.mutation
       .mockResolvedValueOnce({})
-      .mockRejectedValueOnce(new Error('queue unavailable'));
+      .mockRejectedValueOnce(enqueueError);
 
     await expect(saveAlloContactSyncOrThrow(false)).resolves.toBeUndefined();
     expect(sentMutations()).toEqual([
       buildSettingSave('false'),
       buildSyncChangeJob(false),
     ]);
+    expect(consoleError).toHaveBeenCalledExactlyOnceWith(
+      '[allo] Contact sync is off, but App logs will not show it',
+      enqueueError,
+    );
   });
 
   it('turns the setting off again when sending everyone cannot start', async () => {

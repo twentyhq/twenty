@@ -4,7 +4,7 @@ import { listOneAlloConnectionPerTeamOrThrow } from 'src/logic-functions/utils/l
 import { startAlloPeopleSyncOrThrow } from 'src/logic-functions/utils/start-allo-people-sync-or-throw.util';
 import { resolveAlloSettings } from 'src/utils/resolve-allo-settings.util';
 
-export const alloStartPeopleSyncHandler = async ({
+export const alloApplyContactSyncHandler = async ({
   isContactSyncEnabled,
 }: {
   isContactSyncEnabled?: boolean;
