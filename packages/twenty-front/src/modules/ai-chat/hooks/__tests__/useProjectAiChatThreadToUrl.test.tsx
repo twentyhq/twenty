@@ -5,6 +5,8 @@ import { type ReactNode } from 'react';
 import { AppNavigatorContext } from '@/app/contexts/AppNavigatorContext';
 import { useProjectAiChatThreadToUrl } from '@/ai-chat/hooks/useProjectAiChatThreadToUrl';
 import { newAiChatThreadIdState } from '@/ai-chat/states/newAiChatThreadIdState';
+import { PaneContext } from '@/pane-page/contexts/PaneContext';
+import { type PaneContextValue } from '@/pane-page/types/PaneContextValue';
 
 const appNavigator = { push: jest.fn(), replace: jest.fn() };
 
@@ -85,6 +87,40 @@ describe('useProjectAiChatThreadToUrl', () => {
       { returnLocation: '/objects/companies' },
       { replace: true, state: { returnLocation: '/objects/companies' } },
     );
+  });
+
+  it('replaces the composer of a second pane inside that pane', () => {
+    window.history.pushState(null, '', '/objects/inboxThreads/split/inbox/new');
+
+    const openInSamePane = jest.fn();
+    const pane = {
+      panePosition: 'second',
+      isFocused: () => true,
+      getLocation: () => ({ pathname: '/inbox/new', search: '', hash: '' }),
+      openInSecondPane: jest.fn(),
+      openInSamePane,
+      openOutsideSplitView: jest.fn(),
+      openInFullPage: jest.fn(),
+      closeSecondPane: jest.fn(),
+    } satisfies PaneContextValue;
+
+    const { result } = renderHook(useProjectAiChatThreadToUrl, {
+      wrapper: ({ children }: { children: ReactNode }) => (
+        <Wrapper>
+          <PaneContext.Provider value={pane}>{children}</PaneContext.Provider>
+        </Wrapper>
+      ),
+    });
+
+    act(() => {
+      result.current.projectAiChatThreadToUrl(THREAD_A);
+    });
+
+    expect(openInSamePane).toHaveBeenCalledWith({
+      to: `/object/inboxThread/${THREAD_A}`,
+      options: { replace: true, state: null },
+    });
+    expect(appNavigator.replace).not.toHaveBeenCalled();
   });
 
   it('should leave the url alone outside the chat page', () => {

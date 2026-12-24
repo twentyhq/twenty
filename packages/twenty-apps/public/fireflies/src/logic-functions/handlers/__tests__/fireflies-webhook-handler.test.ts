@@ -6,6 +6,7 @@ import {
   buildGraphqlResponse,
 } from 'src/logic-functions/flows/__tests__/import-missing-fireflies-calls.test-support';
 import { firefliesWebhookHandler } from 'src/logic-functions/handlers/fireflies-webhook-handler';
+import { computeCallRecordingIdForFirefliesMeeting } from 'src/logic-functions/utils/compute-call-recording-id-for-fireflies-meeting';
 
 const queryMock = vi.hoisted(() => vi.fn());
 const mutationMock = vi.hoisted(() => vi.fn());
@@ -30,6 +31,30 @@ describe('firefliesWebhookHandler', () => {
   afterEach(() => {
     vi.unstubAllEnvs();
     vi.unstubAllGlobals();
+  });
+
+  it('skips a recording that was deleted in Twenty', async () => {
+    const fetchMock = vi.fn();
+
+    vi.stubGlobal('fetch', fetchMock);
+    answerTwentyQueries({
+      queryMock,
+      callRecordings: [
+        {
+          id: computeCallRecordingIdForFirefliesMeeting('deleted-call'),
+          deletedAt: '2026-06-03T10:00:00.000Z',
+        },
+      ],
+    });
+
+    const result = await firefliesWebhookHandler({
+      meetingId: 'deleted-call',
+      eventType: 'meeting.transcribed',
+    });
+
+    expect(result).toEqual(expect.objectContaining({ skipped: true }));
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(mutationMock).not.toHaveBeenCalled();
   });
 
   it('keeps a summary-only webhook recording processing until its transcript arrives', async () => {

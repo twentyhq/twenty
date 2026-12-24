@@ -7,10 +7,10 @@ import { ConnectionCheckService } from 'src/engine/core-modules/application/conn
 import { ConnectionCheckResultDTO } from 'src/engine/core-modules/application/connection-provider/dtos/connection-check-result.dto';
 import { ConnectionProviderGraphqlApiExceptionInterceptor } from 'src/engine/core-modules/application/connection-provider/interceptors/connection-provider-graphql-api-exception.interceptor';
 import { AuthGraphqlApiExceptionFilter } from 'src/engine/core-modules/auth/filters/auth-graphql-api-exception.filter';
-import { type AuthContextUser } from 'src/engine/core-modules/auth/types/auth-context.type';
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { ThrottlerGraphqlApiExceptionFilter } from 'src/engine/core-modules/throttler/filters/throttler-graphql-api-exception.filter';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
-import { AuthUser } from 'src/engine/decorators/auth/auth-user.decorator';
+import { AuthContext } from 'src/engine/decorators/auth/auth-context.decorator';
 import { AuthUserWorkspaceId } from 'src/engine/decorators/auth/auth-user-workspace-id.decorator';
 import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorator';
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
@@ -44,14 +44,14 @@ export class ConnectionCheckResolver {
     @Args('connectionProviderId', { type: () => UUIDScalarType })
     connectionProviderId: string,
     @AuthWorkspace() { id: workspaceId }: WorkspaceEntity,
-    @AuthUser() { id: userId }: AuthContextUser,
     @AuthUserWorkspaceId() userWorkspaceId: string,
+    @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<ConnectionCheckResultDTO[]> {
     return this.connectionCheckService.runForConnectionProvider({
       connectionProviderId,
       workspaceId,
-      userId,
       userWorkspaceId,
+      authContext,
     });
   }
 }

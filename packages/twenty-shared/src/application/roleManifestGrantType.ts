@@ -12,6 +12,17 @@ export type RoleManifestGrant =
       type: 'ALL_TOOLS';
     }
   | {
+      type: 'ALL_APPLICATIONS';
+    }
+  | {
+      type: 'ALL_INBOX_CHANNELS';
+    }
+  | {
+      type: 'APPLICATION';
+      applicationUniversalIdentifier: string;
+      action: 'canAccessApplication' | 'canAccessAllPermissionFlags';
+    }
+  | {
       type: 'PERMISSION_FLAG';
       permissionFlagUniversalIdentifier: string;
     }

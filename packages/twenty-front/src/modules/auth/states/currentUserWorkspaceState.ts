@@ -9,6 +9,7 @@ export type CurrentUserWorkspace = Pick<
   | 'twoFactorAuthenticationMethodSummary'
   | 'isImpersonating'
   | 'isInboxNotificationPreviewEnabled'
+  | 'unauthorizedApplicationIds'
 > & {
   inboxAttentionPreferences?: InboxAttentionPreferences;
   objectRecordsPermissions: (ObjectRecordsPermissions & {

@@ -9,6 +9,13 @@ import {
 const PERSON = 'object-person';
 const COMPANY = 'object-company';
 const EMAIL_FIELD = 'field-email';
+const APPLICATION = 'application';
+const OTHER_APPLICATION = 'other-application';
+const APP_FLAG = 'application-flag';
+const NO_APPLICATION_PERMISSION_FLAGS = {
+  applicationUniversalIdentifier: APPLICATION,
+  applicationPermissionFlags: [],
+};
 
 const buildRole = (
   overrides: Partial<LegacyCompliantRoleManifest> = {},
@@ -42,7 +49,7 @@ describe('getRoleManifestGrantsNotCoveredBy', () => {
       getRoleManifestGrantsNotCoveredBy({
         role,
         superset,
-        toolPermissionFlagUniversalIdentifiers: [],
+        ...NO_APPLICATION_PERMISSION_FLAGS,
       }),
     ).toEqual([]);
   });
@@ -60,7 +67,7 @@ describe('getRoleManifestGrantsNotCoveredBy', () => {
       getRoleManifestGrantsNotCoveredBy({
         role,
         superset,
-        toolPermissionFlagUniversalIdentifiers: [],
+        ...NO_APPLICATION_PERMISSION_FLAGS,
       }),
     ).toEqual([
       { type: 'ALL_OBJECT_RECORDS', action: 'canUpdateObjectRecords' },
@@ -90,7 +97,7 @@ describe('getRoleManifestGrantsNotCoveredBy', () => {
       getRoleManifestGrantsNotCoveredBy({
         role,
         superset,
-        toolPermissionFlagUniversalIdentifiers: [],
+        ...NO_APPLICATION_PERMISSION_FLAGS,
       }),
     ).toEqual([
       {
@@ -119,7 +126,7 @@ describe('getRoleManifestGrantsNotCoveredBy', () => {
       getRoleManifestGrantsNotCoveredBy({
         role,
         superset,
-        toolPermissionFlagUniversalIdentifiers: [],
+        ...NO_APPLICATION_PERMISSION_FLAGS,
       }),
     ).toEqual([
       {
@@ -130,12 +137,11 @@ describe('getRoleManifestGrantsNotCoveredBy', () => {
     ]);
   });
 
-  it('covers a tool flag through canAccessAllTools and a settings flag through canUpdateAllSettings', () => {
+  it('covers a Twenty flag only through the role-wide switch of its type', () => {
     const role = buildRole({
       permissionFlagUniversalIdentifiers: [
         SystemPermissionFlag.AI,
         SystemPermissionFlag.DATA_MODEL,
-        'custom-tool-flag',
       ],
     });
 
@@ -146,7 +152,7 @@ describe('getRoleManifestGrantsNotCoveredBy', () => {
           canAccessAllTools: true,
           canUpdateAllSettings: true,
         }),
-        toolPermissionFlagUniversalIdentifiers: ['custom-tool-flag'],
+        ...NO_APPLICATION_PERMISSION_FLAGS,
       }),
     ).toEqual([]);
 
@@ -154,18 +160,152 @@ describe('getRoleManifestGrantsNotCoveredBy', () => {
       getRoleManifestGrantsNotCoveredBy({
         role,
         superset: buildRole({ canAccessAllTools: true }),
-        toolPermissionFlagUniversalIdentifiers: [],
+        ...NO_APPLICATION_PERMISSION_FLAGS,
       }),
     ).toEqual([
       {
         type: 'PERMISSION_FLAG',
         permissionFlagUniversalIdentifier: SystemPermissionFlag.DATA_MODEL,
       },
+    ]);
+  });
+
+  it('never covers a flag of the application through the role-wide switches', () => {
+    expect(
+      getRoleManifestGrantsNotCoveredBy({
+        role: buildRole({ permissionFlagUniversalIdentifiers: [APP_FLAG] }),
+        superset: buildRole({
+          canAccessAllTools: true,
+          canUpdateAllSettings: true,
+        }),
+        applicationUniversalIdentifier: APPLICATION,
+        applicationPermissionFlags: [{ universalIdentifier: APP_FLAG }],
+      }),
+    ).toEqual([
+      { type: 'PERMISSION_FLAG', permissionFlagUniversalIdentifier: APP_FLAG },
+    ]);
+  });
+
+  it.each([
+    {
+      title: 'an explicit flag',
+      superset: buildRole({ permissionFlagUniversalIdentifiers: [APP_FLAG] }),
+    },
+    {
+      title: 'every flag of the application',
+      superset: buildRole({
+        applicationPermissions: [
+          {
+            applicationUniversalIdentifier: APPLICATION,
+            canAccessApplication: true,
+            canAccessAllPermissionFlags: true,
+          },
+        ],
+      }),
+    },
+    {
+      title: 'access to all applications',
+      superset: buildRole({ canAccessAllApplications: true }),
+    },
+  ])('covers a flag of the application through $title', ({ superset }) => {
+    expect(
+      getRoleManifestGrantsNotCoveredBy({
+        role: buildRole({ permissionFlagUniversalIdentifiers: [APP_FLAG] }),
+        superset,
+        applicationUniversalIdentifier: APPLICATION,
+        applicationPermissionFlags: [{ universalIdentifier: APP_FLAG }],
+      }),
+    ).toEqual([]);
+  });
+
+  it('lets an application entry override access to all applications', () => {
+    expect(
+      getRoleManifestGrantsNotCoveredBy({
+        role: buildRole({ permissionFlagUniversalIdentifiers: [APP_FLAG] }),
+        superset: buildRole({
+          canAccessAllApplications: true,
+          applicationPermissions: [
+            {
+              applicationUniversalIdentifier: APPLICATION,
+              canAccessApplication: true,
+              canAccessAllPermissionFlags: false,
+            },
+          ],
+        }),
+        applicationUniversalIdentifier: APPLICATION,
+        applicationPermissionFlags: [{ universalIdentifier: APP_FLAG }],
+      }),
+    ).toEqual([
+      { type: 'PERMISSION_FLAG', permissionFlagUniversalIdentifier: APP_FLAG },
+    ]);
+  });
+
+  it('reports application access the superset does not give', () => {
+    expect(
+      getRoleManifestGrantsNotCoveredBy({
+        role: buildRole({
+          canAccessAllApplications: true,
+          applicationPermissions: [
+            {
+              applicationUniversalIdentifier: OTHER_APPLICATION,
+              canAccessApplication: true,
+              canAccessAllPermissionFlags: true,
+            },
+          ],
+        }),
+        superset: buildRole({
+          applicationPermissions: [
+            {
+              applicationUniversalIdentifier: OTHER_APPLICATION,
+              canAccessApplication: true,
+            },
+          ],
+        }),
+        ...NO_APPLICATION_PERMISSION_FLAGS,
+      }),
+    ).toEqual([
+      { type: 'ALL_APPLICATIONS' },
       {
-        type: 'PERMISSION_FLAG',
-        permissionFlagUniversalIdentifier: 'custom-tool-flag',
+        type: 'APPLICATION',
+        applicationUniversalIdentifier: OTHER_APPLICATION,
+        action: 'canAccessAllPermissionFlags',
       },
     ]);
+  });
+
+  it('accepts an application the superset reaches through access to all applications', () => {
+    expect(
+      getRoleManifestGrantsNotCoveredBy({
+        role: buildRole({
+          applicationPermissions: [
+            {
+              applicationUniversalIdentifier: OTHER_APPLICATION,
+              canAccessApplication: true,
+            },
+          ],
+        }),
+        superset: buildRole({ canAccessAllApplications: true }),
+        ...NO_APPLICATION_PERMISSION_FLAGS,
+      }),
+    ).toEqual([]);
+  });
+
+  it('reports inbox access under either of its names', () => {
+    expect(
+      getRoleManifestGrantsNotCoveredBy({
+        role: buildRole({ canAccessAllAgentChatChannels: true }),
+        superset: buildRole(),
+        ...NO_APPLICATION_PERMISSION_FLAGS,
+      }),
+    ).toEqual([{ type: 'ALL_INBOX_CHANNELS' }]);
+
+    expect(
+      getRoleManifestGrantsNotCoveredBy({
+        role: buildRole({ canAccessAllInboxChannels: true }),
+        superset: buildRole({ canAccessAllAgentChatChannels: true }),
+        ...NO_APPLICATION_PERMISSION_FLAGS,
+      }),
+    ).toEqual([]);
   });
 
   it('reports a field the superset restricts while the role reads it', () => {
@@ -207,7 +347,7 @@ describe('getRoleManifestGrantsNotCoveredBy', () => {
       getRoleManifestGrantsNotCoveredBy({
         role,
         superset,
-        toolPermissionFlagUniversalIdentifiers: [],
+        ...NO_APPLICATION_PERMISSION_FLAGS,
       }),
     ).toEqual([
       {
@@ -270,7 +410,7 @@ describe('getRoleManifestGrantsNotCoveredBy', () => {
         getRoleManifestGrantsNotCoveredBy({
           role,
           superset,
-          toolPermissionFlagUniversalIdentifiers: [],
+          ...NO_APPLICATION_PERMISSION_FLAGS,
         }),
       ).toEqual([
         { type: 'ROW_LEVEL_RESTRICTION', objectUniversalIdentifier: PERSON },
@@ -287,7 +427,7 @@ describe('getRoleManifestGrantsNotCoveredBy', () => {
         getRoleManifestGrantsNotCoveredBy({
           role,
           superset,
-          toolPermissionFlagUniversalIdentifiers: [],
+          ...NO_APPLICATION_PERMISSION_FLAGS,
         }),
       ).toEqual([]);
     });
@@ -308,7 +448,7 @@ describe('getRoleManifestGrantsNotCoveredBy', () => {
           getRoleManifestGrantsNotCoveredBy({
             role,
             superset,
-            toolPermissionFlagUniversalIdentifiers: [],
+            ...NO_APPLICATION_PERMISSION_FLAGS,
           }),
         ).toEqual([
           { type: 'ROW_LEVEL_RESTRICTION', objectUniversalIdentifier: PERSON },
@@ -327,7 +467,7 @@ describe('getRoleManifestGrantsNotCoveredBy', () => {
         getRoleManifestGrantsNotCoveredBy({
           role,
           superset,
-          toolPermissionFlagUniversalIdentifiers: [],
+          ...NO_APPLICATION_PERMISSION_FLAGS,
         }),
       ).toEqual([
         { type: 'ROW_LEVEL_RESTRICTION', objectUniversalIdentifier: PERSON },
@@ -344,7 +484,7 @@ describe('getRoleManifestGrantsNotCoveredBy', () => {
         getRoleManifestGrantsNotCoveredBy({
           role,
           superset: buildRole({ objectPermissions: [readablePerson] }),
-          toolPermissionFlagUniversalIdentifiers: [],
+          ...NO_APPLICATION_PERMISSION_FLAGS,
         }),
       ).toEqual([]);
     });

@@ -66,15 +66,15 @@ export class ApplicationGrantRoleLookupService {
   }): Promise<string | undefined> {
     const workspaceCustomApplicationId =
       await this.findWorkspaceCustomApplicationIdOrThrow(workspaceId);
-    const { flatRoleTargetByApplicationIdMaps } =
-      await this.workspaceCacheService.getOrRecompute(workspaceId, [
-        'flatRoleTargetByApplicationIdMaps',
-      ]);
+    const { roleIdsByTarget } = await this.workspaceCacheService.getOrRecompute(
+      workspaceId,
+      ['roleIdsByTarget'],
+    );
 
     return resolveApplicationGrantRoleId({
       flatApplication,
       workspaceCustomApplicationId,
-      flatRoleTargetByApplicationIdMaps,
+      roleIdsByTarget,
     });
   }
 
@@ -90,10 +90,10 @@ export class ApplicationGrantRoleLookupService {
   }> {
     const workspaceCustomApplicationId =
       await this.findWorkspaceCustomApplicationIdOrThrow(workspaceId);
-    const { flatApplicationMaps, flatRoleTargetByApplicationIdMaps } =
+    const { flatApplicationMaps, roleIdsByTarget } =
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
         'flatApplicationMaps',
-        'flatRoleTargetByApplicationIdMaps',
+        'roleIdsByTarget',
       ]);
     const resolvedApplicationId = applicationId ?? workspaceCustomApplicationId;
     const flatApplication = flatApplicationMaps.byId[resolvedApplicationId];
@@ -110,7 +110,7 @@ export class ApplicationGrantRoleLookupService {
       grantRoleId: resolveApplicationGrantRoleId({
         flatApplication,
         workspaceCustomApplicationId,
-        flatRoleTargetByApplicationIdMaps,
+        roleIdsByTarget,
       }),
     };
   }

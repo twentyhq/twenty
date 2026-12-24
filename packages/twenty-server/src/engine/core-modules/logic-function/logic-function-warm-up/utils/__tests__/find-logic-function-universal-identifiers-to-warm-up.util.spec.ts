@@ -23,6 +23,7 @@ describe('findLogicFunctionUniversalIdentifiersToWarmUp', () => {
               timeoutSeconds: 300,
               jobFailureHandlerName: null,
               retryLimit: null,
+              requiredPermissionFlagUniversalIdentifiers: [],
               checksum: null,
               isBuildUpToDate: false,
               executionMode: LogicFunctionExecutionMode.LIVE,

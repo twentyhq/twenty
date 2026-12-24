@@ -1,11 +1,11 @@
 import { type PermissionSummaryItem } from '@/marketplace/types/PermissionSummaryItem';
 import { type PermissionSummaryRole } from '@/marketplace/types/PermissionSummaryRole';
 import { type RecordAccess } from '@/marketplace/types/RecordAccess';
+import { buildApplicationPermissionSummary } from '@/marketplace/utils/buildApplicationPermissionSummary';
 import { buildObjectRecordsPermissionSummary } from '@/marketplace/utils/buildObjectRecordsPermissionSummary';
 import { buildPermissionFlagSummary } from '@/marketplace/utils/buildPermissionFlagSummary';
 import { getRecordAccessLabel } from '@/marketplace/utils/getRecordAccessLabel';
 import { t } from '@lingui/core/macro';
-import { getInboxChannelPermission } from 'twenty-shared/application';
 import { SystemPermissionFlag } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 import {
@@ -18,6 +18,7 @@ import {
 type BuildPermissionSummaryOptions = {
   defaultRole: PermissionSummaryRole;
   objectLabelsByUniversalIdentifier?: Record<string, string>;
+  applicationNamesByUniversalIdentifier?: Record<string, string>;
   appObjectUniversalIdentifiers?: ReadonlySet<string>;
 };
 
@@ -36,10 +37,10 @@ const getRoleAccess = ({
 export const buildPermissionSummaryFromRoleManifest = ({
   defaultRole,
   objectLabelsByUniversalIdentifier = {},
+  applicationNamesByUniversalIdentifier = {},
   appObjectUniversalIdentifiers = new Set(),
 }: BuildPermissionSummaryOptions): PermissionSummaryItem[] => {
   const roleAccess = getRoleAccess(defaultRole);
-  const canAccessAllInboxChannels = getInboxChannelPermission(defaultRole);
 
   const roleWithoutAppObjectPermissions: PermissionSummaryRole = {
     ...defaultRole,
@@ -79,9 +80,13 @@ export const buildPermissionSummaryFromRoleManifest = ({
     ...(defaultRole.canAccessAllTools
       ? [{ Icon: IconTool, label: t`Use all tools` }]
       : []),
-    ...(canAccessAllInboxChannels
+    ...(defaultRole.canAccessAllInboxChannels
       ? [{ Icon: IconHash, label: t`Read and reply in all channels` }]
       : []),
+    ...buildApplicationPermissionSummary({
+      defaultRole,
+      applicationNamesByUniversalIdentifier,
+    }),
     ...buildPermissionFlagSummary(
       permissionFlagUniversalIdentifiers.filter(
         (flag) => flag !== SystemPermissionFlag.DATA_MODEL,

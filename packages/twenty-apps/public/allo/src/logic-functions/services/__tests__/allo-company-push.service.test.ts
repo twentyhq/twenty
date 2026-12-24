@@ -81,6 +81,17 @@ describe('AlloCompanyPushService', () => {
     expect(savedAlloCompanyId()).toBe('com-created-1');
   });
 
+  it('should send the current name and website of the remembered company', async () => {
+    allo.fake.addCompanies([{ id: 'com-1', name: 'Old name' }]);
+    twenty.fake.seed({
+      collection: 'companies',
+      records: [{ id: COMPANY_ID, alloCompanyId: 'com-1' }],
+    });
+
+    await expect(findOrCreateAlloCompanyId()).resolves.toBe('com-1');
+    expect(allo.fake.listCompanies()).toEqual([{ id: 'com-1', ...COMPANY }]);
+  });
+
   it('should find or create the company again when Allo no longer has the remembered one', async () => {
     twenty.fake.seed({
       collection: 'companies',
