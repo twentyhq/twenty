@@ -1,14 +1,11 @@
 import { isNonEmptyString } from '@sniptt/guards';
-import { CoreApiClient } from 'twenty-client-sdk/core';
+import { enqueueJobs } from 'twenty-sdk/logic-function';
 
-import { findCallRecordingFieldStatesOrThrow } from 'src/logic-functions/data/find-call-recording-field-states-or-throw.util';
-import { type FirefliesWebhookResult } from 'src/logic-functions/types/fireflies-webhook-payload.type';
-import { computeCallRecordingIdForFirefliesMeeting } from 'src/logic-functions/utils/compute-call-recording-id-for-fireflies-meeting';
-import { getFirefliesApiKey } from 'src/logic-functions/utils/get-fireflies-api-key';
+import { FIREFLIES_SYNC_WEBHOOK_EVENT_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
+import { FIREFLIES_JOB_RETRY_LIMIT } from 'src/logic-functions/constants/fireflies-job-retry-limit.constant';
 import { type FirefliesSyncableField } from 'src/logic-functions/types/fireflies-syncable-field.type';
-import { isRetryableFirefliesApiStatus } from 'src/logic-functions/utils/is-retryable-fireflies-api-status.util';
-import { syncFirefliesCallToCallRecording } from 'src/logic-functions/utils/sync-fireflies-call-to-call-recording.util';
-import { isDefined } from 'src/utils/is-defined';
+import { type FirefliesWebhookResult } from 'src/logic-functions/types/fireflies-webhook-payload.type';
+import { getFirefliesApiKey } from 'src/logic-functions/utils/get-fireflies-api-key';
 
 const TRANSCRIPT_READY_EVENT = 'meeting.transcribed';
 const SUMMARY_READY_EVENT = 'meeting.summarized';
@@ -49,41 +46,17 @@ export const firefliesWebhookHandler = async ({
     return { error: apiKeyResult.error, meetingId };
   }
 
-  const coreApiClient = new CoreApiClient();
-  const callRecordingId = computeCallRecordingIdForFirefliesMeeting(meetingId);
-  const callRecordingFieldStates = await findCallRecordingFieldStatesOrThrow({
-    coreApiClient,
-    callRecordingIds: [callRecordingId],
-  });
-  const syncResult = await syncFirefliesCallToCallRecording({
-    apiKey: apiKeyResult.apiKey,
-    coreApiClient,
-    transcriptId: meetingId,
-    field,
-    callRecordingFieldState: callRecordingFieldStates.get(callRecordingId),
+  const { enqueued } = await enqueueJobs({
+    logicFunctionUniversalIdentifier:
+      FIREFLIES_SYNC_WEBHOOK_EVENT_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
+    jobs: [{ payload: { meetingId, field } }],
+    retryLimit: FIREFLIES_JOB_RETRY_LIMIT,
   });
 
-  if (syncResult.status === 'error') {
-    // A missing status is a failed Twenty write. Throwing answers 500, so Fireflies redelivers.
-    if (
-      !isDefined(syncResult.httpStatus) ||
-      isRetryableFirefliesApiStatus(syncResult.httpStatus)
-    ) {
-      throw new Error(syncResult.error);
-    }
-
-    return { error: syncResult.error, meetingId };
+  // Throwing answers 500, so Fireflies redelivers.
+  if (!enqueued) {
+    throw new Error('Failed to enqueue the Fireflies webhook event');
   }
 
-  if (syncResult.status === 'skipped') {
-    return { skipped: true, reason: syncResult.reason, meetingId };
-  }
-
-  return {
-    action: 'updated',
-    field: syncResult.field,
-    callRecordingId: syncResult.callRecordingId,
-    calendarEventId: syncResult.calendarEventId,
-    meetingId,
-  };
+  return { action: 'enqueued', field, meetingId };
 };

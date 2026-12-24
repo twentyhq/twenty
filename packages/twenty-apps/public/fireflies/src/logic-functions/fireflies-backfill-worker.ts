@@ -3,14 +3,14 @@ import { defineLogicFunction } from 'twenty-sdk/define';
 import { FIREFLIES_BACKFILL_WORKER_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { FIREFLIES_BACKFILL_TIMEOUT_SECONDS } from 'src/logic-functions/constants/fireflies-backfill-timeout-seconds.constant';
 import { firefliesBackfillHandler } from 'src/logic-functions/handlers/fireflies-backfill-handler';
-import { firefliesBackfillRequestBodySchema } from 'src/logic-functions/schemas/fireflies-backfill-request-body.schema';
+import { firefliesBackfillWorkerPayloadSchema } from 'src/logic-functions/schemas/fireflies-backfill-worker-payload.schema';
 import { type FirefliesBackfillResult } from 'src/logic-functions/types/fireflies-backfill-result.type';
 
 const firefliesBackfillWorkerHandler = async (
   payload: unknown,
 ): Promise<FirefliesBackfillResult> => {
   const payloadParseResult =
-    firefliesBackfillRequestBodySchema.safeParse(payload);
+    firefliesBackfillWorkerPayloadSchema.safeParse(payload);
 
   if (!payloadParseResult.success) {
     throw new Error('Fireflies backfill worker requires a valid days window');
@@ -18,6 +18,8 @@ const firefliesBackfillWorkerHandler = async (
 
   const firefliesBackfillResult = await firefliesBackfillHandler({
     windowDays: payloadParseResult.data.days,
+    requestedAtMilliseconds: payloadParseResult.data.requestedAtMilliseconds,
+    requeueAttempt: payloadParseResult.data.requeueAttempt,
   });
 
   console.log(

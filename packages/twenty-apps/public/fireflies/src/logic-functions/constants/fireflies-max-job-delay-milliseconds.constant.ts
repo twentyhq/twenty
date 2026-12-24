@@ -1,0 +1,1 @@
+export const FIREFLIES_MAX_JOB_DELAY_MILLISECONDS = 7 * 24 * 60 * 60 * 1_000;

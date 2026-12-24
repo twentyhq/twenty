@@ -1,0 +1,1 @@
+export const FIREFLIES_JOB_RETRY_LIMIT = 2;

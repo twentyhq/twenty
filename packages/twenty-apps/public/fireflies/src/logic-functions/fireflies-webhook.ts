@@ -56,7 +56,7 @@ export default defineLogicFunction({
   universalIdentifier: FIREFLIES_WEBHOOK_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
   name: 'fireflies-webhook',
   description:
-    'Receives Fireflies webhook events when a transcript or summary is ready, then upserts a CallRecording record linked to the matching CalendarEvent.',
+    'Verifies Fireflies webhook events and enqueues a job that syncs the ready transcript or summary into a CallRecording.',
   timeoutSeconds: 60,
   handler: firefliesWebhookRouteHandler,
   httpRouteTriggerSettings: {

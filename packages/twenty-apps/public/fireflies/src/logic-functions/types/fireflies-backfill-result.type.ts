@@ -5,6 +5,7 @@ export type FirefliesBackfillResult =
       outcome: typeof FIREFLIES_BACKFILL_OUTCOME.NOT_CONFIGURED;
       error: string;
     }
+  | { outcome: typeof FIREFLIES_BACKFILL_OUTCOME.REQUEUED }
   | {
       outcome: typeof FIREFLIES_BACKFILL_OUTCOME.COMPLETED;
       fromDate: string;

@@ -46,6 +46,7 @@ export const listFirefliesTranscriptIds = async ({
         ok: false,
         status: listFirefliesTranscriptsResult.status,
         errorMessage: listFirefliesTranscriptsResult.errorMessage,
+        retryAfterMilliseconds,
       };
     }
 

@@ -1,9 +1,11 @@
 import { CoreApiClient } from 'twenty-client-sdk/core';
 import { RetryableLogicFunctionError } from 'twenty-sdk/logic-function';
 
+import { FIREFLIES_BACKFILL_BATCH_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
+import { FIREFLIES_BATCH_MAX_REQUEUE_ATTEMPTS } from 'src/logic-functions/constants/fireflies-batch-max-requeue-attempts.constant';
 import { FIREFLIES_BACKFILL_BATCH_SIZE } from 'src/logic-functions/constants/fireflies-backfill-batch-size.constant';
 import { enqueueFirefliesBackfillBatchJobsOrThrow } from 'src/logic-functions/data/enqueue-fireflies-backfill-batch-jobs-or-throw.util';
-import { requeueRateLimitedFirefliesBatchOrThrow } from 'src/logic-functions/data/requeue-rate-limited-fireflies-batch-or-throw.util';
+import { requeueRateLimitedFirefliesJobOrThrow } from 'src/logic-functions/data/requeue-rate-limited-fireflies-job-or-throw.util';
 import { importMissingFirefliesCalls } from 'src/logic-functions/flows/import-missing-fireflies-calls.util';
 import { firefliesBackfillBatchPayloadSchema } from 'src/logic-functions/schemas/fireflies-backfill-batch-payload.schema';
 import { type ImportMissingFirefliesCallsResult } from 'src/logic-functions/types/import-missing-fireflies-calls-result.type';
@@ -69,9 +71,15 @@ export const firefliesBackfillBatchHandler = async (
   });
 
   if (importMissingFirefliesCallsResult.status === 'rate-limited') {
-    await requeueRateLimitedFirefliesBatchOrThrow({
-      transcriptIds: importMissingFirefliesCallsResult.remainingTranscriptIds,
+    await requeueRateLimitedFirefliesJobOrThrow({
+      logicFunctionUniversalIdentifier:
+        FIREFLIES_BACKFILL_BATCH_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
+      payload: {
+        transcriptIds: importMissingFirefliesCallsResult.remainingTranscriptIds,
+        isWaitingForRateLimit: true,
+      },
       requeueAttempt,
+      maxRequeueAttempts: FIREFLIES_BATCH_MAX_REQUEUE_ATTEMPTS,
       retryAfterMilliseconds:
         importMissingFirefliesCallsResult.retryAfterMilliseconds,
     });

@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { RetryableLogicFunctionError } from 'twenty-sdk/logic-function';
 
+import { FIREFLIES_BACKFILL_WORKER_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import {
   buildListedTranscript,
   serveFirefliesApi,
@@ -30,6 +31,7 @@ describe('firefliesBackfillWorkerLogicFunction', () => {
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     vi.restoreAllMocks();
     vi.unstubAllGlobals();
     vi.unstubAllEnvs();
@@ -119,6 +121,59 @@ describe('firefliesBackfillWorkerLogicFunction', () => {
         LOGIC_FUNCTION_EXECUTION_CONTEXT,
       ),
     ).rejects.toBeInstanceOf(RetryableLogicFunctionError);
+  });
+
+  it('requeues the same window when listing hits a long rate limit', async () => {
+    vi.useFakeTimers({ now: Date.parse('2026-06-02T10:00:00.000Z') });
+    fetchMock.mockImplementation(
+      async () =>
+        new Response('rate limited', {
+          status: 429,
+          headers: { 'Retry-After': '86400' },
+        }),
+    );
+
+    const result = await firefliesBackfillWorkerLogicFunction.config.handler(
+      { days: 30 },
+      LOGIC_FUNCTION_EXECUTION_CONTEXT,
+    );
+
+    expect(result).toEqual({ outcome: 'requeued' });
+    expect(enqueueJobsMock).toHaveBeenCalledWith({
+      logicFunctionUniversalIdentifier:
+        FIREFLIES_BACKFILL_WORKER_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
+      jobs: [
+        {
+          payload: {
+            days: 30,
+            requestedAtMilliseconds: Date.parse('2026-06-02T10:00:00.000Z'),
+            requeueAttempt: 1,
+          },
+        },
+      ],
+      retryLimit: 2,
+      delayMs: 86_400_000,
+    });
+  });
+
+  it('keeps the requested window when a requeued job runs later', async () => {
+    serveFirefliesApi([[]], fetchMock);
+
+    const result = await firefliesBackfillWorkerLogicFunction.config.handler(
+      {
+        days: 1,
+        requestedAtMilliseconds: Date.parse('2026-06-02T10:00:00.000Z'),
+        requeueAttempt: 1,
+      },
+      LOGIC_FUNCTION_EXECUTION_CONTEXT,
+    );
+
+    expect(result).toEqual(
+      expect.objectContaining({
+        fromDate: '2026-06-01T10:00:00.000Z',
+        toDate: '2026-06-02T10:00:00.000Z',
+      }),
+    );
   });
 
   it('asks the queue to retry when Fireflies is unavailable', async () => {

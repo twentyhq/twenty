@@ -1,19 +1,27 @@
 import { RetryableLogicFunctionError } from 'twenty-sdk/logic-function';
 
 import { FIREFLIES_BACKFILL_OUTCOME } from 'src/constants/fireflies-backfill-outcome.constant';
+import { FIREFLIES_BACKFILL_WORKER_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { FIREFLIES_BACKFILL_BATCH_SIZE } from 'src/logic-functions/constants/fireflies-backfill-batch-size.constant';
+import { FIREFLIES_MAX_REQUEUE_ATTEMPTS } from 'src/logic-functions/constants/fireflies-max-requeue-attempts.constant';
 import { enqueueFirefliesBackfillBatches } from 'src/logic-functions/data/enqueue-fireflies-backfill-batches.util';
+import { requeueRateLimitedFirefliesJobOrThrow } from 'src/logic-functions/data/requeue-rate-limited-fireflies-job-or-throw.util';
 import { type FirefliesBackfillResult } from 'src/logic-functions/types/fireflies-backfill-result.type';
 import { buildFirefliesBackfillWindow } from 'src/logic-functions/utils/build-fireflies-backfill-window.util';
 import { getFirefliesApiKey } from 'src/logic-functions/utils/get-fireflies-api-key';
 import { isRetryableFirefliesApiStatus } from 'src/logic-functions/utils/is-retryable-fireflies-api-status.util';
 import { listFirefliesTranscriptIds } from 'src/logic-functions/utils/list-fireflies-transcript-ids.util';
 import { chunkIntoBatches } from 'src/utils/chunk-into-batches.util';
+import { isDefined } from 'src/utils/is-defined';
 
 export const firefliesBackfillHandler = async ({
   windowDays,
+  requestedAtMilliseconds = Date.now(),
+  requeueAttempt = 0,
 }: {
   windowDays: number;
+  requestedAtMilliseconds?: number;
+  requeueAttempt?: number;
 }): Promise<FirefliesBackfillResult> => {
   const apiKeyResult = getFirefliesApiKey();
 
@@ -26,7 +34,7 @@ export const firefliesBackfillHandler = async ({
 
   const { fromDate, toDate } = buildFirefliesBackfillWindow({
     windowDays,
-    nowMilliseconds: Date.now(),
+    nowMilliseconds: requestedAtMilliseconds,
   });
 
   const listFirefliesTranscriptIdsResult = await listFirefliesTranscriptIds({
@@ -36,11 +44,25 @@ export const firefliesBackfillHandler = async ({
   });
 
   if (!listFirefliesTranscriptIdsResult.ok) {
-    const { status, errorMessage } = listFirefliesTranscriptIdsResult;
+    const { status, errorMessage, retryAfterMilliseconds } =
+      listFirefliesTranscriptIdsResult;
+
+    if (isDefined(retryAfterMilliseconds)) {
+      await requeueRateLimitedFirefliesJobOrThrow({
+        logicFunctionUniversalIdentifier:
+          FIREFLIES_BACKFILL_WORKER_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
+        payload: { days: windowDays, requestedAtMilliseconds },
+        requeueAttempt,
+        maxRequeueAttempts: FIREFLIES_MAX_REQUEUE_ATTEMPTS,
+        retryAfterMilliseconds,
+      });
+
+      return { outcome: FIREFLIES_BACKFILL_OUTCOME.REQUEUED };
+    }
+
     const message = `Fireflies backfill listing failed: ${errorMessage}`;
 
-    // The listing already waited out short rate limits, and job retries only back off for seconds.
-    throw status !== 429 && isRetryableFirefliesApiStatus(status)
+    throw isRetryableFirefliesApiStatus(status)
       ? new RetryableLogicFunctionError(message)
       : new Error(message);
   }

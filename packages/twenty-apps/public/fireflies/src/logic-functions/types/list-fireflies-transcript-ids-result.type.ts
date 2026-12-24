@@ -7,4 +7,5 @@ export type ListFirefliesTranscriptIdsResult =
       ok: false;
       status: number;
       errorMessage: string;
+      retryAfterMilliseconds?: number;
     };

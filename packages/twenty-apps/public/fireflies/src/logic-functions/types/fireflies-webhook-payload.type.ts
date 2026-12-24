@@ -1,3 +1,5 @@
+import { type FirefliesSyncableField } from 'src/logic-functions/types/fireflies-syncable-field.type';
+
 export type FirefliesWebhookPayload = {
   event: string;
   meeting_id: string;
@@ -5,15 +7,7 @@ export type FirefliesWebhookPayload = {
   client_reference_id?: string | null;
 };
 
-export type FirefliesSyncedField = 'transcript' | 'summary';
-
 export type FirefliesWebhookResult =
-  | {
-      action: 'updated';
-      field: FirefliesSyncedField;
-      callRecordingId: string;
-      calendarEventId?: string;
-      meetingId: string;
-    }
+  | { action: 'enqueued'; field: FirefliesSyncableField; meetingId: string }
   | { skipped: true; reason: string; meetingId?: string }
   | { error: string; meetingId?: string };

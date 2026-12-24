@@ -1,0 +1,1 @@
+export const FIREFLIES_MAX_REQUEUE_ATTEMPTS = 3;

@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { RetryableLogicFunctionError } from 'twenty-sdk/logic-function';
 
 import { FIREFLIES_BACKFILL_BATCH_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
-import { FIREFLIES_BACKFILL_MAX_REQUEUE_ATTEMPTS } from 'src/logic-functions/constants/fireflies-backfill-max-requeue-attempts.constant';
+import { FIREFLIES_BATCH_MAX_REQUEUE_ATTEMPTS } from 'src/logic-functions/constants/fireflies-batch-max-requeue-attempts.constant';
 import {
   answerTwentyQueries,
   serveFirefliesApi,
@@ -184,11 +184,11 @@ describe('firefliesBackfillBatchLogicFunction', () => {
       firefliesBackfillBatchLogicFunction.config.handler(
         {
           transcriptIds: ['call-1'],
-          requeueAttempt: FIREFLIES_BACKFILL_MAX_REQUEUE_ATTEMPTS,
+          requeueAttempt: FIREFLIES_BATCH_MAX_REQUEUE_ATTEMPTS,
         },
         LOGIC_FUNCTION_EXECUTION_CONTEXT,
       ),
-    ).rejects.toThrow('still rate limited');
+    ).rejects.toThrow('still rate limiting');
     expect(enqueueJobsMock).not.toHaveBeenCalled();
   });
 
