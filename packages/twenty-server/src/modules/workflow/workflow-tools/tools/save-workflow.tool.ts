@@ -147,7 +147,8 @@ const compactSavedWorkflowOutput = (output: ToolOutput): ToolOutput => {
 - Without coreWorkflowId it creates a workflow (name is required).
 - With coreWorkflowId it replaces the workflow's draft with this graph. A workflow without a draft (active or deactivated) gets a new draft, and its published version keeps running until the draft is activated. Read the graph with get_workflow, change it, and send it back whole: steps left out are removed.
 - Connections come from each step's nextStepIds, IF_ELSE branches and ITERATOR loop settings, as get_workflow returns them; edges adds connections on top, which is the simplest way to wire a new graph.
-- Every save runs the check activation runs and returns the issues to fix, plus output schemas when they fit. dryRun: true runs the same checks and saves nothing.
+- If the user wants a result stored on a record, inspect the target object's fields before choosing a destination or declaring it missing. Include an explicit write on each applicable path. Branching alone leaves the record unchanged.
+- Saves return activation issues and output schemas when they fit. Use dryRun: true to validate without saving. Save only when authorized and get approval before changing the target object's schema.
 - activate: true activates the saved version when it has no issues.
 
 CRITICAL SCHEMA REQUIREMENTS:
