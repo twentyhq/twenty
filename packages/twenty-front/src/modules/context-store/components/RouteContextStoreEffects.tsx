@@ -7,7 +7,6 @@ import { lastVisitedViewPerObjectMetadataItemState } from '@/navigation/states/l
 import { objectMetadataItemsSelector } from '@/object-metadata/states/objectMetadataItemsSelector';
 import { useAtomFamilySelectorValue } from '@/ui/utilities/state/jotai/hooks/useAtomFamilySelectorValue';
 import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
-import { SINGLE_VIEW_SEARCH_PARAMETER } from '@/views/single-view/constants/SingleViewSearchParameter';
 import { ObjectViewsLoadEffect } from '@/views/components/ObjectViewsLoadEffect';
 import { viewsSelector } from '@/views/states/selectors/viewsSelector';
 import { matchRoutes, useLocation, useSearchParams } from 'react-router-dom';
@@ -34,7 +33,6 @@ export const RouteContextStoreEffects = () => {
     shouldComputeContextStore,
     objectMetadataItem,
     viewId,
-    isSingleView,
     isRecordIndexPage,
     isRecordShowPage,
     isStandalonePage,
@@ -44,8 +42,6 @@ export const RouteContextStoreEffects = () => {
     routePath: routeMatch?.route.path,
     routeParams: routeMatch?.params,
     viewIdFromQueryParams: searchParams.get('viewId'),
-    isSingleViewInQueryParams:
-      searchParams.get(SINGLE_VIEW_SEARCH_PARAMETER) === 'true',
     objectMetadataItems,
     views,
     lastVisitedViewPerObjectMetadataItem,
@@ -62,7 +58,6 @@ export const RouteContextStoreEffects = () => {
       {shouldComputeContextStore && (
         <RouteContextStoreValuesEffect
           viewId={viewId}
-          isSingleView={isSingleView}
           objectMetadataItem={objectMetadataItem}
           isRecordIndexPage={isRecordIndexPage}
           isRecordShowPage={isRecordShowPage}

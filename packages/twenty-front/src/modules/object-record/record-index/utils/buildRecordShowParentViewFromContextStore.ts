@@ -3,7 +3,6 @@ import { isDefined } from 'twenty-shared/utils';
 
 import { contextStoreCurrentObjectMetadataItemIdComponentState } from '@/context-store/states/contextStoreCurrentObjectMetadataItemIdComponentState';
 import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
-import { contextStoreIsSingleViewComponentState } from '@/context-store/states/contextStoreIsSingleViewComponentState';
 import { type ContextStoreRecordShowParentView } from '@/context-store/types/ContextStoreRecordShowParentView';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { buildRecordShowParentView } from '@/object-record/record-index/utils/buildRecordShowParentView';
@@ -48,10 +47,5 @@ export const buildRecordShowParentViewFromContextStore = ({
     ),
     objectMetadataItem,
     currentViewId,
-    isSingleView: store.get(
-      contextStoreIsSingleViewComponentState.atomFamily({
-        instanceId: contextStoreInstanceId,
-      }),
-    ),
   });
 };

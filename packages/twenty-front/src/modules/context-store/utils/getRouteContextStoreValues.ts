@@ -15,7 +15,6 @@ export const getRouteContextStoreValues = ({
   routePath,
   routeParams,
   viewIdFromQueryParams,
-  isSingleViewInQueryParams,
   objectMetadataItems,
   views,
   lastVisitedViewPerObjectMetadataItem,
@@ -25,7 +24,6 @@ export const getRouteContextStoreValues = ({
   routePath: string | undefined;
   routeParams: Params | undefined;
   viewIdFromQueryParams: string | null;
-  isSingleViewInQueryParams: boolean;
   objectMetadataItems: EnrichedObjectMetadataItem[];
   views: Pick<View, 'id' | 'objectMetadataId' | 'key' | 'type' | 'position'>[];
   lastVisitedViewPerObjectMetadataItem: Record<string, string> | null;
@@ -117,8 +115,6 @@ export const getRouteContextStoreValues = ({
       isViewsMetadataUpToDate,
     objectMetadataItem,
     viewId: isCoreWorkflowPage || isAiChatPage ? undefined : viewId,
-    isSingleView:
-      isSingleViewInQueryParams && isDefined(usableViewIdFromQueryParams),
     isRecordIndexPage,
     isRecordShowPage,
     isStandalonePage,
