@@ -1,5 +1,8 @@
+import { InjectDataSource } from '@nestjs/typeorm';
+
 import { Command } from 'nest-commander';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
+import { DataSource } from 'typeorm';
 
 import { ProvisionedWorkspaceCommandRunner } from 'src/database/commands/command-runners/provisioned-workspace.command-runner';
 import { WorkspaceIteratorService } from 'src/database/commands/command-runners/workspace-iterator.service';
@@ -25,6 +28,7 @@ export class BackfillWorkflowRunAsCommand extends ProvisionedWorkspaceCommandRun
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly applicationService: ApplicationService,
     private readonly roleTargetService: RoleTargetService,
+    @InjectDataSource() private readonly dataSource: DataSource,
   ) {
     super(workspaceIteratorService);
   }
@@ -32,12 +36,7 @@ export class BackfillWorkflowRunAsCommand extends ProvisionedWorkspaceCommandRun
   override async runOnWorkspace({
     workspaceId,
     options,
-    dataSource,
   }: RunOnWorkspaceArgs): Promise<void> {
-    if (!isDefined(dataSource)) {
-      throw new Error('A data source is required to store who workflows run as');
-    }
-
     const {
       flatWorkflowMaps,
       flatWorkspaceMemberMaps,
@@ -116,7 +115,7 @@ export class BackfillWorkflowRunAsCommand extends ProvisionedWorkspaceCommandRun
       });
     }
 
-    await dataSource.query(
+    await this.dataSource.query(
       `UPDATE core."workflow" AS "workflow"
        SET "runAs" = resolved."runAs"::jsonb
        FROM unnest($2::uuid[], $3::text[]) AS resolved(id, "runAs")

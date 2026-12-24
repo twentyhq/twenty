@@ -3,8 +3,8 @@ import { isUserAuthContext } from 'src/engine/core-modules/auth/guards/is-user-a
 import { InboxSharingService } from 'src/engine/metadata-modules/ai/ai-chat/services/inbox-sharing.service';
 import { InjectAgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/inject-agent-history-repository.decorator';
 import { AgentHistoryRepository } from 'src/engine/metadata-modules/ai/ai-history/repositories/agent-history-repository';
-import { Injectable } from '@nestjs/common';
-import { type ActorMetadata } from 'twenty-shared/types';
+import { Injectable, Logger } from '@nestjs/common';
+import { type ActorMetadata, type AvatarMetadata } from 'twenty-shared/types';
 
 import {
   InboxThreadConversationType,
@@ -33,6 +33,7 @@ import { AgentConversationWriterService } from 'src/engine/metadata-modules/ai/a
 import { AgentTitleGenerationService } from 'src/engine/metadata-modules/ai/ai-chat/services/agent-title-generation.service';
 import { type AgentHistoryTransactionScope } from 'src/engine/metadata-modules/ai/ai-history/types/agent-history-transaction-scope.type';
 import { isAgentTurnOpenedByOtherMember } from 'src/engine/metadata-modules/ai/ai-history/utils/is-agent-turn-opened-by-other-member.util';
+import { formatErrorWithCause } from 'src/utils/format-error-with-cause.util';
 
 type AddMessageArgs = {
   threadId: string;
@@ -46,6 +47,8 @@ type AddMessageArgs = {
 
 @Injectable()
 export class InboxService {
+  private readonly logger = new Logger(InboxService.name);
+
   constructor(
     @InjectAgentHistoryRepository('inboxThread')
     private readonly threadRepository: AgentHistoryRepository<InboxThreadWorkspaceEntity>,
@@ -488,11 +491,12 @@ export class InboxService {
       return null;
     }
 
-    const title = await this.titleGenerationService.generateThreadTitle(
-      messageContent,
-      workspaceId,
-      userWorkspaceId,
-    );
+    const { title, avatar } =
+      await this.titleGenerationService.generateThreadTitleAndAvatar(
+        messageContent,
+        workspaceId,
+        userWorkspaceId,
+      );
 
     await this.threadRepository.update(
       workspaceId,
@@ -500,11 +504,44 @@ export class InboxService {
       { title },
     );
 
+    if (isDefined(avatar)) {
+      await this.setAvatarOfThreadWithoutAvatar({
+        threadId,
+        avatar,
+        workspaceId,
+      });
+    }
+
     await this.threadRecordEventService.emitThreadUpdated({
       workspaceId,
       threadBefore: thread,
     });
 
     return title;
+  }
+
+  private async setAvatarOfThreadWithoutAvatar({
+    threadId,
+    avatar,
+    workspaceId,
+  }: {
+    threadId: string;
+    avatar: AvatarMetadata;
+    workspaceId: string;
+  }): Promise<void> {
+    try {
+      await this.threadRepository.update(
+        workspaceId,
+        {
+          id: threadId,
+          avatar: { iconName: IsNull(), emoji: IsNull(), files: IsNull() },
+        },
+        { avatar },
+      );
+    } catch (error) {
+      this.logger.warn(
+        `Could not set the generated avatar of inbox thread ${threadId} in workspace ${workspaceId}: ${formatErrorWithCause(error)}`,
+      );
+    }
   }
 }

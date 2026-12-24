@@ -69,3 +69,4 @@ export {
   StepperSwipeDeck,
   type StepperSwipeDeckProps,
 } from './StepperSwipeDeck';
+export { ToggleSwitch } from './ToggleSwitch';

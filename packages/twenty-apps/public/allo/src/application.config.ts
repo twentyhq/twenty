@@ -7,6 +7,7 @@ import {
 import {
   APPLICATION_UNIVERSAL_IDENTIFIER,
   CONTACT_CREATION_POLICY_VARIABLE_UNIVERSAL_IDENTIFIER,
+  CONTACT_SYNC_ENABLED_VARIABLE_UNIVERSAL_IDENTIFIER,
   NAME_MATCHING_ENABLED_VARIABLE_UNIVERSAL_IDENTIFIER,
 } from 'src/constants/universal-identifiers';
 
@@ -29,7 +30,7 @@ export default defineApplication({
     'xnqvjxlmomfcdnkluulj.supabase.co',
   ],
   applicationVariables: {
-    [ALLO_APPLICATION_VARIABLE_KEYS.nameMatchingEnabled]: {
+    [ALLO_APPLICATION_VARIABLE_KEYS.isNameMatchingEnabled]: {
       universalIdentifier: NAME_MATCHING_ENABLED_VARIABLE_UNIVERSAL_IDENTIFIER,
       label: 'Match callers by name',
       description:
@@ -46,14 +47,26 @@ export default defineApplication({
       type: FieldType.SELECT,
       options: [
         {
-          label: 'Calls made and received',
+          label: 'Outgoing and incoming calls',
           value: ALLO_CONTACT_CREATION_POLICY.outboundAndInbound,
         },
-        { label: 'Calls made', value: ALLO_CONTACT_CREATION_POLICY.outbound },
+        {
+          label: 'Outgoing calls',
+          value: ALLO_CONTACT_CREATION_POLICY.outbound,
+        },
         { label: 'Never', value: ALLO_CONTACT_CREATION_POLICY.none },
       ],
       isSecret: false,
       value: ALLO_CONTACT_CREATION_POLICY.outbound,
+    },
+    [ALLO_APPLICATION_VARIABLE_KEYS.isContactSyncEnabled]: {
+      universalIdentifier: CONTACT_SYNC_ENABLED_VARIABLE_UNIVERSAL_IDENTIFIER,
+      label: 'Contact sync to Allo',
+      description:
+        "Send your people and companies to Allo, so it shows who's calling.",
+      type: FieldType.BOOLEAN,
+      isSecret: false,
+      value: false,
     },
   },
 });

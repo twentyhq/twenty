@@ -4,6 +4,8 @@ import { AppConnectionHeader } from '@/applications/components/AppConnectionHead
 import { AuthorizeActionButtons } from '@/applications/components/AuthorizeActionButtons';
 import { type ApplicationBillingPrice } from '~/generated-metadata/graphql';
 import { useFormatApplicationBillingPriceAmount } from '@/marketplace/hooks/useFormatApplicationBillingPriceAmount';
+import { type PlanPriceInclusion } from '@/marketplace/types/PlanPriceInclusion';
+import { ApplicationPlanInclusionLine } from '@/marketplace/components/ApplicationPlanInclusionLine';
 import { buildApplicationBillingSummary } from '@/marketplace/utils/buildApplicationBillingSummary';
 import { buildApplicationCapabilitySummary } from '@/marketplace/utils/buildApplicationCapabilitySummary';
 import { buildApplicationIframeMediaPermissionSummary } from '@/marketplace/utils/buildApplicationIframeMediaPermissionSummary';
@@ -38,6 +40,7 @@ type SettingsApplicationInstallPermissionValidationModalProps = {
   requestedIframeMediaPermissions?: readonly IframeMediaPermission[];
   billsCredits?: boolean;
   billingPrices?: ApplicationBillingPrice[];
+  planPriceInclusions?: PlanPriceInclusion[] | null;
   isListed?: boolean;
   onAuthorize: () => void;
   isInstalling?: boolean;
@@ -111,6 +114,12 @@ const StyledPermissionRow = styled.div`
   padding: ${themeCssVariables.spacing[2]} 0;
 `;
 
+const StyledPermissionText = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: ${themeCssVariables.spacing['0.5']};
+`;
+
 const StyledPermissionIcon = styled.div`
   color: ${themeCssVariables.accent.accent9};
   display: flex;
@@ -166,6 +175,7 @@ export const SettingsApplicationInstallPermissionValidationModal = ({
   requestedIframeMediaPermissions = [],
   billsCredits = false,
   billingPrices,
+  planPriceInclusions,
   isListed = false,
   onAuthorize,
   isInstalling,
@@ -211,6 +221,7 @@ export const SettingsApplicationInstallPermissionValidationModal = ({
       ...buildApplicationBillingSummary({
         billsCredits,
         billingPrices: billingPrices ?? [],
+        planPriceInclusions: planPriceInclusions ?? [],
         formatAmount: formatApplicationBillingPriceAmount,
       }),
       ...rolePermissionItems,
@@ -229,6 +240,7 @@ export const SettingsApplicationInstallPermissionValidationModal = ({
     appObjectUniversalIdentifiers,
     billsCredits,
     billingPrices,
+    planPriceInclusions,
     formatApplicationBillingPriceAmount,
   ]);
 
@@ -316,7 +328,15 @@ export const SettingsApplicationInstallPermissionValidationModal = ({
                           </StyledPermissionLabel>
                         </Tooltip>
                       ) : (
-                        renderPermissionLabel(item)
+                        <StyledPermissionText>
+                          <div>{renderPermissionLabel(item)}</div>
+                          {item.planInclusionLabels?.map((label) => (
+                            <ApplicationPlanInclusionLine
+                              key={label}
+                              label={label}
+                            />
+                          ))}
+                        </StyledPermissionText>
                       )}
                     </StyledPermissionRow>
                   ))}

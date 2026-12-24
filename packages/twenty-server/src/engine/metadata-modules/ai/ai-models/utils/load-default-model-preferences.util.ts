@@ -21,19 +21,19 @@ export const DEFAULT_MODELS_BY_TIER: Record<AiModelTier, string[]> = {
   balanced: [
     'openai/gpt-6-luna@max',
     'google/gemini-4-hydrogen',
-    'anthropic/claude-haiku-5-5',
+    'anthropic/claude-haiku-5-5@high',
     'xai/grok-4.6@medium',
     'mistral/mistral-small-latest@high',
   ],
   smart: [
     'openai/gpt-6.2-sol',
     'google/gemini-4-neon',
-    'anthropic/claude-opus-5-5@high',
+    'anthropic/claude-opus-5-6@high',
     'xai/grok-4.6@high',
     'mistral/mistral-large-latest',
   ],
   extraSmart: [
-    'anthropic/claude-fable-5-2',
+    'anthropic/claude-opus-5-6@max',
     'google/gemini-4-neon',
     'openai/gpt-6.3-astra',
     'xai/grok-4.7',
