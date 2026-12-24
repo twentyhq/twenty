@@ -63,6 +63,14 @@ const REFERENCED_SKILL: ReferencedSkill = {
 };
 
 describe('buildFullSystemPrompt', () => {
+  it('distinguishes reversible edits from deletion approval without loading a skill', () => {
+    const prompt = buildPrompt();
+
+    expect(prompt).toContain('clearly requested reversible edits');
+    expect(prompt).toContain('check linked records');
+    expect(prompt).toContain('Wait for explicit approval of that selection');
+  });
+
   it('only adds component authoring guidance when preview is available', () => {
     const previewTool: ToolIndexEntry = {
       name: PREVIEW_FRONT_COMPONENT_TOOL_NAME,
