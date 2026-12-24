@@ -158,7 +158,7 @@ export class MessagingProviderMessageSenderService {
       payload,
       authContext: buildSystemAuthContext(workspaceId),
       shouldEnforceUsageLimits: true,
-      toException: (reason) =>
+      toException: ({ reason }) =>
         new MessagingProviderException(
           `sendMessage logic function of messaging provider ${messagingProvider.id} ${reason}`,
           MessagingProviderExceptionCode.SEND_MESSAGE_FAILED,
@@ -197,7 +197,7 @@ export class MessagingProviderMessageSenderService {
       payload: { messagingProviderName: messagingProvider.name, ...payload },
       authContext: buildSystemAuthContext(workspaceId),
       shouldEnforceUsageLimits: true,
-      toException: (reason) =>
+      toException: ({ reason }) =>
         new MessagingProviderException(
           `startConversation logic function of messaging provider ${messagingProvider.id} ${reason}`,
           MessagingProviderExceptionCode.SEND_MESSAGE_FAILED,

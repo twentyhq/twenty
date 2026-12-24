@@ -1,4 +1,7 @@
-import { type RoleAccess } from 'twenty-shared/application';
+import {
+  isApplicationAuthorizedByRoleAccess,
+  type RoleAccess,
+} from 'twenty-shared/application';
 
 import { type PermissionsPrincipalsWithRolesContext } from 'src/engine/permissions/principal/types/permissions-principals-with-roles-context.type';
 import { type RuntimeLimitingRole } from 'src/engine/permissions/principal/types/runtime-limiting-role.type';
@@ -16,6 +19,8 @@ const rolesAccess = {
   'member-role': GRANTING,
   'agent-role': DENYING,
   'application-role': DENYING,
+  'guest-role': DENYING,
+  'base-access-role': MISSING_ROLE_ACCESS,
 };
 
 const buildPrincipals = (
@@ -42,6 +47,64 @@ const isGranted = (
   });
 
 describe('getPrincipalsRoleAccesses with isGrantedToCaller', () => {
+  it('refuses an application to a member whose role withholds it, even with a base-access role', () => {
+    expect(
+      isGrantedToCaller({
+        callerRoleAccesses: getPrincipalsRoleAccesses({
+          principals: buildPrincipals({
+            mainPrincipal: {
+              type: 'workspaceMember',
+              workspaceMemberId: 'workspace-member-id',
+              roleIds: ['guest-role', 'base-access-role'],
+            } as PermissionsPrincipalsWithRolesContext['mainPrincipal'],
+          }),
+          rolesAccess,
+        }),
+        isGrantedByRoleAccess: (roleAccess) =>
+          isApplicationAuthorizedByRoleAccess({
+            roleAccess,
+            applicationUniversalIdentifier: 'exa',
+          }),
+      }),
+    ).toBe(false);
+  });
+
+  it("checks the member's own roles when a front component calls its application's function", () => {
+    const isExaFunctionGranted = (memberRoleIds: string[]) =>
+      isGrantedToCaller({
+        callerRoleAccesses: getPrincipalsRoleAccesses({
+          principals: buildPrincipals({
+            mainPrincipal: {
+              type: 'workspaceMember',
+              workspaceMemberId: 'workspace-member-id',
+              roleIds: memberRoleIds,
+            } as PermissionsPrincipalsWithRolesContext['mainPrincipal'],
+            applicationPrincipal: {
+              type: 'application',
+              applicationId: 'exa-application-id',
+              roleId: 'application-role',
+            },
+          }),
+          rolesAccess: {
+            ...rolesAccess,
+            'all-apps-role': {
+              ...MISSING_ROLE_ACCESS,
+              canAccessAllApplications: true,
+            },
+          },
+        }),
+        isGrantedByRoleAccess: (roleAccess) =>
+          isApplicationAuthorizedByRoleAccess({
+            roleAccess,
+            applicationUniversalIdentifier: 'exa',
+          }),
+        applicationId: 'exa-application-id',
+      });
+
+    expect(isExaFunctionGranted(['guest-role'])).toBe(false);
+    expect(isExaFunctionGranted(['all-apps-role'])).toBe(true);
+  });
+
   it('grants what a main role grants', () => {
     expect(isGranted(buildPrincipals())).toBe(true);
   });

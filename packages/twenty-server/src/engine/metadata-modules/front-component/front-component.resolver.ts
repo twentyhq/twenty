@@ -17,19 +17,16 @@ import { isDefined } from 'twenty-shared/utils';
 import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorators/metadata-resolver.decorator';
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
 import { ApplicationExceptionFilter } from 'src/engine/core-modules/application/application-exception-filter';
-import { PermissionsGraphqlApiExceptionFilter } from 'src/engine/permissions/utils/permissions-graphql-api-exception.filter';
 import { ApplicationTokenPairDTO } from 'src/engine/core-modules/application/application-oauth/dtos/application-token-pair.dto';
 import { ApplicationService } from 'src/engine/core-modules/application/application.service';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { canCallerReachApplication } from 'src/engine/core-modules/application/utils/can-caller-reach-application.util';
 import { ApplicationTokenService } from 'src/engine/core-modules/auth/token/services/application-token.service';
 import { type AuthContextUser } from 'src/engine/core-modules/auth/types/auth-context.type';
-import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 import { WorkspaceDomainsService } from 'src/engine/core-modules/domain/workspace-domains/services/workspace-domains.service';
 import { IframeMediaPermissionDTO } from 'src/engine/core-modules/workspace/dtos/iframe-media-permission.dto';
 import { AuthGraphqlApiExceptionFilter } from 'src/engine/core-modules/auth/filters/auth-graphql-api-exception.filter';
 import { type WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
-import { AuthContext } from 'src/engine/decorators/auth/auth-context.decorator';
 import { AuthApplication } from 'src/engine/decorators/auth/auth-application.decorator';
 import { AuthUserWorkspaceId } from 'src/engine/decorators/auth/auth-user-workspace-id.decorator';
 import { AuthUser } from 'src/engine/decorators/auth/auth-user.decorator';
@@ -50,7 +47,6 @@ import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 import { type AccessPolicy } from 'src/engine/guards/types/access-policy.type';
 import { getGraphqlFieldSelections } from 'src/engine/api/graphql/workspace-resolver-builder/utils/get-graphql-field-selections.util';
 import { NoPermissionGuard } from 'src/engine/guards/no-permission.guard';
-import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
 
 const FRONT_COMPONENT_WRITE_ACCESS_POLICY: AccessPolicy = {
   authPrincipals: {
@@ -83,7 +79,6 @@ export class FrontComponentResolver {
     private readonly workspaceCacheService: WorkspaceCacheService,
     private readonly applicationService: ApplicationService,
     private readonly workspaceDomainsService: WorkspaceDomainsService,
-    private readonly applicationAccessService: ApplicationAccessService,
   ) {}
 
   @ResolveField(() => String, { nullable: true })
@@ -205,13 +200,11 @@ export class FrontComponentResolver {
 
   @Query(() => FrontComponentDTO, { nullable: true })
   @UseGuards(AccessPolicyGuard(FRONT_COMPONENT_USER_SESSION_ACCESS_POLICY))
-  @UseFilters(ApplicationExceptionFilter, PermissionsGraphqlApiExceptionFilter)
   async frontComponent(
     @Args('id', { type: () => UUIDScalarType }) id: string,
     @AuthWorkspace() workspace: WorkspaceEntity,
     @AuthUser() user: AuthContextUser,
     @AuthUserWorkspaceId() userWorkspaceId: string,
-    @AuthContext() authContext: WorkspaceAuthContext,
     @Info() info: GraphQLResolveInfo,
   ): Promise<FrontComponentDTO | null> {
     const dto = await this.frontComponentService.findById(id, workspace.id);
@@ -223,15 +216,6 @@ export class FrontComponentResolver {
     const selectedFieldNames = getGraphqlFieldSelections(info).map(
       ({ fieldName }) => fieldName,
     );
-
-    if (selectedFieldNames.includes('applicationTokenPair')) {
-      await this.applicationAccessService.assertApplicationsAreAuthorizedOrThrow(
-        {
-          authContext,
-          applicationIds: [dto.applicationId],
-        },
-      );
-    }
 
     const [applicationTokenPair, applicationVariables] = await Promise.all([
       selectedFieldNames.includes('applicationTokenPair')
@@ -262,20 +246,14 @@ export class FrontComponentResolver {
 
   @Mutation(() => ApplicationTokenPairDTO)
   @UseGuards(AccessPolicyGuard(FRONT_COMPONENT_USER_SESSION_ACCESS_POLICY))
-  @UseFilters(ApplicationExceptionFilter, PermissionsGraphqlApiExceptionFilter)
+  @UseFilters(ApplicationExceptionFilter)
   async generateFrontComponentApplicationTokenPair(
     @Args('applicationId', { type: () => UUIDScalarType })
     applicationId: string,
     @AuthWorkspace() workspace: WorkspaceEntity,
     @AuthUser() user: AuthContextUser,
     @AuthUserWorkspaceId() userWorkspaceId: string,
-    @AuthContext() authContext: WorkspaceAuthContext,
   ): Promise<ApplicationTokenPairDTO> {
-    await this.applicationAccessService.assertApplicationsAreAuthorizedOrThrow({
-      authContext,
-      applicationIds: [applicationId],
-    });
-
     return this.applicationTokenService.generateApplicationTokenPair({
       applicationId,
       workspaceId: workspace.id,

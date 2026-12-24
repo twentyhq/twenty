@@ -19,10 +19,10 @@ export type OverflowingTextWithTooltipProps = Omit<
   } & (
     | {
         text: string | null | undefined;
-        tooltipContent?: string;
+        tooltipContent?: ReactNode;
       }
     | {
         text: Exclude<ReactNode, string | null | undefined>;
-        tooltipContent: string;
+        tooltipContent: NonNullable<ReactNode>;
       }
   );

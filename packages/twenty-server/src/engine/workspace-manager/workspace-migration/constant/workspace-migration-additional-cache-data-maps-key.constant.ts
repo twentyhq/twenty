@@ -4,5 +4,5 @@ export const WORKSPACE_MIGRATION_ADDITIONAL_CACHE_DATA_MAPS_KEY = [
   'featureFlagsMap',
   'billingEntitlements',
   'flatMetadataShareMaps',
-  'userWorkspaceRoleMap',
+  'roleIdsByTarget',
 ] as const satisfies WorkspaceCacheOrDerivedCacheKeyName[];

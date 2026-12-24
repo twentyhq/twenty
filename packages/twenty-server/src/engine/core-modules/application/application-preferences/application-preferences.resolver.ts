@@ -18,6 +18,7 @@ import { AuthContext } from 'src/engine/decorators/auth/auth-context.decorator';
 import { AuthUserWorkspaceId } from 'src/engine/decorators/auth/auth-user-workspace-id.decorator';
 import { AuthWorkspace } from 'src/engine/decorators/auth/auth-workspace.decorator';
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
+import { PermissionsGraphqlApiExceptionFilter } from 'src/engine/permissions/utils/permissions-graphql-api-exception.filter';
 
 @UseGuards(
   AccessPolicyGuard({
@@ -55,7 +56,11 @@ export class ApplicationPreferencesResolver {
   }
 
   @Mutation(() => ApplicationHealthCheckResultDTO, { nullable: true })
-  @UseFilters(ApplicationExceptionFilter, ThrottlerGraphqlApiExceptionFilter)
+  @UseFilters(
+    ApplicationExceptionFilter,
+    ThrottlerGraphqlApiExceptionFilter,
+    PermissionsGraphqlApiExceptionFilter,
+  )
   async runMyApplicationHealthCheck(
     @Args('applicationId', { type: () => UUIDScalarType })
     applicationId: string,

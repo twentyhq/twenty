@@ -54,12 +54,12 @@ export class RolePermissionsService {
     workspaceId: string;
     userWorkspaceId: string;
   }): Promise<string[]> {
-    const { userWorkspaceRoleMap } =
-      await this.workspaceCacheService.getOrRecompute(workspaceId, [
-        'userWorkspaceRoleMap',
-      ]);
+    const { roleIdsByTarget } = await this.workspaceCacheService.getOrRecompute(
+      workspaceId,
+      ['roleIdsByTarget'],
+    );
 
-    const roleIds = userWorkspaceRoleMap[userWorkspaceId];
+    const roleIds = roleIdsByTarget.userWorkspaceId[userWorkspaceId];
 
     if (!isNonEmptyArray(roleIds)) {
       throw new PermissionsException(
@@ -125,10 +125,10 @@ export class RolePermissionsService {
     workspaceId: string;
     workspaceMemberIds: string[];
   }): Promise<string[][]> {
-    const { flatWorkspaceMemberMaps, userWorkspaceRoleMap } =
+    const { flatWorkspaceMemberMaps, roleIdsByTarget } =
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
         'flatWorkspaceMemberMaps',
-        'userWorkspaceRoleMap',
+        'roleIdsByTarget',
       ]);
 
     return resolveRecordSharePrincipalRoleIds({
@@ -137,7 +137,7 @@ export class RolePermissionsService {
         principalId,
       })),
       flatWorkspaceMemberMaps,
-      userWorkspaceRoleMap,
+      roleIdsByTarget,
     });
   }
 }

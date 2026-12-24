@@ -5,10 +5,10 @@ import { FIREFLIES_BACKFILL_BATCH_RETRY_LIMIT } from 'src/logic-functions/consta
 import { FIREFLIES_BACKFILL_BATCH_STAGGER_MILLISECONDS } from 'src/logic-functions/constants/fireflies-backfill-batch-stagger-milliseconds.constant';
 import { enqueueFirefliesBackfillBatches } from 'src/logic-functions/data/enqueue-fireflies-backfill-batches.util';
 
-const enqueueJobMock = vi.hoisted(() => vi.fn());
+const enqueueJobsMock = vi.hoisted(() => vi.fn());
 
 vi.mock('twenty-sdk/logic-function', () => ({
-  enqueueJob: enqueueJobMock,
+  enqueueJobs: enqueueJobsMock,
 }));
 
 vi.mock(
@@ -21,7 +21,7 @@ vi.mock(
 describe('enqueueFirefliesBackfillBatches', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    enqueueJobMock.mockResolvedValue({
+    enqueueJobsMock.mockResolvedValue({
       enqueued: true,
       logicFunctionUniversalIdentifier:
         FIREFLIES_BACKFILL_BATCH_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
@@ -38,31 +38,31 @@ describe('enqueueFirefliesBackfillBatches', () => {
       ],
     });
 
-    expect(enqueueJobMock).toHaveBeenNthCalledWith(1, {
+    expect(enqueueJobsMock).toHaveBeenNthCalledWith(1, {
       logicFunctionUniversalIdentifier:
         FIREFLIES_BACKFILL_BATCH_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
-      payload: { transcriptIds: ['call-1', 'call-2'] },
+      jobs: [{ payload: { transcriptIds: ['call-1', 'call-2'] } }],
       retryLimit: FIREFLIES_BACKFILL_BATCH_RETRY_LIMIT,
       delayMs: 0,
     });
-    expect(enqueueJobMock).toHaveBeenNthCalledWith(2, {
+    expect(enqueueJobsMock).toHaveBeenNthCalledWith(2, {
       logicFunctionUniversalIdentifier:
         FIREFLIES_BACKFILL_BATCH_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
-      payload: { transcriptIds: ['call-3'] },
+      jobs: [{ payload: { transcriptIds: ['call-3'] } }],
       retryLimit: FIREFLIES_BACKFILL_BATCH_RETRY_LIMIT,
       delayMs: FIREFLIES_BACKFILL_BATCH_STAGGER_MILLISECONDS,
     });
-    expect(enqueueJobMock).toHaveBeenNthCalledWith(3, {
+    expect(enqueueJobsMock).toHaveBeenNthCalledWith(3, {
       logicFunctionUniversalIdentifier:
         FIREFLIES_BACKFILL_BATCH_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
-      payload: { transcriptIds: ['call-4'] },
+      jobs: [{ payload: { transcriptIds: ['call-4'] } }],
       retryLimit: FIREFLIES_BACKFILL_BATCH_RETRY_LIMIT,
       delayMs: 2 * FIREFLIES_BACKFILL_BATCH_STAGGER_MILLISECONDS,
     });
-    expect(enqueueJobMock).toHaveBeenNthCalledWith(4, {
+    expect(enqueueJobsMock).toHaveBeenNthCalledWith(4, {
       logicFunctionUniversalIdentifier:
         FIREFLIES_BACKFILL_BATCH_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
-      payload: { transcriptIds: ['call-5'] },
+      jobs: [{ payload: { transcriptIds: ['call-5'] } }],
       retryLimit: FIREFLIES_BACKFILL_BATCH_RETRY_LIMIT,
       delayMs: 2 * FIREFLIES_BACKFILL_BATCH_STAGGER_MILLISECONDS,
     });
@@ -71,7 +71,7 @@ describe('enqueueFirefliesBackfillBatches', () => {
   it('throws partial progress without enqueueing later batches', async () => {
     const enqueueError = new Error('Network failed');
 
-    enqueueJobMock
+    enqueueJobsMock
       .mockResolvedValueOnce({
         enqueued: true,
         logicFunctionUniversalIdentifier:
@@ -88,6 +88,6 @@ describe('enqueueFirefliesBackfillBatches', () => {
         'Fireflies backfill enqueued 1 of 3 batches before enqueue failed: Network failed',
       cause: enqueueError,
     });
-    expect(enqueueJobMock).toHaveBeenCalledTimes(2);
+    expect(enqueueJobsMock).toHaveBeenCalledTimes(2);
   });
 });
