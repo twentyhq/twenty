@@ -82,7 +82,6 @@ export class LambdaExecutorManagerService {
     });
   }
 
-  // refreshContext returns undefined once there is nothing left to build, and so does this with false.
   async ensureExecutorUpToDate({
     context,
     refreshContext = () => this.refreshFlatApplication(context),
@@ -122,6 +121,8 @@ export class LambdaExecutorManagerService {
             return true;
           }
 
+          let isStillNeeded = true;
+
           try {
             await this.upsertExecutor({
               ...refreshedContext,
@@ -129,9 +130,16 @@ export class LambdaExecutorManagerService {
             });
           } finally {
             await this.awsClient.clearFunctionCache(functionName);
+
+            // An uninstall stops waiting for the lock before the longest builds end.
+            isStillNeeded = isDefined(await refreshContext());
+
+            if (!isStillNeeded) {
+              await this.delete(functionName);
+            }
           }
 
-          return true;
+          return isStillNeeded;
         },
       });
     } catch (error) {

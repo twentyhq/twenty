@@ -75,7 +75,6 @@ export type LogicFunctionWarmUpApplicationParams = {
 };
 
 export interface LogicFunctionDriver {
-  // Whether the driver can run all the prebuilt functions of an application in one executor.
   readonly hasApplicationExecutor: boolean;
   delete(flatLogicFunction: ExecutableFlatLogicFunction): Promise<void>;
   deleteApplicationResources(

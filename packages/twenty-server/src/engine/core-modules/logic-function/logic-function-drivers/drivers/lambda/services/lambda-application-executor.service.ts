@@ -19,7 +19,6 @@ export class LambdaApplicationExecutorService {
     private readonly workspaceCacheService: WorkspaceCacheService,
   ) {}
 
-  // Returns the name of the Lambda, or undefined when the application has nothing to install.
   async ensureUpToDate({
     workspaceId,
     applicationId,
