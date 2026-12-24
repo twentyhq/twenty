@@ -40,7 +40,7 @@ export class AircallWebhookRegistrationService {
   }
 
   async registerOrThrow(): Promise<void> {
-    const lastDisconnectId = await kv.get(this.lastDisconnectKey);
+    const lastDisconnectId = await kv.get<string>(this.lastDisconnectKey);
     const webhookUrl = this.getWebhookUrlOrThrow();
     const aircallApiService = await this.getAircallApiServiceOrThrow();
 
@@ -140,11 +140,11 @@ export class AircallWebhookRegistrationService {
   private async assertStillConnectedOrThrow({
     lastDisconnectId,
   }: {
-    lastDisconnectId: unknown;
+    lastDisconnectId: string | null;
   }): Promise<void> {
     await getConnection(this.connectedAccountId);
 
-    if ((await kv.get(this.lastDisconnectKey)) !== lastDisconnectId) {
+    if ((await kv.get<string>(this.lastDisconnectKey)) !== lastDisconnectId) {
       throw new AircallWebhookRegistrationError({
         message: `Aircall connection ${this.connectedAccountId} was disconnected during its registration`,
       });

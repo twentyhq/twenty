@@ -53,7 +53,6 @@ const createSignal = () => {
   };
 };
 
-// Aircall handles the request, but its answer arrives only once released
 const holdAnswer = ({
   method,
   occurrence,
