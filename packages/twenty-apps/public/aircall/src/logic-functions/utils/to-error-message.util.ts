@@ -7,6 +7,6 @@ export const toErrorMessage = (error: unknown): string => {
 
   // fetch only says "fetch failed" and keeps the reason in the cause
   return 'cause' in error && isDefined(error.cause)
-    ? `${error.message}; caused by ${toErrorMessage(error.cause)}`
+    ? `${error.message} (${toErrorMessage(error.cause)})`
     : error.message;
 };

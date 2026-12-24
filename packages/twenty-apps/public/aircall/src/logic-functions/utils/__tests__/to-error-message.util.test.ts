@@ -13,7 +13,7 @@ describe('toErrorMessage', () => {
         Object.assign(new TypeError('fetch failed'), { cause: blocked }),
       ),
     ).toBe(
-      'fetch failed; caused by Outbound connection to audio.example.com is not allowed',
+      'fetch failed (Outbound connection to audio.example.com is not allowed)',
     );
   });
 
