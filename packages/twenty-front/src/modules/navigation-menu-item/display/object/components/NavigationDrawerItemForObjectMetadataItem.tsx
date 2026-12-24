@@ -21,8 +21,9 @@ import { useSetAtomState } from '@/ui/utilities/state/jotai/hooks/useSetAtomStat
 import { viewsSelector } from '@/views/states/selectors/viewsSelector';
 import { useNavigate } from 'react-router-dom';
 import {
-  StandardObjectNameSingular,
+  FeatureFlagKey,
   NavigationMenuItemType,
+  StandardObjectNameSingular,
 } from 'twenty-shared/types';
 import {
   canAccessThroughAllRecordsOrRlsPermission,
@@ -36,6 +37,7 @@ import { type NavigationMenuItem } from '~/generated-metadata/graphql';
 import { getAbsoluteImageUrl } from '~/utils/image/getAbsoluteImageUrl';
 import { useLingui } from '@lingui/react/macro';
 import { NavigationMenuTabFirstItemOpenEffect } from '@/navigation-menu-item/display/effect-components/NavigationMenuTabFirstItemOpenEffect';
+import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 
 export type NavigationDrawerItemForObjectMetadataItemProps = {
   objectMetadataItem: EnrichedObjectMetadataItem;
@@ -67,6 +69,9 @@ export const NavigationDrawerItemForObjectMetadataItem = ({
   );
   const objectMetadataItems = useAtomStateValue(objectMetadataItemsSelector);
   const views = useAtomStateValue(viewsSelector);
+  const isAllViewsEnabled = useIsFeatureEnabled(
+    FeatureFlagKey.IS_ALL_VIEWS_ENABLED,
+  );
 
   const canReadSomeRecords = canAccessThroughAllRecordsOrRlsPermission({
     objectRecordsPermissions: getObjectPermissionsForObject(
@@ -96,6 +101,7 @@ export const NavigationDrawerItemForObjectMetadataItem = ({
     objectMetadataItem,
     objectMetadataItems,
     views,
+    isAllViewsEnabled,
     lastVisitedViewPerObjectMetadataItem,
   });
 

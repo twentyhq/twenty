@@ -54,6 +54,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 ### Breaking Changes
 
+- **`defineRole` writes `canAccessAllInboxChannels` as you set it, no longer copied to `canAccessAllAgentChatChannels`.** Servers older than Twenty 2.74 only read the old key, so an app built with this version gets no access to all inbox channels there. `canAccessAllAgentChatChannels` still works, with a deprecation warning, and `canAccessAllInboxChannels` wins when a role sets both. `PermissionsApprovalPayload` now carries only `canAccessAllInboxChannels`.
+
 - **Visibility rules on tabs, widgets, navigation menu items and view fields no longer take a `ConditionalEvaluationNode` tree.** Write the same rule as text or with `ruleExpression`, for example `conditionalAvailability: 'device == "DESKTOP"'`. Twenty 2.75 ignores a tree sent in a manifest.
 
 - **`setToolCallArguments` and `SetToolCallArgumentsFunction` are removed, and Twenty no longer draws Approve and Reject around a tool's front component.** Render the buttons in the component and pass the final arguments to `approve({ ...toolCall.input, ...changes })` from `useToolCallApproval()`.

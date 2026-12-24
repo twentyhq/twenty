@@ -150,7 +150,7 @@ describe('alloPushPeopleHandler', () => {
 
     expect(fakeLogicFunctionSdk.enqueuedJobs).toEqual([
       expect.objectContaining({
-        limiter: { max: 1, durationMs: 20_000 },
+        limiter: { max: 1, durationMs: 90_000 },
         jobs: [expect.anything(), expect.anything()],
       }),
     ]);

@@ -1,8 +1,13 @@
 # Changelog
 
-## 1.0.3
+## 1.0.4
 
 - Declare record event triggers with `eventTriggerSettings` instead of the deprecated `databaseEventTriggerSettings`. The functions run on the same events as before.
+
+## 1.0.3
+
+- Start batches of people and companies sent to Allo 90 seconds apart instead of
+  20, so that they rarely overlap and a large sync finishes sooner.
 
 ## 1.0.2
 

@@ -27,7 +27,7 @@ const FLAT_ROLE: FlatRole = {
   isSystemSideEffect: false,
   canUpdateAllSettings: false,
   canAccessAllTools: false,
-  canAccessAllAgentChatChannels: false,
+  canAccessAllInboxChannels: false,
   canAccessAllApplications: false,
   canReadAllObjectRecords: false,
   canCreateAllObjectRecords: false,
