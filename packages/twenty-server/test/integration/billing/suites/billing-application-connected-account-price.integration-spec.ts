@@ -696,6 +696,21 @@ describe('Application price per connected account (integration)', () => {
       ],
     );
 
+    const unusedResponse = await makeMetadataApiRequest(
+      billingApplicationInclusionsOperationFactory(),
+    );
+
+    expect(unusedResponse.body.data.billingApplicationInclusions).toEqual(
+      [PRICE, FULLY_INCLUDED_PRICE].map(({ universalIdentifier }) =>
+        expect.objectContaining({
+          billingSubscriptionItemId: null,
+          priceUniversalIdentifier: universalIdentifier,
+          freeQuantity: 0,
+          includedInPlanQuantity: 0,
+        }),
+      ),
+    );
+
     await connectAccount({ handle: 'included-linkedin@apple.dev' });
 
     expect(findApplicationItem()).toBeUndefined();

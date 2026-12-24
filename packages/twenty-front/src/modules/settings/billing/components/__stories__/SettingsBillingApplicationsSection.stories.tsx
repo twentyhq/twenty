@@ -88,6 +88,15 @@ const INCLUDED_APPLICATION_ROWS = [
     applicationPricePer: null,
     applicationName: 'Call recorder',
   },
+  {
+    id: 'messenger',
+    billedQuantity: 0,
+    freeQuantity: 0,
+    includedInPlanQuantity: 0,
+    unitAmount: 0,
+    applicationPricePer: ApplicationBillingPriceUnit.CONNECTED_ACCOUNT,
+    applicationName: 'Messenger',
+  },
 ];
 
 const meta: Meta<typeof SettingsBillingApplicationsSection> = {
@@ -161,7 +170,7 @@ export const IncludedInPlan: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
 
-    expect(await canvas.findByText('4 paid apps')).toBeVisible();
+    expect(await canvas.findByText('5 paid apps')).toBeVisible();
     expect(
       await canvas.findByText(
         '5 accounts, 3 included in your plan · 2 × $10 ·',
@@ -177,7 +186,10 @@ export const IncludedInPlan: Story = {
       ),
     ).toBeVisible();
     expect(await canvas.findByText('Included in your plan ·')).toBeVisible();
-    expect(await canvas.findAllByText('$0')).toHaveLength(2);
+    expect(
+      await canvas.findByText('0 accounts, included in your plan ·'),
+    ).toBeVisible();
+    expect(await canvas.findAllByText('$0')).toHaveLength(3);
   },
 };
 

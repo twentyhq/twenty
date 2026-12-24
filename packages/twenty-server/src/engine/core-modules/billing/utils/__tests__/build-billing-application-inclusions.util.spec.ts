@@ -161,11 +161,28 @@ describe('buildBillingApplicationInclusions', () => {
     ).toEqual([]);
   });
 
-  it('skips an app without any unit', () => {
+  it.each([{ isFullyIncluded: true }, { includedPerWorkspace: 1 }])(
+    'lists an app the plan includes before any account is connected: %j',
+    (planApplicationPrice) => {
+      expect(
+        buildInclusions({ connectedAccountCount: 0, planApplicationPrice }),
+      ).toEqual([
+        {
+          billingSubscriptionItemId: null,
+          freeQuantity: 0,
+          includedInPlanQuantity: 0,
+        },
+      ]);
+    },
+  );
+
+  it('skips an unused app that is still billed or that the plan does not include', () => {
+    expect(buildInclusions({ connectedAccountCount: 0 })).toEqual([]);
     expect(
       buildInclusions({
         connectedAccountCount: 0,
         planApplicationPrice: { isFullyIncluded: true },
+        billedQuantity: 1,
       }),
     ).toEqual([]);
   });

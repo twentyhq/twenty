@@ -134,7 +134,7 @@ export const SettingsBillingApplicationsSection = ({
       applicationPricePer,
     });
 
-    if (totalQuantity === billedQuantity) {
+    if (totalQuantity === billedQuantity && unitAmount > 0) {
       return `${totalLabel} × ${formatMonthlyAmount(unitAmount)}`;
     }
 

@@ -51,17 +51,20 @@ export const buildBillingApplicationInclusions = ({
         price,
         ...unitCounts,
       });
-      const [billableProduct] = computeBillableApplicationProducts({
-        targetApplicationProducts: [
-          {
-            applicationUniversalIdentifier,
-            applicationPriceUniversalIdentifier: price.universalIdentifier,
-            quantity: paidQuantity,
-          },
-        ],
-        workspaceMemberCount,
-        planApplicationBillingByApplicationUniversalIdentifier,
-      });
+      const computeBillableQuantity = (quantity: number) =>
+        computeBillableApplicationProducts({
+          targetApplicationProducts: [
+            {
+              applicationUniversalIdentifier,
+              applicationPriceUniversalIdentifier: price.universalIdentifier,
+              quantity,
+            },
+          ],
+          workspaceMemberCount,
+          planApplicationBillingByApplicationUniversalIdentifier,
+        })[0]?.quantity ?? 0;
+
+      const billableQuantity = computeBillableQuantity(paidQuantity);
 
       const billingSubscriptionItem = billingSubscriptionItems.find(
         ({ billingProduct: { metadata } }) =>
@@ -71,7 +74,7 @@ export const buildBillingApplicationInclusions = ({
             price.universalIdentifier,
       );
 
-      if (!isDefined(billingSubscriptionItem) && isDefined(billableProduct)) {
+      if (!isDefined(billingSubscriptionItem) && billableQuantity > 0) {
         return [];
       }
 
@@ -85,11 +88,16 @@ export const buildBillingApplicationInclusions = ({
         unbilledQuantity,
       );
       const includedInPlanQuantity = Math.min(
-        paidQuantity - (billableProduct?.quantity ?? 0),
+        paidQuantity - billableQuantity,
         unbilledQuantity - freeQuantity,
       );
 
-      if (freeQuantity + includedInPlanQuantity === 0) {
+      const isIncludedButUnused =
+        usedQuantity === 0 &&
+        !isDefined(billingSubscriptionItem) &&
+        computeBillableQuantity(1) === 0;
+
+      if (freeQuantity + includedInPlanQuantity === 0 && !isIncludedButUnused) {
         return [];
       }
 
