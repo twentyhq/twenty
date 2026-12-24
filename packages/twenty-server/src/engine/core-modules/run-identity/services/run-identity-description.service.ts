@@ -7,6 +7,7 @@ import { isApiKeyActive } from 'src/engine/core-modules/api-key/utils/is-api-key
 import { type RunIdentityDescriptionDTO } from 'src/engine/core-modules/run-identity/dtos/run-identity-description.dto';
 import { RunIdentityType } from 'src/engine/core-modules/run-identity/enums/run-identity-type.enum';
 import { type RunAuthority } from 'src/engine/core-modules/run-identity/types/run-identity.schema';
+import { findUserWorkspaceIdOfActiveMember } from 'src/engine/core-modules/user/utils/find-user-workspace-id-of-active-member.util';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
@@ -40,7 +41,12 @@ export class RunIdentityDescriptionService {
           name: isNonEmptyString(fullName)
             ? fullName
             : (member?.userEmail ?? null),
-          isAvailable: isDefined(member) && !isDefined(member.deletedAt),
+          isAvailable: isDefined(
+            findUserWorkspaceIdOfActiveMember({
+              workspaceMemberId: authority.workspaceMemberId,
+              flatWorkspaceMemberMaps,
+            }),
+          ),
         };
       }
       case 'apiKey': {

@@ -31,7 +31,13 @@ const query = async ({
   return body;
 };
 
-const findRunningAs = (workspaceMemberId: string, token: string) =>
+const findRunningAs = ({
+  workspaceMemberId,
+  token,
+}: {
+  workspaceMemberId: string;
+  token: string;
+}) =>
   query({
     token,
     document: `query ($workspaceMemberId: UUID!) {
@@ -51,7 +57,13 @@ const findIdsWithoutIdentity = async () => {
   );
 };
 
-const runAsMe = (coreWorkflowIds: string[], token: string) =>
+const runAsMe = ({
+  coreWorkflowIds,
+  token,
+}: {
+  coreWorkflowIds: string[];
+  token: string;
+}) =>
   query({
     token,
     document: `mutation ($input: RunCoreWorkflowsAsMeInput!) { runCoreWorkflowsAsMe(input: $input) }`,
@@ -121,10 +133,10 @@ describe('Handing over the workflows a member runs (e2e)', () => {
   it('lists only the automatic workflows a member runs', async () => {
     await setRunningAs(WORKSPACE_MEMBER_DATA_SEED_IDS.JONY);
 
-    const { data } = await findRunningAs(
-      WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
-      APPLE_JANE_ADMIN_ACCESS_TOKEN,
-    );
+    const { data } = await findRunningAs({
+      workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
+      token: APPLE_JANE_ADMIN_ACCESS_TOKEN,
+    });
 
     expect(data.coreWorkflowsRunningAs).toEqual({
       workflows: [{ id: coreWorkflowId }],
@@ -133,14 +145,14 @@ describe('Handing over the workflows a member runs (e2e)', () => {
   });
 
   it('refuses the list and the handover to a member without the permissions', async () => {
-    const { errors: listErrors } = await findRunningAs(
-      WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
-      APPLE_JONY_MEMBER_ACCESS_TOKEN,
-    );
-    const { errors: handoverErrors } = await runAsMe(
-      [coreWorkflowId],
-      APPLE_JONY_MEMBER_ACCESS_TOKEN,
-    );
+    const { errors: listErrors } = await findRunningAs({
+      workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JONY,
+      token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
+    });
+    const { errors: handoverErrors } = await runAsMe({
+      coreWorkflowIds: [coreWorkflowId],
+      token: APPLE_JONY_MEMBER_ACCESS_TOKEN,
+    });
 
     expect(listErrors).toHaveLength(1);
     expect(handoverErrors).toHaveLength(1);
@@ -155,7 +167,10 @@ describe('Handing over the workflows a member runs (e2e)', () => {
     expect(idsWithoutIdentity).not.toContain(manualCoreWorkflowId);
 
     expect(
-      await runAsMe([coreWorkflowId], APPLE_JANE_ADMIN_ACCESS_TOKEN),
+      await runAsMe({
+        coreWorkflowIds: [coreWorkflowId],
+        token: APPLE_JANE_ADMIN_ACCESS_TOKEN,
+      }),
     ).toEqual({ data: { runCoreWorkflowsAsMe: true } });
 
     expect(await findIdsWithoutIdentity()).not.toContain(coreWorkflowId);
