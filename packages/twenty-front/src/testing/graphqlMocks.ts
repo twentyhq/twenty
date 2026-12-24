@@ -22,6 +22,7 @@ import { BILLING_PORTAL_SESSION } from '@/settings/billing/graphql/queries/billi
 import { GET_RESOURCE_CREDIT_USAGE } from '@/settings/billing/graphql/queries/getResourceCreditUsage';
 import { BILLING_PLANS } from '@/settings/billing/graphql/queries/billingPlans';
 import { GET_ROLE } from '@/settings/roles/graphql/queries/getRoleQuery';
+import { mockedPermissionFlags } from '~/testing/mock-data/permission-flags';
 import { GET_PERMISSION_FLAGS } from '@/settings/roles/graphql/queries/getPermissionFlagsQuery';
 import { GET_ROLES } from '@/settings/roles/graphql/queries/getRolesQuery';
 import { mockBillingPlans } from '~/testing/mock-data/billing-plans';
@@ -529,7 +530,7 @@ export const graphqlMocks = {
     graphql.query(getOperationName(GET_PERMISSION_FLAGS) ?? '', () => {
       return HttpResponse.json({
         data: {
-          getPermissionFlags: [],
+          getPermissionFlags: mockedPermissionFlags,
         },
       });
     }),

@@ -155,7 +155,7 @@ export const CanUseAndAllPermissions: Story = {
       { name: 'Can use Notifications' },
       { timeout: 5000 },
     );
-    const allPermissions = canvas.getByRole('switch', {
+    const allPermissions = await canvas.findByRole('switch', {
       name: 'All permissions',
     });
     const sendNotification = canvas.getByRole('checkbox', {

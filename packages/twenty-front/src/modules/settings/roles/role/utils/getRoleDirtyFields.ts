@@ -8,6 +8,16 @@ const sortById = <TItem extends { id: string }>(
   items: TItem[] | null | undefined,
 ) => (items ?? []).toSorted(sortByProperty('id'));
 
+const getComparablePermissionFlagUniversalIdentifiers = (
+  permissionFlags: RoleWithPartialMembers['permissionFlags'],
+) =>
+  permissionFlags
+    ?.map(
+      ({ permissionFlagUniversalIdentifier }) =>
+        permissionFlagUniversalIdentifier,
+    )
+    .sort() ?? [];
+
 const getComparableRoleApplications = (
   roleApplications: RoleWithPartialMembers['roleApplications'],
 ) =>
@@ -37,18 +47,12 @@ export const getRoleDirtyFields = (
 
   const isSameByKey: Record<string, boolean> = {
     permissionFlags: isDeeplyEqual(
-      draftRole.permissionFlags
-        ?.map(
-          ({ permissionFlagUniversalIdentifier }) =>
-            permissionFlagUniversalIdentifier,
-        )
-        .sort() ?? [],
-      persistedRole.permissionFlags
-        ?.map(
-          ({ permissionFlagUniversalIdentifier }) =>
-            permissionFlagUniversalIdentifier,
-        )
-        .sort() ?? [],
+      getComparablePermissionFlagUniversalIdentifiers(
+        draftRole.permissionFlags,
+      ),
+      getComparablePermissionFlagUniversalIdentifiers(
+        persistedRole.permissionFlags,
+      ),
     ),
     roleApplications: isDeeplyEqual(
       getComparableRoleApplications(draftRole.roleApplications),
