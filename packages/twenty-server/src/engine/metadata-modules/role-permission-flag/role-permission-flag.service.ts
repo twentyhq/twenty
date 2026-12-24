@@ -104,12 +104,8 @@ export class RolePermissionFlagService {
 
     this.validatePermissionFlagsExistOrThrow(
       input.permissionFlagUniversalIdentifiers.filter(
-        (permissionFlagUniversalIdentifier) =>
-          !isDefined(
-            flatPermissionFlagMaps.byUniversalIdentifier[
-              permissionFlagUniversalIdentifier
-            ],
-          ),
+        (_permissionFlagUniversalIdentifier, index) =>
+          !isDefined(permissionFlags[index]),
       ),
     );
 
