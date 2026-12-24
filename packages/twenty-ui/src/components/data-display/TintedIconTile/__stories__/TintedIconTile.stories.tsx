@@ -105,6 +105,25 @@ export const Large: Story = {
   },
 };
 
+export const Circle: Story = {
+  ...Display,
+  args: { size: 'lg', shape: 'circle' },
+  play: async ({ canvasElement }) => {
+    const icon = canvasElement.querySelector('svg')!;
+    const tile = icon.parentElement!.parentElement!;
+
+    await expect(tile.getBoundingClientRect().width).toBe(24);
+    await expect(getComputedStyle(tile).borderRadius).toBe('100%');
+
+    if (CSS.supports('corner-shape', 'squircle')) {
+      // Newer Chromium serializes `round` as its superellipse(1) equivalent
+      await expect(['round', 'superellipse(1)']).toContain(
+        getComputedStyle(tile).getPropertyValue('corner-shape'),
+      );
+    }
+  },
+};
+
 export const CustomNode: Story = {
   args: {
     icon: (

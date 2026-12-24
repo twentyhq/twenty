@@ -131,10 +131,14 @@ describe('McpAppService', () => {
       });
     });
 
-    it('should open a session as the calling member', async () => {
+    it('should open a session as the calling member within its limits', async () => {
+      const limits = [{ type: 'agent' as const, agentId: 'agent-id' }];
       const sessionTool = (
         await mcpAppService.buildSessionToolSet(
-          buildToolContext(memberAuthContext),
+          buildToolContext({
+            ...memberAuthContext,
+            limits,
+          } as WorkspaceAuthContext),
         )
       )[FRONT_COMPONENT_MCP_APP_SESSION_TOOL_NAME];
 
@@ -149,6 +153,7 @@ describe('McpAppService', () => {
         frontComponent: buildFrontComponent(),
         userId: 'user-id',
         userWorkspaceId: 'user-workspace-id',
+        limits,
       });
     });
 

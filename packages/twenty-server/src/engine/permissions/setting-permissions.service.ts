@@ -36,7 +36,7 @@ export class SettingPermissionsService {
     workspaceId: string;
   }): Promise<UserWorkspacePermissions> {
     const {
-      userWorkspaceRoleMap,
+      roleIdsByTarget,
       flatRoleMaps,
       flatRolePermissionFlagMaps,
       rolesPermissions,
@@ -44,7 +44,7 @@ export class SettingPermissionsService {
       flatFieldMetadataMaps,
       featureFlagsMap,
     } = await this.workspaceCacheService.getOrRecompute(workspaceId, [
-      'userWorkspaceRoleMap',
+      'roleIdsByTarget',
       'flatRoleMaps',
       'flatRolePermissionFlagMaps',
       'rolesPermissions',
@@ -55,7 +55,7 @@ export class SettingPermissionsService {
 
     const roleIds = findUserWorkspaceRoleIdsOrThrow({
       userWorkspaceId,
-      userWorkspaceRoleMap,
+      roleIdsByTarget,
     });
 
     const permissionFlags = Object.fromEntries(
@@ -132,7 +132,7 @@ export class SettingPermissionsService {
         'flatRolePermissionFlagMaps',
       ]);
 
-    const { runtimeLimitingRole } = principals;
+    const { runtimeLimitingRoles = [] } = principals;
     const isPermissionFlagGrantedToRole = (roleId: string) =>
       this.isPermissionFlagGrantedToRole({
         roleId,
@@ -142,8 +142,9 @@ export class SettingPermissionsService {
       });
 
     return (
-      (!isDefined(runtimeLimitingRole) ||
-        (runtimeLimitingRole.permissionFlags[permissionFlag] ?? false)) &&
+      runtimeLimitingRoles.every(
+        ({ permissionFlags }) => permissionFlags[permissionFlag] ?? false,
+      ) &&
       principals.mainPrincipal.roleIds.some(isPermissionFlagGrantedToRole) &&
       getPermissionsPrincipalsLimitingRoleIds(principals).every(
         isPermissionFlagGrantedToRole,
@@ -160,20 +161,21 @@ export class SettingPermissionsService {
     userWorkspaceId: string;
     permissionFlag: PermissionFlagType;
   }): Promise<boolean> {
-    const { userWorkspaceRoleMap, flatRoleMaps, flatRolePermissionFlagMaps } =
+    const { roleIdsByTarget, flatRoleMaps, flatRolePermissionFlagMaps } =
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
-        'userWorkspaceRoleMap',
+        'roleIdsByTarget',
         'flatRoleMaps',
         'flatRolePermissionFlagMaps',
       ]);
 
-    return (userWorkspaceRoleMap[userWorkspaceId] ?? []).some((roleId) =>
-      this.isPermissionFlagGrantedToRole({
-        roleId,
-        permissionFlag,
-        flatRoleMaps,
-        flatRolePermissionFlagMaps,
-      }),
+    return (roleIdsByTarget.userWorkspaceId[userWorkspaceId] ?? []).some(
+      (roleId) =>
+        this.isPermissionFlagGrantedToRole({
+          roleId,
+          permissionFlag,
+          flatRoleMaps,
+          flatRolePermissionFlagMaps,
+        }),
     );
   }
 

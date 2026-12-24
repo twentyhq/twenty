@@ -1,8 +1,10 @@
 import { Module } from '@nestjs/common';
 
+import { ApplicationGrantRoleModule } from 'src/engine/core-modules/application/application-grant-role/application-grant-role.module';
 import { ApplicationBillingPriceModule } from 'src/engine/core-modules/application/application-billing-price/application-billing-price.module';
 import { ApplicationInstallModule } from 'src/engine/core-modules/application/application-install/application-install.module';
 import { MarketplaceModule } from 'src/engine/core-modules/application/application-marketplace/marketplace.module';
+import { ApproveApplicationPermissionsTool } from 'src/engine/core-modules/application/application-tools/tools/approve-application-permissions.tool';
 import { ApplicationToolsService } from 'src/engine/core-modules/application/application-tools/services/application-tools.service';
 import { InstallApplicationTool } from 'src/engine/core-modules/application/application-tools/tools/install-application.tool';
 import { ListApplicationsTool } from 'src/engine/core-modules/application/application-tools/tools/list-applications.tool';
@@ -22,6 +24,7 @@ import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache
     ApplicationModule,
     ApplicationInstallModule,
     ApplicationBillingPriceModule,
+    ApplicationGrantRoleModule,
     ApplicationVariableEntityModule,
     MarketplaceModule,
     FeatureFlagModule,
@@ -37,6 +40,7 @@ import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache
     InstallApplicationTool,
     UninstallApplicationTool,
     UpdateApplicationVariableTool,
+    ApproveApplicationPermissionsTool,
   ],
 })
 export class ApplicationToolsModule {}

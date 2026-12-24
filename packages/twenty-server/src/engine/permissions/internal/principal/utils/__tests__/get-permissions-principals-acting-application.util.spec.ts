@@ -1,5 +1,7 @@
 import { isDefined } from 'twenty-shared/utils';
 
+import { createEmptyRoleIdsByTarget } from 'src/engine/metadata-modules/role-target/utils/create-empty-role-ids-by-target.util';
+import { type RoleIdsByTarget } from 'src/engine/metadata-modules/role-target/types/role-ids-by-target.type';
 import { ApplicationRegistrationSourceType } from 'src/engine/core-modules/application/application-registration/enums/application-registration-source-type.enum';
 import { getPermissionsPrincipalsActingApplication } from 'src/engine/permissions/internal/principal/utils/get-permissions-principals-acting-application.util';
 import { resolvePermissionsPrincipalsWithRoles } from 'src/engine/permissions/internal/principal/utils/resolve-permissions-principals-with-roles.util';
@@ -109,9 +111,10 @@ describe('getPermissionsPrincipalsActingApplication', () => {
     const ADMIN_ROLE_ID = 'admin-role-id';
 
     const resolvePrincipals = (
-      flatRoleTargetByApplicationIdMaps: Record<string, { roleId: string }>,
+      targetApplicationId: RoleIdsByTarget['targetApplicationId'],
     ) =>
       resolvePermissionsPrincipalsWithRoles({
+        runtimeLimitingRoles: [],
         authContext: {
           type: 'user',
           workspace: { id: 'workspace-id' },
@@ -119,10 +122,11 @@ describe('getPermissionsPrincipalsActingApplication', () => {
           application: { id: TWENTY_STANDARD_APPLICATION_ID },
         },
         roleMaps: {
-          userWorkspaceRoleMap: { 'user-workspace-1': [ADMIN_ROLE_ID] },
-          apiKeyRoleMap: {},
-          flatRoleTargetByAgentIdMaps: {},
-          flatRoleTargetByApplicationIdMaps,
+          roleIdsByTarget: {
+            ...createEmptyRoleIdsByTarget(),
+            userWorkspaceId: { 'user-workspace-1': [ADMIN_ROLE_ID] },
+            targetApplicationId,
+          },
           workspaceCustomApplicationId: 'workspace-custom-application-id',
           flatWorkspaceMemberMaps: {
             byId: { 'member-1': { userId: 'user-1' } },
@@ -147,7 +151,7 @@ describe('getPermissionsPrincipalsActingApplication', () => {
 
     it('acts through twenty-standard once it runs with its grant', () => {
       const principals = resolvePrincipals({
-        [TWENTY_STANDARD_APPLICATION_ID]: { roleId: 'admin-grant-role-id' },
+        [TWENTY_STANDARD_APPLICATION_ID]: ['admin-grant-role-id'],
       });
 
       if (!isDefined(principals)) {

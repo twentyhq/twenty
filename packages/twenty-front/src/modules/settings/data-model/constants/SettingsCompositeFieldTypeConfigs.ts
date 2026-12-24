@@ -4,6 +4,7 @@ import { COMPOSITE_FIELD_SUB_FIELD_LABEL_MESSAGES } from '@/settings/data-model/
 import {
   type FieldActorValue,
   type FieldAddressValue,
+  type FieldAvatarValue,
   type FieldCurrencyValue,
   type FieldEmailsValue,
   type FieldFullNameValue,
@@ -19,6 +20,7 @@ import {
 } from 'twenty-shared/constants';
 import { ConnectedAccountProvider } from 'twenty-shared/types';
 import {
+  IconUserCircle,
   IllustrationIconCurrency,
   IllustrationIconLink,
   IllustrationIconMail,
@@ -39,6 +41,7 @@ export type CompositeSubFieldConfig<T> = {
   isImportable: boolean;
   isFilterable: boolean;
   isIncludedInUniqueConstraint: boolean;
+  isCategorySubField?: boolean;
 };
 
 export type SettingsCompositeFieldTypeConfig<T> = SettingsFieldTypeConfig<T> & {
@@ -128,9 +131,10 @@ export const SETTINGS_COMPOSITE_FIELD_TYPE_CONFIGS = {
         subFieldLabel:
           COMPOSITE_FIELD_SUB_FIELD_LABEL_MESSAGES[FieldMetadataType.EMAILS]
             .categories,
-        isImportable: false,
+        isImportable: true,
         isFilterable: false,
         isIncludedInUniqueConstraint: false,
+        isCategorySubField: true,
       },
     ],
     exampleValues: doNotTranslate([
@@ -265,9 +269,10 @@ export const SETTINGS_COMPOSITE_FIELD_TYPE_CONFIGS = {
         subFieldLabel:
           COMPOSITE_FIELD_SUB_FIELD_LABEL_MESSAGES[FieldMetadataType.PHONES]
             .primaryPhoneCategory,
-        isImportable: false,
+        isImportable: true,
         isFilterable: false,
         isIncludedInUniqueConstraint: false,
+        isCategorySubField: true,
       },
     ],
     exampleValues: doNotTranslate([
@@ -595,4 +600,87 @@ export const SETTINGS_COMPOSITE_FIELD_TYPE_CONFIGS = {
       },
     ]),
   } as const satisfies SettingsCompositeFieldTypeConfig<FieldRichTextValue>,
+  [FieldMetadataType.AVATAR]: {
+    label: msg({ message: `Avatar`, context: 'Field type' }),
+    Icon: IconUserCircle,
+    category: 'Basic',
+    subFields: [
+      {
+        subFieldName:
+          COMPOSITE_FIELD_TYPE_SUB_FIELDS_NAMES[FieldMetadataType.AVATAR]
+            .iconName,
+        subFieldLabel:
+          COMPOSITE_FIELD_SUB_FIELD_LABEL_MESSAGES[FieldMetadataType.AVATAR]
+            .iconName,
+        isImportable: false,
+        isFilterable: false,
+        isIncludedInUniqueConstraint: false,
+      },
+      {
+        subFieldName:
+          COMPOSITE_FIELD_TYPE_SUB_FIELDS_NAMES[FieldMetadataType.AVATAR]
+            .iconColor,
+        subFieldLabel:
+          COMPOSITE_FIELD_SUB_FIELD_LABEL_MESSAGES[FieldMetadataType.AVATAR]
+            .iconColor,
+        isImportable: false,
+        isFilterable: false,
+        isIncludedInUniqueConstraint: false,
+      },
+      {
+        subFieldName:
+          COMPOSITE_FIELD_TYPE_SUB_FIELDS_NAMES[FieldMetadataType.AVATAR].emoji,
+        subFieldLabel:
+          COMPOSITE_FIELD_SUB_FIELD_LABEL_MESSAGES[FieldMetadataType.AVATAR]
+            .emoji,
+        isImportable: false,
+        isFilterable: false,
+        isIncludedInUniqueConstraint: false,
+      },
+      {
+        subFieldName:
+          COMPOSITE_FIELD_TYPE_SUB_FIELDS_NAMES[FieldMetadataType.AVATAR]
+            .backgroundColor,
+        subFieldLabel:
+          COMPOSITE_FIELD_SUB_FIELD_LABEL_MESSAGES[FieldMetadataType.AVATAR]
+            .backgroundColor,
+        isImportable: false,
+        isFilterable: false,
+        isIncludedInUniqueConstraint: false,
+      },
+      {
+        subFieldName:
+          COMPOSITE_FIELD_TYPE_SUB_FIELDS_NAMES[FieldMetadataType.AVATAR].files,
+        subFieldLabel:
+          COMPOSITE_FIELD_SUB_FIELD_LABEL_MESSAGES[FieldMetadataType.AVATAR]
+            .files,
+        isImportable: false,
+        isFilterable: false,
+        isIncludedInUniqueConstraint: false,
+      },
+    ],
+    exampleValues: doNotTranslate([
+      {
+        iconName: 'IconRocket',
+        iconColor: 'blue',
+        emoji: null,
+        backgroundColor: 'blue',
+        files: null,
+      },
+      {
+        iconName: null,
+        iconColor: null,
+        emoji: '🌱',
+        backgroundColor: 'green',
+        files: null,
+      },
+      {
+        iconName: 'IconHeart',
+        iconColor: 'red',
+        emoji: null,
+        backgroundColor: null,
+        files: null,
+      },
+    ]),
+  } as const satisfies SettingsCompositeFieldTypeConfig<FieldAvatarValue>,
 } as const satisfies SettingsCompositeFieldTypeConfigArray;

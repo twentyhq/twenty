@@ -38,6 +38,13 @@ export const MARKETPLACE_APP_DETAIL_FRAGMENT = gql`
       amountCents
       currency
       per
+      freeQuantity
+    }
+    planPriceInclusions {
+      priceUniversalIdentifier
+      isFullyIncluded
+      includedPerWorkspaceMember
+      includedPerWorkspace
     }
     objects {
       universalIdentifier

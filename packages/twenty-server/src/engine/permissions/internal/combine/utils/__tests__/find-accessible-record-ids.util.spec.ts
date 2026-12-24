@@ -245,7 +245,7 @@ describe('findAccessibleRecordIds', () => {
     ).toEqual(new Set(['active-shared', 'active-private', 'archived-shared']));
   });
 
-  it('grants no shared or created record when a limiting role lacks all records', async () => {
+  it('grants no shared or created record when a limiting role has no access', async () => {
     expect(
       await findGranted({
         principals: {

@@ -10,7 +10,7 @@ import { themeCssVariables } from 'twenty-ui/theme';
 
 import { AiChatMessageReactionPicker } from '@/ai-chat/messages/components/AiChatMessageReactionPicker';
 import { AiChatMessageReactions } from '@/ai-chat/messages/components/AiChatMessageReactions';
-import { AI_CHAT_EMOJIBASE_URL } from '@/ai-chat/messages/constants/AiChatEmojibaseUrl';
+import { EMOJIBASE_URL } from '@/ui/input/constants/EmojibaseUrl';
 import { aiChatMessageReactionsFamilyState } from '@/ai-chat/states/server/aiChatMessageReactionsFamilyState';
 import { currentWorkspaceMemberState } from '@/auth/states/currentWorkspaceMemberState';
 import { RootDecorator } from '~/testing/decorators/RootDecorator';
@@ -76,7 +76,7 @@ const meta: Meta<typeof AiChatMessageReactionPicker> = {
     container: { width: 400, height: 380 },
     msw: {
       handlers: [
-        http.all(`${AI_CHAT_EMOJIBASE_URL}/en/:filename`, () => passthrough()),
+        http.all(`${EMOJIBASE_URL}/en/:filename`, () => passthrough()),
         graphql.mutation('AddAgentChatMessageReaction', ({ variables }) => {
           addReaction(variables);
 
