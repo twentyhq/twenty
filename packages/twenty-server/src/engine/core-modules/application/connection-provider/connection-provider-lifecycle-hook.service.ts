@@ -83,14 +83,17 @@ const buildConnectionFlowHookFailedException = ({
   hook,
   provider,
   reason,
+  appErrorMessage,
 }: {
   hook: ConnectionFlowHook;
   provider: Pick<ConnectionLifecycleHookProvider, 'id'>;
   reason: string;
+  appErrorMessage?: string;
 }): ConnectionProviderException =>
   new ConnectionProviderException(
     `${hook} logic function of connection provider ${provider.id} ${reason}`,
     FAILED_LOGIC_FUNCTION_EXCEPTION_CODE_BY_CONNECTION_FLOW_HOOK[hook],
+    { appErrorMessage },
   );
 
 @Injectable()
@@ -433,8 +436,13 @@ export class ConnectionProviderLifecycleHookService {
       workspaceId,
       payload,
       shouldEnforceUsageLimits: true,
-      toException: (reason) =>
-        buildConnectionFlowHookFailedException({ hook, provider, reason }),
+      toException: ({ reason, thrownMessage }) =>
+        buildConnectionFlowHookFailedException({
+          hook,
+          provider,
+          reason,
+          appErrorMessage: thrownMessage,
+        }),
     });
   }
 

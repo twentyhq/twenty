@@ -161,7 +161,10 @@ export class LogicFunctionExecutorService {
     toException,
     ...executeArgs
   }: Parameters<LogicFunctionExecutorService['execute']>[0] & {
-    toException: (reason: string) => CustomException;
+    toException: (failure: {
+      reason: string;
+      thrownMessage?: string;
+    }) => CustomException;
   }): Promise<LogicFunctionExecuteResult['data']> {
     const executionResult = await this.execute(executeArgs).catch(
       (error: unknown) => {
@@ -169,14 +172,19 @@ export class LogicFunctionExecutorService {
           throw error;
         }
 
-        throw toException(
-          `could not be executed: ${error instanceof Error ? error.message : String(error)}`,
-        );
+        throw toException({
+          reason: `could not be executed: ${error instanceof Error ? error.message : String(error)}`,
+        });
       },
     );
 
     if (isDefined(executionResult.error)) {
-      throw toException(`failed: ${executionResult.error.errorMessage}`);
+      const { errorMessage } = executionResult.error;
+
+      throw toException({
+        reason: `failed: ${errorMessage}`,
+        thrownMessage: errorMessage,
+      });
     }
 
     return executionResult.data;

@@ -17,7 +17,8 @@ import {
   generateViewUserFriendlyExceptionMessage,
 } from 'src/engine/metadata-modules/view/exceptions/view.exception';
 import { ViewService } from 'src/engine/metadata-modules/view/services/view.service';
-import { isPrivatableEntityVisibleToCaller } from 'src/engine/permissions/metadata-permissions/utils/is-privatable-entity-visible-to-caller.util';
+import { isPrivatableEntityOwnedByCaller } from 'src/engine/permissions/metadata-permissions/utils/is-privatable-entity-owned-by-caller.util';
+import { MetadataVisibilityService } from 'src/engine/permissions/metadata-permissions/services/metadata-visibility.service';
 
 @Injectable()
 export class ViewAccessService {
@@ -25,6 +26,7 @@ export class ViewAccessService {
     private readonly viewService: ViewService,
     private readonly viewEntityLookupService: ViewEntityLookupService,
     private readonly settingPermissionsService: SettingPermissionsService,
+    private readonly metadataVisibilityService: MetadataVisibilityService,
   ) {}
 
   async canUserModifyView({
@@ -47,13 +49,14 @@ export class ViewAccessService {
       authContext.workspace.id,
     );
 
-    if (
-      !isDefined(view) ||
-      !isPrivatableEntityVisibleToCaller({
-        privatableEntity: view,
+    const isVisibleToCaller =
+      await this.metadataVisibilityService.buildIsVisibleToCaller({
+        workspaceId: authContext.workspace.id,
+        metadataName: 'view',
         authContext,
-      })
-    ) {
+      });
+
+    if (!isDefined(view) || !isVisibleToCaller(view)) {
       return true;
     }
 
@@ -114,13 +117,14 @@ export class ViewAccessService {
       authContext.workspace.id,
     );
 
-    if (
-      !isDefined(view) ||
-      !isPrivatableEntityVisibleToCaller({
-        privatableEntity: view,
+    const isVisibleToCaller =
+      await this.metadataVisibilityService.buildIsVisibleToCaller({
+        workspaceId: authContext.workspace.id,
+        metadataName: 'view',
         authContext,
-      })
-    ) {
+      });
+
+    if (!isDefined(view) || !isVisibleToCaller(view)) {
       throw new ViewException(
         `View with id ${viewId} not found`,
         ViewExceptionCode.VIEW_NOT_FOUND,
@@ -184,11 +188,9 @@ export class ViewAccessService {
     authContext: WorkspaceAuthContext;
     nextIsPrivate?: boolean;
   }): Promise<void> {
-    const userWorkspaceId = getUserWorkspaceIdFromAuthContext(authContext);
     const isOwnUnlistedView =
       view.isPrivate &&
-      isDefined(userWorkspaceId) &&
-      view.createdByUserWorkspaceId === userWorkspaceId;
+      isPrivatableEntityOwnedByCaller({ privatableEntity: view, authContext });
 
     // Publishing an unlisted view creates a workspace view, so it needs VIEWS
     const isStayingUnlisted = !isDefined(nextIsPrivate) || nextIsPrivate;

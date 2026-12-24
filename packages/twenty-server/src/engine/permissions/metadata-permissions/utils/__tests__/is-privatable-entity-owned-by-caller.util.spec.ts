@@ -5,7 +5,7 @@ import { buildApplicationAuthContext } from 'src/engine/core-modules/auth/utils/
 import { buildPendingActivationUserAuthContext } from 'src/engine/core-modules/auth/utils/build-pending-activation-user-auth-context.util';
 import { buildSystemAuthContext } from 'src/engine/core-modules/auth/utils/build-system-auth-context.util';
 import { buildUserAuthContext } from 'src/engine/core-modules/auth/utils/build-user-auth-context.util';
-import { canCallerChangePrivatableEntityPrivacy } from 'src/engine/permissions/metadata-permissions/utils/can-caller-change-privatable-entity-privacy.util';
+import { isPrivatableEntityOwnedByCaller } from 'src/engine/permissions/metadata-permissions/utils/is-privatable-entity-owned-by-caller.util';
 
 const CREATOR_USER_WORKSPACE_ID = 'creator-user-workspace';
 
@@ -29,16 +29,16 @@ const buildMemberAuthContext = (userWorkspaceId: string) =>
 const createdEntity = { createdByUserWorkspaceId: CREATOR_USER_WORKSPACE_ID };
 const ownerlessEntity = { createdByUserWorkspaceId: null };
 
-describe('canCallerChangePrivatableEntityPrivacy', () => {
+describe('isPrivatableEntityOwnedByCaller', () => {
   it('lets the creator change the privacy, and no other member', () => {
     expect(
-      canCallerChangePrivatableEntityPrivacy({
+      isPrivatableEntityOwnedByCaller({
         privatableEntity: createdEntity,
         authContext: buildMemberAuthContext(CREATOR_USER_WORKSPACE_ID),
       }),
     ).toBe(true);
     expect(
-      canCallerChangePrivatableEntityPrivacy({
+      isPrivatableEntityOwnedByCaller({
         privatableEntity: createdEntity,
         authContext: buildMemberAuthContext('someone-else'),
       }),
@@ -47,7 +47,7 @@ describe('canCallerChangePrivatableEntityPrivacy', () => {
 
   it('refuses members on an entity with no creator', () => {
     expect(
-      canCallerChangePrivatableEntityPrivacy({
+      isPrivatableEntityOwnedByCaller({
         privatableEntity: ownerlessEntity,
         authContext: buildMemberAuthContext('someone-else'),
       }),
@@ -76,7 +76,7 @@ describe('canCallerChangePrivatableEntityPrivacy', () => {
     for (const authContext of nonMemberAuthContexts) {
       for (const privatableEntity of [createdEntity, ownerlessEntity]) {
         expect(
-          canCallerChangePrivatableEntityPrivacy({
+          isPrivatableEntityOwnedByCaller({
             privatableEntity,
             authContext,
           }),
@@ -87,7 +87,7 @@ describe('canCallerChangePrivatableEntityPrivacy', () => {
 
   it('lets the system change the privacy', () => {
     expect(
-      canCallerChangePrivatableEntityPrivacy({
+      isPrivatableEntityOwnedByCaller({
         privatableEntity: createdEntity,
         authContext: buildSystemAuthContext({ workspace }),
       }),
@@ -99,13 +99,13 @@ describe('canCallerChangePrivatableEntityPrivacy', () => {
       workspaceAuthContextStorage.run(
         buildMemberAuthContext(CREATOR_USER_WORKSPACE_ID),
         () =>
-          canCallerChangePrivatableEntityPrivacy({
+          isPrivatableEntityOwnedByCaller({
             privatableEntity: createdEntity,
           }),
       ),
     ).toBe(true);
     expect(
-      canCallerChangePrivatableEntityPrivacy({
+      isPrivatableEntityOwnedByCaller({
         privatableEntity: ownerlessEntity,
       }),
     ).toBe(false);
