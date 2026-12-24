@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.3
+
+- Declare record event triggers with `eventTriggerSettings` instead of the deprecated `databaseEventTriggerSettings`. The functions run on the same events as before.
+
 ## 1.0.2
 
 - Remove the lines about Contact sync to Allo that 1.0.1 added to App logs.
