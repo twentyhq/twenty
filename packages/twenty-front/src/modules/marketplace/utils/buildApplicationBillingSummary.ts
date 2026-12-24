@@ -68,17 +68,15 @@ export const buildApplicationBillingSummary = ({
 
     return {
       Icon: IconCreditCard,
-      label: [
-        getPriceLabel({
-          price,
-          per: billingPrice.per,
-          freeQuantity: billingPrice.freeQuantity,
-        }),
-        ...(isDefined(inclusion)
-          ? getPlanQuantityLines({ per: billingPrice.per, inclusion })
-          : []),
-      ].join('\n'),
+      label: getPriceLabel({
+        price,
+        per: billingPrice.per,
+        freeQuantity: billingPrice.freeQuantity,
+      }),
       emphasis: price,
+      planInclusionLabels: isDefined(inclusion)
+        ? getPlanQuantityLines({ per: billingPrice.per, inclusion })
+        : [],
     };
   }),
   ...(billingPrices.some(

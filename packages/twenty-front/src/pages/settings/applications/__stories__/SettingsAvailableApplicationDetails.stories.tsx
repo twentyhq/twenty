@@ -144,15 +144,16 @@ export const SubscriptionAppShowsAsPaid: Story = {
 
     await userEvent.hover(paidAppLabel);
 
-    const tooltip = await within(canvasElement.ownerDocument.body).findByText(
-      /\$7\.00 \/ month per account/,
-      undefined,
-      { timeout: 3000 },
-    );
+    const body = within(canvasElement.ownerDocument.body);
 
-    expect(tooltip).toHaveTextContent(
-      'Your plan includes 1 account per member',
-    );
+    expect(
+      await body.findByText('$7.00 / month per account', undefined, {
+        timeout: 3000,
+      }),
+    ).toBeVisible();
+    expect(
+      body.getByText('Your plan includes 1 free account per member'),
+    ).toBeVisible();
   },
 };
 
@@ -180,8 +181,11 @@ export const SubscriptionAppAsksForBillingConsentOnInstall: Story = {
 
     expect(price).toBeVisible();
     expect(price.parentElement).toHaveTextContent(
-      'Bill your workspace $7.00 / month per account Your plan includes 1 account per member',
+      'Bill your workspace $7.00 / month per account',
     );
+    expect(
+      body.getByText('Your plan includes 1 free account per member'),
+    ).toBeVisible();
     expect(
       body.getByText('Let members connect their own accounts'),
     ).toBeVisible();

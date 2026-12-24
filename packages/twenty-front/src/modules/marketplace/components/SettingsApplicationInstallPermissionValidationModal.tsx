@@ -5,6 +5,7 @@ import { AuthorizeActionButtons } from '@/applications/components/AuthorizeActio
 import { type ApplicationBillingPrice } from '~/generated-metadata/graphql';
 import { useFormatApplicationBillingPriceAmount } from '@/marketplace/hooks/useFormatApplicationBillingPriceAmount';
 import { type PlanPriceInclusion } from '@/marketplace/types/PlanPriceInclusion';
+import { ApplicationPlanInclusionLine } from '@/marketplace/components/ApplicationPlanInclusionLine';
 import { buildApplicationBillingSummary } from '@/marketplace/utils/buildApplicationBillingSummary';
 import { buildApplicationCapabilitySummary } from '@/marketplace/utils/buildApplicationCapabilitySummary';
 import { buildApplicationIframeMediaPermissionSummary } from '@/marketplace/utils/buildApplicationIframeMediaPermissionSummary';
@@ -111,7 +112,12 @@ const StyledPermissionRow = styled.div`
   font-size: ${themeCssVariables.font.size.md};
   gap: ${themeCssVariables.spacing[2]};
   padding: ${themeCssVariables.spacing[2]} 0;
-  white-space: pre-line;
+`;
+
+const StyledPermissionText = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: ${themeCssVariables.spacing['0.5']};
 `;
 
 const StyledPermissionIcon = styled.div`
@@ -322,7 +328,15 @@ export const SettingsApplicationInstallPermissionValidationModal = ({
                           </StyledPermissionLabel>
                         </Tooltip>
                       ) : (
-                        renderPermissionLabel(item)
+                        <StyledPermissionText>
+                          <div>{renderPermissionLabel(item)}</div>
+                          {item.planInclusionLabels?.map((label) => (
+                            <ApplicationPlanInclusionLine
+                              key={label}
+                              label={label}
+                            />
+                          ))}
+                        </StyledPermissionText>
                       )}
                     </StyledPermissionRow>
                   ))}

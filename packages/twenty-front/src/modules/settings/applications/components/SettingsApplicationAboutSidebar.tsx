@@ -1,13 +1,22 @@
 import { AppChip } from '@/applications/components/AppChip';
 import { useNumberFormat } from '@/localization/hooks/useNumberFormat';
+import { ApplicationPlanInclusionLine } from '@/marketplace/components/ApplicationPlanInclusionLine';
+import { type ApplicationPricingLine } from '@/marketplace/types/ApplicationPricingLine';
 import { type ApplicationContentLink } from '@/settings/applications/types/ApplicationContentLink';
 import { getInstallCountEstimate } from '@/settings/applications/utils/getInstallCountEstimate';
+import { TooltipDelay } from '@/ui/layout/tooltip/constants/TooltipDelay';
 import { css } from '@linaria/core';
 import { styled } from '@linaria/react';
 import { Link } from 'react-router-dom';
 import { plural } from '@lingui/core/macro';
 import { isNonEmptyString } from '@sniptt/guards';
-import { emailSchema, isDefined, isSafeUrl } from 'twenty-shared/utils';
+import {
+  emailSchema,
+  isDefined,
+  isNonEmptyArray,
+  isSafeUrl,
+} from 'twenty-shared/utils';
+import { Tooltip } from 'twenty-ui/primitives/surfaces';
 import { OverflowingTextWithTooltip } from 'twenty-ui/primitives/typography';
 import {
   IconAlertTriangle,
@@ -47,6 +56,7 @@ type SettingsApplicationAboutSidebarProps = {
   installCount?: number;
   category?: string;
   pricingDescription?: string;
+  pricingLines?: ApplicationPricingLine[];
   isPaid?: boolean;
   developerLinks?: DeveloperLinks;
   contentLink?: ApplicationContentLink;
@@ -157,6 +167,12 @@ const StyledRowIcon = styled.div`
   flex-shrink: 0;
 `;
 
+const StyledPricingLines = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: ${themeCssVariables.spacing['0.5']};
+`;
+
 export const SettingsApplicationAboutSidebar = ({
   applicationId,
   logoUrl,
@@ -168,6 +184,7 @@ export const SettingsApplicationAboutSidebar = ({
   installCount,
   category,
   pricingDescription,
+  pricingLines = [],
   isPaid = false,
   developerLinks,
   contentLink,
@@ -218,7 +235,7 @@ export const SettingsApplicationAboutSidebar = ({
     ...(isDefined(trimmedCategory)
       ? [{ Icon: IconTag, label: trimmedCategory }]
       : []),
-    ...(isPaid
+    ...(isPaid && !isNonEmptyArray(pricingLines)
       ? [
           {
             Icon: IconCurrencyDollar,
@@ -295,7 +312,7 @@ export const SettingsApplicationAboutSidebar = ({
         )}
       </StyledHeader>
 
-      {(aboutRows.length > 0 || isDefined(contentLink)) && (
+      {(aboutRows.length > 0 || isPaid || isDefined(contentLink)) && (
         <StyledSection>
           <StyledSectionLabel>{t`About`}</StyledSectionLabel>
           {aboutRows.map(({ Icon, label, tooltip }) => (
@@ -311,6 +328,34 @@ export const SettingsApplicationAboutSidebar = ({
               />
             </StyledRow>
           ))}
+          {isPaid && isNonEmptyArray(pricingLines) && (
+            <StyledRow>
+              <StyledRowIcon>
+                <IconCurrencyDollar size={theme.icon.size.sm} />
+              </StyledRowIcon>
+              <Tooltip
+                content={
+                  <StyledPricingLines>
+                    {pricingLines.map(({ label, isPlanInclusion }, index) =>
+                      isPlanInclusion ? (
+                        <ApplicationPlanInclusionLine
+                          key={index}
+                          label={label}
+                          isInTooltip
+                        />
+                      ) : (
+                        <div key={index}>{label}</div>
+                      ),
+                    )}
+                  </StyledPricingLines>
+                }
+                side="bottom"
+                delay={TooltipDelay.mediumDelay}
+              >
+                <span>{t`Paid app`}</span>
+              </Tooltip>
+            </StyledRow>
+          )}
           {isDefined(contentLink) && (
             <Link className={sidebarLinkClassName} to={contentLink.path}>
               <StyledRowIcon>

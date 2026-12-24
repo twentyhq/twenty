@@ -1,6 +1,7 @@
 import { t } from '@lingui/core/macro';
 import { isDefined } from 'twenty-shared/utils';
 
+import { type ApplicationPricingLine } from '@/marketplace/types/ApplicationPricingLine';
 import { type PlanPriceInclusion } from '@/marketplace/types/PlanPriceInclusion';
 import { getPlanQuantityLines } from '@/marketplace/utils/getPlanQuantityLines';
 import {
@@ -42,7 +43,7 @@ export const buildApplicationPricingLines = ({
   formatAmount: (
     price: Pick<BillingPrice, 'amountCents' | 'currency'>,
   ) => string;
-}): string[] => {
+}): ApplicationPricingLine[] => {
   const priceLines = billingPrices.flatMap((billingPrice) => {
     const { universalIdentifier, per, freeQuantity } = billingPrice;
     const priceLabel = getPriceLabel({
@@ -55,18 +56,25 @@ export const buildApplicationPricingLines = ({
     );
 
     if (inclusion?.isFullyIncluded === true) {
-      return [t`${priceLabel}, included in your plan`];
+      return [{ label: t`${priceLabel}, included in your plan` }];
     }
 
     return [
-      isDefined(freeQuantity)
-        ? t`${priceLabel}, first ${freeQuantity} free`
-        : priceLabel,
-      ...(isDefined(inclusion) ? getPlanQuantityLines({ per, inclusion }) : []),
+      {
+        label: isDefined(freeQuantity)
+          ? t`${priceLabel}, first ${freeQuantity} free`
+          : priceLabel,
+      },
+      ...(isDefined(inclusion)
+        ? getPlanQuantityLines({ per, inclusion }).map((label) => ({
+            label,
+            isPlanInclusion: true,
+          }))
+        : []),
     ];
   });
 
   return priceLines.length > 0 && billsCredits
-    ? [...priceLines, t`Also uses credits from your workspace`]
+    ? [...priceLines, { label: t`Also uses credits from your workspace` }]
     : priceLines;
 };

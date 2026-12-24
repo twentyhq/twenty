@@ -53,18 +53,18 @@ describe('buildApplicationPricingLines', () => {
     [ApplicationBillingPriceUnit.WORKSPACE_MEMBER, '$7.00 / month per member'],
     [null, '$7.00 / month'],
   ])('shows the current price per %s', (per, expected) => {
-    expect(buildLines({ per })).toEqual([expected]);
+    expect(buildLines({ per })).toEqual([{ label: expected }]);
   });
 
   it('tells how many units are free', () => {
     expect(buildLines({ freeQuantity: 2 })).toEqual([
-      '$7.00 / month per account, first 2 free',
+      { label: '$7.00 / month per account, first 2 free' },
     ]);
   });
 
   it('tells when the plan covers the price', () => {
     expect(buildLines({ inclusion: { isFullyIncluded: true } })).toEqual([
-      '$7.00 / month per account, included in your plan',
+      { label: '$7.00 / month per account, included in your plan' },
     ]);
   });
 
@@ -74,9 +74,15 @@ describe('buildApplicationPricingLines', () => {
         inclusion: { includedPerWorkspaceMember: 1, includedPerWorkspace: 3 },
       }),
     ).toEqual([
-      '$7.00 / month per account',
-      'Your plan includes 1 account per member',
-      'Your plan includes 3 accounts for the workspace',
+      { label: '$7.00 / month per account' },
+      {
+        label: 'Your plan includes 1 free account per member',
+        isPlanInclusion: true,
+      },
+      {
+        label: 'Your plan includes 3 free accounts for the workspace',
+        isPlanInclusion: true,
+      },
     ]);
   });
 
@@ -86,13 +92,16 @@ describe('buildApplicationPricingLines', () => {
         per: ApplicationBillingPriceUnit.WORKSPACE_MEMBER,
         inclusion: { includedPerWorkspace: 5 },
       }),
-    ).toEqual(['$7.00 / month per member', 'Your plan includes 5 members']);
+    ).toEqual([
+      { label: '$7.00 / month per member' },
+      { label: 'Your plan includes 5 free members', isPlanInclusion: true },
+    ]);
   });
 
   it('mentions credits next to a price', () => {
     expect(buildLines({ billsCredits: true })).toEqual([
-      '$7.00 / month per account',
-      'Also uses credits from your workspace',
+      { label: '$7.00 / month per account' },
+      { label: 'Also uses credits from your workspace' },
     ]);
   });
 

@@ -18,8 +18,8 @@ export const getPlanQuantityLines = ({
     return isDefined(includedPerWorkspace)
       ? [
           plural(includedPerWorkspace, {
-            one: 'Your plan includes # member',
-            other: 'Your plan includes # members',
+            one: 'Your plan includes # free member',
+            other: 'Your plan includes # free members',
           }),
         ]
       : [];
@@ -29,16 +29,16 @@ export const getPlanQuantityLines = ({
     ...(isDefined(includedPerWorkspaceMember)
       ? [
           plural(includedPerWorkspaceMember, {
-            one: 'Your plan includes # account per member',
-            other: 'Your plan includes # accounts per member',
+            one: 'Your plan includes # free account per member',
+            other: 'Your plan includes # free accounts per member',
           }),
         ]
       : []),
     ...(isDefined(includedPerWorkspace)
       ? [
           plural(includedPerWorkspace, {
-            one: 'Your plan includes # account for the workspace',
-            other: 'Your plan includes # accounts for the workspace',
+            one: 'Your plan includes # free account for the workspace',
+            other: 'Your plan includes # free accounts for the workspace',
           }),
         ]
       : []),

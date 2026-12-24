@@ -216,11 +216,8 @@ export const SettingsAvailableApplicationDetails = () => {
           detail.aboutDescription ??
           undefined
         }
-        pricingDescription={
-          isNonEmptyArray(pricingLines)
-            ? pricingLines.join('\n')
-            : (detail.pricingDescription ?? undefined)
-        }
+        pricingDescription={detail.pricingDescription ?? undefined}
+        pricingLines={pricingLines}
         isPaid={detail.billsCredits || isNonEmptyArray(detail.billingPrices)}
         screenshots={
           builtInApplicationContent?.illustrations ?? detail.galleryImages
