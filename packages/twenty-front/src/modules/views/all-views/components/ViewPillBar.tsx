@@ -5,7 +5,10 @@ import { type Ref } from 'react';
 import { isNonEmptyArray } from 'twenty-shared/utils';
 import { IconChevronDown, IconListDetails } from 'twenty-ui/icon';
 import { Chip } from 'twenty-ui/primitives/data-display';
-import { Text } from 'twenty-ui/primitives/typography';
+import {
+  OverflowingTextTooltipModeProvider,
+  Text,
+} from 'twenty-ui/primitives/typography';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
 import { useToggleDropdown } from '@/ui/layout/dropdown/hooks/useToggleDropdown';
@@ -13,10 +16,10 @@ import { TAB_LIST_GAP } from '@/ui/layout/tab-list/constants/TabListGap';
 import { useTabListMeasurements } from '@/ui/layout/tab-list/hooks/useTabListMeasurements';
 import { NodeDimension } from '@/ui/utilities/dimensions/components/NodeDimension';
 import { useChangeView } from '@/views/hooks/useChangeView';
-import { ViewPill } from '@/views/view-picker/components/ViewPill';
+import { ViewPill } from '@/views/all-views/components/ViewPill';
 import { useViewPickerClose } from '@/views/view-picker/hooks/useViewPickerClose';
 import { useViewPickerVisibleViews } from '@/views/view-picker/hooks/useViewPickerVisibleViews';
-import { getPillViews } from '@/views/view-picker/utils/getPillViews';
+import { getPillViews } from '@/views/all-views/utils/getPillViews';
 import { moveArrayItem } from '~/utils/array/moveArrayItem';
 
 const COMPACT_PICKER_WIDTH = 200;
@@ -144,7 +147,9 @@ export const ViewPillBar = ({
       {visiblePills.map((view) =>
         overflowingViewIds.has(view.id) ? (
           <StyledShrinkablePill key={view.id}>
-            {renderPill(view)}
+            <OverflowingTextTooltipModeProvider mode="measure-on-open">
+              {renderPill(view)}
+            </OverflowingTextTooltipModeProvider>
           </StyledShrinkablePill>
         ) : (
           <StyledPill

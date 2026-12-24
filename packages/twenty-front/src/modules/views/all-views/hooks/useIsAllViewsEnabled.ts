@@ -1,8 +1,6 @@
-import {
-  FeatureFlagKey,
-  StandardObjectNameSingular,
-} from 'twenty-shared/types';
+import { FeatureFlagKey } from 'twenty-shared/types';
 
+import { isAllViewsEnabledForObject } from '@/views/all-views/utils/isAllViewsEnabledForObject';
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 
 export const useIsAllViewsEnabled = (
@@ -12,8 +10,5 @@ export const useIsAllViewsEnabled = (
     FeatureFlagKey.IS_ALL_VIEWS_ENABLED,
   );
 
-  return (
-    isAllViewsEnabled &&
-    objectNameSingular !== StandardObjectNameSingular.InboxThread
-  );
+  return isAllViewsEnabledForObject({ isAllViewsEnabled, objectNameSingular });
 };

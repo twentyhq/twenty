@@ -1,4 +1,4 @@
-import { getPillViews } from '@/views/view-picker/utils/getPillViews';
+import { getPillViews } from '@/views/all-views/utils/getPillViews';
 
 const visibleViews = [
   { id: 'my-deals', isPrivate: true },
