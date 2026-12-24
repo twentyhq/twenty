@@ -2,16 +2,21 @@ import { styled } from '@linaria/react';
 import { IconCheck } from 'twenty-ui/icon';
 import { themeCssVariables, useTheme } from 'twenty-ui/theme';
 
-// The tooltip stays dark in both themes, so its green is lightened to be readable
-const TOOLTIP_COLOR = `color-mix(in srgb, ${themeCssVariables.color.green9} 50%, ${themeCssVariables.tooltip.color})`;
-
-const StyledLine = styled.div<{ isInTooltip: boolean }>`
+const StyledLine = styled.div`
   align-items: center;
-  color: ${({ isInTooltip }) =>
-    isInTooltip ? TOOLTIP_COLOR : themeCssVariables.color.green11};
+  color: ${themeCssVariables.color.green11};
   display: flex;
   font-weight: ${themeCssVariables.font.weight.medium};
   gap: ${themeCssVariables.spacing[1]};
+
+  // The tooltip stays dark in both themes, so its green is lightened
+  &[data-in-tooltip='true'] {
+    color: color-mix(
+      in srgb,
+      ${themeCssVariables.color.green9} 50%,
+      ${themeCssVariables.tooltip.color}
+    );
+  }
 `;
 
 const StyledIcon = styled.div`
@@ -31,7 +36,7 @@ export const ApplicationPlanInclusionLine = ({
   const theme = useTheme();
 
   return (
-    <StyledLine isInTooltip={isInTooltip}>
+    <StyledLine data-in-tooltip={isInTooltip}>
       <StyledIcon>
         <IconCheck size={theme.icon.size.sm} aria-hidden />
       </StyledIcon>
