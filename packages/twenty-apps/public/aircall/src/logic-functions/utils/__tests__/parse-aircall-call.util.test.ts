@@ -10,6 +10,9 @@ const CALL = {
   ended_at: 1584998210,
   voicemail: null,
   raw_digits: '+1 800-123-4567',
+  number: { name: 'French Office', digits: '+33 1 76 11 11 11' },
+  user: { name: 'John Doe', email: 'john.doe@acme.com' },
+  contact: { first_name: 'Gary', last_name: 'Jennings' },
 };
 
 describe('parseAircallCall', () => {
@@ -22,10 +25,15 @@ describe('parseAircallCall', () => {
       endedAt: '2020-03-23T21:16:50.000Z',
       hasVoicemail: false,
       externalNumber: '+1 800-123-4567',
+      externalName: 'Gary Jennings',
+      lineNumber: '+33 1 76 11 11 11',
+      lineName: 'French Office',
+      teammateName: 'John Doe',
+      teammateEmail: 'john.doe@acme.com',
     });
   });
 
-  it('should read an anonymous missed call with a voicemail', () => {
+  it('should read an anonymous missed call with a voicemail that nobody took', () => {
     expect(
       parseAircallCall({
         ...CALL,
@@ -33,12 +41,17 @@ describe('parseAircallCall', () => {
         answered_at: null,
         voicemail: 'https://assets.aircall.io/voicemail/812',
         raw_digits: 'anonymous',
+        user: null,
+        contact: null,
       }),
     ).toMatchObject({
       direction: 'INBOUND',
       answeredAt: null,
       hasVoicemail: true,
       externalNumber: null,
+      externalName: null,
+      teammateName: null,
+      teammateEmail: null,
     });
   });
 

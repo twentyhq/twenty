@@ -32,6 +32,9 @@ const CALL_ENDED = {
     ended_at: 1584998210,
     voicemail: null,
     raw_digits: '+1 800-123-4567',
+    number: { name: 'French Office', digits: '+33 1 76 11 11 11' },
+    user: { name: 'John Doe', email: 'John.Doe@acme.com' },
+    contact: null,
   },
 };
 const TOKEN = '45XXYYZZa08';
@@ -92,6 +95,72 @@ describe('aircallWebhookHandler', () => {
         externalId: '812',
       },
     ]);
+  });
+
+  it('should link the call to the person who has the number and to the teammate', async () => {
+    fakeCoreApi.people.push(
+      {
+        id: 'person-other-country',
+        phones: {
+          primaryPhoneNumber: '8001234567',
+          primaryPhoneCallingCode: '+44',
+        },
+      },
+      {
+        id: 'person-1',
+        name: { firstName: 'Gary', lastName: 'Jennings' },
+        phones: {
+          additionalPhones: [{ number: '8001234567', callingCode: '+1' }],
+        },
+      },
+    );
+    fakeCoreApi.workspaceMembers.push({
+      id: 'member-1',
+      userEmail: 'john.doe@acme.com',
+    });
+
+    await deliver({ body: { ...CALL_ENDED, token: TOKEN } });
+
+    const [call] = fakeCoreApi.calls.values();
+
+    expect(call).toMatchObject({ title: 'Call with Gary Jennings' });
+    expect([...fakeCoreApi.callParticipants.values()]).toEqual([
+      {
+        id: expect.any(String),
+        callId: call.id,
+        role: 'FROM',
+        handle: '+18001234567',
+        displayName: null,
+        personId: 'person-1',
+        workspaceMemberId: null,
+      },
+      {
+        id: expect.any(String),
+        callId: call.id,
+        role: 'TO',
+        handle: '+33176111111',
+        displayName: 'John Doe',
+        personId: null,
+        workspaceMemberId: 'member-1',
+      },
+    ]);
+  });
+
+  it('should keep a participant that was deleted in Twenty deleted', async () => {
+    const body = { ...CALL_ENDED, token: TOKEN };
+
+    await deliver({ body });
+
+    const [participant] = fakeCoreApi.callParticipants.values();
+
+    participant.deletedAt = '2026-12-24T10:00:00.000Z';
+    await deliver({ body });
+
+    expect(fakeCoreApi.callParticipants.size).toBe(2);
+    expect(fakeCoreApi.callParticipants.get(participant.id)).toHaveProperty(
+      'deletedAt',
+      '2026-12-24T10:00:00.000Z',
+    );
   });
 
   it('should not bring back a call that was deleted in Twenty', async () => {

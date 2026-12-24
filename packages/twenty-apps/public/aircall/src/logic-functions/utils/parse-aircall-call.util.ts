@@ -1,6 +1,7 @@
 import { isNonEmptyString, isNumber } from '@sniptt/guards';
 
 import { type AircallCall } from 'src/logic-functions/types/aircall-call.type';
+import { buildFullName } from 'src/logic-functions/utils/build-full-name.util';
 import { isJsonRecord } from 'src/logic-functions/utils/is-json-record.util';
 
 const ANONYMOUS_CALLER = 'anonymous';
@@ -11,6 +12,12 @@ const parseUnixSeconds = (value: unknown): string | null =>
     ? new Date(value * MILLISECONDS_PER_SECOND).toISOString()
     : null;
 
+const parseText = (value: unknown): string | null =>
+  isNonEmptyString(value) ? value : null;
+
+const parseRecord = (value: unknown): Record<string, unknown> =>
+  isJsonRecord(value) ? value : {};
+
 export const parseAircallCall = (value: unknown): AircallCall | null => {
   if (
     !isJsonRecord(value) ||
@@ -19,6 +26,10 @@ export const parseAircallCall = (value: unknown): AircallCall | null => {
   ) {
     return null;
   }
+
+  const contact = parseRecord(value.contact);
+  const line = parseRecord(value.number);
+  const teammate = parseRecord(value.user);
 
   return {
     id: String(value.id),
@@ -32,5 +43,10 @@ export const parseAircallCall = (value: unknown): AircallCall | null => {
       value.raw_digits !== ANONYMOUS_CALLER
         ? value.raw_digits
         : null,
+    externalName: buildFullName([contact.first_name, contact.last_name]),
+    lineNumber: parseText(line.digits),
+    lineName: parseText(line.name),
+    teammateName: parseText(teammate.name),
+    teammateEmail: parseText(teammate.email),
   };
 };
