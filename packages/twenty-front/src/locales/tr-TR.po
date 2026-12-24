@@ -8939,6 +8939,7 @@ msgid "Cookie"
 msgstr "Kurabiye"
 
 #. js-lingui-id: XQVCXB
+#: src/modules/object-record/record-field/ui/hooks/useGetSecondaryFieldButton.ts
 #: src/modules/ui/layout/details/components/JsonSection.tsx
 msgid "Copied as JSON"
 msgstr "JSON olarak kopyalandı"
@@ -8972,6 +8973,7 @@ msgid "Copy"
 msgstr "Kopyala"
 
 #. js-lingui-id: Qv14oC
+#: src/modules/object-record/record-field/ui/hooks/useGetSecondaryFieldButton.ts
 #: src/modules/ui/layout/details/components/JsonSection.tsx
 msgid "Copy as JSON"
 msgstr "JSON olarak kopyala"
