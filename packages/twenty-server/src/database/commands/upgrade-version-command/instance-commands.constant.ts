@@ -411,7 +411,7 @@ import { AddLogicFunctionRequiredPermissionFlagsFastInstanceCommand } from 'src/
 import { AddRoleApplicationFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-fast-1798099729356-add-role-application';
 import { BackfillRoleCanAccessAllApplicationsSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-slow-1798099789356-backfill-role-can-access-all-applications';
 import { RenameRoleCanAccessAllInboxChannelsFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-fast-1798119740117-rename-role-can-access-all-inbox-channels';
-import { AddApplicationLogicFunctionExternalDependenciesFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-fast-1798123400340-add-application-logic-function-external-dependencies';
+import { AddApplicationLogicFunctionExternalDependenciesFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-instance-command-fast-1798126028133-add-application-logic-function-external-dependencies';
 
 export const INSTANCE_COMMANDS = [
   AddViewFieldGroupIdIndexOnViewFieldFastInstanceCommand,

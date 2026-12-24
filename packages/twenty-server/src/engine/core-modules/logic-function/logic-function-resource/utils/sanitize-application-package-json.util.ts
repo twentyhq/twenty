@@ -1,6 +1,5 @@
 import { isDefined } from 'twenty-shared/utils';
-
-const BUILD_TIME_SDK_PACKAGES = ['twenty-sdk', 'twenty-client-sdk'];
+import { PACKAGES_PROVIDED_BY_TWENTY } from 'twenty-shared/application';
 
 const LOCAL_DEPENDENCY_PROTOCOLS = ['workspace:', 'link:', 'portal:', 'file:'];
 
@@ -10,7 +9,7 @@ const isInstallableDependency = ([packageName, versionRange]: [
   string,
   string,
 ]): boolean =>
-  !BUILD_TIME_SDK_PACKAGES.includes(packageName) &&
+  !PACKAGES_PROVIDED_BY_TWENTY.includes(packageName) &&
   !LOCAL_DEPENDENCY_PROTOCOLS.some((protocol) =>
     versionRange.startsWith(protocol),
   );

@@ -29,6 +29,12 @@ describe('parseLogicFunctionExternalDependencies', () => {
     ]);
   });
 
+  it('should reject null instead of treating it as an absent declaration', () => {
+    expect(parseLogicFunctionExternalDependencies(null).errors).toEqual([
+      '"logicFunctionExternalDependencies" in package.json must be an array of package names',
+    ]);
+  });
+
   it.each([[42], ['sharp/lib'], ['../sharp'], ['Sharp'], ['']])(
     'should reject %p as a package name',
     (dependency) => {
