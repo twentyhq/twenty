@@ -1,9 +1,7 @@
 import { isNonEmptyString, isNumber } from '@sniptt/guards';
-import { isDefined } from 'twenty-sdk/utils';
 
 import { type AircallCall } from 'src/logic-functions/types/aircall-call.type';
 import { buildFullName } from 'src/logic-functions/utils/build-full-name.util';
-import { findAircallAudioUrl } from 'src/logic-functions/utils/find-aircall-audio-url.util';
 import { isJsonRecord } from 'src/logic-functions/utils/is-json-record.util';
 
 const ANONYMOUS_CALLER = 'anonymous';
@@ -40,7 +38,7 @@ export const parseAircallCall = (value: unknown): AircallCall | null => {
     answeredAt: parseUnixSeconds(value.answered_at),
     endedAt: parseUnixSeconds(value.ended_at),
     hasVoicemail: isNonEmptyString(value.voicemail),
-    hasAudio: isDefined(findAircallAudioUrl(value)),
+    hasRecording: isNonEmptyString(value.recording),
     externalNumber:
       isNonEmptyString(value.raw_digits) &&
       value.raw_digits !== ANONYMOUS_CALLER

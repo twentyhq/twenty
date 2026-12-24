@@ -27,10 +27,3 @@ export const AIRCALL_WEBHOOK_RESOLVER_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER =
 
 export const AIRCALL_WEBHOOK_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER =
   '40f669de-6730-48d8-80cf-a5c08dc2004e';
-
-export const AIRCALL_IMPORT_RECORDING_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER =
-  '92ebedda-f494-4d1f-b9eb-7e3f505a93ca';
-
-// A copy of Twenty's own identifier, because twenty-sdk/define is empty inside a running function
-export const CALL_RECORDING_AUDIO_FIELD_UNIVERSAL_IDENTIFIER =
-  '2eafc2d0-8fec-430c-a939-65ca5fbc0f08';

@@ -255,30 +255,42 @@ describe('aircallWebhookHandler', () => {
     ).rejects.toBeInstanceOf(RetryableLogicFunctionError);
   });
 
-  it('should import the audio of a call once Aircall has it', async () => {
-    await deliver({ body: { ...CALL_ENDED, token: TOKEN } });
+  it.each(['recording', 'voicemail'])(
+    'should add a recording to the call once Aircall has its %s',
+    async (audioField) => {
+      await deliver({ body: { ...CALL_ENDED, token: TOKEN } });
 
-    expect(fakeLogicFunctionSdk.jobs).toEqual([]);
+      expect(fakeCoreApi.callRecordings.size).toBe(0);
 
-    await deliver({
-      body: {
+      const body = {
         event: 'call.comm_assets_generated',
         token: TOKEN,
         data: {
           ...CALL_ENDED.data,
-          recording: 'https://assets.aircall.io/recording/812.mp3',
+          [audioField]: 'https://assets.aircall.io/812.mp3',
         },
-      },
-    });
+      };
 
-    expect(fakeCoreApi.calls.size).toBe(1);
-    expect(fakeLogicFunctionSdk.jobs).toEqual([
-      {
-        jobId: 'aircall-recording-812',
-        payload: { connectedAccountId: 'connection-1', aircallCallId: '812' },
-      },
-    ]);
-  });
+      await deliver({ body });
+      await deliver({ body });
+
+      const [call] = fakeCoreApi.calls.values();
+
+      expect(fakeCoreApi.calls.size).toBe(1);
+      expect([...fakeCoreApi.callRecordings.values()]).toEqual([
+        {
+          id: expect.any(String),
+          callId: call.id,
+          applicationId: 'aircall-application',
+          externalRecordingId: '812',
+          status: 'COMPLETED',
+          title: 'Call with +1 800-123-4567',
+          startedAt: '2020-03-23T21:16:39.000Z',
+          endedAt: '2020-03-23T21:16:50.000Z',
+        },
+      ]);
+    },
+  );
 
   it('should skip other events', async () => {
     await expect(

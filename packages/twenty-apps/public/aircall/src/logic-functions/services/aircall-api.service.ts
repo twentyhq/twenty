@@ -3,7 +3,6 @@ import { isDefined } from 'twenty-sdk/utils';
 
 import { AircallApiError } from 'src/logic-functions/types/aircall-api-error';
 import { type AircallWebhook } from 'src/logic-functions/types/aircall-webhook.type';
-import { findAircallAudioUrl } from 'src/logic-functions/utils/find-aircall-audio-url.util';
 import { isJsonRecord } from 'src/logic-functions/utils/is-json-record.util';
 import { parseAircallWebhook } from 'src/logic-functions/utils/parse-aircall-webhook.util';
 import { toErrorMessage } from 'src/logic-functions/utils/to-error-message.util';
@@ -42,20 +41,6 @@ export class AircallApiService {
     }
 
     return body.company.name;
-  }
-
-  async findCallAudioUrlOrThrow(callId: string): Promise<string | null> {
-    const path = `/v1/calls/${callId}`;
-    const body = await this.requestOrThrow({ method: 'GET', path });
-
-    if (!isJsonRecord(body) || !isJsonRecord(body.call)) {
-      throw new AircallApiError({
-        request: `GET ${path}`,
-        reason: 'returned an unexpected response',
-      });
-    }
-
-    return findAircallAudioUrl(body.call);
   }
 
   async listWebhooksOldestFirstOrThrow(page = 1): Promise<AircallWebhook[]> {

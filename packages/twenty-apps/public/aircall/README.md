@@ -9,8 +9,8 @@ email as the Aircall user. The call also appears on the person's company and on
 the opportunities they are the point of contact of. The app does not create
 people.
 
-When Aircall has a recording or voicemail of the call, the app copies its audio
-to a **Call Recording** on that call.
+When Aircall has a recording or voicemail of the call, the app also adds a
+**Call Recording** to that call, without its audio.
 
 ## Connect Aircall
 

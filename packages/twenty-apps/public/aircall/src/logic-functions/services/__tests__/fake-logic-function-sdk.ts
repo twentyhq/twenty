@@ -2,8 +2,6 @@ import { isDefined } from 'twenty-sdk/utils';
 
 import { AIRCALL_CONNECTION_PROVIDER_NAME } from 'src/constants/aircall-connection-provider-name.constant';
 
-type FakeJob = { payload: object; jobId: string };
-
 type AuthFailureReport = { connectionId: string; reason?: string };
 
 const WORKSPACE_ID = '3f1c9a52-7b64-4e0d-9c1a-2d5e8f7a6b40';
@@ -12,7 +10,6 @@ const values = new Map<string, unknown>();
 const claims = new Set<string>();
 const accessTokens = new Map<string, string>();
 const authFailureReports: AuthFailureReport[] = [];
-const jobs: FakeJob[] = [];
 const keysFailingToDelete = new Set<string>();
 const connectionAnswerDelays: Promise<void>[] = [];
 
@@ -21,7 +18,6 @@ export const fakeLogicFunctionSdk = {
   claims,
   accessTokens,
   authFailureReports,
-  jobs,
   keysFailingToDelete,
   connectionAnswerDelays,
   reset: () => {
@@ -29,7 +25,6 @@ export const fakeLogicFunctionSdk = {
     claims.clear();
     accessTokens.clear();
     authFailureReports.length = 0;
-    jobs.length = 0;
     keysFailingToDelete.clear();
     connectionAnswerDelays.length = 0;
   },
@@ -80,9 +75,6 @@ export const fakeLogicFunctionSdk = {
       providerName === AIRCALL_CONNECTION_PROVIDER_NAME
         ? [...accessTokens.keys()].map((id) => ({ id }))
         : [],
-    enqueueJobs: async (input: { jobs: FakeJob[] }) => {
-      jobs.push(...input.jobs);
-    },
     reportConnectionAuthFailure: async (report: AuthFailureReport) => {
       authFailureReports.push(report);
     },

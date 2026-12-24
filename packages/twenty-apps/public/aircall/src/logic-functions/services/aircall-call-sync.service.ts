@@ -9,7 +9,7 @@ import { AircallCallSyncError } from 'src/logic-functions/types/aircall-call-syn
 import { type AircallCall } from 'src/logic-functions/types/aircall-call.type';
 import { buildTwentyCallFields } from 'src/logic-functions/utils/build-twenty-call-fields.util';
 import { buildTwentyCallParticipants } from 'src/logic-functions/utils/build-twenty-call-participants.util';
-import { computeTwentyCallId } from 'src/logic-functions/utils/compute-twenty-call-id.util';
+import { computeAircallRecordId } from 'src/logic-functions/utils/compute-aircall-record-id.util';
 import { getApplicationIdOrThrow } from 'src/logic-functions/utils/get-application-id-or-throw.util';
 
 export type AircallCallSyncOutcome = 'SAVED' | 'SKIPPED_DELETED';
@@ -23,7 +23,7 @@ export class AircallCallSyncService {
   private readonly applicationId = getApplicationIdOrThrow();
 
   async saveCallOrThrow(call: AircallCall): Promise<AircallCallSyncOutcome> {
-    const id = computeTwentyCallId(call.id);
+    const id = computeAircallRecordId(`call:${call.id}`);
 
     // An upsert would restore a call that someone deleted in Twenty
     if (await this.isCallDeletedOrThrow(id)) {
@@ -34,17 +34,15 @@ export class AircallCallSyncService {
       call.externalNumber,
     );
 
+    const fields = buildTwentyCallFields({
+      call,
+      personName: person?.name ?? null,
+    });
+
     await this.coreApiClient.mutation({
       createCall: {
         __args: {
-          data: {
-            id,
-            applicationId: this.applicationId,
-            ...buildTwentyCallFields({
-              call,
-              personName: person?.name ?? null,
-            }),
-          },
+          data: { id, applicationId: this.applicationId, ...fields },
           upsert: true,
         },
         id: true,
@@ -67,6 +65,19 @@ export class AircallCallSyncService {
       await this.childRecordsService.createMissingTargetsOrThrow({
         callId: id,
         person,
+      });
+    }
+
+    if (call.hasRecording || call.hasVoicemail) {
+      await this.childRecordsService.createMissingRecordingOrThrow({
+        id: computeAircallRecordId(`call-recording:${call.id}`),
+        callId: id,
+        applicationId: this.applicationId,
+        externalRecordingId: call.id,
+        status: 'COMPLETED',
+        title: fields.title,
+        startedAt: fields.startedAt,
+        endedAt: fields.endedAt,
       });
     }
 
