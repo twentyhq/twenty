@@ -10,6 +10,7 @@ import { type AircallCall } from 'src/logic-functions/types/aircall-call.type';
 import { buildTwentyCallFields } from 'src/logic-functions/utils/build-twenty-call-fields.util';
 import { buildTwentyCallParticipants } from 'src/logic-functions/utils/build-twenty-call-participants.util';
 import { computeAircallRecordId } from 'src/logic-functions/utils/compute-aircall-record-id.util';
+import { computeTwentyCallRecordingId } from 'src/logic-functions/utils/compute-twenty-call-recording-id.util';
 import { getApplicationIdOrThrow } from 'src/logic-functions/utils/get-application-id-or-throw.util';
 
 export type AircallCallSyncOutcome = 'SAVED' | 'SKIPPED_DELETED';
@@ -70,7 +71,7 @@ export class AircallCallSyncService {
 
     if (call.hasRecording || call.hasVoicemail) {
       await this.childRecordsService.createMissingRecordingOrThrow({
-        id: computeAircallRecordId(`call-recording:${call.id}`),
+        id: computeTwentyCallRecordingId(call.id),
         callId: id,
         applicationId: this.applicationId,
         externalRecordingId: call.id,
