@@ -23,6 +23,7 @@ type SettingsRolePermissionFlagsFormProps = {
   accessSwitches?: ReactNode;
   permissions: SettingsRolePermissionsSettingPermission[];
   access: ApplicationAccess;
+  children?: ReactNode;
 };
 
 export const SettingsRolePermissionFlagsForm = ({
@@ -33,6 +34,7 @@ export const SettingsRolePermissionFlagsForm = ({
   accessSwitches,
   permissions,
   access,
+  children,
 }: SettingsRolePermissionFlagsFormProps) => {
   const settingsDraftRole = useAtomFamilyStateValue(
     settingsDraftRoleFamilyState,
@@ -59,6 +61,7 @@ export const SettingsRolePermissionFlagsForm = ({
           />
         )}
       </Section.Root>
+      {children}
     </SettingsRoleSubPageLayout>
   );
 };
