@@ -26,13 +26,10 @@ import {
 import { LOGIC_FUNCTION_RUNTIME } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
 import { type LambdaDriverOptions } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/types/lambda-driver.type';
 import { type LambdaExecutorContext } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/types/lambda-executor-context.type';
-import { type LambdaExecutorReference } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/types/lambda-executor-reference.type';
 import { type LambdaAwsClientService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-aws-client.service';
 import { type LambdaExecutorCodeService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-executor-code.service';
 import { type LambdaExecutorConfigurationService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-executor-configuration.service';
 import { buildLambdaResourceTags } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/build-lambda-resource-tags.util';
-import { getLambdaExecutorFunctionName } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-lambda-executor-function-name.util';
-import { type ExecutableFlatLogicFunction } from 'src/engine/core-modules/logic-function/logic-function-drivers/types/executable-flat-logic-function.type';
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 type ExecutorState = {
@@ -59,30 +56,12 @@ export class LambdaExecutorManagerService {
     private readonly workspaceCacheService: WorkspaceCacheService,
   ) {}
 
-  async getLambdaExecutor(
-    flatLogicFunction: ExecutableFlatLogicFunction,
-  ): Promise<GetFunctionCommandOutput | undefined> {
-    return this.awsClient.getFunction(
-      getLambdaExecutorFunctionName(flatLogicFunction),
-    );
-  }
-
-  async clearLambdaExecutorCache(
-    executorReference: LambdaExecutorReference,
-  ): Promise<void> {
-    await this.awsClient.clearFunctionCache(
-      getLambdaExecutorFunctionName(executorReference),
-    );
-  }
-
-  async delete(executorReference: LambdaExecutorReference): Promise<void> {
+  async delete(functionName: string): Promise<void> {
     const lambdaClient = await this.awsClient.getLambdaClient();
 
     try {
       await lambdaClient.send(
-        new DeleteFunctionCommand({
-          FunctionName: getLambdaExecutorFunctionName(executorReference),
-        }),
+        new DeleteFunctionCommand({ FunctionName: functionName }),
       );
     } catch (error) {
       if (!(error instanceof ResourceNotFoundException)) {
@@ -90,7 +69,7 @@ export class LambdaExecutorManagerService {
       }
     }
 
-    await this.clearLambdaExecutorCache(executorReference);
+    await this.awsClient.clearFunctionCache(functionName);
   }
 
   async ensureExecutorUpToDate(context: LambdaExecutorContext): Promise<void> {
@@ -98,7 +77,8 @@ export class LambdaExecutorManagerService {
       return;
     }
 
-    const lockKey = `lambda-build:${getLambdaExecutorFunctionName(context.flatLogicFunction)}`;
+    const { functionName } = context.executorDefinition;
+    const lockKey = `lambda-build:${functionName}`;
 
     try {
       await this.cacheLockService.withLock(
@@ -111,12 +91,8 @@ export class LambdaExecutorManagerService {
 
           // The cached function can predate a create or update still running
           // on AWS, and Lambda rejects a new update until that one finishes.
-          await this.clearLambdaExecutorCache(
-            refreshedContext.flatLogicFunction,
-          );
-          await this.waitForExecutorChangeInProgress(
-            refreshedContext.flatLogicFunction,
-          );
+          await this.awsClient.clearFunctionCache(functionName);
+          await this.waitForExecutorChangeInProgress(functionName);
 
           const executorState = await this.getExecutorState(refreshedContext);
 
@@ -130,9 +106,7 @@ export class LambdaExecutorManagerService {
               ...executorState,
             });
           } finally {
-            await this.clearLambdaExecutorCache(
-              refreshedContext.flatLogicFunction,
-            );
+            await this.awsClient.clearFunctionCache(functionName);
           }
         },
         lockKey,
@@ -172,7 +146,7 @@ export class LambdaExecutorManagerService {
   ): Promise<LambdaExecutorContext> {
     const { flatApplicationMaps } =
       await this.workspaceCacheService.getOrRecompute(
-        context.flatLogicFunction.workspaceId,
+        context.executorDefinition.workspaceId,
         ['flatApplicationMaps'],
         { checkFreshness: true },
       );
@@ -187,10 +161,9 @@ export class LambdaExecutorManagerService {
   }
 
   private async waitForExecutorChangeInProgress(
-    flatLogicFunction: ExecutableFlatLogicFunction,
+    functionName: string,
   ): Promise<void> {
-    const functionName = getLambdaExecutorFunctionName(flatLogicFunction);
-    const configuration = (await this.getLambdaExecutor(flatLogicFunction))
+    const configuration = (await this.awsClient.getFunction(functionName))
       ?.Configuration;
 
     if (configuration?.State === 'Pending') {
@@ -207,15 +180,17 @@ export class LambdaExecutorManagerService {
       return;
     }
 
-    await this.clearLambdaExecutorCache(flatLogicFunction);
+    await this.awsClient.clearFunctionCache(functionName);
   }
 
   private async getExecutorState({
-    flatLogicFunction,
+    executorDefinition,
     flatApplication,
     isEgressProxied,
   }: LambdaExecutorContext): Promise<ExecutorState> {
-    const lambdaExecutor = await this.getLambdaExecutor(flatLogicFunction);
+    const lambdaExecutor = await this.awsClient.getFunction(
+      executorDefinition.functionName,
+    );
 
     if (!isDefined(lambdaExecutor)) {
       return { lambdaExecutor, isConfigured: false, isCodeInstalled: false };
@@ -229,7 +204,7 @@ export class LambdaExecutorManagerService {
         isEgressProxied,
       }),
       isCodeInstalled: this.executorCode.isInstalled({
-        flatLogicFunction,
+        executorDefinition,
         lambdaExecutor,
       }),
     };
@@ -241,12 +216,12 @@ export class LambdaExecutorManagerService {
     isCodeInstalled,
     ...context
   }: LambdaExecutorContext & ExecutorState): Promise<void> {
-    const { flatLogicFunction, flatApplication } = context;
+    const { executorDefinition, flatApplication } = context;
 
     if (!isDefined(lambdaExecutor)) {
       await this.createExecutor(context);
       await this.awsClient.waitFunctionActive(
-        getLambdaExecutorFunctionName(flatLogicFunction),
+        executorDefinition.functionName,
         EXECUTOR_CONFIGURATION_TIMEOUT_IN_SECONDS,
       );
 
@@ -268,9 +243,12 @@ export class LambdaExecutorManagerService {
     }
 
     if (isDefined(codeZip)) {
-      await this.executorCode.upload({ flatLogicFunction, codeZip });
+      await this.executorCode.upload({
+        functionName: executorDefinition.functionName,
+        codeZip,
+      });
 
-      tags = { ...tags, ...this.executorCode.getTags(flatLogicFunction) };
+      tags = { ...tags, ...this.executorCode.getTags(executorDefinition) };
     }
 
     if (Object.keys(tags).length > 0) {
@@ -286,7 +264,7 @@ export class LambdaExecutorManagerService {
   }
 
   private async createExecutor(context: LambdaExecutorContext): Promise<void> {
-    const { flatLogicFunction, flatApplication } = context;
+    const { executorDefinition, flatApplication } = context;
     const codeZip = await this.executorCode.buildZip(context);
     const { depsLayerArn, sdkLayerArn } =
       await this.executorConfiguration.ensureLayers(context);
@@ -295,7 +273,7 @@ export class LambdaExecutorManagerService {
     // from the deps layer (later layers take precedence in /opt merge).
     const params: CreateFunctionCommandInput = {
       Code: { ZipFile: codeZip },
-      FunctionName: getLambdaExecutorFunctionName(flatLogicFunction),
+      FunctionName: executorDefinition.functionName,
       Layers: [depsLayerArn, sdkLayerArn],
       Handler: 'index.handler',
       Role: this.options.lambdaRole,
@@ -311,7 +289,7 @@ export class LambdaExecutorManagerService {
           resourceTags: this.options.resourceTags,
           sdkClientCoreChecksum: flatApplication.sdkClientCoreChecksum,
         }),
-        ...this.executorCode.getTags(flatLogicFunction),
+        ...this.executorCode.getTags(executorDefinition),
       },
     };
 

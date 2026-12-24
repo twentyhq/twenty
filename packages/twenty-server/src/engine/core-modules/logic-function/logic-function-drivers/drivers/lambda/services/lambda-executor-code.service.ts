@@ -1,33 +1,28 @@
 import * as fs from 'fs/promises';
-import { join } from 'path';
+import { dirname, join } from 'path';
 
 import {
   type GetFunctionCommandOutput,
   UpdateFunctionCodeCommand,
 } from '@aws-sdk/client-lambda';
-import { isNonEmptyString } from '@sniptt/guards';
+import { isDefined } from 'twenty-shared/utils';
 
+import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import {
   LAMBDA_EXECUTOR_MINIMUM_VERSION,
   LAMBDA_EXECUTOR_VERSION,
   LAMBDA_EXECUTOR_VERSION_TAG,
   LAMBDA_PREBUILT_BUNDLE_CHECKSUM_TAG,
-  PREBUILT_BUNDLE_FILE_NAME,
 } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/constants/lambda-driver.constant';
 import { type LambdaAwsClientService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-aws-client.service';
+import { type LambdaExecutorBundle } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/types/lambda-executor-bundle.type';
 import { type LambdaExecutorContext } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/types/lambda-executor-context.type';
-import { getLambdaExecutorFunctionName } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-lambda-executor-function-name.util';
-import { type ExecutableFlatLogicFunction } from 'src/engine/core-modules/logic-function/logic-function-drivers/types/executable-flat-logic-function.type';
+import { type LambdaExecutorDefinition } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/types/lambda-executor-definition.type';
 import { copyExecutor } from 'src/engine/core-modules/logic-function/logic-function-drivers/utils/copy-executor';
 import { createZipFile } from 'src/engine/core-modules/logic-function/logic-function-drivers/utils/create-zip-file';
 import { TemporaryDirManager } from 'src/engine/core-modules/logic-function/logic-function-drivers/utils/temporary-dir-manager';
 import { toPrebuiltBundleInstallException } from 'src/engine/core-modules/logic-function/logic-function-drivers/utils/to-prebuilt-bundle-install-exception';
 import { type LogicFunctionResourceService } from 'src/engine/core-modules/logic-function/logic-function-resource/logic-function-resource.service';
-import { LogicFunctionExecutionMode } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
-import {
-  LogicFunctionException,
-  LogicFunctionExceptionCode,
-} from 'src/engine/metadata-modules/logic-function/logic-function.exception';
 
 export class LambdaExecutorCodeService {
   constructor(
@@ -36,38 +31,33 @@ export class LambdaExecutorCodeService {
   ) {}
 
   isInstalled({
-    flatLogicFunction,
+    executorDefinition: { bundleChecksum },
     lambdaExecutor,
   }: {
-    flatLogicFunction: ExecutableFlatLogicFunction;
+    executorDefinition: LambdaExecutorDefinition;
     lambdaExecutor: Pick<GetFunctionCommandOutput, 'Tags'>;
   }): boolean {
-    if (this.isExecutorOutdated(lambdaExecutor)) {
-      return false;
-    }
-
     return (
-      flatLogicFunction.executionMode !== LogicFunctionExecutionMode.PREBUILT ||
-      lambdaExecutor.Tags?.[LAMBDA_PREBUILT_BUNDLE_CHECKSUM_TAG] ===
-        this.getPrebuiltChecksum(flatLogicFunction)
+      !this.isExecutorOutdated(lambdaExecutor) &&
+      (!isDefined(bundleChecksum) ||
+        lambdaExecutor.Tags?.[LAMBDA_PREBUILT_BUNDLE_CHECKSUM_TAG] ===
+          bundleChecksum)
     );
   }
 
-  getTags(
-    flatLogicFunction: ExecutableFlatLogicFunction,
-  ): Record<string, string> {
+  getTags({
+    bundleChecksum,
+  }: LambdaExecutorDefinition): Record<string, string> {
     return {
       [LAMBDA_EXECUTOR_VERSION_TAG]: String(LAMBDA_EXECUTOR_VERSION),
-      ...(flatLogicFunction.executionMode ===
-        LogicFunctionExecutionMode.PREBUILT && {
-        [LAMBDA_PREBUILT_BUNDLE_CHECKSUM_TAG]:
-          this.getPrebuiltChecksum(flatLogicFunction),
+      ...(isDefined(bundleChecksum) && {
+        [LAMBDA_PREBUILT_BUNDLE_CHECKSUM_TAG]: bundleChecksum,
       }),
     };
   }
 
   async buildZip({
-    flatLogicFunction,
+    executorDefinition: { workspaceId, bundles },
     flatApplication,
   }: LambdaExecutorContext): Promise<Uint8Array> {
     const temporaryDirManager = new TemporaryDirManager();
@@ -77,25 +67,13 @@ export class LambdaExecutorCodeService {
     try {
       await copyExecutor(sourceTemporaryDir);
 
-      if (
-        flatLogicFunction.executionMode === LogicFunctionExecutionMode.PREBUILT
-      ) {
-        const bundle = await this.logicFunctionResourceService
-          .getBuiltCode({
-            workspaceId: flatLogicFunction.workspaceId,
-            applicationUniversalIdentifier: flatApplication.universalIdentifier,
-            builtHandlerPath: flatLogicFunction.builtHandlerPath,
-          })
-          .catch((error) => {
-            throw toPrebuiltBundleInstallException({
-              error,
-              flatLogicFunction,
-            });
-          });
+      for (const bundle of bundles) {
+        const bundlePath = join(sourceTemporaryDir, bundle.filePath);
 
+        await fs.mkdir(dirname(bundlePath), { recursive: true });
         await fs.writeFile(
-          join(sourceTemporaryDir, PREBUILT_BUNDLE_FILE_NAME),
-          bundle,
+          bundlePath,
+          await this.getBundleCode({ bundle, workspaceId, flatApplication }),
           'utf8',
         );
       }
@@ -108,14 +86,36 @@ export class LambdaExecutorCodeService {
     }
   }
 
+  private async getBundleCode({
+    bundle: { logicFunctionId, builtHandlerPath, checksum },
+    workspaceId,
+    flatApplication,
+  }: {
+    bundle: LambdaExecutorBundle;
+    workspaceId: string;
+    flatApplication: FlatApplication;
+  }): Promise<string> {
+    try {
+      return await this.logicFunctionResourceService.getBuiltCode({
+        workspaceId,
+        applicationUniversalIdentifier: flatApplication.universalIdentifier,
+        builtHandlerPath,
+      });
+    } catch (error) {
+      throw toPrebuiltBundleInstallException({
+        error,
+        flatLogicFunction: { id: logicFunctionId, checksum },
+      });
+    }
+  }
+
   async upload({
-    flatLogicFunction,
+    functionName,
     codeZip,
   }: {
-    flatLogicFunction: ExecutableFlatLogicFunction;
+    functionName: string;
     codeZip: Uint8Array;
   }): Promise<void> {
-    const functionName = getLambdaExecutorFunctionName(flatLogicFunction);
     const lambdaClient = await this.awsClient.getLambdaClient();
 
     await lambdaClient.send(
@@ -139,18 +139,5 @@ export class LambdaExecutorCodeService {
       !Number.isInteger(deployedVersion) ||
       deployedVersion < LAMBDA_EXECUTOR_MINIMUM_VERSION
     );
-  }
-
-  private getPrebuiltChecksum(
-    flatLogicFunction: ExecutableFlatLogicFunction,
-  ): string {
-    if (!isNonEmptyString(flatLogicFunction.checksum)) {
-      throw new LogicFunctionException(
-        `Cannot install prebuilt bundle for function '${flatLogicFunction.id}' without a checksum`,
-        LogicFunctionExceptionCode.LOGIC_FUNCTION_PREBUILT_BUNDLE_NOT_INSTALLED,
-      );
-    }
-
-    return flatLogicFunction.checksum;
   }
 }

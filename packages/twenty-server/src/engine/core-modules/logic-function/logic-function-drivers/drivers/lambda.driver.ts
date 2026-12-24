@@ -30,6 +30,7 @@ import { HTTP_EGRESS_UNAVAILABLE_ERROR_CODE } from 'src/engine/core-modules/logi
 import { isLambdaRequestTimeout } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/is-lambda-request-timeout.util';
 import { buildLogicFunctionTimeoutResult } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/build-logic-function-timeout-result.util';
 import { getLambdaExecutorFunctionName } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-lambda-executor-function-name.util';
+import { getLogicFunctionLambdaExecutorDefinition } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-logic-function-lambda-executor-definition.util';
 import { parseLambdaLogResult } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/parse-lambda-log-result.util';
 import {
   type LogicFunctionDeleteApplicationResourcesParams,
@@ -134,21 +135,25 @@ export class LambdaDriver implements LogicFunctionDriver {
   }
 
   async delete(flatLogicFunction: ExecutableFlatLogicFunction): Promise<void> {
-    await this.executorManager.delete(flatLogicFunction);
+    await this.executorManager.delete(
+      getLambdaExecutorFunctionName(flatLogicFunction),
+    );
   }
 
   async deleteApplicationResources({
     workspaceId,
     applicationUniversalIdentifier,
   }: LogicFunctionDeleteApplicationResourcesParams): Promise<void> {
-    await this.executorManager.delete({
-      id: getWorkflowCodeStepLogicFunctionId({
-        workspaceId,
-        applicationUniversalIdentifier,
+    await this.executorManager.delete(
+      getLambdaExecutorFunctionName({
+        id: getWorkflowCodeStepLogicFunctionId({
+          workspaceId,
+          applicationUniversalIdentifier,
+        }),
+        executorNamePrefix:
+          NON_PERSISTED_EXECUTOR_NAME_PREFIXES.WORKFLOW_CODE_STEP,
       }),
-      executorNamePrefix:
-        NON_PERSISTED_EXECUTOR_NAME_PREFIXES.WORKFLOW_CODE_STEP,
-    });
+    );
 
     await this.layerManager.deleteSdkLayer({
       workspaceId,
@@ -164,7 +169,8 @@ export class LambdaDriver implements LogicFunctionDriver {
     isEgressProxyEnabled: boolean;
   }): Promise<void> {
     await this.executorManager.ensureExecutorUpToDate({
-      flatLogicFunction,
+      executorDefinition:
+        getLogicFunctionLambdaExecutorDefinition(flatLogicFunction),
       flatApplication,
       isEgressProxied: this.isEgressProxied(isEgressProxyEnabled),
     });
@@ -254,6 +260,7 @@ export class LambdaDriver implements LogicFunctionDriver {
     const isEgressProxied = this.isEgressProxied(
       isDefined(proxiedOutboundHosts),
     );
+    const functionName = getLambdaExecutorFunctionName(flatLogicFunction);
     let currentPhase: LambdaExecutionPhase = LambdaExecutionPhase.BUILD;
     let buildExecutorMs = 0;
     let getBuiltCodeMs = 0;
@@ -263,7 +270,8 @@ export class LambdaDriver implements LogicFunctionDriver {
       const buildStart = Date.now();
 
       await this.executorManager.ensureExecutorUpToDate({
-        flatLogicFunction,
+        executorDefinition:
+          getLogicFunctionLambdaExecutorDefinition(flatLogicFunction),
         flatApplication,
         isEgressProxied,
       });
@@ -311,7 +319,7 @@ export class LambdaDriver implements LogicFunctionDriver {
 
       const payloadString = JSON.stringify(executorPayload);
       const params: InvokeCommandInput = {
-        FunctionName: getLambdaExecutorFunctionName(flatLogicFunction),
+        FunctionName: functionName,
         Payload: payloadString,
         LogType: LogType.Tail,
       };
@@ -326,9 +334,7 @@ export class LambdaDriver implements LogicFunctionDriver {
       const result = await lambdaClient
         .send(command, { abortSignal: invokeAbortSignal })
         .catch(async (error) => {
-          await this.executorManager.clearLambdaExecutorCache(
-            flatLogicFunction,
-          );
+          await this.awsClient.clearFunctionCache(functionName);
 
           throw error;
         });
@@ -401,8 +407,8 @@ export class LambdaDriver implements LogicFunctionDriver {
 
       if (isTimeoutError) {
         // Build/fetch-phase timeouts are platform-side — keep throwing so they reach Sentry.
-        const executor = await this.executorManager
-          .getLambdaExecutor(flatLogicFunction)
+        const executor = await this.awsClient
+          .getFunction(functionName)
           .catch(() => undefined);
         const functionState = executor?.Configuration?.State ?? 'unknown';
 

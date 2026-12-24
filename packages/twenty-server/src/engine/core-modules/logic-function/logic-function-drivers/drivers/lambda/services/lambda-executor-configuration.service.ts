@@ -22,7 +22,6 @@ import { type LambdaAwsClientService } from 'src/engine/core-modules/logic-funct
 import { type LambdaLayerManagerService } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/services/lambda-layer-manager.service';
 import { type LambdaVpcConfig } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/types/lambda-driver.type';
 import { type LambdaExecutorContext } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/types/lambda-executor-context.type';
-import { getLambdaExecutorFunctionName } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-lambda-executor-function-name.util';
 import { isLambdaFunctionSettled } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/is-lambda-function-settled.util';
 import { LOGIC_FUNCTION_RUNTIME } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
 import {
@@ -103,9 +102,7 @@ export class LambdaExecutorConfigurationService {
     context: LambdaExecutorContext,
     currentVpcConfig: VpcConfigResponse | undefined,
   ): Promise<void> {
-    const functionName = getLambdaExecutorFunctionName(
-      context.flatLogicFunction,
-    );
+    const { functionName } = context.executorDefinition;
     const { depsLayerArn, sdkLayerArn } = await this.ensureLayers(context);
     const lambdaClient = await this.awsClient.getLambdaClient();
 
@@ -157,7 +154,7 @@ export class LambdaExecutorConfigurationService {
   }
 
   async ensureLayers({
-    flatLogicFunction,
+    executorDefinition: { functionName },
     flatApplication,
   }: LambdaExecutorContext): Promise<{
     depsLayerArn: string;
@@ -178,11 +175,11 @@ export class LambdaExecutorConfigurationService {
       }
 
       this.logger.error(
-        `Failed to get dependency layer for function ${flatLogicFunction.id}: ${error instanceof Error ? error.message : String(error)}`,
+        `Failed to get dependency layer for function ${functionName}: ${error instanceof Error ? error.message : String(error)}`,
         error instanceof Error ? error.stack : undefined,
       );
       throw new LogicFunctionException(
-        `Failed to get dependency layer for function '${flatLogicFunction.id}': ${error instanceof Error ? error.message : 'Unknown error'}`,
+        `Failed to get dependency layer for function '${functionName}': ${error instanceof Error ? error.message : 'Unknown error'}`,
         LogicFunctionExceptionCode.LOGIC_FUNCTION_LAYER_BUILD_FAILED,
       );
     }
@@ -200,11 +197,11 @@ export class LambdaExecutorConfigurationService {
       }
 
       this.logger.error(
-        `Failed to get SDK layer for function ${flatLogicFunction.id}: ${error instanceof Error ? error.message : String(error)}`,
+        `Failed to get SDK layer for function ${functionName}: ${error instanceof Error ? error.message : String(error)}`,
         error instanceof Error ? error.stack : undefined,
       );
       throw new LogicFunctionException(
-        `Failed to get SDK layer for function '${flatLogicFunction.id}': ${error instanceof Error ? error.message : 'Unknown error'}`,
+        `Failed to get SDK layer for function '${functionName}': ${error instanceof Error ? error.message : 'Unknown error'}`,
         LogicFunctionExceptionCode.LOGIC_FUNCTION_LAYER_BUILD_FAILED,
       );
     }

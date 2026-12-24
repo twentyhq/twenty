@@ -1,0 +1,62 @@
+import { NON_PERSISTED_EXECUTOR_NAME_PREFIXES } from 'src/engine/core-modules/logic-function/logic-function-drivers/constants/non-persisted-executor-name-prefixes';
+import { getLogicFunctionLambdaExecutorDefinition } from 'src/engine/core-modules/logic-function/logic-function-drivers/drivers/lambda/utils/get-logic-function-lambda-executor-definition.util';
+import { LogicFunctionExecutionMode } from 'src/engine/metadata-modules/logic-function/logic-function.entity';
+import { LogicFunctionExceptionCode } from 'src/engine/metadata-modules/logic-function/logic-function.exception';
+
+const PREBUILT_LOGIC_FUNCTION = {
+  id: 'logic-function-id',
+  workspaceId: 'workspace-id',
+  executionMode: LogicFunctionExecutionMode.PREBUILT,
+  builtHandlerPath: 'dist/handler.mjs',
+  checksum: 'checksum',
+};
+
+describe('getLogicFunctionLambdaExecutorDefinition', () => {
+  it('installs the single bundle of a prebuilt function', () => {
+    expect(
+      getLogicFunctionLambdaExecutorDefinition(PREBUILT_LOGIC_FUNCTION),
+    ).toEqual({
+      functionName: 'logic-function-id',
+      workspaceId: 'workspace-id',
+      bundles: [
+        {
+          logicFunctionId: 'logic-function-id',
+          builtHandlerPath: 'dist/handler.mjs',
+          checksum: 'checksum',
+          filePath: 'prebuilt-logic-function.mjs',
+        },
+      ],
+      bundleChecksum: 'checksum',
+    });
+  });
+
+  it('installs no bundle for a live code step', () => {
+    expect(
+      getLogicFunctionLambdaExecutorDefinition({
+        ...PREBUILT_LOGIC_FUNCTION,
+        executionMode: LogicFunctionExecutionMode.LIVE,
+        checksum: null,
+        executorNamePrefix:
+          NON_PERSISTED_EXECUTOR_NAME_PREFIXES.WORKFLOW_CODE_STEP,
+      }),
+    ).toEqual({
+      functionName: 'workflow-code-step-logic-function-id',
+      workspaceId: 'workspace-id',
+      bundles: [],
+      bundleChecksum: undefined,
+    });
+  });
+
+  it('refuses a prebuilt function without a checksum', () => {
+    expect(() =>
+      getLogicFunctionLambdaExecutorDefinition({
+        ...PREBUILT_LOGIC_FUNCTION,
+        checksum: null,
+      }),
+    ).toThrow(
+      expect.objectContaining({
+        code: LogicFunctionExceptionCode.LOGIC_FUNCTION_PREBUILT_BUNDLE_NOT_INSTALLED,
+      }),
+    );
+  });
+});
