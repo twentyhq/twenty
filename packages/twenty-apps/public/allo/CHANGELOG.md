@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.3
+
+- Start batches of people and companies sent to Allo 90 seconds apart instead of
+  20, so that they rarely overlap and a large sync finishes sooner.
+
 ## 1.0.2
 
 - Remove the lines about Contact sync to Allo that 1.0.1 added to App logs.

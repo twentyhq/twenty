@@ -267,12 +267,10 @@ export class MarketplaceQueryService {
       billsCredits: doesApplicationBillCredits(manifest?.application?.billing),
       billingPrices: shouldIncludeBillingPrices
         ? toApplicationBillingPriceDtos(
-            await this.applicationRegistrationBillingService.resolveBillingPrices(
-              {
-                registration,
-                manifestBillingPrices: manifest?.application?.billing?.prices,
-              },
-            ),
+            this.applicationRegistrationBillingService.resolveBillingPrices({
+              registration,
+              manifestBillingPrices: manifest?.application?.billing?.prices,
+            }),
           )
         : [],
       content: isDefined(manifest)

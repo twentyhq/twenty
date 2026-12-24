@@ -13484,9 +13484,6 @@ export default {
                     ]
                 }
             ],
-            "listPlans": [
-                143
-            ],
             "mcpServer": [
                 411,
                 {
