@@ -14,7 +14,8 @@
 - Save the recording or voicemail, the transcript and Aircall's AI summary to a
   Call Recording.
 - Link earlier calls to a person once their number is saved in Twenty.
-- Import the last 30 days of calls with their audio when a connection is added
-  or renewed, without overwriting what is already in Twenty.
+- Import the last 30 days of calls with their audio, transcripts and summaries
+  when a connection is added or renewed, without overwriting what is already in
+  Twenty.
 - Warn admins from the connection check when Aircall stops sending calls or
   rejects the key.

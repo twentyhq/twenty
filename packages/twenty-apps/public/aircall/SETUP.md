@@ -26,12 +26,12 @@ syncs, the limits and self-hosting.
 ## Past calls
 
 The last 30 days are imported when a connection is added, newest first, at about
-10 calls a minute. They come with their audio, but no transcript or summary, and
-nobody is added as a contact for them. Aircall lists at most 10,000 calls, so a
-busier account gets its newest 10,000.
+10 calls a minute. They come with their audio, and with their transcript and
+summary if your plan includes them. Nobody is added as a contact for them.
+Aircall lists at most 10,000 calls, so a busier account gets its newest 10,000.
 
-Reconnecting imports the last 30 days again. It adds calls missed in the
-meantime and does not overwrite the ones already in Twenty.
+Reconnecting imports the last 30 days again. It adds what was missed in the
+meantime and does not overwrite what is already in Twenty.
 
 ## Connection
 

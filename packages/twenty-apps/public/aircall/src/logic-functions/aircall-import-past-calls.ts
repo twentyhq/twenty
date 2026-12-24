@@ -4,6 +4,7 @@ import { RetryableLogicFunctionError } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
 import { AIRCALL_IMPORT_PAST_CALLS_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
+import { AircallCallInsightsService } from 'src/logic-functions/services/aircall-call-insights.service';
 import { AircallWebhookRegistrationService } from 'src/logic-functions/services/aircall-webhook-registration.service';
 import { type AircallCall } from 'src/logic-functions/types/aircall-call.type';
 import { type AircallPastCallsPage } from 'src/logic-functions/types/aircall-past-calls-page.type';
@@ -49,19 +50,29 @@ export const aircallImportPastCallsHandler = async (
   });
   // The webhook brings a call that is still going on once it ends
   const endedCalls = calls.filter(({ endedAt }) => isDefined(endedAt));
+  const callInsightsService = new AircallCallInsightsService(
+    connectedAccountId,
+  );
   const failures: string[] = [];
 
   for (const call of endedCalls) {
-    await saveAircallCallAndQueueAudioOrThrow({
-      call,
-      connectedAccountId,
-      shouldUpdateExistingCall: false,
-      canCreatePerson: false,
-      // Twenty keeps a failed job for 7 days and ignores its id until then, so each import uses its own
-      audioJobId: `aircall-recording-${call.id}-${toUnixSeconds}`,
-    }).catch((error: unknown) => {
+    try {
+      const outcome = await saveAircallCallAndQueueAudioOrThrow({
+        call,
+        connectedAccountId,
+        shouldUpdateExistingCall: false,
+        canCreatePerson: false,
+        // Twenty keeps a failed job for 7 days and ignores its id until then, so each import uses its own
+        audioJobId: `aircall-recording-${call.id}-${toUnixSeconds}`,
+      });
+
+      // Aircall only transcribes and summarizes calls that have audio
+      if (outcome === 'SAVED' && (call.hasRecording || call.hasVoicemail)) {
+        await callInsightsService.saveMissingInsightsOrThrow(call.id);
+      }
+    } catch (error) {
       failures.push(`${call.id}: ${toErrorMessage(error)}`);
-    });
+    }
   }
 
   if (isNonEmptyArray(failures)) {
