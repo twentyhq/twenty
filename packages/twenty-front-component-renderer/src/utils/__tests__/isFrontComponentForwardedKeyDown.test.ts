@@ -76,7 +76,22 @@ describe('isFrontComponentForwardedKeyDown', () => {
     ).toBe(true);
   });
 
-  it('should not forward ? typed without Cmd', () => {
+  it('should forward the keys that open search, Ask AI and the shortcut menu', () => {
+    expect(
+      isFrontComponentForwardedKeyDown({
+        key: '/',
+        code: 'Slash',
+        ...NO_MODIFIERS,
+      }),
+    ).toBe(true);
+    expect(
+      isFrontComponentForwardedKeyDown({
+        key: '@',
+        code: 'Digit2',
+        ...NO_MODIFIERS,
+        shiftKey: true,
+      }),
+    ).toBe(true);
     expect(
       isFrontComponentForwardedKeyDown({
         key: '?',
@@ -84,7 +99,10 @@ describe('isFrontComponentForwardedKeyDown', () => {
         ...NO_MODIFIERS,
         shiftKey: true,
       }),
-    ).toBe(false);
+    ).toBe(true);
+  });
+
+  it('should not forward ? typed with Ctrl', () => {
     expect(
       isFrontComponentForwardedKeyDown({
         key: '?',
@@ -94,6 +112,18 @@ describe('isFrontComponentForwardedKeyDown', () => {
         shiftKey: true,
       }),
     ).toBe(false);
+  });
+
+  it('should not forward the letters of key sequences and record actions', () => {
+    for (const key of ['g', 's', 'e', 'h']) {
+      expect(
+        isFrontComponentForwardedKeyDown({
+          key,
+          code: `Key${key.toUpperCase()}`,
+          ...NO_MODIFIERS,
+        }),
+      ).toBe(false);
+    }
   });
 
   it('should not forward K typed without a modifier', () => {
