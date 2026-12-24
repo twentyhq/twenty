@@ -84,8 +84,8 @@ export const createPaneContextValue = ({
         options,
         shouldStayInPane: true,
       }),
-    openOutsideSplitView: (to) => {
-      parentAppNavigator.push(to);
+    openOutsideSplitView: ({ to, options }) => {
+      parentAppNavigator.push(to, options?.state, options);
     },
     openInFullPage: () => {
       const paneLocation = getLocationOfPane(panePosition);

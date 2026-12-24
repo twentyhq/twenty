@@ -5,7 +5,6 @@ import { HeadlessEngineCommandWrapperEffect } from '@/command-menu-item/engine-c
 import { useSwitchToNewAiChatInInboxChannel } from '@/inbox/hooks/useSwitchToNewAiChatInInboxChannel';
 import { useSwitchToNewInboxThread } from '@/inbox/hooks/useSwitchToNewInboxThread';
 import { activeInboxViewSelector } from '@/inbox/states/selectors/activeInboxViewSelector';
-import { isFocusedPageInInbox } from '@/inbox/utils/isFocusedPageInInbox';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
 import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
 import { FeatureFlagKey } from '~/generated-metadata/graphql';
@@ -22,7 +21,7 @@ export const NewAiChatCommand = () => {
   const { switchToNewAiChat } = useSwitchToNewAiChatInInboxChannel();
 
   const onExecute = () => {
-    if (isInboxEnabled && isFocusedPageInInbox(store)) {
+    if (isInboxEnabled) {
       switchToNewInboxThread({
         inboxChannelId:
           store.get(activeInboxViewSelector.atom)?.channelId ?? null,
