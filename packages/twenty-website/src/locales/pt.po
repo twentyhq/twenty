@@ -8,7 +8,7 @@ msgstr ""
 "Language: pt\n"
 "Project-Id-Version: 05979aaf4e7789e4424376136c855f77\n"
 "Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: 2026-12-14 12:20\n"
+"PO-Revision-Date: 2026-12-24 10:10\n"
 "Last-Translator: \n"
 "Language-Team: Portuguese\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
@@ -291,12 +291,12 @@ msgstr "≈ 2× menos"
 #. js-lingui-id: VIKLFF
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "≈ 20,000 workflow steps"
-msgstr ""
+msgstr "≈ 20.000 etapas do fluxo de trabalho"
 
 #. js-lingui-id: IJwvyS
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "≈ 200"
-msgstr ""
+msgstr "≈ 200"
 
 #. js-lingui-id: af5Bta
 #: src/sections/compare/compare-data.ts
@@ -570,7 +570,7 @@ msgstr "1‑800‑YES‑SOFTWARE"
 #. js-lingui-id: gk85TS
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "10 free hours/user/month"
-msgstr ""
+msgstr "10 horas gratuitas/utilizador/mês"
 
 #. js-lingui-id: 6WQdu8
 #: src/sections/pricing-plan-table/plan-table-data.ts
@@ -610,7 +610,7 @@ msgstr "150 h"
 #. js-lingui-id: 7tgEva
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "2"
-msgstr ""
+msgstr "2"
 
 #. js-lingui-id: Ur5nZV
 #: src/sections/pricing-plan-table/plan-table-data.ts
@@ -666,7 +666,7 @@ msgstr "20 × Sales Hub Enterprise (US$150)"
 #. js-lingui-id: y43uX5
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "20 free hours per user per month"
-msgstr ""
+msgstr "20 horas grátis por usuário por mês"
 
 #. js-lingui-id: ewzpPG
 #: src/sections/partner-programs/partner-levels.data.ts
@@ -784,7 +784,7 @@ msgstr "Um menu de comandos em seções"
 #. js-lingui-id: e1HWPy
 #: src/pricing-state/plans-data.ts
 msgid "A complete open-source CRM"
-msgstr ""
+msgstr "Um CRM completo de código aberto"
 
 #. js-lingui-id: SR9TmK
 #: src/sections/product-hero/ProductHero.tsx
@@ -985,7 +985,7 @@ msgstr "Acesso"
 #. js-lingui-id: 2kmFfP
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "Access through linked records"
-msgstr ""
+msgstr "Acesso por meio de registros vinculados"
 
 #. js-lingui-id: pd81Qb
 #: src/sections/product-stepper/LayoutVisual/LayoutVisual.tsx
@@ -1252,12 +1252,12 @@ msgstr "Agregações"
 #. js-lingui-id: M0LyhQ
 #: src/pricing-state/plans-data.ts
 msgid "Agree on post-launch support terms with Twenty"
-msgstr ""
+msgstr "Combine os termos de suporte pós-lançamento com a Twenty"
 
 #. js-lingui-id: M3bz3W
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "Agree with Twenty on how bugs and incidents are handled after launch."
-msgstr ""
+msgstr "Combine com a Twenty como bugs e incidentes serão tratados após o lançamento."
 
 #. js-lingui-id: rp2omj
 #: src/case-studies/case-study-catalog.ts
@@ -1371,7 +1371,7 @@ msgstr "Todos os parceiros"
 #. js-lingui-id: jFReTf
 #: src/pricing-state/plans-data.ts
 msgid "All Pro features, plus"
-msgstr ""
+msgstr "Todos os recursos Pro, além de"
 
 #. js-lingui-id: LIGwFL
 #: src/sections/three-cards/three-cards.data.ts
@@ -1499,7 +1499,7 @@ msgstr "Registros do app"
 #. js-lingui-id: STLoN6
 #: src/pricing-state/plans-data.ts
 msgid "App marketplace"
-msgstr ""
+msgstr "Marketplace de aplicativos"
 
 #. js-lingui-id: L/34fX
 #: src/app/[locale]/(site)/apps/[slug]/page.tsx
@@ -1620,7 +1620,7 @@ msgstr "Peça à IA para criar ou reconfigurar painéis e visualizações a part
 #. js-lingui-id: Ds8ukc
 #: src/pricing-state/plans-data.ts
 msgid "Ask questions on Discord"
-msgstr ""
+msgstr "Faça perguntas no Discord"
 
 #. js-lingui-id: S+Q+1d
 #: src/sections/product-hero/ProductHero.tsx
@@ -1977,7 +1977,7 @@ msgstr "Traga *seus clientes*"
 #. js-lingui-id: MbR/7W
 #: src/pricing-state/plans-data.ts
 msgid "Browse and install apps in your workspace"
-msgstr ""
+msgstr "Navegue e instale aplicativos no seu Workspace"
 
 #. js-lingui-id: HuzHnc
 #: src/apps-marketplace/AppsHero.tsx
@@ -2116,12 +2116,12 @@ msgstr "Visualização em calendário para objetos"
 #. js-lingui-id: ZChgvl
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "Call Recorder"
-msgstr ""
+msgstr "Gravador de chamadas"
 
 #. js-lingui-id: wYLT8I
 #: src/pricing-state/plans-data.ts
 msgid "Call recording"
-msgstr ""
+msgstr "Gravação de chamadas"
 
 #. js-lingui-id: XF6oYz
 #: src/platform/releases/ReleaseNotes.tsx
@@ -2308,7 +2308,7 @@ msgstr "Escolha diretamente no chip de ordenação por qual parte de um campo de
 #. js-lingui-id: Rv+RQb
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "Choose which relationships grant access to a record. For example, let users see an opportunity if they own the linked company."
-msgstr ""
+msgstr "Escolha quais relacionamentos concedem acesso a um registro. Por exemplo, permita que os usuários vejam uma oportunidade se forem proprietários da empresa vinculada."
 
 #. js-lingui-id: lAAXeW
 #: src/partner-application/partner-application-copy.ts
@@ -2409,7 +2409,7 @@ msgstr "O Cloud Pro custa US$ 9/usuário/mês e o Organization custa US$ 39/usu�
 #. js-lingui-id: NrkaW9
 #: src/platform/routing/static-website-routes.ts
 msgid "Cloud Pro starts at $9/user/month with unlimited custom objects. Self-host the open source core for free, or choose Organization for advanced permissions or Enterprise for SSO."
-msgstr ""
+msgstr "O Cloud Pro começa em US$9/usuário/mês com objetos personalizados ilimitados. Hospede você mesmo o núcleo de código aberto gratuitamente ou escolha Organization para permissões avançadas ou Enterprise para SSO."
 
 #. js-lingui-id: 1YncLF
 #: src/sections/testimonials/testimonials.data.ts
@@ -2586,7 +2586,7 @@ msgstr "Conecte sua conta do Gmail para associar automaticamente e‑mails às \
 #. js-lingui-id: AZb6Kt
 #: src/pricing-state/plans-data.ts
 msgid "Connect your identity provider via SAML or OIDC"
-msgstr ""
+msgstr "Conecte seu provedor de identidade via SAML ou OIDC"
 
 #. js-lingui-id: MVrQxI
 #: src/case-studies/case-study-catalog.ts
@@ -2624,7 +2624,7 @@ msgstr "Consultoria"
 #: src/sections/pricing-plan-table/PlanTableContent.tsx
 #: src/contact-cal/PaidAddOnBadge.tsx
 msgid "Contact us"
-msgstr ""
+msgstr "Entre em contato"
 
 #. js-lingui-id: Oii3vg
 #: src/sections/product-feature/data/feature-tiles.ts
@@ -2679,12 +2679,12 @@ msgstr "Controle"
 #. js-lingui-id: 3ma0U4
 #: src/pricing-state/plans-data.ts
 msgid "Control access and keep data accurate."
-msgstr ""
+msgstr "Controle o acesso e mantenha os dados precisos."
 
 #. js-lingui-id: Jc16Sq
 #: src/pricing-state/plans-data.ts
 msgid "Control who can see and edit each record"
-msgstr ""
+msgstr "Controle quem pode ver e editar cada registro"
 
 #. js-lingui-id: uiJ97K
 #: src/sections/compare/compare-data.ts
@@ -2859,7 +2859,7 @@ msgstr "Crie tarefas, atribua responsáveis e anexe notas avançadas diretamente
 #. js-lingui-id: DDnjDW
 #: src/pricing-state/plans-data.ts
 msgid "Create your own objects, fields and views"
-msgstr ""
+msgstr "Crie seus próprios objetos, campos e visualizações"
 
 #. js-lingui-id: egTba/
 #: src/platform/releases/ReleaseNotes.tsx
@@ -3050,7 +3050,7 @@ msgstr "Objetos personalizados"
 #. js-lingui-id: qHMLjz
 #: src/pricing-state/plans-data.ts
 msgid "Custom objects, pipelines, automations and apps"
-msgstr ""
+msgstr "Objetos personalizados, funis, automações e aplicativos"
 
 #. js-lingui-id: 14p823
 #: src/sections/partners-directory/PartnersServices.tsx
@@ -3060,7 +3060,7 @@ msgstr "Objetos personalizados, fluxos de trabalho e aplicativos criados na plat
 #. js-lingui-id: 2M84k3
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "Custom permissions"
-msgstr ""
+msgstr "Permissões personalizadas"
 
 #. js-lingui-id: jspdE3
 #: src/sections/pricing-plan-table/plan-table-data.ts
@@ -3070,7 +3070,7 @@ msgstr "Funções personalizadas"
 #. js-lingui-id: LKbT9u
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "Custom roles, field and row-level rules"
-msgstr ""
+msgstr "Funções personalizadas, regras em nível de campo e de linha"
 
 #. js-lingui-id: y5pLQH
 #: src/platform/releases/ReleaseNotes.tsx
@@ -3082,7 +3082,7 @@ msgstr "Barra lateral personalizada"
 #: src/sections/pricing-plan-table/plan-table-data.ts
 #: src/pricing-state/plans-data.ts
 msgid "Custom SLA for bugs and incidents"
-msgstr ""
+msgstr "SLA personalizado para bugs e incidentes"
 
 #. js-lingui-id: AbyZbl
 #: src/sections/pricing-plan-table/plan-table-data.ts
@@ -3299,28 +3299,28 @@ msgstr "Decida se os registros são abertos no painel lateral ou como uma págin
 #: src/sections/pricing-plan-table/plan-table-data.ts
 #: src/pricing-state/plans-data.ts
 msgid "Dedicated Cloud"
-msgstr ""
+msgstr "Cloud dedicado"
 
 #. js-lingui-id: gN2yrA
 #: src/pricing-state/plans-data.ts
 msgid "Dedicated compute and single-tenant isolation"
-msgstr ""
+msgstr "Computação dedicada e isolamento de locatário único"
 
 #. js-lingui-id: YYpsFs
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "Dedicated compute and single-tenant isolation cost extra and are not included in the Enterprise price."
-msgstr ""
+msgstr "A computação dedicada e o isolamento de locatário único têm custo adicional e não estão incluídos no preço Enterprise."
 
 #. js-lingui-id: AjF1KC
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "Dedicated onboarding contact"
-msgstr ""
+msgstr "Contato dedicado para integração inicial"
 
 #. js-lingui-id: jn5f87
 #: src/sections/pricing-plan-table/plan-table-data.ts
 #: src/pricing-state/plans-data.ts
 msgid "Dedicated onboarding contact at Twenty"
-msgstr ""
+msgstr "Contato dedicado na Twenty para integração inicial"
 
 #. js-lingui-id: 46Erl4
 #: src/sections/product-stepper/LayoutVisual/LayoutVisual.tsx
@@ -3806,7 +3806,7 @@ msgstr "E-mails e eventos vinculados a registros do CRM"
 #. js-lingui-id: 5y7YKT
 #: src/pricing-state/plans-data.ts
 msgid "Emails and meetings"
-msgstr ""
+msgstr "E-mails e reuniões"
 
 #. js-lingui-id: s4kwSO
 #: src/platform/releases/ReleaseNotes.tsx
@@ -3978,7 +3978,7 @@ msgstr "Até o material de treinamento é um recurso digno de comemoração."
 #. js-lingui-id: xhOdDx
 #: src/pricing-state/plans-data.ts
 msgid "Even when a partner handles your integration"
-msgstr ""
+msgstr "Mesmo quando um parceiro gerencia sua integração"
 
 #. js-lingui-id: Qd7zsX
 #: src/apps-marketplace/AppsHero.tsx
@@ -4210,7 +4210,7 @@ msgstr "Permissões em nível de campo"
 #. js-lingui-id: Q3VY0k
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "Field-level rules"
-msgstr ""
+msgstr "Regras em nível de campo"
 
 #. js-lingui-id: RnX5oc
 #: src/sections/product-stepper/DataModelVisual/DataModelVisual.tsx
@@ -4394,7 +4394,7 @@ msgstr "Para uma empresa que já funcionou com post-its, isso é mais que um upg
 #. js-lingui-id: vnoDvs
 #: src/pricing-state/plans-data.ts
 msgid "For company-wide rollouts."
-msgstr ""
+msgstr "Para implantações em toda a empresa."
 
 #. js-lingui-id: ellUhE
 #: src/sections/partner-programs/partner-levels.data.ts
@@ -4404,7 +4404,7 @@ msgstr "Para integradores experientes da Twenty"
 #. js-lingui-id: vr45mO
 #: src/pricing-state/plans-data.ts
 msgid "For one team, hosted by Twenty."
-msgstr ""
+msgstr "Para uma equipe, hospedado pela Twenty."
 
 #. js-lingui-id: yAJC9c
 #: src/sections/why-twenty-editorial/editorials.data.ts
@@ -4442,7 +4442,7 @@ msgstr "França 🇫🇷"
 #. js-lingui-id: imjReF
 #: src/pricing-state/plans-data.ts
 msgid "Free and open source on your own servers."
-msgstr ""
+msgstr "Gratuito e de código aberto nos seus próprios servidores."
 
 #. js-lingui-id: tUgSXd
 #: src/sections/pricing-salesfarce/salesfarce-data.ts
@@ -4452,7 +4452,7 @@ msgstr "Grátis para você!"
 #. js-lingui-id: yvakHd
 #: src/pricing-state/plans-data.ts
 msgid "Free hours shared across your workspace"
-msgstr ""
+msgstr "Horas grátis compartilhadas no seu Workspace"
 
 #. js-lingui-id: nLC6tu
 #: src/partners-marketplace/spoken-language-labels.ts
@@ -4542,7 +4542,7 @@ msgstr "Propriedade total"
 #. js-lingui-id: z+v3P5
 #: src/pricing-state/plans-data.ts
 msgid "Full permissions"
-msgstr ""
+msgstr "Permissões completas"
 
 #. js-lingui-id: vS1Nnz
 #: src/sections/compare/compare-data.ts
@@ -4557,7 +4557,7 @@ msgstr "Automação completa de fluxos de trabalho"
 #. js-lingui-id: TQyEdC
 #: src/pricing-state/plans-data.ts
 msgid "Fully custom data model"
-msgstr ""
+msgstr "Modelo de dados totalmente personalizável"
 
 #. js-lingui-id: hdxwWi
 #: src/sections/pricing-plan-table/plan-table-data.ts
@@ -4606,7 +4606,7 @@ msgstr "Alemanha 🇩🇪"
 #. js-lingui-id: W85I60
 #: src/sections/pricing-plans/PlanCard.tsx
 msgid "Get a license"
-msgstr ""
+msgstr "Obtenha uma licença"
 
 #. js-lingui-id: zn+MlF
 #: src/platform/routing/static-website-routes.ts
@@ -5262,7 +5262,7 @@ msgstr "Inclui"
 #: src/sections/pricing-plan-table/plan-table-data.ts
 #: src/pricing-state/plans-data.ts
 msgid "Index management"
-msgstr ""
+msgstr "Gerenciamento de índices"
 
 #. js-lingui-id: /c4yUr
 #: src/partner-application/data/partner-country-options.ts
@@ -5752,7 +5752,7 @@ msgstr "LinkedIn (abre em uma nova aba)"
 #: src/sections/pricing-plan-table/plan-table-data.ts
 #: src/pricing-state/plans-data.ts
 msgid "LinkedIn messaging"
-msgstr ""
+msgstr "Mensagens do LinkedIn"
 
 #. js-lingui-id: Gg69LR
 #: src/partner-application/partner-application-copy.ts
@@ -5933,7 +5933,7 @@ msgstr "Malta 🇲🇹"
 #. js-lingui-id: uuJWlp
 #: src/pricing-state/plans-data.ts
 msgid "Manage access across teams."
-msgstr ""
+msgstr "Gerencie o acesso entre equipes."
 
 #. js-lingui-id: Si4WyF
 #: src/case-studies/case-study-catalog.ts
@@ -6138,7 +6138,7 @@ msgstr "Mensalmente, quando seu saldo atingir US$ 50. Cada comissão é liberada
 #. js-lingui-id: 3e74in
 #: src/pricing-state/plans-data.ts
 msgid "More control and priority support."
-msgstr ""
+msgstr "Mais controle e suporte prioritário."
 
 #. js-lingui-id: paxFAm
 #: src/platform/releases/ReleaseNotes.tsx
@@ -6435,7 +6435,7 @@ msgstr "Nenhum app corresponde aos seus filtros"
 #. js-lingui-id: 4PyD3b
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "No free hours"
-msgstr ""
+msgstr "Sem horas grátis"
 
 #. js-lingui-id: 6tRXQ4
 #: src/partner-application/partner-application-copy.ts
@@ -6595,7 +6595,7 @@ msgstr "Em uma oportunidade, os widgets E-mails e Calendário têm uma ação Vi
 #. js-lingui-id: 2+Sas3
 #: src/sections/faq/faq.data.ts
 msgid "On Cloud, only Enterprise includes SSO. When you self-host, both Organization and Enterprise include SSO via SAML or OIDC. Both hosting options include SCIM provisioning on Enterprise only."
-msgstr ""
+msgstr "No Cloud, apenas o Enterprise inclui SSO. Quando você hospeda por conta própria, tanto o Organization quanto o Enterprise incluem SSO via SAML ou OIDC. Ambas as opções de hospedagem incluem provisionamento SCIM apenas no Enterprise."
 
 #. js-lingui-id: vSdM7d
 #: src/sections/compare/compare-data.ts
@@ -6839,12 +6839,12 @@ msgstr "Paginação constrói caráter."
 #. js-lingui-id: qLP5Bl
 #: src/contact-cal/PaidAddOnBadge.tsx
 msgid "Paid add-on"
-msgstr ""
+msgstr "Complemento pago"
 
 #. js-lingui-id: BU4ts+
 #: src/contact-cal/PaidAddOnBadge.tsx
 msgid "Paid add-on — Contact us"
-msgstr ""
+msgstr "Complemento pago — Entre em contato"
 
 #. js-lingui-id: 8E8Xoy
 #: src/sections/partner-programs/IntegratorLedger.tsx
@@ -7612,7 +7612,7 @@ msgstr "Relatórios & Dashboards"
 #. js-lingui-id: C1eHzJ
 #: src/pricing-state/plans-data.ts
 msgid "Require a deal amount before marking it won"
-msgstr ""
+msgstr "Exija um valor para o negócio antes de marcá-lo como ganho"
 
 #. js-lingui-id: 0NRPk+
 #: src/sections/compare/compare-data.ts
@@ -7875,7 +7875,7 @@ msgstr "Mesmos resultados"
 #. js-lingui-id: iyFq3w
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "SAML or OIDC"
-msgstr ""
+msgstr "SAML ou OIDC"
 
 #. js-lingui-id: YEOVrT
 #: src/sections/compare/compare-data.ts
@@ -7890,7 +7890,7 @@ msgstr "SAML SSO e regras de segurança"
 #. js-lingui-id: o6/kiB
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "SAML/OIDC · SCIM"
-msgstr ""
+msgstr "SAML/OIDC · SCIM"
 
 #. js-lingui-id: R38ZPo
 #: src/partner-application/data/partner-country-options.ts
@@ -7971,7 +7971,7 @@ msgstr "Provisionamento SCIM"
 #. js-lingui-id: HHoTDi
 #: src/pricing-state/plans-data.ts
 msgid "Score leads and draft follow-up emails"
-msgstr ""
+msgstr "Pontue leads e redija e-mails de acompanhamento"
 
 #. js-lingui-id: cOh+MI
 #: src/sections/product-feature/DashboardVisual/data/dashboard-visual-data.ts
@@ -8109,7 +8109,7 @@ msgstr "self"
 #. js-lingui-id: WM4vmc
 #: src/sections/pricing-plans/PlanCard.tsx
 msgid "Self-host for free"
-msgstr ""
+msgstr "Hospede você mesmo gratuitamente"
 
 #. js-lingui-id: 6JhL+3
 #: src/case-studies/case-study-catalog.ts
@@ -8242,12 +8242,12 @@ msgstr "Serviços"
 #. js-lingui-id: TDrfJE
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "Set usage limits for individual team members, API keys and apps."
-msgstr ""
+msgstr "Defina limites de uso para membros individuais da equipe, chaves de API e aplicativos."
 
 #. js-lingui-id: h6jO/p
 #: src/pricing-state/plans-data.ts
 msgid "Set usage limits for team members and apps"
-msgstr ""
+msgstr "Defina limites de uso para membros da equipe e aplicativos"
 
 #. js-lingui-id: y/35JB
 #: src/platform/releases/ReleaseNotes.tsx
@@ -8298,7 +8298,7 @@ msgstr "Compartilhe seu projeto em poucos minutos. Nós o conectamos a um parcei
 #: src/sections/pricing-plan-table/plan-table-data.ts
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "Shared by the workspace"
-msgstr ""
+msgstr "Compartilhado pelo Workspace"
 
 #. js-lingui-id: NTNL31
 #: src/sections/compare/compare-data.ts
@@ -8368,7 +8368,7 @@ msgstr "Cingapura 🇸🇬"
 #: src/sections/pricing-plan-table/plan-table-data.ts
 #: src/pricing-state/plans-data.ts
 msgid "Single sign-on (SSO)"
-msgstr ""
+msgstr "Logon único (SSO)"
 
 #. js-lingui-id: NezR4F
 #: src/sections/compare/compare-data.ts
@@ -8530,13 +8530,13 @@ msgstr "Espanhol"
 #. js-lingui-id: xbrT9J
 #: src/pricing-state/plans-data.ts
 msgid "Speed up queries with custom indexes"
-msgstr ""
+msgstr "Acelere consultas com índices personalizados"
 
 #. js-lingui-id: qdjCHu
 #: src/sections/pricing-plan-table/plan-table-data.ts
 #: src/pricing-state/plans-data.ts
 msgid "Spending controls"
-msgstr ""
+msgstr "Controles de gastos"
 
 #. js-lingui-id: UQ7amu
 #: src/sections/compare/CompareCostTable.tsx
@@ -8561,7 +8561,7 @@ msgstr "SSO e permissões em nível de linha"
 #. js-lingui-id: B/OagW
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "SSO & SCIM"
-msgstr ""
+msgstr "SSO e SCIM"
 
 #. js-lingui-id: YdnFzT
 #: src/sections/compare/compare-data.ts
@@ -8571,7 +8571,7 @@ msgstr "SSO e regras de segurança: faça upgrade para Ultimate"
 #. js-lingui-id: TJBHlP
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "Standard"
-msgstr ""
+msgstr "Padrão"
 
 #. js-lingui-id: bHl+Jk
 #: src/sections/partner-programs/IntegratorLevelCards.tsx
@@ -8777,12 +8777,12 @@ msgstr "Suíça 🇨🇭"
 #. js-lingui-id: y97e8g
 #: src/pricing-state/plans-data.ts
 msgid "Sync users with your directory"
-msgstr ""
+msgstr "Sincronize usuários com seu diretório"
 
 #. js-lingui-id: yV8HpF
 #: src/pricing-state/plans-data.ts
 msgid "Sync your LinkedIn conversations with Twenty"
-msgstr ""
+msgstr "Sincronize suas conversas do LinkedIn com a Twenty"
 
 #. js-lingui-id: sjuSub
 #: src/partner-application/data/partner-country-options.ts
@@ -9401,7 +9401,7 @@ msgstr "total por mês com custo fixo"
 #. js-lingui-id: fDSTCZ
 #: src/pricing-state/plans-data.ts
 msgid "Track activity across your workspace"
-msgstr ""
+msgstr "Acompanhe a atividade em todo o seu Workspace"
 
 #. js-lingui-id: hmu++i
 #: src/sections/product-feature/data/feature-tiles.ts
@@ -9416,7 +9416,7 @@ msgstr "Acompanhe cada release com changelogs, destaques e demos dos recursos ma
 #. js-lingui-id: J2Q/QL
 #: src/pricing-state/plans-data.ts
 msgid "Track pipeline value by stage and owner"
-msgstr ""
+msgstr "Acompanhe o valor do funil por etapa e proprietário"
 
 #. js-lingui-id: 6vHPh9
 #: src/sections/product-hero/ProductHero.tsx
@@ -9779,7 +9779,7 @@ msgstr "Ilimitado"
 #. js-lingui-id: CpG8/T
 #: src/pricing-state/plans-data.ts
 msgid "Unlimited dashboards"
-msgstr ""
+msgstr "Painéis ilimitados"
 
 #. js-lingui-id: Gq9ISP
 #: src/sections/compare/compare-data.ts
@@ -9795,7 +9795,7 @@ msgstr "Ilimitado apenas nos níveis superiores"
 #: src/pricing-state/plans-data.ts
 #: src/pricing-state/plans-data.ts
 msgid "Unlimited users"
-msgstr ""
+msgstr "Usuários ilimitados"
 
 #. js-lingui-id: voJ+Nz
 #: src/sections/compare/compare-data.ts
@@ -9806,7 +9806,7 @@ msgstr "Fluxos de trabalho ilimitados"
 #: src/pricing-state/plans-data.ts
 #: src/pricing-state/plans-data.ts
 msgid "Unlimited workspaces"
-msgstr ""
+msgstr "Workspaces ilimitados"
 
 #. js-lingui-id: q7vKOJ
 #: src/platform/releases/ReleaseNotes.tsx
@@ -9821,7 +9821,7 @@ msgstr "Até 36 meses"
 #. js-lingui-id: K1NF/G
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "Up to 5"
-msgstr ""
+msgstr "Até 5"
 
 #. js-lingui-id: aGpTSC
 #: src/pricing-state/plans-data.ts
@@ -9831,12 +9831,12 @@ msgstr "Até 5 workspaces"
 #. js-lingui-id: l0vXdG
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "Up to 50 seats"
-msgstr ""
+msgstr "Até 50 assentos"
 
 #. js-lingui-id: kIHkwT
 #: src/pricing-state/plans-data.ts
 msgid "Up to 50 users"
-msgstr ""
+msgstr "Até 50 usuários"
 
 #. js-lingui-id: SL88ZR
 #: src/sections/product-stepper/WorkflowVisual/data/workflow-data.ts
@@ -9926,7 +9926,7 @@ msgstr "Uzbequistão 🇺🇿"
 #: src/sections/pricing-plan-table/plan-table-data.ts
 #: src/pricing-state/plans-data.ts
 msgid "Validation rules"
-msgstr ""
+msgstr "Regras de validação"
 
 #. js-lingui-id: CRXL2j
 #: src/partner-application/data/partner-country-options.ts
@@ -10361,7 +10361,7 @@ msgstr "Quais planos são elegíveis?"
 #. js-lingui-id: wUFv1b
 #: src/sections/faq/faq.data.ts
 msgid "Which plans include single sign-on (SSO)?"
-msgstr ""
+msgstr "Quais planos incluem logon único (SSO)?"
 
 #. js-lingui-id: bGN8u+
 #: src/case-studies/case-study-stories.ts
@@ -10416,7 +10416,7 @@ msgstr "Controles da janela"
 #. js-lingui-id: lRb2S4
 #: src/sections/faq/faq.data.ts
 msgid "With annual billing, Cloud costs $9 for Pro, $19 for Organization and $39 for Enterprise per user per month. Dedicated Cloud is a paid add-on for Cloud Enterprise. For self-hosting, Pro is free and Organization costs $19 per user per month with annual billing and supports up to 50 seats. Contact us for self-hosted Enterprise pricing and support options."
-msgstr ""
+msgstr "Com faturamento anual, o Cloud custa US$ 9 para o Pro, US$ 19 para o Organization e US$ 39 para o Enterprise por usuário por mês. O Dedicated Cloud é um complemento pago para o Cloud Enterprise. Para auto-hospedagem, o Pro é gratuito, e o Organization custa US$ 19 por usuário por mês com faturamento anual e oferece suporte para até 50 assentos. Entre em contato conosco para conhecer os preços e as opções de suporte do Enterprise auto-hospedado."
 
 #. js-lingui-id: V+BOYT
 #: src/platform/releases/ReleaseNotes.tsx
@@ -10537,7 +10537,7 @@ msgstr "Créditos do workspace"
 #. js-lingui-id: pmt7u4
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "Workspaces"
-msgstr ""
+msgstr "Workspaces"
 
 #. js-lingui-id: p3ZD6C
 #: src/sections/menu/data/menu.ts
@@ -10753,7 +10753,7 @@ msgstr "Você não compra sua pipeline de deployment pronta. Você não aluga se
 #. js-lingui-id: ovf0OY
 #: src/sections/pricing-plan-table/plan-table-data.ts
 msgid "You have a direct contact at Twenty during onboarding, even when a partner handles your integration."
-msgstr ""
+msgstr "Você tem um contato direto na Twenty durante a integração inicial, mesmo quando um parceiro gerencia sua integração."
 
 #. js-lingui-id: lcwHh9
 #: src/sections/partner-programs/partner-levels.data.ts
