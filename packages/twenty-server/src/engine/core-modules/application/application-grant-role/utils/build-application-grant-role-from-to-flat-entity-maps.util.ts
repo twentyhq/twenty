@@ -12,6 +12,7 @@ import { computeApplicationGrantRoleLabel } from 'src/engine/core-modules/applic
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
 import { type MetadataToFlatEntityMapsKey } from 'src/engine/metadata-modules/flat-entity/types/metadata-to-flat-entity-maps-key.type';
 import { getSubUniversalFlatEntityByUniversalIdentifiersMapsOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/get-sub-universal-flat-entity-by-universal-identifiers-maps-or-throw.util';
+import { fromApplicationPermissionGrantToUniversalFlatRoleApplication } from 'src/engine/metadata-modules/flat-role-application/utils/from-application-permission-grant-to-universal-flat-role-application.util';
 import { type FlatRoleTarget } from 'src/engine/metadata-modules/flat-role-target/types/flat-role-target.type';
 import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-role.type';
 import { type AllFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/types/all-flat-entity-maps.type';
@@ -82,6 +83,11 @@ const findRolePermissionUniversalFlatEntityMaps = ({
       universalFlatEntityMaps: flatEntityMaps.flatRolePermissionFlagMaps,
       universalIdentifiers: flatRole.rolePermissionFlagUniversalIdentifiers,
     }),
+  flatRoleApplicationMaps:
+    getSubUniversalFlatEntityByUniversalIdentifiersMapsOrThrow({
+      universalFlatEntityMaps: flatEntityMaps.flatRoleApplicationMaps,
+      universalIdentifiers: flatRole.roleApplicationUniversalIdentifiers,
+    }),
   flatRowLevelPermissionPredicateGroupMaps:
     getSubUniversalFlatEntityByUniversalIdentifiersMapsOrThrow({
       universalFlatEntityMaps:
@@ -119,6 +125,7 @@ const findExistingGrantRoleUniversalFlatEntityMaps = ({
         flatObjectPermissionMaps: toUniversalFlatEntityMaps([]),
         flatFieldPermissionMaps: toUniversalFlatEntityMaps([]),
         flatRolePermissionFlagMaps: toUniversalFlatEntityMaps([]),
+        flatRoleApplicationMaps: toUniversalFlatEntityMaps([]),
         flatRowLevelPermissionPredicateGroupMaps: toUniversalFlatEntityMaps([]),
         flatRowLevelPermissionPredicateMaps: toUniversalFlatEntityMaps([]),
       };
@@ -288,6 +295,18 @@ const buildGrantRolePermissionUniversalFlatEntityMaps = ({
         }),
       ),
     ),
+    flatRoleApplicationMaps: toUniversalFlatEntityMaps(
+      grantPermissions.applicationPermissions.map(
+        (applicationPermissionGrant) =>
+          fromApplicationPermissionGrantToUniversalFlatRoleApplication({
+            applicationPermissionGrant,
+            roleUniversalIdentifier: owner.roleUniversalIdentifier,
+            applicationUniversalIdentifier:
+              owner.applicationUniversalIdentifier,
+            now: owner.createdAt,
+          }),
+      ),
+    ),
     flatFieldPermissionMaps: toUniversalFlatEntityMaps([]),
     flatRowLevelPermissionPredicateGroupMaps: toUniversalFlatEntityMaps([]),
     flatRowLevelPermissionPredicateMaps: toUniversalFlatEntityMaps([]),
@@ -385,6 +404,7 @@ const buildDesiredGrantRoleUniversalFlatEntityMaps = ({
         rowLevelPermissionPredicateUniversalIdentifiers: [],
         rowLevelPermissionPredicateGroupUniversalIdentifiers: [],
         agentChatChannelRoleUniversalIdentifiers: [],
+        roleApplicationUniversalIdentifiers: [],
         updatedAt: now,
       },
     ]),
@@ -397,6 +417,7 @@ const buildDesiredGrantRoleUniversalFlatEntityMaps = ({
         agentUniversalIdentifier: null,
         apiKeyId: null,
         webhookUniversalIdentifier: null,
+        workflowUniversalIdentifier: null,
         targetApplicationUniversalIdentifier:
           targetFlatApplication.universalIdentifier,
       },
@@ -457,6 +478,10 @@ export const buildApplicationGrantRoleFromToFlatEntityMaps = (
     flatRolePermissionFlagMaps: {
       from: from.flatRolePermissionFlagMaps,
       to: to.flatRolePermissionFlagMaps,
+    },
+    flatRoleApplicationMaps: {
+      from: from.flatRoleApplicationMaps,
+      to: to.flatRoleApplicationMaps,
     },
     flatRowLevelPermissionPredicateGroupMaps: {
       from: from.flatRowLevelPermissionPredicateGroupMaps,

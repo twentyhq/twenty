@@ -94,7 +94,8 @@ export const getEmptyRecordGqlOperationFilter = ({
       } else {
         switch (compositeFieldName) {
           case 'primaryPhoneNumber':
-          case 'primaryPhoneCallingCode': {
+          case 'primaryPhoneCallingCode':
+          case 'primaryPhoneCategory': {
             emptyRecordFilter = {
               or: [
                 {

@@ -254,6 +254,29 @@ describe('defineLogicFunction', () => {
     expect(result.config.timeoutSeconds).toBe(30);
   });
 
+  it('should accept requiredPermissionFlagUniversalIdentifiers', () => {
+    const result = defineLogicFunction({
+      ...validRouteConfig,
+      requiredPermissionFlagUniversalIdentifiers: [
+        'f3a1c2d4-5b6e-4f70-8a91-b2c3d4e5f607',
+      ],
+    } as LogicFunctionConfig);
+
+    expect(result.success).toBe(true);
+  });
+
+  it('should error when requiredPermissionFlagUniversalIdentifiers holds an empty identifier', () => {
+    const result = defineLogicFunction({
+      ...validRouteConfig,
+      requiredPermissionFlagUniversalIdentifiers: [''],
+    } as LogicFunctionConfig);
+
+    expect(result.success).toBe(false);
+    expect(result.errors).toContain(
+      'Logic function requiredPermissionFlagUniversalIdentifiers must be a list of permission flag universal identifiers',
+    );
+  });
+
   it('should return error when universalIdentifier is missing', () => {
     const config = {
       name: 'Send Postcard',

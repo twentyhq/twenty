@@ -22,6 +22,7 @@ export const METADATA_EVENTS_TO_EMIT = {
   commandMenuItem: true,
   navigationMenuItem: true,
   rolePermissionFlag: true,
+  roleApplication: true,
   permissionFlag: true,
   objectPermission: true,
   fieldPermission: true,

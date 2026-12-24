@@ -8,14 +8,18 @@ import { WorkspaceManyOrAllFlatEntityMapsCacheModule } from 'src/engine/metadata
 import { ApplicationLookupModule } from 'src/engine/core-modules/application/application-lookup/application-lookup.module';
 import { ApplicationRegistrationLookupModule } from 'src/engine/core-modules/application/application-registration/application-registration-lookup/application-registration-lookup.module';
 import { ThrottlerModule } from 'src/engine/core-modules/throttler/throttler.module';
+import { LogicFunctionPermissionModule } from 'src/engine/core-modules/logic-function/logic-function-permission/logic-function-permission.module';
+import { WorkspaceCacheModule } from 'src/engine/workspace-cache/workspace-cache.module';
 
 @Module({
   imports: [
     ApplicationLookupModule,
     ApplicationRegistrationLookupModule,
     ApplicationModule,
+    LogicFunctionPermissionModule,
     PermissionsModule,
     ThrottlerModule,
+    WorkspaceCacheModule,
     WorkspaceManyOrAllFlatEntityMapsCacheModule,
   ],
   providers: [ApplicationHealthCheckService, ApplicationHealthResolver],

@@ -329,7 +329,7 @@ export interface AiSystemPromptSection {
     __typename: 'AiSystemPromptSection'
 }
 
-export type AllMetadataName = 'agent' | 'agentChatChannel' | 'agentChatChannelRole' | 'applicationVariable' | 'commandMenuItem' | 'connectionProvider' | 'eventMetadata' | 'fieldMetadata' | 'fieldMetadataOption' | 'fieldPermission' | 'frontComponent' | 'index' | 'logicFunction' | 'mcpServer' | 'messagingProvider' | 'navigationMenuItem' | 'objectMetadata' | 'objectPermission' | 'pageLayout' | 'pageLayoutFilter' | 'pageLayoutFilterBinding' | 'pageLayoutTab' | 'pageLayoutWidget' | 'permissionFlag' | 'relatedRecordPath' | 'role' | 'rolePermissionFlag' | 'roleTarget' | 'rowLevelPermissionPredicate' | 'rowLevelPermissionPredicateGroup' | 'rowLevelPermissionRule' | 'searchFieldMetadata' | 'settingsMenuItem' | 'skill' | 'timelineActivityType' | 'validationRule' | 'view' | 'viewField' | 'viewFieldGroup' | 'viewFilter' | 'viewFilterGroup' | 'viewGroup' | 'viewSort' | 'webhook' | 'workflow' | 'workflowVersion'
+export type AllMetadataName = 'agent' | 'agentChatChannel' | 'agentChatChannelRole' | 'applicationVariable' | 'commandMenuItem' | 'connectionProvider' | 'eventMetadata' | 'fieldMetadata' | 'fieldMetadataOption' | 'fieldPermission' | 'frontComponent' | 'index' | 'logicFunction' | 'mcpServer' | 'messagingProvider' | 'navigationMenuItem' | 'objectMetadata' | 'objectPermission' | 'pageLayout' | 'pageLayoutFilter' | 'pageLayoutFilterBinding' | 'pageLayoutTab' | 'pageLayoutWidget' | 'permissionFlag' | 'relatedRecordPath' | 'role' | 'roleApplication' | 'rolePermissionFlag' | 'roleTarget' | 'rowLevelPermissionPredicate' | 'rowLevelPermissionPredicateGroup' | 'rowLevelPermissionRule' | 'searchFieldMetadata' | 'settingsMenuItem' | 'skill' | 'timelineActivityType' | 'validationRule' | 'view' | 'viewField' | 'viewFieldGroup' | 'viewFilter' | 'viewFilterGroup' | 'viewGroup' | 'viewSort' | 'webhook' | 'workflow' | 'workflowVersion'
 
 export interface Analytics {
     /** Boolean that confirms query was dispatched */
@@ -760,6 +760,13 @@ export interface ApplicationMonitoringVersion {
     __typename: 'ApplicationMonitoringVersion'
 }
 
+export interface ApplicationPendingApplicationPermission {
+    applicationUniversalIdentifier: Scalars['String']
+    canAccessAllPermissionFlags: Scalars['Boolean']
+    canAccessApplication: Scalars['Boolean']
+    __typename: 'ApplicationPendingApplicationPermission'
+}
+
 export interface ApplicationPendingObjectRecordsPermissions {
     canCreateAllRecords: Scalars['Boolean']
     canDestroyAllRecords: Scalars['Boolean']
@@ -772,8 +779,10 @@ export interface ApplicationPendingObjectRecordsPermissions {
 }
 
 export interface ApplicationPendingPermissions {
+    applicationPermissions: ApplicationPendingApplicationPermission[]
     /** @deprecated Use canAccessAllInboxChannels instead. */
     canAccessAllAgentChatChannels: Scalars['Boolean']
+    canAccessAllApplications: Scalars['Boolean']
     canAccessAllInboxChannels: Scalars['Boolean']
     canAccessAllTools: Scalars['Boolean']
     canUpdateAllSettings: Scalars['Boolean']
@@ -790,6 +799,14 @@ export interface ApplicationPendingRecordsPermissions {
     canUpdateAllRecords: Scalars['Boolean']
     objects: ApplicationPendingObjectRecordsPermissions[]
     __typename: 'ApplicationPendingRecordsPermissions'
+}
+
+export interface ApplicationPlanPriceInclusion {
+    includedPerWorkspace?: Scalars['Int']
+    includedPerWorkspaceMember?: Scalars['Int']
+    isFullyIncluded: Scalars['Boolean']
+    priceUniversalIdentifier: Scalars['String']
+    __typename: 'ApplicationPlanPriceInclusion'
 }
 
 export interface ApplicationPreferences {
@@ -1042,6 +1059,17 @@ export interface BillingApplicationConnectedAccountOwner {
     connectedAccountCount: Scalars['Int']
     userWorkspaceId: Scalars['UUID']
     __typename: 'BillingApplicationConnectedAccountOwner'
+}
+
+export interface BillingApplicationInclusion {
+    applicationId: Scalars['UUID']
+    applicationName: Scalars['String']
+    billingSubscriptionItemId?: Scalars['UUID']
+    freeQuantity: Scalars['Int']
+    includedInPlanQuantity: Scalars['Int']
+    pricePer?: ApplicationBillingPriceUnit
+    priceUniversalIdentifier: Scalars['String']
+    __typename: 'BillingApplicationInclusion'
 }
 
 export interface BillingCreditOneTimeTopUp {
@@ -1810,7 +1838,7 @@ export interface FeatureFlag {
     __typename: 'FeatureFlag'
 }
 
-export type FeatureFlagKey = 'IS_ADMIN_CHANNEL_WRITE_ACCESS_RESTORED' | 'IS_AI_CHAT_INBOX_ENABLED' | 'IS_AI_DATA_POLICY_ENABLED' | 'IS_APPLICATION_LAMBDA_ENABLED' | 'IS_APPLICATION_REGISTRATION_PRICING_ENABLED' | 'IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS' | 'IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED' | 'IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED' | 'IS_DASHBOARD_FILTERS_ENABLED' | 'IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED' | 'IS_INTERNAL_IMPORT_COLUMN_ENABLED' | 'IS_MCP_APPS_ENABLED' | 'IS_MCP_SERVERS_ENABLED' | 'IS_METADATA_SHARING_ENABLED' | 'IS_PRIVATE_RECORDS_ENABLED' | 'IS_RECORD_GROUP_TABS_ENABLED' | 'IS_RECORD_LEVEL_SHARING_ENABLED' | 'IS_REST_METADATA_API_NEW_FORMAT_DIRECT'
+export type FeatureFlagKey = 'IS_ADMIN_CHANNEL_WRITE_ACCESS_RESTORED' | 'IS_AI_CHAT_INBOX_ENABLED' | 'IS_AI_DATA_POLICY_ENABLED' | 'IS_ALL_VIEWS_ENABLED' | 'IS_APPLICATION_LAMBDA_ENABLED' | 'IS_APPLICATION_REGISTRATION_PRICING_ENABLED' | 'IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS' | 'IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED' | 'IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED' | 'IS_DASHBOARD_FILTERS_ENABLED' | 'IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED' | 'IS_INTERNAL_IMPORT_COLUMN_ENABLED' | 'IS_MCP_APPS_ENABLED' | 'IS_MCP_SERVERS_ENABLED' | 'IS_METADATA_SHARING_ENABLED' | 'IS_PRIVATE_RECORDS_ENABLED' | 'IS_RECORD_GROUP_TABS_ENABLED' | 'IS_RECORD_LEVEL_SHARING_ENABLED' | 'IS_REST_METADATA_API_NEW_FORMAT_DIRECT'
 
 export interface Field {
     applicationId: Scalars['UUID']
@@ -2418,6 +2446,7 @@ export interface MarketplaceAppDetail {
     manifest?: Scalars['JSON']
     name: Scalars['String']
     objects?: MarketplaceAppObject[]
+    planPriceInclusions?: ApplicationPlanPriceInclusion[]
     pricingDescription?: Scalars['String']
     requestedCapabilities: Scalars['String'][]
     requestedIframeMediaPermissions: IframeMediaPermission[]
@@ -2440,6 +2469,8 @@ export interface MarketplaceAppObject {
 }
 
 export interface MarketplaceAppRole {
+    applicationPermissions?: MarketplaceAppRoleApplicationPermission[]
+    canAccessAllApplications?: Scalars['Boolean']
     canAccessAllInboxChannels?: Scalars['Boolean']
     canAccessAllTools?: Scalars['Boolean']
     canDestroyAllObjectRecords?: Scalars['Boolean']
@@ -2455,6 +2486,13 @@ export interface MarketplaceAppRole {
     permissionFlagUniversalIdentifiers?: Scalars['String'][]
     universalIdentifier: Scalars['String']
     __typename: 'MarketplaceAppRole'
+}
+
+export interface MarketplaceAppRoleApplicationPermission {
+    applicationUniversalIdentifier: Scalars['String']
+    canAccessAllPermissionFlags?: Scalars['Boolean']
+    canAccessApplication?: Scalars['Boolean']
+    __typename: 'MarketplaceAppRoleApplicationPermission'
 }
 
 export interface MarketplaceAppRoleFieldPermission {
@@ -3011,6 +3049,7 @@ export interface Mutation {
     upsertFieldsWidget: View
     upsertObjectPermissions: ObjectPermission[]
     upsertPermissionFlags: RolePermissionFlag[]
+    upsertRoleApplications: RoleApplication[]
     upsertRowLevelPermissionRules: UpsertRowLevelPermissionRulesResult
     upsertViewWidget: View
     upsertWebPushSubscription: Scalars['Boolean']
@@ -3553,6 +3592,7 @@ export interface Query {
     applicationSdkClientChecksums?: SdkClientChecksums
     barChartData: BarChartData
     billingApplicationConnectedAccountOwners: BillingApplicationConnectedAccountOwner[]
+    billingApplicationInclusions: BillingApplicationInclusion[]
     billingPartnerCode: BillingPartnerCode
     billingPlans: BillingPlan[]
     billingPortalSession: BillingSession
@@ -3656,8 +3696,6 @@ export interface Query {
     inboxAttention: InboxAttention
     isApplicationStopped: Scalars['Boolean']
     lineChartData: LineChartData
-    /** @deprecated Use billingPlans instead. */
-    listPlans: BillingPlan[]
     mcpServer?: McpServer
     mcpServers: McpServer[]
     messageSuppressions: MessageSuppressionList
@@ -3830,6 +3868,8 @@ export interface Role {
     areRecordPermissionsEditable: Scalars['Boolean']
     /** @deprecated Use canAccessAllInboxChannels instead. */
     canAccessAllAgentChatChannels: Scalars['Boolean']
+    /** Applies to applications without their own role application entry: the role can use them with all their permissions */
+    canAccessAllApplications: Scalars['Boolean']
     canAccessAllInboxChannels: Scalars['Boolean']
     canAccessAllTools: Scalars['Boolean']
     canBeAssignedToAgents: Scalars['Boolean']
@@ -3848,6 +3888,7 @@ export interface Role {
     label: Scalars['String']
     objectPermissions?: ObjectPermission[]
     permissionFlags?: RolePermissionFlag[]
+    roleApplications: RoleApplication[]
     rowLevelPermissionFieldPermissions?: FieldPermission[]
     rowLevelPermissionPredicateGroups?: RowLevelPermissionPredicateGroup[]
     rowLevelPermissionPredicates?: RowLevelPermissionPredicate[]
@@ -3855,6 +3896,15 @@ export interface Role {
     universalIdentifier?: Scalars['UUID']
     workspaceMembers: WorkspaceMember[]
     __typename: 'Role'
+}
+
+export interface RoleApplication {
+    authorizedApplicationId: Scalars['UUID']
+    canAccessAllPermissionFlags: Scalars['Boolean']
+    canAccessApplication: Scalars['Boolean']
+    id: Scalars['UUID']
+    roleId: Scalars['UUID']
+    __typename: 'RoleApplication'
 }
 
 export interface RolePermissionFlag {
@@ -4498,6 +4548,7 @@ export interface UserWorkspace {
     objectRecordsPermissions?: ObjectRecordsPermissions[]
     permissionFlags?: PermissionFlagType[]
     twoFactorAuthenticationMethodSummary?: TwoFactorAuthenticationMethodSummary[]
+    unauthorizedApplicationIds?: Scalars['UUID'][]
     updatedAt: Scalars['DateTime']
     user: User
     userId: Scalars['UUID']
@@ -5772,6 +5823,14 @@ export interface ApplicationMonitoringVersionGenqlSelection{
     __scalar?: boolean | number
 }
 
+export interface ApplicationPendingApplicationPermissionGenqlSelection{
+    applicationUniversalIdentifier?: boolean | number
+    canAccessAllPermissionFlags?: boolean | number
+    canAccessApplication?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
 export interface ApplicationPendingObjectRecordsPermissionsGenqlSelection{
     canCreateAllRecords?: boolean | number
     canDestroyAllRecords?: boolean | number
@@ -5785,8 +5844,10 @@ export interface ApplicationPendingObjectRecordsPermissionsGenqlSelection{
 }
 
 export interface ApplicationPendingPermissionsGenqlSelection{
+    applicationPermissions?: ApplicationPendingApplicationPermissionGenqlSelection
     /** @deprecated Use canAccessAllInboxChannels instead. */
     canAccessAllAgentChatChannels?: boolean | number
+    canAccessAllApplications?: boolean | number
     canAccessAllInboxChannels?: boolean | number
     canAccessAllTools?: boolean | number
     canUpdateAllSettings?: boolean | number
@@ -5803,6 +5864,15 @@ export interface ApplicationPendingRecordsPermissionsGenqlSelection{
     canSoftDeleteAllRecords?: boolean | number
     canUpdateAllRecords?: boolean | number
     objects?: ApplicationPendingObjectRecordsPermissionsGenqlSelection
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+export interface ApplicationPlanPriceInclusionGenqlSelection{
+    includedPerWorkspace?: boolean | number
+    includedPerWorkspaceMember?: boolean | number
+    isFullyIncluded?: boolean | number
+    priceUniversalIdentifier?: boolean | number
     __typename?: boolean | number
     __scalar?: boolean | number
 }
@@ -6066,6 +6136,18 @@ export interface BillingApplicationConnectedAccountOwnerGenqlSelection{
     billingSubscriptionItemId?: boolean | number
     connectedAccountCount?: boolean | number
     userWorkspaceId?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+export interface BillingApplicationInclusionGenqlSelection{
+    applicationId?: boolean | number
+    applicationName?: boolean | number
+    billingSubscriptionItemId?: boolean | number
+    freeQuantity?: boolean | number
+    includedInPlanQuantity?: boolean | number
+    pricePer?: boolean | number
+    priceUniversalIdentifier?: boolean | number
     __typename?: boolean | number
     __scalar?: boolean | number
 }
@@ -6697,7 +6779,9 @@ export interface CreateRecordExportInput {fieldMetadataIds: Scalars['UUID'][],fi
 
 export interface CreateRelatedRecordPathInput {firstFieldMetadataId?: (Scalars['UUID'] | null),isInherent?: (Scalars['Boolean'] | null),objectMetadataId?: (Scalars['UUID'] | null),secondFieldMetadataId?: (Scalars['UUID'] | null),thirdFieldMetadataId?: (Scalars['UUID'] | null)}
 
-export interface CreateRoleInput {canAccessAllAgentChatChannels?: (Scalars['Boolean'] | null),canAccessAllInboxChannels?: (Scalars['Boolean'] | null),canAccessAllTools?: (Scalars['Boolean'] | null),canBeAssignedToAgents?: (Scalars['Boolean'] | null),canBeAssignedToApiKeys?: (Scalars['Boolean'] | null),canBeAssignedToUsers?: (Scalars['Boolean'] | null),canDestroyAllObjectRecords?: (Scalars['Boolean'] | null),canReadAllObjectRecords?: (Scalars['Boolean'] | null),canSoftDeleteAllObjectRecords?: (Scalars['Boolean'] | null),canUpdateAllObjectRecords?: (Scalars['Boolean'] | null),canUpdateAllSettings?: (Scalars['Boolean'] | null),description?: (Scalars['String'] | null),icon?: (Scalars['String'] | null),id?: (Scalars['String'] | null),label: Scalars['String']}
+export interface CreateRoleInput {canAccessAllAgentChatChannels?: (Scalars['Boolean'] | null),
+/** Applies to applications without their own role application entry: the role can use them with all their permissions */
+canAccessAllApplications?: (Scalars['Boolean'] | null),canAccessAllInboxChannels?: (Scalars['Boolean'] | null),canAccessAllTools?: (Scalars['Boolean'] | null),canBeAssignedToAgents?: (Scalars['Boolean'] | null),canBeAssignedToApiKeys?: (Scalars['Boolean'] | null),canBeAssignedToUsers?: (Scalars['Boolean'] | null),canDestroyAllObjectRecords?: (Scalars['Boolean'] | null),canReadAllObjectRecords?: (Scalars['Boolean'] | null),canSoftDeleteAllObjectRecords?: (Scalars['Boolean'] | null),canUpdateAllObjectRecords?: (Scalars['Boolean'] | null),canUpdateAllSettings?: (Scalars['Boolean'] | null),description?: (Scalars['String'] | null),icon?: (Scalars['String'] | null),id?: (Scalars['String'] | null),label: Scalars['String']}
 
 export interface CreateSkillInput {content: Scalars['String'],description?: (Scalars['String'] | null),icon?: (Scalars['String'] | null),id?: (Scalars['UUID'] | null),label: Scalars['String'],name: Scalars['String']}
 
@@ -7726,6 +7810,7 @@ export interface MarketplaceAppDetailGenqlSelection{
     manifest?: boolean | number
     name?: boolean | number
     objects?: MarketplaceAppObjectGenqlSelection
+    planPriceInclusions?: ApplicationPlanPriceInclusionGenqlSelection
     pricingDescription?: boolean | number
     requestedCapabilities?: boolean | number
     requestedIframeMediaPermissions?: IframeMediaPermissionGenqlSelection
@@ -7750,6 +7835,8 @@ export interface MarketplaceAppObjectGenqlSelection{
 }
 
 export interface MarketplaceAppRoleGenqlSelection{
+    applicationPermissions?: MarketplaceAppRoleApplicationPermissionGenqlSelection
+    canAccessAllApplications?: boolean | number
     canAccessAllInboxChannels?: boolean | number
     canAccessAllTools?: boolean | number
     canDestroyAllObjectRecords?: boolean | number
@@ -7764,6 +7851,14 @@ export interface MarketplaceAppRoleGenqlSelection{
     objectPermissions?: MarketplaceAppRoleObjectPermissionGenqlSelection
     permissionFlagUniversalIdentifiers?: boolean | number
     universalIdentifier?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+export interface MarketplaceAppRoleApplicationPermissionGenqlSelection{
+    applicationUniversalIdentifier?: boolean | number
+    canAccessAllPermissionFlags?: boolean | number
+    canAccessApplication?: boolean | number
     __typename?: boolean | number
     __scalar?: boolean | number
 }
@@ -8312,6 +8407,7 @@ export interface MutationGenqlSelection{
     upsertFieldsWidget?: (ViewGenqlSelection & { __args: {input: UpsertFieldsWidgetInput} })
     upsertObjectPermissions?: (ObjectPermissionGenqlSelection & { __args: {upsertObjectPermissionsInput: UpsertObjectPermissionsInput} })
     upsertPermissionFlags?: (RolePermissionFlagGenqlSelection & { __args: {upsertPermissionFlagsInput: UpsertPermissionFlagsInput} })
+    upsertRoleApplications?: (RoleApplicationGenqlSelection & { __args: {upsertRoleApplicationsInput: UpsertRoleApplicationsInput} })
     upsertRowLevelPermissionRules?: (UpsertRowLevelPermissionRulesResultGenqlSelection & { __args: {input: UpsertRowLevelPermissionRulesInput} })
     upsertViewWidget?: (ViewGenqlSelection & { __args: {input: UpsertViewWidgetInput} })
     upsertWebPushSubscription?: { __args: {input: UpsertWebPushSubscriptionInput} }
@@ -8901,6 +8997,7 @@ export interface QueryGenqlSelection{
     applicationSdkClientChecksums?: (SdkClientChecksumsGenqlSelection & { __args: {applicationId: Scalars['UUID']} })
     barChartData?: (BarChartDataGenqlSelection & { __args: {input: BarChartDataInput} })
     billingApplicationConnectedAccountOwners?: BillingApplicationConnectedAccountOwnerGenqlSelection
+    billingApplicationInclusions?: BillingApplicationInclusionGenqlSelection
     billingPartnerCode?: BillingPartnerCodeGenqlSelection
     billingPlans?: BillingPlanGenqlSelection
     billingPortalSession?: (BillingSessionGenqlSelection & { __args?: {forPaymentMethodUpdate?: (Scalars['Boolean'] | null), returnUrlPath?: (Scalars['String'] | null)} })
@@ -9010,8 +9107,6 @@ export interface QueryGenqlSelection{
     inboxAttention?: InboxAttentionGenqlSelection
     isApplicationStopped?: { __args: {applicationUniversalIdentifier: Scalars['String']} }
     lineChartData?: (LineChartDataGenqlSelection & { __args: {input: LineChartDataInput} })
-    /** @deprecated Use billingPlans instead. */
-    listPlans?: BillingPlanGenqlSelection
     mcpServer?: (McpServerGenqlSelection & { __args: {id: Scalars['UUID']} })
     mcpServers?: McpServerGenqlSelection
     messageSuppressions?: (MessageSuppressionListGenqlSelection & { __args: {input: FindMessageSuppressionsInput} })
@@ -9204,6 +9299,8 @@ export interface RoleGenqlSelection{
     areRecordPermissionsEditable?: boolean | number
     /** @deprecated Use canAccessAllInboxChannels instead. */
     canAccessAllAgentChatChannels?: boolean | number
+    /** Applies to applications without their own role application entry: the role can use them with all their permissions */
+    canAccessAllApplications?: boolean | number
     canAccessAllInboxChannels?: boolean | number
     canAccessAllTools?: boolean | number
     canBeAssignedToAgents?: boolean | number
@@ -9222,6 +9319,7 @@ export interface RoleGenqlSelection{
     label?: boolean | number
     objectPermissions?: ObjectPermissionGenqlSelection
     permissionFlags?: RolePermissionFlagGenqlSelection
+    roleApplications?: RoleApplicationGenqlSelection
     rowLevelPermissionFieldPermissions?: FieldPermissionGenqlSelection
     rowLevelPermissionPredicateGroups?: RowLevelPermissionPredicateGroupGenqlSelection
     rowLevelPermissionPredicates?: RowLevelPermissionPredicateGenqlSelection
@@ -9231,6 +9329,18 @@ export interface RoleGenqlSelection{
     __typename?: boolean | number
     __scalar?: boolean | number
 }
+
+export interface RoleApplicationGenqlSelection{
+    authorizedApplicationId?: boolean | number
+    canAccessAllPermissionFlags?: boolean | number
+    canAccessApplication?: boolean | number
+    id?: boolean | number
+    roleId?: boolean | number
+    __typename?: boolean | number
+    __scalar?: boolean | number
+}
+
+export interface RoleApplicationInput {authorizedApplicationId: Scalars['UUID'],canAccessAllPermissionFlags: Scalars['Boolean'],canAccessApplication: Scalars['Boolean']}
 
 export interface RolePermissionFlagGenqlSelection{
     flag?: boolean | number
@@ -9879,7 +9989,9 @@ export interface UpdateRoleInput {
 /** The id of the role to update */
 id: Scalars['UUID'],update: UpdateRolePayload}
 
-export interface UpdateRolePayload {canAccessAllAgentChatChannels?: (Scalars['Boolean'] | null),canAccessAllInboxChannels?: (Scalars['Boolean'] | null),canAccessAllTools?: (Scalars['Boolean'] | null),canBeAssignedToAgents?: (Scalars['Boolean'] | null),canBeAssignedToApiKeys?: (Scalars['Boolean'] | null),canBeAssignedToUsers?: (Scalars['Boolean'] | null),canDestroyAllObjectRecords?: (Scalars['Boolean'] | null),canReadAllObjectRecords?: (Scalars['Boolean'] | null),canSoftDeleteAllObjectRecords?: (Scalars['Boolean'] | null),canUpdateAllObjectRecords?: (Scalars['Boolean'] | null),canUpdateAllSettings?: (Scalars['Boolean'] | null),description?: (Scalars['String'] | null),icon?: (Scalars['String'] | null),label?: (Scalars['String'] | null)}
+export interface UpdateRolePayload {canAccessAllAgentChatChannels?: (Scalars['Boolean'] | null),
+/** Applies to applications without their own role application entry: the role can use them with all their permissions */
+canAccessAllApplications?: (Scalars['Boolean'] | null),canAccessAllInboxChannels?: (Scalars['Boolean'] | null),canAccessAllTools?: (Scalars['Boolean'] | null),canBeAssignedToAgents?: (Scalars['Boolean'] | null),canBeAssignedToApiKeys?: (Scalars['Boolean'] | null),canBeAssignedToUsers?: (Scalars['Boolean'] | null),canDestroyAllObjectRecords?: (Scalars['Boolean'] | null),canReadAllObjectRecords?: (Scalars['Boolean'] | null),canSoftDeleteAllObjectRecords?: (Scalars['Boolean'] | null),canUpdateAllObjectRecords?: (Scalars['Boolean'] | null),canUpdateAllSettings?: (Scalars['Boolean'] | null),description?: (Scalars['String'] | null),icon?: (Scalars['String'] | null),label?: (Scalars['String'] | null)}
 
 export interface UpdateSkillInput {content?: (Scalars['String'] | null),description?: (Scalars['String'] | null),icon?: (Scalars['String'] | null),id: Scalars['UUID'],isActive?: (Scalars['Boolean'] | null),label?: (Scalars['String'] | null),name?: (Scalars['String'] | null)}
 
@@ -9978,6 +10090,8 @@ widgetId: Scalars['UUID']}
 export interface UpsertObjectPermissionsInput {objectPermissions: ObjectPermissionInput[],roleId: Scalars['UUID']}
 
 export interface UpsertPermissionFlagsInput {permissionFlagKeys: Scalars['String'][],roleId: Scalars['UUID']}
+
+export interface UpsertRoleApplicationsInput {roleApplications: RoleApplicationInput[],roleId: Scalars['UUID']}
 
 export interface UpsertRowLevelPermissionRulesInput {objectMetadataId: Scalars['UUID'],roleId: Scalars['UUID'],rules: RowLevelPermissionRuleInput[]}
 
@@ -10221,6 +10335,7 @@ export interface UserWorkspaceGenqlSelection{
     objectRecordsPermissions?: ObjectRecordsPermissionsGenqlSelection
     permissionFlags?: boolean | number
     twoFactorAuthenticationMethodSummary?: TwoFactorAuthenticationMethodSummaryGenqlSelection
+    unauthorizedApplicationIds?: boolean | number
     updatedAt?: boolean | number
     user?: UserGenqlSelection
     userId?: boolean | number
@@ -11227,6 +11342,14 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     
 
 
+    const ApplicationPendingApplicationPermission_possibleTypes: string[] = ['ApplicationPendingApplicationPermission']
+    export const isApplicationPendingApplicationPermission = (obj?: { __typename?: any } | null): obj is ApplicationPendingApplicationPermission => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isApplicationPendingApplicationPermission"')
+      return ApplicationPendingApplicationPermission_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
     const ApplicationPendingObjectRecordsPermissions_possibleTypes: string[] = ['ApplicationPendingObjectRecordsPermissions']
     export const isApplicationPendingObjectRecordsPermissions = (obj?: { __typename?: any } | null): obj is ApplicationPendingObjectRecordsPermissions => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isApplicationPendingObjectRecordsPermissions"')
@@ -11247,6 +11370,14 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     export const isApplicationPendingRecordsPermissions = (obj?: { __typename?: any } | null): obj is ApplicationPendingRecordsPermissions => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isApplicationPendingRecordsPermissions"')
       return ApplicationPendingRecordsPermissions_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const ApplicationPlanPriceInclusion_possibleTypes: string[] = ['ApplicationPlanPriceInclusion']
+    export const isApplicationPlanPriceInclusion = (obj?: { __typename?: any } | null): obj is ApplicationPlanPriceInclusion => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isApplicationPlanPriceInclusion"')
+      return ApplicationPlanPriceInclusion_possibleTypes.includes(obj.__typename)
     }
     
 
@@ -11431,6 +11562,14 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     export const isBillingApplicationConnectedAccountOwner = (obj?: { __typename?: any } | null): obj is BillingApplicationConnectedAccountOwner => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isBillingApplicationConnectedAccountOwner"')
       return BillingApplicationConnectedAccountOwner_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const BillingApplicationInclusion_possibleTypes: string[] = ['BillingApplicationInclusion']
+    export const isBillingApplicationInclusion = (obj?: { __typename?: any } | null): obj is BillingApplicationInclusion => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isBillingApplicationInclusion"')
+      return BillingApplicationInclusion_possibleTypes.includes(obj.__typename)
     }
     
 
@@ -12539,6 +12678,14 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     
 
 
+    const MarketplaceAppRoleApplicationPermission_possibleTypes: string[] = ['MarketplaceAppRoleApplicationPermission']
+    export const isMarketplaceAppRoleApplicationPermission = (obj?: { __typename?: any } | null): obj is MarketplaceAppRoleApplicationPermission => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isMarketplaceAppRoleApplicationPermission"')
+      return MarketplaceAppRoleApplicationPermission_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
     const MarketplaceAppRoleFieldPermission_possibleTypes: string[] = ['MarketplaceAppRoleFieldPermission']
     export const isMarketplaceAppRoleFieldPermission = (obj?: { __typename?: any } | null): obj is MarketplaceAppRoleFieldPermission => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isMarketplaceAppRoleFieldPermission"')
@@ -13159,6 +13306,14 @@ export interface WorkspaceUrlsAndIdGenqlSelection{
     export const isRole = (obj?: { __typename?: any } | null): obj is Role => {
       if (!obj?.__typename) throw new Error('__typename is missing in "isRole"')
       return Role_possibleTypes.includes(obj.__typename)
+    }
+    
+
+
+    const RoleApplication_possibleTypes: string[] = ['RoleApplication']
+    export const isRoleApplication = (obj?: { __typename?: any } | null): obj is RoleApplication => {
+      if (!obj?.__typename) throw new Error('__typename is missing in "isRoleApplication"')
+      return RoleApplication_possibleTypes.includes(obj.__typename)
     }
     
 
@@ -14079,6 +14234,7 @@ export const enumAllMetadataName = {
    permissionFlag: 'permissionFlag' as const,
    relatedRecordPath: 'relatedRecordPath' as const,
    role: 'role' as const,
+   roleApplication: 'roleApplication' as const,
    rolePermissionFlag: 'rolePermissionFlag' as const,
    roleTarget: 'roleTarget' as const,
    rowLevelPermissionPredicate: 'rowLevelPermissionPredicate' as const,
@@ -14431,6 +14587,7 @@ export const enumFeatureFlagKey = {
    IS_ADMIN_CHANNEL_WRITE_ACCESS_RESTORED: 'IS_ADMIN_CHANNEL_WRITE_ACCESS_RESTORED' as const,
    IS_AI_CHAT_INBOX_ENABLED: 'IS_AI_CHAT_INBOX_ENABLED' as const,
    IS_AI_DATA_POLICY_ENABLED: 'IS_AI_DATA_POLICY_ENABLED' as const,
+   IS_ALL_VIEWS_ENABLED: 'IS_ALL_VIEWS_ENABLED' as const,
    IS_APPLICATION_LAMBDA_ENABLED: 'IS_APPLICATION_LAMBDA_ENABLED' as const,
    IS_APPLICATION_REGISTRATION_PRICING_ENABLED: 'IS_APPLICATION_REGISTRATION_PRICING_ENABLED' as const,
    IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS: 'IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS' as const,

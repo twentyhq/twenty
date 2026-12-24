@@ -279,6 +279,7 @@ export const buildPrincipalBaseAccessRolesFromToFlatEntityMaps = ({
           agentUniversalIdentifier: null,
           apiKeyId: null,
           webhookUniversalIdentifier: null,
+          workflowUniversalIdentifier: null,
           targetApplicationUniversalIdentifier: null,
           createdAt: findCreatedAt({
             existingUniversalFlatEntities: existingFlatRoleTargets,

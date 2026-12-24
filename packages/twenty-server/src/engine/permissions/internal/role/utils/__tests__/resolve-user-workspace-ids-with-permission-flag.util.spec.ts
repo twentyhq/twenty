@@ -2,10 +2,11 @@ import {
   PermissionFlagType,
   SystemPermissionFlag,
 } from 'twenty-shared/constants';
+import { isDefined } from 'twenty-shared/utils';
 
-import { type FlatRolePermissionFlag } from 'src/engine/metadata-modules/flat-role-permission-flag/types/flat-role-permission-flag.type';
 import { type FlatRoleTarget } from 'src/engine/metadata-modules/flat-role-target/types/flat-role-target.type';
 import { type FlatRole } from 'src/engine/metadata-modules/flat-role/types/flat-role.type';
+import { MISSING_ROLE_ACCESS } from 'src/engine/permissions/role/constants/missing-role-access.constant';
 import { resolveUserWorkspaceIdsWithPermissionFlag } from 'src/engine/permissions/role/utils/resolve-user-workspace-ids-with-permission-flag.util';
 
 const FLAT_ENTITY_DEFAULTS = {
@@ -29,7 +30,8 @@ const buildFlatRole = (
 ): FlatRole => ({
   ...FLAT_ENTITY_DEFAULTS,
   label: 'Role',
-  canAccessAllAgentChatChannels: false,
+  canAccessAllInboxChannels: false,
+  canAccessAllApplications: false,
   canReadAllObjectRecords: false,
   canCreateAllObjectRecords: false,
   canUpdateAllObjectRecords: false,
@@ -47,6 +49,7 @@ const buildFlatRole = (
   fieldPermissionIds: [],
   rowLevelPermissionRuleIds: [],
   agentChatChannelRoleIds: [],
+  roleApplicationIds: [],
   rowLevelPermissionPredicateIds: [],
   rowLevelPermissionPredicateGroupIds: [],
   roleTargetUniversalIdentifiers: [],
@@ -55,22 +58,10 @@ const buildFlatRole = (
   fieldPermissionUniversalIdentifiers: [],
   rowLevelPermissionRuleUniversalIdentifiers: [],
   agentChatChannelRoleUniversalIdentifiers: [],
+  roleApplicationUniversalIdentifiers: [],
   rowLevelPermissionPredicateUniversalIdentifiers: [],
   rowLevelPermissionPredicateGroupUniversalIdentifiers: [],
   ...flatRole,
-});
-
-const buildFlatRolePermissionFlag = (
-  flatRolePermissionFlag: Pick<
-    FlatRolePermissionFlag,
-    'id' | 'permissionFlagUniversalIdentifier'
-  >,
-): FlatRolePermissionFlag => ({
-  ...FLAT_ENTITY_DEFAULTS,
-  roleId: 'role-id',
-  permissionFlagId: 'permission-flag-id',
-  roleUniversalIdentifier: 'role-universal-identifier',
-  ...flatRolePermissionFlag,
 });
 
 const buildFlatRoleTarget = (
@@ -81,10 +72,12 @@ const buildFlatRoleTarget = (
   agentId: null,
   apiKeyId: null,
   webhookId: null,
+  workflowId: null,
   targetApplicationId: null,
   targetApplicationUniversalIdentifier: null,
   agentUniversalIdentifier: null,
   webhookUniversalIdentifier: null,
+  workflowUniversalIdentifier: null,
   roleUniversalIdentifier: 'role-universal-identifier',
   ...flatRoleTarget,
 });
@@ -103,18 +96,6 @@ const buildInput = ({
   }[];
   roleTargets?: { roleId: string; userWorkspaceId: string | null }[];
 }) => {
-  const rolePermissionFlagMaps = roles.flatMap((role) =>
-    role.grantedPermissionFlag
-      ? [
-          {
-            rolePermissionFlagId: `role-permission-flag-${role.id}`,
-            permissionFlagUniversalIdentifier:
-              SystemPermissionFlag[role.grantedPermissionFlag],
-          },
-        ]
-      : [],
-  );
-
   return {
     permissionFlag,
     flatRoleMaps: {
@@ -125,9 +106,7 @@ const buildInput = ({
             id: role.id,
             canUpdateAllSettings: role.canUpdateAllSettings ?? false,
             canAccessAllTools: role.canAccessAllTools ?? false,
-            rolePermissionFlagIds: role.grantedPermissionFlag
-              ? [`role-permission-flag-${role.id}`]
-              : [],
+            rolePermissionFlagIds: [],
             roleTargetIds: roleTargets.flatMap((roleTarget, index) =>
               roleTarget.roleId === role.id ? [`role-target-${index}`] : [],
             ),
@@ -137,25 +116,21 @@ const buildInput = ({
       universalIdentifierById: {},
       universalIdentifiersByApplicationId: {},
     },
-    flatRolePermissionFlagMaps: {
-      byUniversalIdentifier: Object.fromEntries(
-        rolePermissionFlagMaps.map((entry) => [
-          entry.rolePermissionFlagId,
-          buildFlatRolePermissionFlag({
-            id: entry.rolePermissionFlagId,
-            permissionFlagUniversalIdentifier:
-              entry.permissionFlagUniversalIdentifier,
-          }),
-        ]),
-      ),
-      universalIdentifierById: Object.fromEntries(
-        rolePermissionFlagMaps.map((entry) => [
-          entry.rolePermissionFlagId,
-          entry.rolePermissionFlagId,
-        ]),
-      ),
-      universalIdentifiersByApplicationId: {},
-    },
+    rolesAccess: Object.fromEntries(
+      roles.map((role) => [
+        role.id,
+        {
+          ...MISSING_ROLE_ACCESS,
+          canUpdateAllSettings: role.canUpdateAllSettings ?? false,
+          canAccessAllTools: role.canAccessAllTools ?? false,
+          permissionFlagUniversalIdentifiers: isDefined(
+            role.grantedPermissionFlag,
+          )
+            ? [SystemPermissionFlag[role.grantedPermissionFlag]]
+            : [],
+        },
+      ]),
+    ),
     flatRoleTargetMaps: {
       byUniversalIdentifier: Object.fromEntries(
         roleTargets.map((roleTarget, index) => [

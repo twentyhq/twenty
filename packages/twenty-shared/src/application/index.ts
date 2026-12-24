@@ -173,6 +173,7 @@ export { getObjectUniversalIdentifier } from './deterministic-identifier/get-obj
 export { getPageLayoutUniversalIdentifier } from './deterministic-identifier/get-page-layout-universal-identifier.util';
 export { getPermissionFlagUniversalIdentifier } from './deterministic-identifier/get-permission-flag-universal-identifier.util';
 export { getRelatedRecordPathUniversalIdentifier } from './deterministic-identifier/get-related-record-path-universal-identifier.util';
+export { getRoleApplicationUniversalIdentifier } from './deterministic-identifier/get-role-application-universal-identifier.util';
 export { getRolePermissionFlagUniversalIdentifier } from './deterministic-identifier/get-role-permission-flag-universal-identifier.util';
 export { getRoleTargetUniversalIdentifier } from './deterministic-identifier/get-role-target-universal-identifier.util';
 export { getRoleUniversalIdentifier } from './deterministic-identifier/get-role-universal-identifier.util';
@@ -247,7 +248,6 @@ export type {
   IdentifyAccountResult,
 } from './identifyAccountType';
 export type { InboxChannelManifest } from './inboxChannelManifestType';
-export { inboxChannelPermissionSchema } from './inboxChannelPermissionSchema';
 export type { InboxThreadRecordInput } from './inboxThreadRecordInputType';
 export type { IndexFieldManifest } from './indexFieldManifestType';
 export type { IndexManifest } from './indexManifestType';
@@ -313,6 +313,12 @@ export type { RecordEventTriggerManifestAction } from './recordEventTriggerManif
 export type { RecordEventTriggerManifestSettings } from './recordEventTriggerManifestSettingsType';
 export type { RelatedRecordPathManifest } from './relatedRecordPathManifestType';
 export { rewriteModuleImportSpecifiers } from './rewriteModuleImportSpecifiers';
+export type {
+  ApplicationAccess,
+  RoleAccess,
+  TwentyPermissionFlagAccess,
+  PermissionFlagReference,
+} from './roleAccessType';
 export type { RoleManifestGrant } from './roleManifestGrantType';
 export type {
   LegacyObjectPermissionManifest,
@@ -334,12 +340,14 @@ export type {
 export { LEGACY_ROLE_RECORDS_PERMISSIONS_MANIFEST_KEYS } from './roleManifestType';
 export type {
   ObjectPermissionGrant,
+  ApplicationPermissionGrant,
   FieldPermissionGrant,
   RolePermissionGrants,
 } from './rolePermissionGrantsSchema';
 export {
   objectPermissionGrantSchema,
   fieldPermissionGrantSchema,
+  applicationPermissionGrantSchema,
   rolePermissionGrantsSchema,
 } from './rolePermissionGrantsSchema';
 export type { RunAgentMessageAttachment } from './runAgentMessageAttachmentType';
@@ -404,6 +412,7 @@ export {
   deserializeApplicationVariableValue,
 } from './utils/applicationVariableValueSerialization';
 export { buildEventPropertyTestValues } from './utils/buildEventPropertyTestValues';
+export { buildRoleAccessFromGrants } from './utils/buildRoleAccessFromGrants';
 export type {
   ApplicationManifestRoleKind,
   ClassifiedApplicationManifestRoles,
@@ -438,7 +447,6 @@ export { getEventDefinitionErrors } from './utils/getEventDefinitionErrors';
 export { getEventPropertyValuesErrors } from './utils/getEventPropertyValuesErrors';
 export { getEventSchemaConnectionPropertyName } from './utils/getEventSchemaConnectionPropertyName';
 export { getEventSchemaRecordProperties } from './utils/getEventSchemaRecordProperties';
-export { getInboxChannelPermission } from './utils/getInboxChannelPermission';
 export { getReachableObjectPermissionsFromRoleManifest } from './utils/getReachableObjectPermissionsFromRoleManifest';
 export { getRecordsPermissionsFromRoleManifest } from './utils/getRecordsPermissionsFromRoleManifest';
 export { getRoleManifestGrantsNotCoveredBy } from './utils/getRoleManifestGrantsNotCoveredBy';
@@ -466,8 +474,14 @@ export { normalizeLegacyCompliantRoleManifest } from './utils/normalizeLegacyCom
 export { normalizeMcpServerManifest } from './utils/normalizeMcpServerManifest';
 export { normalizeMessagingProviderManifest } from './utils/normalizeMessagingProviderManifest';
 export { normalizeNavigationMenuItemManifest } from './utils/normalizeNavigationMenuItemManifest';
+export { resolveApplicationPermissionGrant } from './utils/resolveApplicationPermissionGrant';
 export { resolveManifestReferenceUniversalIdentifier } from './utils/resolveManifestReferenceUniversalIdentifier';
-export { toLegacyInboxChannelPermission } from './utils/toLegacyInboxChannelPermission';
+export {
+  resolveApplicationAccess,
+  isApplicationAuthorizedByRoleAccess,
+  isPermissionFlagGrantedByRoleAccess,
+  isTwentyPermissionFlagGrantedByRoleAccess,
+} from './utils/resolveRoleAccess';
 export { withDeprecatedConnectionProviderReferences } from './utils/withDeprecatedConnectionProviderReferences';
 export { withDeprecatedMcpServerReferences } from './utils/withDeprecatedMcpServerReferences';
 export { withDeprecatedMessagingProviderReferences } from './utils/withDeprecatedMessagingProviderReferences';

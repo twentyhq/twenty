@@ -386,7 +386,13 @@ export class RoleService {
     const resolvedOwnerFlatApplication =
       ownerFlatApplication ?? workspaceCustomFlatApplication;
 
-    const { flatRoleMaps, flatRoleTargetMaps, flatAgentMaps, flatWebhookMaps } =
+    const {
+      flatRoleMaps,
+      flatRoleTargetMaps,
+      flatAgentMaps,
+      flatWebhookMaps,
+      flatWorkflowMaps,
+    } =
       await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
         {
           workspaceId,
@@ -395,6 +401,7 @@ export class RoleService {
             'flatRoleTargetMaps',
             'flatAgentMaps',
             'flatWebhookMaps',
+            'flatWorkflowMaps',
           ],
         },
       );
@@ -453,6 +460,7 @@ export class RoleService {
         flatRoleMaps,
         flatAgentMaps,
         flatWebhookMaps,
+        flatWorkflowMaps,
       });
 
     const validateAndBuildResult =
@@ -496,6 +504,7 @@ export class RoleService {
     flatRoleMaps,
     flatAgentMaps,
     flatWebhookMaps,
+    flatWorkflowMaps,
   }: {
     roleIds: string[];
     defaultRoleId: string;
@@ -503,7 +512,11 @@ export class RoleService {
     workspaceCustomFlatApplication: FlatApplication;
   } & Pick<
     AllFlatEntityMaps,
-    'flatRoleTargetMaps' | 'flatRoleMaps' | 'flatAgentMaps' | 'flatWebhookMaps'
+    | 'flatRoleTargetMaps'
+    | 'flatRoleMaps'
+    | 'flatAgentMaps'
+    | 'flatWebhookMaps'
+    | 'flatWorkflowMaps'
   >): Promise<{
     flatRoleTargetsToCreate: FlatRoleTarget[];
     flatRoleTargetsToDelete: FlatRoleTarget[];
@@ -550,6 +563,7 @@ export class RoleService {
                 flatRoleMaps,
                 flatAgentMaps,
                 flatWebhookMaps,
+                flatWorkflowMaps,
                 flatApplication: workspaceCustomFlatApplication,
               }).flatRoleTargetToCreate,
             ];

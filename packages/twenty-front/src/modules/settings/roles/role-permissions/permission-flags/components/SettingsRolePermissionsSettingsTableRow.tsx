@@ -1,4 +1,3 @@
-import { SettingsItemTypeTag } from '@/settings/components/SettingsItemTypeTag';
 import { type SettingsRolePermissionsSettingPermission } from '@/settings/roles/role-permissions/permission-flags/types/SettingsRolePermissionsSettingPermission';
 import { settingsDraftRoleFamilyState } from '@/settings/roles/states/settingsDraftRoleFamilyState';
 import { TableCell } from '@/ui/layout/table/components/TableCell';
@@ -28,13 +27,14 @@ type SettingsRolePermissionsSettingsTableRowProps = {
   roleId: string;
   permission: SettingsRolePermissionsSettingPermission;
   isEditable: boolean;
-  isToolPermission?: boolean;
+  hasAllAccess: boolean;
 };
 
 export const SettingsRolePermissionsSettingsTableRow = ({
   roleId,
   permission,
   isEditable,
+  hasAllAccess,
 }: SettingsRolePermissionsSettingsTableRowProps) => {
   const theme = useTheme();
   const settingsDraftRole = useAtomFamilyStateValue(
@@ -51,15 +51,8 @@ export const SettingsRolePermissionsSettingsTableRow = ({
       (permissionFlag) => permissionFlag.flag === permission.key,
     ) ?? false;
 
-  const isAllSettingsOverride =
-    !permission.isToolPermission &&
-    settingsDraftRole.canUpdateAllSettings === true;
-  const isAllToolsOverride =
-    (permission.isToolPermission ?? false) &&
-    settingsDraftRole.canAccessAllTools === true;
-  const isChecked =
-    isPermissionEnabled || isAllSettingsOverride || isAllToolsOverride;
-  const isDisabled = !isEditable || isAllSettingsOverride || isAllToolsOverride;
+  const isChecked = isPermissionEnabled || hasAllAccess;
+  const isDisabled = !isEditable || hasAllAccess;
 
   const handleChange = (value: boolean) => {
     const currentPermissions = settingsDraftRole.permissionFlags ?? [];
@@ -96,7 +89,7 @@ export const SettingsRolePermissionsSettingsTableRow = ({
   return (
     <TableRow
       key={permission.key}
-      gridAutoColumns="3fr 2fr 4fr 24px"
+      gridAutoColumns="3fr 4fr 24px"
       onClick={handleRowClick}
       cursor={isDisabled ? 'default' : 'pointer'}
     >
@@ -109,9 +102,6 @@ export const SettingsRolePermissionsSettingsTableRow = ({
           />
         </StyledIconContainer>
         <StyledName>{permission.name}</StyledName>
-      </TableCell>
-      <TableCell>
-        <SettingsItemTypeTag item={permission} />
       </TableCell>
       <TableCell gap={themeCssVariables.spacing[2]}>
         <StyledDescription>{permission.description}</StyledDescription>

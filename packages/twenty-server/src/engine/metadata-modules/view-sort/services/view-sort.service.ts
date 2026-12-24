@@ -10,7 +10,6 @@ import { WorkspaceManyOrAllFlatEntityMapsCacheService } from 'src/engine/metadat
 import { findActiveFlatEntityById } from 'src/engine/metadata-modules/overrides/utils/find-active-flat-entity-by-id.util';
 import { splitEntitiesByRemovalStrategy } from 'src/engine/metadata-modules/flat-entity/utils/split-entities-by-removal-strategy.util';
 import { findFlatEntityByUniversalIdentifierOrThrow } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-universal-identifier-or-throw.util';
-import { findFlatViewVisibleToCaller } from 'src/engine/metadata-modules/flat-view/utils/find-flat-view-visible-to-caller.util';
 import { findManyFlatViewChildrenVisibleToCaller } from 'src/engine/metadata-modules/flat-view/utils/find-many-flat-view-children-visible-to-caller.util';
 import { sortViewSortsByCreation } from 'src/engine/metadata-modules/flat-view/utils/sort-view-sorts-by-creation.util';
 import { fromCreateViewSortInputToFlatViewSortToCreate } from 'src/engine/metadata-modules/flat-view-sort/utils/from-create-view-sort-input-to-flat-view-sort-to-create.util';
@@ -31,6 +30,7 @@ import { ViewSortDTO } from 'src/engine/metadata-modules/view-sort/dtos/view-sor
 import { fromFlatViewSortToViewSortDto } from 'src/engine/metadata-modules/view-sort/utils/from-flat-view-sort-to-view-sort-dto.util';
 import { WorkspaceMigrationBuilderException } from 'src/engine/workspace-manager/workspace-migration/exceptions/workspace-migration-builder-exception';
 import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspace-manager/workspace-migration/services/workspace-migration-validate-build-and-run-service';
+import { MetadataVisibilityService } from 'src/engine/permissions/metadata-permissions/services/metadata-visibility.service';
 
 @Injectable()
 export class ViewSortService {
@@ -38,6 +38,7 @@ export class ViewSortService {
     private readonly workspaceMigrationValidateBuildAndRunService: WorkspaceMigrationValidateBuildAndRunService,
     private readonly flatEntityMapsCacheService: WorkspaceManyOrAllFlatEntityMapsCacheService,
     private readonly applicationService: ApplicationService,
+    private readonly metadataVisibilityService: MetadataVisibilityService,
   ) {}
 
   async createOne({
@@ -315,17 +316,19 @@ export class ViewSortService {
     workspaceId: string;
     viewId?: string;
   }): Promise<ViewSortDTO[]> {
-    const { flatViewSortMaps, flatViewMaps } =
+    const { flatViewSortMaps } =
       await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
         {
           workspaceId,
-          flatMapsKeys: ['flatViewSortMaps', 'flatViewMaps'],
+          flatMapsKeys: ['flatViewSortMaps'],
         },
       );
+    const visibleFlatViewById =
+      await this.metadataVisibilityService.findVisibleFlatViewById(workspaceId);
 
     return sortViewSortsByCreation(
       findManyFlatViewChildrenVisibleToCaller({
-        flatViewMaps,
+        visibleFlatViewById,
         flatViewChildMaps: flatViewSortMaps,
         flatViewChildIdsKey: 'viewSortIds',
         viewId,
@@ -340,13 +343,15 @@ export class ViewSortService {
     id: string;
     workspaceId: string;
   }): Promise<ViewSortDTO> {
-    const { flatViewSortMaps, flatViewMaps } =
+    const { flatViewSortMaps } =
       await this.flatEntityMapsCacheService.getOrRecomputeManyOrAllFlatEntityMaps(
         {
           workspaceId,
-          flatMapsKeys: ['flatViewSortMaps', 'flatViewMaps'],
+          flatMapsKeys: ['flatViewSortMaps'],
         },
       );
+    const visibleFlatViewById =
+      await this.metadataVisibilityService.findVisibleFlatViewById(workspaceId);
     const flatViewSort = findActiveFlatEntityById({
       metadataName: 'viewSort',
       flatEntityId: id,
@@ -355,12 +360,7 @@ export class ViewSortService {
 
     if (
       !isDefined(flatViewSort) ||
-      !isDefined(
-        findFlatViewVisibleToCaller({
-          viewId: flatViewSort.viewId,
-          flatViewMaps,
-        }),
-      )
+      !visibleFlatViewById.has(flatViewSort.viewId)
     ) {
       throw new ViewSortException(
         generateViewSortExceptionMessage(

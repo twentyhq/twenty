@@ -21,7 +21,7 @@ describe('defineRole', () => {
     expect(result.errors).toEqual([]);
   });
 
-  it('writes an inbox grant under the key older servers understand', () => {
+  it('writes an inbox grant under its current key', () => {
     const role = defineRole({
       ...validConfig,
       canAccessAllInboxChannels: true,
@@ -30,8 +30,25 @@ describe('defineRole', () => {
     expect(role.success).toBe(true);
     expect(role.config).toStrictEqual({
       ...validConfig,
+      canAccessAllInboxChannels: true,
+    });
+    expect(role.warnings).toEqual([]);
+  });
+
+  it('warns about the deprecated inbox key and leaves it for the server to read', () => {
+    const role = defineRole({
+      ...validConfig,
       canAccessAllAgentChatChannels: true,
     });
+
+    expect(role.success).toBe(true);
+    expect(role.config).toStrictEqual({
+      ...validConfig,
+      canAccessAllAgentChatChannels: true,
+    });
+    expect(role.warnings).toEqual([
+      'canAccessAllAgentChatChannels is deprecated. Use canAccessAllInboxChannels instead.',
+    ]);
   });
 
   it('should pass through all optional fields', () => {
@@ -151,6 +168,40 @@ describe('defineRole', () => {
     expect(result.success).toBe(false);
     expect(result.errors).toContain(
       'Object permission must have an objectUniversalIdentifier',
+    );
+  });
+
+  it('should accept applicationPermissions', () => {
+    const applicationPermissions = [
+      {
+        applicationUniversalIdentifier: '0b5c4a52-1d8a-4b8b-9d0f-6c1f1f6a2b3c',
+        canAccessApplication: true,
+      },
+    ];
+
+    const result = defineRole({ ...validConfig, applicationPermissions });
+
+    expect(result.success).toBe(true);
+    expect(result.config?.applicationPermissions).toEqual(
+      applicationPermissions,
+    );
+  });
+
+  it('should return error when two application permissions name the same application', () => {
+    const applicationUniversalIdentifier =
+      '0b5c4a52-1d8a-4b8b-9d0f-6c1f1f6a2b3c';
+
+    const result = defineRole({
+      ...validConfig,
+      applicationPermissions: [
+        { applicationUniversalIdentifier, canAccessApplication: true },
+        { applicationUniversalIdentifier, canAccessApplication: false },
+      ],
+    });
+
+    expect(result.success).toBe(false);
+    expect(result.errors).toContain(
+      `Duplicate application permission for "${applicationUniversalIdentifier}"`,
     );
   });
 

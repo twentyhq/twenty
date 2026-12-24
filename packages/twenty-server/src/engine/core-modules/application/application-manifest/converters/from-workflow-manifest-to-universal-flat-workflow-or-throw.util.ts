@@ -18,6 +18,7 @@ import {
 } from 'twenty-shared/application';
 import { v4, v7 } from 'uuid';
 
+import { APPLICATION_RUN_IDENTITY } from 'src/engine/core-modules/run-identity/constants/application-run-identity.constant';
 import { WorkflowVersionStatus } from 'src/engine/core-modules/workflow/entities/workflow-version.entity';
 import { type FlatWorkflow } from 'src/engine/metadata-modules/flat-workflow/types/flat-workflow.type';
 import { type FlatWorkflowVersion } from 'src/engine/metadata-modules/flat-workflow-version/types/flat-workflow-version.type';
@@ -137,6 +138,7 @@ export const fromWorkflowManifestToUniversalFlatWorkflowOrThrow = ({
     isSystem: definition.isSystem ?? false,
     isPrivate: false,
     createdByUserWorkspaceId: null,
+    runAs: APPLICATION_RUN_IDENTITY,
     workspaceWorkflowId: null,
     lastPublishedCoreWorkflowVersionId: versionId,
     navigationMenuItemUniversalIdentifiers: [],

@@ -6,6 +6,7 @@ import {
   LOGIC_FUNCTION_MAX_RETRY_LIMIT,
 } from 'twenty-shared/logic-function';
 import { isAppEventTriggerManifestSettings } from 'twenty-shared/application';
+import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type LogicFunctionConfig } from '@/sdk/define/logic-functions/logic-function-config';
@@ -67,6 +68,18 @@ export const defineLogicFunction: DefineEntity<LogicFunctionConfig> = (
   ) {
     errors.push(
       `Logic function retryLimit must be an integer between 0 and ${LOGIC_FUNCTION_MAX_RETRY_LIMIT}`,
+    );
+  }
+
+  if (
+    isDefined(config.requiredPermissionFlagUniversalIdentifiers) &&
+    (!Array.isArray(config.requiredPermissionFlagUniversalIdentifiers) ||
+      !config.requiredPermissionFlagUniversalIdentifiers.every(
+        isNonEmptyString,
+      ))
+  ) {
+    errors.push(
+      'Logic function requiredPermissionFlagUniversalIdentifiers must be a list of permission flag universal identifiers',
     );
   }
 

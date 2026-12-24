@@ -53,7 +53,7 @@ import { buildAgentRunCurrentDateSection } from 'src/engine/metadata-modules/ai/
 import { buildStrictAgentResponseSchema } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/build-strict-agent-response-schema.util';
 import { getCallLevelProviderOptions } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/provider-options.util';
 import { replaceUnsupportedFileParts } from 'src/engine/metadata-modules/ai/ai-agent-execution/utils/replace-unsupported-file-parts.util';
-import { STRUCTURED_OUTPUT_SYSTEM_PROMPT } from 'src/engine/metadata-modules/ai/ai-agent-execution/constants/structured-output-system-prompt.const';
+import { STRUCTURED_OUTPUT_SYSTEM_PROMPT } from 'src/engine/metadata-modules/ai/ai-agent-execution/constants/structured-output-system-prompt.constant';
 import { NATIVE_WEB_SEARCH_COST_PER_CALL_DOLLARS } from 'src/engine/metadata-modules/ai/ai-billing/constants/native-web-search-cost-per-call-dollars';
 import {
   AiBillingService,
@@ -593,6 +593,7 @@ export class AgentRunTurnService {
           isToolOffered: ({ name, category }) =>
             !isScoped ||
             category === ToolCategory.DATABASE_CRUD ||
+            category === ToolCategory.LOGIC_FUNCTION ||
             SCOPED_AGENT_RUN_ACTION_TOOL_NAMES.has(name),
         };
   }

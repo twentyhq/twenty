@@ -49,6 +49,7 @@ import {
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { type LogicFunctionFromSourceService } from 'src/engine/metadata-modules/logic-function/services/logic-function-from-source.service';
 import { type CodeStepRunnerService } from 'src/modules/workflow/workflow-executor/workflow-actions/code/services/code-step-runner.service';
+import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 import {
   SEED_APPLE_WORKSPACE_ID,
   SEED_YCOMBINATOR_WORKSPACE_ID,
@@ -168,6 +169,7 @@ describe('Logic functions on the Lambda driver (integration)', () => {
       ),
       code,
       payload,
+      authContext: buildSystemAuthContext(SEED_APPLE_WORKSPACE_ID),
     });
 
   beforeAll(async () => {
@@ -583,6 +585,7 @@ describe('Logic functions on the Lambda driver (integration)', () => {
           logicFunctionId,
           workspaceId: SEED_APPLE_WORKSPACE_ID,
           payload: { a: 'prebuilt', b: 1 },
+          authContext: buildSystemAuthContext(SEED_APPLE_WORKSPACE_ID),
         });
 
       expect(await runPrebuilt()).toMatchObject({

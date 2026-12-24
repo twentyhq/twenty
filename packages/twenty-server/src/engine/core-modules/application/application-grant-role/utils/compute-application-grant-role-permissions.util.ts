@@ -2,7 +2,7 @@ import {
   type ApprovedPermissions,
   type ApprovedRecordsPermissions,
 } from 'twenty-shared/application';
-import { isNonEmptyArray } from 'twenty-shared/utils';
+import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
 
 import { RECORDS_PERMISSION_BY_OBJECT_PERMISSION_COLUMN } from 'src/engine/core-modules/application/application-grant-role/constants/records-permission-by-object-permission-column.constant';
 import { ROLE_COLUMN_BY_OBJECT_PERMISSION_COLUMN } from 'src/engine/core-modules/application/application-grant-role/constants/role-column-by-object-permission-column.constant';
@@ -11,6 +11,7 @@ import { ROLE_PERMISSION_COLUMNS } from 'src/engine/core-modules/application/app
 import { OBJECT_PERMISSION_COLUMNS } from 'src/engine/core-modules/application/application-grant-role/constants/object-permission-columns.constant';
 import { type ApplicationGrantRolePermissionsComparison } from 'src/engine/core-modules/application/application-grant-role/types/application-grant-role-permissions-comparison.type';
 import { type GrantRolePermissions } from 'src/engine/core-modules/application/application-grant-role/types/grant-role-permissions.type';
+import { compareApplicationGrantRoleApplicationPermission } from 'src/engine/core-modules/application/application-grant-role/utils/compare-application-grant-role-application-permission.util';
 import { compareApplicationGrantRoleObjectPermission } from 'src/engine/core-modules/application/application-grant-role/utils/compare-application-grant-role-object-permission.util';
 
 type GrantRoleObjectPermission =
@@ -20,6 +21,11 @@ const toObjectUniversalIdentifiers = (permissions: GrantRolePermissions) =>
   permissions.objectPermissions.map(
     ({ objectMetadataUniversalIdentifier }) =>
       objectMetadataUniversalIdentifier,
+  );
+
+const toApplicationUniversalIdentifiers = (permissions: GrantRolePermissions) =>
+  permissions.applicationPermissions.map(
+    ({ applicationUniversalIdentifier }) => applicationUniversalIdentifier,
   );
 
 const hasPendingRecordsPermissions = (
@@ -38,6 +44,7 @@ const hasPendingPermissions = (pendingPermissions: ApprovedPermissions) =>
   ROLE_SETTINGS_COLUMNS.some(
     (roleSettingsColumn) => pendingPermissions[roleSettingsColumn],
   ) ||
+  isNonEmptyArray(pendingPermissions.applicationPermissions) ||
   isNonEmptyArray(pendingPermissions.permissionFlagUniversalIdentifiers);
 
 export const computeApplicationGrantRolePermissions = (
@@ -108,6 +115,39 @@ export const computeApplicationGrantRolePermissions = (
     }
   }
 
+  const pendingApplicationPermissions: ApprovedPermissions['applicationPermissions'] =
+    [];
+  const applicationPermissionsWithoutPending: GrantRolePermissions['applicationPermissions'] =
+    [];
+
+  for (const applicationUniversalIdentifier of new Set([
+    ...toApplicationUniversalIdentifiers(requestedPermissions),
+    ...toApplicationUniversalIdentifiers(grantPermissions),
+  ])) {
+    const {
+      pendingApplicationPermission,
+      applicationPermissionWithoutPending,
+    } = compareApplicationGrantRoleApplicationPermission({
+      comparison,
+      pendingRole,
+      roleWithoutPending,
+      applicationUniversalIdentifier,
+    });
+
+    if (
+      pendingApplicationPermission.canAccessApplication ||
+      pendingApplicationPermission.canAccessAllPermissionFlags
+    ) {
+      pendingApplicationPermissions.push(pendingApplicationPermission);
+    }
+
+    if (isDefined(applicationPermissionWithoutPending)) {
+      applicationPermissionsWithoutPending.push(
+        applicationPermissionWithoutPending,
+      );
+    }
+  }
+
   const pendingPermissions: ApprovedPermissions = {
     recordsPermissions: {
       ...(Object.fromEntries(
@@ -124,7 +164,9 @@ export const computeApplicationGrantRolePermissions = (
     },
     canUpdateAllSettings: pendingRole.canUpdateAllSettings,
     canAccessAllTools: pendingRole.canAccessAllTools,
-    canAccessAllAgentChatChannels: pendingRole.canAccessAllAgentChatChannels,
+    canAccessAllInboxChannels: pendingRole.canAccessAllInboxChannels,
+    canAccessAllApplications: pendingRole.canAccessAllApplications,
+    applicationPermissions: pendingApplicationPermissions,
     permissionFlagUniversalIdentifiers:
       requestedPermissions.permissionFlagUniversalIdentifiers.filter(
         (permissionFlagUniversalIdentifier) =>
@@ -141,6 +183,7 @@ export const computeApplicationGrantRolePermissions = (
     requestedPermissionsWithoutPending: {
       role: roleWithoutPending,
       objectPermissions: objectPermissionsWithoutPending,
+      applicationPermissions: applicationPermissionsWithoutPending,
       permissionFlagUniversalIdentifiers:
         requestedPermissions.permissionFlagUniversalIdentifiers.filter(
           (permissionFlagUniversalIdentifier) =>
