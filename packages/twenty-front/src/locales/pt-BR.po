@@ -1214,7 +1214,7 @@ msgstr "{morphRelationCount} objetos"
 #. js-lingui-id: pwRIXt
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
 msgid "{name} also asks to"
-msgstr ""
+msgstr "{name} também solicita"
 
 #. js-lingui-id: njLmLs
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationDetails.tsx
@@ -4718,7 +4718,7 @@ msgstr "Aprovar"
 #. js-lingui-id: 2v4EPI
 #: src/modules/ai-chat/tool-calls/components/AiChatToolCallApprovalApplicationCard.tsx
 msgid "Approve {name} permissions"
-msgstr ""
+msgstr "Aprovar permissões de {name}"
 
 #. js-lingui-id: IkcmiN
 #: src/modules/ai-chat/tool-calls/components/AiChatApprovalReviewDeck.tsx
@@ -30426,7 +30426,7 @@ msgstr "Mostrar valor no centro"
 #. js-lingui-id: +6TeAm
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Show views as pills with an All views menu, and edit a view as a draft until it is saved."
-msgstr ""
+msgstr "Exiba visualizações como botões com um menu Todas as visualizações e edite uma visualização como rascunho até que seja salva."
 
 #. js-lingui-id: nMqpRn
 #: src/modules/workflow/workflow-steps/workflow-actions/form-action/components/WorkflowEditActionFormBuilder.tsx
