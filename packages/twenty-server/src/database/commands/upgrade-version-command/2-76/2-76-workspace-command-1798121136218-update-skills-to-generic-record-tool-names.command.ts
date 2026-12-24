@@ -4,7 +4,7 @@ import { StandardSkillContentUpdateCommandRunner } from 'src/database/commands/u
 import { RegisteredWorkspaceCommand } from 'src/engine/core-modules/upgrade/decorators/registered-workspace-command.decorator';
 import { STANDARD_SKILL } from 'src/engine/workspace-manager/twenty-standard-application/constants/standard-skill.constant';
 
-@RegisteredWorkspaceCommand('2.76.0', 1798118050772)
+@RegisteredWorkspaceCommand('2.76.0', 1798121136218)
 @Command({
   name: 'upgrade:2-76:update-skills-to-generic-record-tool-names',
   description:
