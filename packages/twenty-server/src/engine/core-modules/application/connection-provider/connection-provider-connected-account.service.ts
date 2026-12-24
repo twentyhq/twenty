@@ -199,6 +199,7 @@ export class ConnectionProviderConnectedAccountService {
         ? await this.chargeThenPersist({
             workspaceId,
             provider,
+            userWorkspaceId,
             persist: reconnect,
           })
         : await reconnect();
@@ -227,6 +228,7 @@ export class ConnectionProviderConnectedAccountService {
     const connectedAccount = await this.chargeThenPersist({
       workspaceId,
       provider,
+      userWorkspaceId,
       persist: () => this.connectedAccountRepository.save(created),
     });
 
@@ -252,17 +254,22 @@ export class ConnectionProviderConnectedAccountService {
   private async chargeThenPersist({
     workspaceId,
     provider,
+    userWorkspaceId,
     persist,
   }: {
     workspaceId: string;
     provider: Pick<ConnectionProviderEntity, 'displayName' | 'applicationId'>;
+    userWorkspaceId: string;
     persist: () => Promise<ConnectedAccountEntity>;
   }): Promise<ConnectedAccountEntity> {
     const chargeOutcome =
       await this.billingSubscriptionUpdateService.chargeApplicationsThenPersist(
         {
           workspaceId,
-          additionalConnectedAccountApplicationId: provider.applicationId,
+          additionalConnectedAccount: {
+            applicationId: provider.applicationId,
+            userWorkspaceId,
+          },
           persist,
         },
       );

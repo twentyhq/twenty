@@ -603,6 +603,34 @@ describe('Application price per connected account (integration)', () => {
     );
   }, 120000);
 
+  it('bills the accounts a member connects above their own inclusion', async () => {
+    await query(
+      `UPDATE core."billingProduct" SET metadata = metadata || $2::jsonb WHERE "stripeProductId" = $1`,
+      [
+        BASE_PRODUCT_ID,
+        JSON.stringify({
+          [`app:${applicationUniversalIdentifier}`]: JSON.stringify({
+            prices: {
+              [PRICE.universalIdentifier]: { includedPerWorkspaceMember: 1 },
+            },
+          }),
+        }),
+      ],
+    );
+
+    await connectAccount({ handle: 'included-linkedin@apple.dev' });
+
+    expect(findApplicationItem()).toBeUndefined();
+
+    await connectAccount({ handle: 'billed-linkedin@apple.dev' });
+
+    expect(findApplicationItem()?.quantity).toBe(1);
+
+    await runApplicationsSync();
+
+    expect(findApplicationItem()?.quantity).toBe(1);
+  }, 120000);
+
   it('lists connected account owners only to members with billing and members permissions', async () => {
     const [application] = await query<{ id: string }>(
       `SELECT id FROM core."application" WHERE "universalIdentifier" = $1 AND "workspaceId" = $2`,
