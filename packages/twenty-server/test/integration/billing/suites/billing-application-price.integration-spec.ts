@@ -34,6 +34,7 @@ import { buildApplicationStripeProductId } from 'src/engine/core-modules/billing
 import { UserEntity } from 'src/engine/core-modules/user/user.entity';
 import { fromUserEntityToFlat } from 'src/engine/core-modules/user/utils/from-user-entity-to-flat.util';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
+import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 
 type StripeItem = { id: string; price: { id: string }; quantity: number };
 type StripePhase = Stripe.SubscriptionScheduleUpdateParams.Phase;
@@ -602,6 +603,28 @@ describe('Application price billing (integration)', () => {
         includedPerWorkspace: 2,
       },
     ]);
+  }, 120000);
+
+  it('tells the accepted prices of an installed application only', async () => {
+    const findInstalledApplicationPrices = (universalIdentifier: string) =>
+      getAppProviderByClassName<ApplicationBillingPriceService>(
+        'ApplicationBillingPriceService',
+      ).findInstalledApplicationPrices({
+        workspaceId,
+        applicationUniversalIdentifier: universalIdentifier,
+      });
+
+    const acceptedPrice = { ...PER_MEMBER_PRICE, amountCents: 700 };
+
+    await setAcceptedBillingPrices([acceptedPrice]);
+    await getAppProviderByClassName<WorkspaceCacheService>(
+      'WorkspaceCacheService',
+    ).invalidateAndRecompute(workspaceId, ['flatApplicationMaps']);
+
+    expect(
+      await findInstalledApplicationPrices(applicationUniversalIdentifier),
+    ).toEqual([toApplicationBillingPriceDto(acceptedPrice)]);
+    expect(await findInstalledApplicationPrices(randomUUID())).toBeUndefined();
   }, 120000);
 
   it('stops billing a price once the plan includes it', async () => {

@@ -52,6 +52,40 @@ export class ApplicationBillingPriceService {
       .map(({ price }) => toApplicationBillingPriceDto(price));
   }
 
+  // An installed application keeps the prices accepted at install, whatever the catalog says since
+  async findInstalledApplicationPrices({
+    workspaceId,
+    applicationUniversalIdentifier,
+  }: {
+    workspaceId: string;
+    applicationUniversalIdentifier: string;
+  }): Promise<ApplicationBillingPriceDTO[] | undefined> {
+    if (!this.shouldShowApplicationPrices()) {
+      return undefined;
+    }
+
+    const { flatApplicationMaps } =
+      await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatApplicationMaps',
+      ]);
+
+    const applicationId =
+      flatApplicationMaps.idByUniversalIdentifier[
+        applicationUniversalIdentifier
+      ];
+    const application = isDefined(applicationId)
+      ? flatApplicationMaps.byId[applicationId]
+      : undefined;
+
+    if (!isDefined(application?.version) || isDefined(application.deletedAt)) {
+      return undefined;
+    }
+
+    return collectDeclaredApplicationPrices({
+      applications: [application],
+    }).map(({ price }) => toApplicationBillingPriceDto(price));
+  }
+
   async findPlanPriceInclusions({
     workspaceId,
     applicationUniversalIdentifier,

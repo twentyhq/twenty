@@ -88,13 +88,22 @@ export class MarketplaceResolver {
         this.applicationBillingPriceService.shouldShowApplicationPrices(),
     });
 
+    const billingPrices =
+      (await this.applicationBillingPriceService.findInstalledApplicationPrices(
+        {
+          workspaceId: workspace.id,
+          applicationUniversalIdentifier: detail.universalIdentifier,
+        },
+      )) ?? detail.billingPrices;
+
     return {
       ...detail,
+      billingPrices,
       planPriceInclusions:
         await this.applicationBillingPriceService.findPlanPriceInclusions({
           workspaceId: workspace.id,
           applicationUniversalIdentifier: detail.universalIdentifier,
-          billingPrices: detail.billingPrices,
+          billingPrices,
         }),
     };
   }

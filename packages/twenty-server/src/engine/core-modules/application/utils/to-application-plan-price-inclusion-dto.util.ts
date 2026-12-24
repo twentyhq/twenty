@@ -13,7 +13,7 @@ export const toApplicationPlanPriceInclusionDto = ({
   billingPrice: Pick<ApplicationBillingPriceDTO, 'universalIdentifier' | 'per'>;
   planApplicationPrice: PlanApplicationPrice;
 }): ApplicationPlanPriceInclusionDTO => {
-  // A flat price bills one unit and a member price one unit per member, so these always cover it
+  // Must agree with computeBillableApplicationProducts for any member count
   const coversEveryUnit =
     (per === null && includedPerWorkspaceMember + includedPerWorkspace > 0) ||
     (per === 'WORKSPACE_MEMBER' && includedPerWorkspaceMember > 0);
