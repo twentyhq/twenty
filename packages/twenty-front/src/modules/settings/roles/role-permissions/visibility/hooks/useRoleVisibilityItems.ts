@@ -1,4 +1,6 @@
 import { useQuery } from '@apollo/client/react';
+import { useLingui } from '@lingui/react/macro';
+import { useMemo } from 'react';
 import { isDefined } from 'twenty-shared/utils';
 
 import { commandMenuItemsSelector } from '@/command-menu-item/states/commandMenuItemsSelector';
@@ -26,30 +28,44 @@ export const useRoleVisibilityItems = ({
   const objectMetadataItems = useAtomStateValue(objectMetadataItemsSelector);
   const views = useAtomStateValue(viewsSelector);
 
-  if (!isDefined(roleUniversalIdentifier)) {
-    return [];
-  }
+  const { i18n } = useLingui();
 
-  const { roleLabelByUniversalIdentifier, fieldLabelByUniversalIdentifier } =
-    getRoleVisibilityLabelMaps({
-      roles: data?.getRoles ?? [],
+  // The section re-renders on every draft role edit; only the inputs below change the rows
+  return useMemo(() => {
+    if (!isDefined(roleUniversalIdentifier)) {
+      return [];
+    }
+
+    const { roleLabelByUniversalIdentifier, fieldLabelByUniversalIdentifier } =
+      getRoleVisibilityLabelMaps({
+        roles: data?.getRoles ?? [],
+        objectMetadataItems,
+      });
+
+    return getRoleVisibilityItems({
+      roleUniversalIdentifier,
+      allRoleUniversalIdentifiers: [...roleLabelByUniversalIdentifier.keys()],
+      commandMenuItems,
+      navigationMenuItems,
+      pageLayouts: pageLayoutsWithRelations,
       objectMetadataItems,
-    });
-
-  return getRoleVisibilityItems({
+      views,
+    }).map((item) => ({
+      ...item,
+      ruleLabel: getRoleVisibilityRuleLabel({
+        rule: item.rule,
+        roleLabelByUniversalIdentifier,
+        fieldLabelByUniversalIdentifier,
+      }),
+    }));
+  }, [
     roleUniversalIdentifier,
-    allRoleUniversalIdentifiers: [...roleLabelByUniversalIdentifier.keys()],
+    data,
     commandMenuItems,
     navigationMenuItems,
-    pageLayouts: pageLayoutsWithRelations,
+    pageLayoutsWithRelations,
     objectMetadataItems,
     views,
-  }).map((item) => ({
-    ...item,
-    ruleLabel: getRoleVisibilityRuleLabel({
-      rule: item.rule,
-      roleLabelByUniversalIdentifier,
-      fieldLabelByUniversalIdentifier,
-    }),
-  }));
+    i18n.locale,
+  ]);
 };
