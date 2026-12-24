@@ -16,8 +16,13 @@ const isRoleIdentityVariable = (node: ConditionalEvaluationNode) =>
   node.path ===
     getConditionalAvailabilityFilterVariablePath({ variable: 'currentRole' });
 
-const isLiteralOf = (node: ConditionalEvaluationNode, value: string) =>
-  node.type === 'LITERAL' && node.value === value;
+const isLiteralOf = ({
+  node,
+  value,
+}: {
+  node: ConditionalEvaluationNode;
+  value: string;
+}) => node.type === 'LITERAL' && node.value === value;
 
 const doesNodeNameRole = ({
   node,
@@ -28,9 +33,9 @@ const doesNodeNameRole = ({
 }) =>
   node.type === 'COMPARISON' &&
   ((isRoleIdentityVariable(node.left) &&
-    isLiteralOf(node.right, roleUniversalIdentifier)) ||
+    isLiteralOf({ node: node.right, value: roleUniversalIdentifier })) ||
     (isRoleIdentityVariable(node.right) &&
-      isLiteralOf(node.left, roleUniversalIdentifier)));
+      isLiteralOf({ node: node.left, value: roleUniversalIdentifier })));
 
 export const getRoleVisibilityRule = ({
   conditionalAvailability,

@@ -1,6 +1,6 @@
 import { isDefined } from 'twenty-shared/utils';
 
-import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
+import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { type Role } from '~/generated-metadata/graphql';
 
 export const getRoleVisibilityLabelMaps = ({
@@ -8,7 +8,9 @@ export const getRoleVisibilityLabelMaps = ({
   objectMetadataItems,
 }: {
   roles: Pick<Role, 'universalIdentifier' | 'label' | 'canBeAssignedToUsers'>[];
-  objectMetadataItems: Pick<EnrichedObjectMetadataItem, 'fields'>[];
+  objectMetadataItems: {
+    fields: Pick<FieldMetadataItem, 'universalIdentifier' | 'label'>[];
+  }[];
 }) => ({
   // Rules can only name roles assignable to users, as the rule builder offers
   roleLabelByUniversalIdentifier: new Map(

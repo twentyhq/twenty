@@ -1,5 +1,4 @@
 import { getRoleVisibilityLabelMaps } from '@/settings/roles/role-permissions/visibility/utils/getRoleVisibilityLabelMaps';
-import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 
 describe('getRoleVisibilityLabelMaps', () => {
   it('labels only the roles that can be assigned to users', () => {
@@ -30,14 +29,11 @@ describe('getRoleVisibilityLabelMaps', () => {
   });
 
   it('labels the fields of every object', () => {
-    const field = (universalIdentifier: string, label: string) =>
-      ({ universalIdentifier, label }) as FieldMetadataItem;
-
     const { fieldLabelByUniversalIdentifier } = getRoleVisibilityLabelMaps({
       roles: [],
       objectMetadataItems: [
-        { fields: [field('employees', 'Employees')] },
-        { fields: [field('stage', 'Stage')] },
+        { fields: [{ universalIdentifier: 'employees', label: 'Employees' }] },
+        { fields: [{ universalIdentifier: 'stage', label: 'Stage' }] },
       ],
     });
 
