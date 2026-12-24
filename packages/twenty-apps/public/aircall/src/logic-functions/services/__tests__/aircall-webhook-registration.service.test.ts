@@ -33,7 +33,12 @@ const buildWebhook = (
   url: WEBHOOK_URL,
   token: 'existing-token',
   active: true,
-  events: ['call.ended', 'call.comm_assets_generated', 'transcription.created'],
+  events: [
+    'call.ended',
+    'call.comm_assets_generated',
+    'transcription.created',
+    'summary.created',
+  ],
   ...overrides,
 });
 
@@ -117,6 +122,7 @@ describe('AircallWebhookRegistrationService', () => {
             'call.ended',
             'call.comm_assets_generated',
             'transcription.created',
+            'summary.created',
           ],
         },
       ]);

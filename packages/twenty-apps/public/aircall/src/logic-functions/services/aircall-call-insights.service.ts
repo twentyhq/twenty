@@ -4,6 +4,7 @@ import { isDefined } from 'twenty-sdk/utils';
 import { AircallCallChildRecordsService } from 'src/logic-functions/services/aircall-call-child-records.service';
 import { AircallWebhookRegistrationService } from 'src/logic-functions/services/aircall-webhook-registration.service';
 import { AircallCallSyncError } from 'src/logic-functions/types/aircall-call-sync-error';
+import { type TwentyCallInsights } from 'src/logic-functions/types/twenty-call-insights.type';
 import { type TwentyCallWithParticipants } from 'src/logic-functions/types/twenty-call-with-participants.type';
 import { buildRecordsWithDeletedFilter } from 'src/logic-functions/utils/build-records-with-deleted-filter.util';
 import { buildTwentyCallRecording } from 'src/logic-functions/utils/build-twenty-call-recording.util';
@@ -12,7 +13,8 @@ import { computeTwentyCallId } from 'src/logic-functions/utils/compute-twenty-ca
 import { getApplicationIdOrThrow } from 'src/logic-functions/utils/get-application-id-or-throw.util';
 import { getTwentyCallSpeakerNames } from 'src/logic-functions/utils/get-twenty-call-speaker-names.util';
 
-export type AircallCallInsightsOutcome = 'TRANSCRIPT_SAVED' | 'SKIPPED_DELETED';
+export type AircallCallInsightsOutcome =
+  'TRANSCRIPT_SAVED' | 'SUMMARY_SAVED' | 'SKIPPED_DELETED';
 
 export class AircallCallInsightsService {
   private readonly coreApiClient = new CoreApiClient();
@@ -42,6 +44,48 @@ export class AircallCallInsightsService {
         await aircallApiService.getCallUtterancesOrThrow(aircallCallId),
       ...getTwentyCallSpeakerNames(call),
     });
+
+    await this.updateRecordingOrThrow({
+      aircallCallId,
+      call,
+      data: { transcript },
+    });
+
+    return 'TRANSCRIPT_SAVED';
+  }
+
+  async saveSummaryOrThrow(
+    aircallCallId: string,
+  ): Promise<AircallCallInsightsOutcome> {
+    const call = await this.findCallOrThrow(computeTwentyCallId(aircallCallId));
+
+    if (isDefined(call.deletedAt)) {
+      return 'SKIPPED_DELETED';
+    }
+
+    const aircallApiService =
+      await this.registrationService.getAircallApiServiceOrThrow();
+    const markdown =
+      await aircallApiService.getCallSummaryOrThrow(aircallCallId);
+
+    await this.updateRecordingOrThrow({
+      aircallCallId,
+      call,
+      data: { summary: { blocknote: null, markdown } },
+    });
+
+    return 'SUMMARY_SAVED';
+  }
+
+  private async updateRecordingOrThrow({
+    aircallCallId,
+    call,
+    data,
+  }: {
+    aircallCallId: string;
+    call: TwentyCallWithParticipants;
+    data: TwentyCallInsights;
+  }): Promise<void> {
     const recording = buildTwentyCallRecording({
       aircallCallId,
       callId: call.id,
@@ -55,12 +99,10 @@ export class AircallCallInsightsService {
     // Updated by filter, which skips a recording that someone deleted
     await this.coreApiClient.mutation({
       updateCallRecordings: {
-        __args: { filter: { id: { eq: recording.id } }, data: { transcript } },
+        __args: { filter: { id: { eq: recording.id } }, data },
         id: true,
       },
     });
-
-    return 'TRANSCRIPT_SAVED';
   }
 
   private async findCallOrThrow(
