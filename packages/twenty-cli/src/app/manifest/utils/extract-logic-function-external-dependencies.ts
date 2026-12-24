@@ -34,14 +34,16 @@ export const extractLogicFunctionExternalDependencies = async (
   );
 
   if (!isDefined(dependencies)) {
+    const installsEveryDependency =
+      errors.length === 0 && installablePackageNames.length > 0;
+
     return {
       errors,
-      warnings:
-        errors.length === 0 && installablePackageNames.length > 0
-          ? [
-              'package.json has no "logicFunctionExternalDependencies", so the server installs every package under "dependencies" before running logic functions. Declare the packages that must exist on disk at run time, or [] when the bundle needs none.',
-            ]
-          : [],
+      warnings: installsEveryDependency
+        ? [
+            'package.json has no "logicFunctionExternalDependencies", so the server installs every package under "dependencies" before running logic functions. Declare the packages that must exist on disk at run time, or [] when the bundle needs none.',
+          ]
+        : [],
     };
   }
 
