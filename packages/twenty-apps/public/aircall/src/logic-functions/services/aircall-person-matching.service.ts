@@ -104,6 +104,8 @@ export class AircallPersonMatchingService {
 
     return people.edges
       .map(({ node }: { node: PersonNode }) => node)
-      .find(({ phones }: PersonNode) => hasPhoneDigits({ phones, digits }));
+      .find(({ phones }: Pick<PersonNode, 'phones'>) =>
+        hasPhoneDigits({ phones, digits }),
+      );
   }
 }
