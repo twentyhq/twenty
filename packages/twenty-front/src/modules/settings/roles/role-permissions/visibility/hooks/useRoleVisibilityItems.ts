@@ -30,7 +30,7 @@ export const useRoleVisibilityItems = ({
 
   const { i18n } = useLingui();
 
-  // The section re-renders on every draft role edit; only the inputs below change the rows
+  // The section re-renders on every draft role edit
   return useMemo(() => {
     if (!isDefined(roleUniversalIdentifier)) {
       return [];
