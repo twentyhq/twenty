@@ -1,4 +1,3 @@
-import { isNonEmptyArray } from '@sniptt/guards';
 import { CoreApiClient } from 'twenty-client-sdk/core';
 import { isDefined } from 'twenty-sdk/utils';
 
@@ -55,12 +54,16 @@ export class AircallNamesakeMatchingService {
       lastName: externalLastName,
     });
 
+    // Another event for the call may have just given the namesake this number
     if (!isDefined(namesake)) {
-      return null;
+      return this.personMatchingService.findPersonByPhoneOrThrow(
+        externalNumber,
+      );
     }
 
+    // A failed update may still have been saved, so the call goes to this person instead of a new one
     try {
-      const { updatePeople } = await this.coreApiClient.mutation({
+      await this.coreApiClient.mutation({
         updatePeople: {
           __args: {
             filter: {
@@ -71,18 +74,13 @@ export class AircallNamesakeMatchingService {
           id: true,
         },
       });
-
-      if (isNonEmptyArray(updatePeople)) {
-        return namesake;
-      }
     } catch (error) {
       console.warn(
         `[aircall] Could not add the caller's number to person ${namesake.id}: ${toErrorMessage(error)}`,
       );
     }
 
-    // Another event for the call, or an update whose response was lost, may have saved the number
-    return this.personMatchingService.findPersonByPhoneOrThrow(externalNumber);
+    return namesake;
   }
 
   private async findOnlyNamesakeWithoutPhoneOrThrow({

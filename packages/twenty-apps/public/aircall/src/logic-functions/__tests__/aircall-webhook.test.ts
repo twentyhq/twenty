@@ -403,8 +403,7 @@ describe('aircallWebhookHandler', () => {
       ]);
     });
 
-    it('should still save the call when Twenty refuses to add the number', async () => {
-      vi.stubEnv('AIRCALL_CONTACT_CREATION_POLICY', 'NONE');
+    it('should link the call to the namesake, and create nobody, when the number cannot be added', async () => {
       fakeCoreApi.people.push(structuredClone(NAMESAKE));
       fakeCoreApi.personUpdateFailures.push(new Error('Invalid phone number'));
 
@@ -412,7 +411,26 @@ describe('aircallWebhookHandler', () => {
         outcome: 'SAVED',
       });
       expect(fakeCoreApi.people).toEqual([NAMESAKE]);
-      expect(fakeCoreApi.callTargets.size).toBe(0);
+      expect([...fakeCoreApi.callTargets.values()]).toMatchObject([
+        { targetPersonId: 'person-1' },
+      ]);
+    });
+
+    it('should not create anyone when a second event starts while the first one adds the number', async () => {
+      for (let delay = 0; delay < 40; delay++) {
+        fakeCoreApi.reset();
+        fakeCoreApi.people.push(structuredClone(NAMESAKE));
+
+        const firstDelivery = deliver({ body: BODY });
+
+        for (let tick = 0; tick < delay; tick++) {
+          await Promise.resolve();
+        }
+
+        await Promise.allSettled([firstDelivery, deliver({ body: BODY })]);
+
+        expect(fakeCoreApi.people).toHaveLength(1);
+      }
     });
   });
 
