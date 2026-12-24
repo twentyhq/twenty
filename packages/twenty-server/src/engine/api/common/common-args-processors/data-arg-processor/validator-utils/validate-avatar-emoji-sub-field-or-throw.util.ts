@@ -1,6 +1,7 @@
 import { msg } from '@lingui/core/macro';
 import { isNonEmptyString } from '@sniptt/guards';
-import { isEmoji } from 'twenty-shared/glyph';
+import { normalizeEmoji } from 'twenty-shared/glyph';
+import { isDefined } from 'twenty-shared/utils';
 
 import { validateTextFieldOrThrow } from 'src/engine/api/common/common-args-processors/data-arg-processor/validator-utils/validate-text-field-or-throw.util';
 import {
@@ -17,7 +18,13 @@ export const validateAvatarEmojiSubFieldOrThrow = ({
 }): string | null => {
   const emoji = validateTextFieldOrThrow(value, fieldName);
 
-  if (isNonEmptyString(emoji) && !isEmoji(emoji)) {
+  if (!isNonEmptyString(emoji)) {
+    return emoji;
+  }
+
+  const normalizedEmoji = normalizeEmoji(emoji);
+
+  if (!isDefined(normalizedEmoji)) {
     throw new CommonQueryRunnerException(
       `Unknown emoji "${emoji}" for avatar field "${fieldName}"`,
       CommonQueryRunnerExceptionCode.INVALID_ARGS_DATA,
@@ -25,5 +32,5 @@ export const validateAvatarEmojiSubFieldOrThrow = ({
     );
   }
 
-  return emoji;
+  return normalizedEmoji;
 };

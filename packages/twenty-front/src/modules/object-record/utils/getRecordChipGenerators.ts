@@ -1,7 +1,3 @@
-import {
-  type ChipGeneratorPerObjectNameSingularPerFieldName,
-  type IdentifierChipGeneratorPerObject,
-} from '@/object-metadata/contexts/PreComputedChipGeneratorsContext';
 import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/EnrichedObjectMetadataItem';
 import { getAvatarGlyph } from '@/object-metadata/utils/getAvatarGlyph';
 import { getAvatarShape } from '@/object-metadata/utils/getAvatarShape';
@@ -15,6 +11,15 @@ import { type RecordChipData } from '@/object-record/record-field/ui/types/Recor
 import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
 import { isDefined } from 'twenty-shared/utils';
 import { FieldMetadataType } from '~/generated-metadata/graphql';
+
+type ChipGeneratorPerObjectNameSingularPerFieldName = Record<
+  string,
+  Record<string, (record: ObjectRecord) => RecordChipData>
+>;
+
+type IdentifierChipGeneratorPerObject = Partial<
+  Record<string, (record: ObjectRecord) => RecordChipData>
+>;
 
 export const getRecordChipGenerators = (
   objectMetadataItems: EnrichedObjectMetadataItem[],

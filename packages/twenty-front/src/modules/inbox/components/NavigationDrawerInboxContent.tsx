@@ -82,9 +82,7 @@ export const NavigationDrawerInboxContent = () => {
               currentThreadId={sidePanelThreadId ?? aiChatPageThreadId}
               onSelect={handleDirectMessageClick}
               onSelectSuggestedMember={openDirectMessageWithWorkspaceMember}
-              headerAction={
-                <InboxNewDirectMessageButton shouldOpenInFullPage />
-              }
+              headerAction={<InboxNewDirectMessageButton />}
             />
           )}
           {recentThreads.length > 0 && (

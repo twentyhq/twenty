@@ -9,11 +9,17 @@ export const shouldDisplayRecordListRowPinnedCommandLabels = ({
   rowWidth,
   pinnedCommandLabels,
   isCompact,
+  isInSplitView,
 }: {
   rowWidth: number;
   pinnedCommandLabels: string[];
   isCompact: boolean;
+  isInSplitView: boolean;
 }): boolean => {
+  if (isInSplitView) {
+    return false;
+  }
+
   const widthNeededToDisplayLabelledCommands =
     pinnedCommandLabels.reduce(
       (totalWidth, pinnedCommandLabel) =>
