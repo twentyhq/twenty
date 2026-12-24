@@ -65,7 +65,8 @@ export const aircallImportPastCallsHandler = async (
         audioJobId: `aircall-recording-${call.id}-${toUnixSeconds}`,
       });
 
-      if (outcome === 'SAVED') {
+      // Aircall only transcribes and summarizes calls that have audio
+      if (outcome === 'SAVED' && (call.hasRecording || call.hasVoicemail)) {
         await callInsightsService.saveMissingInsightsOrThrow(call.id);
       }
     } catch (error) {

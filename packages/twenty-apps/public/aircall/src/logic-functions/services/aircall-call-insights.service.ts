@@ -27,23 +27,12 @@ type TwentyCallRecordingInsightsNode = {
   summary?: { markdown?: string | null } | null;
 };
 
-// Aircall answers 403 or 404 for a plan without AI and 404 for a call without a transcript or summary
-const returnNullWhenUnavailableOrThrow = (error: unknown): null => {
-  if (
-    error instanceof AircallApiError &&
-    (error.status === 403 || error.status === 404)
-  ) {
-    return null;
-  }
-
-  throw error;
-};
-
 export class AircallCallInsightsService {
   private readonly coreApiClient = new CoreApiClient();
   private readonly childRecordsService = new AircallCallChildRecordsService();
   private readonly applicationId = getApplicationIdOrThrow();
   private readonly registrationService: AircallWebhookRegistrationService;
+  private isRefusedByAircall = false;
 
   constructor(connectedAccountId: string) {
     this.registrationService = new AircallWebhookRegistrationService(
@@ -102,6 +91,10 @@ export class AircallCallInsightsService {
 
   // Only adds, so a repeated import keeps a transcript or summary changed in Twenty
   async saveMissingInsightsOrThrow(aircallCallId: string): Promise<void> {
+    if (this.isRefusedByAircall) {
+      return;
+    }
+
     const recording = await this.findRecordingOrThrow(
       computeTwentyCallRecordingId(aircallCallId),
     );
@@ -117,12 +110,12 @@ export class AircallCallInsightsService {
         ? null
         : aircallApiService
             .getCallUtterancesOrThrow(aircallCallId)
-            .catch(returnNullWhenUnavailableOrThrow),
+            .catch((error: unknown) => this.handleUnavailableOrThrow(error)),
       isNonEmptyString(recording?.summary?.markdown)
         ? null
         : aircallApiService
             .getCallSummaryOrThrow(aircallCallId)
-            .catch(returnNullWhenUnavailableOrThrow),
+            .catch((error: unknown) => this.handleUnavailableOrThrow(error)),
     ]);
     const hasNewTranscript = isNonEmptyArray(utterances);
 
@@ -145,6 +138,25 @@ export class AircallCallInsightsService {
         ...(isDefined(markdown) && { summary: { blocknote: null, markdown } }),
       },
     });
+  }
+
+  private handleUnavailableOrThrow(error: unknown): null {
+    if (!(error instanceof AircallApiError)) {
+      throw error;
+    }
+
+    // Aircall forbids this to a whole company without its AI Assist add-on, so asking for the next call is pointless
+    if (error.status === 403) {
+      this.isRefusedByAircall = true;
+
+      return null;
+    }
+
+    if (error.status === 404) {
+      return null;
+    }
+
+    throw error;
   }
 
   private async updateRecordingOrThrow({

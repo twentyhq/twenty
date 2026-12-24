@@ -46,6 +46,7 @@ const CALL = {
   contact: { first_name: 'Gary', last_name: 'Jennings' },
 };
 
+const RECORDED_CALL = { ...CALL, recording: RECORDING_URL };
 const RECORDING_ID = computeTwentyCallRecordingId('812');
 const TRANSCRIPTION = {
   content: {
@@ -91,6 +92,11 @@ const stubAircall = ({
 
   return fetchAircall;
 };
+
+const getInsightPaths = (fetchAircall: ReturnType<typeof stubAircall>) =>
+  fetchAircall.mock.calls
+    .map(([url]) => new URL(url).pathname)
+    .filter((path) => path !== '/v1/calls');
 
 const getSavedCallIds = () => [...fakeCoreApi.calls.keys()];
 
@@ -193,7 +199,7 @@ describe('aircallImportPastCallsHandler', () => {
 
   it('should add the transcript and the summary of a call', async () => {
     stubAircall({
-      calls: [CALL],
+      calls: [RECORDED_CALL],
       transcription: TRANSCRIPTION,
       summary: SUMMARY,
     });
@@ -214,7 +220,7 @@ describe('aircallImportPastCallsHandler', () => {
   });
 
   it('should add the transcript of a call that has no summary', async () => {
-    stubAircall({ calls: [CALL], transcription: TRANSCRIPTION });
+    stubAircall({ calls: [RECORDED_CALL], transcription: TRANSCRIPTION });
 
     await aircallImportPastCallsHandler(PAGE);
 
@@ -224,17 +230,45 @@ describe('aircallImportPastCallsHandler', () => {
     expect(recording).not.toHaveProperty('summary');
   });
 
-  it.each([403, 404])(
-    'should create no recording when Aircall answers %i for the transcript and the summary',
-    async (unavailableStatus) => {
-      stubAircall({ calls: [CALL], unavailableStatus });
+  it('should ask for the transcript and the summary of each recorded call that may have them', async () => {
+    const fetchAircall = stubAircall({
+      calls: [RECORDED_CALL, { ...RECORDED_CALL, id: 811 }],
+    });
 
-      await expect(aircallImportPastCallsHandler(PAGE)).resolves.toMatchObject({
-        importedCallCount: 1,
-      });
-      expect(fakeCoreApi.callRecordings.size).toBe(0);
-    },
-  );
+    await expect(aircallImportPastCallsHandler(PAGE)).resolves.toMatchObject({
+      importedCallCount: 2,
+    });
+    expect(getInsightPaths(fetchAircall)).toEqual([
+      '/v1/calls/812/transcription',
+      '/v1/calls/812/summary',
+      '/v1/calls/811/transcription',
+      '/v1/calls/811/summary',
+    ]);
+  });
+
+  it('should stop asking for the other calls when the Aircall plan has no AI', async () => {
+    const fetchAircall = stubAircall({
+      calls: [RECORDED_CALL, { ...RECORDED_CALL, id: 811 }],
+      unavailableStatus: 403,
+    });
+
+    await expect(aircallImportPastCallsHandler(PAGE)).resolves.toMatchObject({
+      importedCallCount: 2,
+    });
+    expect(getInsightPaths(fetchAircall)).toEqual([
+      '/v1/calls/812/transcription',
+      '/v1/calls/812/summary',
+    ]);
+  });
+
+  it('should not ask for the transcript and the summary of a call without audio', async () => {
+    const fetchAircall = stubAircall({ calls: [CALL] });
+
+    await aircallImportPastCallsHandler(PAGE);
+
+    expect(getInsightPaths(fetchAircall)).toEqual([]);
+    expect(fakeCoreApi.callRecordings.size).toBe(0);
+  });
 
   it('should keep a summary changed in Twenty and add the missing transcript', async () => {
     const summary = { markdown: 'Gary wants to renew.' };
@@ -245,7 +279,7 @@ describe('aircallImportPastCallsHandler', () => {
     );
 
     const fetchAircall = stubAircall({
-      calls: [CALL],
+      calls: [RECORDED_CALL],
       transcription: TRANSCRIPTION,
       summary: SUMMARY,
     });
@@ -271,7 +305,7 @@ describe('aircallImportPastCallsHandler', () => {
     fakeCoreApi.callRecordings.set(RECORDING_ID, deletedRecording);
 
     const fetchAircall = stubAircall({
-      calls: [CALL],
+      calls: [RECORDED_CALL],
       transcription: TRANSCRIPTION,
       summary: SUMMARY,
     });
@@ -285,7 +319,7 @@ describe('aircallImportPastCallsHandler', () => {
   });
 
   it('should ask for a retry when Aircall fails to give the summary', async () => {
-    stubAircall({ calls: [CALL], unavailableStatus: 500 });
+    stubAircall({ calls: [RECORDED_CALL], unavailableStatus: 500 });
 
     await expect(aircallImportPastCallsHandler(PAGE)).rejects.toBeInstanceOf(
       RetryableLogicFunctionError,
