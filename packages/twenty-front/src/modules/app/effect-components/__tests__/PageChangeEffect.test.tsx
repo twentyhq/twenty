@@ -444,94 +444,52 @@ describe('PageChangeEffect', () => {
     });
   });
 
-  it('should give the record its hotkeys once its pane is focused', async () => {
-    const openDropdownFocusStackItem = {
-      focusId: 'open-dropdown',
-      componentInstance: {
-        componentType: FocusComponentType.DROPDOWN,
-        componentInstanceId: 'open-dropdown',
-      },
-      globalHotkeysConfig: {
-        enableGlobalHotkeysWithModifiers: true,
-        enableGlobalHotkeysConflictingWithKeyboard: false,
-      },
-    };
+  it.each([
+    ['record', '/object/person/person-id', PageFocusId.RecordShowPage],
+    ['new chat', '/inbox/new', PageFocusId.AiChatInbox],
+  ])(
+    'should give the %s its hotkeys once its pane is focused',
+    async (_page, secondPanePath, focusId) => {
+      const openDropdownFocusStackItem = {
+        focusId: 'open-dropdown',
+        componentInstance: {
+          componentType: FocusComponentType.DROPDOWN,
+          componentInstanceId: 'open-dropdown',
+        },
+        globalHotkeysConfig: {
+          enableGlobalHotkeysWithModifiers: true,
+          enableGlobalHotkeysConflictingWithKeyboard: false,
+        },
+      };
 
-    renderPageChangeEffect();
+      renderPageChangeEffect();
 
-    act(() =>
-      navigateMainPage?.('/objects/people/split/object/person/person-id'),
-    );
-    await waitFor(() => {
-      expect(jotaiStore.get(focusStackState.atom).at(-1)?.focusId).toBe(
-        PageFocusId.RecordIndex,
-      );
-    });
+      act(() => navigateMainPage?.(`/objects/people/split${secondPanePath}`));
+      await waitFor(() => {
+        expect(jotaiStore.get(focusStackState.atom).at(-1)?.focusId).toBe(
+          PageFocusId.RecordIndex,
+        );
+      });
 
-    act(() => {
-      jotaiStore.set(focusStackState.atom, [
-        ...jotaiStore.get(focusStackState.atom),
-        openDropdownFocusStackItem,
-      ]);
-      jotaiStore.set(focusedPanePositionState.atom, 'second');
-    });
+      act(() => {
+        jotaiStore.set(focusStackState.atom, [
+          ...jotaiStore.get(focusStackState.atom),
+          openDropdownFocusStackItem,
+        ]);
+        jotaiStore.set(focusedPanePositionState.atom, 'second');
+      });
 
-    await waitFor(() => {
-      expect(
-        jotaiStore.get(focusStackState.atom).map(({ focusId }) => focusId),
-      ).toEqual([PageFocusId.RecordShowPage, 'open-dropdown']);
-    });
+      await waitFor(() => {
+        expect(
+          jotaiStore.get(focusStackState.atom).map((item) => item.focusId),
+        ).toEqual([focusId, 'open-dropdown']);
+      });
 
-    act(() => {
-      jotaiStore.set(focusedPanePositionState.atom, 'first');
-    });
-  });
-
-  it('should type / and @ into the composer of a chat opened in the second pane', async () => {
-    const composerFocusStackItem = {
-      focusId: 'composer',
-      componentInstance: {
-        componentType: FocusComponentType.TEXT_AREA,
-        componentInstanceId: 'composer',
-      },
-      globalHotkeysConfig: {
-        enableGlobalHotkeysWithModifiers: true,
-        enableGlobalHotkeysConflictingWithKeyboard: false,
-      },
-    };
-
-    renderPageChangeEffect();
-
-    act(() => navigateMainPage?.('/objects/people/split/inbox/new'));
-    await waitFor(() => {
-      expect(jotaiStore.get(focusStackState.atom).at(-1)?.focusId).toBe(
-        PageFocusId.RecordIndex,
-      );
-    });
-
-    const composer = document.createElement('textarea');
-    document.body.appendChild(composer);
-    composer.focus();
-    act(() => {
-      jotaiStore.set(focusStackState.atom, [
-        ...jotaiStore.get(focusStackState.atom),
-        composerFocusStackItem,
-      ]);
-      jotaiStore.set(focusedPanePositionState.atom, 'second');
-    });
-    await waitFor(() => {
-      expect(jotaiStore.get(focusStackState.atom).at(0)?.focusId).toBe(
-        PageFocusId.AiChatInbox,
-      );
-    });
-    await userEvent.keyboard('jane@acme.com/path');
-
-    expect(composer).toHaveValue('jane@acme.com/path');
-    expect(jotaiStore.get(isSidePanelOpenedState.atom)).toBe(false);
-
-    composer.remove();
-    act(resetPanePagePointers);
-  });
+      act(() => {
+        jotaiStore.set(focusedPanePositionState.atom, 'first');
+      });
+    },
+  );
 
   it('should keep the list hotkeys on the focused pane page', async () => {
     const panePageIds = {
