@@ -5,7 +5,7 @@ import { isDefined } from 'twenty-shared/utils';
 import { getAiChatPagePath } from '@/ai-chat/utils/getAiChatPagePath';
 import { useWorkspaceRouteObjects } from '@/app/routing/components/WorkspaceRouteObjectsProvider';
 import { getInboxThreadSplitViewPath } from '@/inbox/utils/getInboxThreadSplitViewPath';
-import { useCanDisplaySplitView } from '@/pane-page/hooks/useCanDisplaySplitView';
+import { isLayoutCustomizationModeEnabledState } from '@/layout-customization/states/isLayoutCustomizationModeEnabledState';
 import { focusedPanePositionState } from '@/pane-page/states/focusedPanePositionState';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
 
@@ -14,10 +14,9 @@ export const useOpenInboxThreadInSplitView = () => {
   const navigate = useNavigate();
   const routeObjects = useWorkspaceRouteObjects();
   const { closeSidePanelMenu } = useSidePanelMenu();
-  const canDisplaySplitView = useCanDisplaySplitView();
 
   const openInboxThreadInSplitView = (inboxThreadPath: string) => {
-    if (!canDisplaySplitView) {
+    if (store.get(isLayoutCustomizationModeEnabledState.atom)) {
       return false;
     }
 
