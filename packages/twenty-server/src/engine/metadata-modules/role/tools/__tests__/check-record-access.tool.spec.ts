@@ -85,9 +85,25 @@ describe('CheckRecordAccessTool', () => {
         checkedRecordCount: 3,
         readableRecordCount: 2,
         updatableRecordCount: 1,
-        updateGuidance: expect.stringMatching(/READ_WRITE.*role.*confirmation/),
+        updateGuidance: expect.stringMatching(
+          /Only some records.*READ_WRITE.*confirmation/,
+        ),
       },
     });
+  });
+
+  it('distinguishes record shares from object-scoped access when all are read-only', async () => {
+    const { message, result } = await checkAccess(['readable']);
+
+    expect(message).toContain(
+      '1 of 1 record readable by this member, 0 updatable',
+    );
+    expect(result).toHaveProperty(
+      'recordAccessSummary.updateGuidance',
+      expect.stringMatching(
+        /READ_WRITE.*dedicated role granting Update on company.*shared role affects all holders.*confirmation/,
+      ),
+    );
   });
 
   it('does not suggest extra permissions for editable or unknown records', async () => {

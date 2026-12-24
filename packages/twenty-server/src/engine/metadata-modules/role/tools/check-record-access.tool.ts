@@ -172,13 +172,25 @@ export class CheckRecordAccessTool extends BaseTool<
     const updatableRecordCount = records.filter(
       ({ canUpdate }) => canUpdate,
     ).length;
-    const hasReadOnlyRecords = records.some(
+    const readOnlyRecordCount = records.filter(
       ({ canRead, canUpdate }) => canRead && !canUpdate,
-    );
+    ).length;
+
+    const getUpdateGuidance = () => {
+      if (accessGroupPropagation.isInProgress) {
+        return 'Access is being recomputed. Recheck after it finishes before recommending changes.';
+      }
+
+      if (readOnlyRecordCount < records.length) {
+        return 'Only some records are confirmed read-only. Check row rules and shares. For blocked edits, suggest a READ_WRITE share only on the affected records if supported. Avoid expanding the whole role. Get confirmation before changing access.';
+      }
+
+      return `Explain how to unblock edits. Suggest a READ_WRITE share with this member for specific records if supported. For ongoing access, check row rules and consider a dedicated role granting Update on ${objectName} while preserving existing permissions. Changing a shared role affects all holders. Get confirmation before changing access.`;
+    };
 
     return {
       success: true,
-      message: `${readableRecordCount} of ${records.length} record${records.length === 1 ? '' : 's'} readable by this member`,
+      message: `${readableRecordCount} of ${records.length} record${records.length === 1 ? '' : 's'} readable by this member, ${updatableRecordCount} updatable`,
       result: {
         workspaceMember: {
           id: workspaceMember.id,
@@ -201,12 +213,8 @@ export class CheckRecordAccessTool extends BaseTool<
           checkedRecordCount: records.length,
           readableRecordCount,
           updatableRecordCount,
-          ...(hasReadOnlyRecords
-            ? {
-                updateGuidance: accessGroupPropagation.isInProgress
-                  ? 'Access is being recomputed. Recheck after it finishes before recommending changes.'
-                  : 'For an edit request, explain the verified restriction and suggest the narrowest remedy. For specific records, consider a READ_WRITE share with this member if supported. For ongoing access, consider a role granting update permission only where needed. Check who else would be affected and get confirmation before changing access.',
-              }
+          ...(readOnlyRecordCount > 0
+            ? { updateGuidance: getUpdateGuidance() }
             : {}),
         },
         fieldsHiddenOnEveryRecord: toFieldNames(unreadableFieldMetadataIds),
