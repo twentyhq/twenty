@@ -12,12 +12,10 @@ import { findManyApplicationRegistrations } from 'test/integration/metadata/suit
 import { updateApplicationRegistrationBilling } from 'test/integration/metadata/suites/application-registration/utils/update-application-registration-billing.util';
 import { updateApplicationRegistrationBillingPrice } from 'test/integration/metadata/suites/application-registration/utils/update-application-registration-billing-price.util';
 import { makeMetadataApiRequest } from 'test/integration/metadata/suites/utils/make-metadata-api-request.util';
-import { updateFeatureFlag } from 'test/integration/metadata/suites/utils/update-feature-flag.util';
 import {
   type ApplicationBillingPrice,
   type BillableOperations,
 } from 'twenty-shared/application';
-import { FeatureFlagKey } from 'twenty-shared/types';
 
 import { SEED_YCOMBINATOR_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
 
@@ -118,23 +116,14 @@ const uploadVersionAndEditRegistrationPrice = async (): Promise<string> => {
   return applicationRegistrationId;
 };
 
-const setRegistrationPricingEnabled = (value: boolean) =>
-  updateFeatureFlag({
-    featureFlag: FeatureFlagKey.IS_APPLICATION_REGISTRATION_PRICING_ENABLED,
-    value,
-    expectToFail: false,
-  });
-
 describe('Application registration billing prices on a manifest upload', () => {
   jest.setTimeout(120000);
 
-  beforeAll(async () => {
+  beforeAll(() => {
     jest.useRealTimers();
-    await setRegistrationPricingEnabled(true);
   });
 
-  afterAll(async () => {
-    await setRegistrationPricingEnabled(false);
+  afterAll(() => {
     jest.useFakeTimers();
   });
 
@@ -165,59 +154,6 @@ describe('Application registration billing prices on a manifest upload', () => {
     expect((await findInstalledApplication()).acceptedBillingPrices).toEqual([
       { ...MANIFEST_PRICE, amountCents: 2500 },
     ]);
-  });
-
-  it('should accept the manifest price and no operation amount on install once the flag is turned off', async () => {
-    const applicationRegistrationId =
-      await uploadVersionAndEditRegistrationPrice();
-
-    await updateApplicationRegistrationBilling({
-      input: {
-        id: applicationRegistrationId,
-        billingOperationAmounts: [
-          { operation: 'enrichPerson', creditsPerUnitMicro: 50000 },
-        ],
-      },
-    });
-    await setRegistrationPricingEnabled(false);
-
-    try {
-      await installApplication({
-        input: { universalIdentifier: UPLOADED_APP_UNIVERSAL_IDENTIFIER },
-      });
-    } finally {
-      await setRegistrationPricingEnabled(true);
-    }
-
-    const installedApplication = await findInstalledApplication();
-
-    expect(installedApplication.acceptedBillingPrices).toEqual([
-      MANIFEST_PRICE,
-    ]);
-    expect(installedApplication.acceptedBillingOperationAmounts).toBeNull();
-  });
-
-  it('should reject an operation amount while registration pricing is not enabled', async () => {
-    const applicationRegistrationId = await uploadVersionWithManifestPrice({
-      version: '1.0.0',
-    });
-
-    await setRegistrationPricingEnabled(false);
-
-    const { errors } = await updateApplicationRegistrationBilling({
-      input: {
-        id: applicationRegistrationId,
-        billingOperationAmounts: [
-          { operation: 'enrichPerson', creditsPerUnitMicro: 50000 },
-        ],
-      },
-      expectToFail: true,
-    });
-
-    await setRegistrationPricingEnabled(true);
-
-    expect(errors).toHaveLength(1);
-    expect(errors[0].extensions.code).toBe('FORBIDDEN');
   });
 
   it('should set an amount on a declared operation and leave the prices untouched', async () => {
