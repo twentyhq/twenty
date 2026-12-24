@@ -143,6 +143,10 @@ export const PRIVATE_WORKFLOW: FlatWorkflow = {
   isSystem: false,
   isPrivate: true,
   createdByUserWorkspaceId: MEMBER_USER_WORKSPACE_ID,
+  runAs: {
+    authority: { type: 'workflow', workflowId: 'workflow-id' },
+    limits: [],
+  },
   navigationMenuItemIds: [],
   navigationMenuItemUniversalIdentifiers: [],
 };
