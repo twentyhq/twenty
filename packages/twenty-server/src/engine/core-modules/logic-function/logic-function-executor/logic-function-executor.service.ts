@@ -83,7 +83,7 @@ import { SubscriptionChannel } from 'src/engine/subscriptions/enums/subscription
 import { SubscriptionService } from 'src/engine/subscriptions/subscription.service';
 import { WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
 import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
-import { getAuthContextLimits } from 'src/engine/core-modules/auth/utils/get-auth-context-limits.util';
+import { getLogicFunctionTokenLimits } from 'src/engine/core-modules/logic-function/logic-function-executor/utils/get-logic-function-token-limits.util';
 import { getUserFromAuthContext } from 'src/engine/core-modules/auth/utils/get-user-from-auth-context.util';
 import { LogicFunctionPermissionService } from 'src/engine/core-modules/logic-function/logic-function-permission/logic-function-permission.service';
 import { cleanServerUrl } from 'src/utils/clean-server-url';
@@ -221,7 +221,7 @@ export class LogicFunctionExecutorService {
       ...executionArgs,
       ...flatEntities,
       ...getUserFromAuthContext(authContext),
-      limits: getAuthContextLimits(authContext),
+      limits: getLogicFunctionTokenLimits(authContext),
       workspaceId,
     });
   }
@@ -399,7 +399,7 @@ export class LogicFunctionExecutorService {
       workspaceId,
       payload,
       ...getUserFromAuthContext(authContext),
-      limits: getAuthContextLimits(authContext),
+      limits: getLogicFunctionTokenLimits(authContext),
       flatApplication,
       flatLogicFunction: buildWorkflowCodeStepFlatLogicFunction({
         flatApplication,
