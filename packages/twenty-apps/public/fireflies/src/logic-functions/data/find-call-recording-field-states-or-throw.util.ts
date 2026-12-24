@@ -15,12 +15,20 @@ export const findCallRecordingFieldStatesOrThrow = async ({
   const fieldStateQueryResult = await coreApiClient.query({
     callRecordings: {
       __args: {
-        filter: { id: { in: callRecordingIds } },
+        // Deleted rows are hidden unless the filter names deletedAt.
+        filter: {
+          id: { in: callRecordingIds },
+          or: [
+            { deletedAt: { is: 'NULL' } },
+            { deletedAt: { is: 'NOT_NULL' } },
+          ],
+        },
         first: callRecordingIds.length,
       },
       edges: {
         node: {
           id: true,
+          deletedAt: true,
           status: true,
           transcript: true,
           summary: {
@@ -42,6 +50,7 @@ export const findCallRecordingFieldStatesOrThrow = async ({
     }
 
     callRecordingFieldStates.set(node.id, {
+      isDeleted: isDefined(node.deletedAt),
       isTranscriptFilled: isDefined(node.transcript),
       isSummaryFilled: isNonEmptyString(node.summary?.markdown?.trim()),
       status: node.status,

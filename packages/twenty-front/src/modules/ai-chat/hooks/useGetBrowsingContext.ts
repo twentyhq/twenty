@@ -1,14 +1,17 @@
 import { t } from '@lingui/core/macro';
-import { useCallback } from 'react';
+import { useCallback, useContext } from 'react';
 import { StandardObjectNameSingular } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { type BrowsingContext } from '@/ai-chat/types/BrowsingContext';
 import { getAiChatBrowsingContextType } from '@/ai-chat/utils/getAiChatBrowsingContextType';
+import { newAiChatThreadIdState } from '@/ai-chat/states/newAiChatThreadIdState';
 import { getAiChatContextStoreInstanceId } from '@/ai-chat/utils/getAiChatContextStoreInstanceId';
+import { getAiChatPagePanePosition } from '@/ai-chat/utils/getAiChatPagePanePosition';
+import { PaneContext } from '@/pane-page/contexts/PaneContext';
+import { isSplitViewOpenSelector } from '@/pane-page/states/selectors/isSplitViewOpenSelector';
 import { isSidePanelOpenedState } from '@/side-panel/states/isSidePanelOpenedState';
 import { sidePanelNavigationStackState } from '@/side-panel/states/sidePanelNavigationStackState';
-import { isCurrentPathAiChatPage } from '~/utils/isCurrentPathAiChatPage';
 import { isSettingsPath } from '~/utils/isSettingsPath';
 import { contextStoreCurrentObjectMetadataItemIdComponentState } from '@/context-store/states/contextStoreCurrentObjectMetadataItemIdComponentState';
 import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
@@ -25,6 +28,7 @@ import { viewFromViewIdFamilySelector } from '@/views/states/selectors/viewFromV
 
 export const useGetBrowsingContext = () => {
   const store = useStore();
+  const pane = useContext(PaneContext);
 
   const getBrowsingContext = useCallback((): BrowsingContext | null => {
     const { pathname } = window.location;
@@ -39,7 +43,11 @@ export const useGetBrowsingContext = () => {
       .at(-1);
 
     const instanceId = getAiChatContextStoreInstanceId({
-      isOnAiChatPage: isCurrentPathAiChatPage(),
+      aiChatPagePanePosition: getAiChatPagePanePosition({
+        pane,
+        newAiChatThreadId: store.get(newAiChatThreadIdState.atom),
+      }),
+      isSplitViewOpen: store.get(isSplitViewOpenSelector.atom),
       isSidePanelOpened,
       currentSidePanelPageId: currentSidePanelPage?.pageId,
     });
@@ -174,7 +182,7 @@ export const useGetBrowsingContext = () => {
     }
 
     return null;
-  }, [store]);
+  }, [pane, store]);
 
   return { getBrowsingContext };
 };
