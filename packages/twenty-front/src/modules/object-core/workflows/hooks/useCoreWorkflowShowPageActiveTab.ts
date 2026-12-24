@@ -32,12 +32,8 @@ export const useCoreWorkflowShowPageActiveTab = ({
         CORE_WORKFLOW_SHOW_PAGE_TABS.TAB_IDS.OVERVIEW,
         CORE_WORKFLOW_SHOW_PAGE_TABS.TAB_IDS.FLOW,
         CORE_WORKFLOW_SHOW_PAGE_TABS.TAB_IDS.RUNS,
-        CORE_WORKFLOW_SHOW_PAGE_TABS.TAB_IDS.SETTINGS,
       ]
-    : [
-        CORE_WORKFLOW_SHOW_PAGE_TABS.TAB_IDS.FLOW,
-        CORE_WORKFLOW_SHOW_PAGE_TABS.TAB_IDS.SETTINGS,
-      ];
+    : [CORE_WORKFLOW_SHOW_PAGE_TABS.TAB_IDS.FLOW];
 
   // A requested version is opened to see its flow
   const defaultTabId =

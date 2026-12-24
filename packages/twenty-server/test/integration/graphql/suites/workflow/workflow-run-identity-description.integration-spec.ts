@@ -21,7 +21,13 @@ const JONY_IDENTITY: RunIdentity = {
   limits: [],
 };
 
-const queryAsJane = async (query: string, variables: object) => {
+const queryAsJane = async ({
+  query,
+  variables,
+}: {
+  query: string;
+  variables: object;
+}) => {
   const { body } = await request(`http://localhost:${APP_PORT}`)
     .post('/graphql')
     .set('Authorization', `Bearer ${APPLE_JANE_ADMIN_ACCESS_TOKEN}`)
@@ -37,14 +43,14 @@ describe('Who a workflow and its runs act as, for the reader (e2e)', () => {
 
   const findRunsAs = async () =>
     (
-      await queryAsJane(
-        `query ($coreWorkflowId: UUID!) {
+      await queryAsJane({
+        query: `query ($coreWorkflowId: UUID!) {
           coreWorkflowById(coreWorkflowId: $coreWorkflowId) {
-            runsAs { type name isAvailable }
+            runsAs { type workspaceMemberId name isAvailable }
           }
         }`,
-        { coreWorkflowId },
-      )
+        variables: { coreWorkflowId },
+      })
     ).coreWorkflowById.runsAs;
 
   const setRunAs = async (runAs: RunIdentity | null) => {
@@ -72,6 +78,7 @@ describe('Who a workflow and its runs act as, for the reader (e2e)', () => {
   it('names its author, then nobody once unset', async () => {
     expect(await findRunsAs()).toEqual({
       type: 'WORKSPACE_MEMBER',
+      workspaceMemberId: WORKSPACE_MEMBER_DATA_SEED_IDS.JANE,
       name: 'Jane Austen',
       isAvailable: true,
     });
@@ -89,6 +96,7 @@ describe('Who a workflow and its runs act as, for the reader (e2e)', () => {
 
     expect(await findRunsAs()).toEqual({
       type: 'ROLE',
+      workspaceMemberId: null,
       name: null,
       isAvailable: false,
     });
@@ -102,12 +110,12 @@ describe('Who a workflow and its runs act as, for the reader (e2e)', () => {
     );
 
     expect(
-      await queryAsJane(
-        `query ($workflowRunId: UUID!) {
+      await queryAsJane({
+        query: `query ($workflowRunId: UUID!) {
           coreWorkflowRunIdentity(workflowRunId: $workflowRunId) { type name isAvailable }
         }`,
-        { workflowRunId },
-      ),
+        variables: { workflowRunId },
+      }),
     ).toEqual({
       coreWorkflowRunIdentity: {
         type: 'WORKSPACE_MEMBER',
