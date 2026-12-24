@@ -36,7 +36,8 @@ export class FrontendModule implements OnModuleInit {
       return;
     }
 
-    const serveStatic = express.static(this.frontendService.frontPath, {
+    const { frontPath } = this.frontendService;
+    const serveStatic = express.static(frontPath, {
       index: false,
       redirect: false,
       setHeaders: (response, filePath) => {
@@ -49,11 +50,7 @@ export class FrontendModule implements OnModuleInit {
             `frame-ancestors 'none'; ${DOCUMENT_CONTENT_SECURITY_POLICY_DIRECTIVES}`,
           );
           response.setHeader('X-Frame-Options', 'DENY');
-        } else if (
-          isHashedFrontendAsset(
-            relative(this.frontendService.frontPath, filePath),
-          )
-        ) {
+        } else if (isHashedFrontendAsset(relative(frontPath, filePath))) {
           response.setHeader(
             'Cache-Control',
             'public, max-age=31536000, immutable',
@@ -69,7 +66,13 @@ export class FrontendModule implements OnModuleInit {
         return;
       }
 
-      serveStatic(request, response, next);
+      serveStatic(request, response, (error?: unknown) => {
+        if (isDefined(error) && !response.headersSent) {
+          response.setHeader('Cache-Control', 'no-store');
+        }
+
+        next(error);
+      });
     });
     adapter.use(this.frontendService.serveDocument.bind(this.frontendService));
   }
