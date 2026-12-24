@@ -17,6 +17,7 @@ import {
   isDefined,
   isMorphRelationHead,
   isNonEmptyArray,
+  isQueryTimeFormulaFieldMetadata,
   isRecordFilterOperandExpectingValue,
   isRecordFilterValueValid,
   isWorkspaceMemberFieldCompatibleWithRlsPredicate,
@@ -111,6 +112,10 @@ export class FlatRowLevelPermissionPredicateValidatorService {
             flatPredicateToValidate.objectMetadataUniversalIdentifier,
           relationFieldMetadataUniversalIdentifier:
             flatPredicateToValidate.relationFieldMetadataUniversalIdentifier,
+          flatFieldMetadataMaps,
+        }),
+        ...this.getComputedOnReadFieldErrors({
+          predicate: flatPredicateToValidate,
           flatFieldMetadataMaps,
         }),
       );
@@ -395,6 +400,13 @@ export class FlatRowLevelPermissionPredicateValidatorService {
         flatEntityUpdate ||
       'workspaceMemberRelationFilterValues' in flatEntityUpdate
     ) {
+      validationResult.errors.push(
+        ...this.getComputedOnReadFieldErrors({
+          predicate: updatedPredicate,
+          flatFieldMetadataMaps,
+        }),
+      );
+
       const unsupportedOperandError = this.getUnsupportedOperandError({
         fieldType: fieldMetadata.type,
         operand: updatedPredicate.operand,
@@ -652,6 +664,39 @@ export class FlatRowLevelPermissionPredicateValidatorService {
     }
 
     return [];
+  }
+
+  private getComputedOnReadFieldErrors({
+    predicate,
+    flatFieldMetadataMaps,
+  }: {
+    predicate: Pick<
+      UniversalFlatRowLevelPermissionPredicate,
+      | 'fieldMetadataUniversalIdentifier'
+      | 'workspaceMemberFieldMetadataUniversalIdentifier'
+      | 'workspaceMemberRelationFilterFieldMetadataUniversalIdentifier'
+    >;
+    flatFieldMetadataMaps: UniversalFlatEntityMaps<UniversalFlatFieldMetadata>;
+  }): FlatEntityValidationError[] {
+    return [
+      predicate.fieldMetadataUniversalIdentifier,
+      predicate.workspaceMemberFieldMetadataUniversalIdentifier,
+      predicate.workspaceMemberRelationFilterFieldMetadataUniversalIdentifier,
+    ]
+      .filter(isDefined)
+      .map((universalIdentifier) =>
+        findFlatEntityByUniversalIdentifier({
+          universalIdentifier,
+          flatEntityMaps: flatFieldMetadataMaps,
+        }),
+      )
+      .filter(isDefined)
+      .filter(isQueryTimeFormulaFieldMetadata)
+      .map(({ name: fieldName }) => ({
+        code: RowLevelPermissionPredicateExceptionCode.INVALID_ROW_LEVEL_PERMISSION_PREDICATE_DATA,
+        message: t`Field "${fieldName}" is a formula computed on read, it has no stored value to compare`,
+        userFriendlyMessage: msg`A formula computed on read cannot be used in a row-level permission rule. Compute it on save or in the background first.`,
+      }));
   }
 
   private findWorkspaceMemberFieldMetadata({

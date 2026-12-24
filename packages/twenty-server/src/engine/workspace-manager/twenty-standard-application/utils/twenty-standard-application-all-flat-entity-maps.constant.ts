@@ -70,6 +70,7 @@ export const computeTwentyStandardApplicationAllFlatEntityMaps = ({
     standardObjectMetadataRelatedEntityIds,
     dependencyFlatEntityMaps: {
       flatObjectMetadataMaps,
+      flatRowLevelPermissionPredicateMaps: createEmptyFlatEntityMaps(),
     },
     twentyStandardApplicationId,
   });

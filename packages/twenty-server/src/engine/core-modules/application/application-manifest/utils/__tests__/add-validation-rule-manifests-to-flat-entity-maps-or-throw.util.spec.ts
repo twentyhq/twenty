@@ -443,6 +443,72 @@ describe('addValidationRuleManifestsToFlatEntityMapsOrThrow', () => {
     });
   });
 
+  describe('when a formula the rule reads is computed on read', () => {
+    const sync = ({
+      maps,
+      expression,
+    }: {
+      maps: ReturnType<typeof buildMaps>;
+      expression: string;
+    }) =>
+      addValidationRuleManifestsToFlatEntityMapsOrThrow({
+        validationRules: [
+          {
+            universalIdentifier: 'rule',
+            objectUniversalIdentifier: 'ticket',
+            name: 'Ticket is ready',
+            expression,
+            message: 'Message',
+          },
+        ],
+        ownerFlatApplication: OWNER_APPLICATION,
+        inferDeletionFromMissingEntities: true,
+        ...maps,
+        now: NOW,
+      });
+
+    it('fails when the formula belongs to the application', () => {
+      const maps = buildMaps();
+
+      maps.toAllUniversalFlatEntityMaps.flatFieldMetadataMaps.byUniversalIdentifier.isReady =
+        buildField({
+          universalIdentifier: 'isReady',
+          name: 'isReady',
+          type: FieldMetadataType.BOOLEAN,
+          objectMetadataUniversalIdentifier: 'ticket',
+          applicationUniversalIdentifier: OWNER_APPLICATION.universalIdentifier,
+          formula: {
+            expression: 'isNonEmptyString(reference)',
+            evaluation: 'QUERY_TIME',
+          },
+        });
+
+      expect(() => sync({ maps, expression: 'isReady' })).toThrow(
+        'Validation rule "Ticket is ready" uses the formula "isReady", which is computed on read',
+      );
+    });
+
+    it('leaves the rule inactive when the formula belongs to another application', () => {
+      const maps = buildMaps();
+
+      maps.existingAllFlatEntityMaps.flatFieldMetadataMaps.byUniversalIdentifier.employees =
+        buildField({
+          universalIdentifier: 'employees',
+          name: 'employees',
+          type: FieldMetadataType.NUMBER,
+          objectMetadataUniversalIdentifier: 'company',
+          formula: { expression: '1 + 1', evaluation: 'QUERY_TIME' },
+        });
+
+      sync({ maps, expression: 'company.employees > 0' });
+
+      expect(
+        maps.toAllUniversalFlatEntityMaps.flatValidationRuleMaps
+          .byUniversalIdentifier.rule?.isActive,
+      ).toBe(false);
+    });
+  });
+
   it('keeps a rule off once it exists, and turns a new rule on', () => {
     const maps = buildMaps();
 

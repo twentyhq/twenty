@@ -1,3 +1,4 @@
+import { type FieldMetadataFormulaEvaluation } from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 
 import { createEmptyFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/constant/create-empty-flat-entity-maps.constant';
@@ -19,11 +20,16 @@ type WorkspaceMemberReferenceProperty =
   | 'workspaceMemberRelationFieldMetadataUniversalIdentifier'
   | 'workspaceMemberRelationFilterFieldMetadataUniversalIdentifier';
 
-const buildTerritoryField = (
-  referenceProperty: PredicateReferenceProperty | null,
-) => ({
+const buildTerritoryField = ({
+  referenceProperty,
+  evaluation,
+}: {
+  referenceProperty: PredicateReferenceProperty | null;
+  evaluation: FieldMetadataFormulaEvaluation;
+}) => ({
   universalIdentifier: TERRITORY_FIELD_UNIVERSAL_IDENTIFIER,
   name: 'territory',
+  formula: { expression: 'address.addressCountry', evaluation },
   objectMetadataUniversalIdentifier: COMPANY_OBJECT_UNIVERSAL_IDENTIFIER,
   rowLevelPermissionPredicateUniversalIdentifiers: [],
   relationRowLevelPermissionPredicateUniversalIdentifiers: [],
@@ -33,18 +39,23 @@ const buildTerritoryField = (
     : {}),
 });
 
-const buildPredicatesInMigrationMaps = ({
-  isPredicateInMigrationMaps,
+const buildFieldMaps = (field: ReturnType<typeof buildTerritoryField>) => ({
+  ...createEmptyFlatEntityMaps(),
+  byUniversalIdentifier: {
+    [TERRITORY_FIELD_UNIVERSAL_IDENTIFIER]:
+      field as unknown as UniversalFlatFieldMetadata,
+  },
+});
+
+const buildPredicateMaps = ({
+  hasPredicate,
   workspaceMemberReferenceProperty,
 }: {
-  isPredicateInMigrationMaps: boolean;
+  hasPredicate: boolean;
   workspaceMemberReferenceProperty: WorkspaceMemberReferenceProperty | null;
 }) => {
-  if (
-    !isPredicateInMigrationMaps &&
-    !isDefined(workspaceMemberReferenceProperty)
-  ) {
-    return {};
+  if (!hasPredicate) {
+    return createEmptyFlatEntityMaps();
   }
 
   const predicate: Record<string, string> = {
@@ -58,48 +69,64 @@ const buildPredicatesInMigrationMaps = ({
       TERRITORY_FIELD_UNIVERSAL_IDENTIFIER;
   }
 
-  return { [PREDICATE_UNIVERSAL_IDENTIFIER]: predicate };
+  return {
+    ...createEmptyFlatEntityMaps(),
+    byUniversalIdentifier: { [PREDICATE_UNIVERSAL_IDENTIFIER]: predicate },
+  } as never;
 };
 
 const buildDeleteActions = (universalIdentifiers: string[]) =>
   universalIdentifiers.map((universalIdentifier) => ({ universalIdentifier }));
 
+// 'build' is a predicate the building application owns, 'workspace' one only the unnarrowed workspace maps hold
 const validate = ({
+  action = 'delete',
   referenceProperty = 'rowLevelPermissionPredicateUniversalIdentifiers',
   deletedPredicateUniversalIdentifiers = [],
   deletedRoleUniversalIdentifiers = [],
   deletedObjectUniversalIdentifiers = [],
-  isPredicateInMigrationMaps = false,
+  predicateLocation = 'none',
   workspaceMemberReferenceProperty = null,
 }: {
+  action?: 'delete' | 'computeOnRead';
   referenceProperty?: PredicateReferenceProperty | null;
   deletedPredicateUniversalIdentifiers?: string[];
   deletedRoleUniversalIdentifiers?: string[];
   deletedObjectUniversalIdentifiers?: string[];
-  isPredicateInMigrationMaps?: boolean;
+  predicateLocation?: 'none' | 'build' | 'workspace';
   workspaceMemberReferenceProperty?: WorkspaceMemberReferenceProperty | null;
 }) =>
   validateFieldMetadataNotUsedByRowLevelPermissionPredicateCrossEntity({
-    fromFlatFieldMetadataMaps: {
-      ...createEmptyFlatEntityMaps(),
-      byUniversalIdentifier: {
-        [TERRITORY_FIELD_UNIVERSAL_IDENTIFIER]: buildTerritoryField(
-          referenceProperty,
-        ) as unknown as UniversalFlatFieldMetadata,
-      },
-    },
+    fromFlatFieldMetadataMaps: buildFieldMaps(
+      buildTerritoryField({ referenceProperty, evaluation: 'WRITE_TIME' }),
+    ),
+    workspaceFlatRowLevelPermissionPredicateMaps: buildPredicateMaps({
+      hasPredicate: predicateLocation !== 'none',
+      workspaceMemberReferenceProperty,
+    }),
     optimisticUniversalFlatMaps: {
-      flatRowLevelPermissionPredicateMaps: {
-        ...createEmptyFlatEntityMaps(),
-        byUniversalIdentifier: buildPredicatesInMigrationMaps({
-          isPredicateInMigrationMaps,
-          workspaceMemberReferenceProperty,
-        }),
-      } as never,
+      flatFieldMetadataMaps: buildFieldMaps(
+        buildTerritoryField({ referenceProperty, evaluation: 'QUERY_TIME' }),
+      ),
+      flatRowLevelPermissionPredicateMaps: buildPredicateMaps({
+        hasPredicate: predicateLocation === 'build',
+        workspaceMemberReferenceProperty,
+      }),
     },
     orchestratorActionsReport: {
       fieldMetadata: {
-        delete: buildDeleteActions([TERRITORY_FIELD_UNIVERSAL_IDENTIFIER]),
+        delete: buildDeleteActions(
+          action === 'delete' ? [TERRITORY_FIELD_UNIVERSAL_IDENTIFIER] : [],
+        ),
+        update:
+          action === 'computeOnRead'
+            ? [
+                {
+                  universalIdentifier: TERRITORY_FIELD_UNIVERSAL_IDENTIFIER,
+                  update: { formula: {} },
+                },
+              ]
+            : [],
       },
       rowLevelPermissionPredicate: {
         delete: buildDeleteActions(deletedPredicateUniversalIdentifiers),
@@ -143,11 +170,23 @@ describe('validateFieldMetadataNotUsedByRowLevelPermissionPredicateCrossEntity',
       expect(
         validate({
           referenceProperty: null,
+          predicateLocation: 'build',
           workspaceMemberReferenceProperty,
         }),
       ).toHaveLength(1);
     },
   );
+
+  it('rejects the deletion when the predicate reading the member side belongs to another application than the build', () => {
+    expect(
+      validate({
+        referenceProperty: null,
+        predicateLocation: 'workspace',
+        workspaceMemberReferenceProperty:
+          'workspaceMemberRelationFieldMetadataUniversalIdentifier',
+      }),
+    ).toHaveLength(1);
+  });
 
   it('accepts the deletion when the predicate is deleted in the same migration', () => {
     expect(
@@ -170,7 +209,7 @@ describe('validateFieldMetadataNotUsedByRowLevelPermissionPredicateCrossEntity',
   it('accepts the deletion when the predicate role is deleted in the same migration', () => {
     expect(
       validate({
-        isPredicateInMigrationMaps: true,
+        predicateLocation: 'build',
         deletedRoleUniversalIdentifiers: [ROLE_UNIVERSAL_IDENTIFIER],
       }),
     ).toEqual([]);
@@ -182,5 +221,24 @@ describe('validateFieldMetadataNotUsedByRowLevelPermissionPredicateCrossEntity',
         deletedRoleUniversalIdentifiers: [ROLE_UNIVERSAL_IDENTIFIER],
       }),
     ).toHaveLength(1);
+  });
+
+  it('rejects computing on read a formula a predicate uses', () => {
+    const errors = validate({ action: 'computeOnRead' });
+
+    expect(errors).toHaveLength(1);
+    expect(errors[0]).toMatchObject({
+      type: 'update',
+      errors: [{ code: FieldMetadataExceptionCode.FIELD_MUTATION_NOT_ALLOWED }],
+    });
+  });
+
+  it('accepts computing the formula on read when the predicate is deleted in the same migration', () => {
+    expect(
+      validate({
+        action: 'computeOnRead',
+        deletedPredicateUniversalIdentifiers: [PREDICATE_UNIVERSAL_IDENTIFIER],
+      }),
+    ).toEqual([]);
   });
 });

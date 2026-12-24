@@ -15,6 +15,7 @@ export const updateOneFieldMetadata = async <TField = FieldMetadataEntity>({
   input,
   gqlFields,
   expectToFail,
+  token,
 }: PerformMetadataQueryParams<UpdateOneFieldFactoryInput>): CommonResponseBody<{
   updateOneField: TField;
 }> => {
@@ -25,7 +26,7 @@ export const updateOneFieldMetadata = async <TField = FieldMetadataEntity>({
 
   await waitForDeferredWorkspaceOperationsOrThrow();
 
-  const response = await makeMetadataApiRequest(graphqlOperation);
+  const response = await makeMetadataApiRequest(graphqlOperation, token);
 
   if (expectToFail === true) {
     warnIfNoErrorButExpectedToFail({

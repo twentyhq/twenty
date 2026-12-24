@@ -3,6 +3,8 @@ import { createOneOperationFactory } from 'test/integration/graphql/utils/create
 import { makeGraphqlApiRequest } from 'test/integration/graphql/utils/make-graphql-api-request.util';
 import { updateOneOperationFactory } from 'test/integration/graphql/utils/update-one-operation-factory.util';
 import { createOneFieldMetadata } from 'test/integration/metadata/suites/field-metadata/utils/create-one-field-metadata.util';
+import { deleteOneFieldMetadata } from 'test/integration/metadata/suites/field-metadata/utils/delete-one-field-metadata.util';
+import { updateOneFieldMetadata } from 'test/integration/metadata/suites/field-metadata/utils/update-one-field-metadata.util';
 import { createOneObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/create-one-object-metadata.util';
 import { createRelationBetweenObjects } from 'test/integration/metadata/suites/object-metadata/utils/create-relation-between-objects.util';
 import { findManyObjectMetadata } from 'test/integration/metadata/suites/object-metadata/utils/find-many-object-metadata.util';
@@ -449,6 +451,30 @@ describePermissionTestWorkspace({
       });
 
       expect(errors).toBeDefined();
+    });
+
+    it('should refuse deleting the field a rule filters the member relation on', async () => {
+      const token = findWorkspace().adminAccessToken;
+
+      await updateOneFieldMetadata({
+        input: {
+          idToUpdate: seatRoleFieldMetadataId,
+          updatePayload: { isActive: false },
+        },
+        gqlFields: 'id',
+        expectToFail: false,
+        token,
+      });
+
+      const { errors } = await deleteOneFieldMetadata({
+        input: { idToDelete: seatRoleFieldMetadataId },
+        expectToFail: true,
+        token,
+      });
+
+      expect(JSON.stringify(errors)).toContain(
+        'row-level permission predicate',
+      );
     });
   },
 });

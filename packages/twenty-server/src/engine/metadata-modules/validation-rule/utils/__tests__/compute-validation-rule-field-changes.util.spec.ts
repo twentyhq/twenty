@@ -1,6 +1,9 @@
 /* @license Enterprise */
 
-import { FieldMetadataType } from 'twenty-shared/types';
+import {
+  type FieldMetadataFormulaEvaluation,
+  FieldMetadataType,
+} from 'twenty-shared/types';
 
 import { computeValidationRuleFieldChanges } from 'src/engine/metadata-modules/validation-rule/utils/compute-validation-rule-field-changes.util';
 
@@ -100,6 +103,63 @@ describe('computeValidationRuleFieldChanges', () => {
         isDeleted: false,
       },
     ]);
+  });
+
+  describe('when the formula of a field changes', () => {
+    const buildScore = ({
+      expression = 'employees * 2',
+      evaluation,
+    }: {
+      expression?: string;
+      evaluation: FieldMetadataFormulaEvaluation;
+    }) => ({
+      universalIdentifier: 'score-universal-identifier',
+      name: 'score',
+      type: FieldMetadataType.NUMBER,
+      isActive: true,
+      applicationUniversalIdentifier: 'application',
+      formula: { expression, evaluation },
+    });
+
+    it('should disable rules once it is computed on read', () => {
+      expect(
+        computeValidationRuleFieldChanges({
+          updatedFields: [buildScore({ evaluation: 'QUERY_TIME' })],
+          deletedFields: [],
+          existingFieldByUniversalIdentifier: {
+            'score-universal-identifier': buildScore({
+              evaluation: 'WRITE_TIME',
+            }),
+          },
+        }),
+      ).toEqual([
+        {
+          fieldUniversalIdentifier: 'score-universal-identifier',
+          newFieldName: null,
+          shouldDisableRulesReadingField: true,
+          isDeleted: false,
+        },
+      ]);
+    });
+
+    it('should leave rules alone when it was already computed on read', () => {
+      expect(
+        computeValidationRuleFieldChanges({
+          updatedFields: [
+            buildScore({
+              expression: 'employees * 3',
+              evaluation: 'QUERY_TIME',
+            }),
+          ],
+          deletedFields: [],
+          existingFieldByUniversalIdentifier: {
+            'score-universal-identifier': buildScore({
+              evaluation: 'QUERY_TIME',
+            }),
+          },
+        }),
+      ).toEqual([]);
+    });
   });
 
   it('should ignore updates that leave the name, type and activation alone, and fields that did not exist', () => {

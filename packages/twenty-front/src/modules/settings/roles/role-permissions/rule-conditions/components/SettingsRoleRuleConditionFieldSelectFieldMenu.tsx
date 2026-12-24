@@ -4,6 +4,7 @@ import { useLingui } from '@lingui/react/macro';
 import {
   getFilterTypeFromFieldType,
   isNonEmptyArray,
+  isQueryTimeFormulaFieldMetadata,
 } from 'twenty-shared/utils';
 import { Dropdown, useDropdownPage } from 'twenty-ui/components/navigation';
 import { useIcons } from 'twenty-ui/icon/provider';
@@ -94,7 +95,12 @@ export const SettingsRoleRuleConditionFieldSelectFieldMenu = ({
           .includes(searchInput.toLocaleLowerCase()) &&
         isPredicateFieldMetadataItem(fieldMetadataItem),
     )
-    .sort((a, b) => a.label.localeCompare(b.label));
+    .sort(
+      (a, b) =>
+        Number(isQueryTimeFormulaFieldMetadata(a)) -
+          Number(isQueryTimeFormulaFieldMetadata(b)) ||
+        a.label.localeCompare(b.label),
+    );
 
   const { applyAdvancedFilterSourceField } =
     useApplyAdvancedFilterSourceField();
@@ -133,21 +139,28 @@ export const SettingsRoleRuleConditionFieldSelectFieldMenu = ({
       />
       <Dropdown.Separator />
       <Dropdown.Section label={t`Fields`}>
-        {filteredFieldMetadataItems.map((fieldMetadataItem) => (
-          <Dropdown.OptionItem
-            key={fieldMetadataItem.id}
-            closeOnSelect={false}
-            hasSubmenu={isCompositeFilterableFieldType(
-              getFilterTypeFromFieldType(fieldMetadataItem.type),
-            )}
-            startIcon={
-              <SelectOptionIcon Icon={getIcon(fieldMetadataItem.icon)} />
-            }
-            onSelect={() => handleFieldSelect(fieldMetadataItem)}
-          >
-            {fieldMetadataItem.label}
-          </Dropdown.OptionItem>
-        ))}
+        {filteredFieldMetadataItems.map((fieldMetadataItem) => {
+          const isComputedOnRead =
+            isQueryTimeFormulaFieldMetadata(fieldMetadataItem);
+
+          return (
+            <Dropdown.OptionItem
+              key={fieldMetadataItem.id}
+              closeOnSelect={false}
+              hasSubmenu={isCompositeFilterableFieldType(
+                getFilterTypeFromFieldType(fieldMetadataItem.type),
+              )}
+              disabled={isComputedOnRead}
+              description={isComputedOnRead ? t`Computed on read` : undefined}
+              startIcon={
+                <SelectOptionIcon Icon={getIcon(fieldMetadataItem.icon)} />
+              }
+              onSelect={() => handleFieldSelect(fieldMetadataItem)}
+            >
+              {fieldMetadataItem.label}
+            </Dropdown.OptionItem>
+          );
+        })}
         {!isNonEmptyArray(filteredFieldMetadataItems) && (
           <Dropdown.Empty>{t`No compatible fields`}</Dropdown.Empty>
         )}

@@ -17,6 +17,7 @@ import {
   getRlsPredicateCompatibleWorkspaceMemberFieldTypes,
   isDefined,
   isNonEmptyArray,
+  isQueryTimeFormulaFieldMetadata,
 } from 'twenty-shared/utils';
 
 import { useObjectMetadataItem } from '@/object-metadata/hooks/useObjectMetadataItem';
@@ -39,6 +40,7 @@ type MeValueMenuItem = {
   icon: string | null;
   fieldMetadataId: string;
   subFieldName: string | null;
+  isComputedOnRead: boolean;
 };
 
 type SettingsRoleRuleConditionMeValueSelectProps = {
@@ -160,6 +162,7 @@ export const SettingsRoleRuleConditionMeValueSelect = ({
           icon: field.icon ?? null,
           fieldMetadataId: field.id,
           subFieldName: null,
+          isComputedOnRead: isQueryTimeFormulaFieldMetadata(field),
         },
       ];
     }
@@ -193,6 +196,7 @@ export const SettingsRoleRuleConditionMeValueSelect = ({
         icon: field.icon ?? null,
         fieldMetadataId: field.id,
         subFieldName: subField.subFieldName,
+        isComputedOnRead: isQueryTimeFormulaFieldMetadata(field),
       }));
   };
 
@@ -212,6 +216,7 @@ export const SettingsRoleRuleConditionMeValueSelect = ({
         icon: null,
         fieldMetadataId: idField.id,
         subFieldName: null,
+        isComputedOnRead: false,
       },
     ];
   };
@@ -219,7 +224,7 @@ export const SettingsRoleRuleConditionMeValueSelect = ({
   const menuItems = [
     ...getMeIdMenuItems(),
     ...compatibleWorkspaceMemberFields.flatMap(getFieldMenuItems),
-  ];
+  ].toSorted((a, b) => Number(a.isComputedOnRead) - Number(b.isComputedOnRead));
 
   const filteredMenuItems = !searchInput
     ? menuItems
@@ -260,6 +265,10 @@ export const SettingsRoleRuleConditionMeValueSelect = ({
         {filteredMenuItems.map((item) => (
           <Dropdown.OptionItem
             key={item.id}
+            disabled={item.isComputedOnRead}
+            description={
+              item.isComputedOnRead ? t`Computed on read` : undefined
+            }
             startIcon={
               <SelectOptionIcon
                 Icon={

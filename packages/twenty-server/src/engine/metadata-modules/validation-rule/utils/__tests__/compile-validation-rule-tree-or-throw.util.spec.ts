@@ -29,7 +29,7 @@ const compile = ({
     flatEntity: getFlatObjectMetadataMock({
       id: OBJECT_METADATA_ID,
       universalIdentifier: 'object-universal-identifier',
-      fieldIds: ['employees-id'],
+      fieldIds: ['employees-id', 'is-large-id'],
     }),
     flatEntityMapsToMutate: flatObjectMetadataMaps,
   });
@@ -40,6 +40,17 @@ const compile = ({
       name: 'employees',
       objectMetadataId: OBJECT_METADATA_ID,
       type: FieldMetadataType.NUMBER,
+    }),
+    flatEntityMapsToMutate: flatFieldMetadataMaps,
+  });
+  addFlatEntityToFlatEntityMapsThroughMutationOrThrow({
+    flatEntity: getFlatFieldMetadataMock({
+      id: 'is-large-id',
+      universalIdentifier: 'is-large-universal-identifier',
+      name: 'isLarge',
+      objectMetadataId: OBJECT_METADATA_ID,
+      type: FieldMetadataType.BOOLEAN,
+      formula: { expression: 'employees > 1000', evaluation: 'QUERY_TIME' },
     }),
     flatEntityMapsToMutate: flatFieldMetadataMaps,
   });
@@ -76,6 +87,19 @@ describe('compileValidationRuleTreeOrThrow', () => {
     expect(
       compile({ expression: 'headcount > 10', isActive: false }),
     ).toMatchObject({ left: { type: 'VARIABLE', path: 'headcount' } });
+  });
+
+  it('should reject an active rule that reads a formula computed on read', () => {
+    expect(() =>
+      compile({ expression: 'employees > 10 or isLarge', isActive: true }),
+    ).toThrow('"isLarge" is a formula computed on read');
+  });
+
+  it('should keep an inactive rule that reads a formula computed on read', () => {
+    expect(compile({ expression: 'isLarge', isActive: false })).toEqual({
+      type: 'FIELD',
+      fieldUniversalIdentifier: 'is-large-universal-identifier',
+    });
   });
 
   it('should reject an inactive rule that does not parse', () => {

@@ -22,6 +22,7 @@ export const crossEntityTransversalValidation = ({
   fromFlatFieldMetadataMaps,
   fromFlatFieldMetadataOptionMaps,
   workspaceFlatIndexMaps,
+  workspaceFlatRowLevelPermissionPredicateMaps,
   buildOptions,
 }: {
   optimisticUniversalFlatMaps: AllUniversalFlatEntityMaps;
@@ -38,6 +39,7 @@ export const crossEntityTransversalValidation = ({
     | MetadataUniversalFlatEntityMaps<'fieldMetadataOption'>
     | undefined;
   workspaceFlatIndexMaps?: MetadataUniversalFlatEntityMaps<'index'>;
+  workspaceFlatRowLevelPermissionPredicateMaps?: MetadataUniversalFlatEntityMaps<'rowLevelPermissionPredicate'>;
 }): OrchestratorFailureReport => {
   const crossEntityFailureReport = EMPTY_ORCHESTRATOR_FAILURE_REPORT();
 
@@ -60,6 +62,7 @@ export const crossEntityTransversalValidation = ({
   const { fieldMetadata } =
     validateFieldMetadataNotUsedByRowLevelPermissionPredicateCrossEntity({
       fromFlatFieldMetadataMaps,
+      workspaceFlatRowLevelPermissionPredicateMaps,
       optimisticUniversalFlatMaps,
       orchestratorActionsReport,
     });

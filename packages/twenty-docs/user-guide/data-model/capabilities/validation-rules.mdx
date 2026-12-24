@@ -134,7 +134,7 @@ Return to **Settings → Data Model → your object → Settings → Validation 
 - **Disable:** In **Danger zone**, click **Disable** to stop enforcing the rule while keeping its configuration. Click **Enable** to enforce it again.
 - **Delete:** In **Danger zone**, click **Delete** and confirm to permanently remove the rule. Existing records are not changed.
 
-Deactivating or deleting a field used in a condition also deactivates the rules that read it. Review those rules before enabling them again.
+A condition cannot read a [formula field computed on read](/user-guide/data-model/capabilities/formula-fields#choose-when-the-value-is-computed). Deactivating or deleting a field used in a condition, or switching its formula to **On read**, also deactivates the rules that read it. Review those rules before enabling them again.
 
 To define validation rules in an app, see the [developer guide](/developers/extend/apps/data/validation-rules).
 

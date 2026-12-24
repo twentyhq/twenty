@@ -2,6 +2,7 @@ import { msg, t } from '@lingui/core/macro';
 import { isDefined } from 'twenty-shared/utils';
 
 import { FieldMetadataExceptionCode } from 'src/engine/metadata-modules/field-metadata/field-metadata.exception';
+import { findFlatFieldMetadatasSwitchedToComputedOnRead } from 'src/engine/metadata-modules/flat-field-metadata/validators/utils/find-flat-field-metadatas-switched-to-computed-on-read.util';
 import {
   type OrchestratorActionsReport,
   type OrchestratorFailureReport,
@@ -11,13 +12,11 @@ import { type MetadataUniversalFlatEntityMaps } from 'src/engine/workspace-manag
 import { getEmptyFlatEntityValidationError } from 'src/engine/workspace-manager/workspace-migration/workspace-migration-builder/builders/utils/get-flat-entity-validation-error.util';
 
 const groupWorkspaceMemberSidePredicatesByFieldUniversalIdentifier = (
-  flatRowLevelPermissionPredicateMaps: AllUniversalFlatEntityMaps['flatRowLevelPermissionPredicateMaps'],
+  predicateByUniversalIdentifier: MetadataUniversalFlatEntityMaps<'rowLevelPermissionPredicate'>['byUniversalIdentifier'],
 ): Map<string, string[]> => {
   const predicateUniversalIdentifiersByField = new Map<string, string[]>();
 
-  for (const predicate of Object.values(
-    flatRowLevelPermissionPredicateMaps.byUniversalIdentifier,
-  )) {
+  for (const predicate of Object.values(predicateByUniversalIdentifier)) {
     if (!isDefined(predicate)) {
       continue;
     }
@@ -44,15 +43,23 @@ const groupWorkspaceMemberSidePredicatesByFieldUniversalIdentifier = (
 export const validateFieldMetadataNotUsedByRowLevelPermissionPredicateCrossEntity =
   ({
     fromFlatFieldMetadataMaps,
-    optimisticUniversalFlatMaps,
+    workspaceFlatRowLevelPermissionPredicateMaps,
+    optimisticUniversalFlatMaps: {
+      flatFieldMetadataMaps,
+      flatRowLevelPermissionPredicateMaps,
+    },
     orchestratorActionsReport,
   }: {
     fromFlatFieldMetadataMaps:
       | MetadataUniversalFlatEntityMaps<'fieldMetadata'>
       | undefined;
+    workspaceFlatRowLevelPermissionPredicateMaps?: Pick<
+      MetadataUniversalFlatEntityMaps<'rowLevelPermissionPredicate'>,
+      'byUniversalIdentifier'
+    >;
     optimisticUniversalFlatMaps: Pick<
       AllUniversalFlatEntityMaps,
-      'flatRowLevelPermissionPredicateMaps'
+      'flatFieldMetadataMaps' | 'flatRowLevelPermissionPredicateMaps'
     >;
     orchestratorActionsReport: Pick<
       OrchestratorActionsReport,
@@ -66,10 +73,25 @@ export const validateFieldMetadataNotUsedByRowLevelPermissionPredicateCrossEntit
       fieldMetadata: [],
     };
 
-    const deletedFieldActions = orchestratorActionsReport.fieldMetadata.delete;
+    const fieldActionsToValidate = [
+      ...orchestratorActionsReport.fieldMetadata.delete.map(
+        ({ universalIdentifier }) => ({
+          type: 'delete' as const,
+          universalIdentifier,
+        }),
+      ),
+      ...findFlatFieldMetadatasSwitchedToComputedOnRead({
+        fromFlatFieldMetadataMaps,
+        flatFieldMetadataMaps,
+        orchestratorActionsReport,
+      }).map(({ universalIdentifier }) => ({
+        type: 'update' as const,
+        universalIdentifier,
+      })),
+    ];
 
     if (
-      deletedFieldActions.length === 0 ||
+      fieldActionsToValidate.length === 0 ||
       !isDefined(fromFlatFieldMetadataMaps)
     ) {
       return validationErrors;
@@ -91,16 +113,18 @@ export const validateFieldMetadataNotUsedByRowLevelPermissionPredicateCrossEntit
       ),
     );
 
+    const predicateByUniversalIdentifier = {
+      ...workspaceFlatRowLevelPermissionPredicateMaps?.byUniversalIdentifier,
+      ...flatRowLevelPermissionPredicateMaps.byUniversalIdentifier,
+    };
     const workspaceMemberSidePredicatesByField =
       groupWorkspaceMemberSidePredicatesByFieldUniversalIdentifier(
-        optimisticUniversalFlatMaps.flatRowLevelPermissionPredicateMaps,
+        predicateByUniversalIdentifier,
       );
 
-    for (const deleteAction of deletedFieldActions) {
+    for (const { type, universalIdentifier } of fieldActionsToValidate) {
       const fromFlatFieldMetadata =
-        fromFlatFieldMetadataMaps.byUniversalIdentifier[
-          deleteAction.universalIdentifier
-        ];
+        fromFlatFieldMetadataMaps.byUniversalIdentifier[universalIdentifier];
 
       if (
         !isDefined(fromFlatFieldMetadata) ||
@@ -116,9 +140,8 @@ export const validateFieldMetadataNotUsedByRowLevelPermissionPredicateCrossEntit
           ...fromFlatFieldMetadata.rowLevelPermissionPredicateUniversalIdentifiers,
           ...fromFlatFieldMetadata.relationRowLevelPermissionPredicateUniversalIdentifiers,
           ...fromFlatFieldMetadata.workspaceMemberRowLevelPermissionPredicateUniversalIdentifiers,
-          ...(workspaceMemberSidePredicatesByField.get(
-            deleteAction.universalIdentifier,
-          ) ?? []),
+          ...(workspaceMemberSidePredicatesByField.get(universalIdentifier) ??
+            []),
         ].filter((predicateUniversalIdentifier) => {
           if (
             deletedPredicateUniversalIdentifiers.has(
@@ -130,8 +153,7 @@ export const validateFieldMetadataNotUsedByRowLevelPermissionPredicateCrossEntit
 
           // Predicates of a deleted role or object go with it through the database
           const predicate =
-            optimisticUniversalFlatMaps.flatRowLevelPermissionPredicateMaps
-              .byUniversalIdentifier[predicateUniversalIdentifier];
+            predicateByUniversalIdentifier[predicateUniversalIdentifier];
 
           return !(
             isDefined(predicate) &&
@@ -153,20 +175,28 @@ export const validateFieldMetadataNotUsedByRowLevelPermissionPredicateCrossEntit
 
       const failedValidation = getEmptyFlatEntityValidationError({
         flatEntityMinimalInformation: {
-          universalIdentifier: deleteAction.universalIdentifier,
+          universalIdentifier,
           name: fieldName,
           objectMetadataUniversalIdentifier:
             fromFlatFieldMetadata.objectMetadataUniversalIdentifier,
         },
         metadataName: 'fieldMetadata',
-        type: 'delete',
+        type,
       });
 
-      failedValidation.errors.push({
-        code: FieldMetadataExceptionCode.FIELD_MUTATION_NOT_ALLOWED,
-        message: t`Field ${fieldName} is used by ${survivingPredicateCount} row-level permission predicate(s)`,
-        userFriendlyMessage: msg`Remove the row-level permission rules that use this field before deleting it`,
-      });
+      failedValidation.errors.push(
+        type === 'delete'
+          ? {
+              code: FieldMetadataExceptionCode.FIELD_MUTATION_NOT_ALLOWED,
+              message: t`Field ${fieldName} is used by ${survivingPredicateCount} row-level permission predicate(s)`,
+              userFriendlyMessage: msg`Remove the row-level permission rules that use this field before deleting it`,
+            }
+          : {
+              code: FieldMetadataExceptionCode.FIELD_MUTATION_NOT_ALLOWED,
+              message: t`Formula field ${fieldName} cannot be computed on read while used by ${survivingPredicateCount} row-level permission predicate(s)`,
+              userFriendlyMessage: msg`Remove the row-level permission rules that use this formula before computing it on read`,
+            },
+      );
 
       validationErrors.fieldMetadata.push(failedValidation);
     }

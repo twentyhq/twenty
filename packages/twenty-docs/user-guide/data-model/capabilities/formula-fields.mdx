@@ -71,7 +71,7 @@ These functions read a relation to many records, such as the people of a company
 
 Each option has limits:
 
-- **On read** values are not sent to workflow triggers or webhooks, and other formulas cannot read them. Sorting and filtering by them can be slow on large objects.
+- **On read** values are not sent to workflow triggers or webhooks, and other formulas, validation rules, and row-level permissions cannot read them. Sorting and filtering by them can be slow on large objects.
 - **On save** formulas can only read their own record, not related ones. They cannot read a formula computed in the background.
 - **In background** is the only option for formulas that summarize related records.
 - Only **On read** formulas can use `now` or `updatedAt`.

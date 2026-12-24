@@ -96,6 +96,8 @@ A rule can read fields you declare, and the [system fields](/developers/extend/a
 | A workspace renames a field outside your app | The sync succeeds and keeps the rule under the new name, which `twenty app pull` writes back |
 | A new or edited rule names a field that doesn't exist | The sync fails |
 | A workspace deletes the rule's error field | The sync succeeds and the rule is no longer attached to that field |
+| A rule reads a formula of your app computed on read (`QUERY_TIME`) | The sync fails with an error naming the rule and the formula |
+| A rule reads a formula outside your app computed on read | The sync succeeds and the rule stays off |
 
 A sync keeps an existing rule's `isActive`, so a rule a workspace admin turned off stays off. Only new rules start on.
 

@@ -1,7 +1,13 @@
 /* @license Enterprise */
 
-import { type FieldMetadataType } from 'twenty-shared/types';
-import { isDefined } from 'twenty-shared/utils';
+import {
+  type FieldMetadataFormula,
+  type FieldMetadataType,
+} from 'twenty-shared/types';
+import {
+  isDefined,
+  isQueryTimeFormulaFieldMetadata,
+} from 'twenty-shared/utils';
 
 import {
   type OverridableFlatEntity,
@@ -14,6 +20,7 @@ type ValidationRuleFieldState = OverridableFlatEntity & {
   name: string;
   type: FieldMetadataType;
   isActive: boolean;
+  formula?: FieldMetadataFormula | null;
 };
 
 const isFieldActive = (field: ValidationRuleFieldState): boolean =>
@@ -46,8 +53,13 @@ export const computeValidationRuleFieldChanges = ({
     const isRetyped = existingField.type !== updatedField.type;
     const isDeactivated =
       isFieldActive(existingField) && !isFieldActive(updatedField);
+    const isSwitchedToComputedOnRead =
+      isQueryTimeFormulaFieldMetadata(updatedField) &&
+      !isQueryTimeFormulaFieldMetadata(existingField);
+    const shouldDisableRulesReadingField =
+      isRetyped || isDeactivated || isSwitchedToComputedOnRead;
 
-    if (!isRenamed && !isRetyped && !isDeactivated) {
+    if (!isRenamed && !shouldDisableRulesReadingField) {
       return [];
     }
 
@@ -55,7 +67,7 @@ export const computeValidationRuleFieldChanges = ({
       {
         fieldUniversalIdentifier: updatedField.universalIdentifier,
         newFieldName: isRenamed ? updatedField.name : null,
-        shouldDisableRulesReadingField: isRetyped || isDeactivated,
+        shouldDisableRulesReadingField,
         isDeleted: false,
       },
     ];

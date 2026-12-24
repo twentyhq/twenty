@@ -12,6 +12,7 @@ export const deleteOneFieldMetadata = async ({
   input,
   gqlFields,
   expectToFail,
+  token,
 }: PerformMetadataQueryParams<DeleteOneFieldFactoryInput>) => {
   const graphqlOperation = deleteOneFieldMetadataQueryFactory({
     input,
@@ -20,7 +21,7 @@ export const deleteOneFieldMetadata = async ({
 
   await waitForDeferredWorkspaceOperationsOrThrow();
 
-  const response = await makeMetadataApiRequest(graphqlOperation);
+  const response = await makeMetadataApiRequest(graphqlOperation, token);
 
   if (expectToFail === true) {
     warnIfNoErrorButExpectedToFail({

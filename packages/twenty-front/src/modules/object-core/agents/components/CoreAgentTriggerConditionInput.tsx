@@ -24,6 +24,7 @@ export const CoreAgentTriggerConditionInput = ({
   const { t } = useLingui();
   const { fields, editorFields } = useValidationRuleFields({
     objectMetadataItem,
+    shouldOfferComputedOnReadFields: true,
   });
 
   if (isReadOnly && !isNonEmptyString(condition)) {

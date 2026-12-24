@@ -5,7 +5,11 @@ import {
   RecordFilterGroupLogicalOperator,
   StandardObjectNameSingular,
 } from 'twenty-shared/types';
-import { getFilterTypeFromFieldType, isDefined } from 'twenty-shared/utils';
+import {
+  getFilterTypeFromFieldType,
+  isDefined,
+  isQueryTimeFormulaFieldMetadata,
+} from 'twenty-shared/utils';
 import { doNotTranslate } from 'twenty-shared/i18n';
 import { v7 } from 'uuid';
 
@@ -62,10 +66,11 @@ export const useRuleConditionFilterActions = ({
     const availableFieldMetadataItemsForRls =
       availableFieldMetadataItemsForFilter.filter((fieldMetadataItem) => {
         return (
-          RULE_CONDITION_FIELD_TYPES.includes(fieldMetadataItem.type) ||
-          (fieldMetadataItem.type === FieldMetadataType.RELATION &&
-            fieldMetadataItem.relation?.targetObjectMetadata.nameSingular ===
-              StandardObjectNameSingular.WorkspaceMember)
+          !isQueryTimeFormulaFieldMetadata(fieldMetadataItem) &&
+          (RULE_CONDITION_FIELD_TYPES.includes(fieldMetadataItem.type) ||
+            (fieldMetadataItem.type === FieldMetadataType.RELATION &&
+              fieldMetadataItem.relation?.targetObjectMetadata.nameSingular ===
+                StandardObjectNameSingular.WorkspaceMember))
         );
       });
 

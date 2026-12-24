@@ -1,10 +1,8 @@
 import { msg, t } from '@lingui/core/macro';
-import {
-  isDefined,
-  isQueryTimeFormulaFieldMetadata,
-} from 'twenty-shared/utils';
+import { isDefined } from 'twenty-shared/utils';
 
 import { FieldMetadataExceptionCode } from 'src/engine/metadata-modules/field-metadata/field-metadata.exception';
+import { findFlatFieldMetadatasSwitchedToComputedOnRead } from 'src/engine/metadata-modules/flat-field-metadata/validators/utils/find-flat-field-metadatas-switched-to-computed-on-read.util';
 import {
   type OrchestratorActionsReport,
   type OrchestratorFailureReport,
@@ -41,22 +39,11 @@ export const validateFieldMetadataComputedOnReadNotIndexedCrossEntity = ({
   };
 
   const fieldsSwitchedToComputedOnRead =
-    orchestratorActionsReport.fieldMetadata.update
-      .filter(({ update }) => 'formula' in update)
-      .map(
-        ({ universalIdentifier }) =>
-          flatFieldMetadataMaps.byUniversalIdentifier[universalIdentifier],
-      )
-      .filter(isDefined)
-      .filter(
-        (flatFieldMetadata) =>
-          isQueryTimeFormulaFieldMetadata(flatFieldMetadata) &&
-          !isQueryTimeFormulaFieldMetadata(
-            fromFlatFieldMetadataMaps?.byUniversalIdentifier[
-              flatFieldMetadata.universalIdentifier
-            ] ?? {},
-          ),
-      );
+    findFlatFieldMetadatasSwitchedToComputedOnRead({
+      fromFlatFieldMetadataMaps,
+      flatFieldMetadataMaps,
+      orchestratorActionsReport,
+    });
 
   if (fieldsSwitchedToComputedOnRead.length === 0) {
     return validationErrors;

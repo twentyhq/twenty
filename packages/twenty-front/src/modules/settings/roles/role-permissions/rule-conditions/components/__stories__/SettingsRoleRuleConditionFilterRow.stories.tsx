@@ -1,3 +1,4 @@
+import { metadataStoreState } from '@/metadata-store/states/metadataStoreState';
 import { useObjectMetadataItem } from '@/object-metadata/hooks/useObjectMetadataItem';
 import { AdvancedFilterContext } from '@/object-record/advanced-filter/states/context/AdvancedFilterContext';
 import { getAdvancedFilterObjectFilterDropdownComponentInstanceId } from '@/object-record/advanced-filter/utils/getAdvancedFilterObjectFilterDropdownComponentInstanceId';
@@ -10,9 +11,13 @@ import { currentRecordFiltersComponentState } from '@/object-record/record-filte
 import { type RecordFilter } from '@/object-record/record-filter/types/RecordFilter';
 import { SettingsRoleRuleConditionFilterRow } from '@/settings/roles/role-permissions/rule-conditions/components/SettingsRoleRuleConditionFilterRow';
 import { styled } from '@linaria/react';
-import { type Meta, type StoryObj } from '@storybook/react-vite';
+import {
+  type Decorator,
+  type Meta,
+  type StoryObj,
+} from '@storybook/react-vite';
 import { useAtomValue, useStore } from 'jotai';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { expect, userEvent, waitFor, within } from 'storybook/test';
 import {
   RecordFilterGroupLogicalOperator,
@@ -127,6 +132,32 @@ const PermissionFilterStory = () => {
   );
 };
 
+const CustomerProfileComputedOnReadDecorator: Decorator = (Story) => {
+  const store = useStore();
+  const [isFormulaSet, setIsFormulaSet] = useState(false);
+
+  useEffect(() => {
+    store.set(metadataStoreState.atomFamily('fieldMetadataItems'), (entry) => ({
+      ...entry,
+      current: entry.current.map((fieldMetadataItem) =>
+        'name' in fieldMetadataItem &&
+        fieldMetadataItem.name === 'idealCustomerProfile'
+          ? {
+              ...fieldMetadataItem,
+              formula: {
+                expression: 'employees > 100',
+                evaluation: 'QUERY_TIME',
+              },
+            }
+          : fieldMetadataItem,
+      ),
+    }));
+    setIsFormulaSet(true);
+  }, [store]);
+
+  return isFormulaSet ? <Story /> : <></>;
+};
+
 const meta = {
   title: 'Settings/Roles/RecordLevelPermissionFilterRow',
   component: PermissionFilterStory,
@@ -169,6 +200,22 @@ export const CompositeFieldPage: Story = {
     );
     await waitFor(() => expect(dialog).not.toBeInTheDocument());
     expect(await canvas.findByText('Address / City')).toBeVisible();
+  },
+};
+
+export const FormulaComputedOnReadIsDisabled: Story = {
+  decorators: [CustomerProfileComputedOnReadDecorator],
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const body = within(canvasElement.ownerDocument.body);
+    await userEvent.click(await canvas.findByRole('button', { name: 'Name' }));
+    const dropdown = within(
+      await body.findByRole('dialog', { name: 'Select a filter field' }),
+    );
+    const formulaOption = await dropdown.findByRole('button', { name: /ICP/ });
+    expect(formulaOption).toBeDisabled();
+    expect(formulaOption).toHaveTextContent('Computed on read');
+    expect(dropdown.getAllByRole('button').at(-1)).toBe(formulaOption);
   },
 };
 

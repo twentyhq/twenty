@@ -15,6 +15,7 @@ import {
   buildExpressionFieldPrinter,
   compileValidationRuleExpression,
   isDefined,
+  isNonEmptyArray,
   parseExpressionNode,
   resolveExpressionFieldReferences,
 } from 'twenty-shared/utils';
@@ -31,6 +32,7 @@ import { isSystemSideEffectFlatEntity } from 'src/engine/metadata-modules/flat-e
 import { isMorphOrRelationUniversalFlatFieldMetadata } from 'src/engine/metadata-modules/flat-field-metadata/utils/is-morph-or-relation-flat-field-metadata.util';
 import { buildReservedSystemFlatFieldMetadatasForCustomObject } from 'src/engine/metadata-modules/object-metadata/utils/build-reserved-system-flat-field-metadatas-for-custom-object.util';
 import { resolveEffectiveFlatEntityProperty } from 'src/engine/metadata-modules/overrides/utils/resolve-effective-flat-entity-property.util';
+import { listComputedOnReadFieldsReadByValidationRule } from 'src/engine/metadata-modules/validation-rule/utils/list-computed-on-read-fields-read-by-validation-rule.util';
 import { listValidationRuleReadFieldUniversalIdentifiers } from 'src/engine/metadata-modules/validation-rule/utils/list-validation-rule-read-field-universal-identifiers.util';
 import { type UniversalFlatFieldMetadata } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-field-metadata.type';
 import { type UniversalFlatValidationRule } from 'src/engine/workspace-manager/workspace-migration/universal-flat-entity/types/universal-flat-validation-rule.type';
@@ -235,6 +237,18 @@ const buildFieldRemovedFromApplicationException = ({
     ApplicationExceptionCode.INVALID_INPUT,
   );
 
+const buildFieldComputedOnReadException = ({
+  validationRuleName,
+  fieldName,
+}: {
+  validationRuleName: string;
+  fieldName: string;
+}): ApplicationException =>
+  new ApplicationException(
+    `Validation rule "${validationRuleName}" uses the formula "${fieldName}", which is computed on read. Update the rule's expression or compute the formula on save or in the background.`,
+    ApplicationExceptionCode.INVALID_INPUT,
+  );
+
 const buildTree = ({
   expression,
   fields,
@@ -421,6 +435,9 @@ export const addValidationRuleManifestsToFlatEntityMapsOrThrow = ({
     existingAllFlatEntityMaps,
     toAllUniversalFlatEntityMaps,
   });
+  const fieldAfterSyncByUniversalIdentifier = Object.fromEntries(
+    fieldsAfterSync.map((field) => [field.universalIdentifier, field]),
+  );
   const fieldsAfterSyncByObjectUniversalIdentifier =
     groupFieldsByObjectUniversalIdentifier(fieldsAfterSync);
   const activeFieldsByObjectUniversalIdentifier =
@@ -465,6 +482,23 @@ export const addValidationRuleManifestsToFlatEntityMapsOrThrow = ({
       existingAllFlatEntityMaps,
     });
 
+    const computedOnReadFields = listComputedOnReadFieldsReadByValidationRule({
+      tree,
+      fieldByUniversalIdentifier: fieldAfterSyncByUniversalIdentifier,
+    });
+    const ownComputedOnReadField = computedOnReadFields.find(
+      (field) =>
+        field.applicationUniversalIdentifier ===
+        ownerFlatApplication.universalIdentifier,
+    );
+
+    if (isActive && isDefined(ownComputedOnReadField)) {
+      throw buildFieldComputedOnReadException({
+        validationRuleName: validationRuleManifest.name,
+        fieldName: ownComputedOnReadField.name,
+      });
+    }
+
     const isErrorFieldDetached = isErrorFieldDetachedByWorkspace({
       validationRuleManifest,
       existingFlatValidationRule,
@@ -482,7 +516,7 @@ export const addValidationRuleManifestsToFlatEntityMapsOrThrow = ({
               : {}),
           },
           tree,
-          isActive,
+          isActive: isActive && !isNonEmptyArray(computedOnReadFields),
           applicationUniversalIdentifier:
             ownerFlatApplication.universalIdentifier,
           now,
