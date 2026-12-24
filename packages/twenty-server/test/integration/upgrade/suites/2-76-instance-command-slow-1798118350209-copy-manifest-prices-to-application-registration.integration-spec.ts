@@ -36,7 +36,7 @@ describe('2-76 slow instance command 1798118350209 - copy manifest prices to app
 
     await globalThis.testDataSource.query(
       `INSERT INTO "core"."applicationRegistration"
-         ("id", "universalIdentifier", "name", "oAuthClientId", "manifest", "billingPrices", "ownerWorkspaceId")
+         ("id", "universalIdentifier", "name", "oAuthClientId", "manifest", "billingPrices", "workspaceId")
        VALUES ($1, $2, 'Manifest prices copy', $3, $4, $5, $6)`,
       [
         id,

@@ -24,7 +24,7 @@ export class CopyManifestPricesToApplicationRegistrationSlowInstanceCommand
        WHERE registration."manifest" IS NOT NULL
          AND NOT EXISTS (
            SELECT 1 FROM "core"."featureFlag" "featureFlag"
-           WHERE "featureFlag"."workspaceId" = registration."ownerWorkspaceId"
+           WHERE "featureFlag"."workspaceId" = registration."workspaceId"
              AND "featureFlag"."key" = 'IS_APPLICATION_REGISTRATION_PRICING_ENABLED'
              AND "featureFlag"."value" = true
          )`,
