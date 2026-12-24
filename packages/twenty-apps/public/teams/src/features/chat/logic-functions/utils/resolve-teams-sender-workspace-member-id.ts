@@ -7,17 +7,42 @@ import { TEAMS_USER_LINK_SOURCE } from 'src/features/chat/logic-functions/consta
 import { createTeamsUserLink } from 'src/features/chat/logic-functions/data/create-teams-user-link';
 import { findTeamsUserLinkWorkspaceMemberId } from 'src/features/chat/logic-functions/data/find-teams-user-link-workspace-member-id';
 import { findWorkspaceMemberIdByEmail } from 'src/features/chat/logic-functions/data/find-workspace-member-id-by-email';
-import { type TeamsConversationMember } from 'src/features/chat/logic-functions/types/teams-conversation-member.type';
+import { fetchCurrentWorkspaceIdOrThrow } from 'src/features/chat/logic-functions/utils/fetch-current-workspace-id-or-throw';
 import { getTeamsConversationMember } from 'src/features/chat/logic-functions/utils/get-teams-conversation-member';
+import { isTeamsTenantHeldByWorkspace } from 'src/features/chat/logic-functions/utils/is-teams-tenant-held-by-workspace';
 import { normalizeTeamsServiceUrl } from 'src/features/chat/logic-functions/utils/normalize-teams-service-url';
 
-const isMemberOfClaimedTenant = ({
-  member,
+const findLinkedWorkspaceMemberId = async ({
+  client,
+  teamsTenantId,
+  teamsUserAadObjectId,
+}: {
+  client: Pick<CoreApiClient, 'query'>;
+  teamsTenantId: string;
+  teamsUserAadObjectId: string | undefined;
+}): Promise<string | undefined> =>
+  isNonEmptyString(teamsUserAadObjectId)
+    ? await findTeamsUserLinkWorkspaceMemberId({
+        client,
+        teamsTenantId,
+        teamsUserAadObjectId,
+      })
+    : undefined;
+
+// An external sender in a shared channel arrives under the host tenant; they
+// can only be trusted when their home tenant is connected to this workspace too
+const isSenderTenantTrusted = async ({
+  senderTenantId,
   teamsTenantId,
 }: {
-  member: TeamsConversationMember;
+  senderTenantId: string;
   teamsTenantId: string;
-}): boolean => member.tenantId === teamsTenantId;
+}): Promise<boolean> =>
+  senderTenantId === teamsTenantId ||
+  (await isTeamsTenantHeldByWorkspace({
+    tenantId: senderTenantId,
+    workspaceId: await fetchCurrentWorkspaceIdOrThrow(),
+  }));
 
 export const resolveTeamsSenderWorkspaceMemberId = async ({
   client,
@@ -38,16 +63,14 @@ export const resolveTeamsSenderWorkspaceMemberId = async ({
   teamsTenantId: string;
   accessToken: string;
 }): Promise<string | undefined> => {
-  if (isNonEmptyString(teamsUserAadObjectId)) {
-    const linkedWorkspaceMemberId = await findTeamsUserLinkWorkspaceMemberId({
-      client,
-      teamsTenantId,
-      teamsUserAadObjectId,
-    });
+  const linkedWorkspaceMemberId = await findLinkedWorkspaceMemberId({
+    client,
+    teamsTenantId,
+    teamsUserAadObjectId,
+  });
 
-    if (isDefined(linkedWorkspaceMemberId)) {
-      return linkedWorkspaceMemberId;
-    }
+  if (isDefined(linkedWorkspaceMemberId)) {
+    return linkedWorkspaceMemberId;
   }
 
   const member = await getTeamsConversationMember({
@@ -57,8 +80,25 @@ export const resolveTeamsSenderWorkspaceMemberId = async ({
     accessToken,
   });
 
-  if (!isMemberOfClaimedTenant({ member, teamsTenantId })) {
+  const senderTenantId = member.tenantId;
+
+  if (
+    !isNonEmptyString(senderTenantId) ||
+    !(await isSenderTenantTrusted({ senderTenantId, teamsTenantId }))
+  ) {
     return undefined;
+  }
+
+  if (senderTenantId !== teamsTenantId) {
+    const externalLinkedWorkspaceMemberId = await findLinkedWorkspaceMemberId({
+      client,
+      teamsTenantId: senderTenantId,
+      teamsUserAadObjectId,
+    });
+
+    if (isDefined(externalLinkedWorkspaceMemberId)) {
+      return externalLinkedWorkspaceMemberId;
+    }
   }
 
   const email = [member.email, member.userPrincipalName].find(isNonEmptyString);
@@ -77,7 +117,7 @@ export const resolveTeamsSenderWorkspaceMemberId = async ({
       client,
       name: member.name,
       email,
-      teamsTenantId,
+      teamsTenantId: senderTenantId,
       teamsUserAadObjectId,
       workspaceMemberId,
       source: TEAMS_USER_LINK_SOURCE.AUTO,

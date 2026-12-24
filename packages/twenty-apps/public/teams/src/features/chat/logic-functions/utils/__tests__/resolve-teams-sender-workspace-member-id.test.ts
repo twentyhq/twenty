@@ -7,12 +7,24 @@ const {
   findWorkspaceMemberIdByEmailMock,
   findTeamsUserLinkWorkspaceMemberIdMock,
   createTeamsUserLinkMock,
+  isTeamsTenantHeldByWorkspaceMock,
 } = vi.hoisted(() => ({
   getTeamsConversationMemberMock: vi.fn(),
   findWorkspaceMemberIdByEmailMock: vi.fn(),
   findTeamsUserLinkWorkspaceMemberIdMock: vi.fn(),
   createTeamsUserLinkMock: vi.fn(),
+  isTeamsTenantHeldByWorkspaceMock: vi.fn(),
 }));
+
+vi.mock(
+  'src/features/chat/logic-functions/utils/is-teams-tenant-held-by-workspace',
+  () => ({ isTeamsTenantHeldByWorkspace: isTeamsTenantHeldByWorkspaceMock }),
+);
+
+vi.mock(
+  'src/features/chat/logic-functions/utils/fetch-current-workspace-id-or-throw',
+  () => ({ fetchCurrentWorkspaceIdOrThrow: async () => 'workspace-id' }),
+);
 
 vi.mock(
   'src/features/chat/logic-functions/utils/get-teams-conversation-member',
@@ -62,6 +74,7 @@ describe('resolveTeamsSenderWorkspaceMemberId', () => {
     findWorkspaceMemberIdByEmailMock.mockResolvedValue('workspace-member-id');
     findTeamsUserLinkWorkspaceMemberIdMock.mockResolvedValue(undefined);
     createTeamsUserLinkMock.mockResolvedValue(undefined);
+    isTeamsTenantHeldByWorkspaceMock.mockResolvedValue(false);
   });
 
   it('should resolve a manual link from the activity object id without reading the roster or the email', async () => {
@@ -183,6 +196,53 @@ describe('resolveTeamsSenderWorkspaceMemberId', () => {
 
     expect(await resolve()).toBeUndefined();
     expect(findWorkspaceMemberIdByEmailMock).not.toHaveBeenCalled();
+  });
+
+  it('should resolve an external shared channel sender from a link in their own connected tenant', async () => {
+    getTeamsConversationMemberMock.mockResolvedValue({
+      id: '29:user-id',
+      tenantId: 'external-tenant-id',
+      email: 'jane@contoso.com',
+    });
+    isTeamsTenantHeldByWorkspaceMock.mockResolvedValue(true);
+    findTeamsUserLinkWorkspaceMemberIdMock.mockImplementation(
+      async ({ teamsTenantId }: { teamsTenantId: string }) =>
+        teamsTenantId === 'external-tenant-id'
+          ? 'linked-workspace-member-id'
+          : undefined,
+    );
+
+    expect(await resolve('aad-object-id', 'channel')).toBe(
+      'linked-workspace-member-id',
+    );
+    expect(isTeamsTenantHeldByWorkspaceMock).toHaveBeenCalledWith({
+      tenantId: 'external-tenant-id',
+      workspaceId: 'workspace-id',
+    });
+    expect(findWorkspaceMemberIdByEmailMock).not.toHaveBeenCalled();
+  });
+
+  it('should match an external shared channel sender by email and link them under their own tenant', async () => {
+    getTeamsConversationMemberMock.mockResolvedValue({
+      id: '29:user-id',
+      name: 'Jane Doe',
+      tenantId: 'external-tenant-id',
+      email: 'jane@contoso.com',
+    });
+    isTeamsTenantHeldByWorkspaceMock.mockResolvedValue(true);
+
+    expect(await resolve('aad-object-id', 'channel')).toBe(
+      'workspace-member-id',
+    );
+    expect(createTeamsUserLinkMock).toHaveBeenCalledExactlyOnceWith({
+      client: CLIENT,
+      name: 'Jane Doe',
+      email: 'jane@contoso.com',
+      teamsTenantId: 'external-tenant-id',
+      teamsUserAadObjectId: 'aad-object-id',
+      workspaceMemberId: 'workspace-member-id',
+      source: 'AUTO',
+    });
   });
 
   it('should not trust an email asserted by a tenant other than the claimed one', async () => {
