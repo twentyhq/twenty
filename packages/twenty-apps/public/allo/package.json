@@ -1,6 +1,6 @@
 {
   "name": "@twentyhq/allo",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Log Allo phone calls in Twenty as Calls.",
   "author": "Twenty",
   "license": "MIT",

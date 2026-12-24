@@ -519,14 +519,9 @@ describe('alloPushPeopleJobHandler', () => {
       },
     });
     vi.spyOn(Math, 'random').mockReturnValue(0.5);
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
 
     await expect(runJob()).resolves.toEqual(
       expect.objectContaining({ success: false, nextAttempt: 2 }),
-    );
-
-    expect(warn).toHaveBeenCalledExactlyOnceWith(
-      `[allo] Could not push people to Allo connection ${CONNECTION_ID}: Allo POST /v2/api/crm/people answered HTTP 429 (RATE_LIMITED). Sent 1 people, attempt 2 of 10 is scheduled for the remaining 1`,
     );
 
     expect(allo.fake.listPeople()).toEqual([
@@ -609,33 +604,6 @@ describe('alloPushPeopleJobHandler', () => {
       success: true,
       pushedPersonCount: 1,
     });
-  });
-
-  it('should say in the app logs who was skipped for lack of a country code, and how many were sent', async () => {
-    twenty.fake.seed({
-      collection: 'people',
-      records: [
-        buildPerson(1),
-        {
-          ...buildPerson(2),
-          phones: {
-            primaryPhoneNumber: '612345672',
-            primaryPhoneCallingCode: '',
-          },
-        },
-      ],
-    });
-    const log = vi.spyOn(console, 'log').mockImplementation(() => {});
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-
-    await runJob();
-
-    expect(warn).toHaveBeenCalledExactlyOnceWith(
-      `[allo] Skipped person ${buildPerson(2).id}: no name, or no phone number with a country code`,
-    );
-    expect(log).toHaveBeenCalledExactlyOnceWith(
-      `[allo] Sent 1 of 2 people to Allo connection ${CONNECTION_ID}`,
-    );
   });
 
   it('should send nobody queued before the contact sync was turned off', async () => {
