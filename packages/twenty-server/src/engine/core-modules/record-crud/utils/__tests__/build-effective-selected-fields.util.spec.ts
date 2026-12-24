@@ -95,6 +95,40 @@ const defaultSelectedFields: CommonSelectedFields = {
 };
 
 describe('buildEffectiveSelectedFields', () => {
+  describe('scope of a filtered preview', () => {
+    const preview = (filter: Record<string, unknown>) =>
+      buildEffectiveSelectedFields({
+        select: ['id'],
+        filter,
+        orderBy: undefined,
+        objectName: 'person',
+        flatObjectMetadataMaps: emptyFlatObjectMetadataMaps,
+        flatObjectMetadata: defaultFlatObjectMetadata,
+        flatFieldMetadataMaps: defaultFlatFieldMetadataMaps,
+        selectedFields: defaultSelectedFields,
+        selectableRelationFields: {},
+        unreadableFieldMetadataIds: new Set<string>(),
+      });
+
+    it('flags a wildcard once across composite and logical filters', () => {
+      const { warnings } = preview({
+        or: [
+          { name: { firstName: { ilike: '%Jo%' } } },
+          { email: { like: 'a_b' } },
+        ],
+      });
+
+      expect(warnings).toEqual([expect.stringContaining('with eq')]);
+    });
+
+    it.each([{ eq: '50%_off' }, { ilike: 'Jo' }, { like: '50\\%\\_off' }])(
+      'leaves literal matches alone for %o',
+      (condition) => {
+        expect(preview({ email: condition }).warnings).toEqual([]);
+      },
+    );
+  });
+
   describe('when select is ["*"] (wildcard case)', () => {
     it('should return all selectable fields excluding searchVector', () => {
       const { effectiveSelectedFields, warnings } =
