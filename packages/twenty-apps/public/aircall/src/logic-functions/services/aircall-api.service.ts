@@ -43,6 +43,22 @@ export class AircallApiService {
     return body.company.name;
   }
 
+  async findCallAudioUrlOrThrow(callId: string): Promise<string | null> {
+    const path = `/v1/calls/${callId}`;
+    const body = await this.requestOrThrow({ method: 'GET', path });
+
+    if (!isJsonRecord(body) || !isJsonRecord(body.call)) {
+      throw new AircallApiError({
+        request: `GET ${path}`,
+        reason: 'returned an unexpected response',
+      });
+    }
+
+    return (
+      [body.call.recording, body.call.voicemail].find(isNonEmptyString) ?? null
+    );
+  }
+
   async listWebhooksOldestFirstOrThrow(page = 1): Promise<AircallWebhook[]> {
     const path = `${AIRCALL_WEBHOOKS_PATH}?order=asc&per_page=50&page=${page}`;
     const body = await this.requestOrThrow({ method: 'GET', path });

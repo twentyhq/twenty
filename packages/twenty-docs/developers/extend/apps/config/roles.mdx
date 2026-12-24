@@ -65,8 +65,7 @@ flag an app declares comes with access to that app, or with its universal identi
 `permissionFlagUniversalIdentifiers`.
 
 `canAccessAllAgentChatChannels` is deprecated. Use `canAccessAllInboxChannels` in new
-roles. Existing manifests still work. If both names are present, their values must
-agree. The SDK writes the older key so earlier servers can read the grant.
+roles. Existing manifests still work. If both names are present, `canAccessAllInboxChannels` wins.
 
 `recordsPermissions` holds everything a role can do on records:
 
@@ -392,8 +391,7 @@ An app reads what is still waiting with its own token, through `findOneApplicati
 
 - `recordsPermissions.canReadAllRecords`, `canCreateAllRecords`, …: grants on every object.
 - `recordsPermissions.objects`: grants on one object, keyed by `objectUniversalIdentifier`, with the same `can…AllRecords` fields.
-- `canUpdateAllSettings`, `canAccessAllTools`, `canAccessAllApplications` and `canAccessAllInboxChannels`. For approval
-  events queued by earlier servers, read `canAccessAllInboxChannels ?? canAccessAllAgentChatChannels` from `approvedPermissions`.
+- `canUpdateAllSettings`, `canAccessAllTools`, `canAccessAllApplications` and `canAccessAllInboxChannels`.
 - `applicationPermissions`: access to one app, keyed by `applicationUniversalIdentifier`, with `canAccessApplication` and `canAccessAllPermissionFlags`.
 - `permissionFlagUniversalIdentifiers`: permission flags.
 
