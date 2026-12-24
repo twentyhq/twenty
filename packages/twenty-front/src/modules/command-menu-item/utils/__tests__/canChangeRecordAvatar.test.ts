@@ -1,10 +1,16 @@
 import { canChangeRecordAvatar } from '@/command-menu-item/utils/canChangeRecordAvatar';
-import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { type ObjectRecordsPermissions } from 'twenty-shared/types';
 import { FieldMetadataType } from '~/generated-metadata/graphql';
+import { getMockFieldMetadataItemOrThrow } from '~/testing/utils/getMockFieldMetadataItemOrThrow';
+import { getMockObjectMetadataItemOrThrow } from '~/testing/utils/getMockObjectMetadataItemOrThrow';
 
 const OBJECT_METADATA_ID = 'object-metadata-id';
 const IMAGE_IDENTIFIER_FIELD_METADATA_ID = 'image-identifier-field-metadata-id';
+
+const personJobTitleFieldMetadataItem = getMockFieldMetadataItemOrThrow({
+  objectMetadataItem: getMockObjectMetadataItemOrThrow('person'),
+  fieldName: 'jobTitle',
+});
 
 const buildObjectMetadataItem = (
   imageIdentifierFieldType: FieldMetadataType,
@@ -15,11 +21,11 @@ const buildObjectMetadataItem = (
   imageIdentifierFieldMetadataId: IMAGE_IDENTIFIER_FIELD_METADATA_ID,
   fields: [
     {
+      ...personJobTitleFieldMetadataItem,
       id: IMAGE_IDENTIFIER_FIELD_METADATA_ID,
       name: 'recordImage',
       type: imageIdentifierFieldType,
-      isUIEditable: true,
-    } as FieldMetadataItem,
+    },
   ],
 });
 
