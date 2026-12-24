@@ -1,3 +1,4 @@
+import { STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS } from 'twenty-sdk/define';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import scheduleRecallBotOnCallRecordingUpdateLogicFunction, {
@@ -154,14 +155,21 @@ describe('scheduleRecallBotOnCallRecordingUpdateHandler', () => {
   it('declares the pending-transition fields on the trigger so the server drops other updates', () => {
     expect(
       scheduleRecallBotOnCallRecordingUpdateLogicFunction.config
-        .databaseEventTriggerSettings,
+        .eventTriggerSettings,
     ).toEqual({
-      eventName: 'callRecording.updated',
-      updatedFields: [
-        'recordingRequestStatus',
-        'status',
-        'externalBotId',
-        'calendarEventId',
+      on: 'recordEvent',
+      objectUniversalIdentifier:
+        STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.callRecording.universalIdentifier,
+      action: 'updated',
+      watchedFieldUniversalIdentifiers: [
+        STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.callRecording.fields
+          .recordingRequestStatus.universalIdentifier,
+        STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.callRecording.fields.status
+          .universalIdentifier,
+        STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.callRecording.fields.externalBotId
+          .universalIdentifier,
+        STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.callRecording.fields.calendarEvent
+          .universalIdentifier,
       ],
     });
   });
