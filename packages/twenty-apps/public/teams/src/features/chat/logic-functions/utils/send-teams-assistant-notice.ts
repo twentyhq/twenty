@@ -1,6 +1,7 @@
 import { isNonEmptyString } from '@sniptt/guards';
 
 import { type TeamsActivitiesDispatchPayload } from 'src/features/chat/logic-functions/types/teams-activities-dispatch-payload.type';
+import { type TeamsActivityAttachment } from 'src/features/chat/logic-functions/types/teams-activity-attachment.type';
 import { type TeamsAssistantNoticeKind } from 'src/features/chat/logic-functions/types/teams-assistant-notice-kind.type';
 import { type TeamsSuggestedActions } from 'src/features/chat/logic-functions/types/teams-suggested-actions.type';
 import { isTeamsActivityAddressedToBot } from 'src/features/chat/logic-functions/utils/is-teams-activity-addressed-to-bot';
@@ -10,12 +11,14 @@ export const sendTeamsAssistantNotice = async ({
   payload,
   kind,
   text,
+  attachments,
   ttlMs,
   suggestedActions,
 }: {
   payload: TeamsActivitiesDispatchPayload;
   kind: TeamsAssistantNoticeKind;
-  text: string;
+  text?: string;
+  attachments?: TeamsActivityAttachment[];
   ttlMs: number;
   suggestedActions?: TeamsSuggestedActions;
 }): Promise<boolean> => {
@@ -34,6 +37,7 @@ export const sendTeamsAssistantNotice = async ({
     serviceUrl: payload.serviceUrl,
     conversationId,
     text,
+    attachments,
     suggestedActions,
   }).catch((error: unknown) => {
     console.warn(

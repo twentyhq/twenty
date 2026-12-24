@@ -1,6 +1,19 @@
 import { isDefined } from 'twenty-sdk/utils';
 
-type FakeRecord = { id: string; deletedAt?: string };
+import {
+  type FakeFilter,
+  isFakeRecordMatching,
+} from 'src/logic-functions/services/__tests__/is-fake-record-matching';
+
+type FakeRecord = {
+  id: string;
+  deletedAt?: string;
+  callId?: string;
+  personId?: string | null;
+  title?: string;
+};
+
+type FakeUpdate = { __args: { filter: FakeFilter; data: object } };
 
 type FakePerson = {
   id: string;
@@ -33,7 +46,9 @@ type FakeQuery = {
       };
     };
   };
-  callParticipants?: { __args: { filter: { id: { in: string[] } } } };
+  callParticipants?: {
+    __args: { filter: FakeFilter; first: number; after?: string };
+  };
   callRecordings?: {
     __args: { filter: { id: { in: string[] } | { eq: string } } };
   };
@@ -49,9 +64,9 @@ type FakeMutation = {
   createCall?: { __args: { data: FakeRecord; upsert: boolean } };
   createCallParticipants?: { __args: { data: FakeRecord[] } };
   createCallRecordings?: { __args: { data: FakeRecord[] } };
-  updateCallRecordings?: {
-    __args: { filter: { id: { eq: string } }; data: object };
-  };
+  updateCalls?: FakeUpdate;
+  updateCallParticipants?: FakeUpdate;
+  updateCallRecordings?: FakeUpdate;
   updateCallRecording?: { __args: { id: string; data: object } };
   createCallTargets?: { __args: { data: FakeRecord[] } };
 };
@@ -85,6 +100,34 @@ const findRecords = ({
   records: Map<string, FakeRecord>;
   ids: string[];
 }) => [...records.values()].filter(({ id }) => ids.includes(id));
+
+const findUndeletedCall = (callId: string | undefined) =>
+  [...calls.values()].find(
+    ({ id, deletedAt }) => id === callId && !isDefined(deletedAt),
+  );
+
+const updateRecords = ({
+  records,
+  update,
+}: {
+  records: Map<string, FakeRecord>;
+  update: FakeUpdate | undefined;
+}) => {
+  if (!isDefined(update)) {
+    return;
+  }
+
+  const { filter, data } = update.__args;
+
+  for (const record of records.values()) {
+    if (
+      !isDefined(record.deletedAt) &&
+      isFakeRecordMatching({ record, filter })
+    ) {
+      records.set(record.id, { ...record, ...data });
+    }
+  }
+};
 
 const isPersonMatching = ({
   person,
@@ -161,13 +204,26 @@ export const fakeCoreApi = {
         }
 
         if (isDefined(query.callParticipants)) {
+          const { filter, first, after } = query.callParticipants.__args;
+          const matchingParticipants = [...callParticipants.values()]
+            .map((participant) => ({
+              ...participant,
+              call: findUndeletedCall(participant.callId),
+              person: people.find(({ id }) => id === participant.personId),
+            }))
+            .filter((record) => isFakeRecordMatching({ record, filter }));
+          const start =
+            matchingParticipants.findIndex(({ id }) => id === after) + 1;
+          const page = matchingParticipants.slice(start, start + first);
+
           return {
-            callParticipants: toConnection(
-              findRecords({
-                records: callParticipants,
-                ids: query.callParticipants.__args.filter.id.in,
-              }),
-            ),
+            callParticipants: {
+              ...toConnection(page),
+              pageInfo: {
+                hasNextPage: matchingParticipants.length > start + first,
+                endCursor: page[page.length - 1]?.id,
+              },
+            },
           };
         }
 
@@ -244,8 +300,10 @@ export const fakeCoreApi = {
         createCallParticipants,
         createCallRecordings,
         createCallTargets,
+        updateCallParticipants,
         updateCallRecording,
         updateCallRecordings,
+        updateCalls,
       }: FakeMutation) => {
         throwNextFailure();
 
@@ -267,14 +325,15 @@ export const fakeCoreApi = {
           callRecordings.set(id, { ...callRecordings.get(id), id, ...data });
         }
 
-        if (isDefined(updateCallRecordings)) {
-          const { filter, data } = updateCallRecordings.__args;
-          const recording = callRecordings.get(filter.id.eq);
-
-          if (isDefined(recording) && !isDefined(recording.deletedAt)) {
-            callRecordings.set(recording.id, { ...recording, ...data });
-          }
-        }
+        updateRecords({ records: calls, update: updateCalls });
+        updateRecords({
+          records: callParticipants,
+          update: updateCallParticipants,
+        });
+        updateRecords({
+          records: callRecordings,
+          update: updateCallRecordings,
+        });
 
         createCallTargets?.__args.data.forEach((record) =>
           insertOrThrow({ records: callTargets, record }),

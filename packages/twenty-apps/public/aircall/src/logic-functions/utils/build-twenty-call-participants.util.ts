@@ -1,16 +1,7 @@
-import { isNonEmptyString } from '@sniptt/guards';
-
 import { type AircallCall } from 'src/logic-functions/types/aircall-call.type';
 import { type TwentyCallParticipant } from 'src/logic-functions/types/twenty-call-participant.type';
+import { buildPhoneHandle } from 'src/logic-functions/utils/build-phone-handle.util';
 import { computeAircallRecordId } from 'src/logic-functions/utils/compute-aircall-record-id.util';
-import { getPhoneDigits } from 'src/logic-functions/utils/get-phone-digits.util';
-
-// The +digits form that Twenty uses to compare phone handles
-const buildPhoneHandle = (phoneNumber: string | null): string | null => {
-  const digits = getPhoneDigits(phoneNumber);
-
-  return isNonEmptyString(digits) ? `+${digits}` : null;
-};
 
 export const buildTwentyCallParticipants = ({
   call,
