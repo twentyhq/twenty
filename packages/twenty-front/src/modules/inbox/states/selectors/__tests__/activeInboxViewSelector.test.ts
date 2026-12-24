@@ -69,6 +69,7 @@ it('uses the originating channel when a thread gains focus, ignoring the last vi
       objectMetadataItem,
       recordIndexId: 'inbox',
       currentViewId: viewId,
+      isSingleView: false,
     }),
   });
   expect(store.get(activeInboxViewSelector.atom)).toEqual({ channelId });

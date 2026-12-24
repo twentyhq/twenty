@@ -2,6 +2,7 @@ import { contextStoreCurrentObjectMetadataItemIdComponentState } from '@/context
 import { contextStoreCurrentPageTypeComponentState } from '@/context-store/states/contextStoreCurrentPageTypeComponentState';
 import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
 import { contextStoreCurrentViewTypeComponentState } from '@/context-store/states/contextStoreCurrentViewTypeComponentState';
+import { contextStoreIsSingleViewComponentState } from '@/context-store/states/contextStoreIsSingleViewComponentState';
 import { getPageType } from '@/context-store/utils/getPageType';
 import { getViewType } from '@/context-store/utils/getViewType';
 import { useSetLastVisitedViewForObjectMetadataNamePlural } from '@/navigation/hooks/useSetLastVisitedViewForObjectMetadataNamePlural';
@@ -14,6 +15,7 @@ import { useEffect } from 'react';
 
 type RouteContextStoreValuesEffectProps = {
   viewId?: string;
+  isSingleView: boolean;
   objectMetadataItem?: EnrichedObjectMetadataItem;
   isRecordIndexPage: boolean;
   isRecordShowPage: boolean;
@@ -23,6 +25,7 @@ type RouteContextStoreValuesEffectProps = {
 
 export const RouteContextStoreValuesEffect = ({
   viewId,
+  isSingleView,
   objectMetadataItem,
   isRecordIndexPage,
   isRecordShowPage,
@@ -36,6 +39,9 @@ export const RouteContextStoreValuesEffect = ({
 
   const [contextStoreCurrentViewId, setContextStoreCurrentViewId] =
     useAtomComponentState(contextStoreCurrentViewIdComponentState);
+
+  const [contextStoreIsSingleView, setContextStoreIsSingleView] =
+    useAtomComponentState(contextStoreIsSingleViewComponentState);
 
   const [contextStoreCurrentViewType, setContextStoreCurrentViewType] =
     useAtomComponentState(contextStoreCurrentViewTypeComponentState);
@@ -96,6 +102,12 @@ export const RouteContextStoreValuesEffect = ({
     setContextStoreCurrentViewId,
     viewId,
   ]);
+
+  useEffect(() => {
+    if (contextStoreIsSingleView !== isSingleView) {
+      setContextStoreIsSingleView(isSingleView);
+    }
+  }, [contextStoreIsSingleView, isSingleView, setContextStoreIsSingleView]);
 
   useEffect(() => {
     const viewType = getViewType({

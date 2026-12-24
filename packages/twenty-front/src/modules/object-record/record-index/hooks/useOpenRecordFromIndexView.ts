@@ -1,4 +1,5 @@
 import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
+import { contextStoreIsSingleViewComponentState } from '@/context-store/states/contextStoreIsSingleViewComponentState';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
 import { useOpenRecordInSidePanel } from '@/side-panel/hooks/useOpenRecordInSidePanel';
 import { sidePanelPageInfoSelector } from '@/side-panel/states/sidePanelPageInfoSelector';
@@ -19,6 +20,9 @@ export const useOpenRecordFromIndexView = () => {
   const currentViewIdState = useAtomComponentStateCallbackState(
     contextStoreCurrentViewIdComponentState,
   );
+  const isSingleViewState = useAtomComponentStateCallbackState(
+    contextStoreIsSingleViewComponentState,
+  );
 
   const { openRecordShowPage } = useOpenRecordShowPage();
   const { openRecordInSidePanel } = useOpenRecordInSidePanel();
@@ -37,6 +41,7 @@ export const useOpenRecordFromIndexView = () => {
         recordIndexId,
         objectMetadataItem,
         currentViewId: store.get(currentViewIdState),
+        isSingleView: store.get(isSingleViewState),
       });
 
       // Related lists read this from their own page's store, so set it on the destination.
@@ -83,6 +88,7 @@ export const useOpenRecordFromIndexView = () => {
     },
     [
       currentViewIdState,
+      isSingleViewState,
       objectMetadataItem,
       recordIndexId,
       objectNameSingular,

@@ -17,6 +17,7 @@ export type ContextStoreEntry = {
   currentViewType: ContextStoreViewType | null;
   filterGroups: RecordFilterGroup[];
   filters: RecordFilter[];
+  isSingleView: boolean;
   numberOfSelectedRecords: number;
   recordIdsInSelectionOrder: string[];
   recordShowParentView: ContextStoreRecordShowParentView | undefined | null;

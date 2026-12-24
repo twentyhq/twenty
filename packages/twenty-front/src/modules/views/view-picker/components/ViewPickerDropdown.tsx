@@ -7,6 +7,7 @@ import { useAtomComponentStateValue } from '@/ui/utilities/state/jotai/hooks/use
 import { useGetRecordIndexTotalCount } from '@/views/hooks/internal/useGetRecordIndexTotalCount';
 import { useGetCurrentViewOnly } from '@/views/hooks/useGetCurrentViewOnly';
 import { useIsAllViewsEnabled } from '@/views/all-views/hooks/useIsAllViewsEnabled';
+import { useIsSingleViewPage } from '@/views/single-view/hooks/useIsSingleViewPage';
 import { InboxViewPicker } from '@/views/view-picker/components/InboxViewPicker';
 import { ViewPickerContentCreateMode } from '@/views/view-picker/components/ViewPickerContentCreateMode';
 import { ViewPickerContentEditMode } from '@/views/view-picker/components/ViewPickerContentEditMode';
@@ -53,6 +54,10 @@ const StyledViewName = styled.span`
   }
 `;
 
+const StyledEmptyTrigger = styled.div`
+  height: ${themeCssVariables.spacing[6]};
+`;
+
 const CurrentViewButton = ({ isOpen }: { isOpen: boolean }) => {
   const { t } = useLingui();
   const theme = useTheme();
@@ -95,6 +100,7 @@ export const ViewPickerDropdown = () => {
   );
 
   const isAllViewsEnabled = useIsAllViewsEnabled(objectNameSingular);
+  const isSingleViewPage = useIsSingleViewPage();
   const hasFullWidthTrigger = isInbox || isAllViewsEnabled;
 
   const { viewPickerMode } = useViewPickerMode();
@@ -118,6 +124,10 @@ export const ViewPickerDropdown = () => {
               isOpen={isDropdownOpen}
             />
           );
+        }
+
+        if (isSingleViewPage) {
+          return <StyledEmptyTrigger />;
         }
 
         return isAllViewsEnabled ? (

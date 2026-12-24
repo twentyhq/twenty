@@ -10,6 +10,7 @@ import { getAppPath, isDefined } from 'twenty-shared/utils';
 import { useWorkspaceRouteObjects } from '@/app/routing/components/WorkspaceRouteObjectsProvider';
 import { MAIN_CONTEXT_STORE_INSTANCE_ID } from '@/context-store/constants/MainContextStoreInstanceId';
 import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
+import { contextStoreRecordShowParentViewComponentState } from '@/context-store/states/contextStoreRecordShowParentViewComponentState';
 import { lastClickedNavigationMenuItemIdState } from '@/navigation-menu-item/common/states/lastClickedNavigationMenuItemIdState';
 import { isAutomationNavigationMenuItemType } from '@/navigation-menu-item/common/utils/isAutomationNavigationMenuItemType';
 import { getAutomationNavigationMenuItemComputedLink } from '@/navigation-menu-item/display/automation/utils/getAutomationNavigationMenuItemComputedLink';
@@ -92,6 +93,14 @@ export const useIdentifyActiveNavigationMenuItems = (): {
     MAIN_CONTEXT_STORE_INSTANCE_ID,
   );
 
+  const contextStoreRecordShowParentView = useAtomComponentStateValue(
+    contextStoreRecordShowParentViewComponentState,
+    MAIN_CONTEXT_STORE_INSTANCE_ID,
+  );
+  const shouldHighlightLastClickedViewOnShowPage =
+    shouldHighlightViews ||
+    contextStoreRecordShowParentView?.isParentSingleView === true;
+
   const { activeNavigationMenuItemIds, objectMetadataIdForOpenedSection } =
     useMemo(() => {
       if (isDefined(lastClickedNavigationMenuItemId)) {
@@ -119,6 +128,8 @@ export const useIdentifyActiveNavigationMenuItems = (): {
             currentPathWithSearch === lastClickedNavigationMenuItemLink;
           const objectMatchesOnShowPage =
             isOnRecordShowPage &&
+            (lastClickedItem.type !== NavigationMenuItemType.VIEW ||
+              shouldHighlightLastClickedViewOnShowPage) &&
             isDefined(lastClickedObjectMetadataId) &&
             lastClickedObjectMetadataId === currentObjectMetadataItem?.id;
 
@@ -269,6 +280,7 @@ export const useIdentifyActiveNavigationMenuItems = (): {
       contextStoreCurrentViewId,
       isAllViewsEnabled,
       shouldHighlightViews,
+      shouldHighlightLastClickedViewOnShowPage,
     ]);
 
   return { activeNavigationMenuItemIds, objectMetadataIdForOpenedSection };

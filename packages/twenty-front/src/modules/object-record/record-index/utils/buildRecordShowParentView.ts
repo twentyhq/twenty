@@ -13,11 +13,13 @@ export const buildRecordShowParentView = ({
   recordIndexId,
   objectMetadataItem,
   currentViewId,
+  isSingleView,
 }: {
   store: Store;
   recordIndexId: string;
   objectMetadataItem: Pick<EnrichedObjectMetadataItem, 'id' | 'nameSingular'>;
   currentViewId: string | null | undefined;
+  isSingleView: boolean;
 }): ContextStoreRecordShowParentView => {
   const currentView = isDefined(currentViewId)
     ? store.get(
@@ -31,6 +33,7 @@ export const buildRecordShowParentView = ({
 
   return {
     parentViewId: isCurrentViewAnIndexViewOfObject ? currentView.id : undefined,
+    isParentSingleView: isCurrentViewAnIndexViewOfObject && isSingleView,
     parentViewComponentId: recordIndexId,
     parentViewObjectNameSingular: objectMetadataItem.nameSingular,
     parentViewFilterGroups: store.get(

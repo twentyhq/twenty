@@ -3,12 +3,14 @@ import { contextStoreCurrentObjectMetadataItemIdComponentState } from '@/context
 import { contextStoreCurrentPageTypeComponentState } from '@/context-store/states/contextStoreCurrentPageTypeComponentState';
 import { contextStoreCurrentViewIdComponentState } from '@/context-store/states/contextStoreCurrentViewIdComponentState';
 import { contextStoreCurrentViewTypeComponentState } from '@/context-store/states/contextStoreCurrentViewTypeComponentState';
+import { contextStoreIsSingleViewComponentState } from '@/context-store/states/contextStoreIsSingleViewComponentState';
 import { getPageType } from '@/context-store/utils/getPageType';
 import { getRouteContextStoreValues } from '@/context-store/utils/getRouteContextStoreValues';
 import { getViewType } from '@/context-store/utils/getViewType';
 import { isMetadataStoreEntityUpToDateFamilySelector } from '@/metadata-store/states/isMetadataStoreEntityUpToDateFamilySelector';
 import { lastVisitedViewPerObjectMetadataItemState } from '@/navigation/states/lastVisitedViewPerObjectMetadataItemState';
 import { objectMetadataItemsSelector } from '@/object-metadata/states/objectMetadataItemsSelector';
+import { SINGLE_VIEW_SEARCH_PARAMETER } from '@/views/single-view/constants/SingleViewSearchParameter';
 import { viewFromViewIdFamilySelector } from '@/views/states/selectors/viewFromViewIdFamilySelector';
 import { viewsSelector } from '@/views/states/selectors/viewsSelector';
 import { type useStore } from 'jotai';
@@ -28,11 +30,13 @@ export const setRouteContextStoreValues = ({
   routePath: string | undefined;
   routeParams: Params | undefined;
 }) => {
+  const searchParams = new URLSearchParams(search);
   const {
     nativePageKey,
     shouldComputeContextStore,
     objectMetadataItem,
     viewId,
+    isSingleView,
     isRecordIndexPage,
     isRecordShowPage,
     isStandalonePage,
@@ -41,7 +45,9 @@ export const setRouteContextStoreValues = ({
     pathname,
     routePath,
     routeParams,
-    viewIdFromQueryParams: new URLSearchParams(search).get('viewId'),
+    viewIdFromQueryParams: searchParams.get('viewId'),
+    isSingleViewInQueryParams:
+      searchParams.get(SINGLE_VIEW_SEARCH_PARAMETER) === 'true',
     objectMetadataItems: store.get(objectMetadataItemsSelector.atom),
     views: store.get(viewsSelector.atom),
     lastVisitedViewPerObjectMetadataItem: store.get(
@@ -75,6 +81,13 @@ export const setRouteContextStoreValues = ({
       instanceId: contextStoreInstanceId,
     }),
     isSettingsPage ? undefined : viewId,
+  );
+
+  store.set(
+    contextStoreIsSingleViewComponentState.atomFamily({
+      instanceId: contextStoreInstanceId,
+    }),
+    isSingleView,
   );
 
   store.set(
