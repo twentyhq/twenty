@@ -169,6 +169,12 @@ export class CheckRecordAccessTool extends BaseTool<
     });
 
     const readableRecordCount = records.filter(({ canRead }) => canRead).length;
+    const updatableRecordCount = records.filter(
+      ({ canUpdate }) => canUpdate,
+    ).length;
+    const hasReadOnlyRecords = records.some(
+      ({ canRead, canUpdate }) => canRead && !canUpdate,
+    );
 
     return {
       success: true,
@@ -191,6 +197,18 @@ export class CheckRecordAccessTool extends BaseTool<
           })?.label,
         })),
         objectName,
+        recordAccessSummary: {
+          checkedRecordCount: records.length,
+          readableRecordCount,
+          updatableRecordCount,
+          ...(hasReadOnlyRecords
+            ? {
+                updateGuidance: accessGroupPropagation.isInProgress
+                  ? 'Access is being recomputed. Recheck after it finishes before recommending changes.'
+                  : 'For an edit request, explain the verified restriction and suggest the narrowest remedy. For specific records, consider a READ_WRITE share with this member if supported. For ongoing access, consider a role granting update permission only where needed. Check who else would be affected and get confirmation before changing access.',
+              }
+            : {}),
+        },
         fieldsHiddenOnEveryRecord: toFieldNames(unreadableFieldMetadataIds),
         fieldsLockedOnEveryRecord: toFieldNames(uneditableFieldMetadataIds),
         records,
