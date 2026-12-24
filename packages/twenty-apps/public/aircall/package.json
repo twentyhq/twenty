@@ -1,6 +1,6 @@
 {
   "name": "@twentyhq/aircall",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Log Aircall phone calls in Twenty as Calls.",
   "author": "Twenty",
   "license": "MIT",
@@ -10,6 +10,9 @@
     "npm": "please-use-yarn",
     "yarn": ">=4.0.2"
   },
+  "keywords": [
+    "twenty-app"
+  ],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/twentyhq/twenty.git",

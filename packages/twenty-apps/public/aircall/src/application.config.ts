@@ -5,7 +5,9 @@ import { APPLICATION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identi
 export default defineApplication({
   universalIdentifier: APPLICATION_UNIVERSAL_IDENTIFIER,
   displayName: 'Aircall',
-  description: 'Log every Aircall phone call in Twenty as a Call.',
+  description:
+    'Log every Aircall phone call in Twenty as a Call, with its recording, transcript and summary.',
+  logo: 'public/logo.svg',
   author: 'Twenty',
   category: 'Communication',
   websiteUrl:
