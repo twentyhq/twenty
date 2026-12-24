@@ -133,7 +133,6 @@ export class ConnectionProviderApiKeyFlowService {
     return provider;
   }
 
-  // A throw can mean a wrong key or an unreachable service; only the app knows which, so the member gets its message
   private async identifyAccountOrThrow({
     provider,
     workspaceId,
