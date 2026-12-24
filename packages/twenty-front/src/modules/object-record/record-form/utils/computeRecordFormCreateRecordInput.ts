@@ -2,25 +2,10 @@ import { type EnrichedObjectMetadataItem } from '@/object-metadata/types/Enriche
 import { type FieldMetadataItem } from '@/object-metadata/types/FieldMetadataItem';
 import { getFieldMetadataItemGqlFieldName } from '@/object-metadata/utils/getFieldMetadataItemGqlFieldName';
 import { buildMorphRelationUpdateInput } from '@/object-record/record-field/ui/meta-types/input/utils/buildMorphRelationUpdateInput';
+import { isMorphRelationDraftValue } from '@/object-record/record-form/utils/isMorphRelationDraftValue';
 import { type ObjectRecord } from '@/object-record/types/ObjectRecord';
-import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined } from 'twenty-shared/utils';
 import { FieldMetadataType } from '~/generated-metadata/graphql';
-
-type MorphRelationDraftValue = {
-  targetObjectMetadataId: string;
-  id: string;
-};
-
-const isMorphRelationDraftValue = (
-  draftValue: unknown,
-): draftValue is MorphRelationDraftValue =>
-  isDefined(draftValue) &&
-  typeof draftValue === 'object' &&
-  'targetObjectMetadataId' in draftValue &&
-  isNonEmptyString(draftValue.targetObjectMetadataId) &&
-  'id' in draftValue &&
-  isNonEmptyString(draftValue.id);
 
 export const computeRecordFormCreateRecordInput = ({
   draftRecord,
