@@ -137,6 +137,23 @@ describe('buildBillingApplicationInclusions', () => {
     ).toEqual([]);
   });
 
+  it('does not show units as free while they are still billed', () => {
+    const price = { ...PRICE, freeQuantity: 3 };
+
+    expect(
+      buildInclusions({ price, connectedAccountCount: 2, billedQuantity: 2 }),
+    ).toEqual([]);
+    expect(
+      buildInclusions({ price, connectedAccountCount: 4, billedQuantity: 2 }),
+    ).toEqual([
+      {
+        billingSubscriptionItemId: 'item-id',
+        freeQuantity: 2,
+        includedInPlanQuantity: 0,
+      },
+    ]);
+  });
+
   it('does not show a unit awaiting its charge as included', () => {
     expect(buildInclusions({ connectedAccountCount: 1 })).toEqual([]);
     expect(

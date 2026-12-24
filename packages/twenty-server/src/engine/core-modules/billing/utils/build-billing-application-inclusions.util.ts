@@ -75,14 +75,18 @@ export const buildBillingApplicationInclusions = ({
         return [];
       }
 
-      const freeQuantity = usedQuantity - paidQuantity;
-      // The subscription item can lag the plan, and units still billed must not show as included.
+      // The subscription item can lag the usage and the plan, and units still billed must not show as free or included.
+      const unbilledQuantity = Math.max(
+        0,
+        usedQuantity - Number(billingSubscriptionItem?.quantity ?? 0),
+      );
+      const freeQuantity = Math.min(
+        usedQuantity - paidQuantity,
+        unbilledQuantity,
+      );
       const includedInPlanQuantity = Math.min(
         paidQuantity - (billableProduct?.quantity ?? 0),
-        Math.max(
-          0,
-          paidQuantity - Number(billingSubscriptionItem?.quantity ?? 0),
-        ),
+        unbilledQuantity - freeQuantity,
       );
 
       if (freeQuantity + includedInPlanQuantity === 0) {
