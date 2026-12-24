@@ -2,11 +2,35 @@ import { isDefined } from 'twenty-sdk/utils';
 
 type FakeRecord = { id: string; deletedAt?: string };
 
+type FakePerson = {
+  id: string;
+  name?: { firstName: string; lastName: string };
+  companyId?: string;
+  phones: {
+    primaryPhoneNumber: string;
+    primaryPhoneCallingCode: string;
+    additionalPhones?: { number: string; callingCode: string }[];
+  };
+};
+
+type FakePersonFilter = {
+  phones: {
+    primaryPhoneNumber?: { in: string[] };
+    additionalPhones?: { like: string };
+  };
+};
+
 type FakeWorkspaceMember = { id: string; userEmail: string };
+
+type FakeOpportunity = { id: string; pointOfContactId: string };
 
 type FakeQuery = {
   calls?: { __args: { filter: { id: { eq: string } } } };
   callParticipants?: { __args: { filter: { id: { in: string[] } } } };
+  callRecordings?: { __args: { filter: { id: { in: string[] } } } };
+  callTargets?: { __args: { filter: { id: { in: string[] } } } };
+  opportunities?: { __args: { filter: { pointOfContactId: { eq: string } } } };
+  people?: { __args: { filter: { or: FakePersonFilter[] } } };
   workspaceMembers?: {
     __args: { filter: { userEmail: { ilike: string } } };
   };
@@ -15,10 +39,16 @@ type FakeQuery = {
 type FakeMutation = {
   createCall?: { __args: { data: FakeRecord; upsert: boolean } };
   createCallParticipants?: { __args: { data: FakeRecord[] } };
+  createCallRecordings?: { __args: { data: FakeRecord[] } };
+  createCallTargets?: { __args: { data: FakeRecord[] } };
 };
 
 const calls = new Map<string, FakeRecord>();
 const callParticipants = new Map<string, FakeRecord>();
+const callRecordings = new Map<string, FakeRecord>();
+const callTargets = new Map<string, FakeRecord>();
+const opportunities: FakeOpportunity[] = [];
+const people: FakePerson[] = [];
 const workspaceMembers: FakeWorkspaceMember[] = [];
 const failures: Error[] = [];
 
@@ -32,6 +62,7 @@ const throwNextFailure = () => {
 
 const toConnection = <TNode>(nodes: TNode[]) => ({
   edges: nodes.map((node) => ({ node })),
+  pageInfo: { hasNextPage: false },
 });
 
 const findRecords = ({
@@ -41,6 +72,20 @@ const findRecords = ({
   records: Map<string, FakeRecord>;
   ids: string[];
 }) => [...records.values()].filter(({ id }) => ids.includes(id));
+
+const isPersonMatching = ({
+  person,
+  filter,
+}: {
+  person: Pick<FakePerson, 'phones'>;
+  filter: FakePersonFilter;
+}): boolean =>
+  filter.phones.primaryPhoneNumber?.in.includes(
+    person.phones.primaryPhoneNumber,
+  ) ??
+  (person.phones.additionalPhones ?? []).some(
+    ({ number }) => filter.phones.additionalPhones?.like === `%"${number}"%`,
+  );
 
 const insertOrThrow = ({
   records,
@@ -59,11 +104,19 @@ const insertOrThrow = ({
 export const fakeCoreApi = {
   calls,
   callParticipants,
+  callRecordings,
+  callTargets,
+  opportunities,
+  people,
   workspaceMembers,
   failures,
   reset: () => {
     calls.clear();
     callParticipants.clear();
+    callRecordings.clear();
+    callTargets.clear();
+    opportunities.length = 0;
+    people.length = 0;
     workspaceMembers.length = 0;
     failures.length = 0;
   },
@@ -92,6 +145,53 @@ export const fakeCoreApi = {
           };
         }
 
+        if (isDefined(query.callRecordings)) {
+          return {
+            callRecordings: toConnection(
+              findRecords({
+                records: callRecordings,
+                ids: query.callRecordings.__args.filter.id.in,
+              }),
+            ),
+          };
+        }
+
+        if (isDefined(query.callTargets)) {
+          return {
+            callTargets: toConnection(
+              findRecords({
+                records: callTargets,
+                ids: query.callTargets.__args.filter.id.in,
+              }),
+            ),
+          };
+        }
+
+        if (isDefined(query.opportunities)) {
+          const personId =
+            query.opportunities.__args.filter.pointOfContactId.eq;
+
+          return {
+            opportunities: toConnection(
+              opportunities.filter(
+                ({ pointOfContactId }) => pointOfContactId === personId,
+              ),
+            ),
+          };
+        }
+
+        if (isDefined(query.people)) {
+          const filters = query.people.__args.filter.or;
+
+          return {
+            people: toConnection(
+              people.filter((person) =>
+                filters.some((filter) => isPersonMatching({ person, filter })),
+              ),
+            ),
+          };
+        }
+
         if (isDefined(query.workspaceMembers)) {
           const email =
             query.workspaceMembers.__args.filter.userEmail.ilike.toLowerCase();
@@ -110,6 +210,8 @@ export const fakeCoreApi = {
       mutation = async ({
         createCall,
         createCallParticipants,
+        createCallRecordings,
+        createCallTargets,
       }: FakeMutation) => {
         throwNextFailure();
 
@@ -121,6 +223,12 @@ export const fakeCoreApi = {
 
         createCallParticipants?.__args.data.forEach((record) =>
           insertOrThrow({ records: callParticipants, record }),
+        );
+        createCallRecordings?.__args.data.forEach((record) =>
+          insertOrThrow({ records: callRecordings, record }),
+        );
+        createCallTargets?.__args.data.forEach((record) =>
+          insertOrThrow({ records: callTargets, record }),
         );
 
         return {};
