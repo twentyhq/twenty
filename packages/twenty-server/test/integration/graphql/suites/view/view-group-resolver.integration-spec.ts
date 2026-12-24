@@ -203,6 +203,30 @@ describe('View Group Resolver', () => {
       });
     });
 
+    it('should refuse a field value another group of the view has', async () => {
+      const { data: firstData } = await createOneViewGroup({
+        expectToFail: false,
+        input: { viewId: testViewId, fieldValue: 'first' },
+      });
+
+      await createOneViewGroup({
+        expectToFail: false,
+        input: { viewId: testViewId, fieldValue: 'second' },
+      });
+
+      const { errors } = await updateOneViewGroup({
+        expectToFail: true,
+        input: {
+          id: firstData.createViewGroup.id,
+          update: { fieldValue: 'second' },
+        },
+      });
+
+      expect(JSON.stringify(errors)).toContain(
+        'This view already has a group for this value',
+      );
+    });
+
     it('should throw an error when updating non-existent view group', async () => {
       const { errors } = await updateOneViewGroup({
         expectToFail: true,

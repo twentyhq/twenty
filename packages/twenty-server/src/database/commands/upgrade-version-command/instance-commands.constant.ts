@@ -405,7 +405,6 @@ import { AddApplicationBillingColumnsFastInstanceCommand } from 'src/database/co
 import { BackfillApplicationRegistrationBillingPricesSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-75/2-75-instance-command-slow-1797860480661-backfill-application-registration-billing-prices';
 import { AddIntegrityToApplicationRegistrationVersionFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-75/2-75-instance-command-fast-1797932970008-add-integrity-to-application-registration-version';
 import { AddOverridesToViewChildrenFastInstanceCommand } from 'src/database/commands/upgrade-version-command/2-75/2-75-instance-command-fast-1798013416335-add-overrides-to-view-children';
-import { DeleteDuplicateViewGroupsSlowInstanceCommand } from 'src/database/commands/upgrade-version-command/2-75/2-75-instance-command-slow-1798014303483-delete-duplicate-view-groups';
 
 export const INSTANCE_COMMANDS = [
   AddViewFieldGroupIdIndexOnViewFieldFastInstanceCommand,
@@ -813,5 +812,4 @@ export const INSTANCE_COMMANDS = [
   BackfillApplicationRegistrationBillingPricesSlowInstanceCommand,
   AddIntegrityToApplicationRegistrationVersionFastInstanceCommand,
   AddOverridesToViewChildrenFastInstanceCommand,
-  DeleteDuplicateViewGroupsSlowInstanceCommand,
 ];

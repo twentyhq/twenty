@@ -148,11 +148,8 @@ describe('Manifest sync - view groups declared after the workspace grouped the v
     groups: declaredGroups,
   });
 
-  it('takes over the groups the workspace has for the declared values, keeping their position and visibility', async () => {
+  it('keeps the groups the workspace has, with their position and visibility', async () => {
     const viewId = await groupViewBy('stage');
-
-    expect(await findGroupValues(viewId)).toEqual(['', ...STAGE_VALUES].sort());
-
     const toContactGroup = (await findGroups(viewId)).find(
       ({ fieldValue }) => fieldValue === 'TO_CONTACT',
     );
@@ -165,57 +162,20 @@ describe('Manifest sync - view groups declared after the workspace grouped the v
       expectToFail: false,
     });
 
-    const { errors } = await syncApplication({
-      manifest: manifestDeclaringGroups,
-      inferDeletionFromMissingEntities: false,
-      expectToFail: false,
-    });
+    const groupsBeforeSync = await findGroups(viewId);
 
-    expect(errors).toBeUndefined();
+    for (const name of ['Prospects by stage', 'Renamed prospects']) {
+      await syncApplication({
+        manifest: buildManifest({
+          name,
+          mainGroupByFieldMetadataUniversalIdentifier: STAGE_FIELD_ID,
+          groups: declaredGroups,
+        }),
+        expectToFail: false,
+      });
 
-    const groups = await findGroups(viewId);
-
-    expect(groups.map(({ fieldValue }) => fieldValue).sort()).toEqual(
-      ['', ...STAGE_VALUES].sort(),
-    );
-    expect(
-      groups.find(({ fieldValue }) => fieldValue === 'TO_CONTACT'),
-    ).toMatchObject({ isVisible: false, position: 7 });
-    expect(
-      groups.find(({ fieldValue }) => fieldValue === 'TO_RESEARCH'),
-    ).toMatchObject({ isVisible: true, position: 0 });
-    expect(
-      groups.find(({ fieldValue }) => fieldValue === 'TO_CONTACT')?.id,
-    ).not.toBe(toContactGroup?.id);
-  }, 60000);
-
-  it('keeps the taken over customization on the next sync', async () => {
-    const viewId = await groupViewBy('stage');
-    const toContactGroup = (await findGroups(viewId)).find(
-      ({ fieldValue }) => fieldValue === 'TO_CONTACT',
-    );
-
-    await updateOneViewGroup({
-      input: { id: toContactGroup?.id ?? '', update: { isVisible: false } },
-      expectToFail: false,
-    });
-
-    await syncApplication({
-      manifest: manifestDeclaringGroups,
-      inferDeletionFromMissingEntities: false,
-      expectToFail: false,
-    });
-    await syncApplication({
-      manifest: manifestDeclaringGroups,
-      inferDeletionFromMissingEntities: false,
-      expectToFail: false,
-    });
-
-    expect(
-      (await findGroups(viewId)).find(
-        ({ fieldValue }) => fieldValue === 'TO_CONTACT',
-      ),
-    ).toMatchObject({ isVisible: false });
+      expect(await findGroups(viewId)).toEqual(groupsBeforeSync);
+    }
   }, 60000);
 
   it('lets the workspace regroup by a field sharing a value, and back', async () => {

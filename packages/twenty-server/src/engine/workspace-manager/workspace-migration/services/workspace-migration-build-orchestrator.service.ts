@@ -458,7 +458,6 @@ export class WorkspaceMigrationBuildOrchestratorService {
       fromFlatFieldMetadataOptionMaps:
         fromToAllFlatEntityMaps.flatFieldMetadataOptionMaps?.from,
       workspaceFlatIndexMaps: workspaceAllFlatEntityMaps?.flatIndexMaps,
-      workspaceFlatViewGroupMaps: workspaceAllFlatEntityMaps?.flatViewGroupMaps,
       buildOptions,
     });
 
