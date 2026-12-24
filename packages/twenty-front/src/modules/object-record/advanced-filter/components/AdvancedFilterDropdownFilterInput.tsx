@@ -7,6 +7,8 @@ import { ObjectFilterDropdownSourceSelect } from '@/object-record/object-filter-
 import { DropdownMenuSeparator } from '@/ui/layout/dropdown/components/DropdownMenuSeparator';
 
 import { AdvancedFilterDropdownTextInput } from '@/object-record/advanced-filter/components/AdvancedFilterDropdownTextInput';
+import { ObjectFilterDropdownCategorySelect } from '@/object-record/object-filter-dropdown/components/ObjectFilterDropdownCategorySelect';
+import { isCategoryCompositeSubField } from '@/object-metadata/utils/isCategoryCompositeSubField';
 import { ObjectFilterDropdownBooleanSelect } from '@/object-record/object-filter-dropdown/components/ObjectFilterDropdownBooleanSelect';
 import { ObjectFilterDropdownCountrySelect } from '@/object-record/object-filter-dropdown/components/ObjectFilterDropdownCountrySelect';
 import { ObjectFilterDropdownCurrencySelect } from '@/object-record/object-filter-dropdown/components/ObjectFilterDropdownCurrencySelect';
@@ -58,6 +60,10 @@ export const AdvancedFilterDropdownFilterInput = ({
         ) : (
           <AdvancedFilterDropdownTextInput recordFilter={recordFilter} />
         ))}
+      {isCategoryCompositeSubField({
+        fieldType: filterType,
+        subFieldName: subFieldNameUsedInDropdown,
+      }) && <ObjectFilterDropdownCategorySelect />}
       {filterType === 'RATING' && <ObjectFilterDropdownRatingInput />}
       {isDateRangeFilter && <ObjectFilterDropdownDateRangeInput />}
       {filterType === 'DATE_TIME' && !isDateRangeFilter && (
