@@ -25,6 +25,7 @@ import {
   RouteTriggerException,
   RouteTriggerExceptionCode,
 } from 'src/engine/core-modules/logic-function/logic-function-trigger/triggers/route/exceptions/route-trigger.exception';
+import { RouteTriggerIpThrottlerService } from 'src/engine/core-modules/logic-function/logic-function-trigger/triggers/route/route-trigger-ip-throttler.service';
 import { LogicFunctionTriggerService } from 'src/engine/core-modules/logic-function/logic-function-trigger/logic-function-trigger.service';
 import { type RouteTriggerResponse } from 'src/engine/core-modules/logic-function/logic-function-trigger/triggers/route/utils/route-trigger-response.util';
 import { sanitizeRouteTriggerPath } from 'src/engine/core-modules/logic-function/logic-function-trigger/triggers/route/utils/sanitize-route-trigger-path.util';
@@ -63,6 +64,7 @@ export class RouteTriggerService {
     private readonly logicFunctionTriggerService: LogicFunctionTriggerService,
     private readonly workspaceDomainsService: WorkspaceDomainsService,
     private readonly twentyConfigService: TwentyConfigService,
+    private readonly routeTriggerIpThrottlerService: RouteTriggerIpThrottlerService,
     @InjectWorkspaceScopedRepository(LogicFunctionEntity)
     private readonly logicFunctionRepository: WorkspaceScopedRepository<LogicFunctionEntity>,
   ) {}
@@ -271,6 +273,12 @@ export class RouteTriggerService {
     const { workspace, applicationId, isPublicDomain, authenticationContext } =
       await this.resolveRouteTriggerRequestContextOrFail(request);
 
+    // Before the route lookup so a flood from one client stops short of the database
+    await this.routeTriggerIpThrottlerService.throttleWorkspaceOrThrow({
+      workspaceId: workspace.id,
+      clientIp: request.ip,
+    });
+
     const logicFunctionsWithHttpRouteTrigger =
       await this.logicFunctionRepository.find(workspace.id, {
         where: {
@@ -328,6 +336,13 @@ export class RouteTriggerService {
       userWorkspaceId = routeAuthenticationContext.userWorkspaceId ?? null;
       userId = routeAuthenticationContext.user?.id ?? null;
       limits = routeAuthenticationContext.limits ?? [];
+    } else {
+      await this.routeTriggerIpThrottlerService.throttlePublicRouteOrThrow({
+        workspaceId: workspace.id,
+        logicFunctionId: logicFunction.id,
+        clientIp: request.ip,
+        rateLimit: httpRouteSettings?.rateLimit,
+      });
     }
 
     let outcome;

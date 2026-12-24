@@ -372,6 +372,40 @@ describe('defineLogicFunction', () => {
     expect(result.errors).toContain('Cron trigger must have a pattern');
   });
 
+  it('should accept a route trigger rateLimit', () => {
+    const result = defineLogicFunction({
+      ...validRouteConfig,
+      httpRouteTriggerSettings: {
+        ...validRouteConfig.httpRouteTriggerSettings,
+        isAuthRequired: false,
+        rateLimit: { limit: 30, windowSeconds: 60 },
+      },
+    } as any);
+
+    expect(result.success).toBe(true);
+  });
+
+  it.each([
+    { limit: 0, windowSeconds: 60 },
+    { limit: 1.5, windowSeconds: 60 },
+    { limit: 30, windowSeconds: 3601 },
+    { limit: 30 },
+  ])('should return error when route trigger rateLimit is %j', (rateLimit) => {
+    const result = defineLogicFunction({
+      ...validRouteConfig,
+      httpRouteTriggerSettings: {
+        ...validRouteConfig.httpRouteTriggerSettings,
+        isAuthRequired: false,
+        rateLimit,
+      },
+    } as any);
+
+    expect(result.success).toBe(false);
+    expect(result.errors).toContain(
+      'Route trigger rateLimit must have an integer limit of at least 1 and an integer windowSeconds between 1 and 3600',
+    );
+  });
+
   it('should accept a cron trigger spreadMs', () => {
     const result = defineLogicFunction({
       universalIdentifier: 'e56d363b-0bdc-4d8a-a393-6f0d1c75bdcf',

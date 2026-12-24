@@ -5,12 +5,15 @@ import {
 } from '@nestjs/common';
 
 import type { Response } from 'express';
+import { isDefined } from 'twenty-shared/utils';
 
 import { AuthException } from 'src/engine/core-modules/auth/auth.exception';
 import {
   RouteTriggerException,
   RouteTriggerExceptionCode,
 } from 'src/engine/core-modules/logic-function/logic-function-trigger/triggers/route/exceptions/route-trigger.exception';
+import { buildRateLimitResponseHeaders } from 'src/engine/core-modules/usage-limit/utils/build-rate-limit-response-headers.util';
+import { getRetryAfterSeconds } from 'src/engine/core-modules/usage-limit/utils/get-retry-after-seconds.util';
 import type { CustomException } from 'src/utils/custom-exception';
 import { HttpExceptionHandlerService } from 'src/engine/core-modules/exception-handler/http-exception-handler.service';
 
@@ -50,6 +53,17 @@ export class RouteTriggerRestApiExceptionFilter implements ExceptionFilter {
           403,
         );
       case RouteTriggerExceptionCode.RATE_LIMIT_EXCEEDED:
+        if (isDefined(exception.exhaustedRateLimit)) {
+          response.set(
+            buildRateLimitResponseHeaders({
+              exhaustedScope: exception.exhaustedRateLimit,
+              retryAfterSeconds: getRetryAfterSeconds(
+                exception.exhaustedRateLimit.retryAfterMs,
+              ),
+            }),
+          );
+        }
+
         return this.httpExceptionHandlerService.handleError(
           exception as CustomException,
           response,

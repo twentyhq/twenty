@@ -2,7 +2,9 @@ import { HTTPMethod } from 'twenty-shared/types';
 import {
   CRON_TRIGGER_MAX_SPREAD_MS,
   CRON_TRIGGER_MIN_SPREAD_MS,
+  HTTP_ROUTE_TRIGGER_RATE_LIMIT_MAX_WINDOW_SECONDS,
   isValidCronTriggerSpreadMs,
+  isValidHttpRouteTriggerRateLimit,
   LOGIC_FUNCTION_MAX_RETRY_LIMIT,
 } from 'twenty-shared/logic-function';
 import { isAppEventTriggerManifestSettings } from 'twenty-shared/application';
@@ -38,6 +40,17 @@ export const defineLogicFunction: DefineEntity<LogicFunctionConfig> = (
     }
     if (!config.httpRouteTriggerSettings.httpMethod) {
       errors.push('Route trigger must have an httpMethod');
+    }
+
+    if (
+      isDefined(config.httpRouteTriggerSettings.rateLimit) &&
+      !isValidHttpRouteTriggerRateLimit(
+        config.httpRouteTriggerSettings.rateLimit,
+      )
+    ) {
+      errors.push(
+        `Route trigger rateLimit must have an integer limit of at least 1 and an integer windowSeconds between 1 and ${HTTP_ROUTE_TRIGGER_RATE_LIMIT_MAX_WINDOW_SECONDS}`,
+      );
     }
   }
 

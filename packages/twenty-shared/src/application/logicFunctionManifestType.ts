@@ -46,4 +46,11 @@ export type HttpRouteTriggerSettings = {
   httpMethod: HTTPMethod;
   isAuthRequired: boolean;
   forwardedRequestHeaders?: string[];
+  // Per client IP, on top of the instance limits: it can only make the route stricter
+  rateLimit?: HttpRouteTriggerRateLimit;
+};
+
+export type HttpRouteTriggerRateLimit = {
+  limit: number;
+  windowSeconds: number;
 };
