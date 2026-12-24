@@ -26,7 +26,7 @@ import { WorkspaceMigrationValidateBuildAndRunService } from 'src/engine/workspa
 // which is quicker than the waits of a concurrent build.
 const CONCURRENT_INDEX_BUILD_MIN_TABLE_SIZE_IN_BYTES = 1024 * 1024;
 
-@RegisteredWorkspaceCommand('2.76.0', 1798116508216)
+@RegisteredWorkspaceCommand('2.76.0', 1798121090967)
 @Command({
   name: 'upgrade:2-76:exclude-unset-targets-from-target-indexes',
   description: doNotTranslate(
