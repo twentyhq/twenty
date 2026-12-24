@@ -70,7 +70,8 @@ const CATALOG_REGISTRY_ACCESS: AgentRegistryAccess = {
 const buildToolset = async (registryAccess: AgentRegistryAccess) => {
   const toolRegistry = {
     getCatalog: jest.fn().mockResolvedValue(TOOL_CATALOG),
-    getToolsByName: jest.fn().mockResolvedValue({}),
+    findDescriptorsInCatalog: jest.fn().mockResolvedValue([]),
+    hydrateToolSet: jest.fn().mockReturnValue({}),
     getToolInfo: jest.fn(async (toolNames: string[]) =>
       toolNames.map((name) => ({ name })),
     ),
@@ -106,6 +107,15 @@ const buildToolset = async (registryAccess: AgentRegistryAccess) => {
 };
 
 describe('AgentToolsetService assistant toolset', () => {
+  it('should build the catalog once and preload tools from it', async () => {
+    const { toolRegistry } = await buildToolset(ASSISTANT_REGISTRY_ACCESS);
+
+    expect(toolRegistry.getCatalog).toHaveBeenCalledTimes(1);
+    expect(toolRegistry.findDescriptorsInCatalog).toHaveBeenCalledWith(
+      expect.objectContaining({ catalog: TOOL_CATALOG }),
+    );
+  });
+
   it('should offer the generic record tools directly', async () => {
     const { tools } = await buildToolset(ASSISTANT_REGISTRY_ACCESS);
 

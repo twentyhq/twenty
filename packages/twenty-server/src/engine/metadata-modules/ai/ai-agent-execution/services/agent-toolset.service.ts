@@ -189,11 +189,15 @@ export class AgentToolsetService {
           toolCatalog,
           directTools: {
             ...recordTools,
-            ...(await this.toolRegistry.getToolsByName(
-              registryAccess.preloadedToolNames,
+            ...this.toolRegistry.hydrateToolSet(
+              await this.toolRegistry.findDescriptorsInCatalog({
+                catalog: toolCatalog,
+                names: registryAccess.preloadedToolNames,
+                context: toolContext,
+              }),
               toolContext,
               chatOutputOptions,
-            )),
+            ),
           },
           replacedRecordToolNames: replacedToolNames,
           extraMetaTools: {
