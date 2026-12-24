@@ -24,14 +24,16 @@ describe('buildTwentyCallParticipants', () => {
       buildTwentyCallParticipants({
         call: CALL,
         callId: 'call-1',
+        personId: 'person-1',
         workspaceMemberId: 'member-1',
       }),
     ).toMatchObject([
-      { role: 'TO', handle: '+18001234567' },
+      { role: 'TO', handle: '+18001234567', personId: 'person-1' },
       {
         role: 'FROM',
         handle: '+33176111111',
         displayName: 'John Doe',
+        personId: null,
         workspaceMemberId: 'member-1',
       },
     ]);
@@ -42,6 +44,7 @@ describe('buildTwentyCallParticipants', () => {
       buildTwentyCallParticipants({
         call: { ...CALL, direction: 'INBOUND', teammateName: null },
         callId: 'call-1',
+        personId: null,
         workspaceMemberId: null,
       }),
     ).toMatchObject([
@@ -55,6 +58,7 @@ describe('buildTwentyCallParticipants', () => {
       buildTwentyCallParticipants({
         call: { ...CALL, externalNumber: null },
         callId: 'call-1',
+        personId: null,
         workspaceMemberId: null,
       }),
     ).toMatchObject([{ handle: null }, { handle: '+33176111111' }]);
