@@ -6,13 +6,14 @@ import {
   type RoutePayload,
   type ServerRouteResolverResult,
 } from 'twenty-sdk/logic-function';
+import { isDefined } from 'twenty-sdk/utils';
 
-import { AIRCALL_WEBHOOK_CONNECTION_QUERY_PARAMETER } from 'src/constants/aircall-webhook.constant';
 import {
   AIRCALL_WEBHOOK_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
   AIRCALL_WEBHOOK_RESOLVER_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
 } from 'src/constants/universal-identifiers';
 import { getAircallConnectionClaimKey } from 'src/logic-functions/utils/get-aircall-connection-claim-key.util';
+import { parseAircallWebhookSetup } from 'src/logic-functions/utils/parse-aircall-webhook-setup.util';
 
 // The webhook token lives in the workspace of the connection, so the target checks it
 export const aircallWebhookResolverHandler = async ({
@@ -21,10 +22,9 @@ export const aircallWebhookResolverHandler = async ({
   RoutePayload,
   'queryStringParameters'
 >): Promise<ServerRouteResolverResult> => {
-  const connectedAccountId =
-    queryStringParameters[AIRCALL_WEBHOOK_CONNECTION_QUERY_PARAMETER];
-  const workspaceId = isNonEmptyString(connectedAccountId)
-    ? await kv.get<string>(getAircallConnectionClaimKey(connectedAccountId), {
+  const setup = parseAircallWebhookSetup(queryStringParameters);
+  const workspaceId = isDefined(setup)
+    ? await kv.get<string>(getAircallConnectionClaimKey(setup), {
         scope: 'SERVER',
       })
     : null;

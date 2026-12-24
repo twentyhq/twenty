@@ -17,13 +17,16 @@ vi.mock('twenty-sdk/logic-function', async (importOriginal) => {
 describe('aircallWebhookResolverHandler', () => {
   beforeEach(() => {
     fakeLogicFunctionSdk.reset();
-    fakeLogicFunctionSdk.claims.add('aircall-connection:connection-1');
+    fakeLogicFunctionSdk.claims.add('aircall-connection:connection-1:setup-1');
   });
 
   it('should route a delivery to the workspace that claimed the connection', async () => {
     await expect(
       aircallWebhookResolverHandler({
-        queryStringParameters: { connectionId: 'connection-1' },
+        queryStringParameters: {
+          connectionId: 'connection-1',
+          setupId: 'setup-1',
+        },
       }),
     ).resolves.toEqual({
       workspaceId: expect.any(String),
@@ -32,7 +35,12 @@ describe('aircallWebhookResolverHandler', () => {
     });
   });
 
-  it.each([{}, { connectionId: '' }, { connectionId: 'removed' }])(
+  it.each([
+    {},
+    { connectionId: 'connection-1' },
+    { connectionId: 'connection-1', setupId: 'replaced' },
+    { connectionId: 'removed', setupId: 'setup-1' },
+  ])(
     'should answer 410 to a delivery for %j',
     async (queryStringParameters) => {
       await expect(

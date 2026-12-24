@@ -3,13 +3,16 @@ import { randomUUID } from 'crypto';
 import {
   getConnection,
   kv,
+  listConnections,
   reportConnectionAuthFailure,
 } from 'twenty-sdk/logic-function';
 import { getServerRouteUrl, isDefined } from 'twenty-sdk/utils';
 
+import { AIRCALL_CONNECTION_PROVIDER_NAME } from 'src/constants/aircall-connection-provider-name.constant';
 import {
   AIRCALL_WEBHOOK_CONNECTION_QUERY_PARAMETER,
   AIRCALL_WEBHOOK_EVENTS,
+  AIRCALL_WEBHOOK_SETUP_QUERY_PARAMETER,
 } from 'src/constants/aircall-webhook.constant';
 import { AIRCALL_WEBHOOK_RESOLVER_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { AircallApiService } from 'src/logic-functions/services/aircall-api.service';
@@ -18,33 +21,48 @@ import { type AircallWebhookRegistration } from 'src/logic-functions/types/airca
 import { type AircallWebhookState } from 'src/logic-functions/types/aircall-webhook-state.type';
 import { type AircallWebhook } from 'src/logic-functions/types/aircall-webhook.type';
 import { getAircallConnectionClaimKey } from 'src/logic-functions/utils/get-aircall-connection-claim-key.util';
+import { hasQueryParameter } from 'src/logic-functions/utils/has-query-parameter.util';
 import { isAircallKeyRejectedError } from 'src/logic-functions/utils/is-aircall-key-rejected-error.util';
 import { isAircallWebhookDelivering } from 'src/logic-functions/utils/is-aircall-webhook-delivering.util';
 import { parseAircallWebhookRegistration } from 'src/logic-functions/utils/parse-aircall-webhook-registration.util';
 import { settleAllOrThrow } from 'src/logic-functions/utils/settle-all-or-throw.util';
 
+const FIRST_SETUP_ID = 'first';
+
+// Every disconnect starts a new setup with its own webhook, token and claim, so late work on an old setup never touches the current one
 export class AircallWebhookRegistrationService {
-  private readonly registrationKey: string;
-  private readonly claimKey: string;
-  private readonly lastDisconnectKey: string;
+  private readonly currentSetupKey: string;
   private aircallApiServicePromise?: Promise<AircallApiService>;
 
   constructor(private readonly connectedAccountId: string) {
-    this.registrationKey = `aircall-webhook:${connectedAccountId}`;
-    this.claimKey = getAircallConnectionClaimKey(connectedAccountId);
-    this.lastDisconnectKey = `aircall-last-disconnect:${connectedAccountId}`;
+    this.currentSetupKey = `aircall-setup:${connectedAccountId}`;
   }
 
-  async findRegistrationOrThrow(): Promise<AircallWebhookRegistration | null> {
-    return parseAircallWebhookRegistration(await kv.get(this.registrationKey));
+  async findRegistrationOrThrow(
+    setupId: string,
+  ): Promise<AircallWebhookRegistration | null> {
+    return parseAircallWebhookRegistration(
+      await kv.get(this.getRegistrationKey(setupId)),
+    );
+  }
+
+  async isConnectedOrThrow(): Promise<boolean> {
+    const connections = await listConnections({
+      providerName: AIRCALL_CONNECTION_PROVIDER_NAME,
+    });
+
+    return connections.some(({ id }) => id === this.connectedAccountId);
   }
 
   async registerOrThrow(): Promise<void> {
-    const lastDisconnectId = await kv.get<string>(this.lastDisconnectKey);
-    const webhookUrl = this.getWebhookUrlOrThrow();
+    const setupId = await this.getCurrentSetupIdOrThrow();
+    const webhookUrl = this.getWebhookUrlOrThrow(setupId);
     const aircallApiService = await this.getAircallApiServiceOrThrow();
 
-    if ((await this.listConnectionWebhooksOrThrow()).length === 0) {
+    const { currentWebhooks: existingWebhooks } =
+      await this.listConnectionWebhooksOrThrow(setupId);
+
+    if (existingWebhooks.length === 0) {
       await aircallApiService.createWebhookOrThrow({
         url: webhookUrl,
         events: AIRCALL_WEBHOOK_EVENTS,
@@ -52,8 +70,10 @@ export class AircallWebhookRegistrationService {
     }
 
     // Listed again so that overlapping runs, which may each create one, all keep the oldest
-    const [webhook, ...duplicateWebhooks] =
-      await this.listConnectionWebhooksOrThrow();
+    const {
+      currentWebhooks: [webhook, ...duplicateWebhooks],
+      previousWebhooks,
+    } = await this.listConnectionWebhooksOrThrow(setupId);
 
     if (!isDefined(webhook)) {
       throw new AircallWebhookRegistrationError({
@@ -69,37 +89,38 @@ export class AircallWebhookRegistrationService {
       });
     }
 
-    await kv.set(this.registrationKey, {
+    await kv.set(this.getRegistrationKey(setupId), {
       webhookId: webhook.id,
       token: webhook.token,
     });
     // Claimed last: a delivery routed here before the token is stored would be dropped
-    await kv.set(this.claimKey, undefined, { scope: 'SERVER' });
+    await kv.set(this.getClaimKey(setupId), undefined, { scope: 'SERVER' });
 
-    await this.assertStillConnectedOrThrow({ lastDisconnectId }).catch(
+    await this.assertStillConnectedOrThrow(setupId).catch(
       async (error: unknown) => {
-        await this.revokeOrThrow();
+        await this.revokeOrThrow(setupId);
 
         throw error;
       },
     );
 
-    for (const { id } of duplicateWebhooks) {
+    for (const { id } of [...duplicateWebhooks, ...previousWebhooks]) {
       await aircallApiService.deleteWebhookOrThrow(id);
     }
   }
 
   async disconnectOrThrow(): Promise<void> {
     // The key works until this returns, so a registration started during the first pass needs the second
-    await this.markDisconnectedAndRevokeOrThrow().finally(() =>
-      this.markDisconnectedAndRevokeOrThrow(),
+    await this.replaceAndRevokeSetupOrThrow().finally(() =>
+      this.replaceAndRevokeSetupOrThrow(),
     );
   }
 
   async findWebhookStateOrThrow(): Promise<AircallWebhookState> {
+    const setupId = await this.getCurrentSetupIdOrThrow();
     const [registration, claimingWorkspaceId] = await Promise.all([
-      this.findRegistrationOrThrow(),
-      kv.get(this.claimKey, { scope: 'SERVER' }),
+      this.findRegistrationOrThrow(setupId),
+      kv.get(this.getClaimKey(setupId), { scope: 'SERVER' }),
     ]);
 
     if (!isDefined(registration) || !isDefined(claimingWorkspaceId)) {
@@ -107,14 +128,16 @@ export class AircallWebhookRegistrationService {
     }
 
     try {
-      const webhook = (await this.listConnectionWebhooksOrThrow()).find(
+      const { currentWebhooks } =
+        await this.listConnectionWebhooksOrThrow(setupId);
+      const webhook = currentWebhooks.find(
         ({ id }) => id === registration.webhookId,
       );
 
       return isDefined(webhook) &&
         isAircallWebhookDelivering({
           webhook,
-          webhookUrl: this.getWebhookUrlOrThrow(),
+          webhookUrl: this.getWebhookUrlOrThrow(setupId),
         })
         ? 'DELIVERING'
         : 'NOT_DELIVERING';
@@ -137,43 +160,56 @@ export class AircallWebhookRegistrationService {
     });
   }
 
-  private async assertStillConnectedOrThrow({
-    lastDisconnectId,
-  }: {
-    lastDisconnectId: string | null;
-  }): Promise<void> {
+  // Twenty runs the disconnect hook once, so one failure must not stop the other revocations
+  async revokeOrThrow(setupId: string): Promise<void> {
+    await settleAllOrThrow([
+      kv.delete(this.getClaimKey(setupId), { scope: 'SERVER' }),
+      this.removeRegistrationOrThrow(setupId),
+    ]);
+  }
+
+  private async getCurrentSetupIdOrThrow(): Promise<string> {
+    return (await kv.get<string>(this.currentSetupKey)) ?? FIRST_SETUP_ID;
+  }
+
+  private getRegistrationKey(setupId: string): string {
+    return `aircall-webhook:${this.connectedAccountId}:${setupId}`;
+  }
+
+  private getClaimKey(setupId: string): string {
+    return getAircallConnectionClaimKey({
+      connectedAccountId: this.connectedAccountId,
+      setupId,
+    });
+  }
+
+  private async assertStillConnectedOrThrow(setupId: string): Promise<void> {
     await getConnection(this.connectedAccountId);
 
-    if ((await kv.get<string>(this.lastDisconnectKey)) !== lastDisconnectId) {
+    if ((await this.getCurrentSetupIdOrThrow()) !== setupId) {
       throw new AircallWebhookRegistrationError({
         message: `Aircall connection ${this.connectedAccountId} was disconnected during its registration`,
       });
     }
   }
 
-  private async markDisconnectedAndRevokeOrThrow(): Promise<void> {
+  private async replaceAndRevokeSetupOrThrow(): Promise<void> {
+    const setupId = await this.getCurrentSetupIdOrThrow();
+
     await kv
-      .set(this.lastDisconnectKey, randomUUID())
-      .finally(() => this.revokeOrThrow());
+      .set(this.currentSetupKey, randomUUID())
+      .finally(() => this.revokeOrThrow(setupId));
   }
 
-  // Twenty runs the disconnect hook once, so one failure must not stop the other revocations
-  private async revokeOrThrow(): Promise<void> {
-    await settleAllOrThrow([
-      kv.delete(this.claimKey, { scope: 'SERVER' }),
-      this.removeRegistrationOrThrow(),
-    ]);
-  }
-
-  private async removeRegistrationOrThrow(): Promise<void> {
-    const registration = await this.findRegistrationOrThrow();
+  private async removeRegistrationOrThrow(setupId: string): Promise<void> {
+    const registration = await this.findRegistrationOrThrow(setupId);
 
     if (!isDefined(registration)) {
       return;
     }
 
     await settleAllOrThrow([
-      kv.delete(this.registrationKey),
+      kv.delete(this.getRegistrationKey(setupId)),
       this.deleteWebhookOrThrow(registration.webhookId),
     ]);
   }
@@ -184,7 +220,7 @@ export class AircallWebhookRegistrationService {
     await aircallApiService.deleteWebhookOrThrow(webhookId);
   }
 
-  private getWebhookUrlOrThrow(): string {
+  private getWebhookUrlOrThrow(setupId: string): string {
     const webhookUrl = new URL(
       getServerRouteUrl(
         AIRCALL_WEBHOOK_RESOLVER_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER,
@@ -195,22 +231,38 @@ export class AircallWebhookRegistrationService {
       AIRCALL_WEBHOOK_CONNECTION_QUERY_PARAMETER,
       this.connectedAccountId,
     );
+    webhookUrl.searchParams.set(AIRCALL_WEBHOOK_SETUP_QUERY_PARAMETER, setupId);
 
     return webhookUrl.toString();
   }
 
   // Matched by connection, not by whole address, so a webhook made before the server moved is found
-  private async listConnectionWebhooksOrThrow(): Promise<AircallWebhook[]> {
+  private async listConnectionWebhooksOrThrow(setupId: string): Promise<{
+    currentWebhooks: AircallWebhook[];
+    previousWebhooks: AircallWebhook[];
+  }> {
     const aircallApiService = await this.getAircallApiServiceOrThrow();
     const webhooks = await aircallApiService.listWebhooksOldestFirstOrThrow();
-
-    return webhooks.filter(
-      ({ url }) =>
-        URL.canParse(url) &&
-        new URL(url).searchParams.get(
-          AIRCALL_WEBHOOK_CONNECTION_QUERY_PARAMETER,
-        ) === this.connectedAccountId,
+    const connectionWebhooks = webhooks.filter(({ url }) =>
+      hasQueryParameter({
+        url,
+        name: AIRCALL_WEBHOOK_CONNECTION_QUERY_PARAMETER,
+        value: this.connectedAccountId,
+      }),
     );
+    const isCurrent = ({ url }: Pick<AircallWebhook, 'url'>) =>
+      hasQueryParameter({
+        url,
+        name: AIRCALL_WEBHOOK_SETUP_QUERY_PARAMETER,
+        value: setupId,
+      });
+
+    return {
+      currentWebhooks: connectionWebhooks.filter(isCurrent),
+      previousWebhooks: connectionWebhooks.filter(
+        (webhook) => !isCurrent(webhook),
+      ),
+    };
   }
 
   private getAircallApiServiceOrThrow(): Promise<AircallApiService> {

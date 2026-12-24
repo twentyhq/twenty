@@ -6,11 +6,11 @@ import {
 } from 'twenty-sdk/logic-function';
 import { isDefined } from 'twenty-sdk/utils';
 
-import { AIRCALL_WEBHOOK_CONNECTION_QUERY_PARAMETER } from 'src/constants/aircall-webhook.constant';
 import { AIRCALL_WEBHOOK_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { AircallWebhookRegistrationService } from 'src/logic-functions/services/aircall-webhook-registration.service';
 import { isJsonRecord } from 'src/logic-functions/utils/is-json-record.util';
 import { isSameSecret } from 'src/logic-functions/utils/is-same-secret.util';
+import { parseAircallWebhookSetup } from 'src/logic-functions/utils/parse-aircall-webhook-setup.util';
 import { toErrorMessage } from 'src/logic-functions/utils/to-error-message.util';
 
 type AircallWebhookResult =
@@ -38,31 +38,34 @@ export const aircallWebhookHandler = async ({
   RoutePayload<unknown>,
   'queryStringParameters' | 'body'
 >): Promise<AircallWebhookResult> => {
-  const connectedAccountId =
-    queryStringParameters[AIRCALL_WEBHOOK_CONNECTION_QUERY_PARAMETER];
+  const setup = parseAircallWebhookSetup(queryStringParameters);
 
   if (
-    !isNonEmptyString(connectedAccountId) ||
+    !isDefined(setup) ||
     !isJsonRecord(body) ||
     !isNonEmptyString(body.token) ||
     !isNonEmptyString(body.event)
   ) {
     return refuseDelivery({
-      connectedAccountId,
+      connectedAccountId: setup?.connectedAccountId,
       error: 'Invalid Aircall webhook event',
     });
   }
 
-  // Aircall already got its answer from the resolver, so only a retry by Twenty can still handle the event
-  const registration = await new AircallWebhookRegistrationService(
+  const { connectedAccountId, setupId } = setup;
+  const registrationService = new AircallWebhookRegistrationService(
     connectedAccountId,
-  )
-    .findRegistrationOrThrow()
-    .catch((error: unknown) => {
-      throw new RetryableLogicFunctionError(
-        `[aircall] Could not read the webhook token: ${toErrorMessage(error)}`,
-      );
-    });
+  );
+
+  // Aircall already got its answer from the resolver, so only a retry by Twenty can still handle the event
+  const [registration, isConnected] = await Promise.all([
+    registrationService.findRegistrationOrThrow(setupId),
+    registrationService.isConnectedOrThrow(),
+  ]).catch((error: unknown) => {
+    throw new RetryableLogicFunctionError(
+      `[aircall] Could not check the delivery: ${toErrorMessage(error)}`,
+    );
+  });
 
   if (
     !isDefined(registration) ||
@@ -71,6 +74,20 @@ export const aircallWebhookHandler = async ({
     return refuseDelivery({
       connectedAccountId,
       error: 'Invalid Aircall webhook token',
+    });
+  }
+
+  if (!isConnected) {
+    // A setup can finish just before Twenty clears the key; without the key, its webhook stays in Aircall and gets 410
+    await registrationService.revokeOrThrow(setupId).catch((error: unknown) => {
+      console.warn(
+        `[aircall] Could not fully revoke Aircall connection ${connectedAccountId}: ${toErrorMessage(error)}`,
+      );
+    });
+
+    return refuseDelivery({
+      connectedAccountId,
+      error: 'Aircall connection was disconnected',
     });
   }
 

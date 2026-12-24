@@ -22,9 +22,9 @@ const CONNECTION_ID = '0b8f0d6e-6a53-4f7e-9b2b-3c1f5e7d9a10';
 const OTHER_CONNECTION_ID = '9d1c2b3a-4e5f-4a6b-8c7d-0e1f2a3b4c5d';
 const SERVER_ROUTES_URL =
   'https://api.twenty.com/webhooks/server/registration-1';
-const WEBHOOK_URL = `${SERVER_ROUTES_URL}/${AIRCALL_WEBHOOK_RESOLVER_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER}?connectionId=${CONNECTION_ID}`;
-const REGISTRATION_KEY = `aircall-webhook:${CONNECTION_ID}`;
-const CLAIM_KEY = `aircall-connection:${CONNECTION_ID}`;
+const WEBHOOK_URL = `${SERVER_ROUTES_URL}/${AIRCALL_WEBHOOK_RESOLVER_LOGIC_FUNCTION_UNIVERSAL_IDENTIFIER}?connectionId=${CONNECTION_ID}&setupId=first`;
+const REGISTRATION_KEY = `aircall-webhook:${CONNECTION_ID}:first`;
+const CLAIM_KEY = `aircall-connection:${CONNECTION_ID}:first`;
 
 const buildWebhook = (
   overrides: Partial<FakeAircallWebhook> = {},
@@ -40,7 +40,9 @@ const buildWebhook = (
 const buildService = () => new AircallWebhookRegistrationService(CONNECTION_ID);
 
 const expectNothingLeftInTwenty = () => {
-  expect(fakeLogicFunctionSdk.values.has(REGISTRATION_KEY)).toBe(false);
+  expect([...fakeLogicFunctionSdk.values.keys()]).not.toContainEqual(
+    expect.stringContaining('aircall-webhook:'),
+  );
   expect(fakeLogicFunctionSdk.claims.size).toBe(0);
 };
 
@@ -134,7 +136,7 @@ describe('AircallWebhookRegistrationService', () => {
       {
         name: 'points at the old address of the server',
         overrides: {
-          url: `https://old.twenty.com/hook?connectionId=${CONNECTION_ID}`,
+          url: `https://old.twenty.com/hook?connectionId=${CONNECTION_ID}&setupId=first`,
         },
       },
     ])('should restore a webhook that $name', async ({ overrides }) => {
@@ -212,6 +214,47 @@ describe('AircallWebhookRegistrationService', () => {
       await expect(registration).rejects.toThrow('was disconnected');
       expect(fakeAircall.webhooks).toEqual([]);
       expectNothingLeftInTwenty();
+    });
+  });
+
+  describe('reconnecting', () => {
+    it('should keep the new webhook when an older registration ends after the reconnect', async () => {
+      const connectionAnswer = createSignal();
+
+      // The second answer is the final check of the registration
+      fakeLogicFunctionSdk.connectionAnswerDelays.push(
+        Promise.resolve(),
+        connectionAnswer.promise,
+      );
+
+      const olderRegistration = buildService().registerOrThrow();
+
+      await vi.waitFor(() =>
+        expect(fakeLogicFunctionSdk.connectionAnswerDelays).toEqual([]),
+      );
+      await buildService().disconnectOrThrow();
+      await buildService().registerOrThrow();
+      connectionAnswer.send();
+
+      await expect(olderRegistration).rejects.toThrow('was disconnected');
+      expect(fakeAircall.webhooks).toHaveLength(1);
+      await expect(buildService().findWebhookStateOrThrow()).resolves.toBe(
+        'DELIVERING',
+      );
+    });
+
+    it('should replace a webhook that could not be deleted while disconnecting', async () => {
+      await buildService().registerOrThrow();
+      fakeAircall.failWith({ method: 'DELETE', status: 503 });
+      await expect(buildService().disconnectOrThrow()).rejects.toThrow();
+      fakeAircall.recover();
+
+      await buildService().registerOrThrow();
+
+      expect(fakeAircall.webhooks).toHaveLength(1);
+      await expect(buildService().findWebhookStateOrThrow()).resolves.toBe(
+        'DELIVERING',
+      );
     });
   });
 

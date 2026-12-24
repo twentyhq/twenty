@@ -14,6 +14,8 @@ vi.mock('twenty-sdk/logic-function', async (importOriginal) => {
 });
 
 const TOKEN = '45XXYYZZa08';
+const REGISTRATION_KEY = 'aircall-webhook:connection-1:setup-1';
+const CLAIM_KEY = 'aircall-connection:connection-1:setup-1';
 
 const deliver = ({
   connectionId = 'connection-1',
@@ -21,15 +23,21 @@ const deliver = ({
 }: {
   connectionId?: string;
   body: object | null;
-}) => aircallWebhookHandler({ queryStringParameters: { connectionId }, body });
+}) =>
+  aircallWebhookHandler({
+    queryStringParameters: { connectionId, setupId: 'setup-1' },
+    body,
+  });
 
 describe('aircallWebhookHandler', () => {
   beforeEach(() => {
     fakeLogicFunctionSdk.reset();
-    fakeLogicFunctionSdk.values.set('aircall-webhook:connection-1', {
+    fakeLogicFunctionSdk.values.set(REGISTRATION_KEY, {
       webhookId: 'webhook-1',
       token: TOKEN,
     });
+    fakeLogicFunctionSdk.claims.add(CLAIM_KEY);
+    fakeLogicFunctionSdk.accessTokens.set('connection-1', 'id:token');
     vi.spyOn(console, 'warn').mockImplementation(() => {});
   });
 
@@ -59,5 +67,19 @@ describe('aircallWebhookHandler', () => {
     },
   ])('should refuse an event with $name', async ({ delivery }) => {
     await expect(deliver(delivery)).resolves.toMatchObject({ success: false });
+    expect(fakeLogicFunctionSdk.claims).toContain(CLAIM_KEY);
+  });
+
+  it('should refuse an event of a disconnected connection and stop routing the next ones', async () => {
+    fakeLogicFunctionSdk.accessTokens.clear();
+
+    await expect(
+      deliver({ body: { event: 'call.ended', token: TOKEN } }),
+    ).resolves.toEqual({
+      success: false,
+      error: 'Aircall connection was disconnected',
+    });
+    expect(fakeLogicFunctionSdk.claims.size).toBe(0);
+    expect(fakeLogicFunctionSdk.values.has(REGISTRATION_KEY)).toBe(false);
   });
 });

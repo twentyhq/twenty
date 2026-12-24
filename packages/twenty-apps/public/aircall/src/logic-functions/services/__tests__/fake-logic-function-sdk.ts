@@ -11,6 +11,7 @@ const claims = new Set<string>();
 const accessTokens = new Map<string, string>();
 const authFailureReports: AuthFailureReport[] = [];
 const keysFailingToDelete = new Set<string>();
+const connectionAnswerDelays: Promise<void>[] = [];
 
 export const fakeLogicFunctionSdk = {
   values,
@@ -18,12 +19,14 @@ export const fakeLogicFunctionSdk = {
   accessTokens,
   authFailureReports,
   keysFailingToDelete,
+  connectionAnswerDelays,
   reset: () => {
     values.clear();
     claims.clear();
     accessTokens.clear();
     authFailureReports.length = 0;
     keysFailingToDelete.clear();
+    connectionAnswerDelays.length = 0;
   },
   module: {
     kv: {
@@ -59,6 +62,8 @@ export const fakeLogicFunctionSdk = {
     },
     getConnection: async (id: string) => {
       const accessToken = accessTokens.get(id);
+
+      await connectionAnswerDelays.shift();
 
       if (!isDefined(accessToken)) {
         throw new Error(`Connection ${id} not found`);

@@ -40,6 +40,7 @@ export const fakeAircall = {
   failWith: ({ method, status }: { method: string; status: number }) => {
     failures.set(method, status);
   },
+  recover: () => failures.clear(),
   fetch: async (
     input: string | URL | Request,
     { method = 'GET', body }: RequestInit = {},
