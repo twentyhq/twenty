@@ -480,6 +480,7 @@ export { normalizeLegacyCompliantRoleManifest } from './utils/normalizeLegacyCom
 export { normalizeMcpServerManifest } from './utils/normalizeMcpServerManifest';
 export { normalizeMessagingProviderManifest } from './utils/normalizeMessagingProviderManifest';
 export { normalizeNavigationMenuItemManifest } from './utils/normalizeNavigationMenuItemManifest';
+export { resolveApplicationPermissionGrant } from './utils/resolveApplicationPermissionGrant';
 export { resolveCreateGrant } from './utils/resolveCreateGrant';
 export {
   resolveEffectiveGrants,
