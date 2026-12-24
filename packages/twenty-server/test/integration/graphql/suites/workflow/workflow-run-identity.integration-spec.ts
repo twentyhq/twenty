@@ -232,6 +232,7 @@ describe('identity of a workflow run (integration)', () => {
       input: {
         label: 'Run identity read only',
         canUpdateAllSettings: false,
+        canAccessAllApplications: true,
         canAccessAllTools: true,
         canReadAllObjectRecords: true,
         canUpdateAllObjectRecords: false,

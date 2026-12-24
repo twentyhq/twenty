@@ -495,7 +495,9 @@ an application without a default role cannot call it.
 
 Without `scope`, the call reads and writes no records. To let it use the
 database, pass a `scope`. It uses its own properties (`canReadAllObjectRecords`,
-`objectPermissions`, `fieldPermissions`), not a role's `recordsPermissions` block:
+`objectPermissions`, `fieldPermissions`), not a role's `recordsPermissions` block.
+`canAccessAllApplications` and `applicationPermissions` (per app, by
+`applicationUniversalIdentifier`) pick the apps whose tools it may use:
 
 ```ts
 const { object } = await ai.generate({

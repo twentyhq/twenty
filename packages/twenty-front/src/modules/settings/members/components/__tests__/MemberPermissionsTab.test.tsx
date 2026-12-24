@@ -26,13 +26,8 @@ jest.mock('@/ui/input/components/Select', () => ({
 }));
 
 jest.mock(
-  '@/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsSettingsSection',
-  () => ({ SettingsRolePermissionsSettingsSection: () => null }),
-);
-
-jest.mock(
-  '@/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsToolSection',
-  () => ({ SettingsRolePermissionsToolSection: () => null }),
+  '@/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsTwentySection',
+  () => ({ SettingsRolePermissionsTwentySection: () => null }),
 );
 
 dynamicActivate(SOURCE_LOCALE);
@@ -47,6 +42,8 @@ const PERSISTED_ROLE: RoleWithPartialMembers = {
   icon: 'IconUser',
   canUpdateAllSettings: false,
   canAccessAllTools: false,
+  canAccessAllApplications: false,
+  roleApplications: [],
   canAccessAllInboxChannels: false,
   canReadAllObjectRecords: true,
   canUpdateAllObjectRecords: true,

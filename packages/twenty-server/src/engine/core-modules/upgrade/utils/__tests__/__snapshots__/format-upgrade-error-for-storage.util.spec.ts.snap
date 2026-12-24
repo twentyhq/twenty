@@ -59,6 +59,7 @@ Report: {
   "commandMenuItem": [],
   "navigationMenuItem": [],
   "rolePermissionFlag": [],
+  "roleApplication": [],
   "permissionFlag": [],
   "objectPermission": [],
   "fieldPermission": [],

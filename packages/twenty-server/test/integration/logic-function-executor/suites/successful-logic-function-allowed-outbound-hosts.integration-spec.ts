@@ -22,6 +22,7 @@ import { type LogicFunctionExecutorService } from 'src/engine/core-modules/logic
 import { type TwentyConfigService } from 'src/engine/core-modules/twenty-config/twenty-config.service';
 import { LogicFunctionExecutionStatus } from 'src/engine/metadata-modules/logic-function/dtos/logic-function-execution-result.dto';
 import { SEED_APPLE_WORKSPACE_ID } from 'src/engine/workspace-manager/dev-seeder/core/constants/seeder-workspaces.constant';
+import { buildSystemAuthContext } from 'src/engine/twenty-orm/utils/build-system-auth-context.util';
 
 const APP_UNIVERSAL_IDENTIFIER = 'd4a1b2c3-0005-4000-a000-000000000005';
 const ROLE_UNIVERSAL_IDENTIFIER = 'd4a1b2c3-0006-4000-a000-000000000006';
@@ -170,6 +171,7 @@ describe('Logic function outbound traffic follows the app allowed hosts (integra
         logicFunctionId,
         workspaceId: SEED_APPLE_WORKSPACE_ID,
         payload: { urls: [undeclaredHostUrl, twentyHostUrl] },
+        authContext: buildSystemAuthContext(SEED_APPLE_WORKSPACE_ID),
       });
 
       expect(result).toMatchObject({

@@ -1,3 +1,4 @@
+import { type ApplicationPermissionGrant } from './rolePermissionGrantsSchema';
 import { type AllRecordsPermissionsManifest } from './roleManifestType';
 
 export type ApprovedRecordsPermissions =
@@ -13,6 +14,8 @@ export type ApprovedPermissions = {
   canAccessAllTools: boolean;
   canAccessAllInboxChannels?: boolean;
   canAccessAllAgentChatChannels: boolean;
+  canAccessAllApplications: boolean;
+  applicationPermissions: Required<ApplicationPermissionGrant>[];
   permissionFlagUniversalIdentifiers: string[];
 };
 

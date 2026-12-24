@@ -1,35 +1,41 @@
 import { isNonEmptyString } from '@sniptt/guards';
+import {
+  isTwentyPermissionFlagGrantedByRoleAccess,
+  type RoleAccess,
+} from 'twenty-shared/application';
 import { type PermissionFlagType } from 'twenty-shared/constants';
 import { isDefined } from 'twenty-shared/utils';
 
-import { type FlatRolePermissionFlagMaps } from 'src/engine/metadata-modules/flat-role-permission-flag/types/flat-role-permission-flag-maps.type';
 import { type FlatRoleTargetMaps } from 'src/engine/metadata-modules/flat-role-target/types/flat-role-target-maps.type';
 import { type FlatRoleMaps } from 'src/engine/metadata-modules/flat-role/types/flat-role-maps.type';
 import { findFlatEntityByIdInFlatEntityMaps } from 'src/engine/metadata-modules/flat-entity/utils/find-flat-entity-by-id-in-flat-entity-maps.util';
-import { isPermissionFlagGrantedToFlatRole } from 'src/engine/metadata-modules/flat-role/utils/is-permission-flag-granted-to-flat-role.util';
 
 export const resolveUserWorkspaceIdsWithPermissionFlag = ({
   permissionFlag,
   flatRoleMaps,
-  flatRolePermissionFlagMaps,
+  rolesAccess,
   flatRoleTargetMaps,
 }: {
   permissionFlag: PermissionFlagType;
   flatRoleMaps: FlatRoleMaps;
-  flatRolePermissionFlagMaps: FlatRolePermissionFlagMaps;
+  rolesAccess: Record<string, RoleAccess>;
   flatRoleTargetMaps: FlatRoleTargetMaps;
 }): string[] => {
   const flatRolesWithPermissionFlag = Object.values(
     flatRoleMaps.byUniversalIdentifier,
   )
     .filter(isDefined)
-    .filter((flatRole) =>
-      isPermissionFlagGrantedToFlatRole({
-        flatRole,
-        permissionFlag,
-        flatRolePermissionFlagMaps,
-      }),
-    );
+    .filter((flatRole) => {
+      const roleAccess = rolesAccess[flatRole.id];
+
+      return (
+        isDefined(roleAccess) &&
+        isTwentyPermissionFlagGrantedByRoleAccess({
+          roleAccess,
+          permissionFlag,
+        })
+      );
+    });
 
   const userWorkspaceIds = new Set<string>();
 

@@ -632,6 +632,8 @@ export const PendingPermissionsAwaitApproval: Story = {
           canUpdateAllSettings: false,
           canAccessAllTools: true,
           canAccessAllInboxChannels: false,
+          canAccessAllApplications: false,
+          applicationPermissions: [],
           permissionFlagUniversalIdentifiers: [SystemPermissionFlag.WORKFLOWS],
         },
       }),

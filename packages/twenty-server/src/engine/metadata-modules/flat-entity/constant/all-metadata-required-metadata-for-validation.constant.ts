@@ -41,7 +41,9 @@ export const ALL_METADATA_REQUIRED_METADATA_FOR_VALIDATION = {
     objectMetadata: true,
     fieldMetadata: true,
   },
-  logicFunction: {},
+  logicFunction: {
+    permissionFlag: true,
+  },
   viewFilter: {
     view: true,
     fieldMetadata: true,
@@ -85,6 +87,9 @@ export const ALL_METADATA_REQUIRED_METADATA_FOR_VALIDATION = {
   },
   rolePermissionFlag: {
     permissionFlag: true,
+    role: true,
+  },
+  roleApplication: {
     role: true,
   },
   permissionFlag: {
