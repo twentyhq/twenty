@@ -11,7 +11,7 @@ import { getTeamsConversationType } from 'src/features/chat/logic-functions/util
 import { sendTeamsAssistantNotice } from 'src/features/chat/logic-functions/utils/send-teams-assistant-notice';
 
 const resolveInstaller = async (
-  payload: TeamsActivitiesDispatchPayload,
+  payload: Pick<TeamsActivitiesDispatchPayload, 'activity' | 'serviceUrl'>,
 ): Promise<TeamsChannelAccount | undefined> => {
   const installer = payload.activity.from;
   const conversationId = payload.activity.conversation?.id;
