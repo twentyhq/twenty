@@ -18,7 +18,6 @@ export const resolveAgentRunIdentityOrThrow = ({
   requestUserWorkspaceId: string | null;
   runAsWorkspaceMemberId?: string;
 }): RunIdentity => {
-  // A token issued for a user never falls back to the application's own access
   const isUserTokenWithoutUser =
     authContext.type === 'application' &&
     isDefined(requestUserWorkspaceId) &&

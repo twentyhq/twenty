@@ -4,7 +4,6 @@ import {
 } from 'test/integration/graphql/suites/workflow/utils/core-workflow.util';
 import { findOneRoleByLabel } from 'test/integration/metadata/suites/role/utils/find-one-role-by-label.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
-import { type DataSource } from 'typeorm';
 
 import { type BackfillWorkflowRunAsCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-workspace-command-1798051963137-backfill-workflow-run-as.command';
 import { type WorkspaceCacheService } from 'src/engine/workspace-cache/services/workspace-cache.service';
@@ -42,7 +41,6 @@ describe('2-76 backfill workflow run as (integration)', () => {
     ).runOnWorkspace({
       workspaceId: SEED_APPLE_WORKSPACE_ID,
       options: {},
-      dataSource: getAppProviderByClassName<DataSource>('DataSource'),
       index: 0,
       total: 1,
     });

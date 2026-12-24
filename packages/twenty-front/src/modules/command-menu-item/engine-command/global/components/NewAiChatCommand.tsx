@@ -1,28 +1,37 @@
+import { useStore } from 'jotai';
 import { useLocation } from 'react-router-dom';
-import { isDefined } from 'twenty-shared/utils';
 
-import { activeInboxViewSelector } from '@/inbox/states/selectors/activeInboxViewSelector';
-import { useAtomStateValue } from '@/ui/utilities/state/jotai/hooks/useAtomStateValue';
-
-import { useSwitchToNewAiChatInInboxChannel } from '@/inbox/hooks/useSwitchToNewAiChatInInboxChannel';
 import { HeadlessEngineCommandWrapperEffect } from '@/command-menu-item/engine-command/components/HeadlessEngineCommandWrapperEffect';
+import { useSwitchToNewAiChatInInboxChannel } from '@/inbox/hooks/useSwitchToNewAiChatInInboxChannel';
+import { useSwitchToNewInboxThread } from '@/inbox/hooks/useSwitchToNewInboxThread';
+import { activeInboxViewSelector } from '@/inbox/states/selectors/activeInboxViewSelector';
 import { useSidePanelMenu } from '@/side-panel/hooks/useSidePanelMenu';
-import { isAiModePath } from '~/utils/isAiModePath';
+import { useIsFeatureEnabled } from '@/workspace/hooks/useIsFeatureEnabled';
+import { FeatureFlagKey } from '~/generated-metadata/graphql';
+import { isAiChatPath } from '~/utils/isAiChatPath';
 
 export const NewAiChatCommand = () => {
+  const store = useStore();
   const { pathname } = useLocation();
-  const activeInboxView = useAtomStateValue(activeInboxViewSelector);
-  const shouldOpenInFullPage =
-    isAiModePath(pathname) || isDefined(activeInboxView);
+  const isInboxEnabled = useIsFeatureEnabled(
+    FeatureFlagKey.IS_AI_CHAT_INBOX_ENABLED,
+  );
   const { closeSidePanelMenu } = useSidePanelMenu();
-  const { switchToNewAiChat } = useSwitchToNewAiChatInInboxChannel({
-    shouldOpenInFullPage,
-  });
+  const { switchToNewInboxThread } = useSwitchToNewInboxThread();
+  const { switchToNewAiChat } = useSwitchToNewAiChatInInboxChannel();
 
   const onExecute = () => {
+    if (isInboxEnabled) {
+      switchToNewInboxThread({
+        inboxChannelId:
+          store.get(activeInboxViewSelector.atom)?.channelId ?? null,
+      });
+      return;
+    }
+
     switchToNewAiChat();
 
-    if (shouldOpenInFullPage) {
+    if (isAiChatPath(pathname)) {
       void closeSidePanelMenu();
     }
   };

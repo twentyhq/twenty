@@ -82,6 +82,10 @@ Dates written with slashes are read month first, so `DD/MM/YYYY` is not supporte
 ```
 ["jane@twenty.com","jane.doe@twenty.com"]
 ```
+- If the field has categories, use **Emails / Email Categories** to map each address to a category value. Addresses are matched in lowercase:
+```
+{"jane@twenty.com":"WORK","jane.doe@twenty.com":"PERSONAL"}
+```
 
 ### ID Fields
 Specifying an `id` during import is optional. Twenty auto-generates one if not provided.
@@ -135,6 +139,16 @@ Phone is a nested field with multiple columns. If the calling code is empty, Twe
 - **Phones / Primary Phone Number**: The phone number (e.g., `4159095555`)
 - **Phones / Primary Phone Country Code**: Country code (e.g., `US`)
 - **Phones / Primary Phone Calling Code**: Dialing code (e.g., `+1`)
+
+If the field has categories:
+- **Phones / Primary Phone Category**: The category of the primary number. Values are matched to the field's categories by value or label (`MOBILE` or `Mobile`). Values that match no category can be matched to one by hand in the column mapping step.
+- **Phones / Additional Phones**: Each additional number can carry an optional `category`:
+```
+[{"number":"698765432","callingCode":"+33","countryCode":"FR","category":"WORK"}]
+```
+
+### Phone and Email Categories
+Category columns are only offered for Phones and Emails fields that have categories turned on in their field settings, under **Settings → Data Model**. They use the same columns as a CSV export, so you can import an export back. New categories are not created by the import: a category that is not set up on the field is flagged as an error in the validation step.
 
 ### Rating Fields
 Use the API name format: `RATING_1`, `RATING_2`, `RATING_3`, `RATING_4`, `RATING_5`

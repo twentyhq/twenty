@@ -3,6 +3,8 @@
 import { styled } from '@linaria/react';
 import type { ChangeEventHandler } from 'react';
 
+import { color, SHADOW } from '@/tokens';
+
 const Toggle = styled.label`
   display: block;
   flex-shrink: 0;
@@ -12,13 +14,20 @@ const Toggle = styled.label`
 `;
 
 const ToggleInput = styled.input`
-  height: 0;
+  cursor: pointer;
+  height: 100%;
+  inset: 0;
   opacity: 0;
   position: absolute;
-  width: 0;
+  width: 100%;
+
+  &:focus-visible + span {
+    outline: 2px solid ${color('blue')};
+    outline-offset: 2px;
+  }
 
   &:checked + span {
-    background: #4a38f5;
+    background: ${color('blue')};
   }
 
   &:checked + span::after {
@@ -27,17 +36,17 @@ const ToggleInput = styled.input`
 `;
 
 const ToggleTrack = styled.span`
-  background: rgba(255, 255, 255, 0.14);
+  background: var(--switch-track);
   border-radius: 999px;
-  cursor: pointer;
+  pointer-events: none;
   inset: 0;
   position: absolute;
   transition: background 0.2s ease;
 
   &::after {
-    background: #fff;
+    background: ${color('white')};
     border-radius: 50%;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    box-shadow: ${SHADOW.switchThumb};
     content: '';
     height: 12px;
     left: 2px;
@@ -51,12 +60,14 @@ const ToggleTrack = styled.span`
 type ToggleSwitchProps = {
   ariaLabelledBy?: string;
   checked: boolean;
+  id?: string;
   onChange: ChangeEventHandler<HTMLInputElement>;
 };
 
 export function ToggleSwitch({
   ariaLabelledBy,
   checked,
+  id,
   onChange,
 }: ToggleSwitchProps) {
   return (
@@ -64,7 +75,9 @@ export function ToggleSwitch({
       <ToggleInput
         aria-labelledby={ariaLabelledBy}
         checked={checked}
+        id={id}
         onChange={onChange}
+        role="switch"
         type="checkbox"
       />
       <ToggleTrack />

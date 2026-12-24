@@ -122,10 +122,17 @@ export const DashboardFilterChipDropdown = ({
     }
   };
 
-  const getOperandMenuFinalFocus = () =>
-    getEmptyRecordFilterChipInput(
-      getDashboardFilterValueInputId(filter.id, placement),
-    ) ?? true;
+  const getOperandMenuFinalFocus = () => {
+    if (getIsMenuOpen(valueDropdownId)) {
+      return false;
+    }
+
+    return (
+      getEmptyRecordFilterChipInput(
+        getDashboardFilterValueInputId(filter.id, placement),
+      ) ?? menuAnchorElement
+    );
+  };
 
   return (
     <>
@@ -177,6 +184,7 @@ export const DashboardFilterChipDropdown = ({
           dropdownId={valueDropdownId}
           type={dropdownType}
           anchor={menuAnchorElement}
+          finalFocus={() => menuAnchorElement}
           width={contentWidth}
           aria-label={filter.label}
           placement={placement}
