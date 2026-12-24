@@ -1,6 +1,7 @@
 import { isNonEmptyString } from '@sniptt/guards';
 import { isDefined } from 'twenty-sdk/utils';
 
+import { CALLER_CARD_TITLE } from 'src/constants/caller-card-title.constant';
 import { type AircallInsightCardLine } from 'src/logic-functions/types/aircall-insight-card-line.type';
 import { type CallerDeal } from 'src/logic-functions/types/caller-deal.type';
 import { type MatchedPerson } from 'src/logic-functions/types/matched-person.type';
@@ -42,7 +43,7 @@ export const buildCallerCardLines = ({
   ];
 
   return [
-    { type: 'title', text: 'See person in Twenty', link: personLink },
+    { type: 'title', text: CALLER_CARD_TITLE, link: personLink },
     ...fields.flatMap(({ text, ...field }): AircallInsightCardLine[] =>
       isNonEmptyString(text) ? [{ type: 'shortText', text, ...field }] : [],
     ),

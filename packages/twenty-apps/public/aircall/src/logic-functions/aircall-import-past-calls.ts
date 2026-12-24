@@ -61,6 +61,7 @@ export const aircallImportPastCallsHandler = async (
         call,
         connectedAccountId,
         shouldUpdateExistingCall: false,
+        canCreatePerson: false,
         // Twenty keeps a failed job for 7 days and ignores its id until then, so each import uses its own
         audioJobId: `aircall-recording-${call.id}-${toUnixSeconds}`,
       });

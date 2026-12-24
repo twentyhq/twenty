@@ -243,6 +243,136 @@ describe('aircallWebhookHandler', () => {
     ]);
   });
 
+  it.each([
+    { policy: undefined, direction: 'outbound', personCount: 1 },
+    { policy: undefined, direction: 'inbound', personCount: 0 },
+    { policy: 'OUTBOUND_AND_INBOUND', direction: 'inbound', personCount: 1 },
+    { policy: 'NONE', direction: 'outbound', personCount: 0 },
+  ])(
+    'should create $personCount people for an $direction call when the setting is $policy',
+    async ({ policy, direction, personCount }) => {
+      vi.stubEnv('AIRCALL_CONTACT_CREATION_POLICY', policy);
+
+      await deliver({
+        body: {
+          ...CALL_ENDED,
+          token: TOKEN,
+          data: { ...CALL_ENDED.data, direction },
+        },
+      });
+
+      expect(fakeCoreApi.people).toHaveLength(personCount);
+      expect(fakeCoreApi.calls.size).toBe(1);
+      expect(fakeCoreApi.callTargets.size).toBe(personCount);
+    },
+  );
+
+  it('should link the call to the person it creates, once', async () => {
+    const body = {
+      ...CALL_ENDED,
+      token: TOKEN,
+      data: {
+        ...CALL_ENDED.data,
+        direction: 'outbound',
+        contact: { first_name: 'Mary Ann', last_name: 'Smith' },
+      },
+    };
+
+    const deliveries = await Promise.allSettled([
+      deliver({ body }),
+      deliver({ body }),
+    ]);
+
+    expect(deliveries).toContainEqual({
+      status: 'fulfilled',
+      value: { success: true, callId: '812', outcome: 'SAVED' },
+    });
+    await deliver({ body });
+
+    expect(fakeCoreApi.people).toEqual([
+      {
+        id: expect.any(String),
+        name: { firstName: 'Mary Ann', lastName: 'Smith' },
+        phones: {
+          primaryPhoneNumber: '18001234567',
+          primaryPhoneCallingCode: '',
+        },
+      },
+    ]);
+
+    const [person] = fakeCoreApi.people;
+
+    expect([...fakeCoreApi.calls.values()]).toMatchObject([
+      { title: 'Call with Mary Ann Smith' },
+    ]);
+    expect([...fakeCoreApi.callParticipants.values()]).toMatchObject([
+      { role: 'TO', personId: person.id },
+      { role: 'FROM', personId: null },
+    ]);
+    expect([...fakeCoreApi.callTargets.values()]).toMatchObject([
+      { targetPersonId: person.id },
+    ]);
+  });
+
+  it.each([
+    { name: 'was deleted', change: { deletedAt: '2026-12-24T10:00:00.000Z' } },
+    {
+      name: 'no longer has the number',
+      change: {
+        phones: { primaryPhoneNumber: '', primaryPhoneCallingCode: '' },
+      },
+    },
+  ])(
+    'should not create or link a person again who $name',
+    async ({ change }) => {
+      const body = {
+        ...CALL_ENDED,
+        token: TOKEN,
+        data: { ...CALL_ENDED.data, direction: 'outbound' },
+      };
+
+      await deliver({ body });
+      Object.assign(fakeCoreApi.people[0], change);
+      await deliver({
+        body: { ...body, data: { ...body.data, id: 813 } },
+      });
+
+      expect(fakeCoreApi.people).toHaveLength(1);
+      expect(fakeCoreApi.calls.size).toBe(2);
+      expect(fakeCoreApi.callTargets.size).toBe(1);
+    },
+  );
+
+  it('should save the call without a person when Twenty refuses the number', async () => {
+    fakeCoreApi.personCreationFailures.push(new Error('Invalid phone number'));
+
+    await expect(
+      deliver({
+        body: {
+          ...CALL_ENDED,
+          token: TOKEN,
+          data: { ...CALL_ENDED.data, direction: 'outbound' },
+        },
+      }),
+    ).resolves.toMatchObject({ outcome: 'SAVED' });
+    expect(fakeCoreApi.people).toEqual([]);
+    expect(fakeCoreApi.callParticipants.size).toBe(2);
+  });
+
+  it('should not create a person for a hidden number', async () => {
+    vi.stubEnv('AIRCALL_CONTACT_CREATION_POLICY', 'OUTBOUND_AND_INBOUND');
+
+    await deliver({
+      body: {
+        ...CALL_ENDED,
+        token: TOKEN,
+        data: { ...CALL_ENDED.data, raw_digits: 'anonymous' },
+      },
+    });
+
+    expect(fakeCoreApi.people).toEqual([]);
+  });
+
   it('should not add the call to any record when nobody has the number', async () => {
     await deliver({ body: { ...CALL_ENDED, token: TOKEN } });
 
@@ -375,7 +505,7 @@ describe('aircallWebhookHandler', () => {
       {
         path: '/v1/calls/812/insight_cards',
         contents: [
-          { type: 'title', text: 'See person in Twenty', link: personLink },
+          { type: 'title', text: 'Contact info', link: personLink },
           {
             type: 'shortText',
             label: 'Name',
@@ -407,8 +537,9 @@ describe('aircallWebhookHandler', () => {
     expect(fakeAircall.insightCards).toMatchObject([
       {
         contents: [
-          { type: 'title', text: 'Not found in Twenty' },
+          { type: 'title', text: 'Contact info' },
           { type: 'shortText', label: 'Number', text: '+1 800-123-4567' },
+          { type: 'shortText', label: 'Name', text: 'Not found in Twenty' },
         ],
       },
     ]);

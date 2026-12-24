@@ -17,6 +17,7 @@ type FakeUpdate = { __args: { filter: FakeFilter; data: object } };
 
 type FakePerson = {
   id: string;
+  deletedAt?: string;
   name?: { firstName: string; lastName: string };
   companyId?: string;
   phones: {
@@ -62,13 +63,22 @@ type FakeQuery = {
   callTargets?: { __args: { filter: { id: { in: string[] } } } };
   opportunities?: { __args: { filter: { pointOfContactId: { eq: string } } } };
   companies?: { __args: { filter: { id: { eq: string } } } };
-  people?: { __args: { filter: { or: FakePersonFilter[] } } };
+  people?: {
+    __args: { filter: { id: { in: string[] } } | { or: FakePersonFilter[] } };
+  };
   workspaceMembers?: {
     __args: { filter: { userEmail: { ilike: string } } };
   };
 };
 
 type FakeMutation = {
+  createPerson?: {
+    __args: {
+      data: Pick<FakePerson, 'id' | 'name'> & {
+        phones: { primaryPhoneNumber: string };
+      };
+    };
+  };
   createCall?: { __args: { data: FakeRecord; upsert: boolean } };
   createCallParticipants?: { __args: { data: FakeRecord[] } };
   createCallRecordings?: { __args: { data: FakeRecord[] } };
@@ -88,6 +98,7 @@ const companies: FakeCompany[] = [];
 const people: FakePerson[] = [];
 const workspaceMembers: FakeWorkspaceMember[] = [];
 const failures: Error[] = [];
+const personCreationFailures: Error[] = [];
 
 const throwNextFailure = () => {
   const failure = failures.shift();
@@ -176,6 +187,7 @@ export const fakeCoreApi = {
   people,
   workspaceMembers,
   failures,
+  personCreationFailures,
   reset: () => {
     calls.clear();
     callParticipants.clear();
@@ -186,6 +198,7 @@ export const fakeCoreApi = {
     people.length = 0;
     workspaceMembers.length = 0;
     failures.length = 0;
+    personCreationFailures.length = 0;
   },
   module: {
     CoreApiClient: class {
@@ -284,12 +297,26 @@ export const fakeCoreApi = {
         }
 
         if (isDefined(query.people)) {
-          const filters = query.people.__args.filter.or;
+          const { filter: peopleFilter } = query.people.__args;
+
+          if ('id' in peopleFilter) {
+            return {
+              people: toConnection(
+                people.filter(({ id }) => peopleFilter.id.in.includes(id)),
+              ),
+            };
+          }
+
+          const filters = peopleFilter.or;
 
           return {
             people: toConnection(
-              people.filter((person) =>
-                filters.some((filter) => isPersonMatching({ person, filter })),
+              people.filter(
+                (person) =>
+                  !isDefined(person.deletedAt) &&
+                  filters.some((filter) =>
+                    isPersonMatching({ person, filter }),
+                  ),
               ),
             ),
           };
@@ -315,12 +342,34 @@ export const fakeCoreApi = {
         createCallParticipants,
         createCallRecordings,
         createCallTargets,
+        createPerson,
         updateCallParticipants,
         updateCallRecording,
         updateCallRecordings,
         updateCalls,
       }: FakeMutation) => {
         throwNextFailure();
+
+        if (isDefined(createPerson)) {
+          const { phones, ...person } = createPerson.__args.data;
+          const failure = personCreationFailures.shift();
+
+          if (isDefined(failure)) {
+            throw failure;
+          }
+
+          if (people.some(({ id }) => id === person.id)) {
+            throw new Error('duplicate key value violates unique constraint');
+          }
+
+          people.push({
+            ...person,
+            phones: {
+              primaryPhoneNumber: phones.primaryPhoneNumber.replace('+', ''),
+              primaryPhoneCallingCode: '',
+            },
+          });
+        }
 
         if (createCall?.__args.upsert === true) {
           calls.set(createCall.__args.data.id, createCall.__args.data);

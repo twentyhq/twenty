@@ -3,6 +3,7 @@ import { CoreApiClient } from 'twenty-client-sdk/core';
 import { MetadataApiClient } from 'twenty-client-sdk/metadata';
 import { isDefined } from 'twenty-sdk/utils';
 
+import { CALLER_CARD_TITLE } from 'src/constants/caller-card-title.constant';
 import { OPPORTUNITY_OBJECT_UNIVERSAL_IDENTIFIER } from 'src/constants/universal-identifiers';
 import { type AircallApiService } from 'src/logic-functions/services/aircall-api.service';
 import { AircallPersonMatchingService } from 'src/logic-functions/services/aircall-person-matching.service';
@@ -50,8 +51,9 @@ export class AircallCallerCardService {
       lines: isDefined(person)
         ? await this.buildPersonLinesOrThrow(person)
         : [
-            { type: 'title', text: 'Not found in Twenty' },
+            { type: 'title', text: CALLER_CARD_TITLE },
             { type: 'shortText', label: 'Number', text: externalNumber },
+            { type: 'shortText', label: 'Name', text: 'Not found in Twenty' },
           ],
     });
 

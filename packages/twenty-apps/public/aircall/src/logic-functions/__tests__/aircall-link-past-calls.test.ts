@@ -39,6 +39,8 @@ const CALL: AircallCall = {
   hasRecording: true,
   externalNumber: '+1 814-564-3543',
   externalName: null,
+  externalFirstName: null,
+  externalLastName: null,
   lineNumber: '+1 415-429-0263',
   lineName: 'Main line',
   teammateName: 'John Doe',
@@ -58,6 +60,7 @@ const saveCall = (call: Partial<AircallCall> = {}) =>
   new AircallCallSyncService().saveCallOrThrow({
     call: { ...CALL, ...call },
     shouldUpdateExistingCall: true,
+    canCreatePerson: false,
   });
 
 const renameCall = (title: string) =>

@@ -28,6 +28,8 @@ describe('parseAircallCall', () => {
       hasRecording: true,
       externalNumber: '+1 800-123-4567',
       externalName: 'Gary Jennings',
+      externalFirstName: 'Gary',
+      externalLastName: 'Jennings',
       lineNumber: '+33 1 76 11 11 11',
       lineName: 'French Office',
       teammateName: 'John Doe',
@@ -64,6 +66,8 @@ describe('parseAircallCall', () => {
       hasVoicemail: true,
       externalNumber: null,
       externalName: null,
+      externalFirstName: null,
+      externalLastName: null,
       teammateName: null,
       teammateEmail: null,
     });

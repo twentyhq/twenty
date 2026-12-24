@@ -114,6 +114,16 @@ describe('aircallImportPastCallsHandler', () => {
     vi.unstubAllGlobals();
   });
 
+  it('should not create people for past calls', async () => {
+    vi.stubEnv('AIRCALL_CONTACT_CREATION_POLICY', 'OUTBOUND_AND_INBOUND');
+    stubAircall({ calls: [CALL] });
+
+    await aircallImportPastCallsHandler(PAGE);
+
+    expect(getSavedCallIds()).toHaveLength(1);
+    expect(fakeCoreApi.people).toEqual([]);
+  });
+
   it('should save the calls of a page and queue the next page', async () => {
     const fetchAircall = stubAircall({
       calls: [CALL, { ...CALL, id: 811 }],

@@ -10,6 +10,10 @@ syncs, the limits and self-hosting.
 - The caller is matched by phone number, including the calling code, and your
   teammate by email. The call shows on the person, their company and the
   opportunities they're the point of contact for.
+- By default, only people you call are added as contacts, with the name Aircall
+  has for them. You can include incoming calls, or turn this off, with **Contact
+  auto-creation** in the app's **Sync** tab. A hidden number never adds anyone,
+  and a person the Aircall app created and you delete is not added again.
 - When you save a person's number, their earlier calls are linked to them. A
   call that was named after the number is then named after the person; other
   titles stay as they are.
@@ -36,8 +40,8 @@ call:
 
 The last 30 days are imported when a connection is added, newest first, at about
 10 calls a minute. They come with their audio, and with their transcript and
-summary if your plan includes them. Aircall lists at most 10,000 calls, so a
-busier account gets its newest 10,000.
+summary if your plan includes them. Nobody is added as a contact for them.
+Aircall lists at most 10,000 calls, so a busier account gets its newest 10,000.
 
 Reconnecting imports the last 30 days again. It adds what was missed in the
 meantime and does not overwrite what is already in Twenty.

@@ -14,7 +14,7 @@ describe('buildCallerCardLines', () => {
     ).toEqual([
       {
         type: 'title',
-        text: 'See person in Twenty',
+        text: 'Contact info',
         link: 'https://acme.twenty.com/object/person/person-1',
       },
       { type: 'shortText', label: 'Stage', text: 'New' },
@@ -30,7 +30,7 @@ describe('buildCallerCardLines', () => {
     });
 
     expect(lines.map(({ text }) => text)).toEqual([
-      'See person in Twenty',
+      'Contact info',
       'Gary',
       'Acme',
     ]);
