@@ -248,9 +248,9 @@ export const WorkflowAiAgentPermissionsTab = ({
         {shouldShowCrudList && (
           <WorkflowAiAgentPermissionsCrudList
             permissions={filterBySearchQuery({
-              items: CRUD_PERMISSIONS.map((p) => ({
-                key: p.key,
-                label: p.label(selectedObject.labelPlural),
+              items: CRUD_PERMISSIONS.map((permission) => ({
+                ...permission,
+                label: permission.label(selectedObject.labelPlural),
               })),
               searchQuery,
               getSearchableValues: (permission) => [permission.label],

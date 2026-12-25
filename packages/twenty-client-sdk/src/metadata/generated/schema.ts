@@ -4554,7 +4554,6 @@ export interface UserWorkspace {
     objectRecordsPermissions?: ObjectRecordsPermissions[]
     permissionFlags?: PermissionFlagType[]
     twoFactorAuthenticationMethodSummary?: TwoFactorAuthenticationMethodSummary[]
-    unauthorizedApplicationIds?: Scalars['UUID'][]
     updatedAt: Scalars['DateTime']
     user: User
     userId: Scalars['UUID']
@@ -10347,7 +10346,6 @@ export interface UserWorkspaceGenqlSelection{
     objectRecordsPermissions?: ObjectRecordsPermissionsGenqlSelection
     permissionFlags?: boolean | number
     twoFactorAuthenticationMethodSummary?: TwoFactorAuthenticationMethodSummaryGenqlSelection
-    unauthorizedApplicationIds?: boolean | number
     updatedAt?: boolean | number
     user?: UserGenqlSelection
     userId?: boolean | number

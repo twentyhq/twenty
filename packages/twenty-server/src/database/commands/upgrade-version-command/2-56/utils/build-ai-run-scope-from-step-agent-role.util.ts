@@ -1,7 +1,7 @@
 import {
-  type AiRunScope,
-  type AiRunScopeFieldPermission,
-  type AiRunScopeObjectPermission,
+  type LegacyAiRunScope,
+  type LegacyAiRunScopeFieldPermission,
+  type LegacyAiRunScopeObjectPermission,
 } from 'twenty-shared/ai';
 import { type RolePermissionGrants } from 'twenty-shared/application';
 import { isDefined, isNonEmptyArray } from 'twenty-shared/utils';
@@ -14,10 +14,10 @@ type StoredPermissionRow<TGrant> = {
 };
 
 export type StoredObjectPermissionRow =
-  StoredPermissionRow<AiRunScopeObjectPermission>;
+  StoredPermissionRow<LegacyAiRunScopeObjectPermission>;
 
 export type StoredFieldPermissionRow =
-  StoredPermissionRow<AiRunScopeFieldPermission>;
+  StoredPermissionRow<LegacyAiRunScopeFieldPermission>;
 
 const toScopeObjectPermission = ({
   objectUniversalIdentifier,
@@ -25,7 +25,7 @@ const toScopeObjectPermission = ({
   canUpdateObjectRecords,
   canSoftDeleteObjectRecords,
   canDestroyObjectRecords,
-}: StoredObjectPermissionRow): AiRunScopeObjectPermission => ({
+}: StoredObjectPermissionRow): LegacyAiRunScopeObjectPermission => ({
   objectUniversalIdentifier,
   ...(isDefined(canReadObjectRecords) ? { canReadObjectRecords } : {}),
   ...(isDefined(canUpdateObjectRecords) ? { canUpdateObjectRecords } : {}),
@@ -40,7 +40,7 @@ const toScopeFieldPermission = ({
   fieldUniversalIdentifier,
   canReadFieldValue,
   canUpdateFieldValue,
-}: StoredFieldPermissionRow): AiRunScopeFieldPermission => ({
+}: StoredFieldPermissionRow): LegacyAiRunScopeFieldPermission => ({
   objectUniversalIdentifier,
   fieldUniversalIdentifier,
   ...(isDefined(canReadFieldValue) ? { canReadFieldValue } : {}),
@@ -58,7 +58,7 @@ export const buildAiRunScopeFromStepAgentRole = (
     objectPermissions: StoredObjectPermissionRow[];
     fieldPermissions: StoredFieldPermissionRow[];
   },
-): AiRunScope => {
+): LegacyAiRunScope => {
   const objectPermissions = role.objectPermissions
     .map(toScopeObjectPermission)
     .filter((objectPermission) => Object.keys(objectPermission).length > 1);

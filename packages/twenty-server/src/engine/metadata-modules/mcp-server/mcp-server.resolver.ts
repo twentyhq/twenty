@@ -7,7 +7,6 @@ import { MetadataResolver } from 'src/engine/api/graphql/graphql-config/decorato
 import { UUIDScalarType } from 'src/engine/api/graphql/workspace-schema-builder/graphql-types/scalars';
 import { ApplicationExceptionFilter } from 'src/engine/core-modules/application/application-exception-filter';
 import { type FlatApplication } from 'src/engine/core-modules/application/types/flat-application.type';
-import { canCallerReachApplication } from 'src/engine/core-modules/application/utils/can-caller-reach-application.util';
 import { AuthGraphqlApiExceptionFilter } from 'src/engine/core-modules/auth/filters/auth-graphql-api-exception.filter';
 import { WorkspaceEntity } from 'src/engine/core-modules/workspace/workspace.entity';
 import { ApplicationTargetArg } from 'src/engine/decorators/auth/application-target-arg.decorator';
@@ -24,6 +23,10 @@ import { McpServerService } from 'src/engine/metadata-modules/mcp-server/mcp-ser
 import { WorkspaceMigrationGraphqlApiExceptionInterceptor } from 'src/engine/workspace-manager/workspace-migration/interceptors/workspace-migration-graphql-api-exception.interceptor';
 import { AccessPolicyGuard } from 'src/engine/guards/access-policy.guard';
 import { ApplicationTargetGuard } from 'src/engine/guards/application-target.guard';
+import { ApplicationAccessService } from 'src/engine/permissions/application-access/application-access.service';
+import { isApplicationReachable } from 'src/engine/permissions/application-access/utils/is-application-reachable.util';
+import { AuthContext } from 'src/engine/decorators/auth/auth-context.decorator';
+import { type WorkspaceAuthContext } from 'src/engine/core-modules/auth/types/workspace-auth-context.type';
 
 @UseInterceptors(
   WorkspaceMigrationGraphqlApiExceptionInterceptor,
@@ -32,23 +35,30 @@ import { ApplicationTargetGuard } from 'src/engine/guards/application-target.gua
 @MetadataResolver(() => McpServerDTO)
 @UseFilters(ApplicationExceptionFilter, AuthGraphqlApiExceptionFilter)
 export class McpServerResolver {
-  constructor(private readonly mcpServerService: McpServerService) {}
+  constructor(
+    private readonly mcpServerService: McpServerService,
+    private readonly applicationAccessService: ApplicationAccessService,
+  ) {}
 
   @Query(() => [McpServerDTO])
   @UseGuards(AccessPolicyGuard(MCP_SERVER_READ_ACCESS_POLICY))
   async mcpServers(
     @AuthWorkspace() workspace: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
     @AuthApplication({ allowUndefined: true })
     callingApplication: FlatApplication | undefined,
   ): Promise<McpServerDTO[]> {
-    const mcpServers = await this.mcpServerService.findAll(workspace.id);
-
-    return mcpServers.filter((mcpServer) =>
-      this.canCallerReachMcpServer({
-        mcpServer,
-        workspace,
+    const [mcpServers, reachableApplications] = await Promise.all([
+      this.mcpServerService.findAll(workspace.id),
+      this.applicationAccessService.resolveReachableApplications({
+        authContext,
         callingApplication,
+        operation: 'read',
       }),
+    ]);
+
+    return mcpServers.filter(({ applicationId }) =>
+      isApplicationReachable({ reachableApplications, applicationId }),
     );
   }
 
@@ -57,6 +67,7 @@ export class McpServerResolver {
   async mcpServer(
     @Args('id', { type: () => UUIDScalarType }) id: string,
     @AuthWorkspace() workspace: WorkspaceEntity,
+    @AuthContext() authContext: WorkspaceAuthContext,
     @AuthApplication({ allowUndefined: true })
     callingApplication: FlatApplication | undefined,
   ): Promise<McpServerDTO | null> {
@@ -66,10 +77,14 @@ export class McpServerResolver {
       return null;
     }
 
-    return this.canCallerReachMcpServer({
-      mcpServer,
-      workspace,
-      callingApplication,
+    return isApplicationReachable({
+      reachableApplications:
+        await this.applicationAccessService.resolveReachableApplications({
+          authContext,
+          callingApplication,
+          operation: 'read',
+        }),
+      applicationId: mcpServer.applicationId,
     })
       ? mcpServer
       : null;
@@ -160,22 +175,5 @@ export class McpServerResolver {
     @AuthWorkspace() workspace: WorkspaceEntity,
   ): Promise<McpServerDTO> {
     return await this.mcpServerService.delete(id, workspace.id);
-  }
-
-  private canCallerReachMcpServer({
-    mcpServer,
-    workspace,
-    callingApplication,
-  }: {
-    mcpServer: Pick<McpServerDTO, 'applicationId'>;
-    workspace: Pick<WorkspaceEntity, 'workspaceCustomApplicationId'>;
-    callingApplication: FlatApplication | undefined;
-  }): boolean {
-    return canCallerReachApplication({
-      callingApplication,
-      applicationId: mcpServer.applicationId,
-      operation: 'read',
-      workspaceCustomApplicationId: workspace.workspaceCustomApplicationId,
-    });
   }
 }

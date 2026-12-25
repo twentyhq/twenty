@@ -869,6 +869,8 @@ const EXPORTED_KINDS: ExportedKind[] = [
                 fromApplicationPermissionGrantToUniversalFlatRoleApplication({
                   applicationPermissionGrant: {
                     applicationUniversalIdentifier: AUTHORIZED_APPLICATION_UID,
+                    canAccessApplication: false,
+                    canAccessAllPermissionFlags: false,
                   },
                   ...ROLE_CHILD_CONVERSION_CONTEXT,
                 }),
