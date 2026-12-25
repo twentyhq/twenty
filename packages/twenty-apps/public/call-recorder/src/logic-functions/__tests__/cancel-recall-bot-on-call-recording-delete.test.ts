@@ -1,3 +1,4 @@
+import { STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS } from 'twenty-sdk/define';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { RECALL_API_KEY_ENV_VAR_NAME } from 'src/logic-functions/constants/recall-api-key-env-var-name';
@@ -47,9 +48,12 @@ describe('cancelRecallBotOnCallRecordingDeleteHandler', () => {
   it('subscribes only to CallRecording deletion events', () => {
     expect(
       cancelRecallBotOnCallRecordingDeleteLogicFunction.config
-        .databaseEventTriggerSettings,
+        .eventTriggerSettings,
     ).toEqual({
-      eventName: 'callRecording.deleted',
+      on: 'recordEvent',
+      objectUniversalIdentifier:
+        STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.callRecording.universalIdentifier,
+      action: 'deleted',
     });
   });
 
