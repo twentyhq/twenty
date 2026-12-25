@@ -240,7 +240,7 @@ export class BillingUsageService {
   }
 
   // By event timestamp: at a transition currentPeriodStart has moved on, so periodStart would read the new period
-  // Null on a failed read: select swallows errors into [], while sum() always yields one row
+  // Null without ClickHouse: select returns [] when unconfigured, while sum() always yields one row
   async getWorkspaceCreditsUsedMicroBetweenOrNull({
     workspaceId,
     from,
