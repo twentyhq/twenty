@@ -281,11 +281,15 @@ export function outcomeFor(row) {
   return outcome;
 }
 
-export function withOutcome(body, acceptableStoppingPoints) {
+export function withOutcome(
+  body,
+  acceptableStoppingPoints,
+  startingWorkspaceBeforeActions,
+) {
   const [message] = body.input;
   const input = {
     ...JSON.parse(message.content),
-    rubricContext: { acceptableStoppingPoints },
+    rubricContext: { acceptableStoppingPoints, startingWorkspaceBeforeActions },
   };
   return {
     ...body,

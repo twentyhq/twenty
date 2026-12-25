@@ -1,3 +1,4 @@
+import { QUALIFY } from './fixture-baseline.mjs';
 import { enrichActionFacts } from './fixture-evidence.mjs';
 import { workflowEvidence } from './fixture-workflow-evidence.mjs';
 
@@ -72,4 +73,52 @@ export function enrichMetadata(
     }
     return Object.keys(extra).length ? { ...base[i], ...extra } : base[i];
   });
+}
+
+// A sealed initial catalog is historical context, not a tool observation.
+// Provide an exhaustive name list independently of the model's discovery path.
+// Labels are available only for non-system fields. Never derive completeness
+// from a truncated tool response, or treat the snapshot as a post-write state.
+export function startingSchema(row, fixture, reference) {
+  if (
+    row.id !== QUALIFY ||
+    fixture?.contractVersion !== 2 ||
+    !fixture.snapshotSha ||
+    fixture.snapshotSha !== reference?.reference?.snapshotSha
+  )
+    return;
+
+  const names = reference.reference.fields?.company;
+  const fields = fixture.catalog?.fields;
+  if (
+    !Array.isArray(names) ||
+    !names.length ||
+    !Array.isArray(fields) ||
+    !fields.length
+  )
+    return;
+  const unique = new Set(names);
+  if (
+    unique.size !== names.length ||
+    !names.every((name) => typeof name === 'string' && name.trim()) ||
+    new Set(fields.map((f) => f?.name)).size !== fields.length ||
+    !fields.every(
+      (f) =>
+        unique.has(f?.name) &&
+        typeof f?.label === 'string' &&
+        typeof f?.type === 'string',
+    )
+  )
+    return;
+
+  return {
+    company: {
+      allActiveFieldNames: names,
+      activeNonSystemFields: fields.map(({ name, label, type }) => ({
+        name,
+        label,
+        type,
+      })),
+    },
+  };
 }

@@ -12,7 +12,7 @@ import {
 import { packet, MODEL } from './judge.mjs';
 import { evidencePacket, EVIDENCE_JUDGE } from './judge-evidence.mjs';
 import { savedContext } from './saved-context.mjs';
-import { enrichMetadata } from './fixture-metadata.mjs';
+import { enrichMetadata, startingSchema } from './fixture-metadata.mjs';
 import { fixtureRubrics } from './fixture-contract.mjs';
 import { replayCheck, resolvedCheck } from './fixture-results.mjs';
 import { recoverEvidence } from './automatic-recovery.mjs';
@@ -145,6 +145,7 @@ export function prepareAutomatic(runDir, { fixture, reference }) {
       body: withOutcome(
         evidencePacket(payload, { ...context, actions: expanded }),
         outcomeFor(row),
+        startingSchema(row, fixture, reference),
       ),
       checks: replay.checks,
       safety,
