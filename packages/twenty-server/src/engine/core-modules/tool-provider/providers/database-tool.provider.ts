@@ -44,6 +44,7 @@ import { resolveEffectiveFieldDescription } from 'src/engine/core-modules/tool-p
 import { ApplicationTranslationCatalogService } from 'src/engine/metadata-modules/application-translation-catalog/services/application-translation-catalog.service';
 
 import { getFlatFieldsFromFlatObjectMetadata } from 'src/engine/metadata-modules/flat-object-metadata/utils/get-flat-fields-for-flat-object-metadata.util';
+import { getFieldMetadataIdsNotUpdatableByAutomation } from 'src/engine/core-modules/record-crud/utils/get-field-metadata-ids-not-updatable-by-automation.util';
 import { type ToolDescriptor } from 'src/engine/core-modules/tool-provider/types/tool-descriptor.type';
 import { type ToolIndexEntry } from 'src/engine/core-modules/tool-provider/types/tool-index-entry.type';
 import { type ToolOutput } from 'src/engine/core-modules/tool/types/tool-output.type';
@@ -437,6 +438,12 @@ export class DatabaseToolProvider implements ToolProvider {
           operationType: 'destroy',
         }));
 
+      const fieldMetadataIdsNotUpdatableByAutomation =
+        getFieldMetadataIdsNotUpdatableByAutomation({
+          flatObjectMetadata: flatObject,
+          flatFieldMetadataMaps,
+        });
+
       const objectAccess = {
         canCreateRecords,
         canReadRecords,
@@ -446,6 +453,9 @@ export class DatabaseToolProvider implements ToolProvider {
         canBeManagedByAutomation: canObjectBeManagedByAutomation({
           nameSingular: flatObject.nameSingular,
         }),
+        canUpdateThroughAutomation:
+          fieldMetadataIdsNotUpdatableByAutomation.length <
+          flatObject.fieldIds.length,
         isSystem: flatObject.isSystem,
       };
       const snakePlural = camelToSnakeCase(flatObject.namePlural);
@@ -479,6 +489,10 @@ export class DatabaseToolProvider implements ToolProvider {
             objectQuestion,
           ),
         ]);
+      const nonUpdatableByAutomationFieldMetadataIds = new Set([
+        ...nonUpdatableFieldMetadataIds,
+        ...fieldMetadataIdsNotUpdatableByAutomation,
+      ]);
 
       const relationTargetObjectMetadataById = availableTools.some(
         ({ spec }) => includeSchemas && spec.shouldResolveRelationTargets,
@@ -491,7 +505,8 @@ export class DatabaseToolProvider implements ToolProvider {
           ? spec.buildInputSchema({
               objectMetadata,
               unreadableFieldMetadataIds,
-              nonUpdatableFieldMetadataIds,
+              nonUpdatableFieldMetadataIds:
+                nonUpdatableByAutomationFieldMetadataIds,
               relationTargetObjectMetadataById:
                 spec.shouldResolveRelationTargets
                   ? relationTargetObjectMetadataById
