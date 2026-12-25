@@ -36,7 +36,6 @@ export class BackfillWorkflowRunAsCommand extends ProvisionedWorkspaceCommandRun
   override async runOnWorkspace({
     workspaceId,
     options,
-    dataSource,
   }: RunOnWorkspaceArgs): Promise<void> {
     const { flatWorkflowMaps } =
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
@@ -51,20 +50,13 @@ export class BackfillWorkflowRunAsCommand extends ProvisionedWorkspaceCommandRun
       return;
     }
 
-    const { flatRoleMaps, flatRoleTargetMaps } =
+    // Read after the check above: a workspace without a schema has no members to load
+    const { flatWorkspaceMemberMaps, flatRoleMaps, flatRoleTargetMaps } =
       await this.workspaceCacheService.getOrRecompute(workspaceId, [
+        'flatWorkspaceMemberMaps',
         'flatRoleMaps',
         'flatRoleTargetMaps',
       ]);
-
-    // A workspace without a schema has no members, and loading them would throw
-    const flatWorkspaceMemberMaps = isDefined(dataSource)
-      ? (
-          await this.workspaceCacheService.getOrRecompute(workspaceId, [
-            'flatWorkspaceMemberMaps',
-          ])
-        ).flatWorkspaceMemberMaps
-      : { idByUserWorkspaceId: {} };
 
     const { workspaceCustomFlatApplication } =
       await this.applicationService.findWorkspaceTwentyStandardAndCustomApplicationOrThrow(

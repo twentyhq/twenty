@@ -16,6 +16,7 @@ export type {
   AgentTrigger,
   AgentTriggerManifest,
 } from './agentTriggerType';
+export { aiRunScopeSchema } from './aiRunScopeSchema';
 export type { AiRunUsage } from './aiRunUsageType';
 export type { AppConnection } from './appConnectionType';
 export type { AppEventTriggerManifestSettings } from './appEventTriggerManifestSettingsType';
@@ -203,6 +204,11 @@ export { getViewSortUniversalIdentifier } from './deterministic-identifier/get-v
 export { getViewUniversalIdentifier } from './deterministic-identifier/get-view-universal-identifier.util';
 export { getWorkflowCommandMenuItemUniversalIdentifier } from './deterministic-identifier/get-workflow-command-menu-item-universal-identifier.util';
 export { getWorkflowVersionUniversalIdentifier } from './deterministic-identifier/get-workflow-version-universal-identifier.util';
+export type {
+  DeclaredRoleGrants,
+  EffectiveObjectGrants,
+  EffectiveGrants,
+} from './effectiveGrantsType';
 export type { EmitEventInput, EmitEventResult } from './emitEventType';
 export type {
   EnqueueJobOptions,
@@ -311,6 +317,11 @@ export type { PostInstallLogicFunctionApplicationManifest } from './postInstallL
 export type { PreInstallLogicFunctionApplicationManifest } from './preInstallLogicFunctionApplicationType';
 export type { RecordEventTriggerManifestAction } from './recordEventTriggerManifestActionType';
 export type { RecordEventTriggerManifestSettings } from './recordEventTriggerManifestSettingsType';
+export type {
+  RecordsPermissionAction,
+  RecordsPermissions,
+} from './recordsPermissionActionType';
+export { RECORDS_PERMISSION_ACTIONS } from './recordsPermissionActionType';
 export type { RelatedRecordPathManifest } from './relatedRecordPathManifestType';
 export { rewriteModuleImportSpecifiers } from './rewriteModuleImportSpecifiers';
 export type {
@@ -319,7 +330,7 @@ export type {
   TwentyPermissionFlagAccess,
   PermissionFlagReference,
 } from './roleAccessType';
-export type { RoleManifestGrant } from './roleManifestGrantType';
+export type { RoleGrant } from './roleGrantType';
 export type {
   LegacyObjectPermissionManifest,
   LegacyFieldPermissionManifest,
@@ -339,14 +350,16 @@ export type {
 } from './roleManifestType';
 export { LEGACY_ROLE_RECORDS_PERMISSIONS_MANIFEST_KEYS } from './roleManifestType';
 export type {
-  ObjectPermissionGrant,
+  RecordsPermissionsGrant,
+  ObjectRecordsPermissionsGrant,
+  RoleRecordsPermissionsGrant,
   ApplicationPermissionGrant,
-  FieldPermissionGrant,
   RolePermissionGrants,
 } from './rolePermissionGrantsSchema';
 export {
-  objectPermissionGrantSchema,
-  fieldPermissionGrantSchema,
+  recordsPermissionsGrantSchema,
+  objectRecordsPermissionsGrantSchema,
+  roleRecordsPermissionsGrantSchema,
   applicationPermissionGrantSchema,
   rolePermissionGrantsSchema,
 } from './rolePermissionGrantsSchema';
@@ -412,6 +425,7 @@ export {
   deserializeApplicationVariableValue,
 } from './utils/applicationVariableValueSerialization';
 export { buildEventPropertyTestValues } from './utils/buildEventPropertyTestValues';
+export { buildRecordsPermissions } from './utils/buildRecordsPermissions';
 export { buildRoleAccessFromGrants } from './utils/buildRoleAccessFromGrants';
 export type {
   ApplicationManifestRoleKind,
@@ -421,6 +435,7 @@ export type {
 export { classifyApplicationManifestRoles } from './utils/classifyApplicationManifestRoles';
 export { computeDependencyFileChecksum } from './utils/computeDependencyFileChecksum';
 export { computePackageJsonChecksum } from './utils/computePackageJsonChecksum';
+export { diffGrants } from './utils/diffGrants';
 export type {
   RowLevelPermissionRuleLink,
   FlattenedRowLevelPermissionPredicateGroupManifest,
@@ -435,27 +450,18 @@ export {
   formatApplicationManifestRoleViolation,
 } from './utils/getApplicationManifestRoleViolations';
 export { getDeclaredLegacyRoleRecordsPermissionsKeys } from './utils/getDeclaredLegacyRoleRecordsPermissionsKeys';
-export type {
-  EffectiveObjectPermissions,
-  ObjectRecordsPermissionGrants,
-} from './utils/getEffectiveObjectPermissionsFromRoleManifest';
-export {
-  ROLE_LEVEL_FLAG_BY_OBJECT_PERMISSION_ACTION,
-  getEffectiveObjectPermissionsFromRoleManifest,
-} from './utils/getEffectiveObjectPermissionsFromRoleManifest';
 export { getEventDefinitionErrors } from './utils/getEventDefinitionErrors';
 export { getEventPropertyValuesErrors } from './utils/getEventPropertyValuesErrors';
 export { getEventSchemaConnectionPropertyName } from './utils/getEventSchemaConnectionPropertyName';
 export { getEventSchemaRecordProperties } from './utils/getEventSchemaRecordProperties';
-export { getReachableObjectPermissionsFromRoleManifest } from './utils/getReachableObjectPermissionsFromRoleManifest';
 export { getRecordsPermissionsFromRoleManifest } from './utils/getRecordsPermissionsFromRoleManifest';
-export { getRoleManifestGrantsNotCoveredBy } from './utils/getRoleManifestGrantsNotCoveredBy';
 export { getRowLevelPermissionPredicatesFromRoleManifest } from './utils/getRowLevelPermissionPredicatesFromRoleManifest';
 export { getRowLevelRestrictionSignature } from './utils/getRowLevelRestrictionSignature';
 export { getToolFrontComponentsWithoutApprovalCard } from './utils/getToolFrontComponentsWithoutApprovalCard';
 export { hasRunAgentMessageContentOrAttachments } from './utils/hasRunAgentMessageContentOrAttachments';
 export { isConnectionProviderScope } from './utils/isConnectionProviderScope';
 export { isFrontComponentWidgetPageLayoutType } from './utils/isFrontComponentWidgetPageLayoutType';
+export { isGranted } from './utils/isGranted';
 export { isReservedSettingsMenuItemSlug } from './utils/isReservedSettingsMenuItemSlug';
 export {
   RESERVED_SETTINGS_MENU_ITEM_TITLES,
@@ -475,13 +481,20 @@ export { normalizeMcpServerManifest } from './utils/normalizeMcpServerManifest';
 export { normalizeMessagingProviderManifest } from './utils/normalizeMessagingProviderManifest';
 export { normalizeNavigationMenuItemManifest } from './utils/normalizeNavigationMenuItemManifest';
 export { resolveApplicationPermissionGrant } from './utils/resolveApplicationPermissionGrant';
+export { resolveCreateGrant } from './utils/resolveCreateGrant';
+export {
+  resolveEffectiveGrants,
+  getEffectiveObjectGrants,
+} from './utils/resolveEffectiveGrants';
 export { resolveManifestReferenceUniversalIdentifier } from './utils/resolveManifestReferenceUniversalIdentifier';
+export { resolveRecordsPermissions } from './utils/resolveRecordsPermissions';
 export {
   resolveApplicationAccess,
   isApplicationAuthorizedByRoleAccess,
   isPermissionFlagGrantedByRoleAccess,
   isTwentyPermissionFlagGrantedByRoleAccess,
 } from './utils/resolveRoleAccess';
+export { restrictGrants } from './utils/restrictGrants';
 export { withDeprecatedConnectionProviderReferences } from './utils/withDeprecatedConnectionProviderReferences';
 export { withDeprecatedMcpServerReferences } from './utils/withDeprecatedMcpServerReferences';
 export { withDeprecatedMessagingProviderReferences } from './utils/withDeprecatedMessagingProviderReferences';

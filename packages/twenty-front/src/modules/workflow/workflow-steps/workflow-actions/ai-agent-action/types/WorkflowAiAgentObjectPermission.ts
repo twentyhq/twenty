@@ -1,6 +1,6 @@
-import { type SettingsRoleObjectPermissionKey } from '@/settings/roles/role-permissions/object-overrides/constants/SettingsRoleObjectPermissionIconConfig';
+import { type RecordsPermissionAction } from 'twenty-shared/application';
 
 export type WorkflowAiAgentObjectPermission = {
   // null for all objects
   objectMetadataId: string | null;
-} & Partial<Record<SettingsRoleObjectPermissionKey, boolean | null>>;
+} & Partial<Record<RecordsPermissionAction, boolean | null>>;

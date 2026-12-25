@@ -565,7 +565,7 @@ describe('record export lifecycle (integration)', () => {
         {
           type: 'scope',
           scope: {
-            canReadAllObjectRecords: true,
+            recordsPermissions: { canReadAllRecords: true },
             permissionFlagUniversalIdentifiers: [
               SystemPermissionFlag[PermissionFlagType.EXPORT_CSV],
             ],

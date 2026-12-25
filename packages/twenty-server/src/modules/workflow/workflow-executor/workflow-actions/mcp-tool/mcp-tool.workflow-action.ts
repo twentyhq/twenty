@@ -61,16 +61,10 @@ export class McpToolWorkflowAction implements WorkflowAction {
     const { authContext, application } =
       await this.workflowExecutionContextService.getExecutionContext(runInfo);
 
-    this.workflowExecutionContextService.assertRunApplicationCanTriggerStepTargetOrThrow(
-      {
-        executionContext: { authContext, application },
-        targetApplicationId: mcpServer.applicationId,
-        targetLabel: `MCP server "${mcpServer.label}"`,
-      },
-    );
-
-    await this.applicationAccessService.assertApplicationsAreAuthorizedOrThrow({
+    await this.applicationAccessService.assertApplicationsAreReachableOrThrow({
       authContext,
+      callingApplication: application,
+      operation: 'trigger',
       applicationIds: [mcpServer.applicationId],
     });
 

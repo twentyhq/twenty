@@ -44,7 +44,7 @@ const createExecutorService = async ({
   workspace?: Pick<FlatWorkspace, 'activationStatus' | 'deletedAt'> | null;
 } = {}) => {
   const consumeToken = jest.fn().mockResolvedValue(false);
-  const assertApplicationsAreAuthorizedOrThrow = jest
+  const assertApplicationsAreReachableOrThrow = jest
     .fn()
     .mockResolvedValue(undefined);
 
@@ -69,7 +69,7 @@ const createExecutorService = async ({
       },
       {
         provide: ApplicationAccessService,
-        useValue: { assertApplicationsAreAuthorizedOrThrow },
+        useValue: { assertApplicationsAreReachableOrThrow },
       },
     ],
   })
@@ -81,7 +81,7 @@ const createExecutorService = async ({
       LogicFunctionExecutorService,
     ),
     consumeToken,
-    assertApplicationsAreAuthorizedOrThrow,
+    assertApplicationsAreReachableOrThrow,
   };
 };
 
@@ -89,14 +89,14 @@ describe('LogicFunctionExecutorService.executeBuiltCode', () => {
   it('rejects a caller not allowed the application without building its code', async () => {
     const {
       logicFunctionExecutorService,
-      assertApplicationsAreAuthorizedOrThrow,
+      assertApplicationsAreReachableOrThrow,
     } = await createExecutorService();
     const permissionsException = new PermissionsException(
       'Application not authorized',
       PermissionsExceptionCode.APPLICATION_NOT_AUTHORIZED,
     );
 
-    assertApplicationsAreAuthorizedOrThrow.mockRejectedValue(
+    assertApplicationsAreReachableOrThrow.mockRejectedValue(
       permissionsException,
     );
 
@@ -111,8 +111,10 @@ describe('LogicFunctionExecutorService.executeBuiltCode', () => {
         authContext: SYSTEM_AUTH_CONTEXT,
       }),
     ).rejects.toBe(permissionsException);
-    expect(assertApplicationsAreAuthorizedOrThrow).toHaveBeenCalledWith({
+    expect(assertApplicationsAreReachableOrThrow).toHaveBeenCalledWith({
       authContext: SYSTEM_AUTH_CONTEXT,
+      callingApplication: undefined,
+      operation: 'trigger',
       applicationIds: [FLAT_APPLICATION.id],
     });
     expect(getBuiltHandlerPath).not.toHaveBeenCalled();

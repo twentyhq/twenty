@@ -14,6 +14,17 @@ const WORKSPACE_CUSTOM_APPLICATION_ID = 'workspace-custom-application-id';
 const DOCS_APPLICATION_ID = 'docs-application-id';
 
 const setup = async ({ isAuthorized }: { isAuthorized: boolean }) => {
+  const assertApplicationsAreReachableOrThrow = isAuthorized
+    ? jest.fn().mockResolvedValue(undefined)
+    : jest
+        .fn()
+        .mockRejectedValue(
+          new PermissionsException(
+            'Application not authorized',
+            PermissionsExceptionCode.APPLICATION_NOT_AUTHORIZED,
+          ),
+        );
+
   const callTool = jest.fn().mockResolvedValue({
     status: 'succeeded',
     result: { content: [] },
@@ -42,18 +53,7 @@ const setup = async ({ isAuthorized }: { isAuthorized: boolean }) => {
       },
       {
         provide: ApplicationAccessService,
-        useValue: {
-          assertApplicationsAreAuthorizedOrThrow: isAuthorized
-            ? jest.fn().mockResolvedValue(undefined)
-            : jest
-                .fn()
-                .mockRejectedValue(
-                  new PermissionsException(
-                    'Application not authorized',
-                    PermissionsExceptionCode.APPLICATION_NOT_AUTHORIZED,
-                  ),
-                ),
-        },
+        useValue: { assertApplicationsAreReachableOrThrow },
       },
     ],
   }).compile();
@@ -64,10 +64,7 @@ const setup = async ({ isAuthorized }: { isAuthorized: boolean }) => {
       toolName: 'search_docs',
       toolArguments: {},
       isDestructiveToolConfirmed: false,
-      workspace: {
-        id: 'workspace-id',
-        workspaceCustomApplicationId: WORKSPACE_CUSTOM_APPLICATION_ID,
-      },
+      workspace: { id: 'workspace-id' },
       workflowApplication: {
         id: WORKSPACE_CUSTOM_APPLICATION_ID,
         name: 'Custom',
@@ -79,7 +76,7 @@ const setup = async ({ isAuthorized }: { isAuthorized: boolean }) => {
       } as unknown as WorkspaceAuthContext,
     });
 
-  return { testTool, callTool };
+  return { testTool, callTool, assertApplicationsAreReachableOrThrow };
 };
 
 describe('McpToolStepTestService', () => {
@@ -92,11 +89,21 @@ describe('McpToolStepTestService', () => {
     expect(callTool).not.toHaveBeenCalled();
   });
 
-  it('tests a tool whose app the member is allowed', async () => {
-    const { testTool, callTool } = await setup({ isAuthorized: true });
+  it("tests a tool the workflow's application reaches and the member is allowed", async () => {
+    const { testTool, callTool, assertApplicationsAreReachableOrThrow } =
+      await setup({ isAuthorized: true });
 
     await testTool();
 
+    expect(assertApplicationsAreReachableOrThrow).toHaveBeenCalledWith(
+      expect.objectContaining({
+        callingApplication: expect.objectContaining({
+          id: WORKSPACE_CUSTOM_APPLICATION_ID,
+        }),
+        operation: 'trigger',
+        applicationIds: [DOCS_APPLICATION_ID],
+      }),
+    );
     expect(callTool).toHaveBeenCalledTimes(1);
   });
 });
