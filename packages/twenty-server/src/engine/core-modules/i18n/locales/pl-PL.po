@@ -105,6 +105,12 @@ msgstr "Działanie {action} jest wyłączone dla obiektu {0}"
 msgid "{assignerName} assigned you"
 msgstr "{assignerName} przypisał(a) Cię"
 
+#. js-lingui-id: SXDn9j
+#. placeholder {0}: application.name
+#: src/engine/permissions/application-access/application-access.service.ts
+msgid "{callingApplicationName} cannot use the {0} app."
+msgstr ""
+
 #. js-lingui-id: Q0ISF1
 #: src/engine/twenty-orm/utils/compute-relation-connect-query-configs.util.ts
 msgid "{fieldName} and {fieldName}Id cannot be both provided."
@@ -16972,11 +16978,6 @@ msgstr "Ta tabela dziennika jest nieprawidłowa."
 #: src/engine/core-modules/auth/auth.exception.ts
 msgid "This mailbox is already connected by another workspace member."
 msgstr "Ta skrzynka pocztowa jest już połączona przez innego członka przestrzeni roboczej."
-
-#. js-lingui-id: KiQGlB
-#: src/modules/workflow/workflow-executor/workflow-actions/mcp-tool/services/mcp-tool-step-test.service.ts
-msgid "This MCP server belongs to another application, so this workflow cannot use it."
-msgstr "Ten serwer MCP należy do innej aplikacji, więc ten przepływ pracy nie może go używać."
 
 #. js-lingui-id: zNa23j
 #: src/modules/workflow/workflow-executor/workflow-actions/mcp-tool/services/mcp-tool-step-test.service.ts
