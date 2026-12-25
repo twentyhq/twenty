@@ -77,15 +77,20 @@ test('only registered sandbox operations can be requested', async (t) => {
   const env = await createTargets(root, root);
   const called = [];
   const stop = await serveTargets(env, {
+    start: () => called.push('start'),
+    stop: () => called.push('stop'),
     check: () => called.push('check'),
+    template: () => called.push('template'),
     helper: () => called.push('helper'),
   });
   t.after(stop);
   for (const action of ['helper', 'check extra', 'reset', 'constructor']) {
     await assert.rejects(requestSandbox(action, env), /rejected/);
   }
-  await requestSandbox('check', env);
-  assert.deepEqual(called, ['check']);
+  for (const action of ['start', 'check', 'stop', 'template']) {
+    await requestSandbox(action, env);
+  }
+  assert.deepEqual(called, ['start', 'check', 'stop', 'template']);
 });
 
 async function occupyPort(t) {

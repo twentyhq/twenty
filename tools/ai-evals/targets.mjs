@@ -127,16 +127,21 @@ const identity = (env) =>
     .update(JSON.stringify(keys.map((key) => env[key])))
     .digest('hex');
 
+async function runOperation(action, handlers) {
+  if (action === 'start' && handlers.start) await handlers.start();
+  else if (action === 'stop' && handlers.stop) await handlers.stop();
+  else if (action === 'check' && handlers.check) await handlers.check();
+  else if (action === 'template' && handlers.template)
+    await handlers.template();
+  else if (action === 'reset' && handlers.reset) await handlers.reset();
+  else return false;
+
+  return true;
+}
+
 // Only the parent owns the resources. The runner requests operations, never targets.
 export async function serveTargets(env, actions) {
   const expected = identity(env);
-  const handlers = new Map([
-    ['start', actions.start],
-    ['stop', actions.stop],
-    ['check', actions.check],
-    ['template', actions.template],
-    ['reset', actions.reset],
-  ]);
   let current;
   const server = createServer({ allowHalfOpen: true }, (socket) => {
     let request = '';
@@ -147,20 +152,13 @@ export async function serveTargets(env, actions) {
     });
     socket.on('end', async () => {
       const [token, action, extra] = request.split(' ');
-      const handler = handlers.get(action);
-      if (
-        token !== expected ||
-        extra !== undefined ||
-        typeof handler !== 'function' ||
-        current
-      ) {
+      if (token !== expected || extra !== undefined || current) {
         socket.end('sandbox rejected request');
         return;
       }
       try {
-        current = Promise.resolve().then(() => handler());
-        await current;
-        socket.end('ok');
+        current = runOperation(action, actions);
+        socket.end((await current) ? 'ok' : 'sandbox rejected request');
       } catch {
         socket.end(`sandbox ${action} failed`);
       } finally {
