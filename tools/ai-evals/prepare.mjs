@@ -4,6 +4,7 @@ import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { harnessDigest } from '../../.claude/hillclimb/_shared/harness.mjs';
+import { extendSuite } from './advanced-judgment.mjs';
 import { RunError, digest, readJson, writeJson } from './files.mjs';
 import { describeCases, positiveInteger } from './plan.mjs';
 import {
@@ -38,8 +39,8 @@ export function approvedHarness() {
   return { paths, sha: harnessDigest(workerPath, paths, true).sha };
 }
 
-function reviewSuite(suitePath) {
-  const cases = readJson(dirname(suitePath), basename(suitePath));
+export function reviewSuite(suitePath) {
+  const cases = extendSuite(readJson(dirname(suitePath), basename(suitePath)));
   describeCases(cases);
   return cases;
 }

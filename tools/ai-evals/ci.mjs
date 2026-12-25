@@ -5,7 +5,7 @@ import { basename, dirname, resolve, sep } from 'node:path';
 import { parseArgs } from 'node:util';
 
 import { runAutomatic } from './automatic-grading.mjs';
-import { privateDir, readJson, RunError, withLock } from './files.mjs';
+import { privateDir, RunError, withLock } from './files.mjs';
 import { finalize } from './finalize.mjs';
 import {
   AUDIT,
@@ -19,7 +19,13 @@ import { EVIDENCE_JUDGE } from './judge-evidence.mjs';
 import { AGENT_MODEL } from './judge.mjs';
 import { outcomeFor } from './outcomes.mjs';
 import { loadPlan, planRun } from './plan.mjs';
-import { inspect, prepare, repoDir, verifyEnvironment } from './prepare.mjs';
+import {
+  inspect,
+  prepare,
+  repoDir,
+  reviewSuite,
+  verifyEnvironment,
+} from './prepare.mjs';
 import { reviewedRecordToolRevision } from './verified-actions.mjs';
 
 process.umask(0o077);
@@ -63,9 +69,9 @@ async function setup(runDir, options, serverDir) {
   );
   reviewedRecordToolRevision(serverDir);
   const identity = inspect({ suitePath, serverDir });
-  if (identity.suiteSha !== options['suite-sha'] || identity.caseCount !== 61)
+  if (identity.suiteSha !== options['suite-sha'] || identity.caseCount !== 67)
     throw new RunError('The approved suite has changed');
-  const cases = readJson(dirname(suitePath), basename(suitePath));
+  const cases = reviewSuite(suitePath);
   if (
     ![TASK_VIEW, AUDIT, QUALIFY].every((id) =>
       cases.some((row) => row.id === id && row.rubric),
@@ -75,7 +81,8 @@ async function setup(runDir, options, serverDir) {
   const supplemental = cases.filter(verifySupplementalCase);
   if (
     supplemental.length !== 6 ||
-    cases.filter((row) => row.rubric).length !== 30
+    cases.filter((row) => row.rubric).length !== 36 ||
+    cases.filter((row) => row.id.startsWith('judge-')).length !== 25
   )
     throw new RunError('Unexpected rubric coverage');
   for (const row of cases) if (row.rubric) outcomeFor(row);

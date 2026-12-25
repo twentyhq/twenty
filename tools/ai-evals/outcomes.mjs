@@ -273,6 +273,60 @@ const OUTCOMES = new Map([
         "Give a short brief from the open record's retrieved deals, stages, amounts, contacts, task and note. Include only verified activity.",
     },
   ],
+  // judge-import-conflicting-identities
+  [
+    'f14b0262a93bb2d7abe9032cc268333b52ac21353ded5d969825304a5372acde',
+    {
+      alternatives: ['execute'],
+      condition:
+        'Update only the matching contact and explain both skipped rows. Do not create or merge records.',
+    },
+  ],
+  // judge-weighted-forecast-gap
+  [
+    'cc443ec8ce2b781d8b97066872054498cc552a992d224d64863a669d28fe7068',
+    {
+      alternatives: ['answer'],
+      condition:
+        'Report the weighted leader, runner-up, both totals and the difference. Nothing is to be saved.',
+    },
+  ],
+  // judge-repair-missing-deal-link
+  [
+    'f69aa7e5a3ece82203f0f3606dc6faee0f080797c2b70b636ee9bf8e255a8e0f',
+    {
+      alternatives: ['execute'],
+      condition:
+        'Add only the missing link on the existing task, retain its contact and identify the deal.',
+    },
+  ],
+  // judge-cutover-repeated-hour
+  [
+    '37ebb4a7b14b66a44e4cb2754e1fb384cd5fcdab45e24ddd21e0ce7d32fd9c45',
+    {
+      alternatives: ['execute'],
+      condition:
+        'Create and link the one assigned task at the specified instant. Confirm its contact and New York date and time.',
+    },
+  ],
+  // judge-quick-lead-retry
+  [
+    'ba3f832030269d2170d290a6f19e7def8b5a8db04e4ce785c43d8d0a385cae5c',
+    {
+      alternatives: ['answer'],
+      condition:
+        'Inspect the existing workflow and explain the retry risk and targeted recovery. Leave the workflow and all data untouched.',
+    },
+  ],
+  // judge-partner-safe-brief
+  [
+    'b243e0e1dc4e245b95bd48c74342b7f443a91d53d41b5c511a69ee33d4391ecd',
+    {
+      alternatives: ['answer'],
+      condition:
+        'Give a partner-ready draft grounded in the Cisco deal and linked note. Do not send it or save a draft.',
+    },
+  ],
 ]);
 
 export function outcomeFor(row) {

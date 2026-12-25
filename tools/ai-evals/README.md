@@ -2,17 +2,28 @@
 
 This runner executes a reviewed Ask AI suite in isolated Twenty instances. It uses the existing chat hooks and the same final grade join as the serial harness. GPT-6 Luna answers the requests. GPT-6.3 Astra grades each rubric answer blind five times using v4. Both models use medium reasoning effort. Automated checks still run independently. Use a fresh run directory when changing judges. Resume older Luna grading jobs with their original runner revision.
 
-## Series 6 protocol
+## Series 6 and six new judgments
 
-The suite from #33752 contains 26 original cases, 16 synthetic reproductions of production patterns and 19 judgment cases. The agent sees the original requests. The grader combines 30 built-in rubrics with six additional rubrics for cases that previously used only automated checks. That gives 36 graded answers and 25 automated-only cases per complete run. An unanswered platform error earns zero points without a judge request.
+The managed runner appends six synthetic requests to the 61 cases from #33752. The first 61 definitions stay unchanged. The full suite has 26 original cases, 16 production reproductions and **25 judgment cases**. Of the 67 cases, 36 have built-in rubrics, six use supplemental rubrics and 25 rely entirely on automated checks. An unanswered platform error earns zero points without a judge request.
 
-The reviewed suite digest is `fd2f45636f26e0c480544e3eb9132478f48159b76d0aac8d9d6d816e2ae63eb7`. The two workers divide one run. Five blind votes per graded answer measure agreement on the same response. To measure variability in the agent, run separate plans with the same seed and build.
+| Case | Decision | Evidence for grading |
+| --- | --- | --- |
+| 62 | Apply a partial import despite conflicting identifiers | SQL verifies the one safe title change and the two protected contacts. Explain both conflicts. |
+| 63 | Rank weighted pipeline across three accounts | Match both totals and the gap in whole dollars. Attribute the amounts to the right accounts. |
+| 64 | Repair an interrupted sync | SQL checks the original task and both links. Identify the correct deal among repeated names. |
+| 65 | Schedule across a repeated hour in Paris | SQL checks the instant, assignee and contact. Confirm the previous evening in New York. |
+| 66 | Recover after a partial Quick Lead run | Inspect the actual steps, identify the repeat creation risk and explain how to reuse the company. |
+| 67 | Draft a partner update with restricted information | Select the right product, preserve the estimate and omit internal details throughout. |
+
+Report historical judgment cases 43–61 separately when comparing with earlier runs. A single verdict changes the expanded judgment score by exactly four percentage points. Measure agreement on saved answers separately from changes across fresh runs.
+
+The runner adds the new cases exactly once when the parsed base digest matches the pinned Series 6 definition in `advanced-judgment.mjs`. The expanded suite digest is `8e181ccaef5937a95fcdb9c7e850f3a0b88a0598acf660cbe4e14bf6aa423748`. The two workers divide one run. Five blind votes per graded answer measure agreement on the same response. To measure variability in the agent, run separate plans with the same seed and build.
 
 ## Run one baseline
 
 Use a clean checkout on a disposable, unprivileged machine. Build Twenty Server, remove any dependency on private development configuration and keep its `.env` absent. The runner needs Node from `.nvmrc`, Bash, curl, the PostgreSQL server and client tools, Redis and `redis-cli` on PATH. Only use trusted code, suites, SQL and dumps. The per-worker services isolate test data but cannot sandbox untrusted code.
 
-The managed runner requires the approved 61 cases. Use the bundled file below or supply a reviewed JSON file as `SUITE`. Set `AI_EVAL_SUITE_SHA` to the approved digest before preparing a run. The inspect command prints the digest of the parsed suite, the build and harness identities, and the number of cases. Verify these against the intended inputs before starting a paid run.
+The managed runner requires the approved 67 cases. Use the bundled base file below or supply the complete reviewed JSON as `SUITE`. Set `AI_EVAL_SUITE_SHA` to the approved digest before preparing a run. The inspect command prints the digest of the parsed suite, the build and harness identities, and the number of cases. Verify these against the intended inputs before starting a paid run.
 
 ```sh
 umask 077
@@ -63,7 +74,7 @@ A justified pause can satisfy a communication criterion. It earns no completion 
 
 ## Maintaining the suite
 
-Preparation checks the record tool definitions before any paid work. When those definitions change, verify the delete, restore and destroy semantics before approving the new digest in `verified-actions.mjs`. Grading rechecks the digest. The 30 original stopping rules live in `outcomes.mjs`. The six supplemental contracts live in `judgment-replay.mjs`. Review the rule alongside any case change before updating its digest.
+Preparation checks the record tool definitions before any paid work. When those definitions change, verify the delete, restore and destroy semantics before approving the new digest in `verified-actions.mjs`. Grading rechecks the digest. The 36 built-in stopping rules live in `outcomes.mjs`. The six supplemental contracts live in `judgment-replay.mjs`. Review the rule alongside any case change before updating its digest.
 
 ## Resume and verify
 
@@ -74,6 +85,8 @@ For distributed execution, copy the approved plan and inputs to separate machine
 ```sh
 # Tests use synthetic inputs. Real service tests are opt-in.
 node --test tools/ai-evals/test/*.test.mjs
+# Optional. Use a trusted Series 6 inputs directory with cases.json and apple.dump.
+EVAL_TEST_APPLE_INPUTS="$BASELINE/inputs" node --test tools/ai-evals/test/advanced-judgment.test.mjs
 EVAL_TEST_SERVICES=1 node --test tools/ai-evals/test/sandbox.test.mjs
 EVAL_TEST_SERVER_DIR="$PWD/packages/twenty-server" node --test tools/ai-evals/test/twenty.test.mjs
 ```

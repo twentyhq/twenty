@@ -95,7 +95,7 @@ jobs:
           node tools/ai-evals/cli.mjs report --run "$RUN" --public > "$TMPDIR/report.log" 2>&1
           jq -ers '
             select(length == 1) | .[0]
-            | select(.synthetic == false and .planned == 61 and .completed == 61 and .pending == 0 and .missing == 0)
+            | select(.synthetic == false and .planned == 67 and .completed == 67 and .pending == 0 and .missing == 0)
             | select(.infrastructureErrors == 0 and .missingModelEvidence == 0 and .passed + .failed == .completed)
             | select([.passed, .failed, .completed, .platformErrors, .inputTokens, .cachedInputTokens, .outputTokens]
                      | all(type == "number" and . >= 0 and floor == .))
