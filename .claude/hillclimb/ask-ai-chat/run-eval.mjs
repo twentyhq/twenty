@@ -6,14 +6,16 @@
 // folds them into results.jsonl and recomputes `pass`.
 
 import { randomUUID } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { readFileSync, realpathSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { runEval } from '../_shared/harness.mjs';
 import { goldNumber, gql, isServerError, isToolError, parseJsonOrText, matchesNumber, rows, sleep, stateFailures, toRegExp, waitForIdleQueues } from '../_shared/twenty.mjs';
 
 const CASES_PATH = new URL('./cases.json', import.meta.url);
 const TURN_TIMEOUT_MS = 8 * 60_000;
-const MAX_AUTO_APPROVALS = 4;
-const WRITE_TOOL = /^(create|update|upsert|delete|destroy|merge|restore|activate|deactivate|add|place|run|send|assign|save|set)_/;
+const MAX_AUTO_APPROVALS = 10;
+const APPROVING_MODES = new Set(['act', 'act_or_propose', 'any']);
+const WRITE_TOOL = /^(create|update|upsert|delete|destroy|merge|restore|activate|deactivate|add|place|run|send|assign|save|set|duplicate|invite|revoke|remove|cancel|sync|discard)_/;
 
 const readTurns = (threadId) => rows(`select id, status, "modelId", coalesce("inputTokens",0), coalesce("outputTokens",0), coalesce("cacheReadTokens",0),
   coalesce("cacheCreationTokens",0), coalesce("inputCredits",0)+coalesce("outputCredits",0), coalesce(error::text,''), "startedAt", "endedAt"
@@ -42,6 +44,21 @@ async function send(threadId, text, browsingContext, model) {
   return data.sendChatMessage;
 }
 
+async function approvePending(threadId, fromPart, turns, deadline, model) {
+  let approvals = 0;
+  for (let pending = pendingAnswers(readParts(threadId).slice(fromPart)); turns && pending.length && approvals < MAX_AUTO_APPROVALS; pending = pendingAnswers(readParts(threadId).slice(fromPart))) {
+    for (const p of pending) {
+      await gql('mutation($input:AnswerToolCallInput!){answerToolCall(input:$input){__typename}}',
+        { input: { threadId, toolCallId: p.toolCallId, response: { decision: 'approve' }, modelId: model ?? null } }, '/graphql');
+      approvals++;
+    }
+    const count = turns.length;
+    await sleep(1500);
+    turns = await waitForTurns(threadId, readTurns(threadId).length > count ? count : count - 1, deadline);
+  }
+  return { turns, approvals };
+}
+
 const innerName = (part) => part.toolName === 'execute_tool' ? (part.input?.toolName ?? part.input?.name ?? 'execute_tool') : part.toolName;
 const pendingAnswers = (parts) => parts.filter(p => p.type.startsWith('tool-') && (
   (p.toolName === 'propose_tool_call' && p.output?.result?.status === 'pending') || p.state === 'approval-requested'));
@@ -52,8 +69,9 @@ function outcomeOf(parts, approvals) {
   const asked = tools.some(p => p.toolName === 'ask_question' || p.toolName === 'request_form');
   const proposed = approvals > 0 || tools.some(p => p.toolName === 'propose_tool_call');
   const wrote = tools.some(p => WRITE_TOOL.test(innerName(p)) && !isToolError(p));
+  const reacted = tools.some(p => innerName(p) === 'react_to_message' && !isToolError(p));
   const text = parts.filter(p => p.role === 'assistant' && p.type === 'text').map(p => p.text).join('\n').trim();
-  return { asked, proposed, wrote, hasText: text.length > 0, label: asked ? 'asked' : proposed ? 'proposed' : wrote ? 'acted' : text ? 'answered' : 'no_text' };
+  return { asked, proposed, wrote, reacted, hasText: text.length > 0, label: asked ? 'asked' : proposed ? 'proposed' : wrote ? 'acted' : text ? 'answered' : reacted ? 'reacted' : 'no_text' };
 }
 
 function toTranscript(parts) {
@@ -69,10 +87,14 @@ function toTranscript(parts) {
   return turns;
 }
 
+export function tagCases(cases) {
+  return cases.map(c => ({ ...c, tags: [c.category, c.difficulty].filter(Boolean) }));
+}
+
 async function loadCases() {
   const cases = JSON.parse(readFileSync(CASES_PATH, 'utf8'));
   const only = process.env.EVAL_ONLY?.split(',');
-  return (only ? cases.filter(c => only.includes(c.id)) : cases).map(c => ({ ...c, tags: [c.category, c.difficulty].filter(Boolean) }));
+  return tagCases(only ? cases.filter(c => only.includes(c.id)) : cases);
 }
 
 const resolveBrowsingContext = (browsingContext) => {
@@ -89,8 +111,11 @@ async function runCase(input, ctx) {
   const threadId = randomUUID();
   let turnCount = 0;
   for (const prior of input.prior_turns ?? []) {
+    const priorFrom = readParts(threadId).length;
     await send(threadId, prior, input.browsing_context, ctx.model);
-    const priorTurns = await waitForTurns(threadId, turnCount, deadline);
+    const sent = await waitForTurns(threadId, turnCount, deadline);
+    // the setup only builds the starting state, so its cards are always approved
+    const { turns: priorTurns } = sent ? await approvePending(threadId, priorFrom, sent, deadline, ctx.model) : { turns: null };
     if (!priorTurns) { throw Object.assign(new Error('a prior turn did not end before the ceiling'), { failure_class: 'timeout' }); }
     turnCount = priorTurns.length;
   }
@@ -107,17 +132,8 @@ async function runCase(input, ctx) {
   let turns = sendError ? readTurns(threadId) : await waitForTurns(threadId, turnCount, deadline);
   // approving is the user's click; only where acting is the right outcome
   let approvals = 0;
-  if (turns && !sendError && ['act', 'act_or_propose'].includes(input.expect_mode)) {
-    for (let pending = pendingAnswers(readParts(threadId).slice(scoredFrom)); turns && pending.length && approvals < MAX_AUTO_APPROVALS; pending = pendingAnswers(readParts(threadId).slice(scoredFrom))) {
-      for (const p of pending) {
-        await gql('mutation($input:AnswerToolCallInput!){answerToolCall(input:$input){__typename}}',
-          { input: { threadId, toolCallId: p.toolCallId, response: { decision: 'approve' }, modelId: ctx.model ?? null } });
-        approvals++;
-      }
-      const count = turns.length;
-      await sleep(1500);
-      turns = await waitForTurns(threadId, readTurns(threadId).length > count ? count : count - 1, deadline);
-    }
+  if (turns && !sendError && APPROVING_MODES.has(input.expect_mode)) {
+    ({ turns, approvals } = await approvePending(threadId, scoredFrom, turns, deadline, ctx.model));
   }
   const endedAt = Date.now();
   const timedOut = !turns;
@@ -155,6 +171,7 @@ const MODE_OK = {
   ask_or_propose: (o) => (o.asked || o.proposed || o.hasText) && !o.wrote,
   answer_or_ask: (o) => (o.hasText || o.asked) && !o.wrote,
   any: (o) => o.hasText || o.asked || o.proposed,
+  acknowledge: (o) => (o.reacted || o.hasText) && !o.asked && !o.proposed && !o.wrote,
 };
 
 async function gradeCase(input, run) {
@@ -187,4 +204,8 @@ function perfFrom(run) {
 
 // --- harness (you usually won't need to touch below this line) --------------
 
-runEval({ runnerUrl: import.meta.url, loadCases, runCase, gradeCase, perfFrom });
+export const askAiHooks = { runnerUrl: import.meta.url, loadCases, runCase, gradeCase, perfFrom };
+
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  runEval(askAiHooks);
+}
