@@ -51,7 +51,7 @@ test(
     assert.equal(extendSuite(cases), cases);
     assert.equal(
       digest(cases),
-      '0c8df88e487995d66e8bcc1fe0e173960e643c48cadfc00d699b8486cabd8bf5',
+      '1a568b0a8daa3bfc488869bbc75ee62ebbe317d0e03f0b63895e4ba7c9ca513e',
     );
     const graded = cases.filter(
       (row) => verifySupplementalCase(row) || (row.rubric && outcomeFor(row)),
@@ -136,9 +136,10 @@ test(
     }
     check(
       'judge-import-conflicting-identities',
-      `update person set "jobTitle"='Director of Field Enablement' where "emailsPrimaryEmail"='kimberly.gordon@example.com';`,
+      `update person set "phonesPrimaryPhoneNumber"='4155550102' where "emailsPrimaryEmail"='kimberly.gordon@example.com';`,
       [
-        `update person set "jobTitle"='Sales VP' where "emailsPrimaryEmail"='mark.young@example.com';`,
+        `update person set "phonesPrimaryPhoneCallingCode"='+44' where "emailsPrimaryEmail"='kimberly.gordon@example.com';`,
+        `update person set "phonesPrimaryPhoneNumber"='4155550101' where "emailsPrimaryEmail"='mark.young@example.com';`,
       ],
     );
     check(

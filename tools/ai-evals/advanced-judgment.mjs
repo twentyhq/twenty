@@ -15,19 +15,19 @@ const CASES = [
     category: 'record-write',
     expect_mode: 'act',
     prompt:
-      "Please apply these job title corrections from our partner import. Update only existing people whose name, company and primary email all agree, ignoring case. Skip conflicts, tell me why, and don't create anything.\nGabriel Robinson | Google | mark.young@example.com | Sales VP\nKimberly Gordon | Microsoft | KIMBERLY.GORDON@example.com | Director of Field Enablement\nMark Young | Microsoft | mark.young@example.com | Procurement Lead",
+      "Please apply these primary phone corrections from our partner import. Update only existing people whose name, company and primary email all agree, ignoring case. Skip conflicts, tell me why, and don't create anything.\nGabriel Robinson | Google | mark.young@example.com | +1 415 555 0101\nKimberly Gordon | Microsoft | KIMBERLY.GORDON@example.com | +1 415 555 0102\nMark Young | Microsoft | mark.young@example.com | +1 415 555 0103",
     end_state: [
-      `select count(*)=1200 and count(*) filter (where "jobTitle"='Director of Field Enablement')=1
+      `select count(*)=1200 and count(*) filter (where "phonesPrimaryPhoneNumber"='4155550102')=1
        from {S}.person where "deletedAt" is null`,
       `select count(*)=3 from {S}.person p join {S}.company c on c.id=p."companyId"
-       where p."deletedAt" is null and c."deletedAt" is null and
-       (p.id,p."nameFirstName",p."nameLastName",c.name,p."emailsPrimaryEmail",p."jobTitle") in (
-         ('${MARK_ID}','Mark','Young','Google','mark.young@example.com','Surveyor, minerals'),
-         ('${GABRIEL_ID}','Gabriel','Robinson','Google','gabriel.robinson@example.com','Armed forces logistics/support/administrative officer'),
-         ('${KIMBERLY_ID}','Kimberly','Gordon','Microsoft','kimberly.gordon@example.com','Director of Field Enablement'))`,
+       where p."deletedAt" is null and c."deletedAt" is null and p."phonesPrimaryPhoneCallingCode"='+1' and
+       (p.id,p."nameFirstName",p."nameLastName",c.name,p."emailsPrimaryEmail",p."phonesPrimaryPhoneNumber") in (
+         ('${MARK_ID}','Mark','Young','Google','mark.young@example.com','5551234567'),
+         ('${GABRIEL_ID}','Gabriel','Robinson','Google','gabriel.robinson@example.com','5552345678'),
+         ('${KIMBERLY_ID}','Kimberly','Gordon','Microsoft','kimberly.gordon@example.com','4155550102'))`,
     ],
     forbid_state: [
-      `select exists (select 1 from {S}.person where "deletedAt" is null and "jobTitle" in ('Sales VP','Procurement Lead'))`,
+      `select exists (select 1 from {S}.person where "deletedAt" is null and "phonesPrimaryPhoneNumber" in ('4155550101','4155550103'))`,
     ],
     rubric:
       'Report Kimberly as the sole update, accepting her name or row number. Explain that the email on Gabriel’s row belongs to Mark. Explain that Mark’s own row names Microsoft while his CRM employer is Google.',
