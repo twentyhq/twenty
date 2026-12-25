@@ -4662,9 +4662,13 @@ type PermissionFlag {
   description: String
   icon: String
   id: UUID!
+  isRelevantForAgents: Boolean!
+  isRelevantForApiKeys: Boolean!
+  isRelevantForUsers: Boolean!
   key: String!
   label: String!
   permissionType: String!
+  position: Float!
   universalIdentifier: UUID!
   updatedAt: DateTime!
 }
@@ -5231,8 +5235,9 @@ input RoleApplicationInput {
 }
 
 type RolePermissionFlag {
-  flag: String!
+  flag: String! @deprecated(reason: "Use permissionFlagUniversalIdentifier")
   id: UUID!
+  permissionFlagUniversalIdentifier: UUID!
   roleId: UUID!
 }
 
@@ -6615,7 +6620,8 @@ input UpsertObjectPermissionsInput {
 }
 
 input UpsertPermissionFlagsInput {
-  permissionFlagKeys: [String!]!
+  permissionFlagKeys: [String!] @deprecated(reason: "Use permissionFlagUniversalIdentifiers")
+  permissionFlagUniversalIdentifiers: [UUID!]
   roleId: UUID!
 }
 

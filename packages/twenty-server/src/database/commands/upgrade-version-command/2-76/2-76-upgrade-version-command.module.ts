@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 
 import { WorkspaceIteratorModule } from 'src/database/commands/command-runners/workspace-iterator.module';
 import { AddInboxThreadAvatarCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-workspace-command-1798046416105-add-inbox-thread-avatar.command';
+import { SyncStandardPermissionFlagPresentationCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-workspace-command-1798190160644-sync-standard-permission-flag-presentation.command';
 import { RewriteLegacyAiRunScopesCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-workspace-command-1798124573587-rewrite-legacy-ai-run-scopes.command';
 import { BackfillWorkflowRunAsCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-workspace-command-1798051963137-backfill-workflow-run-as.command';
 import { UnpinSeeWorkflowRunsCommand } from 'src/database/commands/upgrade-version-command/2-76/2-76-workspace-command-1798121048186-unpin-see-workflow-runs.command';
@@ -23,6 +24,7 @@ import { WorkspaceMigrationModule } from 'src/engine/workspace-manager/workspace
     BackfillWorkflowRunAsCommand,
     UnpinSeeWorkflowRunsCommand,
     RewriteLegacyAiRunScopesCommand,
+    SyncStandardPermissionFlagPresentationCommand,
   ],
 })
 export class V2_76_UpgradeVersionCommandModule {}

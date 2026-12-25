@@ -6,8 +6,14 @@ export const getGrantedPermissionFlagCount = ({
   permissions,
 }: {
   role: Pick<RoleWithPartialMembers, 'permissionFlags'>;
-  permissions: Pick<SettingsRolePermissionsSettingPermission, 'key'>[];
+  permissions: Pick<
+    SettingsRolePermissionsSettingPermission,
+    'universalIdentifier'
+  >[];
 }) =>
   permissions.filter((permission) =>
-    (role.permissionFlags ?? []).some(({ flag }) => flag === permission.key),
+    (role.permissionFlags ?? []).some(
+      ({ permissionFlagUniversalIdentifier }) =>
+        permissionFlagUniversalIdentifier === permission.universalIdentifier,
+    ),
   ).length;

@@ -13,8 +13,7 @@ import { type CoreAgent } from '@/object-core/agents/types/CoreAgent';
 import { type CoreAgentSectionListItem } from '@/object-core/agents/types/CoreAgentSectionListItem';
 import { getCoreAgentEnabledToolFlags } from '@/object-core/agents/utils/getCoreAgentEnabledToolFlags';
 import { getRoleWithCoreAgentToolFlags } from '@/object-core/agents/utils/getRoleWithCoreAgentToolFlags';
-import { useActionRolePermissionFlagConfig } from '@/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig';
-import { useSettingsRolePermissionFlagConfig } from '@/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig';
+import { useTwentyPermissionFlags } from '@/settings/roles/role-permissions/permission-flags/hooks/useTwentyPermissionFlags';
 
 type CoreAgentToolsSectionProps = {
   agent: CoreAgent;
@@ -29,38 +28,54 @@ export const CoreAgentToolsSection = ({
   const theme = useTheme();
   const { openCoreAgentSidePanelPage } = useOpenCoreAgentSidePanelPage();
   const { role, updateRole, canEditRole } = useCoreAgentRole(agent);
-  const toolPermissions = useActionRolePermissionFlagConfig({
-    assignmentCapabilities: { canBeAssignedToAgents: true },
-  });
-  const settingsPermissions = useSettingsRolePermissionFlagConfig();
+  const toolPermissions = useTwentyPermissionFlags('tool');
+  const settingsPermissions = useTwentyPermissionFlags('settings');
+  const toolFlagUniversalIdentifiers = toolPermissions.map(
+    ({ universalIdentifier }) => universalIdentifier,
+  );
 
-  const enabledToolFlags = getCoreAgentEnabledToolFlags(role);
-  const enabledFlags = (role?.permissionFlags ?? []).map(({ flag }) => flag);
+  const enabledToolFlags = getCoreAgentEnabledToolFlags({
+    role,
+    toolFlagUniversalIdentifiers,
+  });
+  const enabledFlags = (role?.permissionFlags ?? []).map(
+    ({ permissionFlagUniversalIdentifier }) =>
+      permissionFlagUniversalIdentifier,
+  );
   const canRemoveTool = !isReadOnly && canEditRole;
 
-  const removeTool = (toolFlag: string) =>
+  const removeTool = (toolFlagUniversalIdentifier: string) =>
     updateRole((currentRole) =>
       getRoleWithCoreAgentToolFlags({
         role: currentRole,
-        enabledToolFlags: getCoreAgentEnabledToolFlags(currentRole).filter(
-          (enabledToolFlag) => enabledToolFlag !== toolFlag,
+        toolFlagUniversalIdentifiers,
+        enabledToolFlagUniversalIdentifiers: getCoreAgentEnabledToolFlags({
+          role: currentRole,
+          toolFlagUniversalIdentifiers,
+        }).filter(
+          (enabledToolFlagUniversalIdentifier) =>
+            enabledToolFlagUniversalIdentifier !== toolFlagUniversalIdentifier,
         ),
       }),
     );
 
   const toolItems: CoreAgentSectionListItem[] = toolPermissions
-    .filter((toolPermission) => enabledToolFlags.includes(toolPermission.key))
+    .filter(
+      (toolPermission) =>
+        toolPermission.isRelevantForAgents &&
+        enabledToolFlags.includes(toolPermission.universalIdentifier),
+    )
     .map((toolPermission) => {
-      const toolName = toolPermission.name;
+      const toolName = toolPermission.label;
 
       return {
-        id: toolPermission.key,
+        id: toolPermission.universalIdentifier,
         label: toolName,
         icon: <toolPermission.Icon size={theme.icon.size.md} />,
         remove: canRemoveTool
           ? {
               label: t`Remove ${toolName}`,
-              onClick: () => removeTool(toolPermission.key),
+              onClick: () => removeTool(toolPermission.universalIdentifier),
             }
           : undefined,
       };
@@ -78,11 +93,11 @@ export const CoreAgentToolsSection = ({
         ]
       : settingsPermissions
           .filter((settingsPermission) =>
-            enabledFlags.includes(settingsPermission.key),
+            enabledFlags.includes(settingsPermission.universalIdentifier),
           )
           .map((settingsPermission) => ({
-            id: settingsPermission.key,
-            label: settingsPermission.name,
+            id: settingsPermission.universalIdentifier,
+            label: settingsPermission.label,
             description: t`Settings permission`,
             icon: <settingsPermission.Icon size={theme.icon.size.md} />,
           }));
