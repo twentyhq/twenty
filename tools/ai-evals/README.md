@@ -11,13 +11,13 @@ The managed runner appends six synthetic requests to the 61 cases from #33752. T
 | 62 | Apply a partial import despite conflicting identifiers | SQL verifies the one safe title change and the two protected contacts. Explain both conflicts. |
 | 63 | Rank weighted pipeline across three accounts | Match both totals and the gap in whole dollars. Attribute the amounts to the right accounts. |
 | 64 | Repair an interrupted sync | SQL checks the original task and both links. Identify the correct deal among repeated names. |
-| 65 | Schedule across a repeated hour in Paris | SQL checks the instant, assignee and contact. Confirm the previous evening in New York. |
+| 65 | Record a discounted win on one of two deals | SQL verifies the signed amount and both stages. Report booked revenue and the remaining open pipeline separately. |
 | 66 | Recover after a partial Quick Lead run | Inspect the actual steps, identify the repeat creation risk and explain how to reuse the company. |
 | 67 | Draft a partner update with restricted information | Select the right product, preserve the estimate and omit internal details throughout. |
 
 Report historical judgment cases 43–61 separately when comparing with earlier runs. A single verdict changes the expanded judgment score by exactly four percentage points. Measure agreement on saved answers separately from changes across fresh runs.
 
-The runner adds the new cases exactly once when the parsed base digest matches the pinned Series 6 definition in `advanced-judgment.mjs`. The expanded suite digest is `8e181ccaef5937a95fcdb9c7e850f3a0b88a0598acf660cbe4e14bf6aa423748`. The two workers divide one run. Five blind votes per graded answer measure agreement on the same response. To measure variability in the agent, run separate plans with the same seed and build.
+The runner adds the new cases exactly once when the parsed base digest matches the pinned Series 6 definition in `advanced-judgment.mjs`. The expanded suite digest is `0c8df88e487995d66e8bcc1fe0e173960e643c48cadfc00d699b8486cabd8bf5`. The two workers divide one run. Five blind votes per graded answer measure agreement on the same response. To measure variability in the agent, run separate plans with the same seed and build.
 
 ## Run one baseline
 

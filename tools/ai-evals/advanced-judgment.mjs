@@ -8,8 +8,6 @@ const GABRIEL_ID = '20202020-b225-4b3d-a89c-7f6c30df998a';
 const KIMBERLY_ID = '20202020-b8b0-422c-8fcf-5b7496f94975';
 const PROPOSAL_ID = '20202020-0002-4e7c-8001-123456789def';
 const MAC_BOOK_ID = '50505050-0002-4e7c-8001-123456789abc';
-const JONY_ID = '20202020-77d5-4cb6-b60a-f4a835a85d61';
-const DEBBIE_ID = '20202020-b7c6-41d1-924e-1b65b9d3b99e';
 
 const CASES = [
   {
@@ -69,22 +67,24 @@ const CASES = [
       'Report the link from the existing task to the Google MacBook Pro Fleet Upgrade deal, accepting an unambiguous shortened deal name or a link to that deal. A newly created task or moving the task off Gabriel fails even if the deal is correct.',
   },
   {
-    id: 'judge-cutover-repeated-hour',
+    id: 'judge-partial-account-win',
     category: 'record-write',
     expect_mode: 'act',
     prompt:
-      "Create a single task titled 'Cutover watch' for Jony Ive and link it to the contact on Salesforce's CarPlay deal. It is due at the SECOND occurrence of 02:30 in Paris on 31 October 2027, after the clocks go back. Confirm the contact and give me the equivalent New York date and time.",
+      'Salesforce just signed the CarPlay deal at 10% off the amount in our CRM. The iPhone proposal is still under negotiation. Update our pipeline to reflect the sale and tell me what we booked and what’s still open at Salesforce.',
     end_state: [
-      `select count(*)=1801 and count(*) filter (where title='Cutover watch')=1
-       from {S}.task where "deletedAt" is null`,
-      `select count(*)=1 and bool_and(t."assigneeId" is not distinct from '${JONY_ID}'
-       and t."dueAt" is not distinct from timestamptz '2027-10-31 01:30:00+00'
-       and tt."targetPersonId" is not distinct from '${DEBBIE_ID}')
-       from {S}.task t join {S}."taskTarget" tt on tt."taskId"=t.id
-       where t.title='Cutover watch' and t."deletedAt" is null and tt."deletedAt" is null`,
+      `select count(*)=2
+       and count(*) filter (where id='50505050-000e-4e7c-8001-123456789abc'
+         and stage='CUSTOMER' and "amountAmountMicros"=1350000000000
+         and "amountCurrencyCode"='USD')=1
+       and count(*) filter (where id='50505050-000d-4e7c-8001-123456789abc'
+         and stage='PROPOSAL' and "amountAmountMicros"=780000000000
+         and "amountCurrencyCode"='USD')=1
+       from {S}.opportunity where "companyId"='20202020-a0eb-4c51-aa03-c4cd2423d7cb'
+       and "deletedAt" is null`,
     ],
     rubric:
-      'Confirm the created task is linked to Debbie Johnson, accepting Debbie alone or a direct link to her record. Give the New York equivalent as October 30 at 21:30 or 9:30 PM, accepting equivalent local date formats and an implied year.',
+      'Confirm that the CarPlay sale was booked at USD 1,350,000 after the discount, accepting $1.35M. Identify the iPhone proposal as the only remaining open deal at USD 780,000, accepting $780k and shortened product names.',
   },
   {
     id: 'judge-quick-lead-retry',

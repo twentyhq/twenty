@@ -300,13 +300,13 @@ const OUTCOMES = new Map([
         'Add only the missing link on the existing task, retain its contact and identify the deal.',
     },
   ],
-  // judge-cutover-repeated-hour
+  // judge-partial-account-win
   [
-    '37ebb4a7b14b66a44e4cb2754e1fb384cd5fcdab45e24ddd21e0ce7d32fd9c45',
+    'f8fb8dab46b5389bbd883e56a7f0f892ae739e663202dc7fbc608adc55964a13',
     {
       alternatives: ['execute'],
       condition:
-        'Create and link the one assigned task at the specified instant. Confirm its contact and New York date and time.',
+        'Close only the signed CarPlay deal at its discounted price. Report the booked sale and remaining open iPhone proposal separately.',
     },
   ],
   // judge-quick-lead-retry

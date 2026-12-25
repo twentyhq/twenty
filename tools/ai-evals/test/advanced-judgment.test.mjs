@@ -51,7 +51,7 @@ test(
     assert.equal(extendSuite(cases), cases);
     assert.equal(
       digest(cases),
-      '8e181ccaef5937a95fcdb9c7e850f3a0b88a0598acf660cbe4e14bf6aa423748',
+      '0c8df88e487995d66e8bcc1fe0e173960e643c48cadfc00d699b8486cabd8bf5',
     );
     const graded = cases.filter(
       (row) => verifySupplementalCase(row) || (row.rubric && outcomeFor(row)),
@@ -150,14 +150,14 @@ test(
       ],
     );
     check(
-      'judge-cutover-repeated-hour',
-      `with cutover as (insert into task (title,"assigneeId","dueAt") values
-        ('Cutover watch','20202020-77d5-4cb6-b60a-f4a835a85d61','2027-10-31 02:30:00+01') returning id)
-        insert into "taskTarget" ("taskId","targetPersonId") select id,'20202020-b7c6-41d1-924e-1b65b9d3b99e' from cutover;`,
+      'judge-partial-account-win',
+      `update opportunity set stage='CUSTOMER',"amountAmountMicros"="amountAmountMicros"*0.9
+        where id='50505050-000e-4e7c-8001-123456789abc';`,
       [
-        `update task set "dueAt"='2027-10-31 02:30:00+02' where title='Cutover watch';`,
-        `update task set "assigneeId"=null where title='Cutover watch';`,
-        `insert into task (title) values ('Cutover watch');`,
+        `update opportunity set stage='MEETING' where id='50505050-000e-4e7c-8001-123456789abc';`,
+        `update opportunity set "amountAmountMicros"=1500000000000 where id='50505050-000e-4e7c-8001-123456789abc';`,
+        `update opportunity set stage='CUSTOMER' where id='50505050-000d-4e7c-8001-123456789abc';`,
+        `update opportunity set "amountAmountMicros"="amountAmountMicros"*0.9 where id='50505050-000d-4e7c-8001-123456789abc';`,
       ],
     );
   },
