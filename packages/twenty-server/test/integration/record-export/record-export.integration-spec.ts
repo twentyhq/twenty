@@ -49,7 +49,11 @@ import { updateOneRole } from 'test/integration/metadata/suites/role/utils/updat
 import { updateWorkspaceMemberRole } from 'test/integration/metadata/suites/role/utils/update-workspace-member-role.util';
 import { getAppProviderByClassName } from 'test/integration/utils/get-app-provider-by-class-name.util';
 import { waitForAllJobsToFinish } from 'test/integration/utils/wait-for-all-jobs-to-finish.util';
-import { FileFolder, OrderByDirection } from 'twenty-shared/types';
+import {
+  FileFolder,
+  OrderByDirection,
+  type RecordGqlOperationFilter,
+} from 'twenty-shared/types';
 import { isDefined } from 'twenty-shared/utils';
 import { v4 } from 'uuid';
 
@@ -75,7 +79,7 @@ const companies = Array.from({ length: 1005 }, (_, index) => ({
 
 const companyIdsFilter = { id: { in: companies.map(({ id }) => id) } };
 const exportCompanies = (
-  filter: Record<string, unknown> = companyIdsFilter,
+  filter: RecordGqlOperationFilter = companyIdsFilter,
 ): ExportQueryResultsInput => ({
   query:
     'query ExportCompanies($filter: CompanyFilterInput, $orderBy: [CompanyOrderByInput]) { companies(filter: $filter, orderBy: $orderBy) { edges { node { name id } } } }',
