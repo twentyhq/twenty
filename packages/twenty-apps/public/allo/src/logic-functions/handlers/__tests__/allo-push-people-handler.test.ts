@@ -1,3 +1,4 @@
+import { STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS } from 'twenty-sdk/define';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ALLO_APPLICATION_VARIABLE_KEYS } from 'src/constants/allo-application-variables.constant';
@@ -40,11 +41,23 @@ const enqueuedPayloads = () =>
 
 describe('allo-push-people-on-person-updated', () => {
   it('should run only when a field Allo shows changes', () => {
-    expect(
-      alloPushPeopleOnPersonUpdated.config.databaseEventTriggerSettings,
-    ).toEqual({
-      eventName: 'person.updated',
-      updatedFields: ['name', 'jobTitle', 'phones', 'emails', 'companyId'],
+    expect(alloPushPeopleOnPersonUpdated.config.eventTriggerSettings).toEqual({
+      on: 'recordEvent',
+      objectUniversalIdentifier:
+        STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.person.universalIdentifier,
+      action: 'updated',
+      watchedFieldUniversalIdentifiers: [
+        STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.person.fields.name
+          .universalIdentifier,
+        STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.person.fields.jobTitle
+          .universalIdentifier,
+        STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.person.fields.phones
+          .universalIdentifier,
+        STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.person.fields.emails
+          .universalIdentifier,
+        STANDARD_OBJECT_UNIVERSAL_IDENTIFIERS.person.fields.company
+          .universalIdentifier,
+      ],
       batchMode: true,
     });
   });
@@ -137,7 +150,7 @@ describe('alloPushPeopleHandler', () => {
 
     expect(fakeLogicFunctionSdk.enqueuedJobs).toEqual([
       expect.objectContaining({
-        limiter: { max: 1, durationMs: 20_000 },
+        limiter: { max: 1, durationMs: 90_000 },
         jobs: [expect.anything(), expect.anything()],
       }),
     ]);

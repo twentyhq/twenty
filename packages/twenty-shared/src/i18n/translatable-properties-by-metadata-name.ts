@@ -14,6 +14,7 @@ export const TRANSLATABLE_PROPERTIES_BY_METADATA_NAME = {
   timelineActivityType: ['label'],
   settingsMenuItem: ['title'],
   skill: ['label', 'description'],
+  permissionFlag: ['label', 'description'],
 } as const satisfies Partial<Record<AllMetadataName, readonly string[]>>;
 
 export type TranslatableMetadataName =

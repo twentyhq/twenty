@@ -961,7 +961,7 @@ export const ALL_ENTITY_PROPERTIES_CONFIGURATION_BY_METADATA_NAME = {
       toStringify: false,
       universalProperty: undefined,
     },
-    canAccessAllAgentChatChannels: {
+    canAccessAllInboxChannels: {
       toCompare: true,
       toStringify: false,
       universalProperty: undefined,
@@ -1908,6 +1908,26 @@ export const ALL_ENTITY_PROPERTIES_CONFIGURATION_BY_METADATA_NAME = {
       universalProperty: undefined,
     },
     permissionType: {
+      toCompare: true,
+      toStringify: false,
+      universalProperty: undefined,
+    },
+    isRelevantForUsers: {
+      toCompare: true,
+      toStringify: false,
+      universalProperty: undefined,
+    },
+    isRelevantForAgents: {
+      toCompare: true,
+      toStringify: false,
+      universalProperty: undefined,
+    },
+    isRelevantForApiKeys: {
+      toCompare: true,
+      toStringify: false,
+      universalProperty: undefined,
+    },
+    position: {
       toCompare: true,
       toStringify: false,
       universalProperty: undefined,

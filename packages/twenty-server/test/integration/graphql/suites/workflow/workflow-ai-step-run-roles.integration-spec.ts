@@ -509,7 +509,9 @@ describe('workflow AI step when a member runs a workspace-owned workflow (integr
 
     expect(
       await runAsMemberUntilDone(
-        await createScopedStepWorkflow({ canReadAllObjectRecords: true }),
+        await createScopedStepWorkflow({
+          recordsPermissions: { canReadAllRecords: true },
+        }),
       ),
     ).toBe('COMPLETED');
 
@@ -523,7 +525,7 @@ describe('workflow AI step when a member runs a workspace-owned workflow (integr
     expect(
       await runAsMemberUntilDone(
         await createScopedStepWorkflow({
-          canReadAllObjectRecords: true,
+          recordsPermissions: { canReadAllRecords: true },
           permissionFlagUniversalIdentifiers: [
             SystemPermissionFlag[PermissionFlagType.HTTP_REQUEST_TOOL],
           ],
@@ -541,7 +543,7 @@ describe('workflow AI step when a member runs a workspace-owned workflow (integr
     expect(
       await runAsMemberUntilDone(
         await createScopedStepWorkflow({
-          canReadAllObjectRecords: true,
+          recordsPermissions: { canReadAllRecords: true },
           permissionFlagUniversalIdentifiers: [
             SystemPermissionFlag[PermissionFlagType.HTTP_REQUEST_TOOL],
           ],
@@ -561,10 +563,12 @@ describe('workflow AI step when a member runs a workspace-owned workflow (integr
     expect(
       await runAsMemberUntilDone(
         await createScopedStepWorkflow({
-          canReadAllObjectRecords: true,
-          canUpdateAllObjectRecords: true,
-          canSoftDeleteAllObjectRecords: true,
-          canDestroyAllObjectRecords: true,
+          recordsPermissions: {
+            canReadAllRecords: true,
+            canUpdateAllRecords: true,
+            canSoftDeleteAllRecords: true,
+            canDestroyAllRecords: true,
+          },
           canUpdateAllSettings: true,
           canAccessAllTools: true,
         }),
@@ -616,8 +620,10 @@ describe('workflow AI step when a member runs a workspace-owned workflow (integr
       expect(
         await runAsMemberUntilDone(
           await createScopedStepWorkflow({
-            canReadAllObjectRecords: true,
-            canUpdateAllObjectRecords: true,
+            recordsPermissions: {
+              canReadAllRecords: true,
+              canUpdateAllRecords: true,
+            },
           }),
         ),
       ).toBe('COMPLETED');
@@ -709,7 +715,9 @@ describe('workflow AI step when a member runs a workspace-owned workflow (integr
 
     expect(
       await runAsMemberUntilDone(
-        await createScopedStepWorkflow({ canReadAllObjectRecords: true }),
+        await createScopedStepWorkflow({
+          recordsPermissions: { canReadAllRecords: true },
+        }),
       ),
     ).toBe('FAILED');
 
@@ -724,7 +732,9 @@ describe('workflow AI step when a member runs a workspace-owned workflow (integr
 
     expect(
       await runAsMemberUntilDone(
-        await createScopedStepWorkflow({ canReadAllObjectRecords: true }),
+        await createScopedStepWorkflow({
+          recordsPermissions: { canReadAllRecords: true },
+        }),
       ),
     ).toBe('FAILED');
 

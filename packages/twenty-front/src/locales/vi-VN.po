@@ -693,6 +693,16 @@ msgstr "{appDisplayName} muốn:"
 msgid "{appLabel} installed"
 msgstr "Đã cài đặt {appLabel}"
 
+#. js-lingui-id: izHcjs
+#: src/modules/settings/roles/role-permissions/applications/utils/getRoleApplicationContentDescription.ts
+msgid "{applicationName} adds {countList}"
+msgstr "{applicationName} thêm {countList}"
+
+#. js-lingui-id: Arn2Al
+#: src/modules/settings/roles/role-permissions/applications/utils/getRoleApplicationContentDescription.ts
+msgid "{applicationName} adds no logic functions, agents, skills or MCP servers"
+msgstr "{applicationName} không thêm hàm logic, tác nhân, kỹ năng hoặc máy chủ MCP"
+
 #. js-lingui-id: jUUqOu
 #: src/modules/settings/applications/components/SettingsApplicationConnectedMemberActionsCell.tsx
 msgid "{applicationName} can no longer access the account of {memberName}"
@@ -784,7 +794,7 @@ msgstr "{cardCount, plural, other {Phê duyệt # hành động?}}"
 #. js-lingui-id: QzLd18
 #: src/modules/object-record/object-filter-dropdown/utils/getCategoryFilterDisplayValue.ts
 msgid "{categoryCount, plural, one {# category} other {# categories}}"
-msgstr ""
+msgstr "{categoryCount, plural, other {# danh mục}}"
 
 #. js-lingui-id: JdxLs0
 #: src/modules/activities/emails/components/ChatThreadDisconnectedBanner.tsx
@@ -821,6 +831,26 @@ msgstr ""
 msgid "{count, plural, one {{formattedCount} usage event} other {{formattedCount} usage events}}"
 msgstr ""
 
+#. js-lingui-id: UiiVsp
+#: src/modules/settings/roles/role-permissions/applications/utils/getRoleApplicationContentDescription.ts
+msgid "{count, plural, one {# agent} other {# agents}}"
+msgstr "{count, plural, other {# tác nhân}}"
+
+#. js-lingui-id: ngRyaD
+#: src/modules/settings/roles/role-permissions/applications/utils/getRoleApplicationContentDescription.ts
+msgid "{count, plural, one {# logic function} other {# logic functions}}"
+msgstr "{count, plural, other {# hàm logic}}"
+
+#. js-lingui-id: zhr4CQ
+#: src/modules/settings/roles/role-permissions/applications/utils/getRoleApplicationContentDescription.ts
+msgid "{count, plural, one {# MCP server} other {# MCP servers}}"
+msgstr "{count, plural, other {# máy chủ MCP}}"
+
+#. js-lingui-id: m+pG3Q
+#: src/modules/settings/roles/role-permissions/applications/utils/getRoleApplicationContentDescription.ts
+msgid "{count, plural, one {# skill} other {# skills}}"
+msgstr "{count, plural, other {# kỹ năng}}"
+
 #. js-lingui-id: M9lDqR
 #: src/modules/settings/data-model/fields/forms/number/components/SettingsDataModelFieldNumberForm.tsx
 msgid "{count, plural, one {E.g. {example} for # decimal} other {E.g. {example} for # decimals}}"
@@ -828,6 +858,7 @@ msgstr ""
 
 #. js-lingui-id: pxt1Xf
 #: src/modules/settings/applications/components/SettingsApplicationContentSummarySection.tsx
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationContentSection.tsx
 msgid "{count} on {objectLabel}"
 msgstr "{count} trên {objectLabel}"
 
@@ -1020,7 +1051,7 @@ msgstr "Đã sử dụng {formattedPercentage}%, {formattedConversationSize} tro
 #. js-lingui-id: y7P12e
 #: src/modules/settings/billing/components/SettingsBillingApplicationsSection.tsx
 msgid "{freeQuantity} free"
-msgstr ""
+msgstr "{freeQuantity} miễn phí"
 
 #. js-lingui-id: d3NhPx
 #: src/modules/validation-rules/utils/getValidationRuleErrorMessage.ts
@@ -1056,6 +1087,11 @@ msgstr "{goalCredits, plural, other {tín dụng miễn phí}}"
 #: src/modules/settings/billing/components/SettingsBillingCreditsSection.tsx
 msgid "{grantedCreditsDisplay} credits"
 msgstr "{grantedCreditsDisplay} tín dụng"
+
+#. js-lingui-id: u+xxEO
+#: src/modules/settings/roles/role-permissions/permission-flags/utils/getRolePermissionFlagsAccessSummary.ts
+msgid "{grantedPermissionFlagCount} of {permissionFlagCount}"
+msgstr "{grantedPermissionFlagCount} của {permissionFlagCount}"
 
 #. js-lingui-id: LB2Hw6
 #: src/modules/workflow/workflow-steps/workflow-actions/http-request-action/components/HttpRequestExecutionResult.tsx
@@ -1095,7 +1131,7 @@ msgstr "{importContactsCallRecordingHours, plural, other {{formattedImportContac
 #. js-lingui-id: s3BMNJ
 #: src/modules/settings/billing/components/SettingsBillingApplicationsSection.tsx
 msgid "{includedInPlanQuantity} included in your plan"
-msgstr ""
+msgstr "{includedInPlanQuantity} được bao gồm trong gói của bạn"
 
 #. js-lingui-id: Vbiz5V
 #: src/modules/marketplace/utils/getPlanQuantityLines.ts
@@ -1281,6 +1317,16 @@ msgstr "{num, selectordinal, other {{num}}}"
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownActorSelect.tsx
 msgid "{numberOfSelectedItems} workspace members"
 msgstr "{numberOfSelectedItems} thành viên không gian làm việc"
+
+#. js-lingui-id: yHQk+Z
+#: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityItems.ts
+msgid "{objectLabel} form"
+msgstr "Biểu mẫu {objectLabel}"
+
+#. js-lingui-id: 88E0bb
+#: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityItems.ts
+msgid "{objectLabel} page"
+msgstr "Trang {objectLabel}"
 
 #. js-lingui-id: luWGLQ
 #: src/modules/workflow/workflow-variables/utils/generate/generateWaitForEventOutputSchema.ts
@@ -1643,7 +1689,7 @@ msgstr "{totalFieldsCount} trường hiển thị"
 #. js-lingui-id: OW811U
 #: src/modules/settings/billing/components/SettingsBillingApplicationsSection.tsx
 msgid "{totalLabel}, included in your plan"
-msgstr ""
+msgstr "{totalLabel}, được bao gồm trong gói của bạn"
 
 #. js-lingui-id: sQlMlH
 #: src/utils/format/formatRoundedDuration.ts
@@ -2098,6 +2144,11 @@ msgstr "Một bản nháp đã tồn tại"
 msgid "A draft already exists for this workflow. Are you sure you want to erase it?"
 msgstr "Một bản nháp đã tồn tại cho quy trình làm việc này. Bạn có chắc chắn muốn xóa nó không?"
 
+#. js-lingui-id: U3OpEP
+#: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityRuleLabel.ts
+msgid "a field"
+msgstr "một trường"
+
 #. js-lingui-id: xk6SkO
 #: src/modules/workflow/workflow-steps/workflow-actions/form-action/components/WorkflowEditActionFormBuilder.tsx
 msgid "A form opens for the person who launches the workflow and is filled in on the spot. With this trigger, it only shows in the workflow run."
@@ -2270,7 +2321,9 @@ msgstr "Các DPA đã được chấp nhận và ký cho không gian làm việc
 
 #. js-lingui-id: LuXP9q
 #: src/modules/settings/applications/constants/ApplicationContentSections.ts
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRolePermissionsApplicationsSection.tsx
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectsSection.tsx
+#: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsTwentySection.tsx
 #: src/modules/settings/security/components/SettingsSecurityIframeMediaPermissionsTable.tsx
 msgid "Access"
 msgstr "Truy cập"
@@ -2403,12 +2456,18 @@ msgstr "Hành động cần phê duyệt"
 #. js-lingui-id: 7L01XJ
 #: src/modules/command-menu-item/components/CommandMenuDropdownAtCursor.tsx
 #: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsSettingsTableHeader.tsx
+#: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
 #: src/modules/side-panel/pages/create-related-record/components/SidePanelCreateRelatedRecordPage.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentPermissionsTab.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentPermissionsTab.tsx
 #: src/pages/settings/admin-panel/SettingsAdminWorkspaceDetail.tsx
 msgid "Actions"
 msgstr "Các hoạt động"
+
+#. js-lingui-id: ZDUQB7
+#: src/modules/settings/roles/role-permissions/permission-flags/constants/TwentyRolePermissionFlagsPages.ts
+msgid "Actions built into Twenty"
+msgstr "Các hành động có sẵn trong Twenty"
 
 #. js-lingui-id: ecdYx+
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
@@ -3192,6 +3251,7 @@ msgid "Add URI"
 msgstr "Thêm URI"
 
 #. js-lingui-id: q9e2Bs
+#: src/modules/views/all-views/components/AllViewsListContent.tsx
 #: src/modules/views/view-picker/components/ViewPickerListContent.tsx
 msgid "Add view"
 msgstr "Thêm chế độ xem"
@@ -3822,6 +3882,11 @@ msgstr "Tất cả"
 msgid "All {objectLabelPlural}"
 msgstr "Tất cả {objectLabelPlural}"
 
+#. js-lingui-id: cF7bEt
+#: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
+msgid "All actions"
+msgstr "Tất cả hành động"
+
 #. js-lingui-id: iKzPQM
 #: src/modules/settings/billing/constants/UsageLimitSpenderTypePoolLabels.ts
 msgid "All agents"
@@ -3845,6 +3910,12 @@ msgstr "Tất cả đăng ký ứng dụng trên toàn bộ nền tảng, bao g�
 #. js-lingui-id: G6DTnD
 #: src/modules/settings/billing/constants/UsageLimitSpenderTypePoolLabels.ts
 msgid "All applications"
+msgstr "Tất cả ứng dụng"
+
+#. js-lingui-id: 01+9hA
+#: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
+#: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/utils/getWorkflowAiAgentScopePermissions.ts
+msgid "All apps"
 msgstr "Tất cả ứng dụng"
 
 #. js-lingui-id: QWgUv2
@@ -3962,6 +4033,11 @@ msgstr "Tất cả đối tượng"
 msgid "All operations"
 msgstr "Tất cả thao tác"
 
+#. js-lingui-id: hiSiTl
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
+msgid "All permissions"
+msgstr "Tất cả quyền"
+
 #. js-lingui-id: gqXMNe
 #: src/modules/settings/unsubscribers/components/filter-dropdown/SettingsUnsubscribersFilterDropdown.tsx
 msgid "All reasons"
@@ -3988,6 +4064,11 @@ msgstr "Tất cả vai trò"
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/utils/getWorkflowAiAgentScopePermissions.ts
 msgid "All settings"
 msgstr "Tất cả cài đặt"
+
+#. js-lingui-id: NihFdJ
+#: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
+msgid "All settings pages"
+msgstr "Tất cả trang cài đặt"
 
 #. js-lingui-id: shNsiv
 #: src/modules/settings/admin-panel/config-variables/constants/ConfigVariableSourceOptions.ts
@@ -4052,6 +4133,11 @@ msgstr "Tất cả thành viên trong không gian làm việc đã có vai trò 
 #: src/modules/settings/admin-panel/apps/components/SettingsAdminApplicationMonitoringWorkspaceSelect.tsx
 msgid "All workspaces"
 msgstr "Tất cả không gian làm việc"
+
+#. js-lingui-id: y0n8gR
+#: src/modules/settings/roles/role-permissions/permission-flags/utils/getRolePermissionFlagsAccessSummary.ts
+msgid "All, including later ones"
+msgstr "Tất cả, bao gồm cả những mục được thêm sau"
 
 #. js-lingui-id: h7peZQ
 #: src/modules/settings/experience/components/BrowserNotificationPermissionCardContent.tsx
@@ -4577,7 +4663,6 @@ msgstr "ứng dụng"
 #: src/modules/settings/data-model/object-details/components/SettingsObjectFieldTable.tsx
 #: src/modules/settings/data-model/object-details/components/SettingsObjectRelationsTable.tsx
 #: src/modules/settings/roles/components/SettingsRolesTableHeader.tsx
-#: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsSettingsTableHeader.tsx
 #: src/pages/settings/ai/components/SettingsAgentToolsTable.tsx
 #: src/pages/settings/ai/constants/SettingsSkillTableMetadata.ts
 #: src/pages/settings/data-model/constants/SettingsObjectTableMetadata.ts
@@ -4688,11 +4773,6 @@ msgstr "Đã cài đặt ứng dụng thành công."
 #: src/modules/settings/event-logs/components/EventLogTableSelector.tsx
 msgid "Application Logs"
 msgstr "Nhật ký ứng dụng"
-
-#. js-lingui-id: z7ZvZI
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Application pricing settings"
-msgstr "Cài đặt giá ứng dụng"
 
 #. js-lingui-id: Ko+Gd2
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationDetail.tsx
@@ -4849,12 +4929,21 @@ msgstr "ứng dụng"
 #: src/modules/settings/billing/constants/UsageLimitResourceTypeLabels.ts
 #: src/modules/settings/developers/constants/SettingsDevelopersPage.ts
 #: src/modules/settings/domains/components/SettingPublicDomain.tsx
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRolePermissionsApplicationsSection.tsx
+#: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
 #: src/modules/side-panel/pages/workflow/trigger-type/components/SidePanelWorkflowSelectTriggerTypeContent.tsx
+#: src/modules/views/all-views/components/AllViewsListContent.tsx
+#: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentPermissionsApplicationList.tsx
 #: src/pages/settings/applications/SettingsApplicationDetails.tsx
 #: src/pages/settings/applications/SettingsAvailableApplicationDetails.tsx
 #: src/pages/settings/applications/SettingsBuiltInAccountAppDetails.tsx
 msgid "Apps"
 msgstr "Ứng dụng"
+
+#. js-lingui-id: 0q52gw
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRolePermissionsApplicationsSection.tsx
+msgid "Apps installed in this workspace"
+msgstr "Các ứng dụng đã được cài đặt trong không gian làm việc này"
 
 #. js-lingui-id: THHN20
 #: src/modules/settings/app-preferences/constants/SettingsAppPreferencesPage.ts
@@ -6078,6 +6167,7 @@ msgstr "Vi phạm"
 #: src/modules/ui/navigation/bread-crumb/components/Breadcrumb.tsx
 #: src/modules/ui/navigation/bread-crumb/components/MobileBreadcrumb.tsx
 #: src/modules/ui/navigation/bread-crumb/components/MobileBreadcrumb.tsx
+#: src/modules/views/single-view/components/SingleViewPageBreadcrumb.tsx
 msgid "Breadcrumb"
 msgstr "Đường dẫn điều hướng"
 
@@ -6172,6 +6262,11 @@ msgstr "Các mô hình tích hợp sẵn từ nhà cung cấp này. Chuyển đ�
 #: src/modules/settings/admin-panel/ai/components/SettingsAdminAI.tsx
 msgid "Built-in providers activated by API key. Click to manage models."
 msgstr "Các nhà cung cấp tích hợp sẵn được kích hoạt bằng khóa API. Nhấp để quản lý mô hình."
+
+#. js-lingui-id: 2Wc3sr
+#: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsTwentySection.tsx
+msgid "Built-in settings pages and actions"
+msgstr "Các trang cài đặt và hành động có sẵn"
 
 #. js-lingui-id: r1LXoG
 #: src/modules/workflow/workflow-trigger/constants/ManualTriggerAvailabilityTypeOptions.ts
@@ -6534,6 +6629,11 @@ msgstr "Gửi thử chiến dịch"
 #: src/modules/activities/emails/hooks/useCancelMessageCampaign.ts
 msgid "Campaign unscheduled and back in your drafts"
 msgstr "Đã hủy lịch chiến dịch và đưa lại vào bản nháp của bạn"
+
+#. js-lingui-id: TTWSSc
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
+msgid "Can use {applicationName}"
+msgstr "Có thể sử dụng {applicationName}"
 
 #. js-lingui-id: AnhtKd
 #: src/modules/settings/roles/role-permissions/field-permissions/utils/getReadOnlyFieldLockedReason.ts
@@ -7939,6 +8039,11 @@ msgstr "Biểu tượng menu lệnh"
 msgid "Command Menu"
 msgstr "Menu lệnh"
 
+#. js-lingui-id: VWvane
+#: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityItems.ts
+msgid "Command menu · {location}"
+msgstr "Menu lệnh · {location}"
+
 #. js-lingui-id: rCuQyC
 #. placeholder {0}: formatShortcut({ shortcut: ['Mod', 'K'] })
 #: src/modules/side-panel/components/SidePanelToggleButton.tsx
@@ -8835,6 +8940,7 @@ msgid "Cookie"
 msgstr "Bánh quy"
 
 #. js-lingui-id: XQVCXB
+#: src/modules/object-record/record-field/ui/hooks/useGetSecondaryFieldButton.ts
 #: src/modules/ui/layout/details/components/JsonSection.tsx
 msgid "Copied as JSON"
 msgstr "Đã sao chép dưới dạng JSON"
@@ -8868,6 +8974,7 @@ msgid "Copy"
 msgstr "Sao chép"
 
 #. js-lingui-id: Qv14oC
+#: src/modules/object-record/record-field/ui/hooks/useGetSecondaryFieldButton.ts
 #: src/modules/ui/layout/details/components/JsonSection.tsx
 msgid "Copy as JSON"
 msgstr "Sao chép dưới dạng JSON"
@@ -10764,6 +10871,11 @@ msgstr "Quốc gia mặc định"
 msgid "Default Country Code"
 msgstr "Mã quốc gia mặc định"
 
+#. js-lingui-id: H9MrHy
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRolePermissionsApplicationsSection.tsx
+msgid "Default for every app without its own setting, with all its permissions"
+msgstr "Mặc định cho mọi ứng dụng không có cài đặt riêng, với toàn bộ quyền của ứng dụng đó"
+
 #. js-lingui-id: Zrez13
 #: src/modules/settings/admin-panel/ai/components/SettingsAdminAI.tsx
 msgid "Default Models"
@@ -11392,6 +11504,11 @@ msgstr "Từ chối"
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
 msgid "Deny access"
 msgstr "Từ chối quyền truy cập"
+
+#. js-lingui-id: 3M3FGt
+#: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityRuleLabel.ts
+msgid "Depends on this role and {otherTests}"
+msgstr "Phụ thuộc vào vai trò này và {otherTests}"
 
 #. js-lingui-id: Ssdrw4
 #: src/modules/settings/ai/components/SettingsAiModelsTable.tsx
@@ -14020,6 +14137,11 @@ msgstr ""
 "\n"
 "**Miễn phí**: không có credit, không đo lường mức sử dụng."
 
+#. js-lingui-id: YkRdXs
+#: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityItems.ts
+msgid "Everywhere"
+msgstr "Mọi nơi"
+
 #. js-lingui-id: LG6l5T
 #: src/modules/spreadsheet-import/steps/components/MatchColumnsStep/components/UserTableColumn.tsx
 msgid "ex: {firstDefinedValue}"
@@ -15462,6 +15584,7 @@ msgid "Finding {objectLabel}"
 msgstr "Đang tìm {objectLabel}"
 
 #. js-lingui-id: JmZ/+d
+#: src/modules/settings/roles/components/SettingsRoleSubPageLayout.tsx
 #: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleForm.tsx
 msgid "Finish"
 msgstr "Hoàn thành"
@@ -15873,7 +15996,7 @@ msgstr "Từ {0}, bạn sẽ bị tính phí {priceLabel}."
 #. js-lingui-id: w1dDYQ
 #: src/modules/views/all-views/components/ViewPill.tsx
 msgid "From {applicationName}"
-msgstr ""
+msgstr "Từ {applicationName}"
 
 #. js-lingui-id: aCXNJO
 #: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
@@ -15935,16 +16058,6 @@ msgstr "Đầy đủ"
 #: src/modules/object-record/record-sharing/constants/RecordShareAccessLevelOptions.ts
 msgid "Full access"
 msgstr "Quyền truy cập đầy đủ"
-
-#. js-lingui-id: C4RwTo
-#: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsSettingsSection.tsx
-msgid "Full access to layout permissions"
-msgstr "Toàn quyền truy cập vào quyền bố cục"
-
-#. js-lingui-id: a8PRjm
-#: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsToolSection.tsx
-msgid "Full access to logic permissions"
-msgstr "Toàn quyền truy cập vào quyền logic"
 
 #. js-lingui-id: aerYcp
 #: src/modules/settings/admin-panel/components/SettingsAdminServerAdminAccess.tsx
@@ -16164,6 +16277,11 @@ msgstr ""
 #: src/modules/ai/constants/DataResidencyConfig.ts
 msgid "Germany"
 msgstr "Đức"
+
+#. js-lingui-id: 9dBggK
+#: src/modules/marketplace/utils/buildApplicationPermissionSummary.ts
+msgid "Get all permissions of {applicationName}"
+msgstr "Nhận tất cả quyền của {applicationName}"
 
 #. js-lingui-id: AWtGgd
 #: src/modules/settings/experience/hooks/useSendBrowserTestNotification.tsx
@@ -16771,6 +16889,11 @@ msgstr "Trường ẩn"
 #: src/modules/settings/security/components/SettingsSecurityAuthProvidersOptionsList.tsx
 msgid "Hidden from email-domain discovery. Members and invitees still see it."
 msgstr "Ẩn khỏi tính năng phát hiện theo miền email. Thành viên và người được mời vẫn nhìn thấy."
+
+#. js-lingui-id: bf1huJ
+#: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityRuleLabel.ts
+msgid "Hidden from this role"
+msgstr "Ẩn khỏi vai trò này"
 
 #. js-lingui-id: vLyv1R
 #: src/modules/object-record/record-group/hooks/useRecordGroupActions.ts
@@ -17545,7 +17668,7 @@ msgstr "Đã bao gồm"
 #. js-lingui-id: VK4voM
 #: src/modules/settings/billing/components/SettingsBillingApplicationsSection.tsx
 msgid "Included in your plan"
-msgstr ""
+msgstr "Được bao gồm trong gói của bạn"
 
 #. js-lingui-id: 6FtcQl
 #: src/modules/settings/billing/components/internal/SettingsBillingSubscriptionInfoCard.tsx
@@ -17555,8 +17678,24 @@ msgstr "Bao gồm cho mỗi chỗ ngồi"
 #. js-lingui-id: 11h9eK
 #: src/modules/settings/app-preferences/components/SettingsBuiltInAccountAppContentSection.tsx
 #: src/modules/settings/applications/components/SettingsApplicationContentSummarySection.tsx
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationContentSection.tsx
 msgid "Includes"
 msgstr "Bao gồm"
+
+#. js-lingui-id: P3i91M
+#: src/modules/settings/roles/role-permissions/permission-flags/constants/TwentyRolePermissionFlagsPages.ts
+msgid "Including actions Twenty adds later"
+msgstr "Bao gồm các hành động mà Twenty thêm sau này"
+
+#. js-lingui-id: cbRSoL
+#: src/modules/settings/roles/role-permissions/permission-flags/constants/TwentyRolePermissionFlagsPages.ts
+msgid "Including pages Twenty adds later"
+msgstr "Bao gồm các trang mà Twenty thêm sau này"
+
+#. js-lingui-id: hpARqh
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
+msgid "Including permissions {applicationName} adds later"
+msgstr "Bao gồm các quyền mà {applicationName} thêm sau này"
 
 #. js-lingui-id: RLj2uV
 #: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
@@ -19065,7 +19204,6 @@ msgstr "bố cục"
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
 #: src/modules/settings/layout/constants/SettingsLayoutPage.ts
-#: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsSettingsSection.tsx
 #: src/modules/side-panel/pages/email-block-settings/components/EmailBlockInsertList.tsx
 #: src/modules/side-panel/pages/page-layout/components/dropdown-content/FieldWidgetLayoutDropdownContent.tsx
 #: src/modules/side-panel/pages/page-layout/components/record-page/SidePanelRecordPageFieldSettings.tsx
@@ -19076,11 +19214,6 @@ msgstr "bố cục"
 #: src/modules/side-panel/utils/getSidePanelSubPageTitle.ts
 msgid "Layout"
 msgstr "Bố cục"
-
-#. js-lingui-id: MZiD3f
-#: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
-msgid "Layout All Access"
-msgstr "Toàn quyền truy cập bố cục"
 
 #. js-lingui-id: W4nIBb
 #: src/modules/layout-customization/components/LayoutCustomizationBarTitle.tsx
@@ -19098,10 +19231,10 @@ msgstr "Menu tùy chỉnh bố cục"
 msgid "Layout mode: {0}"
 msgstr "Chế độ bố cục: {0}"
 
-#. js-lingui-id: Yu6DEI
-#: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
-msgid "Layout permissions"
-msgstr "Quyền bố cục"
+#. js-lingui-id: cv+qkb
+#: src/modules/settings/roles/role-permissions/visibility/components/SettingsRolePermissionsVisibilitySection.tsx
+msgid "Layout rules that show or hide things for this role. Change a rule while customizing the layout."
+msgstr "Các quy tắc bố cục dùng để hiển thị hoặc ẩn nội dung cho vai trò này. Thay đổi quy tắc khi tùy chỉnh bố cục."
 
 #. js-lingui-id: yU0QVO
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
@@ -19232,11 +19365,6 @@ msgstr "Cho phép người tạo chia sẻ workflow riêng tư của họ với 
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let dashboards have filters that viewers can change. Each filter applies to the widgets that use it."
 msgstr "Cho phép bảng điều khiển có các bộ lọc mà người xem có thể thay đổi. Mỗi bộ lọc áp dụng cho các tiện ích sử dụng bộ lọc đó."
-
-#. js-lingui-id: o0fNx6
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Let developers set the prices of their applications in the registration settings instead of the manifest."
-msgstr "Cho phép nhà phát triển đặt giá ứng dụng của họ trong phần cài đặt đăng ký thay vì trong manifest."
 
 #. js-lingui-id: aTNzjg
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectOpenRecordInPicker.tsx
@@ -19681,6 +19809,16 @@ msgstr "Đang tải ứng dụng..."
 msgid "Loading behavior settings..."
 msgstr "Đang tải cài đặt hành vi..."
 
+#. js-lingui-id: xCmdPb
+#: src/modules/activities/timeline-activities/rows/calendar/components/EventCardCalendarEventSkeleton.tsx
+msgid "Loading calendar event"
+msgstr "Đang tải sự kiện lịch"
+
+#. js-lingui-id: pnsCfv
+#: src/modules/activities/timeline-activities/rows/call/components/EventCardCallSkeleton.tsx
+msgid "Loading call"
+msgstr "Đang tải cuộc gọi"
+
 #. js-lingui-id: UDL15Z
 #: src/modules/side-panel/pages/search-ai-chats/components/SidePanelAiChatPickerRecentChats.tsx
 msgid "Loading chats..."
@@ -19702,6 +19840,11 @@ msgstr "Đang tải csv ... "
 #: src/modules/ui/field/display/components/GlobalFilePreviewModal.tsx
 msgid "Loading document viewer..."
 msgstr "Đang tải trình xem tài liệu..."
+
+#. js-lingui-id: t+k+0Q
+#: src/modules/activities/timeline-activities/rows/message/components/EventCardMessageSkeleton.tsx
+msgid "Loading email"
+msgstr "Đang tải email"
 
 #. js-lingui-id: A6/Vxy
 #: src/modules/activities/emails/components/LinkEmailThreadsDropdown.tsx
@@ -19794,9 +19937,6 @@ msgid "Loading your progress"
 msgstr "Đang tải tiến độ của bạn"
 
 #. js-lingui-id: Z3FXyt
-#: src/modules/activities/timeline-activities/rows/calendar/components/EventCardCalendarEvent.tsx
-#: src/modules/activities/timeline-activities/rows/call/components/EventCardCall.tsx
-#: src/modules/activities/timeline-activities/rows/message/components/EventCardMessage.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
@@ -19906,16 +20046,6 @@ msgstr "Đã đăng xuất"
 msgid "Logged out all other devices"
 msgstr "Đã đăng xuất tất cả các thiết bị khác"
 
-#. js-lingui-id: wuCnq1
-#: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsToolSection.tsx
-msgid "Logic"
-msgstr "Logic"
-
-#. js-lingui-id: j6smJJ
-#: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
-msgid "Logic All Access"
-msgstr "Toàn quyền truy cập logic"
-
 #. js-lingui-id: sTlKkx
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
 msgid "logic function"
@@ -19940,11 +20070,6 @@ msgstr "Các lần chạy hàm logic trên mọi lượt cài đặt trong kho�
 #: src/pages/settings/logic-functions/SettingsLogicFunctionDetail.tsx
 msgid "Logic functions"
 msgstr "Các hàm logic"
-
-#. js-lingui-id: k2kPUY
-#: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
-msgid "Logic permissions"
-msgstr "Quyền logic"
 
 #. js-lingui-id: z0t9bb
 #: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
@@ -21395,8 +21520,11 @@ msgstr "N/A"
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentTable.tsx
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentTable.tsx
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentTable.tsx
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRolePermissionsApplicationsSection.tsx
 #: src/modules/settings/roles/role-permissions/inbox-channels/components/SettingsRolePermissionsInboxChannelsSection.tsx
 #: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsSettingsTableHeader.tsx
+#: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsTwentySection.tsx
+#: src/modules/settings/roles/role-permissions/visibility/components/SettingsRolePermissionsVisibilitySection.tsx
 #: src/modules/settings/security/components/sso/SettingsSsoIdentitiesProvidersForm.tsx
 #: src/modules/settings/security/components/sso/SettingsSsoIdentitiesProvidersForm.tsx
 #: src/modules/settings/usage/components/UsageByUserTableSection.tsx
@@ -23109,6 +23237,11 @@ msgstr "Không có biến nào để thiết lập cho ứng dụng này"
 msgid "No version reported in this period"
 msgstr "Không có phiên bản nào được báo cáo trong giai đoạn này"
 
+#. js-lingui-id: /ujMzp
+#: src/modules/views/all-views/components/AllViewsListContent.tsx
+msgid "No view found"
+msgstr "Không tìm thấy chế độ xem nào"
+
 #. js-lingui-id: 0uWxPM
 #: src/modules/object-record/record-table/empty-state/utils/getEmptyStateTitle.ts
 msgid "No workflow runs yet"
@@ -23203,6 +23336,7 @@ msgstr "Cài đặt nút"
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceUsageLimitsSection.tsx
 #: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectIdentifiersForm.tsx
 #: src/modules/settings/experience/constants/InboxBadgeLevelLabels.ts
+#: src/modules/settings/roles/role-permissions/permission-flags/utils/getRolePermissionFlagsAccessSummary.ts
 #: src/modules/settings/security/components/SettingsSecurityEditableProfileFields.tsx
 #: src/modules/side-panel/pages/page-layout/components/dashboard/SidePanelDashboardRecordTableSettings.tsx
 #: src/modules/side-panel/pages/page-layout/components/dashboard/SidePanelDashboardRecordTableSettings.tsx
@@ -23705,6 +23839,16 @@ msgstr "của"
 msgid "Of"
 msgstr "Của"
 
+#. js-lingui-id: az8lvo
+#: src/modules/settings/roles/role-permissions/permission-flags/utils/getRolePermissionFlagsAccessSummary.ts
+msgid "Off"
+msgstr "Tắt"
+
+#. js-lingui-id: w7Rs/a
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
+msgid "Off stops this role from running its logic functions, agents and skills. Its screens follow page layouts."
+msgstr "Tắt sẽ ngăn vai trò này chạy các hàm logic, tác tử và kỹ năng. Các màn hình của vai trò này tuân theo bố cục trang."
+
 #. js-lingui-id: KNz3EF
 #: src/pages/not-found/NotFound.tsx
 msgid "Off the beaten path"
@@ -23748,6 +23892,7 @@ msgstr "Bỏ qua giá trị bằng 0"
 
 #. js-lingui-id: Z5HWHd
 #: src/modules/activities/calendar/components/CalendarEventComposerRecurrenceFields.tsx
+#: src/modules/settings/roles/role-permissions/permission-flags/utils/getRolePermissionFlagsAccessSummary.ts
 msgid "On"
 msgstr "Vào"
 
@@ -24542,6 +24687,11 @@ msgstr "Các cuộc trò chuyện khác bạn theo dõi"
 msgid "Other clients"
 msgstr "Các ứng dụng khách khác"
 
+#. js-lingui-id: SQnFAc
+#: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityRuleLabel.ts
+msgid "other conditions"
+msgstr "các điều kiện khác"
+
 #. js-lingui-id: Pquq4V
 #: src/pages/settings/ai/components/SettingsAiBehaviorSection.tsx
 msgid "Other inbox conversations"
@@ -25195,6 +25345,7 @@ msgstr "Cờ quyền hạn"
 #. js-lingui-id: 9cDpsw
 #: src/modules/settings/app-preferences/components/SettingsAccountGroupsSection.tsx
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/roles/components/SettingsRoleSubPageLayout.tsx
 #: src/modules/settings/roles/role/components/SettingsRole.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowEditActionAiAgent.tsx
 #: src/pages/settings/members/SettingsWorkspaceMember.tsx
@@ -25875,6 +26026,7 @@ msgstr "Chính sách Bảo mật"
 #. js-lingui-id: zwBp5t
 #: src/modules/object-core/workflows/constants/CoreWorkflowVisibilityOptions.ts
 #: src/modules/settings/unsubscribe-topics/components/SettingsWorkspaceUnsubscribeTopicSection.tsx
+#: src/modules/views/all-views/components/AllViewsListContent.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationRegistrationDistributionTab.tsx
 msgid "Private"
 msgstr "Riêng tư"
@@ -25887,7 +26039,7 @@ msgstr "Bản ghi riêng tư"
 #. js-lingui-id: u1df8v
 #: src/modules/views/all-views/components/ViewPill.tsx
 msgid "Private view"
-msgstr ""
+msgstr "Chế độ xem riêng tư"
 
 #. js-lingui-id: 3fPjUY
 #: src/modules/settings/billing/constants/BillingPlanLabels.ts
@@ -27308,7 +27460,7 @@ msgid "Remove override"
 msgstr "Xóa ghi đè"
 
 #. js-lingui-id: cp/fZQ
-#: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentPermissionsFlagRow.tsx
+#: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentPermissionsGrantRow.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentPermissionsPermissionRow.tsx
 msgid "Remove permission"
 msgstr "Xóa quyền"
@@ -28025,6 +28177,11 @@ msgstr "vai trò"
 msgid "Role"
 msgstr "Vai trò"
 
+#. js-lingui-id: 45RHgN
+#: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
+msgid "role app"
+msgstr "ứng dụng vai trò"
+
 #. js-lingui-id: l2yKTq
 #: src/modules/object-core/agents/components/CoreAgentNewRoleDraftEffect.tsx
 msgid "Role for {agentLabel} agent"
@@ -28068,8 +28225,8 @@ msgstr "Cập nhật vai trò thành công"
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/members/constants/SettingsMembersPage.ts
+#: src/modules/settings/roles/hooks/useSettingsRoleSubPageLinks.ts
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
-#: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleForm.tsx
 #: src/modules/settings/roles/role/components/SettingsRole.tsx
 msgid "Roles"
 msgstr "Vai trò"
@@ -28157,6 +28314,11 @@ msgstr "Hàng và cột"
 #: src/modules/ui/input/hooks/useColorLabels.ts
 msgid "Ruby"
 msgstr "Ruby"
+
+#. js-lingui-id: oAN4H/
+#: src/modules/settings/roles/role-permissions/visibility/components/SettingsRolePermissionsVisibilitySection.tsx
+msgid "Rule"
+msgstr "Quy tắc"
 
 #. js-lingui-id: tijGcA
 #: src/modules/validation-rules/components/SettingsValidationRuleEditForm.tsx
@@ -28778,7 +28940,7 @@ msgstr "Tìm kiếm lịch"
 #. js-lingui-id: 7IVpWV
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownCategorySelect.tsx
 msgid "Search category"
-msgstr ""
+msgstr "Tìm kiếm danh mục"
 
 #. js-lingui-id: zIEXXG
 #: src/modules/side-panel/pages/move-ai-chat-to-channel/components/SidePanelMoveAiChatToChannelPage.tsx
@@ -28991,6 +29153,11 @@ msgstr "Tìm kiếm các bước và trường"
 #: src/modules/object-core/agents/components/SidePanelCoreAgentToolsPage.tsx
 msgid "Search tools"
 msgstr "Tìm kiếm công cụ"
+
+#. js-lingui-id: D4Stbw
+#: src/modules/views/all-views/components/AllViewsListContent.tsx
+msgid "Search views"
+msgstr "Tìm kiếm chế độ xem"
 
 #. js-lingui-id: YIix5Y
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
@@ -30185,6 +30352,16 @@ msgstr "Cài đặt"
 msgid "settings menu item"
 msgstr "mục menu cài đặt"
 
+#. js-lingui-id: RTNqgt
+#: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
+msgid "Settings pages"
+msgstr "Trang cài đặt"
+
+#. js-lingui-id: 7mQ9FM
+#: src/modules/settings/roles/role-permissions/permission-flags/constants/TwentyRolePermissionFlagsPages.ts
+msgid "Settings pages built into Twenty"
+msgstr "Các trang cài đặt có sẵn trong Twenty"
+
 #. js-lingui-id: sWdVbT
 #: src/modules/object-core/agents/components/CoreAgentToolsSection.tsx
 #: src/modules/object-core/agents/components/CoreAgentToolsSection.tsx
@@ -30526,6 +30703,16 @@ msgstr "Hiển thị các chế độ xem dưới dạng thẻ với menu Tất 
 msgid "Shown above the fields, for example what to fill in and why"
 msgstr "Hiển thị phía trên các trường, ví dụ như nội dung cần điền và lý do"
 
+#. js-lingui-id: knizUF
+#: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityRuleLabel.ts
+msgid "Shown only to this role"
+msgstr "Chỉ hiển thị cho vai trò này"
+
+#. js-lingui-id: IMgAY6
+#: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityRuleLabel.ts
+msgid "Shown to this role and {otherRoles}"
+msgstr "Hiển thị cho vai trò này và {otherRoles}"
+
 #. js-lingui-id: Uy4iQO
 #: src/modules/activities/emails/editor/components/EmailBodyViewMenuSection.tsx
 msgid "Side by side"
@@ -30543,6 +30730,16 @@ msgstr "Bảng điều khiển bên"
 #: src/modules/keyboard-shortcut-menu/components/KeyboardShortcutMenuOpenContent.tsx
 msgid "Side Panel"
 msgstr "Bảng điều khiển bên"
+
+#. js-lingui-id: uWi2Q+
+#: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityItems.ts
+msgid "Sidebar"
+msgstr "Thanh bên"
+
+#. js-lingui-id: iRAMvz
+#: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityItems.ts
+msgid "Sidebar · {folderName}"
+msgstr "Thanh bên · {folderName}"
 
 #. js-lingui-id: QWUT9V
 #: src/modules/navigation/components/MainNavigationDrawerContextMenu.tsx
@@ -32065,6 +32262,11 @@ msgstr "Kỹ năng hệ thống"
 msgid "Tab"
 msgstr "Tab"
 
+#. js-lingui-id: d0+XHS
+#: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityItems.ts
+msgid "Tab · {pageLayoutName}"
+msgstr "Tab · {pageLayoutName}"
+
 #. js-lingui-id: 6kUFOP
 #. placeholder {0}: tabsLength + 1
 #: src/modules/page-layout/hooks/useCreatePageLayoutTab.ts
@@ -32357,6 +32559,11 @@ msgstr "Thời gian đó không còn trống. Hãy chọn thời gian khác."
 msgid "That's about {formattedNewlyEarnedAiActions} AI actions. Credits never expire."
 msgstr "Tương đương khoảng {formattedNewlyEarnedAiActions} thao tác AI. Tín dụng không bao giờ hết hạn."
 
+#. js-lingui-id: AUiPXl
+#: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityRuleLabel.ts
+msgid "the {fieldLabel} field"
+msgstr "trường {fieldLabel}"
+
 #. js-lingui-id: XOno1Y
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingArrangementsSection.tsx
 msgid "The {pendingEndTypeLabel} arrangement stops applying now and stays in the history. It cannot be restarted: add a new one instead."
@@ -32503,6 +32710,11 @@ msgstr "Không thể xóa vai trò mặc định. Trước tiên, hãy chọn m�
 msgid "The description of this field"
 msgstr "Mô tả của trường này"
 
+#. js-lingui-id: q16Rak
+#: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityRuleLabel.ts
+msgid "the device"
+msgstr "thiết bị"
+
 #. js-lingui-id: xJSPh6
 #: src/modules/settings/members/components/MemberInfosTab.tsx
 msgid "The email associated to this account"
@@ -32592,6 +32804,11 @@ msgstr "Không thể tải chợ ứng dụng. Hãy kiểm tra kết nối của
 #: src/modules/workflow/workflow-steps/workflow-actions/mcp-tool-action/components/WorkflowEditActionMcpTool.tsx
 msgid "The MCP servers could not be loaded, so this step cannot be edited right now."
 msgstr "Không thể tải các máy chủ MCP, nên hiện không thể chỉnh sửa bước này."
+
+#. js-lingui-id: GTU6lN
+#: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityRuleLabel.ts
+msgid "the member"
+msgstr "thành viên"
 
 #. js-lingui-id: dlvYjD
 #: src/modules/settings/roles/role-settings/components/SettingsRoleSettings.tsx
@@ -34379,6 +34596,11 @@ msgstr "Bật thông báo"
 msgid "Turn the AI tab into an inbox to triage, assign, snooze and follow chats, let workflows send messages and agent questions to a member's inbox, and show a Conversations tab on record pages."
 msgstr "Biến tab AI thành một hộp thư đến để phân loại, chỉ định, tạm ẩn và theo dõi các cuộc trò chuyện; cho phép quy trình công việc gửi tin nhắn và câu hỏi của tác nhân đến hộp thư đến của thành viên; đồng thời hiển thị tab Cuộc trò chuyện trên các trang bản ghi."
 
+#. js-lingui-id: z95wg9
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationContentSection.tsx
+msgid "Turning access off stops this role from running these. Event and schedule triggers keep running."
+msgstr "Tắt quyền truy cập sẽ ngăn vai trò này chạy các mục này. Trình kích hoạt sự kiện và lịch biểu vẫn tiếp tục chạy."
+
 #. js-lingui-id: R3c2/s
 #: src/modules/object-core/agents/components/CoreAgentFormContent.tsx
 msgid "Turns"
@@ -34399,6 +34621,11 @@ msgstr "Chuyển true thành false và false thành true."
 #: src/modules/ui/input/hooks/useColorLabels.ts
 msgid "Turquoise"
 msgstr "Ngọc lam"
+
+#. js-lingui-id: mjtt7m
+#: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsTwentySection.tsx
+msgid "Twenty"
+msgstr "Twenty"
 
 #. js-lingui-id: 8pmRvi
 #: src/pages/onboarding/SyncEmails.tsx
@@ -34818,6 +35045,7 @@ msgstr "Thành viên không xác định"
 #. js-lingui-id: num3KD
 #: src/modules/mention/components/MentionRecordChip.tsx
 #: src/modules/settings/applications/components/SettingsApplicationContentSummarySection.tsx
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationContentSection.tsx
 msgid "Unknown object"
 msgstr "Đối tượng không xác định"
 
@@ -35709,6 +35937,16 @@ msgstr "Sự kiện sử dụng"
 msgid "Usage period"
 msgstr "Khoảng thời gian sử dụng"
 
+#. js-lingui-id: RZCroc
+#: src/modules/marketplace/utils/buildApplicationPermissionSummary.ts
+msgid "Use {applicationName}"
+msgstr "Sử dụng {applicationName}"
+
+#. js-lingui-id: zjTNoq
+#: src/modules/marketplace/utils/buildApplicationPermissionSummary.ts
+msgid "Use {applicationName} with all its permissions"
+msgstr "Sử dụng {applicationName} với tất cả quyền của ứng dụng này"
+
 #. js-lingui-id: jFGgyP
 #: src/modules/settings/two-factor-authentication/components/TwoFactorAuthenticationBackupCodesSection.tsx
 msgid "Use a backup code to sign in if you lose access to your authenticator app. Each code works once."
@@ -35718,6 +35956,11 @@ msgstr "Dùng mã dự phòng để đăng nhập nếu bạn mất quyền truy
 #: src/pages/auth/SignInUp.tsx
 msgid "Use a backup or recovery code"
 msgstr "Dùng mã dự phòng hoặc mã khôi phục"
+
+#. js-lingui-id: go5F+A
+#: src/modules/marketplace/utils/buildApplicationPermissionSummary.ts
+msgid "Use all apps with all their permissions"
+msgstr "Sử dụng tất cả ứng dụng với toàn bộ quyền của chúng"
 
 #. js-lingui-id: SyMU3+
 #: src/modules/marketplace/utils/buildPermissionSummaryFromRoleManifest.ts
@@ -36361,6 +36604,7 @@ msgstr "Tím"
 #: src/modules/page-layout/widgets/fields/components/FieldsConfigurationFieldEditor.tsx
 #: src/modules/settings/accounts/components/SettingsAccountsMessageChannelDetails.tsx
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesMessageChannelDetails.tsx
+#: src/modules/settings/roles/role-permissions/visibility/components/SettingsRolePermissionsVisibilitySection.tsx
 #: src/modules/settings/unsubscribe-topics/components/SettingsWorkspaceUnsubscribeTopicSection.tsx
 #: src/modules/side-panel/hooks/useNavigationMenuItemVisibilitySidePanel.ts
 #: src/modules/side-panel/pages/page-layout/components/WidgetVisibilitySettingItem.tsx
@@ -36867,6 +37111,11 @@ msgstr "Nội dung mỗi ngôn ngữ hiển thị cho các nhãn của trường
 msgid "What each language displays for this object"
 msgstr "Nội dung hiển thị cho đối tượng này trong từng ngôn ngữ"
 
+#. js-lingui-id: c1leg2
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationContentSection.tsx
+msgid "What it runs"
+msgstr "Những gì ứng dụng chạy"
+
 #. js-lingui-id: R+bEwa
 #: src/modules/validation-rules/components/SettingsValidationRuleForm.tsx
 msgid "What people see when the condition is false, and where it shows."
@@ -37032,6 +37281,7 @@ msgstr "Khi thời gian dùng thử của bạn kết thúc, bạn sẽ bị tí
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterLogicalOperatorCell.tsx
 #: src/modules/object-record/advanced-filter/components/AdvancedFilterLogicalOperatorCell.tsx
 #: src/modules/object-record/advanced-filter/side-panel/components/AdvancedFilterSidePanelLogicalOperatorCell.tsx
+#: src/modules/settings/roles/role-permissions/visibility/components/SettingsRolePermissionsVisibilitySection.tsx
 #: src/modules/side-panel/pages/page-layout/components/DashboardFilterRule.tsx
 #: src/modules/workflow/workflow-steps/filters/components/WorkflowStepFilterLogicalOperatorCell.tsx
 msgid "Where"
@@ -37099,6 +37349,11 @@ msgstr "Toàn bộ bản ghi"
 #: src/pages/settings/layout/SettingsLayoutPageLayoutDetail.tsx
 msgid "Widget"
 msgstr "Tiện ích"
+
+#. js-lingui-id: s24z9h
+#: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityItems.ts
+msgid "Widget · {pageLayoutName}"
+msgstr "Tiện ích · {pageLayoutName}"
 
 #. js-lingui-id: v1P7Gm
 #: src/modules/side-panel/pages/page-layout/utils/getPageLayoutPageTitle.ts
@@ -37337,6 +37592,7 @@ msgstr "Giờ bắt đầu làm việc"
 #: src/modules/settings/hooks/useSettingsNavigationItems.tsx
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
 #: src/modules/settings/roles/role/components/SettingsRole.tsx
+#: src/modules/views/all-views/components/AllViewsListContent.tsx
 #: src/modules/views/view-picker/components/ViewPickerListContent.tsx
 #: src/pages/settings/accounts/SettingsAccountsNewEmailGroupChannel.tsx
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationClaims.tsx
@@ -37520,7 +37776,7 @@ msgstr "Tình trạng nâng cấp của không gian làm việc"
 #. js-lingui-id: Ji0kKk
 #: src/modules/views/all-views/components/ViewPill.tsx
 msgid "Workspace view"
-msgstr ""
+msgstr "Chế độ xem không gian làm việc"
 
 #. js-lingui-id: QZi0YX
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownVisibilityContent.tsx

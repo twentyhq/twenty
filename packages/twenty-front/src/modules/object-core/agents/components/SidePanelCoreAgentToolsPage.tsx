@@ -11,7 +11,7 @@ import { SidePanelCoreAgentSearchInput } from '@/object-core/agents/components/S
 import { useCoreAgentSidePanelRole } from '@/object-core/agents/hooks/useCoreAgentSidePanelRole';
 import { getCoreAgentEnabledToolFlags } from '@/object-core/agents/utils/getCoreAgentEnabledToolFlags';
 import { getRoleWithCoreAgentToolFlags } from '@/object-core/agents/utils/getRoleWithCoreAgentToolFlags';
-import { useActionRolePermissionFlagConfig } from '@/settings/roles/role-permissions/permission-flags/hooks/useActionRolePermissionFlagConfig';
+import { useTwentyPermissionFlags } from '@/settings/roles/role-permissions/permission-flags/hooks/useTwentyPermissionFlags';
 import { SidePanelList } from '@/side-panel/components/SidePanelList';
 import { SelectableListItem } from '@/ui/layout/selectable-list/components/SelectableListItem';
 
@@ -19,17 +19,22 @@ export const SidePanelCoreAgentToolsPage = () => {
   const { t } = useLingui();
   const { agent, role, updateRole, isAgentReadOnly, isReadOnly } =
     useCoreAgentSidePanelRole();
-  const toolPermissions = useActionRolePermissionFlagConfig({
-    assignmentCapabilities: { canBeAssignedToAgents: true },
-  });
+  const toolPermissions = useTwentyPermissionFlags('tool');
+  const toolFlagUniversalIdentifiers = toolPermissions.map(
+    ({ universalIdentifier }) => universalIdentifier,
+  );
   const [search, setSearch] = useState('');
 
   const searchTerm = search.trim().toLowerCase();
-  const matchingToolPermissions = toolPermissions.filter(({ name }) =>
-    name.toLowerCase().includes(searchTerm),
+  const matchingToolPermissions = toolPermissions.filter(
+    ({ label, isRelevantForAgents }) =>
+      isRelevantForAgents && label.toLowerCase().includes(searchTerm),
   );
 
-  const enabledToolFlags = getCoreAgentEnabledToolFlags(role);
+  const enabledToolFlags = getCoreAgentEnabledToolFlags({
+    role,
+    toolFlagUniversalIdentifiers,
+  });
 
   const toggleToolFlag = ({
     toolFlag,
@@ -39,11 +44,15 @@ export const SidePanelCoreAgentToolsPage = () => {
     isEnabled: boolean;
   }) =>
     updateRole((currentRole) => {
-      const currentToolFlags = getCoreAgentEnabledToolFlags(currentRole);
+      const currentToolFlags = getCoreAgentEnabledToolFlags({
+        role: currentRole,
+        toolFlagUniversalIdentifiers,
+      });
 
       return getRoleWithCoreAgentToolFlags({
         role: currentRole,
-        enabledToolFlags: isEnabled
+        toolFlagUniversalIdentifiers,
+        enabledToolFlagUniversalIdentifiers: isEnabled
           ? [...currentToolFlags, toolFlag]
           : currentToolFlags.filter(
               (currentToolFlag) => currentToolFlag !== toolFlag,
@@ -67,7 +76,9 @@ export const SidePanelCoreAgentToolsPage = () => {
       }
     >
       <SidePanelList
-        selectableItemIds={matchingToolPermissions.map(({ key }) => key)}
+        selectableItemIds={matchingToolPermissions.map(
+          ({ universalIdentifier }) => universalIdentifier,
+        )}
         noResults={matchingToolPermissions.length === 0}
         noResultsText={t`No tools match your search`}
       >
@@ -77,29 +88,31 @@ export const SidePanelCoreAgentToolsPage = () => {
         {matchingToolPermissions.length > 0 && (
           <CommandMenuItemSectionGroup heading={t`Tools`} Icon={IconTool}>
             {matchingToolPermissions.map((toolPermission) => {
-              const isEnabled = enabledToolFlags.includes(toolPermission.key);
+              const isEnabled = enabledToolFlags.includes(
+                toolPermission.universalIdentifier,
+              );
 
               return (
                 <SelectableListItem
-                  key={toolPermission.key}
-                  itemId={toolPermission.key}
+                  key={toolPermission.universalIdentifier}
+                  itemId={toolPermission.universalIdentifier}
                   onEnter={() => {
                     if (!isReadOnly) {
                       toggleToolFlag({
-                        toolFlag: toolPermission.key,
+                        toolFlag: toolPermission.universalIdentifier,
                         isEnabled: !isEnabled,
                       });
                     }
                   }}
                 >
                   <CommandMenuItemSwitch
-                    id={toolPermission.key}
+                    id={toolPermission.universalIdentifier}
                     LeftIcon={toolPermission.Icon}
-                    text={toolPermission.name}
+                    text={toolPermission.label}
                     checked={isEnabled}
                     onCheckedChange={(isChecked) =>
                       toggleToolFlag({
-                        toolFlag: toolPermission.key,
+                        toolFlag: toolPermission.universalIdentifier,
                         isEnabled: isChecked,
                       })
                     }

@@ -693,6 +693,16 @@ msgstr "{appDisplayName} vil gerne:"
 msgid "{appLabel} installed"
 msgstr "{appLabel} installeret"
 
+#. js-lingui-id: izHcjs
+#: src/modules/settings/roles/role-permissions/applications/utils/getRoleApplicationContentDescription.ts
+msgid "{applicationName} adds {countList}"
+msgstr "{applicationName} tilføjer {countList}"
+
+#. js-lingui-id: Arn2Al
+#: src/modules/settings/roles/role-permissions/applications/utils/getRoleApplicationContentDescription.ts
+msgid "{applicationName} adds no logic functions, agents, skills or MCP servers"
+msgstr "{applicationName} tilføjer ingen logikfunktioner, agenter, færdigheder eller MCP-servere"
+
 #. js-lingui-id: jUUqOu
 #: src/modules/settings/applications/components/SettingsApplicationConnectedMemberActionsCell.tsx
 msgid "{applicationName} can no longer access the account of {memberName}"
@@ -784,7 +794,7 @@ msgstr "{cardCount, plural, one {Godkend # handling?} other {Godkend # handlinge
 #. js-lingui-id: QzLd18
 #: src/modules/object-record/object-filter-dropdown/utils/getCategoryFilterDisplayValue.ts
 msgid "{categoryCount, plural, one {# category} other {# categories}}"
-msgstr ""
+msgstr "{categoryCount, plural, one {# kategori} other {# kategorier}}"
 
 #. js-lingui-id: JdxLs0
 #: src/modules/activities/emails/components/ChatThreadDisconnectedBanner.tsx
@@ -821,6 +831,26 @@ msgstr "{count, plural, one {{formattedCount} sidevisning} other {{formattedCoun
 msgid "{count, plural, one {{formattedCount} usage event} other {{formattedCount} usage events}}"
 msgstr "{count, plural, one {{formattedCount} brugshændelse} other {{formattedCount} brugshændelser}}"
 
+#. js-lingui-id: UiiVsp
+#: src/modules/settings/roles/role-permissions/applications/utils/getRoleApplicationContentDescription.ts
+msgid "{count, plural, one {# agent} other {# agents}}"
+msgstr "{count, plural, one {# agent} other {# agenter}}"
+
+#. js-lingui-id: ngRyaD
+#: src/modules/settings/roles/role-permissions/applications/utils/getRoleApplicationContentDescription.ts
+msgid "{count, plural, one {# logic function} other {# logic functions}}"
+msgstr "{count, plural, one {# logikfunktion} other {# logikfunktioner}}"
+
+#. js-lingui-id: zhr4CQ
+#: src/modules/settings/roles/role-permissions/applications/utils/getRoleApplicationContentDescription.ts
+msgid "{count, plural, one {# MCP server} other {# MCP servers}}"
+msgstr "{count, plural, one {# MCP-server} other {# MCP-servere}}"
+
+#. js-lingui-id: m+pG3Q
+#: src/modules/settings/roles/role-permissions/applications/utils/getRoleApplicationContentDescription.ts
+msgid "{count, plural, one {# skill} other {# skills}}"
+msgstr "{count, plural, one {# færdighed} other {# færdigheder}}"
+
 #. js-lingui-id: M9lDqR
 #: src/modules/settings/data-model/fields/forms/number/components/SettingsDataModelFieldNumberForm.tsx
 msgid "{count, plural, one {E.g. {example} for # decimal} other {E.g. {example} for # decimals}}"
@@ -828,6 +858,7 @@ msgstr "{count, plural, one {F.eks. {example} for # decimal} other {F.eks. {exam
 
 #. js-lingui-id: pxt1Xf
 #: src/modules/settings/applications/components/SettingsApplicationContentSummarySection.tsx
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationContentSection.tsx
 msgid "{count} on {objectLabel}"
 msgstr "{count} på {objectLabel}"
 
@@ -1020,7 +1051,7 @@ msgstr "{formattedPercentage}% brugt, {formattedConversationSize} af {formattedC
 #. js-lingui-id: y7P12e
 #: src/modules/settings/billing/components/SettingsBillingApplicationsSection.tsx
 msgid "{freeQuantity} free"
-msgstr ""
+msgstr "{freeQuantity} gratis"
 
 #. js-lingui-id: d3NhPx
 #: src/modules/validation-rules/utils/getValidationRuleErrorMessage.ts
@@ -1056,6 +1087,11 @@ msgstr "{goalCredits, plural, one {gratis kredit} other {gratis kreditter}}"
 #: src/modules/settings/billing/components/SettingsBillingCreditsSection.tsx
 msgid "{grantedCreditsDisplay} credits"
 msgstr "{grantedCreditsDisplay} kreditter"
+
+#. js-lingui-id: u+xxEO
+#: src/modules/settings/roles/role-permissions/permission-flags/utils/getRolePermissionFlagsAccessSummary.ts
+msgid "{grantedPermissionFlagCount} of {permissionFlagCount}"
+msgstr "{grantedPermissionFlagCount} af {permissionFlagCount}"
 
 #. js-lingui-id: LB2Hw6
 #: src/modules/workflow/workflow-steps/workflow-actions/http-request-action/components/HttpRequestExecutionResult.tsx
@@ -1095,7 +1131,7 @@ msgstr "{importContactsCallRecordingHours, plural, one {{formattedImportContacts
 #. js-lingui-id: s3BMNJ
 #: src/modules/settings/billing/components/SettingsBillingApplicationsSection.tsx
 msgid "{includedInPlanQuantity} included in your plan"
-msgstr ""
+msgstr "{includedInPlanQuantity} inkluderet i din plan"
 
 #. js-lingui-id: Vbiz5V
 #: src/modules/marketplace/utils/getPlanQuantityLines.ts
@@ -1281,6 +1317,16 @@ msgstr "{num, selectordinal, one {{num}ste} other {{num}te}}"
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownActorSelect.tsx
 msgid "{numberOfSelectedItems} workspace members"
 msgstr "{numberOfSelectedItems} arbejdsområdemedlemmer"
+
+#. js-lingui-id: yHQk+Z
+#: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityItems.ts
+msgid "{objectLabel} form"
+msgstr "{objectLabel}-formular"
+
+#. js-lingui-id: 88E0bb
+#: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityItems.ts
+msgid "{objectLabel} page"
+msgstr "{objectLabel}-side"
 
 #. js-lingui-id: luWGLQ
 #: src/modules/workflow/workflow-variables/utils/generate/generateWaitForEventOutputSchema.ts
@@ -1643,7 +1689,7 @@ msgstr "{totalFieldsCount, plural, one {# synligt felt} other {# synlige felter}
 #. js-lingui-id: OW811U
 #: src/modules/settings/billing/components/SettingsBillingApplicationsSection.tsx
 msgid "{totalLabel}, included in your plan"
-msgstr ""
+msgstr "{totalLabel}, inkluderet i din plan"
 
 #. js-lingui-id: sQlMlH
 #: src/utils/format/formatRoundedDuration.ts
@@ -2098,6 +2144,11 @@ msgstr "Et udkast eksisterer allerede"
 msgid "A draft already exists for this workflow. Are you sure you want to erase it?"
 msgstr "Et udkast eksisterer allerede for denne workflow. Er du sikker på, at du vil slette det?"
 
+#. js-lingui-id: U3OpEP
+#: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityRuleLabel.ts
+msgid "a field"
+msgstr "et felt"
+
 #. js-lingui-id: xk6SkO
 #: src/modules/workflow/workflow-steps/workflow-actions/form-action/components/WorkflowEditActionFormBuilder.tsx
 msgid "A form opens for the person who launches the workflow and is filled in on the spot. With this trigger, it only shows in the workflow run."
@@ -2270,7 +2321,9 @@ msgstr "Accepterede og underskrevne DPA'er for dette arbejdsområde med deres sk
 
 #. js-lingui-id: LuXP9q
 #: src/modules/settings/applications/constants/ApplicationContentSections.ts
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRolePermissionsApplicationsSection.tsx
 #: src/modules/settings/roles/role-permissions/object-overrides/components/SettingsRolePermissionsObjectsSection.tsx
+#: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsTwentySection.tsx
 #: src/modules/settings/security/components/SettingsSecurityIframeMediaPermissionsTable.tsx
 msgid "Access"
 msgstr "Adgang"
@@ -2403,12 +2456,18 @@ msgstr "Handling, der skal godkendes"
 #. js-lingui-id: 7L01XJ
 #: src/modules/command-menu-item/components/CommandMenuDropdownAtCursor.tsx
 #: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsSettingsTableHeader.tsx
+#: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
 #: src/modules/side-panel/pages/create-related-record/components/SidePanelCreateRelatedRecordPage.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentPermissionsTab.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentPermissionsTab.tsx
 #: src/pages/settings/admin-panel/SettingsAdminWorkspaceDetail.tsx
 msgid "Actions"
 msgstr "Handlinger"
+
+#. js-lingui-id: ZDUQB7
+#: src/modules/settings/roles/role-permissions/permission-flags/constants/TwentyRolePermissionFlagsPages.ts
+msgid "Actions built into Twenty"
+msgstr "Handlinger indbygget i Twenty"
 
 #. js-lingui-id: ecdYx+
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
@@ -3192,6 +3251,7 @@ msgid "Add URI"
 msgstr "Tilføj URI"
 
 #. js-lingui-id: q9e2Bs
+#: src/modules/views/all-views/components/AllViewsListContent.tsx
 #: src/modules/views/view-picker/components/ViewPickerListContent.tsx
 msgid "Add view"
 msgstr "Tilføj visning"
@@ -3822,6 +3882,11 @@ msgstr "Alle"
 msgid "All {objectLabelPlural}"
 msgstr "Alle {objectLabelPlural}"
 
+#. js-lingui-id: cF7bEt
+#: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
+msgid "All actions"
+msgstr "Alle handlinger"
+
 #. js-lingui-id: iKzPQM
 #: src/modules/settings/billing/constants/UsageLimitSpenderTypePoolLabels.ts
 msgid "All agents"
@@ -3846,6 +3911,12 @@ msgstr "Alle applikationsregistreringer på tværs af platformen, inklusive for�
 #: src/modules/settings/billing/constants/UsageLimitSpenderTypePoolLabels.ts
 msgid "All applications"
 msgstr "Alle applikationer"
+
+#. js-lingui-id: 01+9hA
+#: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
+#: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/utils/getWorkflowAiAgentScopePermissions.ts
+msgid "All apps"
+msgstr "Alle apps"
 
 #. js-lingui-id: QWgUv2
 #: src/modules/inbox/components/NavigationDrawerInboxChannelRolesSubmenu.tsx
@@ -3962,6 +4033,11 @@ msgstr "Alle objekter"
 msgid "All operations"
 msgstr "Alle operationer"
 
+#. js-lingui-id: hiSiTl
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
+msgid "All permissions"
+msgstr "Alle tilladelser"
+
 #. js-lingui-id: gqXMNe
 #: src/modules/settings/unsubscribers/components/filter-dropdown/SettingsUnsubscribersFilterDropdown.tsx
 msgid "All reasons"
@@ -3988,6 +4064,11 @@ msgstr "Alle roller"
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/utils/getWorkflowAiAgentScopePermissions.ts
 msgid "All settings"
 msgstr "Alle indstillinger"
+
+#. js-lingui-id: NihFdJ
+#: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
+msgid "All settings pages"
+msgstr "Alle indstillingssider"
 
 #. js-lingui-id: shNsiv
 #: src/modules/settings/admin-panel/config-variables/constants/ConfigVariableSourceOptions.ts
@@ -4052,6 +4133,11 @@ msgstr "Alle arbejdsområde medlemmer har allerede denne rolle"
 #: src/modules/settings/admin-panel/apps/components/SettingsAdminApplicationMonitoringWorkspaceSelect.tsx
 msgid "All workspaces"
 msgstr "Alle arbejdsområder"
+
+#. js-lingui-id: y0n8gR
+#: src/modules/settings/roles/role-permissions/permission-flags/utils/getRolePermissionFlagsAccessSummary.ts
+msgid "All, including later ones"
+msgstr "Alle, herunder senere tilføjede"
 
 #. js-lingui-id: h7peZQ
 #: src/modules/settings/experience/components/BrowserNotificationPermissionCardContent.tsx
@@ -4577,7 +4663,6 @@ msgstr "app"
 #: src/modules/settings/data-model/object-details/components/SettingsObjectFieldTable.tsx
 #: src/modules/settings/data-model/object-details/components/SettingsObjectRelationsTable.tsx
 #: src/modules/settings/roles/components/SettingsRolesTableHeader.tsx
-#: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsSettingsTableHeader.tsx
 #: src/pages/settings/ai/components/SettingsAgentToolsTable.tsx
 #: src/pages/settings/ai/constants/SettingsSkillTableMetadata.ts
 #: src/pages/settings/data-model/constants/SettingsObjectTableMetadata.ts
@@ -4688,11 +4773,6 @@ msgstr "Applikationen blev installeret med succes."
 #: src/modules/settings/event-logs/components/EventLogTableSelector.tsx
 msgid "Application Logs"
 msgstr "Applikationslogfiler"
-
-#. js-lingui-id: z7ZvZI
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Application pricing settings"
-msgstr "Prisindstillinger for applikation"
 
 #. js-lingui-id: Ko+Gd2
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationDetail.tsx
@@ -4849,12 +4929,21 @@ msgstr "apps"
 #: src/modules/settings/billing/constants/UsageLimitResourceTypeLabels.ts
 #: src/modules/settings/developers/constants/SettingsDevelopersPage.ts
 #: src/modules/settings/domains/components/SettingPublicDomain.tsx
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRolePermissionsApplicationsSection.tsx
+#: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
 #: src/modules/side-panel/pages/workflow/trigger-type/components/SidePanelWorkflowSelectTriggerTypeContent.tsx
+#: src/modules/views/all-views/components/AllViewsListContent.tsx
+#: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentPermissionsApplicationList.tsx
 #: src/pages/settings/applications/SettingsApplicationDetails.tsx
 #: src/pages/settings/applications/SettingsAvailableApplicationDetails.tsx
 #: src/pages/settings/applications/SettingsBuiltInAccountAppDetails.tsx
 msgid "Apps"
 msgstr "Apps"
+
+#. js-lingui-id: 0q52gw
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRolePermissionsApplicationsSection.tsx
+msgid "Apps installed in this workspace"
+msgstr "Apps installeret i dette arbejdsområde"
 
 #. js-lingui-id: THHN20
 #: src/modules/settings/app-preferences/constants/SettingsAppPreferencesPage.ts
@@ -6078,6 +6167,7 @@ msgstr "Brud"
 #: src/modules/ui/navigation/bread-crumb/components/Breadcrumb.tsx
 #: src/modules/ui/navigation/bread-crumb/components/MobileBreadcrumb.tsx
 #: src/modules/ui/navigation/bread-crumb/components/MobileBreadcrumb.tsx
+#: src/modules/views/single-view/components/SingleViewPageBreadcrumb.tsx
 msgid "Breadcrumb"
 msgstr "Brødkrummesti"
 
@@ -6172,6 +6262,11 @@ msgstr "Indbyggede modeller fra denne udbyder. Skift for at aktivere eller deakt
 #: src/modules/settings/admin-panel/ai/components/SettingsAdminAI.tsx
 msgid "Built-in providers activated by API key. Click to manage models."
 msgstr "Indbyggede udbydere aktiveret via API-nøgle. Klik for at administrere modeller."
+
+#. js-lingui-id: 2Wc3sr
+#: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsTwentySection.tsx
+msgid "Built-in settings pages and actions"
+msgstr "Indbyggede indstillingssider og handlinger"
 
 #. js-lingui-id: r1LXoG
 #: src/modules/workflow/workflow-trigger/constants/ManualTriggerAvailabilityTypeOptions.ts
@@ -6534,6 +6629,11 @@ msgstr "Testafsendelse af kampagne"
 #: src/modules/activities/emails/hooks/useCancelMessageCampaign.ts
 msgid "Campaign unscheduled and back in your drafts"
 msgstr "Kampagnen er afplanlagt og tilbage i dine kladder"
+
+#. js-lingui-id: TTWSSc
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
+msgid "Can use {applicationName}"
+msgstr "Kan bruge {applicationName}"
 
 #. js-lingui-id: AnhtKd
 #: src/modules/settings/roles/role-permissions/field-permissions/utils/getReadOnlyFieldLockedReason.ts
@@ -7939,6 +8039,11 @@ msgstr "Kommando ikon"
 msgid "Command Menu"
 msgstr "Kommandomenu"
 
+#. js-lingui-id: VWvane
+#: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityItems.ts
+msgid "Command menu · {location}"
+msgstr "Kommandomenu · {location}"
+
 #. js-lingui-id: rCuQyC
 #. placeholder {0}: formatShortcut({ shortcut: ['Mod', 'K'] })
 #: src/modules/side-panel/components/SidePanelToggleButton.tsx
@@ -8835,6 +8940,7 @@ msgid "Cookie"
 msgstr "Småkage"
 
 #. js-lingui-id: XQVCXB
+#: src/modules/object-record/record-field/ui/hooks/useGetSecondaryFieldButton.ts
 #: src/modules/ui/layout/details/components/JsonSection.tsx
 msgid "Copied as JSON"
 msgstr "Kopieret som JSON"
@@ -8868,6 +8974,7 @@ msgid "Copy"
 msgstr "Kopier"
 
 #. js-lingui-id: Qv14oC
+#: src/modules/object-record/record-field/ui/hooks/useGetSecondaryFieldButton.ts
 #: src/modules/ui/layout/details/components/JsonSection.tsx
 msgid "Copy as JSON"
 msgstr "Kopiér som JSON"
@@ -10764,6 +10871,11 @@ msgstr "Standardland"
 msgid "Default Country Code"
 msgstr "Standardlandekode"
 
+#. js-lingui-id: H9MrHy
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRolePermissionsApplicationsSection.tsx
+msgid "Default for every app without its own setting, with all its permissions"
+msgstr "Standard for alle apps uden egen indstilling med alle deres tilladelser"
+
 #. js-lingui-id: Zrez13
 #: src/modules/settings/admin-panel/ai/components/SettingsAdminAI.tsx
 msgid "Default Models"
@@ -11392,6 +11504,11 @@ msgstr "Afvis"
 #: src/modules/ai-chat/tool-calls/components/AiChatFrontComponentPreviewContent.tsx
 msgid "Deny access"
 msgstr "Afvis adgang"
+
+#. js-lingui-id: 3M3FGt
+#: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityRuleLabel.ts
+msgid "Depends on this role and {otherTests}"
+msgstr "Afhænger af denne rolle og {otherTests}"
 
 #. js-lingui-id: Ssdrw4
 #: src/modules/settings/ai/components/SettingsAiModelsTable.tsx
@@ -14020,6 +14137,11 @@ msgstr ""
 "\n"
 "**Gratis**: ingen credits, ingen måling."
 
+#. js-lingui-id: YkRdXs
+#: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityItems.ts
+msgid "Everywhere"
+msgstr "Overalt"
+
 #. js-lingui-id: LG6l5T
 #: src/modules/spreadsheet-import/steps/components/MatchColumnsStep/components/UserTableColumn.tsx
 msgid "ex: {firstDefinedValue}"
@@ -15462,6 +15584,7 @@ msgid "Finding {objectLabel}"
 msgstr "Finder {objectLabel}"
 
 #. js-lingui-id: JmZ/+d
+#: src/modules/settings/roles/components/SettingsRoleSubPageLayout.tsx
 #: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleForm.tsx
 msgid "Finish"
 msgstr "Afslut"
@@ -15873,7 +15996,7 @@ msgstr "Fra {0} bliver du opkrævet {priceLabel}."
 #. js-lingui-id: w1dDYQ
 #: src/modules/views/all-views/components/ViewPill.tsx
 msgid "From {applicationName}"
-msgstr ""
+msgstr "Fra {applicationName}"
 
 #. js-lingui-id: aCXNJO
 #: src/modules/settings/billing/components/internal/CreditOneTimeTopUpModal.tsx
@@ -15935,16 +16058,6 @@ msgstr "Fuld"
 #: src/modules/object-record/record-sharing/constants/RecordShareAccessLevelOptions.ts
 msgid "Full access"
 msgstr "Fuld adgang"
-
-#. js-lingui-id: C4RwTo
-#: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsSettingsSection.tsx
-msgid "Full access to layout permissions"
-msgstr "Fuld adgang til layouttilladelser"
-
-#. js-lingui-id: a8PRjm
-#: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsToolSection.tsx
-msgid "Full access to logic permissions"
-msgstr "Fuld adgang til logiktilladelser"
 
 #. js-lingui-id: aerYcp
 #: src/modules/settings/admin-panel/components/SettingsAdminServerAdminAccess.tsx
@@ -16164,6 +16277,11 @@ msgstr "Tysk"
 #: src/modules/ai/constants/DataResidencyConfig.ts
 msgid "Germany"
 msgstr "Tyskland"
+
+#. js-lingui-id: 9dBggK
+#: src/modules/marketplace/utils/buildApplicationPermissionSummary.ts
+msgid "Get all permissions of {applicationName}"
+msgstr "Få alle tilladelser for {applicationName}"
 
 #. js-lingui-id: AWtGgd
 #: src/modules/settings/experience/hooks/useSendBrowserTestNotification.tsx
@@ -16771,6 +16889,11 @@ msgstr "Skjulte felter"
 #: src/modules/settings/security/components/SettingsSecurityAuthProvidersOptionsList.tsx
 msgid "Hidden from email-domain discovery. Members and invitees still see it."
 msgstr "Skjult fra opdagelse via e-maildomæne. Medlemmer og inviterede kan stadig se det."
+
+#. js-lingui-id: bf1huJ
+#: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityRuleLabel.ts
+msgid "Hidden from this role"
+msgstr "Skjult for denne rolle"
 
 #. js-lingui-id: vLyv1R
 #: src/modules/object-record/record-group/hooks/useRecordGroupActions.ts
@@ -17545,7 +17668,7 @@ msgstr "Inkluderet"
 #. js-lingui-id: VK4voM
 #: src/modules/settings/billing/components/SettingsBillingApplicationsSection.tsx
 msgid "Included in your plan"
-msgstr ""
+msgstr "Inkluderet i din plan"
 
 #. js-lingui-id: 6FtcQl
 #: src/modules/settings/billing/components/internal/SettingsBillingSubscriptionInfoCard.tsx
@@ -17555,8 +17678,24 @@ msgstr "Inkluderet pr. plads"
 #. js-lingui-id: 11h9eK
 #: src/modules/settings/app-preferences/components/SettingsBuiltInAccountAppContentSection.tsx
 #: src/modules/settings/applications/components/SettingsApplicationContentSummarySection.tsx
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationContentSection.tsx
 msgid "Includes"
 msgstr "Inkluderer"
+
+#. js-lingui-id: P3i91M
+#: src/modules/settings/roles/role-permissions/permission-flags/constants/TwentyRolePermissionFlagsPages.ts
+msgid "Including actions Twenty adds later"
+msgstr "Herunder handlinger, som Twenty tilføjer senere"
+
+#. js-lingui-id: cbRSoL
+#: src/modules/settings/roles/role-permissions/permission-flags/constants/TwentyRolePermissionFlagsPages.ts
+msgid "Including pages Twenty adds later"
+msgstr "Herunder sider, som Twenty tilføjer senere"
+
+#. js-lingui-id: hpARqh
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
+msgid "Including permissions {applicationName} adds later"
+msgstr "Herunder tilladelser, som {applicationName} tilføjer senere"
 
 #. js-lingui-id: RLj2uV
 #: src/modules/activities/timeline-activities/rows/call/utils/getCallKind.ts
@@ -19065,7 +19204,6 @@ msgstr "layout"
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/data-model/object-details/constants/SettingsObjectDetailPageTabs.ts
 #: src/modules/settings/layout/constants/SettingsLayoutPage.ts
-#: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsSettingsSection.tsx
 #: src/modules/side-panel/pages/email-block-settings/components/EmailBlockInsertList.tsx
 #: src/modules/side-panel/pages/page-layout/components/dropdown-content/FieldWidgetLayoutDropdownContent.tsx
 #: src/modules/side-panel/pages/page-layout/components/record-page/SidePanelRecordPageFieldSettings.tsx
@@ -19076,11 +19214,6 @@ msgstr "layout"
 #: src/modules/side-panel/utils/getSidePanelSubPageTitle.ts
 msgid "Layout"
 msgstr "Layout"
-
-#. js-lingui-id: MZiD3f
-#: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
-msgid "Layout All Access"
-msgstr "Fuld adgang til layout"
 
 #. js-lingui-id: W4nIBb
 #: src/modules/layout-customization/components/LayoutCustomizationBarTitle.tsx
@@ -19098,10 +19231,10 @@ msgstr "Menu til layouttilpasning"
 msgid "Layout mode: {0}"
 msgstr "Layouttilstand: {0}"
 
-#. js-lingui-id: Yu6DEI
-#: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
-msgid "Layout permissions"
-msgstr "Layouttilladelser"
+#. js-lingui-id: cv+qkb
+#: src/modules/settings/roles/role-permissions/visibility/components/SettingsRolePermissionsVisibilitySection.tsx
+msgid "Layout rules that show or hide things for this role. Change a rule while customizing the layout."
+msgstr "Layoutregler, der viser eller skjuler ting for denne rolle. Rediger en regel, mens du tilpasser layoutet."
 
 #. js-lingui-id: yU0QVO
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
@@ -19232,11 +19365,6 @@ msgstr "Lad skabere dele deres private workflows med andre medlemmer."
 #: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
 msgid "Let dashboards have filters that viewers can change. Each filter applies to the widgets that use it."
 msgstr "Lad dashboards have filtre, som seerne kan ændre. Hvert filter gælder for de widgets, der bruger det."
-
-#. js-lingui-id: o0fNx6
-#: src/modules/settings/admin-panel/constants/SettingsAdminFeatureFlagMetadata.ts
-msgid "Let developers set the prices of their applications in the registration settings instead of the manifest."
-msgstr "Lad udviklere angive priserne på deres applikationer i registreringsindstillingerne i stedet for i manifestet."
 
 #. js-lingui-id: aTNzjg
 #: src/modules/settings/data-model/object-details/components/tabs/ObjectOpenRecordInPicker.tsx
@@ -19681,6 +19809,16 @@ msgstr "Indlæser apps..."
 msgid "Loading behavior settings..."
 msgstr "Indlæser adfærdsindstillinger..."
 
+#. js-lingui-id: xCmdPb
+#: src/modules/activities/timeline-activities/rows/calendar/components/EventCardCalendarEventSkeleton.tsx
+msgid "Loading calendar event"
+msgstr "Indlæser kalenderbegivenhed"
+
+#. js-lingui-id: pnsCfv
+#: src/modules/activities/timeline-activities/rows/call/components/EventCardCallSkeleton.tsx
+msgid "Loading call"
+msgstr "Indlæser opkald"
+
 #. js-lingui-id: UDL15Z
 #: src/modules/side-panel/pages/search-ai-chats/components/SidePanelAiChatPickerRecentChats.tsx
 msgid "Loading chats..."
@@ -19702,6 +19840,11 @@ msgstr "Indlæser csv ... "
 #: src/modules/ui/field/display/components/GlobalFilePreviewModal.tsx
 msgid "Loading document viewer..."
 msgstr "Indlæser dokumentfremviser..."
+
+#. js-lingui-id: t+k+0Q
+#: src/modules/activities/timeline-activities/rows/message/components/EventCardMessageSkeleton.tsx
+msgid "Loading email"
+msgstr "Indlæser e-mail"
 
 #. js-lingui-id: A6/Vxy
 #: src/modules/activities/emails/components/LinkEmailThreadsDropdown.tsx
@@ -19794,9 +19937,6 @@ msgid "Loading your progress"
 msgstr "Indlæser din status"
 
 #. js-lingui-id: Z3FXyt
-#: src/modules/activities/timeline-activities/rows/calendar/components/EventCardCalendarEvent.tsx
-#: src/modules/activities/timeline-activities/rows/call/components/EventCardCall.tsx
-#: src/modules/activities/timeline-activities/rows/message/components/EventCardMessage.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
@@ -19906,16 +20046,6 @@ msgstr "Logget ud"
 msgid "Logged out all other devices"
 msgstr "Loggede alle andre enheder ud"
 
-#. js-lingui-id: wuCnq1
-#: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsToolSection.tsx
-msgid "Logic"
-msgstr "Logik"
-
-#. js-lingui-id: j6smJJ
-#: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
-msgid "Logic All Access"
-msgstr "Fuld adgang til logik"
-
 #. js-lingui-id: sTlKkx
 #: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
 msgid "logic function"
@@ -19940,11 +20070,6 @@ msgstr "Kørsler af logikfunktioner på tværs af alle installationer i denne pe
 #: src/pages/settings/logic-functions/SettingsLogicFunctionDetail.tsx
 msgid "Logic functions"
 msgstr "Logikfunktioner"
-
-#. js-lingui-id: k2kPUY
-#: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
-msgid "Logic permissions"
-msgstr "Logiktilladelser"
 
 #. js-lingui-id: z0t9bb
 #: src/modules/settings/workspace/constants/SettingsGeneralPage.ts
@@ -21395,8 +21520,11 @@ msgstr "N/A"
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentTable.tsx
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentTable.tsx
 #: src/modules/settings/roles/role-assignment/components/SettingsRoleAssignmentTable.tsx
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRolePermissionsApplicationsSection.tsx
 #: src/modules/settings/roles/role-permissions/inbox-channels/components/SettingsRolePermissionsInboxChannelsSection.tsx
 #: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsSettingsTableHeader.tsx
+#: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsTwentySection.tsx
+#: src/modules/settings/roles/role-permissions/visibility/components/SettingsRolePermissionsVisibilitySection.tsx
 #: src/modules/settings/security/components/sso/SettingsSsoIdentitiesProvidersForm.tsx
 #: src/modules/settings/security/components/sso/SettingsSsoIdentitiesProvidersForm.tsx
 #: src/modules/settings/usage/components/UsageByUserTableSection.tsx
@@ -23109,6 +23237,11 @@ msgstr "Ingen variabler at konfigurere for denne app"
 msgid "No version reported in this period"
 msgstr "Ingen version rapporteret i denne periode"
 
+#. js-lingui-id: /ujMzp
+#: src/modules/views/all-views/components/AllViewsListContent.tsx
+msgid "No view found"
+msgstr "Ingen visning fundet"
+
 #. js-lingui-id: 0uWxPM
 #: src/modules/object-record/record-table/empty-state/utils/getEmptyStateTitle.ts
 msgid "No workflow runs yet"
@@ -23203,6 +23336,7 @@ msgstr "Nodeindstillinger"
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceUsageLimitsSection.tsx
 #: src/modules/settings/data-model/objects/forms/components/SettingsDataModelObjectIdentifiersForm.tsx
 #: src/modules/settings/experience/constants/InboxBadgeLevelLabels.ts
+#: src/modules/settings/roles/role-permissions/permission-flags/utils/getRolePermissionFlagsAccessSummary.ts
 #: src/modules/settings/security/components/SettingsSecurityEditableProfileFields.tsx
 #: src/modules/side-panel/pages/page-layout/components/dashboard/SidePanelDashboardRecordTableSettings.tsx
 #: src/modules/side-panel/pages/page-layout/components/dashboard/SidePanelDashboardRecordTableSettings.tsx
@@ -23705,6 +23839,16 @@ msgstr "af"
 msgid "Of"
 msgstr "Af"
 
+#. js-lingui-id: az8lvo
+#: src/modules/settings/roles/role-permissions/permission-flags/utils/getRolePermissionFlagsAccessSummary.ts
+msgid "Off"
+msgstr "Fra"
+
+#. js-lingui-id: w7Rs/a
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationForm.tsx
+msgid "Off stops this role from running its logic functions, agents and skills. Its screens follow page layouts."
+msgstr "Fra forhindrer denne rolle i at køre sine logikfunktioner, agenter og færdigheder. Dens skærme følger sidelayout."
+
 #. js-lingui-id: KNz3EF
 #: src/pages/not-found/NotFound.tsx
 msgid "Off the beaten path"
@@ -23748,6 +23892,7 @@ msgstr "Udelad nulværdier"
 
 #. js-lingui-id: Z5HWHd
 #: src/modules/activities/calendar/components/CalendarEventComposerRecurrenceFields.tsx
+#: src/modules/settings/roles/role-permissions/permission-flags/utils/getRolePermissionFlagsAccessSummary.ts
 msgid "On"
 msgstr "Den"
 
@@ -24542,6 +24687,11 @@ msgstr "Andre chats, du følger"
 msgid "Other clients"
 msgstr "Andre klienter"
 
+#. js-lingui-id: SQnFAc
+#: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityRuleLabel.ts
+msgid "other conditions"
+msgstr "andre betingelser"
+
 #. js-lingui-id: Pquq4V
 #: src/pages/settings/ai/components/SettingsAiBehaviorSection.tsx
 msgid "Other inbox conversations"
@@ -25195,6 +25345,7 @@ msgstr "Tilladelsesflag"
 #. js-lingui-id: 9cDpsw
 #: src/modules/settings/app-preferences/components/SettingsAccountGroupsSection.tsx
 #: src/modules/settings/billing/constants/SettingsBillingPlanComparisonRows.ts
+#: src/modules/settings/roles/components/SettingsRoleSubPageLayout.tsx
 #: src/modules/settings/roles/role/components/SettingsRole.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowEditActionAiAgent.tsx
 #: src/pages/settings/members/SettingsWorkspaceMember.tsx
@@ -25875,6 +26026,7 @@ msgstr "Privatlivspolitik"
 #. js-lingui-id: zwBp5t
 #: src/modules/object-core/workflows/constants/CoreWorkflowVisibilityOptions.ts
 #: src/modules/settings/unsubscribe-topics/components/SettingsWorkspaceUnsubscribeTopicSection.tsx
+#: src/modules/views/all-views/components/AllViewsListContent.tsx
 #: src/pages/settings/applications/tabs/SettingsApplicationRegistrationDistributionTab.tsx
 msgid "Private"
 msgstr "Privat"
@@ -25887,7 +26039,7 @@ msgstr "Private poster"
 #. js-lingui-id: u1df8v
 #: src/modules/views/all-views/components/ViewPill.tsx
 msgid "Private view"
-msgstr ""
+msgstr "Privat visning"
 
 #. js-lingui-id: 3fPjUY
 #: src/modules/settings/billing/constants/BillingPlanLabels.ts
@@ -27308,7 +27460,7 @@ msgid "Remove override"
 msgstr "Fjern tilsidesættelse"
 
 #. js-lingui-id: cp/fZQ
-#: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentPermissionsFlagRow.tsx
+#: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentPermissionsGrantRow.tsx
 #: src/modules/workflow/workflow-steps/workflow-actions/ai-agent-action/components/WorkflowAiAgentPermissionsPermissionRow.tsx
 msgid "Remove permission"
 msgstr "Fjern tilladelse"
@@ -28025,6 +28177,11 @@ msgstr "rolle"
 msgid "Role"
 msgstr "Rolle"
 
+#. js-lingui-id: 45RHgN
+#: src/modules/metadata-error-handler/hooks/useMetadataErrorHandler.ts
+msgid "role app"
+msgstr "rolleapp"
+
 #. js-lingui-id: l2yKTq
 #: src/modules/object-core/agents/components/CoreAgentNewRoleDraftEffect.tsx
 msgid "Role for {agentLabel} agent"
@@ -28068,8 +28225,8 @@ msgstr "Rolle opdateret med succes"
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/applications/constants/ApplicationContentTypeConfigs.ts
 #: src/modules/settings/members/constants/SettingsMembersPage.ts
+#: src/modules/settings/roles/hooks/useSettingsRoleSubPageLinks.ts
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
-#: src/modules/settings/roles/role-permissions/rule-page/components/SettingsRoleRuleForm.tsx
 #: src/modules/settings/roles/role/components/SettingsRole.tsx
 msgid "Roles"
 msgstr "Roller"
@@ -28157,6 +28314,11 @@ msgstr "Rækker og kolonner"
 #: src/modules/ui/input/hooks/useColorLabels.ts
 msgid "Ruby"
 msgstr "Rubin"
+
+#. js-lingui-id: oAN4H/
+#: src/modules/settings/roles/role-permissions/visibility/components/SettingsRolePermissionsVisibilitySection.tsx
+msgid "Rule"
+msgstr "Regel"
 
 #. js-lingui-id: tijGcA
 #: src/modules/validation-rules/components/SettingsValidationRuleEditForm.tsx
@@ -28778,7 +28940,7 @@ msgstr "Søg i kalendere"
 #. js-lingui-id: 7IVpWV
 #: src/modules/object-record/object-filter-dropdown/components/ObjectFilterDropdownCategorySelect.tsx
 msgid "Search category"
-msgstr ""
+msgstr "Søg kategori"
 
 #. js-lingui-id: zIEXXG
 #: src/modules/side-panel/pages/move-ai-chat-to-channel/components/SidePanelMoveAiChatToChannelPage.tsx
@@ -28991,6 +29153,11 @@ msgstr "Søg i trin og felter"
 #: src/modules/object-core/agents/components/SidePanelCoreAgentToolsPage.tsx
 msgid "Search tools"
 msgstr "Søg efter værktøjer"
+
+#. js-lingui-id: D4Stbw
+#: src/modules/views/all-views/components/AllViewsListContent.tsx
+msgid "Search views"
+msgstr "Søg visninger"
 
 #. js-lingui-id: YIix5Y
 #: src/modules/navigation-menu-item/edit/components/NavigationMenuItemAddDropdownContent.tsx
@@ -30185,6 +30352,16 @@ msgstr "Indstillinger"
 msgid "settings menu item"
 msgstr "menupunkt for indstillinger"
 
+#. js-lingui-id: RTNqgt
+#: src/modules/settings/roles/role/constants/SettingsRoleFormDefinition.ts
+msgid "Settings pages"
+msgstr "Indstillingssider"
+
+#. js-lingui-id: 7mQ9FM
+#: src/modules/settings/roles/role-permissions/permission-flags/constants/TwentyRolePermissionFlagsPages.ts
+msgid "Settings pages built into Twenty"
+msgstr "Indstillingssider indbygget i Twenty"
+
 #. js-lingui-id: sWdVbT
 #: src/modules/object-core/agents/components/CoreAgentToolsSection.tsx
 #: src/modules/object-core/agents/components/CoreAgentToolsSection.tsx
@@ -30526,6 +30703,16 @@ msgstr "Vis visninger som faner med en menu med alle visninger, og rediger en vi
 msgid "Shown above the fields, for example what to fill in and why"
 msgstr "Vises over felterne, f.eks. hvad der skal udfyldes, og hvorfor"
 
+#. js-lingui-id: knizUF
+#: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityRuleLabel.ts
+msgid "Shown only to this role"
+msgstr "Vises kun for denne rolle"
+
+#. js-lingui-id: IMgAY6
+#: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityRuleLabel.ts
+msgid "Shown to this role and {otherRoles}"
+msgstr "Vises for denne rolle og {otherRoles}"
+
 #. js-lingui-id: Uy4iQO
 #: src/modules/activities/emails/editor/components/EmailBodyViewMenuSection.tsx
 msgid "Side by side"
@@ -30543,6 +30730,16 @@ msgstr "Sidepanel"
 #: src/modules/keyboard-shortcut-menu/components/KeyboardShortcutMenuOpenContent.tsx
 msgid "Side Panel"
 msgstr "Sidepanel"
+
+#. js-lingui-id: uWi2Q+
+#: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityItems.ts
+msgid "Sidebar"
+msgstr "Sidebjælke"
+
+#. js-lingui-id: iRAMvz
+#: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityItems.ts
+msgid "Sidebar · {folderName}"
+msgstr "Sidepanel · {folderName}"
 
 #. js-lingui-id: QWUT9V
 #: src/modules/navigation/components/MainNavigationDrawerContextMenu.tsx
@@ -32065,6 +32262,11 @@ msgstr "Systemfærdigheder"
 msgid "Tab"
 msgstr "Fane"
 
+#. js-lingui-id: d0+XHS
+#: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityItems.ts
+msgid "Tab · {pageLayoutName}"
+msgstr "Fane · {pageLayoutName}"
+
 #. js-lingui-id: 6kUFOP
 #. placeholder {0}: tabsLength + 1
 #: src/modules/page-layout/hooks/useCreatePageLayoutTab.ts
@@ -32357,6 +32559,11 @@ msgstr "Det tidspunkt er ikke længere tilgængeligt. Vælg et andet tidspunkt."
 msgid "That's about {formattedNewlyEarnedAiActions} AI actions. Credits never expire."
 msgstr "Det svarer til omkring {formattedNewlyEarnedAiActions} AI-handlinger. Kreditter udløber aldrig."
 
+#. js-lingui-id: AUiPXl
+#: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityRuleLabel.ts
+msgid "the {fieldLabel} field"
+msgstr "feltet {fieldLabel}"
+
 #. js-lingui-id: XOno1Y
 #: src/modules/settings/admin-panel/components/SettingsAdminWorkspaceBillingArrangementsSection.tsx
 msgid "The {pendingEndTypeLabel} arrangement stops applying now and stays in the history. It cannot be restarted: add a new one instead."
@@ -32503,6 +32710,11 @@ msgstr "Standardrollen kan ikke slettes. Vælg først en anden standardrolle"
 msgid "The description of this field"
 msgstr "Beskrivelsen af dette felt"
 
+#. js-lingui-id: q16Rak
+#: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityRuleLabel.ts
+msgid "the device"
+msgstr "enheden"
+
 #. js-lingui-id: xJSPh6
 #: src/modules/settings/members/components/MemberInfosTab.tsx
 msgid "The email associated to this account"
@@ -32592,6 +32804,11 @@ msgstr "Marketplace kunne ikke indlæses. Kontrollér din forbindelse, og prøv 
 #: src/modules/workflow/workflow-steps/workflow-actions/mcp-tool-action/components/WorkflowEditActionMcpTool.tsx
 msgid "The MCP servers could not be loaded, so this step cannot be edited right now."
 msgstr "MCP-serverne kunne ikke indlæses, så dette trin kan ikke redigeres lige nu."
+
+#. js-lingui-id: GTU6lN
+#: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityRuleLabel.ts
+msgid "the member"
+msgstr "medlemmet"
 
 #. js-lingui-id: dlvYjD
 #: src/modules/settings/roles/role-settings/components/SettingsRoleSettings.tsx
@@ -34381,6 +34598,11 @@ msgstr "Slå notifikationer til"
 msgid "Turn the AI tab into an inbox to triage, assign, snooze and follow chats, let workflows send messages and agent questions to a member's inbox, and show a Conversations tab on record pages."
 msgstr "Gør AI-fanen til en indbakke for at sortere, tildele, udsætte og følge chats, lad workflows sende beskeder og agentspørgsmål til et medlems indbakke, og vis en Samtaler-fane på postsider."
 
+#. js-lingui-id: z95wg9
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationContentSection.tsx
+msgid "Turning access off stops this role from running these. Event and schedule triggers keep running."
+msgstr "Når adgang slås fra, kan denne rolle ikke køre disse. Hændelses- og tidsplanstriggere kører fortsat."
+
 #. js-lingui-id: R3c2/s
 #: src/modules/object-core/agents/components/CoreAgentFormContent.tsx
 msgid "Turns"
@@ -34401,6 +34623,11 @@ msgstr "Ændrer true til false og false til true."
 #: src/modules/ui/input/hooks/useColorLabels.ts
 msgid "Turquoise"
 msgstr "Turkis"
+
+#. js-lingui-id: mjtt7m
+#: src/modules/settings/roles/role-permissions/permission-flags/components/SettingsRolePermissionsTwentySection.tsx
+msgid "Twenty"
+msgstr "Twenty"
 
 #. js-lingui-id: 8pmRvi
 #: src/pages/onboarding/SyncEmails.tsx
@@ -34820,6 +35047,7 @@ msgstr "Ukendt medlem"
 #. js-lingui-id: num3KD
 #: src/modules/mention/components/MentionRecordChip.tsx
 #: src/modules/settings/applications/components/SettingsApplicationContentSummarySection.tsx
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationContentSection.tsx
 msgid "Unknown object"
 msgstr "Ukendt objekt"
 
@@ -35711,6 +35939,16 @@ msgstr "Brugshændelser"
 msgid "Usage period"
 msgstr "Forbrugsperiode"
 
+#. js-lingui-id: RZCroc
+#: src/modules/marketplace/utils/buildApplicationPermissionSummary.ts
+msgid "Use {applicationName}"
+msgstr "Brug {applicationName}"
+
+#. js-lingui-id: zjTNoq
+#: src/modules/marketplace/utils/buildApplicationPermissionSummary.ts
+msgid "Use {applicationName} with all its permissions"
+msgstr "Brug {applicationName} med alle dens tilladelser"
+
 #. js-lingui-id: jFGgyP
 #: src/modules/settings/two-factor-authentication/components/TwoFactorAuthenticationBackupCodesSection.tsx
 msgid "Use a backup code to sign in if you lose access to your authenticator app. Each code works once."
@@ -35720,6 +35958,11 @@ msgstr "Brug en backupkode til at logge ind, hvis du mister adgang til din godke
 #: src/pages/auth/SignInUp.tsx
 msgid "Use a backup or recovery code"
 msgstr "Brug en backup- eller gendannelseskode"
+
+#. js-lingui-id: go5F+A
+#: src/modules/marketplace/utils/buildApplicationPermissionSummary.ts
+msgid "Use all apps with all their permissions"
+msgstr "Brug alle apps med alle deres tilladelser"
 
 #. js-lingui-id: SyMU3+
 #: src/modules/marketplace/utils/buildPermissionSummaryFromRoleManifest.ts
@@ -36363,6 +36606,7 @@ msgstr "Violet"
 #: src/modules/page-layout/widgets/fields/components/FieldsConfigurationFieldEditor.tsx
 #: src/modules/settings/accounts/components/SettingsAccountsMessageChannelDetails.tsx
 #: src/modules/settings/app-preferences/components/SettingsAppPreferencesMessageChannelDetails.tsx
+#: src/modules/settings/roles/role-permissions/visibility/components/SettingsRolePermissionsVisibilitySection.tsx
 #: src/modules/settings/unsubscribe-topics/components/SettingsWorkspaceUnsubscribeTopicSection.tsx
 #: src/modules/side-panel/hooks/useNavigationMenuItemVisibilitySidePanel.ts
 #: src/modules/side-panel/pages/page-layout/components/WidgetVisibilitySettingItem.tsx
@@ -36869,6 +37113,11 @@ msgstr "Hvad hvert sprog viser for dette felts etiketter"
 msgid "What each language displays for this object"
 msgstr "Hvad hvert sprog viser for dette objekt"
 
+#. js-lingui-id: c1leg2
+#: src/modules/settings/roles/role-permissions/applications/components/SettingsRoleApplicationContentSection.tsx
+msgid "What it runs"
+msgstr "Hvad den kører"
+
 #. js-lingui-id: R+bEwa
 #: src/modules/validation-rules/components/SettingsValidationRuleForm.tsx
 msgid "What people see when the condition is false, and where it shows."
@@ -37034,6 +37283,7 @@ msgstr "Når din prøveperiode slutter, bliver du opkrævet {priceLabel}."
 #: src/modules/conditional-availability/filter-builder/components/ConditionalAvailabilityFilterLogicalOperatorCell.tsx
 #: src/modules/object-record/advanced-filter/components/AdvancedFilterLogicalOperatorCell.tsx
 #: src/modules/object-record/advanced-filter/side-panel/components/AdvancedFilterSidePanelLogicalOperatorCell.tsx
+#: src/modules/settings/roles/role-permissions/visibility/components/SettingsRolePermissionsVisibilitySection.tsx
 #: src/modules/side-panel/pages/page-layout/components/DashboardFilterRule.tsx
 #: src/modules/workflow/workflow-steps/filters/components/WorkflowStepFilterLogicalOperatorCell.tsx
 msgid "Where"
@@ -37101,6 +37351,11 @@ msgstr "Hele posten"
 #: src/pages/settings/layout/SettingsLayoutPageLayoutDetail.tsx
 msgid "Widget"
 msgstr "Widget"
+
+#. js-lingui-id: s24z9h
+#: src/modules/settings/roles/role-permissions/visibility/utils/getRoleVisibilityItems.ts
+msgid "Widget · {pageLayoutName}"
+msgstr "Widget · {pageLayoutName}"
 
 #. js-lingui-id: v1P7Gm
 #: src/modules/side-panel/pages/page-layout/utils/getPageLayoutPageTitle.ts
@@ -37339,6 +37594,7 @@ msgstr "Arbejdstid starter"
 #: src/modules/settings/hooks/useSettingsNavigationItems.tsx
 #: src/modules/settings/roles/role-permissions/permission-flags/hooks/useSettingsRolePermissionFlagConfig.ts
 #: src/modules/settings/roles/role/components/SettingsRole.tsx
+#: src/modules/views/all-views/components/AllViewsListContent.tsx
 #: src/modules/views/view-picker/components/ViewPickerListContent.tsx
 #: src/pages/settings/accounts/SettingsAccountsNewEmailGroupChannel.tsx
 #: src/pages/settings/admin-panel/SettingsAdminApplicationRegistrationClaims.tsx
@@ -37522,7 +37778,7 @@ msgstr "Opgraderingstilstand for arbejdsområde"
 #. js-lingui-id: Ji0kKk
 #: src/modules/views/all-views/components/ViewPill.tsx
 msgid "Workspace view"
-msgstr ""
+msgstr "Arbejdsområdevisning"
 
 #. js-lingui-id: QZi0YX
 #: src/modules/object-record/object-options-dropdown/components/ObjectOptionsDropdownVisibilityContent.tsx

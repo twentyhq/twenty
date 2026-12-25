@@ -421,7 +421,9 @@ export default defineLogicFunction({
 
 ### Calling the Twenty REST API
 
-To call app HTTP routes or read and write Twenty records from a front component, use `RestApiClient` from `twenty-client-sdk/rest`. It sends `/s/...` paths to your workspace's functions base URL and every other path, including `/rest/...`, to `TWENTY_API_URL`.
+To call your app's HTTP routes from a front component, use `RestApiClient` from `twenty-client-sdk/rest`. It sends `/s/...` paths to your workspace's functions base URL and every other path, including `/rest/...`, to `TWENTY_API_URL`.
+
+To read and write Twenty records, prefer the typed [`CoreApiClient`](/developers/extend/apps/logic/logic-functions#typed-api-clients-twenty-client-sdk): it is generated from your workspace schema, while a `/rest/...` response is untyped.
 
 It always acts as the person looking at the page. `runAs: 'application'` is a logic-function option only: a component never receives your application's own token, so asking for it here throws. Put work that needs the app's own access behind a logic function and call that instead.
 
@@ -454,8 +456,9 @@ import { RestApiClient, RestApiClientError } from 'twenty-client-sdk/rest';
 const client = new RestApiClient();
 
 try {
-  const people = await client.get('/rest/people', {
-    query: { limit: 10 },
+  await client.post('/s/github/fetch-prs', {
+    owner: 'twentyhq',
+    repo: 'twenty',
   });
 } catch (error) {
   if (error instanceof RestApiClientError) {

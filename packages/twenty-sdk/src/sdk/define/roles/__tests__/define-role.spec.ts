@@ -21,7 +21,7 @@ describe('defineRole', () => {
     expect(result.errors).toEqual([]);
   });
 
-  it('writes an inbox grant under the key older servers understand', () => {
+  it('writes an inbox grant under its current key', () => {
     const role = defineRole({
       ...validConfig,
       canAccessAllInboxChannels: true,
@@ -30,8 +30,25 @@ describe('defineRole', () => {
     expect(role.success).toBe(true);
     expect(role.config).toStrictEqual({
       ...validConfig,
+      canAccessAllInboxChannels: true,
+    });
+    expect(role.warnings).toEqual([]);
+  });
+
+  it('warns about the deprecated inbox key and leaves it for the server to read', () => {
+    const role = defineRole({
+      ...validConfig,
       canAccessAllAgentChatChannels: true,
     });
+
+    expect(role.success).toBe(true);
+    expect(role.config).toStrictEqual({
+      ...validConfig,
+      canAccessAllAgentChatChannels: true,
+    });
+    expect(role.warnings).toEqual([
+      'canAccessAllAgentChatChannels is deprecated. Use canAccessAllInboxChannels instead.',
+    ]);
   });
 
   it('should pass through all optional fields', () => {
@@ -159,6 +176,7 @@ describe('defineRole', () => {
       {
         applicationUniversalIdentifier: '0b5c4a52-1d8a-4b8b-9d0f-6c1f1f6a2b3c',
         canAccessApplication: true,
+        canAccessAllPermissionFlags: false,
       },
     ];
 
@@ -177,8 +195,16 @@ describe('defineRole', () => {
     const result = defineRole({
       ...validConfig,
       applicationPermissions: [
-        { applicationUniversalIdentifier, canAccessApplication: true },
-        { applicationUniversalIdentifier, canAccessApplication: false },
+        {
+          applicationUniversalIdentifier,
+          canAccessApplication: true,
+          canAccessAllPermissionFlags: false,
+        },
+        {
+          applicationUniversalIdentifier,
+          canAccessApplication: false,
+          canAccessAllPermissionFlags: false,
+        },
       ],
     });
 

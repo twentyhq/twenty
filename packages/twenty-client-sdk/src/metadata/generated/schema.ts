@@ -1838,7 +1838,7 @@ export interface FeatureFlag {
     __typename: 'FeatureFlag'
 }
 
-export type FeatureFlagKey = 'IS_ADMIN_CHANNEL_WRITE_ACCESS_RESTORED' | 'IS_AI_CHAT_INBOX_ENABLED' | 'IS_AI_DATA_POLICY_ENABLED' | 'IS_ALL_VIEWS_ENABLED' | 'IS_APPLICATION_REGISTRATION_PRICING_ENABLED' | 'IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS' | 'IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED' | 'IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED' | 'IS_DASHBOARD_FILTERS_ENABLED' | 'IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED' | 'IS_INTERNAL_IMPORT_COLUMN_ENABLED' | 'IS_MCP_APPS_ENABLED' | 'IS_MCP_SERVERS_ENABLED' | 'IS_METADATA_SHARING_ENABLED' | 'IS_PRIVATE_RECORDS_ENABLED' | 'IS_RECORD_GROUP_TABS_ENABLED' | 'IS_RECORD_LEVEL_SHARING_ENABLED' | 'IS_REST_METADATA_API_NEW_FORMAT_DIRECT'
+export type FeatureFlagKey = 'IS_ADMIN_CHANNEL_WRITE_ACCESS_RESTORED' | 'IS_AI_CHAT_INBOX_ENABLED' | 'IS_AI_DATA_POLICY_ENABLED' | 'IS_ALL_VIEWS_ENABLED' | 'IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS' | 'IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED' | 'IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED' | 'IS_DASHBOARD_FILTERS_ENABLED' | 'IS_FRONT_COMPONENT_IFRAME_RENDERER_ENABLED' | 'IS_INTERNAL_IMPORT_COLUMN_ENABLED' | 'IS_MCP_APPS_ENABLED' | 'IS_MCP_SERVERS_ENABLED' | 'IS_METADATA_SHARING_ENABLED' | 'IS_PRIVATE_RECORDS_ENABLED' | 'IS_RECORD_GROUP_TABS_ENABLED' | 'IS_RECORD_LEVEL_SHARING_ENABLED' | 'IS_REST_METADATA_API_NEW_FORMAT_DIRECT'
 
 export interface Field {
     applicationId: Scalars['UUID']
@@ -3423,9 +3423,13 @@ export interface PermissionFlag {
     description?: Scalars['String']
     icon?: Scalars['String']
     id: Scalars['UUID']
+    isRelevantForAgents: Scalars['Boolean']
+    isRelevantForApiKeys: Scalars['Boolean']
+    isRelevantForUsers: Scalars['Boolean']
     key: Scalars['String']
     label: Scalars['String']
     permissionType: Scalars['String']
+    position: Scalars['Float']
     universalIdentifier: Scalars['UUID']
     updatedAt: Scalars['DateTime']
     __typename: 'PermissionFlag'
@@ -3696,8 +3700,6 @@ export interface Query {
     inboxAttention: InboxAttention
     isApplicationStopped: Scalars['Boolean']
     lineChartData: LineChartData
-    /** @deprecated Use billingPlans instead. */
-    listPlans: BillingPlan[]
     mcpServer?: McpServer
     mcpServers: McpServer[]
     messageSuppressions: MessageSuppressionList
@@ -3910,8 +3912,10 @@ export interface RoleApplication {
 }
 
 export interface RolePermissionFlag {
+    /** @deprecated Use permissionFlagUniversalIdentifier */
     flag: Scalars['String']
     id: Scalars['UUID']
+    permissionFlagUniversalIdentifier: Scalars['UUID']
     roleId: Scalars['UUID']
     __typename: 'RolePermissionFlag'
 }
@@ -4550,7 +4554,6 @@ export interface UserWorkspace {
     objectRecordsPermissions?: ObjectRecordsPermissions[]
     permissionFlags?: PermissionFlagType[]
     twoFactorAuthenticationMethodSummary?: TwoFactorAuthenticationMethodSummary[]
-    unauthorizedApplicationIds?: Scalars['UUID'][]
     updatedAt: Scalars['DateTime']
     user: User
     userId: Scalars['UUID']
@@ -8809,9 +8812,13 @@ export interface PermissionFlagGenqlSelection{
     description?: boolean | number
     icon?: boolean | number
     id?: boolean | number
+    isRelevantForAgents?: boolean | number
+    isRelevantForApiKeys?: boolean | number
+    isRelevantForUsers?: boolean | number
     key?: boolean | number
     label?: boolean | number
     permissionType?: boolean | number
+    position?: boolean | number
     universalIdentifier?: boolean | number
     updatedAt?: boolean | number
     __typename?: boolean | number
@@ -9109,8 +9116,6 @@ export interface QueryGenqlSelection{
     inboxAttention?: InboxAttentionGenqlSelection
     isApplicationStopped?: { __args: {applicationUniversalIdentifier: Scalars['String']} }
     lineChartData?: (LineChartDataGenqlSelection & { __args: {input: LineChartDataInput} })
-    /** @deprecated Use billingPlans instead. */
-    listPlans?: BillingPlanGenqlSelection
     mcpServer?: (McpServerGenqlSelection & { __args: {id: Scalars['UUID']} })
     mcpServers?: McpServerGenqlSelection
     messageSuppressions?: (MessageSuppressionListGenqlSelection & { __args: {input: FindMessageSuppressionsInput} })
@@ -9347,8 +9352,10 @@ export interface RoleApplicationGenqlSelection{
 export interface RoleApplicationInput {authorizedApplicationId: Scalars['UUID'],canAccessAllPermissionFlags: Scalars['Boolean'],canAccessApplication: Scalars['Boolean']}
 
 export interface RolePermissionFlagGenqlSelection{
+    /** @deprecated Use permissionFlagUniversalIdentifier */
     flag?: boolean | number
     id?: boolean | number
+    permissionFlagUniversalIdentifier?: boolean | number
     roleId?: boolean | number
     __typename?: boolean | number
     __scalar?: boolean | number
@@ -10093,7 +10100,7 @@ widgetId: Scalars['UUID']}
 
 export interface UpsertObjectPermissionsInput {objectPermissions: ObjectPermissionInput[],roleId: Scalars['UUID']}
 
-export interface UpsertPermissionFlagsInput {permissionFlagKeys: Scalars['String'][],roleId: Scalars['UUID']}
+export interface UpsertPermissionFlagsInput {permissionFlagKeys?: (Scalars['String'][] | null),permissionFlagUniversalIdentifiers?: (Scalars['UUID'][] | null),roleId: Scalars['UUID']}
 
 export interface UpsertRoleApplicationsInput {roleApplications: RoleApplicationInput[],roleId: Scalars['UUID']}
 
@@ -10339,7 +10346,6 @@ export interface UserWorkspaceGenqlSelection{
     objectRecordsPermissions?: ObjectRecordsPermissionsGenqlSelection
     permissionFlags?: boolean | number
     twoFactorAuthenticationMethodSummary?: TwoFactorAuthenticationMethodSummaryGenqlSelection
-    unauthorizedApplicationIds?: boolean | number
     updatedAt?: boolean | number
     user?: UserGenqlSelection
     userId?: boolean | number
@@ -14592,7 +14598,6 @@ export const enumFeatureFlagKey = {
    IS_AI_CHAT_INBOX_ENABLED: 'IS_AI_CHAT_INBOX_ENABLED' as const,
    IS_AI_DATA_POLICY_ENABLED: 'IS_AI_DATA_POLICY_ENABLED' as const,
    IS_ALL_VIEWS_ENABLED: 'IS_ALL_VIEWS_ENABLED' as const,
-   IS_APPLICATION_REGISTRATION_PRICING_ENABLED: 'IS_APPLICATION_REGISTRATION_PRICING_ENABLED' as const,
    IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS: 'IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS' as const,
    IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED: 'IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED' as const,
    IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED: 'IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED' as const,

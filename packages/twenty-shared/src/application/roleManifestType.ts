@@ -1,6 +1,6 @@
 import {
-  type FieldPermissionGrant,
-  type ObjectPermissionGrant,
+  type ObjectRecordsPermissionsGrant,
+  type RecordsPermissionsGrant,
   type RolePermissionGrants,
 } from '@/application/rolePermissionGrantsSchema';
 import { type SyncableEntityOptions } from '@/application/syncableEntityOptionsType';
@@ -10,11 +10,20 @@ import {
   type RowLevelPermissionPredicateValue,
 } from '@/types';
 
-export type LegacyObjectPermissionManifest = Partial<SyncableEntityOptions> &
-  ObjectPermissionGrant;
+export type LegacyObjectPermissionManifest = Partial<SyncableEntityOptions> & {
+  objectUniversalIdentifier: string;
+  canReadObjectRecords?: boolean;
+  canUpdateObjectRecords?: boolean;
+  canSoftDeleteObjectRecords?: boolean;
+  canDestroyObjectRecords?: boolean;
+};
 
-export type LegacyFieldPermissionManifest = Partial<SyncableEntityOptions> &
-  FieldPermissionGrant;
+export type LegacyFieldPermissionManifest = Partial<SyncableEntityOptions> & {
+  objectUniversalIdentifier: string;
+  fieldUniversalIdentifier: string;
+  canReadFieldValue?: boolean;
+  canUpdateFieldValue?: boolean;
+};
 
 export type LegacyRowLevelPermissionPredicateGroupManifest =
   SyncableEntityOptions & {
@@ -77,17 +86,10 @@ export type RowLevelRecordsPermissionsManifest = SyncableEntityOptions & {
   predicateGroups?: RowLevelPermissionRulePredicateGroupManifest[];
 } & FieldRestrictionsManifest;
 
-export type AllRecordsPermissionsManifest = {
-  canReadAllRecords?: boolean;
-  canCreateAllRecords?: boolean;
-  canUpdateAllRecords?: boolean;
-  canSoftDeleteAllRecords?: boolean;
-  canDestroyAllRecords?: boolean;
-};
+export type AllRecordsPermissionsManifest = RecordsPermissionsGrant;
 
 export type ObjectRecordsPermissionsManifest = Partial<SyncableEntityOptions> &
-  AllRecordsPermissionsManifest & {
-    objectUniversalIdentifier: string;
+  ObjectRecordsPermissionsGrant & {
     rowLevelRecordsPermissions?: RowLevelRecordsPermissionsManifest[];
   } & FieldRestrictionsManifest;
 
@@ -136,7 +138,6 @@ type RoleManifestBase = SyncableEntityOptions &
     | 'canUpdateAllSettings'
     | 'canAccessAllTools'
     | 'canAccessAllInboxChannels'
-    | 'canAccessAllAgentChatChannels'
     | 'canAccessAllApplications'
     | 'applicationPermissions'
     | 'permissionFlagUniversalIdentifiers'
@@ -159,4 +160,6 @@ export type RoleManifest = RoleManifestBase & {
 export type LegacyCompliantRoleManifest = RoleManifestBase &
   LegacyRoleRecordsPermissionsManifest & {
     recordsPermissions?: RoleRecordsPermissionsManifest;
+    /** @deprecated Use canAccessAllInboxChannels */
+    canAccessAllAgentChatChannels?: boolean;
   };

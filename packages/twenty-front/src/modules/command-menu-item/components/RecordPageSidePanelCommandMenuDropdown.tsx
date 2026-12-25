@@ -43,7 +43,7 @@ export const RecordPageSidePanelCommandMenuDropdown = () => {
   );
 
   const pinnedCommandMenuItems = useMemo(
-    () => commandMenuItems.filter((item) => item.isPinned === true),
+    () => commandMenuItems.filter((item) => item.isPinned),
     [commandMenuItems],
   );
 
@@ -70,8 +70,7 @@ export const RecordPageSidePanelCommandMenuDropdown = () => {
     ? recordSelectionCommandMenuItems
     : recordSelectionCommandMenuItems.filter(
         (item) =>
-          item.isPinned !== true ||
-          pinnedOverflowCommandMenuItemIds.has(item.id),
+          !item.isPinned || pinnedOverflowCommandMenuItemIds.has(item.id),
       );
 
   return (

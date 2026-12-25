@@ -10,6 +10,12 @@ export class RolePermissionFlagDTO {
   @Field(() => UUIDScalarType, { nullable: false })
   roleId: string;
 
-  @Field(() => String, { nullable: false })
+  @Field(() => UUIDScalarType, { nullable: false })
+  permissionFlagUniversalIdentifier: string;
+
+  @Field(() => String, {
+    nullable: false,
+    deprecationReason: 'Use permissionFlagUniversalIdentifier',
+  })
   flag: string;
 }

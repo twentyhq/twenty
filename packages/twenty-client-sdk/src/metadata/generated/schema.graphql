@@ -2767,7 +2767,6 @@ enum FeatureFlagKey {
   IS_AI_CHAT_INBOX_ENABLED
   IS_AI_DATA_POLICY_ENABLED
   IS_ALL_VIEWS_ENABLED
-  IS_APPLICATION_REGISTRATION_PRICING_ENABLED
   IS_CHANNEL_VISIBILITY_ENFORCED_ON_API_KEYS
   IS_COMMAND_MENU_ITEM_CONDITIONAL_AVAILABILITY_ENABLED
   IS_CONFIGURABLE_SEARCH_FIELDS_ENABLED
@@ -4663,9 +4662,13 @@ type PermissionFlag {
   description: String
   icon: String
   id: UUID!
+  isRelevantForAgents: Boolean!
+  isRelevantForApiKeys: Boolean!
+  isRelevantForUsers: Boolean!
   key: String!
   label: String!
   permissionType: String!
+  position: Float!
   universalIdentifier: UUID!
   updatedAt: DateTime!
 }
@@ -4980,7 +4983,6 @@ type Query {
   inboxAttention: InboxAttention!
   isApplicationStopped(applicationUniversalIdentifier: String!): Boolean!
   lineChartData(input: LineChartDataInput!): LineChartData!
-  listPlans: [BillingPlan!]! @deprecated(reason: "Use billingPlans instead.")
   mcpServer(id: UUID!): McpServer
   mcpServers: [McpServer!]!
   messageSuppressions(input: FindMessageSuppressionsInput!): MessageSuppressionList!
@@ -5233,8 +5235,9 @@ input RoleApplicationInput {
 }
 
 type RolePermissionFlag {
-  flag: String!
+  flag: String! @deprecated(reason: "Use permissionFlagUniversalIdentifier")
   id: UUID!
+  permissionFlagUniversalIdentifier: UUID!
   roleId: UUID!
 }
 
@@ -6617,7 +6620,8 @@ input UpsertObjectPermissionsInput {
 }
 
 input UpsertPermissionFlagsInput {
-  permissionFlagKeys: [String!]!
+  permissionFlagKeys: [String!] @deprecated(reason: "Use permissionFlagUniversalIdentifiers")
+  permissionFlagUniversalIdentifiers: [UUID!]
   roleId: UUID!
 }
 
@@ -6961,7 +6965,6 @@ type UserWorkspace {
   objectRecordsPermissions: [ObjectRecordsPermissions!]
   permissionFlags: [PermissionFlagType!]
   twoFactorAuthenticationMethodSummary: [TwoFactorAuthenticationMethodSummary!]
-  unauthorizedApplicationIds: [UUID!]
   updatedAt: DateTime!
   user: User!
   userId: UUID!

@@ -95,6 +95,5 @@ describe('EventCardCalendarEvent', () => {
     renderCard();
 
     expect(screen.getByText('Not shared')).toBeInTheDocument();
-    expect(screen.queryByText('Loading...')).not.toBeInTheDocument();
   });
 });

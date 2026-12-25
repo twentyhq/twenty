@@ -1,7 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 
-import { PermissionFlagType } from 'twenty-shared/constants';
+import { SystemPermissionFlag } from 'twenty-shared/constants';
 import { WorkspaceActivationStatus } from 'twenty-shared/workspace';
 import { DataSource } from 'typeorm';
 
@@ -230,7 +230,7 @@ export class DevSeederPermissionsService {
         icon: 'IconSpy',
         canUpdateAllSettings: false,
         canAccessAllTools: false,
-        canAccessAllAgentChatChannels: false,
+        canAccessAllInboxChannels: false,
         canAccessAllApplications: false,
         canReadAllObjectRecords: true,
         canUpdateAllObjectRecords: false,
@@ -243,7 +243,7 @@ export class DevSeederPermissionsService {
       workspaceId,
       input: {
         roleId: impersonateOnlyRole.id,
-        permissionFlagKeys: [PermissionFlagType.IMPERSONATE],
+        permissionFlagUniversalIdentifiers: [SystemPermissionFlag.IMPERSONATE],
       },
     });
 
@@ -264,7 +264,7 @@ export class DevSeederPermissionsService {
         icon: 'IconUser',
         canUpdateAllSettings: false,
         canAccessAllTools: false,
-        canAccessAllAgentChatChannels: false,
+        canAccessAllInboxChannels: false,
         canAccessAllApplications: false,
         canReadAllObjectRecords: true,
         canUpdateAllObjectRecords: false,
@@ -296,7 +296,7 @@ export class DevSeederPermissionsService {
         icon: 'custom',
         canUpdateAllSettings: true,
         canAccessAllTools: true,
-        canAccessAllAgentChatChannels: true,
+        canAccessAllInboxChannels: true,
         canAccessAllApplications: true,
         canReadAllObjectRecords: true,
         canUpdateAllObjectRecords: true,

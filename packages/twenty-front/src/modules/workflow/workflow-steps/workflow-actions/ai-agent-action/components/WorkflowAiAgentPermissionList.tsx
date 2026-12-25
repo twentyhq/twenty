@@ -1,22 +1,25 @@
 import { useFilteredObjectMetadataItems } from '@/object-metadata/hooks/useFilteredObjectMetadataItems';
-import { type SettingsRoleObjectPermissionKey } from '@/settings/roles/role-permissions/object-overrides/constants/SettingsRoleObjectPermissionIconConfig';
+import { type RecordsPermissionAction } from 'twenty-shared/application';
 import { SidePanelGroup } from '@/side-panel/components/SidePanelGroup';
 import { isDefined } from 'twenty-shared/utils';
 import { type WorkflowAiAgentObjectPermissionChange } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/types/WorkflowAiAgentObjectPermissionChange';
 import { type WorkflowAiAgentObjectPermission } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/types/WorkflowAiAgentObjectPermission';
 import { filterBySearchQuery } from '~/utils/filterBySearchQuery';
-import { CRUD_PERMISSIONS } from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/constants/WorkflowAiAgentCrudPermissions';
+import {
+  CRUD_PERMISSIONS,
+  type WorkflowAiAgentCrudPermission,
+} from '@/workflow/workflow-steps/workflow-actions/ai-agent-action/constants/WorkflowAiAgentCrudPermissions';
 import { WorkflowAiAgentPermissionsPermissionRow } from './WorkflowAiAgentPermissionsPermissionRow';
 import { useLingui } from '@lingui/react/macro';
 
 const CRUD_PERMISSION_ORDER = CRUD_PERMISSIONS.reduce<
-  Record<SettingsRoleObjectPermissionKey, number>
+  Record<RecordsPermissionAction, number>
 >(
   (orderMap, permission, index) => {
     orderMap[permission.key] = index;
     return orderMap;
   },
-  {} as Record<SettingsRoleObjectPermissionKey, number>,
+  {} as Record<RecordsPermissionAction, number>,
 );
 
 type WorkflowAiAgentPermissionListProps = {
@@ -43,7 +46,8 @@ export const WorkflowAiAgentPermissionList = ({
       Array<{
         objectMetadataId: string | null;
         objectLabel: string;
-        permissionKey: SettingsRoleObjectPermissionKey;
+        permissionKey: RecordsPermissionAction;
+        iconPermission: WorkflowAiAgentCrudPermission['iconPermission'];
         permissionLabel: string;
       }>
     >((permissions, objectPermission) => {
@@ -63,6 +67,7 @@ export const WorkflowAiAgentPermissionList = ({
             objectMetadataId: objectPermission.objectMetadataId,
             objectLabel,
             permissionKey: crud.key,
+            iconPermission: crud.iconPermission,
             permissionLabel: crud.label(objectLabel),
           });
         }
@@ -114,6 +119,7 @@ export const WorkflowAiAgentPermissionList = ({
           key={`${permission.objectMetadataId}-${permission.permissionKey}`}
           permission={{
             key: permission.permissionKey,
+            iconPermission: permission.iconPermission,
             label: permission.permissionLabel,
           }}
           isEnabled={true}
