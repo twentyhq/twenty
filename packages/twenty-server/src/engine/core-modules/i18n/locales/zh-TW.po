@@ -1159,7 +1159,7 @@ msgstr "請在 JSON 回應格式中至少新增一個輸出欄位"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Add or remove users"
-msgstr ""
+msgstr "添加或移除用戶"
 
 #. js-lingui-id: h82HzE
 #: src/engine/metadata-modules/page-layout/tools/schemas/widget.schema.ts
@@ -1460,7 +1460,7 @@ msgstr "AI"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "AI"
-msgstr ""
+msgstr "AI"
 
 #. js-lingui-id: t/7WbN
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workspace-member-standard-flat-field-metadata.util.ts
@@ -1506,25 +1506,25 @@ msgstr "此電子郵件網域的所有收件人皆已停用傳送。"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Allow downloading files and attachments"
-msgstr ""
+msgstr "允許下載文件和附件"
 
 #. js-lingui-id: 26phGf
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Allow exporting data to CSV files"
-msgstr ""
+msgstr "允許導出資料至 CSV 檔案"
 
 #. js-lingui-id: Eo/bwH
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Allow importing data from CSV files"
-msgstr ""
+msgstr "允許從 CSV 檔案中匯入數據"
 
 #. js-lingui-id: XFMm43
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Allow uploading files and attachments"
-msgstr ""
+msgstr "允許上傳文件和附件"
 
 #. js-lingui-id: rvV1hH
 #: src/engine/core-modules/emailing-domain/services/emailing-domain.service.ts
@@ -2117,7 +2117,7 @@ msgstr "詢問 AI"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Ask AI"
-msgstr ""
+msgstr "詢問 AI"
 
 #. js-lingui-id: YWpd8A
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -2475,7 +2475,7 @@ msgstr "計費"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Billing"
-msgstr ""
+msgstr "計費"
 
 #. js-lingui-id: HhE4nB
 #: src/engine/core-modules/billing/billing.exception.ts
@@ -2629,7 +2629,7 @@ msgstr "將您的團隊帶入 Twenty。"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Browse and install marketplace apps"
-msgstr ""
+msgstr "瀏覽並安裝市集應用程式"
 
 #. js-lingui-id: pYD4lD
 #: src/engine/core-modules/web-push/web-push.exception.ts
@@ -3683,7 +3683,7 @@ msgstr "聊天執行緒"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Chat with AI agents and use AI features"
-msgstr ""
+msgstr "與 AI 代理聊天並使用 AI 功能"
 
 #. js-lingui-id: 9P+QyJ
 #: src/engine/metadata-modules/object-metadata/constants/standard-relation-field-properties.constant.ts
@@ -3969,7 +3969,7 @@ msgstr "程式碼解譯器"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Code Interpreter"
-msgstr ""
+msgstr "程式碼解譯器"
 
 #. js-lingui-id: yi6F11
 #: src/engine/workspace-manager/twenty-standard-application/utils/skill-metadata/create-standard-flat-skill-metadata.util.ts
@@ -4677,7 +4677,7 @@ msgstr "建立啟動任務"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Create and configure AI agents"
-msgstr ""
+msgstr "創建和配置 AI 代理"
 
 #. js-lingui-id: fbe2ik
 #: src/engine/core-modules/tool-provider/constants/action-tool-label.constant.ts
@@ -4688,13 +4688,13 @@ msgstr "建立日曆事件"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Create Calendar Event"
-msgstr ""
+msgstr "建立日曆事件"
 
 #. js-lingui-id: tFchAF
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Create calendar events via connected accounts"
-msgstr ""
+msgstr "透過已連結帳戶建立行事曆事件"
 
 #. js-lingui-id: jiBdgw
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -4729,7 +4729,7 @@ msgstr "建立工作流程"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Create, edit, and delete workspace views"
-msgstr ""
+msgstr "創建、編輯和刪除工作空間視圖"
 
 #. js-lingui-id: 4lG6GV
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-agent-turn-standard-flat-field-metadata.util.ts
@@ -5005,7 +5005,7 @@ msgstr "客戶"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Customize page layouts and UI structure"
-msgstr ""
+msgstr "自定義頁面佈局和 UI 結構"
 
 #. js-lingui-id: gmoxtb
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-timeline-activity-standard-flat-field-metadata.util.ts
@@ -5086,7 +5086,7 @@ msgstr "資料模型"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Data Model"
-msgstr ""
+msgstr "資料模型"
 
 #. js-lingui-id: Bv/LBb
 #: src/engine/permissions/permissions.exception.ts
@@ -5419,7 +5419,7 @@ msgstr "預設工作區成員版面配置"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Define user roles and access levels"
-msgstr ""
+msgstr "定義用戶角色和訪問等級"
 
 #. js-lingui-id: cnGeoo
 #: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
@@ -5584,7 +5584,7 @@ msgstr "開發人員"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Developers"
-msgstr ""
+msgstr "開發人員"
 
 #. js-lingui-id: Kggq11
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-inbox-thread-standard-flat-field-metadata.util.ts
@@ -5725,7 +5725,7 @@ msgstr "句點與逗號"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Download Files"
-msgstr ""
+msgstr "下載文件"
 
 #. js-lingui-id: Hw0zHo
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-campaign-standard-flat-field-metadata.util.ts
@@ -5831,7 +5831,7 @@ msgstr "編輯儀表板"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Edit data structure and fields"
-msgstr ""
+msgstr "編輯數據結構和欄位"
 
 #. js-lingui-id: 0YMUrV
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -5849,13 +5849,13 @@ msgstr "編輯佈局"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Edit own profile information"
-msgstr ""
+msgstr "編輯自己的個人資料資訊"
 
 #. js-lingui-id: YIPW8n
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Edit Profile"
-msgstr ""
+msgstr "編輯個人資料"
 
 #. js-lingui-id: Csg2MU
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
@@ -6085,7 +6085,7 @@ msgstr "不允許空的欄位權限。"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Enable bypass options"
-msgstr ""
+msgstr "啟用繞過選項"
 
 #. js-lingui-id: xFJpEE
 #: src/engine/metadata-modules/flat-field-metadata/validators/utils/validate-searchable-flat-field-metadata.util.ts
@@ -6459,7 +6459,7 @@ msgstr "匯出 {objectLabel}"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Export CSV"
-msgstr ""
+msgstr "匯出 CSV"
 
 #. js-lingui-id: YBwCnL
 #: src/engine/core-modules/record-export/services/record-export.workspace-service.ts
@@ -7704,7 +7704,7 @@ msgstr "HTTP請求"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "HTTP Request"
-msgstr ""
+msgstr "HTTP請求"
 
 #. js-lingui-id: 9fdUrJ
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-calendar-event-standard-flat-field-metadata.util.ts
@@ -7845,13 +7845,13 @@ msgstr "圖片"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Impersonate"
-msgstr ""
+msgstr "模擬"
 
 #. js-lingui-id: Ot5mvj
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Impersonate workspace users"
-msgstr ""
+msgstr "模擬工作區使用者"
 
 #. js-lingui-id: jTDnNG
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -7869,7 +7869,7 @@ msgstr "匯入 {objectLabelPlural}"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Import CSV"
-msgstr ""
+msgstr "匯入 CSV"
 
 #. js-lingui-id: vXTVX9
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
@@ -8025,7 +8025,7 @@ msgstr "安裝應用程式"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Install and manage workspace apps"
-msgstr ""
+msgstr "安裝及管理工作區應用程式"
 
 #. js-lingui-id: VUEkq2
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-call-recording-standard-flat-field-metadata.util.ts
@@ -9485,7 +9485,7 @@ msgstr ""
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Layouts"
-msgstr ""
+msgstr "佈局"
 
 #. js-lingui-id: cI7XDa
 #: src/engine/core-modules/usage-limit/exceptions/usage-limit.exception.ts
@@ -9751,7 +9751,7 @@ msgstr "信箱已連線"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Make HTTP requests to external APIs"
-msgstr ""
+msgstr "向外部 API 發出 HTTP 諮詢"
 
 #. js-lingui-id: 07Jk6f
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -9769,37 +9769,37 @@ msgstr "將工作流程設為私有"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Manage API keys, webhooks, and apps"
-msgstr ""
+msgstr "管理 API 金鑰、Webhooks 和應用程式"
 
 #. js-lingui-id: vmmejG
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Manage billing and subscriptions"
-msgstr ""
+msgstr "管理賬單和訂閱"
 
 #. js-lingui-id: jgyZBM
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Manage own app preferences and accounts"
-msgstr ""
+msgstr "管理自己的應用程式偏好設定和帳戶"
 
 #. js-lingui-id: rhwExb
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Manage security policies"
-msgstr ""
+msgstr "管理安全策略"
 
 #. js-lingui-id: /peAEQ
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Manage Views"
-msgstr ""
+msgstr "管理檢視"
 
 #. js-lingui-id: DZLN/R
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Manage workflows"
-msgstr ""
+msgstr "管理工作流程"
 
 #. js-lingui-id: 0NPa8y
 #: src/engine/core-modules/getting-started/constants/getting-started-step-content.constant.ts
@@ -9879,7 +9879,7 @@ msgstr "在退訂網域通過驗證之前，行銷郵件寄送將暫停。"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Marketplace Apps"
-msgstr ""
+msgstr "市集應用程式"
 
 #. js-lingui-id: CK1KXz
 #: src/engine/utils/get-aggregate-operation-label.util.ts
@@ -12958,13 +12958,13 @@ msgstr "讀取文件"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Read Private Channel Info"
-msgstr ""
+msgstr "讀取私人頻道資訊"
 
 #. js-lingui-id: GyDEXC
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Read the address, owner and account status of every member's channels, not their messages or events"
-msgstr ""
+msgstr "讀取每位成員頻道的地址、擁有者和帳戶狀態，但不能讀取其訊息或事件"
 
 #. js-lingui-id: xrwkkT
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-message-suppression-standard-flat-field-metadata.util.ts
@@ -13936,7 +13936,7 @@ msgstr "角色"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Roles"
-msgstr ""
+msgstr "角色"
 
 #. js-lingui-id: VPHa5D
 #: src/engine/workspace-manager/twenty-standard-application/utils/skill-metadata/create-standard-flat-skill-metadata.util.ts
@@ -14091,7 +14091,7 @@ msgstr "規則"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Run code to analyze files and data"
-msgstr ""
+msgstr "執行程式碼以分析檔案和資料"
 
 #. js-lingui-id: F1qT/F
 #: src/engine/workspace-manager/twenty-standard-application/utils/field-metadata/compute-workflow-run-standard-flat-field-metadata.util.ts
@@ -14312,7 +14312,7 @@ msgstr "安全"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Security"
-msgstr ""
+msgstr "安全"
 
 #. js-lingui-id: BCRQC8
 #: src/engine/workspace-manager/twenty-standard-application/constants/standard-command-menu-item.constant.ts
@@ -14398,13 +14398,13 @@ msgstr "發送電子郵件"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Send Email"
-msgstr ""
+msgstr "發送電子郵件"
 
 #. js-lingui-id: NkxMQU
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Send emails via connected accounts"
-msgstr ""
+msgstr "允許通過已連接的帳戶發送電子郵件"
 
 #. js-lingui-id: RPQott
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-messaging-provider-validator.service.ts
@@ -14543,7 +14543,7 @@ msgstr "serverRouteTriggerSettings 只能由已安裝的應用程式設定"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.description"
 msgid "Set global workspace preferences"
-msgstr ""
+msgstr "設定全域工作區偏好"
 
 #. js-lingui-id: aMFlAV
 #: src/engine/core-modules/two-factor-authentication/two-factor-authentication.resolver.ts
@@ -15023,7 +15023,7 @@ msgstr "試算表"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "SSO Bypass"
-msgstr ""
+msgstr "SSO 繞過"
 
 #. js-lingui-id: IP+RN5
 #: src/engine/core-modules/sso/sso.exception.ts
@@ -18674,7 +18674,7 @@ msgstr "更新後的欄位名稱與標籤不同步"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Upload Files"
-msgstr ""
+msgstr "上傳文件"
 
 #. js-lingui-id: waPPpZ
 #: src/engine/core-modules/tool-provider/constants/database-crud-tool-specs.constant.ts
@@ -18828,7 +18828,7 @@ msgstr "使用者已被指派角色。"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "User Apps"
-msgstr ""
+msgstr "使用者應用程式"
 
 #. js-lingui-id: l9dlVi
 #: src/engine/core-modules/auth/services/auth.service.ts
@@ -18934,7 +18934,7 @@ msgstr "用戶首選的時間格式"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Users"
-msgstr ""
+msgstr "用戶"
 
 #. js-lingui-id: lgqX2U
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-validation-rule-validator.service.ts
@@ -20174,7 +20174,7 @@ msgstr "工作流程"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Workflows"
-msgstr ""
+msgstr "工作流程"
 
 #. js-lingui-id: m34s12
 #: src/engine/workspace-manager/workspace-migration/workspace-migration-builder/validators/services/flat-command-menu-item-validator.service.ts
@@ -20208,7 +20208,7 @@ msgstr "工作区"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Workspace"
-msgstr ""
+msgstr "工作區"
 
 #. js-lingui-id: bK8AyJ
 #: src/engine/core-modules/billing-webhook/services/billing-webhook-subscription.service.ts
@@ -20221,7 +20221,7 @@ msgstr "找不到工作區 {workspaceId}。"
 #: src/engine/metadata-modules/permission-flag/constants/standard-permission-flag-definitions.constant.ts
 msgctxt "permissionFlag.label"
 msgid "Workspace Apps"
-msgstr ""
+msgstr "工作區應用程式"
 
 #. js-lingui-id: lNgTSN
 #: src/engine/core-modules/billing/billing.exception.ts
