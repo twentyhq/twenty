@@ -26,7 +26,6 @@ export interface CompressedTypeMap<keyType = number> {
     }
 }
 
-// what a generated client stores: each type is the JSON of its CompressedType
 export interface SerializedTypeMap {
     scalars: Array<number>
     types: {

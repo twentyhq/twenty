@@ -9,8 +9,6 @@ import type {
     SerializedTypeMap,
 } from './types'
 
-// A workspace schema has thousands of types and a client uses a few of them,
-// so each type is parsed and linked the first time it is reached.
 export const linkTypeMap = ({
     scalars,
     types,
@@ -23,7 +21,6 @@ export const linkTypeMap = ({
         Object.fromEntries(
             Object.entries(args).map(([name, arg]) => [
                 name,
-                // the type string is only stored when it differs from the type name
                 arg && (arg[1] || typeNames[arg[0]]),
             ]),
         )

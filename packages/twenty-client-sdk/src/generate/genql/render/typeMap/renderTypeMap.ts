@@ -36,7 +36,6 @@ export const renderTypeMap = (schema: GraphQLSchema, ctx: RenderContext) => {
         .map((t) => {
             if (isObjectType(t) || isInterfaceType(t))
                 result.types[t.name] = objectType(t, ctx)
-            // a request only needs the name of an input type, to declare its variables
             else if (isInputObjectType(t)) result.types[t.name] = {}
             else if (isUnionType(t)) result.types[t.name] = unionType(t, ctx)
             else if (isScalarType(t) || isEnumType(t)) {
