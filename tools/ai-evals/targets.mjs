@@ -130,6 +130,13 @@ const identity = (env) =>
 // Only the parent owns the resources. The runner requests operations, never targets.
 export async function serveTargets(env, actions) {
   const expected = identity(env);
+  const handlers = new Map([
+    ['start', actions.start],
+    ['stop', actions.stop],
+    ['check', actions.check],
+    ['template', actions.template],
+    ['reset', actions.reset],
+  ]);
   let current;
   const server = createServer({ allowHalfOpen: true }, (socket) => {
     let request = '';
@@ -139,13 +146,19 @@ export async function serveTargets(env, actions) {
       if (request.length > 128) socket.destroy();
     });
     socket.on('end', async () => {
-      const [token, action] = request.split(' ');
-      if (token !== expected || !Object.hasOwn(actions, action) || current) {
+      const [token, action, extra] = request.split(' ');
+      const handler = handlers.get(action);
+      if (
+        token !== expected ||
+        extra !== undefined ||
+        typeof handler !== 'function' ||
+        current
+      ) {
         socket.end('sandbox rejected request');
         return;
       }
       try {
-        current = Promise.resolve().then(() => actions[action]());
+        current = Promise.resolve().then(() => handler());
         await current;
         socket.end('ok');
       } catch {

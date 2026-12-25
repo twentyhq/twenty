@@ -72,6 +72,22 @@ test('refuse any reset with missing or inconsistent targets before touching serv
   assert.equal(resets, 1);
 });
 
+test('only registered sandbox operations can be requested', async (t) => {
+  const root = directory(t);
+  const env = await createTargets(root, root);
+  const called = [];
+  const stop = await serveTargets(env, {
+    check: () => called.push('check'),
+    helper: () => called.push('helper'),
+  });
+  t.after(stop);
+  for (const action of ['helper', 'check extra', 'reset', 'constructor']) {
+    await assert.rejects(requestSandbox(action, env), /rejected/);
+  }
+  await requestSandbox('check', env);
+  assert.deepEqual(called, ['check']);
+});
+
 async function occupyPort(t) {
   const server = createServer().listen(0, '127.0.0.1');
   t.after(() => {
